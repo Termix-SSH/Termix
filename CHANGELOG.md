@@ -15,6 +15,7 @@
 - Host actions and menu items from plugins can open links again when you click them
 - Docker: plugin data keeps its owner when the container restarts, so plugins can read their own files again
 - Behind a login proxy, the plugin list for the sign in screen, guest pages and the diagnostics check now loads through /plugin-api/
+- Docker: a server that ran out of memory exited with code 143 and no reason in the log. It now exits with 137 and logs that the container's memory limit is too low
 
 ## 26.12.0
 
