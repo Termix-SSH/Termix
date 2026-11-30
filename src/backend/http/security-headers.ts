@@ -69,6 +69,19 @@ export function desktopMetaCsp(hash: ScriptHash | null): string {
   return joinPolicy(appDirectives(hash, DESKTOP_LOCAL));
 }
 
+/**
+ * The desktop app loads frames from its embedded backend at localhost, but
+ * core and plugins dial that backend's sockets at 127.0.0.1
+ * (connection-origin.ts), and CSP compares host names as written.
+ */
+function desktopSocketAlias(ws: string, desktop?: boolean): string[] {
+  const url = new URL(ws);
+  if (!desktop || url.protocol !== "ws:") return [];
+  if (url.hostname !== "localhost") return [];
+  url.hostname = "127.0.0.1";
+  return [url.href];
+}
+
 /** Where a plugin frame may load from and talk to. */
 export interface PluginFrameCspInput {
   /** Server root as the browser sees it, like https://host/base. */
@@ -78,6 +91,8 @@ export interface PluginFrameCspInput {
   hash: ScriptHash | null;
   /** Pages allowed to embed the frame besides the server itself. */
   ancestors?: string[];
+  /** Served by the desktop app's embedded backend. */
+  desktop?: boolean;
 }
 
 /**
@@ -113,7 +128,10 @@ export function pluginFrameCsp(input: PluginFrameCspInput): string {
     // its own routes serve.
     ["img-src", [assets, runtime, "data:", "blob:"]],
     ["media-src", [assets, "data:", "blob:"]],
-    ["connect-src", [assets, api, ws]],
+    [
+      "connect-src",
+      [assets, api, ws, ...desktopSocketAlias(ws, input.desktop)],
+    ],
     ["worker-src", ["blob:"]],
     ["frame-src", [assets, api]],
     ["object-src", ["'none'"]],
