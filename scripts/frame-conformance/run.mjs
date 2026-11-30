@@ -148,14 +148,12 @@ export async function runBrowser(browserName, base) {
     await page.locator("#login-pass").fill(PASSWORD);
     await page.keyboard.press("Enter");
     await finishSetup(page);
-    await page.keyboard.press("Control+k");
-    await page.locator("[cmdk-input]").first().fill("Frame Conformance");
-    await sleep(1000);
     await page
-      .locator("[cmdk-item]")
-      .filter({ hasText: "Frame Conformance" })
+      .locator(
+        '[data-rail-item][title="Frame Conformance"], [data-rail-item][aria-label="Frame Conformance"]',
+      )
       .first()
-      .click();
+      .click({ timeout: 60_000 });
     const frame = await fixtureFrame(page);
 
     await check("fetch own route", async () => {
@@ -260,6 +258,24 @@ export async function runBrowser(browserName, base) {
         throw new Error("a hidden frame kept focus");
       return where;
     });
+  } catch (error) {
+    const rail = await page
+      .locator("[data-rail-item]")
+      .evaluateAll((items) =>
+        items.map((item) => item.getAttribute("title") ?? item.textContent),
+      )
+      .catch(() => []);
+    rows.setup = {
+      ok: false,
+      detail: `${String(error?.message ?? error)} (rail: ${rail.join(", ")})`,
+    };
+    log(`${browserName} FAIL setup ${rows.setup.detail.split(/\r?\n/)[0]}`);
+    const shot = value("--report");
+    if (shot) {
+      await page
+        .screenshot({ path: `${shot}.${browserName}.png` })
+        .catch(() => {});
+    }
   } finally {
     await browser.close();
   }
@@ -298,9 +314,15 @@ async function main() {
       path: "/users/create",
       body: { username: USER, password: PASSWORD },
     });
+    if (flag("--hold")) {
+      log(`holding ${server.base}, login ${USER} / ${PASSWORD}`);
+      await new Promise(() => {});
+    }
     const browsers = (value("--browsers") ?? "chromium,firefox").split(",");
     for (const name of browsers) {
-      report[name] = await runBrowser(name, server.base);
+      report[name] = await runBrowser(name, server.base).catch((error) => ({
+        launch: { ok: false, detail: String(error?.message ?? error) },
+      }));
       failed += Object.values(report[name]).filter((row) => !row.ok).length;
     }
   } finally {

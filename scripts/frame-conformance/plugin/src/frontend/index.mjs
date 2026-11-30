@@ -2,6 +2,7 @@
 // each and reads the result back from the page.
 import { createElement as h, useState } from "react";
 import { toast } from "sonner";
+import { Bug } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -126,5 +127,13 @@ export function activate(next) {
     titleKey: "tab.title",
     singleton: true,
     hostless: true,
+  });
+  app.registerRailItem({
+    id: "frame-conformance",
+    icon: Bug,
+    titleKey: "tab.title",
+    kind: "tab",
+    // New users start on the Simple preset, which hides other rail items.
+    simplePreset: true,
   });
 }

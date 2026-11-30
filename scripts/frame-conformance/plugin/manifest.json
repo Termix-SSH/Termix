@@ -7,7 +7,7 @@
   "license": "Apache-2.0",
   "category": "Access & Security",
   "icon": "Bug",
-  "engine": { "termix": ">=26.11.4-0", "api": "^2.0.0" },
+  "engine": { "termix": ">=26.11.2-0", "api": "^2.0.0" },
   "capabilities": ["network:serve", "ui:surface"],
   "sandbox": { "alwaysOn": true },
   "contributes": {
