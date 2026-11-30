@@ -18,6 +18,7 @@
 ### Fixed
 
 - Finished and cancelled plugin streams could keep memory allocated
+- An active desktop display connection could be stopped as idle
 - A failed background call could leave an unhandled rejection in a plugin process
 - Repeated plugin process failures could turn off the active layout
 - The container memory warning could count shared process memory more than once
