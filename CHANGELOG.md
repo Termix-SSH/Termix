@@ -65,6 +65,7 @@
 - Desktop app: local terminals no longer inherit Termix's own keys and internal settings from the environment
 - Postgres: an idle connection dropping could crash the server, and connecting to a database that does not answer waited forever
 - Desktop app: updates could fail their signature check when an old copy of the signing trust data was cached
+- Desktop app on Windows: hardware acceleration is on again, so long terminal sessions scroll smoothly. It turns itself off if the graphics process keeps crashing, and can be turned off in the desktop settings
 
 ## 26.11.3
 

@@ -57,6 +57,7 @@ const deepLink = require("./deep-link.cjs");
 const pluginNodePin = require("./plugin-node.json");
 const linkedServer = require("./linked-server.cjs");
 const desktopSettings = require("./desktop-settings.cjs");
+const { hardwareAccelerationOff, watchGpuCrashes } = require("./gpu.cjs");
 const autoUpdates = require("./auto-updater.cjs");
 const { windowsLinuxMenuTemplate } = require("./keyboard-shortcuts.cjs");
 const { quitApp, closeAction, showTrayNotice } = require("./app-quit.cjs");
@@ -530,8 +531,15 @@ if (process.platform === "linux") {
   }
 }
 
-if (process.platform === "win32" || process.env.ELECTRON_DISABLE_GPU === "1") {
+if (
+  hardwareAccelerationOff(process.env, desktopSettings.getDesktopSettings())
+) {
   app.disableHardwareAcceleration();
+} else {
+  watchGpuCrashes(app, {
+    save: (settings) => desktopSettings.saveDesktopSettings(settings),
+    log: logToFile,
+  });
 }
 
 if (isInsecureModeEnabled()) {
