@@ -40,7 +40,11 @@ import {
 } from "./protocol";
 import { FramePort } from "./rpc";
 import { connectFrameCapture } from "@/diagnostics/capture";
-import { createFrameFetch, createFrameXhr } from "./net";
+import {
+  createFrameFetch,
+  createFrameXhr,
+  installFrameIframeAuth,
+} from "./net";
 import { connectShims, frameLocalStorage } from "./shims";
 import {
   createFrameApp,
@@ -250,6 +254,13 @@ async function boot() {
   });
   window.fetch = frameFetch;
   window.XMLHttpRequest = createFrameXhr(frameFetch);
+  installFrameIframeAuth({
+    pluginId,
+    baseUrl,
+    token: currentToken,
+    peekToken: () =>
+      token && token.expiresAt - Date.now() > 60_000 ? token.value : null,
+  });
 
   const apiRoot = `${baseUrl.replace(/\/+$/, "")}/plugin-api/${pluginId}`;
   const api: AxiosInstance = axios.create({
