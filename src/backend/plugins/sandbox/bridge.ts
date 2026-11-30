@@ -1843,6 +1843,9 @@ export class PluginBridge {
     port.on("error", () => {
       if (ws.readyState === ws.OPEN) ws.close(1011);
     });
+    port.once("close", () => {
+      if (ws.readyState === ws.OPEN) ws.close();
+    });
     ws.on("close", (code: number, reason: Buffer) => {
       this.sockets.delete(port.sid);
       port.endMeta = { code, reason: reason.toString() };
@@ -1897,6 +1900,9 @@ export class PluginBridge {
     });
     port.on("remote-end", () => socket.end());
     port.on("error", () => socket.destroy());
+    port.once("close", () => {
+      if (!socket.destroyed && !socket.writableEnded) socket.end();
+    });
     socket.on("end", () => port.end());
     socket.on("close", () => {
       port.destroy();

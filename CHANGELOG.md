@@ -20,6 +20,8 @@
 - Finished and cancelled plugin streams could keep memory allocated
 - A failed background call could leave an unhandled rejection in a plugin process
 - Repeated plugin process failures could turn off the active layout
+- The container memory warning could count shared process memory more than once
+- Cross-host file copies could fail while opening the SFTP transfer
 
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
 - Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
