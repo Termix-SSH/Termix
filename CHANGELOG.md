@@ -1,5 +1,28 @@
 # Changelog
 
+## 26.11.4
+
+### Added
+
+- Diagnostics report in the desktop app includes the update status and the app's own log
+- Plugins tab: plugins made for an older Termix can be updated right from the notice that lists them
+- Diagnostics report: when a reverse proxy changes the Host header so plugin frames are blocked, it says so and how to fix the proxy, instead of only listing plugins that timed out
+
+### Changed
+
+- Plugins made for an older Termix get their update on the next update check, even with auto update off
+- Desktop app: an update that fails its signature check links to its release page instead of only saying the check failed
+
+### Fixed
+
+- Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
+- Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
+- Dashboard action tiles and Operations Center could not run other plugins' actions and showed "Not available to plugin views"
+- Paste image in the terminal's Image menu did nothing. Plugin pages can read pictures from the clipboard again, right after a click, like text
+- Dropdowns in plugin pages closed again the moment they opened
+- Plugin pages never loaded when the address had a query, like ?success=true after a login redirect
+- Plugin pages never loaded in Chrome when Termix was opened on a local network address
+
 ## 26.11.3
 
 ### Added
