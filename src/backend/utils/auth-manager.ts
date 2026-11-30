@@ -202,12 +202,7 @@ export function requestToken(req: Request): {
     ? authHeader.split(" ")[1]
     : undefined;
   const cookie = req.cookies?.jwt as string | undefined;
-  if (
-    cookie &&
-    UNSAFE_METHODS.has(req.method) &&
-    !req.headers["x-electron-app"] &&
-    !isCookieOriginAllowed(req)
-  ) {
+  if (cookie && UNSAFE_METHODS.has(req.method) && !isCookieOriginAllowed(req)) {
     return bearer ? { token: bearer, refused: false } : { refused: true };
   }
   return { token: cookie || bearer, refused: false };
@@ -644,7 +639,9 @@ class AuthManager {
     try {
       const jwtSecret = await this.systemCrypto.getJWTSecret();
 
-      const payload = jwt.verify(token, jwtSecret) as JWTPayload;
+      const payload = jwt.verify(token, jwtSecret, {
+        algorithms: ["HS256"],
+      }) as JWTPayload;
       if (
         payload.purpose !== undefined &&
         !(payload.purpose === "ws" && options.allowSocketTicket) &&
