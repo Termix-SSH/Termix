@@ -111,6 +111,7 @@ vi.mock("../../hosts/host-resolver.js", () => ({
     password: "stored-secret",
   }),
   resolveHostBySyncId: async () => null,
+  resolveHostOrigin: async () => null,
 }));
 vi.mock("../../plugins/host-status-provider.js", () => ({
   hostStatus: {

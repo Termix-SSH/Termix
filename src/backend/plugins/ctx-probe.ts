@@ -14,6 +14,7 @@ import { assertCapability } from "./permissions.js";
 import { getActor } from "./actor.js";
 import { tcpPing } from "./probe/tcp-ping.js";
 import { sharedJumpProbes } from "./probe/jump-probe-pool.js";
+import { hasSshTransports } from "../hosts/connect/transport-providers.js";
 import type { HostStatusTargetRow } from "../database/repositories/host-resolution-repository.js";
 
 type AuditFn = (
@@ -62,7 +63,20 @@ function toTarget(row: HostStatusTargetRow): PluginHostProbeTarget {
     jumpHosts: parseJumpHosts(row.jumpHosts),
     statusCheckEnabled: row.statusCheckEnabled !== false,
     statusCheckInterval: row.statusCheckInterval ?? null,
+    ...(mayRelay(row) ? { relayed: true } : {}),
   };
+}
+
+/**
+ * A synced host a plugin's transport (the relay through a linked server) may
+ * carry. Such hosts are checked with ctx.ssh.probe, which asks the transport,
+ * instead of a ping from here.
+ */
+function mayRelay(row: HostStatusTargetRow): boolean {
+  if (!row.syncId || row.localOnly || row.connectionOrigin === "local") {
+    return false;
+  }
+  return hasSshTransports();
 }
 
 export function createPluginNetwork(deps: {
@@ -199,6 +213,27 @@ export async function probeHost(
   const port = options?.port ?? target.port;
   if (!validPort(port)) throw new Error("A port from 1 to 65535 is required");
   const timeout = clampTimeout(options?.timeoutMs);
+  // A relay through a linked server only carries the SSH port.
+  if (port === target.port && row.syncId) {
+    const { probeProvidedTransport } =
+      await import("../hosts/connect/transport-providers.js");
+    const relayed = await probeProvidedTransport(
+      {
+        id: row.id,
+        ip: row.ip,
+        port: row.port,
+        userId: row.userId,
+        syncId: row.syncId,
+        connectionOrigin:
+          row.connectionOrigin === "local" || row.connectionOrigin === "remote"
+            ? row.connectionOrigin
+            : null,
+        localOnly: Boolean(row.localOnly),
+      },
+      timeout,
+    );
+    if (relayed !== null) return relayed;
+  }
   return target.jumpHosts.length > 0
     ? sharedJumpProbes.ping(
         target.jumpHosts,

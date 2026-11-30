@@ -1665,6 +1665,12 @@ export interface PluginHostProbeTarget {
   statusCheckEnabled: boolean;
   /** Seconds, or null to use the global interval. */
   statusCheckInterval: number | null;
+  /**
+   * A relay through a linked server may carry this host. Check it with
+   * ctx.ssh.probe, which goes through the relay, not a ping from here.
+   * Termix 26.12.0.
+   */
+  relayed?: boolean;
 }
 
 /**
