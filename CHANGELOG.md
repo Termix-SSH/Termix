@@ -27,6 +27,7 @@
 - Desktop app: RDP, VNC and ARD sessions hung at the handshake
 - Desktop app: Local Terminal and its shortcut could still be missing
 - The web app could fail to start behind a proxy or CDN that rewrites the page security policy
+- Host editor: File Manager settings, like SCP legacy mode, were missing from the SSH tab
 
 ## 26.11.3
 
