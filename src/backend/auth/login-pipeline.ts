@@ -29,6 +29,11 @@ import {
 } from "./core-auth.js";
 import { findOrProvisionExternalUser } from "./provisioning.js";
 import {
+  MOBILE_SCHEME,
+  createAppHandoff,
+  takeAppChallenge,
+} from "./app-handoff.js";
+import {
   SECOND_FACTOR_SETUP,
   evaluateAuthPolicy,
   hasAuthPolicies,
@@ -693,6 +698,30 @@ export async function respondWithRedirectLogin(
   const url = new URL(returnTo);
   const tokenCallback = isTokenCallback(returnTo);
   clearAuthCookie(req, res, "jwt", authManager.getClearCookieOptions(req));
+
+  // Another app can claim the mobile scheme, so it only ever gets a code
+  // that the app holding the challenge's secret can redeem.
+  if (returnTo.startsWith(MOBILE_SCHEME)) {
+    const challenge = takeAppChallenge(url);
+    if (!challenge) {
+      url.searchParams.set("error", "app_update_required");
+      res.redirect(url.toString());
+      return;
+    }
+    if (result.kind === "second-factor") {
+      url.searchParams.set("second_factor", "1");
+      url.searchParams.set(
+        "second_factors",
+        result.factors.map((factor) => factor.id).join(","),
+      );
+      url.searchParams.set("temp_token", result.tempToken);
+    } else {
+      url.searchParams.set("success", "true");
+      url.searchParams.set("code", createAppHandoff(result.token, challenge));
+    }
+    res.redirect(url.toString());
+    return;
+  }
 
   if (result.kind === "second-factor") {
     url.searchParams.set("second_factor", "1");

@@ -25,6 +25,7 @@ import {
   type LoginMethod,
 } from "../../auth/registry.js";
 import { checkWebAuthnOptions } from "../../auth/login-descriptors.js";
+import { appChallengeOf, bindAppChallenge } from "../../auth/app-handoff.js";
 import type {
   PluginLoginField,
   PluginSecondFactorPrompt,
@@ -227,6 +228,31 @@ export async function handleRedirectCallback(
   );
 }
 
+/**
+ * Puts the app's challenge (header or appChallenge query) on any mobile
+ * callback URL in the query before the method stores it.
+ */
+function bindMobileCallback(req: Request): void {
+  const query = req.query as Record<string, unknown> | undefined;
+  if (!query) return;
+  const challenge =
+    appChallengeOf(req) ??
+    (typeof query.appChallenge === "string" ? query.appChallenge : null);
+  if (!challenge) return;
+  const bound: Record<string, unknown> = { ...query };
+  let changed = false;
+  for (const [key, value] of Object.entries(query)) {
+    if (typeof value !== "string") continue;
+    const next = bindAppChallenge(value, challenge);
+    if (next !== value) {
+      bound[key] = next;
+      changed = true;
+    }
+  }
+  // Express 5 reads query through a getter, so shadow it on this request.
+  if (changed) Object.defineProperty(req, "query", { value: bound });
+}
+
 /** Starts a redirect method, answering with its URL. */
 export async function startRedirectLogin(
   req: Request,
@@ -240,6 +266,7 @@ export async function startRedirectLogin(
     res.status(400).json({ error: "Not a redirect login method" });
     return;
   }
+  bindMobileCallback(req);
   try {
     const result = await method.start(req as never, instanceId);
     // auth_url is the name 2.8 clients read.
@@ -504,6 +531,11 @@ export function registerAuthRoutes(router: Router): void {
    *           type: string
    *       - in: query
    *         name: instance
+   *         schema:
+   *           type: string
+   *       - in: query
+   *         name: appChallenge
+   *         description: The mobile app's challenge, also accepted as the X-Termix-App-Challenge header. A mobile callback then gets a one-time code instead of a session.
    *         schema:
    *           type: string
    *     responses:
