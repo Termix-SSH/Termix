@@ -10,8 +10,7 @@
  * Firefox does not recognize these Permissions Policy tokens and logs a
  * console warning per frame when they are present.
  */
-const CHROMIUM_FRAME_ALLOW =
-  "clipboard-write; focus-without-user-activation *";
+const CHROMIUM_FRAME_ALLOW = "clipboard-write; focus-without-user-activation *";
 
 export function frameAllowFor(userAgent: string): string | undefined {
   return /firefox/i.test(userAgent) ? undefined : CHROMIUM_FRAME_ALLOW;
