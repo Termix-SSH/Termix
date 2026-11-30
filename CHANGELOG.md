@@ -17,6 +17,7 @@
 ### Fixed
 
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
+- Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
 - Plugin pages could not run other plugins' actions they are allowed to run and showed "Not available to plugin views"
 - Plugin pages could not read pictures from the clipboard. They can again, right after a click, like text
