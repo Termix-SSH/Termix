@@ -25,4 +25,15 @@ describe("frameAllowFor", () => {
   it("returns the Chromium allow policy when userAgent is empty", () => {
     expect(frameAllowFor("")).toContain("local-network-access *");
   });
+
+  it("lets only a full pane view refocus without a click", () => {
+    const chrome =
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36";
+    expect(frameAllowFor(chrome)).not.toContain(
+      "focus-without-user-activation",
+    );
+    const pane = frameAllowFor(chrome, { focus: true });
+    expect(pane).toContain("focus-without-user-activation *");
+    expect(pane).toContain("local-network-access *");
+  });
 });
