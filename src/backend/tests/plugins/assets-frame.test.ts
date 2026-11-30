@@ -223,14 +223,14 @@ describe("frame sockets on the desktop's embedded backend", () => {
   it("lets a localhost frame dial its own socket at 127.0.0.1", async () => {
     vi.stubEnv("ELECTRON_EMBEDDED", "true");
     expect(await connectSrc("localhost:30007")).toBe(
-      "connect-src http://localhost:30007/plugin-assets/framed/ http://localhost:30007/plugin-api/framed/ ws://localhost:30007/plugin-ws/framed/ ws://127.0.0.1:30007/plugin-ws/framed/",
+      "connect-src http://localhost:30007/plugin-assets/framed/ http://localhost:30007/plugin-api/framed/ ws://localhost:30007/plugin-ws/framed/ ws://127.0.0.1:30007/plugin-ws/framed/ blob: data:",
     );
   });
 
   it("adds nothing for a frame already at 127.0.0.1", async () => {
     vi.stubEnv("ELECTRON_EMBEDDED", "true");
     expect(await connectSrc("127.0.0.1:30007")).toBe(
-      "connect-src http://127.0.0.1:30007/plugin-assets/framed/ http://127.0.0.1:30007/plugin-api/framed/ ws://127.0.0.1:30007/plugin-ws/framed/",
+      "connect-src http://127.0.0.1:30007/plugin-assets/framed/ http://127.0.0.1:30007/plugin-api/framed/ ws://127.0.0.1:30007/plugin-ws/framed/ blob: data:",
     );
   });
 
@@ -240,22 +240,22 @@ describe("frame sockets on the desktop's embedded backend", () => {
       [
         "localhost:30001",
         {},
-        "connect-src http://localhost:30001/plugin-assets/framed/ http://localhost:30001/plugin-api/framed/ ws://localhost:30001/plugin-ws/framed/",
+        "connect-src http://localhost:30001/plugin-assets/framed/ http://localhost:30001/plugin-api/framed/ ws://localhost:30001/plugin-ws/framed/ blob: data:",
       ],
       [
         "localhost",
         { "x-forwarded-proto": "https", "x-forwarded-prefix": "/base/" },
-        "connect-src https://localhost/base/plugin-assets/framed/ https://localhost/base/plugin-api/framed/ wss://localhost/base/plugin-ws/framed/",
+        "connect-src https://localhost/base/plugin-assets/framed/ https://localhost/base/plugin-api/framed/ wss://localhost/base/plugin-ws/framed/ blob: data:",
       ],
       [
         "127.0.0.1:30001",
         {},
-        "connect-src http://127.0.0.1:30001/plugin-assets/framed/ http://127.0.0.1:30001/plugin-api/framed/ ws://127.0.0.1:30001/plugin-ws/framed/",
+        "connect-src http://127.0.0.1:30001/plugin-assets/framed/ http://127.0.0.1:30001/plugin-api/framed/ ws://127.0.0.1:30001/plugin-ws/framed/ blob: data:",
       ],
       [
         "constructor:30001",
         {},
-        "connect-src http://constructor:30001/plugin-assets/framed/ http://constructor:30001/plugin-api/framed/ ws://constructor:30001/plugin-ws/framed/",
+        "connect-src http://constructor:30001/plugin-assets/framed/ http://constructor:30001/plugin-api/framed/ ws://constructor:30001/plugin-ws/framed/ blob: data:",
       ],
     ] as const) {
       expect(await connectSrc(host, headers), host).toBe(expected);
@@ -316,6 +316,12 @@ describe("pluginFrameCsp", () => {
     expect(csp).toContain(
       "connect-src https://termix.example/base/plugin-assets/docker/ https://termix.example/base/plugin-api/docker/ wss://termix.example/base/plugin-ws/docker/",
     );
+  });
+
+  it("can read back its own blob: and data: files, so <a download> links save", () => {
+    // The frame shim fetches a download link's href to hand the file to the
+    // shell; blocking it made File Manager downloads do nothing (#1941).
+    expect(csp).toMatch(/connect-src [^;]* blob: data:;/);
   });
 
   it("loads no picture, media or page from another site", () => {

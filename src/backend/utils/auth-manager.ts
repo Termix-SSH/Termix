@@ -149,6 +149,46 @@ import { isCookieOriginAllowed } from "./ws-auth.js";
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+/** Query parameter carrying a plugin-frame token on nested iframe navigations. */
+export const FRAME_TOKEN_QUERY_PARAM = "_frameToken";
+
+function readFrameQueryToken(req: Request): string | undefined {
+  const fromQuery = (req.query as Record<string, unknown> | undefined)?.[
+    FRAME_TOKEN_QUERY_PARAM
+  ];
+  if (typeof fromQuery === "string" && fromQuery) return fromQuery;
+  if (
+    typeof req.url === "string" &&
+    req.url.includes(FRAME_TOKEN_QUERY_PARAM)
+  ) {
+    try {
+      const parsed = new URL(req.url, "http://localhost");
+      const value = parsed.searchParams.get(FRAME_TOKEN_QUERY_PARAM);
+      if (value) return value;
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+function stripQueryParam(rawUrl: string, param: string): string {
+  const queryIndex = rawUrl.indexOf("?");
+  if (queryIndex === -1) return rawUrl;
+  const pathPart = rawUrl.slice(0, queryIndex);
+  const hashIndex = rawUrl.indexOf("#", queryIndex);
+  const queryPart =
+    hashIndex === -1
+      ? rawUrl.slice(queryIndex + 1)
+      : rawUrl.slice(queryIndex + 1, hashIndex);
+  const hashPart = hashIndex === -1 ? "" : rawUrl.slice(hashIndex);
+  const params = new URLSearchParams(queryPart);
+  if (!params.has(param)) return rawUrl;
+  params.delete(param);
+  const remaining = params.toString();
+  return `${pathPart}${remaining ? `?${remaining}` : ""}${hashPart}`;
+}
+
 /**
  * The browser sends the login cookie from sibling subdomains and other ports
  * of the same host too, so a change made with the cookie must come from a
@@ -1008,9 +1048,23 @@ class AuthManager {
   createAuthMiddleware(options: { framePluginId?: string } = {}) {
     return async (req: Request, res: Response, next: NextFunction) => {
       const authReq = req as AuthenticatedRequest;
-      const { token, refused } = requestToken(authReq);
+      const { token: headerOrCookieToken, refused } = requestToken(authReq);
       if (refused) {
         return res.status(403).json({ error: "Not allowed from this origin" });
+      }
+
+      let token = headerOrCookieToken;
+      let fromQueryFrameToken = false;
+      if (
+        !token &&
+        options.framePluginId &&
+        (req.method === "GET" || req.method === "HEAD")
+      ) {
+        const queryToken = readFrameQueryToken(req);
+        if (queryToken) {
+          token = queryToken;
+          fromQueryFrameToken = true;
+        }
       }
 
       if (!token) {
@@ -1018,6 +1072,9 @@ class AuthManager {
       }
 
       if (token.startsWith("tmx_")) {
+        if (fromQueryFrameToken) {
+          return res.status(401).json({ error: "Invalid token" });
+        }
         return this.handleApiKeyAuth(authReq, res, next, token);
       }
 
@@ -1025,10 +1082,37 @@ class AuthManager {
         framePluginId: options.framePluginId,
       });
 
-      if (!payload) {
+      if (
+        !payload ||
+        (fromQueryFrameToken && payload.purpose !== "plugin-frame")
+      ) {
+        if (fromQueryFrameToken) {
+          return res.status(401).json({ error: "Invalid token" });
+        }
         return clearAuthCookie(req, res, "jwt", this.getClearCookieOptions(req))
           .status(401)
           .json({ error: "Invalid token" });
+      }
+
+      if (fromQueryFrameToken) {
+        if (typeof req.url === "string") {
+          req.url = stripQueryParam(req.url, FRAME_TOKEN_QUERY_PARAM);
+        }
+        if (typeof req.originalUrl === "string") {
+          req.originalUrl = stripQueryParam(
+            req.originalUrl,
+            FRAME_TOKEN_QUERY_PARAM,
+          );
+        }
+        // Express 4 / mock requests keep req.query as a plain object; Express 5
+        // computes it from req.url via a getter.
+        const queryDesc = Object.getOwnPropertyDescriptor(req, "query");
+        if (queryDesc && "value" in queryDesc && req.query) {
+          delete (req.query as Record<string, unknown>)[
+            FRAME_TOKEN_QUERY_PARAM
+          ];
+        }
+        res.setHeader("Referrer-Policy", "no-referrer");
       }
 
       if (this.refuseSession(req, res, payload)) return;

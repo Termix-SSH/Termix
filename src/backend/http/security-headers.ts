@@ -128,9 +128,18 @@ export function pluginFrameCsp(input: PluginFrameCspInput): string {
     // its own routes serve.
     ["img-src", [assets, runtime, "data:", "blob:"]],
     ["media-src", [assets, "data:", "blob:"]],
+    // blob: and data: URLs are the frame's own, in memory: the shim reads
+    // an <a download> link's file back with fetch() to hand it to the shell.
     [
       "connect-src",
-      [assets, api, ws, ...desktopSocketAlias(ws, input.desktop)],
+      [
+        assets,
+        api,
+        ws,
+        ...desktopSocketAlias(ws, input.desktop),
+        "blob:",
+        "data:",
+      ],
     ],
     ["worker-src", ["blob:"]],
     ["frame-src", [assets, api]],
@@ -150,6 +159,14 @@ export const API_CSP = "default-src 'none'; frame-ancestors 'none'";
  */
 export const PLUGIN_CSP =
   "object-src 'none'; base-uri 'none'; frame-ancestors 'self'";
+
+/**
+ * Default for plugin routes answered to the plugin's own sandboxed frame.
+ * Sandboxed frames have an opaque origin that never matches 'self', so
+ * frame-ancestors is omitted only once the request proved possession of a
+ * valid plugin-scoped frame token.
+ */
+export const PLUGIN_FRAME_CSP = "object-src 'none'; base-uri 'none'";
 
 const PLUGIN_PREFIXES = ["/plugin-api/", "/plugin-assets/", "/plugin-ws/"];
 
