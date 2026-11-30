@@ -50,10 +50,22 @@ export function getEnvProxyUrl(targetUrl?: string): string | null {
   return proxyUrl;
 }
 
+// One agent per proxy, so connections to it are reused.
+const proxyAgents = new Map<string, Dispatcher>();
+
+function proxyAgentFor(proxyUrl: string): Dispatcher {
+  let agent = proxyAgents.get(proxyUrl);
+  if (!agent) {
+    agent = new ProxyAgent(proxyUrl) as unknown as Dispatcher;
+    proxyAgents.set(proxyUrl, agent);
+  }
+  return agent;
+}
+
 export function getProxyAgent(targetUrl?: string): Dispatcher | undefined {
   const proxyUrl = getEnvProxyUrl(targetUrl);
   if (!proxyUrl) return undefined;
-  return new ProxyAgent(proxyUrl) as unknown as Dispatcher;
+  return proxyAgentFor(proxyUrl);
 }
 
 export async function resolveProxyUrl(
@@ -101,7 +113,7 @@ export async function resolveProxyAgent(
 
   const proxyUrl = await resolveProxyUrl(targetUrl);
   if (!proxyUrl) return undefined;
-  return new ProxyAgent(proxyUrl) as unknown as Dispatcher;
+  return proxyAgentFor(proxyUrl);
 }
 
 async function getFetchDispatcher(targetUrl: string): Promise<Dispatcher> {
