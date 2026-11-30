@@ -56,6 +56,7 @@
 - Desktop app: plugins could start without knowing they run in the desktop app and hide their desktop-only entries
 - The web app could fail to start behind a proxy or CDN that rewrites the page security policy
 - Host editor: a plugin's host settings tab went missing when the plugin also added a section in another group
+- SSH relays could keep a connection slot or a jump host open when the client left early
 
 ## 26.11.3
 
