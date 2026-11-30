@@ -16,7 +16,11 @@ import {
   unregisterHostEditorSection,
   type HostEditorSectionDef,
 } from "@/sidebar/HostManagerTabs";
-import type { PluginSettingsField, PluginSummary } from "@/api/plugins-api";
+import type {
+  PluginHostSettingsContribution,
+  PluginSettingsField,
+  PluginSummary,
+} from "@/api/plugins-api";
 import {
   HostPluginSections,
   type HostPluginSettings,
