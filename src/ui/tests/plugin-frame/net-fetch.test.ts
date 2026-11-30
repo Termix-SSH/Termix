@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createFrameFetch,
   createFrameXhr,
+  installFrameIframeAuth,
   type CoreResponse,
 } from "@/plugin-frame/net";
 
@@ -179,5 +180,64 @@ describe("createFrameXhr", () => {
     expect(await timedOut).toBe("timeout");
     c.overrideMimeType("text/plain");
     c.abort();
+  });
+});
+
+describe("installFrameIframeAuth", () => {
+  it("appends _frameToken to own plugin-api iframe URLs and leaves others untouched", async () => {
+    let cached: string | null = "sync-token";
+    const token = vi.fn(async () => "async-token");
+    const restore = installFrameIframeAuth({
+      pluginId: "remote-desktop",
+      baseUrl: BASE,
+      token,
+      peekToken: () => cached,
+    });
+
+    try {
+      const iframe = document.createElement("iframe");
+      iframe.setAttribute(
+        "src",
+        "/plugin-api/remote-desktop/moonlight/web/stream.html?hostId=1#play",
+      );
+      expect(iframe.getAttribute("src")).toBe(
+        "https://termix.test/base/plugin-api/remote-desktop/moonlight/web/stream.html?hostId=1&_frameToken=sync-token#play",
+      );
+      expect(token).not.toHaveBeenCalled();
+
+      // Async refresh path when no cached token is available.
+      cached = null;
+      const iframe2 = document.createElement("iframe");
+      iframe2.src =
+        "/plugin-api/remote-desktop/moonlight/web/stream.html?hostId=2";
+      await vi.waitFor(() => {
+        expect(iframe2.getAttribute("src")).toBe(
+          "https://termix.test/base/plugin-api/remote-desktop/moonlight/web/stream.html?hostId=2&_frameToken=async-token",
+        );
+      });
+      expect(token).toHaveBeenCalledOnce();
+
+      // Assets, other plugins and about:blank are never given the token.
+      const assetFrame = document.createElement("iframe");
+      assetFrame.setAttribute(
+        "src",
+        "/plugin-assets/remote-desktop/player.html",
+      );
+      expect(assetFrame.getAttribute("src")).toBe(
+        "/plugin-assets/remote-desktop/player.html",
+      );
+
+      const otherFrame = document.createElement("iframe");
+      otherFrame.setAttribute("src", "/plugin-api/other-plugin/secret");
+      expect(otherFrame.getAttribute("src")).toBe(
+        "/plugin-api/other-plugin/secret",
+      );
+
+      const blankFrame = document.createElement("iframe");
+      blankFrame.setAttribute("src", "about:blank");
+      expect(blankFrame.getAttribute("src")).toBe("about:blank");
+    } finally {
+      restore();
+    }
   });
 });
