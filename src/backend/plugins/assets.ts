@@ -7,6 +7,7 @@
 // reach the plugin's backend bundle, migrations or anything outside it, and
 // only for a plugin that is running.
 
+import { readSourceMap } from "./source-maps.js";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -475,6 +476,14 @@ export function createPluginAssetsRouter(
       const served = page ? options.framePage?.() : null;
       if (served) {
         res.send(served.html);
+        return;
+      }
+      if (path.extname(file) === ".map") {
+        try {
+          res.send(readSourceMap(file));
+        } catch {
+          res.status(404).json({ error: "Not found" });
+        }
         return;
       }
       // Installed plugins unpack under .unpacked/, which send would refuse as a

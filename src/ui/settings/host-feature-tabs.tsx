@@ -16,7 +16,11 @@ import {
   unregisterHostEditorSection,
   type HostEditorSectionDef,
 } from "@/sidebar/HostManagerTabs";
-import type { PluginSettingsField, PluginSummary } from "@/api/plugins-api";
+import type {
+  PluginHostSettingsContribution,
+  PluginSettingsField,
+  PluginSummary,
+} from "@/api/plugins-api";
 import {
   HostPluginSections,
   type HostPluginSettings,
@@ -87,7 +91,28 @@ export function syncHostFeatureTabs(plugins: PluginSummary[]): string[] {
   lastPlugins = plugins;
   lastOwnKey = ownKey(own);
   watchOwnSections();
-  const ownSections = new Set(own.map((section) => section.pluginId));
+  const ownByPlugin = new Map<string, typeof own>();
+  for (const section of own) {
+    const id = section.pluginId!;
+    const list = ownByPlugin.get(id);
+    if (list) list.push(section);
+    else ownByPlugin.set(id, [section]);
+  }
+  const ownCoversHostTab = (
+    pluginId: string,
+    host: PluginHostSettingsContribution,
+  ): boolean => {
+    const sections = ownByPlugin.get(pluginId);
+    if (!sections?.length) return false;
+    // When a plugin explicitly places its manifest host settings in one group
+    // (e.g. file-manager's "ssh" settings) and only registers a custom section
+    // in another group (e.g. FTP in "top"), that section does not replace the
+    // manifest host tab.
+    if (host.editorGroup) {
+      return sections.some((section) => section.group === host.editorGroup);
+    }
+    return true;
+  };
   // The defaults tab sits where the plugin's own section does on a host.
   const ownPlacement = new Map<
     string,
@@ -114,7 +139,7 @@ export function syncHostFeatureTabs(plugins: PluginSummary[]): string[] {
     const host = plugin.contributes?.settings?.host;
     if (!host) return false;
     // Its own section edits it per host, so only a default is left to offer.
-    if (ownSections.has(plugin.id)) return hasDefaultableFields(host);
+    if (ownCoversHostTab(plugin.id, host)) return hasDefaultableFields(host);
     return hasVisibleFields(host.fields) || !!host.enableKey;
   });
 
@@ -131,7 +156,8 @@ export function syncHostFeatureTabs(plugins: PluginSummary[]): string[] {
   for (const plugin of contributors) {
     const host = plugin.contributes!.settings!.host!;
     const icon = plugin.icon;
-    const placement = ownPlacement.get(plugin.id);
+    const coveredByOwn = ownCoversHostTab(plugin.id, host);
+    const placement = coveredByOwn ? ownPlacement.get(plugin.id) : undefined;
     const id = hostFeatureTabId(plugin.id);
     // Registering again remounts the tab, so skip one that has not changed.
     const key = JSON.stringify([
@@ -139,7 +165,7 @@ export function syncHostFeatureTabs(plugins: PluginSummary[]): string[] {
       icon,
       host,
       placement,
-      ownSections.has(plugin.id),
+      coveredByOwn,
     ]);
     if (tabKeys.get(id) === key && getHostEditorSection(id)) continue;
     tabKeys.set(id, key);
@@ -151,7 +177,7 @@ export function syncHostFeatureTabs(plugins: PluginSummary[]): string[] {
       labelKey: pluginKey(plugin.id, "plugin.name"),
       label: plugin.name,
       // Nothing but the plugin's host settings, so it works for defaults too.
-      defaults: ownSections.has(plugin.id) ? "only" : true,
+      defaults: coveredByOwn ? "only" : true,
       icon: icon
         ? ({ className }: { className?: string }) => (
             <PluginIcon name={icon} className={className} />

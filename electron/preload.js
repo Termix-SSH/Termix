@@ -54,6 +54,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke("set-title-bar-overlay", colors),
   getEmbeddedServerStatus: () =>
     ipcRenderer.invoke("get-embedded-server-status"),
+  // Last lines of the app's own log, for the diagnostics report.
+  getDesktopLog: () => ipcRenderer.invoke("diagnostics-desktop-log"),
+  openLogFolder: () => ipcRenderer.invoke("open-log-folder"),
 
   // App Store builds are updated by the store.
   updates: process.mas
@@ -89,6 +92,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke("external-browser-login", authUrl, callbackPort),
 
   showSaveDialog: (options) => ipcRenderer.invoke("show-save-dialog", options),
+  downloadUrl: (url) => ipcRenderer.invoke("download-url", url),
   showOpenDialog: (options) => ipcRenderer.invoke("show-open-dialog", options),
   createTempFile: (fileData) =>
     ipcRenderer.invoke("create-temp-file", fileData),

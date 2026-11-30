@@ -30,7 +30,10 @@ const net = require("net");
 const tls = require("tls");
 const zlib = require("zlib");
 const crypto = require("crypto");
-const { isLocalBackendUrl } = require("./local-backend.cjs");
+const {
+  isLocalBackendUrl,
+  isPluginDownloadUrl,
+} = require("./local-backend.cjs");
 
 // Proves a request to the local backend comes from this app, not another
 // program on the machine. New every launch, never written to disk.
@@ -49,6 +52,7 @@ const { createPluginSandboxHost } = require("./plugin-sandbox.cjs");
 const { checkRuntime } = require("./plugin-runtime.cjs");
 const { shouldRelax, relaxFrameHeaders } = require("./frame-headers.cjs");
 const { openInEditor } = require("./open-in-editor.cjs");
+const { readLogTail } = require("./log-tail.cjs");
 const deepLink = require("./deep-link.cjs");
 const pluginNodePin = require("./plugin-node.json");
 const linkedServer = require("./linked-server.cjs");
@@ -57,6 +61,7 @@ const {
   validateProxyTargetUrl,
 } = require("./proxy-resolver.cjs");
 const desktopSettings = require("./desktop-settings.cjs");
+const { hardwareAccelerationOff, watchGpuCrashes } = require("./gpu.cjs");
 const autoUpdates = require("./auto-updater.cjs");
 const { windowsLinuxMenuTemplate } = require("./keyboard-shortcuts.cjs");
 const { quitApp, closeAction, showTrayNotice } = require("./app-quit.cjs");
@@ -454,15 +459,18 @@ function isInsecureModeEnabled() {
 }
 
 function isPrivateNetworkHost(hostname) {
+  const normalized = String(hostname || "")
+    .replace(/^\[|\]$/g, "")
+    .toLowerCase();
   if (
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    hostname === "::1"
+    normalized === "localhost" ||
+    normalized === "127.0.0.1" ||
+    normalized === "::1"
   ) {
     return true;
   }
 
-  const ipv4Match = hostname.match(
+  const ipv4Match = normalized.match(
     /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/,
   );
   if (ipv4Match) {
@@ -475,7 +483,10 @@ function isPrivateNetworkHost(hostname) {
     );
   }
 
-  if (hostname.startsWith("fc") || hostname.startsWith("fd")) {
+  if (
+    normalized.includes(":") &&
+    (normalized.startsWith("fc") || normalized.startsWith("fd"))
+  ) {
     return true;
   }
 
@@ -524,8 +535,15 @@ if (process.platform === "linux") {
   }
 }
 
-if (process.platform === "win32" || process.env.ELECTRON_DISABLE_GPU === "1") {
+if (
+  hardwareAccelerationOff(process.env, desktopSettings.getDesktopSettings())
+) {
   app.disableHardwareAcceleration();
+} else {
+  watchGpuCrashes(app, {
+    save: (settings) => desktopSettings.saveDesktopSettings(settings),
+    log: logToFile,
+  });
 }
 
 if (isInsecureModeEnabled()) {
@@ -712,6 +730,8 @@ let backendStopRequested = false;
 // classified after the fact.
 const BACKEND_STDERR_TAIL_LIMIT = 8192;
 let backendStderrTail = "";
+// Both streams, for the lines the failure screen shows.
+let backendOutputTail = "";
 let tray = null;
 let isQuitting = false;
 const tempFiles = new Map();
@@ -736,7 +756,11 @@ function getTempRoot() {
 
 function sanitizeFileName(fileName) {
   const baseName = path.basename(String(fileName || "file"));
-  return baseName.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_") || "file";
+  const cleaned = baseName.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_");
+  if (!cleaned || cleaned === "." || cleaned === "..") {
+    return "file";
+  }
+  return cleaned;
 }
 
 function decodeFileContent(content, encoding) {
@@ -1083,6 +1107,7 @@ function startBackendServer() {
   backendFailure = null;
   backendStopRequested = false;
   backendStderrTail = "";
+  backendOutputTail = "";
   return new Promise((resolve) => {
     const { entryPath, backendCwd } = getBackendPaths();
 
@@ -1177,6 +1202,9 @@ function startBackendServer() {
     }, 15000);
 
     backendProcess.stdout.on("data", (data) => {
+      backendOutputTail = (backendOutputTail + data.toString()).slice(
+        -BACKEND_STDERR_TAIL_LIMIT,
+      );
       const msg = data.toString().trim();
       logToFile("[backend]", msg);
       if (!resolved && msg.includes("started successfully")) {
@@ -1194,6 +1222,9 @@ function startBackendServer() {
     backendProcess.stderr.on("data", (data) => {
       const chunk = data.toString();
       backendStderrTail = (backendStderrTail + chunk).slice(
+        -BACKEND_STDERR_TAIL_LIMIT,
+      );
+      backendOutputTail = (backendOutputTail + chunk).slice(
         -BACKEND_STDERR_TAIL_LIMIT,
       );
       logToFile("[backend:stderr]", chunk.trim());
@@ -1223,7 +1254,10 @@ function startBackendServer() {
       // for, so it is the sole guard here -- past it, every exit means the
       // backend is gone and the renderer must stop waiting for it.
       if (!backendStopRequested) {
-        backendFailure = classifyBackendFailure(backendStderrTail);
+        backendFailure = classifyBackendFailure(
+          backendStderrTail,
+          backendOutputTail,
+        );
         logToFile("Backend failure classified as:", backendFailure.reason);
       }
       backendProcess = null;
@@ -1606,7 +1640,7 @@ function createWindow() {
               /;\s*SameSite=Lax/gi,
               "; SameSite=None",
             );
-            if (!modified.includes("SameSite=")) {
+            if (!/;\s*samesite=/i.test(modified)) {
               modified += "; SameSite=None";
             }
             if (
@@ -1966,6 +2000,7 @@ function startAppUpdater() {
       },
       verifyBundle: sigstoreBundleVerifier({
         cachePath: path.join(app.getPath("userData"), "sigstore-tuf"),
+        log: logToFile,
       }),
       fetchRevocations: async () => {
         const { net } = require("electron");
@@ -1989,6 +2024,12 @@ function startAppUpdater() {
 }
 
 ipc.handle("desktop-update-get-state", () => appUpdater?.getState() ?? null);
+ipc.handle("diagnostics-desktop-log", () => readLogTail(fs, logFile));
+// The failure screen's button. Opens the folder the app log is in.
+ipc.handle("open-log-folder", async () => {
+  const error = await shell.openPath(path.dirname(logFile));
+  return error ? { success: false, error } : { success: true };
+});
 ipc.handle("desktop-update-check", () => appUpdater?.check() ?? null);
 ipc.handle("desktop-update-download", () => appUpdater?.download() ?? null);
 ipc.handle("desktop-update-install", () => appUpdater?.install() ?? false);
@@ -2079,6 +2120,13 @@ ipc.handle("clipboard-write-text", (_event, text) => {
 
 ipc.handle("clipboard-read-text", () => clipboard.readText());
 
+// A plugin's big download: the browser saves it straight from the backend.
+ipc.handle("download-url", (_event, url) => {
+  if (!mainWindow || !isPluginDownloadUrl(url, backendPort)) return false;
+  mainWindow.webContents.downloadURL(url);
+  return true;
+});
+
 ipc.handle("show-save-dialog", async (_event, options) => {
   return dialog.showSaveDialog(mainWindow, options);
 });
@@ -2103,23 +2151,33 @@ ipc.handle("create-temp-file", async (_event, fileData) => {
 });
 
 ipc.handle("create-temp-folder", async (_event, folderData) => {
+  let tempDir = null;
   try {
     const tempId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    const tempDir = fs.mkdtempSync(path.join(getTempRoot(), `${tempId}-`));
+    tempDir = fs.mkdtempSync(path.join(getTempRoot(), `${tempId}-`));
     const folderPath = path.join(
       tempDir,
       sanitizeFileName(folderData?.folderName || "files"),
     );
-    fs.mkdirSync(folderPath, { recursive: true });
+    const resolvedFolder = path.resolve(folderPath);
+    fs.mkdirSync(resolvedFolder, { recursive: true });
 
     for (const file of folderData?.files || []) {
-      const relativePath = String(file.relativePath || "")
+      const rawSegments = String(file.relativePath || "")
         .split(/[\\/]+/)
+        .filter(Boolean);
+      if (rawSegments.some((seg) => seg === "." || seg === "..")) {
+        throw new Error("Invalid relative path");
+      }
+      const relativePath = rawSegments
         .map(sanitizeFileName)
         .filter(Boolean)
         .join(path.sep);
       if (!relativePath) continue;
-      const targetPath = path.join(folderPath, relativePath);
+      const targetPath = path.resolve(resolvedFolder, relativePath);
+      if (!targetPath.startsWith(resolvedFolder + path.sep)) {
+        throw new Error("Invalid relative path");
+      }
       fs.mkdirSync(path.dirname(targetPath), { recursive: true });
       fs.writeFileSync(
         targetPath,
@@ -2127,9 +2185,16 @@ ipc.handle("create-temp-folder", async (_event, folderData) => {
       );
     }
 
-    tempFiles.set(tempId, { path: folderPath, dir: tempDir });
-    return { success: true, tempId, path: folderPath };
+    tempFiles.set(tempId, { path: resolvedFolder, dir: tempDir });
+    return { success: true, tempId, path: resolvedFolder };
   } catch (error) {
+    if (tempDir) {
+      try {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      } catch {
+        // ignore cleanup failure
+      }
+    }
     return { success: false, error: error.message };
   }
 });

@@ -93,6 +93,97 @@ describe("checkCoreRequest", () => {
       ).ok,
     ).toBe(true);
   });
+
+  it("enforces requiredCapability when capabilities are provided", () => {
+    // Public / low-privilege core routes work even with no capabilities.
+    expect(checkCoreRequest("plain", "GET", "/users/me", [], []).ok).toBe(true);
+    expect(checkCoreRequest("plain", "GET", "/health", [], []).ok).toBe(true);
+
+    // Sensitive core routes are refused without the required capability.
+    for (const [method, path] of [
+      ["GET", "/host/db/host"],
+      ["GET", "/host/db/host/4"],
+      ["GET", "/host/folders"],
+      ["GET", "/host/status"],
+      ["GET", "/credentials"],
+      ["GET", "/users/sessions"],
+      ["GET", "/users/api-keys/mine"],
+      ["DELETE", "/users/api-keys/mine/abc_1"],
+      ["POST", "/users/api-keys/mine/revoke-all"],
+      ["GET", "/users/admin-holds"],
+    ]) {
+      const denied = checkCoreRequest("plain", method, path, [], []);
+      expect(denied.ok, `${method} ${path} without cap`).toBe(false);
+    }
+
+    // Granting the matching capability unlocks only those routes.
+    expect(
+      checkCoreRequest("docker", "GET", "/host/db/host", [], ["hosts:read"]).ok,
+    ).toBe(true);
+    expect(
+      checkCoreRequest("docker", "GET", "/credentials", [], ["hosts:read"]).ok,
+    ).toBe(false);
+    expect(
+      checkCoreRequest("vault", "GET", "/credentials", [], ["credentials:use"])
+        .ok,
+    ).toBe(true);
+    expect(
+      checkCoreRequest("sec", "GET", "/users/sessions", [], ["users:read"]).ok,
+    ).toBe(true);
+    expect(
+      checkCoreRequest(
+        "sec",
+        "POST",
+        "/users/api-keys/mine/revoke-all",
+        [],
+        ["users:read"],
+      ).ok,
+    ).toBe(false);
+    expect(
+      checkCoreRequest(
+        "sec",
+        "POST",
+        "/users/api-keys/mine/revoke-all",
+        [],
+        ["auth:policy"],
+      ).ok,
+    ).toBe(true);
+  });
+});
+
+describe("checkCoreRequest for a plugin that invokes others' actions", () => {
+  it("runs what its invokes list names, only after a click (Operations-Center#11)", () => {
+    const run = (path: string, invokable: string[]) =>
+      checkCoreRequest("operations-center", "POST", path, invokable);
+
+    expect(run("/operations/tunnels.close/run", ["*"])).toMatchObject({
+      ok: true,
+      userAction: true,
+    });
+    expect(run("/operations/docker.restart/run", ["docker.*"]).ok).toBe(true);
+    expect(run("/operations/coolify.deploy/run", ["docker.*"]).ok).toBe(false);
+    expect(run("/operations/tunnels.close/run", []).ok).toBe(false);
+    expect(
+      checkCoreRequest("operations-center", "GET", "/operations/x.y/run", ["*"])
+        .ok,
+    ).toBe(false);
+    for (const path of [
+      "/operations/runs/abc/cancel",
+      "/operations/approvals/abc",
+      "/operations/x.y/run/extra",
+      "/operations/%2e%2e/run",
+    ]) {
+      expect(run(path, ["*"]).ok, path).toBe(false);
+    }
+  });
+
+  it("keeps the plugin's own runs free of the click check", () => {
+    expect(
+      checkCoreRequest("docker", "POST", "/operations/docker.restart/run", [
+        "*",
+      ]),
+    ).toMatchObject({ ok: true, userAction: false });
+  });
 });
 
 describe("frameHeaders", () => {

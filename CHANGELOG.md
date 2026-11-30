@@ -1,5 +1,74 @@
 # Changelog
 
+## 26.12.0
+
+### Added
+
+- Diagnostics report in the desktop app includes the update status and the app's own log
+- Plugins tab: plugins made for an older Termix can be updated right from the notice that lists them
+- Diagnostics report: when a reverse proxy changes the Host header so plugin frames are blocked, it says so and how to fix the proxy, instead of only listing plugins that timed out
+- Plugins can save big files straight from the server, so the save dialog shows at once and the file never has to fit in memory first
+- Termix also warns about a login proxy that answers plugin files with its own sign in page, not only one that redirects or refuses them
+
+### Changed
+
+- Plugins made for an older Termix get their update on the next update check, even with auto update off
+- Desktop app: an update that fails its signature check links to its release page instead of only saying the check failed
+- Signing in to the mobile app through an identity provider needs the newest mobile app
+- After a server restart, a sign in that was waiting for its second factor starts over
+
+### Fixed
+
+- Finished and cancelled plugin streams could keep memory allocated
+- An active desktop display connection could be stopped as idle
+- A failed background call could leave an unhandled rejection in a plugin process
+- Repeated plugin process failures could turn off the active layout
+- The container memory warning could count shared process memory more than once
+- Cross-host file copies and streamed downloads could fail when a plugin opened an SFTP file
+
+- Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
+- Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
+- Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
+- Desktop app linked to a server: plugin updates from the server are checked more closely before they are installed
+- Desktop app linked to a server: plugins signed with the current Termix keys were switched off after each update and had to be turned on by hand
+- Desktop app: windows a plugin opens always get a session of their own
+- Rate limits now apply however a URL is cased
+- Route rules for sessions started by plugins now apply however a URL is cased
+- Docker with all capabilities dropped: stopping the container skipped the final save, and plugins could not always be stopped. The compose file now adds KILL
+- Plugins that run work as other users now need that permission granted, not only listed
+- Plugin migrations are checked more strictly for database functions
+- SOCKS proxy chain passwords are handled like other saved passwords: left out of host reads and shared exports, and kept when a host is saved
+- Plugin pages can read your hosts, credentials, sessions and keys only when their plugin asks for that access
+- Hosts could pulse as checking when no status checks were running
+- Plugins were restarted after the server was busy for half a minute, and turned off after this happened a few times, even though they were working
+- Plugin pages could not run other plugins' actions they are allowed to run and showed "Not available to plugin views"
+- Plugin pages could not read pictures from the clipboard. They can again, right after a click, like text
+- Dropdowns in plugin pages closed again the moment they opened
+- Downloads from plugin pages did nothing
+- Downloads from plugin pages still did nothing when the page saved the file without adding the link to the page, or let go of the file right after, like the Import-Export host export and Remote Desktop files
+- Toasts raised by plugin pages never showed
+- Plugin pages never loaded when the address had a query, like ?success=true after a login redirect
+- Plugin pages never loaded in Chrome when Termix was opened on a local network address
+- Plugin pages could not show their own pages in an inner frame
+- Plugin tabs could not put keyboard focus back after a tab switch until you clicked them
+- After switching tabs with a shortcut, typing could still go to the terminal in the tab you left, on another server
+- With DevTools open, the console filled with errors about plugin files under plugin-assets/node_modules
+- Desktop app: plugin sockets to the built-in server were blocked, so some sessions hung while connecting
+- Desktop app: plugins could start without knowing they run in the desktop app and hide their desktop-only entries
+- The web app could fail to start behind a proxy or CDN that rewrites the page security policy
+- Host editor: a plugin's host settings tab went missing when the plugin also added a section in another group
+- SSH relays could keep a connection slot or a jump host open when the client left early
+- Cross-host action reads could serve a result cached for different inputs
+- Plugin binary downloads now stop at the size limit instead of reading the whole file first
+- Dragging a pane or tile edge could stay stuck when the mouse was let go outside the window
+- Docker: security key logins did not work, SSL_CERT_PATH and SSL_KEY_PATH were ignored, and the saved .env was run as a script instead of read
+- Desktop app: local terminals no longer inherit Termix's own keys and internal settings from the environment
+- Postgres: an idle connection dropping could crash the server, and connecting to a database that does not answer waited forever
+- Desktop app: updates could fail their signature check when an old copy of the signing trust data was cached
+- Desktop app on Windows: hardware acceleration is on again, so long terminal sessions scroll smoothly. It turns itself off if the graphics process keeps crashing, and can be turned off in the desktop settings
+- Desktop app: when the local server cannot start, the screen shows its last lines and a button to open the log folder, and says when a portable app was unpacked over an old one
+- Desktop app: Sync and plugins failed against a server whose certificate comes from a private CA, since the app drops NODE_EXTRA_CA_CERTS. The backend and plugins now trust the system certificate store like the app window does, so add the CA there
+
 ## 26.11.3
 
 ### Added
