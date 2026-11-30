@@ -496,6 +496,42 @@ describe("plugin frame tokens", () => {
       expect(badNext).not.toHaveBeenCalled();
     }
   });
+
+  it("refuses a _frameToken of one plugin on another plugin's routes", async () => {
+    const { token } = await authManager.issuePluginFrameToken(
+      "user-1",
+      "s1",
+      "remote-desktop",
+    );
+    const mw = authManager.createAuthMiddleware({ framePluginId: "docker" });
+    const next = vi.fn();
+    let status = 200;
+    await mw(
+      {
+        method: "GET",
+        url: `/page?_frameToken=${encodeURIComponent(token)}`,
+        query: { _frameToken: token },
+        headers: {},
+        cookies: {},
+      } as unknown as Request,
+      {
+        setHeader: () => {},
+        status(code: number) {
+          status = code;
+          return this;
+        },
+        json() {
+          return this;
+        },
+        clearCookie() {
+          return this;
+        },
+      } as unknown as Response,
+      next,
+    );
+    expect(status).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+  });
 });
 
 describe("login policy on sessions", () => {
