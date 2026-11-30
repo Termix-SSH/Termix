@@ -931,7 +931,7 @@ before, with the same look and theme.
 - To save a file, click an `<a download>` link to a `blob:` URL, or for anything big call
   `app.downloadFromApi("/download?path=...")` with one of your own GET routes: the browser downloads it
   straight from the server, so the save dialog shows at once and the file never sits in memory. Send
-  `Content-Disposition` with the file name. It needs Termix 26.11.4, so check it exists and keep the blob
+  `Content-Disposition` with the file name. It needs Termix 26.12.0, so check it exists and keep the blob
   path as a fallback.
 - Every frame runs activate with its own copy of your module state, so a view can't read what another
   view keeps in a module variable. To reach the background frame, give it an action registered with

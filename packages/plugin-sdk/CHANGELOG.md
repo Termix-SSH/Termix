@@ -6,7 +6,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 
 ### Added
 
-- `app.downloadFromApi(path, { fileName })` saves a file from one of the plugin's own GET routes. The browser downloads it straight from the server, so the save dialog shows at once and big files never sit in memory. Needs a click in a frame. Termix 26.11.4
+- `app.downloadFromApi(path, { fileName })` saves a file from one of the plugin's own GET routes. The browser downloads it straight from the server, so the save dialog shows at once and big files never sit in memory. Needs a click in a frame. Termix 26.12.0
 
 ### Fixed
 

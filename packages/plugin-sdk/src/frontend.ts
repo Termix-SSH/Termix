@@ -1624,7 +1624,7 @@ export interface TermixApp extends TermixAppInfo {
    * `/download?path=/var/log/syslog`. The browser downloads it straight from
    * the server, so the save dialog shows at once and a big file never sits
    * in memory. The route should send `Content-Disposition` with the file
-   * name; `fileName` is a fallback. Call it from a click. Termix 26.11.4;
+   * name; `fileName` is a fallback. Call it from a click. Termix 26.12.0;
    * check it exists on older cores and keep a fallback.
    */
   downloadFromApi?: (
