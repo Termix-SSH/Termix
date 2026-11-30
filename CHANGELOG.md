@@ -19,6 +19,7 @@
 - Dashboard action tiles and Operations Center could not run other plugins' actions and showed "Not available to plugin views"
 - Paste image in the terminal's Image menu did nothing. Plugin pages can read pictures from the clipboard again, right after a click, like text
 - Dropdowns in plugin pages closed again the moment they opened
+- Plugin pages never loaded when the address had a query, like ?success=true after a login redirect
 
 ## 26.11.3
 

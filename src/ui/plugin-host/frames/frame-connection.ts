@@ -166,7 +166,11 @@ export function frameBaseUrl(): string {
   // query like ?success=true after a login redirect, or a hash, and none of
   // those belong in a frame URL: the frame would request the app shell instead
   // of /plugin-assets/... and never start.
-  const url = new URL(getBackendUrl("") || "/", window.location.origin);
+  const { origin, href } = window.location;
+  const url = new URL(
+    getBackendUrl("") || "/",
+    origin === "null" ? href : origin,
+  );
   url.search = "";
   url.hash = "";
   return url.href.replace(/\/+$/, "");

@@ -54,6 +54,13 @@ describe("frameBaseUrl", () => {
   });
 });
 
+describe("frameBaseUrl on a page with an opaque origin", () => {
+  it("does not throw", () => {
+    setPageUrl("file:///C:/app/index.html");
+    expect(() => frameBaseUrl()).not.toThrow();
+  });
+});
+
 describe("frameUrl", () => {
   it("builds the frame URL on the server root, not on the page URL", () => {
     setPageUrl("https://termix.example/?success=true");
