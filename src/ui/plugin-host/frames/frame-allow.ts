@@ -1,8 +1,22 @@
 /**
- * Lets a frame copy to the clipboard. Firefox has no such policy (it allows
- * a copy after a click anyway) and warns once per frame when it sees it.
+ * Permissions Policy features delegated to sandboxed plugin iframes:
+ *
+ * - `clipboard-write`: lets a frame copy to the clipboard after a user click.
+ * - `focus-without-user-activation *`: lets a sandboxed (`allow-scripts`,
+ *   opaque origin) plugin frame programmatically refocus its controls (such as
+ *   xterm.js' hidden textarea after async Tab completion or tab switches)
+ *   without Chromium blocking `focus()` due to missing user activation.
+ *
+ * Firefox does not recognize these Permissions Policy tokens and logs a
+ * console warning per frame when they are present.
  */
-export const FRAME_ALLOW =
-  typeof navigator !== "undefined" && /firefox/i.test(navigator.userAgent)
-    ? undefined
-    : "clipboard-write";
+const CHROMIUM_FRAME_ALLOW =
+  "clipboard-write; focus-without-user-activation *";
+
+export function frameAllowFor(userAgent: string): string | undefined {
+  return /firefox/i.test(userAgent) ? undefined : CHROMIUM_FRAME_ALLOW;
+}
+
+export const FRAME_ALLOW = frameAllowFor(
+  typeof navigator !== "undefined" ? navigator.userAgent : "",
+);
