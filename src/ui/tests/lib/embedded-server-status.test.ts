@@ -35,6 +35,7 @@ describe("getEmbeddedServerFailure", () => {
     await expect(getEmbeddedServerFailure()).resolves.toEqual({
       reason: "port-in-use",
       port: 30001,
+      lines: [],
     });
   });
 
@@ -49,6 +50,7 @@ describe("getEmbeddedServerFailure", () => {
     await expect(getEmbeddedServerFailure()).resolves.toEqual({
       reason: "old-database",
       port: null,
+      lines: [],
     });
   });
 
@@ -63,6 +65,26 @@ describe("getEmbeddedServerFailure", () => {
     await expect(getEmbeddedServerFailure()).resolves.toEqual({
       reason: "crashed",
       port: null,
+      lines: [],
+    });
+  });
+
+  it("passes on the last lines and drops anything that is not text", async () => {
+    setElectronAPI({
+      isElectron: true,
+      getEmbeddedServerStatus: vi.fn().mockResolvedValue({
+        running: false,
+        failure: {
+          reason: "native-module",
+          port: null,
+          lines: ["NODE_MODULE_VERSION 148", 5, null],
+        },
+      }),
+    });
+    await expect(getEmbeddedServerFailure()).resolves.toEqual({
+      reason: "native-module",
+      port: null,
+      lines: ["NODE_MODULE_VERSION 148"],
     });
   });
 
@@ -90,6 +112,7 @@ describe("getEmbeddedServerFailure", () => {
     await expect(getEmbeddedServerFailure()).resolves.toEqual({
       reason: "crashed",
       port: null,
+      lines: [],
     });
   });
 });

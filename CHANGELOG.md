@@ -66,6 +66,7 @@
 - Postgres: an idle connection dropping could crash the server, and connecting to a database that does not answer waited forever
 - Desktop app: updates could fail their signature check when an old copy of the signing trust data was cached
 - Desktop app on Windows: hardware acceleration is on again, so long terminal sessions scroll smoothly. It turns itself off if the graphics process keeps crashing, and can be turned off in the desktop settings
+- Desktop app: when the local server cannot start, the screen shows its last lines and a button to open the log folder, and says when a portable app was unpacked over an old one
 
 ## 26.11.3
 
