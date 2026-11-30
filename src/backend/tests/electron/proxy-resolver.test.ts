@@ -2,12 +2,11 @@ import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { parseResolvedProxy, validateProxyTargetUrl } = require(
-  "../../../../electron/proxy-resolver.cjs",
-) as {
-  parseResolvedProxy: (pac: unknown) => string | null;
-  validateProxyTargetUrl: (url: unknown) => string;
-};
+const { parseResolvedProxy, validateProxyTargetUrl } =
+  require("../../../../electron/proxy-resolver.cjs") as {
+    parseResolvedProxy: (pac: unknown) => string | null;
+    validateProxyTargetUrl: (url: unknown) => string;
+  };
 
 describe("validateProxyTargetUrl", () => {
   it("accepts http and https URLs", () => {
