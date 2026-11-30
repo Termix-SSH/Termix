@@ -146,10 +146,15 @@ function hybrid(promise: Promise<unknown>, path: string): AnyFn {
   promise.catch((error) => {
     console.error(`ctx.${path} failed: ${(error as Error).message}`);
   });
-  const fn = ((...args: unknown[]) =>
-    promise.then((value) =>
+  const fn = ((...args: unknown[]) => {
+    const disposed = promise.then((value) =>
       typeof value === "function" ? (value as AnyFn)(...args) : undefined,
-    )) as AnyFn & { then: unknown; catch: unknown; finally: unknown };
+    );
+    void disposed.catch((error) => {
+      console.error(`ctx.${path} dispose failed: ${(error as Error).message}`);
+    });
+    return disposed;
+  }) as AnyFn & { then: unknown; catch: unknown; finally: unknown };
   fn.then = promise.then.bind(promise);
   fn.catch = promise.catch.bind(promise);
   fn.finally = promise.finally.bind(promise);
@@ -270,7 +275,11 @@ function buildCtx(): Record<string, unknown> {
   for (const dotted of config.functions) {
     setPath(ctx, dotted, (...args: unknown[]) => {
       const call = endpoint.call(`ctx.${dotted}`, args);
-      return RETURNS_DISPOSER.test(dotted) ? hybrid(call, dotted) : call;
+      if (RETURNS_DISPOSER.test(dotted)) return hybrid(call, dotted);
+      // Some SDK calls return void in process. Mark an ignored RPC rejection
+      // handled while keeping the original rejection available to callers.
+      void call.catch(() => {});
+      return call;
     });
   }
   const has = (dotted: string) => config.functions.includes(dotted);
@@ -349,9 +358,12 @@ function buildCtx(): Record<string, unknown> {
       exited.catch(() => {});
       return {
         pid: handle.pid,
-        onStdout: (listener: AnyFn) => void handle.onStdout(listener),
-        onStderr: (listener: AnyFn) => void handle.onStderr(listener),
-        kill: (signal?: string) => void handle.kill(signal),
+        onStdout: (listener: AnyFn) =>
+          void Promise.resolve(handle.onStdout(listener)).catch(() => {}),
+        onStderr: (listener: AnyFn) =>
+          void Promise.resolve(handle.onStderr(listener)).catch(() => {}),
+        kill: (signal?: string) =>
+          void Promise.resolve(handle.kill(signal)).catch(() => {}),
         exited,
       };
     });
@@ -447,7 +459,7 @@ function buildCtx(): Record<string, unknown> {
         client: sshClient(result.client.$ssh),
         jumpClient: null,
         host: result.host,
-        dispose: () => void result.dispose(),
+        dispose: () => void Promise.resolve(result.dispose()).catch(() => {}),
       };
     });
   }
@@ -630,7 +642,7 @@ function buildCtx(): Record<string, unknown> {
           client: sshClient(result.client.$ssh),
           jumpClient: null,
           host: result.host,
-          dispose: () => void result.dispose(),
+          dispose: () => void Promise.resolve(result.dispose()).catch(() => {}),
         };
       },
     );
@@ -994,8 +1006,9 @@ async function localPty(options?: unknown) {
         port.write({ d: data, b: false });
       }
     },
-    resize: (cols: number, rows: number) => void result.resize(cols, rows),
-    kill: () => void result.kill(),
+    resize: (cols: number, rows: number) =>
+      void Promise.resolve(result.resize(cols, rows)).catch(() => {}),
+    kill: () => void Promise.resolve(result.kill()).catch(() => {}),
     onData: (handler: (data: string) => void) => {
       dataHandlers.add(handler);
       return () => void dataHandlers.delete(handler);

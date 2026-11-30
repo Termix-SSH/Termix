@@ -1145,8 +1145,7 @@ export function createPluginContext(
     },
 
     /**
-     * Background work acts as a named user. Always audited, because "this ran
-     * as someone" is exactly the thing an operator needs to be able to see.
+     * Reuse the authenticated actor, or audit a switch to a named user.
      */
     asUser: async (userId, fn) => {
       if (typeof userId !== "string" || userId.length === 0) {
@@ -1154,6 +1153,8 @@ export function createPluginContext(
           `Plugin ${pluginId} called ctx.asUser without a user id`,
         );
       }
+      // Keep the original session and scopes when the identity is the same.
+      if (getActor() === userId) return fn();
       if (!declared.includes("users:impersonate")) {
         throw capabilityRefused(pluginId, "users:impersonate");
       }
