@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
 import { sftpProxy } from "../../../../plugins/sandbox/child/sftp-proxy.js";
+import { StreamPort } from "../../../../plugins/sandbox/rpc.js";
 
 function endpoint(answer: (method: string, args: unknown[]) => unknown) {
   return {
@@ -55,5 +56,18 @@ describe("sftpProxy", () => {
     expect(closed).toHaveBeenCalledOnce();
     expect(core.notify).toHaveBeenCalledWith("sftp.end", ["s1"]);
     expect(connection.listenerCount("close")).toBe(0);
+  });
+
+  it("closes an SFTP read port if the reader closes before the reply", async () => {
+    const port = new StreamPort("h1", vi.fn());
+    const sftp = sftpProxy(
+      "s1",
+      endpoint(() => port),
+    );
+    const read = sftp.createReadStream("/file") as NodeJS.ReadableStream & {
+      destroy(): void;
+    };
+    read.destroy();
+    await vi.waitFor(() => expect(port.destroyed).toBe(true));
   });
 });

@@ -70,8 +70,14 @@ export function sftpProxy(
       .call("sftp.read", [id, String(path)])
       .then((value) => {
         const port = value as StreamPort;
+        if (out.destroyed) {
+          port.destroy();
+          return;
+        }
+        out.once("close", () => port.destroy());
+        port.once("end", () => port.end());
         port.pipe(out);
-        port.on("error", (error) => out.destroy(error));
+        port.once("error", (error) => out.destroy(error));
       })
       .catch((error) => out.destroy(error));
     return out;
