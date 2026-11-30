@@ -17,17 +17,19 @@
 
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
-- Dashboard action tiles and Operations Center could not run other plugins' actions and showed "Not available to plugin views"
-- Paste image in the terminal's Image menu did nothing. Plugin pages can read pictures from the clipboard again, right after a click, like text
+- Plugin pages could not run other plugins' actions they are allowed to run and showed "Not available to plugin views"
+- Plugin pages could not read pictures from the clipboard. They can again, right after a click, like text
 - Dropdowns in plugin pages closed again the moment they opened
+- Downloads from plugin pages did nothing
+- Toasts raised by plugin pages never showed
 - Plugin pages never loaded when the address had a query, like ?success=true after a login redirect
 - Plugin pages never loaded in Chrome when Termix was opened on a local network address
-- Plugin pages could not show their own pages in an inner frame, like the Moonlight stream view
-- Terminal lost keyboard focus after a tab switch or Tab completion until you clicked it
-- Desktop app: RDP, VNC and ARD sessions hung at the handshake
-- Desktop app: Local Terminal and its shortcut could still be missing
+- Plugin pages could not show their own pages in an inner frame
+- Plugin tabs could not put keyboard focus back after a tab switch until you clicked them
+- Desktop app: plugin sockets to the built-in server were blocked, so some sessions hung while connecting
+- Desktop app: plugins could start without knowing they run in the desktop app and hide their desktop-only entries
 - The web app could fail to start behind a proxy or CDN that rewrites the page security policy
-- Host editor: File Manager settings, like SCP legacy mode, were missing from the SSH tab
+- Host editor: a plugin's host settings tab went missing when the plugin also added a section in another group
 
 ## 26.11.3
 
