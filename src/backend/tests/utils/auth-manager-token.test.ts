@@ -459,9 +459,13 @@ describe("plugin frame tokens", () => {
     expect(postNext).not.toHaveBeenCalled();
 
     // A full login JWT or API key must never be accepted via _frameToken.
-    const loginJwt = jwt.sign({ userId: "user-1", sessionId: "s1" }, jwtSecret, {
-      expiresIn: "1h",
-    });
+    const loginJwt = jwt.sign(
+      { userId: "user-1", sessionId: "s1" },
+      jwtSecret,
+      {
+        expiresIn: "1h",
+      },
+    );
     for (const bad of [loginJwt, "tmx_fake_api_key_value"]) {
       const badNext = vi.fn();
       let badStatus = 200;

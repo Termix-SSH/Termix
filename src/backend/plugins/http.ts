@@ -402,10 +402,7 @@ export function createPluginRouter({
         apiKeyScopes?: string[] | null;
         frameToken?: boolean;
       };
-    if (
-      frameToken &&
-      res.getHeader("Content-Security-Policy") === PLUGIN_CSP
-    ) {
+    if (frameToken && res.getHeader("Content-Security-Policy") === PLUGIN_CSP) {
       res.setHeader("Content-Security-Policy", PLUGIN_FRAME_CSP);
     }
     if (!userId) {

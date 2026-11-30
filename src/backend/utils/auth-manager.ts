@@ -157,7 +157,10 @@ function readFrameQueryToken(req: Request): string | undefined {
     FRAME_TOKEN_QUERY_PARAM
   ];
   if (typeof fromQuery === "string" && fromQuery) return fromQuery;
-  if (typeof req.url === "string" && req.url.includes(FRAME_TOKEN_QUERY_PARAM)) {
+  if (
+    typeof req.url === "string" &&
+    req.url.includes(FRAME_TOKEN_QUERY_PARAM)
+  ) {
     try {
       const parsed = new URL(req.url, "http://localhost");
       const value = parsed.searchParams.get(FRAME_TOKEN_QUERY_PARAM);

@@ -208,7 +208,8 @@ describe("installFrameIframeAuth", () => {
       // Async refresh path when no cached token is available.
       cached = null;
       const iframe2 = document.createElement("iframe");
-      iframe2.src = "/plugin-api/remote-desktop/moonlight/web/stream.html?hostId=2";
+      iframe2.src =
+        "/plugin-api/remote-desktop/moonlight/web/stream.html?hostId=2";
       await vi.waitFor(() => {
         expect(iframe2.getAttribute("src")).toBe(
           "https://termix.test/base/plugin-api/remote-desktop/moonlight/web/stream.html?hostId=2&_frameToken=async-token",
