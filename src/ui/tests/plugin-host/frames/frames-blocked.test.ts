@@ -11,6 +11,7 @@ import {
 } from "@/plugin-host/frames/frames-blocked";
 
 const fetchMock = vi.fn();
+const FRAME = "<html><head><title>Termix plugin</title></head></html>";
 
 beforeEach(() => {
   resetFramesBlocked();
@@ -30,11 +31,31 @@ describe("framesBlocked", () => {
   });
 
   it("asks without cookies and does not follow redirects", async () => {
-    fetchMock.mockResolvedValue({ type: "basic", status: 200 });
+    fetchMock.mockResolvedValue({
+      type: "basic",
+      status: 200,
+      ok: true,
+      text: async () => FRAME,
+    });
     expect(await framesBlocked("demo")).toBe(false);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toContain("/plugin-assets/demo/_frame/frame.html");
     expect(init).toMatchObject({ credentials: "omit", redirect: "manual" });
+  });
+
+  it("blames a proxy that answers with its own login page", async () => {
+    fetchMock.mockResolvedValue({
+      type: "basic",
+      status: 200,
+      ok: true,
+      text: async () => "<html><title>Sign in - Authelia</title></html>",
+    });
+    expect(await framesBlocked("demo")).toBe(true);
+  });
+
+  it("does not blame a server error on a proxy", async () => {
+    fetchMock.mockResolvedValue({ type: "basic", status: 502, ok: false });
+    expect(await framesBlocked("demo")).toBe(false);
   });
 
   it("says nothing when the check itself fails", async () => {
@@ -51,8 +72,22 @@ describe("framesBlocked", () => {
   });
 
   it("gives no reason when nothing is in the way", async () => {
-    fetchMock.mockResolvedValue({ type: "basic", status: 200 });
+    fetchMock.mockResolvedValue({
+      type: "basic",
+      status: 200,
+      ok: true,
+      text: async () => FRAME,
+    });
     expect(await frameBlockedReason("a")).toBeNull();
     expect(toasts.error).not.toHaveBeenCalled();
+  });
+});
+
+describe("frame page mark", () => {
+  it("is still in core's frame page", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("frame.html", "utf8")).toContain(
+      "<title>Termix plugin</title>",
+    );
   });
 });

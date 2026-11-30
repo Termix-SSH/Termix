@@ -1719,6 +1719,7 @@
       "showMore": "Show {{count}} more ({{total}} left)",
       "memory": {
         "summary": "Memory: {{total}} of {{limit}} | plugins {{plugins}} | {{running}} running",
+        "summaryContainer": "Memory: {{total}} of {{limit}} | plugin RSS {{plugins}}, shared memory counted in each | {{running}} running",
         "lowTitle": "This server is low on memory",
         "lowBody": "Termix and its plugins use {{total}} of {{limit}}. Give the server more memory or turn off plugins you do not use.",
         "idle": "Idle",

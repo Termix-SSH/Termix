@@ -5,6 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   build,
+  fillMissingSources,
   lowerPluginLayers,
 } from "../packages/plugin-sdk/cli/commands/build.mjs";
 import {
@@ -298,5 +299,25 @@ describe("plugin CSS layers", () => {
     expect(css.indexOf("@layer properties,")).toBeLessThan(
       css.indexOf('@import "tailwindcss"'),
     );
+  });
+});
+
+describe("frontend source maps", () => {
+  it("fills in sources a dependency's map left out", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-map-"));
+    cleanups.push(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const file = path.join(dir, "frontend.js.map");
+    fs.writeFileSync(
+      file,
+      JSON.stringify({
+        version: 3,
+        sources: ["../src/a.ts", "../node_modules/sixel/src/Colors.ts"],
+        sourcesContent: ["export {}", null],
+        mappings: "",
+      }),
+    );
+    fillMissingSources(file);
+    const map = JSON.parse(fs.readFileSync(file, "utf8"));
+    expect(map.sourcesContent).toEqual(["export {}", ""]);
   });
 });

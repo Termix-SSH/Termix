@@ -115,9 +115,24 @@ afterEach(() => {
   dropFrameToken();
   iframe.remove();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("frame connection", () => {
+  it.each([true, false])(
+    "reports desktop availability %s in the first handshake before shell sync",
+    async (desktop) => {
+      vi.stubGlobal("electronAPI", desktop ? { isElectron: true } : undefined);
+      connectFrame(iframe, "docker", "view", "tab:docker", {});
+      send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+
+      expect(await call("init")).toMatchObject({
+        ok: true,
+        value: { state: { desktop: { available: desktop } } },
+      });
+    },
+  );
+
   it("only answers the frame window it belongs to, after hello", async () => {
     connectFrame(iframe, "docker", "view", "tab:docker", {});
     const other = document.createElement("iframe");
@@ -238,7 +253,46 @@ describe("frame connection", () => {
       ok: false,
     });
     expect(await call("clipboard.read")).toMatchObject({ ok: false });
+    expect(await call("clipboard.readItems")).toMatchObject({ ok: false });
     expect(await call("noSuchThing")).toMatchObject({ ok: false });
+  });
+});
+
+describe("clipboard items", () => {
+  const png = new Blob(["png"], { type: "image/png" });
+  const text = new Blob(["hello"], { type: "text/plain" });
+  const getType = vi.fn(async (type: string) =>
+    type === "image/png" ? png : type === "text/plain" ? text : new Blob(),
+  );
+  const read = vi.fn(async () => [
+    { types: ["text/html", "image/png", "text/plain"], getType },
+    { types: ["text/html"], getType },
+  ]);
+
+  beforeEach(() => {
+    getType.mockClear();
+    read.mockClear();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      get: () => ({ read }),
+    });
+  });
+
+  afterEach(() => {
+    delete (navigator as unknown as Record<string, unknown>).clipboard;
+  });
+
+  it("hands over pictures and plain text right after a click, never HTML", async () => {
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    expect(await call("clipboard.readItems")).toMatchObject({ ok: false });
+    expect(read).not.toHaveBeenCalled();
+
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    const reply = await call("clipboard.readItems");
+    expect(reply).toMatchObject({ ok: true });
+    expect(reply.value).toEqual([{ "image/png": png, "text/plain": text }]);
+    expect(getType).not.toHaveBeenCalledWith("text/html");
   });
 });
 
@@ -397,6 +451,7 @@ describe("step up", () => {
       send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
       expect(await call("stepUp")).toMatchObject({ ok: false });
       expect(await call("clipboard.read")).toMatchObject({ ok: false });
+      expect(await call("clipboard.readItems")).toMatchObject({ ok: false });
       expect(stepUp.requestStepUp).not.toHaveBeenCalled();
     } finally {
       delete (navigator as unknown as Record<string, unknown>).userActivation;
@@ -530,5 +585,61 @@ describe("host actions for a frame", () => {
 
     resetHostContributions();
     resetShellBridge();
+  });
+});
+
+describe("big downloads", () => {
+  const ticketReply = (path: string) => ({
+    data: { ticket: "t1", path },
+  });
+
+  it("starts none out of the blue", async () => {
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    expect(await call("download.url", ["/logs?id=1", "app.log"])).toMatchObject(
+      { ok: false },
+    );
+    expect(mocks.post).not.toHaveBeenCalledWith(
+      expect.stringContaining("download-tickets"),
+      expect.anything(),
+    );
+  });
+
+  it("lets the browser download the plugin's own route after a click", async () => {
+    mocks.post.mockImplementationOnce(
+      async () => ticketReply("/logs?id=1") as never,
+    );
+    const clicked: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push(this.href);
+    });
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    const reply = await call("download.url", ["/logs?id=1", "app.log"]);
+    expect(reply).toMatchObject({ ok: true });
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/plugins/docker/download-tickets",
+      { path: "/logs?id=1" },
+    );
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0]).toMatch(
+      /\/plugin-api\/docker\/logs\?id=1&_download=t1$/,
+    );
+  });
+
+  it("hands the link to the desktop app", async () => {
+    mocks.post.mockImplementationOnce(async () => ticketReply("/zip") as never);
+    const downloadUrl = vi.fn(async () => true);
+    vi.stubGlobal("electronAPI", { isElectron: true, downloadUrl });
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    expect(await call("download.url", ["/zip"])).toMatchObject({ ok: true });
+    expect(downloadUrl).toHaveBeenCalledWith(
+      expect.stringMatching(/\/plugin-api\/docker\/zip\?_download=t1$/),
+    );
   });
 });
