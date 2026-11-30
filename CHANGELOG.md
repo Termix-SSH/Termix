@@ -59,6 +59,7 @@
 - SSH relays could keep a connection slot or a jump host open when the client left early
 - Cross-host action reads could serve a result cached for different inputs
 - Plugin binary downloads now stop at the size limit instead of reading the whole file first
+- Dragging a pane or tile edge could stay stuck when the mouse was let go outside the window
 
 ## 26.11.3
 
