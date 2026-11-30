@@ -25,6 +25,7 @@ const IPC_ARGS = {
   "get-setting": (key) => [v.settingKey(key)],
   "set-setting": (key, value) => [v.settingKey(key), v.settingValue(value)],
   "clipboard-write-text": (text) => [v.clipboardText(text)],
+  "download-url": (url) => [v.string(url, { min: 1, max: 4096, name: "url" })],
   "show-save-dialog": (options) => [v.dialogOptions(options)],
   "show-open-dialog": (options) => [v.dialogOptions(options)],
   "create-temp-file": (data) => [v.tempFile(data)],

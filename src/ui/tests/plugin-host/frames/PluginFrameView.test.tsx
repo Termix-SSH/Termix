@@ -149,6 +149,24 @@ describe("PluginFrameView", () => {
     expect(iframe.getAttribute("src")).toContain("v=7");
   });
 
+  it("lets only a full pane view refocus without a click", () => {
+    const allowOf = (fit: "fill" | "inline" | "bar" | "content") =>
+      render(
+        <PluginFrameView
+          pluginId="docker"
+          frameKey={fit}
+          fit={fit}
+          props={{}}
+        />,
+      )
+        .container.querySelector("iframe")!
+        .getAttribute("allow") ?? "";
+    expect(allowOf("fill")).toContain("focus-without-user-activation");
+    for (const fit of ["inline", "bar", "content"] as const) {
+      expect(allowOf(fit)).not.toContain("focus-without-user-activation");
+    }
+  });
+
   it("sends props once ready, again only when they change, with stable functions", () => {
     const onPick = vi.fn(() => "picked");
     const { rerender } = render(

@@ -461,6 +461,13 @@ export class PluginBridge {
     this.endpoint.close(reason);
     this.tokens.revokePlugin(this.pluginId);
     this.refs.clear();
+    this.serviceRefs.clear();
+    this.provided.clear();
+    this.tcpWatched.clear();
+    this.liveRequests.clear();
+    this.tablesByName.clear();
+    this.lockProvider = null;
+    this.router = null;
     for (const pending of this.pendingTcp.values()) {
       clearTimeout(pending.timer);
       pending.reject();
@@ -468,6 +475,7 @@ export class PluginBridge {
     this.pendingTcp.clear();
     for (const stream of this.openStreams.values()) stream.destroy();
     this.openStreams.clear();
+    this.unjoins.clear();
     this.sockets.clear();
     this.clientSockets = 0;
   }
@@ -1178,13 +1186,22 @@ export class PluginBridge {
             sink.once("drain", () => input.resume());
           }
         });
-        input.on("end", () => sink.end());
+        input.on("end", () => {
+          sink.end();
+          if (!input.writableEnded) input.end();
+        });
         input.on("error", (error: Error) => {
           sink.destroy?.(error);
           reject(error);
         });
-        sink.on("close", () => resolve(true));
-        sink.on("error", (error: Error) => reject(error));
+        sink.on("close", () => {
+          if (!input.destroyed) input.destroy();
+          resolve(true);
+        });
+        sink.on("error", (error: Error) => {
+          if (!input.destroyed) input.destroy(error);
+          reject(error);
+        });
       });
     });
     endpoint.handle("sftp.end", ([id]) => {
@@ -1601,13 +1618,22 @@ export class PluginBridge {
               sink.once("drain", () => input.resume());
             }
           });
-          input.on("end", () => sink.end());
+          input.on("end", () => {
+            sink.end();
+            if (!input.writableEnded) input.end();
+          });
           input.on("error", (error: Error) => {
             sink.destroy?.(error);
             reject(error);
           });
-          sink.on("finish", () => resolve());
-          sink.on("error", (error: Error) => reject(error));
+          sink.on("finish", () => {
+            if (!input.destroyed) input.destroy();
+            resolve();
+          });
+          sink.on("error", (error: Error) => {
+            if (!input.destroyed) input.destroy(error);
+            reject(error);
+          });
         });
         written.catch(() => {});
         return {
@@ -1971,6 +1997,7 @@ export class PluginBridge {
   private watchClient(id: string, client: unknown): void {
     const emitter = client as { once?: (e: string, fn: AnyFn) => void };
     emitter.once?.("close", () => {
+      this.tcpWatched.delete(id);
       if (!this.refs.has(id)) return;
       this.refs.delete(id);
       if (!this.closed) this.endpoint.notify("ssh.closed", [id]);
@@ -2121,6 +2148,7 @@ export class PluginBridge {
         if (!res.writableEnded) res.end();
       } else next(error);
     } finally {
+      if (bodyPort && !bodyPort.destroyed) bodyPort.destroy();
       this.liveRequests.delete(token);
       this.releaseLater(token);
     }
@@ -2325,6 +2353,7 @@ function plainArg(value: unknown): unknown {
 
 interface NodeReadable {
   on(e: string, fn: AnyFn): void;
+  off(e: string, fn: AnyFn): void;
   pause(): void;
   resume(): void;
   destroy?: () => void;
@@ -2338,13 +2367,10 @@ interface NodeWritable {
   destroy?: (error?: Error) => void;
 }
 
-interface NodeChannel {
+interface NodeChannel extends NodeReadable {
   write(chunk: Uint8Array): boolean;
   end(): void;
   once(event: string, fn: AnyFn): void;
-  on(event: string, fn: AnyFn): void;
-  pause(): void;
-  resume(): void;
   stderr: NodeReadable;
 }
 
@@ -2354,13 +2380,26 @@ function pump(
   port: StreamPort,
   onData?: () => void,
 ): void {
-  source.on("data", (chunk: Buffer) => {
+  let paused = false;
+  const resume = () => {
+    if (!paused) return;
+    paused = false;
+    source.resume();
+  };
+  const write = (chunk: Buffer) => {
     onData?.();
     if (!port.write(chunk)) {
+      paused = true;
       source.pause();
-      port.once("drain", () => source.resume());
+      port.once("drain", resume);
     }
+  };
+  port.once("close", () => {
+    source.off("data", write);
+    port.off("drain", resume);
+    resume();
   });
+  source.on("data", write);
 }
 
 function plainStats(value: unknown): unknown {

@@ -91,6 +91,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke("external-browser-login", authUrl, callbackPort),
 
   showSaveDialog: (options) => ipcRenderer.invoke("show-save-dialog", options),
+  downloadUrl: (url) => ipcRenderer.invoke("download-url", url),
   showOpenDialog: (options) => ipcRenderer.invoke("show-open-dialog", options),
   createTempFile: (fileData) =>
     ipcRenderer.invoke("create-temp-file", fileData),

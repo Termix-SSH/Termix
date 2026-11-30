@@ -30,7 +30,10 @@ const net = require("net");
 const tls = require("tls");
 const zlib = require("zlib");
 const crypto = require("crypto");
-const { isLocalBackendUrl } = require("./local-backend.cjs");
+const {
+  isLocalBackendUrl,
+  isPluginDownloadUrl,
+} = require("./local-backend.cjs");
 
 // Proves a request to the local backend comes from this app, not another
 // program on the machine. New every launch, never written to disk.
@@ -59,10 +62,6 @@ const { windowsLinuxMenuTemplate } = require("./keyboard-shortcuts.cjs");
 const { quitApp, closeAction, showTrayNotice } = require("./app-quit.cjs");
 const { selectLinuxPasswordStore } = require("./linux-password-store.cjs");
 const { forcedScaleFactor } = require("./linux-scale.cjs");
-const {
-  shouldDisableHardwareAcceleration,
-  createGpuCrashTracker,
-} = require("./gpu-config.cjs");
 // Saved by the file manager after the user picks an editor in a file dialog.
 const EXTERNAL_EDITOR_SETTING = "fileManager.externalEditorPath";
 
@@ -525,47 +524,8 @@ if (process.platform === "linux") {
   }
 }
 
-let initialDesktopSettings = {};
-try {
-  initialDesktopSettings = desktopSettings.getDesktopSettings();
-} catch (error) {
-  logToFile(
-    "[gpu] Failed to read desktop settings before startup:",
-    error.message,
-  );
-}
-
-const hardwareAccelerationDisabled = shouldDisableHardwareAcceleration({
-  platform: process.platform,
-  env: process.env,
-  settings: initialDesktopSettings,
-});
-
-if (hardwareAccelerationDisabled) {
+if (process.platform === "win32" || process.env.ELECTRON_DISABLE_GPU === "1") {
   app.disableHardwareAcceleration();
-} else {
-  const gpuCrashTracker = createGpuCrashTracker({
-    onThresholdReached: (details, count) => {
-      try {
-        desktopSettings.saveDesktopSettings({
-          disableHardwareAcceleration: true,
-        });
-        logToFile(
-          `[gpu] GPU process crashed ${count} times (last reason: ${details.reason}); disabling hardware acceleration on next launch.`,
-        );
-      } catch (error) {
-        logToFile(
-          "[gpu] Failed to persist hardware acceleration fallback:",
-          error.message,
-        );
-      }
-    },
-    log: logToFile,
-  });
-
-  app.on("child-process-gone", (_event, details) => {
-    gpuCrashTracker.handleChildProcessGone(details);
-  });
 }
 
 if (isInsecureModeEnabled()) {
@@ -2112,6 +2072,13 @@ ipc.handle("clipboard-write-text", (_event, text) => {
 });
 
 ipc.handle("clipboard-read-text", () => clipboard.readText());
+
+// A plugin's big download: the browser saves it straight from the backend.
+ipc.handle("download-url", (_event, url) => {
+  if (!mainWindow || !isPluginDownloadUrl(url, backendPort)) return false;
+  mainWindow.webContents.downloadURL(url);
+  return true;
+});
 
 ipc.handle("show-save-dialog", async (_event, options) => {
   return dialog.showSaveDialog(mainWindow, options);

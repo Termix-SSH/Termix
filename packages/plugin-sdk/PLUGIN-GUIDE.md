@@ -1,6 +1,6 @@
 # Termix plugin guide
 
-SDK 2.11.0 | Plugin API 2.9.0
+SDK 2.12.0 | Plugin API 2.9.0
 
 This guide is for anyone, person or AI coding tool, building a Termix plugin. It ships inside
 `@termix-ssh/plugin-sdk`, so the copy in your `node_modules` always matches the SDK you have installed.
@@ -927,6 +927,12 @@ before, with the same look and theme.
   and activity. Saved passwords are not available to a frame.
 - `invokeAction` runs your own actions and the ids in your manifest `uses`. Opening links, downloads,
   the clipboard, toasts and confirms go through the shell. `localStorage` works and is kept per plugin.
+  `navigator.clipboard` has `writeText`, `readText` and `read`; `read` returns only pictures and plain text.
+- To save a file, click an `<a download>` link to a `blob:` URL, or for anything big call
+  `app.downloadFromApi("/download?path=...")` with one of your own GET routes: the browser downloads it
+  straight from the server, so the save dialog shows at once and the file never sits in memory. Send
+  `Content-Disposition` with the file name. It needs Termix 26.12.0, so check it exists and keep the blob
+  path as a fallback.
 - Every frame runs activate with its own copy of your module state, so a view can't read what another
   view keeps in a module variable. To reach the background frame, give it an action registered with
   `registerAction(id, handler, { private: true })` and call it from the view: functions in the arguments
