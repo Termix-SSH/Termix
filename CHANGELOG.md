@@ -31,6 +31,7 @@
 - Desktop app linked to a server: plugin updates from the server are checked more closely before they are installed
 - Desktop app: windows a plugin opens always get a session of their own
 - Rate limits now apply however a URL is cased
+- Route rules for sessions started by plugins now apply however a URL is cased
 - Hosts could pulse as checking when no status checks were running
 - Plugins were restarted after the server was busy for half a minute, and turned off after this happened a few times, even though they were working
 - Plugin pages could not run other plugins' actions they are allowed to run and showed "Not available to plugin views"
