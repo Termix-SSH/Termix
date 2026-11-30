@@ -115,12 +115,28 @@ describe("findProblems", () => {
     });
     expect(findings.map((f) => f.text).join()).not.toContain("termix.lan");
 
+    const https = probe({
+      expect: "html",
+      frameAncestors: ["https://termix.lan", "app://termix"],
+    });
     expect(
       findProblems({
-        probes: [frame],
-        pageOrigin: "https://termix.lan",
+        probes: [https],
+        pageOrigin: "http://termix.lan",
       })[0]?.text,
     ).toContain("different protocol");
+  });
+
+  it("does not blame the proxy when an http policy covers an https page", () => {
+    const frame = probe({
+      expect: "html",
+      frameAncestors: ["http://termix.lan", "app://termix"],
+    });
+    expect(
+      findProblems({ probes: [frame], pageOrigin: "https://termix.lan" }).some(
+        (f) => f.text.startsWith("Plugin frames are blocked"),
+      ),
+    ).toBe(false);
   });
 
   it("finds nothing wrong when the policy names this page", () => {

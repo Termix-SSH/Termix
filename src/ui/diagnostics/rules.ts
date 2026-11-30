@@ -39,7 +39,14 @@ function originMismatch(page: string, sources: string[]): string | null {
       return [];
     }
   });
-  if (origins.some((url) => url.origin === here.origin)) return null;
+  // CSP lets an http source match the same site on https.
+  const matches = (url: URL) =>
+    url.origin === here.origin ||
+    (url.protocol === "http:" &&
+      here.protocol === "https:" &&
+      url.hostname === here.hostname &&
+      url.port === here.port);
+  if (origins.some(matches)) return null;
   const site = origins.find((url) => /^https?:$/.test(url.protocol));
   if (!site) return null;
   if (site.hostname !== here.hostname) return "host";
