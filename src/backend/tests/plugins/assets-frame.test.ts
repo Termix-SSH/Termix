@@ -4,12 +4,22 @@ import path from "node:path";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import express from "express";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   createPluginAssetsRouter,
   resolveFrameAsset,
 } from "../../plugins/assets.js";
 import { pluginFrameCsp } from "../../http/security-headers.js";
+import { getRequestBaseUrl } from "../../utils/request-origin.js";
+import { isEmbeddedBackend } from "../../utils/embedded-host.js";
 
 let root = "";
 let frameDir = "";
@@ -65,11 +75,13 @@ beforeAll(async () => {
           html: '<!doctype html><script src="../../_runtime/0123456789abcdef/assets/frame-abc.js"></script>',
           version: "0123456789abcdef",
         }),
-        frameCsp: (_req, pluginId) =>
+        // Wired like database.ts: the policy's base is the request's own.
+        frameCsp: (req, pluginId) =>
           pluginFrameCsp({
-            baseUrl: "https://termix.example",
+            baseUrl: getRequestBaseUrl(req),
             pluginId,
             hash: null,
+            desktop: isEmbeddedBackend(),
           }),
       },
     ),
@@ -89,6 +101,12 @@ describe("frame pages under /plugin-assets/<id>/_frame/", () => {
   it("serves the frame page with a CSP scoped to the plugin", async () => {
     const res = await fetch(
       `${baseUrl}/plugin-assets/framed/_frame/frame.html`,
+      {
+        headers: {
+          "x-forwarded-proto": "https",
+          "x-forwarded-host": "termix.example",
+        },
+      },
     );
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/html");
@@ -181,6 +199,70 @@ describe("frame pages under /plugin-assets/<id>/_frame/", () => {
   });
 });
 
+describe("frame sockets on the desktop's embedded backend", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  async function connectSrc(
+    host: string,
+    headers: Record<string, string> = {},
+  ) {
+    const res = await fetch(
+      `${baseUrl}/plugin-assets/framed/_frame/frame.html`,
+      {
+        headers: { "x-forwarded-host": host, ...headers },
+      },
+    );
+    expect(res.status).toBe(200);
+    return (res.headers.get("content-security-policy") ?? "")
+      .split("; ")
+      .find((directive) => directive.startsWith("connect-src "));
+  }
+
+  it("lets a localhost frame dial its own socket at 127.0.0.1", async () => {
+    vi.stubEnv("ELECTRON_EMBEDDED", "true");
+    expect(await connectSrc("localhost:30007")).toBe(
+      "connect-src http://localhost:30007/plugin-assets/framed/ http://localhost:30007/plugin-api/framed/ ws://localhost:30007/plugin-ws/framed/ ws://127.0.0.1:30007/plugin-ws/framed/ blob: data:",
+    );
+  });
+
+  it("adds nothing for a frame already at 127.0.0.1", async () => {
+    vi.stubEnv("ELECTRON_EMBEDDED", "true");
+    expect(await connectSrc("127.0.0.1:30007")).toBe(
+      "connect-src http://127.0.0.1:30007/plugin-assets/framed/ http://127.0.0.1:30007/plugin-api/framed/ ws://127.0.0.1:30007/plugin-ws/framed/ blob: data:",
+    );
+  });
+
+  it("keeps the policy of a web server on a loopback name", async () => {
+    vi.stubEnv("ELECTRON_EMBEDDED", "false");
+    for (const [host, headers, expected] of [
+      [
+        "localhost:30001",
+        {},
+        "connect-src http://localhost:30001/plugin-assets/framed/ http://localhost:30001/plugin-api/framed/ ws://localhost:30001/plugin-ws/framed/ blob: data:",
+      ],
+      [
+        "localhost",
+        { "x-forwarded-proto": "https", "x-forwarded-prefix": "/base/" },
+        "connect-src https://localhost/base/plugin-assets/framed/ https://localhost/base/plugin-api/framed/ wss://localhost/base/plugin-ws/framed/ blob: data:",
+      ],
+      [
+        "127.0.0.1:30001",
+        {},
+        "connect-src http://127.0.0.1:30001/plugin-assets/framed/ http://127.0.0.1:30001/plugin-api/framed/ ws://127.0.0.1:30001/plugin-ws/framed/ blob: data:",
+      ],
+      [
+        "constructor:30001",
+        {},
+        "connect-src http://constructor:30001/plugin-assets/framed/ http://constructor:30001/plugin-api/framed/ ws://constructor:30001/plugin-ws/framed/ blob: data:",
+      ],
+    ] as const) {
+      expect(await connectSrc(host, headers), host).toBe(expected);
+    }
+  });
+});
+
 describe("frame fonts", () => {
   it("come from the UI build, or from public/ when a dev runner has none", () => {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), "termix-fonts-"));
@@ -234,6 +316,12 @@ describe("pluginFrameCsp", () => {
     expect(csp).toContain(
       "connect-src https://termix.example/base/plugin-assets/docker/ https://termix.example/base/plugin-api/docker/ wss://termix.example/base/plugin-ws/docker/",
     );
+  });
+
+  it("can read back its own blob: and data: files, so <a download> links save", () => {
+    // The frame shim fetches a download link's href to hand the file to the
+    // shell; blocking it made File Manager downloads do nothing (#1941).
+    expect(csp).toMatch(/connect-src [^;]* blob: data:;/);
   });
 
   it("loads no picture, media or page from another site", () => {
