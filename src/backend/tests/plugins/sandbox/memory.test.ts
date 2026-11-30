@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sent = vi.hoisted(() => [] as unknown[]);
 vi.mock("../../../notify/core-notify.js", () => ({
@@ -6,10 +8,15 @@ vi.mock("../../../notify/core-notify.js", () => ({
     sent.push(notification);
   }),
 }));
+const supervisor = vi.hoisted(() => ({ statuses: [] as unknown[] }));
+vi.mock("../../../plugins/sandbox/supervisor.js", () => ({
+  getSandboxSupervisor: () => ({ status: () => supervisor.statuses }),
+}));
 
 import {
   buildMemoryReport,
   checkMemoryOnce,
+  currentMemoryReport,
   readMemoryLimit,
   resetMemoryAlerts,
   type PluginMemoryReport,
@@ -96,6 +103,100 @@ describe("memory report", () => {
       source: "container",
     });
     expect(tight.low).toBe(true);
+  });
+});
+
+describe("current memory report", () => {
+  // 20 plugins at 80 MB RSS each, most of it the node binary they share.
+  const plugins = Array.from({ length: 20 }, (_, i) => ({
+    pluginId: `p${i}`,
+    state: "ready" as const,
+    alwaysOn: false,
+    keepOnReason: null,
+    rssMb: 80,
+    crashes: 0,
+  }));
+  const cgroup = (map: Record<string, string>) => {
+    vi.spyOn(os, "totalmem").mockReturnValue(16 * GB);
+    vi.spyOn(process, "memoryUsage").mockReturnValue({
+      rss: 600 * MB,
+    } as NodeJS.MemoryUsage);
+    vi.spyOn(fs, "readFileSync").mockImplementation(((file: string) => {
+      if (file in map) return map[file];
+      throw new Error("ENOENT");
+    }) as typeof fs.readFileSync);
+  };
+  const v2 = (current: number, inactive: number) => ({
+    "/sys/fs/cgroup/memory.max": String(2 * GB),
+    "/sys/fs/cgroup/memory.current": `${current}\n`,
+    "/sys/fs/cgroup/memory.stat": `anon 1\nactive_file 2\ninactive_file ${inactive}\n`,
+  });
+
+  beforeEach(() => {
+    supervisor.statuses.splice(0, Infinity, ...plugins);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("uses the container's working set instead of summed RSS", async () => {
+    cgroup(v2(900 * MB, 53 * MB));
+    const report = await currentMemoryReport();
+    expect(report.totalMb).toBe(847);
+    expect(report.pluginsMb).toBe(1600);
+    expect(report.limitMb).toBe(2048);
+    expect(report.low).toBe(false);
+    await expect(checkMemoryOnce()).resolves.toBe(false);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("still warns when the container really is short", async () => {
+    cgroup(v2(1840 * MB, 80 * MB));
+    expect((await currentMemoryReport()).totalMb).toBe(1760);
+    await expect(checkMemoryOnce()).resolves.toBe(true);
+    expect(String((sent[0] as { body: string }).body)).toContain(
+      "1760 MB of 2048 MB",
+    );
+  });
+
+  it("keeps raw usage when the cache sample is as large as usage", async () => {
+    cgroup(v2(1840 * MB, 1850 * MB));
+    const report = await currentMemoryReport();
+    expect(report.totalMb).toBe(1840);
+    expect(report.low).toBe(true);
+  });
+
+  it("keeps raw usage when the cache sample is malformed", async () => {
+    cgroup(v2(1600 * MB, -100 * MB));
+    expect((await currentMemoryReport()).totalMb).toBe(1600);
+    cgroup(v2(1600 * MB, Number.NaN));
+    const report = await currentMemoryReport();
+    expect(report.totalMb).toBe(1600);
+    expect(report.low).toBe(false);
+  });
+
+  it("reads cgroup v1 usage less inactive page cache", async () => {
+    cgroup({
+      "/sys/fs/cgroup/memory/memory.limit_in_bytes": String(2 * GB),
+      "/sys/fs/cgroup/memory/memory.usage_in_bytes": String(700 * MB),
+      "/sys/fs/cgroup/memory/memory.stat": `inactive_file 5\ntotal_inactive_file ${200 * MB}\n`,
+    });
+    expect((await currentMemoryReport()).totalMb).toBe(500);
+  });
+
+  it("falls back to summed RSS without a readable usage file", async () => {
+    cgroup({ "/sys/fs/cgroup/memory.max": String(2 * GB) });
+    const report = await currentMemoryReport();
+    expect(report.totalMb).toBe(2200);
+    expect(report.low).toBe(true);
+  });
+
+  it("sums RSS outside a container", async () => {
+    cgroup({
+      "/sys/fs/cgroup/memory.max": "max",
+      "/sys/fs/cgroup/memory.current": String(900 * MB),
+    });
+    const report = await currentMemoryReport();
+    expect(report.limitSource).toBe("system");
+    expect(report.totalMb).toBe(2200);
   });
 });
 

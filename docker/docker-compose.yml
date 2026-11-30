@@ -17,6 +17,8 @@ services:
       - FOWNER
       - SETUID
       - SETGID
+      # Lets Termix stop its plugin processes right away.
+      - KILL
       # Optional: firewall rules that keep plugins without network access offline.
       # - NET_ADMIN
     security_opt:
