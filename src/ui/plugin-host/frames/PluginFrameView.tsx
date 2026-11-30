@@ -17,7 +17,7 @@ import {
 } from "react";
 import { usePluginStore } from "../plugin-store";
 import { setForeignAnchor } from "./foreign-anchors";
-import { FRAME_ALLOW } from "./frame-allow";
+import { FRAME_ALLOW, FRAME_ALLOW_FOCUS } from "./frame-allow";
 import { lastSize, rememberSize, sizeKey } from "./frame-sizes";
 import { useInSeamlessTile } from "@/components/tile-grid/context";
 import {
@@ -462,7 +462,7 @@ ${src}`;
       src={src}
       sandbox={SANDBOX}
       referrerPolicy="no-referrer"
-      allow={FRAME_ALLOW}
+      allow={fit === "fill" ? FRAME_ALLOW_FOCUS : FRAME_ALLOW}
       title={pluginId}
       data-plugin-frame={pluginId}
       className={className}
