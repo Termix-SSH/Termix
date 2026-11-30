@@ -15,6 +15,7 @@
 - Plugins made for an older Termix get their update on the next update check, even with auto update off
 - Desktop app: an update that fails its signature check links to its release page instead of only saying the check failed
 - Signing in to the mobile app through an identity provider needs the newest mobile app
+- After a server restart, a sign in that was waiting for its second factor starts over
 
 ### Fixed
 

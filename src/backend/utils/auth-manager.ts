@@ -518,6 +518,8 @@ class AuthManager {
           userId,
           sessionId,
         });
+        // A token without its session row would carry none of its limits.
+        throw error;
       }
 
       return token;
@@ -1262,7 +1264,7 @@ class AuthManager {
 
     const userRepository = createCurrentUserRepository();
     const admin = await userRepository.findById(adminUserId);
-    if (!admin?.isAdmin) {
+    if (!admin?.isAdmin || admin.disabledAt) {
       databaseLogger.warn("Impersonation attempt by non-admin", {
         operation: "admin_impersonation_denied",
         userId: adminUserId,
@@ -1394,7 +1396,7 @@ class AuthManager {
           payload.userId,
         );
 
-        if (!user?.isAdmin) {
+        if (!user?.isAdmin || user.disabledAt) {
           databaseLogger.warn(
             "Non-admin user attempted to access admin endpoint",
             {
