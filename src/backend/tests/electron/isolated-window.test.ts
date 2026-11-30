@@ -80,23 +80,18 @@ describe("isolated windows", () => {
       disableBlinkFeatures: "Auxclick",
     });
   });
-  it("uses a caller-supplied partition when given one", async () => {
-    await manager.open({ url: "https://service.test", partition: "fixed" });
-    expect(fromPartition.mock.calls[0][0]).toBe("fixed");
+  it("uses a plugin partition core derived", async () => {
+    const partition = `plugin-window-${"a".repeat(64)}`;
+    await manager.open({ url: "https://service.test", partition });
+    expect(fromPartition.mock.calls[0][0]).toBe(partition);
   });
-  it("refuses the partitions kept for embedded view logins", async () => {
-    await expect(
-      manager.open({
-        url: "https://service.test",
-        partition: "embedded-login-a",
-      }),
-    ).rejects.toThrow();
+  it("refuses any other partition name", async () => {
+    for (const partition of ["embedded-login-a", "fixed", "persist:termix"]) {
+      await expect(
+        manager.open({ url: "https://service.test", partition }),
+      ).rejects.toThrow();
+    }
     expect(fromPartition).not.toHaveBeenCalled();
-    await manager.open({
-      url: "https://service.test",
-      partition: "my-embedded-login-a",
-    });
-    expect(fromPartition.mock.calls[0][0]).toBe("my-embedded-login-a");
   });
   it("rejects non-web destinations before creating a session", async () => {
     for (const url of [

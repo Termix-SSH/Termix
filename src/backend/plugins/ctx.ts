@@ -19,6 +19,7 @@
  * believed.
  */
 
+import crypto from "crypto";
 import { pluginLogger } from "../utils/logger.js";
 import { getRequestBaseUrlWithForceHTTPS } from "../utils/request-origin.js";
 import { pluginEvents } from "./events.js";
@@ -456,7 +457,7 @@ export function createPluginContext(
       }
       return requestFromElectronMain<{ success: true }>(
         "open-isolated-window",
-        request,
+        { ...request, partition: isolatedPartition(pluginId, request) },
       );
     },
     {
@@ -1330,4 +1331,22 @@ function requestMeta(request: unknown): {
     ipAddress: req.ip || req.socket?.remoteAddress || undefined,
     userAgent: typeof userAgent === "string" ? userAgent : undefined,
   };
+}
+
+/**
+ * A plugin's partition is only a label. The real session name comes from the
+ * plugin id and that label, so a plugin can never name the app's own session
+ * or another plugin's.
+ */
+export function isolatedPartition(
+  pluginId: string,
+  request: PluginOpenIsolatedWindowRequest,
+): string | undefined {
+  const label = request.partition;
+  if (typeof label !== "string" || !label) return undefined;
+  const hash = crypto
+    .createHash("sha256")
+    .update(`${pluginId}:${label}`)
+    .digest("hex");
+  return `plugin-window-${hash}`;
 }

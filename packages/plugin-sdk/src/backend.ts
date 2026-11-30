@@ -2872,7 +2872,10 @@ export interface PluginUsers extends Partial<PluginUserAccounts> {
 export interface PluginOpenIsolatedWindowRequest {
   /** http(s) only. Refused when it points anywhere else. */
   url: string;
-  /** Isolated Electron session partition; a fresh one when omitted. */
+  /**
+   * A label for the window's session. Windows of this plugin with the same
+   * label share one; a fresh session when omitted.
+   */
   partition?: string;
   title?: string;
   /** Present an invalid TLS certificate on this window's own origin only. */
