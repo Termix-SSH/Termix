@@ -2,7 +2,7 @@ import { lookup, type LookupAddress, type LookupOptions } from "dns";
 import { BlockList, isIP } from "net";
 import { Agent, fetch as undiciFetch } from "undici";
 import type { Dispatcher } from "undici-types";
-import { getProxyAgent } from "./proxy-agent.js";
+import { resolveProxyAgent } from "./proxy-agent.js";
 
 type DnsLookupFn = (
   hostname: string,
@@ -316,7 +316,7 @@ export async function safeOutboundFetch(
     !refuseAddress &&
     !tls.ca &&
     tls.rejectUnauthorized !== false
-      ? getProxyAgent(url.toString())
+      ? await resolveProxyAgent(url.toString())
       : undefined;
   if (proxy) {
     return (await undiciFetch(url.toString(), {
