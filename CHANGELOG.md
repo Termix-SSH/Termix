@@ -24,6 +24,7 @@
 - Plugin pages never loaded in Chrome when Termix was opened on a local network address
 - Plugin pages could not show their own pages in an inner frame, like the Moonlight stream view
 - Terminal lost keyboard focus after a tab switch or Tab completion until you clicked it
+- Desktop app: RDP, VNC and ARD sessions hung at the handshake
 
 ## 26.11.3
 
