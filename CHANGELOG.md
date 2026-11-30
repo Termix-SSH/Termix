@@ -18,11 +18,16 @@
 ### Fixed
 
 - Finished and cancelled plugin streams could keep memory allocated
-- An active Remote Desktop display connection could be stopped as idle
+- An active desktop display connection could be stopped as idle
+- A failed background call could leave an unhandled rejection in a plugin process
+- Repeated plugin process failures could turn off the active layout
+- The container memory warning could count shared process memory more than once
+- Cross-host file copies could fail while opening the SFTP transfer
 
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
 - Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
+- Plugins were restarted after the server was busy for half a minute, and turned off after this happened a few times, even though they were working
 - Plugin pages could not run other plugins' actions they are allowed to run and showed "Not available to plugin views"
 - Plugin pages could not read pictures from the clipboard. They can again, right after a click, like text
 - Dropdowns in plugin pages closed again the moment they opened

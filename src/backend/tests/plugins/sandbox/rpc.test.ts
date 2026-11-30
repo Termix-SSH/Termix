@@ -352,6 +352,27 @@ describe("sandbox rpc", () => {
     });
   });
 
+  it("releases a sender blocked on credit when the reader cancels", async () => {
+    const { host, child } = pair();
+    host.handle("stream", () => {
+      const port = host.openStream();
+      for (let i = 0; i < 24; i++) port.write(Buffer.alloc(STREAM_WINDOW / 4));
+      port.end();
+      return port;
+    });
+
+    const reader = (await child.call("stream")) as StreamPort;
+    await vi.waitFor(() =>
+      expect(reader.readableLength).toBeGreaterThanOrEqual(16),
+    );
+    reader.destroy();
+
+    await vi.waitFor(() => {
+      expect(host.streamCount).toBe(0);
+      expect(child.streamCount).toBe(0);
+    });
+  });
+
   it("drops late frames for already-closed streams instead of reopening zombie ports", async () => {
     const { host, child } = pair();
     let hostPort!: StreamPort;
