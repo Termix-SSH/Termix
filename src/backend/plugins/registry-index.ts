@@ -29,7 +29,7 @@ import {
   isBlockedAddress,
   safeOutboundFetch,
 } from "../utils/safe-outbound-fetch.js";
-import { fetchWithProxy, getProxyAgent } from "../utils/proxy-agent.js";
+import { fetchWithProxy, resolveProxyAgent } from "../utils/proxy-agent.js";
 import { pluginLogger } from "../utils/logger.js";
 import {
   COMMUNITY_PLUGIN_KEYS,
@@ -442,7 +442,7 @@ async function fetchFollowing(
       headers: { "User-Agent": "Termix" },
       signal,
     };
-    const response = getProxyAgent(current)
+    const response = (await resolveProxyAgent(current))
       ? await fetchThroughProxy(current, options, privateHosts)
       : await safeOutboundFetch(current, options, privateHosts);
     if (response.status >= 300 && response.status < 400) {

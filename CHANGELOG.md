@@ -24,12 +24,13 @@
 - A failed background call could leave an unhandled rejection in a plugin process
 - Repeated plugin process failures could turn off the active layout
 - The container memory warning could count shared process memory more than once
-- Cross-host file copies could fail while opening the SFTP transfer
+- Cross-host file copies and streamed downloads could fail when a plugin opened an SFTP file
 
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
 - Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
 - Desktop app linked to a server: plugin updates from the server are checked more closely before they are installed
+- Desktop app linked to a server: plugins signed with the current Termix keys were switched off after each update and had to be turned on by hand
 - Desktop app: windows a plugin opens always get a session of their own
 - Rate limits now apply however a URL is cased
 - Route rules for sessions started by plugins now apply however a URL is cased
@@ -63,6 +64,12 @@
 - Docker: security key logins did not work, SSL_CERT_PATH and SSL_KEY_PATH were ignored, and the saved .env was run as a script instead of read
 - Desktop app: local terminals no longer inherit Termix's own keys and internal settings from the environment
 - Postgres: an idle connection dropping could crash the server, and connecting to a database that does not answer waited forever
+- Desktop app: updates could fail their signature check when an old copy of the signing trust data was cached
+- Desktop app on Windows: hardware acceleration is on again, so long terminal sessions scroll smoothly. It turns itself off if the graphics process keeps crashing, and can be turned off in the desktop settings
+- Desktop app: when the local server cannot start, the screen shows its last lines and a button to open the log folder, and says when a portable app was unpacked over an old one
+- Desktop app: Sync and plugins failed against a server whose certificate comes from a private CA, since the app drops NODE_EXTRA_CA_CERTS. The backend and plugins now trust the system certificate store like the app window does, so add the CA there
+- Desktop app: linking to a server, plugin downloads and update checks ignored the system proxy
+- Desktop app linked to a server: File Manager and other plugins connected straight to hosts set to connect from the server, and status checks showed hosts only the server can reach as offline
 - Desktop app linked to a server: a plugin starting in the app, like after switching to the full build, no longer resets every host's own settings for that plugin on the server to the plugin's defaults
 
 ## 26.11.3

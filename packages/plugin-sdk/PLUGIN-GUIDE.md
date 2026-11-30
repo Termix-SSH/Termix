@@ -534,6 +534,10 @@ router.post("/notes", async (req, res) => {
   26.11.3) ends every connection core holds to it, for all users and plugins, and resolves to the count.
   `provide({ check, probes: true })` also asks you before status checks (profile `"probe"`): hosts you deny
   drop out of `ctx.hosts.probeTargets`.
+- Status checks on a linked desktop (Termix 26.12.0): a target from `ctx.hosts.probeTargets` with `relayed: true`
+  may only be reachable through the linked server. Check it with `ctx.ssh.probe(id)`, which goes through the relay,
+  not with `ctx.network.tcpProbe`. A host object you build yourself for `ctx.ssh.connect` or `openTransport` gets
+  its connection origin from the saved host, so the relay still applies.
 - Secret references that need the person to unlock something first (Termix 26.11.3): register with
   `ctx.credentials.registerSecretResolver(scheme, resolve, { unlockTab })` and throw an error whose `code` is
   `"unlock-required"`. A connect by the person whose reference it is then gets `access-required` with your tab and

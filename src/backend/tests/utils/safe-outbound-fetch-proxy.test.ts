@@ -24,6 +24,7 @@ vi.mock("undici", () => ({
 
 vi.mock("../../utils/proxy-agent.js", () => ({
   getProxyAgent: () => (h.proxyConfigured ? h.proxy : undefined),
+  resolveProxyAgent: async () => (h.proxyConfigured ? h.proxy : undefined),
 }));
 
 const { safeOutboundFetch } =

@@ -57,6 +57,31 @@ function harness() {
     sftp: (cb: (err: unknown, s: unknown) => void) =>
       cb(null, {
         end: vi.fn(),
+        open: (_path: string, _flags: string, done: AnyFn) =>
+          done(null, Buffer.from("handle")),
+        read: (
+          _handle: Buffer,
+          buffer: Buffer,
+          offset: number,
+          _length: number,
+          position: number,
+          done: AnyFn,
+        ) => {
+          if (position === 1024) {
+            done(Object.assign(new Error("Permission denied"), { code: 3 }));
+            return;
+          }
+          buffer.write("ok", offset);
+          done(null, 2, buffer);
+        },
+        write: (
+          _handle: Buffer,
+          _buffer: Buffer,
+          _offset: number,
+          length: number,
+          _position: number,
+          done: AnyFn,
+        ) => done(null, length),
         stat: (_p: string, done: (e: unknown, v: unknown) => void) =>
           done(null, {
             size: 5,
@@ -635,6 +660,38 @@ describe("ssh handles", () => {
     });
     expect(await h.send("sftp.end", [id])).toMatchObject({ t: "ok" });
     expect(await h.send("sftp.end", [id])).toMatchObject({ t: "err" });
+  });
+
+  it("forwards SFTP file handles and returns only the bytes read", async () => {
+    const h = harness();
+    const conn = (await h.send("ssh.connect", [1, {}])) as {
+      v: { client: { $ssh: string } };
+    };
+    const opened = (await h.send("ssh.sftp", [conn.v.client.$ssh])) as {
+      v: { $sftp: string };
+    };
+    const id = opened.v.$sftp;
+    const file = await h.send("sftp.call", [id, "open", ["/file", "r"]]);
+    expect(file).toMatchObject({ t: "ok", v: Buffer.from("handle") });
+    expect(
+      await h.send("sftp.call", [id, "read", [file.v, 4, 512]]),
+    ).toMatchObject({ t: "ok", v: Buffer.from("ok") });
+    expect(
+      await h.send("sftp.call", [id, "read", [file.v, 256 * 1024 + 1, 0]]),
+    ).toMatchObject({ t: "err", e: { message: "Invalid SFTP read range" } });
+    expect(
+      await h.send("sftp.call", [id, "read", [file.v, 4, 1024]]),
+    ).toMatchObject({ t: "err", e: { code: 3 } });
+    expect(
+      await h.send("sftp.call", [
+        id,
+        "write",
+        [file.v, Buffer.from("ok"), 512],
+      ]),
+    ).toMatchObject({ t: "ok", v: 2 });
+    expect(
+      await h.send("sftp.call", [id, "write", [file.v, Buffer.from("ok"), -1]]),
+    ).toMatchObject({ t: "err", e: { message: "Invalid SFTP write range" } });
   });
 });
 

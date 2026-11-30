@@ -30,7 +30,7 @@ export type Wire =
 export interface WireError {
   message: string;
   name?: string;
-  code?: string;
+  code?: string | number;
   status?: number;
   /** An access-required answer's tab and kind. */
   requestTab?: string;
@@ -790,7 +790,10 @@ export function toWireError(error: unknown): WireError {
     return {
       message: error.message + resource,
       name: error.name,
-      code: typeof extra.code === "string" ? extra.code : undefined,
+      code:
+        typeof extra.code === "string" || typeof extra.code === "number"
+          ? extra.code
+          : undefined,
       status: typeof status === "number" ? status : undefined,
       ...(typeof extra.requestTab === "string"
         ? { requestTab: extra.requestTab }
@@ -805,13 +808,13 @@ export function toWireError(error: unknown): WireError {
 
 export function fromWireError(wire: WireError): Error {
   const error = new Error(wire.message) as Error & {
-    code?: string;
+    code?: string | number;
     status?: number;
     requestTab?: string;
     requestKind?: string;
   };
   if (wire.name) error.name = wire.name;
-  if (wire.code) error.code = wire.code;
+  if (wire.code !== undefined) error.code = wire.code;
   if (wire.status) error.status = wire.status;
   if (typeof wire.requestTab === "string") error.requestTab = wire.requestTab;
   if (typeof wire.requestKind === "string") {

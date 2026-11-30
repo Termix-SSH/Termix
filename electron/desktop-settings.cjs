@@ -38,6 +38,7 @@ const DEFAULTS = {
   macTrayIcon: "monochrome",
   closeToTray: true,
   trayNoticeShown: false,
+  hardwareAcceleration: true,
 };
 
 // The settings the app's page may change. The rest are set by the main
@@ -45,6 +46,8 @@ const DEFAULTS = {
 const RENDERER_SETTINGS = {
   defaultConnectionOrigin: (value) => value === "local" || value === "remote",
   closeToTray: (value) => typeof value === "boolean",
+  // Takes effect on the next start.
+  hardwareAcceleration: (value) => typeof value === "boolean",
 };
 
 function rendererSettings(settings) {

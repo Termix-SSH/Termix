@@ -56,7 +56,12 @@ const { readLogTail } = require("./log-tail.cjs");
 const deepLink = require("./deep-link.cjs");
 const pluginNodePin = require("./plugin-node.json");
 const linkedServer = require("./linked-server.cjs");
+const {
+  parseResolvedProxy,
+  validateProxyTargetUrl,
+} = require("./proxy-resolver.cjs");
 const desktopSettings = require("./desktop-settings.cjs");
+const { hardwareAccelerationOff, watchGpuCrashes } = require("./gpu.cjs");
 const autoUpdates = require("./auto-updater.cjs");
 const { windowsLinuxMenuTemplate } = require("./keyboard-shortcuts.cjs");
 const { quitApp, closeAction, showTrayNotice } = require("./app-quit.cjs");
@@ -530,8 +535,15 @@ if (process.platform === "linux") {
   }
 }
 
-if (process.platform === "win32" || process.env.ELECTRON_DISABLE_GPU === "1") {
+if (
+  hardwareAccelerationOff(process.env, desktopSettings.getDesktopSettings())
+) {
   app.disableHardwareAcceleration();
+} else {
+  watchGpuCrashes(app, {
+    save: (settings) => desktopSettings.saveDesktopSettings(settings),
+    log: logToFile,
+  });
 }
 
 if (isInsecureModeEnabled()) {
@@ -640,6 +652,13 @@ const BACKEND_REQUEST_HANDLERS = {
     linkedServer.setLinkedServer(payload);
     return { success: true };
   },
+  // Resolves the OS/Chromium proxy (WinINET, macOS System Configuration,
+  // --proxy-server) for outbound requests made by the embedded Node backend.
+  "resolve-proxy": async (payload) => {
+    const targetUrl = validateProxyTargetUrl(payload?.url);
+    const pac = await session.defaultSession.resolveProxy(targetUrl);
+    return parseResolvedProxy(pac);
+  },
 };
 
 // A plain absolute path on this machine, never a URL or a relative path.
@@ -711,6 +730,8 @@ let backendStopRequested = false;
 // classified after the fact.
 const BACKEND_STDERR_TAIL_LIMIT = 8192;
 let backendStderrTail = "";
+// Both streams, for the lines the failure screen shows.
+let backendOutputTail = "";
 let tray = null;
 let isQuitting = false;
 const tempFiles = new Map();
@@ -1086,6 +1107,7 @@ function startBackendServer() {
   backendFailure = null;
   backendStopRequested = false;
   backendStderrTail = "";
+  backendOutputTail = "";
   return new Promise((resolve) => {
     const { entryPath, backendCwd } = getBackendPaths();
 
@@ -1180,6 +1202,9 @@ function startBackendServer() {
     }, 15000);
 
     backendProcess.stdout.on("data", (data) => {
+      backendOutputTail = (backendOutputTail + data.toString()).slice(
+        -BACKEND_STDERR_TAIL_LIMIT,
+      );
       const msg = data.toString().trim();
       logToFile("[backend]", msg);
       if (!resolved && msg.includes("started successfully")) {
@@ -1197,6 +1222,9 @@ function startBackendServer() {
     backendProcess.stderr.on("data", (data) => {
       const chunk = data.toString();
       backendStderrTail = (backendStderrTail + chunk).slice(
+        -BACKEND_STDERR_TAIL_LIMIT,
+      );
+      backendOutputTail = (backendOutputTail + chunk).slice(
         -BACKEND_STDERR_TAIL_LIMIT,
       );
       logToFile("[backend:stderr]", chunk.trim());
@@ -1226,7 +1254,10 @@ function startBackendServer() {
       // for, so it is the sole guard here -- past it, every exit means the
       // backend is gone and the renderer must stop waiting for it.
       if (!backendStopRequested) {
-        backendFailure = classifyBackendFailure(backendStderrTail);
+        backendFailure = classifyBackendFailure(
+          backendStderrTail,
+          backendOutputTail,
+        );
         logToFile("Backend failure classified as:", backendFailure.reason);
       }
       backendProcess = null;
@@ -1969,6 +2000,7 @@ function startAppUpdater() {
       },
       verifyBundle: sigstoreBundleVerifier({
         cachePath: path.join(app.getPath("userData"), "sigstore-tuf"),
+        log: logToFile,
       }),
       fetchRevocations: async () => {
         const { net } = require("electron");
@@ -1993,6 +2025,11 @@ function startAppUpdater() {
 
 ipc.handle("desktop-update-get-state", () => appUpdater?.getState() ?? null);
 ipc.handle("diagnostics-desktop-log", () => readLogTail(fs, logFile));
+// The failure screen's button. Opens the folder the app log is in.
+ipc.handle("open-log-folder", async () => {
+  const error = await shell.openPath(path.dirname(logFile));
+  return error ? { success: false, error } : { success: true };
+});
 ipc.handle("desktop-update-check", () => appUpdater?.check() ?? null);
 ipc.handle("desktop-update-download", () => appUpdater?.download() ?? null);
 ipc.handle("desktop-update-install", () => appUpdater?.install() ?? false);

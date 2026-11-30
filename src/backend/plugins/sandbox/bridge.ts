@@ -1154,7 +1154,9 @@ export class PluginBridge {
         throw new Error(`SFTP method ${method} is not available`);
       }
       const sftp = this.ref<Record<string, AnyFn>>(id, "sftp");
-      const list = (Array.isArray(args) ? args : []).map(plainArg);
+      let list = (Array.isArray(args) ? args : []).map(plainArg);
+      if (method === "read") return readSftpBytes(sftp.read.bind(sftp), list);
+      if (method === "write") list = sftpWriteArgs(list);
       const result = await new Promise((resolve, reject) =>
         sftp[String(method)].call(
           sftp,
@@ -2301,7 +2303,57 @@ const SFTP_METHODS = new Set([
   "symlink",
   "readlink",
   "exists",
+  "open",
+  "close",
+  "fstat",
+  "opendir",
+  "read",
+  "write",
 ]);
+
+const MAX_SFTP_CHUNK_BYTES = 256 * 1024;
+
+function isSftpOffset(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function readSftpBytes(read: AnyFn, [handle, length, position]: unknown[]) {
+  if (
+    !Buffer.isBuffer(handle) ||
+    !isSftpOffset(length) ||
+    length > MAX_SFTP_CHUNK_BYTES ||
+    !isSftpOffset(position)
+  ) {
+    throw new Error("Invalid SFTP read range");
+  }
+  if (length === 0) return Buffer.alloc(0);
+  const buffer = Buffer.alloc(length);
+  return new Promise<Buffer>((resolve, reject) => {
+    read(
+      handle,
+      buffer,
+      0,
+      length,
+      position,
+      (error: unknown, count: number) => {
+        if (error) reject(error);
+        else resolve(buffer.subarray(0, count));
+      },
+    );
+  });
+}
+
+function sftpWriteArgs([handle, buffer, position]: unknown[]) {
+  if (
+    !Buffer.isBuffer(handle) ||
+    !Buffer.isBuffer(buffer) ||
+    buffer.length > MAX_SFTP_CHUNK_BYTES ||
+    !isSftpOffset(position)
+  ) {
+    throw new Error("Invalid SFTP write range");
+  }
+  return [handle, buffer, 0, buffer.length, position];
+}
 
 /**
  * The request's path as the plugin's own router sees it. Under a mounted

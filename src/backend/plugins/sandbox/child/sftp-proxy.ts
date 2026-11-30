@@ -35,7 +35,27 @@ const SFTP_METHODS = [
   "symlink",
   "readlink",
   "exists",
+  "open",
+  "close",
+  "fstat",
+  "opendir",
 ];
+
+function sftpBufferSlice(buffer: unknown, offset: unknown, length: unknown) {
+  if (
+    !Buffer.isBuffer(buffer) ||
+    typeof offset !== "number" ||
+    !Number.isSafeInteger(offset) ||
+    offset < 0 ||
+    typeof length !== "number" ||
+    !Number.isSafeInteger(length) ||
+    length < 0 ||
+    length > buffer.length - offset
+  ) {
+    throw new RangeError("Invalid SFTP buffer range");
+  }
+  return buffer.subarray(offset, offset + length);
+}
 
 export function sftpProxy(
   id: string,
@@ -64,6 +84,33 @@ export function sftpProxy(
         .catch((error) => cb(error));
     };
   }
+  proxy.read = (handle, buffer, offset, length, position, callback) => {
+    const done = callback as AnyFn;
+    const target = sftpBufferSlice(buffer, offset, length);
+    void endpoint
+      .call("sftp.call", [id, "read", [handle, length, position]])
+      .then(
+        (value) => {
+          if (!Buffer.isBuffer(value) || value.length > target.length) {
+            done(new Error("Invalid SFTP read reply"));
+            return;
+          }
+          value.copy(target);
+          done(undefined, value.length, buffer, position);
+        },
+        (error: unknown) => done(error),
+      );
+  };
+  proxy.write = (handle, buffer, offset, length, position, callback) => {
+    const done = callback as AnyFn;
+    const chunk = Buffer.from(sftpBufferSlice(buffer, offset, length));
+    void endpoint
+      .call("sftp.call", [id, "write", [handle, chunk, position]])
+      .then(
+        (value) => done(undefined, value),
+        (error: unknown) => done(error),
+      );
+  };
   proxy.createReadStream = (path: unknown) => {
     const out = new PassThrough();
     endpoint

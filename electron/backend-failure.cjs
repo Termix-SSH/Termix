@@ -38,15 +38,57 @@ function parseConflictingPort(stderr) {
 // Part of PRE_29_DATABASE_ERROR in src/backend/database/db/upgrade-guard.ts.
 const OLD_DATABASE_MARKER = "This database is from Termix 2.8 or older";
 
-function classifyBackendFailure(stderr = "") {
+// A native module built for another Electron, usually a portable app
+// unpacked over an older copy.
+const NATIVE_MODULE_MARKERS = [
+  "was compiled against a different Node.js version",
+  "NODE_MODULE_VERSION",
+];
+
+function classifyBackendFailure(stderr = "", output = stderr) {
+  const lines = failureLines(output);
   if (stderr.includes(OLD_DATABASE_MARKER)) {
-    return { reason: "old-database", port: null };
+    return { reason: "old-database", port: null, lines };
   }
   if (stderr.includes("EADDRINUSE")) {
-    return { reason: "port-in-use", port: parseConflictingPort(stderr) };
+    return { reason: "port-in-use", port: parseConflictingPort(stderr), lines };
+  }
+  if (NATIVE_MODULE_MARKERS.some((marker) => output.includes(marker))) {
+    return { reason: "native-module", port: null, lines };
   }
 
-  return { reason: "crashed", port: null };
+  return { reason: "crashed", port: null, lines };
 }
 
-module.exports = { classifyBackendFailure };
+const MAX_LINES = 15;
+const MAX_LINE_LENGTH = 300;
+
+const SECRET_PATTERNS = [
+  [/\btmx_[A-Za-z0-9]+/g, "tmx_[hidden]"],
+  [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi, "$1 [hidden]"],
+  [/\b(jwt|token|password|passphrase|secret|key)=[^\s;&]+/gi, "$1=[hidden]"],
+  [/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[hidden]"],
+];
+
+/**
+ * The last lines the backend wrote before it stopped, safe to show on the
+ * failure screen: secrets and the user's home folder are taken out.
+ */
+function failureLines(output = "", home = require("os").homedir()) {
+  const lines = String(output)
+    .split(/\r?\n/)
+    .map((line) => line.trimEnd())
+    .filter((line) => line.trim());
+  return lines.slice(-MAX_LINES).map((line) => {
+    let clean = line;
+    if (home) clean = clean.split(home).join("~");
+    for (const [pattern, replacement] of SECRET_PATTERNS) {
+      clean = clean.replace(pattern, replacement);
+    }
+    return clean.length > MAX_LINE_LENGTH
+      ? `${clean.slice(0, MAX_LINE_LENGTH)}...`
+      : clean;
+  });
+}
+
+module.exports = { classifyBackendFailure, failureLines };
