@@ -146,8 +146,47 @@ import {
 } from "./rate-limit.js";
 import { getClientIp } from "./request-origin.js";
 import { isCookieOriginAllowed } from "./ws-auth.js";
+import {
+  consumeDownloadTicket,
+  DOWNLOAD_TICKET_QUERY_PARAM,
+} from "../plugins/download-tickets.js";
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/** Query parameter carrying a plugin-frame token on nested iframe navigations. */
+export const FRAME_TOKEN_QUERY_PARAM = "_frameToken";
+
+function readQueryParam(req: Request, name: string): string | undefined {
+  const fromQuery = (req.query as Record<string, unknown> | undefined)?.[name];
+  if (typeof fromQuery === "string" && fromQuery) return fromQuery;
+  if (typeof req.url === "string" && req.url.includes(name)) {
+    try {
+      const parsed = new URL(req.url, "http://localhost");
+      const value = parsed.searchParams.get(name);
+      if (value) return value;
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+function stripQueryParam(rawUrl: string, param: string): string {
+  const queryIndex = rawUrl.indexOf("?");
+  if (queryIndex === -1) return rawUrl;
+  const pathPart = rawUrl.slice(0, queryIndex);
+  const hashIndex = rawUrl.indexOf("#", queryIndex);
+  const queryPart =
+    hashIndex === -1
+      ? rawUrl.slice(queryIndex + 1)
+      : rawUrl.slice(queryIndex + 1, hashIndex);
+  const hashPart = hashIndex === -1 ? "" : rawUrl.slice(hashIndex);
+  const params = new URLSearchParams(queryPart);
+  if (!params.has(param)) return rawUrl;
+  params.delete(param);
+  const remaining = params.toString();
+  return `${pathPart}${remaining ? `?${remaining}` : ""}${hashPart}`;
+}
 
 /**
  * The browser sends the login cookie from sibling subdomains and other ports
@@ -1008,9 +1047,41 @@ class AuthManager {
   createAuthMiddleware(options: { framePluginId?: string } = {}) {
     return async (req: Request, res: Response, next: NextFunction) => {
       const authReq = req as AuthenticatedRequest;
-      const { token, refused } = requestToken(authReq);
+      const { token: headerOrCookieToken, refused } = requestToken(authReq);
       if (refused) {
         return res.status(403).json({ error: "Not allowed from this origin" });
+      }
+
+      let token = headerOrCookieToken;
+      let fromQueryFrameToken = false;
+      let downloadTicket = false;
+      if (
+        !token &&
+        options.framePluginId &&
+        (req.method === "GET" || req.method === "HEAD")
+      ) {
+        const queryToken = readQueryParam(req, FRAME_TOKEN_QUERY_PARAM);
+        const ticket = queryToken
+          ? undefined
+          : readQueryParam(req, DOWNLOAD_TICKET_QUERY_PARAM);
+        if (queryToken) {
+          token = queryToken;
+          fromQueryFrameToken = true;
+        } else if (ticket) {
+          // The shell's one use download link: it holds a frame token for
+          // this plugin and this exact path.
+          const held = consumeDownloadTicket(
+            ticket,
+            options.framePluginId,
+            req.url,
+          );
+          if (!held) {
+            return res.status(401).json({ error: "Invalid token" });
+          }
+          token = held;
+          fromQueryFrameToken = true;
+          downloadTicket = true;
+        }
       }
 
       if (!token) {
@@ -1018,6 +1089,9 @@ class AuthManager {
       }
 
       if (token.startsWith("tmx_")) {
+        if (fromQueryFrameToken) {
+          return res.status(401).json({ error: "Invalid token" });
+        }
         return this.handleApiKeyAuth(authReq, res, next, token);
       }
 
@@ -1025,10 +1099,45 @@ class AuthManager {
         framePluginId: options.framePluginId,
       });
 
-      if (!payload) {
+      if (
+        !payload ||
+        (fromQueryFrameToken && payload.purpose !== "plugin-frame")
+      ) {
+        if (fromQueryFrameToken) {
+          return res.status(401).json({ error: "Invalid token" });
+        }
         return clearAuthCookie(req, res, "jwt", this.getClearCookieOptions(req))
           .status(401)
           .json({ error: "Invalid token" });
+      }
+
+      if (fromQueryFrameToken) {
+        const param = downloadTicket
+          ? DOWNLOAD_TICKET_QUERY_PARAM
+          : FRAME_TOKEN_QUERY_PARAM;
+        if (typeof req.url === "string") {
+          req.url = stripQueryParam(req.url, param);
+        }
+        if (typeof req.originalUrl === "string") {
+          req.originalUrl = stripQueryParam(req.originalUrl, param);
+        }
+        // Express 4 / mock requests keep req.query as a plain object; Express 5
+        // computes it from req.url via a getter.
+        const queryDesc = Object.getOwnPropertyDescriptor(req, "query");
+        if (queryDesc && "value" in queryDesc && req.query) {
+          delete (req.query as Record<string, unknown>)[param];
+        }
+        res.setHeader("Referrer-Policy", "no-referrer");
+        if (downloadTicket) {
+          // Opened by the shell, not a frame: always a file, never a page.
+          res.setHeader("Cache-Control", "no-store");
+          res.setHeader("Content-Disposition", "attachment");
+          res.setHeader("X-Content-Type-Options", "nosniff");
+          res.setHeader(
+            "Content-Security-Policy",
+            "default-src 'none'; sandbox",
+          );
+        }
       }
 
       if (this.refuseSession(req, res, payload)) return;

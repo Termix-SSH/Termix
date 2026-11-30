@@ -49,12 +49,18 @@ export function installFormSubmitShim(win: Window = window): () => void {
   const pending = new WeakSet<HTMLFormElement>();
   let tick = 0;
 
-  const fire = (form: HTMLFormElement, submitter: HTMLElement | null) => {
+  const fire = (
+    form: HTMLFormElement,
+    submitter: HTMLElement | null,
+    cause?: Event,
+  ) => {
     if (pending.has(form)) return;
     pending.add(form);
     const asked = ++tick;
     win.setTimeout(() => {
       pending.delete(form);
+      // Seen in capture, so a handler may have cancelled it after.
+      if (cause?.defaultPrevented) return;
       // The browser fired it itself (no sandbox, or a browser that allows it).
       if ((seen.get(form) ?? 0) >= asked) return;
       if (!form.isConnected) return;
@@ -83,7 +89,7 @@ export function installFormSubmitShim(win: Window = window): () => void {
     if (!submitter) return;
     const form = (submitter as HTMLButtonElement | HTMLInputElement).form;
     if (!form || (submitter as HTMLButtonElement).disabled) return;
-    fire(form, submitter);
+    fire(form, submitter, event);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -109,11 +115,13 @@ export function installFormSubmitShim(win: Window = window): () => void {
   };
 
   doc.addEventListener("submit", onSubmit, true);
-  win.addEventListener("click", onClick);
+  // Capture, so a parent that stops the click (dialogs and panes do) can't
+  // hide it.
+  win.addEventListener("click", onClick, true);
   win.addEventListener("keydown", onKeyDown);
   return () => {
     doc.removeEventListener("submit", onSubmit, true);
-    win.removeEventListener("click", onClick);
+    win.removeEventListener("click", onClick, true);
     win.removeEventListener("keydown", onKeyDown);
   };
 }

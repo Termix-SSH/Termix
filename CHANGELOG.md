@@ -1,11 +1,14 @@
 # Changelog
 
-## 26.11.4
+## 26.12.0
 
 ### Added
 
 - Diagnostics report in the desktop app includes the update status and the app's own log
 - Plugins tab: plugins made for an older Termix can be updated right from the notice that lists them
+- Diagnostics report: when a reverse proxy changes the Host header so plugin frames are blocked, it says so and how to fix the proxy, instead of only listing plugins that timed out
+- Plugins can save big files straight from the server, so the save dialog shows at once and the file never has to fit in memory first
+- Termix also warns about a login proxy that answers plugin files with its own sign in page, not only one that redirects or refuses them
 
 ### Changed
 
@@ -15,8 +18,25 @@
 ### Fixed
 
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
+- Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
 - Plugins were restarted after the server was busy for half a minute, and turned off after this happened a few times, even though they were working
+- Plugin pages could not run other plugins' actions they are allowed to run and showed "Not available to plugin views"
+- Plugin pages could not read pictures from the clipboard. They can again, right after a click, like text
+- Dropdowns in plugin pages closed again the moment they opened
+- Downloads from plugin pages did nothing
+- Downloads from plugin pages still did nothing when the page saved the file without adding the link to the page, or let go of the file right after, like the Import-Export host export and Remote Desktop files
+- Toasts raised by plugin pages never showed
+- Plugin pages never loaded when the address had a query, like ?success=true after a login redirect
+- Plugin pages never loaded in Chrome when Termix was opened on a local network address
+- Plugin pages could not show their own pages in an inner frame
+- Plugin tabs could not put keyboard focus back after a tab switch until you clicked them
+- After switching tabs with a shortcut, typing could still go to the terminal in the tab you left, on another server
+- With DevTools open, the console filled with errors about plugin files under plugin-assets/node_modules
+- Desktop app: plugin sockets to the built-in server were blocked, so some sessions hung while connecting
+- Desktop app: plugins could start without knowing they run in the desktop app and hide their desktop-only entries
+- The web app could fail to start behind a proxy or CDN that rewrites the page security policy
+- Host editor: a plugin's host settings tab went missing when the plugin also added a section in another group
 
 ## 26.11.3
 

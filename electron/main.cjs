@@ -30,7 +30,10 @@ const net = require("net");
 const tls = require("tls");
 const zlib = require("zlib");
 const crypto = require("crypto");
-const { isLocalBackendUrl } = require("./local-backend.cjs");
+const {
+  isLocalBackendUrl,
+  isPluginDownloadUrl,
+} = require("./local-backend.cjs");
 
 // Proves a request to the local backend comes from this app, not another
 // program on the machine. New every launch, never written to disk.
@@ -2069,6 +2072,13 @@ ipc.handle("clipboard-write-text", (_event, text) => {
 });
 
 ipc.handle("clipboard-read-text", () => clipboard.readText());
+
+// A plugin's big download: the browser saves it straight from the backend.
+ipc.handle("download-url", (_event, url) => {
+  if (!mainWindow || !isPluginDownloadUrl(url, backendPort)) return false;
+  mainWindow.webContents.downloadURL(url);
+  return true;
+});
 
 ipc.handle("show-save-dialog", async (_event, options) => {
   return dialog.showSaveDialog(mainWindow, options);

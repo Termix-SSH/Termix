@@ -1,0 +1,7 @@
+{
+  "plugin": {
+    "name": "Frame Conformance",
+    "description": "Test fixture that uses every browser feature a plugin page needs. Never shipped."
+  },
+  "tab": { "title": "Frame Conformance" }
+}

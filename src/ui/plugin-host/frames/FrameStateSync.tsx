@@ -27,6 +27,7 @@ import { usePluginStore } from "../plugin-store";
 import { useShellHosts, tabsApi } from "../shell-bridge";
 import { onRemoteServerChange, remoteServerUrl } from "../desktop";
 import { setSharedState, setTabActivator } from "./frame-state";
+import { watchFrameFocus } from "./frame-focus";
 import { broadcastToFrames } from "./frame-connection";
 
 /** Another plugin's title as the shell shows it; frames lack its strings. */
@@ -87,6 +88,8 @@ export function FrameStateSync() {
   const companions = useCompanionDefs();
   const hostActions = useHostActions();
   const controller = useOptionalShellController();
+
+  useEffect(() => watchFrameFocus(), []);
   const isMobile = useIsMobile();
   const store = usePluginStore();
 
