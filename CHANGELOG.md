@@ -62,6 +62,7 @@
 - Dragging a pane or tile edge could stay stuck when the mouse was let go outside the window
 - Docker: security key logins did not work, SSL_CERT_PATH and SSL_KEY_PATH were ignored, and the saved .env was run as a script instead of read
 - Desktop app: local terminals no longer inherit Termix's own keys and internal settings from the environment
+- Postgres: an idle connection dropping could crash the server, and connecting to a database that does not answer waited forever
 
 ## 26.11.3
 
