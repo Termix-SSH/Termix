@@ -673,6 +673,14 @@ async function handleCall(
       setTimeout(() => URL.revokeObjectURL(href), 30_000);
       return;
     }
+    case "download.url": {
+      // The save dialog may only follow a click in the frame.
+      if (Date.now() - connection.lastInteraction > DOWNLOAD_AFTER_USE_MS) {
+        throw new Error("Not allowed now");
+      }
+      const { startPluginDownload } = await import("./download-link");
+      return startPluginDownload(pluginId, args[0], args[1]);
+    }
     case "clipboard.write": {
       if (!recentlyUsed(connection)) throw new Error("Not allowed now");
       await navigator.clipboard.writeText(String(args[0] ?? ""));

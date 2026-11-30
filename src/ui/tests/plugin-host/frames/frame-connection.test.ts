@@ -587,3 +587,59 @@ describe("host actions for a frame", () => {
     resetShellBridge();
   });
 });
+
+describe("big downloads", () => {
+  const ticketReply = (path: string) => ({
+    data: { ticket: "t1", path },
+  });
+
+  it("starts none out of the blue", async () => {
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    expect(await call("download.url", ["/logs?id=1", "app.log"])).toMatchObject(
+      { ok: false },
+    );
+    expect(mocks.post).not.toHaveBeenCalledWith(
+      expect.stringContaining("download-tickets"),
+      expect.anything(),
+    );
+  });
+
+  it("lets the browser download the plugin's own route after a click", async () => {
+    mocks.post.mockImplementationOnce(
+      async () => ticketReply("/logs?id=1") as never,
+    );
+    const clicked: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push(this.href);
+    });
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    const reply = await call("download.url", ["/logs?id=1", "app.log"]);
+    expect(reply).toMatchObject({ ok: true });
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/plugins/docker/download-tickets",
+      { path: "/logs?id=1" },
+    );
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0]).toMatch(
+      /\/plugin-api\/docker\/logs\?id=1&_download=t1$/,
+    );
+  });
+
+  it("hands the link to the desktop app", async () => {
+    mocks.post.mockImplementationOnce(async () => ticketReply("/zip") as never);
+    const downloadUrl = vi.fn(async () => true);
+    vi.stubGlobal("electronAPI", { isElectron: true, downloadUrl });
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    expect(await call("download.url", ["/zip"])).toMatchObject({ ok: true });
+    expect(downloadUrl).toHaveBeenCalledWith(
+      expect.stringMatching(/\/plugin-api\/docker\/zip\?_download=t1$/),
+    );
+  });
+});

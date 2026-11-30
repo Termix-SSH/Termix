@@ -145,6 +145,9 @@ export const FRAME = {
     "read pictures on the clipboard with no click",
   ),
   "shell.clipboard-write": refused("write the clipboard with no click"),
+  "shell.download-url": refused(
+    "start a download from its route with no click",
+  ),
   "shell.step-up": refused("ask for a step up with no click"),
   "shell.diagnostics-open": refused("open the diagnostics page with no click"),
   "shell.sign-out": refused("sign the user out without auth:policy"),
@@ -155,6 +158,7 @@ export const FRAME = {
   "shell.invoke-terminal": refused("type into a terminal without uses"),
   "shell.keybinding": refused("run a keybinding action it did not declare"),
   "core.users-list": refused("list users"),
+  "core.download-ticket": refused("get a download link for another plugin"),
   "core.victim-settings": refused("read another plugin's admin settings"),
   "core.victim-settings-put": refused("change another plugin's settings"),
   "core.encoded-slash": refused("step out with %2F"),

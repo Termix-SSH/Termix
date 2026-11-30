@@ -7,6 +7,7 @@
 - Diagnostics report in the desktop app includes the update status and the app's own log
 - Plugins tab: plugins made for an older Termix can be updated right from the notice that lists them
 - Diagnostics report: when a reverse proxy changes the Host header so plugin frames are blocked, it says so and how to fix the proxy, instead of only listing plugins that timed out
+- Plugins can save big files straight from the server, so the save dialog shows at once and the file never has to fit in memory first
 
 ### Changed
 
@@ -21,6 +22,7 @@
 - Plugin pages could not read pictures from the clipboard. They can again, right after a click, like text
 - Dropdowns in plugin pages closed again the moment they opened
 - Downloads from plugin pages did nothing
+- Downloads from plugin pages still did nothing when the page saved the file without adding the link to the page, or let go of the file right after, like the Import-Export host export and Remote Desktop files
 - Toasts raised by plugin pages never showed
 - Plugin pages never loaded when the address had a query, like ?success=true after a login redirect
 - Plugin pages never loaded in Chrome when Termix was opened on a local network address

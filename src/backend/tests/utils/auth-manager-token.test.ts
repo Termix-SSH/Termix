@@ -76,6 +76,8 @@ vi.mock("../../utils/system-crypto.js", () => ({
 const { AuthManager, allowsSetupSession } =
   await import("../../utils/auth-manager.js");
 const { registerSecondFactor } = await import("../../auth/registry.js");
+const { downloadTarget, issueDownloadTicket } =
+  await import("../../plugins/download-tickets.js");
 const authManager = AuthManager.getInstance();
 
 function makeLegacyDataKeyWrap(
@@ -531,6 +533,100 @@ describe("plugin frame tokens", () => {
     );
     expect(status).toBe(401);
     expect(next).not.toHaveBeenCalled();
+  });
+});
+
+describe("plugin download tickets", () => {
+  const call = async (
+    pluginId: string,
+    url: string,
+    method = "GET",
+  ): Promise<{
+    status: number;
+    next: ReturnType<typeof vi.fn>;
+    req: Record<string, unknown>;
+    headers: Record<string, unknown>;
+  }> => {
+    const mw = authManager.createAuthMiddleware({ framePluginId: pluginId });
+    const headers: Record<string, unknown> = {};
+    let status = 200;
+    const query = Object.fromEntries(new URL(url, "http://x").searchParams);
+    const req = {
+      method,
+      url,
+      originalUrl: `/plugin-api/${pluginId}${url}`,
+      query,
+      headers: {},
+      cookies: {},
+    } as Record<string, unknown>;
+    const res = {
+      setHeader: (name: string, value: unknown) => {
+        headers[name.toLowerCase()] = value;
+      },
+      status(code: number) {
+        status = code;
+        return this;
+      },
+      json() {
+        return this;
+      },
+      clearCookie() {
+        return this;
+      },
+    };
+    const next = vi.fn();
+    await mw(req as never, res as never, next);
+    return { status, next, req, headers };
+  };
+
+  const ticketFor = async (pluginId: string, path: string) => {
+    const { token } = await authManager.issuePluginFrameToken(
+      "user-1",
+      "s1",
+      pluginId,
+    );
+    return issueDownloadTicket({
+      pluginId,
+      sessionId: "s1",
+      target: downloadTarget(path)!,
+      token,
+    })!;
+  };
+
+  it("lets a ticket through once, as the user, as a file", async () => {
+    const ticket = await ticketFor(
+      "file-manager",
+      "/download?path=%2Fetc%2Fhosts",
+    );
+    const url = `/download?path=%2Fetc%2Fhosts&_download=${ticket}`;
+    const first = await call("file-manager", url);
+    expect(first.next).toHaveBeenCalledOnce();
+    expect(first.req.userId).toBe("user-1");
+    expect(first.req.url).toBe("/download?path=%2Fetc%2Fhosts");
+    expect(first.req.query).toEqual({ path: "/etc/hosts" });
+    expect(first.headers["content-disposition"]).toBe("attachment");
+    expect(first.headers["content-security-policy"]).toContain("sandbox");
+    expect(first.headers["cache-control"]).toBe("no-store");
+
+    const again = await call("file-manager", url);
+    expect(again.status).toBe(401);
+    expect(again.next).not.toHaveBeenCalled();
+  });
+
+  it("refuses a ticket on another path, plugin or method", async () => {
+    for (const [plugin, url, method] of [
+      ["file-manager", "/download?path=%2Fetc%2Fshadow", "GET"],
+      ["docker", "/download?path=%2Fetc%2Fhosts", "GET"],
+      ["file-manager", "/download?path=%2Fetc%2Fhosts", "POST"],
+    ] as const) {
+      const ticket = await ticketFor(
+        "file-manager",
+        "/download?path=%2Fetc%2Fhosts",
+      );
+      const result = await call(plugin, `${url}&_download=${ticket}`, method);
+      expect(result.status).toBe(401);
+      expect(result.next).not.toHaveBeenCalled();
+    }
   });
 });
 

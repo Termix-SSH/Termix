@@ -231,6 +231,9 @@ async function boot() {
     saveStorage: (name, value) => port.emit("storage", { key: name, value }),
     openUrl: (url) => void port.call("openUrl", [url]),
     download: (blob, name) => void port.call("download", [blob, name]),
+    apiRoot: `${baseUrl.replace(/\/+$/, "")}/plugin-api/${pluginId}`,
+    downloadUrl: (path, name) =>
+      void port.call("download.url", [path, name]).catch(() => {}),
     writeClipboard: async (text) => {
       await port.call("clipboard.write", [text]);
     },

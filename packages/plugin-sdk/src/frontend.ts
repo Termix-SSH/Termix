@@ -1620,6 +1620,18 @@ export interface TermixApp extends TermixAppInfo {
    */
   openDiagnostics?: (options?: { pluginId?: string | null }) => void;
   /**
+   * Saves a file from one of this plugin's own GET routes, like
+   * `/download?path=/var/log/syslog`. The browser downloads it straight from
+   * the server, so the save dialog shows at once and a big file never sits
+   * in memory. The route should send `Content-Disposition` with the file
+   * name; `fileName` is a fallback. Call it from a click. Termix 26.11.4;
+   * check it exists on older cores and keep a fallback.
+   */
+  downloadFromApi?: (
+    path: string,
+    options?: { fileName?: string },
+  ) => Promise<void>;
+  /**
    * Web Serial through the shell, for a plugin with device:serial. The
    * browser shows its own port picker and the plugin gets only the port the
    * person picked. Call `request` from a click. Termix 26.11.2 and plugin

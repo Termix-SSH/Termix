@@ -146,24 +146,23 @@ import {
 } from "./rate-limit.js";
 import { getClientIp } from "./request-origin.js";
 import { isCookieOriginAllowed } from "./ws-auth.js";
+import {
+  consumeDownloadTicket,
+  DOWNLOAD_TICKET_QUERY_PARAM,
+} from "../plugins/download-tickets.js";
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 /** Query parameter carrying a plugin-frame token on nested iframe navigations. */
 export const FRAME_TOKEN_QUERY_PARAM = "_frameToken";
 
-function readFrameQueryToken(req: Request): string | undefined {
-  const fromQuery = (req.query as Record<string, unknown> | undefined)?.[
-    FRAME_TOKEN_QUERY_PARAM
-  ];
+function readQueryParam(req: Request, name: string): string | undefined {
+  const fromQuery = (req.query as Record<string, unknown> | undefined)?.[name];
   if (typeof fromQuery === "string" && fromQuery) return fromQuery;
-  if (
-    typeof req.url === "string" &&
-    req.url.includes(FRAME_TOKEN_QUERY_PARAM)
-  ) {
+  if (typeof req.url === "string" && req.url.includes(name)) {
     try {
       const parsed = new URL(req.url, "http://localhost");
-      const value = parsed.searchParams.get(FRAME_TOKEN_QUERY_PARAM);
+      const value = parsed.searchParams.get(name);
       if (value) return value;
     } catch {
       return undefined;
@@ -1055,15 +1054,33 @@ class AuthManager {
 
       let token = headerOrCookieToken;
       let fromQueryFrameToken = false;
+      let downloadTicket = false;
       if (
         !token &&
         options.framePluginId &&
         (req.method === "GET" || req.method === "HEAD")
       ) {
-        const queryToken = readFrameQueryToken(req);
+        const queryToken = readQueryParam(req, FRAME_TOKEN_QUERY_PARAM);
+        const ticket = queryToken
+          ? undefined
+          : readQueryParam(req, DOWNLOAD_TICKET_QUERY_PARAM);
         if (queryToken) {
           token = queryToken;
           fromQueryFrameToken = true;
+        } else if (ticket) {
+          // The shell's one use download link: it holds a frame token for
+          // this plugin and this exact path.
+          const held = consumeDownloadTicket(
+            ticket,
+            options.framePluginId,
+            req.url,
+          );
+          if (!held) {
+            return res.status(401).json({ error: "Invalid token" });
+          }
+          token = held;
+          fromQueryFrameToken = true;
+          downloadTicket = true;
         }
       }
 
@@ -1095,24 +1112,32 @@ class AuthManager {
       }
 
       if (fromQueryFrameToken) {
+        const param = downloadTicket
+          ? DOWNLOAD_TICKET_QUERY_PARAM
+          : FRAME_TOKEN_QUERY_PARAM;
         if (typeof req.url === "string") {
-          req.url = stripQueryParam(req.url, FRAME_TOKEN_QUERY_PARAM);
+          req.url = stripQueryParam(req.url, param);
         }
         if (typeof req.originalUrl === "string") {
-          req.originalUrl = stripQueryParam(
-            req.originalUrl,
-            FRAME_TOKEN_QUERY_PARAM,
-          );
+          req.originalUrl = stripQueryParam(req.originalUrl, param);
         }
         // Express 4 / mock requests keep req.query as a plain object; Express 5
         // computes it from req.url via a getter.
         const queryDesc = Object.getOwnPropertyDescriptor(req, "query");
         if (queryDesc && "value" in queryDesc && req.query) {
-          delete (req.query as Record<string, unknown>)[
-            FRAME_TOKEN_QUERY_PARAM
-          ];
+          delete (req.query as Record<string, unknown>)[param];
         }
         res.setHeader("Referrer-Policy", "no-referrer");
+        if (downloadTicket) {
+          // Opened by the shell, not a frame: always a file, never a page.
+          res.setHeader("Cache-Control", "no-store");
+          res.setHeader("Content-Disposition", "attachment");
+          res.setHeader("X-Content-Type-Options", "nosniff");
+          res.setHeader(
+            "Content-Security-Policy",
+            "default-src 'none'; sandbox",
+          );
+        }
       }
 
       if (this.refuseSession(req, res, payload)) return;
