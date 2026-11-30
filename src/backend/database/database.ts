@@ -817,14 +817,14 @@ app.post("/database/export", authenticateJWT, async (req, res) => {
       tempPath,
     });
 
-    const exportDb = new Database(tempPath);
-    // A scratch file: without these every row is its own synced commit, and
-    // plugin rows may point at hosts the export leaves out.
-    exportDb.pragma("journal_mode = OFF");
-    exportDb.pragma("synchronous = OFF");
-    exportDb.pragma("foreign_keys = OFF");
-
+    let exportDb: Database.Database | null = null;
     try {
+      exportDb = new Database(tempPath);
+      // A scratch file: without these every row is its own synced commit, and
+      // plugin rows may point at hosts the export leaves out.
+      exportDb.pragma("journal_mode = OFF");
+      exportDb.pragma("synchronous = OFF");
+      exportDb.pragma("foreign_keys = OFF");
       exportDb.exec(`
         CREATE TABLE users (
           id TEXT PRIMARY KEY,
@@ -1077,7 +1077,7 @@ app.post("/database/export", authenticateJWT, async (req, res) => {
       );
       await writeHostDefaultsToExport(exportDb, userId);
     } catch (writeError) {
-      exportDb.close();
+      exportDb?.close();
       removeExportFile(exportFile);
       throw writeError;
     }
