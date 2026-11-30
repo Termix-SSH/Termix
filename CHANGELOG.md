@@ -35,6 +35,7 @@
 - Docker with all capabilities dropped: stopping the container skipped the final save, and plugins could not always be stopped. The compose file now adds KILL
 - Plugins that run work as other users now need that permission granted, not only listed
 - Plugin migrations are checked more strictly for database functions
+- SOCKS proxy chain passwords are handled like other saved passwords: left out of host reads and shared exports, and kept when a host is saved
 - Hosts could pulse as checking when no status checks were running
 - Plugins were restarted after the server was busy for half a minute, and turned off after this happened a few times, even though they were working
 - Plugin pages could not run other plugins' actions they are allowed to run and showed "Not available to plugin views"
