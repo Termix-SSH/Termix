@@ -663,6 +663,56 @@ export async function deactivate() {
     await supervisor.shutdown();
   }, 30_000);
 
+  it("keeps a layout eligible for recovery and leaves healthy plugins alone", async () => {
+    let starts = 0;
+    const onFailed = vi.fn();
+    const supervisor = new SandboxSupervisor(config());
+    try {
+      await supervisor.register(
+        spec("healthy", plugin("healthy", "export function activate() {}"), {
+          sandbox: { alwaysOn: true },
+        }),
+      );
+      await supervisor.register(
+        spec(
+          "layout",
+          plugin(
+            "layout",
+            `export async function activate(ctx) {
+              const attempt = await ctx.attempt();
+              if (attempt <= 5) setTimeout(() => process.exit(3), 150);
+            }`,
+          ),
+          {
+            capabilities: ["ui:layout"],
+            onFailed,
+            ctx: { attempt: () => ++starts },
+          },
+        ),
+      );
+      await until(
+        () =>
+          starts === 6 &&
+          supervisor.status().find((item) => item.pluginId === "layout")
+            ?.state === "ready",
+        20_000,
+      );
+      const statuses = supervisor.status();
+      expect(onFailed).not.toHaveBeenCalled();
+      expect(statuses.find((item) => item.pluginId === "layout")?.state).toBe(
+        "ready",
+      );
+      expect(
+        statuses.find((item) => item.pluginId === "healthy"),
+      ).toMatchObject({
+        state: "ready",
+        crashes: 0,
+      });
+    } finally {
+      await supervisor.shutdown();
+    }
+  }, 30_000);
+
   it("kills a plugin that stops answering and starts it again", async () => {
     let starts = 0;
     const supervisor = new SandboxSupervisor(config({ healthTimeoutMs: 400 }));
@@ -682,6 +732,37 @@ export async function deactivate() {
     );
     await until(() => starts >= 2, 15_000);
     expect(logged.some((l) => /stopped answering/.test(l.text))).toBe(true);
+    await supervisor.shutdown();
+  }, 30_000);
+
+  it("keeps plugins that went quiet only because core was busy", async () => {
+    let starts = 0;
+    const supervisor = new SandboxSupervisor(config({ healthTimeoutMs: 400 }));
+    for (const id of ["calm-a", "calm-b", "calm-c"]) {
+      await supervisor.register(
+        spec(
+          id,
+          plugin(
+            id,
+            `export async function activate(ctx) { await ctx.report(1); }`,
+          ),
+          { sandbox: { alwaysOn: true }, report: () => starts++ },
+        ),
+      );
+    }
+    await until(() => starts === 3);
+    // Core busy past the health timeout, so every plugin looks quiet at once.
+    const end = Date.now() + 600;
+    while (Date.now() < end) {
+      // busy
+    }
+    // Past the longest the fleet waits (three timeouts).
+    await new Promise((r) => setTimeout(r, 2000));
+    expect(logged.some((l) => /stopped answering at once/.test(l.text))).toBe(
+      true,
+    );
+    expect(logged.some((l) => /restarting it/.test(l.text))).toBe(false);
+    expect(starts).toBe(3);
     await supervisor.shutdown();
   }, 30_000);
 
@@ -1054,6 +1135,59 @@ describe("methods that hand back a function", () => {
     await supervisor.shutdown();
     expect(result).toBe("function");
     expect(calls).toEqual(["open 4", "close 4"]);
+  }, 30_000);
+
+  it("preserves awaited rejections without leaving ignored ctx calls unhandled", async () => {
+    let result: unknown;
+    const supervisor = new SandboxSupervisor(config());
+    try {
+      await supervisor.register(
+        spec(
+          "rejected-call",
+          plugin(
+            "rejected-call",
+            `export async function activate(ctx) {
+              void ctx.refuse();
+              const stop = ctx.hosts.trackSession(4);
+              stop();
+              try { await ctx.refuse(); }
+              catch (error) {
+                await new Promise((resolve) => setTimeout(resolve, 50));
+                await ctx.report(error.code);
+              }
+            }`,
+          ),
+          {
+            sandbox: { alwaysOn: true },
+            report: (value) => {
+              result = value;
+            },
+            ctx: {
+              refuse: () => {
+                throw Object.assign(
+                  new Error("This plugin call has no valid actor"),
+                  {
+                    code: "SANDBOX_TOKEN",
+                  },
+                );
+              },
+              hosts: {
+                trackSession: () => () => {
+                  throw new Error("This plugin call has no valid actor");
+                },
+              },
+            },
+          },
+        ),
+      );
+      await until(() => result !== undefined);
+      expect(result).toBe("SANDBOX_TOKEN");
+    } finally {
+      await supervisor.shutdown();
+    }
+    expect(
+      logged.some((entry) => entry.text.includes("Unhandled rejection")),
+    ).toBe(false);
   }, 30_000);
 });
 
