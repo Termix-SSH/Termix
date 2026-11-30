@@ -465,6 +465,9 @@ ${src}`;
       allow={fit === "fill" ? FRAME_ALLOW_FOCUS : FRAME_ALLOW}
       title={pluginId}
       data-plugin-frame={pluginId}
+      data-frame-tab={
+        fit === "fill" && frameKey.startsWith("tab:") ? "" : undefined
+      }
       className={className}
       // No inline border: the base styles already zero it, and an owner's
       // divider classes can then draw one.
