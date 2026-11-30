@@ -16,6 +16,7 @@ interface Rule {
   methods: Method[];
   path: (pluginId: string) => RegExp;
   userAction: boolean;
+  requiredCapabilities: string[];
 }
 
 const esc = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -26,15 +27,23 @@ export interface CoreRuleEntry {
   why?: string;
   /** Only right after the user clicked or typed in the frame. */
   userAction?: boolean;
+  /** A capability, or any one of several, the plugin must declare. */
+  requiredCapability?: string | string[];
 }
 
 /** The shared list, also read by the mobile app. */
 export const CORE_RULES: CoreRuleEntry[] = RULE_FILE.rules;
 
+function normalizeCapabilities(required?: string | string[]): string[] {
+  if (!required) return [];
+  return Array.isArray(required) ? required : [required];
+}
+
 const RULES: Rule[] = CORE_RULES.map((entry) => ({
   methods: entry.methods as Method[],
   path: (id) => new RegExp(entry.path.split("{id}").join(esc(id))),
   userAction: entry.userAction === true,
+  requiredCapabilities: normalizeCapabilities(entry.requiredCapability),
 }));
 
 export type PolicyResult =
@@ -54,6 +63,7 @@ export function checkCoreRequest(
   method: string,
   target: string,
   invokable: readonly string[] = [],
+  capabilities?: readonly string[],
 ): PolicyResult {
   if (typeof target !== "string" || !target.startsWith("/")) {
     return { ok: false, reason: "not a server path" };
@@ -71,18 +81,37 @@ export function checkCoreRequest(
   const matches = RULES.filter(
     (rule) => rule.methods.includes(verb) && rule.path(pluginId).test(path),
   );
-  if (matches.length > 0) {
+  if (matches.length === 0) {
+    const run = verb === "POST" ? RUN.exec(path) : null;
+    return run && invokeAllowed(invokable, run[1])
+      ? { ok: true, path, query, userAction: true }
+      : { ok: false, reason: `${verb} ${path}` };
+  }
+  // Rules for a user's hosts, credentials, sessions and keys need the
+  // capability a plugin backend would need for the same data.
+  const permitted =
+    capabilities === undefined
+      ? matches
+      : matches.filter(
+          (rule) =>
+            rule.requiredCapabilities.length === 0 ||
+            rule.requiredCapabilities.some((cap) => capabilities.includes(cap)),
+        );
+  if (permitted.length === 0) {
+    const required = [
+      ...new Set(matches.flatMap((rule) => rule.requiredCapabilities)),
+    ];
     return {
-      ok: true,
-      path,
-      query,
-      userAction: matches.every((rule) => rule.userAction),
+      ok: false,
+      reason: `${verb} ${path} needs ${required.join(" or ")}`,
     };
   }
-  const run = verb === "POST" ? RUN.exec(path) : null;
-  return run && invokeAllowed(invokable, run[1])
-    ? { ok: true, path, query, userAction: true }
-    : { ok: false, reason: `${verb} ${path}` };
+  return {
+    ok: true,
+    path,
+    query,
+    userAction: permitted.every((rule) => rule.userAction),
+  };
 }
 
 /** Headers a frame may not set: the shell owns the login and the proxy. */
