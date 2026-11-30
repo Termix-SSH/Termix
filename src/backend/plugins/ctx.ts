@@ -1156,9 +1156,8 @@ export function createPluginContext(
       }
       // Keep the original session and scopes when the identity is the same.
       if (getActor() === userId) return fn();
-      if (!declared.includes("users:impersonate")) {
-        throw capabilityRefused(pluginId, "users:impersonate");
-      }
+      // A held capability is only usable once an admin granted it.
+      await assertCapability(pluginId, "users:impersonate", declared);
       // Nothing runs as an account that is turned off or gone.
       const { createCurrentUserRepository } =
         await import("../database/repositories/factory.js");

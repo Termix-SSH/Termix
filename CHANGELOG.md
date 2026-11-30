@@ -33,6 +33,7 @@
 - Rate limits now apply however a URL is cased
 - Route rules for sessions started by plugins now apply however a URL is cased
 - Docker with all capabilities dropped: stopping the container skipped the final save, and plugins could not always be stopped. The compose file now adds KILL
+- Plugins that run work as other users now need that permission granted, not only listed
 - Hosts could pulse as checking when no status checks were running
 - Plugins were restarted after the server was busy for half a minute, and turned off after this happened a few times, even though they were working
 - Plugin pages could not run other plugins' actions they are allowed to run and showed "Not available to plugin views"
