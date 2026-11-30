@@ -8,6 +8,10 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 
 - `app.downloadFromApi(path, { fileName })` saves a file from one of the plugin's own GET routes. The browser downloads it straight from the server, so the save dialog shows at once and big files never sit in memory. Needs a click in a frame. Termix 26.11.4
 
+### Fixed
+
+- `termix-plugin build` fills in sources a dependency's source map left out, so DevTools no longer tries to load them from the server and logs errors
+
 ## 2.11.0
 
 Plugin API 2.9.0. Needs Termix 26.11.2.

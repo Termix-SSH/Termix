@@ -31,6 +31,7 @@
 - Plugin pages could not show their own pages in an inner frame
 - Plugin tabs could not put keyboard focus back after a tab switch until you clicked them
 - After switching tabs with a shortcut, typing could still go to the terminal in the tab you left, on another server
+- With DevTools open, the console filled with errors about plugin files under plugin-assets/node_modules
 - Desktop app: plugin sockets to the built-in server were blocked, so some sessions hung while connecting
 - Desktop app: plugins could start without knowing they run in the desktop app and hide their desktop-only entries
 - The web app could fail to start behind a proxy or CDN that rewrites the page security policy
