@@ -13,6 +13,7 @@ const state = vi.hoisted(() => ({
   syncedKeys: vi.fn(async (_keys: unknown[]) => {}),
   syncedOnlyKeys: new Set<string>(),
   grants: [] as string[],
+  manifest: vi.fn(),
 }));
 
 vi.mock("../../../utils/logger.js", () => ({
@@ -35,6 +36,9 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     grant: async ({ capability }: { capability: string }) =>
       void state.grants.push(capability),
   }),
+}));
+vi.mock("../../../plugins/artifact-manifest.js", () => ({
+  readArtifactManifest: state.manifest,
 }));
 vi.mock("../../../plugins/registries.js", () => ({
   setSyncedRegistryKeys: state.syncedKeys,
@@ -104,6 +108,12 @@ beforeEach(() => {
   state.loadBundled.mockReset();
   state.syncedOnlyKeys = new Set();
   state.grants = [];
+  // The package is the plugin that was asked for, unless a test says not.
+  state.manifest.mockReset();
+  state.manifest.mockImplementation(() => {
+    const url = String(state.fetch.mock.calls.at(-1)?.[1] ?? "");
+    return { id: decodeURIComponent(url.split("/")[4] ?? "") };
+  });
   vi.mocked(sendCoreAlert).mockClear();
   state.loadBundled.mockImplementation(async (id: string) => {
     const plugin = { ...bundled, id };

@@ -28,6 +28,7 @@
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
 - Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
+- Desktop app linked to a server: plugin updates from the server are checked more closely before they are installed
 - Hosts could pulse as checking when no status checks were running
 - Plugins were restarted after the server was busy for half a minute, and turned off after this happened a few times, even though they were working
 - Plugin pages could not run other plugins' actions they are allowed to run and showed "Not available to plugin views"
