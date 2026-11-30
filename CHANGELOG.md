@@ -57,6 +57,7 @@
 - The web app could fail to start behind a proxy or CDN that rewrites the page security policy
 - Host editor: a plugin's host settings tab went missing when the plugin also added a section in another group
 - SSH relays could keep a connection slot or a jump host open when the client left early
+- Cross-host action reads could serve a result cached for different inputs
 
 ## 26.11.3
 
