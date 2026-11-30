@@ -17,6 +17,8 @@
 
 ### Fixed
 
+- Finished and cancelled plugin streams could keep memory allocated
+
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
 - Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update

@@ -643,7 +643,10 @@ function buildCtx(): Record<string, unknown> {
       const result = (await endpoint.call("desktop.local.fs.openRead", [
         filePath,
       ])) as { stream: StreamPort; size: number };
-      return { stream: portStream(result.stream), size: result.size };
+      return {
+        stream: portStream(result.stream, { allowHalfOpen: false }),
+        size: result.size,
+      };
     });
   }
   if (has("desktop.local.fs.openDownload")) {
@@ -855,8 +858,12 @@ function connectOptions(options: unknown): unknown {
   return { ...rest, sockPort: port };
 }
 
-function portStream(port: StreamPort): Duplex {
+function portStream(
+  port: StreamPort,
+  options: { allowHalfOpen?: boolean } = {},
+): Duplex {
   const stream = new Duplex({
+    allowHalfOpen: options.allowHalfOpen,
     read() {
       port.resume();
     },
@@ -931,8 +938,15 @@ async function localPluginFetch(
     headers: Record<string, string>;
     body: StreamPort | null;
   };
-  const stream = r.body ? portStream(r.body) : null;
-  signal?.addEventListener("abort", () => stream?.destroy(), { once: true });
+  const stream = r.body ? portStream(r.body, { allowHalfOpen: false }) : null;
+  if (signal && stream) {
+    const abort = () => stream.destroy();
+    if (signal.aborted) abort();
+    else {
+      signal.addEventListener("abort", abort, { once: true });
+      stream.once("close", () => signal.removeEventListener("abort", abort));
+    }
+  }
   return {
     status: r.status,
     ok: r.ok,
@@ -1665,6 +1679,18 @@ function sshChannel(value: {
     out.emit("exit", exit.code, exit.signal);
     // The remote side is done; finish our half so close fires.
     if (!out.writableEnded) out.end();
+  });
+  err.on("remote-end", () => {
+    if (!err.writableEnded) err.end();
+  });
+  out.on("close", () => {
+    if (
+      !err.destroyed &&
+      err.listenerCount("data") === 0 &&
+      err.listenerCount("readable") === 0
+    ) {
+      err.destroy();
+    }
   });
   // ssh2 passes the exit code to close listeners.
   const emit = out.emit.bind(out);

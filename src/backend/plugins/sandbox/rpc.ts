@@ -8,7 +8,7 @@
  *   ok    { t: "ok", id, v }            result
  *   err   { t: "err", id, e }           error
  *   rel   { t: "rel", f }               the other side dropped function f
- *   s     { t: "s", s, op, d? }         stream frame: data, end, error, credit
+ *   s     { t: "s", s, op, d? }         stream frame: data, end, abort, error, credit
  *
  * Functions inside arguments or results cross as { $f: id } and come back as
  * proxies that make "fn" calls. Streams cross as { $s: id }. Every call and
@@ -25,7 +25,7 @@ export type Wire =
   | { t: "ok"; id: number; v: unknown }
   | { t: "err"; id: number; e: WireError }
   | { t: "rel"; f: string }
-  | { t: "s"; s: string; op: "d" | "e" | "x" | "c"; d?: unknown };
+  | { t: "s"; s: string; op: "d" | "e" | "x" | "a" | "c"; d?: unknown };
 
 export interface WireError {
   message: string;
@@ -141,6 +141,7 @@ export class StreamPort extends Duplex {
   endMeta: unknown = undefined;
   private waiting: (() => void) | null = null;
   private remoteEnded = false;
+  private remoteAborted = false;
 
   constructor(
     readonly sid: string,
@@ -192,6 +193,7 @@ export class StreamPort extends Duplex {
   _final(callback: (error?: Error | null) => void): void {
     this.sendFrame({ t: "s", s: this.sid, op: "x", d: this.endMeta });
     callback();
+    this.maybeClose();
   }
 
   _read(): void {
@@ -203,19 +205,48 @@ export class StreamPort extends Duplex {
   }
 
   _destroy(error: Error | null, callback: (error?: Error | null) => void) {
-    if (error) {
+    this.waiting = null;
+    if (!this.remoteAborted && error) {
       this.sendFrame({
         t: "s",
         s: this.sid,
         op: "e",
         d: { message: error.message },
       });
+    } else if (
+      !this.remoteAborted &&
+      (!this.writableFinished || !this.remoteEnded)
+    ) {
+      // A cancelled reader can leave the sender waiting for credit forever.
+      this.sendFrame({ t: "s", s: this.sid, op: "a" });
     }
     callback(error);
   }
 
+  /**
+   * When both halves have ended and nobody is reading the readable side,
+   * Node's Duplex autoDestroy never fires "close" on its own. Destroy on a
+   * microtask so synchronous remote-end/data listeners still run first.
+   */
+  private maybeClose(): void {
+    if (!this.remoteEnded || !this.writableEnded || this.destroyed) return;
+    queueMicrotask(() => {
+      if (
+        !this.destroyed &&
+        this.remoteEnded &&
+        this.writableFinished &&
+        this.readableLength === 0 &&
+        !this.readableFlowing &&
+        this.listenerCount("data") === 0 &&
+        this.listenerCount("readable") === 0
+      ) {
+        this.destroy();
+      }
+    });
+  }
+
   /** Called by the endpoint for frames from the other side. */
-  receive(op: "d" | "e" | "x" | "c", data: unknown): void {
+  receive(op: "d" | "e" | "x" | "a" | "c", data: unknown): void {
     if (op === "c") {
       this.credit += data as number;
       if (this.waiting && this.credit > 0) {
@@ -240,9 +271,15 @@ export class StreamPort extends Duplex {
       this.remoteEnded = true;
       this.emit("remote-end", data);
       this.push(null);
+      this.maybeClose();
       return;
     }
-    this.destroy(new Error((data as WireError)?.message ?? "stream failed"));
+    this.remoteAborted = true;
+    this.destroy(
+      op === "e"
+        ? new Error((data as WireError)?.message ?? "stream failed")
+        : undefined,
+    );
   }
 }
 
@@ -278,9 +315,15 @@ export class Endpoint {
   >();
   private readonly fnIds = new WeakMap<object, string>();
   private readonly streams = new Map<string, StreamPort>();
+  /** Recently closed remote stream ids, so late frames don't reopen them. */
+  private readonly closedRemoteStreams = new Set<string>();
   private readonly released =
     typeof FinalizationRegistry === "function"
-      ? new FinalizationRegistry<string>((f) => this.post({ t: "rel", f }))
+      ? new FinalizationRegistry<string>((f) => {
+          if (this.remoteFns.get(f)?.deref() !== undefined) return;
+          this.remoteFns.delete(f);
+          this.post({ t: "rel", f });
+        })
       : null;
   private closed = false;
 
@@ -366,6 +409,10 @@ export class Endpoint {
       port.destroy(new Error(reason));
     }
     this.streams.clear();
+    this.closedRemoteStreams.clear();
+    this.localFns.clear();
+    this.remoteFns.clear();
+    this.handlers.clear();
   }
 
   get pendingCount(): number {
@@ -376,6 +423,19 @@ export class Endpoint {
     return this.localFns.size;
   }
 
+  get streamCount(): number {
+    return this.streams.size;
+  }
+
+  private rememberClosedRemote(sid: string): void {
+    if (sid.startsWith(this.options.side)) return;
+    this.closedRemoteStreams.add(sid);
+    if (this.closedRemoteStreams.size > 4096) {
+      const oldest = this.closedRemoteStreams.values().next().value;
+      if (oldest !== undefined) this.closedRemoteStreams.delete(oldest);
+    }
+  }
+
   private port(sid: string): StreamPort {
     let port = this.streams.get(sid);
     if (!port) {
@@ -383,7 +443,12 @@ export class Endpoint {
       // A stream the other side fails must never take this process down.
       port.on("error", () => {});
       this.streams.set(sid, port);
-      const drop = () => this.streams.delete(sid);
+      const drop = () => {
+        if (this.streams.get(sid) === port) {
+          this.streams.delete(sid);
+          this.rememberClosedRemote(sid);
+        }
+      };
       port.on("close", drop);
     }
     return port;
@@ -625,12 +690,22 @@ export class Endpoint {
         return;
       case "s":
         if (typeof message.s !== "string") throw new Error("bad stream id");
-        if (!["d", "e", "x", "c"].includes(message.op)) {
+        if (!["d", "e", "x", "a", "c"].includes(message.op)) {
           throw new Error("bad stream op");
         }
-        // A failure for a stream already gone (its own echo) is dropped,
-        // or it would open a new port only to fail it.
-        if (message.op === "e" && !this.streams.has(message.s)) return;
+        // Late frames for a stream that already closed (ours or theirs) are
+        // dropped instead of reopening a zombie port nobody will ever close.
+        if (!this.streams.has(message.s)) {
+          if (
+            message.op === "e" ||
+            message.op === "a" ||
+            message.op === "c" ||
+            message.s.startsWith(this.options.side) ||
+            this.closedRemoteStreams.has(message.s)
+          ) {
+            return;
+          }
+        }
         this.port(message.s).receive(message.op, message.d);
         return;
       case "call":
