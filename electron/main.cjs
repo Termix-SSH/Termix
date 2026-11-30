@@ -56,6 +56,10 @@ const { readLogTail } = require("./log-tail.cjs");
 const deepLink = require("./deep-link.cjs");
 const pluginNodePin = require("./plugin-node.json");
 const linkedServer = require("./linked-server.cjs");
+const {
+  parseResolvedProxy,
+  validateProxyTargetUrl,
+} = require("./proxy-resolver.cjs");
 const desktopSettings = require("./desktop-settings.cjs");
 const { hardwareAccelerationOff, watchGpuCrashes } = require("./gpu.cjs");
 const autoUpdates = require("./auto-updater.cjs");
@@ -647,6 +651,13 @@ const BACKEND_REQUEST_HANDLERS = {
     }
     linkedServer.setLinkedServer(payload);
     return { success: true };
+  },
+  // Resolves the OS/Chromium proxy (WinINET, macOS System Configuration,
+  // --proxy-server) for outbound requests made by the embedded Node backend.
+  "resolve-proxy": async (payload) => {
+    const targetUrl = validateProxyTargetUrl(payload?.url);
+    const pac = await session.defaultSession.resolveProxy(targetUrl);
+    return parseResolvedProxy(pac);
   },
 };
 
