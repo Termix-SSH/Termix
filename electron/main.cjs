@@ -1969,6 +1969,7 @@ function startAppUpdater() {
       },
       verifyBundle: sigstoreBundleVerifier({
         cachePath: path.join(app.getPath("userData"), "sigstore-tuf"),
+        log: logToFile,
       }),
       fetchRevocations: async () => {
         const { net } = require("electron");
