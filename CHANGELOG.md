@@ -67,6 +67,7 @@
 - Desktop app: updates could fail their signature check when an old copy of the signing trust data was cached
 - Desktop app on Windows: hardware acceleration is on again, so long terminal sessions scroll smoothly. It turns itself off if the graphics process keeps crashing, and can be turned off in the desktop settings
 - Desktop app: when the local server cannot start, the screen shows its last lines and a button to open the log folder, and says when a portable app was unpacked over an old one
+- Desktop app: Sync and plugins failed against a server whose certificate comes from a private CA, since the app drops NODE_EXTRA_CA_CERTS. The backend and plugins now trust the system certificate store like the app window does, so add the CA there
 
 ## 26.11.3
 
