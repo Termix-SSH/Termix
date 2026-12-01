@@ -20,6 +20,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { allocateUid, isPluginId, validateSpawn } from "./policy.js";
 import { adoptDataDir, readAdopted, writeAdopted } from "./adopt.js";
+import { signalProcess, type Owner } from "./signal.js";
 
 const SANDBOX_MESSAGE = "tmx-sandbox";
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -94,6 +95,15 @@ function firewall(uid: number, rule: "deny" | "allow-all"): void {
 }
 
 const children = new Map<string, ChildProcess>();
+const owners = new Map<ChildProcess, Owner>();
+
+function coreOwner(): Owner {
+  return { uid: coreUid, gid: coreGid };
+}
+
+function forceKill(child: ChildProcess | undefined): void {
+  if (child) signalProcess(child, "SIGKILL", owners.get(child) ?? coreOwner());
+}
 
 function reply(core: ChildProcess, message: Record<string, unknown>): void {
   if (!core.connected) return;
@@ -205,6 +215,7 @@ function startPlugin(
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   });
   children.set(id, child);
+  owners.set(child, { uid, gid });
   child.once("spawn", () => reply(core, { op: "spawned", id, pid: child.pid }));
   // Every error, not just the first: a dead channel errors on each write.
   child.on("error", (error) =>
@@ -237,6 +248,7 @@ function startPlugin(
   }
   child.once("exit", (code, signal) => {
     children.delete(id);
+    owners.delete(child);
     reply(core, { op: "exit", id, code, signal });
   });
 }
@@ -280,16 +292,16 @@ function main(): void {
         sendToPlugin(children.get(id), message.m);
         return;
       case "kill":
-        children.get(id)?.kill("SIGKILL");
+        forceKill(children.get(id));
         return;
     }
   });
   for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const) {
-    process.on(signal, () => core.kill(signal));
+    process.on(signal, () => signalProcess(core, signal, coreOwner()));
   }
   core.on("error", (error) => log(`core channel: ${error.message}`));
   core.once("exit", (code, signal) => {
-    for (const child of children.values()) child.kill("SIGKILL");
+    for (const child of children.values()) forceKill(child);
     process.exit(code ?? (signal ? 128 + 15 : 1));
   });
 }

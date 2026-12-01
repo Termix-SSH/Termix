@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen, cleanup, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  cleanup,
+  waitFor,
+  fireEvent,
+} from "@testing-library/react";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -37,9 +43,12 @@ vi.mock("@/main-axios", () => ({
 
 import { Auth } from "@/auth/Auth";
 
+const openLogFolder = vi.fn().mockResolvedValue({ success: true });
+
 function setEmbeddedServerStatus(failure: unknown) {
   (window as unknown as { electronAPI?: unknown }).electronAPI = {
     isElectron: true,
+    openLogFolder,
     getEmbeddedServerStatus: vi.fn().mockResolvedValue({
       running: false,
       failure,
@@ -101,6 +110,25 @@ describe("Auth on a desktop launch where the embedded backend never came up", ()
     await waitFor(() =>
       expect(screen.getByText("messages.embeddedServerCrashed")).toBeTruthy(),
     );
+  });
+
+  it("shows the last lines and opens the log folder", async () => {
+    setEmbeddedServerStatus({
+      reason: "native-module",
+      port: null,
+      lines: ["Error: The module was compiled", "NODE_MODULE_VERSION 148"],
+    });
+
+    render(<Auth onLogin={vi.fn()} />);
+
+    await waitFor(() =>
+      expect(
+        screen.getByText("messages.embeddedServerNativeModule"),
+      ).toBeTruthy(),
+    );
+    expect(screen.getByText(/NODE_MODULE_VERSION 148/)).toBeTruthy();
+    fireEvent.click(screen.getByText("messages.embeddedServerOpenLogFolder"));
+    expect(openLogFolder).toHaveBeenCalled();
   });
 
   it("keeps waiting, showing no error, while the backend is only slow to boot", async () => {

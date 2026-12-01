@@ -66,7 +66,9 @@ import { agentRelay } from "./agent-relay.js";
 export const REQUEST_TOKEN_GRACE_MS = 30_000;
 /** Shortest gap between pings a plugin may ask of the browser. */
 const PING_GAP_MS = 1_000;
-const SOCKET_TOKEN_MS = 60 * 60 * 1000;
+export const SOCKET_TOKEN_MS = 60 * 60 * 1000;
+/** Minimum interval between activity/token refreshes on busy sockets. */
+export const SOCKET_TOUCH_INTERVAL_MS = 30_000;
 /** How long a prepared config's host key check stays usable. */
 const PREPARED_MS = 15 * 60 * 1000;
 /** A remote forward connection the plugin does not answer is rejected. */
@@ -361,6 +363,8 @@ export class PluginBridge {
   private readonly wsHandlers = new Set<string>();
   /** Open plugin sockets by their stream id, for ssh.prepare's host key prompt. */
   private readonly sockets = new Map<string, import("ws").WebSocket>();
+  /** Open client WebSocket and raw-upgrade sockets held by this bridge. */
+  private clientSockets = 0;
   /** Streams core opened for the plugin, closed with its process. */
   private readonly openStreams = new Map<string, Duplex>();
   private readonly unjoins = new Map<string, () => void>();
@@ -447,6 +451,11 @@ export class PluginBridge {
     };
   }
 
+  /** Number of open client WebSocket and raw-upgrade sockets. */
+  openClientSocketCount(): number {
+    return this.clientSockets;
+  }
+
   close(reason: string): void {
     this.closed = true;
     this.endpoint.close(reason);
@@ -468,6 +477,7 @@ export class PluginBridge {
     this.openStreams.clear();
     this.unjoins.clear();
     this.sockets.clear();
+    this.clientSockets = 0;
   }
 
   /** A stream core holds for the plugin, closed when the plugin says so. */
@@ -1144,7 +1154,9 @@ export class PluginBridge {
         throw new Error(`SFTP method ${method} is not available`);
       }
       const sftp = this.ref<Record<string, AnyFn>>(id, "sftp");
-      const list = (Array.isArray(args) ? args : []).map(plainArg);
+      let list = (Array.isArray(args) ? args : []).map(plainArg);
+      if (method === "read") return readSftpBytes(sftp.read.bind(sftp), list);
+      if (method === "write") list = sftpWriteArgs(list);
       const result = await new Promise((resolve, reject) =>
         sftp[String(method)].call(
           sftp,
@@ -1787,6 +1799,18 @@ export class PluginBridge {
     }
   }
 
+  /** Refreshes a socket's token and activity at most once per interval. */
+  private socketToucher(token: string): () => void {
+    let lastTouch = -Infinity;
+    return () => {
+      const now = Date.now();
+      if (now - lastTouch < SOCKET_TOUCH_INTERVAL_MS) return;
+      lastTouch = now;
+      this.tokens.touch(token, SOCKET_TOKEN_MS);
+      this.touch("socket");
+    };
+  }
+
   private async openSocket(
     path: string,
     connection: WsConnection,
@@ -1801,10 +1825,19 @@ export class PluginBridge {
     });
     const ws = connection.socket;
     const port = this.endpoint.openStream();
+    const touchSocket = this.socketToucher(token);
     this.sockets.set(port.sid, ws);
+    this.clientSockets++;
+    let socketClosed = false;
+    const releaseSocket = () => {
+      if (socketClosed) return;
+      socketClosed = true;
+      this.clientSockets = Math.max(0, this.clientSockets - 1);
+      this.sockets.delete(port.sid);
+      this.tokens.revoke(token);
+    };
     ws.on("message", (data: Buffer, isBinary: boolean) => {
-      this.tokens.touch(token, SOCKET_TOKEN_MS);
-      this.touch("socket");
+      touchSocket();
       if (!port.write({ d: isBinary ? data : data.toString(), b: isBinary })) {
         ws.pause();
         port.once("drain", () => ws.resume());
@@ -1812,7 +1845,7 @@ export class PluginBridge {
     });
     const control = { lastPing: 0 };
     ws.on("pong", () => {
-      this.tokens.touch(token, SOCKET_TOKEN_MS);
+      touchSocket();
       port.write({ c: "pong" });
     });
     port.on(
@@ -1820,6 +1853,7 @@ export class PluginBridge {
       (chunk: { d: Uint8Array | string; b: boolean; c?: unknown }) => {
         if (ws.readyState !== ws.OPEN) return;
         if (socketControl(chunk, ws, control)) return;
+        touchSocket();
         ws.send(chunk.d, { binary: chunk.b });
         if (ws.bufferedAmount > 1024 * 1024) {
           port.pause();
@@ -1846,13 +1880,13 @@ export class PluginBridge {
     port.on("error", () => {
       if (ws.readyState === ws.OPEN) ws.close(1011);
     });
+    port.once("close", () => {
+      if (ws.readyState === ws.OPEN) ws.close();
+    });
     ws.on("close", (code: number, reason: Buffer) => {
-      this.sockets.delete(port.sid);
+      releaseSocket();
       port.endMeta = { code, reason: reason.toString() };
       port.end();
-      // Keep the actor briefly so the plugin's close handler and in-flight
-      // SSH cleanup (trackSession, dispose, audit) finish under this token.
-      this.releaseLater(token);
     });
     ws.on("error", () => port.destroy());
     let unlocked = true;
@@ -1861,20 +1895,26 @@ export class PluginBridge {
     } catch {
       unlocked = true;
     }
-    await this.endpoint.callWithToken(token, "ws.open", [
-      path,
-      {
-        userId: connection.userId ?? "",
-        clientIp: connection.clientIp,
-        requestOrigin: connection.requestOrigin,
-        request: {
-          url: connection.request?.url,
-          headers: safeHeaders(connection.request?.headers ?? {}),
+    try {
+      await this.endpoint.callWithToken(token, "ws.open", [
+        path,
+        {
+          userId: connection.userId ?? "",
+          clientIp: connection.clientIp,
+          requestOrigin: connection.requestOrigin,
+          request: {
+            url: connection.request?.url,
+            headers: safeHeaders(connection.request?.headers ?? {}),
+          },
+          unlocked,
         },
-        unlocked,
-      },
-      port,
-    ]);
+        port,
+      ]);
+    } catch (error) {
+      releaseSocket();
+      if (ws.readyState === ws.OPEN) ws.close(1011);
+      throw error;
+    }
   }
 
   private async openRawUpgrade(
@@ -1893,9 +1933,18 @@ export class PluginBridge {
       ttlMs: SOCKET_TOKEN_MS,
     });
     const port = this.endpoint.openStream();
-    socket.on("data", () => this.tokens.touch(token, SOCKET_TOKEN_MS));
-    pump(socket as unknown as NodeReadable, port);
+    const touchSocket = this.socketToucher(token);
+    this.clientSockets++;
+    let socketClosed = false;
+    const releaseSocket = () => {
+      if (socketClosed) return;
+      socketClosed = true;
+      this.clientSockets = Math.max(0, this.clientSockets - 1);
+      this.tokens.revoke(token);
+    };
+    pump(socket as unknown as NodeReadable, port, touchSocket);
     port.on("data", (chunk: Uint8Array) => {
+      touchSocket();
       if (!socket.write(chunk)) {
         port.pause();
         socket.once("drain", () => port.resume());
@@ -1903,10 +1952,13 @@ export class PluginBridge {
     });
     port.on("remote-end", () => socket.end());
     port.on("error", () => socket.destroy());
+    port.once("close", () => {
+      if (!socket.destroyed && !socket.writableEnded) socket.end();
+    });
     socket.on("end", () => port.end());
     socket.on("close", () => {
       port.destroy();
-      this.releaseLater(token);
+      releaseSocket();
     });
     socket.on("error", () => port.destroy());
     try {
@@ -1923,6 +1975,7 @@ export class PluginBridge {
         userId ?? "",
       ]);
     } catch {
+      releaseSocket();
       socket.destroy();
     }
   }
@@ -2093,12 +2146,13 @@ export class PluginBridge {
       }
       await ended;
       // completeRedirectLogin already answered on the live response.
-      if (live.handedOff) return;
+      if (live.handedOff || res.destroyed || res.writableEnded) return;
       if (!headSent && !res.headersSent) res.status(204);
       res.end();
     } catch (error) {
       port.destroy();
       bodyPort?.destroy();
+      if (res.destroyed) return;
       if (res.headersSent) {
         if (!res.writableEnded) res.end();
       } else next(error);
@@ -2250,7 +2304,57 @@ const SFTP_METHODS = new Set([
   "symlink",
   "readlink",
   "exists",
+  "open",
+  "close",
+  "fstat",
+  "opendir",
+  "read",
+  "write",
 ]);
+
+const MAX_SFTP_CHUNK_BYTES = 256 * 1024;
+
+function isSftpOffset(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function readSftpBytes(read: AnyFn, [handle, length, position]: unknown[]) {
+  if (
+    !Buffer.isBuffer(handle) ||
+    !isSftpOffset(length) ||
+    length > MAX_SFTP_CHUNK_BYTES ||
+    !isSftpOffset(position)
+  ) {
+    throw new Error("Invalid SFTP read range");
+  }
+  if (length === 0) return Buffer.alloc(0);
+  const buffer = Buffer.alloc(length);
+  return new Promise<Buffer>((resolve, reject) => {
+    read(
+      handle,
+      buffer,
+      0,
+      length,
+      position,
+      (error: unknown, count: number) => {
+        if (error) reject(error);
+        else resolve(buffer.subarray(0, count));
+      },
+    );
+  });
+}
+
+function sftpWriteArgs([handle, buffer, position]: unknown[]) {
+  if (
+    !Buffer.isBuffer(handle) ||
+    !Buffer.isBuffer(buffer) ||
+    buffer.length > MAX_SFTP_CHUNK_BYTES ||
+    !isSftpOffset(position)
+  ) {
+    throw new Error("Invalid SFTP write range");
+  }
+  return [handle, buffer, 0, buffer.length, position];
+}
 
 /**
  * The request's path as the plugin's own router sees it. Under a mounted
@@ -2308,6 +2412,7 @@ function plainArg(value: unknown): unknown {
 
 interface NodeReadable {
   on(e: string, fn: AnyFn): void;
+  off(e: string, fn: AnyFn): void;
   pause(): void;
   resume(): void;
   destroy?: () => void;
@@ -2321,24 +2426,39 @@ interface NodeWritable {
   destroy?: (error?: Error) => void;
 }
 
-interface NodeChannel {
+interface NodeChannel extends NodeReadable {
   write(chunk: Uint8Array): boolean;
   end(): void;
   once(event: string, fn: AnyFn): void;
-  on(event: string, fn: AnyFn): void;
-  pause(): void;
-  resume(): void;
   stderr: NodeReadable;
 }
 
 /** Moves a readable into a port and pauses it when the other side has no credit. */
-function pump(source: NodeReadable, port: StreamPort): void {
-  source.on("data", (chunk: Buffer) => {
+function pump(
+  source: NodeReadable,
+  port: StreamPort,
+  onData?: () => void,
+): void {
+  let paused = false;
+  const resume = () => {
+    if (!paused) return;
+    paused = false;
+    source.resume();
+  };
+  const write = (chunk: Buffer) => {
+    onData?.();
     if (!port.write(chunk)) {
+      paused = true;
       source.pause();
-      port.once("drain", () => source.resume());
+      port.once("drain", resume);
     }
+  };
+  port.once("close", () => {
+    source.off("data", write);
+    port.off("drain", resume);
+    resume();
   });
+  source.on("data", write);
 }
 
 function plainStats(value: unknown): unknown {

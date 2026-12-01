@@ -63,7 +63,7 @@ const FRAME_TIMELINE = `
   }).observe(document.documentElement, { childList: true, subtree: true });
 `;
 
-async function finishSetup(page) {
+export async function finishSetup(page) {
   const button = page
     .getByRole("button", {
       name: /^(Skip setup|Not now|Done|Next)$/,

@@ -1057,7 +1057,10 @@
     "embeddedServerPortInUse": "Le port {{port}} est déjà utilisé par un autre programme. Il s'agit généralement d'un conteneur Docker Termix ou d'un processus Termix résidant d'une session précédente. Fermez-le, puis redémarrez Termix.",
     "embeddedServerPortInUseUnknownPort": "L'un des ports requis par Termix est déjà utilisé par un autre programme. Fermez l'application qui l'utilise, puis redémarrez Termix.",
     "embeddedServerOldDatabase": "Vos données locales proviennent de Termix 2.8 ou d'une version antérieure et doivent d'abord être migrées vers la version 2.9. Installez Termix 2.9.1, ouvrez-le une fois pour permettre la migration de vos données, puis mettez à jour vers cette version.",
-    "embeddedServerCrashed": "Le serveur local s'est arrêté de manière inattendue. Redémarrez Termix et consultez le journal du bureau si le problème persiste.",
+    "embeddedServerCrashed": "Le serveur local s'est arrêté de manière inattendue. Redémarrez Termix. Si le problème persiste, les lignes ci-dessous et le dossier des journaux indiquent la cause.",
+    "embeddedServerNativeModule": "Une partie de Termix ne correspond pas à cette version de l'application. Cela se produit lorsqu'une nouvelle application portable est décompressée par-dessus une ancienne. Réinstallez Termix, ou décompressez l'application portable dans un dossier vide.",
+    "embeddedServerLastLines": "Dernières lignes du serveur local",
+    "embeddedServerOpenLogFolder": "Ouvrir le dossier des journaux",
     "resetCodeSent": "Code de réinitialisation envoyé aux journaux Docker",
     "codeVerified": "Code vérifié avec succès",
     "passwordResetSuccess": "Mot de passe réinitialisé avec succès",
@@ -1147,6 +1150,7 @@
   },
   "looks": {
     "layoutHint": "La disposition générale de l'application. Les thèmes et les dispositions proviennent des plugins.",
+    "installHelp": "Comment installer des mises en page et des thèmes",
     "defaultsLabel": "Par défaut pour tout le monde",
     "defaultsHint": "Ce que les utilisateurs voient jusqu'à ce qu'ils choisissent leur propre disposition ou thème.",
     "followDefault": "Utiliser la valeur par défaut",
@@ -1556,6 +1560,9 @@
       "uninstall": "Désinstaller",
       "enable": "Activer",
       "disable": "Désactiver",
+      "disableOnDevice": "Désactiver ici",
+      "deviceToggleHint": "Le désactive uniquement sur cet ordinateur. Votre serveur le garde activé.",
+      "offOnThisDevice": "Désactivé sur cet ordinateur. Votre serveur continue de l'exécuter.",
       "restart": "Redémarrer",
       "update": "Mettre à jour",
       "updateAll": "Tout mettre à jour",
@@ -1574,7 +1581,10 @@
         "notice_many": "{{count}} plugins ont été conçus pour une ancienne version de Termix et restent désactivés jusqu'à leur mise à jour : {{names}}.",
         "notice_other": "{{count}} plugins ont été conçus pour une ancienne version de Termix et restent désactivés jusqu'à leur mise à jour : {{names}}.",
         "why": "Ils ont été conçus pour l'API de plugins version 1, qui s'exécutait à l'intérieur du serveur. Termix exécute désormais chaque plugin dans son propre processus, de sorte que chacun nécessite une version conçue pour l'API de plugins version 2. Mettez à jour les plugins officiels ici, et demandez à l'auteur d'un plugin communautaire de fournir une version mise à jour.",
-        "guide": "Comment les plugins migrent vers l'API 2"
+        "guide": "Comment les plugins migrent vers l'API 2",
+        "update_one": "Mettre à jour maintenant",
+        "update_many": "Mettre à jour les {{count}} maintenant",
+        "update_other": "Mettre à jour les {{count}} maintenant"
       },
       "provenance": {
         "verified": "Build vérifié",
@@ -1758,6 +1768,7 @@
       "showMore": "Afficher {{count}} de plus ({{total}} restants)",
       "memory": {
         "summary": "Mémoire : {{total}} sur {{limit}} | plugins {{plugins}} | {{running}} en cours d'exécution",
+        "summaryContainer": "Mémoire : {{total}} sur {{limit}} | RSS du plugin {{plugins}}, mémoire partagée comptée pour chacun | {{running}} en cours d'exécution",
         "lowTitle": "Ce serveur manque de mémoire",
         "lowBody": "Termix et ses plugins utilisent {{total}} sur {{limit}}. Allouez plus de mémoire au serveur ou désactivez les plugins que vous n'utilisez pas.",
         "idle": "Inactif",
@@ -1942,7 +1953,8 @@
       "console": "Console du navigateur",
       "network": "Réseau",
       "page": "Navigateur et fenêtre",
-      "dom": "Mise en page"
+      "dom": "Mise en page",
+      "desktop": "Application de bureau"
     },
     "partHints": {
       "server": "Version, base de données, SSL et paramètres actifs",
@@ -1955,7 +1967,8 @@
       "console": "Lignes récentes de la console de la page et des plugins",
       "network": "Requêtes récentes et leur statut",
       "page": "Navigateur, taille de l'écran et noms des clés de stockage",
-      "dom": "Structure de la page, sans le texte"
+      "dom": "Structure de la page, sans le texte",
+      "desktop": "État de la mise à jour et le journal de l'application"
     }
   }
 }

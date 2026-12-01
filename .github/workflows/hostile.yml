@@ -142,7 +142,7 @@ jobs:
             # The compose file's setup, with the optional firewall on.
             docker run "${common[@]}" -v hostile-data:/app/data \
               --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER \
-              --cap-add SETUID --cap-add SETGID --cap-add NET_ADMIN \
+              --cap-add SETUID --cap-add SETGID --cap-add KILL --cap-add NET_ADMIN \
               termix-hostile
           else
             docker run --rm -v hostile-data:/app/data --user root --entrypoint chown \

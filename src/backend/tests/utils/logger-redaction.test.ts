@@ -25,7 +25,7 @@ afterEach(() => vi.restoreAllMocks());
 describe("log redaction", () => {
   it("masks secrets inside free text", () => {
     const text = redactText(
-      `key ${SECRETS.apiKey} auth Bearer ${SECRETS.jwt} url https://bob:${SECRETS.password}@db/x?token=abc&page=2 ${SECRETS.sealed}`,
+      `key ${SECRETS.apiKey} auth Bearer ${SECRETS.jwt} url https://bob:${SECRETS.password}@db/x?token=abc&page=2 ${SECRETS.sealed} ws /x?ticket=tkt123`,
     );
     for (const secret of [
       SECRETS.apiKey,
@@ -33,6 +33,7 @@ describe("log redaction", () => {
       SECRETS.password,
       SECRETS.sealed,
       "token=abc",
+      "tkt123",
     ]) {
       expect(text).not.toContain(secret);
     }

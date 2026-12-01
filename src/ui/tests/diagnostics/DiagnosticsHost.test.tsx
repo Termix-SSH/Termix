@@ -43,6 +43,17 @@ describe("DiagnosticsHost", () => {
     expect(await screen.findByText("report for all")).toBeTruthy();
   });
 
+  it("opens below the desktop title bar", async () => {
+    const { container } = render(<DiagnosticsHost />);
+    act(() => openDiagnostics());
+    await screen.findByText("report for all");
+    const page = container.querySelector<HTMLElement>(
+      "[data-diagnostics-view]",
+    );
+    expect(page?.style.top).toBe("var(--termix-titlebar-height, 0px)");
+    expect(page?.className).not.toContain("inset-0");
+  });
+
   it("opens on load for ?diagnostics", async () => {
     window.history.replaceState({}, "", "/?diagnostics");
     expect(diagnosticsRequested()).toBe(true);

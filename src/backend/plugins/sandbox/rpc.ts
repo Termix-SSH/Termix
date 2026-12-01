@@ -8,7 +8,7 @@
  *   ok    { t: "ok", id, v }            result
  *   err   { t: "err", id, e }           error
  *   rel   { t: "rel", f }               the other side dropped function f
- *   s     { t: "s", s, op, d? }         stream frame: data, end, error, credit
+ *   s     { t: "s", s, op, d? }         stream frame: data, end, abort, error, credit
  *
  * Functions inside arguments or results cross as { $f: id } and come back as
  * proxies that make "fn" calls. Streams cross as { $s: id }. Every call and
@@ -25,12 +25,12 @@ export type Wire =
   | { t: "ok"; id: number; v: unknown }
   | { t: "err"; id: number; e: WireError }
   | { t: "rel"; f: string }
-  | { t: "s"; s: string; op: "d" | "e" | "x" | "c"; d?: unknown };
+  | { t: "s"; s: string; op: "d" | "e" | "x" | "a" | "c"; d?: unknown };
 
 export interface WireError {
   message: string;
   name?: string;
-  code?: string;
+  code?: string | number;
   status?: number;
   /** An access-required answer's tab and kind. */
   requestTab?: string;
@@ -141,6 +141,7 @@ export class StreamPort extends Duplex {
   endMeta: unknown = undefined;
   private waiting: (() => void) | null = null;
   private remoteEnded = false;
+  private remoteAborted = false;
 
   constructor(
     readonly sid: string,
@@ -204,15 +205,20 @@ export class StreamPort extends Duplex {
   }
 
   _destroy(error: Error | null, callback: (error?: Error | null) => void) {
-    if (error) {
+    this.waiting = null;
+    if (!this.remoteAborted && error) {
       this.sendFrame({
         t: "s",
         s: this.sid,
         op: "e",
         d: { message: error.message },
       });
-    } else if (!this.writableEnded) {
-      this.sendFrame({ t: "s", s: this.sid, op: "x", d: this.endMeta });
+    } else if (
+      !this.remoteAborted &&
+      (!this.writableFinished || !this.remoteEnded)
+    ) {
+      // A cancelled reader can leave the sender waiting for credit forever.
+      this.sendFrame({ t: "s", s: this.sid, op: "a" });
     }
     callback(error);
   }
@@ -240,7 +246,7 @@ export class StreamPort extends Duplex {
   }
 
   /** Called by the endpoint for frames from the other side. */
-  receive(op: "d" | "e" | "x" | "c", data: unknown): void {
+  receive(op: "d" | "e" | "x" | "a" | "c", data: unknown): void {
     if (op === "c") {
       this.credit += data as number;
       if (this.waiting && this.credit > 0) {
@@ -268,7 +274,12 @@ export class StreamPort extends Duplex {
       this.maybeClose();
       return;
     }
-    this.destroy(new Error((data as WireError)?.message ?? "stream failed"));
+    this.remoteAborted = true;
+    this.destroy(
+      op === "e"
+        ? new Error((data as WireError)?.message ?? "stream failed")
+        : undefined,
+    );
   }
 }
 
@@ -309,9 +320,8 @@ export class Endpoint {
   private readonly released =
     typeof FinalizationRegistry === "function"
       ? new FinalizationRegistry<string>((f) => {
-          if (this.remoteFns.get(f)?.deref() === undefined) {
-            this.remoteFns.delete(f);
-          }
+          if (this.remoteFns.get(f)?.deref() !== undefined) return;
+          this.remoteFns.delete(f);
           this.post({ t: "rel", f });
         })
       : null;
@@ -680,7 +690,7 @@ export class Endpoint {
         return;
       case "s":
         if (typeof message.s !== "string") throw new Error("bad stream id");
-        if (!["d", "e", "x", "c"].includes(message.op)) {
+        if (!["d", "e", "x", "a", "c"].includes(message.op)) {
           throw new Error("bad stream op");
         }
         // Late frames for a stream that already closed (ours or theirs) are
@@ -688,6 +698,7 @@ export class Endpoint {
         if (!this.streams.has(message.s)) {
           if (
             message.op === "e" ||
+            message.op === "a" ||
             message.op === "c" ||
             message.s.startsWith(this.options.side) ||
             this.closedRemoteStreams.has(message.s)
@@ -779,7 +790,10 @@ export function toWireError(error: unknown): WireError {
     return {
       message: error.message + resource,
       name: error.name,
-      code: typeof extra.code === "string" ? extra.code : undefined,
+      code:
+        typeof extra.code === "string" || typeof extra.code === "number"
+          ? extra.code
+          : undefined,
       status: typeof status === "number" ? status : undefined,
       ...(typeof extra.requestTab === "string"
         ? { requestTab: extra.requestTab }
@@ -794,13 +808,13 @@ export function toWireError(error: unknown): WireError {
 
 export function fromWireError(wire: WireError): Error {
   const error = new Error(wire.message) as Error & {
-    code?: string;
+    code?: string | number;
     status?: number;
     requestTab?: string;
     requestKind?: string;
   };
   if (wire.name) error.name = wire.name;
-  if (wire.code) error.code = wire.code;
+  if (wire.code !== undefined) error.code = wire.code;
   if (wire.status) error.status = wire.status;
   if (typeof wire.requestTab === "string") error.requestTab = wire.requestTab;
   if (typeof wire.requestKind === "string") {

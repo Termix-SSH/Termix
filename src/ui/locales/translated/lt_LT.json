@@ -1070,7 +1070,10 @@
     "embeddedServerPortInUse": "Prievadas {{port}} jau naudojamas kitos programos. Dažniausiai tai yra Termix Docker konteineris arba ankstesnės sesijos Termix procesas. Uždarykite jį ir paleiskite Termix iš naujo.",
     "embeddedServerPortInUseUnknownPort": "Viena iš prievadų, kurių Termix reikia, jau naudojama kitos programos. Uždarykite programą, kurią naudoja, ir paleiskite Termix iš naujo.",
     "embeddedServerOldDatabase": "Jūsų vietiniai duomenys yra iš Termix 2.8 arba senesnės versijos, todėl pirmiausia juos reikia atnaujinti per 2.9 versiją. Įdiekite Termix 2.9.1, atidarykite ją vieną kartą, kad duomenys būtų perkelti, tada vėl atnaujinkite į šią versiją.",
-    "embeddedServerCrashed": "Vietinis serveris netikėtai sustojo. Paleiskite Termix iš naujo ir, jei tai kartosis, patikrinkite darbalaužio žurnalą.",
+    "embeddedServerCrashed": "Vietinis serveris netikėtai sustojo. Paleiskite Termix iš naujo. Jei problema kartosis, žemiau pateiktos eilutės ir žurnalų aplankas parodys priežastį.",
+    "embeddedServerNativeModule": "Termix dalis neatitinka šios programos versijos. Tai įvyksta, kai nauja nešiojama programa išpakuoja senąją. Įdiekite Termix iš naujo arba išpaknuokite nešiojamą programą į tuščią aplanką.",
+    "embeddedServerLastLines": "Paskutinės vietinio serverio eilutės",
+    "embeddedServerOpenLogFolder": "Atidaryti žurnalų aplanką",
     "resetCodeSent": "Atstatymo kodas išsiųstas į Docker žurnalus",
     "codeVerified": "Kodas sėkmingai patvirtintas",
     "passwordResetSuccess": "Slaptažodis sėkmingai atstatytas",
@@ -1164,6 +1167,7 @@
   },
   "looks": {
     "layoutHint": "Kaip išdėstyta visa programa. Temų ir išdėstymų teikia priedai.",
+    "installHelp": "Kaip įdiegti išdėstymus ir temas",
     "defaultsLabel": "Numatytasis visiems",
     "defaultsHint": "Ką žmonės mato, kol nepasirinks savo išdėstymo ar temos.",
     "followDefault": "Naudoti numatytąjį",
@@ -1590,6 +1594,9 @@
       "uninstall": "Pašalinti",
       "enable": "Įjungti",
       "disable": "Išjungti",
+      "disableOnDevice": "Išjungti čia",
+      "deviceToggleHint": "Išjungia tik šiame kompiuteryje. Jūsų serveris jį išlaiko įjungtą.",
+      "offOnThisDevice": "Išjungta šiame kompiuteryje. Jūsų serveris jį vis dar vykdo.",
       "restart": "Perkrauti",
       "update": "Atnaujinti",
       "updateAll": "Atnaujinti visus",
@@ -1609,7 +1616,11 @@
         "notice_many": "{{count}} papildinių sukurti senesnei Termix versijai ir lieka išjungti, kol bus atnaujinti: {{names}}.",
         "notice_other": "{{count}} papildinių sukurti senesnei Termix versijai ir lieka išjungti, kol bus atnaujinti: {{names}}.",
         "why": "Jie sukurti papildinių API 1, kuri veikė serveryje. Dabar Termix vykdo kiekvieną papildinį atskiru procesu, todėl kiekvienam reikia versijos, skirtos papildinių API 2. Atnaujinkite oficialius čia, o bendruomenės papildiniui paprašykite autoriaus.",
-        "guide": "Kaip papildiniai pereina prie API 2"
+        "guide": "Kaip papildiniai pereina prie API 2",
+        "update_one": "Atnaujinti dabar",
+        "update_few": "Atnaujinti visus {{count}} dabar",
+        "update_many": "Atnaujinti visus {{count}} dabar",
+        "update_other": "Atnaujinti visus {{count}} dabar"
       },
       "provenance": {
         "verified": "Sukompiliuota patikrinta",
@@ -1799,6 +1810,7 @@
       "showMore": "Rodyti dar {{count}} (liko {{total}})",
       "memory": {
         "summary": "Atmintis: {{total}} iš {{limit}} | papildiniai {{plugins}} | {{running}} veikia",
+        "summaryContainer": "Atmintis: {{total}} iš {{limit}} | įskiepio RSS {{plugins}}, bendra atmintis skaičiuojama kiekvienoje | {{running}} vykdoma",
         "lowTitle": "Šiame serveryje trūksta atminties",
         "lowBody": "Termix ir jo papildiniai naudoja {{total}} iš {{limit}}. Pridėkite daugiau atminties serveriui arba išjunkite papildinius, kurių nenaudojate.",
         "idle": "Nenaudojamas",
@@ -1991,7 +2003,8 @@
       "console": "Naršyklės konsolė",
       "network": "Tinklas",
       "page": "Naršyklė ir langas",
-      "dom": "Puslapio išdėstymas"
+      "dom": "Puslapio išdėstymas",
+      "desktop": "Darbalaukio programėlė"
     },
     "partHints": {
       "server": "Versija, duomenų bazė, SSL ir nustatyti nustatymai",
@@ -2004,7 +2017,8 @@
       "console": "Naujausios konsolės eilutės iš puslapio ir priedų",
       "network": "Naujausi užklausos ir jų būsena",
       "page": "Naršyklė, ekrano dydis ir saugojimo rakto pavadinimai",
-      "dom": "Puslapio išdėstymas, be teksto"
+      "dom": "Puslapio išdėstymas, be teksto",
+      "desktop": "Atnaujinimo būsena ir pačios programėlės žurnalas"
     }
   }
 }

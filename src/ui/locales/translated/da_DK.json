@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "Port {{port}} er allerede i brug af et andet program. Dette er typisk en Termix Docker-container eller en efterladt Termix-proces fra en tidligere session. Luk den, og genstart derefter Termix.",
     "embeddedServerPortInUseUnknownPort": "En af de porte, som Termix har brug for, er allerede i brug af et andet program. Luk det, der bruger den, og genstart derefter Termix.",
     "embeddedServerOldDatabase": "Dine lokale data stammer fra Termix 2.8 eller ældre og skal først migreres gennem version 2.9. Installer Termix 2.9.1, åbn den én gang, så den kan flytte dine data, og opdater derefter til denne version igen.",
-    "embeddedServerCrashed": "Den lokale server stoppede uventet. Genstart Termix, og tjek skrivebordsloggen, hvis dette fortsætter.",
+    "embeddedServerCrashed": "Den lokale server stoppede uventet. Genstart Termix. Hvis det fortsætter, viser linjerne nedenfor og logmappe årsagen.",
+    "embeddedServerNativeModule": "En del af Termix matcher ikke denne version af appen. Dette sker, når en ny bærbar app udpakkes oven på en gammel. Geninstaller Termix, eller udpak den bærbare app i en tom mappe.",
+    "embeddedServerLastLines": "Sidste linjer fra den lokale server",
+    "embeddedServerOpenLogFolder": "Åbn logmappe",
     "resetCodeSent": "Nulstillingskode sendt til Docker-logs",
     "codeVerified": "Kode verificeret med succes",
     "passwordResetSuccess": "Adgangskode nulstillet med succes",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "Hvordan hele appen er indrettet. Temaer og layouts kommer fra plugins.",
+    "installHelp": "Sådan installerer du layouts og temaer",
     "defaultsLabel": "Standard for alle",
     "defaultsHint": "Hvad folk ser, indtil de vælger deres eget layout eller tema.",
     "followDefault": "Brug standardindstillingen",
@@ -1522,6 +1526,9 @@
       "uninstall": "Afinstaller",
       "enable": "Aktivér",
       "disable": "Deaktiver",
+      "disableOnDevice": "Slå fra her",
+      "deviceToggleHint": "Slår det fra på denne desktop alene. Din server holder det tændt.",
+      "offOnThisDevice": "Fra på denne desktop. Din server kører det stadig.",
       "restart": "Genstart",
       "update": "Opdater",
       "updateAll": "Opdater alle",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 plugin er lavet til en ældre version af Termix og forbliver deaktiveret, indtil det opdateres: {{names}}.",
         "notice_other": "{{count}} plugins er lavet til en ældre version af Termix og forbliver deaktiveret, indtil de opdateres: {{names}}.",
         "why": "De er lavet til plugin API 1, som kørte inde i serveren. Termix kører nu hvert plugin i sin egen proces, så hvert plugin skal have en version lavet til plugin API 2. Opdater officielle plugins her, og bed forfatteren af et community-plugin om en ny version.",
-        "guide": "Sådan migrerer plugins til API 2"
+        "guide": "Sådan migrerer plugins til API 2",
+        "update_one": "Opdater det nu",
+        "update_other": "Opdater alle {{count}} nu"
       },
       "provenance": {
         "verified": "Byggeproces verificeret",
@@ -1717,6 +1726,7 @@
       "showMore": "Vis {{count}} mere ({{total}} tilbage)",
       "memory": {
         "summary": "Hukommelse: {{total}} af {{limit}} | plugins {{plugins}} | {{running}} kører",
+        "summaryContainer": "Hukommelse: {{total}} af {{limit}} | plugin RSS {{plugins}}, delt hukommelse tælles i hver | {{running}} kører",
         "lowTitle": "Denne server har lidt hukommelse tilbage",
         "lowBody": "Termix og dens plugins bruger {{total}} af {{limit}}. Giv serveren mere hukommelse, eller sluk for plugins, du ikke bruger.",
         "idle": "Inaktiv",
@@ -1893,7 +1903,8 @@
       "console": "Browserkonsol",
       "network": "Netværk",
       "page": "Browser og vindue",
-      "dom": "Sideopbygning"
+      "dom": "Sideopbygning",
+      "desktop": "Skrivebordsapp"
     },
     "partHints": {
       "server": "Version, database, SSL og hvilke indstillinger der er sat",
@@ -1906,7 +1917,8 @@
       "console": "Seneste konsollinjer fra siden og plugins",
       "network": "Seneste anmodninger og deres status",
       "page": "Browser, skærmstørrelse og lagernøglenavne",
-      "dom": "Sidenes opbygning uden tekst"
+      "dom": "Sidenes opbygning uden tekst",
+      "desktop": "Opdateringsstatus og appens egen log"
     }
   }
 }

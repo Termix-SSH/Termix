@@ -2,13 +2,17 @@
  * Frames are sandboxed, so the browser sends no cookies with what they load.
  * A login proxy in front of Termix then turns those requests away and no
  * frame ever starts. /plugin-assets needs no login, so a cookie-less request
- * there that is refused or redirected can only come from such a proxy.
+ * there that is refused, redirected or answered with some other page (a
+ * login form) can only come from such a proxy.
  */
 
 import { toast } from "sonner";
 import i18n from "@/i18n/i18n";
 import { docsUrl } from "@/lib/docs";
 import { frameUrl } from "./frame-connection";
+
+// The title of core's frame page (frame.html at the repo root).
+const FRAME_PAGE_MARK = "<title>Termix plugin</title>";
 
 let probe: Promise<boolean> | null = null;
 let warned = false;
@@ -19,12 +23,19 @@ export function framesBlocked(pluginId: string): Promise<boolean> {
     redirect: "manual",
     cache: "no-store",
   })
-    .then(
-      (response) =>
+    .then(async (response) => {
+      if (
         response.type === "opaqueredirect" ||
         response.status === 401 ||
-        response.status === 403,
-    )
+        response.status === 403
+      ) {
+        return true;
+      }
+      if (!response.ok) return false;
+      // A login page served in its place.
+      const text = await response.text().catch(() => "");
+      return !text.includes(FRAME_PAGE_MARK);
+    })
     .catch(() => false);
   return probe;
 }

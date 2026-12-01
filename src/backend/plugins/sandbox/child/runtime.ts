@@ -28,6 +28,7 @@ import { joinStream } from "../transport-bridge.js";
 import type { AgentRelay } from "../agent-relay.js";
 import { createChildSyncHost } from "./sync-host.js";
 import { streamRequestBody } from "./request-body.js";
+import { sftpProxy } from "./sftp-proxy.js";
 
 interface Store {
   token?: string;
@@ -146,13 +147,13 @@ function hybrid(promise: Promise<unknown>, path: string): AnyFn {
     console.error(`ctx.${path} failed: ${(error as Error).message}`);
   });
   const fn = ((...args: unknown[]) => {
-    const out = promise.then((value) =>
+    const disposed = promise.then((value) =>
       typeof value === "function" ? (value as AnyFn)(...args) : undefined,
     );
-    out.catch((error) => {
+    void disposed.catch((error) => {
       console.error(`ctx.${path} dispose failed: ${(error as Error).message}`);
     });
-    return out;
+    return disposed;
   }) as AnyFn & { then: unknown; catch: unknown; finally: unknown };
   fn.then = promise.then.bind(promise);
   fn.catch = promise.catch.bind(promise);
@@ -274,7 +275,11 @@ function buildCtx(): Record<string, unknown> {
   for (const dotted of config.functions) {
     setPath(ctx, dotted, (...args: unknown[]) => {
       const call = endpoint.call(`ctx.${dotted}`, args);
-      return RETURNS_DISPOSER.test(dotted) ? hybrid(call, dotted) : call;
+      if (RETURNS_DISPOSER.test(dotted)) return hybrid(call, dotted);
+      // Some SDK calls return void in process. Mark an ignored RPC rejection
+      // handled while keeping the original rejection available to callers.
+      void call.catch(() => {});
+      return call;
     });
   }
   const has = (dotted: string) => config.functions.includes(dotted);
@@ -650,10 +655,10 @@ function buildCtx(): Record<string, unknown> {
       const result = (await endpoint.call("desktop.local.fs.openRead", [
         filePath,
       ])) as { stream: StreamPort; size: number };
-      result.stream.on("end", () => {
-        if (!result.stream.writableEnded) result.stream.end();
-      });
-      return { stream: portStream(result.stream), size: result.size };
+      return {
+        stream: portStream(result.stream, { allowHalfOpen: false }),
+        size: result.size,
+      };
     });
   }
   if (has("desktop.local.fs.openDownload")) {
@@ -865,8 +870,12 @@ function connectOptions(options: unknown): unknown {
   return { ...rest, sockPort: port };
 }
 
-function portStream(port: StreamPort): Duplex {
+function portStream(
+  port: StreamPort,
+  options: { allowHalfOpen?: boolean } = {},
+): Duplex {
   const stream = new Duplex({
+    allowHalfOpen: options.allowHalfOpen,
     read() {
       port.resume();
     },
@@ -941,14 +950,15 @@ async function localPluginFetch(
     headers: Record<string, string>;
     body: StreamPort | null;
   };
-  if (r.body) {
-    const body = r.body;
-    body.on("end", () => {
-      if (!body.writableEnded) body.end();
-    });
+  const stream = r.body ? portStream(r.body, { allowHalfOpen: false }) : null;
+  if (signal && stream) {
+    const abort = () => stream.destroy();
+    if (signal.aborted) abort();
+    else {
+      signal.addEventListener("abort", abort, { once: true });
+      stream.once("close", () => signal.removeEventListener("abort", abort));
+    }
   }
-  const stream = r.body ? portStream(r.body) : null;
-  signal?.addEventListener("abort", () => stream?.destroy(), { once: true });
   return {
     status: r.status,
     ok: r.ok,
@@ -1405,7 +1415,8 @@ endpoint.handle("http.dispatch", ([metaArg, portArg, bodyArg]) => {
       resolve({ handled: true });
     };
     port.on("drain", () => res.emit("drain"));
-    port.on("close", () => {
+    port.once("close", () => {
+      resolve({ handled: true });
       res.emit("close");
       // The client went away, as a real request would say.
       if (!req.destroyed) req.destroy();
@@ -1589,7 +1600,10 @@ function sshClient(id: string): EventEmitter {
     endpoint
       .call("ssh.sftp", [id])
       .then((value) =>
-        cb(undefined, sftpProxy((value as { $sftp: string }).$sftp)),
+        cb(
+          undefined,
+          sftpProxy((value as { $sftp: string }).$sftp, endpoint, client),
+        ),
       )
       .catch((error) => cb(error));
     return true;
@@ -1699,91 +1713,6 @@ function sshChannel(value: {
       ? emit("close", exit.code, exit.signal)
       : emit(event, ...args)) as typeof out.emit;
   return stream;
-}
-
-const SFTP_METHODS = [
-  "stat",
-  "lstat",
-  "readFile",
-  "writeFile",
-  "rename",
-  "mkdir",
-  "unlink",
-  "readdir",
-  "rmdir",
-  "realpath",
-  "chmod",
-  "chown",
-  "utimes",
-  "symlink",
-  "readlink",
-  "exists",
-];
-
-function sftpProxy(id: string) {
-  const proxy: Record<string, AnyFn> = {};
-  for (const method of SFTP_METHODS) {
-    proxy[method] = (...args: unknown[]) => {
-      const cb = (
-        typeof args[args.length - 1] === "function" ? args.pop() : () => {}
-      ) as AnyFn;
-      endpoint
-        .call("sftp.call", [id, method, args])
-        .then((value) =>
-          method === "exists" ? cb(value) : cb(undefined, withStats(value)),
-        )
-        .catch((error) => cb(error));
-    };
-  }
-  proxy.createReadStream = (path: unknown) => {
-    const out = new PassThrough();
-    endpoint
-      .call("sftp.read", [id, String(path)])
-      .then((value) => {
-        const port = value as StreamPort;
-        port.pipe(out);
-        port.on("end", () => {
-          if (!port.writableEnded) port.end();
-        });
-        port.on("error", (error) => out.destroy(error));
-        out.on("close", () => {
-          if (!port.destroyed) port.destroy();
-        });
-      })
-      .catch((error) => out.destroy(error));
-    return out;
-  };
-  proxy.createWriteStream = (path: unknown) => {
-    const port = endpoint.openStream();
-    const done = endpoint.call("sftp.write", [id, String(path), port]);
-    done.then(
-      () => port.emit("finish-remote"),
-      (error) => port.destroy(error),
-    );
-    return port;
-  };
-  proxy.end = () => endpoint.notify("sftp.end", [id]);
-  return proxy;
-}
-
-function withStats(value: unknown): unknown {
-  if (!value || typeof value !== "object" || Buffer.isBuffer(value))
-    return value;
-  if (Array.isArray(value)) return value.map(withStats);
-  const record = value as Record<string, unknown> & {
-    $stats?: { dir: boolean; file: boolean; link: boolean };
-  };
-  if (record.$stats) {
-    const { $stats: flags, ...rest } = record;
-    return {
-      ...rest,
-      isDirectory: () => flags.dir,
-      isFile: () => flags.file,
-      isSymbolicLink: () => flags.link,
-    };
-  }
-  if (record.attrs) return { ...record, attrs: withStats(record.attrs) };
-  return value;
 }
 
 // ---- Lifecycle ----

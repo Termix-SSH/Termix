@@ -1031,7 +1031,10 @@
     "embeddedServerPortInUse": "포트 {{port}}는 이미 다른 프로그램에서 사용 중입니다. 일반적으로 Termix Docker 컨테이너나 이전 세션의 Termix 프로세스가 원인입니다. 해당 프로그램을 닫은 후 Termix를 다시 시작하세요.",
     "embeddedServerPortInUseUnknownPort": "Termix가 필요로 하는 포트 중 하나가 이미 다른 프로그램에서 사용 중입니다. 해당 포트를 사용하는 프로그램을 닫은 후 Termix를 다시 시작하세요.",
     "embeddedServerOldDatabase": "로컬 데이터가 Termix 2.8 이하 버전에서 생성된 것으로, 먼저 2.9 버전을 거쳐야 합니다. Termix 2.9.1을 설치하고 한 번 실행하여 데이터를 마이그레이션한 후, 다시 이 버전으로 업데이트하세요.",
-    "embeddedServerCrashed": "로컬 서버가 예기치 않게 중지되었습니다. Termix를 다시 시작하고, 이 문제가 계속 발생하면 데스크톱 로그를 확인하세요.",
+    "embeddedServerCrashed": "로컬 서버가 예기치 않게 중지되었습니다. Termix를 다시 시작하세요. 문제가 계속되면 아래 줄과 로그 폴더에서 원인을 확인할 수 있습니다.",
+    "embeddedServerNativeModule": "Termix의 일부가 이 앱 버전과 일치하지 않습니다. 이는 이전 버전 위에 새로운 포터블 앱을 압축 해제할 때 발생합니다. Termix를 다시 설치하거나, 포터블 앱을 빈 폴더에 압축 해제하세요.",
+    "embeddedServerLastLines": "로컬 서버의 마지막 로그 줄",
+    "embeddedServerOpenLogFolder": "로그 폴더 열기",
     "resetCodeSent": "리셋 코드가 Docker 로그로 전송되었습니다",
     "codeVerified": "코드가 성공적으로 확인되었습니다",
     "passwordResetSuccess": "비밀번호가 성공적으로 재설정되었습니다",
@@ -1113,6 +1116,7 @@
   },
   "looks": {
     "layoutHint": "앱 전체 레이아웃 방식입니다. 테마와 레이아웃은 플러그인에서 제공됩니다.",
+    "installHelp": "레이아웃 및 테마 설치 방법",
     "defaultsLabel": "모두에게 기본값",
     "defaultsHint": "사용자가 자체 레이아웃이나 테마를 선택할 때까지 보이는 내용입니다.",
     "followDefault": "기본값 사용",
@@ -1488,6 +1492,9 @@
       "uninstall": "제거",
       "enable": "활성화",
       "disable": "비활성화",
+      "disableOnDevice": "여기서 끄기",
+      "deviceToggleHint": "이 데스크톱에서만 끕니다. 서버에서는 켜진 상태로 유지됩니다.",
+      "offOnThisDevice": "이 데스크톱에서 꺼짐. 서버에서는 여전히 실행 중입니다.",
       "restart": "다시 시작",
       "update": "업데이트",
       "updateAll": "모두 업데이트",
@@ -1504,7 +1511,8 @@
       "legacy": {
         "notice_other": "{{count}}개의 플러그인이 이전 버전 Termix용으로 제작되어 업데이트될 때까지 비활성화됩니다: {{names}}.",
         "why": "이들은 서버 내부에서 실행되던 플러그인 API 1용으로 제작되었습니다. Termix는 이제 각 플러그인을 자체 프로세스에서 실행하므로, 각 플러그인은 플러그인 API 2용 버전이 필요합니다. 공식 플러그인은 여기서 업데이트하고, 커뮤니티 플러그인은 작성자에게 버전을 요청하세요.",
-        "guide": "플러그인이 API 2로 이동하는 방법"
+        "guide": "플러그인이 API 2로 이동하는 방법",
+        "update_other": "지금 {{count}}개 모두 업데이트"
       },
       "provenance": {
         "verified": "빌드 확인됨",
@@ -1676,6 +1684,7 @@
       "showMore": "더 보기 {{count}}개 (남은 {{total}}개)",
       "memory": {
         "summary": "메모리: {{limit}} 중 {{total}} | 플러그인 {{plugins}} | 실행 중 {{running}}",
+        "summaryContainer": "메모리: {{limit}} 중 {{total}} | 플러그인 RSS {{plugins}}, 각 항목에 공유 메모리 포함 | {{running}}개 실행 중",
         "lowTitle": "서버 메모리가 부족합니다",
         "lowBody": "Termix 및 플러그인이 {{limit}} 중 {{total}}을(를) 사용합니다. 서버에 더 많은 메모리를 제공하거나 사용하지 않는 플러그인을 끄세요.",
         "idle": "대기 중",
@@ -1844,7 +1853,8 @@
       "console": "브라우저 콘솔",
       "network": "네트워크",
       "page": "브라우저 및 창",
-      "dom": "페이지 레이아웃"
+      "dom": "페이지 레이아웃",
+      "desktop": "데스크톱 앱"
     },
     "partHints": {
       "server": "버전, 데이터베이스, SSL 및 설정된 설정 항목",
@@ -1857,7 +1867,8 @@
       "console": "페이지 및 플러그인의 최근 콘솔 줄",
       "network": "최근 요청 및 해당 상태",
       "page": "브라우저, 화면 크기 및 저장소 키 이름",
-      "dom": "텍스트 없이 페이지 레이아웃 표시"
+      "dom": "텍스트 없이 페이지 레이아웃 표시",
+      "desktop": "업데이트 상태 및 앱 자체 로그"
     }
   }
 }

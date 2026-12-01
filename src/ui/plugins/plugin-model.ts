@@ -73,6 +73,10 @@ export interface PluginEntry {
   registryName: string | null;
   /** A linked server decides whether it runs here. */
   managedByServer: boolean;
+  /** Turned off on this linked desktop only. */
+  offOnThisDevice: boolean;
+  /** A linked desktop may switch it for itself, though the server manages it. */
+  deviceToggle: boolean;
   /** The app is drawn with it by default, so it can be swapped but not uninstalled. */
   defaultLook: boolean;
   /** Contribution keys from the manifest or the registry, like layouts. */
@@ -190,6 +194,12 @@ export function mergePlugins(
       registryId: entry?.registryId ?? summary.registryId ?? null,
       registryName: entry?.registryName ?? null,
       managedByServer: summary.managedByServer ?? false,
+      offOnThisDevice: summary.offOnThisDevice ?? false,
+      deviceToggle:
+        (summary.managedByServer ?? false) &&
+        (summary.offOnThisDevice
+          ? true
+          : !(summary.capabilities ?? []).includes("sync:provide")),
       defaultLook: summary.defaultLook ?? false,
       kinds: [
         ...new Set([
@@ -245,6 +255,8 @@ export function mergePlugins(
       registryId: entry.registryId ?? "official",
       registryName: entry.registryName ?? null,
       managedByServer: false,
+      offOnThisDevice: false,
+      deviceToggle: false,
       defaultLook: false,
       kinds: entry.contributes ?? [],
       unsupported: entry.latestVersion === null,
@@ -295,6 +307,8 @@ export function uploadEntry(preview: PluginUploadPreview): PluginEntry {
     registryId: null,
     registryName: null,
     managedByServer: false,
+    offOnThisDevice: false,
+    deviceToggle: false,
     defaultLook: false,
     kinds: [],
     unsupported: false,
@@ -639,4 +653,19 @@ export function isLayoutOffer(plugin: PluginEntry): boolean {
 /** True when SourceBadge draws something, so lists can skip the empty slot. */
 export function hasSourceBadge(source: string): boolean {
   return source === "community" || source === "custom";
+}
+
+/** Only http(s) URLs may be rendered as clickable external links. */
+export function safeExternalUrl(
+  value: string | null | undefined,
+): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
 }

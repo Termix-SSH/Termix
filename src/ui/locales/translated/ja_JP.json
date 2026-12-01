@@ -1031,7 +1031,10 @@
     "embeddedServerPortInUse": "ポート {{port}} はすでに別のプログラムで使用されています。これは通常、TermixのDockerコンテナや、以前のセッションから残ったTermixプロセスです。それを閉じてから、Termixを再起動してください。",
     "embeddedServerPortInUseUnknownPort": "Termixが必要とするポートの1つが、すでに別のプログラムで使用されています。それを使用中のものを閉じてから、Termixを再起動してください。",
     "embeddedServerOldDatabase": "ローカルデータは Termix 2.8 以前のものであり、まず 2.9 を経由する必要があります。Termix 2.9.1 をインストールし、一度起動してデータを移行してから、再度このバージョンにアップデートしてください。",
-    "embeddedServerCrashed": "ローカルサーバーが予期せず停止しました。Termixを再起動し、この問題が繰り返される場合はデスクトップログを確認してください。",
+    "embeddedServerCrashed": "ローカルサーバーが予期せず停止しました。Termix を再起動してください。問題が繰り返される場合は、以下の行とログフォルダで原因を確認できます。",
+    "embeddedServerNativeModule": "Termix の一部が、このアプリのバージョンと一致していません。これは、古いポータブルアプリの上に新しいポータブルアプリを展開したときに発生します。Termix を再インストールするか、ポータブルアプリを空のフォルダに展開してください。",
+    "embeddedServerLastLines": "ローカルサーバーの最終ログ行",
+    "embeddedServerOpenLogFolder": "ログフォルダを開く",
     "resetCodeSent": "リセットコードをDockerログに送信しました",
     "codeVerified": "コードの検証に成功しました",
     "passwordResetSuccess": "パスワードのリセットに成功しました",
@@ -1113,6 +1116,7 @@
   },
   "looks": {
     "layoutHint": "アプリ全体のレイアウトです。テーマとレイアウトはプラグインから提供されます。",
+    "installHelp": "レイアウトとテーマのインストール方法",
     "defaultsLabel": "すべてのユーザーのデフォルト",
     "defaultsHint": "ユーザーが独自のレイアウトやテーマを選択するまでに表示される内容です。",
     "followDefault": "デフォルトを使用する",
@@ -1488,6 +1492,9 @@
       "uninstall": "アンインストール",
       "enable": "有効化",
       "disable": "無効化",
+      "disableOnDevice": "ここでオフにする",
+      "deviceToggleHint": "このデスクトップでのみオフになります。サーバー側ではオン状態のままです。",
+      "offOnThisDevice": "このデスクトップではオフです。サーバー側では実行されています。",
       "restart": "再起動",
       "update": "更新",
       "updateAll": "すべて更新",
@@ -1504,7 +1511,8 @@
       "legacy": {
         "notice_other": "{{count}}個のプラグインは古いTermix向けに作成されており、更新されるまで無効のままです: {{names}}。",
         "why": "これらは、サーバー内で実行されるプラグインAPI 1向けに作成されました。Termixは現在、各プラグインを独自のプロセスで実行するため、プラグインAPI 2向けのバージョンが必要です。公式プラグインはここで更新し、コミュニティプラグインについては作者に新しいバージョンを依頼してください。",
-        "guide": "プラグインをAPI 2に移行する方法"
+        "guide": "プラグインをAPI 2に移行する方法",
+        "update_other": "すべて {{count}} 個を更新"
       },
       "provenance": {
         "verified": "ビルド検証済み",
@@ -1676,6 +1684,7 @@
       "showMore": "さらに {{count}} 件を表示 (残り {{total}} 件)",
       "memory": {
         "summary": "メモリ: {{total}} / {{limit}} | プラグイン {{plugins}} | {{running}} 実行中",
+        "summaryContainer": "メモリ: {{total}} / {{limit}} | プラグイン RSS {{plugins}}、共有メモリはそれぞれにカウント | {{running}} 実行中",
         "lowTitle": "このサーバーのメモリが不足しています",
         "lowBody": "Termixとそのプラグインは、{{limit}}のうち{{total}}を使用しています。サーバーにメモリを追加するか、使用していないプラグインを無効にしてください。",
         "idle": "アイドル",
@@ -1844,7 +1853,8 @@
       "console": "ブラウザコンソール",
       "network": "ネットワーク",
       "page": "ブラウザとウィンドウ",
-      "dom": "ページのレイアウト"
+      "dom": "ページのレイアウト",
+      "desktop": "デスクトップアプリ"
     },
     "partHints": {
       "server": "バージョン、データベース、SSL、および設定済みのオプション",
@@ -1857,7 +1867,8 @@
       "console": "ページとプラグインからの最近のコンソール出力",
       "network": "最近のリクエストとそのステータス",
       "page": "ブラウザ、画面サイズ、ストレージキー名",
-      "dom": "テキストを除いたページのレイアウト"
+      "dom": "テキストを除いたページのレイアウト",
+      "desktop": "更新ステータスとアプリ自身のログ"
     }
   }
 }

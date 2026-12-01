@@ -1,0 +1,25 @@
+{
+  "id": "frame-conformance",
+  "name": "Frame Conformance",
+  "version": "1.0.0",
+  "description": "Test fixture that uses every browser feature a plugin page needs. Never shipped.",
+  "author": { "name": "Termix" },
+  "license": "Apache-2.0",
+  "category": "Access & Security",
+  "icon": "Bug",
+  "engine": { "termix": ">=26.11.2-0", "api": "^2.0.0" },
+  "capabilities": ["network:serve", "ui:surface"],
+  "sandbox": { "alwaysOn": true },
+  "contributes": {
+    "tabs": [
+      {
+        "id": "frame-conformance",
+        "titleKey": "tab.title",
+        "icon": "Bug",
+        "openFrom": ["rail"]
+      }
+    ]
+  },
+  "locales": "locales",
+  "platforms": ["linux", "win32", "darwin"]
+}

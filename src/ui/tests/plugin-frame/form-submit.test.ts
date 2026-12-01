@@ -139,3 +139,25 @@ describe("form submit shim", () => {
     expect((submits[1] as SubmitEvent).submitter).toBe(submitBtn);
   });
 });
+
+describe("form submit shim behind stopped clicks", () => {
+  it("listens to clicks in capture, before a parent can stop them", () => {
+    uninstall();
+    const spy = vi.spyOn(window, "addEventListener");
+    uninstall = installFormSubmitShim(window);
+    expect(spy).toHaveBeenCalledWith("click", expect.any(Function), true);
+    spy.mockRestore();
+  });
+
+  it("leaves a click a handler cancelled", () => {
+    const form = mount(
+      `<form><input /><button type="submit">Go</button></form>`,
+    );
+    form
+      .querySelector("button")!
+      .addEventListener("click", (event) => event.preventDefault());
+    form.querySelector("button")!.click();
+    vi.runAllTimers();
+    expect(submits).toHaveLength(0);
+  });
+});

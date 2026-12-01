@@ -59,6 +59,9 @@ import { ReportLink } from "@/diagnostics/ReportLink";
 import { diagnosticsRequested } from "@/diagnostics/open-diagnostics";
 import { ForeignViewHost } from "@/plugin-host/frames/foreign-views";
 import { DataWatchHost } from "@/plugin-host/frames/data-watches";
+import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
+import { ServerStatusProvider } from "@/lib/ServerStatusContext";
+import { useHostList } from "@/shell/controller/use-hosts";
 import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
 import {
   resolveStartupOnboarding,
@@ -136,6 +139,16 @@ function FullscreenApp() {
 }
 
 /**
+ * Framed plugin views get the hosts, theme and the rest from FrameStateSync,
+ * which the shell mounts. A full-screen window has no shell, so it loads the
+ * hosts and mounts it here.
+ */
+function StandaloneFrameState() {
+  useHostList();
+  return <FrameStateSync />;
+}
+
+/**
  * A signed-out browser gets the normal login for a full-screen link and comes
  * back to it afterwards. The desktop app and the embedded sign-in frames
  * hand a login to their own shell, so they keep the bare view.
@@ -202,7 +215,12 @@ function FullscreenAppGate() {
     );
   }
 
-  return <FullscreenApp />;
+  return (
+    <ServerStatusProvider isAuthenticated>
+      <StandaloneFrameState />
+      <FullscreenApp />
+    </ServerStatusProvider>
+  );
 }
 
 function App() {

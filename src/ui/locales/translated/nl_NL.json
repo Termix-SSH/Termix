@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "Poort {{port}} wordt al gebruikt door een ander programma. Dit is meestal een Termix Docker-container of een overgebleven Termix-proces van een eerdere sessie. Sluit deze af en start Termix opnieuw op.",
     "embeddedServerPortInUseUnknownPort": "Een van de poorten die Termix nodig heeft, wordt al gebruikt door een ander programma. Sluit het programma dat deze gebruikt en start Termix opnieuw op.",
     "embeddedServerOldDatabase": "Je lokale gegevens zijn afkomstig van Termix 2.8 of ouder en moeten eerst door versie 2.9 worden verwerkt. Installeer Termix 2.9.1, open het een keer zodat je gegevens kunnen worden gemigreerd en update daarna opnieuw naar deze versie.",
-    "embeddedServerCrashed": "De lokale server is onverwacht gestopt. Start Termix opnieuw op en controleer het bureaubladlogboek als dit blijft gebeuren.",
+    "embeddedServerCrashed": "De lokale server is onverwacht gestopt. Herstart Termix. Als dit blijft gebeuren, tonen de onderstaande regels en de logmap de oorzaak.",
+    "embeddedServerNativeModule": "Een onderdeel van Termix komt niet overeen met deze versie van de app. Dit gebeurt wanneer een nieuwe portable app wordt uitgepakt bovenop een oude. Installeer Termix opnieuw, of pak de portable app uit in een lege map.",
+    "embeddedServerLastLines": "Laatste regels van de lokale server",
+    "embeddedServerOpenLogFolder": "Logmap openen",
     "resetCodeSent": "Resetcode verzonden naar Docker-logboeken",
     "codeVerified": "Code succesvol geverifieerd",
     "passwordResetSuccess": "Wachtwoord succesvol gereset",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "Hoe de hele app is opgebouwd. Thema's en lay-outs komen van plugins.",
+    "installHelp": "Hoe lay-outs en thema's te installeren",
     "defaultsLabel": "Standaard voor iedereen",
     "defaultsHint": "Wat mensen zien totdat ze hun eigen lay-out of thema kiezen.",
     "followDefault": "Gebruik de standaard",
@@ -1522,6 +1526,9 @@
       "uninstall": "Verwijderen",
       "enable": "Inschakelen",
       "disable": "Uitschakelen",
+      "disableOnDevice": "Hier uitschakelen",
+      "deviceToggleHint": "Schakelt het alleen uit op dit bureaublad. Je server houdt het aan.",
+      "offOnThisDevice": "Uitgeschakeld op dit bureaublad. Je server draait het nog steeds.",
       "restart": "Herstarten",
       "update": "Bijwerken",
       "updateAll": "Alles bijwerken",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 plugin is gemaakt voor een oudere versie van Termix en blijft uitgeschakeld tot deze wordt bijgewerkt: {{names}}.",
         "notice_other": "{{count}} plugins zijn gemaakt voor een oudere versie van Termix en blijven uitgeschakeld tot ze worden bijgewerkt: {{names}}.",
         "why": "Ze zijn gemaakt voor plugin API 1, die binnen de server draaide. Termix draait nu elke plugin in een eigen proces, dus elke plugin heeft een versie nodig die is gemaakt voor plugin API 2. Werk officiële plugins hier bij en vraag de auteur van een community-plugin om een bijgewerkte versie.",
-        "guide": "Hoe plugins migreren naar API 2"
+        "guide": "Hoe plugins migreren naar API 2",
+        "update_one": "Nu bijwerken",
+        "update_other": "Alle {{count}} nu bijwerken"
       },
       "provenance": {
         "verified": "Build geverifieerd",
@@ -1717,6 +1726,7 @@
       "showMore": "{{count}} meer weergeven ({{total}} over)",
       "memory": {
         "summary": "Geheugen: {{total}} van {{limit}} | plugins {{plugins}} | {{running}} actief",
+        "summaryContainer": "Geheugen: {{total}} van {{limit}} | plugin RSS {{plugins}}, gedeeld geheugen geteld in elk | {{running}} actief",
         "lowTitle": "Deze server heeft weinig geheugen",
         "lowBody": "Termix en de plugins gebruiken {{total}} van {{limit}}. Geef de server meer geheugen of schakel plugins uit die je niet gebruikt.",
         "idle": "Inactief",
@@ -1893,7 +1903,8 @@
       "console": "Browserconsole",
       "network": "Netwerk",
       "page": "Browser en venster",
-      "dom": "Paginalayout"
+      "dom": "Paginalayout",
+      "desktop": "Bureaubladapp"
     },
     "partHints": {
       "server": "Versie, database, SSL en welke instellingen zijn ingesteld",
@@ -1906,7 +1917,8 @@
       "console": "Recente consoleregels van de pagina en plugins",
       "network": "Recente verzoeken en hun status",
       "page": "Browser, schermgrootte en opslag-sleutelnamen",
-      "dom": "De layout van de pagina, zonder tekst"
+      "dom": "De layout van de pagina, zonder tekst",
+      "desktop": "Updatestatus en het eigen logboek van de app"
     }
   }
 }

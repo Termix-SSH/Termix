@@ -330,6 +330,49 @@ describe("sandbox rpc", () => {
     expect(child.streamCount).toBe(0);
   });
 
+  it("does not retain ports across repeated one-way stream cycles", async () => {
+    const { host, child } = pair();
+    host.handle("stream", () => {
+      const port = host.openStream();
+      port.end(Buffer.alloc(4096));
+      return port;
+    });
+
+    for (let cycle = 0; cycle < 50; cycle++) {
+      const port = (await child.call("stream")) as StreamPort;
+      let size = 0;
+      for await (const chunk of port) size += (chunk as Buffer).length;
+      expect(size).toBe(4096);
+      port.end();
+    }
+
+    await vi.waitFor(() => {
+      expect(host.streamCount).toBe(0);
+      expect(child.streamCount).toBe(0);
+    });
+  });
+
+  it("releases a sender blocked on credit when the reader cancels", async () => {
+    const { host, child } = pair();
+    host.handle("stream", () => {
+      const port = host.openStream();
+      for (let i = 0; i < 24; i++) port.write(Buffer.alloc(STREAM_WINDOW / 4));
+      port.end();
+      return port;
+    });
+
+    const reader = (await child.call("stream")) as StreamPort;
+    await vi.waitFor(() =>
+      expect(reader.readableLength).toBeGreaterThanOrEqual(16),
+    );
+    reader.destroy();
+
+    await vi.waitFor(() => {
+      expect(host.streamCount).toBe(0);
+      expect(child.streamCount).toBe(0);
+    });
+  });
+
   it("drops late frames for already-closed streams instead of reopening zombie ports", async () => {
     const { host, child } = pair();
     let hostPort!: StreamPort;
