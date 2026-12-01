@@ -4,6 +4,7 @@
 
 ### Added
 
+- /health/live and /health/ready for container health checks. Ready answers 503 while the server shuts down
 - Charts can use a chosen clock format for time labels
 - Link from Appearance to instructions for installing more layouts and themes
 - Diagnostics report in the desktop app includes the update status and the app's own log
@@ -13,9 +14,11 @@
 - Termix also warns about a login proxy that answers plugin files with its own sign in page, not only one that redirects or refuses them
 - Desktop app linked to a server: a plugin the server runs can be turned off on this desktop only, from the Plugins tab. Sync leaves it off until you turn it back on
 - Docker image: a termix-health command for compose healthchecks, since the image has no curl or wget
+- API keys limited to actions can be held to the hosts you pick, and can run what approval rules would hold for a person. A rule that refuses an action still refuses it
 
 ### Changed
 
+- On a server, a host can only use the SSH agent from SSH_AUTH_SOCK. A custom agent socket path works in the desktop app only
 - Plugins made for an older Termix get their update on the next update check, even with auto update off
 - Desktop app: an update that fails its signature check links to its release page instead of only saying the check failed
 - Signing in to the mobile app through an identity provider needs the newest mobile app
@@ -24,6 +27,7 @@
 
 ### Fixed
 
+- Quick Connect with a saved key credential uses the passphrase you type
 - Plugins are no longer all restarted when the computer wakes from sleep or the desktop app comes back from the background
 - Desktop app: the back button on the diagnostics page works again (the title bar no longer swallows the click)
 - Let regular users register passkeys for their own accounts

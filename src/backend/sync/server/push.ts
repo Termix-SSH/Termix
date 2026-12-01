@@ -25,7 +25,8 @@ import {
 } from "../store.js";
 import { allocateSeq, getRecord, putRecord, recordKey } from "../records.js";
 import { orderSelfReferences, unheldFields } from "../wire.js";
-import { markChanged, notifyListeners, reconcileUser } from "./feed.js";
+import { notifyListeners, reconcileUser } from "./feed.js";
+import { markWrittenBy } from "./sharing.js";
 
 export interface PushOp {
   entityType: string;
@@ -296,19 +297,19 @@ export async function applyPush(
           hash: written.hash,
           deleted: false,
         });
+        wire.set(recordKey(op.entityType, op.syncId), written.wire);
       }
     } catch {
       // The first write stands.
     }
   }
 
-  // Refresh the snapshot so the next pull serves what was just written.
-  await reconcileUser(userId, { force: true });
-  // The reconcile finds nothing new, since the push wrote the records itself,
-  // so tell this user's other clients, and other users who may share a row.
+  // `wire` was updated in place for every applied op, and marking the write
+  // moves the feed generation on, so no second full reconcile is needed. Tell
+  // this user's other clients, and other users who may share a row.
   if ([...results.values()].some((result) => result.status === "ok")) {
     notifyListeners(userId);
-    markChanged();
+    await markWrittenBy(userId);
   }
   return ops.map((op) => {
     const key = recordKey(op.entityType, op.syncId);

@@ -50,6 +50,43 @@ describe("checkCoreRequest", () => {
     }
   });
 
+  it("lets an operations page make action keys only after a click", () => {
+    const ops = ["operations:approve"];
+    const make = checkCoreRequest(
+      "operations-center",
+      "POST",
+      "/users/api-keys/mine",
+      [],
+      ops,
+    );
+    expect(make).toMatchObject({ ok: true, userAction: true });
+    expect(
+      checkCoreRequest(
+        "operations-center",
+        "GET",
+        "/users/api-keys/mine",
+        [],
+        ops,
+      ).ok,
+    ).toBe(true);
+    expect(
+      checkCoreRequest("plain", "POST", "/users/api-keys/mine", [], []).ok,
+    ).toBe(false);
+    expect(
+      checkCoreRequest("operations-center", "POST", "/users/api-keys", [], ops)
+        .ok,
+    ).toBe(false);
+    expect(
+      checkCoreRequest(
+        "operations-center",
+        "POST",
+        "/users/api-keys/mine/revoke-all",
+        [],
+        ops,
+      ).ok,
+    ).toBe(false);
+  });
+
   it("allows only the asking plugin's own settings", () => {
     expect(
       checkCoreRequest("docker", "GET", "/plugins/docker/settings/user").ok,
