@@ -25,7 +25,8 @@ import {
 } from "../store.js";
 import { allocateSeq, getRecord, putRecord, recordKey } from "../records.js";
 import { orderSelfReferences, unheldFields } from "../wire.js";
-import { markChanged, notifyListeners, reconcileUser } from "./feed.js";
+import { notifyListeners, reconcileUser } from "./feed.js";
+import { markWrittenBy } from "./sharing.js";
 
 export interface PushOp {
   entityType: string;
@@ -303,12 +304,12 @@ export async function applyPush(
     }
   }
 
-  // `wire` was updated in place for every applied op and `markChanged()` bumps
-  // the feed generation when anything succeeded, so a second full reconcile
-  // pass here would be redundant.
+  // `wire` was updated in place for every applied op, and marking the write
+  // moves the feed generation on, so no second full reconcile is needed. Tell
+  // this user's other clients, and other users who may share a row.
   if ([...results.values()].some((result) => result.status === "ok")) {
     notifyListeners(userId);
-    markChanged();
+    await markWrittenBy(userId);
   }
   return ops.map((op) => {
     const key = recordKey(op.entityType, op.syncId);
