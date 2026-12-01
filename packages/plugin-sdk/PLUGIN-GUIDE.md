@@ -874,6 +874,7 @@ your plugin's error boundary and Suspense.
 | `registerHostStatusIndicator`                                                      | The status dot or stripe on a host row (a layout draws it)        |
 | `registerHostEditorToolbarItem`                                                    | A control in the host editor toolbar (a layout draws it)          |
 | `registerHostTreeChildren`                                                         | Containers or guests under a host in a host tree (a layout draws) |
+| `registerHostIcon`                                                                 | The icon left of a host's name (a layout draws it), Termix 26.12  |
 | `registerPaletteEntry`, `registerPaletteGroup`                                     | Command palette entries                                           |
 | `registerKeybindingAction`, `registerKeybindingDefault`                            | Bindable actions                                                  |
 | `registerSettingsComponent`                                                        | A component for a `custom` settings field                         |
@@ -1124,7 +1125,7 @@ or a per row slot, and when a host badge, status indicator or toolbar item gets 
 
 In tests, `renderSlot(slotId, props)` from `renderWithApp` draws data contributions too,
 `readDataValues(slotId, context, rowKey)` returns what your hooks gave per action id, and
-`renderHostItems("badge" | "status" | "toolbar", host)` draws your host values.
+`renderHostItems("badge" | "status" | "toolbar" | "icon", host)` draws your host values.
 
 ## Layouts and themes
 
@@ -1248,6 +1249,33 @@ app.registerHostTreeChildren?.({
 
 A layout reads them with `<HostTreeChildren host={host}>{(groups) => ...}</HostTreeChildren>` from the `ui`
 entry. Items are plain data, so this works from a frame.
+
+### Host icons
+
+A plugin can give hosts the icon left of their name (Termix 26.12.0+). The hook returns an icon value or null;
+the first plugin by `order` with a value wins. It works from a frame:
+
+```tsx
+app.registerHostIcon?.({
+  id: "brand",
+  when: () => true,
+  useValue: (host) => {
+    const pick = useIconFor(host.id);
+    return pick
+      ? {
+          shape: "icon",
+          image: pick.dataUrl,
+          tooltip: pick.name,
+          corner: { tone: "good" },
+        }
+      : null;
+  },
+});
+```
+
+`icon` is a Lucide name, `image` a base64 `data:` URL (PNG, JPEG, GIF, WebP or SVG, up to 64 KB; links to
+other sites are dropped), `text` up to 3 letters. `color` and the `corner` mark are optional. A layout draws it
+with `<HostLeadingIcon host={host} size="compact" | "large" fallback={...} />` from the `ui` entry.
 
 ## Looking native
 

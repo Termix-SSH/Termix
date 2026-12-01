@@ -896,6 +896,7 @@ export {
   hostActionsFor,
   hostBadgesFor,
   hostEditorToolbarItemsFor,
+  hostIconsFor,
   hostMenuItemsFor,
   hostStatusIndicatorsFor,
   listHostActions,
@@ -904,9 +905,11 @@ export {
   useHostBadges,
   useHostContextMenuItems,
   useHostEditorToolbarItems,
+  useHostIcons,
   useHostStatusIndicators,
 } from "@/sidebar/host-contributions";
 export { HostDotGroup } from "@/sidebar/HostDotGroup";
+export { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 export { useEditorDefaultKeys } from "@/sidebar/host-defaults/catalog";
 export {
   enabledHostProtocols,

@@ -393,6 +393,10 @@ export function createFrameApp(host: FrameAppHost): {
       return hostValue("hostEditorToolbarItem", "toolbar", item);
     },
 
+    registerHostIcon(item) {
+      return hostValue("hostIcon", "icon", item);
+    },
+
     registerHostSection(section) {
       const componentKey = `hostPage:${section.id}`;
       const { component, ...rest } = section;

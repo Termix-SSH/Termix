@@ -11,6 +11,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 - `createMyApiKey(name, scopes, { hostIds, autoApprove })` in `/ui` makes an action key (operations scopes only) for the signed in admin, optionally held to some hosts. A frame needs `operations:approve` and a click. Termix 26.12.0
 - `req.apiKeyId` and `req.apiKeyScopes` on plugin routes and `apiKeyId` on sockets opened with a Termix API key, plus `sessionOnly()` and `viaApiKey()` in `/backend` to refuse API keys on routes where a person must act. Termix 26.12.0
 - `ipFamily` in `HostSshOptions` picks IPv4 or IPv6 for a host name. Termix 26.12.0
+- `app.registerHostIcon({ useValue })` gives hosts the icon left of their name: a Lucide icon, a small inline picture or a few letters, with a color and corner mark. Works from a frame. Layouts draw it with `HostLeadingIcon` from `/ui`. Termix 26.12.0
 
 ### Fixed
 

@@ -1330,6 +1330,13 @@ export async function startFramedPlugin(
           when: m("when", false),
           useValue: hostTableValue(pluginId, String(data.valueKey), useNeed),
         });
+      case "hostIcon":
+        return app.registerHostIcon({
+          id: data.id,
+          order: data.order,
+          when: m("when", false),
+          useValue: hostTableValue(pluginId, String(data.valueKey), useNeed),
+        });
       case "hostEditorToolbarItem":
         return app.registerHostEditorToolbarItem({
           id: data.id,

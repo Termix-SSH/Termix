@@ -17,6 +17,7 @@
 - API keys limited to actions can be held to the hosts you pick, and can run what approval rules would hold for a person. A rule that refuses an action still refuses it
 - A host can use IPv6 first, or only IPv4 or IPv6, when its name has both kinds of address
 - Plugins can tell when a request or socket came with an API key, so they can keep actions that need a person away from scripts
+- Plugins can set the icon shown left of a host's name, including their own pictures
 
 ### Changed
 

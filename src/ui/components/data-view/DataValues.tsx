@@ -61,6 +61,84 @@ function ValueIcon({ name }: { name?: string }) {
   return Icon ? <Icon className="size-3 shrink-0" aria-hidden /> : null;
 }
 
+export type IconGlyphSize = "compact" | "large";
+
+type IconValue = Extract<DataValue, { shape: "icon" }>;
+
+/** A host's leading icon: a picture, a Lucide icon or a few letters. */
+export function IconGlyph({
+  value,
+  size = "compact",
+  className,
+}: {
+  value: IconValue;
+  size?: IconGlyphSize;
+  className?: string;
+}) {
+  const large = size === "large";
+  const Icon = value.icon ? icons[value.icon as keyof typeof icons] : undefined;
+  const CornerIcon = value.corner?.icon
+    ? icons[value.corner.icon as keyof typeof icons]
+    : undefined;
+  const corner = value.corner;
+  return (
+    <span
+      className={cn(
+        "relative inline-flex shrink-0 items-center justify-center",
+        large ? "size-7" : "size-4",
+        !value.color && !value.image && "text-muted-foreground",
+        className,
+      )}
+      style={value.image ? undefined : colorStyle(value.color, "icon")}
+      title={value.tooltip}
+      data-data-icon
+    >
+      {value.image ? (
+        <img
+          src={value.image}
+          alt=""
+          draggable={false}
+          className="size-full object-contain"
+        />
+      ) : Icon ? (
+        <Icon className={large ? "size-5" : "size-3.5"} aria-hidden />
+      ) : (
+        <span
+          className={cn(
+            "font-bold uppercase leading-none",
+            large ? "text-[11px]" : "text-[8px]",
+          )}
+        >
+          {value.text}
+        </span>
+      )}
+      {corner && (
+        <span
+          className={cn(
+            "absolute -bottom-0.5 -right-0.5 inline-flex items-center justify-center rounded-full bg-background",
+            large ? "size-3" : "size-2",
+            !corner.color && TEXT[corner.tone ?? "default"],
+          )}
+          style={colorStyle(corner.color, "icon")}
+          aria-hidden
+        >
+          {CornerIcon ? (
+            <CornerIcon className="size-full" />
+          ) : (
+            <span
+              className={cn(
+                "size-[70%] rounded-full",
+                corner.color ? "bg-current" : FILL[corner.tone ?? "default"],
+              )}
+            />
+          )}
+        </span>
+      )}
+      {value.tooltip && <span className="sr-only">{value.tooltip}</span>}
+    </span>
+  );
+}
+
 /** Bars with no tone of their own warn from 70% and turn bad from 90%. */
 function barTone(item: DataBar): DataTone {
   if (item.tone) return item.tone;
@@ -312,6 +390,8 @@ function Part({
           <span className="truncate">{value.text}</span>
         </Clickable>
       );
+    case "icon":
+      return <IconGlyph value={value} />;
   }
 }
 

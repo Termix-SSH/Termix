@@ -31,6 +31,7 @@ import {
 import {
   registerHostAction,
   registerHostBadge,
+  registerHostIcon,
   hostDotReporter,
   registerHostEditorToolbarItem,
   registerHostStatusIndicator,
@@ -467,6 +468,18 @@ export function createPluginApp(
             : undefined,
           value: hostValue(indicator.useValue, ["dot", "badge", "text"]),
           order: indicator.order,
+        }),
+      );
+    },
+
+    registerHostIcon(item) {
+      return track(
+        registerHostIcon({
+          id: item.id,
+          pluginId,
+          when: hostCallback(item.when) as never,
+          value: hostValue(item.useValue, ["icon"]),
+          order: item.order,
         }),
       );
     },
