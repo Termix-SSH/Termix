@@ -168,6 +168,58 @@ describe("runBulkImport", () => {
     }
   });
 
+  it("overwrites only the host behind the same jump host", async () => {
+    mocks.list.mockResolvedValue([
+      { id: 3, ip: "203.0.113.7", port: 22, username: "ops", jumpHosts: null },
+      {
+        id: 12,
+        ip: "192.0.2.11",
+        port: 22,
+        username: "runner",
+        jumpHosts: JSON.stringify([{ hostId: 3 }]),
+      },
+    ]);
+    mocks.update.mockImplementation(async (_u: string, id: number) => ({ id }));
+    let nextId = 21;
+    mocks.create.mockImplementation(async () => ({ id: nextId++ }));
+    const bastion = (exportId: number, ip: string) => ({
+      exportId,
+      ip,
+      port: 22,
+      username: "ops",
+      authType: "none",
+    });
+    const behind = (exportId: number, jumpHostId: number) => ({
+      ...good,
+      exportId,
+      ip: "192.0.2.11",
+      username: "runner",
+      jumpHosts: [{ hostId: jumpHostId }],
+    });
+    try {
+      const result = await runBulkImport("u1", {
+        hosts: [
+          bastion(7, "203.0.113.7"),
+          bastion(8, "203.0.113.8"),
+          behind(11, 7),
+          behind(12, 8),
+        ],
+        overwrite: true,
+      });
+      expect(result).toMatchObject({ success: 2, updated: 2, failed: 0 });
+      expect(mocks.update.mock.calls.map((call) => call[1])).toEqual([3, 12]);
+      expect(mocks.update.mock.calls[1][2].jumpHosts).toBe(
+        JSON.stringify([{ hostId: 3 }]),
+      );
+      expect(mocks.create.mock.calls[1][1].jumpHosts).toBe(
+        JSON.stringify([{ hostId: 21 }]),
+      );
+    } finally {
+      mocks.create.mockReset();
+      mocks.update.mockReset();
+    }
+  });
+
   it("refuses overwrite together with atomic", async () => {
     await expect(
       runBulkImport("u1", { hosts: [good], overwrite: true, atomic: true }),
