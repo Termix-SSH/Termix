@@ -152,6 +152,10 @@ function parseWebUserAgent(userAgent: string): DeviceInfo {
     const match = userAgent.match(/Edg\/([\d.]+)/);
     browser = "Edge";
     version = match ? match[1] : "Unknown";
+  } else if (userAgent.includes("Opera/") || userAgent.includes("OPR/")) {
+    const match = userAgent.match(/(?:Opera|OPR)\/([\d.]+)/);
+    browser = "Opera";
+    version = match ? match[1] : "Unknown";
   } else if (userAgent.includes("Chrome/") && !userAgent.includes("Edg")) {
     const match = userAgent.match(/Chrome\/([\d.]+)/);
     browser = "Chrome";
@@ -163,10 +167,6 @@ function parseWebUserAgent(userAgent: string): DeviceInfo {
   } else if (userAgent.includes("Safari/") && !userAgent.includes("Chrome")) {
     const match = userAgent.match(/Version\/([\d.]+)/);
     browser = "Safari";
-    version = match ? match[1] : "Unknown";
-  } else if (userAgent.includes("Opera/") || userAgent.includes("OPR/")) {
-    const match = userAgent.match(/(?:Opera|OPR)\/([\d.]+)/);
-    browser = "Opera";
     version = match ? match[1] : "Unknown";
   }
 

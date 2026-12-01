@@ -77,6 +77,17 @@ describe("parseUserAgent", () => {
     expect(info.browser).toBe("Edge");
   });
 
+  it("parses Chromium-based Opera distinctly from Chrome", () => {
+    const info = parseUserAgent(
+      reqWith({
+        "user-agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 OPR/106.0.0.0",
+      }),
+    );
+    expect(info.browser).toBe("Opera");
+    expect(info.version).toBe("106.0");
+  });
+
   it("parses a Termix desktop user agent", () => {
     const info = parseUserAgent(
       reqWith({ "user-agent": "Termix-Desktop/2.3.1 (macOS; arm64)" }),
