@@ -96,6 +96,28 @@ describe("DataValues", () => {
     }
   });
 
+  it("keeps an inline bar's percent next to its own bar (#2061)", () => {
+    const { container } = render(
+      <DataValues
+        layout="inline"
+        values={[
+          {
+            shape: "bars",
+            items: [
+              { label: "CPU", value: 0.05 },
+              { label: "Memory", value: 0.6 },
+            ],
+          },
+        ]}
+      />,
+    );
+    const values = container.querySelectorAll("[data-data-bar-value]");
+    expect(values).toHaveLength(2);
+    expect(values[0]!.textContent).toBe("5%");
+    expect(values[0]!.className).toContain("text-left");
+    expect(values[0]!.className).not.toContain("text-right");
+  });
+
   it("draws a badge's icon and color, and an icon only badge with its label hidden", () => {
     const { container } = render(
       <DataValues

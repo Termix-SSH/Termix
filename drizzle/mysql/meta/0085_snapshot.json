@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "53cfea92-1f97-4987-ad07-c727a438cc2f",
+  "id": "ffaf90c8-a6d3-47dc-bd6b-2b7dba87d23e",
   "prevId": "d60cc0e7-53e3-4dbb-b778-201d7c5fd37e",
   "tables": {
     "admin_holds": {
@@ -203,21 +203,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "host_ids": {
-          "name": "host_ids",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "auto_approve": {
-          "name": "auto_approve",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
         }
       },
       "indexes": {
@@ -4580,6 +4565,82 @@
       "compositePrimaryKeys": {
         "sync_link_id": {
           "name": "sync_link_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "sync_pending_host_settings": {
+      "name": "sync_pending_host_settings",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "host_id": {
+          "name": "host_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "plugin_id": {
+          "name": "plugin_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "settings": {
+          "name": "settings",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(CURRENT_TIMESTAMP)"
+        }
+      },
+      "indexes": {
+        "idx_sync_pending_host_settings_host_plugin": {
+          "name": "idx_sync_pending_host_settings_host_plugin",
+          "columns": [
+            "host_id",
+            "plugin_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "sync_pending_host_settings_host_id_ssh_data_id_fk": {
+          "name": "sync_pending_host_settings_host_id_ssh_data_id_fk",
+          "tableFrom": "sync_pending_host_settings",
+          "tableTo": "ssh_data",
+          "columnsFrom": [
+            "host_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "sync_pending_host_settings_id": {
+          "name": "sync_pending_host_settings_id",
           "columns": [
             "id"
           ]

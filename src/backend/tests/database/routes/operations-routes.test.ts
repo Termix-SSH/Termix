@@ -6,6 +6,9 @@ const state = vi.hoisted(() => ({
   userId: "user-1",
   apiKeyId: undefined as string | undefined,
   apiKeyScopes: undefined as string[] | null | undefined,
+  apiKeyGrant: undefined as
+    | { hostIds: number[] | null; autoApprove: boolean }
+    | undefined,
   actingAdminUserId: undefined as string | undefined,
   viewAll: false,
   hostAccess: false,
@@ -32,6 +35,7 @@ vi.mock("../../../utils/auth-manager.js", () => ({
           req.userId = state.userId;
           req.apiKeyId = state.apiKeyId;
           req.apiKeyScopes = state.apiKeyScopes;
+          req.apiKeyGrant = state.apiKeyGrant;
           req.actingAdminUserId = state.actingAdminUserId;
           next();
         },
@@ -138,6 +142,7 @@ beforeEach(() => {
   state.apiKeyId = undefined;
   state.apiKeyScopes = undefined;
   state.actingAdminUserId = undefined;
+  state.apiKeyGrant = undefined;
   state.viewAll = false;
   state.hostAccess = false;
   state.runs.clear();
@@ -333,5 +338,57 @@ describe("GET /operations/signals", () => {
     >;
     expect(calls).toHaveLength(2);
     expect(calls[0][0].scope).toBe(calls[1][0].scope);
+  });
+});
+
+describe("a key held to some hosts", () => {
+  beforeEach(() => {
+    state.apiKeyScopes = ["operations:run"];
+    state.apiKeyGrant = { hostIds: [1], autoApprove: false };
+    state.viewAll = true;
+    state.runs.set("run-1", run());
+    state.runs.set("run-2", run({ id: "run-2", hostId: 2 }));
+    state.runs.set("run-3", run({ id: "run-3", hostId: null }));
+  });
+
+  it("lists only runs on its hosts or on no host", async () => {
+    const res = await request(app).get("/operations/runs").expect(200);
+    expect(res.body.runs.map((r: { id: string }) => r.id).sort()).toEqual([
+      "run-1",
+      "run-3",
+    ]);
+  });
+
+  it("hides and will not cancel a run on another host", async () => {
+    await request(app).get("/operations/runs/run-2").expect(404);
+    await request(app).post("/operations/runs/run-2/cancel").expect(404);
+    await request(app).get("/operations/runs/run-1").expect(200);
+  });
+
+  it("reads resources only from its hosts", async () => {
+    const { buildCatalog } = await import("../../../operations/catalog.js");
+    const { readAcrossHosts } =
+      await import("../../../operations/resources.js");
+    vi.mocked(readAcrossHosts).mockClear();
+    vi.mocked(buildCatalog).mockResolvedValue({
+      actions: [],
+      events: [],
+      resources: [{ id: "res", list: "demo.list", key: "id" }],
+      signals: [],
+    } as never);
+    await request(app).get("/operations/resources/res").expect(200);
+    expect(vi.mocked(readAcrossHosts)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hostIds: [1] }),
+    );
+    vi.mocked(readAcrossHosts).mockClear();
+    await request(app).get("/operations/resources/res?hostIds=2").expect(200);
+    expect(vi.mocked(readAcrossHosts)).not.toHaveBeenCalled();
+    vi.mocked(buildCatalog).mockReset();
+    vi.mocked(buildCatalog).mockResolvedValue({
+      actions: [{ id: "demo.restart" }],
+      events: [],
+      resources: [],
+      signals: [],
+    } as never);
   });
 });

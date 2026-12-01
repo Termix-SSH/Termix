@@ -22,6 +22,7 @@ const proxyMock = vi.hoisted(() => ({
 
 vi.mock("../../utils/proxy-agent.js", () => ({
   getProxyAgent: () => (proxyMock.on ? {} : undefined),
+  resolveProxyAgent: async () => (proxyMock.on ? {} : undefined),
   fetchWithProxy: proxyMock.fetch,
 }));
 

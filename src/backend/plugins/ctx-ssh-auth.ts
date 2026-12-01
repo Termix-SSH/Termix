@@ -270,6 +270,32 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
     return { ...(host as unknown as SshConnectHost), userId };
   };
 
+  /**
+   * A host object the plugin built itself has no syncId or connection
+   * origin, so a relay through the linked server could not claim it and it
+   * would connect straight from here. Those fields come from the saved host.
+   */
+  const withOrigin = async (
+    target: number | SshConnectHost,
+    userId: string,
+  ): Promise<number | SshConnectHost> => {
+    if (typeof target === "number") return target;
+    if (target.syncId !== undefined && target.connectionOrigin !== undefined)
+      return target;
+    const id = target.id;
+    if (!Number.isSafeInteger(id) || id <= 0) return target;
+    const { resolveHostOrigin } = await import("../hosts/host-resolver.js");
+    const origin = await resolveHostOrigin(id, userId).catch(() => null);
+    if (!origin) return target;
+    return {
+      ...target,
+      syncId: origin.syncId,
+      connectionOrigin: origin.connectionOrigin,
+      localOnly: origin.localOnly,
+      userId: target.userId ?? origin.userId,
+    };
+  };
+
   /** A working login to a saved host core resolved marks it online. */
   const reportLogin = (host: number | PluginSshHost) => {
     const hostId = typeof host === "number" ? host : lookup(host)?.host.id;
@@ -304,16 +330,19 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
     }
     const { connectHost } = await import("../hosts/connect/connect-host.js");
     try {
-      const connection = await connectHost(toConnectHost(host, userId), {
-        userId,
-        purpose: purposeOf(options),
-        profile: profileOf(options),
-        origin: pluginId,
-        timeoutMs: options?.timeoutMs,
-        prompt: options?.prompt,
-        overrides: options?.overrides as Partial<MutableConnectConfig>,
-        sock: options?.sock as MutableConnectConfig["sock"],
-      });
+      const connection = await connectHost(
+        await withOrigin(toConnectHost(host, userId), userId),
+        {
+          userId,
+          purpose: purposeOf(options),
+          profile: profileOf(options),
+          origin: pluginId,
+          timeoutMs: options?.timeoutMs,
+          prompt: options?.prompt,
+          overrides: options?.overrides as Partial<MutableConnectConfig>,
+          sock: options?.sock as MutableConnectConfig["sock"],
+        },
+      );
       await audit("ssh_connect", describeHost(host), { success: true });
       reportLogin(host);
 
@@ -422,7 +451,7 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
         await import("../hosts/connect/connect-host.js");
       const userId = userFor(host);
       const resolved = await resolveConnectHost(
-        toConnectHost(host, userId),
+        await withOrigin(toConnectHost(host, userId), userId),
         userId,
       );
       remember(resolved, resolved, userId);
@@ -596,7 +625,11 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
 
     openTransport: async (host, config, transportOptions) => {
       await checkSsh(true);
-      const target = toConnectHost(host, userFor(host)) as SshConnectHost;
+      const userId = userFor(host);
+      const target = (await withOrigin(
+        toConnectHost(host, userId),
+        userId,
+      )) as SshConnectHost;
       const { openSshTransport } =
         await import("../hosts/connect/transport.js");
       let opened: Awaited<ReturnType<typeof openSshTransport>>;

@@ -17,10 +17,11 @@ COPY packages/plugin-sdk/package.json ./packages/plugin-sdk/package.json
 COPY .npmrc ./
 COPY vendor ./vendor
 
-COPY scripts/patch-ssh2-agent.cjs ./scripts/
+COPY scripts/patch-ssh2-agent.cjs scripts/patch-ssh2-sk.cjs ./scripts/
 
 RUN npm ci --ignore-scripts && \
     node scripts/patch-ssh2-agent.cjs && \
+    node scripts/patch-ssh2-sk.cjs && \
     npm cache clean --force
 
 # Stage 2: Build frontend
@@ -95,17 +96,17 @@ COPY packages/plugin-sdk/package.json ./packages/plugin-sdk/package.json
 COPY .npmrc ./
 COPY vendor ./vendor
 
-COPY scripts/patch-ssh2-agent.cjs ./scripts/
+COPY scripts/patch-ssh2-agent.cjs scripts/patch-ssh2-sk.cjs ./scripts/
 
 # ssh2's native crypto crashes Node 24 and later when a cipher is freed, so ssh2 uses
 # OpenSSL instead (chacha20-poly1305 is then left out).
 RUN npm ci --omit=dev --ignore-scripts && \
     node scripts/patch-ssh2-agent.cjs && \
+    node scripts/patch-ssh2-sk.cjs && \
     rm -rf node_modules/better-sqlite3/prebuilds && \
     npm run build-release --prefix node_modules/better-sqlite3 && \
     test -f node_modules/better-sqlite3/build/Release/better_sqlite3.node && \
     rm -rf node_modules/better-sqlite3/build/Release/obj.target node_modules/better-sqlite3/build/Release/.deps && \
-    npm rebuild bcryptjs && \
     rm -rf node_modules/ssh2/lib/protocol/crypto/build && \
     npm cache clean --force
 
@@ -178,12 +179,14 @@ VOLUME ["/app/data"]
 
 EXPOSE ${PORT}
 
-# Node is already in the image, so no curl or wget is needed.
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD ["node", "-e", "fetch('http://127.0.0.1:30001/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
-
 COPY docker/entrypoint.sh /entrypoint.sh
 COPY docker/termix-recover.sh /usr/local/bin/termix-recover
-RUN chmod +x /entrypoint.sh /usr/local/bin/termix-recover
+COPY docker/termix-health.js /usr/local/bin/termix-health
+RUN chmod +x /entrypoint.sh /usr/local/bin/termix-recover /usr/local/bin/termix-health
+
+# Node is already in the image, so no curl or wget is needed. Compose files
+# can use the same check: test: ["CMD", "termix-health"]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD ["termix-health"]
 
 CMD ["/entrypoint.sh"]

@@ -7,7 +7,7 @@
  * 2.9.0 added on every dialect. A 2.8 database has hosts but not that.
  */
 export const PRE_29_DATABASE_ERROR =
-  "This database is from Termix 2.8 or older. Upgrade to Termix 2.9.1 and start it once so it can move your data, then upgrade to this version.";
+  "This database is from Termix 2.8 or older. Run Termix 2.9.1 once (Docker image ghcr.io/lukegus/termix:2.9.1) so it can move your data, then upgrade to this version.";
 
 export async function assertNotPre29Database(
   hasTable: (name: string) => boolean | Promise<boolean>,

@@ -25,9 +25,11 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   }),
   createCurrentPluginPermissionGrantRepository: () => ({
     listByPlugin: async () =>
-      ["hosts:read", "ssh:connect", "credentials:use"].map((capability) => ({
-        capability,
-      })),
+      ["hosts:read", "ssh:connect", "credentials:use", "users:impersonate"].map(
+        (capability) => ({
+          capability,
+        }),
+      ),
   }),
   createCurrentHostResolutionRepository: () => ({
     findHostOwnerId: async () => "owner",
@@ -68,7 +70,8 @@ const { createPluginContext, createPluginHandle } =
   await import("../../../plugins/ctx.js");
 const { invalidatePluginPermissionCache } =
   await import("../../../plugins/permissions.js");
-const { runAsActor, getActor } = await import("../../../plugins/actor.js");
+const { runAsActor, getActor, getActorSessionId, getActorTrail } =
+  await import("../../../plugins/actor.js");
 const { clearServiceRegistry } =
   await import("../../../plugins/service-registry.js");
 
@@ -126,6 +129,33 @@ describe("naming a user is audited like ctx.asUser", () => {
     await ctx.asUser("victim", async () => undefined);
     expect(asUserLines()).toHaveLength(1);
     expect(asUserLines()[0]).toMatchObject({ resourceId: "caller" });
+  });
+
+  it("leaves the authenticated session and scopes intact for the same actor", async () => {
+    const ctx = contextFor("caller", { capabilities: ["hosts:read"] });
+    await runAsActor(
+      "alice",
+      "request",
+      async () => {
+        await expect(
+          ctx.asUser("alice", () => ({
+            actor: getActor(),
+            session: getActorSessionId(),
+            scopes: getActorTrail().apiKeyScopes,
+          })),
+        ).resolves.toEqual({
+          actor: "alice",
+          session: "session",
+          scopes: ["hosts:read"],
+        });
+        await expect(ctx.asUser("bob", () => undefined)).rejects.toMatchObject({
+          code: "EPLUGINCAP",
+        });
+      },
+      "session",
+      { apiKeyScopes: ["hosts:read"] },
+    );
+    expect(asUserLines()).toHaveLength(0);
   });
 
   it("services.get({ userId }) for someone else writes one too", async () => {

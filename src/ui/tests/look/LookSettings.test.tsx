@@ -43,6 +43,15 @@ afterEach(() => {
 });
 
 describe("LookSettings", () => {
+  it("links to instructions for installing layouts and themes", () => {
+    render(<LookSettings isAdmin={false} />);
+    expect(
+      screen
+        .getByRole("link", { name: "looks.installHelp" })
+        .getAttribute("href"),
+    ).toBe("https://docs.termix.site/guide/looks#get-more");
+  });
+
   it("lists every layout and saves the user's pick", () => {
     render(<LookSettings isAdmin={false} />);
     const select = screen.getAllByRole("combobox")[0];

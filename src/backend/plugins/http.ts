@@ -28,6 +28,7 @@ import type {
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { pluginLogger } from "../utils/logger.js";
 import { AuthManager } from "../utils/auth-manager.js";
+import { PLUGIN_CSP, PLUGIN_FRAME_CSP } from "../http/security-headers.js";
 import { runAsActor } from "./actor.js";
 import type { ApiKeyGrant } from "../operations/key-scopes.js";
 import { hasCapability } from "./permissions.js";
@@ -242,35 +243,35 @@ function declaredCoversRoute(declared: string, routePath: string): boolean {
  * route registered next to it. A trailing "/*" may also be served by
  * router.use(), which has no route to compare against.
  */
-function isPublicRequest(
+/** The declared public route a request falls under, or null. */
+function publicRouteOf(
   req: Request,
   publicPaths: PublicPath[],
   inner: Router,
-): boolean {
-  if (publicPaths.length === 0) return false;
+): string | null {
+  if (publicPaths.length === 0) return null;
   const path = normalizePublicPath(req.path || "/");
   const candidates = publicPaths.filter(({ pattern }) => pattern.test(path));
-  if (candidates.length === 0) return false;
+  if (candidates.length === 0) return null;
 
   const stack = (inner as unknown as { stack?: RouterLayer[] }).stack ?? [];
   for (const layer of stack) {
     if (!layer.match?.(req.path || "/")) continue;
     if (!layer.route) {
-      if (candidates.some(({ declared }) => declared.endsWith("/*"))) {
-        return true;
-      }
+      const wide = candidates.find(({ declared }) => declared.endsWith("/*"));
+      if (wide) return wide.declared;
       continue;
     }
     if (!layer.route._handlesMethod?.(req.method)) continue;
     const routePath = layer.route.path;
+    if (typeof routePath !== "string") return null;
     return (
-      typeof routePath === "string" &&
-      candidates.some(({ declared }) =>
+      candidates.find(({ declared }) =>
         declaredCoversRoute(declared, routePath),
-      )
+      )?.declared ?? null
     );
   }
-  return false;
+  return null;
 }
 
 export interface CreatePluginRouterArgs {
@@ -358,7 +359,8 @@ export function createPluginRouter({
   });
 
   outer.use((req: Request, res: Response, next: NextFunction) => {
-    if (isPublicRequest(req, publicPaths, inner)) {
+    const publicRoute = publicRouteOf(req, publicPaths, inner);
+    if (publicRoute) {
       const ip = req.ip || req.socket?.remoteAddress || "unknown";
       if (
         overPublicRateLimit(pluginId, ip, Date.now(), options?.publicRateLimit)
@@ -366,9 +368,13 @@ export function createPluginRouter({
         res.status(429).json({ error: "Too many requests" });
         return;
       }
-      pluginLogger.info(`Unauthenticated request to ${pluginId}${req.path}`, {
-        operation: "plugin_http_public_request",
-      });
+      // The declared route, not the path: a path can carry a secret.
+      pluginLogger.info(
+        `Unauthenticated request to ${pluginId}${publicRoute}`,
+        {
+          operation: "plugin_http_public_request",
+        },
+      );
       (req as Request & { termixPublicRoute?: boolean }).termixPublicRoute =
         true;
       next();
@@ -393,15 +399,25 @@ export function createPluginRouter({
 
   // After auth, so the actor is the user core authenticated rather than
   // whatever the request claimed.
-  outer.use((req: Request, _res: Response, next: NextFunction) => {
-    const { userId, sessionId, apiKeyId, apiKeyScopes, apiKeyGrant } =
-      req as Request & {
-        userId?: string;
-        sessionId?: string;
-        apiKeyId?: string;
-        apiKeyScopes?: string[] | null;
-        apiKeyGrant?: ApiKeyGrant;
-      };
+  outer.use((req: Request, res: Response, next: NextFunction) => {
+    const {
+      userId,
+      sessionId,
+      apiKeyId,
+      apiKeyScopes,
+      apiKeyGrant,
+      frameToken,
+    } = req as Request & {
+      userId?: string;
+      sessionId?: string;
+      apiKeyId?: string;
+      apiKeyScopes?: string[] | null;
+      apiKeyGrant?: ApiKeyGrant;
+      frameToken?: boolean;
+    };
+    if (frameToken && res.getHeader("Content-Security-Policy") === PLUGIN_CSP) {
+      res.setHeader("Content-Security-Policy", PLUGIN_FRAME_CSP);
+    }
     if (!userId) {
       next();
       return;

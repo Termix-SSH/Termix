@@ -47,11 +47,16 @@ vi.mock("../../utils/auth-manager.js", () => ({
         ) => {
           const header = req.headers.authorization;
           const token = header?.startsWith("Bearer ") ? header.slice(7) : null;
-          if (token !== state.validToken) {
+          if (token !== state.validToken && token !== "frame-token") {
             res.status(401).json({ error: "Unauthorized" });
             return;
           }
-          (req as express.Request & { userId?: string }).userId = state.userId;
+          const authReq = req as express.Request & {
+            userId?: string;
+            frameToken?: boolean;
+          };
+          authReq.userId = state.userId;
+          if (token === "frame-token") authReq.frameToken = true;
           next();
         },
     }),
@@ -551,5 +556,53 @@ describe("bodies sent on to a plugin process", () => {
 
   it("sends {} when there is no body", async () => {
     expect(await seen({ method: "GET" })).toEqual({ stream: false, body: {} });
+  });
+});
+
+describe("frame-token CSP relaxation", () => {
+  it("drops frame-ancestors 'self' only for requests authenticated with a frame token", async () => {
+    const { PLUGIN_CSP, PLUGIN_FRAME_CSP, securityHeadersMiddleware } =
+      await import("../../http/security-headers.js");
+    const router = http.createPluginRouter({
+      manifest: manifest(),
+      reportError: () => {},
+    });
+    router.get("/stream", (_req, res) => res.send("ok"));
+    router.get("/custom", (_req, res) => {
+      res.setHeader("Content-Security-Policy", "default-src 'self'");
+      res.send("ok");
+    });
+
+    const app = express();
+    app.use(securityHeadersMiddleware());
+    mountPluginApi(app);
+    const base = await new Promise<string>((resolve) => {
+      server = app.listen(0, "127.0.0.1", () => {
+        const { port } = server!.address() as AddressInfo;
+        resolve(`http://127.0.0.1:${port}`);
+      });
+    });
+
+    const normal = await fetch(`${base}/plugin-api/sample-plugin/stream`, {
+      headers: authed,
+    });
+    expect(normal.status).toBe(200);
+    expect(normal.headers.get("content-security-policy")).toBe(PLUGIN_CSP);
+
+    const framed = await fetch(`${base}/plugin-api/sample-plugin/stream`, {
+      headers: { Authorization: "Bearer frame-token" },
+    });
+    expect(framed.status).toBe(200);
+    expect(framed.headers.get("content-security-policy")).toBe(
+      PLUGIN_FRAME_CSP,
+    );
+
+    const custom = await fetch(`${base}/plugin-api/sample-plugin/custom`, {
+      headers: { Authorization: "Bearer frame-token" },
+    });
+    expect(custom.status).toBe(200);
+    expect(custom.headers.get("content-security-policy")).toBe(
+      "default-src 'self'",
+    );
   });
 });

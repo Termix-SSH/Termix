@@ -1,5 +1,5 @@
 {
-  "id": "0606dd1a-273e-48df-8b11-5eee41848886",
+  "id": "f402ce56-7a29-41a1-b771-4fe9bbc6c949",
   "prevId": "0459d96e-f391-438b-b8d6-7bdada330942",
   "version": "7",
   "dialect": "postgresql",
@@ -191,19 +191,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "host_ids": {
-          "name": "host_ids",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "auto_approve": {
-          "name": "auto_approve",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         }
       },
       "indexes": {
@@ -4633,6 +4620,86 @@
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sync_pending_host_settings": {
+      "name": "sync_pending_host_settings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "host_id": {
+          "name": "host_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plugin_id": {
+          "name": "plugin_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "settings": {
+          "name": "settings",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "idx_sync_pending_host_settings_host_plugin": {
+          "name": "idx_sync_pending_host_settings_host_plugin",
+          "columns": [
+            {
+              "expression": "host_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "plugin_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sync_pending_host_settings_host_id_ssh_data_id_fk": {
+          "name": "sync_pending_host_settings_host_id_ssh_data_id_fk",
+          "tableFrom": "sync_pending_host_settings",
+          "tableTo": "ssh_data",
+          "columnsFrom": [
+            "host_id"
           ],
           "columnsTo": [
             "id"

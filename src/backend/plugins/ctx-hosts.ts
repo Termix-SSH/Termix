@@ -601,6 +601,9 @@ export function createPluginHosts({ manifest, bag, audit }: Deps): PluginHosts {
 
     get: async (hostId) => {
       await requireRead();
+      if (!keyGrantAllowsHost(getActorTrail().apiKeyGrant, hostId)) {
+        return null;
+      }
       const userId = actingUser();
       const { PermissionManager } =
         await import("../utils/permission-manager.js");
@@ -629,6 +632,9 @@ export function createPluginHosts({ manifest, bag, audit }: Deps): PluginHosts {
       level: PluginHostShareLevel,
     ): Promise<PluginHostAccess> => {
       await requireRead();
+      if (!keyGrantAllowsHost(getActorTrail().apiKeyGrant, hostId)) {
+        return { hasAccess: false, isOwner: false, isShared: false };
+      }
       const userId = actingUser();
       const { PermissionManager } =
         await import("../utils/permission-manager.js");

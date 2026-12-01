@@ -45,6 +45,33 @@ export function appChallengeOf(req: Request): string | null {
   return value && CHALLENGE.test(value) ? value : null;
 }
 
+export const MOBILE_SCHEME = "termix-mobile:";
+const CALLBACK_CHALLENGE = "tmx_challenge";
+
+/**
+ * Carries the app's challenge on its own callback URL through a redirect
+ * login, so the login can end with a code instead of the session.
+ */
+export function bindAppChallenge(callback: string, challenge: string): string {
+  if (!callback.startsWith(MOBILE_SCHEME) || !CHALLENGE.test(challenge)) {
+    return callback;
+  }
+  try {
+    const url = new URL(callback);
+    url.searchParams.set(CALLBACK_CHALLENGE, challenge);
+    return url.toString();
+  } catch {
+    return callback;
+  }
+}
+
+/** Takes the challenge off a callback URL, or null when it has none. */
+export function takeAppChallenge(url: URL): string | null {
+  const value = url.searchParams.get(CALLBACK_CHALLENGE);
+  url.searchParams.delete(CALLBACK_CHALLENGE);
+  return value && CHALLENGE.test(value) ? value : null;
+}
+
 /** A one-time code for this session, bound to the app's challenge. */
 export function createAppHandoff(
   token: string,
