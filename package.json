@@ -217,8 +217,8 @@
     "qs": "^6.16.1",
     "glob@12": "^14.0.4",
     "glob@13": "^14.0.4",
-    "minimatch@9": "^11.0.5",
-    "minimatch@10": "^11.0.5"
+    "minimatch@9": "^11.0.9",
+    "minimatch@10": "^11.0.9"
   },
   "optionalDependencies": {
     "dmg-license": "1.0.11"
