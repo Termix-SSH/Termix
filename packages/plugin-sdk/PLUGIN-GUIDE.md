@@ -1,6 +1,6 @@
 # Termix plugin guide
 
-SDK 2.11.0 | Plugin API 2.9.0
+SDK 2.12.0 | Plugin API 2.9.0
 
 This guide is for anyone, person or AI coding tool, building a Termix plugin. It ships inside
 `@termix-ssh/plugin-sdk`, so the copy in your `node_modules` always matches the SDK you have installed.
@@ -534,6 +534,10 @@ router.post("/notes", async (req, res) => {
   26.11.3) ends every connection core holds to it, for all users and plugins, and resolves to the count.
   `provide({ check, probes: true })` also asks you before status checks (profile `"probe"`): hosts you deny
   drop out of `ctx.hosts.probeTargets`.
+- Status checks on a linked desktop (Termix 26.12.0): a target from `ctx.hosts.probeTargets` with `relayed: true`
+  may only be reachable through the linked server. Check it with `ctx.ssh.probe(id)`, which goes through the relay,
+  not with `ctx.network.tcpProbe`. A host object you build yourself for `ctx.ssh.connect` or `openTransport` gets
+  its connection origin from the saved host, so the relay still applies.
 - Secret references that need the person to unlock something first (Termix 26.11.3): register with
   `ctx.credentials.registerSecretResolver(scheme, resolve, { unlockTab })` and throw an error whose `code` is
   `"unlock-required"`. A connect by the person whose reference it is then gets `access-required` with your tab and
@@ -927,6 +931,12 @@ before, with the same look and theme.
   and activity. Saved passwords are not available to a frame.
 - `invokeAction` runs your own actions and the ids in your manifest `uses`. Opening links, downloads,
   the clipboard, toasts and confirms go through the shell. `localStorage` works and is kept per plugin.
+  `navigator.clipboard` has `writeText`, `readText` and `read`; `read` returns only pictures and plain text.
+- To save a file, click an `<a download>` link to a `blob:` URL, or for anything big call
+  `app.downloadFromApi("/download?path=...")` with one of your own GET routes: the browser downloads it
+  straight from the server, so the save dialog shows at once and the file never sits in memory. Send
+  `Content-Disposition` with the file name. It needs Termix 26.12.0, so check it exists and keep the blob
+  path as a fallback.
 - Every frame runs activate with its own copy of your module state, so a view can't read what another
   view keeps in a module variable. To reach the background frame, give it an action registered with
   `registerAction(id, handler, { private: true })` and call it from the view: functions in the arguments

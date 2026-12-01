@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "Der Port {{port}} wird bereits von einem anderen Programm verwendet. Dies ist in der Regel ein Termix-Docker-Container oder ein verbliebener Termix-Prozess aus einer früheren Sitzung. Schließen Sie dieses Programm und starten Sie Termix neu.",
     "embeddedServerPortInUseUnknownPort": "Einer der von Termix benötigten Ports wird bereits von einem anderen Programm verwendet. Schließen Sie das entsprechende Programm und starten Sie Termix neu.",
     "embeddedServerOldDatabase": "Ihre lokalen Daten stammen von Termix 2.8 oder älter und müssen zuerst durch Version 2.9 migriert werden. Installieren Sie Termix 2.9.1, öffnen Sie es einmal, damit Ihre Daten verschoben werden können, und aktualisieren Sie anschließend erneut auf diese Version.",
-    "embeddedServerCrashed": "Der lokale Server wurde unerwartet beendet. Starten Sie Termix neu und prüfen Sie das Desktop-Protokoll, falls dies weiterhin auftritt.",
+    "embeddedServerCrashed": "Der lokale Server ist unerwartet gestoppt. Starten Sie Termix neu. Wenn das Problem weiterhin auftritt, zeigen die untenstehenden Zeilen und der Log-Ordner die Ursache.",
+    "embeddedServerNativeModule": "Ein Teil von Termix stimmt nicht mit dieser Version der App überein. Dies tritt auf, wenn eine neue portable App über eine alte entpackt wird. Installieren Sie Termix neu oder entpacken Sie die portable App in einen leeren Ordner.",
+    "embeddedServerLastLines": "Letzte Zeilen vom lokalen Server",
+    "embeddedServerOpenLogFolder": "Log-Ordner öffnen",
     "resetCodeSent": "Reset-Code an Docker-Logs gesendet",
     "codeVerified": "Code erfolgreich verifiziert",
     "passwordResetSuccess": "Passwort erfolgreich zurückgesetzt",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "Wie die gesamte App angeordnet ist. Themes und Layouts stammen von Plugins.",
+    "installHelp": "So installieren Sie Layouts und Themes",
     "defaultsLabel": "Standard für alle",
     "defaultsHint": "Was Benutzer sehen, bis sie ihr eigenes Layout oder Theme auswählen.",
     "followDefault": "Standard verwenden",
@@ -1522,6 +1526,9 @@
       "uninstall": "Deinstallieren",
       "enable": "Aktivieren",
       "disable": "Deaktivieren",
+      "disableOnDevice": "Hier ausschalten",
+      "deviceToggleHint": "Schaltet es nur auf diesem Desktop aus. Ihr Server hält es aktiviert.",
+      "offOnThisDevice": "Auf diesem Desktop ausgeschaltet. Ihr Server führt es weiterhin aus.",
       "restart": "Neustarten",
       "update": "Aktualisieren",
       "updateAll": "Alle aktualisieren",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 Plugin wurde für eine ältere Termix-Version erstellt und bleibt deaktiviert, bis es aktualisiert wird: {{names}}.",
         "notice_other": "{{count}} Plugins wurden für eine ältere Termix-Version erstellt und bleiben deaktiviert, bis sie aktualisiert werden: {{names}}.",
         "why": "Sie wurden für die Plugin-API 1 erstellt, die innerhalb des Servers lief. Termix führt jedes Plugin nun in einem eigenen Prozess aus, daher benötigt jedes eine Version für die Plugin-API 2. Aktualisiere offizielle Plugins hier und wende dich an den Autor eines Community-Plugins für eine neue Version.",
-        "guide": "Wie Plugins auf API 2 migrieren"
+        "guide": "Wie Plugins auf API 2 migrieren",
+        "update_one": "Jetzt aktualisieren",
+        "update_other": "Alle {{count}} jetzt aktualisieren"
       },
       "provenance": {
         "verified": "Build überprüft",
@@ -1717,6 +1726,7 @@
       "showMore": "{{count}} weitere anzeigen ({{total}} übrig)",
       "memory": {
         "summary": "Speicher: {{total}} von {{limit}} | Plugins {{plugins}} | {{running}} aktiv",
+        "summaryContainer": "Speicher: {{total}} von {{limit}} | Plugin-RSS {{plugins}}, freigegebener Speicher in jedem enthalten | {{running}} aktiv",
         "lowTitle": "Dieser Server hat wenig Speicher",
         "lowBody": "Termix und seine Plugins verwenden {{total}} von {{limit}}. Gib dem Server mehr Speicher oder deaktiviere Plugins, die du nicht verwendest.",
         "idle": "Inaktiv",
@@ -1893,7 +1903,8 @@
       "console": "Browserkonsole",
       "network": "Netzwerk",
       "page": "Browser und Fenster",
-      "dom": "Seitenlayout"
+      "dom": "Seitenlayout",
+      "desktop": "Desktop-App"
     },
     "partHints": {
       "server": "Version, Datenbank, SSL und welche Einstellungen gesetzt sind",
@@ -1906,7 +1917,8 @@
       "console": "Aktuelle Konsoleneinträge von der Seite und den Plugins",
       "network": "Aktuelle Anfragen und deren Status",
       "page": "Browser, Bildschirmgröße und Speicher-Schlüsselnamen",
-      "dom": "Das Layout der Seite, ohne Text"
+      "dom": "Das Layout der Seite, ohne Text",
+      "desktop": "Aktualisierungsstatus und das eigene Protokoll der App"
     }
   }
 }

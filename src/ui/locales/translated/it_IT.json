@@ -1057,7 +1057,10 @@
     "embeddedServerPortInUse": "La porta {{port}} è già in uso da un altro programma. Di solito si tratta di un container Docker di Termix o di un processo residuo di Termix da una sessione precedente. Chiudilo, quindi riavvia Termix.",
     "embeddedServerPortInUseUnknownPort": "Una delle porte necessarie a Termix è già in uso da un altro programma. Chiudi il programma che la sta utilizzando, quindi riavvia Termix.",
     "embeddedServerOldDatabase": "I tuoi dati locali provengono da Termix 2.8 o versioni precedenti e devono essere migrati tramite la versione 2.9. Installa Termix 2.9.1, aprilo una volta per consentire la migrazione dei dati, quindi aggiorna nuovamente a questa versione.",
-    "embeddedServerCrashed": "Il server locale si è arrestato inaspettatamente. Riavvia Termix e controlla il log del desktop se il problema persiste.",
+    "embeddedServerCrashed": "Il server locale si è arrestato inaspettatamente. Riavvia Termix. Se il problema persiste, le righe seguenti e la cartella dei log mostrano il motivo.",
+    "embeddedServerNativeModule": "Una parte di Termix non corrisponde a questa versione dell'app. Questo accade quando un'app portatile nuova viene estratta sopra una vecchia. Reinstalla Termix o estrai l'app portatile in una cartella vuota.",
+    "embeddedServerLastLines": "Ultime righe dal server locale",
+    "embeddedServerOpenLogFolder": "Apri cartella log",
     "resetCodeSent": "Codice di reset inviato ai log di Docker",
     "codeVerified": "Codice verificato con successo",
     "passwordResetSuccess": "Password reimpostata con successo",
@@ -1147,6 +1150,7 @@
   },
   "looks": {
     "layoutHint": "Come è strutturata l'intera app. I temi e i layout provengono dai plugin.",
+    "installHelp": "Come installare layout e temi",
     "defaultsLabel": "Predefinito per tutti",
     "defaultsHint": "Ciò che gli utenti vedono finché non scelgono il proprio layout o tema.",
     "followDefault": "Usa il predefinito",
@@ -1556,6 +1560,9 @@
       "uninstall": "Disinstalla",
       "enable": "Attiva",
       "disable": "Disattiva",
+      "disableOnDevice": "Disattiva qui",
+      "deviceToggleHint": "Lo disattiva solo su questo desktop. Il server lo mantiene attivo.",
+      "offOnThisDevice": "Disattivato su questo desktop. Il server lo esegue comunque.",
       "restart": "Riavvia",
       "update": "Aggiorna",
       "updateAll": "Aggiorna tutto",
@@ -1574,7 +1581,10 @@
         "notice_many": "{{count}} plugin sono stati creati per una versione precedente di Termix e rimangono disabilitati fino all'aggiornamento: {{names}}.",
         "notice_other": "{{count}} plugin sono stati creati per una versione precedente di Termix e rimangono disabilitati fino all'aggiornamento: {{names}}.",
         "why": "Sono stati creati per la plugin API 1, che veniva eseguita all'interno del server. Ora Termix esegue ogni plugin in un processo separato, quindi ciascuno necessita di una versione compatibile con la plugin API 2. Aggiorna quelli ufficiali qui e chiedi all'autore di un plugin della community una versione aggiornata.",
-        "guide": "Come migrare i plugin alla API 2"
+        "guide": "Come migrare i plugin alla API 2",
+        "update_one": "Aggiornalo ora",
+        "update_many": "Aggiornali tutti ora",
+        "update_other": "Aggiorna tutti i {{count}} ora"
       },
       "provenance": {
         "verified": "Build verificata",
@@ -1758,6 +1768,7 @@
       "showMore": "Mostra altri {{count}} ({{total}} rimanenti)",
       "memory": {
         "summary": "Memoria: {{total}} di {{limit}} | plugin {{plugins}} | {{running}} in esecuzione",
+        "summaryContainer": "Memoria: {{total}} di {{limit}} | RSS plugin {{plugins}}, memoria condivisa conteggiata per ciascuno | {{running}} in esecuzione",
         "lowTitle": "Memoria insufficiente su questo server",
         "lowBody": "Termix e i suoi plugin utilizzano {{total}} di {{limit}}. Aggiungi più memoria al server o disabilita i plugin che non utilizzi.",
         "idle": "Inattivo",
@@ -1942,7 +1953,8 @@
       "console": "Console del browser",
       "network": "Rete",
       "page": "Browser e finestra",
-      "dom": "Layout della pagina"
+      "dom": "Layout della pagina",
+      "desktop": "App desktop"
     },
     "partHints": {
       "server": "Versione, database, SSL e impostazioni attive",
@@ -1955,7 +1967,8 @@
       "console": "Righe recenti della console dalla pagina e dai plugin",
       "network": "Richieste recenti e il loro stato",
       "page": "Browser, dimensioni dello schermo e nomi delle chiavi di archiviazione",
-      "dom": "Il layout della pagina, senza il testo"
+      "dom": "Il layout della pagina, senza il testo",
+      "desktop": "Stato dell'aggiornamento e il registro dell'app"
     }
   }
 }

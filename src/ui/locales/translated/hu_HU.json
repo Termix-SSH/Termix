@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "A {{port}} portot már egy másik program használja. Ez általában egy Termix Docker-konténer vagy egy előző munkamenetből maradt Termix-folyamat. Zárja be, majd indítsa újra a Termixet.",
     "embeddedServerPortInUseUnknownPort": "A Termix által szükséges portok egyikét már egy másik program használja. Zárja be azt, ami használja, majd indítsa újra a Termixet.",
     "embeddedServerOldDatabase": "A helyi adatai a Termix 2.8 vagy régebbi verzióból származnak, és először át kell futniuk a 2.9-es verzió migrációján. Telepítse a Termix 2.9.1 verzióját, nyissa meg egyszer, hogy az adatok átkerüljenek, majd frissítsen újra erre a verzióra.",
-    "embeddedServerCrashed": "A helyi szerver váratlanul leállt. Indítsa újra a Termixet, és ellenőrizze az asztali naplót, ha ez továbbra is előfordul.",
+    "embeddedServerCrashed": "A helyi szerver váratlanul leállt. Indítsd újra a Termixet. Ha ez folyamatosan előfordul, az alábbi sorok és a napló mappa megmutatják az okát.",
+    "embeddedServerNativeModule": "A Termix egy része nem egyezik meg az alkalmazás jelenlegi verziójával. Ez akkor fordul elő, ha egy új hordozható alkalmazást egy réginél felülkicsomagolsz. Telepítsd újra a Termixet, vagy csomagold ki a hordozható alkalmazást egy üres mappába.",
+    "embeddedServerLastLines": "A helyi szerver utolsó sorai",
+    "embeddedServerOpenLogFolder": "Napló mappa megnyitása",
     "resetCodeSent": "A visszaállítási kód elküldve a Docker naplókba",
     "codeVerified": "A kód sikeresen ellenőrizve",
     "passwordResetSuccess": "A jelszó sikeresen visszaállítva",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "Az alkalmazás teljes elrendezése. A témák és elrendezések bővítményekből származnak.",
+    "installHelp": "Hogyan telepíts elrendezéseket és témákat",
     "defaultsLabel": "Alapértelmezett mindenkinek",
     "defaultsHint": "Amit a felhasználók látnak, amíg saját elrendezést vagy témát nem választanak.",
     "followDefault": "Alapértelmezett használata",
@@ -1522,6 +1526,9 @@
       "uninstall": "Eltávolítás",
       "enable": "Engedélyezés",
       "disable": "Letiltás",
+      "disableOnDevice": "Kikapcsolás itt",
+      "deviceToggleHint": "Csak ezen az asztali gépen kapcsolja ki. A szervered továbbra is bekapcsolva hagyja.",
+      "offOnThisDevice": "Kikapcsolva ezen az asztali gépen. A szervered továbbra is futtatja.",
       "restart": "Újraindítás",
       "update": "Frissítés",
       "updateAll": "Összes frissítése",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 bővítmény egy régebbi Termixhez készült, és addig ki van kapcsolva, amíg nem frissítik: {{names}}.",
         "notice_other": "{{count}} bővítmény egy régebbi Termixhez készült, és addig ki vannak kapcsolva, amíg nem frissítik őket: {{names}}.",
         "why": "A bővítmény API 1-hez készültek, amely a szerveren belül futott. A Termix most minden bővítményt saját folyamatban futtat, így mindegyiknek szüksége van egy bővítmény API 2-hez készült verzióra. Frissítsd a hivatalosakat itt, és kérdezd meg a közösségi bővítmény szerzőjét egy új verzióról.",
-        "guide": "Hogyan lépnek át a bővítmények az API 2-re"
+        "guide": "Hogyan lépnek át a bővítmények az API 2-re",
+        "update_one": "Frissítés most",
+        "update_other": "Összes {{count}} frissítése most"
       },
       "provenance": {
         "verified": "Építés ellenőrizve",
@@ -1717,6 +1726,7 @@
       "showMore": "Még {{count}} megjelenítése ({{total}} hátralévő)",
       "memory": {
         "summary": "Memória: {{total}} / {{limit}} | bővítmények {{plugins}} | {{running}} fut",
+        "summaryContainer": "Memória: {{total}} / {{limit}} | plugin RSS {{plugins}}, a megosztott memória mindegyikben szerepel | {{running}} fut",
         "lowTitle": "Ennek a szervernek alacsony a memóriája",
         "lowBody": "A Termix és a bővítményei {{total}} / {{limit}} memóriát használnak. Adj több memóriát a szervernek, vagy kapcsold ki a nem használt bővítményeket.",
         "idle": "Tétlen",
@@ -1893,7 +1903,8 @@
       "console": "Böngésző konzol",
       "network": "Hálózat",
       "page": "Böngésző és ablak",
-      "dom": "Oldal elrendezése"
+      "dom": "Oldal elrendezése",
+      "desktop": "Asztali alkalmazás"
     },
     "partHints": {
       "server": "Verzió, adatbázis, SSL és a beállított konfigurációk",
@@ -1906,7 +1917,8 @@
       "console": "Az oldal és a bővítmények legutóbbi konzolsorai",
       "network": "Legutóbbi kérések és azok állapota",
       "page": "Böngésző, képernyőméret és tárolási kulcsnevek",
-      "dom": "Az oldal elrendezése szöveg nélkül"
+      "dom": "Az oldal elrendezése szöveg nélkül",
+      "desktop": "Frissítési állapot és az alkalmazás saját naplója"
     }
   }
 }

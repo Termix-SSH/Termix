@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "Porttia {{port}} käyttää jo toinen ohjelma. Kyseessä on yleensä Termixin Docker-kontti tai edellisestä istunnosta jäänyt Termix-prosessi. Sulje se ja käynnistä Termix uudelleen.",
     "embeddedServerPortInUseUnknownPort": "Termixin tarvitsema portti on jo toisen ohjelman käytössä. Sulje porttia käyttävä ohjelma ja käynnistä Termix uudelleen.",
     "embeddedServerOldDatabase": "Paikalliset tietosi ovat peräisin Termix 2.8 tai vanhemmasta versiosta, ja niiden on käyty ensin versiota 2.9. Asenna Termix 2.9.1, avaa se kerran, jotta se voi siirtää tietosi, ja päivitä sitten uudelleen tähän versioon.",
-    "embeddedServerCrashed": "Paikallinen palvelin pysähtyi odottamatta. Käynnistä Termix uudelleen ja tarkista työpöytäloki, jos ongelma toistuu.",
+    "embeddedServerCrashed": "Paikallinen palvelin pysähtyi odottamatta. Käynnistä Termix uudelleen. Jos ongelma toistuu, alla olevat rivit ja lokikansio kertovat syyn.",
+    "embeddedServerNativeModule": "Termixin osa ei vastaa tämän sovellusversion kanssa. Tämä tapahtuu, kun uusi siirrettävä sovellus pakataan vanhan päälle. Asenna Termix uudelleen tai pura siirrettävä sovellus tyhjään kansioon.",
+    "embeddedServerLastLines": "Paikallisen palvelimen viimeiset rivit",
+    "embeddedServerOpenLogFolder": "Avaa lokikansio",
     "resetCodeSent": "Palautuskoodi lähetetty Docker-lokeihin",
     "codeVerified": "Koodi vahvistettu onnistuneesti",
     "passwordResetSuccess": "Salasana nollattu onnistuneesti",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "Koko sovelluksen asettelu. Teemat ja asettelut tulevat lisäosista.",
+    "installHelp": "Kuinka asentaa asettelut ja teemat",
     "defaultsLabel": "Oletus kaikille",
     "defaultsHint": "Mitä ihmiset näkevät, ennen kuin valitsevat oman asettelun tai teeman.",
     "followDefault": "Käytä oletusta",
@@ -1522,6 +1526,9 @@
       "uninstall": "Poista asennus",
       "enable": "Ota käyttöön",
       "disable": "Poista käytöstä",
+      "disableOnDevice": "Sammuta tässä",
+      "deviceToggleHint": "Sammuttaa sen vain tässä työpisteessä. Palvelimesi pitää sen päällä.",
+      "offOnThisDevice": "Pois päältä tässä työpisteessä. Palvelimesi ajaa sen edelleen.",
       "restart": "Käynnistä uudelleen",
       "update": "Päivitä",
       "updateAll": "Päivitä kaikki",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 lisäosa on vanhemman Termixin versiolle ja pysyy pois päältä, kunnes se päivitetään: {{names}}.",
         "notice_other": "{{count}} lisäosaa on vanhemman Termixin versiolle ja pysyvät pois päältä, kunnes ne päivitetään: {{names}}.",
         "why": "Ne on tehty lisäosien API 1:lle, joka toimi palvelimen sisällä. Termix ajaa nyt jokaisen lisäosan omassa prosessissaan, joten jokaiselle tarvitaan versio, joka on tehty lisäosien API 2:lle. Päivitä viralliset täältä ja pyydä yhteisön lisäosan tekijältä uusi versio.",
-        "guide": "Miten lisäosat siirtyvät API 2:een"
+        "guide": "Miten lisäosat siirtyvät API 2:een",
+        "update_one": "Päivitä se nyt",
+        "update_other": "Päivitä kaikki {{count}} nyt"
       },
       "provenance": {
         "verified": "Rakennus tarkistettu",
@@ -1717,6 +1726,7 @@
       "showMore": "Näytä {{count}} lisää ({{total}} jäljellä)",
       "memory": {
         "summary": "Muisti: {{total}} / {{limit}} | lisäosat {{plugins}} | {{running}} käynnissä",
+        "summaryContainer": "Muisti: {{total}} / {{limit}} | lisäosan RSS {{plugins}}, jaettu muisti laskettu jokaisessa | {{running}} käynnissä",
         "lowTitle": "Tällä palvelimella on vähän muistia",
         "lowBody": "Termix ja sen lisäosat käyttävät {{total}} / {{limit}}. Lisää palvelimelle muistia tai ota pois päältä käyttämättömiä lisäosia.",
         "idle": "Toimeton",
@@ -1893,7 +1903,8 @@
       "console": "Selaimen konsoli",
       "network": "Verkko",
       "page": "Selain ja ikkuna",
-      "dom": "Sivun asettelu"
+      "dom": "Sivun asettelu",
+      "desktop": "Työpöytäsovellus"
     },
     "partHints": {
       "server": "Versio, tietokanta, SSL ja asetukset",
@@ -1906,7 +1917,8 @@
       "console": "Viimeisimmät konsolirivit sivulta ja lisäosista",
       "network": "Viimeisimmät pyynnöt ja niiden tilat",
       "page": "Selain, näytön koko ja tallennusavaimet",
-      "dom": "Sivun asettelu ilman tekstiä"
+      "dom": "Sivun asettelu ilman tekstiä",
+      "desktop": "Päivitystila ja sovelluksen oma lokitiedosto"
     }
   }
 }

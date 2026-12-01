@@ -108,6 +108,7 @@ vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
 vi.mock("../../../hosts/host-resolver.js", () => ({
   resolveHostById: async (id: number) => secretHost(id),
   resolveHostBySyncId: async () => secretHost(9),
+  resolveHostOrigin: async () => null,
 }));
 vi.mock("../../../hosts/connect/connect-host.js", () => ({
   connectHost: async (target: unknown) => {

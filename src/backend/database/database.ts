@@ -43,7 +43,10 @@ import { createPluginAssetsRouter } from "../plugins/assets.js";
 import { getPluginRuntime } from "../plugins/index.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { createCorsMiddleware } from "../utils/cors-config.js";
-import { embeddedHostGuard } from "../utils/embedded-host.js";
+import {
+  embeddedHostGuard,
+  isEmbeddedBackend,
+} from "../utils/embedded-host.js";
 import { createCompressionMiddleware } from "../utils/compression-config.js";
 import fs from "fs";
 import path from "path";
@@ -853,14 +856,14 @@ app.post("/database/export", authenticateJWT, async (req, res) => {
       tempPath,
     });
 
-    const exportDb = new Database(tempPath);
-    // A scratch file: without these every row is its own synced commit, and
-    // plugin rows may point at hosts the export leaves out.
-    exportDb.pragma("journal_mode = OFF");
-    exportDb.pragma("synchronous = OFF");
-    exportDb.pragma("foreign_keys = OFF");
-
+    let exportDb: Database.Database | null = null;
     try {
+      exportDb = new Database(tempPath);
+      // A scratch file: without these every row is its own synced commit, and
+      // plugin rows may point at hosts the export leaves out.
+      exportDb.pragma("journal_mode = OFF");
+      exportDb.pragma("synchronous = OFF");
+      exportDb.pragma("foreign_keys = OFF");
       exportDb.exec(`
         CREATE TABLE users (
           id TEXT PRIMARY KEY,
@@ -1113,7 +1116,7 @@ app.post("/database/export", authenticateJWT, async (req, res) => {
       );
       await writeHostDefaultsToExport(exportDb, userId);
     } catch (writeError) {
-      exportDb.close();
+      exportDb?.close();
       removeExportFile(exportFile);
       throw writeError;
     }
@@ -1704,6 +1707,7 @@ app.use(
         pluginId,
         hash: frameImportMapHash(),
         ancestors: frameAncestors(),
+        desktop: isEmbeddedBackend(),
       }),
   }),
 );

@@ -1070,7 +1070,10 @@
     "embeddedServerPortInUse": "Vrata {{port}} že uporablja drug program. To je običajno Docker posode Termix ali preostali proces Termix iz prejšnje seje. Zaprite ga in ponovno zaženite Termix.",
     "embeddedServerPortInUseUnknownPort": "Eno od vrat, ki jih Termix potrebuje, že uporablja drug program. Zaprite program, ki jih uporablja, in ponovno zaženite Termix.",
     "embeddedServerOldDatabase": "Vaši lokalni podatki so iz Termix 2.8 ali starejše različice in morajo najprej preiti skozi različico 2.9. Namestite Termix 2.9.1, ga enkrat odprite, da lahko preseli vaše podatke, nato pa posodobite na to različico.",
-    "embeddedServerCrashed": "Lokalni strežnik se je nepričakovano ustavil. Ponovno zaženite Termix in, če se težava ponavlja, preverite dnevnik namizne aplikacije.",
+    "embeddedServerCrashed": "Lokalni strežnik se je nepričakovano ustavil. Ponovno zaženite Termix. Če se težava ponavlja, spodnje vrstice in mapa z dnevniki razkrivajo vzrok.",
+    "embeddedServerNativeModule": "Del Termixa ne ustreza tej različici aplikacije. To se zgodi, ko se nova prenosna aplikacija razpakira preko stare. Ponovno namestite Termix ali pa prenosno aplikacijo razpakirajte v prazno mapo.",
+    "embeddedServerLastLines": "Zadnje vrstice iz lokalnega strežnika",
+    "embeddedServerOpenLogFolder": "Odpri mapo z dnevniki",
     "resetCodeSent": "Koda za ponastavitev je poslana v Docker dnevnike",
     "codeVerified": "Koda je bila uspešno preverjena",
     "passwordResetSuccess": "Geslo je bilo uspešno ponastavljeno",
@@ -1164,6 +1167,7 @@
   },
   "looks": {
     "layoutHint": "Kako je celotna aplikacija razporejena. Teme in razporedi prihajajo iz vtičnikov.",
+    "installHelp": "Kako namestiti razporeditve in teme",
     "defaultsLabel": "Privzeto za vse",
     "defaultsHint": "Kaj ljudje vidijo, dokler ne izberejo svojega razporeda ali teme.",
     "followDefault": "Uporabi privzeto",
@@ -1590,6 +1594,9 @@
       "uninstall": "Odstrani",
       "enable": "Omogoči",
       "disable": "Onemogoči",
+      "disableOnDevice": "Izklopi tukaj",
+      "deviceToggleHint": "Izklopi ga le na tem namiznem računalniku. Strežnik ga obdrži vklopljenega.",
+      "offOnThisDevice": "Izklopljeno na tem namiznem računalniku. Strežnik ga še vedno izvaja.",
       "restart": "Ponovni zagon",
       "update": "Posodobi",
       "updateAll": "Posodobi vse",
@@ -1609,7 +1616,11 @@
         "notice_few": "{{count}} vtičniki so bili izdelani za starejšo različico Termixa in bodo ostali izklopljeni, dokler jih ne posodobite: {{names}}.",
         "notice_other": "{{count}} vtičnikov je bilo izdelanih za starejšo različico Termixa in bodo ostali izklopljeni, dokler jih ne posodobite: {{names}}.",
         "why": "Izdelani so bili za vmesnik vtičnikov 1, ki je deloval znotraj strežnika. Termix zdaj vsak vtičnik izvaja v svojem procesu, zato potrebujejo različico za vmesnik vtičnikov 2. Uradne posodobite tukaj, avtorja vtičnika skupnosti pa vprašajte za posodobitev.",
-        "guide": "Kako vtičniki prehajajo na vmesnik 2"
+        "guide": "Kako vtičniki prehajajo na vmesnik 2",
+        "update_one": "Posodobi zdaj",
+        "update_two": "Posodobi zdaj obe",
+        "update_few": "Posodobi zdaj vse {{count}}",
+        "update_other": "Posodobi zdaj vse {{count}}"
       },
       "provenance": {
         "verified": "Gradnja preverjena",
@@ -1799,6 +1810,7 @@
       "showMore": "Prikaži še {{count}} (preostalo: {{total}})",
       "memory": {
         "summary": "Pomnilnik: {{total}} od {{limit}} | vtičniki {{plugins}} | {{running}} deluje",
+        "summaryContainer": "Pomnilnik: {{total}} od {{limit}} | RSS vtičnika {{plugins}}, skupni pomnilnik je vštet v vsak | {{running}} delujočih",
         "lowTitle": "Na tem strežniku je malo pomnilnika",
         "lowBody": "Termix in njegovi vtičniki uporabljajo {{total}} od {{limit}}. Dajte strežniku več pomnilnika ali izklopite vtičnike, ki jih ne uporabljate.",
         "idle": "Neaktivno",
@@ -1991,7 +2003,8 @@
       "console": "Konzola brskalnika",
       "network": "Omrežje",
       "page": "Brskalnik in okno",
-      "dom": "Postavitev strani"
+      "dom": "Postavitev strani",
+      "desktop": "Namizna aplikacija"
     },
     "partHints": {
       "server": "Različica, zbirka podatkov, SSL in katere nastavitve so nastavljene",
@@ -2004,7 +2017,8 @@
       "console": "Nedavne vrstice konzole s strani in vtičnikov",
       "network": "Nedavni zahtevki in njihov status",
       "page": "Brskalnik, velikost zaslona in imena ključev shrambe",
-      "dom": "Postavitev strani, brez besedila"
+      "dom": "Postavitev strani, brez besedila",
+      "desktop": "Stanje posodobitve in dnevnik aplikacije"
     }
   }
 }

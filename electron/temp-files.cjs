@@ -147,10 +147,13 @@ function createTempFileManager({
     let folderBytes = 0;
 
     for (const file of files || []) {
-      const segments = String(file?.relativePath || "")
+      const raw = String(file?.relativePath || "")
         .split(/[\\/]+/)
-        .filter((segment) => segment && segment !== "." && segment !== "..")
-        .map(sanitizeFileName);
+        .filter(Boolean);
+      if (raw.some((segment) => segment === "." || segment === "..")) {
+        throw new Error("Invalid relative path");
+      }
+      const segments = raw.map(sanitizeFileName);
       if (segments.length === 0) continue;
 
       const buffer = decodeFileContent(file?.content, file?.encoding);
@@ -170,8 +173,12 @@ function createTempFileManager({
 
     try {
       fsImpl.mkdirSync(folderPath, { recursive: true });
+      const root = path.resolve(folderPath);
       for (const item of prepared) {
-        const targetPath = path.join(folderPath, item.relativePath);
+        const targetPath = path.resolve(root, item.relativePath);
+        if (!targetPath.startsWith(root + path.sep)) {
+          throw new Error("Invalid relative path");
+        }
         fsImpl.mkdirSync(path.dirname(targetPath), { recursive: true });
         fsImpl.writeFileSync(targetPath, item.buffer);
       }

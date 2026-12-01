@@ -657,8 +657,14 @@ export async function setPluginEnabled(
     state: enabled ? "enabled" : "disabled",
     lastError: null,
   });
-  if (enabled) await activatePlugin(pluginId);
-  else await deactivatePlugin(pluginId);
+  if (enabled) {
+    await activatePlugin(pluginId);
+    // A linked desktop turns plugins on as it copies them from its server.
+    const { retryBlockedDependents } = await import("./manage.js");
+    await retryBlockedDependents(pluginId);
+  } else {
+    await deactivatePlugin(pluginId);
+  }
 }
 
 /**

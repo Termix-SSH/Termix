@@ -349,6 +349,98 @@ router.post(
 
 /**
  * @openapi
+ * /plugins/{id}/download-tickets:
+ *   post:
+ *     summary: Get a one use link for a big download from a plugin's frame
+ *     description: >
+ *       The shell asks for one when a plugin frame wants to save a file from
+ *       one of the plugin's own GET routes. The answer is a ticket for that
+ *       exact path and query. Adding it as the _download query parameter to
+ *       /plugin-api/{id}{path} lets the browser download the file directly,
+ *       once, within a minute. Login sessions only.
+ *     tags:
+ *       - Plugins
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [path]
+ *             properties:
+ *               path:
+ *                 type: string
+ *                 description: Path under the plugin's routes, with its query.
+ *     responses:
+ *       200:
+ *         description: The ticket and the path it is for.
+ *       400:
+ *         description: Not a plain path under the plugin's routes.
+ *       401:
+ *         description: Not signed in with a session.
+ *       404:
+ *         description: No such running plugin.
+ *       429:
+ *         description: Too many open tickets for this session.
+ */
+router.post(
+  "/:id/download-tickets",
+  authenticateJWT,
+  async (req: Request, res: Response) => {
+    const authReq = req as AuthenticatedRequest & { apiKeyId?: string };
+    const pluginId = String(req.params.id);
+    if (!authReq.sessionId || authReq.apiKeyId) {
+      res.status(401).json({ error: "A login session is required" });
+      return;
+    }
+    const plugin = getPluginRuntime().loader.get(pluginId);
+    if (!plugin || plugin.state !== "active") {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    const { downloadTarget, issueDownloadTicket } =
+      await import("../../plugins/download-tickets.js");
+    const target = downloadTarget((req.body as { path?: unknown })?.path);
+    if (!target) {
+      res.status(400).json({ error: "Invalid path" });
+      return;
+    }
+    try {
+      const { token } = await authManager.issuePluginFrameToken(
+        authReq.userId as string,
+        authReq.sessionId,
+        pluginId,
+      );
+      const ticket = issueDownloadTicket({
+        pluginId,
+        sessionId: authReq.sessionId,
+        target,
+        token,
+      });
+      if (!ticket) {
+        res.status(429).json({ error: "Too many downloads at once" });
+        return;
+      }
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ ticket, path: target });
+    } catch (error) {
+      databaseLogger.error("Failed to issue a download ticket", error, {
+        operation: "plugin_download_ticket",
+        pluginId,
+      });
+      res.status(500).json({ error: "Could not issue a ticket" });
+    }
+  },
+);
+
+/**
+ * @openapi
  * /plugins/{id}/image:
  *   get:
  *     summary: Load a picture from another site for a plugin view
@@ -724,6 +816,11 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
       "admin.plugins.manage",
     );
     const linked = await isLinkedDesktop();
+    const deviceOff = linked
+      ? await (
+          await import("../../sync/client/device-plugins.js")
+        ).listDeviceOffPlugins()
+      : new Set<string>();
 
     // One query for every plugin rather than one per plugin.
     const grantsByPlugin = new Map<string, string[]>();
@@ -835,7 +932,13 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
           ...describePluginFrontend(loaded),
         };
 
-        if (!canManage) return summary;
+        if (!canManage) {
+          // The shell checks this declaration before opening the person's
+          // WebAuthn prompt. The ceremony endpoint still checks the session.
+          return capabilities.includes("auth:provide")
+            ? { ...summary, capabilities: ["auth:provide"] }
+            : summary;
+        }
 
         const legacyApi = isLegacyPluginApi(engine.api ?? "");
         return {
@@ -856,6 +959,7 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
           signedBy: loaded?.signedBy ?? null,
           provenance: readInstalledProvenance(loaded?.artifact),
           managedByServer: linked && (await isManagedByLinkedServer(record.id)),
+          offOnThisDevice: linked && deviceOff.has(record.id),
           capabilities,
           grantedCapabilities: grantsByPlugin.get(record.id) ?? [],
           lastError: loaded?.lastError ?? record.lastError ?? null,
@@ -1608,7 +1712,7 @@ router.delete(
  *       404:
  *         description: No such plugin.
  *       409:
- *         description: This desktop is linked to a server, which decides whether the plugin runs, or safe mode is on and the plugin is not a layout or theme.
+ *         description: This desktop is linked to a server, which decides whether the plugin runs (it may only turn a plugin off for itself, and back on), or safe mode is on and the plugin is not a layout or theme.
  */
 router.patch(
   "/:id/state",
@@ -1630,17 +1734,47 @@ router.patch(
         return;
       }
 
-      // A linked desktop runs what its server runs.
-      if (await isManagedByLinkedServer(pluginId)) {
-        res.status(409).json({
-          error: "Managed by the linked server",
-          code: "MANAGED_BY_SERVER",
-        });
-        return;
-      }
-
       const { planStateChange, setPluginState } =
         await import("../../plugins/manage.js");
+
+      // A linked desktop runs what its server runs, but may turn a plugin
+      // off for itself only. Sync then leaves it off here.
+      if (await isManagedByLinkedServer(pluginId)) {
+        const device = await import("../../sync/client/device-plugins.js");
+        const loaded = getPluginRuntime().loader.get(pluginId);
+        const offHere = await device.isDeviceOffPlugin(pluginId);
+        const allowed = enabled
+          ? offHere
+          : !!loaded && device.mayTurnOffOnDevice(loaded.manifest);
+        if (!allowed) {
+          res.status(409).json({
+            error: "Managed by the linked server",
+            code: "MANAGED_BY_SERVER",
+          });
+          return;
+        }
+        if (req.query.dryRun === "1" || req.query.dryRun === "true") {
+          res.json({
+            id: pluginId,
+            enabled,
+            ...(await planStateChange(pluginId, enabled)),
+          });
+          return;
+        }
+        const result = await setPluginState(pluginId, enabled);
+        await device.setDeviceOffPlugins(
+          enabled ? [pluginId] : [pluginId, ...result.disable],
+          !enabled,
+        );
+        await auditPluginAction(
+          req,
+          enabled ? "enable_plugin" : "disable_plugin",
+          pluginId,
+          { enable: result.enable, disable: result.disable, device: true },
+        );
+        res.json(result);
+        return;
+      }
 
       const isDryRun = req.query.dryRun === "1" || req.query.dryRun === "true";
       const declared = declaredCapabilities(record.manifestJson);

@@ -49,6 +49,7 @@ import {
   OWNER_PRIVATE_SSH_OPTION_FIELDS,
   OWNER_PRIVATE_TERMINAL_CONFIG_FIELDS,
   sanitizeHostForRecipient,
+  keepProxyChainPasswords,
   stripSensitiveFields,
   transformHostResponse,
 } from "./host-normalizers.js";
@@ -1088,6 +1089,12 @@ router.put(
       }
 
       const ownerId = hostRecord.userId;
+      if (typeof sshDataObj.socks5ProxyChain === "string") {
+        sshDataObj.socks5ProxyChain = keepProxyChainPasswords(
+          sshDataObj.socks5ProxyChain,
+          hostRecord.socks5ProxyChain,
+        );
+      }
 
       if (!accessInfo.isOwner) {
         // Shared editors work on the owner's real record, but the owner's SSH

@@ -42,14 +42,25 @@ describe("electron temp file manager", () => {
     expect(fs.existsSync(created.path)).toBe(false);
   });
 
-  it("creates temp folders, decodes base64, and neutralizes traversal segments", () => {
+  it("creates temp folders, decodes base64, and refuses traversal segments", () => {
     const manager = createTempFileManager({
       getTempRoot: () => path.join(rootDir, "termix"),
     });
 
+    expect(() =>
+      manager.createTempFolder("export", [
+        {
+          relativePath: "../escape/../../nested/data.bin",
+          content: Buffer.from("abc").toString("base64"),
+          encoding: "base64",
+        },
+      ]),
+    ).toThrow("Invalid relative path");
+    expect(manager.size()).toBe(0);
+
     const created = manager.createTempFolder("export", [
       {
-        relativePath: "../escape/../../nested/data.bin",
+        relativePath: "escape/nested/data.bin",
         content: Buffer.from("abc").toString("base64"),
         encoding: "base64",
       },
@@ -62,7 +73,6 @@ describe("electron temp file manager", () => {
       "data.bin",
     );
     expect(fs.readFileSync(expectedFile, "utf8")).toBe("abc");
-    expect(expectedFile.startsWith(created.path)).toBe(true);
     expect(sanitizeFileName("..")).toBe("file");
     expect(sanitizeFileName(".")).toBe("file");
 

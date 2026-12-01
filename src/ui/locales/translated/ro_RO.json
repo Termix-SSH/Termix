@@ -1057,7 +1057,10 @@
     "embeddedServerPortInUse": "Portul {{port}} este deja utilizat de un alt program. De obicei, acesta este un container Docker Termix sau un proces Termix rămas dintr-o sesiune anterioară. Închideți-l, apoi reporniți Termix.",
     "embeddedServerPortInUseUnknownPort": "Unul dintre porturile de care are nevoie Termix este deja utilizat de un alt program. Închideți aplicația care îl utilizează, apoi reporniți Termix.",
     "embeddedServerOldDatabase": "Datele locale sunt din Termix 2.8 sau o versiune anterioară și trebuie să treacă mai întâi prin versiunea 2.9. Instalați Termix 2.9.1, deschideți-l o dată pentru a vă muta datele, apoi actualizați din nou la această versiune.",
-    "embeddedServerCrashed": "Serverul local s-a oprit neașteptat. Reporniți Termix și verificați jurnalul desktop dacă problema persistă.",
+    "embeddedServerCrashed": "Serverul local s-a oprit neașteptat. Repornește Termix. Dacă se întâmplă din nou, liniile de mai jos și folderul de jurnale arată cauza.",
+    "embeddedServerNativeModule": "O parte din Termix nu corespunde acestei versiuni a aplicației. Acest lucru se întâmplă când o aplicație portabilă nouă este extrasă peste una veche. Reinstalează Termix sau extrage aplicația portabilă într-un folder gol.",
+    "embeddedServerLastLines": "Ultimele linii de la serverul local",
+    "embeddedServerOpenLogFolder": "Deschide folderul de jurnale",
     "resetCodeSent": "Codul de resetare a fost trimis în jurnalul Docker",
     "codeVerified": "Codul a fost verificat cu succes",
     "passwordResetSuccess": "Parola a fost resetată cu succes",
@@ -1147,6 +1150,7 @@
   },
   "looks": {
     "layoutHint": "Cum este organizată întreaga aplicație. Temele și aspectele provin din plugin-uri.",
+    "installHelp": "Cum să instalezi layout-uri și teme",
     "defaultsLabel": "Implicit pentru toți",
     "defaultsHint": "Ce văd utilizatorii până își aleg propriul aspect sau temă.",
     "followDefault": "Folosește implicitul",
@@ -1556,6 +1560,9 @@
       "uninstall": "Dezinstalează",
       "enable": "Activează",
       "disable": "Dezactivează",
+      "disableOnDevice": "Dezactivează aici",
+      "deviceToggleHint": "Îl dezactivează doar pe acest desktop. Serverul tău îl păstrează activ.",
+      "offOnThisDevice": "Dezactivat pe acest desktop. Serverul tău îl execută încă.",
       "restart": "Repornire",
       "update": "Actualizează",
       "updateAll": "Actualizează toate",
@@ -1574,7 +1581,10 @@
         "notice_few": "{{count}} pluginuri au fost create pentru o versiune mai veche de Termix și rămân oprite până sunt actualizate: {{names}}.",
         "notice_other": "{{count}} pluginuri au fost create pentru o versiune mai veche de Termix și rămân oprite până sunt actualizate: {{names}}.",
         "why": "Au fost create pentru API-ul de pluginuri v1, care rula în interiorul serverului. Termix rulează acum fiecare plugin într-un proces separat, așa că fiecare are nevoie de o versiune creată pentru API-ul de pluginuri v2. Actualizează cele oficiale aici și cere autorului unui plugin comunitar o versiune compatibilă.",
-        "guide": "Cum se migrează pluginurile la API v2"
+        "guide": "Cum se migrează pluginurile la API v2",
+        "update_one": "Actualizează-l acum",
+        "update_few": "Actualizează toate cele {{count}} acum",
+        "update_other": "Actualizează toate cele {{count}} acum"
       },
       "provenance": {
         "verified": "Construcție verificată",
@@ -1758,6 +1768,7 @@
       "showMore": "Afișează încă {{count}} (mai rămân {{total}})",
       "memory": {
         "summary": "Memorie: {{total}} din {{limit}} | pluginuri {{plugins}} | {{running}} active",
+        "summaryContainer": "Memorie: {{total}} din {{limit}} | RSS plugin {{plugins}}, memoria partajată este calculată pentru fiecare | {{running}} în execuție",
         "lowTitle": "Acest server are memorie insuficientă",
         "lowBody": "Termix și pluginurile sale folosesc {{total}} din {{limit}}. Adaugă mai multă memorie serverului sau dezactivează pluginurile pe care nu le folosești.",
         "idle": "Inactiv",
@@ -1942,7 +1953,8 @@
       "console": "Consolă browser",
       "network": "Rețea",
       "page": "Browser și fereastră",
-      "dom": "Aspect pagină"
+      "dom": "Aspect pagină",
+      "desktop": "Aplicație desktop"
     },
     "partHints": {
       "server": "Versiune, bază de date, SSL și care setări sunt configurate",
@@ -1955,7 +1967,8 @@
       "console": "Linii recente din consolă de la pagină și pluginuri",
       "network": "Solicitări recente și starea lor",
       "page": "Browser, dimensiunea ecranului și numele cheilor de stocare",
-      "dom": "Aspectul paginii, fără text"
+      "dom": "Aspectul paginii, fără text",
+      "desktop": "Starea actualizării și jurnalul propriu al aplicației"
     }
   }
 }

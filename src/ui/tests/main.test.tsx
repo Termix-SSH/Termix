@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   startPluginRuntime: vi.fn(async () => {}),
   standaloneViewFor: vi.fn(),
   logoutUser: vi.fn(),
+  useHostList: vi.fn(),
 }));
 
 vi.mock("react-dom/client", () => ({
@@ -72,6 +73,15 @@ vi.mock("@/plugin-host/plugin-store", () => ({
   settledPromise: async () => {},
 }));
 vi.mock("@/plugin-host/shell-bridge", () => ({ resetShellBridge: vi.fn() }));
+vi.mock("@/plugin-host/frames/FrameStateSync", () => ({
+  FrameStateSync: () => <div>frame state</div>,
+}));
+vi.mock("@/shell/controller/use-hosts", () => ({
+  useHostList: mocks.useHostList,
+}));
+vi.mock("@/lib/ServerStatusContext", () => ({
+  ServerStatusProvider: ({ children }: { children: ReactNode }) => children,
+}));
 vi.mock("@/hooks/use-permissions", () => ({
   preloadPermissions: async () => {},
 }));
@@ -192,6 +202,17 @@ describe("full-screen view links", () => {
     ).toBeTruthy();
     expect(screen.queryByText("sign in")).toBeNull();
     expect(sessionStorage.getItem(KEY)).toBeNull();
+  });
+
+  it("hands a signed-in view the hosts and theme its frames need", async () => {
+    mocks.getUserInfo.mockResolvedValue({ username: "test" });
+    await openPage("/?view=example-plugin.request");
+
+    expect(
+      await screen.findByText("standalone:example-plugin.request"),
+    ).toBeTruthy();
+    expect(screen.getByText("frame state")).toBeTruthy();
+    expect(mocks.useHostList).toHaveBeenCalled();
   });
 
   it("serves a guest view without a session or a login", async () => {

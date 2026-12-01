@@ -1031,7 +1031,10 @@
     "embeddedServerPortInUse": "Port {{port}} sudah digunakan oleh program lain. Biasanya ini adalah kontainer Docker Termix atau proses Termix yang tersisa dari sesi sebelumnya. Tutup program tersebut, lalu mulai ulang Termix.",
     "embeddedServerPortInUseUnknownPort": "Salah satu port yang dibutuhkan Termix sudah digunakan oleh program lain. Tutup program yang menggunakannya, lalu mulai ulang Termix.",
     "embeddedServerOldDatabase": "Data lokal Anda berasal dari Termix 2.8 atau lebih lama dan harus diproses melalui versi 2.9 terlebih dahulu. Instal Termix 2.9.1, buka sekali agar data Anda dapat dipindahkan, lalu perbarui ke versi ini lagi.",
-    "embeddedServerCrashed": "Server lokal berhenti secara tidak terduga. Mulai ulang Termix, dan periksa log desktop jika masalah ini terus terjadi.",
+    "embeddedServerCrashed": "Server lokal berhenti secara tidak terduga. Mulai ulang Termix. Jika masalah ini terus terjadi, baris di bawah dan folder log menunjukkan penyebabnya.",
+    "embeddedServerNativeModule": "Bagian dari Termix tidak cocok dengan versi aplikasi ini. Hal ini terjadi ketika aplikasi portabel baru diekstrak di atas yang lama. Instal ulang Termix, atau ekstrak aplikasi portabel ke folder kosong.",
+    "embeddedServerLastLines": "Baris terakhir dari server lokal",
+    "embeddedServerOpenLogFolder": "Buka folder log",
     "resetCodeSent": "Kode reset dikirim ke log Docker",
     "codeVerified": "Kode berhasil diverifikasi",
     "passwordResetSuccess": "Password berhasil direset",
@@ -1113,6 +1116,7 @@
   },
   "looks": {
     "layoutHint": "Cara tata letak seluruh aplikasi. Tema dan tata letak berasal dari plugin.",
+    "installHelp": "Cara menginstal tata letak dan tema",
     "defaultsLabel": "Default untuk semua orang",
     "defaultsHint": "Apa yang dilihat pengguna hingga mereka memilih tata letak atau tema sendiri.",
     "followDefault": "Gunakan default",
@@ -1488,6 +1492,9 @@
       "uninstall": "Hapus instalasi",
       "enable": "Aktifkan",
       "disable": "Nonaktifkan",
+      "disableOnDevice": "Matikan di sini",
+      "deviceToggleHint": "Mematikan hanya di desktop ini. Server Anda tetap menyalakannya.",
+      "offOnThisDevice": "Mati di desktop ini. Server Anda masih menjalankannya.",
       "restart": "Mulai ulang",
       "update": "Perbarui",
       "updateAll": "Perbarui semua",
@@ -1504,7 +1511,8 @@
       "legacy": {
         "notice_other": "{{count}} plugin dibuat untuk Termix versi lama dan tetap nonaktif hingga diperbarui: {{names}}.",
         "why": "Plugin ini dibuat untuk API plugin 1, yang berjalan di dalam server. Termix sekarang menjalankan setiap plugin dalam prosesnya sendiri, sehingga masing-masing memerlukan versi yang dibuat untuk API plugin 2. Perbarui plugin resmi di sini, dan minta penulis plugin komunitas untuk versi yang sesuai.",
-        "guide": "Cara plugin berpindah ke API 2"
+        "guide": "Cara plugin berpindah ke API 2",
+        "update_other": "Perbarui semua {{count}} sekarang"
       },
       "provenance": {
         "verified": "Build diverifikasi",
@@ -1676,6 +1684,7 @@
       "showMore": "Tampilkan {{count}} lagi ({{total}} tersisa)",
       "memory": {
         "summary": "Memori: {{total}} dari {{limit}} | plugin {{plugins}} | {{running}} berjalan",
+        "summaryContainer": "Memori: {{total}} dari {{limit}} | RSS plugin {{plugins}}, memori bersama dihitung di masing-masing | {{running}} berjalan",
         "lowTitle": "Server ini kekurangan memori",
         "lowBody": "Termix dan plugin-nya menggunakan {{total}} dari {{limit}}. Berikan lebih banyak memori ke server atau matikan plugin yang tidak Anda gunakan.",
         "idle": "Idle",
@@ -1844,7 +1853,8 @@
       "console": "Konsol browser",
       "network": "Jaringan",
       "page": "Browser dan jendela",
-      "dom": "Tata letak halaman"
+      "dom": "Tata letak halaman",
+      "desktop": "Aplikasi desktop"
     },
     "partHints": {
       "server": "Versi, database, SSL, dan pengaturan yang aktif",
@@ -1857,7 +1867,8 @@
       "console": "Baris konsol terbaru dari halaman dan plugin",
       "network": "Permintaan terbaru dan statusnya",
       "page": "Browser, ukuran layar, dan nama kunci penyimpanan",
-      "dom": "Tata letak halaman, tanpa teks"
+      "dom": "Tata letak halaman, tanpa teks",
+      "desktop": "Status pembaruan dan log aplikasi itu sendiri"
     }
   }
 }

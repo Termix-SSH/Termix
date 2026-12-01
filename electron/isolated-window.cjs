@@ -1,7 +1,11 @@
 const { randomUUID } = require("node:crypto");
 
-// Kept logins of embedded views (embedded-view.cjs). Only they open these
-// sessions, so no caller can name one.
+// Core turns a plugin's partition label into this name (plugins/ctx.ts), so
+// no caller can name the app's own session, an embedded view's kept login or
+// another plugin's session.
+const PLUGIN_PARTITION = /^plugin-window-[0-9a-f]{64}$/;
+
+// Kept logins of embedded views (embedded-view.cjs).
 const KEPT_LOGIN_PARTITION_PREFIX = "embedded-login-";
 
 function isolatedUrl(value) {
@@ -38,9 +42,10 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
     }
     const url = isolatedUrl(options.url);
     if (
-      String(options.partition || "").startsWith(KEPT_LOGIN_PARTITION_PREFIX)
+      options.partition &&
+      !PLUGIN_PARTITION.test(String(options.partition))
     ) {
-      throw new Error("Isolated windows cannot use an embedded view's session");
+      throw new Error("Isolated windows can only use their own session");
     }
     const isolated = session.fromPartition(
       options.partition || `isolated-window-${randomUUID()}`,

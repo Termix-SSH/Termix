@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "Porti {{port}} kasutab juba teine programm. Tavaliselt on tegemist Termixi Docker-i konteineriga või eelmisest seansist allesjäänud Termixi protsessiga. Sulge see ja käivita Termix uuesti.",
     "embeddedServerPortInUseUnknownPort": "Üht Termixi jaoks vajalikust portidest kasutab juba teine programm. Sulge see programm ja käivita Termix uuesti.",
     "embeddedServerOldDatabase": "Teie kohalikud andmed pärinevad Termixi versioonist 2.8 või vanemast ja tuleb esmalt läbida versioon 2.9. Paigaldage Termix 2.9.1, avage see üks kord, et andmed saaksid ümber paigutada, ja uuendage seejärel uuesti sellele versioonile.",
-    "embeddedServerCrashed": "Lokaalne server peatus ootamatult. Käivita Termix uuesti ja kui probleem püsib, vaata töölaua logifaili.",
+    "embeddedServerCrashed": "Kohalik server peatus ootamatult. Taaskäivitage Termix. Kui see kordub, näitavad alloleavad read ja logikaust põhjust.",
+    "embeddedServerNativeModule": "Termixi osa ei sobi selle rakenduse versiooniga. See juhtub, kui uus kaasaskantav rakendustik avatakse vana peale. Paigaldage Termix uuesti või pakkege kaasaskantav rakendustik tühja kausta.",
+    "embeddedServerLastLines": "Kohaliku serveri viimased read",
+    "embeddedServerOpenLogFolder": "Ava logikaust",
     "resetCodeSent": "Lähtestuskood saadetud Docker-i logidesse",
     "codeVerified": "Kood edukalt kinnitatud",
     "passwordResetSuccess": "Salasõna edukalt lähtestatud",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "Kuidas kogu rakendus on paigutatud. Teemad ja paigutused tulevad pistikprogrammide kaudu.",
+    "installHelp": "Kuidas paigaldada paigutusi ja teemasid",
     "defaultsLabel": "Vaikimisi kõigile",
     "defaultsHint": "Mida inimesed näevad, enne kui valivad oma paigutuse või teema.",
     "followDefault": "Kasuta vaikimisi",
@@ -1522,6 +1526,9 @@
       "uninstall": "Eemalda",
       "enable": "Luba",
       "disable": "Keela",
+      "disableOnDevice": "Lülita siin välja",
+      "deviceToggleHint": "Lülitab selle välja ainult sellel töölauarakendusel. Teie server hoiab seda sisse lülitatuna.",
+      "offOnThisDevice": "Väljas sellel töölauarakendusel. Teie server käivitab selle endiselt.",
       "restart": "Taaskäivita",
       "update": "Uuenda",
       "updateAll": "Uuenda kõiki",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 plugin on loodud vanema Termixi jaoks ja jääb välja, kuni see on uuendatud: {{names}}.",
         "notice_other": "{{count}} pluginat on loodud vanema Termixi jaoks ja jäävad välja, kuni need on uuendatud: {{names}}.",
         "why": "Need on loodud plugin API 1 jaoks, mis töötas serveri sees. Termix käitab nüüd iga pluginat oma protsessis, seega vajab igaüks versiooni, mis on loodud plugin API 2 jaoks. Uuenda ametlikke pluginasid siin ja küsi kogukonna pluginate autorilt uus versioon.",
-        "guide": "Kuidas pluginad liiguvad API 2-le"
+        "guide": "Kuidas pluginad liiguvad API 2-le",
+        "update_one": "Uuenda see kohe",
+        "update_other": "Uuenda kõik {{count}} kohe"
       },
       "provenance": {
         "verified": "Ehitus kontrollitud",
@@ -1717,6 +1726,7 @@
       "showMore": "Kuva {{count}} rohkem (jäänud {{total}})",
       "memory": {
         "summary": "Mälu: {{total}} / {{limit}} | pluginad {{plugins}} | {{running}} töötab",
+        "summaryContainer": "Mälu: {{total}} / {{limit}} | plugin RSS {{plugins}}, jagatud mälu arvestatud igas | {{running}} käimas",
         "lowTitle": "Sellel serveril on vähe mälu",
         "lowBody": "Termix ja selle pluginad kasutavad {{total}} / {{limit}}. Anna serverile rohkem mälu või lülita välja pluginad, mida sa ei kasuta.",
         "idle": "Ootel",
@@ -1893,7 +1903,8 @@
       "console": "Brauseri konsool",
       "network": "Võrk",
       "page": "Brauser ja aken",
-      "dom": "Lehe paigutus"
+      "dom": "Lehe paigutus",
+      "desktop": "Töölauarakendus"
     },
     "partHints": {
       "server": "Versioon, andmebaas, SSL ja millised seaded on määratud",
@@ -1906,7 +1917,8 @@
       "console": "Viimased konsooli read lehelt ja lisandmoodulitest",
       "network": "Viimased päringud ja nende olek",
       "page": "Brauser, ekraani suurus ja salvestusvõtmete nimed",
-      "dom": "Lehe paigutus ilma tekstita"
+      "dom": "Lehe paigutus ilma tekstita",
+      "desktop": "Uuenduse olek ja rakenduse enda logi"
     }
   }
 }

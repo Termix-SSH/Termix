@@ -563,6 +563,21 @@
         "key-ops-run": "refuse"
       }
     },
+    "POST /plugins/:id/download-tickets": {
+      "access": "user",
+      "params": {
+        "id": "=snippets"
+      },
+      "body": {
+        "path": "/export"
+      },
+      "allowed": "any",
+      "note": "A one use download link for the caller's own session; API keys are refused since frames belong to a signed in page.",
+      "expect": {
+        "key-ops-read": "refuse",
+        "key-ops-run": "refuse"
+      }
+    },
     "GET /plugins/:id/image": {
       "access": "user",
       "params": {
