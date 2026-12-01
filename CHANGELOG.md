@@ -24,7 +24,8 @@
 
 ### Fixed
 
-- Desktop app on Windows: the back button on the diagnostics page works again (the title bar no longer swallows the click)
+- Plugins are no longer all restarted when the computer wakes from sleep or the desktop app comes back from the background
+- Desktop app: the back button on the diagnostics page works again (the title bar no longer swallows the click)
 - Let regular users register passkeys for their own accounts
 - Plugin views opened in their own window list your hosts and use your theme again
 - Bar rows in toolbars, like CPU, memory and disk under a terminal, keep each percent next to its own bar instead of the next label

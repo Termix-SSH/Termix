@@ -62,6 +62,18 @@ export function waitOutFleetStall(
   );
 }
 
+/**
+ * Whether a health check came so late that the machine slept or core was
+ * paused (a laptop lid, macOS App Nap). The plugins were paused with it, so
+ * the quiet time is not theirs.
+ */
+export function healthTickLate(
+  sinceLastTick: number,
+  interval: number,
+): boolean {
+  return sinceLastTick > interval * 3;
+}
+
 let lastFleetStallLog = 0;
 function noteFleetStall(stale: number, ready: number): void {
   const now = Date.now();
@@ -303,6 +315,7 @@ class PluginProcess {
   private lastCpu: { at: number; micros: number } | null = null;
   private overCpuSince = 0;
   private lastPong = 0;
+  private lastHealthAt = 0;
   private stopping = false;
   private logCount = 0;
   private logWindow = 0;
@@ -544,6 +557,7 @@ class PluginProcess {
     if (this.healthTimer) clearInterval(this.healthTimer);
     this.lastCpu = null;
     this.overCpuSince = 0;
+    this.lastHealthAt = Date.now();
     this.healthTimer = setInterval(
       () => void this.health(),
       this.config.healthIntervalMs ?? HEALTH_INTERVAL_MS,
@@ -556,6 +570,17 @@ class PluginProcess {
     if (!bridge || this.state !== "ready") return;
     const timeout = this.config.healthTimeoutMs ?? HEALTH_TIMEOUT_MS;
     const now = Date.now();
+    const late = healthTickLate(
+      now - this.lastHealthAt,
+      this.config.healthIntervalMs ?? HEALTH_INTERVAL_MS,
+    );
+    this.lastHealthAt = now;
+    if (late) {
+      // Start the wait over instead of restarting every plugin on wake.
+      this.lastPong = now;
+      this.lastCpu = null;
+      this.overCpuSince = 0;
+    }
     if (now - this.lastPong > timeout) {
       // Most plugins going quiet together means core or the channel to
       // them was busy, not that they all hung: killing them all would only
