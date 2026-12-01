@@ -93,6 +93,7 @@ vi.mock("../../../utils/audit-logger.js", () => ({
 vi.mock("../../../sync/client/link-store.js", () => ({
   listLinks: async () => state.links,
   getLink: async () => state.links[0] ?? null,
+  isLinked: async () => state.links.length > 0,
 }));
 vi.mock("../../../utils/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
