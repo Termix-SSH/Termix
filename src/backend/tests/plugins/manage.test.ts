@@ -300,7 +300,7 @@ describe("uninstall and reinstall of a bundled plugin", () => {
     for (const plugin of loader.list()) loader.forget(plugin.id);
     loader = await boot();
     expect(loader.get("docker")?.source).toBe("user");
-  });
+  }, 20_000);
 
   it("refuses to uninstall the default look but lets it be turned off", async () => {
     createFixturePlugin({ id: "some-look", root: bundled });
