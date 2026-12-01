@@ -1035,6 +1035,14 @@ export function frameMayTakeFocus(iframe: HTMLIFrameElement): boolean {
   if (getComputedStyle(iframe).visibility === "hidden") return false;
   const active = document.activeElement as HTMLElement | null;
   if (!active || active === document.body || active === iframe) return true;
+  // Never from another frame the user can see, such as a terminal they are
+  // typing in: a plugin could keep pulling focus to read the keys.
+  if (active instanceof HTMLIFrameElement) {
+    return (
+      active.getClientRects().length === 0 ||
+      getComputedStyle(active).visibility === "hidden"
+    );
+  }
   if (
     active.isContentEditable ||
     active instanceof HTMLInputElement ||

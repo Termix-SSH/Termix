@@ -752,6 +752,27 @@ describe("a view asking for focus", () => {
     dialog.remove();
   });
 
+  it("never takes focus from another frame on screen", async () => {
+    const other = document.createElement("iframe");
+    document.body.appendChild(other);
+    vi.spyOn(other, "getClientRects").mockReturnValue([
+      {},
+    ] as unknown as DOMRectList);
+    other.focus();
+    expect(document.activeElement).toBe(other);
+    await ask();
+    expect(document.activeElement).toBe(other);
+    expect(events()).not.toContain("focusGranted");
+
+    vi.spyOn(other, "getClientRects").mockReturnValue(
+      [] as unknown as DOMRectList,
+    );
+    send({ ch: FRAME_CHANNEL, t: "event", name: "focusRequest", data: null });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.activeElement).toBe(iframe);
+    other.remove();
+  });
+
   it("ignores a background frame", async () => {
     connectFrame(iframe, "ssh-terminal", "background", undefined, {});
     send({ ch: FRAME_CHANNEL, t: "hello", role: "background" });
