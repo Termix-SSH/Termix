@@ -73,6 +73,7 @@
 - Desktop app linked to a server: a plugin starting in the app, like after switching to the full build, no longer resets every host's own settings for that plugin on the server to the plugin's defaults
 - Desktop app: linking and sync never finished when the server is only reachable through a SOCKS proxy, from the system settings or ALL_PROXY
 - Diagnostics report in the desktop app: plugin files were listed as failing to load when they loaded fine
+- A plugin waiting on another plugin, like a layout on a linked desktop, now starts as soon as that plugin is turned on instead of after a restart
 
 ## 26.11.3
 
