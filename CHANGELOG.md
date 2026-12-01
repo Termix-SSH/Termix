@@ -25,6 +25,7 @@
 
 ### Fixed
 
+- Quick Connect with a saved key credential uses the passphrase you type
 - Plugins are no longer all restarted when the computer wakes from sleep or the desktop app comes back from the background
 - Desktop app: the back button on the diagnostics page works again (the title bar no longer swallows the click)
 - Let regular users register passkeys for their own accounts
