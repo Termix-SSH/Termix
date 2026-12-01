@@ -564,6 +564,10 @@ app.commandLine.appendSwitch("--enable-features=NetworkService");
 appProtocol.registerAppScheme(protocol);
 
 let mainWindow = null;
+// Startup opens the main window once the backend is up and the page is
+// served. A window asked for before that (Dock icon, Window menu) would load
+// nothing and stay blank, left over beside startup's own window.
+let canOpenWindow = false;
 // Hidden windows open and close while saved settings move over, which must
 // not count as the user closing the app.
 let movingStorage = false;
@@ -1497,6 +1501,7 @@ function registerLinkScheme() {
 }
 
 function createWindow() {
+  if (!canOpenWindow) return;
   const appVersion = app.getVersion();
   const electronVersion = process.versions.electron;
   const platform =
@@ -2324,6 +2329,7 @@ app.whenReady().then(async () => {
   }
 
   createTray();
+  canOpenWindow = true;
   createWindow();
   startAppUpdater();
   desktopSettings.removeOldSyncFiles();

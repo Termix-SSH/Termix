@@ -87,6 +87,7 @@
 - Desktop app: linking and sync never finished when the server is only reachable through a SOCKS proxy, from the system settings or ALL_PROXY
 - Diagnostics report in the desktop app: plugin files were listed as failing to load when they loaded fine
 - A plugin waiting on another plugin, like a layout on a linked desktop, now starts as soon as that plugin is turned on instead of after a restart
+- Desktop app on macOS: clicking the Dock icon while the app was starting left a blank second window, and closing that window hid the real one
 - Desktop app: signing in with OIDC could end on a refused connection to localhost, and reloading that tab or going back was refused too
 - Custom SSH ports showed as 22 on older and imported hosts, and saving could replace them. Startup repairs the hosts it safely can
 
