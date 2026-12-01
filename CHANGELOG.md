@@ -28,6 +28,7 @@
 ### Fixed
 
 - Disk cards show the whole mount point when it has a space in it
+- Sessions from Opera show as Opera instead of Chrome
 - A new or switched to SSH Terminal tab takes keyboard focus again, without a click
 - Quick Connect with a saved key credential uses the passphrase you type
 - Plugins are no longer all restarted when the computer wakes from sleep or the desktop app comes back from the background
