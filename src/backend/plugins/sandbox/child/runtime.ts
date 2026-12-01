@@ -1415,7 +1415,8 @@ endpoint.handle("http.dispatch", ([metaArg, portArg, bodyArg]) => {
       resolve({ handled: true });
     };
     port.on("drain", () => res.emit("drain"));
-    port.on("close", () => {
+    port.once("close", () => {
+      resolve({ handled: true });
       res.emit("close");
       // The client went away, as a real request would say.
       if (!req.destroyed) req.destroy();

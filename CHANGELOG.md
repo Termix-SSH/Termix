@@ -10,6 +10,7 @@
 - Plugins can save big files straight from the server, so the save dialog shows at once and the file never has to fit in memory first
 - Termix also warns about a login proxy that answers plugin files with its own sign in page, not only one that redirects or refuses them
 - Desktop app linked to a server: a plugin the server runs can be turned off on this desktop only, from the Plugins tab. Sync leaves it off until you turn it back on
+- Docker image: a termix-health command for compose healthchecks, since the image has no curl or wget
 
 ### Changed
 
@@ -17,19 +18,24 @@
 - Desktop app: an update that fails its signature check links to its release page instead of only saying the check failed
 - Signing in to the mobile app through an identity provider needs the newest mobile app
 - After a server restart, a sign in that was waiting for its second factor starts over
+- Docker with every capability dropped: plugins need CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID and KILL in cap_add. The compose file and install docs list them
 
 ### Fixed
 
-- Finished and cancelled plugin streams could keep memory allocated
+- Finished plugin streams and disconnected HTTP responses could keep memory allocated
 - An active desktop display connection could be stopped as idle
 - A failed background call could leave an unhandled rejection in a plugin process
 - Repeated plugin process failures could turn off the active layout
 - The container memory warning could count shared process memory more than once
 - Cross-host file copies and streamed downloads could fail when a plugin opened an SFTP file
+- Starting on a 2.8 database now names the 2.9.1 Docker image that exists, ghcr.io/lukegus/termix:2.9.1
 
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
 - Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
+- MariaDB before 12: Termix failed to start with an SQL syntax error in the unique username migration
+- Importing hosts merged hosts with the same address, port and user that sit behind different jump hosts
+- Importing an SSH config kept the quotes around a quoted HostName
 - Desktop app linked to a server: plugin updates from the server are checked more closely before they are installed
 - Desktop app linked to a server: plugins signed with the current Termix keys were switched off after each update and had to be turned on by hand
 - Desktop app: windows a plugin opens always get a session of their own

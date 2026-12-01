@@ -1627,6 +1627,10 @@ describe("the sync provider in a plugin process", () => {
       expect(listeners).toEqual(["u1"]);
       controller.abort();
       await until(() => removed === 1 && reports.includes("req closed"), 5_000);
+      const bridge = supervisor["processes"].get("syncp")?.bridge;
+      expect(bridge).toBeDefined();
+      await until(() => bridge!.endpoint.pendingCount === 0, 3_000);
+      expect(bridge!["liveRequests"].size).toBe(0);
     } finally {
       server.close();
       await supervisor.shutdown();
