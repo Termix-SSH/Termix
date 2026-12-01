@@ -4,6 +4,7 @@
 
 ### Added
 
+- /health/live and /health/ready for container health checks. Ready answers 503 while the server shuts down
 - Charts can use a chosen clock format for time labels
 - Link from Appearance to instructions for installing more layouts and themes
 - Diagnostics report in the desktop app includes the update status and the app's own log
@@ -16,6 +17,7 @@
 
 ### Changed
 
+- On a server, a host can only use the SSH agent from SSH_AUTH_SOCK. A custom agent socket path works in the desktop app only
 - Plugins made for an older Termix get their update on the next update check, even with auto update off
 - Desktop app: an update that fails its signature check links to its release page instead of only saying the check failed
 - Signing in to the mobile app through an identity provider needs the newest mobile app
