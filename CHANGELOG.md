@@ -82,6 +82,7 @@
 - Diagnostics report in the desktop app: plugin files were listed as failing to load when they loaded fine
 - A plugin waiting on another plugin, like a layout on a linked desktop, now starts as soon as that plugin is turned on instead of after a restart
 - Desktop app: signing in with OIDC could end on a refused connection to localhost, and reloading that tab or going back was refused too
+- Custom SSH ports showed as 22 on older and imported hosts, and saving could replace them. Startup repairs the hosts it safely can
 
 ## 26.11.3
 
