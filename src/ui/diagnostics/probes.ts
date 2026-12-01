@@ -45,6 +45,7 @@ async function probe(
   url: string,
   expect: ProbeResult["expect"],
   cookies: boolean,
+  credentials: RequestCredentials = cookies ? "include" : "omit",
 ): Promise<ProbeResult> {
   const started = performance.now();
   const controller = new AbortController();
@@ -57,7 +58,7 @@ async function probe(
   };
   try {
     const response = await fetch(url, {
-      credentials: cookies ? "include" : "omit",
+      credentials,
       redirect: "manual",
       cache: "no-store",
       signal: controller.signal,
@@ -137,7 +138,10 @@ export async function runProbes(
     const bundle = getBackendUrl(
       `/plugin-assets/${encodeURIComponent(summary.id)}/frontend.js${version}`,
     );
-    jobs.push(probe(`${summary.id} bundle`, bundle, "js", true));
+    // Loaded the way the page imports a module script: cookies only on the
+    // same origin. The desktop app's page is on another origin than its
+    // server, where asking for cookies made the probe fail on its own.
+    jobs.push(probe(`${summary.id} bundle`, bundle, "js", true, "same-origin"));
     if (summary.frontendIsolation !== "page") {
       jobs.push(
         probe(

@@ -72,6 +72,7 @@
 - Desktop app linked to a server: File Manager and other plugins connected straight to hosts set to connect from the server, and status checks showed hosts only the server can reach as offline
 - Desktop app linked to a server: a plugin starting in the app, like after switching to the full build, no longer resets every host's own settings for that plugin on the server to the plugin's defaults
 - Desktop app: linking and sync never finished when the server is only reachable through a SOCKS proxy, from the system settings or ALL_PROXY
+- Diagnostics report in the desktop app: plugin files were listed as failing to load when they loaded fine
 
 ## 26.11.3
 
