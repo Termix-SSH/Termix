@@ -98,4 +98,35 @@ describe("SSH DNS resolution", () => {
     );
     expect(() => pickSshAddress([])).toThrow();
   });
+
+  it("follows the host's IP family choice (#2040)", () => {
+    const both = [
+      { address: "203.0.113.9", family: 4 },
+      { address: "2001:db8::9", family: 6 },
+    ];
+    expect(pickSshAddress(both, "prefer-ipv6")).toBe("2001:db8::9");
+    expect(pickSshAddress(both, "ipv6")).toBe("2001:db8::9");
+    expect(pickSshAddress(both, "ipv4")).toBe("203.0.113.9");
+    const v4Only = [{ address: "203.0.113.9", family: 4 }];
+    expect(pickSshAddress(v4Only, "prefer-ipv6")).toBe("203.0.113.9");
+    expect(() => pickSshAddress(v4Only, "ipv6")).toThrow("No address found");
+    expect(() =>
+      pickSshAddress([{ address: "2001:db8::9", family: 6 }], "ipv4"),
+    ).toThrow("No address found");
+  });
+
+  it("passes the family through when resolving a config", async () => {
+    const lookup = vi.fn().mockResolvedValue([
+      { address: "203.0.113.9", family: 4 },
+      { address: "2001:db8::9", family: 6 },
+    ]);
+    const config = await resolveSshConnectConfigHost(
+      { host: "dual.example.com" },
+      lookup as never,
+      [],
+      async () => {},
+      "ipv6",
+    );
+    expect(config.host).toBe("2001:db8::9");
+  });
 });

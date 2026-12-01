@@ -6,9 +6,19 @@
  * terminal's, so they are core's and have a column of their own.
  */
 
-import type { HostSshOptions } from "@termix-ssh/plugin-sdk/backend";
+import type {
+  HostIpFamily,
+  HostSshOptions,
+} from "@termix-ssh/plugin-sdk/backend";
 
-export type { HostSshOptions };
+export type { HostIpFamily, HostSshOptions };
+
+const IP_FAMILIES: readonly HostIpFamily[] = [
+  "ipv4",
+  "ipv6",
+  "prefer-ipv4",
+  "prefer-ipv6",
+];
 
 export const SSH_OPTION_KEYS = [
   "keepaliveInterval",
@@ -18,6 +28,7 @@ export const SSH_OPTION_KEYS = [
   "agentIdentity",
   "agentForwarding",
   "environmentVariables",
+  "ipFamily",
 ] as const satisfies readonly (keyof HostSshOptions)[];
 
 function asObject(value: unknown): Record<string, unknown> | null {
@@ -83,6 +94,9 @@ export function parseSshOptions(value: unknown): HostSshOptions {
         key: String(entry.key ?? ""),
         value: String(entry.value ?? ""),
       }));
+  }
+  if (IP_FAMILIES.includes(source.ipFamily as HostIpFamily)) {
+    options.ipFamily = source.ipFamily as HostIpFamily;
   }
   return options;
 }

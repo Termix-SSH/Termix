@@ -17,7 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode, Ref } from "react";
 import type { PluginManifest } from "./manifest.js";
 import type { HostSshOptions } from "./ssh-options.js";
-export type { HostSshOptions } from "./ssh-options.js";
+export type { HostSshOptions, HostIpFamily } from "./ssh-options.js";
 
 export type Disposer = () => void;
 

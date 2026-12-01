@@ -1,5 +1,6 @@
 import dns from "dns/promises";
 import net from "net";
+import type { HostIpFamily } from "./ssh-options.js";
 
 const SSH_DNS_RETRY_DELAYS_MS = [250, 750, 1500];
 
@@ -27,13 +28,24 @@ export function shouldResolveBeforeSshConnect(host: string): boolean {
 
 type LookupResult = { address: string; family: number };
 
-// Prefer IPv4: ssh2 gets one address and has no fallback, and a name that
-// also has an AAAA record often points at a v6 address sshd is not bound to.
-export function pickSshAddress(result: LookupResult | LookupResult[]): string {
+function noAddress(): Error {
+  return Object.assign(new Error("No address found"), { code: "ENOTFOUND" });
+}
+
+// Prefer IPv4 by default: ssh2 gets one address and has no fallback, and a
+// name that also has an AAAA record often points at a v6 address sshd is not
+// bound to. A host can pick another order or one family only.
+export function pickSshAddress(
+  result: LookupResult | LookupResult[],
+  family: HostIpFamily = "prefer-ipv4",
+): string {
   const list = Array.isArray(result) ? result : [result];
-  if (list.length === 0)
-    throw Object.assign(new Error("No address found"), { code: "ENOTFOUND" });
-  return (list.find((entry) => entry.family === 4) ?? list[0]).address;
+  if (list.length === 0) throw noAddress();
+  const want = family === "ipv6" || family === "prefer-ipv6" ? 6 : 4;
+  const match = list.find((entry) => entry.family === want);
+  if (match) return match.address;
+  if (family === "ipv4" || family === "ipv6") throw noAddress();
+  return list[0].address;
 }
 
 export async function resolveHostForSshConnect(
@@ -41,6 +53,7 @@ export async function resolveHostForSshConnect(
   lookup: Lookup = dns.lookup,
   retryDelaysMs = SSH_DNS_RETRY_DELAYS_MS,
   wait: Sleep = sleep,
+  family?: HostIpFamily,
 ): Promise<{ host: string; resolvedAddress?: string; attempts: number }> {
   const normalized = host.replace(/^\[|\]$/g, "").trim();
   if (!shouldResolveBeforeSshConnect(normalized)) {
@@ -49,7 +62,10 @@ export async function resolveHostForSshConnect(
 
   for (let attempt = 0; ; attempt += 1) {
     try {
-      const address = pickSshAddress(await lookup(normalized, { all: true }));
+      const address = pickSshAddress(
+        await lookup(normalized, { all: true }),
+        family,
+      );
       return {
         host: address,
         resolvedAddress: address,
@@ -71,6 +87,7 @@ export async function resolveSshConnectConfigHost<
   lookup: Lookup = dns.lookup,
   retryDelaysMs = SSH_DNS_RETRY_DELAYS_MS,
   wait: Sleep = sleep,
+  family?: HostIpFamily,
 ): Promise<
   T & { host?: unknown; resolvedHost?: string; originalHost?: string }
 > {
@@ -82,6 +99,7 @@ export async function resolveSshConnectConfigHost<
     lookup,
     retryDelaysMs,
     wait,
+    family,
   );
   if (!resolution.resolvedAddress) return config;
 
