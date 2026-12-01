@@ -18,6 +18,7 @@
 - Desktop app: an update that fails its signature check links to its release page instead of only saying the check failed
 - Signing in to the mobile app through an identity provider needs the newest mobile app
 - After a server restart, a sign in that was waiting for its second factor starts over
+- Docker with every capability dropped: plugins need CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID and KILL in cap_add. The compose file and install docs list them
 
 ### Fixed
 
