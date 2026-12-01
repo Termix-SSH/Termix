@@ -30,6 +30,7 @@
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
 - Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
+- Importing hosts merged hosts with the same address, port and user that sit behind different jump hosts
 - Importing an SSH config kept the quotes around a quoted HostName
 - Desktop app linked to a server: plugin updates from the server are checked more closely before they are installed
 - Desktop app linked to a server: plugins signed with the current Termix keys were switched off after each update and had to be turned on by hand
