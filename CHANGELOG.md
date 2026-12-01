@@ -20,7 +20,7 @@
 
 ### Fixed
 
-- Finished and cancelled plugin streams could keep memory allocated
+- Finished plugin streams and disconnected HTTP responses could keep memory allocated
 - An active desktop display connection could be stopped as idle
 - A failed background call could leave an unhandled rejection in a plugin process
 - Repeated plugin process failures could turn off the active layout
