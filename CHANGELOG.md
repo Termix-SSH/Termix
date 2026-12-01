@@ -10,6 +10,7 @@
 - Plugins can save big files straight from the server, so the save dialog shows at once and the file never has to fit in memory first
 - Termix also warns about a login proxy that answers plugin files with its own sign in page, not only one that redirects or refuses them
 - Desktop app linked to a server: a plugin the server runs can be turned off on this desktop only, from the Plugins tab. Sync leaves it off until you turn it back on
+- Docker image: a termix-health command for compose healthchecks, since the image has no curl or wget
 
 ### Changed
 

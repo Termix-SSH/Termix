@@ -179,12 +179,14 @@ VOLUME ["/app/data"]
 
 EXPOSE ${PORT}
 
-# Node is already in the image, so no curl or wget is needed.
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD ["node", "-e", "fetch('http://127.0.0.1:30001/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
-
 COPY docker/entrypoint.sh /entrypoint.sh
 COPY docker/termix-recover.sh /usr/local/bin/termix-recover
-RUN chmod +x /entrypoint.sh /usr/local/bin/termix-recover
+COPY docker/termix-health.js /usr/local/bin/termix-health
+RUN chmod +x /entrypoint.sh /usr/local/bin/termix-recover /usr/local/bin/termix-health
+
+# Node is already in the image, so no curl or wget is needed. Compose files
+# can use the same check: test: ["CMD", "termix-health"]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD ["termix-health"]
 
 CMD ["/entrypoint.sh"]
