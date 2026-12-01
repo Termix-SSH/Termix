@@ -25,7 +25,9 @@ export interface SSHConnectionPoolOptions {
 }
 
 const DEFAULT_MAX_CONNECTIONS_PER_HOST = 3;
-const DEFAULT_MAX_CHANNELS_PER_CONNECTION = 8;
+// sshd allows 10 sessions per connection by default and one caller may open
+// two (exec plus sftp), so stay well under it.
+const DEFAULT_MAX_CHANNELS_PER_CONNECTION = 4;
 const DEFAULT_MAX_WAIT_MS = 30_000;
 const IDLE_MAX_AGE_MS = 10 * 60 * 1000;
 const CLEANUP_INTERVAL_MS = 2 * 60 * 1000;

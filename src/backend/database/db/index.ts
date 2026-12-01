@@ -18,7 +18,7 @@ import {
 import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
 import { saveSnapshot } from "./snapshot-save.js";
 import {
-  terminateSnapshotWorker,
+  retireSnapshotWorker,
   writeSnapshotInWorker,
 } from "./snapshot-worker.js";
 import { migrateAuditRetention } from "../../utils/audit-retention-migration.js";
@@ -2256,7 +2256,7 @@ export { initializeDatabase };
  * while plugins were still stopping.
  */
 export function closeDatabase(): void {
-  void terminateSnapshotWorker();
+  retireSnapshotWorker();
 
   try {
     if (sqlite) {

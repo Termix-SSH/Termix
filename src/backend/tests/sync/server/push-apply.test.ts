@@ -78,7 +78,9 @@ vi.mock("../../../sync/server/feed.js", () => ({
   notifyListeners: () => {
     state.notified++;
   },
-  markUserChanged: (userId: string) => {
+}));
+vi.mock("../../../sync/server/sharing.js", () => ({
+  markWrittenBy: async (userId: string) => {
     state.changedUsers.push(userId);
   },
 }));

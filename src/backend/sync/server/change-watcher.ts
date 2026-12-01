@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
-import { markChanged, markUserChanged } from "./feed.js";
+import { markChanged } from "./feed.js";
+import { forgetSharing, markWrittenBy } from "./sharing.js";
 import { notifyLocalWrite } from "./write-listeners.js";
 
 const READS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -39,10 +40,9 @@ export function isGlobalChangePath(path: string): boolean {
  * Any successful write may change what a linked desktop should have, so it
  * nudges the change feed. Sync's own pushes reconcile themselves.
  *
- * Single-user writes mark only the affected user(s) dirty so one user's
- * activity does not trigger full-table decrypt/diff for every online user.
- * Cross-user, shared, RBAC/admin, and unauthenticated writes fall back to
- * a global markChanged().
+ * A write by a user who shares nothing marks only that user dirty, so one
+ * user's activity does not reconcile every online user. Shared data, RBAC,
+ * admin and unauthenticated writes wake everyone.
  */
 export function syncChangeWatcher(
   req: Request,
@@ -55,11 +55,12 @@ export function syncChangeWatcher(
       if (res.statusCode >= 400) return;
       const userId = authReq.userId;
       if (!userId || isGlobalChangePath(req.path)) {
+        forgetSharing();
         markChanged();
       } else {
-        markUserChanged(userId);
+        void markWrittenBy(userId);
         if (authReq.actingAdminUserId && authReq.actingAdminUserId !== userId) {
-          markUserChanged(authReq.actingAdminUserId);
+          void markWrittenBy(authReq.actingAdminUserId);
         }
       }
       notifyLocalWrite();

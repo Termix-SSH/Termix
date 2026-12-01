@@ -187,6 +187,7 @@ let nextJobId = 1;
 const pendingJobs = new Map<number, PendingJob>();
 
 let idleTimeoutMs = DEFAULT_IDLE_TIMEOUT_MS;
+let retiring = false;
 const defaultWorkerFactory: WorkerFactory = (script) =>
   new Worker(script, { eval: true });
 let workerFactory: WorkerFactory = defaultWorkerFactory;
@@ -227,6 +228,7 @@ function detachWorker(target: Worker, reason: Error): void {
 }
 
 function ensureWorker(): Worker {
+  retiring = false;
   if (activeWorker) return activeWorker;
 
   let created: Worker;
@@ -255,7 +257,8 @@ function ensureWorker(): Worker {
     }
 
     if (pendingJobs.size === 0) {
-      scheduleIdleShutdown();
+      if (retiring) void terminateSnapshotWorker();
+      else scheduleIdleShutdown();
     }
   });
 
@@ -441,8 +444,21 @@ export async function writeSnapshotInWorker(
   }
 }
 
+/**
+ * Stops the worker once the writes it already holds are on disk. They own
+ * their data, so they finish even after the database is closed.
+ */
+export function retireSnapshotWorker(): void {
+  if (pendingJobs.size === 0) {
+    void terminateSnapshotWorker();
+    return;
+  }
+  retiring = true;
+}
+
 /** Terminates the idle or active snapshot worker. Safe to call repeatedly. */
 export async function terminateSnapshotWorker(): Promise<void> {
+  retiring = false;
   clearIdleTimer();
   const current = activeWorker;
   activeWorker = null;

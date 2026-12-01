@@ -44,6 +44,7 @@ const { DatabaseFileEncryption } =
   await import("../../../utils/database-file-encryption.js");
 const {
   configureSnapshotWorkerForTest,
+  retireSnapshotWorker,
   terminateSnapshotWorker,
   writeSnapshotInWorker,
 } = await import("../../../database/db/snapshot-worker.js");
@@ -308,5 +309,21 @@ describe("snapshot-worker", () => {
 
     expect(fs.readFileSync(first, "utf8")).toBe("first-save");
     expect(fs.readFileSync(second, "utf8")).toBe("second-save");
+  });
+
+  it("finishes a save already in the worker when the database closes", async () => {
+    const target = file("closing.sqlite");
+    const saving = writeSnapshotInWorker({
+      targetPath: target,
+      buffer: Buffer.from("last-save"),
+      encrypted: false,
+      reserialize: () => {
+        throw new Error("database is closed");
+      },
+    });
+    retireSnapshotWorker();
+    await saving;
+    expect(fs.readFileSync(target, "utf8")).toBe("last-save");
+    expect(loggerMocks.warn).not.toHaveBeenCalled();
   });
 });

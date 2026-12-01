@@ -6,6 +6,8 @@ const state = vi.hoisted(() => ({
   globalMarks: 0,
   userMarks: [] as string[],
   localWrites: 0,
+  forgets: 0,
+  shared: new Set<string>(),
 }));
 
 vi.mock("../../../sync/server/feed.js", () => ({
@@ -14,6 +16,16 @@ vi.mock("../../../sync/server/feed.js", () => ({
   },
   markUserChanged: (userId: string) => {
     state.userMarks.push(userId);
+  },
+}));
+
+vi.mock("../../../sync/server/sharing.js", () => ({
+  forgetSharing: () => {
+    state.forgets++;
+  },
+  markWrittenBy: async (userId: string) => {
+    if (state.shared.has(userId)) state.globalMarks++;
+    else state.userMarks.push(userId);
   },
 }));
 
@@ -58,6 +70,8 @@ beforeEach(() => {
   state.globalMarks = 0;
   state.userMarks = [];
   state.localWrites = 0;
+  state.forgets = 0;
+  state.shared = new Set();
 });
 
 describe("syncChangeWatcher", () => {
@@ -78,6 +92,18 @@ describe("syncChangeWatcher", () => {
     expect(state.userMarks).toEqual(["user-target", "user-admin"]);
     expect(state.globalMarks).toBe(0);
     expect(state.localWrites).toBe(1);
+  });
+
+  it("wakes everyone when the writer shares a host with others", () => {
+    state.shared.add("owner");
+    runWatcher({ method: "PUT", path: "/host/db/host/7", userId: "owner" });
+    expect(state.globalMarks).toBe(1);
+    expect(state.userMarks).toEqual([]);
+  });
+
+  it("forgets cached share answers after a share or role change", () => {
+    runWatcher({ method: "POST", path: "/rbac/roles/1", userId: "user-a" });
+    expect(state.forgets).toBe(1);
   });
 
   it("falls back to global markChanged when req.userId is absent", () => {
