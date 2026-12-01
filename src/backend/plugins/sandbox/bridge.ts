@@ -2146,12 +2146,13 @@ export class PluginBridge {
       }
       await ended;
       // completeRedirectLogin already answered on the live response.
-      if (live.handedOff) return;
+      if (live.handedOff || res.destroyed || res.writableEnded) return;
       if (!headSent && !res.headersSent) res.status(204);
       res.end();
     } catch (error) {
       port.destroy();
       bodyPort?.destroy();
+      if (res.destroyed) return;
       if (res.headersSent) {
         if (!res.writableEnded) res.end();
       } else next(error);

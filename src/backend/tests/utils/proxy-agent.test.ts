@@ -80,8 +80,8 @@ describe("fetchWithProxy", () => {
   });
 
   it("prefers explicit environment proxy over Electron IPC", async () => {
-    process.env.HTTPS_PROXY = "http://127.0.0.1:8888";
     delete process.env.https_proxy;
+    process.env.HTTPS_PROXY = "http://127.0.0.1:8888";
     ipcMock.available = true;
 
     expect(await resolveProxyUrl("https://termix.example/sync/v2/info")).toBe(
