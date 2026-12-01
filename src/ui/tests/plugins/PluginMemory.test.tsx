@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { PluginMemoryCell, PluginMemorySummary } from "@/plugins/PluginMemory";
 import { formatMb } from "@/plugins/plugin-memory";
 import type { PluginProcessReport } from "@/api/plugins-api";
+import en from "@/locales/en.json";
 
 const report = (low: boolean): PluginProcessReport => ({
   core: { rssMb: 250 },
@@ -33,6 +34,25 @@ describe("plugin memory", () => {
     expect(screen.queryByText("plugins.manager.memory.lowTitle")).toBeNull();
     rerender(<PluginMemorySummary report={report(true)} />);
     expect(screen.getByText("plugins.manager.memory.lowTitle")).toBeTruthy();
+  });
+
+  it("labels plugin RSS as separate from a container's total", () => {
+    const { rerender } = render(<PluginMemorySummary report={report(false)} />);
+    expect(screen.getByTestId("plugin-memory").textContent).toBe(
+      "plugins.manager.memory.summaryContainer",
+    );
+    // The subtotal stays, valid too when the total falls back to summed RSS.
+    expect(en.plugins.manager.memory.summaryContainer).toContain(
+      "plugin RSS {{plugins}}",
+    );
+    rerender(
+      <PluginMemorySummary
+        report={{ ...report(false), limitSource: "system" }}
+      />,
+    );
+    expect(screen.getByTestId("plugin-memory").textContent).toBe(
+      "plugins.manager.memory.summary",
+    );
   });
 
   it("shows MB for running plugins and idle for stopped ones", () => {

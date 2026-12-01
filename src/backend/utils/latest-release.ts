@@ -1,6 +1,6 @@
 import semver from "semver";
 import { databaseLogger } from "./logger.js";
-import { getProxyAgent } from "./proxy-agent.js";
+import { resolveProxyAgent } from "./proxy-agent.js";
 import type {
   CacheEntry,
   GitHubAPIResponse,
@@ -90,7 +90,7 @@ export async function fetchGitHubAPI<T>(
         "User-Agent": "TermixUpdateChecker/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
       },
-      dispatcher: getProxyAgent(url),
+      dispatcher: await resolveProxyAgent(url),
     });
 
     if (!response.ok) {

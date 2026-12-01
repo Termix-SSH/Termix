@@ -61,6 +61,31 @@ async function buildBrowserBundle(entry, outfile, outDir) {
       staticUrlImports({ outDir }),
     ],
   });
+  fillMissingSources(`${outfile}.map`);
+}
+
+/**
+ * A dependency that ships a source map without its sources leaves holes in
+ * ours. DevTools then fetches each one from a path like
+ * /plugin-assets/node_modules/..., which the plugin frame's CSP refuses, so
+ * the console fills with errors. Empty text there stops the fetch.
+ */
+export function fillMissingSources(mapFile) {
+  if (!fs.existsSync(mapFile)) return;
+  const map = JSON.parse(fs.readFileSync(mapFile, "utf8"));
+  if (!Array.isArray(map.sources)) return;
+  const content = map.sources.map((_, index) => {
+    const text = map.sourcesContent?.[index];
+    return typeof text === "string" ? text : "";
+  });
+  if (
+    Array.isArray(map.sourcesContent) &&
+    content.every((text, index) => text === map.sourcesContent[index])
+  ) {
+    return;
+  }
+  map.sourcesContent = content;
+  fs.writeFileSync(mapFile, JSON.stringify(map));
 }
 
 /**

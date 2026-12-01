@@ -17,10 +17,11 @@ COPY packages/plugin-sdk/package.json ./packages/plugin-sdk/package.json
 COPY .npmrc ./
 COPY vendor ./vendor
 
-COPY scripts/patch-ssh2-agent.cjs ./scripts/
+COPY scripts/patch-ssh2-agent.cjs scripts/patch-ssh2-sk.cjs ./scripts/
 
 RUN npm ci --ignore-scripts && \
     node scripts/patch-ssh2-agent.cjs && \
+    node scripts/patch-ssh2-sk.cjs && \
     npm cache clean --force
 
 # Stage 2: Build frontend
@@ -95,17 +96,17 @@ COPY packages/plugin-sdk/package.json ./packages/plugin-sdk/package.json
 COPY .npmrc ./
 COPY vendor ./vendor
 
-COPY scripts/patch-ssh2-agent.cjs ./scripts/
+COPY scripts/patch-ssh2-agent.cjs scripts/patch-ssh2-sk.cjs ./scripts/
 
 # ssh2's native crypto crashes Node 24 and later when a cipher is freed, so ssh2 uses
 # OpenSSL instead (chacha20-poly1305 is then left out).
 RUN npm ci --omit=dev --ignore-scripts && \
     node scripts/patch-ssh2-agent.cjs && \
+    node scripts/patch-ssh2-sk.cjs && \
     rm -rf node_modules/better-sqlite3/prebuilds && \
     npm run build-release --prefix node_modules/better-sqlite3 && \
     test -f node_modules/better-sqlite3/build/Release/better_sqlite3.node && \
     rm -rf node_modules/better-sqlite3/build/Release/obj.target node_modules/better-sqlite3/build/Release/.deps && \
-    npm rebuild bcryptjs && \
     rm -rf node_modules/ssh2/lib/protocol/crypto/build && \
     npm cache clean --force
 

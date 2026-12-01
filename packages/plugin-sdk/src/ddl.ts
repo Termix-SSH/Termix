@@ -559,6 +559,44 @@ export function findUnownedTableWrites(
       return -1;
     };
 
+    // Refused functions are refused in every statement, DDL defaults and
+    // index expressions included, since those run them too.
+    const checkRefusedFunctions = () => {
+      let sawSetval = false;
+      for (let at = 0; at < tokens.length; at++) {
+        const token = tokens[at];
+        if (
+          (token.kind === "word" || token.kind === "quoted") &&
+          tokens[at + 1]?.value === "("
+        ) {
+          const fnName = token.value.toUpperCase();
+          if (REFUSED_FUNCTIONS.has(fnName)) {
+            problems.push(
+              `${token.value}() is not allowed in a plugin migration`,
+            );
+          }
+          if (fnName === "SETVAL") {
+            sawSetval = true;
+          }
+        }
+      }
+      // setval can break a core table's ids, so only the plugin's own.
+      let matchedSetval = 0;
+      for (const match of statement.matchAll(
+        /(?:["`[]?setval["`\]]?)\s*(?:\/\*[\s\S]*?\*\/\s*)*\(\s*([^,]*)/gi,
+      )) {
+        matchedSetval++;
+        const target = /'([^']*)'/.exec(match[1])?.[1];
+        if (!target || !target.startsWith(prefix)) {
+          problems.push("setval() may only target this plugin's own sequences");
+        }
+      }
+      if (sawSetval && matchedSetval === 0) {
+        problems.push("setval() may only target this plugin's own sequences");
+      }
+    };
+    checkRefusedFunctions();
+
     const first = upper(0);
     if (REFUSED_STATEMENTS.has(first)) {
       problems.push(`${first} is not allowed in a plugin migration`);
@@ -705,20 +743,6 @@ export function findUnownedTableWrites(
       if (find("INTO") > 0) {
         problems.push("SELECT INTO is not allowed in a plugin migration");
         continue;
-      }
-      for (let at = 0; at < tokens.length; at++) {
-        if (REFUSED_FUNCTIONS.has(upper(at)) && tokens[at + 1]?.value === "(") {
-          problems.push(
-            `${tokens[at].value}() is not allowed in a plugin migration`,
-          );
-        }
-      }
-      // setval can break a core table's ids, so only the plugin's own.
-      for (const match of statement.matchAll(/setval\s*\(\s*([^,]*)/gi)) {
-        const target = /'([^']*)'/.exec(match[1])?.[1];
-        if (!target || !target.startsWith(prefix)) {
-          problems.push("setval() may only target this plugin's own sequences");
-        }
       }
       continue;
     }

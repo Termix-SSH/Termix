@@ -42,7 +42,9 @@ import {
   checkUserInvite,
 } from "@/main-axios";
 import {
+  canOpenLogFolder,
   getEmbeddedServerFailure,
+  openLogFolder,
   type EmbeddedServerFailure,
 } from "@/lib/embedded-server-status";
 import {
@@ -1226,7 +1228,9 @@ export function Auth({ onLogin }: AuthProps) {
           : t("messages.embeddedServerPortInUseUnknownPort")
         : embeddedServerFailure.reason === "old-database"
           ? t("messages.embeddedServerOldDatabase")
-          : t("messages.embeddedServerCrashed");
+          : embeddedServerFailure.reason === "native-module"
+            ? t("messages.embeddedServerNativeModule")
+            : t("messages.embeddedServerCrashed");
 
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-background p-6">
@@ -1237,6 +1241,25 @@ export function Auth({ onLogin }: AuthProps) {
             </p>
             <p className="text-sm text-muted-foreground">{detail}</p>
           </div>
+          {embeddedServerFailure.lines.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <p className="text-xs text-muted-foreground">
+                {t("messages.embeddedServerLastLines")}
+              </p>
+              <pre className="max-h-48 overflow-auto border border-border bg-background p-2 text-xs whitespace-pre-wrap break-all select-text">
+                {embeddedServerFailure.lines.join("\n")}
+              </pre>
+            </div>
+          )}
+          {canOpenLogFolder() && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void openLogFolder()}
+            >
+              {t("messages.embeddedServerOpenLogFolder")}
+            </Button>
+          )}
           <LanguageRow
             label={t("common.language")}
             value={language}
