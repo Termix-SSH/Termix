@@ -93,10 +93,9 @@ describe("proxy sign in (#1957)", () => {
     expect(fake.win.close).not.toHaveBeenCalled();
     fake.win.webContents.emit("did-finish-load");
     await expect(result).resolves.toEqual({ cookie: "authelia_session=abc" });
-    expect(fake.ses.fetch).toHaveBeenCalledWith(
-      "https://t.example/sync/v2/info",
-      { redirect: "manual" },
-    );
+    expect(fake.ses.fetch).toHaveBeenCalledWith("https://t.example/health", {
+      redirect: "manual",
+    });
     expect(fake.ses.clearStorageData).toHaveBeenCalled();
   });
 

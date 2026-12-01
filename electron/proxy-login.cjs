@@ -39,7 +39,7 @@ function cookieHeader(cookies) {
 /** True once Termix itself answers, not the proxy's login page. */
 async function reachesTermix(ses, base) {
   try {
-    const response = await ses.fetch(`${base}/sync/v2/info`, {
+    const response = await ses.fetch(`${base}/health`, {
       redirect: "manual",
     });
     const type = response.headers.get("content-type") || "";
