@@ -1,4 +1,4 @@
-import type { RequestHandler, Router } from "express";
+import type { Request, RequestHandler, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import {
   API_KEY_SCOPES,
@@ -177,6 +177,14 @@ export function registerUserApiKeyRoutes(
    *                   type: string
    *                   enum: [read, operations:read, operations:run, full]
    *                 description: What the key may do. read only allows GET and HEAD requests, the operations scopes allow actions, full has no limits. Left out or null means read.
+   *               hostIds:
+   *                 type: array
+   *                 items:
+   *                   type: integer
+   *                 description: Hosts the key may act on. Left out means every host its user can reach. Only for keys limited to actions.
+   *               autoApprove:
+   *                 type: boolean
+   *                 description: Run what approval rules would hold for a person. Refusals still apply. Only for keys limited to actions.
    *     responses:
    *       201:
    *         description: API key created. Contains the full token (shown only once).
@@ -189,9 +197,13 @@ export function registerUserApiKeyRoutes(
    *       500:
    *         description: Failed to create API key.
    */
-  router.post("/api-keys", requireAdmin, async (req, res) => {
+  async function createKey(req: Request, res: Response, self: boolean) {
     try {
-      const { name, userId: targetUserId, expiresAt, scopes } = req.body;
+      const { name, expiresAt, scopes } = req.body;
+      const { hostIds, autoApprove } = req.body;
+      const targetUserId: unknown = self
+        ? (req as AuthenticatedRequest).userId
+        : req.body.userId;
       const apiKeyRepository = createCurrentApiKeyRepository();
       const userRepository = createCurrentUserRepository();
 
@@ -247,6 +259,30 @@ export function registerUserApiKeyRoutes(
         }
       }
 
+      // Only the gate checks these, so they go on keys that reach nothing else.
+      const limited = hostIds != null || autoApprove === true;
+      const actionsOnly =
+        scopesValue !== null &&
+        scopesValue.every((scope) => scope.startsWith("operations:"));
+      // Plugin pages may ask for this route, so it only makes action keys.
+      if (self && (scopes == null || !actionsOnly)) {
+        return res
+          .status(400)
+          .json({ error: "Only keys limited to actions can be made here" });
+      }
+      if (limited && !actionsOnly) {
+        return res.status(400).json({
+          error: "hostIds and autoApprove need a key limited to actions",
+        });
+      }
+      if (
+        hostIds != null &&
+        !(Array.isArray(hostIds) && hostIds.every(Number.isInteger))
+      ) {
+        return res.status(400).json({ error: "hostIds must be host ids" });
+      }
+      const hostIdsValue: number[] | null = hostIds ?? null;
+
       const rawToken = "tmx_" + crypto.randomBytes(32).toString("hex");
       const tokenPrefix = rawToken.substring(0, 12);
       const tokenHash = await bcrypt.hash(rawToken, 10);
@@ -264,6 +300,8 @@ export function registerUserApiKeyRoutes(
         lastUsedAt: null,
         isActive: true,
         scopes: scopesValue ? JSON.stringify(scopesValue) : null,
+        hostIds: hostIdsValue ? JSON.stringify(hostIdsValue) : null,
+        autoApprove: autoApprove === true,
       });
 
       const actorId = (req as AuthenticatedRequest).userId;
@@ -282,6 +320,8 @@ export function registerUserApiKeyRoutes(
           targetUserId,
           targetUsername: targetUser.username,
           scopes: scopesValue,
+          hostIds: hostIdsValue,
+          autoApprove: autoApprove === true,
         }),
         ipAddress,
         userAgent,
@@ -297,13 +337,71 @@ export function registerUserApiKeyRoutes(
         createdAt: now,
         expiresAt: expiresAtValue,
         scopes: scopesValue,
+        hostIds: hostIdsValue,
+        autoApprove: autoApprove === true,
         token: rawToken,
       });
     } catch (err) {
       authLogger.error("Failed to create API key", err);
       return res.status(500).json({ error: "Failed to create API key" });
     }
-  });
+  }
+
+  router.post("/api-keys", requireAdmin, (req, res) =>
+    createKey(req, res, false),
+  );
+
+  /**
+   * @openapi
+   * /users/api-keys/mine:
+   *   post:
+   *     summary: Create an action key for yourself (admin only)
+   *     description: Makes a key for the signed in admin that can only use actions (operations scopes), optionally held to some hosts. Plugin pages may call this after a click. The full token is returned only once.
+   *     tags:
+   *       - API Keys
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required:
+   *               - name
+   *               - scopes
+   *             properties:
+   *               name:
+   *                 type: string
+   *               expiresAt:
+   *                 type: string
+   *                 format: date-time
+   *                 nullable: true
+   *                 description: When the key stops working. Left out means 90 days from now, null means never.
+   *               scopes:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *                   enum: [operations:read, operations:run]
+   *               hostIds:
+   *                 type: array
+   *                 items:
+   *                   type: integer
+   *                 description: Hosts the key may act on. Left out means every host you can reach.
+   *               autoApprove:
+   *                 type: boolean
+   *                 description: Run what approval rules would hold for a person. Refusals still apply.
+   *     responses:
+   *       201:
+   *         description: API key created. Contains the full token (shown only once).
+   *       400:
+   *         description: Invalid input, or scopes other than operations.
+   *       403:
+   *         description: Admin access required.
+   *       500:
+   *         description: Failed to create API key.
+   */
+  router.post("/api-keys/mine", requireAdmin, (req, res) =>
+    createKey(req, res, true),
+  );
 
   /**
    * @openapi

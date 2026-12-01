@@ -69,6 +69,7 @@ vi.mock("../../../plugins/permissions.js", async () => {
 vi.mock("../../../plugins/actor.js", () => ({
   getActor: () => h.actor,
   getActorSessionId: () => undefined,
+  getActorTrail: () => ({}),
 }));
 vi.mock("../../../utils/permission-manager.js", () => ({
   PermissionManager: {

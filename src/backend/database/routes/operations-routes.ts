@@ -28,6 +28,10 @@ import {
   readServerSignal,
 } from "../../operations/resources.js";
 import type { ActorOrigin } from "../../plugins/actor.js";
+import {
+  keyGrantAllowsHost,
+  type ApiKeyGrant,
+} from "../../operations/key-scopes.js";
 
 const router = express.Router();
 const authenticateJWT = AuthManager.getInstance().createAuthMiddleware();
@@ -39,6 +43,7 @@ type OperationsRequest = Request & {
   userId: string;
   apiKeyId?: string;
   apiKeyScopes?: string[] | null;
+  apiKeyGrant?: ApiKeyGrant;
   actingAdminUserId?: string;
 };
 
@@ -105,6 +110,21 @@ function hostIdsFrom(value: unknown): number[] | undefined {
     .map(Number)
     .filter((id) => Number.isInteger(id));
   return ids.length > 0 ? ids : undefined;
+}
+
+/** A key held to some hosts only sees and reads those. */
+function keySees(req: OperationsRequest, hostId: number | null): boolean {
+  return hostId === null || keyGrantAllowsHost(req.apiKeyGrant, hostId);
+}
+
+/** The hosts asked for, cut down to what the key may read. */
+function keyHostIds(
+  req: OperationsRequest,
+  asked: number[] | undefined,
+): number[] | undefined {
+  const allowed = req.apiKeyGrant?.hostIds;
+  if (!allowed) return asked;
+  return asked ? asked.filter((id) => allowed.includes(id)) : allowed;
 }
 
 function limitFrom(value: unknown): number | undefined {
@@ -227,7 +247,8 @@ router.get("/catalog/:id", authenticateJWT, async (req, res) => {
  *         description: Runs, newest first.
  */
 router.get("/runs", authenticateJWT, async (req, res) => {
-  const { userId } = req as OperationsRequest;
+  const authReq = req as OperationsRequest;
+  const { userId } = authReq;
   try {
     const viewAll = await permissions.hasPermission(userId, VIEW_ALL_RUNS);
     const hostId = limitFrom(req.query.hostId);
@@ -253,7 +274,9 @@ router.get("/runs", authenticateJWT, async (req, res) => {
       },
       limitFrom(req.query.limit),
     );
-    res.json({ runs: runs.map(publicRun) });
+    res.json({
+      runs: runs.filter((run) => keySees(authReq, run.hostId)).map(publicRun),
+    });
   } catch (error) {
     sendError(res, error, "operations_runs");
   }
@@ -279,12 +302,17 @@ router.get("/runs", authenticateJWT, async (req, res) => {
  *         description: Not found, or not visible to the caller.
  */
 router.get("/runs/:id", authenticateJWT, async (req, res) => {
-  const { userId } = req as OperationsRequest;
+  const authReq = req as OperationsRequest;
+  const { userId } = authReq;
   try {
     const run = await createCurrentOperationRepository().findRun(
       String(req.params.id),
     );
-    if (!run || !(await canSeeRun(run, userId))) {
+    if (
+      !run ||
+      !keySees(authReq, run.hostId) ||
+      !(await canSeeRun(run, userId))
+    ) {
       res.status(404).json({ error: "Run not found" });
       return;
     }
@@ -315,8 +343,18 @@ router.get("/runs/:id", authenticateJWT, async (req, res) => {
  *         description: Not found, or not visible to the caller.
  */
 router.post("/runs/:id/cancel", authenticateJWT, async (req, res) => {
-  const { userId } = req as OperationsRequest;
+  const authReq = req as OperationsRequest;
+  const { userId } = authReq;
   try {
+    if (authReq.apiKeyGrant?.hostIds) {
+      const run = await createCurrentOperationRepository().findRun(
+        String(req.params.id),
+      );
+      if (!run || !keySees(authReq, run.hostId)) {
+        res.status(404).json({ error: "Run not found" });
+        return;
+      }
+    }
     const cancelled = await cancelRunAs(String(req.params.id), userId);
     if (cancelled === null) {
       res.status(404).json({ error: "Run not found" });
@@ -357,6 +395,7 @@ router.post("/runs/:id/undo", authenticateJWT, async (req, res) => {
       origin: originOf(authReq),
       confirmed: req.body?.confirmed === true,
       apiKeyScopes: authReq.apiKeyScopes,
+      apiKeyGrant: authReq.apiKeyGrant,
     });
     if (!outcome) {
       res.status(404).json({ error: "Nothing to undo" });
@@ -381,13 +420,18 @@ router.post("/runs/:id/undo", authenticateJWT, async (req, res) => {
  *         description: Waiting approvals.
  */
 router.get("/approvals", authenticateJWT, async (req, res) => {
-  const { userId } = req as OperationsRequest;
+  const authReq = req as OperationsRequest;
+  const { userId } = authReq;
   try {
     const repository = createCurrentOperationRepository();
     const approvals = [];
     for (const approval of await repository.listPendingApprovals()) {
       const run = await repository.findRun(approval.runId);
-      if (run && (await canSeeRun(run, userId))) {
+      if (
+        run &&
+        keySees(authReq, run.hostId) &&
+        (await canSeeRun(run, userId))
+      ) {
         approvals.push({ ...approval, run: publicRun(run) });
       }
     }
@@ -508,7 +552,8 @@ router.get("/events", authenticateJWT, async (req, res) => {
  *         description: Events.
  */
 router.get("/timeline", authenticateJWT, async (req, res) => {
-  const { userId } = req as OperationsRequest;
+  const authReq = req as OperationsRequest;
+  const { userId } = authReq;
   try {
     const rows = await createCurrentOperationRepository().listEvents(
       {
@@ -526,6 +571,7 @@ router.get("/timeline", authenticateJWT, async (req, res) => {
         if (viewAll) events.push(row);
         continue;
       }
+      if (!keySees(authReq, row.hostId)) continue;
       let allowed = access.get(row.hostId);
       if (allowed === undefined) {
         allowed = (
@@ -577,7 +623,7 @@ router.get("/signals", authenticateJWT, async (req, res) => {
       typeof req.query.ids === "string" && req.query.ids
         ? new Set(req.query.ids.split(","))
         : null;
-    const hostIds = hostIdsFrom(req.query.hostIds);
+    const hostIds = keyHostIds(authReq, hostIdsFrom(req.query.hostIds));
     const scope = createReadScope();
     const origin = originOf(authReq);
     const wantedSignals = catalog.signals.filter(
@@ -598,6 +644,7 @@ router.get("/signals", authenticateJWT, async (req, res) => {
           result: result as SignalResult | undefined,
         };
       }
+      if (hostIds?.length === 0) return { id: signal.id, hosts: [] };
       return {
         id: signal.id,
         hosts: await readAcrossHosts<SignalResult>({
@@ -656,13 +703,17 @@ router.get("/resources/:id", authenticateJWT, async (req, res) => {
       res.status(404).json({ error: "Resource not found" });
       return;
     }
-    const reads = await readAcrossHosts<ResourceListResult>({
-      userId: authReq.userId,
-      actionId: resource.list,
-      hostIds: hostIdsFrom(req.query.hostIds),
-      refresh: req.query.refresh === "true",
-      origin: originOf(authReq),
-    });
+    const hostIds = keyHostIds(authReq, hostIdsFrom(req.query.hostIds));
+    const reads =
+      hostIds?.length === 0
+        ? []
+        : await readAcrossHosts<ResourceListResult>({
+            userId: authReq.userId,
+            actionId: resource.list,
+            hostIds,
+            refresh: req.query.refresh === "true",
+            origin: originOf(authReq),
+          });
     res.json(flattenResourceRows(reads, resource.key));
   } catch (error) {
     sendError(res, error, "operations_resources");
@@ -734,6 +785,7 @@ router.post("/:id/run", authenticateJWT, async (req, res) => {
         userId: authReq.userId,
         origin: originOf(authReq),
         apiKeyScopes: authReq.apiKeyScopes,
+        apiKeyGrant: authReq.apiKeyGrant,
       }),
     );
   } catch (error) {

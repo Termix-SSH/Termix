@@ -568,6 +568,13 @@
       "when": 1795139248422,
       "tag": "0080_happy_firestar",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1796144124130,
+      "tag": "0081_loving_gorgon",
+      "breakpoints": true
     }
   ]
 }
