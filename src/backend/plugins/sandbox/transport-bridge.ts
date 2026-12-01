@@ -22,6 +22,16 @@ export const EARLY_WRITE_LIMIT = 64 * 1024;
 type AnyFn = (...args: unknown[]) => unknown;
 
 /**
+ * The stream openTransport puts in config.sock. A plugin may drop it without
+ * handing it to ssh2 (a failed lookup, a closed tab); its later error must not
+ * end the plugin process. ssh2 still sees errors through its own listener.
+ */
+export function quietTransportStream<T extends Duplex>(stream: T): T {
+  stream.on("error", () => {});
+  return stream;
+}
+
+/**
  * The env.client an auth provider sees when the real client is in a plugin
  * process. SDK applyCertificateAuth recognises it and leaves the certificate
  * in the config for the plugin's own client.

@@ -27,6 +27,7 @@
 
 ### Fixed
 
+- A plugin that drops the connection core opened for it, like after a failed host name lookup, no longer crashes
 - Disk cards show the whole mount point when it has a space in it
 - Sessions from Opera show as Opera instead of Chrome
 - A new or switched to SSH Terminal tab takes keyboard focus again, without a click

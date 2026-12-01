@@ -28,6 +28,7 @@ import {
   GREETING_LIMIT,
   greetingIndex,
   plainConfig,
+  quietTransportStream,
   refusalFromStandIn,
   standInClient,
 } from "../../../plugins/sandbox/transport-bridge.js";
@@ -735,5 +736,25 @@ describe("remote forwards and handing a channel back", () => {
     await expect(
       child.call("ssh.connect", [2, { sockStream: port.sid }]),
     ).rejects.toMatchObject({ code: "SANDBOX_HANDLE" });
+  });
+});
+
+describe("quietTransportStream", () => {
+  it("keeps a dropped transport's late error from ending the process", () => {
+    const sock = quietTransportStream(new PassThrough());
+    expect(() =>
+      sock.destroy(
+        Object.assign(new Error("getaddrinfo ENOTFOUND nothing.invalid"), {
+          code: "ENOTFOUND",
+        }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("still passes the error to ssh2's own listener", async () => {
+    const sock = quietTransportStream(new PassThrough());
+    const seen = new Promise<Error>((resolve) => sock.once("error", resolve));
+    sock.destroy(new Error("refused"));
+    await expect(seen).resolves.toMatchObject({ message: "refused" });
   });
 });

@@ -24,7 +24,7 @@ import {
 } from "../rpc.js";
 import { stdioTransport, STDIO_FLAG } from "../frames.js";
 import { createChildSocket } from "./socket.js";
-import { joinStream } from "../transport-bridge.js";
+import { joinStream, quietTransportStream } from "../transport-bridge.js";
 import type { AgentRelay } from "../agent-relay.js";
 import { createChildSyncHost } from "./sync-host.js";
 import { streamRequestBody } from "./request-body.js";
@@ -840,7 +840,7 @@ async function sshOpenTransport(
   };
   if (result.sock) {
     (config.sock as { destroy?: () => void } | undefined)?.destroy?.();
-    config.sock = portStream(result.sock);
+    config.sock = quietTransportStream(portStream(result.sock));
   }
   return {
     via: result.via,
