@@ -12,6 +12,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 
 ### Fixed
 
+- `parseDfLines` keeps the whole mount point when it has a space in it
 - `termix-plugin build` fills in sources a dependency's source map left out, so DevTools no longer tries to load them from the server and logs errors
 - Migration checks look at database functions in every statement
 

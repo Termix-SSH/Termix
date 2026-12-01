@@ -57,6 +57,12 @@ describe("parseDfLines", () => {
     expect(rows[1].mount).toBe("/data");
   });
 
+  it("keeps the full mount point when it contains spaces", () => {
+    const output = "/dev/sdb1 vfat 100 50 50 50% /media/user/My Disk\n";
+    const rows = parseDfLines(output);
+    expect(rows[0].mount).toBe("/media/user/My Disk");
+  });
+
   it("filters out pseudo filesystems", () => {
     const output =
       "tmpfs tmpfs 8000 0 8000 0% /dev/shm\n" +
