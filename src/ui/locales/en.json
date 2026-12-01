@@ -1133,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "How the whole app is laid out. Themes and layouts come from plugins.",
+    "installHelp": "How to install layouts and themes",
     "defaultsLabel": "Default for everyone",
     "defaultsHint": "What people see until they choose their own layout or theme.",
     "followDefault": "Use the default",
