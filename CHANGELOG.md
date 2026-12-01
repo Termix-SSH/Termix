@@ -22,6 +22,7 @@
 
 ### Fixed
 
+- Bar rows in toolbars, like CPU, memory and disk under a terminal, keep each percent next to its own bar instead of the next label
 - Finished plugin streams and disconnected HTTP responses could keep memory allocated
 - An active desktop display connection could be stopped as idle
 - A failed background call could leave an unhandled rejection in a plugin process
