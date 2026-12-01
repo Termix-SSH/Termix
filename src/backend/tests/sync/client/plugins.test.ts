@@ -27,6 +27,7 @@ const state = vi.hoisted(() => ({
   syncedOnlyKeys: new Set<string>(),
   grants: [] as string[],
   manifest: vi.fn(),
+  deviceOff: new Set<string>(),
 }));
 
 vi.mock("../../../utils/logger.js", () => ({
@@ -49,6 +50,9 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     grant: async ({ capability }: { capability: string }) =>
       void state.grants.push(capability),
   }),
+}));
+vi.mock("../../../sync/client/device-plugins.js", () => ({
+  isDeviceOffPlugin: async (id: string) => state.deviceOff.has(id),
 }));
 vi.mock("../../../plugins/artifact-manifest.js", () => ({
   readArtifactManifest: state.manifest,
@@ -121,6 +125,7 @@ beforeEach(() => {
   state.loadBundled.mockReset();
   state.syncedOnlyKeys = new Set();
   state.grants = [];
+  state.deviceOff = new Set();
   // The package is the plugin that was asked for, unless a test says not.
   state.manifest.mockReset();
   state.manifest.mockImplementation(() => {
@@ -572,4 +577,19 @@ it("waits for an in-flight local plugin change before applying a remote update",
   await localChange;
   await syncing;
   expect(state.fetch).toHaveBeenCalledOnce();
+});
+
+it("keeps a plugin turned off on this desktop off while the server runs it", async () => {
+  serverHas("1.0.0");
+  state.deviceOff.add("ssh-terminal");
+
+  await mirrorPlugins({} as never);
+  expect(state.enabled.has("ssh-terminal")).toBe(false);
+
+  await mirrorPlugins({} as never);
+  expect(state.enabled.has("ssh-terminal")).toBe(false);
+
+  state.deviceOff.clear();
+  await mirrorPlugins({} as never);
+  expect(state.enabled.has("ssh-terminal")).toBe(true);
 });
