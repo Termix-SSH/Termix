@@ -22,10 +22,28 @@
       "why": "Your own sessions and keys. Revoking other people's stays out."
     },
     {
+      "methods": ["GET", "HEAD"],
+      "path": "^/users/api-keys/mine$",
+      "requiredCapability": "operations:approve",
+      "why": "Your own keys, for a page that hands action keys to AI tools"
+    },
+    {
+      "methods": ["POST"],
+      "path": "^/users/api-keys/mine$",
+      "userAction": true,
+      "requiredCapability": "operations:approve",
+      "why": "An admin making an action key for themselves after a click. The route only makes operations keys"
+    },
+    {
       "methods": ["DELETE"],
       "path": "^/users/api-keys/mine/[\\w-]+$",
       "userAction": true,
-      "requiredCapability": ["users:write", "auth:policy", "auth:provide"],
+      "requiredCapability": [
+        "users:write",
+        "auth:policy",
+        "auth:provide",
+        "operations:approve"
+      ],
       "why": "Revoking keys only right after the user clicked in the frame"
     },
     {

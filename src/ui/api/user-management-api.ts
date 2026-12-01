@@ -163,6 +163,24 @@ export async function getMyApiKeys(): Promise<{ apiKeys: ApiKey[] }> {
   }
 }
 
+/** An action key for the signed in admin. Plugin pages may call it after a click. */
+export async function createMyApiKey(
+  name: string,
+  scopes: string[],
+  options: { expiresAt?: string | null } & ApiKeyGrant = {},
+): Promise<CreatedApiKey> {
+  try {
+    const response = await authApi.post("/users/api-keys/mine", {
+      name,
+      scopes,
+      ...options,
+    });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "create API key");
+  }
+}
+
 export async function revokeMyApiKey(
   keyId: string,
 ): Promise<{ success: boolean }> {

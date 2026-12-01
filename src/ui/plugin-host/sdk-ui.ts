@@ -677,6 +677,7 @@ export {
   adminUpdateUserHost,
   type ApiKey,
   getMyApiKeys,
+  createMyApiKey,
   revokeMyApiKey,
   revokeAllMyApiKeys,
   revokeEveryoneSessions,

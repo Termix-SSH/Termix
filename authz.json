@@ -1104,6 +1104,9 @@
     "POST /users/api-keys": {
       "access": "admin"
     },
+    "POST /users/api-keys/mine": {
+      "access": "admin"
+    },
     "DELETE /users/api-keys/:keyId": {
       "access": "admin",
       "destructive": true

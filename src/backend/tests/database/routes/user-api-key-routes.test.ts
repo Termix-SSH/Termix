@@ -243,6 +243,47 @@ describe("creating keys", () => {
   });
 });
 
+describe("making an action key for yourself", () => {
+  beforeEach(() => {
+    h.caller = "admin";
+    h.sessionId = "s-admin";
+  });
+
+  const createMine = (body: Record<string, unknown>) =>
+    fetch(`${baseUrl}/api-keys/mine`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "claude", ...body }),
+    });
+
+  it("makes an operations key for the caller, never someone else", async () => {
+    const res = await createMine({
+      userId: "alice",
+      scopes: ["operations:run"],
+      hostIds: [3],
+    });
+    expect(res.status).toBe(201);
+    const body = await res.json();
+    expect(body.userId).toBe("admin");
+    expect(body.scopes).toEqual(["operations:run"]);
+    expect(body.hostIds).toEqual([3]);
+  });
+
+  it("refuses keys that reach more than actions", async () => {
+    expect((await createMine({})).status).toBe(400);
+    expect((await createMine({ scopes: ["full"] })).status).toBe(400);
+    expect((await createMine({ scopes: ["read"] })).status).toBe(400);
+    expect(
+      (await createMine({ scopes: ["operations:run", "read"] })).status,
+    ).toBe(400);
+  });
+
+  it("is admin only", async () => {
+    h.caller = "alice";
+    expect((await createMine({ scopes: ["operations:run"] })).status).toBe(403);
+  });
+});
+
 describe("signing everyone out", () => {
   it("is admin only", async () => {
     const res = await fetch(`${baseUrl}/sessions/revoke-everyone`, {

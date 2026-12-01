@@ -8,6 +8,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 
 - `relayed` on `ctx.hosts.probeTargets` entries marks hosts a relay through a linked server may carry. Check them with `ctx.ssh.probe`, which now goes through the relay. Termix 26.12.0
 - `app.downloadFromApi(path, { fileName })` saves a file from one of the plugin's own GET routes. The browser downloads it straight from the server, so the save dialog shows at once and big files never sit in memory. Needs a click in a frame. Termix 26.12.0
+- `createMyApiKey(name, scopes, { hostIds, autoApprove })` in `/ui` makes an action key (operations scopes only) for the signed in admin, optionally held to some hosts. A frame needs `operations:approve` and a click. Termix 26.12.0
 
 ### Fixed
 
