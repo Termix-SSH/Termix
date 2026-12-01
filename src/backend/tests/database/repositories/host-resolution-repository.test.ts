@@ -190,6 +190,7 @@ describe("HostResolutionRepository", () => {
       authType: "password",
       parentHostId: null,
       folder: null,
+      socks5ProxyChain: null,
     });
     await expect(repository.findHostUpdateState(999)).resolves.toBeNull();
     expect(DataCrypto.decryptRecord).not.toHaveBeenCalled();

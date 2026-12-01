@@ -708,6 +708,10 @@ export function createFrameApp(host: FrameAppHost): {
       void host.call("diagnostics.open", options ?? {}).catch(() => {});
     },
 
+    downloadFromApi: async (path, options) => {
+      await host.call("download.url", path, options?.fileName);
+    },
+
     deepLinks: {
       onOpen: (listener) => {
         void host.call("deepLinks.listen", listener).catch(() => {});

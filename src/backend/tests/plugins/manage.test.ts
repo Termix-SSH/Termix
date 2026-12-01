@@ -681,6 +681,30 @@ describe("dependencies", () => {
     expect(db.rows.get("manual")?.state).toBe("disabled");
   });
 
+  it("starts a dependent left blocked once its dependency starts", async () => {
+    createFixturePlugin({ id: "base", root: bundled });
+    createFixturePlugin({
+      id: "addon",
+      root: bundled,
+      manifestOverrides: { dependencies: { base: "^1.0.0" } },
+    });
+    const loader = await boot();
+    await manage.setPluginState("base", false);
+    // What boot leaves when the dependency is not running yet, like on a
+    // linked desktop before sync turns it on.
+    const addon = loader.get("addon")!;
+    addon.state = "blocked";
+    addon.lastError = 'requires plugin "base", which is not enabled';
+    db.rows.get("addon")!.state = "blocked";
+
+    await manage.setPluginState("base", true);
+    expect(loader.get("addon")?.state).toBe("active");
+    expect(db.rows.get("addon")).toMatchObject({
+      state: "enabled",
+      lastError: null,
+    });
+  });
+
   it("refuses to uninstall a plugin a running one depends on", async () => {
     createFixturePlugin({ id: "base", root: bundled });
     createFixturePlugin({

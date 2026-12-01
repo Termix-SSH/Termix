@@ -69,6 +69,19 @@ export function desktopMetaCsp(hash: ScriptHash | null): string {
   return joinPolicy(appDirectives(hash, DESKTOP_LOCAL));
 }
 
+/**
+ * The desktop app loads frames from its embedded backend at localhost, but
+ * core and plugins dial that backend's sockets at 127.0.0.1
+ * (connection-origin.ts), and CSP compares host names as written.
+ */
+function desktopSocketAlias(ws: string, desktop?: boolean): string[] {
+  const url = new URL(ws);
+  if (!desktop || url.protocol !== "ws:") return [];
+  if (url.hostname !== "localhost") return [];
+  url.hostname = "127.0.0.1";
+  return [url.href];
+}
+
 /** Where a plugin frame may load from and talk to. */
 export interface PluginFrameCspInput {
   /** Server root as the browser sees it, like https://host/base. */
@@ -78,6 +91,8 @@ export interface PluginFrameCspInput {
   hash: ScriptHash | null;
   /** Pages allowed to embed the frame besides the server itself. */
   ancestors?: string[];
+  /** Served by the desktop app's embedded backend. */
+  desktop?: boolean;
 }
 
 /**
@@ -113,7 +128,19 @@ export function pluginFrameCsp(input: PluginFrameCspInput): string {
     // its own routes serve.
     ["img-src", [assets, runtime, "data:", "blob:"]],
     ["media-src", [assets, "data:", "blob:"]],
-    ["connect-src", [assets, api, ws]],
+    // blob: and data: URLs are the frame's own, in memory: the shim reads
+    // an <a download> link's file back with fetch() to hand it to the shell.
+    [
+      "connect-src",
+      [
+        assets,
+        api,
+        ws,
+        ...desktopSocketAlias(ws, input.desktop),
+        "blob:",
+        "data:",
+      ],
+    ],
     ["worker-src", ["blob:"]],
     ["frame-src", [assets, api]],
     ["object-src", ["'none'"]],
@@ -132,6 +159,14 @@ export const API_CSP = "default-src 'none'; frame-ancestors 'none'";
  */
 export const PLUGIN_CSP =
   "object-src 'none'; base-uri 'none'; frame-ancestors 'self'";
+
+/**
+ * Default for plugin routes answered to the plugin's own sandboxed frame.
+ * Sandboxed frames have an opaque origin that never matches 'self', so
+ * frame-ancestors is omitted only once the request proved possession of a
+ * valid plugin-scoped frame token.
+ */
+export const PLUGIN_FRAME_CSP = "object-src 'none'; base-uri 'none'";
 
 const PLUGIN_PREFIXES = ["/plugin-api/", "/plugin-assets/", "/plugin-ws/"];
 

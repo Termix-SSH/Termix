@@ -92,6 +92,26 @@ describe("mergePlugins", () => {
     expect(rows.map((row) => row.managedByServer)).toEqual([true, false]);
   });
 
+  it("lets a linked desktop switch a server plugin for itself, except sync", () => {
+    const [plain] = mergePlugins([summary({ managedByServer: true })], []);
+    expect(plain.deviceToggle).toBe(true);
+    const [sync] = mergePlugins(
+      [summary({ managedByServer: true, capabilities: ["sync:provide"] })],
+      [],
+    );
+    expect(sync.deviceToggle).toBe(false);
+    const [offHere] = mergePlugins(
+      [summary({ managedByServer: true, offOnThisDevice: true })],
+      [],
+    );
+    expect(offHere).toMatchObject({
+      offOnThisDevice: true,
+      deviceToggle: true,
+    });
+    const [own] = mergePlugins([summary({})], []);
+    expect(own.deviceToggle).toBe(false);
+  });
+
   it("lists registry plugins that are not installed with the latest capabilities", () => {
     const rows = mergePlugins(
       [],

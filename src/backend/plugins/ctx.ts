@@ -19,6 +19,7 @@
  * believed.
  */
 
+import crypto from "crypto";
 import { pluginLogger } from "../utils/logger.js";
 import { getRequestBaseUrlWithForceHTTPS } from "../utils/request-origin.js";
 import { pluginEvents } from "./events.js";
@@ -456,7 +457,7 @@ export function createPluginContext(
       }
       return requestFromElectronMain<{ success: true }>(
         "open-isolated-window",
-        request,
+        { ...request, partition: isolatedPartition(pluginId, request) },
       );
     },
     {
@@ -1145,8 +1146,7 @@ export function createPluginContext(
     },
 
     /**
-     * Background work acts as a named user. Always audited, because "this ran
-     * as someone" is exactly the thing an operator needs to be able to see.
+     * Reuse the authenticated actor, or audit a switch to a named user.
      */
     asUser: async (userId, fn) => {
       if (typeof userId !== "string" || userId.length === 0) {
@@ -1154,9 +1154,10 @@ export function createPluginContext(
           `Plugin ${pluginId} called ctx.asUser without a user id`,
         );
       }
-      if (!declared.includes("users:impersonate")) {
-        throw capabilityRefused(pluginId, "users:impersonate");
-      }
+      // Keep the original session and scopes when the identity is the same.
+      if (getActor() === userId) return fn();
+      // A held capability is only usable once an admin granted it.
+      await assertCapability(pluginId, "users:impersonate", declared);
       // Nothing runs as an account that is turned off or gone.
       const { createCurrentUserRepository } =
         await import("../database/repositories/factory.js");
@@ -1329,4 +1330,22 @@ function requestMeta(request: unknown): {
     ipAddress: req.ip || req.socket?.remoteAddress || undefined,
     userAgent: typeof userAgent === "string" ? userAgent : undefined,
   };
+}
+
+/**
+ * A plugin's partition is only a label. The real session name comes from the
+ * plugin id and that label, so a plugin can never name the app's own session
+ * or another plugin's.
+ */
+export function isolatedPartition(
+  pluginId: string,
+  request: PluginOpenIsolatedWindowRequest,
+): string | undefined {
+  const label = request.partition;
+  if (typeof label !== "string" || !label) return undefined;
+  const hash = crypto
+    .createHash("sha256")
+    .update(`${pluginId}:${label}`)
+    .digest("hex");
+  return `plugin-window-${hash}`;
 }

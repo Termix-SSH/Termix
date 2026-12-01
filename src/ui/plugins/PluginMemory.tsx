@@ -26,7 +26,14 @@ export function PluginMemorySummary({
       >
         <MemoryStick className="size-3.5" />
         <span className="tabular-nums">
-          {t("plugins.manager.memory.summary", values)}
+          {/* A container's total is usually its cgroup's use, so the plugin
+              RSS sum (shared pages counted in each) is labeled as separate. */}
+          {t(
+            report.limitSource === "container"
+              ? "plugins.manager.memory.summaryContainer"
+              : "plugins.manager.memory.summary",
+            values,
+          )}
         </span>
       </div>
       {report.low && (

@@ -7,6 +7,7 @@
  * The list lives in frame-core-rules.json, which the mobile app copies.
  */
 
+import { invokeAllowed } from "@termix-ssh/plugin-sdk/operations";
 import RULE_FILE from "./frame-core-rules.json";
 
 type Method = "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -15,6 +16,7 @@ interface Rule {
   methods: Method[];
   path: (pluginId: string) => RegExp;
   userAction: boolean;
+  requiredCapabilities: string[];
 }
 
 const esc = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -25,26 +27,43 @@ export interface CoreRuleEntry {
   why?: string;
   /** Only right after the user clicked or typed in the frame. */
   userAction?: boolean;
+  /** A capability, or any one of several, the plugin must declare. */
+  requiredCapability?: string | string[];
 }
 
 /** The shared list, also read by the mobile app. */
 export const CORE_RULES: CoreRuleEntry[] = RULE_FILE.rules;
 
+function normalizeCapabilities(required?: string | string[]): string[] {
+  if (!required) return [];
+  return Array.isArray(required) ? required : [required];
+}
+
 const RULES: Rule[] = CORE_RULES.map((entry) => ({
   methods: entry.methods as Method[],
   path: (id) => new RegExp(entry.path.split("{id}").join(esc(id))),
   userAction: entry.userAction === true,
+  requiredCapabilities: normalizeCapabilities(entry.requiredCapability),
 }));
 
 export type PolicyResult =
   | { ok: true; path: string; query: string; userAction: boolean }
   | { ok: false; reason: string };
 
-/** Checks a core request a frame asked for. `target` is path plus query. */
+const RUN = /^\/operations\/([a-z0-9-]+\.[a-z0-9.-]+)\/run$/;
+
+/**
+ * Checks a core request a frame asked for. `target` is path plus query.
+ * `invokable` is what the plugin's backend may run of other plugins' actions
+ * (operations:invoke and its invokes list); its frame may run those too, as
+ * the person who just clicked, like the actions view in the shell.
+ */
 export function checkCoreRequest(
   pluginId: string,
   method: string,
   target: string,
+  invokable: readonly string[] = [],
+  capabilities?: readonly string[],
 ): PolicyResult {
   if (typeof target !== "string" || !target.startsWith("/")) {
     return { ok: false, reason: "not a server path" };
@@ -62,14 +81,37 @@ export function checkCoreRequest(
   const matches = RULES.filter(
     (rule) => rule.methods.includes(verb) && rule.path(pluginId).test(path),
   );
-  return matches.length > 0
-    ? {
-        ok: true,
-        path,
-        query,
-        userAction: matches.every((rule) => rule.userAction),
-      }
-    : { ok: false, reason: `${verb} ${path}` };
+  if (matches.length === 0) {
+    const run = verb === "POST" ? RUN.exec(path) : null;
+    return run && invokeAllowed(invokable, run[1])
+      ? { ok: true, path, query, userAction: true }
+      : { ok: false, reason: `${verb} ${path}` };
+  }
+  // Rules for a user's hosts, credentials, sessions and keys need the
+  // capability a plugin backend would need for the same data.
+  const permitted =
+    capabilities === undefined
+      ? matches
+      : matches.filter(
+          (rule) =>
+            rule.requiredCapabilities.length === 0 ||
+            rule.requiredCapabilities.some((cap) => capabilities.includes(cap)),
+        );
+  if (permitted.length === 0) {
+    const required = [
+      ...new Set(matches.flatMap((rule) => rule.requiredCapabilities)),
+    ];
+    return {
+      ok: false,
+      reason: `${verb} ${path} needs ${required.join(" or ")}`,
+    };
+  }
+  return {
+    ok: true,
+    path,
+    query,
+    userAction: permitted.every((rule) => rule.userAction),
+  };
 }
 
 /** Headers a frame may not set: the shell owns the login and the proxy. */

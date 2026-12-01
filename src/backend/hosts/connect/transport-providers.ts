@@ -68,3 +68,50 @@ export async function openProvidedTransport(
   }
   return null;
 }
+
+/** Whether any plugin provides a way to reach hosts. */
+export function hasSshTransports(): boolean {
+  return providers.size > 0;
+}
+
+/**
+ * Checks a host through the provider that claims it: reachable once the host
+ * sends its first bytes (an SSH server greets first). A relay can open its
+ * end before it reaches the host, so an open stream alone proves nothing.
+ * Null when no provider claims the host.
+ */
+export async function probeProvidedTransport(
+  host: PluginSshTransportHost,
+  timeoutMs: number,
+): Promise<boolean | null> {
+  for (const { provider } of providers.values()) {
+    if (!(await claimedBy(provider, host))) continue;
+    return new Promise<boolean>((resolve) => {
+      let stream: Duplex | null = null;
+      let settled = false;
+      const finish = (reachable: boolean) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        stream?.destroy();
+        resolve(reachable);
+      };
+      const timer = setTimeout(() => finish(false), timeoutMs);
+      Promise.resolve(provider.open(host)).then(
+        (opened) => {
+          if (settled) {
+            opened.destroy();
+            return;
+          }
+          stream = opened;
+          opened.once("data", () => finish(true));
+          opened.once("error", () => finish(false));
+          opened.once("close", () => finish(false));
+          opened.once("end", () => finish(false));
+        },
+        () => finish(false),
+      );
+    });
+  }
+  return null;
+}

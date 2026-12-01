@@ -1,22 +1,37 @@
 # Changelog
 
-## 26.11.4
+## 26.12.0
 
 ### Added
 
 - Diagnostics report in the desktop app includes the update status and the app's own log
 - Plugins tab: plugins made for an older Termix can be updated right from the notice that lists them
+- Diagnostics report: when a reverse proxy changes the Host header so plugin frames are blocked, it says so and how to fix the proxy, instead of only listing plugins that timed out
+- Plugins can save big files straight from the server, so the save dialog shows at once and the file never has to fit in memory first
+- Termix also warns about a login proxy that answers plugin files with its own sign in page, not only one that redirects or refuses them
+- Desktop app linked to a server: a plugin the server runs can be turned off on this desktop only, from the Plugins tab. Sync leaves it off until you turn it back on
 
 ### Changed
 
 - Plugins made for an older Termix get their update on the next update check, even with auto update off
 - Desktop app: an update that fails its signature check links to its release page instead of only saying the check failed
+- Signing in to the mobile app through an identity provider needs the newest mobile app
+- After a server restart, a sign in that was waiting for its second factor starts over
 
 ### Fixed
 
+- Finished and cancelled plugin streams could keep memory allocated
+- An active desktop display connection could be stopped as idle
+- A failed background call could leave an unhandled rejection in a plugin process
+- Repeated plugin process failures could turn off the active layout
+- The container memory warning could count shared process memory more than once
+- Cross-host file copies and streamed downloads could fail when a plugin opened an SFTP file
+
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
+- Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
 - MariaDB before 12 (10.11 and 11.4 LTS): Termix failed to start with an SQL syntax error in the unique username migration
+- MariaDB before 12: Termix failed to start with an SQL syntax error in the unique username migration
 
 ## 26.11.3
 
