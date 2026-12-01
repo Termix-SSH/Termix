@@ -39,6 +39,7 @@ const DEFAULTS = {
   closeToTray: true,
   trayNoticeShown: false,
   hardwareAcceleration: true,
+  keepWebLogins: false,
 };
 
 // The settings the app's page may change. The rest are set by the main
@@ -48,6 +49,7 @@ const RENDERER_SETTINGS = {
   closeToTray: (value) => typeof value === "boolean",
   // Takes effect on the next start.
   hardwareAcceleration: (value) => typeof value === "boolean",
+  keepWebLogins: (value) => typeof value === "boolean",
 };
 
 function rendererSettings(settings) {

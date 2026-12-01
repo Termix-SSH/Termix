@@ -19,6 +19,7 @@
 - Plugins can tell when a request or socket came with an API key, so they can keep actions that need a person away from scripts
 - Plugins can set the icon shown left of a host's name, including their own pictures
 - Desktop app: sign in to a login proxy like Authelia in front of a linked server, and its session cookie goes with every request
+- Desktop app: an opt-in setting keeps logins of web pages shown in the app after a restart. Signing out clears them
 
 ### Changed
 

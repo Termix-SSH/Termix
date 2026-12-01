@@ -581,12 +581,59 @@ const isolatedWindows = createIsolatedWindows({
   getMainWindow: () => mainWindow,
 });
 
+const { createKeptWebLogins } = require("./kept-web-logins.cjs");
+const keptWebLogins = createKeptWebLogins({
+  fs,
+  path,
+  dir: app.getPath("userData"),
+  safeStorage,
+  session,
+  log: logToFile,
+});
 const embeddedViews = createEmbeddedViews({
   WebContentsView,
   session,
   getMainWindow: () => mainWindow,
+  keptLogins: {
+    enabled: () =>
+      desktopSettings.getDesktopSettings().keepWebLogins === true &&
+      keptWebLogins.available(),
+    secret: keptWebLogins.secret,
+    remember: keptWebLogins.remember,
+    clear: keptWebLogins.clear,
+  },
   log: logToFile,
 });
+
+// Main has no translations, so like the certificate prompt this is English.
+function warnKeptLoginsNotCleared(result, turnedOff) {
+  if (!result || (result.cleared && result.saved)) return;
+  let settingSaved = true;
+  if (turnedOff) {
+    try {
+      desktopSettings.saveDesktopSettings({ keepWebLogins: false });
+    } catch (error) {
+      settingSaved = false;
+      logToFile("[web-logins] could not turn the setting off:", String(error));
+    }
+  }
+  const lines = [
+    "Termix could not clear all the web page logins it saved.",
+    turnedOff && settingSaved
+      ? 'It turned off "Keep logins of web pages after restart". Termix tries to clear them again the next time you sign out.'
+      : "Termix tries to clear them again the next time you sign out.",
+  ];
+  if (!result.saved || !settingSaved) {
+    lines.push("Saved logins may still work after a restart.");
+  }
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    void dialog.showMessageBox(mainWindow, {
+      type: "warning",
+      message: "Saved web page logins were not cleared",
+      detail: lines.join(" "),
+    });
+  }
+}
 
 // Only the app's own page, in the main window's top frame, may call main.
 const DEV_APP_ORIGIN = "http://localhost:5173";
@@ -1818,13 +1865,25 @@ ipc.handle("proxy-sign-in", (_event, serverUrl, title) =>
 // Desktop-only settings, such as whether hosts connect from this device or
 // through the linked server by default.
 ipc.handle("get-desktop-settings", () => {
-  return desktopSettings.getDesktopSettings();
+  return {
+    ...desktopSettings.getDesktopSettings(),
+    // False when the OS has no protected storage, so nothing can be kept.
+    keepWebLoginsAvailable: keptWebLogins.available(),
+  };
 });
 
-ipc.handle("save-desktop-settings", (_event, settings) => {
-  return desktopSettings.saveDesktopSettings(
-    desktopSettings.rendererSettings(settings),
-  );
+ipc.handle("save-desktop-settings", async (_event, settings) => {
+  const picked = desktopSettings.rendererSettings(settings);
+  if (picked.keepWebLogins === true && !keptWebLogins.available()) {
+    return { success: false, error: "No protected storage on this device" };
+  }
+  const wasKeeping =
+    desktopSettings.getDesktopSettings().keepWebLogins === true;
+  const result = desktopSettings.saveDesktopSettings(picked);
+  if (wasKeeping && picked.keepWebLogins === false) {
+    warnKeptLoginsNotCleared(await embeddedViews.forgetKeptLogins(), false);
+  }
+  return result;
 });
 
 // Text for the first close to tray notice, in the user's language. The main
@@ -2006,7 +2065,12 @@ ipc.handle("clear-session-cookies", async () => {
   // First, so a failure in the cookie work below cannot skip it: logins kept
   // in embedded views end with the Termix login.
   try {
-    void embeddedViews.forgetSessions();
+    void embeddedViews
+      .forgetSessions()
+      .then((kept) => warnKeptLoginsNotCleared(kept, true))
+      .catch((error) =>
+        logToFile("[web-logins] clearing failed:", String(error)),
+      );
   } catch (error) {
     console.error("Failed to forget embedded view sessions:", error);
   }
