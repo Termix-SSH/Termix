@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { pickXTicks } from "../../../components/charts/x-ticks";
+import {
+  formatTimestamp,
+  pickXTicks,
+} from "../../../components/charts/x-ticks";
 
 const live = (n: number) =>
   Array.from({ length: n }, (_, i) =>
@@ -7,6 +10,14 @@ const live = (n: number) =>
   );
 
 describe("pickXTicks", () => {
+  it("formats time with the requested locale and clock", () => {
+    const [timestamp] = live(1);
+    expect(formatTimestamp(timestamp, 0, "en-US", "h12")).toMatch(/AM|PM/);
+    expect(formatTimestamp(timestamp, 0, "en-US", "h23")).toMatch(
+      /^\d{2}:\d{2}:\d{2}$/,
+    );
+  });
+
   it("returns nothing without two points or width", () => {
     expect(pickXTicks(live(1), 0, 300)).toEqual([]);
     expect(pickXTicks(live(5), 8000, 0)).toEqual([]);

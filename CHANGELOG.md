@@ -4,6 +4,7 @@
 
 ### Added
 
+- Charts can use a chosen clock format for time labels
 - Link from Appearance to instructions for installing more layouts and themes
 - Diagnostics report in the desktop app includes the update status and the app's own log
 - Plugins tab: plugins made for an older Termix can be updated right from the notice that lists them

@@ -207,7 +207,7 @@ KeybindingActionDef (type): KeybindingActionDef
 KeybindingActionType (type): string
 LANGUAGES (value): readonly { code: string; label: string; }[]
 Label (value): ({ className, ...props }: LabelProps & RefAttributes<HTMLLabelElement>) => Element
-LineChart (value): ({ series, timestamps, domain, yFormatter, height, className, }: LineChartProps) => Element
+LineChart (value): ({ series, timestamps, domain, yFormatter, timeLocale, hourCycle, height, className, }: LineChartProps) => Element
 LineChartSeries (type): LineChartSeries
 LinkedAccountInfo (type): LinkedAccountInfo
 ListBadge (value): ({ tone, className, children, }: { tone?: "destructive" | "muted" | "warning" | "brand" | "success"; className?: string; children: ReactNode; }) => Element
