@@ -38,7 +38,7 @@ vi.mock("@/plugin-host/plugin-store", () => ({
   }),
 }));
 
-const { runProbes } = await import("@/diagnostics/probes");
+const { frameAncestorsOf, runProbes } = await import("@/diagnostics/probes");
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -85,6 +85,29 @@ describe("runProbes", () => {
     expect(results.find((r) => r.name === "ai bundle")!.url).toContain("v=...");
   });
 
+  it("loads a page bundle the way the page imports it (#2020)", async () => {
+    const seen: Array<[string, RequestCredentials | undefined]> = [];
+    globalThis.fetch = vi.fn(async (url: string, init?: RequestInit) => {
+      seen.push([url, init?.credentials]);
+      // What a server answers a cross-origin page asking for cookies with *.
+      if (init?.credentials === "include" && url.includes("/plugin-assets/")) {
+        throw new TypeError("Failed to fetch");
+      }
+      return new Response("", {
+        status: 200,
+        headers: { "content-type": "text/javascript" },
+      });
+    }) as unknown as typeof fetch;
+
+    const results = await runProbes();
+    expect(results.find((r) => r.name === "ai bundle")!.ok).toBe(true);
+    expect(
+      seen
+        .filter(([url]) => url.includes("frontend.js"))
+        .map(([, credentials]) => credentials),
+    ).toEqual(["same-origin", "omit"]);
+  });
+
   it("reports a failed request", async () => {
     globalThis.fetch = vi.fn(async () => {
       throw new TypeError("Failed to fetch");
@@ -95,5 +118,17 @@ describe("runProbes", () => {
       status: null,
       error: "Failed to fetch",
     });
+  });
+});
+
+describe("frameAncestorsOf", () => {
+  it("reads the pages a frame's policy lets embed it", () => {
+    expect(
+      frameAncestorsOf(
+        "default-src 'none'; frame-ancestors http://termix.lan app://termix; object-src 'none'",
+      ),
+    ).toEqual(["http://termix.lan", "app://termix"]);
+    expect(frameAncestorsOf("default-src 'none'")).toBeUndefined();
+    expect(frameAncestorsOf(null)).toBeUndefined();
   });
 });

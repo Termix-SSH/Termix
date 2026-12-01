@@ -84,15 +84,20 @@ function sigstoreBundleVerifier({
   cachePath,
   identity = SIGNER_IDENTITY,
   issuer = SIGNER_ISSUER,
+  load = loadSigstore,
+  removeCache = (dir) =>
+    require("fs").rmSync(dir, { recursive: true, force: true }),
+  log = () => {},
 }) {
-  return async (bundleJson, data) => {
-    const { getTrustedRoot } = require("@sigstore/tuf");
-    const { bundleFromJSON } = require("@sigstore/bundle");
+  let cacheCleared = false;
+  const check = async (bundleJson, data) => {
     const {
+      getTrustedRoot,
+      bundleFromJSON,
       Verifier,
       toSignedEntity,
       toTrustMaterial,
-    } = require("@sigstore/verify");
+    } = load();
     const trustedRoot = await getTrustedRoot({ cachePath });
     const verifier = new Verifier(toTrustMaterial(trustedRoot), {
       tlogThreshold: 1,
@@ -102,6 +107,40 @@ function sigstoreBundleVerifier({
       subjectAlternativeName: identity,
       extensions: { issuer },
     });
+  };
+  return async (bundleJson, data) => {
+    try {
+      return await check(bundleJson, data);
+    } catch (error) {
+      // A trust root cached by an older app can be stale enough that good
+      // bundles fail ("inclusion promise could not be verified"). Fetch it
+      // fresh once and check again before calling the signature bad.
+      if (cacheCleared || !cachePath) throw error;
+      cacheCleared = true;
+      log(
+        "[updater] signature check failed, refreshing the Sigstore trust root:",
+        error?.message || String(error),
+      );
+      removeCache(cachePath);
+      return check(bundleJson, data);
+    }
+  };
+}
+
+function loadSigstore() {
+  const { getTrustedRoot } = require("@sigstore/tuf");
+  const { bundleFromJSON } = require("@sigstore/bundle");
+  const {
+    Verifier,
+    toSignedEntity,
+    toTrustMaterial,
+  } = require("@sigstore/verify");
+  return {
+    getTrustedRoot,
+    bundleFromJSON,
+    Verifier,
+    toSignedEntity,
+    toTrustMaterial,
   };
 }
 

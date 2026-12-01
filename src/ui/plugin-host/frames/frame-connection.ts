@@ -162,10 +162,18 @@ function ownsTabType(pluginId: string, type: unknown): boolean {
 
 /** The server root as a frame reaches it, like https://host/base. */
 export function frameBaseUrl(): string {
-  return new URL(getBackendUrl(""), window.location.href).href.replace(
-    /\/+$/,
-    "",
+  // Resolve against the origin, never the page URL. A page can carry a route, a
+  // query like ?success=true after a login redirect, or a hash, and none of
+  // those belong in a frame URL: the frame would request the app shell instead
+  // of /plugin-assets/... and never start.
+  const { origin, href } = window.location;
+  const url = new URL(
+    getBackendUrl("") || "/",
+    origin === "null" ? href : origin,
   );
+  url.search = "";
+  url.hash = "";
+  return url.href.replace(/\/+$/, "");
 }
 
 /** Where a frame page loads from. */
@@ -312,6 +320,18 @@ function hasCapability(pluginId: string, capability: string): boolean {
   return (summaryOf(pluginId)?.capabilities ?? []).includes(capability);
 }
 
+/** Other plugins' actions a plugin's backend may run, from its manifest. */
+function invokableBy(pluginId: string): string[] {
+  if (!hasCapability(pluginId, "operations:invoke")) return [];
+  const contributes = summaryOf(pluginId)?.contributes as {
+    operations?: { invokes?: unknown };
+  } | null;
+  const list = contributes?.operations?.invokes;
+  return Array.isArray(list)
+    ? list.filter((entry): entry is string => typeof entry === "string")
+    : [];
+}
+
 const DOWNLOAD_AFTER_USE_MS = 120_000;
 const MAX_TOASTS_PER_MINUTE = 20;
 const toastTimes = new Map<string, number[]>();
@@ -325,6 +345,24 @@ function allowToast(pluginId: string): boolean {
   times.push(now);
   toastTimes.set(pluginId, times);
   return true;
+}
+
+/**
+ * The pictures and plain text on the clipboard. Other kinds, like HTML, can
+ * hold more than the person copied and see, so they stay in the shell.
+ */
+async function readClipboardItems(): Promise<Record<string, Blob>[]> {
+  const items: Record<string, Blob>[] = [];
+  for (const item of await navigator.clipboard.read()) {
+    const data: Record<string, Blob> = {};
+    for (const type of item.types) {
+      if (type === "text/plain" || type.startsWith("image/")) {
+        data[type] = await item.getType(type);
+      }
+    }
+    if (Object.keys(data).length > 0) items.push(data);
+  }
+  return items;
 }
 
 function isHttpUrl(value: unknown): value is string {
@@ -346,7 +384,14 @@ async function coreRequest(connection: FrameConnection, request: unknown) {
     body?: unknown;
   };
   const method = String(input.method ?? "GET").toUpperCase();
-  const asked = checkCoreRequest(pluginId, method, String(input.path ?? ""));
+  const capabilities = summaryOf(pluginId)?.capabilities ?? [];
+  const asked = checkCoreRequest(
+    pluginId,
+    method,
+    String(input.path ?? ""),
+    invokableBy(pluginId),
+    capabilities,
+  );
   // Some writes only follow a click or key in the frame.
   const check: typeof asked =
     asked.ok && asked.userAction && !recentlyUsed(connection)
@@ -630,6 +675,14 @@ async function handleCall(
       setTimeout(() => URL.revokeObjectURL(href), 30_000);
       return;
     }
+    case "download.url": {
+      // The save dialog may only follow a click in the frame.
+      if (Date.now() - connection.lastInteraction > DOWNLOAD_AFTER_USE_MS) {
+        throw new Error("Not allowed now");
+      }
+      const { startPluginDownload } = await import("./download-link");
+      return startPluginDownload(pluginId, args[0], args[1]);
+    }
     case "clipboard.write": {
       if (!recentlyUsed(connection)) throw new Error("Not allowed now");
       await navigator.clipboard.writeText(String(args[0] ?? ""));
@@ -729,6 +782,11 @@ async function handleCall(
       // Only right after the user did something in the frame.
       if (!recentlyUsed(connection)) throw new Error("Not allowed now");
       return navigator.clipboard.readText();
+    }
+    case "clipboard.readItems": {
+      // Only right after the user did something in the frame.
+      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
+      return readClipboardItems();
     }
     case "tabs.openTab": {
       const [hostId, type, options] = args;
