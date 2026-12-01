@@ -283,7 +283,7 @@ export function parseDfLines(output: string): DfRow[] {
       return {
         filesystem: parts[0] || "",
         type: parts[1] || "",
-        mount: parts[6] || "",
+        mount: parts.slice(6).join(" "),
         parts,
       };
     })
