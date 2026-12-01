@@ -14,6 +14,7 @@
 - Termix also warns about a login proxy that answers plugin files with its own sign in page, not only one that redirects or refuses them
 - Desktop app linked to a server: a plugin the server runs can be turned off on this desktop only, from the Plugins tab. Sync leaves it off until you turn it back on
 - Docker image: a termix-health command for compose healthchecks, since the image has no curl or wget
+- API keys limited to actions can be held to the hosts you pick, and can run what approval rules would hold for a person. A rule that refuses an action still refuses it
 
 ### Changed
 

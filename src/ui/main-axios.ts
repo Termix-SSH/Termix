@@ -1261,6 +1261,7 @@ export {
   revokeSession,
   revokeAllUserSessions,
   createApiKey,
+  createMyApiKey,
   getApiKeys,
   deleteApiKey,
   makeUserAdmin,
