@@ -44,11 +44,22 @@ const snapshots = new Map<string, Snapshot>();
 const userGenerations = new Map<string, number>();
 const dirtyUsers = new Set<string>();
 const SNAPSHOT_TTL_MS = 60_000;
+export const MAX_SNAPSHOT_USERS = 500;
 let globalGeneration = 0;
 let globalDirty = false;
 
 function userGenerationOf(userId: string): number {
   return userGenerations.get(userId) ?? 0;
+}
+
+function setSnapshot(userId: string, snapshot: Snapshot): void {
+  if (snapshots.has(userId)) {
+    snapshots.delete(userId);
+  } else if (snapshots.size >= MAX_SNAPSHOT_USERS) {
+    const oldestKey = snapshots.keys().next().value;
+    if (oldestKey !== undefined) snapshots.delete(oldestKey);
+  }
+  snapshots.set(userId, snapshot);
 }
 
 export interface ReconcileResult {
@@ -75,6 +86,8 @@ export async function reconcileUser(
     snapshot.userGeneration === currentUserGen &&
     Date.now() - snapshot.at < SNAPSHOT_TTL_MS
   ) {
+    snapshots.delete(userId);
+    snapshots.set(userId, snapshot);
     return { changed: false, wire: snapshot.wire };
   }
 
@@ -132,7 +145,7 @@ export async function reconcileUser(
     }
   }
 
-  snapshots.set(userId, {
+  setSnapshot(userId, {
     at: Date.now(),
     globalGeneration: startedGlobalGen,
     userGeneration: startedUserGen,

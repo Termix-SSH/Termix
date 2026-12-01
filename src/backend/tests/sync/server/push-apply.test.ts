@@ -23,6 +23,7 @@ const state = vi.hoisted(() => ({
   failWrite: new Set<string>(),
   missOnce: new Set<string>(),
   notified: 0,
+  reconcileCalls: 0,
   changedUsers: [] as string[],
 }));
 
@@ -74,7 +75,10 @@ vi.mock("../../../sync/records.js", () => ({
   allocateSeq: async () => 1,
 }));
 vi.mock("../../../sync/server/feed.js", () => ({
-  reconcileUser: async () => ({ changed: false, wire: state.wire }),
+  reconcileUser: async () => {
+    state.reconcileCalls++;
+    return { changed: false, wire: state.wire };
+  },
   notifyListeners: () => {
     state.notified++;
   },
@@ -112,6 +116,7 @@ beforeEach(() => {
   state.failWrite = new Set();
   state.missOnce = new Set();
   state.notified = 0;
+  state.reconcileCalls = 0;
   state.changedUsers = [];
   resetSyncRegistry();
   registerEntity("core", {
@@ -247,6 +252,19 @@ describe("applyPush", () => {
     expect(results[0]).toMatchObject({ status: "ok", revision: 1 });
     expect(state.records.get("snippets:child")).toMatchObject({
       hash: "h-child",
+    });
+    expect(state.wire.get("snippets:child")).toMatchObject({
+      syncId: "child",
+      v: 1,
+    });
+  });
+
+  it("only runs a single reconcile pass per push", async () => {
+    await applyPush("u1", [up("hosts", "a", 0, { name: "web" })]);
+    expect(state.reconcileCalls).toBe(1);
+    expect(state.wire.get("hosts:a")).toMatchObject({
+      syncId: "a",
+      name: "web",
     });
   });
 });

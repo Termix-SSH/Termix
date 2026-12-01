@@ -6,6 +6,8 @@ interface PooledConnection {
   lastUsed: number;
   activeChannels: number;
   inUse: boolean;
+  /** Hands out no new channels; ends once its last channel is released. */
+  retired?: boolean;
   hostKey: string;
 }
 
@@ -67,7 +69,8 @@ export class SSHConnectionPool {
 
   private hasCapacity(key: string, connections: PooledConnection[]): boolean {
     return (
-      connections.length + (this.pendingConnections.get(key) || 0) <
+      connections.filter((conn) => !conn.retired).length +
+        (this.pendingConnections.get(key) || 0) <
       this.maxConnectionsPerHost
     );
   }
@@ -76,7 +79,7 @@ export class SSHConnectionPool {
     this.generations.set(key, (this.generations.get(key) || 0) + 1);
   }
 
-  private isConnectionHealthy(client: Client): boolean {
+  isConnectionHealthy(client: Client): boolean {
     try {
       const sock = (
         client as unknown as {
@@ -121,6 +124,7 @@ export class SSHConnectionPool {
       }
       healthy.push(conn);
       if (
+        !conn.retired &&
         conn.activeChannels < this.maxChannelsPerConnection &&
         (!best || conn.activeChannels < best.activeChannels)
       ) {
@@ -293,9 +297,57 @@ export class SSHConnectionPool {
     if (pooled.activeChannels > 0) {
       pooled.activeChannels -= 1;
     }
+    if (
+      !this.isConnectionHealthy(client) ||
+      (pooled.retired && pooled.activeChannels === 0)
+    ) {
+      this.endConnection(key, client);
+      return;
+    }
     if (pooled.activeChannels === 0) {
       pooled.inUse = false;
       pooled.lastUsed = Date.now();
+    }
+    this.wakeWaiter(key);
+  }
+
+  /**
+   * A caller hit a transport error. The connection takes no new channels and
+   * ends once the others sharing it are done, or now if it is already dead.
+   */
+  discardConnection(key: string, client: Client): void {
+    const pooled = this.connections.get(key)?.find((c) => c.client === client);
+    if (!pooled) {
+      try {
+        client.end();
+      } catch {
+        // expected
+      }
+      return;
+    }
+    if (pooled.activeChannels > 0) pooled.activeChannels -= 1;
+    pooled.retired = true;
+    if (pooled.activeChannels === 0 || !this.isConnectionHealthy(client)) {
+      this.endConnection(key, client);
+      return;
+    }
+    this.wakeWaiter(key);
+  }
+
+  private endConnection(key: string, client: Client): void {
+    const connections = this.connections.get(key);
+    if (connections) {
+      const filtered = connections.filter((c) => c.client !== client);
+      if (filtered.length === 0) {
+        this.connections.delete(key);
+      } else {
+        this.connections.set(key, filtered);
+      }
+    }
+    try {
+      client.end();
+    } catch {
+      // expected
     }
     this.wakeWaiter(key);
   }
@@ -336,6 +388,14 @@ export class SSHConnectionPool {
           conn.activeChannels === 0 &&
           now - conn.lastUsed > this.idleMaxAgeMs
         ) {
+          try {
+            conn.client.end();
+          } catch {
+            // expected
+          }
+          return false;
+        }
+        if (!this.isConnectionHealthy(conn.client)) {
           try {
             conn.client.end();
           } catch {
@@ -394,15 +454,75 @@ export class SSHConnectionPool {
 
 export const connectionPool = new SSHConnectionPool();
 
+const TRANSPORT_ERROR_CODES = new Set([
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "ECONNABORTED",
+  "EPIPE",
+  "ETIMEDOUT",
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "ENOTCONN",
+  "ERR_SOCKET_CLOSED",
+  "EAI_AGAIN",
+]);
+
+const TRANSPORT_ERROR_LEVELS = new Set([
+  "client-socket",
+  "client-timeout",
+  "client-ssh",
+  "protocol",
+]);
+
+const TRANSPORT_ERROR_MESSAGE_RE =
+  /\b(timed?\s*out|timeout|econnreset|epipe|econnrefused|etimedout|socket\s+(closed|ended|hang\s+up)|connection\s+(closed|lost|reset|ended|timed?\s*out|terminated)|not\s+connected|channel\s+open\s+failure|keepalive\s+timeout)\b/i;
+
+function isTransportError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const err = error as {
+    code?: unknown;
+    level?: unknown;
+    name?: unknown;
+    message?: unknown;
+  };
+  if (typeof err.code === "string" && TRANSPORT_ERROR_CODES.has(err.code)) {
+    return true;
+  }
+  if (typeof err.level === "string" && TRANSPORT_ERROR_LEVELS.has(err.level)) {
+    return true;
+  }
+  if (err.name === "TimeoutError" || err.name === "AbortError") {
+    return true;
+  }
+  if (
+    typeof err.message === "string" &&
+    TRANSPORT_ERROR_MESSAGE_RE.test(err.message)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export async function withConnection<T>(
   key: string,
   factory: () => Promise<Client>,
   fn: (client: Client) => Promise<T>,
+  pool: SSHConnectionPool = connectionPool,
 ): Promise<T> {
-  const client = await connectionPool.getConnection(key, factory);
+  const client = await pool.getConnection(key, factory);
+  let shouldDiscard = false;
   try {
     return await fn(client);
+  } catch (error) {
+    if (!pool.isConnectionHealthy(client) || isTransportError(error)) {
+      shouldDiscard = true;
+    }
+    throw error;
   } finally {
-    connectionPool.releaseConnection(key, client);
+    if (shouldDiscard || !pool.isConnectionHealthy(client)) {
+      pool.discardConnection(key, client);
+    } else {
+      pool.releaseConnection(key, client);
+    }
   }
 }
