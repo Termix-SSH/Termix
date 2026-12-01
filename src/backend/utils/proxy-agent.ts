@@ -4,6 +4,7 @@ import {
   isElectronIpcAvailable,
   requestFromElectronMain,
 } from "./electron-ipc-bridge.js";
+import { createSocksAgent, isSocksProxyUrl } from "./socks-agent.js";
 
 const directAgent = new Agent({
   connect: {
@@ -27,7 +28,9 @@ export function getEnvProxyUrl(targetUrl?: string): string | null {
     process.env.https_proxy ||
     process.env.HTTPS_PROXY ||
     process.env.http_proxy ||
-    process.env.HTTP_PROXY;
+    process.env.HTTP_PROXY ||
+    process.env.all_proxy ||
+    process.env.ALL_PROXY;
 
   if (!proxyUrl) return null;
 
@@ -56,7 +59,9 @@ const proxyAgents = new Map<string, Dispatcher>();
 function proxyAgentFor(proxyUrl: string): Dispatcher {
   let agent = proxyAgents.get(proxyUrl);
   if (!agent) {
-    agent = new ProxyAgent(proxyUrl) as unknown as Dispatcher;
+    agent = isSocksProxyUrl(proxyUrl)
+      ? createSocksAgent(proxyUrl)
+      : (new ProxyAgent(proxyUrl) as unknown as Dispatcher);
     proxyAgents.set(proxyUrl, agent);
   }
   return agent;

@@ -10,6 +10,7 @@
 import { Agent, ProxyAgent, fetch as undiciFetch } from "undici";
 import type { Dispatcher } from "undici";
 import { resolveProxyUrl } from "../../utils/proxy-agent.js";
+import { createSocksAgent, isSocksProxyUrl } from "../../utils/socks-agent.js";
 import type { BasicAuth, ClientCert, ProxyHeader } from "./link-store.js";
 
 export interface RemoteTarget {
@@ -78,9 +79,11 @@ function dispatcherFor(target: RemoteTarget, proxy: string | null): Dispatcher {
         ? { pfx: Buffer.from(cert.pfx, "base64"), passphrase: cert.passphrase }
         : {}),
     };
-    dispatcher = proxy
-      ? new ProxyAgent({ uri: proxy, requestTls: tls })
-      : new Agent({ connect: tls });
+    dispatcher = !proxy
+      ? new Agent({ connect: tls })
+      : isSocksProxyUrl(proxy)
+        ? createSocksAgent(proxy, tls)
+        : new ProxyAgent({ uri: proxy, requestTls: tls });
     dispatchers.set(key, dispatcher);
   }
   return dispatcher;

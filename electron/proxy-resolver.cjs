@@ -41,14 +41,19 @@ function parseResolvedProxy(pacString) {
       protocol = "http:";
     } else if (scheme === "HTTPS") {
       protocol = "https:";
+    } else if (scheme === "SOCKS" || scheme === "SOCKS5") {
+      // The backend reaches these through its own SOCKS client.
+      protocol = "socks5:";
+    } else if (scheme === "SOCKS4") {
+      protocol = "socks4:";
     } else {
-      // undici ProxyAgent only speaks HTTP/HTTPS proxies; skip SOCKS etc.
       continue;
     }
 
     try {
-      const candidate = new URL(`${protocol}//${authority}`);
-      if (candidate.hostname) return candidate.origin;
+      // A socks URL has no origin, so the host is put back by hand.
+      const candidate = new URL(`http://${authority}`);
+      if (candidate.hostname) return `${protocol}//${candidate.host}`;
     } catch {
       continue;
     }

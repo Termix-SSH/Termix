@@ -57,10 +57,14 @@ describe("parseResolvedProxy", () => {
     expect(parseResolvedProxy("PROXY [::1]:7897")).toBe("http://[::1]:7897");
   });
 
-  it("skips unsupported SOCKS entries and picks the next HTTP/HTTPS proxy", () => {
+  it("keeps SOCKS entries in PAC order (#2020)", () => {
     expect(
       parseResolvedProxy("SOCKS5 127.0.0.1:1080; PROXY 127.0.0.1:7897; DIRECT"),
-    ).toBe("http://127.0.0.1:7897");
-    expect(parseResolvedProxy("SOCKS5 127.0.0.1:1080")).toBeNull();
+    ).toBe("socks5://127.0.0.1:1080");
+    expect(parseResolvedProxy("SOCKS localhost:8080")).toBe(
+      "socks5://localhost:8080",
+    );
+    expect(parseResolvedProxy("SOCKS4 [::1]:1080")).toBe("socks4://[::1]:1080");
+    expect(parseResolvedProxy("QUIC 127.0.0.1:443; DIRECT")).toBeNull();
   });
 });
