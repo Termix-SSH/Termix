@@ -27,6 +27,7 @@
 
 ### Fixed
 
+- Disk cards show the whole mount point when it has a space in it
 - Quick Connect with a saved key credential uses the passphrase you type
 - Plugins are no longer all restarted when the computer wakes from sleep or the desktop app comes back from the background
 - Desktop app: the back button on the diagnostics page works again (the title bar no longer swallows the click)
