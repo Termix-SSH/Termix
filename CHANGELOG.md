@@ -4,11 +4,15 @@
 
 ### Added
 
+- Charts can use a chosen clock format for time labels
+- Link from Appearance to instructions for installing more layouts and themes
 - Diagnostics report in the desktop app includes the update status and the app's own log
 - Plugins tab: plugins made for an older Termix can be updated right from the notice that lists them
 - Diagnostics report: when a reverse proxy changes the Host header so plugin frames are blocked, it says so and how to fix the proxy, instead of only listing plugins that timed out
 - Plugins can save big files straight from the server, so the save dialog shows at once and the file never has to fit in memory first
 - Termix also warns about a login proxy that answers plugin files with its own sign in page, not only one that redirects or refuses them
+- Desktop app linked to a server: a plugin the server runs can be turned off on this desktop only, from the Plugins tab. Sync leaves it off until you turn it back on
+- Docker image: a termix-health command for compose healthchecks, since the image has no curl or wget
 
 ### Changed
 
@@ -16,19 +20,29 @@
 - Desktop app: an update that fails its signature check links to its release page instead of only saying the check failed
 - Signing in to the mobile app through an identity provider needs the newest mobile app
 - After a server restart, a sign in that was waiting for its second factor starts over
+- Docker with every capability dropped: plugins need CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID and KILL in cap_add. The compose file and install docs list them
 
 ### Fixed
 
-- Finished and cancelled plugin streams could keep memory allocated
+- Plugins are no longer all restarted when the computer wakes from sleep or the desktop app comes back from the background
+- Desktop app: the back button on the diagnostics page works again (the title bar no longer swallows the click)
+- Let regular users register passkeys for their own accounts
+- Plugin views opened in their own window list your hosts and use your theme again
+- Bar rows in toolbars, like CPU, memory and disk under a terminal, keep each percent next to its own bar instead of the next label
+- Finished plugin streams and disconnected HTTP responses could keep memory allocated
 - An active desktop display connection could be stopped as idle
 - A failed background call could leave an unhandled rejection in a plugin process
 - Repeated plugin process failures could turn off the active layout
 - The container memory warning could count shared process memory more than once
 - Cross-host file copies and streamed downloads could fail when a plugin opened an SFTP file
+- Starting on a 2.8 database now names the 2.9.1 Docker image that exists, ghcr.io/lukegus/termix:2.9.1
 
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
 - Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
+- MariaDB before 12: Termix failed to start with an SQL syntax error in the unique username migration
+- Importing hosts merged hosts with the same address, port and user that sit behind different jump hosts
+- Importing an SSH config kept the quotes around a quoted HostName
 - Desktop app linked to a server: plugin updates from the server are checked more closely before they are installed
 - Desktop app linked to a server: plugins signed with the current Termix keys were switched off after each update and had to be turned on by hand
 - Desktop app: windows a plugin opens always get a session of their own
@@ -75,6 +89,8 @@
 - Diagnostics report in the desktop app: plugin files were listed as failing to load when they loaded fine
 - A plugin waiting on another plugin, like a layout on a linked desktop, now starts as soon as that plugin is turned on instead of after a restart
 - Desktop app on macOS: clicking the Dock icon while the app was starting left a blank second window, and closing that window hid the real one
+- Desktop app: signing in with OIDC could end on a refused connection to localhost, and reloading that tab or going back was refused too
+- Custom SSH ports showed as 22 on older and imported hosts, and saving could replace them. Startup repairs the hosts it safely can
 
 ## 26.11.3
 

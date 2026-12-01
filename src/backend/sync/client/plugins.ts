@@ -25,6 +25,7 @@ import {
   unloadPlugin,
 } from "../../plugins/index.js";
 import { getPluginsDir } from "../../plugins/paths.js";
+import { isDeviceOffPlugin } from "./device-plugins.js";
 import { readArtifactManifest } from "../../plugins/artifact-manifest.js";
 import {
   isLocallyTrustedPluginKey,
@@ -310,6 +311,13 @@ async function mirrorOne(link: SyncLink, plugin: RemotePlugin): Promise<void> {
   }
 
   if (!local) return;
+  // Turned off on this desktop only: kept up to date, never turned on.
+  if (await isDeviceOffPlugin(plugin.id)) {
+    if (await isEnabledLocally(plugin.id)) {
+      await setPluginEnabled(plugin.id, false);
+    }
+    return;
+  }
   // Remote metadata cannot confer bundled trust on a locally loaded user plugin.
   if (local.source === "user" && !vouchedHere(local)) {
     const enabledHere = await isEnabledLocally(plugin.id);

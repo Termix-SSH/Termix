@@ -194,13 +194,27 @@ export function PluginDetail({
               <Button
                 variant="outline"
                 size="sm"
-                disabled={busy || plugin.managedByServer}
+                disabled={
+                  busy || (plugin.managedByServer && !plugin.deviceToggle)
+                }
+                title={
+                  plugin.managedByServer && plugin.deviceToggle
+                    ? t("plugins.manager.deviceToggleHint")
+                    : undefined
+                }
                 onClick={() => void manager.toggle(plugin)}
               >
                 {plugin.enabled
-                  ? t("plugins.manager.disable")
+                  ? plugin.managedByServer
+                    ? t("plugins.manager.disableOnDevice")
+                    : t("plugins.manager.disable")
                   : t("plugins.manager.enable")}
               </Button>
+              {plugin.offOnThisDevice && (
+                <span className="text-[11px] text-muted-foreground">
+                  {t("plugins.manager.offOnThisDevice")}
+                </span>
+              )}
               {!plugin.defaultLook && (
                 <Button
                   variant="destructive"

@@ -13,7 +13,7 @@ const SECRET_PATTERNS: [RegExp, string][] = [
   [/\bsysenc:v\d+:[^\s"',]+/g, "sysenc:[MASKED]"],
   [/(:\/\/[^/\s:@]+:)[^@\s/]+@/g, "$1[MASKED]@"],
   [
-    /([?&;\s](?:token|jwt|temp_token|access_token|refresh_token|id_token|password|secret|api_key|apikey|code)=)[^&\s;]+/gi,
+    /([?&;\s](?:token|ticket|jwt|temp_token|access_token|refresh_token|id_token|password|secret|api_key|apikey|code)=)[^&\s;]+/gi,
     "$1[MASKED]",
   ],
   [/(\bjwt=)[^;\s]+/gi, "$1[MASKED]"],

@@ -816,6 +816,11 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
       "admin.plugins.manage",
     );
     const linked = await isLinkedDesktop();
+    const deviceOff = linked
+      ? await (
+          await import("../../sync/client/device-plugins.js")
+        ).listDeviceOffPlugins()
+      : new Set<string>();
 
     // One query for every plugin rather than one per plugin.
     const grantsByPlugin = new Map<string, string[]>();
@@ -927,7 +932,13 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
           ...describePluginFrontend(loaded),
         };
 
-        if (!canManage) return summary;
+        if (!canManage) {
+          // The shell checks this declaration before opening the person's
+          // WebAuthn prompt. The ceremony endpoint still checks the session.
+          return capabilities.includes("auth:provide")
+            ? { ...summary, capabilities: ["auth:provide"] }
+            : summary;
+        }
 
         const legacyApi = isLegacyPluginApi(engine.api ?? "");
         return {
@@ -948,6 +959,7 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
           signedBy: loaded?.signedBy ?? null,
           provenance: readInstalledProvenance(loaded?.artifact),
           managedByServer: linked && (await isManagedByLinkedServer(record.id)),
+          offOnThisDevice: linked && deviceOff.has(record.id),
           capabilities,
           grantedCapabilities: grantsByPlugin.get(record.id) ?? [],
           lastError: loaded?.lastError ?? record.lastError ?? null,
@@ -1700,7 +1712,7 @@ router.delete(
  *       404:
  *         description: No such plugin.
  *       409:
- *         description: This desktop is linked to a server, which decides whether the plugin runs, or safe mode is on and the plugin is not a layout or theme.
+ *         description: This desktop is linked to a server, which decides whether the plugin runs (it may only turn a plugin off for itself, and back on), or safe mode is on and the plugin is not a layout or theme.
  */
 router.patch(
   "/:id/state",
@@ -1722,17 +1734,47 @@ router.patch(
         return;
       }
 
-      // A linked desktop runs what its server runs.
-      if (await isManagedByLinkedServer(pluginId)) {
-        res.status(409).json({
-          error: "Managed by the linked server",
-          code: "MANAGED_BY_SERVER",
-        });
-        return;
-      }
-
       const { planStateChange, setPluginState } =
         await import("../../plugins/manage.js");
+
+      // A linked desktop runs what its server runs, but may turn a plugin
+      // off for itself only. Sync then leaves it off here.
+      if (await isManagedByLinkedServer(pluginId)) {
+        const device = await import("../../sync/client/device-plugins.js");
+        const loaded = getPluginRuntime().loader.get(pluginId);
+        const offHere = await device.isDeviceOffPlugin(pluginId);
+        const allowed = enabled
+          ? offHere
+          : !!loaded && device.mayTurnOffOnDevice(loaded.manifest);
+        if (!allowed) {
+          res.status(409).json({
+            error: "Managed by the linked server",
+            code: "MANAGED_BY_SERVER",
+          });
+          return;
+        }
+        if (req.query.dryRun === "1" || req.query.dryRun === "true") {
+          res.json({
+            id: pluginId,
+            enabled,
+            ...(await planStateChange(pluginId, enabled)),
+          });
+          return;
+        }
+        const result = await setPluginState(pluginId, enabled);
+        await device.setDeviceOffPlugins(
+          enabled ? [pluginId] : [pluginId, ...result.disable],
+          !enabled,
+        );
+        await auditPluginAction(
+          req,
+          enabled ? "enable_plugin" : "disable_plugin",
+          pluginId,
+          { enable: result.enable, disable: result.disable, device: true },
+        );
+        res.json(result);
+        return;
+      }
 
       const isDryRun = req.query.dryRun === "1" || req.query.dryRun === "true";
       const declared = declaredCapabilities(record.manifestJson);

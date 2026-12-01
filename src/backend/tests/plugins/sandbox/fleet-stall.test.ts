@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { waitOutFleetStall } from "../../../plugins/sandbox/supervisor.js";
+import {
+  healthTickLate,
+  waitOutFleetStall,
+} from "../../../plugins/sandbox/supervisor.js";
 
 const T = 30_000;
 
@@ -20,5 +23,19 @@ describe("waitOutFleetStall", () => {
 
   it("restarts them anyway once the shared stall runs too long", () => {
     expect(waitOutFleetStall(20, 20, T * 3 + 1, T)).toBe(false);
+  });
+});
+
+describe("healthTickLate", () => {
+  const I = 10_000;
+
+  it("treats a check on time as normal", () => {
+    expect(healthTickLate(I, I)).toBe(false);
+    expect(healthTickLate(I * 2, I)).toBe(false);
+  });
+
+  it("sees a sleep or paused core when the check comes minutes late", () => {
+    expect(healthTickLate(5 * 60_000, I)).toBe(true);
+    expect(healthTickLate(I * 3 + 1, I)).toBe(true);
   });
 });

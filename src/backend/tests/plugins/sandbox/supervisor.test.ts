@@ -849,11 +849,33 @@ export async function deactivate() {
     }
     // Past the longest the fleet waits (three timeouts).
     await new Promise((r) => setTimeout(r, 2000));
-    expect(logged.some((l) => /stopped answering at once/.test(l.text))).toBe(
-      true,
-    );
     expect(logged.some((l) => /restarting it/.test(l.text))).toBe(false);
     expect(starts).toBe(3);
+    await supervisor.shutdown();
+  }, 30_000);
+
+  it("keeps a plugin that was paused with the machine", async () => {
+    let starts = 0;
+    const supervisor = new SandboxSupervisor(config({ healthTimeoutMs: 400 }));
+    await supervisor.register(
+      spec(
+        "napper",
+        plugin(
+          "napper",
+          `export async function activate(ctx) { await ctx.report(1); }`,
+        ),
+        { sandbox: { alwaysOn: true }, report: () => starts++ },
+      ),
+    );
+    await until(() => starts === 1);
+    // No health check runs while asleep, like a closed laptop lid.
+    const end = Date.now() + 900;
+    while (Date.now() < end) {
+      // asleep
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(logged.some((l) => /restarting it/.test(l.text))).toBe(false);
+    expect(starts).toBe(1);
     await supervisor.shutdown();
   }, 30_000);
 
@@ -1627,6 +1649,10 @@ describe("the sync provider in a plugin process", () => {
       expect(listeners).toEqual(["u1"]);
       controller.abort();
       await until(() => removed === 1 && reports.includes("req closed"), 5_000);
+      const bridge = supervisor["processes"].get("syncp")?.bridge;
+      expect(bridge).toBeDefined();
+      await until(() => bridge!.endpoint.pendingCount === 0, 3_000);
+      expect(bridge!["liveRequests"].size).toBe(0);
     } finally {
       server.close();
       await supervisor.shutdown();
