@@ -91,6 +91,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
   externalBrowserLogin: (authUrl, callbackPort) =>
     ipcRenderer.invoke("external-browser-login", authUrl, callbackPort),
 
+  // Sign in to a login proxy in front of a server; resolves { cookie }.
+  proxySignIn: (serverUrl, title) =>
+    ipcRenderer.invoke("proxy-sign-in", serverUrl, title),
+
   showSaveDialog: (options) => ipcRenderer.invoke("show-save-dialog", options),
   downloadUrl: (url) => ipcRenderer.invoke("download-url", url),
   showOpenDialog: (options) => ipcRenderer.invoke("show-open-dialog", options),

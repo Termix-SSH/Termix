@@ -79,6 +79,7 @@ const {
   isCallbackPort,
   waitForExternalLogin,
 } = require("./external-login.cjs");
+const { signInThroughProxy } = require("./proxy-login.cjs");
 
 // The main process's Node.js networking (the global `fetch`) only
 // trusts Node's bundled Mozilla CA list by default, not the OS/system trust
@@ -1802,6 +1803,17 @@ ipc.handle("external-browser-login", async (_event, authUrl, callbackPort) => {
     log: logToFile,
   });
 });
+
+// Signs in to a login proxy in front of a server and hands back its cookies.
+ipc.handle("proxy-sign-in", (_event, serverUrl, title) =>
+  signInThroughProxy({
+    BrowserWindow,
+    session,
+    parent: mainWindow,
+    serverUrl,
+    title,
+  }),
+);
 
 // Desktop-only settings, such as whether hosts connect from this device or
 // through the linked server by default.

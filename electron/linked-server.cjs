@@ -100,7 +100,18 @@ function applyLinkHeaders(url, headers) {
   if (!isLinkedOrigin(url)) return headers;
   const out = { ...headers };
   for (const header of linked.headers) {
-    if (header && header.name && header.value) out[header.name] = header.value;
+    if (!header || !header.name || !header.value) continue;
+    // A proxy's cookie joins the request's own cookies, never replaces them.
+    if (header.name.toLowerCase() === "cookie") {
+      const cookieKey =
+        Object.keys(out).find((key) => key.toLowerCase() === "cookie") ||
+        "Cookie";
+      out[cookieKey] = out[cookieKey]
+        ? `${out[cookieKey]}; ${header.value}`
+        : header.value;
+      continue;
+    }
+    out[header.name] = header.value;
   }
   if (linked.basicAuth) {
     const authKey = Object.keys(out).find(

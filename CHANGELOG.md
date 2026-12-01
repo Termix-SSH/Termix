@@ -18,6 +18,7 @@
 - A host can use IPv6 first, or only IPv4 or IPv6, when its name has both kinds of address
 - Plugins can tell when a request or socket came with an API key, so they can keep actions that need a person away from scripts
 - Plugins can set the icon shown left of a host's name, including their own pictures
+- Desktop app: sign in to a login proxy like Authelia in front of a linked server, and its session cookie goes with every request
 
 ### Changed
 

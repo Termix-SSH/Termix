@@ -154,4 +154,17 @@ describe("link config from the backend", () => {
       "X-Good": "ok",
     });
   });
+
+  it("adds a proxy cookie to the request's own cookies (#1957)", () => {
+    linked.setLinkedServer({
+      origin: ORIGIN,
+      headers: [{ name: "Cookie", value: "authelia_session=abc" }],
+    });
+    expect(
+      linked.applyLinkHeaders(`${ORIGIN}/users/me`, { cookie: "jwt=tok" }),
+    ).toEqual({ cookie: "jwt=tok; authelia_session=abc" });
+    expect(linked.applyLinkHeaders(`${ORIGIN}/users/me`, {})).toEqual({
+      Cookie: "authelia_session=abc",
+    });
+  });
 });

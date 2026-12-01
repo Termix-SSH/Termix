@@ -130,7 +130,15 @@ export function requestHeaders(target: RemoteTarget): Record<string, string> {
       `${target.basicAuth.username}:${target.basicAuth.password ?? ""}`,
     ).toString("base64")}`;
   }
-  if (target.sessionToken) headers.Cookie = `jwt=${target.sessionToken}`;
+  if (target.sessionToken) {
+    // A login proxy's cookie, set as a proxy header, stays next to the jwt.
+    const key =
+      Object.keys(headers).find((name) => name.toLowerCase() === "cookie") ??
+      "Cookie";
+    headers[key] = headers[key]
+      ? `${headers[key]}; jwt=${target.sessionToken}`
+      : `jwt=${target.sessionToken}`;
+  }
   return headers;
 }
 

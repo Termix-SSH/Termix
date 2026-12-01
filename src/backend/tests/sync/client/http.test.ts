@@ -46,6 +46,16 @@ describe("request headers", () => {
     expect(headers["CF-Access-Client-Id"]).toBe("id");
     expect(Object.keys(headers)).not.toContain("");
   });
+
+  it("keeps a login proxy's cookie next to the jwt (#1957)", () => {
+    const headers = requestHeaders({
+      serverUrl: "https://x",
+      sessionToken: "tok",
+      customHeaders: [{ name: "cookie", value: "authelia_session=abc" }],
+    });
+    expect(headers.cookie).toBe("authelia_session=abc; jwt=tok");
+    expect(headers.Cookie).toBeUndefined();
+  });
 });
 
 describe("classifying answers", () => {
