@@ -23,6 +23,7 @@
 
 ### Fixed
 
+- Let regular users register passkeys for their own accounts
 - Plugin views opened in their own window list your hosts and use your theme again
 - Bar rows in toolbars, like CPU, memory and disk under a terminal, keep each percent next to its own bar instead of the next label
 - Finished plugin streams and disconnected HTTP responses could keep memory allocated

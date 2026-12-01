@@ -1081,6 +1081,25 @@ describe("plugins route", () => {
       });
     });
 
+    it("declares passkey providers to the shell of a regular user", async () => {
+      state.plugins.set(
+        "sample-plugin",
+        makePlugin({
+          manifestJson: JSON.stringify({
+            capabilities: ["auth:provide", "kv:own"],
+          }),
+        }),
+      );
+
+      const res = await fetch(`${baseUrl}/plugins`, {
+        headers: { "x-test-user-id": "regular-user" },
+      });
+      const [plugin] = await res.json();
+
+      expect(plugin.capabilities).toEqual(["auth:provide"]);
+      expect(plugin).not.toHaveProperty("grantedCapabilities");
+    });
+
     it("shows the full record to a holder of admin.plugins.manage", async () => {
       state.plugins.set(
         "sample-plugin",

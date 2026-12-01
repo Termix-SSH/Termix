@@ -932,7 +932,13 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
           ...describePluginFrontend(loaded),
         };
 
-        if (!canManage) return summary;
+        if (!canManage) {
+          // The shell checks this declaration before opening the person's
+          // WebAuthn prompt. The ceremony endpoint still checks the session.
+          return capabilities.includes("auth:provide")
+            ? { ...summary, capabilities: ["auth:provide"] }
+            : summary;
+        }
 
         const legacyApi = isLegacyPluginApi(engine.api ?? "");
         return {
