@@ -7,8 +7,7 @@ const state = vi.hoisted(() => ({
   apiKeyId: undefined as string | undefined,
   apiKeyScopes: undefined as string[] | null | undefined,
   apiKeyGrant: undefined as
-    | { hostIds: number[] | null; autoApprove: boolean }
-    | undefined,
+    { hostIds: number[] | null; autoApprove: boolean } | undefined,
   actingAdminUserId: undefined as string | undefined,
   viewAll: false,
   hostAccess: false,

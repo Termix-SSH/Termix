@@ -4,8 +4,7 @@ const h = vi.hoisted(() => ({
   granted: new Set<string>(),
   actor: undefined as string | undefined,
   grant: undefined as
-    | { hostIds: number[] | null; autoApprove: boolean }
-    | undefined,
+    { hostIds: number[] | null; autoApprove: boolean } | undefined,
   access: {
     hasAccess: true,
     isOwner: true,
