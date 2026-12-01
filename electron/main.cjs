@@ -73,7 +73,11 @@ const EXTERNAL_EDITOR_SETTING = "fileManager.externalEditorPath";
 // The height of the title bar the app draws itself. The renderer uses the
 // same number, so the bar and the window controls always line up.
 const TITLE_BAR_HEIGHT = 40;
-const { isExternalLoginUrl, isCallbackPort } = require("./external-login.cjs");
+const {
+  isExternalLoginUrl,
+  isCallbackPort,
+  waitForExternalLogin,
+} = require("./external-login.cjs");
 
 // The main process's Node.js networking (the global `fetch`) only
 // trusts Node's bundled Mozilla CA list by default, not the OS/system trust
@@ -1825,82 +1829,10 @@ ipc.handle("external-browser-login", async (_event, authUrl, callbackPort) => {
   if (!isCallbackPort(callbackPort)) {
     return { success: false, error: "Invalid callback port" };
   }
-  const http = require("http");
-
-  return new Promise((resolve) => {
-    let timeout;
-    let settled = false;
-    const server = http.createServer((req, res) => {
-      const url = new URL(req.url || "/", `http://localhost:${callbackPort}`);
-      if (url.pathname === "/oidc-callback") {
-        const success = url.searchParams.get("success");
-        const error = url.searchParams.get("error");
-        const token = url.searchParams.get("token");
-        const secondFactor = url.searchParams.get("second_factor") === "1";
-
-        res.writeHead(200, { "Content-Type": "text/html" });
-        res.end(
-          `<html><body><h2>${success === "true" || secondFactor ? "Authentication successful!" : "Authentication failed."}</h2><p>You can close this tab and return to Termix.</p><script>window.close()</script></body></html>`,
-        );
-
-        if (secondFactor) {
-          finish({
-            success: false,
-            secondFactor: true,
-            tempToken: url.searchParams.get("temp_token"),
-            factors: url.searchParams.get("second_factors"),
-          });
-        } else if (success === "true") {
-          finish({ success: true, token });
-        } else {
-          finish({
-            success: false,
-            error: error || "Authentication failed",
-          });
-        }
-        return;
-      }
-
-      res.writeHead(404, { "Content-Type": "text/plain" });
-      res.end("Not found");
-    });
-
-    const finish = (result) => {
-      if (settled) return;
-      settled = true;
-      if (timeout) clearTimeout(timeout);
-      try {
-        server.close();
-      } catch {
-        // Server may not have started yet.
-      }
-      resolve(result);
-    };
-
-    const fail = (error) => {
-      finish({
-        success: false,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    };
-
-    server.once("error", fail);
-
-    server.listen(callbackPort, "localhost", async () => {
-      try {
-        await shell.openExternal(authUrl);
-      } catch (error) {
-        fail(error);
-      }
-    });
-
-    // Timeout after 5 minutes
-    timeout = setTimeout(
-      () => {
-        fail(new Error("External login timed out"));
-      },
-      5 * 60 * 1000,
-    );
+  return waitForExternalLogin({
+    port: callbackPort,
+    openBrowser: () => shell.openExternal(authUrl),
+    log: logToFile,
   });
 });
 
