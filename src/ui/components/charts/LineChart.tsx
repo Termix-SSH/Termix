@@ -16,6 +16,8 @@ interface LineChartProps {
   timestamps: string[];
   domain: [number, number];
   yFormatter?: (v: number) => string;
+  timeLocale?: string;
+  hourCycle?: "h12" | "h23";
   height?: number;
   className?: string;
 }
@@ -64,6 +66,8 @@ export function LineChart({
   timestamps,
   domain,
   yFormatter = (v) => String(v),
+  timeLocale,
+  hourCycle,
   height = 160,
   className,
 }: LineChartProps) {
@@ -105,7 +109,9 @@ export function LineChart({
         parseServerTime(timestamps[0]).getTime()
       : 0;
 
-  const xTickIndices = pickXTicks(timestamps, rangeMs, chartW);
+  const formatTime = (timestamp: string, range: number) =>
+    formatTimestamp(timestamp, range, timeLocale, hourCycle);
+  const xTickIndices = pickXTicks(timestamps, rangeMs, chartW, formatTime);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<SVGElement>) => {
@@ -226,7 +232,7 @@ export function LineChart({
                 textAnchor={isFirst ? "start" : isLast ? "end" : "middle"}
                 fill="var(--muted-foreground)"
               >
-                {timestamps[i] ? formatTimestamp(timestamps[i], rangeMs) : ""}
+                {timestamps[i] ? formatTime(timestamps[i], rangeMs) : ""}
               </text>
             );
           })}
@@ -244,7 +250,7 @@ export function LineChart({
           }}
         >
           <div className="mb-1 font-medium text-muted-foreground">
-            {formatTimestamp(timestamps[tooltip.index], rangeMs)}
+            {formatTime(timestamps[tooltip.index], rangeMs)}
           </div>
           {series.map((s) => {
             const v = s.data[tooltip.index];

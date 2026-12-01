@@ -46,6 +46,52 @@ export function readMemoryLimit(
   return system;
 }
 
+/**
+ * An estimate of the container's working set: what its cgroup is charged,
+ * less the inactive page cache the kernel can reclaim (as `kubectl top` and
+ * `docker stats` show it), or null when it can't be read. Summing each
+ * process's RSS counts the node binary and libraries they share once per
+ * plugin.
+ */
+function readContainerUsage(): number | null {
+  const read = (file: string) => fs.readFileSync(file, "utf8");
+  for (const [usageFile, statFile, inactiveKey] of [
+    [
+      "/sys/fs/cgroup/memory.current",
+      "/sys/fs/cgroup/memory.stat",
+      "inactive_file",
+    ],
+    [
+      "/sys/fs/cgroup/memory/memory.usage_in_bytes",
+      "/sys/fs/cgroup/memory/memory.stat",
+      "total_inactive_file",
+    ],
+  ]) {
+    let usage: number;
+    try {
+      usage = Number(read(usageFile).trim());
+    } catch {
+      continue;
+    }
+    if (!Number.isFinite(usage) || usage <= 0) return null;
+    let inactive = 0;
+    try {
+      const line = read(statFile)
+        .split("\n")
+        .find((l) => l.startsWith(`${inactiveKey} `));
+      inactive = Number(line?.split(" ")[1]);
+    } catch {
+      // no stat file: count the cache too
+    }
+    // The two files are read apart: a cache sample as large as usage is
+    // stale, and a malformed one says nothing, so keep the raw figure.
+    return Number.isFinite(inactive) && inactive >= 0 && inactive < usage
+      ? usage - inactive
+      : usage;
+  }
+  return null;
+}
+
 export interface PluginMemoryReport {
   core: { rssMb: number };
   plugins: Array<{
@@ -56,7 +102,7 @@ export interface PluginMemoryReport {
     busy: string | null;
     rssMb: number | null;
   }>;
-  /** Termix plus every running plugin process. */
+  /** Termix plus every running plugin process; in a container, its cgroup's use. */
   totalMb: number;
   pluginsMb: number;
   running: number;
@@ -70,6 +116,7 @@ export function buildMemoryReport(
   statuses: SandboxStatus[],
   coreRssBytes: number,
   limit: MemoryLimit,
+  containerUsedBytes: number | null = null,
 ): PluginMemoryReport {
   const plugins = statuses
     .map((status) => ({
@@ -82,7 +129,10 @@ export function buildMemoryReport(
     .sort((a, b) => (b.rssMb ?? 0) - (a.rssMb ?? 0));
   const pluginsMb = plugins.reduce((sum, p) => sum + (p.rssMb ?? 0), 0);
   const coreMb = Math.round(coreRssBytes / MB);
-  const totalMb = coreMb + pluginsMb;
+  const totalMb =
+    limit.source === "container" && containerUsedBytes !== null
+      ? Math.round(containerUsedBytes / MB)
+      : coreMb + pluginsMb;
   return {
     core: { rssMb: coreMb },
     plugins,
@@ -97,10 +147,12 @@ export function buildMemoryReport(
 
 export async function currentMemoryReport(): Promise<PluginMemoryReport> {
   const { getSandboxSupervisor } = await import("./supervisor.js");
+  const limit = readMemoryLimit();
   return buildMemoryReport(
     getSandboxSupervisor().status(),
     process.memoryUsage().rss,
-    readMemoryLimit(),
+    limit,
+    limit.source === "container" ? readContainerUsage() : null,
   );
 }
 

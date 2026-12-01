@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "Port {{port}} används redan av ett annat program. Detta är oftast en Termix Docker-container eller en kvarvarande Termix-process från en tidigare session. Stäng den och starta om Termix.",
     "embeddedServerPortInUseUnknownPort": "En av portarna som Termix behöver används redan av ett annat program. Stäng det som använder porten och starta om Termix.",
     "embeddedServerOldDatabase": "Din lokala data är från Termix 2.8 eller äldre och måste först migreras via version 2.9. Installera Termix 2.9.1, öppna den en gång så att den kan flytta dina data, och uppgradera sedan till denna version igen.",
-    "embeddedServerCrashed": "Den lokala servern stoppade oväntat. Starta om Termix och kontrollera skrivbordsloggen om detta fortsätter att hända.",
+    "embeddedServerCrashed": "Den lokala servern stoppades oväntat. Starta om Termix. Om det fortsätter att hända visar raderna nedan och loggmappen varför.",
+    "embeddedServerNativeModule": "En del av Termix matchar inte denna version av appen. Detta händer när en ny portabel app packas upp över en gammal. Installera om Termix, eller packa upp den portabla appen i en tom mapp.",
+    "embeddedServerLastLines": "Sista raderna från den lokala servern",
+    "embeddedServerOpenLogFolder": "Öppna loggmappen",
     "resetCodeSent": "Återställningskod skickad till Docker-loggarna",
     "codeVerified": "Koden verifierades framgångsrikt",
     "passwordResetSuccess": "Lösenordet återställdes framgångsrikt",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "Hur hela appen är uppbyggd. Teman och layouter kommer från plugins.",
+    "installHelp": "Så här installerar du layouter och teman",
     "defaultsLabel": "Standard för alla",
     "defaultsHint": "Vad användare ser tills de väljer sin egen layout eller sitt eget tema.",
     "followDefault": "Använd standard",
@@ -1522,6 +1526,9 @@
       "uninstall": "Avinstallera",
       "enable": "Aktivera",
       "disable": "Inaktivera",
+      "disableOnDevice": "Stäng av här",
+      "deviceToggleHint": "Stänger av det på denna dator endast. Din server håller det påslaget.",
+      "offOnThisDevice": "Av på denna dator. Din server kör det fortfarande.",
       "restart": "Starta om",
       "update": "Uppdatera",
       "updateAll": "Uppdatera alla",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 plugin är skapat för en äldre version av Termix och förblir inaktiverat tills det uppdateras: {{names}}.",
         "notice_other": "{{count}} plugins är skapade för en äldre version av Termix och förblir inaktiverade tills de uppdateras: {{names}}.",
         "why": "De är skapade för plugin-API 1, som kördes inuti servern. Termix kör nu varje plugin i sin egen process, så varje plugin behöver en version skapad för plugin-API 2. Uppdatera officiella plugins här, och be författaren till ett community-plugin om en ny version.",
-        "guide": "Hur plugins migrerar till API 2"
+        "guide": "Hur plugins migrerar till API 2",
+        "update_one": "Uppdatera den nu",
+        "update_other": "Uppdatera alla {{count}} nu"
       },
       "provenance": {
         "verified": "Bygg verifierat",
@@ -1717,6 +1726,7 @@
       "showMore": "Visa {{count}} till ({{total}} kvar)",
       "memory": {
         "summary": "Minne: {{total}} av {{limit}} | plugins {{plugins}} | {{running}} körs",
+        "summaryContainer": "Minne: {{total}} av {{limit}} | plugin RSS {{plugins}}, delat minne räknas i varje | {{running}} körs",
         "lowTitle": "Servern har lite minne kvar",
         "lowBody": "Termix och dess plugins använder {{total}} av {{limit}}. Ge servern mer minne eller stäng av plugins du inte använder.",
         "idle": "Inaktiv",
@@ -1877,6 +1887,7 @@
     "logsWarn": "Varningar och fel",
     "logsError": "Fel",
     "logsPlugin": "Plugin",
+    "logsCount": "{{count}} rader",
     "logsFailed": "Kunde inte ladda loggar",
     "logsPause": "Pausa",
     "logsResume": "Återuppta",
@@ -1892,7 +1903,8 @@
       "console": "Webbläsarkonsol",
       "network": "Nätverk",
       "page": "Webbläsare och fönster",
-      "dom": "Sidlayout"
+      "dom": "Sidlayout",
+      "desktop": "Skrivbordsapp"
     },
     "partHints": {
       "server": "Version, databas, SSL och vilka inställningar som är aktiverade",
@@ -1905,7 +1917,8 @@
       "console": "Senaste konsolraderna från sidan och plugins",
       "network": "Senaste förfrågningar och deras status",
       "page": "Webbläsare, skärmstorlek och lagringsnycklar",
-      "dom": "Sidans layout, utan text"
+      "dom": "Sidans layout, utan text",
+      "desktop": "Uppdateringsstatus och appens egen logg"
     }
   }
 }

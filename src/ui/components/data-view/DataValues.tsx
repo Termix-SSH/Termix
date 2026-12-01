@@ -80,7 +80,7 @@ function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
   const valueText = tone === "default" ? "text-accent-brand" : TEXT[tone];
   if (layout === "inline") {
     return (
-      <div className="flex items-center gap-1.5 px-1.5" data-data-bar>
+      <div className="flex items-center gap-1 px-1.5" data-data-bar>
         <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
           {item.label}
         </span>
@@ -92,7 +92,11 @@ function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
             />
           )}
         </div>
-        <span className="w-7 shrink-0 text-right text-[10px] tabular-nums text-muted-foreground">
+        {/* Left aligned so the value stays by its own bar, not the next label. */}
+        <span
+          className="w-8 shrink-0 text-left text-[10px] tabular-nums text-muted-foreground"
+          data-data-bar-value
+        >
           {item.value === null ? "--" : percent(item.value)}
         </span>
       </div>

@@ -1665,6 +1665,12 @@ export interface PluginHostProbeTarget {
   statusCheckEnabled: boolean;
   /** Seconds, or null to use the global interval. */
   statusCheckInterval: number | null;
+  /**
+   * A relay through a linked server may carry this host. Check it with
+   * ctx.ssh.probe, which goes through the relay, not a ping from here.
+   * Termix 26.12.0.
+   */
+  relayed?: boolean;
 }
 
 /**
@@ -2872,7 +2878,10 @@ export interface PluginUsers extends Partial<PluginUserAccounts> {
 export interface PluginOpenIsolatedWindowRequest {
   /** http(s) only. Refused when it points anywhere else. */
   url: string;
-  /** Isolated Electron session partition; a fresh one when omitted. */
+  /**
+   * A label for the window's session. Windows of this plugin with the same
+   * label share one; a fresh session when omitted.
+   */
   partition?: string;
   title?: string;
   /** Present an invalid TLS certificate on this window's own origin only. */
@@ -3922,13 +3931,11 @@ export interface PluginContext {
   readonly diagnostics: PluginDiagnostics;
 
   /**
-   * Runs `fn` with `userId` as the acting user, for background work that has
-   * no request behind it. Always audited, and every core API inside still
-   * applies that user's RBAC.
+   * Runs `fn` with `userId` as the acting user. On Termix 26.12.0 and later,
+   * naming the current actor keeps the existing session and scopes.
    *
-   * Needs users:impersonate. That, auth.issueUserToken and a `userId` option
-   * on services.get or secrets.getShared are the only ways a plugin can act
-   * as a user it names.
+   * Switching to a named user for background work requires users:impersonate
+   * and is audited. Every core API inside still applies that user's RBAC.
    */
   asUser: <T>(userId: string, fn: () => Promise<T> | T) => Promise<T>;
 

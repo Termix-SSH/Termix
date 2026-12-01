@@ -1057,7 +1057,10 @@
     "embeddedServerPortInUse": "Ports {{port}} jau tiek izmantots citā programmā. Parasti tas ir Termix Docker konteineris vai iepriekšējās sesijas Termix process. Aizveriet to un restartējiet Termix.",
     "embeddedServerPortInUseUnknownPort": "Viens no portiem, kurus Termix nepieciešams, jau tiek izmantots citā programmā. Aizveriet to, kas to izmanto, un restartējiet Termix.",
     "embeddedServerOldDatabase": "Jūsu vietējie dati ir no Termix 2.8 vai vecākas versijas, un tiem vispirms ir jāiziet cauri 2.9 versijai. Instalējiet Termix 2.9.1, atveriet to vienu reizi, lai tas pārvietotu jūsu datus, pēc tam atkal atjauniniet uz šo versiju.",
-    "embeddedServerCrashed": "Vietējais serveris negaidīti apstājās. Restartējiet Termix un, ja tas turpinās notikt, pārbaudiet darbvirsmas žurnālu.",
+    "embeddedServerCrashed": "Vietējais serveris negaidīti apstājās. Restartējiet Termix. Ja tas turpinās atkārtoties, zemāk redzamās rindas un žurnāla (log) mape parāda iemeslu.",
+    "embeddedServerNativeModule": "Termix daļa neatbilst šai lietotnes versijai. Tas notiek, kad jauna pārnēsājama lietotne tiek izpakota virs vecās. Pārinstalējiet Termix vai izpakojiet pārnēsājamo lietotni tukšā mapē.",
+    "embeddedServerLastLines": "Pēdējās rindas no vietējā servera",
+    "embeddedServerOpenLogFolder": "Atvērt žurnāla mapi",
     "resetCodeSent": "Atiestatīšanas kods nosūtīts uz Docker žurnāliem",
     "codeVerified": "Kods veiksmīgi verificēts",
     "passwordResetSuccess": "Parole veiksmīgi nomainīta",
@@ -1147,6 +1150,7 @@
   },
   "looks": {
     "layoutHint": "Kāda ir visas lietotnes izkārtojuma struktūra. Tēmas un izkārtojumi ir no spraudņiem.",
+    "installHelp": "Kā instalēt izkārtojumus un tēmas",
     "defaultsLabel": "Noklusējums visiem",
     "defaultsHint": "Ko cilvēki redz, līdz viņi izvēlas savu izkārtojumu vai tēmu.",
     "followDefault": "Izmantot noklusējumu",
@@ -1556,6 +1560,9 @@
       "uninstall": "Atinstalēt",
       "enable": "Ieslēgt",
       "disable": "Izslēgt",
+      "disableOnDevice": "Izslēgt šeit",
+      "deviceToggleHint": "Izslēdz to tikai šajā datorā. Jūsu serveris to turpina palaist.",
+      "offOnThisDevice": "Izslēgts šajā datorā. Jūsu serveris to turpina palaist.",
       "restart": "Restartēt",
       "update": "Atjaunināt",
       "updateAll": "Atjaunināt visus",
@@ -1574,7 +1581,10 @@
         "notice_one": "1 spraudnis tika izveidots vecākai Termix versijai un paliek izslēgts, līdz tas tiek atjaunināts: {{names}}.",
         "notice_other": "{{count}} spraudņi tika izveidoti vecākai Termix versijai un paliek izslēgti, līdz tie tiek atjaunināti: {{names}}.",
         "why": "Tie tika izveidoti spraudņu API 1, kas darbojās servera iekšienē. Tagad Termix palaiž katru spraudni savā procesā, tāpēc katram ir nepieciešama versija, kas izveidota spraudņu API 2. Atjauniniet oficiālos šeit un lūdziet kopienas spraudņa autoram jaunu versiju.",
-        "guide": "Kā spraudņi pāriet uz API 2"
+        "guide": "Kā spraudņi pāriet uz API 2",
+        "update_zero": "Atjaunināt visus {{count}} tagad",
+        "update_one": "Atjaunināt to tagad",
+        "update_other": "Atjaunināt visus {{count}} tagad"
       },
       "provenance": {
         "verified": "Veidošana pārbaudīta",
@@ -1758,6 +1768,7 @@
       "showMore": "Rādīt vēl {{count}} (atlicis {{total}})",
       "memory": {
         "summary": "Atmiņa: {{total}} no {{limit}} | spraudņi {{plugins}} | {{running}} darbojas",
+        "summaryContainer": "Atmiņa: {{total}} no {{limit}} | spraudņa RSS {{plugins}}, kopīgo atmiņu ieskaita katrā | {{running}} darbojas",
         "lowTitle": "Šim serverim ir maz atmiņas",
         "lowBody": "Termix un tā spraudņi izmanto {{total}} no {{limit}}. Piešķiriet serverim vairāk atmiņas vai izslēdziet spraudņus, kurus neizmantojat.",
         "idle": "Dīkstāvē",
@@ -1942,7 +1953,8 @@
       "console": "Pārlūkprogrammas konsole",
       "network": "Tīkls",
       "page": "Pārlūkprogramma un logs",
-      "dom": "Lapas izkārtojums"
+      "dom": "Lapas izkārtojums",
+      "desktop": "Darbvirsmas lietotne"
     },
     "partHints": {
       "server": "Versija, datubāze, SSL un iestatījumi, kas ir aktivizēti",
@@ -1955,7 +1967,8 @@
       "console": "Jaunākās konsoles rindas no lapas un spraudņiem",
       "network": "Jaunākie pieprasījumi un to statusi",
       "page": "Pārlūkprogramma, ekrāna izmērs un glabāšanas atslēgu nosaukumi",
-      "dom": "Lapas izkārtojums bez teksta"
+      "dom": "Lapas izkārtojums bez teksta",
+      "desktop": "Atjauninājumu statuss un pašas lietotnes žurnāls"
     }
   }
 }

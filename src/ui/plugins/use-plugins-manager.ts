@@ -452,7 +452,7 @@ export function usePluginsManager() {
         failToast(error, "plugins.manager.errors.state", plugin.name);
         return;
       }
-      if (enable && registry?.managedByServer) {
+      if (enable && registry?.managedByServer && !plugin.offOnThisDevice) {
         setConsent({
           plugin,
           mode: "enable",

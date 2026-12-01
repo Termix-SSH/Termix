@@ -247,7 +247,16 @@ export async function connectHost(
     });
 
     client.on("keyboard-interactive", keyboardInteractive);
-    client.connect(config);
+    try {
+      client.connect(config);
+    } catch (error) {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timeout);
+        jumpClient?.end();
+        reject(error);
+      }
+    }
   });
 
   return { client, jumpClient, host, config, dispose };

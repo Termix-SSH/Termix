@@ -61,9 +61,18 @@ describe("desktop settings", () => {
       rendererSettings({
         closeToTray: "no",
         defaultConnectionOrigin: "elsewhere",
+        hardwareAcceleration: "off",
       } as never),
     ).toEqual({});
     expect(rendererSettings(null as never)).toEqual({});
+  });
+
+  it("lets the page turn hardware acceleration off, on by default", () => {
+    const settings = load();
+    expect(settings.getDesktopSettings().hardwareAcceleration).toBe(true);
+    expect(
+      settings.rendererSettings({ hardwareAcceleration: false } as never),
+    ).toEqual({ hardwareAcceleration: false });
   });
 
   it("keeps saved settings when one is changed", () => {

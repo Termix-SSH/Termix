@@ -6,6 +6,7 @@ import {
 import { listHostProtocols } from "../../hosts/protocol-auth/registry.js";
 import { sanitizeProtocolAuthForRecipient } from "../../hosts/protocol-auth/summary.js";
 import { hostLock } from "../../hosts/locks.js";
+import { sshPortOf } from "../../hosts/defaults/core-columns.js";
 
 export function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
@@ -313,6 +314,74 @@ const SENSITIVE_FIELDS = [
   "socks5Password",
 ];
 
+function stripProxyChainPasswords(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((node) => {
+      if (node && typeof node === "object" && !Array.isArray(node)) {
+        const { password: _pw, ...rest } = node as Record<string, unknown>;
+        return rest;
+      }
+      return node;
+    });
+  }
+  if (typeof value === "string" && value) {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) {
+        return JSON.stringify(stripProxyChainPasswords(parsed));
+      }
+    } catch {
+      return value;
+    }
+  }
+  return value;
+}
+
+type ProxyNode = Record<string, unknown>;
+
+function parseProxyChain(value: unknown): ProxyNode[] | null {
+  let parsed = value;
+  if (typeof value === "string") {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  return Array.isArray(parsed)
+    ? parsed.filter(
+        (node): node is ProxyNode =>
+          !!node && typeof node === "object" && !Array.isArray(node),
+      )
+    : null;
+}
+
+/**
+ * Hosts are read without proxy chain passwords, so a saved chain hop with no
+ * password keeps the one stored for the same hop.
+ */
+export function keepProxyChainPasswords(
+  incoming: string | null,
+  stored: string | null,
+): string | null {
+  const next = parseProxyChain(incoming);
+  const previous = parseProxyChain(stored);
+  if (!next || !previous) return incoming;
+  const sameHop = (a: ProxyNode, b: ProxyNode) =>
+    a.host === b.host &&
+    String(a.port ?? "") === String(b.port ?? "") &&
+    (a.username ?? "") === (b.username ?? "") &&
+    (a.type ?? "socks5") === (b.type ?? "socks5");
+  const merged = next.map((node) => {
+    if (typeof node.password === "string" && node.password) return node;
+    const match = previous.find((old) => sameHop(old, node));
+    return typeof match?.password === "string" && match.password
+      ? { ...node, password: match.password }
+      : node;
+  });
+  return JSON.stringify(merged);
+}
+
 export function stripSensitiveFields(
   host: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -323,6 +392,9 @@ export function stripSensitiveFields(
   result.hasSudoPassword = !!host.sudoPassword;
   for (const field of SENSITIVE_FIELDS) {
     delete result[field];
+  }
+  if (result.socks5ProxyChain !== undefined) {
+    result.socks5ProxyChain = stripProxyChainPasswords(result.socks5ProxyChain);
   }
   if (
     result.terminalConfig &&
@@ -491,7 +563,7 @@ export function transformHostResponse(
     pin: !!host.pin,
     shareSshAuth: !!host.shareSshAuth,
     enableSsh: !!host.enableSsh,
-    sshPort: host.sshPort ?? host.port ?? 22,
+    sshPort: sshPortOf(host) ?? 22,
     jumpHosts: host.jumpHosts ? JSON.parse(host.jumpHosts as string) : [],
     // Moved into a plugin's host settings; its hostPayloadLegacy puts it
     // back for 2.8 clients.

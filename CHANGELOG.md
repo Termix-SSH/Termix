@@ -1,21 +1,95 @@
 # Changelog
 
-## 26.11.4
+## 26.12.0
 
 ### Added
 
+- Charts can use a chosen clock format for time labels
+- Link from Appearance to instructions for installing more layouts and themes
 - Diagnostics report in the desktop app includes the update status and the app's own log
 - Plugins tab: plugins made for an older Termix can be updated right from the notice that lists them
+- Diagnostics report: when a reverse proxy changes the Host header so plugin frames are blocked, it says so and how to fix the proxy, instead of only listing plugins that timed out
+- Plugins can save big files straight from the server, so the save dialog shows at once and the file never has to fit in memory first
+- Termix also warns about a login proxy that answers plugin files with its own sign in page, not only one that redirects or refuses them
+- Desktop app linked to a server: a plugin the server runs can be turned off on this desktop only, from the Plugins tab. Sync leaves it off until you turn it back on
+- Docker image: a termix-health command for compose healthchecks, since the image has no curl or wget
 
 ### Changed
 
 - Plugins made for an older Termix get their update on the next update check, even with auto update off
 - Desktop app: an update that fails its signature check links to its release page instead of only saying the check failed
+- Signing in to the mobile app through an identity provider needs the newest mobile app
+- After a server restart, a sign in that was waiting for its second factor starts over
+- Docker with every capability dropped: plugins need CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID and KILL in cap_add. The compose file and install docs list them
 
 ### Fixed
 
+- Plugins are no longer all restarted when the computer wakes from sleep or the desktop app comes back from the background
+- Desktop app: the back button on the diagnostics page works again (the title bar no longer swallows the click)
+- Let regular users register passkeys for their own accounts
+- Plugin views opened in their own window list your hosts and use your theme again
+- Bar rows in toolbars, like CPU, memory and disk under a terminal, keep each percent next to its own bar instead of the next label
+- Finished plugin streams and disconnected HTTP responses could keep memory allocated
+- An active desktop display connection could be stopped as idle
+- A failed background call could leave an unhandled rejection in a plugin process
+- Repeated plugin process failures could turn off the active layout
+- The container memory warning could count shared process memory more than once
+- Cross-host file copies and streamed downloads could fail when a plugin opened an SFTP file
+- Starting on a 2.8 database now names the 2.9.1 Docker image that exists, ghcr.io/lukegus/termix:2.9.1
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
+- Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
+- MariaDB before 12: Termix failed to start with an SQL syntax error in the unique username migration
+- Importing hosts merged hosts with the same address, port and user that sit behind different jump hosts
+- Importing an SSH config kept the quotes around a quoted HostName
+- Desktop app linked to a server: plugin updates from the server are checked more closely before they are installed
+- Desktop app linked to a server: plugins signed with the current Termix keys were switched off after each update and had to be turned on by hand
+- Desktop app: windows a plugin opens always get a session of their own
+- Rate limits now apply however a URL is cased
+- Route rules for sessions started by plugins now apply however a URL is cased
+- Docker with all capabilities dropped: stopping the container skipped the final save, and plugins could not always be stopped. The compose file now adds KILL
+- Plugins that run work as other users now need that permission granted, not only listed
+- Plugin migrations are checked more strictly for database functions
+- SOCKS proxy chain passwords are handled like other saved passwords: left out of host reads and shared exports, and kept when a host is saved
+- Plugin pages can read your hosts, credentials, sessions and keys only when their plugin asks for that access
+- Hosts could pulse as checking when no status checks were running
+- Plugins were restarted after the server was busy for half a minute, and turned off after this happened a few times, even though they were working
+- Plugin pages could not run other plugins' actions they are allowed to run and showed "Not available to plugin views"
+- Plugin pages could not read pictures from the clipboard. They can again, right after a click, like text
+- Dropdowns in plugin pages closed again the moment they opened
+- Downloads from plugin pages did nothing
+- Downloads from plugin pages still did nothing when the page saved the file without adding the link to the page, or let go of the file right after, like the Import-Export host export and Remote Desktop files
+- Toasts raised by plugin pages never showed
+- Plugin pages never loaded when the address had a query, like ?success=true after a login redirect
+- Plugin pages never loaded in Chrome when Termix was opened on a local network address
+- Plugin pages could not show their own pages in an inner frame
+- Plugin tabs could not put keyboard focus back after a tab switch until you clicked them
+- After switching tabs with a shortcut, typing could still go to the terminal in the tab you left, on another server
+- With DevTools open, the console filled with errors about plugin files under plugin-assets/node_modules
+- Desktop app: plugin sockets to the built-in server were blocked, so some sessions hung while connecting
+- Desktop app: plugins could start without knowing they run in the desktop app and hide their desktop-only entries
+- The web app could fail to start behind a proxy or CDN that rewrites the page security policy
+- Host editor: a plugin's host settings tab went missing when the plugin also added a section in another group
+- SSH relays could keep a connection slot or a jump host open when the client left early
+- Cross-host action reads could serve a result cached for different inputs
+- Plugin binary downloads now stop at the size limit instead of reading the whole file first
+- Dragging a pane or tile edge could stay stuck when the mouse was let go outside the window
+- Docker: security key logins did not work, SSL_CERT_PATH and SSL_KEY_PATH were ignored, and the saved .env was run as a script instead of read
+- Desktop app: local terminals no longer inherit Termix's own keys and internal settings from the environment
+- Postgres: an idle connection dropping could crash the server, and connecting to a database that does not answer waited forever
+- Desktop app: updates could fail their signature check when an old copy of the signing trust data was cached
+- Desktop app on Windows: hardware acceleration is on again, so long terminal sessions scroll smoothly. It turns itself off if the graphics process keeps crashing, and can be turned off in the desktop settings
+- Desktop app: when the local server cannot start, the screen shows its last lines and a button to open the log folder, and says when a portable app was unpacked over an old one
+- Desktop app: Sync and plugins failed against a server whose certificate comes from a private CA, since the app drops NODE_EXTRA_CA_CERTS. The backend and plugins now trust the system certificate store like the app window does, so add the CA there
+- Desktop app: linking to a server, plugin downloads and update checks ignored the system proxy
+- Desktop app linked to a server: File Manager and other plugins connected straight to hosts set to connect from the server, and status checks showed hosts only the server can reach as offline
+- Desktop app linked to a server: a plugin starting in the app, like after switching to the full build, no longer resets every host's own settings for that plugin on the server to the plugin's defaults
+- Desktop app: linking and sync never finished when the server is only reachable through a SOCKS proxy, from the system settings or ALL_PROXY
+- Diagnostics report in the desktop app: plugin files were listed as failing to load when they loaded fine
+- A plugin waiting on another plugin, like a layout on a linked desktop, now starts as soon as that plugin is turned on instead of after a restart
+- Desktop app on macOS: clicking the Dock icon while the app was starting left a blank second window, and closing that window hid the real one
+- Desktop app: signing in with OIDC could end on a refused connection to localhost, and reloading that tab or going back was refused too
+- Custom SSH ports showed as 22 on older and imported hosts, and saving could replace them. Startup repairs the hosts it safely can
 
 ## 26.11.3
 

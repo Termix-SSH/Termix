@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "Port {{port}} er allerede i bruk av et annet program. Dette er vanligvis en Termix Docker-container eller en etterlatt Termix-prosess fra en tidligere økt. Lukk den, og start deretter Termix på nytt.",
     "embeddedServerPortInUseUnknownPort": "En av portene Termix trenger er allerede i bruk av et annet program. Lukk det som bruker den, og start deretter Termix på nytt.",
     "embeddedServerOldDatabase": "De lokale dataene dine er fra Termix 2.8 eller eldre og må først oppgraderes gjennom versjon 2.9. Installer Termix 2.9.1, åpne den én gang slik at den kan flytte dataene dine, og oppgrader deretter til denne versjonen igjen.",
-    "embeddedServerCrashed": "Den lokale serveren stoppet uventet. Start Termix på nytt, og sjekk skrivebordsloggen hvis dette fortsetter å skje.",
+    "embeddedServerCrashed": "Den lokale serveren stoppet uventet. Start Termix på nytt. Hvis problemet vedvarer, viser linjene nedenfor og loggmappen årsaken.",
+    "embeddedServerNativeModule": "En del av Termix samsvarer ikke med denne versjonen av appen. Dette skjer når en ny bærbar apppakke pakkes ut over en gammel. Installer Termix på nytt, eller pakk ut den bærbare appen i en tom mappe.",
+    "embeddedServerLastLines": "Siste linjer fra den lokale serveren",
+    "embeddedServerOpenLogFolder": "Åpne loggmappen",
     "resetCodeSent": "Tilbakestillingskode sendt til Docker-logger",
     "codeVerified": "Koden ble verifisert",
     "passwordResetSuccess": "Passordet ble tilbakestilt",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "Hvordan hele appen er lagt ut. Temaer og oppsett kommer fra plugins.",
+    "installHelp": "Slik installerer du oppsett og temaer",
     "defaultsLabel": "Standard for alle",
     "defaultsHint": "Hva folk ser til de velger sitt eget oppsett eller tema.",
     "followDefault": "Bruk standard",
@@ -1522,6 +1526,9 @@
       "uninstall": "Avinstaller",
       "enable": "Aktiver",
       "disable": "Deaktiver",
+      "disableOnDevice": "Slå av her",
+      "deviceToggleHint": "Slår det av kun på denne datamaskinen. Serveren din holder det på.",
+      "offOnThisDevice": "Av på denne datamaskinen. Serveren din kjører det fortsatt.",
       "restart": "Start på nytt",
       "update": "Oppdater",
       "updateAll": "Oppdater alle",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 tilleg er laget for en eldre versjon av Termix og holdes avskrudd til det blir oppdatert: {{names}}.",
         "notice_other": "{{count}} tillegg er laget for en eldre versjon av Termix og holdes avskrudd til de blir oppdatert: {{names}}.",
         "why": "De er laget for tilleggs-API 1, som kjørte inne i serveren. Termix kjører nå hvert tilleg i sin egen prosess, så hvert tilleg trenger en versjon laget for tilleggs-API 2. Oppdater offisielle tillegg her, og be forfatteren av et fellesskapstilleg om en ny versjon.",
-        "guide": "Slik migrerer tillegg til API 2"
+        "guide": "Slik migrerer tillegg til API 2",
+        "update_one": "Oppdater den nå",
+        "update_other": "Oppdater alle {{count}} nå"
       },
       "provenance": {
         "verified": "Bygging verifisert",
@@ -1717,6 +1726,7 @@
       "showMore": "Vis {{count}} til ({{total}} igjen)",
       "memory": {
         "summary": "Minne: {{total}} av {{limit}} | tillegg {{plugins}} | {{running}} kjører",
+        "summaryContainer": "Minne: {{total}} av {{limit}} | plugin RSS {{plugins}}, delt minne tellt i hver | {{running}} kjørende",
         "lowTitle": "Serveren har lite minne",
         "lowBody": "Termix og tilleggene bruker {{total}} av {{limit}}. Gi serveren mer minne eller skru av tilleg du ikke bruker.",
         "idle": "Inaktiv",
@@ -1893,7 +1903,8 @@
       "console": "Nettleserkonsoll",
       "network": "Nettverk",
       "page": "Nettleser og vindu",
-      "dom": "Sideoppsett"
+      "dom": "Sideoppsett",
+      "desktop": "Skrivebordsapp"
     },
     "partHints": {
       "server": "Versjon, database, SSL og hvilke innstillinger som er satt",
@@ -1906,7 +1917,8 @@
       "console": "Nylige konsollinjer fra siden og plugins",
       "network": "Nylige forespørsler og deres status",
       "page": "Nettleser, skjermstørrelse og lagringsnøkkelnavn",
-      "dom": "Sides oppsett, uten tekst"
+      "dom": "Sides oppsett, uten tekst",
+      "desktop": "Oppdateringsstatus og appens egen logg"
     }
   }
 }

@@ -1070,7 +1070,10 @@
     "embeddedServerPortInUse": "Port {{port}} jest już używany przez inny program. Zazwyczaj jest to kontener Docker Termix lub pozostały proces Termix z poprzedniej sesji. Zamknij go, a następnie uruchom Termix ponownie.",
     "embeddedServerPortInUseUnknownPort": "Jeden z portów wymaganych przez Termix jest już używany przez inny program. Zamknij program, który go używa, a następnie uruchom Termix ponownie.",
     "embeddedServerOldDatabase": "Twoje lokalne dane pochodzą z Termix 2.8 lub starszej wersji i muszą zostać najpierw zaktualizowane do wersji 2.9. Zainstaluj Termix 2.9.1, otwórz go raz, aby mógł przenieść Twoje dane, a następnie zaktualizuj ponownie do tej wersji.",
-    "embeddedServerCrashed": "Lokalny serwer zatrzymał się nieoczekiwanie. Uruchom Termix ponownie i sprawdź dziennik pulpitu, jeśli problem będzie się powtarzał.",
+    "embeddedServerCrashed": "Lokalny serwer zatrzymał się nieoczekiwanie. Uruchom ponownie Termix. Jeśli problem będzie się powtarzał, poniższe wiersze oraz folder z logami pokażą przyczynę.",
+    "embeddedServerNativeModule": "Część Termixu nie jest zgodna z tą wersją aplikacji. Dzieje się tak, gdy nowa aplikacja przenośna jest wypakowywana na starych plikach. Zainstaluj ponownie Termix lub wypakuj aplikację przenośną do pustego folderu.",
+    "embeddedServerLastLines": "Ostatnie wiersze z lokalnego serwera",
+    "embeddedServerOpenLogFolder": "Otwórz folder z logami",
     "resetCodeSent": "Kod resetowania wysłany do logów Docker",
     "codeVerified": "Kod zweryfikowany pomyślnie",
     "passwordResetSuccess": "Hasło zostało pomyślnie zresetowane",
@@ -1164,6 +1167,7 @@
   },
   "looks": {
     "layoutHint": "Jak wygląda układ całej aplikacji. Motywy i układy pochodzą z wtyczek.",
+    "installHelp": "Jak instalować układy i motywy",
     "defaultsLabel": "Domyślne dla wszystkich",
     "defaultsHint": "To, co widzą użytkownicy, dopóki nie wybiorą własnego układu lub motywu.",
     "followDefault": "Użyj domyślnego",
@@ -1590,6 +1594,9 @@
       "uninstall": "Odinstaluj",
       "enable": "Włącz",
       "disable": "Wyłącz",
+      "disableOnDevice": "Wyłącz tutaj",
+      "deviceToggleHint": "Wyłącza to tylko na tym komputerze. Twój serwer nadal go uruchamia.",
+      "offOnThisDevice": "Wyłączony na tym komputerze. Twój serwer nadal go uruchamia.",
       "restart": "Uruchom ponownie",
       "update": "Aktualizuj",
       "updateAll": "Aktualizuj wszystkie",
@@ -1609,7 +1616,11 @@
         "notice_many": "{{count}} wtyczek zostało stworzonych dla starszej wersji Termix i pozostaną wyłączone do czasu ich aktualizacji: {{names}}.",
         "notice_other": "{{count}} wtyczek zostało stworzonych dla starszej wersji Termix i pozostaną wyłączone do czasu ich aktualizacji: {{names}}.",
         "why": "Zostały stworzone dla interfejsu API wtyczek 1, który działał wewnątrz serwera. Termix teraz uruchamia każdą wtyczkę w osobnym procesie, więc każda potrzebuje wersji stworzonej dla interfejsu API wtyczek 2. Zaktualizuj oficjalne wtyczki tutaj i poproś autora wtyczki społecznościowej o nową wersję.",
-        "guide": "Jak wtyczki przechodzą na interfejs API 2"
+        "guide": "Jak wtyczki przechodzą na interfejs API 2",
+        "update_one": "Aktualizuj teraz",
+        "update_few": "Aktualizuj wszystkie {{count}} teraz",
+        "update_many": "Aktualizuj wszystkie {{count}} teraz",
+        "update_other": "Aktualizuj wszystkie {{count}} teraz"
       },
       "provenance": {
         "verified": "Budowanie zweryfikowane",
@@ -1799,6 +1810,7 @@
       "showMore": "Pokaż {{count}} więcej (pozostało {{total}})",
       "memory": {
         "summary": "Pamięć: {{total}} z {{limit}} | wtyczki {{plugins}} | {{running}} uruchomionych",
+        "summaryContainer": "Pamięć: {{total}} z {{limit}} | RSS wtyczki {{plugins}}, pamięć współdzielona liczona dla każdej | {{running}} uruchomionych",
         "lowTitle": "Ten serwer ma mało pamięci",
         "lowBody": "Termix i jego wtyczki używają {{total}} z {{limit}}. Dodaj więcej pamięci do serwera lub wyłącz wtyczki, których nie używasz.",
         "idle": "Bezczynny",
@@ -1991,7 +2003,8 @@
       "console": "Konsola przeglądarki",
       "network": "Sieć",
       "page": "Przeglądarka i okno",
-      "dom": "Układ strony"
+      "dom": "Układ strony",
+      "desktop": "Aplikacja desktopowa"
     },
     "partHints": {
       "server": "Wersja, baza danych, SSL i ustawione opcje",
@@ -2004,7 +2017,8 @@
       "console": "Ostatnie wpisy konsoli ze strony i wtyczek",
       "network": "Ostatnie żądania i ich status",
       "page": "Przeglądarka, rozmiar ekranu i nazwy kluczy pamięci",
-      "dom": "Układ strony bez tekstu"
+      "dom": "Układ strony bez tekstu",
+      "desktop": "Status aktualizacji i własny dziennik aplikacji"
     }
   }
 }

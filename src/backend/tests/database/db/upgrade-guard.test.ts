@@ -22,6 +22,11 @@ describe("assertNotPre29Database", () => {
   it("opens a new database", async () => {
     await expect(assertNotPre29Database(tables())).resolves.toBeUndefined();
   });
+
+  it("names a 2.9 image that exists", () => {
+    // ghcr.io/termix-ssh/termix starts at 26.10.0.
+    expect(PRE_29_DATABASE_ERROR).toContain("ghcr.io/lukegus/termix:2.9.1");
+  });
 });
 
 describe("a real 2.8.0 schema", () => {

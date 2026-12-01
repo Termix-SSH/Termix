@@ -1031,7 +1031,10 @@
     "embeddedServerPortInUse": "Cổng {{port}} đang được sử dụng bởi một chương trình khác. Điều này thường là do một container Docker Termix hoặc một tiến trình Termix còn sót lại từ phiên trước. Hãy đóng nó đi, sau đó khởi động lại Termix.",
     "embeddedServerPortInUseUnknownPort": "Một trong các cổng mà Termix cần đang bị một chương trình khác sử dụng. Hãy đóng chương trình đang sử dụng cổng đó, sau đó khởi động lại Termix.",
     "embeddedServerOldDatabase": "Dữ liệu cục bộ của bạn từ Termix 2.8 hoặc cũ hơn và cần phải được nâng cấp qua phiên bản 2.9 trước. Hãy cài đặt Termix 2.9.1, mở ứng dụng một lần để nó có thể di chuyển dữ liệu của bạn, sau đó cập nhật lên phiên bản này.",
-    "embeddedServerCrashed": "Máy chủ cục bộ đã dừng hoạt động bất ngờ. Hãy khởi động lại Termix và kiểm tra nhật ký máy tính để bàn nếu tình trạng này tiếp tục xảy ra.",
+    "embeddedServerCrashed": "Máy chủ cục bộ đã dừng hoạt động bất ngờ. Hãy khởi động lại Termix. Nếu lỗi này tiếp diễn, các dòng bên dưới và thư mục nhật ký sẽ cho biết nguyên nhân.",
+    "embeddedServerNativeModule": "Một phần của Termix không khớp với phiên bản ứng dụng hiện tại. Điều này xảy ra khi giải nén ứng dụng di động mới lên trên ứng dụng cũ. Hãy cài đặt lại Termix, hoặc giải nén ứng dụng di động vào một thư mục trống.",
+    "embeddedServerLastLines": "Các dòng cuối cùng từ máy chủ cục bộ",
+    "embeddedServerOpenLogFolder": "Mở thư mục nhật ký",
     "resetCodeSent": "Mã đặt lại đã được gửi đến nhật ký Docker",
     "codeVerified": "Xác minh mã thành công",
     "passwordResetSuccess": "Đặt lại mật khẩu thành công",
@@ -1113,6 +1116,7 @@
   },
   "looks": {
     "layoutHint": "Cách bố trí toàn bộ ứng dụng. Giao diện và bố cục được cung cấp bởi các plugin.",
+    "installHelp": "Cách cài đặt bố cục và chủ đề",
     "defaultsLabel": "Mặc định cho mọi người",
     "defaultsHint": "Những gì mọi người thấy cho đến khi họ chọn bố cục hoặc giao diện riêng.",
     "followDefault": "Sử dụng mặc định",
@@ -1488,6 +1492,9 @@
       "uninstall": "Gỡ cài đặt",
       "enable": "Bật",
       "disable": "Tắt",
+      "disableOnDevice": "Tắt tại đây",
+      "deviceToggleHint": "Chỉ tắt trên máy tính để bàn này. Máy chủ của bạn vẫn giữ trạng thái bật.",
+      "offOnThisDevice": "Đã tắt trên máy tính để bàn này. Máy chủ của bạn vẫn đang chạy nó.",
       "restart": "Khởi động lại",
       "update": "Cập nhật",
       "updateAll": "Cập nhật tất cả",
@@ -1504,7 +1511,8 @@
       "legacy": {
         "notice_other": "{{count}} plugin được tạo cho phiên bản Termix cũ và sẽ tắt cho đến khi được cập nhật: {{names}}.",
         "why": "Chúng được tạo cho Plugin API 1, chạy bên trong máy chủ. Termix hiện chạy mỗi plugin trong tiến trình riêng, vì vậy mỗi plugin cần phiên bản tương thích với Plugin API 2. Cập nhật các plugin chính thức tại đây và yêu cầu tác giả của plugin cộng đồng cung cấp phiên bản mới.",
-        "guide": "Cách di chuyển plugin sang API 2"
+        "guide": "Cách di chuyển plugin sang API 2",
+        "update_other": "Cập nhật tất cả {{count}} ngay"
       },
       "provenance": {
         "verified": "Đã kiểm tra bản dựng",
@@ -1676,6 +1684,7 @@
       "showMore": "Hiển thị thêm {{count}} (còn {{total}})",
       "memory": {
         "summary": "Bộ nhớ: {{total}} trên {{limit}} | plugin {{plugins}} | {{running}} đang chạy",
+        "summaryContainer": "Bộ nhớ: {{total}} trong {{limit}} | RSS plugin {{plugins}}, bộ nhớ chia sẻ được tính cho từng plugin | {{running}} đang chạy",
         "lowTitle": "Máy chủ này đang thiếu bộ nhớ",
         "lowBody": "Termix và các plugin sử dụng {{total}} trên {{limit}}. Hãy cấp thêm bộ nhớ cho máy chủ hoặc tắt các plugin không sử dụng.",
         "idle": "Chờ rảnh",
@@ -1844,7 +1853,8 @@
       "console": "Console trình duyệt",
       "network": "Mạng",
       "page": "Trình duyệt và cửa sổ",
-      "dom": "Bố cục trang"
+      "dom": "Bố cục trang",
+      "desktop": "Ứng dụng máy tính"
     },
     "partHints": {
       "server": "Phiên bản, cơ sở dữ liệu, SSL và các cài đặt đang được bật",
@@ -1857,7 +1867,8 @@
       "console": "Các dòng console gần đây từ trang và các plugin",
       "network": "Các yêu cầu gần đây và trạng thái của chúng",
       "page": "Trình duyệt, kích thước màn hình và tên khóa lưu trữ",
-      "dom": "Bố cục của trang, không bao gồm văn bản"
+      "dom": "Bố cục của trang, không bao gồm văn bản",
+      "desktop": "Trạng thái cập nhật và nhật ký của ứng dụng"
     }
   }
 }

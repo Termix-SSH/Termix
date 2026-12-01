@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "{{port}} numaralı bağlantı noktası başka bir program tarafından kullanılıyor. Bu genellikle bir Termix Docker kapsayıcısı veya önceki bir oturumdan kalan bir Termix işlemidir. Kapatın ve ardından Termix'i yeniden başlatın.",
     "embeddedServerPortInUseUnknownPort": "Termix'in ihtiyaç duyduğu bağlantı noktalarından biri başka bir program tarafından kullanılıyor. Kullanan programı kapatın ve ardından Termix'i yeniden başlatın.",
     "embeddedServerOldDatabase": "Yerel verileriniz Termix 2.8 veya daha eski bir sürümden kalmadır ve önce 2.9 sürümünden geçmelidir. Termix 2.9.1'i yükleyin, verilerinizi taşıyabilmesi için bir kez açın, ardından tekrar bu sürüme güncelleyin.",
-    "embeddedServerCrashed": "Yerel sunucu beklenmedik şekilde durdu. Termix'i yeniden başlatın ve bu durum devam ederse masaüstü günlüklerini kontrol edin.",
+    "embeddedServerCrashed": "Yerel sunucu beklenmedik şekilde durdu. Termix'i yeniden başlatın. Sorun devam ederse, aşağıdaki satırlar ve günlük klasörü nedenini gösterir.",
+    "embeddedServerNativeModule": "Termix'in bir bölümü bu uygulama sürümüyle eşleşmiyor. Bu durum, eski bir taşınabilir uygulamanın üzerine yeni bir taşınabilir uygulama açıldığında oluşur. Termix'i yeniden yükleyin veya taşınabilir uygulamayı boş bir klasöre açın.",
+    "embeddedServerLastLines": "Yerel sunucudan son satırlar",
+    "embeddedServerOpenLogFolder": "Günlük klasörünü aç",
     "resetCodeSent": "Sıfırlama kodu Docker günlüklerine gönderildi",
     "codeVerified": "Kod başarıyla doğrulandı",
     "passwordResetSuccess": "Şifre başarıyla sıfırlandı",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "Uygulamanın genel düzeni. Temalar ve düzenler eklentilerden gelir.",
+    "installHelp": "Düzenleri ve temaları nasıl yükleyeceğiniz",
     "defaultsLabel": "Herkes için varsayılan",
     "defaultsHint": "Kullanıcılar kendi düzen veya temalarını seçene kadar gördükleri görünüm.",
     "followDefault": "Varsayılani kullan",
@@ -1522,6 +1526,9 @@
       "uninstall": "Kaldır",
       "enable": "Etkinleştir",
       "disable": "Devre dışı bırak",
+      "disableOnDevice": "Buradan kapat",
+      "deviceToggleHint": "Sadece bu masaüstünde kapatır. Sunucunuzda açık kalır.",
+      "offOnThisDevice": "Bu masaüstünde kapalı. Sunucunuzda çalışmaya devam ediyor.",
       "restart": "Yeniden başlat",
       "update": "Güncelle",
       "updateAll": "Tümünü güncelle",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 eklenti eski bir Termix sürümü için yapıldı ve güncellenene kadar kapalı kalacak: {{names}}.",
         "notice_other": "{{count}} eklenti eski bir Termix sürümü için yapıldı ve güncellenene kadar kapalı kalacak: {{names}}.",
         "why": "Bu eklentiler, sunucu içinde çalışan eklenti API 1 için yapıldı. Termix artık her eklentiyi kendi işleminde çalıştırıyor, bu yüzden her birinin eklenti API 2 için yapılmış bir sürümüne ihtiyacı var. Resmi olanları buradan güncelleyin ve topluluk eklentileri için yazarından bir sürüm isteyin.",
-        "guide": "Eklentiler nasıl API 2'ye geçer"
+        "guide": "Eklentiler nasıl API 2'ye geçer",
+        "update_one": "Şimdi güncelle",
+        "update_other": "Tüm {{count}} öğeyi şimdi güncelle"
       },
       "provenance": {
         "verified": "Derleme doğrulandı",
@@ -1717,6 +1726,7 @@
       "showMore": "{{count}} tane daha göster ({{total}} kaldı)",
       "memory": {
         "summary": "Bellek: {{limit}}'den {{total}} | eklentiler {{plugins}} | {{running}} çalışıyor",
+        "summaryContainer": "Bellek: {{limit}}'den {{total}} | eklenti RSS {{plugins}}, paylaşılan bellek her birine dahil | {{running}} çalışıyor",
         "lowTitle": "Bu sunucuda bellek yetersiz",
         "lowBody": "Termix ve eklentileri {{limit}}'den {{total}} kullanıyor. Sunucuya daha fazla bellek verin veya kullanmadığınız eklentileri kapatın.",
         "idle": "Boşta",
@@ -1893,7 +1903,8 @@
       "console": "Tarayıcı konsolu",
       "network": "Ağ",
       "page": "Tarayıcı ve pencere",
-      "dom": "Sayfa düzeni"
+      "dom": "Sayfa düzeni",
+      "desktop": "Masaüstü uygulaması"
     },
     "partHints": {
       "server": "Sürüm, veritabanı, SSL ve hangi ayarların yapılandırıldığı",
@@ -1906,7 +1917,8 @@
       "console": "Sayfa ve eklentilerden gelen son konsol satırları",
       "network": "Son istekler ve durumları",
       "page": "Tarayıcı, ekran boyutu ve depolama anahtar adları",
-      "dom": "Metin içermeyen sayfa düzeni"
+      "dom": "Metin içermeyen sayfa düzeni",
+      "desktop": "Güncelleme durumu ve uygulamanın kendi günlüğü"
     }
   }
 }

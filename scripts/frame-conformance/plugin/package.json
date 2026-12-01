@@ -1,0 +1,9 @@
+{
+  "name": "@termix-plugin/frame-conformance",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "devDependencies": {
+    "@termix-ssh/plugin-sdk": "^2.12.0"
+  }
+}

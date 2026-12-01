@@ -1057,7 +1057,10 @@
     "embeddedServerPortInUse": "Port {{port}} već koristi drugi program. To je obično Termix Docker kontejner ili preostali Termix proces iz prethodne sesije. Zatvorite ga, a zatim ponovno pokrenite Termix.",
     "embeddedServerPortInUseUnknownPort": "Jedan od portova koji Termixu trebaju već koristi drugi program. Zatvorite program koji ga koristi, a zatim ponovno pokrenite Termix.",
     "embeddedServerOldDatabase": "Vaši lokalni podaci potječu iz Termixa 2.8 ili starije verzije i moraju prvo proći kroz verziju 2.9. Instalirajte Termix 2.9.1, otvorite ga jednom kako bi mogao premjestiti vaše podatke, a zatim ponovno ažurirajte na ovu verziju.",
-    "embeddedServerCrashed": "Lokalni poslužitelj je neočekivano prestao raditi. Ponovno pokrenite Termix i provjerite dnevnik radne površine ako se to ponavlja.",
+    "embeddedServerCrashed": "Lokalni poslužitelj je neočekivano prestao raditi. Ponovno pokrenite Termix. Ako se problem ponavlja, donje retke i mapu s dnevnim zapisima (logovima) možete koristiti za utvrđivanje uzroka.",
+    "embeddedServerNativeModule": "Dio Termixa ne odgovara ovoj verziji aplikacije. To se događa kada se nova prijenosna aplikacija raspakira preko stare. Ponovno instalirajte Termix ili raspakirajte prijenosnu aplikaciju u praznu mapu.",
+    "embeddedServerLastLines": "Zadnji retci s lokalnog poslužitelja",
+    "embeddedServerOpenLogFolder": "Otvori mapu dnevnih zapisa",
     "resetCodeSent": "Kod za resetiranje poslan u Docker dnevnike",
     "codeVerified": "Kod uspješno potvrđen",
     "passwordResetSuccess": "Lozinka uspješno resetirana",
@@ -1147,6 +1150,7 @@
   },
   "looks": {
     "layoutHint": "Kako je cijela aplikacija raspoređena. Teme i rasporedi dolaze iz dodataka.",
+    "installHelp": "Kako instalirati rasporede i teme",
     "defaultsLabel": "Zadano za sve",
     "defaultsHint": "Što ljudi vide dok ne odaberu vlastiti raspored ili temu.",
     "followDefault": "Koristi zadano",
@@ -1556,6 +1560,9 @@
       "uninstall": "Deinstaliraj",
       "enable": "Omogući",
       "disable": "Onemogući",
+      "disableOnDevice": "Isključi ovdje",
+      "deviceToggleHint": "Isključuje ga samo na ovom računalu. Vaš poslužitelj ga i dalje drži uključenim.",
+      "offOnThisDevice": "Isključeno na ovom računalu. Vaš poslužitelj ga i dalje pokreće.",
       "restart": "Ponovno pokreni",
       "update": "Ažuriraj",
       "updateAll": "Ažuriraj sve",
@@ -1574,7 +1581,10 @@
         "notice_few": "{{count}} dodatka su napravljena za stariju verziju Termixa i ostaju isključena dok se ne ažuriraju: {{names}}.",
         "notice_other": "{{count}} dodataka je napravljeno za stariju verziju Termixa i ostaju isključena dok se ne ažuriraju: {{names}}.",
         "why": "Napravljeni su za API dodatka verzije 1, koji je radio unutar poslužitelja. Termix sada pokreće svaki dodatak u vlastitom procesu, pa je svakom potrebna verzija napravljena za API dodatka verzije 2. Ažurirajte službene dodatke ovdje, a od autora zajedničkog dodatka zatražite novu verziju.",
-        "guide": "Kako se dodaci premještaju na API 2"
+        "guide": "Kako se dodaci premještaju na API 2",
+        "update_one": "Ažuriraj ga sada",
+        "update_few": "Ažuriraj svih {{count}} sada",
+        "update_other": "Ažuriraj svih {{count}} sada"
       },
       "provenance": {
         "verified": "Izgradnja provjerena",
@@ -1758,6 +1768,7 @@
       "showMore": "Prikaži još {{count}} (ostalo: {{total}})",
       "memory": {
         "summary": "Memorija: {{total}} od {{limit}} | dodaci {{plugins}} | {{running}} pokrenuto",
+        "summaryContainer": "Memorija: {{total}} od {{limit}} | RSS dodataka {{plugins}}, zajednička memorija uračunata u svaki | {{running}} pokrenuto",
         "lowTitle": "Ovaj poslužitelj ima malo memorije",
         "lowBody": "Termix i njegovi dodaci koriste {{total}} od {{limit}}. Dajte poslužitelju više memorije ili isključite dodatke koje ne koristite.",
         "idle": "Neaktivan",
@@ -1942,7 +1953,8 @@
       "console": "Konzola preglednika",
       "network": "Mreža",
       "page": "Preglednik i prozor",
-      "dom": "Raspored stranice"
+      "dom": "Raspored stranice",
+      "desktop": "Desktop aplikacija"
     },
     "partHints": {
       "server": "Verzija, baza podataka, SSL i postavljene postavke",
@@ -1955,7 +1967,8 @@
       "console": "Nedavne linije konzole sa stranice i pluginova",
       "network": "Nedavni zahtjevi i njihov status",
       "page": "Preglednik, veličina ekrana i nazivi ključeva pohrane",
-      "dom": "Raspored stranice, bez teksta"
+      "dom": "Raspored stranice, bez teksta",
+      "desktop": "Status ažuriranja i vlastiti zapisnik aplikacije"
     }
   }
 }
