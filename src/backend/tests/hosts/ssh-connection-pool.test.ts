@@ -1,7 +1,10 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
 import type { Client } from "ssh2";
-import { SSHConnectionPool } from "../../hosts/ssh-connection-pool.js";
+import {
+  SSHConnectionPool,
+  withConnection,
+} from "../../hosts/ssh-connection-pool.js";
 
 function deferredClient() {
   let resolve!: (client: Client) => void;
@@ -69,7 +72,7 @@ describe("SSHConnectionPool", () => {
   });
 
   it("does not resurrect a connection removed while another connects", async () => {
-    const pool = new SSHConnectionPool();
+    const pool = new SSHConnectionPool({ maxChannelsPerConnection: 1 });
     const first = deferredClient();
     const second = deferredClient();
     first.resolve(first.client);
@@ -110,5 +113,293 @@ describe("SSHConnectionPool", () => {
     await expect(
       pool.getConnection("host", () => deferredClient().promise),
     ).rejects.toThrow("SSH connection pool destroyed");
+  });
+
+  it("skips unhealthy idle connections in getConnection and reuses a later healthy one", async () => {
+    const pool = new SSHConnectionPool({ maxChannelsPerConnection: 1 });
+    const first = deferredClient();
+    const second = deferredClient();
+    first.resolve(first.client);
+    second.resolve(second.client);
+
+    const c1 = await pool.getConnection("host", () => first.promise);
+    const c2 = await pool.getConnection("host", () => second.promise);
+    pool.releaseConnection("host", c1);
+    pool.releaseConnection("host", c2);
+
+    // Mark the first idle connection dead after release.
+    (
+      first.client as unknown as {
+        _sock: { destroyed: boolean; writable: boolean };
+      }
+    )._sock.destroyed = true;
+
+    const factory = vi.fn(() => deferredClient().promise);
+    const reused = await pool.getConnection("host", factory);
+    expect(reused).toBe(second.client);
+    expect(first.client.end).toHaveBeenCalledOnce();
+    expect(factory).not.toHaveBeenCalled();
+    pool.destroy();
+  });
+
+  it("skips unhealthy idle connections in wakeWaiter and hands a later healthy one to the waiter", async () => {
+    const pool = new SSHConnectionPool();
+    const a = deferredClient();
+    const b = deferredClient();
+    const c = deferredClient();
+    a.resolve(a.client);
+    b.resolve(b.client);
+    c.resolve(c.client);
+    const gotA = await pool.getConnection("h", () => a.promise);
+    const gotB = await pool.getConnection("h", () => b.promise);
+    const gotC = await pool.getConnection("h", () => c.promise);
+
+    // Enqueue a waiter while all 3 are in use.
+    const waiterFactory = vi.fn(() => deferredClient().promise);
+    const waiter = pool.getConnection("h", waiterFactory);
+
+    // Simulate a becoming idle and dead before b is released (socket died without close event).
+    const conns = (
+      pool as unknown as {
+        connections: Map<string, Array<{ client: Client; inUse: boolean }>>;
+      }
+    ).connections.get("h")!;
+    conns[0].inUse = false;
+    (
+      gotA as unknown as { _sock: { destroyed: boolean; writable: boolean } }
+    )._sock.destroyed = true;
+
+    // Releasing b calls wakeWaiter("h"), which sees [deadIdle(a), healthyIdle(b), inUse(c)].
+    pool.releaseConnection("h", gotB);
+    await expect(waiter).resolves.toBe(gotB);
+    expect(gotA.end).toHaveBeenCalledOnce();
+    expect(waiterFactory).not.toHaveBeenCalled();
+
+    pool.releaseConnection("h", gotC);
+    pool.destroy();
+  });
+
+  it("withConnection discards connection on transport/timeout error or unhealthy socket, and reuses on normal error", async () => {
+    const pool = new SSHConnectionPool();
+    const c1 = deferredClient();
+    const c2 = deferredClient();
+    const c3 = deferredClient();
+    c1.resolve(c1.client);
+    c2.resolve(c2.client);
+    c3.resolve(c3.client);
+
+    // 1. Transport error (ECONNRESET) -> discarded, not reused.
+    const resetErr = Object.assign(new Error("read ECONNRESET"), {
+      code: "ECONNRESET",
+    });
+    await expect(
+      withConnection(
+        "h",
+        () => c1.promise,
+        async () => {
+          throw resetErr;
+        },
+        pool,
+      ),
+    ).rejects.toThrow("read ECONNRESET");
+    expect(c1.client.end).toHaveBeenCalledOnce();
+
+    // 2. Normal application error on healthy connection -> kept and reused.
+    let seenClient: Client | null = null;
+    await expect(
+      withConnection(
+        "h",
+        () => c2.promise,
+        async (client) => {
+          seenClient = client;
+          throw new Error("permission denied");
+        },
+        pool,
+      ),
+    ).rejects.toThrow("permission denied");
+    expect(seenClient).toBe(c2.client);
+    expect(c2.client.end).not.toHaveBeenCalled();
+
+    const reused = await withConnection(
+      "h",
+      () => c3.promise,
+      async (client) => {
+        // Mark socket unhealthy during execution -> should be discarded on exit.
+        (
+          client as unknown as {
+            _sock: { destroyed: boolean; writable: boolean };
+          }
+        )._sock.writable = false;
+        return client;
+      },
+      pool,
+    );
+    expect(reused).toBe(c2.client);
+    expect(c2.client.end).toHaveBeenCalledOnce();
+
+    // Next call gets c3 because c2 was discarded.
+    const fresh = await withConnection(
+      "h",
+      () => c3.promise,
+      async (client) => client,
+      pool,
+    );
+    expect(fresh).toBe(c3.client);
+    pool.destroy();
+  });
+
+  it("multiplexes channels up to maxChannelsPerConnection before opening another connection", async () => {
+    const pool = new SSHConnectionPool({
+      maxConnectionsPerHost: 2,
+      maxChannelsPerConnection: 3,
+    });
+    const clients = Array.from({ length: 2 }, deferredClient);
+    let idx = 0;
+    const factory = vi.fn(() => {
+      const next = clients[idx++];
+      next.resolve(next.client);
+      return next.promise;
+    });
+
+    const first = await pool.getConnection("mux-host", factory);
+    const second = await pool.getConnection("mux-host", factory);
+    const third = await pool.getConnection("mux-host", factory);
+    expect(first).toBe(clients[0].client);
+    expect(second).toBe(clients[0].client);
+    expect(third).toBe(clients[0].client);
+    expect(factory).toHaveBeenCalledTimes(1);
+
+    // 4th active channel exceeds maxChannelsPerConnection=3 -> opens 2nd connection
+    const fourth = await pool.getConnection("mux-host", factory);
+    expect(fourth).toBe(clients[1].client);
+    expect(factory).toHaveBeenCalledTimes(2);
+
+    // 5th prefers the least loaded healthy connection (clients[1]: 1 < clients[0]: 3)
+    const fifth = await pool.getConnection("mux-host", factory);
+    expect(fifth).toBe(clients[1].client);
+    expect(factory).toHaveBeenCalledTimes(2);
+
+    pool.destroy();
+  });
+
+  it("queues when all connections reach maxChannelsPerConnection and wakes waiters on release", async () => {
+    const pool = new SSHConnectionPool({
+      maxConnectionsPerHost: 1,
+      maxChannelsPerConnection: 2,
+    });
+    const only = deferredClient();
+    only.resolve(only.client);
+    const factory = vi.fn(() => only.promise);
+
+    const c1 = await pool.getConnection("full-host", factory);
+    const c2 = await pool.getConnection("full-host", factory);
+    expect(c1).toBe(only.client);
+    expect(c2).toBe(only.client);
+
+    // Full (1 connection * 2 channels) -> waiter queues
+    let resolvedThird = false;
+    const pendingThird = pool
+      .getConnection("full-host", factory)
+      .then((client) => {
+        resolvedThird = true;
+        return client;
+      });
+    await Promise.resolve();
+    expect(resolvedThird).toBe(false);
+    expect(factory).toHaveBeenCalledTimes(1);
+
+    // Releasing one channel (2 -> 1) immediately wakes the queued waiter
+    pool.releaseConnection("full-host", c1);
+    await expect(pendingThird).resolves.toBe(only.client);
+    expect(factory).toHaveBeenCalledTimes(1);
+
+    pool.destroy();
+  });
+
+  it("evicts unhealthy connections and opens a fresh one instead of reusing them", async () => {
+    const pool = new SSHConnectionPool({
+      maxConnectionsPerHost: 2,
+      maxChannelsPerConnection: 4,
+    });
+    const stale = deferredClient();
+    const fresh = deferredClient();
+    stale.resolve(stale.client);
+    fresh.resolve(fresh.client);
+    const factory = vi
+      .fn()
+      .mockImplementationOnce(() => stale.promise)
+      .mockImplementationOnce(() => fresh.promise);
+
+    const c1 = await pool.getConnection("health-host", factory);
+    expect(c1).toBe(stale.client);
+
+    // Mark underlying socket unhealthy
+    (
+      stale.client as unknown as {
+        _sock: { destroyed: boolean; writable: boolean };
+      }
+    )._sock.writable = false;
+
+    const c2 = await pool.getConnection("health-host", factory);
+    expect(c2).toBe(fresh.client);
+    expect(stale.client.end).toHaveBeenCalledOnce();
+    expect(factory).toHaveBeenCalledTimes(2);
+
+    pool.destroy();
+  });
+
+  it("only expires idle connections once activeChannels reaches zero", async () => {
+    vi.useFakeTimers();
+    try {
+      const pool = new SSHConnectionPool({
+        maxConnectionsPerHost: 1,
+        maxChannelsPerConnection: 4,
+        idleMaxAgeMs: 1_000,
+        cleanupIntervalMs: 500,
+      });
+      const first = deferredClient();
+      first.resolve(first.client);
+      const factory = vi.fn(() => first.promise);
+
+      const a = await pool.getConnection("idle-host", factory);
+      const b = await pool.getConnection("idle-host", factory);
+      expect(a).toBe(b);
+
+      // Release only one channel -> still active, must not be evicted
+      pool.releaseConnection("idle-host", a);
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(first.client.end).not.toHaveBeenCalled();
+
+      // Release last channel -> starts idle age timer and gets evicted after TTL
+      pool.releaseConnection("idle-host", b);
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(first.client.end).toHaveBeenCalledOnce();
+
+      pool.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps a shared connection for its other callers after one hits a transport error", async () => {
+    const pool = new SSHConnectionPool();
+    const first = deferredClient();
+    first.resolve(first.client);
+    const factory = vi.fn(() => first.promise);
+    const a = await pool.getConnection("h", factory);
+    const b = await pool.getConnection("h", factory);
+    expect(b).toBe(a);
+
+    pool.discardConnection("h", a);
+    expect(first.client.end).not.toHaveBeenCalled();
+
+    const fresh = deferredClient();
+    fresh.resolve(fresh.client);
+    const next = await pool.getConnection("h", () => fresh.promise);
+    expect(next).toBe(fresh.client);
+
+    pool.releaseConnection("h", b);
+    expect(first.client.end).toHaveBeenCalledOnce();
+    pool.destroy();
   });
 });

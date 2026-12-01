@@ -476,6 +476,7 @@ const ALLOWED = [
   "getAdaptiveResourceBudget",
   "getApiKeys",
   "getMyApiKeys",
+  "createMyApiKey",
   "revokeMyApiKey",
   "revokeAllMyApiKeys",
   "revokeEveryoneSessions",
