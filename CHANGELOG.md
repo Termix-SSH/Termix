@@ -15,6 +15,8 @@
 - Desktop app linked to a server: a plugin the server runs can be turned off on this desktop only, from the Plugins tab. Sync leaves it off until you turn it back on
 - Docker image: a termix-health command for compose healthchecks, since the image has no curl or wget
 - API keys limited to actions can be held to the hosts you pick, and can run what approval rules would hold for a person. A rule that refuses an action still refuses it
+- A host can use IPv6 first, or only IPv4 or IPv6, when its name has both kinds of address
+- Plugins can tell when a request or socket came with an API key, so they can keep actions that need a person away from scripts
 
 ### Changed
 

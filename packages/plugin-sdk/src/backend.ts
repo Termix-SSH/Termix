@@ -11,7 +11,7 @@
  */
 
 import type { HostSshOptions } from "./ssh-options.js";
-export type { HostSshOptions } from "./ssh-options.js";
+export type { HostSshOptions, HostIpFamily } from "./ssh-options.js";
 import type { PluginManifest, PluginSettingsField } from "./manifest.js";
 import type { PluginTableDefinition } from "./db.js";
 import type {
@@ -861,6 +861,10 @@ export interface PluginRequestLike {
   url: string;
   path: string;
   headers: Record<string, unknown>;
+  /** Set when the request came with a Termix API key instead of a session. */
+  apiKeyId?: string;
+  /** The key's scopes. Null means full access. */
+  apiKeyScopes?: string[] | null;
   [key: string]: unknown;
 }
 
@@ -877,6 +881,30 @@ export type PluginMiddleware = (
   res: PluginResponseLike,
   next: PluginNextFunction,
 ) => void;
+
+/** Whether a request or socket came with a Termix API key. Termix 26.12.0 */
+export function viaApiKey(
+  source: { apiKeyId?: unknown } | null | undefined,
+): boolean {
+  return typeof source?.apiKeyId === "string" && source.apiKeyId !== "";
+}
+
+/**
+ * Middleware that refuses requests made with a Termix API key, for routes
+ * where a person must act. Needs Termix 26.12.0; older cores never set
+ * apiKeyId, so the check lets everything through there.
+ */
+export function sessionOnly(): PluginMiddleware {
+  return (req, res, next) => {
+    if (!viaApiKey(req)) {
+      next();
+      return;
+    }
+    res
+      .status(403)
+      .json({ error: "API keys can't use this. Sign in to do it." });
+  };
+}
 
 export interface PluginRouterOptions {
   /**
@@ -977,6 +1005,8 @@ export interface PluginWebSocketConnection {
   readonly clientIp: string;
   /** The public origin the request came in on, for browser redirects. */
   readonly requestOrigin: string;
+  /** Set when an API key opened the socket. Termix 26.12.0 */
+  readonly apiKeyId?: string;
   /**
    * Whether the user's data key is still unlocked. False for a guest and
    * once a session expires, so a long-lived socket can refuse work it can no

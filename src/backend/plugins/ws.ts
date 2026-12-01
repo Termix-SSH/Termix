@@ -218,6 +218,9 @@ async function handlePluginUpgrade(
     !route.options.public || route.options.optionalAuth
       ? (caller?.userId ?? "")
       : "";
+  const apiKeyId = userId ? caller?.apiKeyId : undefined;
+  // Read by the sandbox bridge for raw upgrades.
+  (request as IncomingMessage & { apiKeyId?: string }).apiKeyId = apiKeyId;
 
   // A guest on a public socket has no actor at all, the same as a public
   // HTTP route, so nothing downstream mistakes a placeholder for a user.
@@ -258,6 +261,7 @@ async function handlePluginUpgrade(
     request,
     clientIp: getClientIp(request as never),
     requestOrigin: getRequestOrigin(request as never),
+    ...(apiKeyId ? { apiKeyId } : {}),
     isDataUnlocked: () => !!userId && !!DataCrypto.getUserDataKey(userId),
   };
 

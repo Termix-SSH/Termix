@@ -1902,6 +1902,7 @@ export class PluginBridge {
           userId: connection.userId ?? "",
           clientIp: connection.clientIp,
           requestOrigin: connection.requestOrigin,
+          apiKeyId: connection.apiKeyId,
           request: {
             url: connection.request?.url,
             headers: safeHeaders(connection.request?.headers ?? {}),
@@ -1969,6 +1970,8 @@ export class PluginBridge {
           url: request.url,
           headers: safeHeaders(request.headers as Record<string, unknown>),
           httpVersion: request.httpVersion,
+          apiKeyId: (request as IncomingMessage & { apiKeyId?: string })
+            .apiKeyId,
         },
         port,
         new Uint8Array(head),
@@ -2133,6 +2136,9 @@ export class PluginBridge {
           body: parsed ? req.body : undefined,
           ip: req.ip,
           userId: (req as Request & { userId?: string }).userId ?? "",
+          apiKeyId: (req as Request & { apiKeyId?: string }).apiKeyId,
+          apiKeyScopes: (req as Request & { apiKeyScopes?: string[] | null })
+            .apiKeyScopes,
           baseUrl: this.safeBaseUrl(req),
           target,
         },
@@ -2272,6 +2278,7 @@ interface WsConnection {
   request: { url?: string; headers?: Record<string, unknown> };
   clientIp: string;
   requestOrigin: string;
+  apiKeyId?: string;
   isDataUnlocked?: () => boolean | Promise<boolean>;
 }
 

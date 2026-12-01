@@ -499,6 +499,9 @@ router.post("/notes", async (req, res) => {
   passes the Authorization header to the public routes, for a protocol that sends its own bearer token (SCIM);
   Termix API keys and session tokens are never passed.
 - `ctx.http.baseUrl(req)` is the public address, for callback URLs.
+- A request made with a Termix API key has `req.apiKeyId` and `req.apiKeyScopes` (null is full access); a
+  socket has `conn.apiKeyId`. For routes where a person must act, add `sessionOnly()` from
+  `@termix-ssh/plugin-sdk/backend` (answers 403 to API keys), or check `viaApiKey(req)`. Termix 26.12.0.
 - `ctx.ws.route("/live", (socket, conn) => ...)`. Long lived sockets should check
   `conn.isDataUnlocked()` per message. Core closes a socket (code 1008) within a few seconds of the login
   that opened it ending: sign out, revoke, password change, expiry or idle timeout. A public socket that came

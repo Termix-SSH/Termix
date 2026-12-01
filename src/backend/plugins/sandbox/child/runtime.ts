@@ -1302,6 +1302,8 @@ interface RequestMeta {
   body: unknown;
   ip: string;
   userId: string;
+  apiKeyId?: string;
+  apiKeyScopes?: string[] | null;
   baseUrl: string;
   /** "provider" for a request core forwards to the sync provider. */
   target?: "app" | "provider";
@@ -1346,6 +1348,10 @@ endpoint.handle("http.dispatch", ([metaArg, portArg, bodyArg]) => {
     req.url = meta.url;
     req.headers = meta.headers;
     req.userId = meta.userId || undefined;
+    if (meta.apiKeyId) {
+      req.apiKeyId = meta.apiKeyId;
+      req.apiKeyScopes = meta.apiKeyScopes ?? null;
+    }
     req.cookies = parseCookies(meta.headers?.cookie);
     req.termixBaseUrl = meta.baseUrl;
     if (bodyPort) {
@@ -1440,6 +1446,7 @@ endpoint.handle("ws.open", ([routePath, metaArg, portArg]) => {
     userId: string;
     clientIp: string;
     requestOrigin: string;
+    apiKeyId?: string;
     request: unknown;
     unlocked: boolean;
   };
@@ -1454,6 +1461,7 @@ endpoint.handle("ws.open", ([routePath, metaArg, portArg]) => {
     request: meta.request,
     clientIp: meta.clientIp,
     requestOrigin: meta.requestOrigin,
+    ...(meta.apiKeyId ? { apiKeyId: meta.apiKeyId } : {}),
     isDataUnlocked: () => meta.unlocked,
   });
 });
@@ -1468,6 +1476,7 @@ endpoint.handle(
       url: string;
       headers: Record<string, string>;
       httpVersion: string;
+      apiKeyId?: string;
     };
     const socket = portArg as StreamPort & Record<string, unknown>;
     // What libraries expect of a net.Socket and the port can't do.
@@ -1485,6 +1494,9 @@ endpoint.handle(
     ) as http.IncomingMessage;
     request.method = meta.method;
     request.url = meta.url;
+    if (meta.apiKeyId)
+      (request as http.IncomingMessage & { apiKeyId?: string }).apiKeyId =
+        meta.apiKeyId;
     request.headers = meta.headers;
     request.httpVersion = meta.httpVersion;
     request.push(null);

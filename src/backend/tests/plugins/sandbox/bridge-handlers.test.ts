@@ -377,6 +377,67 @@ describe("sockets", () => {
     expect(h.bridge.openClientSocketCount()).toBe(0);
   });
 
+  it("tells the plugin when an API key opened a socket (#1991)", async () => {
+    const h = harness();
+    await h.send("ws.route", ["/live", {}]);
+    await h.send("ws.upgrade", ["/raw", {}]);
+    const onWs = h.ctx.ws.route.mock.calls[0][1] as (
+      c: unknown,
+    ) => Promise<void>;
+    const onUpgrade = h.ctx.ws.upgrade.mock.calls[0][1] as (
+      req: unknown,
+      sock: unknown,
+      head: Buffer,
+      userId: string,
+    ) => void;
+    const ws = Object.assign(new EventEmitter(), {
+      OPEN: 1,
+      readyState: 1,
+      bufferedAmount: 0,
+      send: vi.fn(),
+      ping: vi.fn(),
+      pause: vi.fn(),
+      resume: vi.fn(),
+      close: vi.fn(),
+    });
+    const wsPromise = onWs({
+      userId: "alice",
+      socket: ws,
+      request: { url: "/live", headers: {} },
+      clientIp: "127.0.0.1",
+      requestOrigin: "http://localhost",
+      apiKeyId: "key-1",
+    });
+    await Promise.resolve();
+    const wsCall = h.replies.find(
+      (r) => r.t === "call" && r.m === "ws.open",
+    ) as Wire & { id: number; a: unknown[] };
+    expect((wsCall.a[1] as { apiKeyId?: string }).apiKeyId).toBe("key-1");
+    h.deliver({ t: "ok", id: wsCall.id, v: true });
+    await wsPromise;
+
+    const raw = new PassThrough();
+    onUpgrade(
+      {
+        method: "GET",
+        url: "/raw",
+        headers: {},
+        httpVersion: "1.1",
+        apiKeyId: "key-2",
+      },
+      raw,
+      Buffer.alloc(0),
+      "alice",
+    );
+    const upgradeCall = h.replies.find(
+      (r) => r.t === "call" && r.m === "ws.upgrade",
+    ) as Wire & { id: number; a: unknown[] };
+    expect((upgradeCall.a[1] as { apiKeyId?: string }).apiKeyId).toBe("key-2");
+    h.deliver({ t: "ok", id: upgradeCall.id, v: true });
+    h.bridge.close("stopped");
+    raw.destroy();
+  });
+
   it("refreshes socket tokens and activity on bidirectional traffic with throttling", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
