@@ -33,6 +33,7 @@
 - Search boxes and other forms in plugin pages did nothing when you pressed Enter or the submit button
 - Forms in plugin pages, like the SSH password prompt, could still miss a click on their submit button inside some panes
 - Desktop app linked to a server: the setup screen could flash open and closed over and over after an update
+- MariaDB before 12: Termix failed to start with an SQL syntax error in the unique username migration
 - Importing hosts merged hosts with the same address, port and user that sit behind different jump hosts
 - Importing an SSH config kept the quotes around a quoted HostName
 - Desktop app linked to a server: plugin updates from the server are checked more closely before they are installed
