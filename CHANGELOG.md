@@ -5,6 +5,7 @@
 ### Fixed
 
 - Checking plugin migrations is faster on SQL with many comments
+- Desktop app linked to a server: a terminal that connects through the server reconnects when that connection drops, instead of going silent with no message
 
 ## 26.12.0
 
