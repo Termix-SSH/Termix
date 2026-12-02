@@ -5,8 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   adoptDataDir,
   readAdopted,
+  repairPluginDataOwnership,
   writeAdopted,
-  type AdoptFs,
+  type OwnershipRepairFs,
 } from "../../../../plugins/sandbox/launcher/adopt.js";
 
 interface Entry {
@@ -18,16 +19,26 @@ interface Entry {
 }
 
 /** A small in-memory tree, so ownership can be checked without root. */
-function fakeFs(tree: Record<string, Entry>) {
+function fakeFs(
+  tree: Record<string, Entry>,
+  files: Record<string, string> = {},
+) {
   const chown = vi.fn();
   const chmod = vi.fn();
-  const io: AdoptFs = {
+  const io: OwnershipRepairFs = {
     readdirSync: ((dir: string) =>
       Object.keys(tree)
         .filter((p) => path.dirname(p) === dir)
-        .map((p) => path.basename(p))) as unknown as AdoptFs["readdirSync"],
+        .map((p) =>
+          path.basename(p),
+        )) as unknown as OwnershipRepairFs["readdirSync"],
     lstatSync: ((p: string) => {
       const e = tree[p];
+      if (!e) {
+        const error = new Error(`missing ${p}`) as NodeJS.ErrnoException;
+        error.code = "ENOENT";
+        throw error;
+      }
       return {
         uid: e.uid,
         gid: e.gid,
@@ -37,9 +48,15 @@ function fakeFs(tree: Record<string, Entry>) {
         isDirectory: () => e.kind === "dir",
         isFile: () => e.kind === "file",
       };
-    }) as unknown as AdoptFs["lstatSync"],
-    lchownSync: chown as unknown as AdoptFs["lchownSync"],
-    chmodSync: chmod as unknown as AdoptFs["chmodSync"],
+    }) as unknown as OwnershipRepairFs["lstatSync"],
+    lchownSync: chown as unknown as OwnershipRepairFs["lchownSync"],
+    chmodSync: chmod as unknown as OwnershipRepairFs["chmodSync"],
+    readFileSync: ((file: string) => {
+      if (file in files) return files[file];
+      const error = new Error(`missing ${file}`) as NodeJS.ErrnoException;
+      error.code = "ENOENT";
+      throw error;
+    }) as unknown as OwnershipRepairFs["readFileSync"],
   };
   return { io, chown, chmod };
 }
@@ -101,6 +118,56 @@ describe("adoptDataDir", () => {
     expect(adoptDataDir(root, 2001, 1000, io)).toBe(0);
     expect(chown).not.toHaveBeenCalled();
     expect(chmod).not.toHaveBeenCalled();
+  });
+});
+
+describe("repairPluginDataOwnership", () => {
+  it("restores a plugin tree after the entrypoint resets it to core", () => {
+    const dataRoot = path.join(path.sep, "data");
+    const uidFile = path.join(dataRoot, ".plugin-uids.json");
+    const { io, chown } = fakeFs(
+      {
+        [root]: { kind: "dir", uid: 1000, gid: 1000, mode: 0o2770 },
+        [at("config.yml")]: {
+          kind: "file",
+          uid: 1000,
+          gid: 1000,
+          mode: 0o660,
+        },
+      },
+      { [uidFile]: JSON.stringify({ rec: 61023 }) },
+    );
+    const errors = vi.fn();
+
+    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io, errors)).toBe(
+      2,
+    );
+
+    expect(chown).toHaveBeenCalledWith(root, 61023, 1000);
+    expect(chown).toHaveBeenCalledWith(at("config.yml"), 61023, 1000);
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("skips malformed entries and missing data folders", () => {
+    const dataRoot = path.join(path.sep, "data");
+    const uidFile = path.join(dataRoot, ".plugin-uids.json");
+    const { io, chown } = fakeFs(
+      {},
+      {
+        [uidFile]: JSON.stringify({
+          rec: 61023,
+          "bad/../id": 2002,
+          other: 99,
+        }),
+      },
+    );
+    const errors = vi.fn();
+
+    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io, errors)).toBe(
+      0,
+    );
+    expect(chown).not.toHaveBeenCalled();
+    expect(errors).not.toHaveBeenCalled();
   });
 });
 
