@@ -722,6 +722,54 @@ describe("lazy background frames", () => {
     expect(await clicked).toBe("done");
     plugin.dispose();
   }, 10_000);
+
+  it("allows openUrl when a stopped frame is woken by clicking a cached hostAction item", async () => {
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+    let livePort: FramePort | null = null;
+    const picker = () => ({
+      rid: "hostAction#7",
+      kind: "hostAction",
+      data: {
+        id: "gizmo.openUrl",
+        titleKey: "open",
+        kind: "open",
+        when: () => true,
+        items: () => [
+          {
+            id: "one",
+            label: "One",
+            run: async () => {
+              await livePort!.call("openUrl", ["https://example.com/cold"]);
+              return "opened";
+            },
+          },
+        ],
+      },
+    });
+    const started = startFramedPlugin(summary);
+    livePort = await bootFrame({ extra: [picker()] });
+    const plugin = await started;
+    try {
+      const action = listHostActions().find((e) => e.id === "gizmo.openUrl")!;
+      action.items!(host as never);
+      await sleep(50);
+      const items = action.items!(host as never)!;
+      await sleep(1_500 + COLD_LINGER_MS + 200);
+      expect(frames()).toHaveLength(0);
+
+      const clicked = items[0].run(host as never, {} as never);
+      await sleep(20);
+      livePort = await bootFrame({ extra: [picker()] });
+      await expect(clicked).resolves.toBe("opened");
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://example.com/cold",
+        "_blank",
+        "noopener,noreferrer",
+      );
+    } finally {
+      plugin.dispose();
+    }
+  }, 10_000);
 });
 
 describe("booting many plugins at once", () => {
