@@ -125,7 +125,7 @@ describe("repairPluginDataOwnership", () => {
   it("restores a plugin tree after the entrypoint resets it to core", () => {
     const dataRoot = path.join(path.sep, "data");
     const uidFile = path.join(dataRoot, ".plugin-uids.json");
-    const { io, chown } = fakeFs(
+    const { io, chown, chmod } = fakeFs(
       {
         [root]: { kind: "dir", uid: 1000, gid: 1000, mode: 0o2770 },
         [at("config.yml")]: {
@@ -145,6 +145,7 @@ describe("repairPluginDataOwnership", () => {
 
     expect(chown).toHaveBeenCalledWith(root, 61023, 1000);
     expect(chown).toHaveBeenCalledWith(at("config.yml"), 61023, 1000);
+    expect(chmod).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
   });
 

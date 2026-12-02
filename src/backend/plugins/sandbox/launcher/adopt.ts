@@ -49,6 +49,32 @@ export function adoptDataDir(
 }
 
 /**
+ * Ownership-only counterpart to adoption for entries Docker's entrypoint
+ * reset. Modes are deliberately left alone: a plugin may tighten its own
+ * files after adoption, and a restart must not reopen them.
+ */
+function repairOwnershipTree(
+  dir: string,
+  uid: number,
+  gid: number,
+  io: AdoptFs,
+): number {
+  let changed = 0;
+  for (const name of io.readdirSync(dir)) {
+    const full = path.join(dir, name);
+    const stat = io.lstatSync(full);
+    if (stat.isSymbolicLink()) continue;
+    if (!stat.isDirectory() && !(stat.isFile() && stat.nlink === 1)) continue;
+    if (stat.uid !== uid || stat.gid !== gid) {
+      io.lchownSync(full, uid, gid);
+      changed++;
+    }
+    if (stat.isDirectory()) changed += repairOwnershipTree(full, uid, gid, io);
+  }
+  return changed;
+}
+
+/**
  * Restores every allocated plugin data owner after Docker's entrypoint has
  * recursively reset the data volume to core's user. Like adoption, symlinks
  * and files with other hard links are left alone. Repairs are best-effort:
@@ -96,8 +122,7 @@ export function repairPluginDataOwnership(
         io.lchownSync(dataDir, uid, coreGid);
         changed++;
       }
-      if ((stat.mode & 0o7777) !== 0o2770) io.chmodSync(dataDir, 0o2770);
-      changed += adoptDataDir(dataDir, uid, coreGid, io);
+      changed += repairOwnershipTree(dataDir, uid, coreGid, io);
     } catch (error) {
       onError(pluginId, error);
     }
