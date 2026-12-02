@@ -134,17 +134,26 @@ describe("repairPluginDataOwnership", () => {
           gid: 1000,
           mode: 0o660,
         },
+        [at("nested")]: { kind: "dir", uid: 1000, gid: 1000, mode: 0o2770 },
+        [at("nested", "key.pem")]: {
+          kind: "file",
+          uid: 1000,
+          gid: 1000,
+          mode: 0o600,
+        },
       },
       { [uidFile]: JSON.stringify({ rec: 61023 }) },
     );
     const errors = vi.fn();
 
     expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io, errors)).toBe(
-      2,
+      4,
     );
 
     expect(chown).toHaveBeenCalledWith(root, 61023, 1000);
     expect(chown).toHaveBeenCalledWith(at("config.yml"), 61023, 1000);
+    expect(chown).toHaveBeenCalledWith(at("nested"), 61023, 1000);
+    expect(chown).toHaveBeenCalledWith(at("nested", "key.pem"), 61023, 1000);
     expect(chmod).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
   });
