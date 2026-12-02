@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.1
+
+### Fixed
+
+- Checking plugin migrations is faster on SQL with many comments
+
 ## 26.12.0
 
 ### Added

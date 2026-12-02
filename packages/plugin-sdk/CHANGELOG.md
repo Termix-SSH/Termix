@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.12.1
+
+Plugin API 2.9.0. Needs Termix 26.11.2.
+
+### Fixed
+
+- Migration checks are faster on SQL with many comments
+
 ## 2.12.0
 
 Plugin API 2.9.0. Needs Termix 26.11.2.

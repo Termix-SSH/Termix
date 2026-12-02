@@ -583,7 +583,7 @@ export function findUnownedTableWrites(
       // setval can break a core table's ids, so only the plugin's own.
       let matchedSetval = 0;
       for (const match of statement.matchAll(
-        /(?:["`[]?setval["`\]]?)\s*(?:\/\*[\s\S]*?\*\/\s*)*\(\s*([^,]*)/gi,
+        /(?:["`[]?setval["`\]]?)\s*(?:\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/\s*)*\(\s*([^,]*)/gi,
       )) {
         matchedSetval++;
         const target = /'([^']*)'/.exec(match[1])?.[1];
