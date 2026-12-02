@@ -16,7 +16,11 @@ import {
   migrateLegacySharedHostAuthOverrides,
 } from "../../utils/shared-host-auth-override-migration.js";
 import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
-import { saveSnapshot, writeFileAtomic } from "./snapshot-save.js";
+import { saveSnapshot } from "./snapshot-save.js";
+import {
+  retireSnapshotWorker,
+  writeSnapshotInWorker,
+} from "./snapshot-worker.js";
 import { migrateAuditRetention } from "../../utils/audit-retention-migration.js";
 import { createPerformanceIndexes } from "./performance-indexes.js";
 import {
@@ -1099,6 +1103,8 @@ const migrateSchema = () => {
   repairSessionRecordingColumns(sqlite);
   repairSyncIdColumns(sqlite);
   addColumnIfNotExists("api_keys", "scopes", "TEXT");
+  addColumnIfNotExists("api_keys", "host_ids", "TEXT");
+  addColumnIfNotExists("api_keys", "auto_approve", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfNotExists("user_preferences", "theme", "TEXT");
   addColumnIfNotExists("user_preferences", "font_size", "TEXT");
   addColumnIfNotExists("user_preferences", "accent_color", "TEXT");
@@ -1915,6 +1921,16 @@ const migrateSchema = () => {
         linked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         last_sync_at TEXT
       );
+
+      CREATE TABLE IF NOT EXISTS sync_pending_host_settings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        host_id INTEGER NOT NULL REFERENCES ssh_data(id) ON DELETE CASCADE,
+        plugin_id TEXT NOT NULL,
+        settings TEXT NOT NULL,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_sync_pending_host_settings_host_plugin
+        ON sync_pending_host_settings(host_id, plugin_id);
     `);
   } catch (createError) {
     databaseLogger.warn("Failed to create sync tables", {
@@ -1989,12 +2005,21 @@ async function saveMemoryDatabaseToFile(): Promise<void> {
         fs.mkdirSync(dataDir, { recursive: true });
       }
       if (enableFileEncryption) {
-        await DatabaseFileEncryption.encryptDatabaseFromBuffer(
+        const key = await SystemCrypto.getInstance().getDatabaseKey();
+        await writeSnapshotInWorker({
+          targetPath: encryptedDbPath,
           buffer,
-          encryptedDbPath,
-        );
+          encrypted: true,
+          key,
+          reserialize: () => database.serialize(),
+        });
       } else {
-        await writeFileAtomic(dbPath, buffer);
+        await writeSnapshotInWorker({
+          targetPath: dbPath,
+          buffer,
+          encrypted: false,
+          reserialize: () => database.serialize(),
+        });
       }
     },
   });
@@ -2233,6 +2258,8 @@ export { initializeDatabase };
  * while plugins were still stopping.
  */
 export function closeDatabase(): void {
+  retireSnapshotWorker();
+
   try {
     if (sqlite) {
       sqlite.close();

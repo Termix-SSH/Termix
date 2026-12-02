@@ -1,6 +1,6 @@
 # Termix plugin guide
 
-SDK 2.11.0 | Plugin API 2.9.0
+SDK 2.12.0 | Plugin API 2.9.0
 
 This guide is for anyone, person or AI coding tool, building a Termix plugin. It ships inside
 `@termix-ssh/plugin-sdk`, so the copy in your `node_modules` always matches the SDK you have installed.
@@ -499,6 +499,9 @@ router.post("/notes", async (req, res) => {
   passes the Authorization header to the public routes, for a protocol that sends its own bearer token (SCIM);
   Termix API keys and session tokens are never passed.
 - `ctx.http.baseUrl(req)` is the public address, for callback URLs.
+- A request made with a Termix API key has `req.apiKeyId` and `req.apiKeyScopes` (null is full access); a
+  socket has `conn.apiKeyId`. For routes where a person must act, add `sessionOnly()` from
+  `@termix-ssh/plugin-sdk/backend` (answers 403 to API keys), or check `viaApiKey(req)`. Termix 26.12.0.
 - `ctx.ws.route("/live", (socket, conn) => ...)`. Long lived sockets should check
   `conn.isDataUnlocked()` per message. Core closes a socket (code 1008) within a few seconds of the login
   that opened it ending: sign out, revoke, password change, expiry or idle timeout. A public socket that came
@@ -534,6 +537,10 @@ router.post("/notes", async (req, res) => {
   26.11.3) ends every connection core holds to it, for all users and plugins, and resolves to the count.
   `provide({ check, probes: true })` also asks you before status checks (profile `"probe"`): hosts you deny
   drop out of `ctx.hosts.probeTargets`.
+- Status checks on a linked desktop (Termix 26.12.0): a target from `ctx.hosts.probeTargets` with `relayed: true`
+  may only be reachable through the linked server. Check it with `ctx.ssh.probe(id)`, which goes through the relay,
+  not with `ctx.network.tcpProbe`. A host object you build yourself for `ctx.ssh.connect` or `openTransport` gets
+  its connection origin from the saved host, so the relay still applies.
 - Secret references that need the person to unlock something first (Termix 26.11.3): register with
   `ctx.credentials.registerSecretResolver(scheme, resolve, { unlockTab })` and throw an error whose `code` is
   `"unlock-required"`. A connect by the person whose reference it is then gets `access-required` with your tab and
@@ -867,6 +874,7 @@ your plugin's error boundary and Suspense.
 | `registerHostStatusIndicator`                                                      | The status dot or stripe on a host row (a layout draws it)        |
 | `registerHostEditorToolbarItem`                                                    | A control in the host editor toolbar (a layout draws it)          |
 | `registerHostTreeChildren`                                                         | Containers or guests under a host in a host tree (a layout draws) |
+| `registerHostIcon`                                                                 | The icon left of a host's name (a layout draws it), Termix 26.12  |
 | `registerPaletteEntry`, `registerPaletteGroup`                                     | Command palette entries                                           |
 | `registerKeybindingAction`, `registerKeybindingDefault`                            | Bindable actions                                                  |
 | `registerSettingsComponent`                                                        | A component for a `custom` settings field                         |
@@ -927,6 +935,12 @@ before, with the same look and theme.
   and activity. Saved passwords are not available to a frame.
 - `invokeAction` runs your own actions and the ids in your manifest `uses`. Opening links, downloads,
   the clipboard, toasts and confirms go through the shell. `localStorage` works and is kept per plugin.
+  `navigator.clipboard` has `writeText`, `readText` and `read`; `read` returns only pictures and plain text.
+- To save a file, click an `<a download>` link to a `blob:` URL, or for anything big call
+  `app.downloadFromApi("/download?path=...")` with one of your own GET routes: the browser downloads it
+  straight from the server, so the save dialog shows at once and the file never sits in memory. Send
+  `Content-Disposition` with the file name. It needs Termix 26.12.0, so check it exists and keep the blob
+  path as a fallback.
 - Every frame runs activate with its own copy of your module state, so a view can't read what another
   view keeps in a module variable. To reach the background frame, give it an action registered with
   `registerAction(id, handler, { private: true })` and call it from the view: functions in the arguments
@@ -1111,7 +1125,7 @@ or a per row slot, and when a host badge, status indicator or toolbar item gets 
 
 In tests, `renderSlot(slotId, props)` from `renderWithApp` draws data contributions too,
 `readDataValues(slotId, context, rowKey)` returns what your hooks gave per action id, and
-`renderHostItems("badge" | "status" | "toolbar", host)` draws your host values.
+`renderHostItems("badge" | "status" | "toolbar" | "icon", host)` draws your host values.
 
 ## Layouts and themes
 
@@ -1235,6 +1249,33 @@ app.registerHostTreeChildren?.({
 
 A layout reads them with `<HostTreeChildren host={host}>{(groups) => ...}</HostTreeChildren>` from the `ui`
 entry. Items are plain data, so this works from a frame.
+
+### Host icons
+
+A plugin can give hosts the icon left of their name (Termix 26.12.0+). The hook returns an icon value or null;
+the first plugin by `order` with a value wins. It works from a frame:
+
+```tsx
+app.registerHostIcon?.({
+  id: "brand",
+  when: () => true,
+  useValue: (host) => {
+    const pick = useIconFor(host.id);
+    return pick
+      ? {
+          shape: "icon",
+          image: pick.dataUrl,
+          tooltip: pick.name,
+          corner: { tone: "good" },
+        }
+      : null;
+  },
+});
+```
+
+`icon` is a Lucide name, `image` a base64 `data:` URL (PNG, JPEG, GIF, WebP or SVG, up to 64 KB; links to
+other sites are dropped), `text` up to 3 letters. `color` and the `corner` mark are optional. A layout draws it
+with `<HostLeadingIcon host={host} size="compact" | "large" fallback={...} />` from the `ui` entry.
 
 ## Looking native
 

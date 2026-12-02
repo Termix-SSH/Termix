@@ -1031,7 +1031,10 @@
     "embeddedServerPortInUse": "端口 {{port}} 已被其他程序占用。这通常是 Termix Docker 容器或上一次会话残留的 Termix 进程。请关闭该程序，然后重启 Termix。",
     "embeddedServerPortInUseUnknownPort": "Termix 所需的一个端口已被其他程序占用。请关闭占用该端口的程序，然后重启 Termix。",
     "embeddedServerOldDatabase": "您的本地数据来自 Termix 2.8 或更早版本，必须先通过 2.9 版本进行迁移。请安装 Termix 2.9.1，打开一次以完成数据迁移，然后再更新到当前版本。",
-    "embeddedServerCrashed": "本地服务器意外停止。请重启 Termix，如果问题持续出现，请检查桌面日志。",
+    "embeddedServerCrashed": "本地服务器意外停止。请重启 Termix。如果问题持续出现，下方的日志行和日志文件夹将显示原因。",
+    "embeddedServerNativeModule": "Termix 的某部分与此版本的应用不匹配。这通常发生在将新的便携版应用解压到旧版本之上时。请重新安装 Termix，或将便携版应用解压到一个空文件夹中。",
+    "embeddedServerLastLines": "本地服务器的最后几行日志",
+    "embeddedServerOpenLogFolder": "打开日志文件夹",
     "resetCodeSent": "重置代码已发送至 Docker 日志",
     "codeVerified": "代码验证成功",
     "passwordResetSuccess": "密码重置成功",
@@ -1113,6 +1116,7 @@
   },
   "looks": {
     "layoutHint": "整个应用的布局方式。主题和布局来自插件。",
+    "installHelp": "如何安装布局和主题",
     "defaultsLabel": "所有人的默认设置",
     "defaultsHint": "在用户选择自己的布局或主题之前，大家看到的内容。",
     "followDefault": "使用默认设置",
@@ -1488,6 +1492,9 @@
       "uninstall": "卸载",
       "enable": "启用",
       "disable": "禁用",
+      "disableOnDevice": "在此处关闭",
+      "deviceToggleHint": "仅在此桌面设备上关闭。您的服务器仍保持开启状态。",
+      "offOnThisDevice": "在此桌面设备上已关闭。您的服务器仍在运行它。",
       "restart": "重启",
       "update": "更新",
       "updateAll": "全部更新",
@@ -1504,7 +1511,8 @@
       "legacy": {
         "notice_other": "{{count}} 个插件是为旧版 Termix 制作的，在更新之前将保持关闭状态：{{names}}。",
         "why": "它们是为插件 API 1 制作的，该 API 在服务器内部运行。Termix 现在在每个插件自己的进程中运行每个插件，因此每个插件都需要一个为插件 API 2 制作的版本。在此处更新官方插件，并向社区插件的作者请求一个。",
-        "guide": "插件如何迁移到 API 2"
+        "guide": "插件如何迁移到 API 2",
+        "update_other": "立即更新全部 {{count}} 项"
       },
       "provenance": {
         "verified": "构建已验证",
@@ -1676,6 +1684,7 @@
       "showMore": "显示更多 {{count}} 项（剩余 {{total}} 项）",
       "memory": {
         "summary": "内存：{{total}} / {{limit}} | 插件 {{plugins}} | {{running}} 正在运行",
+        "summaryContainer": "内存：{{total}} / {{limit}} | 插件 RSS {{plugins}}，共享内存计入每个插件 | {{running}} 个正在运行",
         "lowTitle": "此服务器内存不足",
         "lowBody": "Termix 及其插件使用了 {{total}} / {{limit}}。请为服务器增加内存或关闭您不使用的插件。",
         "idle": "空闲",
@@ -1844,7 +1853,8 @@
       "console": "浏览器控制台",
       "network": "网络",
       "page": "浏览器与窗口",
-      "dom": "页面布局"
+      "dom": "页面布局",
+      "desktop": "桌面应用"
     },
     "partHints": {
       "server": "版本、数据库、SSL 以及已设置的配置项",
@@ -1857,7 +1867,8 @@
       "console": "来自页面和插件的最近控制台日志",
       "network": "最近的请求及其状态",
       "page": "浏览器、屏幕尺寸和存储键名",
-      "dom": "页面的布局结构，不含文本内容"
+      "dom": "页面的布局结构，不含文本内容",
+      "desktop": "更新状态及应用自身日志"
     }
   }
 }

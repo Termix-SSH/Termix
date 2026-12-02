@@ -6,6 +6,14 @@ import {
 } from "../../hosts/ssh-options.js";
 
 describe("parseSshOptions", () => {
+  it("keeps a known IP family and drops anything else (#2040)", () => {
+    expect(parseSshOptions({ ipFamily: "ipv6" })).toEqual({ ipFamily: "ipv6" });
+    expect(parseSshOptions({ ipFamily: "prefer-ipv6" })).toEqual({
+      ipFamily: "prefer-ipv6",
+    });
+    expect(parseSshOptions({ ipFamily: "ipx" })).toEqual({});
+  });
+
   it("keeps the connection options, typed, and drops everything else", () => {
     expect(
       parseSshOptions(

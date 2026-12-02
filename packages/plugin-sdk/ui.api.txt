@@ -176,6 +176,7 @@ HostFeatureFieldsProps (type): HostFeatureFieldsProps
 HostFolder (type): HostFolder
 HostGroupKey (type): HostGroupKey
 HostKeyVerificationDialog (value): ({ isOpen, scenario, ip, port, hostname, fingerprint, oldFingerprint, onAccept, onReject, backgroundColor, }: HostKeyVerificationDialogProps) => Element
+HostLeadingIcon (value): ({ host, size, className, fallback, }: { host: Host; size?: IconGlyphSize; className?: string; fallback?: ReactNode; }) => Element
 HostLock (type): HostLock
 HostOnly (value): ({ children }: { children: ReactNode; }) => Element
 HostPolicy (type): HostPolicy
@@ -207,7 +208,7 @@ KeybindingActionDef (type): KeybindingActionDef
 KeybindingActionType (type): string
 LANGUAGES (value): readonly { code: string; label: string; }[]
 Label (value): ({ className, ...props }: LabelProps & RefAttributes<HTMLLabelElement>) => Element
-LineChart (value): ({ series, timestamps, domain, yFormatter, height, className, }: LineChartProps) => Element
+LineChart (value): ({ series, timestamps, domain, yFormatter, timeLocale, hourCycle, height, className, }: LineChartProps) => Element
 LineChartSeries (type): LineChartSeries
 LinkedAccountInfo (type): LinkedAccountInfo
 ListBadge (value): ({ tone, className, children, }: { tone?: "destructive" | "muted" | "warning" | "brand" | "success"; className?: string; children: ReactNode; }) => Element
@@ -426,9 +427,10 @@ checkUserInvite (value): (token: string) => Promise<{ valid: boolean; state: str
 clearLocalAdaptivePreferences (value): () => void
 cn (value): (...inputs: ClassValue[]) => string
 copyToClipboard (value): (text: string) => Promise<boolean>
-createApiKey (value): (name: string, userId: string, expiresAt?: string, scopes?: string[]) => Promise<CreatedApiKey>
+createApiKey (value): (name: string, userId: string, expiresAt?: string, scopes?: string[], grant?: ApiKeyGrant) => Promise<CreatedApiKey>
 createCredential (value): (credentialData: Record<string, unknown>) => Promise<Record<string, unknown>>
 createFrontendLogger (value): (serviceName: string, serviceIcon?: string, serviceColor?: string) => FrontendLogger
+createMyApiKey (value): (name: string, scopes: string[], options?: { expiresAt?: string; } & ApiKeyGrant) => Promise<CreatedApiKey>
 createQuickConnectHost (value): (input: QuickConnectInput) => Host
 createRole (value): (roleData: { name: string; displayName: string; description?: string; }) => Promise<{ role: Role; }>
 createSSHHost (value): (hostData: HostData) => Promise<Host>
@@ -542,6 +544,7 @@ hasVisibleFields (value): (fields: PluginSettingsField[]) => boolean
 hostActionsFor (value): (all: HostActionDef[], host: Host, kind?: "open" | "connect") => HostActionDef[]
 hostBadgesFor (value): (all: HostBadgeDef[], host: Host) => HostBadgeDef[]
 hostEditorToolbarItemsFor (value): (all: HostBadgeDef[], host: Host) => HostBadgeDef[]
+hostIconsFor (value): (all: HostBadgeDef[], host: Host) => HostBadgeDef[]
 hostMenuItemsFor (value): (all: HostContextMenuItemDef[], host: Host) => HostContextMenuItemDef[]
 hostProtocolFlags (value): (host: { enableSsh?: boolean; pluginSettings?: Record<string, Record<string, unknown>>; }, list?: HostProtocolDef[]) => HostProtocols
 hostSectionsFor (value): (all: HostSectionDef[], host: Host) => HostSectionDef[]
@@ -710,6 +713,7 @@ useHostBadges (value): () => HostBadgeDef[]
 useHostContextMenuItems (value): () => HostContextMenuItemDef[]
 useHostEditorSections (value): () => HostEditorSectionDef[]
 useHostEditorToolbarItems (value): () => HostBadgeDef[]
+useHostIcons (value): () => HostBadgeDef[]
 useHostProtocols (value): () => HostProtocolDef[]
 useHostSections (value): () => HostSectionDef[]
 useHostStatus (value): (hostId: number, statusCheckEnabled?: boolean) => StatusValue
@@ -735,7 +739,7 @@ useRailItems (value): () => RailItemDef[]
 useRegisteredDashboardCards (value): () => RegisteredDashboardCard[]
 useSecondFactors (value): () => SecondFactorDef[]
 useServerStatus (value): () => ServerStatusContextType
-useServerStatusMeta (value): () => { initialLoadComplete: boolean; }
+useServerStatusMeta (value): () => { initialLoadComplete: boolean; statusChecksOff: boolean; }
 useShellController (value): () => ShellController
 useSplitTargets (value): () => SplitTargetsSnapshot
 useSshAuthEditors (value): () => SshAuthEditorDef[]

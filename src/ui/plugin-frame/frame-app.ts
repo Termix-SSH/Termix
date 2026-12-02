@@ -393,6 +393,10 @@ export function createFrameApp(host: FrameAppHost): {
       return hostValue("hostEditorToolbarItem", "toolbar", item);
     },
 
+    registerHostIcon(item) {
+      return hostValue("hostIcon", "icon", item);
+    },
+
     registerHostSection(section) {
       const componentKey = `hostPage:${section.id}`;
       const { component, ...rest } = section;
@@ -706,6 +710,10 @@ export function createFrameApp(host: FrameAppHost): {
 
     openDiagnostics: (options) => {
       void host.call("diagnostics.open", options ?? {}).catch(() => {});
+    },
+
+    downloadFromApi: async (path, options) => {
+      await host.call("download.url", path, options?.fileName);
     },
 
     deepLinks: {

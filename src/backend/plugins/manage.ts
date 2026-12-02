@@ -689,11 +689,48 @@ async function startAndRecord(pluginId: string): Promise<string> {
       await recordState(pluginId, "blocked", plugin.lastError);
       return "blocked";
     }
+    await retryBlockedDependents(pluginId);
     return "active";
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     await recordState(pluginId, "failed", message);
     return "failed";
+  }
+}
+
+/**
+ * Starts plugins that stayed blocked because this one was not running, like
+ * a layout whose dependency a linked desktop only copies from its server
+ * after boot. Without this they wait for the next restart.
+ */
+export async function retryBlockedDependents(
+  pluginId: string,
+  seen: Set<string> = new Set([pluginId]),
+): Promise<void> {
+  const { loader } = getPluginRuntime();
+  const waiting = loader
+    .list()
+    .filter(
+      (plugin) =>
+        plugin.state === "blocked" &&
+        !seen.has(plugin.id) &&
+        pluginId in (plugin.manifest.dependencies ?? {}),
+    );
+  if (waiting.length === 0) return;
+  const { createCurrentPluginRepository } = await repos();
+  const wanted = new Set(
+    (await createCurrentPluginRepository().listAll())
+      .filter((record) => ["enabled", "blocked"].includes(record.state))
+      .map((record) => record.id),
+  );
+  for (const plugin of waiting) {
+    if (!wanted.has(plugin.id)) continue;
+    const ready = Object.keys(plugin.manifest.dependencies ?? {}).every(
+      (id) => loader.get(id)?.state === "active",
+    );
+    if (!ready) continue;
+    seen.add(plugin.id);
+    await startAndRecord(plugin.id);
   }
 }
 
@@ -1400,9 +1437,22 @@ export function updateAllPlugins(options: {
       failed: [],
     };
     const listing = await listRegistry({ force: true });
+    const { loader } = getPluginRuntime();
+    // An official plugin still on an API 1 build can't run at all, so it
+    // gets its update even with auto-update off.
+    const stuckOnApi1 = (id: string, tier: string) => {
+      const live = loader.get(id);
+      return tier === "official" && !!live && isLegacyPlugin(live);
+    };
     for (const entry of listing.plugins) {
       if (!entry.updateAvailable || entry.pinnedVersion) continue;
-      if (options.onlyAutoUpdate && !entry.autoUpdate) continue;
+      if (
+        options.onlyAutoUpdate &&
+        !entry.autoUpdate &&
+        !stuckOnApi1(entry.id, entry.tier)
+      ) {
+        continue;
+      }
       if (entry.addedCapabilities.length > 0) {
         result.needsReview.push({
           id: entry.id,

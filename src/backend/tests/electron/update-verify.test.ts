@@ -311,3 +311,55 @@ describe.runIf(process.env.LIVE_SIGSTORE === "1")(
     }, 60000);
   },
 );
+
+describe("stale Sigstore trust root", () => {
+  function fakeSigstore(verify: () => unknown) {
+    const getTrustedRoot = vi.fn(async () => ({}));
+    return {
+      getTrustedRoot,
+      load: () => ({
+        getTrustedRoot,
+        bundleFromJSON: (b: unknown) => b,
+        toSignedEntity: (b: unknown) => b,
+        toTrustMaterial: (r: unknown) => r,
+        Verifier: class {
+          verify = verify;
+        },
+      }),
+    };
+  }
+
+  it("clears the cache once and checks again", async () => {
+    let calls = 0;
+    const fake = fakeSigstore(() => {
+      calls++;
+      if (calls === 1)
+        throw new Error("inclusion promise could not be verified");
+      return { ok: true };
+    });
+    const removeCache = vi.fn();
+    const check = uv.sigstoreBundleVerifier({
+      cachePath: "/tmp/tuf",
+      load: fake.load,
+      removeCache,
+    });
+    await expect(check({}, Buffer.from("x"))).resolves.toEqual({ ok: true });
+    expect(removeCache).toHaveBeenCalledWith("/tmp/tuf");
+    expect(fake.getTrustedRoot).toHaveBeenCalledTimes(2);
+  });
+
+  it("still refuses a bundle that fails after the refresh", async () => {
+    const fake = fakeSigstore(() => {
+      throw new Error("bad signature");
+    });
+    const removeCache = vi.fn();
+    const check = uv.sigstoreBundleVerifier({
+      cachePath: "/tmp/tuf",
+      load: fake.load,
+      removeCache,
+    });
+    await expect(check({}, Buffer.from("x"))).rejects.toThrow("bad signature");
+    await expect(check({}, Buffer.from("x"))).rejects.toThrow("bad signature");
+    expect(removeCache).toHaveBeenCalledTimes(1);
+  });
+});

@@ -17,7 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode, Ref } from "react";
 import type { PluginManifest } from "./manifest.js";
 import type { HostSshOptions } from "./ssh-options.js";
-export type { HostSshOptions } from "./ssh-options.js";
+export type { HostSshOptions, HostIpFamily } from "./ssh-options.js";
 
 export type Disposer = () => void;
 
@@ -706,7 +706,7 @@ export interface HostDot {
 export type DataTone = "default" | "good" | "warn" | "bad" | "muted";
 
 /** The kinds of data value the shell can draw. */
-export type DataShape = "bars" | "stat" | "badge" | "dot" | "text";
+export type DataShape = "bars" | "stat" | "badge" | "dot" | "text" | "icon";
 
 /**
  * How a badge is drawn: "outline" (the default), "filled" in its color, or
@@ -766,6 +766,27 @@ export type DataValue =
       icon?: string;
       /** A color as #rgb or #rrggbb, used instead of the tone. Termix 26.11.3. */
       color?: string;
+    }
+  | {
+      /**
+       * A host's leading icon, for registerHostIcon. Needs one of icon, image
+       * or text. Termix 26.12.0.
+       */
+      shape: "icon";
+      /** A Lucide icon name, like "Server". */
+      icon?: string;
+      /**
+       * A data: URL of a PNG, JPEG, GIF, WebP or SVG picture, base64, up to
+       * 64 KB. Links to other sites are dropped.
+       */
+      image?: string;
+      /** Up to 3 characters, drawn when there is no icon or image. */
+      text?: string;
+      /** A color as #rgb or #rrggbb for the icon or text. */
+      color?: string;
+      tooltip?: string;
+      /** A small mark in the corner, like a state. */
+      corner?: { icon?: string; tone?: DataTone; color?: string };
     };
 
 /** What a data hook returns: one value, several drawn in order, or null for nothing. */
@@ -810,6 +831,19 @@ export interface HostDataContribution {
 
 /** The dot that shows a host's status on its row: a dot, badge or text value. */
 export type HostStatusIndicatorContribution = HostDataContribution;
+
+/**
+ * A host's leading icon: `useValue` returns an `{ shape: "icon" }` value or
+ * null. Layouts draw it left of the host's name; the first plugin by order
+ * with a value wins. Works from a frame. Termix 26.12.0.
+ */
+export interface HostIconContribution {
+  id: string;
+  when: (host: PluginHostRecord) => boolean;
+  useValue: (host: PluginHostRecord) => DataResult;
+  /** Lower comes first. Ties sort by id. */
+  order?: number;
+}
 
 /** A control in the host editor's toolbar: a badge or text value, clickable with `actionId`. */
 export type HostEditorToolbarItemContribution = HostDataContribution;
@@ -1476,6 +1510,11 @@ export interface TermixApp extends TermixAppInfo {
     item: HostContextMenuItemContribution,
   ) => Disposer;
   /**
+   * A host's leading icon (see HostIconContribution). Termix 26.12.0; call it
+   * as app.registerHostIcon?.(...) if your plugin allows older cores.
+   */
+  registerHostIcon?: (item: HostIconContribution) => Disposer;
+  /**
    * A card on the host page. Core 26.11.1 and newer; call it as
    * app.registerHostSection?.(...) if your plugin allows older cores.
    */
@@ -1619,6 +1658,18 @@ export interface TermixApp extends TermixAppInfo {
    * exists on older cores.
    */
   openDiagnostics?: (options?: { pluginId?: string | null }) => void;
+  /**
+   * Saves a file from one of this plugin's own GET routes, like
+   * `/download?path=/var/log/syslog`. The browser downloads it straight from
+   * the server, so the save dialog shows at once and a big file never sits
+   * in memory. The route should send `Content-Disposition` with the file
+   * name; `fileName` is a fallback. Call it from a click. Termix 26.12.0;
+   * check it exists on older cores and keep a fallback.
+   */
+  downloadFromApi?: (
+    path: string,
+    options?: { fileName?: string },
+  ) => Promise<void>;
   /**
    * Web Serial through the shell, for a plugin with device:serial. The
    * browser shows its own port picker and the plugin gets only the port the

@@ -1057,7 +1057,10 @@
     "embeddedServerPortInUse": "A porta {{port}} já está em uso por outro programa. Isto é geralmente um contentor Docker do Termix ou um processo residual do Termix de uma sessão anterior. Feche-o e reinicie o Termix.",
     "embeddedServerPortInUseUnknownPort": "Uma das portas necessárias ao Termix já está em uso por outro programa. Feche o que a estiver a usar e reinicie o Termix.",
     "embeddedServerOldDatabase": "Os seus dados locais são da versão 2.8 ou anterior do Termix e precisam de passar primeiro pela versão 2.9. Instale o Termix 2.9.1, abra-o uma vez para que possa migrar os seus dados e, em seguida, atualize novamente para esta versão.",
-    "embeddedServerCrashed": "O servidor local parou inesperadamente. Reinicie o Termix e verifique o registo do ambiente de trabalho se isto continuar a acontecer.",
+    "embeddedServerCrashed": "O servidor local parou inesperadamente. Reinicie o Termix. Se continuar a acontecer, as linhas abaixo e a pasta de registos mostram o motivo.",
+    "embeddedServerNativeModule": "Uma parte do Termix não corresponde a esta versão da aplicação. Isto acontece quando uma aplicação portátil nova é extraída por cima de uma antiga. Reinstale o Termix ou extraia a aplicação portátil para uma pasta vazia.",
+    "embeddedServerLastLines": "Últimas linhas do servidor local",
+    "embeddedServerOpenLogFolder": "Abrir pasta de registos",
     "resetCodeSent": "Código de redefinição enviado para os registos do Docker",
     "codeVerified": "Código verificado com sucesso",
     "passwordResetSuccess": "Palavra-passe redefinida com sucesso",
@@ -1147,6 +1150,7 @@
   },
   "looks": {
     "layoutHint": "Como a aplicação inteira é organizada. Temas e layouts vêm de plugins.",
+    "installHelp": "Como instalar layouts e temas",
     "defaultsLabel": "Predefinição para todos",
     "defaultsHint": "O que as pessoas veem até escolherem o seu próprio layout ou tema.",
     "followDefault": "Usar a predefinição",
@@ -1556,6 +1560,9 @@
       "uninstall": "Desinstalar",
       "enable": "Ativar",
       "disable": "Desativar",
+      "disableOnDevice": "Desativar aqui",
+      "deviceToggleHint": "Desativa apenas neste computador. O seu servidor mantém-no ativado.",
+      "offOnThisDevice": "Desativado neste computador. O seu servidor continua a executá-lo.",
       "restart": "Reiniciar",
       "update": "Atualizar",
       "updateAll": "Atualizar tudo",
@@ -1574,7 +1581,10 @@
         "notice_many": "{{count}} plugins foram criados para uma versão anterior do Termix e permanecem desativados até serem atualizados: {{names}}.",
         "notice_other": "{{count}} plugins foram criados para uma versão anterior do Termix e permanecem desativados até serem atualizados: {{names}}.",
         "why": "Foram criados para a API de plugins 1, que rodava dentro do servidor. O Termix agora executa cada plugin no seu próprio processo, pelo que cada um precisa de uma versão feita para a API de plugins 2. Atualiza os oficiais aqui e pede ao autor de um plugin da comunidade uma versão atualizada.",
-        "guide": "Como os plugins migram para a API 2"
+        "guide": "Como os plugins migram para a API 2",
+        "update_one": "Atualizar agora",
+        "update_many": "Atualizar todos os {{count}} agora",
+        "update_other": "Atualizar todos os {{count}} agora"
       },
       "provenance": {
         "verified": "Compilação verificada",
@@ -1758,6 +1768,7 @@
       "showMore": "Mostrar mais {{count}} ({{total}} restantes)",
       "memory": {
         "summary": "Memória: {{total}} de {{limit}} | plugins {{plugins}} | {{running}} em execução",
+        "summaryContainer": "Memória: {{total}} de {{limit}} | RSS do plugin {{plugins}}, memória partilhada contada em cada um | {{running}} em execução",
         "lowTitle": "Este servidor tem pouca memória",
         "lowBody": "O Termix e os seus plugins usam {{total}} de {{limit}}. Dá mais memória ao servidor ou desativa os plugins que não usas.",
         "idle": "Inativo",
@@ -1942,7 +1953,8 @@
       "console": "Consola do navegador",
       "network": "Rede",
       "page": "Navegador e janela",
-      "dom": "Layout da página"
+      "dom": "Layout da página",
+      "desktop": "Aplicação desktop"
     },
     "partHints": {
       "server": "Versão, base de dados, SSL e definições ativadas",
@@ -1955,7 +1967,8 @@
       "console": "Linhas recentes da consola da página e dos plugins",
       "network": "Pedidos recentes e respetivo estado",
       "page": "Navegador, tamanho do ecrã e nomes de chaves de armazenamento",
-      "dom": "Layout da página, sem texto"
+      "dom": "Layout da página, sem texto",
+      "desktop": "Estado da atualização e registo próprio da aplicação"
     }
   }
 }

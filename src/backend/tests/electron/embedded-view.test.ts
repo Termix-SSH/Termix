@@ -601,3 +601,83 @@ describe("kept logins", () => {
     expect(views[views.length - 1].webContents.close).not.toHaveBeenCalled();
   });
 });
+
+describe("logins kept after restart (#1972)", () => {
+  let enabled: boolean;
+  let kept: {
+    enabled: () => boolean;
+    secret: ReturnType<typeof vi.fn>;
+    remember: ReturnType<typeof vi.fn>;
+    clear: ReturnType<typeof vi.fn>;
+  };
+
+  beforeEach(() => {
+    enabled = true;
+    kept = {
+      enabled: () => enabled,
+      secret: vi.fn(() => "s".repeat(64)),
+      remember: vi.fn(),
+      clear: vi.fn().mockResolvedValue({ cleared: true, saved: true }),
+    };
+    manager = createEmbeddedViews({
+      WebContentsView: FakeView,
+      session: { fromPartition },
+      getMainWindow: () => ({ contentView, isDestroyed: () => false }),
+      keptLogins: kept,
+      log,
+    });
+  });
+
+  function open(id: string, grantId: string) {
+    grant(grantId, "https://pi.example/admin/", { userId: "user-1" });
+    manager.open({ id, grant: grantId, pluginId: "web-endpoint", bounds });
+    return views[views.length - 1];
+  }
+
+  it("uses a persistent session named from the kept secret", () => {
+    open("a", GRANT_A);
+    const name = fromPartition.mock.calls.at(-1)![0] as string;
+    expect(name).toMatch(/^persist:embedded-login-[0-9a-f]{64}$/);
+    expect(kept.remember).toHaveBeenCalledWith(name);
+    // The same page after a restart gets the same session.
+    manager = createEmbeddedViews({
+      WebContentsView: FakeView,
+      session: { fromPartition },
+      getMainWindow: () => ({ contentView, isDestroyed: () => false }),
+      keptLogins: kept,
+      log,
+    });
+    open("b", GRANT_B);
+    expect(fromPartition.mock.calls.at(-1)![0]).toBe(name);
+  });
+
+  it("stays in memory with the setting off or no secret", () => {
+    enabled = false;
+    open("a", GRANT_A);
+    expect(fromPartition.mock.calls.at(-1)![0]).toMatch(/^embedded-login-/);
+    enabled = true;
+    kept.secret.mockReturnValueOnce(null);
+    open("b", GRANT_B);
+    expect(fromPartition.mock.calls.at(-1)![0]).toMatch(/^embedded-login-/);
+  });
+
+  it("clears kept logins at sign-out and says how it went", async () => {
+    kept.clear.mockResolvedValueOnce({ cleared: false, saved: true });
+    open("a", GRANT_A);
+    await expect(manager.forgetSessions()).resolves.toEqual({
+      cleared: false,
+      saved: true,
+    });
+    expect(kept.clear).toHaveBeenCalled();
+  });
+
+  it("turning it off closes only the views on kept logins", async () => {
+    const onDisk = open("a", GRANT_A);
+    enabled = false;
+    const inMemory = open("b", GRANT_B);
+    await manager.forgetKeptLogins();
+    expect(onDisk.webContents.close).toHaveBeenCalled();
+    expect(inMemory.webContents.close).not.toHaveBeenCalled();
+    expect(kept.clear).toHaveBeenCalled();
+  });
+});

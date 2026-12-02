@@ -250,6 +250,47 @@ describe("syncHostFeatureTabs", () => {
     expect(tab?.group).toBe("ssh");
   });
 
+  it("keeps the manifest host tab in the host editor when the plugin's own section is in a different group", () => {
+    registerHostEditorSection({
+      id: "ftp",
+      pluginId: "file-manager",
+      group: "top",
+      order: 14,
+      labelKey: "ftp.title",
+      visible: (protocols) => !!protocols.enableFtp,
+      component: () => null,
+    });
+    const fileManager = plugin({
+      id: "file-manager",
+      name: "File Manager",
+      contributes: {
+        settings: {
+          host: {
+            editorGroup: "ssh",
+            editorOrder: 60,
+            enableKey: "enableFileManager",
+            enableLabelKey: "settings.host.enable.label",
+            fields: [
+              {
+                key: "scpLegacy",
+                type: "boolean",
+                labelKey: "settings.host.scpLegacy.label",
+              },
+            ],
+          },
+        },
+      },
+    } as Partial<PluginSummary>);
+
+    expect(syncHostFeatureTabs([fileManager])).toEqual([
+      hostFeatureTabId("file-manager"),
+    ]);
+    const tab = getHostEditorSection(hostFeatureTabId("file-manager"));
+    expect(tab?.group).toBe("ssh");
+    expect(tab?.order).toBe(60);
+    expect(tab?.defaults).toBe(true);
+  });
+
   it("keeps an unchanged tab instead of registering it again", () => {
     syncHostFeatureTabs([plugin()]);
     const first = getHostEditorSection(hostFeatureTabId("docker"));

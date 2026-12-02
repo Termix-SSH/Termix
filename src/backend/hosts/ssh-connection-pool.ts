@@ -4,7 +4,10 @@ import { sshLogger } from "../utils/logger.js";
 interface PooledConnection {
   client: Client;
   lastUsed: number;
+  activeChannels: number;
   inUse: boolean;
+  /** Hands out no new channels; ends once its last channel is released. */
+  retired?: boolean;
   hostKey: string;
 }
 
@@ -15,7 +18,18 @@ interface ConnectionWaiter {
   timer: NodeJS.Timeout;
 }
 
+export interface SSHConnectionPoolOptions {
+  maxConnectionsPerHost?: number;
+  maxChannelsPerConnection?: number;
+  maxWaitMs?: number;
+  idleMaxAgeMs?: number;
+  cleanupIntervalMs?: number;
+}
+
 const DEFAULT_MAX_CONNECTIONS_PER_HOST = 3;
+// sshd allows 10 sessions per connection by default and one caller may open
+// two (exec plus sftp), so stay well under it.
+const DEFAULT_MAX_CHANNELS_PER_CONNECTION = 4;
 const DEFAULT_MAX_WAIT_MS = 30_000;
 const IDLE_MAX_AGE_MS = 10 * 60 * 1000;
 const CLEANUP_INTERVAL_MS = 2 * 60 * 1000;
@@ -26,20 +40,37 @@ export class SSHConnectionPool {
   private pendingConnections = new Map<string, number>();
   private generations = new Map<string, number>();
   private destroyed = false;
-  private maxConnectionsPerHost = DEFAULT_MAX_CONNECTIONS_PER_HOST;
-  private maxWaitMs = DEFAULT_MAX_WAIT_MS;
+  private maxConnectionsPerHost: number;
+  private maxChannelsPerConnection: number;
+  private maxWaitMs: number;
+  private idleMaxAgeMs: number;
   private cleanupInterval: NodeJS.Timeout;
 
-  constructor() {
+  constructor(options: SSHConnectionPoolOptions = {}) {
+    this.maxConnectionsPerHost = Math.max(
+      1,
+      options.maxConnectionsPerHost ?? DEFAULT_MAX_CONNECTIONS_PER_HOST,
+    );
+    this.maxChannelsPerConnection = Math.max(
+      1,
+      options.maxChannelsPerConnection ?? DEFAULT_MAX_CHANNELS_PER_CONNECTION,
+    );
+    this.maxWaitMs = Math.max(1, options.maxWaitMs ?? DEFAULT_MAX_WAIT_MS);
+    this.idleMaxAgeMs = Math.max(0, options.idleMaxAgeMs ?? IDLE_MAX_AGE_MS);
+    const cleanupIntervalMs = Math.max(
+      1,
+      options.cleanupIntervalMs ?? CLEANUP_INTERVAL_MS,
+    );
     this.cleanupInterval = setInterval(() => {
       this.cleanup();
-    }, CLEANUP_INTERVAL_MS);
+    }, cleanupIntervalMs);
     this.cleanupInterval.unref();
   }
 
   private hasCapacity(key: string, connections: PooledConnection[]): boolean {
     return (
-      connections.length + (this.pendingConnections.get(key) || 0) <
+      connections.filter((conn) => !conn.retired).length +
+        (this.pendingConnections.get(key) || 0) <
       this.maxConnectionsPerHost
     );
   }
@@ -48,7 +79,7 @@ export class SSHConnectionPool {
     this.generations.set(key, (this.generations.get(key) || 0) + 1);
   }
 
-  private isConnectionHealthy(client: Client): boolean {
+  isConnectionHealthy(client: Client): boolean {
     try {
       const sock = (
         client as unknown as {
@@ -64,23 +95,52 @@ export class SSHConnectionPool {
     }
   }
 
-  private removeUnhealthy(
-    key: string,
-    connections: PooledConnection[],
-    target: PooledConnection,
-  ): PooledConnection[] {
-    sshLogger.warn("Removing unhealthy connection from pool", {
-      operation: "pool_remove_dead",
-      hostKey: key,
-    });
-    try {
-      target.client.end();
-    } catch {
-      // expected
+  private pickAvailableConnection(key: string): {
+    connection: PooledConnection | null;
+    connections: PooledConnection[];
+  } {
+    const current = this.connections.get(key);
+    if (!current || current.length === 0) {
+      return { connection: null, connections: [] };
     }
-    const filtered = connections.filter((c) => c !== target);
-    this.connections.set(key, filtered);
-    return filtered;
+
+    const healthy: PooledConnection[] = [];
+    let best: PooledConnection | null = null;
+    let removedAny = false;
+
+    for (const conn of current) {
+      if (!this.isConnectionHealthy(conn.client)) {
+        removedAny = true;
+        sshLogger.warn("Removing unhealthy connection from pool", {
+          operation: "pool_remove_dead",
+          hostKey: key,
+        });
+        try {
+          conn.client.end();
+        } catch {
+          // expected
+        }
+        continue;
+      }
+      healthy.push(conn);
+      if (
+        !conn.retired &&
+        conn.activeChannels < this.maxChannelsPerConnection &&
+        (!best || conn.activeChannels < best.activeChannels)
+      ) {
+        best = conn;
+      }
+    }
+
+    if (removedAny) {
+      if (healthy.length === 0) {
+        this.connections.delete(key);
+      } else {
+        this.connections.set(key, healthy);
+      }
+    }
+
+    return { connection: best, connections: healthy };
   }
 
   private async createPooledClient(
@@ -105,6 +165,7 @@ export class SSHConnectionPool {
       const pooled: PooledConnection = {
         client,
         lastUsed: Date.now(),
+        activeChannels: 1,
         inUse: true,
         hostKey: key,
       };
@@ -160,38 +221,36 @@ export class SSHConnectionPool {
     });
   }
 
-  /** Hand a free connection (or new slot) to the next waiter, if any. */
+  /** Hand free channel slots (or new connection slots) to queued waiters. */
   private wakeWaiter(key: string): void {
-    const queue = this.waiters.get(key);
-    if (!queue || queue.length === 0) return;
+    while (true) {
+      const queue = this.waiters.get(key);
+      if (!queue || queue.length === 0) return;
 
-    let connections = this.connections.get(key) || [];
-    const available = connections.find((conn) => !conn.inUse);
-
-    if (available) {
-      if (!this.isConnectionHealthy(available.client)) {
-        connections = this.removeUnhealthy(key, connections, available);
-        // Fall through, may create or wait again.
-      } else {
+      const { connection, connections } = this.pickAvailableConnection(key);
+      if (connection) {
         const waiter = queue.shift()!;
         if (queue.length === 0) this.waiters.delete(key);
         else this.waiters.set(key, queue);
         clearTimeout(waiter.timer);
-        available.inUse = true;
-        available.lastUsed = Date.now();
-        waiter.resolve(available.client);
-        return;
+        connection.activeChannels += 1;
+        connection.inUse = true;
+        connection.lastUsed = Date.now();
+        waiter.resolve(connection.client);
+        continue;
       }
-    }
 
-    if (this.hasCapacity(key, connections)) {
-      const waiter = queue.shift()!;
-      if (queue.length === 0) this.waiters.delete(key);
-      else this.waiters.set(key, queue);
-      clearTimeout(waiter.timer);
-      this.createPooledClient(key, waiter.factory)
-        .then(waiter.resolve)
-        .catch(waiter.reject);
+      if (this.hasCapacity(key, connections)) {
+        const waiter = queue.shift()!;
+        if (queue.length === 0) this.waiters.delete(key);
+        else this.waiters.set(key, queue);
+        clearTimeout(waiter.timer);
+        this.createPooledClient(key, waiter.factory)
+          .then(waiter.resolve)
+          .catch(waiter.reject);
+        continue;
+      }
+
       return;
     }
   }
@@ -213,17 +272,13 @@ export class SSHConnectionPool {
     if (this.destroyed) {
       throw new Error("SSH connection pool destroyed");
     }
-    let connections = this.connections.get(key) || [];
 
-    const available = connections.find((conn) => !conn.inUse);
-    if (available) {
-      if (!this.isConnectionHealthy(available.client)) {
-        connections = this.removeUnhealthy(key, connections, available);
-      } else {
-        available.inUse = true;
-        available.lastUsed = Date.now();
-        return available.client;
-      }
+    const { connection, connections } = this.pickAvailableConnection(key);
+    if (connection) {
+      connection.activeChannels += 1;
+      connection.inUse = true;
+      connection.lastUsed = Date.now();
+      return connection.client;
     }
 
     if (this.hasCapacity(key, connections)) {
@@ -234,13 +289,67 @@ export class SSHConnectionPool {
   }
 
   releaseConnection(key: string, client: Client): void {
-    const connections = this.connections.get(key) || [];
+    const connections = this.connections.get(key);
+    if (!connections) return;
     const pooled = connections.find((conn) => conn.client === client);
-    if (pooled) {
+    if (!pooled) return;
+
+    if (pooled.activeChannels > 0) {
+      pooled.activeChannels -= 1;
+    }
+    if (
+      !this.isConnectionHealthy(client) ||
+      (pooled.retired && pooled.activeChannels === 0)
+    ) {
+      this.endConnection(key, client);
+      return;
+    }
+    if (pooled.activeChannels === 0) {
       pooled.inUse = false;
       pooled.lastUsed = Date.now();
-      this.wakeWaiter(key);
     }
+    this.wakeWaiter(key);
+  }
+
+  /**
+   * A caller hit a transport error. The connection takes no new channels and
+   * ends once the others sharing it are done, or now if it is already dead.
+   */
+  discardConnection(key: string, client: Client): void {
+    const pooled = this.connections.get(key)?.find((c) => c.client === client);
+    if (!pooled) {
+      try {
+        client.end();
+      } catch {
+        // expected
+      }
+      return;
+    }
+    if (pooled.activeChannels > 0) pooled.activeChannels -= 1;
+    pooled.retired = true;
+    if (pooled.activeChannels === 0 || !this.isConnectionHealthy(client)) {
+      this.endConnection(key, client);
+      return;
+    }
+    this.wakeWaiter(key);
+  }
+
+  private endConnection(key: string, client: Client): void {
+    const connections = this.connections.get(key);
+    if (connections) {
+      const filtered = connections.filter((c) => c.client !== client);
+      if (filtered.length === 0) {
+        this.connections.delete(key);
+      } else {
+        this.connections.set(key, filtered);
+      }
+    }
+    try {
+      client.end();
+    } catch {
+      // expected
+    }
+    this.wakeWaiter(key);
   }
 
   private removeConnection(key: string, client: Client): void {
@@ -275,7 +384,18 @@ export class SSHConnectionPool {
 
     for (const [hostKey, connections] of this.connections.entries()) {
       const activeConnections = connections.filter((conn) => {
-        if (!conn.inUse && now - conn.lastUsed > IDLE_MAX_AGE_MS) {
+        if (
+          conn.activeChannels === 0 &&
+          now - conn.lastUsed > this.idleMaxAgeMs
+        ) {
+          try {
+            conn.client.end();
+          } catch {
+            // expected
+          }
+          return false;
+        }
+        if (!this.isConnectionHealthy(conn.client)) {
           try {
             conn.client.end();
           } catch {
@@ -334,15 +454,75 @@ export class SSHConnectionPool {
 
 export const connectionPool = new SSHConnectionPool();
 
+const TRANSPORT_ERROR_CODES = new Set([
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "ECONNABORTED",
+  "EPIPE",
+  "ETIMEDOUT",
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "ENOTCONN",
+  "ERR_SOCKET_CLOSED",
+  "EAI_AGAIN",
+]);
+
+const TRANSPORT_ERROR_LEVELS = new Set([
+  "client-socket",
+  "client-timeout",
+  "client-ssh",
+  "protocol",
+]);
+
+const TRANSPORT_ERROR_MESSAGE_RE =
+  /\b(timed?\s*out|timeout|econnreset|epipe|econnrefused|etimedout|socket\s+(closed|ended|hang\s+up)|connection\s+(closed|lost|reset|ended|timed?\s*out|terminated)|not\s+connected|channel\s+open\s+failure|keepalive\s+timeout)\b/i;
+
+function isTransportError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const err = error as {
+    code?: unknown;
+    level?: unknown;
+    name?: unknown;
+    message?: unknown;
+  };
+  if (typeof err.code === "string" && TRANSPORT_ERROR_CODES.has(err.code)) {
+    return true;
+  }
+  if (typeof err.level === "string" && TRANSPORT_ERROR_LEVELS.has(err.level)) {
+    return true;
+  }
+  if (err.name === "TimeoutError" || err.name === "AbortError") {
+    return true;
+  }
+  if (
+    typeof err.message === "string" &&
+    TRANSPORT_ERROR_MESSAGE_RE.test(err.message)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export async function withConnection<T>(
   key: string,
   factory: () => Promise<Client>,
   fn: (client: Client) => Promise<T>,
+  pool: SSHConnectionPool = connectionPool,
 ): Promise<T> {
-  const client = await connectionPool.getConnection(key, factory);
+  const client = await pool.getConnection(key, factory);
+  let shouldDiscard = false;
   try {
     return await fn(client);
+  } catch (error) {
+    if (!pool.isConnectionHealthy(client) || isTransportError(error)) {
+      shouldDiscard = true;
+    }
+    throw error;
   } finally {
-    connectionPool.releaseConnection(key, client);
+    if (shouldDiscard || !pool.isConnectionHealthy(client)) {
+      pool.discardConnection(key, client);
+    } else {
+      pool.releaseConnection(key, client);
+    }
   }
 }

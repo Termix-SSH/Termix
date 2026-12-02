@@ -62,6 +62,37 @@ export interface ResolveHostOptions {
 }
 
 /**
+ * The fields a transport provider (the relay through a linked server) reads
+ * to claim a host, for a host object a plugin built itself. Null when the
+ * user may not connect to the host.
+ */
+export async function resolveHostOrigin(
+  hostId: number,
+  userId: string,
+): Promise<{
+  userId: string;
+  syncId: string | null;
+  connectionOrigin: "local" | "remote" | null;
+  localOnly: boolean;
+} | null> {
+  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const access = await PermissionManager.getInstance().canAccessHost(
+    userId,
+    hostId,
+    "connect",
+  );
+  if (!access.hasAccess) return null;
+  const origin =
+    await createCurrentHostResolutionRepository().findHostOrigin(hostId);
+  if (!origin) return null;
+  const connectionOrigin =
+    origin.connectionOrigin === "local" || origin.connectionOrigin === "remote"
+      ? origin.connectionOrigin
+      : null;
+  return { ...origin, connectionOrigin };
+}
+
+/**
  * Resolve a host with its credentials server-side by hostId.
  * This avoids passing credentials through the frontend.
  */

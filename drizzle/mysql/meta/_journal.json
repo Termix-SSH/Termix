@@ -596,6 +596,20 @@
       "when": 1794963338301,
       "tag": "0084_misty_madame_masque",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "5",
+      "when": 1795139249619,
+      "tag": "0085_smart_shape",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "5",
+      "when": 1796144125384,
+      "tag": "0086_parched_lizard",
+      "breakpoints": true
     }
   ]
 }

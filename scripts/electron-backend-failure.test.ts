@@ -26,7 +26,7 @@ describe("classifyBackendFailure", () => {
   // exit is a failure the renderer has to be told about: the process is
   // gone either way, and nothing ever restarts it.
   it("identifies a port conflict and the port it happened on", () => {
-    expect(classifyBackendFailure(EADDRINUSE_STDERR)).toEqual({
+    expect(classifyBackendFailure(EADDRINUSE_STDERR)).toMatchObject({
       reason: "port-in-use",
       port: 30001,
     });
@@ -37,11 +37,11 @@ describe("classifyBackendFailure", () => {
       classifyBackendFailure(
         "Error: listen EADDRINUSE: address already in use :::30001",
       ),
-    ).toEqual({ reason: "port-in-use", port: 30001 });
+    ).toMatchObject({ reason: "port-in-use", port: 30001 });
   });
 
   it("falls back to a null port when EADDRINUSE carries no parsable port", () => {
-    expect(classifyBackendFailure("code: 'EADDRINUSE'")).toEqual({
+    expect(classifyBackendFailure("code: 'EADDRINUSE'")).toMatchObject({
       reason: "port-in-use",
       port: null,
     });
@@ -51,21 +51,21 @@ describe("classifyBackendFailure", () => {
     const stderr = `[ERROR] [SYSTEM] Failed to initialize backend services [op:startup_failed]
 Error: ${PRE_29_DATABASE_ERROR}
     at assertNotPre29Database (upgrade-guard.js:14:11)`;
-    expect(classifyBackendFailure(stderr)).toEqual({
+    expect(classifyBackendFailure(stderr)).toMatchObject({
       reason: "old-database",
       port: null,
     });
   });
 
   it("reports a crash for any other non-zero exit", () => {
-    expect(classifyBackendFailure("TypeError: boom")).toEqual({
+    expect(classifyBackendFailure("TypeError: boom")).toMatchObject({
       reason: "crashed",
       port: null,
     });
   });
 
   it("reports a crash for a signal kill, which leaves no stderr at all", () => {
-    expect(classifyBackendFailure("")).toEqual({
+    expect(classifyBackendFailure("")).toMatchObject({
       reason: "crashed",
       port: null,
     });

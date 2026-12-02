@@ -1031,7 +1031,10 @@
     "embeddedServerPortInUse": "Port {{port}} sudah digunakan oleh program lain. Ini biasanya bekas kontena Docker Termix atau proses Termix yang tinggal dari sesi sebelumnya. Tutupnya, kemudian mulakan semula Termix.",
     "embeddedServerPortInUseUnknownPort": "Salah satu port yang diperlukan oleh Termix sudah digunakan oleh program lain. Tutup apa sahaja yang menggunakannya, kemudian mulakan semula Termix.",
     "embeddedServerOldDatabase": "Data tempatan anda adalah dari Termix 2.8 atau lebih lama dan perlu melalui versi 2.9 terlebih dahulu. Pasang Termix 2.9.1, buka sekali supaya ia boleh memindahkan data anda, kemudian kemaskini ke versi ini semula.",
-    "embeddedServerCrashed": "Pelayan tempatan berhenti secara tidak dijangka. Mulakan semula Termix, dan semak log desktop jika ini berlaku berulang kali.",
+    "embeddedServerCrashed": "Pelayan tempatan berhenti secara tidak dijangka. Mulakan semula Termix. Jika ia berlaku berulang kali, baris di bawah dan folder log menunjukkan sebabnya.",
+    "embeddedServerNativeModule": "Sebahagian daripada Termix tidak sepadan dengan versi aplikasi ini. Ini berlaku apabila aplikasi mudah alih baharu dibuka di atas yang lama. Pasang semula Termix, atau buka aplikasi mudah alih ke dalam folder kosong.",
+    "embeddedServerLastLines": "Baris terakhir daripada pelayan tempatan",
+    "embeddedServerOpenLogFolder": "Buka folder log",
     "resetCodeSent": "Kod reset dihantar ke log Docker",
     "codeVerified": "Kod berjaya disahkan",
     "passwordResetSuccess": "Kata laluan berjaya diset semula",
@@ -1113,6 +1116,7 @@
   },
   "looks": {
     "layoutHint": "Bagaimana keseluruhan aplikasi disusun. Tema dan susun atur berasal daripada plugin.",
+    "installHelp": "Cara memasang susun atur dan tema",
     "defaultsLabel": "Lalai untuk semua orang",
     "defaultsHint": "Apa yang dilihat pengguna sehingga mereka memilih susun atur atau tema mereka sendiri.",
     "followDefault": "Gunakan yang lalai",
@@ -1488,6 +1492,9 @@
       "uninstall": "Nyahpasang",
       "enable": "Dayakan",
       "disable": "Lumpuhkan",
+      "disableOnDevice": "Matikan di sini",
+      "deviceToggleHint": "Mematikkannya pada desktop ini sahaja. Pelayan anda mengekalkannya hidup.",
+      "offOnThisDevice": "Dimatikan pada desktop ini. Pelayan anda masih menjalankannya.",
       "restart": "Mula semula",
       "update": "Kemas kini",
       "updateAll": "Kemas kini semua",
@@ -1504,7 +1511,8 @@
       "legacy": {
         "notice_other": "{{count}} plugin dibuat untuk Termix yang lebih lama dan kekal dimatikan sehingga ia dikemas kini: {{names}}.",
         "why": "Mereka dibuat untuk API plugin 1, yang berjalan di dalam pelayan. Termix kini menjalankan setiap plugin dalam prosesnya sendiri, jadi setiap satu memerlukan versi yang dibuat untuk API plugin 2. Kemas kini yang rasmi di sini, dan minta pengarang plugin komuniti untuk satu.",
-        "guide": "Bagaimana plugin berpindah ke API 2"
+        "guide": "Bagaimana plugin berpindah ke API 2",
+        "update_other": "Kemas kini semua {{count}} sekarang"
       },
       "provenance": {
         "verified": "Binaan disahkan",
@@ -1676,6 +1684,7 @@
       "showMore": "Papar {{count}} lagi ({{total}} baki)",
       "memory": {
         "summary": "Memori: {{total}} daripada {{limit}} | plugin {{plugins}} | {{running}} berjalan",
+        "summaryContainer": "Memori: {{total}} daripada {{limit}} | RSS plugin {{plugins}}, memori dikira dalam setiap | {{running}} sedang berjalan",
         "lowTitle": "Pelayan ini kekurangan memori",
         "lowBody": "Termix dan pluginnya menggunakan {{total}} daripada {{limit}}. Berikan pelayan lebih memori atau matikan plugin yang tidak anda gunakan.",
         "idle": "Rehat",
@@ -1844,7 +1853,8 @@
       "console": "Pelayar konsol",
       "network": "Rangkaian",
       "page": "Pelayar dan tetingkap",
-      "dom": "Susun atur halaman"
+      "dom": "Susun atur halaman",
+      "desktop": "Aplikasi desktop"
     },
     "partHints": {
       "server": "Versi, pangkalan data, SSL dan tetapan yang ditetapkan",
@@ -1857,7 +1867,8 @@
       "console": "Baris konsol terkini dari halaman dan plugin",
       "network": "Permintaan terkini dan statusnya",
       "page": "Pelayar, saiz skrin dan nama kunci storan",
-      "dom": "Susun atur halaman, tanpa teks"
+      "dom": "Susun atur halaman, tanpa teks",
+      "desktop": "Status kemas kini dan log aplikasi itu sendiri"
     }
   }
 }

@@ -1,22 +1,31 @@
 import { parseServerTime } from "@/lib/server-time";
 
-export function formatTimestamp(ts: string, rangeMs: number): string {
+export function formatTimestamp(
+  ts: string,
+  rangeMs: number,
+  locale?: string,
+  hourCycle?: "h12" | "h23",
+): string {
   const d = parseServerTime(ts);
+  const time: Intl.DateTimeFormatOptions = {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle,
+  };
   // A live chart covers a minute or two, so minutes alone would repeat.
   if (rangeMs <= 10 * 60 * 1000) {
-    return d.toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
+    return d.toLocaleTimeString(locale, {
+      ...time,
       second: "2-digit",
     });
   }
   if (rangeMs <= 25 * 60 * 60 * 1000) {
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleTimeString(locale, time);
   }
   return (
-    d.toLocaleDateString([], { month: "short", day: "numeric" }) +
+    d.toLocaleDateString(locale, { month: "short", day: "numeric" }) +
     " " +
-    d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    d.toLocaleTimeString(locale, time)
   );
 }
 
@@ -32,11 +41,11 @@ export function pickXTicks(
   timestamps: string[],
   rangeMs: number,
   chartW: number,
+  format = formatTimestamp,
 ): number[] {
   const n = timestamps.length;
   if (n < 2 || chartW <= 0) return [];
-  const labelW = (i: number) =>
-    formatTimestamp(timestamps[i], rangeMs).length * CHAR_W;
+  const labelW = (i: number) => format(timestamps[i], rangeMs).length * CHAR_W;
   const widest = Math.max(labelW(0), labelW(n - 1));
   const fit = Math.floor((chartW + LABEL_GAP) / (widest + LABEL_GAP));
   const count = Math.max(1, Math.min(5, n, fit));

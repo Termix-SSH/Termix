@@ -705,6 +705,10 @@ export const apiKeys = sqliteTable(
     isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
     // JSON list. Null means full access, which every older key has.
     scopes: text("scopes"),
+    // JSON list of host ids. Null means every host the user can reach.
+    hostIds: text("host_ids"),
+    // Runs what rules would send for approval. Never what they refuse.
+    autoApprove: integer("auto_approve", { mode: "boolean" }).notNull().default(false),
   },
   (table) => [index("idx_api_keys_user_id").on(table.userId)],
 );
@@ -1011,6 +1015,33 @@ export const syncConflicts = sqliteTable(
       .default(sql`CURRENT_TIMESTAMP`),
   },
   (table) => [index("idx_sync_conflicts_user").on(table.userId)],
+);
+
+/**
+ * Desktop only: a host's plugin settings as the server sent them, for a
+ * plugin not running on this desktop. The host sends them back unchanged,
+ * and they are written to the plugin's settings once it starts. `settings`
+ * holds the plugin's values as JSON.
+ */
+export const syncPendingHostSettings = sqliteTable(
+  "sync_pending_host_settings",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    hostId: integer("host_id")
+      .notNull()
+      .references(() => hosts.id, { onDelete: "cascade" }),
+    pluginId: text("plugin_id").notNull(),
+    settings: text("settings").notNull(),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("idx_sync_pending_host_settings_host_plugin").on(
+      table.hostId,
+      table.pluginId,
+    ),
+  ],
 );
 
 /**

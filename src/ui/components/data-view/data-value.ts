@@ -7,7 +7,7 @@
 
 export type DataTone = "default" | "good" | "warn" | "bad" | "muted";
 
-export type DataShape = "bars" | "stat" | "badge" | "dot" | "text";
+export type DataShape = "bars" | "stat" | "badge" | "dot" | "text" | "icon";
 
 /** outline: a border (the default). filled: solid color. icon: the icon alone. */
 export type DataBadgeVariant = "outline" | "filled" | "icon";
@@ -39,6 +39,13 @@ export interface DataStat {
   tooltip?: string;
 }
 
+/** A small mark in a host icon's corner. */
+export interface DataIconCorner {
+  icon?: string;
+  tone?: DataTone;
+  color?: string;
+}
+
 export type DataValue =
   | { shape: "bars"; items: DataBar[] }
   | { shape: "stat"; items: DataStat[] }
@@ -64,6 +71,19 @@ export type DataValue =
       actionId?: string;
       icon?: string;
       color?: string;
+    }
+  | {
+      /** A host's leading icon. Needs one of icon, image or text. */
+      shape: "icon";
+      /** A Lucide icon name. */
+      icon?: string;
+      /** A data: URL of a PNG, JPEG, GIF, WebP or SVG picture, up to 64 KB. */
+      image?: string;
+      /** Up to 3 characters, drawn when there is no icon or image. */
+      text?: string;
+      color?: string;
+      tooltip?: string;
+      corner?: DataIconCorner;
     };
 
 /** What a data hook may return. */
@@ -150,6 +170,29 @@ export function hexColor(value: unknown): string | undefined {
     : `#${hex}`;
 }
 
+const MAX_IMAGE = 64 * 1024;
+
+/** Only inline pictures: a frame or plugin can't make the page load another site. */
+function image(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.length > MAX_IMAGE) return undefined;
+  return /^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/]+=*$/.test(
+    value,
+  )
+    ? value
+    : undefined;
+}
+
+function corner(raw: unknown): DataIconCorner | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const value = raw as Record<string, unknown>;
+  const out = optional({
+    icon: icon(value.icon),
+    tone: tone(value.tone),
+    color: hexColor(value.color),
+  });
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 function variant(value: unknown): DataBadgeVariant | undefined {
   return typeof value === "string" && VARIANTS.has(value as DataBadgeVariant)
     ? (value as DataBadgeVariant)
@@ -213,6 +256,18 @@ function part(raw: unknown): DataValue | null {
         icon: icon(value.icon),
         color: hexColor(value.color),
       });
+    }
+    case "icon": {
+      const glyph = optional({
+        shape: "icon" as const,
+        icon: icon(value.icon),
+        image: image(value.image),
+        text: text(value.text, 3)?.trim() || undefined,
+        color: hexColor(value.color),
+        tooltip: text(value.tooltip, MAX_TOOLTIP),
+        corner: corner(value.corner),
+      });
+      return glyph.icon || glyph.image || glyph.text ? glyph : null;
     }
     default:
       return null;

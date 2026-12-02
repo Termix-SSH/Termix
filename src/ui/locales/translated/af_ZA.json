@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "Poort {{port}} word reeds deur 'n ander program gebruik. Dit is gewoonlik 'n Termix Docker-houer of 'n oorblywende Termix-proses van 'n vorige sessie. Maak dit toe en herbegin dan Termix.",
     "embeddedServerPortInUseUnknownPort": "Een van die poorte wat Termix benodig, word reeds deur 'n ander program gebruik. Maak wat dit gebruik toe en herbegin dan Termix.",
     "embeddedServerOldDatabase": "U plaaslike data is van Termix 2.8 of ouer en moet eers deur 2.9 gaan. Installeer Termix 2.9.1, open dit een keer sodat dit u data kan verskuif, en dateer dan weer na hierdie weergawe op.",
-    "embeddedServerCrashed": "Die plaaslike bediener het onverwags gestop. Herbegin Termix en kyk na die skryfstoeljoernaal as dit voortduur.",
+    "embeddedServerCrashed": "Die plaaslike bediener het onverwags gestop. Herbegin Termix. As dit aanhou, wys die lyne hieronder en die logboekmap waarom.",
+    "embeddedServerNativeModule": "'n Deel van Termix stem nie ooreen met hierdie weergawe van die program nie. Dit gebeur wanneer 'n nuwe draagbare program oor 'n ou een uitgepak word. Installeer Termix weer, of pak die draagbare program uit in 'n leë map.",
+    "embeddedServerLastLines": "Laaste lyne van die plaaslike bediener",
+    "embeddedServerOpenLogFolder": "Maak logboekmap oop",
     "resetCodeSent": "Herstelkode na Docker-logs gestuur",
     "codeVerified": "Kode suksesvol verifieer",
     "passwordResetSuccess": "Wagwoord suksesvol herstel",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "Hoe die hele app gelê is. Temas en lêe kom van plugins.",
+    "installHelp": "Hoe om uitlegte en temas te installeer",
     "defaultsLabel": "Verstek vir almal",
     "defaultsHint": "Wat mense sien totdat hulle hul eie lê of tema kies.",
     "followDefault": "Gebruik die verstek",
@@ -1522,6 +1526,9 @@
       "uninstall": "Deïnstalleer",
       "enable": "Aktiveer",
       "disable": "Deaktiveer",
+      "disableOnDevice": "Skakel dit hier af",
+      "deviceToggleHint": "Skakel dit slegs op hierdie rekenaar af. Jou bediener hou dit aan.",
+      "offOnThisDevice": "Af op hierdie rekenaar. Jou bediener draai dit steeds.",
       "restart": "Herbegin",
       "update": "Opdateer",
       "updateAll": "Opdateer alles",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 invoegprogram is vir 'n ouer Termix gemaak en bly af tot dit opgedateer is: {{names}}.",
         "notice_other": "{{count}} invoegprogramme is vir 'n ouer Termix gemaak en bly af tot hulle opgedateer is: {{names}}.",
         "why": "Hulle is vir invoegprogram-API 1 gemaak, wat binne die bediener geloop het. Termix loop nou elke invoegprogram in sy eie proses, so elkeen het 'n weergawe nodig wat vir invoegprogram-API 2 gemaak is. Dateer amptelike eenes hier op, en vra die outeur van 'n gemeenskapsinvoegprogram vir een.",
-        "guide": "Hoe invoegprogramme na API 2 beweeg"
+        "guide": "Hoe invoegprogramme na API 2 beweeg",
+        "update_one": "Wer dit nou op",
+        "update_other": "Wer almal {{count}} nou op"
       },
       "provenance": {
         "verified": "Bou gecontroleer",
@@ -1717,6 +1726,7 @@
       "showMore": "Wys {{count}} meer ({{total}} oor)",
       "memory": {
         "summary": "Geheue: {{total}} van {{limit}} | invoegprogramme {{plugins}} | {{running}} loop",
+        "summaryContainer": "Geheue: {{total}} van {{limit}} | plugin RSS {{plugins}}, gedeelde geheue tel in elk | {{running}} aan die gang",
         "lowTitle": "Hierdie bediener het min geheue",
         "lowBody": "Termix en sy invoegprogramme gebruik {{total}} van {{limit}}. Gee die bediener meer geheue of skakel invoegprogramme af wat u nie gebruik nie.",
         "idle": "Rus",
@@ -1893,7 +1903,8 @@
       "console": "Blaaierkonsole",
       "network": "Netwerk",
       "page": "Blaaier en venster",
-      "dom": "Bladsy-opmaak"
+      "dom": "Bladsy-opmaak",
+      "desktop": "Burotoepassing"
     },
     "partHints": {
       "server": "Weergawe, databasis, SSL en watter instellings gestel is",
@@ -1906,7 +1917,8 @@
       "console": "Onlangse konsolereëls van die bladsy en plugins",
       "network": "Onlangse versoeke en hul status",
       "page": "Blaaier, skermgrootte en stoor sleutelname",
-      "dom": "Die opmaak van die bladsy, sonder teks"
+      "dom": "Die opmaak van die bladsy, sonder teks",
+      "desktop": "Opdateringsstatus en die toepassing se eie logboek"
     }
   }
 }

@@ -108,6 +108,11 @@ describe("frame app value registrations", () => {
       when: () => true,
       useValue: () => null,
     });
+    app.registerHostIcon!({
+      id: "i",
+      when: () => true,
+      useValue: () => null,
+    });
     expect(
       registered.map((entry) => [entry.kind, entry.data.valueKey]),
     ).toEqual([
@@ -115,6 +120,7 @@ describe("frame app value registrations", () => {
       ["hostBadge", "badge:b:value"],
       ["hostStatusIndicator", "status:s:value"],
       ["hostEditorToolbarItem", "toolbar:t:value"],
+      ["hostIcon", "icon:i:value"],
     ]);
     expect(registered[0].data.useValue).toBeUndefined();
     dispose();

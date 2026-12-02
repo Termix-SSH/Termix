@@ -1,5 +1,6 @@
 import { useEffect, type ComponentType } from "react";
 import { openDiagnostics } from "@/diagnostics/open-diagnostics";
+import { startPluginDownload } from "./frames/download-link";
 import { onDeepLink, startDeepLinks } from "@/lib/deep-links";
 import { dataReporter } from "@/components/data-view/data-reporter";
 import type { DataShape } from "@/components/data-view/data-value";
@@ -30,6 +31,7 @@ import {
 import {
   registerHostAction,
   registerHostBadge,
+  registerHostIcon,
   hostDotReporter,
   registerHostEditorToolbarItem,
   registerHostStatusIndicator,
@@ -470,6 +472,18 @@ export function createPluginApp(
       );
     },
 
+    registerHostIcon(item) {
+      return track(
+        registerHostIcon({
+          id: item.id,
+          pluginId,
+          when: hostCallback(item.when) as never,
+          value: hostValue(item.useValue, ["icon"]),
+          order: item.order,
+        }),
+      );
+    },
+
     registerHostEditorToolbarItem(item) {
       return track(
         registerHostEditorToolbarItem({
@@ -839,6 +853,9 @@ export function createPluginApp(
     confirm: (options) => shell.confirm!(options),
 
     stepUp: () => requestStepUp(),
+
+    downloadFromApi: (path, options) =>
+      startPluginDownload(pluginId, path, options?.fileName),
 
     openDiagnostics: (options) =>
       openDiagnostics({

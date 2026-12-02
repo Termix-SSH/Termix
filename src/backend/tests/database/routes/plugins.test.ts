@@ -41,6 +41,8 @@ const state = vi.hoisted(() => ({
   // Running plugins on plugin API 2, whose UI runs in frames.
   framed: new Set<string>(),
   frameTokens: [] as Array<[string, string, string]>,
+  // Plugins the loader holds with the trust fields a test gave them.
+  loaded: new Map<string, Record<string, unknown>>(),
 }));
 
 vi.mock("../../../upgrade/boot-migrations.js", () => ({
@@ -124,7 +126,8 @@ vi.mock("../../../plugins/index.js", () => ({
     loader: {
       list: () => [],
       get: (id: string) =>
-        state.active.has(id)
+        state.loaded.get(id) ??
+        (state.active.has(id)
           ? {
               id,
               state: "active",
@@ -139,7 +142,7 @@ vi.mock("../../../plugins/index.js", () => ({
                 capabilities: [],
               },
             }
-          : undefined,
+          : undefined),
     },
   }),
   activatePlugin: vi.fn(),
@@ -278,6 +281,25 @@ const syncPluginsMock = vi.hoisted(() => ({
 }));
 
 vi.mock("../../../sync/client/plugins.js", () => syncPluginsMock);
+
+const devicePluginsMock = vi.hoisted(() => {
+  const off = new Set<string>();
+  return {
+    off,
+    listDeviceOffPlugins: vi.fn(async () => new Set(off)),
+    isDeviceOffPlugin: vi.fn(async (id: string) => off.has(id)),
+    setDeviceOffPlugins: vi.fn(async (ids: string[], value: boolean) => {
+      for (const id of ids) {
+        if (value) off.add(id);
+        else off.delete(id);
+      }
+    }),
+    mayTurnOffOnDevice: (manifest: { capabilities: string[] }) =>
+      !manifest.capabilities.includes("sync:provide"),
+  };
+});
+
+vi.mock("../../../sync/client/device-plugins.js", () => devicePluginsMock);
 
 const pluginRoutes = (await import("../../../database/routes/plugins.js"))
   .default;
@@ -1059,6 +1081,25 @@ describe("plugins route", () => {
       });
     });
 
+    it("declares passkey providers to the shell of a regular user", async () => {
+      state.plugins.set(
+        "sample-plugin",
+        makePlugin({
+          manifestJson: JSON.stringify({
+            capabilities: ["auth:provide", "kv:own"],
+          }),
+        }),
+      );
+
+      const res = await fetch(`${baseUrl}/plugins`, {
+        headers: { "x-test-user-id": "regular-user" },
+      });
+      const [plugin] = await res.json();
+
+      expect(plugin.capabilities).toEqual(["auth:provide"]);
+      expect(plugin).not.toHaveProperty("grantedCapabilities");
+    });
+
     it("shows the full record to a holder of admin.plugins.manage", async () => {
       state.plugins.set(
         "sample-plugin",
@@ -1707,6 +1748,7 @@ describe("plugins route", () => {
       });
 
       afterEach(() => {
+        state.loaded.clear();
         syncPluginsMock.isServerManaged.mockImplementation(() => true);
       });
 
@@ -1732,6 +1774,101 @@ describe("plugins route", () => {
             capabilities: ["kv:own"],
           }),
         );
+      });
+
+      it.each([
+        ["a root chain", { signedBy: "chain-key", signedRoot: "root" }, 409],
+        ["an unknown key", { signedBy: "unknown-key" }, 200],
+      ])(
+        "switching a user plugin %s signed answers as the trust check decides",
+        async (_signer, trust, status) => {
+          const actual = await vi.importActual<
+            typeof import("../../../sync/client/plugins.js")
+          >("../../../sync/client/plugins.js");
+          syncPluginsMock.isServerManaged.mockImplementation(
+            actual.isServerManaged,
+          );
+          state.loaded.set("sample-plugin", {
+            id: "sample-plugin",
+            source: "user",
+            manifest: { id: "sample-plugin", capabilities: ["kv:own"] },
+            ...trust,
+          });
+          manageMock.enablePluginWithConsent.mockClear();
+          manageMock.enablePluginWithConsent.mockResolvedValue({
+            enable: [],
+            disable: [],
+          });
+
+          const res = await switchOn("sample-plugin");
+
+          expect(res.status).toBe(status);
+          expect(manageMock.enablePluginWithConsent).toHaveBeenCalledTimes(
+            status === 200 ? 1 : 0,
+          );
+        },
+      );
+
+      describe("turning a server's plugin off on this desktop only", () => {
+        const switchTo = (id: string, enabled: boolean) =>
+          fetch(`${baseUrl}/plugins/${id}/state`, {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ enabled }),
+          });
+
+        beforeEach(() => {
+          devicePluginsMock.off.clear();
+          manageMock.setPluginState.mockReset();
+          manageMock.setPluginState.mockResolvedValue({
+            enable: [],
+            disable: [],
+          });
+          state.loaded.set("sample-plugin", {
+            id: "sample-plugin",
+            source: "bundled",
+            manifest: { id: "sample-plugin", capabilities: ["kv:own"] },
+          });
+        });
+
+        it("turns it off here and remembers that", async () => {
+          const res = await switchTo("sample-plugin", false);
+          expect(res.status).toBe(200);
+          expect(manageMock.setPluginState).toHaveBeenCalledWith(
+            "sample-plugin",
+            false,
+          );
+          expect(devicePluginsMock.off.has("sample-plugin")).toBe(true);
+          const listed = (await (
+            await fetch(`${baseUrl}/plugins`)
+          ).json()) as Array<{ id: string; offOnThisDevice: boolean }>;
+          expect(
+            listed.find((p) => p.id === "sample-plugin")?.offOnThisDevice,
+          ).toBe(true);
+        });
+
+        it("turns it back on only when it was turned off here", async () => {
+          expect((await switchTo("sample-plugin", true)).status).toBe(409);
+          devicePluginsMock.off.add("sample-plugin");
+          const res = await switchTo("sample-plugin", true);
+          expect(res.status).toBe(200);
+          expect(manageMock.setPluginState).toHaveBeenCalledWith(
+            "sample-plugin",
+            true,
+          );
+          expect(devicePluginsMock.off.has("sample-plugin")).toBe(false);
+        });
+
+        it("keeps the plugin that provides sync on", async () => {
+          state.loaded.set("sample-plugin", {
+            id: "sample-plugin",
+            source: "bundled",
+            manifest: { id: "sample-plugin", capabilities: ["sync:provide"] },
+          });
+          const res = await switchTo("sample-plugin", false);
+          expect(res.status).toBe(409);
+          expect(manageMock.setPluginState).not.toHaveBeenCalled();
+        });
       });
 
       it("says per plugin whether the server decides it", async () => {

@@ -3264,9 +3264,12 @@ export interface RenderedPluginApp {
     element: HTMLElement;
     values: () => Record<string, DataValue[] | null>;
   };
-  /** Renders this plugin's host badges, status indicators or editor toolbar items for one host. */
+  /**
+   * Renders this plugin's host badges, status indicators, editor toolbar
+   * items or leading icon (Termix 26.12.0) for one host.
+   */
   renderHostItems: (
-    kind: "badge" | "status" | "toolbar",
+    kind: "badge" | "status" | "toolbar" | "icon",
     host: Record<string, unknown>,
   ) => HTMLElement;
   /** Runs deactivate and every disposer, as disabling the plugin does. */

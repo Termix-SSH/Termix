@@ -61,6 +61,15 @@ export interface ElectronAPI {
   ) => Promise<ConnectionTestResult>;
   onCloseActiveTab?: (callback: () => void) => () => void;
   clearSessionCookies: () => Promise<void>;
+  /**
+   * Opens a login proxy's sign in page (Authelia, Authentik, ...) for a
+   * server. Resolves with the proxy's cookies as one Cookie header value once
+   * Termix answers through it, or cancelled. Termix 26.12.0.
+   */
+  proxySignIn?: (
+    serverUrl: string,
+    title?: string,
+  ) => Promise<{ cookie?: string; cancelled?: boolean; error?: string }>;
   getSessionCookie: (
     name: string,
     targetUrl?: string,

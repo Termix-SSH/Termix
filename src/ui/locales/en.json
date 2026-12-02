@@ -1044,7 +1044,10 @@
     "embeddedServerPortInUse": "Port {{port}} is already in use by another program. This is usually a Termix Docker container or a leftover Termix process from a previous session. Close it, then restart Termix.",
     "embeddedServerPortInUseUnknownPort": "One of the ports Termix needs is already in use by another program. Close whatever is using it, then restart Termix.",
     "embeddedServerOldDatabase": "Your local data is from Termix 2.8 or older and has to pass through 2.9 first. Install Termix 2.9.1, open it once so it can move your data, then update to this version again.",
-    "embeddedServerCrashed": "The local server stopped unexpectedly. Restart Termix, and check the desktop log if this keeps happening.",
+    "embeddedServerCrashed": "The local server stopped unexpectedly. Restart Termix. If it keeps happening, the lines below and the log folder show why.",
+    "embeddedServerNativeModule": "Part of Termix does not match this version of the app. This happens when a new portable app is unpacked over an old one. Reinstall Termix, or unpack the portable app into an empty folder.",
+    "embeddedServerLastLines": "Last lines from the local server",
+    "embeddedServerOpenLogFolder": "Open log folder",
     "resetCodeSent": "Reset code sent to Docker logs",
     "codeVerified": "Code verified successfully",
     "passwordResetSuccess": "Password reset successfully",
@@ -1130,6 +1133,7 @@
   },
   "looks": {
     "layoutHint": "How the whole app is laid out. Themes and layouts come from plugins.",
+    "installHelp": "How to install layouts and themes",
     "defaultsLabel": "Default for everyone",
     "defaultsHint": "What people see until they choose their own layout or theme.",
     "followDefault": "Use the default",
@@ -1522,6 +1526,9 @@
       "uninstall": "Uninstall",
       "enable": "Enable",
       "disable": "Disable",
+      "disableOnDevice": "Turn off here",
+      "deviceToggleHint": "Turns it off on this desktop only. Your server keeps it on.",
+      "offOnThisDevice": "Off on this desktop. Your server still runs it.",
       "restart": "Restart",
       "update": "Update",
       "updateAll": "Update all",
@@ -1539,7 +1546,9 @@
         "notice_one": "1 plugin was made for an older Termix and stays off until it is updated: {{names}}.",
         "notice_other": "{{count}} plugins were made for an older Termix and stay off until they are updated: {{names}}.",
         "why": "They were made for plugin API 1, which ran inside the server. Termix now runs every plugin in its own process, so each needs a version made for plugin API 2. Update official ones here, and ask the author of a community plugin for one.",
-        "guide": "How plugins move to API 2"
+        "guide": "How plugins move to API 2",
+        "update_one": "Update it now",
+        "update_other": "Update all {{count}} now"
       },
       "provenance": {
         "verified": "Build checked",
@@ -1717,6 +1726,7 @@
       "showMore": "Show {{count}} more ({{total}} left)",
       "memory": {
         "summary": "Memory: {{total}} of {{limit}} | plugins {{plugins}} | {{running}} running",
+        "summaryContainer": "Memory: {{total}} of {{limit}} | plugin RSS {{plugins}}, shared memory counted in each | {{running}} running",
         "lowTitle": "This server is low on memory",
         "lowBody": "Termix and its plugins use {{total}} of {{limit}}. Give the server more memory or turn off plugins you do not use.",
         "idle": "Idle",
@@ -1893,7 +1903,8 @@
       "console": "Browser console",
       "network": "Network",
       "page": "Browser and window",
-      "dom": "Page layout"
+      "dom": "Page layout",
+      "desktop": "Desktop app"
     },
     "partHints": {
       "server": "Version, database, SSL and which settings are set",
@@ -1906,7 +1917,8 @@
       "console": "Recent console lines from the page and plugins",
       "network": "Recent requests and their status",
       "page": "Browser, screen size and storage key names",
-      "dom": "The layout of the page, without text"
+      "dom": "The layout of the page, without text",
+      "desktop": "Update status and the app's own log"
     }
   }
 }

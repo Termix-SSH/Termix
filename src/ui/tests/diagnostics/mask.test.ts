@@ -58,10 +58,10 @@ describe("redact", () => {
   it("removes secrets from text", () => {
     expect(
       redactText(
-        "Bearer abc.def eyJa.eyJb.sig tmx_aaaaaaaaaaaaaaaaaaaa cookie jwt=xyz; ?token=1",
+        "Bearer abc.def eyJa.eyJb.sig tmx_aaaaaaaaaaaaaaaaaaaa cookie jwt=xyz; ?token=1&ticket=2",
       ),
     ).toBe(
-      "Bearer [MASKED] [JWT] tmx_[MASKED] cookie jwt=[MASKED]; ?token=[MASKED]",
+      "Bearer [MASKED] [JWT] tmx_[MASKED] cookie jwt=[MASKED]; ?token=[MASKED]&ticket=[MASKED]",
     );
   });
 

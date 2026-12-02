@@ -67,6 +67,9 @@ export interface HostBadgeDef {
 /** The dot or stripe on a host row that shows its status. */
 export type HostStatusIndicatorDef = HostBadgeDef;
 
+/** A host's leading icon from a plugin. Only `value` with the icon shape. */
+export type HostIconDef = HostBadgeDef;
+
 /** A button in the host editor's toolbar. */
 export type HostEditorToolbarItemDef = HostBadgeDef;
 
@@ -86,6 +89,7 @@ const statusIndicators = createRegistry<HostStatusIndicatorDef>(byOrderThenId);
 const editorToolbarItems =
   createRegistry<HostEditorToolbarItemDef>(byOrderThenId);
 const menuItems = createRegistry<HostContextMenuItemDef>(byOrderThenId);
+const hostIcons = createRegistry<HostIconDef>(byOrderThenId);
 
 export const registerHostAction = actions.register;
 /**
@@ -112,6 +116,9 @@ export const listHostStatusIndicators = statusIndicators.list;
 export const registerHostEditorToolbarItem = editorToolbarItems.register;
 export const useHostEditorToolbarItems = editorToolbarItems.useList;
 export const listHostEditorToolbarItems = editorToolbarItems.list;
+export const registerHostIcon = hostIcons.register;
+export const useHostIcons = hostIcons.useList;
+export const listHostIcons = hostIcons.list;
 export const registerHostContextMenuItem = menuItems.register;
 export const useHostContextMenuItems = menuItems.useList;
 
@@ -162,6 +169,10 @@ export function hostDotReporter(
 
 export function hostBadgesFor(all: HostBadgeDef[], host: Host): HostBadgeDef[] {
   return all.filter((badge) => safeWhen(badge.when, host));
+}
+
+export function hostIconsFor(all: HostIconDef[], host: Host): HostIconDef[] {
+  return all.filter((item) => !!item.value && safeWhen(item.when, host));
 }
 
 export function hostStatusIndicatorsFor(

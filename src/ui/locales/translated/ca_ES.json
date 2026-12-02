@@ -1057,7 +1057,10 @@
     "embeddedServerPortInUse": "El port {{port}} ja està en ús per un altre programa. Normalment és un contenidor Docker de Termix o un procés de Termix d'una sessió anterior. Tanca'l i reinicia Termix.",
     "embeddedServerPortInUseUnknownPort": "Un dels ports que necessita Termix ja està en ús per un altre programa. Tanca el que l'està utilitzant i reinicia Termix.",
     "embeddedServerOldDatabase": "Les dades locals són de Termix 2.8 o anterior i han de passar primer per la versió 2.9. Instal·la Termix 2.9.1, obre-la un cop perquè pugui moure les dades i, a continuació, actualitza a aquesta versió.",
-    "embeddedServerCrashed": "El servidor local s'ha aturat inesperadament. Reinicia Termix i consulta el registre d'escriptori si el problema persisteix.",
+    "embeddedServerCrashed": "El servidor local s'ha aturat inesperadament. Reinicia Termix. Si continua passant, les línies següents i la carpeta de registres mostren la causa.",
+    "embeddedServerNativeModule": "Una part de Termix no coincideix amb aquesta versió de l'aplicació. Això passa quan s'extreu una aplicació portable nova sobre una antiga. Reinstal·la Termix o extreu l'aplicació portable en una carpeta buida.",
+    "embeddedServerLastLines": "Últimes línies del servidor local",
+    "embeddedServerOpenLogFolder": "Obre la carpeta de registres",
     "resetCodeSent": "Codi de restabliment enviat als registres de Docker",
     "codeVerified": "Codi verificat correctament",
     "passwordResetSuccess": "Contrasenya restablerta correctament",
@@ -1147,6 +1150,7 @@
   },
   "looks": {
     "layoutHint": "Com s'organitza tota l'aplicació. Els temes i els dissenys provenen de connectors.",
+    "installHelp": "Com instal·lar disposicions i temes",
     "defaultsLabel": "Predeterminat per a tothom",
     "defaultsHint": "El que veuran les persones fins que triïn el seu propi disseny o tema.",
     "followDefault": "Utilitza el predeterminat",
@@ -1556,6 +1560,9 @@
       "uninstall": "Desinstal·la",
       "enable": "Activa",
       "disable": "Desactiva",
+      "disableOnDevice": "Desactiva-ho aquí",
+      "deviceToggleHint": "El desactiva només en aquest escriptori. El teu servidor el manté activat.",
+      "offOnThisDevice": "Desactivat en aquest escriptori. El teu servidor encara l'executa.",
       "restart": "Reinicia",
       "update": "Actualitza",
       "updateAll": "Actualitza-ho tot",
@@ -1758,6 +1765,7 @@
       "showMore": "Mostrar {{count}} més ({{total}} restants)",
       "memory": {
         "summary": "Memòria: {{total}} de {{limit}} | connectors {{plugins}} | {{running}} en execució",
+        "summaryContainer": "Memòria: {{total}} de {{limit}} | RSS del complement {{plugins}}, memòria compartida comptada en cadascun | {{running}} en execució",
         "lowTitle": "Aquest servidor té poca memòria",
         "lowBody": "Termix i els seus connectors utilitzen {{total}} de {{limit}}. Afegeix més memòria al servidor o desactiva els connectors que no facis servir.",
         "idle": "Inactiu",
@@ -1942,7 +1950,8 @@
       "console": "Consola del navegador",
       "network": "Xarxa",
       "page": "Navegador i finestra",
-      "dom": "Disposició de la pàgina"
+      "dom": "Disposició de la pàgina",
+      "desktop": "Aplicació d'escriptori"
     },
     "partHints": {
       "server": "Versió, base de dades, SSL i quines configuracions estan establertes",
@@ -1955,7 +1964,8 @@
       "console": "Línies recents de la consola de la pàgina i dels connectors",
       "network": "Sol·licituds recents i el seu estat",
       "page": "Navegador, mida de la pantalla i noms de claus d'emmagatzematge",
-      "dom": "La disposició de la pàgina, sense text"
+      "dom": "La disposició de la pàgina, sense text",
+      "desktop": "Estat de l'actualització i el registre propi de l'aplicació"
     }
   }
 }

@@ -27,6 +27,7 @@ import {
   evaluateApproval,
   type ApprovalDecision,
 } from "./approvals.js";
+import { keyGrantAllowsHost, type ApiKeyGrant } from "./key-scopes.js";
 import { withLimits } from "./limits.js";
 import { emitOperationEvent } from "./events.js";
 import { dropResourceCache, dropServerSignals } from "./resources.js";
@@ -121,6 +122,7 @@ export interface OperationRequest {
   userId: string;
   origin: ActorOrigin;
   apiKeyScopes?: string[] | null;
+  apiKeyGrant?: ApiKeyGrant;
   depth?: number;
 }
 
@@ -242,6 +244,9 @@ async function prepare(request: OperationRequest): Promise<Prepared> {
     if (action.scope === "resource" && !request.resourceKey) {
       throw new OperationError("INVALID_INPUT", "This action needs a target");
     }
+    if (!keyGrantAllowsHost(request.apiKeyGrant, request.hostId)) {
+      throw new OperationError("SCOPE", "This API key may not use this host");
+    }
     const access = await permissions.canAccessHost(
       request.userId,
       request.hostId,
@@ -280,11 +285,14 @@ async function prepare(request: OperationRequest): Promise<Prepared> {
   };
 }
 
-function checkKeyScope(request: OperationRequest, action: OperationAction) {
+function checkKeyScope(
+  request: OperationRequest,
+  effectiveRisk: OperationRisk,
+) {
   const scopes = request.apiKeyScopes;
   if (scopes === undefined || scopes === null) return;
   if (scopes.includes("operations:run")) return;
-  if (scopes.includes("operations:read") && action.risk === "read") return;
+  if (scopes.includes("operations:read") && effectiveRisk === "read") return;
   throw new OperationError("SCOPE", "This API key may not run this action");
 }
 
@@ -382,6 +390,7 @@ async function execute(
       runAsActor(request.userId, "service", startWork, undefined, {
         origin: request.origin,
         apiKeyScopes: request.apiKeyScopes,
+        apiKeyGrant: request.apiKeyGrant,
         runId: runId ?? undefined,
         depth: (request.depth ?? 0) + 1,
       }),
@@ -544,8 +553,8 @@ async function requestApproval(
 export async function runOperation(
   request: OperationRequest,
 ): Promise<OperationOutcome> {
-  const registration = getAction(request.actionId);
-  if (registration) checkKeyScope(request, registration.action);
+  const prepared = await prepare(request);
+  checkKeyScope(request, prepared.effectiveRisk);
 
   const repository = createCurrentOperationRepository();
   if (request.idempotencyKey) {
@@ -556,7 +565,6 @@ export async function runOperation(
     if (earlier) return outcomeOf(earlier);
   }
 
-  const prepared = await prepare(request);
   const { action } = prepared;
   const dryRun = request.dryRun === true;
   const isRead = action.risk === "read";
@@ -578,6 +586,11 @@ export async function runOperation(
       hostTags: prepared.host?.tags,
       batchId: request.batchId,
     });
+  }
+  // The key's owner already said yes for these hosts. A refusal still stands,
+  // and so does the confirm a destructive action needs.
+  if (decision.decision === "approve" && request.apiKeyGrant?.autoApprove) {
+    decision = { decision: "allow" };
   }
   const username = await usernameOf(request.userId);
   if (decision.decision === "deny") {
@@ -691,7 +704,21 @@ export async function decideOperationApproval(options: {
 
   // Approving needs the same rights as running it.
   const registration = getAction(run.actionId);
-  if (registration) {
+  if (!registration) {
+    const approver = await createCurrentUserRepository().findById(approverId);
+    if (!approver?.isAdmin) {
+      throw new OperationError(
+        "FORBIDDEN",
+        "You need the same access as this action to approve it",
+      );
+    }
+    if (approve) {
+      throw new OperationError(
+        "NOT_FOUND",
+        `No action "${run.actionId}" is available`,
+      );
+    }
+  } else {
     const permissions = PermissionManager.getInstance();
     const needed = qualifyPermission(
       registration.pluginId,

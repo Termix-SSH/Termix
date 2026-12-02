@@ -1070,7 +1070,10 @@
     "embeddedServerPortInUse": "Port {{port}} je už používaný iným programom. Zvyčajne ide o kontajner Termix Docker alebo o zvyškový proces Termix z predchádzajúcej relácie. Zatvorte ho a potom reštartujte Termix.",
     "embeddedServerPortInUseUnknownPort": "Jeden z portov, ktoré Termix potrebuje, je už používaný iným programom. Zatvorte aplikáciu, ktorá ho používa, a potom reštartujte Termix.",
     "embeddedServerOldDatabase": "Vaše lokálne údaje pochádzajú z Termix 2.8 alebo staršej verzie a musia prejsť cez verziu 2.9. Nainštalujte Termix 2.9.1, otvorte ho raz, aby mohol presunúť vaše údaje, a potom aktualizujte na túto verziu znova.",
-    "embeddedServerCrashed": "Lokálny server neočakávane zastavil. Reštartujte Termix a ak sa problém opakuje, skontrolujte denník udalostí na ploche.",
+    "embeddedServerCrashed": "Miestny server neočakávane zastal. Reštartujte Termix. Ak sa problém opakuje, nižšie uvedené riadky a priečinok so záznamami (logmi) ukazujú príčinu.",
+    "embeddedServerNativeModule": "Časť Termixu nezodpovedá tejto verzii aplikácie. K tomu dochádza, keď sa nová prenosná verzia aplikácie rozbalí nad staršou. Preinštalujte Termix alebo rozbaľte prenosnú aplikáciu do prázdneho priečinka.",
+    "embeddedServerLastLines": "Posledné riadky z miestneho servera",
+    "embeddedServerOpenLogFolder": "Otvoriť priečinok so záznamami",
     "resetCodeSent": "Resetovací kód bol odoslaný do logov Dockeru",
     "codeVerified": "Kód bol úspešne overený",
     "passwordResetSuccess": "Heslo bolo úspešne obnovené",
@@ -1164,6 +1167,7 @@
   },
   "looks": {
     "layoutHint": "Ako je celá aplikácia rozložená. Témy a rozloženia pochádzajú z rozšírení.",
+    "installHelp": "Ako inštalovať rozloženia a témy",
     "defaultsLabel": "Predvolené pre všetkých",
     "defaultsHint": "Čo ľudia uvidia, kým si nevyberú vlastné rozloženie alebo tému.",
     "followDefault": "Použiť predvolené",
@@ -1590,6 +1594,9 @@
       "uninstall": "Odinštalovať",
       "enable": "Povoliť",
       "disable": "Zakázať",
+      "disableOnDevice": "Vypnúť tu",
+      "deviceToggleHint": "Vypne ho len na tomto počítači. Váš server ho má stále zapnutý.",
+      "offOnThisDevice": "Vypnuté na tomto počítači. Váš server ho stále spúšťa.",
       "restart": "Reštartovať",
       "update": "Aktualizovať",
       "updateAll": "Aktualizovať všetky",
@@ -1609,7 +1616,11 @@
         "notice_many": "{{count}} pluginov bolo vytvorených pre staršiu verziu Termixu a zostávajú vypnuté, kým nebudú aktualizované: {{names}}.",
         "notice_other": "{{count}} pluginov bolo vytvorených pre staršiu verziu Termixu a zostávajú vypnuté, kým nebudú aktualizované: {{names}}.",
         "why": "Boli vytvorené pre plugin API 1, ktoré bežalo vo vnútri servera. Termix teraz spúšťa každý plugin vo vlastnom procese, takže každý potrebuje verziu pre plugin API 2. Aktualizujte oficiálne pluginy tu a požiadajte autora komunitného pluginu o novú verziu.",
-        "guide": "Ako presunúť pluginy na API 2"
+        "guide": "Ako presunúť pluginy na API 2",
+        "update_one": "Aktualizovať teraz",
+        "update_few": "Aktualizovať všetkých {{count}} teraz",
+        "update_many": "Aktualizovať všetkých {{count}} teraz",
+        "update_other": "Aktualizovať všetkých {{count}} teraz"
       },
       "provenance": {
         "verified": "Build overený",
@@ -1799,6 +1810,7 @@
       "showMore": "Zobraziť {{count}} ďalších (zostáva {{total}})",
       "memory": {
         "summary": "Pamäť: {{total}} z {{limit}} | pluginy {{plugins}} | {{running}} beží",
+        "summaryContainer": "Pamäť: {{total}} z {{limit}} | RSS pluginov {{plugins}}, zdieľaná pamäť započítaná v každom | {{running}} bežiacich",
         "lowTitle": "Tento server má málo pamäte",
         "lowBody": "Termix a jeho pluginy používajú {{total}} z {{limit}}. Dajte serveru viac pamäte alebo vypnite pluginy, ktoré nepoužívate.",
         "idle": "Nečinný",
@@ -1991,7 +2003,8 @@
       "console": "Konzola prehliadača",
       "network": "Sieť",
       "page": "Prehliadač a okno",
-      "dom": "Rozloženie stránky"
+      "dom": "Rozloženie stránky",
+      "desktop": "Desktopová aplikácia"
     },
     "partHints": {
       "server": "Verzia, databáza, SSL a ktoré nastavenia sú aktivované",
@@ -2004,7 +2017,8 @@
       "console": "Posledné riadky konzoly zo stránky a pluginov",
       "network": "Posledné požiadavky a ich stav",
       "page": "Prehliadač, veľkosť obrazovky a názvy kľúčov úložiska",
-      "dom": "Rozloženie stránky bez textu"
+      "dom": "Rozloženie stránky bez textu",
+      "desktop": "Stav aktualizácie a vlastný denník aplikácie"
     }
   }
 }

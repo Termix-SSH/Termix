@@ -16,6 +16,10 @@ const IPC_ARGS = {
     v.string(authUrl, { min: 1, max: 8192, name: "authUrl" }),
     Number.isInteger(callbackPort) ? callbackPort : -1,
   ],
+  "proxy-sign-in": (serverUrl, title) => [
+    v.string(serverUrl, { min: 1, max: 4096, name: "serverUrl" }),
+    typeof title === "string" ? title.slice(0, 200) : undefined,
+  ],
   "save-desktop-settings": (settings) => [v.plainObject(settings, "settings")],
   "set-tray-notice-text": (text) => [v.trayNotice(text)],
   "desktop-update-set-mode": (mode) => {
@@ -25,6 +29,7 @@ const IPC_ARGS = {
   "get-setting": (key) => [v.settingKey(key)],
   "set-setting": (key, value) => [v.settingKey(key), v.settingValue(value)],
   "clipboard-write-text": (text) => [v.clipboardText(text)],
+  "download-url": (url) => [v.string(url, { min: 1, max: 4096, name: "url" })],
   "show-save-dialog": (options) => [v.dialogOptions(options)],
   "show-open-dialog": (options) => [v.dialogOptions(options)],
   "create-temp-file": (data) => [v.tempFile(data)],

@@ -44,6 +44,10 @@ function isLoopbackHost(host) {
  * that is cleared when the view closes. Signing out of Termix
  * (forgetSessions) starts a new generation, so nothing opened after it
  * reaches the sessions from before.
+ *
+ * With "Keep logins of web pages after restart" on (keptLogins), those
+ * shared sessions are persistent instead, named from a secret kept sealed on
+ * disk (kept-web-logins.cjs), and sign-out clears them too.
  */
 const MAX_GRANTS = 500;
 
@@ -51,6 +55,7 @@ function createEmbeddedViews({
   WebContentsView,
   session,
   getMainWindow,
+  keptLogins = null,
   log = () => {},
 }) {
   const views = new Map();
@@ -108,17 +113,39 @@ function createEmbeddedViews({
   // The shared session a target's view uses, or null for one of its own.
   function partitionFor(target, url) {
     if (!target.userId || isLoopbackHost(url.hostname)) return null;
+    let keptSecret = null;
+    try {
+      keptSecret = keptLogins?.enabled() ? keptLogins.secret() : null;
+    } catch (error) {
+      log(`[embedded-view] kept logins unavailable: ${error}`);
+    }
     const scope = JSON.stringify([
       "embedded-login",
-      secret,
-      generation,
+      keptSecret ?? secret,
+      keptSecret ? "kept" : generation,
       target.userId,
       target.pluginId,
       url.origin,
       target.ignoreCert === true,
     ]);
     const hash = createHash("sha256").update(scope).digest("hex");
-    return `${KEPT_LOGIN_PARTITION_PREFIX}${hash}`;
+    if (!keptSecret) return `${KEPT_LOGIN_PARTITION_PREFIX}${hash}`;
+    const name = `persist:${KEPT_LOGIN_PARTITION_PREFIX}${hash}`;
+    keptLogins.remember(name);
+    return name;
+  }
+
+  /**
+   * Wipes the logins kept on disk and closes the views using them. Pages
+   * kept only in memory stay signed in. Resolves with { cleared, saved }.
+   */
+  function forgetKeptLogins() {
+    for (const [id, entry] of [...views]) {
+      if (entry.partition?.startsWith("persist:")) destroy(id);
+    }
+    return keptLogins
+      ? keptLogins.clear()
+      : Promise.resolve({ cleared: true, saved: true });
   }
 
   // The same limits as an isolated window, set once per session.
@@ -181,6 +208,8 @@ function createEmbeddedViews({
     sharedSessions.clear();
     grants.clear();
     destroyAll();
+    // Views are gone already; the kept logins on disk go too.
+    const kept = keptLogins ? keptLogins.clear() : Promise.resolve(undefined);
     return Promise.all(
       retired.flatMap((isolated) =>
         [
@@ -194,7 +223,7 @@ function createEmbeddedViews({
           ),
         ),
       ),
-    ).then(() => undefined);
+    ).then(() => kept);
   }
 
   function open(options = {}) {
@@ -335,6 +364,7 @@ function createEmbeddedViews({
     destroy,
     destroyAll,
     forgetSessions,
+    forgetKeptLogins,
     handleCertificateError,
   };
 }

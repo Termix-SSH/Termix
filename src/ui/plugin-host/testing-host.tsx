@@ -42,6 +42,7 @@ import {
   listHostStatusIndicators,
 } from "@/sidebar/host-contributions";
 import { DataSlot, HostDataItems } from "@/components/data-view/DataSlot";
+import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import type { DataValue } from "@/components/data-view/data-value";
 import { listHostProtocols } from "@/sidebar/host-protocols";
 import {
@@ -627,6 +628,9 @@ export async function renderPlugin(
     },
 
     renderHostItems(kind, host) {
+      if (kind === "icon") {
+        return wrap(<HostLeadingIcon host={host as unknown as Host} />);
+      }
       const all =
         kind === "status"
           ? listHostStatusIndicators()

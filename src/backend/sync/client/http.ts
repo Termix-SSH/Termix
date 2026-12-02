@@ -9,6 +9,8 @@
 
 import { Agent, ProxyAgent, fetch as undiciFetch } from "undici";
 import type { Dispatcher } from "undici";
+import { resolveProxyUrl } from "../../utils/proxy-agent.js";
+import { createSocksAgent, isSocksProxyUrl } from "../../utils/socks-agent.js";
 import type { BasicAuth, ClientCert, ProxyHeader } from "./link-store.js";
 
 export interface RemoteTarget {
@@ -63,37 +65,10 @@ const CLIENT_CERT_CODES = new Set([
   "ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE",
 ]);
 
-function envProxy(url: string): string | null {
-  const proxy =
-    process.env.https_proxy ||
-    process.env.HTTPS_PROXY ||
-    process.env.http_proxy ||
-    process.env.HTTP_PROXY;
-  if (!proxy) return null;
-  const hostname = new URL(url).hostname.toLowerCase();
-  const noProxy = (process.env.no_proxy || process.env.NO_PROXY || "")
-    .split(",")
-    .map((entry) =>
-      entry
-        .trim()
-        .toLowerCase()
-        .replace(/^\*?\./, ""),
-    )
-    .filter(Boolean);
-  if (
-    noProxy.some(
-      (entry) => hostname === entry || hostname.endsWith(`.${entry}`),
-    )
-  )
-    return null;
-  return proxy;
-}
-
 const dispatchers = new Map<string, Dispatcher>();
 
-function dispatcherFor(target: RemoteTarget): Dispatcher {
+function dispatcherFor(target: RemoteTarget, proxy: string | null): Dispatcher {
   const insecure = !!target.allowInvalidCertificate;
-  const proxy = envProxy(target.serverUrl);
   const cert = target.clientCert;
   const key = `${insecure}|${proxy ?? ""}|${cert ? `${cert.passphrase}|${cert.pfx}` : ""}`;
   let dispatcher = dispatchers.get(key);
@@ -104,9 +79,11 @@ function dispatcherFor(target: RemoteTarget): Dispatcher {
         ? { pfx: Buffer.from(cert.pfx, "base64"), passphrase: cert.passphrase }
         : {}),
     };
-    dispatcher = proxy
-      ? new ProxyAgent({ uri: proxy, requestTls: tls })
-      : new Agent({ connect: tls });
+    dispatcher = !proxy
+      ? new Agent({ connect: tls })
+      : isSocksProxyUrl(proxy)
+        ? createSocksAgent(proxy, tls)
+        : new ProxyAgent({ uri: proxy, requestTls: tls });
     dispatchers.set(key, dispatcher);
   }
   return dispatcher;
@@ -153,7 +130,15 @@ export function requestHeaders(target: RemoteTarget): Record<string, string> {
       `${target.basicAuth.username}:${target.basicAuth.password ?? ""}`,
     ).toString("base64")}`;
   }
-  if (target.sessionToken) headers.Cookie = `jwt=${target.sessionToken}`;
+  if (target.sessionToken) {
+    // A login proxy's cookie, set as a proxy header, stays next to the jwt.
+    const key =
+      Object.keys(headers).find((name) => name.toLowerCase() === "cookie") ??
+      "Cookie";
+    headers[key] = headers[key]
+      ? `${headers[key]}; jwt=${target.sessionToken}`
+      : `jwt=${target.sessionToken}`;
+  }
   return headers;
 }
 
@@ -210,6 +195,7 @@ export async function remoteFetch(
     once: true,
   });
 
+  const proxy = await resolveProxyUrl(url);
   let response;
   try {
     response = await undiciFetch(url, {
@@ -217,7 +203,7 @@ export async function remoteFetch(
       headers,
       body:
         request.body !== undefined ? JSON.stringify(request.body) : undefined,
-      dispatcher: dispatcherFor(target),
+      dispatcher: dispatcherFor(target, proxy),
       signal: controller.signal,
     });
   } catch (error) {
@@ -245,14 +231,16 @@ export async function remoteStreamFetch(
   pathname: string,
   request: RemoteStreamRequest = {},
 ) {
+  const url = remoteUrl(target.serverUrl, pathname);
   const headers = { ...request.headers, ...requestHeaders(target) };
+  const proxy = await resolveProxyUrl(url);
   try {
-    return await undiciFetch(remoteUrl(target.serverUrl, pathname), {
+    return await undiciFetch(url, {
       method: request.method ?? "GET",
       headers,
       body: request.body as never,
       duplex: "half",
-      dispatcher: dispatcherFor(target),
+      dispatcher: dispatcherFor(target, proxy),
       signal: request.signal,
     } as never);
   } catch (error) {

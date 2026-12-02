@@ -151,6 +151,12 @@
     "GET /health": {
       "access": "public"
     },
+    "GET /health/live": {
+      "access": "public"
+    },
+    "GET /health/ready": {
+      "access": "public"
+    },
     "GET /host-sidebar/preferences": {
       "access": "user"
     },
@@ -552,6 +558,21 @@
         "id": "=snippets"
       },
       "allowed": "any",
+      "expect": {
+        "key-ops-read": "refuse",
+        "key-ops-run": "refuse"
+      }
+    },
+    "POST /plugins/:id/download-tickets": {
+      "access": "user",
+      "params": {
+        "id": "=snippets"
+      },
+      "body": {
+        "path": "/export"
+      },
+      "allowed": "any",
+      "note": "A one use download link for the caller's own session; API keys are refused since frames belong to a signed in page.",
       "expect": {
         "key-ops-read": "refuse",
         "key-ops-run": "refuse"
@@ -1087,6 +1108,9 @@
       "access": "admin"
     },
     "POST /users/api-keys": {
+      "access": "admin"
+    },
+    "POST /users/api-keys/mine": {
       "access": "admin"
     },
     "DELETE /users/api-keys/:keyId": {

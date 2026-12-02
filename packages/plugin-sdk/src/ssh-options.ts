@@ -17,4 +17,11 @@ export interface HostSshOptions {
   agentForwarding?: boolean;
   /** Variables exported into an interactive session. */
   environmentVariables?: Array<{ key: string; value: string }>;
+  /**
+   * Which address of a host name to dial. Unset prefers IPv4. Only applies
+   * when core resolves the name itself (no jump host or proxy).
+   */
+  ipFamily?: HostIpFamily;
 }
+
+export type HostIpFamily = "ipv4" | "ipv6" | "prefer-ipv6" | "prefer-ipv4";
