@@ -736,6 +736,28 @@ describe("plugins route", () => {
   });
 
   describe("GET /plugins/public-manifest", () => {
+    it("serves the login list under the bypassed plugin API prefix", async () => {
+      state.plugins.set(
+        "login-plugin",
+        makePlugin({
+          id: "login-plugin",
+          manifestJson: JSON.stringify({
+            contributes: { auth: { loginMethods: ["corp-sso"] } },
+          }),
+        }),
+      );
+      state.active = new Set(["login-plugin"]);
+
+      const res = await fetch(
+        `${baseUrl}/plugin-api/core/plugins/public-manifest`,
+      );
+
+      expect(res.status).toBe(200);
+      expect(
+        (await res.json()).map((plugin: { id: string }) => plugin.id),
+      ).toEqual(["login-plugin"]);
+    });
+
     it("lists only running plugins with login or second-factor UI, and nothing sensitive", async () => {
       state.plugins.set(
         "login-plugin",
