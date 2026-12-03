@@ -119,7 +119,12 @@ export async function runProbes(
       "json",
       true,
     ),
-    probe("plugins list", getBackendUrl("/plugins/public"), "json", false),
+    probe(
+      "plugins list",
+      getBackendUrl("/plugin-api/core/plugins/public"),
+      "json",
+      false,
+    ),
   ];
   const records = [...getPluginStoreState().records.values()]
     .filter((record) => record.summary.enabled && record.summary.frontend)
