@@ -28,6 +28,10 @@ import { isDefaultLookPlugin } from "../../plugins/bundled-index.js";
 import { mayRunInSafeMode } from "../../plugins/safe-mode.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";
 import { getPluginPublicHttpRoutes } from "../../plugins/http.js";
+import {
+  listGuestPlugins,
+  listPreLoginPlugins,
+} from "../../plugins/public-list.js";
 import { getPluginPublicWsRoutes } from "../../plugins/ws.js";
 import {
   isLinkedDesktop,
@@ -107,64 +111,7 @@ const requireManagePlugins = permissionManager.requirePermission(
  */
 router.get("/public", async (_req: Request, res: Response) => {
   try {
-    const records = await createCurrentPluginRepository().listAll();
-    const { loader } = getPluginRuntime();
-    type GuestManifest = {
-      contributes?: {
-        guest?: boolean;
-        guestViews?: string[];
-        tabs?: unknown[];
-        panels?: unknown[];
-        actionSlots?: unknown[];
-        uses?: unknown[];
-      };
-      dependencies?: Record<string, string>;
-      optionalDependencies?: Record<string, string>;
-    };
-    const guests = records.flatMap((record) => {
-      if (record.state !== "enabled") return [];
-      try {
-        const manifest = JSON.parse(record.manifestJson) as GuestManifest;
-        return manifest?.contributes?.guest === true
-          ? [{ record, manifest }]
-          : [];
-      } catch {
-        return [];
-      }
-    });
-    // Only guest plugins load on a guest page, so a dependency that is not
-    // one would block the plugin there for nothing.
-    const guestIds = new Set(guests.map(({ record }) => record.id));
-    const onlyGuests = (deps: Record<string, string> = {}) =>
-      Object.fromEntries(
-        Object.entries(deps).filter(([id]) => guestIds.has(id)),
-      );
-    const plugins = guests.map(({ record, manifest }) => {
-      const loaded = loader.get(record.id);
-      return {
-        id: record.id,
-        name: record.name,
-        // Not before login: it tells a scanner which known bugs apply.
-        version: "",
-        enabled: true,
-        state: loaded?.state ?? record.state,
-        // The tab, panel and slot ids a guest page may register, which the
-        // browser checks against the manifest. A guest view draws another
-        // plugin's part through a slot, like a shared terminal or desktop.
-        contributes: {
-          guest: true,
-          guestViews: manifest.contributes?.guestViews ?? [],
-          tabs: manifest.contributes?.tabs ?? [],
-          panels: manifest.contributes?.panels ?? [],
-          actionSlots: manifest.contributes?.actionSlots ?? [],
-          uses: manifest.contributes?.uses ?? [],
-        },
-        dependencies: onlyGuests(manifest.dependencies),
-        optionalDependencies: onlyGuests(manifest.optionalDependencies),
-        ...describePluginFrontend(loaded),
-      };
-    });
-    res.json(plugins);
+    res.json(await listGuestPlugins());
   } catch (error) {
     databaseLogger.error(
       "Failed to list guest plugins",
@@ -205,42 +152,6 @@ router.get("/public-manifest", async (_req: Request, res: Response) => {
     res.status(500).json({ error: "Failed to list plugins" });
   }
 });
-
-/** Enabled plugins with login or second-factor UI, without admin data. */
-export async function listPreLoginPlugins(): Promise<
-  Array<Record<string, unknown>>
-> {
-  const records = await createCurrentPluginRepository().listAll();
-  const { loader } = getPluginRuntime();
-  return records.flatMap((record) => {
-    if (record.state !== "enabled") return [];
-    const loaded = loader.get(record.id);
-    if (loaded?.state !== "active") return [];
-    let manifest: PluginManifest;
-    try {
-      manifest = JSON.parse(record.manifestJson) as PluginManifest;
-    } catch {
-      return [];
-    }
-    const auth = manifest?.contributes?.auth;
-    const loginMethods = auth?.loginMethods ?? [];
-    const secondFactors = auth?.secondFactors ?? [];
-    if (loginMethods.length === 0 && secondFactors.length === 0) return [];
-    return [
-      {
-        id: record.id,
-        name: record.name,
-        version: "",
-        enabled: true,
-        state: loaded.state,
-        contributes: { auth: { loginMethods, secondFactors } },
-        dependencies: manifest.dependencies ?? {},
-        optionalDependencies: manifest.optionalDependencies ?? {},
-        ...describePluginFrontend(loaded),
-      },
-    ];
-  });
-}
 
 /**
  * @openapi
