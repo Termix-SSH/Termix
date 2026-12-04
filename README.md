@@ -223,6 +223,10 @@ If Termix runs on the network it manages, an outage takes it down right when you
 
 [GINERNET](https://docs.termix.site/install/ginernet) sponsors Termix and the docs have a setup guide for their VPS.
 
+You can also deploy it on your own server with Appdonia:
+
+[![Deploy on Appdonia](https://appdonia.com/images/badges/deploy-on-appdonia.svg)](https://appdonia.com/self-host/termix)
+
 <br />
 
 ## Donate
