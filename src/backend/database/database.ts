@@ -38,6 +38,7 @@ import {
 import { attachPluginWebSockets } from "../plugins/ws.js";
 import { registerSshRelay } from "../hosts/ssh-relay.js";
 import pluginRoutes from "./routes/plugins.js";
+import pluginCoreRoutes from "./routes/plugin-core-routes.js";
 import frameRegistrationRoutes from "./routes/frame-registrations.js";
 import { createPluginAssetsRouter } from "../plugins/assets.js";
 import { getPluginRuntime } from "../plugins/index.js";
@@ -1711,6 +1712,7 @@ app.use(
       }),
   }),
 );
+app.use("/plugin-api/core", pluginCoreRoutes);
 mountPluginApi(app);
 mountPluginLegacyPaths(app, () =>
   getPluginRuntime()

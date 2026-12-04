@@ -497,6 +497,12 @@
         "pluginId": "=ssh-terminal"
       }
     },
+    "GET /plugin-api/core/plugins/public": {
+      "access": "public"
+    },
+    "GET /plugin-api/core/plugins/public-manifest": {
+      "access": "public"
+    },
     "WS /plugin-ws/core/ssh-relay": {
       "access": "user",
       "resource": {
