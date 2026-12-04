@@ -674,3 +674,161 @@ describe("background frame overlays", () => {
     }
   });
 });
+
+describe("background frame user-gated bridge calls", () => {
+  const host = { id: 1, name: "h", ip: "1.2.3.4", pluginSettings: {} };
+
+  async function started(options?: {
+    onWhen?: (error: string | null) => void;
+    onItems?: (error: string | null) => void;
+  }) {
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+    const startedPlugin = startFramedPlugin(summary);
+    const { port } = await fakeFrame(() => undefined);
+    port.emit("register", {
+      rid: "action#1",
+      kind: "action",
+      data: {
+        id: "gizmo.open",
+        handler: async () => {
+          await port.call("openUrl", ["https://example.com/action"]);
+          return "opened";
+        },
+      },
+    });
+    port.emit("register", {
+      rid: "hostAction#2",
+      kind: "hostAction",
+      data: {
+        id: "gizmo.web",
+        titleKey: "open",
+        kind: "open",
+        when: async () => {
+          let error: string | null = null;
+          try {
+            await port.call("openUrl", ["https://example.com/when"]);
+          } catch (caught) {
+            error = caught instanceof Error ? caught.message : String(caught);
+          }
+          options?.onWhen?.(error);
+          return true;
+        },
+        items: async () => {
+          let error: string | null = null;
+          try {
+            await port.call("openUrl", ["https://example.com/items"]);
+          } catch (caught) {
+            error = caught instanceof Error ? caught.message : String(caught);
+          }
+          options?.onItems?.(error);
+          return [
+            {
+              id: "one",
+              label: "One",
+              run: async () => {
+                await port.call("openUrl", ["https://example.com/item"]);
+                return "item-opened";
+              },
+            },
+          ];
+        },
+      },
+    });
+    port.emit("ready");
+    const plugin = await startedPlugin;
+    return { plugin, openSpy };
+  }
+
+  it("allows openUrl from a hostAction item run when the user clicked", async () => {
+    const { plugin, openSpy } = await started();
+    try {
+      const action = listHostActions().find(
+        (entry) => entry.id === "gizmo.web",
+      )!;
+      action.items!(host as never);
+      await flush();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      const items = listHostActions().find((entry) => entry.id === "gizmo.web")!
+        .items!(host as never)!;
+      await expect(items[0].run(host as never, {} as never)).resolves.toBe(
+        "item-opened",
+      );
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://example.com/item",
+        "_blank",
+        "noopener,noreferrer",
+      );
+    } finally {
+      plugin.dispose();
+    }
+  });
+
+  it("allows openUrl from a registered action when the user clicked", async () => {
+    const { plugin, openSpy } = await started();
+    try {
+      await expect(invokeAction("gizmo.open")).resolves.toBe("opened");
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://example.com/action",
+        "_blank",
+        "noopener,noreferrer",
+      );
+    } finally {
+      plugin.dispose();
+    }
+  });
+
+  it("refuses openUrl without user activation", async () => {
+    const { plugin, openSpy } = await started();
+    Object.defineProperty(navigator, "userActivation", {
+      value: { isActive: false },
+      configurable: true,
+    });
+    try {
+      await expect(invokeAction("gizmo.open")).rejects.toThrow(
+        "Not allowed now",
+      );
+      const action = listHostActions().find(
+        (entry) => entry.id === "gizmo.web",
+      )!;
+      action.items!(host as never);
+      await flush();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      const items = listHostActions().find((entry) => entry.id === "gizmo.web")!
+        .items!(host as never)!;
+      await expect(items[0].run(host as never, {} as never)).rejects.toThrow(
+        "Not allowed now",
+      );
+      expect(openSpy).not.toHaveBeenCalled();
+    } finally {
+      delete (navigator as { userActivation?: unknown }).userActivation;
+      plugin.dispose();
+    }
+  });
+
+  it("refuses openUrl during passive hostAction queries even with user activation", async () => {
+    let whenError: string | null = "uncalled";
+    let itemsError: string | null = "uncalled";
+    const { plugin, openSpy } = await started({
+      onWhen: (error) => {
+        whenError = error;
+      },
+      onItems: (error) => {
+        itemsError = error;
+      },
+    });
+    try {
+      const action = listHostActions().find(
+        (entry) => entry.id === "gizmo.web",
+      )!;
+      expect(action.when(host as never)).toBe(false);
+      expect(action.items!(host as never)).toBeUndefined();
+      await flush();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      expect(whenError).toBe("Not allowed now");
+      expect(itemsError).toBe("Not allowed now");
+      expect(openSpy).not.toHaveBeenCalled();
+    } finally {
+      plugin.dispose();
+    }
+  });
+});

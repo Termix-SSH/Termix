@@ -131,7 +131,7 @@ export interface FrameConnection {
   iframe: HTMLIFrameElement;
   port: FramePort | null;
   events: FrameEvents;
-  /** Last time the user pressed a key or clicked in the frame. */
+  /** Last time the user pressed a key or clicked in the frame, or triggered one of its actions from the shell. */
   lastInteraction: number;
   close: () => void;
 }
