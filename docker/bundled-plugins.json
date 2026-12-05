@@ -10,8 +10,8 @@
     {
       "id": "ai",
       "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-AI/releases/download/v1.4.4/ai-1.4.4.tmxplug",
-      "sha256": "4899abed99e80fb9eee0ae242c3b9c4e2f5ca701f9596b314de066517832dd8e",
+      "url": "https://github.com/Termix-SSH/Plugin-AI/releases/download/v1.4.5/ai-1.4.5.tmxplug",
+      "sha256": "bdceea1afd83174c2780e259d81f11a3215f55b8a042f27b734b528a1467b4e4",
       "tier": "full"
     },
     {
