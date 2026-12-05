@@ -5,6 +5,7 @@
 ### Fixed
 
 - Checking plugin migrations is faster on SQL with many comments
+- Phone keyboards no longer start the username on the sign in, register and password reset screens with a capital letter
 
 ## 26.12.0
 
