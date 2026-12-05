@@ -251,20 +251,15 @@ async function fetchArtifact(entry, root, fetchImpl = fetch) {
 /** Unpacks a checked .tmxplug into outDir and confirms its manifest id. */
 async function extractArtifact(buffer, outDir, id) {
   const tar = require("tar");
-  const { Readable } = require("node:stream");
-  const { pipeline } = require("node:stream/promises");
 
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
-  await pipeline(
-    Readable.from(buffer),
-    tar.x({
-      cwd: outDir,
-      strict: true,
-      filter: (_p, entry) =>
-        entry.type === "File" || entry.type === "Directory",
-    }),
-  );
+  await tar.extract({
+    input: buffer,
+    cwd: outDir,
+    strict: true,
+    filter: (_p, entry) => entry.type === "File" || entry.type === "Directory",
+  });
 
   const manifestPath = path.join(outDir, "manifest.json");
   if (!fs.existsSync(manifestPath)) {
