@@ -46,6 +46,7 @@ beforeAll(async () => {
   for (const file of [
     path.join(frameDir, "assets/locked.js"),
     path.join(framed.dir, "dist/locked.js"),
+    path.join(framed.dir, "dist/locked.js.map"),
   ]) {
     write(file, "locked");
     fs.chmodSync(file, 0);
@@ -120,6 +121,7 @@ describe("frame runtime served from a dot folder", () => {
       for (const target of [
         "_runtime/0123456789abcdef/assets/locked.js",
         "framed/locked.js",
+        "framed/locked.js.map?v=1",
       ]) {
         const res = await fetch(`${baseUrl}/plugin-assets/${target}`);
         expect(res.status, target).toBe(404);

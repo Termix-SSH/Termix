@@ -489,6 +489,7 @@ export function createPluginAssetsRouter(
         try {
           res.send(readSourceMap(file));
         } catch {
+          res.setHeader("Cache-Control", "no-store");
           res.status(404).json({ error: "Not found" });
         }
         return;
