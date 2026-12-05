@@ -74,6 +74,8 @@ async function exportRow(
     username: resolvedHost.username,
     password: shareMode ? null : resolvedHost.password || null,
     folder: resolvedHost.folder,
+    // Export ids, like jumpHosts: import maps it back to the new parent.
+    parentHostId: resolvedHost.parentHostId ?? null,
     tags:
       typeof resolvedHost.tags === "string"
         ? resolvedHost.tags.split(",").filter(Boolean)
