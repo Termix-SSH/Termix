@@ -29,7 +29,10 @@ import { setFrameTransport } from "@/lib/plugin-transport";
 import { setPluginSummaries } from "@/plugin-host/plugin-store";
 import type { PluginSummary } from "@/api/plugins-api";
 import { setPluginThemes } from "@/look/theme-registry";
-import { websocketAuthProtocols } from "@/lib/ws-auth";
+import {
+  setFrameDefaultOrigin,
+  type WebSocketConnectionTarget,
+} from "@/lib/connection-origin";
 import {
   FRAME_CHANNEL,
   type FrameInit,
@@ -42,6 +45,7 @@ import { FramePort } from "./rpc";
 import { connectFrameCapture } from "@/diagnostics/capture";
 import {
   createFrameFetch,
+  createFrameWsUrl,
   createFrameXhr,
   installFrameIframeAuth,
 } from "./net";
@@ -284,10 +288,16 @@ async function boot() {
   };
   const pluginFetch = (path: string, init: RequestInit = {}) =>
     frameFetch(`${apiRoot}${path.startsWith("/") ? path : `/${path}`}`, init);
-  const wsUrl = async (path: string) => ({
-    url: `${baseUrl.replace(/^http/, "ws").replace(/\/+$/, "")}/plugin-ws/${pluginId}${path.startsWith("/") ? path : `/${path}`}`,
-    protocols: websocketAuthProtocols(await currentToken()),
+  const wsUrl = createFrameWsUrl({
+    pluginId,
+    baseUrl,
+    token: currentToken,
+    remote: (path) =>
+      port.call("ws.remote", [
+        path,
+      ]) as Promise<WebSocketConnectionTarget | null>,
   });
+  setFrameDefaultOrigin(() => port.call("desktop.connectionOrigin"));
   setFrameTransport({
     api: (id) => {
       ownOnly(id);
@@ -297,9 +307,9 @@ async function boot() {
       ownOnly(id);
       return pluginFetch(path, init);
     },
-    wsUrl: (id, path) => {
+    wsUrl: (id, path, options) => {
       ownOnly(id);
-      return wsUrl(path);
+      return wsUrl(path, options);
     },
   });
 

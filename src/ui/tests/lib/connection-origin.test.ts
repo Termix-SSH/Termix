@@ -5,6 +5,7 @@ vi.mock("@/lib/linked-server", () => ({ getLinkedSession }));
 import {
   buildOriginWsUrl,
   resolveConnectionOrigin,
+  setFrameDefaultOrigin,
 } from "../../lib/connection-origin.js";
 
 const win = window as unknown as Record<string, unknown>;
@@ -96,6 +97,32 @@ describe("resolveConnectionOrigin", () => {
         connectionOrigin: null,
       }),
     ).resolves.toBe("remote");
+  });
+
+  it("asks the shell for the desktop-wide default inside a plugin frame", async () => {
+    // A sandboxed frame has no electronAPI, only the desktop mark.
+    win.IS_ELECTRON = true;
+    const read = vi.fn(async () => "remote");
+    setFrameDefaultOrigin(read);
+    try {
+      await expect(
+        resolveConnectionOrigin({ connectionOrigin: null }),
+      ).resolves.toBe("remote");
+      await expect(
+        resolveConnectionOrigin({ connectionOrigin: "local" }),
+      ).resolves.toBe("local");
+      expect(read).toHaveBeenCalledTimes(1);
+      read.mockResolvedValueOnce("anything");
+      await expect(
+        resolveConnectionOrigin({ connectionOrigin: null }),
+      ).resolves.toBe("local");
+      read.mockRejectedValueOnce(new Error("frame gone"));
+      await expect(
+        resolveConnectionOrigin({ connectionOrigin: null }),
+      ).resolves.toBe("local");
+    } finally {
+      setFrameDefaultOrigin(null);
+    }
   });
 
   it("defaults to local when the desktop settings lookup fails", async () => {

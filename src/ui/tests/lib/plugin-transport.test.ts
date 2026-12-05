@@ -21,6 +21,7 @@ import {
   createPluginApi,
   pluginFetch,
   pluginWsUrl,
+  setFrameTransport,
 } from "@/lib/plugin-transport";
 
 const fetchMock = vi.fn(async () => new Response("ok"));
@@ -140,5 +141,20 @@ describe("pluginWsUrl in the browser", () => {
     const target = await pluginWsUrl("ssh-terminal", "/terminal");
 
     expect(target?.protocols).toEqual([]);
+  });
+});
+
+describe("pluginWsUrl in a plugin frame", () => {
+  afterEach(() => setFrameTransport(null));
+
+  it("hands the host's connection origin to the frame's transport", async () => {
+    const wsUrl = vi.fn(async () => ({ url: "wss://linked/x", protocols: [] }));
+    setFrameTransport({ api: vi.fn(), fetch: vi.fn(), wsUrl });
+
+    await pluginWsUrl("ssh-terminal", "/terminal", { origin: "remote" });
+
+    expect(wsUrl).toHaveBeenCalledWith("ssh-terminal", "/terminal", {
+      origin: "remote",
+    });
   });
 });
