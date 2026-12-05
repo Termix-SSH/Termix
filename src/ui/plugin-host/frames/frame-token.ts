@@ -5,6 +5,10 @@
  */
 
 import { authApi } from "@/main-axios";
+import type { WebSocketConnectionTarget } from "@/lib/connection-origin";
+import { isElectron } from "@/lib/electron";
+import { getLinkedSession } from "@/lib/linked-server";
+import { websocketAuthProtocols } from "@/lib/ws-auth";
 
 interface Token {
   value: string;
@@ -68,6 +72,95 @@ export function frameToken(pluginId: string): Promise<Token> {
     pending.set(pluginId, request);
   }
   return request;
+}
+
+/**
+ * The login (account and session) a Termix JWT belongs to, read without
+ * verifying it. Null when it names neither.
+ */
+function tokenLogin(token: string): string | null {
+  try {
+    const part = token.split(".")[1] ?? "";
+    const json = atob(part.replace(/-/g, "+").replace(/_/g, "/"));
+    const { userId, sessionId } = JSON.parse(json) as {
+      userId?: unknown;
+      sessionId?: unknown;
+    };
+    return typeof userId === "string" &&
+      userId &&
+      typeof sessionId === "string" &&
+      sessionId
+      ? JSON.stringify([userId, sessionId])
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** How long the linked server may take to issue a frame's token. */
+export const REMOTE_TOKEN_TIMEOUT_MS = 30_000;
+
+/**
+ * A frame's socket on the server this desktop is linked to, for a host whose
+ * connection origin is "remote". It carries a short token that server issued
+ * for this plugin, never the desktop's own session there. Null when this
+ * desktop is not linked or the server has no token for the plugin.
+ */
+export async function remoteFrameSocket(
+  pluginId: string,
+  path: string,
+): Promise<WebSocketConnectionTarget | null> {
+  if (!isElectron()) return null;
+  // One read of the link for both the URL and the token, so a link that
+  // changes meanwhile can't pair one server's URL with another's token.
+  const linked = await getLinkedSession();
+  if (!linked) return null;
+  const route = `/plugin-ws/${pluginId}${path.startsWith("/") ? path : `/${path}`}`;
+  // A server that stalls, before answering or while sending the body, must
+  // not keep the terminal waiting: the same limit as other remote requests.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REMOTE_TOKEN_TIMEOUT_MS);
+  const stalled = new Promise<never>((_, reject) => {
+    controller.signal.addEventListener("abort", () =>
+      reject(new Error("The linked server did not answer in time")),
+    );
+  });
+  try {
+    const response = await Promise.race([
+      fetch(`${linked.serverUrl}/plugins/frame-tokens`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Electron-App": "true",
+          Authorization: `Bearer ${linked.token}`,
+        },
+        body: JSON.stringify({ ids: [pluginId] }),
+        // The linked session alone decides who asks, never a cookie.
+        credentials: "omit",
+        signal: controller.signal,
+      }),
+      stalled,
+    ]);
+    if (!response.ok) return null;
+    const data = (await Promise.race([response.json(), stalled])) as {
+      tokens?: Record<string, unknown>;
+    } | null;
+    const token = toToken(data?.tokens?.[pluginId]);
+    // Electron main sends this request's own session as its jwt cookie, not
+    // a login it remembers for that server (linked-server.cjs ownLoginFor),
+    // so the server issues the token to the linked session. Should anything else still choose the login, a
+    // token for another account or session never reaches the frame.
+    const login = tokenLogin(linked.token);
+    if (!login || tokenLogin(token.value) !== login) return null;
+    return {
+      url: `${linked.serverUrl.replace(/^http/, "ws")}${route}`,
+      protocols: websocketAuthProtocols(token.value),
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Forgets a plugin's token, on disable and logout. */

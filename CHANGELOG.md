@@ -5,6 +5,7 @@
 ### Fixed
 
 - Checking plugin migrations is faster on SQL with many comments
+- Desktop app linked to a server: the SSH terminal connected from this desktop to hosts set to connect from the server, directly or through the desktop-wide default, instead of opening its socket on the server
 
 ## 26.12.0
 

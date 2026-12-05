@@ -132,6 +132,32 @@ function applyLinkHeaders(url, headers) {
   return out;
 }
 
+// The Termix session a request for plugin frame tokens on the linked server
+// brings as its Bearer token, or null for any other request. Termix reads a
+// jwt cookie before the Bearer token, and a proxy header may take over
+// Authorization, so main sends this session as the jwt cookie instead of a
+// login cookie it remembers for that server (another account, or another
+// login of the same one): the token must belong to the session the request
+// names. Only POST <linked server, with its base path>/plugins/frame-tokens.
+function ownLoginFor(method, url, headers) {
+  if (!linked || String(method).toUpperCase() !== "POST") return null;
+  if (!isLinkedOrigin(url)) return null;
+  let pathname;
+  let base;
+  try {
+    pathname = new URL(url).pathname;
+    base = new URL(linked.serverUrl).pathname.replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+  if (pathname !== `${base}/plugins/frame-tokens`) return null;
+  const key = Object.keys(headers || {}).find(
+    (name) => name.toLowerCase() === "authorization",
+  );
+  const bearer = key && String(headers[key]).match(/^Bearer\s+([^\s;,]+)$/i);
+  return bearer ? bearer[1] : null;
+}
+
 // Headers for a request main itself makes to the linked server.
 function linkedRequestHeaders(extra = {}) {
   if (!linked) return { ...extra };
@@ -154,6 +180,7 @@ module.exports = {
   isLinkedOrigin,
   clientCertOptionsFor,
   applyLinkHeaders,
+  ownLoginFor,
   linkedRequestHeaders,
   answerLogin,
 };

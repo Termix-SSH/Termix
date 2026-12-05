@@ -61,7 +61,8 @@ import {
   hostsFor,
   onSharedStateChange,
 } from "./frame-state";
-import { frameToken } from "./frame-token";
+import { frameToken, remoteFrameSocket } from "./frame-token";
+import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import {
   cachedCoreRead,
   copyCoreResponse,
@@ -552,6 +553,11 @@ async function handleCall(
       return;
     case "token":
       return isGuestRuntime() ? null : frameToken(pluginId);
+    case "ws.remote":
+      if (typeof args[0] !== "string") throw new Error("Bad socket path");
+      return isGuestRuntime() ? null : remoteFrameSocket(pluginId, args[0]);
+    case "desktop.connectionOrigin":
+      return resolveConnectionOrigin({});
     case "dataSlot.watch": {
       const owner = watchOwners.get(connection);
       if (!owner) return false;
