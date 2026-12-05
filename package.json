@@ -218,7 +218,10 @@
     "glob@12": "^14.0.4",
     "glob@13": "^14.0.4",
     "minimatch@9": "^11.0.9",
-    "minimatch@10": "^11.0.9"
+    "minimatch@10": "^11.0.9",
+    "node-gyp": {
+      "tar": "file:../../vendor/tar-compat"
+    }
   },
   "optionalDependencies": {
     "dmg-license": "1.0.11"

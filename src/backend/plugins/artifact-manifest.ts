@@ -17,21 +17,11 @@ export function readArtifactFiles(buffer: Buffer, wanted: string): Buffer[] {
   });
   const key = wanted.toLowerCase();
   const found: Buffer[] = [];
-  const parser = new tar.Parser({
-    strict: true,
-    onReadEntry: (entry) => {
-      const name = path.posix.normalize(entry.path.replace(/\\/g, "/"));
-      if (entry.type !== "File" || name.toLowerCase() !== key) {
-        entry.resume();
-        return;
-      }
-      const chunks: Buffer[] = [];
-      entry.on("data", (chunk: Buffer) => chunks.push(chunk));
-      entry.on("end", () => found.push(Buffer.concat(chunks)));
-    },
-  });
-  // The parser runs synchronously on an in-memory buffer.
-  parser.end(archive);
+  for (const entry of tar.entriesSync(archive, { strict: true })) {
+    const name = path.posix.normalize(entry.path.replace(/\\/g, "/"));
+    if (entry.type !== "File" || name.toLowerCase() !== key) continue;
+    found.push(Buffer.from(entry.bytes()));
+  }
   return found;
 }
 
