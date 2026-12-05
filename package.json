@@ -91,7 +91,7 @@
     "socks": "^2.8.11",
     "ssh2": "^1.17.0",
     "sshpk": "^1.18.0",
-    "tar": "^7.5.23",
+    "tar": "^8.0.5",
     "undici": "^8.14.0",
     "ws": "^8.23.1"
   },
@@ -209,7 +209,7 @@
     "js-yaml@4": "^4.3.2",
     "nanoid@3": "^3.3.18",
     "postcss": "^8.5.26",
-    "tar": "^7.5.23",
+    "tar": "^8.0.5",
     "undici@6": "^6.29.1",
     "undici@7": "^7.30.1",
     "@xmldom/xmldom": "^0.8.15",
@@ -218,7 +218,10 @@
     "glob@12": "^14.0.4",
     "glob@13": "^14.0.4",
     "minimatch@9": "^11.0.9",
-    "minimatch@10": "^11.0.9"
+    "minimatch@10": "^11.0.9",
+    "node-gyp": {
+      "tar": "file:../../vendor/tar-compat"
+    }
   },
   "optionalDependencies": {
     "dmg-license": "1.0.11"
