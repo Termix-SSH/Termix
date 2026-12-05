@@ -61,7 +61,7 @@ function sha(file: string): string {
 
 async function entries(file: string): Promise<string[]> {
   const names: string[] = [];
-  await tar.t({ file, onReadEntry: (entry) => names.push(entry.path) });
+  await tar.list({ file, onEntry: (entry) => names.push(entry.path) });
   return names;
 }
 
@@ -107,9 +107,9 @@ describe("termix-plugin pack", () => {
     ]);
 
     const meta: Array<{ mode: number; mtime: number; uid: number }> = [];
-    await tar.t({
+    await tar.list({
       file,
-      onReadEntry: (entry) =>
+      onEntry: (entry) =>
         meta.push({
           mode: entry.mode ?? -1,
           mtime: entry.mtime?.getTime() ?? -1,
@@ -125,7 +125,7 @@ describe("termix-plugin pack", () => {
     expect(gz[9]).toBe(0x03);
 
     const out = tempDir("x-");
-    await tar.x({ file, cwd: out });
+    await tar.extract({ file, cwd: out });
     expect(fs.readFileSync(path.join(out, "dist/backend.js"), "utf8")).toBe(
       "export async function activate() {}\n",
     );

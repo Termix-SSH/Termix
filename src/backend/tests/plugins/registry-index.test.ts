@@ -543,7 +543,7 @@ function pack(manifest: Record<string, unknown>): Buffer {
   try {
     fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(manifest));
     const file = path.join(dir, "out.tmxplug");
-    tar.c({ gzip: true, sync: true, file, cwd: dir }, ["manifest.json"]);
+    tar.createSync({ gzip: true, file, cwd: dir }, ["manifest.json"]);
     return fs.readFileSync(file);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
