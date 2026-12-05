@@ -605,6 +605,12 @@ export async function runBulkImport(
       };
 
       if (effectiveConnectionType !== "ssh") {
+        if (
+          isValidPort(hostData.sshPort) &&
+          Number.isInteger(hostData.sshPort)
+        ) {
+          sshDataObj.sshPort = hostData.sshPort;
+        }
         sshDataObj.password = hostData.password || null;
         sshDataObj.authType = "password";
         sshDataObj.credentialId = null;
