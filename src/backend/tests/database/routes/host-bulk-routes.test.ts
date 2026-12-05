@@ -31,6 +31,21 @@ Host myserver
     ]);
   });
 
+  it("parses double-quoted Host, User, Port, IdentityFile and ProxyJump", () => {
+    const config =
+      'Host "web"\n    HostName example.org\n    User "deploy"\n    Port "2222"\n    IdentityFile "~/.ssh/my key"\n    ProxyJump "bastion"\n';
+    expect(parseSSHConfig(config)).toEqual([
+      {
+        name: "web",
+        hostname: "example.org",
+        user: "deploy",
+        port: 2222,
+        identityFile: "~/.ssh/my key",
+        proxyJump: "bastion",
+      },
+    ]);
+  });
+
   it("parses multiple Host blocks", () => {
     const config = `
 Host web
