@@ -18,8 +18,8 @@ function pack(files: Record<string, string>, prefix = ""): Buffer {
       fs.writeFileSync(path.join(dir, name), content);
     }
     const file = path.join(dir, "out.tmxplug");
-    tar.c(
-      { gzip: true, sync: true, file, cwd: dir },
+    tar.createSync(
+      { gzip: true, file, cwd: dir },
       Object.keys(files).map((name) => `${prefix}${name}`),
     );
     return fs.readFileSync(file);

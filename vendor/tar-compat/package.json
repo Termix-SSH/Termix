@@ -1,0 +1,7 @@
+{
+  "name": "termix-tar-compat",
+  "version": "1.0.0",
+  "description": "tar 8 with the stream form of extract that node-gyp still calls.",
+  "main": "index.cjs",
+  "license": "MIT"
+}
