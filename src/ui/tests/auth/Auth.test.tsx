@@ -1,4 +1,10 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import {
   afterAll,
   afterEach,
@@ -188,6 +194,31 @@ describe("Auth local desktop flow", () => {
       expect(screen.getAllByText("common.register").length).toBeGreaterThan(0);
     });
     expect(mainAxios.requestDesktopAutoSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("Auth username fields", () => {
+  it("do not auto-capitalize on mobile keyboards", async () => {
+    renderAuth();
+
+    const loginUser = await screen.findByLabelText("common.username");
+    expect(loginUser.id).toBe("login-user");
+    expect(loginUser.getAttribute("autocapitalize")).toBe("none");
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "common.register" })[0],
+    );
+    const regUser = await screen.findByLabelText("common.username");
+    expect(regUser.id).toBe("reg-user");
+    expect(regUser.getAttribute("autocapitalize")).toBe("none");
+
+    fireEvent.click(screen.getAllByRole("button", { name: "common.login" })[0]);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "auth.forgotPassword" }),
+    );
+    const resetUser = await screen.findByLabelText("common.username");
+    expect(resetUser.id).toBe("reset-user");
+    expect(resetUser.getAttribute("autocapitalize")).toBe("none");
   });
 });
 

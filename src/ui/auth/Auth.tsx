@@ -1563,6 +1563,7 @@ export function Auth({ onLogin }: AuthProps) {
                     <Field label={t("common.username")} htmlFor="reset-user">
                       <Input
                         id="reset-user"
+                        autoCapitalize="none"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         placeholder={t("placeholders.username")}
@@ -1722,6 +1723,7 @@ export function Auth({ onLogin }: AuthProps) {
                         <User className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
                         <Input
                           id="login-user"
+                          autoCapitalize="none"
                           value={username}
                           onChange={(e) => setUsername(e.target.value)}
                           placeholder={t("placeholders.username")}
@@ -1801,6 +1803,7 @@ export function Auth({ onLogin }: AuthProps) {
                         <User className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
                         <Input
                           id="reg-user"
+                          autoCapitalize="none"
                           value={username}
                           onChange={(e) => setUsername(e.target.value)}
                           placeholder={t("placeholders.newUsername")}
