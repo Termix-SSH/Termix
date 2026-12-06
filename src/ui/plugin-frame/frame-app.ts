@@ -26,6 +26,7 @@ import { iconToWire, isReactElement } from "./wire";
 import type { FrameRole, WireComponent } from "./protocol";
 import { addHook, removeHook, type HookSpec } from "./frame-hooks";
 import { getFrameState, subscribeFrameState } from "./frame-store";
+import { isElectron } from "@/lib/electron";
 
 /** A plugin component, keyed for the shell to ask for it again. */
 const components = new Map<string, ComponentType<Record<string, unknown>>>();
@@ -68,6 +69,8 @@ export interface FrameAppHost {
   /** Calls the shell. */
   call: (method: string, ...args: unknown[]) => Promise<unknown>;
   api: TermixApp["api"];
+  /** This plugin's routes on the server the desktop is linked to. */
+  remoteApi?: TermixApp["api"];
   fetch: TermixApp["fetch"];
   wsUrl: TermixApp["wsUrl"];
   /** Something the shell can't show, like an icon that isn't Lucide. */
@@ -657,7 +660,12 @@ export function createFrameApp(host: FrameAppHost): {
     },
 
     api: host.api,
-    apiFor: () => host.api,
+    // As in the page: "remote" reaches the linked server in the desktop app,
+    // and anything else, or the web, is api itself.
+    apiFor: (origin) =>
+      origin === "remote" && host.remoteApi && isElectron()
+        ? host.remoteApi
+        : host.api,
     fetch: host.fetch,
     wsUrl: host.wsUrl,
 

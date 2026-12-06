@@ -62,6 +62,10 @@ import {
   onSharedStateChange,
 } from "./frame-state";
 import { frameToken, remoteFrameSocket } from "./frame-token";
+import {
+  remoteFrameRequest,
+  type RemoteFrameRequest,
+} from "./frame-remote-api";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import {
   cachedCoreRead,
@@ -556,6 +560,9 @@ async function handleCall(
     case "ws.remote":
       if (typeof args[0] !== "string") throw new Error("Bad socket path");
       return isGuestRuntime() ? null : remoteFrameSocket(pluginId, args[0]);
+    case "api.remote":
+      if (isGuestRuntime()) throw new Error("Not available on this page");
+      return remoteFrameRequest(pluginId, args[0] as RemoteFrameRequest);
     case "desktop.connectionOrigin":
       return resolveConnectionOrigin({});
     case "dataSlot.watch": {

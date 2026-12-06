@@ -72,6 +72,7 @@ import { setShellScrollEmitter, setShellViewport } from "./shell-scroll";
 import { setFrameCoverEmitter } from "./frame-cover";
 import { whenFrameShown } from "./frame-paint";
 import { markFrameDesktop } from "./frame-desktop";
+import { createFrameRemoteApi } from "./frame-remote-api";
 
 /** Time for overlay effects to run before the frame reports its live work. */
 const OVERLAY_SETTLE_MS = 50;
@@ -298,6 +299,9 @@ async function boot() {
       ]) as Promise<WebSocketConnectionTarget | null>,
   });
   setFrameDefaultOrigin(() => port.call("desktop.connectionOrigin"));
+  const remoteApi = createFrameRemoteApi((method, args) =>
+    port.call(method, args),
+  );
   setFrameTransport({
     api: (id) => {
       ownOnly(id);
@@ -411,6 +415,7 @@ async function boot() {
     unregister: (rid) => port.emit("unregister", { rid }),
     call,
     api: api as never,
+    remoteApi: remoteApi as never,
     fetch: pluginFetch,
     wsUrl: wsUrl as never,
     guest: init.guest,

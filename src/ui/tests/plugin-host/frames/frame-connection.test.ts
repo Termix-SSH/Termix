@@ -546,7 +546,43 @@ describe("hosts that connect from the linked server", () => {
     });
   });
 
+  it("sends the frame's apiFor remote requests to its routes on the linked server", async () => {
+    desktop("remote");
+    const tokens = linked.fetch.getMockImplementation()!;
+    linked.fetch.mockImplementation(async (url: string, init?: RequestInit) =>
+      url.includes("/plugin-api/")
+        ? new Response('{"id":"share-1"}', {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          })
+        : tokens(url, init),
+    );
+    try {
+      expect(
+        await call("api.remote", [
+          { method: "post", url: "/create", data: '{"hostId":4}' },
+        ]),
+      ).toMatchObject({
+        ok: true,
+        value: { status: 200, data: '{"id":"share-1"}' },
+      });
+      const [url, init] = linked.fetch.mock.calls[1];
+      expect(String(url)).toBe(
+        "https://linked.example/base/plugin-api/docker/create",
+      );
+      expect(new Headers(init?.headers).get("authorization")).toBe(
+        `Bearer ${linked.jwt({ userId: "alice", sessionId: "desktop", from: "linked.example" })}`,
+      );
+      expect(JSON.stringify(replies)).not.toContain(linked.sessionToken);
+    } finally {
+      linked.fetch.mockImplementation(tokens);
+    }
+  });
+
   it("gives a web page nothing", async () => {
+    expect(
+      await call("api.remote", [{ method: "get", url: "/x" }]),
+    ).toMatchObject({ ok: false });
     expect(await call("ws.remote", ["/terminal"])).toMatchObject({
       ok: true,
       value: null,
