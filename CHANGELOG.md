@@ -23,6 +23,8 @@
 - Plugins start in the Mac App Store app, which was built without the plugin runtime
 - A plugin button that failed to load more than once is tried again instead of staying hidden until a reload
 - SSH logins to devices that only offer CBC ciphers with HMAC (some ZTE OLTs) no longer reset after the key exchange
+- Importing a host file exported without credentials no longer fails every host that signs in with a password or key, and an overwrite keeps the secrets already saved
+- Hosts imported from a file exported without credentials use the matching credential of this account instead of a different one
 
 ## 26.12.0
 
