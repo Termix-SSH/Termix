@@ -26,6 +26,7 @@
 - Importing a host file exported without credentials no longer fails every host that signs in with a password or key, and an overwrite keeps the secrets already saved
 - Hosts imported from a file exported without credentials use the matching credential of this account instead of a different one
 - Desktop app linked to a server: plugin views send their requests for hosts that connect from the server to that server, so links shared from there open
+- Panels beside a terminal can read the terminal's folder again, so following the terminal and syncing to it work
 
 ## 26.12.0
 

@@ -505,6 +505,8 @@ const HANDLE_METHODS: Record<string, "terminal-input" | null> = {
   reconnect: null,
   reconnectIfDisconnected: null,
   isConnected: null,
+  // The shell's folder, for a files panel that follows the terminal.
+  getCwd: null,
   // Docks a panel the caller registered, like the share panel.
   openSidePanel: null,
   sendInput: "terminal-input",

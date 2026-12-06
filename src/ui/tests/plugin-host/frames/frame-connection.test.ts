@@ -838,6 +838,7 @@ describe("frame permissions", () => {
 
   it("lets a companion type into a terminal only when it says so", () => {
     expect(mayCallHandle("docker", "focus")).toBe(true);
+    expect(mayCallHandle("file-manager", "getCwd")).toBe(true);
     expect(mayCallHandle("docker", "sendInput")).toBe(false);
     expect(mayCallHandle("snippets", "sendInput")).toBe(true);
     expect(mayCallHandle("snippets", "confirmClose")).toBe(false);
