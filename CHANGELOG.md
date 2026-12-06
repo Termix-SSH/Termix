@@ -22,6 +22,7 @@
 - Saved plugin registrations are cleared when a plugin is turned off, updated, uninstalled or restored, and when you reset the look
 - Plugins start in the Mac App Store app, which was built without the plugin runtime
 - A plugin button that failed to load more than once is tried again instead of staying hidden until a reload
+- SSH logins to devices that only offer CBC ciphers with HMAC (some ZTE OLTs) no longer reset after the key exchange
 
 ## 26.12.0
 
