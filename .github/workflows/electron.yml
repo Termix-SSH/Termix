@@ -777,7 +777,7 @@ jobs:
             release/termix_macos_arm64_update.zip.blockmap
           retention-days: 30
 
-      - name: Verify macOS sharp packaging
+      - name: Verify macOS packaging (sharp, plugin runtime)
         run: |
           artifacts=(release/termix_macos_*_dmg.dmg)
           MAS_PKG=$(find release -name "termix_macos_universal_mas.pkg" -type f | head -n 1)
@@ -1069,7 +1069,7 @@ jobs:
           echo "dmg_name=$DMG_NAME" >> "$GITHUB_OUTPUT"
           echo "checksum=$CHECKSUM" >> "$GITHUB_OUTPUT"
 
-      - name: Verify macOS sharp packaging
+      - name: Verify macOS packaging (sharp, plugin runtime)
         run: node scripts/verify-macos-sharp.cjs release_asset/termix_macos_universal_dmg.dmg
 
       - name: Prepare Homebrew submission files
@@ -1318,6 +1318,14 @@ jobs:
           fi
           echo "build_version=$((LATEST + 1))" >> "$GITHUB_OUTPUT"
 
+      # Without it the App Store app starts no plugin. Its sandbox already
+      # fences each plugin, so the helper runs with --no-seatbelt there.
+      - name: Build plugin runtime
+        if: steps.check_certs.outputs.has_certs == 'true'
+        run: |
+          (cd native/plugin-jail && rustup toolchain install && rustup target add x86_64-apple-darwin aarch64-apple-darwin)
+          node scripts/build-plugin-runtime.cjs --platform darwin --arch x64,arm64
+
       - name: Build macOS App Store Package
         if: steps.check_certs.outputs.has_certs == 'true'
         env:
@@ -1328,7 +1336,7 @@ jobs:
         run: |
           npm run build && npx electron-builder --mac mas --universal --config.buildVersion="$BUILD_VERSION" --publish never
 
-      - name: Verify macOS sharp packaging
+      - name: Verify macOS packaging (sharp, plugin runtime)
         if: steps.check_certs.outputs.has_certs == 'true'
         run: |
           MAS_PKG=$(find release -name "termix_macos_universal_mas.pkg" -type f | head -n 1)
