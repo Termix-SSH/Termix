@@ -5,7 +5,13 @@
 ### Fixed
 
 - Checking plugin migrations is faster on SQL with many comments
-- Desktop app linked to a server: the SSH terminal connected from this desktop to hosts set to connect from the server, directly or through the desktop-wide default, instead of opening its socket on the server
+- Phone keyboards no longer start the username on the sign in, register and password reset screens with a capital letter
+- Desktop app linked to a server: a terminal that connects through the server reconnects when that connection drops, instead of going silent with no message
+- The memory total on the plugins page uses the container's real use when it has no memory limit, so the low memory warning no longer shows too early
+- Exporting and importing remote desktop hosts keeps their separate SSH port
+- Importing an SSH config removes quotes around every value, so quoted users, ports and key paths import correctly
+- Plugins start again in the Linux AppImage desktop app
+- Desktop app linked to a server: terminals and other plugin connections for hosts set to connect from the server, directly or through the desktop wide default, now open on that server instead of on this desktop
 
 ## 26.12.0
 

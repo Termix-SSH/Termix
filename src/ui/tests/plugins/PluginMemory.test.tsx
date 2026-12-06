@@ -18,6 +18,7 @@ const report = (low: boolean): PluginProcessReport => ({
     },
   ],
   totalMb: 359,
+  totalSource: "cgroup",
   pluginsMb: 109,
   running: 2,
   limitMb: 2048,
@@ -41,14 +42,22 @@ describe("plugin memory", () => {
     expect(screen.getByTestId("plugin-memory").textContent).toBe(
       "plugins.manager.memory.summaryContainer",
     );
-    // The subtotal stays, valid too when the total falls back to summed RSS.
     expect(en.plugins.manager.memory.summaryContainer).toContain(
       "plugin RSS {{plugins}}",
     );
+    // A container without a memory limit: the limit is the machine's, the
+    // total still the cgroup's.
     rerender(
       <PluginMemorySummary
         report={{ ...report(false), limitSource: "system" }}
       />,
+    );
+    expect(screen.getByTestId("plugin-memory").textContent).toBe(
+      "plugins.manager.memory.summaryContainer",
+    );
+    // Summed RSS, as on a host or when the cgroup can't be read.
+    rerender(
+      <PluginMemorySummary report={{ ...report(false), totalSource: "rss" }} />,
     );
     expect(screen.getByTestId("plugin-memory").textContent).toBe(
       "plugins.manager.memory.summary",
