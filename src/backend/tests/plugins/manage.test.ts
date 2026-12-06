@@ -31,6 +31,8 @@ const db = vi.hoisted(() => ({
   rows: new Map<string, Record<string, unknown>>(),
   settings: new Map<string, string>(),
   grants: [] as Array<{ pluginId: string; capability: string }>,
+  /** Plugins whose saved frame registrations were dropped, in order. */
+  forgotFrames: [] as string[],
 }));
 
 const registry = vi.hoisted(() => ({
@@ -74,6 +76,12 @@ vi.mock("../../database/repositories/factory.js", () => ({
       db.grants.filter((g) => g.pluginId === id),
     grant: async (input: { pluginId: string; capability: string }) =>
       void db.grants.push(input),
+  }),
+  createCurrentFrameRegistrationRepository: () => ({
+    deleteByPluginId: async (id: string) => {
+      db.forgotFrames.push(id);
+      return 1;
+    },
   }),
   createCurrentPluginStorageRepository: () => ({
     get: async () => null,
@@ -236,6 +244,7 @@ beforeEach(() => {
   db.rows.clear();
   db.settings.clear();
   db.grants.length = 0;
+  db.forgotFrames.length = 0;
   registry.index.plugins = [];
   registry.others = {};
   registry.download.mockReset();
@@ -778,6 +787,60 @@ describe("reloading a bundled plugin for the dev runner", () => {
     const result = await manage.reloadBundledPlugin("base");
     expect(result.state).toBe("stopped");
     expect(loader.get("base")?.state).toBe("loaded");
+  });
+});
+
+describe("saved frame registrations", () => {
+  it("are dropped when a plugin and what depends on it stop", async () => {
+    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({
+      id: "fleets",
+      root: bundled,
+      manifestOverrides: { dependencies: { docker: ">=1.0.0" } },
+    });
+    await boot();
+    await manage.setPluginState("docker", false);
+    expect(db.forgotFrames.sort()).toEqual(["docker", "fleets"]);
+  });
+
+  it("are kept when a plugin starts", async () => {
+    createFixturePlugin({ id: "docker", root: bundled });
+    await boot();
+    await manage.setPluginState("docker", false);
+    db.forgotFrames.length = 0;
+    await manage.setPluginState("docker", true);
+    expect(db.forgotFrames).toEqual([]);
+  });
+
+  it("are dropped on install, update and uninstall", async () => {
+    registry.index.plugins = [
+      registryEntry("notes", [{ version: "1.1.0" }, { version: "1.0.0" }]),
+    ];
+    registry.download.mockImplementation(
+      (_id: string, release: { version: string }) =>
+        stageArtifact("notes", { version: release.version }),
+    );
+    await boot();
+
+    await manage.installPlugin("notes", {
+      version: "1.0.0",
+      userId: "admin",
+      capabilities: DEFAULT_CAPS,
+    });
+    expect(db.forgotFrames).toEqual(["notes"]);
+
+    await manage.updatePlugin("notes", { userId: "admin", version: "1.1.0" });
+    expect(db.forgotFrames).toEqual(["notes", "notes"]);
+
+    await manage.uninstallPlugin("notes");
+    expect(db.forgotFrames).toEqual(["notes", "notes", "notes"]);
+  });
+
+  it("are dropped when the bundled copy is restored", async () => {
+    createFixturePlugin({ id: "docker", root: bundled });
+    await boot();
+    await manage.restoreBundledPlugin("docker");
+    expect(db.forgotFrames).toEqual(["docker"]);
   });
 });
 

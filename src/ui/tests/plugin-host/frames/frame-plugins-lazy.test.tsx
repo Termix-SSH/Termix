@@ -861,6 +861,35 @@ describe("booting many plugins at once", () => {
     plugin.dispose();
   }, 10_000);
 
+  it("keeps asking after an answer failed twice in a row", async () => {
+    let failures = 2;
+    const started = startFramedPlugin(summary);
+    await bootFrame({
+      when: () => {
+        if (failures > 0) {
+          failures -= 1;
+          throw new Error("frame still starting");
+        }
+        return true;
+      },
+    });
+    const plugin = await started;
+    const action = listHostActions().find((e) => e.id === "gizmo.open")!;
+    expect(action.when(host as never)).toBe(false);
+    await sleep(50);
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now + 6_000);
+    action.when(host as never);
+    await sleep(50);
+    expect(failures).toBe(0);
+    expect(action.when(host as never)).toBe(false);
+    clock.mockReturnValue(now + 30_000);
+    action.when(host as never);
+    await sleep(50);
+    expect(action.when(host as never)).toBe(true);
+    plugin.dispose();
+  }, 10_000);
+
   it("keeps a new frame up while it still calls the shell", async () => {
     const started = startFramedPlugin(summary);
     const port = await bootFrame({});

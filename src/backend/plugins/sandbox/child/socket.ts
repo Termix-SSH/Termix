@@ -24,13 +24,21 @@ export function createChildSocket(
   socket.OPEN = OPEN;
   socket.CLOSED = CLOSED;
   socket.readyState = OPEN;
-  socket.bufferedAmount = 0;
+  // Bytes sent but still waiting for core to take them, like ws's
+  // bufferedAmount, so a plugin can pause its source while the browser lags.
+  let queued = 0;
+  Object.defineProperty(socket, "bufferedAmount", {
+    get: () => queued,
+    enumerable: true,
+  });
   socket.send = (data: unknown, options?: unknown, cb?: unknown) => {
     if (socket.readyState !== OPEN) return;
     const binary = typeof data !== "string";
-    port.write({
-      d: binary ? Buffer.from(data as Uint8Array) : data,
-      b: binary,
+    const d = binary ? Buffer.from(data as Uint8Array) : String(data);
+    const size = typeof d === "string" ? d.length : d.byteLength;
+    queued += size;
+    port.write({ d, b: binary }, () => {
+      queued = Math.max(0, queued - size);
     });
     const done = typeof options === "function" ? options : cb;
     if (typeof done === "function") (done as AnyFn)();

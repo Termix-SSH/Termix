@@ -105,6 +105,16 @@ const START_TIMEOUT_MS = 20_000;
 const MEMO_LIMIT = 500;
 /** How long a failed answer counts as the fallback before it is asked again. */
 const ANSWER_RETRY_MS = 5_000;
+/** Longest wait between asks for an answer that keeps failing. */
+const ANSWER_RETRY_MAX_MS = 60_000;
+
+/** The wait after a key failed `count` times in a row: doubles up to a minute. */
+function retryDelay(count: number): number {
+  return Math.min(
+    ANSWER_RETRY_MS * 2 ** Math.max(count - 1, 0),
+    ANSWER_RETRY_MAX_MS,
+  );
+}
 /**
  * A background frame with no live work, nothing on screen needing it and no
  * calls of its own stops after this long unused. Its answers stay cached.
@@ -1047,6 +1057,8 @@ export async function startFramedPlugin(
     const inflight = new Set<string>();
     /** Keys whose answer failed, and when, so they are asked again. */
     const failedAt = new Map<string, number>();
+    /** Failures in a row per key still showing the fallback. */
+    const failures = new Map<string, number>();
     // Answers taken from the stored cache, not asked of a live frame yet.
     const stale = new Set<string>();
     // The last answer per host, shown while a changed host is asked again.
@@ -1059,7 +1071,10 @@ export async function startFramedPlugin(
     }
     const trimCache = () => {
       while (cache.size > MEMO_LIMIT) {
-        cache.delete(cache.keys().next().value as string);
+        const oldest = cache.keys().next().value as string;
+        cache.delete(oldest);
+        failedAt.delete(oldest);
+        failures.delete(oldest);
       }
     };
     /** Keeps an answer the frame gave for `key`. */
@@ -1067,6 +1082,7 @@ export async function startFramedPlugin(
       const stored = prefix + key;
       cache.set(key, value);
       failedAt.delete(key);
+      failures.delete(key);
       const slot = hostSlot(key);
       if (slot !== null) lastForHost.set(slot, value);
       if (isPlainValue(value)) answers[stored] = value;
@@ -1140,13 +1156,14 @@ export async function startFramedPlugin(
           (answer) => remember(key, rebind(answer, key, args)),
           () => {
             // A frame that stopped or timed out mid answer is asked again
-            // later, not taken as a no for good.
-            if (!cache.has(key)) {
-              cache.set(key, fallback);
-              failedAt.set(key, Date.now());
-              // Redraw once the wait is over, so the next read asks again.
-              setTimeout(() => scheduleRefresh(record), ANSWER_RETRY_MS + 100);
-            }
+            // later, not taken as a no for good, however often it fails.
+            if (cache.has(key) && !failures.has(key)) return;
+            const count = (failures.get(key) ?? 0) + 1;
+            failures.set(key, count);
+            if (!cache.has(key)) cache.set(key, fallback);
+            failedAt.set(key, Date.now());
+            // Redraw once the wait is over, so the next read asks again.
+            setTimeout(() => scheduleRefresh(record), retryDelay(count) + 100);
           },
         )
         .finally(() => {
@@ -1179,7 +1196,10 @@ export async function startFramedPlugin(
         ask(key, args);
       }
       const failed = failedAt.get(key);
-      if (failed !== undefined && Date.now() - failed > ANSWER_RETRY_MS) {
+      if (
+        failed !== undefined &&
+        Date.now() - failed > retryDelay(failures.get(key) ?? 1)
+      ) {
         failedAt.delete(key);
         ask(key, args);
       }

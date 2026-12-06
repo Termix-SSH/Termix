@@ -93,3 +93,20 @@ export function newestDevBranch(heads) {
     });
   return versions[0]?.name ?? null;
 }
+
+/**
+ * The lowest of several memory reads spread over a window. Plugins with tick
+ * loops wake for a while every few minutes, so one read can land on a wake.
+ */
+export async function lowestSample(read, { windowMs, everyMs, sleep }) {
+  let lowest = null;
+  const reads = Math.max(1, Math.floor(windowMs / everyMs) + 1);
+  for (let i = 0; i < reads; i++) {
+    if (i > 0) await sleep(everyMs);
+    const value = read();
+    if (Number.isFinite(value) && (lowest === null || value < lowest)) {
+      lowest = value;
+    }
+  }
+  return lowest;
+}

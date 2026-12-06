@@ -1,6 +1,6 @@
 # Termix plugin guide
 
-SDK 2.12.1 | Plugin API 2.9.0
+SDK 2.13.0 | Plugin API 2.9.0
 
 This guide is for anyone, person or AI coding tool, building a Termix plugin. It ships inside
 `@termix-ssh/plugin-sdk`, so the copy in your `node_modules` always matches the SDK you have installed.
@@ -519,6 +519,10 @@ router.post("/notes", async (req, res) => {
   `allowManualCreate: () => false` blocks adding hosts by hand. Your own `ctx.hosts` writes still go
   through. `ctx.hosts.setShares(hostId, grants)` replaces a host's whole grant list, and
   `ctx.credentials.list()` finds the acting user's credentials by name.
+- Nesting (Termix 26.12.1): `ctx.hosts.create` and `update` take `parentHostId`, a host the acting user owns. A
+  parent takes the host out of its folder, and `null` takes it out of its parent (send `folder` with it to place
+  it). A folder alone leaves the parent as it is. The host itself, one of its children or a host the user does
+  not own throws. Older cores refuse the key, so catch that and write the host again without it.
 - `ctx.credentials.setSshKeyCertificate(credentialId, certificate)` stores a CA-signed OpenSSH
   certificate (a `-cert.pub` line, or `null` to clear it) on one of the acting user's SSH key
   credentials. Core then offers key plus certificate on every connection through that credential, so a
@@ -889,6 +893,8 @@ your plugin's error boundary and Suspense.
 | `docs`, `tabs`, `confirm`, `listHosts`, `getHost`, `t`, `hasPermission`, `desktop` | Helpers                                                           |
 | `onSettingsChanged`, `onDispose`                                                   | Hooks                                                             |
 
+For a host page that changes sections, register the tab with `reuseByHost: true` (Termix 26.12.1+). Opening it again for the same host passes the new tab data to the existing page.
+
 Badges, status indicators and toolbar items take `{ id, when(host), useValue(host), order? }`; lower
 `order` comes first. `useValue` returns a data value (see Data slots below) that the layout draws: a badge,
 dot or text for badges and status indicators, a badge or text for toolbar items. A `component` still works
@@ -1223,6 +1229,7 @@ A plugin that only holds themes needs no code. Leave out `src/`: `termix-plugin 
 
 Layouts with a host tree (like Host Layout) can list what runs inside a host, such as containers or guests,
 under it. Register a provider; its hook only runs while the tree shows that host expanded, so it may load data.
+
 Each item names the tab a click opens on the host, and `data` tells that tab what to show (Termix 26.11.3+):
 
 ```tsx

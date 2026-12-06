@@ -2,8 +2,17 @@
 
 ## 26.12.1
 
+### Added
+
+- Desktop app: a progress bar with percent, size and speed while an update you asked for downloads
+- Plugins can nest the hosts they create or update under another host you own, with the same checks as the host editor
+
 ### Fixed
 
+- Linked desktops can download the matching official version of a feature bundled on the server
+- Searching host defaults finds field labels inside contributed sections
+- Toolbar buttons pick up their host settings when the host list loads or changes
+- Opening a tool on an existing host page selects the requested section
 - Checking plugin migrations is faster on SQL with many comments
 - Phone keyboards no longer start the username on the sign in, register and password reset screens with a capital letter
 - Desktop app linked to a server: a terminal that connects through the server reconnects when that connection drops, instead of going silent with no message
@@ -15,6 +24,17 @@
 - Host actions and menu items from plugins can open links again when you click them
 - Docker: plugin data keeps its owner when the container restarts, so plugins can read their own files again
 - Behind a login proxy, the plugin list for the sign in screen, guest pages and the diagnostics check now loads through /plugin-api/
+- Plugin apps, tabs and host actions with an icon the layout can't draw show the plugin icon instead of crashing the layout
+- Saved plugin registrations are cleared when a plugin is turned off, updated, uninstalled or restored, and when you reset the look
+- Plugins start in the Mac App Store app, which was built without the plugin runtime
+- A plugin button that failed to load more than once is tried again instead of staying hidden until a reload
+- SSH logins to devices that only offer CBC ciphers with HMAC (some ZTE OLTs) no longer reset after the key exchange
+- Importing a host file exported without credentials no longer fails every host that signs in with a password or key, and an overwrite keeps the secrets already saved
+- Hosts imported from a file exported without credentials use the matching credential of this account instead of a different one
+- Desktop app linked to a server: plugin views send their requests for hosts that connect from the server to that server, so links shared from there open
+- Panels beside a terminal can read the terminal's folder again, so following the terminal and syncing to it work
+- Plugin sockets report how much they still have to send, so a plugin can slow a fast stream down instead of piling it up in memory
+- Tab in a terminal shown inside another plugin's page goes to the shell instead of moving focus out of the terminal
 - Docker: a server that ran out of memory exited with code 143 and no reason in the log. It now exits with 137 and logs that the container's memory limit is too low
 
 ## 26.12.0

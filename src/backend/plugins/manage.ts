@@ -116,6 +116,24 @@ async function repos() {
   return import("../database/repositories/factory.js");
 }
 
+/**
+ * What a plugin's frame registered is saved per user and replayed at boot. It
+ * describes the copy that ran, so it goes when the plugin stops or another
+ * copy loads; the frame saves it again the next time it starts.
+ */
+async function forgetFrameRegistrations(pluginIds: string[]): Promise<void> {
+  try {
+    const { createCurrentFrameRegistrationRepository } = await repos();
+    const repository = createCurrentFrameRegistrationRepository();
+    for (const id of new Set(pluginIds)) await repository.deleteByPluginId(id);
+  } catch (error) {
+    pluginLogger.warn("Could not clear saved frame registrations", {
+      operation: "plugin_frame_registrations_clear",
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 export async function readUninstalled(): Promise<Set<string>> {
   const { createCurrentSettingsRepository } = await repos();
   const raw = await createCurrentSettingsRepository().get(UNINSTALLED_KEY);
@@ -619,6 +637,7 @@ async function swapIn(
       plugin = await loader.loadBundled(pluginId);
     }
     await registerLoadedPlugins([plugin]);
+    await forgetFrameRegistrations([pluginId]);
     return plugin;
   } catch (error) {
     await removeArtifactFiles(pluginId);
@@ -922,6 +941,7 @@ export async function setPluginStateUnlocked(
   }
   await recordState(pluginId, "disabled", null);
   await deactivatePlugin(pluginId);
+  await forgetFrameRegistrations([...plan.disable, pluginId]);
   return { ...plan, state: "stopped" };
 }
 
@@ -1042,6 +1062,16 @@ async function requireRelease(
     release: found.release,
     latest: latestOnChannel(found.plugin, channel),
   };
+}
+
+/** Called inside the mirror's install lock for an unpacked server bundle. */
+export async function loadOfficialMirror(
+  pluginId: string,
+  version: string,
+): Promise<LoadedPlugin> {
+  if (!semver.valid(version)) throw new Error("Invalid bundled version");
+  const { source, release } = await requireRelease(pluginId, version, "stable");
+  return swapIn(pluginId, { source, release });
 }
 
 /** What a registry install is recorded as. */
@@ -1534,6 +1564,7 @@ export async function uninstallPluginUnlocked(
   });
   await repository.delete(pluginId);
   await applyPin(pluginId, null);
+  await forgetFrameRegistrations([pluginId]);
 
   // Ignored even when the files are gone: a recreated container brings
   // the image's copy back, and it must not load in place of a reinstall.
@@ -2125,6 +2156,7 @@ export function restoreBundledPlugin(
       pinnedVersion: result.version,
     });
     await applyPin(pluginId, result.version);
+    await forgetFrameRegistrations([pluginId]);
     pluginLogger.info(`Restored the bundled copy of ${pluginId}`, {
       operation: "plugin_restore_bundled",
     });

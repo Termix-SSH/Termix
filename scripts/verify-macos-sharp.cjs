@@ -102,6 +102,100 @@ function verifyApp(app, architecture, runtimeCheck) {
   }
 }
 
+const CPU_TYPES = { 0x01000007: "x64", 0x0100000c: "arm64" };
+
+/** The architectures in a Mach-O file, thin or universal. */
+function machOArchitectures(file) {
+  const fd = fs.openSync(file, "r");
+  const header = Buffer.alloc(4096);
+  try {
+    fs.readSync(fd, header, 0, header.length, 0);
+  } finally {
+    fs.closeSync(fd);
+  }
+  const magic = header.readUInt32BE(0);
+  if (magic === 0xcafebabe || magic === 0xcafebabf) {
+    const size = magic === 0xcafebabe ? 20 : 32;
+    const count = header.readUInt32BE(4);
+    const found = [];
+    for (let i = 0; i < count && 8 + (i + 1) * size <= header.length; i++) {
+      found.push(CPU_TYPES[header.readUInt32BE(8 + i * size)] ?? "other");
+    }
+    return found;
+  }
+  if (header.readUInt32LE(0) === 0xfeedfacf) {
+    return [CPU_TYPES[header.readUInt32LE(4)] ?? "other"];
+  }
+  return [];
+}
+
+/** Plugin backends run on this pinned Node; an app without it starts no plugin. */
+function verifyPluginRuntime(app, architecture) {
+  const runtime = path.join(app, "Contents/Resources/plugin-runtime");
+  for (const name of ["node", "termix-plugin-jail"]) {
+    const file = path.join(runtime, name);
+    if (!fs.existsSync(file)) {
+      throw new Error(
+        `${path.basename(app)} is missing plugin-runtime/${name}`,
+      );
+    }
+    const found = machOArchitectures(file);
+    for (const arch of architectures[architecture]) {
+      if (!found.includes(arch)) {
+        throw new Error(
+          `${path.basename(app)} plugin-runtime/${name} has no ${arch} code (found: ${found.join(", ") || "none"})`,
+        );
+      }
+    }
+  }
+}
+
+function codesignInfo(target, exec) {
+  const details = exec("/usr/bin/codesign", ["-dv", "--verbose=2", target]);
+  const team =
+    /TeamIdentifier=([A-Z0-9]+)/.exec(details.stderr ?? "")?.[1] ?? null;
+  const entitlements = exec("/usr/bin/codesign", [
+    "-d",
+    "--entitlements",
+    "-",
+    "--xml",
+    target,
+  ]);
+  const valid =
+    exec("/usr/bin/codesign", ["--verify", "--strict", target]).status === 0;
+  return { team, valid, entitlements: `${entitlements.stdout ?? ""}` };
+}
+
+/**
+ * A Mac App Store app runs inside Apple's app sandbox, and a program it
+ * starts must be signed by the same team with the sandbox inherit
+ * entitlement, or macOS kills it at launch.
+ */
+function verifyPluginRuntimeSignatures(
+  app,
+  exec = (cmd, args) => spawnSync(cmd, args, { encoding: "utf8" }),
+) {
+  const appTeam = codesignInfo(app, exec).team;
+  if (!appTeam) throw new Error(`${path.basename(app)} is not signed`);
+  for (const name of ["node", "termix-plugin-jail"]) {
+    const file = path.join(app, "Contents/Resources/plugin-runtime", name);
+    const info = codesignInfo(file, exec);
+    if (!info.valid || info.team !== appTeam) {
+      throw new Error(
+        `plugin-runtime/${name} is not signed by the app's team (${info.team ?? "unsigned"}, app ${appTeam})`,
+      );
+    }
+    for (const key of [
+      "com.apple.security.app-sandbox",
+      "com.apple.security.inherit",
+    ]) {
+      if (!info.entitlements.includes(key)) {
+        throw new Error(`plugin-runtime/${name} lacks the ${key} entitlement`);
+      }
+    }
+  }
+}
+
 function verifyArtifact(artifact) {
   const architecture = expectedArchitecture(artifact);
   const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "termix-sharp-"));
@@ -119,15 +213,22 @@ function verifyArtifact(artifact) {
         "-mountpoint",
         mountedAt,
       ]);
-      verifyApp(findApp(mountedAt), architecture, true);
+      const app = findApp(mountedAt);
+      verifyApp(app, architecture, true);
+      verifyPluginRuntime(app, architecture);
     } else if (artifact.endsWith(".pkg")) {
       const expanded = path.join(temporaryRoot, "expanded");
       execFileSync("pkgutil", ["--expand-full", artifact, expanded]);
-      verifyApp(findApp(expanded), architecture, false);
+      const app = findApp(expanded);
+      verifyApp(app, architecture, false);
+      verifyPluginRuntime(app, architecture);
+      verifyPluginRuntimeSignatures(app);
     } else {
       throw new Error(`Unsupported macOS artifact: ${artifact}`);
     }
-    console.log(`Verified macOS sharp packaging: ${path.basename(artifact)}`);
+    console.log(
+      `Verified macOS sharp and plugin runtime packaging: ${path.basename(artifact)}`,
+    );
   } finally {
     if (mountedAt) {
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -146,7 +247,13 @@ function verifyArtifact(artifact) {
   }
 }
 
-module.exports = { expectedArchitecture, verifyApp };
+module.exports = {
+  expectedArchitecture,
+  verifyApp,
+  verifyPluginRuntime,
+  verifyPluginRuntimeSignatures,
+  machOArchitectures,
+};
 
 if (require.main === module) {
   if (process.platform !== "darwin") {
