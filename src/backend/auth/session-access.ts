@@ -32,6 +32,7 @@ const SETUP_SESSION_READS = [
   /^\/user-preferences\/look$/,
   /^\/plugins$/,
   /^\/plugins\/public(-manifest)?$/,
+  /^\/plugin-api\/core\/plugins\/public(-manifest)?$/,
   /^\/plugins\/[^/]+\/settings\/user$/,
 ];
 

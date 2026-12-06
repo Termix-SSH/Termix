@@ -46,6 +46,25 @@ afterEach(() => {
 });
 
 describe("runProbes", () => {
+  it("probes the plugins list under the bypassed plugin API prefix", async () => {
+    const seen: string[] = [];
+    globalThis.fetch = vi.fn(async (url: string) => {
+      seen.push(url);
+      return new Response("{}", {
+        status: 200,
+        headers: {
+          "content-type": url.endsWith(".js?v=abc")
+            ? "text/javascript"
+            : "application/json",
+        },
+      });
+    }) as unknown as typeof fetch;
+
+    await runProbes();
+
+    expect(seen).toContain("http://termix.test/plugin-api/core/plugins/public");
+  });
+
   it("spots a login page served to cookie-less requests", async () => {
     globalThis.fetch = vi.fn(async (url: string, init?: RequestInit) => {
       if (init?.credentials === "omit" && url.includes("/plugin-assets/")) {
