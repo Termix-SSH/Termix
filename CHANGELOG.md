@@ -5,6 +5,7 @@
 ### Added
 
 - Desktop app: a progress bar with percent, size and speed while an update you asked for downloads
+- Plugins can nest the hosts they create or update under another host you own, with the same checks as the host editor
 
 ### Fixed
 
