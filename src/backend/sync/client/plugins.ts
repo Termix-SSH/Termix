@@ -257,24 +257,27 @@ async function mirrorOne(link: SyncLink, plugin: RemotePlugin): Promise<void> {
 
   if (plugin.source === "bundled") {
     const newer = !local || semver.gt(plugin.version, local.manifest.version);
-    if (newer && plugin.artifact && local?.state !== "activating") {
+    if (newer && local?.state !== "activating") {
       // A signed update of a bundled plugin. The loader checks the signature
       // and that the version really is newer.
       const wasEnabled = await isEnabledLocally(plugin.id);
       try {
-        const downloaded = await download(link, plugin);
-        local = await replaceWithDownload(
-          plugin.id,
-          downloaded,
-          local,
-          wasEnabled,
-        );
+        if (plugin.artifact) {
+          const downloaded = await download(link, plugin);
+          local = await replaceWithDownload(
+            plugin.id,
+            downloaded,
+            local,
+            wasEnabled,
+          );
+        } else {
+          const { loadOfficialMirror } =
+            await import("../../plugins/manage.js");
+          local = await loadOfficialMirror(plugin.id, plugin.version);
+        }
       } catch (error) {
         await alertOlderDesktop(plugin);
         throw error;
-      }
-      if (wasEnabled && local.source === "bundled") {
-        await setPluginEnabled(plugin.id, true);
       }
     } else if (newer) {
       await alertOlderDesktop(plugin);
@@ -307,10 +310,10 @@ async function mirrorOne(link: SyncLink, plugin: RemotePlugin): Promise<void> {
         await setPluginEnabled(plugin.id, false);
       }
     }
-    await matchGrants(plugin);
   }
 
   if (!local) return;
+  await matchGrants(plugin);
   // Turned off on this desktop only: kept up to date, never turned on.
   if (await isDeviceOffPlugin(plugin.id)) {
     if (await isEnabledLocally(plugin.id)) {

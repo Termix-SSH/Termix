@@ -1064,6 +1064,16 @@ async function requireRelease(
   };
 }
 
+/** Called inside the mirror's install lock for an unpacked server bundle. */
+export async function loadOfficialMirror(
+  pluginId: string,
+  version: string,
+): Promise<LoadedPlugin> {
+  if (!semver.valid(version)) throw new Error("Invalid bundled version");
+  const { source, release } = await requireRelease(pluginId, version, "stable");
+  return swapIn(pluginId, { source, release });
+}
+
 /** What a registry install is recorded as. */
 function tierFor(plugin: LoadedPlugin, source: RegistrySource): string {
   if (source.tier === "official" && plugin.source === "bundled") {
