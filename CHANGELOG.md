@@ -2,6 +2,10 @@
 
 ## 26.12.1
 
+### Added
+
+- Desktop app: a progress bar with percent, size and speed while an update you asked for downloads
+
 ### Fixed
 
 - Linked desktops can download the matching official version of a feature bundled on the server
