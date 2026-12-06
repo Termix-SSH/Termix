@@ -112,7 +112,8 @@ export function parseSSHConfig(content: string): SSHConfigHost[] {
     if (!match) continue;
 
     const key = match[1].toLowerCase();
-    const value = match[2];
+    // ssh_config allows any argument to be wrapped in double quotes.
+    const value = match[2].replace(/^"([^"]*)"$/, "$1");
 
     if (key === "host") {
       if (current && current.hostname) results.push(current);
@@ -129,7 +130,7 @@ export function parseSSHConfig(content: string): SSHConfigHost[] {
 
     switch (key) {
       case "hostname":
-        current.hostname = value.replace(/^"([^"]*)"$/, "$1");
+        current.hostname = value;
         break;
       case "user":
         current.user = value;
@@ -213,6 +214,14 @@ const BUILTIN_SSH_AUTH_TYPES = [
   "agent",
   "none",
 ];
+
+/** Secrets an overwrite keeps when the file leaves them empty. */
+function keptSecretFields(authType: unknown): string[] {
+  const fields = ["sudoPassword", "socks5Password"];
+  if (authType === "password") fields.push("password");
+  if (authType === "key") fields.push("key", "keyPassword");
+  return fields;
+}
 
 /** Core's own types plus every type a plugin registers or declares. */
 function listKnownAuthTypes(): Set<string> {
@@ -437,15 +446,19 @@ export async function runBulkImport(
     try {
       const effectiveConnectionType = hostData.connectionType || "ssh";
 
+      // A share export names its credential by alias; the id in it belongs
+      // to the account it came from.
       if (
         effectiveConnectionType === "ssh" &&
         hostData.authType === "credential" &&
-        !hostData.credentialId &&
         hostData.credentialAlias
       ) {
-        hostData.credentialId = credentialAliasMap.get(
+        const byAlias = credentialAliasMap.get(
           hostData.credentialAlias.toLowerCase(),
         );
+        if (byAlias || !hostData.credentialId) {
+          hostData.credentialId = byAlias;
+        }
       }
 
       if (!isNonEmptyString(hostData.ip) || !isValidPort(hostData.port)) {
@@ -497,29 +510,8 @@ export async function runBulkImport(
         continue;
       }
 
-      if (
-        effectiveConnectionType === "ssh" &&
-        hostData.authType === "password" &&
-        !isNonEmptyString(hostData.password)
-      ) {
-        results.failed++;
-        results.errors.push(
-          `Host ${i + 1}: Password required for password authentication`,
-        );
-        continue;
-      }
-
-      if (
-        effectiveConnectionType === "ssh" &&
-        hostData.authType === "key" &&
-        !isNonEmptyString(hostData.key)
-      ) {
-        results.failed++;
-        results.errors.push(
-          `Host ${i + 1}: Key required for key authentication`,
-        );
-        continue;
-      }
+      // A share export carries no password or key. The host is kept without
+      // one, the same as saving it in the host editor.
 
       if (
         effectiveConnectionType === "ssh" &&
@@ -613,6 +605,12 @@ export async function runBulkImport(
       if (parentHostId) sshDataObj.folder = null;
 
       if (effectiveConnectionType !== "ssh") {
+        if (
+          isValidPort(hostData.sshPort) &&
+          Number.isInteger(hostData.sshPort)
+        ) {
+          sshDataObj.sshPort = hostData.sshPort;
+        }
         sshDataObj.password = hostData.password || null;
         sshDataObj.authType = "password";
         sshDataObj.credentialId = null;
@@ -621,11 +619,12 @@ export async function runBulkImport(
         sshDataObj.keyType = null;
       } else {
         sshDataObj.password =
-          hostData.authType === "password" ? hostData.password : null;
+          hostData.authType === "password" ? hostData.password || null : null;
         sshDataObj.authType = hostData.authType || "password";
         sshDataObj.credentialId =
           hostData.authType === "credential" ? hostData.credentialId : null;
-        sshDataObj.key = hostData.authType === "key" ? hostData.key : null;
+        sshDataObj.key =
+          hostData.authType === "key" ? hostData.key || null : null;
         sshDataObj.keyPassword =
           hostData.authType === "key" ? hostData.keyPassword || null : null;
         sshDataObj.keyType =
@@ -641,6 +640,10 @@ export async function runBulkImport(
 
       let savedHostId: number;
       if (existing) {
+        // An empty secret in the file keeps the one already saved.
+        for (const field of keptSecretFields(sshDataObj.authType)) {
+          if (!sshDataObj[field]) delete sshDataObj[field];
+        }
         const saved = await hostRepository.updateEncryptedForUser(
           userId,
           existing.id,

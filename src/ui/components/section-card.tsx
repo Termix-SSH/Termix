@@ -75,6 +75,7 @@ export function SettingRow({
       {/* In a gap-4 form stack the gap already spaces the row, so its own
           padding and divider would double up. */}
       <div
+        data-field-label={label}
         data-setting-row={rowId ?? ""}
         className="flex items-center justify-between gap-3 py-3 border-b border-border last:border-0 [.gap-4>&]:py-0 [.gap-4>&]:border-0"
       >

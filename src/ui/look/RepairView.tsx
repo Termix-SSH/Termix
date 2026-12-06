@@ -23,6 +23,7 @@ import { usePluginsManager } from "@/plugins/use-plugins-manager";
 import { PluginIconBox } from "@/plugins/plugin-bits";
 import { getPluginRecord } from "@/plugin-host/plugin-store";
 import { restoreBundledPlugin } from "@/api/plugins-api";
+import { forgetSavedRegistrations } from "@/plugin-host/frames/registration-cache";
 import { ShellConfirmCapture } from "@/shell/controller/ShellControllerProvider";
 import {
   chooseDefaultLook,
@@ -231,6 +232,8 @@ export function RepairView({
     } catch {
       // Private mode.
     }
+    // A saved plugin registration may be what the layout tripped on.
+    await forgetSavedRegistrations().catch(() => {});
     await chooseThemeForAccount(null);
     await chooseLayout(null);
   });

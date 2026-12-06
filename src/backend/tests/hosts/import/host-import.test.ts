@@ -6,6 +6,9 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
   list: vi.fn(),
   applyDefaults: vi.fn(async () => {}),
+  credentials: vi.fn(async (): Promise<Record<string, unknown>[]> => []),
+  createCredential: vi.fn(),
+  findCredential: vi.fn(),
 }));
 vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
   applyPluginHostImportSettings: vi.fn(),
@@ -19,7 +22,10 @@ vi.mock("../../../hosts/defaults/index.js", () => ({
 vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentHostDefaultsRepository: () => ({ listHosts: async () => [] }),
   createCurrentCredentialRepository: () => ({
-    listDecryptedByUserId: async () => [],
+    listDecryptedByUserId: mocks.credentials,
+    listByUserId: mocks.credentials,
+    createEncryptedForUser: mocks.createCredential,
+    findByIdForUser: mocks.findCredential,
   }),
   createCurrentHostRepository: () => ({
     createEncryptedForUser: mocks.create,
@@ -49,9 +55,35 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.list.mockResolvedValue([]);
   mocks.remove.mockResolvedValue({ syncId: null });
+  mocks.credentials.mockResolvedValue([]);
 });
 
 describe("runBulkImport", () => {
+  it.each([
+    ["rdp", 3389],
+    ["vnc", 5900],
+  ])(
+    "imports the separate SSH port for a %s host",
+    async (connectionType, port) => {
+      mocks.create.mockResolvedValueOnce({ id: 11 });
+      const result = await runBulkImport("u1", {
+        hosts: [
+          { ...good, connectionType, port, enableSsh: true, sshPort: 2222 },
+        ],
+      });
+      expect(result).toMatchObject({ success: 1, failed: 0 });
+      expect(mocks.create).toHaveBeenCalledWith(
+        "u1",
+        expect.objectContaining({
+          connectionType,
+          port,
+          enableSsh: true,
+          sshPort: 2222,
+        }),
+      );
+    },
+  );
+
   it("creates hosts, returns their ids and tells listeners", async () => {
     mocks.create.mockResolvedValueOnce({ id: 11 });
     const created: unknown[] = [];
@@ -244,6 +276,85 @@ describe("runBulkImport", () => {
     } finally {
       mocks.create.mockReset();
     }
+  });
+
+  it("imports hosts from a share export that has no passwords or keys", async () => {
+    mocks.create
+      .mockResolvedValueOnce({ id: 11 })
+      .mockResolvedValueOnce({ id: 12 });
+    const result = await runBulkImport("u1", {
+      hosts: [
+        { ...good, authType: "password", password: null },
+        { ...good, ip: "192.0.2.2", authType: "key", key: null },
+      ],
+    });
+    expect(result).toMatchObject({ success: 2, failed: 0, errors: [] });
+    expect(mocks.create.mock.calls[0][1]).toMatchObject({
+      authType: "password",
+      password: null,
+    });
+    expect(mocks.create.mock.calls[1][1]).toMatchObject({
+      authType: "key",
+      key: null,
+    });
+  });
+
+  it("keeps saved secrets when an overwrite brings none", async () => {
+    mocks.list.mockResolvedValue([
+      { id: 12, ip: "192.0.2.1", port: 22, username: "alice", jumpHosts: null },
+    ]);
+    mocks.update.mockResolvedValue({ id: 12 });
+    const result = await runBulkImport("u1", {
+      hosts: [
+        { ...good, authType: "password", password: null, sudoPassword: null },
+      ],
+      overwrite: true,
+    });
+    expect(result).toMatchObject({ updated: 1, failed: 0 });
+    const written = mocks.update.mock.calls[0][2];
+    expect(written).not.toHaveProperty("password");
+    expect(written).not.toHaveProperty("sudoPassword");
+    expect(written).toMatchObject({ authType: "password" });
+  });
+
+  it("clears the password when an overwrite moves the host to a credential", async () => {
+    mocks.list.mockResolvedValue([
+      { id: 12, ip: "192.0.2.1", port: 22, username: "alice", jumpHosts: null },
+    ]);
+    mocks.update.mockResolvedValue({ id: 12 });
+    mocks.credentials.mockResolvedValue([{ id: 7, name: "Prod" }]);
+    mocks.findCredential.mockResolvedValue({ id: 7 });
+    await runBulkImport("u1", {
+      hosts: [{ ...good, authType: "credential", credentialAlias: "Prod" }],
+      overwrite: true,
+    });
+    expect(mocks.update.mock.calls[0][2]).toMatchObject({
+      password: null,
+      credentialId: 7,
+    });
+  });
+
+  it("uses the credential alias over a credential id from another account", async () => {
+    mocks.credentials.mockResolvedValue([
+      { id: 3, name: "Other" },
+      { id: 7, name: "Prod" },
+    ]);
+    mocks.findCredential.mockImplementation(async (_u: string, id: number) =>
+      id === 7 ? { id: 7 } : null,
+    );
+    mocks.create.mockResolvedValueOnce({ id: 11 });
+    const result = await runBulkImport("u1", {
+      hosts: [
+        {
+          ...good,
+          authType: "credential",
+          credentialId: 99,
+          credentialAlias: "prod",
+        },
+      ],
+    });
+    expect(result).toMatchObject({ success: 1, failed: 0 });
+    expect(mocks.create.mock.calls[0][1]).toMatchObject({ credentialId: 7 });
   });
 
   it("refuses overwrite together with atomic", async () => {

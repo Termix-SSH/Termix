@@ -24,11 +24,12 @@ import {
 } from "../rpc.js";
 import { stdioTransport, STDIO_FLAG } from "../frames.js";
 import { createChildSocket } from "./socket.js";
-import { joinStream, quietTransportStream } from "../transport-bridge.js";
+import { joinStream } from "../transport-bridge.js";
 import type { AgentRelay } from "../agent-relay.js";
 import { createChildSyncHost } from "./sync-host.js";
 import { streamRequestBody } from "./request-body.js";
 import { sftpProxy } from "./sftp-proxy.js";
+import { portStream, transportSock } from "./port-stream.js";
 
 interface Store {
   token?: string;
@@ -656,7 +657,7 @@ function buildCtx(): Record<string, unknown> {
         filePath,
       ])) as { stream: StreamPort; size: number };
       return {
-        stream: portStream(result.stream, { allowHalfOpen: false }),
+        stream: portStream(result.stream, endpoint, { allowHalfOpen: false }),
         size: result.size,
       };
     });
@@ -840,7 +841,7 @@ async function sshOpenTransport(
   };
   if (result.sock) {
     (config.sock as { destroy?: () => void } | undefined)?.destroy?.();
-    config.sock = quietTransportStream(portStream(result.sock));
+    config.sock = transportSock(result.sock, endpoint);
   }
   return {
     via: result.via,
@@ -848,10 +849,6 @@ async function sshOpenTransport(
   };
 }
 
-/**
- * A byte stream over a port core holds the other end of. Destroying it tells
- * core to close its end too.
- */
 /**
  * ssh.connect options with a sock that can cross: a stream from forwardOut
  * goes back by id (core holds the channel), any other stream as a port.
@@ -868,48 +865,6 @@ function connectOptions(options: unknown): unknown {
   const port = endpoint.openStream();
   joinStream(sock as unknown as Duplex, port);
   return { ...rest, sockPort: port };
-}
-
-function portStream(
-  port: StreamPort,
-  options: { allowHalfOpen?: boolean } = {},
-): Duplex {
-  const stream = new Duplex({
-    allowHalfOpen: options.allowHalfOpen,
-    read() {
-      port.resume();
-    },
-    write(chunk: Buffer, _encoding, callback) {
-      if (port.write(Buffer.from(chunk))) callback();
-      else port.once("drain", () => callback());
-    },
-    final(callback) {
-      port.end();
-      callback();
-    },
-    destroy(error, callback) {
-      if (!port.destroyed) {
-        endpoint.notify("stream.close", [port.sid]);
-        port.destroy();
-      }
-      callback(error);
-    },
-  });
-  port.on("data", (chunk: Buffer) => {
-    if (!stream.push(chunk)) port.pause();
-  });
-  port.on("end", () => stream.push(null));
-  port.on("error", (error: Error) => stream.destroy(error));
-  // Lets ssh.connect hand the same channel back to core as a sock.
-  Object.defineProperty(stream, "termixStreamId", { value: port.sid });
-  // ssh2 calls this on its sock; core holds the real socket.
-  Object.defineProperty(stream, "setNoDelay", {
-    value: (on = true) => {
-      endpoint.notify("stream.noDelay", [port.sid, on]);
-      return stream;
-    },
-  });
-  return stream;
 }
 
 async function localPluginFetch(
@@ -950,7 +905,9 @@ async function localPluginFetch(
     headers: Record<string, string>;
     body: StreamPort | null;
   };
-  const stream = r.body ? portStream(r.body, { allowHalfOpen: false }) : null;
+  const stream = r.body
+    ? portStream(r.body, endpoint, { allowHalfOpen: false })
+    : null;
   if (signal && stream) {
     const abort = () => stream.destroy();
     if (signal.aborted) abort();
@@ -1629,7 +1586,7 @@ function sshClient(id: string): EventEmitter {
   ) => {
     endpoint
       .call("ssh.forwardOut", [id, srcIP, srcPort, dstIP, dstPort])
-      .then((value) => cb(undefined, portStream(value as StreamPort)))
+      .then((value) => cb(undefined, portStream(value as StreamPort, endpoint)))
       .catch((error) => cb(error));
     return true;
   };
@@ -1668,7 +1625,7 @@ endpoint.handle("ssh.tcpConnection", ([id, info, tid]) => {
     answered = true;
     const port = endpoint.openStream();
     endpoint.notify("ssh.acceptTcp", [tid, port]);
-    return portStream(port);
+    return portStream(port, endpoint);
   };
   const reject = () => {
     if (answered) return;

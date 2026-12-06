@@ -889,6 +889,8 @@ your plugin's error boundary and Suspense.
 | `docs`, `tabs`, `confirm`, `listHosts`, `getHost`, `t`, `hasPermission`, `desktop` | Helpers                                                           |
 | `onSettingsChanged`, `onDispose`                                                   | Hooks                                                             |
 
+For a host page that changes sections, register the tab with `reuseByHost: true` (Termix 26.12.1+). Opening it again for the same host passes the new tab data to the existing page.
+
 Badges, status indicators and toolbar items take `{ id, when(host), useValue(host), order? }`; lower
 `order` comes first. `useValue` returns a data value (see Data slots below) that the layout draws: a badge,
 dot or text for badges and status indicators, a badge or text for toolbar items. A `component` still works
@@ -1223,6 +1225,7 @@ A plugin that only holds themes needs no code. Leave out `src/`: `termix-plugin 
 
 Layouts with a host tree (like Host Layout) can list what runs inside a host, such as containers or guests,
 under it. Register a provider; its hook only runs while the tree shows that host expanded, so it may load data.
+
 Each item names the tab a click opens on the host, and `data` tells that tab what to show (Termix 26.11.3+):
 
 ```tsx

@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 import { FrameRoot, setFrameProps } from "@/plugin-frame/frame-root";
-import { SectionCard } from "@/components/section-card";
+import { SectionCard, SettingRow } from "@/components/section-card";
 
 function Cards() {
   return (
@@ -22,6 +22,18 @@ afterEach(() => {
 });
 
 describe("FrameRoot card lines", () => {
+  it("reports field labels without including the value entered in a control", () => {
+    const report = vi.fn();
+    render(
+      <FrameRoot fit="content" onFieldLabels={report}>
+        <SettingRow label="Enable Drive Redirection">
+          <input defaultValue="private value" />
+        </SettingRow>
+      </FrameRoot>,
+    );
+    expect(report).toHaveBeenCalledWith("Enable Drive Redirection");
+  });
+
   it("draws the column's lines between cards in a seamless content frame", () => {
     act(() => setFrameProps({ __place: { seamless: true } }));
     const { container } = render(<FrameRoot fit="content" component={Cards} />);

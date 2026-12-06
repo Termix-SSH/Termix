@@ -61,7 +61,12 @@ import {
   hostsFor,
   onSharedStateChange,
 } from "./frame-state";
-import { frameToken } from "./frame-token";
+import { frameToken, remoteFrameSocket } from "./frame-token";
+import {
+  remoteFrameRequest,
+  type RemoteFrameRequest,
+} from "./frame-remote-api";
+import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import {
   cachedCoreRead,
   copyCoreResponse,
@@ -131,7 +136,7 @@ export interface FrameConnection {
   iframe: HTMLIFrameElement;
   port: FramePort | null;
   events: FrameEvents;
-  /** Last time the user pressed a key or clicked in the frame. */
+  /** Last time the user pressed a key or clicked in the frame, or triggered one of its actions from the shell. */
   lastInteraction: number;
   close: () => void;
 }
@@ -500,6 +505,8 @@ const HANDLE_METHODS: Record<string, "terminal-input" | null> = {
   reconnect: null,
   reconnectIfDisconnected: null,
   isConnected: null,
+  // The shell's folder, for a files panel that follows the terminal.
+  getCwd: null,
   // Docks a panel the caller registered, like the share panel.
   openSidePanel: null,
   sendInput: "terminal-input",
@@ -552,6 +559,14 @@ async function handleCall(
       return;
     case "token":
       return isGuestRuntime() ? null : frameToken(pluginId);
+    case "ws.remote":
+      if (typeof args[0] !== "string") throw new Error("Bad socket path");
+      return isGuestRuntime() ? null : remoteFrameSocket(pluginId, args[0]);
+    case "api.remote":
+      if (isGuestRuntime()) throw new Error("Not available on this page");
+      return remoteFrameRequest(pluginId, args[0] as RemoteFrameRequest);
+    case "desktop.connectionOrigin":
+      return resolveConnectionOrigin({});
     case "dataSlot.watch": {
       const owner = watchOwners.get(connection);
       if (!owner) return false;

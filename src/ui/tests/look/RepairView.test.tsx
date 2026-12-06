@@ -36,6 +36,10 @@ const plugins = vi.hoisted(() => ({
   restoreBundledPlugin: vi.fn(async () => {}),
 }));
 vi.mock("@/api/plugins-api", () => plugins);
+const frames = vi.hoisted(() => ({
+  forgetSavedRegistrations: vi.fn(async () => {}),
+}));
+vi.mock("@/plugin-host/frames/registration-cache", () => frames);
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 const look = vi.hoisted(() => ({
@@ -168,6 +172,7 @@ describe("RepairView", () => {
     render(<RepairView status={status} onRetry={onRetry} />);
     fireEvent.click(screen.getByText("looks.repair.reset"));
     await waitFor(() => expect(look.chooseLayout).toHaveBeenCalledWith(null));
+    expect(frames.forgetSavedRegistrations).toHaveBeenCalledOnce();
     expect(look.chooseThemeForAccount).toHaveBeenCalledWith(null);
     expect(localStorage.getItem("vite-ui-theme")).toBeNull();
     fireEvent.click(screen.getByText("looks.repair.resetEveryone"));

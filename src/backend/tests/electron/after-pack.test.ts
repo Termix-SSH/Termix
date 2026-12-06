@@ -5,9 +5,17 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { copyPluginSdk, resourcesDirFor } =
+const { copyPluginSdk, resourcesDirFor, checkPluginRuntime } =
   require("../../../../packaging/build/after-pack.cjs") as {
     copyPluginSdk: (resourcesDir: string, sdkDir?: string) => string;
+    checkPluginRuntime: (
+      resourcesDir: string,
+      context: { electronPlatformName: string; arch: number | string },
+      deps?: {
+        env?: Record<string, string | undefined>;
+        pin?: { builds: Record<string, unknown> };
+      },
+    ) => string | null;
     resourcesDirFor: (context: {
       electronPlatformName: string;
       appOutDir: string;
@@ -84,4 +92,63 @@ describe("afterPack plugin SDK copy", () => {
       expect(resourcesDirFor(context)).toBe(path.join("/out", "resources"));
     },
   );
+});
+
+describe("afterPack plugin runtime check", () => {
+  const pin = {
+    builds: { "darwin-x64": {}, "darwin-arm64": {}, "win32-x64": {} },
+  };
+  const ci = { CI: "true" };
+
+  function resources(files: string[]) {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-after-pack-"));
+    const runtime = path.join(dir, "plugin-runtime");
+    fs.mkdirSync(runtime, { recursive: true });
+    for (const name of files) fs.writeFileSync(path.join(runtime, name), "");
+    return dir;
+  }
+
+  it("stops a CI Mac App Store build that has no plugin runtime", () => {
+    const res = resources([]);
+    expect(() =>
+      checkPluginRuntime(
+        res,
+        { electronPlatformName: "mas", arch: 4 },
+        { env: ci, pin },
+      ),
+    ).toThrow(/plugin runtime is missing.*--platform darwin --arch x64,arm64/);
+  });
+
+  it("only warns on a local build", () => {
+    const res = resources(["node"]);
+    expect(
+      checkPluginRuntime(
+        res,
+        { electronPlatformName: "darwin", arch: 3 },
+        { env: {}, pin },
+      ),
+    ).toMatch(/termix-plugin-jail/);
+  });
+
+  it("passes when node and the sandbox helper are there", () => {
+    const res = resources(["node.exe", "termix-plugin-jail.exe"]);
+    expect(
+      checkPluginRuntime(
+        res,
+        { electronPlatformName: "win32", arch: 1 },
+        { env: ci, pin },
+      ),
+    ).toBeNull();
+  });
+
+  it("skips an arch with no pinned Node", () => {
+    const res = resources([]);
+    expect(
+      checkPluginRuntime(
+        res,
+        { electronPlatformName: "win32", arch: 0 },
+        { env: ci, pin },
+      ),
+    ).toBeNull();
+  });
 });

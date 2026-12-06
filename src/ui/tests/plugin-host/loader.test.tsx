@@ -298,6 +298,23 @@ describe("plugin loader", () => {
     expect(railIds()).not.toContain("paused-panel");
   });
 
+  it("fetches public plugin lists through the bypassed plugin API prefix", async () => {
+    await resetPluginLoader();
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response(JSON.stringify([])));
+
+    await startPluginRuntime({ guest: true });
+    expect(String(fetchSpy.mock.calls[0]?.[0])).toContain(
+      "/plugin-api/core/plugins/public",
+    );
+
+    await startPreLoginPlugins();
+    expect(String(fetchSpy.mock.calls[1]?.[0])).toContain(
+      "/plugin-api/core/plugins/public-manifest",
+    );
+  });
+
   it("keeps every plugin when the pre-login list lands after sign-in", async () => {
     modules.login = railPlugin("login");
     modules.alpha = railPlugin("alpha");

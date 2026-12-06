@@ -83,6 +83,24 @@ beforeEach(() => {
 
 describe("exportAllHosts", () => {
   it.each([
+    ["rdp", 3389, false],
+    ["rdp", 3389, true],
+    ["vnc", 5900, false],
+    ["vnc", 5900, true],
+  ])(
+    "preserves the separate SSH port for %s hosts (port: %s, share mode: %s)",
+    async (connectionType, port, shareMode) => {
+      state.hosts = [
+        { ...sshHost, connectionType, port, enableSsh: true, sshPort: 2222 },
+      ];
+      const result = JSON.parse(
+        JSON.stringify(await exportAllHosts("u1", shareMode)),
+      );
+      expect(result.hosts[0]).toMatchObject({ port, sshPort: 2222 });
+    },
+  );
+
+  it.each([
     ["ssh", false, false],
     ["ssh", false, true],
     ["rdp", true, false],

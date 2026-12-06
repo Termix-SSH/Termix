@@ -5,6 +5,10 @@
  * sends it with the user's login. Nothing else is reachable.
  */
 
+import type { WebSocketConnectionTarget } from "@/lib/connection-origin";
+import { isElectron } from "@/lib/electron";
+import { websocketAuthProtocols } from "@/lib/ws-auth";
+
 export interface CoreResponse {
   status: number;
   headers: Record<string, string>;
@@ -405,5 +409,36 @@ export function installFrameIframeAuth(
   return () => {
     if (srcDesc) Object.defineProperty(proto, "src", srcDesc);
     proto.setAttribute = origSetAttribute;
+  };
+}
+
+export interface FrameWsOptions {
+  pluginId: string;
+  /** Server root as the frame reaches it, like https://host/base. */
+  baseUrl: string;
+  /** Null on a guest page: the socket then goes without one. */
+  token: () => Promise<string | null>;
+  /** The same socket on the linked server, which only the shell knows. */
+  remote: (path: string) => Promise<WebSocketConnectionTarget | null>;
+}
+
+/**
+ * The frame's WebSocket URLs: the plugin's own sockets on the server the frame
+ * came from, or, on the desktop app for a host whose connection origin is
+ * "remote", the same socket on the linked server.
+ */
+export function createFrameWsUrl(options: FrameWsOptions) {
+  const root = options.baseUrl.replace(/^http/, "ws").replace(/\/+$/, "");
+  return async (
+    path: string,
+    socket?: { origin?: unknown },
+  ): Promise<WebSocketConnectionTarget | null> => {
+    if (socket?.origin === "remote" && isElectron()) {
+      return options.remote(path);
+    }
+    return {
+      url: `${root}/plugin-ws/${options.pluginId}${path.startsWith("/") ? path : `/${path}`}`,
+      protocols: websocketAuthProtocols(await options.token()),
+    };
   };
 }

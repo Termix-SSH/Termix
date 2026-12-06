@@ -113,7 +113,10 @@ export function SettingsFieldRow({
     <DefaultsOnly settingKey={defaultKey ?? ""}>
       <div className="flex flex-col gap-1.5 py-3 border-b border-border last:border-0 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-sm font-medium leading-snug">
+          <span
+            data-field-label={label(field.labelKey)}
+            className="text-sm font-medium leading-snug"
+          >
             {label(field.labelKey)}
           </span>
           {error && (

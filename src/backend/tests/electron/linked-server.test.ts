@@ -10,6 +10,11 @@ const linked = require("../../../../electron/linked-server.cjs") as {
     url: string,
     headers: Record<string, string>,
   ) => Record<string, string>;
+  ownLoginFor: (
+    method: string,
+    url: string,
+    headers: Record<string, string>,
+  ) => string | null;
   linkedRequestHeaders: (
     extra?: Record<string, string>,
   ) => Record<string, string>;
@@ -117,6 +122,79 @@ describe("linked server in Electron main", () => {
     expect(linked.answerLogin({ isProxy: true }, `${ORIGIN}/`)).toBeNull();
     expect(linked.answerLogin({}, "https://other.example/")).toBeNull();
   });
+
+  it("takes the session only from POST to the link's own frame token route", () => {
+    linked.setLinkedServer({
+      origin: ORIGIN,
+      serverUrl: `${ORIGIN}/current/`,
+    });
+    const url = `${ORIGIN}/current/plugins/frame-tokens`;
+    const bearer = { Authorization: "Bearer tok" };
+    expect(linked.ownLoginFor("POST", url, bearer)).toBe("tok");
+    expect(
+      linked.ownLoginFor("post", url, { authorization: "bearer tok" }),
+    ).toBe("tok");
+    // Every other request keeps the remembered cookie as before.
+    for (const method of ["GET", "PUT", "OPTIONS"]) {
+      expect(linked.ownLoginFor(method, url, bearer)).toBeNull();
+    }
+    for (const other of [
+      `${ORIGIN}/other/plugins/frame-tokens`,
+      `${ORIGIN}/plugins/frame-tokens`,
+      `${ORIGIN}/current/plugins/frame-tokens/x`,
+      `${ORIGIN}/current/host/status`,
+      "https://other.example/current/plugins/frame-tokens",
+    ]) {
+      expect(linked.ownLoginFor("POST", other, bearer)).toBeNull();
+    }
+    expect(linked.ownLoginFor("POST", url, {})).toBeNull();
+    expect(
+      linked.ownLoginFor("POST", url, { Authorization: "Basic abc" }),
+    ).toBeNull();
+    expect(
+      linked.ownLoginFor("POST", url, { Authorization: "Bearer a; jwt=b" }),
+    ).toBeNull();
+    linked.setLinkedServer({ origin: ORIGIN });
+    expect(
+      linked.ownLoginFor("POST", `${ORIGIN}/plugins/frame-tokens`, bearer),
+    ).toBe("tok");
+    linked.setLinkedServer(null);
+    expect(linked.ownLoginFor("POST", url, bearer)).toBeNull();
+  });
+
+  it.each([
+    [
+      "basic auth",
+      { basicAuth: { username: "gate", password: "pw" } },
+      `Basic ${Buffer.from("gate:pw").toString("base64")}`,
+    ],
+    [
+      "a custom Authorization header",
+      { headers: [{ name: "Authorization", value: "Bearer proxy-key" }] },
+      "Bearer proxy-key",
+    ],
+  ])(
+    "keeps the frame token request's own session when %s takes Authorization",
+    (_name, proxy, proxyAuthorization) => {
+      linked.setLinkedServer({ origin: ORIGIN, ...proxy });
+      const url = `${ORIGIN}/plugins/frame-tokens`;
+      const sent = { Authorization: "Bearer tok" };
+      // What main.cjs does: the request's own session goes in as the jwt
+      // cookie in place of a remembered login, then the proxy headers apply.
+      const own = linked.ownLoginFor("POST", url, sent);
+      expect(own).toBe("tok");
+      const headers = linked.applyLinkHeaders(url, {
+        ...sent,
+        Cookie: `jwt=${own}`,
+      });
+      const authorization = Object.entries(headers)
+        .filter(([name]) => name.toLowerCase() === "authorization")
+        .map(([, value]) => value);
+      expect(authorization).toEqual([proxyAuthorization]);
+      // Termix reads the first jwt cookie: the captured session.
+      expect(headers.Cookie).toMatch(/^jwt=tok(;|$)/);
+    },
+  );
 
   it("forgets everything on unlink", () => {
     linked.setLinkedServer({ origin: ORIGIN, token: "tok" });

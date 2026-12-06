@@ -297,7 +297,10 @@ export function resolveFrameAsset(
   requestPath: string,
 ): string | null {
   const rest = requestPath.slice(FRAME_ASSET_PREFIX.length) || "frame.html";
-  if (!FRAME_FILE.test(rest) || rest.split("/").includes("..")) return null;
+  // Dot-named parts are refused here, since the routes let send serve
+  // dotfile paths (the frame build may sit under a dot folder).
+  if (!FRAME_FILE.test(rest) || rest.split("/").some((p) => p.startsWith(".")))
+    return null;
   if (!rest.startsWith("fonts/")) {
     const file = path.resolve(frameDir, rest);
     return isInside(frameDir, file) && fileExists(file) ? file : null;
@@ -380,8 +383,11 @@ export function createPluginAssetsRouter(
       }
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       res.type(CONTENT_TYPES[path.extname(file)] ?? "application/octet-stream");
-      res.sendFile(file, (error) => {
+      // The Linux AppImage runs from /tmp/.mount_*, which send would refuse
+      // as a dotfile path. resolveFrameAsset already kept the file inside.
+      res.sendFile(file, { dotfiles: "allow" }, (error) => {
         if (error && !res.headersSent) {
+          res.setHeader("Cache-Control", "no-store");
           res.status(404).json({ error: "Not found" });
         }
       });
@@ -452,6 +458,7 @@ export function createPluginAssetsRouter(
       res.setHeader("X-Content-Type-Options", "nosniff");
 
       if (!file) {
+        res.setHeader("Cache-Control", "no-store");
         res.status(404).json({ error: "Not found" });
         return;
       }
@@ -482,6 +489,7 @@ export function createPluginAssetsRouter(
         try {
           res.send(readSourceMap(file));
         } catch {
+          res.setHeader("Cache-Control", "no-store");
           res.status(404).json({ error: "Not found" });
         }
         return;
@@ -490,6 +498,7 @@ export function createPluginAssetsRouter(
       // dotfile path. resolvePluginAsset already kept the file in the plugin.
       res.sendFile(file, { dotfiles: "allow" }, (error) => {
         if (error && !res.headersSent) {
+          res.setHeader("Cache-Control", "no-store");
           res.status(404).json({ error: "Not found" });
         }
       });

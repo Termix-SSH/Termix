@@ -303,6 +303,9 @@ vi.mock("../../../sync/client/device-plugins.js", () => devicePluginsMock);
 
 const pluginRoutes = (await import("../../../database/routes/plugins.js"))
   .default;
+const pluginCoreRoutes = (
+  await import("../../../database/routes/plugin-core-routes.js")
+).default;
 
 function makePlugin(overrides: Partial<PluginRow> = {}): PluginRow {
   return {
@@ -337,6 +340,7 @@ describe("plugins route", () => {
     const app = express();
     app.use(express.json());
     app.use("/plugins", pluginRoutes);
+    app.use("/plugin-api/core", pluginCoreRoutes);
 
     server = await new Promise<Server>((resolve) => {
       const created = app.listen(0, "127.0.0.1", () => resolve(created));
@@ -618,6 +622,23 @@ describe("plugins route", () => {
   });
 
   describe("GET /plugins/public", () => {
+    it("serves the guest list under the bypassed plugin API prefix", async () => {
+      state.plugins.set(
+        "guest-plugin",
+        makePlugin({
+          id: "guest-plugin",
+          manifestJson: JSON.stringify({ contributes: { guest: true } }),
+        }),
+      );
+
+      const res = await fetch(`${baseUrl}/plugin-api/core/plugins/public`);
+
+      expect(res.status).toBe(200);
+      expect(
+        (await res.json()).map((plugin: { id: string }) => plugin.id),
+      ).toEqual(["guest-plugin"]);
+    });
+
     it("lists only enabled plugins that opt into guest pages", async () => {
       state.plugins.set(
         "guest-plugin",
@@ -715,6 +736,28 @@ describe("plugins route", () => {
   });
 
   describe("GET /plugins/public-manifest", () => {
+    it("serves the login list under the bypassed plugin API prefix", async () => {
+      state.plugins.set(
+        "login-plugin",
+        makePlugin({
+          id: "login-plugin",
+          manifestJson: JSON.stringify({
+            contributes: { auth: { loginMethods: ["corp-sso"] } },
+          }),
+        }),
+      );
+      state.active = new Set(["login-plugin"]);
+
+      const res = await fetch(
+        `${baseUrl}/plugin-api/core/plugins/public-manifest`,
+      );
+
+      expect(res.status).toBe(200);
+      expect(
+        (await res.json()).map((plugin: { id: string }) => plugin.id),
+      ).toEqual(["login-plugin"]);
+    });
+
     it("lists only running plugins with login or second-factor UI, and nothing sensitive", async () => {
       state.plugins.set(
         "login-plugin",
