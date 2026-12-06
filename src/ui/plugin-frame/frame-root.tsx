@@ -186,16 +186,49 @@ export function FrameRoot({
   children,
   onSize,
   onDrawn,
+  onFieldLabels,
 }: {
   fit: FrameFit;
   component?: ComponentType<Record<string, unknown>>;
   children?: ReactNode;
   onSize?: (size: { width: number; height: number }) => void;
+  onFieldLabels?: (labels: string) => void;
   /** For overlays: whether anything with a size is on screen. */
   onDrawn?: (drawn: boolean) => void;
 }) {
   const themeId = useFrameState((state) => state.theme.themeId);
   const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = box.current;
+    if (!element || !onFieldLabels) return;
+    let last = "";
+    const report = () => {
+      const labels = Array.from(
+        element.querySelectorAll("[data-field-label], label"),
+      )
+        .map(
+          (node) =>
+            node.getAttribute("data-field-label") ?? node.textContent?.trim(),
+        )
+        .filter(Boolean)
+        .join(" ")
+        .slice(0, 32000);
+      if (labels === last) return;
+      last = labels;
+      onFieldLabels(labels);
+    };
+    const observer = new MutationObserver(report);
+    observer.observe(element, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["data-field-label"],
+    });
+    report();
+    return () => observer.disconnect();
+  }, [onFieldLabels]);
 
   useLayoutEffect(() => markFrameShown(), []);
 

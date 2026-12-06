@@ -71,6 +71,21 @@ function MaySuspend() {
 }
 
 describe("PluginFrameView", () => {
+  it("makes host section field labels searchable in the editor", () => {
+    const { container } = render(
+      <PluginFrameView
+        pluginId="fixture"
+        frameKey="hostSection:display"
+        fit="content"
+        props={{}}
+      />,
+    );
+    act(() =>
+      frames.options!.onEvent("fieldLabels", "Enable Drive Redirection"),
+    );
+    expect(container.textContent).toContain("Enable Drive Redirection");
+  });
+
   it("keeps a ready frame's connection when Suspense hides and shows it again", async () => {
     const view = (hostId: number) => (
       <Suspense fallback={<p>loading</p>}>

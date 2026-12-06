@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Searching host defaults finds field labels inside contributed sections
 - Toolbar buttons pick up their host settings when the host list loads or changes
 - Opening a tool on an existing host page selects the requested section
 - Checking plugin migrations is faster on SQL with many comments

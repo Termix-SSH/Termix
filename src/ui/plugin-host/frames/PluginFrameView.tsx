@@ -155,6 +155,7 @@ export function PluginFrameView({
   // Buttons and badges sit inside the owner's bar or row, so its color shows.
   const seeThrough =
     transparent || overlay || fit === "inline" || fit === "bar";
+  const [fieldLabels, setFieldLabels] = useState("");
   const [drawn, setDrawn] = useState(!overlay);
   const eventRef = useRef(onFrameEvent);
   eventRef.current = onFrameEvent;
@@ -281,6 +282,10 @@ ${src}`;
             coverRef.current = !!next;
             setCover(next);
           }
+          return;
+        }
+        if (name === "fieldLabels" && frameKey.startsWith("hostSection:")) {
+          if (typeof data === "string") setFieldLabels(data.slice(0, 32000));
           return;
         }
         if (name === "drawn") {
@@ -535,6 +540,7 @@ ${src}`;
   // the page from jumping while the frame is lifted out of it.
   return (
     <>
+      {fieldLabels && <span hidden>{fieldLabels}</span>}
       {empty && fallback}
       {coverRect && size && fit === "content" && (
         <div aria-hidden style={{ height: `${size.height}px` }} />

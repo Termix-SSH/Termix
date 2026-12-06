@@ -479,6 +479,9 @@ async function boot() {
         component: component as ComponentType<Record<string, unknown>>,
         onSize: (size: { width: number; height: number }) =>
           port.emit("size", size),
+        onFieldLabels: params.key?.startsWith("hostSection:")
+          ? (labels: string) => port.emit("fieldLabels", labels)
+          : undefined,
         onDrawn: params.drawn
           ? (drawn: boolean) => port.emit("drawn", { drawn })
           : undefined,
