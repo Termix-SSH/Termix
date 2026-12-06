@@ -261,6 +261,65 @@ describe("runSshConfigImport", () => {
     expect(result).toMatchObject({ success: 1, createdHostIds: [31] });
   });
 
+  it("stores ProxyJump as the id of the imported jump host", async () => {
+    mocks.create
+      .mockResolvedValueOnce({ id: 41 })
+      .mockResolvedValueOnce({ id: 42 });
+    const result = await runSshConfigImport("u1", {
+      content:
+        "Host inner\n  HostName 192.0.2.20\n  User bob\n  ProxyJump bastion\n" +
+        "Host bastion\n  HostName 192.0.2.10\n  User ops\n",
+    });
+    expect(result).toMatchObject({ success: 2, failed: 0 });
+    expect(mocks.create.mock.calls[0][1].jumpHosts).toBeNull();
+    expect(mocks.create.mock.calls[1][1].jumpHosts).toBe(
+      JSON.stringify([{ hostId: 41 }]),
+    );
+  });
+
+  it("resolves user@alias and :port hops and treats none as no jump", async () => {
+    mocks.create
+      .mockResolvedValueOnce({ id: 51 })
+      .mockResolvedValueOnce({ id: 52 })
+      .mockResolvedValueOnce({ id: 53 });
+    const result = await runSshConfigImport("u1", {
+      content:
+        "Host bastion\n  HostName 192.0.2.10\n  User ops\n" +
+        "Host inner\n  HostName 192.0.2.20\n  User bob\n  ProxyJump ops@bastion:2222\n" +
+        "Host direct\n  HostName 192.0.2.30\n  User bob\n  ProxyJump none\n",
+    });
+    expect(result).toMatchObject({ success: 3, failed: 0, errors: [] });
+    expect(mocks.create.mock.calls[1][1].jumpHosts).toBe(
+      JSON.stringify([{ hostId: 51 }]),
+    );
+    expect(mocks.create.mock.calls[2][1].jumpHosts).toBeNull();
+  });
+
+  it("imports a host whose ProxyJump is not in the file without a jump host", async () => {
+    mocks.create.mockResolvedValueOnce({ id: 61 });
+    const result = await runSshConfigImport("u1", {
+      content:
+        "Host inner\n  HostName 192.0.2.20\n  User bob\n  ProxyJump elsewhere\n",
+    });
+    expect(result).toMatchObject({ success: 1, failed: 0 });
+    expect(result.errors[0]).toMatch(/elsewhere/);
+    expect(mocks.create.mock.calls[0][1].jumpHosts).toBeNull();
+  });
+
+  it("imports a ProxyJump cycle without failing any host", async () => {
+    mocks.create
+      .mockResolvedValueOnce({ id: 71 })
+      .mockResolvedValueOnce({ id: 72 });
+    const result = await runSshConfigImport("u1", {
+      content:
+        "Host a\n  HostName 192.0.2.1\n  User u\n  ProxyJump b\n" +
+        "Host b\n  HostName 192.0.2.2\n  User u\n  ProxyJump a\n",
+    });
+    expect(result).toMatchObject({ success: 2, failed: 0 });
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toMatch(/cycle/);
+  });
+
   it("rejects empty content", async () => {
     await expect(
       runSshConfigImport("u1", { content: "  " }),
