@@ -499,7 +499,7 @@ export class PluginLoader {
     );
     await fs.promises.mkdir(staging, { recursive: true });
     try {
-      await tar.x({
+      await tar.extract({
         file,
         cwd: staging,
         strict: true,
@@ -1051,14 +1051,14 @@ export function isRealPathInside(root: string, target: string): boolean {
 
 /**
  * The first entry that would land outside the folder it is unpacked into,
- * or null. tar skips these on its own, but its stream keeps writing after
- * it rejects, so they are refused before anything is unpacked.
+ * or null. tar skips these on its own; they are refused before anything is
+ * unpacked so the whole archive fails.
  */
 export async function unsafeArchivePath(file: string): Promise<string | null> {
   let unsafe: string | null = null;
-  await tar.t({
+  await tar.list({
     file,
-    onReadEntry: (entry) => {
+    onEntry: (entry) => {
       const name = entry.path.replace(/\\/g, "/");
       if (
         !unsafe &&

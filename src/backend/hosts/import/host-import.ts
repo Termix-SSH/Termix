@@ -111,7 +111,8 @@ export function parseSSHConfig(content: string): SSHConfigHost[] {
     if (!match) continue;
 
     const key = match[1].toLowerCase();
-    const value = match[2];
+    // ssh_config allows any argument to be wrapped in double quotes.
+    const value = match[2].replace(/^"([^"]*)"$/, "$1");
 
     if (key === "host") {
       if (current && current.hostname) results.push(current);
@@ -128,7 +129,7 @@ export function parseSSHConfig(content: string): SSHConfigHost[] {
 
     switch (key) {
       case "hostname":
-        current.hostname = value.replace(/^"([^"]*)"$/, "$1");
+        current.hostname = value;
         break;
       case "user":
         current.user = value;
@@ -605,6 +606,12 @@ export async function runBulkImport(
       };
 
       if (effectiveConnectionType !== "ssh") {
+        if (
+          isValidPort(hostData.sshPort) &&
+          Number.isInteger(hostData.sshPort)
+        ) {
+          sshDataObj.sshPort = hostData.sshPort;
+        }
         sshDataObj.password = hostData.password || null;
         sshDataObj.authType = "password";
         sshDataObj.credentialId = null;
