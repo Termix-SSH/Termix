@@ -42,6 +42,9 @@ describe("GHSA-v72h-7vx3-qqgr setup sessions can't manage plugins", () => {
     ["POST", "/plugins/channel"],
     ["PUT", "/user-preferences/look/defaults"],
     ["PUT", "/user-preferences/look"],
+    ["POST", "/plugin-api/core/plugins/public"],
+    ["GET", "/plugin-api/core/plugins/public/extra"],
+    ["GET", "/plugin-api/core/plugins"],
   ])("refuses %s %s", (method, path) => {
     expect(refused(method, path)).toBe(true);
   });
