@@ -4,12 +4,14 @@ const server = vi.hoisted(() => ({
   entries: {} as Record<string, unknown>,
   get: vi.fn(),
   put: vi.fn(),
+  delete: vi.fn(),
 }));
 vi.mock("@/main-axios", () => ({
-  authApi: { get: server.get, put: server.put },
+  authApi: { get: server.get, put: server.put, delete: server.delete },
 }));
 
 import {
+  forgetSavedRegistrations,
   isPlainValue,
   readCachedPlugin,
   resetRegistrationCache,
@@ -30,6 +32,7 @@ server.get.mockImplementation(async () => ({
   data: { entries: server.entries },
 }));
 server.put.mockResolvedValue({ data: { saved: 1 } });
+server.delete.mockResolvedValue({ data: { removed: 1 } });
 
 afterEach(() => {
   resetRegistrationCache();
@@ -38,6 +41,7 @@ afterEach(() => {
   server.entries = {};
   server.get.mockClear();
   server.put.mockClear();
+  server.delete.mockClear();
 });
 
 describe("registration cache", () => {
@@ -115,6 +119,15 @@ describe("registration cache", () => {
     writeCachedPlugin("u:g1", "p", entry);
     await vi.advanceTimersByTimeAsync(3_100);
     expect(server.put).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets the saved copy here and on the server for a repair reset", async () => {
+    vi.stubGlobal("indexedDB", undefined);
+    writeCachedPlugin("u:g", "p", entry);
+    await expect(readCachedPlugin("u:g", "p", "v1")).resolves.toEqual(entry);
+    await forgetSavedRegistrations();
+    expect(server.delete).toHaveBeenCalledWith("/plugins/frame-registrations");
+    await expect(readCachedPlugin("u:g", "p", "v1")).resolves.toBeNull();
   });
 
   it("keeps only plain JSON values", () => {

@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   saves: 0,
   apiKey: false,
   installed: new Set(["notes", "docker"]),
+  deleted: [] as string[],
 }));
 
 vi.mock("../../../utils/logger.js", () => ({
@@ -46,6 +47,12 @@ vi.mock("../../../database/repositories/factory.js", () => ({
         state.rows.push({ client, ...entry });
       }
     },
+    deleteByUserId: async (userId: string) => {
+      state.deleted.push(userId);
+      const before = state.rows.length;
+      state.rows = [];
+      return before;
+    },
   }),
 }));
 vi.mock("../../../plugins/index.js", () => ({
@@ -72,6 +79,7 @@ beforeEach(() => {
   state.saves = 0;
   state.apiKey = false;
   state.installed = new Set(["notes", "docker"]);
+  state.deleted = [];
 });
 
 describe("frame registrations", () => {
@@ -149,5 +157,19 @@ describe("frame registrations", () => {
       .put("/plugins/frame-registrations")
       .send({ client: "web", entries: {} })
       .expect(401);
+  });
+  it("forgets the signed in user's copy", async () => {
+    state.rows = [{ pluginId: "notes", client: "web", data: "{}" }];
+    const res = await request(app).delete("/plugins/frame-registrations");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ removed: 1 });
+    expect(state.deleted).toEqual(["user-1"]);
+  });
+
+  it("refuses to forget with an API key", async () => {
+    state.apiKey = true;
+    const res = await request(app).delete("/plugins/frame-registrations");
+    expect(res.status).toBe(401);
+    expect(state.deleted).toEqual([]);
   });
 });

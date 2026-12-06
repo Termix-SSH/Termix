@@ -16,6 +16,7 @@
 - Docker: plugin data keeps its owner when the container restarts, so plugins can read their own files again
 - Behind a login proxy, the plugin list for the sign in screen, guest pages and the diagnostics check now loads through /plugin-api/
 - Plugin apps, tabs and host actions with an icon the layout can't draw show the plugin icon instead of crashing the layout
+- Saved plugin registrations are cleared when a plugin is turned off, updated, uninstalled or restored, and when you reset the look
 
 ## 26.12.0
 

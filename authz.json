@@ -624,6 +624,15 @@
         "key-ops-run": "refuse"
       }
     },
+    "DELETE /plugins/frame-registrations": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Each person clears only their own copy, from the layout repair view; API keys are refused since frames belong to a signed in page.",
+      "expect": {
+        "key-ops-read": "refuse",
+        "key-ops-run": "refuse"
+      }
+    },
     "POST /plugins/frame-tokens": {
       "access": "user",
       "body": {

@@ -357,6 +357,15 @@ export function clearRegistrationCache(): void {
   void run("readwrite", (store) => store.clear());
 }
 
+/**
+ * The layout repair view's reset: this user's saved registrations go, here
+ * and on the server, so the next boot learns them from the plugins again.
+ */
+export async function forgetSavedRegistrations(): Promise<void> {
+  clearRegistrationCache();
+  await authApi.delete("/plugins/frame-registrations");
+}
+
 /** Test seam. */
 export function resetRegistrationCache(): void {
   for (const timer of writes.values()) clearTimeout(timer);

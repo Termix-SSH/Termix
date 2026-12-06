@@ -146,4 +146,34 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * @openapi
+ * /plugins/frame-registrations:
+ *   delete:
+ *     summary: Forget what the current user's framed plugins registered
+ *     description: Drops the saved copy for every client kind, so the next boot starts each plugin's frame to learn its registrations again. The layout repair view calls it when the look is reset.
+ *     tags:
+ *       - Plugins
+ *     responses:
+ *       200:
+ *         description: How many entries were removed.
+ *       401:
+ *         description: Not signed in with a session.
+ */
+router.delete("/", authenticateJWT, async (req: Request, res: Response) => {
+  const userId = sessionUser(req, res);
+  if (!userId) return;
+  try {
+    const removed =
+      await createCurrentFrameRegistrationRepository().deleteByUserId(userId);
+    res.json({ removed });
+  } catch (error) {
+    databaseLogger.error("Failed to clear frame registrations", error, {
+      operation: "delete_frame_registrations",
+      userId,
+    });
+    res.status(500).json({ error: "Failed to clear frame registrations" });
+  }
+});
+
 export default router;
