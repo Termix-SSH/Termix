@@ -29,7 +29,7 @@ import { HostTabEmbed } from "@/shell/HostTabEmbed";
 import { getTabType } from "@/shell/tab-registry";
 import { hostActionsFor, listHostActions } from "@/sidebar/host-contributions";
 
-import { getSharedState, hostsFor } from "./frame-state";
+import { getSharedState, hostsFor, onSharedStateChange } from "./frame-state";
 import { frameRowContext } from "./data-rows";
 import { mayPlaceForeign, type ForeignKind } from "./foreign-policy";
 import {
@@ -150,10 +150,9 @@ function validId(value: unknown): value is string {
 function scopedHost(
   hostId: unknown,
   pluginId: string,
+  hosts = getSharedState().shellHosts,
 ): Record<string, unknown> | undefined {
-  const host = getSharedState().shellHosts.find(
-    (entry) => String(entry.id) === String(hostId),
-  );
+  const host = hosts.find((entry) => String(entry.id) === String(hostId));
   return host ? hostsFor(pluginId, [host])[0] : undefined;
 }
 
@@ -166,6 +165,7 @@ const HOST_PROPS = ["host", "sshHost", "hostConfig"];
 export function scopeHostProps(
   props: Record<string, unknown>,
   providerId: string,
+  hosts = getSharedState().shellHosts,
 ): Record<string, unknown> {
   const out = { ...props };
   for (const name of HOST_PROPS) {
@@ -173,7 +173,7 @@ export function scopeHostProps(
     if (!value || typeof value !== "object") continue;
     const id = (value as { id?: unknown }).id;
     if (id === undefined) continue;
-    const host = scopedHost(id, providerId);
+    const host = scopedHost(id, providerId, hosts);
     if (host) out[name] = host;
     else delete out[name];
   }
@@ -899,10 +899,14 @@ function PartViewBox({
     };
   }, [consumer, view]);
 
+  const hosts = useSyncExternalStore(
+    onSharedStateChange,
+    () => getSharedState().shellHosts,
+  );
   // view.props is replaced, never changed in place.
   const props = useMemo(
-    () => (item ? scopeHostProps(view.props, item.pluginId) : {}),
-    [item, view.props],
+    () => (item ? scopeHostProps(view.props, item.pluginId, hosts) : {}),
+    [item, view.props, hosts],
   );
 
   if (!item) return null;

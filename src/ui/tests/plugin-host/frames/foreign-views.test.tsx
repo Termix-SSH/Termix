@@ -465,6 +465,32 @@ describe("foreign views in the shell", () => {
     expect(layerViews()).toHaveLength(0);
   });
 
+  it("refreshes the provider's host when settings load after the view", async () => {
+    setSharedState({ shellHosts: [] });
+    await mountCard({ host: { id: 9, pluginSettings: {} } });
+    act(() =>
+      setSharedState({
+        shellHosts: [
+          {
+            id: 9,
+            pluginSettings: {
+              cron: { enabled: true },
+              other: { hidden: true },
+            },
+          },
+        ],
+      }),
+    );
+    await flush();
+    expect(seen.at(-1)?.host).toMatchObject({
+      pluginSettings: { cron: { enabled: true } },
+    });
+    expect(
+      (seen.at(-1)?.host as { pluginSettings: object }).pluginSettings,
+    ).not.toHaveProperty("other");
+    setSharedState({ shellHosts: [] });
+  });
+
   it("gives the provider the shell's host as the provider sees it", async () => {
     setSharedState({
       shellHosts: [
