@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Opening a tool on an existing host page selects the requested section
 - Checking plugin migrations is faster on SQL with many comments
 - Phone keyboards no longer start the username on the sign in, register and password reset screens with a capital letter
 - Desktop app linked to a server: a terminal that connects through the server reconnects when that connection drops, instead of going silent with no message

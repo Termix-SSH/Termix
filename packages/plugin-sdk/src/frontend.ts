@@ -537,6 +537,8 @@ export interface TabOptions {
   persistent?: boolean;
   /** One tab of this type at a time, keyed by type. */
   singleton?: boolean;
+  /** Reopening a tab for this host delivers the new data to its existing view. */
+  reuseByHost?: boolean;
   /** A live session: asks before closing and can be refreshed. */
   session?: boolean;
   /** Restorable without a host. */

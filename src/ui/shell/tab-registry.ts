@@ -71,6 +71,8 @@ export interface TabTypeDef {
   noHostMessageKey?: string;
   persistent?: boolean;
   singleton?: boolean;
+  /** Reopening a tab for this host delivers the new data to its existing view. */
+  reuseByHost?: boolean;
   session?: boolean;
   hostless?: boolean;
   restore?: (host: Host) => boolean;

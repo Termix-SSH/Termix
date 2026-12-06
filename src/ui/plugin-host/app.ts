@@ -351,6 +351,7 @@ export function createPluginApp(
             : undefined,
           persistent: options.persistent,
           singleton: options.singleton,
+          reuseByHost: options.reuseByHost,
           session: options.session,
           hostless: options.hostless,
           restore: options.restore as never,
