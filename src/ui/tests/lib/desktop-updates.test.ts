@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { updateToastFor, type DesktopUpdateState } from "@/lib/desktop-updates";
+import {
+  downloadProgressParts,
+  showsDownloadProgress,
+  updateToastFor,
+  type DesktopUpdateState,
+} from "@/lib/desktop-updates";
 
 function state(patch: Partial<DesktopUpdateState>): DesktopUpdateState {
   return {
@@ -44,5 +49,39 @@ describe("updateToastFor", () => {
       updateToastFor(state({ mode: "never", status: "downloaded" })),
     ).toBeNull();
     expect(updateToastFor(null)).toBeNull();
+  });
+});
+
+describe("download progress", () => {
+  it("shows progress only for downloads the user started", () => {
+    expect(showsDownloadProgress(state({ status: "downloading" }))).toBe(true);
+    expect(
+      showsDownloadProgress(
+        state({ status: "downloading", mode: "automatic" }),
+      ),
+    ).toBe(false);
+    expect(showsDownloadProgress(state({}))).toBe(false);
+    expect(showsDownloadProgress(null)).toBe(false);
+  });
+
+  it("formats percent, size and speed", () => {
+    expect(
+      downloadProgressParts(
+        state({
+          status: "downloading",
+          progress: 99.6,
+          transferred: 1536,
+          total: 2_147_483_648,
+          bytesPerSecond: 512,
+        }),
+      ),
+    ).toEqual({
+      percent: 100,
+      size: { done: "1.5 KB", total: "2.0 GB" },
+      speed: null,
+    });
+    expect(
+      downloadProgressParts(state({ progress: null, bytesPerSecond: 0 })),
+    ).toEqual({ percent: 0, size: null, speed: null });
   });
 });

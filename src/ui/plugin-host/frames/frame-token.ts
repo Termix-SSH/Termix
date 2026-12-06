@@ -100,24 +100,57 @@ function tokenLogin(token: string): string | null {
 /** How long the linked server may take to issue a frame's token. */
 export const REMOTE_TOKEN_TIMEOUT_MS = 30_000;
 
+interface RemoteToken {
+  serverUrl: string;
+  token: string;
+  expiresAt: number;
+  /** The linked login the token was issued to. */
+  login: string;
+}
+
+const remoteTokens = new Map<string, RemoteToken>();
+
 /**
- * A frame's socket on the server this desktop is linked to, for a host whose
- * connection origin is "remote". It carries a short token that server issued
- * for this plugin, never the desktop's own session there. Null when this
- * desktop is not linked or the server has no token for the plugin.
+ * remoteFrameToken, kept while the link and its login stay the same and the
+ * token has time left. fresh asks again, after the server refused one.
  */
-export async function remoteFrameSocket(
+export async function cachedRemoteFrameToken(
   pluginId: string,
-  path: string,
-): Promise<WebSocketConnectionTarget | null> {
+  fresh = false,
+): Promise<RemoteToken | null> {
+  const current = remoteTokens.get(pluginId);
+  if (current && !fresh) {
+    const linked = await getLinkedSession();
+    if (
+      linked &&
+      linked.serverUrl === current.serverUrl &&
+      tokenLogin(linked.token) === current.login &&
+      current.expiresAt - Date.now() > RENEW_BEFORE_MS
+    ) {
+      return current;
+    }
+  }
+  remoteTokens.delete(pluginId);
+  const next = await remoteFrameToken(pluginId);
+  if (next) remoteTokens.set(pluginId, next);
+  return next;
+}
+
+/**
+ * A short token the server this desktop is linked to issued for one plugin,
+ * never the desktop's own session there. Null when this desktop is not
+ * linked, the server has no token for the plugin, or it took too long.
+ */
+export async function remoteFrameToken(
+  pluginId: string,
+): Promise<RemoteToken | null> {
   if (!isElectron()) return null;
   // One read of the link for both the URL and the token, so a link that
   // changes meanwhile can't pair one server's URL with another's token.
   const linked = await getLinkedSession();
   if (!linked) return null;
-  const route = `/plugin-ws/${pluginId}${path.startsWith("/") ? path : `/${path}`}`;
   // A server that stalls, before answering or while sending the body, must
-  // not keep the terminal waiting: the same limit as other remote requests.
+  // not keep the frame waiting: the same limit as other remote requests.
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REMOTE_TOKEN_TIMEOUT_MS);
   const stalled = new Promise<never>((_, reject) => {
@@ -153,8 +186,10 @@ export async function remoteFrameSocket(
     const login = tokenLogin(linked.token);
     if (!login || tokenLogin(token.value) !== login) return null;
     return {
-      url: `${linked.serverUrl.replace(/^http/, "ws")}${route}`,
-      protocols: websocketAuthProtocols(token.value),
+      serverUrl: linked.serverUrl,
+      token: token.value,
+      expiresAt: token.expiresAt,
+      login,
     };
   } catch {
     return null;
@@ -163,8 +198,30 @@ export async function remoteFrameSocket(
   }
 }
 
+/**
+ * A frame's socket on the server this desktop is linked to, for a host whose
+ * connection origin is "remote". Null when there is no token for it.
+ */
+export async function remoteFrameSocket(
+  pluginId: string,
+  path: string,
+): Promise<WebSocketConnectionTarget | null> {
+  const remote = await remoteFrameToken(pluginId);
+  if (!remote) return null;
+  const route = `/plugin-ws/${pluginId}${path.startsWith("/") ? path : `/${path}`}`;
+  return {
+    url: `${remote.serverUrl.replace(/^http/, "ws")}${route}`,
+    protocols: websocketAuthProtocols(remote.token),
+  };
+}
+
 /** Forgets a plugin's token, on disable and logout. */
 export function dropFrameToken(pluginId?: string): void {
-  if (pluginId) tokens.delete(pluginId);
-  else tokens.clear();
+  if (pluginId) {
+    tokens.delete(pluginId);
+    remoteTokens.delete(pluginId);
+  } else {
+    tokens.clear();
+    remoteTokens.clear();
+  }
 }

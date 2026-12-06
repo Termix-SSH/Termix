@@ -33,6 +33,11 @@ const h = vi.hoisted(() => ({
   revoked: [] as number[],
   protocolWrites: [] as Array<{ hostId: number; protocols: string[] }>,
   folderCalls: [] as Array<unknown[]>,
+  parentLinks: [] as Array<{
+    id: number;
+    parentHostId: number | null;
+    userId: string;
+  }>,
   folderEmpty: true,
   roles: [] as Array<{
     id: number;
@@ -84,6 +89,10 @@ vi.mock("../../database/repositories/factory.js", () => ({
     listHostRowsForAccessList: async () => h.sharedRows,
     findHostOwnerId: async () => h.ownerId,
     findHostById: async () => h.hostById,
+    listOwnHostParentLinks: async (userId: string) =>
+      h.parentLinks
+        .filter((link) => link.userId === userId)
+        .map(({ id, parentHostId }) => ({ id, parentHostId })),
   }),
   createCurrentRoleRepository: () => ({
     listUserRoleIds: async () => [],
@@ -290,6 +299,7 @@ beforeEach(() => {
   h.existingAccess = [];
   h.revoked = [];
   h.protocolWrites = [];
+  h.parentLinks = [];
   clearHostLocks();
 });
 
@@ -631,6 +641,123 @@ describe("ctx.hosts", () => {
       audit: vi.fn(async () => {}),
     });
     expect(await hosts.listOwned()).toMatchObject([{ id: 1, name: "own" }]);
+  });
+});
+
+describe("ctx.hosts parentHostId", () => {
+  const writer = (audit = vi.fn(async () => {})) =>
+    createPluginHosts({ manifest: manifest(["hosts:write"]), audit });
+  const guest = {
+    name: "guest",
+    ip: "10.0.0.9",
+    port: 22,
+    username: "root",
+    authType: "password",
+  };
+
+  beforeEach(() => {
+    h.granted = new Set(["hosts:write"]);
+    h.updateResult = { id: 5, name: "guest" };
+    // 7 > 6 > 5 for user-1, and 8 belongs to someone else.
+    h.parentLinks = [
+      { id: 5, parentHostId: null, userId: "user-1" },
+      { id: 6, parentHostId: 5, userId: "user-1" },
+      { id: 7, parentHostId: 6, userId: "user-1" },
+      { id: 8, parentHostId: null, userId: "user-2" },
+      { id: 9, parentHostId: null, userId: "user-1" },
+    ];
+  });
+
+  it("creates a host under an owned parent and takes it out of its folder", async () => {
+    const created = await writer().create({
+      ...guest,
+      folder: "Proxmox",
+      parentHostId: 9,
+    });
+    expect(h.created[0]).toMatchObject({ parentHostId: 9, folder: null });
+    expect(created).toMatchObject({ parentHostId: 9, folder: null });
+  });
+
+  it("refuses a parent the acting user does not own and audits it", async () => {
+    const audit = vi.fn(async () => {});
+    await expect(
+      writer(audit).create({ ...guest, parentHostId: 8 }),
+    ).rejects.toThrow(/Parent host not found/);
+    await expect(writer(audit).update(5, { parentHostId: 8 })).rejects.toThrow(
+      /Parent host not found/,
+    );
+    await expect(
+      writer(audit).create({ ...guest, parentHostId: 404 }),
+    ).rejects.toThrow(/Parent host not found/);
+    expect(h.created).toHaveLength(0);
+    expect(h.updates).toHaveLength(0);
+    expect(audit).toHaveBeenCalledWith("hosts_create", "guest", {
+      success: false,
+      errorMessage: "Parent host not found",
+    });
+    expect(audit).toHaveBeenCalledWith("hosts_update", "host 5", {
+      success: false,
+      errorMessage: "Parent host not found",
+    });
+  });
+
+  it("refuses the host itself as its parent", async () => {
+    await expect(writer().update(5, { parentHostId: 5 })).rejects.toThrow(
+      /its own parent/,
+    );
+    expect(h.updates).toHaveLength(0);
+  });
+
+  it("refuses a child of the host as its parent", async () => {
+    await expect(writer().update(5, { parentHostId: 7 })).rejects.toThrow(
+      /descendant/,
+    );
+    await expect(writer().update(6, { parentHostId: 7 })).rejects.toThrow(
+      /descendant/,
+    );
+    expect(h.updates).toHaveLength(0);
+  });
+
+  it("moves a host under another parent", async () => {
+    await writer().update(7, { parentHostId: 9 });
+    expect(h.updates).toEqual([
+      {
+        userId: "user-1",
+        hostId: 7,
+        patch: { parentHostId: 9, folder: null },
+      },
+    ]);
+  });
+
+  it("clears the parent with null and keeps a folder sent with it", async () => {
+    await writer().update(7, { parentHostId: null, folder: "Lab" });
+    expect(h.updates[0]?.patch).toEqual({ parentHostId: null, folder: "Lab" });
+  });
+
+  it("leaves the parent alone when only a folder is written", async () => {
+    await writer().update(7, { folder: "Lab" });
+    expect(h.updates[0]?.patch).toEqual({ folder: "Lab" });
+  });
+
+  it("refuses a parent that is not a host id", async () => {
+    for (const parentHostId of ["9", 1.5, 0, -3, true]) {
+      await expect(
+        writer().update(7, { parentHostId: parentHostId as never }),
+      ).rejects.toThrow(/parentHostId must be a host id or null/);
+    }
+    expect(h.updates).toHaveLength(0);
+  });
+
+  it("still refuses a host another plugin locks", async () => {
+    provideHostLocks("hosts-file", "Hosts File", {
+      isLocked: (hostId: number) => hostId === 7,
+      note: () => "From hosts.yaml",
+      allowManualCreate: () => true,
+    });
+    await expect(writer().update(7, { parentHostId: 9 })).rejects.toThrow(
+      /managed by Hosts File/,
+    );
+    expect(h.updates).toHaveLength(0);
   });
 });
 

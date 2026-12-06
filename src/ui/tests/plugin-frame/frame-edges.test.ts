@@ -67,4 +67,24 @@ describe("view edges", () => {
     expect(inside.defaultPrevented).toBe(false);
     expect(send).not.toHaveBeenCalled();
   });
+
+  it("leaves Tab to a control that uses it, like a terminal (Plugin-SSH-Terminal#119)", () => {
+    document.body.innerHTML = "<textarea id='term'></textarea>";
+    const term = document.getElementById("term")!;
+    term.addEventListener("keydown", (event) => {
+      event.preventDefault();
+    });
+    const send = vi.fn();
+    watchEdges(send);
+    term.focus();
+    term.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Tab",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    expect(document.activeElement).toBe(term);
+    expect(send).not.toHaveBeenCalled();
+  });
 });
