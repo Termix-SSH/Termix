@@ -1,6 +1,7 @@
-import { and, eq, inArray, like, or } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { folderAccess, roles, users } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
+import { likePrefix } from "./like-prefix.js";
 import { insertReturning } from "./returning.js";
 
 export type FolderAccessRecord = typeof folderAccess.$inferSelect;
@@ -167,7 +168,7 @@ export class FolderAccessRepository {
           eq(folderAccess.ownerUserId, ownerUserId),
           or(
             eq(folderAccess.folder, oldName),
-            like(folderAccess.folder, `${prefix}%`),
+            likePrefix(folderAccess.folder, prefix),
           ),
         ),
       );
