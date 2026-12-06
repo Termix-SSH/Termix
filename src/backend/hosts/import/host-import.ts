@@ -742,12 +742,69 @@ export async function runSshConfigImport(
     authType: h.identityFile ? "key" : undefined,
     connectionType: "ssh",
     enableSsh: true,
-    ...(h.proxyJump
-      ? {
-          jumpHosts: [{ host: h.proxyJump, port: 22 }],
-        }
-      : {}),
   }));
+
+  // ProxyJump names other Host aliases of the same file. Jump hosts are stored
+  // as host ids, so each hop is resolved to the host it creates, and the jump
+  // hosts are imported before the hosts behind them.
+  const aliasIndex = new Map<string, number>();
+  const hostNameIndex = new Map<string, number>();
+  parsed.forEach((h, idx) => {
+    for (const alias of h.name.split(/\s+/)) {
+      if (alias && !aliasIndex.has(alias)) aliasIndex.set(alias, idx);
+    }
+    if (h.hostname && !hostNameIndex.has(h.hostname)) {
+      hostNameIndex.set(h.hostname, idx);
+    }
+  });
+  // A ProxyJump hop is [user@]host[:port]; only the host part names a Host.
+  const hopTarget = (token: string): number | undefined => {
+    let host = token.slice(token.lastIndexOf("@") + 1);
+    if (host.indexOf(":") === host.lastIndexOf(":")) {
+      host = host.replace(/:\d+$/, "");
+    }
+    return aliasIndex.get(host) ?? hostNameIndex.get(host);
+  };
+  const hopsOf = (idx: number): number[] | string => {
+    const raw = parsed[idx].proxyJump;
+    if (!raw || raw.trim().toLowerCase() === "none") return [];
+    const hops: number[] = [];
+    for (const part of raw.split(",")) {
+      const token = part.trim();
+      const hop = hopTarget(token);
+      if (hop === undefined || hop === idx) {
+        return `ProxyJump "${token}" is not another Host in this file; imported without a jump host`;
+      }
+      hops.push(hop);
+    }
+    return hops;
+  };
+  const order: number[] = [];
+  const visitState = new Map<number, "visiting" | "done">();
+  const hopErrors = new Map<number, string>();
+  const visitHost = (idx: number, from?: number) => {
+    if (visitState.get(idx) === "done") return;
+    if (visitState.get(idx) === "visiting") {
+      // The hop closes a cycle: drop the jump on the host that references it,
+      // so the hop is still imported first and nothing fails.
+      hopErrors.set(
+        from ?? idx,
+        "ProxyJump cycle in this file; imported without a jump host",
+      );
+      return;
+    }
+    visitState.set(idx, "visiting");
+    const hops = hopsOf(idx);
+    if (typeof hops === "string") {
+      hopErrors.set(idx, hops);
+    } else {
+      for (const hop of hops) visitHost(hop, idx);
+    }
+    visitState.set(idx, "done");
+    order.push(idx);
+  };
+  parsed.forEach((_, idx) => visitHost(idx));
+  const importedIds = new Map<number, number>();
 
   const results: ImportResults = {
     success: 0,
@@ -774,7 +831,7 @@ export async function runSshConfigImport(
 
   const writtenHostIds: number[] = [];
   const createdHostIds: number[] = [];
-  for (let i = 0; i < hostsToImport.length; i++) {
+  for (const i of order) {
     const hostData = normalizeImportedHost(
       hostsToImport[i] as Record<string, unknown>,
     );
@@ -788,9 +845,23 @@ export async function runSshConfigImport(
         continue;
       }
 
+      const hopError = hopErrors.get(i);
+      if (hopError) {
+        results.errors.push(`Host "${parsed[i].name}": ${hopError}`);
+      }
+      const jumpHosts: Array<{ hostId: number }> = [];
+      for (const hop of hopError ? [] : (hopsOf(i) as number[])) {
+        const hostId = importedIds.get(hop);
+        if (hostId === undefined) {
+          throw new Error(`Jump host "${parsed[hop].name}" failed to import`);
+        }
+        jumpHosts.push({ hostId });
+      }
+
       const lookupKey = `${hostData.ip}:${hostData.port}:${hostData.username}`;
       const existing = existingHostMap?.get(lookupKey);
       if (existing && !overwrite) {
+        importedIds.set(i, existing.id);
         results.skipped++;
         continue;
       }
@@ -818,9 +889,7 @@ export async function runSshConfigImport(
         credentialId: null,
         pin: false,
         sudoPassword: null,
-        jumpHosts: hostData.jumpHosts
-          ? JSON.stringify(hostData.jumpHosts)
-          : null,
+        jumpHosts: jumpHosts.length ? JSON.stringify(jumpHosts) : null,
         statusCheckEnabled: true,
         statusCheckInterval: null,
         sshOptions: null,
@@ -852,6 +921,7 @@ export async function runSshConfigImport(
           sshDataObj,
         );
         writtenHostIds.push(existing.id);
+        importedIds.set(i, existing.id);
         results.updated++;
       } else {
         sshDataObj.createdAt = new Date().toISOString();
@@ -861,6 +931,7 @@ export async function runSshConfigImport(
         );
         writtenHostIds.push(saved.id);
         createdHostIds.push(saved.id);
+        importedIds.set(i, saved.id);
         results.success++;
       }
     } catch (error) {
