@@ -26,6 +26,8 @@ import {
   writeAdopted,
 } from "./adopt.js";
 import { signalProcess, type Owner } from "./signal.js";
+import { createOomTracker, exitCodeFor, stopMessage } from "./exit.js";
+import { readMemoryLimit } from "../memory.js";
 
 const SANDBOX_MESSAGE = "tmx-sandbox";
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -109,6 +111,10 @@ function coreOwner(): Owner {
 function forceKill(child: ChildProcess | undefined): void {
   if (child) signalProcess(child, "SIGKILL", owners.get(child) ?? coreOwner());
 }
+
+/** Plugin processes core asked to stop, so their SIGKILL isn't the kernel's. */
+const killedOnRequest = new WeakSet<ChildProcess>();
+const oom = createOomTracker();
 
 function reply(core: ChildProcess, message: Record<string, unknown>): void {
   if (!core.connected) return;
@@ -254,6 +260,9 @@ function startPlugin(
   child.once("exit", (code, signal) => {
     children.delete(id);
     owners.delete(child);
+    if (signal === "SIGKILL" && !killedOnRequest.has(child)) {
+      oom.pluginKilled();
+    }
     reply(core, { op: "exit", id, code, signal });
   });
 }
@@ -313,9 +322,12 @@ function main(): void {
       case "msg":
         sendToPlugin(children.get(id), message.m);
         return;
-      case "kill":
-        forceKill(children.get(id));
+      case "kill": {
+        const child = children.get(id);
+        if (child) killedOnRequest.add(child);
+        forceKill(child);
         return;
+      }
     }
   });
   for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const) {
@@ -324,7 +336,14 @@ function main(): void {
   core.on("error", (error) => log(`core channel: ${error.message}`));
   core.once("exit", (code, signal) => {
     for (const child of children.values()) forceKill(child);
-    process.exit(code ?? (signal ? 128 + 15 : 1));
+    const limit = readMemoryLimit();
+    const message = stopMessage(
+      signal,
+      oom.coreRanOutOfMemory(),
+      limit.source === "container" ? limit.mb : null,
+    );
+    if (message) log(message);
+    process.exit(exitCodeFor(code, signal));
   });
 }
 
