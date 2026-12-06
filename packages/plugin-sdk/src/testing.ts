@@ -604,6 +604,8 @@ function applyHostInput(
   if (tags !== undefined) {
     next.tags = Array.isArray(tags) ? tags.join(",") : tags;
   }
+  // A parent host takes the host out of its folder.
+  if (typeof input.parentHostId === "number") next.folder = null;
   if (next.jumpHosts === null) next.jumpHosts = [];
   if (next.sshOptions === null) next.sshOptions = {};
   return next;
@@ -759,6 +761,39 @@ export function createFakeContext(
     (options.hosts ?? []).map((h) => [h.id, h]),
   );
   const hostRecordsById = new Map<number, PluginHostRecord>();
+  // The parent checks core makes: an owned host, not the host itself and
+  // not one of its children.
+  const checkHostParent = (
+    hostId: number | null,
+    parentHostId: number | null | undefined,
+  ): void => {
+    if (parentHostId === undefined || parentHostId === null) return;
+    if (!Number.isInteger(parentHostId) || parentHostId <= 0) {
+      throw new Error("parentHostId must be a host id or null");
+    }
+    if (parentHostId === hostId) {
+      throw new Error("A host cannot be its own parent");
+    }
+    const parent = hostRecordsById.get(parentHostId);
+    if (
+      parent
+        ? parent.userId !== (actor ?? "unknown")
+        : !hostsById.has(parentHostId)
+    ) {
+      throw new Error("Parent host not found");
+    }
+    const seen = new Set<number>();
+    let current: number | null = parentHostId;
+    while (current !== null && !seen.has(current)) {
+      if (current === hostId) {
+        throw new Error(
+          "That host is a descendant of this host, and cannot be its parent",
+        );
+      }
+      seen.add(current);
+      current = hostRecordsById.get(current)?.parentHostId ?? null;
+    }
+  };
   let nextHostId = Math.max(0, ...(options.hosts ?? []).map((h) => h.id)) + 1;
   const services = new Map<string, object>(
     Object.entries(options.services ?? {}),
@@ -1170,6 +1205,7 @@ export function createFakeContext(
         host: PluginHostCreateInput,
       ): Promise<PluginHostRecord> => {
         checkHostInput(host);
+        checkHostParent(null, host.parentHostId);
         const id = nextHostId++;
         const record = applyHostInput(
           emptyHostRecord(id, actor ?? "unknown"),
@@ -1183,6 +1219,7 @@ export function createFakeContext(
         patch: PluginHostUpdateInput,
       ): Promise<PluginHostRecord | null> => {
         checkHostInput(patch);
+        checkHostParent(hostId, patch.parentHostId);
         const existing = hostRecordsById.get(hostId);
         if (!existing) return null;
         const updated = applyHostInput(existing, patch);

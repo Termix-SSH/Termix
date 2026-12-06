@@ -1268,7 +1268,16 @@ export interface PluginHostCreateInput {
   connectionType?: string;
   /** Comma-separated or a list. */
   tags?: string | string[] | null;
+  /** A folder alone leaves a parent host as it is. */
   folder?: string | null;
+  /**
+   * Nests the host under another host the acting user owns, the way the
+   * host editor does. A parent takes the host out of its folder; null takes
+   * it out of its parent (send a folder with it to place it there). The host
+   * itself, one of its children or a host the user does not own is refused.
+   * Termix 26.12.1
+   */
+  parentHostId?: number | null;
   pin?: boolean;
   notes?: string | null;
   jumpHosts?: PluginHostJumpHost[] | null;
@@ -1327,6 +1336,7 @@ export const PLUGIN_HOST_INPUT_KEYS = [
   "connectionType",
   "tags",
   "folder",
+  "parentHostId",
   "pin",
   "notes",
   "jumpHosts",

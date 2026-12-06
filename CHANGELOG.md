@@ -2,8 +2,14 @@
 
 ## 26.12.1
 
+### Added
+
+- Desktop app: a progress bar with percent, size and speed while an update you asked for downloads
+- Plugins can nest the hosts they create or update under another host you own, with the same checks as the host editor
+
 ### Fixed
 
+- Linked desktops can download the matching official version of a feature bundled on the server
 - Searching host defaults finds field labels inside contributed sections
 - Toolbar buttons pick up their host settings when the host list loads or changes
 - Opening a tool on an existing host page selects the requested section
@@ -27,6 +33,8 @@
 - Hosts imported from a file exported without credentials use the matching credential of this account instead of a different one
 - Desktop app linked to a server: plugin views send their requests for hosts that connect from the server to that server, so links shared from there open
 - Panels beside a terminal can read the terminal's folder again, so following the terminal and syncing to it work
+- Plugin sockets report how much they still have to send, so a plugin can slow a fast stream down instead of piling it up in memory
+- Tab in a terminal shown inside another plugin's page goes to the shell instead of moving focus out of the terminal
 
 ## 26.12.0
 

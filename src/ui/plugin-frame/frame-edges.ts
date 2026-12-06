@@ -64,24 +64,22 @@ export function canScroll(
 }
 
 export function watchEdges(send: (name: string, data: unknown) => void): void {
-  window.addEventListener(
-    "keydown",
-    (event) => {
-      if (event.key !== "Tab" || event.defaultPrevented) return;
-      if (event.ctrlKey || event.altKey || event.metaKey) return;
-      const all = tabbables();
-      const active = document.activeElement;
-      const index = active ? all.indexOf(active as HTMLElement) : -1;
-      const leaving = event.shiftKey
-        ? index <= 0
-        : index === -1 || index === all.length - 1;
-      if (!leaving) return;
-      event.preventDefault();
-      (active as HTMLElement | null)?.blur?.();
-      send("focusOut", { dir: event.shiftKey ? "prev" : "next" });
-    },
-    true,
-  );
+  // Bubble phase: a control that uses Tab itself (a terminal sends it to the
+  // shell) cancels or stops it first and keeps focus.
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab" || event.defaultPrevented) return;
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    const all = tabbables();
+    const active = document.activeElement;
+    const index = active ? all.indexOf(active as HTMLElement) : -1;
+    const leaving = event.shiftKey
+      ? index <= 0
+      : index === -1 || index === all.length - 1;
+    if (!leaving) return;
+    event.preventDefault();
+    (active as HTMLElement | null)?.blur?.();
+    send("focusOut", { dir: event.shiftKey ? "prev" : "next" });
+  });
 
   let dx = 0;
   let dy = 0;
