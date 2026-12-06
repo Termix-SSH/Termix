@@ -36,6 +36,8 @@
 - Plugin sockets report how much they still have to send, so a plugin can slow a fast stream down instead of piling it up in memory
 - Tab in a terminal shown inside another plugin's page goes to the shell instead of moving focus out of the terminal
 - Docker: a server that ran out of memory exited with code 143 and no reason in the log. It now exits with 137 and logs that the container's memory limit is too low
+- Exporting and importing hosts keeps sub-hosts under their parent host
+- Importing an SSH config sets ProxyJump hosts from the same file as jump hosts
 
 ## 26.12.0
 
