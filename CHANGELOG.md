@@ -11,7 +11,10 @@
 - Exporting and importing remote desktop hosts keeps their separate SSH port
 - Importing an SSH config removes quotes around every value, so quoted users, ports and key paths import correctly
 - Plugins start again in the Linux AppImage desktop app
-- Desktop app linked to a server: terminals and other plugin connections for hosts set to connect from the server, directly or through the desktop wide default, now open on that server instead of on this desktop
+- Desktop app linked to a server: terminals and consoles for hosts set to connect from the server, directly or through the desktop wide default, now open on that server instead of on this desktop
+- Host actions and menu items from plugins can open links again when you click them
+- Docker: plugin data keeps its owner when the container restarts, so plugins can read their own files again
+- Behind a login proxy, the plugin list for the sign in screen, guest pages and the diagnostics check now loads through /plugin-api/
 
 ## 26.12.0
 
