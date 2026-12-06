@@ -94,7 +94,11 @@ async function exportRow(
   };
 
   if (isRemoteDesktop) {
-    return { data: base, isRemoteDesktop, resolved: resolvedHost };
+    return {
+      data: { ...base, sshPort: resolvedHost.sshPort },
+      isRemoteDesktop,
+      resolved: resolvedHost,
+    };
   }
 
   const terminal = hostTerminalExport(resolvedHost);

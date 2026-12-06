@@ -625,6 +625,8 @@ export interface PluginProcessReport {
     rssMb: number | null;
   }>;
   totalMb: number;
+  /** cgroup: the container's working set. rss: Termix and plugin RSS summed. */
+  totalSource: "cgroup" | "rss";
   pluginsMb: number;
   running: number;
   limitMb: number;

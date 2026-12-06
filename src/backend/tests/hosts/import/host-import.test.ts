@@ -52,6 +52,31 @@ beforeEach(() => {
 });
 
 describe("runBulkImport", () => {
+  it.each([
+    ["rdp", 3389],
+    ["vnc", 5900],
+  ])(
+    "imports the separate SSH port for a %s host",
+    async (connectionType, port) => {
+      mocks.create.mockResolvedValueOnce({ id: 11 });
+      const result = await runBulkImport("u1", {
+        hosts: [
+          { ...good, connectionType, port, enableSsh: true, sshPort: 2222 },
+        ],
+      });
+      expect(result).toMatchObject({ success: 1, failed: 0 });
+      expect(mocks.create).toHaveBeenCalledWith(
+        "u1",
+        expect.objectContaining({
+          connectionType,
+          port,
+          enableSsh: true,
+          sshPort: 2222,
+        }),
+      );
+    },
+  );
+
   it("creates hosts, returns their ids and tells listeners", async () => {
     mocks.create.mockResolvedValueOnce({ id: 11 });
     const created: unknown[] = [];

@@ -140,6 +140,7 @@ describe("current memory report", () => {
   it("uses the container's working set instead of summed RSS", async () => {
     cgroup(v2(900 * MB, 53 * MB));
     const report = await currentMemoryReport();
+    expect(report.totalSource).toBe("cgroup");
     expect(report.totalMb).toBe(847);
     expect(report.pluginsMb).toBe(1600);
     expect(report.limitMb).toBe(2048);
@@ -186,16 +187,39 @@ describe("current memory report", () => {
     cgroup({ "/sys/fs/cgroup/memory.max": String(2 * GB) });
     const report = await currentMemoryReport();
     expect(report.totalMb).toBe(2200);
+    expect(report.totalSource).toBe("rss");
     expect(report.low).toBe(true);
   });
 
-  it("sums RSS outside a container", async () => {
+  it("uses the cgroup's working set in a container without a limit", async () => {
+    // docker run without --memory: memory.max is "max", the cgroup still counts.
     cgroup({
+      ...v2(900 * MB, 53 * MB),
       "/sys/fs/cgroup/memory.max": "max",
-      "/sys/fs/cgroup/memory.current": String(900 * MB),
     });
     const report = await currentMemoryReport();
     expect(report.limitSource).toBe("system");
+    expect(report.limitMb).toBe(16 * 1024);
+    expect(report.totalSource).toBe("cgroup");
+    expect(report.totalMb).toBe(847);
+  });
+
+  it("sums RSS on a host, where the root cgroup has no usage file", async () => {
+    cgroup({});
+    const report = await currentMemoryReport();
+    expect(report.limitSource).toBe("system");
+    expect(report.totalSource).toBe("rss");
+    expect(report.totalMb).toBe(2200);
+  });
+
+  it("sums RSS with cgroup v1 and no limit, whose root usage is the whole machine", async () => {
+    cgroup({
+      "/sys/fs/cgroup/memory/memory.limit_in_bytes": String(2 ** 63 - 4096),
+      "/sys/fs/cgroup/memory/memory.usage_in_bytes": String(12 * GB),
+      "/sys/fs/cgroup/memory/memory.stat": `total_inactive_file ${GB}\n`,
+    });
+    const report = await currentMemoryReport();
+    expect(report.totalSource).toBe("rss");
     expect(report.totalMb).toBe(2200);
   });
 });
@@ -205,6 +229,7 @@ describe("memory alert", () => {
     core: { rssMb: 300 },
     plugins: [],
     totalMb: 900,
+    totalSource: "cgroup",
     pluginsMb: 600,
     running: 10,
     limitMb: 1000,
