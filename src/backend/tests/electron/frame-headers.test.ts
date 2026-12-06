@@ -9,6 +9,7 @@ const require = createRequire(import.meta.url);
 const {
   shouldRelax,
   relaxFrameHeaders,
+  allowLinkedPluginSockets,
 } = require("../../../../electron/frame-headers.cjs");
 
 const shellHeaders = {
@@ -106,5 +107,63 @@ describe("desktop frame headers", () => {
       "Content-Security-Policy": ["default-src 'self'; object-src 'none'"],
       "Set-Cookie": ["a=b"],
     });
+  });
+});
+
+describe("plugin frame sockets on the linked server", () => {
+  const frameCsp = () => ({
+    "Content-Security-Policy": [
+      "default-src 'none'; connect-src http://localhost:30001/plugin-api/ssh-terminal/ ws://localhost:30001/plugin-ws/ssh-terminal/ blob: data:; object-src 'none'",
+    ],
+  });
+  const opts = {
+    localOrigins: ["http://127.0.0.1:30001", "http://localhost:30001"],
+    linkedServerUrl: "https://linked.example/base/",
+  };
+
+  it("lets a local plugin frame page reach its own sockets on the linked server", () => {
+    const headers = allowLinkedPluginSockets(
+      "http://localhost:30001/plugin-assets/ssh-terminal/_frame/frame.html",
+      frameCsp(),
+      opts,
+    );
+    expect(headers["Content-Security-Policy"]).toEqual([
+      "default-src 'none'; connect-src http://localhost:30001/plugin-api/ssh-terminal/ ws://localhost:30001/plugin-ws/ssh-terminal/ blob: data: wss://linked.example/base/plugin-ws/ssh-terminal/; object-src 'none'",
+    ]);
+    expect(
+      allowLinkedPluginSockets(
+        "http://localhost:30001/plugin-assets/ssh-terminal/_frame/frame.html",
+        frameCsp(),
+        { ...opts, linkedServerUrl: "http://10.0.0.5:8080" },
+      )["Content-Security-Policy"][0],
+    ).toContain(" ws://10.0.0.5:8080/plugin-ws/ssh-terminal/;");
+  });
+
+  it("changes nothing without a link, off the local backend or outside a frame page", () => {
+    const cases: Array<[string, Record<string, unknown>]> = [
+      [
+        "http://localhost:30001/plugin-assets/ssh-terminal/_frame/frame.html",
+        { ...opts, linkedServerUrl: undefined },
+      ],
+      [
+        "https://linked.example/base/plugin-assets/ssh-terminal/_frame/frame.html",
+        opts,
+      ],
+      ["http://localhost:30001/plugin-assets/ssh-terminal/frontend.js", opts],
+      ["http://localhost:30001/", opts],
+      [
+        "http://localhost:30001/plugin-assets/ssh-terminal/_frame/frame.html",
+        { ...opts, linkedServerUrl: "https://linked.example/a;b" },
+      ],
+      [
+        "http://localhost:30001/plugin-assets/ssh-terminal/_frame/frame.html",
+        { ...opts, linkedServerUrl: "file:///etc" },
+      ],
+    ];
+    for (const [url, options] of cases) {
+      expect(allowLinkedPluginSockets(url, frameCsp(), options)).toEqual(
+        frameCsp(),
+      );
+    }
   });
 });

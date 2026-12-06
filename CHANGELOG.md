@@ -11,6 +11,7 @@
 - Exporting and importing remote desktop hosts keeps their separate SSH port
 - Importing an SSH config removes quotes around every value, so quoted users, ports and key paths import correctly
 - Plugins start again in the Linux AppImage desktop app
+- Desktop app linked to a server: terminals and other plugin connections for hosts set to connect from the server, directly or through the desktop wide default, now open on that server instead of on this desktop
 
 ## 26.12.0
 

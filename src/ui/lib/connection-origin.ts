@@ -9,6 +9,18 @@ interface OriginResolvableHost {
 }
 
 /**
+ * A sandboxed plugin frame has no electronAPI to read the desktop settings
+ * with, so the frame runtime asks the shell for the desktop-wide default.
+ */
+let frameDefaultOrigin: (() => Promise<unknown>) | null = null;
+
+export function setFrameDefaultOrigin(
+  read: (() => Promise<unknown>) | null,
+): void {
+  frameDefaultOrigin = read;
+}
+
+/**
  * Resolves which backend a given host's interactive connection (SSH, Docker
  * console, remote desktop) should dial: the desktop app's embedded local
  * backend, or the server it is linked to. A plugin whose connection is
@@ -40,6 +52,9 @@ export async function resolveConnectionOrigin(
   }
 
   try {
+    if (frameDefaultOrigin) {
+      return (await frameDefaultOrigin()) === "remote" ? "remote" : "local";
+    }
     const settings = (await window.electronAPI?.invoke?.(
       "get-desktop-settings",
     )) as { defaultConnectionOrigin?: ConnectionOrigin } | null;

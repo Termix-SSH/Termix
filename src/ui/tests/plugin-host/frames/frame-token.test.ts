@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const post = vi.hoisted(() =>
   vi.fn(async (_url: string, body: { ids: string[] }) => ({
@@ -17,7 +17,20 @@ vi.mock("@/main-axios", async (importOriginal) => ({
   authApi: { post },
 }));
 
-import { dropFrameToken, frameToken } from "@/plugin-host/frames/frame-token";
+vi.mock("@/lib/linked-server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/linked-server")>()),
+  getLinkedSession: async () => ({
+    serverUrl: "https://linked.example",
+    token: "session-on-linked",
+  }),
+}));
+
+import {
+  REMOTE_TOKEN_TIMEOUT_MS,
+  dropFrameToken,
+  frameToken,
+  remoteFrameSocket,
+} from "@/plugin-host/frames/frame-token";
 
 beforeEach(() => {
   post.mockClear();
@@ -54,5 +67,41 @@ describe("frameToken", () => {
     await expect(frameToken("alerts")).resolves.toMatchObject({
       value: "t-alerts",
     });
+  });
+});
+
+describe("remoteFrameSocket", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("gives up on a linked server that stalls, before or after it answers", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("electronAPI", { isElectron: true });
+    const neverAnswers = vi.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          );
+        }),
+    );
+    const neverSendsBody = vi.fn(async () => ({
+      ok: true,
+      json: () => new Promise(() => {}),
+    }));
+
+    for (const fetchMock of [neverAnswers, neverSendsBody]) {
+      vi.stubGlobal("fetch", fetchMock);
+      const pending = remoteFrameSocket("docker", "/terminal");
+      let settled = false;
+      void pending.then(() => (settled = true));
+      await vi.advanceTimersByTimeAsync(REMOTE_TOKEN_TIMEOUT_MS - 1);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(pending).resolves.toBeNull();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    }
   });
 });

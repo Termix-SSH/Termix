@@ -8,6 +8,7 @@
 const APP_ORIGINS = ["app://termix"];
 const DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"];
 const PLUGIN_FRAME = /^\/plugin-assets\/[^/]+\/_frame(\/|$)/;
+const PLUGIN_FRAME_ID = /^\/plugin-assets\/([a-z][a-z0-9-]*)\/_frame(\/|$)/;
 
 function headerValues(headers, name) {
   const out = [];
@@ -74,4 +75,56 @@ function relaxFrameHeaders(headers) {
   return headers;
 }
 
-module.exports = { shouldRelax, relaxFrameHeaders, looksLikeTermixShell };
+// The linked server's socket root, like wss://host/base, or null.
+function linkedSocketRoot(serverUrl) {
+  let url;
+  try {
+    url = new URL(serverUrl);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  const root = `${url.origin}${url.pathname}`.replace(/\/+$/, "");
+  // Anything that could end or split a CSP source.
+  if (/[\s;,']/.test(root)) return null;
+  return root.replace(/^http/, "ws");
+}
+
+/**
+ * A plugin frame page from the local backend may also open its own plugin's
+ * sockets on the linked server, for hosts that connect from there. Its CSP
+ * lists only the local backend, which does not know the link.
+ * opts.localOrigins: origins of the local backend.
+ * opts.linkedServerUrl: the linked server, with its base path.
+ */
+function allowLinkedPluginSockets(url, headers, opts = {}) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return headers;
+  }
+  if (!(opts.localOrigins ?? []).includes(parsed.origin)) return headers;
+  const match = PLUGIN_FRAME_ID.exec(parsed.pathname);
+  const root = linkedSocketRoot(opts.linkedServerUrl);
+  if (!match || !root) return headers;
+  const source = `${root}/plugin-ws/${match[1]}/`;
+  for (const key of Object.keys(headers ?? {})) {
+    if (key.toLowerCase() !== "content-security-policy") continue;
+    const values = Array.isArray(headers[key]) ? headers[key] : [headers[key]];
+    headers[key] = values.map((value) =>
+      String(value).replace(
+        /(^|;)(\s*connect-src)([^;]*)/i,
+        (_all, start, name, sources) => `${start}${name}${sources} ${source}`,
+      ),
+    );
+  }
+  return headers;
+}
+
+module.exports = {
+  shouldRelax,
+  relaxFrameHeaders,
+  looksLikeTermixShell,
+  allowLinkedPluginSockets,
+};
