@@ -28,6 +28,7 @@
 - Desktop app linked to a server: plugin views send their requests for hosts that connect from the server to that server, so links shared from there open
 - Panels beside a terminal can read the terminal's folder again, so following the terminal and syncing to it work
 - Plugin sockets report how much they still have to send, so a plugin can slow a fast stream down instead of piling it up in memory
+- Tab in a terminal shown inside another plugin's page goes to the shell instead of moving focus out of the terminal
 
 ## 26.12.0
 
