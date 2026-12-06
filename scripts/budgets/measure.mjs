@@ -6,12 +6,17 @@
 //
 //   node scripts/budgets/measure.mjs --url http://localhost:5173
 //     [--api http://localhost:30001] [--user test] [--pass test123]
-//     [--out result.json] [--settle 5000]
+//     [--out result.json] [--settle 5000] [--idle-window 0]
 
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { backendRssMb, countRequests, parseArgs } from "./lib.mjs";
+import {
+  backendRssMb,
+  countRequests,
+  lowestSample,
+  parseArgs,
+} from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const url = String(args.url ?? "http://localhost:5173/");
@@ -21,6 +26,7 @@ const pass = String(args.pass ?? "test123");
 const settleMs = Number(args.settle ?? 5000);
 const warmupMs = Number(args.warmup ?? 20_000);
 const maxWaitMs = Number(args["max-wait"] ?? 180_000);
+const idleWindowMs = Number(args["idle-window"] ?? 0);
 let openPage = null;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -161,7 +167,11 @@ async function main() {
 
   // The server at rest, before a browser wakes any plugin.
   const idleRss = args.container
-    ? containerRssMb(String(args.container))
+    ? await lowestSample(() => containerRssMb(String(args.container)), {
+        windowMs: idleWindowMs,
+        everyMs: 5000,
+        sleep,
+      })
     : null;
 
   await page.goto(url);

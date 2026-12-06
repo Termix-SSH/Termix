@@ -107,8 +107,10 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      # Plugins stop after 2 idle minutes. The measure then keeps the lowest
+      # memory read over 3 minutes, so a tick loop waking up is not counted.
       - name: Let idle plugins stop
-        run: sleep 240
+        run: sleep 150
 
       - name: Measure
         run: >
@@ -116,6 +118,7 @@ jobs:
           --url http://localhost:8080
           --user budget --pass budget-pass-123
           --container termix
+          --idle-window 180000
           --out budget-result.json
 
       - name: Check budgets
