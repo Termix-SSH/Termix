@@ -516,8 +516,11 @@ export function InlineView({
 
   if (!open) return null;
 
+  // data-overlay lets a plugin's background frame tell the shell it is
+  // showing something, so the shell draws that frame over the page.
   const view = (
     <div
+      data-overlay=""
       className={cn(
         "absolute inset-0 flex flex-col",
         scope && scope.topView !== id && "hidden",

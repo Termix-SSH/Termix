@@ -200,6 +200,19 @@ describe("InlineView", () => {
     expect(screen.getByText("folder form")).toBeTruthy();
   });
 
+  it("marks itself so a background plugin frame is shown over the page", () => {
+    render(
+      <SurfaceScope>
+        <Editor />
+      </SurfaceScope>,
+    );
+    expect(document.querySelector("[data-overlay]")).toBeNull();
+    fireEvent.click(screen.getByText("open"));
+    expect(
+      screen.getByText("folder form").closest("[data-overlay]"),
+    ).not.toBeNull();
+  });
+
   it("stays open when the close guard says no", async () => {
     render(
       <SurfaceScope>

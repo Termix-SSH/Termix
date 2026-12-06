@@ -38,6 +38,7 @@
 - Docker: a server that ran out of memory exited with code 143 and no reason in the log. It now exits with 137 and logs that the container's memory limit is too low
 - Exporting and importing hosts keeps sub-hosts under their parent host
 - Importing an SSH config sets ProxyJump hosts from the same file as jump hosts
+- Full page views that plugins open from a button or menu show up instead of staying hidden
 
 ## 26.12.0
 
