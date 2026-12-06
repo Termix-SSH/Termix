@@ -1,8 +1,9 @@
-import { and, eq, like, or, sql } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import { hosts, sshCredentials, sshFolders } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
+import { likePrefix } from "./like-prefix.js";
 import { rowsAffected } from "./mutation-result.js";
 import {
   deleteReturning,
@@ -35,7 +36,6 @@ export class HostFolderRepository {
     const textType = this.context.dialect === "mysql" ? "char" : "text";
     const oldPrefix = `${oldName} / `;
     const newPrefix = `${newName} / `;
-    const childLike = `${oldPrefix}%`;
     // CONCAT, not `||`: MySQL reads `||` as logical OR unless the server runs
     // with PIPES_AS_CONCAT, so the child paths would have been rewritten to 0.
     // No error, just wrong folder names. CONCAT and SUBSTR mean the same thing
@@ -49,7 +49,7 @@ export class HostFolderRepository {
     const renameExpr = (col: SQLiteColumn) =>
       sql`CASE WHEN ${col} = ${oldName} THEN ${newName} ELSE CONCAT(CAST(${newPrefix} AS ${sql.raw(textType)}), SUBSTR(${col}, ${sql.raw(String(oldPrefix.length + 1))})) END`;
     const folderMatch = (col: SQLiteColumn) =>
-      or(eq(col, oldName), like(col, childLike));
+      or(eq(col, oldName), likePrefix(col, oldPrefix));
 
     const updatedHosts = await this.context.drizzle
       .update(hosts)
@@ -95,7 +95,7 @@ export class HostFolderRepository {
     localOnly: boolean,
   ): Promise<void> {
     const inFolder = (col: SQLiteColumn) =>
-      or(eq(col, folderName), like(col, `${folderName} / %`));
+      or(eq(col, folderName), likePrefix(col, `${folderName} / `));
     await this.context.drizzle
       .update(sshFolders)
       .set({ localOnly })
@@ -228,7 +228,7 @@ export class HostFolderRepository {
     folderName: string,
   ): Promise<HostFolderHostRecord[]> {
     const folderMatch = (col: SQLiteColumn) =>
-      or(eq(col, folderName), like(col, `${folderName} / %`));
+      or(eq(col, folderName), likePrefix(col, `${folderName} / `));
 
     return this.context.drizzle
       .select()
@@ -251,7 +251,7 @@ export class HostFolderRepository {
         eq(sshFolders.userId, userId),
         or(
           eq(sshFolders.name, folderName),
-          like(sshFolders.name, `${folderName} / %`),
+          likePrefix(sshFolders.name, `${folderName} / `),
         ),
       ),
     );
@@ -264,7 +264,7 @@ export class HostFolderRepository {
     folderName: string,
   ): Promise<{ hostSyncIds: string[]; folderSyncIds: string[] }> {
     const folderMatch = (col: SQLiteColumn) =>
-      or(eq(col, folderName), like(col, `${folderName} / %`));
+      or(eq(col, folderName), likePrefix(col, `${folderName} / `));
 
     const hostsToDelete = await this.listHostsInFolder(userId, folderName);
     if (hostsToDelete.length > 0) {
