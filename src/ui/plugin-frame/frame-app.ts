@@ -22,7 +22,7 @@ import { withPluginScope } from "@/plugin-host/scope";
 import { registerExtension as registerOwnExtension } from "@/plugin-host/extension-registry";
 import { resolvePluginPermission } from "@/plugin-host/bridge";
 import { hasPermission } from "@/hooks/use-permissions";
-import { iconToWire } from "./wire";
+import { iconToWire, isReactElement } from "./wire";
 import type { FrameRole, WireComponent } from "./protocol";
 import { addHook, removeHook, type HookSpec } from "./frame-hooks";
 import { getFrameState, subscribeFrameState } from "./frame-store";
@@ -127,8 +127,12 @@ export function createFrameApp(host: FrameAppHost): {
     const wired = iconToWire(value);
     if (value && !wired) {
       (host.warn ?? console.warn)(
-        `${pluginId}: an icon is not a lucide-react icon, so the shell can't show it`,
+        `${pluginId}: an icon is not a lucide-react icon, so the shell shows the plugin glyph`,
       );
+      // A layout draws every icon a plugin gave, so it never gets an empty one.
+      return isReactElement(value)
+        ? { $icon: "Puzzle", element: true }
+        : { $icon: "Puzzle" };
     }
     return wired;
   };
@@ -319,7 +323,7 @@ export function createFrameApp(host: FrameAppHost): {
     },
 
     registerHostProtocol(protocol) {
-      return add("hostProtocol", { ...protocol });
+      return add("hostProtocol", { ...protocol, icon: icon(protocol.icon) });
     },
 
     registerHostBadge(badge) {

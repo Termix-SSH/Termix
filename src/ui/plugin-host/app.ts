@@ -93,6 +93,7 @@ import {
   withPluginContext,
   withPluginScope,
   withIconBoundary,
+  withRequiredIcon,
   guardCallback,
 } from "./scope";
 import { registerLayout as registerLayoutComponent } from "@/look/layout-registry";
@@ -242,7 +243,7 @@ export function createPluginApp(
       return track(
         registerRailItem({
           id: item.id,
-          icon: withIconBoundary(
+          icon: withRequiredIcon(
             pluginId,
             item.icon as unknown as LucideIcon,
           ) as unknown as LucideIcon,
@@ -393,7 +394,7 @@ export function createPluginApp(
           ...action,
           titleKey: key(action.titleKey),
           pluginId,
-          icon: withIconBoundary(pluginId, action.icon as never) as never,
+          icon: withRequiredIcon(pluginId, action.icon as never) as never,
           when: hostCallback(action.when) as never,
           run: hostCallback(action.run) as never,
           // Called while the host list renders, so a throw must not escape.
@@ -428,6 +429,7 @@ export function createPluginApp(
         registerHostProtocol({
           ...protocol,
           pluginId,
+          icon: withRequiredIcon(pluginId, protocol.icon as never) as never,
           titleKey: key(protocol.titleKey),
           descriptionKey: protocol.descriptionKey
             ? key(protocol.descriptionKey)
