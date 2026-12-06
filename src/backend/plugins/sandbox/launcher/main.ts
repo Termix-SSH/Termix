@@ -19,7 +19,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { allocateUid, isPluginId, validateSpawn } from "./policy.js";
-import { adoptDataDir, readAdopted, writeAdopted } from "./adopt.js";
+import {
+  adoptDataDir,
+  readAdopted,
+  repairPluginDataOwnership,
+  writeAdopted,
+} from "./adopt.js";
 import { signalProcess, type Owner } from "./signal.js";
 
 const SANDBOX_MESSAGE = "tmx-sandbox";
@@ -262,6 +267,23 @@ function main(): void {
     log("not root, so plugins share core's user");
   }
   setupFirewall();
+  if (process.getuid?.() === 0) {
+    const repaired = repairPluginDataOwnership(
+      dataRoot,
+      uidFile,
+      coreGid,
+      fs,
+      (pluginId, error) =>
+        log(
+          `could not restore ${pluginId}'s data ownership: ${(error as Error).message}`,
+        ),
+    );
+    if (repaired > 0) {
+      log(
+        `restored ownership for ${repaired} plugin data entr${repaired === 1 ? "y" : "ies"}`,
+      );
+    }
+  }
   // Core's files (the database, keys, settings) are its user's only.
   process.umask(0o077);
   const core = spawn(script, scriptArgs, {
