@@ -962,18 +962,30 @@ export async function startFramedPlugin(
     useEffect(() => (known ? undefined : acquire()), [known]);
   };
 
+  /** Records shell-side user activation on the live background connection. */
+  const markUserAsked = (userAsked: boolean) => {
+    if (!userAsked) return;
+    askedAt = Date.now();
+    if (frame?.connection) frame.connection.lastInteraction = askedAt;
+  };
+
   /** Keeps the frame up while a call runs, and notes a user's ask. */
   const holding = async <T,>(
     kind: string | undefined,
-    work: () => Promise<T>,
+    work: (userAsked: boolean) => Promise<T>,
+    options?: { passive?: boolean },
   ): Promise<T> => {
     pending++;
     lastUse = Date.now();
-    if (kind && ASKING_KINDS.has(kind) && hasUserActivation()) {
-      askedAt = Date.now();
-    }
+    const userAsked = Boolean(
+      !options?.passive &&
+      kind &&
+      ASKING_KINDS.has(kind) &&
+      hasUserActivation(),
+    );
+    markUserAsked(userAsked);
     try {
-      return await work();
+      return await work(userAsked);
     } finally {
       pending--;
       lastUse = Date.now();
@@ -985,19 +997,25 @@ export async function startFramedPlugin(
     rid: string,
     path: string,
     args: unknown[],
+    options?: { passive?: boolean },
   ): Promise<unknown> => {
     const kind = registrations.get(rid)?.kind;
-    return holding(kind, async () => {
-      await ensureFrame(`call ${kind ?? rid} ${path}`);
-      const current = frame;
-      const ref = current?.raw.has(rid)
-        ? atPath(current.raw.get(rid), JSON.parse(path) as string[])
-        : undefined;
-      if (!current?.connection?.port || !isWireFn(ref)) {
-        throw new Error("The plugin no longer has this function");
-      }
-      return await current.connection.port.importFn(ref)(...args);
-    });
+    return holding(
+      kind,
+      async (userAsked) => {
+        await ensureFrame(`call ${kind ?? rid} ${path}`);
+        const current = frame;
+        const ref = current?.raw.has(rid)
+          ? atPath(current.raw.get(rid), JSON.parse(path) as string[])
+          : undefined;
+        if (!current?.connection?.port || !isWireFn(ref)) {
+          throw new Error("The plugin no longer has this function");
+        }
+        markUserAsked(userAsked);
+        return await current.connection.port.importFn(ref)(...args);
+      },
+      options,
+    );
   };
 
   const decodeLazy = (rid: string, raw: unknown) =>
@@ -1021,6 +1039,10 @@ export async function startFramedPlugin(
     if (typeof fn !== "function") return undefined;
     const existing = record.memos.get(field);
     if (existing) return existing;
+    const queryFn: AsyncFn = (...queryArgs) =>
+      callFn(record.rid, JSON.stringify([field]), queryArgs, {
+        passive: true,
+      });
     const cache = new Map<string, unknown>();
     const inflight = new Set<string>();
     /** Keys whose answer failed, and when, so they are asked again. */
@@ -1071,11 +1093,11 @@ export async function startFramedPlugin(
       const walk = (item: unknown, path: string[]): unknown => {
         if (typeof item === "function") {
           return (...callArgs: unknown[]) =>
-            holding(record.kind, async () => {
+            holding(record.kind, async (userAsked) => {
               if (port && frame?.connection?.port === port) {
                 return await (item as AsyncFn)(...callArgs);
               }
-              const next = rebind(await (fn as AsyncFn)(...args), key, args);
+              const next = rebind(await queryFn(...args), key, args);
               remember(key, next);
               trimCache();
               scheduleRefresh(record);
@@ -1083,6 +1105,7 @@ export async function startFramedPlugin(
               if (typeof target !== "function" || !sameIds(next, path)) {
                 throw new Error("The plugin no longer has this function");
               }
+              markUserAsked(userAsked);
               return await (target as AsyncFn)(...callArgs);
             });
         }
@@ -1112,7 +1135,7 @@ export async function startFramedPlugin(
       if (inflight.has(key)) return;
       inflight.add(key);
       answerAsked();
-      (fn as AsyncFn)(...args)
+      queryFn(...args)
         .then(
           (answer) => remember(key, rebind(answer, key, args)),
           () => {
