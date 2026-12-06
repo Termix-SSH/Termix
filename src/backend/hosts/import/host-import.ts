@@ -1,6 +1,7 @@
 import {
   prepareHostImports,
   remapImportedJumpHosts,
+  remapImportedParentHost,
 } from "../../database/routes/host-import-order.js";
 import { sshOptionsForWrite } from "../ssh-options.js";
 import {
@@ -595,6 +596,13 @@ export async function runBulkImport(
         enableSsh: hostData.enableSsh ?? effectiveConnectionType === "ssh",
         updatedAt: new Date().toISOString(),
       };
+      const parentHostId = remapImportedParentHost(
+        hostData.parentHostId,
+        importedIds,
+      );
+      if (parentHostId !== undefined) sshDataObj.parentHostId = parentHostId;
+      // Nested under a parent or in a folder, never both.
+      if (parentHostId) sshDataObj.folder = null;
 
       if (effectiveConnectionType !== "ssh") {
         if (

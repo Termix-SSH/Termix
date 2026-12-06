@@ -217,6 +217,21 @@ describe("exportAllHosts", () => {
   });
 });
 
+describe("exportAllHosts sub-hosts", () => {
+  it.each(["ssh", "rdp"])(
+    "keeps the parent host of a %s sub-host",
+    async (connectionType) => {
+      state.hosts = [
+        { ...sshHost, parentHostId: null },
+        { ...sshHost, id: 2, connectionType, folder: null, parentHostId: 1 },
+      ];
+      const result = await exportAllHosts("u1", false);
+      expect(result.hosts[0]).toHaveProperty("parentHostId", null);
+      expect(result.hosts[1]).toMatchObject({ exportId: 2, parentHostId: 1 });
+    },
+  );
+});
+
 describe("exportAllHosts with hostIds", () => {
   it("exports only the asked hosts the user owns", async () => {
     state.hosts = [

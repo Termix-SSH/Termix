@@ -252,6 +252,32 @@ describe("runBulkImport", () => {
     }
   });
 
+  it("nests a sub-host under its imported parent", async () => {
+    mocks.create.mockReset();
+    let nextId = 31;
+    mocks.create.mockImplementation(async () => ({ id: nextId++ }));
+    try {
+      const result = await runBulkImport("u1", {
+        hosts: [
+          { ...good, exportId: 5, ip: "192.0.2.5", parentHostId: 4 },
+          { ...good, exportId: 4, ip: "192.0.2.4", folder: "Prod" },
+          { ...good, exportId: 6, ip: "192.0.2.6", parentHostId: 99 },
+        ],
+      });
+      expect(result).toMatchObject({ success: 3, failed: 0 });
+      const byIp = (ip: string) =>
+        mocks.create.mock.calls.find((call) => call[1].ip === ip)![1];
+      expect(byIp("192.0.2.4")).toMatchObject({ folder: "Prod" });
+      expect(byIp("192.0.2.5")).toMatchObject({
+        parentHostId: 31,
+        folder: null,
+      });
+      expect(byIp("192.0.2.6")).not.toHaveProperty("parentHostId");
+    } finally {
+      mocks.create.mockReset();
+    }
+  });
+
   it("imports hosts from a share export that has no passwords or keys", async () => {
     mocks.create
       .mockResolvedValueOnce({ id: 11 })
