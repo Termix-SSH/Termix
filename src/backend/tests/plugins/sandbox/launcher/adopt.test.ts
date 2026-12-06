@@ -122,11 +122,20 @@ describe("adoptDataDir", () => {
 });
 
 describe("repairPluginDataOwnership", () => {
+  const dataRoot = path.join(path.sep, "data");
+  const uidFile = path.join(dataRoot, ".plugin-uids.json");
+  const pluginData = path.join(dataRoot, "plugin-data");
+  const pluginDataDir: Entry = {
+    kind: "dir",
+    uid: 1000,
+    gid: 1000,
+    mode: 0o711,
+  };
+
   it("restores a plugin tree after the entrypoint resets it to core", () => {
-    const dataRoot = path.join(path.sep, "data");
-    const uidFile = path.join(dataRoot, ".plugin-uids.json");
     const { io, chown, chmod } = fakeFs(
       {
+        [pluginData]: pluginDataDir,
         [root]: { kind: "dir", uid: 1000, gid: 1000, mode: 0o2770 },
         [at("config.yml")]: {
           kind: "file",
@@ -158,16 +167,74 @@ describe("repairPluginDataOwnership", () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it("skips malformed entries and missing data folders", () => {
-    const dataRoot = path.join(path.sep, "data");
-    const uidFile = path.join(dataRoot, ".plugin-uids.json");
+  it("moves the group to a new PGID", () => {
     const { io, chown } = fakeFs(
-      {},
+      {
+        [pluginData]: pluginDataDir,
+        [root]: { kind: "dir", uid: 61023, gid: 1000, mode: 0o2770 },
+        [at("a")]: { kind: "file", uid: 61023, gid: 1000, mode: 0o660 },
+      },
+      { [uidFile]: JSON.stringify({ rec: 61023 }) },
+    );
+    expect(repairPluginDataOwnership(dataRoot, uidFile, 1001, io)).toBe(2);
+    expect(chown).toHaveBeenCalledWith(root, 61023, 1001);
+    expect(chown).toHaveBeenCalledWith(at("a"), 61023, 1001);
+  });
+
+  it("never follows links or takes files with other hard links", () => {
+    const { io, chown } = fakeFs(
+      {
+        [pluginData]: pluginDataDir,
+        [root]: { kind: "dir", uid: 61023, gid: 1000, mode: 0o2770 },
+        [at("link")]: { kind: "link", uid: 1000, gid: 1000, mode: 0o777 },
+        [at("link", "inside")]: {
+          kind: "file",
+          uid: 0,
+          gid: 0,
+          mode: 0o600,
+        },
+        [at("hard")]: {
+          kind: "file",
+          uid: 0,
+          gid: 0,
+          mode: 0o600,
+          nlink: 2,
+        },
+      },
+      { [uidFile]: JSON.stringify({ rec: 61023 }) },
+    );
+    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io)).toBe(0);
+    expect(chown).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when the plugin data folder is a link", () => {
+    const { io, chown } = fakeFs(
+      {
+        [pluginData]: { kind: "link", uid: 1000, gid: 1000, mode: 0o777 },
+        [root]: { kind: "dir", uid: 0, gid: 0, mode: 0o755 },
+        [at("a")]: { kind: "file", uid: 0, gid: 0, mode: 0o644 },
+      },
+      { [uidFile]: JSON.stringify({ rec: 61023 }) },
+    );
+    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io)).toBe(0);
+    expect(chown).not.toHaveBeenCalled();
+  });
+
+  it("skips malformed entries, shared uids and missing data folders", () => {
+    const other = path.join(pluginData, "other");
+    const { io, chown } = fakeFs(
+      {
+        [pluginData]: pluginDataDir,
+        [root]: { kind: "dir", uid: 1000, gid: 1000, mode: 0o2770 },
+        [other]: { kind: "dir", uid: 1000, gid: 1000, mode: 0o2770 },
+      },
       {
         [uidFile]: JSON.stringify({
           rec: 61023,
-          "bad/../id": 2002,
-          other: 99,
+          other: 61023,
+          "bad/../id": 61001,
+          low: 99,
+          gone: 61002,
         }),
       },
     );
@@ -178,6 +245,35 @@ describe("repairPluginDataOwnership", () => {
     );
     expect(chown).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("stops at the first plugin when the storage refuses owners", () => {
+    const other = path.join(pluginData, "other");
+    const { io, chown } = fakeFs(
+      {
+        [pluginData]: pluginDataDir,
+        [root]: { kind: "dir", uid: 1000, gid: 1000, mode: 0o2770 },
+        [other]: { kind: "dir", uid: 1000, gid: 1000, mode: 0o2770 },
+      },
+      { [uidFile]: JSON.stringify({ rec: 61023, other: 61024 }) },
+    );
+    chown.mockImplementation(() => {
+      const error = new Error("refused") as NodeJS.ErrnoException;
+      error.code = "EPERM";
+      throw error;
+    });
+    const errors = vi.fn();
+    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io, errors)).toBe(
+      0,
+    );
+    expect(chown).toHaveBeenCalledTimes(1);
+    expect(errors).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing without an allocation table", () => {
+    const { io, chown } = fakeFs({ [pluginData]: pluginDataDir });
+    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io)).toBe(0);
+    expect(chown).not.toHaveBeenCalled();
   });
 });
 

@@ -75,10 +75,11 @@ function repairOwnershipTree(
 }
 
 /**
- * Restores every allocated plugin data owner after Docker's entrypoint has
- * recursively reset the data volume to core's user. Like adoption, symlinks
- * and files with other hard links are left alone. Repairs are best-effort:
- * one unreadable or unownable tree must not keep the rest, or core, down.
+ * Gives every allocated plugin its data folder back, with core's group. Older
+ * images reset it to core's user on each start, and a new PGID leaves the old
+ * group. Run as root before core starts. Like adoption, symlinks and files
+ * with other hard links are left alone. One tree that fails never keeps the
+ * rest, or core, down.
  */
 export function repairPluginDataOwnership(
   dataRoot: string,
@@ -94,18 +95,31 @@ export function repairPluginDataOwnership(
     return 0;
   }
   if (!table || typeof table !== "object" || Array.isArray(table)) return 0;
+  // Core's user owns the data folder, so the folder holding every plugin's
+  // data must be a real one before root walks into it.
+  const pluginData = path.join(dataRoot, "plugin-data");
+  try {
+    const stat = io.lstatSync(pluginData);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) return 0;
+  } catch {
+    return 0;
+  }
+  const entries = Object.entries(table);
+  const seen = new Map<unknown, number>();
+  for (const [, uid] of entries) seen.set(uid, (seen.get(uid) ?? 0) + 1);
 
   let changed = 0;
-  for (const [pluginId, uid] of Object.entries(table)) {
+  for (const [pluginId, uid] of entries) {
     if (
       !isPluginId(pluginId) ||
       !Number.isInteger(uid) ||
       uid < UID_FIRST ||
-      uid > UID_LAST
+      uid > UID_LAST ||
+      seen.get(uid) !== 1
     ) {
       continue;
     }
-    const dataDir = path.join(dataRoot, "plugin-data", pluginId);
+    const dataDir = path.join(pluginData, pluginId);
     let stat: fs.Stats;
     try {
       stat = io.lstatSync(dataDir);
@@ -125,6 +139,9 @@ export function repairPluginDataOwnership(
       changed += repairOwnershipTree(dataDir, uid, coreGid, io);
     } catch (error) {
       onError(pluginId, error);
+      // Storage that refuses owners refuses them for every plugin.
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "EPERM" || code === "EINVAL") break;
     }
   }
   return changed;
