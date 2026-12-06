@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { createId } from "@/lib/create-id";
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 import { usePluginScope } from "./scope";
 import { GrantedWebView } from "./frames/granted-web-view";
@@ -118,7 +119,7 @@ function UrlView({
     const element = host.current;
     const view = embeddedViewApi();
     if (!element || !view) return;
-    const id = crypto.randomUUID();
+    const id = createId();
     let opened = false;
     let lastBounds = "";
     let lastVisible: boolean | null = null;

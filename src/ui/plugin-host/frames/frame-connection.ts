@@ -12,6 +12,7 @@ import { addNetwork } from "@/diagnostics/store";
 import { redactUrl } from "@/diagnostics/redact";
 import { toast } from "sonner";
 import { onDeepLink } from "@/lib/deep-links";
+import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import { authApi, getBackendUrl } from "@/main-axios";
 import {
   PLUGIN_SETTINGS_CHANGED_EVENT,
@@ -358,6 +359,13 @@ function allowToast(pluginId: string): boolean {
  */
 async function readClipboardItems(): Promise<Record<string, Blob>[]> {
   const items: Record<string, Blob>[] = [];
+  // Plain http has no async clipboard; hand over the text the fallback reads.
+  if (typeof navigator.clipboard?.read !== "function") {
+    const text = await readFromClipboard();
+    return text
+      ? [{ "text/plain": new Blob([text], { type: "text/plain" }) }]
+      : [];
+  }
   for (const item of await navigator.clipboard.read()) {
     const data: Record<string, Blob> = {};
     for (const type of item.types) {
@@ -700,7 +708,9 @@ async function handleCall(
     }
     case "clipboard.write": {
       if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      await navigator.clipboard.writeText(String(args[0] ?? ""));
+      if (!(await copyToClipboard(String(args[0] ?? "")))) {
+        throw new Error("Clipboard not available");
+      }
       return;
     }
     case "session.signOut":
@@ -796,7 +806,7 @@ async function handleCall(
     case "clipboard.read": {
       // Only right after the user did something in the frame.
       if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      return navigator.clipboard.readText();
+      return readFromClipboard();
     }
     case "clipboard.readItems": {
       // Only right after the user did something in the frame.

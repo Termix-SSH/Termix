@@ -151,6 +151,22 @@ describe("RepairView", () => {
     expect(copied).toContain("activate threw");
   });
 
+  it("copies the details on plain http, where there is no async clipboard", async () => {
+    delete (navigator as unknown as Record<string, unknown>).clipboard;
+    const execCommand = vi.fn(() => true);
+    Object.defineProperty(document, "execCommand", {
+      configurable: true,
+      value: execCommand,
+    });
+    try {
+      render(<RepairView status={status} onRetry={onRetry} />);
+      fireEvent.click(screen.getByText("looks.repair.copy"));
+      await waitFor(() => expect(execCommand).toHaveBeenCalledWith("copy"));
+    } finally {
+      delete (document as unknown as Record<string, unknown>).execCommand;
+    }
+  });
+
   it("retries", () => {
     render(<RepairView status={status} onRetry={onRetry} />);
     fireEvent.click(screen.getByText("looks.repair.retry"));

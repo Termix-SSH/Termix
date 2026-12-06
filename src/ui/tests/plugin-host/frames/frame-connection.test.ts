@@ -369,6 +369,50 @@ describe("clipboard items", () => {
   });
 });
 
+describe("clipboard on plain http", () => {
+  // No navigator.clipboard outside a secure context; the shell falls back.
+  let execCommand: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    delete (navigator as unknown as Record<string, unknown>).clipboard;
+    execCommand = vi.fn(() => true);
+    Object.defineProperty(document, "execCommand", {
+      configurable: true,
+      value: execCommand,
+    });
+  });
+
+  afterEach(() => {
+    delete (document as unknown as Record<string, unknown>).execCommand;
+  });
+
+  it("copies, reads text and reads items without the async clipboard", async () => {
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    expect(await call("clipboard.write", ["hello"])).toMatchObject({
+      ok: true,
+    });
+    expect(execCommand).toHaveBeenCalledWith("copy");
+    expect(await call("clipboard.read")).toMatchObject({ ok: true });
+    expect(execCommand).toHaveBeenCalledWith("paste");
+    expect(await call("clipboard.readItems")).toMatchObject({
+      ok: true,
+      value: [],
+    });
+  });
+
+  it("says so when even the fallback copy fails", async () => {
+    execCommand.mockReturnValue(false);
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    expect(await call("clipboard.write", ["hello"])).toMatchObject({
+      ok: false,
+    });
+  });
+});
+
 describe("hosts that connect from the linked server", () => {
   const desktop = (defaultConnectionOrigin: string) =>
     vi.stubGlobal("electronAPI", {
