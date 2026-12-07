@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- SQLite: many changes arriving while the database is being saved are written in one save, not one full rewrite of the file each. Busy servers with a large database wrote the whole file over and over
 - Linked desktops can download the matching official version of a feature bundled on the server
 - Searching host defaults finds field labels inside contributed sections
 - Toolbar buttons pick up their host settings when the host list loads or changes

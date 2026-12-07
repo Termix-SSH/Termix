@@ -177,6 +177,58 @@ describe("DatabaseSaveTrigger", () => {
     expect(DatabaseSaveTrigger.getStatus().pendingSave).toBe(false);
   });
 
+  it("shares one save between the force saves waiting behind a running one", async () => {
+    const finish: Array<() => void> = [];
+    const save = vi.fn(
+      () => new Promise<void>((resolve) => finish.push(resolve)),
+    );
+    DatabaseSaveTrigger.initialize(save);
+
+    const first = DatabaseSaveTrigger.forceSave("first_write");
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    const waiting = Array.from({ length: 20 }, (_, index) =>
+      DatabaseSaveTrigger.forceSave(`write_${index}`),
+    );
+
+    finish[0]();
+    await first;
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    // A write made once that save is under way is not in it.
+    const late = DatabaseSaveTrigger.forceSave("late_write");
+
+    finish[1]();
+    await Promise.all(waiting);
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(3));
+    finish[2]();
+    await late;
+    expect(save).toHaveBeenCalledTimes(3);
+  });
+
+  it("fails every caller of a shared save that did not land", async () => {
+    let finishFirst: () => void = () => {};
+    const save = vi
+      .fn<() => Promise<void>>()
+      .mockReturnValueOnce(new Promise((resolve) => (finishFirst = resolve)))
+      .mockRejectedValueOnce(new Error("disk full"));
+    DatabaseSaveTrigger.initialize(save);
+
+    const first = DatabaseSaveTrigger.forceSave("first_write");
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    const waiting = [
+      DatabaseSaveTrigger.forceSave("a"),
+      DatabaseSaveTrigger.forceSave("b"),
+    ];
+    finishFirst();
+    await first;
+
+    const results = await Promise.allSettled(waiting);
+    expect(results.map((result) => result.status)).toEqual([
+      "rejected",
+      "rejected",
+    ]);
+    expect(DatabaseSaveTrigger.isDirty).toBe(true);
+  });
+
   it("collapses force saves inside a batch into one save", async () => {
     const save = vi.fn().mockResolvedValue(undefined);
     DatabaseSaveTrigger.initialize(save);
