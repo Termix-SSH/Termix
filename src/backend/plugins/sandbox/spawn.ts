@@ -17,6 +17,7 @@ import { EventEmitter } from "node:events";
 import { randomUUID } from "node:crypto";
 import { decodeWire } from "./frames.js";
 import { encodePayload } from "./wire-codec.js";
+import { preferOomKill } from "./oom-score.js";
 import type { Readable } from "node:stream";
 import type { Transport, Wire } from "./rpc.js";
 import { processTransport } from "./rpc.js";
@@ -100,6 +101,7 @@ export const forkSpawner: Spawner = {
       child.once("spawn", () => resolve());
       child.once("error", reject);
     });
+    preferOomKill(child.pid);
     return {
       transport: processTransport(child),
       pid: child.pid,

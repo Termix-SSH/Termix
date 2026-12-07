@@ -28,6 +28,7 @@ import {
 import { signalProcess, type Owner } from "./signal.js";
 import { createOomTracker, exitCodeFor, stopMessage } from "./exit.js";
 import { readMemoryLimit } from "../memory.js";
+import { preferOomKill } from "../oom-score.js";
 
 const SANDBOX_MESSAGE = "tmx-sandbox";
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -227,7 +228,10 @@ function startPlugin(
   });
   children.set(id, child);
   owners.set(child, { uid, gid });
-  child.once("spawn", () => reply(core, { op: "spawned", id, pid: child.pid }));
+  child.once("spawn", () => {
+    preferOomKill(child.pid);
+    reply(core, { op: "spawned", id, pid: child.pid });
+  });
   // Every error, not just the first: a dead channel errors on each write.
   child.on("error", (error) =>
     reply(core, { op: "error", id, message: error.message }),
