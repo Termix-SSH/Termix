@@ -407,6 +407,22 @@ describe("runSshConfigImport", () => {
     expect(mocks.create.mock.calls[2][1].jumpHosts).toBeNull();
   });
 
+  it("resolves a ProxyJump to a secondary alias of a multi-alias Host line", async () => {
+    mocks.create
+      .mockResolvedValueOnce({ id: 81 })
+      .mockResolvedValueOnce({ id: 82 });
+    const result = await runSshConfigImport("u1", {
+      content:
+        "Host inner\n  HostName 192.0.2.20\n  User bob\n  ProxyJump web.internal\n" +
+        "Host web web.internal\n  HostName 192.0.2.10\n  User ops\n",
+    });
+    expect(result).toMatchObject({ success: 2, failed: 0, errors: [] });
+    expect(mocks.create.mock.calls[0][1].name).toBe("web");
+    expect(mocks.create.mock.calls[1][1].jumpHosts).toBe(
+      JSON.stringify([{ hostId: 81 }]),
+    );
+  });
+
   it("imports a host whose ProxyJump is not in the file without a jump host", async () => {
     mocks.create.mockResolvedValueOnce({ id: 61 });
     const result = await runSshConfigImport("u1", {
