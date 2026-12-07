@@ -32,6 +32,7 @@ import { redactHostSecrets } from "./ctx-hosts.js";
 import { issueUserToken } from "./ctx-users.js";
 import { hostStatus } from "./host-status-provider.js";
 import { probeHost } from "./ctx-probe.js";
+import { hostIdOf, recordExec } from "./exec-capture.js";
 import {
   getSshAuthProvider,
   listSshAuthProviders,
@@ -425,6 +426,7 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
         timeoutMs: undefined,
       });
       const details = `${describeHost(host)}: command run`;
+      const started = Date.now();
       try {
         const { runExec } = await import("./ctx-ssh-exec.js");
         const result = await runExec(
@@ -433,11 +435,29 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
           execOptions,
         );
         await audit("ssh_exec", details, { success: true });
+        recordExec({
+          plugin: pluginId,
+          hostId: hostIdOf(host),
+          command,
+          code: result.code,
+          stderr: result.stderr,
+          ms: Date.now() - started,
+          via: "exec",
+        });
         return result;
       } catch (error) {
         await audit("ssh_exec", details, {
           success: false,
           errorMessage: error instanceof Error ? error.message : String(error),
+        });
+        recordExec({
+          plugin: pluginId,
+          hostId: hostIdOf(host),
+          command: String(command),
+          code: null,
+          stderr: error instanceof Error ? error.message : String(error),
+          ms: Date.now() - started,
+          via: "exec",
         });
         throw error;
       } finally {
