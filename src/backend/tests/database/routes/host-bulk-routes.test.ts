@@ -105,6 +105,40 @@ Host bastion
     expect(result[0].proxyJump).toBe("jumphost.example.com");
   });
 
+  it("does not apply settings under a Match block to the previous Host", () => {
+    const config = `
+Host web
+    HostName example.org
+    User alice
+
+Match host web exec "true"
+    User root
+    Port 2222
+    ProxyJump bastion
+`;
+    expect(parseSSHConfig(config)).toEqual([
+      { name: "web", hostname: "example.org", user: "alice" },
+    ]);
+  });
+
+  it("starts reading Host blocks again after a Match block", () => {
+    const config = `
+Host a
+    HostName a.example.org
+
+Match all
+    User root
+
+Host b
+    HostName b.example.org
+    User bob
+`;
+    expect(parseSSHConfig(config)).toEqual([
+      { name: "a", hostname: "a.example.org" },
+      { name: "b", hostname: "b.example.org", user: "bob" },
+    ]);
+  });
+
   it("skips Host blocks without a HostName", () => {
     const config = `
 Host alias-only

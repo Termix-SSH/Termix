@@ -126,6 +126,14 @@ export function parseSSHConfig(content: string): SSHConfigHost[] {
       continue;
     }
 
+    // A Match block ends the Host block before it. Its settings depend on
+    // conditions that an import cannot evaluate, so they are not applied.
+    if (key === "match") {
+      if (current && current.hostname) results.push(current);
+      current = null;
+      continue;
+    }
+
     if (!current) continue;
 
     switch (key) {
