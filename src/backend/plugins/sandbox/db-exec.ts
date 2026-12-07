@@ -119,7 +119,21 @@ async function runRemote(
     return { rows };
   }
   const [result] = (await client.query(sql, values)) as [unknown];
-  return { rows: [result] };
+  return { rows: [plainResult(result)] };
+}
+
+/**
+ * mysql2 answers a write with a ResultSetHeader instance (and may give rows
+ * as class instances). The plugin wire only carries plain objects, so copy
+ * them; otherwise every write runs and then fails on the way back.
+ */
+function plainResult(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(plainResult);
+  if (value === null || typeof value !== "object") return value;
+  const proto = Object.getPrototypeOf(value);
+  if (proto === Object.prototype || proto === null) return value;
+  if (value instanceof Date || value instanceof Uint8Array) return value;
+  return { ...(value as Record<string, unknown>) };
 }
 
 /** Runs every statement in one transaction, or none of them. */
