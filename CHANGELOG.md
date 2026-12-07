@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- Features enabled together on SQLite can finish their setup without a database transaction error
 - Linked desktops can download the matching official version of a feature bundled on the server
 - Searching host defaults finds field labels inside contributed sections
 - Toolbar buttons pick up their host settings when the host list loads or changes

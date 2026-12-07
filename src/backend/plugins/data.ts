@@ -18,6 +18,7 @@ import {
   applyPluginMigrations,
   readMigrations,
   type MigrationRunner,
+  type AtomicMigrationRunner,
 } from "./migrations.js";
 
 /** Definitions registered by a plugin, in the order it declared them. */
@@ -83,7 +84,6 @@ export function resetPluginData(): void {
 }
 
 async function execute(statements: string[]): Promise<void> {
-  // getDb() has run() only on SQLite; runStatement picks execute() elsewhere.
   const { runStatement } =
     await import("../utils/crypto-migration/raw-rows.js");
   for (const statement of statements) {
@@ -110,23 +110,6 @@ async function executeInTransaction(statements: string[]): Promise<void> {
       await tx.execute(sql.raw(statement));
     }
   });
-}
-
-/**
- * SQLite has one connection, so a raw BEGIN covers the statements and the
- * migration record together.
- */
-async function sqliteTransaction(fn: () => Promise<void>): Promise<void> {
-  const { runStatement } =
-    await import("../utils/crypto-migration/raw-rows.js");
-  await runStatement(sql.raw("BEGIN"));
-  try {
-    await fn();
-    await runStatement(sql.raw("COMMIT"));
-  } catch (error) {
-    await runStatement(sql.raw("ROLLBACK")).catch(() => {});
-    throw error;
-  }
 }
 
 /**
@@ -180,10 +163,17 @@ export async function executeNamingFailure(
  */
 async function createMigrationRunner(
   dialect: DatabaseDialect = resolveDatabaseDialect(),
-): Promise<MigrationRunner> {
+): Promise<MigrationRunner | AtomicMigrationRunner> {
   const { createCurrentPluginMigrationRepository } =
     await import("../database/repositories/factory.js");
   const repository = createCurrentPluginMigrationRepository();
+
+  if (dialect === "sqlite") {
+    return {
+      dialect,
+      apply: (id, prepare) => repository.applySqliteMigrations(id, prepare),
+    };
+  }
 
   return {
     dialect,
@@ -195,12 +185,7 @@ async function createMigrationRunner(
       }));
     },
     execute:
-      dialect === "postgres"
-        ? executeInTransaction
-        : dialect === "mysql"
-          ? executeNamingFailure
-          : execute,
-    transaction: dialect === "sqlite" ? sqliteTransaction : undefined,
+      dialect === "postgres" ? executeInTransaction : executeNamingFailure,
     record: async (pluginId, migration) => {
       await repository.record(pluginId, migration.id, migration.checksum);
     },
