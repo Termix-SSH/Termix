@@ -1,8 +1,14 @@
 name: Build and Push Electron App
 
+run-name: Electron ${{ inputs.build_type }} ${{ inputs.source_ref || github.ref_name }}
+
 on:
   workflow_dispatch:
     inputs:
+      desktop_smoke:
+        description: Test the packaged apps on hosted runners
+        type: boolean
+        default: false
       build_type:
         description: "Platform to build for"
         required: true
@@ -33,6 +39,10 @@ on:
         default: ""
   workflow_call:
     inputs:
+      desktop_smoke:
+        description: Test the packaged apps on hosted runners
+        type: boolean
+        default: false
       build_type:
         description: "Platform to build for (all, windows, linux, macos)"
         required: true
@@ -1438,3 +1448,13 @@ jobs:
         run: |
           security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" || true
           rm -rf /tmp/asc_keys
+
+  desktop-smoke:
+    needs: [build-windows, build-linux, build-macos]
+    if: ${{ !cancelled() && inputs.desktop_smoke && inputs.artifact_destination == 'file' }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/desktop-smoke.yml
+    with:
+      electron_run_id: ${{ format('{0}', github.run_id) }}
