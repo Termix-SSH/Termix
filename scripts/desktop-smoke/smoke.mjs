@@ -118,15 +118,21 @@ async function toShell() {
   const skip = page.getByRole("button", { name: /^(Skip setup|Not now)$/ });
   const allOn = page.getByRole("button", { name: /^Turn all on$/ });
   const next = page.getByRole("button", { name: /^(Next|Done)$/ });
+  // Slow runners re-render mid click, so a failed click just tries again.
+  const press = (button) =>
+    button
+      .first()
+      .click({ timeout: 5000 })
+      .catch(() => {});
   await until(async () => {
     if (await page.locator("[data-rail-item]").first().isVisible()) return true;
-    if (await skip.first().isVisible()) await skip.first().click();
+    if (await skip.first().isVisible()) await press(skip);
     else if (
       (await next.first().isVisible()) &&
       (await next.first().isEnabled())
     ) {
-      if (await allOn.first().isVisible()) await allOn.first().click();
-      await next.first().click();
+      if (await allOn.first().isVisible()) await press(allOn);
+      await press(next);
     }
     return false;
   }, 180000);
@@ -255,11 +261,26 @@ if (ready) {
     }
   });
   const rail = page.locator("[data-rail-item][title]:visible");
+  const localRail = page
+    .locator('[data-rail-item][title^="Local Terminal"]:visible')
+    .first();
+  const onRail = await check("rail-local-terminal", () =>
+    localRail.waitFor({ timeout: 15000 }),
+  );
   await check("local-terminal", async () => {
-    await page
-      .locator('[data-rail-item][title^="Local Terminal"]')
-      .first()
-      .click();
+    // Still test the shell from the palette when the rail lacks it.
+    if (onRail) await localRail.click();
+    else {
+      await page.keyboard.press(
+        process.platform === "darwin" ? "Meta+k" : "Control+k",
+      );
+      await page.locator("[cmdk-input]").fill("Local Terminal");
+      await page
+        .locator("[cmdk-item]")
+        .filter({ hasText: "Local Terminal" })
+        .first()
+        .click();
+    }
     const marker = "termix" + randomUUID().replaceAll("-", "");
     const frame = await until(async () => {
       const urls = await page
@@ -311,6 +332,9 @@ if (ready) {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
+  });
+  page.on("response", (r) => {
+    if (r.status() >= 500) errors.push(r.status() + " " + r.url());
   });
   const titles = await rail.evaluateAll((nodes) => nodes.map((n) => n.title));
   await check("rail-inventory", async () => {

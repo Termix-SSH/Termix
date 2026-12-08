@@ -78,7 +78,9 @@ const arm64Package = {
   "@img/sharp-linux-arm64/lib/sharp-linux-arm64.node": 183,
   "@img/sharp-linux-x64/lib/sharp-linux-x64.node": 62,
   "@img/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.8": 62,
-  "better-sqlite3/build/Release/better_sqlite3.node": 183,
+  "better-sqlite3/prebuilds/linux-arm64.node": 183,
+  "better-sqlite3/prebuilds/linux-x64.node": 62,
+  "better-sqlite3/prebuilds/linuxmusl-x64.node": 62,
   "@serialport/bindings-cpp/prebuilds/linux-x64/bindings.glibc.node": 62,
   "@serialport/bindings-cpp/prebuilds/linux-arm64/bindings.glibc.node": 183,
 };

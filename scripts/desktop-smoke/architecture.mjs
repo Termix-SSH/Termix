@@ -23,7 +23,7 @@ export function foreign(file, platform, arch) {
   const parts = file.split(/[\\/]/);
   return parts.some((part, i) => {
     if (parts[i - 1] === "prebuilds") {
-      const [os, cpus = ""] = part.split("-");
+      const [os, cpus = ""] = part.replace(/\.node$/, "").split("-");
       return os !== platform || !cpus.split("+").includes(arch);
     }
     const owner = parts[i - 1] ?? "";
@@ -63,7 +63,7 @@ export function scan(root, arch, platform = process.platform) {
   if (process.platform !== "win32" && files.length)
     console.log(execFileSync("file", files, { encoding: "utf8" }));
   const sharp = new RegExp(`sharp-${platform}(musl)?-${arch}[\\\\/].*\\.node$`);
-  for (const required of [sharp, /better_sqlite3\.node$/i]) {
+  for (const required of [sharp, /better.sqlite3.*\.node$/i]) {
     if (!files.some((f) => required.test(f)))
       errors.push("Missing " + required);
   }
