@@ -99,6 +99,61 @@ describe("OpenTabRepository", () => {
     });
   });
 
+  it("keeps one-of-a-kind tabs apart when two users open the same tab id", async () => {
+    const repo = await createRepository();
+    const notes = {
+      id: "notes",
+      tabType: "notes",
+      label: "Notes",
+      tabOrder: 0,
+    };
+
+    await repo.upsertForUser("user-1", notes, "2026-06-27T01:00:00.000Z");
+    await repo.upsertForUser(
+      "user-2",
+      { ...notes, label: "Bob notes" },
+      "2026-06-27T01:00:00.000Z",
+    );
+    await repo.replaceForUser("user-2", [{ ...notes, tabOrder: 2 }]);
+    expect(await repo.updateForUser("user-2", "notes", { tabOrder: 3 })).toBe(
+      true,
+    );
+
+    const mine = await repo.listRecentForUser("user-1", "2026-01-01");
+    const theirs = await repo.listRecentForUser("user-2", "2026-01-01");
+    expect(mine.map((t) => [t.id, t.label, t.tabOrder])).toEqual([
+      ["notes", "Notes", 0],
+    ]);
+    expect(theirs.map((t) => [t.id, t.label, t.tabOrder])).toEqual([
+      ["notes", "Notes", 3],
+    ]);
+
+    expect(await repo.deleteForUser("user-2", "notes")).toBe(1);
+    expect(await repo.listRecentForUser("user-1", "2026-01-01")).toHaveLength(
+      1,
+    );
+  });
+
+  it("still finds rows saved before ids were scoped per user", async () => {
+    const repo = await createRepository();
+    await adapter!.exec(`
+      INSERT INTO user_open_tabs (id, user_id, tab_type, label, tab_order, updated_at)
+      VALUES ('legacy-tab', 'user-1', 'notes', 'Old', 0, '2026-06-27T01:00:00.000Z');
+    `);
+
+    await repo.upsertForUser("user-1", {
+      id: "legacy-tab",
+      tabType: "notes",
+      label: "Renamed",
+      tabOrder: 1,
+    });
+    const tabs = await repo.listRecentForUser("user-1", "2026-01-01");
+    expect(tabs.map((t) => [t.id, t.label])).toEqual([
+      ["legacy-tab", "Renamed"],
+    ]);
+    expect(await repo.deleteForUser("user-1", "legacy-tab")).toBe(1);
+  });
+
   it("replaces, updates, and deletes tabs for a user", async () => {
     let writeCount = 0;
     const repo = await createRepository(() => {

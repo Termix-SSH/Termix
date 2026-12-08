@@ -30,6 +30,7 @@
 - Behind a login proxy, the plugin list for the sign in screen, guest pages and the diagnostics check now loads through /plugin-api/
 - Screen readers no longer announce an extra unnamed list next to searchable dropdowns, and their empty placeholder is translated
 - Screen readers name the sort dropdown on the Plugins tab
+- Open tabs like Notes are saved again for every user, not only the first one to open them
 - Plugin apps, tabs and host actions with an icon the layout can't draw show the plugin icon instead of crashing the layout
 - Saved plugin registrations are cleared when a plugin is turned off, updated, uninstalled or restored, and when you reset the look
 - Plugins start in the Mac App Store app, which was built without the plugin runtime
