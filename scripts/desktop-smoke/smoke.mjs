@@ -189,8 +189,15 @@ const ready = await check("local-account", async () => {
     Number.isInteger(window.electronAPI?.backendPort),
   );
   const port = await page.evaluate(() => window.electronAPI.backendPort);
-  const response = await fetch("http://localhost:" + port + "/health");
-  assert(response.ok, "Embedded backend returned " + response.status);
+  await until(
+    () =>
+      fetch("http://localhost:" + port + "/health", {
+        signal: AbortSignal.timeout(2500),
+      })
+        .then((res) => res.ok)
+        .catch(() => false),
+    90000,
+  );
   const skip = page.getByRole("button", { name: /^(Skip setup|Not now)$/ });
   await until(async () => {
     if (await skip.first().isVisible()) await skip.first().click();

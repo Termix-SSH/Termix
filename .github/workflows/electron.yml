@@ -5,6 +5,10 @@ run-name: Electron ${{ inputs.build_type }} ${{ inputs.source_ref || github.ref_
 on:
   workflow_dispatch:
     inputs:
+      smoke_artifact_run:
+        description: Existing Electron file run for a smoke rerun without a rebuild
+        type: string
+        default: ""
       desktop_smoke:
         description: Test the packaged apps on hosted runners
         type: boolean
@@ -39,6 +43,10 @@ on:
         default: ""
   workflow_call:
     inputs:
+      smoke_artifact_run:
+        description: Existing Electron file run for a smoke rerun without a rebuild
+        type: string
+        default: ""
       desktop_smoke:
         description: Test the packaged apps on hosted runners
         type: boolean
@@ -120,7 +128,7 @@ env:
 jobs:
   build-windows:
     runs-on: blacksmith-4vcpu-windows-2025
-    if: (inputs.build_type == 'all' || inputs.build_type == 'windows' || inputs.build_type == '') && inputs.artifact_destination != 'submit'
+    if: inputs.smoke_artifact_run == '' && (inputs.build_type == 'all' || inputs.build_type == 'windows' || inputs.build_type == '') && inputs.artifact_destination != 'submit'
     permissions:
       contents: read
       id-token: write
@@ -396,7 +404,7 @@ jobs:
 
   build-linux:
     runs-on: blacksmith-8vcpu-ubuntu-2404
-    if: (inputs.build_type == 'all' || inputs.build_type == 'linux' || inputs.build_type == '') && inputs.artifact_destination != 'submit'
+    if: inputs.smoke_artifact_run == '' && (inputs.build_type == 'all' || inputs.build_type == 'linux' || inputs.build_type == '') && inputs.artifact_destination != 'submit'
     permissions:
       contents: read
     env:
@@ -580,7 +588,7 @@ jobs:
   build-macos:
     runs-on: blacksmith-6vcpu-macos-latest
     environment: build
-    if: (inputs.build_type == 'macos' || inputs.build_type == 'all') && inputs.artifact_destination != 'submit'
+    if: inputs.smoke_artifact_run == '' && (inputs.build_type == 'macos' || inputs.build_type == 'all') && inputs.artifact_destination != 'submit'
     permissions:
       # Uploads the Homebrew cask to the release.
       contents: write
@@ -1457,4 +1465,4 @@ jobs:
       actions: read
     uses: ./.github/workflows/desktop-smoke.yml
     with:
-      electron_run_id: ${{ format('{0}', github.run_id) }}
+      electron_run_id: ${{ inputs.smoke_artifact_run || format('{0}', github.run_id) }}
