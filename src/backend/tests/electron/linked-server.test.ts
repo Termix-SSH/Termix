@@ -162,6 +162,30 @@ describe("linked server in Electron main", () => {
     expect(linked.ownLoginFor("POST", url, bearer)).toBeNull();
   });
 
+  it("takes the session from GET to the link's host id lookup only", () => {
+    linked.setLinkedServer({
+      origin: ORIGIN,
+      serverUrl: `${ORIGIN}/current/`,
+    });
+    const url = `${ORIGIN}/current/sync/v2/hosts/sync-1`;
+    const bearer = { Authorization: "Bearer tok" };
+    expect(linked.ownLoginFor("GET", url, bearer)).toBe("tok");
+    for (const method of ["POST", "PUT", "DELETE"]) {
+      expect(linked.ownLoginFor(method, url, bearer)).toBeNull();
+    }
+    for (const other of [
+      `${ORIGIN}/current/sync/v2/hosts`,
+      `${ORIGIN}/current/sync/v2/hosts/`,
+      `${ORIGIN}/current/sync/v2/hosts/sync-1/x`,
+      `${ORIGIN}/other/sync/v2/hosts/sync-1`,
+      `${ORIGIN}/current/sync/v2/info`,
+      "https://other.example/current/sync/v2/hosts/sync-1",
+    ]) {
+      expect(linked.ownLoginFor("GET", other, bearer)).toBeNull();
+    }
+    expect(linked.ownLoginFor("GET", url, {})).toBeNull();
+  });
+
   it.each([
     [
       "basic auth",
@@ -174,25 +198,29 @@ describe("linked server in Electron main", () => {
       "Bearer proxy-key",
     ],
   ])(
-    "keeps the frame token request's own session when %s takes Authorization",
+    "keeps the frame token and host id requests' own session when %s takes Authorization",
     (_name, proxy, proxyAuthorization) => {
       linked.setLinkedServer({ origin: ORIGIN, ...proxy });
-      const url = `${ORIGIN}/plugins/frame-tokens`;
-      const sent = { Authorization: "Bearer tok" };
-      // What main.cjs does: the request's own session goes in as the jwt
-      // cookie in place of a remembered login, then the proxy headers apply.
-      const own = linked.ownLoginFor("POST", url, sent);
-      expect(own).toBe("tok");
-      const headers = linked.applyLinkHeaders(url, {
-        ...sent,
-        Cookie: `jwt=${own}`,
-      });
-      const authorization = Object.entries(headers)
-        .filter(([name]) => name.toLowerCase() === "authorization")
-        .map(([, value]) => value);
-      expect(authorization).toEqual([proxyAuthorization]);
-      // Termix reads the first jwt cookie: the captured session.
-      expect(headers.Cookie).toMatch(/^jwt=tok(;|$)/);
+      for (const [method, url] of [
+        ["POST", `${ORIGIN}/plugins/frame-tokens`],
+        ["GET", `${ORIGIN}/sync/v2/hosts/sync-1`],
+      ]) {
+        const sent = { Authorization: "Bearer tok" };
+        // What main.cjs does: the request's own session goes in as the jwt
+        // cookie in place of a remembered login, then the proxy headers apply.
+        const own = linked.ownLoginFor(method, url, sent);
+        expect(own).toBe("tok");
+        const headers = linked.applyLinkHeaders(url, {
+          ...sent,
+          Cookie: `jwt=${own}`,
+        });
+        const authorization = Object.entries(headers)
+          .filter(([name]) => name.toLowerCase() === "authorization")
+          .map(([, value]) => value);
+        expect(authorization).toEqual([proxyAuthorization]);
+        // Termix reads the first jwt cookie: the captured session.
+        expect(headers.Cookie).toMatch(/^jwt=tok(;|$)/);
+      }
     },
   );
 

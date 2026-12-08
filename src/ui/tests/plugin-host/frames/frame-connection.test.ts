@@ -7,6 +7,14 @@ const mocks = vi.hoisted(() => ({
     data: new TextEncoder().encode("{}").buffer,
     headers: { "content-type": "application/json" },
   })),
+  /** The linked server's core API: its id for the synced host "sync-1". */
+  remoteGet: vi.fn(async (config: { url?: string }) => ({
+    data: config.url === "/sync/v2/hosts/sync-1" ? { id: 42 } : {},
+    status: 200,
+    statusText: "OK",
+    headers: {},
+    config,
+  })),
   post: vi.fn(async (_url: string, body?: { ids: string[] }) => ({
     data: {
       tokens: Object.fromEntries(
@@ -89,6 +97,7 @@ const linked = vi.hoisted(() => {
 vi.mock("@/lib/linked-server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/linked-server")>()),
   getLinkedSession: linked.session,
+  getLinkedServerUrl: async () => (await linked.session())?.serverUrl ?? null,
 }));
 
 vi.mock("@/main-axios", async (importOriginal) => ({
@@ -127,6 +136,7 @@ import {
   setTabActivator,
 } from "@/plugin-host/frames/frame-state";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
+import { getRemoteCoreApi } from "@/main-axios";
 
 const summary = (
   id: string,
@@ -442,6 +452,111 @@ describe("hosts that connect from the linked server", () => {
     linked.state.ownLoginFor = electronLink.ownLoginFor;
     connectFrame(iframe, "docker", "view", "tab:docker", {});
     send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+  });
+
+  it("looks the linked server up again each time the frame asks", async () => {
+    desktop("remote");
+    // An earlier lookup found no link yet; the next ask finds it.
+    linked.session.mockResolvedValueOnce(null);
+    try {
+      expect(await call("desktop.remoteServerUrl")).toMatchObject({
+        ok: true,
+        value: null,
+      });
+    } finally {
+      linked.session.mockReset();
+      linked.session.mockImplementation(async () => ({
+        serverUrl: "https://linked.example/base",
+        token: linked.sessionToken,
+      }));
+    }
+    expect(await call("desktop.remoteServerUrl")).toMatchObject({
+      ok: true,
+      value: "https://linked.example/base",
+    });
+  });
+
+  it("finds a synced host's id on the linked server for the frame", async () => {
+    desktop("remote");
+    setPluginSummaries([
+      summary("docker", ["terminal.resolveTheme"], ["hosts:read"]),
+    ]);
+    const remoteApi = getRemoteCoreApi();
+    const adapter = remoteApi.defaults.adapter;
+    remoteApi.defaults.adapter = mocks.remoteGet as never;
+    try {
+      expect(await call("desktop.remoteHostId", ["sync-1"])).toMatchObject({
+        ok: true,
+        value: 42,
+      });
+    } finally {
+      remoteApi.defaults.adapter = adapter;
+    }
+    expect(mocks.remoteGet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: "/sync/v2/hosts/sync-1",
+        baseURL: "https://linked.example/base",
+      }),
+    );
+    // Electron main sends the lookup's own Bearer token as the jwt cookie,
+    // in place of a login it remembers for that server.
+    const sent = mocks.remoteGet.mock.calls.at(-1)![0] as {
+      baseURL: string;
+      url: string;
+      headers: { toJSON?: () => Record<string, string> };
+    };
+    const headers = (sent.headers.toJSON?.() ?? sent.headers) as Record<
+      string,
+      string
+    >;
+    expect(
+      electronLink.ownLoginFor("GET", `${sent.baseURL}${sent.url}`, headers),
+    ).toBe(linked.sessionToken);
+  });
+
+  it("looks no host up for a frame without hosts:read", async () => {
+    desktop("remote");
+    mocks.remoteGet.mockClear();
+    const remoteApi = getRemoteCoreApi();
+    const adapter = remoteApi.defaults.adapter;
+    remoteApi.defaults.adapter = mocks.remoteGet as never;
+    try {
+      expect(await call("desktop.remoteHostId", ["sync-1"])).toMatchObject({
+        ok: true,
+        value: null,
+      });
+    } finally {
+      remoteApi.defaults.adapter = adapter;
+    }
+    expect(mocks.remoteGet).not.toHaveBeenCalled();
+  });
+
+  it("tells a guest page's frame nothing about the linked server", async () => {
+    desktop("remote");
+    // With hosts:read, only the guest check stands between the frame and
+    // the lookup.
+    setPluginSummaries([
+      summary("docker", ["terminal.resolveTheme"], ["hosts:read"]),
+    ]);
+    mocks.remoteGet.mockClear();
+    const remoteApi = getRemoteCoreApi();
+    const adapter = remoteApi.defaults.adapter;
+    remoteApi.defaults.adapter = mocks.remoteGet as never;
+    setGuestRuntime(true);
+    try {
+      expect(await call("desktop.remoteServerUrl")).toMatchObject({
+        ok: true,
+        value: null,
+      });
+      expect(await call("desktop.remoteHostId", ["sync-1"])).toMatchObject({
+        ok: true,
+        value: null,
+      });
+      expect(mocks.remoteGet).not.toHaveBeenCalled();
+    } finally {
+      setGuestRuntime(false);
+      remoteApi.defaults.adapter = adapter;
+    }
   });
 
   it("tells the frame the desktop-wide default origin", async () => {

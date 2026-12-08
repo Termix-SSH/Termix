@@ -1,7 +1,12 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 
 const getLinkedSession = vi.hoisted(() => vi.fn(async () => null));
-vi.mock("@/lib/linked-server", () => ({ getLinkedSession }));
+vi.mock("@/lib/linked-server", () => ({
+  getLinkedSession,
+  getLinkedServerUrl: async () =>
+    ((await getLinkedSession()) as { serverUrl: string } | null)?.serverUrl ??
+    null,
+}));
 import {
   buildOriginWsUrl,
   resolveConnectionOrigin,

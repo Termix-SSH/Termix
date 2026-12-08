@@ -71,7 +71,7 @@ import { FrameRoot, setFrameProps, type FrameFit } from "./frame-root";
 import { setShellScrollEmitter, setShellViewport } from "./shell-scroll";
 import { setFrameCoverEmitter } from "./frame-cover";
 import { whenFrameShown } from "./frame-paint";
-import { markFrameDesktop } from "./frame-desktop";
+import { connectFrameLinkedServer, markFrameDesktop } from "./frame-desktop";
 import { createFrameRemoteApi } from "./frame-remote-api";
 
 /** Time for overlay effects to run before the frame reports its live work. */
@@ -299,6 +299,7 @@ async function boot() {
       ]) as Promise<WebSocketConnectionTarget | null>,
   });
   setFrameDefaultOrigin(() => port.call("desktop.connectionOrigin"));
+  connectFrameLinkedServer((method, args) => port.call(method, args));
   const remoteApi = createFrameRemoteApi((method, args) =>
     port.call(method, args),
   );

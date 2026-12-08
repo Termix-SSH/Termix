@@ -45,6 +45,28 @@ export async function getLinkedSession(): Promise<LinkedSession | null> {
   return inflight;
 }
 
+/**
+ * A sandboxed plugin frame can't read the link itself: the frame policy
+ * refuses /sync/link/session, and the session must stay in the shell. The
+ * frame runtime asks the shell for the server's address instead.
+ */
+let frameServerUrl: (() => Promise<unknown>) | null = null;
+
+export function setFrameLinkedServerUrl(
+  read: (() => Promise<unknown>) | null,
+): void {
+  frameServerUrl = read;
+}
+
+/** The linked server's address alone, or null when not linked. */
+export async function getLinkedServerUrl(): Promise<string | null> {
+  if (frameServerUrl) {
+    const url = await frameServerUrl();
+    return typeof url === "string" ? url : null;
+  }
+  return (await getLinkedSession())?.serverUrl ?? null;
+}
+
 export function notifySyncChanged(): void {
   cached = null;
   window.dispatchEvent(new CustomEvent(SYNC_CHANGED_EVENT));

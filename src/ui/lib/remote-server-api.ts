@@ -16,11 +16,27 @@ export async function getConnectedRemoteApi(): Promise<AxiosInstance | null> {
   return (await getLinkedSession()) ? getRemoteCoreApi() : null;
 }
 
+/**
+ * A sandboxed plugin frame has no linked session to ask with, so the frame
+ * runtime has the shell look the id up.
+ */
+let frameRemoteHostId: ((syncId: string) => Promise<unknown>) | null = null;
+
+export function setFrameRemoteHostId(
+  read: ((syncId: string) => Promise<unknown>) | null,
+): void {
+  frameRemoteHostId = read;
+}
+
 /** The linked server's own id for a host, found by its sync id. */
 export async function resolveRemoteHostId(
   syncId: string | null | undefined,
 ): Promise<number | null> {
   if (!syncId) return null;
+  if (frameRemoteHostId) {
+    const id = await frameRemoteHostId(syncId);
+    return typeof id === "number" ? id : null;
+  }
   const api = await getConnectedRemoteApi();
   if (!api) return null;
   try {

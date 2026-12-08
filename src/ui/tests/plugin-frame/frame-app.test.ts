@@ -171,3 +171,22 @@ describe("icons a frame sends", () => {
     dispose();
   });
 });
+
+describe("the desktop's linked server in a frame", () => {
+  it("asks the shell, not the state read when the shell started", async () => {
+    // The frame's shared state still says the desktop is not linked.
+    const call = vi.fn(async () => "https://linked.example");
+    const { app, dispose } = frameApp(call);
+    await expect(app.desktop.remoteServerUrl()).resolves.toBe(
+      "https://linked.example",
+    );
+    expect(call).toHaveBeenCalledWith("desktop.remoteServerUrl");
+    dispose();
+  });
+
+  it("is null when the desktop is not linked", async () => {
+    const { app, dispose } = frameApp(vi.fn(async () => undefined));
+    await expect(app.desktop.remoteServerUrl()).resolves.toBeNull();
+    dispose();
+  });
+});

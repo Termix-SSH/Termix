@@ -44,6 +44,7 @@
 - Exporting and importing hosts keeps sub-hosts under their parent host
 - Importing an SSH config sets ProxyJump hosts from the same file as jump hosts
 - Full page views that plugins open from a button or menu show up instead of staying hidden
+- Desktop app linked to a server: plugin views can read the link, the host's id on the server and the server's socket address through the app, so remote desktop hosts set to connect from the server no longer fail with "Remote server required"
 
 ## 26.12.0
 

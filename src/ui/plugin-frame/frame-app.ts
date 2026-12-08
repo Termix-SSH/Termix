@@ -785,7 +785,10 @@ export function createFrameApp(host: FrameAppHost): {
       get available() {
         return getFrameState().desktop.available;
       },
-      remoteServerUrl: async () => getFrameState().desktop.remoteServerUrl,
+      // Asked each time: the shared state is read once when the shell
+      // starts, which can be before the desktop's link can be looked up.
+      remoteServerUrl: async () =>
+        ((await host.call("desktop.remoteServerUrl")) as string | null) ?? null,
       onRemoteServerChange: (listener) => {
         noteLiveWork("desktop.onRemoteServerChange");
         let last = getFrameState().desktop.remoteServerUrl;

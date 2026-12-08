@@ -1599,8 +1599,8 @@ function createWindow() {
         details.requestHeaders.Referer = "https://termix.site/";
       }
 
-      // A linked frame token request carries its own session as the jwt,
-      // never a login remembered for that server (linked-server.cjs).
+      // A linked frame token or host id request carries its own session as
+      // the jwt, never a login remembered for that server (linked-server.cjs).
       const ownLogin = linkedServer.ownLoginFor(
         details.method,
         details.url,
