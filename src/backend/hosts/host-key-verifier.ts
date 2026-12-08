@@ -458,6 +458,8 @@ export class SSHHostKeyVerifier {
       keyType,
       algorithm,
     );
+    // Pollers that stopped on an untrusted key start again.
+    pluginEvents.emit(TOPICS.hostKeyUpdated, { hostId });
   }
 
   private static async updateHostKey(

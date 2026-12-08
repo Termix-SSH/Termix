@@ -28,6 +28,7 @@
 - Host actions and menu items from plugins can open links again when you click them
 - Docker: plugin data keeps its owner when the container restarts, so plugins can read their own files again
 - Behind a login proxy, the plugin list for the sign in screen, guest pages and the diagnostics check now loads through /plugin-api/
+- Background checks on a new host start working once you trust its key the first time, instead of staying stopped until a restart
 - Screen readers no longer announce an extra unnamed list next to searchable dropdowns, and their empty placeholder is translated
 - Screen readers name the sort dropdown on the Plugins tab
 - Open tabs like Notes are saved again for every user, not only the first one to open them
