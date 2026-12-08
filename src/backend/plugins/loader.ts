@@ -50,7 +50,7 @@ import {
   disposePluginHandle,
   type PluginHandle,
 } from "./ctx.js";
-import { resolveRequirements } from "./service-registry.js";
+import { waitForRequirements } from "./service-registry.js";
 import { recordConflict } from "./conflicts.js";
 import { makeTreeReadable } from "./readable-tree.js";
 import { tablePrefix } from "@termix-ssh/plugin-sdk/db";
@@ -739,7 +739,9 @@ export class PluginLoader {
   ): Promise<void> {
     const runner = await getPluginRunner();
     try {
-      const resolution = resolveRequirements(plugin.manifest);
+      const resolution = await waitForRequirements(plugin.manifest, (service) =>
+        this.providerStarting(plugin.id, service),
+      );
       if (!resolution.satisfied) {
         throw new Error(`Plugin ${plugin.id} ${resolution.errors.join("; ")}`);
       }
@@ -793,6 +795,17 @@ export class PluginLoader {
       plugin.handle = null;
       throw error instanceof Error ? error : new Error(plugin.lastError);
     }
+  }
+
+  /** True when another plugin that provides `service` is starting or running. */
+  private providerStarting(consumerId: string, service: string): boolean {
+    for (const other of this.plugins.values()) {
+      if (other.id === consumerId) continue;
+      if (other.state !== "activating" && other.state !== "active") continue;
+      if (other.manifest.provides?.some((p) => p.service === service))
+        return true;
+    }
+    return false;
   }
 
   /** Marks a plugin failed from outside a call (its process kept crashing). */
