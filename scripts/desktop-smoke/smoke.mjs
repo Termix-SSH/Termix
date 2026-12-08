@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import os from "node:os";
 import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
+import { connectTarget, typeInTerminal, hasMarker } from "./frame.mjs";
 import { scan, checkBinary } from "./architecture.mjs";
 
 const { APP, RESOURCES, ARCH, FORMAT, RUNNER_TEMP } = process.env;
@@ -113,39 +114,13 @@ function descendants(pid) {
 
 const address = "http://127.0.0.1:9333";
 async function frameContents(target) {
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  const session = await connectTarget(target);
   try {
-    return await new Promise((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(Error("Frame CDP timed out")),
-        5000,
-      );
-      ws.onerror = () => {
-        clearTimeout(timer);
-        reject(Error("Frame CDP failed"));
-      };
-      ws.onopen = () =>
-        ws.send(
-          JSON.stringify({
-            id: 1,
-            method: "Runtime.evaluate",
-            params: {
-              expression:
-                "({desktop:window.IS_ELECTRON,content:!!document.body?.querySelector('button,input,canvas,svg,img,[role]') || !!document.body?.innerText.trim()})",
-              returnByValue: true,
-            },
-          }),
-        );
-      ws.onmessage = (e) => {
-        const m = JSON.parse(e.data);
-        if (m.id === 1) {
-          clearTimeout(timer);
-          resolve(m.result?.result?.value);
-        }
-      };
-    });
+    return await session.evaluate(
+      "({desktop:window.IS_ELECTRON,content:!!document.body?.querySelector('button,input,canvas,svg,img,[role]') || !!document.body?.innerText.trim()})",
+    );
   } finally {
-    ws.close();
+    session.close();
   }
 }
 
@@ -169,8 +144,11 @@ child.on("error", (e) => {
 let browser;
 const ready = await check("local-account", async () => {
   await until(async () => {
-    if (child.exitCode !== null || startError)
-      throw startError || Error("App exited " + child.exitCode);
+    if (child.exitCode !== null || child.signalCode || startError)
+      throw (
+        startError ||
+        Error("App exited " + (child.signalCode || child.exitCode))
+      );
     return fetch(address + "/json/version")
       .then((r) => r.ok)
       .catch(() => false);
@@ -180,9 +158,7 @@ const ready = await check("local-account", async () => {
     browser
       .contexts()[0]
       ?.pages()
-      .find(
-        (p) => p.url().startsWith("termix:") || p.url().includes("index.html"),
-      ),
+      .find((p) => p.url().startsWith("app://termix/")),
   );
   page.setDefaultTimeout(12000);
   await page.waitForFunction(() =>
@@ -267,21 +243,51 @@ if (ready) {
       .locator('[data-rail-item][title^="Local Terminal"]')
       .first()
       .click();
-    const terminal = page
-      .frameLocator("iframe[data-plugin-frame]:visible")
-      .last();
-    await terminal.locator(".xterm").click();
     const marker = "termix" + randomUUID().replaceAll("-", "");
+    const frame = await until(async () => {
+      const urls = await page
+        .locator("iframe[data-plugin-frame]:visible")
+        .evaluateAll((nodes) => nodes.map((n) => n.src));
+      const targets = await fetch(address + "/json/list").then((r) => r.json());
+      for (const url of urls) {
+        const target = targets.find(
+          (t) => t.type === "iframe" && t.url === url,
+        );
+        if (target) {
+          const session = await connectTarget(target);
+          try {
+            if (
+              await session.evaluate(
+                "!!document.querySelector('.xterm-helper-textarea')",
+              )
+            )
+              return { target };
+          } finally {
+            session.close();
+          }
+        } else {
+          const attached = page.frames().find((f) => f.url() === url);
+          if (await attached?.locator(".xterm").isVisible())
+            return { attached };
+        }
+      }
+    });
+    if (frame.target)
+      return typeInTerminal(frame.target, page.keyboard, marker);
+    await frame.attached.locator(".xterm").click();
     await page.keyboard.type("echo " + marker);
     await page.keyboard.press("Enter");
     await until(async () =>
-      (
-        await terminal
-          .locator(
-            ".xterm-rows > div, .xterm-accessibility-tree [role=listitem]",
-          )
-          .allTextContents()
-      ).some((s) => s.trim() === marker),
+      hasMarker(
+        (
+          await frame.attached
+            .locator(
+              ".xterm-rows > div, .xterm-accessibility-tree [role=listitem]",
+            )
+            .allTextContents()
+        ).join("\n"),
+        marker,
+      ),
     );
   });
   const errors = [];
