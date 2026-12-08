@@ -369,7 +369,7 @@ jobs:
       # no update files: a full install updates through the normal build and
       # downloads the plugins it had on.
       - name: Build Windows x64 full installer
-        if: inputs.artifact_destination != 'none'
+        if: inputs.artifact_destination != 'none' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TERMIX_PLUGIN_PROFILE: full
@@ -564,7 +564,7 @@ jobs:
 
       # Every official plugin, for installs without internet. No update files.
       - name: Build Linux x64 full packages
-        if: inputs.artifact_destination != 'none'
+        if: inputs.artifact_destination != 'none' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TERMIX_PLUGIN_PROFILE: full
@@ -682,7 +682,7 @@ jobs:
       # Betas never go to the App Store, so they skip the MAS package.
       - name: Build macOS App Store Package
         id: mas_build
-        if: steps.check_certs.outputs.has_certs == 'true' && inputs.version_override == ''
+        if: steps.check_certs.outputs.has_certs == 'true' && inputs.version_override == '' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
         env:
           ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -888,7 +888,7 @@ jobs:
       # Every official plugin, for installs without internet. Signed like the
       # normal DMG, with no update files.
       - name: Build macOS universal full DMG
-        if: inputs.artifact_destination != 'none'
+        if: inputs.artifact_destination != 'none' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
         env:
           ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
           APPLE_ID: ${{ secrets.APPLE_ID }}
