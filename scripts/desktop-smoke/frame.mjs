@@ -81,11 +81,24 @@ export async function typeInTerminal(target, keyboard, marker) {
       "document.querySelector('.xterm-helper-textarea')?.focus(); document.activeElement?.matches('.xterm-helper-textarea')";
     if (!(await session.evaluate(focus)))
       throw Error("Local Terminal did not expose the shell input");
+    // Typing before a slow shell (PowerShell on ARM) has drawn its prompt
+    // can lose the Enter, so wait for its output to settle first.
+    let seen = -1;
+    for (const end = Date.now() + 30000; Date.now() < end; await sleep(1500)) {
+      if (output.length && output.length === seen) break;
+      seen = output.length;
+    }
     await keyboard.type("echo " + marker);
     await keyboard.press("Enter");
-    const end = Date.now() + 20000;
+    let retried = false;
+    const start = Date.now();
+    const end = start + 30000;
     do {
       if (hasMarker(output, marker)) return;
+      if (!retried && Date.now() - start > 10000) {
+        retried = true;
+        await keyboard.press("Enter");
+      }
       const rows = await session.evaluate(
         "Array.from(document.querySelectorAll('.xterm-rows > div,.xterm-accessibility-tree [role=listitem]'), n => n.textContent).join('\\n')",
       );
