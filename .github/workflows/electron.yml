@@ -459,7 +459,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEBUG: electron-builder
-        run: npm run build && npx electron-builder --linux --x64 --publish never
+        # Naming the targets makes --x64 count; otherwise the config's arch
+        # lists build both arches here.
+        run: npm run build && npx electron-builder --linux AppImage deb tar.gz --x64 --publish never
 
       - name: Check the plugin fence on the packaged runtime
         env:
@@ -476,7 +478,7 @@ jobs:
         run: |
           rm -rf node_modules/@serialport/bindings-cpp/build
           CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ npx electron-rebuild -f -a arm64 -o node-pty
-          npx electron-builder --linux --arm64 --publish never -c.npmRebuild=false
+          npx electron-builder --linux AppImage deb tar.gz --arm64 --publish never -c.npmRebuild=false
 
       - name: Rename Linux artifacts for consistency
         run: |
@@ -576,6 +578,8 @@ jobs:
           TERMIX_PLUGIN_PROFILE: full
         run: |
           npm run build:plugins
+          # The arm64 step left node-pty built for arm64.
+          npx electron-rebuild -f -a x64 -o node-pty
           # shellcheck disable=SC2016 # electron-builder fills in ${ext} and ${arch}
           npx electron-builder --linux AppImage deb --x64 --publish never \
             '-c.appImage.artifactName=termix_linux_x64_full_appimage.${ext}' \
