@@ -467,14 +467,16 @@ jobs:
           TERMIX_FENCE_RESOURCES: release/linux-unpacked/resources
         run: npx vitest run src/backend/tests/plugins/sandbox/desktop-fence.test.ts
 
-      # Native addons without an arm64 prebuild, like node-pty, compile here.
-      # The host compiler would build them for x64.
+      # electron-builder keeps the x64 builds from the step above, so
+      # node-pty (no Linux prebuilds) is cross compiled here and serialport
+      # falls back to its arm64 prebuild.
       - name: Build Linux arm64
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CC: aarch64-linux-gnu-gcc
-          CXX: aarch64-linux-gnu-g++
-        run: npx electron-builder --linux --arm64 --publish never
+        run: |
+          rm -rf node_modules/@serialport/bindings-cpp/build
+          CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ npx electron-rebuild -f -a arm64 -o node-pty
+          npx electron-builder --linux --arm64 --publish never -c.npmRebuild=false
 
       - name: Rename Linux artifacts for consistency
         run: |
