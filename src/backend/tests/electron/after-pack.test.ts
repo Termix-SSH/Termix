@@ -198,6 +198,15 @@ describe("afterPack foreign native builds", () => {
     );
   });
 
+  it("reads prebuilds shipped as one file per platform", () => {
+    const pkg = serialport(62, "linux-x64");
+    fs.rmSync(path.join(pkg, "prebuilds", "linux-x64"), { recursive: true });
+    fs.writeFileSync(path.join(pkg, "prebuilds", "linux-arm64.node"), elf(183));
+    expect(
+      dropForeignBuilds(dir, { electronPlatformName: "linux", arch: "arm64" }),
+    ).toEqual([pkg]);
+  });
+
   it("keeps a build folder that matches the target arch", () => {
     const pkg = serialport(62, "linux-x64");
     expect(

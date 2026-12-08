@@ -23,7 +23,7 @@
 - The memory total on the plugins page uses the container's real use when it has no memory limit, so the low memory warning no longer shows too early
 - Exporting and importing remote desktop hosts keeps their separate SSH port
 - Importing an SSH config removes quotes around every value, so quoted users, ports and key paths import correctly
-- Desktop app on Linux ARM64: the serial console loads the ARM64 serial port driver instead of an x64 one that could not start
+- Desktop app on Linux ARM64: the local terminal and serial console use ARM64 native parts instead of x64 ones that could not start
 - Plugins start again in the Linux AppImage desktop app
 - Desktop app linked to a server: terminals and consoles for hosts set to connect from the server, directly or through the desktop wide default, now open on that server instead of on this desktop
 - Host actions and menu items from plugins can open links again when you click them

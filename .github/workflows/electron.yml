@@ -427,7 +427,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libfuse2 libatomic1 libatomic1-arm64-cross
+          sudo apt-get install -y libfuse2 libatomic1 libatomic1-arm64-cross g++-aarch64-linux-gnu
 
       - name: Install dependencies
         run: |
@@ -467,9 +467,13 @@ jobs:
           TERMIX_FENCE_RESOURCES: release/linux-unpacked/resources
         run: npx vitest run src/backend/tests/plugins/sandbox/desktop-fence.test.ts
 
+      # Native addons without an arm64 prebuild, like node-pty, compile here.
+      # The host compiler would build them for x64.
       - name: Build Linux arm64
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CC: aarch64-linux-gnu-gcc
+          CXX: aarch64-linux-gnu-g++
         run: npx electron-builder --linux --arm64 --publish never
 
       - name: Rename Linux artifacts for consistency

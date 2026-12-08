@@ -101,7 +101,7 @@ function dropForeignBuilds(resourcesDir, { electronPlatformName, arch }) {
       const hasPrebuild = fs
         .readdirSync(prebuilds)
         .some((name) => {
-          const [os, cpus = ""] = name.split("-");
+          const [os, cpus = ""] = name.replace(/\.node$/, "").split("-");
           return os === platform && cpus.split("+").includes(archName);
         });
       const wrong = nodeFiles(build).some(
