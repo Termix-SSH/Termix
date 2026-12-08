@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { checkBinary } from "./architecture.mjs";
+import { checkBinary, foreign, scan } from "./architecture.mjs";
 
 it("rejects an x64 ELF addon in an arm64 package", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-arch-"));
@@ -54,5 +54,79 @@ it("recognizes both slices of a universal Mach-O file", () => {
       expect(() => checkBinary(addon, arch)).not.toThrow();
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function elfHeader(machine: number): Buffer {
+  const header = Buffer.alloc(64);
+  Buffer.from("7f454c46020101", "hex").copy(header);
+  header.writeUInt16LE(machine, 18);
+  return header;
+}
+
+function tree(files: Record<string, number>) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "termix-scan-"));
+  for (const [name, machine] of Object.entries(files)) {
+    const file = path.join(root, "app.asar.unpacked", "node_modules", name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, elfHeader(machine));
+  }
+  return root;
+}
+
+const arm64Package = {
+  "@img/sharp-linux-arm64/lib/sharp-linux-arm64.node": 183,
+  "@img/sharp-linux-x64/lib/sharp-linux-x64.node": 62,
+  "@img/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.8": 62,
+  "better-sqlite3/build/Release/better_sqlite3.node": 183,
+  "@serialport/bindings-cpp/prebuilds/linux-x64/bindings.glibc.node": 62,
+  "@serialport/bindings-cpp/prebuilds/linux-arm64/bindings.glibc.node": 183,
+};
+
+it("ignores packages and prebuilds made for another platform or arch", () => {
+  const root = tree(arm64Package);
+  try {
+    expect(() => scan(root, "arm64", "linux")).not.toThrow();
+    expect(
+      foreign("/a/node_modules/@img/sharp-win32-arm64/x.dll", "win32", "x64"),
+    ).toBe(true);
+    expect(
+      foreign(
+        "/a/node_modules/@img/sharp-linuxmusl-x64/x.node",
+        "linux",
+        "x64",
+      ),
+    ).toBe(false);
+    expect(
+      foreign("/a/prebuilds/darwin-x64+arm64/x.node", "darwin", "arm64"),
+    ).toBe(false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+it("fails on an x86_64 build folder inside an arm64 package", () => {
+  const root = tree({
+    ...arm64Package,
+    "@serialport/bindings-cpp/build/Release/bindings.node": 62,
+  });
+  try {
+    expect(() => scan(root, "arm64", "linux")).toThrow(
+      /bindings-cpp.build.Release.bindings\.node: expected arm64, found x64/,
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+it("fails when only another arch's sharp binding ships", () => {
+  const root = tree({
+    "@img/sharp-linux-x64/lib/sharp-linux-x64.node": 62,
+    "better-sqlite3/build/Release/better_sqlite3.node": 183,
+  });
+  try {
+    expect(() => scan(root, "arm64", "linux")).toThrow(/Missing .*sharp-linux/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });

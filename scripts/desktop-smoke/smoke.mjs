@@ -112,6 +112,26 @@ function descendants(pid) {
   return [...ids];
 }
 
+// First run setup: skip it when allowed, otherwise turn every plugin on and
+// step through it.
+async function toShell() {
+  const skip = page.getByRole("button", { name: /^(Skip setup|Not now)$/ });
+  const allOn = page.getByRole("button", { name: /^Turn all on$/ });
+  const next = page.getByRole("button", { name: /^(Next|Done)$/ });
+  await until(async () => {
+    if (await page.locator("[data-rail-item]").first().isVisible()) return true;
+    if (await skip.first().isVisible()) await skip.first().click();
+    else if (
+      (await next.first().isVisible()) &&
+      (await next.first().isEnabled())
+    ) {
+      if (await allOn.first().isVisible()) await allOn.first().click();
+      await next.first().click();
+    }
+    return false;
+  }, 180000);
+}
+
 const address = "http://127.0.0.1:9333";
 async function frameContents(target) {
   const session = await connectTarget(target);
@@ -174,11 +194,7 @@ const ready = await check("local-account", async () => {
         .catch(() => false),
     90000,
   );
-  const skip = page.getByRole("button", { name: /^(Skip setup|Not now)$/ });
-  await until(async () => {
-    if (await skip.first().isVisible()) await skip.first().click();
-    return page.locator("[data-rail-item]").first().isVisible();
-  }, 90000);
+  await toShell();
   assert.equal(await page.locator("input[type=password]:visible").count(), 0);
 });
 if (ready) {
@@ -221,6 +237,7 @@ if (ready) {
         plugin.id,
       );
     await page.reload();
+    await toShell();
   });
   await check("palette", async () => {
     await page.keyboard.press(
