@@ -24,6 +24,7 @@
 - Exporting and importing remote desktop hosts keeps their separate SSH port
 - Importing an SSH config removes quotes around every value, so quoted users, ports and key paths import correctly
 - Desktop app on Linux ARM64: the local terminal and serial console use ARM64 native parts instead of x64 ones that could not start
+- The plugins page no longer logs a server error when Termix cannot reach GitHub to look up the newest release
 - Plugins start again in the Linux AppImage desktop app
 - Desktop app linked to a server: terminals and consoles for hosts set to connect from the server, directly or through the desktop wide default, now open on that server instead of on this desktop
 - Host actions and menu items from plugins can open links again when you click them
