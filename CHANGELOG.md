@@ -51,6 +51,7 @@
 - Exporting and importing hosts keeps sub-hosts under their parent host
 - Importing an SSH config sets ProxyJump hosts from the same file as jump hosts
 - Full page views that plugins open from a button or menu show up instead of staying hidden
+- A plugin that fails to start no longer leaves its process running each time it is retried
 
 ## 26.12.0
 
