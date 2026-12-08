@@ -1,4 +1,5 @@
 name: Packaged desktop smoke
+run-name: Desktop smoke of ${{ inputs.electron_run_id }}
 
 on:
   workflow_dispatch:

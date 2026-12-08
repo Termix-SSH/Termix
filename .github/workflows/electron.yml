@@ -1,6 +1,6 @@
 name: Build and Push Electron App
 
-run-name: Electron ${{ inputs.build_type }} ${{ inputs.source_ref || github.ref_name }}
+run-name: ${{ inputs.smoke_artifact_run && format('Desktop smoke of {0}', inputs.smoke_artifact_run) || format('Electron {0} {1}', inputs.build_type, inputs.source_ref || github.ref_name) }}
 
 on:
   workflow_dispatch:
