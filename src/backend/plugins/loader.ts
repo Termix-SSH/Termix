@@ -120,6 +120,8 @@ export interface PluginLoaderOptions {
   errorWindowMs?: number;
   /** Called when a plugin trips the error budget and is torn down. */
   onFailed?: (plugin: LoadedPlugin) => void;
+  /** True for a loaded plugin that is still due to start (boot queue). */
+  isStarting?: (pluginId: string) => boolean;
 }
 
 /**
@@ -797,11 +799,18 @@ export class PluginLoader {
     }
   }
 
-  /** True when another plugin that provides `service` is starting or running. */
-  private providerStarting(consumerId: string, service: string): boolean {
+  /**
+   * True when another plugin that provides `service` is running, starting, or
+   * still waiting in the boot queue.
+   */
+  providerStarting(consumerId: string, service: string): boolean {
     for (const other of this.plugins.values()) {
       if (other.id === consumerId) continue;
-      if (other.state !== "activating" && other.state !== "active") continue;
+      const onItsWay =
+        other.state === "activating" ||
+        other.state === "active" ||
+        (other.state === "loaded" && !!this.options.isStarting?.(other.id));
+      if (!onItsWay) continue;
       if (other.manifest.provides?.some((p) => p.service === service))
         return true;
     }
