@@ -895,6 +895,28 @@ your plugin's error boundary and Suspense.
 
 For a host page that changes sections, register the tab with `reuseByHost: true` (Termix 26.12.1+). Opening it again for the same host passes the new tab data to the existing page.
 
+A link like `<termix>/?view=<name>&id=12` normally shows the tab's `standalone` component full screen. To
+open the app on your tab instead, list the name in `appViews` (Termix 26.12.1+). The app signs the person in
+when needed, opens the tab with `data.viewLink` set to `{ view, params }` (here `{ id: "12" }`) and drops the
+link from the address. Keep a `standalone` for the desktop app and for older Termix versions, which still
+show it.
+
+```tsx
+app.registerTab("items", ItemsTab, {
+  singleton: true,
+  hostless: true,
+  appViews: ["item"],
+  standalone: ItemPage,
+  standaloneViews: ["item"],
+});
+
+function ItemsTab({ tab }: TabProps) {
+  const link = tab.data?.viewLink as ViewLinkTabData | undefined;
+  const id = link?.view === "item" ? link.params.id : undefined;
+  // ...
+}
+```
+
 Badges, status indicators and toolbar items take `{ id, when(host), useValue(host), order? }`; lower
 `order` comes first. `useValue` returns a data value (see Data slots below) that the layout draws: a badge,
 dot or text for badges and status indicators, a badge or text for toolbar items. A `component` still works
