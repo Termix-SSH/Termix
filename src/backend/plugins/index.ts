@@ -261,9 +261,11 @@ async function syncCapabilityGrants(loaded: LoadedPlugin[]): Promise<void> {
 /**
  * Loads every plugin on disk and activates the ones marked enabled, in
  * dependency order. Called once from the backend start-up sequence.
+ * `onListed` runs once every plugin on disk has its record and the ones to
+ * start are picked, before they activate.
  */
 export async function initializePlugins(
-  options: { freshInstall?: boolean } = {},
+  options: { freshInstall?: boolean; onListed?: () => void } = {},
 ): Promise<LoadedPlugin[]> {
   const { loader: pluginLoader } = getPluginRuntime();
 
@@ -325,6 +327,7 @@ export async function initializePlugins(
   }
 
   startupCandidates = new Set(candidates);
+  options.onListed?.();
   let result: Awaited<ReturnType<typeof pluginLoader.activateAll>>;
   try {
     result = await pluginLoader.activateAll(candidates);

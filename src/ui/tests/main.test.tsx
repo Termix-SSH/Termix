@@ -14,7 +14,26 @@ const mocks = vi.hoisted(() => ({
   standaloneViewFor: vi.fn(),
   logoutUser: vi.fn(),
   useHostList: vi.fn(),
+  waitForEmbeddedPlugins: vi.fn(),
+  getEmbeddedServerFailure: vi.fn(),
+  getLook: vi.fn(),
 }));
+
+/** Look replies: before the plugins are listed, and once they are. */
+const partialLook = { layoutId: null, themeId: null };
+const savedLook = { layoutId: "saved-layout", themeId: null };
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((r) => (resolve = r));
+  return { promise, resolve };
+}
+
+/** The look store the page loaded (openPage loads modules fresh). */
+async function lookState() {
+  const store = await import("@/look/look-store");
+  return store.getLookState();
+}
 
 vi.mock("react-dom/client", () => ({
   createRoot: () => ({
@@ -35,6 +54,7 @@ vi.mock("@/components/theme-provider", () => ({
 }));
 vi.mock("@/contexts/BrandingContext", () => ({
   BrandingProvider: ({ children }: { children: ReactNode }) => children,
+  useBranding: () => ({ appName: "Termix" }),
 }));
 vi.mock("@/contexts/UiPreferencesContext", () => ({
   UiPreferencesProvider: ({ children }: { children: ReactNode }) => children,
@@ -46,7 +66,13 @@ vi.mock("@/lib/electron-wheel-zoom", () => ({
 }));
 vi.mock("@/lib/electron", () => ({ isElectron: mocks.isElectron }));
 vi.mock("@/lib/embedded-server-status", () => ({
-  getEmbeddedServerFailure: async () => null,
+  getEmbeddedServerFailure: mocks.getEmbeddedServerFailure,
+  waitForEmbeddedPlugins: mocks.waitForEmbeddedPlugins,
+}));
+vi.mock("@/api/look-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/look-api")>()),
+  getLook: mocks.getLook,
+  saveUserLook: vi.fn(async () => {}),
 }));
 vi.mock("@/auth/Auth", () => ({
   Auth: ({ onLogin }: { onLogin: (username: string) => void }) => (
@@ -54,6 +80,7 @@ vi.mock("@/auth/Auth", () => ({
   ),
   getStoredAuth: mocks.getStoredAuth,
   clearStoredAuth: vi.fn(),
+  storeAuth: vi.fn(),
   markDesktopManualLogout: vi.fn(),
   clearDesktopManualLogout: vi.fn(),
 }));
@@ -145,6 +172,9 @@ beforeEach(() => {
   replace = vi.fn();
   assign = vi.fn();
   mocks.logoutUser.mockResolvedValue({ success: true, message: "" });
+  mocks.waitForEmbeddedPlugins.mockReset().mockResolvedValue("listed");
+  mocks.getEmbeddedServerFailure.mockResolvedValue(null);
+  mocks.getLook.mockReset().mockResolvedValue(savedLook);
   Object.defineProperty(window, "location", {
     configurable: true,
     value: {
@@ -223,6 +253,249 @@ describe("full-screen view links", () => {
     ).toBeTruthy();
     expect(mocks.getUserInfo).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(KEY)).toBeNull();
+  });
+});
+
+describe("opening the app", () => {
+  it("reads plugins only once the desktop app's server has listed them", async () => {
+    let listed!: (state: string) => void;
+    mocks.waitForEmbeddedPlugins.mockReturnValue(
+      new Promise<string>((resolve) => (listed = resolve)),
+    );
+    await openPage("/");
+    fireEvent.click(await screen.findByText("sign in"));
+    await vi.waitFor(() =>
+      expect(mocks.waitForEmbeddedPlugins).toHaveBeenCalled(),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mocks.startPluginRuntime).not.toHaveBeenCalled();
+    expect(mocks.getLook).not.toHaveBeenCalled();
+    expect(screen.queryByText("app shell")).toBeNull();
+
+    listed("listed");
+    expect(await screen.findByText("app shell")).toBeTruthy();
+    expect(mocks.startPluginRuntime).toHaveBeenCalledOnce();
+    expect(mocks.getLook).toHaveBeenCalledOnce();
+    expect((await lookState()).response).toEqual(savedLook);
+  });
+
+  describe("when the plugins are listed only after the app opened", () => {
+    const changed = vi.fn();
+    let checks: Array<(state: string) => void>;
+
+    beforeEach(() => {
+      changed.mockClear();
+      window.addEventListener("termix:plugins-changed", changed);
+      checks = [];
+      answered = 0;
+      // The loading screen's wait gives up; each later check answers when
+      // the test says so.
+      mocks.waitForEmbeddedPlugins.mockImplementation(
+        (_maxWaitMs: number, seenPending?: boolean) => {
+          if (!seenPending) return Promise.resolve("pending");
+          const check = deferred<string>();
+          checks.push(check.resolve);
+          return check.promise;
+        },
+      );
+    });
+    afterEach(() =>
+      window.removeEventListener("termix:plugins-changed", changed),
+    );
+
+    let answered = 0;
+    /** The next background check, once it has started. */
+    async function nextCheck() {
+      const index = answered++;
+      await vi.waitFor(() => expect(checks.length).toBeGreaterThan(index));
+      return checks[index];
+    }
+
+    it("keeps the saved look even when the first, partial reply comes last", async () => {
+      const first = deferred<typeof partialLook>();
+      const second = deferred<typeof savedLook>();
+      mocks.getLook
+        .mockReturnValueOnce(first.promise)
+        .mockReturnValueOnce(second.promise);
+      await openPage("/");
+      fireEvent.click(await screen.findByText("sign in"));
+
+      (await nextCheck())("pending");
+      (await nextCheck())("listed");
+      await vi.waitFor(() => expect(mocks.getLook).toHaveBeenCalledTimes(2));
+      second.resolve(savedLook);
+      first.resolve(partialLook);
+
+      await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce());
+      expect(await screen.findByText("app shell")).toBeTruthy();
+      expect((await lookState()).response).toEqual(savedLook);
+      expect(mocks.waitForEmbeddedPlugins).toHaveBeenLastCalledWith(
+        expect.any(Number),
+        true,
+      );
+    });
+
+    it("leaves the look cleared when the user signs out during the late read", async () => {
+      mocks.getLook.mockResolvedValueOnce(partialLook);
+      const late = deferred<typeof savedLook>();
+      mocks.getLook.mockReturnValueOnce(late.promise);
+      await openPage("/");
+      fireEvent.click(await screen.findByText("sign in"));
+      expect(await screen.findByText("app shell")).toBeTruthy();
+
+      (await nextCheck())("listed");
+      await vi.waitFor(() => expect(mocks.getLook).toHaveBeenCalledTimes(2));
+      fireEvent.click(screen.getByText("sign out"));
+      late.resolve(savedLook);
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(await lookState()).toEqual({ loaded: false, response: null });
+      expect(changed).not.toHaveBeenCalled();
+    });
+
+    it("keeps the look it has when the late read fails, and reads again", async () => {
+      mocks.getLook
+        .mockResolvedValueOnce(partialLook)
+        .mockRejectedValueOnce(new Error("busy"))
+        .mockResolvedValueOnce(savedLook);
+      await openPage("/");
+      fireEvent.click(await screen.findByText("sign in"));
+      expect(await screen.findByText("app shell")).toBeTruthy();
+
+      (await nextCheck())("listed");
+      await vi.waitFor(() => expect(mocks.getLook).toHaveBeenCalledTimes(2));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(await lookState()).toEqual({
+        loaded: true,
+        response: partialLook,
+      });
+
+      await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce(), {
+        timeout: 6_000,
+      });
+      expect(mocks.getLook).toHaveBeenCalledTimes(3);
+      expect((await lookState()).response).toEqual(savedLook);
+    }, 10_000);
+
+    it("keeps a layout the user saved while the late read was on its way", async () => {
+      const late = deferred<typeof partialLook>();
+      mocks.getLook
+        .mockResolvedValueOnce(partialLook)
+        .mockReturnValueOnce(late.promise)
+        .mockResolvedValueOnce({ ...savedLook, layoutId: "chosen" });
+      await openPage("/");
+      fireEvent.click(await screen.findByText("sign in"));
+      expect(await screen.findByText("app shell")).toBeTruthy();
+
+      (await nextCheck())("listed");
+      await vi.waitFor(() => expect(mocks.getLook).toHaveBeenCalledTimes(2));
+      const store = await import("@/look/look-store");
+      await store.chooseLayout("chosen");
+      late.resolve(partialLook);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect((await lookState()).response?.layoutId).toBe("chosen");
+
+      // The save itself announces the layout change once; the late read
+      // announces it again once it applied the fresh look.
+      await vi.waitFor(() => expect(changed).toHaveBeenCalledTimes(2), {
+        timeout: 6_000,
+      });
+      expect(mocks.getLook).toHaveBeenCalledTimes(3);
+      expect((await lookState()).response?.layoutId).toBe("chosen");
+    }, 10_000);
+
+    it("shows the first look when the late reads started before it all fail", async () => {
+      const first = deferred<typeof partialLook>();
+      mocks.getLook
+        .mockReturnValueOnce(first.promise)
+        .mockRejectedValue(new Error("busy"));
+      await openPage("/");
+      fireEvent.click(await screen.findByText("sign in"));
+
+      (await nextCheck())("listed");
+      await vi.waitFor(() => expect(mocks.getLook).toHaveBeenCalledTimes(2));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      first.resolve(partialLook);
+
+      expect(await screen.findByText("app shell")).toBeTruthy();
+      expect(await lookState()).toEqual({
+        loaded: true,
+        response: partialLook,
+      });
+      // Ends the retries, which only fail here.
+      fireEvent.click(screen.getByText("sign out"));
+    });
+
+    it("keeps a layout saved during the late read after the first look failed", async () => {
+      const late = deferred<typeof partialLook>();
+      mocks.getLook
+        .mockRejectedValueOnce(new Error("busy"))
+        .mockReturnValueOnce(late.promise)
+        .mockResolvedValueOnce({ ...savedLook, layoutId: "chosen" });
+      await openPage("/");
+      fireEvent.click(await screen.findByText("sign in"));
+      expect(await screen.findByText("app shell")).toBeTruthy();
+      expect(await lookState()).toEqual({ loaded: true, response: null });
+
+      (await nextCheck())("listed");
+      await vi.waitFor(() => expect(mocks.getLook).toHaveBeenCalledTimes(2));
+      const store = await import("@/look/look-store");
+      await store.chooseLayout("chosen");
+      late.resolve(partialLook);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect((await lookState()).response).toBeNull();
+
+      // The save itself announces the layout change once; the late read
+      // announces it again once it applied the fresh look.
+      await vi.waitFor(() => expect(changed).toHaveBeenCalledTimes(2), {
+        timeout: 6_000,
+      });
+      expect(mocks.getLook).toHaveBeenCalledTimes(3);
+      expect((await lookState()).response?.layoutId).toBe("chosen");
+    }, 10_000);
+
+    it("stops checking when the user signs out", async () => {
+      await openPage("/");
+      fireEvent.click(await screen.findByText("sign in"));
+      expect(await screen.findByText("app shell")).toBeTruthy();
+      const check = await nextCheck();
+      fireEvent.click(screen.getByText("sign out"));
+      check("listed");
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(checks).toHaveLength(1);
+      expect(mocks.getLook).toHaveBeenCalledOnce();
+      expect(changed).not.toHaveBeenCalled();
+    });
+  });
+
+  it("goes back to the sign-in screen when the server stops after signing in", async () => {
+    mocks.isElectron.mockReturnValue(true);
+    mocks.waitForEmbeddedPlugins.mockResolvedValue("failed");
+    await openPage("/");
+    fireEvent.click(await screen.findByText("sign in"));
+    expect(await screen.findByText("sign in")).toBeTruthy();
+    expect(screen.queryByText("app shell")).toBeNull();
+    expect(mocks.startPluginRuntime).not.toHaveBeenCalled();
+  });
+
+  it("goes to the sign-in screen when the server stops after a stored session is checked", async () => {
+    mocks.isElectron.mockReturnValue(true);
+    mocks.getStoredAuth.mockReturnValue({ loggedIn: true, username: "alice" });
+    mocks.getUserInfo.mockResolvedValue({ username: "alice" });
+    mocks.waitForEmbeddedPlugins.mockResolvedValue("failed");
+    mocks.getEmbeddedServerFailure.mockResolvedValue({
+      reason: "crashed",
+      port: null,
+      lines: [],
+    });
+    await openPage("/");
+    await vi.waitFor(() =>
+      expect(mocks.waitForEmbeddedPlugins).toHaveBeenCalled(),
+    );
+    expect(await screen.findByText("sign in")).toBeTruthy();
+    expect(screen.queryByText("app shell")).toBeNull();
+    expect(mocks.startPluginRuntime).not.toHaveBeenCalled();
   });
 });
 

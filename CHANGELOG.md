@@ -51,6 +51,7 @@
 - Exporting and importing hosts keeps sub-hosts under their parent host
 - Importing an SSH config sets ProxyJump hosts from the same file as jump hosts
 - Full page views that plugins open from a button or menu show up instead of staying hidden
+- Desktop app: the window opens as soon as the built-in server is up and shows its loading screen while plugins start, instead of waiting for every plugin, which with many plugins always took the full 15 seconds
 
 ## 26.12.0
 
