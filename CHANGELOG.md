@@ -65,6 +65,7 @@
 - SSH config Match blocks no longer change the settings of the previous host
 - Desktop proxy bypass rules honor wildcard, port and IPv6 entries in NO_PROXY
 - Renaming or deleting a host folder treats percent and underscore in its name literally
+- Plugins can reuse a callback after its previous caller releases it
 
 ## 26.12.0
 

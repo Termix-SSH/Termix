@@ -475,7 +475,7 @@ export class Endpoint {
     if (typeof value === "symbol") return undefined;
     if (typeof value === "function") {
       let id = this.fnIds.get(value);
-      if (!id) {
+      if (!id || !this.localFns.has(id)) {
         id = `${this.options.side}f${this.nextId++}`;
         this.fnIds.set(value, id);
         this.localFns.set(id, value as (...a: unknown[]) => unknown);

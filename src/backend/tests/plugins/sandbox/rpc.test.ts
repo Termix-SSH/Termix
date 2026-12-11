@@ -63,6 +63,7 @@ function pair(
     child,
     seenByHost,
     sent,
+    releaseFunction: (id: string) => childTransport.send({ t: "rel", f: id }),
     setChildToken: (t?: string) => (childToken = t),
   };
 }
@@ -72,6 +73,24 @@ describe("sandbox rpc", () => {
     const { host, child } = pair();
     host.handle("add", ([a, b]) => (a as number) + (b as number));
     await expect(child.call("add", [2, 3])).resolves.toBe(5);
+  });
+
+  it("exports a callback again after its previous proxy is released", async () => {
+    const { host, child, releaseFunction } = pair();
+    const callback = () => "still available";
+    child.handle("invoke", ([fn]) => (fn as () => Promise<unknown>)());
+
+    const original = host.marshal(callback) as { $f: string };
+    await expect(host.call("invoke", [callback])).resolves.toBe(
+      "still available",
+    );
+
+    releaseFunction(original.$f);
+    await new Promise<void>((resolve) => setImmediate(resolve));
+
+    await expect(host.call("invoke", [callback])).resolves.toBe(
+      "still available",
+    );
   });
 
   it("adds causes to errors from the child only", async () => {
