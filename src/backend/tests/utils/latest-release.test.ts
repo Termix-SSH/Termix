@@ -7,7 +7,10 @@ import {
   publishedReleases,
   updateStatus,
 } from "../../utils/latest-release.js";
+import { fetchWithProxy } from "../../utils/proxy-agent.js";
 import type { GitHubRelease } from "../../../types/index.js";
+
+vi.mock("../../utils/proxy-agent.js", () => ({ fetchWithProxy: vi.fn() }));
 
 const release = (tag: string, draft = false) =>
   ({
@@ -32,21 +35,18 @@ describe("publishedReleases", () => {
 
 describe("fetchLatestRelease", () => {
   afterEach(() => {
-    vi.unstubAllGlobals();
+    vi.mocked(fetchWithProxy).mockReset();
   });
 
   it("never offers a draft on the beta channel", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => ({
-        ok: true,
-        json: async () => [
-          release("v26.11.3-beta.1", true),
-          release("v26.11.2-beta.1"),
-          release("v26.11.1"),
-        ],
-      })),
-    );
+    vi.mocked(fetchWithProxy).mockResolvedValue({
+      ok: true,
+      json: async () => [
+        release("v26.11.3-beta.1", true),
+        release("v26.11.2-beta.1"),
+        release("v26.11.1"),
+      ],
+    } as unknown as Response);
     const latest = await fetchLatestRelease("beta");
     expect(latest?.version).toBe("26.11.2-beta.1");
   });
