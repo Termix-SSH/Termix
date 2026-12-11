@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Select2 } from "@/components/select2";
 
 afterEach(cleanup);
@@ -29,5 +29,23 @@ describe("Select2", () => {
     expect(screen.getByRole("button", { name: "Auth" }).textContent).toBe(
       "common.selectOption",
     );
+  });
+
+  it("focuses the search box on open without scrolling the page", () => {
+    const focus = vi.spyOn(HTMLInputElement.prototype, "focus");
+    render(
+      <Select2 aria-label="Theme" defaultValue="a">
+        <option value="a">A</option>
+      </Select2>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Theme" }));
+    expect(document.activeElement).toBe(
+      screen.getByPlaceholderText("common.search"),
+    );
+    expect(focus.mock.calls).not.toEqual([]);
+    for (const [options] of focus.mock.calls) {
+      expect(options).toEqual({ preventScroll: true });
+    }
+    focus.mockRestore();
   });
 });

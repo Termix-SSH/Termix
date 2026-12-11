@@ -185,12 +185,13 @@ function Select2({
       >
         <div className="flex items-center border-b border-border px-2">
           <Search className="mr-2 size-4 shrink-0 text-muted-foreground" />
+          {/* No autoFocus: it scrolls the page before the popover is placed.
+              The popover focuses its first field itself, without scrolling. */}
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("common.search")}
             className="h-8 w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground"
-            autoFocus
           />
         </div>
         <div
