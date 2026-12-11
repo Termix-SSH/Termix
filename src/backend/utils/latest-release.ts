@@ -1,6 +1,6 @@
 import semver from "semver";
 import { databaseLogger } from "./logger.js";
-import { resolveProxyAgent } from "./proxy-agent.js";
+import { fetchWithProxy } from "./proxy-agent.js";
 import type {
   CacheEntry,
   GitHubAPIResponse,
@@ -84,13 +84,15 @@ export async function fetchGitHubAPI<T>(
 
   try {
     const url = `${GITHUB_API_BASE}${endpoint}`;
-    const response = await fetch(url, {
+    // The proxy agent comes from the undici package, so the request must go
+    // through that package's fetch too. Node's built-in fetch bundles its own
+    // undici and refuses the agent ("invalid onRequestStart method").
+    const response = await fetchWithProxy(url, {
       headers: {
         Accept: "application/vnd.github+json",
         "User-Agent": "TermixUpdateChecker/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
       },
-      dispatcher: await resolveProxyAgent(url),
     });
 
     if (!response.ok) {
