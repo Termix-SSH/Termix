@@ -1156,9 +1156,18 @@ router.get(
       const { pluginsBlockedOn } =
         await import("../../plugins/update-impact.js");
       const local = getLocalVersion();
-      const latest = local
-        ? await fetchLatestRelease(await getCoreChannel(local))
-        : null;
+      let latest = null;
+      if (local) {
+        // Offline or rate limited: no newer release is known, not an error.
+        try {
+          latest = await fetchLatestRelease(await getCoreChannel(local));
+        } catch (error) {
+          databaseLogger.warn("Could not look up the newest Termix release", {
+            operation: "plugin_update_check",
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      }
       if (
         !local ||
         !latest ||

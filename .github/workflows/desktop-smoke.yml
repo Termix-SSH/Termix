@@ -1,0 +1,142 @@
+name: Packaged desktop smoke
+run-name: Desktop smoke of ${{ inputs.electron_run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      electron_run_id:
+        description: Electron file build run ID
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      electron_run_id:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: ${{ matrix.os }} ${{ matrix.arch }} ${{ matrix.format }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows
+            arch: x64
+            runner: windows-2025
+            format: nsis
+          - os: windows
+            arch: x64
+            runner: windows-2025
+            format: portable
+          - os: windows
+            arch: arm64
+            runner: windows-11-arm
+            format: nsis
+          - os: windows
+            arch: arm64
+            runner: windows-11-arm
+            format: portable
+          - os: linux
+            arch: x64
+            runner: ubuntu-24.04
+            format: appimage
+          - os: linux
+            arch: x64
+            runner: ubuntu-24.04
+            format: deb
+          - os: linux
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            format: appimage
+          - os: linux
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            format: deb
+          - os: macos
+            arch: arm64
+            runner: macos-latest
+            format: dmg
+          - os: macos
+            arch: x64
+            runner: macos-26-intel
+            format: dmg
+    env:
+      ARCH: ${{ matrix.arch }}
+      FORMAT: ${{ matrix.format }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: ${{ inputs.electron_run_id }}
+          github-token: ${{ github.token }}
+          name: termix_${{ matrix.os }}_${{ matrix.arch }}_${{ matrix.format }}
+          path: package
+      - name: Install smoke tools
+        shell: bash
+        run: |
+          node scripts/desktop-smoke/install.mjs
+      - name: Install Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP "DesktopSmoke"
+          if ($env:FORMAT -eq 'portable') {
+            Expand-Archive (Get-Item package/*.zip) $dest
+          } else {
+            $installer = Start-Process (Get-Item package/*.exe) -ArgumentList "/S /D=$dest" -PassThru -Wait
+            if ($installer.ExitCode) { throw "Installer exit $($installer.ExitCode)" }
+          }
+          "APP=$dest\Termix.exe" >> $env:GITHUB_ENV
+          "RESOURCES=$dest\resources" >> $env:GITHUB_ENV
+      - name: Install Linux package
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          if [[ "$FORMAT" == deb ]]; then
+            sudo apt-get install -y ./package/*.deb
+            app="$(readlink -f "$(command -v termix)")"
+            root="$(dirname "$app")"
+          else
+            chmod +x package/*.AppImage
+            package/*.AppImage --appimage-extract >/dev/null
+            root="$PWD/squashfs-root"
+            app="$(realpath package/*.AppImage)"
+            sudo apt-get install -y libfuse2t64
+          fi
+          echo "APP=$app" >> "$GITHUB_ENV"
+          echo "RESOURCES=$root/resources" >> "$GITHUB_ENV"
+      - name: Mount macOS image
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach package/*.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/desktop-volume"
+          echo "APP=$RUNNER_TEMP/desktop-volume/Termix.app/Contents/MacOS/Termix" >> "$GITHUB_ENV"
+          echo "RESOURCES=$RUNNER_TEMP/desktop-volume/Termix.app/Contents/Resources" >> "$GITHUB_ENV"
+      - name: Exercise package
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            xvfb-run -a node scripts/desktop-smoke/smoke.mjs
+          else
+            node scripts/desktop-smoke/smoke.mjs
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: desktop-smoke-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.format }}
+          path: desktop-result/
+          retention-days: 14
+          if-no-files-found: error

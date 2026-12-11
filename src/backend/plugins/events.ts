@@ -24,7 +24,7 @@ export const TOPICS = {
   internalEvent: "internal.event",
   /** A host's status dot changed (the host status provider). */
   hostStatus: "host.status",
-  /** A host's key was accepted again after it changed. */
+  /** A host's key was saved: trusted the first time or accepted after a change. */
   hostKeyUpdated: "host.key.updated",
   /** A host was added and anything inventorying hosts should pick it up. */
   hostCreated: "host.created",

@@ -27,6 +27,7 @@ const {
   provideService,
   resolveRequirements,
   revokeService,
+  waitForRequirements,
   PluginServiceActorError,
   PluginServicePermissionError,
   PluginServiceUnavailableError,
@@ -185,6 +186,41 @@ describe("service registry", () => {
           ]),
         ).satisfied,
       ).toBe(true);
+    });
+  });
+
+  describe("waiting for a starting provider", () => {
+    const needs = () =>
+      manifestRequiring([
+        { service: "testplugin.greet", versionRange: "^1.0.0" },
+      ]);
+
+    it("waits until a starting provider registers", async () => {
+      setTimeout(() => register(), 30);
+      const resolution = await waitForRequirements(needs(), () => true, {
+        timeoutMs: 2000,
+        intervalMs: 10,
+      });
+      expect(resolution.satisfied).toBe(true);
+    });
+
+    it("fails at once when no provider is starting", async () => {
+      const started = Date.now();
+      const resolution = await waitForRequirements(needs(), () => false, {
+        timeoutMs: 2000,
+        intervalMs: 10,
+      });
+      expect(resolution.satisfied).toBe(false);
+      expect(Date.now() - started).toBeLessThan(500);
+    });
+
+    it("gives up after the timeout", async () => {
+      const resolution = await waitForRequirements(needs(), () => true, {
+        timeoutMs: 50,
+        intervalMs: 10,
+      });
+      expect(resolution.satisfied).toBe(false);
+      expect(resolution.errors[0]).toMatch(/no active plugin provides/);
     });
   });
 

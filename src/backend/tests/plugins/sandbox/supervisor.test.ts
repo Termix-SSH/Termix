@@ -754,6 +754,53 @@ export async function deactivate() {
     await supervisor.shutdown();
   }, 30_000);
 
+  it("ends the process of every activation that fails", async () => {
+    // Each failed activation used to leave its process running (#2141).
+    const real = getSpawner();
+    const children: { exited: boolean }[] = [];
+    setSpawner({
+      mode: real.mode,
+      spawn: async (request) => {
+        const child = await real.spawn(request);
+        const entry = { exited: false };
+        children.push(entry);
+        child.onExit(() => {
+          entry.exited = true;
+        });
+        return child;
+      },
+    });
+    let failed: string | null = null;
+    const supervisor = new SandboxSupervisor(config());
+    try {
+      await expect(
+        supervisor.register(
+          spec(
+            "broken",
+            plugin(
+              "broken",
+              `export async function activate() {
+                throw new Error("Cannot find module 'missing-dependency'");
+              }`,
+            ),
+            {
+              sandbox: { alwaysOn: true },
+              onFailed: (message) => {
+                failed = message;
+              },
+            },
+          ),
+        ),
+      ).rejects.toThrow(/did not start/);
+      await until(() => failed !== null, 20_000);
+      expect(children).toHaveLength(5);
+      await until(() => children.every((child) => child.exited), 5_000);
+    } finally {
+      await supervisor.shutdown();
+      setSpawner(real);
+    }
+  }, 30_000);
+
   it("keeps a layout eligible for recovery and leaves healthy plugins alone", async () => {
     let starts = 0;
     const onFailed = vi.fn();

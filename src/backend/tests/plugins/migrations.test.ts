@@ -298,28 +298,25 @@ describe("applyPluginMigrations", () => {
     expect(executed).toEqual([]);
   });
 
-  it("runs inside a transaction when the dialect offers one", async () => {
+  it("passes checked statements to the atomic runner", async () => {
     writeMigration(
       root,
       "sqlite",
       "0001_init.sql",
       "CREATE TABLE p_demo_a (id integer);",
     );
-    const order: string[] = [];
-    const { runner } = createRunner({
-      transaction: async (fn) => {
-        order.push("begin");
-        await fn();
-        order.push("commit");
-      },
-      execute: async () => {
-        order.push("execute");
-      },
+    const apply = vi.fn((id, prepare) => {
+      const pending = prepare([]);
+      expect(id).toBe("demo");
+      expect(pending[0].statements).toEqual([
+        "CREATE TABLE p_demo_a (id integer)",
+      ]);
+      return Promise.resolve(pending.map((m: PluginMigration) => m.id));
     });
-
-    await applyPluginMigrations("demo", root, runner);
-
-    expect(order).toEqual(["begin", "execute", "commit"]);
+    await expect(
+      applyPluginMigrations("demo", root, { dialect: "sqlite", apply }),
+    ).resolves.toEqual(["0001_init"]);
+    expect(apply).toHaveBeenCalledTimes(1);
   });
 
   it("reads the directory for the dialect it was given", async () => {

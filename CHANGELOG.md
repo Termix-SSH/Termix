@@ -9,22 +9,34 @@
 
 ### Fixed
 
-- SQLite: many changes arriving while the database is being saved are written in one save, not one full rewrite of the file each. Busy servers with a large database wrote the whole file over and over
+- The Homepage switch on Home stays fully visible on narrow screens
+- Features enabled together on SQLite can finish their setup without a database transaction error
+- When the server runs out of memory, a feature's process is stopped instead of the whole server
+- Features save their data on MySQL and MariaDB instead of failing after every write
+- Server logs say why a feature's database call failed
+- SQLite writes the changes made during a save in one save instead of rewriting the whole file for each
 - Linked desktops can download the matching official version of a feature bundled on the server
 - Searching host defaults finds field labels inside contributed sections
 - Toolbar buttons pick up their host settings when the host list loads or changes
 - Opening a tool on an existing host page selects the requested section
 - Checking plugin migrations is faster on SQL with many comments
+- A feature that needs another feature's service no longer fails when both are turned on together or picked during first setup
 - Phone keyboards no longer start the username on the sign in, register and password reset screens with a capital letter
 - Desktop app linked to a server: a terminal that connects through the server reconnects when that connection drops, instead of going silent with no message
 - The memory total on the plugins page uses the container's real use when it has no memory limit, so the low memory warning no longer shows too early
 - Exporting and importing remote desktop hosts keeps their separate SSH port
 - Importing an SSH config removes quotes around every value, so quoted users, ports and key paths import correctly
+- Desktop app on Linux ARM64: the local terminal and serial console use ARM64 native parts instead of x64 ones that could not start
+- The plugins page no longer logs a server error when Termix cannot reach GitHub to look up the newest release
 - Plugins start again in the Linux AppImage desktop app
 - Desktop app linked to a server: terminals and consoles for hosts set to connect from the server, directly or through the desktop wide default, now open on that server instead of on this desktop
 - Host actions and menu items from plugins can open links again when you click them
 - Docker: plugin data keeps its owner when the container restarts, so plugins can read their own files again
 - Behind a login proxy, the plugin list for the sign in screen, guest pages and the diagnostics check now loads through /plugin-api/
+- Background checks on a new host start working once you trust its key the first time, instead of staying stopped until a restart
+- Screen readers no longer announce an extra unnamed list next to searchable dropdowns, and their empty placeholder is translated
+- Screen readers name the sort dropdown on the Plugins tab
+- Open tabs like Notes are saved again for every user, not only the first one to open them
 - Plugin apps, tabs and host actions with an icon the layout can't draw show the plugin icon instead of crashing the layout
 - Saved plugin registrations are cleared when a plugin is turned off, updated, uninstalled or restored, and when you reset the look
 - Plugins start in the Mac App Store app, which was built without the plugin runtime
@@ -41,6 +53,7 @@
 - Exporting and importing hosts keeps sub-hosts under their parent host
 - Importing an SSH config sets ProxyJump hosts from the same file as jump hosts
 - Full page views that plugins open from a button or menu show up instead of staying hidden
+- A plugin that fails to start no longer leaves its process running each time it is retried
 
 ## 26.12.0
 

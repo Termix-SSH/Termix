@@ -76,6 +76,51 @@ describe("HostFolderRepository", () => {
     expect(writes).toBe(1);
   });
 
+  it("does not treat _ and % in a folder name as wildcards when renaming", async () => {
+    const { repository } = await createRepository();
+    await adapter!.exec(`
+      INSERT INTO ssh_data (id, user_id, name, ip, port, username, folder, auth_type)
+      VALUES
+        (10, 'user-1', 'u1', '10.0.1.1', 22, 'root', 'a_b', 'password'),
+        (11, 'user-1', 'u2', '10.0.1.2', 22, 'root', 'a_b / web', 'password'),
+        (12, 'user-1', 'u3', '10.0.1.3', 22, 'root', 'axb / c', 'password'),
+        (13, 'user-1', 'u4', '10.0.1.4', 22, 'root', 'a%', 'password'),
+        (14, 'user-1', 'u5', '10.0.1.5', 22, 'root', 'azz / d', 'password');
+      INSERT INTO ssh_folders (id, user_id, name)
+      VALUES (10, 'user-1', 'a_b'), (11, 'user-1', 'a_b / web'), (12, 'user-1', 'axb / c');
+    `);
+
+    expect(
+      (await repository.listHostsInFolder("user-1", "a_b")).map((h) => h.name),
+    ).toEqual(["u1", "u2"]);
+
+    await repository.renameFolder("user-1", "a_b", "z");
+    expect(
+      await adapter!.query(
+        sql`SELECT folder FROM ssh_data WHERE id >= 10 ORDER BY id`,
+      ),
+    ).toEqual([
+      { folder: "z" },
+      { folder: "z / web" },
+      { folder: "axb / c" },
+      { folder: "a%" },
+      { folder: "azz / d" },
+    ]);
+    expect(
+      await adapter!.query(
+        sql`SELECT name FROM ssh_folders WHERE id >= 10 ORDER BY id`,
+      ),
+    ).toEqual([{ name: "z" }, { name: "z / web" }, { name: "axb / c" }]);
+
+    await repository.renameFolder("user-1", "a%", "q");
+    expect(
+      await adapter!.query(sql`SELECT folder FROM ssh_data WHERE id = 13`),
+    ).toEqual([{ folder: "q" }]);
+    expect(
+      await adapter!.query(sql`SELECT folder FROM ssh_data WHERE id = 14`),
+    ).toEqual([{ folder: "azz / d" }]);
+  });
+
   it("lists folders and upserts metadata", async () => {
     let writes = 0;
     const { repository } = await createRepository(() => {

@@ -8,6 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PluginManageError } from "../../../plugins/manage.js";
 import { RegistryError } from "../../../plugins/registries.js";
+import { fetchLatestRelease } from "../../../utils/latest-release.js";
 import { createViewGrant } from "../../../plugins/web-view-grants.js";
 import { registerWebAuthnCeremony } from "../../../auth/registry.js";
 import express from "express";
@@ -47,6 +48,17 @@ const state = vi.hoisted(() => ({
 
 vi.mock("../../../upgrade/boot-migrations.js", () => ({
   runPluginDataMigrations: async () => {},
+}));
+
+vi.mock("../../../utils/latest-release.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchLatestRelease: vi.fn(async () => {
+    throw new Error("GitHub API rate limit exceeded");
+  }),
+}));
+
+vi.mock("../../../updates/update-channel.js", () => ({
+  getCoreChannel: vi.fn(async () => "stable"),
 }));
 
 vi.mock("../../../utils/crypto-migration/raw-rows.js", () => ({
@@ -618,6 +630,16 @@ describe("plugins route", () => {
         expect(res.status, JSON.stringify(body).slice(0, 40)).toBe(400);
       }
       expect(state.frameTokens).toEqual([]);
+    });
+  });
+
+  describe("GET /plugins/update-check", () => {
+    it("answers with no newer version when the release lookup fails", async () => {
+      const res = await fetch(`${baseUrl}/plugins/update-check`);
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ version: null, blocked: [] });
+      expect(fetchLatestRelease).toHaveBeenCalled();
     });
   });
 

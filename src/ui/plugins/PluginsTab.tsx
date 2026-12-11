@@ -352,7 +352,13 @@ function SortSelect({
   const keys: SortKey[] = ["popular", "name", "updated", "category"];
   return (
     <Select value={value} onValueChange={(v) => onChange(v as SortKey)}>
-      <SelectTrigger size="sm" className="w-auto gap-1.5 text-xs">
+      <SelectTrigger
+        size="sm"
+        className="w-auto gap-1.5 text-xs"
+        aria-label={t("plugins.manager.sortLabel", {
+          value: t(`plugins.manager.sort.${value}`),
+        })}
+      >
         <ArrowDownWideNarrow className="size-3.5 text-muted-foreground" />
         <SelectValue />
       </SelectTrigger>

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { pluginMigrations } from "../db/schema.js";
 import { insertReturning } from "./returning.js";
 import { rowsAffected } from "./mutation-result.js";
@@ -24,6 +24,38 @@ export class PluginMigrationRepository {
       .select()
       .from(pluginMigrations)
       .where(eq(pluginMigrations.pluginId, pluginId));
+  }
+
+  /** Keep all SQLite DDL and its ledger on the same synchronous transaction. */
+  async applySqliteMigrations(
+    pluginId: string,
+    prepare: (
+      rows: PluginMigrationRecord[],
+    ) => { id: string; checksum: string; statements: string[] }[],
+  ): Promise<string[]> {
+    const applied = this.context.drizzle.transaction((tx) => {
+      const rows = tx
+        .select()
+        .from(pluginMigrations)
+        .where(eq(pluginMigrations.pluginId, pluginId))
+        .all();
+      const pending = prepare(rows);
+      for (const migration of pending) {
+        for (const statement of migration.statements)
+          tx.run(sql.raw(statement));
+        tx.insert(pluginMigrations)
+          .values({
+            pluginId,
+            migrationId: migration.id,
+            checksum: migration.checksum,
+            appliedAt: new Date().toISOString(),
+          })
+          .run();
+      }
+      return pending.map((migration) => migration.id);
+    });
+    if (applied.length) await this.afterWrite();
+    return applied;
   }
 
   async record(

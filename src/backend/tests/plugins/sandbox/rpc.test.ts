@@ -74,6 +74,25 @@ describe("sandbox rpc", () => {
     await expect(child.call("add", [2, 3])).resolves.toBe(5);
   });
 
+  it("adds causes to errors from the child only", async () => {
+    const { host, child } = pair();
+    const wrapped = () =>
+      new Error("Failed query: insert", {
+        cause: new Error("a ResultSetHeader value can't be sent"),
+      });
+    child.handle("write", () => {
+      throw wrapped();
+    });
+    host.handle("read", () => {
+      throw wrapped();
+    });
+    await expect(host.call("write", [])).rejects.toThrow(
+      "Failed query: insert\nCause: a ResultSetHeader value can't be sent",
+    );
+    const fromHost = await child.call("read", []).catch((e: Error) => e);
+    expect((fromHost as Error).message).toBe("Failed query: insert");
+  });
+
   it("carries errors with their status and code", async () => {
     const { host, child } = pair();
     host.handle("boom", () => {

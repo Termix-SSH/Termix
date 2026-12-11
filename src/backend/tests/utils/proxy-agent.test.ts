@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ipcMock = vi.hoisted(() => ({
   available: false,
@@ -14,6 +14,7 @@ vi.mock("../../utils/electron-ipc-bridge.js", () => ({
 import {
   clearResolvedProxyCache,
   fetchWithProxy,
+  getEnvProxyUrl,
   resolveProxyUrl,
 } from "../../utils/proxy-agent.js";
 
@@ -101,5 +102,43 @@ describe("fetchWithProxy", () => {
     expect(
       await resolveProxyUrl("https://termix.example/sync/v2/info"),
     ).toBeNull();
+  });
+});
+
+describe("getEnvProxyUrl NO_PROXY", () => {
+  const proxy = "http://127.0.0.1:8888";
+
+  beforeEach(() => {
+    vi.stubEnv("https_proxy", proxy);
+    vi.stubEnv("no_proxy", "");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ["*", "https://termix.example/"],
+    ["termix.example:8443", "https://termix.example:8443/"],
+    ["termix.example:443", "https://termix.example/"],
+    ["termix.example:80", "http://termix.example/"],
+    [".termix.example:8443", "https://sync.termix.example:8443/"],
+    ["::1", "http://[::1]:8080/"],
+    ["[::1]", "http://[::1]:8080/"],
+    ["[::1]:8080", "http://[::1]:8080/"],
+  ])("bypasses the proxy for %s and %s", (noProxy, url) => {
+    vi.stubEnv("no_proxy", noProxy);
+
+    expect(getEnvProxyUrl(url)).toBeNull();
+  });
+
+  it.each([
+    ["termix.example:8443", "https://termix.example/"],
+    ["[::1]:8080", "http://[::1]:9090/"],
+    ["other.example", "https://termix.example/"],
+  ])("keeps the proxy for %s and %s", (noProxy, url) => {
+    vi.stubEnv("no_proxy", noProxy);
+
+    expect(getEnvProxyUrl(url)).toBe(proxy);
   });
 });
