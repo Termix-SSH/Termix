@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- The Homepage switch on Home stays fully visible on narrow screens
 - Features enabled together on SQLite can finish their setup without a database transaction error
 - When the server runs out of memory, a feature's process is stopped instead of the whole server
 - Features save their data on MySQL and MariaDB instead of failing after every write
