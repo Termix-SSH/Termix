@@ -98,6 +98,14 @@ function readContainerUsage(limited: boolean): number | null {
   return null;
 }
 
+/** Megabytes left under the container's own limit, or null without one. */
+export function containerHeadroomMb(): number | null {
+  const limit = readMemoryLimit();
+  if (limit.source !== "container") return null;
+  const used = readContainerUsage(true);
+  return used === null ? null : limit.mb - used / MB;
+}
+
 export interface PluginMemoryReport {
   core: { rssMb: number };
   plugins: Array<{

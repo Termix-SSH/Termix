@@ -13,6 +13,7 @@
 - The Homepage switch on Home stays fully visible on narrow screens
 - Features enabled together on SQLite can finish their setup without a database transaction error
 - When the server runs out of memory, a feature's process is stopped instead of the whole server
+- In a container that is nearly out of memory, features nobody is using stop before another one starts, so one in use is not killed
 - Features save their data on MySQL and MariaDB instead of failing after every write
 - Server logs say why a feature's database call failed
 - SQLite writes the changes made during a save in one save instead of rewriting the whole file for each
