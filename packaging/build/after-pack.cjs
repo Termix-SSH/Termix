@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const { chmodSpawnHelpers } = require("../../scripts/patch-node-pty.cjs");
+const { fileArchitectures } = require("../../scripts/binary-arch.cjs");
 
 const repoRoot = path.resolve(__dirname, "..", "..");
 
@@ -76,6 +77,53 @@ function checkPluginRuntime(
 
 exports.checkPluginRuntime = checkPluginRuntime;
 
+/**
+ * A cross arch build keeps the host's compiled build/ folder in packages that
+ * ship prebuilds, and node-gyp-build loads build/ first. Drop it when its
+ * binaries are for another arch so the matching prebuild is used.
+ */
+function dropForeignBuilds(resourcesDir, { electronPlatformName, arch }) {
+  const platform = electronPlatformName === "mas" ? "darwin" : electronPlatformName;
+  const archName = typeof arch === "number" ? ARCH_NAMES[arch] : arch;
+  const dropped = [];
+  if (!["x64", "arm64"].includes(archName)) return dropped;
+  function nodeFiles(dir) {
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) return nodeFiles(file);
+      return entry.name.endsWith(".node") ? [file] : [];
+    });
+  }
+  function walk(dir) {
+    const build = path.join(dir, "build");
+    const prebuilds = path.join(dir, "prebuilds");
+    if (fs.existsSync(path.join(build, "Release")) && fs.existsSync(prebuilds)) {
+      const hasPrebuild = fs
+        .readdirSync(prebuilds)
+        .some((name) => {
+          const [os, cpus = ""] = name.replace(/\.node$/, "").split("-");
+          return os === platform && cpus.split("+").includes(archName);
+        });
+      const wrong = nodeFiles(build).some(
+        (file) => !fileArchitectures(file).includes(archName),
+      );
+      if (hasPrebuild && wrong) {
+        fs.rmSync(build, { recursive: true, force: true });
+        dropped.push(dir);
+      }
+    }
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory() && !entry.isSymbolicLink() && entry.name !== "build")
+        walk(path.join(dir, entry.name));
+    }
+  }
+  const modules = path.join(resourcesDir, "app.asar.unpacked", "node_modules");
+  if (fs.existsSync(modules)) walk(modules);
+  return dropped;
+}
+
+exports.dropForeignBuilds = dropForeignBuilds;
+
 exports.default = async function afterPack(context) {
   const { targets, appOutDir } = context;
 
@@ -89,6 +137,9 @@ exports.default = async function afterPack(context) {
 
   copyPluginSdk(resourcesDir);
   checkPluginRuntime(resourcesDir, context);
+  for (const dir of dropForeignBuilds(resourcesDir, context)) {
+    console.log(`[afterPack] Dropped ${dir}/build built for another arch`);
+  }
 
   if (context.electronPlatformName === "win32") {
     return;

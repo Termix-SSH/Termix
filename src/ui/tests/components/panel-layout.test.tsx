@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -183,6 +184,35 @@ describe("PanelShell", () => {
     expect(screen.getByText("2 running")).toBeTruthy();
     expect(screen.getByText("toolbar")).toBeTruthy();
     expect(screen.getByText("footer")).toBeTruthy();
+  });
+
+  it("lets a segmented title keep its width ahead of the status caption", () => {
+    render(
+      <PanelShell
+        title={
+          <Segmented<"dashboard" | "homepage">
+            value="dashboard"
+            onChange={() => {}}
+            options={[
+              { value: "dashboard", label: "Dashboard" },
+              { value: "homepage", label: "Homepage" },
+            ]}
+          />
+        }
+        status="Thursday, December 10"
+      >
+        body
+      </PanelShell>,
+    );
+
+    expect(screen.getByRole("radiogroup").parentElement).toHaveClass(
+      "peer/title",
+      "has-[>[data-slot=segmented]]:overflow-x-auto",
+    );
+    expect(screen.getByText("Thursday, December 10")).toHaveClass(
+      "truncate",
+      "peer-has-[>[data-slot=segmented]]/title:flex-1",
+    );
   });
 });
 

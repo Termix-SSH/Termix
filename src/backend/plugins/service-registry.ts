@@ -304,6 +304,30 @@ export function resolveRequirements(
   return { satisfied: errors.length === 0, errors, missingOptional };
 }
 
+/**
+ * Like resolveRequirements, but waits while a required service is missing and
+ * `starting(service)` says a provider is on its way (enabled and starting or
+ * restarting). Without this, a consumer enabled right after its provider can
+ * fail because the provider's process has not registered yet.
+ */
+export async function waitForRequirements(
+  manifest: PluginManifest,
+  starting: (service: string) => boolean,
+  { timeoutMs = 20_000, intervalMs = 250 } = {},
+): Promise<RequirementResolution> {
+  const end = Date.now() + timeoutMs;
+  for (;;) {
+    const resolution = resolveRequirements(manifest);
+    if (resolution.satisfied) return resolution;
+    const waiting = (manifest.requires ?? []).some(
+      (r) =>
+        !r.optional && !services.get(r.service)?.size && starting(r.service),
+    );
+    if (!waiting || Date.now() >= end) return resolution;
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+}
+
 function recordUnsatisfied(
   requirement: PluginServiceRequire,
   message: string,

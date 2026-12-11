@@ -136,7 +136,7 @@ function Select2({
         value={currentValue}
         disabled={disabled}
         required={required}
-        aria-label={ariaLabel}
+        aria-hidden="true"
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => selectValue(event.target.value)}
@@ -171,7 +171,7 @@ function Select2({
               !selected && "text-muted-foreground",
             )}
           >
-            {selected?.label || placeholder || "Select an option"}
+            {selected?.label || placeholder || t("common.selectOption")}
           </span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground opacity-70" />
         </button>

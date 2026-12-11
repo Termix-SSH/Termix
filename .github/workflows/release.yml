@@ -28,6 +28,11 @@ on:
           - Everything
           - Dry run
           - Skip submit
+      lab-override:
+        description: "Release without a green Lab release check, and why (optional)"
+        required: false
+        default: ""
+        type: string
 
 # Writes go through the Termix CI App, so the job token mostly only reads.
 permissions: {}
@@ -282,7 +287,8 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
   # Refuses the release unless zizmor, osv-scanner, the GHSA regression tests,
-  # the authorization matrix and the CodeQL alert check pass on that commit.
+  # the authorization matrix and the CodeQL alert check pass on that commit,
+  # and the Lab release check is green (or lab-override gives a reason).
   security-gate:
     needs: [prep, gate-ref]
     if: ${{ always() && needs.gate-ref.result == 'success' }}
@@ -297,6 +303,7 @@ jobs:
       branch: ${{ needs.prep.outputs.dev_branch }}
       kind: core
       code-scanning: true
+      lab-override: ${{ inputs.lab-override }}
       aliases: >-
         prebuild-install:@mmomtchev/prebuild-install
         string-width-cjs:string-width

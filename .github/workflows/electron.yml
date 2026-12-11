@@ -1,8 +1,18 @@
 name: Build and Push Electron App
 
+run-name: ${{ inputs.smoke_artifact_run && format('Desktop smoke of {0}', inputs.smoke_artifact_run) || format('Electron {0} {1}', inputs.build_type, inputs.source_ref || github.ref_name) }}
+
 on:
   workflow_dispatch:
     inputs:
+      smoke_artifact_run:
+        description: Existing Electron file run for a smoke rerun without a rebuild
+        type: string
+        default: ""
+      desktop_smoke:
+        description: Test the packaged apps on hosted runners
+        type: boolean
+        default: false
       build_type:
         description: "Platform to build for"
         required: true
@@ -33,6 +43,14 @@ on:
         default: ""
   workflow_call:
     inputs:
+      smoke_artifact_run:
+        description: Existing Electron file run for a smoke rerun without a rebuild
+        type: string
+        default: ""
+      desktop_smoke:
+        description: Test the packaged apps on hosted runners
+        type: boolean
+        default: false
       build_type:
         description: "Platform to build for (all, windows, linux, macos)"
         required: true
@@ -110,7 +128,7 @@ env:
 jobs:
   build-windows:
     runs-on: blacksmith-4vcpu-windows-2025
-    if: (inputs.build_type == 'all' || inputs.build_type == 'windows' || inputs.build_type == '') && inputs.artifact_destination != 'submit'
+    if: inputs.smoke_artifact_run == '' && (inputs.build_type == 'all' || inputs.build_type == 'windows' || inputs.build_type == '') && inputs.artifact_destination != 'submit'
     permissions:
       contents: read
       id-token: write
@@ -351,7 +369,7 @@ jobs:
       # no update files: a full install updates through the normal build and
       # downloads the plugins it had on.
       - name: Build Windows x64 full installer
-        if: inputs.artifact_destination != 'none'
+        if: inputs.artifact_destination != 'none' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TERMIX_PLUGIN_PROFILE: full
@@ -386,7 +404,7 @@ jobs:
 
   build-linux:
     runs-on: blacksmith-8vcpu-ubuntu-2404
-    if: (inputs.build_type == 'all' || inputs.build_type == 'linux' || inputs.build_type == '') && inputs.artifact_destination != 'submit'
+    if: inputs.smoke_artifact_run == '' && (inputs.build_type == 'all' || inputs.build_type == 'linux' || inputs.build_type == '') && inputs.artifact_destination != 'submit'
     permissions:
       contents: read
     env:
@@ -409,7 +427,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libfuse2 libatomic1 libatomic1-arm64-cross
+          sudo apt-get install -y libfuse2 libatomic1 libatomic1-arm64-cross g++-aarch64-linux-gnu
 
       - name: Install dependencies
         run: |
@@ -441,7 +459,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEBUG: electron-builder
-        run: npm run build && npx electron-builder --linux --x64 --publish never
+        # Naming the targets makes --x64 count; otherwise the config's arch
+        # lists build both arches here.
+        run: npm run build && npx electron-builder --linux AppImage deb tar.gz --x64 --publish never
 
       - name: Check the plugin fence on the packaged runtime
         env:
@@ -449,10 +469,16 @@ jobs:
           TERMIX_FENCE_RESOURCES: release/linux-unpacked/resources
         run: npx vitest run src/backend/tests/plugins/sandbox/desktop-fence.test.ts
 
+      # electron-builder keeps the x64 builds from the step above, so
+      # node-pty (no Linux prebuilds) is cross compiled here and serialport
+      # falls back to its arm64 prebuild.
       - name: Build Linux arm64
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --linux --arm64 --publish never
+        run: |
+          rm -rf node_modules/@serialport/bindings-cpp/build
+          CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ npx electron-rebuild -f -a arm64 -o node-pty
+          npx electron-builder --linux AppImage deb tar.gz --arm64 --publish never -c.npmRebuild=false
 
       - name: Rename Linux artifacts for consistency
         run: |
@@ -546,12 +572,14 @@ jobs:
 
       # Every official plugin, for installs without internet. No update files.
       - name: Build Linux x64 full packages
-        if: inputs.artifact_destination != 'none'
+        if: inputs.artifact_destination != 'none' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TERMIX_PLUGIN_PROFILE: full
         run: |
           npm run build:plugins
+          # The arm64 step left node-pty built for arm64.
+          npx electron-rebuild -f -a x64 -o node-pty
           # shellcheck disable=SC2016 # electron-builder fills in ${ext} and ${arch}
           npx electron-builder --linux AppImage deb --x64 --publish never \
             '-c.appImage.artifactName=termix_linux_x64_full_appimage.${ext}' \
@@ -570,7 +598,7 @@ jobs:
   build-macos:
     runs-on: blacksmith-6vcpu-macos-latest
     environment: build
-    if: (inputs.build_type == 'macos' || inputs.build_type == 'all') && inputs.artifact_destination != 'submit'
+    if: inputs.smoke_artifact_run == '' && (inputs.build_type == 'macos' || inputs.build_type == 'all') && inputs.artifact_destination != 'submit'
     permissions:
       # Uploads the Homebrew cask to the release.
       contents: write
@@ -664,7 +692,7 @@ jobs:
       # Betas never go to the App Store, so they skip the MAS package.
       - name: Build macOS App Store Package
         id: mas_build
-        if: steps.check_certs.outputs.has_certs == 'true' && inputs.version_override == ''
+        if: steps.check_certs.outputs.has_certs == 'true' && inputs.version_override == '' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
         env:
           ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -870,7 +898,7 @@ jobs:
       # Every official plugin, for installs without internet. Signed like the
       # normal DMG, with no update files.
       - name: Build macOS universal full DMG
-        if: inputs.artifact_destination != 'none'
+        if: inputs.artifact_destination != 'none' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
         env:
           ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
           APPLE_ID: ${{ secrets.APPLE_ID }}
@@ -1438,3 +1466,13 @@ jobs:
         run: |
           security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" || true
           rm -rf /tmp/asc_keys
+
+  desktop-smoke:
+    needs: [build-windows, build-linux, build-macos]
+    if: ${{ !cancelled() && inputs.desktop_smoke && inputs.artifact_destination == 'file' }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/desktop-smoke.yml
+    with:
+      electron_run_id: ${{ inputs.smoke_artifact_run || format('{0}', github.run_id) }}

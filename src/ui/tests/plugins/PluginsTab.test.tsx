@@ -99,6 +99,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("PluginsTab", () => {
+  it("names the sort dropdown with its current order", async () => {
+    await renderTab();
+    expect(
+      screen.getAllByRole("combobox", { name: "Sort by Name" }).length,
+    ).toBeGreaterThan(0);
+  });
+
   it("offers the update on a blocked plugin", async () => {
     extra = [
       {

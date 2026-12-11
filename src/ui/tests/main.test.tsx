@@ -12,6 +12,8 @@ const mocks = vi.hoisted(() => ({
   fetchGuestViews: vi.fn(),
   startPluginRuntime: vi.fn(async () => {}),
   standaloneViewFor: vi.fn(),
+  appViewFor: vi.fn(),
+  holdAppViewLink: vi.fn(),
   logoutUser: vi.fn(),
   useHostList: vi.fn(),
 }));
@@ -54,6 +56,7 @@ vi.mock("@/auth/Auth", () => ({
   ),
   getStoredAuth: mocks.getStoredAuth,
   clearStoredAuth: vi.fn(),
+  storeAuth: vi.fn(),
   markDesktopManualLogout: vi.fn(),
   clearDesktopManualLogout: vi.fn(),
 }));
@@ -90,8 +93,12 @@ vi.mock("@/api/open-tabs-api", () => ({
 }));
 vi.mock("@/shell/tab-registry", () => ({
   standaloneViewFor: mocks.standaloneViewFor,
+  appViewFor: mocks.appViewFor,
   useTabTypes: () => [],
   tabTypeForActivity: () => null,
+}));
+vi.mock("@/shell/controller/use-app-view-link", () => ({
+  holdAppViewLink: mocks.holdAppViewLink,
 }));
 vi.mock("@/plugin-host/PluginViewPlaceholder", () => ({
   PluginViewPlaceholder: ({ viewId }: { viewId: string }) => (
@@ -142,6 +149,7 @@ beforeEach(() => {
   mocks.standaloneViewFor.mockImplementation((view: string) => ({
     standalone: () => <div>standalone:{view}</div>,
   }));
+  mocks.appViewFor.mockReturnValue(undefined);
   replace = vi.fn();
   assign = vi.fn();
   mocks.logoutUser.mockResolvedValue({ success: true, message: "" });
@@ -223,6 +231,48 @@ describe("full-screen view links", () => {
     ).toBeTruthy();
     expect(mocks.getUserInfo).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(KEY)).toBeNull();
+  });
+});
+
+describe("view links a tab opens in the app", () => {
+  beforeEach(() => {
+    mocks.getUserInfo.mockResolvedValue({ username: "test" });
+    mocks.appViewFor.mockImplementation((view: string) =>
+      view === "example-plugin.item" ? { id: "example-plugin.tab" } : undefined,
+    );
+  });
+
+  it("opens the app and hands the tab the link", async () => {
+    mocks.getStoredAuth.mockReturnValue({ loggedIn: true, username: "test" });
+    await openPage("/?view=example-plugin.item&id=12");
+
+    expect(await screen.findByText("app shell")).toBeTruthy();
+    expect(screen.queryByText("standalone:example-plugin.item")).toBeNull();
+    expect(mocks.holdAppViewLink).toHaveBeenCalledWith(
+      "example-plugin.tab",
+      "example-plugin.item",
+      { id: "12" },
+    );
+    expect(originalLocation.search).toBe("");
+  });
+
+  it("keeps other views full screen", async () => {
+    await openPage("/?view=example-plugin.request");
+
+    expect(
+      await screen.findByText("standalone:example-plugin.request"),
+    ).toBeTruthy();
+    expect(mocks.holdAppViewLink).not.toHaveBeenCalled();
+  });
+
+  it("keeps the full-screen view in the desktop app", async () => {
+    mocks.isElectron.mockReturnValue(true);
+    await openPage("/?view=example-plugin.item&id=12");
+
+    expect(
+      await screen.findByText("standalone:example-plugin.item"),
+    ).toBeTruthy();
+    expect(mocks.holdAppViewLink).not.toHaveBeenCalled();
   });
 });
 

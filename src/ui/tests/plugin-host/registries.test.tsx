@@ -35,7 +35,7 @@ import {
 } from "@/shell/palette-registry";
 import { shell } from "@/plugin-host/shell-bridge";
 import { resetRegisteredRailItems } from "@/sidebar/rail-items";
-import { resetTabTypes } from "@/shell/tab-registry";
+import { appViewFor, resetTabTypes } from "@/shell/tab-registry";
 import { resetPanels } from "@/shell/panel-registry";
 import { resetDashboardCards } from "@/dashboard/dashboard-cards-registry";
 import { resetExtensions } from "@/plugin-host/extension-registry";
@@ -89,7 +89,7 @@ function activate(app: TermixApp) {
   app.registerTab(
     "fixture-tab",
     ({ host }) => <span>tab for {host?.name ?? "nobody"}</span>,
-    { activityTypes: ["fixture_activity"] },
+    { activityTypes: ["fixture_activity"], appViews: ["fixture-link"] },
   );
   app.registerHostEditorSection({
     id: "fixture-section",
@@ -260,6 +260,12 @@ describe("registries through the app object", () => {
     }
     render(<Probe />);
     expect(await screen.findByText(/fixture_activity/)).toBeTruthy();
+  });
+
+  it("claims a tab's appViews for ?view= links that open the app", async () => {
+    await mount();
+    expect(appViewFor("fixture-link")?.id).toBe("fixture-tab");
+    expect(appViewFor("fixture-tab")).toBeUndefined();
   });
 
   it("adds an extension other plugins read by point id", async () => {
