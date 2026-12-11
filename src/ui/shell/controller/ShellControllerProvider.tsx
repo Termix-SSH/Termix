@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { useHostLinks } from "./use-host-links";
+import { useAppViewLink } from "./use-app-view-link";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isElectron } from "@/lib/electron";
 import {
@@ -272,6 +273,11 @@ export function ShellControllerProvider({
     hostsLoaded: hosts.loaded,
     connectHost: (host) => tabsState.connectHost(host),
     confirmRef,
+  });
+  useAppViewLink({
+    tabsReady: tabsState.tabsReady,
+    pluginsSettled,
+    openTab: callbacks.openTab,
   });
   useMouseHistoryGuard(tabsState.tabHistory);
   useShellKeybindings({

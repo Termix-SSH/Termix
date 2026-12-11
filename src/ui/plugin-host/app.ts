@@ -360,6 +360,7 @@ export function createPluginApp(
             ? scoped(options.standalone)
             : undefined,
           standaloneViews: options.standaloneViews,
+          appViews: options.appViews,
           panelFrame: options.panelFrame,
           inLayouts: options.inLayouts,
           commandTarget: options.commandTarget,

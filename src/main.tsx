@@ -54,7 +54,12 @@ import { resetPluginThemes } from "@/look/theme-registry";
 import { resetPluginLayouts } from "@/look/layout-registry";
 import { preloadPermissions } from "@/hooks/use-permissions";
 import { getUserPreferences } from "@/api/open-tabs-api";
-import { standaloneViewFor, useTabTypes } from "@/shell/tab-registry";
+import {
+  appViewFor,
+  standaloneViewFor,
+  useTabTypes,
+} from "@/shell/tab-registry";
+import { holdAppViewLink } from "@/shell/controller/use-app-view-link";
 import { LoadingState } from "@/components/loading-state";
 import { BootProgress } from "@/shell/ColdBootStage";
 import { DiagnosticsHost } from "@/diagnostics/DiagnosticsHost";
@@ -211,6 +216,24 @@ function FullscreenAppGate() {
   const { t } = useTranslation();
   const [ready, setReady] = useState(false);
   const [authFailed, setAuthFailed] = useState(false);
+  // A plugin in a frame registers its tabs once its frame has started.
+  useTabTypes();
+  const [link] = useState(() => new URLSearchParams(window.location.search));
+  const view = link.get("view") ?? "";
+  // A tab that claims the view with appViews opens in the app instead. Once
+  // chosen, the app stays, even if the plugin goes away meanwhile.
+  const [appTab, setAppTab] = useState<string | null>(null);
+  const claimed =
+    ready && signsInForViewLink() ? appViewFor(view)?.id : undefined;
+  if (claimed && appTab === null) setAppTab(claimed);
+
+  useEffect(() => {
+    if (appTab === null) return;
+    const params = new URLSearchParams(link);
+    params.delete("view");
+    holdAppViewLink(appTab, view, Object.fromEntries(params));
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }, [appTab, link, view]);
 
   useEffect(() => {
     let cancelled = false;
@@ -252,6 +275,8 @@ function FullscreenAppGate() {
   if (authFailed) {
     return signsInForViewLink() ? <App /> : <FullscreenApp />;
   }
+
+  if (appTab !== null) return <App />;
 
   if (!ready) {
     return (
