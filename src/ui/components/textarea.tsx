@@ -1,11 +1,13 @@
 import * as React from "react";
 
+import { useRowLabel } from "@/components/row-label";
 import { cn } from "@/lib/utils";
 
 export type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, ...props }, ref) => {
+    const rowLabel = useRowLabel(props);
     return (
       <textarea
         className={cn(
@@ -14,6 +16,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         )}
         ref={ref}
         {...props}
+        aria-labelledby={rowLabel}
       />
     );
   },

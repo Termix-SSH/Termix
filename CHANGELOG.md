@@ -37,6 +37,7 @@
 - Background checks on a new host start working once you trust its key the first time, instead of staying stopped until a restart
 - Screen readers no longer announce an extra unnamed list next to searchable dropdowns, and their empty placeholder is translated
 - Screen readers name the sort dropdown on the Plugins tab
+- Screen readers name the fields in settings forms and the host editor by the label next to them
 - Open tabs like Notes are saved again for every user, not only the first one to open them
 - Plugin apps, tabs and host actions with an icon the layout can't draw show the plugin icon instead of crashing the layout
 - Saved plugin registrations are cleared when a plugin is turned off, updated, uninstalled or restored, and when you reset the look

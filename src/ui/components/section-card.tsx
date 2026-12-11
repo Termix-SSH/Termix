@@ -1,5 +1,6 @@
 import { DefaultsOnly, HostDefaultBadge } from "@/lib/host-defaults-context";
-import { createContext, useContext, useId, useState } from "react";
+import { useId, useState } from "react";
+import { RowLabelContext, useRowLabel } from "@/components/row-label";
 import { useInSeamlessTile } from "@/components/tile-grid/context";
 import { cn } from "@/lib/utils";
 import type React from "react";
@@ -45,9 +46,6 @@ export function SectionCard({
     </div>
   );
 }
-
-/** The label id of the SettingRow around a control, so a switch is named. */
-const RowLabelContext = createContext<string | undefined>(undefined);
 
 export function SettingRow({
   label,
@@ -120,7 +118,7 @@ export function FakeSwitch({
   onChange?: (v: boolean) => void;
   "aria-label"?: string;
 }) {
-  const rowLabel = useContext(RowLabelContext);
+  const rowLabel = useRowLabel({ "aria-label": ariaLabel });
   const [internalOn, setInternalOn] = useState(defaultChecked);
   const on = checked !== undefined ? checked : internalOn;
   return (
@@ -129,7 +127,7 @@ export function FakeSwitch({
       role="switch"
       aria-checked={on}
       aria-label={ariaLabel}
-      aria-labelledby={ariaLabel ? undefined : rowLabel}
+      aria-labelledby={rowLabel}
       disabled={disabled}
       onClick={() => {
         const next = !on;
