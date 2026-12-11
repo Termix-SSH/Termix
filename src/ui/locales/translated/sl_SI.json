@@ -146,6 +146,7 @@
     "loading": "Nalaganje...",
     "host": "Gostitelj",
     "selectHost": "Izberite gostitelja...",
+    "selectOption": "Izberite možnost",
     "noHostConfigured": "Gostitelj ni nastavljen",
     "optional": "Neobvezno",
     "connect": "Poveži",
@@ -250,7 +251,13 @@
     "available": "Na voljo je Termix {{version}}",
     "manualHint": "Prenesite ga s strani z izdajami in ga namestite namesto tega.",
     "ready": "Termix {{version}} je pripravljen za namestitev",
-    "readyHint": "Namesti se naslednjič, ko se Termix ponovno zažene."
+    "readyHint": "Namesti se naslednjič, ko se Termix ponovno zažene.",
+    "downloading": "Prenašanje Termix {{version}}",
+    "downloadProgress": "Napredek prenosa",
+    "downloadedOf": "{{done}} od {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Preverjanje prenosa",
+    "downloadFailed": "Posodobitve ni bilo mogoče prenesti"
   },
   "safeMode": {
     "title": "Varen način",
@@ -1439,6 +1446,7 @@
         "onServer": "Na vašem strežniku"
       },
       "runsOnServerHint": "Ta vtičnik se zažene le na vašem strežniku, zato je v namizni aplikaciji izklopljen. Tam še vedno deluje.",
+      "sortLabel": "Razvrsti po {{value}}",
       "sort": {
         "popular": "Najbolj priljubljeni",
         "name": "Ime",

@@ -146,6 +146,7 @@
     "loading": "Ladataan...",
     "host": "Isäntä",
     "selectHost": "Valitse isäntä...",
+    "selectOption": "Valitse vaihtoehto",
     "noHostConfigured": "Isäntää ei ole määritetty",
     "optional": "Valinnainen",
     "connect": "Yhdistä",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} on saatavilla",
     "manualHint": "Lataa se julkaisusivulta ja asenna se tämän päälle.",
     "ready": "Termix {{version}} on valmis asennettavaksi",
-    "readyHint": "Se asennetaan seuraavan kerran, kun Termix käynnistetään uudelleen."
+    "readyHint": "Se asennetaan seuraavan kerran, kun Termix käynnistetään uudelleen.",
+    "downloading": "Ladataan Termix {{version}}",
+    "downloadProgress": "Latauksen edistyminen",
+    "downloadedOf": "{{done}} / {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Tarkistetaan latausta",
+    "downloadFailed": "Päivitystä ei voitu ladata"
   },
   "safeMode": {
     "title": "Turvatoiminto",
@@ -1405,6 +1412,7 @@
         "onServer": "Palvelimellasi"
       },
       "runsOnServerHint": "Tämä lisäosa toimii vain palvelimellasi, joten se pysyy pois päältä työpöytäsovelluksessa. Se toimii silti palvelimella.",
+      "sortLabel": "Järjestä kohteen {{value}} mukaan",
       "sort": {
         "popular": "Suosituimmat",
         "name": "Nimi",

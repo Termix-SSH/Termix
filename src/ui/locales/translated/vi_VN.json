@@ -146,6 +146,7 @@
     "loading": "Đang tải...",
     "host": "Máy chủ",
     "selectHost": "Chọn một máy chủ...",
+    "selectOption": "Chọn một tùy chọn",
     "noHostConfigured": "Chưa cấu hình máy chủ nào",
     "optional": "Tùy chọn",
     "connect": "Kết nối",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} đã sẵn sàng",
     "manualHint": "Tải xuống từ trang phát hành và cài đặt đè lên bản hiện tại.",
     "ready": "Termix {{version}} đã sẵn sàng để cài đặt",
-    "readyHint": "Nó sẽ được cài đặt khi Termix khởi động lại lần tới."
+    "readyHint": "Nó sẽ được cài đặt khi Termix khởi động lại lần tới.",
+    "downloading": "Đang tải Termix {{version}}",
+    "downloadProgress": "Tiến trình tải xuống",
+    "downloadedOf": "{{done}} trên {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Đang kiểm tra bản tải xuống",
+    "downloadFailed": "Không thể tải bản cập nhật"
   },
   "safeMode": {
     "title": "Chế độ an toàn",
@@ -1388,6 +1395,7 @@
         "onServer": "Trên máy chủ của bạn"
       },
       "runsOnServerHint": "Plugin này chỉ chạy trên máy chủ của bạn, nên nó sẽ tắt trong ứng dụng máy tính để bàn. Nó vẫn hoạt động trên máy chủ.",
+      "sortLabel": "Sắp xếp theo {{value}}",
       "sort": {
         "popular": "Phổ biến nhất",
         "name": "Tên",

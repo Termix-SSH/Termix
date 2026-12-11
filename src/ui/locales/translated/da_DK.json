@@ -146,6 +146,7 @@
     "loading": "Indlæser...",
     "host": "Vært",
     "selectHost": "Vælg en vært...",
+    "selectOption": "Vælg et valgmulighed",
     "noHostConfigured": "Ingen vært konfigureret",
     "optional": "Valgfrit",
     "connect": "Forbind",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} er tilgængelig",
     "manualHint": "Download den fra udgivelsessiden og installer den over den nuværende.",
     "ready": "Termix {{version}} er klar til installation",
-    "readyHint": "Den installeres næste gang Termix genstartes."
+    "readyHint": "Den installeres næste gang Termix genstartes.",
+    "downloading": "Downloader Termix {{version}}",
+    "downloadProgress": "Downloadfremgang",
+    "downloadedOf": "{{done}} af {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Tjekker download",
+    "downloadFailed": "Opdateringen kunne ikke downloades"
   },
   "safeMode": {
     "title": "Sikker tilstand",
@@ -1405,6 +1412,7 @@
         "onServer": "På din server"
       },
       "runsOnServerHint": "Denne plugin kører kun på din server, så den er slukket i skrivebordsappen. Den fungerer stadig der.",
+      "sortLabel": "Sorter efter {{value}}",
       "sort": {
         "popular": "Mest populære",
         "name": "Navn",

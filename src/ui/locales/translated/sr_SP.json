@@ -146,6 +146,7 @@
     "loading": "Учитавање...",
     "host": "Домаћин",
     "selectHost": "Изаберите домаћина...",
+    "selectOption": "Изаберите опцију",
     "noHostConfigured": "Није конфигурисан домаћин",
     "optional": "Опционо",
     "connect": "Повези се",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} је доступан",
     "manualHint": "Преузмите га са странице издања и инсталирајте преко ове верзије.",
     "ready": "Termix {{version}} је спреман за инсталацију",
-    "readyHint": "Инсталира се следећи пут када се Termix поново покрене."
+    "readyHint": "Инсталира се следећи пут када се Termix поново покрене.",
+    "downloading": "Преузима се Termix {{version}}",
+    "downloadProgress": "Напредак преузимања",
+    "downloadedOf": "{{done}} од {{total}}",
+    "speed": "{{speed}}/с",
+    "checkingDownload": "Провера преузимања",
+    "downloadFailed": "Ажурирање се није могло преузети"
   },
   "safeMode": {
     "title": "Безбедан режим",
@@ -1422,6 +1429,7 @@
         "onServer": "На вашем серверу"
       },
       "runsOnServerHint": "Овај додатак ради само на вашем серверу, па је искључен у десктоп апликацији. И даље ради тамо.",
+      "sortLabel": "Сортирај по {{value}}",
       "sort": {
         "popular": "Најпопуларнији",
         "name": "Име",

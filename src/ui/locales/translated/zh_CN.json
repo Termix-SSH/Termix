@@ -146,6 +146,7 @@
     "loading": "加载中...",
     "host": "主机",
     "selectHost": "选择主机...",
+    "selectOption": "选择一个选项",
     "noHostConfigured": "未配置主机",
     "optional": "可选",
     "connect": "连接",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} 可用",
     "manualHint": "从发布页面下载并覆盖安装当前版本。",
     "ready": "Termix {{version}} 已准备好安装",
-    "readyHint": "下次重启 Termix 时将进行安装。"
+    "readyHint": "下次重启 Termix 时将进行安装。",
+    "downloading": "正在下载 Termix {{version}}",
+    "downloadProgress": "下载进度",
+    "downloadedOf": "{{done}} / {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "正在检查下载",
+    "downloadFailed": "无法下载更新"
   },
   "safeMode": {
     "title": "安全模式",
@@ -1388,6 +1395,7 @@
         "onServer": "在您的服务器上"
       },
       "runsOnServerHint": "此插件仅在您的服务器上运行，因此在桌面应用中处于关闭状态。它在服务器上仍然正常工作。",
+      "sortLabel": "按 {{value}} 排序",
       "sort": {
         "popular": "最受欢迎",
         "name": "名称",

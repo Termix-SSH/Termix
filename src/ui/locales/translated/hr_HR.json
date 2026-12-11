@@ -146,6 +146,7 @@
     "loading": "Učitavanje...",
     "host": "Poslužitelj",
     "selectHost": "Odaberi poslužitelj...",
+    "selectOption": "Odaberite opciju",
     "noHostConfigured": "Nema konfiguriranog poslužitelja",
     "optional": "Opcionalno",
     "connect": "Poveži",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} je dostupan",
     "manualHint": "Preuzmite ga s stranice izdanja i instalirajte preko ove verzije.",
     "ready": "Termix {{version}} je spreman za instalaciju",
-    "readyHint": "Instalirat će se sljedeći put kada se Termix ponovno pokrene."
+    "readyHint": "Instalirat će se sljedeći put kada se Termix ponovno pokrene.",
+    "downloading": "Preuzimanje Termix {{version}}",
+    "downloadProgress": "Napredak preuzimanja",
+    "downloadedOf": "{{done}} od {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Provjera preuzimanja",
+    "downloadFailed": "Ažuriranje se nije moglo preuzeti"
   },
   "safeMode": {
     "title": "Sigurni način rada",
@@ -1422,6 +1429,7 @@
         "onServer": "Na vašem poslužitelju"
       },
       "runsOnServerHint": "Ovaj dodatak radi samo na vašem poslužitelju, pa je isključen u desktop aplikaciji. I dalje radi tamo.",
+      "sortLabel": "Poredaj po {{value}}",
       "sort": {
         "popular": "Najpopularniji",
         "name": "Naziv",

@@ -146,6 +146,7 @@
     "loading": "S'està carregant...",
     "host": "Amfitrió",
     "selectHost": "Selecciona un amfitrió...",
+    "selectOption": "Selecciona una opció",
     "noHostConfigured": "Cap amfitrió configurat",
     "optional": "Opcional",
     "connect": "Connecta",
@@ -250,7 +251,13 @@
     "available": "Hi ha disponible Termix {{version}}",
     "manualHint": "Descarrega-la des de la pàgina de llançaments i instal·la-la sobre aquesta.",
     "ready": "Termix {{version}} està llest per instal·lar-se",
-    "readyHint": "S'instal·larà la propera vegada que reiniciïs Termix."
+    "readyHint": "S'instal·larà la propera vegada que reiniciïs Termix.",
+    "downloading": "S'està baixant Termix {{version}}",
+    "downloadProgress": "Progrés de la baixada",
+    "downloadedOf": "{{done}} de {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "S'està comprovant la baixada",
+    "downloadFailed": "No s'ha pogut baixar l'actualització"
   },
   "safeMode": {
     "title": "Mode segur",
@@ -1422,6 +1429,7 @@
         "onServer": "Al teu servidor"
       },
       "runsOnServerHint": "Aquest complement només s'executa al teu servidor, per la qual cosa es manté desactivat a l'aplicació d'escriptori. Funciona igual allà.",
+      "sortLabel": "Ordena per {{value}}",
       "sort": {
         "popular": "Més populars",
         "name": "Nom",
@@ -1581,7 +1589,10 @@
         "notice_many": "{{count}} connectors es van fer per a una versió anterior de Termix i romandran desactivats fins que s'actualitzin: {{names}}.",
         "notice_other": "{{count}} connectors es van fer per a una versió anterior de Termix i romandran desactivats fins que s'actualitzin: {{names}}.",
         "why": "Es van fer per a l'API de connectors 1, que s'executava dins del servidor. Ara Termix executa cada connector en el seu propi procés, per la qual cosa cal una versió feta per a l'API de connectors 2. Actualitza els oficials aquí i demana a l'autor d'un connector de la comunitat que en faciliti una.",
-        "guide": "Com moure els connectors a l'API 2"
+        "guide": "Com moure els connectors a l'API 2",
+        "update_one": "Actualitza-ho ara",
+        "update_many": "Actualitza-ho tot ara",
+        "update_other": "Actualitza-ho tot ara ({{count}})"
       },
       "provenance": {
         "verified": "Compilació verificada",

@@ -146,6 +146,7 @@
     "loading": "Ielādē...",
     "host": "Resursdators",
     "selectHost": "Izvēlieties resursdatoru...",
+    "selectOption": "Izvēlieties opciju",
     "noHostConfigured": "Nav konfigurēts resursdators",
     "optional": "Neobligāts",
     "connect": "Savienot",
@@ -250,7 +251,13 @@
     "available": "Ir pieejams Termix {{version}}",
     "manualHint": "Lejupielādējiet to no izlaišanas lapas un instalējiet virs šīs versijas.",
     "ready": "Termix {{version}} ir gatavs instalēšanai",
-    "readyHint": "Tas tiks instalēts nākamajā reizi, kad Termix tiks restartēts."
+    "readyHint": "Tas tiks instalēts nākamajā reizi, kad Termix tiks restartēts.",
+    "downloading": "Notiek Termix {{version}} lejupielāde",
+    "downloadProgress": "Lejupielādes gaita",
+    "downloadedOf": "{{done}} no {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Notiek lejupielādes pārbaude",
+    "downloadFailed": "Atjauninājumu neizdevās lejupielādēt"
   },
   "safeMode": {
     "title": "Drošais režīms",
@@ -1422,6 +1429,7 @@
         "onServer": "Jūsu serverī"
       },
       "runsOnServerHint": "Šis spraudnis darbojas tikai jūsu serverī, tāpēc darbvirsmas lietotnē tas ir izslēgts. Tur tas joprojām darbojas.",
+      "sortLabel": "Kārtot pēc {{value}}",
       "sort": {
         "popular": "Populārākie",
         "name": "Nosaukums",

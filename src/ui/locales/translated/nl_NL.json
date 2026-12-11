@@ -146,6 +146,7 @@
     "loading": "Laden...",
     "host": "Host",
     "selectHost": "Selecteer een host...",
+    "selectOption": "Selecteer een optie",
     "noHostConfigured": "Geen host geconfigureerd",
     "optional": "Optioneel",
     "connect": "Verbinden",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} is beschikbaar",
     "manualHint": "Download hem van de releasepagina en installeer hem bovenop deze versie.",
     "ready": "Termix {{version}} is klaar om te installeren",
-    "readyHint": "Het wordt geïnstalleerd de volgende keer dat Termix herstart."
+    "readyHint": "Het wordt geïnstalleerd de volgende keer dat Termix herstart.",
+    "downloading": "Termix {{version}} downloaden",
+    "downloadProgress": "Downloadvoortgang",
+    "downloadedOf": "{{done}} van {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Download controleren",
+    "downloadFailed": "De update kon niet worden gedownload"
   },
   "safeMode": {
     "title": "Veilige modus",
@@ -1405,6 +1412,7 @@
         "onServer": "Op je server"
       },
       "runsOnServerHint": "Deze plugin wordt alleen uitgevoerd op je server, dus hij staat uit in de bureaublad-app. Hij werkt daar wel.",
+      "sortLabel": "Sorteren op {{value}}",
       "sort": {
         "popular": "Meest populair",
         "name": "Naam",

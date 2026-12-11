@@ -146,6 +146,7 @@
     "loading": "Memuatkan...",
     "host": "Hos",
     "selectHost": "Pilih hos...",
+    "selectOption": "Pilih satu pilihan",
     "noHostConfigured": "Tiada hos dikonfigurasi",
     "optional": "Pilihan",
     "connect": "Sambung",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} tersedia",
     "manualHint": "Muat turun dari halaman pelepasan dan pasang di atas yang ini.",
     "ready": "Termix {{version}} sedia untuk dipasang",
-    "readyHint": "Ia akan dipasang pada kali seterusnya Termix dimulakan semula."
+    "readyHint": "Ia akan dipasang pada kali seterusnya Termix dimulakan semula.",
+    "downloading": "Memuat turun Termix {{version}}",
+    "downloadProgress": "Kemajuan muat turun",
+    "downloadedOf": "{{done}} daripada {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Menyemak muat turun",
+    "downloadFailed": "Kemaskini tidak dapat dimuat turun"
   },
   "safeMode": {
     "title": "Modus selamat",
@@ -1388,6 +1395,7 @@
         "onServer": "Pada pelayan anda"
       },
       "runsOnServerHint": "Plugin ini hanya berjalan pada pelayan anda, jadi ia kekal dimatikan dalam aplikasi desktop. Ia masih berfungsi di sana.",
+      "sortLabel": "Susun mengikut {{value}}",
       "sort": {
         "popular": "Paling popular",
         "name": "Nama",

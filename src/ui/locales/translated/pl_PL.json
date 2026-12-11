@@ -146,6 +146,7 @@
     "loading": "Ładowanie...",
     "host": "Host",
     "selectHost": "Wybierz hosta...",
+    "selectOption": "Wybierz opcję",
     "noHostConfigured": "Brak skonfigurowanego hosta",
     "optional": "Opcjonalne",
     "connect": "Połącz",
@@ -250,7 +251,13 @@
     "available": "Dostępna jest wersja Termix {{version}}",
     "manualHint": "Pobierz ją ze strony wydań i zainstaluj nad istniejącą.",
     "ready": "Termix {{version}} jest gotowy do instalacji",
-    "readyHint": "Zostanie zainstalowany przy następnym ponownym uruchomieniu Termix."
+    "readyHint": "Zostanie zainstalowany przy następnym ponownym uruchomieniu Termix.",
+    "downloading": "Pobieranie Termix {{version}}",
+    "downloadProgress": "Postęp pobierania",
+    "downloadedOf": "{{done}} z {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Weryfikacja pobrania",
+    "downloadFailed": "Nie udało się pobrać aktualizacji"
   },
   "safeMode": {
     "title": "Tryb awaryjny",
@@ -1439,6 +1446,7 @@
         "onServer": "Na Twoim serwerze"
       },
       "runsOnServerHint": "Ten wtyczka działa tylko na Twoim serwerze, więc jest wyłączona w aplikacji desktopowej. Nadal działa tam.",
+      "sortLabel": "Sortuj według {{value}}",
       "sort": {
         "popular": "Najpopularniejsze",
         "name": "Nazwa",

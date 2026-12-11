@@ -146,6 +146,7 @@
     "loading": "Načítava sa...",
     "host": "Hostiteľ",
     "selectHost": "Vyberte hostiteľa...",
+    "selectOption": "Vyberte možnosť",
     "noHostConfigured": "Nie je nakonfigurovaný žiadny hostiteľ",
     "optional": "Voliteľné",
     "connect": "Pripojiť",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} je k dispozícii",
     "manualHint": "Stiahnite si ho zo stránky s vydáním a nainštalujte ho namiesto tejto verzie.",
     "ready": "Termix {{version}} je pripravený na inštaláciu",
-    "readyHint": "Nainštaluje sa pri ďalšom reštarte Termixu."
+    "readyHint": "Nainštaluje sa pri ďalšom reštarte Termixu.",
+    "downloading": "Sťahovanie Termix {{version}}",
+    "downloadProgress": "Priebeh sťahovania",
+    "downloadedOf": "{{done}} z {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Kontrola sťahovania",
+    "downloadFailed": "Aktualizáciu sa nepodarilo stiahnuť"
   },
   "safeMode": {
     "title": "Režim bezpečnosti",
@@ -1439,6 +1446,7 @@
         "onServer": "Na vašom serveri"
       },
       "runsOnServerHint": "Tento plugin beží iba na vašom serveri, preto je v desktopovej aplikácii vypnutý. Na serveri však stále funguje.",
+      "sortLabel": "Zoradiť podľa {{value}}",
       "sort": {
         "popular": "Najpopulárnejšie",
         "name": "Názov",

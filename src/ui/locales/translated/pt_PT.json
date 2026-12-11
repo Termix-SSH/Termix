@@ -146,6 +146,7 @@
     "loading": "A carregar...",
     "host": "Servidor",
     "selectHost": "Selecionar um servidor...",
+    "selectOption": "Selecionar uma opção",
     "noHostConfigured": "Nenhum servidor configurado",
     "optional": "Opcional",
     "connect": "Ligar",
@@ -250,7 +251,13 @@
     "available": "O Termix {{version}} está disponível",
     "manualHint": "Transfira-o na página de lançamentos e instale-o por cima desta versão.",
     "ready": "O Termix {{version}} está pronto para instalar",
-    "readyHint": "Será instalado na próxima reinicialização do Termix."
+    "readyHint": "Será instalado na próxima reinicialização do Termix.",
+    "downloading": "A transferir Termix {{version}}",
+    "downloadProgress": "Progresso da transferência",
+    "downloadedOf": "{{done}} de {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "A verificar a transferência",
+    "downloadFailed": "Não foi possível transferir a atualização"
   },
   "safeMode": {
     "title": "Modo seguro",
@@ -1422,6 +1429,7 @@
         "onServer": "No seu servidor"
       },
       "runsOnServerHint": "Este plugin apenas executa no seu servidor, pelo que permanece desativado na aplicação desktop. Continua a funcionar lá.",
+      "sortLabel": "Ordenar por {{value}}",
       "sort": {
         "popular": "Mais populares",
         "name": "Nome",

@@ -146,6 +146,7 @@
     "loading": "טוען...",
     "host": "מארח",
     "selectHost": "בחר מארח...",
+    "selectOption": "בחר אפשרות",
     "noHostConfigured": "לא הוגדר מארח",
     "optional": "אופציונלי",
     "connect": "חבר",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} זמין",
     "manualHint": "הורד אותו מדף השחרור והתקן אותו מעל זה.",
     "ready": "Termix {{version}} מוכן להתקנה",
-    "readyHint": "הוא מותקן בפעם הבאה ש-Termix מופעל מחדש."
+    "readyHint": "הוא מותקן בפעם הבאה ש-Termix מופעל מחדש.",
+    "downloading": "מוריד את Termix {{version}}",
+    "downloadProgress": "התקדמות ההורדה",
+    "downloadedOf": "{{done}} מתוך {{total}}",
+    "speed": "{{speed}}/ש",
+    "checkingDownload": "בודק את ההורדה",
+    "downloadFailed": "לא ניתן להוריד את העדכון"
   },
   "safeMode": {
     "title": "מצב בטוח",
@@ -1422,6 +1429,7 @@
         "onServer": "על השרת שלך"
       },
       "runsOnServerHint": "תוסף זה פועל רק על השרת שלך, לכן הוא נשאר כבוי באפליקציית שולחן העבודה. הוא עדיין עובד שם.",
+      "sortLabel": "מיון לפי {{value}}",
       "sort": {
         "popular": "הפופולריים ביותר",
         "name": "שם",

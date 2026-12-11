@@ -146,6 +146,7 @@
     "loading": "Laddar...",
     "host": "Värd",
     "selectHost": "Välj en värd...",
+    "selectOption": "Välj ett alternativ",
     "noHostConfigured": "Ingen värd konfigurerad",
     "optional": "Valfritt",
     "connect": "Anslut",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} finns tillgänglig",
     "manualHint": "Ladda ner den från versionsidan och installera den över den nuvarande.",
     "ready": "Termix {{version}} är redo att installeras",
-    "readyHint": "Den installeras nästa gång Termix startas om."
+    "readyHint": "Den installeras nästa gång Termix startas om.",
+    "downloading": "Laddar ner Termix {{version}}",
+    "downloadProgress": "Nedladdningsförlopp",
+    "downloadedOf": "{{done}} av {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Kontrollerar nedladdningen",
+    "downloadFailed": "Uppdateringen kunde inte laddas ner"
   },
   "safeMode": {
     "title": "Säkerhetsläge",
@@ -1405,6 +1412,7 @@
         "onServer": "På din server"
       },
       "runsOnServerHint": "Detta tillägg körs endast på din server, så det är avstängt i skrivbordsappen. Det fungerar fortfarande där.",
+      "sortLabel": "Sortera efter {{value}}",
       "sort": {
         "popular": "Mest populära",
         "name": "Namn",

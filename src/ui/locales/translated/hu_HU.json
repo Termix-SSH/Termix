@@ -146,6 +146,7 @@
     "loading": "Betöltés...",
     "host": "Host",
     "selectHost": "Válasszon egy hostot...",
+    "selectOption": "Válasszon egy lehetőséget",
     "noHostConfigured": "Nincs konfigurált host",
     "optional": "Opcionális",
     "connect": "Csatlakozás",
@@ -250,7 +251,13 @@
     "available": "A Termix {{version}} verziója elérhető",
     "manualHint": "Töltse le a kiadási oldalról, és telepítse a jelenlegi helyére.",
     "ready": "A Termix {{version}} verziója készen áll a telepítésre",
-    "readyHint": "A következő újraindításkor települ."
+    "readyHint": "A következő újraindításkor települ.",
+    "downloading": "Termix {{version}} letöltése",
+    "downloadProgress": "Letöltési folyamat",
+    "downloadedOf": "{{done}} / {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "A letöltés ellenőrzése",
+    "downloadFailed": "A frissítés nem tölthető le"
   },
   "safeMode": {
     "title": "Biztonságos mód",
@@ -1405,6 +1412,7 @@
         "onServer": "A szerverén"
       },
       "runsOnServerHint": "Ez a bővítmény csak a szerverén fut, ezért az asztali alkalmazásban kikapcsolva marad. A szerveren továbbra is működik.",
+      "sortLabel": "Rendezés: {{value}}",
       "sort": {
         "popular": "Legnépszerűbb",
         "name": "Név",

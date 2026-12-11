@@ -146,6 +146,7 @@
     "loading": "Chargement...",
     "host": "Hôte",
     "selectHost": "Sélectionner un hôte...",
+    "selectOption": "Sélectionnez une option",
     "noHostConfigured": "Aucun hôte configuré",
     "optional": "Facultatif",
     "connect": "Connecter",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} est disponible",
     "manualHint": "Téléchargez-la depuis la page des versions et installez-la par-dessus celle-ci.",
     "ready": "Termix {{version}} est prêt à être installé",
-    "readyHint": "Il sera installé au prochain redémarrage de Termix."
+    "readyHint": "Il sera installé au prochain redémarrage de Termix.",
+    "downloading": "Téléchargement de Termix {{version}}",
+    "downloadProgress": "Progression du téléchargement",
+    "downloadedOf": "{{done}} sur {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Vérification du téléchargement",
+    "downloadFailed": "La mise à jour n'a pas pu être téléchargée"
   },
   "safeMode": {
     "title": "Mode sans échec",
@@ -1422,6 +1429,7 @@
         "onServer": "Sur votre serveur"
       },
       "runsOnServerHint": "Ce plugin s'exécute uniquement sur votre serveur, il reste donc désactivé dans l'application de bureau. Il fonctionne toujours sur le serveur.",
+      "sortLabel": "Trier par {{value}}",
       "sort": {
         "popular": "Les plus populaires",
         "name": "Nom",
