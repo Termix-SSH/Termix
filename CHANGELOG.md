@@ -56,6 +56,7 @@
 - Exporting and importing hosts keeps sub-hosts under their parent host
 - Importing an SSH config sets ProxyJump hosts from the same file as jump hosts
 - Full page views that plugins open from a button or menu show up instead of staying hidden
+- Desktop app opens its window as soon as the built-in server is up instead of waiting up to 15 seconds for every plugin
 - A plugin that fails to start no longer leaves its process running each time it is retried
 - Linked desktop app: remote desktop hosts set to connect from the server no longer stop at "Remote server required"
 

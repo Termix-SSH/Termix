@@ -342,6 +342,25 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       });
     }
 
+    // The desktop app opens its window on this, then keeps its loading screen
+    // up until plugins-listed below. Plugins start in the background, and the
+    // shell shows a plugin that is still starting as loading.
+    // Log output can be filtered by the configured level or split across chunks.
+    if (
+      process.env.ELECTRON_EMBEDDED === "true" &&
+      process.env.TERMIX_DEV_RELOAD !== "true"
+    ) {
+      sendToParent({ type: "backend-ready" });
+    }
+    // Before this the plugin list has none of the plugins on disk, and the
+    // shell would draw its layout as missing.
+    let pluginsListed = false;
+    const announcePluginsListed = () => {
+      if (pluginsListed || process.env.ELECTRON_EMBEDDED !== "true") return;
+      pluginsListed = true;
+      sendToParent({ type: "plugins-listed" });
+    };
+
     // Last, so a plugin's activate() sees a fully wired server. A plugin that
     // fails to load must not stop the backend, so this never rejects.
     try {
@@ -367,7 +386,10 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
         await import("./operations/maintenance.js");
       await startOperationsMaintenance();
       const { initializePlugins } = await import("./plugins/index.js");
-      const loaded = await initializePlugins({ freshInstall });
+      const loaded = await initializePlugins({
+        freshInstall,
+        onListed: announcePluginsListed,
+      });
       if (loaded.length > 0) {
         systemLogger.info(`Loaded ${loaded.length} plugin(s)`, {
           operation: "plugin_init",
@@ -396,6 +418,8 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
         error: getErrorMessage(error),
       });
     }
+    // No plugins, or the runtime failed before it listed them.
+    announcePluginsListed();
 
     // Sync itself starts with the plugin that provides it.
     if (process.env.ELECTRON_EMBEDDED === "true") {
@@ -418,11 +442,9 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       duration: Date.now() - initStartTime,
     });
 
-    // Log output can be filtered by the configured level or split across chunks.
-    if (
-      process.env.ELECTRON_EMBEDDED === "true" ||
-      process.env.TERMIX_DEV_RELOAD === "true"
-    ) {
+    // dev.mjs starts reloading plugins once it hears this, so here it waits
+    // for them.
+    if (process.env.TERMIX_DEV_RELOAD === "true") {
       sendToParent({ type: "backend-ready" });
     }
 

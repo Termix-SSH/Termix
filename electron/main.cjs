@@ -784,6 +784,9 @@ let backendStartFailed = false;
 // or still starting. The renderer polls this to tell "still booting"
 // (keep waiting) apart from "never coming back" (show the reason).
 let backendFailure = null;
+// The window opens before the backend has found its plugins; the renderer
+// keeps its loading screen up until this is set.
+let backendPluginsListed = false;
 // Set while we are deliberately tearing the backend down on quit, so a
 // SIGKILL we sent ourselves is not reported to the user as a crash.
 let backendStopRequested = false;
@@ -1127,6 +1130,7 @@ async function findBackendPort() {
 function startBackendServer() {
   reapOrphanedBackendProcess();
   backendFailure = null;
+  backendPluginsListed = false;
   backendStopRequested = false;
   backendStderrTail = "";
   backendOutputTail = "";
@@ -1254,6 +1258,11 @@ function startBackendServer() {
 
     backendProcess.on("message", (msg) => {
       if (pluginSandbox?.handle(msg, spawned)) return;
+      if (msg?.type === "plugins-listed") {
+        backendPluginsListed = true;
+        logToFile("Backend listed its plugins");
+        return;
+      }
       if (!resolved && msg?.type === "backend-ready") {
         resolved = true;
         clearTimeout(readyTimeout);
@@ -1852,6 +1861,8 @@ ipc.handle("get-embedded-server-status", () => {
     // renderer keeps waiting for it. Only a classified failure means the
     // process is gone for good and waiting is pointless.
     failure: backendFailure,
+    // Null in dev, where the dev runner owns the backend.
+    pluginsListed: isDev ? null : backendPluginsListed,
     dataDir: isDev ? null : getBackendDataDir(),
   };
 });
