@@ -2,6 +2,8 @@
 
 Termix is a small core plus plugins. This repo is the core: hosts, credentials, users, sharing, sessions, the app shell and the plugin runtime. Every other feature lives in its own `Plugin-<Name>` repo. If your change is about the terminal, file manager, Docker or any other plugin feature, open it in that plugin's repo instead.
 
+Read [GOALS.md](GOALS.md) before you suggest or build a feature. It says what Termix is for and which requests fit.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/en/download/) 22.12 or newer (built with v24)

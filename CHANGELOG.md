@@ -1,5 +1,11 @@
 # Changelog
 
+## 27.1.0
+
+### Added
+
+- GOALS.md says what Termix is for and which feature requests fit
+
 ## 26.12.1
 
 ### Added
