@@ -15,6 +15,7 @@
 - When the server runs out of memory, a feature's process is stopped instead of the whole server
 - Features save their data on MySQL and MariaDB instead of failing after every write
 - Server logs say why a feature's database call failed
+- SQLite writes the changes made during a save in one save instead of rewriting the whole file for each
 - Linked desktops can download the matching official version of a feature bundled on the server
 - Searching host defaults finds field labels inside contributed sections
 - Toolbar buttons pick up their host settings when the host list loads or changes
