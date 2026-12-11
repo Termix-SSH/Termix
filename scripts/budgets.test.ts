@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   backendRssMb,
   countRequests,
+  lowestSample,
   newestDevBranch,
   overBudget,
   parseArgs,
@@ -79,5 +80,30 @@ describe("budget scripts", () => {
       ]),
     ).toBe("dev-1.10.0");
     expect(newestDevBranch(["refs/heads/main"])).toBeNull();
+  });
+
+  it("keeps the lowest memory read over the idle window", async () => {
+    const reads = [2966, null, 2338, 2400];
+    const waits: number[] = [];
+    const lowest = await lowestSample(() => reads.shift() ?? null, {
+      windowMs: 15000,
+      everyMs: 5000,
+      sleep: async (ms: number) => {
+        waits.push(ms);
+      },
+    });
+    expect(lowest).toBe(2338);
+    expect(waits).toEqual([5000, 5000, 5000]);
+  });
+
+  it("reads once when there is no idle window", async () => {
+    let calls = 0;
+    const lowest = await lowestSample(() => ++calls * 100, {
+      windowMs: 0,
+      everyMs: 5000,
+      sleep: async () => {},
+    });
+    expect(lowest).toBe(100);
+    expect(calls).toBe(1);
   });
 });

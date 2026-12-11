@@ -7,6 +7,14 @@ const mocks = vi.hoisted(() => ({
     data: new TextEncoder().encode("{}").buffer,
     headers: { "content-type": "application/json" },
   })),
+  /** The linked server's core API: its id for the synced host "sync-1". */
+  remoteGet: vi.fn(async (config: { url?: string }) => ({
+    data: config.url === "/sync/v2/hosts/sync-1" ? { id: 42 } : {},
+    status: 200,
+    statusText: "OK",
+    headers: {},
+    config,
+  })),
   post: vi.fn(async (_url: string, body?: { ids: string[] }) => ({
     data: {
       tokens: Object.fromEntries(
@@ -24,6 +32,74 @@ const stepUp = vi.hoisted(() => ({
 }));
 vi.mock("@/auth/StepUpPrompt", () => stepUp);
 
+const linked = vi.hoisted(() => {
+  /** A JWT-shaped token; only its payload is read on the desktop. */
+  const jwt = (payload: Record<string, string>) =>
+    `h.${btoa(JSON.stringify(payload)).replace(/=+$/, "")}.s`;
+  const loginOf = (token: string) =>
+    JSON.parse(atob(token.split(".")[1])) as {
+      userId: string;
+      sessionId: string;
+    };
+  const state = {
+    /** A login cookie Electron remembers for the linked server, if any. */
+    rememberedCookie: null as string | null,
+    /** Electron main's choice of the jwt cookie for its own requests. */
+    ownLoginFor: null as
+      | ((
+          method: string,
+          url: string,
+          headers: Record<string, string>,
+        ) => string | null)
+      | null,
+  };
+  const sessionToken = jwt({ userId: "alice", sessionId: "desktop" });
+  return {
+    jwt,
+    state,
+    sessionToken,
+    session: vi.fn(
+      async (): Promise<{ serverUrl: string; token: string } | null> => ({
+        serverUrl: "https://linked.example/base",
+        token: sessionToken,
+      }),
+    ),
+    // The request as Electron main and core handle it: main sends the jwt
+    // cookie ownLoginFor picks, else the login it remembers, and the server
+    // reads that cookie before the Bearer token and issues the token to that
+    // login. Each server names its tokens after itself, so a test can tell
+    // which server issued the token a socket carries.
+    fetch: vi.fn(async (url: string, init?: RequestInit) => {
+      const ids = (JSON.parse(String(init?.body)) as { ids: string[] }).ids;
+      const host = new URL(url).host;
+      const headers = init?.headers as Record<string, string>;
+      const bearer = String(headers.Authorization).replace(/^Bearer /, "");
+      const cookie =
+        state.ownLoginFor?.(String(init?.method), url, headers) ??
+        state.rememberedCookie;
+      const { userId, sessionId } = loginOf(cookie ?? bearer);
+      return new Response(
+        JSON.stringify({
+          tokens: Object.fromEntries(
+            ids.map((id) => [
+              id,
+              {
+                token: jwt({ userId, sessionId, from: host }),
+                expiresIn: 300,
+              },
+            ]),
+          ),
+        }),
+      );
+    }),
+  };
+});
+vi.mock("@/lib/linked-server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/linked-server")>()),
+  getLinkedSession: linked.session,
+  getLinkedServerUrl: async () => (await linked.session())?.serverUrl ?? null,
+}));
+
 vi.mock("@/main-axios", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/main-axios")>()),
   authApi: { request: mocks.request, post: mocks.post },
@@ -37,6 +113,7 @@ import {
   resetFrameConnections,
 } from "@/plugin-host/frames/frame-connection";
 import { dropFrameToken } from "@/plugin-host/frames/frame-token";
+import { createRequire } from "node:module";
 import { setTabHandleOwner } from "@/plugin-host/frames/tab-handle-owners";
 import { setGuestRuntime } from "@/plugin-host/guest-runtime";
 import {
@@ -59,6 +136,7 @@ import {
   setTabActivator,
 } from "@/plugin-host/frames/frame-state";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
+import { getRemoteCoreApi } from "@/main-axios";
 
 const summary = (
   id: string,
@@ -298,6 +376,377 @@ describe("clipboard items", () => {
     expect(reply).toMatchObject({ ok: true });
     expect(reply.value).toEqual([{ "image/png": png, "text/plain": text }]);
     expect(getType).not.toHaveBeenCalledWith("text/html");
+  });
+});
+
+describe("clipboard on plain http", () => {
+  // No navigator.clipboard outside a secure context; the shell falls back.
+  let execCommand: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    delete (navigator as unknown as Record<string, unknown>).clipboard;
+    execCommand = vi.fn(() => true);
+    Object.defineProperty(document, "execCommand", {
+      configurable: true,
+      value: execCommand,
+    });
+  });
+
+  afterEach(() => {
+    delete (document as unknown as Record<string, unknown>).execCommand;
+  });
+
+  it("copies, reads text and reads items without the async clipboard", async () => {
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    expect(await call("clipboard.write", ["hello"])).toMatchObject({
+      ok: true,
+    });
+    expect(execCommand).toHaveBeenCalledWith("copy");
+    expect(await call("clipboard.read")).toMatchObject({ ok: true });
+    expect(execCommand).toHaveBeenCalledWith("paste");
+    expect(await call("clipboard.readItems")).toMatchObject({
+      ok: true,
+      value: [],
+    });
+  });
+
+  it("says so when even the fallback copy fails", async () => {
+    execCommand.mockReturnValue(false);
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    expect(await call("clipboard.write", ["hello"])).toMatchObject({
+      ok: false,
+    });
+  });
+});
+
+describe("hosts that connect from the linked server", () => {
+  const desktop = (defaultConnectionOrigin: string) =>
+    vi.stubGlobal("electronAPI", {
+      isElectron: true,
+      invoke: async (channel: string) =>
+        channel === "get-desktop-settings" ? { defaultConnectionOrigin } : null,
+    });
+  // Electron main's own module decides which credentials go along.
+  const electronLink = createRequire(import.meta.url)(
+    "../../../../../electron/linked-server.cjs",
+  ) as {
+    setLinkedServer: (config: unknown) => void;
+    ownLoginFor: (
+      method: string,
+      url: string,
+      headers: Record<string, string>,
+    ) => string | null;
+  };
+
+  beforeEach(() => {
+    linked.fetch.mockClear();
+    vi.stubGlobal("fetch", linked.fetch);
+    electronLink.setLinkedServer({
+      origin: "https://linked.example",
+      serverUrl: "https://linked.example/base",
+    });
+    linked.state.ownLoginFor = electronLink.ownLoginFor;
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+  });
+
+  it("looks the linked server up again each time the frame asks", async () => {
+    desktop("remote");
+    // An earlier lookup found no link yet; the next ask finds it.
+    linked.session.mockResolvedValueOnce(null);
+    try {
+      expect(await call("desktop.remoteServerUrl")).toMatchObject({
+        ok: true,
+        value: null,
+      });
+    } finally {
+      linked.session.mockReset();
+      linked.session.mockImplementation(async () => ({
+        serverUrl: "https://linked.example/base",
+        token: linked.sessionToken,
+      }));
+    }
+    expect(await call("desktop.remoteServerUrl")).toMatchObject({
+      ok: true,
+      value: "https://linked.example/base",
+    });
+  });
+
+  it("finds a synced host's id on the linked server for the frame", async () => {
+    desktop("remote");
+    setPluginSummaries([
+      summary("docker", ["terminal.resolveTheme"], ["hosts:read"]),
+    ]);
+    const remoteApi = getRemoteCoreApi();
+    const adapter = remoteApi.defaults.adapter;
+    remoteApi.defaults.adapter = mocks.remoteGet as never;
+    try {
+      expect(await call("desktop.remoteHostId", ["sync-1"])).toMatchObject({
+        ok: true,
+        value: 42,
+      });
+    } finally {
+      remoteApi.defaults.adapter = adapter;
+    }
+    expect(mocks.remoteGet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: "/sync/v2/hosts/sync-1",
+        baseURL: "https://linked.example/base",
+      }),
+    );
+    // Electron main sends the lookup's own Bearer token as the jwt cookie,
+    // in place of a login it remembers for that server.
+    const sent = mocks.remoteGet.mock.calls.at(-1)![0] as {
+      baseURL: string;
+      url: string;
+      headers: { toJSON?: () => Record<string, string> };
+    };
+    const headers = (sent.headers.toJSON?.() ?? sent.headers) as Record<
+      string,
+      string
+    >;
+    expect(
+      electronLink.ownLoginFor("GET", `${sent.baseURL}${sent.url}`, headers),
+    ).toBe(linked.sessionToken);
+  });
+
+  it("looks no host up for a frame without hosts:read", async () => {
+    desktop("remote");
+    mocks.remoteGet.mockClear();
+    const remoteApi = getRemoteCoreApi();
+    const adapter = remoteApi.defaults.adapter;
+    remoteApi.defaults.adapter = mocks.remoteGet as never;
+    try {
+      expect(await call("desktop.remoteHostId", ["sync-1"])).toMatchObject({
+        ok: true,
+        value: null,
+      });
+    } finally {
+      remoteApi.defaults.adapter = adapter;
+    }
+    expect(mocks.remoteGet).not.toHaveBeenCalled();
+  });
+
+  it("tells a guest page's frame nothing about the linked server", async () => {
+    desktop("remote");
+    // With hosts:read, only the guest check stands between the frame and
+    // the lookup.
+    setPluginSummaries([
+      summary("docker", ["terminal.resolveTheme"], ["hosts:read"]),
+    ]);
+    mocks.remoteGet.mockClear();
+    const remoteApi = getRemoteCoreApi();
+    const adapter = remoteApi.defaults.adapter;
+    remoteApi.defaults.adapter = mocks.remoteGet as never;
+    setGuestRuntime(true);
+    try {
+      expect(await call("desktop.remoteServerUrl")).toMatchObject({
+        ok: true,
+        value: null,
+      });
+      expect(await call("desktop.remoteHostId", ["sync-1"])).toMatchObject({
+        ok: true,
+        value: null,
+      });
+      expect(mocks.remoteGet).not.toHaveBeenCalled();
+    } finally {
+      setGuestRuntime(false);
+      remoteApi.defaults.adapter = adapter;
+    }
+  });
+
+  it("tells the frame the desktop-wide default origin", async () => {
+    desktop("remote");
+    expect(await call("desktop.connectionOrigin")).toMatchObject({
+      ok: true,
+      value: "remote",
+    });
+    desktop("local");
+    expect(await call("desktop.connectionOrigin")).toMatchObject({
+      ok: true,
+      value: "local",
+    });
+  });
+
+  it("hands the frame its socket on the linked server with that server's frame token", async () => {
+    desktop("remote");
+    expect(await call("ws.remote", ["/terminal"])).toMatchObject({
+      ok: true,
+      value: {
+        url: "wss://linked.example/base/plugin-ws/docker/terminal",
+        protocols: [
+          `termix.jwt.${linked.jwt({ userId: "alice", sessionId: "desktop", from: "linked.example" })}`,
+        ],
+      },
+    });
+    const [url, init] = linked.fetch.mock.calls[0];
+    expect(url).toBe("https://linked.example/base/plugins/frame-tokens");
+    expect(init).toMatchObject({
+      method: "POST",
+      credentials: "omit",
+      headers: { Authorization: `Bearer ${linked.sessionToken}` },
+      body: JSON.stringify({ ids: ["docker"] }),
+    });
+    // The desktop's own session on that server never reaches the frame.
+    expect(JSON.stringify(replies)).not.toContain(linked.sessionToken);
+  });
+
+  it.each([
+    ["another account", { userId: "mallory", sessionId: "mallory-web" }],
+    [
+      "another login of the same account",
+      { userId: "alice", sessionId: "web" },
+    ],
+  ])(
+    "gets the linked session its own token when Electron remembers a cookie for %s",
+    async (_name, remembered) => {
+      desktop("remote");
+      linked.state.rememberedCookie = linked.jwt(remembered);
+      try {
+        expect(await call("ws.remote", ["/terminal"])).toMatchObject({
+          ok: true,
+          value: {
+            url: "wss://linked.example/base/plugin-ws/docker/terminal",
+            protocols: [
+              `termix.jwt.${linked.jwt({
+                userId: "alice",
+                sessionId: "desktop",
+                from: "linked.example",
+              })}`,
+            ],
+          },
+        });
+        expect(JSON.stringify(replies)).not.toContain(remembered.sessionId);
+      } finally {
+        linked.state.rememberedCookie = null;
+      }
+    },
+  );
+
+  it("refuses a token issued to another login than the linked session", async () => {
+    desktop("remote");
+    // Whatever else picks the login (here: main keeps the cookie on), a token
+    // for another session never reaches the frame.
+    linked.state.ownLoginFor = () => null;
+    for (const remembered of [
+      { userId: "mallory", sessionId: "mallory-web" },
+      { userId: "alice", sessionId: "web" },
+    ]) {
+      linked.state.rememberedCookie = linked.jwt(remembered);
+      try {
+        expect(await call("ws.remote", ["/terminal"])).toMatchObject({
+          ok: true,
+          value: null,
+        });
+        expect(JSON.stringify(replies)).not.toContain(remembered.sessionId);
+      } finally {
+        linked.state.rememberedCookie = null;
+      }
+    }
+  });
+
+  it("never pairs one server's socket with another server's token when the link changes", async () => {
+    desktop("remote");
+    linked.session
+      .mockResolvedValueOnce({
+        serverUrl: "https://old.example",
+        token: linked.jwt({ userId: "alice", sessionId: "old" }),
+      })
+      .mockResolvedValue({
+        serverUrl: "https://new.example",
+        token: linked.jwt({ userId: "alice", sessionId: "new" }),
+      });
+    try {
+      const reply = (await call("ws.remote", ["/terminal"])) as {
+        value: { url: string; protocols: string[] };
+      };
+      const socketHost = new URL(reply.value.url).host;
+      const session = socketHost.split(".")[0];
+      expect(reply.value.protocols).toEqual([
+        `termix.jwt.${linked.jwt({ userId: "alice", sessionId: session, from: socketHost })}`,
+      ]);
+      for (const [url, init] of linked.fetch.mock.calls) {
+        expect(new URL(url).host).toBe(socketHost);
+        expect(JSON.stringify(init?.headers)).toContain(
+          linked.jwt({ userId: "alice", sessionId: session }),
+        );
+      }
+    } finally {
+      linked.session.mockReset();
+      linked.session.mockResolvedValue({
+        serverUrl: "https://linked.example/base",
+        token: linked.sessionToken,
+      });
+    }
+  });
+
+  it("gives nothing when the desktop is not linked or the server has no token", async () => {
+    desktop("remote");
+    linked.session.mockResolvedValueOnce(null);
+    expect(await call("ws.remote", ["/terminal"])).toMatchObject({
+      ok: true,
+      value: null,
+    });
+    linked.fetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ tokens: {} })),
+    );
+    expect(await call("ws.remote", ["/terminal"])).toMatchObject({
+      ok: true,
+      value: null,
+    });
+    linked.fetch.mockResolvedValueOnce(new Response("{}", { status: 401 }));
+    expect(await call("ws.remote", ["/terminal"])).toMatchObject({
+      ok: true,
+      value: null,
+    });
+  });
+
+  it("sends the frame's apiFor remote requests to its routes on the linked server", async () => {
+    desktop("remote");
+    const tokens = linked.fetch.getMockImplementation()!;
+    linked.fetch.mockImplementation(async (url: string, init?: RequestInit) =>
+      url.includes("/plugin-api/")
+        ? new Response('{"id":"share-1"}', {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          })
+        : tokens(url, init),
+    );
+    try {
+      expect(
+        await call("api.remote", [
+          { method: "post", url: "/create", data: '{"hostId":4}' },
+        ]),
+      ).toMatchObject({
+        ok: true,
+        value: { status: 200, data: '{"id":"share-1"}' },
+      });
+      const [url, init] = linked.fetch.mock.calls[1];
+      expect(String(url)).toBe(
+        "https://linked.example/base/plugin-api/docker/create",
+      );
+      expect(new Headers(init?.headers).get("authorization")).toBe(
+        `Bearer ${linked.jwt({ userId: "alice", sessionId: "desktop", from: "linked.example" })}`,
+      );
+      expect(JSON.stringify(replies)).not.toContain(linked.sessionToken);
+    } finally {
+      linked.fetch.mockImplementation(tokens);
+    }
+  });
+
+  it("gives a web page nothing", async () => {
+    expect(
+      await call("api.remote", [{ method: "get", url: "/x" }]),
+    ).toMatchObject({ ok: false });
+    expect(await call("ws.remote", ["/terminal"])).toMatchObject({
+      ok: true,
+      value: null,
+    });
+    expect(linked.fetch).not.toHaveBeenCalled();
   });
 });
 
@@ -548,6 +997,7 @@ describe("frame permissions", () => {
 
   it("lets a companion type into a terminal only when it says so", () => {
     expect(mayCallHandle("docker", "focus")).toBe(true);
+    expect(mayCallHandle("file-manager", "getCwd")).toBe(true);
     expect(mayCallHandle("docker", "sendInput")).toBe(false);
     expect(mayCallHandle("snippets", "sendInput")).toBe(true);
     expect(mayCallHandle("snippets", "confirmClose")).toBe(false);

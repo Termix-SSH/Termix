@@ -42,6 +42,7 @@ export interface FrameTransport {
   wsUrl: (
     pluginId: string,
     path: string,
+    options?: { origin?: ConnectionOrigin },
   ) => Promise<WebSocketConnectionTarget | null>;
 }
 
@@ -212,7 +213,7 @@ export async function pluginWsUrl(
   path: string,
   options: { origin?: ConnectionOrigin } = {},
 ): Promise<WebSocketConnectionTarget | null> {
-  if (frameTransport) return frameTransport.wsUrl(pluginId, path);
+  if (frameTransport) return frameTransport.wsUrl(pluginId, path, options);
   const suffix = path.startsWith("/") ? path : `/${path}`;
   const route = `/plugin-ws/${pluginId}${suffix}`;
 

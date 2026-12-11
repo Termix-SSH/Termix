@@ -128,6 +128,25 @@ it("points imported hosts at the credentials imported with them", async () => {
   ]);
 });
 
+it("keeps the connection type and port knock sequence", async () => {
+  const path = exportFile();
+  const db = new Database(path);
+  db.exec(`
+    ALTER TABLE ssh_data ADD COLUMN connection_type TEXT;
+    ALTER TABLE ssh_data ADD COLUMN port_knock_sequence TEXT;
+    UPDATE ssh_data SET connection_type = 'rdp', port_knock_sequence = '[{"port":7000}]' WHERE id = 1;
+  `);
+  db.close();
+
+  const { hosts } = await invoke(path);
+
+  expect(hosts[0]).toMatchObject({
+    connectionType: "rdp",
+    portKnockSequence: '[{"port":7000}]',
+  });
+  expect(hosts[1].connectionType).toBe("ssh");
+});
+
 it("publishes host.created once for each imported host", async () => {
   const { events } = await invoke(exportFile());
 

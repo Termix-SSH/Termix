@@ -105,6 +105,34 @@ describe("rate limits", () => {
     expect(codes[20]).toBe(429);
   });
 
+  it("limits the public plugin list per IP on both paths", async () => {
+    const server = app();
+    const codes = await flood(server, 601, () =>
+      request(server).get("/plugins/public-manifest"),
+    );
+    expect(codes[599]).toBe(200);
+    expect(codes[600]).toBe(429);
+    const proxied = await request(server).get(
+      "/plugin-api/core/plugins/public-manifest",
+    );
+    expect(proxied.status).toBe(429);
+  });
+
+  it("limits frame registrations per session", async () => {
+    const server = app();
+    const codes = await flood(server, 301, () =>
+      request(server)
+        .delete("/plugins/frame-registrations")
+        .set("Authorization", "Bearer token-a"),
+    );
+    expect(codes[299]).toBe(200);
+    expect(codes[300]).toBe(429);
+    const otherSession = await request(server)
+      .delete("/plugins/frame-registrations")
+      .set("Authorization", "Bearer token-b");
+    expect(otherSession.status).toBe(200);
+  });
+
   it("leaves other routes alone", async () => {
     const server = app();
     const codes = await flood(server, 50, () =>

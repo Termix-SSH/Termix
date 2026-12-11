@@ -146,6 +146,7 @@
     "loading": "載入中...",
     "host": "主機",
     "selectHost": "選擇主機...",
+    "selectOption": "選擇一個選項",
     "noHostConfigured": "未設定主機",
     "optional": "選填",
     "connect": "連線",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} 可供使用",
     "manualHint": "從發布頁面下載並覆蓋安裝此版本。",
     "ready": "Termix {{version}} 已準備好安裝",
-    "readyHint": "下次重新啟動 Termix 時將進行安裝。"
+    "readyHint": "下次重新啟動 Termix 時將進行安裝。",
+    "downloading": "正在下載 Termix {{version}}",
+    "downloadProgress": "下載進度",
+    "downloadedOf": "{{done}} / {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "正在檢查下載內容",
+    "downloadFailed": "無法下載更新"
   },
   "safeMode": {
     "title": "安全模式",
@@ -1388,6 +1395,7 @@
         "onServer": "在您的伺服器上"
       },
       "runsOnServerHint": "此外掛程式僅在您的伺服器上執行，因此在桌面應用程式中會保持關閉狀態。它在伺服器上仍會正常運作。",
+      "sortLabel": "依 {{value}} 排序",
       "sort": {
         "popular": "最受歡迎",
         "name": "名稱",

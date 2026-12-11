@@ -146,6 +146,7 @@
     "loading": "লোড হচ্ছে...",
     "host": "হোস্ট",
     "selectHost": "একটি হোস্ট নির্বাচন করুন...",
+    "selectOption": "একটি অপশন নির্বাচন করুন",
     "noHostConfigured": "কোনো হোস্ট কনফিগার করা নেই",
     "optional": "ঐচ্ছিক",
     "connect": "সংযোগ করুন",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} উপলব্ধ",
     "manualHint": "রিলিজ পেজ থেকে এটি ডাউনলোড করুন এবং এটির উপর ইনস্টল করুন।",
     "ready": "Termix {{version}} ইনস্টল করার জন্য প্রস্তুত",
-    "readyHint": "এটি পরবর্তীবার Termix রিস্টার্ট করলে ইনস্টল হবে।"
+    "readyHint": "এটি পরবর্তীবার Termix রিস্টার্ট করলে ইনস্টল হবে।",
+    "downloading": "Termix {{version}} ডাউনলোড হচ্ছে",
+    "downloadProgress": "ডাউনলোডের অগ্রগতি",
+    "downloadedOf": "{{total}} এর মধ্যে {{done}}",
+    "speed": "{{speed}}/সে",
+    "checkingDownload": "ডাউনলোড যাচাই করা হচ্ছে",
+    "downloadFailed": "আপডেটটি ডাউনলোড করা যায়নি"
   },
   "safeMode": {
     "title": "সেফ মোড",
@@ -1405,6 +1412,7 @@
         "onServer": "আপনার সার্ভারে"
       },
       "runsOnServerHint": "এই প্লাগিনটি শুধু আপনার সার্ভারে চলে, তাই এটি ডেস্কটপ অ্যাপে বন্ধ থাকে। এটি সেখানে কাজ করে।",
+      "sortLabel": "{{value}} অনুযায়ী সাজান",
       "sort": {
         "popular": "সবচেয়ে জনপ্রিয়",
         "name": "নাম",

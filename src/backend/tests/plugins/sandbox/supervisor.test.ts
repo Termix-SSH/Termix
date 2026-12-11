@@ -348,6 +348,79 @@ describe("plugin process fence", () => {
 });
 
 describe("supervisor", () => {
+  it("stops unused plugins, longest unused first, when a start has no memory left", async () => {
+    let running = 0;
+    const supervisor = new SandboxSupervisor(
+      config({ makeRoomQuietMs: 100 }),
+      () => "sqlite",
+      // Room for two plugins.
+      () => (running >= 2 ? 10 : 500),
+    );
+    const state = (id: string) =>
+      supervisor.status().find((s) => s.pluginId === id)?.state;
+    const count = () =>
+      (running = supervisor.status().filter((s) => s.state === "ready").length);
+    const body = "export async function activate() {}";
+    for (const id of ["room-a", "room-b", "room-c"]) {
+      await supervisor.register(spec(id, plugin(id, body)));
+    }
+    await supervisor.register(
+      spec("room-on", plugin("room-on", body), {
+        capabilities: ["notify:hub"],
+      }),
+    );
+    count();
+    await supervisor.wake("room-a");
+    count();
+    await new Promise((r) => setTimeout(r, 250));
+    await supervisor.wake("room-b");
+    expect(state("room-a")).toBe("stopped");
+    expect(state("room-b")).toBe("ready");
+    expect(state("room-on")).toBe("ready");
+
+    // Just used: it stays, even with no memory left.
+    count();
+    await supervisor.wake("room-c");
+    expect(state("room-b")).toBe("ready");
+    expect(state("room-c")).toBe("ready");
+    await supervisor.shutdown();
+  }, 30_000);
+
+  it("keeps a plugin with an open connection when memory is nearly full", async () => {
+    let full = false;
+    const supervisor = new SandboxSupervisor(
+      config({ makeRoomQuietMs: 50, healthIntervalMs: 60_000 }),
+      () => "sqlite",
+      () => (full ? 10 : 500),
+    );
+    const body = `
+      import net from "node:net";
+      export async function activate() {
+        const server = net.createServer();
+        await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+      }`;
+    await supervisor.register(
+      spec("room-net", plugin("room-net", body), {
+        capabilities: ["network:sockets"],
+      }),
+    );
+    await supervisor.register(
+      spec(
+        "room-next",
+        plugin("room-next", "export async function activate() {}"),
+      ),
+    );
+    await supervisor.wake("room-net");
+    await new Promise((r) => setTimeout(r, 200));
+    full = true;
+    await supervisor.wake("room-next");
+    expect(supervisor.status().map((s) => [s.pluginId, s.state])).toEqual([
+      ["room-net", "ready"],
+      ["room-next", "ready"],
+    ]);
+    await supervisor.shutdown();
+  }, 30_000);
+
   it("starts a routes only plugin on first use and stops it when idle", async () => {
     const supervisor = new SandboxSupervisor(config({ idleMs: 300 }));
     await supervisor.register(
@@ -752,6 +825,53 @@ export async function deactivate() {
     expect(failed).toMatch(/5 times/);
     expect(supervisor.status()[0].state).toBe("failed");
     await supervisor.shutdown();
+  }, 30_000);
+
+  it("ends the process of every activation that fails", async () => {
+    // Each failed activation used to leave its process running (#2141).
+    const real = getSpawner();
+    const children: { exited: boolean }[] = [];
+    setSpawner({
+      mode: real.mode,
+      spawn: async (request) => {
+        const child = await real.spawn(request);
+        const entry = { exited: false };
+        children.push(entry);
+        child.onExit(() => {
+          entry.exited = true;
+        });
+        return child;
+      },
+    });
+    let failed: string | null = null;
+    const supervisor = new SandboxSupervisor(config());
+    try {
+      await expect(
+        supervisor.register(
+          spec(
+            "broken",
+            plugin(
+              "broken",
+              `export async function activate() {
+                throw new Error("Cannot find module 'missing-dependency'");
+              }`,
+            ),
+            {
+              sandbox: { alwaysOn: true },
+              onFailed: (message) => {
+                failed = message;
+              },
+            },
+          ),
+        ),
+      ).rejects.toThrow(/did not start/);
+      await until(() => failed !== null, 20_000);
+      expect(children).toHaveLength(5);
+      await until(() => children.every((child) => child.exited), 5_000);
+    } finally {
+      await supervisor.shutdown();
+      setSpawner(real);
+    }
   }, 30_000);
 
   it("keeps a layout eligible for recovery and leaves healthy plugins alone", async () => {

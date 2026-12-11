@@ -1,6 +1,7 @@
 import {
   prepareHostImports,
   remapImportedJumpHosts,
+  remapImportedParentHost,
 } from "../../database/routes/host-import-order.js";
 import { sshOptionsForWrite } from "../ssh-options.js";
 import {
@@ -63,6 +64,8 @@ export interface BulkImportInput {
 
 type SSHConfigHost = {
   name: string;
+  /** Further names from the same Host line; used to resolve ProxyJump. */
+  aliases?: string[];
   hostname?: string;
   user?: string;
   port?: number;
@@ -111,16 +114,31 @@ export function parseSSHConfig(content: string): SSHConfigHost[] {
     if (!match) continue;
 
     const key = match[1].toLowerCase();
-    const value = match[2];
+    // ssh_config allows any argument to be wrapped in double quotes.
+    const value = match[2].replace(/^"([^"]*)"$/, "$1");
 
     if (key === "host") {
       if (current && current.hostname) results.push(current);
-      // Skip wildcard patterns
-      if (value === "*" || value.includes("*") || value.includes("?")) {
-        current = null;
-      } else {
-        current = { name: value };
-      }
+      // Host takes a list of patterns. Skip wildcard and negated patterns; the
+      // first remaining alias names the host and the rest are kept as aliases
+      // so a ProxyJump can still refer to them.
+      const aliases = (match[2].match(/"[^"]*"|\S+/g) ?? [])
+        .map((alias) => alias.replace(/^"([^"]*)"$/, "$1"))
+        .filter((alias) => alias && !/[*?!]/.test(alias));
+      current =
+        aliases.length === 0
+          ? null
+          : aliases.length === 1
+            ? { name: aliases[0] }
+            : { name: aliases[0], aliases: aliases.slice(1) };
+      continue;
+    }
+
+    // A Match block ends the Host block before it. Its settings depend on
+    // conditions that an import cannot evaluate, so they are not applied.
+    if (key === "match") {
+      if (current && current.hostname) results.push(current);
+      current = null;
       continue;
     }
 
@@ -128,7 +146,7 @@ export function parseSSHConfig(content: string): SSHConfigHost[] {
 
     switch (key) {
       case "hostname":
-        current.hostname = value.replace(/^"([^"]*)"$/, "$1");
+        current.hostname = value;
         break;
       case "user":
         current.user = value;
@@ -212,6 +230,14 @@ const BUILTIN_SSH_AUTH_TYPES = [
   "agent",
   "none",
 ];
+
+/** Secrets an overwrite keeps when the file leaves them empty. */
+function keptSecretFields(authType: unknown): string[] {
+  const fields = ["sudoPassword", "socks5Password"];
+  if (authType === "password") fields.push("password");
+  if (authType === "key") fields.push("key", "keyPassword");
+  return fields;
+}
 
 /** Core's own types plus every type a plugin registers or declares. */
 function listKnownAuthTypes(): Set<string> {
@@ -436,15 +462,19 @@ export async function runBulkImport(
     try {
       const effectiveConnectionType = hostData.connectionType || "ssh";
 
+      // A share export names its credential by alias; the id in it belongs
+      // to the account it came from.
       if (
         effectiveConnectionType === "ssh" &&
         hostData.authType === "credential" &&
-        !hostData.credentialId &&
         hostData.credentialAlias
       ) {
-        hostData.credentialId = credentialAliasMap.get(
+        const byAlias = credentialAliasMap.get(
           hostData.credentialAlias.toLowerCase(),
         );
+        if (byAlias || !hostData.credentialId) {
+          hostData.credentialId = byAlias;
+        }
       }
 
       if (!isNonEmptyString(hostData.ip) || !isValidPort(hostData.port)) {
@@ -496,29 +526,8 @@ export async function runBulkImport(
         continue;
       }
 
-      if (
-        effectiveConnectionType === "ssh" &&
-        hostData.authType === "password" &&
-        !isNonEmptyString(hostData.password)
-      ) {
-        results.failed++;
-        results.errors.push(
-          `Host ${i + 1}: Password required for password authentication`,
-        );
-        continue;
-      }
-
-      if (
-        effectiveConnectionType === "ssh" &&
-        hostData.authType === "key" &&
-        !isNonEmptyString(hostData.key)
-      ) {
-        results.failed++;
-        results.errors.push(
-          `Host ${i + 1}: Key required for key authentication`,
-        );
-        continue;
-      }
+      // A share export carries no password or key. The host is kept without
+      // one, the same as saving it in the host editor.
 
       if (
         effectiveConnectionType === "ssh" &&
@@ -603,8 +612,21 @@ export async function runBulkImport(
         enableSsh: hostData.enableSsh ?? effectiveConnectionType === "ssh",
         updatedAt: new Date().toISOString(),
       };
+      const parentHostId = remapImportedParentHost(
+        hostData.parentHostId,
+        importedIds,
+      );
+      if (parentHostId !== undefined) sshDataObj.parentHostId = parentHostId;
+      // Nested under a parent or in a folder, never both.
+      if (parentHostId) sshDataObj.folder = null;
 
       if (effectiveConnectionType !== "ssh") {
+        if (
+          isValidPort(hostData.sshPort) &&
+          Number.isInteger(hostData.sshPort)
+        ) {
+          sshDataObj.sshPort = hostData.sshPort;
+        }
         sshDataObj.password = hostData.password || null;
         sshDataObj.authType = "password";
         sshDataObj.credentialId = null;
@@ -613,11 +635,12 @@ export async function runBulkImport(
         sshDataObj.keyType = null;
       } else {
         sshDataObj.password =
-          hostData.authType === "password" ? hostData.password : null;
+          hostData.authType === "password" ? hostData.password || null : null;
         sshDataObj.authType = hostData.authType || "password";
         sshDataObj.credentialId =
           hostData.authType === "credential" ? hostData.credentialId : null;
-        sshDataObj.key = hostData.authType === "key" ? hostData.key : null;
+        sshDataObj.key =
+          hostData.authType === "key" ? hostData.key || null : null;
         sshDataObj.keyPassword =
           hostData.authType === "key" ? hostData.keyPassword || null : null;
         sshDataObj.keyType =
@@ -633,6 +656,10 @@ export async function runBulkImport(
 
       let savedHostId: number;
       if (existing) {
+        // An empty secret in the file keeps the one already saved.
+        for (const field of keptSecretFields(sshDataObj.authType)) {
+          if (!sshDataObj[field]) delete sshDataObj[field];
+        }
         const saved = await hostRepository.updateEncryptedForUser(
           userId,
           existing.id,
@@ -731,12 +758,69 @@ export async function runSshConfigImport(
     authType: h.identityFile ? "key" : undefined,
     connectionType: "ssh",
     enableSsh: true,
-    ...(h.proxyJump
-      ? {
-          jumpHosts: [{ host: h.proxyJump, port: 22 }],
-        }
-      : {}),
   }));
+
+  // ProxyJump names other Host aliases of the same file. Jump hosts are stored
+  // as host ids, so each hop is resolved to the host it creates, and the jump
+  // hosts are imported before the hosts behind them.
+  const aliasIndex = new Map<string, number>();
+  const hostNameIndex = new Map<string, number>();
+  parsed.forEach((h, idx) => {
+    for (const alias of [h.name, ...(h.aliases ?? [])]) {
+      if (alias && !aliasIndex.has(alias)) aliasIndex.set(alias, idx);
+    }
+    if (h.hostname && !hostNameIndex.has(h.hostname)) {
+      hostNameIndex.set(h.hostname, idx);
+    }
+  });
+  // A ProxyJump hop is [user@]host[:port]; only the host part names a Host.
+  const hopTarget = (token: string): number | undefined => {
+    let host = token.slice(token.lastIndexOf("@") + 1);
+    if (host.indexOf(":") === host.lastIndexOf(":")) {
+      host = host.replace(/:\d+$/, "");
+    }
+    return aliasIndex.get(host) ?? hostNameIndex.get(host);
+  };
+  const hopsOf = (idx: number): number[] | string => {
+    const raw = parsed[idx].proxyJump;
+    if (!raw || raw.trim().toLowerCase() === "none") return [];
+    const hops: number[] = [];
+    for (const part of raw.split(",")) {
+      const token = part.trim();
+      const hop = hopTarget(token);
+      if (hop === undefined || hop === idx) {
+        return `ProxyJump "${token}" is not another Host in this file; imported without a jump host`;
+      }
+      hops.push(hop);
+    }
+    return hops;
+  };
+  const order: number[] = [];
+  const visitState = new Map<number, "visiting" | "done">();
+  const hopErrors = new Map<number, string>();
+  const visitHost = (idx: number, from?: number) => {
+    if (visitState.get(idx) === "done") return;
+    if (visitState.get(idx) === "visiting") {
+      // The hop closes a cycle: drop the jump on the host that references it,
+      // so the hop is still imported first and nothing fails.
+      hopErrors.set(
+        from ?? idx,
+        "ProxyJump cycle in this file; imported without a jump host",
+      );
+      return;
+    }
+    visitState.set(idx, "visiting");
+    const hops = hopsOf(idx);
+    if (typeof hops === "string") {
+      hopErrors.set(idx, hops);
+    } else {
+      for (const hop of hops) visitHost(hop, idx);
+    }
+    visitState.set(idx, "done");
+    order.push(idx);
+  };
+  parsed.forEach((_, idx) => visitHost(idx));
+  const importedIds = new Map<number, number>();
 
   const results: ImportResults = {
     success: 0,
@@ -763,7 +847,7 @@ export async function runSshConfigImport(
 
   const writtenHostIds: number[] = [];
   const createdHostIds: number[] = [];
-  for (let i = 0; i < hostsToImport.length; i++) {
+  for (const i of order) {
     const hostData = normalizeImportedHost(
       hostsToImport[i] as Record<string, unknown>,
     );
@@ -777,9 +861,23 @@ export async function runSshConfigImport(
         continue;
       }
 
+      const hopError = hopErrors.get(i);
+      if (hopError) {
+        results.errors.push(`Host "${parsed[i].name}": ${hopError}`);
+      }
+      const jumpHosts: Array<{ hostId: number }> = [];
+      for (const hop of hopError ? [] : (hopsOf(i) as number[])) {
+        const hostId = importedIds.get(hop);
+        if (hostId === undefined) {
+          throw new Error(`Jump host "${parsed[hop].name}" failed to import`);
+        }
+        jumpHosts.push({ hostId });
+      }
+
       const lookupKey = `${hostData.ip}:${hostData.port}:${hostData.username}`;
       const existing = existingHostMap?.get(lookupKey);
       if (existing && !overwrite) {
+        importedIds.set(i, existing.id);
         results.skipped++;
         continue;
       }
@@ -807,9 +905,7 @@ export async function runSshConfigImport(
         credentialId: null,
         pin: false,
         sudoPassword: null,
-        jumpHosts: hostData.jumpHosts
-          ? JSON.stringify(hostData.jumpHosts)
-          : null,
+        jumpHosts: jumpHosts.length ? JSON.stringify(jumpHosts) : null,
         statusCheckEnabled: true,
         statusCheckInterval: null,
         sshOptions: null,
@@ -841,6 +937,7 @@ export async function runSshConfigImport(
           sshDataObj,
         );
         writtenHostIds.push(existing.id);
+        importedIds.set(i, existing.id);
         results.updated++;
       } else {
         sshDataObj.createdAt = new Date().toISOString();
@@ -850,6 +947,7 @@ export async function runSshConfigImport(
         );
         writtenHostIds.push(saved.id);
         createdHostIds.push(saved.id);
+        importedIds.set(i, saved.id);
         results.success++;
       }
     } catch (error) {

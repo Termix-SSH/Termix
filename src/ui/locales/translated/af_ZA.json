@@ -146,6 +146,7 @@
     "loading": "Laai tans...",
     "host": "Gasheer",
     "selectHost": "Kies 'n gasheer...",
+    "selectOption": "Kies 'n opsie",
     "noHostConfigured": "Geen gasheer geconfigureer nie",
     "optional": "Opsioneel",
     "connect": "Koppel",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} is beskikbaar",
     "manualHint": "Laai dit af van die vrystellingsblad en installeer dit oor hierdie een.",
     "ready": "Termix {{version}} is gereed om te installeer",
-    "readyHint": "Dit word die volgende keer wat Termix herbegin geïnstalleer."
+    "readyHint": "Dit word die volgende keer wat Termix herbegin geïnstalleer.",
+    "downloading": "Laai Termix {{version}} af",
+    "downloadProgress": "Aflaivordering",
+    "downloadedOf": "{{done}} van {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Kontroleer die aflaai",
+    "downloadFailed": "Die opdatering kon nie afgelaai word nie"
   },
   "safeMode": {
     "title": "Veilige modus",
@@ -1405,6 +1412,7 @@
         "onServer": "Op jou bediener"
       },
       "runsOnServerHint": "Hierdie invoegtoepassing loop slegs op jou bediener, so dit bly af in die buro-toepassing. Dit werk steeds daar.",
+      "sortLabel": "Sorteer volgens {{value}}",
       "sort": {
         "popular": "Mees gewild",
         "name": "Naam",

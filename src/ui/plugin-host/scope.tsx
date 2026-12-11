@@ -2,12 +2,14 @@
 import {
   Component,
   createContext,
+  isValidElement,
   Suspense,
   useContext,
   type ComponentType,
   type ErrorInfo,
   type ReactNode,
 } from "react";
+import { Puzzle } from "lucide-react";
 import { scopeHostFields } from "./host-scope";
 import { useTranslation } from "react-i18next";
 import { pluginName } from "@/lib/plugin-i18n";
@@ -160,14 +162,54 @@ class IconBoundary extends Component<BoundaryProps, { error: boolean }> {
 }
 
 /**
+ * An icon as a component. A frame sends an element icon as an element, which
+ * is drawn as is; anything that is not a component gets the plugin glyph, so a
+ * layout never renders an undefined or object type.
+ */
+function iconComponent<P extends object>(
+  pluginId: string,
+  icon: unknown,
+): ComponentType<P> {
+  if (isValidElement(icon)) {
+    const element = icon;
+    return function ElementIcon() {
+      return element;
+    };
+  }
+  if (typeof icon === "function") return icon as ComponentType<P>;
+  if (
+    icon &&
+    typeof icon === "object" &&
+    typeof (icon as { $$typeof?: unknown }).$$typeof === "symbol"
+  ) {
+    return icon as ComponentType<P>;
+  }
+  console.warn(`[plugins] ${pluginId}: an icon is not a component`);
+  return Puzzle as unknown as ComponentType<P>;
+}
+
+/** Wraps a required icon, with the plugin glyph when the plugin gave none. */
+export function withRequiredIcon<P extends object>(
+  pluginId: string,
+  icon: ComponentType<P> | undefined,
+): ComponentType<P> {
+  if (!icon) console.warn(`[plugins] ${pluginId}: an item has no icon`);
+  return withIconBoundary(
+    pluginId,
+    icon ?? (Puzzle as unknown as ComponentType<P>),
+  ) as ComponentType<P>;
+}
+
+/**
  * A plugin icon the shell renders inline (rail, tab strip, host row). Small
  * enough that a broken one should just disappear, not take the row with it.
  */
 export function withIconBoundary<P extends object>(
   pluginId: string,
-  Icon: ComponentType<P> | undefined,
+  icon: ComponentType<P> | undefined,
 ): ComponentType<P> | undefined {
-  if (!Icon) return undefined;
+  if (!icon) return undefined;
+  const Icon = iconComponent<P>(pluginId, icon);
   function SafeIcon(props: P) {
     return (
       <IconBoundary pluginId={pluginId}>

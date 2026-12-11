@@ -29,6 +29,9 @@ export function prepareHostImports(input: Record<string, unknown>[]) {
     if (visiting.has(entry.index))
       throw new Error("Jump-host dependency cycle in import");
     visiting.add(entry.index);
+    // A parent outside the export (a partial one) just isn't nested on import.
+    const parent = byId.get(jumpHostId(entry.host.parentHostId));
+    if (parent) visit(parent);
     const jumps = entry.host.jumpHosts ?? [];
     if (!Array.isArray(jumps))
       throw new Error(`Host ${entry.index + 1}: jumpHosts must be an array`);
@@ -59,4 +62,17 @@ export function remapImportedJumpHosts(
       throw new Error(`Jump host ${jump.hostId} failed to import`);
     return { hostId };
   });
+}
+
+/**
+ * The new id of an exported parent host. Undefined when the row names no
+ * parent that was imported, so the host keeps its current placement.
+ */
+export function remapImportedParentHost(
+  parentHostId: unknown,
+  importedIds: Map<unknown, number>,
+): number | null | undefined {
+  if (parentHostId === null) return null;
+  if (parentHostId === undefined) return undefined;
+  return importedIds.get(jumpHostId(parentHostId));
 }

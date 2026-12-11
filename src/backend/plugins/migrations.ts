@@ -158,8 +158,16 @@ export interface MigrationRunner {
   listApplied: (pluginId: string) => Promise<AppliedMigration[]>;
   execute: (statements: string[]) => Promise<void>;
   record: (pluginId: string, migration: PluginMigration) => Promise<void>;
-  /** Runs fn inside a transaction where the dialect supports DDL in one. */
-  transaction?: (fn: () => Promise<void>) => Promise<void>;
+}
+
+export interface AtomicMigrationRunner {
+  dialect: "sqlite";
+  apply: (
+    pluginId: string,
+    prepare: (
+      applied: AppliedMigration[],
+    ) => (PluginMigration & { statements: string[] })[],
+  ) => Promise<string[]>;
 }
 
 /**
@@ -172,60 +180,50 @@ export interface MigrationRunner {
 export async function applyPluginMigrations(
   pluginId: string,
   pluginDir: string,
-  runner: MigrationRunner,
+  runner: MigrationRunner | AtomicMigrationRunner,
   options: { bundled?: boolean } = {},
 ): Promise<string[]> {
   const migrations = readMigrations(pluginDir, runner.dialect);
   if (migrations.length === 0) return [];
 
-  const applied = new Map(
-    (await runner.listApplied(pluginId)).map((row) => [
-      row.migrationId,
-      row.checksum,
-    ]),
-  );
-
-  const pending: PluginMigration[] = [];
-  for (const migration of migrations) {
-    const previous = applied.get(migration.id);
-    if (previous === undefined) {
-      pending.push(migration);
-      continue;
-    }
-    if (previous !== migration.checksum) {
-      throw new PluginMigrationChecksumError(pluginId, migration.id);
-    }
-  }
-
-  if (pending.length === 0) return [];
-
-  const ownedIndexes = collectOwnedIndexes(
-    pluginId,
-    migrations.map((migration) => migration.sql),
-  );
-  const run = async () => {
-    for (const migration of pending) {
+  const prepare = (rows: AppliedMigration[]) => {
+    const applied = new Map(rows.map((row) => [row.migrationId, row.checksum]));
+    const pending = migrations.filter((migration) => {
+      const previous = applied.get(migration.id);
+      if (previous === undefined) return true;
+      if (previous !== migration.checksum)
+        throw new PluginMigrationChecksumError(pluginId, migration.id);
+      return false;
+    });
+    if (!pending.length) return [];
+    const ownedIndexes = collectOwnedIndexes(
+      pluginId,
+      migrations.map((m) => m.sql),
+    );
+    return pending.map((migration) => {
       assertOwnedTables(pluginId, migration.sql, { ...options, ownedIndexes });
-      const statements = splitStatements(migration.sql);
-      await runner.execute(statements);
-      await runner.record(pluginId, migration);
-    }
+      return { ...migration, statements: splitStatements(migration.sql) };
+    });
   };
 
-  if (runner.transaction) {
-    await runner.transaction(run);
+  let ids: string[];
+  if ("apply" in runner) {
+    ids = await runner.apply(pluginId, prepare);
   } else {
-    await run();
+    const pending = prepare(await runner.listApplied(pluginId));
+    for (const migration of pending) {
+      await runner.execute(migration.statements);
+      await runner.record(pluginId, migration);
+    }
+    ids = pending.map((m) => m.id);
   }
-
-  pluginLogger.info(
-    `Applied ${pending.length} migration(s) for plugin ${pluginId}: ${pending
-      .map((m) => m.id)
-      .join(", ")}`,
-    { operation: "plugin_migrate" },
-  );
-
-  return pending.map((migration) => migration.id);
+  if (ids.length) {
+    pluginLogger.info(
+      `Applied ${ids.length} migration(s) for plugin ${pluginId}: ${ids.join(", ")}`,
+      { operation: "plugin_migrate" },
+    );
+  }
+  return ids;
 }
 
 /**

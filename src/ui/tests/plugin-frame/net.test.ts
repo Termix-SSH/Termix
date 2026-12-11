@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { createFrameFetch, resolveRoute } from "@/plugin-frame/net";
+import {
+  createFrameFetch,
+  createFrameWsUrl,
+  resolveRoute,
+} from "@/plugin-frame/net";
 
 const BASE = "https://termix.example/base";
 
@@ -100,5 +104,60 @@ describe("createFrameFetch", () => {
     );
     await expect(frameFetch("https://evil.example/")).rejects.toThrow();
     expect(realFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("createFrameWsUrl", () => {
+  const remoteTarget = {
+    url: "wss://linked.example/plugin-ws/ssh-terminal/terminal",
+    protocols: ["termix.jwt.remote-frame-token"],
+  };
+  const make = () => {
+    const remote = vi.fn(async () => remoteTarget);
+    const wsUrl = createFrameWsUrl({
+      pluginId: "ssh-terminal",
+      baseUrl: "http://localhost:30001",
+      token: async () => "frame-token",
+      remote,
+    });
+    return { remote, wsUrl };
+  };
+  const win = window as Window & { IS_ELECTRON?: boolean };
+
+  it("opens a host set to connect from the linked server there on the desktop", async () => {
+    win.IS_ELECTRON = true;
+    try {
+      const { remote, wsUrl } = make();
+      await expect(wsUrl("/terminal", { origin: "remote" })).resolves.toBe(
+        remoteTarget,
+      );
+      expect(remote).toHaveBeenCalledWith("/terminal");
+    } finally {
+      delete win.IS_ELECTRON;
+    }
+  });
+
+  it("keeps every other socket on the frame's own server", async () => {
+    const local = {
+      url: "ws://localhost:30001/plugin-ws/ssh-terminal/terminal",
+      protocols: ["termix.jwt.frame-token"],
+    };
+    win.IS_ELECTRON = true;
+    try {
+      const { remote, wsUrl } = make();
+      await expect(wsUrl("terminal")).resolves.toEqual(local);
+      await expect(wsUrl("/terminal", { origin: "local" })).resolves.toEqual(
+        local,
+      );
+      expect(remote).not.toHaveBeenCalled();
+    } finally {
+      delete win.IS_ELECTRON;
+    }
+    // A web page has no linked server: the origin means nothing there.
+    const { remote, wsUrl } = make();
+    await expect(wsUrl("/terminal", { origin: "remote" })).resolves.toEqual(
+      local,
+    );
+    expect(remote).not.toHaveBeenCalled();
   });
 });

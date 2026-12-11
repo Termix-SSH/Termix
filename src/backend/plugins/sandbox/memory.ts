@@ -46,27 +46,33 @@ export function readMemoryLimit(
   return system;
 }
 
+const CGROUP_V2_USAGE = [
+  "/sys/fs/cgroup/memory.current",
+  "/sys/fs/cgroup/memory.stat",
+  "inactive_file",
+] as const;
+const CGROUP_V1_USAGE = [
+  "/sys/fs/cgroup/memory/memory.usage_in_bytes",
+  "/sys/fs/cgroup/memory/memory.stat",
+  "total_inactive_file",
+] as const;
+
 /**
  * An estimate of the container's working set: what its cgroup is charged,
  * less the inactive page cache the kernel can reclaim (as `kubectl top` and
  * `docker stats` show it), or null when it can't be read. Summing each
  * process's RSS counts the node binary and libraries they share once per
  * plugin.
+ *
+ * With a limit, cgroup v1 counts too. Without one only v2 does: its root
+ * cgroup has no memory.current, so the file is there only inside a container's
+ * own cgroup, while v1's root memory.usage_in_bytes is the whole machine.
  */
-function readContainerUsage(): number | null {
+function readContainerUsage(limited: boolean): number | null {
   const read = (file: string) => fs.readFileSync(file, "utf8");
-  for (const [usageFile, statFile, inactiveKey] of [
-    [
-      "/sys/fs/cgroup/memory.current",
-      "/sys/fs/cgroup/memory.stat",
-      "inactive_file",
-    ],
-    [
-      "/sys/fs/cgroup/memory/memory.usage_in_bytes",
-      "/sys/fs/cgroup/memory/memory.stat",
-      "total_inactive_file",
-    ],
-  ]) {
+  for (const [usageFile, statFile, inactiveKey] of limited
+    ? [CGROUP_V2_USAGE, CGROUP_V1_USAGE]
+    : [CGROUP_V2_USAGE]) {
     let usage: number;
     try {
       usage = Number(read(usageFile).trim());
@@ -92,6 +98,14 @@ function readContainerUsage(): number | null {
   return null;
 }
 
+/** Megabytes left under the container's own limit, or null without one. */
+export function containerHeadroomMb(): number | null {
+  const limit = readMemoryLimit();
+  if (limit.source !== "container") return null;
+  const used = readContainerUsage(true);
+  return used === null ? null : limit.mb - used / MB;
+}
+
 export interface PluginMemoryReport {
   core: { rssMb: number };
   plugins: Array<{
@@ -104,6 +118,8 @@ export interface PluginMemoryReport {
   }>;
   /** Termix plus every running plugin process; in a container, its cgroup's use. */
   totalMb: number;
+  /** Where totalMb comes from: the container's cgroup, or summed process RSS. */
+  totalSource: "cgroup" | "rss";
   pluginsMb: number;
   running: number;
   limitMb: number;
@@ -130,13 +146,14 @@ export function buildMemoryReport(
   const pluginsMb = plugins.reduce((sum, p) => sum + (p.rssMb ?? 0), 0);
   const coreMb = Math.round(coreRssBytes / MB);
   const totalMb =
-    limit.source === "container" && containerUsedBytes !== null
+    containerUsedBytes !== null
       ? Math.round(containerUsedBytes / MB)
       : coreMb + pluginsMb;
   return {
     core: { rssMb: coreMb },
     plugins,
     totalMb,
+    totalSource: containerUsedBytes !== null ? "cgroup" : "rss",
     pluginsMb,
     running: plugins.filter((p) => p.state === "ready").length,
     limitMb: limit.mb,
@@ -152,7 +169,7 @@ export async function currentMemoryReport(): Promise<PluginMemoryReport> {
     getSandboxSupervisor().status(),
     process.memoryUsage().rss,
     limit,
-    limit.source === "container" ? readContainerUsage() : null,
+    readContainerUsage(limit.source === "container"),
   );
 }
 

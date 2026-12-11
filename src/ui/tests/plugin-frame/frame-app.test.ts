@@ -110,3 +110,83 @@ describe("a view registered after activate", () => {
     ).toBeUndefined();
   });
 });
+
+describe("icons a frame sends", () => {
+  /** Like pve-power's: a plain SVG component, not a lucide-react icon. */
+  function HandDrawn() {
+    return null;
+  }
+
+  function iconApp() {
+    const register = vi.fn();
+    const warn = vi.fn();
+    const { app, dispose } = createFrameApp({
+      pluginId: "drawn",
+      role: "background",
+      manifest: {
+        id: "drawn",
+        name: "Drawn",
+        contributes: { tabs: [{ id: "drawn", titleKey: "title" }] },
+      } as never,
+      register,
+      unregister: vi.fn(),
+      call: vi.fn(async () => null),
+      api: {} as never,
+      fetch: vi.fn() as never,
+      wsUrl: vi.fn() as never,
+      warn,
+    } as never);
+    const sent = (kind: string) =>
+      register.mock.calls.find((call) => call[1] === kind)?.[2] as
+        Record<string, unknown> | undefined;
+    return { app, dispose, sent, warn };
+  }
+
+  it("sends the plugin glyph for an icon that is not a lucide icon", () => {
+    const { app, dispose, sent, warn } = iconApp();
+    app.registerRailItem({ id: "drawn", titleKey: "title", icon: HandDrawn });
+    app.registerHostAction({
+      id: "drawn.open",
+      titleKey: "title",
+      icon: HandDrawn,
+      kind: "open",
+      when: () => true,
+    });
+    app.registerHostProtocol({
+      id: "drawn",
+      titleKey: "title",
+      icon: HandDrawn,
+    } as never);
+    expect(sent("railItem")?.icon).toEqual({ $icon: "Puzzle" });
+    expect(sent("hostAction")?.icon).toEqual({ $icon: "Puzzle" });
+    expect(sent("hostProtocol")?.icon).toEqual({ $icon: "Puzzle" });
+    expect(warn).toHaveBeenCalled();
+    dispose();
+  });
+
+  it("leaves an icon out when the plugin gave none", () => {
+    const { app, dispose, sent } = iconApp();
+    app.registerRailItem({ id: "drawn", titleKey: "title" } as never);
+    expect(sent("railItem")?.icon).toBeUndefined();
+    dispose();
+  });
+});
+
+describe("the desktop's linked server in a frame", () => {
+  it("asks the shell, not the state read when the shell started", async () => {
+    // The frame's shared state still says the desktop is not linked.
+    const call = vi.fn(async () => "https://linked.example");
+    const { app, dispose } = frameApp(call);
+    await expect(app.desktop.remoteServerUrl()).resolves.toBe(
+      "https://linked.example",
+    );
+    expect(call).toHaveBeenCalledWith("desktop.remoteServerUrl");
+    dispose();
+  });
+
+  it("is null when the desktop is not linked", async () => {
+    const { app, dispose } = frameApp(vi.fn(async () => undefined));
+    await expect(app.desktop.remoteServerUrl()).resolves.toBeNull();
+    dispose();
+  });
+});

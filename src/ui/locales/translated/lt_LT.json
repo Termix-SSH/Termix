@@ -146,6 +146,7 @@
     "loading": "Įkeliama...",
     "host": "Serveris",
     "selectHost": "Pasirinkite serverį...",
+    "selectOption": "Pasirinkite parinktį",
     "noHostConfigured": "Serveris nesukonfigūruotas",
     "optional": "Pasirenkama",
     "connect": "Prisijungti",
@@ -250,7 +251,13 @@
     "available": "Prieinama Termix {{version}}",
     "manualHint": "Atsisiųskite iš išleidimų puslapio ir įdiekite virš šios versijos.",
     "ready": "Termix {{version}} paruošta įdiegimui",
-    "readyHint": "Ji bus įdiegta kitą kartą paleidus Termix iš naujo."
+    "readyHint": "Ji bus įdiegta kitą kartą paleidus Termix iš naujo.",
+    "downloading": "Atsisiunčiamas Termix {{version}}",
+    "downloadProgress": "Atsisiuntimo eiga",
+    "downloadedOf": "{{done}} iš {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Tikrinamas atsisiuntimas",
+    "downloadFailed": "Atnaujinimo nepavyko atsisiųsti"
   },
   "safeMode": {
     "title": "Saugus režimas",
@@ -1439,6 +1446,7 @@
         "onServer": "Jūsų serveryje"
       },
       "runsOnServerHint": "Šis priedas veikia tik jūsų serveryje, todėl darbalaukio programėlėje jis išjungtas. Jame vis tiek veikia.",
+      "sortLabel": "Rikiuoti pagal {{value}}",
       "sort": {
         "popular": "Populiariausi",
         "name": "Pavadinimas",

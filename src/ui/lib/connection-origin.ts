@@ -1,11 +1,23 @@
 import { isElectron } from "@/lib/electron";
 import { websocketAuthProtocols } from "@/lib/ws-auth";
-import { getLinkedSession } from "@/lib/linked-server";
+import { getLinkedServerUrl, getLinkedSession } from "@/lib/linked-server";
 
 export type ConnectionOrigin = "local" | "remote";
 
 interface OriginResolvableHost {
   connectionOrigin?: ConnectionOrigin | null;
+}
+
+/**
+ * A sandboxed plugin frame has no electronAPI to read the desktop settings
+ * with, so the frame runtime asks the shell for the desktop-wide default.
+ */
+let frameDefaultOrigin: (() => Promise<unknown>) | null = null;
+
+export function setFrameDefaultOrigin(
+  read: (() => Promise<unknown>) | null,
+): void {
+  frameDefaultOrigin = read;
 }
 
 /**
@@ -40,6 +52,9 @@ export async function resolveConnectionOrigin(
   }
 
   try {
+    if (frameDefaultOrigin) {
+      return (await frameDefaultOrigin()) === "remote" ? "remote" : "local";
+    }
     const settings = (await window.electronAPI?.invoke?.(
       "get-desktop-settings",
     )) as { defaultConnectionOrigin?: ConnectionOrigin } | null;
@@ -91,7 +106,13 @@ export async function buildOriginWsUrl({
     };
   }
 
-  const remote = await getRemoteConnectionTarget();
+  // Without the session only the address is needed, which a plugin frame
+  // gets from the shell; the session itself never reaches a frame.
+  const remote = includeJwt
+    ? await getRemoteConnectionTarget()
+    : await getLinkedServerUrl().then((serverUrl) =>
+        serverUrl ? { serverUrl, jwt: null } : null,
+      );
   if (!remote) return null;
 
   const wsProtocol = remote.serverUrl.startsWith("https://")

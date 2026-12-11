@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { createId } from "@/lib/create-id";
 import { useTranslation } from "react-i18next";
 import { authApi } from "@/main-axios";
 import { embeddedViewApi, overlayOpen } from "../NativeView";
@@ -82,7 +83,7 @@ export function GrantedWebView({
     const api = embeddedViewApi();
     const element = host.current;
     if (!api || !element) return;
-    const id = crypto.randomUUID();
+    const id = createId();
     let alive = true;
     let opened = false;
     let lastBounds = "";

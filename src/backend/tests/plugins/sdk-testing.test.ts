@@ -84,6 +84,67 @@ describe("createTestDb", () => {
   });
 });
 
+describe("createMockCtx host parents", () => {
+  const host = {
+    name: "guest",
+    ip: "10.0.0.9",
+    port: 22,
+    username: "root",
+    authType: "password",
+  };
+
+  it("nests a host under an owned host and takes it out of its folder", async () => {
+    const { ctx } = createMockCtx({
+      pluginId: "demo",
+      actor: "u1",
+      capabilities: ["hosts:write"],
+    });
+    const node = await ctx.hosts.create({ ...host, name: "node" });
+    const guest = await ctx.hosts.create({
+      ...host,
+      folder: "Proxmox",
+      parentHostId: node.id,
+    });
+    expect(guest).toMatchObject({ parentHostId: node.id, folder: null });
+
+    const moved = await ctx.hosts.update(guest.id, { folder: "Lab" });
+    expect(moved).toMatchObject({ parentHostId: node.id, folder: "Lab" });
+    const out = await ctx.hosts.update(guest.id, {
+      parentHostId: null,
+      folder: "Lab",
+    });
+    expect(out).toMatchObject({ parentHostId: null, folder: "Lab" });
+  });
+
+  it("refuses the host itself, a child and another user's host", async () => {
+    const mock = createMockCtx({
+      pluginId: "demo",
+      actor: "u1",
+      capabilities: ["hosts:write"],
+    });
+    const { ctx } = mock;
+    const top = await ctx.hosts.create({ ...host, name: "top" });
+    const child = await ctx.hosts.create({ ...host, parentHostId: top.id });
+    await expect(
+      ctx.hosts.update(top.id, { parentHostId: top.id }),
+    ).rejects.toThrow(/its own parent/);
+    await expect(
+      ctx.hosts.update(top.id, { parentHostId: child.id }),
+    ).rejects.toThrow(/descendant/);
+    await expect(
+      ctx.hosts.create({ ...host, parentHostId: 404 }),
+    ).rejects.toThrow(/Parent host not found/);
+    await expect(
+      ctx.hosts.update(child.id, { parentHostId: 1.5 }),
+    ).rejects.toThrow(/host id or null/);
+
+    mock.setActor("u2");
+    await expect(
+      ctx.hosts.create({ ...host, parentHostId: top.id }),
+    ).rejects.toThrow(/Parent host not found/);
+  });
+});
+
 describe("createMockCtx permissions", () => {
   const respond = () => {
     const res = {

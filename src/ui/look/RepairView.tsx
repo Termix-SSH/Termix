@@ -14,6 +14,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { Button } from "@/components/button";
+import { copyToClipboard } from "@/lib/clipboard";
 import { ListRow } from "@/components/list-kit";
 import { InlineView, SurfaceScope } from "@/components/surface/surface-scope";
 import { useTheme } from "@/components/theme-provider";
@@ -23,6 +24,7 @@ import { usePluginsManager } from "@/plugins/use-plugins-manager";
 import { PluginIconBox } from "@/plugins/plugin-bits";
 import { getPluginRecord } from "@/plugin-host/plugin-store";
 import { restoreBundledPlugin } from "@/api/plugins-api";
+import { forgetSavedRegistrations } from "@/plugin-host/frames/registration-cache";
 import { ShellConfirmCapture } from "@/shell/controller/ShellControllerProvider";
 import {
   chooseDefaultLook,
@@ -213,11 +215,10 @@ export function RepairView({
     .join("\n");
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(details);
+    if (await copyToClipboard(details)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    } catch {
+    } else {
       toast.error(t("looks.repair.copyFailed"));
     }
   };
@@ -231,6 +232,8 @@ export function RepairView({
     } catch {
       // Private mode.
     }
+    // A saved plugin registration may be what the layout tripped on.
+    await forgetSavedRegistrations().catch(() => {});
     await chooseThemeForAccount(null);
     await chooseLayout(null);
   });

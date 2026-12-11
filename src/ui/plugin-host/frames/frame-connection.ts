@@ -12,6 +12,7 @@ import { addNetwork } from "@/diagnostics/store";
 import { redactUrl } from "@/diagnostics/redact";
 import { toast } from "sonner";
 import { onDeepLink } from "@/lib/deep-links";
+import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import { authApi, getBackendUrl } from "@/main-axios";
 import {
   PLUGIN_SETTINGS_CHANGED_EVENT,
@@ -61,7 +62,14 @@ import {
   hostsFor,
   onSharedStateChange,
 } from "./frame-state";
-import { frameToken } from "./frame-token";
+import { frameToken, remoteFrameSocket } from "./frame-token";
+import {
+  remoteFrameRequest,
+  type RemoteFrameRequest,
+} from "./frame-remote-api";
+import { resolveConnectionOrigin } from "@/lib/connection-origin";
+import { resolveRemoteHostId } from "@/lib/remote-server-api";
+import { remoteServerUrl } from "../desktop";
 import {
   cachedCoreRead,
   copyCoreResponse,
@@ -131,7 +139,7 @@ export interface FrameConnection {
   iframe: HTMLIFrameElement;
   port: FramePort | null;
   events: FrameEvents;
-  /** Last time the user pressed a key or clicked in the frame. */
+  /** Last time the user pressed a key or clicked in the frame, or triggered one of its actions from the shell. */
   lastInteraction: number;
   close: () => void;
 }
@@ -353,6 +361,13 @@ function allowToast(pluginId: string): boolean {
  */
 async function readClipboardItems(): Promise<Record<string, Blob>[]> {
   const items: Record<string, Blob>[] = [];
+  // Plain http has no async clipboard; hand over the text the fallback reads.
+  if (typeof navigator.clipboard?.read !== "function") {
+    const text = await readFromClipboard();
+    return text
+      ? [{ "text/plain": new Blob([text], { type: "text/plain" }) }]
+      : [];
+  }
   for (const item of await navigator.clipboard.read()) {
     const data: Record<string, Blob> = {};
     for (const type of item.types) {
@@ -500,6 +515,8 @@ const HANDLE_METHODS: Record<string, "terminal-input" | null> = {
   reconnect: null,
   reconnectIfDisconnected: null,
   isConnected: null,
+  // The shell's folder, for a files panel that follows the terminal.
+  getCwd: null,
   // Docks a panel the caller registered, like the share panel.
   openSidePanel: null,
   sendInput: "terminal-input",
@@ -552,6 +569,22 @@ async function handleCall(
       return;
     case "token":
       return isGuestRuntime() ? null : frameToken(pluginId);
+    case "ws.remote":
+      if (typeof args[0] !== "string") throw new Error("Bad socket path");
+      return isGuestRuntime() ? null : remoteFrameSocket(pluginId, args[0]);
+    case "api.remote":
+      if (isGuestRuntime()) throw new Error("Not available on this page");
+      return remoteFrameRequest(pluginId, args[0] as RemoteFrameRequest);
+    case "desktop.connectionOrigin":
+      return resolveConnectionOrigin({});
+    // A guest page has no account on the linked server.
+    case "desktop.remoteServerUrl":
+      return isGuestRuntime() ? null : remoteServerUrl();
+    case "desktop.remoteHostId":
+      // A host read, gated like the frame's own host reads.
+      if (typeof args[0] !== "string") return null;
+      if (!hasCapability(pluginId, "hosts:read")) return null;
+      return isGuestRuntime() ? null : resolveRemoteHostId(args[0]);
     case "dataSlot.watch": {
       const owner = watchOwners.get(connection);
       if (!owner) return false;
@@ -685,7 +718,9 @@ async function handleCall(
     }
     case "clipboard.write": {
       if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      await navigator.clipboard.writeText(String(args[0] ?? ""));
+      if (!(await copyToClipboard(String(args[0] ?? "")))) {
+        throw new Error("Clipboard not available");
+      }
       return;
     }
     case "session.signOut":
@@ -781,7 +816,7 @@ async function handleCall(
     case "clipboard.read": {
       // Only right after the user did something in the frame.
       if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      return navigator.clipboard.readText();
+      return readFromClipboard();
     }
     case "clipboard.readItems": {
       // Only right after the user did something in the frame.

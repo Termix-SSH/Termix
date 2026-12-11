@@ -146,6 +146,7 @@
     "loading": "Yükleniyor...",
     "host": "Sunucu",
     "selectHost": "Bir sunucu seçin...",
+    "selectOption": "Bir seçenek seçin",
     "noHostConfigured": "Sunucu yapılandırılmadı",
     "optional": "İsteğe bağlı",
     "connect": "Bağlan",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} mevcut",
     "manualHint": "Sürüm sayfasından indirin ve bunun üzerine yükleyin.",
     "ready": "Termix {{version}} yüklenmeye hazır",
-    "readyHint": "Termix yeniden başladığında yüklenir."
+    "readyHint": "Termix yeniden başladığında yüklenir.",
+    "downloading": "Termix {{version}} indiriliyor",
+    "downloadProgress": "İndirme ilerlemesi",
+    "downloadedOf": "{{done}} / {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "İndirme kontrol ediliyor",
+    "downloadFailed": "Güncelleme indirilemedi"
   },
   "safeMode": {
     "title": "Güvenli mod",
@@ -1405,6 +1412,7 @@
         "onServer": "Sunucunuzda"
       },
       "runsOnServerHint": "Bu eklenti yalnızca sunucunuzda çalışır, bu yüzden masaüstü uygulamasında kapalı kalır. Orada yine de çalışır.",
+      "sortLabel": "{{value}} göre sırala",
       "sort": {
         "popular": "En popüler",
         "name": "Ad",

@@ -146,6 +146,7 @@
     "loading": "Se încarcă...",
     "host": "Gazdă",
     "selectHost": "Selectați o gazdă...",
+    "selectOption": "Selectați o opțiune",
     "noHostConfigured": "Nicio gazdă configurată",
     "optional": "Opțional",
     "connect": "Conectează-te",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} este disponibil",
     "manualHint": "Descarcă-l de pe pagina de lansare și instalează-l peste cel actual.",
     "ready": "Termix {{version}} este gata de instalare",
-    "readyHint": "Se instalează data viitoare când Termix se repornește."
+    "readyHint": "Se instalează data viitoare când Termix se repornește.",
+    "downloading": "Se descarcă Termix {{version}}",
+    "downloadProgress": "Progres descărcare",
+    "downloadedOf": "{{done}} din {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Se verifică descărcarea",
+    "downloadFailed": "Actualizarea nu a putut fi descărcată"
   },
   "safeMode": {
     "title": "Mod sigur",
@@ -1422,6 +1429,7 @@
         "onServer": "Pe serverul tău"
       },
       "runsOnServerHint": "Acest plugin rulează doar pe serverul tău, așa că rămâne dezactivat în aplicația desktop. Funcționează totuși acolo.",
+      "sortLabel": "Sortează după {{value}}",
       "sort": {
         "popular": "Cele mai populare",
         "name": "Nume",

@@ -146,6 +146,7 @@
     "loading": "جارٍ التحميل...",
     "host": "المضيف",
     "selectHost": "اختر مضيفًا...",
+    "selectOption": "اختر خيارًا",
     "noHostConfigured": "لم يتم تكوين أي مضيف",
     "optional": "اختياري",
     "connect": "اتصال",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} متاح",
     "manualHint": "قم بتحميله من صفحة الإصدار وثبته فوق هذا الإصدار.",
     "ready": "Termix {{version}} جاهز للتثبيت",
-    "readyHint": "سيتم تثبيته في المرة القادمة التي يعاد فيها تشغيل Termix."
+    "readyHint": "سيتم تثبيته في المرة القادمة التي يعاد فيها تشغيل Termix.",
+    "downloading": "جارٍ تنزيل Termix {{version}}",
+    "downloadProgress": "تقدم التنزيل",
+    "downloadedOf": "{{done}} من {{total}}",
+    "speed": "{{speed}}/ث",
+    "checkingDownload": "جارٍ التحقق من التنزيل",
+    "downloadFailed": "تعذر تنزيل التحديث"
   },
   "safeMode": {
     "title": "الوضع الآمن",
@@ -1473,6 +1480,7 @@
         "onServer": "على خادمك"
       },
       "runsOnServerHint": "هذا الإضافة تعمل فقط على خادمك، لذا تبقى معطلة في تطبيق سطح المكتب. لكنها لا تزال تعمل هناك.",
+      "sortLabel": "الترتيب حسب {{value}}",
       "sort": {
         "popular": "الأكثر شعبية",
         "name": "الاسم",

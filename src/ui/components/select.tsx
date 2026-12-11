@@ -2,6 +2,7 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
+import { useRowLabel } from "@/components/row-label";
 import { cn } from "@/lib/utils";
 import { useForeignOccluder } from "@/components/foreign/ForeignSlot";
 
@@ -31,6 +32,7 @@ function SelectTrigger({
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   size?: "sm" | "default";
 }) {
+  const rowLabel = useRowLabel(props);
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -40,6 +42,7 @@ function SelectTrigger({
         className,
       )}
       {...props}
+      aria-labelledby={rowLabel}
     >
       {children}
       <SelectPrimitive.Icon asChild>

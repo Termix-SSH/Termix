@@ -459,6 +459,14 @@ export class Endpoint {
     this.transport.send(message);
   }
 
+  /**
+   * The child adds an error's causes, so core's log shows why a wrapped error
+   * (a Drizzle "Failed query", say) happened. Core never sends its causes.
+   */
+  private wireError(error: unknown): WireError {
+    return toWireError(error, this.options.side === "c");
+  }
+
   marshal(value: unknown, depth = 0): unknown {
     if (depth > MAX_DEPTH) {
       throw new SandboxValueError("value nests too deep to cross");
@@ -467,7 +475,7 @@ export class Endpoint {
     if (typeof value === "symbol") return undefined;
     if (typeof value === "function") {
       let id = this.fnIds.get(value);
-      if (!id) {
+      if (!id || !this.localFns.has(id)) {
         id = `${this.options.side}f${this.nextId++}`;
         this.fnIds.set(value, id);
         this.localFns.set(id, value as (...a: unknown[]) => unknown);
@@ -483,7 +491,9 @@ export class Endpoint {
     if (value instanceof Date) return value;
     if (value instanceof RegExp) return { $re: [value.source, value.flags] };
     if (value instanceof URL) return value.href;
-    if (value instanceof Error) return { $e: toWireError(value) };
+    if (value instanceof Error) {
+      return { $e: toWireError(value, this.options.side === "c") };
+    }
     if (value instanceof AbortSignal) {
       return { $abort: this.marshalSignal(value, depth + 1) };
     }
@@ -746,7 +756,7 @@ export class Endpoint {
             message.u,
           );
         } catch (error) {
-          this.post({ t: "err", id: message.id, e: toWireError(error) });
+          this.post({ t: "err", id: message.id, e: this.wireError(error) });
           return;
         }
         Promise.resolve(result).then(
@@ -755,12 +765,12 @@ export class Endpoint {
             try {
               out = this.marshal(v);
             } catch (error) {
-              this.post({ t: "err", id: message.id, e: toWireError(error) });
+              this.post({ t: "err", id: message.id, e: this.wireError(error) });
               return;
             }
             this.post({ t: "ok", id: message.id, v: out });
           },
-          (e) => this.post({ t: "err", id: message.id, e: toWireError(e) }),
+          (e) => this.post({ t: "err", id: message.id, e: this.wireError(e) }),
         );
         return;
       }
@@ -770,7 +780,19 @@ export class Endpoint {
   }
 }
 
-export function toWireError(error: unknown): WireError {
+function causeText(error: Error): string {
+  let text = "";
+  let cause: unknown = error.cause;
+  for (let i = 0; i < 3 && cause instanceof Error; i++) {
+    if (!error.message.includes(cause.message)) {
+      text += `\nCause: ${cause.message}`;
+    }
+    cause = cause.cause;
+  }
+  return text;
+}
+
+export function toWireError(error: unknown, withCause = false): WireError {
   if (error instanceof Error) {
     const extra = error as Error & {
       code?: unknown;
@@ -788,7 +810,7 @@ export function toWireError(error: unknown): WireError {
         ? ` (${extra.resource})`
         : "";
     return {
-      message: error.message + resource,
+      message: error.message + resource + (withCause ? causeText(error) : ""),
       name: error.name,
       code:
         typeof extra.code === "string" || typeof extra.code === "number"

@@ -6,12 +6,14 @@
  * page disappear cleanly when its plugin does.
  */
 
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
 import { Checkbox } from "@/components/checkbox";
 import { PasswordInput } from "@/components/password-input";
 import { Button } from "@/components/button";
+import { RowLabelContext } from "@/components/row-label";
 import { FakeSwitch, SettingRow } from "@/components/section-card";
 import {
   Select,
@@ -53,6 +55,7 @@ export function SettingsFieldRow({
   defaultKey,
 }: SettingsFieldProps) {
   const { t } = useTranslation();
+  const labelId = useId();
   // A custom component appears once its plugin's frontend has registered it.
   useSettingsComponents();
   const label = (key?: string) => (key ? t(pluginKey(pluginId, key)) : "");
@@ -113,7 +116,11 @@ export function SettingsFieldRow({
     <DefaultsOnly settingKey={defaultKey ?? ""}>
       <div className="flex flex-col gap-1.5 py-3 border-b border-border last:border-0 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-sm font-medium leading-snug">
+          <span
+            id={labelId}
+            data-field-label={label(field.labelKey)}
+            className="text-sm font-medium leading-snug"
+          >
             {label(field.labelKey)}
           </span>
           {error && (
@@ -128,7 +135,11 @@ export function SettingsFieldRow({
             {description}
           </span>
         )}
-        <div className="min-w-0">{control}</div>
+        <div className="min-w-0">
+          <RowLabelContext.Provider value={labelId}>
+            {control}
+          </RowLabelContext.Provider>
+        </div>
       </div>
     </DefaultsOnly>
   );

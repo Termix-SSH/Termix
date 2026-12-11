@@ -146,6 +146,7 @@
     "loading": "लोड हो रहा है...",
     "host": "होस्ट",
     "selectHost": "एक होस्ट चुनें...",
+    "selectOption": "एक विकल्प चुनें",
     "noHostConfigured": "कोई होस्ट कॉन्फ़िगर नहीं किया गया",
     "optional": "वैकल्पिक",
     "connect": "कनेक्ट करें",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} उपलब्ध है",
     "manualHint": "इसे रिलीज पेज से डाउनलोड करें और इसे इस पर इंस्टॉल करें।",
     "ready": "Termix {{version}} इंस्टॉल करने के लिए तैयार है",
-    "readyHint": "यह अगली बार जब Termix पुनरारंभ होगा तब इंस्टॉल होगा।"
+    "readyHint": "यह अगली बार जब Termix पुनरारंभ होगा तब इंस्टॉल होगा।",
+    "downloading": "Termix {{version}} डाउनलोड हो रहा है",
+    "downloadProgress": "डाउनलोड प्रगति",
+    "downloadedOf": "{{done}} / {{total}}",
+    "speed": "{{speed}}/से",
+    "checkingDownload": "डाउनलोड की जाँच हो रही है",
+    "downloadFailed": "अपडेट डाउनलोड नहीं किया जा सका"
   },
   "safeMode": {
     "title": "सुरक्षित मोड",
@@ -1405,6 +1412,7 @@
         "onServer": "आपके सर्वर पर"
       },
       "runsOnServerHint": "यह प्लगइन केवल आपके सर्वर पर चलता है, इसलिए यह डेस्कटॉप ऐप में बंद रहता है। यह वहां अभी भी काम करता है।",
+      "sortLabel": "{{value}} के अनुसार क्रमबद्ध करें",
       "sort": {
         "popular": "सबसे लोकप्रिय",
         "name": "नाम",

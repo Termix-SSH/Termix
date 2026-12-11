@@ -4,9 +4,20 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { SSHHostKeyVerifier } from "../../hosts/host-key-verifier.js";
 import { pluginEvents, TOPICS } from "../../plugins/events.js";
 
-const { updateHostKey } = vi.hoisted(() => ({ updateHostKey: vi.fn() }));
+const { updateHostKey, storeHostKey, trustOnFirstUse } = vi.hoisted(() => ({
+  updateHostKey: vi.fn(),
+  storeHostKey: vi.fn(),
+  trustOnFirstUse: vi.fn(() => false),
+}));
 vi.mock("../../database/repositories/factory.js", () => ({
-  createCurrentHostResolutionRepository: () => ({ updateHostKey }),
+  createCurrentHostResolutionRepository: () => ({
+    updateHostKey,
+    storeHostKey,
+  }),
+}));
+vi.mock("../../hosts/host-key-policy.js", async (original) => ({
+  ...(await original<typeof import("../../hosts/host-key-policy.js")>()),
+  hostKeyTrustOnFirstUse: trustOnFirstUse,
 }));
 vi.mock("../../utils/logger.js", () => ({
   sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -73,6 +84,63 @@ describe("host key recovery", () => {
   it("announces nothing if persisting the accepted key fails", async () => {
     updateHostKey.mockRejectedValueOnce(new Error("database unavailable"));
     expect(await verifyChangedKey("accept")).toBe(false);
+    expect(accepted).toEqual([]);
+  });
+});
+
+describe("a first host key", () => {
+  async function verifyFirstKey(ws: WebSocket | null) {
+    const verifier = await SSHHostKeyVerifier.createHostVerifier(
+      hostId,
+      "127.0.0.1",
+      22,
+      ws,
+      "user",
+      false,
+      {
+        hostKeyFingerprint: null,
+        hostKeyType: null,
+        hostKeyAlgorithm: null,
+        hostKeyChangedCount: 0,
+        name: "test",
+      },
+    );
+    return new Promise<boolean>((resolve) =>
+      verifier(Buffer.from("first-key"), resolve),
+    );
+  }
+  function answering(action: "accept" | "reject") {
+    const socket = new EventEmitter() as EventEmitter & {
+      send: (data: string) => void;
+    };
+    socket.send = () =>
+      socket.emit(
+        "message",
+        Buffer.from(
+          JSON.stringify({
+            type: "host_key_verification_response",
+            data: { action },
+          }),
+        ),
+      );
+    return socket as unknown as WebSocket;
+  }
+
+  it("announces a key the user trusts so stopped pollers retry", async () => {
+    expect(await verifyFirstKey(answering("accept"))).toBe(true);
+    expect(storeHostKey).toHaveBeenCalledOnce();
+    expect(accepted).toEqual([{ hostId }]);
+  });
+
+  it("announces a key pinned on first use", async () => {
+    trustOnFirstUse.mockReturnValue(true);
+    expect(await verifyFirstKey(null)).toBe(true);
+    expect(accepted).toEqual([{ hostId }]);
+  });
+
+  it("announces nothing when the first key is rejected", async () => {
+    expect(await verifyFirstKey(answering("reject"))).toBe(false);
+    expect(storeHostKey).not.toHaveBeenCalled();
     expect(accepted).toEqual([]);
   });
 });

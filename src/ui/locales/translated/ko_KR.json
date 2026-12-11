@@ -146,6 +146,7 @@
     "loading": "로딩 중...",
     "host": "호스트",
     "selectHost": "호스트 선택...",
+    "selectOption": "옵션을 선택하세요",
     "noHostConfigured": "구성된 호스트 없음",
     "optional": "선택 사항",
     "connect": "연결",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} 사용 가능",
     "manualHint": "릴리스 페이지에서 다운로드하여 현재 버전 위에 설치하세요.",
     "ready": "Termix {{version}} 설치 준비 완료",
-    "readyHint": "Termix가 다음에 재시작될 때 설치됩니다."
+    "readyHint": "Termix가 다음에 재시작될 때 설치됩니다.",
+    "downloading": "Termix {{version}} 다운로드 중",
+    "downloadProgress": "다운로드 진행률",
+    "downloadedOf": "{{total}} 중 {{done}}",
+    "speed": "{{speed}}/초",
+    "checkingDownload": "다운로드 확인 중",
+    "downloadFailed": "업데이트를 다운로드할 수 없습니다"
   },
   "safeMode": {
     "title": "안전 모드",
@@ -1388,6 +1395,7 @@
         "onServer": "서버에 설치됨"
       },
       "runsOnServerHint": "이 플러그인은 서버에서만 실행되므로 데스크톱 앱에서는 비활성화됩니다. 서버에서는 정상적으로 작동합니다.",
+      "sortLabel": "{{value}}(으)로 정렬",
       "sort": {
         "popular": "인기순",
         "name": "이름순",

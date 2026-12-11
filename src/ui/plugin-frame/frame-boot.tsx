@@ -29,7 +29,10 @@ import { setFrameTransport } from "@/lib/plugin-transport";
 import { setPluginSummaries } from "@/plugin-host/plugin-store";
 import type { PluginSummary } from "@/api/plugins-api";
 import { setPluginThemes } from "@/look/theme-registry";
-import { websocketAuthProtocols } from "@/lib/ws-auth";
+import {
+  setFrameDefaultOrigin,
+  type WebSocketConnectionTarget,
+} from "@/lib/connection-origin";
 import {
   FRAME_CHANNEL,
   type FrameInit,
@@ -42,6 +45,7 @@ import { FramePort } from "./rpc";
 import { connectFrameCapture } from "@/diagnostics/capture";
 import {
   createFrameFetch,
+  createFrameWsUrl,
   createFrameXhr,
   installFrameIframeAuth,
 } from "./net";
@@ -67,7 +71,8 @@ import { FrameRoot, setFrameProps, type FrameFit } from "./frame-root";
 import { setShellScrollEmitter, setShellViewport } from "./shell-scroll";
 import { setFrameCoverEmitter } from "./frame-cover";
 import { whenFrameShown } from "./frame-paint";
-import { markFrameDesktop } from "./frame-desktop";
+import { connectFrameLinkedServer, markFrameDesktop } from "./frame-desktop";
+import { createFrameRemoteApi } from "./frame-remote-api";
 
 /** Time for overlay effects to run before the frame reports its live work. */
 const OVERLAY_SETTLE_MS = 50;
@@ -284,10 +289,20 @@ async function boot() {
   };
   const pluginFetch = (path: string, init: RequestInit = {}) =>
     frameFetch(`${apiRoot}${path.startsWith("/") ? path : `/${path}`}`, init);
-  const wsUrl = async (path: string) => ({
-    url: `${baseUrl.replace(/^http/, "ws").replace(/\/+$/, "")}/plugin-ws/${pluginId}${path.startsWith("/") ? path : `/${path}`}`,
-    protocols: websocketAuthProtocols(await currentToken()),
+  const wsUrl = createFrameWsUrl({
+    pluginId,
+    baseUrl,
+    token: currentToken,
+    remote: (path) =>
+      port.call("ws.remote", [
+        path,
+      ]) as Promise<WebSocketConnectionTarget | null>,
   });
+  setFrameDefaultOrigin(() => port.call("desktop.connectionOrigin"));
+  connectFrameLinkedServer((method, args) => port.call(method, args));
+  const remoteApi = createFrameRemoteApi((method, args) =>
+    port.call(method, args),
+  );
   setFrameTransport({
     api: (id) => {
       ownOnly(id);
@@ -297,9 +312,9 @@ async function boot() {
       ownOnly(id);
       return pluginFetch(path, init);
     },
-    wsUrl: (id, path) => {
+    wsUrl: (id, path, options) => {
       ownOnly(id);
-      return wsUrl(path);
+      return wsUrl(path, options);
     },
   });
 
@@ -401,6 +416,7 @@ async function boot() {
     unregister: (rid) => port.emit("unregister", { rid }),
     call,
     api: api as never,
+    remoteApi: remoteApi as never,
     fetch: pluginFetch,
     wsUrl: wsUrl as never,
     guest: init.guest,
@@ -469,6 +485,9 @@ async function boot() {
         component: component as ComponentType<Record<string, unknown>>,
         onSize: (size: { width: number; height: number }) =>
           port.emit("size", size),
+        onFieldLabels: params.key?.startsWith("hostSection:")
+          ? (labels: string) => port.emit("fieldLabels", labels)
+          : undefined,
         onDrawn: params.drawn
           ? (drawn: boolean) => port.emit("drawn", { drawn })
           : undefined,

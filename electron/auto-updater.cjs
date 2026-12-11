@@ -140,6 +140,30 @@ function normalizeMode(mode) {
   return MODES.includes(mode) ? mode : DEFAULT_MODE;
 }
 
+const NO_PROGRESS = {
+  progress: null,
+  transferred: null,
+  total: null,
+  bytesPerSecond: null,
+};
+
+function bytes(value) {
+  return Number.isFinite(value) && value >= 0 ? Math.round(value) : null;
+}
+
+/** The parts of an electron-updater progress event the window shows. */
+function progressPatch(progress) {
+  const percent = Number(progress?.percent);
+  return {
+    progress: Number.isFinite(percent)
+      ? Math.min(100, Math.max(0, Math.round(percent)))
+      : 0,
+    transferred: bytes(progress?.transferred),
+    total: bytes(progress?.total),
+    bytesPerSecond: bytes(progress?.bytesPerSecond),
+  };
+}
+
 function createUpdater({
   currentVersion,
   platform,
@@ -163,6 +187,9 @@ function createUpdater({
     version: null,
     releaseUrl: null,
     progress: null,
+    transferred: null,
+    total: null,
+    bytesPerSecond: null,
     error: null,
   };
   const enabled = kind === "auto" || kind === "manual";
@@ -196,7 +223,7 @@ function createUpdater({
       update({
         status: updater.autoDownload ? "downloading" : "available",
         version: info.version,
-        progress: null,
+        ...NO_PROGRESS,
         error: null,
       }),
     );
@@ -204,10 +231,7 @@ function createUpdater({
       update({ status: "up-to-date", error: null }),
     );
     updater.on("download-progress", (progress) =>
-      update({
-        status: "downloading",
-        progress: Math.round(progress.percent || 0),
-      }),
+      update({ status: "downloading", ...progressPatch(progress) }),
     );
     updater.on("update-downloaded", (info) => {
       pendingCheck = checkDownload(info);
@@ -220,7 +244,7 @@ function createUpdater({
   }
 
   async function checkDownload(info) {
-    update({ status: "downloading", progress: 100 });
+    update({ status: "downloading", progress: 100, bytesPerSecond: null });
     try {
       if (!verifier) throw new Error("No update check");
       const name = await verifier.verifyDownload(verified, info);
@@ -333,7 +357,7 @@ function createUpdater({
     if (kind !== "auto" || !verified || state.status !== "available") {
       return { ...state };
     }
-    update({ status: "downloading", progress: 0 });
+    update({ status: "downloading", ...NO_PROGRESS, progress: 0 });
     try {
       await getUpdater().downloadUpdate();
       if (pendingCheck) await pendingCheck;
@@ -399,5 +423,6 @@ module.exports = {
   getInstallKind,
   normalizeMode,
   parseVersion,
+  progressPatch,
   resolveRelease,
 };

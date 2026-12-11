@@ -146,6 +146,7 @@
     "loading": "Laster inn...",
     "host": "Vert",
     "selectHost": "Velg en vert...",
+    "selectOption": "Velg et alternativ",
     "noHostConfigured": "Ingen vert konfigurert",
     "optional": "Valgfritt",
     "connect": "Koble til",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} er tilgjengelig",
     "manualHint": "Last den ned fra utgivelsessiden og installer den over den nåværende.",
     "ready": "Termix {{version}} er klar til installasjon",
-    "readyHint": "Den installeres neste gang Termix starter på nytt."
+    "readyHint": "Den installeres neste gang Termix starter på nytt.",
+    "downloading": "Laster ned Termix {{version}}",
+    "downloadProgress": "Nedlastingsfremgang",
+    "downloadedOf": "{{done}} av {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Sjekker nedlastingen",
+    "downloadFailed": "Oppdateringen kunne ikke lastes ned"
   },
   "safeMode": {
     "title": "Sikker modus",
@@ -1405,6 +1412,7 @@
         "onServer": "På serveren din"
       },
       "runsOnServerHint": "Denne utvidelsen kjører kun på serveren din, så den er avskrudd i skrivebordsappen. Den fungerer fortsatt der.",
+      "sortLabel": "Sorter etter {{value}}",
       "sort": {
         "popular": "Mest populære",
         "name": "Navn",

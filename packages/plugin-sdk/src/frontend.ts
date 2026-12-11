@@ -526,6 +526,14 @@ export interface StandaloneViewProps {
   params: URLSearchParams;
 }
 
+/** `tab.data.viewLink` of a tab a `?view=` link opened (TabOptions.appViews). */
+export interface ViewLinkTabData {
+  /** The link's `view`. */
+  view: string;
+  /** The link's other query parameters. */
+  params: Record<string, string>;
+}
+
 export interface TabOptions {
   icon?: IconComponent;
   /** Label for singleton tabs and anywhere the type is named. */
@@ -537,6 +545,8 @@ export interface TabOptions {
   persistent?: boolean;
   /** One tab of this type at a time, keyed by type. */
   singleton?: boolean;
+  /** Reopening a tab for this host delivers the new data to its existing view. */
+  reuseByHost?: boolean;
   /** A live session: asks before closing and can be refreshed. */
   session?: boolean;
   /** Restorable without a host. */
@@ -549,6 +559,13 @@ export interface TabOptions {
   standalone?: ComponentType<StandaloneViewProps>;
   /** Extra `?view=` names that also open `standalone`. */
   standaloneViews?: string[];
+  /**
+   * `?view=` names that open the whole app in a browser instead of a
+   * full-screen page: after a sign-in when needed, the app opens this tab
+   * with `data.viewLink` (ViewLinkTabData) and drops the link from the
+   * address. The desktop app still shows `standalone`. Termix 26.12.1.
+   */
+  appViews?: string[];
   /** Wrap in the readable-width frame used by panels opened as tabs. */
   panelFrame?: boolean;
   /** False keeps the tab out of saved layouts and workspaces. Default true. */

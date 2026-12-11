@@ -8,6 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PluginManageError } from "../../../plugins/manage.js";
 import { RegistryError } from "../../../plugins/registries.js";
+import { fetchLatestRelease } from "../../../utils/latest-release.js";
 import { createViewGrant } from "../../../plugins/web-view-grants.js";
 import { registerWebAuthnCeremony } from "../../../auth/registry.js";
 import express from "express";
@@ -47,6 +48,17 @@ const state = vi.hoisted(() => ({
 
 vi.mock("../../../upgrade/boot-migrations.js", () => ({
   runPluginDataMigrations: async () => {},
+}));
+
+vi.mock("../../../utils/latest-release.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchLatestRelease: vi.fn(async () => {
+    throw new Error("GitHub API rate limit exceeded");
+  }),
+}));
+
+vi.mock("../../../updates/update-channel.js", () => ({
+  getCoreChannel: vi.fn(async () => "stable"),
 }));
 
 vi.mock("../../../utils/crypto-migration/raw-rows.js", () => ({
@@ -303,6 +315,9 @@ vi.mock("../../../sync/client/device-plugins.js", () => devicePluginsMock);
 
 const pluginRoutes = (await import("../../../database/routes/plugins.js"))
   .default;
+const pluginCoreRoutes = (
+  await import("../../../database/routes/plugin-core-routes.js")
+).default;
 
 function makePlugin(overrides: Partial<PluginRow> = {}): PluginRow {
   return {
@@ -337,6 +352,7 @@ describe("plugins route", () => {
     const app = express();
     app.use(express.json());
     app.use("/plugins", pluginRoutes);
+    app.use("/plugin-api/core", pluginCoreRoutes);
 
     server = await new Promise<Server>((resolve) => {
       const created = app.listen(0, "127.0.0.1", () => resolve(created));
@@ -617,7 +633,34 @@ describe("plugins route", () => {
     });
   });
 
+  describe("GET /plugins/update-check", () => {
+    it("answers with no newer version when the release lookup fails", async () => {
+      const res = await fetch(`${baseUrl}/plugins/update-check`);
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ version: null, blocked: [] });
+      expect(fetchLatestRelease).toHaveBeenCalled();
+    });
+  });
+
   describe("GET /plugins/public", () => {
+    it("serves the guest list under the bypassed plugin API prefix", async () => {
+      state.plugins.set(
+        "guest-plugin",
+        makePlugin({
+          id: "guest-plugin",
+          manifestJson: JSON.stringify({ contributes: { guest: true } }),
+        }),
+      );
+
+      const res = await fetch(`${baseUrl}/plugin-api/core/plugins/public`);
+
+      expect(res.status).toBe(200);
+      expect(
+        (await res.json()).map((plugin: { id: string }) => plugin.id),
+      ).toEqual(["guest-plugin"]);
+    });
+
     it("lists only enabled plugins that opt into guest pages", async () => {
       state.plugins.set(
         "guest-plugin",
@@ -715,6 +758,28 @@ describe("plugins route", () => {
   });
 
   describe("GET /plugins/public-manifest", () => {
+    it("serves the login list under the bypassed plugin API prefix", async () => {
+      state.plugins.set(
+        "login-plugin",
+        makePlugin({
+          id: "login-plugin",
+          manifestJson: JSON.stringify({
+            contributes: { auth: { loginMethods: ["corp-sso"] } },
+          }),
+        }),
+      );
+      state.active = new Set(["login-plugin"]);
+
+      const res = await fetch(
+        `${baseUrl}/plugin-api/core/plugins/public-manifest`,
+      );
+
+      expect(res.status).toBe(200);
+      expect(
+        (await res.json()).map((plugin: { id: string }) => plugin.id),
+      ).toEqual(["login-plugin"]);
+    });
+
     it("lists only running plugins with login or second-factor UI, and nothing sensitive", async () => {
       state.plugins.set(
         "login-plugin",

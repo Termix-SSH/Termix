@@ -13,13 +13,18 @@ const starter = readFileSync(
   new URL("../src/backend/starter.ts", import.meta.url),
   "utf8",
 );
-const announceReady = starter.slice(
-  starter.indexOf('systemLogger.success("Termix backend started successfully"'),
-  starter.lastIndexOf(
-    "if (process.env.TERMIX_DEV_RELOAD",
-    starter.indexOf("const { listenForDevReloads }"),
-  ),
-);
+// Start-up from the HTTP server to the end, with its imports stubbed.
+const boot = starter
+  .slice(
+    starter.indexOf(
+      'const { serverReady } = await import("./database/database.js");',
+    ),
+    starter.lastIndexOf(
+      "if (process.env.TERMIX_DEV_RELOAD",
+      starter.indexOf("const { listenForDevReloads }"),
+    ),
+  )
+  .replaceAll("await import(", "await load(");
 
 const main = readFileSync(
   new URL("../electron/main.cjs", import.meta.url),
@@ -80,7 +85,7 @@ function start() {
   ) as Promise<boolean>;
   const settled = vi.fn();
   void ready.then(settled);
-  return { child, ready, settled, handleBackendRequest, forked };
+  return { child, ready, settled, handleBackendRequest, forked, context };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -115,6 +120,23 @@ describe("embedded backend readiness", () => {
     expect(settled).toHaveBeenCalledWith(true);
   });
 
+  it("remembers when the backend has listed its plugins, for the renderer", async () => {
+    vi.useFakeTimers();
+    const { child, context, settled, handleBackendRequest } = start();
+    const state = context as { backendPluginsListed?: boolean };
+    expect(state.backendPluginsListed).toBe(false);
+    child.emit("message", { type: "backend-ready" });
+    await Promise.resolve();
+    expect(settled).toHaveBeenCalledWith(true);
+    expect(state.backendPluginsListed).toBe(false);
+
+    child.emit("message", { type: "plugins-listed" });
+    expect(state.backendPluginsListed).toBe(true);
+    expect(handleBackendRequest).not.toHaveBeenCalledWith({
+      type: "plugins-listed",
+    });
+  });
+
   it("preserves the legacy success log and tolerates duplicate ready signals", async () => {
     vi.useFakeTimers();
     const { child, settled } = start();
@@ -140,23 +162,120 @@ describe("embedded backend readiness", () => {
   );
 });
 
+function gate() {
+  let open!: () => void;
+  const opened = new Promise<void>((resolve) => (open = resolve));
+  return { opened, open };
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+const READY = { type: "backend-ready" };
+const LISTED = { type: "plugins-listed" };
+
+/**
+ * Runs start-up from the HTTP server on, holding the server, plugin
+ * discovery and plugin activation each until a test lets it go.
+ */
+function runBoot(env: Record<string, string>) {
+  const http = gate();
+  const discovery = gate();
+  const activation = gate();
+  const send = vi.fn(() => !!env.ELECTRON_EMBEDDED || !!env.TERMIX_DEV_RELOAD);
+  const initializePlugins = vi.fn(
+    async (options: { onListed?: () => void }) => {
+      await discovery.opened;
+      // Where initializePlugins has listed the plugins it is about to start.
+      options.onListed?.();
+      await activation.opened;
+      return [];
+    },
+  );
+  const noop = () => {};
+  const modules: Record<string, unknown> = {
+    "./database/database.js": { serverReady: http.opened },
+    "./utils/known-permissions.js": { primeKnownPermissions: async () => {} },
+    "./database/repositories/factory.js": {
+      getCurrentSettingValue: () => null,
+    },
+    "./notify/admin-alerts.js": { startAdminAlerts: noop },
+    "./plugins/sandbox/memory.js": { startMemoryWatch: noop },
+    "./utils/audit-chain.js": { startAuditChainChecks: noop },
+    "./auth/admin-holds.js": { startAdminHolds: noop },
+    "./recovery/requests.js": { startRecoveryWatch: noop },
+    "./operations/maintenance.js": {
+      startOperationsMaintenance: async () => {},
+    },
+    "./plugins/index.js": { initializePlugins },
+    "./upgrade/boot-migrations.js": { runPluginDataMigrations: async () => {} },
+    "./plugins/auto-update.js": { startPluginAutoUpdate: noop },
+    "./plugins/revocations.js": { startTrustChecks: noop },
+    "./updates/desktop-update-check.js": { startDesktopUpdateCheck: noop },
+  };
+  const imported: string[] = [];
+  const finished = vi.fn();
+  const done = (
+    runInNewContext(`(async () => { ${boot} })()`, {
+      load: async (name: string) => {
+        imported.push(name);
+        return modules[name];
+      },
+      process: { env },
+      sendToParent: send,
+      systemLogger,
+      setGlobalLogLevel,
+      getErrorMessage: String,
+      initStartTime: Date.now(),
+      freshInstall: false,
+      Date,
+    }) as Promise<void>
+  ).then(finished);
+  const sent = () => send.mock.calls.map((call) => (call as unknown[])[0]);
+  return {
+    http,
+    discovery,
+    activation,
+    send,
+    sent,
+    initializePlugins,
+    modules,
+    imported,
+    finished,
+    done,
+  };
+}
+
 describe("backend readiness announcement", () => {
   it.each(["warn", "error"])(
-    "sends readiness even when %s logging hides startup success",
-    (level) => {
+    "tells the desktop app once HTTP is up, then once plugins are listed, with %s logging",
+    async (level) => {
       const original = getGlobalLogLevel();
       const log = vi.spyOn(console, "log").mockImplementation(() => {});
-      const send = vi.fn();
       try {
         setGlobalLogLevel(level);
-        runInNewContext(announceReady, {
-          systemLogger,
-          process: { env: { ELECTRON_EMBEDDED: "true" } },
-          sendToParent: send,
-          initStartTime: Date.now(),
-        });
+        const run = runBoot({ ELECTRON_EMBEDDED: "true" });
+        await settle();
+        expect(run.sent()).toEqual([]);
+
+        run.http.open();
+        await settle();
+        expect(run.initializePlugins).toHaveBeenCalledOnce();
+        // The window opens while plugins are still being found.
+        expect(run.sent()).toEqual([READY]);
         expect(log).not.toHaveBeenCalled();
-        expect(send).toHaveBeenCalledExactlyOnceWith({ type: "backend-ready" });
+
+        run.discovery.open();
+        await settle();
+        expect(run.sent()).toEqual([READY, LISTED]);
+        expect(run.finished).not.toHaveBeenCalled();
+
+        run.activation.open();
+        await run.done;
+        expect(run.sent()).toEqual([READY, LISTED]);
+        // A missing stub would be swallowed by start-up's own catch.
+        expect(run.imported.filter((name) => !(name in run.modules))).toEqual(
+          [],
+        );
       } finally {
         setGlobalLogLevel(original);
         log.mockRestore();
@@ -164,14 +283,36 @@ describe("backend readiness announcement", () => {
     },
   );
 
-  it("does not require an IPC channel in the standalone backend", () => {
-    expect(() =>
-      runInNewContext(announceReady, {
-        systemLogger: { success: vi.fn() },
-        process: { env: {} },
-        sendToParent: () => false,
-        initStartTime: Date.now(),
-      }),
-    ).not.toThrow();
+  it("keeps dev.mjs waiting until plugins have started", async () => {
+    const run = runBoot({
+      ELECTRON_EMBEDDED: "true",
+      TERMIX_DEV_RELOAD: "true",
+    });
+    run.http.open();
+    run.discovery.open();
+    await settle();
+    expect(run.sent()).not.toContainEqual(READY);
+
+    run.activation.open();
+    await run.done;
+    // dev.mjs ignores plugins-listed.
+    expect(run.sent()).toEqual([LISTED, READY]);
+  });
+
+  it("tells the desktop app the plugins are listed when the plugin runtime fails", async () => {
+    const run = runBoot({ ELECTRON_EMBEDDED: "true" });
+    run.initializePlugins.mockRejectedValueOnce(new Error("broken"));
+    run.http.open();
+    await run.done;
+    expect(run.sent()).toEqual([READY, LISTED]);
+  });
+
+  it("sends nothing from the standalone backend", async () => {
+    const run = runBoot({});
+    run.http.open();
+    run.discovery.open();
+    run.activation.open();
+    await run.done;
+    expect(run.send).not.toHaveBeenCalled();
   });
 });

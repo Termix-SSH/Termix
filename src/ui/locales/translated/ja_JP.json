@@ -146,6 +146,7 @@
     "loading": "読み込み中...",
     "host": "ホスト",
     "selectHost": "ホストを選択...",
+    "selectOption": "オプションを選択してください",
     "noHostConfigured": "ホストが設定されていません",
     "optional": "オプション",
     "connect": "接続",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} が利用可能です",
     "manualHint": "リリースページからダウンロードして、現在のバージョンに上書きインストールしてください。",
     "ready": "Termix {{version}} のインストール準備ができました",
-    "readyHint": "Termix を再起動したときにインストールされます。"
+    "readyHint": "Termix を再起動したときにインストールされます。",
+    "downloading": "Termix {{version}} をダウンロード中",
+    "downloadProgress": "ダウンロードの進捗状況",
+    "downloadedOf": "{{done}} / {{total}}",
+    "speed": "{{speed}}/秒",
+    "checkingDownload": "ダウンロードを確認中",
+    "downloadFailed": "アップデートのダウンロードに失敗しました"
   },
   "safeMode": {
     "title": "セーフモード",
@@ -1388,6 +1395,7 @@
         "onServer": "サーバー上"
       },
       "runsOnServerHint": "このプラグインはサーバー上でのみ実行されるため、デスクトップアプリでは無効のままです。サーバー上では引き続き動作します。",
+      "sortLabel": "{{value}} で並べ替え",
       "sort": {
         "popular": "人気順",
         "name": "名前",

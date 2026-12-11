@@ -500,14 +500,22 @@ export function useTabs({
     options?: OpenTabOptions,
   ) {
     if (!restore && !options?.forceNewTab) {
+      const reuseByHost = getTabType(type)?.reuseByHost;
       const dataKey = JSON.stringify(options?.data ?? null);
       const existing = tabsRef.current.find(
         (t) =>
           t.type === type &&
           t.host?.id === host.id &&
-          JSON.stringify(t.data ?? null) === dataKey,
+          (reuseByHost || JSON.stringify(t.data ?? null) === dataKey),
       );
       if (existing) {
+        if (reuseByHost && options?.data !== undefined) {
+          setTabs((current) =>
+            current.map((tab) =>
+              tab.id === existing.id ? { ...tab, data: options.data } : tab,
+            ),
+          );
+        }
         placeOpenedTabRef.current(existing.id);
         return existing.id;
       }

@@ -1,4 +1,4 @@
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, inArray } from "drizzle-orm";
 import { userOpenTabs } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
@@ -17,6 +17,22 @@ export type OpenTabUpsertInput = Pick<
   backendSessionId?: string | null;
 };
 
+// Tab ids come from the client and one-of-a-kind tabs use their type as the
+// id, so the stored id is scoped to the user. Rows saved before that keep
+// their plain id and still match.
+const storedId = (userId: string, id: string) => `${userId}/${id}`;
+const plainId = (userId: string, id: string) =>
+  id.startsWith(`${userId}/`) ? id.slice(userId.length + 1) : id;
+const idMatches = (userId: string, id: string) =>
+  and(
+    inArray(userOpenTabs.id, [storedId(userId, id), id]),
+    eq(userOpenTabs.userId, userId),
+  );
+const withPlainId = (row: OpenTabRecord): OpenTabRecord => ({
+  ...row,
+  id: plainId(row.userId, row.id),
+});
+
 export class OpenTabRepository {
   constructor(
     private readonly context: DatabaseContext,
@@ -27,7 +43,7 @@ export class OpenTabRepository {
     userId: string,
     updatedAfter: string,
   ): Promise<OpenTabRecord[]> {
-    return this.context.drizzle
+    const rows = await this.context.drizzle
       .select()
       .from(userOpenTabs)
       .where(
@@ -37,6 +53,7 @@ export class OpenTabRepository {
         ),
       )
       .orderBy(userOpenTabs.tabOrder);
+    return rows.map(withPlainId);
   }
 
   async upsertForUser(
@@ -59,15 +76,13 @@ export class OpenTabRepository {
               : existing.backendSessionId,
           updatedAt,
         })
-        .where(
-          and(eq(userOpenTabs.id, input.id), eq(userOpenTabs.userId, userId)),
-        );
+        .where(eq(userOpenTabs.id, existing.id));
       await this.afterWrite();
       return;
     }
 
     await this.context.drizzle.insert(userOpenTabs).values({
-      id: input.id,
+      id: storedId(userId, input.id),
       userId,
       tabType: input.tabType,
       hostId: input.hostId ?? null,
@@ -91,7 +106,7 @@ export class OpenTabRepository {
     if (tabs.length > 0) {
       await this.context.drizzle.insert(userOpenTabs).values(
         tabs.map((tab) => ({
-          id: tab.id,
+          id: storedId(userId, tab.id),
           userId,
           tabType: tab.tabType,
           hostId: tab.hostId ?? null,
@@ -115,7 +130,7 @@ export class OpenTabRepository {
     const result = await this.context.drizzle
       .update(userOpenTabs)
       .set({ ...update, updatedAt })
-      .where(and(eq(userOpenTabs.id, id), eq(userOpenTabs.userId, userId)));
+      .where(idMatches(userId, id));
 
     if (rowsAffected(result) > 0) {
       await this.afterWrite();
@@ -127,7 +142,7 @@ export class OpenTabRepository {
   async deleteForUser(userId: string, id: string): Promise<number> {
     const result = await this.context.drizzle
       .delete(userOpenTabs)
-      .where(and(eq(userOpenTabs.id, id), eq(userOpenTabs.userId, userId)));
+      .where(idMatches(userId, id));
 
     if (rowsAffected(result) > 0) {
       await this.afterWrite();
@@ -155,7 +170,7 @@ export class OpenTabRepository {
     const rows = await this.context.drizzle
       .select()
       .from(userOpenTabs)
-      .where(and(eq(userOpenTabs.id, id), eq(userOpenTabs.userId, userId)))
+      .where(idMatches(userId, id))
       .limit(1);
 
     return rows[0] ?? null;

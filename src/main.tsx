@@ -15,7 +15,10 @@ import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame } from "@/lib/embedded-frame";
 import { captureAppReturn } from "@/lib/app-return";
 import { rememberViewLink, resumeViewLink } from "@/lib/view-link-resume";
-import { getEmbeddedServerFailure } from "@/lib/embedded-server-status";
+import {
+  getEmbeddedServerFailure,
+  waitForEmbeddedPlugins,
+} from "@/lib/embedded-server-status";
 import { Toaster } from "@/components/sonner";
 import {
   Auth,
@@ -46,12 +49,17 @@ import {
 } from "@/plugin-host/loader";
 import { settledPromise } from "@/plugin-host/plugin-store";
 import { resetShellBridge } from "@/plugin-host/shell-bridge";
-import { loadLook, resetLook } from "@/look/look-store";
+import { loadLook, refreshLook, resetLook } from "@/look/look-store";
 import { resetPluginThemes } from "@/look/theme-registry";
 import { resetPluginLayouts } from "@/look/layout-registry";
 import { preloadPermissions } from "@/hooks/use-permissions";
 import { getUserPreferences } from "@/api/open-tabs-api";
-import { standaloneViewFor, useTabTypes } from "@/shell/tab-registry";
+import {
+  appViewFor,
+  standaloneViewFor,
+  useTabTypes,
+} from "@/shell/tab-registry";
+import { holdAppViewLink } from "@/shell/controller/use-app-view-link";
 import { LoadingState } from "@/components/loading-state";
 import { BootProgress } from "@/shell/ColdBootStage";
 import { DiagnosticsHost } from "@/diagnostics/DiagnosticsHost";
@@ -80,25 +88,72 @@ const OnboardingStage = lazy(() =>
 /** Longest the loading screen waits for plugin frames to start. */
 const BOOT_WAIT_MS = 15_000;
 
+/** The desktop app's local server exited for good while the app opened. */
+class EmbeddedServerGone extends Error {}
+
+/** Bumped on logout, so work for an earlier session stops. */
+let appSession = 0;
+
+/** How often the open app checks again whether the plugins are listed. */
+const LATE_PLUGINS_CHECK_MS = 2_000;
+/** How many times the open app tries to read the look once they are. */
+const LATE_LOOK_TRIES = 5;
+
+/**
+ * The app opened before the local server had found its plugins, so the
+ * plugin list and look it read have none of them. Reads both again once the
+ * plugins are listed, which brings back the saved layout; the look is tried
+ * up to LATE_LOOK_TRIES times. Stops at logout or
+ * when the server exits; each check is bounded, so one status call that
+ * never answers doesn't stop the later ones.
+ */
+async function refreshOnceListed(session: number): Promise<void> {
+  for (;;) {
+    if (session !== appSession) return;
+    const state = await waitForEmbeddedPlugins(LATE_PLUGINS_CHECK_MS, true);
+    if (session !== appSession || state === "failed") return;
+    if (state === "listed") break;
+  }
+  // A read that fails, or that a save made out of date, is tried again; the
+  // look the app has stays until one is applied. A logout during a read
+  // drops its reply (see refreshLook).
+  for (let tries = 1; ; tries++) {
+    if (session !== appSession) return;
+    if ((await refreshLook()) || tries >= LATE_LOOK_TRIES) break;
+    await new Promise((resolve) => setTimeout(resolve, LATE_PLUGINS_CHECK_MS));
+  }
+  if (session !== appSession) return;
+  window.dispatchEvent(new Event("termix:plugins-changed"));
+}
+
 /**
  * Everything the shell needs before it shows, so nothing moves or pops in
- * right after the loading screen goes away.
+ * right after the loading screen goes away. Rejects with EmbeddedServerGone
+ * when the desktop app's local server exited before its plugins were listed.
  */
 function loadApp(): Promise<unknown> {
-  const plugins = startPluginRuntime()
-    .catch(() => {})
-    .then(() => settledPromise())
-    .then(() =>
-      Promise.race([
-        pluginsBooted(),
-        new Promise((resolve) => setTimeout(resolve, BOOT_WAIT_MS)),
-      ]),
-    );
+  // The desktop window opens before its local server has found the plugins,
+  // and the shell reads the plugin list and look from here.
+  const listed = waitForEmbeddedPlugins().then((state) => {
+    if (state === "failed") throw new EmbeddedServerGone();
+    if (state === "pending") void refreshOnceListed(appSession);
+  });
+  const plugins = listed.then(() =>
+    startPluginRuntime()
+      .catch(() => {})
+      .then(() => settledPromise())
+      .then(() =>
+        Promise.race([
+          pluginsBooted(),
+          new Promise((resolve) => setTimeout(resolve, BOOT_WAIT_MS)),
+        ]),
+      ),
+  );
   return Promise.all([
     plugins,
     preloadPermissions(),
     getUserPreferences().catch(() => undefined),
-    loadLook(),
+    listed.then(() => loadLook()),
   ]);
 }
 
@@ -161,6 +216,24 @@ function FullscreenAppGate() {
   const { t } = useTranslation();
   const [ready, setReady] = useState(false);
   const [authFailed, setAuthFailed] = useState(false);
+  // A plugin in a frame registers its tabs once its frame has started.
+  useTabTypes();
+  const [link] = useState(() => new URLSearchParams(window.location.search));
+  const view = link.get("view") ?? "";
+  // A tab that claims the view with appViews opens in the app instead. Once
+  // chosen, the app stays, even if the plugin goes away meanwhile.
+  const [appTab, setAppTab] = useState<string | null>(null);
+  const claimed =
+    ready && signsInForViewLink() ? appViewFor(view)?.id : undefined;
+  if (claimed && appTab === null) setAppTab(claimed);
+
+  useEffect(() => {
+    if (appTab === null) return;
+    const params = new URLSearchParams(link);
+    params.delete("view");
+    holdAppViewLink(appTab, view, Object.fromEntries(params));
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }, [appTab, link, view]);
 
   useEffect(() => {
     let cancelled = false;
@@ -202,6 +275,8 @@ function FullscreenAppGate() {
   if (authFailed) {
     return signsInForViewLink() ? <App /> : <FullscreenApp />;
   }
+
+  if (appTab !== null) return <App />;
 
   if (!ready) {
     return (
@@ -362,7 +437,16 @@ function App() {
     setAuthUsername(u);
     setPhase("loading-app");
     void (async () => {
-      await loadApp();
+      try {
+        await loadApp();
+      } catch (error) {
+        // Auth shows why the local server stopped.
+        if (error instanceof EmbeddedServerGone) {
+          setPhase("idle-auth");
+          return;
+        }
+        throw error;
+      }
       await enterApp();
     })();
   }
@@ -380,6 +464,7 @@ function App() {
     // isn't subject to batching, so it correctly dedupes within one tick.
     if (loggingOutRef.current) return;
     loggingOutRef.current = true;
+    appSession += 1;
     // Ends the session on the server too. A login method may send the
     // browser on, such as to the identity provider's sign out page.
     const serverLogout = options?.manual

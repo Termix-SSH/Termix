@@ -146,6 +146,7 @@
     "loading": "Memuat...",
     "host": "Host",
     "selectHost": "Pilih host...",
+    "selectOption": "Pilih opsi",
     "noHostConfigured": "Tidak ada host yang dikonfigurasi",
     "optional": "Opsional",
     "connect": "Sambungkan",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} tersedia",
     "manualHint": "Unduh dari halaman rilis dan instal di atas yang ini.",
     "ready": "Termix {{version}} siap untuk diinstal",
-    "readyHint": "Ini akan diinstal saat Termix dimulai ulang berikutnya."
+    "readyHint": "Ini akan diinstal saat Termix dimulai ulang berikutnya.",
+    "downloading": "Mengunduh Termix {{version}}",
+    "downloadProgress": "Progres unduhan",
+    "downloadedOf": "{{done}} dari {{total}}",
+    "speed": "{{speed}}/d",
+    "checkingDownload": "Memeriksa unduhan",
+    "downloadFailed": "Pembaruan tidak dapat diunduh"
   },
   "safeMode": {
     "title": "Mode aman",
@@ -1388,6 +1395,7 @@
         "onServer": "Di server Anda"
       },
       "runsOnServerHint": "Plugin ini hanya berjalan di server Anda, jadi tetap nonaktif di aplikasi desktop. Plugin ini tetap berfungsi di sana.",
+      "sortLabel": "Urutkan berdasarkan {{value}}",
       "sort": {
         "popular": "Paling populer",
         "name": "Nama",

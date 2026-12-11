@@ -22,10 +22,11 @@ import { withPluginScope } from "@/plugin-host/scope";
 import { registerExtension as registerOwnExtension } from "@/plugin-host/extension-registry";
 import { resolvePluginPermission } from "@/plugin-host/bridge";
 import { hasPermission } from "@/hooks/use-permissions";
-import { iconToWire } from "./wire";
+import { iconToWire, isReactElement } from "./wire";
 import type { FrameRole, WireComponent } from "./protocol";
 import { addHook, removeHook, type HookSpec } from "./frame-hooks";
 import { getFrameState, subscribeFrameState } from "./frame-store";
+import { isElectron } from "@/lib/electron";
 
 /** A plugin component, keyed for the shell to ask for it again. */
 const components = new Map<string, ComponentType<Record<string, unknown>>>();
@@ -68,6 +69,8 @@ export interface FrameAppHost {
   /** Calls the shell. */
   call: (method: string, ...args: unknown[]) => Promise<unknown>;
   api: TermixApp["api"];
+  /** This plugin's routes on the server the desktop is linked to. */
+  remoteApi?: TermixApp["api"];
   fetch: TermixApp["fetch"];
   wsUrl: TermixApp["wsUrl"];
   /** Something the shell can't show, like an icon that isn't Lucide. */
@@ -127,8 +130,12 @@ export function createFrameApp(host: FrameAppHost): {
     const wired = iconToWire(value);
     if (value && !wired) {
       (host.warn ?? console.warn)(
-        `${pluginId}: an icon is not a lucide-react icon, so the shell can't show it`,
+        `${pluginId}: an icon is not a lucide-react icon, so the shell shows the plugin glyph`,
       );
+      // A layout draws every icon a plugin gave, so it never gets an empty one.
+      return isReactElement(value)
+        ? { $icon: "Puzzle", element: true }
+        : { $icon: "Puzzle" };
     }
     return wired;
   };
@@ -319,7 +326,7 @@ export function createFrameApp(host: FrameAppHost): {
     },
 
     registerHostProtocol(protocol) {
-      return add("hostProtocol", { ...protocol });
+      return add("hostProtocol", { ...protocol, icon: icon(protocol.icon) });
     },
 
     registerHostBadge(badge) {
@@ -653,7 +660,12 @@ export function createFrameApp(host: FrameAppHost): {
     },
 
     api: host.api,
-    apiFor: () => host.api,
+    // As in the page: "remote" reaches the linked server in the desktop app,
+    // and anything else, or the web, is api itself.
+    apiFor: (origin) =>
+      origin === "remote" && host.remoteApi && isElectron()
+        ? host.remoteApi
+        : host.api,
     fetch: host.fetch,
     wsUrl: host.wsUrl,
 
@@ -773,7 +785,10 @@ export function createFrameApp(host: FrameAppHost): {
       get available() {
         return getFrameState().desktop.available;
       },
-      remoteServerUrl: async () => getFrameState().desktop.remoteServerUrl,
+      // Asked each time: the shared state is read once when the shell
+      // starts, which can be before the desktop's link can be looked up.
+      remoteServerUrl: async () =>
+        ((await host.call("desktop.remoteServerUrl")) as string | null) ?? null,
       onRemoteServerChange: (listener) => {
         noteLiveWork("desktop.onRemoteServerChange");
         let last = getFrameState().desktop.remoteServerUrl;

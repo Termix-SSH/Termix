@@ -38,6 +38,7 @@ import {
 import { attachPluginWebSockets } from "../plugins/ws.js";
 import { registerSshRelay } from "../hosts/ssh-relay.js";
 import pluginRoutes from "./routes/plugins.js";
+import pluginCoreRoutes from "./routes/plugin-core-routes.js";
 import frameRegistrationRoutes from "./routes/frame-registrations.js";
 import { createPluginAssetsRouter } from "../plugins/assets.js";
 import { getPluginRuntime } from "../plugins/index.js";
@@ -1378,6 +1379,7 @@ app.post(
 
               const hostData = {
                 userId: userId,
+                connectionType: host.connection_type || "ssh",
                 name: host.name,
                 ip: host.ip,
                 port: host.port,
@@ -1412,6 +1414,7 @@ app.post(
                 socks5Username: host.socks5_username,
                 socks5Password: host.socks5_password,
                 socks5ProxyChain: host.socks5_proxy_chain,
+                portKnockSequence: host.port_knock_sequence,
                 createdAt: host.created_at || new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
               };
@@ -1711,6 +1714,7 @@ app.use(
       }),
   }),
 );
+app.use("/plugin-api/core", pluginCoreRoutes);
 mountPluginApi(app);
 mountPluginLegacyPaths(app, () =>
   getPluginRuntime()

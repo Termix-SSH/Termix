@@ -21,6 +21,7 @@ const state = vi.hoisted(() => ({
   loaded: new Map<string, Record<string, unknown>>(),
   enabled: new Set<string>(),
   install: vi.fn(),
+  officialMirror: vi.fn(),
   fetch: vi.fn(),
   loadBundled: vi.fn(),
   syncedKeys: vi.fn(async (_keys: unknown[]) => {}),
@@ -30,6 +31,10 @@ const state = vi.hoisted(() => ({
   deviceOff: new Set<string>(),
 }));
 
+vi.mock("../../../plugins/manage.js", async (original) => ({
+  ...(await original<object>()),
+  loadOfficialMirror: state.officialMirror,
+}));
 vi.mock("../../../utils/logger.js", () => ({
   syncLogger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
@@ -178,6 +183,39 @@ describe("mirrorPlugins", () => {
     vi.mocked(remoteJson).mockResolvedValue({ plugins: [] });
     await mirrorPlugins({} as never);
     expect(state.syncedKeys).toHaveBeenLastCalledWith([]);
+  });
+
+  it("loads the exact official release for an unpacked server bundle", async () => {
+    state.loaded.clear();
+    state.enabled.clear();
+    state.deviceOff.add("ssh-terminal");
+    const plugin = {
+      ...bundled,
+      source: "user",
+      signedRoot: "official",
+      signedBy: "key",
+    };
+    state.officialMirror.mockImplementation(async () => {
+      state.loaded.set(plugin.id, plugin);
+      return plugin;
+    });
+    vi.mocked(remoteJson).mockResolvedValue({
+      plugins: [
+        {
+          id: plugin.id,
+          version: "1.0.0",
+          source: "bundled",
+          artifact: false,
+          enabled: true,
+          desktop: "mirror",
+          granted: [],
+        },
+      ],
+    });
+    await mirrorPlugins({} as never);
+    expect(state.officialMirror).toHaveBeenCalledWith(plugin.id, "1.0.0");
+    expect(state.fetch).not.toHaveBeenCalled();
+    expect(state.enabled.has(plugin.id)).toBe(false);
   });
 
   it("keeps the installed copy when the download fails", async () => {

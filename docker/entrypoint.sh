@@ -4,17 +4,25 @@ set -e
 PUID=${PUID:-1000}
 PGID=${PGID:-1000}
 
+# Each plugin's data folder belongs to that plugin's own user, so it is left
+# out here. The launcher puts its group right before core starts.
+chown_data() {
+    find "$2" -path "$2/plugin-data/*" -prune -o -exec chown -h "$1" {} + 2>/dev/null || true
+}
+
 if [ "$(id -u)" = "0" ] && [ "$TERMIX_PLUGIN_LAUNCHER" != "1" ]; then
     if [ "$PUID" = "0" ]; then
         echo "Running as root (PUID=0, PGID=$PGID)"
-        chown -R root:root /app/data /app/uploads /tmp/nginx 2>/dev/null || true
+        chown_data root:root /app/data
+        chown -R root:root /app/uploads /tmp/nginx 2>/dev/null || true
     else
         echo "Setting up user permissions (PUID: $PUID, PGID: $PGID)..."
 
         groupmod -o -g "$PGID" node 2>/dev/null || true
         usermod -o -u "$PUID" node 2>/dev/null || true
 
-        chown -R node:node /app/data /app/uploads /tmp/nginx 2>/dev/null || true
+        chown_data node:node /app/data
+        chown -R node:node /app/uploads /tmp/nginx 2>/dev/null || true
         # /app/html is patched in place below, unless it is read-only.
         if [ -w /app/html ]; then chown -R node:node /app/html 2>/dev/null || true; fi
 

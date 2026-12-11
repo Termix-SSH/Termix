@@ -23,6 +23,7 @@ export class DatabaseSaveTrigger {
   private static isInitialized = false;
   private static pendingSave = false;
   private static activeSave: Promise<void> | null = null;
+  private static queuedSave: Promise<void> | null = null;
   private static saveTimeout: NodeJS.Timeout | null = null;
   private static lastSaveAt = 0;
   private static lastSaveMs = 0;
@@ -143,15 +144,23 @@ export class DatabaseSaveTrigger {
     }
   }
 
-  private static async runSave(): Promise<void> {
-    while (this.activeSave) {
-      try {
-        await this.activeSave;
-      } catch {
+  private static runSave(): Promise<void> {
+    if (!this.activeSave) return this.startSave();
+    // A save that has not started yet covers every write made so far, so the
+    // callers waiting behind a running save share one. Without this, each of
+    // them rewrote the whole file in turn.
+    this.queuedSave ??= this.activeSave
+      .catch(() => {
         // The queued save must still run after an earlier save failed.
-      }
-    }
+      })
+      .then(() => {
+        this.queuedSave = null;
+        return this.startSave();
+      });
+    return this.queuedSave;
+  }
 
+  private static async startSave(): Promise<void> {
     // Each save serializes the whole database into fresh buffers, and V8 only
     // frees them once the event loop turns. A loop of awaited writes (boot
     // migrations, bulk import) never yields, so every save's copies piled up
@@ -202,6 +211,7 @@ export class DatabaseSaveTrigger {
 
     this.pendingSave = false;
     this.activeSave = null;
+    this.queuedSave = null;
     this.isInitialized = false;
     this._dirty = false;
     this.saveFunction = null;

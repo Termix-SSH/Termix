@@ -36,6 +36,10 @@ const plugins = vi.hoisted(() => ({
   restoreBundledPlugin: vi.fn(async () => {}),
 }));
 vi.mock("@/api/plugins-api", () => plugins);
+const frames = vi.hoisted(() => ({
+  forgetSavedRegistrations: vi.fn(async () => {}),
+}));
+vi.mock("@/plugin-host/frames/registration-cache", () => frames);
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 const look = vi.hoisted(() => ({
@@ -147,6 +151,22 @@ describe("RepairView", () => {
     expect(copied).toContain("activate threw");
   });
 
+  it("copies the details on plain http, where there is no async clipboard", async () => {
+    delete (navigator as unknown as Record<string, unknown>).clipboard;
+    const execCommand = vi.fn(() => true);
+    Object.defineProperty(document, "execCommand", {
+      configurable: true,
+      value: execCommand,
+    });
+    try {
+      render(<RepairView status={status} onRetry={onRetry} />);
+      fireEvent.click(screen.getByText("looks.repair.copy"));
+      await waitFor(() => expect(execCommand).toHaveBeenCalledWith("copy"));
+    } finally {
+      delete (document as unknown as Record<string, unknown>).execCommand;
+    }
+  });
+
   it("retries", () => {
     render(<RepairView status={status} onRetry={onRetry} />);
     fireEvent.click(screen.getByText("looks.repair.retry"));
@@ -168,6 +188,7 @@ describe("RepairView", () => {
     render(<RepairView status={status} onRetry={onRetry} />);
     fireEvent.click(screen.getByText("looks.repair.reset"));
     await waitFor(() => expect(look.chooseLayout).toHaveBeenCalledWith(null));
+    expect(frames.forgetSavedRegistrations).toHaveBeenCalledOnce();
     expect(look.chooseThemeForAccount).toHaveBeenCalledWith(null);
     expect(localStorage.getItem("vite-ui-theme")).toBeNull();
     fireEvent.click(screen.getByText("looks.repair.resetEveryone"));

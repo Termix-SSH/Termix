@@ -31,6 +31,25 @@ describe("plugin process socket", () => {
     expect(messages).toEqual([]);
   });
 
+  it("reports bytes core has not taken yet as bufferedAmount", () => {
+    const port = fakePort();
+    const done: (() => void)[] = [];
+    port.write = (chunk: unknown, cb?: () => void) => {
+      (port.written as unknown[]).push(chunk);
+      if (cb) done.push(cb);
+      return false;
+    };
+    const socket = createChildSocket(asPort(port), (fn) => fn());
+    expect(socket.bufferedAmount).toBe(0);
+    (socket.send as (data: unknown) => void)("x".repeat(1000));
+    (socket.send as (data: unknown) => void)(Buffer.alloc(24));
+    expect(socket.bufferedAmount).toBe(1024);
+    done.shift()!();
+    expect(socket.bufferedAmount).toBe(24);
+    done.shift()!();
+    expect(socket.bufferedAmount).toBe(0);
+  });
+
   it("does not ping once closed", () => {
     const port = fakePort();
     const socket = createChildSocket(asPort(port), (fn) => fn());

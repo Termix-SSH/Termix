@@ -74,6 +74,8 @@ async function exportRow(
     username: resolvedHost.username,
     password: shareMode ? null : resolvedHost.password || null,
     folder: resolvedHost.folder,
+    // Export ids, like jumpHosts: import maps it back to the new parent.
+    parentHostId: resolvedHost.parentHostId ?? null,
     tags:
       typeof resolvedHost.tags === "string"
         ? resolvedHost.tags.split(",").filter(Boolean)
@@ -94,7 +96,11 @@ async function exportRow(
   };
 
   if (isRemoteDesktop) {
-    return { data: base, isRemoteDesktop, resolved: resolvedHost };
+    return {
+      data: { ...base, sshPort: resolvedHost.sshPort },
+      isRemoteDesktop,
+      resolved: resolvedHost,
+    };
   }
 
   const terminal = hostTerminalExport(resolvedHost);

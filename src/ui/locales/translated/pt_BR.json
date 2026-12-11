@@ -146,6 +146,7 @@
     "loading": "Carregando...",
     "host": "Host",
     "selectHost": "Selecione um host...",
+    "selectOption": "Selecione uma opção",
     "noHostConfigured": "Nenhum host configurado",
     "optional": "Opcional",
     "connect": "Conectar",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} está disponível",
     "manualHint": "Baixe-o na página de lançamentos e instale por cima desta versão.",
     "ready": "Termix {{version}} está pronto para instalação",
-    "readyHint": "Será instalado na próxima vez que o Termix reiniciar."
+    "readyHint": "Será instalado na próxima vez que o Termix reiniciar.",
+    "downloading": "Baixando Termix {{version}}",
+    "downloadProgress": "Progresso do download",
+    "downloadedOf": "{{done}} de {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Verificando o download",
+    "downloadFailed": "Não foi possível baixar a atualização"
   },
   "safeMode": {
     "title": "Modo de segurança",
@@ -1422,6 +1429,7 @@
         "onServer": "No seu servidor"
       },
       "runsOnServerHint": "Este plugin só executa no seu servidor, por isso fica desativado no app para desktop. Ele continua funcionando lá.",
+      "sortLabel": "Ordenar por {{value}}",
       "sort": {
         "popular": "Mais populares",
         "name": "Nome",

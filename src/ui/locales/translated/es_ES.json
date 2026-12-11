@@ -146,6 +146,7 @@
     "loading": "Cargando...",
     "host": "Host",
     "selectHost": "Selecciona un host...",
+    "selectOption": "Selecciona una opción",
     "noHostConfigured": "No hay ningún host configurado",
     "optional": "Opcional",
     "connect": "Conectar",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} está disponible",
     "manualHint": "Descárgalo desde la página de lanzamientos e instálalo sobre esta versión.",
     "ready": "Termix {{version}} está listo para instalar",
-    "readyHint": "Se instalará la próxima vez que reinicies Termix."
+    "readyHint": "Se instalará la próxima vez que reinicies Termix.",
+    "downloading": "Descargando Termix {{version}}",
+    "downloadProgress": "Progreso de la descarga",
+    "downloadedOf": "{{done}} de {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Comprobando la descarga",
+    "downloadFailed": "No se ha podido descargar la actualización"
   },
   "safeMode": {
     "title": "Modo seguro",
@@ -1422,6 +1429,7 @@
         "onServer": "En tu servidor"
       },
       "runsOnServerHint": "Este complemento solo se ejecuta en tu servidor, por lo que permanece desactivado en la aplicación de escritorio. Sigue funcionando allí.",
+      "sortLabel": "Ordenar por {{value}}",
       "sort": {
         "popular": "Más populares",
         "name": "Nombre",

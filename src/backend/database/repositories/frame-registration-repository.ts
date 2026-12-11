@@ -71,6 +71,15 @@ export class FrameRegistrationRepository {
     await this.onWrite?.();
   }
 
+  /** Every user's rows for a plugin, when it stops or another copy loads. */
+  async deleteByPluginId(pluginId: string): Promise<number> {
+    const result = await this.context.drizzle
+      .delete(frameRegistrations)
+      .where(eq(frameRegistrations.pluginId, pluginId));
+    if (rowsAffected(result) > 0) await this.onWrite?.();
+    return rowsAffected(result);
+  }
+
   async deleteByUserId(userId: string): Promise<number> {
     const result = await this.context.drizzle
       .delete(frameRegistrations)

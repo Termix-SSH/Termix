@@ -188,6 +188,41 @@ describe("mysql", () => {
     expect(calls[0][0]).toEqual({ sql: "select 1", rowsAsArray: true });
   });
 
+  it("sends write results and rows as plain objects a strict wire accepts", async () => {
+    class ResultSetHeader {
+      affectedRows = 1;
+      insertId = 7;
+    }
+    class RowDataPacket {
+      id = 1;
+      at = new Date(0);
+    }
+    handles.client = {
+      promise: () => ({
+        query: async (sql: unknown) =>
+          sql === "select x"
+            ? [[new RowDataPacket()]]
+            : [new ResultSetHeader()],
+      }),
+    };
+    const { Endpoint } = await import("../../../plugins/sandbox/rpc.js");
+    const wire = new Endpoint(
+      { send: () => {}, onMessage: () => {} },
+      {
+        side: "h",
+        strict: true,
+        outboundToken: () => undefined,
+        inbound: (_t, run) => run(),
+      },
+    );
+    const write = await runPluginSql("mysql", "insert x", [], "execute");
+    expect(write.rows).toEqual([{ affectedRows: 1, insertId: 7 }]);
+    expect(() => wire.marshal(write)).not.toThrow();
+    const read = await runPluginSql("mysql", "select x", [], "execute");
+    expect(read.rows).toEqual([[{ id: 1, at: new Date(0) }]]);
+    expect(() => wire.marshal(read)).not.toThrow();
+  });
+
   it("commits a batch, rolls back on failure and needs a connection", async () => {
     const steps: string[] = [];
     const connection = {

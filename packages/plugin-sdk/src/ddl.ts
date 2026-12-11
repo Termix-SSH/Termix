@@ -260,6 +260,8 @@ export function splitStatements(source: string): string[] {
   let quoteChar: string | null = null;
   let lineComment = false;
   let blockComment = false;
+  // False for a chunk that is only comments, which a driver refuses to run.
+  let hasSql = false;
 
   for (let i = 0; i < source.length; i++) {
     const char = source[i];
@@ -305,29 +307,22 @@ export function splitStatements(source: string): string[] {
     }
     if (char === "'" || char === '"' || char === "`") {
       quoteChar = char;
+      hasSql = true;
       current += char;
       continue;
     }
     if (char === ";") {
-      if (hasSql(current)) statements.push(current.trim());
+      if (hasSql) statements.push(current.trim());
       current = "";
+      hasSql = false;
       continue;
     }
+    if (char.trim() !== "") hasSql = true;
     current += char;
   }
 
-  if (hasSql(current)) statements.push(current.trim());
+  if (hasSql) statements.push(current.trim());
   return statements;
-}
-
-/** False for a chunk that is only comments, which a driver refuses to run. */
-function hasSql(chunk: string): boolean {
-  return (
-    chunk
-      .replace(/--[^\n]*/g, "")
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .trim() !== ""
-  );
 }
 
 /** DROP statement for a definition, for removePluginData. */
@@ -363,6 +358,8 @@ interface SqlToken {
   /** As written: a bare word keeps its case, a quoted name loses its quotes. */
   value: string;
   kind: "word" | "quoted" | "punct";
+  /** What a string literal holds. Its value is only the quote mark. */
+  text?: string;
 }
 
 /**
@@ -384,14 +381,15 @@ function tokenize(source: string): SqlToken[] {
       const end = source.indexOf("*/", i + 2);
       i = end < 0 ? source.length : end + 2;
     } else if (char === "'") {
-      i++;
+      const start = ++i;
       while (i < source.length) {
         if (source[i] === "'" && source[i + 1] === "'") i += 2;
         else if (source[i] === "'") break;
         else i++;
       }
+      const text = source.slice(start, i);
       i++;
-      tokens.push({ value: "'", kind: "punct" });
+      tokens.push({ value: "'", kind: "punct", text });
     } else if (char === '"' || char === "`" || char === "[") {
       const close = char === "[" ? "]" : char;
       let value = "";
@@ -520,6 +518,11 @@ export function findUnownedTableWrites(
       "dollar-quoted strings are not allowed in a plugin migration",
     );
   }
+  // Postgres lets U&"" names and strings pick their own escape character, so
+  // what is written is not the name the engine reads.
+  if (/\bU&["']/i.test(sql)) {
+    problems.push("U& names and strings are not allowed in a plugin migration");
+  }
   if (problems.length > 0) return problems;
 
   for (const statement of splitStatements(sql)) {
@@ -559,10 +562,33 @@ export function findUnownedTableWrites(
       return -1;
     };
 
+    // The sequence or table a setval names. Only a whole plain string, cast to
+    // regclass or not, or a plain pg_get_serial_sequence call can be checked.
+    const setvalTarget = (at: number): string | undefined => {
+      const value = (index: number) => tokens[index]?.value;
+      if (upper(at) === "PG_GET_SERIAL_SEQUENCE") {
+        const plain =
+          value(at + 1) === "(" &&
+          value(at + 3) === "," &&
+          tokens[at + 4]?.text !== undefined &&
+          value(at + 5) === ")" &&
+          value(at + 6) === ",";
+        return plain ? tokens[at + 2]?.text : undefined;
+      }
+      let after = at + 1;
+      if (
+        value(after) === ":" &&
+        value(after + 1) === ":" &&
+        upper(after + 2) === "REGCLASS"
+      ) {
+        after += 3;
+      }
+      return value(after) === "," ? tokens[at]?.text : undefined;
+    };
+
     // Refused functions are refused in every statement, DDL defaults and
     // index expressions included, since those run them too.
     const checkRefusedFunctions = () => {
-      let sawSetval = false;
       for (let at = 0; at < tokens.length; at++) {
         const token = tokens[at];
         if (
@@ -575,24 +601,16 @@ export function findUnownedTableWrites(
               `${token.value}() is not allowed in a plugin migration`,
             );
           }
-          if (fnName === "SETVAL") {
-            sawSetval = true;
+          // setval can break a core table's ids, so only the plugin's own.
+          if (
+            fnName === "SETVAL" &&
+            !setvalTarget(at + 2)?.startsWith(prefix)
+          ) {
+            problems.push(
+              "setval() may only target this plugin's own sequences",
+            );
           }
         }
-      }
-      // setval can break a core table's ids, so only the plugin's own.
-      let matchedSetval = 0;
-      for (const match of statement.matchAll(
-        /(?:["`[]?setval["`\]]?)\s*(?:\/\*[\s\S]*?\*\/\s*)*\(\s*([^,]*)/gi,
-      )) {
-        matchedSetval++;
-        const target = /'([^']*)'/.exec(match[1])?.[1];
-        if (!target || !target.startsWith(prefix)) {
-          problems.push("setval() may only target this plugin's own sequences");
-        }
-      }
-      if (sawSetval && matchedSetval === 0) {
-        problems.push("setval() may only target this plugin's own sequences");
       }
     };
     checkRefusedFunctions();

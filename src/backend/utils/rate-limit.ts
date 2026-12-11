@@ -202,6 +202,21 @@ export const CORE_RATE_LIMITS: RateLimitRule[] = [
     account: sessionAccount,
   },
   {
+    // Needs no login, so one busy address must not keep it running.
+    name: "public-plugin-list",
+    methods: ["GET"],
+    path: /^\/(plugins|plugin-api\/core\/plugins)\/public-manifest$/,
+    perIp: { max: 600, windowMs: MINUTE },
+  },
+  {
+    name: "frame-registrations",
+    methods: ["GET", "PUT", "DELETE"],
+    path: /^\/plugins\/frame-registrations$/,
+    perIp: { max: 600, windowMs: MINUTE },
+    perAccount: { max: 300, windowMs: MINUTE },
+    account: sessionAccount,
+  },
+  {
     // WebAuthn steps a plugin's screens ask the shell to run.
     name: "plugin-webauthn",
     methods: ["POST"],

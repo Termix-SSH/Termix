@@ -61,6 +61,12 @@ import {
 } from "./provider-bridge.js";
 import { installSyncBridge } from "./sync-bridge.js";
 import { agentRelay } from "./agent-relay.js";
+import {
+  CAPTURE_STDERR_BYTES,
+  execCaptureFile,
+  hostIdOf,
+  recordExec,
+} from "../exec-capture.js";
 
 /** Grace after a call ends before its token stops working. */
 export const REQUEST_TOKEN_GRACE_MS = 30_000;
@@ -357,6 +363,8 @@ export class PluginBridge {
   private readonly tablesByName = new Map<string, unknown>();
   private readonly refTables = new Set<string>();
   private readonly refs = new Map<string, { kind: RefKind; obj: unknown }>();
+  /** Host id per ssh client, only for the test exec capture. */
+  private readonly clientHosts = new WeakMap<object, number | null>();
   private nextRef = 1;
   private readonly provided = new Map<string, unknown>();
   private readonly serviceRefs = new Map<string, string>();
@@ -1091,6 +1099,7 @@ export class PluginBridge {
       );
       const id = this.addRef("client", connection.client);
       this.watchClient(id, connection.client);
+      this.clientHosts.set(connection.client as object, hostIdOf(host));
       return {
         client: { $ssh: id },
         host: (await this.mayReadCredentials())
@@ -1109,6 +1118,7 @@ export class PluginBridge {
         options,
         async (client: unknown) => {
           const id = this.addRef("client", client);
+          this.clientHosts.set(client as object, hostIdOf(host));
           try {
             return await (fn as AnyFn)({ $ssh: id });
           } finally {
@@ -2051,9 +2061,46 @@ export class PluginBridge {
             out.end();
             this.refs.delete(channelId);
           });
+          if (kind === "exec" && execCaptureFile()) {
+            this.captureChannel(client, String(args[0]), stream);
+          }
           resolve({ out, err: errPort, channel: channelId });
         },
       );
+    });
+  }
+
+  /** Test only: records a raw exec channel for TERMIX_LAB_EXEC_CAPTURE. */
+  private captureChannel(
+    client: object,
+    command: string,
+    stream: NodeChannel,
+  ): void {
+    const started = Date.now();
+    let stderr = "";
+    stream.stderr.on("data", (chunk: Buffer) => {
+      if (stderr.length < CAPTURE_STDERR_BYTES)
+        stderr += chunk.toString("utf8");
+    });
+    let code: number | null = null;
+    let signal: string | null = null;
+    stream.on("exit", (c: number | null, s?: string) => {
+      code = typeof c === "number" ? c : null;
+      signal = s ?? null;
+    });
+    stream.on("close", (c?: number | null, s?: string) => {
+      if (typeof c === "number") code = c;
+      if (s) signal = s;
+      recordExec({
+        plugin: this.pluginId,
+        hostId: this.clientHosts.get(client) ?? null,
+        command,
+        code,
+        signal,
+        stderr,
+        ms: Date.now() - started,
+        via: "channel",
+      });
     });
   }
 

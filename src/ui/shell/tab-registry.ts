@@ -71,12 +71,16 @@ export interface TabTypeDef {
   noHostMessageKey?: string;
   persistent?: boolean;
   singleton?: boolean;
+  /** Reopening a tab for this host delivers the new data to its existing view. */
+  reuseByHost?: boolean;
   session?: boolean;
   hostless?: boolean;
   restore?: (host: Host) => boolean;
   activityTypes?: string[];
   standalone?: ComponentType<StandaloneViewProps>;
   standaloneViews?: string[];
+  /** `?view=` names that open the app on this tab in a browser. */
+  appViews?: string[];
   panelFrame?: boolean;
   /** False keeps this tab out of saved layouts and workspaces. */
   inLayouts?: boolean;
@@ -161,4 +165,9 @@ export function standaloneViewFor(view: string): TabTypeDef | undefined {
         def.standalone &&
         (def.id === view || def.standaloneViews?.includes(view)),
     );
+}
+
+/** The registered tab a `?view=` link opens in the app, if one claims it. */
+export function appViewFor(view: string): TabTypeDef | undefined {
+  return registry.list().find((def) => def.appViews?.includes(view));
 }

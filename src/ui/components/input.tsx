@@ -1,8 +1,10 @@
 import * as React from "react";
 
+import { useRowLabel } from "@/components/row-label";
 import { cn } from "@/lib/utils";
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  const rowLabel = useRowLabel(props);
   return (
     <input
       type={type}
@@ -14,6 +16,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         className,
       )}
       {...props}
+      aria-labelledby={rowLabel}
     />
   );
 }

@@ -50,7 +50,7 @@ import {
   disposePluginHandle,
   type PluginHandle,
 } from "./ctx.js";
-import { resolveRequirements } from "./service-registry.js";
+import { waitForRequirements } from "./service-registry.js";
 import { recordConflict } from "./conflicts.js";
 import { makeTreeReadable } from "./readable-tree.js";
 import { tablePrefix } from "@termix-ssh/plugin-sdk/db";
@@ -120,6 +120,8 @@ export interface PluginLoaderOptions {
   errorWindowMs?: number;
   /** Called when a plugin trips the error budget and is torn down. */
   onFailed?: (plugin: LoadedPlugin) => void;
+  /** True for a loaded plugin that is still due to start (boot queue). */
+  isStarting?: (pluginId: string) => boolean;
 }
 
 /**
@@ -499,7 +501,7 @@ export class PluginLoader {
     );
     await fs.promises.mkdir(staging, { recursive: true });
     try {
-      await tar.x({
+      await tar.extract({
         file,
         cwd: staging,
         strict: true,
@@ -739,7 +741,9 @@ export class PluginLoader {
   ): Promise<void> {
     const runner = await getPluginRunner();
     try {
-      const resolution = resolveRequirements(plugin.manifest);
+      const resolution = await waitForRequirements(plugin.manifest, (service) =>
+        this.providerStarting(plugin.id, service),
+      );
       if (!resolution.satisfied) {
         throw new Error(`Plugin ${plugin.id} ${resolution.errors.join("; ")}`);
       }
@@ -793,6 +797,24 @@ export class PluginLoader {
       plugin.handle = null;
       throw error instanceof Error ? error : new Error(plugin.lastError);
     }
+  }
+
+  /**
+   * True when another plugin that provides `service` is running, starting, or
+   * still waiting in the boot queue.
+   */
+  providerStarting(consumerId: string, service: string): boolean {
+    for (const other of this.plugins.values()) {
+      if (other.id === consumerId) continue;
+      const onItsWay =
+        other.state === "activating" ||
+        other.state === "active" ||
+        (other.state === "loaded" && !!this.options.isStarting?.(other.id));
+      if (!onItsWay) continue;
+      if (other.manifest.provides?.some((p) => p.service === service))
+        return true;
+    }
+    return false;
   }
 
   /** Marks a plugin failed from outside a call (its process kept crashing). */
@@ -1051,14 +1073,14 @@ export function isRealPathInside(root: string, target: string): boolean {
 
 /**
  * The first entry that would land outside the folder it is unpacked into,
- * or null. tar skips these on its own, but its stream keeps writing after
- * it rejects, so they are refused before anything is unpacked.
+ * or null. tar skips these on its own; they are refused before anything is
+ * unpacked so the whole archive fails.
  */
 export async function unsafeArchivePath(file: string): Promise<string | null> {
   let unsafe: string | null = null;
-  await tar.t({
+  await tar.list({
     file,
-    onReadEntry: (entry) => {
+    onEntry: (entry) => {
       const name = entry.path.replace(/\\/g, "/");
       if (
         !unsafe &&

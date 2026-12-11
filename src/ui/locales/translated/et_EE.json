@@ -146,6 +146,7 @@
     "loading": "Laadimine...",
     "host": "Host",
     "selectHost": "Valige host...",
+    "selectOption": "Valige üks võimalustest",
     "noHostConfigured": "Hosti pole konfigureeritud",
     "optional": "Valikuline",
     "connect": "Ühendu",
@@ -250,7 +251,13 @@
     "available": "Termix {{version}} on saadaval",
     "manualHint": "Laadi see vabastusleheküljelt alla ja paigalda see selle peale.",
     "ready": "Termix {{version}} on paigaldamiseks valmis",
-    "readyHint": "See paigaldatakse järgmisel Termixi taaskäivitamisel."
+    "readyHint": "See paigaldatakse järgmisel Termixi taaskäivitamisel.",
+    "downloading": "Laaditakse alla Termix {{version}}",
+    "downloadProgress": "Allalaadimise edenemine",
+    "downloadedOf": "{{done}} / {{total}}",
+    "speed": "{{speed}}/s",
+    "checkingDownload": "Kontrollitakse allalaadimist",
+    "downloadFailed": "Uuendust ei õnnestunud alla laadida"
   },
   "safeMode": {
     "title": "Turvarežiim",
@@ -1405,6 +1412,7 @@
         "onServer": "Sinu serveris"
       },
       "runsOnServerHint": "See plugin töötab ainult sinu serveris, seega on see töölauarakenduses väljas. See töötab seal ikkagi.",
+      "sortLabel": "Sorteeri {{value}} järgi",
       "sort": {
         "popular": "Kõige populaarsemad",
         "name": "Nimi",

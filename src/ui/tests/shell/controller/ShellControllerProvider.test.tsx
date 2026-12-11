@@ -88,6 +88,26 @@ describe("ShellControllerProvider", () => {
     expect(shell!.tabs.activeId).toBe("dashboard");
   });
 
+  it("delivers navigation data to the same page for a host", async () => {
+    registerTabType({ id: "tools", component: () => null, reuseByHost: true });
+    mount();
+    await waitFor(() => expect(shell).not.toBeNull());
+    const host = { id: "4", name: "web" } as never;
+    act(() => {
+      shell!.tabs.open(host, "tools");
+    });
+    const id = shell!.tabs.activeId;
+    act(() => {
+      shell!.tabs.open(host, "tools", undefined, {
+        data: { section: "files" },
+      });
+    });
+    expect(shell!.tabs.activeId).toBe(id);
+    expect(shell!.tabs.list.find((tab) => tab.id === id)?.data).toEqual({
+      section: "files",
+    });
+  });
+
   it("saves each host tab with the label it shows", async () => {
     registerTabType({ id: "shell-x", component: () => null, persistent: true });
     mount();
