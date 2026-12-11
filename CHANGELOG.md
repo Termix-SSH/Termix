@@ -6,6 +6,7 @@
 
 - Desktop app: a progress bar with percent, size and speed while an update you asked for downloads
 - Plugins can nest the hosts they create or update under another host you own, with the same checks as the host editor
+- A plugin's link can open the app on that plugin's tab, after a sign in when needed, instead of on a separate full-screen page
 
 ### Fixed
 

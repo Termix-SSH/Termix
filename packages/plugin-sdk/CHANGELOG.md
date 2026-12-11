@@ -7,6 +7,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 ### Added
 
 - `parentHostId` on `ctx.hosts.create` and `ctx.hosts.update` nests a host under another host the acting user owns. A parent takes the host out of its folder and `null` takes it out again. The host itself, one of its children or a host the user does not own is refused. `createMockCtx` makes the same checks. Termix 26.12.1
+- `appViews` on `registerTab`: `?view=` names that open the whole app in a browser instead of a full-screen page. After a sign in when needed, the app opens the tab with `data.viewLink` (`ViewLinkTabData`: the view and the link's other parameters) and drops the link from the address. The desktop app keeps showing `standalone`. Works from a frame. Termix 26.12.1, older versions ignore it
 
 ### Fixed
 
