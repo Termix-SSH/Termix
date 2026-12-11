@@ -64,6 +64,8 @@ export interface BulkImportInput {
 
 type SSHConfigHost = {
   name: string;
+  /** Further names from the same Host line; used to resolve ProxyJump. */
+  aliases?: string[];
   hostname?: string;
   user?: string;
   port?: number;
@@ -117,12 +119,18 @@ export function parseSSHConfig(content: string): SSHConfigHost[] {
 
     if (key === "host") {
       if (current && current.hostname) results.push(current);
-      // Skip wildcard patterns
-      if (value === "*" || value.includes("*") || value.includes("?")) {
-        current = null;
-      } else {
-        current = { name: value };
-      }
+      // Host takes a list of patterns. Skip wildcard and negated patterns; the
+      // first remaining alias names the host and the rest are kept as aliases
+      // so a ProxyJump can still refer to them.
+      const aliases = (match[2].match(/"[^"]*"|\S+/g) ?? [])
+        .map((alias) => alias.replace(/^"([^"]*)"$/, "$1"))
+        .filter((alias) => alias && !/[*?!]/.test(alias));
+      current =
+        aliases.length === 0
+          ? null
+          : aliases.length === 1
+            ? { name: aliases[0] }
+            : { name: aliases[0], aliases: aliases.slice(1) };
       continue;
     }
 
@@ -750,7 +758,7 @@ export async function runSshConfigImport(
   const aliasIndex = new Map<string, number>();
   const hostNameIndex = new Map<string, number>();
   parsed.forEach((h, idx) => {
-    for (const alias of h.name.split(/\s+/)) {
+    for (const alias of [h.name, ...(h.aliases ?? [])]) {
       if (alias && !aliasIndex.has(alias)) aliasIndex.set(alias, idx);
     }
     if (h.hostname && !hostNameIndex.has(h.hostname)) {
