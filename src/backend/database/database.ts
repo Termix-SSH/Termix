@@ -1379,6 +1379,7 @@ app.post(
 
               const hostData = {
                 userId: userId,
+                connectionType: host.connection_type || "ssh",
                 name: host.name,
                 ip: host.ip,
                 port: host.port,
@@ -1413,6 +1414,7 @@ app.post(
                 socks5Username: host.socks5_username,
                 socks5Password: host.socks5_password,
                 socks5ProxyChain: host.socks5_proxy_chain,
+                portKnockSequence: host.port_knock_sequence,
                 createdAt: host.created_at || new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
               };
