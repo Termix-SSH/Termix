@@ -1,6 +1,6 @@
 /** app.desktop: the server this desktop is linked to, for plugins. */
 
-import { getLinkedSession } from "@/lib/linked-server";
+import { getLinkedServerUrl } from "@/lib/linked-server";
 import { SYNC_CHANGED_EVENT } from "@/lib/sync-events";
 
 type RemoteServerSource = () => string | null | Promise<string | null>;
@@ -16,7 +16,7 @@ export function setRemoteServerUrlForTesting(
 
 export async function remoteServerUrl(): Promise<string | null> {
   if (testSource) return (await testSource()) ?? null;
-  return (await getLinkedSession())?.serverUrl ?? null;
+  return getLinkedServerUrl();
 }
 
 export function onRemoteServerChange(listener: () => void): () => void {

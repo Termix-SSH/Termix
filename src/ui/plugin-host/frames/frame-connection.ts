@@ -68,6 +68,8 @@ import {
   type RemoteFrameRequest,
 } from "./frame-remote-api";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
+import { resolveRemoteHostId } from "@/lib/remote-server-api";
+import { remoteServerUrl } from "../desktop";
 import {
   cachedCoreRead,
   copyCoreResponse,
@@ -575,6 +577,14 @@ async function handleCall(
       return remoteFrameRequest(pluginId, args[0] as RemoteFrameRequest);
     case "desktop.connectionOrigin":
       return resolveConnectionOrigin({});
+    // A guest page has no account on the linked server.
+    case "desktop.remoteServerUrl":
+      return isGuestRuntime() ? null : remoteServerUrl();
+    case "desktop.remoteHostId":
+      // A host read, gated like the frame's own host reads.
+      if (typeof args[0] !== "string") return null;
+      if (!hasCapability(pluginId, "hosts:read")) return null;
+      return isGuestRuntime() ? null : resolveRemoteHostId(args[0]);
     case "dataSlot.watch": {
       const owner = watchOwners.get(connection);
       if (!owner) return false;

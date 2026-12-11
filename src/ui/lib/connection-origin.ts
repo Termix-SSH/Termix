@@ -1,6 +1,6 @@
 import { isElectron } from "@/lib/electron";
 import { websocketAuthProtocols } from "@/lib/ws-auth";
-import { getLinkedSession } from "@/lib/linked-server";
+import { getLinkedServerUrl, getLinkedSession } from "@/lib/linked-server";
 
 export type ConnectionOrigin = "local" | "remote";
 
@@ -106,7 +106,13 @@ export async function buildOriginWsUrl({
     };
   }
 
-  const remote = await getRemoteConnectionTarget();
+  // Without the session only the address is needed, which a plugin frame
+  // gets from the shell; the session itself never reaches a frame.
+  const remote = includeJwt
+    ? await getRemoteConnectionTarget()
+    : await getLinkedServerUrl().then((serverUrl) =>
+        serverUrl ? { serverUrl, jwt: null } : null,
+      );
   if (!remote) return null;
 
   const wsProtocol = remote.serverUrl.startsWith("https://")

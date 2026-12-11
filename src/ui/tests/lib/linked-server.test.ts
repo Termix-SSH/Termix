@@ -6,7 +6,7 @@ const get = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/electron", () => ({ isElectron }));
 vi.mock("@/main-axios", () => ({ authApi: { get } }));
 
-const { getLinkedSession, notifySyncChanged } =
+const { getLinkedServerUrl, getLinkedSession, notifySyncChanged } =
   await import("@/lib/linked-server");
 
 beforeEach(() => {
@@ -38,6 +38,16 @@ describe("linked session", () => {
       serverUrl: "https://x",
       token: "t",
     });
+  });
+
+  it("gives the linked server's address from the session", async () => {
+    get.mockResolvedValue({
+      data: { serverUrl: "https://termix.example/", token: "t" },
+    });
+    await expect(getLinkedServerUrl()).resolves.toBe("https://termix.example");
+    get.mockResolvedValue({ data: { serverUrl: null, token: null } });
+    notifySyncChanged();
+    await expect(getLinkedServerUrl()).resolves.toBeNull();
   });
 
   it("is null on the web and when the backend cannot answer", async () => {

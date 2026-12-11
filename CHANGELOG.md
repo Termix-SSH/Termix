@@ -57,6 +57,7 @@
 - Importing an SSH config sets ProxyJump hosts from the same file as jump hosts
 - Full page views that plugins open from a button or menu show up instead of staying hidden
 - A plugin that fails to start no longer leaves its process running each time it is retried
+- Linked desktop app: remote desktop hosts set to connect from the server no longer stop at "Remote server required"
 
 ## 26.12.0
 

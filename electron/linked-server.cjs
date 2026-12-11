@@ -138,9 +138,11 @@ function applyLinkHeaders(url, headers) {
 // Authorization, so main sends this session as the jwt cookie instead of a
 // login cookie it remembers for that server (another account, or another
 // login of the same one): the token must belong to the session the request
-// names. Only POST <linked server, with its base path>/plugins/frame-tokens.
+// names. Only POST <linked server, with its base path>/plugins/frame-tokens
+// and the host id lookup, GET <linked server>/sync/v2/hosts/<sync id>.
 function ownLoginFor(method, url, headers) {
-  if (!linked || String(method).toUpperCase() !== "POST") return null;
+  const verb = String(method).toUpperCase();
+  if (!linked || (verb !== "POST" && verb !== "GET")) return null;
   if (!isLinkedOrigin(url)) return null;
   let pathname;
   let base;
@@ -150,7 +152,13 @@ function ownLoginFor(method, url, headers) {
   } catch {
     return null;
   }
-  if (pathname !== `${base}/plugins/frame-tokens`) return null;
+  const hostsPrefix = base + "/sync/v2/hosts/";
+  const own =
+    verb === "POST"
+      ? pathname === `${base}/plugins/frame-tokens`
+      : pathname.startsWith(hostsPrefix) &&
+        /^[^/]+$/.test(pathname.slice(hostsPrefix.length));
+  if (!own) return null;
   const key = Object.keys(headers || {}).find(
     (name) => name.toLowerCase() === "authorization",
   );
