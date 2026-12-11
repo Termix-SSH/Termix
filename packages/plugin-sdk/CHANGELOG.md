@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.13.1
+
+Plugin API 2.9.0. Needs Termix 26.11.2.
+
+### Fixed
+
+- Migration checks stay fast on very large SQL
+- `setval()` in a migration needs its sequence as a plain string or a plain `pg_get_serial_sequence` call, and `U&` names and strings are refused
+
 ## 2.13.0
 
 Plugin API 2.9.0. Needs Termix 26.11.2.

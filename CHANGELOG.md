@@ -20,7 +20,7 @@
 - Searching host defaults finds field labels inside contributed sections
 - Toolbar buttons pick up their host settings when the host list loads or changes
 - Opening a tool on an existing host page selects the requested section
-- Checking plugin migrations is faster on SQL with many comments
+- Checking plugin migrations is faster on large SQL and SQL with many comments
 - A feature that needs another feature's service no longer fails when both are turned on together or picked during first setup
 - Phone keyboards no longer start the username on the sign in, register and password reset screens with a capital letter
 - Desktop app linked to a server: a terminal that connects through the server reconnects when that connection drops, instead of going silent with no message
