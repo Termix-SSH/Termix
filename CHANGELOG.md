@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- The Homepage switch on Home stays fully visible on narrow screens
 - Features enabled together on SQLite can finish their setup without a database transaction error
 - When the server runs out of memory, a feature's process is stopped instead of the whole server
 - Features save their data on MySQL and MariaDB instead of failing after every write
@@ -18,7 +19,7 @@
 - Toolbar buttons pick up their host settings when the host list loads or changes
 - Opening a tool on an existing host page selects the requested section
 - Checking plugin migrations is faster on SQL with many comments
-- A feature that needs another feature's service no longer fails when both are turned on together
+- A feature that needs another feature's service no longer fails when both are turned on together or picked during first setup
 - Phone keyboards no longer start the username on the sign in, register and password reset screens with a capital letter
 - Desktop app linked to a server: a terminal that connects through the server reconnects when that connection drops, instead of going silent with no message
 - The memory total on the plugins page uses the container's real use when it has no memory limit, so the low memory warning no longer shows too early
@@ -51,7 +52,8 @@
 - Exporting and importing hosts keeps sub-hosts under their parent host
 - Importing an SSH config sets ProxyJump hosts from the same file as jump hosts
 - Full page views that plugins open from a button or menu show up instead of staying hidden
-- Desktop app: the window opens as soon as the built-in server is up and shows its loading screen while plugins start, instead of waiting for every plugin, which with many plugins always took the full 15 seconds
+- Desktop app opens its window as soon as the built-in server is up instead of waiting up to 15 seconds for every plugin
+- A plugin that fails to start no longer leaves its process running each time it is retried
 
 ## 26.12.0
 

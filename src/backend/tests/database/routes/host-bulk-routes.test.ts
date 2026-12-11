@@ -46,6 +46,24 @@ Host myserver
     ]);
   });
 
+  it("keeps one host for a Host line with several aliases and skips patterns", () => {
+    const config = `
+Host web web.internal !blocked *.example.com
+    HostName 10.0.0.5
+    User deploy
+    IdentityFile ~/.ssh/id_web
+`;
+    expect(parseSSHConfig(config)).toEqual([
+      {
+        name: "web",
+        aliases: ["web.internal"],
+        hostname: "10.0.0.5",
+        user: "deploy",
+        identityFile: "~/.ssh/id_web",
+      },
+    ]);
+  });
+
   it("parses multiple Host blocks", () => {
     const config = `
 Host web
@@ -103,6 +121,40 @@ Host bastion
     expect(result).toHaveLength(1);
     expect(result[0].identityFile).toBe("~/.ssh/id_rsa");
     expect(result[0].proxyJump).toBe("jumphost.example.com");
+  });
+
+  it("does not apply settings under a Match block to the previous Host", () => {
+    const config = `
+Host web
+    HostName example.org
+    User alice
+
+Match host web exec "true"
+    User root
+    Port 2222
+    ProxyJump bastion
+`;
+    expect(parseSSHConfig(config)).toEqual([
+      { name: "web", hostname: "example.org", user: "alice" },
+    ]);
+  });
+
+  it("starts reading Host blocks again after a Match block", () => {
+    const config = `
+Host a
+    HostName a.example.org
+
+Match all
+    User root
+
+Host b
+    HostName b.example.org
+    User bob
+`;
+    expect(parseSSHConfig(config)).toEqual([
+      { name: "a", hostname: "a.example.org" },
+      { name: "b", hostname: "b.example.org", user: "bob" },
+    ]);
   });
 
   it("skips Host blocks without a HostName", () => {

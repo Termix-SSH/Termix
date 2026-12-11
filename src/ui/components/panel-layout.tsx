@@ -236,7 +236,7 @@ export function PanelShell({
         )}
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
           {icon && <span className="shrink-0 text-accent-brand">{icon}</span>}
-          <span className="truncate text-base font-bold tracking-tight">
+          <span className="peer/title truncate text-base font-bold tracking-tight has-[>[data-slot=segmented]]:overflow-x-auto">
             {title}
           </span>
           {status && (
@@ -245,7 +245,7 @@ export function PanelShell({
                 orientation="vertical"
                 className="h-4 data-[orientation=vertical]:self-center"
               />
-              <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground peer-has-[>[data-slot=segmented]]/title:flex-1">
                 {status}
               </span>
             </>

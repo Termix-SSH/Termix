@@ -461,7 +461,12 @@ class PluginProcess {
         const why = explainStartError(this.id, (error as Error).message);
         this.startError = why;
         this.log("error", `did not start: ${why}`);
+        // A failed init or activate, or its timeout, leaves the process
+        // running; cleanup only lets go of it, so end it here or every retry
+        // leaves one more behind.
+        const child = this.child;
         await this.onExit(null, null, why);
+        child?.kill();
         return false;
       } finally {
         this.starting = null;
@@ -518,7 +523,11 @@ class PluginProcess {
     });
     this.child = child;
     child.onOutput((stream, line) => this.output(stream, line));
-    child.onExit((code, signal) => void this.onExit(code, signal));
+    // A process that failed to start exits after the next one may already be
+    // starting; only the current one's exit counts.
+    child.onExit((code, signal) => {
+      if (this.child === child) void this.onExit(code, signal);
+    });
 
     const { ctx, handle } = this.spec.makeContext();
     this.handle = handle;

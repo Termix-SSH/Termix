@@ -244,6 +244,27 @@ describe("PluginLoader dependency resolution", () => {
     expect(order.indexOf("beta")).toBeLessThan(order.indexOf("alpha"));
   });
 
+  it("counts a provider still in the boot queue as starting", async () => {
+    const bundled = tempRoot("termix-bundled-");
+    const user = tempRoot("termix-data-");
+    createFixturePlugin({ id: "alpha", root: bundled });
+    createFixturePlugin({ id: "beta", root: bundled });
+    setRoots(bundled, user);
+    const queued = new Set<string>();
+    const loader = new PluginLoader({ isStarting: (id) => queued.has(id) });
+    await loader.loadAll();
+    loader.get("beta")!.manifest.provides = [
+      { service: "beta.greet", version: "1.0.0", permission: "beta.use" },
+    ];
+
+    expect(loader.providerStarting("alpha", "beta.greet")).toBe(false);
+    queued.add("beta");
+    expect(loader.providerStarting("alpha", "beta.greet")).toBe(true);
+    expect(loader.providerStarting("beta", "beta.greet")).toBe(false);
+    loader.get("beta")!.state = "stopped";
+    expect(loader.providerStarting("alpha", "beta.greet")).toBe(false);
+  });
+
   it("blocks a plugin whose hard dependency is not installed", async () => {
     const loader = await loadAll([
       {

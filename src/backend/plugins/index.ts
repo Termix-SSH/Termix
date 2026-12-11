@@ -55,6 +55,7 @@ export function getPluginRuntime(): { loader: PluginLoader } {
   if (!loader) {
     loader = new PluginLoader({
       onFailed: (plugin) => void handlePluginFailed(plugin),
+      isStarting: pluginStarting,
     });
     // The 503-while-disabled answer comes from here rather than from the
     // router being torn down, so a request that arrives mid-disable gets a

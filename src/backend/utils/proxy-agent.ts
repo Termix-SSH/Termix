@@ -36,13 +36,24 @@ export function getEnvProxyUrl(targetUrl?: string): string | null {
 
   if (targetUrl) {
     const noProxy = process.env.no_proxy || process.env.NO_PROXY || "";
-    const hostname = new URL(targetUrl).hostname.toLowerCase();
+    const target = new URL(targetUrl);
+    // URL keeps the brackets around an IPv6 address.
+    const hostname = target.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    const port = target.port || (target.protocol === "https:" ? "443" : "80");
 
     for (const entry of noProxy.split(",")) {
       const trimmed = entry.trim().toLowerCase();
       if (!trimmed) continue;
+      if (trimmed === "*") return null;
 
-      const normalized = trimmed.replace(/^\*\./, "").replace(/^\./, "");
+      // A bare IPv6 address has several colons, so none of them is a port.
+      const [, host = trimmed, entryPort] =
+        trimmed.match(/^\[(.+)\](?::(\d+))?$/) ??
+        trimmed.match(/^([^:]+):(\d+)$/) ??
+        [];
+      if (entryPort && entryPort !== port) continue;
+
+      const normalized = host.replace(/^\*\./, "").replace(/^\./, "");
 
       if (hostname === normalized || hostname.endsWith(`.${normalized}`)) {
         return null;
