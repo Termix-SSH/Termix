@@ -60,6 +60,12 @@
 - A plugin that fails to start no longer leaves its process running each time it is retried
 - Linked desktop app: remote desktop hosts set to connect from the server no longer stop at "Remote server required"
 
+- Database imports keep the host connection type and port knocking sequence
+- An SSH config Host line with several aliases imports once under its first concrete name
+- SSH config Match blocks no longer change the settings of the previous host
+- Desktop proxy bypass rules honor wildcard, port and IPv6 entries in NO_PROXY
+- Renaming or deleting a host folder treats percent and underscore in its name literally
+
 ## 26.12.0
 
 ### Added
