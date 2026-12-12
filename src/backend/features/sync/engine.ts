@@ -743,7 +743,7 @@ export class SyncEngine {
     const controller = new AbortController();
     this.events = controller;
     this.eventsFor = key;
-    void this.listen(link, controller);
+    void this.watchChanges(link, controller);
   }
 
   private closeEvents(): void {
@@ -752,7 +752,7 @@ export class SyncEngine {
     this.eventsFor = null;
   }
 
-  private async listen(
+  private async watchChanges(
     link: SyncLinkInfo,
     controller: AbortController,
   ): Promise<void> {

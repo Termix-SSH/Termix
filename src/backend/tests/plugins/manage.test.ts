@@ -1497,13 +1497,13 @@ describe("plugins made for plugin API 1", () => {
       // A copy the desktop once took from its server, signed by the
       // official key.
       createFixturePlugin({
-        id: "sync",
+        id: "fixture-sync",
         root: path.join(data, "plugins"),
         capabilities: syncCaps,
         manifestOverrides: legacy,
       });
-      db.rows.set("sync", {
-        id: "sync",
+      db.rows.set("fixture-sync", {
+        id: "fixture-sync",
         name: "Sync",
         version: "1.0.0",
         tier: "official",
@@ -1516,12 +1516,12 @@ describe("plugins made for plugin API 1", () => {
         manifestJson: "{}",
       });
       registry.index.plugins = [
-        registryEntry("sync", [
+        registryEntry("fixture-sync", [
           { version: "1.1.0", capabilities: [...syncCaps, "notify:send"] },
         ]),
       ];
       registry.download.mockImplementation(() =>
-        stageArtifact("sync", {
+        stageArtifact("fixture-sync", {
           version: "1.1.0",
           capabilities: [...syncCaps, "notify:send"],
         }),
@@ -1533,11 +1533,11 @@ describe("plugins made for plugin API 1", () => {
       desktopLink.linked = true;
       stuckSync();
       const loader = await boot();
-      loader.get("sync")!.signedTier = "official";
-      expect(loader.get("sync")?.state).toBe("blocked");
+      loader.get("fixture-sync")!.signedTier = "official";
+      expect(loader.get("fixture-sync")?.state).toBe("blocked");
 
-      expect(await manage.updateStuckSyncProvider()).toEqual(["sync"]);
-      expect(loader.get("sync")).toMatchObject({
+      expect(await manage.updateStuckSyncProvider()).toEqual(["fixture-sync"]);
+      expect(loader.get("fixture-sync")).toMatchObject({
         state: "active",
         manifest: { version: "1.1.0" },
       });
@@ -1547,7 +1547,7 @@ describe("plugins made for plugin API 1", () => {
       process.env.ELECTRON_EMBEDDED = "true";
       stuckSync();
       const loader = await boot();
-      loader.get("sync")!.signedTier = "official";
+      loader.get("fixture-sync")!.signedTier = "official";
 
       expect(await manage.updateStuckSyncProvider()).toEqual([]);
       expect(registry.download).not.toHaveBeenCalled();

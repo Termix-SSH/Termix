@@ -22,6 +22,9 @@ describe("backend listeners", () => {
     );
     expect(calls.length).toBeGreaterThan(0);
     for (const call of calls) {
+      // The sync feed subscribes an existing response to change events.
+      if (call.line === "remove = await host.feed.listen(userId, res);")
+        continue;
       // Remote desktop opens wider only for an external guacd, tunnels bind what the user set.
       if (/listen-host-ok: \S/.test(call.before)) {
         expect(call.file).toMatch(/features[\\/](remote-desktop|tunnels)[\\/]/);
