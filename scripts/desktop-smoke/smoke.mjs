@@ -205,7 +205,7 @@ const ready = await check("local-account", async () => {
 });
 if (ready) {
   await check("bundled-plugins", async () => {
-    const states = await page.evaluate(async () => {
+    let states = await page.evaluate(async () => {
       async function call(route, body) {
         const jwt = localStorage.getItem("jwt");
         const response = await fetch(
@@ -236,6 +236,30 @@ if (ready) {
       fs.readFileSync("docker/bundled-plugins.json"),
     ).plugins.filter((p) => p.tier !== "full");
     assert(expected.length);
+    // Plugins still starting on a slow runner are not failures yet.
+    const settled = () =>
+      expected.every(
+        (plugin) =>
+          !["loaded", "activating"].includes(
+            states.find((p) => p.id === plugin.id)?.state,
+          ),
+      );
+    await until(async () => {
+      if (settled()) return true;
+      states = await page.evaluate(async () => {
+        const jwt = localStorage.getItem("jwt");
+        const response = await fetch(
+          "http://localhost:" + window.electronAPI.backendPort + "/plugins",
+          {
+            credentials: "include",
+            headers: jwt ? { Authorization: "Bearer " + jwt } : {},
+          },
+        );
+        if (!response.ok) return [];
+        return (await response.json()).filter((p) => p.source === "bundled");
+      });
+      return settled();
+    }, 60000).catch(() => {});
     for (const plugin of expected)
       assert.equal(
         states.find((p) => p.id === plugin.id)?.state,
@@ -353,24 +377,33 @@ if (ready) {
       const frames = await page
         .locator("iframe[data-plugin-frame]:visible")
         .evaluateAll((nodes) => nodes.map((n) => n.src));
-      const targets = await fetch(address + "/json/list").then((r) => r.json());
       for (const url of frames) {
-        const target = targets.find(
-          (t) => t.type === "iframe" && t.url === url,
-        );
-        const state = target
-          ? await frameContents(target)
-          : await page
-              .frames()
-              .find((f) => f.url() === url)
-              ?.evaluate(() => ({
-                desktop: window.IS_ELECTRON,
-                content:
-                  !!document.body.innerText.trim() ||
-                  !!document.body.querySelector(
-                    "button,input,canvas,svg,img,[role]",
-                  ),
-              }));
+        // Slow runners can take a few seconds to paint a frame.
+        let state;
+        await until(async () => {
+          const targets = await fetch(address + "/json/list").then((r) =>
+            r.json(),
+          );
+          const target = targets.find(
+            (t) => t.type === "iframe" && t.url === url,
+          );
+          state = await (
+            target
+              ? frameContents(target)
+              : page
+                  .frames()
+                  .find((f) => f.url() === url)
+                  ?.evaluate(() => ({
+                    desktop: window.IS_ELECTRON,
+                    content:
+                      !!document.body.innerText.trim() ||
+                      !!document.body.querySelector(
+                        "button,input,canvas,svg,img,[role]",
+                      ),
+                  }))
+          ).catch(() => undefined);
+          return state?.desktop === true && state.content;
+        }, 15000).catch(() => {});
         assert(
           state?.desktop === true && state.content,
           "Blank frame or missing desktop flag: " + new URL(url).pathname,
