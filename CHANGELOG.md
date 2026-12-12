@@ -15,6 +15,7 @@
 - Files open directly in the app: browse, edit and move files on SSH, FTP, WebDAV and SMB hosts. Saved bookmarks, recent files and transfer history are kept
 - Remote desktop opens directly in the app: RDP, VNC and Telnet with clipboard, audio, drives and resize. Saved connections, recording settings and guest links are kept
 - Docker opens directly in the app: containers, images, volumes, networks, stacks, logs, stats and a container shell. Host settings and dashboard cards are kept
+- SSH tunnels, desktop forwarding and X11 apps are available on every install. Saved tunnels and presets are kept
 - Snippets are available on every install, including saved commands, notes and secrets
 - A plugin package that uses the id of a feature built into Termix is ignored, and its saved data is kept
 - Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work
@@ -22,6 +23,7 @@
 
 ### Removed
 
+- Tunnel gateways. Owners see a notice on the Tunnels page
 - The terminal toolbar and its Files, Docker, Stats and Tunnels panels. Image upload and tmux detach are in the terminal menu
 - The Community layouts and themes setting. Layouts and themes from other authors always stay in their sandbox
 - RustDesk and Moonlight connections. Hosts that had one keep their other connections and show a note instead

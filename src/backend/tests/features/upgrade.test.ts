@@ -64,6 +64,32 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "0e783ebbc1a2e82f6a3d8a60be32a2b83b5fb2039ae781c7d60a2967a29d4ae8",
     },
   },
+  tunnels: {
+    sqlite: {
+      "0001_adopt_c2s_tunnel_presets":
+        "6a89d2f838d2ea0ee7efd93c79126e58216c8eda644203e6684dafa1b3ab35eb",
+      "0002_update":
+        "d4191ce8d62867341407ee8683cfddc5ac7bc69dfc2d74a2284bf3a8adfa6ea5",
+      "0003_scan_guests":
+        "7bd1e0ed802bb5ac6eb23c73c63c0f2b0211036461b5054c5cd56adf95d152a3",
+    },
+    mysql: {
+      "0001_adopt_c2s_tunnel_presets":
+        "6a0cf9a5a8bb69c2bc4df608bb64d56acd3a00cd1866f844fde959470ed1d3e7",
+      "0002_update":
+        "3173fb791438172a73e7ad67b0b9db3cfebeade976672125cb67da134d385203",
+      "0003_scan_guests":
+        "0ee4243f82d9e55e7c6346436dfeab5ee1cb8ed66e67d71fa11f60a5e23e08a9",
+    },
+    postgres: {
+      "0001_adopt_c2s_tunnel_presets":
+        "081082b508308897bd8c6fdc6f18dac1d3d8b636425aa4419633b7d63e4f974f",
+      "0002_update":
+        "1b3b8aee7879973085acc57966de972bfb3144c89f8bf93c7c291d052548783d",
+      "0003_scan_guests":
+        "facef9707ee17c961b862a8836ed98896559ffb4d604ca77ba87ce0c908d8c34",
+    },
+  },
   snippets: {
     sqlite: {
       "0001_adopt_snippets_tables":

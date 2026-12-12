@@ -5196,6 +5196,263 @@
         "copied": "הועתק",
         "maxItems": "מספר קטעי קוד להצגה"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "הוסף מנהרה",
+        "autoStartDesc": "חבר מנהרה זו באופן אוטומטי בעת טעינת המארח",
+        "autoStartLabel": "הפעלה אוטומטית",
+        "connectBtn": "חבר",
+        "disconnectBtn": "נתק",
+        "endpointHost": "מארח קצה",
+        "endpointHostPlaceholder": "אותו מארח, מארח SSH, או מארח/כתובת IP נגישה",
+        "endpointPort": "פורט קצה",
+        "failedToConnectTunnel": "החיבור נכשל",
+        "failedToDisconnectTunnel": "ניתוק החיבור נכשל",
+        "maxRetries": "מקסימום ניסיונות חוזרים",
+        "noTunnelsConfigured": "לא הוגדרו מנהרות.",
+        "retryIntervalS": "מרווח ניסיון חוזר (שניות)",
+        "serverTunnelsSection": "מנהרות שרת",
+        "sourcePort": "פורט מקור",
+        "tabTunnels": "מנהרות",
+        "tunnelConnecting": "מנהרה מתחברת...",
+        "tunnelDisconnected": "מנהרה מנותקת",
+        "tunnelLabel": "מנהרה {{number}}",
+        "tunnelModeDynamicDesc": "צור פרוקסי SOCKS5 על פורט מקומי להעברה דינמית של פורטים.",
+        "tunnelModeLocalDesc": "העבר פורט מקומי לפורט בשרת הרחוק (או למארח הנגיש ממנו).",
+        "tunnelModeRemoteDesc": "העבר פורט בשרת הרחוק חזרה לפורט מקומי במחשב שלך.",
+        "tunnelRequirementsText": "שרת ה-SSH צריך AllowTcpForwarding yes בקובץ /etc/ssh/sshd_config. מנהרות רחוקות הקשורות לכתובת שאינה localhost דורשות גם GatewayPorts yes.",
+        "tunnelType": "סוג מנהרה",
+        "bindHost": "מארח קשירה",
+        "docsLink": "צפה בתיעוד",
+        "hostNotFound": "המארח לא נמצא",
+        "loadingHost": "טוען מארח...",
+        "tunnelsMoved": "הוסף וערוך מנהרות של מארח זה בלשונית מנהרות.",
+        "enableTunneling": "אפשר מנהרות",
+        "enableTunnelingDesc": "אפשר פונקציונליות מנהרות SSH למארח זה",
+        "tunnelSettings": "הגדרות מנהרה"
+      },
+      "nav": {
+        "portForwarding": "העברת פורטים",
+        "tunnels": "מנהרות"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (האזנה מקומית)",
+        "localTargetHost": "127.0.0.1 (יעד במחשב זה)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (האזנה בקצה)",
+        "remoteTargetHost": "127.0.0.1 (יעד מהקצה)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (מאזין SOCKS)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "מנהל תעלה מקומית של לקוח אחד מוגדר על שולחן העבודה הזה.",
+        "c2sCurrentLocalConfig_two": "שני מנהלי תעלה מקומיים של לקוח מוגדרים על שולחן העבודה הזה.",
+        "c2sCurrentLocalConfig_other": "{{count}} מנהלי תעלה מקומיים של לקוח מוגדרים על שולחן העבודה הזה.",
+        "c2sLoadPreset": "טען",
+        "c2sNoPresetSelected": "לא נבחרה הגדרה מראש",
+        "c2sNoPresets": "לא נשמרו הגדרות מראש",
+        "c2sPresetDeleted": "הגדרת מנהרת לקוח נמחקה",
+        "c2sPresetLoadError": "טעינת הגדרות מנהרת לקוח נכשלה",
+        "c2sPresetLoaded": "הגדרת מנהרת לקוח נטענה מקומית",
+        "c2sPresetName": "שם הגדרה מראש",
+        "c2sPresetNamePlaceholder": "שם הגדרת לקוח",
+        "c2sPresetRenamed": "הגדרת מנהרת לקוח שונה שמה",
+        "c2sPresetSaved": "הגדרת מנהרת לקוח נשמרה",
+        "c2sPresetSyncNote": "הגדרות מראש הן תצלומים מפורשים; טעינה אחת מחליפה את רשימת מנהרות הלקוח המקומית של לקוח שולחן העבודה הזה.",
+        "c2sPresetToLoad": "הגדרה מראש לטעינה",
+        "c2sTunnelPresets": "הגדרות מראש למנהרות לקוח",
+        "c2sTunnelPresetsUnavailable": "הגדרות מראש למנהרות לקוח זמינות רק בלקוח שולחן העבודה.",
+        "c2sPresetRenameError": "שינוי שם ההגדרה נכשל",
+        "c2sPresetDeleteError": "מחיקת ההגדרה נכשלה",
+        "c2sPresetDeleteConfirm": "למחוק את ההגדרה {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "הכל",
+        "filterStopped": "מופסק",
+        "shownCount": "{{shown}} מתוך {{total}}",
+        "attempt": "ניסיון {{current}} מתוך {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} דרך {{endpoint}}",
+        "autoNameClientLocal": "מקומי {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → מקומי {{localPort}}",
+        "autoStart": "הפעלה אוטומטית",
+        "cancel": "ביטול",
+        "canceling": "מבטל...",
+        "clientAutoStartDesc": "מתחיל כאשר לקוח שולחן העבודה נפתח ונשאר מחובר.",
+        "clientManualStartDesc": "השתמש בהפעלה והשהיה בשורה זו. Termix לא יפתח אותו באופן אוטומטי.",
+        "clientRemoteServerNote": "הפניה מרוחקת עשויה לדרוש AllowTcpForwarding ו-GatewayPorts בשרת SSH של הקצה. הפורט המרוחק נסגר כאשר שולחן העבודה הזה מתנתק.",
+        "clientTunnelStarted": "מנהרת לקוח הופעלה",
+        "clientTunnelStopped": "מנהרת לקוח הופסקה",
+        "tunnelStarted": "המנהרה הופעלה",
+        "tunnelStopped": "המנהרה הופסקה",
+        "clientTunnels": "מנהרות לקוח",
+        "connected": "מחובר",
+        "connecting": "מתחבר...",
+        "createFirstTunnelMessage": "טרם יצרת מנהרות SSH. הגדר חיבורי מנהרה במנהל המארחים כדי להתחיל.",
+        "currentHostPort": "פורט מארח נוכחי",
+        "destination": "יעד",
+        "destinationAddress": "כתובת יעד",
+        "destinationPort": "פורט יעד",
+        "disconnected": "מנותק",
+        "duplicateAutoStartBind": "רק מנהרת לקוח אחת עם הפעלה אוטומטית יכולה להשתמש ב-{{bind}}.",
+        "endpointPort": "פורט קצה",
+        "endpointSshHost": "מארח SSH של קצה",
+        "endpointSshHostPlaceholder": "בחר מארח מוגדר",
+        "endpointSshHostRequired": "בחר מארח SSH של קצה עבור כל מנהרת לקוח.",
+        "error": "שגיאה",
+        "forwardDescriptionClientDynamic": "SOCKS על פורט מקומי {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "מקומי {{sourcePort}} → מרוחק {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "מרוחק {{sourcePort}} → מקומי {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS על מארח נוכחי {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "מארח נוכחי {{sourcePort}} → קצה {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "קצה {{endpointPort}} → מארח נוכחי {{sourcePort}}.",
+        "host": "מארח",
+        "intermediateHost": "מארח ביניים",
+        "invalidBindIp": "כתובת IP מקומית חייבת להיות כתובת IPv4 תקינה.",
+        "invalidEndpointPort": "פורט קצה חייב להיות בין 1 ל-65535.",
+        "invalidLocalPort": "פורט מקומי חייב להיות בין 1 ל-65535.",
+        "invalidLocalTargetIp": "כתובת IP יעד מקומית חייבת להיות כתובת IPv4 תקינה.",
+        "invalidLocalTargetPort": "פורט יעד מקומי חייב להיות בין 1 ל-65535.",
+        "invalidRemoteAddress": "נדרשת כתובת מרוחקת.",
+        "invalidRemotePort": "פורט מרוחק חייב להיות בין 1 ל-65535.",
+        "lastError": "שגיאה אחרונה",
+        "lastStarted": "הופעל לאחרונה",
+        "lastTested": "נבדק לאחרונה",
+        "localAddress": "כתובת מקומית",
+        "localPort": "פורט מקומי",
+        "localSaveError": "השמירת מנהרות לקוח מקומיות נכשלה",
+        "localSaved": "מנהרות לקוח נשמרו",
+        "manualControlError": "עדכון מצב המנהרה נכשל.",
+        "maxRetries": "מקסימום ניסיונות חוזרים",
+        "mode": "מצב",
+        "nextRetryIn": "ניסיון חוזר בעוד {{seconds}} שניות",
+        "noClientTunnels": "לא מוגדרות מנהרות לקוח על שולחן העבודה הזה.",
+        "noSshTunnels": "אין מנהרות SSH",
+        "port": "פורט",
+        "remoteBindAddress": "כתובת קשירה מרוחקת",
+        "remoteHost": "מארח מרוחק",
+        "remotePort": "פורט מרוחק",
+        "retryInterval": "מרווח ניסיון חוזר (שניות)",
+        "route": "מסלול:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS דרך {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} דרך {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} על {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "בדיקה",
+        "tunnelName": "שם מנהרה",
+        "tunnelTestFailed": "בדיקת המנהרה נכשלה",
+        "tunnelTestSucceeded": "בדיקת המנהרה הצליחה",
+        "type": "סוג מנהרה",
+        "typeDynamic": "דינמית (-D)",
+        "typeLocal": "מקומית (-L)",
+        "typeRemote": "מרוחקת (-R)",
+        "working": "עובד...",
+        "activeCount": "{{connected}}/{{total}} פעילים",
+        "listensOn": "מקושר ל-localhost:{{port}}",
+        "socksProxy": "פרוקסי SOCKS5",
+        "waiting": "ממתין",
+        "remoteSessionExpired": "פג תוקף של הפעלת סנכרון מרוחק. חבר מחדש את הסנכרון המרוחק ונסה שוב.",
+        "activeTunnels": "מנהרות פעילות",
+        "start": "הפעל",
+        "stop": "עצור",
+        "authTitle": "אימות מנהרה",
+        "authRetry": "הקוד הקודם לא התקבל. הזן קוד חדש.",
+        "authAnswer": "תגובת אימות",
+        "authContinue": "המשך",
+        "search": "חיפוש מנהרות",
+        "noMatches": "אין מנהרות התואמות את החיפוש שלך",
+        "sshTunnels": "מנהרות SSH",
+        "edit": "עריכה",
+        "editTitle": "עריכת מנהרה ב-{{name}}",
+        "saved": "המנהרות נשמרו",
+        "saveFailed": "לא ניתן לשמור את המנהרות",
+        "addToHost": "הוסף מנהרה למארח",
+        "addTitle": "מנהרה חדשה ב-{{name}}",
+        "deleteTitle": "למחוק מנהרה זו?",
+        "deleteHint": "היא תעצור ותוסר מהמארח.",
+        "addTunnel": "הוסף מנהרה",
+        "listPort": "פורט",
+        "listMode": "מצב",
+        "listHost": "מארח",
+        "listDestination": "יעד",
+        "listStatus": "סטטוס",
+        "pickHost": "בחר מארח"
+      },
+      "permissions": {
+        "use": {
+          "title": "שימוש במנהרות",
+          "description": "הפעל, עצור ועקוב אחר מנהרות SSH, ושמור הגדרות ברירת מחדל של מנהרות לקוח."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "אפשר מנהרות",
+            "description": "הגדר מנהרות SSH דרך מארח זה."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "שרת X לתוכניות X11",
+            "description": "המיקום שבו מופיעים חלונות של תוכניות שהופעלו מאפליקציות X11, כמו localhost:0. שרת Termix מתחבר אליו, ולכן זה בעיקר עבור אפליקציית שולחן העבודה עם VcXsrv, XQuartz או Xwayland במחשב הזה. השאר ריק כדי לכבות אפליקציות X11.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "מחק"
+      },
+      "plugin": {
+        "name": "מנהרות",
+        "description": "העברת פורטים דרך SSH שמחברת מחדש באופן אוטומטי, בנוסף למנהרות לקוח מהאפליקציה לשולחן העבודה."
+      },
+      "operations": {
+        "list": {
+          "title": "רשימת מנהרות"
+        },
+        "down": {
+          "title": "מנהרות כבויות"
+        },
+        "connect": {
+          "title": "חיבור מנהרה"
+        },
+        "disconnect": {
+          "title": "ניתוק מנהרה"
+        },
+        "name": "מנהרה",
+        "tunnel": {
+          "title": "מנהרות",
+          "reason": "שגיאה אחרונה"
+        },
+        "events": {
+          "down": "המנהרה כבויה",
+          "up": "המנהרה חזרה לפעולה"
+        }
+      },
+      "hostTile": {
+        "title": "מנהרות",
+        "empty": "אין מנהרות שמורות במארח זה."
+      },
+      "x11": {
+        "title": "אפליקציות X11",
+        "loading": "טוען...",
+        "loadFailed": "לא ניתן לטעון תוכניות X11.",
+        "startFailed": "לא ניתן להפעיל את התוכנית.",
+        "stopFailed": "לא ניתן לעצור את התוכנית.",
+        "notConfigured": "לא הוגדר שרת X",
+        "host": "מארח",
+        "pickHost": "בחר מארח",
+        "commandPlaceholder": "תוכנה, כמו xclock או virt-manager",
+        "start": "הפעל",
+        "stop": "עצור",
+        "remove": "הסר",
+        "hint": "התוכנה מופעלת על המארח דרך SSH עם העברת X11, וחלונותיה נפתחים בשרת ה-X שלך. סגירת החלון האחרון שלה מסתיימת.",
+        "empty": "לא הופעלו תוכנות עדיין",
+        "programs": "תוכנות",
+        "running": "פעיל",
+        "exited": "יצא ({{code}})"
+      }
     }
   }
 }

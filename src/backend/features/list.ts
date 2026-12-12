@@ -20,6 +20,9 @@ import { migrations as totpMigrations } from "./totp/migrations.js";
 import { manifest as webauthn } from "./webauthn/manifest.js";
 import { migrations as webauthnMigrations } from "./webauthn/migrations.js";
 
+import { manifest as tunnels } from "./tunnels/manifest.js";
+import { migrations as tunnelsMigrations } from "./tunnels/migrations.js";
+
 export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
     manifest: docker,
@@ -52,6 +55,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: totp,
     migrations: totpMigrations,
     load: () => import("./totp/index.js"),
+  },
+  {
+    manifest: tunnels,
+    migrations: tunnelsMigrations,
+    load: () => import("./tunnels/index.js"),
   },
   {
     manifest: webauthn,

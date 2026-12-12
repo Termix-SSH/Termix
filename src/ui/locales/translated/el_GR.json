@@ -5084,6 +5084,263 @@
         "copied": "Αντιγράφηκε",
         "maxItems": "Αποσπάσματα προς εμφάνιση"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Προσθήκη Σήραγγας",
+        "autoStartDesc": "Σύνδεση αυτής της σήραγγας αυτόματα όταν φορτώνεται ο υπολογιστής",
+        "autoStartLabel": "Αυτόματη εκκίνηση",
+        "connectBtn": "Σύνδεση",
+        "disconnectBtn": "Αποσύνδεση",
+        "endpointHost": "Υπολογιστής Προορισμού",
+        "endpointHostPlaceholder": "Ίδιος υπολογιστής, SSH υπολογιστής ή προσβάσιμος υπολογιστής/IP",
+        "endpointPort": "Θύρα Προορισμού",
+        "failedToConnectTunnel": "Αποτυχία σύνδεσης",
+        "failedToDisconnectTunnel": "Αποτυχία αποσύνδεσης",
+        "maxRetries": "Μέγιστες Επαναπροσπάθειες",
+        "noTunnelsConfigured": "Δεν έχουν οριστεί σήραγγες.",
+        "retryIntervalS": "Διάστημα Επαναπροσπάθειας (δλ)",
+        "serverTunnelsSection": "Σήραγγες Διακομιστή",
+        "sourcePort": "Θύρα Πηγής",
+        "tabTunnels": "Σήραγγες",
+        "tunnelConnecting": "Σύνδεση σήραγγας...",
+        "tunnelDisconnected": "Η σήραγγα αποσυνδέθηκε",
+        "tunnelLabel": "Σήραγγα {{number}}",
+        "tunnelModeDynamicDesc": "Δημιουργία SOCKS5 proxy σε τοπική θύρα για δυναμική προώθηση θυρών.",
+        "tunnelModeLocalDesc": "Προώθηση τοπικής θύρας σε θύρα στον απομακρυσμένο διακομιστή (ή σε υπολογιστή προσβάσιμο από αυτόν).",
+        "tunnelModeRemoteDesc": "Προώθηση θύρας στον απομακρυσμένο διακομιστή πίσω σε τοπική θύρα στον υπολογιστή σας.",
+        "tunnelRequirementsText": "Ο διακομιστής SSH χρειάζεται AllowTcpForwarding yes στο /etc/ssh/sshd_config. Οι απομακρυσμένες σήραγγες που ακούν σε διεύθυνση διαφορετική από το localhost χρειάζονται επίσης GatewayPorts yes.",
+        "tunnelType": "Τύπος Σήραγγας",
+        "bindHost": "Υπολογιστής Δέσμευσης",
+        "docsLink": "Προβολή τεκμηρίωσης",
+        "hostNotFound": "Ο υπολογιστής δεν βρέθηκε",
+        "loadingHost": "Φόρτωση υπολογιστή...",
+        "tunnelsMoved": "Προσθέστε και επεξεργαστείτε τους σήραγγες αυτού του host στην καρτέλα Σήραγγες.",
+        "enableTunneling": "Ενεργοποίηση Σήραγγων",
+        "enableTunnelingDesc": "Ενεργοποίηση λειτουργίας SSH σήραγγας για αυτόν τον υπολογιστή",
+        "tunnelSettings": "Ρυθμίσεις Σήραγγας"
+      },
+      "nav": {
+        "portForwarding": "Προώθηση",
+        "tunnels": "Σήραγγες"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (τοπική ακρόαση)",
+        "localTargetHost": "127.0.0.1 (στόχος σε αυτόν τον υπολογιστή)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (ακρόαση στο προορισμό)",
+        "remoteTargetHost": "127.0.0.1 (στόχος από το προορισμό)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (ακροατής SOCKS)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} τοπικός σήραγγα πελάτη διαμορφωμένη σε αυτόν τον υπολογιστή.",
+        "c2sCurrentLocalConfig_other": "{{count}} τοπικές σήραγγες πελάτη διαμορφωμένες σε αυτόν τον υπολογιστή.",
+        "c2sLoadPreset": "Φόρτωση",
+        "c2sNoPresetSelected": "Δεν έχει επιλεγεί προκαθορισμένο",
+        "c2sNoPresets": "Δεν έχουν αποθηκευτεί προκαθορισμένα",
+        "c2sPresetDeleted": "Το προκαθορισμένο σήραγγας πελάτη διαγράφηκε",
+        "c2sPresetLoadError": "Αποτυχία φόρτωσης προκαθορισμένων σήραγγων πελάτη",
+        "c2sPresetLoaded": "Το προκαθορισμένο σήραγγας πελάτη φορτώθηκε τοπικά",
+        "c2sPresetName": "Όνομα Προκαθορισμένου",
+        "c2sPresetNamePlaceholder": "Όνομα προκαθορισμένου πελάτη",
+        "c2sPresetRenamed": "Το προκαθορισμένο σήραγγας πελάτη μετονομάστηκε",
+        "c2sPresetSaved": "Το προκαθορισμένο σήραγγας πελάτη αποθηκεύτηκε",
+        "c2sPresetSyncNote": "Τα προκαθορισμένα είναι ρητές στιγμιότυπα· η φόρτωση ενός αντικαθιστά τη τοπική λίστα σήραγγων πελάτη αυτού του υπολογιστή.",
+        "c2sPresetToLoad": "Προκαθορισμένο για Φόρτωση",
+        "c2sTunnelPresets": "Προκαθορισμένα Σήραγγων Πελάτη",
+        "c2sTunnelPresetsUnavailable": "Τα προκαθορισμένα σήραγγων πελάτη είναι διαθέσιμα μόνο στον πελάτη επιφάνειας εργασίας.",
+        "c2sPresetRenameError": "Αποτυχία μετονομασίας του προκαθορισμένου",
+        "c2sPresetDeleteError": "Αποτυχία διαγραφής του προκαθορισμένου",
+        "c2sPresetDeleteConfirm": "Διαγραφή του προκαθορισμένου {{name}};"
+      },
+      "tunnels": {
+        "filterAll": "Όλα",
+        "filterStopped": "Σταματημένα",
+        "shownCount": "{{shown}} από {{total}}",
+        "attempt": "Πρόσπαθεια {{current}} από {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} μέσω {{endpoint}}",
+        "autoNameClientLocal": "Τοπική {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → τοπική {{localPort}}",
+        "autoStart": "Αυτόματη Εκκίνηση",
+        "cancel": "Ακύρωση",
+        "canceling": "Ακύρωση...",
+        "clientAutoStartDesc": "Εκκινεί όταν ανοίγει αυτός ο πελάτης επιφάνειας εργασίας και παραμένει συνδεδεμένος.",
+        "clientManualStartDesc": "Χρησιμοποιήστε τις επιλογές Έναρξη και Διακοπή από αυτή τη γραμμή. Το Termix δεν θα το ανοίξει αυτόματα.",
+        "clientRemoteServerNote": "Η απομακρυσμένη ανακατεύθυνση μπορεί να απαιτεί AllowTcpForwarding και GatewayPorts στον απομακρυσμένο SSH διακομιστή. Η απομακρυσμένη θύρα κλείνει όταν αποσυνδέεται αυτή η επιφάνεια εργασίας.",
+        "clientTunnelStarted": "Ο σήραγγας πελάτη ξεκίνησε",
+        "clientTunnelStopped": "Ο σήραγγας πελάτη σταμάτησε",
+        "tunnelStarted": "Ο σήραγγα ξεκίνησε",
+        "tunnelStopped": "Η σήραγγα σταμάτησε",
+        "clientTunnels": "Σήραγγες Πελάτη",
+        "connected": "Συνδεδεμένο",
+        "connecting": "Σύνδεση...",
+        "createFirstTunnelMessage": "Δεν έχετε δημιουργήσει ακόμη κανέναν SSH σήραγγα. Ρυθμίστε τις συνδέσεις σήραγγας στον Διαχειριστή Κόμβων για να ξεκινήσετε.",
+        "currentHostPort": "Τρέχουσα Θύρα Κόμβου",
+        "destination": "Προορισμός",
+        "destinationAddress": "Διεύθυνση Προορισμού",
+        "destinationPort": "Θύρα Προορισμού",
+        "disconnected": "Αποσυνδεδεμένο",
+        "duplicateAutoStartBind": "Μόνο ένας σήραγγας πελάτη με αυτόματη εκκίνηση μπορεί να χρησιμοποιεί το {{bind}}.",
+        "endpointPort": "Θύρα Τελικού Στόχου",
+        "endpointSshHost": "SSH Κόμβος Τελικού Στόχου",
+        "endpointSshHostPlaceholder": "Επιλέξτε έναν ρυθμισμένο κόμβο",
+        "endpointSshHostRequired": "Επιλέξτε έναν SSH κόμβο τελικού στόχου για κάθε σήραγγα πελάτη.",
+        "error": "Σφάλμα",
+        "forwardDescriptionClientDynamic": "SOCKS στην τοπική θύρα {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Τοπική {{sourcePort}} → απομακρυσμένη {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Απομακρυσμένη {{sourcePort}} → τοπική {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS στον τρέχοντα κόμβο {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Τρέχων κόμβος {{sourcePort}} → τελικός στόχος {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Τελικός στόχος {{endpointPort}} → τρέχων κόμβος {{sourcePort}}.",
+        "host": "Κόμβος",
+        "intermediateHost": "Ενδιάμεσος Κόμβος",
+        "invalidBindIp": "Η τοπική IP πρέπει να είναι έγκυρη διεύθυνση IPv4.",
+        "invalidEndpointPort": "Η θύρα τελικού στόχου πρέπει να είναι μεταξύ 1 και 65535.",
+        "invalidLocalPort": "Η τοπική θύρα πρέπει να είναι μεταξύ 1 και 65535.",
+        "invalidLocalTargetIp": "Η τοπική διεύθυνση στόχου πρέπει να είναι έγκυρη διεύθυνση IPv4.",
+        "invalidLocalTargetPort": "Η τοπική θύρα στόχου πρέπει να είναι μεταξύ 1 και 65535.",
+        "invalidRemoteAddress": "Η απομακρυσμένη διεύθυνση είναι υποχρεωτική.",
+        "invalidRemotePort": "Η απομακρυσμένη θύρα πρέπει να είναι μεταξύ 1 και 65535.",
+        "lastError": "Τελευταίο σφάλμα",
+        "lastStarted": "Τελευταία εκκίνηση",
+        "lastTested": "Τελευταίος έλεγχος",
+        "localAddress": "Τοπική Διεύθυνση",
+        "localPort": "Τοπική Θύρα",
+        "localSaveError": "Αποτυχία αποθήκευσης τοπικών σηράγγων πελάτη",
+        "localSaved": "Οι σήραγγες πελάτη αποθηκεύτηκαν",
+        "manualControlError": "Αποτυχία ενημέρωσης της κατάστασης της σήραγγας.",
+        "maxRetries": "Μέγιστες Επαναλήψεις",
+        "mode": "Λειτουργία",
+        "nextRetryIn": "Επόμενη επανάληψη σε {{seconds}} δευτερόλεπτα",
+        "noClientTunnels": "Δεν έχουν ρυθμιστεί σήραγγες πελάτη σε αυτή την επιφάνεια εργασίας.",
+        "noSshTunnels": "Καμία SSH Σήραγγα",
+        "port": "Θύρα",
+        "remoteBindAddress": "Απομακρυσμένη Διεύθυνση Δέσμευσης",
+        "remoteHost": "Απομακρυσμένος Ξενιστής",
+        "remotePort": "Απομακρυσμένη Θύρα",
+        "retryInterval": "Διάστημα Επανάληψης (δευτερόλεπτα)",
+        "route": "Διαδρομή:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS μέσω {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} μέσω {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} στο {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Δοκιμή",
+        "tunnelName": "Όνομα Σήραγγας",
+        "tunnelTestFailed": "Η δοκιμή σήραγγας απέτυχε",
+        "tunnelTestSucceeded": "Η δοκιμή σήραγγας ήταν επιτυχής",
+        "type": "Τύπος Σήραγγας",
+        "typeDynamic": "Δυναμική (-D)",
+        "typeLocal": "Τοπική (-L)",
+        "typeRemote": "Απομακρυσμένη (-R)",
+        "working": "Εν εξελίξει...",
+        "activeCount": "{{connected}}/{{total}} ενεργές",
+        "listensOn": "Δέσμευση στο localhost:{{port}}",
+        "socksProxy": "Προξυ SOCKS5",
+        "waiting": "Αναμονή",
+        "remoteSessionExpired": "Η συνεδρία Remote Sync έχει λήξει. Επανασυνδεθείτε στο Remote Sync και προσπαθήστε ξανά.",
+        "activeTunnels": "Ενεργές Σήραγγες",
+        "start": "Έναρξη",
+        "stop": "Διακοπή",
+        "authTitle": "Επαλήθευση σήραγγας",
+        "authRetry": "Ο προηγούμενος κωδικός δεν αποδεχθηκε. Εισάγετε έναν νέο κωδικό.",
+        "authAnswer": "Απάντηση επαλήθευσης",
+        "authContinue": "Συνέχεια",
+        "search": "Αναζήτηση σηράγγων",
+        "noMatches": "Καμία σήραγγα δεν ταιριάζει με την αναζήτησή σας",
+        "sshTunnels": "Σήραγγες SSH",
+        "edit": "Επεξεργασία",
+        "editTitle": "Επεξεργασία σήραγγας στο {{name}}",
+        "saved": "Οι σήραγγες αποθηκεύτηκαν",
+        "saveFailed": "Αδυναμία αποθήκευσης των σηράγγων",
+        "addToHost": "Προσθήκη σήραγγας στο host",
+        "addTitle": "Νέα σήραγγα στο {{name}}",
+        "deleteTitle": "Διαγραφή αυτής της σήραγγας;",
+        "deleteHint": "Θα σταματήσει και θα αφαιρεθεί από το host.",
+        "addTunnel": "Προσθήκη σήραγγας",
+        "listPort": "Θύρα",
+        "listMode": "Λειτουργία",
+        "listHost": "Host",
+        "listDestination": "Προορισμός",
+        "listStatus": "Κατάσταση",
+        "pickHost": "Επιλέξτε ένα host"
+      },
+      "permissions": {
+        "use": {
+          "title": "Χρήση σηράγγων",
+          "description": "Έναρξη, διακοπή και παρακολούθηση SSH σηράγγων, καθώς και αποθήκευση προεπιλογών πελάτη σήραγγας."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Ενεργοποίηση σηράγγων",
+            "description": "Ρύθμιση SSH σηράγγων μέσω αυτού του ξενιστή."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "Διακομιστής X για προγράμματα X11",
+            "description": "Πού εμφανίζονται τα παράθυρα των προγραμμάτων που ξεκινούν από εφαρμογές X11, όπως localhost:0. Ο διακομιστής Termix συνδέεται με αυτόν, οπότε αυτό αφορά κυρίως την εφαρμογή επιφάνειας εργασίας με VcXsrv, XQuartz ή Xwayland σε αυτόν τον υπολογιστή. Αφήστε το κενό για να απενεργοποιήσετε τις εφαρμογές X11.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Διαγραφή"
+      },
+      "plugin": {
+        "name": "Σήραγγες",
+        "description": "SSH port forwarding που επανασυνδέεται αυτόματα, καθώς και σήραγγες πελάτη από την εφαρμογή επιφάνειας εργασίας."
+      },
+      "operations": {
+        "list": {
+          "title": "Αναφορά σήραγγων"
+        },
+        "down": {
+          "title": "Σήραγγες εκτός λειτουργίας"
+        },
+        "connect": {
+          "title": "Σύνδεση σήραγγας"
+        },
+        "disconnect": {
+          "title": "Αποσύνδεση σήραγγας"
+        },
+        "name": "Σήραγγα",
+        "tunnel": {
+          "title": "Σήραγγες",
+          "reason": "Τελευταίο σφάλμα"
+        },
+        "events": {
+          "down": "Η σήραγγα έπαψε να λειτουργεί",
+          "up": "Η σήραγγα ξαναγύρισε"
+        }
+      },
+      "hostTile": {
+        "title": "Σήραγγες",
+        "empty": "Δεν υπάρχουν αποθηκευμένες σήραγγες σε αυτόν τον υπολογιστή."
+      },
+      "x11": {
+        "title": "Εφαρμογές X11",
+        "loading": "Φόρτωση...",
+        "loadFailed": "Αδυναμία φόρτωσης των προγραμμάτων X11.",
+        "startFailed": "Αδυναμία εκκίνησης του προγράμματος.",
+        "stopFailed": "Αδυναμία διακοπής του προγράμματος.",
+        "notConfigured": "Δεν έχει οριστεί διακομιστής X",
+        "notConfiguredHint": "Ένας διαχειριστής ορίζει τον διακομιστή X για προγράμματα X11 στις Ρυθμίσεις, Σήραγγες, όπως localhost:0 με VcXsrv ή XQuartz που τρέχουν δίπλα στην εφαρμογή επιφάνειας εργασίας.",
+        "host": "Κεντρικός υπολογιστής",
+        "pickHost": "Επιλέξτε έναν κεντρικό υπολογιστή",
+        "commandPlaceholder": "Ένα πρόγραμμα, όπως το xclock ή το virt-manager",
+        "start": "Έναρξη",
+        "stop": "Διακοπή",
+        "remove": "Αφαίρεση",
+        "hint": "Το πρόγραμμα εκτελείται στον κεντρικό υπολογιστή μέσω SSH με προώθηση X11, και τα παράθυρά του ανοίγουν στον εξυπηρετητή X σας. Το κλείσιμο του τελευταίου παραθύρου του τερματίζει την εκτέλεσή του.",
+        "empty": "Δεν έχουν ξεκινήσει προγράμματα ακόμη",
+        "programs": "Προγράμματα",
+        "running": "Εν ενεργεία",
+        "exited": "Έξοδος ({{code}})"
+      }
     }
   }
 }

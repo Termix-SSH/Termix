@@ -5084,6 +5084,263 @@
         "copied": "Gekopieer",
         "maxItems": "Snippette om te wys"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Tunnel byvoeg",
+        "autoStartDesc": "Maak outomaties skakeling met hierdie tunnel wanneer die gasheer gelaai word",
+        "autoStartLabel": "Outo-start",
+        "connectBtn": "Koppel",
+        "disconnectBtn": "Ontkoppel",
+        "endpointHost": "Eindpunt-gasheer",
+        "endpointHostPlaceholder": "Selfde gasheer, SSH-gasheer, of bereikbare gasheer/IP",
+        "endpointPort": "Eindpunt-poort",
+        "failedToConnectTunnel": "Kon nie koppel nie",
+        "failedToDisconnectTunnel": "Kon nie ontkoppel nie",
+        "maxRetries": "Maks. Opnuutpogings",
+        "noTunnelsConfigured": "Geen tunnels geconfigureer nie.",
+        "retryIntervalS": "Opnuutpogingsinterval (s)",
+        "serverTunnelsSection": "Bediener-tunnels",
+        "sourcePort": "Bronpoort",
+        "tabTunnels": "Tunnels",
+        "tunnelConnecting": "Tunnel koppel...",
+        "tunnelDisconnected": "Tunnel ontkoppel",
+        "tunnelLabel": "Tunnel {{number}}",
+        "tunnelModeDynamicDesc": "Skep 'n SOCKS5-proksy op 'n plaaslike poort vir dinamiese poortvorentoevoering.",
+        "tunnelModeLocalDesc": "Voer 'n plaaslike poort vorentoe na 'n poort op die afgeleë bediener (of 'n gasheer wat daarvandaan bereikbaar is).",
+        "tunnelModeRemoteDesc": "Voer 'n poort op die afgeleë bediener terug na 'n plaaslike poort op jou rekenaar.",
+        "tunnelRequirementsText": "Die SSH-bediener benodig AllowTcpForwarding yes in /etc/ssh/sshd_config. Afgeleë tunnels wat luister op 'n adres anders as localhost benodig ook GatewayPorts yes.",
+        "tunnelType": "Tunnel-tipe",
+        "bindHost": "Bind-gasheer",
+        "docsLink": "Bekyk dokumentasie",
+        "hostNotFound": "Gasheer nie gevind nie",
+        "loadingHost": "Laai gasheer...",
+        "tunnelsMoved": "Voeg die tonnels van hierdie gasheer by en redigeer hulle in die Tonnels-oortjie.",
+        "enableTunneling": "Tunneling aktiveer",
+        "enableTunnelingDesc": "Aktiveer SSH-tunnelfunksionaliteit vir hierdie gasheer",
+        "tunnelSettings": "Tunnel-instellings"
+      },
+      "nav": {
+        "portForwarding": "Vorentoevoering",
+        "tunnels": "Tunnels"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (luister plaaslik)",
+        "localTargetHost": "127.0.0.1 (teiken op hierdie rekenaar)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (luister op eindpunt)",
+        "remoteTargetHost": "127.0.0.1 (teiken vanaf eindpunt)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS-luisteraar)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} plaaslike kliënttunnel geconfigureer op hierdie skryfstoel.",
+        "c2sCurrentLocalConfig_other": "{{count}} plaaslike kliënttunnels geconfigureer op hierdie skryfstoel.",
+        "c2sLoadPreset": "Laai",
+        "c2sNoPresetSelected": "Geen voorinstelling gekies nie",
+        "c2sNoPresets": "Geen voorinstellings gestoor nie",
+        "c2sPresetDeleted": "Kliënt-tunnel voorinstelling verwyder",
+        "c2sPresetLoadError": "Kon nie kliënt-tunnel voorinstellings laai nie",
+        "c2sPresetLoaded": "Kliënt-tunnel voorinstelling plaaslik gelaai",
+        "c2sPresetName": "Voorinstellingnaam",
+        "c2sPresetNamePlaceholder": "Kliënt-voorinstellingnaam",
+        "c2sPresetRenamed": "Kliënt-tunnel voorinstelling hernoem",
+        "c2sPresetSaved": "Kliënt-tunnel voorinstelling gestoor",
+        "c2sPresetSyncNote": "Voorinstellings is eksplisiete oomblikfoto's; die laai van een vervang hierdie skryfprogram-kliënt se plaaslike kliënt-tunnellys.",
+        "c2sPresetToLoad": "Voorinstelling om te laai",
+        "c2sTunnelPresets": "Kliënt-tunnel voorinstellings",
+        "c2sTunnelPresetsUnavailable": "Kliënt-tunnel voorinstellings is slegs beskikbaar in die skryfprogram-kliënt.",
+        "c2sPresetRenameError": "Kon nie die voorinstelling hernoem nie",
+        "c2sPresetDeleteError": "Kon nie die voorinstelling verwyder nie",
+        "c2sPresetDeleteConfirm": "Verwyder die voorinstelling {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Alles",
+        "filterStopped": "Gestop",
+        "shownCount": "{{shown}} van {{total}}",
+        "attempt": "Poging {{current}} van {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} via {{endpoint}}",
+        "autoNameClientLocal": "Plaaslik {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → plaaslik {{localPort}}",
+        "autoStart": "Outomatiese Begin",
+        "cancel": "Kanselleer",
+        "canceling": "Kanselleer...",
+        "clientAutoStartDesc": "Begin wanneer hierdie desktopkliënt oopmaak en bly gekoppel.",
+        "clientManualStartDesc": "Gebruik Begin en Stop in hierdie ry. Termix sal dit nie outomaties oopmaak nie.",
+        "clientRemoteServerNote": "Afstandse vorentoevoering kan AllowTcpForwarding en GatewayPorts op die eindpunt-SSH-bedienaar vereis. Die afstandse poort sluit wanneer hierdie desktop ontkoppel.",
+        "clientTunnelStarted": "Kliënttunnel begin",
+        "clientTunnelStopped": "Kliënttunnel gestop",
+        "tunnelStarted": "Tunnel gestart",
+        "tunnelStopped": "Tunnel gestop",
+        "clientTunnels": "Kliënttunnels",
+        "connected": "Gekoppel",
+        "connecting": "Koppel...",
+        "createFirstTunnelMessage": "Jy het nog geen SSH-tunnels geskep nie. Stel tunnelverbindings in die Gasheerbestuurder in om te begin.",
+        "currentHostPort": "Huidige Gasheerpoort",
+        "destination": "Bestemming",
+        "destinationAddress": "Bestemmingsadres",
+        "destinationPort": "Bestemmingspoort",
+        "disconnected": "Ontkoppel",
+        "duplicateAutoStartBind": "Slegs een outomatiese begin-kliënttunnel kan {{bind}} gebruik.",
+        "endpointPort": "Eindpuntpoort",
+        "endpointSshHost": "Eindpunt-SSH-gasheer",
+        "endpointSshHostPlaceholder": "Kies 'n ingestelde gasheer",
+        "endpointSshHostRequired": "Kies 'n eindpunt-SSH-gasheer vir elke kliënttunnel.",
+        "error": "Fout",
+        "forwardDescriptionClientDynamic": "SOCKS op plaaslike poort {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Plaaslik {{sourcePort}} → afstand {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Afstand {{sourcePort}} → plaaslik {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS op huidige gasheer {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Huidige gasheer {{sourcePort}} → eindpunt {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Eindpunt {{endpointPort}} → huidige gasheer {{sourcePort}}.",
+        "host": "Gasheer",
+        "intermediateHost": "Tussengasheer",
+        "invalidBindIp": "Plaaslike IP moet 'n geldige IPv4-adres wees.",
+        "invalidEndpointPort": "Eindpuntpoort moet tussen 1 en 65535 wees.",
+        "invalidLocalPort": "Plaaslike poort moet tussen 1 en 65535 wees.",
+        "invalidLocalTargetIp": "Plaaslike teiken-IP moet 'n geldige IPv4-adres wees.",
+        "invalidLocalTargetPort": "Plaaslike teikenpoort moet tussen 1 en 65535 wees.",
+        "invalidRemoteAddress": "Afstandse adres is verpligtend.",
+        "invalidRemotePort": "Afstandse poort moet tussen 1 en 65535 wees.",
+        "lastError": "Laaste fout",
+        "lastStarted": "Laas begin",
+        "lastTested": "Laas getoets",
+        "localAddress": "Plaaslike Adres",
+        "localPort": "Plaaslike Poort",
+        "localSaveError": "Kon nie plaaslike kliënttunnels stoor nie",
+        "localSaved": "Kliënttunnels gestoor",
+        "manualControlError": "Kon nie tunnelstatus opdateer nie.",
+        "maxRetries": "Maksimum Herpogings",
+        "mode": "Modus",
+        "nextRetryIn": "Volgende herpoging oor {{seconds}} sekondes",
+        "noClientTunnels": "Geen kliënttunnels op hierdie desktop ingestel nie.",
+        "noSshTunnels": "Geen SSH-tunnels nie",
+        "port": "Poort",
+        "remoteBindAddress": "Afstandse Bind-adres",
+        "remoteHost": "Verre Gasheer",
+        "remotePort": "Verre Poort",
+        "retryInterval": "Opnieuw Probeer Interval (sekondes)",
+        "route": "Roete:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS via {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} via {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} op {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Toets",
+        "tunnelName": "Tunnel Naam",
+        "tunnelTestFailed": "Tunneltoets het misluk",
+        "tunnelTestSucceeded": "Tunneltoets was suksesvol",
+        "type": "Tunnel Tipe",
+        "typeDynamic": "Dinamies (-D)",
+        "typeLocal": "Plaaslik (-L)",
+        "typeRemote": "Verre (-R)",
+        "working": "Besig...",
+        "activeCount": "{{connected}}/{{total}} aktief",
+        "listensOn": "Gebind aan localhost:{{port}}",
+        "socksProxy": "SOCKS5 proxy",
+        "waiting": "Wag",
+        "remoteSessionExpired": "Verre Sinkronisering sessie het verval. Herkoppel Verre Sinkronisering en probeer weer.",
+        "activeTunnels": "Aktiewe Tunnels",
+        "start": "Begin",
+        "stop": "Stop",
+        "authTitle": "Tunnel outentikasie",
+        "authRetry": "Die vorige kode is nie aanvaar nie. Voer 'n nuwe kode in.",
+        "authAnswer": "Outentikasie respons",
+        "authContinue": "Gaan voort",
+        "search": "Soek tunnels",
+        "noMatches": "Geen tunnels pas by jou soektog nie",
+        "sshTunnels": "SSH-tonnels",
+        "edit": "Redigeer",
+        "editTitle": "Redigeer tonnel op {{name}}",
+        "saved": "Tonnels gestoor",
+        "saveFailed": "Kon nie tonnels stoor nie",
+        "addToHost": "Voeg tonnel by aan gasheer",
+        "addTitle": "Nuwe tonnel op {{name}}",
+        "deleteTitle": "Verwyder hierdie tonnel?",
+        "deleteHint": "Dit word gestop en van die gasheer verwyder.",
+        "addTunnel": "Voeg tonnel by",
+        "listPort": "Poort",
+        "listMode": "Modus",
+        "listHost": "Gasheer",
+        "listDestination": "Bestemming",
+        "listStatus": "Status",
+        "pickHost": "Kies 'n gasheer"
+      },
+      "permissions": {
+        "use": {
+          "title": "Gebruik tunnels",
+          "description": "Begin, stop en monitor SSH tunnels, en stoor kliënt tunnel voorinstellings."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Aktiveer tunnels",
+            "description": "Stel SSH tunnels deur hierdie gasheer op."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X-bediener vir X11-programme",
+            "description": "Waar die vensters van programme wat vanaf X11-programme gestart word, verskyn, soos localhost:0. Die Termix-bediener maak verbinding daarmee, so dit is hoofsaaklik vir die lessenaarprogram met VcXsrv, XQuartz of Xwayland op hierdie rekenaar. Laat leeg om X11-programme af te skakel.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Vee uit"
+      },
+      "plugin": {
+        "name": "Tunnels",
+        "description": "SSH-poortvoorrang wat outomaties herverbind, plus kliënttunnels vanaf die desktop-toepassing."
+      },
+      "operations": {
+        "list": {
+          "title": "Lys tonnels"
+        },
+        "down": {
+          "title": "Tonnels af"
+        },
+        "connect": {
+          "title": "Koppel 'n tonnel"
+        },
+        "disconnect": {
+          "title": "Ontkoppel 'n tonnel"
+        },
+        "name": "Tonnel",
+        "tunnel": {
+          "title": "Tonnels",
+          "reason": "Laaste fout"
+        },
+        "events": {
+          "down": "Tonnel het afgegaan",
+          "up": "Tonnel is terug"
+        }
+      },
+      "hostTile": {
+        "title": "Tonnels",
+        "empty": "Geen opgeslate tonnels op hierdie gasheer nie."
+      },
+      "x11": {
+        "title": "X11-programme",
+        "loading": "Laai tans...",
+        "loadFailed": "Kon nie X11-programme laai nie.",
+        "startFailed": "Kon nie die program begin nie.",
+        "stopFailed": "Kon nie die program stop nie.",
+        "notConfigured": "Geen X-bediener is ingestel nie",
+        "notConfiguredHint": "'n Admin stel die X-bediener vir X11-programme in Instellings, Tonnels, soos localhost:0 met VcXsrv of XQuartz wat langs die lessenaarprogram loop.",
+        "host": "Gasheer",
+        "pickHost": "Kies 'n gasheer",
+        "commandPlaceholder": "'n Program, soos xclock of virt-manager",
+        "start": "Begin",
+        "stop": "Stop",
+        "remove": "Verwyder",
+        "hint": "Die program word op die gasheer oor SSH met X11-doorgif uitgevoer, en sy vensters open op jou X-bedienaar. Die sluit van sy laaste venster beëindig dit.",
+        "empty": "Nog geen programme begin nie",
+        "programs": "Programme",
+        "running": "Besig om uit te voer",
+        "exited": "Beëindig ({{code}})"
+      }
     }
   }
 }

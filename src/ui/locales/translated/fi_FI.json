@@ -5084,6 +5084,263 @@
         "copied": "Kopioitu",
         "maxItems": "Näytettävät komentosnippetit"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Lisää tunneli",
+        "autoStartDesc": "Yhdistä tämä tunneli automaattisesti, kun isäntä ladataan",
+        "autoStartLabel": "Automaattinen käynnistys",
+        "connectBtn": "Yhdistä",
+        "disconnectBtn": "Katkaise yhteys",
+        "endpointHost": "Päätepisteen isäntä",
+        "endpointHostPlaceholder": "Sama isäntä, SSH-isäntä tai tavoitettavissa oleva isäntä/IP",
+        "endpointPort": "Päätepisteen portti",
+        "failedToConnectTunnel": "Yhteys epäonnistui",
+        "failedToDisconnectTunnel": "Yhteyden katkaisu epäonnistui",
+        "maxRetries": "Enimmäisyritykset",
+        "noTunnelsConfigured": "Tunneleita ei ole määritetty.",
+        "retryIntervalS": "Uudelleenyritysväli (s)",
+        "serverTunnelsSection": "Palvelintunnelit",
+        "sourcePort": "Lähdeportti",
+        "tabTunnels": "Tunnelit",
+        "tunnelConnecting": "Tunneli yhdistää...",
+        "tunnelDisconnected": "Tunnelin yhteys katkaistu",
+        "tunnelLabel": "Tunneli {{number}}",
+        "tunnelModeDynamicDesc": "Luo SOCKS5-velhopalvelin paikalliselle portille dynaamista portin välitystä varten.",
+        "tunnelModeLocalDesc": "Välitä paikallinen portti etäpalvelimen porttiin (tai isännälle, joka on tavoitettavissa siitä).",
+        "tunnelModeRemoteDesc": "Välitä etäpalvelimen portti takaisin paikalliseen porttiin koneellasi.",
+        "tunnelRequirementsText": "SSH-palvelimen tulee olla määritettynä AllowTcpForwarding yes tiedostossa /etc/ssh/sshd_config. Etätunnelit, jotka kuuntelevat muuta osoitetta kuin localhost, vaativat myös GatewayPorts yes.",
+        "tunnelType": "Tunnelityyppi",
+        "bindHost": "Sidontaisäntä",
+        "docsLink": "Näytä dokumentaatio",
+        "hostNotFound": "Isäntää ei löydy",
+        "loadingHost": "Ladataan isäntää...",
+        "tunnelsMoved": "Lisää ja muokkaa tämän isäntäkonemekan tunnelit Tunnelit-välilehdellä.",
+        "enableTunneling": "Ota tunnelointi käyttöön",
+        "enableTunnelingDesc": "Ota SSH-tunnelointi käyttöön tälle isännälle",
+        "tunnelSettings": "Tunneliasetukset"
+      },
+      "nav": {
+        "portForwarding": "Välitys",
+        "tunnels": "Tunnelit"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (kuuntele paikallisesti)",
+        "localTargetHost": "127.0.0.1 (kohde tässä tietokoneessa)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (kuuntele päätepisteessä)",
+        "remoteTargetHost": "127.0.0.1 (kohde päätepisteestä)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS-kuuntelija)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} paikallinen asiakasreitti määritetty tässä työpisteessä.",
+        "c2sCurrentLocalConfig_other": "{{count}} paikallista asiakasreittiä määritetty tässä työpisteessä.",
+        "c2sLoadPreset": "Lataa",
+        "c2sNoPresetSelected": "Esiasetusta ei ole valittu",
+        "c2sNoPresets": "Esiasetuksia ei ole tallennettu",
+        "c2sPresetDeleted": "Asiakastunnelin esiasetus poistettu",
+        "c2sPresetLoadError": "Asiakastunnelin esiasetusten lataus epäonnistui",
+        "c2sPresetLoaded": "Asiakastunnelin esiasetus ladattu paikallisesti",
+        "c2sPresetName": "Esiasetuksen nimi",
+        "c2sPresetNamePlaceholder": "Asiakkaan esiasetuksen nimi",
+        "c2sPresetRenamed": "Asiakastunnelin esiasetus nimetty uudelleen",
+        "c2sPresetSaved": "Asiakastunnelin esiasetus tallennettu",
+        "c2sPresetSyncNote": "Esiasetukset ovat eksplisiittisiä tilannekuvia; yhden lataaminen korvaa tämän työpöytäasiakkaan paikallisen asiakastunnelilistan.",
+        "c2sPresetToLoad": "Ladattava esiasetus",
+        "c2sTunnelPresets": "Asiakastunnelin esiasetukset",
+        "c2sTunnelPresetsUnavailable": "Asiakastunnelin esiasetuksia on saatavilla vain työpöytäasiakkaassa.",
+        "c2sPresetRenameError": "Esiasetuksen nimeäminen epäonnistui",
+        "c2sPresetDeleteError": "Esiasetuksen poistaminen epäonnistui",
+        "c2sPresetDeleteConfirm": "Poista esiasetus {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Kaikki",
+        "filterStopped": "Pysäytetyt",
+        "shownCount": "{{shown}} / {{total}}",
+        "attempt": "Yritys {{current}} / {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} kautta {{endpoint}}",
+        "autoNameClientLocal": "Paikallinen {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → paikallinen {{localPort}}",
+        "autoStart": "Automaattinen käynnistys",
+        "cancel": "Peruuta",
+        "canceling": "Perutaan...",
+        "clientAutoStartDesc": "Käynnistyy, kun tämä työpöytäasiakas avataan, ja pysyy yhteydessä.",
+        "clientManualStartDesc": "Käytä Käynnistä- ja Pysäytä-toimintoja tästä rivistä. Termix ei avaa sitä automaattisesti.",
+        "clientRemoteServerNote": "Etäportin uudelleenohjaus voi vaatia AllowTcpForwarding- ja GatewayPorts-asetukset päätepisteen SSH-palvelimelta. Etäportti sulkeutuu, kun tämä työpöytä katkaisee yhteyden.",
+        "clientTunnelStarted": "Asiakkaan tunneli käynnistetty",
+        "clientTunnelStopped": "Asiakkaan tunneli pysäytetty",
+        "tunnelStarted": "Reikä aloitettu",
+        "tunnelStopped": "Reitti pysäytetty",
+        "clientTunnels": "Asiakkaan tunnelit",
+        "connected": "Yhdistetty",
+        "connecting": "Yhdistetään...",
+        "createFirstTunnelMessage": "Et ole vielä luonut yhtään SSH-tunnelia. Määritä tunneliyhteydet isäntien hallinnassa aloittaaksesi.",
+        "currentHostPort": "Nykyisen isännän portti",
+        "destination": "Kohde",
+        "destinationAddress": "Kohteen osoite",
+        "destinationPort": "Kohteen portti",
+        "disconnected": "Yhteys katkaistu",
+        "duplicateAutoStartBind": "Vain yksi automaattisesti käynnistyvä asiakastunneli voi käyttää osoitetta {{bind}}.",
+        "endpointPort": "Päätepisteen portti",
+        "endpointSshHost": "Päätepisteen SSH-isäntä",
+        "endpointSshHostPlaceholder": "Valitse määritetty isäntä",
+        "endpointSshHostRequired": "Valitse päätepisteen SSH-isäntä jokaiselle asiakastunnelille.",
+        "error": "Virhe",
+        "forwardDescriptionClientDynamic": "SOCKS paikallisella portilla {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Paikallinen {{sourcePort}} → etä {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Etä {{sourcePort}} → paikallinen {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS nykyisellä isännällä portilla {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Nykyinen isäntä {{sourcePort}} → päätepiste {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Päätepiste {{endpointPort}} → nykyinen isäntä {{sourcePort}}.",
+        "host": "Isäntä",
+        "intermediateHost": "Väliasäntä",
+        "invalidBindIp": "Paikallisen IP-osoitteen on oltava kelvollinen IPv4-osoite.",
+        "invalidEndpointPort": "Päätepisteen portin on oltava välillä 1–65535.",
+        "invalidLocalPort": "Paikallisen portin on oltava välillä 1–65535.",
+        "invalidLocalTargetIp": "Paikallisen kohde-IP-osoitteen on oltava kelvollinen IPv4-osoite.",
+        "invalidLocalTargetPort": "Paikallisen kohdeportin on oltava välillä 1–65535.",
+        "invalidRemoteAddress": "Etäosoite on pakollinen.",
+        "invalidRemotePort": "Etäportin on oltava välillä 1–65535.",
+        "lastError": "Viimeisin virhe",
+        "lastStarted": "Viimeksi käynnistetty",
+        "lastTested": "Viimeksi testattu",
+        "localAddress": "Paikallinen osoite",
+        "localPort": "Paikallinen portti",
+        "localSaveError": "Paikallisten asiakastunnelien tallennus epäonnistui",
+        "localSaved": "Asiakastunnelit tallennettu",
+        "manualControlError": "Tunnelin tilan päivitys epäonnistui.",
+        "maxRetries": "Maksimiyritysten määrä",
+        "mode": "Tila",
+        "nextRetryIn": "Seuraava yritys {{seconds}} sekunnin kuluttua",
+        "noClientTunnels": "Tällä työpöydällä ei ole määritettyjä asiakastunneleita.",
+        "noSshTunnels": "Ei SSH-tunneleita",
+        "port": "Portti",
+        "remoteBindAddress": "Etäsidontao soite",
+        "remoteHost": "Etäisäntä",
+        "remotePort": "Etäportti",
+        "retryInterval": "Uudelleenyritysväli (sekuntia)",
+        "route": "Reitti:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS:n kautta {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} {{endpoint}}:n kautta",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} {{endpoint}}:ssä → {{localHost}}:{{localPort}}",
+        "test": "Testaa",
+        "tunnelName": "Tunnelin nimi",
+        "tunnelTestFailed": "Tunnelin testi epäonnistui",
+        "tunnelTestSucceeded": "Tunnelin testi onnistui",
+        "type": "Tunnelin tyyppi",
+        "typeDynamic": "Dynaaminen (-D)",
+        "typeLocal": "Paikallinen (-L)",
+        "typeRemote": "Etä (-R)",
+        "working": "Toimii...",
+        "activeCount": "{{connected}}/{{total}} aktiivista",
+        "listensOn": "Sidottu localhost:{{port}}",
+        "socksProxy": "SOCKS5-velit",
+        "waiting": "Odottaa",
+        "remoteSessionExpired": "Remote Sync -istunto on vanhentunut. Yhdistä Remote Sync uudelleen ja yritä uudelleen.",
+        "activeTunnels": "Aktiiviset tunnelit",
+        "start": "Käynnistä",
+        "stop": "Pysäytä",
+        "authTitle": "Tunnelin tunnistautuminen",
+        "authRetry": "Edellistä koodia ei hyväksytty. Syötä uusi koodi.",
+        "authAnswer": "Tunnistautumisvastaus",
+        "authContinue": "Jatka",
+        "search": "Hae tunnelit",
+        "noMatches": "Hakuun ei löydy tunnelia",
+        "sshTunnels": "SSH-tunnelit",
+        "edit": "Muokkaa",
+        "editTitle": "Muokkaa tunnelia kohteessa {{name}}",
+        "saved": "Tunnelit tallennettu",
+        "saveFailed": "Tunneleita ei voitu tallentaa",
+        "addToHost": "Lisää tunneli isäntäkonemekan",
+        "addTitle": "Uusi tunneli kohteessa {{name}}",
+        "deleteTitle": "Haluatko poistaa tämän tunnelin?",
+        "deleteHint": "Se pysäytetään ja poistetaan isäntäkonemekalta.",
+        "addTunnel": "Lisää tunneli",
+        "listPort": "Portti",
+        "listMode": "Tila",
+        "listHost": "Isäntäkonemeka",
+        "listDestination": "Kohde",
+        "listStatus": "Tila",
+        "pickHost": "Valitse isäntäkonemeka"
+      },
+      "permissions": {
+        "use": {
+          "title": "Tunnelien käyttö",
+          "description": "Käynnistä, pysäytä ja valvo SSH-tunneleita sekä tallenna asiakastunnelien esiasetuksia."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Ota tunnelit käyttöön",
+            "description": "Määritä SSH-tunnelit tämän isäntäpalvelimen kautta."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X-palvelin X11-ohjelmille",
+            "description": "Sijainti, johon X11-ohjelmien ikkunat piirretään, esimerkiksi localhost:0. Termix-palvelin yhdistää tähän, joten tämä on pääasiassa työpöytäsovellusta varten, jossa tämässä tietokoneessa on käynnissä VcXsrv, XQuartz tai Xwayland. Jätä tyhjäksi, jos haluat poistaa X11-ohjelmat käytöstä.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Poista"
+      },
+      "plugin": {
+        "name": "Tunnelit",
+        "description": "SSH-portin eteenpäin ohjaus, joka muodostaa yhteyden uudelleen automaattisesti, sekä asiakastunnelit työpöytäsovelluksesta."
+      },
+      "operations": {
+        "list": {
+          "title": "Listaa tunnelit"
+        },
+        "down": {
+          "title": "Tunnelit poissa käytöstä"
+        },
+        "connect": {
+          "title": "Yhdistä tunneli"
+        },
+        "disconnect": {
+          "title": "Katkaise tunnelin yhteys"
+        },
+        "name": "Tunneli",
+        "tunnel": {
+          "title": "Tunnelit",
+          "reason": "Viimeisin virhe"
+        },
+        "events": {
+          "down": "Tunneli katkesi",
+          "up": "Tunneli on takaisin"
+        }
+      },
+      "hostTile": {
+        "title": "Tunnelit",
+        "empty": "Tällä palvelimella ei ole tallennettuja tunnelia."
+      },
+      "x11": {
+        "title": "X11-ohjelmat",
+        "loading": "Ladataan...",
+        "loadFailed": "X11-ohjelmien lataaminen epäonnistui.",
+        "startFailed": "Ohjelman käynnistäminen epäonnistui.",
+        "stopFailed": "Ohjelman pysäyttäminen epäonnistui.",
+        "notConfigured": "X-palvelinta ei ole määritetty",
+        "notConfiguredHint": "Ylläpitäjän on määritettävä X-palvelin X11-ohjelmille Asetukset → Tunnelit -kohdassa, esimerkiksi localhost:0, kun VcXsrv tai XQuartz on käynnissä työpöytäsovelluksen vieressä.",
+        "host": "Isäntä",
+        "pickHost": "Valitse isäntä",
+        "commandPlaceholder": "Ohjelma, kuten xclock tai virt-manager",
+        "start": "Käynnistä",
+        "stop": "Pysäytä",
+        "remove": "Poista",
+        "hint": "Ohjelma ajetaan isännällä SSH-yhteyden kautta X11-etunäytöllä, ja sen ikkunat avautuvat X-palvelimellasi. Viimeisen ikkunan sulkeminen lopettaa ohjelman.",
+        "empty": "Ohjelmia ei ole vielä käynnistetty",
+        "programs": "Ohjelmat",
+        "running": "Käynnissä",
+        "exited": "Lopetettu ({{code}})"
+      }
     }
   }
 }

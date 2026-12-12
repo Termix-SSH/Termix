@@ -5084,6 +5084,263 @@
         "copied": "Másolva",
         "maxItems": "Megjelenítendő darabok száma"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Alagút hozzáadása",
+        "autoStartDesc": "Az alagút automatikus csatlakoztatása a gazdagép betöltésekor",
+        "autoStartLabel": "Automatikus indítás",
+        "connectBtn": "Csatlakozás",
+        "disconnectBtn": "Leválasztás",
+        "endpointHost": "Cél gazdagép",
+        "endpointHostPlaceholder": "Ugyanaz a gazdagép, SSH-gazdagép vagy elérhető gazdagép/IP",
+        "endpointPort": "Cél port",
+        "failedToConnectTunnel": "A csatlakozás sikertelen",
+        "failedToDisconnectTunnel": "A leválasztás sikertelen",
+        "maxRetries": "Maximális újrapróbálkozások",
+        "noTunnelsConfigured": "Nincsenek beállított alagutak.",
+        "retryIntervalS": "Újrapróbálkozási intervallum (mp)",
+        "serverTunnelsSection": "Szerveralagutak",
+        "sourcePort": "Forrás port",
+        "tabTunnels": "Alagutak",
+        "tunnelConnecting": "Alagút csatlakozik...",
+        "tunnelDisconnected": "Alagút leválasztva",
+        "tunnelLabel": "{{number}}. alagút",
+        "tunnelModeDynamicDesc": "SOCKS5-proxy létrehozása egy helyi porton a dinamikus porttovábbításhoz.",
+        "tunnelModeLocalDesc": "Helyi port továbbítása a távoli szerver egy portjára (vagy egy onnan elérhető gazdagépre).",
+        "tunnelModeRemoteDesc": "A távoli szerver egy portjának továbbítása vissza a géped egy helyi portjára.",
+        "tunnelRequirementsText": "Az SSH-szervernek engedélyeznie kell az AllowTcpForwarding yes beállítást az /etc/ssh/sshd_config fájlban. A localhoston kívüli címen figyelő távoli alagutakhoz a GatewayPorts yes beállítás is szükséges.",
+        "tunnelType": "Alagút típusa",
+        "bindHost": "Kötési gazdagép",
+        "docsLink": "Dokumentáció megtekintése",
+        "hostNotFound": "A gazdagép nem található",
+        "loadingHost": "Gazdagép betöltése...",
+        "tunnelsMoved": "A host alagútjainak hozzáadása és szerkesztése az Alagutak fülön.",
+        "enableTunneling": "Alagútképzés engedélyezése",
+        "enableTunnelingDesc": "SSH-alagút-funkciók engedélyezése ehhez a gazdagéphez",
+        "tunnelSettings": "Alagút-beállítások"
+      },
+      "nav": {
+        "portForwarding": "Továbbítás",
+        "tunnels": "Alagutak"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (helyi figyelés)",
+        "localTargetHost": "127.0.0.1 (cél ezen a gépen)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (figyelés a célon)",
+        "remoteTargetHost": "127.0.0.1 (cél a céltól)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS figyelő)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} helyi kliens-alagút van konfigurálva ezen az asztalon.",
+        "c2sCurrentLocalConfig_other": "{{count}} helyi kliens-alagút van konfigurálva ezen az asztalon.",
+        "c2sLoadPreset": "Betöltés",
+        "c2sNoPresetSelected": "Nincs előbeállítás kiválasztva",
+        "c2sNoPresets": "Nincs mentett előbeállítás",
+        "c2sPresetDeleted": "Kliensalagút-előbeállítás törölve",
+        "c2sPresetLoadError": "A kliensalagút-előbeállítások betöltése sikertelen",
+        "c2sPresetLoaded": "Kliensalagút-előbeállítás helyileg betöltve",
+        "c2sPresetName": "Előbeállítás neve",
+        "c2sPresetNamePlaceholder": "Kliens előbeállítás neve",
+        "c2sPresetRenamed": "Kliensalagút-előbeállítás átnevezve",
+        "c2sPresetSaved": "Kliensalagút-előbeállítás mentve",
+        "c2sPresetSyncNote": "Az előbeállítások explicit pillanatképek; egy előbeállítás betöltése felülírja az asztali kliens helyi kliensalagút-listáját.",
+        "c2sPresetToLoad": "Betöltendő előbeállítás",
+        "c2sTunnelPresets": "Kliensalagút-előbeállítások",
+        "c2sTunnelPresetsUnavailable": "A kliensalagút-előbeállítások csak az asztali kliensben érhetők el.",
+        "c2sPresetRenameError": "Az előbeállítás átnevezése sikertelen",
+        "c2sPresetDeleteError": "Az előbeállítás törlése sikertelen",
+        "c2sPresetDeleteConfirm": "Törli a(z) {{name}} előbeállítást?"
+      },
+      "tunnels": {
+        "filterAll": "Összes",
+        "filterStopped": "Leállítva",
+        "shownCount": "{{shown}} / {{total}}",
+        "attempt": "{{current}}. / {{max}}. kísérlet",
+        "autoNameClientDynamic": "SOCKS {{localPort}} a(z) {{endpoint}} keresztül",
+        "autoNameClientLocal": "Helyi {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → helyi {{localPort}}",
+        "autoStart": "Automatikus indítás",
+        "cancel": "Mégse",
+        "canceling": "Megszakítás...",
+        "clientAutoStartDesc": "Indul, amikor ez az asztali kliens megnyílik, és folyamatosan csatlakoztatva marad.",
+        "clientManualStartDesc": "Használja az Indítás és Leállítás gombokat ebben a sorban. A Termix nem nyitja meg automatikusan.",
+        "clientRemoteServerNote": "A távoli továbbítás engedélyezésehez az AllowTcpForwarding és a GatewayPorts opciók beállítása szükséges lehet a végpont SSH szerverén. A távoli port bezáródik, amikor ez az asztali kapcsolat megszakad.",
+        "clientTunnelStarted": "Kliens alagút elindítva",
+        "clientTunnelStopped": "Kliens alagút leállítva",
+        "tunnelStarted": "Alagút elindítva",
+        "tunnelStopped": "Alagút leállítva",
+        "clientTunnels": "Kliens alagutak",
+        "connected": "Csatlakoztatva",
+        "connecting": "Csatlakozás...",
+        "createFirstTunnelMessage": "Még nem hoztál létre SSH alagutakat. Az elindításhoz állítsd be az alagút-kapcsolatokat a Gazda kezelőben.",
+        "currentHostPort": "Jelenlegi gazda port",
+        "destination": "Cél",
+        "destinationAddress": "Célcím",
+        "destinationPort": "Célport",
+        "disconnected": "Kapcsolat bontva",
+        "duplicateAutoStartBind": "Csak egy automatikusan induló kliens alagút használhatja a(z) {{bind}} kötést.",
+        "endpointPort": "Végpont port",
+        "endpointSshHost": "Végpont SSH gazda",
+        "endpointSshHostPlaceholder": "Válassz egy beállított gazdát",
+        "endpointSshHostRequired": "Válassz egy végpont SSH gazdát minden kliens alagúthoz.",
+        "error": "Hiba",
+        "forwardDescriptionClientDynamic": "SOCKS a helyi {{sourcePort}} porton.",
+        "forwardDescriptionClientLocal": "Helyi {{sourcePort}} → távoli {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Távoli {{sourcePort}} → helyi {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS a jelenlegi gazda {{sourcePort}} portján.",
+        "forwardDescriptionServerLocal": "Jelenlegi gazda {{sourcePort}} → végpont {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Végpont {{endpointPort}} → jelenlegi gazda {{sourcePort}}.",
+        "host": "Gazda",
+        "intermediateHost": "Köztes gazda",
+        "invalidBindIp": "A helyi IP-címnek érvényes IPv4-címnek kell lennie.",
+        "invalidEndpointPort": "A végpont portjának 1 és 65535 között kell lennie.",
+        "invalidLocalPort": "A helyi portnak 1 és 65535 között kell lennie.",
+        "invalidLocalTargetIp": "A helyi célcímnek érvényes IPv4-címnek kell lennie.",
+        "invalidLocalTargetPort": "A helyi célportnak 1 és 65535 között kell lennie.",
+        "invalidRemoteAddress": "A távoli cím megadása kötelező.",
+        "invalidRemotePort": "A távoli portnak 1 és 65535 között kell lennie.",
+        "lastError": "Utolsó hiba",
+        "lastStarted": "Utolsó indítás",
+        "lastTested": "Utolsó tesztelés",
+        "localAddress": "Helyi cím",
+        "localPort": "Helyi port",
+        "localSaveError": "A helyi kliens alagutak mentése sikertelen",
+        "localSaved": "Kliens alagutak mentve",
+        "manualControlError": "Az alagút állapotának frissítése sikertelen.",
+        "maxRetries": "Maximális újrapróbálkozások",
+        "mode": "Mód",
+        "nextRetryIn": "Következő újrapróbálkozás {{seconds}} másodperc múlva",
+        "noClientTunnels": "Nincsenek konfigurált kliens alagutak ezen az asztalon.",
+        "noSshTunnels": "Nincsenek SSH alagutak",
+        "port": "Port",
+        "remoteBindAddress": "Távoli kötési cím",
+        "remoteHost": "Távoli gazdagép",
+        "remotePort": "Távoli port",
+        "retryInterval": "Újrapróbálási időköz (másodperc)",
+        "route": "Útvonal:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS a(z) {{endpoint}} keresztül",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} a(z) {{endpoint}} keresztül",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} a(z) {{endpoint}}-on → {{localHost}}:{{localPort}}",
+        "test": "Teszt",
+        "tunnelName": "Alagút neve",
+        "tunnelTestFailed": "Az alagút-teszt sikertelen",
+        "tunnelTestSucceeded": "Az alagút-teszt sikeres",
+        "type": "Alagút típusa",
+        "typeDynamic": "Dinamikus (-D)",
+        "typeLocal": "Helyi (-L)",
+        "typeRemote": "Távoli (-R)",
+        "working": "Folyamatban...",
+        "activeCount": "{{connected}}/{{total}} aktív",
+        "listensOn": "Kötve a localhost:{{port}}-hoz",
+        "socksProxy": "SOCKS5 proxy",
+        "waiting": "Várakozás",
+        "remoteSessionExpired": "A távoli szinkronizálási munkamenet lejárt. Kérjük, állítsa újra a távoli szinkronizálást, és próbálja meg újra.",
+        "activeTunnels": "Aktív alagutak",
+        "start": "Indítás",
+        "stop": "Leállítás",
+        "authTitle": "Alagút-hitelesítés",
+        "authRetry": "Az előző kódot nem fogadták el. Kérjük, adjon meg egy új kódot.",
+        "authAnswer": "Hitelesítési válasz",
+        "authContinue": "Folytatás",
+        "search": "Alagutak keresése",
+        "noMatches": "Nincs találat a keresési feltételekre",
+        "sshTunnels": "SSH-alagutak",
+        "edit": "Szerkesztés",
+        "editTitle": "Alagút szerkesztése a(z) {{name}} hoston",
+        "saved": "Alagutak mentve",
+        "saveFailed": "Az alagutak nem menthetők",
+        "addToHost": "Alagút hozzáadása a hosthoz",
+        "addTitle": "Új alagút a(z) {{name}} hoston",
+        "deleteTitle": "Törli ezt az alagutat?",
+        "deleteHint": "Megáll, és eltávolításra kerül a hostról.",
+        "addTunnel": "Alagút hozzáadása",
+        "listPort": "Port",
+        "listMode": "Mód",
+        "listHost": "Host",
+        "listDestination": "Cél",
+        "listStatus": "Állapot",
+        "pickHost": "Válasszon egy hostot"
+      },
+      "permissions": {
+        "use": {
+          "title": "Alagutak használata",
+          "description": "SSH-alagutak indítása, leállítása és figyelése, valamint kliens-alagút-előbeállítások mentése."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Alagutak engedélyezése",
+            "description": "SSH-alagutak beállítása ezen a gazdagépen keresztül."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X11-programokhoz használt X-szerver",
+            "description": "Ahol az X11-es alkalmazásokból indított programok ablakai megjelennek, például localhost:0. A Termix szerver csatlakozik hozzá, így ez főleg az asztali alkalmazáshoz való, ha a gépen fut a VcXsrv, XQuartz vagy Xwayland. Hagyd üresen, ha ki szeretnéd kapcsolni az X11-es alkalmazásokat.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Törlés"
+      },
+      "plugin": {
+        "name": "Alagutak",
+        "description": "SSH portátirányítás automatikus újracsatlakozással, valamint kliensalagutak az asztali alkalmazásból."
+      },
+      "operations": {
+        "list": {
+          "title": "Alagutak listázása"
+        },
+        "down": {
+          "title": "Alagutak leállítása"
+        },
+        "connect": {
+          "title": "Alagút csatlakoztatása"
+        },
+        "disconnect": {
+          "title": "Alagút leválasztása"
+        },
+        "name": "Alagút",
+        "tunnel": {
+          "title": "Alagutak",
+          "reason": "Utolsó hiba"
+        },
+        "events": {
+          "down": "Az alagút leállt",
+          "up": "Az alagút újra elérhető"
+        }
+      },
+      "hostTile": {
+        "title": "Alagutak",
+        "empty": "Nincsenek mentett alagutak ezen a hoszton."
+      },
+      "x11": {
+        "title": "X11-es alkalmazások",
+        "loading": "Betöltés...",
+        "loadFailed": "Az X11-es programok betöltése sikertelen.",
+        "startFailed": "A program indítása sikertelen.",
+        "stopFailed": "A program leállítása sikertelen.",
+        "notConfigured": "Nincs beállítva X-szerver",
+        "notConfiguredHint": "Egy rendszergazda állítja be az X11-programokhoz használt X-szervert a Beállítások > Alagutak menüpontban, például localhost:0 formátumban, ha a VcXsrv vagy XQuartz fut az asztali alkalmazás mellett.",
+        "host": "Gazdagép",
+        "pickHost": "Válassz egy gazdagépet",
+        "commandPlaceholder": "Egy program, például xclock vagy virt-manager",
+        "start": "Indítás",
+        "stop": "Leállítás",
+        "remove": "Eltávolítás",
+        "hint": "A program a gazdagépen fut SSH-n keresztül X11-es továbbítással, az ablakai pedig a saját X-szervereden nyílnak meg. Az utolsó ablak bezárása leállítja a programot.",
+        "empty": "Még nem indult el egyetlen program sem",
+        "programs": "Programok",
+        "running": "Fut",
+        "exited": "Kilépett ({{code}})"
+      }
     }
   }
 }

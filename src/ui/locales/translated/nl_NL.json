@@ -5084,6 +5084,263 @@
         "copied": "Gekopieerd",
         "maxItems": "Aantal te tonen snippets"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Tunnel toevoegen",
+        "autoStartDesc": "Deze tunnel automatisch verbinden wanneer de host wordt geladen",
+        "autoStartLabel": "Automatisch starten",
+        "connectBtn": "Verbinden",
+        "disconnectBtn": "Verbinding verbreken",
+        "endpointHost": "Eindpunt-host",
+        "endpointHostPlaceholder": "Zelfde host, SSH-host of bereikbare host/IP",
+        "endpointPort": "Eindpunt-poort",
+        "failedToConnectTunnel": "Verbinding mislukt",
+        "failedToDisconnectTunnel": "Verbreken van verbinding mislukt",
+        "maxRetries": "Max. pogingen",
+        "noTunnelsConfigured": "Geen tunnels geconfigureerd.",
+        "retryIntervalS": "Opnieuw proberen interval (s)",
+        "serverTunnelsSection": "Server-tunnels",
+        "sourcePort": "Bronpoort",
+        "tabTunnels": "Tunnels",
+        "tunnelConnecting": "Tunnel verbinding maken...",
+        "tunnelDisconnected": "Tunnel verbinding verbroken",
+        "tunnelLabel": "Tunnel {{number}}",
+        "tunnelModeDynamicDesc": "Maak een SOCKS5-proxy op een lokale poort voor dynamische poortforwarding.",
+        "tunnelModeLocalDesc": "Stuur een lokale poort door naar een poort op de externe server (of een host die daar vanaf bereikbaar is).",
+        "tunnelModeRemoteDesc": "Stuur een poort op de externe server door naar een lokale poort op je computer.",
+        "tunnelRequirementsText": "De SSH-server moet AllowTcpForwarding yes hebben in /etc/ssh/sshd_config. Remote tunnels die luisteren op een ander adres dan localhost hebben ook GatewayPorts yes nodig.",
+        "tunnelType": "Tunneltype",
+        "bindHost": "Bind-host",
+        "docsLink": "Documentatie bekijken",
+        "hostNotFound": "Host niet gevonden",
+        "loadingHost": "Host laden...",
+        "tunnelsMoved": "Voeg tunnels toe voor deze host en bewerk ze in het tabblad Tunnels.",
+        "enableTunneling": "Tunneling inschakelen",
+        "enableTunnelingDesc": "SSH-tunnelfunctionaliteit inschakelen voor deze host",
+        "tunnelSettings": "Tunnelinstellingen"
+      },
+      "nav": {
+        "portForwarding": "Forwarding",
+        "tunnels": "Tunnels"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (lokaal luisteren)",
+        "localTargetHost": "127.0.0.1 (doel op deze computer)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (luisteren op eindpunt)",
+        "remoteTargetHost": "127.0.0.1 (doel vanaf eindpunt)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS-luisteraar)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} lokale client-tunnel geconfigureerd op dit bureaublad.",
+        "c2sCurrentLocalConfig_other": "{{count}} lokale client-tunnels geconfigureerd op dit bureaublad.",
+        "c2sLoadPreset": "Laden",
+        "c2sNoPresetSelected": "Geen voorinstelling geselecteerd",
+        "c2sNoPresets": "Geen voorinstellingen opgeslagen",
+        "c2sPresetDeleted": "Voorinstelling client-tunnel verwijderd",
+        "c2sPresetLoadError": "Laden van voorinstellingen client-tunnel mislukt",
+        "c2sPresetLoaded": "Voorinstelling client-tunnel lokaal geladen",
+        "c2sPresetName": "Naam voorinstelling",
+        "c2sPresetNamePlaceholder": "Naam client-voorinstelling",
+        "c2sPresetRenamed": "Voorinstelling client-tunnel hernoemd",
+        "c2sPresetSaved": "Voorinstelling client-tunnel opgeslagen",
+        "c2sPresetSyncNote": "Voorinstellingen zijn expliciete momentopnames; het laden van een voorinstelling vervangt de lokale lijst met client-tunnels van deze bureaubladclient.",
+        "c2sPresetToLoad": "Te laden voorinstelling",
+        "c2sTunnelPresets": "Voorinstellingen client-tunnel",
+        "c2sTunnelPresetsUnavailable": "Voorinstellingen client-tunnel zijn alleen beschikbaar in de bureaubladclient.",
+        "c2sPresetRenameError": "Hernoemen van de voorinstelling mislukt",
+        "c2sPresetDeleteError": "Verwijderen van de voorinstelling mislukt",
+        "c2sPresetDeleteConfirm": "Voorinstelling {{name}} verwijderen?"
+      },
+      "tunnels": {
+        "filterAll": "Allemaal",
+        "filterStopped": "Gestopt",
+        "shownCount": "{{shown}} van {{total}}",
+        "attempt": "Poging {{current}} van {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} via {{endpoint}}",
+        "autoNameClientLocal": "Lokaal {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → lokaal {{localPort}}",
+        "autoStart": "Automatisch starten",
+        "cancel": "Annuleren",
+        "canceling": "Annuleren...",
+        "clientAutoStartDesc": "Start wanneer deze desktopclient opent en blijft verbonden.",
+        "clientManualStartDesc": "Gebruik Start en Stop in deze rij. Termix opent deze niet automatisch.",
+        "clientRemoteServerNote": "Voorwaartse doorsturing vereist mogelijk AllowTcpForwarding en GatewayPorts op de SSH-server van het eindpunt. De externe poort sluit wanneer deze desktop verbinding verliest.",
+        "clientTunnelStarted": "Clienttunnel gestart",
+        "clientTunnelStopped": "Clienttunnel gestopt",
+        "tunnelStarted": "Tunnel gestart",
+        "tunnelStopped": "Tunnel gestopt",
+        "clientTunnels": "Clienttunnels",
+        "connected": "Verbonden",
+        "connecting": "Verbinden...",
+        "createFirstTunnelMessage": "Je hebt nog geen SSH-tunnels aangemaakt. Configureer tunnelverbindingen in de Host Manager om te beginnen.",
+        "currentHostPort": "Huidige hostpoort",
+        "destination": "Bestemming",
+        "destinationAddress": "Bestemmingsadres",
+        "destinationPort": "Bestemmingspoort",
+        "disconnected": "Verbinding verbroken",
+        "duplicateAutoStartBind": "Slechts één automatisch startende clienttunnel kan {{bind}} gebruiken.",
+        "endpointPort": "Eindpuntpoort",
+        "endpointSshHost": "Eindpunt SSH-host",
+        "endpointSshHostPlaceholder": "Selecteer een geconfigureerde host",
+        "endpointSshHostRequired": "Selecteer een eindpunt SSH-host voor elke clienttunnel.",
+        "error": "Fout",
+        "forwardDescriptionClientDynamic": "SOCKS op lokale poort {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Lokaal {{sourcePort}} → extern {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Extern {{sourcePort}} → lokaal {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS op huidige host {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Huidige host {{sourcePort}} → eindpunt {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Eindpunt {{endpointPort}} → huidige host {{sourcePort}}.",
+        "host": "Host",
+        "intermediateHost": "Tussenhost",
+        "invalidBindIp": "Lokaal IP-adres moet een geldig IPv4-adres zijn.",
+        "invalidEndpointPort": "Eindpuntpoort moet tussen 1 en 65535 liggen.",
+        "invalidLocalPort": "Lokale poort moet tussen 1 en 65535 liggen.",
+        "invalidLocalTargetIp": "Lokaal doel-IP-adres moet een geldig IPv4-adres zijn.",
+        "invalidLocalTargetPort": "Lokale doel-poort moet tussen 1 en 65535 liggen.",
+        "invalidRemoteAddress": "Extern adres is verplicht.",
+        "invalidRemotePort": "Externe poort moet tussen 1 en 65535 liggen.",
+        "lastError": "Laatste fout",
+        "lastStarted": "Laatst gestart",
+        "lastTested": "Laatst getest",
+        "localAddress": "Lokaal adres",
+        "localPort": "Lokale poort",
+        "localSaveError": "Lokale clienttunnels konden niet worden opgeslagen",
+        "localSaved": "Clienttunnels opgeslagen",
+        "manualControlError": "Status van tunnel kon niet worden bijgewerkt.",
+        "maxRetries": "Max. pogingen",
+        "mode": "Modus",
+        "nextRetryIn": "Volgende poging over {{seconds}} seconden",
+        "noClientTunnels": "Geen clienttunnels geconfigureerd op deze desktop.",
+        "noSshTunnels": "Geen SSH-tunnels",
+        "port": "Poort",
+        "remoteBindAddress": "Extern bindadres",
+        "remoteHost": "Verre host",
+        "remotePort": "Verre poort",
+        "retryInterval": "Opnieuw probeerinterval (seconden)",
+        "route": "Route:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS via {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} via {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} op {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Testen",
+        "tunnelName": "Tunnelnaam",
+        "tunnelTestFailed": "Tunneltest mislukt",
+        "tunnelTestSucceeded": "Tunneltest geslaagd",
+        "type": "Tunneltype",
+        "typeDynamic": "Dynamisch (-D)",
+        "typeLocal": "Lokaal (-L)",
+        "typeRemote": "Ver (-R)",
+        "working": "Bezig...",
+        "activeCount": "{{connected}}/{{total}} actief",
+        "listensOn": "Gebonden aan localhost:{{port}}",
+        "socksProxy": "SOCKS5-proxy",
+        "waiting": "Wachten",
+        "remoteSessionExpired": "Remote Sync-sessie verlopen. Verbind opnieuw met Remote Sync en probeer het opnieuw.",
+        "activeTunnels": "Actieve tunnels",
+        "start": "Starten",
+        "stop": "Stoppen",
+        "authTitle": "Tunnelauthenticatie",
+        "authRetry": "De vorige code werd niet geaccepteerd. Voer een nieuwe code in.",
+        "authAnswer": "Authenticatieantwoord",
+        "authContinue": "Doorgaan",
+        "search": "Tunnels zoeken",
+        "noMatches": "Geen tunnels gevonden die overeenkomen met uw zoekopdracht",
+        "sshTunnels": "SSH-tunnels",
+        "edit": "Bewerken",
+        "editTitle": "Tunnel bewerken op {{name}}",
+        "saved": "Tunnels opgeslagen",
+        "saveFailed": "Kon tunnels niet opslaan",
+        "addToHost": "Tunnel toevoegen aan host",
+        "addTitle": "Nieuwe tunnel op {{name}}",
+        "deleteTitle": "Deze tunnel verwijderen?",
+        "deleteHint": "De tunnel wordt gestopt en van de host verwijderd.",
+        "addTunnel": "Tunnel toevoegen",
+        "listPort": "Poort",
+        "listMode": "Modus",
+        "listHost": "Host",
+        "listDestination": "Bestemming",
+        "listStatus": "Status",
+        "pickHost": "Kies een host"
+      },
+      "permissions": {
+        "use": {
+          "title": "Tunnels gebruiken",
+          "description": "SSH-tunnels starten, stoppen en bekijken, en clienttunnelvoorkeuren opslaan."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Tunnels inschakelen",
+            "description": "SSH-tunnels via deze host instellen."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X-server voor X11-programma's",
+            "description": "Waar de vensters van programma's die vanuit X11-apps worden gestart, verschijnen, zoals localhost:0. De Termix-server maakt verbinding met deze server, dus dit is voornamelijk bedoeld voor de desktop-app met VcXsrv, XQuartz of Xwayland op deze computer. Laat leeg om X11-apps uit te schakelen.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Verwijderen"
+      },
+      "plugin": {
+        "name": "Tunnels",
+        "description": "SSH-portforwarding die automatisch opnieuw verbinding maakt, plus clienttunnels vanuit de desktop-app."
+      },
+      "operations": {
+        "list": {
+          "title": "Tunnels tonen"
+        },
+        "down": {
+          "title": "Tunnels stoppen"
+        },
+        "connect": {
+          "title": "Tunnel verbinden"
+        },
+        "disconnect": {
+          "title": "Tunnel verbreken"
+        },
+        "name": "Tunnel",
+        "tunnel": {
+          "title": "Tunnels",
+          "reason": "Laatste fout"
+        },
+        "events": {
+          "down": "Tunnel is gestopt",
+          "up": "Tunnel is weer actief"
+        }
+      },
+      "hostTile": {
+        "title": "Tunnels",
+        "empty": "Geen opgeslagen tunnels op deze host."
+      },
+      "x11": {
+        "title": "X11-apps",
+        "loading": "Laden...",
+        "loadFailed": "Kan X11-programma's niet laden.",
+        "startFailed": "Kan het programma niet starten.",
+        "stopFailed": "Kan het programma niet stoppen.",
+        "notConfigured": "Geen X-server ingesteld",
+        "notConfiguredHint": "Een beheerder stelt de X-server voor X11-programma's in via Instellingen > Tunnels, bijvoorbeeld localhost:0 met VcXsrv of XQuartz die naast de desktop-app draait.",
+        "host": "Host",
+        "pickHost": "Kies een host",
+        "commandPlaceholder": "Een programma, zoals xclock of virt-manager",
+        "start": "Starten",
+        "stop": "Stoppen",
+        "remove": "Verwijderen",
+        "hint": "Het programma wordt via SSH met X11-forwarding op de host uitgevoerd en de vensters openen zich op uw X-server. Als u het laatste venster sluit, wordt het programma beëindigd.",
+        "empty": "Nog geen programma's gestart",
+        "programs": "Programma's",
+        "running": "Actief",
+        "exited": "Afgesloten ({{code}})"
+      }
     }
   }
 }

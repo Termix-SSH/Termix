@@ -5084,6 +5084,263 @@
         "copied": "কপি হয়েছে",
         "maxItems": "কয়টি স্নিপেট দেখাবেন"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "টানেল যোগ করুন",
+        "autoStartDesc": "হোস্ট লোড হলে এই টানেলটি স্বয়ংক্রিয়ভাবে সংযোগ করুন",
+        "autoStartLabel": "স্বয়ংক্রিয় শুরু",
+        "connectBtn": "সংযোগ করুন",
+        "disconnectBtn": "সংযোগ বিচ্ছিন্ন করুন",
+        "endpointHost": "এন্ডপয়েন্ট হোস্ট",
+        "endpointHostPlaceholder": "একই হোস্ট, SSH হোস্ট, বা অ্যাক্সেসযোগ্য হোস্ট/IP",
+        "endpointPort": "এন্ডপয়েন্ট পোর্ট",
+        "failedToConnectTunnel": "সংযোগ করতে ব্যর্থ হয়েছে",
+        "failedToDisconnectTunnel": "সংযোগ বিচ্ছিন্ন করতে ব্যর্থ হয়েছে",
+        "maxRetries": "সর্বোচ্চ পুনরায় চেষ্টা",
+        "noTunnelsConfigured": "কোনো টানেল কনফিগার করা নেই।",
+        "retryIntervalS": "পুনরায় চেষ্টার বিরতি (সেকেন্ড)",
+        "serverTunnelsSection": "সার্ভার টানেল",
+        "sourcePort": "সোর্স পোর্ট",
+        "tabTunnels": "টানেল",
+        "tunnelConnecting": "টানেল সংযোগ হচ্ছে...",
+        "tunnelDisconnected": "টানেল সংযোগ বিচ্ছিন্ন",
+        "tunnelLabel": "টানেল {{number}}",
+        "tunnelModeDynamicDesc": "ডায়নামিক পোর্ট ফরওয়ার্ডিংয়ের জন্য একটি স্থানীয় পোর্টে SOCKS5 প্রক্সি তৈরি করুন।",
+        "tunnelModeLocalDesc": "একটি স্থানীয় পোর্টকে রিমোট সার্ভারের (বা তার থেকে অ্যাক্সেসযোগ্য হোস্টের) একটি পোর্টে ফরওয়ার্ড করুন।",
+        "tunnelModeRemoteDesc": "রিমোট সার্ভারের একটি পোর্টকে আপনার মেশিনের একটি স্থানীয় পোর্টে ফরওয়ার্ড করুন।",
+        "tunnelRequirementsText": "SSH সার্ভারে /etc/ssh/sshd_config ফাইলে AllowTcpForwarding yes থাকতে হবে। localhost ছাড়া অন্য ঠিকানায় শোনার রিমোট টানেলগুলোর জন্য GatewayPorts yes প্রয়োজন।",
+        "tunnelType": "টানেল টাইপ",
+        "bindHost": "বাইন্ড হোস্ট",
+        "docsLink": "ডক্স দেখুন",
+        "hostNotFound": "হোস্ট পাওয়া যায়নি",
+        "loadingHost": "হোস্ট লোড হচ্ছে...",
+        "tunnelsMoved": "টিউনেল ট্যাবে এই হোস্টের টিউনেল যোগ এবং সম্পাদন করুন।",
+        "enableTunneling": "টানেলিং সক্রিয় করুন",
+        "enableTunnelingDesc": "এই হোস্টের জন্য SSH টানেল কার্যকারিতা সক্রিয় করুন",
+        "tunnelSettings": "টানেল সেটিংস"
+      },
+      "nav": {
+        "portForwarding": "ফরওয়ার্ডিং",
+        "tunnels": "টানেল"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (স্থানীয়ভাবে শুনুন)",
+        "localTargetHost": "127.0.0.1 (এই কম্পিউটারে টার্গেট)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (এন্ডপয়েন্টে শুনুন)",
+        "remoteTargetHost": "127.0.0.1 (এন্ডপয়েন্ট থেকে টার্গেট)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS লিসেনার)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "এই ডেস্কটপে {{count}}টি স্থানীয় ক্লায়েন্ট টানেল কনফিগার করা আছে।",
+        "c2sCurrentLocalConfig_other": "এই ডেস্কটপে {{count}}টি স্থানীয় ক্লায়েন্ট টানেল কনফিগার করা আছে।",
+        "c2sLoadPreset": "লোড করুন",
+        "c2sNoPresetSelected": "কোনো প্রিসেট নির্বাচন করা হয়নি",
+        "c2sNoPresets": "কোনো প্রিসেট সেভ করা নেই",
+        "c2sPresetDeleted": "ক্লায়েন্ট টানেল প্রিসেট মুছে ফেলা হয়েছে",
+        "c2sPresetLoadError": "ক্লায়েন্ট টানেল প্রিসেট লোড করতে ব্যর্থ হয়েছে",
+        "c2sPresetLoaded": "ক্লায়েন্ট টানেল প্রিসেট স্থানীয়ভাবে লোড হয়েছে",
+        "c2sPresetName": "প্রিসেটের নাম",
+        "c2sPresetNamePlaceholder": "ক্লায়েন্ট প্রিসেটের নাম",
+        "c2sPresetRenamed": "ক্লায়েন্ট টানেল প্রিসেটের নাম পরিবর্তন করা হয়েছে",
+        "c2sPresetSaved": "ক্লায়েন্ট টানেল প্রিসেট সেভ করা হয়েছে",
+        "c2sPresetSyncNote": "প্রিসেটগুলো হলো স্পষ্ট স্ন্যাপশট; একটি লোড করলে এটি এই ডেস্কটপ ক্লায়েন্টের স্থানীয় ক্লায়েন্ট টানেল তালিকা প্রতিস্থাপন করবে।",
+        "c2sPresetToLoad": "লোড করার জন্য প্রিসেট",
+        "c2sTunnelPresets": "ক্লায়েন্ট টানেল প্রিসেট",
+        "c2sTunnelPresetsUnavailable": "ক্লায়েন্ট টানেল প্রিসেট শুধুমাত্র ডেস্কটপ ক্লায়েন্টে উপলব্ধ।",
+        "c2sPresetRenameError": "প্রিসেটের নাম পরিবর্তন করতে ব্যর্থ হয়েছে",
+        "c2sPresetDeleteError": "প্রিসেট মুছে ফেলতে ব্যর্থ হয়েছে",
+        "c2sPresetDeleteConfirm": "প্রিসেট {{name}} মুছে ফেলবেন?"
+      },
+      "tunnels": {
+        "filterAll": "সব",
+        "filterStopped": "বন্ধ",
+        "shownCount": "{{total}} এর মধ্যে {{shown}}",
+        "attempt": "{{max}} এর মধ্যে চেষ্টা {{current}}",
+        "autoNameClientDynamic": "{{endpoint}} এর মাধ্যমে SOCKS {{localPort}}",
+        "autoNameClientLocal": "স্থানীয় {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → স্থানীয় {{localPort}}",
+        "autoStart": "স্বয়ংক্রিয় শুরু",
+        "cancel": "বাতিল",
+        "canceling": "বাতিল করা হচ্ছে...",
+        "clientAutoStartDesc": "এই ডেস্কটপ ক্লায়েন্ট খোলার সময় শুরু হয় এবং সংযুক্ত থাকে।",
+        "clientManualStartDesc": "এই সারি থেকে শুরু এবং বন্ধ ব্যবহার করুন। Termix এটি স্বয়ংক্রিয়ভাবে খুলবে না।",
+        "clientRemoteServerNote": "রিমোট ফরওয়ার্ডিংয়ের জন্য এন্ডপয়েন্ট SSH সার্ভারে AllowTcpForwarding এবং GatewayPorts প্রয়োজন হতে পারে। এই ডেস্কটপ সংযোগ বিচ্ছিন্ন হলে রিমোট পোর্ট বন্ধ হয়ে যায়।",
+        "clientTunnelStarted": "ক্লায়েন্ট টানেল শুরু হয়েছে",
+        "clientTunnelStopped": "ক্লায়েন্ট টানেল বন্ধ হয়েছে",
+        "tunnelStarted": "টানেল শুরু হয়েছে",
+        "tunnelStopped": "টানেল বন্ধ হয়েছে",
+        "clientTunnels": "ক্লায়েন্ট টানেল",
+        "connected": "সংযুক্ত",
+        "connecting": "সংযুক্ত হচ্ছে...",
+        "createFirstTunnelMessage": "আপনি এখন পর্যন্ত কোনো SSH টানেল তৈরি করেননি। শুরু করতে হোস্ট ম্যানেজারে টানেল সংযোগ কনফিগার করুন।",
+        "currentHostPort": "বর্তমান হোস্ট পোর্ট",
+        "destination": "গন্তব্য",
+        "destinationAddress": "গন্তব্য ঠিকানা",
+        "destinationPort": "গন্তব্য পোর্ট",
+        "disconnected": "সংযোগ বিচ্ছিন্ন",
+        "duplicateAutoStartBind": "শুধুমাত্র একটি স্বয়ংক্রিয়-শুরু ক্লায়েন্ট টানেল {{bind}} ব্যবহার করতে পারে।",
+        "endpointPort": "এন্ডপয়েন্ট পোর্ট",
+        "endpointSshHost": "এন্ডপয়েন্ট SSH হোস্ট",
+        "endpointSshHostPlaceholder": "একটি কনফিগার করা হোস্ট নির্বাচন করুন",
+        "endpointSshHostRequired": "প্রতিটি ক্লায়েন্ট টানেলের জন্য একটি এন্ডপয়েন্ট SSH হোস্ট নির্বাচন করুন।",
+        "error": "ত্রুটি",
+        "forwardDescriptionClientDynamic": "স্থানীয় পোর্ট {{sourcePort}} এ SOCKS।",
+        "forwardDescriptionClientLocal": "স্থানীয় {{sourcePort}} → রিমোট {{endpointPort}}।",
+        "forwardDescriptionClientRemote": "রিমোট {{sourcePort}} → স্থানীয় {{endpointPort}}।",
+        "forwardDescriptionServerDynamic": "বর্তমান হোস্ট {{sourcePort}} এ SOCKS।",
+        "forwardDescriptionServerLocal": "বর্তমান হোস্ট {{sourcePort}} → এন্ডপয়েন্ট {{endpointPort}}।",
+        "forwardDescriptionServerRemote": "এন্ডপয়েন্ট {{endpointPort}} → বর্তমান হোস্ট {{sourcePort}}।",
+        "host": "হোস্ট",
+        "intermediateHost": "মধ্যবর্তী হোস্ট",
+        "invalidBindIp": "স্থানীয় IP অবশ্যই একটি বৈধ IPv4 ঠিকানা হতে হবে।",
+        "invalidEndpointPort": "এন্ডপয়েন্ট পোর্ট ১ থেকে ৬৫৫৩৫ এর মধ্যে হতে হবে।",
+        "invalidLocalPort": "স্থানীয় পোর্ট ১ থেকে ৬৫৫৩৫ এর মধ্যে হতে হবে।",
+        "invalidLocalTargetIp": "স্থানীয় টার্গেট IP অবশ্যই একটি বৈধ IPv4 ঠিকানা হতে হবে।",
+        "invalidLocalTargetPort": "স্থানীয় টার্গেট পোর্ট ১ থেকে ৬৫৫৩৫ এর মধ্যে হতে হবে।",
+        "invalidRemoteAddress": "রিমোট ঠিকানা প্রয়োজন।",
+        "invalidRemotePort": "রিমোট পোর্ট ১ থেকে ৬৫৫৩৫ এর মধ্যে হতে হবে।",
+        "lastError": "সর্বশেষ ত্রুটি",
+        "lastStarted": "সর্বশেষ শুরু",
+        "lastTested": "সর্বশেষ পরীক্ষা",
+        "localAddress": "স্থানীয় ঠিকানা",
+        "localPort": "স্থানীয় পোর্ট",
+        "localSaveError": "স্থানীয় ক্লায়েন্ট টানেল সংরক্ষণে ব্যর্থ হয়েছে",
+        "localSaved": "ক্লায়েন্ট টানেল সংরক্ষিত হয়েছে",
+        "manualControlError": "টানেল অবস্থা আপডেট করতে ব্যর্থ হয়েছে।",
+        "maxRetries": "সর্বোচ্চ পুনরায় চেষ্টা",
+        "mode": "মোড",
+        "nextRetryIn": "{{seconds}} সেকেন্ড পর পরবর্তী চেষ্টা",
+        "noClientTunnels": "এই ডেস্কটপে কোনো ক্লায়েন্ট টানেল কনফিগার করা নেই।",
+        "noSshTunnels": "কোনো SSH টানেল নেই",
+        "port": "পোর্ট",
+        "remoteBindAddress": "রিমোট বাইন্ড ঠিকানা",
+        "remoteHost": "রিমোট হোস্ট",
+        "remotePort": "রিমোট পোর্ট",
+        "retryInterval": "পুনরায় চেষ্টার বিরতি (সেকেন্ড)",
+        "route": "রুট:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → {{endpoint}} এর মাধ্যমে SOCKS",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} {{endpoint}} এর মাধ্যমে",
+        "summaryClientRemote": "{{endpoint}} এ {{remoteHost}}:{{remotePort}} → {{localHost}}:{{localPort}}",
+        "test": "পরীক্ষা করুন",
+        "tunnelName": "টানেলের নাম",
+        "tunnelTestFailed": "টানেল পরীক্ষা ব্যর্থ হয়েছে",
+        "tunnelTestSucceeded": "টানেল পরীক্ষা সফল হয়েছে",
+        "type": "টানেলের ধরন",
+        "typeDynamic": "ডায়নামিক (-D)",
+        "typeLocal": "লোকাল (-L)",
+        "typeRemote": "রিমোট (-R)",
+        "working": "কাজ চলছে...",
+        "activeCount": "{{connected}}/{{total}} সক্রিয়",
+        "listensOn": "লোকালহোস্ট:{{port}} এ বাঁধা",
+        "socksProxy": "SOCKS5 প্রক্সি",
+        "waiting": "অপেক্ষা করছে",
+        "remoteSessionExpired": "রিমোট সিঙ্ক সেশন মেয়াদোত্তীর্ণ হয়েছে। রিমোট সিঙ্ক পুনরায় সংযোগ করুন এবং আবার চেষ্টা করুন।",
+        "activeTunnels": "সক্রিয় টানেল",
+        "start": "শুরু করুন",
+        "stop": "বন্ধ করুন",
+        "authTitle": "টানেল প্রমাণীকরণ",
+        "authRetry": "পূর্ববর্তী কোডটি গ্রহণ করা হয়নি। একটি নতুন কোড লিখুন।",
+        "authAnswer": "প্রমাণীকরণের প্রতিক্রিয়া",
+        "authContinue": "চালিয়ে যান",
+        "search": "টানেল খুঁজুন",
+        "noMatches": "আপনার অনুসন্ধানের সাথে কোনো টানেল মিলছে না",
+        "sshTunnels": "SSH টিউনেল",
+        "edit": "সম্পাদন",
+        "editTitle": "{{name}}-এ টিউনেল সম্পাদন",
+        "saved": "টিউনেল সংরক্ষিত হয়েছে",
+        "saveFailed": "টিউনেল সংরক্ষণ করা যায়নি",
+        "addToHost": "হোস্টে টিউনেল যোগ করুন",
+        "addTitle": "{{name}}-এ নতুন টিউনেল",
+        "deleteTitle": "এই টিউনেলটি মুছে ফেলবেন?",
+        "deleteHint": "এটি বন্ধ হয়ে যাবে এবং হোস্ট থেকে সরিয়ে নেওয়া হবে।",
+        "addTunnel": "টিউনেল যোগ করুন",
+        "listPort": "পোর্ট",
+        "listMode": "মোড",
+        "listHost": "হোস্ট",
+        "listDestination": "গন্তব্য",
+        "listStatus": "স্ট্যাটাস",
+        "pickHost": "একটি হোস্ট নির্বাচন করুন"
+      },
+      "permissions": {
+        "use": {
+          "title": "টানেল ব্যবহার করুন",
+          "description": "SSH টানেল শুরু, বন্ধ এবং পর্যবেক্ষণ করুন, এবং ক্লায়েন্ট টানেল প্রিসেট সংরক্ষণ করুন।"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "টানেল সক্রিয় করুন",
+            "description": "এই হোস্টের মাধ্যমে SSH টানেল সেটআপ করুন।"
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X11 প্রোগ্রামের জন্য X সার্ভার",
+            "description": "X11 অ্যাপ থেকে শুরু করা প্রোগ্রামের উইন্ডো কোথায় দেখাবে, যেমন localhost:0। Termix সার্ভার এটির সাথে সংযোগ স্থাপন করে, তাই এটি মূলত এই কম্পিউটারে VcXsrv, XQuartz বা Xwayland সহ ডেস্কটপ অ্যাপের জন্য। X11 অ্যাপ বন্ধ করতে খালি রাখুন।",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "মুছে ফেলুন"
+      },
+      "plugin": {
+        "name": "টানেল",
+        "description": "নিজে থেকেই পুনরায় সংযোগ স্থাপন করে এমন SSH পোর্ট ফরওয়ার্ডিং, পাশাপাশি ডেস্কটপ অ্যাপ থেকে ক্লায়েন্ট টানেল।"
+      },
+      "operations": {
+        "list": {
+          "title": "টানেল তালিকা"
+        },
+        "down": {
+          "title": "টানেল বন্ধ"
+        },
+        "connect": {
+          "title": "একটি টানেল সংযোগ করুন"
+        },
+        "disconnect": {
+          "title": "একটি টানেল বিচ্ছিন্ন করুন"
+        },
+        "name": "টানেল",
+        "tunnel": {
+          "title": "টানেল",
+          "reason": "সর্বশেষ ত্রুটি"
+        },
+        "events": {
+          "down": "টানেল বন্ধ হয়ে গেছে",
+          "up": "টানেল আবার চালু হয়েছে"
+        }
+      },
+      "hostTile": {
+        "title": "টানেল",
+        "empty": "এই হোস্টে কোনো সেভ করা টানেল নেই।"
+      },
+      "x11": {
+        "title": "X11 অ্যাপ",
+        "loading": "লোড হচ্ছে...",
+        "loadFailed": "X11 প্রোগ্রাম লোড করা যায়নি।",
+        "startFailed": "প্রোগ্রামটি শুরু করা যায়নি।",
+        "stopFailed": "প্রোগ্রামটি থামানো যায়নি।",
+        "notConfigured": "কোনো X সার্ভার সেট করা নেই",
+        "notConfiguredHint": "একজন প্রশাসক সেটিংস, টানেল বিভাগে X11 প্রোগ্রামের জন্য X সার্ভার সেট করেন, যেমন ডেস্কটপ অ্যাপের পাশে VcXsrv বা XQuartz চলমান থাকলে localhost:0।",
+        "host": "হোস্ট",
+        "pickHost": "একটি হোস্ট নির্বাচন করুন",
+        "commandPlaceholder": "যেমন xclock বা virt-manager এর মতো একটি প্রোগ্রাম",
+        "start": "শুরু করুন",
+        "stop": "বন্ধ করুন",
+        "remove": "সরান",
+        "hint": "প্রোগ্রামটি SSH-এর মাধ্যমে X11 ফরওয়ার্ডিং ব্যবহার করে হোস্টে চলে এবং এর উইন্ডো আপনার X সার্ভারে খোলে। এর শেষ উইন্ডো বন্ধ করলে এটি শেষ হয়ে যায়।",
+        "empty": "এখনো কোনো প্রোগ্রাম শুরু হয়নি",
+        "programs": "প্রোগ্রামসমূহ",
+        "running": "চলমান",
+        "exited": "বেরিয়ে এসেছে ({{code}})"
+      }
     }
   }
 }

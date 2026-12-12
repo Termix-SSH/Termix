@@ -5084,6 +5084,263 @@
         "copied": "Kopierat",
         "maxItems": "Kommandon att visa"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Lägg till tunnel",
+        "autoStartDesc": "Anslut automatiskt till denna tunnel när värdens laddas",
+        "autoStartLabel": "Starta automatiskt",
+        "connectBtn": "Anslut",
+        "disconnectBtn": "Koppla från",
+        "endpointHost": "Mål värd",
+        "endpointHostPlaceholder": "Samma värd, SSH-värd eller nåbar värd/IP",
+        "endpointPort": "Mål port",
+        "failedToConnectTunnel": "Kunde inte ansluta",
+        "failedToDisconnectTunnel": "Kunde inte koppla från",
+        "maxRetries": "Max antal försök",
+        "noTunnelsConfigured": "Inga tunnlar konfigurerade.",
+        "retryIntervalS": "Försöksintervall (s)",
+        "serverTunnelsSection": "Servertunnlar",
+        "sourcePort": "Källport",
+        "tabTunnels": "Tunnlar",
+        "tunnelConnecting": "Tunneln ansluter...",
+        "tunnelDisconnected": "Tunneln är frånkopplad",
+        "tunnelLabel": "Tunnel {{number}}",
+        "tunnelModeDynamicDesc": "Skapa en SOCKS5-proxy på en lokal port för dynamisk portvidarebefordran.",
+        "tunnelModeLocalDesc": "Vidarebefordra en lokal port till en port på den fjärrservern (eller en värd som är nåbar från den).",
+        "tunnelModeRemoteDesc": "Vidarebefordra en port på den fjärrservern tillbaka till en lokal port på din dator.",
+        "tunnelRequirementsText": "SSH-servern måste ha AllowTcpForwarding yes i /etc/ssh/sshd_config. Fjärrtunnlar som lyssnar på en annan adress än localhost kräver även GatewayPorts yes.",
+        "tunnelType": "Tunneltyp",
+        "bindHost": "Bindningsvärd",
+        "docsLink": "Visa dokumentation",
+        "hostNotFound": "Värd hittades inte",
+        "loadingHost": "Laddar värd...",
+        "tunnelsMoved": "Lägg till och redigera värdens tunnlar i fliken Tunnlar.",
+        "enableTunneling": "Aktivera tunnlar",
+        "enableTunnelingDesc": "Aktivera SSH-tunnlar för denna värd",
+        "tunnelSettings": "Tunnelinställningar"
+      },
+      "nav": {
+        "portForwarding": "Portvidarebefordran",
+        "tunnels": "Tunnlar"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (lyssna lokalt)",
+        "localTargetHost": "127.0.0.1 (mål på denna dator)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (lyssna på målvärd)",
+        "remoteTargetHost": "127.0.0.1 (mål från målvärd)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS-lyssnare)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} lokal klienttunnel konfigurerad på denna dator.",
+        "c2sCurrentLocalConfig_other": "{{count}} lokala klienttunnlar konfigurerade på denna dator.",
+        "c2sLoadPreset": "Ladda",
+        "c2sNoPresetSelected": "Ingen förinställning vald",
+        "c2sNoPresets": "Inga förinställningar sparade",
+        "c2sPresetDeleted": "Klienttunnelns förinställning borttagen",
+        "c2sPresetLoadError": "Kunde inte ladda klienttunnelns förinställningar",
+        "c2sPresetLoaded": "Klienttunnelns förinställning laddad lokalt",
+        "c2sPresetName": "Namn på förinställning",
+        "c2sPresetNamePlaceholder": "Namn på klientförinställning",
+        "c2sPresetRenamed": "Klienttunnelns förinställning döpt om",
+        "c2sPresetSaved": "Klienttunnelns förinställning sparad",
+        "c2sPresetSyncNote": "Förinställningar är explicita ögonblicksbilder; att ladda en ersätter denna skrivbordsklients lokala lista över klienttunnlar.",
+        "c2sPresetToLoad": "Förinställning att ladda",
+        "c2sTunnelPresets": "Förinställningar för klienttunnlar",
+        "c2sTunnelPresetsUnavailable": "Förinställningar för klienttunnlar är endast tillgängliga i skrivbordsklienten.",
+        "c2sPresetRenameError": "Kunde inte döpa om förinställningen",
+        "c2sPresetDeleteError": "Kunde inte ta bort förinställningen",
+        "c2sPresetDeleteConfirm": "Ta bort förinställningen {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Alla",
+        "filterStopped": "Stoppad",
+        "shownCount": "{{shown}} av {{total}}",
+        "attempt": "Försök {{current}} av {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} via {{endpoint}}",
+        "autoNameClientLocal": "Lokal {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → lokal {{localPort}}",
+        "autoStart": "Autostart",
+        "cancel": "Avbryt",
+        "canceling": "Avbryter...",
+        "clientAutoStartDesc": "Startar när denna skrivbordsklient öppnas och förblir ansluten.",
+        "clientManualStartDesc": "Använd Starta och Stoppa i denna rad. Termix öppnar den inte automatiskt.",
+        "clientRemoteServerNote": "Remote forwarding kan kräva AllowTcpForwarding och GatewayPorts på endpointens SSH-server. Den remota porten stängs när detta skrivbord kopplas från.",
+        "clientTunnelStarted": "Klienttunneln startad",
+        "clientTunnelStopped": "Klienttunneln stoppad",
+        "tunnelStarted": "Tunneln startad",
+        "tunnelStopped": "Tunneln stoppad",
+        "clientTunnels": "Klienttunnlar",
+        "connected": "Ansluten",
+        "connecting": "Ansluter...",
+        "createFirstTunnelMessage": "Du har inte skapat några SSH-tunnlar ännu. Konfigurera tunnelanslutningar i Host Manager för att komma igång.",
+        "currentHostPort": "Aktuell värdport",
+        "destination": "Destination",
+        "destinationAddress": "Destinationsadress",
+        "destinationPort": "Destinationsport",
+        "disconnected": "Frånkopplad",
+        "duplicateAutoStartBind": "Endast en autostart-klienttunnel kan använda {{bind}}.",
+        "endpointPort": "Endpointport",
+        "endpointSshHost": "Endpoint SSH-värd",
+        "endpointSshHostPlaceholder": "Välj en konfigurerad värd",
+        "endpointSshHostRequired": "Välj en endpoint SSH-värd för varje klienttunnel.",
+        "error": "Fel",
+        "forwardDescriptionClientDynamic": "SOCKS på lokal port {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Lokal {{sourcePort}} → remote {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Remote {{sourcePort}} → lokal {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS på aktuell värd {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Aktuell värd {{sourcePort}} → endpoint {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Endpoint {{endpointPort}} → aktuell värd {{sourcePort}}.",
+        "host": "Värd",
+        "intermediateHost": "Mellanvärd",
+        "invalidBindIp": "Lokal IP måste vara en giltig IPv4-adress.",
+        "invalidEndpointPort": "Endpointport måste vara mellan 1 och 65535.",
+        "invalidLocalPort": "Lokal port måste vara mellan 1 och 65535.",
+        "invalidLocalTargetIp": "Lokal mål-IP måste vara en giltig IPv4-adress.",
+        "invalidLocalTargetPort": "Lokal målport måste vara mellan 1 och 65535.",
+        "invalidRemoteAddress": "Remote-adress krävs.",
+        "invalidRemotePort": "Remote-port måste vara mellan 1 och 65535.",
+        "lastError": "Senaste felet",
+        "lastStarted": "Senast startad",
+        "lastTested": "Senast testad",
+        "localAddress": "Lokal adress",
+        "localPort": "Lokal port",
+        "localSaveError": "Misslyckades med att spara lokala klienttunnlar",
+        "localSaved": "Klienttunnlar sparade",
+        "manualControlError": "Misslyckades med att uppdatera tunnelstatus.",
+        "maxRetries": "Max antal försök",
+        "mode": "Läge",
+        "nextRetryIn": "Nästa försök om {{seconds}} sekunder",
+        "noClientTunnels": "Inga klienttunnlar konfigurerade på detta skrivbord.",
+        "noSshTunnels": "Inga SSH-tunnlar",
+        "port": "Port",
+        "remoteBindAddress": "Remote bind-adress",
+        "remoteHost": "Remote Host",
+        "remotePort": "Remote Port",
+        "retryInterval": "Försöksintervall (sekunder)",
+        "route": "Rutt:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS via {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} via {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} på {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Testa",
+        "tunnelName": "Tunnelnamn",
+        "tunnelTestFailed": "Tunneltestet misslyckades",
+        "tunnelTestSucceeded": "Tunneltestet lyckades",
+        "type": "Tunneltyp",
+        "typeDynamic": "Dynamisk (-D)",
+        "typeLocal": "Lokal (-L)",
+        "typeRemote": "Remote (-R)",
+        "working": "Arbetar...",
+        "activeCount": "{{connected}}/{{total}} aktiva",
+        "listensOn": "Bunden till localhost:{{port}}",
+        "socksProxy": "SOCKS5-proxy",
+        "waiting": "Väntar",
+        "remoteSessionExpired": "Remote Sync-sessionen har löpt ut. Återanslut till Remote Sync och försök igen.",
+        "activeTunnels": "Aktiva tunnlar",
+        "start": "Starta",
+        "stop": "Stoppa",
+        "authTitle": "Tunnelautentisering",
+        "authRetry": "Den tidigare koden accepterades inte. Ange en ny kod.",
+        "authAnswer": "Autentiseringsrespons",
+        "authContinue": "Fortsätt",
+        "search": "Sök bland tunnlar",
+        "noMatches": "Inga tunnlar matchar din sökning",
+        "sshTunnels": "SSH-tunnlar",
+        "edit": "Redigera",
+        "editTitle": "Redigera tunnel på {{name}}",
+        "saved": "Tunnlar sparade",
+        "saveFailed": "Kunde inte spara tunnlar",
+        "addToHost": "Lägg till tunnel till värd",
+        "addTitle": "Ny tunnel på {{name}}",
+        "deleteTitle": "Ta bort denna tunnel?",
+        "deleteHint": "Den stoppas och tas bort från värden.",
+        "addTunnel": "Lägg till tunnel",
+        "listPort": "Port",
+        "listMode": "Läge",
+        "listHost": "Värd",
+        "listDestination": "Destination",
+        "listStatus": "Status",
+        "pickHost": "Välj en värd"
+      },
+      "permissions": {
+        "use": {
+          "title": "Använd tunnlar",
+          "description": "Starta, stoppa och övervaka SSH-tunnlar, samt spara klienttunnelinställningar."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Aktivera tunnlar",
+            "description": "Ställ in SSH-tunnlar via denna värd."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X-server för X11-program",
+            "description": "Var fönster för program startade från X11-appar visas, till exempel localhost:0. Termix-servern ansluter till den, så detta är främst avsett för skrivbordsappen med VcXsrv, XQuartz eller Xwayland på denna dator. Lämna tomt för att stänga av X11-program.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Ta bort"
+      },
+      "plugin": {
+        "name": "Tunnlar",
+        "description": "SSH-portomdirigering som återansluter automatiskt, samt klienttunnlar från skrivbordsappen."
+      },
+      "operations": {
+        "list": {
+          "title": "Lista tunnlar"
+        },
+        "down": {
+          "title": "Tunnlar ner"
+        },
+        "connect": {
+          "title": "Anslut en tunnel"
+        },
+        "disconnect": {
+          "title": "Koppla från en tunnel"
+        },
+        "name": "Tunnel",
+        "tunnel": {
+          "title": "Tunnlar",
+          "reason": "Senaste felet"
+        },
+        "events": {
+          "down": "Tunneln gick ner",
+          "up": "Tunneln är tillbaka"
+        }
+      },
+      "hostTile": {
+        "title": "Tunnlar",
+        "empty": "Inga sparade tunnlar på denna värd."
+      },
+      "x11": {
+        "title": "X11-program",
+        "loading": "Laddar...",
+        "loadFailed": "Kunde inte ladda X11-program.",
+        "startFailed": "Kunde inte starta programmet.",
+        "stopFailed": "Kunde inte stoppa programmet.",
+        "notConfigured": "Ingen X-server är inställd",
+        "notConfiguredHint": "En administratör ställer in X-servern för X11-program i Inställningar, Tunnel, till exempel localhost:0 med VcXsrv eller XQuartz som körs bredvid skrivbordsappen.",
+        "host": "Värd",
+        "pickHost": "Välj en värd",
+        "commandPlaceholder": "Ett program, till exempel xclock eller virt-manager",
+        "start": "Starta",
+        "stop": "Stoppa",
+        "remove": "Ta bort",
+        "hint": "Programmet körs på värden via SSH med X11-forwarding, och dess fönster öppnas på din X-server. Att stänga det sista fönstret avslutar det.",
+        "empty": "Inga program har startats ännu",
+        "programs": "Program",
+        "running": "Kör",
+        "exited": "Avslutat ({{code}})"
+      }
     }
   }
 }

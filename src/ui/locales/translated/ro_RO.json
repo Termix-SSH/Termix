@@ -5196,6 +5196,264 @@
         "copied": "Copiat",
         "maxItems": "Fragmente de afișat"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Adaugă tunel",
+        "autoStartDesc": "Conectează automat acest tunel când gazda este încărcată",
+        "autoStartLabel": "Pornire automată",
+        "connectBtn": "Conectare",
+        "disconnectBtn": "Deconectare",
+        "endpointHost": "Gazdă de capăt",
+        "endpointHostPlaceholder": "Aceeași gazdă, gazdă SSH sau gazdă/IP accesibilă",
+        "endpointPort": "Port de capăt",
+        "failedToConnectTunnel": "Conectarea a eșuat",
+        "failedToDisconnectTunnel": "Deconectarea a eșuat",
+        "maxRetries": "Nr. maxim de reîncercări",
+        "noTunnelsConfigured": "Niciun tunel configurat.",
+        "retryIntervalS": "Interval reîncercare (s)",
+        "serverTunnelsSection": "Tuneluri server",
+        "sourcePort": "Port sursă",
+        "tabTunnels": "Tuneluri",
+        "tunnelConnecting": "Tunelul se conectează...",
+        "tunnelDisconnected": "Tunel deconectat",
+        "tunnelLabel": "Tunel {{number}}",
+        "tunnelModeDynamicDesc": "Creează un proxy SOCKS5 pe un port local pentru redirecționare dinamică de porturi.",
+        "tunnelModeLocalDesc": "Redirecționează un port local către un port de pe serverul distant (sau o gazdă accesibilă de acolo).",
+        "tunnelModeRemoteDesc": "Redirecționează un port de pe serverul distant înapoi către un port local de pe calculatorul tău.",
+        "tunnelRequirementsText": "Serverul SSH trebuie să aibă AllowTcpForwarding yes în /etc/ssh/sshd_config. Tunelurile remote care ascultă pe o adresă diferită de localhost necesită și GatewayPorts yes.",
+        "tunnelType": "Tip tunel",
+        "bindHost": "Gazdă de legare",
+        "docsLink": "Vezi documentația",
+        "hostNotFound": "Gazda nu a fost găsită",
+        "loadingHost": "Se încarcă gazda...",
+        "tunnelsMoved": "Adăugați și editați tunelurile acestui gazdă în fila Tuneluri.",
+        "enableTunneling": "Activează tunelarea",
+        "enableTunnelingDesc": "Activează funcționalitatea de tunelare SSH pentru această gazdă",
+        "tunnelSettings": "Setări tunel"
+      },
+      "nav": {
+        "portForwarding": "Redirecționare",
+        "tunnels": "Tuneluri"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (ascultare locală)",
+        "localTargetHost": "127.0.0.1 (țintă pe acest calculator)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (ascultare pe capăt)",
+        "remoteTargetHost": "127.0.0.1 (țintă de la capăt)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (ascultător SOCKS)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} tunel local de client configurat pe acest desktop.",
+        "c2sCurrentLocalConfig_few": "{{count}} tuneluri locale de client configurate pe acest desktop.",
+        "c2sCurrentLocalConfig_other": "{{count}} tuneluri locale de client configurate pe acest desktop.",
+        "c2sLoadPreset": "Încarcă",
+        "c2sNoPresetSelected": "Nicio presetare selectată",
+        "c2sNoPresets": "Nicio presetare salvată",
+        "c2sPresetDeleted": "Presetarea tunelului client a fost ștearsă",
+        "c2sPresetLoadError": "Încărcarea presetărilor tunelului client a eșuat",
+        "c2sPresetLoaded": "Presetarea tunelului client a fost încărcată local",
+        "c2sPresetName": "Nume presetare",
+        "c2sPresetNamePlaceholder": "Nume presetare client",
+        "c2sPresetRenamed": "Presetarea tunelului client a fost redenumită",
+        "c2sPresetSaved": "Presetarea tunelului client a fost salvată",
+        "c2sPresetSyncNote": "Presetările sunt instantanee explicite; încărcarea uneia înlocuiește lista locală de tuneluri client a acestui client desktop.",
+        "c2sPresetToLoad": "Presetare de încărcat",
+        "c2sTunnelPresets": "Presetări tunel client",
+        "c2sTunnelPresetsUnavailable": "Presetările tunelului client sunt disponibile doar în clientul desktop.",
+        "c2sPresetRenameError": "Redenumirea presetării a eșuat",
+        "c2sPresetDeleteError": "Ștergerea presetării a eșuat",
+        "c2sPresetDeleteConfirm": "Șterge presetarea {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Toate",
+        "filterStopped": "Oprite",
+        "shownCount": "{{shown}} din {{total}}",
+        "attempt": "Încercarea {{current}} din {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} prin {{endpoint}}",
+        "autoNameClientLocal": "Local {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → local {{localPort}}",
+        "autoStart": "Pornire automată",
+        "cancel": "Anulează",
+        "canceling": "Se anulează...",
+        "clientAutoStartDesc": "Se pornește când acest client desktop se deschide și rămâne conectat.",
+        "clientManualStartDesc": "Folosește Pornire și Oprire din acest rând. Termix nu îl va deschide automat.",
+        "clientRemoteServerNote": "Redirecționarea remote poate necesita AllowTcpForwarding și GatewayPorts pe serverul SSH de destinație. Portul remote se închide când acest desktop se deconectează.",
+        "clientTunnelStarted": "Tunelul clientului a pornit",
+        "clientTunnelStopped": "Tunelul clientului s-a oprit",
+        "tunnelStarted": "Tunelul a fost pornit",
+        "tunnelStopped": "Tunelul a fost oprit",
+        "clientTunnels": "Tuneluri client",
+        "connected": "Conectat",
+        "connecting": "Se conectează...",
+        "createFirstTunnelMessage": "Nu ai creat încă niciun tunel SSH. Configurează conexiunile de tunel în Managerul de Host-uri pentru a începe.",
+        "currentHostPort": "Portul curent al host-ului",
+        "destination": "Destinație",
+        "destinationAddress": "Adresa de destinație",
+        "destinationPort": "Portul de destinație",
+        "disconnected": "Deconectat",
+        "duplicateAutoStartBind": "Doar un tunel client cu pornire automată poate folosi {{bind}}.",
+        "endpointPort": "Portul endpoint-ului",
+        "endpointSshHost": "Host SSH al endpoint-ului",
+        "endpointSshHostPlaceholder": "Selectează un host configurat",
+        "endpointSshHostRequired": "Selectează un host SSH de endpoint pentru fiecare tunel client.",
+        "error": "Eroare",
+        "forwardDescriptionClientDynamic": "SOCKS pe portul local {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Local {{sourcePort}} → remote {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Remote {{sourcePort}} → local {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS pe host-ul curent {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Host curent {{sourcePort}} → endpoint {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Endpoint {{endpointPort}} → host curent {{sourcePort}}.",
+        "host": "Host",
+        "intermediateHost": "Host intermediar",
+        "invalidBindIp": "IP-ul local trebuie să fie o adresă IPv4 validă.",
+        "invalidEndpointPort": "Portul endpoint-ului trebuie să fie între 1 și 65535.",
+        "invalidLocalPort": "Portul local trebuie să fie între 1 și 65535.",
+        "invalidLocalTargetIp": "IP-ul țintă local trebuie să fie o adresă IPv4 validă.",
+        "invalidLocalTargetPort": "Portul țintă local trebuie să fie între 1 și 65535.",
+        "invalidRemoteAddress": "Adresa remote este obligatorie.",
+        "invalidRemotePort": "Portul remote trebuie să fie între 1 și 65535.",
+        "lastError": "Ultima eroare",
+        "lastStarted": "Ultima pornire",
+        "lastTested": "Ultimul test",
+        "localAddress": "Adresa locală",
+        "localPort": "Port local",
+        "localSaveError": "Salvarea tunelurilor client locale a eșuat",
+        "localSaved": "Tunelurile client au fost salvate",
+        "manualControlError": "Actualizarea stării tunelului a eșuat.",
+        "maxRetries": "Număr maxim de reîncercări",
+        "mode": "Mod",
+        "nextRetryIn": "Următoarea reîncercare în {{seconds}} secunde",
+        "noClientTunnels": "Niciun tunel client configurat pe acest desktop.",
+        "noSshTunnels": "Niciun tunel SSH",
+        "port": "Port",
+        "remoteBindAddress": "Adresa de legare remote",
+        "remoteHost": "Gazdă distantă",
+        "remotePort": "Port distant",
+        "retryInterval": "Interval de reîncercare (secunde)",
+        "route": "Rută:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS prin {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} prin {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} pe {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Testare",
+        "tunnelName": "Nume tunel",
+        "tunnelTestFailed": "Testul tunelului a eșuat",
+        "tunnelTestSucceeded": "Testul tunelului a reușit",
+        "type": "Tip tunel",
+        "typeDynamic": "Dinamic (-D)",
+        "typeLocal": "Local (-L)",
+        "typeRemote": "Distant (-R)",
+        "working": "Se procesează...",
+        "activeCount": "{{connected}}/{{total}} active",
+        "listensOn": "Legat de localhost:{{port}}",
+        "socksProxy": "Proxy SOCKS5",
+        "waiting": "În așteptare",
+        "remoteSessionExpired": "Sesiunea Remote Sync a expirat. Reconectați Remote Sync și încercați din nou.",
+        "activeTunnels": "Tuneluri active",
+        "start": "Pornire",
+        "stop": "Oprește",
+        "authTitle": "Autentificare tunel",
+        "authRetry": "Codul anterior nu a fost acceptat. Introduceți un cod nou.",
+        "authAnswer": "Răspuns de autentificare",
+        "authContinue": "Continuă",
+        "search": "Caută tuneluri",
+        "noMatches": "Niciun tunel nu se potrivește cu căutarea",
+        "sshTunnels": "Tuneluri SSH",
+        "edit": "Editare",
+        "editTitle": "Editare tunel pe {{name}}",
+        "saved": "Tuneluri salvate",
+        "saveFailed": "Nu s-au putut salva tunelurile",
+        "addToHost": "Adăugare tunel la gazdă",
+        "addTitle": "Tunel nou pe {{name}}",
+        "deleteTitle": "Ștergeți acest tunel?",
+        "deleteHint": "Se oprește și este eliminat de pe gazdă.",
+        "addTunnel": "Adăugare tunel",
+        "listPort": "Port",
+        "listMode": "Mod",
+        "listHost": "Gazdă",
+        "listDestination": "Destinație",
+        "listStatus": "Stare",
+        "pickHost": "Alegeți o gazdă"
+      },
+      "permissions": {
+        "use": {
+          "title": "Utilizare tuneluri",
+          "description": "Porniți, opriți și monitorizați tunelurile SSH, și salvați presetările pentru tunelurile client."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Activează tunelurile",
+            "description": "Configurați tunelurile SSH prin această gazdă."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "Server X pentru programele X11",
+            "description": "Unde apar ferestrele programelor pornite din aplicațiile X11, de exemplu localhost:0. Serverul Termix se conectează la acesta, așa că este folosit în principal pentru aplicația desktop cu VcXsrv, XQuartz sau Xwayland pe acest calculator. Lăsați gol pentru a dezactiva aplicațiile X11.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Șterge"
+      },
+      "plugin": {
+        "name": "Tuneluri",
+        "description": "Redirecționare SSH de porturi care se reconectează automat, plus tuneluri client din aplicația desktop."
+      },
+      "operations": {
+        "list": {
+          "title": "Listează tunelurile"
+        },
+        "down": {
+          "title": "Tuneluri inactive"
+        },
+        "connect": {
+          "title": "Conectează un tunel"
+        },
+        "disconnect": {
+          "title": "Deconectează un tunel"
+        },
+        "name": "Tunel",
+        "tunnel": {
+          "title": "Tuneluri",
+          "reason": "Ultima eroare"
+        },
+        "events": {
+          "down": "Tunelul a devenit inactiv",
+          "up": "Tunelul este din nou activ"
+        }
+      },
+      "hostTile": {
+        "title": "Tuneluri",
+        "empty": "Nu există tuneluri salvate pe acest gazdă."
+      },
+      "x11": {
+        "title": "Aplicații X11",
+        "loading": "Se încarcă...",
+        "loadFailed": "Nu s-au putut încărca programele X11.",
+        "startFailed": "Nu s-a putut porni programul.",
+        "stopFailed": "Nu s-a putut opri programul.",
+        "notConfigured": "Niciun server X nu este configurat",
+        "notConfiguredHint": "Un administrator configurează serverul X pentru programele X11 în Setări, Tuneluri, de exemplu localhost:0 cu VcXsrv sau XQuartz rulând lângă aplicația desktop.",
+        "host": "Gazdă",
+        "pickHost": "Alegeți o gazdă",
+        "commandPlaceholder": "Un program, de exemplu xclock sau virt-manager",
+        "start": "Pornește",
+        "stop": "Oprește",
+        "remove": "Elimină",
+        "hint": "Programul rulează pe gazdă prin SSH cu redirecționare X11, iar ferestrele sale se deschid pe serverul X. Închiderea ultimei ferestre îl termină.",
+        "empty": "Niciun program nu a fost pornit încă",
+        "programs": "Programe",
+        "running": "Rulează",
+        "exited": "S-a încheiat ({{code}})"
+      }
     }
   }
 }

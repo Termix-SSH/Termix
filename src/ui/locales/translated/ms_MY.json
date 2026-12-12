@@ -4972,6 +4972,262 @@
         "copied": "Disalin",
         "maxItems": "Petikan untuk dipaparkan"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Tambah Terowong",
+        "autoStartDesc": "Sambungkan terowong ini secara automatik apabila hos dimuatkan",
+        "autoStartLabel": "Mula automatik",
+        "connectBtn": "Sambung",
+        "disconnectBtn": "Putuskan sambungan",
+        "endpointHost": "Hos Hujung",
+        "endpointHostPlaceholder": "Hos yang sama, hos SSH, atau hos/IP yang boleh dicapai",
+        "endpointPort": "Port Hujung",
+        "failedToConnectTunnel": "Gagal menyambung",
+        "failedToDisconnectTunnel": "Gagal memutuskan sambungan",
+        "maxRetries": "Cubaan Maksimum",
+        "noTunnelsConfigured": "Tiada terowong dikonfigurasi.",
+        "retryIntervalS": "Selang Cuba Semula (s)",
+        "serverTunnelsSection": "Terowong Pelayan",
+        "sourcePort": "Port Sumber",
+        "tabTunnels": "Terowong",
+        "tunnelConnecting": "Terowong sedang menyambung...",
+        "tunnelDisconnected": "Terowong terputus sambungan",
+        "tunnelLabel": "Terowong {{number}}",
+        "tunnelModeDynamicDesc": "Cipta proksi SOCKS5 pada port tempatan untuk penerusan port dinamik.",
+        "tunnelModeLocalDesc": "Teruskan port tempatan ke port pada pelayan jauh (atau hos yang boleh dicapai daripadanya).",
+        "tunnelModeRemoteDesc": "Teruskan port pada pelayan jauh kembali ke port tempatan pada mesin anda.",
+        "tunnelRequirementsText": "Pelayan SSH memerlukan AllowTcpForwarding yes dalam /etc/ssh/sshd_config. Terowong jauh yang mendengar pada alamat selain localhost juga memerlukan GatewayPorts yes.",
+        "tunnelType": "Jenis Terowong",
+        "bindHost": "Hos Ikat",
+        "docsLink": "Lihat dokumen",
+        "hostNotFound": "Hos tidak dijumpai",
+        "loadingHost": "Memuatkan hos...",
+        "tunnelsMoved": "Tambah dan sunting terowong hos ini di tab Terowong.",
+        "enableTunneling": "Dayakan Terowongan",
+        "enableTunnelingDesc": "Dayakan fungsi terowong SSH untuk hos ini",
+        "tunnelSettings": "Tetapan Terowong"
+      },
+      "nav": {
+        "portForwarding": "Penerusan",
+        "tunnels": "Terowong"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (dengar secara tempatan)",
+        "localTargetHost": "127.0.0.1 (sasaran pada komputer ini)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (dengar pada hujung)",
+        "remoteTargetHost": "127.0.0.1 (sasaran dari hujung)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (pendengar SOCKS)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_other": "{{count}} terowong klien tempatan dikonfigurasi pada desktop ini.",
+        "c2sLoadPreset": "Muat",
+        "c2sNoPresetSelected": "Tiada pratetap dipilih",
+        "c2sNoPresets": "Tiada pratetap disimpan",
+        "c2sPresetDeleted": "Pratetap terowong klien dipadam",
+        "c2sPresetLoadError": "Gagal memuat pratetap terowong klien",
+        "c2sPresetLoaded": "Pratetap terowong klien dimuat secara tempatan",
+        "c2sPresetName": "Nama Pratetap",
+        "c2sPresetNamePlaceholder": "Nama pratetap klien",
+        "c2sPresetRenamed": "Pratetap terowong klien dinamakan semula",
+        "c2sPresetSaved": "Pratetap terowong klien disimpan",
+        "c2sPresetSyncNote": "Pratetap adalah snapshot eksplisit; memuat satu menggantikan senarai terowong klien tempatan klien desktop ini.",
+        "c2sPresetToLoad": "Pratetap Untuk Dimuat",
+        "c2sTunnelPresets": "Pratetap Terowong Klien",
+        "c2sTunnelPresetsUnavailable": "Pratetap terowong klien hanya tersedia dalam klien desktop.",
+        "c2sPresetRenameError": "Gagal menamakan semula pratetap",
+        "c2sPresetDeleteError": "Gagal memadam pratetap",
+        "c2sPresetDeleteConfirm": "Padam pratetap {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Semua",
+        "filterStopped": "Berhenti",
+        "shownCount": "{{shown}} daripada {{total}}",
+        "attempt": "Cubaan {{current}} daripada {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} melalui {{endpoint}}",
+        "autoNameClientLocal": "Tempatan {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → tempatan {{localPort}}",
+        "autoStart": "Mula Automatik",
+        "cancel": "Batal",
+        "canceling": "Membatalkan...",
+        "clientAutoStartDesc": "Bermula apabila klien desktop ini dibuka dan kekal disambungkan.",
+        "clientManualStartDesc": "Gunakan Mula dan Berhenti dari baris ini. Termix tidak akan membukanya secara automatik.",
+        "clientRemoteServerNote": "Pengehadan jauh mungkin memerlukan AllowTcpForwarding dan GatewayPorts pada pelayan SSH hujung. Port jauh akan ditutup apabila desktop ini terputus sambungan.",
+        "clientTunnelStarted": "Terowong klien dimulakan",
+        "clientTunnelStopped": "Terowong klien dihentikan",
+        "tunnelStarted": "Terowong dimulakan",
+        "tunnelStopped": "Terowong dihentikan",
+        "clientTunnels": "Terowong Klien",
+        "connected": "Disambungkan",
+        "connecting": "Menyambung...",
+        "createFirstTunnelMessage": "Anda belum mencipta mana-mana terowong SSH. Konfigurasi sambungan terowong dalam Pengurus Hos untuk memulakan.",
+        "currentHostPort": "Port Hos Semasa",
+        "destination": "Destinasi",
+        "destinationAddress": "Alamat Destinasi",
+        "destinationPort": "Port Destinasi",
+        "disconnected": "Terputus sambungan",
+        "duplicateAutoStartBind": "Hanya satu terowong klien mula automatik boleh menggunakan {{bind}}.",
+        "endpointPort": "Port Hujung",
+        "endpointSshHost": "Hos SSH Hujung",
+        "endpointSshHostPlaceholder": "Pilih hos yang dikonfigurasi",
+        "endpointSshHostRequired": "Pilih hos SSH hujung untuk setiap terowong klien.",
+        "error": "Ralat",
+        "forwardDescriptionClientDynamic": "SOCKS pada port tempatan {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Tempatan {{sourcePort}} → jauh {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Jauh {{sourcePort}} → tempatan {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS pada hos semasa {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Hos semasa {{sourcePort}} → hujung {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Hujung {{endpointPort}} → hos semasa {{sourcePort}}.",
+        "host": "Hos",
+        "intermediateHost": "Hos Perantara",
+        "invalidBindIp": "IP tempatan mesti menjadi alamat IPv4 yang sah.",
+        "invalidEndpointPort": "Port hujung mesti antara 1 dan 65535.",
+        "invalidLocalPort": "Port tempatan mesti antara 1 dan 65535.",
+        "invalidLocalTargetIp": "IP sasaran tempatan mesti menjadi alamat IPv4 yang sah.",
+        "invalidLocalTargetPort": "Port sasaran tempatan mesti antara 1 dan 65535.",
+        "invalidRemoteAddress": "Alamat jauh diperlukan.",
+        "invalidRemotePort": "Port jauh mesti antara 1 dan 65535.",
+        "lastError": "Ralat terakhir",
+        "lastStarted": "Dimulakan terakhir",
+        "lastTested": "Diuji terakhir",
+        "localAddress": "Alamat Tempatan",
+        "localPort": "Port Tempatan",
+        "localSaveError": "Gagal menyimpan terowong klien tempatan",
+        "localSaved": "Terowong klien disimpan",
+        "manualControlError": "Gagal mengemaskini keadaan terowong.",
+        "maxRetries": "Cubaan Maksimum",
+        "mode": "Mod",
+        "nextRetryIn": "Cubaan seterusnya dalam {{seconds}} saat",
+        "noClientTunnels": "Tiada terowong klien dikonfigurasi pada desktop ini.",
+        "noSshTunnels": "Tiada Terowong SSH",
+        "port": "Port",
+        "remoteBindAddress": "Alamat Ikatan Jauh",
+        "remoteHost": "Hos Jauh",
+        "remotePort": "Port Jauh",
+        "retryInterval": "Selang Cuba Semula (saat)",
+        "route": "Laluan:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS melalui {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} melalui {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} pada {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Uji",
+        "tunnelName": "Nama Terowong",
+        "tunnelTestFailed": "Ujian terowong gagal",
+        "tunnelTestSucceeded": "Ujian terowong berjaya",
+        "type": "Jenis Terowong",
+        "typeDynamic": "Dinamik (-D)",
+        "typeLocal": "Tempatan (-L)",
+        "typeRemote": "Jauh (-R)",
+        "working": "Sedang berfungsi...",
+        "activeCount": "{{connected}}/{{total}} aktif",
+        "listensOn": "Dihubungkan ke localhost:{{port}}",
+        "socksProxy": "Proksi SOCKS5",
+        "waiting": "Menunggu",
+        "remoteSessionExpired": "Sesi Remote Sync telah tamat tempoh. Sambungkan semula Remote Sync dan cuba lagi.",
+        "activeTunnels": "Terowong Aktif",
+        "start": "Mula",
+        "stop": "Henti",
+        "authTitle": "Pengesahan terowong",
+        "authRetry": "Kod sebelumnya tidak diterima. Masukkan kod baharu.",
+        "authAnswer": "Respons pengesahan",
+        "authContinue": "Teruskan",
+        "search": "Cari terowong",
+        "noMatches": "Tiada terowong sepadan dengan carian anda",
+        "sshTunnels": "Terowong SSH",
+        "edit": "Sunting",
+        "editTitle": "Sunting terowong pada {{name}}",
+        "saved": "Terowong disimpan",
+        "saveFailed": "Gagal menyimpan terowong",
+        "addToHost": "Tambah terowong ke hos",
+        "addTitle": "Terowong baharu pada {{name}}",
+        "deleteTitle": "Padam terowong ini?",
+        "deleteHint": "Ia akan dihentikan dan dialih keluar dari hos.",
+        "addTunnel": "Tambah terowong",
+        "listPort": "Port",
+        "listMode": "Mod",
+        "listHost": "Hos",
+        "listDestination": "Destinasi",
+        "listStatus": "Status",
+        "pickHost": "Pilih hos"
+      },
+      "permissions": {
+        "use": {
+          "title": "Gunakan terowong",
+          "description": "Mula, henti dan pantau terowong SSH, serta simpan pratetapan terowong klien."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Dayakan terowong",
+            "description": "Sediakan terowong SSH melalui hos ini."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "Pelayan X untuk program X11",
+            "description": "Di mana tetingkap program yang dimulakan daripada aplikasi X11 akan muncul, seperti localhost:0. Pelayan Termix akan menyambung ke pelayan ini, jadi ini kebanyakannya untuk aplikasi desktop dengan VcXsrv, XQuartz atau Xwayland pada komputer ini. Kosongkan untuk mematikan aplikasi X11.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Padam"
+      },
+      "plugin": {
+        "name": "Terowong",
+        "description": "Pengehadan port SSH yang menyambung semula secara automatik, serta terowong klien dari aplikasi desktop."
+      },
+      "operations": {
+        "list": {
+          "title": "Senaraikan terowong"
+        },
+        "down": {
+          "title": "Terowong tidak aktif"
+        },
+        "connect": {
+          "title": "Sambungkan terowong"
+        },
+        "disconnect": {
+          "title": "Putuskan sambungan terowong"
+        },
+        "name": "Terowong",
+        "tunnel": {
+          "title": "Terowong",
+          "reason": "Ralat terakhir"
+        },
+        "events": {
+          "down": "Terowong tidak aktif",
+          "up": "Terowong telah kembali"
+        }
+      },
+      "hostTile": {
+        "title": "Terowong",
+        "empty": "Tiada terowong yang disimpan pada hos ini."
+      },
+      "x11": {
+        "title": "Aplikasi X11",
+        "loading": "Memuatkan...",
+        "loadFailed": "Tidak dapat memuatkan program X11.",
+        "startFailed": "Tidak dapat memulakan program.",
+        "stopFailed": "Tidak dapat menghentikan program.",
+        "notConfigured": "Tiada pelayan X ditetapkan",
+        "notConfiguredHint": "Admin menetapkan pelayan X untuk program X11 dalam Tetapan, Terowong, seperti localhost:0 dengan VcXsrv atau XQuartz yang berjalan bersebelahan dengan aplikasi desktop.",
+        "host": "Hos",
+        "pickHost": "Pilih hos",
+        "commandPlaceholder": "Sebuah program, seperti xclock atau virt-manager",
+        "start": "Mula",
+        "stop": "Hentikan",
+        "remove": "Buang",
+        "hint": "Program ini berjalan pada hos melalui SSH dengan terusan X11, dan tetingkapnya dibuka pada pelayan X anda. Menutup tetingkap terakhirnya akan mengakhirinya.",
+        "empty": "Tiada program dimulakan lagi",
+        "programs": "Program",
+        "running": "Berjalan",
+        "exited": "Keluar ({{code}})"
+      }
     }
   }
 }

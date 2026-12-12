@@ -5308,6 +5308,265 @@
         "copied": "Skopírované",
         "maxItems": "Počet zobrazených útržkov"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Pridať tunel",
+        "autoStartDesc": "Automaticky pripojiť tento tunel pri načítaní hostiteľa",
+        "autoStartLabel": "Automatické spustenie",
+        "connectBtn": "Pripojiť",
+        "disconnectBtn": "Odpojiť",
+        "endpointHost": "Cieľový hostiteľ",
+        "endpointHostPlaceholder": "Rovnaký hostiteľ, SSH hostiteľ alebo dostupný hostiteľ/IP",
+        "endpointPort": "Cieľový port",
+        "failedToConnectTunnel": "Nepodarilo sa pripojiť",
+        "failedToDisconnectTunnel": "Nepodarilo sa odpojiť",
+        "maxRetries": "Max. počet opakovaní",
+        "noTunnelsConfigured": "Nie sú nakonfigurované žiadne tunely.",
+        "retryIntervalS": "Interval opakovania (s)",
+        "serverTunnelsSection": "Serverové tunely",
+        "sourcePort": "Zdrojový port",
+        "tabTunnels": "Tunely",
+        "tunnelConnecting": "Tunel sa pripája...",
+        "tunnelDisconnected": "Tunel odpojený",
+        "tunnelLabel": "Tunel {{number}}",
+        "tunnelModeDynamicDesc": "Vytvoriť SOCKS5 proxy na lokálnom porte pre dynamické presmerovanie portov.",
+        "tunnelModeLocalDesc": "Presmerovať lokálny port na port na vzdialenom serveri (alebo na hostiteľovi, ktorý je z neho dostupný).",
+        "tunnelModeRemoteDesc": "Presmerovať port na vzdialenom serveri späť na lokálny port na vašom počítači.",
+        "tunnelRequirementsText": "SSH server musí mať v súbore /etc/ssh/sshd_config nastavené AllowTcpForwarding yes. Vzdialené tunely, ktoré počúvajú na inej adrese ako localhost, potrebujú aj GatewayPorts yes.",
+        "tunnelType": "Typ tunela",
+        "bindHost": "Hostiteľ viazania",
+        "docsLink": "Zobraziť dokumentáciu",
+        "hostNotFound": "Hostiteľ sa nenašiel",
+        "loadingHost": "Načítava sa hostiteľ...",
+        "tunnelsMoved": "Pridajte a upravte tunely tohto hostiteľa na karte Tunely.",
+        "enableTunneling": "Povoliť tunelovanie",
+        "enableTunnelingDesc": "Povoliť funkciu SSH tunelov pre tohto hostiteľa",
+        "tunnelSettings": "Nastavenia tunela"
+      },
+      "nav": {
+        "portForwarding": "Presmerovanie",
+        "tunnels": "Tunely"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (počuť lokálne)",
+        "localTargetHost": "127.0.0.1 (cieľ na tomto počítači)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (počuť na koncovom bode)",
+        "remoteTargetHost": "127.0.0.1 (cieľ z koncového bodu)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS počúvateľ)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} lokálny tunel klienta nakonfigurovaný na tomto počítači.",
+        "c2sCurrentLocalConfig_few": "{{count}} lokálne tunely klienta nakonfigurované na tomto počítači.",
+        "c2sCurrentLocalConfig_many": "{{count}} lokálnych tunelov klienta nakonfigurovaných na tomto počítači.",
+        "c2sCurrentLocalConfig_other": "{{count}} lokálnych tunelov klienta nakonfigurovaných na tomto počítači.",
+        "c2sLoadPreset": "Načítať",
+        "c2sNoPresetSelected": "Nie je vybraný žiadny predvolený profil",
+        "c2sNoPresets": "Nie sú uložené žiadne predvolené profily",
+        "c2sPresetDeleted": "Predvolený profil klienta tunela bol odstránený",
+        "c2sPresetLoadError": "Nepodarilo sa načítať predvolené profily klienta tunela",
+        "c2sPresetLoaded": "Predvolený profil klienta tunela bol načítaný lokálne",
+        "c2sPresetName": "Názov predvoleného profilu",
+        "c2sPresetNamePlaceholder": "Názov predvoleného profilu klienta",
+        "c2sPresetRenamed": "Predvolený profil klienta tunela bol premenovaný",
+        "c2sPresetSaved": "Predvolený profil klienta tunela bol uložený",
+        "c2sPresetSyncNote": "Predvolené profily sú explicitné snímky; načítanie jedného z nich nahradí lokálny zoznam tunelov klienta na tomto počítači.",
+        "c2sPresetToLoad": "Profil na načítanie",
+        "c2sTunnelPresets": "Predvolené profily tunelov klienta",
+        "c2sTunnelPresetsUnavailable": "Predvolené profily tunelov klienta sú dostupné len v desktopovom klientovi.",
+        "c2sPresetRenameError": "Nepodarilo sa premenovať predvolený profil",
+        "c2sPresetDeleteError": "Nepodarilo sa odstrániť predvolený profil",
+        "c2sPresetDeleteConfirm": "Odstrániť predvolený profil {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Všetky",
+        "filterStopped": "Zastavené",
+        "shownCount": "{{shown}} z {{total}}",
+        "attempt": "Pokus {{current}} z {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} cez {{endpoint}}",
+        "autoNameClientLocal": "Lokálny {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → lokálny {{localPort}}",
+        "autoStart": "Automatický štart",
+        "cancel": "Zrušiť",
+        "canceling": "Ruší sa...",
+        "clientAutoStartDesc": "Spustí sa pri otvorení tohto klientskeho počítača a zostane pripojený.",
+        "clientManualStartDesc": "Použite tlačidlá Spustiť a Zastaviť v tomto riadku. Termix ho nespustí automaticky.",
+        "clientRemoteServerNote": "Vzdialené presmerovanie môže vyžadovať povolenie AllowTcpForwarding a GatewayPorts na koncovom SSH serveri. Vzdialený port sa zatvorí po odpojení tohto klientskeho počítača.",
+        "clientTunnelStarted": "Klientsky tunel spustený",
+        "clientTunnelStopped": "Klientsky tunel zastavený",
+        "tunnelStarted": "Tunnel spustený",
+        "tunnelStopped": "Tunnel zastavený",
+        "clientTunnels": "Klientske tunely",
+        "connected": "Pripojené",
+        "connecting": "Pripája sa...",
+        "createFirstTunnelMessage": "Zatiaľ ste nevytvorili žiadne SSH tunely. Pre začiatok si nakonfigurujte pripojenia tunelov v Správovi hostiteľov.",
+        "currentHostPort": "Aktuálny port hostiteľa",
+        "destination": "Cieľ",
+        "destinationAddress": "Cieľová adresa",
+        "destinationPort": "Cieľový port",
+        "disconnected": "Odpojené",
+        "duplicateAutoStartBind": "Len jeden tunel s automatickým štartom môže používať {{bind}}.",
+        "endpointPort": "Port koncového bodu",
+        "endpointSshHost": "SSH hostiteľ koncového bodu",
+        "endpointSshHostPlaceholder": "Vyberte nakonfigurovaného hostiteľa",
+        "endpointSshHostRequired": "Pre každý klientsky tunel vyberte SSH hostiteľa koncového bodu.",
+        "error": "Chyba",
+        "forwardDescriptionClientDynamic": "SOCKS na lokálnom porte {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Lokálny {{sourcePort}} → vzdialený {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Vzdialený {{sourcePort}} → lokálny {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS na aktuálnom hostiteľovi {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Aktuálny hostiteľ {{sourcePort}} → koncový bod {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Koncový bod {{endpointPort}} → aktuálny hostiteľ {{sourcePort}}.",
+        "host": "Hostiteľ",
+        "intermediateHost": "Medzihostiteľ",
+        "invalidBindIp": "Lokálna IP musí byť platná IPv4 adresa.",
+        "invalidEndpointPort": "Port koncového bodu musí byť medzi 1 a 65535.",
+        "invalidLocalPort": "Lokálny port musí byť medzi 1 a 65535.",
+        "invalidLocalTargetIp": "Lokálna cieľová IP musí byť platná IPv4 adresa.",
+        "invalidLocalTargetPort": "Lokálny cieľový port musí byť medzi 1 a 65535.",
+        "invalidRemoteAddress": "Vzdialená adresa je povinná.",
+        "invalidRemotePort": "Vzdialený port musí byť medzi 1 a 65535.",
+        "lastError": "Posledná chyba",
+        "lastStarted": "Naposledy spustený",
+        "lastTested": "Naposledy testovaný",
+        "localAddress": "Lokálna adresa",
+        "localPort": "Lokálny port",
+        "localSaveError": "Nepodarilo sa uložiť lokálne klientske tunely",
+        "localSaved": "Klientske tunely uložené",
+        "manualControlError": "Nepodarilo sa aktualizovať stav tunela.",
+        "maxRetries": "Max. počet opakovaní",
+        "mode": "Režim",
+        "nextRetryIn": "Ďalší pokus o {{seconds}} sekúnd",
+        "noClientTunnels": "Na tomto klientskom počítači nie sú nakonfigurované žiadne klientske tunely.",
+        "noSshTunnels": "Žiadne SSH tunely",
+        "port": "Port",
+        "remoteBindAddress": "Vzdialená adresa viazania",
+        "remoteHost": "Vzdialený hostiteľ",
+        "remotePort": "Vzdialený port",
+        "retryInterval": "Interval opakovania (sekundy)",
+        "route": "Trasa:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS cez {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} cez {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} na {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Test",
+        "tunnelName": "Názov tunela",
+        "tunnelTestFailed": "Test tunela zlyhal",
+        "tunnelTestSucceeded": "Test tunela prebehol úspešne",
+        "type": "Typ tunela",
+        "typeDynamic": "Dynamický (-D)",
+        "typeLocal": "Lokálny (-L)",
+        "typeRemote": "Vzdialený (-R)",
+        "working": "Spracováva sa...",
+        "activeCount": "{{connected}}/{{total}} aktívnych",
+        "listensOn": "Viazané na localhost:{{port}}",
+        "socksProxy": "SOCKS5 proxy",
+        "waiting": "Čaká sa",
+        "remoteSessionExpired": "Relácia Remote Sync vypršala. Opätovne pripojte Remote Sync a skúste to znova.",
+        "activeTunnels": "Aktívne tunely",
+        "start": "Spustiť",
+        "stop": "Zastaviť",
+        "authTitle": "Overovanie tunela",
+        "authRetry": "Predchádzajúci kód nebol prijatý. Zadajte nový kód.",
+        "authAnswer": "Odpoveď na overenie",
+        "authContinue": "Pokračovať",
+        "search": "Vyhľadať tunely",
+        "noMatches": "Žiadne tunely nevyhovujú vášmu vyhľadávaniu",
+        "sshTunnels": "SSH tunely",
+        "edit": "Upraviť",
+        "editTitle": "Upraviť tunel na {{name}}",
+        "saved": "Tunely uložené",
+        "saveFailed": "Tunely sa nepodarilo uložiť",
+        "addToHost": "Pridať tunel k hostiteľovi",
+        "addTitle": "Nový tunel na {{name}}",
+        "deleteTitle": "Odstrániť tento tunel?",
+        "deleteHint": "Tunel sa zastaví a odstráni z hostiteľa.",
+        "addTunnel": "Pridať tunel",
+        "listPort": "Port",
+        "listMode": "Režim",
+        "listHost": "Hostiteľ",
+        "listDestination": "Cieľ",
+        "listStatus": "Stav",
+        "pickHost": "Vyberte hostiteľa"
+      },
+      "permissions": {
+        "use": {
+          "title": "Používanie tunelov",
+          "description": "Spúšťanie, zastavovanie a sledovanie SSH tunelov a ukladanie prednastavení klientov tunelov."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Povoliť tunely",
+            "description": "Nastavenie SSH tunelov cez tento hostiteľ."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X server pre X11 programy",
+            "description": "Kde sa zobrazia okná programov spustených z X11 aplikácií, napríklad localhost:0. Termix server sa k nemu pripája, takže to slúži najmä pre desktopovú aplikáciu s VcXsrv, XQuartz alebo Xwayland na tomto počítači. Ak chcete vypnúť X11 aplikácie, nechajte prázdne.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Odstrániť"
+      },
+      "plugin": {
+        "name": "Tunely",
+        "description": "SSH presmerovanie portov s automatickým opätovným pripojením a tunely klienta z desktopovej aplikácie."
+      },
+      "operations": {
+        "list": {
+          "title": "Zoznam tunelov"
+        },
+        "down": {
+          "title": "Tunely vypnuté"
+        },
+        "connect": {
+          "title": "Pripojiť tunel"
+        },
+        "disconnect": {
+          "title": "Odpojiť tunel"
+        },
+        "name": "Tunel",
+        "tunnel": {
+          "title": "Tunely",
+          "reason": "Posledná chyba"
+        },
+        "events": {
+          "down": "Tunel sa odpojil",
+          "up": "Tunel je znova pripojený"
+        }
+      },
+      "hostTile": {
+        "title": "Tunely",
+        "empty": "Na tomto hostiteľovi nie sú žiadne uložené tunely."
+      },
+      "x11": {
+        "title": "X11 aplikácie",
+        "loading": "Načítava sa...",
+        "loadFailed": "Nepodarilo sa načítať X11 programy.",
+        "startFailed": "Nepodarilo sa spustiť program.",
+        "stopFailed": "Nepodarilo sa zastaviť program.",
+        "notConfigured": "Nie je nastavený žiadny X server",
+        "notConfiguredHint": "Správca nastaví X server pre X11 programy v Nastaveniach, Tunely, napríklad localhost:0 s bežiacim VcXsrv alebo XQuartz vedľa desktopovej aplikácie.",
+        "host": "Hostiteľ",
+        "pickHost": "Vyberte hostiteľa",
+        "commandPlaceholder": "Program, napríklad xclock alebo virt-manager",
+        "start": "Spustiť",
+        "stop": "Zastaviť",
+        "remove": "Odstrániť",
+        "hint": "Program sa spúšťa na hostiteľovi cez SSH s X11 forwardovaním a jeho okná sa otvárajú na vašom X serveri. Uzavretie posledného okna ho ukončí.",
+        "empty": "Zatiaľ neboli spustené žiadne programy",
+        "programs": "Programy",
+        "running": "Beží",
+        "exited": "Ukončený ({{code}})"
+      }
     }
   }
 }

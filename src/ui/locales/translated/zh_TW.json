@@ -4972,6 +4972,262 @@
         "copied": "已複製",
         "maxItems": "顯示的程式碼片段數量"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "新增隧道",
+        "autoStartDesc": "載入主機時自動連線此隧道",
+        "autoStartLabel": "自動啟動",
+        "connectBtn": "連線",
+        "disconnectBtn": "斷開連線",
+        "endpointHost": "端點主機",
+        "endpointHostPlaceholder": "相同主機、SSH 主機或可連線的主機/IP",
+        "endpointPort": "端點埠號",
+        "failedToConnectTunnel": "連線失敗",
+        "failedToDisconnectTunnel": "斷開連線失敗",
+        "maxRetries": "最大重試次數",
+        "noTunnelsConfigured": "未設定任何隧道。",
+        "retryIntervalS": "重試間隔（秒）",
+        "serverTunnelsSection": "伺服器隧道",
+        "sourcePort": "來源埠號",
+        "tabTunnels": "隧道",
+        "tunnelConnecting": "隧道連線中...",
+        "tunnelDisconnected": "隧道已斷開",
+        "tunnelLabel": "隧道 {{number}}",
+        "tunnelModeDynamicDesc": "在本地埠號上建立 SOCKS5 代理伺服器，用於動態埠轉發。",
+        "tunnelModeLocalDesc": "將本地埠號轉發至遠端伺服器（或該伺服器可連線的主機）上的埠號。",
+        "tunnelModeRemoteDesc": "將遠端伺服器上的埠號轉發回您電腦上的本地埠號。",
+        "tunnelRequirementsText": "SSH 伺服器需在 /etc/ssh/sshd_config 中設定 AllowTcpForwarding yes。若遠端隧道監聽的地址非 localhost，也需設定 GatewayPorts yes。",
+        "tunnelType": "隧道類型",
+        "bindHost": "繫結主機",
+        "docsLink": "查看說明文件",
+        "hostNotFound": "找不到主機",
+        "loadingHost": "載入主機中...",
+        "tunnelsMoved": "在「隧道」分頁中新增和編輯此主機的隧道。",
+        "enableTunneling": "啟用隧道功能",
+        "enableTunnelingDesc": "為此主機啟用 SSH 隧道功能",
+        "tunnelSettings": "隧道設定"
+      },
+      "nav": {
+        "portForwarding": "轉發",
+        "tunnels": "隧道"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1（僅監聽本地）",
+        "localTargetHost": "127.0.0.1（目標為此電腦）",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1（在端點監聽）",
+        "remoteTargetHost": "127.0.0.1（從端點存取目標）",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1（SOCKS 監聽器）"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_other": "此桌面已設定 {{count}} 個本機用戶端隧道。",
+        "c2sLoadPreset": "載入",
+        "c2sNoPresetSelected": "未選取任何預設值",
+        "c2sNoPresets": "未儲存任何預設值",
+        "c2sPresetDeleted": "已刪除用戶端隧道預設值",
+        "c2sPresetLoadError": "載入用戶端隧道預設值失敗",
+        "c2sPresetLoaded": "已在本地載入用戶端隧道預設值",
+        "c2sPresetName": "預設值名稱",
+        "c2sPresetNamePlaceholder": "用戶端預設值名稱",
+        "c2sPresetRenamed": "已重新命名用戶端隧道預設值",
+        "c2sPresetSaved": "已儲存用戶端隧道預設值",
+        "c2sPresetSyncNote": "預設值為明確的快照；載入預設值將取代此桌面用戶端的本地用戶端隧道清單。",
+        "c2sPresetToLoad": "要載入的預設值",
+        "c2sTunnelPresets": "用戶端隧道預設值",
+        "c2sTunnelPresetsUnavailable": "用戶端隧道預設值僅在桌面用戶端中可用。",
+        "c2sPresetRenameError": "重新命名預設值失敗",
+        "c2sPresetDeleteError": "刪除預設值失敗",
+        "c2sPresetDeleteConfirm": "確定要刪除預設值「{{name}}」嗎？"
+      },
+      "tunnels": {
+        "filterAll": "全部",
+        "filterStopped": "已停止",
+        "shownCount": "{{shown}} / {{total}}",
+        "attempt": "嘗試 {{current}} / {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} 透過 {{endpoint}}",
+        "autoNameClientLocal": "本機 {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → 本機 {{localPort}}",
+        "autoStart": "自動啟動",
+        "cancel": "取消",
+        "canceling": "正在取消...",
+        "clientAutoStartDesc": "當此桌面客戶端開啟時啟動，並保持連線。",
+        "clientManualStartDesc": "使用此行中的「啟動」和「停止」按鈕。Termix 不會自動開啟它。",
+        "clientRemoteServerNote": "遠端轉發可能需要端點 SSH 伺服器啟用 AllowTcpForwarding 和 GatewayPorts。當此桌面斷開連線時，遠端埠口將關閉。",
+        "clientTunnelStarted": "客戶端隧道已啟動",
+        "clientTunnelStopped": "客戶端隧道已停止",
+        "tunnelStarted": "隧道已啟動",
+        "tunnelStopped": "隧道已停止",
+        "clientTunnels": "客戶端隧道",
+        "connected": "已連線",
+        "connecting": "正在連線...",
+        "createFirstTunnelMessage": "您尚未建立任何 SSH 隧道。請在主機管理器中設定隧道連線以開始使用。",
+        "currentHostPort": "目前主機埠口",
+        "destination": "目的地",
+        "destinationAddress": "目的地位址",
+        "destinationPort": "目的地埠口",
+        "disconnected": "已斷線",
+        "duplicateAutoStartBind": "只有一個自動啟動的客戶端隧道可以使用 {{bind}}。",
+        "endpointPort": "端點埠口",
+        "endpointSshHost": "端點 SSH 主機",
+        "endpointSshHostPlaceholder": "選擇已設定的主機",
+        "endpointSshHostRequired": "請為每個客戶端隧道選擇一個端點 SSH 主機。",
+        "error": "錯誤",
+        "forwardDescriptionClientDynamic": "本機埠口 {{sourcePort}} 上的 SOCKS。",
+        "forwardDescriptionClientLocal": "本機 {{sourcePort}} → 遠端 {{endpointPort}}。",
+        "forwardDescriptionClientRemote": "遠端 {{sourcePort}} → 本機 {{endpointPort}}。",
+        "forwardDescriptionServerDynamic": "目前主機 {{sourcePort}} 上的 SOCKS。",
+        "forwardDescriptionServerLocal": "目前主機 {{sourcePort}} → 端點 {{endpointPort}}。",
+        "forwardDescriptionServerRemote": "端點 {{endpointPort}} → 目前主機 {{sourcePort}}。",
+        "host": "主機",
+        "intermediateHost": "中繼主機",
+        "invalidBindIp": "本機 IP 必須是有效的 IPv4 位址。",
+        "invalidEndpointPort": "端點埠口必須介於 1 到 65535 之間。",
+        "invalidLocalPort": "本機埠口必須介於 1 到 65535 之間。",
+        "invalidLocalTargetIp": "本機目標 IP 必須是有效的 IPv4 位址。",
+        "invalidLocalTargetPort": "本機目標埠口必須介於 1 到 65535 之間。",
+        "invalidRemoteAddress": "必須提供遠端位址。",
+        "invalidRemotePort": "遠端埠口必須介於 1 到 65535 之間。",
+        "lastError": "上次錯誤",
+        "lastStarted": "上次啟動時間",
+        "lastTested": "上次測試時間",
+        "localAddress": "本機位址",
+        "localPort": "本機埠口",
+        "localSaveError": "儲存本機客戶端隧道失敗",
+        "localSaved": "客戶端隧道已儲存",
+        "manualControlError": "更新隧道狀態失敗。",
+        "maxRetries": "最大重試次數",
+        "mode": "模式",
+        "nextRetryIn": "{{seconds}} 秒後重試",
+        "noClientTunnels": "此桌面未設定任何客戶端隧道。",
+        "noSshTunnels": "沒有 SSH 隧道",
+        "port": "埠口",
+        "remoteBindAddress": "遠端繫結位址",
+        "remoteHost": "遠端主機",
+        "remotePort": "遠端連接埠",
+        "retryInterval": "重試間隔（秒）",
+        "route": "路由：",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → 透過 {{endpoint}} 使用 SOCKS",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → 透過 {{endpoint}} 連線至 {{remoteHost}}:{{remotePort}}",
+        "summaryClientRemote": "{{endpoint}} 上的 {{remoteHost}}:{{remotePort}} → {{localHost}}:{{localPort}}",
+        "test": "測試",
+        "tunnelName": "隧道名稱",
+        "tunnelTestFailed": "隧道測試失敗",
+        "tunnelTestSucceeded": "隧道測試成功",
+        "type": "隧道類型",
+        "typeDynamic": "動態 (-D)",
+        "typeLocal": "本機 (-L)",
+        "typeRemote": "遠端 (-R)",
+        "working": "運作中...",
+        "activeCount": "{{connected}}/{{total}} 個活躍",
+        "listensOn": "綁定至 localhost:{{port}}",
+        "socksProxy": "SOCKS5 代理",
+        "waiting": "等待中",
+        "remoteSessionExpired": "遠端同步工作階段已過期。請重新連線至遠端同步後再試一次。",
+        "activeTunnels": "活躍隧道",
+        "start": "啟動",
+        "stop": "停止",
+        "authTitle": "隧道驗證",
+        "authRetry": "前一個驗證碼未被接受。請輸入新的驗證碼。",
+        "authAnswer": "驗證回應",
+        "authContinue": "繼續",
+        "search": "搜尋隧道",
+        "noMatches": "沒有符合搜尋條件的隧道",
+        "sshTunnels": "SSH 隧道",
+        "edit": "編輯",
+        "editTitle": "編輯 {{name}} 上的隧道",
+        "saved": "隧道已儲存",
+        "saveFailed": "無法儲存隧道",
+        "addToHost": "將隧道新增至主機",
+        "addTitle": "在 {{name}} 上新增隧道",
+        "deleteTitle": "刪除此隧道？",
+        "deleteHint": "隧道將停止並從主機中移除。",
+        "addTunnel": "新增隧道",
+        "listPort": "連接埠",
+        "listMode": "模式",
+        "listHost": "主機",
+        "listDestination": "目的地",
+        "listStatus": "狀態",
+        "pickHost": "選擇主機"
+      },
+      "permissions": {
+        "use": {
+          "title": "使用隧道",
+          "description": "啟動、停止並監控 SSH 隧道，以及儲存用戶端隧道預設值。"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "啟用隧道",
+            "description": "透過此主機設定 SSH 隧道。"
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X11 程式的 X 伺服器",
+            "description": "從 X11 應用程式啟動的程式視窗會顯示的位置，例如 localhost:0。Termix 伺服器會連線至此，因此這主要適用於在本機電腦上搭配 VcXsrv、XQuartz 或 Xwayland 使用的桌面版應用程式。留空即可關閉 X11 應用程式功能。",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "刪除"
+      },
+      "plugin": {
+        "name": "通道",
+        "description": "自動重新連線的 SSH 連接埠轉發，以及桌面應用程式中的用戶端通道。"
+      },
+      "operations": {
+        "list": {
+          "title": "列出隧道"
+        },
+        "down": {
+          "title": "關閉隧道"
+        },
+        "connect": {
+          "title": "連線隧道"
+        },
+        "disconnect": {
+          "title": "中斷隧道連線"
+        },
+        "name": "隧道",
+        "tunnel": {
+          "title": "隧道",
+          "reason": "上次錯誤"
+        },
+        "events": {
+          "down": "隧道已離線",
+          "up": "隧道已恢復"
+        }
+      },
+      "hostTile": {
+        "title": "隧道",
+        "empty": "此主機上沒有已儲存的隧道。"
+      },
+      "x11": {
+        "title": "X11 應用程式",
+        "loading": "載入中...",
+        "loadFailed": "無法載入 X11 程式。",
+        "startFailed": "無法啟動程式。",
+        "stopFailed": "無法停止程式。",
+        "notConfigured": "未設定 X 伺服器",
+        "notConfiguredHint": "管理員需在「設定」>「隧道」中為 X11 程式設定 X 伺服器，例如在桌面版應用程式旁執行 VcXsrv 或 XQuartz 時設定為 localhost:0。",
+        "host": "主機",
+        "pickHost": "選擇一台主機",
+        "commandPlaceholder": "輸入程式名稱，例如 xclock 或 virt-manager",
+        "start": "啟動",
+        "stop": "停止",
+        "remove": "移除",
+        "hint": "程式會透過 SSH 與 X11 轉發在主機上執行，其視窗會顯示在您的 X 伺服器上。關閉最後一個視窗即會結束該程式。",
+        "empty": "尚未啟動任何程式",
+        "programs": "程式",
+        "running": "執行中",
+        "exited": "已退出 ({{code}})"
+      }
     }
   }
 }

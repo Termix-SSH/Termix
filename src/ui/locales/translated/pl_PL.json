@@ -5308,6 +5308,265 @@
         "copied": "Skopiowano",
         "maxItems": "Liczba wyświetlanych fragmentów"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Dodaj tunel",
+        "autoStartDesc": "Automatycznie łącz ten tunel po załadowaniu hosta",
+        "autoStartLabel": "Autostart",
+        "connectBtn": "Połącz",
+        "disconnectBtn": "Rozłącz",
+        "endpointHost": "Host docelowy",
+        "endpointHostPlaceholder": "Ten sam host, host SSH lub dostępny host/IP",
+        "endpointPort": "Port docelowy",
+        "failedToConnectTunnel": "Nie udało się połączyć",
+        "failedToDisconnectTunnel": "Nie udało się rozłączyć",
+        "maxRetries": "Maks. liczba prób",
+        "noTunnelsConfigured": "Nie skonfigurowano żadnych tuneli.",
+        "retryIntervalS": "Interwał ponownej próby (s)",
+        "serverTunnelsSection": "Tunele serwera",
+        "sourcePort": "Port źródłowy",
+        "tabTunnels": "Tunele",
+        "tunnelConnecting": "Łączenie tunelu...",
+        "tunnelDisconnected": "Tunel rozłączony",
+        "tunnelLabel": "Tunel {{number}}",
+        "tunnelModeDynamicDesc": "Utwórz proxy SOCKS5 na lokalnym porcie w celu dynamicznego przekierowania portów.",
+        "tunnelModeLocalDesc": "Przekieruj lokalny port na port na zdalnym serwerze (lub na hosta z niego dostępnego).",
+        "tunnelModeRemoteDesc": "Przekieruj port na zdalnym serwerze z powrotem na lokalny port na Twoim komputerze.",
+        "tunnelRequirementsText": "Serwer SSH musi mieć ustawione AllowTcpForwarding yes w pliku /etc/ssh/sshd_config. Zdalne tunele nasłuchujące na adresie innym niż localhost wymagają również GatewayPorts yes.",
+        "tunnelType": "Typ tunelu",
+        "bindHost": "Host wiązania",
+        "docsLink": "Zobacz dokumentację",
+        "hostNotFound": "Host nie znaleziony",
+        "loadingHost": "Ładowanie hosta...",
+        "tunnelsMoved": "Dodaj i edytuj tunele tego hosta na karcie Tunele.",
+        "enableTunneling": "Włącz tunelowanie",
+        "enableTunnelingDesc": "Włącz funkcję tunelowania SSH dla tego hosta",
+        "tunnelSettings": "Ustawienia tunelu"
+      },
+      "nav": {
+        "portForwarding": "Przekierowanie",
+        "tunnels": "Tunele"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (nasłuchiwanie lokalnie)",
+        "localTargetHost": "127.0.0.1 (cel na tym komputerze)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (nasłuchiwanie na hoście docelowym)",
+        "remoteTargetHost": "127.0.0.1 (cel z hosta docelowego)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (nasłuchiwanie SOCKS)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} lokalny tunel klienta skonfigurowany na tym komputerze.",
+        "c2sCurrentLocalConfig_few": "{{count}} lokalne tunele klienta skonfigurowane na tym komputerze.",
+        "c2sCurrentLocalConfig_many": "{{count}} lokalnych tuneli klienta skonfigurowanych na tym komputerze.",
+        "c2sCurrentLocalConfig_other": "{{count}} lokalnych tuneli klienta skonfigurowanych na tym komputerze.",
+        "c2sLoadPreset": "Wczytaj",
+        "c2sNoPresetSelected": "Nie wybrano żadnego ustawienia",
+        "c2sNoPresets": "Nie zapisano żadnych ustawień",
+        "c2sPresetDeleted": "Usunięto ustawienie tunelu klienta",
+        "c2sPresetLoadError": "Nie udało się wczytać ustawień tunelu klienta",
+        "c2sPresetLoaded": "Ustawienie tunelu klienta wczytano lokalnie",
+        "c2sPresetName": "Nazwa ustawienia",
+        "c2sPresetNamePlaceholder": "Nazwa ustawienia klienta",
+        "c2sPresetRenamed": "Zmieniono nazwę ustawienia tunelu klienta",
+        "c2sPresetSaved": "Zapisano ustawienie tunelu klienta",
+        "c2sPresetSyncNote": "Ustawienia to jawne migawki; wczytanie jednego z nich zastępuje lokalną listę tuneli klienta tego klienta desktopowego.",
+        "c2sPresetToLoad": "Ustawienie do wczytania",
+        "c2sTunnelPresets": "Ustawienia tunelu klienta",
+        "c2sTunnelPresetsUnavailable": "Ustawienia tunelu klienta są dostępne tylko w kliencie desktopowym.",
+        "c2sPresetRenameError": "Nie udało się zmienić nazwy ustawienia",
+        "c2sPresetDeleteError": "Nie udało się usunąć ustawienia",
+        "c2sPresetDeleteConfirm": "Usunąć ustawienie {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Wszystkie",
+        "filterStopped": "Zatrzymane",
+        "shownCount": "{{shown}} z {{total}}",
+        "attempt": "Próba {{current}} z {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} przez {{endpoint}}",
+        "autoNameClientLocal": "Lokalny {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → lokalny {{localPort}}",
+        "autoStart": "Autostart",
+        "cancel": "Anuluj",
+        "canceling": "Anulowanie...",
+        "clientAutoStartDesc": "Uruchamia się przy otwarciu tego klienta desktopowego i pozostaje połączony.",
+        "clientManualStartDesc": "Użyj przycisków Start i Stop w tym wierszu. Termix nie uruchomi go automatycznie.",
+        "clientRemoteServerNote": "Przekierowanie zdalne może wymagać opcji AllowTcpForwarding i GatewayPorts na serwerze SSH punktu końcowego. Port zdalny zamyka się po rozłączeniu tego klienta desktopowego.",
+        "clientTunnelStarted": "Tunel klienta uruchomiony",
+        "clientTunnelStopped": "Tunel klienta zatrzymany",
+        "tunnelStarted": "Tunel uruchomiony",
+        "tunnelStopped": "Tunel zatrzymany",
+        "clientTunnels": "Tunele klienta",
+        "connected": "Połączony",
+        "connecting": "Łączenie...",
+        "createFirstTunnelMessage": "Nie utworzyłeś jeszcze żadnych tuneli SSH. Skonfiguruj połączenia tunelowe w Menedżerze Hostów, aby rozpocząć.",
+        "currentHostPort": "Aktualny port hosta",
+        "destination": "Miejsce docelowe",
+        "destinationAddress": "Adres docelowy",
+        "destinationPort": "Port docelowy",
+        "disconnected": "Rozłączony",
+        "duplicateAutoStartBind": "Tylko jeden tunel klienta z autostartem może używać {{bind}}.",
+        "endpointPort": "Port punktu końcowego",
+        "endpointSshHost": "Host SSH punktu końcowego",
+        "endpointSshHostPlaceholder": "Wybierz skonfigurowanego hosta",
+        "endpointSshHostRequired": "Wybierz hosta SSH punktu końcowego dla każdego tunelu klienta.",
+        "error": "Błąd",
+        "forwardDescriptionClientDynamic": "SOCKS na lokalnym porcie {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Lokalny {{sourcePort}} → zdalny {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Zdalny {{sourcePort}} → lokalny {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS na aktualnym hoście {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Aktualny host {{sourcePort}} → punkt końcowy {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Punkt końcowy {{endpointPort}} → aktualny host {{sourcePort}}.",
+        "host": "Host",
+        "intermediateHost": "Host pośredni",
+        "invalidBindIp": "Lokalny adres IP musi być prawidłowym adresem IPv4.",
+        "invalidEndpointPort": "Port punktu końcowego musi być w zakresie od 1 do 65535.",
+        "invalidLocalPort": "Lokalny port musi być w zakresie od 1 do 65535.",
+        "invalidLocalTargetIp": "Lokalny adres IP celu musi być prawidłowym adresem IPv4.",
+        "invalidLocalTargetPort": "Lokalny port celu musi być w zakresie od 1 do 65535.",
+        "invalidRemoteAddress": "Adres zdalny jest wymagany.",
+        "invalidRemotePort": "Port zdalny musi być w zakresie od 1 do 65535.",
+        "lastError": "Ostatni błąd",
+        "lastStarted": "Ostatnio uruchomiony",
+        "lastTested": "Ostatnio testowany",
+        "localAddress": "Adres lokalny",
+        "localPort": "Port lokalny",
+        "localSaveError": "Nie udało się zapisać lokalnych tuneli klienta",
+        "localSaved": "Tunele klienta zapisane",
+        "manualControlError": "Nie udało się zaktualizować stanu tunelu.",
+        "maxRetries": "Maks. liczba ponownych prób",
+        "mode": "Tryb",
+        "nextRetryIn": "Następna próba za {{seconds}} sekund",
+        "noClientTunnels": "Na tym kliencie desktopowym nie skonfigurowano żadnych tuneli klienta.",
+        "noSshTunnels": "Brak tuneli SSH",
+        "port": "Port",
+        "remoteBindAddress": "Zdalny adres powiązania",
+        "remoteHost": "Zdalny host",
+        "remotePort": "Zdalny port",
+        "retryInterval": "Interwał ponownej próby (sekundy)",
+        "route": "Trasa:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS przez {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} przez {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} na {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Test",
+        "tunnelName": "Nazwa tunelu",
+        "tunnelTestFailed": "Test tunelu nie powiódł się",
+        "tunnelTestSucceeded": "Test tunelu powiódł się",
+        "type": "Typ tunelu",
+        "typeDynamic": "Dynamiczny (-D)",
+        "typeLocal": "Lokalny (-L)",
+        "typeRemote": "Zdalny (-R)",
+        "working": "Pracuje...",
+        "activeCount": "{{connected}}/{{total}} aktywnych",
+        "listensOn": "Powiązany z localhost:{{port}}",
+        "socksProxy": "Serwer proxy SOCKS5",
+        "waiting": "Oczekiwanie",
+        "remoteSessionExpired": "Sesja Zdalnej synchronizacji wygasła. Połącz się ponownie z Zdalną synchronizacją i spróbuj ponownie.",
+        "activeTunnels": "Aktywne tunele",
+        "start": "Uruchom",
+        "stop": "Zatrzymaj",
+        "authTitle": "Uwierzytelnianie tunelu",
+        "authRetry": "Poprzedni kod nie został zaakceptowany. Wprowadź nowy kod.",
+        "authAnswer": "Odpowiedź uwierzytelniająca",
+        "authContinue": "Kontynuuj",
+        "search": "Szukaj tuneli",
+        "noMatches": "Żaden tunel nie pasuje do wyszukiwania",
+        "sshTunnels": "Tunele SSH",
+        "edit": "Edytuj",
+        "editTitle": "Edytuj tunel na {{name}}",
+        "saved": "Tunele zapisane",
+        "saveFailed": "Nie udało się zapisać tuneli",
+        "addToHost": "Dodaj tunel do hosta",
+        "addTitle": "Nowy tunel na {{name}}",
+        "deleteTitle": "Usunąć ten tunel?",
+        "deleteHint": "Zostanie zatrzymany i usunięty z hosta.",
+        "addTunnel": "Dodaj tunel",
+        "listPort": "Port",
+        "listMode": "Tryb",
+        "listHost": "Host",
+        "listDestination": "Miejsce docelowe",
+        "listStatus": "Status",
+        "pickHost": "Wybierz hosta"
+      },
+      "permissions": {
+        "use": {
+          "title": "Używanie tuneli",
+          "description": "Uruchamianie, zatrzymywanie i monitorowanie tuneli SSH oraz zapisywanie ustawień tuneli klienckich."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Włącz tunele",
+            "description": "Skonfiguruj tunele SSH przez tego hosta."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "Serwer X dla programów X11",
+            "description": "Gdzie pojawiają się okna programów uruchamianych z aplikacji X11, np. localhost:0. Serwer Termix łączy się z nim, więc służy to głównie aplikacji desktopowej z VcXsrv, XQuartz lub Xwayland na tym komputerze. Pozostaw puste, aby wyłączyć aplikacje X11.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Usuń"
+      },
+      "plugin": {
+        "name": "Tunele",
+        "description": "Przekierowanie portów SSH z automatycznym ponownym łączeniem oraz tunele klienckie z aplikacji desktopowej."
+      },
+      "operations": {
+        "list": {
+          "title": "Lista tuneli"
+        },
+        "down": {
+          "title": "Tunele wyłączone"
+        },
+        "connect": {
+          "title": "Połącz tunel"
+        },
+        "disconnect": {
+          "title": "Rozłącz tunel"
+        },
+        "name": "Tunel",
+        "tunnel": {
+          "title": "Tunele",
+          "reason": "Ostatni błąd"
+        },
+        "events": {
+          "down": "Tunel został wyłączony",
+          "up": "Tunel jest ponownie dostępny"
+        }
+      },
+      "hostTile": {
+        "title": "Tunele",
+        "empty": "Brak zapisanych tuneli na tym hoście."
+      },
+      "x11": {
+        "title": "Aplikacje X11",
+        "loading": "Ładowanie...",
+        "loadFailed": "Nie udało się załadować programów X11.",
+        "startFailed": "Nie udało się uruchomić programu.",
+        "stopFailed": "Nie udało się zatrzymać programu.",
+        "notConfigured": "Nie ustawiono serwera X",
+        "notConfiguredHint": "Administrator ustawia serwer X dla programów X11 w Ustawieniach, Tunelach, np. localhost:0 z uruchomionym VcXsrv lub XQuartz obok aplikacji desktopowej.",
+        "host": "Host",
+        "pickHost": "Wybierz hosta",
+        "commandPlaceholder": "Program, np. xclock lub virt-manager",
+        "start": "Uruchom",
+        "stop": "Zatrzymaj",
+        "remove": "Usuń",
+        "hint": "Program działa na hoście przez SSH z przekazywaniem X11, a jego okna otwierają się na Twoim serwerze X. Zamknięcie ostatniego okna kończy jego działanie.",
+        "empty": "Nie uruchomiono jeszcze żadnych programów",
+        "programs": "Programy",
+        "running": "Uruchomione",
+        "exited": "Zakończony ({{code}})"
+      }
     }
   }
 }

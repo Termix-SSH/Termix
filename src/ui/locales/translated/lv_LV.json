@@ -5196,6 +5196,264 @@
         "copied": "Nokopēts",
         "maxItems": "Rādāmo fragmentu skaits"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Pievienot tuneli",
+        "autoStartDesc": "Automātiski izveidot šo tuneli, kad tiek ielādēts resursdators",
+        "autoStartLabel": "Automātiska palaišana",
+        "connectBtn": "Savienot",
+        "disconnectBtn": "Atsavienot",
+        "endpointHost": "Bezpunkta resursdators",
+        "endpointHostPlaceholder": "Tas pats resursdators, SSH resursdators vai sasniedzams resursdators/IP",
+        "endpointPort": "Bezpunkta ports",
+        "failedToConnectTunnel": "Neizdevās izveidot savienojumu",
+        "failedToDisconnectTunnel": "Neizdevās atsavienot",
+        "maxRetries": "Maksimālais mēģinājumu skaits",
+        "noTunnelsConfigured": "Nav konfigurētu tuneļu.",
+        "retryIntervalS": "Atkārtota mēģinājuma intervāls (s)",
+        "serverTunnelsSection": "Servera tuneļi",
+        "sourcePort": "Avota ports",
+        "tabTunnels": "Tuneļi",
+        "tunnelConnecting": "Tunelis izveido savienojumu...",
+        "tunnelDisconnected": "Tunelis atsavienots",
+        "tunnelLabel": "Tunelis {{number}}",
+        "tunnelModeDynamicDesc": "Izveidot SOCKS5 proxy vietējā portā dinamiskai portu pārvirzīšanai.",
+        "tunnelModeLocalDesc": "Pārvirzīt vietējo portu uz tālā servera portu (vai resursdatoru, kas ir sasniedzams no tā).",
+        "tunnelModeRemoteDesc": "Pārvirzīt tālā servera portu atpakaļ uz vietējo portu jūsu datorā.",
+        "tunnelRequirementsText": "SSH serverim ir jābūt iestatītam AllowTcpForwarding yes failā /etc/ssh/sshd_config. Tāliem tuneļiem, kas klausās uz citu adresi nekā localhost, ir nepieciešams arī GatewayPorts yes.",
+        "tunnelType": "Tuneļa tips",
+        "bindHost": "Saistīšanas resursdators",
+        "docsLink": "Apskatīt dokumentāciju",
+        "hostNotFound": "Resursdators nav atrasts",
+        "loadingHost": "Lādējas resursdators...",
+        "tunnelsMoved": "Pievienojiet un rediģējiet šī mezgla tuneļus Tuneļu cilnē.",
+        "enableTunneling": "Iespējot tunelēšanu",
+        "enableTunnelingDesc": "Iespējot SSH tunelēšanas funkcionalitāti šim resursdatoram",
+        "tunnelSettings": "Tuneļa iestatījumi"
+      },
+      "nav": {
+        "portForwarding": "Pārvirzīšana",
+        "tunnels": "Tuneļi"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (klausīties lokāli)",
+        "localTargetHost": "127.0.0.1 (mērķis uz šo datoru)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (klausīties uz bešpunkta)",
+        "remoteTargetHost": "127.0.0.1 (mērķis no bešpunkta)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS klausītājs)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_zero": "Nav konfigurētu vietējo klienta tunelu šajā darbvirsmā.",
+        "c2sCurrentLocalConfig_one": "{{count}} vietējais klienta tunelis konfigurēts šajā darbvirsmā.",
+        "c2sCurrentLocalConfig_other": "{{count}} vietējie klienta tuneļi konfigurēti šajā darbvirsmā.",
+        "c2sLoadPreset": "Ielādēt",
+        "c2sNoPresetSelected": "Nav izvēlēts iestatījums",
+        "c2sNoPresets": "Nav saglabātu iestatījumu",
+        "c2sPresetDeleted": "Klienta tuneļa iestatījums dzēsts",
+        "c2sPresetLoadError": "Neizdevās ielādēt klienta tuneļa iestatījumus",
+        "c2sPresetLoaded": "Klienta tuneļa iestatījums ielādēts lokāli",
+        "c2sPresetName": "Iestatījuma nosaukums",
+        "c2sPresetNamePlaceholder": "Klienta iestatījuma nosaukums",
+        "c2sPresetRenamed": "Klienta tuneļa iestatījums pārdēvēts",
+        "c2sPresetSaved": "Klienta tuneļa iestatījums saglabāts",
+        "c2sPresetSyncNote": "Iestatījumi ir skaidras momentuzņēmuma kopijas; ielādējot vienu, tas aizstāj šī darbvirsas klienta lokālo klienta tuneļu sarakstu.",
+        "c2sPresetToLoad": "Iestatījums, ko ielādēt",
+        "c2sTunnelPresets": "Klienta tuneļa iestatījumi",
+        "c2sTunnelPresetsUnavailable": "Klienta tuneļa iestatījumi ir pieejami tikai darbvirsas klientā.",
+        "c2sPresetRenameError": "Neizdevās pārdēvēt iestatījumu",
+        "c2sPresetDeleteError": "Neizdevās dzēst iestatījumu",
+        "c2sPresetDeleteConfirm": "Dzēst iestatījumu {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Visi",
+        "filterStopped": "Apturēti",
+        "shownCount": "{{shown}} no {{total}}",
+        "attempt": "Mēģinājums {{current}} no {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} caur {{endpoint}}",
+        "autoNameClientLocal": "Lokālais {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → lokālais {{localPort}}",
+        "autoStart": "Automātiska palaišana",
+        "cancel": "Atcelt",
+        "canceling": "Atceļ...",
+        "clientAutoStartDesc": "Palaižas, kad tiek atvērts šis darbvirsmas klients, un paliek savienots.",
+        "clientManualStartDesc": "Izmantojiet pogas Start un Stop šajā rindā. Termix to neatvērs automātiski.",
+        "clientRemoteServerNote": "Attālināta pārvirzīšana var prasīt AllowTcpForwarding un GatewayPorts iestatījumus galapunkta SSH serverī. Attālinātais ports tiek aizvērts, kad šī darbvirsa atvienojas.",
+        "clientTunnelStarted": "Klienta tunelis uzsākts",
+        "clientTunnelStopped": "Klienta tunelis apturēts",
+        "tunnelStarted": "Tunelis uzsākts",
+        "tunnelStopped": "Tunelis apturēts",
+        "clientTunnels": "Klienta tuneļi",
+        "connected": "Savienots",
+        "connecting": "Savieno...",
+        "createFirstTunnelMessage": "Jūs vēl neesat izveidojis nevienu SSH tuneli. Lai sāktu, konfigurējiet tuneļa savienojumus Host Manager.",
+        "currentHostPort": "Pašreizējā hosta ports",
+        "destination": "Galamērķis",
+        "destinationAddress": "Galamērķa adrese",
+        "destinationPort": "Galamērķa ports",
+        "disconnected": "Atvienots",
+        "duplicateAutoStartBind": "Tikai viens automātiski palaižams klienta tunelis var izmantot {{bind}}.",
+        "endpointPort": "Galapunkta ports",
+        "endpointSshHost": "Galapunkta SSH hosts",
+        "endpointSshHostPlaceholder": "Izvēlieties konfigurētu hostu",
+        "endpointSshHostRequired": "Katram klienta tuneļim izvēlieties galapunkta SSH hostu.",
+        "error": "Kļūda",
+        "forwardDescriptionClientDynamic": "SOCKS lokālajā portā {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Lokālais {{sourcePort}} → attālinātais {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Attālinātais {{sourcePort}} → lokālais {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS pašreizējā hostā {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Pašreizējais hosts {{sourcePort}} → galapunkts {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Galapunkts {{endpointPort}} → pašreizējais hosts {{sourcePort}}.",
+        "host": "Hosts",
+        "intermediateHost": "Starpniekhosts",
+        "invalidBindIp": "Lokālajam IP jābūt derīgai IPv4 adresei.",
+        "invalidEndpointPort": "Galapunkta portam jābūt robežās no 1 līdz 65535.",
+        "invalidLocalPort": "Lokālajam portam jābūt robežās no 1 līdz 65535.",
+        "invalidLocalTargetIp": "Lokālajam mērķa IP jābūt derīgai IPv4 adresei.",
+        "invalidLocalTargetPort": "Lokālajam mērķa portam jābūt robežās no 1 līdz 65535.",
+        "invalidRemoteAddress": "Attālinātā adrese ir obligāta.",
+        "invalidRemotePort": "Attālinātajam portam jābūt robežās no 1 līdz 65535.",
+        "lastError": "Pēdējā kļūda",
+        "lastStarted": "Pēdējais palaišanas laiks",
+        "lastTested": "Pēdējais testēšanas laiks",
+        "localAddress": "Lokālā adrese",
+        "localPort": "Lokālais ports",
+        "localSaveError": "Neizdevās saglabāt lokālos klienta tuneļus",
+        "localSaved": "Klienta tuneļi saglabāti",
+        "manualControlError": "Neizdevās atjaunināt tuneļa stāvokli.",
+        "maxRetries": "Maksimālais mēģinājumu skaits",
+        "mode": "Režīms",
+        "nextRetryIn": "Nākamais mēģinājums pēc {{seconds}} sekundēm",
+        "noClientTunnels": "Šajā darbvirsmā nav konfigurēti klienta tuneļi.",
+        "noSshTunnels": "Nav SSH tuneļu",
+        "port": "Ports",
+        "remoteBindAddress": "Attālinātā piesaistes adrese",
+        "remoteHost": "Tālvietne",
+        "remotePort": "Tālvietnes ports",
+        "retryInterval": "Atkārtotā mēģinājuma intervāls (sekundes)",
+        "route": "Maršruts:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS caur {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} caur {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} uz {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Testēt",
+        "tunnelName": "Tunelis nosaukums",
+        "tunnelTestFailed": "Tuneļa tests neizdevās",
+        "tunnelTestSucceeded": "Tuneļa tests izdevās",
+        "type": "Tuneļa tips",
+        "typeDynamic": "Dinamisks (-D)",
+        "typeLocal": "Lokāls (-L)",
+        "typeRemote": "Tālvietnes (-R)",
+        "working": "Strādā...",
+        "activeCount": "{{connected}}/{{total}} aktīvi",
+        "listensOn": "Saistīts ar localhost:{{port}}",
+        "socksProxy": "SOCKS5 starpniekserveris",
+        "waiting": "Gaida",
+        "remoteSessionExpired": "Tālvietnes sinhronizācijas sesija ir beigusies. Atkārtoti pieslēdzieties Tālvietnes sinhronizācijai un mēģiniet vēlreiz.",
+        "activeTunnels": "Aktīvie tuneļi",
+        "start": "Sākt",
+        "stop": "Apturēt",
+        "authTitle": "Tuneļa autentifikācija",
+        "authRetry": "Iepriekšējais kods netika pieņemts. Ievadiet jaunu kodu.",
+        "authAnswer": "Autentifikācijas atbilde",
+        "authContinue": "Turpināt",
+        "search": "Meklēt tuneļus",
+        "noMatches": "Nav tuneļu, kas atbilstu jūsu meklējumam",
+        "sshTunnels": "SSH tuneļi",
+        "edit": "Rediģēt",
+        "editTitle": "Rediģēt tuneli uz {{name}}",
+        "saved": "Tuneļi saglabāti",
+        "saveFailed": "Neizdevās saglabāt tuneļus",
+        "addToHost": "Pievienot tuneli mezglam",
+        "addTitle": "Jauns tunelis uz {{name}}",
+        "deleteTitle": "Dzēst šo tuneli?",
+        "deleteHint": "Tas tiks apturēts un noņemts no mezgla.",
+        "addTunnel": "Pievienot tuneli",
+        "listPort": "Ports",
+        "listMode": "Režīms",
+        "listHost": "Mezgls",
+        "listDestination": "Galamērķis",
+        "listStatus": "Statuss",
+        "pickHost": "Izvēlieties mezglu"
+      },
+      "permissions": {
+        "use": {
+          "title": "Izmantot tuneļus",
+          "description": "Sākt, apturēt un uzraudzīt SSH tuneļus, kā arī saglabāt klienta tuneļa iestatījumu sagataves."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Iespējot tuneļus",
+            "description": "Iestatiet SSH tuneļus caur šo tālvietni."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X serveris X11 programmām",
+            "description": "Kur parādās no X11 programmām palaisto programmu logi, piemēram, localhost:0. Termix serveris pieslēdzas šim serverim, tāpēc tas galvenokārt ir paredzēts darbvirsmas lietotnei, izmantojot VcXsrv, XQuartz vai Xwayland šajā datorā. Atstājiet tukšu, lai atspējotu X11 programmas.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Dzēst"
+      },
+      "plugin": {
+        "name": "Tuneļi",
+        "description": "SSH porta pārvirzīšana, kas automātiski atkārtoti savienojas, kā arī klienta tuneļi no darbvirsmas lietotnes."
+      },
+      "operations": {
+        "list": {
+          "title": "Tunelu saraksts"
+        },
+        "down": {
+          "title": "Tuneli izslēgt"
+        },
+        "connect": {
+          "title": "Pievienot tuneli"
+        },
+        "disconnect": {
+          "title": "Atvienot tuneli"
+        },
+        "name": "Tunelis",
+        "tunnel": {
+          "title": "Tuneli",
+          "reason": "Pēdējā kļūda"
+        },
+        "events": {
+          "down": "Tunelis tika izslēgts",
+          "up": "Tunelis ir atkal pieejams"
+        }
+      },
+      "hostTile": {
+        "title": "Tuneli",
+        "empty": "Šajā resursdatorā nav saglabātu tunelu."
+      },
+      "x11": {
+        "title": "X11 programmas",
+        "loading": "Ielādē...",
+        "loadFailed": "Neizdevās ielādēt X11 programmas.",
+        "startFailed": "Neizdevās palaist programmu.",
+        "stopFailed": "Neizdevās apturēt programmu.",
+        "notConfigured": "X serveris nav iestatīts",
+        "notConfiguredHint": "Administrators iestata X serveri X11 programmām Iestatījumos > Tunelis, piemēram, localhost:0, izmantojot VcXsrv vai XQuartz, kas darbojas blakus darbvirsmas lietotnei.",
+        "host": "Resursdators",
+        "pickHost": "Izvēlieties resursdatoru",
+        "commandPlaceholder": "Programma, piemēram, xclock vai virt-manager",
+        "start": "Sākt",
+        "stop": "Apturēt",
+        "remove": "Noņemt",
+        "hint": "Programma darbojas resursdatorā caur SSH ar X11 pārvirzīšanu, un tās logi atveras jūsu X serverī. Aizverot pēdējo logu, programma tiek pabeigta.",
+        "empty": "Vēl nav palaiestas programmas",
+        "programs": "Programmas",
+        "running": "Darbojas",
+        "exited": "Izbeigts ({{code}})"
+      }
     }
   }
 }

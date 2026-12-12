@@ -5308,6 +5308,265 @@
         "copied": "Nukopijuota",
         "maxItems": "Rodomų komandų skaičius"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Pridėti tunelį",
+        "autoStartDesc": "Automatiškai prisijungti prie šio tunelio, kai įkeliamas serveris",
+        "autoStartLabel": "Automatinis paleidimas",
+        "connectBtn": "Prisijungti",
+        "disconnectBtn": "Atsijungti",
+        "endpointHost": "Galo taško serveris",
+        "endpointHostPlaceholder": "Tas pats serveris, SSH serveris arba pasiekiamas serveris/IP",
+        "endpointPort": "Galo taško prievadas",
+        "failedToConnectTunnel": "Nepavyko prisijungti",
+        "failedToDisconnectTunnel": "Nepavyko atsijungti",
+        "maxRetries": "Maksimalus bandymų skaičius",
+        "noTunnelsConfigured": "Tunelių nesukonfigūruota.",
+        "retryIntervalS": "Bandymo intervalas (s)",
+        "serverTunnelsSection": "Serverio tuneliai",
+        "sourcePort": "Šaltinio prievadas",
+        "tabTunnels": "Tuneliai",
+        "tunnelConnecting": "Tunelis jungiasi...",
+        "tunnelDisconnected": "Tunelis atsijungė",
+        "tunnelLabel": "Tunelis {{number}}",
+        "tunnelModeDynamicDesc": "Sukurti SOCKS5 proxy vietiniame prievade dinaminiam prievadų nukreipimui.",
+        "tunnelModeLocalDesc": "Nukreipti vietinį prievadą į nutolusio serverio prievadą (arba į iš jo pasiekiamą serverį).",
+        "tunnelModeRemoteDesc": "Nukreipti nutolusio serverio prievadą atgal į vietinį jūsų kompiuterio prievadą.",
+        "tunnelRequirementsText": "SSH serveris turi turėti AllowTcpForwarding yes /etc/ssh/sshd_config faile. Nutolusiems tuneliams, kurie klausosi ne localhost adreso, taip pat reikia GatewayPorts yes.",
+        "tunnelType": "Tunelio tipas",
+        "bindHost": "Pririšimo serveris",
+        "docsLink": "Peržiūrėti dokumentaciją",
+        "hostNotFound": "Serveris nerastas",
+        "loadingHost": "Serveris įkeliamas...",
+        "tunnelsMoved": "Šio serverio tunelius pridėkite ir redaguokite skirtuke „Tuneliai“.",
+        "enableTunneling": "Įjungti tunelių funkciją",
+        "enableTunnelingDesc": "Įjungti SSH tunelių funkciją šiam serveriui",
+        "tunnelSettings": "Tunelio nustatymai"
+      },
+      "nav": {
+        "portForwarding": "Nukreipimas",
+        "tunnels": "Tuneliai"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (klausytis vietinai)",
+        "localTargetHost": "127.0.0.1 (tikslas šiame kompiuteryje)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (klausytis galo taške)",
+        "remoteTargetHost": "127.0.0.1 (tikslas iš galo taško)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS klausytojas)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} vietinis kliento tunelis sukonfigūruotas šiame darbalaukyje.",
+        "c2sCurrentLocalConfig_few": "{{count}} vietiniai kliento tuneliai sukonfigūruoti šiame darbalaukyje.",
+        "c2sCurrentLocalConfig_many": "{{count}} vietinių kliento tunelių sukonfigūruota šiame darbalaukyje.",
+        "c2sCurrentLocalConfig_other": "{{count}} vietinių kliento tunelių sukonfigūruota šiame darbalaukyje.",
+        "c2sLoadPreset": "Įkelti",
+        "c2sNoPresetSelected": "Nepasirinktas išankstinis nustatymas",
+        "c2sNoPresets": "Išankstinių nustatymų neišsaugota",
+        "c2sPresetDeleted": "Kliento tunelio išankstinis nustatymas ištrintas",
+        "c2sPresetLoadError": "Nepavyko įkelti kliento tunelio išankstinių nustatymų",
+        "c2sPresetLoaded": "Kliento tunelio išankstinis nustatymas įkeltas vietinai",
+        "c2sPresetName": "Išankstinio nustatymo pavadinimas",
+        "c2sPresetNamePlaceholder": "Kliento išankstinio nustatymo pavadinimas",
+        "c2sPresetRenamed": "Kliento tunelio išankstinis nustatymas pervadintas",
+        "c2sPresetSaved": "Kliento tunelio išankstinis nustatymas išsaugotas",
+        "c2sPresetSyncNote": "Išankstiniai nustatymai yra aiškūs momentiniai vaizdai; įkėlus vieną iš jų, pakeičiamas šio darbalaukio kliento vietinis kliento tunelių sąrašas.",
+        "c2sPresetToLoad": "Įkeliamas išankstinis nustatymas",
+        "c2sTunnelPresets": "Kliento tunelio išankstiniai nustatymai",
+        "c2sTunnelPresetsUnavailable": "Kliento tunelio išankstiniai nustatymai prieinami tik darbalaukio kliente.",
+        "c2sPresetRenameError": "Nepavyko pervadinti išankstinio nustatymo",
+        "c2sPresetDeleteError": "Nepavyko ištrinti išankstinio nustatymo",
+        "c2sPresetDeleteConfirm": "Ištrinti išankstinį nustatymą {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Visi",
+        "filterStopped": "Sustabdyti",
+        "shownCount": "{{shown}} iš {{total}}",
+        "attempt": "Bandymas {{current}} iš {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} per {{endpoint}}",
+        "autoNameClientLocal": "Vietinis {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → vietinis {{localPort}}",
+        "autoStart": "Automatinis paleidimas",
+        "cancel": "Atšaukti",
+        "canceling": "Atšaukiama...",
+        "clientAutoStartDesc": "Paleidžiamas, kai atidaromas šis darbalaukio klientas, ir lieka prijungtas.",
+        "clientManualStartDesc": "Naudokite mygtukus „Paleisti“ ir „Sustabdyti“ iš šios eilutės. Termix jo automatiškai neatidarys.",
+        "clientRemoteServerNote": "Nuotoliniam perdavimui gali prireikti AllowTcpForwarding ir GatewayPorts nustatymų galinio taško SSH serveryje. Nuotolinis prievadas uždarys, kai šis darbalaukis atsijungs.",
+        "clientTunnelStarted": "Kliento tunelis paleistas",
+        "clientTunnelStopped": "Kliento tunelis sustabdytas",
+        "tunnelStarted": "Tunelis paleistas",
+        "tunnelStopped": "Tunelis sustabdytas",
+        "clientTunnels": "Kliento tuneliai",
+        "connected": "Prijungta",
+        "connecting": "Jungiamasi...",
+        "createFirstTunnelMessage": "Dar nesukūrėte jokių SSH tunelių. Norėdami pradėti, sukonfigūruokite tunelių ryšius „Host Manager“.",
+        "currentHostPort": "Dabartinio hosto prievadas",
+        "destination": "Paskirtis",
+        "destinationAddress": "Paskirties adresas",
+        "destinationPort": "Paskirties prievadas",
+        "disconnected": "Atsijungta",
+        "duplicateAutoStartBind": "Tik vienas automatiškai paleidžiamas kliento tunelis gali naudoti {{bind}}.",
+        "endpointPort": "Galutinio taško prievadas",
+        "endpointSshHost": "Galutinio taško SSH hostas",
+        "endpointSshHostPlaceholder": "Pasirinkite sukonfigūruotą hostą",
+        "endpointSshHostRequired": "Kiekvienam kliento tuneliui pasirinkite galutinio taško SSH hostą.",
+        "error": "Klaida",
+        "forwardDescriptionClientDynamic": "SOCKS vietiniame prievade {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Vietinis {{sourcePort}} → nuotolinis {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Nuotolinis {{sourcePort}} → vietinis {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS dabartiniame hoste {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Dabartinis hostas {{sourcePort}} → galutinis taškas {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Galutinis taškas {{endpointPort}} → dabartinis hostas {{sourcePort}}.",
+        "host": "Hostas",
+        "intermediateHost": "Tarpinis hostas",
+        "invalidBindIp": "Vietinis IP turi būti galiojantis IPv4 adresas.",
+        "invalidEndpointPort": "Galutinio taško prievadas turi būti nuo 1 iki 65535.",
+        "invalidLocalPort": "Vietinis prievadas turi būti nuo 1 iki 65535.",
+        "invalidLocalTargetIp": "Vietinis tikslinis IP turi būti galiojantis IPv4 adresas.",
+        "invalidLocalTargetPort": "Vietinis tikslinis prievadas turi būti nuo 1 iki 65535.",
+        "invalidRemoteAddress": "Nuotolinis adresas yra privalomas.",
+        "invalidRemotePort": "Nuotolinis prievadas turi būti nuo 1 iki 65535.",
+        "lastError": "Paskutinė klaida",
+        "lastStarted": "Paskutinį kartą paleista",
+        "lastTested": "Paskutinį kartą patikrinta",
+        "localAddress": "Vietinis adresas",
+        "localPort": "Vietinis prievadas",
+        "localSaveError": "Nepavyko išsaugoti vietinių kliento tunelių",
+        "localSaved": "Kliento tuneliai išsaugoti",
+        "manualControlError": "Nepavyko atnaujinti tunelio būsenos.",
+        "maxRetries": "Maksimalus bandymų skaičius",
+        "mode": "Režimas",
+        "nextRetryIn": "Kitas bandymas po {{seconds}} sekundžių",
+        "noClientTunnels": "Šiame darbalaukyje nesukonfigūruota jokių kliento tunelių.",
+        "noSshTunnels": "Nėra SSH tunelių",
+        "port": "Prievadas",
+        "remoteBindAddress": "Nuotolinis prisijungimo adresas",
+        "remoteHost": "Nuotolinis serveris",
+        "remotePort": "Nuotolinis prievadas",
+        "retryInterval": "Bandomo pakartoti intervalas (sekundės)",
+        "route": "Maršrutas:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS per {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} per {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} per {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Testuoti",
+        "tunnelName": "Tunelio pavadinimas",
+        "tunnelTestFailed": "Tunelio testas nepavyko",
+        "tunnelTestSucceeded": "Tunelio testas pavyko",
+        "type": "Tunelio tipas",
+        "typeDynamic": "Dinaminis (-D)",
+        "typeLocal": "Vietinis (-L)",
+        "typeRemote": "Nuotolinis (-R)",
+        "working": "Veikia...",
+        "activeCount": "{{connected}}/{{total}} aktyvuota",
+        "listensOn": "Prijungta prie localhost:{{port}}",
+        "socksProxy": "SOCKS5 šaltinis",
+        "waiting": "Laukiama",
+        "remoteSessionExpired": "Nuotolinio sinchronizavimo sesija baigė galioti. Prijunkite Nuotolinį sinchronizavimą ir bandykite dar kartą.",
+        "activeTunnels": "Aktyvūs tuneliai",
+        "start": "Pradėti",
+        "stop": "Sustabdyti",
+        "authTitle": "Tunelio autentifikacija",
+        "authRetry": "Ankstesnis kodas nebuvo priimtas. Įveskite naują kodą.",
+        "authAnswer": "Autentifikacijos atsakymas",
+        "authContinue": "Tęsti",
+        "search": "Ieškoti tunelių",
+        "noMatches": "Nerasta tunelių, atitinkančių jūsų paiešką",
+        "sshTunnels": "SSH tuneliai",
+        "edit": "Redaguoti",
+        "editTitle": "Redaguoti tunelį serveryje {{name}}",
+        "saved": "Tuneliai išsaugoti",
+        "saveFailed": "Nepavyko išsaugoti tunelių",
+        "addToHost": "Pridėti tunelį prie serverio",
+        "addTitle": "Naujas tunelis serveryje {{name}}",
+        "deleteTitle": "Pašalinti šį tunelį?",
+        "deleteHint": "Jis bus sustabdytas ir pašalintas iš serverio.",
+        "addTunnel": "Pridėti tunelį",
+        "listPort": "Prievadas",
+        "listMode": "Režimas",
+        "listHost": "Serveris",
+        "listDestination": "Paskirtis",
+        "listStatus": "Būsena",
+        "pickHost": "Pasirinkite serverį"
+      },
+      "permissions": {
+        "use": {
+          "title": "Naudoti tunelius",
+          "description": "Pradėti, sustabdyti ir stebėti SSH tunelius, taip pat išsaugoti kliento tunelių nustatymus."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Įjungti tunelius",
+            "description": "Sukonfigūruoti SSH tunelius per šį serverį."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X serveris X11 programoms",
+            "description": "Kur atsiranda iš X11 programų paleistų programų langai, pvz., localhost:0. Termix serveris prisijungia prie jo, todėl tai daugiausia skirta darbalaukio programai su VcXsrv, XQuartz arba Xwayland šioje kompiuterio sistemoje. Palikite tuščią, kad išjungtumėte X11 programas.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Ištrinti"
+      },
+      "plugin": {
+        "name": "Tuneliai",
+        "description": "SSH prievado nukreipimas, kuris automatiškai persijungia, bei kliento tuneliai iš darbalaukio programos."
+      },
+      "operations": {
+        "list": {
+          "title": "Tunelių sąrašas"
+        },
+        "down": {
+          "title": "Tuneliai išjungti"
+        },
+        "connect": {
+          "title": "Prijungti tunelį"
+        },
+        "disconnect": {
+          "title": "Atsijungti nuo tunelio"
+        },
+        "name": "Tunelis",
+        "tunnel": {
+          "title": "Tuneliai",
+          "reason": "Paskutinė klaida"
+        },
+        "events": {
+          "down": "Tunelis nutrūko",
+          "up": "Tunelis vėl veikia"
+        }
+      },
+      "hostTile": {
+        "title": "Tuneliai",
+        "empty": "Šiame serveryje nėra išsaugotų tunelių."
+      },
+      "x11": {
+        "title": "X11 programos",
+        "loading": "Įkeliama...",
+        "loadFailed": "Nepavyko įkelti X11 programų.",
+        "startFailed": "Nepavyko paleisti programos.",
+        "stopFailed": "Nepavyko sustabdyti programos.",
+        "notConfigured": "X serveris nenustatytas",
+        "notConfiguredHint": "Administratorius nustato X serverį X11 programoms „Nustatymuose“, „Tuneliuose“, pvz., localhost:0, kai šalia darbalaukio programos veikia VcXsrv arba XQuartz.",
+        "host": "Serveris",
+        "pickHost": "Pasirinkite serverį",
+        "commandPlaceholder": "Programa, pvz., xclock arba virt-manager",
+        "start": "Paleisti",
+        "stop": "Sustabdyti",
+        "remove": "Pašalinti",
+        "hint": "Programa veikia serveryje per SSH su X11 perdavimu, o jos langai atsidaro jūsų X serveryje. Uždarius paskutinį langą, ji baigia darbą.",
+        "empty": "Dar nepaleista jokių programų",
+        "programs": "Programos",
+        "running": "Veikia",
+        "exited": "Baigė darbą ({{code}})"
+      }
     }
   }
 }

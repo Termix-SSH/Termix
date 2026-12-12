@@ -5084,6 +5084,263 @@
         "copied": "Kopeeritud",
         "maxItems": "Kuvamiseks koodilõike"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Lisa tunnel",
+        "autoStartDesc": "Ühenda see tunnel automaatselt, kui host laaditakse",
+        "autoStartLabel": "Automaatne käivitamine",
+        "connectBtn": "Ühenda",
+        "disconnectBtn": "Katkesta ühendus",
+        "endpointHost": "Sihtaseme host",
+        "endpointHostPlaceholder": "Sama host, SSH-host või saadaval olev host/IP",
+        "endpointPort": "Sihtaseme port",
+        "failedToConnectTunnel": "Ühenduse loomine ebaõnnestus",
+        "failedToDisconnectTunnel": "Ühenduse katkestamine ebaõnnestus",
+        "maxRetries": "Maksimaalne uuestiproovimiste arv",
+        "noTunnelsConfigured": "Ühtegi tunnelit pole konfigureeritud.",
+        "retryIntervalS": "Uuestiproovimise intervall (s)",
+        "serverTunnelsSection": "Serveri tunnelid",
+        "sourcePort": "Allikasport",
+        "tabTunnels": "Tunnelid",
+        "tunnelConnecting": "Tunnel ühendub...",
+        "tunnelDisconnected": "Tunneli ühendus katkestatud",
+        "tunnelLabel": "Tunnel {{number}}",
+        "tunnelModeDynamicDesc": "Loo SOCKS5-proxy kohalikule pordile dünaamilise porti edasiandmise jaoks.",
+        "tunnelModeLocalDesc": "Anda kohalik port edasi kaugserveri pordile (või sellest saadaval olevale hostile).",
+        "tunnelModeRemoteDesc": "Anda kaugserveri port edasi tagasi kohalikule pordile teie masinas.",
+        "tunnelRequirementsText": "SSH-serveris peab olema failis /etc/ssh/sshd_config lubatud AllowTcpForwarding yes. Kaugtunnelid, mis kuulavad aadressil, mis ei ole localhost, vajavad ka GatewayPorts yes.",
+        "tunnelType": "Tunneli tüüp",
+        "bindHost": "Seostamise host",
+        "docsLink": "Vaata dokumentatsiooni",
+        "hostNotFound": "Hosti ei leitud",
+        "loadingHost": "Hosti laadimine...",
+        "tunnelsMoved": "Lisa ja muuda selle hosti tunnelid vahekaardil Tunnelid.",
+        "enableTunneling": "Luba tunnelid",
+        "enableTunnelingDesc": "Luba sellele hostile SSH-tunneli funktsionaalsus",
+        "tunnelSettings": "Tunneli seaded"
+      },
+      "nav": {
+        "portForwarding": "Portide edasiandmine",
+        "tunnels": "Tunnelid"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (kuula kohalikult)",
+        "localTargetHost": "127.0.0.1 (sihtasemena see arvuti)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (kuula sihtasemelt)",
+        "remoteTargetHost": "127.0.0.1 (sihtasemena sihtasemelt)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS-kuulaja)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} kohalik klient-tunnel on sellel töölaua seadmes konfigureeritud.",
+        "c2sCurrentLocalConfig_other": "{{count}} kohalikku klient-tunnelit on sellel töölaua seadmes konfigureeritud.",
+        "c2sLoadPreset": "Laadi",
+        "c2sNoPresetSelected": "Eelseadistust ei ole valitud",
+        "c2sNoPresets": "Eelseadistusi pole salvestatud",
+        "c2sPresetDeleted": "Kliendi tunneli eelseadistus kustutatud",
+        "c2sPresetLoadError": "Kliendi tunneli eelseadistuste laadimine ebaõnnestus",
+        "c2sPresetLoaded": "Kliendi tunneli eelseadistus kohalikult laaditud",
+        "c2sPresetName": "Eelseadistuse nimi",
+        "c2sPresetNamePlaceholder": "Kliendi eelseadistuse nimi",
+        "c2sPresetRenamed": "Kliendi tunneli eelseadistus ümber nimetatud",
+        "c2sPresetSaved": "Kliendi tunneli eelseadistus salvestatud",
+        "c2sPresetSyncNote": "Eelseadistused on selged hetktõmmised; ühe laadimine asendab selle töölaua kliendi kohaliku kliendi tunnelide nimekirja.",
+        "c2sPresetToLoad": "Laaditav eelseadistus",
+        "c2sTunnelPresets": "Kliendi tunneli eelseadistused",
+        "c2sTunnelPresetsUnavailable": "Kliendi tunneli eelseadistused on saadaval ainult töölaua kliendis.",
+        "c2sPresetRenameError": "Eelseadistuse ümbernimetamine ebaõnnestus",
+        "c2sPresetDeleteError": "Eelseadistuse kustutamine ebaõnnestus",
+        "c2sPresetDeleteConfirm": "Kas kustutada eelseadistus {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Kõik",
+        "filterStopped": "Peatatud",
+        "shownCount": "{{shown}} / {{total}}",
+        "attempt": "Püüe {{current}} / {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} läbi {{endpoint}}",
+        "autoNameClientLocal": "Lokaalne {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → lokaalne {{localPort}}",
+        "autoStart": "Automaatne käivitamine",
+        "cancel": "Tühista",
+        "canceling": "Tühistamine...",
+        "clientAutoStartDesc": "Käivitub selle töölauarakenduse avamisel ja jääb ühendatuks.",
+        "clientManualStartDesc": "Kasuta selle rea käsku Käivita ja Peata. Termix ei avane seda automaatselt.",
+        "clientRemoteServerNote": "Kaugsuunamine võib nõuda lubatud AllowTcpForwarding ja GatewayPorts lõpp-punkti SSH-serveris. Kaugport suletakse, kui see töölauaühendus katkestab.",
+        "clientTunnelStarted": "Kliendi tunnel käivitatud",
+        "clientTunnelStopped": "Kliendi tunnel peatatud",
+        "tunnelStarted": "Tunnel käivitatud",
+        "tunnelStopped": "Sild on peatatud",
+        "clientTunnels": "Kliendi tunnelid",
+        "connected": "Ühendatud",
+        "connecting": "Ühendamine...",
+        "createFirstTunnelMessage": "Sa pole veel ühtegi SSH-tunnelit loonud. Alusta tunneliühenduste seadistamisest Host Manageris.",
+        "currentHostPort": "Praeguse hosti port",
+        "destination": "Sihtkoht",
+        "destinationAddress": "Sihtasjade aadress",
+        "destinationPort": "Sihtport",
+        "disconnected": "Ühendus katkestatud",
+        "duplicateAutoStartBind": "Ainult üks automaatselt käivituv kliendi tunnel võib kasutada {{bind}}.",
+        "endpointPort": "Lõpp-punkti port",
+        "endpointSshHost": "Lõpp-punkti SSH-host",
+        "endpointSshHostPlaceholder": "Vali seadistatud host",
+        "endpointSshHostRequired": "Vali iga kliendi tunneli jaoks lõpp-punkti SSH-host.",
+        "error": "Viga",
+        "forwardDescriptionClientDynamic": "SOCKS lokaalsel pordil {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Lokaalne {{sourcePort}} → kaug {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Kaug {{sourcePort}} → lokaalne {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS praegusel hostil {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Praegune host {{sourcePort}} → lõpp-punkt {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Lõpp-punkt {{endpointPort}} → praegune host {{sourcePort}}.",
+        "host": "Host",
+        "intermediateHost": "Vahemajanduslik host",
+        "invalidBindIp": "Lokaalne IP peab olema kehtiv IPv4 aadress.",
+        "invalidEndpointPort": "Lõpp-punkti port peab olema vahemikus 1 kuni 65535.",
+        "invalidLocalPort": "Lokaalne port peab olema vahemikus 1 kuni 65535.",
+        "invalidLocalTargetIp": "Lokaalne siht-IP peab olema kehtiv IPv4 aadress.",
+        "invalidLocalTargetPort": "Lokaalne sihtport peab olema vahemikus 1 kuni 65535.",
+        "invalidRemoteAddress": "Kaugasjade aadress on kohustuslik.",
+        "invalidRemotePort": "Kaugport peab olema vahemikus 1 kuni 65535.",
+        "lastError": "Viimane viga",
+        "lastStarted": "Viimati käivitatud",
+        "lastTested": "Viimati testitud",
+        "localAddress": "Lokaalne aadress",
+        "localPort": "Lokaalne port",
+        "localSaveError": "Lokaalsete kliendi tunnelite salvestamine ebaõnnestus",
+        "localSaved": "Kliendi tunnelid salvestatud",
+        "manualControlError": "Tunneli oleku uuendamine ebaõnnestus.",
+        "maxRetries": "Maksimaalne uuestiproovimiste arv",
+        "mode": "Režiim",
+        "nextRetryIn": "Järgmine uuestiproovimine {{seconds}} sekundi pärast",
+        "noClientTunnels": "Sellel töölauarakendusel ei ole ühtegi kliendi tunnelit seadistatud.",
+        "noSshTunnels": "SSH-tunneleid pole",
+        "port": "Port",
+        "remoteBindAddress": "Kaug sidumis aadress",
+        "remoteHost": "Kaugteenr",
+        "remotePort": "Kaugport",
+        "retryInterval": "Uuesti proovimise intervall (sekundites)",
+        "route": "Marsruut:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS läbi {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} läbi {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} asukohas {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Testi",
+        "tunnelName": "Silla nimi",
+        "tunnelTestFailed": "Silla test ebaõnnestus",
+        "tunnelTestSucceeded": "Silla test õnnestus",
+        "type": "Silla tüüp",
+        "typeDynamic": "Dünaamiline (-D)",
+        "typeLocal": "Lokaalne (-L)",
+        "typeRemote": "Kaug (-R)",
+        "working": "Töötab...",
+        "activeCount": "{{connected}}/{{total}} aktiivne",
+        "listensOn": "Seotud localhostiga:{{port}}",
+        "socksProxy": "SOCKS5 proksy",
+        "waiting": "Ootel",
+        "remoteSessionExpired": "Kaug sünkroonimise sessioon on aegunud. Ühenda Kaug sünkroonimine uuesti ja proovi veelkord.",
+        "activeTunnels": "Aktiivsed sillad",
+        "start": "Käivita",
+        "stop": "Peata",
+        "authTitle": "Silla autentimine",
+        "authRetry": "Eelmine koodi ei aktsepteeritud. Sisesta uus kood.",
+        "authAnswer": "Autentimise vastus",
+        "authContinue": "Jätka",
+        "search": "Otsi sildu",
+        "noMatches": "Ükski sild ei vasta teie otsingule",
+        "sshTunnels": "SSH-tunnelid",
+        "edit": "Muuda",
+        "editTitle": "Muuda tunnelit hostil {{name}}",
+        "saved": "Tunnelid salvestatud",
+        "saveFailed": "Tunnelite salvestamine ebaõnnestus",
+        "addToHost": "Lisa tunnel hostile",
+        "addTitle": "Uus tunnel hostil {{name}}",
+        "deleteTitle": "Kas kustutada see tunnel?",
+        "deleteHint": "See peatatakse ja eemaldatakse hostilt.",
+        "addTunnel": "Lisa tunnel",
+        "listPort": "Port",
+        "listMode": "Režiim",
+        "listHost": "Host",
+        "listDestination": "Sihtkoht",
+        "listStatus": "Olek",
+        "pickHost": "Vali host"
+      },
+      "permissions": {
+        "use": {
+          "title": "Sildade kasutamine",
+          "description": "SSH sildade käivitamine, peatamine ja jälgimine ning kliendi silla eelseadete salvestamine."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Luba sillad",
+            "description": "Seadista SSH sillad selle teenri kaudu."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X-teenur X11-programmide jaoks",
+            "description": "Kuhu kuvatakse X11-programmidest käivitatud programmide aknad, näiteks localhost:0. Termixi server ühendub sellega, seega on see peamiselt ette nähtud lauaarvuti rakenduse jaoks, kus käib VcXsrv, XQuartz või Xwayland selles arvutis. Jäta tühjaks, et X11-programmid välja lülitada.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Kustuta"
+      },
+      "plugin": {
+        "name": "Sildid",
+        "description": "SSH-portide edasiandmine, mis ühenduse katkemisel automaatselt taastub, ning klienttunnelid töölauarakendusest."
+      },
+      "operations": {
+        "list": {
+          "title": "Näita tunnelite loendit"
+        },
+        "down": {
+          "title": "Tunnelid on katkenud"
+        },
+        "connect": {
+          "title": "Ühenda tunnel"
+        },
+        "disconnect": {
+          "title": "Katkesta tunneli ühendus"
+        },
+        "name": "Tunnel",
+        "tunnel": {
+          "title": "Tunnelid",
+          "reason": "Viimane viga"
+        },
+        "events": {
+          "down": "Tunnel katkes",
+          "up": "Tunnel on tagasi"
+        }
+      },
+      "hostTile": {
+        "title": "Tunnelid",
+        "empty": "Sellel hostil pole salvestatud tunnelit."
+      },
+      "x11": {
+        "title": "X11-programmid",
+        "loading": "Laadimine...",
+        "loadFailed": "X11-programme ei õnnestunud laadida.",
+        "startFailed": "Programmi ei õnnestunud käivitada.",
+        "stopFailed": "Programmi ei õnnestunud peatada.",
+        "notConfigured": "X-teenur pole määratud",
+        "notConfiguredHint": "Haldaja määrab X11-programmide X-teenuri seadetes jaotises Tunnelid, näiteks localhost:0, kui lauaarvuti rakenduse kõrval käib VcXsrv või XQuartz.",
+        "host": "Host",
+        "pickHost": "Vali host",
+        "commandPlaceholder": "Programm, näiteks xclock või virt-manager",
+        "start": "Käivita",
+        "stop": "Peata",
+        "remove": "Eemalda",
+        "hint": "Programm töötab hostil SSH kaudu X11 edastusega ja selle aknad avanevad teie X-serveril. Viimase akna sulgemine lõpetab programmi.",
+        "empty": "Ühtegi programmi pole veel käivitatud",
+        "programs": "Programmid",
+        "running": "Töötamas",
+        "exited": "Lõpetatud ({{code}})"
+      }
     }
   }
 }

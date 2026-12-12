@@ -5084,6 +5084,263 @@
         "copied": "Копирано",
         "maxItems": "Брой показвани фрагменти"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Добави тунел",
+        "autoStartDesc": "Автоматично свързване на този тунел при зареждане на хоста",
+        "autoStartLabel": "Автоматичен старт",
+        "connectBtn": "Свържи",
+        "disconnectBtn": "Прекъсни връзката",
+        "endpointHost": "Краен хост",
+        "endpointHostPlaceholder": "Същият хост, SSH хост или достъпен хост/IP",
+        "endpointPort": "Краен порт",
+        "failedToConnectTunnel": "Неуспешно свързване",
+        "failedToDisconnectTunnel": "Неуспешно прекъсване на връзката",
+        "maxRetries": "Макс. опити",
+        "noTunnelsConfigured": "Няма конфигурирани тунели.",
+        "retryIntervalS": "Интервал за опит (с)",
+        "serverTunnelsSection": "Сървърни тунели",
+        "sourcePort": "Изходен порт",
+        "tabTunnels": "Тунели",
+        "tunnelConnecting": "Тунелът се свързва...",
+        "tunnelDisconnected": "Тунелът е прекъснат",
+        "tunnelLabel": "Тунел {{number}}",
+        "tunnelModeDynamicDesc": "Създаване на SOCKS5 прокси на локален порт за динамично пренасочване на портове.",
+        "tunnelModeLocalDesc": "Пренасочване на локален порт към порт на отдалечения сървър (или хост, достъпен от него).",
+        "tunnelModeRemoteDesc": "Пренасочване на порт на отдалечения сървър обратно към локален порт на вашия компютър.",
+        "tunnelRequirementsText": "SSH сървърът трябва да има AllowTcpForwarding yes в /etc/ssh/sshd_config. Отдалечените тунели, които слушат на адрес различен от localhost, също изискват GatewayPorts yes.",
+        "tunnelType": "Тип на тунела",
+        "bindHost": "Хост за свързване",
+        "docsLink": "Преглед на документацията",
+        "hostNotFound": "Хостът не е намерен",
+        "loadingHost": "Зареждане на хост...",
+        "tunnelsMoved": "Добавете и редактирайте тунелите на този хост в раздела Тунели.",
+        "enableTunneling": "Активиране на тунелиране",
+        "enableTunnelingDesc": "Активиране на функционалността за SSH тунелиране за този хост",
+        "tunnelSettings": "Настройки на тунела"
+      },
+      "nav": {
+        "portForwarding": "Пренасочване",
+        "tunnels": "Тунели"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (слушане локално)",
+        "localTargetHost": "127.0.0.1 (цел на този компютър)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (слушане на крайния хост)",
+        "remoteTargetHost": "127.0.0.1 (цел от крайния хост)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS слушател)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} локален клиентски тунел е конфигуриран на този работен плот.",
+        "c2sCurrentLocalConfig_other": "{{count}} локални клиентски тунела са конфигурирани на този работен плот.",
+        "c2sLoadPreset": "Зареждане",
+        "c2sNoPresetSelected": "Няма избран шаблон",
+        "c2sNoPresets": "Няма запазени шаблони",
+        "c2sPresetDeleted": "Шаблонът за клиентски тунел е изтрит",
+        "c2sPresetLoadError": "Неуспешно зареждане на шаблоните за клиентски тунели",
+        "c2sPresetLoaded": "Шаблонът за клиентски тунел е зареден локално",
+        "c2sPresetName": "Име на шаблона",
+        "c2sPresetNamePlaceholder": "Име на клиентския шаблон",
+        "c2sPresetRenamed": "Шаблонът за клиентски тунел е преименуван",
+        "c2sPresetSaved": "Шаблонът за клиентски тунел е запазен",
+        "c2sPresetSyncNote": "Шаблоните са експлицитни снимки; зареждането на един от тях заменя локалния списък с клиентски тунели на този десктоп клиент.",
+        "c2sPresetToLoad": "Шаблон за зареждане",
+        "c2sTunnelPresets": "Шаблони за клиентски тунели",
+        "c2sTunnelPresetsUnavailable": "Шаблоните за клиентски тунели са достъпни само в десктоп клиента.",
+        "c2sPresetRenameError": "Неуспешно преименуване на шаблона",
+        "c2sPresetDeleteError": "Неуспешно изтриване на шаблона",
+        "c2sPresetDeleteConfirm": "Изтриване на шаблона {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Всички",
+        "filterStopped": "Спрени",
+        "shownCount": "{{shown}} от {{total}}",
+        "attempt": "Опит {{current}} от {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} чрез {{endpoint}}",
+        "autoNameClientLocal": "Локален {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → локален {{localPort}}",
+        "autoStart": "Автоматичен старт",
+        "cancel": "Отказ",
+        "canceling": "Отменя се...",
+        "clientAutoStartDesc": "Стартира, когато този десктоп клиент се отвори, и остава свързан.",
+        "clientManualStartDesc": "Използвайте бутоните Старт и Стоп в този ред. Termix няма да го отваря автоматично.",
+        "clientRemoteServerNote": "Отдалеченото пренасочване може да изисква AllowTcpForwarding и GatewayPorts на SSH сървъра на крайната точка. Отдалеченият порт се затваря, когато това десктоп се прекъсне.",
+        "clientTunnelStarted": "Клиентският тунел е стартиран",
+        "clientTunnelStopped": "Клиентският тунел е спрян",
+        "tunnelStarted": "Тунелът е стартиран",
+        "tunnelStopped": "Тунелът е спрян",
+        "clientTunnels": "Клиентски тунели",
+        "connected": "Свързан",
+        "connecting": "Свързва се...",
+        "createFirstTunnelMessage": "Все още не сте създали SSH тунели. Конфигурирайте тунелни връзки в Мениджъра на хостове, за да започнете.",
+        "currentHostPort": "Текущ порт на хоста",
+        "destination": "Дестинация",
+        "destinationAddress": "Адрес на дестинацията",
+        "destinationPort": "Порт на дестинацията",
+        "disconnected": "Прекъснат",
+        "duplicateAutoStartBind": "Само един тунел с автоматичен старт може да използва {{bind}}.",
+        "endpointPort": "Порт на крайната точка",
+        "endpointSshHost": "SSH хост на крайната точка",
+        "endpointSshHostPlaceholder": "Изберете конфигуриран хост",
+        "endpointSshHostRequired": "Изберете SSH хост на крайната точка за всеки клиентски тунел.",
+        "error": "Грешка",
+        "forwardDescriptionClientDynamic": "SOCKS на локален порт {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Локален {{sourcePort}} → отдалечен {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Отдалечен {{sourcePort}} → локален {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS на текущия хост {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Текущ хост {{sourcePort}} → крайна точка {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Крайна точка {{endpointPort}} → текущ хост {{sourcePort}}.",
+        "host": "Хост",
+        "intermediateHost": "Междинен хост",
+        "invalidBindIp": "Локалният IP трябва да бъде валиден IPv4 адрес.",
+        "invalidEndpointPort": "Портът на крайната точка трябва да бъде между 1 и 65535.",
+        "invalidLocalPort": "Локалният порт трябва да бъде между 1 и 65535.",
+        "invalidLocalTargetIp": "Локалният целеви IP трябва да бъде валиден IPv4 адрес.",
+        "invalidLocalTargetPort": "Локалният целеви порт трябва да бъде между 1 и 65535.",
+        "invalidRemoteAddress": "Отдалеченият адрес е задължителен.",
+        "invalidRemotePort": "Отдалеченият порт трябва да бъде между 1 и 65535.",
+        "lastError": "Последна грешка",
+        "lastStarted": "Последно стартиране",
+        "lastTested": "Последно тестване",
+        "localAddress": "Локален адрес",
+        "localPort": "Локален порт",
+        "localSaveError": "Неуспешно запазване на локалните клиентски тунели",
+        "localSaved": "Клиентските тунели са запазени",
+        "manualControlError": "Неуспешно обновяване на състоянието на тунела.",
+        "maxRetries": "Макс. опити",
+        "mode": "Режим",
+        "nextRetryIn": "Следващ опит след {{seconds}} секунди",
+        "noClientTunnels": "Няма конфигурирани клиентски тунели на този десктоп.",
+        "noSshTunnels": "Няма SSH тунели",
+        "port": "Порт",
+        "remoteBindAddress": "Отдалечен адрес за свързване",
+        "remoteHost": "Отдалечен хост",
+        "remotePort": "Отдалечен порт",
+        "retryInterval": "Интервал за опит (секунди)",
+        "route": "Маршрут:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS чрез {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} чрез {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} на {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Тест",
+        "tunnelName": "Име на тунела",
+        "tunnelTestFailed": "Тестът на тунела не успя",
+        "tunnelTestSucceeded": "Тестът на тунела успя",
+        "type": "Тип на тунела",
+        "typeDynamic": "Динамичен (-D)",
+        "typeLocal": "Локален (-L)",
+        "typeRemote": "Отдалечен (-R)",
+        "working": "Работи...",
+        "activeCount": "{{connected}}/{{total}} активни",
+        "listensOn": "Свързан към localhost:{{port}}",
+        "socksProxy": "SOCKS5 прокси",
+        "waiting": "Изчакване",
+        "remoteSessionExpired": "Сесията за отдалечена синхронизация е изтекла. Повторно свържете отдалечената синхронизация и опитайте отново.",
+        "activeTunnels": "Активни тунели",
+        "start": "Старт",
+        "stop": "Стоп",
+        "authTitle": "Удостоверяване на тунела",
+        "authRetry": "Предишният код не беше приет. Въведете нов код.",
+        "authAnswer": "Отговор за удостоверяване",
+        "authContinue": "Продължи",
+        "search": "Търсене на тунели",
+        "noMatches": "Няма тунели, съвпадащи с търсенето ви",
+        "sshTunnels": "SSH тунели",
+        "edit": "Редактиране",
+        "editTitle": "Редактиране на тунел в {{name}}",
+        "saved": "Тунелите са запазени",
+        "saveFailed": "Неуспешно запазване на тунелите",
+        "addToHost": "Добавяне на тунел към хост",
+        "addTitle": "Нов тунел в {{name}}",
+        "deleteTitle": "Изтриване на този тунел?",
+        "deleteHint": "Той ще бъде спрян и премахнат от хоста.",
+        "addTunnel": "Добавяне на тунел",
+        "listPort": "Порт",
+        "listMode": "Режим",
+        "listHost": "Хост",
+        "listDestination": "Дестинация",
+        "listStatus": "Статус",
+        "pickHost": "Изберете хост"
+      },
+      "permissions": {
+        "use": {
+          "title": "Използване на тунели",
+          "description": "Стартиране, спиране и наблюдение на SSH тунели, както и запазване на предварителни настройки за клиентски тунели."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Активиране на тунели",
+            "description": "Настройка на SSH тунели през този хост."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X сървър за X11 програми",
+            "description": "Къде се появяват прозорците на програмите, стартирани от X11 приложения, например localhost:0. Termix сървърът се свързва с него, така че това е предимно за десктоп приложението с VcXsrv, XQuartz или Xwayland на този компютър. Оставете празно, за да изключите X11 приложенията.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Изтриване"
+      },
+      "plugin": {
+        "name": "Тунели",
+        "description": "SSH пренасочване на портове, което се възстановява автоматично, както и клиентски тунели от десктоп приложението."
+      },
+      "operations": {
+        "list": {
+          "title": "Показване на тунелите"
+        },
+        "down": {
+          "title": "Спиране на тунелите"
+        },
+        "connect": {
+          "title": "Свързване на тунел"
+        },
+        "disconnect": {
+          "title": "Прекъсване на тунел"
+        },
+        "name": "Тунел",
+        "tunnel": {
+          "title": "Тунели",
+          "reason": "Последна грешка"
+        },
+        "events": {
+          "down": "Тунелът е прекъснат",
+          "up": "Тунелът е възстановен"
+        }
+      },
+      "hostTile": {
+        "title": "Тунели",
+        "empty": "Няма запазени тунели за този хост."
+      },
+      "x11": {
+        "title": "X11 приложения",
+        "loading": "Зареждане...",
+        "loadFailed": "Не може да се заредят X11 програмите.",
+        "startFailed": "Не може да се стартира програмата.",
+        "stopFailed": "Не може да се спре програмата.",
+        "notConfigured": "Не е зададен X сървър",
+        "notConfiguredHint": "Администраторът задава X сървъра за X11 програмите в Настройки, Тунели, например localhost:0 с VcXsrv или XQuartz, работещи до десктоп приложението.",
+        "host": "Хост",
+        "pickHost": "Изберете хост",
+        "commandPlaceholder": "Програма, като xclock или virt-manager",
+        "start": "Старт",
+        "stop": "Спри",
+        "remove": "Премахни",
+        "hint": "Програмата се изпълнява на хоста чрез SSH с X11 пренасочване, а прозорците ѝ се отварят във вашия X сървър. Затварянето на последния ѝ прозорец я прекратява.",
+        "empty": "Все още не са стартирани програми",
+        "programs": "Програми",
+        "running": "Активни",
+        "exited": "Изход ({{code}})"
+      }
     }
   }
 }

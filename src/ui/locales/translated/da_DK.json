@@ -5084,6 +5084,263 @@
         "copied": "Kopieret",
         "maxItems": "Antal snippets at vise"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Tilføj tunnel",
+        "autoStartDesc": "Forbind automatisk til denne tunnel, når værten indlæses",
+        "autoStartLabel": "Automatisk start",
+        "connectBtn": "Forbind",
+        "disconnectBtn": "Afbryd forbindelse",
+        "endpointHost": "Endepunkts-vært",
+        "endpointHostPlaceholder": "Samme vært, SSH-vært eller tilgængelig vært/IP",
+        "endpointPort": "Endepunkts-port",
+        "failedToConnectTunnel": "Kunne ikke oprette forbindelse",
+        "failedToDisconnectTunnel": "Kunne ikke afbryde forbindelse",
+        "maxRetries": "Maks. gentagelser",
+        "noTunnelsConfigured": "Ingen tunneler konfigureret.",
+        "retryIntervalS": "Gentagelsesinterval (s)",
+        "serverTunnelsSection": "Server-tunneler",
+        "sourcePort": "Kildeport",
+        "tabTunnels": "Tunneler",
+        "tunnelConnecting": "Tunnel forbinder...",
+        "tunnelDisconnected": "Tunnel afbrudt",
+        "tunnelLabel": "Tunnel {{number}}",
+        "tunnelModeDynamicDesc": "Opret en SOCKS5-proxy på en lokal port til dynamisk port-forwarding.",
+        "tunnelModeLocalDesc": "Videresend en lokal port til en port på den fjernserver (eller en vært, der er tilgængelig fra den).",
+        "tunnelModeRemoteDesc": "Videresend en port på den fjernserver tilbage til en lokal port på din maskine.",
+        "tunnelRequirementsText": "SSH-serveren skal have AllowTcpForwarding yes i /etc/ssh/sshd_config. Fjern-tunneler, der lytter på en anden adresse end localhost, skal også have GatewayPorts yes.",
+        "tunnelType": "Tunneltype",
+        "bindHost": "Bindings-vært",
+        "docsLink": "Se dokumentation",
+        "hostNotFound": "Vært ikke fundet",
+        "loadingHost": "Indlæser vært...",
+        "tunnelsMoved": "Tilføj og redigér denne værts tunneler i fanen Tunneler.",
+        "enableTunneling": "Aktivér tunneling",
+        "enableTunnelingDesc": "Aktivér SSH-tunnel-funktionalitet for denne vært",
+        "tunnelSettings": "Tunnel-indstillinger"
+      },
+      "nav": {
+        "portForwarding": "Port-forwarding",
+        "tunnels": "Tunneler"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (lyt lokalt)",
+        "localTargetHost": "127.0.0.1 (mål på denne computer)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (lyt på endepunkt)",
+        "remoteTargetHost": "127.0.0.1 (mål fra endepunkt)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS-lytter)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} lokal klient-tunnel konfigureret på dette skrivebord.",
+        "c2sCurrentLocalConfig_other": "{{count}} lokale klient-tunneler konfigureret på dette skrivebord.",
+        "c2sLoadPreset": "Indlæs",
+        "c2sNoPresetSelected": "Ingen forudindstilling valgt",
+        "c2sNoPresets": "Ingen forudindstillinger gemt",
+        "c2sPresetDeleted": "Forudindstilling til klient-tunnel slettet",
+        "c2sPresetLoadError": "Kunne ikke indlæse forudindstillinger til klient-tunneler",
+        "c2sPresetLoaded": "Forudindstilling til klient-tunnel indlæst lokalt",
+        "c2sPresetName": "Navn på forudindstilling",
+        "c2sPresetNamePlaceholder": "Navn på klient-forudindstilling",
+        "c2sPresetRenamed": "Forudindstilling til klient-tunnel omdøbt",
+        "c2sPresetSaved": "Forudindstilling til klient-tunnel gemt",
+        "c2sPresetSyncNote": "Forudindstillinger er eksplisitte snapshots; indlæsning af en erstatter denne desktop-klients lokale liste over klient-tunneler.",
+        "c2sPresetToLoad": "Forudindstilling at indlæse",
+        "c2sTunnelPresets": "Forudindstillinger til klient-tunneler",
+        "c2sTunnelPresetsUnavailable": "Forudindstillinger til klient-tunneler er kun tilgængelige i desktop-klienten.",
+        "c2sPresetRenameError": "Kunne ikke omdøbe forudindstillingen",
+        "c2sPresetDeleteError": "Kunne ikke slette forudindstillingen",
+        "c2sPresetDeleteConfirm": "Slet forudindstillingen {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Alle",
+        "filterStopped": "Stoppet",
+        "shownCount": "{{shown}} af {{total}}",
+        "attempt": "Forsøg {{current}} af {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} via {{endpoint}}",
+        "autoNameClientLocal": "Lokal {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → lokal {{localPort}}",
+        "autoStart": "Automatisk start",
+        "cancel": "Annuller",
+        "canceling": "Annullerer...",
+        "clientAutoStartDesc": "Startes, når denne desktop-klient åbnes, og forbliver forbundet.",
+        "clientManualStartDesc": "Brug Start og Stop i denne række. Termix åbner den ikke automatisk.",
+        "clientRemoteServerNote": "Remote forwarding kan kræve AllowTcpForwarding og GatewayPorts på endpoint SSH-serveren. Den remote port lukkes, når denne desktop afbrydes.",
+        "clientTunnelStarted": "Klient-tunnel startet",
+        "clientTunnelStopped": "Klient-tunnel stoppet",
+        "tunnelStarted": "Tunnel startet",
+        "tunnelStopped": "Tunnel stoppet",
+        "clientTunnels": "Klient-tunneler",
+        "connected": "Forbundet",
+        "connecting": "Forbinder...",
+        "createFirstTunnelMessage": "Du har ikke oprettet nogen SSH-tunneler endnu. Konfigurer tunnel-forbindelser i Host Manager for at komme i gang.",
+        "currentHostPort": "Nuværende vært-port",
+        "destination": "Destination",
+        "destinationAddress": "Destinationsadresse",
+        "destinationPort": "Destinationsport",
+        "disconnected": "Afbundet",
+        "duplicateAutoStartBind": "Kun én auto-start klient-tunnel kan bruge {{bind}}.",
+        "endpointPort": "Endpoint-port",
+        "endpointSshHost": "Endpoint SSH-vært",
+        "endpointSshHostPlaceholder": "Vælg en konfigureret vært",
+        "endpointSshHostRequired": "Vælg en endpoint SSH-vært for hver klient-tunnel.",
+        "error": "Fejl",
+        "forwardDescriptionClientDynamic": "SOCKS på lokal port {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Lokal {{sourcePort}} → remote {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Remote {{sourcePort}} → lokal {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS på nuværende vært {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Nuværende vært {{sourcePort}} → endpoint {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Endpoint {{endpointPort}} → nuværende vært {{sourcePort}}.",
+        "host": "Vært",
+        "intermediateHost": "Mellemliggende vært",
+        "invalidBindIp": "Lokal IP skal være en gyldig IPv4-adresse.",
+        "invalidEndpointPort": "Endpoint-port skal være mellem 1 og 65535.",
+        "invalidLocalPort": "Lokal port skal være mellem 1 og 65535.",
+        "invalidLocalTargetIp": "Lokal mål-IP skal være en gyldig IPv4-adresse.",
+        "invalidLocalTargetPort": "Lokal mål-port skal være mellem 1 og 65535.",
+        "invalidRemoteAddress": "Remote-adresse er påkrævet.",
+        "invalidRemotePort": "Remote-port skal være mellem 1 og 65535.",
+        "lastError": "Seneste fejl",
+        "lastStarted": "Senest startet",
+        "lastTested": "Senest testet",
+        "localAddress": "Lokal adresse",
+        "localPort": "Lokal port",
+        "localSaveError": "Kunne ikke gemme lokale klient-tunneler",
+        "localSaved": "Klient-tunneler gemt",
+        "manualControlError": "Kunne ikke opdatere tunnel-tilstand.",
+        "maxRetries": "Maks. gentagelser",
+        "mode": "Tilstand",
+        "nextRetryIn": "Næste forsøg om {{seconds}} sekunder",
+        "noClientTunnels": "Ingen klient-tunneler konfigureret på denne desktop.",
+        "noSshTunnels": "Ingen SSH-tunneler",
+        "port": "Port",
+        "remoteBindAddress": "Remote bind-adresse",
+        "remoteHost": "Fjern vært",
+        "remotePort": "Fjern port",
+        "retryInterval": "Gentagsinterval (sekunder)",
+        "route": "Rute:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS via {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} via {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} på {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Test",
+        "tunnelName": "Tunnelnavn",
+        "tunnelTestFailed": "Tunneltest mislykkedes",
+        "tunnelTestSucceeded": "Tunneltest lykkedes",
+        "type": "Tunneltype",
+        "typeDynamic": "Dynamisk (-D)",
+        "typeLocal": "Lokal (-L)",
+        "typeRemote": "Fjern (-R)",
+        "working": "Arbejder...",
+        "activeCount": "{{connected}}/{{total}} aktive",
+        "listensOn": "Bundet til localhost:{{port}}",
+        "socksProxy": "SOCKS5-proxy",
+        "waiting": "Venter",
+        "remoteSessionExpired": "Remote Sync-sessionen er udløbet. Genopret forbindelsen til Remote Sync og prøv igen.",
+        "activeTunnels": "Aktive tunneler",
+        "start": "Start",
+        "stop": "Stop",
+        "authTitle": "Tunnelgodkendelse",
+        "authRetry": "Den tidligere kode blev ikke accepteret. Indtast en ny kode.",
+        "authAnswer": "Godkendelsesrespons",
+        "authContinue": "Fortsæt",
+        "search": "Søg i tunneler",
+        "noMatches": "Ingen tunneler matcher din søgning",
+        "sshTunnels": "SSH-tunneler",
+        "edit": "Redigér",
+        "editTitle": "Redigér tunnel på {{name}}",
+        "saved": "Tunneler gemt",
+        "saveFailed": "Kunne ikke gemme tunneler",
+        "addToHost": "Tilføj tunnel til vært",
+        "addTitle": "Ny tunnel på {{name}}",
+        "deleteTitle": "Slet denne tunnel?",
+        "deleteHint": "Den stoppes og fjernes fra værten.",
+        "addTunnel": "Tilføj tunnel",
+        "listPort": "Port",
+        "listMode": "Tilstand",
+        "listHost": "Vært",
+        "listDestination": "Destination",
+        "listStatus": "Status",
+        "pickHost": "Vælg en vært"
+      },
+      "permissions": {
+        "use": {
+          "title": "Brug tunneler",
+          "description": "Start, stop og overvåg SSH-tunneler, og gem klienttunnelindstillinger."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Aktivér tunneler",
+            "description": "Opsæt SSH-tunneler gennem denne vært."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X-server til X11-programmer",
+            "description": "Hvor vinduer fra programmer startet fra X11-apps vises, f.eks. localhost:0. Termix-serveren forbinder til den, så dette er primært til desktop-appen med VcXsrv, XQuartz eller Xwayland på denne computer. Lad feltet være tomt for at slå X11-apps fra.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Slet"
+      },
+      "plugin": {
+        "name": "Tunneler",
+        "description": "SSH-portvidereledning, der genopretter forbindelsen automatisk, samt klienttunneler fra desktop-appen."
+      },
+      "operations": {
+        "list": {
+          "title": "Liste tunneler"
+        },
+        "down": {
+          "title": "Tunneler ned"
+        },
+        "connect": {
+          "title": "Forbind en tunnel"
+        },
+        "disconnect": {
+          "title": "Afbryd en tunnel"
+        },
+        "name": "Tunnel",
+        "tunnel": {
+          "title": "Tunneler",
+          "reason": "Seneste fejl"
+        },
+        "events": {
+          "down": "Tunnelen gik ned",
+          "up": "Tunnelen er tilbage"
+        }
+      },
+      "hostTile": {
+        "title": "Tunneler",
+        "empty": "Ingen gemte tunneler på denne vært."
+      },
+      "x11": {
+        "title": "X11-apps",
+        "loading": "Indlæser...",
+        "loadFailed": "Kunne ikke indlæse X11-programmer.",
+        "startFailed": "Kunne ikke starte programmet.",
+        "stopFailed": "Kunne ikke stoppe programmet.",
+        "notConfigured": "Ingen X-server er indstillet",
+        "notConfiguredHint": "En administrator indstiller X-serveren til X11-programmer i Indstillinger, Tunnels, f.eks. localhost:0 med VcXsrv eller XQuartz kørende ved siden af desktop-appen.",
+        "host": "Vært",
+        "pickHost": "Vælg en vært",
+        "commandPlaceholder": "Et program, f.eks. xclock eller virt-manager",
+        "start": "Start",
+        "stop": "Stop",
+        "remove": "Fjern",
+        "hint": "Programmet kører på værten via SSH med X11-forwarding, og dets vinduer åbnes på din X-server. Lukning af det sidste vindue afslutter programmet.",
+        "empty": "Ingen programmer startet endnu",
+        "programs": "Programmer",
+        "running": "Kører",
+        "exited": "Afsluttet ({{code}})"
+      }
     }
   }
 }

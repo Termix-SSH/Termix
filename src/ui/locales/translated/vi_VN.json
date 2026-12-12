@@ -4972,6 +4972,262 @@
         "copied": "Đã sao chép",
         "maxItems": "Số đoạn lệnh hiển thị"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Thêm Tunnel",
+        "autoStartDesc": "Tự động kết nối tunnel này khi host được tải",
+        "autoStartLabel": "Tự động khởi động",
+        "connectBtn": "Kết nối",
+        "disconnectBtn": "Ngắt kết nối",
+        "endpointHost": "Endpoint Host",
+        "endpointHostPlaceholder": "Cùng host, SSH host, hoặc host/IP có thể truy cập",
+        "endpointPort": "Endpoint Port",
+        "failedToConnectTunnel": "Kết nối thất bại",
+        "failedToDisconnectTunnel": "Ngắt kết nối thất bại",
+        "maxRetries": "Số lần thử lại tối đa",
+        "noTunnelsConfigured": "Chưa cấu hình tunnel nào.",
+        "retryIntervalS": "Khoảng thời gian thử lại (giây)",
+        "serverTunnelsSection": "Server Tunnels",
+        "sourcePort": "Source Port",
+        "tabTunnels": "Tunnels",
+        "tunnelConnecting": "Đang kết nối tunnel...",
+        "tunnelDisconnected": "Tunnel đã ngắt kết nối",
+        "tunnelLabel": "Tunnel {{number}}",
+        "tunnelModeDynamicDesc": "Tạo proxy SOCKS5 trên một cổng cục bộ để chuyển tiếp cổng động.",
+        "tunnelModeLocalDesc": "Chuyển tiếp một cổng cục bộ đến một cổng trên máy chủ từ xa (hoặc một host có thể truy cập từ đó).",
+        "tunnelModeRemoteDesc": "Chuyển tiếp một cổng trên máy chủ từ xa trở lại một cổng cục bộ trên máy của bạn.",
+        "tunnelRequirementsText": "Máy chủ SSH cần có AllowTcpForwarding yes trong /etc/ssh/sshd_config. Các remote tunnel lắng nghe trên địa chỉ khác localhost cũng cần GatewayPorts yes.",
+        "tunnelType": "Loại Tunnel",
+        "bindHost": "Bind Host",
+        "docsLink": "Xem tài liệu",
+        "hostNotFound": "Không tìm thấy host",
+        "loadingHost": "Đang tải host...",
+        "tunnelsMoved": "Thêm và chỉnh sửa đường hầm của máy chủ này trong tab Đường hầm.",
+        "enableTunneling": "Bật Tunneling",
+        "enableTunnelingDesc": "Bật chức năng SSH tunnel cho host này",
+        "tunnelSettings": "Cài đặt Tunnel"
+      },
+      "nav": {
+        "portForwarding": "Chuyển tiếp",
+        "tunnels": "Tunnels"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (lắng nghe cục bộ)",
+        "localTargetHost": "127.0.0.1 (mục tiêu trên máy này)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (lắng nghe trên endpoint)",
+        "remoteTargetHost": "127.0.0.1 (mục tiêu từ endpoint)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (lắng nghe SOCKS)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_other": "{{count}} đường hầm máy khách cục bộ được cấu hình trên máy tính để bàn này.",
+        "c2sLoadPreset": "Tải",
+        "c2sNoPresetSelected": "Chưa chọn preset nào",
+        "c2sNoPresets": "Chưa lưu preset nào",
+        "c2sPresetDeleted": "Preset tunnel client đã bị xóa",
+        "c2sPresetLoadError": "Tải preset tunnel client thất bại",
+        "c2sPresetLoaded": "Preset tunnel client đã được tải cục bộ",
+        "c2sPresetName": "Tên Preset",
+        "c2sPresetNamePlaceholder": "Tên preset client",
+        "c2sPresetRenamed": "Preset tunnel client đã được đổi tên",
+        "c2sPresetSaved": "Preset tunnel client đã được lưu",
+        "c2sPresetSyncNote": "Presets là các bản chụp rõ ràng; việc tải một preset sẽ thay thế danh sách tunnel client cục bộ của client máy tính để bàn này.",
+        "c2sPresetToLoad": "Preset Để Tải",
+        "c2sTunnelPresets": "Preset Tunnel Client",
+        "c2sTunnelPresetsUnavailable": "Preset tunnel client chỉ khả dụng trong client máy tính để bàn.",
+        "c2sPresetRenameError": "Đổi tên preset thất bại",
+        "c2sPresetDeleteError": "Xóa preset thất bại",
+        "c2sPresetDeleteConfirm": "Xóa preset {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Tất cả",
+        "filterStopped": "Đã dừng",
+        "shownCount": "{{shown}} trong tổng số {{total}}",
+        "attempt": "Thử lần {{current}} trên {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} qua {{endpoint}}",
+        "autoNameClientLocal": "Cục bộ {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → cục bộ {{localPort}}",
+        "autoStart": "Tự động khởi động",
+        "cancel": "Hủy",
+        "canceling": "Đang hủy...",
+        "clientAutoStartDesc": "Khởi động khi ứng dụng máy tính để bàn này mở ra và duy trì kết nối.",
+        "clientManualStartDesc": "Sử dụng nút Bắt đầu và Dừng trên dòng này. Termix sẽ không tự động mở nó.",
+        "clientRemoteServerNote": "Chuyển tiếp từ xa có thể yêu cầu AllowTcpForwarding và GatewayPorts trên máy chủ SSH điểm cuối. Cổng từ xa sẽ đóng khi máy tính để bàn này ngắt kết nối.",
+        "clientTunnelStarted": "Đã khởi động đường hầm máy khách",
+        "clientTunnelStopped": "Đã dừng đường hầm máy khách",
+        "tunnelStarted": "Đường hầm đã khởi động",
+        "tunnelStopped": "Đường hầm đã dừng",
+        "clientTunnels": "Đường hầm máy khách",
+        "connected": "Đã kết nối",
+        "connecting": "Đang kết nối...",
+        "createFirstTunnelMessage": "Bạn chưa tạo bất kỳ đường hầm SSH nào. Hãy cấu hình kết nối đường hầm trong Quản lý Máy chủ để bắt đầu.",
+        "currentHostPort": "Cổng máy chủ hiện tại",
+        "destination": "Đích đến",
+        "destinationAddress": "Địa chỉ đích",
+        "destinationPort": "Cổng đích",
+        "disconnected": "Đã ngắt kết nối",
+        "duplicateAutoStartBind": "Chỉ một đường hầm máy khách tự động khởi động có thể sử dụng {{bind}}.",
+        "endpointPort": "Cổng điểm cuối",
+        "endpointSshHost": "Máy chủ SSH điểm cuối",
+        "endpointSshHostPlaceholder": "Chọn một máy chủ đã cấu hình",
+        "endpointSshHostRequired": "Chọn một máy chủ SSH điểm cuối cho mỗi đường hầm máy khách.",
+        "error": "Lỗi",
+        "forwardDescriptionClientDynamic": "SOCKS trên cổng cục bộ {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Cục bộ {{sourcePort}} → từ xa {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Từ xa {{sourcePort}} → cục bộ {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS trên máy chủ hiện tại {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Máy chủ hiện tại {{sourcePort}} → điểm cuối {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Điểm cuối {{endpointPort}} → máy chủ hiện tại {{sourcePort}}.",
+        "host": "Máy chủ",
+        "intermediateHost": "Máy chủ trung gian",
+        "invalidBindIp": "IP cục bộ phải là địa chỉ IPv4 hợp lệ.",
+        "invalidEndpointPort": "Cổng điểm cuối phải nằm trong khoảng từ 1 đến 65535.",
+        "invalidLocalPort": "Cổng cục bộ phải nằm trong khoảng từ 1 đến 65535.",
+        "invalidLocalTargetIp": "IP đích cục bộ phải là địa chỉ IPv4 hợp lệ.",
+        "invalidLocalTargetPort": "Cổng đích cục bộ phải nằm trong khoảng từ 1 đến 65535.",
+        "invalidRemoteAddress": "Bắt buộc phải có địa chỉ từ xa.",
+        "invalidRemotePort": "Cổng từ xa phải nằm trong khoảng từ 1 đến 65535.",
+        "lastError": "Lỗi cuối cùng",
+        "lastStarted": "Khởi động lần cuối",
+        "lastTested": "Kiểm tra lần cuối",
+        "localAddress": "Địa chỉ cục bộ",
+        "localPort": "Cổng cục bộ",
+        "localSaveError": "Không thể lưu đường hầm máy khách cục bộ",
+        "localSaved": "Đã lưu đường hầm máy khách",
+        "manualControlError": "Không thể cập nhật trạng thái đường hầm.",
+        "maxRetries": "Số lần thử lại tối đa",
+        "mode": "Chế độ",
+        "nextRetryIn": "Thử lại sau {{seconds}} giây",
+        "noClientTunnels": "Không có đường hầm máy khách nào được cấu hình trên máy tính để bàn này.",
+        "noSshTunnels": "Không có đường hầm SSH",
+        "port": "Cổng",
+        "remoteBindAddress": "Địa chỉ ràng buộc từ xa",
+        "remoteHost": "Máy chủ từ xa",
+        "remotePort": "Cổng từ xa",
+        "retryInterval": "Khoảng thời gian thử lại (giây)",
+        "route": "Lộ trình:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS qua {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} qua {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} trên {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Kiểm tra",
+        "tunnelName": "Tên đường hầm",
+        "tunnelTestFailed": "Kiểm tra đường hầm thất bại",
+        "tunnelTestSucceeded": "Kiểm tra đường hầm thành công",
+        "type": "Loại đường hầm",
+        "typeDynamic": "Động (-D)",
+        "typeLocal": "Cục bộ (-L)",
+        "typeRemote": "Từ xa (-R)",
+        "working": "Đang hoạt động...",
+        "activeCount": "{{connected}}/{{total}} đang hoạt động",
+        "listensOn": "Gắn vào localhost:{{port}}",
+        "socksProxy": "Proxy SOCKS5",
+        "waiting": "Đang chờ",
+        "remoteSessionExpired": "Phiên Đồng bộ hóa từ xa đã hết hạn. Kết nối lại Đồng bộ hóa từ xa và thử lại.",
+        "activeTunnels": "Đường hầm đang hoạt động",
+        "start": "Bắt đầu",
+        "stop": "Dừng",
+        "authTitle": "Xác thực đường hầm",
+        "authRetry": "Mã trước đó không được chấp nhận. Nhập mã mới.",
+        "authAnswer": "Phản hồi xác thực",
+        "authContinue": "Tiếp tục",
+        "search": "Tìm kiếm đường hầm",
+        "noMatches": "Không có đường hầm nào khớp với tìm kiếm của bạn",
+        "sshTunnels": "Đường hầm SSH",
+        "edit": "Chỉnh sửa",
+        "editTitle": "Chỉnh sửa đường hầm trên {{name}}",
+        "saved": "Đã lưu đường hầm",
+        "saveFailed": "Không thể lưu đường hầm",
+        "addToHost": "Thêm đường hầm vào máy chủ",
+        "addTitle": "Đường hầm mới trên {{name}}",
+        "deleteTitle": "Xóa đường hầm này?",
+        "deleteHint": "Nó sẽ bị dừng và xóa khỏi máy chủ.",
+        "addTunnel": "Thêm đường hầm",
+        "listPort": "Cổng",
+        "listMode": "Chế độ",
+        "listHost": "Máy chủ",
+        "listDestination": "Đích đến",
+        "listStatus": "Trạng thái",
+        "pickHost": "Chọn một máy chủ"
+      },
+      "permissions": {
+        "use": {
+          "title": "Sử dụng đường hầm",
+          "description": "Bắt đầu, dừng và theo dõi các đường hầm SSH, cũng như lưu các cấu hình sẵn của client đường hầm."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Bật đường hầm",
+            "description": "Thiết lập các đường hầm SSH thông qua máy chủ này."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "Máy chủ X cho các chương trình X11",
+            "description": "Nơi hiển thị cửa sổ của các chương trình được khởi động từ ứng dụng X11, ví dụ: localhost:0. Máy chủ Termix sẽ kết nối đến đây, vì vậy mục này chủ yếu dành cho ứng dụng desktop với VcXsrv, XQuartz hoặc Xwayland đang chạy trên máy tính này. Để trống để tắt ứng dụng X11.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Xóa"
+      },
+      "plugin": {
+        "name": "Đường hầm",
+        "description": "Chuyển tiếp cổng SSH tự động kết nối lại, cùng với đường hầm máy khách từ ứng dụng máy tính để bàn."
+      },
+      "operations": {
+        "list": {
+          "title": "Danh sách đường hầm"
+        },
+        "down": {
+          "title": "Đường hầm đã ngắt kết nối"
+        },
+        "connect": {
+          "title": "Kết nối đường hầm"
+        },
+        "disconnect": {
+          "title": "Ngắt kết nối đường hầm"
+        },
+        "name": "Đường hầm",
+        "tunnel": {
+          "title": "Đường hầm",
+          "reason": "Lỗi gần nhất"
+        },
+        "events": {
+          "down": "Đường hầm đã ngắt kết nối",
+          "up": "Đường hầm đã khôi phục"
+        }
+      },
+      "hostTile": {
+        "title": "Đường hầm",
+        "empty": "Không có đường hầm nào được lưu trên máy chủ này."
+      },
+      "x11": {
+        "title": "Ứng dụng X11",
+        "loading": "Đang tải...",
+        "loadFailed": "Không thể tải các chương trình X11.",
+        "startFailed": "Không thể khởi động chương trình.",
+        "stopFailed": "Không thể dừng chương trình.",
+        "notConfigured": "Chưa cấu hình máy chủ X",
+        "notConfiguredHint": "Quản trị viên cần thiết lập máy chủ X cho các chương trình X11 trong Cài đặt, phần Đường hầm (Tunnels), ví dụ: localhost:0 với VcXsrv hoặc XQuartz đang chạy cùng ứng dụng desktop.",
+        "host": "Máy chủ",
+        "pickHost": "Chọn một máy chủ",
+        "commandPlaceholder": "Một chương trình, ví dụ: xclock hoặc virt-manager",
+        "start": "Khởi động",
+        "stop": "Dừng",
+        "remove": "Xóa",
+        "hint": "Chương trình sẽ chạy trên máy chủ qua SSH với tính năng chuyển tiếp X11, và các cửa sổ của nó sẽ mở trên máy chủ X của bạn. Đóng cửa sổ cuối cùng sẽ kết thúc chương trình.",
+        "empty": "Chưa khởi động chương trình nào",
+        "programs": "Chương trình",
+        "running": "Đang chạy",
+        "exited": "Đã thoát ({{code}})"
+      }
     }
   }
 }

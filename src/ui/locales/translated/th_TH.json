@@ -4972,6 +4972,262 @@
         "copied": "คัดลอกแล้ว",
         "maxItems": "จำนวนสเนปเป็ตที่จะแสดง"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "เพิ่มอุโมงค์",
+        "autoStartDesc": "เชื่อมต่ออุโมงค์นี้โดยอัตโนมัติเมื่อโฮสต์ถูกโหลด",
+        "autoStartLabel": "เริ่มอัตโนมัติ",
+        "connectBtn": "เชื่อมต่อ",
+        "disconnectBtn": "ตัดการเชื่อมต่อ",
+        "endpointHost": "โฮสต์ปลายทาง",
+        "endpointHostPlaceholder": "โฮสต์เดียวกัน, โฮสต์ SSH, หรือโฮสต์/IP ที่เข้าถึงได้",
+        "endpointPort": "พอร์ตปลายทาง",
+        "failedToConnectTunnel": "เชื่อมต่อไม่สำเร็จ",
+        "failedToDisconnectTunnel": "ตัดการเชื่อมต่อไม่สำเร็จ",
+        "maxRetries": "จำนวนการลองใหม่สูงสุด",
+        "noTunnelsConfigured": "ไม่ได้กำหนดค่าอุโมงค์ใดๆ",
+        "retryIntervalS": "ช่วงเวลาการลองใหม่ (วินาที)",
+        "serverTunnelsSection": "อุโมงค์เซิร์ฟเวอร์",
+        "sourcePort": "พอร์ตต้นทาง",
+        "tabTunnels": "อุโมงค์",
+        "tunnelConnecting": "กำลังเชื่อมต่ออุโมงค์...",
+        "tunnelDisconnected": "อุโมงค์ถูกตัดการเชื่อมต่อ",
+        "tunnelLabel": "อุโมงค์ {{number}}",
+        "tunnelModeDynamicDesc": "สร้างพร็อกซี SOCKS5 บนพอร์ตท้องถิ่นสำหรับการส่งต่อพอร์ตแบบไดนามิก",
+        "tunnelModeLocalDesc": "ส่งต่อพอร์ตท้องถิ่นไปยังพอร์ตบนเซิร์ฟเวอร์ระยะไกล (หรือโฮสต์ที่เข้าถึงได้จากนั้น)",
+        "tunnelModeRemoteDesc": "ส่งต่อพอร์ตบนเซิร์ฟเวอร์ระยะไกลกลับไปยังพอร์ตท้องถิ่นบนเครื่องของคุณ",
+        "tunnelRequirementsText": "เซิร์ฟเวอร์ SSH ต้องมี AllowTcpForwarding yes ใน /etc/ssh/sshd_config อุโมงค์ระยะไกลที่ฟังบนที่อยู่อื่นที่ไม่ใช่ localhost ยังต้องการ GatewayPorts yes ด้วย",
+        "tunnelType": "ประเภทอุโมงค์",
+        "bindHost": "โฮสต์ที่ผูก",
+        "docsLink": "ดูเอกสาร",
+        "hostNotFound": "ไม่พบโฮสต์",
+        "loadingHost": "กำลังโหลดโฮสต์...",
+        "tunnelsMoved": "เพิ่มและแก้ไขอุโมงค์ของโฮสต์นี้ในแท็บอุโมงค์",
+        "enableTunneling": "เปิดใช้งานอุโมงค์",
+        "enableTunnelingDesc": "เปิดใช้งานฟังก์ชันอุโมงค์ SSH สำหรับโฮสต์นี้",
+        "tunnelSettings": "การตั้งค่าอุโมงค์"
+      },
+      "nav": {
+        "portForwarding": "การส่งต่อ",
+        "tunnels": "อุโมงค์"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (ฟังในท้องถิ่น)",
+        "localTargetHost": "127.0.0.1 (เป้าหมายบนเครื่องนี้)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (ฟังบนปลายทาง)",
+        "remoteTargetHost": "127.0.0.1 (เป้าหมายจากปลายทาง)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (ผู้ฟัง SOCKS)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_other": "มีการกำหนดค่าอุโมงค์ไคลเอนต์ท้องถิ่น {{count}} รายการบนเดสก์ท็อปนี้",
+        "c2sLoadPreset": "โหลด",
+        "c2sNoPresetSelected": "ไม่ได้เลือกค่าเริ่มต้น",
+        "c2sNoPresets": "ไม่ได้บันทึกค่าเริ่มต้นใดๆ",
+        "c2sPresetDeleted": "ลบค่าเริ่มต้นอุโมงค์ไคลเอนต์แล้ว",
+        "c2sPresetLoadError": "โหลดค่าเริ่มต้นอุโมงค์ไคลเอนต์ไม่สำเร็จ",
+        "c2sPresetLoaded": "โหลดค่าเริ่มต้นอุโมงค์ไคลเอนต์ในท้องถิ่นแล้ว",
+        "c2sPresetName": "ชื่อค่าเริ่มต้น",
+        "c2sPresetNamePlaceholder": "ชื่อค่าเริ่มต้นไคลเอนต์",
+        "c2sPresetRenamed": "เปลี่ยนชื่อค่าเริ่มต้นอุโมงค์ไคลเอนต์แล้ว",
+        "c2sPresetSaved": "บันทึกค่าเริ่มต้นอุโมงค์ไคลเอนต์แล้ว",
+        "c2sPresetSyncNote": "ค่าเริ่มต้นเป็นสแนปช็อตที่ชัดเจน การโหลดหนึ่งรายการจะแทนที่รายการอุโมงค์ไคลเอนต์ท้องถิ่นของไคลเอนต์เดสก์ท็อปนี้",
+        "c2sPresetToLoad": "ค่าเริ่มต้นที่จะโหลด",
+        "c2sTunnelPresets": "ค่าเริ่มต้นอุโมงค์ไคลเอนต์",
+        "c2sTunnelPresetsUnavailable": "ค่าเริ่มต้นอุโมงค์ไคลเอนต์มีเฉพาะในไคลเอนต์เดสก์ท็อปเท่านั้น",
+        "c2sPresetRenameError": "เปลี่ยนชื่อค่าเริ่มต้นไม่สำเร็จ",
+        "c2sPresetDeleteError": "ลบค่าเริ่มต้นไม่สำเร็จ",
+        "c2sPresetDeleteConfirm": "ลบค่าเริ่มต้น {{name}} หรือไม่?"
+      },
+      "tunnels": {
+        "filterAll": "ทั้งหมด",
+        "filterStopped": "หยุดทำงาน",
+        "shownCount": "{{shown}} จาก {{total}}",
+        "attempt": "ครั้งที่ {{current}} จาก {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} ผ่าน {{endpoint}}",
+        "autoNameClientLocal": "Local {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → local {{localPort}}",
+        "autoStart": "เริ่มอัตโนมัติ",
+        "cancel": "ยกเลิก",
+        "canceling": "กำลังยกเลิก...",
+        "clientAutoStartDesc": "เริ่มทำงานเมื่อเปิดไคลเอนต์เดสก์ท็อปนี้และคงการเชื่อมต่อไว้",
+        "clientManualStartDesc": "ใช้ปุ่มเริ่มและหยุดจากแถวนี้ Termix จะไม่เปิดใช้งานอัตโนมัติ",
+        "clientRemoteServerNote": "การส่งต่อแบบรีโมทอาจต้องการเปิด AllowTcpForwarding และ GatewayPorts บนเซิร์ฟเวอร์ SSH ของปลายทาง พอร์ตรีโมทจะปิดเมื่อการเชื่อมต่อเดสก์ท็อปนี้ขาดหาย",
+        "clientTunnelStarted": "เริ่มทันเนลไคลเอนต์แล้ว",
+        "clientTunnelStopped": "หยุดทันเนลไคลเอนต์แล้ว",
+        "tunnelStarted": "Tunnel เริ่มทำงานแล้ว",
+        "tunnelStopped": "Tunnel หยุดทำงานแล้ว",
+        "clientTunnels": "ทันเนลไคลเอนต์",
+        "connected": "เชื่อมต่อแล้ว",
+        "connecting": "กำลังเชื่อมต่อ...",
+        "createFirstTunnelMessage": "คุณยังไม่ได้สร้าง SSH tunnel ใดๆ ตั้งค่าการเชื่อมต่อ tunnel ใน Host Manager เพื่อเริ่มต้นใช้งาน",
+        "currentHostPort": "พอร์ตโฮสต์ปัจจุบัน",
+        "destination": "ปลายทาง",
+        "destinationAddress": "ที่อยู่ปลายทาง",
+        "destinationPort": "พอร์ตปลายทาง",
+        "disconnected": "ตัดการเชื่อมต่อ",
+        "duplicateAutoStartBind": "มีเพียงทันเนลไคลเอนต์แบบเริ่มอัตโนมัติหนึ่งอันเท่านั้นที่สามารถใช้ {{bind}} ได้",
+        "endpointPort": "พอร์ตปลายทาง",
+        "endpointSshHost": "โฮสต์ SSH ปลายทาง",
+        "endpointSshHostPlaceholder": "เลือกโฮสต์ที่ตั้งค่าไว้",
+        "endpointSshHostRequired": "เลือกโฮสต์ SSH ปลายทางสำหรับแต่ละทันเนลไคลเอนต์",
+        "error": "ข้อผิดพลาด",
+        "forwardDescriptionClientDynamic": "SOCKS บนพอร์ตท้องถิ่น {{sourcePort}}",
+        "forwardDescriptionClientLocal": "Local {{sourcePort}} → remote {{endpointPort}}",
+        "forwardDescriptionClientRemote": "Remote {{sourcePort}} → local {{endpointPort}}",
+        "forwardDescriptionServerDynamic": "SOCKS บนโฮสต์ปัจจุบัน {{sourcePort}}",
+        "forwardDescriptionServerLocal": "โฮสต์ปัจจุบัน {{sourcePort}} → ปลายทาง {{endpointPort}}",
+        "forwardDescriptionServerRemote": "ปลายทาง {{endpointPort}} → โฮสต์ปัจจุบัน {{sourcePort}}",
+        "host": "โฮสต์",
+        "intermediateHost": "โฮสต์กลาง",
+        "invalidBindIp": "IP ท้องถิ่นต้องเป็นที่อยู่ IPv4 ที่ถูกต้อง",
+        "invalidEndpointPort": "พอร์ตปลายทางต้องอยู่ระหว่าง 1 ถึง 65535",
+        "invalidLocalPort": "พอร์ตท้องถิ่นต้องอยู่ระหว่าง 1 ถึง 65535",
+        "invalidLocalTargetIp": "IP เป้าหมายท้องถิ่นต้องเป็นที่อยู่ IPv4 ที่ถูกต้อง",
+        "invalidLocalTargetPort": "พอร์ตเป้าหมายท้องถิ่นต้องอยู่ระหว่าง 1 ถึง 65535",
+        "invalidRemoteAddress": "จำเป็นต้องระบุที่อยู่รีโมท",
+        "invalidRemotePort": "พอร์ตรีโมทต้องอยู่ระหว่าง 1 ถึง 65535",
+        "lastError": "ข้อผิดพลาดล่าสุด",
+        "lastStarted": "เริ่มล่าสุดเมื่อ",
+        "lastTested": "ทดสอบล่าสุดเมื่อ",
+        "localAddress": "ที่อยู่ท้องถิ่น",
+        "localPort": "พอร์ตท้องถิ่น",
+        "localSaveError": "ไม่สามารถบันทึกทันเนลไคลเอนต์ท้องถิ่นได้",
+        "localSaved": "บันทึกทันเนลไคลเอนต์แล้ว",
+        "manualControlError": "ไม่สามารถอัปเดตสถานะทันเนลได้",
+        "maxRetries": "จำนวนการลองใหม่สูงสุด",
+        "mode": "โหมด",
+        "nextRetryIn": "ลองใหม่ใน {{seconds}} วินาที",
+        "noClientTunnels": "ไม่ได้ตั้งค่าทันเนลไคลเอนต์บนเดสก์ท็อปนี้",
+        "noSshTunnels": "ไม่มี SSH Tunnel",
+        "port": "พอร์ต",
+        "remoteBindAddress": "ที่อยู่ Bind รีโมท",
+        "remoteHost": "โฮสต์ระยะไกล",
+        "remotePort": "พอร์ตระยะไกล",
+        "retryInterval": "ช่วงเวลาในการลองใหม่ (วินาที)",
+        "route": "เส้นทาง:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS ผ่าน {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} ผ่าน {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} บน {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "ทดสอบ",
+        "tunnelName": "ชื่ออุโมงค์",
+        "tunnelTestFailed": "การทดสอบอุโมงค์ล้มเหลว",
+        "tunnelTestSucceeded": "การทดสอบอุโมงค์สำเร็จ",
+        "type": "ประเภทอุโมงค์",
+        "typeDynamic": "ไดนามิก (-D)",
+        "typeLocal": "โลคอล (-L)",
+        "typeRemote": "รีโมท (-R)",
+        "working": "กำลังทำงาน...",
+        "activeCount": "{{connected}}/{{total}} กำลังใช้งาน",
+        "listensOn": "ผูกกับ localhost:{{port}}",
+        "socksProxy": "พร็อกซี SOCKS5",
+        "waiting": "กำลังรอ",
+        "remoteSessionExpired": "เซสชัน Remote Sync หมดอายุ โปรดเชื่อมต่อ Remote Sync ใหม่แล้วลองอีกครั้ง",
+        "activeTunnels": "อุโมงค์ที่ใช้งานอยู่",
+        "start": "เริ่ม",
+        "stop": "หยุด",
+        "authTitle": "การยืนยันตัวตนของอุโมงค์",
+        "authRetry": "รหัสก่อนหน้าไม่ได้รับการยอมรับ กรุณากรอกรหัสใหม่",
+        "authAnswer": "การตอบกลับการยืนยันตัวตน",
+        "authContinue": "ดำเนินการต่อ",
+        "search": "ค้นหาอุโมงค์",
+        "noMatches": "ไม่พบอุโมงค์ที่ตรงกับคำค้นหาของคุณ",
+        "sshTunnels": "อุโมงค์ SSH",
+        "edit": "แก้ไข",
+        "editTitle": "แก้ไขอุโมงค์บน {{name}}",
+        "saved": "บันทึกอุโมงค์แล้ว",
+        "saveFailed": "ไม่สามารถบันทึกอุโมงค์ได้",
+        "addToHost": "เพิ่มอุโมงค์ไปยังโฮสต์",
+        "addTitle": "อุโมงค์ใหม่บน {{name}}",
+        "deleteTitle": "ต้องการลบอุโมงค์นี้หรือไม่",
+        "deleteHint": "อุโมงค์จะหยุดทำงานและถูกลบออกจากโฮสต์",
+        "addTunnel": "เพิ่มอุโมงค์",
+        "listPort": "พอร์ต",
+        "listMode": "โหมด",
+        "listHost": "โฮสต์",
+        "listDestination": "ปลายทาง",
+        "listStatus": "สถานะ",
+        "pickHost": "เลือกโฮสต์"
+      },
+      "permissions": {
+        "use": {
+          "title": "ใช้อุโมงค์",
+          "description": "เริ่ม หยุด และดูสถานะอุโมงค์ SSH รวมถึงบันทึกการตั้งค่าเริ่มต้นของอุโมงค์ไคลเอนต์"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "เปิดใช้งานอุโมงค์",
+            "description": "ตั้งค่าอุโมงค์ SSH ผ่านโฮสต์นี้"
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "เซิร์ฟเวอร์ X สำหรับโปรแกรม X11",
+            "description": "ตำแหน่งที่หน้าต่างของโปรแกรมที่เริ่มจากแอป X11 จะปรากฏขึ้น เช่น localhost:0 เซิร์ฟเวอร์ Termix จะเชื่อมต่อกับตำแหน่งนี้ ดังนั้นจึงใช้ส่วนใหญ่กับแอปเดสก์ท็อปที่มี VcXsrv, XQuartz หรือ Xwayland ทำงานอยู่บนเครื่องนี้ เว้นว่างไว้เพื่อปิดใช้งานแอป X11",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "ลบ"
+      },
+      "plugin": {
+        "name": "Tunnels",
+        "description": "SSH port forwarding ที่เชื่อมต่อใหม่ได้อัตโนมัติ รวมถึง client tunnels จากแอปเดสก์ท็อป"
+      },
+      "operations": {
+        "list": {
+          "title": "แสดงรายการอุโมงค์"
+        },
+        "down": {
+          "title": "ปิดอุโมงค์"
+        },
+        "connect": {
+          "title": "เชื่อมต่ออุโมงค์"
+        },
+        "disconnect": {
+          "title": "ตัดการเชื่อมต่ออุโมงค์"
+        },
+        "name": "อุโมงค์",
+        "tunnel": {
+          "title": "อุโมงค์",
+          "reason": "ข้อผิดพลาดล่าสุด"
+        },
+        "events": {
+          "down": "อุโมงค์หยุดทำงาน",
+          "up": "อุโมงค์กลับมาทำงานแล้ว"
+        }
+      },
+      "hostTile": {
+        "title": "อุโมงค์",
+        "empty": "ไม่มีอุโมงค์ที่บันทึกไว้บนโฮสต์นี้"
+      },
+      "x11": {
+        "title": "แอป X11",
+        "loading": "กำลังโหลด...",
+        "loadFailed": "ไม่สามารถโหลดโปรแกรม X11 ได้",
+        "startFailed": "ไม่สามารถเริ่มโปรแกรมได้",
+        "stopFailed": "ไม่สามารถหยุดโปรแกรมได้",
+        "notConfigured": "ไม่ได้ตั้งค่าเซิร์ฟเวอร์ X",
+        "notConfiguredHint": "ผู้ดูแลระบบตั้งค่าเซิร์ฟเวอร์ X สำหรับโปรแกรม X11 ในส่วนการตั้งค่า > ทันเนล เช่น localhost:0 โดยให้ VcXsrv หรือ XQuartz ทำงานอยู่ถัดจากแอปเดสก์ท็อป",
+        "host": "โฮสต์",
+        "pickHost": "เลือกโฮสต์",
+        "commandPlaceholder": "ชื่อโปรแกรม เช่น xclock หรือ virt-manager",
+        "start": "เริ่ม",
+        "stop": "หยุด",
+        "remove": "ลบ",
+        "hint": "โปรแกรมจะทำงานบนโฮสต์ผ่าน SSH พร้อมการส่งต่อ X11 และหน้าต่างจะเปิดบนเซิร์ฟเวอร์ X ของคุณ การปิดหน้าต่างสุดท้ายของโปรแกรมจะยุติการทำงาน",
+        "empty": "ยังไม่ได้เริ่มโปรแกรมใด ๆ",
+        "programs": "โปรแกรม",
+        "running": "กำลังทำงาน",
+        "exited": "สิ้นสุดแล้ว ({{code}})"
+      }
     }
   }
 }

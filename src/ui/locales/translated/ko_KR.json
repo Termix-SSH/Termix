@@ -4972,6 +4972,262 @@
         "copied": "복사됨",
         "maxItems": "표시할 스니펫 수"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "터널 추가",
+        "autoStartDesc": "호스트가 로드될 때 이 터널을 자동으로 연결합니다",
+        "autoStartLabel": "자동 시작",
+        "connectBtn": "연결",
+        "disconnectBtn": "연결 끊기",
+        "endpointHost": "엔드포인트 호스트",
+        "endpointHostPlaceholder": "동일 호스트, SSH 호스트 또는 접근 가능한 호스트/IP",
+        "endpointPort": "엔드포인트 포트",
+        "failedToConnectTunnel": "연결 실패",
+        "failedToDisconnectTunnel": "연결 끊기 실패",
+        "maxRetries": "최대 재시도 횟수",
+        "noTunnelsConfigured": "구성된 터널이 없습니다.",
+        "retryIntervalS": "재시도 간격(초)",
+        "serverTunnelsSection": "서버 터널",
+        "sourcePort": "소스 포트",
+        "tabTunnels": "터널",
+        "tunnelConnecting": "터널 연결 중...",
+        "tunnelDisconnected": "터널 연결 끊김",
+        "tunnelLabel": "터널 {{number}}",
+        "tunnelModeDynamicDesc": "동적 포트 포워딩을 위해 로컬 포트에 SOCKS5 프록시를 생성합니다.",
+        "tunnelModeLocalDesc": "로컬 포트를 원격 서버의 포트(또는 해당 서버에서 접근 가능한 호스트)로 포워딩합니다.",
+        "tunnelModeRemoteDesc": "원격 서버의 포트를 로컬 컴퓨터의 로컬 포트로 다시 포워딩합니다.",
+        "tunnelRequirementsText": "SSH 서버에서 /etc/ssh/sshd_config에 AllowTcpForwarding yes가 설정되어 있어야 합니다. 로컬 호스트가 아닌 주소에서 수신하는 원격 터널의 경우 GatewayPorts yes도 필요합니다.",
+        "tunnelType": "터널 유형",
+        "bindHost": "바인딩 호스트",
+        "docsLink": "문서 보기",
+        "hostNotFound": "호스트를 찾을 수 없습니다",
+        "loadingHost": "호스트 로드 중...",
+        "tunnelsMoved": "터널 탭에서 이 호스트의 터널을 추가하고 수정하세요.",
+        "enableTunneling": "터널링 활성화",
+        "enableTunnelingDesc": "이 호스트에 대해 SSH 터널 기능을 활성화합니다",
+        "tunnelSettings": "터널 설정"
+      },
+      "nav": {
+        "portForwarding": "포워딩",
+        "tunnels": "터널"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (로컬에서 수신)",
+        "localTargetHost": "127.0.0.1 (이 컴퓨터의 대상)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (엔드포인트에서 수신)",
+        "remoteTargetHost": "127.0.0.1 (엔드포인트에서 대상)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS 수신기)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_other": "이 데스크톱에 {{count}}개의 로컬 클라이언트 터널이 구성되어 있습니다.",
+        "c2sLoadPreset": "로드",
+        "c2sNoPresetSelected": "선택된 프리셋이 없습니다",
+        "c2sNoPresets": "저장된 프리셋이 없습니다",
+        "c2sPresetDeleted": "클라이언트 터널 프리셋이 삭제되었습니다",
+        "c2sPresetLoadError": "클라이언트 터널 프리셋 로드 실패",
+        "c2sPresetLoaded": "클라이언트 터널 프리셋이 로컬에 로드되었습니다",
+        "c2sPresetName": "프리셋 이름",
+        "c2sPresetNamePlaceholder": "클라이언트 프리셋 이름",
+        "c2sPresetRenamed": "클라이언트 터널 프리셋 이름이 변경되었습니다",
+        "c2sPresetSaved": "클라이언트 터널 프리셋이 저장되었습니다",
+        "c2sPresetSyncNote": "프리셋은 명시적인 스냅샷이며, 하나를 로드하면 이 데스크톱 클라이언트의 로컬 클라이언트 터널 목록이 대체됩니다.",
+        "c2sPresetToLoad": "로드할 프리셋",
+        "c2sTunnelPresets": "클라이언트 터널 프리셋",
+        "c2sTunnelPresetsUnavailable": "클라이언트 터널 프리셋은 데스크톱 클라이언트에서만 사용할 수 있습니다.",
+        "c2sPresetRenameError": "프리셋 이름 변경 실패",
+        "c2sPresetDeleteError": "프리셋 삭제 실패",
+        "c2sPresetDeleteConfirm": "프리셋 {{name}}을(를) 삭제하시겠습니까?"
+      },
+      "tunnels": {
+        "filterAll": "전체",
+        "filterStopped": "중지됨",
+        "shownCount": "{{total}}개 중 {{shown}}개",
+        "attempt": "{{max}}회 중 {{current}}회 시도",
+        "autoNameClientDynamic": "{{endpoint}}를 통한 SOCKS {{localPort}}",
+        "autoNameClientLocal": "로컬 {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → 로컬 {{localPort}}",
+        "autoStart": "자동 시작",
+        "cancel": "취소",
+        "canceling": "취소 중...",
+        "clientAutoStartDesc": "이 데스크톱 클라이언트가 열릴 때 시작되며 연결된 상태를 유지합니다.",
+        "clientManualStartDesc": "이 행의 시작 및 중지 버튼을 사용하세요. Termix는 이를 자동으로 열지 않습니다.",
+        "clientRemoteServerNote": "원격 포워딩에는 엔드포인트 SSH 서버에서 AllowTcpForwarding 및 GatewayPorts 설정이 필요할 수 있습니다. 이 데스크톱이 연결 해제되면 원격 포트가 닫힙니다.",
+        "clientTunnelStarted": "클라이언트 터널 시작됨",
+        "clientTunnelStopped": "클라이언트 터널 중지됨",
+        "tunnelStarted": "터널 시작됨",
+        "tunnelStopped": "터널 중지됨",
+        "clientTunnels": "클라이언트 터널",
+        "connected": "연결됨",
+        "connecting": "연결 중...",
+        "createFirstTunnelMessage": "아직 SSH 터널을 생성하지 않았습니다. 호스트 관리자에서 터널 연결을 구성하여 시작하세요.",
+        "currentHostPort": "현재 호스트 포트",
+        "destination": "대상",
+        "destinationAddress": "대상 주소",
+        "destinationPort": "대상 포트",
+        "disconnected": "연결 해제됨",
+        "duplicateAutoStartBind": "자동 시작 클라이언트 터널 중 하나만 {{bind}}를 사용할 수 있습니다.",
+        "endpointPort": "엔드포인트 포트",
+        "endpointSshHost": "엔드포인트 SSH 호스트",
+        "endpointSshHostPlaceholder": "구성된 호스트 선택",
+        "endpointSshHostRequired": "각 클라이언트 터널에 엔드포인트 SSH 호스트를 선택하세요.",
+        "error": "오류",
+        "forwardDescriptionClientDynamic": "로컬 포트 {{sourcePort}}에서 SOCKS.",
+        "forwardDescriptionClientLocal": "로컬 {{sourcePort}} → 원격 {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "원격 {{sourcePort}} → 로컬 {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "현재 호스트 {{sourcePort}}에서 SOCKS.",
+        "forwardDescriptionServerLocal": "현재 호스트 {{sourcePort}} → 엔드포인트 {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "엔드포인트 {{endpointPort}} → 현재 호스트 {{sourcePort}}.",
+        "host": "호스트",
+        "intermediateHost": "중간 호스트",
+        "invalidBindIp": "로컬 IP는 유효한 IPv4 주소여야 합니다.",
+        "invalidEndpointPort": "엔드포인트 포트는 1에서 65535 사이여야 합니다.",
+        "invalidLocalPort": "로컬 포트는 1에서 65535 사이여야 합니다.",
+        "invalidLocalTargetIp": "로컬 대상 IP는 유효한 IPv4 주소여야 합니다.",
+        "invalidLocalTargetPort": "로컬 대상 포트는 1에서 65535 사이여야 합니다.",
+        "invalidRemoteAddress": "원격 주소가 필요합니다.",
+        "invalidRemotePort": "원격 포트는 1에서 65535 사이여야 합니다.",
+        "lastError": "마지막 오류",
+        "lastStarted": "마지막 시작 시간",
+        "lastTested": "마지막 테스트 시간",
+        "localAddress": "로컬 주소",
+        "localPort": "로컬 포트",
+        "localSaveError": "로컬 클라이언트 터널 저장 실패",
+        "localSaved": "클라이언트 터널 저장됨",
+        "manualControlError": "터널 상태 업데이트 실패.",
+        "maxRetries": "최대 재시도 횟수",
+        "mode": "모드",
+        "nextRetryIn": "{{seconds}}초 후 재시도",
+        "noClientTunnels": "이 데스크톱에 구성된 클라이언트 터널이 없습니다.",
+        "noSshTunnels": "SSH 터널 없음",
+        "port": "포트",
+        "remoteBindAddress": "원격 바인딩 주소",
+        "remoteHost": "원격 호스트",
+        "remotePort": "원격 포트",
+        "retryInterval": "재시도 간격 (초)",
+        "route": "라우팅:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → {{endpoint}}를 통한 SOCKS",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{endpoint}}를 통한 {{remoteHost}}:{{remotePort}}",
+        "summaryClientRemote": "{{endpoint}}의 {{remoteHost}}:{{remotePort}} → {{localHost}}:{{localPort}}",
+        "test": "테스트",
+        "tunnelName": "터널 이름",
+        "tunnelTestFailed": "터널 테스트 실패",
+        "tunnelTestSucceeded": "터널 테스트 성공",
+        "type": "터널 유형",
+        "typeDynamic": "동적 (-D)",
+        "typeLocal": "로컬 (-L)",
+        "typeRemote": "원격 (-R)",
+        "working": "작동 중...",
+        "activeCount": "{{connected}}/{{total}} 활성",
+        "listensOn": "localhost:{{port}}에 바인딩됨",
+        "socksProxy": "SOCKS5 프록시",
+        "waiting": "대기 중",
+        "remoteSessionExpired": "원격 동기화 세션이 만료되었습니다. 원격 동기화를 다시 연결하고 다시 시도하세요.",
+        "activeTunnels": "활성 터널",
+        "start": "시작",
+        "stop": "정지",
+        "authTitle": "터널 인증",
+        "authRetry": "이전 코드가 승인되지 않았습니다. 새 코드를 입력하세요.",
+        "authAnswer": "인증 응답",
+        "authContinue": "계속",
+        "search": "터널 검색",
+        "noMatches": "검색 조건에 맞는 터널이 없습니다",
+        "sshTunnels": "SSH 터널",
+        "edit": "수정",
+        "editTitle": "{{name}}에서 터널 수정",
+        "saved": "터널이 저장되었습니다",
+        "saveFailed": "터널을 저장할 수 없습니다",
+        "addToHost": "호스트에 터널 추가",
+        "addTitle": "{{name}}에서 새 터널",
+        "deleteTitle": "이 터널을 삭제하시겠습니까?",
+        "deleteHint": "터널이 중지되고 호스트에서 제거됩니다.",
+        "addTunnel": "터널 추가",
+        "listPort": "포트",
+        "listMode": "모드",
+        "listHost": "호스트",
+        "listDestination": "대상",
+        "listStatus": "상태",
+        "pickHost": "호스트 선택"
+      },
+      "permissions": {
+        "use": {
+          "title": "터널 사용",
+          "description": "SSH 터널을 시작, 정지 및 모니터링하고 클라이언트 터널 프리셋을 저장합니다."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "터널 활성화",
+            "description": "이 호스트를 통해 SSH 터널을 설정합니다."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X11 프로그램용 X 서버",
+            "description": "X11 앱에서 시작한 프로그램의 창이 표시되는 위치입니다. 예: localhost:0. Termix 서버가 이 서버에 연결하므로, 이 설정은 주로 VcXsrv, XQuartz 또는 Xwayland가 설치된 데스크톱 앱과 함께 사용됩니다. 비워두면 X11 앱이 비활성화됩니다.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "삭제"
+      },
+      "plugin": {
+        "name": "터널",
+        "description": "자동 재연결이 가능한 SSH 포트 포워딩과 데스크톱 앱의 클라이언트 터널을 제공합니다."
+      },
+      "operations": {
+        "list": {
+          "title": "터널 목록"
+        },
+        "down": {
+          "title": "터널 종료"
+        },
+        "connect": {
+          "title": "터널 연결"
+        },
+        "disconnect": {
+          "title": "터널 연결 끊기"
+        },
+        "name": "터널",
+        "tunnel": {
+          "title": "터널",
+          "reason": "마지막 오류"
+        },
+        "events": {
+          "down": "터널 연결 끊김",
+          "up": "터널 연결 복구됨"
+        }
+      },
+      "hostTile": {
+        "title": "터널",
+        "empty": "이 호스트에 저장된 터널이 없습니다."
+      },
+      "x11": {
+        "title": "X11 앱",
+        "loading": "로딩 중...",
+        "loadFailed": "X11 프로그램을 로드할 수 없습니다.",
+        "startFailed": "프로그램을 시작할 수 없습니다.",
+        "stopFailed": "프로그램을 중지할 수 없습니다.",
+        "notConfigured": "X 서버가 설정되지 않았습니다",
+        "notConfiguredHint": "관리자가 설정 > 터널에서 X11 프로그램용 X 서버를 설정합니다. 예: 데스크톱 앱과 함께 실행 중인 VcXsrv 또는 XQuartz의 localhost:0",
+        "host": "호스트",
+        "pickHost": "호스트 선택",
+        "commandPlaceholder": "프로그램 이름 (예: xclock 또는 virt-manager)",
+        "start": "시작",
+        "stop": "중지",
+        "remove": "제거",
+        "hint": "프로그램은 SSH X11 포워딩을 통해 호스트에서 실행되며, 창은 사용자의 X 서버에서 열립니다. 마지막 창을 닫으면 프로그램이 종료됩니다.",
+        "empty": "아직 시작한 프로그램이 없습니다",
+        "programs": "프로그램",
+        "running": "실행 중",
+        "exited": "종료됨 ({{code}})"
+      }
     }
   }
 }

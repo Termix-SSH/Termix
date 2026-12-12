@@ -5532,6 +5532,267 @@
         "copied": "تم النسخ",
         "maxItems": "عدد الأوامر المختصرة المعروضة"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "إضافة نفق",
+        "autoStartDesc": "اتصل بهذا النفق تلقائيًا عند تحميل المضيف",
+        "autoStartLabel": "بدء تلقائي",
+        "connectBtn": "اتصال",
+        "disconnectBtn": "قطع الاتصال",
+        "endpointHost": "مضيف نقطة النهاية",
+        "endpointHostPlaceholder": "نفس المضيف، مضيف SSH، أو مضيف/IP يمكن الوصول إليه",
+        "endpointPort": "منفذ نقطة النهاية",
+        "failedToConnectTunnel": "فشل في الاتصال",
+        "failedToDisconnectTunnel": "فشل في قطع الاتصال",
+        "maxRetries": "الحد الأقصى للمحاولات",
+        "noTunnelsConfigured": "لم يتم تكوين أي أنفاق.",
+        "retryIntervalS": "فترة إعادة المحاولة (ثانية)",
+        "serverTunnelsSection": "أنفاق الخادم",
+        "sourcePort": "منفذ المصدر",
+        "tabTunnels": "الأنفاق",
+        "tunnelConnecting": "جاري الاتصال بالنفق...",
+        "tunnelDisconnected": "تم قطع الاتصال بالنفق",
+        "tunnelLabel": "نفق {{number}}",
+        "tunnelModeDynamicDesc": "إنشاء وكيل SOCKS5 على منفذ محلي لتوجيه المنافذ الديناميكي.",
+        "tunnelModeLocalDesc": "توجيه منفذ محلي إلى منفذ على الخادم البعيد (أو مضيف يمكن الوصول إليه منه).",
+        "tunnelModeRemoteDesc": "توجيه منفذ على الخادم البعيد مرة أخرى إلى منفذ محلي على جهازك.",
+        "tunnelRequirementsText": "يحتاج خادم SSH إلى AllowTcpForwarding yes في /etc/ssh/sshd_config. الأنفاق البعيدة التي تستمع على عنوان آخر غير localhost تحتاج أيضًا إلى GatewayPorts yes.",
+        "tunnelType": "نوع النفق",
+        "bindHost": "مضيف الربط",
+        "docsLink": "عرض التوثيق",
+        "hostNotFound": "المضيف غير موجود",
+        "loadingHost": "جاري تحميل المضيف...",
+        "tunnelsMoved": "أضف وقم بتعديل نفق هذا المضيف في علامة التبويب \"النفاق\".",
+        "enableTunneling": "تفعيل النفق",
+        "enableTunnelingDesc": "تفعيل وظيفة النفق عبر SSH لهذا المضيف",
+        "tunnelSettings": "إعدادات النفق"
+      },
+      "nav": {
+        "portForwarding": "التوجيه",
+        "tunnels": "الأنفاق"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (الاستماع محليًا)",
+        "localTargetHost": "127.0.0.1 (الهدف على هذا الكمبيوتر)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (الاستماع على نقطة النهاية)",
+        "remoteTargetHost": "127.0.0.1 (الهدف من نقطة النهاية)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (مستمع SOCKS)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_zero": "لا توجد نفق عميل محلي مُعد على سطح المكتب هذا.",
+        "c2sCurrentLocalConfig_one": "نفق عميل محلي واحد مُعد على سطح المكتب هذا.",
+        "c2sCurrentLocalConfig_two": "نفقان عميل محليان مُعدان على سطح المكتب هذا.",
+        "c2sCurrentLocalConfig_few": "{{count}} أنفاق عميل محلي مُعدة على سطح المكتب هذا.",
+        "c2sCurrentLocalConfig_many": "{{count}} نفق عميل محلي مُعد على سطح المكتب هذا.",
+        "c2sCurrentLocalConfig_other": "{{count}} نفق عميل محلي مُعد على سطح المكتب هذا.",
+        "c2sLoadPreset": "تحميل",
+        "c2sNoPresetSelected": "لم يتم تحديد إعداد مسبق",
+        "c2sNoPresets": "لم يتم حفظ أي إعدادات مسبقة",
+        "c2sPresetDeleted": "تم حذف الإعداد المسبق لنفق العميل",
+        "c2sPresetLoadError": "فشل في تحميل الإعدادات المسبقة لنفق العميل",
+        "c2sPresetLoaded": "تم تحميل الإعداد المسبق لنفق العميل محليًا",
+        "c2sPresetName": "اسم الإعداد المسبق",
+        "c2sPresetNamePlaceholder": "اسم الإعداد المسبق للعميل",
+        "c2sPresetRenamed": "تم إعادة تسمية الإعداد المسبق لنفق العميل",
+        "c2sPresetSaved": "تم حفظ الإعداد المسبق لنفق العميل",
+        "c2sPresetSyncNote": "الإعدادات المسبقة هي لقطات واضحة؛ تحميل إحداها يستبدل قائمة أنفاق العميل المحلية لعميل سطح المكتب هذا.",
+        "c2sPresetToLoad": "الإعداد المسبق للتحميل",
+        "c2sTunnelPresets": "الإعدادات المسبقة لنفق العميل",
+        "c2sTunnelPresetsUnavailable": "الإعدادات المسبقة لنفق العميل متاحة فقط في عميل سطح المكتب.",
+        "c2sPresetRenameError": "فشل في إعادة تسمية الإعداد المسبق",
+        "c2sPresetDeleteError": "فشل في حذف الإعداد المسبق",
+        "c2sPresetDeleteConfirm": "حذف الإعداد المسبق {{name}}؟"
+      },
+      "tunnels": {
+        "filterAll": "الكل",
+        "filterStopped": "متوقفة",
+        "shownCount": "{{shown}} من {{total}}",
+        "attempt": "المحاولة {{current}} من {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} عبر {{endpoint}}",
+        "autoNameClientLocal": "محلي {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → محلي {{localPort}}",
+        "autoStart": "بدء تلقائي",
+        "cancel": "إلغاء",
+        "canceling": "جاري الإلغاء...",
+        "clientAutoStartDesc": "يبدأ عند فتح عميل سطح المكتب هذا ويبقى متصلاً.",
+        "clientManualStartDesc": "استخدم بدء وإيقاف من هذا الصف. لن يفتحه Termix تلقائياً.",
+        "clientRemoteServerNote": "قد يتطلب التوجيه البعيد تفعيل AllowTcpForwarding و GatewayPorts على خادم SSH النهائي. يُغلق المنفذ البعيد عند قطع اتصال سطح المكتب هذا.",
+        "clientTunnelStarted": "بدأ نفق العميل",
+        "clientTunnelStopped": "توقف نفق العميل",
+        "tunnelStarted": "تم بدء النفق",
+        "tunnelStopped": "تم إيقاف النفق",
+        "clientTunnels": "أنفاق العميل",
+        "connected": "متصل",
+        "connecting": "جاري الاتصال...",
+        "createFirstTunnelMessage": "لم تقم بإنشاء أي أنفاق SSH بعد. قم بتكوين اتصالات النفق في مدير المضيفين للبدء.",
+        "currentHostPort": "منفذ المضيف الحالي",
+        "destination": "الوجهة",
+        "destinationAddress": "عنوان الوجهة",
+        "destinationPort": "منفذ الوجهة",
+        "disconnected": "غير متصل",
+        "duplicateAutoStartBind": "يمكن لنفق عميل واحد فقط بالبدء التلقائي استخدام {{bind}}.",
+        "endpointPort": "منفذ النهاية",
+        "endpointSshHost": "مضيف SSH النهائي",
+        "endpointSshHostPlaceholder": "اختر مضيفاً مكوناً",
+        "endpointSshHostRequired": "اختر مضيف SSH نهائي لكل نفق عميل.",
+        "error": "خطأ",
+        "forwardDescriptionClientDynamic": "SOCKS على المنفذ المحلي {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "محلي {{sourcePort}} → بعيد {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "بعيد {{sourcePort}} → محلي {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS على المضيف الحالي {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "المضيف الحالي {{sourcePort}} → النهاية {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "النهاية {{endpointPort}} → المضيف الحالي {{sourcePort}}.",
+        "host": "المضيف",
+        "intermediateHost": "المضيف الوسيط",
+        "invalidBindIp": "يجب أن يكون عنوان IP المحلي عنوان IPv4 صالحاً.",
+        "invalidEndpointPort": "يجب أن يكون منفذ النهاية بين 1 و 65535.",
+        "invalidLocalPort": "يجب أن يكون المنفذ المحلي بين 1 و 65535.",
+        "invalidLocalTargetIp": "يجب أن يكون عنوان IP الهدف المحلي عنوان IPv4 صالحاً.",
+        "invalidLocalTargetPort": "يجب أن يكون منفذ الهدف المحلي بين 1 و 65535.",
+        "invalidRemoteAddress": "عنوان بعيد مطلوب.",
+        "invalidRemotePort": "يجب أن يكون المنفذ البعيد بين 1 و 65535.",
+        "lastError": "آخر خطأ",
+        "lastStarted": "آخر بدء",
+        "lastTested": "آخر اختبار",
+        "localAddress": "العنوان المحلي",
+        "localPort": "المنفذ المحلي",
+        "localSaveError": "فشل حفظ أنفاق العميل المحلية",
+        "localSaved": "تم حفظ أنفاق العميل",
+        "manualControlError": "فشل تحديث حالة النفق.",
+        "maxRetries": "الحد الأقصى للمحاولات",
+        "mode": "الوضع",
+        "nextRetryIn": "المحاولة التالية خلال {{seconds}} ثانية",
+        "noClientTunnels": "لا توجد أنفاق عميل مكونة على هذا سطح المكتب.",
+        "noSshTunnels": "لا توجد أنفاق SSH",
+        "port": "المنفذ",
+        "remoteBindAddress": "عنوان الربط البعيد",
+        "remoteHost": "المضيف البعيد",
+        "remotePort": "المنفذ البعيد",
+        "retryInterval": "فترة إعادة المحاولة (بالثواني)",
+        "route": "المسار:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS عبر {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} عبر {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} على {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "اختبار",
+        "tunnelName": "اسم النفق",
+        "tunnelTestFailed": "فشل اختبار النفق",
+        "tunnelTestSucceeded": "نجح اختبار النفق",
+        "type": "نوع النفق",
+        "typeDynamic": "ديناميكي (-D)",
+        "typeLocal": "محلي (-L)",
+        "typeRemote": "بعيد (-R)",
+        "working": "جارٍ العمل...",
+        "activeCount": "{{connected}}/{{total}} نشط",
+        "listensOn": "مرتبط بـ localhost:{{port}}",
+        "socksProxy": "وكيل SOCKS5",
+        "waiting": "في الانتظار",
+        "remoteSessionExpired": "انتهت صلاحية جلسة المزامنة البعيدة. أعد الاتصال بالمزامنة البعيدة وحاول مرة أخرى.",
+        "activeTunnels": "الأنفاق النشطة",
+        "start": "بدء",
+        "stop": "إيقاف",
+        "authTitle": "مصادقة النفق",
+        "authRetry": "لم يتم قبول الرمز السابق. أدخل رمزًا جديدًا.",
+        "authAnswer": "استجابة المصادقة",
+        "authContinue": "متابعة",
+        "search": "البحث في الأنفاق",
+        "noMatches": "لا توجد أنفاق تطابق بحثك",
+        "sshTunnels": "نفق SSH",
+        "edit": "تعديل",
+        "editTitle": "تعديل النفق على {{name}}",
+        "saved": "تم حفظ النفق",
+        "saveFailed": "تعذر حفظ النفق",
+        "addToHost": "إضافة نفق إلى المضيف",
+        "addTitle": "نفق جديد على {{name}}",
+        "deleteTitle": "هل تريد حذف هذا النفق؟",
+        "deleteHint": "سيتم إيقافه وإزالته من المضيف.",
+        "addTunnel": "إضافة نفق",
+        "listPort": "المنفذ",
+        "listMode": "الوضع",
+        "listHost": "المضيف",
+        "listDestination": "الوجهة",
+        "listStatus": "الحالة",
+        "pickHost": "اختر مضيفًا"
+      },
+      "permissions": {
+        "use": {
+          "title": "استخدام الأنفاق",
+          "description": "بدء وإيقاف ومراقبة أنفاق SSH، وحفظ إعدادات الأنفاق المسبقة للعميل."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "تفعيل الأنفاق",
+            "description": "إعداد أنفاق SSH عبر هذا المضيف."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "خادم X لبرامج X11",
+            "description": "المكان الذي تظهر فيه نوافذ البرامج التي يتم تشغيلها من تطبيقات X11، مثل localhost:0. يتصل خادم Termix به، لذا فهو مخصص بشكل أساسي لتطبيق سطح المكتب مع VcXsrv أو XQuartz أو Xwayland على هذا الكمبيوتر. اتركه فارغًا لإيقاف تشغيل تطبيقات X11.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "حذف"
+      },
+      "plugin": {
+        "name": "الأنفاق",
+        "description": "إعادة توجيه منافذ SSH التي تعيد الاتصال تلقائيًا، بالإضافة إلى أنفاق العميل من تطبيق سطح المكتب."
+      },
+      "operations": {
+        "list": {
+          "title": "عرض الأنفاق"
+        },
+        "down": {
+          "title": "إيقاف الأنفاق"
+        },
+        "connect": {
+          "title": "توصيل نفق"
+        },
+        "disconnect": {
+          "title": "فصل نفق"
+        },
+        "name": "نفق",
+        "tunnel": {
+          "title": "الأنفاق",
+          "reason": "آخر خطأ"
+        },
+        "events": {
+          "down": "انقطع النفق",
+          "up": "استعاد النفق الاتصال"
+        }
+      },
+      "hostTile": {
+        "title": "الأنفاق",
+        "empty": "لا توجد أنفاق محفوظة على هذا المضيف."
+      },
+      "x11": {
+        "title": "تطبيقات X11",
+        "loading": "جارٍ التحميل...",
+        "loadFailed": "تعذر تحميل برامج X11.",
+        "startFailed": "تعذر تشغيل البرنامج.",
+        "stopFailed": "تعذر إيقاف البرنامج.",
+        "notConfigured": "لم يتم تعيين خادم X",
+        "notConfiguredHint": "يقوم المسؤول بتعيين خادم X لبرامج X11 في الإعدادات، الأنفاق، مثل localhost:0 مع تشغيل VcXsrv أو XQuartz بجانب تطبيق سطح المكتب.",
+        "host": "المضيف",
+        "pickHost": "اختر مضيفًا",
+        "commandPlaceholder": "برنامج، مثل xclock أو virt-manager",
+        "start": "بدء",
+        "stop": "إيقاف",
+        "remove": "إزالة",
+        "hint": "يتم تشغيل البرنامج على المضيف عبر SSH مع إعادة توجيه X11، وتفتح نوافذه على خادم X الخاص بك. يؤدي إغلاق آخر نافذة إلى إنهائه.",
+        "empty": "لم يتم تشغيل أي برامج بعد",
+        "programs": "البرامج",
+        "running": "قيد التشغيل",
+        "exited": "انتهى ({{code}})"
+      }
     }
   }
 }

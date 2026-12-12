@@ -5196,6 +5196,264 @@
         "copied": "Copiat",
         "maxItems": "Fragments a mostrar"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Afegeix túnel",
+        "autoStartDesc": "Connecta aquest túnel automàticament quan es carregui l'amfitrió",
+        "autoStartLabel": "Inici automàtic",
+        "connectBtn": "Connecta",
+        "disconnectBtn": "Desconnecta",
+        "endpointHost": "Amfitrió del punt final",
+        "endpointHostPlaceholder": "El mateix amfitrió, amfitrió SSH o amfitrió/IP accessible",
+        "endpointPort": "Port del punt final",
+        "failedToConnectTunnel": "No s'ha pogut connectar",
+        "failedToDisconnectTunnel": "No s'ha pogut desconnectar",
+        "maxRetries": "Reintents màxims",
+        "noTunnelsConfigured": "No hi ha túnels configurats.",
+        "retryIntervalS": "Interval de reintent (s)",
+        "serverTunnelsSection": "Túnels del servidor",
+        "sourcePort": "Port d'origen",
+        "tabTunnels": "Túnels",
+        "tunnelConnecting": "Connectant el túnel...",
+        "tunnelDisconnected": "Túnel desconnectat",
+        "tunnelLabel": "Túnel {{number}}",
+        "tunnelModeDynamicDesc": "Crea un proxy SOCKS5 en un port local per a la retransmissió dinàmica de ports.",
+        "tunnelModeLocalDesc": "Retransmet un port local a un port del servidor remot (o un amfitrió accessible des d'ell).",
+        "tunnelModeRemoteDesc": "Retransmet un port del servidor remot de nou a un port local del teu ordinador.",
+        "tunnelRequirementsText": "El servidor SSH necessita AllowTcpForwarding yes a /etc/ssh/sshd_config. Els túnels remots que escolten en una adreça diferent de localhost també necessiten GatewayPorts yes.",
+        "tunnelType": "Tipus de túnel",
+        "bindHost": "Amfitrió d'enllaç",
+        "docsLink": "Visualitza la documentació",
+        "hostNotFound": "Amfitrió no trobat",
+        "loadingHost": "Carregant amfitrió...",
+        "tunnelsMoved": "Afegeix i edita els túnels d'aquest amfitrió a la pestanya Túnels.",
+        "enableTunneling": "Habilita el túnel",
+        "enableTunnelingDesc": "Habilita la funcionalitat de túnel SSH per a aquest amfitrió",
+        "tunnelSettings": "Configuració del túnel"
+      },
+      "nav": {
+        "portForwarding": "Retransmissió",
+        "tunnels": "Túnels"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (escolta localment)",
+        "localTargetHost": "127.0.0.1 (objectiu en aquest ordinador)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (escolta al punt final)",
+        "remoteTargetHost": "127.0.0.1 (objectiu des del punt final)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (escolta SOCKS)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} túnel de client local configurat en aquest escriptori.",
+        "c2sCurrentLocalConfig_many": "{{count}} túnels de client local configurats en aquest escriptori.",
+        "c2sCurrentLocalConfig_other": "{{count}} túnels de client local configurats en aquest escriptori.",
+        "c2sLoadPreset": "Carrega",
+        "c2sNoPresetSelected": "No s'ha seleccionat cap preset",
+        "c2sNoPresets": "No hi ha presets desats",
+        "c2sPresetDeleted": "Preset de túnel de client eliminat",
+        "c2sPresetLoadError": "No s'han pogut carregar els presets de túnel de client",
+        "c2sPresetLoaded": "Preset de túnel de client carregat localment",
+        "c2sPresetName": "Nom del preset",
+        "c2sPresetNamePlaceholder": "Nom del preset del client",
+        "c2sPresetRenamed": "Preset de túnel de client reanomenat",
+        "c2sPresetSaved": "Preset de túnel de client desat",
+        "c2sPresetSyncNote": "Els presets són instantànies explícites; carregar-ne un substitueix la llista local de túnels de client d'aquest client d'escriptori.",
+        "c2sPresetToLoad": "Preset a carregar",
+        "c2sTunnelPresets": "Presets de túnel de client",
+        "c2sTunnelPresetsUnavailable": "Els presets de túnel de client només estan disponibles al client d'escriptori.",
+        "c2sPresetRenameError": "No s'ha pogut reanomenar el preset",
+        "c2sPresetDeleteError": "No s'ha pogut eliminar el preset",
+        "c2sPresetDeleteConfirm": "Vols eliminar el preset {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Tots",
+        "filterStopped": "Aturats",
+        "shownCount": "{{shown}} de {{total}}",
+        "attempt": "Intent {{current}} de {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} via {{endpoint}}",
+        "autoNameClientLocal": "Local {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → local {{localPort}}",
+        "autoStart": "Inici automàtic",
+        "cancel": "Cancel·la",
+        "canceling": "Cancel·lant...",
+        "clientAutoStartDesc": "S'inicia quan s'obre aquest client d'escriptori i es manté connectat.",
+        "clientManualStartDesc": "Utilitza Inici i Atura d'aquesta fila. Termix no l'obrirà automàticament.",
+        "clientRemoteServerNote": "La retransmissió remota pot requerir AllowTcpForwarding i GatewayPorts al servidor SSH de l'extrem. El port remot es tanca quan aquest escriptori es desconnecta.",
+        "clientTunnelStarted": "Túnel del client iniciat",
+        "clientTunnelStopped": "Túnel del client aturat",
+        "tunnelStarted": "Túnel iniciat",
+        "tunnelStopped": "Túnel aturat",
+        "clientTunnels": "Túnels del client",
+        "connected": "Connectat",
+        "connecting": "Connectant...",
+        "createFirstTunnelMessage": "Encara no has creat cap túnel SSH. Configura les connexions de túnel al Gestor d'Hosts per començar.",
+        "currentHostPort": "Port actual de l'host",
+        "destination": "Destí",
+        "destinationAddress": "Adreça de destí",
+        "destinationPort": "Port de destí",
+        "disconnected": "Desconnectat",
+        "duplicateAutoStartBind": "Només un túnel de client d'inici automàtic pot utilitzar {{bind}}.",
+        "endpointPort": "Port de l'extrem",
+        "endpointSshHost": "Host SSH de l'extrem",
+        "endpointSshHostPlaceholder": "Selecciona un host configurat",
+        "endpointSshHostRequired": "Selecciona un host SSH d'extrem per a cada túnel de client.",
+        "error": "Error",
+        "forwardDescriptionClientDynamic": "SOCKS al port local {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Local {{sourcePort}} → remot {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Remot {{sourcePort}} → local {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS a l'host actual {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Host actual {{sourcePort}} → extrem {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Extrem {{endpointPort}} → host actual {{sourcePort}}.",
+        "host": "Host",
+        "intermediateHost": "Host intermediari",
+        "invalidBindIp": "L'IP local ha de ser una adreça IPv4 vàlida.",
+        "invalidEndpointPort": "El port de l'extrem ha de ser entre 1 i 65535.",
+        "invalidLocalPort": "El port local ha de ser entre 1 i 65535.",
+        "invalidLocalTargetIp": "L'IP local d'objectiu ha de ser una adreça IPv4 vàlida.",
+        "invalidLocalTargetPort": "El port local d'objectiu ha de ser entre 1 i 65535.",
+        "invalidRemoteAddress": "L'adreça remota és obligatòria.",
+        "invalidRemotePort": "El port remot ha de ser entre 1 i 65535.",
+        "lastError": "Últim error",
+        "lastStarted": "Última iniciació",
+        "lastTested": "Última prova",
+        "localAddress": "Adreça local",
+        "localPort": "Port local",
+        "localSaveError": "No s'han pogut desar els túnels de client locals",
+        "localSaved": "Túnels de client desats",
+        "manualControlError": "No s'ha pogut actualitzar l'estat del túnel.",
+        "maxRetries": "Reintents màxims",
+        "mode": "Mode",
+        "nextRetryIn": "Pròxim intent en {{seconds}} segons",
+        "noClientTunnels": "No hi ha túnels de client configurats en aquest escriptori.",
+        "noSshTunnels": "Sense túnels SSH",
+        "port": "Port",
+        "remoteBindAddress": "Adreça d'enllaç remot",
+        "remoteHost": "Amfitrió remot",
+        "remotePort": "Port remot",
+        "retryInterval": "Interval de reintent (segons)",
+        "route": "Ruta:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS via {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} via {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} a {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Prova",
+        "tunnelName": "Nom del túnel",
+        "tunnelTestFailed": "Ha fallat la prova del túnel",
+        "tunnelTestSucceeded": "La prova del túnel ha tingut èxit",
+        "type": "Tipus de túnel",
+        "typeDynamic": "Dinàmic (-D)",
+        "typeLocal": "Local (-L)",
+        "typeRemote": "Remot (-R)",
+        "working": "Funcionant...",
+        "activeCount": "{{connected}}/{{total}} actius",
+        "listensOn": "Vinculat a localhost:{{port}}",
+        "socksProxy": "Proxy SOCKS5",
+        "waiting": "Esperant",
+        "remoteSessionExpired": "La sessió de sincronització remota ha caducat. Torna a connectar la sincronització remota i torna-ho a provar.",
+        "activeTunnels": "Túnel actius",
+        "start": "Inicia",
+        "stop": "Atura",
+        "authTitle": "Autenticació del túnel",
+        "authRetry": "El codi anterior no s'ha acceptat. Introdueix un codi nou.",
+        "authAnswer": "Resposta d'autenticació",
+        "authContinue": "Continua",
+        "search": "Cerca túnels",
+        "noMatches": "Cap túnel coincideix amb la teva cerca",
+        "sshTunnels": "Túnels SSH",
+        "edit": "Edita",
+        "editTitle": "Edita el túnel a {{name}}",
+        "saved": "Túnels desats",
+        "saveFailed": "No s'han pogut desar els túnels",
+        "addToHost": "Afegeix un túnel a l'amfitrió",
+        "addTitle": "Nou túnel a {{name}}",
+        "deleteTitle": "Vols suprimir aquest túnel?",
+        "deleteHint": "S'aturarà i s'eliminarà de l'amfitrió.",
+        "addTunnel": "Afegeix un túnel",
+        "listPort": "Port",
+        "listMode": "Mode",
+        "listHost": "Amfitrió",
+        "listDestination": "Destí",
+        "listStatus": "Estat",
+        "pickHost": "Tria un amfitrió"
+      },
+      "permissions": {
+        "use": {
+          "title": "Utilitza túnels",
+          "description": "Inicia, atura i supervisa túnels SSH, i desa configuracions predeterminades de túnel del client."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Activa els túnels",
+            "description": "Configura túnels SSH a través d'aquest amfitrió."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "Servidor X per a programes X11",
+            "description": "On s'obren les finestres dels programes iniciats des d'aplicacions X11, com ara localhost:0. El servidor Termix s'hi connecta, així que això és principalment per a l'aplicació d'escriptori amb VcXsrv, XQuartz o Xwayland en aquest ordinador. Deixa-ho buit per desactivar les aplicacions X11.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Suprimeix"
+      },
+      "plugin": {
+        "name": "Túneles",
+        "description": "Encaminament de ports SSH que es reconnecta automàticament, a més de túnels de client des de l'aplicació d'escriptori."
+      },
+      "operations": {
+        "list": {
+          "title": "Llista els túnels"
+        },
+        "down": {
+          "title": "Túnels aturats"
+        },
+        "connect": {
+          "title": "Connecta un túnel"
+        },
+        "disconnect": {
+          "title": "Desconnecta un túnel"
+        },
+        "name": "Túnel",
+        "tunnel": {
+          "title": "Túnels",
+          "reason": "Últim error"
+        },
+        "events": {
+          "down": "El túnel s'ha aturat",
+          "up": "El túnel ha tornat a estar actiu"
+        }
+      },
+      "hostTile": {
+        "title": "Túnels",
+        "empty": "No hi ha túnels desats en aquest amfitrió."
+      },
+      "x11": {
+        "title": "Aplicacions X11",
+        "loading": "S'està carregant...",
+        "loadFailed": "No s'han pogut carregar els programes X11.",
+        "startFailed": "No s'ha pogut iniciar el programa.",
+        "stopFailed": "No s'ha pogut aturar el programa.",
+        "notConfigured": "No s'ha configurat cap servidor X",
+        "notConfiguredHint": "Un administrador configura el servidor X per a programes X11 a Configuració, Tunnels, com ara localhost:0 amb VcXsrv o XQuartz executant-se al costat de l'aplicació d'escriptori.",
+        "host": "Amfitrió",
+        "pickHost": "Tria un amfitrió",
+        "commandPlaceholder": "Un programa, com xclock o virt-manager",
+        "start": "Inicia",
+        "stop": "Atura",
+        "remove": "Elimina",
+        "hint": "El programa s'executa a l'amfitrió a través d'SSH amb reenviament X11, i les seves finestres s'obren al vostre servidor X. Tancar l'última finestra el finalitza.",
+        "empty": "Encara no s'ha iniciat cap programa",
+        "programs": "Programes",
+        "running": "S'està executant",
+        "exited": "S'ha sortit ({{code}})"
+      }
     }
   }
 }

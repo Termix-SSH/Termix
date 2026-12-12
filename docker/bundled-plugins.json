@@ -453,17 +453,6 @@
       "tier": "full"
     },
     {
-      "id": "tunnels",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Tunnels/releases/download/v1.5.1/tunnels-1.5.1.tmxplug",
-      "sha256": "60a3f99c219f86bbacf22552c4c10197ca63fd466eead40766df01cade011445",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
-    },
-    {
       "id": "ups-manager",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-UPS-Manager/releases/download/v1.0.1/ups-manager-1.0.1.tmxplug",

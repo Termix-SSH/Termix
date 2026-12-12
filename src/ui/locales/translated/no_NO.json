@@ -5084,6 +5084,263 @@
         "copied": "Kopiert",
         "maxItems": "Snutter som skal vises"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Legg til tunnel",
+        "autoStartDesc": "Koble automatisk til denne tunnelen når verten lastes",
+        "autoStartLabel": "Autostart",
+        "connectBtn": "Koble til",
+        "disconnectBtn": "Koble fra",
+        "endpointHost": "Endepunktvert",
+        "endpointHostPlaceholder": "Samme vert, SSH-vert eller tilgjengelig vert/IP",
+        "endpointPort": "Endepunktport",
+        "failedToConnectTunnel": "Kunne ikke koble til",
+        "failedToDisconnectTunnel": "Kunne ikke koble fra",
+        "maxRetries": "Maks antall forsøk",
+        "noTunnelsConfigured": "Ingen tunneler er konfigurert.",
+        "retryIntervalS": "Gjenforsøksintervall (s)",
+        "serverTunnelsSection": "Servertunneler",
+        "sourcePort": "Kildeport",
+        "tabTunnels": "Tunneler",
+        "tunnelConnecting": "Tunnel kobler til...",
+        "tunnelDisconnected": "Tunnel koblet fra",
+        "tunnelLabel": "Tunnel {{number}}",
+        "tunnelModeDynamicDesc": "Opprett en SOCKS5-proxy på en lokal port for dynamisk portviderekobling.",
+        "tunnelModeLocalDesc": "Videresend en lokal port til en port på den fjerde serveren (eller en vert som er tilgjengelig fra den).",
+        "tunnelModeRemoteDesc": "Videresend en port på den fjerde serveren tilbake til en lokal port på maskinen din.",
+        "tunnelRequirementsText": "SSH-serveren må ha AllowTcpForwarding yes i /etc/ssh/sshd_config. Fjerntunneler som lytter på en annen adresse enn localhost må også ha GatewayPorts yes.",
+        "tunnelType": "Tunneltype",
+        "bindHost": "Bindingsvert",
+        "docsLink": "Vis dokumentasjon",
+        "hostNotFound": "Verten ble ikke funnet",
+        "loadingHost": "Laster vert...",
+        "tunnelsMoved": "Legg til og rediger tunneler for denne verten i fanen Tunneler.",
+        "enableTunneling": "Aktiver tunneling",
+        "enableTunnelingDesc": "Aktiver SSH-tunnelfunksjonalitet for denne verten",
+        "tunnelSettings": "Tunnelinnstillinger"
+      },
+      "nav": {
+        "portForwarding": "Videresending",
+        "tunnels": "Tunneler"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (lytt lokalt)",
+        "localTargetHost": "127.0.0.1 (mål på denne datamaskinen)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (lytt på endepunkt)",
+        "remoteTargetHost": "127.0.0.1 (mål fra endepunkt)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS-lytter)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} lokal klienttunnel konfigurert på denne skrivebordet.",
+        "c2sCurrentLocalConfig_other": "{{count}} lokale klienttunneler konfigurert på dette skrivebordet.",
+        "c2sLoadPreset": "Last inn",
+        "c2sNoPresetSelected": "Ingen forhåndsinnstilling valgt",
+        "c2sNoPresets": "Ingen forhåndsinnstillinger lagret",
+        "c2sPresetDeleted": "Forhåndsinnstilling for klienttunnel slettet",
+        "c2sPresetLoadError": "Kunne ikke laste inn forhåndsinnstillinger for klienttunneler",
+        "c2sPresetLoaded": "Forhåndsinnstilling for klienttunnel lastet inn lokalt",
+        "c2sPresetName": "Navn på forhåndsinnstilling",
+        "c2sPresetNamePlaceholder": "Navn på klientforhåndsinnstilling",
+        "c2sPresetRenamed": "Forhåndsinnstilling for klienttunnel omdøpt",
+        "c2sPresetSaved": "Forhåndsinnstilling for klienttunnel lagret",
+        "c2sPresetSyncNote": "Forhåndsinnstillinger er eksplisitte øyeblikksbilder; å laste inn en erstatter den lokale listen over klienttunneler for denne skrivebordsklienten.",
+        "c2sPresetToLoad": "Forhåndsinnstilling som skal lastes inn",
+        "c2sTunnelPresets": "Forhåndsinnstillinger for klienttunneler",
+        "c2sTunnelPresetsUnavailable": "Forhåndsinnstillinger for klienttunneler er kun tilgjengelig i skrivebordsklienten.",
+        "c2sPresetRenameError": "Kunne ikke omdøpe forhåndsinnstillingen",
+        "c2sPresetDeleteError": "Kunne ikke slette forhåndsinnstillingen",
+        "c2sPresetDeleteConfirm": "Vil du slette forhåndsinnstillingen {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Alle",
+        "filterStopped": "Stoppet",
+        "shownCount": "{{shown}} av {{total}}",
+        "attempt": "Forsøk {{current}} av {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} via {{endpoint}}",
+        "autoNameClientLocal": "Lokal {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → lokal {{localPort}}",
+        "autoStart": "Automatisk start",
+        "cancel": "Avbryt",
+        "canceling": "Avbryter...",
+        "clientAutoStartDesc": "Startes når denne skrivebordsklienten åpnes og forblir tilkoblet.",
+        "clientManualStartDesc": "Bruk Start og Stopp i denne raden. Termix åpner den ikke automatisk.",
+        "clientRemoteServerNote": "Fjernvidereføring kan kreve AllowTcpForwarding og GatewayPorts på endepunktets SSH-tjener. Den fjerne porten lukkes når denne skrivebordsklienten kobles fra.",
+        "clientTunnelStarted": "Klienttunnel startet",
+        "clientTunnelStopped": "Klienttunnel stoppet",
+        "tunnelStarted": "Tunnelen startet",
+        "tunnelStopped": "Tunnelen stoppet",
+        "clientTunnels": "Klienttunneler",
+        "connected": "Tilkoblet",
+        "connecting": "Kobler til...",
+        "createFirstTunnelMessage": "Du har ikke opprettet noen SSH-tunneler ennå. Konfigurer tunneltilkoblinger i vertshåndtereren for å komme i gang.",
+        "currentHostPort": "Nåværende vertsport",
+        "destination": "Destinasjon",
+        "destinationAddress": "Destinasjonsadresse",
+        "destinationPort": "Destinasjonsport",
+        "disconnected": "Frakoblet",
+        "duplicateAutoStartBind": "Kun én klienttunnel med automatisk start kan bruke {{bind}}.",
+        "endpointPort": "Endepunktport",
+        "endpointSshHost": "Endepunkt SSH-vert",
+        "endpointSshHostPlaceholder": "Velg en konfigurert vert",
+        "endpointSshHostRequired": "Velg en endepunkt SSH-vert for hver klienttunnel.",
+        "error": "Feil",
+        "forwardDescriptionClientDynamic": "SOCKS på lokal port {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Lokal {{sourcePort}} → fjern {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Fjern {{sourcePort}} → lokal {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS på nåværende vert {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Nåværende vert {{sourcePort}} → endepunkt {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Endepunkt {{endpointPort}} → nåværende vert {{sourcePort}}.",
+        "host": "Vert",
+        "intermediateHost": "Mellomvert",
+        "invalidBindIp": "Lokal IP må være en gyldig IPv4-adresse.",
+        "invalidEndpointPort": "Endepunktport må være mellom 1 og 65535.",
+        "invalidLocalPort": "Lokal port må være mellom 1 og 65535.",
+        "invalidLocalTargetIp": "Lokal mål-IP må være en gyldig IPv4-adresse.",
+        "invalidLocalTargetPort": "Lokal målport må være mellom 1 og 65535.",
+        "invalidRemoteAddress": "Fjernadresse er påkrevd.",
+        "invalidRemotePort": "Fjernport må være mellom 1 og 65535.",
+        "lastError": "Siste feil",
+        "lastStarted": "Sist startet",
+        "lastTested": "Sist testet",
+        "localAddress": "Lokal adresse",
+        "localPort": "Lokal port",
+        "localSaveError": "Kunne ikke lagre lokale klienttunneler",
+        "localSaved": "Klienttunneler lagret",
+        "manualControlError": "Kunne ikke oppdatere tunneltilstand.",
+        "maxRetries": "Maks antall forsøk",
+        "mode": "Modus",
+        "nextRetryIn": "Neste forsøk om {{seconds}} sekunder",
+        "noClientTunnels": "Ingen klienttunneler er konfigurert på denne skrivebordsklienten.",
+        "noSshTunnels": "Ingen SSH-tunneler",
+        "port": "Port",
+        "remoteBindAddress": "Fjernbindingsadresse",
+        "remoteHost": "Fjern vert",
+        "remotePort": "Fjern port",
+        "retryInterval": "Gjentaksintervall (sekunder)",
+        "route": "Rute:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS via {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} via {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} på {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Test",
+        "tunnelName": "Tunnelnavn",
+        "tunnelTestFailed": "Tunneltesten mislyktes",
+        "tunnelTestSucceeded": "Tunneltesten var vellykket",
+        "type": "Tunneltype",
+        "typeDynamic": "Dynamisk (-D)",
+        "typeLocal": "Lokal (-L)",
+        "typeRemote": "Fjern (-R)",
+        "working": "Arbeider...",
+        "activeCount": "{{connected}}/{{total}} aktive",
+        "listensOn": "Bundet til localhost:{{port}}",
+        "socksProxy": "SOCKS5-proxy",
+        "waiting": "Venter",
+        "remoteSessionExpired": "Remote Sync-økten har utløpt. Koble til Remote Sync på nytt og prøv igjen.",
+        "activeTunnels": "Aktive tunneler",
+        "start": "Start",
+        "stop": "Stopp",
+        "authTitle": "Tunnelautentisering",
+        "authRetry": "Den forrige koden ble ikke akseptert. Skriv inn en ny kode.",
+        "authAnswer": "Autentiseringsrespons",
+        "authContinue": "Fortsett",
+        "search": "Søk i tunneler",
+        "noMatches": "Ingen tunneler matcher søket ditt",
+        "sshTunnels": "SSH-tunneler",
+        "edit": "Rediger",
+        "editTitle": "Rediger tunnel på {{name}}",
+        "saved": "Tunneler lagret",
+        "saveFailed": "Kunne ikke lagre tunneler",
+        "addToHost": "Legg til tunnel på vert",
+        "addTitle": "Ny tunnel på {{name}}",
+        "deleteTitle": "Slett denne tunnelen?",
+        "deleteHint": "Den stoppes og fjernes fra verten.",
+        "addTunnel": "Legg til tunnel",
+        "listPort": "Port",
+        "listMode": "Modus",
+        "listHost": "Vert",
+        "listDestination": "Destinasjon",
+        "listStatus": "Status",
+        "pickHost": "Velg en vert"
+      },
+      "permissions": {
+        "use": {
+          "title": "Bruk tunneler",
+          "description": "Start, stopp og overvåk SSH-tunneler, og lagre forhåndsinnstillinger for klienttunneler."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Aktiver tunneler",
+            "description": "Sett opp SSH-tunneler gjennom denne verten."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X-server for X11-programmer",
+            "description": "Hvor vinduer for programmer startet fra X11-apps vises, som localhost:0. Termix-serveren kobler til den, så dette er hovedsakelig for skrivebordsappen med VcXsrv, XQuartz eller Xwayland på denne datamaskinen. La stå tomt for å slå av X11-apps.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Slett"
+      },
+      "plugin": {
+        "name": "Tunneler",
+        "description": "SSH-portviderekobling som kobler til på nytt automatisk, samt klienttunneler fra skrivebordsappen."
+      },
+      "operations": {
+        "list": {
+          "title": "Liste over tunneler"
+        },
+        "down": {
+          "title": "Tunneler nede"
+        },
+        "connect": {
+          "title": "Koble til en tunnel"
+        },
+        "disconnect": {
+          "title": "Koble fra en tunnel"
+        },
+        "name": "Tunnel",
+        "tunnel": {
+          "title": "Tunneler",
+          "reason": "Siste feil"
+        },
+        "events": {
+          "down": "Tunnelen gikk ned",
+          "up": "Tunnelen er tilbake"
+        }
+      },
+      "hostTile": {
+        "title": "Tunneler",
+        "empty": "Ingen lagrede tunneler på denne verten."
+      },
+      "x11": {
+        "title": "X11-apps",
+        "loading": "Laster inn...",
+        "loadFailed": "Kunne ikke laste inn X11-programmer.",
+        "startFailed": "Kunne ikke starte programmet.",
+        "stopFailed": "Kunne ikke stoppe programmet.",
+        "notConfigured": "Ingen X-server er angitt",
+        "notConfiguredHint": "En administrator angir X-serveren for X11-programmer i Innstillinger, Tuneller, som localhost:0 med VcXsrv eller XQuartz som kjører ved siden av skrivebordsappen.",
+        "host": "Vert",
+        "pickHost": "Velg en vert",
+        "commandPlaceholder": "Et program, som xclock eller virt-manager",
+        "start": "Start",
+        "stop": "Stopp",
+        "remove": "Fjern",
+        "hint": "Programmet kjører på verten over SSH med X11-videresending, og vinduene åpnes på X-serveren din. Å lukke det siste vinduet avslutter det.",
+        "empty": "Ingen programmer startet ennå",
+        "programs": "Programmer",
+        "running": "Kjører",
+        "exited": "Avsluttet ({{code}})"
+      }
     }
   }
 }

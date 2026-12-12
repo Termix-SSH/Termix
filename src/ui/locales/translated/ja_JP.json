@@ -4972,6 +4972,262 @@
         "copied": "コピーしました",
         "maxItems": "表示するスニペット数"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "トンネルを追加",
+        "autoStartDesc": "ホストの読み込み時にこのトンネルを自動的に接続します",
+        "autoStartLabel": "自動起動",
+        "connectBtn": "接続",
+        "disconnectBtn": "切断",
+        "endpointHost": "エンドポイントホスト",
+        "endpointHostPlaceholder": "同じホスト、SSHホスト、または到達可能なホスト/IP",
+        "endpointPort": "エンドポイントポート",
+        "failedToConnectTunnel": "接続に失敗しました",
+        "failedToDisconnectTunnel": "切断に失敗しました",
+        "maxRetries": "最大リトライ回数",
+        "noTunnelsConfigured": "トンネルが設定されていません。",
+        "retryIntervalS": "リトライ間隔（秒）",
+        "serverTunnelsSection": "サーバートンネル",
+        "sourcePort": "ソースポート",
+        "tabTunnels": "トンネル",
+        "tunnelConnecting": "トンネル接続中...",
+        "tunnelDisconnected": "トンネルが切断されました",
+        "tunnelLabel": "トンネル {{number}}",
+        "tunnelModeDynamicDesc": "ローカルポートにSOCKS5プロキシを作成し、動的ポートフォワーディングを行います。",
+        "tunnelModeLocalDesc": "ローカルポートをリモートサーバー（またはそこから到達可能なホスト）のポートにフォワードします。",
+        "tunnelModeRemoteDesc": "リモートサーバーのポートを、あなたのマシンのローカルポートにフォワードします。",
+        "tunnelRequirementsText": "SSHサーバーの /etc/ssh/sshd_config で AllowTcpForwarding yes が必要です。localhost 以外のアドレスでリッスンするリモートトンネルには、GatewayPorts yes も必要です。",
+        "tunnelType": "トンネルタイプ",
+        "bindHost": "バインドホスト",
+        "docsLink": "ドキュメントを表示",
+        "hostNotFound": "ホストが見つかりません",
+        "loadingHost": "ホストを読み込み中...",
+        "tunnelsMoved": "トンネルタブで、このホストのトンネルを追加・編集します。",
+        "enableTunneling": "トンネリングを有効化",
+        "enableTunnelingDesc": "このホストでSSHトンネル機能を有効にします",
+        "tunnelSettings": "トンネル設定"
+      },
+      "nav": {
+        "portForwarding": "フォワーディング",
+        "tunnels": "トンネル"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1（ローカルでリッスン）",
+        "localTargetHost": "127.0.0.1（このコンピュータ上のターゲット）",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1（エンドポイントでリッスン）",
+        "remoteTargetHost": "127.0.0.1（エンドポイントからのターゲット）",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1（SOCKS リスナー）"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_other": "このデスクトップに {{count}} 個のローカルクライアントトンネルが設定されています。",
+        "c2sLoadPreset": "読み込み",
+        "c2sNoPresetSelected": "プリセットが選択されていません",
+        "c2sNoPresets": "保存されたプリセットはありません",
+        "c2sPresetDeleted": "クライアントトンネルのプリセットが削除されました",
+        "c2sPresetLoadError": "クライアントトンネルのプリセットの読み込みに失敗しました",
+        "c2sPresetLoaded": "クライアントトンネルのプリセットがローカルに読み込まれました",
+        "c2sPresetName": "プリセット名",
+        "c2sPresetNamePlaceholder": "クライアントプリセット名",
+        "c2sPresetRenamed": "クライアントトンネルのプリセットの名前が変更されました",
+        "c2sPresetSaved": "クライアントトンネルのプリセットが保存されました",
+        "c2sPresetSyncNote": "プリセットは明示的なスナップショットです。読み込むと、このデスクトップクライアントのローカルクライアントトンネルリストが置き換えられます。",
+        "c2sPresetToLoad": "読み込むプリセット",
+        "c2sTunnelPresets": "クライアントトンネルのプリセット",
+        "c2sTunnelPresetsUnavailable": "クライアントトンネルのプリセットはデスクトップクライアントでのみ利用可能です。",
+        "c2sPresetRenameError": "プリセットの名前変更に失敗しました",
+        "c2sPresetDeleteError": "プリセットの削除に失敗しました",
+        "c2sPresetDeleteConfirm": "プリセット {{name}} を削除しますか？"
+      },
+      "tunnels": {
+        "filterAll": "すべて",
+        "filterStopped": "停止中",
+        "shownCount": "{{total}} 件中 {{shown}} 件",
+        "attempt": "試行 {{current}} / {{max}}",
+        "autoNameClientDynamic": "{{endpoint}} 経由の SOCKS {{localPort}}",
+        "autoNameClientLocal": "ローカル {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → ローカル {{localPort}}",
+        "autoStart": "自動起動",
+        "cancel": "キャンセル",
+        "canceling": "キャンセル中...",
+        "clientAutoStartDesc": "このデスクトップクライアントの起動時に開始し、接続を維持します。",
+        "clientManualStartDesc": "この行の「開始」と「停止」を使用してください。Termix は自動的に起動しません。",
+        "clientRemoteServerNote": "リモートフォワーディングには、エンドポイントの SSH サーバーで AllowTcpForwarding と GatewayPorts を有効にする必要がある場合があります。このデスクトップが切断されると、リモートポートは閉じられます。",
+        "clientTunnelStarted": "クライアントトンネルが開始されました",
+        "clientTunnelStopped": "クライアントトンネルが停止しました",
+        "tunnelStarted": "トンネルが開始されました",
+        "tunnelStopped": "トンネルが停止しました",
+        "clientTunnels": "クライアントトンネル",
+        "connected": "接続済み",
+        "connecting": "接続中...",
+        "createFirstTunnelMessage": "SSH トンネルがまだ作成されていません。ホストマネージャーでトンネル接続を設定して開始してください。",
+        "currentHostPort": "現在のホストポート",
+        "destination": "宛先",
+        "destinationAddress": "宛先アドレス",
+        "destinationPort": "宛先ポート",
+        "disconnected": "切断済み",
+        "duplicateAutoStartBind": "自動起動するクライアントトンネルは {{bind}} を1つしか使用できません。",
+        "endpointPort": "エンドポイントポート",
+        "endpointSshHost": "エンドポイント SSH ホスト",
+        "endpointSshHostPlaceholder": "設定済みのホストを選択",
+        "endpointSshHostRequired": "各クライアントトンネルにエンドポイント SSH ホストを選択してください。",
+        "error": "エラー",
+        "forwardDescriptionClientDynamic": "ローカルポート {{sourcePort}} での SOCKS。",
+        "forwardDescriptionClientLocal": "ローカル {{sourcePort}} → リモート {{endpointPort}}。",
+        "forwardDescriptionClientRemote": "リモート {{sourcePort}} → ローカル {{endpointPort}}。",
+        "forwardDescriptionServerDynamic": "現在のホスト {{sourcePort}} での SOCKS。",
+        "forwardDescriptionServerLocal": "現在のホスト {{sourcePort}} → エンドポイント {{endpointPort}}。",
+        "forwardDescriptionServerRemote": "エンドポイント {{endpointPort}} → 現在のホスト {{sourcePort}}。",
+        "host": "ホスト",
+        "intermediateHost": "中間ホスト",
+        "invalidBindIp": "ローカル IP は有効な IPv4 アドレスである必要があります。",
+        "invalidEndpointPort": "エンドポイントポートは 1 から 65535 の範囲である必要があります。",
+        "invalidLocalPort": "ローカルポートは 1 から 65535 の範囲である必要があります。",
+        "invalidLocalTargetIp": "ローカルターゲット IP は有効な IPv4 アドレスである必要があります。",
+        "invalidLocalTargetPort": "ローカルターゲットポートは 1 から 65535 の範囲である必要があります。",
+        "invalidRemoteAddress": "リモートアドレスは必須です。",
+        "invalidRemotePort": "リモートポートは 1 から 65535 の範囲である必要があります。",
+        "lastError": "直近のエラー",
+        "lastStarted": "最終起動時刻",
+        "lastTested": "最終テスト時刻",
+        "localAddress": "ローカルアドレス",
+        "localPort": "ローカルポート",
+        "localSaveError": "ローカルクライアントトンネルの保存に失敗しました",
+        "localSaved": "クライアントトンネルが保存されました",
+        "manualControlError": "トンネルの状態の更新に失敗しました。",
+        "maxRetries": "最大再試行回数",
+        "mode": "モード",
+        "nextRetryIn": "{{seconds}} 秒後に再試行",
+        "noClientTunnels": "このデスクトップにはクライアントトンネルが設定されていません。",
+        "noSshTunnels": "SSH トンネルなし",
+        "port": "ポート",
+        "remoteBindAddress": "リモートバインドアドレス",
+        "remoteHost": "リモートホスト",
+        "remotePort": "リモートポート",
+        "retryInterval": "再試行間隔（秒）",
+        "route": "ルート:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → {{endpoint}}経由でSOCKS",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{endpoint}}経由で{{remoteHost}}:{{remotePort}}",
+        "summaryClientRemote": "{{endpoint}}上の{{remoteHost}}:{{remotePort}} → {{localHost}}:{{localPort}}",
+        "test": "テスト",
+        "tunnelName": "トンネル名",
+        "tunnelTestFailed": "トンネルテストに失敗しました",
+        "tunnelTestSucceeded": "トンネルテストに成功しました",
+        "type": "トンネルタイプ",
+        "typeDynamic": "ダイナミック (-D)",
+        "typeLocal": "ローカル (-L)",
+        "typeRemote": "リモート (-R)",
+        "working": "処理中...",
+        "activeCount": "{{connected}}/{{total}} 有効",
+        "listensOn": "localhost:{{port}}にバインド",
+        "socksProxy": "SOCKS5プロキシ",
+        "waiting": "待機中",
+        "remoteSessionExpired": "リモート同期セッションの有効期限が切れました。リモート同期を再接続して、もう一度お試しください。",
+        "activeTunnels": "アクティブなトンネル",
+        "start": "開始",
+        "stop": "停止",
+        "authTitle": "トンネル認証",
+        "authRetry": "前のコードは受け入れられませんでした。新しいコードを入力してください。",
+        "authAnswer": "認証レスポンス",
+        "authContinue": "続行",
+        "search": "トンネルを検索",
+        "noMatches": "検索条件に一致するトンネルがありません",
+        "sshTunnels": "SSH トンネル",
+        "edit": "編集",
+        "editTitle": "{{name}} 上のトンネルを編集",
+        "saved": "トンネルが保存されました",
+        "saveFailed": "トンネルを保存できませんでした",
+        "addToHost": "ホストにトンネルを追加",
+        "addTitle": "{{name}} 上の新しいトンネル",
+        "deleteTitle": "このトンネルを削除しますか？",
+        "deleteHint": "トンネルは停止し、ホストから削除されます。",
+        "addTunnel": "トンネルを追加",
+        "listPort": "ポート",
+        "listMode": "モード",
+        "listHost": "ホスト",
+        "listDestination": "宛先",
+        "listStatus": "ステータス",
+        "pickHost": "ホストを選択"
+      },
+      "permissions": {
+        "use": {
+          "title": "トンネルの使用",
+          "description": "SSHトンネルの開始、停止、監視、およびクライアントトンネルプリセットの保存を行います。"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "トンネルを有効化",
+            "description": "このホスト経由でSSHトンネルを設定します。"
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X11 プログラム用の X サーバー",
+            "description": "X11 アプリから起動されたプログラムのウィンドウが表示される場所（例：localhost:0）。Termix サーバーがこれに接続するため、主にこのコンピューターで VcXsrv、XQuartz、または Xwayland を実行しているデスクトップアプリ向けです。X11 アプリを無効にするには空のままにしてください。",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "削除"
+      },
+      "plugin": {
+        "name": "Tunnels",
+        "description": "自動再接続機能付きの SSH ポートフォワーディングと、デスクトップアプリからのクライアントトンネルを提供します。"
+      },
+      "operations": {
+        "list": {
+          "title": "トンネルの一覧"
+        },
+        "down": {
+          "title": "トンネルを停止"
+        },
+        "connect": {
+          "title": "トンネルを接続"
+        },
+        "disconnect": {
+          "title": "トンネルを切断"
+        },
+        "name": "トンネル",
+        "tunnel": {
+          "title": "トンネル",
+          "reason": "直近のエラー"
+        },
+        "events": {
+          "down": "トンネルが切断されました",
+          "up": "トンネルが復旧しました"
+        }
+      },
+      "hostTile": {
+        "title": "トンネル",
+        "empty": "このホストに保存されたトンネルはありません。"
+      },
+      "x11": {
+        "title": "X11 アプリ",
+        "loading": "読み込み中...",
+        "loadFailed": "X11 プログラムを読み込めませんでした。",
+        "startFailed": "プログラムを起動できませんでした。",
+        "stopFailed": "プログラムを停止できませんでした。",
+        "notConfigured": "X サーバーが設定されていません",
+        "notConfiguredHint": "管理者は、設定の「トンネル」で X11 プログラム用の X サーバーを設定します（例：デスクトップアプリと同じコンピューターで VcXsrv や XQuartz を実行している場合の localhost:0）。",
+        "host": "ホスト",
+        "pickHost": "ホストを選択",
+        "commandPlaceholder": "プログラム（例：xclock や virt-manager）",
+        "start": "起動",
+        "stop": "停止",
+        "remove": "削除",
+        "hint": "プログラムは SSH 経由で X11 フォワーディングを使用してホスト上で実行され、そのウィンドウはあなたの X サーバー上に表示されます。最後のウィンドウを閉じるとプログラムが終了します。",
+        "empty": "まだプログラムが起動されていません",
+        "programs": "プログラム",
+        "running": "実行中",
+        "exited": "終了済み（{{code}}）"
+      }
     }
   }
 }

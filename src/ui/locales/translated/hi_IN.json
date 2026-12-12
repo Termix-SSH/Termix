@@ -5084,6 +5084,263 @@
         "copied": "कॉपी किया गया",
         "maxItems": "दिखाने के लिए स्निपेट"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "टनल जोड़ें",
+        "autoStartDesc": "जब होस्ट लोड हो तो इस टनल को स्वचालित रूप से कनेक्ट करें",
+        "autoStartLabel": "स्वचालित प्रारंभ",
+        "connectBtn": "कनेक्ट करें",
+        "disconnectBtn": "डिस्कनेक्ट करें",
+        "endpointHost": "एंडपॉइंट होस्ट",
+        "endpointHostPlaceholder": "समान होस्ट, SSH होस्ट, या पहुँच योग्य होस्ट/IP",
+        "endpointPort": "एंडपॉइंट पोर्ट",
+        "failedToConnectTunnel": "कनेक्ट करने में विफल",
+        "failedToDisconnectTunnel": "डिस्कनेक्ट करने में विफल",
+        "maxRetries": "अधिकतम पुनः प्रयास",
+        "noTunnelsConfigured": "कोई टनल कॉन्फ़िगर नहीं है।",
+        "retryIntervalS": "पुनः प्रयास अंतराल (सेकंड)",
+        "serverTunnelsSection": "सर्वर टनल",
+        "sourcePort": "स्रोत पोर्ट",
+        "tabTunnels": "टनल",
+        "tunnelConnecting": "टनल कनेक्ट हो रही है...",
+        "tunnelDisconnected": "टनल डिस्कनेक्ट हो गई",
+        "tunnelLabel": "टनल {{number}}",
+        "tunnelModeDynamicDesc": "गतिशील पोर्ट फॉरवर्डिंग के लिए स्थानीय पोर्ट पर एक SOCKS5 प्रॉक्सी बनाएं।",
+        "tunnelModeLocalDesc": "स्थानीय पोर्ट को दूरस्थ सर्वर (या उससे पहुँच योग्य होस्ट) पर पोर्ट के लिए फॉरवर्ड करें।",
+        "tunnelModeRemoteDesc": "दूरस्थ सर्वर पर पोर्ट को वापस अपने मशीन पर स्थानीय पोर्ट के लिए फॉरवर्ड करें।",
+        "tunnelRequirementsText": "SSH सर्वर को /etc/ssh/sshd_config में AllowTcpForwarding yes की आवश्यकता होती है। localhost के अलावा किसी अन्य पते पर सुनने वाली दूरस्थ टनल को GatewayPorts yes की भी आवश्यकता होती है।",
+        "tunnelType": "टनल प्रकार",
+        "bindHost": "बाइंड होस्ट",
+        "docsLink": "दस्तावेज़ देखें",
+        "hostNotFound": "होस्ट नहीं मिला",
+        "loadingHost": "होस्ट लोड हो रहा है...",
+        "tunnelsMoved": "Tunnels टैब में इस होस्ट के टनल जोड़ें और संपादित करें।",
+        "enableTunneling": "टनलिंग सक्षम करें",
+        "enableTunnelingDesc": "इस होस्ट के लिए SSH टनल कार्यक्षमता सक्षम करें",
+        "tunnelSettings": "टनल सेटिंग्स"
+      },
+      "nav": {
+        "portForwarding": "फॉरवर्डिंग",
+        "tunnels": "टनल"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (स्थानीय रूप से सुनें)",
+        "localTargetHost": "127.0.0.1 (इस कंप्यूटर पर लक्ष्य)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (एंडपॉइंट पर सुनें)",
+        "remoteTargetHost": "127.0.0.1 (एंडपॉइंट से लक्ष्य)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS लिसनर)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "इस डेस्कटॉप पर {{count}} स्थानीय क्लाइंट टनल कॉन्फ़िगर की गई है।",
+        "c2sCurrentLocalConfig_other": "इस डेस्कटॉप पर {{count}} स्थानीय क्लाइंट टनल कॉन्फ़िगर की गई हैं।",
+        "c2sLoadPreset": "लोड करें",
+        "c2sNoPresetSelected": "कोई प्रीसेट चयनित नहीं",
+        "c2sNoPresets": "कोई प्रीसेट सेव नहीं किया गया",
+        "c2sPresetDeleted": "क्लाइंट टनल प्रीसेट हटा दिया गया",
+        "c2sPresetLoadError": "क्लाइंट टनल प्रीसेट लोड करने में विफल",
+        "c2sPresetLoaded": "क्लाइंट टनल प्रीसेट स्थानीय रूप से लोड किया गया",
+        "c2sPresetName": "प्रीसेट का नाम",
+        "c2sPresetNamePlaceholder": "क्लाइंट प्रीसेट का नाम",
+        "c2sPresetRenamed": "क्लाइंट टनल प्रीसेट का नाम बदल दिया गया",
+        "c2sPresetSaved": "क्लाइंट टनल प्रीसेट सेव किया गया",
+        "c2sPresetSyncNote": "प्रीसेट स्पष्ट स्नैपशॉट हैं; एक लोड करने से इस डेस्कटॉप क्लाइंट की स्थानीय क्लाइंट टनल सूची बदल जाती है।",
+        "c2sPresetToLoad": "लोड करने के लिए प्रीसेट",
+        "c2sTunnelPresets": "क्लाइंट टनल प्रीसेट",
+        "c2sTunnelPresetsUnavailable": "क्लाइंट टनल प्रीसेट केवल डेस्कटॉप क्लाइंट में उपलब्ध हैं।",
+        "c2sPresetRenameError": "प्रीसेट का नाम बदलने में विफल",
+        "c2sPresetDeleteError": "प्रीसेट हटाने में विफल",
+        "c2sPresetDeleteConfirm": "क्या प्रीसेट {{name}} को हटाना है?"
+      },
+      "tunnels": {
+        "filterAll": "सभी",
+        "filterStopped": "रोके गए",
+        "shownCount": "{{total}} में से {{shown}}",
+        "attempt": "{{max}} में से प्रयास {{current}}",
+        "autoNameClientDynamic": "{{endpoint}} के माध्यम से SOCKS {{localPort}}",
+        "autoNameClientLocal": "स्थानीय {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → स्थानीय {{localPort}}",
+        "autoStart": "स्वचालित प्रारंभ",
+        "cancel": "रद्द करें",
+        "canceling": "रद्द किया जा रहा है...",
+        "clientAutoStartDesc": "जब यह डेस्कटॉप क्लाइंट खुलता है तो शुरू होता है और जुड़ा रहता है।",
+        "clientManualStartDesc": "इस पंक्ति से प्रारंभ और रोकें का उपयोग करें। Termix इसे स्वचालित रूप से नहीं खोलेगा।",
+        "clientRemoteServerNote": "रिमोट फॉरवर्डिंग के लिए एंडपॉइंट SSH सर्वर पर AllowTcpForwarding और GatewayPorts की आवश्यकता हो सकती है। जब यह डेस्कटॉप डिस्कनेक्ट होता है तो रिमोट पोर्ट बंद हो जाता है।",
+        "clientTunnelStarted": "क्लाइंट टनल शुरू हो गई",
+        "clientTunnelStopped": "क्लाइंट टनल रुक गई",
+        "tunnelStarted": "टनल शुरू हो गई",
+        "tunnelStopped": "टनल बंद हो गई",
+        "clientTunnels": "क्लाइंट टनल",
+        "connected": "जुड़ा हुआ",
+        "connecting": "जुड़ रहा है...",
+        "createFirstTunnelMessage": "आपने अभी तक कोई SSH टनल नहीं बनाई है। शुरू करने के लिए होस्ट मैनेजर में टनल कनेक्शन कॉन्फ़िगर करें।",
+        "currentHostPort": "वर्तमान होस्ट पोर्ट",
+        "destination": "गंतव्य",
+        "destinationAddress": "गंतव्य पता",
+        "destinationPort": "गंतव्य पोर्ट",
+        "disconnected": "डिस्कनेक्ट",
+        "duplicateAutoStartBind": "केवल एक स्वचालित-प्रारंभ क्लाइंट टनल {{bind}} का उपयोग कर सकती है।",
+        "endpointPort": "एंडपॉइंट पोर्ट",
+        "endpointSshHost": "एंडपॉइंट SSH होस्ट",
+        "endpointSshHostPlaceholder": "एक कॉन्फ़िगर किए गए होस्ट का चयन करें",
+        "endpointSshHostRequired": "प्रत्येक क्लाइंट टनल के लिए एक एंडपॉइंट SSH होस्ट का चयन करें।",
+        "error": "त्रुटि",
+        "forwardDescriptionClientDynamic": "स्थानीय पोर्ट {{sourcePort}} पर SOCKS।",
+        "forwardDescriptionClientLocal": "स्थानीय {{sourcePort}} → रिमोट {{endpointPort}}।",
+        "forwardDescriptionClientRemote": "रिमोट {{sourcePort}} → स्थानीय {{endpointPort}}।",
+        "forwardDescriptionServerDynamic": "वर्तमान होस्ट {{sourcePort}} पर SOCKS।",
+        "forwardDescriptionServerLocal": "वर्तमान होस्ट {{sourcePort}} → एंडपॉइंट {{endpointPort}}।",
+        "forwardDescriptionServerRemote": "एंडपॉइंट {{endpointPort}} → वर्तमान होस्ट {{sourcePort}}।",
+        "host": "होस्ट",
+        "intermediateHost": "मध्यवर्ती होस्ट",
+        "invalidBindIp": "स्थानीय IP एक मान्य IPv4 पता होना चाहिए।",
+        "invalidEndpointPort": "एंडपॉइंट पोर्ट 1 और 65535 के बीच होना चाहिए।",
+        "invalidLocalPort": "स्थानीय पोर्ट 1 और 65535 के बीच होना चाहिए।",
+        "invalidLocalTargetIp": "स्थानीय लक्ष्य IP एक मान्य IPv4 पता होना चाहिए।",
+        "invalidLocalTargetPort": "स्थानीय लक्ष्य पोर्ट 1 और 65535 के बीच होना चाहिए।",
+        "invalidRemoteAddress": "रिमोट पता आवश्यक है।",
+        "invalidRemotePort": "रिमोट पोर्ट 1 और 65535 के बीच होना चाहिए।",
+        "lastError": "अंतिम त्रुटि",
+        "lastStarted": "अंतिम बार शुरू किया",
+        "lastTested": "अंतिम बार परीक्षण किया",
+        "localAddress": "स्थानीय पता",
+        "localPort": "स्थानीय पोर्ट",
+        "localSaveError": "स्थानीय क्लाइंट टनल सहेजने में विफल",
+        "localSaved": "क्लाइंट टनल सहेजी गईं",
+        "manualControlError": "टनल स्थिति अपडेट करने में विफल।",
+        "maxRetries": "अधिकतम पुनः प्रयास",
+        "mode": "मोड",
+        "nextRetryIn": "{{seconds}} सेकंड में अगला पुनः प्रयास",
+        "noClientTunnels": "इस डेस्कटॉप पर कोई क्लाइंट टनल कॉन्फ़िगर नहीं है।",
+        "noSshTunnels": "कोई SSH टनल नहीं",
+        "port": "पोर्ट",
+        "remoteBindAddress": "रिमोट बाइंड पता",
+        "remoteHost": "रिमोट होस्ट",
+        "remotePort": "रिमोट पोर्ट",
+        "retryInterval": "पुनः प्रयास अंतराल (सेकंड)",
+        "route": "मार्ग:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → {{endpoint}} के माध्यम से SOCKS",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{endpoint}} के माध्यम से {{remoteHost}}:{{remotePort}}",
+        "summaryClientRemote": "{{endpoint}} पर {{remoteHost}}:{{remotePort}} → {{localHost}}:{{localPort}}",
+        "test": "परीक्षण",
+        "tunnelName": "टनल का नाम",
+        "tunnelTestFailed": "टनल परीक्षण विफल रहा",
+        "tunnelTestSucceeded": "टनल परीक्षण सफल रहा",
+        "type": "टनल प्रकार",
+        "typeDynamic": "गतिशील (-D)",
+        "typeLocal": "स्थानीय (-L)",
+        "typeRemote": "रिमोट (-R)",
+        "working": "कार्यरत...",
+        "activeCount": "{{connected}}/{{total}} सक्रिय",
+        "listensOn": "localhost:{{port}} से बंधा हुआ",
+        "socksProxy": "SOCKS5 प्रॉक्सी",
+        "waiting": "प्रतीक्षारत",
+        "remoteSessionExpired": "रिमोट सिंक सत्र समाप्त हो गया है। रिमोट सिंक को पुनः कनेक्ट करें और पुनः प्रयास करें।",
+        "activeTunnels": "सक्रिय टनल",
+        "start": "प्रारंभ करें",
+        "stop": "रोकें",
+        "authTitle": "टनल प्रमाणीकरण",
+        "authRetry": "पिछला कोड स्वीकार नहीं किया गया था। एक नया कोड दर्ज करें।",
+        "authAnswer": "प्रमाणीकरण प्रतिक्रिया",
+        "authContinue": "जारी रखें",
+        "search": "टनल खोजें",
+        "noMatches": "आपकी खोज से मेल खाने वाली कोई टनल नहीं मिली",
+        "sshTunnels": "SSH टनल",
+        "edit": "संपादित करें",
+        "editTitle": "{{name}} पर टनल संपादित करें",
+        "saved": "टनल सहेजी गईं",
+        "saveFailed": "टनल सहेजी नहीं जा सकीं",
+        "addToHost": "होस्ट में टनल जोड़ें",
+        "addTitle": "{{name}} पर नई टनल",
+        "deleteTitle": "क्या इस टनल को हटाना है?",
+        "deleteHint": "यह रुक जाएगी और होस्ट से हटा दी जाएगी।",
+        "addTunnel": "टनल जोड़ें",
+        "listPort": "पोर्ट",
+        "listMode": "मोड",
+        "listHost": "होस्ट",
+        "listDestination": "गंतव्य",
+        "listStatus": "स्थिति",
+        "pickHost": "एक होस्ट चुनें"
+      },
+      "permissions": {
+        "use": {
+          "title": "टनल का उपयोग करें",
+          "description": "SSH टनल शुरू करें, रोकें और निगरानी करें, और क्लाइंट टनल प्रीसेट सहेजें।"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "टनल सक्षम करें",
+            "description": "इस होस्ट के माध्यम से SSH टनल सेट करें।"
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X11 प्रोग्रामों के लिए X सर्वर",
+            "description": "X11 ऐप्स से शुरू किए गए प्रोग्रामों की विंडोज़ कहाँ दिखाई देती हैं, जैसे localhost:0। Termix सर्वर इससे कनेक्ट होता है, इसलिए यह मुख्य रूप से इस कंप्यूटर पर VcXsrv, XQuartz या Xwayland के साथ डेस्कटॉप ऐप के लिए है। X11 ऐप्स बंद करने के लिए इसे खाली छोड़ दें।",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "हटाएं"
+      },
+      "plugin": {
+        "name": "टनल्स",
+        "description": "SSH पोर्ट फॉरवर्डिंग जो अपने आप पुनः कनेक्ट होती है, साथ ही डेस्कटॉप ऐप से क्लाइंट टनल्स।"
+      },
+      "operations": {
+        "list": {
+          "title": "टनल सूची"
+        },
+        "down": {
+          "title": "टनल बंद"
+        },
+        "connect": {
+          "title": "टनल कनेक्ट करें"
+        },
+        "disconnect": {
+          "title": "टनल डिस्कनेक्ट करें"
+        },
+        "name": "टनल",
+        "tunnel": {
+          "title": "टनल",
+          "reason": "आखिरी त्रुटि"
+        },
+        "events": {
+          "down": "टनल बंद हो गया",
+          "up": "टनल वापस आ गया"
+        }
+      },
+      "hostTile": {
+        "title": "टनल",
+        "empty": "इस होस्ट पर कोई सेव की गई टनल नहीं है।"
+      },
+      "x11": {
+        "title": "X11 ऐप्स",
+        "loading": "लोड हो रहा है...",
+        "loadFailed": "X11 प्रोग्राम लोड नहीं हो सके।",
+        "startFailed": "प्रोग्राम शुरू नहीं हो सका।",
+        "stopFailed": "प्रोग्राम रोक नहीं सका।",
+        "notConfigured": "कोई X सर्वर सेट नहीं है",
+        "notConfiguredHint": "एक एडमिन सेटिंग्स, टनल्स में X11 प्रोग्रामों के लिए X सर्वर सेट करता है, जैसे कि डेस्कटॉप ऐप के बगल में चल रहे VcXsrv या XQuartz के साथ localhost:0।",
+        "host": "होस्ट",
+        "pickHost": "एक होस्ट चुनें",
+        "commandPlaceholder": "कोई प्रोग्राम, जैसे xclock या virt-manager",
+        "start": "शुरू करें",
+        "stop": "रोकें",
+        "remove": "हटाएं",
+        "hint": "प्रोग्राम X11 फॉरवर्डिंग के साथ SSH के माध्यम से होस्ट पर चलता है, और इसकी विंडोज़ आपके X सर्वर पर खुलती हैं। इसकी अंतिम विंडो बंद करने से यह समाप्त हो जाता है।",
+        "empty": "अभी तक कोई प्रोग्राम शुरू नहीं हुआ",
+        "programs": "प्रोग्राम",
+        "running": "चल रहा है",
+        "exited": "बाहर निकला ({{code}})"
+      }
     }
   }
 }

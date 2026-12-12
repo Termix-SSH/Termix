@@ -5196,6 +5196,264 @@
         "copied": "Копирано",
         "maxItems": "Прикажи фрагменте"
       }
+    },
+    "tunnels": {
+      "hosts": {
+        "addTunnelBtn": "Додај тунел",
+        "autoStartDesc": "Аутоматски повези овај тунел када се хост учита",
+        "autoStartLabel": "Аутоматско покретање",
+        "connectBtn": "Повези",
+        "disconnectBtn": "Прекини везу",
+        "endpointHost": "Хост крајње тачке",
+        "endpointHostPlaceholder": "Исти хост, SSH хост или доступан хост/IP",
+        "endpointPort": "Порт крајње тачке",
+        "failedToConnectTunnel": "Повезивање није успело",
+        "failedToDisconnectTunnel": "Прекид везе није успео",
+        "maxRetries": "Максималан број покушаја",
+        "noTunnelsConfigured": "Нису конфигурисани тунели.",
+        "retryIntervalS": "Интервал поновног покушаја (с)",
+        "serverTunnelsSection": "Серверски тунели",
+        "sourcePort": "Изворни порт",
+        "tabTunnels": "Тунели",
+        "tunnelConnecting": "Тунел се повезује...",
+        "tunnelDisconnected": "Тунел је прекинут",
+        "tunnelLabel": "Тунел {{number}}",
+        "tunnelModeDynamicDesc": "Креира SOCKS5 прокси на локалном порту за динамичко прослеђивање портова.",
+        "tunnelModeLocalDesc": "Проследи локални порт на порт на удаљеном серверу (или хосту доступном са њега).",
+        "tunnelModeRemoteDesc": "Проследи порт на удаљеном серверу назад на локални порт на вашем рачунару.",
+        "tunnelRequirementsText": "SSH серверу је потребна опција AllowTcpForwarding yes у /etc/ssh/sshd_config. Удаљени тунели који слушају на адреси која није localhost такође захтевају GatewayPorts yes.",
+        "tunnelType": "Тип тунела",
+        "bindHost": "Хост за везивање",
+        "docsLink": "Погледај документацију",
+        "hostNotFound": "Хост није пронађен",
+        "loadingHost": "Учитавање хоста...",
+        "tunnelsMoved": "Додајте и уређујте тунеле овог хоста у картици Тунели.",
+        "enableTunneling": "Омогући тунеловање",
+        "enableTunnelingDesc": "Омогући SSH тунел функцију за овај хост",
+        "tunnelSettings": "Подешавања тунела"
+      },
+      "nav": {
+        "portForwarding": "Прослеђивање",
+        "tunnels": "Тунели"
+      },
+      "placeholders": {
+        "defaultEndpointPort": "224",
+        "defaultPort": "22",
+        "localListenerHost": "127.0.0.1 (слуша локално)",
+        "localTargetHost": "127.0.0.1 (мета на овом рачунару)",
+        "maxRetries": "3",
+        "remoteBindHost": "127.0.0.1 (слуша на крајњој тачки)",
+        "remoteTargetHost": "127.0.0.1 (мета са крајње тачке)",
+        "retryInterval": "10",
+        "socksListenerHost": "127.0.0.1 (SOCKS слушач)"
+      },
+      "profile": {
+        "c2sCurrentLocalConfig_one": "{{count}} локални клијентски тунел је конфигурисан на овом рачунару.",
+        "c2sCurrentLocalConfig_few": "{{count}} локална клијентска тунела су конфигурисана на овом рачунару.",
+        "c2sCurrentLocalConfig_other": "{{count}} локалних клијентских тунела је конфигурисано на овом рачунару.",
+        "c2sLoadPreset": "Учитај",
+        "c2sNoPresetSelected": "Није изабран пресет",
+        "c2sNoPresets": "Нема сачуваних пресета",
+        "c2sPresetDeleted": "Пресет за клијентски тунел је обрисан",
+        "c2sPresetLoadError": "Учитавање пресета за клијентски тунел није успело",
+        "c2sPresetLoaded": "Пресет за клијентски тунел је учитан локално",
+        "c2sPresetName": "Назив пресета",
+        "c2sPresetNamePlaceholder": "Назив пресета за клијент",
+        "c2sPresetRenamed": "Пресет за клијентски тунел је преименован",
+        "c2sPresetSaved": "Пресет за клијентски тунел је сачуван",
+        "c2sPresetSyncNote": "Пресети су експлицитни снимци стања; учитавање једног замењује локалну листу клијентских тунела на овом десктоп клијенту.",
+        "c2sPresetToLoad": "Пресет за учитавање",
+        "c2sTunnelPresets": "Пресети за клијентске тунеле",
+        "c2sTunnelPresetsUnavailable": "Пресети за клијентске тунеле су доступни само у десктоп клијенту.",
+        "c2sPresetRenameError": "Преименовање пресета није успело",
+        "c2sPresetDeleteError": "Брисање пресета није успело",
+        "c2sPresetDeleteConfirm": "Обрисати пресет {{name}}?"
+      },
+      "tunnels": {
+        "filterAll": "Сви",
+        "filterStopped": "Заустављени",
+        "shownCount": "{{shown}} од {{total}}",
+        "attempt": "Попут {{current}} од {{max}}",
+        "autoNameClientDynamic": "SOCKS {{localPort}} преко {{endpoint}}",
+        "autoNameClientLocal": "Локални {{localPort}} → {{endpoint}} {{remotePort}}",
+        "autoNameClientRemote": "{{endpoint}} {{remotePort}} → локални {{localPort}}",
+        "autoStart": "Аутоматско покретање",
+        "cancel": "Откажи",
+        "canceling": "Отказивање...",
+        "clientAutoStartDesc": "Покреће се када се овај десктоп клијент отвори и остаје повезан.",
+        "clientManualStartDesc": "Користите дугмад Покрени и Заустави у овом реду. Termix га неће аутоматски отворити.",
+        "clientRemoteServerNote": "Даљинско усмеравање може захтевати AllowTcpForwarding и GatewayPorts на SSH серверу крајње тачке. Даљински порт се затвара када се овај десктоп искључи.",
+        "clientTunnelStarted": "Клијентски тунел покренут",
+        "clientTunnelStopped": "Клијентски тунел заустављен",
+        "tunnelStarted": "Тунел покренут",
+        "tunnelStopped": "Тунел заустављен",
+        "clientTunnels": "Клијентски тунели",
+        "connected": "Повезан",
+        "connecting": "Повезивање...",
+        "createFirstTunnelMessage": "Још нисте креирали ниједан SSH тунел. Конфигуришите тунел везе у Менаџеру хостова да бисте почели.",
+        "currentHostPort": "Тренутни порт хоста",
+        "destination": "Одредиште",
+        "destinationAddress": "Адреса одредишта",
+        "destinationPort": "Порт одредишта",
+        "disconnected": "Искључен",
+        "duplicateAutoStartBind": "Само један аутоматски покретани клијентски тунел може користити {{bind}}.",
+        "endpointPort": "Порт крајње тачке",
+        "endpointSshHost": "SSH хост крајње тачке",
+        "endpointSshHostPlaceholder": "Изаберите конфигурисани хост",
+        "endpointSshHostRequired": "Изаберите SSH хост крајње тачке за сваки клијентски тунел.",
+        "error": "Грешка",
+        "forwardDescriptionClientDynamic": "SOCKS на локалном порту {{sourcePort}}.",
+        "forwardDescriptionClientLocal": "Локални {{sourcePort}} → даљински {{endpointPort}}.",
+        "forwardDescriptionClientRemote": "Даљински {{sourcePort}} → локални {{endpointPort}}.",
+        "forwardDescriptionServerDynamic": "SOCKS на тренутном хосту {{sourcePort}}.",
+        "forwardDescriptionServerLocal": "Тренутни хост {{sourcePort}} → крајња тачка {{endpointPort}}.",
+        "forwardDescriptionServerRemote": "Крајња тачка {{endpointPort}} → тренутни хост {{sourcePort}}.",
+        "host": "Хост",
+        "intermediateHost": "Интермедијарни хост",
+        "invalidBindIp": "Локална IP адреса мора бити валидна IPv4 адреса.",
+        "invalidEndpointPort": "Порт крајње тачке мора бити између 1 и 65535.",
+        "invalidLocalPort": "Локални порт мора бити између 1 и 65535.",
+        "invalidLocalTargetIp": "Локална циљна IP адреса мора бити валидна IPv4 адреса.",
+        "invalidLocalTargetPort": "Локални циљни порт мора бити између 1 и 65535.",
+        "invalidRemoteAddress": "Даљинска адреса је обавезна.",
+        "invalidRemotePort": "Даљински порт мора бити између 1 и 65535.",
+        "lastError": "Последња грешка",
+        "lastStarted": "Последњи пут покренут",
+        "lastTested": "Последњи пут тестиран",
+        "localAddress": "Локална адреса",
+        "localPort": "Локални порт",
+        "localSaveError": "Неуспешно чување локалних клијентских тунела",
+        "localSaved": "Клијентски тунели сачувани",
+        "manualControlError": "Неуспешно ажурирање стања тунела.",
+        "maxRetries": "Максимални број покушаја",
+        "mode": "Режим",
+        "nextRetryIn": "Следећи покушај за {{seconds}} секунди",
+        "noClientTunnels": "Ниједан клијентски тунел није конфигурисан на овом десктопу.",
+        "noSshTunnels": "Нема SSH тунела",
+        "port": "Порт",
+        "remoteBindAddress": "Даљинска адреса везивања",
+        "remoteHost": "Удаљени хост",
+        "remotePort": "Удаљени порт",
+        "retryInterval": "Интервал поновног покушаја (секунде)",
+        "route": "Рута:",
+        "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS преко {{endpoint}}",
+        "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} преко {{endpoint}}",
+        "summaryClientRemote": "{{remoteHost}}:{{remotePort}} на {{endpoint}} → {{localHost}}:{{localPort}}",
+        "test": "Тестирај",
+        "tunnelName": "Назив тунела",
+        "tunnelTestFailed": "Тест тунела није успео",
+        "tunnelTestSucceeded": "Тест тунела је успео",
+        "type": "Тип тунела",
+        "typeDynamic": "Динамички (-D)",
+        "typeLocal": "Локални (-L)",
+        "typeRemote": "Удаљени (-R)",
+        "working": "Ради...",
+        "activeCount": "{{connected}}/{{total}} активно",
+        "listensOn": "Везан за localhost:{{port}}",
+        "socksProxy": "SOCKS5 прокси",
+        "waiting": "Чекање",
+        "remoteSessionExpired": "Сесија удаљене синхронизације је истекла. Покрените поново удаљену синхронизацију и покушајте поново.",
+        "activeTunnels": "Активни тунели",
+        "start": "Покрени",
+        "stop": "Заустави",
+        "authTitle": "Аутентификација тунела",
+        "authRetry": "Претходни код није прихваћен. Унесите нови код.",
+        "authAnswer": "Одговор на аутентификацију",
+        "authContinue": "Настави",
+        "search": "Претражи тунеле",
+        "noMatches": "Нема тунела који одговарају вашој претрази",
+        "sshTunnels": "SSH тунели",
+        "edit": "Уреди",
+        "editTitle": "Уреди тунел на {{name}}",
+        "saved": "Тунели сачувани",
+        "saveFailed": "Није могуће сачувати тунеле",
+        "addToHost": "Додај тунел хосту",
+        "addTitle": "Нови тунел на {{name}}",
+        "deleteTitle": "Избрисати овај тунел?",
+        "deleteHint": "Биће заустављен и уклоњен са хоста.",
+        "addTunnel": "Додај тунел",
+        "listPort": "Порт",
+        "listMode": "Режим",
+        "listHost": "Хост",
+        "listDestination": "Одредиште",
+        "listStatus": "Статус",
+        "pickHost": "Изаберите хост"
+      },
+      "permissions": {
+        "use": {
+          "title": "Користи тунеле",
+          "description": "Покрени, заустави и прати SSH тунеле, и сачувај подразумевана подешавања за клијентске тунеле."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Омогући тунеле",
+            "description": "Подеси SSH тунеле кроз овај хост."
+          }
+        },
+        "admin": {
+          "x11Display": {
+            "label": "X сервер за X11 програме",
+            "description": "Где се појављују прозори програма покренутих из X11 апликација, на пример localhost:0. Termix сервер се повезује на њега, па је ово углавном намењено десктоп апликацији са VcXsrv, XQuartz или Xwayland на овом рачунару. Оставите празно да бисте искључили X11 апликације.",
+            "placeholder": "localhost:0"
+          }
+        }
+      },
+      "common": {
+        "delete": "Обриши"
+      },
+      "plugin": {
+        "name": "Тунели",
+        "description": "SSH пренос портова који се аутоматски поново повезује, као и клијентски тунели из десктоп апликације."
+      },
+      "operations": {
+        "list": {
+          "title": "Листа тунела"
+        },
+        "down": {
+          "title": "Тунели искључени"
+        },
+        "connect": {
+          "title": "Повежи тунел"
+        },
+        "disconnect": {
+          "title": "Прекини тунел"
+        },
+        "name": "Тунел",
+        "tunnel": {
+          "title": "Тунели",
+          "reason": "Последња грешка"
+        },
+        "events": {
+          "down": "Тунел је пао",
+          "up": "Тунел је поново активан"
+        }
+      },
+      "hostTile": {
+        "title": "Тунели",
+        "empty": "Нема сачуваних тунела на овом хосту."
+      },
+      "x11": {
+        "title": "X11 апликације",
+        "loading": "Учитавање...",
+        "loadFailed": "Није могуће учитати X11 програме.",
+        "startFailed": "Није могуће покренути програм.",
+        "stopFailed": "Није могуће зауставити програм.",
+        "notConfigured": "Није подешен X сервер",
+        "notConfiguredHint": "Администратор подешава X сервер за X11 програме у Подешавањима, Тунели, на пример localhost:0 са VcXsrv или XQuartz који ради поред десктоп апликације.",
+        "host": "Домаћин",
+        "pickHost": "Изаберите домаћина",
+        "commandPlaceholder": "Програм, на пример xclock или virt-manager",
+        "start": "Покрени",
+        "stop": "Заустави",
+        "remove": "Уклони",
+        "hint": "Програм се извршава на домаћину преко SSH-а са X11 преносом, а његови прозори се отварају на вашем X серверу. Затварањем последњег прозора се програм завршава.",
+        "empty": "Још није покренут ниједан програм",
+        "programs": "Програми",
+        "running": "Активно",
+        "exited": "Завршено ({{code}})"
+      }
     }
   }
 }

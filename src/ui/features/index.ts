@@ -11,6 +11,7 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   "ssh-terminal": () => import("./ssh-terminal"),
   "remote-desktop": () => import("./remote-desktop"),
   "host-status": () => import("./host-status"),
+  tunnels: () => import("./tunnels"),
   totp: () => import("./totp"),
   webauthn: () => import("./webauthn"),
 };
