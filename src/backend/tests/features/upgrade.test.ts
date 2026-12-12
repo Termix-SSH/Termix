@@ -50,6 +50,20 @@ const DIALECTS: Dialect[] = ["sqlite", "postgres", "mysql"];
 
 /** What servers recorded for the released plugins: TOTP 1.1.0, Passkeys 1.4.0. */
 const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
+  "file-manager": {
+    sqlite: {
+      "0001_adopt_file_manager_tables":
+        "1394d3fc74d5866f6da85e098255ae5a064a4487f0da205dd02c729c33700743",
+    },
+    postgres: {
+      "0001_adopt_file_manager_tables":
+        "33e5aab5f84f349b15dd3315208c6356f3f9f714805cac2e5985358a3140f1a4",
+    },
+    mysql: {
+      "0001_adopt_file_manager_tables":
+        "0e783ebbc1a2e82f6a3d8a60be32a2b83b5fb2039ae781c7d60a2967a29d4ae8",
+    },
+  },
   "ssh-terminal": {
     mysql: {
       "0001_adopt_command_history":

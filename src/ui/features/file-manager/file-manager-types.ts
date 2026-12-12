@@ -1,0 +1,47 @@
+import type { FileItem, SSHHost } from "./host-types";
+import type { LogEntry } from "@/plugin-host/sdk-ui";
+
+export interface FileManagerProps {
+  initialHost?: SSHHost | null;
+  initialFilePath?: string;
+  initialPath?: string;
+  onClose?: () => void;
+  onOpenTerminalTab?: (path?: string) => void;
+  /** When false, pause keepalive while the tab stays mounted in the background. */
+  isVisible?: boolean;
+  /** Narrow layout for a side panel: no folder sidebar and no local pane. */
+  compact?: boolean;
+  /** Moves the view here whenever it changes. */
+  externalPath?: { path: string; nonce: number };
+  /** Called with every folder the view lands in. */
+  onPathChange?: (path: string) => void;
+}
+
+type ConnectionLogPayload = Omit<LogEntry, "id" | "timestamp">;
+
+export type SSHConnectionError = Error & {
+  connectionLogs?: ConnectionLogPayload[];
+  requires_totp?: boolean;
+  requires_browser_sign_in?: boolean;
+  sessionId?: string;
+  prompt?: string;
+  url?: string;
+  code?: string;
+  label?: string;
+  status?: string;
+  reason?: "no_keyboard" | "auth_failed" | "timeout";
+  /** With host_key_changed: no key saved for the host yet, or it differs. */
+  hostKey?: "unverified" | "changed";
+};
+
+export interface CreateIntent {
+  id: string;
+  type: "file" | "directory";
+  defaultName: string;
+  currentName: string;
+}
+
+export type PendingSudoOperation =
+  | { type: "delete"; files: FileItem[] }
+  | { type: "navigate"; path: string }
+  | { type: "download"; file: FileItem };

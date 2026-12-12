@@ -444,7 +444,7 @@ describe("local plugin builds", () => {
     fs.mkdirSync(path.join(built, "dist"), { recursive: true });
     fs.writeFileSync(
       path.join(built, "manifest.json"),
-      JSON.stringify({ id: "file-manager" }),
+      JSON.stringify({ id: "example-tool" }),
     );
     const unbuilt = path.join(dir, "Plugin-Other");
     fs.mkdirSync(unbuilt);
@@ -454,7 +454,7 @@ describe("local plugin builds", () => {
     );
 
     const builds = findLocalPluginBuilds(dir);
-    expect([...builds.keys()]).toEqual(["file-manager"]);
+    expect([...builds.keys()]).toEqual(["example-tool"]);
     expect(findLocalPluginBuilds(null).size).toBe(0);
   });
 

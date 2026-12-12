@@ -127,17 +127,6 @@
       }
     },
     {
-      "id": "file-manager",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-File-Manager/releases/download/v1.5.0/file-manager-1.5.0.tmxplug",
-      "sha256": "3d2523f38a985a2f741b87f2980e281fb445e05a815c25e32b9c838a49d81171",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
-    },
-    {
       "id": "firewall",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Firewall/releases/download/v1.2.0/firewall-1.2.0.tmxplug",

@@ -12,6 +12,7 @@
 - SSH and local terminals open directly in the app. Snippets, macros and history can open beside the terminal
 - Authenticator codes, backup codes and passkeys are available on every install. Existing enrollments keep working
 - The host list includes online status on every install
+- Files open directly in the app: browse, edit and move files on SSH, FTP, WebDAV and SMB hosts. Saved bookmarks, recent files and transfer history are kept
 - A plugin package that uses the id of a feature built into Termix is ignored, and its saved data is kept
 - Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work
 - Plugin screens take the app's colors from one list of theme colors

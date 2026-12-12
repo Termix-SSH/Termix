@@ -1,0 +1,277 @@
+import { canOpenFiles } from "./host-settings";
+import { lazy, Suspense, type ComponentType } from "react";
+import {
+  FolderOpen,
+  FolderSearch,
+  FolderInput,
+  ArrowLeftRight,
+} from "lucide-react";
+import {
+  invokeAction,
+  type PluginHostRecord,
+  type StandaloneViewProps,
+  type TabProps,
+  type TermixApp,
+} from "@termix-ssh/plugin-sdk/frontend";
+import {
+  GRID_SIZE,
+  type FileManagerWidgetConfig,
+  type WidgetDefinition,
+} from "./homepage/homepage.js";
+import { FileManagerWidgetEditForm } from "./homepage/FileManagerWidgetEditForm.tsx";
+import { startTransferMonitor } from "./TransferMonitor.tsx";
+import { setFileManagerApp } from "./api/client";
+import { FtpHostSection } from "./FtpHostSection.tsx";
+import { SmbHostSection, WebdavHostSection } from "./RemoteHostSections.tsx";
+
+// The file manager and its viewers load only when a files tab opens.
+const FileManager = lazy(() =>
+  import("./FileManager.tsx").then((m) => ({ default: m.FileManager })),
+);
+const FileManagerApp = lazy(() => import("./FileManagerApp.tsx"));
+const SftpTransferTab = lazy(() =>
+  import("./SftpTransferTab.tsx").then((m) => ({
+    default: m.SftpTransferTab,
+  })),
+);
+const FileManagerWidget = lazy(() =>
+  import("./homepage/FileManagerWidget.tsx").then((m) => ({
+    default: m.FileManagerWidget,
+  })),
+);
+
+function FilesTab({ tab, host, sshHost, isVisible }: TabProps) {
+  const data = tab.data as
+    { initialFilePath?: string; initialPath?: string } | undefined;
+  return (
+    <Suspense fallback={null}>
+      <FileManager
+        initialHost={sshHost as never}
+        initialFilePath={data?.initialFilePath}
+        initialPath={data?.initialPath}
+        isVisible={isVisible}
+        onOpenTerminalTab={
+          host
+            ? (path) => void invokeAction("terminal.open", host, { path })
+            : undefined
+        }
+      />
+    </Suspense>
+  );
+}
+
+function FilesStandalone({ hostId, params }: StandaloneViewProps) {
+  return (
+    <Suspense fallback={null}>
+      <FileManagerApp
+        hostId={hostId}
+        initialPath={params.get("path") ?? undefined}
+      />
+    </Suspense>
+  );
+}
+
+function SftpTab() {
+  return (
+    <Suspense fallback={null}>
+      <SftpTransferTab />
+    </Suspense>
+  );
+}
+
+function FileManagerWidgetView(props: Parameters<typeof FileManagerWidget>[0]) {
+  return (
+    <Suspense fallback={null}>
+      <FileManagerWidget {...props} />
+    </Suspense>
+  );
+}
+
+function openHostAction(
+  app: TermixApp,
+  host: PluginHostRecord | null,
+  path: string | undefined,
+): void {
+  if (!host) return;
+  app.tabs.openTab(host, "files", { data: { initialPath: path } });
+}
+
+function openEditorAction(
+  app: TermixApp,
+  host: PluginHostRecord | null,
+  filePath: string,
+): void {
+  if (!host) return;
+  app.tabs.openTab(host, "files", { data: { initialFilePath: filePath } });
+}
+
+export function activate(app: TermixApp): void {
+  setFileManagerApp(app);
+  app.onDispose(() => setFileManagerApp(null));
+  app.registerTab("files", FilesTab as unknown as ComponentType<TabProps>, {
+    icon: FolderSearch,
+    titleKey: "nav.files",
+    requiresHost: true,
+    noHostMessageKey: "fileManager.noHostSelected",
+    persistent: true,
+    standalone: FilesStandalone,
+    // The pre-conversion `?view=file-manager` link keeps resolving.
+    standaloneViews: ["file-manager"],
+    // The activity log still records "file_manager" (matching the backend's
+    // stored string), so recent-activity entries resolve to this tab.
+    activityTypes: ["file_manager"],
+  });
+
+  app.registerTab("sftp", SftpTab as unknown as ComponentType<TabProps>, {
+    icon: ArrowLeftRight,
+    titleKey: "nav.sftp",
+    hostless: true,
+    inLayouts: false,
+  });
+
+  app.registerRailItem({
+    id: "sftp",
+    icon: ArrowLeftRight,
+    titleKey: "nav.sftp",
+    kind: "tab",
+    after: "quick-connect",
+    permission: "use",
+  });
+
+  app.registerHostAction({
+    id: "files",
+    titleKey: "nav.files",
+    icon: FolderSearch,
+    kind: "open",
+    order: 20,
+    tabType: "files",
+    copyUrlView: "file-manager",
+    quickConnect: true,
+    when: (host) => canOpenFiles(host),
+  });
+
+  app.registerPaletteEntry({
+    id: "files.open",
+    titleKey: "nav.openFileManager",
+    icon: FolderSearch,
+    keywords: ["files", "sftp", "browse", "upload", "download"],
+    scope: "host",
+    when: (host) => canOpenFiles(host),
+    run: (shell, host) => {
+      if (host) shell.openTab(host, "files");
+    },
+  });
+
+  app.registerHostProtocol({
+    id: "ftp",
+    settingKey: "enableFtp",
+    portKey: "ftpPort",
+    defaultPort: 21,
+    titleKey: "ftp.title",
+    descriptionKey: "ftp.description",
+    connectionOriginNoteKey: "ftp.originNote",
+    icon: FolderInput,
+    order: 70,
+  });
+
+  app.registerHostEditorSection({
+    id: "ftp",
+    group: "top",
+    titleKey: "ftp.title",
+    icon: FolderInput,
+    order: 14,
+    visible: (protocols) => !!protocols.enableFtp,
+    // Shown in the simple host editor (SDK 2.10.0).
+    ...{ simple: true },
+    component: FtpHostSection,
+  });
+
+  app.registerHostProtocol({
+    id: "webdav",
+    settingKey: "enableWebdav",
+    portKey: "webdavPort",
+    defaultPort: 443,
+    titleKey: "webdav.title",
+    descriptionKey: "webdav.description",
+    connectionOriginNoteKey: "webdav.originNote",
+    icon: FolderInput,
+    order: 71,
+  });
+
+  app.registerHostEditorSection({
+    id: "webdav",
+    group: "top",
+    titleKey: "webdav.title",
+    icon: FolderInput,
+    order: 15,
+    visible: (protocols) => !!protocols.enableWebdav,
+    ...{ simple: true },
+    component: WebdavHostSection,
+  });
+
+  app.registerHostProtocol({
+    id: "smb",
+    settingKey: "enableSmb",
+    portKey: "smbPort",
+    defaultPort: 445,
+    titleKey: "smb.title",
+    descriptionKey: "smb.description",
+    connectionOriginNoteKey: "smb.originNote",
+    icon: FolderInput,
+    order: 72,
+  });
+
+  app.registerHostEditorSection({
+    id: "smb",
+    group: "top",
+    titleKey: "smb.title",
+    icon: FolderInput,
+    order: 16,
+    visible: (protocols) => !!protocols.enableSmb,
+    ...{ simple: true },
+    component: SmbHostSection,
+  });
+
+  // The Homepage plugin reads this extension.
+  const homepageWidgets = "homepage.widgets"; // plugin-id-ok: Homepage widget extension
+  app.registerExtension(homepageWidgets, {
+    id: "file_manager_widget",
+    name: "File Manager",
+    description: "Embedded SFTP file manager for a configured host",
+    category: "system",
+    icon: <FolderSearch size={14} />,
+    defaultConfig: { hostId: 0 },
+    defaultSize: { w: GRID_SIZE * 20, h: GRID_SIZE * 14 },
+    minSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 8 },
+    components: {
+      view: FileManagerWidgetView,
+      editForm: FileManagerWidgetEditForm,
+    },
+  } satisfies WidgetDefinition<FileManagerWidgetConfig>);
+
+  const openHost = ((host: PluginHostRecord | null, path?: string) =>
+    openHostAction(app, host, path)) as never;
+  app.registerAction("files.openHost", openHost);
+  // "Open File Manager" in the tab bar's menu, for a terminal tab. The
+  // terminal answers with its working directory and opens the files tab.
+  app.registerAction("file-manager.openFromTab", ((handle: unknown) =>
+    (
+      handle as { openFileManager?: () => void } | null
+    )?.openFileManager?.()) as never);
+  app.registerSlotContribution("tab.menu", {
+    actionId: "file-manager.openFromTab",
+    titleKey: "nav.openFileManager",
+    icon: FolderOpen,
+    kind: "button",
+    when: (context) =>
+      typeof (context.handle as { openFileManager?: unknown } | null)
+        ?.openFileManager === "function",
+  });
+  app.registerAction("files.openEditor", ((
+    host: PluginHostRecord | null,
+    filePath: string,
+  ) => openEditorAction(app, host, filePath)) as never);
+
+  const stopTransferMonitor = startTransferMonitor(app.t);
+  app.onDispose(stopTransferMonitor);
+}
