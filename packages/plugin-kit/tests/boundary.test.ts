@@ -125,3 +125,25 @@ describe("plugin kit boundary", () => {
     }
   });
 });
+
+describe("SDK copies in the kit", () => {
+  const SDK_SRC = path.join(REPO, "packages", "plugin-sdk", "src");
+
+  /** The kit names SDK siblings by package path, the SDK by relative path. */
+  function asKit(text: string): string {
+    return text.replace(
+      /(["'])\.\/(manifest|desktop)\.js\1/g,
+      "$1@termix-ssh/plugin-sdk/$2$1",
+    );
+  }
+
+  it.each(["frontend.ts", "ssh-options.ts"])(
+    "src/sdk/%s matches the SDK source",
+    (name) => {
+      const sdk = fs.readFileSync(path.join(SDK_SRC, name), "utf8");
+      const kit = fs.readFileSync(path.join(KIT, "src", "sdk", name), "utf8");
+      // Change both in the same commit: frames run the kit copy.
+      expect(kit).toBe(asKit(sdk));
+    },
+  );
+});
