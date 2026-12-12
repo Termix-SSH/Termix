@@ -27,7 +27,7 @@ Read [GOALS.md](GOALS.md) before you suggest or build a feature. It says what Te
 npm run dev
 ```
 
-This builds everything, starts the backend and then the Vite server at `http://localhost:5173/`. Backend changes restart the backend, and plugin changes in `../Plugins` rebuild and reload that plugin. `npm run dev:electron` does the same with the desktop app, and `npm run dev -- --help` lists the other options.
+This builds everything, starts the backend and then the Vite server at `http://localhost:5173/`, with no plugins, only what is built into core. Backend changes restart the backend. `npm run dev -- --local` also builds the plugin repos in `../Plugins`, and a change there rebuilds and reloads that plugin. `npm run dev:electron` does the same with the desktop app, and `npm run dev -- --help` lists the other options.
 
 ## Useful commands
 

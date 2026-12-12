@@ -119,11 +119,13 @@ export const HELP = `Usage: npm run dev -- [target] [options]
 Targets
   web        Backend and Vite on http://localhost:5173 (default)
   electron   Backend, Vite and the desktop app
-  docker     Build the production image and run it with your local plugins
+  docker     Build the production image and run it with the staged plugins
 
 Options
-  --plugins <dir>  Plugin repos to build and watch (default ../Plugins)
-  --no-local       Use only the plugins pinned in docker/bundled-plugins.json
+  (no plugin option) Start with no plugins, only what is built into core
+  --local          Build and watch the plugin repos in ../Plugins, pinned ones fill the rest
+  --plugins <dir>  Like --local with another folder of plugin repos
+  --pinned         Use only the plugins pinned in docker/bundled-plugins.json
   --db <engine>    sqlite (default), postgres or mysql. Postgres and MySQL run in Docker
   --guacd          Run guacd in Docker and use it instead of the built-in remote desktop
   --fresh          Start from empty data (first run, onboarding)
@@ -144,7 +146,8 @@ export function parseDevArgs(argv) {
   const options = {
     target: "web",
     pluginsDir: null,
-    local: true,
+    // none, pinned or local
+    plugins: "none",
     db: "sqlite",
     guacd: false,
     fresh: false,
@@ -163,12 +166,16 @@ export function parseDevArgs(argv) {
     const arg = argv[i];
     if (TARGETS.includes(arg)) options.target = arg;
     else if (arg === "-h" || arg === "--help") options.help = true;
-    else if (arg === "--no-local") options.local = false;
+    else if (arg === "--local") options.plugins = "local";
+    else if (arg === "--pinned" || arg === "--no-local")
+      options.plugins = "pinned";
     else if (arg === "--guacd") options.guacd = true;
     else if (arg === "--fresh") options.fresh = true;
     else if (arg === "--no-cache") options.noCache = true;
-    else if (arg === "--plugins") options.pluginsDir = value(i++, arg);
-    else if (arg === "--data") options.data = value(i++, arg);
+    else if (arg === "--plugins") {
+      options.pluginsDir = value(i++, arg);
+      options.plugins = "local";
+    } else if (arg === "--data") options.data = value(i++, arg);
     else if (arg === "--db") {
       options.db = value(i++, arg).toLowerCase();
       if (!DATABASES.includes(options.db)) {

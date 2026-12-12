@@ -2,8 +2,8 @@
  * npm run dev, one command for manual testing. Run with --help for the targets
  * and options.
  *
- * Every target builds the SDK and stages plugins (local builds from
- * ../Plugins when it exists), then:
+ * Every target builds the SDK and stages plugins (none by default, local
+ * builds from ../Plugins with --local, the pinned list with --pinned), then:
  *
  * - web: compiles the backend in watch mode, starts it, then starts Vite. A
  *   backend or SDK change restarts the backend. A plugin change rebuilds that
@@ -687,12 +687,15 @@ async function main() {
   process.on("SIGINT", () => shutdown());
   process.on("SIGTERM", () => shutdown());
 
-  const pluginsDir = options.local
-    ? path.resolve(
-        root,
-        options.pluginsDir ?? process.env.TERMIX_LOCAL_PLUGINS ?? "../Plugins",
-      )
-    : null;
+  const pluginsDir =
+    options.plugins === "local"
+      ? path.resolve(
+          root,
+          options.pluginsDir ??
+            process.env.TERMIX_LOCAL_PLUGINS ??
+            "../Plugins",
+        )
+      : null;
   const localPlugins =
     pluginsDir && fs.existsSync(pluginsDir) ? pluginsDir : null;
   if (pluginsDir && !localPlugins)
@@ -705,14 +708,18 @@ async function main() {
 
   log("building the SDK");
   await run("npm", ["run", "build:sdk"]);
+  const noPlugins = options.plugins === "none";
   log(
     localPlugins
       ? `staging plugins with local builds from ${localPlugins}`
-      : "staging pinned plugins",
+      : noPlugins
+        ? "starting with no plugins (--local loads ../Plugins)"
+        : "staging pinned plugins",
   );
   await run(process.execPath, [
     "scripts/build-plugins.cjs",
     ...(localPlugins ? ["--local", localPlugins] : []),
+    ...(noPlugins ? ["--profile", "none"] : []),
   ]);
 
   listenForKeys();
