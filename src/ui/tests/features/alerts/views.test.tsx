@@ -242,7 +242,7 @@ function fakeApi(overrides: Partial<Record<keyof AlertsApi, unknown>> = {}) {
     updateRule: vi.fn(async () => ({})),
     deleteRule: vi.fn(async () => ({ success: true })),
     ...overrides,
-  } as unknown as AlertsApi & Record<string, ReturnType<typeof vi.fn>>;
+  } as unknown as AlertsApi;
 }
 
 describe("ChannelsView", () => {
@@ -338,7 +338,7 @@ describe("ChannelDialog", () => {
     fireEvent.click(within(view).getByLabelText("toggle"));
     fireEvent.click(within(view).getByText("footer-save"));
     await waitFor(() => expect(api.createChannel).toHaveBeenCalled());
-    const input = api.createChannel.mock.calls[0][0];
+    const input = vi.mocked(api.createChannel).mock.calls[0][0];
     expect(input).toMatchObject({
       name: "New hook",
       type: "webhook",
