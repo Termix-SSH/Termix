@@ -1,0 +1,258 @@
+import { Clipboard, Play } from "lucide-react";
+import type {
+  PaletteItem,
+  PanelProps,
+  PluginHostRecord,
+  TermixApp,
+} from "@termix-ssh/plugin-sdk/frontend";
+import type { Snippet } from "./types";
+import { SnippetsPanel } from "./SnippetsPanel";
+import { createSnippetsApi } from "./snippets-api";
+import {
+  extractSnippetInputs,
+  resolveSnippetContent,
+  type SnippetHostContext,
+} from "../../../types/snippets/variables.js";
+import {
+  readStartupSnippetId,
+  snippetHostSettings,
+} from "../../../types/snippets/host-settings.js";
+import { AdminUserSnippets } from "./AdminUserSnippets";
+import {
+  SnippetsCompanion,
+  useSnippetsCompanionDefaults,
+} from "./SnippetsCompanion";
+import { SnippetsCard } from "./SnippetsCard";
+import { snippetsWidget } from "./SnippetsWidget";
+import { SnippetOverlay } from "./SnippetOverlay";
+import { HostSnippetsSection } from "./HostSnippetsSection";
+import { QuickActionButtons } from "./QuickActionButtons";
+import { resetPrompts } from "./prompt-store";
+import { fetchSnippet, loadSecrets, runInSession } from "./run-flows";
+import { SnippetSecretsSection } from "./SnippetSecretsSection";
+import {
+  RUN_SNIPPET_ACTION,
+  RunSnippetEditor,
+  RunSnippetSummary,
+  runSnippetBinding,
+  validateRunSnippet,
+} from "./keybinding";
+
+function hostContext(host: unknown): SnippetHostContext | null {
+  if (!host || typeof host !== "object") return null;
+  const record = host as Record<string, unknown>;
+  return {
+    ip: typeof record.ip === "string" ? record.ip : undefined,
+    username: typeof record.username === "string" ? record.username : undefined,
+    port:
+      typeof record.port === "number" || typeof record.port === "string"
+        ? record.port
+        : undefined,
+    name: typeof record.name === "string" ? record.name : undefined,
+  };
+}
+
+export function snippetsPanelEnabled(host: object | null | undefined): boolean {
+  const all = (host as { pluginSettings?: unknown } | null | undefined)
+    ?.pluginSettings as
+    Record<string, Record<string, unknown> | undefined> | undefined;
+  return all?.snippets?.showPanel !== false;
+}
+
+export function activate(app: TermixApp): void {
+  app.onDispose(resetPrompts);
+  // Companion filters run synchronously, so the permission is read once here.
+  let canView = true;
+  void app.hasPermission("view").then((allowed) => {
+    canView = allowed;
+  });
+
+  app.registerRailItem({
+    id: "snippets",
+    icon: Play,
+    titleKey: "nav.snippets",
+    permission: "view",
+    // The most approachable power feature, so Simple keeps it.
+    simplePreset: true,
+  });
+
+  app.registerPanel("snippets", (props: PanelProps) => (
+    <SnippetsPanel {...props} />
+  ));
+
+  app.registerDashboardCard({
+    id: "snippets",
+    titleKey: "card.title",
+    defaultPanel: "side",
+    defaultHeight: 240,
+    frame: "framed",
+    component: SnippetsCard,
+  });
+
+  app.registerExtension("homepage.widgets", snippetsWidget); // plugin-id-ok: shared extension point
+  app.registerSettingsComponent("secrets", SnippetSecretsSection);
+
+  // Cores before 26.10.3 have no panels beside tabs.
+  if (typeof app.registerCompanion === "function") {
+    app.registerCompanion("snippets", SnippetsCompanion, {
+      icon: Play,
+      titleKey: "nav.snippets",
+      order: 60,
+      tabTypes: ["terminal", "local-terminal"],
+      when: (tab, host) =>
+        canView &&
+        (tab.type === "local-terminal" ||
+          (!!host?.enableSsh && snippetsPanelEnabled(host))),
+      useDefaults: useSnippetsCompanionDefaults,
+    });
+    app.registerAction("snippets.togglePanel", ((
+      _handle: unknown,
+      tab: unknown,
+    ) => app.toggleCompanion(tab as never, "snippets")) as never);
+    app.registerSlotContribution("tab.menu", {
+      actionId: "snippets.togglePanel",
+      titleKey: "companion.toggle",
+      icon: Play,
+      kind: "button",
+      order: 9,
+      when: (context) => {
+        const tab = context.tab as {
+          type?: string;
+          host?: unknown;
+          hostConfig?: unknown;
+        } | null;
+        return (
+          tab?.type === "local-terminal" ||
+          (tab?.type === "terminal" &&
+            snippetsPanelEnabled((tab.host ?? tab.hostConfig) as object))
+        );
+      },
+    });
+  }
+
+  app.registerPaletteEntry({
+    id: "snippets.run",
+    titleKey: "nav.snippets",
+    scope: "global",
+    icon: Play,
+    run: async (shell) => {
+      shell.openRailView("snippets");
+    },
+  });
+
+  // Every snippet in the command palette, run in the terminal the user is
+  // working in.
+  app.registerPaletteGroup({
+    id: "snippets",
+    titleKey: "nav.snippets",
+    order: 10,
+    load: async (): Promise<PaletteItem[]> => {
+      if (!(await app.hasPermission("view"))) return [];
+      const snippets: Snippet[] = await createSnippetsApi(app.api)
+        .list()
+        .catch(() => []);
+      return snippets.map((snippet) => ({
+        id: String(snippet.id),
+        title: snippet.name,
+        description: snippet.content,
+        icon: snippet.isNote ? Clipboard : Play,
+        keywords: [snippet.description ?? ""],
+        needsTarget: true,
+        hint: app.t(snippet.isNote ? "paletteHintPaste" : "paletteHintRun"),
+        run: ({ targetTab }) => {
+          if (!targetTab) return;
+          void runInSession(
+            app,
+            snippet,
+            { sessionId: targetTab.id },
+            hostContext(targetTab.host),
+            { announce: true },
+          );
+        },
+      }));
+    },
+  });
+
+  // Keeps the input dialog and the confirm setting alive at the shell root.
+  app.registerSlotContribution("shell.overlay", {
+    actionId: "snippets.overlay",
+    titleKey: "nav.snippets",
+    kind: "component",
+    component: SnippetOverlay as never,
+  });
+
+  app.registerKeybindingAction({
+    id: RUN_SNIPPET_ACTION,
+    titleKey: "keybindings.runSnippet",
+    editor: RunSnippetEditor,
+    summary: RunSnippetSummary,
+    validate: validateRunSnippet,
+    run: (action, context) => runSnippetBinding(app, action, context),
+  });
+
+  app.registerHostEditorSection({
+    id: "snippets",
+    group: "ssh",
+    titleKey: "host.tabTitle",
+    icon: Play,
+    order: 15,
+    defaults: true,
+    component: HostSnippetsSection,
+  });
+
+  // Host Metrics shows a host's quick actions as toolbar buttons.
+  const metricsToolbar = "host-metrics.toolbar"; // plugin-id-ok: shared extension point
+  app.registerSlotContribution(metricsToolbar, {
+    actionId: "snippets.quickActions",
+    titleKey: "host.quickActionsTitle",
+    kind: "component",
+    component: QuickActionButtons,
+  });
+
+  // The admin "manage user" panel's Snippets tab.
+  app.registerSlotContribution("admin.userTabs", {
+    actionId: "snippets.adminUserTab",
+    titleKey: "admin.tabTitle",
+    kind: "component",
+    component: AdminUserSnippets as never,
+    order: 10,
+  });
+
+  // The command a terminal types when it connects to a host: the host's
+  // startup snippet with its variables filled in, or null.
+  app.registerAction("snippets.startupCommand", (async (
+    host: PluginHostRecord | null,
+    vars?: SnippetHostContext,
+  ) => {
+    const id = readStartupSnippetId(snippetHostSettings(host).startupSnippetId);
+    if (id === null) return null;
+    const snippet = await fetchSnippet(app, id);
+    if (!snippet) return null;
+    const secrets = await loadSecrets(app, snippet);
+    if (!secrets) return null;
+    return resolveSnippetContent(
+      snippet.content,
+      vars ?? hostContext(host),
+      {},
+      secrets,
+    );
+  }) as never);
+
+  // For pickers in other plugins (the AI assistant's @-mentions, fleets' run
+  // box).
+  app.registerAction("snippets.list", (async () => {
+    const snippets = await createSnippetsApi(app.api)
+      .list()
+      .catch(() => []);
+    return snippets.map((snippet) => ({
+      id: snippet.id,
+      name: snippet.name,
+      content: snippet.content,
+      isNote: !!snippet.isNote,
+    }));
+  }) as never);
+
+  // Variable handling for commands other plugins run (fleets' run box).
+  app.registerAction("snippets.extractInputs", ((content: string) =>
+    extractSnippetInputs(typeof content === "string" ? content : "")) as never);
+}

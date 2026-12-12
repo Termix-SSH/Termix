@@ -4982,6 +4982,332 @@
       "tree": {
         "containers": "Kontajnery"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Útržky"
+      },
+      "permissions": {
+        "view": {
+          "title": "Zobraziť útržky",
+          "description": "Zobrazte si svoje vlastné útržky, poznámky a zdieľané útržky."
+        },
+        "create": {
+          "title": "Vytvoriť útržky",
+          "description": "Vytvárajte nové útržky, poznámky a priečinky."
+        },
+        "edit": {
+          "title": "Upraviť útržky",
+          "description": "Premenujte alebo upravte existujúce útržky a priečinky."
+        },
+        "delete": {
+          "title": "Odstrániť útržky",
+          "description": "Odstráňte útržky a priečinky."
+        },
+        "share": {
+          "title": "Zdieľať útržky",
+          "description": "Zdieľajte útržky a priečinky s inými používateľmi alebo rolami."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Predvolene zložiť priečinky",
+          "description": "Pri otvorení panela Útržky začnite s každým priečinkom útržkov zloženým."
+        },
+        "showCommands": {
+          "label": "Zobraziť príkazy",
+          "description": "Zobrazte prvý riadok príkazu každého útržku pod jeho názvom."
+        },
+        "alwaysShowActions": {
+          "label": "Vždy zobrazovať tlačidlá",
+          "description": "Tlačidlá spustiť, kopírovať a upraviť pod každým útržkom nechajte viditeľné. Vypnutím sa zobrazia iba pri najetí myšou."
+        },
+        "confirmExecution": {
+          "label": "Potvrdiť pred spustením",
+          "description": "Pred spustením útržku príkazu v termináli sa opýtajte na potvrdenie."
+        },
+        "fillSudoPassword": {
+          "label": "Doplň heslo pre sudo",
+          "description": "Keď sa snippet spustí na hostiteľovi bez terminálu, odpovedá na výzvu sudo pomocou sudo hesla hostiteľa, alebo SSH hesla, ak nie je sudo heslo nastavené."
+        },
+        "companionAutoOpen": {
+          "label": "Otvoriť panel s úryvkami spolu s terminálom",
+          "description": "Zobraziť panel s úryvkami pri otvorení terminálu na hostiteľovi, ktorý ich má."
+        },
+        "companionSide": {
+          "label": "Poloha panela s úryvkami",
+          "description": "Kde sa panel zobrazí vedľa terminálu.",
+          "right": "Vpravo",
+          "left": "Vľavo",
+          "bottom": "Dole"
+        },
+        "companionSize": {
+          "label": "Veľkosť panela s úryvkami",
+          "description": "Šírka, alebo výška pri spodnom umiestnení, v pixeloch."
+        },
+        "companionEdgeButton": {
+          "label": "Tlačidlo na okraji pre panel s úryvkami",
+          "description": "Zobraziť malé tlačidlo na okraji terminálu na otvorenie panela."
+        }
+      },
+      "cancel": "Zrušiť",
+      "loading": "Načítava sa...",
+      "searchPlaceholder": "Vyhľadať útržky",
+      "newFolder": "Nový priečinok",
+      "newSnippet": "Nový útržok",
+      "noFolder": "Žiadny priečinok",
+      "noSnippetsInFolder": "V tomto priečinku nie sú žiadne útržky",
+      "noTerminalTabsOpen": "Nie je otvorená žiadna karta terminálu",
+      "run": "Spustiť",
+      "pasteToTerminal": "Vložiť do terminálu",
+      "copySuccess": "Skopírované do schránky",
+      "importFailed": "Nepodarilo sa importovať útržky",
+      "nameLabel": "Názov",
+      "namePlaceholder": "Názov útržku",
+      "descriptionLabel": "Popis",
+      "descriptionPlaceholder": "Voliteľný popis",
+      "folderLabel": "Priečinok",
+      "typeLabel": "Typ",
+      "typeCommand": "Príkaz",
+      "typeNote": "Poznámka",
+      "commandLabel": "Príkaz",
+      "commandPlaceholder": "Príkaz na spustenie, napr. systemctl status $HOST",
+      "noteLabel": "Poznámka",
+      "notePlaceholder": "Text na vloženie do terminálu",
+      "createSnippetTitle": "Vytvoriť útržok",
+      "createSnippetButton": "Vytvoriť útržok",
+      "createSuccess": "Útržok vytvorený",
+      "createFailed": "Nepodarilo sa vytvoriť útržok",
+      "editSnippetTitle": "Upraviť útržok",
+      "saveSnippetButton": "Uložiť útržok",
+      "updateSuccess": "Útržok aktualizovaný",
+      "updateFailed": "Nepodarilo sa aktualizovať útržok",
+      "deleteFailed": "Nepodarilo sa odstrániť útržok",
+      "createFolderTitle": "Vytvoriť priečinok",
+      "createFolderButton": "Vytvoriť priečinok",
+      "folderCreateSuccess": "Priečinok vytvorený",
+      "folderCreateFailed": "Nepodarilo sa vytvoriť priečinok",
+      "editFolderTitle": "Upraviť priečinok",
+      "saveFolderButton": "Uložiť priečinok",
+      "folderEditSuccess": "Priečinok aktualizovaný",
+      "folderEditFailed": "Nepodarilo sa aktualizovať priečinok",
+      "folderNameLabel": "Názov priečinka",
+      "folderNamePlaceholder": "Názov priečinka",
+      "folderIconLabel": "Ikona",
+      "folderDeleteSuccess": "Priečinok bol odstránený",
+      "folderDeleteFailed": "Nepodarilo sa odstrániť priečinok",
+      "confirmRunMessage": "Spustiť „{{name}}“?",
+      "confirmRunButton": "Spustiť",
+      "runSuccess_one": "Spustený \"{{name}}\" na {{count}} termináli",
+      "runSuccess_few": "Spustený \"{{name}}\" na {{count}} termináloch",
+      "runSuccess_many": "Spustený \"{{name}}\" na {{count}} termináloch",
+      "runSuccess_other": "Spustený \"{{name}}\" na {{count}} termináloch",
+      "pasteSuccess_one": "Vložený \"{{name}}\" do {{count}} terminálu",
+      "pasteSuccess_few": "Vložený \"{{name}}\" do {{count}} terminálov",
+      "pasteSuccess_many": "Vložený \"{{name}}\" do {{count}} terminálov",
+      "pasteSuccess_other": "Vložený \"{{name}}\" do {{count}} terminálov",
+      "admin": {
+        "tabTitle": "Útržky",
+        "count_one": "{{count}} snippet",
+        "count_few": "{{count}} snippetov",
+        "count_many": "{{count}} snippetov",
+        "count_other": "{{count}} snippetov",
+        "add": "Pridať útržok",
+        "namePlaceholder": "Názov útržku",
+        "contentPlaceholder": "Obsah príkazu",
+        "folderPlaceholder": "Priečinok (voliteľné)",
+        "empty": "Tento používateľ nemá žiadne útržky",
+        "deleteConfirm": "Odstrániť útržok „{{name}}“ patriaci používateľovi {{username}}?",
+        "deleted": "Útržok bol odstránený",
+        "deleteFailed": "Nepodarilo sa odstrániť útržok",
+        "requiredFields": "Názov a obsah útržku sú povinné",
+        "saved": "Útržok bol uložený",
+        "saveFailed": "Nepodarilo sa uložiť útržok",
+        "saving": "Ukladá sa...",
+        "save": "Uložiť"
+      },
+      "settingsTitle": "Nastavenia útržkov",
+      "settingsDisplayTitle": "Zobrazenie",
+      "settingsBehaviorTitle": "Správanie",
+      "typeCommandHint": "Spustí sa v aktívnom termináli.",
+      "typeNoteHint": "Vloží sa do aktívneho terminálu bez spustenia.",
+      "variablesHint": "Premenné: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} pre uložené tajomstvo",
+      "sharedBadge": "Zdieľané",
+      "copyToClipboard": "Kopírovať do schránky",
+      "copyFailed": "Nepodarilo sa skopírovať do schránky",
+      "moreOptions": "Viac možností",
+      "moreActions": "Viac akcií",
+      "moveToFolder": "Presunúť do priečinka",
+      "deleteSnippet": "Odstrániť útržok",
+      "deleteSnippetConfirm": "Odstrániť útržok „{{name}}“?",
+      "deleteSuccess": "Útržok bol odstránený",
+      "delete": "Odstrániť",
+      "folderActions": "Akcie priečinka",
+      "addSnippetHere": "Nový útržok tu",
+      "deleteFolder": "Odstrániť priečinok",
+      "deleteFolderConfirm": "Odstrániť priečinok „{{name}}“? Jeho útržky sa presunú mimo priečinka.",
+      "createFolderDescription": "Zoskupte súvisiace útržky dohromady.",
+      "editFolderDescription": "Zmeňte názov, farbu alebo ikonu tohto priečinka.",
+      "folderColorLabel": "Farba",
+      "loadFailed": "Nepodarilo sa načítať útržky",
+      "importSkipExisting": "Importovať (preskočiť existujúce)",
+      "importOverwrite": "Importovať (prepísať existujúce)",
+      "importInvalidFile": "Tento súbor nie je platný export útržkov",
+      "importSuccess": "Importovaných {{imported}}, aktualizovaných {{updated}}, preskočených {{skipped}}",
+      "exportSnippets": "Exportovať útržky",
+      "exportSuccess": "Útržky boli exportované",
+      "exportFailed": "Nepodarilo sa exportovať útržky",
+      "expandAll": "Rozbaliť všetky priečinky",
+      "collapseAll": "Zbaliť všetky priečinky",
+      "docsLink": "Dokumentácia",
+      "noSearchResults": "Žiadne útržky nevyhovujú vášmu vyhľadávaniu",
+      "emptyTitle": "Zatiaľ žiadne útržky",
+      "emptyDescription": "Uložte si príkazy, ktoré často spúšťate, a spúšťajte ich v termináli jedným kliknutím.",
+      "shareSnippet": "Zdieľať útržok",
+      "shareFolder": "Zdieľať priečinok",
+      "shareExpiry": "Vyprší",
+      "shareExpiryOptions": {
+        "h0": "Nikdy",
+        "h1": "O 1 hodinu",
+        "h24": "O 1 deň",
+        "h168": "O 7 dní",
+        "h720": "O 30 dní"
+      },
+      "shareButton": "Zdieľať",
+      "shareSuccess": "Zdieľané s {{count}}",
+      "shareFailed": "Zdieľanie zlyhalo",
+      "shareLoadFailed": "Nepodarilo sa načítať podrobnosti o zdieľaní",
+      "currentAccess": "Aktuálny prístup",
+      "notSharedYet": "Zatiaľ nezdieľané s nikým",
+      "revokeAccess": "Odvolať",
+      "revokeSuccess": "Prístup odvolaný",
+      "revokeFailed": "Nepodarilo sa odvolať prístup",
+      "close": "Zavrieť",
+      "targetHostsLabel": "Cieľové hostiteľské servery",
+      "targetHostsHint": "Vyberte hostiteľské servery, na ktorých sa má tento príkaz spustiť priamo, bez otvoreného terminálu. Ak chcete príkaz spustiť v aktívnom termináli, nechajte pole prázdne.",
+      "clearTargetHosts": "Vymazať",
+      "noHostsAvailable": "Žiadne hostiteľské servery nie sú k dispozícii",
+      "searchHosts": "Hľadať hostiteľské servery",
+      "runOnTargets": "Spustiť na cieľových hostiteľských serveroch",
+      "executionResultTitle": "Výsledky pre \"{{name}}\"",
+      "executionResultDescription": "Výstup z každého cieľového hostiteľského servera.",
+      "executionSuccess": "Úspech",
+      "executionFailed": "Zlyhanie",
+      "directRunSuccess_one": "Spustený \"{{name}}\" na {{count}} hostovi",
+      "directRunSuccess_few": "Spustený \"{{name}}\" na {{count}} hostoch",
+      "directRunSuccess_many": "Spustený \"{{name}}\" na {{count}} hostoch",
+      "directRunSuccess_other": "Spustený \"{{name}}\" na {{count}} hostoch",
+      "directRunPartialFail": "\"{{name}}\" zlyhal na niektorých hostiteľských serveroch",
+      "reorderFailed": "Nepodarilo sa zoradiť útržky",
+      "dropToRemoveFromFolder": "Presuňte sem na presunutie mimo priečinok",
+      "shareSnippetTitle": "Zdieľať \"{{name}}\"",
+      "shareFolderTitle": "Zdieľať priečinok \"{{name}}\"",
+      "shareWith": "Zdieľať s",
+      "usersTab": "Používatelia",
+      "rolesTab": "Role",
+      "shareSearchPlaceholder": "Hľadať používateľov alebo role",
+      "shareNoMatches": "Žiadne zhody",
+      "shareWithCount": "Zdieľať s {{count}}",
+      "shareFolderHint": "Zdieľa každý útržok v tomto priečinku. Útržky pridané neskôr sa nezdieľajú automaticky.",
+      "shareFolderSummary_one": "Zdieľaný {{count}} snippet v tejto priečinku",
+      "shareFolderSummary_few": "Zdieľaných {{count}} snippetov v tomto priečinku",
+      "shareFolderSummary_many": "Zdieľaných {{count}} snippetov v tomto priečinku",
+      "shareFolderSummary_other": "Zdieľaných {{count}} snippetov v tomto priečinku",
+      "grantedBy": "Udelené od",
+      "expired": "Vypršal",
+      "variablesDialogTitle": "Spustiť \"{{name}}\"",
+      "variablesDialogDescription": "Vyplňte hodnoty, ktoré tento útržok potrebuje pred spustením.",
+      "variablesPreviewLabel": "Náhľad",
+      "variablesConfirmButton": "Spustiť",
+      "keybindings": {
+        "runSnippet": "Spustiť existujúci útržok",
+        "snippetLabel": "Útržok",
+        "selectSnippet": "Vyberte útržok",
+        "snippetMissing": "útržok nebol nájdený",
+        "snippetRequired": "Vyberte útržok"
+      },
+      "paletteHintRun": "Spustiť v aktívnej karte terminálu",
+      "host": {
+        "startupTitle": "Štartovací útržok",
+        "quickActionsTitle": "Rýchle akcie",
+        "quickActionsDescription": "Rýchle akcie sa zobrazujú ako tlačidlá na paneli nástrojov Metriky hostiteľa pre spustenie príkazu jedným kliknutím.",
+        "noQuickActions": "Zatiaľ žiadne rýchle akcie.",
+        "buttonLabel": "Štítok tlačidla",
+        "selectSnippet": "Vyberte úryvok...",
+        "addQuickAction": "Pridať akciu",
+        "tabTitle": "Úryvky",
+        "startupDescription": "Spustí sa v termináli pri každom pripojení k tomuto hostiteľovi. Premenné ako $HOST sa doplnia; úryvok, ktorý vyžaduje vstup, sa preskočí.",
+        "none": "Žiadny",
+        "removeQuickAction": "Odstrániť rýchlu akciu",
+        "settings": {
+          "showPanel": {
+            "label": "Panel vedľa terminálu",
+            "description": "Nabídnuť panel s úryvkami vedľa SSH terminálu tohto hostiteľa."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Spúšťanie {{name}}...",
+        "succeeded": "{{name}} bolo úspešne dokončené",
+        "failed": "{{name}} zlyhalo",
+        "error": "Nepodarilo sa spustiť {{name}}"
+      },
+      "paletteHintPaste": "Vložiť do aktívnej karty terminálu",
+      "targetTerminals": "Spustiť v",
+      "targetTerminalsHint": "voliteľné, inak aktívna karta",
+      "selectAll": "Všetky",
+      "selectNone": "Žiadne",
+      "plugin": {
+        "name": "Úryvky",
+        "description": "Ukladajte príkazy, ktoré často spúšťate, a spúšťajte ich v termináli alebo na viacerých hostiteľoch jedným kliknutím."
+      },
+      "revokeConfirm": "Odstrániť prístup pre {{name}}?",
+      "companion": {
+        "toggle": "Panel s úryvkami",
+        "refresh": "Obnoviť"
+      },
+      "card": {
+        "title": "Úryvky",
+        "runsOn": "Spúšťa sa na {{hosts}}"
+      },
+      "secrets": {
+        "title": "Tajomstvá",
+        "description": "Uložte hodnotu raz a používajte ju v ktoromkoľvek útržku ako {{example}}. Je uložená zašifrovaná a vyplní sa pri spustení útržku. Hodnoty sa nikdy nezobrazia znova.",
+        "empty": "Zatiaľ žiadne tajomstvá.",
+        "add": "Pridať tajomstvo",
+        "edit": "Upraviť tajomstvo",
+        "delete": "Odstrániť",
+        "deleteConfirm": "Odstrániť tajomstvo {{name}}?",
+        "save": "Uložiť",
+        "cancel": "Zrušiť",
+        "namePlaceholder": "Názov, napríklad API_KEY",
+        "nameInvalid": "Používajte iba písmená, čísla a podtržník a nezačínajte číslom.",
+        "valuePlaceholder": "Hodnota",
+        "valueKeepPlaceholder": "Nová hodnota (nechajte prázdne, ak chcete ponechať aktuálnu)",
+        "descriptionPlaceholder": "Popis (voliteľné)",
+        "saveFailed": "Tajomstvo sa nepodarilo uložiť",
+        "deleteFailed": "Tajomstvo sa nepodarilo odstrániť",
+        "missing": "Tento útržok používa tajomstvá, ktoré ste neuložili: {{names}}",
+        "loadFailed": "Nepodarilo sa načítať tajomstvá, ktoré tento útržok používa",
+        "usesSecrets": "Používa uložené tajomstvá"
+      },
+      "operations": {
+        "list": {
+          "title": "Zobraziť útržky"
+        },
+        "run": {
+          "title": "Spustiť útržok",
+          "description": "Spustí jeden z vašich útržkov na hostiteľovi. Tajomstvá v ňom sa doplnia a nikdy sa nezobrazia v histórii."
+        },
+        "snippet": "Útržok"
+      },
+      "widget": {
+        "loading": "Načítava sa...",
+        "empty": "Zatiaľ žiadne útržky",
+        "copy": "Kopírovať",
+        "copied": "Skopírované",
+        "maxItems": "Počet zobrazených útržkov"
+      }
     }
   }
 }

@@ -4875,6 +4875,327 @@
       "tree": {
         "containers": "Контејнери"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Исечци"
+      },
+      "permissions": {
+        "view": {
+          "title": "Приказ исечака",
+          "description": "Видите своје исечке, белешке и дељене исечке."
+        },
+        "create": {
+          "title": "Креирање исечака",
+          "description": "Креирајте нове исечке, белешке и фасцикле."
+        },
+        "edit": {
+          "title": "Уређивање исечака",
+          "description": "Преименујте или промените постојеће исечке и фасцикле."
+        },
+        "delete": {
+          "title": "Брисање исечака",
+          "description": "Обришите исечке и фасцикле."
+        },
+        "share": {
+          "title": "Дељење исечака",
+          "description": "Дељите исечке и фасцикле са другим корисницима или улогама."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Савиј фасцикле по подразумеваном",
+          "description": "Отворите сваку фасциклу исечака савијену када отворите панел Исечци."
+        },
+        "showCommands": {
+          "label": "Прикажи команде",
+          "description": "Прикажи прву линију команде сваког исечка испод њеног имена."
+        },
+        "alwaysShowActions": {
+          "label": "Увек прикажи дугмад",
+          "description": "Задржите дугмад за покретање, копирање и уређивање испод сваког исечка видљивим. Искључите да бисте их приказали само приликом превођења."
+        },
+        "confirmExecution": {
+          "label": "Потврди пре покретања",
+          "description": "Питајте пре него што се исечак команде покрене у терминалу."
+        },
+        "fillSudoPassword": {
+          "label": "Попуни sudo лозинку",
+          "description": "Када се фрагмент изврши на хосту без терминала, одговори на sudo захтев са sudo лозинком хоста, или са SSH лозинком ако није подешена."
+        },
+        "companionAutoOpen": {
+          "label": "Отвори панел за фрагменте са терминалом",
+          "description": "Прикажи панел за фрагменте када се терминал отвори на хосту који их има."
+        },
+        "companionSide": {
+          "label": "Позиција панела за фрагменте",
+          "description": "Где се панел налази поред терминала.",
+          "right": "Десно",
+          "left": "Лево",
+          "bottom": "Доле"
+        },
+        "companionSize": {
+          "label": "Величина панела за фрагменте",
+          "description": "Ширина, или висина ако је доле, у пикселима."
+        },
+        "companionEdgeButton": {
+          "label": "Дугме на ивици за панел фрагмената",
+          "description": "Прикажи мало дугме на ивици терминала за отварање панела."
+        }
+      },
+      "cancel": "Откажи",
+      "loading": "Учитавање...",
+      "searchPlaceholder": "Претражи исечке",
+      "newFolder": "Нова фасцикла",
+      "newSnippet": "Нови исечак",
+      "noFolder": "Без фасцикле",
+      "noSnippetsInFolder": "Нема исечака у овој фасцикли",
+      "noTerminalTabsOpen": "Ниједан таб терминала није отворен",
+      "run": "Покрени",
+      "pasteToTerminal": "Налепи у терминал",
+      "copySuccess": "Копирано у клипборд",
+      "importFailed": "Неуспешно увозење исечака",
+      "nameLabel": "Име",
+      "namePlaceholder": "Име исечка",
+      "descriptionLabel": "Опис",
+      "descriptionPlaceholder": "Опциони опис",
+      "folderLabel": "Фасцикла",
+      "typeLabel": "Тип",
+      "typeCommand": "Команда",
+      "typeNote": "Белешка",
+      "commandLabel": "Команда",
+      "commandPlaceholder": "Команда за покретање, нпр. systemctl status $HOST",
+      "noteLabel": "Белешка",
+      "notePlaceholder": "Текст за лепљење у терминал",
+      "createSnippetTitle": "Креирај исечак",
+      "createSnippetButton": "Креирај исечак",
+      "createSuccess": "Исечак креиран",
+      "createFailed": "Неуспешно креирање исечка",
+      "editSnippetTitle": "Уреди исечак",
+      "saveSnippetButton": "Сачувај исечак",
+      "updateSuccess": "Исечак ажуриран",
+      "updateFailed": "Неуспешно ажурирање исечка",
+      "deleteFailed": "Неуспешно брисање исечка",
+      "createFolderTitle": "Креирај фасциклу",
+      "createFolderButton": "Креирај фасциклу",
+      "folderCreateSuccess": "Фасцикла креирана",
+      "folderCreateFailed": "Неуспешно креирање фасцикле",
+      "editFolderTitle": "Уреди фасциклу",
+      "saveFolderButton": "Сачувај фасциклу",
+      "folderEditSuccess": "Фасцикла ажурирана",
+      "folderEditFailed": "Неуспешно ажурирање фасцикле",
+      "folderNameLabel": "Име фасцикле",
+      "folderNamePlaceholder": "Име фасцикле",
+      "folderIconLabel": "Икона",
+      "folderDeleteSuccess": "Фасцикла је обрисана",
+      "folderDeleteFailed": "Брисање фасцикле није успело",
+      "confirmRunMessage": "Извршити „{{name}}“?",
+      "confirmRunButton": "Изврши",
+      "runSuccess_one": "Извршен \"{{name}}\" на {{count}} терминалу",
+      "runSuccess_few": "Извршен \"{{name}}\" на {{count}} терминала",
+      "runSuccess_other": "Извршен \"{{name}}\" на {{count}} терминала",
+      "pasteSuccess_one": "Налепљен \"{{name}}\" у {{count}} терминал",
+      "pasteSuccess_few": "Налепљен \"{{name}}\" у {{count}} терминала",
+      "pasteSuccess_other": "Налепљен \"{{name}}\" у {{count}} терминала",
+      "admin": {
+        "tabTitle": "Исечци",
+        "count_one": "{{count}} фрагмент",
+        "count_few": "{{count}} фрагмента",
+        "count_other": "{{count}} фрагмената",
+        "add": "Додај исечак",
+        "namePlaceholder": "Име исечка",
+        "contentPlaceholder": "Садржај команде",
+        "folderPlaceholder": "Фасцикла (опционо)",
+        "empty": "Овај корисник нема исечака",
+        "deleteConfirm": "Обрисати исечак „{{name}}“ који припада кориснику {{username}}?",
+        "deleted": "Исечак је обрисан",
+        "deleteFailed": "Брисање исечка није успело",
+        "requiredFields": "Име и садржај исечка су обавезни",
+        "saved": "Исечак је сачуван",
+        "saveFailed": "Чување исечка није успело",
+        "saving": "Чување...",
+        "save": "Сачувај"
+      },
+      "settingsTitle": "Подешавања исечака",
+      "settingsDisplayTitle": "Приказ",
+      "settingsBehaviorTitle": "Понашање",
+      "typeCommandHint": "Извршава се у активном терминалу.",
+      "typeNoteHint": "Налепљује се у активни терминал без извршавања.",
+      "variablesHint": "Променљиве: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} за сачувану тајну",
+      "sharedBadge": "Дељено",
+      "copyToClipboard": "Копирај у оставу",
+      "copyFailed": "Копирање у оставу није успело",
+      "moreOptions": "Више опција",
+      "moreActions": "Више радњи",
+      "moveToFolder": "Премести у фасциклу",
+      "deleteSnippet": "Обриши исечак",
+      "deleteSnippetConfirm": "Обрисати исечак „{{name}}“?",
+      "deleteSuccess": "Исечак је обрисан",
+      "delete": "Обриши",
+      "folderActions": "Радње фасцикле",
+      "addSnippetHere": "Нови исечак овде",
+      "deleteFolder": "Обриши фасциклу",
+      "deleteFolderConfirm": "Обрисати фасциклу „{{name}}“? Исечци ће бити извађени из фасцикле.",
+      "createFolderDescription": "Групирајте повезане исечке заједно.",
+      "editFolderDescription": "Промените име, боју или икону ове фасцикле.",
+      "folderColorLabel": "Боја",
+      "loadFailed": "Учитавање исечака није успело",
+      "importSkipExisting": "Увези (заобиђи постојеће)",
+      "importOverwrite": "Увези (препиши постојеће)",
+      "importInvalidFile": "Тај фајл није исправан извоз исечака",
+      "importSuccess": "Увезено {{imported}}, ажурирано {{updated}}, заобиђено {{skipped}}",
+      "exportSnippets": "Извези исечке",
+      "exportSuccess": "Исечци су извезени",
+      "exportFailed": "Извоз исечака није успео",
+      "expandAll": "Прошири све фасцикле",
+      "collapseAll": "Скупи све фасцикле",
+      "docsLink": "Документација",
+      "noSearchResults": "Нема исечака који одговарају вашој претрази",
+      "emptyTitle": "Још нема исечака",
+      "emptyDescription": "Сачувајте команде које често покренете, а затим их покрените у терминалу једним кликом.",
+      "shareSnippet": "Дели фрагмент",
+      "shareFolder": "Дели фасциклу",
+      "shareExpiry": "Истиче",
+      "shareExpiryOptions": {
+        "h0": "Никад",
+        "h1": "За 1 сат",
+        "h24": "За 1 дан",
+        "h168": "За 7 дана",
+        "h720": "За 30 дана"
+      },
+      "shareButton": "Дели",
+      "shareSuccess": "Подељено са {{count}}",
+      "shareFailed": "Делење није успело",
+      "shareLoadFailed": "Учитавање детаља о дељењу није успело",
+      "currentAccess": "Тренутни приступ",
+      "notSharedYet": "Још није подељено са никим",
+      "revokeAccess": "Опозови",
+      "revokeSuccess": "Приступ је опозван",
+      "revokeFailed": "Опозив приступа није успео",
+      "close": "Затвори",
+      "targetHostsLabel": "Циљни хостови",
+      "targetHostsHint": "Изаберите хостове на којима ће се ова команда покренути директно, без отварања терминала. Оставите празно да бисте је покренули у активном терминалу.",
+      "clearTargetHosts": "Очисти",
+      "noHostsAvailable": "Нема доступних хостова",
+      "searchHosts": "Претражи хостове",
+      "runOnTargets": "Покрени на циљним хостовима",
+      "executionResultTitle": "Резултати за „{{name}}“",
+      "executionResultDescription": "Излаз са сваког циљног хоста.",
+      "executionSuccess": "Успешно",
+      "executionFailed": "Неуспешно",
+      "directRunSuccess_one": "Извршен \"{{name}}\" на {{count}} хосту",
+      "directRunSuccess_few": "Извршен \"{{name}}\" на {{count}} хоста",
+      "directRunSuccess_other": "Извршен \"{{name}}\" на {{count}} хостова",
+      "directRunPartialFail": "„{{name}}“ није успело на неким хостовима",
+      "reorderFailed": "Преуређивање фрагмената није успело",
+      "dropToRemoveFromFolder": "Испустите овде да бисте изнели из фасцикле",
+      "shareSnippetTitle": "Дели „{{name}}“",
+      "shareFolderTitle": "Дели фасциклу „{{name}}“",
+      "shareWith": "Дели са",
+      "usersTab": "Корисници",
+      "rolesTab": "Улоге",
+      "shareSearchPlaceholder": "Претражи кориснике или улоге",
+      "shareNoMatches": "Нема поклопаца",
+      "shareWithCount": "Дели са {{count}}",
+      "shareFolderHint": "Дели сваки фрагмент у овој фасцикли. Фрагменти додати касније се не деле аутоматски.",
+      "shareFolderSummary_one": "Подијељен {{count}} фрагмент у овој фасцикли",
+      "shareFolderSummary_few": "Подијељено {{count}} фрагмената у овој фасцикли",
+      "shareFolderSummary_other": "Подијељено {{count}} фрагмената у овој фасцикли",
+      "grantedBy": "Дозволио",
+      "expired": "Истекло",
+      "variablesDialogTitle": "Покрени „{{name}}“",
+      "variablesDialogDescription": "Попуните вредности које овај фрагмент захтева пре покретања.",
+      "variablesPreviewLabel": "Преглед",
+      "variablesConfirmButton": "Покрени",
+      "keybindings": {
+        "runSnippet": "Покрени постојећи фрагмент",
+        "snippetLabel": "Фрагмент",
+        "selectSnippet": "Изаберите фрагмент",
+        "snippetMissing": "фрагмент није пронађен",
+        "snippetRequired": "Изаберите фрагмент"
+      },
+      "paletteHintRun": "Покрени у активном таб-у терминала",
+      "host": {
+        "startupTitle": "Покретни фрагмент",
+        "quickActionsTitle": "Брзе акције",
+        "quickActionsDescription": "Брзе акције се појављују као дугмад у траци алата Метрика хоста за покретање команди једним кликом.",
+        "noQuickActions": "Још нема брзих акција.",
+        "buttonLabel": "Ознака дугмета",
+        "selectSnippet": "Изаберите фрагмент...",
+        "addQuickAction": "Додај акцију",
+        "tabTitle": "Фрагменти",
+        "startupDescription": "Покреће се у терминалу сваки пут када се повезује на овог хоста. Променљиве као што су $HOST се попуњавају; фрагмент који тражи улазне податке се прескаче.",
+        "none": "Ништа",
+        "removeQuickAction": "Уклони брзу акцију",
+        "settings": {
+          "showPanel": {
+            "label": "Панел поред терминала",
+            "description": "Понуди панел за фрагменте поред SSH терминала овог хоста."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Извршавање {{name}}...",
+        "succeeded": "{{name}} је успешно завршен",
+        "failed": "{{name}} није успео",
+        "error": "Није могуће извршити {{name}}"
+      },
+      "paletteHintPaste": "Налепи у активну картицу терминала",
+      "targetTerminals": "Покрени у",
+      "targetTerminalsHint": "опционо, иначе активна картица",
+      "selectAll": "Све",
+      "selectNone": "Ништа",
+      "plugin": {
+        "name": "Фрагменти",
+        "description": "Сачувајте команде које често користите и покрените их у терминалу или на многим хостовима једним кликом."
+      },
+      "revokeConfirm": "Уклонити приступ за {{name}}?",
+      "companion": {
+        "toggle": "Панел за фрагменте",
+        "refresh": "Освежи"
+      },
+      "card": {
+        "title": "Фрагменти",
+        "runsOn": "Извршава се на {{hosts}}"
+      },
+      "secrets": {
+        "title": "Тајне",
+        "description": "Сачувајте вредност једном и користите је у било ком фрагменту као {{example}}. Чува се шифровано и уноси се када се фрагмент изврши. Вредности се никада не приказују поново.",
+        "empty": "Још нема тајни.",
+        "add": "Додај тајну",
+        "edit": "Уреди тајну",
+        "delete": "Обриши",
+        "deleteConfirm": "Обрисати тајну {{name}}?",
+        "save": "Сачувај",
+        "cancel": "Откажи",
+        "namePlaceholder": "Назив, на пример API_KEY",
+        "nameInvalid": "Користите само слова, бројеве и _, и не почињите бројем.",
+        "valuePlaceholder": "Вредност",
+        "valueKeepPlaceholder": "Нова вредност (оставите празно да задржите тренутну)",
+        "descriptionPlaceholder": "Опис (опционо)",
+        "saveFailed": "Није могуће сачувати тајну",
+        "deleteFailed": "Није могуће обрисати тајну",
+        "missing": "Овај фрагмент користи тајне које нисте сачували: {{names}}",
+        "loadFailed": "Није могуће учитати тајне које овај фрагмент користи",
+        "usesSecrets": "Користи сачуване тајне"
+      },
+      "operations": {
+        "list": {
+          "title": "Листа фрагмената"
+        },
+        "run": {
+          "title": "Изврши фрагмент",
+          "description": "Извршава један од ваших фрагмената на хосту. Тајни у њему се аутоматски попуњавају и никада се не приказују у историји."
+        },
+        "snippet": "Фрагмент"
+      },
+      "widget": {
+        "loading": "Учитавање...",
+        "empty": "Још нема фрагмената",
+        "copy": "Копирај",
+        "copied": "Копирано",
+        "maxItems": "Прикажи фрагменте"
+      }
     }
   }
 }

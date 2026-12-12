@@ -4661,6 +4661,317 @@
       "tree": {
         "containers": "容器"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "代码片段"
+      },
+      "permissions": {
+        "view": {
+          "title": "查看代码片段",
+          "description": "查看您自己的代码片段、笔记和共享代码片段。"
+        },
+        "create": {
+          "title": "创建代码片段",
+          "description": "创建新的代码片段、笔记和文件夹。"
+        },
+        "edit": {
+          "title": "编辑代码片段",
+          "description": "重命名或修改现有的代码片段和文件夹。"
+        },
+        "delete": {
+          "title": "删除代码片段",
+          "description": "删除代码片段和文件夹。"
+        },
+        "share": {
+          "title": "共享代码片段",
+          "description": "与其他用户或角色共享代码片段和文件夹。"
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "默认折叠文件夹",
+          "description": "打开代码片段面板时，默认折叠每个代码片段文件夹。"
+        },
+        "showCommands": {
+          "label": "显示命令",
+          "description": "在每个代码片段名称下方显示其命令的第一行。"
+        },
+        "alwaysShowActions": {
+          "label": "始终显示按钮",
+          "description": "始终显示每个代码片段下方的运行、复制和编辑按钮。关闭后，仅在悬停时显示。"
+        },
+        "confirmExecution": {
+          "label": "运行前确认",
+          "description": "在终端中运行命令代码片段前进行确认。"
+        },
+        "fillSudoPassword": {
+          "label": "自动填充 sudo 密码",
+          "description": "当代码片段在没有终端的主机上运行时，使用主机的 sudo 密码回答其 sudo 提示；如果未设置 sudo 密码，则使用其 SSH 密码。"
+        },
+        "companionAutoOpen": {
+          "label": "打开终端时显示代码片段面板",
+          "description": "当在拥有代码片段的终端上打开时，显示代码片段面板。"
+        },
+        "companionSide": {
+          "label": "代码片段面板位置",
+          "description": "面板相对于终端的位置。",
+          "right": "右侧",
+          "left": "左侧",
+          "bottom": "底部"
+        },
+        "companionSize": {
+          "label": "代码片段面板大小",
+          "description": "宽度，或位于底部时的高度，单位为像素。"
+        },
+        "companionEdgeButton": {
+          "label": "代码片段面板边缘按钮",
+          "description": "在终端边缘显示一个小按钮，用于打开面板。"
+        }
+      },
+      "cancel": "取消",
+      "loading": "加载中...",
+      "searchPlaceholder": "搜索代码片段",
+      "newFolder": "新建文件夹",
+      "newSnippet": "新建代码片段",
+      "noFolder": "无文件夹",
+      "noSnippetsInFolder": "此文件夹中无代码片段",
+      "noTerminalTabsOpen": "未打开任何终端标签页",
+      "run": "运行",
+      "pasteToTerminal": "粘贴到终端",
+      "copySuccess": "已复制到剪贴板",
+      "importFailed": "导入代码片段失败",
+      "nameLabel": "名称",
+      "namePlaceholder": "代码片段名称",
+      "descriptionLabel": "描述",
+      "descriptionPlaceholder": "可选描述",
+      "folderLabel": "文件夹",
+      "typeLabel": "类型",
+      "typeCommand": "命令",
+      "typeNote": "笔记",
+      "commandLabel": "命令",
+      "commandPlaceholder": "要运行的命令，例如 systemctl status $HOST",
+      "noteLabel": "笔记",
+      "notePlaceholder": "要粘贴到终端的文本",
+      "createSnippetTitle": "创建代码片段",
+      "createSnippetButton": "创建代码片段",
+      "createSuccess": "代码片段已创建",
+      "createFailed": "创建代码片段失败",
+      "editSnippetTitle": "编辑代码片段",
+      "saveSnippetButton": "保存代码片段",
+      "updateSuccess": "代码片段已更新",
+      "updateFailed": "更新代码片段失败",
+      "deleteFailed": "删除代码片段失败",
+      "createFolderTitle": "创建文件夹",
+      "createFolderButton": "创建文件夹",
+      "folderCreateSuccess": "文件夹已创建",
+      "folderCreateFailed": "创建文件夹失败",
+      "editFolderTitle": "编辑文件夹",
+      "saveFolderButton": "保存文件夹",
+      "folderEditSuccess": "文件夹已更新",
+      "folderEditFailed": "更新文件夹失败",
+      "folderNameLabel": "文件夹名称",
+      "folderNamePlaceholder": "文件夹名称",
+      "folderIconLabel": "图标",
+      "folderDeleteSuccess": "文件夹已删除",
+      "folderDeleteFailed": "删除文件夹失败",
+      "confirmRunMessage": "运行“{{name}}”？",
+      "confirmRunButton": "运行",
+      "runSuccess_other": "在 {{count}} 个终端上运行了“{{name}}”",
+      "pasteSuccess_other": "将“{{name}}”粘贴到 {{count}} 个终端",
+      "admin": {
+        "tabTitle": "代码片段",
+        "count_other": "{{count}} 个代码片段",
+        "add": "添加代码片段",
+        "namePlaceholder": "代码片段名称",
+        "contentPlaceholder": "命令内容",
+        "folderPlaceholder": "文件夹（可选）",
+        "empty": "该用户没有代码片段",
+        "deleteConfirm": "删除属于 {{username}} 的代码片段“{{name}}”？",
+        "deleted": "代码片段已删除",
+        "deleteFailed": "删除代码片段失败",
+        "requiredFields": "代码片段名称和内容不能为空",
+        "saved": "代码片段已保存",
+        "saveFailed": "保存代码片段失败",
+        "saving": "保存中...",
+        "save": "保存"
+      },
+      "settingsTitle": "代码片段设置",
+      "settingsDisplayTitle": "显示",
+      "settingsBehaviorTitle": "行为",
+      "typeCommandHint": "在活动的终端中运行。",
+      "typeNoteHint": "粘贴到活动的终端中，但不运行。",
+      "variablesHint": "变量：$HOST、$USER、$PORT、$NAME、${INPUT_1:Label}，以及用于引用已保存密钥的 {{secret}}",
+      "sharedBadge": "已共享",
+      "copyToClipboard": "复制到剪贴板",
+      "copyFailed": "复制到剪贴板失败",
+      "moreOptions": "更多选项",
+      "moreActions": "更多操作",
+      "moveToFolder": "移动到文件夹",
+      "deleteSnippet": "删除代码片段",
+      "deleteSnippetConfirm": "删除代码片段“{{name}}”？",
+      "deleteSuccess": "代码片段已删除",
+      "delete": "删除",
+      "folderActions": "文件夹操作",
+      "addSnippetHere": "在此处新建代码片段",
+      "deleteFolder": "删除文件夹",
+      "deleteFolderConfirm": "删除文件夹“{{name}}”？其中的代码片段将移出该文件夹。",
+      "createFolderDescription": "将相关的代码片段分组在一起。",
+      "editFolderDescription": "更改此文件夹的名称、颜色或图标。",
+      "folderColorLabel": "颜色",
+      "loadFailed": "加载代码片段失败",
+      "importSkipExisting": "导入（跳过已存在的）",
+      "importOverwrite": "导入（覆盖已存在的）",
+      "importInvalidFile": "该文件不是有效的代码片段导出文件",
+      "importSuccess": "已导入 {{imported}} 个，已更新 {{updated}} 个，已跳过 {{skipped}} 个",
+      "exportSnippets": "导出代码片段",
+      "exportSuccess": "代码片段已导出",
+      "exportFailed": "导出代码片段失败",
+      "expandAll": "展开所有文件夹",
+      "collapseAll": "折叠所有文件夹",
+      "docsLink": "文档",
+      "noSearchResults": "没有代码片段匹配您的搜索",
+      "emptyTitle": "暂无代码片段",
+      "emptyDescription": "保存您经常运行的命令，然后在终端中一键运行它们。",
+      "shareSnippet": "共享代码片段",
+      "shareFolder": "共享文件夹",
+      "shareExpiry": "过期时间",
+      "shareExpiryOptions": {
+        "h0": "永不过期",
+        "h1": "1 小时后",
+        "h24": "1 天后",
+        "h168": "7 天后",
+        "h720": "30 天后"
+      },
+      "shareButton": "共享",
+      "shareSuccess": "已与 {{count}} 人共享",
+      "shareFailed": "共享失败",
+      "shareLoadFailed": "加载共享详情失败",
+      "currentAccess": "当前访问权限",
+      "notSharedYet": "尚未与任何人共享",
+      "revokeAccess": "撤销",
+      "revokeSuccess": "访问权限已撤销",
+      "revokeFailed": "撤销访问权限失败",
+      "close": "关闭",
+      "targetHostsLabel": "目标主机",
+      "targetHostsHint": "选择要直接在此命令上运行的主机，无需打开终端。留空则在活动终端中运行。",
+      "clearTargetHosts": "清除",
+      "noHostsAvailable": "没有可用的主机",
+      "searchHosts": "搜索主机",
+      "runOnTargets": "在目标主机上运行",
+      "executionResultTitle": "“{{name}}”的结果",
+      "executionResultDescription": "来自每个目标主机的输出。",
+      "executionSuccess": "成功",
+      "executionFailed": "失败",
+      "directRunSuccess_other": "在 {{count}} 个主机上运行了“{{name}}”",
+      "directRunPartialFail": "“{{name}}”在某些主机上运行失败",
+      "reorderFailed": "重新排序代码片段失败",
+      "dropToRemoveFromFolder": "拖放到此处以移出文件夹",
+      "shareSnippetTitle": "共享“{{name}}”",
+      "shareFolderTitle": "共享文件夹“{{name}}”",
+      "shareWith": "共享给",
+      "usersTab": "用户",
+      "rolesTab": "角色",
+      "shareSearchPlaceholder": "搜索用户或角色",
+      "shareNoMatches": "无匹配项",
+      "shareWithCount": "与 {{count}} 人共享",
+      "shareFolderHint": "共享此文件夹中的所有代码片段。稍后添加的代码片段不会自动共享。",
+      "shareFolderSummary_other": "此文件夹中共享了 {{count}} 个代码片段",
+      "grantedBy": "授权者",
+      "expired": "已过期",
+      "variablesDialogTitle": "运行“{{name}}”",
+      "variablesDialogDescription": "在运行此代码片段之前，请填写所需的值。",
+      "variablesPreviewLabel": "预览",
+      "variablesConfirmButton": "运行",
+      "keybindings": {
+        "runSnippet": "运行现有代码片段",
+        "snippetLabel": "代码片段",
+        "selectSnippet": "选择一个代码片段",
+        "snippetMissing": "未找到代码片段",
+        "snippetRequired": "选择一个代码片段"
+      },
+      "paletteHintRun": "在活动终端标签页中运行",
+      "host": {
+        "startupTitle": "启动代码片段",
+        "quickActionsTitle": "快速操作",
+        "quickActionsDescription": "快速操作会作为按钮显示在主机指标工具栏中，用于一键执行命令。",
+        "noQuickActions": "暂无快速操作。",
+        "buttonLabel": "按钮标签",
+        "selectSnippet": "选择代码片段...",
+        "addQuickAction": "添加操作",
+        "tabTitle": "代码片段",
+        "startupDescription": "每次连接到该主机时，在终端中运行。变量（如 $HOST）会被自动填充；需要用户输入的代码片段将被跳过。",
+        "none": "无",
+        "removeQuickAction": "移除快捷操作",
+        "settings": {
+          "showPanel": {
+            "label": "终端旁边的面板",
+            "description": "在此主机的 SSH 终端旁提供代码片段面板。"
+          }
+        }
+      },
+      "quickActions": {
+        "running": "正在执行 {{name}}...",
+        "succeeded": "{{name}} 执行成功",
+        "failed": "{{name}} 执行失败",
+        "error": "执行 {{name}} 失败"
+      },
+      "paletteHintPaste": "粘贴到当前活动的终端标签页",
+      "targetTerminals": "运行于",
+      "targetTerminalsHint": "可选，否则为当前活动标签页",
+      "selectAll": "全部",
+      "selectNone": "无",
+      "plugin": {
+        "name": "代码片段",
+        "description": "保存常用命令，一键在终端或多台主机上运行。"
+      },
+      "revokeConfirm": "移除 {{name}} 的访问权限？",
+      "companion": {
+        "toggle": "代码片段面板",
+        "refresh": "刷新"
+      },
+      "card": {
+        "title": "代码片段",
+        "runsOn": "在 {{hosts}} 上运行"
+      },
+      "secrets": {
+        "title": "密钥",
+        "description": "只需保存一次值，即可在任何代码片段中以 {{example}} 的形式使用。该值经过加密存储，并在代码片段运行时自动填充。值永远不会再次显示。",
+        "empty": "暂无密钥。",
+        "add": "添加密钥",
+        "edit": "编辑密钥",
+        "delete": "删除",
+        "deleteConfirm": "确定要删除密钥 {{name}} 吗？",
+        "save": "保存",
+        "cancel": "取消",
+        "namePlaceholder": "名称，例如 API_KEY",
+        "nameInvalid": "仅允许使用字母、数字和下划线，且不能以数字开头。",
+        "valuePlaceholder": "值",
+        "valueKeepPlaceholder": "新值（留空则保留当前值）",
+        "descriptionPlaceholder": "描述（可选）",
+        "saveFailed": "无法保存密钥",
+        "deleteFailed": "无法删除密钥",
+        "missing": "此代码片段使用了您尚未保存的密钥：{{names}}",
+        "loadFailed": "无法加载此代码片段使用的密钥",
+        "usesSecrets": "使用已保存的密钥"
+      },
+      "operations": {
+        "list": {
+          "title": "列出代码片段"
+        },
+        "run": {
+          "title": "运行代码片段",
+          "description": "在主机上运行其中一个代码片段。其中的密钥会被自动填充，且不会显示在历史记录中。"
+        },
+        "snippet": "代码片段"
+      },
+      "widget": {
+        "loading": "加载中...",
+        "empty": "暂无代码片段",
+        "copy": "复制",
+        "copied": "已复制",
+        "maxItems": "显示的代码片段数量"
+      }
     }
   }
 }

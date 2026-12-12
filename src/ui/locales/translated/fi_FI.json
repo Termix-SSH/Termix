@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "Kontit"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Koodinpätkät"
+      },
+      "permissions": {
+        "view": {
+          "title": "Koodinpätkien katselu",
+          "description": "Katso omia koodinpätkiäsi, muistiinpanoja ja jaettuja koodinpätkiä."
+        },
+        "create": {
+          "title": "Koodinpätkien luominen",
+          "description": "Luo uusia koodinpätkiä, muistiinpanoja ja kansioita."
+        },
+        "edit": {
+          "title": "Koodinpätkien muokkaaminen",
+          "description": "Nimeä uudelleen tai muokkaa olemassa olevia koodinpätkiä ja kansioita."
+        },
+        "delete": {
+          "title": "Koodinpätkien poistaminen",
+          "description": "Poista koodinpätkiä ja kansioita."
+        },
+        "share": {
+          "title": "Koodinpätkien jakaminen",
+          "description": "Jaa koodinpätkiä ja kansioita muiden käyttäjien tai roolien kanssa."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Tiivistä kansiot oletuksena",
+          "description": "Avaa kunkin koodinpätkäkansion sisältö tiivistettynä, kun avaat Koodinpätkät-paneelin."
+        },
+        "showCommands": {
+          "label": "Näytä komennot",
+          "description": "Näytä kunkin koodinpätkän komennon ensimmäinen rivi sen nimen alla."
+        },
+        "alwaysShowActions": {
+          "label": "Näytä painikkeet aina",
+          "description": "Pidä suorita-, kopioi- ja muokkaa-painikkeet näkyvissä kunkin koodinpätkän alla. Poista käytöstä näkyäkseen vain hiiren vierityksellä."
+        },
+        "confirmExecution": {
+          "label": "Vahvista ennen suorittamista",
+          "description": "Kysy vahvistus ennen komennon suorittamista terminaalissa."
+        },
+        "fillSudoPassword": {
+          "label": "Täytä sudo-salasana",
+          "description": "Kun komentosarjaa suoritetaan isäntälaitteella ilman terminaalia, vastaa sudo-pyyntöön isäntälaitteen sudo-salasanaa käyttäen tai SSH-salasanaa, jos sudo-salasanaa ei ole määritetty."
+        },
+        "companionAutoOpen": {
+          "label": "Avaa koodinpätkien paneeli terminaalin kanssa",
+          "description": "Näytä koodinpätkien paneeli, kun terminaali avautuu isäntäpalvelimella, jossa se on käytössä."
+        },
+        "companionSide": {
+          "label": "Koodinpätkien paneelin sijainti",
+          "description": "Missä paneeli sijaitsee terminaalin vieressä.",
+          "right": "Oikealla",
+          "left": "Vasemmalla",
+          "bottom": "Alareunassa"
+        },
+        "companionSize": {
+          "label": "Koodinpätkien paneelin koko",
+          "description": "Leveys tai alareunan korkeus pikseleinä."
+        },
+        "companionEdgeButton": {
+          "label": "Koodinpätkien paneelin reunapainike",
+          "description": "Näytä pieni painike terminaalireunassa paneelin avaamiseksi."
+        }
+      },
+      "cancel": "Peruuta",
+      "loading": "Ladataan...",
+      "searchPlaceholder": "Hae koodinpätkiä",
+      "newFolder": "Uusi kansio",
+      "newSnippet": "Uusi koodinpätkä",
+      "noFolder": "Ei kansiota",
+      "noSnippetsInFolder": "Tässä kansiossa ei ole koodinpätkiä",
+      "noTerminalTabsOpen": "Yhtään terminaalin välilehteä ei ole auki",
+      "run": "Suorita",
+      "pasteToTerminal": "Liitä terminaaliin",
+      "copySuccess": "Kopioitu leikepöydälle",
+      "importFailed": "Koodinpätkien tuonti epäonnistui",
+      "nameLabel": "Nimi",
+      "namePlaceholder": "Koodinpätkän nimi",
+      "descriptionLabel": "Kuvaus",
+      "descriptionPlaceholder": "Valinnainen kuvaus",
+      "folderLabel": "Kansio",
+      "typeLabel": "Tyyppi",
+      "typeCommand": "Komento",
+      "typeNote": "Muistiinpano",
+      "commandLabel": "Komento",
+      "commandPlaceholder": "Suoritettava komento, esim. systemctl status $HOST",
+      "noteLabel": "Muistiinpano",
+      "notePlaceholder": "Teksti, joka liitetään terminaaliin",
+      "createSnippetTitle": "Luo koodinpätkä",
+      "createSnippetButton": "Luo koodinpätkä",
+      "createSuccess": "Koodinpätkä luotu",
+      "createFailed": "Koodinpätkän luominen epäonnistui",
+      "editSnippetTitle": "Muokkaa koodinpätkää",
+      "saveSnippetButton": "Tallenna koodinpätkä",
+      "updateSuccess": "Koodinpätkä päivitetty",
+      "updateFailed": "Koodinpätkän päivitys epäonnistui",
+      "deleteFailed": "Koodinpätkän poisto epäonnistui",
+      "createFolderTitle": "Luo kansio",
+      "createFolderButton": "Luo kansio",
+      "folderCreateSuccess": "Kansio luotu",
+      "folderCreateFailed": "Kansion luominen epäonnistui",
+      "editFolderTitle": "Muokkaa kansiota",
+      "saveFolderButton": "Tallenna kansio",
+      "folderEditSuccess": "Kansio päivitetty",
+      "folderEditFailed": "Kansion päivitys epäonnistui",
+      "folderNameLabel": "Kansion nimi",
+      "folderNamePlaceholder": "Kansion nimi",
+      "folderIconLabel": "Kuvake",
+      "folderDeleteSuccess": "Kansio poistettu",
+      "folderDeleteFailed": "Kansion poistaminen epäonnistui",
+      "confirmRunMessage": "Suoritetaanko \"{{name}}\"?",
+      "confirmRunButton": "Suorita",
+      "runSuccess_one": "Suoritettu \"{{name}}\" {{count}} pääteikkunassa",
+      "runSuccess_other": "Suoritettu \"{{name}}\" {{count}} pääteikkunassa",
+      "pasteSuccess_one": "Liitetty \"{{name}}\" {{count}} pääteikkunaan",
+      "pasteSuccess_other": "Liitetty \"{{name}}\" {{count}} pääteikkunaan",
+      "admin": {
+        "tabTitle": "Koodinpätkät",
+        "count_one": "{{count}} koodinpätkä",
+        "count_other": "{{count}} koodinpätkää",
+        "add": "Lisää koodinpätkä",
+        "namePlaceholder": "Koodinpätkän nimi",
+        "contentPlaceholder": "Komennon sisältö",
+        "folderPlaceholder": "Kansio (valinnainen)",
+        "empty": "Tällä käyttäjällä ei ole koodinpätkiä",
+        "deleteConfirm": "Poistetaanko {{username}}n koodinpätkä \"{{name}}\"?",
+        "deleted": "Koodinpätkä poistettu",
+        "deleteFailed": "Koodinpätkän poistaminen epäonnistui",
+        "requiredFields": "Koodinpätkän nimi ja sisältö ovat pakollisia",
+        "saved": "Koodinpätkä tallennettu",
+        "saveFailed": "Koodinpätkän tallentaminen epäonnistui",
+        "saving": "Tallennetaan...",
+        "save": "Tallenna"
+      },
+      "settingsTitle": "Koodinpätkien asetukset",
+      "settingsDisplayTitle": "Näyttö",
+      "settingsBehaviorTitle": "Käyttäytyminen",
+      "typeCommandHint": "Suoritetaan aktiivisessa pääteikkunassa.",
+      "typeNoteHint": "Liitetään aktiiviseen pääteikkunaan ilman suorittamista.",
+      "variablesHint": "Muuttujat: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} tallennetulle salaiselle",
+      "sharedBadge": "Jaettu",
+      "copyToClipboard": "Kopioi leikepöydälle",
+      "copyFailed": "Kopiointi leikepöydälle epäonnistui",
+      "moreOptions": "Lisää vaihtoehtoja",
+      "moreActions": "Lisää toimintoja",
+      "moveToFolder": "Siirrä kansioon",
+      "deleteSnippet": "Poista koodinpätkä",
+      "deleteSnippetConfirm": "Poistetaanko koodinpätkä \"{{name}}\"?",
+      "deleteSuccess": "Koodinpätkä poistettu",
+      "delete": "Poista",
+      "folderActions": "Kansion toiminnot",
+      "addSnippetHere": "Uusi koodinpätkä tähän",
+      "deleteFolder": "Poista kansio",
+      "deleteFolderConfirm": "Poistetaanko kansio \"{{name}}\"? Koodinpätkät siirtyvät pois kansiosta.",
+      "createFolderDescription": "Ryhmittele samankaltaiset koodinpätkät yhteen.",
+      "editFolderDescription": "Muuta tämän kansion nimeä, väriä tai kuvaketta.",
+      "folderColorLabel": "Väri",
+      "loadFailed": "Koodinpätkien lataaminen epäonnistui",
+      "importSkipExisting": "Tuo (ohita olemassa olevat)",
+      "importOverwrite": "Tuo (kirjoita olemassa olevien päälle)",
+      "importInvalidFile": "Tämä tiedosto ei ole kelvollinen koodinpätkien vientitiedosto",
+      "importSuccess": "Tuotu {{imported}}, päivitetty {{updated}}, ohitettu {{skipped}}",
+      "exportSnippets": "Vie koodinpätkät",
+      "exportSuccess": "Koodinpätkät viety",
+      "exportFailed": "Koodinpätkien vienti epäonnistui",
+      "expandAll": "Laajenna kaikki kansiot",
+      "collapseAll": "Kutista kaikki kansiot",
+      "docsLink": "Dokumentaatio",
+      "noSearchResults": "Hakuun ei löydy vastaavia koodinpätkiä",
+      "emptyTitle": "Ei vielä koodinpätkiä",
+      "emptyDescription": "Tallenna komentoja, joita käytät usein, ja suorita ne pääteohjelmassa yhdellä napsautuksella.",
+      "shareSnippet": "Jaa koodinpätkä",
+      "shareFolder": "Jaa kansio",
+      "shareExpiry": "Vanhenee",
+      "shareExpiryOptions": {
+        "h0": "Ei koskaan",
+        "h1": "1 tunnin kuluttua",
+        "h24": "1 päivän kuluttua",
+        "h168": "7 päivän kuluttua",
+        "h720": "30 päivän kuluttua"
+      },
+      "shareButton": "Jaa",
+      "shareSuccess": "Jaettu {{count}} käyttäjän kanssa",
+      "shareFailed": "Jakaminen epäonnistui",
+      "shareLoadFailed": "Jakamistietojen lataaminen epäonnistui",
+      "currentAccess": "Nykyinen pääsy",
+      "notSharedYet": "Ei vielä jaettu kenenkään kanssa",
+      "revokeAccess": "Peruuta",
+      "revokeSuccess": "Pääsy peruutettu",
+      "revokeFailed": "Pääsyn peruuttaminen epäonnistui",
+      "close": "Sulje",
+      "targetHostsLabel": "Kohdepalvelimet",
+      "targetHostsHint": "Valitse palvelimet, joilla tämä komento suoritetaan suoraan ilman avointa pääteikkunaa. Jätä tyhjäksi, jos haluat suorittaa sen aktiivisessa päätevälilehdessä.",
+      "clearTargetHosts": "Tyhjennä",
+      "noHostsAvailable": "Palvelimia ei ole saatavilla",
+      "searchHosts": "Hae palvelimia",
+      "runOnTargets": "Suorita kohdepalvelimilla",
+      "executionResultTitle": "Tulokset kohteelle \"{{name}}\"",
+      "executionResultDescription": "Jokaisen kohdepalvelimen tuotos.",
+      "executionSuccess": "Onnistui",
+      "executionFailed": "Epäonnistui",
+      "directRunSuccess_one": "Suoritettu \"{{name}}\" {{count}} isäntäpalvelimella",
+      "directRunSuccess_other": "Suoritettu \"{{name}}\" {{count}} isäntäpalvelimella",
+      "directRunPartialFail": "\"{{name}}\" epäonnistui joillakin palvelimilla",
+      "reorderFailed": "Koodinpätkien uudelleenjärjestely epäonnistui",
+      "dropToRemoveFromFolder": "Pudota tähän siirtääksesi pois kansiosta",
+      "shareSnippetTitle": "Jaa \"{{name}}\"",
+      "shareFolderTitle": "Jaa kansio \"{{name}}\"",
+      "shareWith": "Jaa kanssa",
+      "usersTab": "Käyttäjät",
+      "rolesTab": "Roolit",
+      "shareSearchPlaceholder": "Hae käyttäjiä tai rooleja",
+      "shareNoMatches": "Ei osumia",
+      "shareWithCount": "Jaa {{count}} käyttäjän kanssa",
+      "shareFolderHint": "Jaa kaikki tämän kansion koodinpätkät. Myöhemmin lisättyjä koodinpätkiä ei jaeta automaattisesti.",
+      "shareFolderSummary_one": "Jaettu {{count}} koodinpätkä tässä kansiossa",
+      "shareFolderSummary_other": "Jaettu {{count}} koodinpätkää tässä kansiossa",
+      "grantedBy": "Myöntäjä",
+      "expired": "Vanhentunut",
+      "variablesDialogTitle": "Suorita \"{{name}}\"",
+      "variablesDialogDescription": "Täytä tämän koodinpätkän tarvitsemat arvot ennen suorittamista.",
+      "variablesPreviewLabel": "Esikatselu",
+      "variablesConfirmButton": "Suorita",
+      "keybindings": {
+        "runSnippet": "Suorita olemassa oleva koodinpätkä",
+        "snippetLabel": "Koodinpätkä",
+        "selectSnippet": "Valitse koodinpätkä",
+        "snippetMissing": "koodinpätkää ei löydy",
+        "snippetRequired": "Valitse koodinpätkä"
+      },
+      "paletteHintRun": "Suorita aktiivisessa päätevälilehdessä",
+      "host": {
+        "startupTitle": "Käynnistyskoodinpätkä",
+        "quickActionsTitle": "Pikatoiminnot",
+        "quickActionsDescription": "Pikatoiminnot näkyvät painikkeina Palvelinmetriikat-työkalurivillä yhden napsautuksen komentosuoritusta varten.",
+        "noQuickActions": "Ei vielä pikatoimintoja.",
+        "buttonLabel": "Painikkeen nimi",
+        "selectSnippet": "Valitse koodinpätkä...",
+        "addQuickAction": "Lisää toiminto",
+        "tabTitle": "Koodinpätkät",
+        "startupDescription": "Suoritetaan terminaalissa aina, kun yhdistetään tähän isäntään. Muuttujat kuten $HOST täytetään automaattisesti; koodinpätkät, jotka pyytävät syötteitä, ohitetaan.",
+        "none": "Ei mitään",
+        "removeQuickAction": "Poista pikatoiminto",
+        "settings": {
+          "showPanel": {
+            "label": "Paneeli terminaalista vieressä",
+            "description": "Tarjoa koodinpätkien paneeli tämän isäntäpalvelimen SSH-terminaalin vieressä."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Suoritetaan {{name}}...",
+        "succeeded": "{{name}} suoritettu onnistuneesti",
+        "failed": "{{name}} epäonnistui",
+        "error": "{{name}}:n suoritus epäonnistui"
+      },
+      "paletteHintPaste": "Liitä aktiiviseen terminaalin välilehteen",
+      "targetTerminals": "Suorita",
+      "targetTerminalsHint": "valinnainen, muuten aktiivinen välilehti",
+      "selectAll": "Kaikki",
+      "selectNone": "Ei mitään",
+      "plugin": {
+        "name": "Koodinpätkät",
+        "description": "Tallenna usein käyttämäsi komennot ja suorita ne terminaalissa tai useilla isäntälaitteilla yhdellä napsautuksella."
+      },
+      "revokeConfirm": "Poistetaanko {{name}}:n pääsy?",
+      "companion": {
+        "toggle": "Koodinpätkien paneeli",
+        "refresh": "Päivitä"
+      },
+      "card": {
+        "title": "Koodinpätkät",
+        "runsOn": "Suorittaa palvelimilla {{hosts}}"
+      },
+      "secrets": {
+        "title": "Salaiset arvot",
+        "description": "Tallenna arvo kerran ja käytä sitä missä tahansa komentosnippetissä muodossa {{example}}. Arvo tallennetaan salattuna ja täytetään snippetin suorittuessa. Arvoja ei koskaan näytetä uudelleen.",
+        "empty": "Salaisia arvoja ei vielä ole.",
+        "add": "Lisää salainen arvo",
+        "edit": "Muokkaa salaista arvoa",
+        "delete": "Poista",
+        "deleteConfirm": "Haluatko poistaa salaisen arvon {{name}}?",
+        "save": "Tallenna",
+        "cancel": "Peruuta",
+        "namePlaceholder": "Nimi, esimerkiksi API_KEY",
+        "nameInvalid": "Käytä vain kirjaimia, numeroita ja alaviivaa (_), äläkä aloita numerolla.",
+        "valuePlaceholder": "Arvo",
+        "valueKeepPlaceholder": "Uusi arvo (jätä tyhjäksi, jos haluat pitää nykyisen)",
+        "descriptionPlaceholder": "Kuvaus (valinnainen)",
+        "saveFailed": "Salaisen arvon tallennus epäonnistui",
+        "deleteFailed": "Salaisen arvon poisto epäonnistui",
+        "missing": "Tämä snippet käyttää salaisia arvoja, joita et ole tallentanut: {{names}}",
+        "loadFailed": "Tämän snippetin käyttämien salaisten arvojen lataaminen epäonnistui",
+        "usesSecrets": "Käyttää tallennettuja salaisia arvoja"
+      },
+      "operations": {
+        "list": {
+          "title": "Näytä komentosnippetit"
+        },
+        "run": {
+          "title": "Suorita komentosnippetti",
+          "description": "Suorittaa yhden komentosnippeteistäsi isäntälaitteella. Siinä olevat salasanat täytetään automaattisesti eivätkä näy komentohistoriassa."
+        },
+        "snippet": "Komentosnippetti"
+      },
+      "widget": {
+        "loading": "Ladataan...",
+        "empty": "Ei vielä komentosnippettejä",
+        "copy": "Kopioi",
+        "copied": "Kopioitu",
+        "maxItems": "Näytettävät komentosnippetit"
+      }
     }
   }
 }

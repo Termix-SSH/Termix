@@ -4982,6 +4982,332 @@
       "tree": {
         "containers": "Контейнеры"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Сниппеты"
+      },
+      "permissions": {
+        "view": {
+          "title": "Просмотр сниппетов",
+          "description": "Просмотр ваших собственных сниппетов, заметок и общих сниппетов."
+        },
+        "create": {
+          "title": "Создание сниппетов",
+          "description": "Создание новых сниппетов, заметок и папок."
+        },
+        "edit": {
+          "title": "Редактирование сниппетов",
+          "description": "Переименование или изменение существующих сниппетов и папок."
+        },
+        "delete": {
+          "title": "Удаление сниппетов",
+          "description": "Удаление сниппетов и папок."
+        },
+        "share": {
+          "title": "Общий доступ к сниппетам",
+          "description": "Предоставление доступа к сниппетам и папкам другим пользователям или ролям."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Сворачивать папки по умолчанию",
+          "description": "Открывать каждую папку со сниппетами в свёрнутом состоянии при открытии панели сниппетов."
+        },
+        "showCommands": {
+          "label": "Показывать команды",
+          "description": "Показывать первую строку команды каждого сниппета под его названием."
+        },
+        "alwaysShowActions": {
+          "label": "Всегда показывать кнопки",
+          "description": "Всегда показывать кнопки запуска, копирования и редактирования под каждым сниппетом. Отключите, чтобы показывать их только при наведении."
+        },
+        "confirmExecution": {
+          "label": "Подтверждать перед запуском",
+          "description": "Запрашивать подтверждение перед выполнением сниппета с командой в терминале."
+        },
+        "fillSudoPassword": {
+          "label": "Заполнить пароль sudo",
+          "description": "При запуске сниппета на хосте без терминала автоматически вводить пароль sudo для запроса sudo. Если пароль sudo не задан, будет использоваться пароль SSH."
+        },
+        "companionAutoOpen": {
+          "label": "Открывать панель сниппетов вместе с терминалом",
+          "description": "Показывать панель сниппетов при открытии терминала на хосте, где она доступна."
+        },
+        "companionSide": {
+          "label": "Расположение панели сниппетов",
+          "description": "Где панель располагается рядом с терминалом.",
+          "right": "Справа",
+          "left": "Слева",
+          "bottom": "Снизу"
+        },
+        "companionSize": {
+          "label": "Размер панели сниппетов",
+          "description": "Ширина или высота (если снизу) в пикселях."
+        },
+        "companionEdgeButton": {
+          "label": "Кнопка на краю для панели сниппетов",
+          "description": "Показывать небольшую кнопку на краю терминала для открытия панели."
+        }
+      },
+      "cancel": "Отмена",
+      "loading": "Загрузка...",
+      "searchPlaceholder": "Поиск сниппетов",
+      "newFolder": "Новая папка",
+      "newSnippet": "Новый сниппет",
+      "noFolder": "Без папки",
+      "noSnippetsInFolder": "В этой папке нет сниппетов",
+      "noTerminalTabsOpen": "Нет открытых вкладок терминала",
+      "run": "Запустить",
+      "pasteToTerminal": "Вставить в терминал",
+      "copySuccess": "Скопировано в буфер обмена",
+      "importFailed": "Не удалось импортировать сниппеты",
+      "nameLabel": "Имя",
+      "namePlaceholder": "Название сниппета",
+      "descriptionLabel": "Описание",
+      "descriptionPlaceholder": "Описание (необязательно)",
+      "folderLabel": "Папка",
+      "typeLabel": "Тип",
+      "typeCommand": "Команда",
+      "typeNote": "Заметка",
+      "commandLabel": "Команда",
+      "commandPlaceholder": "Команда для выполнения, например systemctl status $HOST",
+      "noteLabel": "Заметка",
+      "notePlaceholder": "Текст для вставки в терминал",
+      "createSnippetTitle": "Создание сниппета",
+      "createSnippetButton": "Создать сниппет",
+      "createSuccess": "Сниппет создан",
+      "createFailed": "Не удалось создать сниппет",
+      "editSnippetTitle": "Редактирование сниппета",
+      "saveSnippetButton": "Сохранить сниппет",
+      "updateSuccess": "Сниппет обновлён",
+      "updateFailed": "Не удалось обновить сниппет",
+      "deleteFailed": "Не удалось удалить сниппет",
+      "createFolderTitle": "Создание папки",
+      "createFolderButton": "Создать папку",
+      "folderCreateSuccess": "Папка создана",
+      "folderCreateFailed": "Не удалось создать папку",
+      "editFolderTitle": "Редактирование папки",
+      "saveFolderButton": "Сохранить папку",
+      "folderEditSuccess": "Папка обновлена",
+      "folderEditFailed": "Не удалось обновить папку",
+      "folderNameLabel": "Имя папки",
+      "folderNamePlaceholder": "Имя папки",
+      "folderIconLabel": "Иконка",
+      "folderDeleteSuccess": "Папка удалена",
+      "folderDeleteFailed": "Не удалось удалить папку",
+      "confirmRunMessage": "Выполнить «{{name}}»?",
+      "confirmRunButton": "Выполнить",
+      "runSuccess_one": "Выполнено «{{name}}» в {{count}} терминале",
+      "runSuccess_few": "Выполнено «{{name}}» в {{count}} терминалах",
+      "runSuccess_many": "Выполнено «{{name}}» в {{count}} терминалах",
+      "runSuccess_other": "Выполнено «{{name}}» в {{count}} терминалах",
+      "pasteSuccess_one": "Вставлено «{{name}}» в {{count}} терминал",
+      "pasteSuccess_few": "Вставлено «{{name}}» в {{count}} терминала",
+      "pasteSuccess_many": "Вставлено «{{name}}» в {{count}} терминалов",
+      "pasteSuccess_other": "Вставлено «{{name}}» в {{count}} терминалов",
+      "admin": {
+        "tabTitle": "Сниппеты",
+        "count_one": "{{count}} сниппет",
+        "count_few": "{{count}} сниппета",
+        "count_many": "{{count}} сниппетов",
+        "count_other": "{{count}} сниппетов",
+        "add": "Добавить сниппет",
+        "namePlaceholder": "Имя сниппета",
+        "contentPlaceholder": "Содержимое команды",
+        "folderPlaceholder": "Папка (необязательно)",
+        "empty": "У этого пользователя нет сниппетов",
+        "deleteConfirm": "Удалить сниппет «{{name}}», принадлежащий {{username}}?",
+        "deleted": "Сниппет удалён",
+        "deleteFailed": "Не удалось удалить сниппет",
+        "requiredFields": "Имя и содержимое сниппета обязательны",
+        "saved": "Сниппет сохранён",
+        "saveFailed": "Не удалось сохранить сниппет",
+        "saving": "Сохранение...",
+        "save": "Сохранить"
+      },
+      "settingsTitle": "Настройки сниппетов",
+      "settingsDisplayTitle": "Отображение",
+      "settingsBehaviorTitle": "Поведение",
+      "typeCommandHint": "Выполняется в активном терминале.",
+      "typeNoteHint": "Вставляется в активный терминал без выполнения.",
+      "variablesHint": "Переменные: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} для сохранённого секрета",
+      "sharedBadge": "Общий",
+      "copyToClipboard": "Копировать в буфер обмена",
+      "copyFailed": "Не удалось скопировать в буфер обмена",
+      "moreOptions": "Другие варианты",
+      "moreActions": "Другие действия",
+      "moveToFolder": "Переместить в папку",
+      "deleteSnippet": "Удалить сниппет",
+      "deleteSnippetConfirm": "Удалить сниппет «{{name}}»?",
+      "deleteSuccess": "Сниппет удалён",
+      "delete": "Удалить",
+      "folderActions": "Действия с папкой",
+      "addSnippetHere": "Создать сниппет здесь",
+      "deleteFolder": "Удалить папку",
+      "deleteFolderConfirm": "Удалить папку «{{name}}»? Сниппеты будут выведены из папки.",
+      "createFolderDescription": "Группируйте связанные сниппеты вместе.",
+      "editFolderDescription": "Измените имя, цвет или иконку этой папки.",
+      "folderColorLabel": "Цвет",
+      "loadFailed": "Не удалось загрузить сниппеты",
+      "importSkipExisting": "Импорт (пропустить существующие)",
+      "importOverwrite": "Импорт (перезаписать существующие)",
+      "importInvalidFile": "Этот файл не является корректным экспортом сниппетов",
+      "importSuccess": "Импортировано: {{imported}}, обновлено: {{updated}}, пропущено: {{skipped}}",
+      "exportSnippets": "Экспорт сниппетов",
+      "exportSuccess": "Сниппеты экспортированы",
+      "exportFailed": "Не удалось экспортировать сниппеты",
+      "expandAll": "Развернуть все папки",
+      "collapseAll": "Свернуть все папки",
+      "docsLink": "Документация",
+      "noSearchResults": "Сниппеты, соответствующие вашему запросу, не найдены",
+      "emptyTitle": "Сниппетов пока нет",
+      "emptyDescription": "Сохраняйте часто используемые команды и запускайте их в терминале одним щелчком.",
+      "shareSnippet": "Поделиться фрагментом",
+      "shareFolder": "Поделиться папкой",
+      "shareExpiry": "Истекает",
+      "shareExpiryOptions": {
+        "h0": "Никогда",
+        "h1": "Через 1 час",
+        "h24": "Через 1 день",
+        "h168": "Через 7 дней",
+        "h720": "Через 30 дней"
+      },
+      "shareButton": "Поделиться",
+      "shareSuccess": "Поделиться с {{count}}",
+      "shareFailed": "Не удалось поделиться",
+      "shareLoadFailed": "Не удалось загрузить сведения о доступе",
+      "currentAccess": "Текущий доступ",
+      "notSharedYet": "Пока не передано никому",
+      "revokeAccess": "Отозвать",
+      "revokeSuccess": "Доступ отозван",
+      "revokeFailed": "Не удалось отозвать доступ",
+      "close": "Закрыть",
+      "targetHostsLabel": "Целевые хосты",
+      "targetHostsHint": "Выберите хосты для прямого выполнения этой команды без открытия терминала. Оставьте пустым, чтобы выполнить в активном терминале.",
+      "clearTargetHosts": "Очистить",
+      "noHostsAvailable": "Нет доступных хостов",
+      "searchHosts": "Поиск хостов",
+      "runOnTargets": "Выполнить на целевых хостах",
+      "executionResultTitle": "Результаты для «{{name}}»",
+      "executionResultDescription": "Вывод с каждого целевого хоста.",
+      "executionSuccess": "Успешно",
+      "executionFailed": "Ошибка",
+      "directRunSuccess_one": "Выполнено «{{name}}» на {{count}} хосте",
+      "directRunSuccess_few": "Выполнено «{{name}}» на {{count}} хостах",
+      "directRunSuccess_many": "Выполнено «{{name}}» на {{count}} хостах",
+      "directRunSuccess_other": "Выполнено «{{name}}» на {{count}} хостах",
+      "directRunPartialFail": "«{{name}}» не выполнено на некоторых хостах",
+      "reorderFailed": "Не удалось изменить порядок фрагментов",
+      "dropToRemoveFromFolder": "Перетащите сюда, чтобы вынести из папки",
+      "shareSnippetTitle": "Поделиться «{{name}}»",
+      "shareFolderTitle": "Поделиться папкой «{{name}}»",
+      "shareWith": "Поделиться с",
+      "usersTab": "Пользователи",
+      "rolesTab": "Роли",
+      "shareSearchPlaceholder": "Поиск пользователей или ролей",
+      "shareNoMatches": "Ничего не найдено",
+      "shareWithCount": "Поделиться с {{count}}",
+      "shareFolderHint": "Открывает доступ ко всем фрагментам в этой папке. Новые фрагменты не получают доступ автоматически.",
+      "shareFolderSummary_one": "Общий доступ к {{count}} сниппету в этой папке",
+      "shareFolderSummary_few": "Общий доступ к {{count}} сниппетам в этой папке",
+      "shareFolderSummary_many": "Общий доступ к {{count}} сниппетам в этой папке",
+      "shareFolderSummary_other": "Общий доступ к {{count}} сниппетам в этой папке",
+      "grantedBy": "Предоставлено",
+      "expired": "Истек",
+      "variablesDialogTitle": "Выполнить «{{name}}»",
+      "variablesDialogDescription": "Заполните значения, необходимые для выполнения этого фрагмента.",
+      "variablesPreviewLabel": "Предпросмотр",
+      "variablesConfirmButton": "Выполнить",
+      "keybindings": {
+        "runSnippet": "Выполнить существующий фрагмент",
+        "snippetLabel": "Фрагмент",
+        "selectSnippet": "Выберите фрагмент",
+        "snippetMissing": "фрагмент не найден",
+        "snippetRequired": "Выберите фрагмент"
+      },
+      "paletteHintRun": "Выполнить в активной вкладке терминала",
+      "host": {
+        "startupTitle": "Фрагмент запуска",
+        "quickActionsTitle": "Быстрые действия",
+        "quickActionsDescription": "Быстрые действия отображаются в виде кнопок на панели инструментов метрик хоста для выполнения команд одним щелчком.",
+        "noQuickActions": "Пока нет быстрых действий.",
+        "buttonLabel": "Метка кнопки",
+        "selectSnippet": "Выберите сниппет...",
+        "addQuickAction": "Добавить действие",
+        "tabTitle": "Сниппеты",
+        "startupDescription": "Выполняется в терминале при каждом подключении к этому хосту. Переменные вроде $HOST подставляются автоматически; сниппеты, запрашивающие ввод, пропускаются.",
+        "none": "Ничего",
+        "removeQuickAction": "Удалить быстрое действие",
+        "settings": {
+          "showPanel": {
+            "label": "Панель рядом с терминалом",
+            "description": "Предлагать панель сниппетов рядом с SSH-терминалом этого хоста."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Выполняется {{name}}...",
+        "succeeded": "{{name}} выполнено успешно",
+        "failed": "{{name}} не выполнено",
+        "error": "Не удалось выполнить {{name}}"
+      },
+      "paletteHintPaste": "Вставить в активную вкладку терминала",
+      "targetTerminals": "Выполнить в",
+      "targetTerminalsHint": "необязательно, иначе активная вкладка",
+      "selectAll": "Все",
+      "selectNone": "Ничего",
+      "plugin": {
+        "name": "Сниппеты",
+        "description": "Сохраняйте часто используемые команды и запускайте их в терминале или на нескольких хостах одним щелчком."
+      },
+      "revokeConfirm": "Удалить доступ для {{name}}?",
+      "companion": {
+        "toggle": "Панель сниппетов",
+        "refresh": "Обновить"
+      },
+      "card": {
+        "title": "Сниппеты",
+        "runsOn": "Выполняется на {{hosts}}"
+      },
+      "secrets": {
+        "title": "Секреты",
+        "description": "Сохраните значение один раз и используйте его в любом сниппете как {{example}}. Оно хранится в зашифрованном виде и подставляется при запуске сниппета. Значения больше никогда не отображаются.",
+        "empty": "Секретов пока нет.",
+        "add": "Добавить секрет",
+        "edit": "Редактировать секрет",
+        "delete": "Удалить",
+        "deleteConfirm": "Удалить секрет {{name}}?",
+        "save": "Сохранить",
+        "cancel": "Отмена",
+        "namePlaceholder": "Название, например API_KEY",
+        "nameInvalid": "Используйте только буквы, цифры и символ _. Не начинайте с цифры.",
+        "valuePlaceholder": "Значение",
+        "valueKeepPlaceholder": "Новое значение (оставьте пустым, чтобы сохранить текущее)",
+        "descriptionPlaceholder": "Описание (необязательно)",
+        "saveFailed": "Не удалось сохранить секрет",
+        "deleteFailed": "Не удалось удалить секрет",
+        "missing": "Этот сниппет использует секреты, которые вы ещё не сохранили: {{names}}",
+        "loadFailed": "Не удалось загрузить секреты, используемые этим сниппетом",
+        "usesSecrets": "Использует сохранённые секреты"
+      },
+      "operations": {
+        "list": {
+          "title": "Список сниппетов"
+        },
+        "run": {
+          "title": "Выполнить сниппет",
+          "description": "Выполняет один из ваших сниппетов на хосте. Секреты в нём подставляются автоматически и никогда не отображаются в истории."
+        },
+        "snippet": "Сниппет"
+      },
+      "widget": {
+        "loading": "Загрузка...",
+        "empty": "Сниппетов пока нет",
+        "copy": "Копировать",
+        "copied": "Скопировано",
+        "maxItems": "Количество сниппетов для отображения"
+      }
     }
   }
 }

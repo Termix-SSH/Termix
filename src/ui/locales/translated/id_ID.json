@@ -4661,6 +4661,317 @@
       "tree": {
         "containers": "Kontainer"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Potongan"
+      },
+      "permissions": {
+        "view": {
+          "title": "Lihat potongan",
+          "description": "Lihat potongan, catatan, dan potongan bersama milik Anda."
+        },
+        "create": {
+          "title": "Buat potongan",
+          "description": "Buat potongan, catatan, dan folder baru."
+        },
+        "edit": {
+          "title": "Edit potongan",
+          "description": "Ubah nama atau edit potongan dan folder yang ada."
+        },
+        "delete": {
+          "title": "Hapus potongan",
+          "description": "Hapus potongan dan folder."
+        },
+        "share": {
+          "title": "Bagikan potongan",
+          "description": "Bagikan potongan dan folder dengan pengguna atau peran lain."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Ciutkan folder secara default",
+          "description": "Mulai setiap folder potongan dalam keadaan ciut saat Anda membuka panel Potongan."
+        },
+        "showCommands": {
+          "label": "Tampilkan perintah",
+          "description": "Tampilkan baris pertama dari perintah setiap potongan di bawah namanya."
+        },
+        "alwaysShowActions": {
+          "label": "Selalu tampilkan tombol",
+          "description": "Jaga agar tombol jalankan, salin, dan edit di bawah setiap potongan tetap terlihat. Matikan untuk menampilkannya hanya saat kursor diarahkan."
+        },
+        "confirmExecution": {
+          "label": "Konfirmasi sebelum menjalankan",
+          "description": "Minta konfirmasi sebelum potongan perintah dijalankan di terminal."
+        },
+        "fillSudoPassword": {
+          "label": "Isi kata sandi sudo",
+          "description": "Saat snippet dijalankan pada host tanpa terminal, jawab prompt sudo-nya dengan kata sandi sudo host tersebut, atau kata sandi SSH jika tidak ada yang diatur."
+        },
+        "companionAutoOpen": {
+          "label": "Buka panel cuplikan bersama terminal",
+          "description": "Tampilkan panel cuplikan saat terminal terbuka pada host yang memilikinya."
+        },
+        "companionSide": {
+          "label": "Posisi panel cuplikan",
+          "description": "Di mana panel berada di samping terminal.",
+          "right": "Kanan",
+          "left": "Kiri",
+          "bottom": "Bawah"
+        },
+        "companionSize": {
+          "label": "Ukuran panel cuplikan",
+          "description": "Lebar, atau tinggi jika di bawah, dalam piksel."
+        },
+        "companionEdgeButton": {
+          "label": "Tombol tepi panel cuplikan",
+          "description": "Tampilkan tombol kecil di tepi terminal untuk membuka panel."
+        }
+      },
+      "cancel": "Batal",
+      "loading": "Memuat...",
+      "searchPlaceholder": "Cari potongan",
+      "newFolder": "Folder baru",
+      "newSnippet": "Potongan baru",
+      "noFolder": "Tanpa folder",
+      "noSnippetsInFolder": "Tidak ada potongan di folder ini",
+      "noTerminalTabsOpen": "Tidak ada tab terminal yang terbuka",
+      "run": "Jalankan",
+      "pasteToTerminal": "Tempel ke terminal",
+      "copySuccess": "Disalin ke papan klip",
+      "importFailed": "Gagal mengimpor potongan",
+      "nameLabel": "Nama",
+      "namePlaceholder": "Nama potongan",
+      "descriptionLabel": "Deskripsi",
+      "descriptionPlaceholder": "Deskripsi opsional",
+      "folderLabel": "Folder",
+      "typeLabel": "Tipe",
+      "typeCommand": "Perintah",
+      "typeNote": "Catatan",
+      "commandLabel": "Perintah",
+      "commandPlaceholder": "Perintah untuk dijalankan, mis. systemctl status $HOST",
+      "noteLabel": "Catatan",
+      "notePlaceholder": "Teks untuk ditempel ke terminal",
+      "createSnippetTitle": "Buat potongan",
+      "createSnippetButton": "Buat potongan",
+      "createSuccess": "Potongan dibuat",
+      "createFailed": "Gagal membuat potongan",
+      "editSnippetTitle": "Edit potongan",
+      "saveSnippetButton": "Simpan potongan",
+      "updateSuccess": "Potongan diperbarui",
+      "updateFailed": "Gagal memperbarui potongan",
+      "deleteFailed": "Gagal menghapus potongan",
+      "createFolderTitle": "Buat folder",
+      "createFolderButton": "Buat folder",
+      "folderCreateSuccess": "Folder dibuat",
+      "folderCreateFailed": "Gagal membuat folder",
+      "editFolderTitle": "Edit folder",
+      "saveFolderButton": "Simpan folder",
+      "folderEditSuccess": "Folder diperbarui",
+      "folderEditFailed": "Gagal memperbarui folder",
+      "folderNameLabel": "Nama folder",
+      "folderNamePlaceholder": "Nama folder",
+      "folderIconLabel": "Ikon",
+      "folderDeleteSuccess": "Folder dihapus",
+      "folderDeleteFailed": "Gagal menghapus folder",
+      "confirmRunMessage": "Jalankan \"{{name}}\"?",
+      "confirmRunButton": "Jalankan",
+      "runSuccess_other": "Menjalankan \"{{name}}\" di {{count}} terminal",
+      "pasteSuccess_other": "Menempel \"{{name}}\" ke {{count}} terminal",
+      "admin": {
+        "tabTitle": "Potongan Kode",
+        "count_other": "{{count}} cuplikan",
+        "add": "Tambah Potongan Kode",
+        "namePlaceholder": "Nama potongan kode",
+        "contentPlaceholder": "Isi perintah",
+        "folderPlaceholder": "Folder (opsional)",
+        "empty": "Pengguna ini tidak memiliki potongan kode",
+        "deleteConfirm": "Hapus potongan kode \"{{name}}\" milik {{username}}?",
+        "deleted": "Potongan kode dihapus",
+        "deleteFailed": "Gagal menghapus potongan kode",
+        "requiredFields": "Nama dan isi potongan kode wajib diisi",
+        "saved": "Potongan kode disimpan",
+        "saveFailed": "Gagal menyimpan potongan kode",
+        "saving": "Menyimpan...",
+        "save": "Simpan"
+      },
+      "settingsTitle": "Pengaturan potongan kode",
+      "settingsDisplayTitle": "Tampilan",
+      "settingsBehaviorTitle": "Perilaku",
+      "typeCommandHint": "Dijalankan di terminal aktif.",
+      "typeNoteHint": "Ditempelkan ke terminal aktif tanpa dijalankan.",
+      "variablesHint": "Variabel: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} untuk rahasia yang disimpan",
+      "sharedBadge": "Dibagikan",
+      "copyToClipboard": "Salin ke papan klip",
+      "copyFailed": "Gagal menyalin ke papan klip",
+      "moreOptions": "Opsi lainnya",
+      "moreActions": "Tindakan lainnya",
+      "moveToFolder": "Pindahkan ke folder",
+      "deleteSnippet": "Hapus potongan kode",
+      "deleteSnippetConfirm": "Hapus potongan kode \"{{name}}\"?",
+      "deleteSuccess": "Potongan kode dihapus",
+      "delete": "Hapus",
+      "folderActions": "Tindakan folder",
+      "addSnippetHere": "Potongan kode baru di sini",
+      "deleteFolder": "Hapus folder",
+      "deleteFolderConfirm": "Hapus folder \"{{name}}\"? Potongan kodenya akan keluar dari folder.",
+      "createFolderDescription": "Kelompokkan potongan kode terkait bersama-sama.",
+      "editFolderDescription": "Ubah nama, warna, atau ikon folder ini.",
+      "folderColorLabel": "Warna",
+      "loadFailed": "Gagal memuat potongan kode",
+      "importSkipExisting": "Impor (lewatkan yang sudah ada)",
+      "importOverwrite": "Impor (timpa yang sudah ada)",
+      "importInvalidFile": "Berkas tersebut bukan ekspor potongan kode yang valid",
+      "importSuccess": "Berhasil mengimpor {{imported}}, memperbarui {{updated}}, melewati {{skipped}}",
+      "exportSnippets": "Ekspor potongan kode",
+      "exportSuccess": "Potongan kode diekspor",
+      "exportFailed": "Gagal mengekspor potongan kode",
+      "expandAll": "Buka semua folder",
+      "collapseAll": "Tutup semua folder",
+      "docsLink": "Dokumentasi",
+      "noSearchResults": "Tidak ada potongan kode yang cocok dengan pencarian Anda",
+      "emptyTitle": "Belum ada potongan kode",
+      "emptyDescription": "Simpan perintah yang sering Anda jalankan, lalu jalankan di terminal dengan satu klik.",
+      "shareSnippet": "Bagikan snippet",
+      "shareFolder": "Bagikan folder",
+      "shareExpiry": "Kadaluarsa",
+      "shareExpiryOptions": {
+        "h0": "Tidak pernah",
+        "h1": "Dalam 1 jam",
+        "h24": "Dalam 1 hari",
+        "h168": "Dalam 7 hari",
+        "h720": "Dalam 30 hari"
+      },
+      "shareButton": "Bagikan",
+      "shareSuccess": "Dibagikan ke {{count}}",
+      "shareFailed": "Gagal membagikan",
+      "shareLoadFailed": "Gagal memuat detail berbagi",
+      "currentAccess": "Akses saat ini",
+      "notSharedYet": "Belum dibagikan kepada siapa pun",
+      "revokeAccess": "Cabut",
+      "revokeSuccess": "Akses dicabut",
+      "revokeFailed": "Gagal mencabut akses",
+      "close": "Tutup",
+      "targetHostsLabel": "Host target",
+      "targetHostsHint": "Pilih host untuk menjalankan perintah ini secara langsung, tanpa membuka terminal. Kosongkan untuk menjalankannya di terminal aktif.",
+      "clearTargetHosts": "Hapus",
+      "noHostsAvailable": "Tidak ada host tersedia",
+      "searchHosts": "Cari host",
+      "runOnTargets": "Jalankan di host target",
+      "executionResultTitle": "Hasil untuk \"{{name}}\"",
+      "executionResultDescription": "Output dari setiap host target.",
+      "executionSuccess": "Berhasil",
+      "executionFailed": "Gagal",
+      "directRunSuccess_other": "Menjalankan \"{{name}}\" di {{count}} host",
+      "directRunPartialFail": "\"{{name}}\" gagal di beberapa host",
+      "reorderFailed": "Gagal mengurutkan ulang snippet",
+      "dropToRemoveFromFolder": "Lepaskan di sini untuk memindahkan keluar dari folder",
+      "shareSnippetTitle": "Bagikan \"{{name}}\"",
+      "shareFolderTitle": "Bagikan folder \"{{name}}\"",
+      "shareWith": "Bagikan dengan",
+      "usersTab": "Pengguna",
+      "rolesTab": "Peran",
+      "shareSearchPlaceholder": "Cari pengguna atau peran",
+      "shareNoMatches": "Tidak ada hasil",
+      "shareWithCount": "Bagikan dengan {{count}}",
+      "shareFolderHint": "Membagikan setiap snippet di folder ini. Snippet yang ditambahkan nanti tidak dibagikan secara otomatis.",
+      "shareFolderSummary_other": "Berbagi {{count}} cuplikan di folder ini",
+      "grantedBy": "Diberikan oleh",
+      "expired": "Kadaluarsa",
+      "variablesDialogTitle": "Jalankan \"{{name}}\"",
+      "variablesDialogDescription": "Isi nilai yang dibutuhkan snippet ini sebelum menjalankannya.",
+      "variablesPreviewLabel": "Pratinjau",
+      "variablesConfirmButton": "Jalankan",
+      "keybindings": {
+        "runSnippet": "Jalankan snippet yang ada",
+        "snippetLabel": "Snippet",
+        "selectSnippet": "Pilih snippet",
+        "snippetMissing": "snippet tidak ditemukan",
+        "snippetRequired": "Pilih snippet"
+      },
+      "paletteHintRun": "Jalankan di tab terminal aktif",
+      "host": {
+        "startupTitle": "Snippet Startup",
+        "quickActionsTitle": "Tindakan Cepat",
+        "quickActionsDescription": "Tindakan cepat muncul sebagai tombol di toolbar Host Metrics untuk eksekusi perintah satu klik.",
+        "noQuickActions": "Belum ada tindakan cepat.",
+        "buttonLabel": "Label tombol",
+        "selectSnippet": "Pilih cuplikan...",
+        "addQuickAction": "Tambah Aksi",
+        "tabTitle": "Cuplikan",
+        "startupDescription": "Berjalan di terminal setiap kali terhubung ke host ini. Variabel seperti $HOST akan diisi; cuplikan yang meminta input akan dilewati.",
+        "none": "Tidak ada",
+        "removeQuickAction": "Hapus aksi cepat",
+        "settings": {
+          "showPanel": {
+            "label": "Panel di samping terminal",
+            "description": "Tawarkan panel cuplikan di samping terminal SSH host ini."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Menjalankan {{name}}...",
+        "succeeded": "{{name}} berhasil diselesaikan",
+        "failed": "{{name}} gagal",
+        "error": "Gagal menjalankan {{name}}"
+      },
+      "paletteHintPaste": "Tempel di tab terminal aktif",
+      "targetTerminals": "Jalankan di",
+      "targetTerminalsHint": "opsional, jika tidak maka tab aktif",
+      "selectAll": "Semua",
+      "selectNone": "Tidak ada",
+      "plugin": {
+        "name": "Cuplikan",
+        "description": "Simpan perintah yang sering Anda jalankan dan jalankan di terminal atau di banyak host hanya dengan satu klik."
+      },
+      "revokeConfirm": "Hapus akses untuk {{name}}?",
+      "companion": {
+        "toggle": "Panel cuplikan",
+        "refresh": "Segarkan"
+      },
+      "card": {
+        "title": "Cuplikan",
+        "runsOn": "Berjalan di {{hosts}}"
+      },
+      "secrets": {
+        "title": "Rahasia",
+        "description": "Simpan nilai sekali dan gunakan di snippet apa pun sebagai {{example}}. Nilai disimpan dalam bentuk terenkripsi dan diisi saat snippet dijalankan. Nilai tidak akan pernah ditampilkan lagi.",
+        "empty": "Belum ada rahasia.",
+        "add": "Tambahkan rahasia",
+        "edit": "Edit rahasia",
+        "delete": "Hapus",
+        "deleteConfirm": "Hapus rahasia {{name}}?",
+        "save": "Simpan",
+        "cancel": "Batal",
+        "namePlaceholder": "Nama, misalnya API_KEY",
+        "nameInvalid": "Gunakan hanya huruf, angka, dan _, serta jangan dimulai dengan angka.",
+        "valuePlaceholder": "Nilai",
+        "valueKeepPlaceholder": "Nilai baru (kosongkan untuk mempertahankan nilai saat ini)",
+        "descriptionPlaceholder": "Deskripsi (opsional)",
+        "saveFailed": "Gagal menyimpan rahasia",
+        "deleteFailed": "Gagal menghapus rahasia",
+        "missing": "Snippet ini menggunakan rahasia yang belum Anda simpan: {{names}}",
+        "loadFailed": "Gagal memuat rahasia yang digunakan snippet ini",
+        "usesSecrets": "Menggunakan rahasia yang disimpan"
+      },
+      "operations": {
+        "list": {
+          "title": "Daftar cuplikan"
+        },
+        "run": {
+          "title": "Jalankan cuplikan",
+          "description": "Menjalankan salah satu cuplikan Anda pada host. Rahasia di dalamnya akan diisi dan tidak pernah ditampilkan dalam riwayat."
+        },
+        "snippet": "Cuplikan"
+      },
+      "widget": {
+        "loading": "Memuat...",
+        "empty": "Belum ada cuplikan",
+        "copy": "Salin",
+        "copied": "Tersalin",
+        "maxItems": "Cuplikan yang ditampilkan"
+      }
     }
   }
 }

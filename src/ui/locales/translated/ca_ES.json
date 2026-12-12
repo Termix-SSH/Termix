@@ -4875,6 +4875,327 @@
       "tree": {
         "containers": "Contenidors"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Fragments"
+      },
+      "permissions": {
+        "view": {
+          "title": "Veure fragments",
+          "description": "Veure els vostres fragments, notes i fragments compartits."
+        },
+        "create": {
+          "title": "Crear fragments",
+          "description": "Crear nous fragments, notes i carpetes."
+        },
+        "edit": {
+          "title": "Editar fragments",
+          "description": "Canviar el nom o modificar fragments i carpetes existents."
+        },
+        "delete": {
+          "title": "Eliminar fragments",
+          "description": "Eliminar fragments i carpetes."
+        },
+        "share": {
+          "title": "Compartir fragments",
+          "description": "Compartir fragments i carpetes amb altres usuaris o rols."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Col·lapsar carpetes per defecte",
+          "description": "Iniciar cada carpeta de fragments col·lapsada en obrir el panell de fragments."
+        },
+        "showCommands": {
+          "label": "Mostrar comandes",
+          "description": "Mostrar la primera línia de la comanda de cada fragment sota el seu nom."
+        },
+        "alwaysShowActions": {
+          "label": "Mostrar sempre els botons",
+          "description": "Mantenir visibles els botons d'execució, còpia i edició sota cada fragment. Desactiveu-lo per mostrar-los només en passar el cursor per sobre."
+        },
+        "confirmExecution": {
+          "label": "Confirmar abans d'executar",
+          "description": "Demana confirmació abans d'executar un fragment de comanda en un terminal."
+        },
+        "fillSudoPassword": {
+          "label": "Omplir la contrasenya de sudo",
+          "description": "Quan un fragment s'executa en un amfitrió sense terminal, respon a la sol·licitud de sudo amb la contrasenya de sudo de l'amfitrió, o amb la contrasenya SSH si no n'hi ha cap configurada."
+        },
+        "companionAutoOpen": {
+          "label": "Obre el panell de fragments amb un terminal",
+          "description": "Mostra el panell de fragments quan s'obri un terminal en un amfitrió que en tingui."
+        },
+        "companionSide": {
+          "label": "Costat del panell de fragments",
+          "description": "On es troba el panell al costat del terminal.",
+          "right": "Dreta",
+          "left": "Esquerra",
+          "bottom": "Inferior"
+        },
+        "companionSize": {
+          "label": "Mida del panell de fragments",
+          "description": "Amplada, o alçada a la part inferior, en píxels."
+        },
+        "companionEdgeButton": {
+          "label": "Botó lateral del panell de fragments",
+          "description": "Mostra un botó petit al costat del terminal per obrir el panell."
+        }
+      },
+      "cancel": "Cancel·lar",
+      "loading": "Carregant...",
+      "searchPlaceholder": "Cercar fragments",
+      "newFolder": "Nova carpeta",
+      "newSnippet": "Nou fragment",
+      "noFolder": "Sense carpeta",
+      "noSnippetsInFolder": "No hi ha fragments en aquesta carpeta",
+      "noTerminalTabsOpen": "No hi ha cap pestanya de terminal oberta",
+      "run": "Executar",
+      "pasteToTerminal": "Enganxar al terminal",
+      "copySuccess": "Copiat al porta-retalls",
+      "importFailed": "No s'han pogut importar els fragments",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Nom del fragment",
+      "descriptionLabel": "Descripció",
+      "descriptionPlaceholder": "Descripció opcional",
+      "folderLabel": "Carpeta",
+      "typeLabel": "Tipus",
+      "typeCommand": "Comanda",
+      "typeNote": "Nota",
+      "commandLabel": "Comanda",
+      "commandPlaceholder": "Comanda a executar, p. ex. systemctl status $HOST",
+      "noteLabel": "Nota",
+      "notePlaceholder": "Text a enganxar al terminal",
+      "createSnippetTitle": "Crear fragment",
+      "createSnippetButton": "Crear fragment",
+      "createSuccess": "Fragment creat",
+      "createFailed": "No s'ha pogut crear el fragment",
+      "editSnippetTitle": "Editar fragment",
+      "saveSnippetButton": "Desar fragment",
+      "updateSuccess": "Fragment actualitzat",
+      "updateFailed": "No s'ha pogut actualitzar el fragment",
+      "deleteFailed": "No s'ha pogut eliminar el fragment",
+      "createFolderTitle": "Crear carpeta",
+      "createFolderButton": "Crear carpeta",
+      "folderCreateSuccess": "Carpeta creada",
+      "folderCreateFailed": "No s'ha pogut crear la carpeta",
+      "editFolderTitle": "Editar carpeta",
+      "saveFolderButton": "Desar carpeta",
+      "folderEditSuccess": "Carpeta actualitzada",
+      "folderEditFailed": "No s'ha pogut actualitzar la carpeta",
+      "folderNameLabel": "Nom de la carpeta",
+      "folderNamePlaceholder": "Nom de la carpeta",
+      "folderIconLabel": "Icona",
+      "folderDeleteSuccess": "Carpeta eliminada",
+      "folderDeleteFailed": "No s'ha pogut eliminar la carpeta",
+      "confirmRunMessage": "Vols executar «{{name}}»?",
+      "confirmRunButton": "Executa",
+      "runSuccess_one": "S'ha executat «{{name}}» a {{count}} terminal",
+      "runSuccess_many": "S'ha executat «{{name}}» a {{count}} terminals",
+      "runSuccess_other": "S'ha executat «{{name}}» a {{count}} terminals",
+      "pasteSuccess_one": "S'ha enganxat «{{name}}» a {{count}} terminal",
+      "pasteSuccess_many": "S'ha enganxat «{{name}}» a {{count}} terminals",
+      "pasteSuccess_other": "S'ha enganxat «{{name}}» a {{count}} terminals",
+      "admin": {
+        "tabTitle": "Fragments",
+        "count_one": "{{count}} fragment",
+        "count_many": "{{count}} fragments",
+        "count_other": "{{count}} fragments",
+        "add": "Afegeix un fragment",
+        "namePlaceholder": "Nom del fragment",
+        "contentPlaceholder": "Contingut de l'ordre",
+        "folderPlaceholder": "Carpeta (opcional)",
+        "empty": "Aquest usuari no té fragments",
+        "deleteConfirm": "Vols eliminar el fragment «{{name}}» que pertany a {{username}}?",
+        "deleted": "Fragment eliminat",
+        "deleteFailed": "No s'ha pogut eliminar el fragment",
+        "requiredFields": "El nom i el contingut del fragment són obligatoris",
+        "saved": "Fragment desat",
+        "saveFailed": "No s'ha pogut desar el fragment",
+        "saving": "S'està desant...",
+        "save": "Desa"
+      },
+      "settingsTitle": "Configuració dels fragments",
+      "settingsDisplayTitle": "Visualització",
+      "settingsBehaviorTitle": "Comportament",
+      "typeCommandHint": "S'executa al terminal actiu.",
+      "typeNoteHint": "S'enganxa al terminal actiu sense executar-lo.",
+      "variablesHint": "Variables: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etiqueta}, {{secret}} per a un secret desat",
+      "sharedBadge": "Compartit",
+      "copyToClipboard": "Copia al porta-retalls",
+      "copyFailed": "No s'ha pogut copiar al porta-retalls",
+      "moreOptions": "Més opcions",
+      "moreActions": "Més accions",
+      "moveToFolder": "Mou a la carpeta",
+      "deleteSnippet": "Elimina el fragment",
+      "deleteSnippetConfirm": "Vols eliminar el fragment «{{name}}»?",
+      "deleteSuccess": "Fragment eliminat",
+      "delete": "Elimina",
+      "folderActions": "Accions de la carpeta",
+      "addSnippetHere": "Afegeix un fragment aquí",
+      "deleteFolder": "Elimina la carpeta",
+      "deleteFolderConfirm": "Vols eliminar la carpeta «{{name}}»? Els seus fragments es mouran fora de la carpeta.",
+      "createFolderDescription": "Agrupa els fragments relacionats.",
+      "editFolderDescription": "Canvia el nom, el color o la icona d'aquesta carpeta.",
+      "folderColorLabel": "Color",
+      "loadFailed": "No s'han pogut carregar els fragments",
+      "importSkipExisting": "Importa (omet els existents)",
+      "importOverwrite": "Importa (substitueix els existents)",
+      "importInvalidFile": "Aquest fitxer no és una exportació de fragments vàlida",
+      "importSuccess": "S'han importat {{imported}}, s'han actualitzat {{updated}} i s'han omès {{skipped}}",
+      "exportSnippets": "Exporta els fragments",
+      "exportSuccess": "Fragments exportats",
+      "exportFailed": "No s'han pogut exportar els fragments",
+      "expandAll": "Expandeix totes les carpetes",
+      "collapseAll": "Replega totes les carpetes",
+      "docsLink": "Documentació",
+      "noSearchResults": "Cap fragment no coincideix amb la teva cerca",
+      "emptyTitle": "Encara no hi ha fragments",
+      "emptyDescription": "Desa els comandaments que executes sovint i executa'ls en un terminal amb un sol clic.",
+      "shareSnippet": "Compartir fragment",
+      "shareFolder": "Compartir carpeta",
+      "shareExpiry": "Caduca",
+      "shareExpiryOptions": {
+        "h0": "Mai",
+        "h1": "D'aquí 1 hora",
+        "h24": "D'aquí 1 dia",
+        "h168": "D'aquí 7 dies",
+        "h720": "D'aquí 30 dies"
+      },
+      "shareButton": "Compartir",
+      "shareSuccess": "Compartit amb {{count}}",
+      "shareFailed": "No s'ha pogut compartir",
+      "shareLoadFailed": "No s'han pogut carregar els detalls de compartició",
+      "currentAccess": "Accés actual",
+      "notSharedYet": "Encara no s'ha compartit amb ningú",
+      "revokeAccess": "Revocar",
+      "revokeSuccess": "Accés revocat",
+      "revokeFailed": "No s'ha pogut revocar l'accés",
+      "close": "Tanca",
+      "targetHostsLabel": "Hosts destinataris",
+      "targetHostsHint": "Tria els hosts on executar aquest comandament directament, sense tenir un terminal obert. Deixa-ho buit per executar-lo al terminal actiu.",
+      "clearTargetHosts": "Esborra",
+      "noHostsAvailable": "No hi ha hosts disponibles",
+      "searchHosts": "Cerca hosts",
+      "runOnTargets": "Executa als hosts destinataris",
+      "executionResultTitle": "Resultats de «{{name}}»",
+      "executionResultDescription": "Sortida de cada host destinatari.",
+      "executionSuccess": "Èxit",
+      "executionFailed": "Ha fallat",
+      "directRunSuccess_one": "S'ha executat «{{name}}» a {{count}} amfitrió",
+      "directRunSuccess_many": "S'ha executat «{{name}}» a {{count}} amfitrions",
+      "directRunSuccess_other": "S'ha executat «{{name}}» a {{count}} amfitrions",
+      "directRunPartialFail": "«{{name}}» ha fallat en alguns hosts",
+      "reorderFailed": "No s'han pogut reordenar els fragments",
+      "dropToRemoveFromFolder": "Deixa-ho aquí per moure'l fora de la carpeta",
+      "shareSnippetTitle": "Compartir «{{name}}»",
+      "shareFolderTitle": "Compartir la carpeta «{{name}}»",
+      "shareWith": "Compartir amb",
+      "usersTab": "Usuaris",
+      "rolesTab": "Rols",
+      "shareSearchPlaceholder": "Cerca usuaris o rols",
+      "shareNoMatches": "No hi ha coincidències",
+      "shareWithCount": "Compartir amb {{count}}",
+      "shareFolderHint": "Comparteix tots els fragments d'aquesta carpeta. Els fragments afegits més tard no es comparteixen automàticament.",
+      "shareFolderSummary_one": "{{count}} fragment compartit en aquesta carpeta",
+      "shareFolderSummary_many": "{{count}} fragments compartits en aquesta carpeta",
+      "shareFolderSummary_other": "{{count}} fragments compartits en aquesta carpeta",
+      "grantedBy": "Concedit per",
+      "expired": "Caducat",
+      "variablesDialogTitle": "Executar «{{name}}»",
+      "variablesDialogDescription": "Ompliu els valors que necessita aquest fragment abans d'executar-lo.",
+      "variablesPreviewLabel": "Vista prèvia",
+      "variablesConfirmButton": "Executa",
+      "keybindings": {
+        "runSnippet": "Executa un fragment existent",
+        "snippetLabel": "Fragment",
+        "selectSnippet": "Selecciona un fragment",
+        "snippetMissing": "fragment no trobat",
+        "snippetRequired": "Selecciona un fragment"
+      },
+      "paletteHintRun": "Executa a la pestanya del terminal activa",
+      "host": {
+        "startupTitle": "Fragment d'inici",
+        "quickActionsTitle": "Accions ràpides",
+        "quickActionsDescription": "Les accions ràpides apareixen com a botons a la barra d'eines de Mètriques de l'host per executar comandaments amb un sol clic.",
+        "noQuickActions": "Encara no hi ha accions ràpides.",
+        "buttonLabel": "Etiqueta del botó",
+        "selectSnippet": "Selecciona un fragment...",
+        "addQuickAction": "Afegeix acció",
+        "tabTitle": "Fragments",
+        "startupDescription": "S'executa al terminal cada vegada que es connecta a aquest host. Les variables com $HOST s'omplen automàticament; es salta un fragment que demani entrades.",
+        "none": "Cap",
+        "removeQuickAction": "Elimina l'acció ràpida",
+        "settings": {
+          "showPanel": {
+            "label": "Panell al costat del terminal",
+            "description": "Ofereix un panell de fragments al costat del terminal SSH d'aquest amfitrió."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Executant {{name}}...",
+        "succeeded": "{{name}} s'ha completat correctament",
+        "failed": "{{name}} ha fallat",
+        "error": "No s'ha pogut executar {{name}}"
+      },
+      "paletteHintPaste": "Enganxa a la pestanya del terminal activa",
+      "targetTerminals": "Executa a",
+      "targetTerminalsHint": "opcional, altrament la pestanya activa",
+      "selectAll": "Tots",
+      "selectNone": "Cap",
+      "plugin": {
+        "name": "Fragments",
+        "description": "Desa els comandaments que executes sovint i executa'ls en un terminal o en diversos amfitrions amb un sol clic."
+      },
+      "revokeConfirm": "Vols eliminar l'accés per a {{name}}?",
+      "companion": {
+        "toggle": "Panell de fragments",
+        "refresh": "Actualitza"
+      },
+      "card": {
+        "title": "Fragments",
+        "runsOn": "S'executa a {{hosts}}"
+      },
+      "secrets": {
+        "title": "Secrets",
+        "description": "Desa un valor una sola vegada i utilitza'l en qualsevol fragment com {{example}}. Es desa xifrat i s'omple quan s'executa el fragment. Els valors mai es mostren de nou.",
+        "empty": "Encara no hi ha secrets.",
+        "add": "Afegeix un secret",
+        "edit": "Edita el secret",
+        "delete": "Suprimeix",
+        "deleteConfirm": "Vols suprimir el secret {{name}}?",
+        "save": "Desa",
+        "cancel": "Cancel·la",
+        "namePlaceholder": "Nom, per exemple API_KEY",
+        "nameInvalid": "Utilitza només lletres, números i _, i no comencis amb un número.",
+        "valuePlaceholder": "Valor",
+        "valueKeepPlaceholder": "Valor nou (deixa-ho buit per mantenir l'actual)",
+        "descriptionPlaceholder": "Descripció (opcional)",
+        "saveFailed": "No s'ha pogut desar el secret",
+        "deleteFailed": "No s'ha pogut suprimir el secret",
+        "missing": "Aquest fragment utilitza secrets que no has desat: {{names}}",
+        "loadFailed": "No s'han pogut carregar els secrets que utilitza aquest fragment",
+        "usesSecrets": "Utilitza secrets desats"
+      },
+      "operations": {
+        "list": {
+          "title": "Llista de fragments"
+        },
+        "run": {
+          "title": "Executa un fragment",
+          "description": "Executa un dels teus fragments a l'amfitrió. Els secrets s'omplen automàticament i mai no es mostren a l'historial."
+        },
+        "snippet": "Fragment"
+      },
+      "widget": {
+        "loading": "S'està carregant...",
+        "empty": "Encara no hi ha fragments",
+        "copy": "Copia",
+        "copied": "Copiat",
+        "maxItems": "Fragments a mostrar"
+      }
     }
   }
 }

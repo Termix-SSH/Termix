@@ -4661,6 +4661,317 @@
       "tree": {
         "containers": "Container"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Mảnh lệnh"
+      },
+      "permissions": {
+        "view": {
+          "title": "Xem mảnh lệnh",
+          "description": "Xem các mảnh lệnh, ghi chú và mảnh lệnh được chia sẻ của bạn."
+        },
+        "create": {
+          "title": "Tạo mảnh lệnh",
+          "description": "Tạo mới các mảnh lệnh, ghi chú và thư mục."
+        },
+        "edit": {
+          "title": "Chỉnh sửa mảnh lệnh",
+          "description": "Đổi tên hoặc thay đổi các mảnh lệnh và thư mục hiện có."
+        },
+        "delete": {
+          "title": "Xóa mảnh lệnh",
+          "description": "Xóa các mảnh lệnh và thư mục."
+        },
+        "share": {
+          "title": "Chia sẻ mảnh lệnh",
+          "description": "Chia sẻ các mảnh lệnh và thư mục với người dùng hoặc vai trò khác."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Thu gọn thư mục theo mặc định",
+          "description": "Mở đầu mỗi thư mục mảnh lệnh ở trạng thái thu gọn khi bạn mở bảng Mảnh lệnh."
+        },
+        "showCommands": {
+          "label": "Hiển thị lệnh",
+          "description": "Hiển thị dòng đầu tiên của lệnh trong mỗi mảnh lệnh dưới tên của nó."
+        },
+        "alwaysShowActions": {
+          "label": "Luôn hiển thị nút",
+          "description": "Giữ các nút chạy, sao chép và chỉnh sửa dưới mỗi mảnh lệnh luôn hiển thị. Tắt để chỉ hiển thị chúng khi di chuột qua."
+        },
+        "confirmExecution": {
+          "label": "Xác nhận trước khi chạy",
+          "description": "Yêu cầu xác nhận trước khi một mảnh lệnh được chạy trong terminal."
+        },
+        "fillSudoPassword": {
+          "label": "Điền mật khẩu sudo",
+          "description": "Khi một đoạn lệnh chạy trên máy chủ mà không có cửa sổ terminal, hãy tự động trả lời yêu cầu sudo bằng mật khẩu sudo của máy chủ, hoặc bằng mật khẩu SSH nếu không có mật khẩu sudo nào được đặt."
+        },
+        "companionAutoOpen": {
+          "label": "Mở bảng snippets cùng với terminal",
+          "description": "Hiển thị bảng snippets khi terminal mở trên một host có sẵn tính năng này."
+        },
+        "companionSide": {
+          "label": "Vị trí bảng snippets",
+          "description": "Vị trí của bảng so với terminal.",
+          "right": "Phải",
+          "left": "Trái",
+          "bottom": "Dưới"
+        },
+        "companionSize": {
+          "label": "Kích thước bảng snippets",
+          "description": "Chiều rộng, hoặc chiều cao nếu ở dưới, tính bằng pixel."
+        },
+        "companionEdgeButton": {
+          "label": "Nút mép bảng snippets",
+          "description": "Hiển thị một nút nhỏ ở mép terminal để mở bảng."
+        }
+      },
+      "cancel": "Hủy",
+      "loading": "Đang tải...",
+      "searchPlaceholder": "Tìm kiếm mảnh lệnh",
+      "newFolder": "Thư mục mới",
+      "newSnippet": "Mảnh lệnh mới",
+      "noFolder": "Không có thư mục",
+      "noSnippetsInFolder": "Không có mảnh lệnh trong thư mục này",
+      "noTerminalTabsOpen": "Không có tab terminal nào đang mở",
+      "run": "Chạy",
+      "pasteToTerminal": "Dán vào terminal",
+      "copySuccess": "Đã sao chép vào clipboard",
+      "importFailed": "Không thể nhập mảnh lệnh",
+      "nameLabel": "Tên",
+      "namePlaceholder": "Tên mảnh lệnh",
+      "descriptionLabel": "Mô tả",
+      "descriptionPlaceholder": "Mô tả tùy chọn",
+      "folderLabel": "Thư mục",
+      "typeLabel": "Loại",
+      "typeCommand": "Lệnh",
+      "typeNote": "Ghi chú",
+      "commandLabel": "Lệnh",
+      "commandPlaceholder": "Lệnh để chạy, ví dụ: systemctl status $HOST",
+      "noteLabel": "Ghi chú",
+      "notePlaceholder": "Văn bản để dán vào terminal",
+      "createSnippetTitle": "Tạo mảnh lệnh",
+      "createSnippetButton": "Tạo mảnh lệnh",
+      "createSuccess": "Đã tạo mảnh lệnh",
+      "createFailed": "Không thể tạo mảnh lệnh",
+      "editSnippetTitle": "Chỉnh sửa mảnh lệnh",
+      "saveSnippetButton": "Lưu mảnh lệnh",
+      "updateSuccess": "Đã cập nhật mảnh lệnh",
+      "updateFailed": "Không thể cập nhật mảnh lệnh",
+      "deleteFailed": "Không thể xóa mảnh lệnh",
+      "createFolderTitle": "Tạo thư mục",
+      "createFolderButton": "Tạo thư mục",
+      "folderCreateSuccess": "Đã tạo thư mục",
+      "folderCreateFailed": "Không thể tạo thư mục",
+      "editFolderTitle": "Chỉnh sửa thư mục",
+      "saveFolderButton": "Lưu thư mục",
+      "folderEditSuccess": "Đã cập nhật thư mục",
+      "folderEditFailed": "Không thể cập nhật thư mục",
+      "folderNameLabel": "Tên thư mục",
+      "folderNamePlaceholder": "Tên thư mục",
+      "folderIconLabel": "Biểu tượng",
+      "folderDeleteSuccess": "Đã xóa thư mục",
+      "folderDeleteFailed": "Không thể xóa thư mục",
+      "confirmRunMessage": "Chạy \"{{name}}\"?",
+      "confirmRunButton": "Chạy",
+      "runSuccess_other": "Đã chạy \"{{name}}\" trên {{count}} terminal",
+      "pasteSuccess_other": "Đã dán \"{{name}}\" vào {{count}} terminal",
+      "admin": {
+        "tabTitle": "Đoạn lệnh",
+        "count_other": "{{count}} snippet",
+        "add": "Thêm đoạn lệnh",
+        "namePlaceholder": "Tên đoạn lệnh",
+        "contentPlaceholder": "Nội dung lệnh",
+        "folderPlaceholder": "Thư mục (tùy chọn)",
+        "empty": "Người dùng này chưa có đoạn lệnh nào",
+        "deleteConfirm": "Xóa đoạn lệnh \"{{name}}\" của {{username}}?",
+        "deleted": "Đã xóa đoạn lệnh",
+        "deleteFailed": "Không thể xóa đoạn lệnh",
+        "requiredFields": "Tên và nội dung đoạn lệnh là bắt buộc",
+        "saved": "Đã lưu đoạn lệnh",
+        "saveFailed": "Không thể lưu đoạn lệnh",
+        "saving": "Đang lưu...",
+        "save": "Lưu"
+      },
+      "settingsTitle": "Cài đặt đoạn lệnh",
+      "settingsDisplayTitle": "Hiển thị",
+      "settingsBehaviorTitle": "Hành vi",
+      "typeCommandHint": "Chạy trong terminal đang hoạt động.",
+      "typeNoteHint": "Dán vào terminal đang hoạt động mà không chạy.",
+      "variablesHint": "Biến: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} cho một bí mật đã lưu",
+      "sharedBadge": "Đã chia sẻ",
+      "copyToClipboard": "Sao chép vào clipboard",
+      "copyFailed": "Không thể sao chép vào clipboard",
+      "moreOptions": "Tùy chọn khác",
+      "moreActions": "Hành động khác",
+      "moveToFolder": "Di chuyển vào thư mục",
+      "deleteSnippet": "Xóa đoạn lệnh",
+      "deleteSnippetConfirm": "Xóa đoạn lệnh \"{{name}}\"?",
+      "deleteSuccess": "Đã xóa đoạn lệnh",
+      "delete": "Xóa",
+      "folderActions": "Hành động thư mục",
+      "addSnippetHere": "Tạo đoạn lệnh mới tại đây",
+      "deleteFolder": "Xóa thư mục",
+      "deleteFolderConfirm": "Xóa thư mục \"{{name}}\"? Các đoạn lệnh trong đó sẽ được di chuyển ra ngoài.",
+      "createFolderDescription": "Nhóm các đoạn lệnh liên quan lại với nhau.",
+      "editFolderDescription": "Thay đổi tên, màu sắc hoặc biểu tượng của thư mục này.",
+      "folderColorLabel": "Màu sắc",
+      "loadFailed": "Không thể tải đoạn lệnh",
+      "importSkipExisting": "Nhập (bỏ qua mục có sẵn)",
+      "importOverwrite": "Nhập (ghi đè mục có sẵn)",
+      "importInvalidFile": "Tệp này không phải là bản xuất đoạn lệnh hợp lệ",
+      "importSuccess": "Đã nhập {{imported}}, cập nhật {{updated}}, bỏ qua {{skipped}}",
+      "exportSnippets": "Xuất đoạn lệnh",
+      "exportSuccess": "Đã xuất đoạn lệnh",
+      "exportFailed": "Không thể xuất đoạn lệnh",
+      "expandAll": "Mở rộng tất cả thư mục",
+      "collapseAll": "Thu gọn tất cả thư mục",
+      "docsLink": "Tài liệu",
+      "noSearchResults": "Không có đoạn lệnh nào khớp với tìm kiếm của bạn",
+      "emptyTitle": "Chưa có đoạn lệnh nào",
+      "emptyDescription": "Lưu các lệnh bạn thường chạy, sau đó thực thi chúng trong terminal chỉ với một cú nhấp chuột.",
+      "shareSnippet": "Chia sẻ đoạn lệnh",
+      "shareFolder": "Chia sẻ thư mục",
+      "shareExpiry": "Hết hạn",
+      "shareExpiryOptions": {
+        "h0": "Không bao giờ",
+        "h1": "Sau 1 giờ",
+        "h24": "Sau 1 ngày",
+        "h168": "Sau 7 ngày",
+        "h720": "Sau 30 ngày"
+      },
+      "shareButton": "Chia sẻ",
+      "shareSuccess": "Đã chia sẻ với {{count}}",
+      "shareFailed": "Không thể chia sẻ",
+      "shareLoadFailed": "Không thể tải chi tiết chia sẻ",
+      "currentAccess": "Quyền truy cập hiện tại",
+      "notSharedYet": "Chưa chia sẻ với ai",
+      "revokeAccess": "Thu hồi",
+      "revokeSuccess": "Đã thu hồi quyền truy cập",
+      "revokeFailed": "Không thể thu hồi quyền truy cập",
+      "close": "Đóng",
+      "targetHostsLabel": "Máy chủ mục tiêu",
+      "targetHostsHint": "Chọn máy chủ để chạy lệnh này trực tiếp mà không cần mở terminal. Để trống nếu muốn chạy trong terminal đang hoạt động.",
+      "clearTargetHosts": "Xóa",
+      "noHostsAvailable": "Không có máy chủ nào khả dụng",
+      "searchHosts": "Tìm kiếm máy chủ",
+      "runOnTargets": "Chạy trên máy chủ mục tiêu",
+      "executionResultTitle": "Kết quả cho \"{{name}}\"",
+      "executionResultDescription": "Đầu ra từ từng máy chủ mục tiêu.",
+      "executionSuccess": "Thành công",
+      "executionFailed": "Thất bại",
+      "directRunSuccess_other": "Đã chạy \"{{name}}\" trên {{count}} host",
+      "directRunPartialFail": "\"{{name}}\" thất bại trên một số máy chủ",
+      "reorderFailed": "Không thể sắp xếp lại đoạn lệnh",
+      "dropToRemoveFromFolder": "Thả vào đây để di chuyển ra khỏi thư mục",
+      "shareSnippetTitle": "Chia sẻ \"{{name}}\"",
+      "shareFolderTitle": "Chia sẻ thư mục \"{{name}}\"",
+      "shareWith": "Chia sẻ với",
+      "usersTab": "Người dùng",
+      "rolesTab": "Vai trò",
+      "shareSearchPlaceholder": "Tìm kiếm người dùng hoặc vai trò",
+      "shareNoMatches": "Không có kết quả phù hợp",
+      "shareWithCount": "Chia sẻ với {{count}}",
+      "shareFolderHint": "Chia sẻ mọi đoạn lệnh trong thư mục này. Các đoạn lệnh được thêm sau này sẽ không được chia sẻ tự động.",
+      "shareFolderSummary_other": "Đã chia sẻ {{count}} snippet trong thư mục này",
+      "grantedBy": "Cấp bởi",
+      "expired": "Đã hết hạn",
+      "variablesDialogTitle": "Chạy \"{{name}}\"",
+      "variablesDialogDescription": "Điền vào các giá trị mà đoạn lệnh này cần trước khi chạy.",
+      "variablesPreviewLabel": "Xem trước",
+      "variablesConfirmButton": "Chạy",
+      "keybindings": {
+        "runSnippet": "Chạy đoạn lệnh hiện có",
+        "snippetLabel": "Đoạn lệnh",
+        "selectSnippet": "Chọn một đoạn lệnh",
+        "snippetMissing": "không tìm thấy đoạn lệnh",
+        "snippetRequired": "Chọn một đoạn lệnh"
+      },
+      "paletteHintRun": "Chạy trong tab terminal đang hoạt động",
+      "host": {
+        "startupTitle": "Đoạn lệnh khởi động",
+        "quickActionsTitle": "Hành động nhanh",
+        "quickActionsDescription": "Hành động nhanh xuất hiện dưới dạng nút trong thanh công cụ Host Metrics để thực thi lệnh chỉ với một cú nhấp chuột.",
+        "noQuickActions": "Chưa có hành động nhanh nào.",
+        "buttonLabel": "Nhãn nút",
+        "selectSnippet": "Chọn đoạn lệnh...",
+        "addQuickAction": "Thêm thao tác",
+        "tabTitle": "Đoạn lệnh",
+        "startupDescription": "Chạy trong terminal mỗi khi kết nối đến máy chủ này. Các biến như $HOST sẽ được điền sẵn; đoạn lệnh yêu cầu nhập liệu sẽ bị bỏ qua.",
+        "none": "Không có",
+        "removeQuickAction": "Xóa thao tác nhanh",
+        "settings": {
+          "showPanel": {
+            "label": "Bảng bên cạnh terminal",
+            "description": "Hiển thị bảng snippets bên cạnh terminal SSH của host này."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Đang thực thi {{name}}...",
+        "succeeded": "{{name}} đã hoàn thành thành công",
+        "failed": "{{name}} đã thất bại",
+        "error": "Không thể thực thi {{name}}"
+      },
+      "paletteHintPaste": "Dán vào tab terminal đang hoạt động",
+      "targetTerminals": "Chạy trong",
+      "targetTerminalsHint": "tùy chọn, nếu không sẽ là tab đang hoạt động",
+      "selectAll": "Tất cả",
+      "selectNone": "Không có",
+      "plugin": {
+        "name": "Đoạn lệnh",
+        "description": "Lưu các lệnh bạn thường xuyên chạy và thực thi chúng trong terminal hoặc trên nhiều máy chủ chỉ với một lần nhấp."
+      },
+      "revokeConfirm": "Xóa quyền truy cập cho {{name}}?",
+      "companion": {
+        "toggle": "Bảng snippets",
+        "refresh": "Làm mới"
+      },
+      "card": {
+        "title": "Snippets",
+        "runsOn": "Chạy trên {{hosts}}"
+      },
+      "secrets": {
+        "title": "Bí mật",
+        "description": "Lưu một giá trị một lần và sử dụng nó trong bất kỳ đoạn mã nào dưới dạng {{example}}. Giá trị được lưu trữ dưới dạng mã hóa và được điền khi đoạn mã chạy. Giá trị sẽ không bao giờ được hiển thị lại.",
+        "empty": "Chưa có bí mật nào.",
+        "add": "Thêm bí mật",
+        "edit": "Chỉnh sửa bí mật",
+        "delete": "Xóa",
+        "deleteConfirm": "Xóa bí mật {{name}}?",
+        "save": "Lưu",
+        "cancel": "Hủy",
+        "namePlaceholder": "Tên, ví dụ API_KEY",
+        "nameInvalid": "Chỉ sử dụng chữ cái, số và _, và không bắt đầu bằng số.",
+        "valuePlaceholder": "Giá trị",
+        "valueKeepPlaceholder": "Giá trị mới (để trống để giữ giá trị hiện tại)",
+        "descriptionPlaceholder": "Mô tả (tùy chọn)",
+        "saveFailed": "Không thể lưu bí mật",
+        "deleteFailed": "Không thể xóa bí mật",
+        "missing": "Đoạn mã này sử dụng các bí mật bạn chưa lưu: {{names}}",
+        "loadFailed": "Không thể tải các bí mật mà đoạn mã này sử dụng",
+        "usesSecrets": "Sử dụng bí mật đã lưu"
+      },
+      "operations": {
+        "list": {
+          "title": "Danh sách đoạn lệnh"
+        },
+        "run": {
+          "title": "Chạy một đoạn lệnh",
+          "description": "Chạy một trong các đoạn lệnh của bạn trên máy chủ. Các bí mật trong đó sẽ được điền vào và không bao giờ hiển thị trong lịch sử."
+        },
+        "snippet": "Đoạn lệnh"
+      },
+      "widget": {
+        "loading": "Đang tải...",
+        "empty": "Chưa có đoạn lệnh nào",
+        "copy": "Sao chép",
+        "copied": "Đã sao chép",
+        "maxItems": "Số đoạn lệnh hiển thị"
+      }
     }
   }
 }

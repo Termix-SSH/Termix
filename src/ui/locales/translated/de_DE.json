@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "Container"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Code-Schnipsel"
+      },
+      "permissions": {
+        "view": {
+          "title": "Code-Schnipsel ansehen",
+          "description": "Eigene Code-Schnipsel, Notizen und freigegebene Code-Schnipsel ansehen."
+        },
+        "create": {
+          "title": "Code-Schnipsel erstellen",
+          "description": "Neue Code-Schnipsel, Notizen und Ordner erstellen."
+        },
+        "edit": {
+          "title": "Code-Schnipsel bearbeiten",
+          "description": "Vorhandene Code-Schnipsel und Ordner umbenennen oder ändern."
+        },
+        "delete": {
+          "title": "Code-Schnipsel löschen",
+          "description": "Code-Schnipsel und Ordner löschen."
+        },
+        "share": {
+          "title": "Code-Schnipsel teilen",
+          "description": "Code-Schnipsel und Ordner mit anderen Nutzern oder Rollen teilen."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Ordner standardmäßig einklappen",
+          "description": "Jeden Code-Schnipsel-Ordner beim Öffnen der Code-Schnipsel-Panel eingeklappt starten."
+        },
+        "showCommands": {
+          "label": "Befehle anzeigen",
+          "description": "Die erste Zeile des Befehls jedes Code-Schnipsels unter dem Namen anzeigen."
+        },
+        "alwaysShowActions": {
+          "label": "Buttons immer anzeigen",
+          "description": "Die Buttons zum Ausführen, Kopieren und Bearbeiten unter jedem Code-Schnipsel sichtbar halten. Deaktivieren, um sie nur beim Hovern anzuzeigen."
+        },
+        "confirmExecution": {
+          "label": "Vor dem Ausführen bestätigen",
+          "description": "Vor dem Ausführen eines Befehls-Code-Schnipsels in einem Terminal nachfragen."
+        },
+        "fillSudoPassword": {
+          "label": "sudo-Passwort ausfüllen",
+          "description": "Wenn ein Snippet auf einem Host ohne Terminal ausgeführt wird, wird die sudo-Abfrage mit dem sudo-Passwort des Hosts beantwortet, oder mit dem SSH-Passwort, falls kein sudo-Passwort gesetzt ist."
+        },
+        "companionAutoOpen": {
+          "label": "Snippet-Panel mit Terminal öffnen",
+          "description": "Zeigt das Snippet-Panel an, wenn ein Terminal auf einem Host geöffnet wird, der Snippets unterstützt."
+        },
+        "companionSide": {
+          "label": "Position des Snippet-Panels",
+          "description": "Wo das Panel neben dem Terminal angezeigt wird.",
+          "right": "Rechts",
+          "left": "Links",
+          "bottom": "Unten"
+        },
+        "companionSize": {
+          "label": "Größe des Snippet-Panels",
+          "description": "Breite oder Höhe (unten) in Pixeln."
+        },
+        "companionEdgeButton": {
+          "label": "Kantenschaltfläche für Snippet-Panel",
+          "description": "Zeigt eine kleine Schaltfläche am Terminalrand zum Öffnen des Panels an."
+        }
+      },
+      "cancel": "Abbrechen",
+      "loading": "Wird geladen...",
+      "searchPlaceholder": "Code-Schnipsel durchsuchen",
+      "newFolder": "Neuer Ordner",
+      "newSnippet": "Neuer Code-Schnipsel",
+      "noFolder": "Kein Ordner",
+      "noSnippetsInFolder": "Keine Code-Schnipsel in diesem Ordner",
+      "noTerminalTabsOpen": "Kein Terminal-Tab ist geöffnet",
+      "run": "Ausführen",
+      "pasteToTerminal": "In Terminal einfügen",
+      "copySuccess": "In die Zwischenablage kopiert",
+      "importFailed": "Importieren von Code-Schnipseln fehlgeschlagen",
+      "nameLabel": "Name",
+      "namePlaceholder": "Name des Code-Schnipsels",
+      "descriptionLabel": "Beschreibung",
+      "descriptionPlaceholder": "Optionale Beschreibung",
+      "folderLabel": "Ordner",
+      "typeLabel": "Typ",
+      "typeCommand": "Befehl",
+      "typeNote": "Notiz",
+      "commandLabel": "Befehl",
+      "commandPlaceholder": "Befehl zum Ausführen, z. B. systemctl status $HOST",
+      "noteLabel": "Notiz",
+      "notePlaceholder": "Text, der in das Terminal eingefügt werden soll",
+      "createSnippetTitle": "Code-Schnipsel erstellen",
+      "createSnippetButton": "Code-Schnipsel erstellen",
+      "createSuccess": "Code-Schnipsel erstellt",
+      "createFailed": "Erstellen des Code-Schnipsels fehlgeschlagen",
+      "editSnippetTitle": "Code-Schnipsel bearbeiten",
+      "saveSnippetButton": "Code-Schnipsel speichern",
+      "updateSuccess": "Code-Schnipsel aktualisiert",
+      "updateFailed": "Aktualisieren des Code-Schnipsels fehlgeschlagen",
+      "deleteFailed": "Löschen des Code-Schnipsels fehlgeschlagen",
+      "createFolderTitle": "Ordner erstellen",
+      "createFolderButton": "Ordner erstellen",
+      "folderCreateSuccess": "Ordner erstellt",
+      "folderCreateFailed": "Erstellen des Ordners fehlgeschlagen",
+      "editFolderTitle": "Ordner bearbeiten",
+      "saveFolderButton": "Ordner speichern",
+      "folderEditSuccess": "Ordner aktualisiert",
+      "folderEditFailed": "Aktualisieren des Ordners fehlgeschlagen",
+      "folderNameLabel": "Ordnername",
+      "folderNamePlaceholder": "Ordnername",
+      "folderIconLabel": "Symbol",
+      "folderDeleteSuccess": "Ordner gelöscht",
+      "folderDeleteFailed": "Ordner konnte nicht gelöscht werden",
+      "confirmRunMessage": "„{{name}}“ ausführen?",
+      "confirmRunButton": "Ausführen",
+      "runSuccess_one": "\"{{name}}\" auf {{count}} Terminal ausgeführt",
+      "runSuccess_other": "\"{{name}}\" auf {{count}} Terminals ausgeführt",
+      "pasteSuccess_one": "\"{{name}}\" in {{count}} Terminal eingefügt",
+      "pasteSuccess_other": "\"{{name}}\" in {{count}} Terminals eingefügt",
+      "admin": {
+        "tabTitle": "Code-Schnipsel",
+        "count_one": "{{count}} Snippet",
+        "count_other": "{{count}} Snippets",
+        "add": "Code-Schnipsel hinzufügen",
+        "namePlaceholder": "Name des Code-Schnipsels",
+        "contentPlaceholder": "Befehlsinhalt",
+        "folderPlaceholder": "Ordner (optional)",
+        "empty": "Dieser Benutzer hat keine Code-Schnipsel",
+        "deleteConfirm": "Code-Schnipsel „{{name}}“ von {{username}} löschen?",
+        "deleted": "Code-Schnipsel gelöscht",
+        "deleteFailed": "Code-Schnipsel konnte nicht gelöscht werden",
+        "requiredFields": "Name und Inhalt des Code-Schnipsels sind erforderlich",
+        "saved": "Code-Schnipsel gespeichert",
+        "saveFailed": "Code-Schnipsel konnte nicht gespeichert werden",
+        "saving": "Wird gespeichert...",
+        "save": "Speichern"
+      },
+      "settingsTitle": "Einstellungen für Code-Schnipsel",
+      "settingsDisplayTitle": "Darstellung",
+      "settingsBehaviorTitle": "Verhalten",
+      "typeCommandHint": "Wird im aktiven Terminal ausgeführt.",
+      "typeNoteHint": "Wird in das aktive Terminal eingefügt, ohne ausgeführt zu werden.",
+      "variablesHint": "Variablen: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} für ein gespeichertes Geheimnis",
+      "sharedBadge": "Geteilt",
+      "copyToClipboard": "In die Zwischenablage kopieren",
+      "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
+      "moreOptions": "Weitere Optionen",
+      "moreActions": "Weitere Aktionen",
+      "moveToFolder": "In Ordner verschieben",
+      "deleteSnippet": "Code-Schnipsel löschen",
+      "deleteSnippetConfirm": "Code-Schnipsel „{{name}}“ löschen?",
+      "deleteSuccess": "Code-Schnipsel gelöscht",
+      "delete": "Löschen",
+      "folderActions": "Ordneraktionen",
+      "addSnippetHere": "Neuen Code-Schnipsel hier erstellen",
+      "deleteFolder": "Ordner löschen",
+      "deleteFolderConfirm": "Ordner „{{name}}“ löschen? Die Code-Schnipsel werden aus dem Ordner entfernt.",
+      "createFolderDescription": "Gruppiere verwandte Code-Schnipsel.",
+      "editFolderDescription": "Ändere den Namen, die Farbe oder das Symbol dieses Ordners.",
+      "folderColorLabel": "Farbe",
+      "loadFailed": "Code-Schnipsel konnten nicht geladen werden",
+      "importSkipExisting": "Importieren (vorhandene überspringen)",
+      "importOverwrite": "Importieren (vorhandene überschreiben)",
+      "importInvalidFile": "Diese Datei ist kein gültiger Export von Code-Schnipseln",
+      "importSuccess": "{{imported}} importiert, {{updated}} aktualisiert, {{skipped}} übersprungen",
+      "exportSnippets": "Code-Schnipsel exportieren",
+      "exportSuccess": "Code-Schnipsel exportiert",
+      "exportFailed": "Code-Schnipsel konnten nicht exportiert werden",
+      "expandAll": "Alle Ordner aufklappen",
+      "collapseAll": "Alle Ordner zuklappen",
+      "docsLink": "Dokumentation",
+      "noSearchResults": "Keine Code-Schnipsel entsprechen deiner Suche",
+      "emptyTitle": "Noch keine Code-Schnipsel",
+      "emptyDescription": "Speichern Sie Befehle, die Sie häufig ausführen, und führen Sie sie mit einem Klick in einem Terminal aus.",
+      "shareSnippet": "Snippet teilen",
+      "shareFolder": "Ordner teilen",
+      "shareExpiry": "Läuft ab",
+      "shareExpiryOptions": {
+        "h0": "Nie",
+        "h1": "In 1 Stunde",
+        "h24": "In 1 Tag",
+        "h168": "In 7 Tagen",
+        "h720": "In 30 Tagen"
+      },
+      "shareButton": "Teilen",
+      "shareSuccess": "Geteilt mit {{count}}",
+      "shareFailed": "Fehler beim Teilen",
+      "shareLoadFailed": "Fehler beim Laden der Freigabeeinstellungen",
+      "currentAccess": "Aktueller Zugriff",
+      "notSharedYet": "Bisher mit niemandem geteilt",
+      "revokeAccess": "Widerrufen",
+      "revokeSuccess": "Zugriff widerrufen",
+      "revokeFailed": "Fehler beim Widerrufen des Zugriffs",
+      "close": "Schließen",
+      "targetHostsLabel": "Zielhosts",
+      "targetHostsHint": "Wählen Sie Hosts aus, auf denen dieser Befehl direkt ausgeführt werden soll, ohne dass ein Terminal geöffnet sein muss. Lassen Sie das Feld leer, um den Befehl im aktiven Terminal auszuführen.",
+      "clearTargetHosts": "Leeren",
+      "noHostsAvailable": "Keine Hosts verfügbar",
+      "searchHosts": "Hosts durchsuchen",
+      "runOnTargets": "Auf Zielhosts ausführen",
+      "executionResultTitle": "Ergebnisse für \"{{name}}\"",
+      "executionResultDescription": "Ausgabe von jedem Zielhost.",
+      "executionSuccess": "Erfolgreich",
+      "executionFailed": "Fehlgeschlagen",
+      "directRunSuccess_one": "\"{{name}}\" auf {{count}} Host ausgeführt",
+      "directRunSuccess_other": "\"{{name}}\" auf {{count}} Hosts ausgeführt",
+      "directRunPartialFail": "\"{{name}}\" ist auf einigen Hosts fehlgeschlagen",
+      "reorderFailed": "Fehler beim Neuordnen der Snippets",
+      "dropToRemoveFromFolder": "Hier ablegen, um aus dem Ordner zu entfernen",
+      "shareSnippetTitle": "\"{{name}}\" teilen",
+      "shareFolderTitle": "Ordner \"{{name}}\" teilen",
+      "shareWith": "Teilen mit",
+      "usersTab": "Benutzer",
+      "rolesTab": "Rollen",
+      "shareSearchPlaceholder": "Benutzer oder Rollen durchsuchen",
+      "shareNoMatches": "Keine Treffer",
+      "shareWithCount": "Teilen mit {{count}}",
+      "shareFolderHint": "Teilt jedes Snippet in diesem Ordner. Später hinzugefügte Snippets werden nicht automatisch geteilt.",
+      "shareFolderSummary_one": "{{count}} Snippet in diesem Ordner geteilt",
+      "shareFolderSummary_other": "{{count}} Snippets in diesem Ordner geteilt",
+      "grantedBy": "Gewährt von",
+      "expired": "Abgelaufen",
+      "variablesDialogTitle": "\"{{name}}\" ausführen",
+      "variablesDialogDescription": "Geben Sie die Werte ein, die dieses Snippet benötigt, bevor Sie es ausführen.",
+      "variablesPreviewLabel": "Vorschau",
+      "variablesConfirmButton": "Ausführen",
+      "keybindings": {
+        "runSnippet": "Vorhandenes Snippet ausführen",
+        "snippetLabel": "Snippet",
+        "selectSnippet": "Snippet auswählen",
+        "snippetMissing": "Snippet nicht gefunden",
+        "snippetRequired": "Snippet auswählen"
+      },
+      "paletteHintRun": "Im aktiven Terminal-Tab ausführen",
+      "host": {
+        "startupTitle": "Start-Snippet",
+        "quickActionsTitle": "Schnellaktionen",
+        "quickActionsDescription": "Schnellaktionen erscheinen als Schaltflächen in der Host-Metriken-Toolbar für die Ausführung von Befehlen mit einem Klick.",
+        "noQuickActions": "Noch keine Schnellaktionen.",
+        "buttonLabel": "Schaltflächenbeschriftung",
+        "selectSnippet": "Snippet auswählen...",
+        "addQuickAction": "Aktion hinzufügen",
+        "tabTitle": "Snippets",
+        "startupDescription": "Wird jedes Mal im Terminal ausgeführt, wenn eine Verbindung zu diesem Host hergestellt wird. Variablen wie $HOST werden automatisch ausgefüllt; Snippets, die nach Eingaben fragen, werden übersprungen.",
+        "none": "Keine",
+        "removeQuickAction": "Schnellaktion entfernen",
+        "settings": {
+          "showPanel": {
+            "label": "Panel neben dem Terminal",
+            "description": "Bietet ein Snippet-Panel neben dem SSH-Terminal dieses Hosts an."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Führe {{name}} aus...",
+        "succeeded": "{{name}} erfolgreich abgeschlossen",
+        "failed": "{{name}} fehlgeschlagen",
+        "error": "Fehler beim Ausführen von {{name}}"
+      },
+      "paletteHintPaste": "In den aktiven Terminal-Tab einfügen",
+      "targetTerminals": "Ausführen in",
+      "targetTerminalsHint": "optional, sonst der aktive Tab",
+      "selectAll": "Alle",
+      "selectNone": "Keine",
+      "plugin": {
+        "name": "Snippets",
+        "description": "Speichern Sie die Befehle, die Sie häufig ausführen, und führen Sie sie mit einem Klick in einem Terminal oder auf vielen Hosts aus."
+      },
+      "revokeConfirm": "Zugriff für {{name}} entfernen?",
+      "companion": {
+        "toggle": "Snippet-Panel",
+        "refresh": "Aktualisieren"
+      },
+      "card": {
+        "title": "Snippets",
+        "runsOn": "Wird auf {{hosts}} ausgeführt"
+      },
+      "secrets": {
+        "title": "Geheimnisse",
+        "description": "Speichern Sie einen Wert einmal und verwenden Sie ihn in jedem Snippet als {{example}}. Er wird verschlüsselt gespeichert und beim Ausführen des Snippets eingefügt. Werte werden niemals erneut angezeigt.",
+        "empty": "Noch keine Geheimnisse.",
+        "add": "Geheimnis hinzufügen",
+        "edit": "Geheimnis bearbeiten",
+        "delete": "Löschen",
+        "deleteConfirm": "Geheimnis {{name}} löschen?",
+        "save": "Speichern",
+        "cancel": "Abbrechen",
+        "namePlaceholder": "Name, z. B. API_KEY",
+        "nameInvalid": "Verwenden Sie nur Buchstaben, Zahlen und _, und beginnen Sie nicht mit einer Zahl.",
+        "valuePlaceholder": "Wert",
+        "valueKeepPlaceholder": "Neuer Wert (leer lassen, um den aktuellen zu behalten)",
+        "descriptionPlaceholder": "Beschreibung (optional)",
+        "saveFailed": "Geheimnis konnte nicht gespeichert werden",
+        "deleteFailed": "Geheimnis konnte nicht gelöscht werden",
+        "missing": "Dieses Snippet verwendet Geheimnisse, die Sie noch nicht gespeichert haben: {{names}}",
+        "loadFailed": "Die Geheimnisse, die dieses Snippet verwendet, konnten nicht geladen werden",
+        "usesSecrets": "Verwendet gespeicherte Geheimnisse"
+      },
+      "operations": {
+        "list": {
+          "title": "Snippets auflisten"
+        },
+        "run": {
+          "title": "Snippet ausführen",
+          "description": "Führt einen Ihrer Snippets auf dem Host aus. Geheimnisse darin werden automatisch eingefügt und niemals im Verlauf angezeigt."
+        },
+        "snippet": "Snippet"
+      },
+      "widget": {
+        "loading": "Wird geladen...",
+        "empty": "Noch keine Snippets",
+        "copy": "Kopieren",
+        "copied": "Kopiert",
+        "maxItems": "Anzuzeigende Snippets"
+      }
     }
   }
 }

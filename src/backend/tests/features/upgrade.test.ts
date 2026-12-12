@@ -64,6 +64,32 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "0e783ebbc1a2e82f6a3d8a60be32a2b83b5fb2039ae781c7d60a2967a29d4ae8",
     },
   },
+  snippets: {
+    sqlite: {
+      "0001_adopt_snippets_tables":
+        "0316149d3a38519814b2b4414d0e936038068e4630f6f1a47dee4739db390202",
+      "0002_mysql_long_text":
+        "3f389c5b0bc53716c108562ab528bb0759411ff47abe98486406c061d2160b7a",
+      "0003_secrets":
+        "ec283ced7c140d5c6c99a208c32ddd10a2e7c4fbc86c4f49607a5525f00fef91",
+    },
+    postgres: {
+      "0001_adopt_snippets_tables":
+        "bcdbdd2f4ee76771eff05b75a6eaa334335a95fa9789c3bc0c865a66132b6e82",
+      "0002_mysql_long_text":
+        "3f389c5b0bc53716c108562ab528bb0759411ff47abe98486406c061d2160b7a",
+      "0003_secrets":
+        "aafb27f00a2dfc708dc48a949f905d593ab84b90b440efa93a9ddfe21aba4dcf",
+    },
+    mysql: {
+      "0001_adopt_snippets_tables":
+        "254f248356aa6e6a884ab0c2dfe047185d9f8e30d188ae1a2c627f3eeafe89fb",
+      "0002_mysql_long_text":
+        "7ba2ab167cb5121907fdb59f76aa1092a548fd2a94dfde648e0a15263d7a9892",
+      "0003_secrets":
+        "98029ec0c216afe1e901e1bd929d9071a73914e86fb69dbc0e4530ffccda3460",
+    },
+  },
   "ssh-terminal": {
     mysql: {
       "0001_adopt_command_history":

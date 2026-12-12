@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "Containere"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Uddrag"
+      },
+      "permissions": {
+        "view": {
+          "title": "Vis uddrag",
+          "description": "Se dine egne uddrag, noter og delte uddrag."
+        },
+        "create": {
+          "title": "Opret uddrag",
+          "description": "Opret nye uddrag, noter og mapper."
+        },
+        "edit": {
+          "title": "Rediger uddrag",
+          "description": "Omdøb eller ændr eksisterende uddrag og mapper."
+        },
+        "delete": {
+          "title": "Slet uddrag",
+          "description": "Slet uddrag og mapper."
+        },
+        "share": {
+          "title": "Del uddrag",
+          "description": "Del uddrag og mapper med andre brugere eller roller."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Skjul mapper som standard",
+          "description": "Start med at skjule hver uddragsmappe, når du åbner Uddrag-panelet."
+        },
+        "showCommands": {
+          "label": "Vis kommandoer",
+          "description": "Vis den første linje af hvert uddrags kommando under navnet."
+        },
+        "alwaysShowActions": {
+          "label": "Vis altid knapper",
+          "description": "Hold knapperne Kør, Kopier og Rediger synlige under hvert uddrag. Slå fra for kun at vise dem ved hover."
+        },
+        "confirmExecution": {
+          "label": "Bekræft før kørsel",
+          "description": "Spørg, før en kommandouddrag kører i en terminal."
+        },
+        "fillSudoPassword": {
+          "label": "Udfyld sudo-adgangskode",
+          "description": "Når et snippet kører på en vært uden et terminalvindue, besvar sudo-opfordringen med værtens sudo-adgangskode, eller dens SSH-adgangskode, hvis ingen er indstillet."
+        },
+        "companionAutoOpen": {
+          "label": "Åbn snippets-panelet med en terminal",
+          "description": "Vis snippets-panelet, når en terminal åbnes på en host, der har det."
+        },
+        "companionSide": {
+          "label": "Placering af snippets-panelet",
+          "description": "Hvor panelet sidder ved siden af terminalen.",
+          "right": "Højre",
+          "left": "Venstre",
+          "bottom": "Nederst"
+        },
+        "companionSize": {
+          "label": "Størrelse på snippets-panelet",
+          "description": "Bredde, eller højde nederst, i pixels."
+        },
+        "companionEdgeButton": {
+          "label": "Knap på kanten af snippets-panelet",
+          "description": "Vis en lille knap på terminalens kant for at åbne panelet."
+        }
+      },
+      "cancel": "Annuller",
+      "loading": "Indlæser...",
+      "searchPlaceholder": "Søg i uddrag",
+      "newFolder": "Ny mappe",
+      "newSnippet": "Nyt uddrag",
+      "noFolder": "Ingen mappe",
+      "noSnippetsInFolder": "Ingen uddrag i denne mappe",
+      "noTerminalTabsOpen": "Ingen terminalfane er åben",
+      "run": "Kør",
+      "pasteToTerminal": "Indsæt i terminal",
+      "copySuccess": "Kopieret til udklipsholder",
+      "importFailed": "Kunne ikke importere uddrag",
+      "nameLabel": "Navn",
+      "namePlaceholder": "Uddragsnavn",
+      "descriptionLabel": "Beskrivelse",
+      "descriptionPlaceholder": "Valgfri beskrivelse",
+      "folderLabel": "Mappe",
+      "typeLabel": "Type",
+      "typeCommand": "Kommando",
+      "typeNote": "Note",
+      "commandLabel": "Kommando",
+      "commandPlaceholder": "Kommando der skal køres, f.eks. systemctl status $HOST",
+      "noteLabel": "Note",
+      "notePlaceholder": "Tekst der skal indsættes i terminalen",
+      "createSnippetTitle": "Opret uddrag",
+      "createSnippetButton": "Opret uddrag",
+      "createSuccess": "Uddrag oprettet",
+      "createFailed": "Kunne ikke oprette uddrag",
+      "editSnippetTitle": "Rediger uddrag",
+      "saveSnippetButton": "Gem uddrag",
+      "updateSuccess": "Uddrag opdateret",
+      "updateFailed": "Kunne ikke opdatere uddrag",
+      "deleteFailed": "Kunne ikke slette uddrag",
+      "createFolderTitle": "Opret mappe",
+      "createFolderButton": "Opret mappe",
+      "folderCreateSuccess": "Mappe oprettet",
+      "folderCreateFailed": "Kunne ikke oprette mappe",
+      "editFolderTitle": "Rediger mappe",
+      "saveFolderButton": "Gem mappe",
+      "folderEditSuccess": "Mappe opdateret",
+      "folderEditFailed": "Kunne ikke opdatere mappe",
+      "folderNameLabel": "Mappenavn",
+      "folderNamePlaceholder": "Mappenavn",
+      "folderIconLabel": "Ikon",
+      "folderDeleteSuccess": "Mappe slettet",
+      "folderDeleteFailed": "Kunne ikke slette mappe",
+      "confirmRunMessage": "Kør \"{{name}}\"?",
+      "confirmRunButton": "Kør",
+      "runSuccess_one": "Kørte \"{{name}}\" på {{count}} terminal",
+      "runSuccess_other": "Kørte \"{{name}}\" på {{count}} terminaler",
+      "pasteSuccess_one": "Indsatte \"{{name}}\" i {{count}} terminal",
+      "pasteSuccess_other": "Indsatte \"{{name}}\" i {{count}} terminaler",
+      "admin": {
+        "tabTitle": "Uddrag",
+        "count_one": "{{count}} snippet",
+        "count_other": "{{count}} snippets",
+        "add": "Tilføj uddrag",
+        "namePlaceholder": "Uddragsnavn",
+        "contentPlaceholder": "Kommandoindhold",
+        "folderPlaceholder": "Mappe (valgfrit)",
+        "empty": "Denne bruger har ingen uddrag",
+        "deleteConfirm": "Slet uddraget \"{{name}}\", der tilhører {{username}}?",
+        "deleted": "Uddrag slettet",
+        "deleteFailed": "Kunne ikke slette uddrag",
+        "requiredFields": "Uddragsnavn og indhold er påkrævet",
+        "saved": "Uddrag gemt",
+        "saveFailed": "Kunne ikke gemme uddrag",
+        "saving": "Gemmer...",
+        "save": "Gem"
+      },
+      "settingsTitle": "Uddragsindstillinger",
+      "settingsDisplayTitle": "Visning",
+      "settingsBehaviorTitle": "Adfærd",
+      "typeCommandHint": "Kører i den aktive terminal.",
+      "typeNoteHint": "Indsætter i den aktive terminal uden at køre.",
+      "variablesHint": "Variabler: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} for en gemt hemmelighed",
+      "sharedBadge": "Delt",
+      "copyToClipboard": "Kopiér til udklipsholder",
+      "copyFailed": "Kunne ikke kopiere til udklipsholder",
+      "moreOptions": "Flere muligheder",
+      "moreActions": "Flere handlinger",
+      "moveToFolder": "Flyt til mappe",
+      "deleteSnippet": "Slet uddrag",
+      "deleteSnippetConfirm": "Slet uddraget \"{{name}}\"?",
+      "deleteSuccess": "Uddrag slettet",
+      "delete": "Slet",
+      "folderActions": "Mappehandlinger",
+      "addSnippetHere": "Nyt uddrag her",
+      "deleteFolder": "Slet mappe",
+      "deleteFolderConfirm": "Slet mappen \"{{name}}\"? Dens uddrag flyttes ud af mappen.",
+      "createFolderDescription": "Gruppér relaterede uddrag sammen.",
+      "editFolderDescription": "Ændr denne mappes navn, farve eller ikon.",
+      "folderColorLabel": "Farve",
+      "loadFailed": "Kunne ikke indlæse uddrag",
+      "importSkipExisting": "Importér (spring eksisterende over)",
+      "importOverwrite": "Importér (overskriv eksisterende)",
+      "importInvalidFile": "Den fil er ikke et gyldigt uddragseksport",
+      "importSuccess": "Importeret {{imported}}, opdateret {{updated}}, springet over {{skipped}}",
+      "exportSnippets": "Eksportér uddrag",
+      "exportSuccess": "Uddrag eksporteret",
+      "exportFailed": "Kunne ikke eksportere uddrag",
+      "expandAll": "Udvid alle mapper",
+      "collapseAll": "Skjul alle mapper",
+      "docsLink": "Dokumentation",
+      "noSearchResults": "Ingen uddrag matcher din søgning",
+      "emptyTitle": "Ingen uddrag endnu",
+      "emptyDescription": "Gem kommandoer, du kører ofte, og kør dem derefter i en terminal med ét klik.",
+      "shareSnippet": "Del uddrag",
+      "shareFolder": "Del mappe",
+      "shareExpiry": "Udløber",
+      "shareExpiryOptions": {
+        "h0": "Aldrig",
+        "h1": "Om 1 time",
+        "h24": "Om 1 dag",
+        "h168": "Om 7 dage",
+        "h720": "Om 30 dage"
+      },
+      "shareButton": "Del",
+      "shareSuccess": "Delt med {{count}}",
+      "shareFailed": "Kunne ikke dele",
+      "shareLoadFailed": "Kunne ikke indlæse delingsdetaljer",
+      "currentAccess": "Nuværende adgang",
+      "notSharedYet": "Endnu ikke delt med nogen",
+      "revokeAccess": "Ophæv",
+      "revokeSuccess": "Adgang ophævet",
+      "revokeFailed": "Kunne ikke ophæve adgang",
+      "close": "Luk",
+      "targetHostsLabel": "Mål-værter",
+      "targetHostsHint": "Vælg værter, du vil køre denne kommando på direkte, uden at der er en terminal åben. Lad feltet være tomt for at køre den i den aktive terminal.",
+      "clearTargetHosts": "Ryd",
+      "noHostsAvailable": "Ingen værter tilgængelige",
+      "searchHosts": "Søg i værter",
+      "runOnTargets": "Kør på mål-værter",
+      "executionResultTitle": "Resultater for \"{{name}}\"",
+      "executionResultDescription": "Output fra hver mål-vært.",
+      "executionSuccess": "Lykkedes",
+      "executionFailed": "Mislykkedes",
+      "directRunSuccess_one": "Kørte \"{{name}}\" på {{count}} vært",
+      "directRunSuccess_other": "Kørte \"{{name}}\" på {{count}} værter",
+      "directRunPartialFail": "\"{{name}}\" mislykkedes på nogle værter",
+      "reorderFailed": "Kunne ikke omorganisere uddrag",
+      "dropToRemoveFromFolder": "Slip her for at flytte ud af mappen",
+      "shareSnippetTitle": "Del \"{{name}}\"",
+      "shareFolderTitle": "Del mappen \"{{name}}\"",
+      "shareWith": "Del med",
+      "usersTab": "Brugere",
+      "rolesTab": "Rolle",
+      "shareSearchPlaceholder": "Søg i brugere eller roller",
+      "shareNoMatches": "Ingen resultater",
+      "shareWithCount": "Del med {{count}}",
+      "shareFolderHint": "Deler hvert uddrag i denne mappe. Uddrag, der tilføjes senere, deles ikke automatisk.",
+      "shareFolderSummary_one": "Delte {{count}} snippet i denne mappe",
+      "shareFolderSummary_other": "Delte {{count}} snippets i denne mappe",
+      "grantedBy": "Tildelt af",
+      "expired": "Udløbet",
+      "variablesDialogTitle": "Kør \"{{name}}\"",
+      "variablesDialogDescription": "Udfyld de værdier, dette uddrag har brug for, før det køres.",
+      "variablesPreviewLabel": "Forhåndsvisning",
+      "variablesConfirmButton": "Kør",
+      "keybindings": {
+        "runSnippet": "Kør eksisterende uddrag",
+        "snippetLabel": "Uddrag",
+        "selectSnippet": "Vælg et uddrag",
+        "snippetMissing": "uddrag ikke fundet",
+        "snippetRequired": "Vælg et uddrag"
+      },
+      "paletteHintRun": "Kør i den aktive terminal-fane",
+      "host": {
+        "startupTitle": "Startuddrag",
+        "quickActionsTitle": "Hurtige handlinger",
+        "quickActionsDescription": "Hurtige handlinger vises som knapper i værktøjslinjen for Vært-metrikker til kommandokørsel med ét klik.",
+        "noQuickActions": "Ingen hurtige handlinger endnu.",
+        "buttonLabel": "Knappens etiket",
+        "selectSnippet": "Vælg snippet...",
+        "addQuickAction": "Tilføj handling",
+        "tabTitle": "Snippets",
+        "startupDescription": "Kører i terminalen hver gang den opretter forbindelse til denne vært. Variabler som $HOST udfyldes; et snippet, der beder om input, springes over.",
+        "none": "Ingen",
+        "removeQuickAction": "Fjern hurtig handling",
+        "settings": {
+          "showPanel": {
+            "label": "Panel ved siden af terminalen",
+            "description": "Vis et snippets-panel ved siden af denne værts SSH-terminal."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Udfører {{name}}...",
+        "succeeded": "{{name}} blev gennemført",
+        "failed": "{{name}} mislykkedes",
+        "error": "Kunne ikke udføre {{name}}"
+      },
+      "paletteHintPaste": "Indsæt i den aktive terminalfane",
+      "targetTerminals": "Kør i",
+      "targetTerminalsHint": "valgfrit, ellers den aktive fane",
+      "selectAll": "Alle",
+      "selectNone": "Ingen",
+      "plugin": {
+        "name": "Snippets",
+        "description": "Gem de kommandoer, du kører ofte, og kør dem i et terminalvindue eller på mange værter med ét klik."
+      },
+      "revokeConfirm": "Fjern adgang for {{name}}?",
+      "companion": {
+        "toggle": "Snippets-panel",
+        "refresh": "Opdater"
+      },
+      "card": {
+        "title": "Snippets",
+        "runsOn": "Kører på {{hosts}}"
+      },
+      "secrets": {
+        "title": "Hemmeligheder",
+        "description": "Gem en værdi én gang og brug den i ethvert uddrag som {{example}}. Den gemmes krypteret og udfyldes, når uddraget køres. Værdier vises aldrig igen.",
+        "empty": "Ingen hemmeligheder endnu.",
+        "add": "Tilføj hemmelighed",
+        "edit": "Rediger hemmelighed",
+        "delete": "Slet",
+        "deleteConfirm": "Slet hemmeligheden {{name}}?",
+        "save": "Gem",
+        "cancel": "Annuller",
+        "namePlaceholder": "Navn, f.eks. API_KEY",
+        "nameInvalid": "Brug kun bogstaver, tal og _, og start ikke med et tal.",
+        "valuePlaceholder": "Værdi",
+        "valueKeepPlaceholder": "Ny værdi (lad være tom for at beholde den nuværende)",
+        "descriptionPlaceholder": "Beskrivelse (valgfrit)",
+        "saveFailed": "Kunne ikke gemme hemmeligheden",
+        "deleteFailed": "Kunne ikke slette hemmeligheden",
+        "missing": "Denne snippet bruger hemmeligheder, du ikke har gemt: {{names}}",
+        "loadFailed": "Kunne ikke indlæse de hemmeligheder, denne snippet bruger",
+        "usesSecrets": "Bruger gemte hemmeligheder"
+      },
+      "operations": {
+        "list": {
+          "title": "Vis snippets"
+        },
+        "run": {
+          "title": "Kør et snippet",
+          "description": "Kører et af dine snippets på værten. Hemmeligheder udfyldes og vises aldrig i historikken."
+        },
+        "snippet": "Snippet"
+      },
+      "widget": {
+        "loading": "Indlæser...",
+        "empty": "Ingen snippets endnu",
+        "copy": "Kopier",
+        "copied": "Kopieret",
+        "maxItems": "Antal snippets at vise"
+      }
     }
   }
 }

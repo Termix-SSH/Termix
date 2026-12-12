@@ -4875,6 +4875,327 @@
       "tree": {
         "containers": "Conteneurs"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Extraits"
+      },
+      "permissions": {
+        "view": {
+          "title": "Voir les extraits",
+          "description": "Voir vos propres extraits, notes et extraits partagés."
+        },
+        "create": {
+          "title": "Créer des extraits",
+          "description": "Créer de nouveaux extraits, notes et dossiers."
+        },
+        "edit": {
+          "title": "Modifier les extraits",
+          "description": "Renommer ou modifier les extraits et dossiers existants."
+        },
+        "delete": {
+          "title": "Supprimer les extraits",
+          "description": "Supprimer les extraits et les dossiers."
+        },
+        "share": {
+          "title": "Partager des extraits",
+          "description": "Partager des extraits et des dossiers avec d'autres utilisateurs ou rôles."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Réduire les dossiers par défaut",
+          "description": "Ouvrir chaque dossier d'extraits réduit lorsque vous ouvrez le panneau Extraits."
+        },
+        "showCommands": {
+          "label": "Afficher les commandes",
+          "description": "Afficher la première ligne de la commande de chaque extrait sous son nom."
+        },
+        "alwaysShowActions": {
+          "label": "Toujours afficher les boutons",
+          "description": "Garder les boutons Exécuter, Copier et Modifier visibles sous chaque extrait. Désactivez pour les afficher uniquement au survol."
+        },
+        "confirmExecution": {
+          "label": "Confirmer avant d'exécuter",
+          "description": "Demander confirmation avant qu'un extrait de commande ne s'exécute dans un terminal."
+        },
+        "fillSudoPassword": {
+          "label": "Remplir le mot de passe sudo",
+          "description": "Lorsqu'un extrait s'exécute sur un hôte sans terminal, répondez à son invite sudo avec le mot de passe sudo de l'hôte, ou avec son mot de passe SSH si aucun n'est défini."
+        },
+        "companionAutoOpen": {
+          "label": "Ouvrir le panneau des extraits avec un terminal",
+          "description": "Afficher le panneau des extraits lorsqu'un terminal s'ouvre sur un hôte qui en possède."
+        },
+        "companionSide": {
+          "label": "Position du panneau des extraits",
+          "description": "Emplacement du panneau par rapport au terminal.",
+          "right": "Droite",
+          "left": "Gauche",
+          "bottom": "Bas"
+        },
+        "companionSize": {
+          "label": "Taille du panneau des extraits",
+          "description": "Largeur, ou hauteur en bas, en pixels."
+        },
+        "companionEdgeButton": {
+          "label": "Bouton latéral du panneau des extraits",
+          "description": "Afficher un petit bouton sur le bord du terminal pour ouvrir le panneau."
+        }
+      },
+      "cancel": "Annuler",
+      "loading": "Chargement...",
+      "searchPlaceholder": "Rechercher des extraits",
+      "newFolder": "Nouveau dossier",
+      "newSnippet": "Nouvel extrait",
+      "noFolder": "Aucun dossier",
+      "noSnippetsInFolder": "Aucun extrait dans ce dossier",
+      "noTerminalTabsOpen": "Aucun onglet de terminal n'est ouvert",
+      "run": "Exécuter",
+      "pasteToTerminal": "Coller dans le terminal",
+      "copySuccess": "Copié dans le presse-papiers",
+      "importFailed": "Échec de l'importation des extraits",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Nom de l'extrait",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Description facultative",
+      "folderLabel": "Dossier",
+      "typeLabel": "Type",
+      "typeCommand": "Commande",
+      "typeNote": "Note",
+      "commandLabel": "Commande",
+      "commandPlaceholder": "Commande à exécuter, ex. systemctl status $HOST",
+      "noteLabel": "Note",
+      "notePlaceholder": "Texte à coller dans le terminal",
+      "createSnippetTitle": "Créer un extrait",
+      "createSnippetButton": "Créer un extrait",
+      "createSuccess": "Extrait créé",
+      "createFailed": "Échec de la création de l'extrait",
+      "editSnippetTitle": "Modifier l'extrait",
+      "saveSnippetButton": "Enregistrer l'extrait",
+      "updateSuccess": "Extrait mis à jour",
+      "updateFailed": "Échec de la mise à jour de l'extrait",
+      "deleteFailed": "Échec de la suppression de l'extrait",
+      "createFolderTitle": "Créer un dossier",
+      "createFolderButton": "Créer un dossier",
+      "folderCreateSuccess": "Dossier créé",
+      "folderCreateFailed": "Échec de la création du dossier",
+      "editFolderTitle": "Modifier le dossier",
+      "saveFolderButton": "Enregistrer le dossier",
+      "folderEditSuccess": "Dossier mis à jour",
+      "folderEditFailed": "Échec de la mise à jour du dossier",
+      "folderNameLabel": "Nom du dossier",
+      "folderNamePlaceholder": "Nom du dossier",
+      "folderIconLabel": "Icône",
+      "folderDeleteSuccess": "Dossier supprimé",
+      "folderDeleteFailed": "Échec de la suppression du dossier",
+      "confirmRunMessage": "Exécuter « {{name}} » ?",
+      "confirmRunButton": "Exécuter",
+      "runSuccess_one": "Exécution de « {{name}} » sur {{count}} terminal",
+      "runSuccess_many": "Exécution de « {{name}} » sur {{count}} terminaux",
+      "runSuccess_other": "Exécution de « {{name}} » sur {{count}} terminaux",
+      "pasteSuccess_one": "Collage de « {{name}} » dans {{count}} terminal",
+      "pasteSuccess_many": "Collage de « {{name}} » dans {{count}} terminaux",
+      "pasteSuccess_other": "Collage de « {{name}} » dans {{count}} terminaux",
+      "admin": {
+        "tabTitle": "Extraits",
+        "count_one": "{{count}} extrait",
+        "count_many": "{{count}} extraits",
+        "count_other": "{{count}} extraits",
+        "add": "Ajouter un extrait",
+        "namePlaceholder": "Nom de l'extrait",
+        "contentPlaceholder": "Contenu de la commande",
+        "folderPlaceholder": "Dossier (facultatif)",
+        "empty": "Cet utilisateur n'a aucun extrait",
+        "deleteConfirm": "Supprimer l'extrait « {{name}} » appartenant à {{username}} ?",
+        "deleted": "Extrait supprimé",
+        "deleteFailed": "Échec de la suppression de l'extrait",
+        "requiredFields": "Le nom et le contenu de l'extrait sont requis",
+        "saved": "Extrait enregistré",
+        "saveFailed": "Échec de l'enregistrement de l'extrait",
+        "saving": "Enregistrement...",
+        "save": "Enregistrer"
+      },
+      "settingsTitle": "Paramètres des extraits",
+      "settingsDisplayTitle": "Affichage",
+      "settingsBehaviorTitle": "Comportement",
+      "typeCommandHint": "S'exécute dans le terminal actif.",
+      "typeNoteHint": "Colle dans le terminal actif sans exécuter.",
+      "variablesHint": "Variables : $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} pour un secret enregistré",
+      "sharedBadge": "Partagé",
+      "copyToClipboard": "Copier dans le presse-papiers",
+      "copyFailed": "Échec de la copie dans le presse-papiers",
+      "moreOptions": "Plus d'options",
+      "moreActions": "Plus d'actions",
+      "moveToFolder": "Déplacer vers un dossier",
+      "deleteSnippet": "Supprimer l'extrait",
+      "deleteSnippetConfirm": "Supprimer l'extrait « {{name}} » ?",
+      "deleteSuccess": "Extrait supprimé",
+      "delete": "Supprimer",
+      "folderActions": "Actions sur le dossier",
+      "addSnippetHere": "Nouvel extrait ici",
+      "deleteFolder": "Supprimer le dossier",
+      "deleteFolderConfirm": "Supprimer le dossier « {{name}} » ? Ses extraits seront retirés du dossier.",
+      "createFolderDescription": "Regroupez les extraits connexes.",
+      "editFolderDescription": "Modifiez le nom, la couleur ou l'icône de ce dossier.",
+      "folderColorLabel": "Couleur",
+      "loadFailed": "Échec du chargement des extraits",
+      "importSkipExisting": "Importer (ignorer les existants)",
+      "importOverwrite": "Importer (écraser les existants)",
+      "importInvalidFile": "Ce fichier n'est pas une exportation d'extraits valide",
+      "importSuccess": "{{imported}} importés, {{updated}} mis à jour, {{skipped}} ignorés",
+      "exportSnippets": "Exporter les extraits",
+      "exportSuccess": "Extraits exportés",
+      "exportFailed": "Échec de l'exportation des extraits",
+      "expandAll": "Développer tous les dossiers",
+      "collapseAll": "Réduire tous les dossiers",
+      "docsLink": "Documentation",
+      "noSearchResults": "Aucun extrait ne correspond à votre recherche",
+      "emptyTitle": "Aucun extrait pour le moment",
+      "emptyDescription": "Enregistrez les commandes que vous exécutez fréquemment, puis lancez-les dans un terminal en un seul clic.",
+      "shareSnippet": "Partager le snippet",
+      "shareFolder": "Partager le dossier",
+      "shareExpiry": "Expire le",
+      "shareExpiryOptions": {
+        "h0": "Jamais",
+        "h1": "Dans 1 heure",
+        "h24": "Dans 1 jour",
+        "h168": "Dans 7 jours",
+        "h720": "Dans 30 jours"
+      },
+      "shareButton": "Partager",
+      "shareSuccess": "Partagé avec {{count}}",
+      "shareFailed": "Échec du partage",
+      "shareLoadFailed": "Échec du chargement des détails du partage",
+      "currentAccess": "Accès actuel",
+      "notSharedYet": "Non partagé avec personne pour le moment",
+      "revokeAccess": "Révoquer",
+      "revokeSuccess": "Accès révoqué",
+      "revokeFailed": "Échec de la révocation de l'accès",
+      "close": "Fermer",
+      "targetHostsLabel": "Hôtes cibles",
+      "targetHostsHint": "Sélectionnez les hôtes sur lesquels exécuter cette commande directement, sans avoir de terminal ouvert. Laissez vide pour l'exécuter dans le terminal actif.",
+      "clearTargetHosts": "Effacer",
+      "noHostsAvailable": "Aucun hôte disponible",
+      "searchHosts": "Rechercher des hôtes",
+      "runOnTargets": "Exécuter sur les hôtes cibles",
+      "executionResultTitle": "Résultats pour « {{name}} »",
+      "executionResultDescription": "Sortie de chaque hôte cible.",
+      "executionSuccess": "Succès",
+      "executionFailed": "Échec",
+      "directRunSuccess_one": "Exécution de « {{name}} » sur {{count}} hôte",
+      "directRunSuccess_many": "Exécution de « {{name}} » sur {{count}} hôtes",
+      "directRunSuccess_other": "Exécution de « {{name}} » sur {{count}} hôtes",
+      "directRunPartialFail": "« {{name}} » a échoué sur certains hôtes",
+      "reorderFailed": "Échec du réordonnancement des snippets",
+      "dropToRemoveFromFolder": "Déposez ici pour sortir du dossier",
+      "shareSnippetTitle": "Partager « {{name}} »",
+      "shareFolderTitle": "Partager le dossier « {{name}} »",
+      "shareWith": "Partager avec",
+      "usersTab": "Utilisateurs",
+      "rolesTab": "Rôles",
+      "shareSearchPlaceholder": "Rechercher des utilisateurs ou des rôles",
+      "shareNoMatches": "Aucun résultat",
+      "shareWithCount": "Partager avec {{count}}",
+      "shareFolderHint": "Partage tous les snippets de ce dossier. Les snippets ajoutés ultérieurement ne sont pas partagés automatiquement.",
+      "shareFolderSummary_one": "{{count}} extrait partagé dans ce dossier",
+      "shareFolderSummary_many": "{{count}} extraits partagés dans ce dossier",
+      "shareFolderSummary_other": "{{count}} extraits partagés dans ce dossier",
+      "grantedBy": "Accordé par",
+      "expired": "Expiré",
+      "variablesDialogTitle": "Exécuter « {{name}} »",
+      "variablesDialogDescription": "Remplissez les valeurs nécessaires à ce snippet avant de l'exécuter.",
+      "variablesPreviewLabel": "Aperçu",
+      "variablesConfirmButton": "Exécuter",
+      "keybindings": {
+        "runSnippet": "Exécuter un snippet existant",
+        "snippetLabel": "Snippet",
+        "selectSnippet": "Sélectionner un snippet",
+        "snippetMissing": "snippet introuvable",
+        "snippetRequired": "Sélectionner un snippet"
+      },
+      "paletteHintRun": "Exécuter dans l'onglet terminal actif",
+      "host": {
+        "startupTitle": "Snippet de démarrage",
+        "quickActionsTitle": "Actions rapides",
+        "quickActionsDescription": "Les actions rapides apparaissent sous forme de boutons dans la barre d'outils des Métriques de l'hôte pour une exécution de commande en un clic.",
+        "noQuickActions": "Aucune action rapide pour le moment.",
+        "buttonLabel": "Libellé du bouton",
+        "selectSnippet": "Sélectionner un extrait...",
+        "addQuickAction": "Ajouter une action",
+        "tabTitle": "Extraits",
+        "startupDescription": "Exécuté dans le terminal à chaque connexion à cet hôte. Les variables comme $HOST sont remplies ; un extrait demandant des entrées est ignoré.",
+        "none": "Aucun",
+        "removeQuickAction": "Supprimer l'action rapide",
+        "settings": {
+          "showPanel": {
+            "label": "Panneau à côté du terminal",
+            "description": "Proposer un panneau d'extraits à côté du terminal SSH de cet hôte."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Exécution de {{name}}...",
+        "succeeded": "{{name}} terminé avec succès",
+        "failed": "{{name}} a échoué",
+        "error": "Échec de l'exécution de {{name}}"
+      },
+      "paletteHintPaste": "Coller dans l'onglet du terminal actif",
+      "targetTerminals": "Exécuter dans",
+      "targetTerminalsHint": "facultatif, sinon l'onglet actif",
+      "selectAll": "Tout",
+      "selectNone": "Aucun",
+      "plugin": {
+        "name": "Extraits",
+        "description": "Enregistrez les commandes que vous utilisez fréquemment et exécutez-les dans un terminal ou sur plusieurs hôtes en un seul clic."
+      },
+      "revokeConfirm": "Supprimer l'accès pour {{name}} ?",
+      "companion": {
+        "toggle": "Panneau des extraits",
+        "refresh": "Actualiser"
+      },
+      "card": {
+        "title": "Extraits",
+        "runsOn": "S'exécute sur {{hosts}}"
+      },
+      "secrets": {
+        "title": "Secrets",
+        "description": "Enregistrez une valeur une fois et utilisez-la dans n'importe quel extrait sous la forme {{example}}. Elle est stockée de manière chiffrée et remplie automatiquement lors de l'exécution de l'extrait. Les valeurs ne sont jamais affichées à nouveau.",
+        "empty": "Aucun secret pour le moment.",
+        "add": "Ajouter un secret",
+        "edit": "Modifier le secret",
+        "delete": "Supprimer",
+        "deleteConfirm": "Supprimer le secret {{name}} ?",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "namePlaceholder": "Nom, par exemple API_KEY",
+        "nameInvalid": "Utilisez uniquement des lettres, des chiffres et des underscores, et ne commencez pas par un chiffre.",
+        "valuePlaceholder": "Valeur",
+        "valueKeepPlaceholder": "Nouvelle valeur (laissez vide pour conserver la valeur actuelle)",
+        "descriptionPlaceholder": "Description (facultatif)",
+        "saveFailed": "Impossible d'enregistrer le secret",
+        "deleteFailed": "Impossible de supprimer le secret",
+        "missing": "Ce snippet utilise des secrets que vous n'avez pas enregistrés : {{names}}",
+        "loadFailed": "Impossible de charger les secrets utilisés par ce snippet",
+        "usesSecrets": "Utilise des secrets enregistrés"
+      },
+      "operations": {
+        "list": {
+          "title": "Lister les extraits"
+        },
+        "run": {
+          "title": "Exécuter un extrait",
+          "description": "Exécute l'un de vos extraits sur l'hôte. Les secrets qu'il contient sont renseignés automatiquement et n'apparaissent jamais dans l'historique."
+        },
+        "snippet": "Extrait"
+      },
+      "widget": {
+        "loading": "Chargement...",
+        "empty": "Aucun extrait pour le moment",
+        "copy": "Copier",
+        "copied": "Copié",
+        "maxItems": "Nombre d'extraits à afficher"
+      }
     }
   }
 }

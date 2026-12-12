@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "Konteinerid"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Koodilõigud"
+      },
+      "permissions": {
+        "view": {
+          "title": "Koodilõikude vaatamine",
+          "description": "Vaata oma koodilõike, märkmeid ja jagatud koodilõike."
+        },
+        "create": {
+          "title": "Koodilõikude loomine",
+          "description": "Loo uusi koodilõike, märkmeid ja kaustu."
+        },
+        "edit": {
+          "title": "Koodilõikude muutmine",
+          "description": "Muuda olemasolevate koodilõikude ja kauste nimesid või omadusi."
+        },
+        "delete": {
+          "title": "Koodilõikude kustutamine",
+          "description": "Kustuta koodilõike ja kaustu."
+        },
+        "share": {
+          "title": "Koodilõikude jagamine",
+          "description": "Jaga koodilõike ja kaustu teiste kasutajate või rollidega."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Kaustad vaikimisi kokku varjatud",
+          "description": "Ava koodilõikude paneel, kus iga kaust on vaikimisi kokku varjatud."
+        },
+        "showCommands": {
+          "label": "Käskude näitamine",
+          "description": "Kuva iga koodilõigu käsu esimene rida selle nime all."
+        },
+        "alwaysShowActions": {
+          "label": "Näita nuppe alati",
+          "description": "Hoia iga koodilõigu all olevad käivitamise, kopeerimise ja muutmise nupud nähtaval. Lülita välja, et näidata neid ainult hiirekursori pealetoomisel."
+        },
+        "confirmExecution": {
+          "label": "Kinnita enne käivitamist",
+          "description": "Küsi kinnitust enne käsu käivitamist terminallis."
+        },
+        "fillSudoPassword": {
+          "label": "Täida sudo parool",
+          "description": "Kui snipp käivitub hostil ilma terminalita, vasta selle sudo küsimusele hosti sudo parooliga või tema SSH parooliga, kui sudo parooli pole määratud."
+        },
+        "companionAutoOpen": {
+          "label": "Ava lõikude paneel koos terminaliga",
+          "description": "Kuva lõikude paneel, kui terminal avatakse hostil, millel see on olemas."
+        },
+        "companionSide": {
+          "label": "Lõikude paneeli asukoht",
+          "description": "Kus paneel terminali kõrval asub.",
+          "right": "Parem",
+          "left": "Vasak",
+          "bottom": "Alumine"
+        },
+        "companionSize": {
+          "label": "Lõikude paneeli suurus",
+          "description": "Laius või alumisel küljel kõrgus pikslites."
+        },
+        "companionEdgeButton": {
+          "label": "Lõikude paneeli servanupp",
+          "description": "Kuva terminali serval väike nupp paneeli avamiseks."
+        }
+      },
+      "cancel": "Tühista",
+      "loading": "Laadimine...",
+      "searchPlaceholder": "Otsi koodilõike",
+      "newFolder": "Uus kaust",
+      "newSnippet": "Uus koodilõik",
+      "noFolder": "Ilma kaustata",
+      "noSnippetsInFolder": "Selles kaustas pole koodilõike",
+      "noTerminalTabsOpen": "Ühtegi terminali vahelehte pole avatud",
+      "run": "Käivita",
+      "pasteToTerminal": "Kleebi terminali",
+      "copySuccess": "Kopeeritud lõikelauale",
+      "importFailed": "Koodilõikude importimine ebaõnnestus",
+      "nameLabel": "Nimi",
+      "namePlaceholder": "Koodilõigu nimi",
+      "descriptionLabel": "Kirjeldus",
+      "descriptionPlaceholder": "Valikuline kirjeldus",
+      "folderLabel": "Kaust",
+      "typeLabel": "Tüüp",
+      "typeCommand": "Käsk",
+      "typeNote": "Märkus",
+      "commandLabel": "Käsk",
+      "commandPlaceholder": "Käivitamiseks mõeldud käsk, nt systemctl status $HOST",
+      "noteLabel": "Märkus",
+      "notePlaceholder": "Terminali kleepimiseks mõeldud tekst",
+      "createSnippetTitle": "Koodilõigu loomine",
+      "createSnippetButton": "Loo koodilõik",
+      "createSuccess": "Koodilõik loodud",
+      "createFailed": "Koodilõigu loomine ebaõnnestus",
+      "editSnippetTitle": "Koodilõigu muutmine",
+      "saveSnippetButton": "Salvesta koodilõik",
+      "updateSuccess": "Koodilõik uuendatud",
+      "updateFailed": "Koodilõigu uuendamine ebaõnnestus",
+      "deleteFailed": "Koodilõigu kustutamine ebaõnnestus",
+      "createFolderTitle": "Kausta loomine",
+      "createFolderButton": "Loo kaust",
+      "folderCreateSuccess": "Kaust loodud",
+      "folderCreateFailed": "Kausta loomine ebaõnnestus",
+      "editFolderTitle": "Kausta muutmine",
+      "saveFolderButton": "Salvesta kaust",
+      "folderEditSuccess": "Kaust uuendatud",
+      "folderEditFailed": "Kausta uuendamine ebaõnnestus",
+      "folderNameLabel": "Kausta nimi",
+      "folderNamePlaceholder": "Kausta nimi",
+      "folderIconLabel": "Ikoon",
+      "folderDeleteSuccess": "Kaust kustutatud",
+      "folderDeleteFailed": "Kausta kustutamine ebaõnnestus",
+      "confirmRunMessage": "Kas käivitada „{{name}}“?",
+      "confirmRunButton": "Käivita",
+      "runSuccess_one": "Käivitas \"{{name}}\" {{count}} terminalis",
+      "runSuccess_other": "Käivitas \"{{name}}\" {{count}} terminalis",
+      "pasteSuccess_one": "Kleepis \"{{name}}\" {{count}} terminali",
+      "pasteSuccess_other": "Kleepis \"{{name}}\" {{count}} terminali",
+      "admin": {
+        "tabTitle": "Käsklused",
+        "count_one": "{{count}} käsk",
+        "count_other": "{{count}} käsku",
+        "add": "Lisa käsklus",
+        "namePlaceholder": "Käskluse nimi",
+        "contentPlaceholder": "Käsu sisu",
+        "folderPlaceholder": "Kaust (valikuline)",
+        "empty": "Sellel kasutajal pole käsklusi",
+        "deleteConfirm": "Kas kustutada käsklus „{{name}}“, mis kuulub kasutajale {{username}}?",
+        "deleted": "Käsklus kustutatud",
+        "deleteFailed": "Käskluse kustutamine ebaõnnestus",
+        "requiredFields": "Käskluse nimi ja sisu on kohustuslikud",
+        "saved": "Käsklus salvestatud",
+        "saveFailed": "Käskluse salvestamine ebaõnnestus",
+        "saving": "Salvestamine...",
+        "save": "Salvesta"
+      },
+      "settingsTitle": "Käskluste seaded",
+      "settingsDisplayTitle": "Kuvamine",
+      "settingsBehaviorTitle": "Käitumine",
+      "typeCommandHint": "Käivitub aktiivses terminalis.",
+      "typeNoteHint": "Kleepitakse aktiivsesse terminali ilma käivitamata.",
+      "variablesHint": "Muutujad: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Silt}, {{secret}} salvestatud saladuse jaoks",
+      "sharedBadge": "Jagatud",
+      "copyToClipboard": "Kopeeri lõikelauale",
+      "copyFailed": "Kopeerimine lõikelauale ebaõnnestus",
+      "moreOptions": "Rohkem valikuid",
+      "moreActions": "Rohkem tegevusi",
+      "moveToFolder": "Liiguta kausta",
+      "deleteSnippet": "Kustuta käsklus",
+      "deleteSnippetConfirm": "Kas kustutada käsklus „{{name}}“?",
+      "deleteSuccess": "Käsklus kustutatud",
+      "delete": "Kustuta",
+      "folderActions": "Kausta tegevused",
+      "addSnippetHere": "Uus käsklus siia",
+      "deleteFolder": "Kustuta kaust",
+      "deleteFolderConfirm": "Kas kustutada kaust „{{name}}“? Selle käsklused liiguvad kaustast välja.",
+      "createFolderDescription": "Rühmita seotud käsklused kokku.",
+      "editFolderDescription": "Muuda selle kausta nime, värvi või ikooni.",
+      "folderColorLabel": "Värv",
+      "loadFailed": "Käskluste laadimine ebaõnnestus",
+      "importSkipExisting": "Impordi (jätka olemasolevad vahele)",
+      "importOverwrite": "Impordi (kirjuta olemasolevate peale)",
+      "importInvalidFile": "See fail ei ole kehtiv käskluste ekspordifail",
+      "importSuccess": "Imporditud {{imported}}, uuendatud {{updated}}, vahele jäetud {{skipped}}",
+      "exportSnippets": "Ekspordi käsklused",
+      "exportSuccess": "Käsklused eksporditud",
+      "exportFailed": "Käskluste eksportimine ebaõnnestus",
+      "expandAll": "Lahti kõik kaustad",
+      "collapseAll": "Kokku kõik kaustad",
+      "docsLink": "Dokumentatsioon",
+      "noSearchResults": "Ükski käsklus ei vasta teie otsingule",
+      "emptyTitle": "Käsklusi veel pole",
+      "emptyDescription": "Salvestage käsud, mida te sageli kasutate, ja käivitage need ühe klõpsuga terminallis.",
+      "shareSnippet": "Jaga lõik",
+      "shareFolder": "Jaga kaust",
+      "shareExpiry": "Aegub",
+      "shareExpiryOptions": {
+        "h0": "Mitte kunagi",
+        "h1": "1 tunni pärast",
+        "h24": "1 päeva pärast",
+        "h168": "7 päeva pärast",
+        "h720": "30 päeva pärast"
+      },
+      "shareButton": "Jaga",
+      "shareSuccess": "Jagatud {{count}} kasutajaga",
+      "shareFailed": "Jagamine ebaõnnestus",
+      "shareLoadFailed": "Jagamise üksikasjade laadimine ebaõnnestus",
+      "currentAccess": "Praegune ligipääs",
+      "notSharedYet": "Pole veel kellegagi jagatud",
+      "revokeAccess": "Tühista",
+      "revokeSuccess": "Ligipääs tühistatud",
+      "revokeFailed": "Ligipääsu tühistamine ebaõnnestus",
+      "close": "Sulge",
+      "targetHostsLabel": "Sihtmärgiserverid",
+      "targetHostsHint": "Valige serverid, millel käivitada see käsk otse, ilma avatud terminallita. Jätke tühjaks, et käivitada see aktiivses terminallis.",
+      "clearTargetHosts": "Tühjenda",
+      "noHostsAvailable": "Ühtegi serverit pole saadaval",
+      "searchHosts": "Otsi servereid",
+      "runOnTargets": "Käivita sihtmärgiserveritel",
+      "executionResultTitle": "Tulemused käsule \"{{name}}\"",
+      "executionResultDescription": "Iga sihtmärgiserveri väljund.",
+      "executionSuccess": "Õnnestus",
+      "executionFailed": "Ebaõnnestus",
+      "directRunSuccess_one": "Käivitas \"{{name}}\" {{count}} hostil",
+      "directRunSuccess_other": "Käivitas \"{{name}}\" {{count}} hostil",
+      "directRunPartialFail": "Käsk \"{{name}}\" ebaõnnestus mõnel serveril",
+      "reorderFailed": "Lõikude ümberjärjestamine ebaõnnestus",
+      "dropToRemoveFromFolder": "Lohistage siia, et eemaldada kaustast",
+      "shareSnippetTitle": "Jaga lõik \"{{name}}\"",
+      "shareFolderTitle": "Jaga kaust \"{{name}}\"",
+      "shareWith": "Jaga kasutajaga",
+      "usersTab": "Kasutajad",
+      "rolesTab": "Rollid",
+      "shareSearchPlaceholder": "Otsi kasutajaid või rolle",
+      "shareNoMatches": "Ühtegi sobivat tulemust",
+      "shareWithCount": "Jaga {{count}} kasutajaga",
+      "shareFolderHint": "Jagab kõik lõigud selles kaustas. Hiljem lisatud lõikeid ei jagata automaatselt.",
+      "shareFolderSummary_one": "Jagatud {{count}} käsk selles kaustas",
+      "shareFolderSummary_other": "Jagatud {{count}} käsku selles kaustas",
+      "grantedBy": "Andnud",
+      "expired": "Aegunud",
+      "variablesDialogTitle": "Käivita \"{{name}}\"",
+      "variablesDialogDescription": "Täitke väärtused, mida see lõik enne käivitamist vajab.",
+      "variablesPreviewLabel": "Eelvaade",
+      "variablesConfirmButton": "Käivita",
+      "keybindings": {
+        "runSnippet": "Käivita olemasolev lõik",
+        "snippetLabel": "Lõik",
+        "selectSnippet": "Valige lõik",
+        "snippetMissing": "lõiku ei leitud",
+        "snippetRequired": "Valige lõik"
+      },
+      "paletteHintRun": "Käivita aktiivses terminali vahekaardil",
+      "host": {
+        "startupTitle": "Käivitamislõik",
+        "quickActionsTitle": "Kiirtoimingud",
+        "quickActionsDescription": "Kiirtoimingud kuvatakse Host Metrics tööriistaribal nuppudena üheklõpsulise käsu käivitamiseks.",
+        "noQuickActions": "Kiirtoiminguid pole veel.",
+        "buttonLabel": "Nupu silt",
+        "selectSnippet": "Vali lõik...",
+        "addQuickAction": "Lisa tegevus",
+        "tabTitle": "Lõigud",
+        "startupDescription": "Käivitatakse terminalis iga kord, kui sellele hostile ühendust luuakse. Muutujad nagu $HOST täidetakse automaatselt; lõike, mis küsib sisendit, vahele jäetakse.",
+        "none": "Puudub",
+        "removeQuickAction": "Eemalda kiirtegevus",
+        "settings": {
+          "showPanel": {
+            "label": "Paneel terminali kõrval",
+            "description": "Paku selle hosti SSH-terminali kõrval lõikude paneeli."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Käivitan {{name}}...",
+        "succeeded": "{{name}} lõpetati edukalt",
+        "failed": "{{name}} ebaõnnestus",
+        "error": "{{name}} käivitamine ebaõnnestus"
+      },
+      "paletteHintPaste": "Kleebi aktiivsesse terminali vahelehele",
+      "targetTerminals": "Käivita",
+      "targetTerminalsHint": "valikuline, muidu aktiivne vaheleht",
+      "selectAll": "Kõik",
+      "selectNone": "Ükski",
+      "plugin": {
+        "name": "Lõigud",
+        "description": "Salvesta käsud, mida sa sageli kasutad, ja käivita need terminalis või paljudel hostidel ühe klõpsuga."
+      },
+      "revokeConfirm": "Kas eemaldada {{name}} ligipääs?",
+      "companion": {
+        "toggle": "Lõikude paneel",
+        "refresh": "Värskenda"
+      },
+      "card": {
+        "title": "Lõigud",
+        "runsOn": "Töötab hostidel {{hosts}}"
+      },
+      "secrets": {
+        "title": "Saladused",
+        "description": "Salvestage väärtus üks kord ja kasutage seda mis tahes koodilõigus kujul {{example}}. See salvestatakse krüpteeritult ja täidetakse koodilõigu käivitamisel. Väärtusi ei kuvata kunagi uuesti.",
+        "empty": "Saladusi veel ei ole.",
+        "add": "Lisa saladus",
+        "edit": "Muuda saladust",
+        "delete": "Kustuta",
+        "deleteConfirm": "Kas kustutada saladus {{name}}?",
+        "save": "Salvesta",
+        "cancel": "Tühista",
+        "namePlaceholder": "Nimi, näiteks API_KEY",
+        "nameInvalid": "Kasuta ainult tähti, numbreid ja _, ning ära alusta numbriga.",
+        "valuePlaceholder": "Väärtus",
+        "valueKeepPlaceholder": "Uus väärtus (jäta tühjaks, kui soovid praegust säilitada)",
+        "descriptionPlaceholder": "Kirjeldus (valikuline)",
+        "saveFailed": "Saladuse salvestamine ei õnnestunud",
+        "deleteFailed": "Saladuse kustutamine ei õnnestunud",
+        "missing": "See koodilõik kasutab saladusi, mida pole salvestatud: {{names}}",
+        "loadFailed": "Selle koodilõigu kasutatavate saladuste laadimine ei õnnestunud",
+        "usesSecrets": "Kasutab salvestatud saladusi"
+      },
+      "operations": {
+        "list": {
+          "title": "Näita koodilõike"
+        },
+        "run": {
+          "title": "Käivita koodilõige",
+          "description": "Käivitab ühe sinu koodilõike hostil. Salajased väärtused täidetakse automaatselt ja ei ilmu kunagi ajalukku."
+        },
+        "snippet": "Koodilõige"
+      },
+      "widget": {
+        "loading": "Laadimine...",
+        "empty": "Koodilõikeid pole veel",
+        "copy": "Kopeeri",
+        "copied": "Kopeeritud",
+        "maxItems": "Kuvamiseks koodilõike"
+      }
     }
   }
 }

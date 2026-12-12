@@ -4661,6 +4661,317 @@
       "tree": {
         "containers": "컨테이너"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "스니펫"
+      },
+      "permissions": {
+        "view": {
+          "title": "스니펫 보기",
+          "description": "내 스니펫, 메모 및 공유된 스니펫을 확인합니다."
+        },
+        "create": {
+          "title": "스니펫 만들기",
+          "description": "새 스니펫, 메모 및 폴더를 만듭니다."
+        },
+        "edit": {
+          "title": "스니펫 수정",
+          "description": "기존 스니펫과 폴더의 이름을 바꾸거나 내용을 변경합니다."
+        },
+        "delete": {
+          "title": "스니펫 삭제",
+          "description": "스니펫과 폴더를 삭제합니다."
+        },
+        "share": {
+          "title": "스니펫 공유",
+          "description": "다른 사용자나 역할과 스니펫 및 폴더를 공유합니다."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "폴더 기본 접기",
+          "description": "스니펫 패널을 열 때 각 스니펫 폴더가 접힌 상태로 시작합니다."
+        },
+        "showCommands": {
+          "label": "명령어 표시",
+          "description": "각 스니펫 이름 아래에 명령어의 첫 줄을 표시합니다."
+        },
+        "alwaysShowActions": {
+          "label": "버튼 항상 표시",
+          "description": "각 스니펫 아래에 실행, 복사 및 수정 버튼을 항상 표시합니다. 끄면 마우스를 올렸을 때만 표시됩니다."
+        },
+        "confirmExecution": {
+          "label": "실행 전 확인",
+          "description": "터미널에서 명령어 스니펫이 실행되기 전에 확인합니다."
+        },
+        "fillSudoPassword": {
+          "label": "sudo 비밀번호 자동 입력",
+          "description": "터미널이 없는 호스트에서 스니펫이 실행될 때, 호스트의 sudo 비밀번호로 sudo 프롬프트에 응답합니다. sudo 비밀번호가 설정되지 않은 경우 SSH 비밀번호를 사용합니다."
+        },
+        "companionAutoOpen": {
+          "label": "터미널과 함께 스니펫 패널 열기",
+          "description": "스니펫이 있는 호스트의 터미널이 열릴 때 스니펫 패널을 표시합니다."
+        },
+        "companionSide": {
+          "label": "스니펫 패널 위치",
+          "description": "터미널 옆에 패널이 표시되는 위치입니다.",
+          "right": "오른쪽",
+          "left": "왼쪽",
+          "bottom": "아래쪽"
+        },
+        "companionSize": {
+          "label": "스니펫 패널 크기",
+          "description": "너비 또는 아래쪽 높이(픽셀 단위)입니다."
+        },
+        "companionEdgeButton": {
+          "label": "스니펫 패널 가장자리 버튼",
+          "description": "패널을 열 수 있는 작은 버튼을 터미널 가장자리에 표시합니다."
+        }
+      },
+      "cancel": "취소",
+      "loading": "로딩 중...",
+      "searchPlaceholder": "스니펫 검색",
+      "newFolder": "새 폴더",
+      "newSnippet": "새 스니펫",
+      "noFolder": "폴더 없음",
+      "noSnippetsInFolder": "이 폴더에 스니펫이 없습니다",
+      "noTerminalTabsOpen": "열린 터미널 탭이 없습니다",
+      "run": "실행",
+      "pasteToTerminal": "터미널에 붙여넣기",
+      "copySuccess": "클립보드에 복사됨",
+      "importFailed": "스니펫 가져오기 실패",
+      "nameLabel": "이름",
+      "namePlaceholder": "스니펫 이름",
+      "descriptionLabel": "설명",
+      "descriptionPlaceholder": "선택 사항 설명",
+      "folderLabel": "폴더",
+      "typeLabel": "유형",
+      "typeCommand": "명령어",
+      "typeNote": "메모",
+      "commandLabel": "명령어",
+      "commandPlaceholder": "실행할 명령어, 예: systemctl status $HOST",
+      "noteLabel": "메모",
+      "notePlaceholder": "터미널에 붙여넣을 텍스트",
+      "createSnippetTitle": "스니펫 만들기",
+      "createSnippetButton": "스니펫 만들기",
+      "createSuccess": "스니펫이 생성되었습니다",
+      "createFailed": "스니펫 생성 실패",
+      "editSnippetTitle": "스니펫 수정",
+      "saveSnippetButton": "스니펫 저장",
+      "updateSuccess": "스니펫이 업데이트되었습니다",
+      "updateFailed": "스니펫 업데이트 실패",
+      "deleteFailed": "스니펫 삭제 실패",
+      "createFolderTitle": "폴더 만들기",
+      "createFolderButton": "폴더 만들기",
+      "folderCreateSuccess": "폴더가 생성되었습니다",
+      "folderCreateFailed": "폴더 생성 실패",
+      "editFolderTitle": "폴더 수정",
+      "saveFolderButton": "폴더 저장",
+      "folderEditSuccess": "폴더가 업데이트되었습니다",
+      "folderEditFailed": "폴더 업데이트 실패",
+      "folderNameLabel": "폴더 이름",
+      "folderNamePlaceholder": "폴더 이름",
+      "folderIconLabel": "아이콘",
+      "folderDeleteSuccess": "폴더가 삭제되었습니다",
+      "folderDeleteFailed": "폴더 삭제에 실패했습니다",
+      "confirmRunMessage": "\"{{name}}\"을(를) 실행하시겠습니까?",
+      "confirmRunButton": "실행",
+      "runSuccess_other": "\"{{name}}\"을(를) {{count}}개 터미널에서 실행했습니다",
+      "pasteSuccess_other": "\"{{name}}\"을(를) {{count}}개 터미널에 붙여넣었습니다",
+      "admin": {
+        "tabTitle": "스니펫",
+        "count_other": "{{count}}개 스니펫",
+        "add": "스니펫 추가",
+        "namePlaceholder": "스니펫 이름",
+        "contentPlaceholder": "명령어 내용",
+        "folderPlaceholder": "폴더 (선택사항)",
+        "empty": "이 사용자에게는 스니펫이 없습니다",
+        "deleteConfirm": "{{username}}의 스니펫 \"{{name}}\"을(를) 삭제하시겠습니까?",
+        "deleted": "스니펫이 삭제되었습니다",
+        "deleteFailed": "스니펫 삭제에 실패했습니다",
+        "requiredFields": "스니펫 이름과 내용은 필수입니다",
+        "saved": "스니펫이 저장되었습니다",
+        "saveFailed": "스니펫 저장에 실패했습니다",
+        "saving": "저장 중...",
+        "save": "저장"
+      },
+      "settingsTitle": "스니펫 설정",
+      "settingsDisplayTitle": "표시",
+      "settingsBehaviorTitle": "동작",
+      "typeCommandHint": "활성 터미널에서 실행됩니다.",
+      "typeNoteHint": "실행하지 않고 활성 터미널에 붙여넣습니다.",
+      "variablesHint": "변수: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, 저장된 시크릿은 {{secret}}",
+      "sharedBadge": "공유됨",
+      "copyToClipboard": "클립보드에 복사",
+      "copyFailed": "클립보드 복사에 실패했습니다",
+      "moreOptions": "더 많은 옵션",
+      "moreActions": "더 많은 작업",
+      "moveToFolder": "폴더로 이동",
+      "deleteSnippet": "스니펫 삭제",
+      "deleteSnippetConfirm": "스니펫 \"{{name}}\"을(를) 삭제하시겠습니까?",
+      "deleteSuccess": "스니펫이 삭제되었습니다",
+      "delete": "삭제",
+      "folderActions": "폴더 작업",
+      "addSnippetHere": "여기에 새 스니펫 추가",
+      "deleteFolder": "폴더 삭제",
+      "deleteFolderConfirm": "폴더 \"{{name}}\"을(를) 삭제하시겠습니까? 포함된 스니펫은 폴더에서 제거됩니다.",
+      "createFolderDescription": "관련 스니펫을 그룹화합니다.",
+      "editFolderDescription": "이 폴더의 이름, 색상 또는 아이콘을 변경합니다.",
+      "folderColorLabel": "색상",
+      "loadFailed": "스니펫 로드 실패",
+      "importSkipExisting": "가져오기 (기존 항목 건너뛰기)",
+      "importOverwrite": "가져오기 (기존 항목 덮어쓰기)",
+      "importInvalidFile": "해당 파일은 유효한 스니펫 내보내기 파일이 아닙니다",
+      "importSuccess": "가져오기 {{imported}}개, 업데이트 {{updated}}개, 건너뛰기 {{skipped}}개",
+      "exportSnippets": "스니펫 내보내기",
+      "exportSuccess": "스니펫이 내보내기 되었습니다",
+      "exportFailed": "스니펫 내보내기에 실패했습니다",
+      "expandAll": "모든 폴더 확장",
+      "collapseAll": "모든 폴더 축소",
+      "docsLink": "문서",
+      "noSearchResults": "검색 조건에 맞는 스니펫이 없습니다",
+      "emptyTitle": "아직 스니펫이 없습니다",
+      "emptyDescription": "자주 실행하는 명령어를 저장한 후, 터미널에서 한 번의 클릭으로 실행하세요.",
+      "shareSnippet": "스니펫 공유",
+      "shareFolder": "폴더 공유",
+      "shareExpiry": "만료",
+      "shareExpiryOptions": {
+        "h0": "없음",
+        "h1": "1시간 후",
+        "h24": "1일 후",
+        "h168": "7일 후",
+        "h720": "30일 후"
+      },
+      "shareButton": "공유",
+      "shareSuccess": "{{count}}명과 공유됨",
+      "shareFailed": "공유 실패",
+      "shareLoadFailed": "공유 세부 정보 로드 실패",
+      "currentAccess": "현재 접근 권한",
+      "notSharedYet": "아직 누구와도 공유하지 않았습니다",
+      "revokeAccess": "취소",
+      "revokeSuccess": "접근 권한이 취소되었습니다",
+      "revokeFailed": "접근 권한 취소 실패",
+      "close": "닫기",
+      "targetHostsLabel": "대상 호스트",
+      "targetHostsHint": "터미널을 열지 않고 이 명령어를 직접 실행할 호스트를 선택하세요. 비워두면 활성 터미널에서 실행됩니다.",
+      "clearTargetHosts": "지우기",
+      "noHostsAvailable": "사용 가능한 호스트가 없습니다",
+      "searchHosts": "호스트 검색",
+      "runOnTargets": "대상 호스트에서 실행",
+      "executionResultTitle": "\"{{name}}\" 결과",
+      "executionResultDescription": "각 대상 호스트의 출력 결과입니다.",
+      "executionSuccess": "성공",
+      "executionFailed": "실패",
+      "directRunSuccess_other": "\"{{name}}\"을(를) {{count}}개 호스트에서 실행했습니다",
+      "directRunPartialFail": "\"{{name}}\"이(가) 일부 호스트에서 실패했습니다",
+      "reorderFailed": "스니펫 재정렬 실패",
+      "dropToRemoveFromFolder": "폴더에서移出하려면 여기에 드롭하세요",
+      "shareSnippetTitle": "\"{{name}}\" 공유",
+      "shareFolderTitle": "폴더 \"{{name}}\" 공유",
+      "shareWith": "공유 대상",
+      "usersTab": "사용자",
+      "rolesTab": "역할",
+      "shareSearchPlaceholder": "사용자 또는 역할 검색",
+      "shareNoMatches": "일치하는 항목 없음",
+      "shareWithCount": "{{count}}명과 공유",
+      "shareFolderHint": "이 폴더의 모든 스니펫을 공유합니다. 나중에 추가된 스니펫은 자동으로 공유되지 않습니다.",
+      "shareFolderSummary_other": "이 폴더에서 {{count}}개 스니펫 공유됨",
+      "grantedBy": "부여자",
+      "expired": "만료됨",
+      "variablesDialogTitle": "\"{{name}}\" 실행",
+      "variablesDialogDescription": "실행 전에 이 스니펫에 필요한 값을 입력하세요.",
+      "variablesPreviewLabel": "미리보기",
+      "variablesConfirmButton": "실행",
+      "keybindings": {
+        "runSnippet": "기존 스니펫 실행",
+        "snippetLabel": "스니펫",
+        "selectSnippet": "스니펫 선택",
+        "snippetMissing": "스니펫을 찾을 수 없습니다",
+        "snippetRequired": "스니펫을 선택하세요"
+      },
+      "paletteHintRun": "활성 터미널 탭에서 실행",
+      "host": {
+        "startupTitle": "시작 스니펫",
+        "quickActionsTitle": "빠른 작업",
+        "quickActionsDescription": "빠른 작업은 호스트 메트릭 도구 모음에 버튼으로 나타나며, 한 번의 클릭으로 명령어를 실행할 수 있습니다.",
+        "noQuickActions": "아직 빠른 작업이 없습니다.",
+        "buttonLabel": "버튼 라벨",
+        "selectSnippet": "스니펫 선택...",
+        "addQuickAction": "액션 추가",
+        "tabTitle": "스니펫",
+        "startupDescription": "이 호스트에 연결할 때마다 터미널에서 실행됩니다. $HOST와 같은 변수는 자동으로 채워지며, 입력을 요청하는 스니펫은 건너뜁니다.",
+        "none": "없음",
+        "removeQuickAction": "빠른 액션 제거",
+        "settings": {
+          "showPanel": {
+            "label": "터미널 옆 패널",
+            "description": "이 호스트의 SSH 터미널 옆에 스니펫 패널을 표시합니다."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "{{name}} 실행 중...",
+        "succeeded": "{{name}}이(가) 성공적으로 완료되었습니다",
+        "failed": "{{name}}이(가) 실패했습니다",
+        "error": "{{name}} 실행에 실패했습니다"
+      },
+      "paletteHintPaste": "활성 터미널 탭에 붙여넣기",
+      "targetTerminals": "실행 위치",
+      "targetTerminalsHint": "선택 사항, 선택하지 않으면 활성 탭",
+      "selectAll": "전체",
+      "selectNone": "없음",
+      "plugin": {
+        "name": "스니펫",
+        "description": "자주 실행하는 명령어를 저장하고, 터미널이나 여러 호스트에서 한 번의 클릭으로 실행하세요."
+      },
+      "revokeConfirm": "{{name}}의 접근 권한을 제거하시겠습니까?",
+      "companion": {
+        "toggle": "스니펫 패널",
+        "refresh": "새로고침"
+      },
+      "card": {
+        "title": "스니펫",
+        "runsOn": "{{hosts}}에서 실행"
+      },
+      "secrets": {
+        "title": "시크릿",
+        "description": "값을 한 번 저장하면 스니펫에서 {{example}}처럼 사용할 수 있습니다. 암호화되어 저장되며, 스니펫 실행 시 자동으로 채워집니다. 값은 다시 표시되지 않습니다.",
+        "empty": "아직 시크릿이 없습니다.",
+        "add": "시크릿 추가",
+        "edit": "시크릿 수정",
+        "delete": "삭제",
+        "deleteConfirm": "시크릿 {{name}}을(를) 삭제하시겠습니까?",
+        "save": "저장",
+        "cancel": "취소",
+        "namePlaceholder": "이름 (예: API_KEY)",
+        "nameInvalid": "문자, 숫자, _만 사용하며 숫자로 시작할 수 없습니다.",
+        "valuePlaceholder": "값",
+        "valueKeepPlaceholder": "새 값 (현재 값을 유지하려면 비워두세요)",
+        "descriptionPlaceholder": "설명 (선택사항)",
+        "saveFailed": "시크릿을 저장할 수 없습니다",
+        "deleteFailed": "시크릿을 삭제할 수 없습니다",
+        "missing": "이 스니펫은 저장하지 않은 시크릿을 사용합니다: {{names}}",
+        "loadFailed": "이 스니펫이 사용하는 시크릿을 로드할 수 없습니다",
+        "usesSecrets": "저장된 시크릿 사용"
+      },
+      "operations": {
+        "list": {
+          "title": "스니펫 목록"
+        },
+        "run": {
+          "title": "스니펫 실행",
+          "description": "호스트에서 스니펫 중 하나를 실행합니다. 포함된 비밀 값은 자동으로 채워지며 기록에는 표시되지 않습니다."
+        },
+        "snippet": "스니펫"
+      },
+      "widget": {
+        "loading": "로딩 중...",
+        "empty": "아직 스니펫이 없습니다",
+        "copy": "복사",
+        "copied": "복사됨",
+        "maxItems": "표시할 스니펫 수"
+      }
     }
   }
 }

@@ -4875,6 +4875,327 @@
       "tree": {
         "containers": "Konteineri"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Kodolu"
+      },
+      "permissions": {
+        "view": {
+          "title": "Apskatīt kodolu",
+          "description": "Apskatīt savus kodolu, piezīmes un koplietotos kodolu."
+        },
+        "create": {
+          "title": "Izveidot kodolu",
+          "description": "Izveidot jaunus kodolu, piezīmes un mapes."
+        },
+        "edit": {
+          "title": "Rediģēt kodolu",
+          "description": "Pārsaukt vai mainīt esošos kodolu un mapes."
+        },
+        "delete": {
+          "title": "Dzēst kodolu",
+          "description": "Dzēst kodolu un mapes."
+        },
+        "share": {
+          "title": "Koplietot kodolu",
+          "description": "Koplietot kodolu un mapes ar citiem lietotājiem vai lomām."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Sākumā saritināt mapes",
+          "description": "Atverot Kodolu paneli, sākotnēji saritināt katru kodolu mapi."
+        },
+        "showCommands": {
+          "label": "Rādīt komandas",
+          "description": "Rādīt katra kodola komandas pirmo rindu zem tā nosaukuma."
+        },
+        "alwaysShowActions": {
+          "label": "Vienmēr rādīt pogas",
+          "description": "Turēt redzamas pogas izpildei, kopēšanai un rediģēšanai zem katra kodola. Izslēdziet, lai tās rādītu tikai, novietojot peli virs."
+        },
+        "confirmExecution": {
+          "label": "Apstiprināt pirms izpildes",
+          "description": "Jautāt pirms komandu kodola izpildes terminālī."
+        },
+        "fillSudoPassword": {
+          "label": "Aizpildīt sudo paroli",
+          "description": "Kad fragmentu izpilda uz hosta bez termināļa, atbildēt uz tā sudo pieprasījumu ar hosta sudo paroli vai, ja tā nav iestatīta, ar SSH paroli."
+        },
+        "companionAutoOpen": {
+          "label": "Atvērt fragmentu paneli kopā ar termināli",
+          "description": "Rādīt fragmentu paneli, kad terminālis tiek atvērts uz tāda hosta, kam tas ir pieejams."
+        },
+        "companionSide": {
+          "label": "Fragmentu panela puse",
+          "description": "Kur panelis atrodas blakus terminālim.",
+          "right": "Labajā pusē",
+          "left": "Kreisajā pusē",
+          "bottom": "Apakšā"
+        },
+        "companionSize": {
+          "label": "Fragmentu panela izmērs",
+          "description": "Platums vai augstums (ja atrodas apakšā) pikseļos."
+        },
+        "companionEdgeButton": {
+          "label": "Fragmentu panela malas poga",
+          "description": "Rādīt mazu pogu termināļa malā, lai atvērtu paneli."
+        }
+      },
+      "cancel": "Atcelt",
+      "loading": "Ielādē...",
+      "searchPlaceholder": "Meklēt kodolu",
+      "newFolder": "Jauna mape",
+      "newSnippet": "Jauns kodols",
+      "noFolder": "Nav mapes",
+      "noSnippetsInFolder": "Šajā mapē nav kodolu",
+      "noTerminalTabsOpen": "Nav atvērta neviena termināļa cilne",
+      "run": "Izpildīt",
+      "pasteToTerminal": "Ielīmēt terminālī",
+      "copySuccess": "Nokopēts starpliktuvē",
+      "importFailed": "Neizdevās importēt kodolu",
+      "nameLabel": "Nosaukums",
+      "namePlaceholder": "Kodola nosaukums",
+      "descriptionLabel": "Apraksts",
+      "descriptionPlaceholder": "Neobligāts apraksts",
+      "folderLabel": "Mape",
+      "typeLabel": "Tips",
+      "typeCommand": "Komanda",
+      "typeNote": "Piezīme",
+      "commandLabel": "Komanda",
+      "commandPlaceholder": "Izpildāma komanda, piem., systemctl status $HOST",
+      "noteLabel": "Piezīme",
+      "notePlaceholder": "Teksts, ko ielīmēt terminālī",
+      "createSnippetTitle": "Izveidot kodolu",
+      "createSnippetButton": "Izveidot kodolu",
+      "createSuccess": "Kodols izveidots",
+      "createFailed": "Neizdevās izveidot kodolu",
+      "editSnippetTitle": "Rediģēt kodolu",
+      "saveSnippetButton": "Saglabāt kodolu",
+      "updateSuccess": "Kodols atjaunināts",
+      "updateFailed": "Neizdevās atjaunināt kodolu",
+      "deleteFailed": "Neizdevās dzēst kodolu",
+      "createFolderTitle": "Izveidot mapi",
+      "createFolderButton": "Izveidot mapi",
+      "folderCreateSuccess": "Mape izveidota",
+      "folderCreateFailed": "Neizdevās izveidot mapi",
+      "editFolderTitle": "Rediģēt mapi",
+      "saveFolderButton": "Saglabāt mapi",
+      "folderEditSuccess": "Mape atjaunināta",
+      "folderEditFailed": "Neizdevās atjaunināt mapi",
+      "folderNameLabel": "Mapes nosaukums",
+      "folderNamePlaceholder": "Mapes nosaukums",
+      "folderIconLabel": "Ikona",
+      "folderDeleteSuccess": "Mape izdzēsta",
+      "folderDeleteFailed": "Neizdevās izdzēst mapi",
+      "confirmRunMessage": "Izpildīt \"{{name}}\"?",
+      "confirmRunButton": "Izpildīt",
+      "runSuccess_zero": "Izpildīts \"{{name}}\" 0 termināļos",
+      "runSuccess_one": "Izpildīts \"{{name}}\" 1 terminālī",
+      "runSuccess_other": "Izpildīts \"{{name}}\" {{count}} termināļos",
+      "pasteSuccess_zero": "Ielīmēts \"{{name}}\" 0 termināļos",
+      "pasteSuccess_one": "Ielīmēts \"{{name}}\" 1 terminālī",
+      "pasteSuccess_other": "Ielīmēts \"{{name}}\" {{count}} termināļos",
+      "admin": {
+        "tabTitle": "Koduma fragmenti",
+        "count_zero": "0 fragmenti",
+        "count_one": "{{count}} fragments",
+        "count_other": "{{count}} fragmenti",
+        "add": "Pievienot koduma fragmentu",
+        "namePlaceholder": "Koduma fragmenta nosaukums",
+        "contentPlaceholder": "Komandas saturs",
+        "folderPlaceholder": "Mape (neobligāti)",
+        "empty": "Šim lietotājam nav koduma fragmentu",
+        "deleteConfirm": "Izdzēst koduma fragmentu \"{{name}}\", kas pieder {{username}}?",
+        "deleted": "Koduma fragments izdzēsts",
+        "deleteFailed": "Neizdevās izdzēst koduma fragmentu",
+        "requiredFields": "Koduma fragmenta nosaukums un saturs ir obligāti",
+        "saved": "Koduma fragments saglabāts",
+        "saveFailed": "Neizdevās saglabāt koduma fragmentu",
+        "saving": "Saglabā...",
+        "save": "Saglabāt"
+      },
+      "settingsTitle": "Koduma fragmenta iestatījumi",
+      "settingsDisplayTitle": "Attēlojums",
+      "settingsBehaviorTitle": "Uzvedība",
+      "typeCommandHint": "Izpildās aktīvajā terminālī.",
+      "typeNoteHint": "Ielīmē aktīvajā terminālī, neizpildot.",
+      "variablesHint": "Mainīgie: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} glabātam noslēpumam",
+      "sharedBadge": "Koplietots",
+      "copyToClipboard": "Kopēt starpliktuvē",
+      "copyFailed": "Neizdevās kopēt starpliktuvē",
+      "moreOptions": "Vairāk opciju",
+      "moreActions": "Vairāk darbību",
+      "moveToFolder": "Pārvietot uz mapi",
+      "deleteSnippet": "Izdzēst koduma fragmentu",
+      "deleteSnippetConfirm": "Izdzēst koduma fragmentu \"{{name}}\"?",
+      "deleteSuccess": "Koduma fragments izdzēsts",
+      "delete": "Izdzēst",
+      "folderActions": "Mapes darbības",
+      "addSnippetHere": "Jauns koduma fragments šeit",
+      "deleteFolder": "Izdzēst mapi",
+      "deleteFolderConfirm": "Izdzēst mapi \"{{name}}\"? Tās koduma fragmenti tiks izņemti no mapes.",
+      "createFolderDescription": "Grupējiet saistītos koduma fragmentus kopā.",
+      "editFolderDescription": "Mainiet šīs mapes nosaukumu, krāsu vai ikonu.",
+      "folderColorLabel": "Krāsa",
+      "loadFailed": "Neizdevās ielādēt koduma fragmentus",
+      "importSkipExisting": "Importēt (izlaist esošos)",
+      "importOverwrite": "Importēt (pārrakstīt esošos)",
+      "importInvalidFile": "Šī faila eksports nav derīgs koduma fragmentu eksports",
+      "importSuccess": "Importēts {{imported}}, atjaunināts {{updated}}, izlaists {{skipped}}",
+      "exportSnippets": "Eksportēt koduma fragmentus",
+      "exportSuccess": "Koduma fragmenti eksportēti",
+      "exportFailed": "Neizdevās eksportēt koduma fragmentus",
+      "expandAll": "Izvērst visas mapes",
+      "collapseAll": "Sakļaut visas mapes",
+      "docsLink": "Dokumentācija",
+      "noSearchResults": "Nav koduma fragmentu, kas atbilstu jūsu meklējumam",
+      "emptyTitle": "Vēl nav koduma fragmentu",
+      "emptyDescription": "Saglabājiet komandas, kuras izpildāt bieži, un pēc tam izpildiet tās terminālā ar vienu klikšķi.",
+      "shareSnippet": "Kopīgot fragmentu",
+      "shareFolder": "Kopīgot mapi",
+      "shareExpiry": "Beidzas",
+      "shareExpiryOptions": {
+        "h0": "Nekad",
+        "h1": "Pēc 1 stundas",
+        "h24": "Pēc 1 dienas",
+        "h168": "Pēc 7 dienām",
+        "h720": "Pēc 30 dienām"
+      },
+      "shareButton": "Kopīgot",
+      "shareSuccess": "Koplietots ar {{count}}",
+      "shareFailed": "Neizdevās kopīgot",
+      "shareLoadFailed": "Neizdevās ielādēt koplietošanas datus",
+      "currentAccess": "Pašreizējā piekļuve",
+      "notSharedYet": "Vēl nav koplietots ar nevienu",
+      "revokeAccess": "Atsaukt",
+      "revokeSuccess": "Piekļuve atsaukta",
+      "revokeFailed": "Neizdevās atsaukt piekļuvi",
+      "close": "Aizvērt",
+      "targetHostsLabel": "Mērķa mezgli",
+      "targetHostsHint": "Izvēlieties mezglus, uz kuriem izpildīt šo komandu tieši, neatverot termināli. Atstājiet tukšu, lai izpildītu to aktīvajā terminālī.",
+      "clearTargetHosts": "Notīrīt",
+      "noHostsAvailable": "Nav pieejamu mezglu",
+      "searchHosts": "Meklēt mezglus",
+      "runOnTargets": "Izpildīt uz mērķa mezgliem",
+      "executionResultTitle": "Rezultāti priekš \"{{name}}\"",
+      "executionResultDescription": "Izejas dati no katras mērķa mezgla.",
+      "executionSuccess": "Veiksmīgi",
+      "executionFailed": "Neizdevās",
+      "directRunSuccess_zero": "Izpildīts \"{{name}}\" 0 resursdatoros",
+      "directRunSuccess_one": "Izpildīts \"{{name}}\" 1 resursdatorā",
+      "directRunSuccess_other": "Izpildīts \"{{name}}\" {{count}} resursdatoros",
+      "directRunPartialFail": "\"{{name}}\" neizdevās uz dažiem mezgliem",
+      "reorderFailed": "Neizdevās pārkārtot fragmentus",
+      "dropToRemoveFromFolder": "Nometiet šeit, lai pārvietotu ārā no mapes",
+      "shareSnippetTitle": "Kopīgot \"{{name}}\"",
+      "shareFolderTitle": "Kopīgot mapi \"{{name}}\"",
+      "shareWith": "Kopīgot ar",
+      "usersTab": "Lietotāji",
+      "rolesTab": "Lomas",
+      "shareSearchPlaceholder": "Meklēt lietotājus vai lomas",
+      "shareNoMatches": "Nav atbilstību",
+      "shareWithCount": "Kopīgot ar {{count}}",
+      "shareFolderHint": "Koplieto katru fragmentu šajā mapē. Vēlāk pievienotie fragmenti netiek koplietoti automātiski.",
+      "shareFolderSummary_zero": "Koplietoti 0 fragmenti šajā mapē",
+      "shareFolderSummary_one": "Koplietots {{count}} fragments šajā mapē",
+      "shareFolderSummary_other": "Koplietoti {{count}} fragmenti šajā mapē",
+      "grantedBy": "Piešķirts no",
+      "expired": "Beidzies",
+      "variablesDialogTitle": "Izpildīt \"{{name}}\"",
+      "variablesDialogDescription": "Aizpildiet vērtības, kas nepieciešamas šim fragmentam, pirms to izpildāt.",
+      "variablesPreviewLabel": "Priekšskatījums",
+      "variablesConfirmButton": "Izpildīt",
+      "keybindings": {
+        "runSnippet": "Izpildīt esošo fragmentu",
+        "snippetLabel": "Fragmentu",
+        "selectSnippet": "Izvēlieties fragmentu",
+        "snippetMissing": "fragments nav atrasts",
+        "snippetRequired": "Izvēlieties fragmentu"
+      },
+      "paletteHintRun": "Izpildīt aktīvajā termināļa cilnē",
+      "host": {
+        "startupTitle": "Sākuma fragments",
+        "quickActionsTitle": "Ātrās darbības",
+        "quickActionsDescription": "Ātrās darbības parādās kā pogas Host Metrics rīkjoslā viena klikšķa komandu izpildei.",
+        "noQuickActions": "Vēl nav ātro darbību.",
+        "buttonLabel": "Pogas etiķete",
+        "selectSnippet": "Izvēlieties fragmentu...",
+        "addQuickAction": "Pievienot darbību",
+        "tabTitle": "Fragmenti",
+        "startupDescription": "Izpildās terminālī katru reizi, kad tiek izveidots savienojums ar šo mezglu. Mainīgie, piemēram, $HOST, tiek aizpildīti; fragments, kas pieprasa ievades, tiek izlaists.",
+        "none": "Nav",
+        "removeQuickAction": "Noņemt ātro darbību",
+        "settings": {
+          "showPanel": {
+            "label": "Panelis blakus terminālim",
+            "description": "Piedāvāt fragmentu paneli blakus šī hosta SSH terminālim."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Izpilda {{name}}...",
+        "succeeded": "{{name}} veiksmīgi pabeigts",
+        "failed": "{{name}} neizdevās",
+        "error": "Neizdevās izpildīt {{name}}"
+      },
+      "paletteHintPaste": "Ielīmēt aktīvajā termināļa cilnē",
+      "targetTerminals": "Izpildīt",
+      "targetTerminalsHint": "neobligāti, citādi aktīvā cilne",
+      "selectAll": "Visi",
+      "selectNone": "Nav",
+      "plugin": {
+        "name": "Fragmenti",
+        "description": "Saglabājiet komandas, kuras bieži izpildāt, un palaižiet tās terminālī vai uz daudziem hostiem ar vienu klikšķi."
+      },
+      "revokeConfirm": "Noņemt piekļuvi lietotājam {{name}}?",
+      "companion": {
+        "toggle": "Fragmentu panelis",
+        "refresh": "Atsvaidzināt"
+      },
+      "card": {
+        "title": "Fragmenti",
+        "runsOn": "Izpildās uz {{hosts}}"
+      },
+      "secrets": {
+        "title": "Noslēpumi",
+        "description": "Saglabājiet vērtību vienu reizi un izmantojiet to jebkurā fragmentā kā {{example}}. Tā tiek glabāta šifrētā veidā un aizpildīta, kad fragments tiek palaists. Vērtības vairs netiek parādītas.",
+        "empty": "Vēl nav noslēpumu.",
+        "add": "Pievienot noslēpumu",
+        "edit": "Rediģēt noslēpumu",
+        "delete": "Dzēst",
+        "deleteConfirm": "Dzēst noslēpumu {{name}}?",
+        "save": "Saglabāt",
+        "cancel": "Atcelt",
+        "namePlaceholder": "Nosaukums, piemēram, API_KEY",
+        "nameInvalid": "Izmantojiet tikai burtus, ciparus un _, un nesāciet ar ciparu.",
+        "valuePlaceholder": "Vērtība",
+        "valueKeepPlaceholder": "Jaunā vērtība (atstājiet tukšu, lai saglabātu pašreizējo)",
+        "descriptionPlaceholder": "Apraksts (neobligāts)",
+        "saveFailed": "Neizdevās saglabāt noslēpumu",
+        "deleteFailed": "Neizdevās dzēst noslēpumu",
+        "missing": "Šis fragments izmanto noslēpumus, kurus neesat saglabājis: {{names}}",
+        "loadFailed": "Neizdevās ielādēt noslēpumus, kurus izmanto šis fragments",
+        "usesSecrets": "Izmanto saglabātos noslēpumus"
+      },
+      "operations": {
+        "list": {
+          "title": "Izrakstīt fragmentus"
+        },
+        "run": {
+          "title": "Izpildīt fragmentu",
+          "description": "Izpilda vienu no jūsu fragmentiem uz servera. Tajā iekļautie noslēpumi tiek aizpildīti un nekad netiek rādīti vēsturē."
+        },
+        "snippet": "Fragmenti"
+      },
+      "widget": {
+        "loading": "Ielādē...",
+        "empty": "Vēl nav fragmentu",
+        "copy": "Kopēt",
+        "copied": "Nokopēts",
+        "maxItems": "Rādāmo fragmentu skaits"
+      }
     }
   }
 }

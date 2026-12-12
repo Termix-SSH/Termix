@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "Behållare"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Kodsnuttar"
+      },
+      "permissions": {
+        "view": {
+          "title": "Visa kodsnuttar",
+          "description": "Se dina egna kodsnuttar, anteckningar och delade kodsnuttar."
+        },
+        "create": {
+          "title": "Skapa kodsnuttar",
+          "description": "Skapa nya kodsnuttar, anteckningar och mappar."
+        },
+        "edit": {
+          "title": "Redigera kodsnuttar",
+          "description": "Byt namn på eller ändra befintliga kodsnuttar och mappar."
+        },
+        "delete": {
+          "title": "Ta bort kodsnuttar",
+          "description": "Ta bort kodsnuttar och mappar."
+        },
+        "share": {
+          "title": "Dela kodsnuttar",
+          "description": "Dela kodsnuttar och mappar med andra användare eller roller."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Komprimera mappar som standard",
+          "description": "Starta varje kodsnuttmapp komprimerad när du öppnar panelen för kodsnuttar."
+        },
+        "showCommands": {
+          "label": "Visa kommandon",
+          "description": "Visa den första raden i varje kodsnutts kommando under dess namn."
+        },
+        "alwaysShowActions": {
+          "label": "Visa alltid knappar",
+          "description": "Håll knapparna för kör, kopiera och redigera synliga under varje kodsnutt. Stäng av för att endast visa dem vid hovring."
+        },
+        "confirmExecution": {
+          "label": "Bekräfta innan körning",
+          "description": "Fråga innan ett kommandosnitt körs i en terminal."
+        },
+        "fillSudoPassword": {
+          "label": "Fyll i sudo-lösenord",
+          "description": "När en kommandosnutt körs på en värd utan terminal, besvara sudo-frågan med värdens sudo-lösenord, eller SSH-lösenordet om inget sudo-lösenord är inställt."
+        },
+        "companionAutoOpen": {
+          "label": "Öppna panelen för kommandon med en terminal",
+          "description": "Visa panelen för kommandon när en terminal öppnas på en värd som har den."
+        },
+        "companionSide": {
+          "label": "Placering för panelen för kommandon",
+          "description": "Var panelen visas bredvid terminalen.",
+          "right": "Höger",
+          "left": "Vänster",
+          "bottom": "Botten"
+        },
+        "companionSize": {
+          "label": "Storlek på panelen för kommandon",
+          "description": "Bredd, eller höjd vid botten, i pixlar."
+        },
+        "companionEdgeButton": {
+          "label": "Knapp för panelen för kommandon vid kanten",
+          "description": "Visa en liten knapp vid terminalens kant för att öppna panelen."
+        }
+      },
+      "cancel": "Avbryt",
+      "loading": "Laddar...",
+      "searchPlaceholder": "Sök efter kodsnuttar",
+      "newFolder": "Ny mapp",
+      "newSnippet": "Ny kodsnutt",
+      "noFolder": "Ingen mapp",
+      "noSnippetsInFolder": "Inga kodsnuttar i denna mapp",
+      "noTerminalTabsOpen": "Ingen terminalflik är öppen",
+      "run": "Kör",
+      "pasteToTerminal": "Klistra in i terminalen",
+      "copySuccess": "Kopierat till urklipp",
+      "importFailed": "Misslyckades med att importera kodsnuttar",
+      "nameLabel": "Namn",
+      "namePlaceholder": "Kodsnuttnamn",
+      "descriptionLabel": "Beskrivning",
+      "descriptionPlaceholder": "Valfri beskrivning",
+      "folderLabel": "Mapp",
+      "typeLabel": "Typ",
+      "typeCommand": "Kommando",
+      "typeNote": "Anteckning",
+      "commandLabel": "Kommando",
+      "commandPlaceholder": "Kommando att köra, t.ex. systemctl status $HOST",
+      "noteLabel": "Anteckning",
+      "notePlaceholder": "Text att klistra in i terminalen",
+      "createSnippetTitle": "Skapa kodsnutt",
+      "createSnippetButton": "Skapa kodsnutt",
+      "createSuccess": "Kodsnutt skapad",
+      "createFailed": "Misslyckades med att skapa kodsnutt",
+      "editSnippetTitle": "Redigera kodsnutt",
+      "saveSnippetButton": "Spara kodsnutt",
+      "updateSuccess": "Kodsnutt uppdaterad",
+      "updateFailed": "Misslyckades med att uppdatera kodsnutt",
+      "deleteFailed": "Misslyckades med att ta bort kodsnutt",
+      "createFolderTitle": "Skapa mapp",
+      "createFolderButton": "Skapa mapp",
+      "folderCreateSuccess": "Mapp skapad",
+      "folderCreateFailed": "Misslyckades med att skapa mapp",
+      "editFolderTitle": "Redigera mapp",
+      "saveFolderButton": "Spara mapp",
+      "folderEditSuccess": "Mapp uppdaterad",
+      "folderEditFailed": "Misslyckades med att uppdatera mapp",
+      "folderNameLabel": "Mappnamn",
+      "folderNamePlaceholder": "Mappnamn",
+      "folderIconLabel": "Ikon",
+      "folderDeleteSuccess": "Mappen har raderats",
+      "folderDeleteFailed": "Misslyckades med att radera mappen",
+      "confirmRunMessage": "Vill du köra \"{{name}}\"?",
+      "confirmRunButton": "Kör",
+      "runSuccess_one": "Körde \"{{name}}\" på {{count}} terminal",
+      "runSuccess_other": "Körde \"{{name}}\" på {{count}} terminaler",
+      "pasteSuccess_one": "Klistrade in \"{{name}}\" i {{count}} terminal",
+      "pasteSuccess_other": "Klistrade in \"{{name}}\" i {{count}} terminaler",
+      "admin": {
+        "tabTitle": "Kodsnuttar",
+        "count_one": "{{count}} kommandosnutt",
+        "count_other": "{{count}} kommandosnuttar",
+        "add": "Lägg till kodsnutt",
+        "namePlaceholder": "Kodsnuttens namn",
+        "contentPlaceholder": "Kommandoinnehåll",
+        "folderPlaceholder": "Mapp (valfritt)",
+        "empty": "Den här användaren har inga kodsnuttar",
+        "deleteConfirm": "Vill du radera kodsnutten \"{{name}}\" som tillhör {{username}}?",
+        "deleted": "Kodsnutten har raderats",
+        "deleteFailed": "Misslyckades med att radera kodsnutten",
+        "requiredFields": "Kodsnuttens namn och innehåll krävs",
+        "saved": "Kodsnutten har sparats",
+        "saveFailed": "Misslyckades med att spara kodsnutten",
+        "saving": "Sparar...",
+        "save": "Spara"
+      },
+      "settingsTitle": "Inställningar för kodsnuttar",
+      "settingsDisplayTitle": "Visning",
+      "settingsBehaviorTitle": "Beteende",
+      "typeCommandHint": "Körs i den aktiva terminalen.",
+      "typeNoteHint": "Klistras in i den aktiva terminalen utan att köras.",
+      "variablesHint": "Variabler: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etikett}, {{secret}} för ett sparade hemlighet",
+      "sharedBadge": "Delad",
+      "copyToClipboard": "Kopiera till urklipp",
+      "copyFailed": "Misslyckades med att kopiera till urklipp",
+      "moreOptions": "Fler alternativ",
+      "moreActions": "Fler åtgärder",
+      "moveToFolder": "Flytta till mapp",
+      "deleteSnippet": "Radera kodsnutt",
+      "deleteSnippetConfirm": "Vill du radera kodsnutten \"{{name}}\"?",
+      "deleteSuccess": "Kodsnutten har raderats",
+      "delete": "Radera",
+      "folderActions": "Mappåtgärder",
+      "addSnippetHere": "Ny kodsnutt här",
+      "deleteFolder": "Radera mapp",
+      "deleteFolderConfirm": "Vill du radera mappen \"{{name}}\"? Dess kodsnuttar flyttas ut ur mappen.",
+      "createFolderDescription": "Gruppera relaterade kodsnuttar tillsammans.",
+      "editFolderDescription": "Ändra mappens namn, färg eller ikon.",
+      "folderColorLabel": "Färg",
+      "loadFailed": "Misslyckades med att läsa in kodsnuttar",
+      "importSkipExisting": "Importera (hoppa över befintliga)",
+      "importOverwrite": "Importera (skriv över befintliga)",
+      "importInvalidFile": "Den här filen är inte en giltig export av kodsnuttar",
+      "importSuccess": "Importerade {{imported}}, uppdaterade {{updated}}, hoppade över {{skipped}}",
+      "exportSnippets": "Exportera kodsnuttar",
+      "exportSuccess": "Kodsnuttarna har exporterats",
+      "exportFailed": "Misslyckades med att exportera kodsnuttar",
+      "expandAll": "Expandera alla mappar",
+      "collapseAll": "Komprimera alla mappar",
+      "docsLink": "Dokumentation",
+      "noSearchResults": "Inga kodsnuttar matchar din sökning",
+      "emptyTitle": "Inga kodsnuttar ännu",
+      "emptyDescription": "Spara kommandon du kör ofta och kör dem sedan i en terminal med ett klick.",
+      "shareSnippet": "Dela kodsnutt",
+      "shareFolder": "Dela mapp",
+      "shareExpiry": "Utgår",
+      "shareExpiryOptions": {
+        "h0": "Aldrig",
+        "h1": "Om 1 timme",
+        "h24": "Om 1 dag",
+        "h168": "Om 7 dagar",
+        "h720": "Om 30 dagar"
+      },
+      "shareButton": "Dela",
+      "shareSuccess": "Delad med {{count}}",
+      "shareFailed": "Kunde inte dela",
+      "shareLoadFailed": "Kunde inte läsa in delningsdetaljer",
+      "currentAccess": "Nuvarande åtkomst",
+      "notSharedYet": "Inte delad med någon ännu",
+      "revokeAccess": "Återkalla",
+      "revokeSuccess": "Åtkomst återkallad",
+      "revokeFailed": "Kunde inte återkalla åtkomst",
+      "close": "Stäng",
+      "targetHostsLabel": "Målserver",
+      "targetHostsHint": "Välj servrar att köra detta kommando på direkt, utan att en terminal är öppen. Lämna tomt för att köra det i den aktiva terminalen.",
+      "clearTargetHosts": "Rensa",
+      "noHostsAvailable": "Inga servrar tillgängliga",
+      "searchHosts": "Sök servrar",
+      "runOnTargets": "Kör på målserver",
+      "executionResultTitle": "Resultat för \"{{name}}\"",
+      "executionResultDescription": "Utdata från varje målserver.",
+      "executionSuccess": "Lyckades",
+      "executionFailed": "Misslyckades",
+      "directRunSuccess_one": "Körde \"{{name}}\" på {{count}} värd",
+      "directRunSuccess_other": "Körde \"{{name}}\" på {{count}} värdar",
+      "directRunPartialFail": "\"{{name}}\" misslyckades på vissa servrar",
+      "reorderFailed": "Kunde inte ändra ordningen på kodsnuttarna",
+      "dropToRemoveFromFolder": "Släpp här för att flytta ut ur mappen",
+      "shareSnippetTitle": "Dela \"{{name}}\"",
+      "shareFolderTitle": "Dela mappen \"{{name}}\"",
+      "shareWith": "Dela med",
+      "usersTab": "Användare",
+      "rolesTab": "Roller",
+      "shareSearchPlaceholder": "Sök användare eller roller",
+      "shareNoMatches": "Inga träffar",
+      "shareWithCount": "Dela med {{count}}",
+      "shareFolderHint": "Delar varje kodsnutt i denna mapp. Kodsnuttar som läggs till senare delas inte automatiskt.",
+      "shareFolderSummary_one": "Delade {{count}} kommandosnutt i den här mappen",
+      "shareFolderSummary_other": "Delade {{count}} kommandosnuttar i den här mappen",
+      "grantedBy": "Beviljad av",
+      "expired": "Utgången",
+      "variablesDialogTitle": "Kör \"{{name}}\"",
+      "variablesDialogDescription": "Fyll i de värden som denna kodsnutt behöver innan den körs.",
+      "variablesPreviewLabel": "Förhandsgranskning",
+      "variablesConfirmButton": "Kör",
+      "keybindings": {
+        "runSnippet": "Kör befintlig kodsnutt",
+        "snippetLabel": "Kodsnutt",
+        "selectSnippet": "Välj en kodsnutt",
+        "snippetMissing": "kodsnutt hittades inte",
+        "snippetRequired": "Välj en kodsnutt"
+      },
+      "paletteHintRun": "Kör i den aktiva terminalfliken",
+      "host": {
+        "startupTitle": "Startkodsnutt",
+        "quickActionsTitle": "Snabbkommandon",
+        "quickActionsDescription": "Snabbkommandon visas som knappar i verktygsfältet för servermetriker för att köra kommandon med ett klick.",
+        "noQuickActions": "Inga snabbkommandon ännu.",
+        "buttonLabel": "Knappetikett",
+        "selectSnippet": "Välj kodsnutt...",
+        "addQuickAction": "Lägg till åtgärd",
+        "tabTitle": "Kodsnuttar",
+        "startupDescription": "Körs i terminalen varje gång den ansluter till denna värd. Variabler som $HOST fylls i; en kodsnutt som ber om inmatning hoppas över.",
+        "none": "Ingen",
+        "removeQuickAction": "Ta bort snabbåtgärd",
+        "settings": {
+          "showPanel": {
+            "label": "Panel bredvid terminalen",
+            "description": "Erbjud en panel för kommandon bredvid SSH-terminalen för denna värd."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Kör {{name}}...",
+        "succeeded": "{{name}} slutfördes utan problem",
+        "failed": "{{name}} misslyckades",
+        "error": "Misslyckades att köra {{name}}"
+      },
+      "paletteHintPaste": "Klistra in i den aktiva terminalfliken",
+      "targetTerminals": "Kör i",
+      "targetTerminalsHint": "valfritt, annars den aktiva fliken",
+      "selectAll": "Alla",
+      "selectNone": "Ingen",
+      "plugin": {
+        "name": "Kodsnuttar",
+        "description": "Spara de kommandon du kör ofta och kör dem i en terminal eller på många värdar med ett klick."
+      },
+      "revokeConfirm": "Ta bort åtkomst för {{name}}?",
+      "companion": {
+        "toggle": "Panel för kommandon",
+        "refresh": "Uppdatera"
+      },
+      "card": {
+        "title": "Kommandon",
+        "runsOn": "Körs på {{hosts}}"
+      },
+      "secrets": {
+        "title": "Hemligheter",
+        "description": "Spara ett värde en gång och använd det i valfri kommandosnutt som {{example}}. Det lagras krypterat och fylls i när snutten körs. Värden visas aldrig igen.",
+        "empty": "Inga hemligheter ännu.",
+        "add": "Lägg till hemlighet",
+        "edit": "Redigera hemlighet",
+        "delete": "Ta bort",
+        "deleteConfirm": "Vill du ta bort hemligheten {{name}}?",
+        "save": "Spara",
+        "cancel": "Avbryt",
+        "namePlaceholder": "Namn, till exempel API_KEY",
+        "nameInvalid": "Använd endast bokstäver, siffror och _, och börja inte med en siffra.",
+        "valuePlaceholder": "Värde",
+        "valueKeepPlaceholder": "Nytt värde (lämna tomt för att behålla det nuvarande)",
+        "descriptionPlaceholder": "Beskrivning (valfritt)",
+        "saveFailed": "Kunde inte spara hemligheten",
+        "deleteFailed": "Kunde inte ta bort hemligheten",
+        "missing": "Denna snutt använder hemligheter som du inte har sparat: {{names}}",
+        "loadFailed": "Kunde inte läsa in hemligheterna som denna snutt använder",
+        "usesSecrets": "Använder sparade hemligheter"
+      },
+      "operations": {
+        "list": {
+          "title": "Lista kommandon"
+        },
+        "run": {
+          "title": "Kör ett kommando",
+          "description": "Kör ett av dina kommandon på värdens. Hemligheter i kommandot fylls i automatiskt och visas aldrig i historiken."
+        },
+        "snippet": "Kommando"
+      },
+      "widget": {
+        "loading": "Laddar...",
+        "empty": "Inga kommandon ännu",
+        "copy": "Kopiera",
+        "copied": "Kopierat",
+        "maxItems": "Kommandon att visa"
+      }
     }
   }
 }

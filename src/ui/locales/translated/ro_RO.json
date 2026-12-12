@@ -4875,6 +4875,327 @@
       "tree": {
         "containers": "Containere"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Fragmente"
+      },
+      "permissions": {
+        "view": {
+          "title": "Vizualizare fragmente",
+          "description": "Vedeți propriile fragmente, note și fragmente partajate."
+        },
+        "create": {
+          "title": "Creare fragmente",
+          "description": "Creați fragmente, note și dosare noi."
+        },
+        "edit": {
+          "title": "Editare fragmente",
+          "description": "Redenumiți sau modificați fragmentele și dosarele existente."
+        },
+        "delete": {
+          "title": "Ștergere fragmente",
+          "description": "Ștergeți fragmente și dosare."
+        },
+        "share": {
+          "title": "Partajare fragmente",
+          "description": "Partajați fragmente și dosare cu alți utilizatori sau roluri."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Restrânge dosarele implicit",
+          "description": "Deschideți fiecare dosar de fragmente restrâns când accesați panoul Fragmente."
+        },
+        "showCommands": {
+          "label": "Afișare comenzi",
+          "description": "Afișați prima linie a comenzii fiecărui fragment sub numele acestuia."
+        },
+        "alwaysShowActions": {
+          "label": "Afișați mereu butoanele",
+          "description": "Păstrați vizibile butoanele de executare, copiere și editare sub fiecare fragment. Dezactivați pentru a le afișa doar la trecerea cu mouse-ul."
+        },
+        "confirmExecution": {
+          "label": "Confirmare înainte de executare",
+          "description": "Solicitați confirmarea înainte ca un fragment de comandă să fie executat într-un terminal."
+        },
+        "fillSudoPassword": {
+          "label": "Completează parola sudo",
+          "description": "Când un snippet rulează pe un host fără terminal, răspunde la solicitarea sudo cu parola sudo a hostului, sau cu parola SSH dacă nu este setată una."
+        },
+        "companionAutoOpen": {
+          "label": "Deschide panoul de fragmente împreună cu terminalul",
+          "description": "Afișează panoul de fragmente când se deschide un terminal pe un gazdă care are fragmente configurate."
+        },
+        "companionSide": {
+          "label": "Poziția panoului de fragmente",
+          "description": "Unde se află panoul în raport cu terminalul.",
+          "right": "Dreapta",
+          "left": "Stânga",
+          "bottom": "Jos"
+        },
+        "companionSize": {
+          "label": "Dimensiunea panoului de fragmente",
+          "description": "Lățimea, sau înălțimea dacă este jos, în pixeli."
+        },
+        "companionEdgeButton": {
+          "label": "Butonul de margine al panoului de fragmente",
+          "description": "Afișează un buton mic pe marginea terminalului pentru a deschide panoul."
+        }
+      },
+      "cancel": "Anulare",
+      "loading": "Se încarcă...",
+      "searchPlaceholder": "Căutare fragmente",
+      "newFolder": "Dosar nou",
+      "newSnippet": "Fragment nou",
+      "noFolder": "Fără dosar",
+      "noSnippetsInFolder": "Nu există fragmente în acest dosar",
+      "noTerminalTabsOpen": "Niciun tab de terminal nu este deschis",
+      "run": "Executare",
+      "pasteToTerminal": "Lipire în terminal",
+      "copySuccess": "Copiat în clipboard",
+      "importFailed": "Importul fragmentelor a eșuat",
+      "nameLabel": "Nume",
+      "namePlaceholder": "Numele fragmentului",
+      "descriptionLabel": "Descriere",
+      "descriptionPlaceholder": "Descriere opțională",
+      "folderLabel": "Dosar",
+      "typeLabel": "Tip",
+      "typeCommand": "Comandă",
+      "typeNote": "Notă",
+      "commandLabel": "Comandă",
+      "commandPlaceholder": "Comanda de executat, de ex. systemctl status $HOST",
+      "noteLabel": "Notă",
+      "notePlaceholder": "Text de lipit în terminal",
+      "createSnippetTitle": "Creare fragment",
+      "createSnippetButton": "Creare fragment",
+      "createSuccess": "Fragment creat",
+      "createFailed": "Crearea fragmentului a eșuat",
+      "editSnippetTitle": "Editare fragment",
+      "saveSnippetButton": "Salvare fragment",
+      "updateSuccess": "Fragment actualizat",
+      "updateFailed": "Actualizarea fragmentului a eșuat",
+      "deleteFailed": "Ștergerea fragmentului a eșuat",
+      "createFolderTitle": "Creare dosar",
+      "createFolderButton": "Creare dosar",
+      "folderCreateSuccess": "Dosar creat",
+      "folderCreateFailed": "Crearea dosarului a eșuat",
+      "editFolderTitle": "Editare dosar",
+      "saveFolderButton": "Salvare dosar",
+      "folderEditSuccess": "Dosar actualizat",
+      "folderEditFailed": "Actualizarea dosarului a eșuat",
+      "folderNameLabel": "Numele dosarului",
+      "folderNamePlaceholder": "Numele dosarului",
+      "folderIconLabel": "Iconiță",
+      "folderDeleteSuccess": "Dosar șters",
+      "folderDeleteFailed": "Ștergerea dosarului a eșuat",
+      "confirmRunMessage": "Execut „{{name}}”?",
+      "confirmRunButton": "Execută",
+      "runSuccess_one": "A executat „{{name}}” pe {{count}} terminal",
+      "runSuccess_few": "A executat „{{name}}” pe {{count}} terminale",
+      "runSuccess_other": "A executat „{{name}}” pe {{count}} terminale",
+      "pasteSuccess_one": "A lipit „{{name}}” în {{count}} terminal",
+      "pasteSuccess_few": "A lipit „{{name}}” în {{count}} terminale",
+      "pasteSuccess_other": "A lipit „{{name}}” în {{count}} terminale",
+      "admin": {
+        "tabTitle": "Fragmente",
+        "count_one": "{{count}} fragment",
+        "count_few": "{{count}} fragmente",
+        "count_other": "{{count}} fragmente",
+        "add": "Adaugă fragment",
+        "namePlaceholder": "Numele fragmentului",
+        "contentPlaceholder": "Conținutul comenzii",
+        "folderPlaceholder": "Dosar (opțional)",
+        "empty": "Acest utilizator nu are fragmente",
+        "deleteConfirm": "Șterge fragmentul „{{name}}” care aparține lui {{username}}?",
+        "deleted": "Fragment șters",
+        "deleteFailed": "Ștergerea fragmentului a eșuat",
+        "requiredFields": "Numele și conținutul fragmentului sunt obligatorii",
+        "saved": "Fragment salvat",
+        "saveFailed": "Salvarea fragmentului a eșuat",
+        "saving": "Se salvează...",
+        "save": "Salvează"
+      },
+      "settingsTitle": "Setări fragmente",
+      "settingsDisplayTitle": "Afișare",
+      "settingsBehaviorTitle": "Comportament",
+      "typeCommandHint": "Se execută în terminalul activ.",
+      "typeNoteHint": "Se lipește în terminalul activ fără a fi executat.",
+      "variablesHint": "Variabile: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etichetă}, {{secret}} pentru un secret salvat",
+      "sharedBadge": "Partajat",
+      "copyToClipboard": "Copiază în clipboard",
+      "copyFailed": "Copierea în clipboard a eșuat",
+      "moreOptions": "Mai multe opțiuni",
+      "moreActions": "Mai multe acțiuni",
+      "moveToFolder": "Mută în dosar",
+      "deleteSnippet": "Șterge fragmentul",
+      "deleteSnippetConfirm": "Șterge fragmentul „{{name}}”?",
+      "deleteSuccess": "Fragment șters",
+      "delete": "Șterge",
+      "folderActions": "Acțiuni dosar",
+      "addSnippetHere": "Fragment nou aici",
+      "deleteFolder": "Șterge dosarul",
+      "deleteFolderConfirm": "Șterge dosarul „{{name}}”? Fragmentele sale vor fi scoase din dosar.",
+      "createFolderDescription": "Grupează fragmente conexe împreună.",
+      "editFolderDescription": "Modifică numele, culoarea sau iconița acestui dosar.",
+      "folderColorLabel": "Culoare",
+      "loadFailed": "Încărcarea fragmentelor a eșuat",
+      "importSkipExisting": "Importă (sari peste existente)",
+      "importOverwrite": "Importă (suprascrie existente)",
+      "importInvalidFile": "Acest fișier nu este o exportare validă de fragmente",
+      "importSuccess": "Importate {{imported}}, actualizate {{updated}}, ignorate {{skipped}}",
+      "exportSnippets": "Exportă fragmente",
+      "exportSuccess": "Fragmente exportate",
+      "exportFailed": "Exportarea fragmentelor a eșuat",
+      "expandAll": "Extinde toate dosarele",
+      "collapseAll": "Restrânge toate dosarele",
+      "docsLink": "Documentație",
+      "noSearchResults": "Niciun fragment nu se potrivește cu căutarea",
+      "emptyTitle": "Încă nu există fragmente",
+      "emptyDescription": "Salvează comenzile pe care le execuți des, apoi rulează-le într-un terminal cu un singur clic.",
+      "shareSnippet": "Distribuie fragmentul",
+      "shareFolder": "Distribuie dosarul",
+      "shareExpiry": "Expiră",
+      "shareExpiryOptions": {
+        "h0": "Niciodată",
+        "h1": "În 1 oră",
+        "h24": "În 1 zi",
+        "h168": "În 7 zile",
+        "h720": "În 30 de zile"
+      },
+      "shareButton": "Distribuie",
+      "shareSuccess": "Distribuit cu {{count}}",
+      "shareFailed": "Distribuirea a eșuat",
+      "shareLoadFailed": "Încărcarea detaliilor de distribuire a eșuat",
+      "currentAccess": "Accesul curent",
+      "notSharedYet": "Nu a fost distribuit încă nimănui",
+      "revokeAccess": "Revocă",
+      "revokeSuccess": "Accesul a fost revocat",
+      "revokeFailed": "Revocarea accesului a eșuat",
+      "close": "Închide",
+      "targetHostsLabel": "Gazde țintă",
+      "targetHostsHint": "Alege gazdele pe care să execuți această comandă direct, fără un terminal deschis. Lasă gol pentru a o executa în terminalul activ.",
+      "clearTargetHosts": "Șterge",
+      "noHostsAvailable": "Nicio gazdă disponibilă",
+      "searchHosts": "Caută gazde",
+      "runOnTargets": "Execută pe gazdele țintă",
+      "executionResultTitle": "Rezultate pentru „{{name}}”",
+      "executionResultDescription": "Ieșirea de la fiecare gazdă țintă.",
+      "executionSuccess": "Succes",
+      "executionFailed": "Eșuat",
+      "directRunSuccess_one": "A executat „{{name}}” pe {{count}} gazdă",
+      "directRunSuccess_few": "A executat „{{name}}” pe {{count}} gazde",
+      "directRunSuccess_other": "A executat „{{name}}” pe {{count}} gazde",
+      "directRunPartialFail": "„{{name}}” a eșuat pe unele gazde",
+      "reorderFailed": "Reordonarea fragmentelor a eșuat",
+      "dropToRemoveFromFolder": "Plasează aici pentru a muta în afara dosarului",
+      "shareSnippetTitle": "Distribuie „{{name}}”",
+      "shareFolderTitle": "Distribuie dosarul „{{name}}”",
+      "shareWith": "Distribuie cu",
+      "usersTab": "Utilizatori",
+      "rolesTab": "Roluri",
+      "shareSearchPlaceholder": "Caută utilizatori sau roluri",
+      "shareNoMatches": "Niciun rezultat",
+      "shareWithCount": "Distribuie cu {{count}}",
+      "shareFolderHint": "Distribuie fiecare fragment din acest dosar. Fragmentele adăugate ulterior nu sunt distribuite automat.",
+      "shareFolderSummary_one": "{{count}} fragment partajat în acest dosar",
+      "shareFolderSummary_few": "{{count}} fragmente partajate în acest dosar",
+      "shareFolderSummary_other": "{{count}} fragmente partajate în acest dosar",
+      "grantedBy": "Acordat de",
+      "expired": "Expirat",
+      "variablesDialogTitle": "Execută „{{name}}”",
+      "variablesDialogDescription": "Completează valorile de care are nevoie acest fragment înainte de a-l executa.",
+      "variablesPreviewLabel": "Previzualizare",
+      "variablesConfirmButton": "Execută",
+      "keybindings": {
+        "runSnippet": "Execută un fragment existent",
+        "snippetLabel": "Fragment",
+        "selectSnippet": "Selectează un fragment",
+        "snippetMissing": "fragmentul nu a fost găsit",
+        "snippetRequired": "Selectează un fragment"
+      },
+      "paletteHintRun": "Execută în fila terminalului activ",
+      "host": {
+        "startupTitle": "Fragment de pornire",
+        "quickActionsTitle": "Acțiuni rapide",
+        "quickActionsDescription": "Acțiunile rapide apar ca butoane în bara de instrumente a Metricilor Gazdei pentru executarea comenzilor cu un singur clic.",
+        "noQuickActions": "Încă nu există acțiuni rapide.",
+        "buttonLabel": "Eticheta butonului",
+        "selectSnippet": "Selectează fragment...",
+        "addQuickAction": "Adaugă acțiune",
+        "tabTitle": "Fragmente",
+        "startupDescription": "Se execută în terminal de fiecare dată când se conectează la acest gazdă. Variabile precum $HOST sunt completate; un fragment care solicită intrări este omis.",
+        "none": "Niciunul",
+        "removeQuickAction": "Elimină acțiunea rapidă",
+        "settings": {
+          "showPanel": {
+            "label": "Panou lângă terminal",
+            "description": "Oferă un panou de fragmente lângă terminalul SSH al acestei gazde."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Executarea {{name}}...",
+        "succeeded": "{{name}} s-a finalizat cu succes",
+        "failed": "{{name}} a eșuat",
+        "error": "Nu s-a putut executa {{name}}"
+      },
+      "paletteHintPaste": "Lipește în fila activă a terminalului",
+      "targetTerminals": "Execută în",
+      "targetTerminalsHint": "opțional, altfel fila activă",
+      "selectAll": "Toate",
+      "selectNone": "Niciunul",
+      "plugin": {
+        "name": "Fragmente",
+        "description": "Salvează comenzile pe care le rulezi des și execută-le într-un terminal sau pe mai mulți host-uri cu un singur clic."
+      },
+      "revokeConfirm": "Elimin accesul pentru {{name}}?",
+      "companion": {
+        "toggle": "Panou de fragmente",
+        "refresh": "Reîmprospătare"
+      },
+      "card": {
+        "title": "Fragmente",
+        "runsOn": "Rulează pe {{hosts}}"
+      },
+      "secrets": {
+        "title": "Secrete",
+        "description": "Salvează o valoare o dată și folosește-o în orice fragment ca {{example}}. Este stocată criptată și completată când se execută fragmentul. Valorile nu sunt afișate niciodată din nou.",
+        "empty": "Încă nu există secrete.",
+        "add": "Adaugă secret",
+        "edit": "Editează secret",
+        "delete": "Șterge",
+        "deleteConfirm": "Ștergi secretul {{name}}?",
+        "save": "Salvează",
+        "cancel": "Anulează",
+        "namePlaceholder": "Nume, de exemplu API_KEY",
+        "nameInvalid": "Folosește doar litere, cifre și _, și nu începe cu o cifră.",
+        "valuePlaceholder": "Valoare",
+        "valueKeepPlaceholder": "Valoare nouă (lasă gol pentru a păstra cea actuală)",
+        "descriptionPlaceholder": "Descriere (opțional)",
+        "saveFailed": "Nu s-a putut salva secretul",
+        "deleteFailed": "Nu s-a putut șterge secretul",
+        "missing": "Acest fragment folosește secrete pe care nu le-ai salvat: {{names}}",
+        "loadFailed": "Nu s-au putut încărca secretele folosite de acest fragment",
+        "usesSecrets": "Folosește secrete salvate"
+      },
+      "operations": {
+        "list": {
+          "title": "Listează fragmentele"
+        },
+        "run": {
+          "title": "Execută un fragment",
+          "description": "Execută unul dintre fragmentele tale pe gazdă. Secretelor li se atribuie valorile și nu sunt afișate niciodată în istoric."
+        },
+        "snippet": "Fragment"
+      },
+      "widget": {
+        "loading": "Se încarcă...",
+        "empty": "Încă nu există fragmente",
+        "copy": "Copiază",
+        "copied": "Copiat",
+        "maxItems": "Fragmente de afișat"
+      }
     }
   }
 }

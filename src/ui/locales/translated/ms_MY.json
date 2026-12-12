@@ -4661,6 +4661,317 @@
       "tree": {
         "containers": "Kontena"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Potongan"
+      },
+      "permissions": {
+        "view": {
+          "title": "Lihat potongan",
+          "description": "Lihat potongan, nota, dan potongan kongsi anda sendiri."
+        },
+        "create": {
+          "title": "Cipta potongan",
+          "description": "Cipta potongan, nota, dan folder baharu."
+        },
+        "edit": {
+          "title": "Sunting potongan",
+          "description": "Tukar nama atau ubah potongan dan folder sedia ada."
+        },
+        "delete": {
+          "title": "Padam potongan",
+          "description": "Padam potongan dan folder."
+        },
+        "share": {
+          "title": "Kongsi potongan",
+          "description": "Kongsi potongan dan folder dengan pengguna atau peranan lain."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Runtuhkan folder secara lalai",
+          "description": "Mulakan setiap folder potongan dalam keadaan runtuh apabila anda membuka panel Potongan."
+        },
+        "showCommands": {
+          "label": "Paparkan arahan",
+          "description": "Paparkan baris pertama arahan setiap potongan di bawah namanya."
+        },
+        "alwaysShowActions": {
+          "label": "Sentiasa paparkan butang",
+          "description": "Kekalkan butang laksanakan, salin, dan sunting di bawah setiap potongan kelihatan. Matikan untuk memaparkannya hanya semasa kursor berada di atasnya."
+        },
+        "confirmExecution": {
+          "label": "Sahkan sebelum melaksanakan",
+          "description": "Tanya sebelum potongan arahan dilaksanakan dalam terminal."
+        },
+        "fillSudoPassword": {
+          "label": "Isi kata laluan sudo",
+          "description": "Apabila sepotong kod berjalan pada hos tanpa terminal, jawab permintaan sudo-nya dengan kata laluan sudo hos tersebut, atau kata laluan SSH jika tiada yang ditetapkan."
+        },
+        "companionAutoOpen": {
+          "label": "Buka panel petikan bersama terminal",
+          "description": "Paparkan panel petikan apabila terminal dibuka pada hos yang memilikinya."
+        },
+        "companionSide": {
+          "label": "Sisi panel petikan",
+          "description": "Di mana panel diletakkan bersebelahan dengan terminal.",
+          "right": "Kanan",
+          "left": "Kiri",
+          "bottom": "Bawah"
+        },
+        "companionSize": {
+          "label": "Saiz panel petikan",
+          "description": "Lebar, atau tinggi di bahagian bawah, dalam piksel."
+        },
+        "companionEdgeButton": {
+          "label": "Butang tepi panel petikan",
+          "description": "Paparkan butang kecil di tepi terminal untuk membuka panel."
+        }
+      },
+      "cancel": "Batal",
+      "loading": "Memuatkan...",
+      "searchPlaceholder": "Cari potongan",
+      "newFolder": "Folder baharu",
+      "newSnippet": "Potongan baharu",
+      "noFolder": "Tiada folder",
+      "noSnippetsInFolder": "Tiada potongan dalam folder ini",
+      "noTerminalTabsOpen": "Tiada tab terminal dibuka",
+      "run": "Laksanakan",
+      "pasteToTerminal": "Tampal ke terminal",
+      "copySuccess": "Disalin ke papan klip",
+      "importFailed": "Gagal mengimport potongan",
+      "nameLabel": "Nama",
+      "namePlaceholder": "Nama potongan",
+      "descriptionLabel": "Keterangan",
+      "descriptionPlaceholder": "Keterangan pilihan",
+      "folderLabel": "Folder",
+      "typeLabel": "Jenis",
+      "typeCommand": "Arahan",
+      "typeNote": "Nota",
+      "commandLabel": "Arahan",
+      "commandPlaceholder": "Arahan untuk dilaksanakan, cth. systemctl status $HOST",
+      "noteLabel": "Nota",
+      "notePlaceholder": "Teks untuk ditampal ke dalam terminal",
+      "createSnippetTitle": "Cipta potongan",
+      "createSnippetButton": "Cipta potongan",
+      "createSuccess": "Potongan dicipta",
+      "createFailed": "Gagal mencipta potongan",
+      "editSnippetTitle": "Sunting potongan",
+      "saveSnippetButton": "Simpan potongan",
+      "updateSuccess": "Potongan dikemas kini",
+      "updateFailed": "Gagal mengemas kini potongan",
+      "deleteFailed": "Gagal memadam potongan",
+      "createFolderTitle": "Cipta folder",
+      "createFolderButton": "Cipta folder",
+      "folderCreateSuccess": "Folder dicipta",
+      "folderCreateFailed": "Gagal mencipta folder",
+      "editFolderTitle": "Sunting folder",
+      "saveFolderButton": "Simpan folder",
+      "folderEditSuccess": "Folder dikemas kini",
+      "folderEditFailed": "Gagal mengemas kini folder",
+      "folderNameLabel": "Nama folder",
+      "folderNamePlaceholder": "Nama folder",
+      "folderIconLabel": "Ikon",
+      "folderDeleteSuccess": "Folder dipadam",
+      "folderDeleteFailed": "Gagal memadam folder",
+      "confirmRunMessage": "Jalankan \"{{name}}\"?",
+      "confirmRunButton": "Jalankan",
+      "runSuccess_other": "Menjalankan \"{{name}}\" pada {{count}} terminal",
+      "pasteSuccess_other": "Menampal \"{{name}}\" ke {{count}} terminal",
+      "admin": {
+        "tabTitle": "Potongan",
+        "count_other": "{{count}} snippet",
+        "add": "Tambah Potongan",
+        "namePlaceholder": "Nama potongan",
+        "contentPlaceholder": "Kandungan arahan",
+        "folderPlaceholder": "Folder (pilihan)",
+        "empty": "Pengguna ini tiada potongan",
+        "deleteConfirm": "Padam potongan \"{{name}}\" milik {{username}}?",
+        "deleted": "Potongan dipadam",
+        "deleteFailed": "Gagal memadam potongan",
+        "requiredFields": "Nama dan kandungan potongan diperlukan",
+        "saved": "Potongan disimpan",
+        "saveFailed": "Gagal menyimpan potongan",
+        "saving": "Menyimpan...",
+        "save": "Simpan"
+      },
+      "settingsTitle": "Tetapan potongan",
+      "settingsDisplayTitle": "Paparan",
+      "settingsBehaviorTitle": "Tingkah laku",
+      "typeCommandHint": "Dijalankan dalam terminal aktif.",
+      "typeNoteHint": "Dilekatkan ke dalam terminal aktif tanpa dijalankan.",
+      "variablesHint": "Pembolehubah: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} untuk rahsia yang disimpan",
+      "sharedBadge": "Dikongsi",
+      "copyToClipboard": "Salin ke papan klip",
+      "copyFailed": "Gagal menyalin ke papan klip",
+      "moreOptions": "Lebih banyak pilihan",
+      "moreActions": "Lebih banyak tindakan",
+      "moveToFolder": "Pindah ke folder",
+      "deleteSnippet": "Padam potongan",
+      "deleteSnippetConfirm": "Padam potongan \"{{name}}\"?",
+      "deleteSuccess": "Potongan dipadam",
+      "delete": "Padam",
+      "folderActions": "Tindakan folder",
+      "addSnippetHere": "Potongan baharu di sini",
+      "deleteFolder": "Padam folder",
+      "deleteFolderConfirm": "Padam folder \"{{name}}\"? Potongan di dalamnya akan dipindahkan keluar dari folder.",
+      "createFolderDescription": "Kumpulkan potongan yang berkaitan bersama-sama.",
+      "editFolderDescription": "Tukar nama, warna atau ikon folder ini.",
+      "folderColorLabel": "Warna",
+      "loadFailed": "Gagal memuatkan potongan",
+      "importSkipExisting": "Import (langkau yang sedia ada)",
+      "importOverwrite": "Import (timpa yang sedia ada)",
+      "importInvalidFile": "Fail tersebut bukan eksport potongan yang sah",
+      "importSuccess": "Diimport {{imported}}, dikemas kini {{updated}}, dilangkau {{skipped}}",
+      "exportSnippets": "Eksport potongan",
+      "exportSuccess": "Potongan dieksport",
+      "exportFailed": "Gagal mengeksport potongan",
+      "expandAll": "Kembangkan semua folder",
+      "collapseAll": "Runtuhkan semua folder",
+      "docsLink": "Dokumentasi",
+      "noSearchResults": "Tiada potongan sepadan dengan carian anda",
+      "emptyTitle": "Belum ada potongan",
+      "emptyDescription": "Simpan arahan yang sering anda jalankan, kemudian jalankannya dalam terminal dengan satu klik.",
+      "shareSnippet": "Kongsi petikan",
+      "shareFolder": "Kongsi folder",
+      "shareExpiry": "Tamat tempoh",
+      "shareExpiryOptions": {
+        "h0": "Tidak pernah",
+        "h1": "Dalam 1 jam",
+        "h24": "Dalam 1 hari",
+        "h168": "Dalam 7 hari",
+        "h720": "Dalam 30 hari"
+      },
+      "shareButton": "Kongsi",
+      "shareSuccess": "Dikongsi dengan {{count}}",
+      "shareFailed": "Gagal berkongsi",
+      "shareLoadFailed": "Gagal memuatkan butiran perkongsian",
+      "currentAccess": "Akses semasa",
+      "notSharedYet": "Belum dikongsi dengan sesiapa",
+      "revokeAccess": "Cabut",
+      "revokeSuccess": "Akses telah dicabut",
+      "revokeFailed": "Gagal mencabut akses",
+      "close": "Tutup",
+      "targetHostsLabel": "Hos sasaran",
+      "targetHostsHint": "Pilih hos untuk menjalankan arahan ini secara langsung, tanpa terminal dibuka. Biarkan kosong untuk menjalankannya dalam terminal aktif.",
+      "clearTargetHosts": "Kosongkan",
+      "noHostsAvailable": "Tiada hos tersedia",
+      "searchHosts": "Cari hos",
+      "runOnTargets": "Jalankan pada hos sasaran",
+      "executionResultTitle": "Keputusan untuk \"{{name}}\"",
+      "executionResultDescription": "Output dari setiap hos sasaran.",
+      "executionSuccess": "Berjaya",
+      "executionFailed": "Gagal",
+      "directRunSuccess_other": "Menjalankan \"{{name}}\" pada {{count}} hos",
+      "directRunPartialFail": "\"{{name}}\" gagal pada beberapa hos",
+      "reorderFailed": "Gagal menyusun semula petikan",
+      "dropToRemoveFromFolder": "Lepaskan di sini untuk memindahkan keluar dari folder",
+      "shareSnippetTitle": "Kongsi \"{{name}}\"",
+      "shareFolderTitle": "Kongsi folder \"{{name}}\"",
+      "shareWith": "Kongsi dengan",
+      "usersTab": "Pengguna",
+      "rolesTab": "Peranan",
+      "shareSearchPlaceholder": "Cari pengguna atau peranan",
+      "shareNoMatches": "Tiada padanan",
+      "shareWithCount": "Kongsi dengan {{count}}",
+      "shareFolderHint": "Mengekongsikan setiap petikan dalam folder ini. Petikan yang ditambah kemudian tidak dikongsi secara automatik.",
+      "shareFolderSummary_other": "Membahagikan {{count}} snippet dalam folder ini",
+      "grantedBy": "Diberikan oleh",
+      "expired": "Tamat tempoh",
+      "variablesDialogTitle": "Jalankan \"{{name}}\"",
+      "variablesDialogDescription": "Isi nilai yang diperlukan oleh petikan ini sebelum menjalankannya.",
+      "variablesPreviewLabel": "Pratonton",
+      "variablesConfirmButton": "Jalankan",
+      "keybindings": {
+        "runSnippet": "Jalankan petikan sedia ada",
+        "snippetLabel": "Petikan",
+        "selectSnippet": "Pilih petikan",
+        "snippetMissing": "petikan tidak dijumpai",
+        "snippetRequired": "Pilih petikan"
+      },
+      "paletteHintRun": "Jalankan dalam tab terminal aktif",
+      "host": {
+        "startupTitle": "Petikan Permulaan",
+        "quickActionsTitle": "Tindakan Pantas",
+        "quickActionsDescription": "Tindakan pantas muncul sebagai butang dalam bar alat Metrik Hos untuk pelaksanaan arahan satu klik.",
+        "noQuickActions": "Belum ada tindakan pantas.",
+        "buttonLabel": "Label butang",
+        "selectSnippet": "Pilih petikan...",
+        "addQuickAction": "Tambah Tindakan",
+        "tabTitle": "Petikan",
+        "startupDescription": "Dijalankan dalam terminal setiap kali ia menyambung ke hos ini. Pembolehubah seperti $HOST diisi; petikan yang meminta input akan dilangkau.",
+        "none": "Tiada",
+        "removeQuickAction": "Buang tindakan pantas",
+        "settings": {
+          "showPanel": {
+            "label": "Panel bersebelahan terminal",
+            "description": "Tawarkan panel petikan di sebelah terminal SSH hos ini."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Menjalankan {{name}}...",
+        "succeeded": "{{name}} berjaya diselesaikan",
+        "failed": "{{name}} gagal",
+        "error": "Gagal menjalankan {{name}}"
+      },
+      "paletteHintPaste": "Tampal dalam tab terminal aktif",
+      "targetTerminals": "Jalankan dalam",
+      "targetTerminalsHint": "pilihan, jika tidak tab aktif",
+      "selectAll": "Semua",
+      "selectNone": "Tiada",
+      "plugin": {
+        "name": "Petikan",
+        "description": "Simpan arahan yang anda jalankan kerap dan jalankannya dalam terminal atau pada banyak hos dengan satu klik."
+      },
+      "revokeConfirm": "Buang akses untuk {{name}}?",
+      "companion": {
+        "toggle": "Panel petikan",
+        "refresh": "Muat semula"
+      },
+      "card": {
+        "title": "Petikan",
+        "runsOn": "Dijalankan pada {{hosts}}"
+      },
+      "secrets": {
+        "title": "Rahsia",
+        "description": "Simpan nilai sekali dan gunakan dalam sebarang petikan sebagai {{example}}. Ia disimpan dalam keadaan terenkripsi dan diisi apabila petikan dijalankan. Nilai tidak akan dipaparkan semula.",
+        "empty": "Tiada rahsia lagi.",
+        "add": "Tambah rahsia",
+        "edit": "Sunting rahsia",
+        "delete": "Padam",
+        "deleteConfirm": "Padam rahsia {{name}}?",
+        "save": "Simpan",
+        "cancel": "Batal",
+        "namePlaceholder": "Nama, contohnya API_KEY",
+        "nameInvalid": "Gunakan huruf, nombor dan _ sahaja, dan jangan bermula dengan nombor.",
+        "valuePlaceholder": "Nilai",
+        "valueKeepPlaceholder": "Nilai baharu (biarkan kosong untuk mengekalkan nilai semasa)",
+        "descriptionPlaceholder": "Penerangan (pilihan)",
+        "saveFailed": "Gagal menyimpan rahsia",
+        "deleteFailed": "Gagal memadam rahsia",
+        "missing": "Petikan ini menggunakan rahsia yang belum anda simpan: {{names}}",
+        "loadFailed": "Gagal memuatkan rahsia yang digunakan oleh petikan ini",
+        "usesSecrets": "Menggunakan rahsia yang disimpan"
+      },
+      "operations": {
+        "list": {
+          "title": "Senaraikan petikan"
+        },
+        "run": {
+          "title": "Jalankan petikan",
+          "description": "Menjalankan salah satu petikan anda pada hos. Rahsia di dalamnya akan diisi dan tidak pernah dipaparkan dalam sejarah."
+        },
+        "snippet": "Petikan"
+      },
+      "widget": {
+        "loading": "Memuatkan...",
+        "empty": "Tiada petikan lagi",
+        "copy": "Salin",
+        "copied": "Disalin",
+        "maxItems": "Petikan untuk dipaparkan"
+      }
     }
   }
 }

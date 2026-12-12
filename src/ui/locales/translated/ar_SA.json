@@ -5196,6 +5196,342 @@
       "tree": {
         "containers": "الحاويات"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "مقتطفات"
+      },
+      "permissions": {
+        "view": {
+          "title": "عرض المقتطفات",
+          "description": "عرض مقتطفاتك وملاحظاتك والمقتطفات المشتركة."
+        },
+        "create": {
+          "title": "إنشاء مقتطفات",
+          "description": "إنشاء مقتطفات ومجلدات وملاحظات جديدة."
+        },
+        "edit": {
+          "title": "تعديل المقتطفات",
+          "description": "إعادة تسمية أو تغيير المقتطفات والمجلدات الحالية."
+        },
+        "delete": {
+          "title": "حذف المقتطفات",
+          "description": "حذف المقتطفات والمجلدات."
+        },
+        "share": {
+          "title": "مشاركة المقتطفات",
+          "description": "مشاركة المقتطفات والمجلدات مع مستخدمين أو أدوار أخرى."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "طي المجلدات افتراضياً",
+          "description": "بدء كل مجلد مقتطفات في حالة مطوية عند فتح لوحة المقتطفات."
+        },
+        "showCommands": {
+          "label": "إظهار الأوامر",
+          "description": "إظهار السطر الأول من أمر كل مقتطف تحت اسمه."
+        },
+        "alwaysShowActions": {
+          "label": "إظهار الأزرار دائماً",
+          "description": "إبقاء أزرار التشغيل والنسخ والتعديل تحت كل مقتطف مرئية. قم بإيقاف التشغيل لإظهارها فقط عند التمرير."
+        },
+        "confirmExecution": {
+          "label": "تأكيد قبل التشغيل",
+          "description": "السؤال قبل تشغيل مقتطف أمر في المحطة الطرفية."
+        },
+        "fillSudoPassword": {
+          "label": "تعبئة كلمة مرور sudo",
+          "description": "عند تشغيل مقتطف على مضيف بدون طرفية، أجب على مطالبة sudo بكلمة مرور sudo الخاصة بالمضيف، أو بكلمة مرور SSH إذا لم يتم تعيين كلمة مرور sudo."
+        },
+        "companionAutoOpen": {
+          "label": "افتح لوحة المقاطع مع نافذة الطرفية",
+          "description": "إظهار لوحة المقاطع عند فتح نافذة طرفية على مضيف يحتوي عليها."
+        },
+        "companionSide": {
+          "label": "موقع لوحة المقاطع",
+          "description": "المكان الذي تظهر فيه اللوحة بجانب نافذة الطرفية.",
+          "right": "يمين",
+          "left": "يسار",
+          "bottom": "أسفل"
+        },
+        "companionSize": {
+          "label": "حجم لوحة المقاطع",
+          "description": "العرض، أو الارتفاع عند الوضع السفلي، بالبكسل."
+        },
+        "companionEdgeButton": {
+          "label": "زر الحافة للوحة المقاطع",
+          "description": "إظهار زر صغير على حافة الطرفية لفتح اللوحة."
+        }
+      },
+      "cancel": "إلغاء",
+      "loading": "جارٍ التحميل...",
+      "searchPlaceholder": "البحث في المقتطفات",
+      "newFolder": "مجلد جديد",
+      "newSnippet": "مقتطف جديد",
+      "noFolder": "بدون مجلد",
+      "noSnippetsInFolder": "لا توجد مقتطفات في هذا المجلد",
+      "noTerminalTabsOpen": "لا توجد علامة تبويب محطة طرفية مفتوحة",
+      "run": "تشغيل",
+      "pasteToTerminal": "لصق في المحطة الطرفية",
+      "copySuccess": "تم النسخ إلى الحافظة",
+      "importFailed": "فشل استيراد المقتطفات",
+      "nameLabel": "الاسم",
+      "namePlaceholder": "اسم المقتطف",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "وصف اختياري",
+      "folderLabel": "المجلد",
+      "typeLabel": "النوع",
+      "typeCommand": "أمر",
+      "typeNote": "ملاحظة",
+      "commandLabel": "الأمر",
+      "commandPlaceholder": "الأمر المراد تشغيله، مثل systemctl status $HOST",
+      "noteLabel": "الملاحظة",
+      "notePlaceholder": "النص المراد لصقه في المحطة الطرفية",
+      "createSnippetTitle": "إنشاء مقتطف",
+      "createSnippetButton": "إنشاء مقتطف",
+      "createSuccess": "تم إنشاء المقتطف",
+      "createFailed": "فشل إنشاء المقتطف",
+      "editSnippetTitle": "تعديل المقتطف",
+      "saveSnippetButton": "حفظ المقتطف",
+      "updateSuccess": "تم تحديث المقتطف",
+      "updateFailed": "فشل تحديث المقتطف",
+      "deleteFailed": "فشل حذف المقتطف",
+      "createFolderTitle": "إنشاء مجلد",
+      "createFolderButton": "إنشاء مجلد",
+      "folderCreateSuccess": "تم إنشاء المجلد",
+      "folderCreateFailed": "فشل إنشاء المجلد",
+      "editFolderTitle": "تعديل المجلد",
+      "saveFolderButton": "حفظ المجلد",
+      "folderEditSuccess": "تم تحديث المجلد",
+      "folderEditFailed": "فشل تحديث المجلد",
+      "folderNameLabel": "اسم المجلد",
+      "folderNamePlaceholder": "اسم المجلد",
+      "folderIconLabel": "الأيقونة",
+      "folderDeleteSuccess": "تم حذف المجلد",
+      "folderDeleteFailed": "فشل في حذف المجلد",
+      "confirmRunMessage": "تشغيل \"{{name}}\"؟",
+      "confirmRunButton": "تشغيل",
+      "runSuccess_zero": "تم تشغيل \"{{name}}\" على 0 طرفيات",
+      "runSuccess_one": "تم تشغيل \"{{name}}\" على طرفية واحدة",
+      "runSuccess_two": "تم تشغيل \"{{name}}\" على طرفيتين",
+      "runSuccess_few": "تم تشغيل \"{{name}}\" على {{count}} طرفيات",
+      "runSuccess_many": "تم تشغيل \"{{name}}\" على {{count}} طرفية",
+      "runSuccess_other": "تم تشغيل \"{{name}}\" على {{count}} طرفية",
+      "pasteSuccess_zero": "تم لصق \"{{name}}\" في 0 طرفيات",
+      "pasteSuccess_one": "تم لصق \"{{name}}\" في طرفية واحدة",
+      "pasteSuccess_two": "تم لصق \"{{name}}\" في طرفيتين",
+      "pasteSuccess_few": "تم لصق \"{{name}}\" في {{count}} طرفيات",
+      "pasteSuccess_many": "تم لصق \"{{name}}\" في {{count}} طرفية",
+      "pasteSuccess_other": "تم لصق \"{{name}}\" في {{count}} طرفية",
+      "admin": {
+        "tabTitle": "المقتطفات",
+        "count_zero": "0 مقتطفات",
+        "count_one": "مقتطف واحد",
+        "count_two": "مقتطفان",
+        "count_few": "{{count}} مقتطفات",
+        "count_many": "{{count}} مقتطف",
+        "count_other": "{{count}} مقتطف",
+        "add": "إضافة مقتطف",
+        "namePlaceholder": "اسم المقتطف",
+        "contentPlaceholder": "محتوى الأمر",
+        "folderPlaceholder": "المجلد (اختياري)",
+        "empty": "لا يحتوي هذا المستخدم على أي مقتطفات",
+        "deleteConfirm": "حذف المقتطف \"{{name}}\" المملوك لـ {{username}}؟",
+        "deleted": "تم حذف المقتطف",
+        "deleteFailed": "فشل في حذف المقتطف",
+        "requiredFields": "اسم المقتطف ومحتواه مطلوبان",
+        "saved": "تم حفظ المقتطف",
+        "saveFailed": "فشل في حفظ المقتطف",
+        "saving": "جارٍ الحفظ...",
+        "save": "حفظ"
+      },
+      "settingsTitle": "إعدادات المقتطفات",
+      "settingsDisplayTitle": "العرض",
+      "settingsBehaviorTitle": "السلوك",
+      "typeCommandHint": "يتم تشغيله في الطرفية النشطة.",
+      "typeNoteHint": "يتم لصقه في الطرفية النشطة دون تشغيله.",
+      "variablesHint": "المتغيرات: $HOST، $USER، $PORT، $NAME، ${INPUT_1:Label}، {{secret}} لسر محفوظ",
+      "sharedBadge": "مشترك",
+      "copyToClipboard": "نسخ إلى الحافظة",
+      "copyFailed": "فشل في النسخ إلى الحافظة",
+      "moreOptions": "المزيد من الخيارات",
+      "moreActions": "المزيد من الإجراءات",
+      "moveToFolder": "نقل إلى مجلد",
+      "deleteSnippet": "حذف المقتطف",
+      "deleteSnippetConfirm": "حذف المقتطف \"{{name}}\"؟",
+      "deleteSuccess": "تم حذف المقتطف",
+      "delete": "حذف",
+      "folderActions": "إجراءات المجلد",
+      "addSnippetHere": "مقتطف جديد هنا",
+      "deleteFolder": "حذف المجلد",
+      "deleteFolderConfirm": "حذف المجلد \"{{name}}\"؟ سيتم نقل مقتطفاته خارج المجلد.",
+      "createFolderDescription": "تجميع المقتطفات ذات الصلة معاً.",
+      "editFolderDescription": "تغيير اسم أو لون أو أيقونة هذا المجلد.",
+      "folderColorLabel": "اللون",
+      "loadFailed": "فشل في تحميل المقتطفات",
+      "importSkipExisting": "استيراد (تخطي الموجود)",
+      "importOverwrite": "استيراد (استبدال الموجود)",
+      "importInvalidFile": "هذا الملف ليس تصديراً صالحاً للمقتطفات",
+      "importSuccess": "تم استيراد {{imported}}، تحديث {{updated}}، وتخطي {{skipped}}",
+      "exportSnippets": "تصدير المقتطفات",
+      "exportSuccess": "تم تصدير المقتطفات",
+      "exportFailed": "فشل في تصدير المقتطفات",
+      "expandAll": "توسيع جميع المجلدات",
+      "collapseAll": "طي جميع المجلدات",
+      "docsLink": "التوثيق",
+      "noSearchResults": "لا توجد مقتطفات تطابق بحثك",
+      "emptyTitle": "لا توجد مقتطفات بعد",
+      "emptyDescription": "احفظ الأوامر التي تشغلها بشكل متكرر، ثم شغّلها في المحطة الطرفية بنقرة واحدة.",
+      "shareSnippet": "مشاركة مقتطف",
+      "shareFolder": "مشاركة المجلد",
+      "shareExpiry": "تنتهي صلاحيتها",
+      "shareExpiryOptions": {
+        "h0": "أبداً",
+        "h1": "بعد ساعة واحدة",
+        "h24": "بعد يوم واحد",
+        "h168": "بعد 7 أيام",
+        "h720": "بعد 30 يوماً"
+      },
+      "shareButton": "مشاركة",
+      "shareSuccess": "تمت المشاركة مع {{count}}",
+      "shareFailed": "فشل في المشاركة",
+      "shareLoadFailed": "فشل في تحميل تفاصيل المشاركة",
+      "currentAccess": "الوصول الحالي",
+      "notSharedYet": "لم تتم المشاركة مع أي شخص بعد",
+      "revokeAccess": "إلغاء",
+      "revokeSuccess": "تم إلغاء الوصول",
+      "revokeFailed": "فشل في إلغاء الوصول",
+      "close": "إغلاق",
+      "targetHostsLabel": "المضيفين المستهدفين",
+      "targetHostsHint": "اختر المضيفين لتشغيل هذا الأمر عليهم مباشرةً، دون فتح محطة طرفية. اتركه فارغاً لتشغيله في المحطة الطرفية النشطة.",
+      "clearTargetHosts": "مسح",
+      "noHostsAvailable": "لا توجد مضيفين متاحين",
+      "searchHosts": "البحث عن المضيفين",
+      "runOnTargets": "تشغيل على المضيفين المستهدفين",
+      "executionResultTitle": "النتائج لـ \"{{name}}\"",
+      "executionResultDescription": "المخرجات من كل مضيف مستهدف.",
+      "executionSuccess": "نجح",
+      "executionFailed": "فشل",
+      "directRunSuccess_zero": "تم تشغيل \"{{name}}\" على 0 مضيفين",
+      "directRunSuccess_one": "تم تشغيل \"{{name}}\" على مضيف واحد",
+      "directRunSuccess_two": "تم تشغيل \"{{name}}\" على مضيفين",
+      "directRunSuccess_few": "تم تشغيل \"{{name}}\" على {{count}} مضيفين",
+      "directRunSuccess_many": "تم تشغيل \"{{name}}\" على {{count}} مضيف",
+      "directRunSuccess_other": "تم تشغيل \"{{name}}\" على {{count}} مضيف",
+      "directRunPartialFail": "فشل \"{{name}}\" على بعض المضيفين",
+      "reorderFailed": "فشل في إعادة ترتيب المقتطفات",
+      "dropToRemoveFromFolder": "أفلت هنا للنقل خارج المجلد",
+      "shareSnippetTitle": "مشاركة \"{{name}}\"",
+      "shareFolderTitle": "مشاركة المجلد \"{{name}}\"",
+      "shareWith": "مشاركة مع",
+      "usersTab": "المستخدمون",
+      "rolesTab": "الأدوار",
+      "shareSearchPlaceholder": "البحث عن المستخدمين أو الأدوار",
+      "shareNoMatches": "لا توجد تطابقات",
+      "shareWithCount": "مشاركة مع {{count}}",
+      "shareFolderHint": "تشارك كل مقتطف في هذا المجلد. المقتطفات المضافة لاحقاً لا تتم مشاركتها تلقائياً.",
+      "shareFolderSummary_zero": "تم مشاركة 0 مقتطفات في هذه المجلد",
+      "shareFolderSummary_one": "تم مشاركة مقتطف واحد في هذا المجلد",
+      "shareFolderSummary_two": "تم مشاركة مقتطفين في هذا المجلد",
+      "shareFolderSummary_few": "تم مشاركة {{count}} مقتطفات في هذا المجلد",
+      "shareFolderSummary_many": "تم مشاركة {{count}} مقتطف في هذا المجلد",
+      "shareFolderSummary_other": "تم مشاركة {{count}} مقتطف في هذا المجلد",
+      "grantedBy": "منح بواسطة",
+      "expired": "منتهية الصلاحية",
+      "variablesDialogTitle": "تشغيل \"{{name}}\"",
+      "variablesDialogDescription": "املأ القيم التي يحتاجها هذا المقتطف قبل تشغيله.",
+      "variablesPreviewLabel": "معاينة",
+      "variablesConfirmButton": "تشغيل",
+      "keybindings": {
+        "runSnippet": "تشغيل مقتطف موجود",
+        "snippetLabel": "مقتطف",
+        "selectSnippet": "اختر مقتطفاً",
+        "snippetMissing": "لم يتم العثور على المقتطف",
+        "snippetRequired": "اختر مقتطفاً"
+      },
+      "paletteHintRun": "تشغيل في علامة تبويب المحطة الطرفية النشطة",
+      "host": {
+        "startupTitle": "مقتطف بدء التشغيل",
+        "quickActionsTitle": "الإجراءات السريعة",
+        "quickActionsDescription": "تظهر الإجراءات السريعة كأزرار في شريط أدوات مقاييس المضيف لتنفيذ الأوامر بنقرة واحدة.",
+        "noQuickActions": "لا توجد إجراءات سريعة بعد.",
+        "buttonLabel": "تسمية الزر",
+        "selectSnippet": "اختر مقتطفًا...",
+        "addQuickAction": "إضافة إجراء",
+        "tabTitle": "المقتطفات",
+        "startupDescription": "يتم تشغيله في الطرفية عند كل اتصال بهذا المضيف. يتم ملء المتغيرات مثل $HOST تلقائيًا؛ ويتم تخطي المقتطفات التي تطلب مدخلات.",
+        "none": "لا شيء",
+        "removeQuickAction": "إزالة الإجراء السريع",
+        "settings": {
+          "showPanel": {
+            "label": "لوحة بجانب الطرفية",
+            "description": "توفير لوحة مقتطفات بجانب طرفية SSH الخاصة بهذا المضيف."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "جارٍ تنفيذ {{name}}...",
+        "succeeded": "اكتمل {{name}} بنجاح",
+        "failed": "فشل {{name}}",
+        "error": "فشل تنفيذ {{name}}"
+      },
+      "paletteHintPaste": "لصق في علامة تبويب الطرفية النشطة",
+      "targetTerminals": "التشغيل في",
+      "targetTerminalsHint": "اختياري، وإلا فسيتم استخدام علامة التبويب النشطة",
+      "selectAll": "الكل",
+      "selectNone": "لا شيء",
+      "plugin": {
+        "name": "المقتطفات",
+        "description": "احفظ الأوامر التي تشغلها بشكل متكرر وشغلها في نافذة طرفية أو على العديد من الخوادم بنقرة واحدة."
+      },
+      "revokeConfirm": "إزالة صلاحية الوصول لـ {{name}}؟",
+      "companion": {
+        "toggle": "لوحة المقتطفات",
+        "refresh": "تحديث"
+      },
+      "card": {
+        "title": "المقتطفات",
+        "runsOn": "تعمل على {{hosts}}"
+      },
+      "secrets": {
+        "title": "الأسرار",
+        "description": "احفظ قيمة مرة واحدة واستخدمها في أي مقتطف كـ {{example}}. يتم تخزينها مشفرة وتُملأ عند تشغيل المقتطف. لن تظهر القيم مرة أخرى.",
+        "empty": "لا توجد أسرار بعد.",
+        "add": "إضافة سر",
+        "edit": "تعديل السر",
+        "delete": "حذف",
+        "deleteConfirm": "هل تريد حذف السر {{name}}؟",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "namePlaceholder": "الاسم، على سبيل المثال API_KEY",
+        "nameInvalid": "استخدم الأحرف والأرقام و _ فقط، ولا تبدأ برقم.",
+        "valuePlaceholder": "القيمة",
+        "valueKeepPlaceholder": "القيمة الجديدة (اتركه فارغاً للحفاظ على القيمة الحالية)",
+        "descriptionPlaceholder": "الوصف (اختياري)",
+        "saveFailed": "تعذر حفظ السر",
+        "deleteFailed": "تعذر حذف السر",
+        "missing": "يستخدم هذا المقتطف أسراراً لم تقم بحفظها: {{names}}",
+        "loadFailed": "تعذر تحميل الأسرار التي يستخدمها هذا المقتطف",
+        "usesSecrets": "يستخدم أسراراً محفوظة"
+      },
+      "operations": {
+        "list": {
+          "title": "عرض الأوامر المختصرة"
+        },
+        "run": {
+          "title": "تشغيل أمر مختصر",
+          "description": "تشغيل أحد أوامرك المختصرة على الخادم. يتم ملء الأسرار تلقائياً ولا تظهر أبداً في سجل الأوامر."
+        },
+        "snippet": "الأمر المختصر"
+      },
+      "widget": {
+        "loading": "جارٍ التحميل...",
+        "empty": "لا توجد أوامر مختصرة بعد",
+        "copy": "نسخ",
+        "copied": "تم النسخ",
+        "maxItems": "عدد الأوامر المختصرة المعروضة"
+      }
     }
   }
 }

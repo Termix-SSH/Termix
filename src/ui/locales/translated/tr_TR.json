@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "Konteynerler"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Kod Parçaları"
+      },
+      "permissions": {
+        "view": {
+          "title": "Kod parçalarını görüntüle",
+          "description": "Kendi kod parçalarınızı, notlarınızı ve paylaşılan kod parçalarını görüntüleyin."
+        },
+        "create": {
+          "title": "Kod parçası oluştur",
+          "description": "Yeni kod parçaları, notlar ve klasörler oluşturun."
+        },
+        "edit": {
+          "title": "Kod parçalarını düzenle",
+          "description": "Mevcut kod parçalarının ve klasörlerin adını değiştirin veya düzenleyin."
+        },
+        "delete": {
+          "title": "Kod parçalarını sil",
+          "description": "Kod parçalarını ve klasörleri silin."
+        },
+        "share": {
+          "title": "Kod parçalarını paylaş",
+          "description": "Kod parçalarını ve klasörleri diğer kullanıcılarla veya rollerle paylaşın."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Klasörleri varsayılan olarak daralt",
+          "description": "Kod Parçaları panelini açtığınızda her kod parçası klasörünü daraltılmış olarak başlatın."
+        },
+        "showCommands": {
+          "label": "Komutları göster",
+          "description": "Her kod parçasının adının altında komutunun ilk satırını gösterin."
+        },
+        "alwaysShowActions": {
+          "label": "Butonları her zaman göster",
+          "description": "Her kod parçasının altındaki çalıştır, kopyala ve düzenle butonlarını görünür tutun. Sadece üzerine gelindiğinde göstermek için kapatın."
+        },
+        "confirmExecution": {
+          "label": "Çalıştırmadan önce onayla",
+          "description": "Bir komut kod parçası terminalde çalışmadan önce soru sor."
+        },
+        "fillSudoPassword": {
+          "label": "sudo şifresini doldur",
+          "description": "Bir komut parçacığı terminal olmadan bir sunucuda çalıştırıldığında, sudo istemini sunucunun sudo şifresiyle veya sudo şifresi ayarlanmamışsa SSH şifresiyle yanıtla."
+        },
+        "companionAutoOpen": {
+          "label": "Terminal ile kod parçacıkları panelini aç",
+          "description": "Kod parçacıkları içeren bir sunucuda terminal açıldığında kod parçacıkları panelini göster."
+        },
+        "companionSide": {
+          "label": "Kod parçacıkları paneli konumu",
+          "description": "Panelin terminalin yanında nerede yer alacağı.",
+          "right": "Sağ",
+          "left": "Sol",
+          "bottom": "Alt"
+        },
+        "companionSize": {
+          "label": "Kod parçacıkları paneli boyutu",
+          "description": "Genişlik veya altta yükseklik (piksel cinsinden)."
+        },
+        "companionEdgeButton": {
+          "label": "Kod parçacıkları paneli kenar düğmesi",
+          "description": "Paneli açmak için terminal kenarında küçük bir düğme göster."
+        }
+      },
+      "cancel": "İptal",
+      "loading": "Yükleniyor...",
+      "searchPlaceholder": "Kod parçalarını ara",
+      "newFolder": "Yeni klasör",
+      "newSnippet": "Yeni kod parçası",
+      "noFolder": "Klasör yok",
+      "noSnippetsInFolder": "Bu klasörde kod parçası yok",
+      "noTerminalTabsOpen": "Açık terminal sekmesi yok",
+      "run": "Çalıştır",
+      "pasteToTerminal": "Terminale yapıştır",
+      "copySuccess": "Panoya kopyalandı",
+      "importFailed": "Kod parçaları içe aktarılamadı",
+      "nameLabel": "Ad",
+      "namePlaceholder": "Kod parçası adı",
+      "descriptionLabel": "Açıklama",
+      "descriptionPlaceholder": "İsteğe bağlı açıklama",
+      "folderLabel": "Klasör",
+      "typeLabel": "Tür",
+      "typeCommand": "Komut",
+      "typeNote": "Not",
+      "commandLabel": "Komut",
+      "commandPlaceholder": "Çalıştırılacak komut, örn. systemctl status $HOST",
+      "noteLabel": "Not",
+      "notePlaceholder": "Terminale yapıştırılacak metin",
+      "createSnippetTitle": "Kod parçası oluştur",
+      "createSnippetButton": "Kod parçası oluştur",
+      "createSuccess": "Kod parçası oluşturuldu",
+      "createFailed": "Kod parçası oluşturulamadı",
+      "editSnippetTitle": "Kod parçasını düzenle",
+      "saveSnippetButton": "Kod parçasını kaydet",
+      "updateSuccess": "Kod parçası güncellendi",
+      "updateFailed": "Kod parçası güncellenemedi",
+      "deleteFailed": "Kod parçası silinemedi",
+      "createFolderTitle": "Klasör oluştur",
+      "createFolderButton": "Klasör oluştur",
+      "folderCreateSuccess": "Klasör oluşturuldu",
+      "folderCreateFailed": "Klasör oluşturulamadı",
+      "editFolderTitle": "Klasörü düzenle",
+      "saveFolderButton": "Klasörü kaydet",
+      "folderEditSuccess": "Klasör güncellendi",
+      "folderEditFailed": "Klasör güncellenemedi",
+      "folderNameLabel": "Klasör adı",
+      "folderNamePlaceholder": "Klasör adı",
+      "folderIconLabel": "Simge",
+      "folderDeleteSuccess": "Klasör silindi",
+      "folderDeleteFailed": "Klasör silinemedi",
+      "confirmRunMessage": "\"{{name}}\" çalıştırılsın mı?",
+      "confirmRunButton": "Çalıştır",
+      "runSuccess_one": "\"{{name}}\" komutu {{count}} uç birimde çalıştırıldı",
+      "runSuccess_other": "\"{{name}}\" komutu {{count}} uç birimde çalıştırıldı",
+      "pasteSuccess_one": "\"{{name}}\" komutu {{count}} uç birime yapıştırıldı",
+      "pasteSuccess_other": "\"{{name}}\" komutu {{count}} uç birime yapıştırıldı",
+      "admin": {
+        "tabTitle": "Komut Parçaları",
+        "count_one": "{{count}} kod parçacığı",
+        "count_other": "{{count}} kod parçacığı",
+        "add": "Komut Parçası Ekle",
+        "namePlaceholder": "Komut parçası adı",
+        "contentPlaceholder": "Komut içeriği",
+        "folderPlaceholder": "Klasör (isteğe bağlı)",
+        "empty": "Bu kullanıcının komut parçası yok",
+        "deleteConfirm": "{{username}} kullanıcısına ait \"{{name}}\" komut parçası silinsin mi?",
+        "deleted": "Komut parçası silindi",
+        "deleteFailed": "Komut parçası silinemedi",
+        "requiredFields": "Komut parçası adı ve içeriği gereklidir",
+        "saved": "Komut parçası kaydedildi",
+        "saveFailed": "Komut parçası kaydedilemedi",
+        "saving": "Kaydediliyor...",
+        "save": "Kaydet"
+      },
+      "settingsTitle": "Komut parçası ayarları",
+      "settingsDisplayTitle": "Görünüm",
+      "settingsBehaviorTitle": "Davranış",
+      "typeCommandHint": "Aktif uçbirimde çalıştırılır.",
+      "typeNoteHint": "Çalıştırmadan aktif uçbirime yapıştırılır.",
+      "variablesHint": "Değişkenler: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etiket}, kaydedilmiş bir gizli değer için {{secret}}",
+      "sharedBadge": "Paylaşılan",
+      "copyToClipboard": "Panoya kopyala",
+      "copyFailed": "Panoya kopyalanamadı",
+      "moreOptions": "Daha fazla seçenek",
+      "moreActions": "Daha fazla işlem",
+      "moveToFolder": "Klasöre taşı",
+      "deleteSnippet": "Komut parçasını sil",
+      "deleteSnippetConfirm": "\"{{name}}\" komut parçası silinsin mi?",
+      "deleteSuccess": "Komut parçası silindi",
+      "delete": "Sil",
+      "folderActions": "Klasör işlemleri",
+      "addSnippetHere": "Buraya yeni komut parçası",
+      "deleteFolder": "Klasörü sil",
+      "deleteFolderConfirm": "\"{{name}}\" klasörü silinsin mi? İçindeki komut parçaları klasörden çıkar.",
+      "createFolderDescription": "İlgili komut parçalarını gruplandırın.",
+      "editFolderDescription": "Bu klasörün adını, rengini veya simgesini değiştirin.",
+      "folderColorLabel": "Renk",
+      "loadFailed": "Komut parçaları yüklenemedi",
+      "importSkipExisting": "İçe aktar (var olanları atla)",
+      "importOverwrite": "İçe aktar (var olanların üzerine yaz)",
+      "importInvalidFile": "Bu dosya geçerli bir komut parçası dışa aktarımı değil",
+      "importSuccess": "{{imported}} içe aktarıldı, {{updated}} güncellendi, {{skipped}} atlandı",
+      "exportSnippets": "Komut parçalarını dışa aktar",
+      "exportSuccess": "Komut parçaları dışa aktarıldı",
+      "exportFailed": "Komut parçaları dışa aktarılamadı",
+      "expandAll": "Tüm klasörleri genişlet",
+      "collapseAll": "Tüm klasörleri daralt",
+      "docsLink": "Dokümantasyon",
+      "noSearchResults": "Aramanızla eşleşen komut parçası yok",
+      "emptyTitle": "Henüz komut parçası yok",
+      "emptyDescription": "Sık çalıştırdığınız komutları kaydedin, ardından tek tıkla bir terminalde çalıştırın.",
+      "shareSnippet": "Kısa komutu paylaş",
+      "shareFolder": "Klasörü paylaş",
+      "shareExpiry": "Son kullanma tarihi",
+      "shareExpiryOptions": {
+        "h0": "Asla",
+        "h1": "1 saat içinde",
+        "h24": "1 gün içinde",
+        "h168": "7 gün içinde",
+        "h720": "30 gün içinde"
+      },
+      "shareButton": "Paylaş",
+      "shareSuccess": "{{count}} kişiyle paylaşıldı",
+      "shareFailed": "Paylaşım başarısız oldu",
+      "shareLoadFailed": "Paylaşım ayrıntıları yüklenemedi",
+      "currentAccess": "Mevcut erişim",
+      "notSharedYet": "Henüz kimseyle paylaşılmadı",
+      "revokeAccess": "İptal et",
+      "revokeSuccess": "Erişim iptal edildi",
+      "revokeFailed": "Erişim iptali başarısız oldu",
+      "close": "Kapat",
+      "targetHostsLabel": "Hedef sunucular",
+      "targetHostsHint": "Bu komutu açık bir terminal olmadan doğrudan çalıştırmak için sunucuları seçin. Aktif terminalde çalıştırmak için boş bırakın.",
+      "clearTargetHosts": "Temizle",
+      "noHostsAvailable": "Kullanılabilir sunucu yok",
+      "searchHosts": "Sunucuları ara",
+      "runOnTargets": "Hedef sunucularda çalıştır",
+      "executionResultTitle": "\"{{name}}\" için sonuçlar",
+      "executionResultDescription": "Her hedef sunucudan gelen çıktı.",
+      "executionSuccess": "Başarılı",
+      "executionFailed": "Başarısız",
+      "directRunSuccess_one": "\"{{name}}\" komutu {{count}} sunucuda çalıştırıldı",
+      "directRunSuccess_other": "\"{{name}}\" komutu {{count}} sunucuda çalıştırıldı",
+      "directRunPartialFail": "\"{{name}}\" bazı sunucularda başarısız oldu",
+      "reorderFailed": "Kısa komutların sıralanması başarısız oldu",
+      "dropToRemoveFromFolder": "Klasörden çıkarmak için buraya bırakın",
+      "shareSnippetTitle": "\"{{name}}\" paylaş",
+      "shareFolderTitle": "\"{{name}}\" klasörünü paylaş",
+      "shareWith": "Şununla paylaş",
+      "usersTab": "Kullanıcılar",
+      "rolesTab": "Roller",
+      "shareSearchPlaceholder": "Kullanıcıları veya rolleri ara",
+      "shareNoMatches": "Eşleşme yok",
+      "shareWithCount": "{{count}} kişiyle paylaş",
+      "shareFolderHint": "Bu klasördeki tüm kısa komutları paylaşır. Daha sonra eklenen kısa komutlar otomatik olarak paylaşılmaz.",
+      "shareFolderSummary_one": "Bu klasörde {{count}} kod parçacığı paylaşıldı",
+      "shareFolderSummary_other": "Bu klasörde {{count}} kod parçacığı paylaşıldı",
+      "grantedBy": "Tarafından verildi",
+      "expired": "Süresi doldu",
+      "variablesDialogTitle": "\"{{name}}\" çalıştır",
+      "variablesDialogDescription": "Çalıştırmadan önce bu kısa komutun ihtiyaç duyduğu değerleri doldurun.",
+      "variablesPreviewLabel": "Önizleme",
+      "variablesConfirmButton": "Çalıştır",
+      "keybindings": {
+        "runSnippet": "Mevcut kısa komutu çalıştır",
+        "snippetLabel": "Kısa komut",
+        "selectSnippet": "Bir kısa komut seçin",
+        "snippetMissing": "kısa komut bulunamadı",
+        "snippetRequired": "Bir kısa komut seçin"
+      },
+      "paletteHintRun": "Aktif terminal sekmesinde çalıştır",
+      "host": {
+        "startupTitle": "Başlangıç Kısa Komutu",
+        "quickActionsTitle": "Hızlı İşlemler",
+        "quickActionsDescription": "Hızlı işlemler, tek tıkla komut çalıştırma için Sunucu Metrikleri araç çubuğunda düğmeler olarak görünür.",
+        "noQuickActions": "Henüz hızlı işlem yok.",
+        "buttonLabel": "Düğme etiketi",
+        "selectSnippet": "Kod parçası seç...",
+        "addQuickAction": "Eylem Ekle",
+        "tabTitle": "Kod Parçaları",
+        "startupDescription": "Bu ana bilgisayara her bağlanıldığında terminalde çalışır. $HOST gibi değişkenler doldurulur; girdi isteyen bir kod parçası atlanır.",
+        "none": "Yok",
+        "removeQuickAction": "Hızlı eylemi kaldır",
+        "settings": {
+          "showPanel": {
+            "label": "Terminalin yanında panel",
+            "description": "Bu sunucunun SSH terminali yanında kod parçacıkları paneli sun."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "{{name}} çalıştırılıyor...",
+        "succeeded": "{{name}} başarıyla tamamlandı",
+        "failed": "{{name}} başarısız oldu",
+        "error": "{{name}} çalıştırılamadı"
+      },
+      "paletteHintPaste": "Aktif terminal sekmesine yapıştır",
+      "targetTerminals": "Çalıştırılacak yer",
+      "targetTerminalsHint": "isteğe bağlı, aksi takdirde aktif sekme",
+      "selectAll": "Tümü",
+      "selectNone": "Yok",
+      "plugin": {
+        "name": "Kod Parçaları",
+        "description": "Sık çalıştırdığınız komutları kaydedin ve tek tıkla bir terminalde veya birçok sunucuda çalıştırın."
+      },
+      "revokeConfirm": "{{name}} için erişim kaldırılsın mı?",
+      "companion": {
+        "toggle": "Kod parçacıkları paneli",
+        "refresh": "Yenile"
+      },
+      "card": {
+        "title": "Kod Parçacıkları",
+        "runsOn": "{{hosts}} üzerinde çalışır"
+      },
+      "secrets": {
+        "title": "Gizli Değerler",
+        "description": "Bir değeri bir kez kaydedin ve herhangi bir kod parçasında {{example}} olarak kullanın. Şifreli olarak saklanır ve kod parçası çalıştırıldığında doldurulur. Değerler asla tekrar gösterilmez.",
+        "empty": "Henüz gizli değer yok.",
+        "add": "Gizli değer ekle",
+        "edit": "Gizli değeri düzenle",
+        "delete": "Sil",
+        "deleteConfirm": "{{name}} gizli değeri silinsin mi?",
+        "save": "Kaydet",
+        "cancel": "İptal",
+        "namePlaceholder": "Ad, örneğin API_KEY",
+        "nameInvalid": "Sadece harf, rakam ve _ kullanın ve rakamla başlamayın.",
+        "valuePlaceholder": "Değer",
+        "valueKeepPlaceholder": "Yeni değer (mevcut olanı korumak için boş bırakın)",
+        "descriptionPlaceholder": "Açıklama (isteğe bağlı)",
+        "saveFailed": "Gizli değer kaydedilemedi",
+        "deleteFailed": "Gizli değer silinemedi",
+        "missing": "Bu kod parçası, henüz kaydetmediğiniz gizli değerleri kullanıyor: {{names}}",
+        "loadFailed": "Bu kod parçasının kullandığı gizli değerler yüklenemedi",
+        "usesSecrets": "Kaydedilmiş gizli değerler kullanıyor"
+      },
+      "operations": {
+        "list": {
+          "title": "Parçacıkları listele"
+        },
+        "run": {
+          "title": "Bir parçacık çalıştır",
+          "description": "Parçacıklarınızdan birini ana makinede çalıştırır. İçindeki gizli bilgiler doldurulur ve geçmişte asla gösterilmez."
+        },
+        "snippet": "Parçacık"
+      },
+      "widget": {
+        "loading": "Yükleniyor...",
+        "empty": "Henüz parçacık yok",
+        "copy": "Kopyala",
+        "copied": "Kopyalandı",
+        "maxItems": "Gösterilecek parçacıklar"
+      }
     }
   }
 }

@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "कंटेनर"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "स्निपेट्स"
+      },
+      "permissions": {
+        "view": {
+          "title": "स्निपेट्स देखें",
+          "description": "अपने स्निपेट्स, नोट्स और साझा किए गए स्निपेट्स देखें।"
+        },
+        "create": {
+          "title": "स्निपेट्स बनाएं",
+          "description": "नए स्निपेट्स, नोट्स और फ़ोल्डर बनाएं।"
+        },
+        "edit": {
+          "title": "स्निपेट्स संपादित करें",
+          "description": "मौजूदा स्निपेट्स और फ़ोल्डर का नाम बदलें या उन्हें बदलें।"
+        },
+        "delete": {
+          "title": "स्निपेट्स हटाएं",
+          "description": "स्निपेट्स और फ़ोल्डर हटाएं।"
+        },
+        "share": {
+          "title": "स्निपेट्स साझा करें",
+          "description": "अन्य उपयोगकर्ताओं या भूमिकाओं के साथ स्निपेट्स और फ़ोल्डर साझा करें।"
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "डिफ़ॉल्ट रूप से फ़ोल्डर संक्षिप्त करें",
+          "description": "जब आप स्निपेट्स पैनल खोलते हैं, तो प्रत्येक स्निपेट फ़ोल्डर को संक्षिप्त स्थिति में शुरू करें।"
+        },
+        "showCommands": {
+          "label": "कमांड दिखाएं",
+          "description": "प्रत्येक स्निपेट के नाम के नीचे उसकी कमांड की पहली पंक्ति दिखाएं।"
+        },
+        "alwaysShowActions": {
+          "label": "बटन हमेशा दिखाएं",
+          "description": "प्रत्येक स्निपेट के नीचे चलाएं, कॉपी और संपादित करें बटन दिखाई देने वाले रखें। उन्हें केवल होवर करने पर दिखाने के लिए बंद करें।"
+        },
+        "confirmExecution": {
+          "label": "चलाने से पहले पुष्टि करें",
+          "description": "कमांड स्निपेट टर्मिनल में चलने से पहले पूछें।"
+        },
+        "fillSudoPassword": {
+          "label": "sudo पासवर्ड भरें",
+          "description": "जब कोई स्निपेट किसी ऐसे होस्ट पर चलाया जाता है जिसका टर्मिनल नहीं है, तो होस्ट के sudo पासवर्ड से उसकी sudo प्रॉम्प्ट का उत्तर दें, या यदि कोई sudo पासवर्ड सेट नहीं है तो SSH पासवर्ड का उपयोग करें।"
+        },
+        "companionAutoOpen": {
+          "label": "टर्मिनल के साथ स्निपेट्स पैनल खोलें",
+          "description": "जब किसी ऐसे होस्ट पर टर्मिनल खुले जिसमें यह उपलब्ध हो, तो स्निपेट्स पैनल दिखाएं।"
+        },
+        "companionSide": {
+          "label": "स्निपेट्स पैनल की स्थिति",
+          "description": "पैनल टर्मिनल के बगल में कहाँ दिखेगा।",
+          "right": "दायाँ",
+          "left": "बायाँ",
+          "bottom": "नीचे"
+        },
+        "companionSize": {
+          "label": "स्निपेट्स पैनल का आकार",
+          "description": "चौड़ाई, या नीचे की स्थिति में ऊँचाई, पिक्सेल में।"
+        },
+        "companionEdgeButton": {
+          "label": "स्निपेट्स पैनल का किनारा बटन",
+          "description": "पैनल खोलने के लिए टर्मिनल के किनारे पर एक छोटा बटन दिखाएं।"
+        }
+      },
+      "cancel": "रद्द करें",
+      "loading": "लोड हो रहा है...",
+      "searchPlaceholder": "स्निपेट्स खोजें",
+      "newFolder": "नया फ़ोल्डर",
+      "newSnippet": "नया स्निपेट",
+      "noFolder": "कोई फ़ोल्डर नहीं",
+      "noSnippetsInFolder": "इस फ़ोल्डर में कोई स्निपेट नहीं है",
+      "noTerminalTabsOpen": "कोई टर्मिनल टैब खुला नहीं है",
+      "run": "चलाएं",
+      "pasteToTerminal": "टर्मिनल में पेस्ट करें",
+      "copySuccess": "क्लिपबोर्ड पर कॉपी किया गया",
+      "importFailed": "स्निपेट्स आयात करने में विफल",
+      "nameLabel": "नाम",
+      "namePlaceholder": "स्निपेट का नाम",
+      "descriptionLabel": "विवरण",
+      "descriptionPlaceholder": "वैकल्पिक विवरण",
+      "folderLabel": "फ़ोल्डर",
+      "typeLabel": "प्रकार",
+      "typeCommand": "कमांड",
+      "typeNote": "नोट",
+      "commandLabel": "कमांड",
+      "commandPlaceholder": "चलाने के लिए कमांड, जैसे systemctl status $HOST",
+      "noteLabel": "नोट",
+      "notePlaceholder": "टर्मिनल में पेस्ट करने के लिए पाठ",
+      "createSnippetTitle": "स्निपेट बनाएं",
+      "createSnippetButton": "स्निपेट बनाएं",
+      "createSuccess": "स्निपेट बनाया गया",
+      "createFailed": "स्निपेट बनाने में विफल",
+      "editSnippetTitle": "स्निपेट संपादित करें",
+      "saveSnippetButton": "स्निपेट सहेजें",
+      "updateSuccess": "स्निपेट अपडेट किया गया",
+      "updateFailed": "स्निपेट अपडेट करने में विफल",
+      "deleteFailed": "स्निपेट हटाने में विफल",
+      "createFolderTitle": "फ़ोल्डर बनाएं",
+      "createFolderButton": "फ़ोल्डर बनाएं",
+      "folderCreateSuccess": "फ़ोल्डर बनाया गया",
+      "folderCreateFailed": "फ़ोल्डर बनाने में विफल",
+      "editFolderTitle": "फ़ोल्डर संपादित करें",
+      "saveFolderButton": "फ़ोल्डर सहेजें",
+      "folderEditSuccess": "फ़ोल्डर अपडेट किया गया",
+      "folderEditFailed": "फ़ोल्डर अपडेट करने में विफल",
+      "folderNameLabel": "फ़ोल्डर का नाम",
+      "folderNamePlaceholder": "फ़ोल्डर का नाम",
+      "folderIconLabel": "आइकन",
+      "folderDeleteSuccess": "फ़ोल्डर हटाया गया",
+      "folderDeleteFailed": "फ़ोल्डर हटाने में विफल",
+      "confirmRunMessage": "\"{{name}}\" चलाएं?",
+      "confirmRunButton": "चलाएं",
+      "runSuccess_one": "\"{{name}}\" को {{count}} टर्मिनल पर चलाया गया",
+      "runSuccess_other": "\"{{name}}\" को {{count}} टर्मिनलों पर चलाया गया",
+      "pasteSuccess_one": "\"{{name}}\" को {{count}} टर्मिनल में पेस्ट किया गया",
+      "pasteSuccess_other": "\"{{name}}\" को {{count}} टर्मिनलों में पेस्ट किया गया",
+      "admin": {
+        "tabTitle": "स्निपेट्स",
+        "count_one": "{{count}} स्निपेट",
+        "count_other": "{{count}} स्निपेट",
+        "add": "स्निपेट जोड़ें",
+        "namePlaceholder": "स्निपेट का नाम",
+        "contentPlaceholder": "कमांड सामग्री",
+        "folderPlaceholder": "फ़ोल्डर (वैकल्पिक)",
+        "empty": "इस उपयोगकर्ता के पास कोई स्निपेट नहीं है",
+        "deleteConfirm": "{{username}} के स्निपेट \"{{name}}\" को हटाएं?",
+        "deleted": "स्निपेट हटाया गया",
+        "deleteFailed": "स्निपेट हटाने में विफल",
+        "requiredFields": "स्निपेट का नाम और सामग्री आवश्यक है",
+        "saved": "स्निपेट सहेजा गया",
+        "saveFailed": "स्निपेट सहेजने में विफल",
+        "saving": "सहेजा जा रहा है...",
+        "save": "सहेजें"
+      },
+      "settingsTitle": "स्निपेट सेटिंग्स",
+      "settingsDisplayTitle": "प्रदर्शन",
+      "settingsBehaviorTitle": "व्यवहार",
+      "typeCommandHint": "सक्रिय टर्मिनल में चलता है।",
+      "typeNoteHint": "बिना चलाए सक्रिय टर्मिनल में पेस्ट करता है।",
+      "variablesHint": "चर: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, सहेजे गए गुप्तकलम के लिए {{secret}}",
+      "sharedBadge": "साझा",
+      "copyToClipboard": "क्लिपबोर्ड पर कॉपी करें",
+      "copyFailed": "क्लिपबोर्ड पर कॉपी करने में विफल",
+      "moreOptions": "अधिक विकल्प",
+      "moreActions": "अधिक क्रियाएं",
+      "moveToFolder": "फ़ोल्डर में ले जाएं",
+      "deleteSnippet": "स्निपेट हटाएं",
+      "deleteSnippetConfirm": "स्निपेट \"{{name}}\" हटाएं?",
+      "deleteSuccess": "स्निपेट हटाया गया",
+      "delete": "हटाएं",
+      "folderActions": "फ़ोल्डर क्रियाएं",
+      "addSnippetHere": "यहाँ नया स्निपेट",
+      "deleteFolder": "फ़ोल्डर हटाएं",
+      "deleteFolderConfirm": "फ़ोल्डर \"{{name}}\" हटाएं? इसके स्निपेट फ़ोल्डर से बाहर चले जाएंगे।",
+      "createFolderDescription": "संबंधित स्निपेट्स को एक साथ समूहित करें।",
+      "editFolderDescription": "इस फ़ोल्डर का नाम, रंग या आइकन बदलें।",
+      "folderColorLabel": "रंग",
+      "loadFailed": "स्निपेट्स लोड करने में विफल",
+      "importSkipExisting": "आयात करें (मौजूदा को छोड़ें)",
+      "importOverwrite": "आयात करें (मौजूदा को अधिलेखित करें)",
+      "importInvalidFile": "यह फ़ाइल मान्य स्निपेट निर्यात नहीं है",
+      "importSuccess": "{{imported}} आयातित, {{updated}} अपडेट किए गए, {{skipped}} छोड़े गए",
+      "exportSnippets": "स्निपेट्स निर्यात करें",
+      "exportSuccess": "स्निपेट्स निर्यात किए गए",
+      "exportFailed": "स्निपेट्स निर्यात करने में विफल",
+      "expandAll": "सभी फ़ोल्डर विस्तारित करें",
+      "collapseAll": "सभी फ़ोल्डर संक्षिप्त करें",
+      "docsLink": "प्रलेखन",
+      "noSearchResults": "आपकी खोज से मेल खाने वाला कोई स्निपेट नहीं",
+      "emptyTitle": "अभी तक कोई स्निपेट नहीं",
+      "emptyDescription": "Save commands you run often, then run them in a terminal with one click.",
+      "shareSnippet": "Share snippet",
+      "shareFolder": "Share folder",
+      "shareExpiry": "Expires",
+      "shareExpiryOptions": {
+        "h0": "Never",
+        "h1": "In 1 hour",
+        "h24": "In 1 day",
+        "h168": "In 7 days",
+        "h720": "In 30 days"
+      },
+      "shareButton": "Share",
+      "shareSuccess": "Shared with {{count}}",
+      "shareFailed": "Failed to share",
+      "shareLoadFailed": "Failed to load sharing details",
+      "currentAccess": "Current access",
+      "notSharedYet": "Not shared with anyone yet",
+      "revokeAccess": "Revoke",
+      "revokeSuccess": "Access revoked",
+      "revokeFailed": "Failed to revoke access",
+      "close": "Close",
+      "targetHostsLabel": "Target hosts",
+      "targetHostsHint": "Pick hosts to run this command on directly, without a terminal open. Leave empty to run it in the active terminal.",
+      "clearTargetHosts": "Clear",
+      "noHostsAvailable": "No hosts available",
+      "searchHosts": "Search hosts",
+      "runOnTargets": "Run on target hosts",
+      "executionResultTitle": "Results for \"{{name}}\"",
+      "executionResultDescription": "Output from each target host.",
+      "executionSuccess": "Success",
+      "executionFailed": "Failed",
+      "directRunSuccess_one": "\"{{name}}\" को {{count}} होस्ट पर चलाया गया",
+      "directRunSuccess_other": "\"{{name}}\" को {{count}} होस्ट पर चलाया गया",
+      "directRunPartialFail": "\"{{name}}\" failed on some hosts",
+      "reorderFailed": "Failed to reorder snippets",
+      "dropToRemoveFromFolder": "Drop here to move out of the folder",
+      "shareSnippetTitle": "Share \"{{name}}\"",
+      "shareFolderTitle": "Share folder \"{{name}}\"",
+      "shareWith": "Share with",
+      "usersTab": "Users",
+      "rolesTab": "Roles",
+      "shareSearchPlaceholder": "Search users or roles",
+      "shareNoMatches": "No matches",
+      "shareWithCount": "Share with {{count}}",
+      "shareFolderHint": "Shares every snippet in this folder. Snippets added later are not shared automatically.",
+      "shareFolderSummary_one": "इस फ़ोल्डर में {{count}} स्निपेट साझा किया गया",
+      "shareFolderSummary_other": "इस फ़ोल्डर में {{count}} स्निपेट साझा किए गए",
+      "grantedBy": "Granted by",
+      "expired": "Expired",
+      "variablesDialogTitle": "Run \"{{name}}\"",
+      "variablesDialogDescription": "Fill in the values this snippet needs before running it.",
+      "variablesPreviewLabel": "Preview",
+      "variablesConfirmButton": "Run",
+      "keybindings": {
+        "runSnippet": "Run existing snippet",
+        "snippetLabel": "Snippet",
+        "selectSnippet": "Select a snippet",
+        "snippetMissing": "snippet not found",
+        "snippetRequired": "Select a snippet"
+      },
+      "paletteHintRun": "Run in the active terminal tab",
+      "host": {
+        "startupTitle": "Startup Snippet",
+        "quickActionsTitle": "Quick Actions",
+        "quickActionsDescription": "Quick actions appear as buttons in the Host Metrics toolbar for one-click command execution.",
+        "noQuickActions": "No quick actions yet.",
+        "buttonLabel": "Button label",
+        "selectSnippet": "स्निपेट चुनें...",
+        "addQuickAction": "एक्शन जोड़ें",
+        "tabTitle": "स्निपेट",
+        "startupDescription": "हर बार जब यह होस्ट से कनेक्ट होता है, तो टर्मिनल में चलाया जाता है। $HOST जैसे चर भरे जाते हैं; इनपुट मांगने वाला स्निपेट छोड़ दिया जाता है।",
+        "none": "कोई नहीं",
+        "removeQuickAction": "क्विक एक्शन हटाएं",
+        "settings": {
+          "showPanel": {
+            "label": "टर्मिनल के बगल में पैनल",
+            "description": "इस होस्ट के SSH टर्मिनल के बगल में स्निपेट्स पैनल दिखाएं।"
+          }
+        }
+      },
+      "quickActions": {
+        "running": "{{name}} निष्पादित हो रहा है...",
+        "succeeded": "{{name}} सफलतापूर्वक पूरा हुआ",
+        "failed": "{{name}} विफल रहा",
+        "error": "{{name}} निष्पादित करने में विफल"
+      },
+      "paletteHintPaste": "सक्रिय टर्मिनल टैब में पेस्ट करें",
+      "targetTerminals": "इसमें चलाएं",
+      "targetTerminalsHint": "वैकल्पिक, अन्यथा सक्रिय टैब",
+      "selectAll": "सभी",
+      "selectNone": "कोई नहीं",
+      "plugin": {
+        "name": "स्निपेट",
+        "description": "वे कमांड सेव करें जिन्हें आप अक्सर चलाते हैं, और उन्हें एक क्लिक में टर्मिनल में या कई होस्ट पर चलाएं।"
+      },
+      "revokeConfirm": "{{name}} के लिए एक्सेस हटाएं?",
+      "companion": {
+        "toggle": "स्निपेट्स पैनल",
+        "refresh": "रिफ्रेश करें"
+      },
+      "card": {
+        "title": "स्निपेट्स",
+        "runsOn": "{{hosts}} पर चलाता है"
+      },
+      "secrets": {
+        "title": "गुप्तकलम",
+        "description": "एक बार मान सहेजें और किसी भी स्निपेट में {{example}} के रूप में उपयोग करें। इसे एन्क्रिप्टेड रूप से संग्रहीत किया जाता है और जब स्निपेट चलता है तो भरा जाता है। मान कभी फिर से नहीं दिखाए जाते।",
+        "empty": "अभी तक कोई गुप्तकलम नहीं।",
+        "add": "गुप्तकलम जोड़ें",
+        "edit": "गुप्तकलम संपादित करें",
+        "delete": "हटाएं",
+        "deleteConfirm": "क्या गुप्तकलम {{name}} हटाना है?",
+        "save": "सहेजें",
+        "cancel": "रद्द करें",
+        "namePlaceholder": "नाम, उदाहरण के लिए API_KEY",
+        "nameInvalid": "केवल अक्षर, संख्या और _ का उपयोग करें, और संख्या से शुरू न करें।",
+        "valuePlaceholder": "मान",
+        "valueKeepPlaceholder": "नया मान (वर्तमान मान रखने के लिए खाली छोड़ें)",
+        "descriptionPlaceholder": "विवरण (वैकल्पिक)",
+        "saveFailed": "गुप्तकलम सहेजा नहीं जा सका",
+        "deleteFailed": "गुप्तकलम हटाया नहीं जा सका",
+        "missing": "यह स्निपेट उन गुप्तकलम का उपयोग करता है जिन्हें आपने नहीं सहेजा है: {{names}}",
+        "loadFailed": "इस स्निपेट द्वारा उपयोग किए जाने वाले गुप्तकलम लोड नहीं किए जा सके",
+        "usesSecrets": "सहेजे गए गुप्तकलम का उपयोग करता है"
+      },
+      "operations": {
+        "list": {
+          "title": "स्निपेट सूची"
+        },
+        "run": {
+          "title": "एक स्निपेट चलाएं",
+          "description": "होस्ट पर आपके स्निपेट में से एक चलाता है। इसमें मौजूद सीक्रेट्स भर दिए जाते हैं और इतिहास में कभी नहीं दिखाए जाते।"
+        },
+        "snippet": "स्निपेट"
+      },
+      "widget": {
+        "loading": "लोड हो रहा है...",
+        "empty": "अभी तक कोई स्निपेट नहीं",
+        "copy": "कॉपी करें",
+        "copied": "कॉपी किया गया",
+        "maxItems": "दिखाने के लिए स्निपेट"
+      }
     }
   }
 }

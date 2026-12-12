@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "Containers"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Fragmenten"
+      },
+      "permissions": {
+        "view": {
+          "title": "Fragmenten bekijken",
+          "description": "Bekijk je eigen fragmenten, notities en gedeelde fragmenten."
+        },
+        "create": {
+          "title": "Fragmenten maken",
+          "description": "Maak nieuwe fragmenten, notities en mappen."
+        },
+        "edit": {
+          "title": "Fragmenten bewerken",
+          "description": "Hernoem of wijzig bestaande fragmenten en mappen."
+        },
+        "delete": {
+          "title": "Fragmenten verwijderen",
+          "description": "Verwijder fragmenten en mappen."
+        },
+        "share": {
+          "title": "Fragmenten delen",
+          "description": "Deel fragmenten en mappen met andere gebruikers of rollen."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Mappen standaard inklappen",
+          "description": "Begin met ingeklapt voor elke fragmentenmap wanneer je het Fragmentenpaneel opent."
+        },
+        "showCommands": {
+          "label": "Opdrachten tonen",
+          "description": "Toon de eerste regel van de opdracht van elk fragment onder de naam."
+        },
+        "alwaysShowActions": {
+          "label": "Knoppen altijd tonen",
+          "description": "Houd de knoppen voor uitvoeren, kopiëren en bewerken onder elk fragment zichtbaar. Zet uit om ze alleen bij hover te tonen."
+        },
+        "confirmExecution": {
+          "label": "Bevestigen voor uitvoeren",
+          "description": "Vraag om bevestiging voordat een opdrachtfragment in een terminal wordt uitgevoerd."
+        },
+        "fillSudoPassword": {
+          "label": "Sudo-wachtwoord invullen",
+          "description": "Wanneer een snippet wordt uitgevoerd op een host zonder terminal, wordt de sudo-prompt beantwoord met het sudo-wachtwoord van de host, of met het SSH-wachtwoord als er geen sudo-wachtwoord is ingesteld."
+        },
+        "companionAutoOpen": {
+          "label": "Open het snippetspaneel met een terminal",
+          "description": "Toon het snippetspaneel wanneer een terminal opent op een host die dit ondersteunt."
+        },
+        "companionSide": {
+          "label": "Positie van het snippetspaneel",
+          "description": "Waar het paneel naast de terminal staat.",
+          "right": "Rechts",
+          "left": "Links",
+          "bottom": "Onder"
+        },
+        "companionSize": {
+          "label": "Grootte van het snippetspaneel",
+          "description": "Breedte, of hoogte onderaan, in pixels."
+        },
+        "companionEdgeButton": {
+          "label": "Knop aan de rand voor het snippetspaneel",
+          "description": "Toon een kleine knop aan de rand van de terminal om het paneel te openen."
+        }
+      },
+      "cancel": "Annuleren",
+      "loading": "Laden...",
+      "searchPlaceholder": "Fragmenten zoeken",
+      "newFolder": "Nieuwe map",
+      "newSnippet": "Nieuw fragment",
+      "noFolder": "Geen map",
+      "noSnippetsInFolder": "Geen fragmenten in deze map",
+      "noTerminalTabsOpen": "Geen terminaltabblad geopend",
+      "run": "Uitvoeren",
+      "pasteToTerminal": "Plakken in terminal",
+      "copySuccess": "Gekopieerd naar klembord",
+      "importFailed": "Importeren van fragmenten mislukt",
+      "nameLabel": "Naam",
+      "namePlaceholder": "Naam van fragment",
+      "descriptionLabel": "Beschrijving",
+      "descriptionPlaceholder": "Optionele beschrijving",
+      "folderLabel": "Map",
+      "typeLabel": "Type",
+      "typeCommand": "Opdracht",
+      "typeNote": "Notitie",
+      "commandLabel": "Opdracht",
+      "commandPlaceholder": "Opdracht om uit te voeren, bijv. systemctl status $HOST",
+      "noteLabel": "Notitie",
+      "notePlaceholder": "Tekst om in de terminal te plakken",
+      "createSnippetTitle": "Fragment maken",
+      "createSnippetButton": "Fragment maken",
+      "createSuccess": "Fragment gemaakt",
+      "createFailed": "Maken van fragment mislukt",
+      "editSnippetTitle": "Fragment bewerken",
+      "saveSnippetButton": "Fragment opslaan",
+      "updateSuccess": "Fragment bijgewerkt",
+      "updateFailed": "Bijwerken van fragment mislukt",
+      "deleteFailed": "Verwijderen van fragment mislukt",
+      "createFolderTitle": "Map maken",
+      "createFolderButton": "Map maken",
+      "folderCreateSuccess": "Map gemaakt",
+      "folderCreateFailed": "Maken van map mislukt",
+      "editFolderTitle": "Map bewerken",
+      "saveFolderButton": "Map opslaan",
+      "folderEditSuccess": "Map bijgewerkt",
+      "folderEditFailed": "Bijwerken van map mislukt",
+      "folderNameLabel": "Mapnaam",
+      "folderNamePlaceholder": "Mapnaam",
+      "folderIconLabel": "Pictogram",
+      "folderDeleteSuccess": "Map verwijderd",
+      "folderDeleteFailed": "Verwijderen van map mislukt",
+      "confirmRunMessage": "\"{{name}}\" uitvoeren?",
+      "confirmRunButton": "Uitvoeren",
+      "runSuccess_one": "\"{{name}}\" uitgevoerd op {{count}} terminal",
+      "runSuccess_other": "\"{{name}}\" uitgevoerd op {{count}} terminals",
+      "pasteSuccess_one": "\"{{name}}\" geplakt in {{count}} terminal",
+      "pasteSuccess_other": "\"{{name}}\" geplakt in {{count}} terminals",
+      "admin": {
+        "tabTitle": "Codefragmenten",
+        "count_one": "{{count}} snippet",
+        "count_other": "{{count}} snippets",
+        "add": "Codefragment toevoegen",
+        "namePlaceholder": "Naam codefragment",
+        "contentPlaceholder": "Opdrachtinhoud",
+        "folderPlaceholder": "Map (optioneel)",
+        "empty": "Deze gebruiker heeft geen codefragmenten",
+        "deleteConfirm": "Codefragment \"{{name}}\" van {{username}} verwijderen?",
+        "deleted": "Codefragment verwijderd",
+        "deleteFailed": "Verwijderen van codefragment mislukt",
+        "requiredFields": "Naam en inhoud van het codefragment zijn verplicht",
+        "saved": "Codefragment opgeslagen",
+        "saveFailed": "Opslaan van codefragment mislukt",
+        "saving": "Opslaan...",
+        "save": "Opslaan"
+      },
+      "settingsTitle": "Instellingen codefragmenten",
+      "settingsDisplayTitle": "Weergave",
+      "settingsBehaviorTitle": "Gedrag",
+      "typeCommandHint": "Wordt uitgevoerd in de actieve terminal.",
+      "typeNoteHint": "Wordt geplakt in de actieve terminal zonder uit te voeren.",
+      "variablesHint": "Variabelen: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} voor een opgeslagen geheim",
+      "sharedBadge": "Gedeeld",
+      "copyToClipboard": "Kopiëren naar klembord",
+      "copyFailed": "Kopiëren naar klembord mislukt",
+      "moreOptions": "Meer opties",
+      "moreActions": "Meer acties",
+      "moveToFolder": "Verplaatsen naar map",
+      "deleteSnippet": "Codefragment verwijderen",
+      "deleteSnippetConfirm": "Codefragment \"{{name}}\" verwijderen?",
+      "deleteSuccess": "Codefragment verwijderd",
+      "delete": "Verwijderen",
+      "folderActions": "Mapacties",
+      "addSnippetHere": "Nieuw codefragment hier",
+      "deleteFolder": "Map verwijderen",
+      "deleteFolderConfirm": "Map \"{{name}}\" verwijderen? De codefragmenten worden uit de map gehaald.",
+      "createFolderDescription": "Groep gerelateerde codefragmenten samen.",
+      "editFolderDescription": "Wijzig de naam, kleur of het pictogram van deze map.",
+      "folderColorLabel": "Kleur",
+      "loadFailed": "Laden van codefragmenten mislukt",
+      "importSkipExisting": "Importeren (bestaande overslaan)",
+      "importOverwrite": "Importeren (bestaande overschrijven)",
+      "importInvalidFile": "Dit bestand is geen geldige export van codefragmenten",
+      "importSuccess": "{{imported}} geïmporteerd, {{updated}} bijgewerkt, {{skipped}} overgeslagen",
+      "exportSnippets": "Codefragmenten exporteren",
+      "exportSuccess": "Codefragmenten geëxporteerd",
+      "exportFailed": "Exporteren van codefragmenten mislukt",
+      "expandAll": "Alle mappen uitvouwen",
+      "collapseAll": "Alle mappen inklappen",
+      "docsLink": "Documentatie",
+      "noSearchResults": "Geen codefragmenten komen overeen met uw zoekopdracht",
+      "emptyTitle": "Nog geen codefragmenten",
+      "emptyDescription": "Sla commando's op die je vaak uitvoert en voer ze met één klik uit in een terminal.",
+      "shareSnippet": "Snippet delen",
+      "shareFolder": "Map delen",
+      "shareExpiry": "Verloopt",
+      "shareExpiryOptions": {
+        "h0": "Nooit",
+        "h1": "Over 1 uur",
+        "h24": "Over 1 dag",
+        "h168": "Over 7 dagen",
+        "h720": "Over 30 dagen"
+      },
+      "shareButton": "Delen",
+      "shareSuccess": "Gedeeld met {{count}}",
+      "shareFailed": "Delen mislukt",
+      "shareLoadFailed": "Details van delen kunnen niet worden geladen",
+      "currentAccess": "Huidige toegang",
+      "notSharedYet": "Nog niet met iemand gedeeld",
+      "revokeAccess": "Intrekken",
+      "revokeSuccess": "Toegang ingetrokken",
+      "revokeFailed": "Intrekken van toegang mislukt",
+      "close": "Sluiten",
+      "targetHostsLabel": "Doelhosts",
+      "targetHostsHint": "Kies hosts om dit commando direct op uit te voeren, zonder een geopende terminal. Laat leeg om het uit te voeren in de actieve terminal.",
+      "clearTargetHosts": "Wissen",
+      "noHostsAvailable": "Geen hosts beschikbaar",
+      "searchHosts": "Hosts zoeken",
+      "runOnTargets": "Uitvoeren op doelhosts",
+      "executionResultTitle": "Resultaten voor \"{{name}}\"",
+      "executionResultDescription": "Uitvoer van elke doelhost.",
+      "executionSuccess": "Geslaagd",
+      "executionFailed": "Mislukt",
+      "directRunSuccess_one": "\"{{name}}\" uitgevoerd op {{count}} host",
+      "directRunSuccess_other": "\"{{name}}\" uitgevoerd op {{count}} hosts",
+      "directRunPartialFail": "\"{{name}}\" mislukt op sommige hosts",
+      "reorderFailed": "Herschikken van snippets mislukt",
+      "dropToRemoveFromFolder": "Hier neerzetten om uit de map te verplaatsen",
+      "shareSnippetTitle": "\"{{name}}\" delen",
+      "shareFolderTitle": "Map \"{{name}}\" delen",
+      "shareWith": "Delen met",
+      "usersTab": "Gebruikers",
+      "rolesTab": "Rollen",
+      "shareSearchPlaceholder": "Gebruikers of rollen zoeken",
+      "shareNoMatches": "Geen resultaten",
+      "shareWithCount": "Delen met {{count}}",
+      "shareFolderHint": "Deelt elke snippet in deze map. Snippets die later worden toegevoegd, worden niet automatisch gedeeld.",
+      "shareFolderSummary_one": "{{count}} snippet gedeeld in deze map",
+      "shareFolderSummary_other": "{{count}} snippets gedeeld in deze map",
+      "grantedBy": "Verleend door",
+      "expired": "Verlopen",
+      "variablesDialogTitle": "\"{{name}}\" uitvoeren",
+      "variablesDialogDescription": "Vul de waarden in die deze snippet nodig heeft voordat je hem uitvoert.",
+      "variablesPreviewLabel": "Voorbeeld",
+      "variablesConfirmButton": "Uitvoeren",
+      "keybindings": {
+        "runSnippet": "Bestaande snippet uitvoeren",
+        "snippetLabel": "Snippet",
+        "selectSnippet": "Selecteer een snippet",
+        "snippetMissing": "snippet niet gevonden",
+        "snippetRequired": "Selecteer een snippet"
+      },
+      "paletteHintRun": "Uitvoeren in het actieve terminaltabblad",
+      "host": {
+        "startupTitle": "Opstartsnippet",
+        "quickActionsTitle": "Snelle acties",
+        "quickActionsDescription": "Snelle acties verschijnen als knoppen in de Host Metrics-werkbalk voor uitvoering van commando's met één klik.",
+        "noQuickActions": "Nog geen snelle acties.",
+        "buttonLabel": "Knoplabel",
+        "selectSnippet": "Selecteer snippet...",
+        "addQuickAction": "Actie toevoegen",
+        "tabTitle": "Snippets",
+        "startupDescription": "Wordt in de terminal uitgevoerd bij elke verbinding met deze host. Variabelen zoals $HOST worden ingevuld; een snippet die om invoer vraagt, wordt overgeslagen.",
+        "none": "Geen",
+        "removeQuickAction": "Snelactie verwijderen",
+        "settings": {
+          "showPanel": {
+            "label": "Paneel naast de terminal",
+            "description": "Bied een snippetspaneel naast de SSH-terminal van deze host aan."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Uitvoeren van {{name}}...",
+        "succeeded": "{{name}} is succesvol voltooid",
+        "failed": "{{name}} is mislukt",
+        "error": "Uitvoeren van {{name}} is mislukt"
+      },
+      "paletteHintPaste": "Plakken in het actieve terminaltabblad",
+      "targetTerminals": "Uitvoeren in",
+      "targetTerminalsHint": "optioneel, anders het actieve tabblad",
+      "selectAll": "Alles",
+      "selectNone": "Geen",
+      "plugin": {
+        "name": "Snippets",
+        "description": "Bewaar de opdrachten die je vaak uitvoert en voer ze in één klik uit in een terminal of op meerdere hosts."
+      },
+      "revokeConfirm": "Toegang voor {{name}} verwijderen?",
+      "companion": {
+        "toggle": "Snippetspaneel",
+        "refresh": "Vernieuwen"
+      },
+      "card": {
+        "title": "Snippets",
+        "runsOn": "Wordt uitgevoerd op {{hosts}}"
+      },
+      "secrets": {
+        "title": "Geheimen",
+        "description": "Sla een waarde één keer op en gebruik deze in elk snippet als {{example}}. Het wordt versleuteld opgeslagen en ingevuld wanneer het snippet wordt uitgevoerd. Waarden worden nooit meer getoond.",
+        "empty": "Nog geen geheimen.",
+        "add": "Geheim toevoegen",
+        "edit": "Geheim bewerken",
+        "delete": "Verwijderen",
+        "deleteConfirm": "Het geheim {{name}} verwijderen?",
+        "save": "Opslaan",
+        "cancel": "Annuleren",
+        "namePlaceholder": "Naam, bijvoorbeeld API_KEY",
+        "nameInvalid": "Gebruik alleen letters, cijfers en _, en begin niet met een cijfer.",
+        "valuePlaceholder": "Waarde",
+        "valueKeepPlaceholder": "Nieuwe waarde (laat leeg om de huidige te behouden)",
+        "descriptionPlaceholder": "Beschrijving (optioneel)",
+        "saveFailed": "Het geheim kon niet worden opgeslagen",
+        "deleteFailed": "Het geheim kon niet worden verwijderd",
+        "missing": "Dit snippet gebruikt geheimen die je nog niet hebt opgeslagen: {{names}}",
+        "loadFailed": "De geheimen die dit snippet gebruikt, konden niet worden geladen",
+        "usesSecrets": "Gebruikt opgeslagen geheimen"
+      },
+      "operations": {
+        "list": {
+          "title": "Snippetlijst"
+        },
+        "run": {
+          "title": "Snippet uitvoeren",
+          "description": "Voert een van je snippets uit op de host. Geheimen worden ingevuld en nooit in de geschiedenis weergegeven."
+        },
+        "snippet": "Snippet"
+      },
+      "widget": {
+        "loading": "Laden...",
+        "empty": "Nog geen snippets",
+        "copy": "Kopiëren",
+        "copied": "Gekopieerd",
+        "maxItems": "Aantal te tonen snippets"
+      }
     }
   }
 }

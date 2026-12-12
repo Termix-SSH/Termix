@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "Containere"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Klipp"
+      },
+      "permissions": {
+        "view": {
+          "title": "Vis klipp",
+          "description": "Se dine egne klipp, notater og delte klipp."
+        },
+        "create": {
+          "title": "Opprett klipp",
+          "description": "Opprett nye klipp, notater og mapper."
+        },
+        "edit": {
+          "title": "Rediger klipp",
+          "description": "Gi nytt navn eller endre eksisterende klipp og mapper."
+        },
+        "delete": {
+          "title": "Slett klipp",
+          "description": "Slett klipp og mapper."
+        },
+        "share": {
+          "title": "Del klipp",
+          "description": "Del klipp og mapper med andre brukere eller roller."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Skjul mapper som standard",
+          "description": "Start med at hver klippmappe er skjult når du åpner Klipp-panelet."
+        },
+        "showCommands": {
+          "label": "Vis kommandoer",
+          "description": "Vis den første linjen av hver klippets kommando under navnet."
+        },
+        "alwaysShowActions": {
+          "label": "Vis alltid knapper",
+          "description": "Hold kjøring-, kopier- og redigerknappene under hvert klipp synlige. Slå av for å vise dem kun ved sveiping."
+        },
+        "confirmExecution": {
+          "label": "Bekreft før kjøring",
+          "description": "Spør før en kommandoklipp kjøres i en terminal."
+        },
+        "fillSudoPassword": {
+          "label": "Fyll ut sudo-passord",
+          "description": "Når et snipptekst kjøres på en vert uten terminal, svar på sudo-forespørselen med vertens sudo-passord, eller SSH-passordet dersom ingen er oppgitt."
+        },
+        "companionAutoOpen": {
+          "label": "Åpne snippets-panelet med en terminal",
+          "description": "Vis snippets-panelet når en terminal åpnes på en vert som har det."
+        },
+        "companionSide": {
+          "label": "Plassering av snippets-panelet",
+          "description": "Hvor panelet vises i forhold til terminalen.",
+          "right": "Høyre",
+          "left": "Venstre",
+          "bottom": "Bunn"
+        },
+        "companionSize": {
+          "label": "Størrelse på snippets-panelet",
+          "description": "Bredde, eller høyde i bunnen, i piksler."
+        },
+        "companionEdgeButton": {
+          "label": "Knapp for snippets-panelet i kanten",
+          "description": "Vis en liten knapp i terminalens kant for å åpne panelet."
+        }
+      },
+      "cancel": "Avbryt",
+      "loading": "Laster...",
+      "searchPlaceholder": "Søk i klipp",
+      "newFolder": "Ny mappe",
+      "newSnippet": "Nytt klipp",
+      "noFolder": "Ingen mappe",
+      "noSnippetsInFolder": "Ingen klipp i denne mappen",
+      "noTerminalTabsOpen": "Ingen terminalfane er åpen",
+      "run": "Kjør",
+      "pasteToTerminal": "Lim inn i terminal",
+      "copySuccess": "Kopiert til utklippstavlen",
+      "importFailed": "Kunne ikke importere klipp",
+      "nameLabel": "Navn",
+      "namePlaceholder": "Klipps navn",
+      "descriptionLabel": "Beskrivelse",
+      "descriptionPlaceholder": "Valgfri beskrivelse",
+      "folderLabel": "Mappe",
+      "typeLabel": "Type",
+      "typeCommand": "Kommando",
+      "typeNote": "Notat",
+      "commandLabel": "Kommando",
+      "commandPlaceholder": "Kommando som skal kjøres, f.eks. systemctl status $HOST",
+      "noteLabel": "Notat",
+      "notePlaceholder": "Tekst som skal limes inn i terminalen",
+      "createSnippetTitle": "Opprett klipp",
+      "createSnippetButton": "Opprett klipp",
+      "createSuccess": "Klipp opprettet",
+      "createFailed": "Kunne ikke opprette klipp",
+      "editSnippetTitle": "Rediger klipp",
+      "saveSnippetButton": "Lagre klipp",
+      "updateSuccess": "Klipp oppdatert",
+      "updateFailed": "Kunne ikke oppdatere klipp",
+      "deleteFailed": "Kunne ikke slette klipp",
+      "createFolderTitle": "Opprett mappe",
+      "createFolderButton": "Opprett mappe",
+      "folderCreateSuccess": "Mappe opprettet",
+      "folderCreateFailed": "Kunne ikke opprette mappe",
+      "editFolderTitle": "Rediger mappe",
+      "saveFolderButton": "Lagre mappe",
+      "folderEditSuccess": "Mappe oppdatert",
+      "folderEditFailed": "Kunne ikke oppdatere mappe",
+      "folderNameLabel": "Mappenavn",
+      "folderNamePlaceholder": "Mappenavn",
+      "folderIconLabel": "Ikon",
+      "folderDeleteSuccess": "Mappe slettet",
+      "folderDeleteFailed": "Kunne ikke slette mappe",
+      "confirmRunMessage": "Kjøre «{{name}}»?",
+      "confirmRunButton": "Kjør",
+      "runSuccess_one": "Kjørte «{{name}}» på {{count}} terminal",
+      "runSuccess_other": "Kjørte «{{name}}» på {{count}} terminaler",
+      "pasteSuccess_one": "Limte inn «{{name}}» i {{count}} terminal",
+      "pasteSuccess_other": "Limte inn «{{name}}» i {{count}} terminaler",
+      "admin": {
+        "tabTitle": "Kommandofragmenter",
+        "count_one": "{{count}} kommandosnutt",
+        "count_other": "{{count}} kommandosnutter",
+        "add": "Legg til kommandofragment",
+        "namePlaceholder": "Navn på kommandofragment",
+        "contentPlaceholder": "Kommandoinnhold",
+        "folderPlaceholder": "Mappe (valgfritt)",
+        "empty": "Denne brukeren har ingen kommandofragmenter",
+        "deleteConfirm": "Slett kommandofragmentet «{{name}}» som tilhører {{username}}?",
+        "deleted": "Kommandofragment slettet",
+        "deleteFailed": "Kunne ikke slette kommandofragment",
+        "requiredFields": "Navn og innhold for kommandofragment er påkrevd",
+        "saved": "Kommandofragment lagret",
+        "saveFailed": "Kunne ikke lagre kommandofragment",
+        "saving": "Lagrer...",
+        "save": "Lagre"
+      },
+      "settingsTitle": "Innstillinger for kommandofragmenter",
+      "settingsDisplayTitle": "Visning",
+      "settingsBehaviorTitle": "Oppførsel",
+      "typeCommandHint": "Kjøres i den aktive terminalen.",
+      "typeNoteHint": "Limmes inn i den aktive terminalen uten å kjøres.",
+      "variablesHint": "Variabler: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} for en lagret hemmelighet",
+      "sharedBadge": "Delt",
+      "copyToClipboard": "Kopier til utklippstavlen",
+      "copyFailed": "Kunne ikke kopiere til utklippstavlen",
+      "moreOptions": "Flere alternativer",
+      "moreActions": "Flere handlinger",
+      "moveToFolder": "Flytt til mappe",
+      "deleteSnippet": "Slett kommandofragment",
+      "deleteSnippetConfirm": "Slett kommandofragmentet «{{name}}»?",
+      "deleteSuccess": "Kommandofragment slettet",
+      "delete": "Slett",
+      "folderActions": "Mappehandlinger",
+      "addSnippetHere": "Nytt kommandofragment her",
+      "deleteFolder": "Slett mappe",
+      "deleteFolderConfirm": "Slett mappen «{{name}}»? Kommandofragmentene flyttes ut av mappen.",
+      "createFolderDescription": "Grupper relaterte kommandofragmenter sammen.",
+      "editFolderDescription": "Endre navnet, fargen eller ikonet på denne mappen.",
+      "folderColorLabel": "Farge",
+      "loadFailed": "Kunne ikke laste inn kommandofragmenter",
+      "importSkipExisting": "Importer (hopp over eksisterende)",
+      "importOverwrite": "Importer (overskriv eksisterende)",
+      "importInvalidFile": "Denne filen er ikke en gyldig eksport av kommandofragmenter",
+      "importSuccess": "Importerte {{imported}}, oppdaterte {{updated}}, hoppet over {{skipped}}",
+      "exportSnippets": "Eksporter kommandofragmenter",
+      "exportSuccess": "Kommandofragmenter eksportert",
+      "exportFailed": "Kunne ikke eksportere kommandofragmenter",
+      "expandAll": "Utvid alle mapper",
+      "collapseAll": "Skjul alle mapper",
+      "docsLink": "Dokumentasjon",
+      "noSearchResults": "Ingen kommandofragmenter matcher søket ditt",
+      "emptyTitle": "Ingen kommandofragmenter ennå",
+      "emptyDescription": "Lagre kommandoer du kjører ofte, og kjør dem deretter i terminalen med ett klikk.",
+      "shareSnippet": "Del snutt",
+      "shareFolder": "Del mappe",
+      "shareExpiry": "Utløper",
+      "shareExpiryOptions": {
+        "h0": "Aldri",
+        "h1": "Om 1 time",
+        "h24": "Om 1 dag",
+        "h168": "Om 7 dager",
+        "h720": "Om 30 dager"
+      },
+      "shareButton": "Del",
+      "shareSuccess": "Delt med {{count}}",
+      "shareFailed": "Kunne ikke dele",
+      "shareLoadFailed": "Kunne ikke laste delingsdetaljer",
+      "currentAccess": "Gjeldende tilgang",
+      "notSharedYet": "Ikke delt med noen ennå",
+      "revokeAccess": "Opphev",
+      "revokeSuccess": "Tilgang opphevet",
+      "revokeFailed": "Kunne ikke oppheve tilgang",
+      "close": "Lukk",
+      "targetHostsLabel": "Målverter",
+      "targetHostsHint": "Velg verter du vil kjøre denne kommandoen på direkte, uten å åpne en terminal. La feltet være tomt for å kjøre den i den aktive terminalen.",
+      "clearTargetHosts": "Tøm",
+      "noHostsAvailable": "Ingen verter tilgjengelig",
+      "searchHosts": "Søk etter verter",
+      "runOnTargets": "Kjør på målverter",
+      "executionResultTitle": "Resultater for «{{name}}»",
+      "executionResultDescription": "Output fra hver målvert.",
+      "executionSuccess": "Vellykket",
+      "executionFailed": "Mislyktes",
+      "directRunSuccess_one": "Kjørte «{{name}}» på {{count}} vert",
+      "directRunSuccess_other": "Kjørte «{{name}}» på {{count}} verter",
+      "directRunPartialFail": "«{{name}}» mislyktes på noen verter",
+      "reorderFailed": "Kunne ikke endre rekkefølgen på snutter",
+      "dropToRemoveFromFolder": "Slipp her for å flytte ut av mappen",
+      "shareSnippetTitle": "Del «{{name}}»",
+      "shareFolderTitle": "Del mappen «{{name}}»",
+      "shareWith": "Del med",
+      "usersTab": "Brukere",
+      "rolesTab": "Roller",
+      "shareSearchPlaceholder": "Søk etter brukere eller roller",
+      "shareNoMatches": "Ingen treff",
+      "shareWithCount": "Del med {{count}}",
+      "shareFolderHint": "Deler alle snutter i denne mappen. Snutter som legges til senere, deles ikke automatisk.",
+      "shareFolderSummary_one": "Delt {{count}} kommandosnutt i denne mappen",
+      "shareFolderSummary_other": "Delt {{count}} kommandosnutter i denne mappen",
+      "grantedBy": "Innvilget av",
+      "expired": "Utløpt",
+      "variablesDialogTitle": "Kjør «{{name}}»",
+      "variablesDialogDescription": "Fyll inn verdiene denne snutten trenger før den kjøres.",
+      "variablesPreviewLabel": "Forhåndsvisning",
+      "variablesConfirmButton": "Kjør",
+      "keybindings": {
+        "runSnippet": "Kjør eksisterende snutt",
+        "snippetLabel": "Snutt",
+        "selectSnippet": "Velg en snutt",
+        "snippetMissing": "snutt ikke funnet",
+        "snippetRequired": "Velg en snutt"
+      },
+      "paletteHintRun": "Kjør i den aktive terminalfanen",
+      "host": {
+        "startupTitle": "Oppstartssnutt",
+        "quickActionsTitle": "Hurtigaksjoner",
+        "quickActionsDescription": "Hurtigaksjoner vises som knapper i verktøylinjen for vertsmetrikker for å kjøre kommandoer med ett klikk.",
+        "noQuickActions": "Ingen hurtigaksjoner ennå.",
+        "buttonLabel": "Knappetekst",
+        "selectSnippet": "Velg snip...",
+        "addQuickAction": "Legg til handling",
+        "tabTitle": "Snippets",
+        "startupDescription": "Kjøres i terminalen hver gang den kobler til denne verten. Variabler som $HOST fylles ut; en snip som ber om inndata blir hoppet over.",
+        "none": "Ingen",
+        "removeQuickAction": "Fjern hurtighandling",
+        "settings": {
+          "showPanel": {
+            "label": "Panel ved siden av terminalen",
+            "description": "Tilby et snippets-panel ved siden av SSH-terminalen for denne verten."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Kjører {{name}}...",
+        "succeeded": "{{name}} fullført",
+        "failed": "{{name}} mislyktes",
+        "error": "Kunne ikke kjøre {{name}}"
+      },
+      "paletteHintPaste": "Lim inn i aktiv terminalfane",
+      "targetTerminals": "Kjør i",
+      "targetTerminalsHint": "valgfritt, ellers aktiv fane",
+      "selectAll": "Alle",
+      "selectNone": "Ingen",
+      "plugin": {
+        "name": "Snippets",
+        "description": "Lagre kommandoene du kjører ofte, og kjør dem i en terminal eller på mange verter med ett klikk."
+      },
+      "revokeConfirm": "Fjerne tilgang for {{name}}?",
+      "companion": {
+        "toggle": "Snippets-panel",
+        "refresh": "Oppdater"
+      },
+      "card": {
+        "title": "Snippets",
+        "runsOn": "Kjøres på {{hosts}}"
+      },
+      "secrets": {
+        "title": "Hemmeligheter",
+        "description": "Lagre en verdi én gang og bruk den i ethvert utdrag som {{example}}. Den lagres kryptert og fylles inn når utdraget kjøres. Verdier vises aldri igjen.",
+        "empty": "Ingen hemmeligheter ennå.",
+        "add": "Legg til hemmelighet",
+        "edit": "Rediger hemmelighet",
+        "delete": "Slett",
+        "deleteConfirm": "Slette hemmeligheten {{name}}?",
+        "save": "Lagre",
+        "cancel": "Avbryt",
+        "namePlaceholder": "Navn, for eksempel API_KEY",
+        "nameInvalid": "Bruk kun bokstaver, tall og _, og start ikke med et tall.",
+        "valuePlaceholder": "Verdi",
+        "valueKeepPlaceholder": "Ny verdi (la stå tom for å beholde den nåværende)",
+        "descriptionPlaceholder": "Beskrivelse (valgfritt)",
+        "saveFailed": "Kunne ikke lagre hemmeligheten",
+        "deleteFailed": "Kunne ikke slette hemmeligheten",
+        "missing": "Dette utdraget bruker hemmeligheter du ikke har lagret: {{names}}",
+        "loadFailed": "Kunne ikke laste inn hemmelighetene dette utdraget bruker",
+        "usesSecrets": "Bruker lagrede hemmeligheter"
+      },
+      "operations": {
+        "list": {
+          "title": "Vis snutter"
+        },
+        "run": {
+          "title": "Kjør en snutt",
+          "description": "Kjører en av snuttene dine på verten. Hemmeligheter i den fylles ut og vises aldri i historikken."
+        },
+        "snippet": "Snutt"
+      },
+      "widget": {
+        "loading": "Laster inn...",
+        "empty": "Ingen snutter ennå",
+        "copy": "Kopier",
+        "copied": "Kopiert",
+        "maxItems": "Snutter som skal vises"
+      }
     }
   }
 }

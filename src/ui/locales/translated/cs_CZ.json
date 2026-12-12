@@ -4982,6 +4982,332 @@
       "tree": {
         "containers": "Kontejnery"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Úkazy"
+      },
+      "permissions": {
+        "view": {
+          "title": "Zobrazit úkazy",
+          "description": "Zobrazit vlastní úkazy, poznámky a sdílené úkazy."
+        },
+        "create": {
+          "title": "Vytvářet úkazy",
+          "description": "Vytvářet nové úkazy, poznámky a složky."
+        },
+        "edit": {
+          "title": "Upravit úkazy",
+          "description": "Přejmenovat nebo upravit existující úkazy a složky."
+        },
+        "delete": {
+          "title": "Smazat úkazy",
+          "description": "Smazat úkazy a složky."
+        },
+        "share": {
+          "title": "Sdílet úkazy",
+          "description": "Sdílet úkazy a složky s ostatními uživateli nebo rolmi."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Složky ve výchozím nastavení sbalit",
+          "description": "Při otevření panelu Úkazy začít se složenými složkami."
+        },
+        "showCommands": {
+          "label": "Zobrazit příkazy",
+          "description": "Zobrazit první řádek příkazu každého úkazu pod jeho názvem."
+        },
+        "alwaysShowActions": {
+          "label": "Vždy zobrazovat tlačítka",
+          "description": "Udržovat tlačítka pro spuštění, kopírování a úpravu pod každým úkazem viditelná. Vypněte, aby se zobrazovala pouze při najetí myší."
+        },
+        "confirmExecution": {
+          "label": "Potvrdit před spuštěním",
+          "description": "Zeptat se před spuštěním příkazového úkazu v terminálu."
+        },
+        "fillSudoPassword": {
+          "label": "Doplnit heslo pro sudo",
+          "description": "Pokud se úryvek spustí na hostiteli bez terminálu, odpovězte na výzvu sudo pomocí hesla sudo hostitele, nebo jeho SSH hesla, pokud není nastaveno žádné heslo sudo."
+        },
+        "companionAutoOpen": {
+          "label": "Otevřít panel úryvků s terminálem",
+          "description": "Zobrazit panel úryvků při otevření terminálu na hostiteli, který jej má."
+        },
+        "companionSide": {
+          "label": "Poloha panelu úryvků",
+          "description": "Kde se panel nachází vedle terminálu.",
+          "right": "Vpravo",
+          "left": "Vlevo",
+          "bottom": "Dole"
+        },
+        "companionSize": {
+          "label": "Velikost panelu úryvků",
+          "description": "Šířka nebo výška dole v pixelech."
+        },
+        "companionEdgeButton": {
+          "label": "Tlačítko na okraji panelu úryvků",
+          "description": "Zobrazit malé tlačítko na okraji terminálu pro otevření panelu."
+        }
+      },
+      "cancel": "Zrušit",
+      "loading": "Načítání...",
+      "searchPlaceholder": "Hledat úkazy",
+      "newFolder": "Nová složka",
+      "newSnippet": "Nový úkaz",
+      "noFolder": "Žádná složka",
+      "noSnippetsInFolder": "V této složce nejsou žádné úkazy",
+      "noTerminalTabsOpen": "Není otevřen žádný terminálový panel",
+      "run": "Spustit",
+      "pasteToTerminal": "Vložit do terminálu",
+      "copySuccess": "Zkopírováno do schránky",
+      "importFailed": "Nepodařilo se importovat úkazy",
+      "nameLabel": "Název",
+      "namePlaceholder": "Název úkazu",
+      "descriptionLabel": "Popis",
+      "descriptionPlaceholder": "Volitelný popis",
+      "folderLabel": "Složka",
+      "typeLabel": "Typ",
+      "typeCommand": "Příkaz",
+      "typeNote": "Poznámka",
+      "commandLabel": "Příkaz",
+      "commandPlaceholder": "Příkaz ke spuštění, např. systemctl status $HOST",
+      "noteLabel": "Poznámka",
+      "notePlaceholder": "Text pro vložení do terminálu",
+      "createSnippetTitle": "Vytvořit úkaz",
+      "createSnippetButton": "Vytvořit úkaz",
+      "createSuccess": "Úkaz vytvořen",
+      "createFailed": "Nepodařilo se vytvořit úkaz",
+      "editSnippetTitle": "Upravit úkaz",
+      "saveSnippetButton": "Uložit úkaz",
+      "updateSuccess": "Úkaz aktualizován",
+      "updateFailed": "Nepodařilo se aktualizovat úkaz",
+      "deleteFailed": "Nepodařilo se smazat úkaz",
+      "createFolderTitle": "Vytvořit složku",
+      "createFolderButton": "Vytvořit složku",
+      "folderCreateSuccess": "Složka vytvořena",
+      "folderCreateFailed": "Nepodařilo se vytvořit složku",
+      "editFolderTitle": "Upravit složku",
+      "saveFolderButton": "Uložit složku",
+      "folderEditSuccess": "Složka aktualizována",
+      "folderEditFailed": "Nepodařilo se aktualizovat složku",
+      "folderNameLabel": "Název složky",
+      "folderNamePlaceholder": "Název složky",
+      "folderIconLabel": "Ikona",
+      "folderDeleteSuccess": "Složka byla smazána",
+      "folderDeleteFailed": "Nepodařilo se smazat složku",
+      "confirmRunMessage": "Spustit „{{name}}“?",
+      "confirmRunButton": "Spustit",
+      "runSuccess_one": "Spuštěno \"{{name}}\" na {{count}} terminálu",
+      "runSuccess_few": "Spuštěno \"{{name}}\" na {{count}} terminálech",
+      "runSuccess_many": "Spuštěno \"{{name}}\" na {{count}} terminálech",
+      "runSuccess_other": "Spuštěno \"{{name}}\" na {{count}} terminálech",
+      "pasteSuccess_one": "Vloženo \"{{name}}\" do {{count}} terminálu",
+      "pasteSuccess_few": "Vloženo \"{{name}}\" do {{count}} terminálů",
+      "pasteSuccess_many": "Vloženo \"{{name}}\" do {{count}} terminálů",
+      "pasteSuccess_other": "Vloženo \"{{name}}\" do {{count}} terminálů",
+      "admin": {
+        "tabTitle": "Úryvky",
+        "count_one": "{{count}} snippet",
+        "count_few": "{{count}} snippety",
+        "count_many": "{{count}} snippetů",
+        "count_other": "{{count}} snippetů",
+        "add": "Přidat úryvek",
+        "namePlaceholder": "Název úryvku",
+        "contentPlaceholder": "Obsah příkazu",
+        "folderPlaceholder": "Složka (volitelné)",
+        "empty": "Tento uživatel nemá žádné úryvky",
+        "deleteConfirm": "Smazat úryvek „{{name}}“ patřící uživateli {{username}}?",
+        "deleted": "Úryvek byl smazán",
+        "deleteFailed": "Nepodařilo se smazat úryvek",
+        "requiredFields": "Název a obsah úryvku jsou povinné",
+        "saved": "Úryvek byl uložen",
+        "saveFailed": "Nepodařilo se uložit úryvek",
+        "saving": "Ukládání…",
+        "save": "Uložit"
+      },
+      "settingsTitle": "Nastavení úryvků",
+      "settingsDisplayTitle": "Zobrazení",
+      "settingsBehaviorTitle": "Chování",
+      "typeCommandHint": "Spustí se v aktivním terminálu.",
+      "typeNoteHint": "Vloží se do aktivního terminálu bez spuštění.",
+      "variablesHint": "Proměnné: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Štítek}, {{secret}} pro uložené tajemství",
+      "sharedBadge": "Sdílené",
+      "copyToClipboard": "Kopírovat do schránky",
+      "copyFailed": "Nepodařilo se zkopírovat do schránky",
+      "moreOptions": "Více možností",
+      "moreActions": "Více akcí",
+      "moveToFolder": "Přesunout do složky",
+      "deleteSnippet": "Smazat úryvek",
+      "deleteSnippetConfirm": "Smazat úryvek „{{name}}“?",
+      "deleteSuccess": "Úryvek byl smazán",
+      "delete": "Smazat",
+      "folderActions": "Akce se složkou",
+      "addSnippetHere": "Nový úryvek zde",
+      "deleteFolder": "Smazat složku",
+      "deleteFolderConfirm": "Smazat složku „{{name}}“? Její úryvky se přesunou mimo složku.",
+      "createFolderDescription": "Seskupte související úryvky dohromady.",
+      "editFolderDescription": "Změňte název, barvu nebo ikonu této složky.",
+      "folderColorLabel": "Barva",
+      "loadFailed": "Nepodařilo se načíst úryvky",
+      "importSkipExisting": "Importovat (přeskočit existující)",
+      "importOverwrite": "Importovat (přepsat existující)",
+      "importInvalidFile": "Tento soubor není platným exportem úryvků",
+      "importSuccess": "Importováno: {{imported}}, aktualizováno: {{updated}}, přeskočeno: {{skipped}}",
+      "exportSnippets": "Exportovat úryvky",
+      "exportSuccess": "Úryvky byly exportovány",
+      "exportFailed": "Nepodařilo se exportovat úryvky",
+      "expandAll": "Rozbalit všechny složky",
+      "collapseAll": "Sbalit všechny složky",
+      "docsLink": "Dokumentace",
+      "noSearchResults": "Žádné úryvky neodpovídají vašemu hledání",
+      "emptyTitle": "Zatím žádné úryvky",
+      "emptyDescription": "Uložte příkazy, které často používáte, a spusťte je v terminálu jedním kliknutím.",
+      "shareSnippet": "Sdílet úryvek",
+      "shareFolder": "Sdílet složku",
+      "shareExpiry": "Vyprší",
+      "shareExpiryOptions": {
+        "h0": "Nikdy",
+        "h1": "Za 1 hodinu",
+        "h24": "Za 1 den",
+        "h168": "Za 7 dní",
+        "h720": "Za 30 dní"
+      },
+      "shareButton": "Sdílet",
+      "shareSuccess": "Sdíleno s {{count}}",
+      "shareFailed": "Sdílení selhalo",
+      "shareLoadFailed": "Načtení podrobností o sdílení selhalo",
+      "currentAccess": "Aktuální přístup",
+      "notSharedYet": "Zatím nesdíleno s nikým",
+      "revokeAccess": "Zrušit přístup",
+      "revokeSuccess": "Přístup byl zrušen",
+      "revokeFailed": "Zrušení přístupu selhalo",
+      "close": "Zavřít",
+      "targetHostsLabel": "Cílové hostitele",
+      "targetHostsHint": "Vyberte hostitele, na kterých se má tento příkaz spustit přímo, bez otevřeného terminálu. Nechte prázdné pro spuštění v aktivním terminálu.",
+      "clearTargetHosts": "Vymazat",
+      "noHostsAvailable": "Žádné dostupné hostitele",
+      "searchHosts": "Hledat hostitele",
+      "runOnTargets": "Spustit na cílových hostitelích",
+      "executionResultTitle": "Výsledky pro \"{{name}}\"",
+      "executionResultDescription": "Výstup z každého cílového hostitele.",
+      "executionSuccess": "Úspěch",
+      "executionFailed": "Selhalo",
+      "directRunSuccess_one": "Spuštěno \"{{name}}\" na {{count}} hostiteli",
+      "directRunSuccess_few": "Spuštěno \"{{name}}\" na {{count}} hostitelích",
+      "directRunSuccess_many": "Spuštěno \"{{name}}\" na {{count}} hostitelích",
+      "directRunSuccess_other": "Spuštěno \"{{name}}\" na {{count}} hostitelích",
+      "directRunPartialFail": "\"{{name}}\" selhalo na některých hostitelích",
+      "reorderFailed": "Změna pořadí úryvků selhala",
+      "dropToRemoveFromFolder": "Přetáhněte sem pro přesun mimo složku",
+      "shareSnippetTitle": "Sdílet \"{{name}}\"",
+      "shareFolderTitle": "Sdílet složku \"{{name}}\"",
+      "shareWith": "Sdílet s",
+      "usersTab": "Uživatelé",
+      "rolesTab": "Role",
+      "shareSearchPlaceholder": "Hledat uživatele nebo role",
+      "shareNoMatches": "Žádné shody",
+      "shareWithCount": "Sdílet s {{count}}",
+      "shareFolderHint": "Sdílí všechny úryvky v této složce. Nově přidané úryvky se nesdílejí automaticky.",
+      "shareFolderSummary_one": "Sdíleno {{count}} snippet v této složce",
+      "shareFolderSummary_few": "Sdíleno {{count}} snippety v této složce",
+      "shareFolderSummary_many": "Sdíleno {{count}} snippetů v této složce",
+      "shareFolderSummary_other": "Sdíleno {{count}} snippetů v této složce",
+      "grantedBy": "Uděleno od",
+      "expired": "Vypršelo",
+      "variablesDialogTitle": "Spustit \"{{name}}\"",
+      "variablesDialogDescription": "Vyplňte hodnoty, které tento úryvek potřebuje před spuštěním.",
+      "variablesPreviewLabel": "Náhled",
+      "variablesConfirmButton": "Spustit",
+      "keybindings": {
+        "runSnippet": "Spustit existující úryvek",
+        "snippetLabel": "Úryvek",
+        "selectSnippet": "Vyberte úryvek",
+        "snippetMissing": "úryvek nebyl nalezen",
+        "snippetRequired": "Vyberte úryvek"
+      },
+      "paletteHintRun": "Spustit v aktivní kartě terminálu",
+      "host": {
+        "startupTitle": "Úryvek při spuštění",
+        "quickActionsTitle": "Rychlé akce",
+        "quickActionsDescription": "Rychlé akce se zobrazují jako tlačítka v panelu nástrojů Metrik hostitele pro spuštění příkazu jedním kliknutím.",
+        "noQuickActions": "Zatím žádné rychlé akce.",
+        "buttonLabel": "Popisek tlačítka",
+        "selectSnippet": "Vyberte úryvek...",
+        "addQuickAction": "Přidat akci",
+        "tabTitle": "Úryvky",
+        "startupDescription": "Spustí se v terminálu při každém připojení k tomuto hostiteli. Proměnné jako $HOST jsou doplněny; úryvek vyžadující vstup je přeskočen.",
+        "none": "Žádný",
+        "removeQuickAction": "Odebrat rychlou akci",
+        "settings": {
+          "showPanel": {
+            "label": "Panel vedle terminálu",
+            "description": "Nabídnout panel se záložkami příkazů vedle SSH terminálu tohoto hostitele."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Provádí se {{name}}...",
+        "succeeded": "{{name}} úspěšně dokončeno",
+        "failed": "{{name}} selhalo",
+        "error": "Nepodařilo se provést {{name}}"
+      },
+      "paletteHintPaste": "Vložit do aktivní karty terminálu",
+      "targetTerminals": "Spustit v",
+      "targetTerminalsHint": "volitelné, jinak aktivní karta",
+      "selectAll": "Vše",
+      "selectNone": "Žádný",
+      "plugin": {
+        "name": "Úryvky",
+        "description": "Uložte příkazy, které často používáte, a spusťte je v terminálu nebo na mnoha hostitelích jedním kliknutím."
+      },
+      "revokeConfirm": "Odebrat přístup pro {{name}}?",
+      "companion": {
+        "toggle": "Panel se záložkami příkazů",
+        "refresh": "Obnovit"
+      },
+      "card": {
+        "title": "Záložky příkazů",
+        "runsOn": "Spouští se na {{hosts}}"
+      },
+      "secrets": {
+        "title": "Tajemství",
+        "description": "Uložte hodnotu jednou a použijte ji v libovolném úryvku jako {{example}}. Je uložena šifrovaně a doplněna při spuštění úryvku. Hodnoty se nikdy nezobrazí znovu.",
+        "empty": "Zatím žádná tajemství.",
+        "add": "Přidat tajemství",
+        "edit": "Upravit tajemství",
+        "delete": "Smazat",
+        "deleteConfirm": "Smazat tajemství {{name}}?",
+        "save": "Uložit",
+        "cancel": "Zrušit",
+        "namePlaceholder": "Název, například API_KEY",
+        "nameInvalid": "Používejte pouze písmena, číslice a znak _. Název nesmí začínat číslicí.",
+        "valuePlaceholder": "Hodnota",
+        "valueKeepPlaceholder": "Nová hodnota (nechte prázdné pro zachování aktuální hodnoty)",
+        "descriptionPlaceholder": "Popis (volitelné)",
+        "saveFailed": "Tajný klíč se nepodařilo uložit",
+        "deleteFailed": "Tajný klíč se nepodařilo smazat",
+        "missing": "Tento úryvek používá tajné klíče, které jste neuložili: {{names}}",
+        "loadFailed": "Tajné klíče používané tímto úryvkem se nepodařilo načíst",
+        "usesSecrets": "Používá uložené tajné klíče"
+      },
+      "operations": {
+        "list": {
+          "title": "Seznam úryvků"
+        },
+        "run": {
+          "title": "Spustit úryvek",
+          "description": "Spustí jeden z vašich úryvků na hostiteli. Tajné hodnoty v něm jsou doplněny a nikdy se nezobrazí v historii."
+        },
+        "snippet": "Úryvek"
+      },
+      "widget": {
+        "loading": "Načítání...",
+        "empty": "Zatím žádné úryvky",
+        "copy": "Kopírovat",
+        "copied": "Zkopírováno",
+        "maxItems": "Počet zobrazených úryvků"
+      }
     }
   }
 }

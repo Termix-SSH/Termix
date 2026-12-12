@@ -4661,6 +4661,317 @@
       "tree": {
         "containers": "容器"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "程式碼片段"
+      },
+      "permissions": {
+        "view": {
+          "title": "查看程式碼片段",
+          "description": "查看您自己的程式碼片段、筆記與共享片段。"
+        },
+        "create": {
+          "title": "建立程式碼片段",
+          "description": "建立新的程式碼片段、筆記與資料夾。"
+        },
+        "edit": {
+          "title": "編輯程式碼片段",
+          "description": "重新命名或修改現有的程式碼片段與資料夾。"
+        },
+        "delete": {
+          "title": "刪除程式碼片段",
+          "description": "刪除程式碼片段與資料夾。"
+        },
+        "share": {
+          "title": "共享程式碼片段",
+          "description": "與其他使用者或角色共享程式碼片段與資料夾。"
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "預設收合資料夾",
+          "description": "開啟程式碼片段面板時，預設收合每個程式碼片段資料夾。"
+        },
+        "showCommands": {
+          "label": "顯示指令",
+          "description": "在每個程式碼片段的名稱下方顯示其指令的第一行。"
+        },
+        "alwaysShowActions": {
+          "label": "始終顯示按鈕",
+          "description": "讓每個程式碼片段下方的執行、複製與編輯按鈕保持可見。關閉後僅在滑鼠懸停時顯示。"
+        },
+        "confirmExecution": {
+          "label": "執行前確認",
+          "description": "在終端機中執行指令片段前進行確認。"
+        },
+        "fillSudoPassword": {
+          "label": "填入 sudo 密碼",
+          "description": "當程式碼片段在沒有終端機的伺服器上執行時，使用該伺服器的 sudo 密碼來回應 sudo 提示；若未設定 sudo 密碼，則使用 SSH 密碼。"
+        },
+        "companionAutoOpen": {
+          "label": "開啟終端機時顯示程式碼片段面板",
+          "description": "當終端機在擁有程式碼片段的主機上開啟時，顯示程式碼片段面板。"
+        },
+        "companionSide": {
+          "label": "程式碼片段面板位置",
+          "description": "面板相對於終端機的位置。",
+          "right": "右側",
+          "left": "左側",
+          "bottom": "底部"
+        },
+        "companionSize": {
+          "label": "程式碼片段面板大小",
+          "description": "寬度，或位於底部時的高度，單位為像素。"
+        },
+        "companionEdgeButton": {
+          "label": "程式碼片段面板邊緣按鈕",
+          "description": "在終端機邊緣顯示一個小按鈕，用於開啟面板。"
+        }
+      },
+      "cancel": "取消",
+      "loading": "載入中...",
+      "searchPlaceholder": "搜尋程式碼片段",
+      "newFolder": "新增資料夾",
+      "newSnippet": "新增程式碼片段",
+      "noFolder": "無資料夾",
+      "noSnippetsInFolder": "此資料夾中沒有程式碼片段",
+      "noTerminalTabsOpen": "沒有開啟的終端機分頁",
+      "run": "執行",
+      "pasteToTerminal": "貼到終端機",
+      "copySuccess": "已複製到剪貼簿",
+      "importFailed": "匯入程式碼片段失敗",
+      "nameLabel": "名稱",
+      "namePlaceholder": "程式碼片段名稱",
+      "descriptionLabel": "描述",
+      "descriptionPlaceholder": "選填描述",
+      "folderLabel": "資料夾",
+      "typeLabel": "類型",
+      "typeCommand": "指令",
+      "typeNote": "筆記",
+      "commandLabel": "指令",
+      "commandPlaceholder": "要執行的指令，例如 systemctl status $HOST",
+      "noteLabel": "筆記",
+      "notePlaceholder": "要貼到終端機的文字",
+      "createSnippetTitle": "建立程式碼片段",
+      "createSnippetButton": "建立程式碼片段",
+      "createSuccess": "程式碼片段已建立",
+      "createFailed": "建立程式碼片段失敗",
+      "editSnippetTitle": "編輯程式碼片段",
+      "saveSnippetButton": "儲存程式碼片段",
+      "updateSuccess": "程式碼片段已更新",
+      "updateFailed": "更新程式碼片段失敗",
+      "deleteFailed": "刪除程式碼片段失敗",
+      "createFolderTitle": "建立資料夾",
+      "createFolderButton": "建立資料夾",
+      "folderCreateSuccess": "資料夾已建立",
+      "folderCreateFailed": "建立資料夾失敗",
+      "editFolderTitle": "編輯資料夾",
+      "saveFolderButton": "儲存資料夾",
+      "folderEditSuccess": "資料夾已更新",
+      "folderEditFailed": "更新資料夾失敗",
+      "folderNameLabel": "資料夾名稱",
+      "folderNamePlaceholder": "資料夾名稱",
+      "folderIconLabel": "圖示",
+      "folderDeleteSuccess": "資料夾已刪除",
+      "folderDeleteFailed": "刪除資料夾失敗",
+      "confirmRunMessage": "執行「{{name}}」？",
+      "confirmRunButton": "執行",
+      "runSuccess_other": "已在 {{count}} 個終端機上執行「{{name}}」",
+      "pasteSuccess_other": "已將「{{name}}」貼上至 {{count}} 個終端機",
+      "admin": {
+        "tabTitle": "程式碼片段",
+        "count_other": "{{count}} 個程式碼片段",
+        "add": "新增程式碼片段",
+        "namePlaceholder": "程式碼片段名稱",
+        "contentPlaceholder": "指令內容",
+        "folderPlaceholder": "資料夾（選填）",
+        "empty": "此使用者沒有程式碼片段",
+        "deleteConfirm": "要刪除屬於 {{username}} 的程式碼片段「{{name}}」嗎？",
+        "deleted": "程式碼片段已刪除",
+        "deleteFailed": "刪除程式碼片段失敗",
+        "requiredFields": "程式碼片段名稱與內容為必填欄位",
+        "saved": "程式碼片段已儲存",
+        "saveFailed": "儲存程式碼片段失敗",
+        "saving": "儲存中...",
+        "save": "儲存"
+      },
+      "settingsTitle": "程式碼片段設定",
+      "settingsDisplayTitle": "顯示",
+      "settingsBehaviorTitle": "行為",
+      "typeCommandHint": "在目前的終端機中執行。",
+      "typeNoteHint": "貼上至目前的終端機但不執行。",
+      "variablesHint": "變數：$HOST、$USER、$PORT、$NAME、${INPUT_1:Label}，以及用於已儲存機密資訊的 {{secret}}",
+      "sharedBadge": "已共用",
+      "copyToClipboard": "複製到剪貼簿",
+      "copyFailed": "複製到剪貼簿失敗",
+      "moreOptions": "更多選項",
+      "moreActions": "更多動作",
+      "moveToFolder": "移至資料夾",
+      "deleteSnippet": "刪除程式碼片段",
+      "deleteSnippetConfirm": "要刪除程式碼片段「{{name}}」嗎？",
+      "deleteSuccess": "程式碼片段已刪除",
+      "delete": "刪除",
+      "folderActions": "資料夾動作",
+      "addSnippetHere": "在此新增程式碼片段",
+      "deleteFolder": "刪除資料夾",
+      "deleteFolderConfirm": "要刪除資料夾「{{name}}」嗎？其中的程式碼片段將移出資料夾。",
+      "createFolderDescription": "將相關的程式碼片段分組在一起。",
+      "editFolderDescription": "變更此資料夾的名稱、顏色或圖示。",
+      "folderColorLabel": "顏色",
+      "loadFailed": "載入程式碼片段失敗",
+      "importSkipExisting": "匯入（跳過已存在）",
+      "importOverwrite": "匯入（覆蓋已存在）",
+      "importInvalidFile": "該檔案不是有效的程式碼片段匯出檔案",
+      "importSuccess": "已匯入 {{imported}} 個、更新 {{updated}} 個、跳過 {{skipped}} 個",
+      "exportSnippets": "匯出程式碼片段",
+      "exportSuccess": "程式碼片段已匯出",
+      "exportFailed": "匯出程式碼片段失敗",
+      "expandAll": "展開所有資料夾",
+      "collapseAll": "收合所有資料夾",
+      "docsLink": "說明文件",
+      "noSearchResults": "沒有符合搜尋條件的程式碼片段",
+      "emptyTitle": "尚無程式碼片段",
+      "emptyDescription": "儲存您經常執行的指令，然後在終端機中一鍵執行它們。",
+      "shareSnippet": "分享程式碼片段",
+      "shareFolder": "分享資料夾",
+      "shareExpiry": "過期時間",
+      "shareExpiryOptions": {
+        "h0": "永不過期",
+        "h1": "1 小時後",
+        "h24": "1 天後",
+        "h168": "7 天後",
+        "h720": "30 天後"
+      },
+      "shareButton": "分享",
+      "shareSuccess": "已與 {{count}} 人分享",
+      "shareFailed": "分享失敗",
+      "shareLoadFailed": "載入分享詳細資訊失敗",
+      "currentAccess": "目前存取權限",
+      "notSharedYet": "尚未與任何人分享",
+      "revokeAccess": "撤銷",
+      "revokeSuccess": "存取權限已撤銷",
+      "revokeFailed": "撤銷存取權限失敗",
+      "close": "關閉",
+      "targetHostsLabel": "目標主機",
+      "targetHostsHint": "選擇要直接在此指令上執行的主機，無需開啟終端機。留空則在目前的終端機中執行。",
+      "clearTargetHosts": "清除",
+      "noHostsAvailable": "沒有可用的主機",
+      "searchHosts": "搜尋主機",
+      "runOnTargets": "在目標主機上執行",
+      "executionResultTitle": "「{{name}}」的結果",
+      "executionResultDescription": "來自每個目標主機的輸出。",
+      "executionSuccess": "成功",
+      "executionFailed": "失敗",
+      "directRunSuccess_other": "已在 {{count}} 個主機上執行「{{name}}」",
+      "directRunPartialFail": "「{{name}}」在部分主機上執行失敗",
+      "reorderFailed": "重新排序程式碼片段失敗",
+      "dropToRemoveFromFolder": "拖曳至此以移出資料夾",
+      "shareSnippetTitle": "分享「{{name}}」",
+      "shareFolderTitle": "分享資料夾「{{name}}」",
+      "shareWith": "分享給",
+      "usersTab": "使用者",
+      "rolesTab": "角色",
+      "shareSearchPlaceholder": "搜尋使用者或角色",
+      "shareNoMatches": "沒有相符項目",
+      "shareWithCount": "分享給 {{count}} 人",
+      "shareFolderHint": "分享此資料夾中的所有程式碼片段。稍後新增的片段不會自動分享。",
+      "shareFolderSummary_other": "此資料夾中已分享 {{count}} 個程式碼片段",
+      "grantedBy": "授權者",
+      "expired": "已過期",
+      "variablesDialogTitle": "執行「{{name}}」",
+      "variablesDialogDescription": "執行前，請填寫此程式碼片段所需的值。",
+      "variablesPreviewLabel": "預覽",
+      "variablesConfirmButton": "執行",
+      "keybindings": {
+        "runSnippet": "執行現有程式碼片段",
+        "snippetLabel": "程式碼片段",
+        "selectSnippet": "選擇一個程式碼片段",
+        "snippetMissing": "找不到程式碼片段",
+        "snippetRequired": "選擇一個程式碼片段"
+      },
+      "paletteHintRun": "在目前的終端機分頁中執行",
+      "host": {
+        "startupTitle": "啟動程式碼片段",
+        "quickActionsTitle": "快速動作",
+        "quickActionsDescription": "快速動作會顯示為主機指標工具列中的按鈕，以便一鍵執行指令。",
+        "noQuickActions": "尚無快速動作。",
+        "buttonLabel": "按鈕標籤",
+        "selectSnippet": "選擇程式碼片段...",
+        "addQuickAction": "新增動作",
+        "tabTitle": "程式碼片段",
+        "startupDescription": "每次連線到此主機時，會在終端機中執行。會填入 $HOST 等變數；需要輸入的程式碼片段將被跳過。",
+        "none": "無",
+        "removeQuickAction": "移除快速動作",
+        "settings": {
+          "showPanel": {
+            "label": "終端機旁顯示面板",
+            "description": "在此主機的 SSH 終端機旁提供程式碼片段面板。"
+          }
+        }
+      },
+      "quickActions": {
+        "running": "正在執行 {{name}}...",
+        "succeeded": "{{name}} 已成功完成",
+        "failed": "{{name}} 失敗",
+        "error": "執行 {{name}} 失敗"
+      },
+      "paletteHintPaste": "貼到目前終端機分頁",
+      "targetTerminals": "執行於",
+      "targetTerminalsHint": "選填，否則為目前分頁",
+      "selectAll": "全部",
+      "selectNone": "無",
+      "plugin": {
+        "name": "程式碼片段",
+        "description": "儲存常用指令，一鍵在終端機或多台主機上執行。"
+      },
+      "revokeConfirm": "要移除 {{name}} 的存取權限嗎？",
+      "companion": {
+        "toggle": "程式碼片段面板",
+        "refresh": "重新整理"
+      },
+      "card": {
+        "title": "程式碼片段",
+        "runsOn": "在 {{hosts}} 上執行"
+      },
+      "secrets": {
+        "title": "機密資訊",
+        "description": "只需儲存一次，即可在任何程式碼片段中以 {{example}} 的形式使用。機密資訊會以加密方式儲存，並在執行程式碼片段時自動填入。這些值絕不會再次顯示。",
+        "empty": "目前尚無機密資訊。",
+        "add": "新增機密資訊",
+        "edit": "編輯機密資訊",
+        "delete": "刪除",
+        "deleteConfirm": "確定要刪除機密資訊 {{name}} 嗎？",
+        "save": "儲存",
+        "cancel": "取消",
+        "namePlaceholder": "名稱，例如 API_KEY",
+        "nameInvalid": "僅可使用字母、數字和底線 (_)，且不能以數字開頭。",
+        "valuePlaceholder": "值",
+        "valueKeepPlaceholder": "新值（留空則保留目前的值）",
+        "descriptionPlaceholder": "描述（選填）",
+        "saveFailed": "無法儲存機密資訊",
+        "deleteFailed": "無法刪除機密資訊",
+        "missing": "此程式碼片段使用了您尚未儲存的機密資訊：{{names}}",
+        "loadFailed": "無法載入此程式碼片段所使用的機密資訊",
+        "usesSecrets": "使用已儲存的機密資訊"
+      },
+      "operations": {
+        "list": {
+          "title": "列出程式碼片段"
+        },
+        "run": {
+          "title": "執行程式碼片段",
+          "description": "在主機上執行其中一個程式碼片段。其中的機密資訊會被填入，且不會顯示在歷史記錄中。"
+        },
+        "snippet": "程式碼片段"
+      },
+      "widget": {
+        "loading": "載入中...",
+        "empty": "尚無程式碼片段",
+        "copy": "複製",
+        "copied": "已複製",
+        "maxItems": "顯示的程式碼片段數量"
+      }
     }
   }
 }

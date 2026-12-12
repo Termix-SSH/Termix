@@ -4982,6 +4982,332 @@
       "tree": {
         "containers": "Posode"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Izrezki"
+      },
+      "permissions": {
+        "view": {
+          "title": "Ogled izrezkov",
+          "description": "Oglejte si svoje izrezke, opombe in skupne izrezke."
+        },
+        "create": {
+          "title": "Ustvarjanje izrezkov",
+          "description": "Ustvarjanje novih izrezkov, opomb in map."
+        },
+        "edit": {
+          "title": "Urejanje izrezkov",
+          "description": "Preimenovanje ali spreminjanje obstoječih izrezkov in map."
+        },
+        "delete": {
+          "title": "Brisanje izrezkov",
+          "description": "Brisanje izrezkov in map."
+        },
+        "share": {
+          "title": "Souporaba izrezkov",
+          "description": "Souporaba izrezkov in map z drugimi uporabniki ali vlogami."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Mapa privzeto zložena",
+          "description": "Pri odprtju plošče Izrezki začnite z vsako mapo izrezkov zloženo."
+        },
+        "showCommands": {
+          "label": "Prikaži ukaze",
+          "description": "Pod imenom vsakega izrezka prikaži prvo vrstico njegovega ukaza."
+        },
+        "alwaysShowActions": {
+          "label": "Vedno prikaži gumbe",
+          "description": "Gumbe za zagon, kopiranje in urejanje pod vsakim izrezkom vedno prikaži. Če izklopite, se bodo prikazovali le ob drsenju miške."
+        },
+        "confirmExecution": {
+          "label": "Potrdi pred zagonom",
+          "description": "Pred zagonom ukaza iz izrezka v terminalu vprašaj za potrditev."
+        },
+        "fillSudoPassword": {
+          "label": "Izpolni sudo geslo",
+          "description": "Ko se odsek izvede na gostitelju brez terminala, odgovori na sudo poziv z sudo geslom gostitelja ali z njegovim SSH geslom, če sudo geslo ni nastavljeno."
+        },
+        "companionAutoOpen": {
+          "label": "Odpri ploščo z odlomki skupaj s terminalom",
+          "description": "Prikaži ploščo z odlomki, ko se terminal odpre na gostitelju, ki jih ima."
+        },
+        "companionSide": {
+          "label": "Stran plošče z odlomki",
+          "description": "Kje se plošča nahaja ob terminalu.",
+          "right": "Desno",
+          "left": "Levo",
+          "bottom": "Spodaj"
+        },
+        "companionSize": {
+          "label": "Velikost plošče z odlomki",
+          "description": "Širina ali višina (če je spodaj) v slikovnih točkah."
+        },
+        "companionEdgeButton": {
+          "label": "Gumb na robu za ploščo z odlomki",
+          "description": "Prikaži majhen gumb na robu terminala za odpiranje plošče."
+        }
+      },
+      "cancel": "Prekliči",
+      "loading": "Nalaganje...",
+      "searchPlaceholder": "Išči izrezke",
+      "newFolder": "Nova mapa",
+      "newSnippet": "Nov izresek",
+      "noFolder": "Brez mape",
+      "noSnippetsInFolder": "V tej mapi ni izrezkov",
+      "noTerminalTabsOpen": "Odprt ni noben zavihek terminala",
+      "run": "Zaženi",
+      "pasteToTerminal": "Prilepi v terminal",
+      "copySuccess": "Kopirano v odložišče",
+      "importFailed": "Uvoz izrezkov ni uspel",
+      "nameLabel": "Ime",
+      "namePlaceholder": "Ime izrezka",
+      "descriptionLabel": "Opis",
+      "descriptionPlaceholder": "Neobvezen opis",
+      "folderLabel": "Mapa",
+      "typeLabel": "Vrsta",
+      "typeCommand": "Ukaz",
+      "typeNote": "Opomba",
+      "commandLabel": "Ukaz",
+      "commandPlaceholder": "Ukaz za zagon, npr. systemctl status $HOST",
+      "noteLabel": "Opomba",
+      "notePlaceholder": "Besedilo za prilepitev v terminal",
+      "createSnippetTitle": "Ustvari izresek",
+      "createSnippetButton": "Ustvari izresek",
+      "createSuccess": "Izresek ustvarjen",
+      "createFailed": "Ustvarjanje izrezka ni uspelo",
+      "editSnippetTitle": "Uredi izresek",
+      "saveSnippetButton": "Shrani izresek",
+      "updateSuccess": "Izresek posodobljen",
+      "updateFailed": "Posodabljanje izrezka ni uspelo",
+      "deleteFailed": "Brisanje izrezka ni uspelo",
+      "createFolderTitle": "Ustvari mapo",
+      "createFolderButton": "Ustvari mapo",
+      "folderCreateSuccess": "Mapa ustvarjena",
+      "folderCreateFailed": "Ustvarjanje mape ni uspelo",
+      "editFolderTitle": "Uredi mapo",
+      "saveFolderButton": "Shrani mapo",
+      "folderEditSuccess": "Mapa posodobljena",
+      "folderEditFailed": "Posodabljanje mape ni uspelo",
+      "folderNameLabel": "Ime mape",
+      "folderNamePlaceholder": "Ime mape",
+      "folderIconLabel": "Ikona",
+      "folderDeleteSuccess": "Mapa je bila izbrisana",
+      "folderDeleteFailed": "Brisanje mape ni uspelo",
+      "confirmRunMessage": "Želite izvesti \"{{name}}\"?",
+      "confirmRunButton": "Izvedi",
+      "runSuccess_one": "Izveden ukaz \"{{name}}\" v {{count}} terminalu",
+      "runSuccess_two": "Izveden ukaz \"{{name}}\" v {{count}} terminalih",
+      "runSuccess_few": "Izveden ukaz \"{{name}}\" v {{count}} terminalih",
+      "runSuccess_other": "Izveden ukaz \"{{name}}\" v {{count}} terminalih",
+      "pasteSuccess_one": "Prilepljen \"{{name}}\" v {{count}} terminal",
+      "pasteSuccess_two": "Prilepljen \"{{name}}\" v {{count}} terminala",
+      "pasteSuccess_few": "Prilepljen \"{{name}}\" v {{count}} termnale",
+      "pasteSuccess_other": "Prilepljen \"{{name}}\" v {{count}} terminalih",
+      "admin": {
+        "tabTitle": "Utripki",
+        "count_one": "{{count}} ukaz",
+        "count_two": "{{count}} ukaza",
+        "count_few": "{{count}} ukazi",
+        "count_other": "{{count}} ukazov",
+        "add": "Dodaj utripek",
+        "namePlaceholder": "Ime utripka",
+        "contentPlaceholder": "Vsebina ukaza",
+        "folderPlaceholder": "Mapa (neobvezno)",
+        "empty": "Ta uporabnik nima utripkov",
+        "deleteConfirm": "Želite izbrisati utripek \"{{name}}\", ki pripada uporabniku {{username}}?",
+        "deleted": "Utripki je bil izbrisan",
+        "deleteFailed": "Brisanje utripka ni uspelo",
+        "requiredFields": "Ime utripka in vsebina sta obvezna",
+        "saved": "Utripki je bil shranjen",
+        "saveFailed": "Shranjevanje utripka ni uspelo",
+        "saving": "Shranjevanje...",
+        "save": "Shrani"
+      },
+      "settingsTitle": "Nastavitve utripkov",
+      "settingsDisplayTitle": "Prikaz",
+      "settingsBehaviorTitle": "Obnašanje",
+      "typeCommandHint": "Izvede se v aktivnem terminalu.",
+      "typeNoteHint": "Prilepi v aktivni terminal brez izvajanja.",
+      "variablesHint": "Spremenljivke: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} za shranjeno skrivnost",
+      "sharedBadge": "Skupno",
+      "copyToClipboard": "Kopiraj v odložišče",
+      "copyFailed": "Kopiranje v odložišče ni uspelo",
+      "moreOptions": "Več možnosti",
+      "moreActions": "Več dejanj",
+      "moveToFolder": "Premakni v mapo",
+      "deleteSnippet": "Izbriši utripek",
+      "deleteSnippetConfirm": "Želite izbrisati utripek \"{{name}}\"?",
+      "deleteSuccess": "Utripki je bil izbrisan",
+      "delete": "Izbriši",
+      "folderActions": "Dejanja mape",
+      "addSnippetHere": "Nov utripek tukaj",
+      "deleteFolder": "Izbriši mapo",
+      "deleteFolderConfirm": "Želite izbrisati mapo \"{{name}}\"? Njeni utripki bodo premaknjeni izven mape.",
+      "createFolderDescription": "Združite sorodne utripke.",
+      "editFolderDescription": "Spremenite ime, barvo ali ikono te mape.",
+      "folderColorLabel": "Barva",
+      "loadFailed": "Nalaganje utripkov ni uspelo",
+      "importSkipExisting": "Uvozi (preskoži obstoječe)",
+      "importOverwrite": "Uvozi (zapiši preko obstoječih)",
+      "importInvalidFile": "Ta datoteka ni veljaven izvoz utripkov",
+      "importSuccess": "Uvoženo: {{imported}}, posodobljeno: {{updated}}, preskočeno: {{skipped}}",
+      "exportSnippets": "Izvozi utripke",
+      "exportSuccess": "Utripki so bili izvoženi",
+      "exportFailed": "Izvoz utripkov ni uspelo",
+      "expandAll": "Razširi vse mape",
+      "collapseAll": "Strni vse mape",
+      "docsLink": "Dokumentacija",
+      "noSearchResults": "Noben utripek se ne ujema z vašim iskanjem",
+      "emptyTitle": "Še ni utripkov",
+      "emptyDescription": "Shranite ukaze, ki jih pogosto izvajate, in jih nato z enim klikom zaženite v terminalu.",
+      "shareSnippet": "Deli odsek",
+      "shareFolder": "Deli mapo",
+      "shareExpiry": "Poteče",
+      "shareExpiryOptions": {
+        "h0": "Nikoli",
+        "h1": "Čez 1 uro",
+        "h24": "Čez 1 dan",
+        "h168": "Čez 7 dni",
+        "h720": "Čez 30 dni"
+      },
+      "shareButton": "Deli",
+      "shareSuccess": "Deljeno z {{count}}",
+      "shareFailed": "Deljenje ni uspelo",
+      "shareLoadFailed": "Nalaganje podrobnosti deljenja ni uspelo",
+      "currentAccess": "Trenutni dostop",
+      "notSharedYet": "Še ni deljeno z nikomer",
+      "revokeAccess": "Prekliči",
+      "revokeSuccess": "Dostop je bil preklican",
+      "revokeFailed": "Preklic dostopa ni uspel",
+      "close": "Zapri",
+      "targetHostsLabel": "Ciljni gostitelji",
+      "targetHostsHint": "Izberite gostitelje, na katerih želite ta ukaz izvesti neposredno, brez odprtega terminala. Pustite prazno, da se izvede v aktivnem terminalu.",
+      "clearTargetHosts": "Počisti",
+      "noHostsAvailable": "Ni na voljo gostiteljev",
+      "searchHosts": "Išči gostitelje",
+      "runOnTargets": "Zaženi na ciljnih gostiteljih",
+      "executionResultTitle": "Rezultati za \"{{name}}\"",
+      "executionResultDescription": "Izhod iz vsakega ciljnega gostitelja.",
+      "executionSuccess": "Uspešno",
+      "executionFailed": "Ni uspelo",
+      "directRunSuccess_one": "Izveden ukaz \"{{name}}\" na {{count}} gostitelju",
+      "directRunSuccess_two": "Izveden ukaz \"{{name}}\" na {{count}} gostiteljih",
+      "directRunSuccess_few": "Izveden ukaz \"{{name}}\" na {{count}} gostiteljih",
+      "directRunSuccess_other": "Izveden ukaz \"{{name}}\" na {{count}} gostiteljih",
+      "directRunPartialFail": "Ukaz \"{{name}}\" ni uspel na nekaterih gostiteljih",
+      "reorderFailed": "Ponovno razporejanje odsekov ni uspelo",
+      "dropToRemoveFromFolder": "Spustite sem, da premaknete iz mape",
+      "shareSnippetTitle": "Deli \"{{name}}\"",
+      "shareFolderTitle": "Deli mapo \"{{name}}\"",
+      "shareWith": "Deli z",
+      "usersTab": "Uporabniki",
+      "rolesTab": "Vloge",
+      "shareSearchPlaceholder": "Išči uporabnike ali vloge",
+      "shareNoMatches": "Ni zadetkov",
+      "shareWithCount": "Deli z {{count}}",
+      "shareFolderHint": "Deli vse odseke v tej mapi. Odseki, dodani kasneje, se ne delijo samodejno.",
+      "shareFolderSummary_one": "V tej mapi je skupno {{count}} ukaz",
+      "shareFolderSummary_two": "V tej mapi sta skupno {{count}} ukaza",
+      "shareFolderSummary_few": "V tej mapi so skupno {{count}} ukazi",
+      "shareFolderSummary_other": "V tej mapi je skupno {{count}} ukazov",
+      "grantedBy": "Podelil",
+      "expired": "Potečeno",
+      "variablesDialogTitle": "Zaženi \"{{name}}\"",
+      "variablesDialogDescription": "Izpolnite vrednosti, ki jih ta odsek potrebuje preden ga zaženete.",
+      "variablesPreviewLabel": "Predogled",
+      "variablesConfirmButton": "Zaženi",
+      "keybindings": {
+        "runSnippet": "Zaženi obstoječi odsek",
+        "snippetLabel": "Odsek",
+        "selectSnippet": "Izberite odsek",
+        "snippetMissing": "odsek ni najden",
+        "snippetRequired": "Izberite odsek"
+      },
+      "paletteHintRun": "Zaženi v aktivnem zavihku terminala",
+      "host": {
+        "startupTitle": "Odsek za zagon",
+        "quickActionsTitle": "Hitra dejanja",
+        "quickActionsDescription": "Hitra dejanja se pojavijo kot gumbi na orodni vrstici Metrik gostitelja za izvajanje ukazov z enim klikom.",
+        "noQuickActions": "Še ni hitrih dejanj.",
+        "buttonLabel": "Oznaka gumba",
+        "selectSnippet": "Izberi odlomek...",
+        "addQuickAction": "Dodaj dejanje",
+        "tabTitle": "Odlomki",
+        "startupDescription": "Izvede se v terminalu ob vsaki povezavi s tem gostiteljem. Spremenljivke, kot je $HOST, se izpolnijo; odlomek, ki zahteva vnos, se preskoči.",
+        "none": "Brez",
+        "removeQuickAction": "Odstrani hitro dejanje",
+        "settings": {
+          "showPanel": {
+            "label": "Plošča ob terminalu",
+            "description": "Ponudi ploščo z odlomki ob SSH terminalu tega gostitelja."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Izvajanje {{name}}...",
+        "succeeded": "{{name}} je bilo uspešno zaključeno",
+        "failed": "{{name}} ni uspelo",
+        "error": "Izvajanje {{name}} ni uspelo"
+      },
+      "paletteHintPaste": "Prilepi v aktivno zavihek terminala",
+      "targetTerminals": "Izvedi v",
+      "targetTerminalsHint": "izbirno, sicer aktivni zavihek",
+      "selectAll": "Vse",
+      "selectNone": "Brez",
+      "plugin": {
+        "name": "Odlomki",
+        "description": "Shranite ukaze, ki jih pogosto izvajate, in jih z enim klikom izvedite v terminalu ali na več gostiteljih."
+      },
+      "revokeConfirm": "Odstraniti dostop za {{name}}?",
+      "companion": {
+        "toggle": "Plošča z odlomki",
+        "refresh": "Osveži"
+      },
+      "card": {
+        "title": "Odlomki",
+        "runsOn": "Zažene se na {{hosts}}"
+      },
+      "secrets": {
+        "title": "Skrivnosti",
+        "description": "Vrednost shranite enkrat in jo uporabite v katerem koli fragmentu kot {{example}}. Shranjena je šifrirano in se vstavi, ko se fragment izvede. Vrednosti se nikoli več ne prikažejo.",
+        "empty": "Še ni skrivnosti.",
+        "add": "Dodaj skrivnost",
+        "edit": "Uredi skrivnost",
+        "delete": "Izbriši",
+        "deleteConfirm": "Izbrišete skrivnost {{name}}?",
+        "save": "Shrani",
+        "cancel": "Prekliči",
+        "namePlaceholder": "Ime, na primer API_KEY",
+        "nameInvalid": "Uporabite samo črke, številke in podčrtaje ter ne začnite s številko.",
+        "valuePlaceholder": "Vrednost",
+        "valueKeepPlaceholder": "Nova vrednost (pustite prazno, če želite ohraniti trenutno)",
+        "descriptionPlaceholder": "Opis (neobvezno)",
+        "saveFailed": "Skrivnosti ni bilo mogoče shraniti",
+        "deleteFailed": "Skrivnosti ni bilo mogoče izbrisati",
+        "missing": "Ta fragment uporablja skrivnosti, ki jih niste shranili: {{names}}",
+        "loadFailed": "Skrivnosti, ki jih uporablja ta fragment, ni bilo mogoče naložiti",
+        "usesSecrets": "Uporablja shranjene skrivnosti"
+      },
+      "operations": {
+        "list": {
+          "title": "Seznam odlomkov"
+        },
+        "run": {
+          "title": "Izvedi odlomek",
+          "description": "Izvede enega od vaših odlomkov na gostitelju. Skrivnosti v njem se izpolnijo in se nikoli ne prikažejo v zgodovini."
+        },
+        "snippet": "Odlomek"
+      },
+      "widget": {
+        "loading": "Nalaganje...",
+        "empty": "Še ni odlomkov",
+        "copy": "Kopiraj",
+        "copied": "Kopirano",
+        "maxItems": "Število prikazanih odlomkov"
+      }
     }
   }
 }

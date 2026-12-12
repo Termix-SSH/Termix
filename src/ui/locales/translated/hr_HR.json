@@ -4875,6 +4875,327 @@
       "tree": {
         "containers": "Kontejneri"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Isječci"
+      },
+      "permissions": {
+        "view": {
+          "title": "Pregled isječaka",
+          "description": "Pregled vlastitih isječaka, bilješki i dijeljenih isječaka."
+        },
+        "create": {
+          "title": "Izrada isječaka",
+          "description": "Izrada novih isječaka, bilješki i mapa."
+        },
+        "edit": {
+          "title": "Uređivanje isječaka",
+          "description": "Preimenovanje ili izmjena postojećih isječaka i mapa."
+        },
+        "delete": {
+          "title": "Brisanje isječaka",
+          "description": "Brisanje isječaka i mapa."
+        },
+        "share": {
+          "title": "Dijeljenje isječaka",
+          "description": "Dijeljenje isječaka i mapa s drugim korisnicima ili ulogama."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Zadano sažmi mape",
+          "description": "Započni svaku mapu isječaka sažetu pri otvaranju ploče Isječci."
+        },
+        "showCommands": {
+          "label": "Prikaži naredbe",
+          "description": "Prikaži prvi redak naredbe svakog isječka ispod njegovog naziva."
+        },
+        "alwaysShowActions": {
+          "label": "Uvijek prikaži gumbe",
+          "description": "Održite gumbe za pokretanje, kopiranje i uređivanje ispod svakog isječka vidljivima. Isključite da bi se prikazivali samo pri prelasku mišem."
+        },
+        "confirmExecution": {
+          "label": "Potvrdi prije pokretanja",
+          "description": "Zatraži potvrdnu poruku prije pokretanja isječka naredbe u terminalu."
+        },
+        "fillSudoPassword": {
+          "label": "Popuni sudo lozinku",
+          "description": "Kada se isječak izvrši na hostu bez terminala, odgovori na sudo upit s sudo lozinkom hosta ili SSH lozinkom ako sudo lozinka nije postavljena."
+        },
+        "companionAutoOpen": {
+          "label": "Otvori panel isječaka s terminalom",
+          "description": "Prikaži panel isječaka kada se terminal otvori na hostu koji ga ima."
+        },
+        "companionSide": {
+          "label": "Stranica panela isječaka",
+          "description": "Gdje se panel nalazi pored terminala.",
+          "right": "Desno",
+          "left": "Lijevo",
+          "bottom": "Dolje"
+        },
+        "companionSize": {
+          "label": "Veličina panela isječaka",
+          "description": "Širina, ili visina na dnu, u pikselima."
+        },
+        "companionEdgeButton": {
+          "label": "Gumb na rubu panela isječaka",
+          "description": "Prikaži mali gumb na rubu terminala za otvaranje ploče."
+        }
+      },
+      "cancel": "Otkaži",
+      "loading": "Učitavanje...",
+      "searchPlaceholder": "Pretraži isječke",
+      "newFolder": "Nova mapa",
+      "newSnippet": "Novi isječak",
+      "noFolder": "Bez mape",
+      "noSnippetsInFolder": "Nema isječaka u ovoj mapi",
+      "noTerminalTabsOpen": "Nema otvorenog kartice terminala",
+      "run": "Pokreni",
+      "pasteToTerminal": "Zalijepi u terminal",
+      "copySuccess": "Kopirano u međuspremnik",
+      "importFailed": "Neuspjelo uvoz isječaka",
+      "nameLabel": "Naziv",
+      "namePlaceholder": "Naziv isječka",
+      "descriptionLabel": "Opis",
+      "descriptionPlaceholder": "Opcionalni opis",
+      "folderLabel": "Mapa",
+      "typeLabel": "Vrsta",
+      "typeCommand": "Naredba",
+      "typeNote": "Bilješka",
+      "commandLabel": "Naredba",
+      "commandPlaceholder": "Naredba za pokretanje, npr. systemctl status $HOST",
+      "noteLabel": "Bilješka",
+      "notePlaceholder": "Tekst za lijepljenje u terminal",
+      "createSnippetTitle": "Izradi isječak",
+      "createSnippetButton": "Izradi isječak",
+      "createSuccess": "Isječak izrađen",
+      "createFailed": "Neuspjelo izraditi isječak",
+      "editSnippetTitle": "Uredi isječak",
+      "saveSnippetButton": "Spremi isječak",
+      "updateSuccess": "Isječak ažuriran",
+      "updateFailed": "Neuspjelo ažurirati isječak",
+      "deleteFailed": "Neuspjelo obrisati isječak",
+      "createFolderTitle": "Izradi mapu",
+      "createFolderButton": "Izradi mapu",
+      "folderCreateSuccess": "Mapa izrađena",
+      "folderCreateFailed": "Neuspjelo izraditi mapu",
+      "editFolderTitle": "Uredi mapu",
+      "saveFolderButton": "Spremi mapu",
+      "folderEditSuccess": "Mapa ažurirana",
+      "folderEditFailed": "Neuspjelo ažurirati mapu",
+      "folderNameLabel": "Naziv mape",
+      "folderNamePlaceholder": "Naziv mape",
+      "folderIconLabel": "Ikona",
+      "folderDeleteSuccess": "Mapa je obrisana",
+      "folderDeleteFailed": "Brisanje mape nije uspjelo",
+      "confirmRunMessage": "Izvršiti \"{{name}}\"?",
+      "confirmRunButton": "Izvrši",
+      "runSuccess_one": "Pokrenuto \"{{name}}\" na {{count}} terminalu",
+      "runSuccess_few": "Pokrenuto \"{{name}}\" na {{count}} terminala",
+      "runSuccess_other": "Pokrenuto \"{{name}}\" na {{count}} terminala",
+      "pasteSuccess_one": "Zalijepljeno \"{{name}}\" u {{count}} terminal",
+      "pasteSuccess_few": "Zalijepljeno \"{{name}}\" u {{count}} terminala",
+      "pasteSuccess_other": "Zalijepljeno \"{{name}}\" u {{count}} terminala",
+      "admin": {
+        "tabTitle": "Iscijeci",
+        "count_one": "{{count}} isječak",
+        "count_few": "{{count}} isječka",
+        "count_other": "{{count}} isječaka",
+        "add": "Dodaj iscjecak",
+        "namePlaceholder": "Naziv iscjeca",
+        "contentPlaceholder": "Sadržaj naredbe",
+        "folderPlaceholder": "Mapa (opcionalno)",
+        "empty": "Ovaj korisnik nema iscjecaka",
+        "deleteConfirm": "Obrisati iscjecak \"{{name}}\" koji pripada korisniku {{username}}?",
+        "deleted": "Iscijecak je obrisan",
+        "deleteFailed": "Brisanje iscjeca nije uspjelo",
+        "requiredFields": "Naziv i sadržaj iscjeca su obavezni",
+        "saved": "Iscijecak je spremljen",
+        "saveFailed": "Spremanje iscjeca nije uspjelo",
+        "saving": "Spremanje...",
+        "save": "Spremi"
+      },
+      "settingsTitle": "Postavke iscjecaka",
+      "settingsDisplayTitle": "Prikaz",
+      "settingsBehaviorTitle": "Ponašanje",
+      "typeCommandHint": "Izvršava se u aktivnom terminalu.",
+      "typeNoteHint": "Umetne se u aktivni terminal bez izvršavanja.",
+      "variablesHint": "Varijable: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} za spremljenu tajnu",
+      "sharedBadge": "Dijeljeno",
+      "copyToClipboard": "Kopiraj u međuspremnik",
+      "copyFailed": "Kopiranje u međuspremnik nije uspjelo",
+      "moreOptions": "Više opcija",
+      "moreActions": "Više radnji",
+      "moveToFolder": "Premjesti u mapu",
+      "deleteSnippet": "Obriši iscjecak",
+      "deleteSnippetConfirm": "Obrisati iscjecak \"{{name}}\"?",
+      "deleteSuccess": "Iscijecak je obrisan",
+      "delete": "Obriši",
+      "folderActions": "Radnje s mapom",
+      "addSnippetHere": "Novi iscjecak ovdje",
+      "deleteFolder": "Obriši mapu",
+      "deleteFolderConfirm": "Obrisati mapu \"{{name}}\"? Njezini iscjeci se izmještaju iz mape.",
+      "createFolderDescription": "Grupirajte povezane iscjecake zajedno.",
+      "editFolderDescription": "Promijenite naziv, boju ili ikonu ove mape.",
+      "folderColorLabel": "Boja",
+      "loadFailed": "Učitavanje iscjecaka nije uspjelo",
+      "importSkipExisting": "Uvezi (preskoči postojeće)",
+      "importOverwrite": "Uvezi (prepiši postojeće)",
+      "importInvalidFile": "Ta datoteka nije valjani izvoz iscjecaka",
+      "importSuccess": "Uvezeno: {{imported}}, ažurirano: {{updated}}, preskočeno: {{skipped}}",
+      "exportSnippets": "Izvezi iscjecake",
+      "exportSuccess": "Iscjeci su izvezeni",
+      "exportFailed": "Izvoz iscjecaka nije uspio",
+      "expandAll": "Proširi sve mape",
+      "collapseAll": "Sažmi sve mape",
+      "docsLink": "Dokumentacija",
+      "noSearchResults": "Nema iscjecaka koji odgovaraju pretrazi",
+      "emptyTitle": "Još nema iscjecaka",
+      "emptyDescription": "Spremite naredbe koje često pokrećete, a zatim ih pokrenite u terminalu jednim klikom.",
+      "shareSnippet": "Dijeli isječak",
+      "shareFolder": "Dijeli mapu",
+      "shareExpiry": "Istječe",
+      "shareExpiryOptions": {
+        "h0": "Nikada",
+        "h1": "Za 1 sat",
+        "h24": "Za 1 dan",
+        "h168": "Za 7 dana",
+        "h720": "Za 30 dana"
+      },
+      "shareButton": "Dijeli",
+      "shareSuccess": "Podijeljeno s {{count}}",
+      "shareFailed": "Dijeljenje nije uspjelo",
+      "shareLoadFailed": "Učitavanje detalja o dijeljenju nije uspjelo",
+      "currentAccess": "Trenutni pristup",
+      "notSharedYet": "Još nije podijeljeno s nikim",
+      "revokeAccess": "Opozovi",
+      "revokeSuccess": "Pristup je opozvan",
+      "revokeFailed": "Opoziv pristupa nije uspio",
+      "close": "Zatvori",
+      "targetHostsLabel": "Ciljani hostovi",
+      "targetHostsHint": "Odaberite hostove na kojima želite izravno pokrenuti ovu naredbu, bez otvorenog terminala. Ostavite prazno za pokretanje u aktivnom terminalu.",
+      "clearTargetHosts": "Izbriši",
+      "noHostsAvailable": "Nema dostupnih hostova",
+      "searchHosts": "Pretraži hostove",
+      "runOnTargets": "Pokreni na ciljanim hostovima",
+      "executionResultTitle": "Rezultati za \"{{name}}\"",
+      "executionResultDescription": "Izlaz s svakog ciljanog hosta.",
+      "executionSuccess": "Uspjeh",
+      "executionFailed": "Neuspjeh",
+      "directRunSuccess_one": "Pokrenuto \"{{name}}\" na {{count}} hostu",
+      "directRunSuccess_few": "Pokrenuto \"{{name}}\" na {{count}} hostova",
+      "directRunSuccess_other": "Pokrenuto \"{{name}}\" na {{count}} hostova",
+      "directRunPartialFail": "\"{{name}}\" nije uspio na nekim hostovima",
+      "reorderFailed": "Ponovno poredavanje isječaka nije uspjelo",
+      "dropToRemoveFromFolder": "Spustite ovdje za izbacivanje iz mape",
+      "shareSnippetTitle": "Dijeli \"{{name}}\"",
+      "shareFolderTitle": "Dijeli mapu \"{{name}}\"",
+      "shareWith": "Dijeli s",
+      "usersTab": "Korisnici",
+      "rolesTab": "Uloge",
+      "shareSearchPlaceholder": "Pretraži korisnike ili uloge",
+      "shareNoMatches": "Nema rezultata",
+      "shareWithCount": "Dijeli s {{count}}",
+      "shareFolderHint": "Dijeli svaki isječak u ovoj mapi. Isječci dodani kasnije se ne dijele automatski.",
+      "shareFolderSummary_one": "Dijeljeno {{count}} isječak u ovoj mapi",
+      "shareFolderSummary_few": "Dijeljeno {{count}} isječka u ovoj mapi",
+      "shareFolderSummary_other": "Dijeljeno {{count}} isječaka u ovoj mapi",
+      "grantedBy": "Dijeljeno od",
+      "expired": "Isteklo",
+      "variablesDialogTitle": "Pokreni \"{{name}}\"",
+      "variablesDialogDescription": "Unesite vrijednosti koje ovaj isječak zahtijeva prije pokretanja.",
+      "variablesPreviewLabel": "Pregled",
+      "variablesConfirmButton": "Pokreni",
+      "keybindings": {
+        "runSnippet": "Pokreni postojeći isječak",
+        "snippetLabel": "Isječak",
+        "selectSnippet": "Odaberi isječak",
+        "snippetMissing": "isječak nije pronađen",
+        "snippetRequired": "Odaberi isječak"
+      },
+      "paletteHintRun": "Pokreni u aktivnoj kartici terminala",
+      "host": {
+        "startupTitle": "Isječak za pokretanje",
+        "quickActionsTitle": "Brze radnje",
+        "quickActionsDescription": "Brze radnje pojavljuju se kao gumbi u alatnoj traci Metrika hosta za pokretanje naredbe jednim klikom.",
+        "noQuickActions": "Još nema brzih radnji.",
+        "buttonLabel": "Oznaka gumba",
+        "selectSnippet": "Odaberi isječak...",
+        "addQuickAction": "Dodaj akciju",
+        "tabTitle": "Isječci",
+        "startupDescription": "Pokreće se u terminalu svaki put kada se poveže s ovim poslužiteljem. Varijable poput $HOST se popunjavaju; isječci koji traže unos se preskaču.",
+        "none": "Ništa",
+        "removeQuickAction": "Ukloni brzu akciju",
+        "settings": {
+          "showPanel": {
+            "label": "Ploča uz terminal",
+            "description": "Ponudi ploču sa isječcima uz SSH terminal ovog hosta."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Izvršavanje {{name}}...",
+        "succeeded": "{{name}} uspješno završen",
+        "failed": "{{name}} nije uspio",
+        "error": "Izvršavanje {{name}} nije uspjelo"
+      },
+      "paletteHintPaste": "Zalijepi u aktivnu karticu terminala",
+      "targetTerminals": "Pokreni u",
+      "targetTerminalsHint": "opcionalno, inače aktivna kartica",
+      "selectAll": "Sve",
+      "selectNone": "Ništa",
+      "plugin": {
+        "name": "Isječci",
+        "description": "Spremite naredbe koje često pokrećete i pokrenite ih u terminalu ili na mnogim hostovima jednim klikom."
+      },
+      "revokeConfirm": "Ukloniti pristup za {{name}}?",
+      "companion": {
+        "toggle": "Ploča sa isječcima",
+        "refresh": "Osvježi"
+      },
+      "card": {
+        "title": "Isječci",
+        "runsOn": "Pokreće se na {{hosts}}"
+      },
+      "secrets": {
+        "title": "Tajne",
+        "description": "Spremite vrijednost jednom i koristite je u bilo kojem isječku kao {{example}}. Sprema se šifrirano i popunjava se pri pokretanju isječka. Vrijednosti se nikada više ne prikazuju.",
+        "empty": "Još nema tajni.",
+        "add": "Dodaj tajnu",
+        "edit": "Uredi tajnu",
+        "delete": "Izbriši",
+        "deleteConfirm": "Izbrisati tajnu {{name}}?",
+        "save": "Spremi",
+        "cancel": "Otkaži",
+        "namePlaceholder": "Naziv, na primjer API_KEY",
+        "nameInvalid": "Koristite samo slova, brojeve i _, a ne počinjite s brojem.",
+        "valuePlaceholder": "Vrijednost",
+        "valueKeepPlaceholder": "Nova vrijednost (ostavite prazno za zadržavanje trenutne)",
+        "descriptionPlaceholder": "Opis (opcionalno)",
+        "saveFailed": "Tajna se nije mogla spremiti",
+        "deleteFailed": "Tajna se nije mogla izbrisati",
+        "missing": "Ovaj isječak koristi tajne koje niste spremili: {{names}}",
+        "loadFailed": "Tajne koje ovaj isječak koristi nisu se mogle učitati",
+        "usesSecrets": "Koristi spremljene tajne"
+      },
+      "operations": {
+        "list": {
+          "title": "Popis isječaka"
+        },
+        "run": {
+          "title": "Izvrši isječak",
+          "description": "Izvršava jedan od vaših isječaka na hostu. Tajni podaci se automatski upisuju i nikada se ne prikazuju u povijesti."
+        },
+        "snippet": "Isječak"
+      },
+      "widget": {
+        "loading": "Učitavanje...",
+        "empty": "Još nema isječaka",
+        "copy": "Kopiraj",
+        "copied": "Kopirano",
+        "maxItems": "Broj prikazanih isječaka"
+      }
     }
   }
 }

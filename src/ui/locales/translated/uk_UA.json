@@ -4982,6 +4982,332 @@
       "tree": {
         "containers": "Контейнери"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Уривки"
+      },
+      "permissions": {
+        "view": {
+          "title": "Перегляд уривків",
+          "description": "Перегляд власних уривків, нотаток та спільних уривків."
+        },
+        "create": {
+          "title": "Створення уривків",
+          "description": "Створення нових уривків, нотаток та папок."
+        },
+        "edit": {
+          "title": "Редагування уривків",
+          "description": "Перейменування або зміна існуючих уривків та папок."
+        },
+        "delete": {
+          "title": "Видалення уривків",
+          "description": "Видалення уривків та папок."
+        },
+        "share": {
+          "title": "Спільний доступ до уривків",
+          "description": "Надання спільного доступу до уривків та папок іншим користувачам або ролям."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Згортати папки за замовчуванням",
+          "description": "Відкривати кожну папку з уривками згорнутою при відкритті панелі «Уривки»."
+        },
+        "showCommands": {
+          "label": "Показувати команди",
+          "description": "Показувати перший рядок команди кожного уривка під його назвою."
+        },
+        "alwaysShowActions": {
+          "label": "Завжди показувати кнопки",
+          "description": "Залишати кнопки запуску, копіювання та редагування під кожним уривком видимими. Вимкніть, щоб показувати їх лише при наведенні курсора."
+        },
+        "confirmExecution": {
+          "label": "Підтверджувати перед запуском",
+          "description": "Запитувати підтвердження перед запуском уривка з командою в терміналі."
+        },
+        "fillSudoPassword": {
+          "label": "Заповнити пароль sudo",
+          "description": "Коли фрагмент виконується на хості без терміналу, відповідайте на запит sudo паролем sudo цього хоста, або паролем SSH, якщо пароль sudo не вказано."
+        },
+        "companionAutoOpen": {
+          "label": "Відкривати панель фрагментів разом із терміналом",
+          "description": "Показувати панель фрагментів, коли термінал відкривається на хості, де вона доступна."
+        },
+        "companionSide": {
+          "label": "Розташування панелі фрагментів",
+          "description": "Де панель розміщується поруч із терміналом.",
+          "right": "Справа",
+          "left": "Сліва",
+          "bottom": "Знизу"
+        },
+        "companionSize": {
+          "label": "Розмір панелі фрагментів",
+          "description": "Ширина або висота (якщо знизу) у пікселях."
+        },
+        "companionEdgeButton": {
+          "label": "Кнопка на краю для панелі фрагментів",
+          "description": "Показувати невелику кнопку на краю терміналу для відкриття панелі."
+        }
+      },
+      "cancel": "Скасувати",
+      "loading": "Завантаження...",
+      "searchPlaceholder": "Пошук уривків",
+      "newFolder": "Нова папка",
+      "newSnippet": "Новий уривок",
+      "noFolder": "Без папки",
+      "noSnippetsInFolder": "У цій папці немає уривків",
+      "noTerminalTabsOpen": "Відкритих вкладок терміналу немає",
+      "run": "Запустити",
+      "pasteToTerminal": "Вставити в термінал",
+      "copySuccess": "Скопійовано в буфер обміну",
+      "importFailed": "Не вдалося імпортувати уривки",
+      "nameLabel": "Назва",
+      "namePlaceholder": "Назва уривка",
+      "descriptionLabel": "Опис",
+      "descriptionPlaceholder": "Опис (необов’язково)",
+      "folderLabel": "Папка",
+      "typeLabel": "Тип",
+      "typeCommand": "Команда",
+      "typeNote": "Нотатка",
+      "commandLabel": "Команда",
+      "commandPlaceholder": "Команду для запуску, наприклад systemctl status $HOST",
+      "noteLabel": "Нотатка",
+      "notePlaceholder": "Текст для вставки в термінал",
+      "createSnippetTitle": "Створення уривка",
+      "createSnippetButton": "Створити уривок",
+      "createSuccess": "Уривок створено",
+      "createFailed": "Не вдалося створити уривок",
+      "editSnippetTitle": "Редагування уривка",
+      "saveSnippetButton": "Зберегти уривок",
+      "updateSuccess": "Уривок оновлено",
+      "updateFailed": "Не вдалося оновити уривок",
+      "deleteFailed": "Не вдалося видалити уривок",
+      "createFolderTitle": "Створення папки",
+      "createFolderButton": "Створити папку",
+      "folderCreateSuccess": "Папку створено",
+      "folderCreateFailed": "Не вдалося створити папку",
+      "editFolderTitle": "Редагування папки",
+      "saveFolderButton": "Зберегти папку",
+      "folderEditSuccess": "Папку оновлено",
+      "folderEditFailed": "Не вдалося оновити папку",
+      "folderNameLabel": "Назва папки",
+      "folderNamePlaceholder": "Назва папки",
+      "folderIconLabel": "Іконка",
+      "folderDeleteSuccess": "Папку видалено",
+      "folderDeleteFailed": "Не вдалося видалити папку",
+      "confirmRunMessage": "Виконати «{{name}}»?",
+      "confirmRunButton": "Виконати",
+      "runSuccess_one": "Виконано «{{name}}» у {{count}} терміналі",
+      "runSuccess_few": "Виконано «{{name}}» у {{count}} терміналах",
+      "runSuccess_many": "Виконано «{{name}}» у {{count}} терміналах",
+      "runSuccess_other": "Виконано «{{name}}» у {{count}} терміналах",
+      "pasteSuccess_one": "Вставлено «{{name}}» у {{count}} термінал",
+      "pasteSuccess_few": "Вставлено «{{name}}» у {{count}} термінали",
+      "pasteSuccess_many": "Вставлено «{{name}}» у {{count}} терміналів",
+      "pasteSuccess_other": "Вставлено «{{name}}» у {{count}} терміналів",
+      "admin": {
+        "tabTitle": "Уривки",
+        "count_one": "{{count}} фрагмент",
+        "count_few": "{{count}} фрагменти",
+        "count_many": "{{count}} фрагментів",
+        "count_other": "{{count}} фрагментів",
+        "add": "Додати уривок",
+        "namePlaceholder": "Назва уривка",
+        "contentPlaceholder": "Вміст команди",
+        "folderPlaceholder": "Папка (необов’язково)",
+        "empty": "У цього користувача немає уривків",
+        "deleteConfirm": "Видалити уривок «{{name}}», що належить {{username}}?",
+        "deleted": "Уривок видалено",
+        "deleteFailed": "Не вдалося видалити уривок",
+        "requiredFields": "Назва та вміст уривка є обов’язковими",
+        "saved": "Уривок збережено",
+        "saveFailed": "Не вдалося зберегти уривок",
+        "saving": "Збереження...",
+        "save": "Зберегти"
+      },
+      "settingsTitle": "Налаштування уривків",
+      "settingsDisplayTitle": "Відображення",
+      "settingsBehaviorTitle": "Поведінка",
+      "typeCommandHint": "Виконується в активному терміналі.",
+      "typeNoteHint": "Вставляється в активний термінал без виконання.",
+      "variablesHint": "Змінні: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} для збереженого секрету",
+      "sharedBadge": "Спільний",
+      "copyToClipboard": "Копіювати в буфер обміну",
+      "copyFailed": "Не вдалося скопіювати в буфер обміну",
+      "moreOptions": "Більше опцій",
+      "moreActions": "Більше дій",
+      "moveToFolder": "Перемістити в папку",
+      "deleteSnippet": "Видалити уривок",
+      "deleteSnippetConfirm": "Видалити уривок «{{name}}»?",
+      "deleteSuccess": "Уривок видалено",
+      "delete": "Видалити",
+      "folderActions": "Дії з папкою",
+      "addSnippetHere": "Новий уривок тут",
+      "deleteFolder": "Видалити папку",
+      "deleteFolderConfirm": "Видалити папку «{{name}}»? Її уривки вийдуть з папки.",
+      "createFolderDescription": "Групувати пов’язані уривки разом.",
+      "editFolderDescription": "Змінити назву, колір або іконку цієї папки.",
+      "folderColorLabel": "Колір",
+      "loadFailed": "Не вдалося завантажити уривки",
+      "importSkipExisting": "Імпортувати (пропустити існуючі)",
+      "importOverwrite": "Імпортувати (перезаписати існуючі)",
+      "importInvalidFile": "Цей файл не є валідним експортом уривків",
+      "importSuccess": "Імпортовано: {{imported}}, оновлено: {{updated}}, пропущено: {{skipped}}",
+      "exportSnippets": "Експортувати уривки",
+      "exportSuccess": "Уривки експортовано",
+      "exportFailed": "Не вдалося експортувати уривки",
+      "expandAll": "Розгорнути всі папки",
+      "collapseAll": "Згорнути всі папки",
+      "docsLink": "Документація",
+      "noSearchResults": "Не знайдено уривків, що відповідають пошуку",
+      "emptyTitle": "Ще немає уривків",
+      "emptyDescription": "Зберігайте команди, які ви часто використовуєте, і запускайте їх у терміналі одним кліком.",
+      "shareSnippet": "Поділитися фрагментом",
+      "shareFolder": "Поділитися папкою",
+      "shareExpiry": "Термін дії",
+      "shareExpiryOptions": {
+        "h0": "Ніколи",
+        "h1": "Через 1 годину",
+        "h24": "Через 1 день",
+        "h168": "Через 7 днів",
+        "h720": "Через 30 днів"
+      },
+      "shareButton": "Поділитися",
+      "shareSuccess": "Поділено з {{count}}",
+      "shareFailed": "Не вдалося поділитися",
+      "shareLoadFailed": "Не вдалося завантажити деталі спільного доступу",
+      "currentAccess": "Поточний доступ",
+      "notSharedYet": "Ще ні з ким не поділено",
+      "revokeAccess": "Відкликати",
+      "revokeSuccess": "Доступ відкликано",
+      "revokeFailed": "Не вдалося відкликати доступ",
+      "close": "Закрити",
+      "targetHostsLabel": "Цільові хости",
+      "targetHostsHint": "Оберіть хости, на яких потрібно запустити цю команду безпосередньо, без відкритого терміналу. Залиште порожнім, щоб запустити в активному терміналі.",
+      "clearTargetHosts": "Очистити",
+      "noHostsAvailable": "Немає доступних хостів",
+      "searchHosts": "Пошук хостів",
+      "runOnTargets": "Запустити на цільових хостах",
+      "executionResultTitle": "Результати для «{{name}}»",
+      "executionResultDescription": "Вивід з кожного цільового хоста.",
+      "executionSuccess": "Успішно",
+      "executionFailed": "Не вдалося",
+      "directRunSuccess_one": "Виконано «{{name}}» на {{count}} хості",
+      "directRunSuccess_few": "Виконано «{{name}}» на {{count}} хостах",
+      "directRunSuccess_many": "Виконано «{{name}}» на {{count}} хостах",
+      "directRunSuccess_other": "Виконано «{{name}}» на {{count}} хостах",
+      "directRunPartialFail": "«{{name}}» не вдалося запустити на деяких хостах",
+      "reorderFailed": "Не вдалося змінити порядок фрагментів",
+      "dropToRemoveFromFolder": "Перетягніть сюди, щоб вийти з папки",
+      "shareSnippetTitle": "Поділитися «{{name}}»",
+      "shareFolderTitle": "Поділитися папкою «{{name}}»",
+      "shareWith": "Поділитися з",
+      "usersTab": "Користувачі",
+      "rolesTab": "Ролі",
+      "shareSearchPlaceholder": "Пошук користувачів або ролей",
+      "shareNoMatches": "Нічого не знайдено",
+      "shareWithCount": "Поділитися з {{count}}",
+      "shareFolderHint": "Дозволяє доступ до кожного фрагмента в цій папці. Фрагменти, додані пізніше, не діляться автоматично.",
+      "shareFolderSummary_one": "Поділено {{count}} фрагмент у цій папці",
+      "shareFolderSummary_few": "Поділено {{count}} фрагменти у цій папці",
+      "shareFolderSummary_many": "Поділено {{count}} фрагментів у цій папці",
+      "shareFolderSummary_other": "Поділено {{count}} фрагментів у цій папці",
+      "grantedBy": "Надано доступ",
+      "expired": "Термін дії минув",
+      "variablesDialogTitle": "Запустити «{{name}}»",
+      "variablesDialogDescription": "Заповніть значення, необхідні цьому фрагменту, перед запуском.",
+      "variablesPreviewLabel": "Попередній перегляд",
+      "variablesConfirmButton": "Запустити",
+      "keybindings": {
+        "runSnippet": "Запустити існуючий фрагмент",
+        "snippetLabel": "Фрагмент",
+        "selectSnippet": "Оберіть фрагмент",
+        "snippetMissing": "фрагмент не знайдено",
+        "snippetRequired": "Оберіть фрагмент"
+      },
+      "paletteHintRun": "Запустити в активній вкладці терміналу",
+      "host": {
+        "startupTitle": "Фрагмент запуску",
+        "quickActionsTitle": "Швидкі дії",
+        "quickActionsDescription": "Швидкі дії відображаються як кнопки на панелі інструментів метрик хоста для запуску команд одним кліком.",
+        "noQuickActions": "Ще немає швидких дій.",
+        "buttonLabel": "Мітка кнопки",
+        "selectSnippet": "Оберіть фрагмент...",
+        "addQuickAction": "Додати дію",
+        "tabTitle": "Фрагменти",
+        "startupDescription": "Виконується в терміналі щоразу при підключенні до цього хоста. Змінні, такі як $HOST, заповнюються автоматично; фрагменти, що потребують введення даних, пропускаються.",
+        "none": "Немає",
+        "removeQuickAction": "Видалити швидку дію",
+        "settings": {
+          "showPanel": {
+            "label": "Панель поруч із терміналом",
+            "description": "Надавати панель фрагментів поруч із SSH-терміналом цього хоста."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Виконується {{name}}...",
+        "succeeded": "{{name}} виконано успішно",
+        "failed": "{{name}} не вдалося виконати",
+        "error": "Не вдалося виконати {{name}}"
+      },
+      "paletteHintPaste": "Вставити в активну вкладку терміналу",
+      "targetTerminals": "Виконати в",
+      "targetTerminalsHint": "необов'язково, інакше активна вкладка",
+      "selectAll": "Усі",
+      "selectNone": "Немає",
+      "plugin": {
+        "name": "Фрагменти",
+        "description": "Зберігайте команди, які ви часто виконуєте, і запускайте їх у терміналі або на багатьох хостах одним кліком."
+      },
+      "revokeConfirm": "Видалити доступ для {{name}}?",
+      "companion": {
+        "toggle": "Панель фрагментів",
+        "refresh": "Оновити"
+      },
+      "card": {
+        "title": "Фрагменти",
+        "runsOn": "Виконується на {{hosts}}"
+      },
+      "secrets": {
+        "title": "Секрети",
+        "description": "Збережіть значення один раз і використовуйте його в будь-якому фрагменті як {{example}}. Воно зберігається в зашифрованому вигляді і підставляється під час виконання фрагмента. Значення ніколи не відображаються повторно.",
+        "empty": "Секретів поки немає.",
+        "add": "Додати секрет",
+        "edit": "Редагувати секрет",
+        "delete": "Видалити",
+        "deleteConfirm": "Видалити секрет {{name}}?",
+        "save": "Зберегти",
+        "cancel": "Скасувати",
+        "namePlaceholder": "Назва, наприклад API_KEY",
+        "nameInvalid": "Використовуйте лише літери, цифри та _, і не починайте з цифри.",
+        "valuePlaceholder": "Значення",
+        "valueKeepPlaceholder": "Нове значення (залиште порожнім, щоб зберегти поточне)",
+        "descriptionPlaceholder": "Опис (необов'язково)",
+        "saveFailed": "Не вдалося зберегти секрет",
+        "deleteFailed": "Не вдалося видалити секрет",
+        "missing": "Цей фрагмент використовує секрети, які ви ще не зберегли: {{names}}",
+        "loadFailed": "Не вдалося завантажити секрети, які використовує цей фрагмент",
+        "usesSecrets": "Використовує збережені секрети"
+      },
+      "operations": {
+        "list": {
+          "title": "Список фрагментів"
+        },
+        "run": {
+          "title": "Запустити фрагмент",
+          "description": "Запускає один із ваших фрагментів на хості. Секрети в ньому підставляються автоматично і ніколи не відображаються в історії."
+        },
+        "snippet": "Фрагмент"
+      },
+      "widget": {
+        "loading": "Завантаження...",
+        "empty": "Ще немає фрагментів",
+        "copy": "Копіювати",
+        "copied": "Скопійовано",
+        "maxItems": "Кількість фрагментів для відображення"
+      }
     }
   }
 }

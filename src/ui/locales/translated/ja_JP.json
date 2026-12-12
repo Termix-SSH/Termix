@@ -4661,6 +4661,317 @@
       "tree": {
         "containers": "コンテナ"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "スニペット"
+      },
+      "permissions": {
+        "view": {
+          "title": "スニペットの表示",
+          "description": "自分のスニペット、ノート、共有スニペットを表示します。"
+        },
+        "create": {
+          "title": "スニペットの作成",
+          "description": "新しいスニペット、ノート、フォルダを作成します。"
+        },
+        "edit": {
+          "title": "スニペットの編集",
+          "description": "既存のスニペットやフォルダの名前を変更したり、内容を変更したりします。"
+        },
+        "delete": {
+          "title": "スニペットの削除",
+          "description": "スニペットとフォルダを削除します。"
+        },
+        "share": {
+          "title": "スニペットの共有",
+          "description": "スニペットやフォルダを他のユーザーやロールと共有します。"
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "デフォルトでフォルダを折りたたむ",
+          "description": "スニペットパネルを開いた際、各スニペットフォルダを折りたたんだ状態から開始します。"
+        },
+        "showCommands": {
+          "label": "コマンドを表示",
+          "description": "各スニペットの名前の下に、コマンドの最初の行を表示します。"
+        },
+        "alwaysShowActions": {
+          "label": "ボタンを常に表示",
+          "description": "各スニペットの下にある実行、コピー、編集ボタンを常に表示します。オフにすると、ホバー時のみ表示されます。"
+        },
+        "confirmExecution": {
+          "label": "実行前に確認",
+          "description": "コマンドスニペットがターミナルで実行される前に確認を求めます。"
+        },
+        "fillSudoPassword": {
+          "label": "sudo パスワードを自動入力",
+          "description": "ターミナルなしのホストでスニペットを実行する際、sudo プロンプトにホストの sudo パスワード（設定されていない場合は SSH パスワード）で応答します。"
+        },
+        "companionAutoOpen": {
+          "label": "ターミナルと共にスニペットパネルを開く",
+          "description": "スニペットが設定されているホストでターミナルを開いた際、スニペットパネルを表示します。"
+        },
+        "companionSide": {
+          "label": "スニペットパネルの表示位置",
+          "description": "ターミナルの隣にパネルを表示する位置です。",
+          "right": "右",
+          "left": "左",
+          "bottom": "下"
+        },
+        "companionSize": {
+          "label": "スニペットパネルのサイズ",
+          "description": "幅、または下部表示時の高さをピクセル単位で指定します。"
+        },
+        "companionEdgeButton": {
+          "label": "スニペットパネルのエッジボタン",
+          "description": "パネルを開くための小さなボタンをターミナルの端に表示します。"
+        }
+      },
+      "cancel": "キャンセル",
+      "loading": "読み込み中...",
+      "searchPlaceholder": "スニペットを検索",
+      "newFolder": "新しいフォルダ",
+      "newSnippet": "新しいスニペット",
+      "noFolder": "フォルダなし",
+      "noSnippetsInFolder": "このフォルダにはスニペットがありません",
+      "noTerminalTabsOpen": "ターミナルタブが開いていません",
+      "run": "実行",
+      "pasteToTerminal": "ターミナルに貼り付け",
+      "copySuccess": "クリップボードにコピーしました",
+      "importFailed": "スニペットのインポートに失敗しました",
+      "nameLabel": "名前",
+      "namePlaceholder": "スニペット名",
+      "descriptionLabel": "説明",
+      "descriptionPlaceholder": "説明（任意）",
+      "folderLabel": "フォルダ",
+      "typeLabel": "タイプ",
+      "typeCommand": "コマンド",
+      "typeNote": "ノート",
+      "commandLabel": "コマンド",
+      "commandPlaceholder": "実行するコマンド（例: systemctl status $HOST）",
+      "noteLabel": "ノート",
+      "notePlaceholder": "ターミナルに貼り付けるテキスト",
+      "createSnippetTitle": "スニペットの作成",
+      "createSnippetButton": "スニペットを作成",
+      "createSuccess": "スニペットを作成しました",
+      "createFailed": "スニペットの作成に失敗しました",
+      "editSnippetTitle": "スニペットの編集",
+      "saveSnippetButton": "スニペットを保存",
+      "updateSuccess": "スニペットを更新しました",
+      "updateFailed": "スニペットの更新に失敗しました",
+      "deleteFailed": "スニペットの削除に失敗しました",
+      "createFolderTitle": "フォルダの作成",
+      "createFolderButton": "フォルダを作成",
+      "folderCreateSuccess": "フォルダを作成しました",
+      "folderCreateFailed": "フォルダの作成に失敗しました",
+      "editFolderTitle": "フォルダの編集",
+      "saveFolderButton": "フォルダを保存",
+      "folderEditSuccess": "フォルダを更新しました",
+      "folderEditFailed": "フォルダの更新に失敗しました",
+      "folderNameLabel": "フォルダ名",
+      "folderNamePlaceholder": "フォルダ名",
+      "folderIconLabel": "アイコン",
+      "folderDeleteSuccess": "フォルダを削除しました",
+      "folderDeleteFailed": "フォルダの削除に失敗しました",
+      "confirmRunMessage": "「{{name}}」を実行しますか？",
+      "confirmRunButton": "実行",
+      "runSuccess_other": "{{count}} 個のターミナルで「{{name}}」を実行しました",
+      "pasteSuccess_other": "{{count}} 個のターミナルに「{{name}}」を貼り付けました",
+      "admin": {
+        "tabTitle": "スニペット",
+        "count_other": "{{count}} 個のスニペット",
+        "add": "スニペットを追加",
+        "namePlaceholder": "スニペット名",
+        "contentPlaceholder": "コマンドの内容",
+        "folderPlaceholder": "フォルダ（任意）",
+        "empty": "このユーザーにはスニペットがありません",
+        "deleteConfirm": "{{username}} が所有するスニペット「{{name}}」を削除しますか？",
+        "deleted": "スニペットを削除しました",
+        "deleteFailed": "スニペットの削除に失敗しました",
+        "requiredFields": "スニペット名と内容は必須です",
+        "saved": "スニペットを保存しました",
+        "saveFailed": "スニペットの保存に失敗しました",
+        "saving": "保存中...",
+        "save": "保存"
+      },
+      "settingsTitle": "スニペットの設定",
+      "settingsDisplayTitle": "表示",
+      "settingsBehaviorTitle": "動作",
+      "typeCommandHint": "アクティブなターミナルで実行されます。",
+      "typeNoteHint": "実行せずにアクティブなターミナルに貼り付けられます。",
+      "variablesHint": "変数: $HOST、$USER、$PORT、$NAME、${INPUT_1:Label}、保存されたシークレットには {{secret}}",
+      "sharedBadge": "共有済み",
+      "copyToClipboard": "クリップボードにコピー",
+      "copyFailed": "クリップボードへのコピーに失敗しました",
+      "moreOptions": "その他のオプション",
+      "moreActions": "その他のアクション",
+      "moveToFolder": "フォルダに移動",
+      "deleteSnippet": "スニペットを削除",
+      "deleteSnippetConfirm": "スニペット「{{name}}」を削除しますか？",
+      "deleteSuccess": "スニペットを削除しました",
+      "delete": "削除",
+      "folderActions": "フォルダのアクション",
+      "addSnippetHere": "ここに新しいスニペット",
+      "deleteFolder": "フォルダを削除",
+      "deleteFolderConfirm": "フォルダ「{{name}}」を削除しますか？スニペットはフォルダから外れます。",
+      "createFolderDescription": "関連するスニペットをグループ化します。",
+      "editFolderDescription": "このフォルダの名前、色、またはアイコンを変更します。",
+      "folderColorLabel": "色",
+      "loadFailed": "スニペットの読み込みに失敗しました",
+      "importSkipExisting": "インポート（既存をスキップ）",
+      "importOverwrite": "インポート（既存を上書き）",
+      "importInvalidFile": "そのファイルは有効なスニペットのエクスポートではありません",
+      "importSuccess": "{{imported}} 個をインポート、{{updated}} 個を更新、{{skipped}} 個をスキップしました",
+      "exportSnippets": "スニペットをエクスポート",
+      "exportSuccess": "スニペットをエクスポートしました",
+      "exportFailed": "スニペットのエクスポートに失敗しました",
+      "expandAll": "すべてのフォルダを展開",
+      "collapseAll": "すべてのフォルダを折りたたむ",
+      "docsLink": "ドキュメント",
+      "noSearchResults": "検索条件に一致するスニペットがありません",
+      "emptyTitle": "まだスニペットがありません",
+      "emptyDescription": "よく実行するコマンドを保存し、ターミナルでワンクリックで実行できます。",
+      "shareSnippet": "スニペットを共有",
+      "shareFolder": "フォルダを共有",
+      "shareExpiry": "有効期限",
+      "shareExpiryOptions": {
+        "h0": "無期限",
+        "h1": "1時間後",
+        "h24": "1日後",
+        "h168": "7日後",
+        "h720": "30日後"
+      },
+      "shareButton": "共有",
+      "shareSuccess": "{{count}}人と共有しました",
+      "shareFailed": "共有に失敗しました",
+      "shareLoadFailed": "共有詳細の読み込みに失敗しました",
+      "currentAccess": "現在のアクセス権",
+      "notSharedYet": "まだ誰も共有していません",
+      "revokeAccess": "取り消す",
+      "revokeSuccess": "アクセス権を取り消しました",
+      "revokeFailed": "アクセス権の取り消しに失敗しました",
+      "close": "閉じる",
+      "targetHostsLabel": "対象ホスト",
+      "targetHostsHint": "ターミナルを開かずに直接コマンドを実行するホストを選択します。空のままにすると、アクティブなターミナルで実行されます。",
+      "clearTargetHosts": "クリア",
+      "noHostsAvailable": "利用可能なホストがありません",
+      "searchHosts": "ホストを検索",
+      "runOnTargets": "対象ホストで実行",
+      "executionResultTitle": "「{{name}}」の結果",
+      "executionResultDescription": "各対象ホストからの出力。",
+      "executionSuccess": "成功",
+      "executionFailed": "失敗",
+      "directRunSuccess_other": "{{count}} 台のホストで「{{name}}」を実行しました",
+      "directRunPartialFail": "一部のホストで「{{name}}」が失敗しました",
+      "reorderFailed": "スニペットの並べ替えに失敗しました",
+      "dropToRemoveFromFolder": "ここにドロップしてフォルダから移動します",
+      "shareSnippetTitle": "「{{name}}」を共有",
+      "shareFolderTitle": "フォルダ「{{name}}」を共有",
+      "shareWith": "共有先",
+      "usersTab": "ユーザー",
+      "rolesTab": "ロール",
+      "shareSearchPlaceholder": "ユーザーまたはロールを検索",
+      "shareNoMatches": "一致する結果がありません",
+      "shareWithCount": "{{count}}人と共有",
+      "shareFolderHint": "このフォルダ内のすべてのスニペットを共有します。後から追加されたスニペットは自動的に共有されません。",
+      "shareFolderSummary_other": "このフォルダで {{count}} 個のスニペットを共有しています",
+      "grantedBy": "付与者",
+      "expired": "期限切れ",
+      "variablesDialogTitle": "「{{name}}」を実行",
+      "variablesDialogDescription": "実行前に、このスニペットに必要な値を入力してください。",
+      "variablesPreviewLabel": "プレビュー",
+      "variablesConfirmButton": "実行",
+      "keybindings": {
+        "runSnippet": "既存のスニペットを実行",
+        "snippetLabel": "スニペット",
+        "selectSnippet": "スニペットを選択",
+        "snippetMissing": "スニペットが見つかりません",
+        "snippetRequired": "スニペットを選択してください"
+      },
+      "paletteHintRun": "アクティブなターミナルタブで実行",
+      "host": {
+        "startupTitle": "起動スニペット",
+        "quickActionsTitle": "クイックアクション",
+        "quickActionsDescription": "クイックアクションは、ホストメトリックのツールバーにボタンとして表示され、ワンクリックでコマンドを実行できます。",
+        "noQuickActions": "まだクイックアクションがありません。",
+        "buttonLabel": "ボタンラベル",
+        "selectSnippet": "スニペットを選択...",
+        "addQuickAction": "アクションを追加",
+        "tabTitle": "スニペット",
+        "startupDescription": "このホストに接続するたびにターミナルで実行されます。$HOST などの変数は埋め込まれますが、入力を求めるスニペットはスキップされます。",
+        "none": "なし",
+        "removeQuickAction": "クイックアクションを削除",
+        "settings": {
+          "showPanel": {
+            "label": "ターミナル横のパネル",
+            "description": "このホストの SSH ターミナルの隣にスニペットパネルを表示するオプションを提供します。"
+          }
+        }
+      },
+      "quickActions": {
+        "running": "{{name}} を実行中...",
+        "succeeded": "{{name}} が正常に完了しました",
+        "failed": "{{name}} が失敗しました",
+        "error": "{{name}} の実行に失敗しました"
+      },
+      "paletteHintPaste": "アクティブなターミナルタブに貼り付け",
+      "targetTerminals": "実行先",
+      "targetTerminalsHint": "省略可（省略時はアクティブなタブ）",
+      "selectAll": "すべて",
+      "selectNone": "なし",
+      "plugin": {
+        "name": "スニペット",
+        "description": "頻繁に実行するコマンドを保存し、ターミナルや複数のホストでワンクリックで実行できます。"
+      },
+      "revokeConfirm": "{{name}} のアクセス権限を削除しますか？",
+      "companion": {
+        "toggle": "スニペットパネル",
+        "refresh": "更新"
+      },
+      "card": {
+        "title": "スニペット",
+        "runsOn": "{{hosts}} で実行"
+      },
+      "secrets": {
+        "title": "シークレット",
+        "description": "値を1回保存し、スニペットで {{example}} のように使用できます。値は暗号化されて保存され、スニペット実行時に埋め込まれます。値は二度と表示されません。",
+        "empty": "シークレットはまだありません。",
+        "add": "シークレットを追加",
+        "edit": "シークレットを編集",
+        "delete": "削除",
+        "deleteConfirm": "シークレット {{name}} を削除しますか？",
+        "save": "保存",
+        "cancel": "キャンセル",
+        "namePlaceholder": "名前（例: API_KEY）",
+        "nameInvalid": "英数字と _ のみを使用し、数字で始まらないようにしてください。",
+        "valuePlaceholder": "値",
+        "valueKeepPlaceholder": "新しい値（現在の値を維持する場合は空のままにしてください）",
+        "descriptionPlaceholder": "説明（オプション）",
+        "saveFailed": "シークレットを保存できませんでした",
+        "deleteFailed": "シークレットを削除できませんでした",
+        "missing": "このスニペットは、保存していないシークレットを使用しています: {{names}}",
+        "loadFailed": "このスニペットが使用するシークレットを読み込めませんでした",
+        "usesSecrets": "保存されたシークレットを使用"
+      },
+      "operations": {
+        "list": {
+          "title": "スニペットの一覧"
+        },
+        "run": {
+          "title": "スニペットを実行",
+          "description": "ホストでスニペットの1つを実行します。含まれるシークレットは埋め込まれ、履歴には表示されません。"
+        },
+        "snippet": "スニペット"
+      },
+      "widget": {
+        "loading": "読み込み中...",
+        "empty": "まだスニペットがありません",
+        "copy": "コピー",
+        "copied": "コピーしました",
+        "maxItems": "表示するスニペット数"
+      }
     }
   }
 }

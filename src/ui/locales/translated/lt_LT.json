@@ -4982,6 +4982,332 @@
       "tree": {
         "containers": "Konteineriai"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Kodų fragmentai"
+      },
+      "permissions": {
+        "view": {
+          "title": "Peržiūrėti kodų fragmentus",
+          "description": "Peržiūrėkite savo kodų fragmentus, pastabas ir bendrinamus fragmentus."
+        },
+        "create": {
+          "title": "Kurti kodų fragmentus",
+          "description": "Kurti naujus kodų fragmentus, pastabas ir aplankus."
+        },
+        "edit": {
+          "title": "Redaguoti kodų fragmentus",
+          "description": "Pervadinti arba keisti esamus kodų fragmentus ir aplankus."
+        },
+        "delete": {
+          "title": "Ištrinti kodų fragmentus",
+          "description": "Ištrinti kodų fragmentus ir aplankus."
+        },
+        "share": {
+          "title": "Bendrinti kodų fragmentus",
+          "description": "Bendrinkite kodų fragmentus ir aplankus su kitais vartotojais arba vaidmenimis."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Numatytuoju būdu suskleisti aplankus",
+          "description": "Atidarius „Kodų fragmentų“ skydelį, kiekvienas fragmentų aplankas bus suskleistas."
+        },
+        "showCommands": {
+          "label": "Rodyti komandas",
+          "description": "Rodyti kiekvieno kodų fragmento komandos pirmąją eilutę po jo pavadinimo."
+        },
+        "alwaysShowActions": {
+          "label": "Visada rodyti mygtukus",
+          "description": "Visada rodyti paleidimo, kopijavimo ir redagavimo mygtukus po kiekvienu kodų fragmentu. Išjungus, jie bus rodomi tik užvedus pelę."
+        },
+        "confirmExecution": {
+          "label": "Patvirtinti prieš paleidžiant",
+          "description": "Prieš paleidžiant komandos fragmentą terminale, klausti patvirtinimo."
+        },
+        "fillSudoPassword": {
+          "label": "Užpildyti sudo slaptažodį",
+          "description": "Kai komanda vykdoma serveryje be terminalo, atsakykite į sudo užklausą naudodami serverio sudo slaptažodį arba SSH slaptažodį, jei sudo slaptažodis nėra nustatytas."
+        },
+        "companionAutoOpen": {
+          "label": "Atidaryti fragmentų skydelį kartu su terminalu",
+          "description": "Rodyti fragmentų skydelį, kai terminalas atidaromas serveryje, kuriame jis yra."
+        },
+        "companionSide": {
+          "label": "Fragmentų skydelio pusė",
+          "description": "Kur skydelis yra šalia terminalo.",
+          "right": "Dešinėje",
+          "left": "Kairėje",
+          "bottom": "Apačioje"
+        },
+        "companionSize": {
+          "label": "Fragmentų skydelio dydis",
+          "description": "Plotis arba aukštis apačioje, pikseliais."
+        },
+        "companionEdgeButton": {
+          "label": "Fragmentų skydelio krašto mygtukas",
+          "description": "Rodyti mažą mygtuką terminalo krašte, skirtą skydeliui atidaryti."
+        }
+      },
+      "cancel": "Atšaukti",
+      "loading": "Kraunama...",
+      "searchPlaceholder": "Ieškoti kodų fragmentų",
+      "newFolder": "Naujas aplankas",
+      "newSnippet": "Naujas kodų fragmentas",
+      "noFolder": "Be aplanko",
+      "noSnippetsInFolder": "Šiame aplanke nėra kodų fragmentų",
+      "noTerminalTabsOpen": "Nėra atidarytų terminalo skirtukų",
+      "run": "Paleisti",
+      "pasteToTerminal": "Įklijuoti į terminalą",
+      "copySuccess": "Nukopijuota į iškarpinę",
+      "importFailed": "Nepavyko importuoti kodų fragmentų",
+      "nameLabel": "Pavadinimas",
+      "namePlaceholder": "Kodų fragmento pavadinimas",
+      "descriptionLabel": "Aprašymas",
+      "descriptionPlaceholder": "Pasirenkamas aprašymas",
+      "folderLabel": "Aplankas",
+      "typeLabel": "Tipas",
+      "typeCommand": "Komanda",
+      "typeNote": "Pastaba",
+      "commandLabel": "Komanda",
+      "commandPlaceholder": "Komanda, kurią reikia paleisti, pvz., systemctl status $HOST",
+      "noteLabel": "Pastaba",
+      "notePlaceholder": "Tekstas, kurį reikia įklijuoti į terminalą",
+      "createSnippetTitle": "Kurti kodų fragmentą",
+      "createSnippetButton": "Kurti kodų fragmentą",
+      "createSuccess": "Kodų fragmentas sukurtas",
+      "createFailed": "Nepavyko sukurti kodų fragmento",
+      "editSnippetTitle": "Redaguoti kodų fragmentą",
+      "saveSnippetButton": "Išsaugoti kodų fragmentą",
+      "updateSuccess": "Kodų fragmentas atnaujintas",
+      "updateFailed": "Nepavyko atnaujinti kodų fragmento",
+      "deleteFailed": "Nepavyko ištrinti kodų fragmento",
+      "createFolderTitle": "Kurti aplanką",
+      "createFolderButton": "Kurti aplanką",
+      "folderCreateSuccess": "Aplankas sukurtas",
+      "folderCreateFailed": "Nepavyko sukurti aplanko",
+      "editFolderTitle": "Redaguoti aplanką",
+      "saveFolderButton": "Išsaugoti aplanką",
+      "folderEditSuccess": "Aplankas atnaujintas",
+      "folderEditFailed": "Nepavyko atnaujinti aplanko",
+      "folderNameLabel": "Aplanko pavadinimas",
+      "folderNamePlaceholder": "Aplanko pavadinimas",
+      "folderIconLabel": "Piktograma",
+      "folderDeleteSuccess": "Aplankas ištrintas",
+      "folderDeleteFailed": "Nepavyko ištrinti aplanko",
+      "confirmRunMessage": "Vykdyti „{{name}}“?",
+      "confirmRunButton": "Vykdyti",
+      "runSuccess_one": "Vykdyta „{{name}}“ {{count}} terminale",
+      "runSuccess_few": "Vykdyta „{{name}}“ {{count}} terminaluose",
+      "runSuccess_many": "Vykdyta „{{name}}“ {{count}} terminalų",
+      "runSuccess_other": "Vykdyta „{{name}}“ {{count}} terminalų",
+      "pasteSuccess_one": "Įklijuota „{{name}}“ į {{count}} terminalą",
+      "pasteSuccess_few": "Įklijuota „{{name}}“ į {{count}} terminalus",
+      "pasteSuccess_many": "Įklijuota „{{name}}“ į {{count}} terminalų",
+      "pasteSuccess_other": "Įklijuota „{{name}}“ į {{count}} terminalų",
+      "admin": {
+        "tabTitle": "Užrašai",
+        "count_one": "{{count}} komandos fragmentas",
+        "count_few": "{{count}} komandos fragmentai",
+        "count_many": "{{count}} komandos fragmentų",
+        "count_other": "{{count}} komandos fragmentų",
+        "add": "Pridėti užrašą",
+        "namePlaceholder": "Užrašo pavadinimas",
+        "contentPlaceholder": "Komandos turinys",
+        "folderPlaceholder": "Aplankas (nebūtina)",
+        "empty": "Šis vartotojas neturi užrašų",
+        "deleteConfirm": "Ištrinti užrašą „{{name}}“, priklausantį vartotojui {{username}}?",
+        "deleted": "Užrašas ištrintas",
+        "deleteFailed": "Nepavyko ištrinti užrašo",
+        "requiredFields": "Būtina nurodyti užrašo pavadinimą ir turinį",
+        "saved": "Užrašas išsaugotas",
+        "saveFailed": "Nepavyko išsaugoti užrašo",
+        "saving": "Išsaugoma...",
+        "save": "Išsaugoti"
+      },
+      "settingsTitle": "Užrašų nustatymai",
+      "settingsDisplayTitle": "Rodinys",
+      "settingsBehaviorTitle": "Elgsena",
+      "typeCommandHint": "Vykdoma aktyvioje terminale.",
+      "typeNoteHint": "Įklijuojama į aktyvią terminalą nevykdoma.",
+      "variablesHint": "Kintamieji: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etiketė}, {{secret}} išsaugotam slaptažodžiui",
+      "sharedBadge": "Bendrinamas",
+      "copyToClipboard": "Kopijuoti į iškarpinę",
+      "copyFailed": "Nepavyko nukopijuoti į iškarpinę",
+      "moreOptions": "Daugiau parinkčių",
+      "moreActions": "Daugiau veiksmų",
+      "moveToFolder": "Perkelti į aplanką",
+      "deleteSnippet": "Ištrinti užrašą",
+      "deleteSnippetConfirm": "Ištrinti užrašą „{{name}}“?",
+      "deleteSuccess": "Užrašas ištrintas",
+      "delete": "Ištrinti",
+      "folderActions": "Aplanko veiksmai",
+      "addSnippetHere": "Naujas užrašas čia",
+      "deleteFolder": "Ištrinti aplanką",
+      "deleteFolderConfirm": "Ištrinti aplanką „{{name}}“? Jo užrašai bus perkelti iš aplanko.",
+      "createFolderDescription": "Sugrupuokite susijusius užrašus.",
+      "editFolderDescription": "Pakeiskite šio aplanko pavadinimą, spalvą arba piktogramą.",
+      "folderColorLabel": "Spalva",
+      "loadFailed": "Nepavyko įkelti užrašų",
+      "importSkipExisting": "Importuoti (praleisti esamus)",
+      "importOverwrite": "Importuoti (perrašyti esamus)",
+      "importInvalidFile": "Šis failas nėra tinkamas užrašų eksporto failas",
+      "importSuccess": "Importuota {{imported}}, atnaujinta {{updated}}, praleista {{skipped}}",
+      "exportSnippets": "Eksportuoti užrašus",
+      "exportSuccess": "Užrašai eksportuoti",
+      "exportFailed": "Nepavyko eksportuoti užrašų",
+      "expandAll": "Išskleisti visus aplankus",
+      "collapseAll": "Suskleisti visus aplankus",
+      "docsLink": "Dokumentacija",
+      "noSearchResults": "Jokie užrašai neatitinka jūsų paieškos",
+      "emptyTitle": "Dar nėra užrašų",
+      "emptyDescription": "Išsaugokite komandas, kurias dažnai vykdyte, ir paleiskite jas terminale vienu paspaudimu.",
+      "shareSnippet": "Bendrinti fragmentą",
+      "shareFolder": "Bendrinti aplanką",
+      "shareExpiry": "Galioja iki",
+      "shareExpiryOptions": {
+        "h0": "Niekada",
+        "h1": "Po 1 valandos",
+        "h24": "Po 1 dienos",
+        "h168": "Po 7 dienų",
+        "h720": "Po 30 dienų"
+      },
+      "shareButton": "Bendrinti",
+      "shareSuccess": "Bendrinama su {{count}}",
+      "shareFailed": "Nepavyko bendrinti",
+      "shareLoadFailed": "Nepavyko įkelti bendrinimo informacijos",
+      "currentAccess": "Dabartinė prieiga",
+      "notSharedYet": "Dar nebendrinama su niekuo",
+      "revokeAccess": "Atšaukti",
+      "revokeSuccess": "Prieiga atšaukta",
+      "revokeFailed": "Nepavyko atšaukti prieigos",
+      "close": "Uždaryti",
+      "targetHostsLabel": "Tiksliniai serveriai",
+      "targetHostsHint": "Pasirinkite serverius, kuriuose norite vykdyti šią komandą tiesiogiai, neatsidarius terminalui. Palikite tuščią, kad vykdytumėte aktyviajame terminale.",
+      "clearTargetHosts": "Išvalyti",
+      "noHostsAvailable": "Serverių nėra",
+      "searchHosts": "Ieškoti serverių",
+      "runOnTargets": "Vykdyti tiksliniuose serveriuose",
+      "executionResultTitle": "Rezultatai „{{name}}“",
+      "executionResultDescription": "Išvestis iš kiekvieno tikslinio serverio.",
+      "executionSuccess": "Sėkmingai",
+      "executionFailed": "Nepavyko",
+      "directRunSuccess_one": "Vykdyta „{{name}}“ {{count}} serveryje",
+      "directRunSuccess_few": "Vykdyta „{{name}}“ {{count}} serveriuose",
+      "directRunSuccess_many": "Vykdyta „{{name}}“ {{count}} serverių",
+      "directRunSuccess_other": "Vykdyta „{{name}}“ {{count}} serverių",
+      "directRunPartialFail": "Komanda „{{name}}“ nepavyko kai kuriuose serveriuose",
+      "reorderFailed": "Nepavyko pakeisti fragmentų tvarkos",
+      "dropToRemoveFromFolder": "Nukreipkite čia, kad perkeltumėte iš aplanko",
+      "shareSnippetTitle": "Bendrinti „{{name}}“",
+      "shareFolderTitle": "Bendrinti aplanką „{{name}}“",
+      "shareWith": "Bendrinti su",
+      "usersTab": "Vartotojai",
+      "rolesTab": "Vaidmenys",
+      "shareSearchPlaceholder": "Ieškoti vartotojų ar vaidmenų",
+      "shareNoMatches": "Atitikmenų nerasta",
+      "shareWithCount": "Bendrinti su {{count}}",
+      "shareFolderHint": "Bendrina visus šio aplanko fragmentus. Vėliau pridėti fragmentai nebendrinami automatiškai.",
+      "shareFolderSummary_one": "Šiame aplanke bendrinamas {{count}} komandos fragmentas",
+      "shareFolderSummary_few": "Šiame aplanke bendrinami {{count}} komandos fragmentai",
+      "shareFolderSummary_many": "Šiame aplanke bendrinama {{count}} komandos fragmentų",
+      "shareFolderSummary_other": "Šiame aplanke bendrinama {{count}} komandos fragmentų",
+      "grantedBy": "Suteikė",
+      "expired": "Pasibaigęs",
+      "variablesDialogTitle": "Vykdyti „{{name}}“",
+      "variablesDialogDescription": "Prieš vykdydami, įveskite reikšmes, kurių reikia šiam fragmentui.",
+      "variablesPreviewLabel": "Peržiūra",
+      "variablesConfirmButton": "Vykdyti",
+      "keybindings": {
+        "runSnippet": "Vykdyti esamą fragmentą",
+        "snippetLabel": "Fragmentas",
+        "selectSnippet": "Pasirinkite fragmentą",
+        "snippetMissing": "fragmentas nerastas",
+        "snippetRequired": "Pasirinkite fragmentą"
+      },
+      "paletteHintRun": "Vykdyti aktyviojo terminalo skirtuke",
+      "host": {
+        "startupTitle": "Paleidimo fragmentas",
+        "quickActionsTitle": "Greitosios veiksmo",
+        "quickActionsDescription": "Greitosios veiksmo rodomi kaip mygtukai „Host Metrics“ įrankių juostoje vieno paspaudimo komandų vykdymui.",
+        "noQuickActions": "Dar nėra greitosių veiksmų.",
+        "buttonLabel": "Mygtuko etiketė",
+        "selectSnippet": "Pasirinkite fragmentą...",
+        "addQuickAction": "Pridėti veiksmą",
+        "tabTitle": "Fragmentai",
+        "startupDescription": "Vykdoma terminale kiekvieną kartą prisijungiant prie šio serverio. Kintamieji, pvz., $HOST, yra užpildomi; fragmentai, reikalaujantys įvesties, yra praleidžiami.",
+        "none": "Nėra",
+        "removeQuickAction": "Pašalinti greitąjį veiksmą",
+        "settings": {
+          "showPanel": {
+            "label": "Skydelis šalia terminalo",
+            "description": "Siūlyti fragmentų skydelį šalia šio serverio SSH terminalo."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Vykdomas {{name}}...",
+        "succeeded": "{{name}} sėkmingai baigtas",
+        "failed": "{{name}} nepavyko",
+        "error": "Nepavyko vykdyti {{name}}"
+      },
+      "paletteHintPaste": "Įklijuoti į aktyvų terminalo skirtuką",
+      "targetTerminals": "Vykdyti",
+      "targetTerminalsHint": "nebūtina, kitaip – aktyvus skirtukas",
+      "selectAll": "Visus",
+      "selectNone": "Nėra",
+      "plugin": {
+        "name": "Fragmentai",
+        "description": "Išsaugokite komandas, kurias dažnai vykstate, ir paleiskite jas terminale arba daugelyje serverių vienu paspaudimu."
+      },
+      "revokeConfirm": "Pašalinti prieigą vartotojui {{name}}?",
+      "companion": {
+        "toggle": "Fragmentų skydelis",
+        "refresh": "Atnaujinti"
+      },
+      "card": {
+        "title": "Fragmentai",
+        "runsOn": "Vykdoma {{hosts}}"
+      },
+      "secrets": {
+        "title": "Slaptažodžiai",
+        "description": "Išsaugokite reikšmę vieną kartą ir naudokite ją bet kuriame fragmente kaip {{example}}. Ji saugoma šifruota ir įterpiama, kai fragmentas vykdomas. Reikšmės niekada nebedrodamos.",
+        "empty": "Dar nėra slaptažodžių.",
+        "add": "Pridėti slaptažodį",
+        "edit": "Redaguoti slaptažodį",
+        "delete": "Pašalinti",
+        "deleteConfirm": "Pašalinti slaptažodį {{name}}?",
+        "save": "Išsaugoti",
+        "cancel": "Atšaukti",
+        "namePlaceholder": "Pavadinimas, pavyzdžiui, API_KEY",
+        "nameInvalid": "Naudokite tik raides, skaičius ir _, bei nepradėkite skaičiumi.",
+        "valuePlaceholder": "Reikšmė",
+        "valueKeepPlaceholder": "Nauja reikšmė (palikite tuščią, jei norite išlaikyti dabartinę)",
+        "descriptionPlaceholder": "Aprašymas (nebūtina)",
+        "saveFailed": "Nepavyko išsaugoti slaptažodžio",
+        "deleteFailed": "Nepavyko pašalinti slaptažodžio",
+        "missing": "Šis fragmentas naudoja slaptažodžius, kurių dar neišsaugojote: {{names}}",
+        "loadFailed": "Nepavyko įkelti slaptažodžių, kurių naudoja šis fragmentas",
+        "usesSecrets": "Naudoja išsaugotus slaptažodžius"
+      },
+      "operations": {
+        "list": {
+          "title": "Išvardinti komandas"
+        },
+        "run": {
+          "title": "Vykdyti komandą",
+          "description": "Vykdo vieną iš jūsų komandų serveryje. Jos slaptažodžiai yra įterpiami ir niekada nerodomi istorijoje."
+        },
+        "snippet": "Komanda"
+      },
+      "widget": {
+        "loading": "Įkeliama...",
+        "empty": "Dar nėra komandų",
+        "copy": "Kopijuoti",
+        "copied": "Nukopijuota",
+        "maxItems": "Rodomų komandų skaičius"
+      }
     }
   }
 }

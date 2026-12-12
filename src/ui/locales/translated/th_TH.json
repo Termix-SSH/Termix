@@ -4661,6 +4661,317 @@
       "tree": {
         "containers": "คอนเทนเนอร์"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Snippets"
+      },
+      "permissions": {
+        "view": {
+          "title": "ดู Snippets",
+          "description": "ดู snippets, หมายเหตุ และ snippets ที่แชร์ของคุณ"
+        },
+        "create": {
+          "title": "สร้าง Snippets",
+          "description": "สร้าง snippets, หมายเหตุ และโฟลเดอร์ใหม่"
+        },
+        "edit": {
+          "title": "แก้ไข Snippets",
+          "description": "เปลี่ยนชื่อหรือแก้ไข snippets และโฟลเดอร์ที่มีอยู่"
+        },
+        "delete": {
+          "title": "ลบ Snippets",
+          "description": "ลบ snippets และโฟลเดอร์"
+        },
+        "share": {
+          "title": "แชร์ Snippets",
+          "description": "แชร์ snippets และโฟลเดอร์กับผู้ใช้หรือบทบาทอื่น"
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "ยุบโฟลเดอร์ตามค่าเริ่มต้น",
+          "description": "เริ่มเปิดโฟลเดอร์ snippets ในสถานะยุบเมื่อเปิดแผง Snippets"
+        },
+        "showCommands": {
+          "label": "แสดงคำสั่ง",
+          "description": "แสดงบรรทัดแรกของคำสั่งแต่ละ snippet ใต้ชื่อของมัน"
+        },
+        "alwaysShowActions": {
+          "label": "แสดงปุ่มเสมอ",
+          "description": "คงปุ่มรัน คัดลอก และแก้ไขไว้ใต้แต่ละ snippet ให้มองเห็นได้ ปิดเพื่อแสดงเฉพาะเมื่อวางเมาส์เหนือ"
+        },
+        "confirmExecution": {
+          "label": "ยืนยันก่อนรัน",
+          "description": "ถามยืนยันก่อนรันคำสั่ง snippet ในเทอร์มินัล"
+        },
+        "fillSudoPassword": {
+          "label": "กรอกรหัสผ่าน sudo",
+          "description": "เมื่อสคริปต์ทำงานบนโฮสต์ที่ไม่มีเทอร์มินัล ให้ตอบคำถาม sudo ด้วยรหัสผ่าน sudo ของโฮสต์นั้น หรือใช้รหัสผ่าน SSH หากไม่ได้ตั้งค่ารหัสผ่าน sudo ไว้"
+        },
+        "companionAutoOpen": {
+          "label": "เปิดแผง Snippets พร้อมเทอร์มินัล",
+          "description": "แสดงแผง Snippets เมื่อเปิดเทอร์มินัลบนโฮสต์ที่มีฟีเจอร์นี้"
+        },
+        "companionSide": {
+          "label": "ตำแหน่งแผง Snippets",
+          "description": "ตำแหน่งของแผงที่อยู่ถัดจากเทอร์มินัล",
+          "right": "ขวา",
+          "left": "ซ้าย",
+          "bottom": "ด้านล่าง"
+        },
+        "companionSize": {
+          "label": "ขนาดแผง Snippets",
+          "description": "ความกว้าง หรือความสูงเมื่ออยู่ด้านล่าง เป็นพิกเซล"
+        },
+        "companionEdgeButton": {
+          "label": "ปุ่มขอบแผง Snippets",
+          "description": "แสดงปุ่มขนาดเล็กที่ขอบเทอร์มินัลเพื่อเปิดแผง"
+        }
+      },
+      "cancel": "ยกเลิก",
+      "loading": "กำลังโหลด...",
+      "searchPlaceholder": "ค้นหา snippets",
+      "newFolder": "โฟลเดอร์ใหม่",
+      "newSnippet": "Snippet ใหม่",
+      "noFolder": "ไม่มีโฟลเดอร์",
+      "noSnippetsInFolder": "ไม่มี snippets ในโฟลเดอร์นี้",
+      "noTerminalTabsOpen": "ไม่มีแท็บเทอร์มินัลที่เปิดอยู่",
+      "run": "รัน",
+      "pasteToTerminal": "วางในเทอร์มินัล",
+      "copySuccess": "คัดลอกไปยังคลิปบอร์ดแล้ว",
+      "importFailed": "นำเข้า snippets ล้มเหลว",
+      "nameLabel": "ชื่อ",
+      "namePlaceholder": "ชื่อ snippet",
+      "descriptionLabel": "คำอธิบาย",
+      "descriptionPlaceholder": "คำอธิบาย (ไม่บังคับ)",
+      "folderLabel": "โฟลเดอร์",
+      "typeLabel": "ประเภท",
+      "typeCommand": "คำสั่ง",
+      "typeNote": "หมายเหตุ",
+      "commandLabel": "คำสั่ง",
+      "commandPlaceholder": "คำสั่งที่จะรัน เช่น systemctl status $HOST",
+      "noteLabel": "หมายเหตุ",
+      "notePlaceholder": "ข้อความที่จะวางในเทอร์มินัล",
+      "createSnippetTitle": "สร้าง Snippet",
+      "createSnippetButton": "สร้าง Snippet",
+      "createSuccess": "สร้าง snippet สำเร็จ",
+      "createFailed": "สร้าง snippet ล้มเหลว",
+      "editSnippetTitle": "แก้ไข Snippet",
+      "saveSnippetButton": "บันทึก Snippet",
+      "updateSuccess": "อัปเดต snippet สำเร็จ",
+      "updateFailed": "อัปเดต snippet ล้มเหลว",
+      "deleteFailed": "ลบ snippet ล้มเหลว",
+      "createFolderTitle": "สร้างโฟลเดอร์",
+      "createFolderButton": "สร้างโฟลเดอร์",
+      "folderCreateSuccess": "สร้างโฟลเดอร์สำเร็จ",
+      "folderCreateFailed": "สร้างโฟลเดอร์ล้มเหลว",
+      "editFolderTitle": "แก้ไขโฟลเดอร์",
+      "saveFolderButton": "บันทึกโฟลเดอร์",
+      "folderEditSuccess": "อัปเดตโฟลเดอร์สำเร็จ",
+      "folderEditFailed": "อัปเดตโฟลเดอร์ล้มเหลว",
+      "folderNameLabel": "ชื่อโฟลเดอร์",
+      "folderNamePlaceholder": "ชื่อโฟลเดอร์",
+      "folderIconLabel": "ไอคอน",
+      "folderDeleteSuccess": "ลบโฟลเดอร์แล้ว",
+      "folderDeleteFailed": "ลบโฟลเดอร์ไม่สำเร็จ",
+      "confirmRunMessage": "ต้องการเรียกใช้ \"{{name}}\" หรือไม่?",
+      "confirmRunButton": "เรียกใช้",
+      "runSuccess_other": "เรียกใช้ \"{{name}}\" บนเทอร์มินัล {{count}} รายการ",
+      "pasteSuccess_other": "วาง \"{{name}}\" ลงในเทอร์มินัล {{count}} รายการ",
+      "admin": {
+        "tabTitle": "Snippets",
+        "count_other": "{{count}} สนิปเป็ต",
+        "add": "เพิ่ม Snippet",
+        "namePlaceholder": "ชื่อ Snippet",
+        "contentPlaceholder": "เนื้อหาคำสั่ง",
+        "folderPlaceholder": "โฟลเดอร์ (ไม่บังคับ)",
+        "empty": "ผู้ใช้รายนี้ยังไม่มี Snippet",
+        "deleteConfirm": "ต้องการลบ Snippet \"{{name}}\" ของ {{username}} หรือไม่?",
+        "deleted": "ลบ Snippet แล้ว",
+        "deleteFailed": "ลบ Snippet ไม่สำเร็จ",
+        "requiredFields": "จำเป็นต้องระบุชื่อและเนื้อหา Snippet",
+        "saved": "บันทึก Snippet แล้ว",
+        "saveFailed": "บันทึก Snippet ไม่สำเร็จ",
+        "saving": "กำลังบันทึก...",
+        "save": "บันทึก"
+      },
+      "settingsTitle": "การตั้งค่า Snippet",
+      "settingsDisplayTitle": "การแสดงผล",
+      "settingsBehaviorTitle": "การทำงาน",
+      "typeCommandHint": "ทำงานในเทอร์มินัลที่ใช้งานอยู่",
+      "typeNoteHint": "วางลงในเทอร์มินัลที่ใช้งานอยู่โดยไม่เรียกใช้",
+      "variablesHint": "ตัวแปร: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} สำหรับค่าลับที่บันทึกไว้",
+      "sharedBadge": "แชร์แล้ว",
+      "copyToClipboard": "คัดลอกไปยังคลิปบอร์ด",
+      "copyFailed": "คัดลอกไปยังคลิปบอร์ดไม่สำเร็จ",
+      "moreOptions": "ตัวเลือกเพิ่มเติม",
+      "moreActions": "การดำเนินการเพิ่มเติม",
+      "moveToFolder": "ย้ายไปยังโฟลเดอร์",
+      "deleteSnippet": "ลบ Snippet",
+      "deleteSnippetConfirm": "ต้องการลบ Snippet \"{{name}}\" หรือไม่?",
+      "deleteSuccess": "ลบ Snippet แล้ว",
+      "delete": "ลบ",
+      "folderActions": "การดำเนินการกับโฟลเดอร์",
+      "addSnippetHere": "สร้าง Snippet ใหม่ที่นี่",
+      "deleteFolder": "ลบโฟลเดอร์",
+      "deleteFolderConfirm": "ต้องการลบโฟลเดอร์ \"{{name}}\" หรือไม่? Snippet ในโฟลเดอร์นี้จะถูกย้ายออก",
+      "createFolderDescription": "จัดกลุ่ม Snippet ที่เกี่ยวข้องเข้าด้วยกัน",
+      "editFolderDescription": "เปลี่ยนชื่อ สี หรือไอคอนของโฟลเดอร์นี้",
+      "folderColorLabel": "สี",
+      "loadFailed": "โหลด Snippet ไม่สำเร็จ",
+      "importSkipExisting": "นำเข้า (ข้ามรายการที่มีอยู่แล้ว)",
+      "importOverwrite": "นำเข้า (เขียนทับรายการที่มีอยู่แล้ว)",
+      "importInvalidFile": "ไฟล์นี้ไม่ใช่ไฟล์ส่งออก Snippet ที่ถูกต้อง",
+      "importSuccess": "นำเข้า {{imported}} รายการ, อัปเดต {{updated}} รายการ, ข้าม {{skipped}} รายการ",
+      "exportSnippets": "ส่งออก Snippet",
+      "exportSuccess": "ส่งออก Snippet แล้ว",
+      "exportFailed": "ส่งออก Snippet ไม่สำเร็จ",
+      "expandAll": "ขยายโฟลเดอร์ทั้งหมด",
+      "collapseAll": "ยุบโฟลเดอร์ทั้งหมด",
+      "docsLink": "เอกสารประกอบ",
+      "noSearchResults": "ไม่พบ Snippet ที่ตรงกับคำค้นหา",
+      "emptyTitle": "ยังไม่มี Snippet",
+      "emptyDescription": "บันทึกคำสั่งที่คุณใช้บ่อย แล้วเรียกใช้它们在终端中只需单击一下。",
+      "shareSnippet": "共享代码片段",
+      "shareFolder": "共享文件夹",
+      "shareExpiry": "过期时间",
+      "shareExpiryOptions": {
+        "h0": "永不过期",
+        "h1": "1 小时后",
+        "h24": "1 天后",
+        "h168": "7 天后",
+        "h720": "30 天后"
+      },
+      "shareButton": "共享",
+      "shareSuccess": "已与 {{count}} 人共享",
+      "shareFailed": "共享失败",
+      "shareLoadFailed": "加载共享详情失败",
+      "currentAccess": "当前访问权限",
+      "notSharedYet": "尚未与任何人共享",
+      "revokeAccess": "撤销",
+      "revokeSuccess": "访问权限已撤销",
+      "revokeFailed": "撤销访问权限失败",
+      "close": "关闭",
+      "targetHostsLabel": "目标主机",
+      "targetHostsHint": "选择要直接在此主机上运行此命令的主机，无需打开终端。留空则在活动终端中运行。",
+      "clearTargetHosts": "清除",
+      "noHostsAvailable": "没有可用的主机",
+      "searchHosts": "搜索主机",
+      "runOnTargets": "在目标主机上运行",
+      "executionResultTitle": "“{{name}}” 的结果",
+      "executionResultDescription": "来自每个目标主机的输出。",
+      "executionSuccess": "成功",
+      "executionFailed": "失败",
+      "directRunSuccess_other": "เรียกใช้ \"{{name}}\" บนโฮสต์ {{count}} รายการ",
+      "directRunPartialFail": "“{{name}}” 在某些主机上失败",
+      "reorderFailed": "重新排序代码片段失败",
+      "dropToRemoveFromFolder": "拖放到此处以移出文件夹",
+      "shareSnippetTitle": "共享 “{{name}}”",
+      "shareFolderTitle": "共享文件夹 “{{name}}”",
+      "shareWith": "共享给",
+      "usersTab": "用户",
+      "rolesTab": "角色",
+      "shareSearchPlaceholder": "搜索用户或角色",
+      "shareNoMatches": "无匹配项",
+      "shareWithCount": "与 {{count}} 人共享",
+      "shareFolderHint": "共享此文件夹中的所有代码片段。稍后添加的代码片段不会自动共享。",
+      "shareFolderSummary_other": "แชร์สนิปเป็ต {{count}} รายการในโฟลเดอร์นี้",
+      "grantedBy": "授予者",
+      "expired": "已过期",
+      "variablesDialogTitle": "运行 “{{name}}”",
+      "variablesDialogDescription": "在运行此代码片段之前，请填写所需的值。",
+      "variablesPreviewLabel": "预览",
+      "variablesConfirmButton": "运行",
+      "keybindings": {
+        "runSnippet": "运行现有代码片段",
+        "snippetLabel": "代码片段",
+        "selectSnippet": "选择一个代码片段",
+        "snippetMissing": "未找到代码片段",
+        "snippetRequired": "选择一个代码片段"
+      },
+      "paletteHintRun": "在活动终端标签页中运行",
+      "host": {
+        "startupTitle": "启动代码片段",
+        "quickActionsTitle": "快速操作",
+        "quickActionsDescription": "快速操作会作为按钮出现在主机指标工具栏中，用于一键执行命令。",
+        "noQuickActions": "暂无快速操作。",
+        "buttonLabel": "按钮标签",
+        "selectSnippet": "เลือกสเนปเป็ต...",
+        "addQuickAction": "เพิ่มแอ็กชัน",
+        "tabTitle": "สเนปเป็ต",
+        "startupDescription": "ทำงานในเทอร์มินัลทุกครั้งที่เชื่อมต่อกับโฮสต์นี้ ตัวแปรเช่น $HOST จะถูกแทนค่าโดยอัตโนมัติ สเนปเป็ตที่ขอข้อมูลนำเข้าจะถูกข้ามไป",
+        "none": "ไม่มี",
+        "removeQuickAction": "ลบแอ็กชันด่วน",
+        "settings": {
+          "showPanel": {
+            "label": "แผงข้างเทอร์มินัล",
+            "description": "แสดงแผง Snippets ข้างเทอร์มินัล SSH ของโฮสต์นี้"
+          }
+        }
+      },
+      "quickActions": {
+        "running": "กำลังดำเนินการ {{name}}...",
+        "succeeded": "{{name}} สำเร็จแล้ว",
+        "failed": "{{name}} ล้มเหลว",
+        "error": "ไม่สามารถดำเนินการ {{name}} ได้"
+      },
+      "paletteHintPaste": "วางในแท็บเทอร์มินัลที่ใช้งานอยู่",
+      "targetTerminals": "ทำงานใน",
+      "targetTerminalsHint": "ไม่บังคับ มิฉะนั้นจะใช้แท็บที่ใช้งานอยู่",
+      "selectAll": "ทั้งหมด",
+      "selectNone": "ไม่มี",
+      "plugin": {
+        "name": "สเนปเป็ต",
+        "description": "บันทึกคำสั่งที่คุณใช้บ่อย และเรียกใช้它们在เทอร์มินัลหรือบนหลายโฮสต์ได้เพียงคลิกเดียว"
+      },
+      "revokeConfirm": "ลบสิทธิ์การเข้าถึงสำหรับ {{name}} หรือไม่?",
+      "companion": {
+        "toggle": "แผง Snippets",
+        "refresh": "รีเฟรช"
+      },
+      "card": {
+        "title": "Snippets",
+        "runsOn": "ทำงานบน {{hosts}}"
+      },
+      "secrets": {
+        "title": "ค่าลับ",
+        "description": "บันทึกค่าเพียงครั้งเดียวแล้วนำไปใช้ในสคริปต์ใดก็ได้เป็น {{example}} ค่าจะถูกเข้ารหัสและเติมอัตโนมัติเมื่อสคริปต์ทำงาน ค่าจะไม่ถูกแสดงอีกเลย",
+        "empty": "ยังไม่มีค่าลับ",
+        "add": "เพิ่มค่าลับ",
+        "edit": "แก้ไขค่าลับ",
+        "delete": "ลบ",
+        "deleteConfirm": "ลบค่าลับ {{name}} หรือไม่?",
+        "save": "บันทึก",
+        "cancel": "ยกเลิก",
+        "namePlaceholder": "ชื่อ เช่น API_KEY",
+        "nameInvalid": "ใช้เฉพาะตัวอักษร ตัวเลข และ _ เท่านั้น และห้ามขึ้นต้นด้วยตัวเลข",
+        "valuePlaceholder": "ค่า",
+        "valueKeepPlaceholder": "ค่าใหม่ (เว้นว่างไว้เพื่อใช้ค่าปัจจุบัน)",
+        "descriptionPlaceholder": "คำอธิบาย (ไม่บังคับ)",
+        "saveFailed": "ไม่สามารถบันทึกค่าลับได้",
+        "deleteFailed": "ไม่สามารถลบค่าลับได้",
+        "missing": "สคริปต์นี้ใช้ค่าลับที่คุณยังไม่ได้บันทึก: {{names}}",
+        "loadFailed": "ไม่สามารถโหลดค่าลับที่สคริปต์นี้ใช้ได้",
+        "usesSecrets": "ใช้ค่าลับที่บันทึกไว้"
+      },
+      "operations": {
+        "list": {
+          "title": "แสดงรายการสเนปเป็ต"
+        },
+        "run": {
+          "title": "เรียกใช้สเนปเป็ต",
+          "description": "เรียกใช้สเนปเป็ตของคุณบนโฮสต์ ค่าความลับจะถูกเติมอัตโนมัติและไม่แสดงในประวัติ"
+        },
+        "snippet": "สเนปเป็ต"
+      },
+      "widget": {
+        "loading": "กำลังโหลด...",
+        "empty": "ยังไม่มีสเนปเป็ต",
+        "copy": "คัดลอก",
+        "copied": "คัดลอกแล้ว",
+        "maxItems": "จำนวนสเนปเป็ตที่จะแสดง"
+      }
     }
   }
 }

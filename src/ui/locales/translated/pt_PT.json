@@ -4875,6 +4875,327 @@
       "tree": {
         "containers": "Contentores"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Trechos"
+      },
+      "permissions": {
+        "view": {
+          "title": "Ver trechos",
+          "description": "Ver os seus próprios trechos, notas e trechos partilhados."
+        },
+        "create": {
+          "title": "Criar trechos",
+          "description": "Criar novos trechos, notas e pastas."
+        },
+        "edit": {
+          "title": "Editar trechos",
+          "description": "Renomear ou alterar trechos e pastas existentes."
+        },
+        "delete": {
+          "title": "Eliminar trechos",
+          "description": "Eliminar trechos e pastas."
+        },
+        "share": {
+          "title": "Partilhar trechos",
+          "description": "Partilhar trechos e pastas com outros utilizadores ou funções."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Recolher pastas por predefinição",
+          "description": "Iniciar cada pasta de trechos recolhida ao abrir o painel de Trechos."
+        },
+        "showCommands": {
+          "label": "Mostrar comandos",
+          "description": "Mostrar a primeira linha do comando de cada trecho abaixo do seu nome."
+        },
+        "alwaysShowActions": {
+          "label": "Mostrar sempre os botões",
+          "description": "Manter os botões de executar, copiar e editar visíveis abaixo de cada trecho. Desative para os mostrar apenas ao passar o rato."
+        },
+        "confirmExecution": {
+          "label": "Confirmar antes de executar",
+          "description": "Pedir confirmação antes de executar um trecho de comando num terminal."
+        },
+        "fillSudoPassword": {
+          "label": "Preencher palavra-passe do sudo",
+          "description": "Quando um snippet é executado num host sem terminal, responda ao prompt do sudo com a palavra-passe sudo do host, ou com a palavra-passe SSH se não estiver definida."
+        },
+        "companionAutoOpen": {
+          "label": "Abrir o painel de snippets com um terminal",
+          "description": "Mostrar o painel de snippets quando um terminal abre num host que o possui."
+        },
+        "companionSide": {
+          "label": "Lado do painel de snippets",
+          "description": "Onde o painel fica junto ao terminal.",
+          "right": "Direita",
+          "left": "Esquerda",
+          "bottom": "Inferior"
+        },
+        "companionSize": {
+          "label": "Tamanho do painel de snippets",
+          "description": "Largura, ou altura na parte inferior, em pixels."
+        },
+        "companionEdgeButton": {
+          "label": "Botão lateral do painel de snippets",
+          "description": "Mostrar um pequeno botão na borda do terminal para abrir o painel."
+        }
+      },
+      "cancel": "Cancelar",
+      "loading": "A carregar...",
+      "searchPlaceholder": "Pesquisar trechos",
+      "newFolder": "Nova pasta",
+      "newSnippet": "Novo trecho",
+      "noFolder": "Sem pasta",
+      "noSnippetsInFolder": "Não há trechos nesta pasta",
+      "noTerminalTabsOpen": "Nenhuma aba de terminal está aberta",
+      "run": "Executar",
+      "pasteToTerminal": "Colar no terminal",
+      "copySuccess": "Copiado para a área de transferência",
+      "importFailed": "Falha ao importar trechos",
+      "nameLabel": "Nome",
+      "namePlaceholder": "Nome do trecho",
+      "descriptionLabel": "Descrição",
+      "descriptionPlaceholder": "Descrição opcional",
+      "folderLabel": "Pasta",
+      "typeLabel": "Tipo",
+      "typeCommand": "Comando",
+      "typeNote": "Nota",
+      "commandLabel": "Comando",
+      "commandPlaceholder": "Comando a executar, ex.: systemctl status $HOST",
+      "noteLabel": "Nota",
+      "notePlaceholder": "Texto a colar no terminal",
+      "createSnippetTitle": "Criar trecho",
+      "createSnippetButton": "Criar trecho",
+      "createSuccess": "Trecho criado",
+      "createFailed": "Falha ao criar trecho",
+      "editSnippetTitle": "Editar trecho",
+      "saveSnippetButton": "Guardar trecho",
+      "updateSuccess": "Trecho atualizado",
+      "updateFailed": "Falha ao atualizar trecho",
+      "deleteFailed": "Falha ao eliminar trecho",
+      "createFolderTitle": "Criar pasta",
+      "createFolderButton": "Criar pasta",
+      "folderCreateSuccess": "Pasta criada",
+      "folderCreateFailed": "Falha ao criar pasta",
+      "editFolderTitle": "Editar pasta",
+      "saveFolderButton": "Guardar pasta",
+      "folderEditSuccess": "Pasta atualizada",
+      "folderEditFailed": "Falha ao atualizar pasta",
+      "folderNameLabel": "Nome da pasta",
+      "folderNamePlaceholder": "Nome da pasta",
+      "folderIconLabel": "Ícone",
+      "folderDeleteSuccess": "Pasta eliminada",
+      "folderDeleteFailed": "Falha ao eliminar a pasta",
+      "confirmRunMessage": "Executar \"{{name}}\"?",
+      "confirmRunButton": "Executar",
+      "runSuccess_one": "Executado \"{{name}}\" em {{count}} terminal",
+      "runSuccess_many": "Executado \"{{name}}\" em {{count}} terminais",
+      "runSuccess_other": "Executado \"{{name}}\" em {{count}} terminais",
+      "pasteSuccess_one": "Colado \"{{name}}\" em {{count}} terminal",
+      "pasteSuccess_many": "Colado \"{{name}}\" em {{count}} terminais",
+      "pasteSuccess_other": "Colado \"{{name}}\" em {{count}} terminais",
+      "admin": {
+        "tabTitle": "Fragmentos",
+        "count_one": "{{count}} snippet",
+        "count_many": "{{count}} snippets",
+        "count_other": "{{count}} snippets",
+        "add": "Adicionar fragmento",
+        "namePlaceholder": "Nome do fragmento",
+        "contentPlaceholder": "Conteúdo do comando",
+        "folderPlaceholder": "Pasta (opcional)",
+        "empty": "Este utilizador não tem fragmentos",
+        "deleteConfirm": "Eliminar o fragmento \"{{name}}\" pertencente a {{username}}?",
+        "deleted": "Fragmento eliminado",
+        "deleteFailed": "Falha ao eliminar o fragmento",
+        "requiredFields": "O nome e o conteúdo do fragmento são obrigatórios",
+        "saved": "Fragmento guardado",
+        "saveFailed": "Falha ao guardar o fragmento",
+        "saving": "A guardar...",
+        "save": "Guardar"
+      },
+      "settingsTitle": "Definições de fragmentos",
+      "settingsDisplayTitle": "Exibição",
+      "settingsBehaviorTitle": "Comportamento",
+      "typeCommandHint": "Executa no terminal ativo.",
+      "typeNoteHint": "Cola no terminal ativo sem executar.",
+      "variablesHint": "Variáveis: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etiqueta}, {{secret}} para um segredo guardado",
+      "sharedBadge": "Partilhado",
+      "copyToClipboard": "Copiar para a área de transferência",
+      "copyFailed": "Falha ao copiar para a área de transferência",
+      "moreOptions": "Mais opções",
+      "moreActions": "Mais ações",
+      "moveToFolder": "Mover para pasta",
+      "deleteSnippet": "Eliminar fragmento",
+      "deleteSnippetConfirm": "Eliminar o fragmento \"{{name}}\"?",
+      "deleteSuccess": "Fragmento eliminado",
+      "delete": "Eliminar",
+      "folderActions": "Ações da pasta",
+      "addSnippetHere": "Novo fragmento aqui",
+      "deleteFolder": "Eliminar pasta",
+      "deleteFolderConfirm": "Eliminar a pasta \"{{name}}\"? Os seus fragmentos serão removidos da pasta.",
+      "createFolderDescription": "Agrupar fragmentos relacionados.",
+      "editFolderDescription": "Alterar o nome, a cor ou o ícone desta pasta.",
+      "folderColorLabel": "Cor",
+      "loadFailed": "Falha ao carregar os fragmentos",
+      "importSkipExisting": "Importar (ignorar existentes)",
+      "importOverwrite": "Importar (substituir existentes)",
+      "importInvalidFile": "Este ficheiro não é uma exportação válida de fragmentos",
+      "importSuccess": "Importados {{imported}}, atualizados {{updated}}, ignorados {{skipped}}",
+      "exportSnippets": "Exportar fragmentos",
+      "exportSuccess": "Fragmentos exportados",
+      "exportFailed": "Falha ao exportar os fragmentos",
+      "expandAll": "Expandir todas as pastas",
+      "collapseAll": "Recolher todas as pastas",
+      "docsLink": "Documentação",
+      "noSearchResults": "Nenhum fragmento corresponde à sua pesquisa",
+      "emptyTitle": "Ainda não há fragmentos",
+      "emptyDescription": "Guarde os comandos que executa com frequência e execute-os num terminal com um clique.",
+      "shareSnippet": "Partilhar snippet",
+      "shareFolder": "Partilhar pasta",
+      "shareExpiry": "Expira",
+      "shareExpiryOptions": {
+        "h0": "Nunca",
+        "h1": "Daqui a 1 hora",
+        "h24": "Daqui a 1 dia",
+        "h168": "Daqui a 7 dias",
+        "h720": "Daqui a 30 dias"
+      },
+      "shareButton": "Partilhar",
+      "shareSuccess": "Partilhado com {{count}}",
+      "shareFailed": "Falha ao partilhar",
+      "shareLoadFailed": "Falha ao carregar os detalhes de partilha",
+      "currentAccess": "Acesso atual",
+      "notSharedYet": "Ainda não partilhado com ninguém",
+      "revokeAccess": "Revogar",
+      "revokeSuccess": "Acesso revogado",
+      "revokeFailed": "Falha ao revogar o acesso",
+      "close": "Fechar",
+      "targetHostsLabel": "Hosts alvo",
+      "targetHostsHint": "Selecione os hosts para executar este comando diretamente, sem ter um terminal aberto. Deixe vazio para executar no terminal ativo.",
+      "clearTargetHosts": "Limpar",
+      "noHostsAvailable": "Nenhum host disponível",
+      "searchHosts": "Pesquisar hosts",
+      "runOnTargets": "Executar nos hosts alvo",
+      "executionResultTitle": "Resultados para \"{{name}}\"",
+      "executionResultDescription": "Saída de cada host alvo.",
+      "executionSuccess": "Sucesso",
+      "executionFailed": "Falha",
+      "directRunSuccess_one": "Executado \"{{name}}\" em {{count}} host",
+      "directRunSuccess_many": "Executado \"{{name}}\" em {{count}} hosts",
+      "directRunSuccess_other": "Executado \"{{name}}\" em {{count}} hosts",
+      "directRunPartialFail": "\"{{name}}\" falhou em alguns hosts",
+      "reorderFailed": "Falha ao reordenar snippets",
+      "dropToRemoveFromFolder": "Largue aqui para remover da pasta",
+      "shareSnippetTitle": "Partilhar \"{{name}}\"",
+      "shareFolderTitle": "Partilhar pasta \"{{name}}\"",
+      "shareWith": "Partilhar com",
+      "usersTab": "Utilizadores",
+      "rolesTab": "Funções",
+      "shareSearchPlaceholder": "Pesquisar utilizadores ou funções",
+      "shareNoMatches": "Sem resultados",
+      "shareWithCount": "Partilhar com {{count}}",
+      "shareFolderHint": "Partilha todos os snippets desta pasta. Snippets adicionados posteriormente não são partilhados automaticamente.",
+      "shareFolderSummary_one": "{{count}} snippet partilhado nesta pasta",
+      "shareFolderSummary_many": "{{count}} snippets partilhados nesta pasta",
+      "shareFolderSummary_other": "{{count}} snippets partilhados nesta pasta",
+      "grantedBy": "Concedido por",
+      "expired": "Expirado",
+      "variablesDialogTitle": "Executar \"{{name}}\"",
+      "variablesDialogDescription": "Preencha os valores necessários para este snippet antes de o executar.",
+      "variablesPreviewLabel": "Pré-visualização",
+      "variablesConfirmButton": "Executar",
+      "keybindings": {
+        "runSnippet": "Executar snippet existente",
+        "snippetLabel": "Snippet",
+        "selectSnippet": "Selecionar um snippet",
+        "snippetMissing": "snippet não encontrado",
+        "snippetRequired": "Selecionar um snippet"
+      },
+      "paletteHintRun": "Executar na aba do terminal ativo",
+      "host": {
+        "startupTitle": "Snippet de Inicialização",
+        "quickActionsTitle": "Ações Rápidas",
+        "quickActionsDescription": "As ações rápidas aparecem como botões na barra de ferramentas de Métricas do Host para execução de comandos com um clique.",
+        "noQuickActions": "Ainda não há ações rápidas.",
+        "buttonLabel": "Rótulo do botão",
+        "selectSnippet": "Selecionar snippet...",
+        "addQuickAction": "Adicionar ação",
+        "tabTitle": "Snippets",
+        "startupDescription": "Executado no terminal sempre que se estabelece ligação a este host. Variáveis como $HOST são preenchidas; um snippet que solicita entradas é ignorado.",
+        "none": "Nenhum",
+        "removeQuickAction": "Remover ação rápida",
+        "settings": {
+          "showPanel": {
+            "label": "Painel junto ao terminal",
+            "description": "Oferecer um painel de snippets junto ao terminal SSH deste host."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "A executar {{name}}...",
+        "succeeded": "{{name}} concluído com sucesso",
+        "failed": "{{name}} falhou",
+        "error": "Falha ao executar {{name}}"
+      },
+      "paletteHintPaste": "Colar na aba do terminal ativa",
+      "targetTerminals": "Executar em",
+      "targetTerminalsHint": "opcional, caso contrário, a aba ativa",
+      "selectAll": "Todos",
+      "selectNone": "Nenhum",
+      "plugin": {
+        "name": "Snippets",
+        "description": "Guarde os comandos que executa frequentemente e execute-os num terminal ou em vários hosts com um clique."
+      },
+      "revokeConfirm": "Remover acesso para {{name}}?",
+      "companion": {
+        "toggle": "Painel de snippets",
+        "refresh": "Atualizar"
+      },
+      "card": {
+        "title": "Snippets",
+        "runsOn": "Executa em {{hosts}}"
+      },
+      "secrets": {
+        "title": "Segredos",
+        "description": "Guarde um valor uma vez e use-o em qualquer snippet como {{example}}. É armazenado de forma encriptada e preenchido quando o snippet é executado. Os valores nunca são mostrados novamente.",
+        "empty": "Ainda não há segredos.",
+        "add": "Adicionar segredo",
+        "edit": "Editar segredo",
+        "delete": "Eliminar",
+        "deleteConfirm": "Eliminar o segredo {{name}}?",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "namePlaceholder": "Nome, por exemplo API_KEY",
+        "nameInvalid": "Use apenas letras, números e _, e não comece com um número.",
+        "valuePlaceholder": "Valor",
+        "valueKeepPlaceholder": "Novo valor (deixe em branco para manter o atual)",
+        "descriptionPlaceholder": "Descrição (opcional)",
+        "saveFailed": "Não foi possível guardar o segredo",
+        "deleteFailed": "Não foi possível eliminar o segredo",
+        "missing": "Este snippet usa segredos que ainda não guardou: {{names}}",
+        "loadFailed": "Não foi possível carregar os segredos que este snippet utiliza",
+        "usesSecrets": "Utiliza segredos guardados"
+      },
+      "operations": {
+        "list": {
+          "title": "Listar snippets"
+        },
+        "run": {
+          "title": "Executar um snippet",
+          "description": "Executa um dos seus snippets no host. Os segredos são preenchidos e nunca aparecem no histórico."
+        },
+        "snippet": "Snippet"
+      },
+      "widget": {
+        "loading": "A carregar...",
+        "empty": "Ainda não há snippets",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "maxItems": "Snippets a mostrar"
+      }
     }
   }
 }

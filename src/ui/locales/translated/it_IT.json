@@ -4875,6 +4875,327 @@
       "tree": {
         "containers": "Contenitori"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Frammenti"
+      },
+      "permissions": {
+        "view": {
+          "title": "Visualizza frammenti",
+          "description": "Visualizza i tuoi frammenti, note e frammenti condivisi."
+        },
+        "create": {
+          "title": "Crea frammenti",
+          "description": "Crea nuovi frammenti, note e cartelle."
+        },
+        "edit": {
+          "title": "Modifica frammenti",
+          "description": "Rinomina o modifica frammenti e cartelle esistenti."
+        },
+        "delete": {
+          "title": "Elimina frammenti",
+          "description": "Elimina frammenti e cartelle."
+        },
+        "share": {
+          "title": "Condividi frammenti",
+          "description": "Condividi frammenti e cartelle con altri utenti o ruoli."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Comprimi cartelle per impostazione predefinita",
+          "description": "Apri ogni cartella di frammenti compressa quando apri il pannello Frammenti."
+        },
+        "showCommands": {
+          "label": "Mostra comandi",
+          "description": "Mostra la prima riga del comando di ogni frammento sotto il suo nome."
+        },
+        "alwaysShowActions": {
+          "label": "Mostra sempre i pulsanti",
+          "description": "Tieni visibili i pulsanti Esegui, Copia e Modifica sotto ogni frammento. Disattiva per mostrarli solo al passaggio del mouse."
+        },
+        "confirmExecution": {
+          "label": "Conferma prima dell'esecuzione",
+          "description": "Chiedi conferma prima che un frammento di comando venga eseguito in un terminale."
+        },
+        "fillSudoPassword": {
+          "label": "Compila la password sudo",
+          "description": "Quando uno snippet viene eseguito su un host senza terminale, rispondi alla richiesta sudo con la password sudo dell'host, oppure con la password SSH se non è impostata."
+        },
+        "companionAutoOpen": {
+          "label": "Apri il pannello degli snippet con un terminale",
+          "description": "Mostra il pannello degli snippet quando si apre un terminale su un host che li supporta."
+        },
+        "companionSide": {
+          "label": "Posizione del pannello degli snippet",
+          "description": "Dove si trova il pannello accanto al terminale.",
+          "right": "Destra",
+          "left": "Sinistra",
+          "bottom": "In basso"
+        },
+        "companionSize": {
+          "label": "Dimensione del pannello degli snippet",
+          "description": "Larghezza, o altezza se in basso, in pixel."
+        },
+        "companionEdgeButton": {
+          "label": "Pulsante laterale del pannello degli snippet",
+          "description": "Mostra un piccolo pulsante sul bordo del terminale per aprire il pannello."
+        }
+      },
+      "cancel": "Annulla",
+      "loading": "Caricamento...",
+      "searchPlaceholder": "Cerca frammenti",
+      "newFolder": "Nuova cartella",
+      "newSnippet": "Nuovo frammento",
+      "noFolder": "Nessuna cartella",
+      "noSnippetsInFolder": "Nessun frammento in questa cartella",
+      "noTerminalTabsOpen": "Nessuna scheda del terminale aperta",
+      "run": "Esegui",
+      "pasteToTerminal": "Incolla nel terminale",
+      "copySuccess": "Copiato negli appunti",
+      "importFailed": "Importazione frammenti non riuscita",
+      "nameLabel": "Nome",
+      "namePlaceholder": "Nome del frammento",
+      "descriptionLabel": "Descrizione",
+      "descriptionPlaceholder": "Descrizione facoltativa",
+      "folderLabel": "Cartella",
+      "typeLabel": "Tipo",
+      "typeCommand": "Comando",
+      "typeNote": "Nota",
+      "commandLabel": "Comando",
+      "commandPlaceholder": "Comando da eseguire, ad es. systemctl status $HOST",
+      "noteLabel": "Nota",
+      "notePlaceholder": "Testo da incollare nel terminale",
+      "createSnippetTitle": "Crea frammento",
+      "createSnippetButton": "Crea frammento",
+      "createSuccess": "Frammento creato",
+      "createFailed": "Creazione frammento non riuscita",
+      "editSnippetTitle": "Modifica frammento",
+      "saveSnippetButton": "Salva frammento",
+      "updateSuccess": "Frammento aggiornato",
+      "updateFailed": "Aggiornamento frammento non riuscito",
+      "deleteFailed": "Eliminazione frammento non riuscita",
+      "createFolderTitle": "Crea cartella",
+      "createFolderButton": "Crea cartella",
+      "folderCreateSuccess": "Cartella creata",
+      "folderCreateFailed": "Creazione cartella non riuscita",
+      "editFolderTitle": "Modifica cartella",
+      "saveFolderButton": "Salva cartella",
+      "folderEditSuccess": "Cartella aggiornata",
+      "folderEditFailed": "Aggiornamento cartella non riuscito",
+      "folderNameLabel": "Nome cartella",
+      "folderNamePlaceholder": "Nome cartella",
+      "folderIconLabel": "Icona",
+      "folderDeleteSuccess": "Cartella eliminata",
+      "folderDeleteFailed": "Impossibile eliminare la cartella",
+      "confirmRunMessage": "Eseguire \"{{name}}\"?",
+      "confirmRunButton": "Esegui",
+      "runSuccess_one": "Eseguito \"{{name}}\" su {{count}} terminale",
+      "runSuccess_many": "Eseguito \"{{name}}\" su {{count}} terminali",
+      "runSuccess_other": "Eseguito \"{{name}}\" su {{count}} terminali",
+      "pasteSuccess_one": "Incollato \"{{name}}\" in {{count}} terminale",
+      "pasteSuccess_many": "Incollato \"{{name}}\" in {{count}} terminali",
+      "pasteSuccess_other": "Incollato \"{{name}}\" in {{count}} terminali",
+      "admin": {
+        "tabTitle": "Frammenti",
+        "count_one": "{{count}} snippet",
+        "count_many": "{{count}} snippet",
+        "count_other": "{{count}} snippet",
+        "add": "Aggiungi frammento",
+        "namePlaceholder": "Nome frammento",
+        "contentPlaceholder": "Contenuto comando",
+        "folderPlaceholder": "Cartella (opzionale)",
+        "empty": "Questo utente non ha frammenti",
+        "deleteConfirm": "Eliminare il frammento \"{{name}}\" di {{username}}?",
+        "deleted": "Frammento eliminato",
+        "deleteFailed": "Impossibile eliminare il frammento",
+        "requiredFields": "Nome e contenuto del frammento sono obbligatori",
+        "saved": "Frammento salvato",
+        "saveFailed": "Impossibile salvare il frammento",
+        "saving": "Salvataggio in corso...",
+        "save": "Salva"
+      },
+      "settingsTitle": "Impostazioni frammenti",
+      "settingsDisplayTitle": "Visualizzazione",
+      "settingsBehaviorTitle": "Comportamento",
+      "typeCommandHint": "Viene eseguito nel terminale attivo.",
+      "typeNoteHint": "Viene incollato nel terminale attivo senza essere eseguito.",
+      "variablesHint": "Variabili: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etichetta}, {{secret}} per un segreto salvato",
+      "sharedBadge": "Condiviso",
+      "copyToClipboard": "Copia negli appunti",
+      "copyFailed": "Impossibile copiare negli appunti",
+      "moreOptions": "Altre opzioni",
+      "moreActions": "Altre azioni",
+      "moveToFolder": "Sposta nella cartella",
+      "deleteSnippet": "Elimina frammento",
+      "deleteSnippetConfirm": "Eliminare il frammento \"{{name}}\"?",
+      "deleteSuccess": "Frammento eliminato",
+      "delete": "Elimina",
+      "folderActions": "Azioni cartella",
+      "addSnippetHere": "Nuovo frammento qui",
+      "deleteFolder": "Elimina cartella",
+      "deleteFolderConfirm": "Eliminare la cartella \"{{name}}\"? I suoi frammenti verranno spostati fuori dalla cartella.",
+      "createFolderDescription": "Raggruppa i frammenti correlati.",
+      "editFolderDescription": "Modifica nome, colore o icona di questa cartella.",
+      "folderColorLabel": "Colore",
+      "loadFailed": "Impossibile caricare i frammenti",
+      "importSkipExisting": "Importa (salta quelli esistenti)",
+      "importOverwrite": "Importa (sovrascrivi quelli esistenti)",
+      "importInvalidFile": "Questo file non è un'esportazione valida dei frammenti",
+      "importSuccess": "Importati {{imported}}, aggiornati {{updated}}, saltati {{skipped}}",
+      "exportSnippets": "Esporta frammenti",
+      "exportSuccess": "Frammenti esportati",
+      "exportFailed": "Impossibile esportare i frammenti",
+      "expandAll": "Espandi tutte le cartelle",
+      "collapseAll": "Comprimi tutte le cartelle",
+      "docsLink": "Documentazione",
+      "noSearchResults": "Nessun frammento corrisponde alla tua ricerca",
+      "emptyTitle": "Nessun frammento ancora",
+      "emptyDescription": "Salva i comandi che esegui spesso, quindi eseguili in un terminale con un clic.",
+      "shareSnippet": "Condividi snippet",
+      "shareFolder": "Condividi cartella",
+      "shareExpiry": "Scade",
+      "shareExpiryOptions": {
+        "h0": "Mai",
+        "h1": "Tra 1 ora",
+        "h24": "Tra 1 giorno",
+        "h168": "Tra 7 giorni",
+        "h720": "Tra 30 giorni"
+      },
+      "shareButton": "Condividi",
+      "shareSuccess": "Condiviso con {{count}}",
+      "shareFailed": "Condivisione non riuscita",
+      "shareLoadFailed": "Impossibile caricare i dettagli della condivisione",
+      "currentAccess": "Accesso corrente",
+      "notSharedYet": "Non ancora condiviso con nessuno",
+      "revokeAccess": "Revoca",
+      "revokeSuccess": "Accesso revocato",
+      "revokeFailed": "Impossibile revocare l'accesso",
+      "close": "Chiudi",
+      "targetHostsLabel": "Host di destinazione",
+      "targetHostsHint": "Seleziona gli host su cui eseguire questo comando direttamente, senza aprire un terminale. Lascia vuoto per eseguirlo nel terminale attivo.",
+      "clearTargetHosts": "Cancella",
+      "noHostsAvailable": "Nessun host disponibile",
+      "searchHosts": "Cerca host",
+      "runOnTargets": "Esegui sugli host di destinazione",
+      "executionResultTitle": "Risultati per \"{{name}}\"",
+      "executionResultDescription": "Output da ciascun host di destinazione.",
+      "executionSuccess": "Successo",
+      "executionFailed": "Non riuscito",
+      "directRunSuccess_one": "Eseguito \"{{name}}\" su {{count}} host",
+      "directRunSuccess_many": "Eseguito \"{{name}}\" su {{count}} host",
+      "directRunSuccess_other": "Eseguito \"{{name}}\" su {{count}} host",
+      "directRunPartialFail": "\"{{name}}\" non riuscito su alcuni host",
+      "reorderFailed": "Impossibile riordinare gli snippet",
+      "dropToRemoveFromFolder": "Rilascia qui per spostare fuori dalla cartella",
+      "shareSnippetTitle": "Condividi \"{{name}}\"",
+      "shareFolderTitle": "Condividi cartella \"{{name}}\"",
+      "shareWith": "Condividi con",
+      "usersTab": "Utenti",
+      "rolesTab": "Ruoli",
+      "shareSearchPlaceholder": "Cerca utenti o ruoli",
+      "shareNoMatches": "Nessuna corrispondenza",
+      "shareWithCount": "Condividi con {{count}}",
+      "shareFolderHint": "Condivide ogni snippet in questa cartella. Gli snippet aggiunti successivamente non vengono condivisi automaticamente.",
+      "shareFolderSummary_one": "{{count}} snippet condiviso in questa cartella",
+      "shareFolderSummary_many": "{{count}} snippet condivisi in questa cartella",
+      "shareFolderSummary_other": "{{count}} snippet condivisi in questa cartella",
+      "grantedBy": "Concesso da",
+      "expired": "Scaduto",
+      "variablesDialogTitle": "Esegui \"{{name}}\"",
+      "variablesDialogDescription": "Inserisci i valori necessari per questo snippet prima di eseguirlo.",
+      "variablesPreviewLabel": "Anteprima",
+      "variablesConfirmButton": "Esegui",
+      "keybindings": {
+        "runSnippet": "Esegui snippet esistente",
+        "snippetLabel": "Snippet",
+        "selectSnippet": "Seleziona uno snippet",
+        "snippetMissing": "snippet non trovato",
+        "snippetRequired": "Seleziona uno snippet"
+      },
+      "paletteHintRun": "Esegui nella scheda del terminale attivo",
+      "host": {
+        "startupTitle": "Snippet di avvio",
+        "quickActionsTitle": "Azioni rapide",
+        "quickActionsDescription": "Le azioni rapide appaiono come pulsanti nella barra degli strumenti delle Metriche Host per l'esecuzione di comandi con un clic.",
+        "noQuickActions": "Nessuna azione rapida ancora.",
+        "buttonLabel": "Etichetta pulsante",
+        "selectSnippet": "Seleziona snippet...",
+        "addQuickAction": "Aggiungi azione",
+        "tabTitle": "Snippet",
+        "startupDescription": "Viene eseguito nel terminale ogni volta che si stabilisce una connessione a questo host. Variabili come $HOST vengono sostituite; uno snippet che richiede input viene saltato.",
+        "none": "Nessuno",
+        "removeQuickAction": "Rimuovi azione rapida",
+        "settings": {
+          "showPanel": {
+            "label": "Pannello accanto al terminale",
+            "description": "Offri un pannello degli snippet accanto al terminale SSH di questo host."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Esecuzione di {{name}}...",
+        "succeeded": "{{name}} completato con successo",
+        "failed": "{{name}} non riuscito",
+        "error": "Impossibile eseguire {{name}}"
+      },
+      "paletteHintPaste": "Incolla nella scheda del terminale attiva",
+      "targetTerminals": "Esegui in",
+      "targetTerminalsHint": "opzionale, altrimenti la scheda attiva",
+      "selectAll": "Tutti",
+      "selectNone": "Nessuno",
+      "plugin": {
+        "name": "Snippet",
+        "description": "Salva i comandi che esegui spesso ed eseguili in un terminale o su molti host con un solo clic."
+      },
+      "revokeConfirm": "Rimuovere l'accesso per {{name}}?",
+      "companion": {
+        "toggle": "Pannello degli snippet",
+        "refresh": "Aggiorna"
+      },
+      "card": {
+        "title": "Snippet",
+        "runsOn": "Eseguito su {{hosts}}"
+      },
+      "secrets": {
+        "title": "Segreti",
+        "description": "Salva un valore una volta e usalo in qualsiasi snippet come {{example}}. Viene memorizzato in modo crittografato e inserito quando lo snippet viene eseguito. I valori non vengono mai mostrati di nuovo.",
+        "empty": "Nessun segreto ancora.",
+        "add": "Aggiungi segreto",
+        "edit": "Modifica segreto",
+        "delete": "Elimina",
+        "deleteConfirm": "Eliminare il segreto {{name}}?",
+        "save": "Salva",
+        "cancel": "Annulla",
+        "namePlaceholder": "Nome, ad esempio API_KEY",
+        "nameInvalid": "Usa solo lettere, numeri e _, e non iniziare con un numero.",
+        "valuePlaceholder": "Valore",
+        "valueKeepPlaceholder": "Nuovo valore (lascia vuoto per mantenere quello attuale)",
+        "descriptionPlaceholder": "Descrizione (opzionale)",
+        "saveFailed": "Impossibile salvare il segreto",
+        "deleteFailed": "Impossibile eliminare il segreto",
+        "missing": "Questo snippet utilizza segreti che non hai salvato: {{names}}",
+        "loadFailed": "Impossibile caricare i segreti utilizzati da questo snippet",
+        "usesSecrets": "Utilizza segreti salvati"
+      },
+      "operations": {
+        "list": {
+          "title": "Elencare gli snippet"
+        },
+        "run": {
+          "title": "Eseguire uno snippet",
+          "description": "Esegue uno dei tuoi snippet sull'host. I segreti al suo interno vengono compilati e non vengono mai mostrati nella cronologia."
+        },
+        "snippet": "Snippet"
+      },
+      "widget": {
+        "loading": "Caricamento...",
+        "empty": "Nessuno snippet ancora",
+        "copy": "Copia",
+        "copied": "Copiato",
+        "maxItems": "Snippet da mostrare"
+      }
     }
   }
 }

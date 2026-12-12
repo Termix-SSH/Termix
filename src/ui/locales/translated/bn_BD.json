@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "কন্টেইনার"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "স্নিপেট"
+      },
+      "permissions": {
+        "view": {
+          "title": "স্নিপেট দেখুন",
+          "description": "আপনার নিজস্ব স্নিপেট, নোট এবং শেয়ার করা স্নিপেট দেখুন।"
+        },
+        "create": {
+          "title": "স্নিপেট তৈরি করুন",
+          "description": "নতুন স্নিপেট, নোট এবং ফোল্ডার তৈরি করুন।"
+        },
+        "edit": {
+          "title": "স্নিপেট সম্পাদনা করুন",
+          "description": "বিদ্যমান স্নিপেট এবং ফোল্ডারের নাম পরিবর্তন বা পরিবর্তন করুন।"
+        },
+        "delete": {
+          "title": "স্নিপেট মুছুন",
+          "description": "স্নিপেট এবং ফোল্ডার মুছুন।"
+        },
+        "share": {
+          "title": "স্নিপেট শেয়ার করুন",
+          "description": "অন্যান্য ব্যবহারকারী বা ভূমিকার সাথে স্নিপেট এবং ফোল্ডার শেয়ার করুন।"
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "ডিফল্টভাবে ফোল্ডার সংকুচিত করুন",
+          "description": "স্নিপেট প্যানেল খোলার সময় প্রতিটি স্নিপেট ফোল্ডার সংকুচিত অবস্থায় শুরু করুন।"
+        },
+        "showCommands": {
+          "label": "কমান্ড দেখান",
+          "description": "প্রতিটি স্নিপেটের নামের নিচে এর কমান্ডের প্রথম লাইন দেখান।"
+        },
+        "alwaysShowActions": {
+          "label": "সর্বদা বাটন দেখান",
+          "description": "প্রতিটি স্নিপেটের নিচে চালান, কপি এবং সম্পাদনা বাটন সর্বদা দৃশ্যমান রাখুন। শুধুমাত্র হোভার করলে দেখানোর জন্য বন্ধ করুন।"
+        },
+        "confirmExecution": {
+          "label": "চালানোর আগে নিশ্চিত করুন",
+          "description": "টার্মিনালে একটি কমান্ড স্নিপেট চালানোর আগে জিজ্ঞাসা করুন।"
+        },
+        "fillSudoPassword": {
+          "label": "sudo পাসওয়ার্ড পূরণ করুন",
+          "description": "যখন কোনো হোস্টে টার্মিনাল ছাড়া একটি স্নিপেট চলে, তখন হোস্টের sudo পাসওয়ার্ড দিয়ে অথবা সেটি না থাকলে SSH পাসওয়ার্ড দিয়ে এর sudo প্রম্পটের উত্তর দিন।"
+        },
+        "companionAutoOpen": {
+          "label": "টার্মিনালের সাথে স্নিপেট প্যানেল খুলুন",
+          "description": "যখন কোনো হোস্টে টার্মিনাল খোলে যেখানে স্নিপেট আছে, তখন স্নিপেট প্যানেল দেখান।"
+        },
+        "companionSide": {
+          "label": "স্নিপেট প্যানেলের পাশ",
+          "description": "টার্মিনালের পাশে প্যানেলটি কোথায় থাকবে।",
+          "right": "ডান",
+          "left": "বাম",
+          "bottom": "নিচ"
+        },
+        "companionSize": {
+          "label": "স্নিপেট প্যানেলের আকার",
+          "description": "পিক্সেলে প্রস্থ, অথবা নিচের দিকে উচ্চতা।"
+        },
+        "companionEdgeButton": {
+          "label": "স্নিপেট প্যানেলের প্রান্তের বোতাম",
+          "description": "প্যানেল খোলার জন্য টার্মিনালের প্রান্তে একটি ছোট বাটন দেখান।"
+        }
+      },
+      "cancel": "বাতিল করুন",
+      "loading": "লোড হচ্ছে...",
+      "searchPlaceholder": "স্নিপেট খুঁজুন",
+      "newFolder": "নতুন ফোল্ডার",
+      "newSnippet": "নতুন স্নিপেট",
+      "noFolder": "কোনো ফোল্ডার নেই",
+      "noSnippetsInFolder": "এই ফোল্ডারে কোনো স্নিপেট নেই",
+      "noTerminalTabsOpen": "কোনো টার্মিনাল ট্যাব খোলা নেই",
+      "run": "চালান",
+      "pasteToTerminal": "টার্মিনালে পেস্ট করুন",
+      "copySuccess": "ক্লিপবোর্ডে কপি করা হয়েছে",
+      "importFailed": "স্নিপেট আমদানি করতে ব্যর্থ হয়েছে",
+      "nameLabel": "নাম",
+      "namePlaceholder": "স্নিপেটের নাম",
+      "descriptionLabel": "বিবরণ",
+      "descriptionPlaceholder": "ঐচ্ছিক বিবরণ",
+      "folderLabel": "ফোল্ডার",
+      "typeLabel": "ধরন",
+      "typeCommand": "কমান্ড",
+      "typeNote": "নোট",
+      "commandLabel": "কমান্ড",
+      "commandPlaceholder": "চালানোর কমান্ড, যেমন systemctl status $HOST",
+      "noteLabel": "নোট",
+      "notePlaceholder": "টার্মিনালে পেস্ট করার টেক্সট",
+      "createSnippetTitle": "স্নিপেট তৈরি করুন",
+      "createSnippetButton": "স্নিপেট তৈরি করুন",
+      "createSuccess": "স্নিপেট তৈরি হয়েছে",
+      "createFailed": "স্নিপেট তৈরি করতে ব্যর্থ হয়েছে",
+      "editSnippetTitle": "স্নিপেট সম্পাদনা করুন",
+      "saveSnippetButton": "স্নিপেট সংরক্ষণ করুন",
+      "updateSuccess": "স্নিপেট আপডেট হয়েছে",
+      "updateFailed": "স্নিপেট আপডেট করতে ব্যর্থ হয়েছে",
+      "deleteFailed": "স্নিপেট মুছে ফেলতে ব্যর্থ হয়েছে",
+      "createFolderTitle": "ফোল্ডার তৈরি করুন",
+      "createFolderButton": "ফোল্ডার তৈরি করুন",
+      "folderCreateSuccess": "ফোল্ডার তৈরি হয়েছে",
+      "folderCreateFailed": "ফোল্ডার তৈরি করতে ব্যর্থ হয়েছে",
+      "editFolderTitle": "ফোল্ডার সম্পাদনা করুন",
+      "saveFolderButton": "ফোল্ডার সংরক্ষণ করুন",
+      "folderEditSuccess": "ফোল্ডার আপডেট হয়েছে",
+      "folderEditFailed": "ফোল্ডার আপডেট করতে ব্যর্থ হয়েছে",
+      "folderNameLabel": "ফোল্ডারের নাম",
+      "folderNamePlaceholder": "ফোল্ডারের নাম",
+      "folderIconLabel": "আইকন",
+      "folderDeleteSuccess": "ফোল্ডার মুছে ফেলা হয়েছে",
+      "folderDeleteFailed": "ফোল্ডার মুছে ফেলতে ব্যর্থ হয়েছে",
+      "confirmRunMessage": "\"{{name}}\" চালানো হবে?",
+      "confirmRunButton": "চালান",
+      "runSuccess_one": "{{count}} টার্মিনালে \"{{name}}\" চালানো হয়েছে",
+      "runSuccess_other": "{{count}} টার্মিনালে \"{{name}}\" চালানো হয়েছে",
+      "pasteSuccess_one": "{{count}} টার্মিনালে \"{{name}}\" পেস্ট করা হয়েছে",
+      "pasteSuccess_other": "{{count}} টার্মিনালে \"{{name}}\" পেস্ট করা হয়েছে",
+      "admin": {
+        "tabTitle": "স্নিপেট",
+        "count_one": "{{count}} স্নিপেট",
+        "count_other": "{{count}} স্নিপেট",
+        "add": "স্নিপেট যোগ করুন",
+        "namePlaceholder": "স্নিপেটের নাম",
+        "contentPlaceholder": "কমান্ডের বিষয়বস্তু",
+        "folderPlaceholder": "ফোল্ডার (ঐচ্ছিক)",
+        "empty": "এই ব্যবহারকারীর কোনো স্নিপেট নেই",
+        "deleteConfirm": "{{username}}-এর \"{{name}}\" স্নিপেটটি মুছে ফেলবেন?",
+        "deleted": "স্নিপেট মুছে ফেলা হয়েছে",
+        "deleteFailed": "স্নিপেট মুছে ফেলতে ব্যর্থ হয়েছে",
+        "requiredFields": "স্নিপেটের নাম এবং বিষয়বস্তু প্রয়োজন",
+        "saved": "স্নিপেট সংরক্ষিত হয়েছে",
+        "saveFailed": "স্নিপেট সংরক্ষণ করতে ব্যর্থ হয়েছে",
+        "saving": "সংরক্ষণ হচ্ছে...",
+        "save": "সংরক্ষণ করুন"
+      },
+      "settingsTitle": "স্নিপেট সেটিংস",
+      "settingsDisplayTitle": "ডিসপ্লে",
+      "settingsBehaviorTitle": "আচরণ",
+      "typeCommandHint": "এটি সক্রিয় টার্মিনালে চলে।",
+      "typeNoteHint": "এটি সক্রিয় টার্মিনালে পেস্ট করে, কিন্তু চালায় না।",
+      "variablesHint": "ভেরিয়েবল: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, সংরক্ষিত গোপন তথ্যের জন্য {{secret}}",
+      "sharedBadge": "শেয়ার করা",
+      "copyToClipboard": "ক্লিপবোর্ডে কপি করুন",
+      "copyFailed": "ক্লিপবোর্ডে কপি করতে ব্যর্থ হয়েছে",
+      "moreOptions": "আরও অপশন",
+      "moreActions": "আরও অ্যাকশন",
+      "moveToFolder": "ফোল্ডারে সরান",
+      "deleteSnippet": "স্নিপেট মুছে ফেলুন",
+      "deleteSnippetConfirm": "\"{{name}}\" স্নিপেটটি মুছে ফেলবেন?",
+      "deleteSuccess": "স্নিপেট মুছে ফেলা হয়েছে",
+      "delete": "মুছে ফেলুন",
+      "folderActions": "ফোল্ডার অ্যাকশন",
+      "addSnippetHere": "এখানে নতুন স্নিপেট",
+      "deleteFolder": "ফোল্ডার মুছে ফেলুন",
+      "deleteFolderConfirm": "\"{{name}}\" ফোল্ডারটি মুছে ফেলবেন? এর স্নিপেটগুলো ফোল্ডার থেকে বের হয়ে যাবে।",
+      "createFolderDescription": "সম্পর্কিত স্নিপেটগুলো একসাথে গোষ্ঠীবদ্ধ করুন।",
+      "editFolderDescription": "এই ফোল্ডারের নাম, রঙ বা আইকন পরিবর্তন করুন।",
+      "folderColorLabel": "রঙ",
+      "loadFailed": "স্নিপেট লোড করতে ব্যর্থ হয়েছে",
+      "importSkipExisting": "ইমপোর্ট (বিদ্যমান উপেক্ষা করুন)",
+      "importOverwrite": "ইমপোর্ট (বিদ্যমানকে প্রতিস্থাপন করুন)",
+      "importInvalidFile": "এই ফাইলটি একটি বৈধ স্নিপেট এক্সপোর্ট নয়",
+      "importSuccess": "{{imported}} ইমপোর্ট করা হয়েছে, {{updated}} আপডেট করা হয়েছে, {{skipped}} উপেক্ষা করা হয়েছে",
+      "exportSnippets": "স্নিপেট এক্সপোর্ট করুন",
+      "exportSuccess": "স্নিপেট এক্সপোর্ট করা হয়েছে",
+      "exportFailed": "স্নিপেট এক্সপোর্ট করতে ব্যর্থ হয়েছে",
+      "expandAll": "সব ফোল্ডার প্রসারিত করুন",
+      "collapseAll": "সব ফোল্ডার সংকুচিত করুন",
+      "docsLink": "ডকুমেন্টেশন",
+      "noSearchResults": "আপনার অনুসন্ধানের সাথে কোনো স্নিপেট মিলছে না",
+      "emptyTitle": "এখনো কোনো স্নিপেট নেই",
+      "emptyDescription": "Save commands you run often, then run them in a terminal with one click.",
+      "shareSnippet": "Share snippet",
+      "shareFolder": "Share folder",
+      "shareExpiry": "Expires",
+      "shareExpiryOptions": {
+        "h0": "Never",
+        "h1": "In 1 hour",
+        "h24": "In 1 day",
+        "h168": "In 7 days",
+        "h720": "In 30 days"
+      },
+      "shareButton": "Share",
+      "shareSuccess": "Shared with {{count}}",
+      "shareFailed": "Failed to share",
+      "shareLoadFailed": "Failed to load sharing details",
+      "currentAccess": "Current access",
+      "notSharedYet": "Not shared with anyone yet",
+      "revokeAccess": "Revoke",
+      "revokeSuccess": "Access revoked",
+      "revokeFailed": "Failed to revoke access",
+      "close": "Close",
+      "targetHostsLabel": "Target hosts",
+      "targetHostsHint": "Pick hosts to run this command on directly, without a terminal open. Leave empty to run it in the active terminal.",
+      "clearTargetHosts": "Clear",
+      "noHostsAvailable": "No hosts available",
+      "searchHosts": "Search hosts",
+      "runOnTargets": "Run on target hosts",
+      "executionResultTitle": "Results for \"{{name}}\"",
+      "executionResultDescription": "Output from each target host.",
+      "executionSuccess": "Success",
+      "executionFailed": "Failed",
+      "directRunSuccess_one": "{{count}} হোস্টে \"{{name}}\" চালানো হয়েছে",
+      "directRunSuccess_other": "{{count}} হোস্টে \"{{name}}\" চালানো হয়েছে",
+      "directRunPartialFail": "\"{{name}}\" failed on some hosts",
+      "reorderFailed": "Failed to reorder snippets",
+      "dropToRemoveFromFolder": "Drop here to move out of the folder",
+      "shareSnippetTitle": "Share \"{{name}}\"",
+      "shareFolderTitle": "Share folder \"{{name}}\"",
+      "shareWith": "Share with",
+      "usersTab": "Users",
+      "rolesTab": "Roles",
+      "shareSearchPlaceholder": "Search users or roles",
+      "shareNoMatches": "No matches",
+      "shareWithCount": "Share with {{count}}",
+      "shareFolderHint": "Shares every snippet in this folder. Snippets added later are not shared automatically.",
+      "shareFolderSummary_one": "এই ফোল্ডারে {{count}} স্নিপেট শেয়ার করা হয়েছে",
+      "shareFolderSummary_other": "এই ফোল্ডারে {{count}} স্নিপেট শেয়ার করা হয়েছে",
+      "grantedBy": "Granted by",
+      "expired": "Expired",
+      "variablesDialogTitle": "Run \"{{name}}\"",
+      "variablesDialogDescription": "Fill in the values this snippet needs before running it.",
+      "variablesPreviewLabel": "Preview",
+      "variablesConfirmButton": "Run",
+      "keybindings": {
+        "runSnippet": "Run existing snippet",
+        "snippetLabel": "Snippet",
+        "selectSnippet": "Select a snippet",
+        "snippetMissing": "snippet not found",
+        "snippetRequired": "Select a snippet"
+      },
+      "paletteHintRun": "Run in the active terminal tab",
+      "host": {
+        "startupTitle": "Startup Snippet",
+        "quickActionsTitle": "Quick Actions",
+        "quickActionsDescription": "Quick actions appear as buttons in the Host Metrics toolbar for one-click command execution.",
+        "noQuickActions": "No quick actions yet.",
+        "buttonLabel": "Button label",
+        "selectSnippet": "স্নিপেট নির্বাচন করুন...",
+        "addQuickAction": "অ্যাকশন যোগ করুন",
+        "tabTitle": "স্নিপেট",
+        "startupDescription": "এই হোস্টের সাথে সংযোগ স্থাপনের সময় টার্মিনালে চালানো হয়। $HOST এর মতো ভেরিয়েবলগুলো পূরণ করা হয়; ইনপুট চাওয়া স্নিপেট বাদ দেওয়া হয়।",
+        "none": "কোনোটিই নয়",
+        "removeQuickAction": "কুইক অ্যাকশন সরান",
+        "settings": {
+          "showPanel": {
+            "label": "টার্মিনালের পাশে প্যানেল",
+            "description": "এই হোস্টের SSH টার্মিনালের পাশে স্নিপেট প্যানেল প্রদান করুন।"
+          }
+        }
+      },
+      "quickActions": {
+        "running": "{{name}} চলছে...",
+        "succeeded": "{{name}} সফলভাবে সম্পন্ন হয়েছে",
+        "failed": "{{name}} ব্যর্থ হয়েছে",
+        "error": "{{name}} চালানো যায়নি"
+      },
+      "paletteHintPaste": "সক্রিয় টার্মিনাল ট্যাবে পেস্ট করুন",
+      "targetTerminals": "এখানে চালান",
+      "targetTerminalsHint": "ঐচ্ছিক, অন্যথায় সক্রিয় ট্যাব",
+      "selectAll": "সব",
+      "selectNone": "কোনোটিই নয়",
+      "plugin": {
+        "name": "স্নিপেট",
+        "description": "যেসব কমান্ড আপনি প্রায়ই চালাচ্ছেন সেগুলো সংরক্ষণ করুন এবং এক ক্লিকে টার্মিনালে বা একাধিক হোস্টে সেগুলো চালান।"
+      },
+      "revokeConfirm": "{{name}} এর জন্য অ্যাক্সেস সরান?",
+      "companion": {
+        "toggle": "স্নিপেট প্যানেল",
+        "refresh": "রিফ্রেশ"
+      },
+      "card": {
+        "title": "স্নিপেট",
+        "runsOn": "{{hosts}} এ চলে"
+      },
+      "secrets": {
+        "title": "গোপন তথ্য",
+        "description": "একবার মান সংরক্ষণ করুন এবং যেকোনো স্নিপেটে {{example}} হিসেবে ব্যবহার করুন। এটি এনক্রিপ্টেড অবস্থায় সংরক্ষিত থাকে এবং স্নিপেট চালানোর সময় পূরণ করা হয়। মানগুলো আর কখনো প্রদর্শিত হয় না।",
+        "empty": "এখনো কোনো গোপন তথ্য নেই।",
+        "add": "গোপন তথ্য যোগ করুন",
+        "edit": "গোপন তথ্য সম্পাদনা করুন",
+        "delete": "মুছে ফেলুন",
+        "deleteConfirm": "গোপন তথ্য {{name}} মুছে ফেলবেন?",
+        "save": "সংরক্ষণ করুন",
+        "cancel": "বাতিল করুন",
+        "namePlaceholder": "নাম, যেমন API_KEY",
+        "nameInvalid": "শুধুমাত্র অক্ষর, সংখ্যা এবং _ ব্যবহার করুন, এবং সংখ্যা দিয়ে শুরু করবেন না।",
+        "valuePlaceholder": "মান",
+        "valueKeepPlaceholder": "নতুন মান (বর্তমান মান রাখতে খালি রাখুন)",
+        "descriptionPlaceholder": "বিবরণ (ঐচ্ছিক)",
+        "saveFailed": "সিক্রেটটি সংরক্ষণ করা যায়নি",
+        "deleteFailed": "সিক্রেটটি মুছে ফেলা যায়নি",
+        "missing": "এই স্নিপেটটি এমন সিক্রেট ব্যবহার করে যা আপনি সংরক্ষণ করেননি: {{names}}",
+        "loadFailed": "এই স্নিপেটটি যে সিক্রেটগুলো ব্যবহার করে, সেগুলো লোড করা যায়নি",
+        "usesSecrets": "সংরক্ষিত সিক্রেট ব্যবহার করে"
+      },
+      "operations": {
+        "list": {
+          "title": "স্নিপেটের তালিকা"
+        },
+        "run": {
+          "title": "একটি স্নিপেট চালান",
+          "description": "হোস্টে আপনার একটি স্নিপেট চালায়। এতে থাকা গোপন তথ্যগুলো পূরণ করা হয় এবং ইতিহাসে কখনো দেখানো হয় না।"
+        },
+        "snippet": "স্নিপেট"
+      },
+      "widget": {
+        "loading": "লোড হচ্ছে...",
+        "empty": "এখনো কোনো স্নিপেট নেই",
+        "copy": "কপি করুন",
+        "copied": "কপি হয়েছে",
+        "maxItems": "কয়টি স্নিপেট দেখাবেন"
+      }
     }
   }
 }

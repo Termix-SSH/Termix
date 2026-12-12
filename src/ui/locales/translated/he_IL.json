@@ -4875,6 +4875,327 @@
       "tree": {
         "containers": "מיכלים"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "קטעים"
+      },
+      "permissions": {
+        "view": {
+          "title": "צפייה בקטעים",
+          "description": "צפה בקטעים, הערות וקטעים משותפים שלך."
+        },
+        "create": {
+          "title": "יצירת קטעים",
+          "description": "צור קטעים, הערות ותיקיות חדשות."
+        },
+        "edit": {
+          "title": "עריכת קטעים",
+          "description": "שנה שם או תכונות של קטעים ותיקיות קיימים."
+        },
+        "delete": {
+          "title": "מחיקת קטעים",
+          "description": "מחק קטעים ותיקיות."
+        },
+        "share": {
+          "title": "שיתוף קטעים",
+          "description": "שתף קטעים ותיקיות עם משתמשים או תפקידים אחרים."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "כווץ תיקיות כברירת מחדל",
+          "description": "פתח כל תיקיית קטעים כמכווצת בעת פתיחת לוח הקטעים."
+        },
+        "showCommands": {
+          "label": "הצג פקודות",
+          "description": "הצג את השורה הראשונה של פקודת הקטע מתחת לשמו."
+        },
+        "alwaysShowActions": {
+          "label": "הצג כפתורים תמיד",
+          "description": "שמור על כפתורי ההפעלה, ההעתקה והעריכה מתחת לכל קטע גלויים. כבה כדי להציג אותם רק בעת מעבר עכבר."
+        },
+        "confirmExecution": {
+          "label": "אשר לפני הפעלה",
+          "description": "בקש אישור לפני הפעלת קטע פקודה בטרמינל."
+        },
+        "fillSudoPassword": {
+          "label": "מלא את סיסמת sudo",
+          "description": "כאשר קטע קוד מופעל על מארח ללא מסוף, ענה על בקשת ה-sudo באמצעות סיסמת ה-sudo של המארח, או סיסמת ה-SSH שלו אם לא הוגדרה סיסמת sudo."
+        },
+        "companionAutoOpen": {
+          "label": "פתח את לוח הקטעים עם מסוף",
+          "description": "הצג את לוח הקטעים כאשר מסוף נפתח על מארח שיש לו."
+        },
+        "companionSide": {
+          "label": "צד לוח הקטעים",
+          "description": "איפה הלוח ממוקם ליד המסוף.",
+          "right": "ימין",
+          "left": "שמאל",
+          "bottom": "תחתון"
+        },
+        "companionSize": {
+          "label": "גודל לוח הקטעים",
+          "description": "רוחב, או גובה בתחתית, בפיקסלים."
+        },
+        "companionEdgeButton": {
+          "label": "כפתור שפה של לוח הקטעים",
+          "description": "הצג כפתור קטן על שפת המסוף כדי לפתוח את הלוח."
+        }
+      },
+      "cancel": "ביטול",
+      "loading": "טוען...",
+      "searchPlaceholder": "חיפוש קטעים",
+      "newFolder": "תיקייה חדשה",
+      "newSnippet": "קטע חדש",
+      "noFolder": "ללא תיקייה",
+      "noSnippetsInFolder": "אין קטעים בתיקייה זו",
+      "noTerminalTabsOpen": "אין לשונית טרמינל פתוחה",
+      "run": "הפעל",
+      "pasteToTerminal": "הדבק לטרמינל",
+      "copySuccess": "הועתק ללוח",
+      "importFailed": "היבאת הקטעים נכשלה",
+      "nameLabel": "שם",
+      "namePlaceholder": "שם הקטע",
+      "descriptionLabel": "תיאור",
+      "descriptionPlaceholder": "תיאור אופציונלי",
+      "folderLabel": "תיקייה",
+      "typeLabel": "סוג",
+      "typeCommand": "פקודה",
+      "typeNote": "הערה",
+      "commandLabel": "פקודה",
+      "commandPlaceholder": "פקודה להפעלה, למשל systemctl status $HOST",
+      "noteLabel": "הערה",
+      "notePlaceholder": "טקסט להדבקה בטרמינל",
+      "createSnippetTitle": "צור קטע",
+      "createSnippetButton": "צור קטע",
+      "createSuccess": "הקטע נוצר",
+      "createFailed": "יצירת הקטע נכשלה",
+      "editSnippetTitle": "ערוך קטע",
+      "saveSnippetButton": "שמור קטע",
+      "updateSuccess": "הקטע עודכן",
+      "updateFailed": "עדכון הקטע נכשל",
+      "deleteFailed": "מחיקת הקטע נכשלה",
+      "createFolderTitle": "צור תיקייה",
+      "createFolderButton": "צור תיקייה",
+      "folderCreateSuccess": "התיקייה נוצרה",
+      "folderCreateFailed": "יצירת התיקייה נכשלה",
+      "editFolderTitle": "ערוך תיקייה",
+      "saveFolderButton": "שמור תיקייה",
+      "folderEditSuccess": "התיקייה עודכנה",
+      "folderEditFailed": "עדכון התיקייה נכשל",
+      "folderNameLabel": "שם תיקייה",
+      "folderNamePlaceholder": "שם תיקייה",
+      "folderIconLabel": "אייקון",
+      "folderDeleteSuccess": "התיקייה נמחקה",
+      "folderDeleteFailed": "מחיקת התיקייה נכשלה",
+      "confirmRunMessage": "להריץ את \"{{name}}\"?",
+      "confirmRunButton": "הרץ",
+      "runSuccess_one": "הופעל \"{{name}}\" ב-{{count}} מסוף",
+      "runSuccess_two": "הופעל \"{{name}}\" ב-{{count}} מסופים",
+      "runSuccess_other": "הופעל \"{{name}}\" ב-{{count}} מסופים",
+      "pasteSuccess_one": "הודבק \"{{name}}\" ל-{{count}} מסוף",
+      "pasteSuccess_two": "הודבק \"{{name}}\" ל-{{count}} מסופים",
+      "pasteSuccess_other": "הודבק \"{{name}}\" ל-{{count}} מסופים",
+      "admin": {
+        "tabTitle": "קטעי קוד",
+        "count_one": "{{count}} פיסת קוד",
+        "count_two": "{{count}} פיסות קוד",
+        "count_other": "{{count}} פיסות קוד",
+        "add": "הוסף קטע קוד",
+        "namePlaceholder": "שם קטע קוד",
+        "contentPlaceholder": "תוכן פקודה",
+        "folderPlaceholder": "תיקייה (אופציונלי)",
+        "empty": "למשתמש זה אין קטעי קוד",
+        "deleteConfirm": "למחוק את קטע הקוד \"{{name}}\" השייך ל-{{username}}?",
+        "deleted": "קטע הקוד נמחק",
+        "deleteFailed": "מחיקת קטע הקוד נכשלה",
+        "requiredFields": "שם ותוכן קטע הקוד הם שדות חובה",
+        "saved": "קטע הקוד נשמר",
+        "saveFailed": "שמירת קטע הקוד נכשלה",
+        "saving": "שומר...",
+        "save": "שמור"
+      },
+      "settingsTitle": "הגדרות קטעי קוד",
+      "settingsDisplayTitle": "תצוגה",
+      "settingsBehaviorTitle": "התנהגות",
+      "typeCommandHint": "מורץ במסוף הפעיל.",
+      "typeNoteHint": "מודבק למסוף הפעיל ללא הרצה.",
+      "variablesHint": "משתנים: $HOST, $USER, $PORT, $NAME, ${INPUT_1:תווית}, {{secret}} לסוד ששמרת",
+      "sharedBadge": "משותף",
+      "copyToClipboard": "העתק ללוח",
+      "copyFailed": "העתקה ללוח נכשלה",
+      "moreOptions": "אפשרויות נוספות",
+      "moreActions": "פעולות נוספות",
+      "moveToFolder": "העבר לתיקייה",
+      "deleteSnippet": "מחק קטע קוד",
+      "deleteSnippetConfirm": "למחוק את קטע הקוד \"{{name}}\"?",
+      "deleteSuccess": "קטע הקוד נמחק",
+      "delete": "מחק",
+      "folderActions": "פעולות תיקייה",
+      "addSnippetHere": "קטע קוד חדש כאן",
+      "deleteFolder": "מחק תיקייה",
+      "deleteFolderConfirm": "למחוק את התיקייה \"{{name}}\"? קטעי הקוד יוצאו מהתיקייה.",
+      "createFolderDescription": "קבץ קטעי קוד קשורים יחד.",
+      "editFolderDescription": "שנה את שם, צבע או אייקון התיקייה.",
+      "folderColorLabel": "צבע",
+      "loadFailed": "טעינת קטעי הקוד נכשלה",
+      "importSkipExisting": "ייבוא (דלג על קיימים)",
+      "importOverwrite": "ייבוא (דלף על קיימים)",
+      "importInvalidFile": "הקובץ אינו ייצוא תקף של קטעי קוד",
+      "importSuccess": "יובאו {{imported}}, עודכנו {{updated}}, דולגו {{skipped}}",
+      "exportSnippets": "ייצא קטעי קוד",
+      "exportSuccess": "קטעי הקוד יוצאו",
+      "exportFailed": "ייצוא קטעי הקוד נכשל",
+      "expandAll": "הרחב את כל התיקיות",
+      "collapseAll": "כווץ את כל התיקיות",
+      "docsLink": "תיעוד",
+      "noSearchResults": "אין קטעי קוד התואמים את החיפוש שלך",
+      "emptyTitle": "עדיין אין קטעי קוד",
+      "emptyDescription": "שמור פקודות שאתה מפעיל לעיתים קרובות, והפעל אותן בטרמינל בלחיצה אחת.",
+      "shareSnippet": "שתף קטע",
+      "shareFolder": "שתף תיקייה",
+      "shareExpiry": "פג תוקף",
+      "shareExpiryOptions": {
+        "h0": "לעולם לא",
+        "h1": "בעוד שעה",
+        "h24": "בעוד יום",
+        "h168": "בעוד 7 ימים",
+        "h720": "בעוד 30 ימים"
+      },
+      "shareButton": "שתף",
+      "shareSuccess": "שותף עם {{count}}",
+      "shareFailed": "שיתוף נכשל",
+      "shareLoadFailed": "טעינת פרטי השיתוף נכשלה",
+      "currentAccess": "גישה נוכחית",
+      "notSharedYet": "טרם שותף עם אף אחד",
+      "revokeAccess": "בטל גישה",
+      "revokeSuccess": "הגישה בוטלה",
+      "revokeFailed": "ביטול הגישה נכשל",
+      "close": "סגור",
+      "targetHostsLabel": "מארחים יעד",
+      "targetHostsHint": "בחר מארחים להפעלת הפקודה עליהם ישירות, ללא צורך בטרמינל פתוח. השאר ריק כדי להפעיל בטרמינל הפעיל.",
+      "clearTargetHosts": "נקה",
+      "noHostsAvailable": "אין מארחים זמינים",
+      "searchHosts": "חפש מארחים",
+      "runOnTargets": "הפעל על מארחי היעד",
+      "executionResultTitle": "תוצאות עבור \"{{name}}\"",
+      "executionResultDescription": "פלט מכל מארח יעד.",
+      "executionSuccess": "הצלחה",
+      "executionFailed": "נכשל",
+      "directRunSuccess_one": "הופעל \"{{name}}\" ב-{{count}} מארח",
+      "directRunSuccess_two": "הופעל \"{{name}}\" ב-{{count}} מארחים",
+      "directRunSuccess_other": "הופעל \"{{name}}\" ב-{{count}} מארחים",
+      "directRunPartialFail": "\"{{name}}\" נכשל על חלק מהמארחים",
+      "reorderFailed": "מיון מחדש של הקטעים נכשל",
+      "dropToRemoveFromFolder": "גרור לכאן כדי להוציא מהתיקייה",
+      "shareSnippetTitle": "שתף \"{{name}}\"",
+      "shareFolderTitle": "שתף תיקייה \"{{name}}\"",
+      "shareWith": "שתף עם",
+      "usersTab": "משתמשים",
+      "rolesTab": "תפקידים",
+      "shareSearchPlaceholder": "חפש משתמשים או תפקידים",
+      "shareNoMatches": "אין תוצאות",
+      "shareWithCount": "שתף עם {{count}}",
+      "shareFolderHint": "משותף כל קטע בתיקייה זו. קטעים שיוספו מאוחר יותר לא יישתפו באופן אוטומטי.",
+      "shareFolderSummary_one": "{{count}} פיסת קוד שותפה בתיקייה זו",
+      "shareFolderSummary_two": "{{count}} פיסות קוד שותפו בתיקייה זו",
+      "shareFolderSummary_other": "{{count}} פיסות קוד שותפו בתיקייה זו",
+      "grantedBy": "הוענק על ידי",
+      "expired": "פג תוקף",
+      "variablesDialogTitle": "הפעל \"{{name}}\"",
+      "variablesDialogDescription": "מלא את הערכים הנדרשים לקטע זה לפני ההפעלה.",
+      "variablesPreviewLabel": "תצוגה מקדימה",
+      "variablesConfirmButton": "הפעל",
+      "keybindings": {
+        "runSnippet": "הפעל קטע קיים",
+        "snippetLabel": "קטע",
+        "selectSnippet": "בחר קטע",
+        "snippetMissing": "הקטע לא נמצא",
+        "snippetRequired": "בחר קטע"
+      },
+      "paletteHintRun": "הפעל בלשונית הטרמינל הפעילה",
+      "host": {
+        "startupTitle": "קטע אתחול",
+        "quickActionsTitle": "פעולות מהירות",
+        "quickActionsDescription": "פעולות מהירות מופיעות ככפתורים בסרגל הכלים של מדדי המארח להפעלת פקודה בלחיצה אחת.",
+        "noQuickActions": "אין פעולות מהירות עדיין.",
+        "buttonLabel": "תווית כפתור",
+        "selectSnippet": "בחר קטע...",
+        "addQuickAction": "הוסף פעולה",
+        "tabTitle": "קטעים",
+        "startupDescription": "מבוצע בטרמינל בכל פעם שמבוצע חיבור לארח זה. משתנים כמו $HOST מומלאים; קטע הדורש קלט ידלג.",
+        "none": "ללא",
+        "removeQuickAction": "הסר פעולה מהירה",
+        "settings": {
+          "showPanel": {
+            "label": "לוח ליד המסוף",
+            "description": "הצג לוח קטעים ליד מסוף ה-SSH של המארח הזה."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "מבצע את {{name}}...",
+        "succeeded": "{{name}} הושלם בהצלחה",
+        "failed": "{{name}} נכשל",
+        "error": "הפעלת {{name}} נכשלה"
+      },
+      "paletteHintPaste": "הדבק בלשונית הטרמינל הפעילה",
+      "targetTerminals": "הפעל ב",
+      "targetTerminalsHint": "אופציונלי, אחרת הלשונית הפעילה",
+      "selectAll": "הכל",
+      "selectNone": "ללא",
+      "plugin": {
+        "name": "קטעים",
+        "description": "שמור את הפקודות שאתה מפעיל לעיתים קרובות והפעל אותן במסוף או על מספר מארחים בלחיצה אחת."
+      },
+      "revokeConfirm": "הסר גישה עבור {{name}}?",
+      "companion": {
+        "toggle": "לוח קטעים",
+        "refresh": "רענן"
+      },
+      "card": {
+        "title": "קטעים",
+        "runsOn": "מריץ על {{hosts}}"
+      },
+      "secrets": {
+        "title": "סודות",
+        "description": "שמור ערך פעם אחת והשתמש בו בכל קטע קוד כ-{{example}}. הערך מאוחסן בצורה מוצפנת וממולא בעת הרצת הקטע. הערכים לעולם לא יוצגו שוב.",
+        "empty": "אין סודות עדיין.",
+        "add": "הוסף סוד",
+        "edit": "ערוך סוד",
+        "delete": "מחק",
+        "deleteConfirm": "למחוק את הסוד {{name}}?",
+        "save": "שמור",
+        "cancel": "ביטול",
+        "namePlaceholder": "שם, למשל API_KEY",
+        "nameInvalid": "השתמש באותיות, מספרים ו-_ בלבד, ואל תתחיל במספר.",
+        "valuePlaceholder": "ערך",
+        "valueKeepPlaceholder": "ערך חדש (השאר ריק כדי לשמור על הערך הנוכחי)",
+        "descriptionPlaceholder": "תיאור (אופציונלי)",
+        "saveFailed": "לא ניתן לשמור את הסוד",
+        "deleteFailed": "לא ניתן למחוק את הסוד",
+        "missing": "קטע קוד זה משתמש בסודות שלא שמרת: {{names}}",
+        "loadFailed": "לא ניתן לטעון את הסודות שקטע הקוד הזה משתמש בהם",
+        "usesSecrets": "משתמש בסודות ששמרת"
+      },
+      "operations": {
+        "list": {
+          "title": "רשימת קטעי קוד"
+        },
+        "run": {
+          "title": "הרץ קטע קוד",
+          "description": "מריץ אחד מקטעי הקוד שלך על המארח. סודות בתוכו מומלאים ואינם מוצגים בהיסטוריה."
+        },
+        "snippet": "קטע קוד"
+      },
+      "widget": {
+        "loading": "טוען...",
+        "empty": "אין עדיין קטעי קוד",
+        "copy": "העתק",
+        "copied": "הועתק",
+        "maxItems": "מספר קטעי קוד להצגה"
+      }
     }
   }
 }

@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "Behuisinge"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Uitsnitte"
+      },
+      "permissions": {
+        "view": {
+          "title": "Besigtig uitsnitte",
+          "description": "Sien jou eie uitsnitte, notas en gedeelde uitsnitte."
+        },
+        "create": {
+          "title": "Skep uitsnitte",
+          "description": "Skep nuwe uitsnitte, notas en vouers."
+        },
+        "edit": {
+          "title": "Redigeer uitsnitte",
+          "description": "Hernoem of verander bestaande uitsnitte en vouers."
+        },
+        "delete": {
+          "title": "Vee uitsnitte uit",
+          "description": "Vee uitsnitte en vouers uit."
+        },
+        "share": {
+          "title": "Deel uitsnitte",
+          "description": "Deel uitsnitte en vouers met ander gebruikers of rolle."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Vou vouers standaard in",
+          "description": "Begin elke uitsnit-vouer ingevou wanneer jy die Uitsnitte-paneel oopmaak."
+        },
+        "showCommands": {
+          "label": "Wys opdragte",
+          "description": "Wys die eerste lyn van elke uitsnit se opdrag onder die naam."
+        },
+        "alwaysShowActions": {
+          "label": "Wys altyd knoppies",
+          "description": "Hou die uitvoer, kopieer en redigeer-knoppies onder elke uitsnit sigbaar. Skakel af om dit slegs by hover te wys."
+        },
+        "confirmExecution": {
+          "label": "Bevestig voor uitvoering",
+          "description": "Vra voor 'n opdrag-uitsnit in 'n terminaal uitvoer."
+        },
+        "fillSudoPassword": {
+          "label": "Vul sudo-wagwoord in",
+          "description": "Wanneer 'n snippet op 'n gasheer sonder 'n terminaal uitvoer, beantwoord sy sudo-aanvraag met die gasheer se sudo-wagwoord, of sy SSH-wagwoord as geen sudo-wagwoord gestel is nie."
+        },
+        "companionAutoOpen": {
+          "label": "Open die snippets-paneel saam met 'n terminaal",
+          "description": "Wys die snippets-paneel wanneer 'n terminaal oopmaak op 'n gasheer wat dit het."
+        },
+        "companionSide": {
+          "label": "Snippets-paneel se kant",
+          "description": "Waar die paneel langs die terminaal sit.",
+          "right": "Regs",
+          "left": "Links",
+          "bottom": "Onder"
+        },
+        "companionSize": {
+          "label": "Snippets-paneel se grootte",
+          "description": "Wyte, of hoogte onderaan, in pixels."
+        },
+        "companionEdgeButton": {
+          "label": "Snippets-paneel se randknoppie",
+          "description": "Wys 'n klein knoppie op die terminaal se rand om die paneel oop te maak."
+        }
+      },
+      "cancel": "Kanselleer",
+      "loading": "Laai tans...",
+      "searchPlaceholder": "Soek uitsnitte",
+      "newFolder": "Nuwe vouer",
+      "newSnippet": "Nuwe uitsnit",
+      "noFolder": "Geen vouer nie",
+      "noSnippetsInFolder": "Geen uitsnitte in hierdie vouer nie",
+      "noTerminalTabsOpen": "Geen terminaal-oortjie is oop nie",
+      "run": "Voer uit",
+      "pasteToTerminal": "Plak in terminaal",
+      "copySuccess": "Gekopieer na knipbord",
+      "importFailed": "Kon nie uitsnitte invoer nie",
+      "nameLabel": "Naam",
+      "namePlaceholder": "Uitsnit-naam",
+      "descriptionLabel": "Beskrywing",
+      "descriptionPlaceholder": "Opsionele beskrywing",
+      "folderLabel": "Vouer",
+      "typeLabel": "Tipe",
+      "typeCommand": "Opdrag",
+      "typeNote": "Nota",
+      "commandLabel": "Opdrag",
+      "commandPlaceholder": "Opdrag om uit te voer, bv. systemctl status $HOST",
+      "noteLabel": "Nota",
+      "notePlaceholder": "Teks om in die terminaal te plak",
+      "createSnippetTitle": "Skep uitsnit",
+      "createSnippetButton": "Skep uitsnit",
+      "createSuccess": "Uitsnit geskep",
+      "createFailed": "Kon nie uitsnit skep nie",
+      "editSnippetTitle": "Redigeer uitsnit",
+      "saveSnippetButton": "Stoor uitsnit",
+      "updateSuccess": "Uitsnit opgedateer",
+      "updateFailed": "Kon nie uitsnit opdateer nie",
+      "deleteFailed": "Kon nie uitsnit uitvee nie",
+      "createFolderTitle": "Skep vouer",
+      "createFolderButton": "Skep vouer",
+      "folderCreateSuccess": "Vouer geskep",
+      "folderCreateFailed": "Kon nie vouer skep nie",
+      "editFolderTitle": "Redigeer vouer",
+      "saveFolderButton": "Stoor vouer",
+      "folderEditSuccess": "Vouer opgedateer",
+      "folderEditFailed": "Kon nie vouer opdateer nie",
+      "folderNameLabel": "Vouernaam",
+      "folderNamePlaceholder": "Vouernaam",
+      "folderIconLabel": "Ikoon",
+      "folderDeleteSuccess": "Vouer verwyder",
+      "folderDeleteFailed": "Kon nie vouer verwyder nie",
+      "confirmRunMessage": "Voer \"{{name}}\" uit?",
+      "confirmRunButton": "Voer uit",
+      "runSuccess_one": "Het \"{{name}}\" op {{count}} terminaal uitgevoer",
+      "runSuccess_other": "Het \"{{name}}\" op {{count}} terminale uitgevoer",
+      "pasteSuccess_one": "Het \"{{name}}\" in {{count}} terminaal geplak",
+      "pasteSuccess_other": "Het \"{{name}}\" in {{count}} terminale geplak",
+      "admin": {
+        "tabTitle": "Kodesnitse",
+        "count_one": "{{count}} snippet",
+        "count_other": "{{count}} snippets",
+        "add": "Voeg kodesnit by",
+        "namePlaceholder": "Kodesnit-naam",
+        "contentPlaceholder": "Opdraginhoud",
+        "folderPlaceholder": "Vouer (opsioneel)",
+        "empty": "Hierdie gebruiker het geen kodesnitse nie",
+        "deleteConfirm": "Verwyder kodesnit \"{{name}}\" wat aan {{username}} behoort?",
+        "deleted": "Kodesnit verwyder",
+        "deleteFailed": "Kon nie kodesnit verwyder nie",
+        "requiredFields": "Kodesnit-naam en inhoud is verpligtend",
+        "saved": "Kodesnit gestoor",
+        "saveFailed": "Kon nie kodesnit stoor nie",
+        "saving": "Stoor...",
+        "save": "Stoor"
+      },
+      "settingsTitle": "Kodesnit-instellings",
+      "settingsDisplayTitle": "Vertoning",
+      "settingsBehaviorTitle": "Gedrag",
+      "typeCommandHint": "Word in die aktiewe terminaal uitgevoer.",
+      "typeNoteHint": "Word in die aktiewe terminaal ingevoeg sonder om uit te voer.",
+      "variablesHint": "Veranderlikes: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etiket}, {{secret}} vir 'n gestoorde geheim",
+      "sharedBadge": "Gedeel",
+      "copyToClipboard": "Kopieer na knipbord",
+      "copyFailed": "Kon nie na knipbord kopieer nie",
+      "moreOptions": "Meer opsies",
+      "moreActions": "Meer aksies",
+      "moveToFolder": "Skuif na vouer",
+      "deleteSnippet": "Verwyder kodesnit",
+      "deleteSnippetConfirm": "Verwyder kodesnit \"{{name}}\"?",
+      "deleteSuccess": "Kodesnit verwyder",
+      "delete": "Verwyder",
+      "folderActions": "Voueraksies",
+      "addSnippetHere": "Nuwe kodesnit hier",
+      "deleteFolder": "Verwyder vouer",
+      "deleteFolderConfirm": "Verwyder vouer \"{{name}}\"? Sy kodesnitse word uit die vouer geskuif.",
+      "createFolderDescription": "Groep verwante kodesnitse saam.",
+      "editFolderDescription": "Verander hierdie vouer se naam, kleur of ikoon.",
+      "folderColorLabel": "Kleur",
+      "loadFailed": "Kon nie kodesnitse laai nie",
+      "importSkipExisting": "Voer in (slaag bestaande oor)",
+      "importOverwrite": "Voer in (skryf bestaande oor)",
+      "importInvalidFile": "Daai lêer is nie 'n geldige kodesnit-eksport nie",
+      "importSuccess": "{{imported}} ingevoer, {{updated}} opgedateer, {{skipped}} oorgeslaan",
+      "exportSnippets": "Export kodesnitse",
+      "exportSuccess": "Kodesnitse geëksport",
+      "exportFailed": "Kon nie kodesnitse eksporteer nie",
+      "expandAll": "Vou alle vouers uit",
+      "collapseAll": "Vou alle vouers in",
+      "docsLink": "Dokumentasie",
+      "noSearchResults": "Geen kodesnitse pas by jou soektog nie",
+      "emptyTitle": "Nog geen kodesnitse nie",
+      "emptyDescription": "Stoor opdragte wat jy gereeld uitvoer, en voer hulle dan in 'n terminaal uit met een klik.",
+      "shareSnippet": "Deel fragment",
+      "shareFolder": "Deel gids",
+      "shareExpiry": "Verval",
+      "shareExpiryOptions": {
+        "h0": "Nooit",
+        "h1": "In 1 uur",
+        "h24": "In 1 dag",
+        "h168": "In 7 dae",
+        "h720": "In 30 dae"
+      },
+      "shareButton": "Deel",
+      "shareSuccess": "Gedeel met {{count}}",
+      "shareFailed": "Kon nie deel nie",
+      "shareLoadFailed": "Kon nie deelbesonderhede laai nie",
+      "currentAccess": "Huidige toegang",
+      "notSharedYet": "Nog nie met iemand gedeel nie",
+      "revokeAccess": "Intrek",
+      "revokeSuccess": "Toegang ingetrek",
+      "revokeFailed": "Kon nie toegang intrek nie",
+      "close": "Maak toe",
+      "targetHostsLabel": "Teikenhoste",
+      "targetHostsHint": "Kies hoste om hierdie opdrag direk op uit te voer, sonder 'n oop terminaal. Laat leeg om dit in die aktiewe terminaal uit te voer.",
+      "clearTargetHosts": "Vee uit",
+      "noHostsAvailable": "Geen hoste beskikbaar nie",
+      "searchHosts": "Soek hoste",
+      "runOnTargets": "Voer uit op teikenhoste",
+      "executionResultTitle": "Resultate vir \"{{name}}\"",
+      "executionResultDescription": "Uitset van elke teikenhost.",
+      "executionSuccess": "Sukses",
+      "executionFailed": "Misluk",
+      "directRunSuccess_one": "Het \"{{name}}\" op {{count}} host uitgevoer",
+      "directRunSuccess_other": "Het \"{{name}}\" op {{count}} hosts uitgevoer",
+      "directRunPartialFail": "\"{{name}}\" het op sommige hoste misluk",
+      "reorderFailed": "Kon nie fragmente herskik nie",
+      "dropToRemoveFromFolder": "Sleep hierheen om uit die gids te verwyder",
+      "shareSnippetTitle": "Deel \"{{name}}\"",
+      "shareFolderTitle": "Deel gids \"{{name}}\"",
+      "shareWith": "Deel met",
+      "usersTab": "Gebruikers",
+      "rolesTab": "Rolle",
+      "shareSearchPlaceholder": "Soek gebruikers of rolle",
+      "shareNoMatches": "Geen ooreenkomste nie",
+      "shareWithCount": "Deel met {{count}}",
+      "shareFolderHint": "Deel elke fragment in hierdie gids. Fragmente wat later bygevoeg word, word nie outomaties gedeel nie.",
+      "shareFolderSummary_one": "{{count}} snippet in hierdie gedeelde map",
+      "shareFolderSummary_other": "{{count}} snippets in hierdie gedeelde map",
+      "grantedBy": "Toegeken deur",
+      "expired": "Verstryk",
+      "variablesDialogTitle": "Voer \"{{name}}\" uit",
+      "variablesDialogDescription": "Vul die waardes in wat hierdie fragment benodig voordat dit uitgevoer word.",
+      "variablesPreviewLabel": "Voorskou",
+      "variablesConfirmButton": "Voer uit",
+      "keybindings": {
+        "runSnippet": "Voer bestaande fragment uit",
+        "snippetLabel": "Fragment",
+        "selectSnippet": "Kies 'n fragment",
+        "snippetMissing": "fragment nie gevind nie",
+        "snippetRequired": "Kies 'n fragment"
+      },
+      "paletteHintRun": "Voer uit in die aktiewe terminaalblad",
+      "host": {
+        "startupTitle": "Opstartfragment",
+        "quickActionsTitle": "Vinnige Aksies",
+        "quickActionsDescription": "Vinnige aksies verskyn as knoppies in die Host Metrics-balk vir een-klik opdraguitvoering.",
+        "noQuickActions": "Nog geen vinnige aksies nie.",
+        "buttonLabel": "Knoppiketel",
+        "selectSnippet": "Kies 'n fragment...",
+        "addQuickAction": "Voeg aksie by",
+        "tabTitle": "Fragmente",
+        "startupDescription": "Word in die terminaal uitgevoer elke keer as dit met hierdie gasheer verbind. Veranderlikes soos $HOST word ingevul; 'n fragment wat om invoer vra, word oorgeslaan.",
+        "none": "Geen",
+        "removeQuickAction": "Verwyder vinnige aksie",
+        "settings": {
+          "showPanel": {
+            "label": "Paneel langs die terminaal",
+            "description": "Bied 'n snippets-paneel langs hierdie gasheer se SSH-terminaal."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Voer {{name}} uit...",
+        "succeeded": "{{name}} is suksesvol voltooi",
+        "failed": "{{name}} het misluk",
+        "error": "Kon nie {{name}} uitvoer nie"
+      },
+      "paletteHintPaste": "Plak in die aktiewe terminaal-oortjie",
+      "targetTerminals": "Voer uit in",
+      "targetTerminalsHint": "opsioneel, anders die aktiewe oortjie",
+      "selectAll": "Almal",
+      "selectNone": "Geen",
+      "plugin": {
+        "name": "Fragmente",
+        "description": "Stoor die opdragte wat jy dikwels uitvoer en voer hulle in 'n terminaal of op baie gasheer in een klik uit."
+      },
+      "revokeConfirm": "Verwyder toegang vir {{name}}?",
+      "companion": {
+        "toggle": "Snippets-paneel",
+        "refresh": "Verfris"
+      },
+      "card": {
+        "title": "Snippets",
+        "runsOn": "Hardloop op {{hosts}}"
+      },
+      "secrets": {
+        "title": "Geheime",
+        "description": "Stoor ’n waarde een keer en gebruik dit in enige snippet as {{example}}. Dit word versleutel gestoor en ingevul wanneer die snippet uitgevoer word. Waardes word nooit weer vertoon nie.",
+        "empty": "Nog geen geheime nie.",
+        "add": "Voeg geheim by",
+        "edit": "Wysig geheim",
+        "delete": "Verwyder",
+        "deleteConfirm": "Verwyder die geheim {{name}}?",
+        "save": "Stoor",
+        "cancel": "Kanselleer",
+        "namePlaceholder": "Naam, byvoorbeeld API_KEY",
+        "nameInvalid": "Gebruik slegs letters, syfers en _, en begin nie met 'n syfer nie.",
+        "valuePlaceholder": "Waarde",
+        "valueKeepPlaceholder": "Nuwe waarde (laat leeg om die huidige een te behou)",
+        "descriptionPlaceholder": "Beskrywing (opsioneel)",
+        "saveFailed": "Kon nie die geheim stoor nie",
+        "deleteFailed": "Kon nie die geheim verwyder nie",
+        "missing": "Hierdie fragment gebruik geheime wat jy nie gestoor het nie: {{names}}",
+        "loadFailed": "Kon nie die geheime laai wat hierdie fragment gebruik nie",
+        "usesSecrets": "Gebruik gestoorde geheime"
+      },
+      "operations": {
+        "list": {
+          "title": "Lys snippette"
+        },
+        "run": {
+          "title": "Voer 'n snippie uit",
+          "description": "Voer een van jou snippette op die gasheer uit. Geheime daarin word ingevul en nooit in die geskiedenis vertoon nie."
+        },
+        "snippet": "Snippie"
+      },
+      "widget": {
+        "loading": "Laai tans...",
+        "empty": "Nog geen snippette nie",
+        "copy": "Kopieer",
+        "copied": "Gekopieer",
+        "maxItems": "Snippette om te wys"
+      }
     }
   }
 }

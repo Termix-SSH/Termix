@@ -4982,6 +4982,332 @@
       "tree": {
         "containers": "Kontenery"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Fragmenty"
+      },
+      "permissions": {
+        "view": {
+          "title": "Podgląd fragmentów",
+          "description": "Przeglądaj własne fragmenty, notatki oraz udostępnione fragmenty."
+        },
+        "create": {
+          "title": "Tworzenie fragmentów",
+          "description": "Tworzenie nowych fragmentów, notatek i folderów."
+        },
+        "edit": {
+          "title": "Edycja fragmentów",
+          "description": "Zmiana nazwy lub modyfikacja istniejących fragmentów i folderów."
+        },
+        "delete": {
+          "title": "Usuwanie fragmentów",
+          "description": "Usuwanie fragmentów i folderów."
+        },
+        "share": {
+          "title": "Udostępnianie fragmentów",
+          "description": "Udostępnianie fragmentów i folderów innym użytkownikom lub rolom."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Domyślnie zwijaj foldery",
+          "description": "Otwieraj foldery z fragmentami w stanie zwiniętym po otwarciu panelu Fragmenty."
+        },
+        "showCommands": {
+          "label": "Pokaż polecenia",
+          "description": "Wyświetlaj pierwszą linię polecenia każdego fragmentu pod jego nazwą."
+        },
+        "alwaysShowActions": {
+          "label": "Zawsze pokazuj przyciski",
+          "description": "Utrzymuj widoczność przycisków uruchom, kopiuj i edytuj pod każdym fragmentem. Wyłącz, aby pokazywać je tylko po najechaniu kursorem."
+        },
+        "confirmExecution": {
+          "label": "Potwierdź przed uruchomieniem",
+          "description": "Pytaj przed uruchomieniem fragmentu polecenia w terminalu."
+        },
+        "fillSudoPassword": {
+          "label": "Wypełnij hasło sudo",
+          "description": "Gdy fragment kodu jest uruchamiany na hoście bez terminala, odpowiedz na monit sudo, używając hasła sudo hosta lub hasła SSH, jeśli hasło sudo nie jest ustawione."
+        },
+        "companionAutoOpen": {
+          "label": "Otwórz panel fragmentów z terminalem",
+          "description": "Wyświetl panel fragmentów, gdy terminal otworzy się na hoście, który go posiada."
+        },
+        "companionSide": {
+          "label": "Strona panelu fragmentów",
+          "description": "Gdzie panel znajduje się obok terminala.",
+          "right": "Prawa",
+          "left": "Lewa",
+          "bottom": "Dolna"
+        },
+        "companionSize": {
+          "label": "Rozmiar panelu fragmentów",
+          "description": "Szerokość lub wysokość (na dole) w pikselach."
+        },
+        "companionEdgeButton": {
+          "label": "Przycisk krawędziowy panelu fragmentów",
+          "description": "Wyświetl mały przycisk na krawędzi terminala, aby otworzyć panel."
+        }
+      },
+      "cancel": "Anuluj",
+      "loading": "Ładowanie...",
+      "searchPlaceholder": "Szukaj fragmentów",
+      "newFolder": "Nowy folder",
+      "newSnippet": "Nowy fragment",
+      "noFolder": "Brak folderu",
+      "noSnippetsInFolder": "Brak fragmentów w tym folderze",
+      "noTerminalTabsOpen": "Żadna karta terminala nie jest otwarta",
+      "run": "Uruchom",
+      "pasteToTerminal": "Wklej do terminala",
+      "copySuccess": "Skopiowano do schowka",
+      "importFailed": "Nie udało się zaimportować fragmentów",
+      "nameLabel": "Nazwa",
+      "namePlaceholder": "Nazwa fragmentu",
+      "descriptionLabel": "Opis",
+      "descriptionPlaceholder": "Opcjonalny opis",
+      "folderLabel": "Folder",
+      "typeLabel": "Typ",
+      "typeCommand": "Polecenie",
+      "typeNote": "Notatka",
+      "commandLabel": "Polecenie",
+      "commandPlaceholder": "Polecenie do uruchomienia, np. systemctl status $HOST",
+      "noteLabel": "Notatka",
+      "notePlaceholder": "Tekst do wklejenia w terminalu",
+      "createSnippetTitle": "Tworzenie fragmentu",
+      "createSnippetButton": "Utwórz fragment",
+      "createSuccess": "Fragment utworzony",
+      "createFailed": "Nie udało się utworzyć fragmentu",
+      "editSnippetTitle": "Edycja fragmentu",
+      "saveSnippetButton": "Zapisz fragment",
+      "updateSuccess": "Fragment zaktualizowany",
+      "updateFailed": "Nie udało się zaktualizować fragmentu",
+      "deleteFailed": "Nie udało się usunąć fragmentu",
+      "createFolderTitle": "Tworzenie folderu",
+      "createFolderButton": "Utwórz folder",
+      "folderCreateSuccess": "Folder utworzony",
+      "folderCreateFailed": "Nie udało się utworzyć folderu",
+      "editFolderTitle": "Edycja folderu",
+      "saveFolderButton": "Zapisz folder",
+      "folderEditSuccess": "Folder zaktualizowany",
+      "folderEditFailed": "Nie udało się zaktualizować folderu",
+      "folderNameLabel": "Nazwa folderu",
+      "folderNamePlaceholder": "Nazwa folderu",
+      "folderIconLabel": "Ikona",
+      "folderDeleteSuccess": "Folder usunięty",
+      "folderDeleteFailed": "Nie udało się usunąć folderu",
+      "confirmRunMessage": "Wykonać „{{name}}”?",
+      "confirmRunButton": "Wykonaj",
+      "runSuccess_one": "Wykonano „{{name}}” na {{count}} terminalu",
+      "runSuccess_few": "Wykonano „{{name}}” na {{count}} terminalach",
+      "runSuccess_many": "Wykonano „{{name}}” na {{count}} terminala",
+      "runSuccess_other": "Wykonano „{{name}}” na {{count}} terminala",
+      "pasteSuccess_one": "Wklejono „{{name}}” do {{count}} terminala",
+      "pasteSuccess_few": "Wklejono „{{name}}” do {{count}} terminali",
+      "pasteSuccess_many": "Wklejono „{{name}}” do {{count}} terminala",
+      "pasteSuccess_other": "Wklejono „{{name}}” do {{count}} terminala",
+      "admin": {
+        "tabTitle": "Fragmenty",
+        "count_one": "{{count}} fragment",
+        "count_few": "{{count}} fragmenty",
+        "count_many": "{{count}} fragmentów",
+        "count_other": "{{count}} fragmenta",
+        "add": "Dodaj fragment",
+        "namePlaceholder": "Nazwa fragmentu",
+        "contentPlaceholder": "Treść polecenia",
+        "folderPlaceholder": "Folder (opcjonalnie)",
+        "empty": "Ten użytkownik nie ma żadnych fragmentów",
+        "deleteConfirm": "Usunąć fragment „{{name}}” należący do {{username}}?",
+        "deleted": "Fragment usunięty",
+        "deleteFailed": "Nie udało się usunąć fragmentu",
+        "requiredFields": "Nazwa i treść fragmentu są wymagane",
+        "saved": "Fragment zapisany",
+        "saveFailed": "Nie udało się zapisać fragmentu",
+        "saving": "Zapisywanie...",
+        "save": "Zapisz"
+      },
+      "settingsTitle": "Ustawienia fragmentów",
+      "settingsDisplayTitle": "Wyświetlanie",
+      "settingsBehaviorTitle": "Zachowanie",
+      "typeCommandHint": "Wykonywane w aktywnym terminalu.",
+      "typeNoteHint": "Wklejane do aktywnego terminalu bez wykonywania.",
+      "variablesHint": "Zmienne: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etykieta}, {{secret}} dla zapisanego hasła",
+      "sharedBadge": "Udostępniony",
+      "copyToClipboard": "Kopiuj do schowka",
+      "copyFailed": "Nie udało się skopiować do schowka",
+      "moreOptions": "Więcej opcji",
+      "moreActions": "Więcej akcji",
+      "moveToFolder": "Przenieś do folderu",
+      "deleteSnippet": "Usuń fragment",
+      "deleteSnippetConfirm": "Usunąć fragment „{{name}}”?",
+      "deleteSuccess": "Fragment usunięty",
+      "delete": "Usuń",
+      "folderActions": "Akcje folderu",
+      "addSnippetHere": "Nowy fragment tutaj",
+      "deleteFolder": "Usuń folder",
+      "deleteFolderConfirm": "Usunąć folder „{{name}}”? Jego fragmenty zostaną przeniesione poza folder.",
+      "createFolderDescription": "Grupuj powiązane fragmenty razem.",
+      "editFolderDescription": "Zmień nazwę, kolor lub ikonę tego folderu.",
+      "folderColorLabel": "Kolor",
+      "loadFailed": "Nie udało się załadować fragmentów",
+      "importSkipExisting": "Importuj (pomiń istniejące)",
+      "importOverwrite": "Importuj (nadpisz istniejące)",
+      "importInvalidFile": "Ten plik nie jest prawidłowym eksportem fragmentów",
+      "importSuccess": "Zaimportowano: {{imported}}, zaktualizowano: {{updated}}, pominięto: {{skipped}}",
+      "exportSnippets": "Eksportuj fragmenty",
+      "exportSuccess": "Fragmenty wyeksportowane",
+      "exportFailed": "Nie udało się wyeksportować fragmentów",
+      "expandAll": "Rozwiń wszystkie foldery",
+      "collapseAll": "Zwiń wszystkie foldery",
+      "docsLink": "Dokumentacja",
+      "noSearchResults": "Żaden fragment nie pasuje do wyszukiwania",
+      "emptyTitle": "Brak fragmentów",
+      "emptyDescription": "Zapisz polecenia, których często używasz, a następnie uruchom je w terminalu jednym kliknięciem.",
+      "shareSnippet": "Udostępnij fragment",
+      "shareFolder": "Udostępnij folder",
+      "shareExpiry": "Wygasa",
+      "shareExpiryOptions": {
+        "h0": "Nigdy",
+        "h1": "Za 1 godzinę",
+        "h24": "Za 1 dzień",
+        "h168": "Za 7 dni",
+        "h720": "Za 30 dni"
+      },
+      "shareButton": "Udostępnij",
+      "shareSuccess": "Udostępniono z {{count}}",
+      "shareFailed": "Nie udało się udostępnić",
+      "shareLoadFailed": "Nie udało się załadować szczegółów udostępniania",
+      "currentAccess": "Obecny dostęp",
+      "notSharedYet": "Nie udostępniono jeszcze nikomu",
+      "revokeAccess": "Cofnij",
+      "revokeSuccess": "Dostęp cofnięty",
+      "revokeFailed": "Nie udało się cofnąć dostępu",
+      "close": "Zamknij",
+      "targetHostsLabel": "Hosty docelowe",
+      "targetHostsHint": "Wybierz hosty, na których ma zostać uruchomione to polecenie bezpośrednio, bez otwartego terminala. Pozostaw puste, aby uruchomić je w aktywnym terminalu.",
+      "clearTargetHosts": "Wyczyść",
+      "noHostsAvailable": "Brak dostępnych hostów",
+      "searchHosts": "Szukaj hostów",
+      "runOnTargets": "Uruchom na hostach docelowych",
+      "executionResultTitle": "Wyniki dla „{{name}}”",
+      "executionResultDescription": "Wyjście z każdego hosta docelowego.",
+      "executionSuccess": "Sukces",
+      "executionFailed": "Nieudane",
+      "directRunSuccess_one": "Wykonano „{{name}}” na {{count}} hoście",
+      "directRunSuccess_few": "Wykonano „{{name}}” na {{count}} hostach",
+      "directRunSuccess_many": "Wykonano „{{name}}” na {{count}} hosta",
+      "directRunSuccess_other": "Wykonano „{{name}}” na {{count}} hosta",
+      "directRunPartialFail": "„{{name}}” nie powiodło się na niektórych hostach",
+      "reorderFailed": "Nie udało się zmienić kolejności fragmentów",
+      "dropToRemoveFromFolder": "Upuść tutaj, aby przenieść poza folder",
+      "shareSnippetTitle": "Udostępnij „{{name}}”",
+      "shareFolderTitle": "Udostępnij folder „{{name}}”",
+      "shareWith": "Udostępnij z",
+      "usersTab": "Użytkownicy",
+      "rolesTab": "Role",
+      "shareSearchPlaceholder": "Szukaj użytkowników lub ról",
+      "shareNoMatches": "Brak wyników",
+      "shareWithCount": "Udostępnij z {{count}}",
+      "shareFolderHint": "Udostępnia każdy fragment w tym folderze. Fragmenty dodane później nie są udostępniane automatycznie.",
+      "shareFolderSummary_one": "Udostępniono {{count}} fragment w tym folderze",
+      "shareFolderSummary_few": "Udostępniono {{count}} fragmenty w tym folderze",
+      "shareFolderSummary_many": "Udostępniono {{count}} fragmentów w tym folderze",
+      "shareFolderSummary_other": "Udostępniono {{count}} fragmenta w tym folderze",
+      "grantedBy": "Przyznane przez",
+      "expired": "Wygasł",
+      "variablesDialogTitle": "Uruchom „{{name}}”",
+      "variablesDialogDescription": "Wypełnij wartości wymagane przez ten fragment przed jego uruchomieniem.",
+      "variablesPreviewLabel": "Podgląd",
+      "variablesConfirmButton": "Uruchom",
+      "keybindings": {
+        "runSnippet": "Uruchom istniejący fragment",
+        "snippetLabel": "Fragment",
+        "selectSnippet": "Wybierz fragment",
+        "snippetMissing": "fragment nie znaleziony",
+        "snippetRequired": "Wybierz fragment"
+      },
+      "paletteHintRun": "Uruchom w aktywnej karcie terminala",
+      "host": {
+        "startupTitle": "Fragment startowy",
+        "quickActionsTitle": "Szybkie akcje",
+        "quickActionsDescription": "Szybkie akcje pojawiają się jako przyciski w pasku narzędzi metryk hosta, umożliwiając uruchomienie polecenia jednym kliknięciem.",
+        "noQuickActions": "Brak szybkich akcji.",
+        "buttonLabel": "Etykieta przycisku",
+        "selectSnippet": "Wybierz fragment...",
+        "addQuickAction": "Dodaj akcję",
+        "tabTitle": "Fragmenty",
+        "startupDescription": "Uruchamiane w terminalu za każdym razem, gdy nawiązywane jest połączenie z tym hostem. Zmienne takie jak $HOST są uzupełniane; fragmenty wymagające wprowadzenia danych są pomijane.",
+        "none": "Brak",
+        "removeQuickAction": "Usuń szybką akcję",
+        "settings": {
+          "showPanel": {
+            "label": "Panel obok terminala",
+            "description": "Zaproponuj panel fragmentów obok terminala SSH tego hosta."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "Wykonywanie {{name}}...",
+        "succeeded": "{{name}} zakończono pomyślnie",
+        "failed": "{{name}} nie powiodło się",
+        "error": "Nie udało się wykonać {{name}}"
+      },
+      "paletteHintPaste": "Wklej w aktywnej karcie terminala",
+      "targetTerminals": "Uruchom w",
+      "targetTerminalsHint": "opcjonalnie, w przeciwnym razie aktywna karta",
+      "selectAll": "Wszystkie",
+      "selectNone": "Brak",
+      "plugin": {
+        "name": "Fragmenty",
+        "description": "Zapisz często używane polecenia i uruchamiaj je w terminalu lub na wielu hostach jednym kliknięciem."
+      },
+      "revokeConfirm": "Usunąć dostęp dla {{name}}?",
+      "companion": {
+        "toggle": "Panel fragmentów",
+        "refresh": "Odśwież"
+      },
+      "card": {
+        "title": "Fragmenty",
+        "runsOn": "Uruchamia się na {{hosts}}"
+      },
+      "secrets": {
+        "title": "Hasła",
+        "description": "Zapisz wartość raz i używaj jej w dowolnym fragmencie jako {{example}}. Jest przechowywana w zaszyfrowanej formie i uzupełniana podczas uruchamiania fragmentu. Wartości nigdy nie są ponownie wyświetlane.",
+        "empty": "Brak zapisanych haseł.",
+        "add": "Dodaj hasło",
+        "edit": "Edytuj hasło",
+        "delete": "Usuń",
+        "deleteConfirm": "Usunąć hasło {{name}}?",
+        "save": "Zapisz",
+        "cancel": "Anuluj",
+        "namePlaceholder": "Nazwa, np. API_KEY",
+        "nameInvalid": "Używaj tylko liter, cyfr i znaku _. Nazwa nie może zaczynać się od cyfry.",
+        "valuePlaceholder": "Wartość",
+        "valueKeepPlaceholder": "Nowa wartość (pozostaw puste, aby zachować obecną)",
+        "descriptionPlaceholder": "Opis (opcjonalnie)",
+        "saveFailed": "Nie udało się zapisać hasła",
+        "deleteFailed": "Nie udało się usunąć hasła",
+        "missing": "Ten fragment używa haseł, których nie zapisano: {{names}}",
+        "loadFailed": "Nie udało się załadować haseł używanych przez ten fragment",
+        "usesSecrets": "Używa zapisanych haseł"
+      },
+      "operations": {
+        "list": {
+          "title": "Lista fragmentów"
+        },
+        "run": {
+          "title": "Uruchom fragment",
+          "description": "Uruchamia jeden z Twoich fragmentów na hoście. Tajne dane są uzupełniane i nigdy nie są wyświetlane w historii."
+        },
+        "snippet": "Fragment"
+      },
+      "widget": {
+        "loading": "Ładowanie...",
+        "empty": "Brak fragmentów",
+        "copy": "Kopiuj",
+        "copied": "Skopiowano",
+        "maxItems": "Liczba wyświetlanych fragmentów"
+      }
     }
   }
 }

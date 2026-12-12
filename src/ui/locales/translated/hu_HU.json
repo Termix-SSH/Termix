@@ -4768,6 +4768,322 @@
       "tree": {
         "containers": "Tárolók"
       }
+    },
+    "snippets": {
+      "nav": {
+        "snippets": "Kódvázlatok"
+      },
+      "permissions": {
+        "view": {
+          "title": "Kódvázlatok megtekintése",
+          "description": "Saját kódvázlataid, jegyzeteid és megosztott kódvázlatok megtekintése."
+        },
+        "create": {
+          "title": "Kódvázlatok létrehozása",
+          "description": "Új kódvázlatok, jegyzetek és mappák létrehozása."
+        },
+        "edit": {
+          "title": "Kódvázlatok szerkesztése",
+          "description": "Meglévő kódvázlatok és mappák átnevezése vagy módosítása."
+        },
+        "delete": {
+          "title": "Kódvázlatok törlése",
+          "description": "Kódvázlatok és mappák törlése."
+        },
+        "share": {
+          "title": "Kódvázlatok megosztása",
+          "description": "Kódvázlatok és mappák megosztása más felhasználókkal vagy szerepkörökkel."
+        }
+      },
+      "settings": {
+        "foldersCollapsed": {
+          "label": "Mappák alapértelmezett összecsukása",
+          "description": "A Kódvázlatok panel megnyitásakor minden mappa összecsukott állapotban induljon."
+        },
+        "showCommands": {
+          "label": "Parancsok megjelenítése",
+          "description": "Minden kódvázlat parancsának első sorának megjelenítése a neve alatt."
+        },
+        "alwaysShowActions": {
+          "label": "Gombok állandó megjelenítése",
+          "description": "A futtatás, másolás és szerkesztés gombok állandóan láthatóak maradnak minden kódvázlat alatt. Kapcsold ki, ha csak rámutatáskor jelenjenek meg."
+        },
+        "confirmExecution": {
+          "label": "Megerősítés futtatás előtt",
+          "description": "Kérdezzen rá, mielőtt egy parancs-kódvázlat lefutna a terminálban."
+        },
+        "fillSudoPassword": {
+          "label": "Sudo jelszó kitöltése",
+          "description": "Ha egy parancs olyan hoszton fut, ahol nincs terminál, a sudo kérésre a hoszt sudo jelszavával válaszol, vagy az SSH jelszavával, ha nincs sudo jelszó beállítva."
+        },
+        "companionAutoOpen": {
+          "label": "Nyisd meg a kódrészlet-panelt egy terminállal",
+          "description": "Jelenítsd meg a kódrészlet-panelt, amikor egy olyan hoston nyílik terminál, amelyik támogatja."
+        },
+        "companionSide": {
+          "label": "Kódrészlet-panel oldala",
+          "description": "Ahol a panel a terminál mellett helyezkedik el.",
+          "right": "Jobb",
+          "left": "Bal",
+          "bottom": "Alsó"
+        },
+        "companionSize": {
+          "label": "Kódrészlet-panel mérete",
+          "description": "Szélesség, vagy az alsó elhelyezés esetén magasság, pixelben."
+        },
+        "companionEdgeButton": {
+          "label": "Kódrészlet-panel szélgombja",
+          "description": "Egy kis gomb megjelenítése a terminál szélén a panel megnyitásához."
+        }
+      },
+      "cancel": "Mégse",
+      "loading": "Betöltés...",
+      "searchPlaceholder": "Kódvázlatok keresése",
+      "newFolder": "Új mappa",
+      "newSnippet": "Új kódvázlat",
+      "noFolder": "Nincs mappa",
+      "noSnippetsInFolder": "Nincsenek kódvázlatok ebben a mappában",
+      "noTerminalTabsOpen": "Nincs nyitva terminál-fül",
+      "run": "Futtatás",
+      "pasteToTerminal": "Beillesztés a terminálba",
+      "copySuccess": "Vágólapra másolva",
+      "importFailed": "A kódvázlatok importálása sikertelen",
+      "nameLabel": "Név",
+      "namePlaceholder": "Kódvázlat neve",
+      "descriptionLabel": "Leírás",
+      "descriptionPlaceholder": "Opcionális leírás",
+      "folderLabel": "Mappa",
+      "typeLabel": "Típus",
+      "typeCommand": "Parancs",
+      "typeNote": "Jegyzet",
+      "commandLabel": "Parancs",
+      "commandPlaceholder": "Futtatandó parancs, pl. systemctl status $HOST",
+      "noteLabel": "Jegyzet",
+      "notePlaceholder": "A terminálba illesztendő szöveg",
+      "createSnippetTitle": "Kódvázlat létrehozása",
+      "createSnippetButton": "Kódvázlat létrehozása",
+      "createSuccess": "Kódvázlat létrehozva",
+      "createFailed": "A kódvázlat létrehozása sikertelen",
+      "editSnippetTitle": "Kódvázlat szerkesztése",
+      "saveSnippetButton": "Kódvázlat mentése",
+      "updateSuccess": "Kódvázlat frissítve",
+      "updateFailed": "A kódvázlat frissítése sikertelen",
+      "deleteFailed": "A kódvázlat törlése sikertelen",
+      "createFolderTitle": "Mappa létrehozása",
+      "createFolderButton": "Mappa létrehozása",
+      "folderCreateSuccess": "Mappa létrehozva",
+      "folderCreateFailed": "A mappa létrehozása sikertelen",
+      "editFolderTitle": "Mappa szerkesztése",
+      "saveFolderButton": "Mappa mentése",
+      "folderEditSuccess": "Mappa frissítve",
+      "folderEditFailed": "A mappa frissítése sikertelen",
+      "folderNameLabel": "Mappa név",
+      "folderNamePlaceholder": "Mappa név",
+      "folderIconLabel": "Ikon",
+      "folderDeleteSuccess": "Mappa törölve",
+      "folderDeleteFailed": "A mappa törlése sikertelen",
+      "confirmRunMessage": "Futtatja a(z) \"{{name}}\" parancsot?",
+      "confirmRunButton": "Futtatás",
+      "runSuccess_one": "A(z) \"{{name}}\" végrehajtva {{count}} terminálon",
+      "runSuccess_other": "A(z) \"{{name}}\" végrehajtva {{count}} terminálon",
+      "pasteSuccess_one": "A(z) \"{{name}}\" beillesztve {{count}} terminálba",
+      "pasteSuccess_other": "A(z) \"{{name}}\" beillesztve {{count}} terminálba",
+      "admin": {
+        "tabTitle": "Parancsmentések",
+        "count_one": "{{count}} parancsmentés",
+        "count_other": "{{count}} parancsmentés",
+        "add": "Parancsmentés hozzáadása",
+        "namePlaceholder": "Parancsmentés neve",
+        "contentPlaceholder": "Parancs tartalma",
+        "folderPlaceholder": "Mappa (opcionális)",
+        "empty": "Ennek a felhasználónak nincsenek parancsmentései",
+        "deleteConfirm": "Törli a(z) {{username}} tulajdonában lévő \"{{name}}\" parancsmentést?",
+        "deleted": "Parancsmentés törölve",
+        "deleteFailed": "A parancsmentés törlése sikertelen",
+        "requiredFields": "A parancsmentés neve és tartalma kötelező",
+        "saved": "Parancsmentés mentve",
+        "saveFailed": "A parancsmentés mentése sikertelen",
+        "saving": "Mentés...",
+        "save": "Mentés"
+      },
+      "settingsTitle": "Parancsmentés beállítások",
+      "settingsDisplayTitle": "Megjelenítés",
+      "settingsBehaviorTitle": "Viselkedés",
+      "typeCommandHint": "Az aktív terminálban fut.",
+      "typeNoteHint": "Az aktív terminálba másolja, de nem futtatja.",
+      "variablesHint": "Változók: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} egy mentett titokhoz",
+      "sharedBadge": "Megosztott",
+      "copyToClipboard": "Vágólapra másolás",
+      "copyFailed": "A vágólapra másolás sikertelen",
+      "moreOptions": "További lehetőségek",
+      "moreActions": "További műveletek",
+      "moveToFolder": "Áthelyezés mappába",
+      "deleteSnippet": "Parancsmentés törlése",
+      "deleteSnippetConfirm": "Törli a(z) \"{{name}}\" parancsmentést?",
+      "deleteSuccess": "Parancsmentés törölve",
+      "delete": "Törlés",
+      "folderActions": "Mappa műveletek",
+      "addSnippetHere": "Új parancsmentés ide",
+      "deleteFolder": "Mappa törlése",
+      "deleteFolderConfirm": "Törli a(z) \"{{name}}\" mappát? A benne lévő parancsmentések a mappán kívülre kerülnek.",
+      "createFolderDescription": "Csoportosítsa a kapcsolódó parancsmentéseket.",
+      "editFolderDescription": "Módosítsa a mappa nevét, színét vagy ikonját.",
+      "folderColorLabel": "Szín",
+      "loadFailed": "A parancsmentések betöltése sikertelen",
+      "importSkipExisting": "Importálás (létezők kihagyása)",
+      "importOverwrite": "Importálás (létezők felülírása)",
+      "importInvalidFile": "Ez a fájl nem érvényes parancsmentés-export",
+      "importSuccess": "Importálva: {{imported}}, frissítve: {{updated}}, kihagyva: {{skipped}}",
+      "exportSnippets": "Parancsmentések exportálása",
+      "exportSuccess": "Parancsmentések exportálva",
+      "exportFailed": "A parancsmentések exportálása sikertelen",
+      "expandAll": "Összes mappa kibontása",
+      "collapseAll": "Összes mappa összecsukása",
+      "docsLink": "Dokumentáció",
+      "noSearchResults": "Nincs a keresésnek megfelelő parancsmentés",
+      "emptyTitle": "Még nincsenek parancsmentések",
+      "emptyDescription": "Mentse el gyakran futtatott parancsokat, majd futtasd őket egy kattintással a terminálban.",
+      "shareSnippet": "Kódmentés megosztása",
+      "shareFolder": "Mappa megosztása",
+      "shareExpiry": "Lejárat",
+      "shareExpiryOptions": {
+        "h0": "Soha",
+        "h1": "1 óra múlva",
+        "h24": "1 nap múlva",
+        "h168": "7 nap múlva",
+        "h720": "30 nap múlva"
+      },
+      "shareButton": "Megosztás",
+      "shareSuccess": "Megosztva {{count}} felhasználóval",
+      "shareFailed": "A megosztás sikertelen",
+      "shareLoadFailed": "A megosztási részletek betöltése sikertelen",
+      "currentAccess": "Jelenlegi hozzáférés",
+      "notSharedYet": "Még senkivel sem lett megosztva",
+      "revokeAccess": "Megvonás",
+      "revokeSuccess": "Hozzáférés megvonva",
+      "revokeFailed": "A hozzáférés megvonása sikertelen",
+      "close": "Bezárás",
+      "targetHostsLabel": "Célszerverek",
+      "targetHostsHint": "Válassz ki szervereket, amelyeken közvetlenül futtatod a parancsot, nyitott terminál nélkül. Hagyd üresen, ha a jelenlegi terminálban szeretnéd futtatni.",
+      "clearTargetHosts": "Törlés",
+      "noHostsAvailable": "Nincs elérhető szerver",
+      "searchHosts": "Szerverek keresése",
+      "runOnTargets": "Futtatás a célszervereken",
+      "executionResultTitle": "Eredmények a(z) \"{{name}}\" parancshoz",
+      "executionResultDescription": "Kimenet minden célszerverről.",
+      "executionSuccess": "Sikeres",
+      "executionFailed": "Sikertelen",
+      "directRunSuccess_one": "A(z) \"{{name}}\" végrehajtva {{count}} hoszon",
+      "directRunSuccess_other": "A(z) \"{{name}}\" végrehajtva {{count}} hoszon",
+      "directRunPartialFail": "A(z) \"{{name}}\" parancs sikertelen volt néhány szerveren",
+      "reorderFailed": "A kódmentések átrendezése sikertelen",
+      "dropToRemoveFromFolder": "Húzd ide, hogy eltávolítsd a mappából",
+      "shareSnippetTitle": "A(z) \"{{name}}\" megosztása",
+      "shareFolderTitle": "A(z) \"{{name}}\" mappa megosztása",
+      "shareWith": "Megosztás ezzel",
+      "usersTab": "Felhasználók",
+      "rolesTab": "Szerepkörök",
+      "shareSearchPlaceholder": "Felhasználók vagy szerepkörök keresése",
+      "shareNoMatches": "Nincs találat",
+      "shareWithCount": "Megosztás {{count}} felhasználóval",
+      "shareFolderHint": "Megosztja a mappa összes kódmentését. A későbbiekben hozzáadott kódmentések nem kerülnek automatikusan megosztásra.",
+      "shareFolderSummary_one": "{{count}} megosztott parancsmentés ebben a mappában",
+      "shareFolderSummary_other": "{{count}} megosztott parancsmentés ebben a mappában",
+      "grantedBy": "Megadta",
+      "expired": "Lejárt",
+      "variablesDialogTitle": "A(z) \"{{name}}\" futtatása",
+      "variablesDialogDescription": "Töltsd ki a kódmentés futtatásához szükséges értékeket.",
+      "variablesPreviewLabel": "Előnézet",
+      "variablesConfirmButton": "Futtatás",
+      "keybindings": {
+        "runSnippet": "Meglévő kódmentés futtatása",
+        "snippetLabel": "Kódmentés",
+        "selectSnippet": "Válassz ki egy kódmentést",
+        "snippetMissing": "a kódmentés nem található",
+        "snippetRequired": "Válassz ki egy kódmentést"
+      },
+      "paletteHintRun": "Futtatás a jelenlegi terminálfülön",
+      "host": {
+        "startupTitle": "Indítási kódmentés",
+        "quickActionsTitle": "Gyors műveletek",
+        "quickActionsDescription": "A gyors műveletek gombokként jelennek meg a Szervermetrikák eszköztáron az egykattintásos parancsfuttatáshoz.",
+        "noQuickActions": "Még nincsenek gyors műveletek.",
+        "buttonLabel": "Gomb felirata",
+        "selectSnippet": "Válasszon kódrészletet...",
+        "addQuickAction": "Művelet hozzáadása",
+        "tabTitle": "Kódrészletek",
+        "startupDescription": "Minden egyes kapcsolódáskor fut a terminálban ezen a hoszton. A $HOST-hoz hasonló változók kitöltésre kerülnek; a bemenetet kérő kódrészlet kihagyásra kerül.",
+        "none": "Egyik sem",
+        "removeQuickAction": "Gyorsművelet eltávolítása",
+        "settings": {
+          "showPanel": {
+            "label": "Panel a terminál mellett",
+            "description": "Kódrészlet-panel ajánlása ehhez a host SSH-termináljához."
+          }
+        }
+      },
+      "quickActions": {
+        "running": "{{name}} végrehajtása...",
+        "succeeded": "{{name}} sikeresen befejeződött",
+        "failed": "{{name}} sikertelen",
+        "error": "{{name}} végrehajtása sikertelen"
+      },
+      "paletteHintPaste": "Beillesztés az aktív terminál-fülre",
+      "targetTerminals": "Futtatás itt:",
+      "targetTerminalsHint": "opcionális, különben az aktív fül",
+      "selectAll": "Összes",
+      "selectNone": "Egyik sem",
+      "plugin": {
+        "name": "Kódrészletek",
+        "description": "Mentsd el a gyakran használt parancsokat, és futtasd őket egy terminálban vagy több hoszton egy kattintással."
+      },
+      "revokeConfirm": "El kívánja távolítani a(z) {{name}} hozzáférését?",
+      "companion": {
+        "toggle": "Kódrészlet-panel",
+        "refresh": "Frissítés"
+      },
+      "card": {
+        "title": "Kódrészletek",
+        "runsOn": "Futtatás ezen a {{hosts}} hoston"
+      },
+      "secrets": {
+        "title": "Titkok",
+        "description": "Ments el egy értéket egyszer, és használd bármelyik kódrészletben {{example}} formátumban. Titkosítva tárolódik, és a kódrészlet futtatásakor automatikusan kitöltődik. Az értékek soha nem jelennek meg újra.",
+        "empty": "Még nincsenek titkok.",
+        "add": "Titok hozzáadása",
+        "edit": "Titok szerkesztése",
+        "delete": "Törlés",
+        "deleteConfirm": "Törli a(z) {{name}} titkot?",
+        "save": "Mentés",
+        "cancel": "Mégse",
+        "namePlaceholder": "Név, például API_KEY",
+        "nameInvalid": "Csak betűket, számokat és aláhúzást (_) használj, és ne kezdj számmal.",
+        "valuePlaceholder": "Érték",
+        "valueKeepPlaceholder": "Új érték (hagyja üresen, ha a jelenlegi értéket szeretné megtartani)",
+        "descriptionPlaceholder": "Leírás (opcionális)",
+        "saveFailed": "Nem sikerült menteni a titkot",
+        "deleteFailed": "Nem sikerült törölni a titkot",
+        "missing": "Ez a kódrészlet olyan titkokat használ, amelyeket még nem mentett el: {{names}}",
+        "loadFailed": "Nem sikerült betölteni a kódrészlet által használt titkokat",
+        "usesSecrets": "Mentett titkokat használ"
+      },
+      "operations": {
+        "list": {
+          "title": "Darabok listázása"
+        },
+        "run": {
+          "title": "Darab futtatása",
+          "description": "Futtat egy darabot a gazdagépen. A benne lévő titkos adatok kitöltésre kerülnek, és soha nem jelennek meg az előzményekben."
+        },
+        "snippet": "Darab"
+      },
+      "widget": {
+        "loading": "Betöltés...",
+        "empty": "Még nincsenek darabok",
+        "copy": "Másolás",
+        "copied": "Másolva",
+        "maxItems": "Megjelenítendő darabok száma"
+      }
     }
   }
 }

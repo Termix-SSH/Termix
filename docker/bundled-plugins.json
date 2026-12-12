@@ -377,17 +377,6 @@
       "tier": "standard"
     },
     {
-      "id": "snippets",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Snippets/releases/download/v1.4.3/snippets-1.4.3.tmxplug",
-      "sha256": "993ac02e94bf82ad08c6517fe1e6218c772d71a1edfae62f1457005264a20f95",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
-    },
-    {
       "id": "sso",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-SSO/releases/download/v1.3.0/sso-1.3.0.tmxplug",
