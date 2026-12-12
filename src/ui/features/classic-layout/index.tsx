@@ -13,6 +13,7 @@ import { AppearanceStep } from "./onboarding/AppearanceStep";
 import { HostRowsStep, hostPageAvailable } from "./onboarding/HostRowsStep";
 import { DashboardTabType, ManageTabType, SettingsTabType } from "./tabs";
 import { setReportOpener } from "./report-bug";
+import { carryOverLayoutStorage } from "./retired-layout-storage";
 
 /**
  * The shell's tabs, slots and onboarding steps. This folder is the old Classic
@@ -20,6 +21,7 @@ import { setReportOpener } from "./report-bug";
  * rebuilt, and ShellLayout draws its ClassicLayout directly.
  */
 export function activate(app: TermixApp): void {
+  carryOverLayoutStorage();
   setReportOpener(app);
   // Plugin buttons fill the tab bar's height ("bar" is new in Termix 26.11.2).
   app.declareActionSlot({

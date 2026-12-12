@@ -22,6 +22,11 @@ export class UiPreferenceRepository {
     return rows[0] ?? null;
   }
 
+  /** Every saved row, for one-time upgrade steps. */
+  async listAll(): Promise<UiPreferenceRecord[]> {
+    return this.context.drizzle.select().from(uiPreferences);
+  }
+
   async upsert(
     userId: string,
     data: string,

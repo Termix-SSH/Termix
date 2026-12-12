@@ -72,6 +72,7 @@ import {
   rowKind,
   ROOT_PARENT,
 } from "./visible-rows";
+import { openFoldersFromOriginal } from "../../retired-layout-storage";
 import { RESOURCE_ROW_EXTRA, rendersResourceRow } from "./row-metrics";
 import { ReorderIndicator } from "../ReorderIndicator";
 import { useSidebarSelection } from "./hooks/useSidebarSelection";
@@ -563,6 +564,11 @@ export function SidebarTree({
       },
     });
   }
+
+  useEffect(() => {
+    const open = openFoldersFromOriginal(collectAllFolderPaths(children));
+    if (open) setOpenFolders(open);
+  }, [children]);
 
   useEffect(() => {
     const openCreate = () => setFolderDialog({ mode: "create" });
