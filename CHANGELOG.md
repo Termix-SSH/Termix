@@ -5,12 +5,19 @@
 ### Added
 
 - GOALS.md says what Termix is for and which feature requests fit
+- The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
 
 ### Changed
 
 - Authenticator codes, backup codes and passkeys are available on every install. Existing enrollments keep working
 - The host list includes online status on every install
 - A plugin package that uses the id of a feature built into Termix is ignored, and its saved data is kept
+- Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work
+- Plugin screens take the app's colors from one list of theme colors
+
+### Removed
+
+- The Community layouts and themes setting. Layouts and themes from other authors always stay in their sandbox
 
 ## 26.12.1
 
