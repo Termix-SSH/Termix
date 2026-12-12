@@ -1,6 +1,6 @@
 # Termix plugin guide
 
-SDK 2.13.1 | Plugin API 2.9.0
+SDK 2.14.0 | Plugin API 2.9.0
 
 This guide is for anyone, person or AI coding tool, building a Termix plugin. It ships inside
 `@termix-ssh/plugin-sdk`, so the copy in your `node_modules` always matches the SDK you have installed.
@@ -976,10 +976,9 @@ before, with the same look and theme.
   another plugin lists it in `uses`.
 - Not available in a frame: host badges, status indicators and editor toolbar items with a `component`
   (use `useDot` or `useValue`). Layouts, themes and Sync are the shell itself: only an official plugin
-  with `ui:layout`, `ui:theme` or `sync:provide` runs in the page. From Termix 26.11.3 an admin can let
-  community layouts and themes run in the page too (Plugins, Registries, Community layouts and themes); then
-  `registerLayout` works for a community plugin that asks only for looks. Other plugins' parts work, see Other
-  plugins' parts in a frame below.
+  with `ui:layout`, `ui:theme` or `sync:provide` runs in the page. Anyone else's stays in its frame, where
+  `registerLayout` fails. Termix 27.1 removed the 26.11.3 switch that let community layouts and themes run
+  in the page. Other plugins' parts work, see Other plugins' parts in a frame below.
 - What a frame can't reach, the shell does for it: sign in steps are drawn from what your backend describes
   (see Auth and protocols), `app.auth.webauthn` runs passkey steps, `app.serial` opens a serial port in the
   browser, and `NativeView` with a `grant` shows a web page. Each needs a click in your frame first where the
@@ -1775,6 +1774,20 @@ To run your own registry instead, see https://docs.termix.site/develop/registrie
 | `changelog`                    | Print one version's notes. `--version x.y.z`                                                    |
 | `patch`                        | Apply the plugin's dependency patches (`build` and `test` do this too)                          |
 | `dev`                          | Build, pack and install on a server, again on every change. `--server`, `--key`, `--once`       |
+
+## What stays stable
+
+Frames run on a frozen plugin kit that ships inside Termix, not on core's own screens. Core can change its
+look and code without breaking your screens, and the kit only changes on purpose.
+
+`stable-api.json` in the SDK package lists everything a plugin can rely on: every `ctx` and `app` member and its
+shape, every bridge message, every `/ui` export, the theme tokens, and the service ids, slots, `uses` ids,
+actions and extensions core promises. Termix checks it on every change. Nothing in it is removed or changed
+without a `deprecations` entry in that file at least 6 months ahead, with the date it goes and what to use
+instead. A security fix is the only exception.
+
+Additions can come in any SDK release. When you need something new, guard it
+(`typeof app.x === "function"`) or raise `engine.termix`.
 
 ## SDK entry points
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.14.0
+
+Plugin API 2.9.0. Needs Termix 26.11.2.
+
+### Added
+
+- `stable-api.json` lists every `ctx` and `app` member, bridge message, `/ui` export, theme token, service id, slot, `uses` id, action and extension plugins can rely on. Removing or changing one needs a deprecation at least 6 months ahead, or a security reason
+- `bridge-contract.json` pins every message a frame and the shell send each other
+
+### Changed
+
+- The test host and frame host come from Termix's frozen plugin kit instead of core's screens
+- Layouts, themes and sync providers from other authors always stay in their frame. Termix 27.1.0 removed the switch that let them run in the page
+
 ## 2.13.1
 
 Plugin API 2.9.0. Needs Termix 26.11.2.
