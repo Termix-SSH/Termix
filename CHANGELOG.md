@@ -30,6 +30,7 @@
 
 ### Fixed
 
+- Two sign-ins started in the same second can each complete their second factor
 - termix-recover and npm run recover start again
 
 ### Removed

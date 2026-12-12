@@ -188,6 +188,21 @@ describe("AuthManager token handling", () => {
     expect(await authManager.verifyJWTToken(token)).toBeNull();
   });
 
+  it("issues distinct pending tokens for two logins in the same second", async () => {
+    vi.useFakeTimers();
+    try {
+      const options = { pendingTOTP: true, expiresIn: "10m" };
+      const first = await authManager.generateJWTToken("user-1", options);
+      const second = await authManager.generateJWTToken("user-1", options);
+      expect(first).not.toBe(second);
+      expect((await authManager.verifyJWTToken(second))?.pendingTOTP).toBe(
+        true,
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("still accepts the sessionless pending second-factor token", async () => {
     const token = jwt.sign({ userId: "user-1", pendingTOTP: true }, jwtSecret, {
       expiresIn: "10m",

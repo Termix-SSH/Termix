@@ -483,10 +483,13 @@ class AuthManager {
 
     const payload: JWTPayload = { userId };
     if (options.pendingTOTP) {
-      payload.pendingTOTP = true;
+      return jwt.sign({ ...payload, pendingTOTP: true }, jwtSecret, {
+        expiresIn,
+        jwtid: nanoid(),
+      } as jwt.SignOptions);
     }
 
-    if (!options.pendingTOTP && options.deviceType && options.deviceInfo) {
+    if (options.deviceType && options.deviceInfo) {
       const sessionId = nanoid();
       payload.sessionId = sessionId;
 
