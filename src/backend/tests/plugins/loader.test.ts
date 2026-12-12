@@ -14,6 +14,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import {
   PluginLoader,
+  type LoadedPlugin,
   assertBundledUpdate,
   removeStaleStaging,
   unsafeArchivePath,
@@ -34,6 +35,11 @@ vi.mock("../../database/repositories/factory.js", () => ({
 }));
 
 const cleanups: Array<() => void> = [];
+
+/** What loadAll found on disk, without the features built into core. */
+function onDisk(loaded: LoadedPlugin[]): LoadedPlugin[] {
+  return loaded.filter((plugin) => plugin.source !== "builtin");
+}
 
 function tempRoot(prefix: string): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -106,7 +112,7 @@ describe("PluginLoader discovery", () => {
     const loader = new PluginLoader();
     const loaded = await loader.loadAll();
 
-    expect(loaded.map((plugin) => plugin.id)).toEqual(["good-plugin"]);
+    expect(onDisk(loaded).map((plugin) => plugin.id)).toEqual(["good-plugin"]);
   });
 
   // A plugin dropped into the data directory must never be able to take over
@@ -130,9 +136,9 @@ describe("PluginLoader discovery", () => {
     const loader = new PluginLoader();
     const loaded = await loader.loadAll();
 
-    expect(loaded).toHaveLength(1);
-    expect(loaded[0].source).toBe("bundled");
-    expect(loaded[0].manifest.name).toBe("Sample Plugin");
+    expect(onDisk(loaded)).toHaveLength(1);
+    expect(onDisk(loaded)[0].source).toBe("bundled");
+    expect(onDisk(loaded)[0].manifest.name).toBe("Sample Plugin");
   });
 });
 
@@ -637,7 +643,7 @@ describe("PluginLoader uninstall and pins", () => {
     loader.setUninstalled(["docker"]);
     const loaded = await loader.loadAll();
 
-    expect(loaded.map((plugin) => plugin.id)).toEqual(["ssh-terminal"]);
+    expect(onDisk(loaded).map((plugin) => plugin.id)).toEqual(["ssh-terminal"]);
     expect(loader.bundledVersion("docker")).toBeUndefined();
     expect(loader.bundledIds().has("docker")).toBe(false);
   });
@@ -655,8 +661,8 @@ describe("PluginLoader uninstall and pins", () => {
     loader.setUninstalled(["docker"]);
     const loaded = await loader.loadAll();
 
-    expect(loaded).toHaveLength(1);
-    expect(loaded[0].source).toBe("user");
+    expect(onDisk(loaded)).toHaveLength(1);
+    expect(onDisk(loaded)[0].source).toBe("user");
   });
 
   it("loads the shipped copy again on reinstall", async () => {

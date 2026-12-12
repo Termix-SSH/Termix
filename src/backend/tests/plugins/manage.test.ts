@@ -1546,3 +1546,51 @@ describe("plugins made for plugin API 1", () => {
     });
   });
 });
+
+describe("built-in features", () => {
+  const refused = { status: 409, code: "BUILT_IN" };
+
+  it("never installs, updates, removes or turns off a built-in", async () => {
+    registry.index.plugins = [registryEntry("totp", [{ version: "9.0.0" }])];
+    await boot();
+    const admin = { userId: "admin" };
+
+    await expect(manage.installPlugin("totp", admin)).rejects.toMatchObject(
+      refused,
+    );
+    await expect(manage.updatePlugin("totp", admin)).rejects.toMatchObject(
+      refused,
+    );
+    await expect(manage.uninstallPlugin("webauthn")).rejects.toMatchObject(
+      refused,
+    );
+    await expect(
+      manage.setPluginState("host-status", false),
+    ).rejects.toMatchObject(refused);
+    await expect(
+      manage.deletePluginData("totp", "admin"),
+    ).rejects.toMatchObject(refused);
+    await expect(manage.restoreBundledPlugin("totp")).rejects.toMatchObject(
+      refused,
+    );
+    expect(registry.download).not.toHaveBeenCalled();
+  });
+
+  it("refuses an uploaded package that uses a built-in id", async () => {
+    await boot();
+    await manage.setDeveloperMode(true);
+    const staged = await stageArtifact("webauthn");
+    await expect(
+      manage.stageUpload(fs.readFileSync(staged.file)),
+    ).rejects.toMatchObject(refused);
+    manage.resetUploads();
+  });
+
+  it("moves no built-in to the beta channel", async () => {
+    createFixturePlugin({ id: "notes", root: bundled });
+    await boot();
+    expect((await manage.setAllPluginChannels("beta")).changed).toEqual([
+      "notes",
+    ]);
+  });
+});

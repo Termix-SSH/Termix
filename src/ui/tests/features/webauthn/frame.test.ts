@@ -1,0 +1,14 @@
+import { describe, expect, it } from "vitest";
+import { checkFrameApp } from "@termix-ssh/plugin-sdk/testing";
+import * as plugin from "@/features/webauthn/index";
+import { manifest } from "../../../../backend/features/webauthn/manifest";
+
+describe("sandboxed frame", () => {
+  it("registers nothing the shell can't take from a frame", async () => {
+    const { problems, registrations } = await checkFrameApp(plugin, {
+      manifest: manifest as unknown as Record<string, unknown>,
+    });
+    expect(problems).toEqual([]);
+    expect(registrations.length).toBeGreaterThan(0);
+  });
+});

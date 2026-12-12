@@ -51,6 +51,13 @@ vi.mock("../../plugins/data.js", () => ({
   forgetTables: () => {},
 }));
 
+vi.mock("../../features/runtime.js", () => ({
+  startBuiltInFeature: async (manifest: { id: string }) => {
+    const { createPluginHandle } = await import("../../plugins/ctx.js");
+    return createPluginHandle(manifest.id, { activate: () => undefined });
+  },
+}));
+
 vi.mock("../../plugins/permissions.js", () => ({
   invalidatePluginPermissionCache: () => {},
 }));

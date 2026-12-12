@@ -43,6 +43,30 @@ vi.mock("../../plugins/index.js", () => ({
             },
           },
         },
+        {
+          id: "host-status",
+          dir: "/nowhere",
+          state: "active",
+          source: "builtin",
+          manifest: {
+            id: "host-status",
+            name: "Host Status",
+            version: "27.1.0",
+            contributes: {
+              operations: {
+                actions: [
+                  {
+                    id: "host-status.check",
+                    titleKey: "operations.check.title",
+                    scope: "host",
+                    risk: "read",
+                    surfaces: { assistant: true },
+                  },
+                ],
+              },
+            },
+          },
+        },
       ],
     },
   }),
@@ -97,5 +121,15 @@ describe("buildCatalog", () => {
     expect(
       catalog.actions.find((a) => a.id === "docker.prune-all")?.hostIds,
     ).toBeUndefined();
+  });
+
+  it("reads a built-in feature's text from core's locale and counts it official", async () => {
+    const catalog = await buildCatalog({ userId: "u1", surface: "assistant" });
+    expect(
+      catalog.actions.find((a) => a.id === "host-status.check"),
+    ).toMatchObject({
+      title: "Check host status",
+      official: true,
+    });
   });
 });

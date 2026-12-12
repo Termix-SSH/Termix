@@ -60,7 +60,7 @@ describe("shadowing a bundled plugin", () => {
     process.env.DATA_DIR = user;
     const loaded = await new PluginLoader().loadAll();
 
-    expect(loaded).toEqual([]);
+    expect(loaded.filter((plugin) => plugin.source !== "builtin")).toEqual([]);
   });
 
   it("needs the folder name to be the manifest id", async () => {

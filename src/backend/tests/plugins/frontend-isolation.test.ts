@@ -16,6 +16,15 @@ describe("frontendIsolation", () => {
     ).toBe("frame");
   });
 
+  it("keeps built-in features in the page", () => {
+    expect(
+      frontendIsolation({
+        manifest: manifest("^2.0.0", ["auth:provide"]),
+        source: "builtin",
+      }),
+    ).toBe("page");
+  });
+
   it("keeps API 1 plugins in the page until they move", () => {
     expect(frontendIsolation({ manifest: manifest("^1.15.0") })).toBe("page");
   });

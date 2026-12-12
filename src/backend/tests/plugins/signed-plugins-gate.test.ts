@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import * as tar from "tar";
 import { createFixturePlugin } from "./fixture-plugin.js";
-import { PluginLoader } from "../../plugins/loader.js";
+import { PluginLoader, type LoadedPlugin } from "../../plugins/loader.js";
 
 const testKey = vi.hoisted(() => ({
   privateKey: null as crypto.KeyObject | null,
@@ -64,6 +64,11 @@ vi.mock("../../database/repositories/factory.js", () => ({
 }
 
 const cleanups: Array<() => void> = [];
+
+/** What loadAll found on disk, without the features built into core. */
+function onDisk(loaded: LoadedPlugin[]): LoadedPlugin[] {
+  return loaded.filter((plugin) => plugin.source !== "builtin");
+}
 
 function tempRoot(prefix: string): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -126,7 +131,9 @@ afterEach(() => {
 async function loadedIds(): Promise<string[]> {
   const loader = new PluginLoader();
   const loaded = await loader.loadAll();
-  return loaded.map((plugin) => plugin.id).sort();
+  return onDisk(loaded)
+    .map((plugin) => plugin.id)
+    .sort();
 }
 
 describe("signed plugins gate off", () => {
@@ -186,7 +193,7 @@ describe("signed plugins gate on", () => {
     await writeArtifact(userDir, "bundled-one", "valid");
     const loader = new PluginLoader();
     const loaded = await loader.loadAll();
-    expect(loaded.map((plugin) => plugin.id)).toEqual(["bundled-one"]);
+    expect(onDisk(loaded).map((plugin) => plugin.id)).toEqual(["bundled-one"]);
     expect(loader.get("bundled-one")?.artifact).toBeUndefined();
   });
 });
@@ -198,7 +205,7 @@ describe("updating a bundled plugin", () => {
     const loader = new PluginLoader();
     const loaded = await loader.loadAll();
 
-    expect(loaded.map((plugin) => plugin.id)).toEqual(["bundled-one"]);
+    expect(onDisk(loaded).map((plugin) => plugin.id)).toEqual(["bundled-one"]);
     const plugin = loader.get("bundled-one");
     expect(plugin?.manifest.version).toBe("1.0.1");
     expect(plugin?.source).toBe("bundled");

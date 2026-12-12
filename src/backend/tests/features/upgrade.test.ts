@@ -1,0 +1,248 @@
+/**
+ * A server that ran the TOTP and Passkeys plugins keeps everything when core
+ * takes them over: the migration rows the plugins recorded still match, so
+ * nothing runs again, and the rows they wrote still sign people in.
+ */
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import speakeasy from "speakeasy";
+import { splitStatements } from "@termix-ssh/plugin-sdk/ddl";
+
+vi.mock("../../utils/system-crypto.js", () =>
+  import("../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
+);
+vi.mock("../../database/repositories/factory.js", () =>
+  import("../fixtures/feature-harness.js").then((m) => m.mockRepositoryFactory),
+);
+vi.mock("../../auth/core-auth.js", () =>
+  import("../fixtures/feature-harness.js").then((m) => m.mockCoreAuth),
+);
+vi.mock("../../utils/login-rate-limiter.js", () =>
+  import("../fixtures/feature-harness.js").then((m) => m.mockLoginRateLimiter),
+);
+vi.mock("../../utils/audit-logger.js", () =>
+  import("../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
+);
+vi.mock("../../database/db/index.js", () => ({ getDb: vi.fn() }));
+
+import {
+  startFeature,
+  type FeatureServer,
+} from "../fixtures/feature-harness.js";
+import { getSecondFactor } from "../../auth/registry.js";
+import {
+  applyMigrationList,
+  checksum,
+  migrationsFromSource,
+  PluginMigrationChecksumError,
+  type MigrationRunner,
+} from "../../plugins/migrations.js";
+import { sealForPlugin } from "../../plugins/plugin-seal.js";
+import { BUILT_IN_FEATURES } from "../../features/list.js";
+import type { FeatureMigrations } from "../../features/types.js";
+import { manifest as totpManifest } from "../../features/totp/manifest.js";
+import { migrations as totpMigrations } from "../../features/totp/migrations.js";
+import { manifest as webauthnManifest } from "../../features/webauthn/manifest.js";
+import { migrations as webauthnMigrations } from "../../features/webauthn/migrations.js";
+
+type Dialect = "sqlite" | "postgres" | "mysql";
+const DIALECTS: Dialect[] = ["sqlite", "postgres", "mysql"];
+
+/** What servers recorded for the released plugins: TOTP 1.1.0, Passkeys 1.4.0. */
+const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
+  totp: {
+    sqlite: {
+      "0001_create_enrollments":
+        "658de52df95cd576a327403c503a1a43c0820b85068dc9a9889531fe5444f128",
+    },
+    postgres: {
+      "0001_create_enrollments":
+        "821e6ed21cd027993ad27f885f79d577dd72053fbd075ca7538ecd179229fb5d",
+    },
+    mysql: {
+      "0001_create_enrollments":
+        "0c3b023f7ceeb81e728e6f91005a5dce0672591e1ed9fcda2ab1ee7c4181911e",
+    },
+  },
+  webauthn: {
+    sqlite: {
+      "0001_adopt_webauthn_credentials":
+        "98d99bcd4551088b41c7278e604870a586e6bb53dc851007e338ea62637b55b2",
+      "0002_create_factors":
+        "613eca643daf879f5e519f9e4f8a6f63ccddcb7d6e4b62cab4aa3f5b13a2536f",
+    },
+    postgres: {
+      "0001_adopt_webauthn_credentials":
+        "8b8e171dfc18ceb489ff445f63f23fdd0998fff52f64f8f1e8ec45fe70f1c50f",
+      "0002_create_factors":
+        "86903fe0eb39399d27be46ef91254d6fbc12f89f674b2ee7052dce111713bd39",
+    },
+    mysql: {
+      "0001_adopt_webauthn_credentials":
+        "58db03a1c2729ab95d28dbd9053f2b11da9c1029cd1e6307f3e1e2399d1a7de7",
+      "0002_create_factors":
+        "250aaf6d258b211d1c5efa98b9c1e52bda7b7e4b7b4b84f6eaabe92bea6cb450",
+    },
+  },
+};
+
+const withMigrations = BUILT_IN_FEATURES.filter((f) => f.migrations);
+
+/** A runner that only records, as Postgres and MySQL servers use. */
+function recordingRunner(
+  dialect: Dialect,
+  recorded: Record<string, string>,
+): MigrationRunner & { executed: string[][] } {
+  const executed: string[][] = [];
+  return {
+    dialect,
+    executed,
+    listApplied: async () =>
+      Object.entries(recorded).map(([migrationId, sum]) => ({
+        migrationId,
+        checksum: sum,
+      })),
+    execute: async (statements) => {
+      executed.push(statements);
+    },
+    record: async () => undefined,
+  };
+}
+
+describe("migration records", () => {
+  it("covers exactly the features that own tables", () => {
+    expect(withMigrations.map((f) => f.manifest.id).sort()).toEqual(
+      Object.keys(RELEASED).sort(),
+    );
+  });
+
+  for (const feature of withMigrations) {
+    const id = feature.manifest.id;
+    for (const dialect of DIALECTS) {
+      it(`${id} on ${dialect} matches what the plugin recorded`, () => {
+        const sums = Object.fromEntries(
+          feature.migrations![dialect].map((m) => [m.id, checksum(m.sql)]),
+        );
+        expect(sums).toEqual(RELEASED[id][dialect]);
+      });
+
+      it(`${id} on ${dialect} runs nothing again on an upgraded server`, async () => {
+        const runner = recordingRunner(dialect, RELEASED[id][dialect]);
+        const applied = await applyMigrationList(
+          id,
+          migrationsFromSource(feature.migrations![dialect]),
+          runner,
+          { bundled: true },
+        );
+        expect(applied).toEqual([]);
+        expect(runner.executed).toEqual([]);
+      });
+
+      it(`${id} on ${dialect} creates its tables on a fresh install`, async () => {
+        const runner = recordingRunner(dialect, {});
+        const applied = await applyMigrationList(
+          id,
+          migrationsFromSource(feature.migrations![dialect]),
+          runner,
+          { bundled: true },
+        );
+        expect(applied).toEqual(Object.keys(RELEASED[id][dialect]));
+        expect(runner.executed.flat().join("\n")).toContain(`p_${id}_`);
+      });
+    }
+  }
+
+  it("refuses to run when a recorded migration was changed", async () => {
+    const changed: FeatureMigrations = {
+      ...totpMigrations,
+      sqlite: [{ ...totpMigrations.sqlite[0], sql: "SELECT 1;" }],
+    };
+    await expect(
+      applyMigrationList(
+        "totp",
+        migrationsFromSource(changed.sqlite),
+        recordingRunner("sqlite", RELEASED.totp.sqlite),
+        { bundled: true },
+      ),
+    ).rejects.toBeInstanceOf(PluginMigrationChecksumError);
+  });
+});
+
+/** Puts a database in the state the plugin left it: tables, rows, records. */
+function asThePluginLeftIt(
+  sqlite: FeatureServer["sqlite"],
+  id: string,
+  migrations: FeatureMigrations,
+): void {
+  sqlite
+    .prepare("INSERT INTO users (id, username) VALUES (?, ?)")
+    .run("user-1", "user-1");
+  for (const migration of migrations.sqlite) {
+    for (const statement of splitStatements(migration.sql)) {
+      sqlite.exec(statement);
+    }
+    sqlite
+      .prepare(
+        "INSERT INTO plugin_migrations (plugin_id, migration_id, checksum) VALUES (?, ?, ?)",
+      )
+      .run(id, migration.id, RELEASED[id].sqlite[migration.id]);
+  }
+}
+
+let server: FeatureServer | null = null;
+
+afterEach(async () => {
+  await server?.close();
+  server = null;
+});
+
+describe("data the plugins wrote", () => {
+  it("signs in with a TOTP code set up under the plugin", async () => {
+    const secret = speakeasy.generateSecret({ length: 20 }).base32;
+    const sealed = await sealForPlugin("totp", secret);
+    server = await startFeature({
+      manifest: totpManifest,
+      migrations: totpMigrations,
+      load: () => import("../../features/totp/index.js"),
+      before: (sqlite) => {
+        asThePluginLeftIt(sqlite, "totp", totpMigrations);
+        sqlite
+          .prepare(
+            "INSERT INTO p_totp_enrollments (user_id, secret) VALUES (?, ?)",
+          )
+          .run("user-1", sealed);
+      },
+    });
+    expect(server.applied).toEqual([]);
+    const factor = getSecondFactor("totp", "totp")!;
+    expect(await factor.isEnrolled("user-1")).toBe(true);
+    const code = speakeasy.totp({ secret, encoding: "base32" });
+    expect(await factor.verify("user-1", { totp_code: code })).toBe(true);
+    expect((await server.request("GET", "/status")).body).toEqual({
+      enabled: true,
+    });
+  });
+
+  it("lists passkeys and keeps the key step registered under the plugin", async () => {
+    server = await startFeature({
+      manifest: webauthnManifest,
+      migrations: webauthnMigrations,
+      load: () => import("../../features/webauthn/index.js"),
+      before: (sqlite) => {
+        asThePluginLeftIt(sqlite, "webauthn", webauthnMigrations);
+        sqlite.exec(`INSERT INTO p_webauthn_credentials
+          (id, user_id, name, credential_id, public_key, counter, transports)
+          VALUES ('p1', 'user-1', 'Laptop', 'cred-1', 'AQID', 3, '[]')`);
+        sqlite.exec(
+          `INSERT INTO p_webauthn_factors (user_id) VALUES ('user-1')`,
+        );
+      },
+    });
+    expect(server.applied).toEqual([]);
+    const listed = await server.request("GET", "/credentials");
+    expect(listed.status).toBe(200);
+    expect(JSON.stringify(listed.body)).toContain("Laptop");
+    const factor = getSecondFactor("webauthn", "security-key")!;
+    expect(await factor.isEnrolled("user-1")).toBe(true);
+  });
+});

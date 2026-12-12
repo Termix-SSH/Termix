@@ -66,6 +66,17 @@ afterAll(async () => {
 });
 
 describe("describePluginFrontend", () => {
+  it("marks a built-in feature as part of core's own bundle", () => {
+    const builtIn = { ...plugin, id: "totp", source: "builtin" };
+    expect(describePluginFrontend(builtIn)).toMatchObject({
+      frontend: true,
+      css: false,
+      builtIn: true,
+      frontendIsolation: "page",
+    });
+    expect(resolvePluginAsset(builtIn, "dist/frontend.js")).toBeNull();
+  });
+
   it("reports the bundle, stylesheet, version and locales", () => {
     const info = describePluginFrontend(plugin);
     expect(info.frontend).toBe(true);

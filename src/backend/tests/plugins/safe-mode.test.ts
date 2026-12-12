@@ -39,6 +39,13 @@ describe("safeModeOn", () => {
 });
 
 describe("safeModePluginIds", () => {
+  it("always keeps features built into core", () => {
+    process.env.TERMIX_SAFE_MODE = "1";
+    const builtIn = { ...plugin("totp"), source: "builtin" };
+    expect(mayRunInSafeMode("totp", [...plugins, builtIn])).toBe(true);
+    expect(mayRunInSafeMode("docker", [...plugins, builtIn])).toBe(false);
+  });
+
   it("keeps layout and theme plugins and what they depend on", () => {
     expect([...safeModePluginIds(plugins)].sort()).toEqual([
       "helper",
