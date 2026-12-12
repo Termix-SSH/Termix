@@ -61,7 +61,7 @@ const { pluginEvents } = await import("../../plugins/events.js");
 const { createFixturePlugin } = await import("./fixture-plugin.js");
 
 const PROVIDER_ID = "sample-bundle";
-const CONSUMER_ID = "docker";
+const CONSUMER_ID = "container-tool";
 const KEY = "api-key";
 // Registered as <pluginId>.<name>, so it carries the provider fixture id.
 const PERMISSION = "sample-bundle.secrets.share";

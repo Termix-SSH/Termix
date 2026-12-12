@@ -4207,6 +4207,460 @@
         "loading": "Memuat...",
         "empty": "Tidak ada sesi jarak jauh yang terbuka"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker tidak diaktifkan untuk host ini",
+        "validating": "Memvalidasi Docker...",
+        "connecting": "Menghubungkan...",
+        "error": "Kesalahan",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Gagal terhubung ke Docker",
+        "containerStarted": "Kontainer {{name}} dimulai",
+        "failedToStartContainer": "Gagal memulai kontainer {{name}}: {{error}}",
+        "containerStopped": "Kontainer {{name}} dihentikan",
+        "failedToStopContainer": "Gagal menghentikan kontainer {{name}}: {{error}}",
+        "containerRestarted": "Kontainer {{name}} dimulai ulang",
+        "failedToRestartContainer": "Gagal memulai ulang kontainer {{name}}: {{error}}",
+        "containerPaused": "Kontainer {{name}} dijeda",
+        "containerUnpaused": "Kontainer {{name}} dilanjutkan",
+        "failedToTogglePauseContainer": "Gagal mengubah status jeda untuk kontainer {{name}}: {{error}}",
+        "containerRemoved": "Kontainer {{name}} dihapus",
+        "failedToRemoveContainer": "Gagal menghapus kontainer {{name}}: {{error}}",
+        "image": "Gambar",
+        "ports": "Port",
+        "noPorts": "Tidak ada port",
+        "start": "Mulai",
+        "stop": "Hentikan",
+        "pause": "Jeda",
+        "resume": "Lanjutkan",
+        "restart": "Mulai Ulang",
+        "remove": "Hapus",
+        "status": "Status",
+        "actions": "Tindakan",
+        "confirmRemoveContainer": "Apakah Anda yakin ingin menghapus kontainer '{{name}}'? Tindakan ini tidak dapat dibatalkan.",
+        "runningContainerWarning": "Peringatan: Kontainer ini sedang berjalan. Menghapusnya akan menghentikan kontainer terlebih dahulu.",
+        "loadingContainers": "Memuat kontainer...",
+        "manager": "Manajer Docker",
+        "autoRefresh": "Segarkan Otomatis",
+        "timestamps": "Stempel Waktu",
+        "lines": "baris",
+        "filterLogs": "Saring log...",
+        "refresh": "Segarkan",
+        "download": "Unduh",
+        "clear": "Bersihkan",
+        "logsDownloaded": "Log berhasil diunduh",
+        "copyLogs": "Salin log",
+        "logsCopied_other": "{{count}} baris disalin",
+        "failedToCopyLogs": "Gagal menyalin log",
+        "last50": "50 Terakhir",
+        "last100": "100 Terakhir",
+        "last500": "500 Terakhir",
+        "last1000": "1000 Terakhir",
+        "allLogs": "Semua Log",
+        "noLogsMatching": "Tidak ada log yang cocok dengan \"{{query}}\"",
+        "noLogsAvailable": "Tidak ada log yang tersedia",
+        "noContainersFound": "Tidak ada kontainer ditemukan",
+        "noContainersFoundHint": "Tidak ada kontainer Docker yang tersedia di host ini",
+        "searchPlaceholder": "Cari kontainer...",
+        "allStatuses": "Semua Status",
+        "stateRunning": "Berjalan",
+        "statePaused": "Dijeda",
+        "stateExited": "Keluar",
+        "stateRestarting": "Memulai Ulang",
+        "noContainersMatchFilters": "Tidak ada kontainer yang cocok dengan filter Anda",
+        "noContainersMatchFiltersHint": "Coba sesuaikan pencarian atau kriteria filter Anda",
+        "failedToFetchStats": "Gagal mengambil statistik container",
+        "containerNotRunning": "Container tidak berjalan",
+        "startContainerToViewStats": "Mulai container untuk melihat statistik",
+        "loadingStats": "Memuat statistik...",
+        "errorLoadingStats": "Kesalahan saat memuat statistik",
+        "noStatsAvailable": "Tidak ada statistik yang tersedia",
+        "cpuUsage": "Penggunaan CPU",
+        "current": "Saat ini",
+        "memoryUsage": "Penggunaan Memori",
+        "networkIo": "I/O Jaringan",
+        "input": "Masukan",
+        "output": "Keluaran",
+        "blockIo": "I/O Blok",
+        "read": "Baca",
+        "write": "Tulis",
+        "pids": "PIDs",
+        "containerInformation": "Informasi Container",
+        "name": "Nama",
+        "id": "ID",
+        "state": "Status",
+        "containerMustBeRunning": "Container harus berjalan untuk mengakses konsol",
+        "verificationCodePrompt": "Masukkan kode verifikasi",
+        "totpVerificationFailed": "Verifikasi TOTP gagal. Silakan coba lagi.",
+        "incorrectPassphrase": "Passphrase salah. Silakan coba lagi.",
+        "browserSignInFailed": "Login gagal. Silakan coba lagi.",
+        "connectedTo": "Terhubung ke {{containerName}}",
+        "disconnected": "Terputus",
+        "consoleError": "Kesalahan konsol",
+        "errorMessage": "Kesalahan: {{message}}",
+        "failedToConnect": "Gagal terhubung ke container",
+        "console": "Konsol",
+        "selectShell": "Pilih shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Hubungkan",
+        "disconnect": "Putuskan",
+        "notConnected": "Tidak terhubung",
+        "copyConsole": "Salin keluaran konsol",
+        "consoleCopied": "Keluaran konsol disalin",
+        "clickToConnect": "Klik hubungkan untuk memulai sesi shell",
+        "connectingTo": "Menghubungkan ke {{containerName}}...",
+        "containerNotFound": "Container tidak ditemukan",
+        "backToList": "Kembali ke Daftar",
+        "logs": "Log",
+        "stats": "Statistik",
+        "consoleTab": "Konsol",
+        "startContainerToAccess": "Mulai container untuk mengakses konsol",
+        "noHostSelected": "Tidak ada host yang dipilih",
+        "failedToFetchLogs": "Gagal mengambil log: {{error}}",
+        "failedToDownloadLogs": "Gagal mengunduh log: {{error}}",
+        "notEnabledHint": "Aktifkan Docker di pengaturan host ini untuk mengelola container-nya.",
+        "shellChanged": "Shell \"{{requested}}\" tidak tersedia. Menggunakan \"{{shell}}\" sebagai gantinya.",
+        "failedToConnectWithError": "Gagal terhubung: {{error}}",
+        "errorCode": "Kode kesalahan: {{code}}",
+        "stacks": {
+          "title": "Stack",
+          "current": "Kontainer",
+          "manage": "Stack",
+          "new": "Stack baru",
+          "create": "Buat stack",
+          "search": "Cari stack...",
+          "loading": "Memuat stack...",
+          "empty": "Belum ada stack. Stack disimpan di {{root}} pada host ini, satu folder untuk setiap stack.",
+          "noMatches": "Tidak ada stack yang cocok.",
+          "external": "Di luar folder stack",
+          "servicesRunning": "{{running}} dari {{total}} berjalan",
+          "listFailed": "Gagal memuat stack",
+          "loadFailed": "Gagal memuat stack",
+          "notFound": "Stack ini tidak lagi ada.",
+          "state": {
+            "running": "Berjalan",
+            "partial": "Sebagian",
+            "stopped": "Berhenti",
+            "paused": "Dijeda",
+            "not-deployed": "Belum dikerahkan"
+          },
+          "name": "Nama",
+          "nameHint": "Dibuat di {{root}}. Gunakan huruf kecil, angka, - dan _.",
+          "nameInvalid": "Gunakan hanya huruf kecil, angka, - dan _.",
+          "envOptional": "File lingkungan (opsional)",
+          "created": "Stack {{name}} dibuat",
+          "createFailed": "Gagal membuat stack",
+          "overview": "Ikhtisar",
+          "compose": "Compose",
+          "env": "Lingkungan",
+          "deploy": "Kerahkan",
+          "redeploy": "Ambil dan kerahkan",
+          "pull": "Ambil",
+          "down": "Hentikan",
+          "destroy": "Hancurkan",
+          "deleteFiles": "Hapus file",
+          "keepFiles": "Simpan file",
+          "confirm": {
+            "down": "Hentikan dan hapus kontainer dari {{name}}? Volume akan tetap disimpan.",
+            "destroy": "Hancurkan {{name}}? Ini akan menghapus kontainer, jaringan, dan volumenya.",
+            "deleteFiles": "Hapus juga folder stack {{name}} dari host?"
+          },
+          "done": {
+            "deploy": "{{name}} dikerahkan",
+            "redeploy": "{{name}} diperbarui",
+            "pull": "Gambar diambil untuk {{name}}",
+            "start": "Dijalankan",
+            "stop": "Dihentikan",
+            "restart": "Diuji ulang",
+            "pause": "Dijeda",
+            "unpause": "Dilanjutkan",
+            "down": "{{name}} dihentikan",
+            "destroy": "{{name}} dihancurkan"
+          },
+          "actionFailed": "Tindakan gagal",
+          "saved": "Disimpan",
+          "saveFailed": "Gagal menyimpan",
+          "saveDeploy": "Simpan dan kerahkan",
+          "validate": "Periksa",
+          "validateFailed": "Gagal memeriksa file",
+          "valid": "File compose valid.",
+          "invalid": "File compose tidak valid.",
+          "unsaved": "Perubahan belum disimpan",
+          "noServices": "Stack ini tidak memiliki layanan.",
+          "notCreated": "Belum dibuat",
+          "noRunning": "Tidak ada layanan yang berjalan.",
+          "service": "Layanan",
+          "allServices": "Semua layanan",
+          "follow": "Ikuti",
+          "noLogs": "Belum ada log.",
+          "logsFailed": "Gagal memuat log",
+          "envTable": "Tabel",
+          "envRaw": "Mentah",
+          "addVariable": "Tambahkan variabel",
+          "noVariables": "Belum ada variabel.",
+          "variableName": "NAMA",
+          "variableValue": "nilai",
+          "reveal": "Tampilkan atau sembunyikan nilai",
+          "events": "Peristiwa",
+          "eventsHint": "Tindakan yang Anda jalankan dan perubahan pada layanan saat stack ini terbuka.",
+          "noEvents": "Belum ada. Tindakan dan perubahan layanan akan muncul di sini.",
+          "clearEvents": "Bersihkan",
+          "showOutput": "Tampilkan output",
+          "eventState": "{{service}}: {{from}} ke {{to}}",
+          "eventRemoved": "{{service}} telah dihapus",
+          "eventFailed": "Gagal: {{action}}",
+          "event": {
+            "deploy": "{{service}} telah dideploy",
+            "redeploy": "{{service}} telah ditarik dan dideploy",
+            "pull": "Gambar untuk {{service}} telah ditarik",
+            "start": "{{service}} telah dimulai",
+            "stop": "{{service}} telah dihentikan",
+            "restart": "{{service}} telah dimulai ulang",
+            "pause": "{{service}} telah dijeda",
+            "unpause": "{{service}} telah dilanjutkan",
+            "down": "{{name}} telah dihentikan",
+            "destroy": "{{name}} telah dihancurkan"
+          }
+        },
+        "updates": {
+          "badge": "Pembaruan",
+          "update": "Perbarui kontainer",
+          "check": "Periksa pembaruan",
+          "available": "{{count}} pembaruan tersedia. Periksa lagi",
+          "found": "{{count}} gambar memiliki pembaruan",
+          "none": "Semua gambar sudah terbaru",
+          "checkFailed": "Gagal memeriksa pembaruan",
+          "updated": "{{name}} telah diperbarui",
+          "pulled": "Gambar untuk {{name}} telah ditarik. Buat ulang kontainer untuk menggunakannya.",
+          "failed": "Gagal memperbarui {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Cari...",
+          "loading": "Memuat...",
+          "listFailed": "Tidak dapat memuat daftar",
+          "actionFailed": "Tindakan gagal",
+          "inspectFailed": "Tidak dapat memuat detail",
+          "noMatches": "Tidak ada yang cocok",
+          "untagged": "Tanpa tag",
+          "repository": "Repositori",
+          "tag": "Tag",
+          "id": "ID",
+          "size": "Ukuran",
+          "created": "Dibuat",
+          "driver": "Driver",
+          "mountpoint": "Titik mount",
+          "usage": "Penggunaan",
+          "inUse": "Sedang digunakan",
+          "unused": "Tidak digunakan",
+          "all": "Semua",
+          "inspect": "Detail",
+          "prune": "Hapus yang tidak digunakan",
+          "image": {
+            "title": "Gambar",
+            "count": "{{count}} gambar",
+            "add": "Tarik gambar",
+            "save": "Tarik",
+            "ref": "Gambar",
+            "refHint": "Seperti nginx:latest atau ghcr.io/owner/app:1.2. Menarik gambar besar bisa memakan waktu.",
+            "empty": "Tidak ada gambar di host ini",
+            "confirmRemove": "Hapus gambar {{name}}?",
+            "confirmPrune": "Hapus semua gambar yang tidak digunakan oleh kontainer? Ini dapat membebaskan banyak ruang, dan gambar harus ditarik lagi nanti."
+          },
+          "volume": {
+            "title": "Volume",
+            "count": "{{count}} volume",
+            "add": "Volume baru",
+            "save": "Buat",
+            "empty": "Tidak ada volume di host ini",
+            "confirmRemove": "Hapus volume {{name}}? Datanya akan dihapus.",
+            "confirmPrune": "Hapus semua volume yang tidak digunakan oleh kontainer? Datanya akan dihapus."
+          },
+          "network": {
+            "title": "Jaringan",
+            "count": "{{count}} jaringan",
+            "add": "Jaringan baru",
+            "save": "Buat",
+            "subnet": "Subnet (opsional)",
+            "empty": "Tidak ada jaringan di host ini",
+            "confirmRemove": "Hapus jaringan {{name}}?",
+            "confirmPrune": "Hapus semua jaringan yang tidak digunakan oleh kontainer?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Gagal membaca dari clipboard. Pastikan izin clipboard telah diberikan.",
+        "clipboardWriteFailed": "Gagal menyalin ke clipboard. Pastikan halaman disajikan melalui HTTPS atau localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Gunakan Docker",
+          "description": "Buka manajer Docker dan konsol container pada host dengan Docker yang diaktifkan."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Aktifkan Docker",
+            "description": "Kelola kontainer di host ini."
+          },
+          "containerRuntime": {
+            "label": "Runtime Kontainer",
+            "description": "Pilih CLI yang digunakan untuk pengelolaan kontainer di host ini",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Jalur CLI",
+            "description": "Jalur lengkap ke program docker atau podman, untuk host di mana program tersebut tidak ada di PATH, seperti /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker pada QNAP. Kosongkan untuk menggunakan runtime di atas."
+          },
+          "dockerSudo": {
+            "label": "Jalankan Docker",
+            "description": "Cara perintah Docker dijalankan pada host ini. Sudo dengan kata sandi menggunakan Kata Sandi Sudo yang disimpan untuk host ini.",
+            "none": "Langsung",
+            "password": "Dengan sudo dan Kata Sandi Sudo yang disimpan",
+            "passwordless": "Dengan sudo tanpa kata sandi"
+          },
+          "alertProblems": {
+            "label": "Peringatan pada masalah kontainer",
+            "description": "Kirim peringatan ketika kontainer menjadi tidak sehat, terus-menerus dimulai ulang, atau keluar dengan kesalahan."
+          },
+          "enableStacks": {
+            "label": "Manajemen stack",
+            "description": "Kelola stack compose di host ini. Administrator juga harus mengizinkannya."
+          },
+          "stacksRoot": {
+            "label": "Folder stack",
+            "description": "Folder di host tempat setiap stack memiliki foldernya sendiri dengan file compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Manajemen stack",
+            "description": "Izinkan host menggunakan manajemen stack compose. Saat ini dinonaktifkan, fitur ini disembunyikan dan diblokir untuk semua orang."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Server jarak jauh diperlukan. Hubungkan server jarak jauh di Pengaturan untuk menggunakan jenis koneksi ini."
+      },
+      "hosts": {
+        "docsLink": "Lihat dokumentasi",
+        "hostNotFound": "Host tidak ditemukan",
+        "loadingHost": "Memuat host..."
+      },
+      "common": {
+        "remove": "Hapus",
+        "cancel": "Batal",
+        "save": "Simpan"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Kelola kontainer Docker dan Podman pada host Anda melalui SSH, lengkap dengan log, statistik, dan konsol."
+      },
+      "tile": {
+        "title": "Kontainer",
+        "empty": "Docker tidak dapat dijangkau pada host ini.",
+        "running": "Berjalan",
+        "stopped": "Berhenti",
+        "unhealthy": "Tidak sehat"
+      },
+      "card": {
+        "title": "Host Docker",
+        "loading": "Memuat...",
+        "refresh": "Periksa lagi",
+        "empty": "Tidak ada host yang mengaktifkan Docker.",
+        "summary": "{{running}} dari {{total}} container berjalan",
+        "counts": "{{running}} berjalan | {{stopped}} berhenti",
+        "unhealthy_other": "{{count}} tidak sehat"
+      },
+      "operations": {
+        "list": {
+          "title": "Daftar kontainer"
+        },
+        "summary": {
+          "title": "Ringkasan kontainer"
+        },
+        "start": {
+          "title": "Mulai kontainer"
+        },
+        "stop": {
+          "title": "Hentikan kontainer"
+        },
+        "restart": {
+          "title": "Mulai ulang kontainer"
+        },
+        "pause": {
+          "title": "Jeda kontainer"
+        },
+        "unpause": {
+          "title": "Lanjutkan kontainer"
+        },
+        "remove": {
+          "title": "Hapus kontainer",
+          "force": "Paksa hapus kontainer yang sedang berjalan"
+        },
+        "container": {
+          "title": "Kontainer",
+          "image": "Gambar",
+          "status": "Status",
+          "ports": "Port"
+        },
+        "unhealthy": {
+          "title": "Kontainer tidak sehat"
+        },
+        "pullImage": {
+          "title": "Tarik gambar"
+        },
+        "image": {
+          "ref": "Gambar"
+        },
+        "removeImage": {
+          "title": "Hapus gambar"
+        },
+        "pruneImages": {
+          "title": "Hapus gambar yang tidak digunakan",
+          "all": "Juga hapus gambar yang diberi tag tetapi tidak digunakan oleh kontainer"
+        },
+        "createVolume": {
+          "title": "Buat volume",
+          "name": "Nama volume"
+        },
+        "removeVolume": {
+          "title": "Hapus volume",
+          "name": "Nama volume"
+        },
+        "pruneVolumes": {
+          "title": "Hapus volume yang tidak digunakan"
+        },
+        "createNetwork": {
+          "title": "Buat jaringan",
+          "name": "Nama jaringan",
+          "driver": "Driver",
+          "subnet": "Subnet",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Hapus jaringan",
+          "name": "Nama jaringan"
+        },
+        "pruneNetworks": {
+          "title": "Hapus jaringan yang tidak digunakan"
+        }
+      },
+      "tree": {
+        "containers": "Kontainer"
+      }
     }
   }
 }

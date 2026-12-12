@@ -116,17 +116,6 @@
       "tier": "full"
     },
     {
-      "id": "docker",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Docker/releases/download/v1.5.0/docker-1.5.0.tmxplug",
-      "sha256": "62bf9fd75b69c77bc735cec9ecc1e912cf9ee5ba073faaa294412ff2fcccf2ae",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
-    },
-    {
       "id": "firewall",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Firewall/releases/download/v1.2.0/firewall-1.2.0.tmxplug",

@@ -4312,6 +4312,462 @@
         "loading": "Ladataan...",
         "empty": "Ei avoimia etäistuntoja"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker ei ole käytössä tässä isäntäpalvelimessa",
+        "validating": "Vahvistetaan Dockeria...",
+        "connecting": "Yhdistetään...",
+        "error": "Virhe",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Yhteys Dockeriin epäonnistui",
+        "containerStarted": "Kontti {{name}} käynnistetty",
+        "failedToStartContainer": "Kontin {{name}} käynnistäminen epäonnistui: {{error}}",
+        "containerStopped": "Kontti {{name}} pysäytetty",
+        "failedToStopContainer": "Kontin {{name}} pysäyttäminen epäonnistui: {{error}}",
+        "containerRestarted": "Kontti {{name}} uudelleenkäynnistetty",
+        "failedToRestartContainer": "Kontin {{name}} uudelleenkäynnistäminen epäonnistui: {{error}}",
+        "containerPaused": "Kontti {{name}} keskeytetty",
+        "containerUnpaused": "Kontin {{name}} keskeytys poistettu",
+        "failedToTogglePauseContainer": "Kontin {{name}} keskeytystilan vaihtaminen epäonnistui: {{error}}",
+        "containerRemoved": "Kontti {{name}} poistettu",
+        "failedToRemoveContainer": "Kontin {{name}} poistaminen epäonnistui: {{error}}",
+        "image": "Kuva",
+        "ports": "Portit",
+        "noPorts": "Ei portteja",
+        "start": "Käynnistä",
+        "stop": "Pysäytä",
+        "pause": "Keskeytä",
+        "resume": "Jatka",
+        "restart": "Uudelleenkäynnistä",
+        "remove": "Poista",
+        "status": "Tila",
+        "actions": "Toiminnot",
+        "confirmRemoveContainer": "Haluatko varmasti poistaa kontin \"{{name}}\"? Tätä toimintoa ei voi peruuttaa.",
+        "runningContainerWarning": "Varoitus: Tämä kontti on tällä hetkellä käynnissä. Sen poistaminen pysäyttää kontin ensin.",
+        "loadingContainers": "Ladataan kontteja...",
+        "manager": "Docker-hallinta",
+        "autoRefresh": "Automaattinen päivitys",
+        "timestamps": "Aikaleimat",
+        "lines": "rivit",
+        "filterLogs": "Suodata lokit...",
+        "refresh": "Päivitä",
+        "download": "Lataa",
+        "clear": "Tyhjennä",
+        "logsDownloaded": "Lokit ladattu onnistuneesti",
+        "copyLogs": "Kopioi lokit",
+        "logsCopied_one": "Kopioitu {{count}} rivi",
+        "logsCopied_other": "Kopioitu {{count}} riviä",
+        "failedToCopyLogs": "Lokien kopioiminen epäonnistui",
+        "last50": "Viimeiset 50",
+        "last100": "Viimeiset 100",
+        "last500": "Viimeiset 500",
+        "last1000": "Viimeiset 1000",
+        "allLogs": "Kaikki lokit",
+        "noLogsMatching": "Ei lokitietueita, jotka vastaavat \"{{query}}\"",
+        "noLogsAvailable": "Lokitietoja ei saatavilla",
+        "noContainersFound": "Kontteja ei löytynyt",
+        "noContainersFoundHint": "Tässä isäntäpalvelimessa ei ole Docker-kontteja",
+        "searchPlaceholder": "Hae kontteja...",
+        "allStatuses": "Kaikki tilat",
+        "stateRunning": "Käynnissä",
+        "statePaused": "Keskeytetty",
+        "stateExited": "Lopetettu",
+        "stateRestarting": "Uudelleenkäynnistyy",
+        "noContainersMatchFilters": "Yksikään kontti ei täytä suodatinvalintojasi",
+        "noContainersMatchFiltersHint": "Kokeile muuttaa hakua tai suodatinvalintoja",
+        "failedToFetchStats": "Kontin tilastojen hakeminen epäonnistui",
+        "containerNotRunning": "Kontti ei ole käynnissä",
+        "startContainerToViewStats": "Käynnistä kontti nähdäksesi tilastot",
+        "loadingStats": "Ladataan tilastoja...",
+        "errorLoadingStats": "Virhe tilastojen lataamisessa",
+        "noStatsAvailable": "Tilastoja ei saatavilla",
+        "cpuUsage": "Käyttöjärjestelmän käyttö",
+        "current": "Nykyinen",
+        "memoryUsage": "Muistin käyttö",
+        "networkIo": "Verkon I/O",
+        "input": "Syöte",
+        "output": "Tuloste",
+        "blockIo": "Lohko-I/O",
+        "read": "Luku",
+        "write": "Kirjoitus",
+        "pids": "PIDs",
+        "containerInformation": "Kontin tiedot",
+        "name": "Nimi",
+        "id": "ID",
+        "state": "Tila",
+        "containerMustBeRunning": "Kontin on oltava käynnissä päästäksesi konsoliin",
+        "verificationCodePrompt": "Syötä vahvistuskoodi",
+        "totpVerificationFailed": "TOTP-vahvistus epäonnistui. Yritä uudelleen.",
+        "incorrectPassphrase": "Virheellinen avainsana. Yritä uudelleen.",
+        "browserSignInFailed": "Kirjautuminen epäonnistui. Yritä uudelleen.",
+        "connectedTo": "Yhdistetty kohteeseen {{containerName}}",
+        "disconnected": "Yhteys katkaistu",
+        "consoleError": "Konsolivirhe",
+        "errorMessage": "Virhe: {{message}}",
+        "failedToConnect": "Yhteys konttiin epäonnistui",
+        "console": "Konsoli",
+        "selectShell": "Valitse shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Yhdistä",
+        "disconnect": "Katkaise yhteys",
+        "notConnected": "Ei yhdistetty",
+        "copyConsole": "Kopioi konsolin tuloste",
+        "consoleCopied": "Konsolin tuloste kopioitu",
+        "clickToConnect": "Napsauta Yhdistä aloittaaksesi shell-istunnon",
+        "connectingTo": "Yhdistetään kohteeseen {{containerName}}...",
+        "containerNotFound": "Konttia ei löydy",
+        "backToList": "Takaisin listaan",
+        "logs": "Lokit",
+        "stats": "Tilastot",
+        "consoleTab": "Konsoli",
+        "startContainerToAccess": "Käynnistä kontti päästäksesi konsoliin",
+        "noHostSelected": "Isäntää ei ole valittu",
+        "failedToFetchLogs": "Lokien hakeminen epäonnistui: {{error}}",
+        "failedToDownloadLogs": "Lokien lataaminen epäonnistui: {{error}}",
+        "notEnabledHint": "Ota Docker käyttöön tämän isännän asetuksista hallitaksesi sen kontteja.",
+        "shellChanged": "Shell \"{{requested}}\" ei ole saatavilla. Käytetään sen sijaan \"{{shell}}\".",
+        "failedToConnectWithError": "Yhteys epäonnistui: {{error}}",
+        "errorCode": "Virhekoodi: {{code}}",
+        "stacks": {
+          "title": "Stackit",
+          "current": "Kontit",
+          "manage": "Stackit",
+          "new": "Uusi stacki",
+          "create": "Luo stacki",
+          "search": "Hae stackeja...",
+          "loading": "Ladataan stackeja...",
+          "empty": "Stackejä ei vielä ole. Stackit sijaitsevat polussa {{root}} tässä isäntälaitteessa, jokainen omassa kansiossaan.",
+          "noMatches": "Stackejä ei löytynyt.",
+          "external": "Stackikansion ulkopuolella",
+          "servicesRunning": "{{running}}/{{total}} käynnissä",
+          "listFailed": "Stackejä ei voitu ladata",
+          "loadFailed": "Stackia ei voitu ladata",
+          "notFound": "Tätä stackia ei enää ole olemassa.",
+          "state": {
+            "running": "Käynnissä",
+            "partial": "Osittainen",
+            "stopped": "Pysäytetty",
+            "paused": "Keskeytetty",
+            "not-deployed": "Ei julkaistu"
+          },
+          "name": "Nimi",
+          "nameHint": "Luotu polkuun {{root}}. Käytä pieniä kirjaimia, numeroita, - ja _.",
+          "nameInvalid": "Käytä vain pieniä kirjaimia, numeroita, - ja _.",
+          "envOptional": "Ympäristötiedosto (valinnainen)",
+          "created": "Stacki {{name}} luotu",
+          "createFailed": "Stackia ei voitu luoda",
+          "overview": "Yleiskatsaus",
+          "compose": "Compose",
+          "env": "Ympäristö",
+          "deploy": "Julkaise",
+          "redeploy": "Hae ja julkaise",
+          "pull": "Hae",
+          "down": "Pura",
+          "destroy": "Tuhoa",
+          "deleteFiles": "Poista tiedostot",
+          "keepFiles": "Säilytä tiedostot",
+          "confirm": {
+            "down": "Pysäytetäänkö ja poistetaanko stackin {{name}} kontit? Volyymit säilytetään.",
+            "destroy": "Tuhotetaanko stacki {{name}}? Tämä poistaa sen kontit, verkot ja volyymit.",
+            "deleteFiles": "Poistetaanko myös stackin {{name}} kansi isäntälaitteelta?"
+          },
+          "done": {
+            "deploy": "Stacki {{name}} julkaistu",
+            "redeploy": "Stacki {{name}} päivitetty",
+            "pull": "Kuvat haettu stackille {{name}}",
+            "start": "Käynnistetty",
+            "stop": "Pysäytetty",
+            "restart": "Uudelleenkäynnistetty",
+            "pause": "Keskeytetty",
+            "unpause": "Jatkettu",
+            "down": "Stacki {{name}} purettu",
+            "destroy": "Stacki {{name}} tuhottu"
+          },
+          "actionFailed": "Toiminto epäonnistui",
+          "saved": "Tallennettu",
+          "saveFailed": "Tallennus epäonnistui",
+          "saveDeploy": "Tallenna ja julkaise",
+          "validate": "Tarkista",
+          "validateFailed": "Tiedostoa ei voitu tarkistaa",
+          "valid": "Compose-tiedosto on kelvollinen.",
+          "invalid": "Compose-tiedosto ei ole kelvollinen.",
+          "unsaved": "Tallentamattomat muutokset",
+          "noServices": "Tässä stackissa ei ole palveluita.",
+          "notCreated": "Ei luotu",
+          "noRunning": "Yhtään palvelua ei ole käynnissä.",
+          "service": "Palvelu",
+          "allServices": "Kaikki palvelut",
+          "follow": "Seuraa",
+          "noLogs": "Lokitietoja ei vielä ole.",
+          "logsFailed": "Lokitietoja ei voitu ladata",
+          "envTable": "Taulukko",
+          "envRaw": "Raaka",
+          "addVariable": "Lisää muuttuja",
+          "noVariables": "Muuttujia ei vielä ole.",
+          "variableName": "NIMI",
+          "variableValue": "arvo",
+          "reveal": "Näytä tai piilota arvo",
+          "events": "Tapahtumat",
+          "eventsHint": "Toiminnot, jotka suoritat, ja palveluihin tehdyt muutokset, kun tämä stack on auki.",
+          "noEvents": "Ei vielä mitään. Toiminnot ja palvelumuutokset näkyvät täällä.",
+          "clearEvents": "Tyhjennä",
+          "showOutput": "Näytä tuloste",
+          "eventState": "{{service}}: {{from}} → {{to}}",
+          "eventRemoved": "{{service}} poistettiin",
+          "eventFailed": "Epäonnistui: {{action}}",
+          "event": {
+            "deploy": "{{service}} otettiin käyttöön",
+            "redeploy": "{{service}} haettiin ja otettiin käyttöön",
+            "pull": "{{service}}:n kuvat haettiin",
+            "start": "{{service}} käynnistettiin",
+            "stop": "{{service}} pysäytettiin",
+            "restart": "{{service}} käynnistettiin uudelleen",
+            "pause": "{{service}} keskeytettiin",
+            "unpause": "{{service}} jatkettiin",
+            "down": "{{name}} sammutettiin",
+            "destroy": "{{name}} tuhottiin"
+          }
+        },
+        "updates": {
+          "badge": "Päivitys",
+          "update": "Päivitä kontti",
+          "check": "Tarkista päivitykset",
+          "available": "{{count}} päivitystä saatavilla. Tarkista uudelleen",
+          "found": "{{count}} kuvalla on päivityksiä",
+          "none": "Kaikki kuvat ovat ajan tasalla",
+          "checkFailed": "Päivityksiä ei voitu tarkistaa",
+          "updated": "{{name}} päivitetty",
+          "pulled": "{{name}}:n kuva haettu. Luo kontti uudelleen käyttääksesi sitä.",
+          "failed": "{{name}}:n päivitys epäonnistui: {{error}}"
+        },
+        "resources": {
+          "search": "Hae...",
+          "loading": "Ladataan...",
+          "listFailed": "Listaa ei voitu ladata",
+          "actionFailed": "Toiminto epäonnistui",
+          "inspectFailed": "Tietoja ei voitu ladata",
+          "noMatches": "Ei osumia",
+          "untagged": "Merkkimätön",
+          "repository": "Varasto",
+          "tag": "Tunniste",
+          "id": "Tunniste",
+          "size": "Koko",
+          "created": "Luotu",
+          "driver": "Kuljettaja",
+          "mountpoint": "Liitänpiste",
+          "usage": "Käyttö",
+          "inUse": "Käytössä",
+          "unused": "Käyttämättömät",
+          "all": "Kaikki",
+          "inspect": "Tiedot",
+          "prune": "Poista käyttämättömät",
+          "image": {
+            "title": "Kuvat",
+            "count": "{{count}} kuvaa",
+            "add": "Lataa kuva",
+            "save": "Lataa",
+            "ref": "Kuva",
+            "refHint": "Esimerkiksi nginx:latest tai ghcr.io/owner/app:1.2. Suuren kuvan lataaminen voi kestää hetken.",
+            "empty": "Tällä palvelimella ei ole kuvia",
+            "confirmRemove": "Poistetaanko kuva {{name}}?",
+            "confirmPrune": "Poistetaanko kaikki kuvat, joita mikään kontti ei käytä? Tämä voi vapauttaa paljon tilaa, ja kuvat on ladattava uudelleen myöhemmin."
+          },
+          "volume": {
+            "title": "Volyymit",
+            "count": "{{count}} tilavaraa",
+            "add": "Uusi tilavara",
+            "save": "Luo",
+            "empty": "Tällä palvelimella ei ole tilavaroja",
+            "confirmRemove": "Haluatko poistaa tilavaraston {{name}}? Sen tiedot poistetaan.",
+            "confirmPrune": "Haluatko poistaa kaikki tilavarastot, joita mikään kontti ei käytä? Niiden tiedot poistetaan."
+          },
+          "network": {
+            "title": "Verkot",
+            "count": "{{count}} verkkoa",
+            "add": "Uusi verkko",
+            "save": "Luo",
+            "subnet": "Aliverkko (valinnainen)",
+            "empty": "Tällä isäntäpalvelimella ei ole verkkoja",
+            "confirmRemove": "Haluatko poistaa verkon {{name}}?",
+            "confirmPrune": "Haluatko poistaa kaikki verkot, joita mikään kontti ei käytä?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Leikepöydän lukeminen epäonnistui. Varmista, että leikepöydän käyttöoikeudet on myönnetty.",
+        "clipboardWriteFailed": "Kopiointi leikepöydälle epäonnistui. Varmista, että sivu palvellessaan HTTPS:n tai localhostin kautta."
+      },
+      "permissions": {
+        "use": {
+          "title": "Käytä Dockeria",
+          "description": "Avaa Docker-hallinta ja konttien konsolit isännillä, joilla Docker on käytössä."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Ota Docker käyttöön",
+            "description": "Hallinnoi kontteja tässä isäntäpalvelimessa."
+          },
+          "containerRuntime": {
+            "label": "Konttiajonaikaympäristö",
+            "description": "Valitse komentorivityökalu, jota käytetään konttien hallintaan tässä isäntäpalvelimessa",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI-polku",
+            "description": "Kokonaispolku docker- tai podman-ohjelmaan, jos se ei ole PATH:ssa, kuten /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker QNAPissa. Jätä tyhjäksi käyttääksesi yllä olevaa ajonaikaa."
+          },
+          "dockerSudo": {
+            "label": "Suorita Docker",
+            "description": "Miten Docker-komennot suoritetaan tässä isäntäpalvelimessa. Sudo salasanalla käyttää tässä isäntäpalvelimessa tallennettua Sudo-salasanaa.",
+            "none": "Suoraan",
+            "password": "Sudolla ja tallennetulla Sudo-salasanalla",
+            "passwordless": "Salasanattomalla sudolla"
+          },
+          "alertProblems": {
+            "label": "Ilmoita konttien ongelmista",
+            "description": "Lähetä ilmoitus, kun kontti muuttuu epäkuntoiseksi, käynnistyy uudelleen jatkuvasti tai päättyy virheeseen."
+          },
+          "enableStacks": {
+            "label": "Stack-hallinta",
+            "description": "Hallitse compose-stackeja tässä isäntäpalvelimessa. Ylläpitäjän on myös sallittava se."
+          },
+          "stacksRoot": {
+            "label": "Stack-kansio",
+            "description": "Isäntäpalvelimen kansio, jossa jokaisella stackilla on oma kansionsa ja compose-tiedostonsa."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Stack-hallinta",
+            "description": "Salli isäntäpalvelimien käyttää compose-stack-hallintaa. Kun tämä on pois päältä, se on piilotettu ja estetty kaikilta."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Etäpalvelin vaaditaan. Yhdistä etäpalvelin Asetukset-kohtaan käyttääksesi tätä yhteydentyyppiä."
+      },
+      "hosts": {
+        "docsLink": "Näytä dokumentaatio",
+        "hostNotFound": "Isäntäpalvelinta ei löydy",
+        "loadingHost": "Ladataan isäntäpalvelinta..."
+      },
+      "common": {
+        "remove": "Poista",
+        "cancel": "Peruuta",
+        "save": "Tallenna"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Hallinnoi Docker- ja Podman-kontteja isäntälaitteillasi SSH:n kautta, mukaan lukien lokit, tilastot ja konsoli."
+      },
+      "tile": {
+        "title": "Kontit",
+        "empty": "Dockeria ei ole tavoitettavissa tässä isäntälaitteessa.",
+        "running": "Käynnissä",
+        "stopped": "Pysäytetty",
+        "unhealthy": "Epäkuntoinen"
+      },
+      "card": {
+        "title": "Docker-isäntä",
+        "loading": "Ladataan...",
+        "refresh": "Tarkista uudelleen",
+        "empty": "Yhdenkään isännän Docker ei ole käytössä.",
+        "summary": "{{running}}/{{total}} konttia käynnissä",
+        "counts": "{{running}} käynnissä | {{stopped}} pysäytetty",
+        "unhealthy_one": "{{count}} epäkuntoinen",
+        "unhealthy_other": "{{count}} epäkuntoista"
+      },
+      "operations": {
+        "list": {
+          "title": "Listaa kontit"
+        },
+        "summary": {
+          "title": "Konttien yhteenveto"
+        },
+        "start": {
+          "title": "Käynnistä kontti"
+        },
+        "stop": {
+          "title": "Pysäytä kontti"
+        },
+        "restart": {
+          "title": "Käynnistä kontti uudelleen"
+        },
+        "pause": {
+          "title": "Keskeytä kontti"
+        },
+        "unpause": {
+          "title": "Jatka konttia"
+        },
+        "remove": {
+          "title": "Poista kontti",
+          "force": "Pakota käynnissä olevan kontin poisto"
+        },
+        "container": {
+          "title": "Kontit",
+          "image": "Kuva",
+          "status": "Tila",
+          "ports": "Portit"
+        },
+        "unhealthy": {
+          "title": "Epäkuntoiset kontit"
+        },
+        "pullImage": {
+          "title": "Lataa kuva"
+        },
+        "image": {
+          "ref": "Kuva"
+        },
+        "removeImage": {
+          "title": "Poista kuva"
+        },
+        "pruneImages": {
+          "title": "Poista käyttämättömät kuvat",
+          "all": "Poista myös tagilliset kuvat, joita mikään kontti ei käytä"
+        },
+        "createVolume": {
+          "title": "Luo tilavaraus",
+          "name": "Väliaineen nimi"
+        },
+        "removeVolume": {
+          "title": "Poista väliaine",
+          "name": "Väliaineen nimi"
+        },
+        "pruneVolumes": {
+          "title": "Poista käyttämättömät väliaineet"
+        },
+        "createNetwork": {
+          "title": "Luo verkko",
+          "name": "Verkon nimi",
+          "driver": "Ajuri",
+          "subnet": "Aliverkko",
+          "drivers": {
+            "bridge": "Silta",
+            "overlay": "Ylikerros",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Poista verkko",
+          "name": "Verkon nimi"
+        },
+        "pruneNetworks": {
+          "title": "Poista käyttämättömät verkot"
+        }
+      },
+      "tree": {
+        "containers": "Kontit"
+      }
     }
   }
 }

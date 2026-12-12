@@ -4312,6 +4312,462 @@
         "loading": "लोड हो रहा है...",
         "empty": "कोई खुला रिमोट सत्र नहीं"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "इस होस्ट के लिए Docker सक्षम नहीं है",
+        "validating": "Docker सत्यापित किया जा रहा है...",
+        "connecting": "कनेक्ट हो रहा है...",
+        "error": "त्रुटि",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Docker से कनेक्ट करने में विफल",
+        "containerStarted": "कंटेनर {{name}} शुरू हो गया",
+        "failedToStartContainer": "कंटेनर {{name}} शुरू करने में विफल: {{error}}",
+        "containerStopped": "कंटेनर {{name}} रुक गया",
+        "failedToStopContainer": "कंटेनर {{name}} रोकने में विफल: {{error}}",
+        "containerRestarted": "कंटेनर {{name}} पुनः आरंभ हो गया",
+        "failedToRestartContainer": "कंटेनर {{name}} पुनः आरंभ करने में विफल: {{error}}",
+        "containerPaused": "कंटेनर {{name}} विराम पर है",
+        "containerUnpaused": "कंटेनर {{name}} का विराम समाप्त हो गया",
+        "failedToTogglePauseContainer": "कंटेनर {{name}} के लिए विराम स्थिति टॉगल करने में विफल: {{error}}",
+        "containerRemoved": "कंटेनर {{name}} हटा दिया गया",
+        "failedToRemoveContainer": "कंटेनर {{name}} हटाने में विफल: {{error}}",
+        "image": "इमेज",
+        "ports": "पोर्ट्स",
+        "noPorts": "कोई पोर्ट नहीं",
+        "start": "शुरू करें",
+        "stop": "रोकें",
+        "pause": "विराम",
+        "resume": "जारी रखें",
+        "restart": "पुनः आरंभ करें",
+        "remove": "हटाएं",
+        "status": "स्थिति",
+        "actions": "कार्रवाई",
+        "confirmRemoveContainer": "क्या आप वाकई कंटेनर '{{name}}' को हटाना चाहते हैं? इस कार्रवाई को पूर्ववत नहीं किया जा सकता।",
+        "runningContainerWarning": "चेतावनी: यह कंटेनर वर्तमान में चल रहा है। इसे हटाने से पहले कंटेनर रोका जाएगा।",
+        "loadingContainers": "कंटेनर लोड हो रहे हैं...",
+        "manager": "Docker मैनेजर",
+        "autoRefresh": "स्वचालित रिफ्रेश",
+        "timestamps": "टाइमस्टैम्प",
+        "lines": "पंक्तियाँ",
+        "filterLogs": "लॉग फ़िल्टर करें...",
+        "refresh": "रिफ्रेश",
+        "download": "डाउनलोड",
+        "clear": "साफ़ करें",
+        "logsDownloaded": "लॉग सफलतापूर्वक डाउनलोड हो गए",
+        "copyLogs": "लॉग कॉपी करें",
+        "logsCopied_one": "{{count}} पंक्ति कॉपी की गई",
+        "logsCopied_other": "{{count}} पंक्तियाँ कॉपी की गईं",
+        "failedToCopyLogs": "लॉग कॉपी करने में विफल",
+        "last50": "पिछले 50",
+        "last100": "पिछले 100",
+        "last500": "पिछले 500",
+        "last1000": "पिछले 1000",
+        "allLogs": "सभी लॉग",
+        "noLogsMatching": "\"{{query}}\" से मेल खाने वाले कोई लॉग नहीं",
+        "noLogsAvailable": "कोई लॉग उपलब्ध नहीं",
+        "noContainersFound": "कोई कंटेनर नहीं मिला",
+        "noContainersFoundHint": "इस होस्ट पर कोई Docker कंटेनर उपलब्ध नहीं है",
+        "searchPlaceholder": "कंटेनर खोजें...",
+        "allStatuses": "सभी स्थितियाँ",
+        "stateRunning": "चल रहा है",
+        "statePaused": "विराम पर",
+        "stateExited": "बंद हो गया",
+        "stateRestarting": "पुनः आरंभ हो रहा है",
+        "noContainersMatchFilters": "आपके फ़िल्टर से मेल खाने वाला कोई कंटेनर नहीं",
+        "noContainersMatchFiltersHint": "अपनी खोज या फ़िल्टर मानदंड समायोजित करने का प्रयास करें",
+        "failedToFetchStats": "कंटेनर सांख्यिकी प्राप्त करने में विफल",
+        "containerNotRunning": "कंटेनर चल नहीं रहा है",
+        "startContainerToViewStats": "सांख्यिकी देखने के लिए कंटेनर शुरू करें",
+        "loadingStats": "सांख्यिकी लोड हो रही है...",
+        "errorLoadingStats": "सांख्यिकी लोड करने में त्रुटि",
+        "noStatsAvailable": "कोई सांख्यिकी उपलब्ध नहीं है",
+        "cpuUsage": "CPU उपयोग",
+        "current": "वर्तमान",
+        "memoryUsage": "मेमोरी उपयोग",
+        "networkIo": "नेटवर्क I/O",
+        "input": "इनपुट",
+        "output": "आउटपुट",
+        "blockIo": "ब्लॉक I/O",
+        "read": "पढ़ें",
+        "write": "लिखें",
+        "pids": "PIDs",
+        "containerInformation": "कंटेनर जानकारी",
+        "name": "नाम",
+        "id": "ID",
+        "state": "स्थिति",
+        "containerMustBeRunning": "कंसोल तक पहुंचने के लिए कंटेनर चल रहा होना चाहिए",
+        "verificationCodePrompt": "सत्यापन कोड दर्ज करें",
+        "totpVerificationFailed": "TOTP सत्यापन विफल रहा। कृपया पुनः प्रयास करें।",
+        "incorrectPassphrase": "गलत पासफ्रेज़। कृपया पुनः प्रयास करें।",
+        "browserSignInFailed": "साइन-इन विफल रहा। कृपया पुनः प्रयास करें।",
+        "connectedTo": "{{containerName}} से जुड़ा हुआ",
+        "disconnected": "डिस्कनेक्ट किया गया",
+        "consoleError": "कंसोल त्रुटि",
+        "errorMessage": "त्रुटि: {{message}}",
+        "failedToConnect": "कंटेनर से कनेक्ट करने में विफल",
+        "console": "कंसोल",
+        "selectShell": "शेल चुनें",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "कनेक्ट करें",
+        "disconnect": "डिस्कनेक्ट करें",
+        "notConnected": "कनेक्ट नहीं किया गया",
+        "copyConsole": "कंसोल आउटपुट कॉपी करें",
+        "consoleCopied": "कंसोल आउटपुट कॉपी किया गया",
+        "clickToConnect": "शेल सत्र शुरू करने के लिए कनेक्ट करें पर क्लिक करें",
+        "connectingTo": "{{containerName}} से कनेक्ट हो रहा है...",
+        "containerNotFound": "कंटेनर नहीं मिला",
+        "backToList": "सूची पर वापस जाएं",
+        "logs": "लॉग",
+        "stats": "सांख्यिकी",
+        "consoleTab": "कंसोल",
+        "startContainerToAccess": "कंसोल तक पहुंचने के लिए कंटेनर शुरू करें",
+        "noHostSelected": "कोई होस्ट चयनित नहीं है",
+        "failedToFetchLogs": "लॉग प्राप्त करने में विफल: {{error}}",
+        "failedToDownloadLogs": "लॉग डाउनलोड करने में विफल: {{error}}",
+        "notEnabledHint": "इस होस्ट के कंटेनरों को प्रबंधित करने के लिए सेटिंग्स में Docker चालू करें।",
+        "shellChanged": "शेल \"{{requested}}\" उपलब्ध नहीं है। इसके बजाय \"{{shell}}\" का उपयोग किया जा रहा है।",
+        "failedToConnectWithError": "कनेक्ट करने में विफल: {{error}}",
+        "errorCode": "त्रुटि कोड: {{code}}",
+        "stacks": {
+          "title": "स्टैक्स",
+          "current": "कंटेनर",
+          "manage": "स्टैक्स",
+          "new": "नया स्टैक",
+          "create": "स्टैक बनाएं",
+          "search": "स्टैक्स खोजें...",
+          "loading": "स्टैक्स लोड हो रहे हैं...",
+          "empty": "अभी तक कोई स्टैक नहीं। इस होस्ट पर स्टैक्स {{root}} में रहते हैं, प्रत्येक का अपना फ़ोल्डर।",
+          "noMatches": "कोई स्टैक मेल नहीं खाता।",
+          "external": "स्टैक्स फ़ोल्डर के बाहर",
+          "servicesRunning": "{{total}} में से {{running}} चल रहे हैं",
+          "listFailed": "स्टैक्स लोड नहीं हो सके",
+          "loadFailed": "स्टैक लोड नहीं हो सका",
+          "notFound": "यह स्टैक अब मौजूद नहीं है।",
+          "state": {
+            "running": "चल रहा है",
+            "partial": "आंशिक",
+            "stopped": "रोका गया",
+            "paused": "विराम",
+            "not-deployed": "डिप्लॉय नहीं किया गया"
+          },
+          "name": "नाम",
+          "nameHint": "{{root}} में बनाया गया। छोटे अक्षरों, अंकों, - और _ का उपयोग करें।",
+          "nameInvalid": "केवल छोटे अक्षरों, अंकों, - और _ का उपयोग करें।",
+          "envOptional": "पर्यावरण फ़ाइल (वैकल्पिक)",
+          "created": "स्टैक {{name}} बनाया गया",
+          "createFailed": "स्टैक नहीं बनाया जा सका",
+          "overview": "अवलोकन",
+          "compose": "कंपोज़",
+          "env": "पर्यावरण",
+          "deploy": "डिप्लॉय",
+          "redeploy": "पुल और डिप्लॉय",
+          "pull": "पुल",
+          "down": "बंद करें",
+          "destroy": "नष्ट करें",
+          "deleteFiles": "फ़ाइलें हटाएं",
+          "keepFiles": "फ़ाइलें रखें",
+          "confirm": {
+            "down": "{{name}} के कंटेनरों को रोकें और हटाएं? वॉल्यूम बरकरार रहेंगे।",
+            "destroy": "{{name}} को नष्ट करें? इससे इसके कंटेनर, नेटवर्क और वॉल्यूम हट जाएंगे।",
+            "deleteFiles": "{{name}} का स्टैक फ़ोल्डर होस्ट से भी हटाएं?"
+          },
+          "done": {
+            "deploy": "{{name}} डिप्लॉय किया गया",
+            "redeploy": "{{name}} अपडेट किया गया",
+            "pull": "{{name}} के लिए इमेज पुल किए गए",
+            "start": "शुरू किया गया",
+            "stop": "रोका गया",
+            "restart": "पुनः आरंभ किया गया",
+            "pause": "विराम",
+            "unpause": "पुनः शुरू किया गया",
+            "down": "{{name}} बंद किया गया",
+            "destroy": "{{name}} नष्ट किया गया"
+          },
+          "actionFailed": "कार्रवाई विफल रही",
+          "saved": "सहेजा गया",
+          "saveFailed": "सहेजा नहीं जा सका",
+          "saveDeploy": "सहेजें और डिप्लॉय करें",
+          "validate": "जांचें",
+          "validateFailed": "फ़ाइल की जांच नहीं की जा सकी",
+          "valid": "कंपोज़ फ़ाइल वैध है।",
+          "invalid": "कंपोज़ फ़ाइल वैध नहीं है।",
+          "unsaved": "न सहेजे गए परिवर्तन",
+          "noServices": "इस स्टैक में कोई सेवा नहीं है।",
+          "notCreated": "नहीं बनाया गया",
+          "noRunning": "कोई सेवा चल नहीं रही है।",
+          "service": "सेवा",
+          "allServices": "सभी सेवाएं",
+          "follow": "फॉलो करें",
+          "noLogs": "अभी तक कोई लॉग नहीं।",
+          "logsFailed": "लॉग लोड नहीं हो सके",
+          "envTable": "टेबल",
+          "envRaw": "कच्चा",
+          "addVariable": "वेरिएबल जोड़ें",
+          "noVariables": "अभी तक कोई वेरिएबल नहीं।",
+          "variableName": "नाम",
+          "variableValue": "मान",
+          "reveal": "मान दिखाएं या छुपाएं",
+          "events": "घटनाएं",
+          "eventsHint": "इस स्टैक खुले रहते हुए आप द्वारा चलाई गई क्रियाएं और सेवाओं में परिवर्तन।",
+          "noEvents": "अभी तक कुछ नहीं। क्रियाएं और सेवा परिवर्तन यहाँ दिखाई देंगे।",
+          "clearEvents": "साफ़ करें",
+          "showOutput": "आउटपुट दिखाएं",
+          "eventState": "{{service}}: {{from}} से {{to}}",
+          "eventRemoved": "{{service}} को हटा दिया गया",
+          "eventFailed": "विफल: {{action}}",
+          "event": {
+            "deploy": "{{service}} तैनात किया गया",
+            "redeploy": "{{service}} खींचा और तैनात किया गया",
+            "pull": "{{service}} के लिए इमेज खींची गईं",
+            "start": "{{service}} शुरू किया गया",
+            "stop": "{{service}} रोका गया",
+            "restart": "{{service}} पुनः आरंभ किया गया",
+            "pause": "{{service}} विराम दिया गया",
+            "unpause": "{{service}} फिर से शुरू किया गया",
+            "down": "{{name}} को बंद किया गया",
+            "destroy": "{{name}} को नष्ट किया गया"
+          }
+        },
+        "updates": {
+          "badge": "अपडेट",
+          "update": "कंटेनर अपडेट करें",
+          "check": "अपडेट की जाँच करें",
+          "available": "{{count}} अपडेट उपलब्ध हैं। फिर से जाँचें",
+          "found": "{{count}} इमेज में अपडेट उपलब्ध हैं",
+          "none": "सभी इमेज अपडेटेड हैं",
+          "checkFailed": "अपडेट की जाँच नहीं हो सकी",
+          "updated": "{{name}} अपडेट किया गया",
+          "pulled": "{{name}} के लिए इमेज खींची गई। इसे उपयोग करने के लिए कंटेनर पुनः बनाएं।",
+          "failed": "{{name}} को अपडेट नहीं किया जा सका: {{error}}"
+        },
+        "resources": {
+          "search": "खोजें...",
+          "loading": "लोड हो रहा है...",
+          "listFailed": "सूची लोड नहीं हो सकी",
+          "actionFailed": "कार्रवाई विफल रही",
+          "inspectFailed": "विवरण लोड नहीं हो सके",
+          "noMatches": "कोई मेल नहीं मिला",
+          "untagged": "अनटैग्ड",
+          "repository": "रिपॉजिटरी",
+          "tag": "टैग",
+          "id": "आईडी",
+          "size": "आकार",
+          "created": "बनाया गया",
+          "driver": "ड्राइवर",
+          "mountpoint": "माउंटपॉइंट",
+          "usage": "उपयोग",
+          "inUse": "उपयोग में",
+          "unused": "अप्रयुक्त",
+          "all": "सभी",
+          "inspect": "विवरण",
+          "prune": "अप्रयुक्त हटाएं",
+          "image": {
+            "title": "इमेज",
+            "count": "{{count}} इमेज",
+            "add": "इमेज पुल करें",
+            "save": "पुल",
+            "ref": "इमेज",
+            "refHint": "जैसे nginx:latest या ghcr.io/owner/app:1.2. बड़ी इमेज को पुल करने में समय लग सकता है।",
+            "empty": "इस होस्ट पर कोई इमेज नहीं है",
+            "confirmRemove": "क्या इमेज {{name}} हटानी है?",
+            "confirmPrune": "क्या उन सभी इमेज को हटाना है जिनका कोई कंटेनर उपयोग नहीं कर रहा? इससे बहुत जगह मुक्त हो सकती है, और बाद में इमेज को फिर से पुल करना होगा।"
+          },
+          "volume": {
+            "title": "वॉल्यूम",
+            "count": "{{count}} वॉल्यूम",
+            "add": "नया वॉल्यूम",
+            "save": "बनाएं",
+            "empty": "इस होस्ट पर कोई वॉल्यूम नहीं है",
+            "confirmRemove": "क्या वॉल्यूम {{name}} हटाना है? इसका डेटा हटा दिया जाएगा।",
+            "confirmPrune": "क्या उन सभी वॉल्यूम को हटाना है जिनका कोई कंटेनर उपयोग नहीं कर रहा? उनका डेटा हटा दिया जाएगा।"
+          },
+          "network": {
+            "title": "नेटवर्क",
+            "count": "{{count}} नेटवर्क",
+            "add": "नया नेटवर्क",
+            "save": "बनाएं",
+            "subnet": "सबनेट (वैकल्पिक)",
+            "empty": "इस होस्ट पर कोई नेटवर्क नहीं है",
+            "confirmRemove": "क्या नेटवर्क {{name}} हटाना है?",
+            "confirmPrune": "क्या उन सभी नेटवर्क को हटाना है जिनका कोई कंटेनर उपयोग नहीं कर रहा?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "क्लिपबोर्ड से पढ़ने में विफल। सुनिश्चित करें कि क्लिपबोर्ड अनुमतियां प्रदान की गई हैं।",
+        "clipboardWriteFailed": "क्लिपबोर्ड पर कॉपी करने में विफल। सुनिश्चित करें कि पेज HTTPS या localhost के माध्यम से सर्व किया जा रहा है।"
+      },
+      "permissions": {
+        "use": {
+          "title": "Docker का उपयोग करें",
+          "description": "Docker सक्षम होस्ट पर Docker मैनेजर और कंटेनर कंसोल खोलें।"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Docker सक्षम करें",
+            "description": "इस होस्ट पर कंटेनर प्रबंधित करें।"
+          },
+          "containerRuntime": {
+            "label": "कंटेनर रनटाइम",
+            "description": "इस होस्ट पर कंटेनर प्रबंधन के लिए उपयोग किए जाने वाले CLI का चयन करें",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI पथ",
+            "description": "Docker या podman प्रोग्राम का पूर्ण पथ, उन होस्ट के लिए जहाँ यह PATH पर नहीं है, जैसे QNAP पर /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker। ऊपर दिए गए रनटाइम का उपयोग करने के लिए खाली छोड़ दें।"
+          },
+          "dockerSudo": {
+            "label": "Docker चलाएं",
+            "description": "इस होस्ट पर Docker कमांड कैसे चलते हैं। पासवर्ड के साथ Sudo इस होस्ट के लिए सहेजे गए Sudo Password का उपयोग करता है।",
+            "none": "सीधे",
+            "password": "Sudo और सहेजे गए Sudo Password के साथ",
+            "passwordless": "पासवर्ड रहित sudo के साथ"
+          },
+          "alertProblems": {
+            "label": "कंटेनर समस्याओं पर अलर्ट",
+            "description": "जब कोई कंटेनर अस्वस्थ हो जाए, लगातार रीस्टार्ट करता रहे या किसी त्रुटि के साथ बाहर निकल जाए, तो एक अलर्ट भेजें।"
+          },
+          "enableStacks": {
+            "label": "स्टैक प्रबंधन",
+            "description": "इस होस्ट पर कंपोज़ स्टैक प्रबंधित करें। एक प्रशासक को भी इसे अनुमति देनी होगी।"
+          },
+          "stacksRoot": {
+            "label": "स्टैक फ़ोल्डर",
+            "description": "होस्ट पर वह फ़ोल्डर जहाँ प्रत्येक स्टैक का अपना फ़ोल्डर कंपोज़ फ़ाइल के साथ होता है।"
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "स्टैक प्रबंधन",
+            "description": "होस्ट्स को कंपोज़ स्टैक प्रबंधन का उपयोग करने दें। जब यह बंद है, तो यह सभी के लिए छिपा और ब्लॉक किया जाता है।"
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "रिमोट सर्वर आवश्यक है। इस कनेक्शन प्रकार का उपयोग करने के लिए सेटिंग्स में एक रिमोट सर्वर कनेक्ट करें।"
+      },
+      "hosts": {
+        "docsLink": "डॉक देखें",
+        "hostNotFound": "होस्ट नहीं मिला",
+        "loadingHost": "होस्ट लोड हो रहा है..."
+      },
+      "common": {
+        "remove": "हटाएं",
+        "cancel": "रद्द करें",
+        "save": "सहेजें"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "SSH के माध्यम से अपने होस्ट पर Docker और Podman कंटेनरों को प्रबंधित करें, जिसमें लॉग, सांख्यिकी और कंसोल शामिल हैं।"
+      },
+      "tile": {
+        "title": "कंटेनर",
+        "empty": "इस होस्ट पर Docker की पहुंच नहीं है।",
+        "running": "चल रहा है",
+        "stopped": "रोका गया",
+        "unhealthy": "अस्वस्थ"
+      },
+      "card": {
+        "title": "Docker होस्ट",
+        "loading": "लोड हो रहा है...",
+        "refresh": "फिर से जांचें",
+        "empty": "कोई भी होस्ट Docker चालू नहीं कर रहा है।",
+        "summary": "{{total}} में से {{running}} कंटेनर चल रहे हैं",
+        "counts": "{{running}} चल रहे | {{stopped}} बंद",
+        "unhealthy_one": "{{count}} अस्वस्थ",
+        "unhealthy_other": "{{count}} अस्वस्थ"
+      },
+      "operations": {
+        "list": {
+          "title": "कंटेनर सूची"
+        },
+        "summary": {
+          "title": "कंटेनर सारांश"
+        },
+        "start": {
+          "title": "कंटेनर शुरू करें"
+        },
+        "stop": {
+          "title": "कंटेनर रोकें"
+        },
+        "restart": {
+          "title": "कंटेनर रीस्टार्ट करें"
+        },
+        "pause": {
+          "title": "कंटेनर पॉज करें"
+        },
+        "unpause": {
+          "title": "कंटेनर फिर से शुरू करें"
+        },
+        "remove": {
+          "title": "कंटेनर हटाएं",
+          "force": "चल रहे कंटेनर को जबरन हटाएं"
+        },
+        "container": {
+          "title": "कंटेनर",
+          "image": "इमेज",
+          "status": "स्थिति",
+          "ports": "पोर्ट"
+        },
+        "unhealthy": {
+          "title": "अस्वस्थ कंटेनर"
+        },
+        "pullImage": {
+          "title": "इमेज पुल करें"
+        },
+        "image": {
+          "ref": "इमेज"
+        },
+        "removeImage": {
+          "title": "इमेज हटाएं"
+        },
+        "pruneImages": {
+          "title": "अप्रयुक्त इमेज हटाएं",
+          "all": "उन टैग्ड इमेज को भी हटाएं जिनका कोई कंटेनर उपयोग नहीं कर रहा"
+        },
+        "createVolume": {
+          "title": "वॉल्यूम बनाएं",
+          "name": "वॉल्यूम का नाम"
+        },
+        "removeVolume": {
+          "title": "वॉल्यूम हटाएं",
+          "name": "वॉल्यूम का नाम"
+        },
+        "pruneVolumes": {
+          "title": "अप्रयुक्त वॉल्यूम हटाएं"
+        },
+        "createNetwork": {
+          "title": "नेटवर्क बनाएं",
+          "name": "नेटवर्क का नाम",
+          "driver": "ड्राइवर",
+          "subnet": "सबनेट",
+          "drivers": {
+            "bridge": "ब्रिज",
+            "overlay": "ओवरले",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "नेटवर्क हटाएं",
+          "name": "नेटवर्क का नाम"
+        },
+        "pruneNetworks": {
+          "title": "अप्रयुक्त नेटवर्क हटाएं"
+        }
+      },
+      "tree": {
+        "containers": "कंटेनर"
+      }
     }
   }
 }

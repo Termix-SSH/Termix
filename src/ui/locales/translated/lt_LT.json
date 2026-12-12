@@ -4522,6 +4522,466 @@
         "loading": "Įkeliama...",
         "empty": "Nėra atidarytų nuotolinių sesijų"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Šiam hostui Docker nėra įjungtas",
+        "validating": "Tikrinamas Docker...",
+        "connecting": "Jungiama...",
+        "error": "Klaida",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Nepavyko prisijungti prie Docker",
+        "containerStarted": "Konteineris „{{name}}“ paleistas",
+        "failedToStartContainer": "Nepavyko paleisti konteinerio „{{name}}“: {{error}}",
+        "containerStopped": "Konteineris „{{name}}“ sustabdytas",
+        "failedToStopContainer": "Nepavyko sustabdyti konteinerio „{{name}}“: {{error}}",
+        "containerRestarted": "Konteineris „{{name}}“ perkrautas",
+        "failedToRestartContainer": "Nepavyko perkrauti konteinerio „{{name}}“: {{error}}",
+        "containerPaused": "Konteineris „{{name}}“ pristabdytas",
+        "containerUnpaused": "Konteinerio „{{name}}“ pristabdymas pašalintas",
+        "failedToTogglePauseContainer": "Nepavyko pakeisti konteinerio „{{name}}“ pristabdymo būsenos: {{error}}",
+        "containerRemoved": "Konteineris „{{name}}“ pašalintas",
+        "failedToRemoveContainer": "Nepavyko pašalinti konteinerio „{{name}}“: {{error}}",
+        "image": "Atvaizdas",
+        "ports": "Prievadai",
+        "noPorts": "Prievadų nėra",
+        "start": "Paleisti",
+        "stop": "Sustabdyti",
+        "pause": "Pristabdyti",
+        "resume": "Tęsti",
+        "restart": "Perkrauti",
+        "remove": "Pašalinti",
+        "status": "Būsena",
+        "actions": "Veiksmai",
+        "confirmRemoveContainer": "Ar tikrai norite pašalinti konteinerį „{{name}}“? Šio veiksmo negalima atšaukti.",
+        "runningContainerWarning": "Įspėjimas: Šis konteineris šiuo metu veikia. Jį pašalinus, konteineris bus pirmiausia sustabdytas.",
+        "loadingContainers": "Kraunami konteineriai...",
+        "manager": "Docker valdymas",
+        "autoRefresh": "Automatinis atnaujinimas",
+        "timestamps": "Laiko žymos",
+        "lines": "eilių",
+        "filterLogs": "Filtruoti žurnalus...",
+        "refresh": "Atnaujinti",
+        "download": "Atsisiųsti",
+        "clear": "Išvalyti",
+        "logsDownloaded": "Žurnalai sėkmingai atsisiųsti",
+        "copyLogs": "Kopijuoti žurnalus",
+        "logsCopied_one": "Nukopijuota {{count}} eilutė",
+        "logsCopied_few": "Nukopijuota {{count}} eilutės",
+        "logsCopied_many": "Nukopijuota {{count}} eilučių",
+        "logsCopied_other": "Nukopijuota {{count}} eilučių",
+        "failedToCopyLogs": "Nepavyko nukopijuoti žurnalų",
+        "last50": "Paskutinės 50",
+        "last100": "Paskutinės 100",
+        "last500": "Paskutinės 500",
+        "last1000": "Paskutinės 1000",
+        "allLogs": "Visi žurnalai",
+        "noLogsMatching": "Žurnalų, atitinkančių „{{query}}“, nėra",
+        "noLogsAvailable": "Žurnalų nėra",
+        "noContainersFound": "Konteinerių nerasta",
+        "noContainersFoundHint": "Šiame hoste Docker konteinerių nėra",
+        "searchPlaceholder": "Ieškoti konteinerių...",
+        "allStatuses": "Visos būsenos",
+        "stateRunning": "Veikia",
+        "statePaused": "Pristabdytas",
+        "stateExited": "Išėjęs",
+        "stateRestarting": "Perkraunamas",
+        "noContainersMatchFilters": "Konteinerių, atitinkančių jūsų filtrus, nėra",
+        "noContainersMatchFiltersHint": "Pabandykite pakeisti paieškos ar filtravimo kriterijus",
+        "failedToFetchStats": "Nepavyko gauti konteinerio statistikos",
+        "containerNotRunning": "Konteineris neveikia",
+        "startContainerToViewStats": "Paleiskite konteinerį, kad matytumėte statistiką",
+        "loadingStats": "Įkeliamas statistika...",
+        "errorLoadingStats": "Klaida įkeliant statistiką",
+        "noStatsAvailable": "Statistikos nėra",
+        "cpuUsage": "CPU naudojimas",
+        "current": "Dabartinis",
+        "memoryUsage": "Atminties naudojimas",
+        "networkIo": "Tinklo I/O",
+        "input": "Įvestis",
+        "output": "Išvestis",
+        "blockIo": "Bloko I/O",
+        "read": "Skaitymas",
+        "write": "Rašymas",
+        "pids": "PID",
+        "containerInformation": "Konteinerio informacija",
+        "name": "Pavadinimas",
+        "id": "ID",
+        "state": "Būsena",
+        "containerMustBeRunning": "Konteineris turi veikti, kad būtų galima prisijungti prie konsolės",
+        "verificationCodePrompt": "Įveskite patvirtinimo kodą",
+        "totpVerificationFailed": "TOTP patvirtinimas nepavyko. Bandykite dar kartą.",
+        "incorrectPassphrase": "Neteisinga slaptažodžio frazė. Bandykite dar kartą.",
+        "browserSignInFailed": "Prisijungimas nepavyko. Bandykite dar kartą.",
+        "connectedTo": "Prisijungta prie {{containerName}}",
+        "disconnected": "Atsijungta",
+        "consoleError": "Konsolės klaida",
+        "errorMessage": "Klaida: {{message}}",
+        "failedToConnect": "Nepavyko prisijungti prie konteinerio",
+        "console": "Konsolė",
+        "selectShell": "Pasirinkite shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Prisijungti",
+        "disconnect": "Atsijungti",
+        "notConnected": "Neprisijungta",
+        "copyConsole": "Kopijuoti konsolės išvestį",
+        "consoleCopied": "Konsolės išvestis nukopijuota",
+        "clickToConnect": "Spustelėkite „Prisijungti“, kad pradėtumėte shell sesiją",
+        "connectingTo": "Prisijungiama prie {{containerName}}...",
+        "containerNotFound": "Konteineris nerastas",
+        "backToList": "Atgal į sąrašą",
+        "logs": "Žurnalai",
+        "stats": "Statistika",
+        "consoleTab": "Konsolė",
+        "startContainerToAccess": "Paleiskite konteinerį, kad galėtumėte prisijungti prie konsolės",
+        "noHostSelected": "Nepasirinktas hostas",
+        "failedToFetchLogs": "Nepavyko gauti žurnalų: {{error}}",
+        "failedToDownloadLogs": "Nepavyko atsisiųsti žurnalų: {{error}}",
+        "notEnabledHint": "Įjunkite Docker šio hosto nustatymuose, kad valdytumėte jo konteinerius.",
+        "shellChanged": "Shell „{{requested}}“ nepasiekiamas. Vietoj to naudojamas „{{shell}}“.",
+        "failedToConnectWithError": "Nepavyko prisijungti: {{error}}",
+        "errorCode": "Klaidos kodas: {{code}}",
+        "stacks": {
+          "title": "Stackai",
+          "current": "Konteineriai",
+          "manage": "Stackai",
+          "new": "Naujas stackas",
+          "create": "Sukurti stacką",
+          "search": "Ieškoti stackų...",
+          "loading": "Įkeliami stackai...",
+          "empty": "Dar nėra stackų. Stackai yra {{root}} šioje mašinoje, po vieną aplanką kiekvienam.",
+          "noMatches": "Nerasta atitinkančių stackų.",
+          "external": "Už stackų aplanko ribų",
+          "servicesRunning": "Veikia {{running}} iš {{total}}",
+          "listFailed": "Nepavyko įkelti stackų",
+          "loadFailed": "Nepavyko įkelti stacko",
+          "notFound": "Šio stacko nebėra.",
+          "state": {
+            "running": "Veikia",
+            "partial": "Dalinis",
+            "stopped": "Sustabdytas",
+            "paused": "Pristabdytas",
+            "not-deployed": "Neišdėstytas"
+          },
+          "name": "Pavadinimas",
+          "nameHint": "Sukurta {{root}}. Naudokite mažąsias raides, skaičius, - ir _.",
+          "nameInvalid": "Naudokite tik mažąsias raides, skaičius, - ir _.",
+          "envOptional": "Aplinkos failas (nebūtinas)",
+          "created": "Stackas {{name}} sukurtas",
+          "createFailed": "Nepavyko sukurti stacko",
+          "overview": "Apžvalga",
+          "compose": "Compose",
+          "env": "Aplinka",
+          "deploy": "Išdėstyti",
+          "redeploy": "Atsisiųsti ir išdėstyti",
+          "pull": "Atsisiųsti",
+          "down": "Sustabdyti",
+          "destroy": "Sunaikinti",
+          "deleteFiles": "Ištrinti failus",
+          "keepFiles": "Palikti failus",
+          "confirm": {
+            "down": "Sustabdyti ir pašalinti {{name}} konteinerius? Tomes bus išsaugoti.",
+            "destroy": "Sunaikinti {{name}}? Tai pašalins jo konteinerius, tinklus ir tomes.",
+            "deleteFiles": "Ar taip pat ištrinti {{name}} stacko aplanką iš mašinos?"
+          },
+          "done": {
+            "deploy": "{{name}} išdėstytas",
+            "redeploy": "{{name}} atnaujintas",
+            "pull": "{{name}} paveikslėliai atsisiųsti",
+            "start": "Paleista",
+            "stop": "Sustabdyta",
+            "restart": "Perkrauta",
+            "pause": "Pristabdyta",
+            "unpause": "Tęsiama",
+            "down": "{{name}} sustabdytas",
+            "destroy": "{{name}} sunaikintas"
+          },
+          "actionFailed": "Veiksmas nepavyko",
+          "saved": "Išsaugota",
+          "saveFailed": "Nepavyko išsaugoti",
+          "saveDeploy": "Išsaugoti ir išdėstyti",
+          "validate": "Patikrinti",
+          "validateFailed": "Nepavyko patikrinti failo",
+          "valid": "Compose failas yra galiojantis.",
+          "invalid": "Compose failas nėra galiojantis.",
+          "unsaved": "Neišsaugoti pakeitimai",
+          "noServices": "Šis stackas neturi paslaugų.",
+          "notCreated": "Nesukurta",
+          "noRunning": "Nė viena paslauga neveikia.",
+          "service": "Paslauga",
+          "allServices": "Visos paslaugos",
+          "follow": "Sekti",
+          "noLogs": "Dar nėra įrašų.",
+          "logsFailed": "Nepavyko įkelti įrašų",
+          "envTable": "Lentelė",
+          "envRaw": "Žaliavos",
+          "addVariable": "Pridėti kintamąjį",
+          "noVariables": "Dar nėra kintamųjų.",
+          "variableName": "PAVADINIMAS",
+          "variableValue": "reikšmė",
+          "reveal": "Rodyti arba slėpti reikšmę",
+          "events": "Įvykiai",
+          "eventsHint": "Veiksmai, kuriuos atliekate, ir paslaugų pokyčiai, kol šis stekas yra atidarytas.",
+          "noEvents": "Dar nieko. Veiksmai ir paslaugų pokyčiai bus rodomi čia.",
+          "clearEvents": "Išvalyti",
+          "showOutput": "Rodyti išvestį",
+          "eventState": "{{service}}: iš {{from}} į {{to}}",
+          "eventRemoved": "{{service}} buvo pašalinta",
+          "eventFailed": "Nepavyko: {{action}}",
+          "event": {
+            "deploy": "{{service}} išdėstyta",
+            "redeploy": "{{service}} atnaujinta ir išdėstyta",
+            "pull": "{{service}} paveikslėliai atnaujinti",
+            "start": "{{service}} paleista",
+            "stop": "{{service}} sustabdyta",
+            "restart": "{{service}} perkrauta",
+            "pause": "{{service}} pristabdyta",
+            "unpause": "{{service}} tęsiama",
+            "down": "{{name}} sustabdyta",
+            "destroy": "{{name}} sunaikinta"
+          }
+        },
+        "updates": {
+          "badge": "Atnaujinimas",
+          "update": "Atnaujinti konteinerį",
+          "check": "Patikrinti, ar yra atnaujinimų",
+          "available": "Yra {{count}} atnaujinimų. Patikrinti dar kartą",
+          "found": "{{count}} paveikslėlių turi atnaujinimų",
+          "none": "Visi paveikslėliai yra naujausi",
+          "checkFailed": "Nepavyko patikrinti atnaujinimų",
+          "updated": "{{name}} atnaujinta",
+          "pulled": "{{name}} paveikslėlis atnaujintas. Sukurkite konteinerį iš naujo, kad jį naudotumėte.",
+          "failed": "Nepavyko atnaujinti {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Ieškoti...",
+          "loading": "Įkeliamas...",
+          "listFailed": "Nepavyko įkelti sąrašo",
+          "actionFailed": "Veiksmas nepavyko",
+          "inspectFailed": "Nepavyko įkelti išsamių duomenų",
+          "noMatches": "Nieko nerasta",
+          "untagged": "Be žymos",
+          "repository": "Saugykla",
+          "tag": "Žyma",
+          "id": "ID",
+          "size": "Dydis",
+          "created": "Sukurta",
+          "driver": "Tvarkyklė",
+          "mountpoint": "Prijungimo taškas",
+          "usage": "Naudojimas",
+          "inUse": "Naudojama",
+          "unused": "Nenaudojama",
+          "all": "Visi",
+          "inspect": "Išsamūs duomenys",
+          "prune": "Pašalinti nenaudojamus",
+          "image": {
+            "title": "Atvaizdai",
+            "count": "{{count}} paveikslėliai",
+            "add": "Atsiųsti atvaizdą",
+            "save": "Atsiųsti",
+            "ref": "Atvaizdas",
+            "refHint": "Pvz., nginx:latest arba ghcr.io/owner/app:1.2. Didelio atvaizdo atsisiuntimas gali užtrukti.",
+            "empty": "Šiame serveryje nėra atvaizdų",
+            "confirmRemove": "Pašalinti atvaizdą {{name}}?",
+            "confirmPrune": "Pašalinti visus atvaizdus, kurių niekas konteineris nenaudoja? Taip galima laisvinti daug vietos, o atvaizdus vėliau reikės atsisiųsti iš naujo."
+          },
+          "volume": {
+            "title": "Tomes",
+            "count": "{{count}} tomai",
+            "add": "Naujas tomas",
+            "save": "Sukurti",
+            "empty": "Šiame serveryje nėra tomų",
+            "confirmRemove": "Pašalinti tomą {{name}}? Jo duomenys bus ištrinti.",
+            "confirmPrune": "Pašalinti visus tomus, kurių niekas konteineris nenaudoja? Jų duomenys bus ištrinti."
+          },
+          "network": {
+            "title": "Tinklai",
+            "count": "{{count}} tinklai",
+            "add": "Naujas tinklas",
+            "save": "Sukurti",
+            "subnet": "Potinklis (nebūtina)",
+            "empty": "Šiame serveryje nėra tinklų",
+            "confirmRemove": "Pašalinti tinklą {{name}}?",
+            "confirmPrune": "Pašalinti visus tinklus, kurių niekas konteineris nenaudoja?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Nepavyko nuskaityti iš iškarpinės. Įsitikinkite, kad suteiktos iškarpinės teisės.",
+        "clipboardWriteFailed": "Nepavyko nukopijuoti į iškarpinę. Įsitikinkite, kad puslapis pasiekiamas per HTTPS arba localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Naudoti Docker",
+          "description": "Atidaryti Docker valdymo priemonę ir konteinerių konsoles hostuose, kuriuose įjungtas Docker."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Įjungti Docker",
+            "description": "Valdyti konteinerius šiame serveryje."
+          },
+          "containerRuntime": {
+            "label": "Konteinerių vykdomoji aplinka",
+            "description": "Pasirinkite komandinę eilutę, naudojamą konteinerių valdymui šiame serveryje",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI kelias",
+            "description": "Pilnas kelias į „docker“ arba „podman“ programą, skirta hostams, kuriuose ji nėra PATH kelyje, pvz., /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker QNAP sistemoje. Palikite tuščią, kad būtų naudojama aukščiau nurodyta vykdomoji aplinka."
+          },
+          "dockerSudo": {
+            "label": "Vykdyti „Docker“",
+            "description": "Kaip šio hosto „Docker“ komandos vykdomos. „Sudo“ su slaptažodžiu naudoja šiam hostui išsaugotą „Sudo“ slaptažodį.",
+            "none": "Tiesiogiai",
+            "password": "Su „sudo“ ir išsaugotu „Sudo“ slaptažodžiu",
+            "passwordless": "Su slaptažodžio nereikalaujančiu „sudo“"
+          },
+          "alertProblems": {
+            "label": "Pranešti apie konteinerių problemas",
+            "description": "Siųsti pranešimą, kai konteinerio būklė tampa nestabili, jis nuolat paleidžiamas iš naujo arba baigia darbą su klaida."
+          },
+          "enableStacks": {
+            "label": "Stekų valdymas",
+            "description": "Valdyti compose stekus šiame serveryje. Administratorius taip pat turi tai leisti."
+          },
+          "stacksRoot": {
+            "label": "Stekų aplankas",
+            "description": "Aplankas serveryje, kuriame kiekvienas stekas turi savo aplanką su compose failu."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Stekų valdymas",
+            "description": "Leisti serveriams naudoti compose stekų valdymą. Kol tai išjungta, tai yra paslėpta ir užblokuota visiems."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Reikalingas nuotolinis serveris. Norėdami naudoti šį ryšio tipą, prisijunkite prie nuotolinio serverio nustatymuose."
+      },
+      "hosts": {
+        "docsLink": "Peržiūrėti dokumentaciją",
+        "hostNotFound": "Serveris nerastas",
+        "loadingHost": "Įkeliamas serveris..."
+      },
+      "common": {
+        "remove": "Pašalinti",
+        "cancel": "Atšaukti",
+        "save": "Išsaugoti"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Tvarkykite Docker ir Podman konteinerius savo hostuose per SSH, su žurnalais, statistika ir konsole."
+      },
+      "tile": {
+        "title": "Konteineriai",
+        "empty": "Šiame serveryje Docker nepasiekiamas.",
+        "running": "Veikia",
+        "stopped": "Sustabdytas",
+        "unhealthy": "Nestabilus"
+      },
+      "card": {
+        "title": "Docker serveriai",
+        "loading": "Įkeliama...",
+        "refresh": "Patikrinti iš naujo",
+        "empty": "Nėra serverių, kuriuose būtų įjungtas Docker.",
+        "summary": "Veikia {{running}} iš {{total}} konteinerių",
+        "counts": "{{running}} veikia | {{stopped}} sustabdyti",
+        "unhealthy_one": "{{count}} neveikia tinkamai",
+        "unhealthy_few": "{{count}} neveikia tinkamai",
+        "unhealthy_many": "{{count}} neveikia tinkamai",
+        "unhealthy_other": "{{count}} neveikia tinkamai"
+      },
+      "operations": {
+        "list": {
+          "title": "Rodyti konteinerius"
+        },
+        "summary": {
+          "title": "Konteinerio apžvalga"
+        },
+        "start": {
+          "title": "Paleisti konteinerį"
+        },
+        "stop": {
+          "title": "Sustabdyti konteinerį"
+        },
+        "restart": {
+          "title": "Paleisti konteinerį iš naujo"
+        },
+        "pause": {
+          "title": "Pristabdyti konteinerį"
+        },
+        "unpause": {
+          "title": "Tęsti konteinerio veikimą"
+        },
+        "remove": {
+          "title": "Pašalinti konteinerį",
+          "force": "Priverstinai pašalinti veikiančią konteinerį"
+        },
+        "container": {
+          "title": "Konteineriai",
+          "image": "Atvaizdas",
+          "status": "Būsena",
+          "ports": "Prievadai"
+        },
+        "unhealthy": {
+          "title": "Nestabilūs konteineriai"
+        },
+        "pullImage": {
+          "title": "Atsiųsti atvaizdą"
+        },
+        "image": {
+          "ref": "Atvaizdas"
+        },
+        "removeImage": {
+          "title": "Pašalinti atvaizdą"
+        },
+        "pruneImages": {
+          "title": "Pašalinti nenaudojamus atvaizdus",
+          "all": "Taip pat pašalinti pažymėtus atvaizdus, kurių niekas konteineris nenaudoja"
+        },
+        "createVolume": {
+          "title": "Sukurti tomą",
+          "name": "Tomo pavadinimas"
+        },
+        "removeVolume": {
+          "title": "Pašalinti tomą",
+          "name": "Tomo pavadinimas"
+        },
+        "pruneVolumes": {
+          "title": "Pašalinti nenaudojamus tomus"
+        },
+        "createNetwork": {
+          "title": "Sukurti tinklą",
+          "name": "Tinklo pavadinimas",
+          "driver": "Tvarkyklė",
+          "subnet": "Potinklis",
+          "drivers": {
+            "bridge": "Tiltas",
+            "overlay": "Dengimas",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Pašalinti tinklą",
+          "name": "Tinklo pavadinimas"
+        },
+        "pruneNetworks": {
+          "title": "Pašalinti nenaudojamus tinklus"
+        }
+      },
+      "tree": {
+        "containers": "Konteineriai"
+      }
     }
   }
 }

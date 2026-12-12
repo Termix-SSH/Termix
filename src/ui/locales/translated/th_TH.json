@@ -4207,6 +4207,460 @@
         "loading": "กำลังโหลด...",
         "empty": "ไม่มีเซสชันรีโมตที่เปิดอยู่"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker ไม่ได้เปิดใช้งานสำหรับโฮสต์นี้",
+        "validating": "กำลังตรวจสอบ Docker...",
+        "connecting": "กำลังเชื่อมต่อ...",
+        "error": "ข้อผิดพลาด",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "ไม่สามารถเชื่อมต่อกับ Docker ได้",
+        "containerStarted": "เริ่มต้นคอนเทนเนอร์ {{name}} แล้ว",
+        "failedToStartContainer": "ไม่สามารถเริ่มต้นคอนเทนเนอร์ {{name}} ได้: {{error}}",
+        "containerStopped": "หยุดคอนเทนเนอร์ {{name}} แล้ว",
+        "failedToStopContainer": "ไม่สามารถหยุดคอนเทนเนอร์ {{name}} ได้: {{error}}",
+        "containerRestarted": "รีสตาร์ทคอนเทนเนอร์ {{name}} แล้ว",
+        "failedToRestartContainer": "ไม่สามารถรีสตาร์ทคอนเทนเนอร์ {{name}} ได้: {{error}}",
+        "containerPaused": "หยุดชั่วคราวคอนเทนเนอร์ {{name}} แล้ว",
+        "containerUnpaused": "ยกเลิกการหยุดชั่วคราวคอนเทนเนอร์ {{name}} แล้ว",
+        "failedToTogglePauseContainer": "ไม่สามารถสลับสถานะการหยุดชั่วคราวของคอนเทนเนอร์ {{name}} ได้: {{error}}",
+        "containerRemoved": "ลบคอนเทนเนอร์ {{name}} แล้ว",
+        "failedToRemoveContainer": "ไม่สามารถลบคอนเทนเนอร์ {{name}} ได้: {{error}}",
+        "image": "อิมเมจ",
+        "ports": "พอร์ต",
+        "noPorts": "ไม่มีพอร์ต",
+        "start": "เริ่มต้น",
+        "stop": "หยุด",
+        "pause": "หยุดชั่วคราว",
+        "resume": "ดำเนินการต่อ",
+        "restart": "รีสตาร์ท",
+        "remove": "ลบ",
+        "status": "สถานะ",
+        "actions": "การดำเนินการ",
+        "confirmRemoveContainer": "คุณแน่ใจหรือไม่ว่าต้องการลบคอนเทนเนอร์ '{{name}}'? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+        "runningContainerWarning": "คำเตือน: คอนเทนเนอร์นี้กำลังทำงานอยู่ การลบจะหยุดคอนเทนเนอร์ก่อน",
+        "loadingContainers": "กำลังโหลดคอนเทนเนอร์...",
+        "manager": "ตัวจัดการ Docker",
+        "autoRefresh": "รีเฟรชอัตโนมัติ",
+        "timestamps": "ประทับเวลา",
+        "lines": "บรรทัด",
+        "filterLogs": "กรองบันทึก...",
+        "refresh": "รีเฟรช",
+        "download": "ดาวน์โหลด",
+        "clear": "ล้าง",
+        "logsDownloaded": "ดาวน์โหลดบันทึกสำเร็จแล้ว",
+        "copyLogs": "คัดลอกบันทึก",
+        "logsCopied_other": "คัดลอก {{count}} บรรทัด",
+        "failedToCopyLogs": "ไม่สามารถคัดลอกบันทึกได้",
+        "last50": "50 บรรทัดล่าสุด",
+        "last100": "100 บรรทัดล่าสุด",
+        "last500": "500 บรรทัดล่าสุด",
+        "last1000": "1000 บรรทัดล่าสุด",
+        "allLogs": "บันทึกทั้งหมด",
+        "noLogsMatching": "ไม่พบบันทึกที่ตรงกับ \"{{query}}\"",
+        "noLogsAvailable": "ไม่มีบันทึกให้แสดง",
+        "noContainersFound": "ไม่พบคอนเทนเนอร์",
+        "noContainersFoundHint": "ไม่มีคอนเทนเนอร์ Docker ให้ใช้งานบนโฮสต์นี้",
+        "searchPlaceholder": "ค้นหาคอนเทนเนอร์...",
+        "allStatuses": "สถานะทั้งหมด",
+        "stateRunning": "กำลังทำงาน",
+        "statePaused": "หยุดชั่วคราว",
+        "stateExited": "ออกแล้ว",
+        "stateRestarting": "กำลังรีสตาร์ท",
+        "noContainersMatchFilters": "ไม่มีคอนเทนเนอร์ตรงกับตัวกรองของคุณ",
+        "noContainersMatchFiltersHint": "ลองปรับการค้นหาหรือเกณฑ์ตัวกรองของคุณ",
+        "failedToFetchStats": "ไม่สามารถดึงสถิติของคอนเทนเนอร์ได้",
+        "containerNotRunning": "คอนเทนเนอร์ไม่ทำงาน",
+        "startContainerToViewStats": "เริ่มคอนเทนเนอร์เพื่อดูสถิติ",
+        "loadingStats": "กำลังโหลดสถิติ...",
+        "errorLoadingStats": "เกิดข้อผิดพลาดขณะโหลดสถิติ",
+        "noStatsAvailable": "ไม่มีสถิติให้แสดง",
+        "cpuUsage": "การใช้งาน CPU",
+        "current": "ปัจจุบัน",
+        "memoryUsage": "การใช้งานหน่วยความจำ",
+        "networkIo": "เครือข่าย I/O",
+        "input": "ข้อมูลเข้า",
+        "output": "ข้อมูลออก",
+        "blockIo": "Block I/O",
+        "read": "อ่าน",
+        "write": "เขียน",
+        "pids": "PIDs",
+        "containerInformation": "ข้อมูลคอนเทนเนอร์",
+        "name": "ชื่อ",
+        "id": "ID",
+        "state": "สถานะ",
+        "containerMustBeRunning": "คอนเทนเนอร์ต้องทำงานอยู่เพื่อเข้าถึงคอนโซล",
+        "verificationCodePrompt": "ป้อนรหัสยืนยัน",
+        "totpVerificationFailed": "การยืนยัน TOTP ล้มเหลว กรุณาลองอีกครั้ง",
+        "incorrectPassphrase": "คีย์ผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง",
+        "browserSignInFailed": "การเข้าสู่ระบบล้มเหลว กรุณาลองอีกครั้ง",
+        "connectedTo": "เชื่อมต่อแล้วกับ {{containerName}}",
+        "disconnected": "ตัดการเชื่อมต่อแล้ว",
+        "consoleError": "ข้อผิดพลาดของคอนโซล",
+        "errorMessage": "ข้อผิดพลาด: {{message}}",
+        "failedToConnect": "ไม่สามารถเชื่อมต่อกับคอนเทนเนอร์ได้",
+        "console": "คอนโซล",
+        "selectShell": "เลือก shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "เชื่อมต่อ",
+        "disconnect": "ตัดการเชื่อมต่อ",
+        "notConnected": "ไม่ได้เชื่อมต่อ",
+        "copyConsole": "คัดลอกผลลัพธ์จากคอนโซล",
+        "consoleCopied": "คัดลอกผลลัพธ์จากคอนโซลแล้ว",
+        "clickToConnect": "คลิกเชื่อมต่อเพื่อเริ่มเซสชัน shell",
+        "connectingTo": "กำลังเชื่อมต่อกับ {{containerName}}...",
+        "containerNotFound": "ไม่พบคอนเทนเนอร์",
+        "backToList": "กลับไปยังรายการ",
+        "logs": "บันทึกเหตุการณ์",
+        "stats": "สถิติ",
+        "consoleTab": "คอนโซล",
+        "startContainerToAccess": "เริ่มคอนเทนเนอร์เพื่อเข้าถึงคอนโซล",
+        "noHostSelected": "ไม่ได้เลือกโฮสต์",
+        "failedToFetchLogs": "ไม่สามารถดึงบันทึกเหตุการณ์ได้: {{error}}",
+        "failedToDownloadLogs": "ไม่สามารถดาวน์โหลดบันทึกเหตุการณ์ได้: {{error}}",
+        "notEnabledHint": "เปิดใช้งาน Docker ในการตั้งค่าของโฮสต์นี้เพื่อจัดการคอนเทนเนอร์",
+        "shellChanged": "Shell \"{{requested}}\" ไม่พร้อมใช้งาน ใช้ \"{{shell}}\" แทน",
+        "failedToConnectWithError": "ไม่สามารถเชื่อมต่อได้: {{error}}",
+        "errorCode": "รหัสข้อผิดพลาด: {{code}}",
+        "stacks": {
+          "title": "Stacks",
+          "current": "Containers",
+          "manage": "Stacks",
+          "new": "สร้าง Stack ใหม่",
+          "create": "สร้าง Stack",
+          "search": "ค้นหา Stacks...",
+          "loading": "กำลังโหลด Stacks...",
+          "empty": "ยังไม่มี Stacks Stacks จะถูกเก็บไว้ใน {{root}} บนโฮสต์นี้ โดยแต่ละ Stack จะอยู่ในโฟลเดอร์ของตัวเอง",
+          "noMatches": "ไม่พบ Stacks ที่ตรงกัน",
+          "external": "อยู่นอกโฟลเดอร์ Stacks",
+          "servicesRunning": "{{running}} จาก {{total}} กำลังทำงาน",
+          "listFailed": "ไม่สามารถโหลด Stacks ได้",
+          "loadFailed": "ไม่สามารถโหลด Stack นี้ได้",
+          "notFound": "Stack นี้ไม่ได้อีกต่อไป",
+          "state": {
+            "running": "กำลังทำงาน",
+            "partial": "บางส่วน",
+            "stopped": "หยุดทำงาน",
+            "paused": "หยุดชั่วคราว",
+            "not-deployed": "ยังไม่ติดตั้ง"
+          },
+          "name": "ชื่อ",
+          "nameHint": "สร้างใน {{root}} ใช้ตัวอักษรพิมพ์เล็ก ตัวเลข - และ _ เท่านั้น",
+          "nameInvalid": "ใช้ตัวอักษรพิมพ์เล็ก ตัวเลข - และ _ เท่านั้น",
+          "envOptional": "ไฟล์ Environment (ไม่บังคับ)",
+          "created": "สร้าง Stack {{name}} เรียบร้อย",
+          "createFailed": "ไม่สามารถสร้าง Stack ได้",
+          "overview": "ภาพรวม",
+          "compose": "Compose",
+          "env": "Environment",
+          "deploy": "ติดตั้ง",
+          "redeploy": "ดึงและติดตั้ง",
+          "pull": "ดึง",
+          "down": "หยุดและลบ",
+          "destroy": "ทำลาย",
+          "deleteFiles": "ลบไฟล์",
+          "keepFiles": "เก็บไฟล์ไว้",
+          "confirm": {
+            "down": "ต้องการหยุดและลบ Containers ของ {{name}} หรือไม่? Volumes จะถูกเก็บไว้",
+            "destroy": "ต้องการทำลาย {{name}} หรือไม่? การดำเนินการนี้จะลบ Containers, Networks และ Volumes ของมัน",
+            "deleteFiles": "ต้องการลบโฟลเดอร์ Stack ของ {{name}} ออกจากโฮสต์ด้วยหรือไม่?"
+          },
+          "done": {
+            "deploy": "ติดตั้ง {{name}} เรียบร้อย",
+            "redeploy": "อัปเดต {{name}} เรียบร้อย",
+            "pull": "ดึง Images สำหรับ {{name}} เรียบร้อย",
+            "start": "เริ่มทำงานแล้ว",
+            "stop": "หยุดทำงานแล้ว",
+            "restart": "รีสตาร์ทแล้ว",
+            "pause": "หยุดชั่วคราวแล้ว",
+            "unpause": "กลับมาทำงานแล้ว",
+            "down": "หยุดและลบ {{name}} เรียบร้อย",
+            "destroy": "ทำลาย {{name}} เรียบร้อย"
+          },
+          "actionFailed": "การดำเนินการล้มเหลว",
+          "saved": "บันทึกแล้ว",
+          "saveFailed": "ไม่สามารถบันทึกได้",
+          "saveDeploy": "บันทึกและติดตั้ง",
+          "validate": "ตรวจสอบ",
+          "validateFailed": "ไม่สามารถตรวจสอบไฟล์ได้",
+          "valid": "ไฟล์ Compose ถูกต้อง",
+          "invalid": "ไฟล์ Compose ไม่ถูกต้อง",
+          "unsaved": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก",
+          "noServices": "Stack นี้ไม่มี Services",
+          "notCreated": "ยังไม่ได้สร้าง",
+          "noRunning": "ไม่มี Service ใดกำลังทำงาน",
+          "service": "บริการ",
+          "allServices": "บริการทั้งหมด",
+          "follow": "ติดตาม",
+          "noLogs": "ยังไม่มีบันทึก",
+          "logsFailed": "ไม่สามารถโหลดบันทึกได้",
+          "envTable": "ตาราง",
+          "envRaw": "ดิบ",
+          "addVariable": "เพิ่มตัวแปร",
+          "noVariables": "ยังไม่มีตัวแปร",
+          "variableName": "ชื่อ",
+          "variableValue": "ค่า",
+          "reveal": "แสดงหรือซ่อนค่า",
+          "events": "เหตุการณ์",
+          "eventsHint": "การดำเนินการที่คุณรันและการเปลี่ยนแปลงของบริการขณะสแต็กนี้เปิดอยู่",
+          "noEvents": "ยังไม่มีอะไร การดำเนินการและการเปลี่ยนแปลงของบริการจะแสดงที่นี่",
+          "clearEvents": "ล้าง",
+          "showOutput": "แสดงผลลัพธ์",
+          "eventState": "{{service}}: จาก {{from}} เป็น {{to}}",
+          "eventRemoved": "{{service}} ถูกลบออก",
+          "eventFailed": "ล้มเหลว: {{action}}",
+          "event": {
+            "deploy": "ปรับใช้ {{service}} แล้ว",
+            "redeploy": "ดึงและปรับใช้ {{service}} แล้ว",
+            "pull": "ดึงภาพสำหรับ {{service}} แล้ว",
+            "start": "เริ่ม {{service}} แล้ว",
+            "stop": "หยุด {{service}} แล้ว",
+            "restart": "รีสตาร์ท {{service}} แล้ว",
+            "pause": "หยุดชั่วคราว {{service}} แล้ว",
+            "unpause": "ดำเนินการต่อ {{service}} แล้ว",
+            "down": "ปิด {{name}} แล้ว",
+            "destroy": "ทำลาย {{name}} แล้ว"
+          }
+        },
+        "updates": {
+          "badge": "อัปเดต",
+          "update": "อัปเดตคอนเทนเนอร์",
+          "check": "ตรวจสอบการอัปเดต",
+          "available": "มี {{count}} การอัปเดตพร้อมใช้งาน ตรวจสอบอีกครั้ง",
+          "found": "ภาพ {{count}} รายการมีการอัปเดต",
+          "none": "ภาพทั้งหมดเป็นเวอร์ชันล่าสุดแล้ว",
+          "checkFailed": "ไม่สามารถตรวจสอบการอัปเดตได้",
+          "updated": "{{name}} อัปเดตแล้ว",
+          "pulled": "ดึงภาพสำหรับ {{name}} แล้ว สร้างคอนเทนเนอร์ใหม่เพื่อใช้งาน",
+          "failed": "ไม่สามารถอัปเดต {{name}} ได้: {{error}}"
+        },
+        "resources": {
+          "search": "ค้นหา...",
+          "loading": "กำลังโหลด...",
+          "listFailed": "ไม่สามารถโหลดรายการได้",
+          "actionFailed": "การดำเนินการล้มเหลว",
+          "inspectFailed": "ไม่สามารถโหลดรายละเอียดได้",
+          "noMatches": "ไม่พบผลลัพธ์ที่ตรงกัน",
+          "untagged": "ไม่มีแท็ก",
+          "repository": "ที่เก็บ (Repository)",
+          "tag": "แท็ก",
+          "id": "รหัส (ID)",
+          "size": "ขนาด",
+          "created": "สร้างเมื่อ",
+          "driver": "ไดรเวอร์",
+          "mountpoint": "จุดติดตั้ง (Mountpoint)",
+          "usage": "การใช้งาน",
+          "inUse": "กำลังใช้งาน",
+          "unused": "ไม่ได้ใช้งาน",
+          "all": "ทั้งหมด",
+          "inspect": "รายละเอียด",
+          "prune": "ลบรายการที่ไม่ได้ใช้งาน",
+          "image": {
+            "title": "อิมเมจ",
+            "count": "forms: { \"other\": \"อิมเมจ {{count}} รายการ\" }",
+            "add": "ดึงอิมเมจ",
+            "save": "ดึง",
+            "ref": "อิมเมจ",
+            "refHint": "เช่น nginx:latest หรือ ghcr.io/owner/app:1.2 การดึงอิมเมจขนาดใหญ่อาจใช้เวลาสักครู่",
+            "empty": "ไม่มีอิมเมจในโฮสต์นี้",
+            "confirmRemove": "ต้องการลบอิมเมจ {{name}} หรือไม่?",
+            "confirmPrune": "ต้องการลบอิมเมจทั้งหมดที่คอนเทนเนอร์ไม่ได้ใช้งานหรือไม่? การดำเนินการนี้จะช่วยประหยัดพื้นที่ได้มาก และจะต้องดึงอิมเมจเหล่านั้นใหม่ในภายหลัง"
+          },
+          "volume": {
+            "title": "วอลุ่ม",
+            "count": "forms: { \"other\": \"วอลุ่ม {{count}} รายการ\" }",
+            "add": "วอลุ่มใหม่",
+            "save": "สร้าง",
+            "empty": "ไม่มีวอลุ่มในโฮสต์นี้",
+            "confirmRemove": "ต้องการลบวอลุ่ม {{name}} หรือไม่? ข้อมูลภายในจะถูกลบออก",
+            "confirmPrune": "ต้องการลบวอลุ่มทั้งหมดที่คอนเทนเนอร์ไม่ได้ใช้งานหรือไม่? ข้อมูลภายในจะถูกลบออก"
+          },
+          "network": {
+            "title": "เครือข่าย",
+            "count": "forms: { \"other\": \"เครือข่าย {{count}} รายการ\" }",
+            "add": "เครือข่ายใหม่",
+            "save": "สร้าง",
+            "subnet": "ซับเน็ต (ไม่บังคับ)",
+            "empty": "ไม่มีเครือข่ายในโฮสต์นี้",
+            "confirmRemove": "ต้องการลบเครือข่าย {{name}} หรือไม่?",
+            "confirmPrune": "ต้องการลบเครือข่ายทั้งหมดที่คอนเทนเนอร์ไม่ได้ใช้งานหรือไม่?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "ไม่สามารถอ่านจากคลิปบอร์ดได้ ตรวจสอบให้แน่ใจว่าได้ให้สิทธิ์เข้าถึงคลิปบอร์ดแล้ว",
+        "clipboardWriteFailed": "ไม่สามารถคัดลอกไปยังคลิปบอร์ดได้ ตรวจสอบให้แน่ใจว่าหน้าเว็บให้บริการผ่าน HTTPS หรือ localhost"
+      },
+      "permissions": {
+        "use": {
+          "title": "ใช้ Docker",
+          "description": "เปิดตัวจัดการ Docker และคอนโซลคอนเทนเนอร์บนโฮสต์ที่เปิดใช้งาน Docker"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "เปิดใช้งาน Docker",
+            "description": "จัดการคอนเทนเนอร์บนโฮสต์นี้"
+          },
+          "containerRuntime": {
+            "label": "Container Runtime",
+            "description": "เลือก CLI ที่ใช้สำหรับจัดการคอนเทนเนอร์บนโฮสต์นี้",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "เส้นทาง CLI",
+            "description": "เส้นทางเต็มไปยังโปรแกรม docker หรือ podman สำหรับโฮสต์ที่ไม่ได้อยู่ใน PATH เช่น /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker บน QNAP ทิ้งว่างไว้เพื่อใช้ runtime ด้านบน"
+          },
+          "dockerSudo": {
+            "label": "เรียกใช้ Docker",
+            "description": "วิธีการเรียกใช้คำสั่ง Docker บนโฮสต์นี้ ตัวเลือก Sudo พร้อมรหัสผ่านจะใช้รหัสผ่าน Sudo ที่บันทึกไว้สำหรับโฮสต์นี้",
+            "none": "โดยตรง",
+            "password": "ด้วย sudo และรหัสผ่าน Sudo ที่บันทึกไว้",
+            "passwordless": "ด้วย sudo ที่ไม่ต้องใช้รหัสผ่าน"
+          },
+          "alertProblems": {
+            "label": "แจ้งเตือนเมื่อคอนเทนเนอร์มีปัญหา",
+            "description": "ส่งการแจ้งเตือนเมื่อคอนเทนเนอร์มีสถานะไม่ปกติ รีสตาร์ทซ้ำๆ หรือปิดตัวลงพร้อมข้อผิดพลาด"
+          },
+          "enableStacks": {
+            "label": "การจัดการสแต็ก",
+            "description": "จัดการสแต็ก Compose บนโฮสต์นี้ ผู้ดูแลระบบต้องอนุญาตด้วย"
+          },
+          "stacksRoot": {
+            "label": "โฟลเดอร์สแต็ก",
+            "description": "โฟลเดอร์บนโฮสต์ที่แต่ละสแต็กมีโฟลเดอร์ของตัวเองพร้อมไฟล์ Compose"
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "การจัดการสแต็ก",
+            "description": "อนุญาตให้โฮสต์ใช้การจัดการสแต็ก Compose เมื่อปิดอยู่ จะถูกซ่อนและบล็อกสำหรับทุกคน"
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "จำเป็นต้องมีเซิร์ฟเวอร์ระยะไกล เชื่อมต่อเซิร์ฟเวอร์ระยะไกลใน Settings เพื่อใช้ประเภทการเชื่อมต่อนี้"
+      },
+      "hosts": {
+        "docsLink": "ดูเอกสาร",
+        "hostNotFound": "ไม่พบโฮสต์",
+        "loadingHost": "กำลังโหลดโฮสต์..."
+      },
+      "common": {
+        "remove": "ลบ",
+        "cancel": "ยกเลิก",
+        "save": "บันทึก"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "จัดการคอนเทนเนอร์ Docker และ Podman บนโฮสต์ของคุณผ่าน SSH พร้อมบันทึกข้อมูล สถิติ และคอนโซล"
+      },
+      "tile": {
+        "title": "คอนเทนเนอร์",
+        "empty": "ไม่สามารถเข้าถึง Docker บนโฮสต์นี้ได้",
+        "running": "กำลังทำงาน",
+        "stopped": "หยุดทำงาน",
+        "unhealthy": "ไม่ปกติ"
+      },
+      "card": {
+        "title": "โฮสต์ Docker",
+        "loading": "กำลังโหลด...",
+        "refresh": "ตรวจสอบอีกครั้ง",
+        "empty": "ไม่มีโฮสต์ใดเปิดใช้งาน Docker",
+        "summary": "คอนเทนเนอร์ที่ทำงานอยู่ {{running}} จาก {{total}} ตัว",
+        "counts": "{{running}} กำลังทำงาน | {{stopped}} หยุดทำงาน",
+        "unhealthy_other": "{{count}} ไม่พร้อมใช้งาน"
+      },
+      "operations": {
+        "list": {
+          "title": "รายการคอนเทนเนอร์"
+        },
+        "summary": {
+          "title": "สรุปข้อมูลคอนเทนเนอร์"
+        },
+        "start": {
+          "title": "เริ่มคอนเทนเนอร์"
+        },
+        "stop": {
+          "title": "หยุดคอนเทนเนอร์"
+        },
+        "restart": {
+          "title": "รีสตาร์ทคอนเทนเนอร์"
+        },
+        "pause": {
+          "title": "หยุดชั่วคราว"
+        },
+        "unpause": {
+          "title": "ดำเนินการต่อ"
+        },
+        "remove": {
+          "title": "ลบคอนเทนเนอร์",
+          "force": "บังคับลบคอนเทนเนอร์ที่กำลังทำงานอยู่"
+        },
+        "container": {
+          "title": "คอนเทนเนอร์",
+          "image": "อิมเมจ",
+          "status": "สถานะ",
+          "ports": "พอร์ต"
+        },
+        "unhealthy": {
+          "title": "คอนเทนเนอร์ที่ไม่ปกติ"
+        },
+        "pullImage": {
+          "title": "ดึงอิมเมจ"
+        },
+        "image": {
+          "ref": "อิมเมจ"
+        },
+        "removeImage": {
+          "title": "ลบอิมเมจ"
+        },
+        "pruneImages": {
+          "title": "ลบอิมเมจที่ไม่ได้ใช้งาน",
+          "all": "ลบอิมเมจที่มีแท็กแต่คอนเทนเนอร์ไม่ได้ใช้งานด้วย"
+        },
+        "createVolume": {
+          "title": "สร้างวอลุ่ม",
+          "name": "ชื่อวอลุ่ม"
+        },
+        "removeVolume": {
+          "title": "ลบวอลุ่ม",
+          "name": "ชื่อวอลุ่ม"
+        },
+        "pruneVolumes": {
+          "title": "ลบวอลุ่มที่ไม่ได้ใช้งาน"
+        },
+        "createNetwork": {
+          "title": "สร้างเครือข่าย",
+          "name": "ชื่อเครือข่าย",
+          "driver": "ไดรเวอร์",
+          "subnet": "ซับเน็ต",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "ลบเครือข่าย",
+          "name": "ชื่อเครือข่าย"
+        },
+        "pruneNetworks": {
+          "title": "ลบเครือข่ายที่ไม่ได้ใช้งาน"
+        }
+      },
+      "tree": {
+        "containers": "คอนเทนเนอร์"
+      }
     }
   }
 }

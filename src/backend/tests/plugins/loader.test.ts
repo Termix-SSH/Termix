@@ -648,18 +648,18 @@ describe("PluginLoader uninstall and pins", () => {
     const bundled = tempRoot("termix-bundled-");
     const user = tempRoot("termix-data-");
     createFixturePlugin({ id: "sample-bundle", root: bundled });
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     setRoots(bundled, user);
 
     const loader = new PluginLoader();
-    loader.setUninstalled(["docker"]);
+    loader.setUninstalled(["container-tool"]);
     const loaded = await loader.loadAll();
 
     expect(onDisk(loaded).map((plugin) => plugin.id)).toEqual([
       "sample-bundle",
     ]);
-    expect(loader.bundledVersion("docker")).toBeUndefined();
-    expect(loader.bundledIds().has("docker")).toBe(false);
+    expect(loader.bundledVersion("container-tool")).toBeUndefined();
+    expect(loader.bundledIds().has("container-tool")).toBe(false);
   });
 
   it("loads a downloaded copy of an uninstalled bundled id as a normal plugin", async () => {
@@ -667,12 +667,12 @@ describe("PluginLoader uninstall and pins", () => {
     const user = tempRoot("termix-data-");
     const userPlugins = path.join(user, "plugins");
     fs.mkdirSync(userPlugins, { recursive: true });
-    createFixturePlugin({ id: "docker", root: bundled });
-    createFixturePlugin({ id: "docker", root: userPlugins });
+    createFixturePlugin({ id: "container-tool", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: userPlugins });
     setRoots(bundled, user);
 
     const loader = new PluginLoader();
-    loader.setUninstalled(["docker"]);
+    loader.setUninstalled(["container-tool"]);
     const loaded = await loader.loadAll();
 
     expect(onDisk(loaded)).toHaveLength(1);
@@ -682,30 +682,36 @@ describe("PluginLoader uninstall and pins", () => {
   it("loads the shipped copy again on reinstall", async () => {
     const bundled = tempRoot("termix-bundled-");
     const user = tempRoot("termix-data-");
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     setRoots(bundled, user);
 
     const loader = new PluginLoader();
-    loader.setUninstalled(["docker"]);
+    loader.setUninstalled(["container-tool"]);
     await loader.loadAll();
-    const plugin = await loader.loadBundled("docker");
+    const plugin = await loader.loadBundled("container-tool");
 
     expect(plugin.source).toBe("bundled");
-    expect(loader.get("docker")).toBe(plugin);
+    expect(loader.get("container-tool")).toBe(plugin);
   });
 
   it("refuses an older signed update unless that exact version is pinned", () => {
     expect(() =>
-      assertBundledUpdate("docker", "1.0.0", "key", "1.1.0"),
+      assertBundledUpdate("container-tool", "1.0.0", "key", "1.1.0"),
     ).toThrow(/not newer/);
     expect(() =>
-      assertBundledUpdate("docker", "1.0.0", "key", "1.1.0", "0.9.0"),
+      assertBundledUpdate("container-tool", "1.0.0", "key", "1.1.0", "0.9.0"),
     ).toThrow(/not newer/);
     expect(() =>
-      assertBundledUpdate("docker", "1.0.0", "key", "1.1.0", "1.0.0"),
+      assertBundledUpdate("container-tool", "1.0.0", "key", "1.1.0", "1.0.0"),
     ).not.toThrow();
     expect(() =>
-      assertBundledUpdate("docker", "1.0.0", undefined, "1.1.0", "1.0.0"),
+      assertBundledUpdate(
+        "container-tool",
+        "1.0.0",
+        undefined,
+        "1.1.0",
+        "1.0.0",
+      ),
     ).toThrow(/signed/);
   });
 });

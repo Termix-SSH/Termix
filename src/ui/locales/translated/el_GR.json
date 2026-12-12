@@ -4312,6 +4312,462 @@
         "loading": "Φόρτωση...",
         "empty": "Δεν υπάρχουν ανοιχτές απομακρυσμένες συνεδρίες"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Το Docker δεν είναι ενεργοποιημένο για αυτόν τον υπολογιστή",
+        "validating": "Επαλήθευση Docker...",
+        "connecting": "Σύνδεση...",
+        "error": "Σφάλμα",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Αποτυχία σύνδεσης με το Docker",
+        "containerStarted": "Το container {{name}} ξεκίνησε",
+        "failedToStartContainer": "Αποτυχία εκκίνησης του container {{name}}: {{error}}",
+        "containerStopped": "Το container {{name}} σταμάτησε",
+        "failedToStopContainer": "Αποτυχία διακοπής του container {{name}}: {{error}}",
+        "containerRestarted": "Το container {{name}} επανεκκινήθηκε",
+        "failedToRestartContainer": "Αποτυχία επανεκκίνησης του container {{name}}: {{error}}",
+        "containerPaused": "Το container {{name}} τέθηκε σε παύση",
+        "containerUnpaused": "Η παύση του container {{name}} ακυρώθηκε",
+        "failedToTogglePauseContainer": "Αποτυχία εναλλαγής κατάστασης παύσης για το container {{name}}: {{error}}",
+        "containerRemoved": "Το container {{name}} αφαιρέθηκε",
+        "failedToRemoveContainer": "Αποτυχία αφαίρεσης του container {{name}}: {{error}}",
+        "image": "Εικόνα",
+        "ports": "Θύρες",
+        "noPorts": "Καμία θύρα",
+        "start": "Εκκίνηση",
+        "stop": "Διακοπή",
+        "pause": "Παύση",
+        "resume": "Συνέχεια",
+        "restart": "Επανεκκίνηση",
+        "remove": "Αφαίρεση",
+        "status": "Κατάσταση",
+        "actions": "Ενέργειες",
+        "confirmRemoveContainer": "Είστε σίγουροι ότι θέλετε να αφαιρέσετε το container '{{name}}'; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.",
+        "runningContainerWarning": "Προσοχή: Αυτό το container εκτελείται αυτή τη στιγμή. Η αφαίρεσή του θα διακόψει πρώτα το container.",
+        "loadingContainers": "Φόρτωση containers...",
+        "manager": "Διαχείριση Docker",
+        "autoRefresh": "Αυτόματη Ανανέωση",
+        "timestamps": "Χρονικές στιγμές",
+        "lines": "γραμμές",
+        "filterLogs": "Φιλτράρισμα αρχείων καταγραφής...",
+        "refresh": "Ανανέωση",
+        "download": "Λήψη",
+        "clear": "Εκκαθάριση",
+        "logsDownloaded": "Τα αρχεία καταγραφής λήφθηκαν με επιτυχία",
+        "copyLogs": "Αντιγραφή αρχείων καταγραφής",
+        "logsCopied_one": "Αντιγράφηκαν {{count}} γραμμή",
+        "logsCopied_other": "Αντιγράφηκαν {{count}} γραμμές",
+        "failedToCopyLogs": "Αποτυχία αντιγραφής αρχείων καταγραφής",
+        "last50": "Τελευταίες 50",
+        "last100": "Τελευταίες 100",
+        "last500": "Τελευταίες 500",
+        "last1000": "Τελευταίες 1000",
+        "allLogs": "Όλα τα αρχεία καταγραφής",
+        "noLogsMatching": "Κανένα αρχείο καταγραφής αντιστοιχεί στο \"{{query}}\"",
+        "noLogsAvailable": "Δεν υπάρχουν διαθέσιμα αρχεία καταγραφής",
+        "noContainersFound": "Δεν βρέθηκαν containers",
+        "noContainersFoundHint": "Δεν υπάρχουν διαθέσιμα containers Docker σε αυτόν τον υπολογιστή",
+        "searchPlaceholder": "Αναζήτηση containers...",
+        "allStatuses": "Όλες οι καταστάσεις",
+        "stateRunning": "Εν ενεργεία",
+        "statePaused": "Σε παύση",
+        "stateExited": "Έξοδος",
+        "stateRestarting": "Επανεκκίνηση",
+        "noContainersMatchFilters": "Κανένα container δεν ταιριάζει με τα φίλτρα σας",
+        "noContainersMatchFiltersHint": "Δοκιμάστε να προσαρμόσετε τα κριτήρια αναζήτησης ή φιλτραρίσματος",
+        "failedToFetchStats": "Αποτυχία ανάκτησης στατιστικών δεδομένων δοχείου",
+        "containerNotRunning": "Το δοχείο δεν εκτελείται",
+        "startContainerToViewStats": "Εκκινήστε το δοχείο για να δείτε τα στατιστικά δεδομένα",
+        "loadingStats": "Φόρτωση στατιστικών δεδομένων...",
+        "errorLoadingStats": "Σφάλμα κατά τη φόρτωση των στατιστικών δεδομένων",
+        "noStatsAvailable": "Δεν υπάρχουν διαθέσιμα στατιστικά δεδομένα",
+        "cpuUsage": "Χρήση CPU",
+        "current": "Τρέχον",
+        "memoryUsage": "Χρήση μνήμης",
+        "networkIo": "Δικτυακή I/O",
+        "input": "Είσοδος",
+        "output": "Έξοδος",
+        "blockIo": "Block I/O",
+        "read": "Ανάγνωση",
+        "write": "Εγγραφή",
+        "pids": "PIDs",
+        "containerInformation": "Πληροφορίες δοχείου",
+        "name": "Όνομα",
+        "id": "ID",
+        "state": "Κατάσταση",
+        "containerMustBeRunning": "Το δοχείο πρέπει να εκτελείται για πρόσβαση στην κονσόλα",
+        "verificationCodePrompt": "Εισαγωγή κωδικού επαλήθευσης",
+        "totpVerificationFailed": "Η επαλήθευση TOTP απέτυχε. Δοκιμάστε ξανά.",
+        "incorrectPassphrase": "Λάθος κωδικός πρόσβασης. Παρακαλώ προσπαθήστε ξανά.",
+        "browserSignInFailed": "Η σύνδεση απέτυχε. Δοκιμάστε ξανά.",
+        "connectedTo": "Συνδεδεμένο στο {{containerName}}",
+        "disconnected": "Αποσυνδεδεμένο",
+        "consoleError": "Σφάλμα κονσόλας",
+        "errorMessage": "Σφάλμα: {{message}}",
+        "failedToConnect": "Αποτυχία σύνδεσης στο δοχείο",
+        "console": "Κονσόλα",
+        "selectShell": "Επιλογή shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Σύνδεση",
+        "disconnect": "Αποσύνδεση",
+        "notConnected": "Μη συνδεδεμένο",
+        "copyConsole": "Αντιγραφή εξόδου κονσόλας",
+        "consoleCopied": "Η έξοδος της κονσόλας αντιγράφηκε",
+        "clickToConnect": "Κάντε κλικ στο Σύνδεση για να ξεκινήσετε μια συνεδρία shell",
+        "connectingTo": "Σύνδεση στο {{containerName}}...",
+        "containerNotFound": "Το δοχείο δεν βρέθηκε",
+        "backToList": "Επιστροφή στη λίστα",
+        "logs": "Καταγραφές",
+        "stats": "Στατιστικά",
+        "consoleTab": "Κονσόλα",
+        "startContainerToAccess": "Εκκινήστε το δοχείο για πρόσβαση στην κονσόλα",
+        "noHostSelected": "Δεν έχει επιλεγεί host",
+        "failedToFetchLogs": "Αποτυχία ανάκτησης καταγραφών: {{error}}",
+        "failedToDownloadLogs": "Αποτυχία λήψης καταγραφών: {{error}}",
+        "notEnabledHint": "Ενεργοποιήστε το Docker στις ρυθμίσεις αυτού του host για να διαχειριστείτε τα δοχεία του.",
+        "shellChanged": "Το shell \"{{requested}}\" δεν είναι διαθέσιμο. Χρήση του \"{{shell}}\" αντί αυτού.",
+        "failedToConnectWithError": "Αποτυχία σύνδεσης: {{error}}",
+        "errorCode": "Κωδικός σφάλματος: {{code}}",
+        "stacks": {
+          "title": "Stacks",
+          "current": "Containers",
+          "manage": "Stacks",
+          "new": "Νέο stack",
+          "create": "Δημιουργία stack",
+          "search": "Αναζήτηση stacks...",
+          "loading": "Φόρτωση stacks...",
+          "empty": "Δεν υπάρχουν stacks ακόμα. Τα stacks βρίσκονται στο {{root}} σε αυτόν τον host, ένα φάκελο το καθένα.",
+          "noMatches": "Δεν βρέθηκαν stacks.",
+          "external": "Εξωτερικά του φακέλου stacks",
+          "servicesRunning": "{{running}} από {{total}} εκτελούνται",
+          "listFailed": "Αδυναμία φόρτωσης stacks",
+          "loadFailed": "Αδυναμία φόρτωσης του stack",
+          "notFound": "Αυτό το stack δεν υπάρχει πλέον.",
+          "state": {
+            "running": "Εν ενεργεία",
+            "partial": "Μερικά",
+            "stopped": "Σταματημένο",
+            "paused": "Σε παύση",
+            "not-deployed": "Μη αναπτυγμένο"
+          },
+          "name": "Όνομα",
+          "nameHint": "Δημιουργήθηκε στο {{root}}. Χρησιμοποιήστε πεζά γράμματα, αριθμούς, - και _.",
+          "nameInvalid": "Χρησιμοποιήστε μόνο πεζά γράμματα, αριθμούς, - και _.",
+          "envOptional": "Αρχείο περιβάλλοντος (προαιρετικό)",
+          "created": "Το stack {{name}} δημιουργήθηκε",
+          "createFailed": "Αδυναμία δημιουργίας του stack",
+          "overview": "Επισκόπηση",
+          "compose": "Compose",
+          "env": "Περιβάλλον",
+          "deploy": "Ανάπτυξη",
+          "redeploy": "Λήψη και ανάπτυξη",
+          "pull": "Λήψη",
+          "down": "Κατεδάφιση",
+          "destroy": "Καταστροφή",
+          "deleteFiles": "Διαγραφή αρχείων",
+          "keepFiles": "Διατήρηση αρχείων",
+          "confirm": {
+            "down": "Στάση και αφαίρεση των containers του {{name}}; Τα volumes διατηρούνται.",
+            "destroy": "Καταστροφή του {{name}}; Αυτό αφαιρεί τα containers, τα δίκτυα και τα volumes του.",
+            "deleteFiles": "Να διαγραφεί επίσης ο φάκελος του stack {{name}} από τον host;"
+          },
+          "done": {
+            "deploy": "Το {{name}} αναπτύχθηκε",
+            "redeploy": "Το {{name}} ενημερώθηκε",
+            "pull": "Εικόνες λήφθηκαν για το {{name}}",
+            "start": "Εκκινήθηκε",
+            "stop": "Σταματήθηκε",
+            "restart": "Επανεκκινήθηκε",
+            "pause": "Σε παύση",
+            "unpause": "Συνεχίστηκε",
+            "down": "Το {{name}} κατεδαφίστηκε",
+            "destroy": "Το {{name}} καταστράφηκε"
+          },
+          "actionFailed": "Η ενέργεια απέτυχε",
+          "saved": "Αποθηκεύτηκε",
+          "saveFailed": "Αδυναμία αποθήκευσης",
+          "saveDeploy": "Αποθήκευση και ανάπτυξη",
+          "validate": "Έλεγχος",
+          "validateFailed": "Αδυναμία ελέγχου του αρχείου",
+          "valid": "Το αρχείο compose είναι έγκυρο.",
+          "invalid": "Το αρχείο compose δεν είναι έγκυρο.",
+          "unsaved": "Μη αποθηκευμένες αλλαγές",
+          "noServices": "Αυτό το stack δεν έχει υπηρεσίες.",
+          "notCreated": "Μη δημιουργημένο",
+          "noRunning": "Καμία υπηρεσία δεν εκτελείται.",
+          "service": "Υπηρεσία",
+          "allServices": "Όλες οι υπηρεσίες",
+          "follow": "Ακολούθηση",
+          "noLogs": "Δεν υπάρχουν αρχεία καταγραφής ακόμη.",
+          "logsFailed": "Αδυναμία φόρτωσης αρχείων καταγραφής",
+          "envTable": "Πίνακας",
+          "envRaw": "Μη επεξεργασμένο",
+          "addVariable": "Προσθήκη μεταβλητής",
+          "noVariables": "Δεν υπάρχουν μεταβλητές ακόμη.",
+          "variableName": "ΟΝΟΜΑ",
+          "variableValue": "τιμή",
+          "reveal": "Εμφάνιση ή απόκρυψη τιμής",
+          "events": "Γεγονότα",
+          "eventsHint": "Ενέργειες που εκτελείτε και αλλαγές στις υπηρεσίες ενώ αυτό το stack είναι ανοιχτό.",
+          "noEvents": "Τίποτα ακόμη. Οι ενέργειες και οι αλλαγές στις υπηρεσίες εμφανίζονται εδώ.",
+          "clearEvents": "Εκκαθάριση",
+          "showOutput": "Εμφάνιση αποτελέσματος",
+          "eventState": "{{service}}: από {{from}} σε {{to}}",
+          "eventRemoved": "Η {{service}} αφαιρέθηκε",
+          "eventFailed": "Αποτυχία: {{action}}",
+          "event": {
+            "deploy": "Επιδείχθηκε η {{service}}",
+            "redeploy": "Λήψη και επίδειξη της {{service}}",
+            "pull": "Λήψη εικόνων για την {{service}}",
+            "start": "Έναρξη της {{service}}",
+            "stop": "Διακοπή της {{service}}",
+            "restart": "Επανεκκίνηση της {{service}}",
+            "pause": "Παύση της {{service}}",
+            "unpause": "Συνέχεια της {{service}}",
+            "down": "Τερματισμός του {{name}}",
+            "destroy": "Καταστροφή του {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Ενημέρωση",
+          "update": "Ενημέρωση container",
+          "check": "Έλεγχος για ενημερώσεις",
+          "available": "{{count}} ενημερώσεις διαθέσιμες. Έλεγχος ξανά",
+          "found": "{{count}} εικόνες έχουν ενημερώσεις",
+          "none": "Όλες οι εικόνες είναι ενημερωμένες",
+          "checkFailed": "Αδυναμία ελέγχου για ενημερώσεις",
+          "updated": "Η {{name}} ενημερώθηκε",
+          "pulled": "Λήψη εικόνας για το {{name}}. Δημιουργήστε ξανά το container για να τη χρησιμοποιήσετε.",
+          "failed": "Αδυναμία ενημέρωσης του {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Αναζήτηση...",
+          "loading": "Φόρτωση...",
+          "listFailed": "Αδυναμία φόρτωσης της λίστας",
+          "actionFailed": "Η ενέργεια απέτυχε",
+          "inspectFailed": "Αδυναμία φόρτωσης των λεπτομερειών",
+          "noMatches": "Κανένα αποτέλεσμα",
+          "untagged": "Χωρίς ετικέτα",
+          "repository": "Αποθετήριο",
+          "tag": "Ετικέτα",
+          "id": "ID",
+          "size": "Μέγεθος",
+          "created": "Δημιουργήθηκε",
+          "driver": "Οδηγός",
+          "mountpoint": "Σημείο προσάρτησης",
+          "usage": "Χρήση",
+          "inUse": "Σε χρήση",
+          "unused": "Μη χρησιμοποιούμενα",
+          "all": "Όλα",
+          "inspect": "Λεπτομέρειες",
+          "prune": "Αφαίρεση μη χρησιμοποιούμενων",
+          "image": {
+            "title": "Εικόνες",
+            "count": "εικόνες {{count}}",
+            "add": "Λήψη εικόνας",
+            "save": "Λήψη",
+            "ref": "Εικόνα",
+            "refHint": "Όπως nginx:latest ή ghcr.io/owner/app:1.2. Η λήψη μιας μεγάλης εικόνας μπορεί να πάρει χρόνο.",
+            "empty": "Δεν υπάρχουν εικόνες σε αυτόν τον host",
+            "confirmRemove": "Αφαίρεση της εικόνας {{name}};",
+            "confirmPrune": "Αφαίρεση όλων των εικόνων που δεν χρησιμοποιούνται από κανένα container; Αυτό μπορεί να ελευθερώσει πολύ χώρο και οι εικόνες θα πρέπει να ληφθούν ξανά αργότερα."
+          },
+          "volume": {
+            "title": "Όγκοι",
+            "count": "όγκοι {{count}}",
+            "add": "Νέος όγκος",
+            "save": "Δημιουργία",
+            "empty": "Δεν υπάρχουν όγκοι σε αυτόν τον host",
+            "confirmRemove": "Αφαίρεση του όγκου {{name}}; Τα δεδομένα του θα διαγραφούν.",
+            "confirmPrune": "Αφαίρεση όλων των όγκων που δεν χρησιμοποιούνται από κανένα container; Τα δεδομένα τους θα διαγραφούν."
+          },
+          "network": {
+            "title": "Δίκτυα",
+            "count": "δίκτυα {{count}}",
+            "add": "Νέο δίκτυο",
+            "save": "Δημιουργία",
+            "subnet": "Υποδίκτυο (προαιρετικό)",
+            "empty": "Δεν υπάρχουν δίκτυα σε αυτόν τον host",
+            "confirmRemove": "Αφαίρεση του δικτύου {{name}};",
+            "confirmPrune": "Αφαίρεση όλων των δικτύων που δεν χρησιμοποιούνται από κανένα container;"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Αποτυχία ανάγνωσης από το πρόχειρο. Βεβαιωθείτε ότι έχουν χορηγηθεί οι άδειες του προχείρου.",
+        "clipboardWriteFailed": "Αποτυχία αντιγραφής στο πρόχειρο. Βεβαιωθείτε ότι η σελίδα εξυπηρετείται μέσω HTTPS ή localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Χρήση Docker",
+          "description": "Άνοιγμα του διαχειριστή Docker και των κονσολών δοχείων σε hosts με ενεργοποιημένο το Docker."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Ενεργοποίηση Docker",
+            "description": "Διαχείριση containers σε αυτόν τον host."
+          },
+          "containerRuntime": {
+            "label": "Container Runtime",
+            "description": "Επιλέξτε το CLI που χρησιμοποιείται για τη διαχείριση containers σε αυτόν τον host",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Διαδρομή CLI",
+            "description": "Πλήρης διαδρομή προς το πρόγραμμα docker ή podman, για hosts όπου δεν βρίσκεται στο PATH, όπως /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker στο QNAP. Αφήστε κενό για να χρησιμοποιηθεί το runtime παραπάνω."
+          },
+          "dockerSudo": {
+            "label": "Εκτέλεση Docker",
+            "description": "Πώς εκτελούνται οι εντολές Docker σε αυτό το host. Το Sudo με κωδικό χρησιμοποιεί τον αποθηκευμένο Κωδικό Sudo για αυτό το host.",
+            "none": "Άμεσα",
+            "password": "Με sudo και τον αποθηκευμένο Κωδικό Sudo",
+            "passwordless": "Με sudo χωρίς κωδικό"
+          },
+          "alertProblems": {
+            "label": "Ειδοποίηση για προβλήματα δοχείων",
+            "description": "Αποστολή ειδοποίησης όταν ένα δοχείο γίνει μη υγιές, επανεκκινεί συνεχώς ή τερματίζεται με σφάλμα."
+          },
+          "enableStacks": {
+            "label": "Διαχείριση stacks",
+            "description": "Διαχείριση compose stacks σε αυτόν τον host. Ένας διαχειριστής πρέπει επίσης να το επιτρέψει."
+          },
+          "stacksRoot": {
+            "label": "Φάκελος stacks",
+            "description": "Ο φάκελος στον host όπου κάθε stack έχει τον δικό του φάκελο με ένα αρχείο compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Διαχείριση stacks",
+            "description": "Επιτρέψτε στους hosts να χρησιμοποιούν τη διαχείριση compose stacks. Όταν αυτό είναι απενεργοποιημένο, κρύβεται και μπλοκάρεται για όλους."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Απαιτείται απομακρυσμένος server. Συνδέστε έναν απομακρυσμένο server στις Ρυθμίσεις για να χρησιμοποιήσετε αυτόν τον τύπο σύνδεσης."
+      },
+      "hosts": {
+        "docsLink": "Προβολή τεκμηρίωσης",
+        "hostNotFound": "Ο host δεν βρέθηκε",
+        "loadingHost": "Φόρτωση host..."
+      },
+      "common": {
+        "remove": "Αφαίρεση",
+        "cancel": "Ακύρωση",
+        "save": "Αποθήκευση"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Διαχείριση δοχείων Docker και Podman στους υπολογιστές σας μέσω SSH, με ημερολόγια, στατιστικά και κονσόλα."
+      },
+      "tile": {
+        "title": "Δοχεία",
+        "empty": "Το Docker δεν είναι προσβάσιμο σε αυτόν τον υπολογιστή.",
+        "running": "Εν ενεργεία",
+        "stopped": "Σταματημένα",
+        "unhealthy": "Μη υγιή"
+      },
+      "card": {
+        "title": "Υπολογιστές Docker",
+        "loading": "Φόρτωση...",
+        "refresh": "Έλεγχος ξανά",
+        "empty": "Κανένας υπολογιστής δεν έχει ενεργοποιημένο το Docker.",
+        "summary": "{{running}} από {{total}} containers εκτελούνται",
+        "counts": "{{running}} εκτελούνται | {{stopped}} σταματημένα",
+        "unhealthy_one": "{{count}} μη υγιές",
+        "unhealthy_other": "{{count}} μη υγιή"
+      },
+      "operations": {
+        "list": {
+          "title": "Αρίθμηση δοχείων"
+        },
+        "summary": {
+          "title": "Σύνοψη δοχείου"
+        },
+        "start": {
+          "title": "Έναρξη δοχείου"
+        },
+        "stop": {
+          "title": "Διακοπή δοχείου"
+        },
+        "restart": {
+          "title": "Επανεκκίνηση δοχείου"
+        },
+        "pause": {
+          "title": "Παύση δοχείου"
+        },
+        "unpause": {
+          "title": "Συνέχιση δοχείου"
+        },
+        "remove": {
+          "title": "Αφαίρεση δοχείου",
+          "force": "Αναγκαστική αφαίρεση ενεργού δοχείου"
+        },
+        "container": {
+          "title": "Δοχεία",
+          "image": "Εικόνα",
+          "status": "Κατάσταση",
+          "ports": "Θύρες"
+        },
+        "unhealthy": {
+          "title": "Μη υγιή δοχεία"
+        },
+        "pullImage": {
+          "title": "Λήψη εικόνας"
+        },
+        "image": {
+          "ref": "Εικόνα"
+        },
+        "removeImage": {
+          "title": "Αφαίρεση εικόνας"
+        },
+        "pruneImages": {
+          "title": "Αφαίρεση μη χρησιμοποιούμενων εικόνων",
+          "all": "Αφαίρεση επίσης των εικόνων με ετικέτα που δεν χρησιμοποιούνται από κανένα container"
+        },
+        "createVolume": {
+          "title": "Δημιουργία όγκου",
+          "name": "Όνομα όγκου"
+        },
+        "removeVolume": {
+          "title": "Αφαίρεση όγκου",
+          "name": "Όνομα όγκου"
+        },
+        "pruneVolumes": {
+          "title": "Αφαίρεση μη χρησιμοποιούμενων όγκων"
+        },
+        "createNetwork": {
+          "title": "Δημιουργία δικτύου",
+          "name": "Όνομα δικτύου",
+          "driver": "Οδηγός",
+          "subnet": "Υποδίκτυο",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Αφαίρεση δικτύου",
+          "name": "Όνομα δικτύου"
+        },
+        "pruneNetworks": {
+          "title": "Αφαίρεση μη χρησιμοποιούμενων δικτύων"
+        }
+      },
+      "tree": {
+        "containers": "Δοχεία"
+      }
     }
   }
 }

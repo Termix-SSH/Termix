@@ -4417,6 +4417,464 @@
         "loading": "Ielādē...",
         "empty": "Nav atvērtu attālināto sesiju"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Šim resursdatorim nav iespējots Docker",
+        "validating": "Notiek Docker validēšana...",
+        "connecting": "Notiek savienojuma izveide...",
+        "error": "Kļūda",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Neizdevās izveidot savienojumu ar Docker",
+        "containerStarted": "Konteiners {{name}} ir palaists",
+        "failedToStartContainer": "Neizdevās palaist konteineru {{name}}: {{error}}",
+        "containerStopped": "Konteiners {{name}} ir apturēts",
+        "failedToStopContainer": "Neizdevās apturēt konteineru {{name}}: {{error}}",
+        "containerRestarted": "Konteiners {{name}} ir restartēts",
+        "failedToRestartContainer": "Neizdevās restartēt konteineru {{name}}: {{error}}",
+        "containerPaused": "Konteiners {{name}} ir pauzēts",
+        "containerUnpaused": "Konteinera {{name}} pauze ir noņemta",
+        "failedToTogglePauseContainer": "Neizdevās pārslēgt konteinera {{name}} pauzes stāvokli: {{error}}",
+        "containerRemoved": "Konteiners {{name}} ir noņemts",
+        "failedToRemoveContainer": "Neizdevās noņemt konteineru {{name}}: {{error}}",
+        "image": "Attēls",
+        "ports": "Porti",
+        "noPorts": "Nav portu",
+        "start": "Palaist",
+        "stop": "Apturēt",
+        "pause": "Pauzēt",
+        "resume": "Turpināt",
+        "restart": "Restartēt",
+        "remove": "Noņemt",
+        "status": "Stāvoklis",
+        "actions": "Darbības",
+        "confirmRemoveContainer": "Vai tiešām vēlaties noņemt konteineru „{{name}}”? Šo darbību nevar atsaukt.",
+        "runningContainerWarning": "Brīdinājums: Šis konteiners pašlaik darbojas. To noņemot, vispirms tas tiks apturēts.",
+        "loadingContainers": "Notiek konteineru ielāde...",
+        "manager": "Docker pārvaldnieks",
+        "autoRefresh": "Automātiska atsvaidzināšana",
+        "timestamps": "Laika zīmes",
+        "lines": "rindas",
+        "filterLogs": "Filtrēt žurnālus...",
+        "refresh": "Atsvaidzināt",
+        "download": "Lejupielādēt",
+        "clear": "Notīrīt",
+        "logsDownloaded": "Žurnāli veiksmīgi lejupielādēti",
+        "copyLogs": "Kopēt žurnālus",
+        "logsCopied_zero": "Kopētas {{count}} rindas",
+        "logsCopied_one": "Kopēta {{count}} rinda",
+        "logsCopied_other": "Kopētas {{count}} rindas",
+        "failedToCopyLogs": "Neizdevās kopēt žurnālus",
+        "last50": "Pēdējās 50",
+        "last100": "Pēdējās 100",
+        "last500": "Pēdējās 500",
+        "last1000": "Pēdējās 1000",
+        "allLogs": "Visi žurnāli",
+        "noLogsMatching": "Nav žurnālu ierakstu, kas atbilstu „{{query}}”",
+        "noLogsAvailable": "Nav pieejamu žurnālu",
+        "noContainersFound": "Konteineri nav atrasti",
+        "noContainersFoundHint": "Šajā resursdatorī nav pieejamu Docker konteineru",
+        "searchPlaceholder": "Meklēt konteinerus...",
+        "allStatuses": "Visi stāvokļi",
+        "stateRunning": "Darbojas",
+        "statePaused": "Pauzēts",
+        "stateExited": "Izbeigts",
+        "stateRestarting": "Restartējas",
+        "noContainersMatchFilters": "Nav konteineru, kas atbilstu jūsu filtru kritērijiem",
+        "noContainersMatchFiltersHint": "Mēģiniet pielāgot meklēšanas vai filtrēšanas kritērijus",
+        "failedToFetchStats": "Neizdevās iegūt konteinera statistiku",
+        "containerNotRunning": "Konteiners nedarbojas",
+        "startContainerToViewStats": "Palaidiet konteineru, lai apskatītu statistiku",
+        "loadingStats": "Statistika tiek ielādēta...",
+        "errorLoadingStats": "Kļūda, ielādējot statistiku",
+        "noStatsAvailable": "Statistika nav pieejama",
+        "cpuUsage": "CPU izmantošana",
+        "current": "Pašreizējais",
+        "memoryUsage": "Atmiņas izmantošana",
+        "networkIo": "Tīkla I/O",
+        "input": "Ievade",
+        "output": "Izvade",
+        "blockIo": "Bloka I/O",
+        "read": "Lasīšana",
+        "write": "Rakstīšana",
+        "pids": "PIDs",
+        "containerInformation": "Konteinera informācija",
+        "name": "Nosaukums",
+        "id": "ID",
+        "state": "Stāvoklis",
+        "containerMustBeRunning": "Lai piekļūtu konsolei, konteineram ir jādarbojas",
+        "verificationCodePrompt": "Ievadiet verifikācijas kodu",
+        "totpVerificationFailed": "TOTP verifikācija neizdevās. Lūdzu, mēģiniet vēlreiz.",
+        "incorrectPassphrase": "Nepareiza parolas frāze. Lūdzu, mēģiniet vēlreiz.",
+        "browserSignInFailed": "Pieteikšanās neizdevās. Lūdzu, mēģiniet vēlreiz.",
+        "connectedTo": "Savienots ar {{containerName}}",
+        "disconnected": "Atvienots",
+        "consoleError": "Konsoles kļūda",
+        "errorMessage": "Kļūda: {{message}}",
+        "failedToConnect": "Neizdevās izveidot savienojumu ar konteineru",
+        "console": "Konsole",
+        "selectShell": "Izvēlieties apvalku",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Savienot",
+        "disconnect": "Atvienot",
+        "notConnected": "Nav savienots",
+        "copyConsole": "Kopēt konsoles izvadi",
+        "consoleCopied": "Konsoles izvade nokopēta",
+        "clickToConnect": "Nospiediet Savienot, lai sāktu apvalka sesiju",
+        "connectingTo": "Savienojas ar {{containerName}}...",
+        "containerNotFound": "Konteiners nav atrasts",
+        "backToList": "Atpakaļ uz sarakstu",
+        "logs": "Žurnāli",
+        "stats": "Statistika",
+        "consoleTab": "Konsole",
+        "startContainerToAccess": "Palaidiet konteineru, lai piekļūtu konsolei",
+        "noHostSelected": "Nav izvēlēts mezgls",
+        "failedToFetchLogs": "Neizdevās iegūt žurnālus: {{error}}",
+        "failedToDownloadLogs": "Neizdevās lejupielādēt žurnālus: {{error}}",
+        "notEnabledHint": "Ieslēdziet Docker šī mezgla iestatījumos, lai pārvaldītu tā konteinerus.",
+        "shellChanged": "Apvalks \"{{requested}}\" nav pieejams. Tā vietā tiek izmantots \"{{shell}}\".",
+        "failedToConnectWithError": "Neizdevās izveidot savienojumu: {{error}}",
+        "errorCode": "Kļūdas kods: {{code}}",
+        "stacks": {
+          "title": "Stekas",
+          "current": "Konteineri",
+          "manage": "Stekas",
+          "new": "Jauns steks",
+          "create": "Izveidot steku",
+          "search": "Meklēt stekus...",
+          "loading": "Ielādē stekus...",
+          "empty": "Vēl nav steķu. Steki atrodas mapē {{root}} šajā hostā, katrs savā mapē.",
+          "noMatches": "Nav atrasts neviens steks.",
+          "external": "Ārpus steķu mapes",
+          "servicesRunning": "Darbojas {{running}} no {{total}}",
+          "listFailed": "Neizdevās ielādēt stekus",
+          "loadFailed": "Neizdevās ielādēt steku",
+          "notFound": "Šis steks vairs neeksistē.",
+          "state": {
+            "running": "Darbojas",
+            "partial": "Daļēji",
+            "stopped": "Apturēts",
+            "paused": "Pauzēts",
+            "not-deployed": "Nav izvietots"
+          },
+          "name": "Nosaukums",
+          "nameHint": "Izveidots mapē {{root}}. Izmantojiet mazos burtus, ciparus, - un _.",
+          "nameInvalid": "Izmantojiet tikai mazos burtus, ciparus, - un _.",
+          "envOptional": "Vides fails (neobligāts)",
+          "created": "Steks {{name}} izveidots",
+          "createFailed": "Neizdevās izveidot steku",
+          "overview": "Pārskats",
+          "compose": "Compose",
+          "env": "Vide",
+          "deploy": "Izvietot",
+          "redeploy": "Pielāgot un izvietot",
+          "pull": "Pielāgot",
+          "down": "Apturēt",
+          "destroy": "Iznīcināt",
+          "deleteFiles": "Dzēst failus",
+          "keepFiles": "Atstāt failus",
+          "confirm": {
+            "down": "Apturēt un noņemt {{name}} konteinerus? Skaņas tiek saglabātas.",
+            "destroy": "Iznīcināt {{name}}? Tas noņems tā konteinerus, tīklus un skaņas.",
+            "deleteFiles": "Vai arī dzēst {{name}} steķa mapi no hosta?"
+          },
+          "done": {
+            "deploy": "{{name}} izvietots",
+            "redeploy": "{{name}} atjaunināts",
+            "pull": "Attēli pielāgoti priekš {{name}}",
+            "start": "Palaiž",
+            "stop": "Apturēts",
+            "restart": "Pārlādēts",
+            "pause": "Pauzēts",
+            "unpause": "Atjaunots",
+            "down": "{{name}} apturēts",
+            "destroy": "{{name}} iznīcināts"
+          },
+          "actionFailed": "Darbība neizdevās",
+          "saved": "Saglabāts",
+          "saveFailed": "Neizdevās saglabāt",
+          "saveDeploy": "Saglabāt un izvietot",
+          "validate": "Pārbaudīt",
+          "validateFailed": "Neizdevās pārbaudīt failu",
+          "valid": "Compose fails ir derīgs.",
+          "invalid": "Compose fails nav derīgs.",
+          "unsaved": "Nesaglabātas izmaiņas",
+          "noServices": "Šim stekam nav pakalpojumu.",
+          "notCreated": "Nav izveidots",
+          "noRunning": "Nav darbojošos pakalpojumu.",
+          "service": "Pakalpojums",
+          "allServices": "Visi pakalpojumi",
+          "follow": "Sekot",
+          "noLogs": "Vēl nav žurnāla ierakstu.",
+          "logsFailed": "Neizdevās ielādēt žurnāla ierakstus",
+          "envTable": "Tabula",
+          "envRaw": "Neapstrādāts",
+          "addVariable": "Pievienot mainīgo",
+          "noVariables": "Vēl nav mainīgo.",
+          "variableName": "NOSAUKUMS",
+          "variableValue": "vērtība",
+          "reveal": "Rādīt vai slēpt vērtību",
+          "events": "Notikumi",
+          "eventsHint": "Jūsu veikto darbību un pakalpojumu izmaiņu vēsture, kamēr šī kaudze ir atvērta.",
+          "noEvents": "Vēl nekas. Šeit parādīsies darbības un pakalpojumu izmaiņas.",
+          "clearEvents": "Notīrīt",
+          "showOutput": "Rādīt izvadi",
+          "eventState": "{{service}}: no {{from}} uz {{to}}",
+          "eventRemoved": "{{service}} tika noņemts",
+          "eventFailed": "Neizdevās: {{action}}",
+          "event": {
+            "deploy": "{{service}} tika izvietots",
+            "redeploy": "{{service}} tika atjaunots un izvietots",
+            "pull": "{{service}} attēli tika lejupielādēti",
+            "start": "{{service}} tika palaists",
+            "stop": "{{service}} tika apturēts",
+            "restart": "{{service}} tika restartēts",
+            "pause": "{{service}} tika pauzēts",
+            "unpause": "{{service}} tika atsākts",
+            "down": "{{name}} tika apturēts",
+            "destroy": "{{name}} tika iznīcināts"
+          }
+        },
+        "updates": {
+          "badge": "Atjauninājums",
+          "update": "Atjaunināt konteineri",
+          "check": "Pārbaudīt atjauninājumus",
+          "available": "Pieejami {{count}} atjauninājumi. Pārbaudīt vēlreiz",
+          "found": "{{count}} attēliem ir pieejami atjauninājumi",
+          "none": "Visi attēli ir jaunākajā versijā",
+          "checkFailed": "Neizdevās pārbaudīt atjauninājumus",
+          "updated": "{{name}} tika atjaunināts",
+          "pulled": "{{name}} attēls tika lejupielādēts. Lai to izmantotu, izveidojiet konteineru no jauna.",
+          "failed": "Neizdevās atjaunināt {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Meklēt...",
+          "loading": "Ielādē...",
+          "listFailed": "Neizdevās ielādēt sarakstu",
+          "actionFailed": "Darbība neizdevās",
+          "inspectFailed": "Neizdevās ielādēt detaļas",
+          "noMatches": "Nav atbilstošu rezultātu",
+          "untagged": "Bez etiķetes",
+          "repository": "Depo",
+          "tag": "Etiķete",
+          "id": "ID",
+          "size": "Izmērs",
+          "created": "Izveidots",
+          "driver": "Draiveris",
+          "mountpoint": "Pievienošanas punkts",
+          "usage": "Izmantošana",
+          "inUse": "Lietošanā",
+          "unused": "Nekļūst lietots",
+          "all": "Visi",
+          "inspect": "Detaļas",
+          "prune": "Noņemt nelietotos",
+          "image": {
+            "title": "Attēli",
+            "count": "{{count}} attēli",
+            "add": "Ielādēt attēlu",
+            "save": "Ielādēt",
+            "ref": "Attēls",
+            "refHint": "Piemēram, nginx:latest vai ghcr.io/owner/app:1.2. Lielu attēlu ielāde var aizņemt laiku.",
+            "empty": "Šajā resursdatorā nav attēlu",
+            "confirmRemove": "Vai noņemt attēlu {{name}}?",
+            "confirmPrune": "Vai noņemt visus attēlus, kurus neizmanto neviens konteiners? Tas var atbrīvot daudz vietas, un attēlus vēlāk būs jāielādē atkārtoti."
+          },
+          "volume": {
+            "title": "Sējumi",
+            "count": "{{count}} sējumi",
+            "add": "Jauns sējums",
+            "save": "Izveidot",
+            "empty": "Šajā resursdatorā nav sējumu",
+            "confirmRemove": "Vai noņemt sējumu {{name}}? Tā dati tiks dzēsti.",
+            "confirmPrune": "Vai noņemt visus sējumus, kurus neizmanto neviens konteiners? To dati tiks dzēsti."
+          },
+          "network": {
+            "title": "Tīkli",
+            "count": "{{count}} tīkli",
+            "add": "Jauns tīkls",
+            "save": "Izveidot",
+            "subnet": "Apakštīkls (neobligāti)",
+            "empty": "Šajā resursdatorā nav tīklu",
+            "confirmRemove": "Vai noņemt tīklu {{name}}?",
+            "confirmPrune": "Vai noņemt visus tīklus, kurus neizmanto neviens konteiners?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Neizdevās lasīt no starpliktuves. Pārliecinieties, ka ir piešķirtas starpliktuves atļaujas.",
+        "clipboardWriteFailed": "Neizdevās kopēt uz starpliktuvi. Pārliecinieties, ka lapa tiek apkalpota caur HTTPS vai localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Izmantot Docker",
+          "description": "Atvērt Docker pārvaldnieku un konteineru konsoles mezglos, kuros ir ieslēgts Docker."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Ieslēgt Docker",
+            "description": "Pārvaldiet konteinerus šajā serverī."
+          },
+          "containerRuntime": {
+            "label": "Konteineru izpildvidē",
+            "description": "Izvēlieties komandrindu, kas tiek izmantota konteineru pārvaldībai šajā serverī",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Komandrindas ceļš",
+            "description": "Pilns ceļš uz docker vai podman programmu, tiem hostiem, kur tā nav PATH mainīgajā, piemēram, /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker QNAP ierīcēs. Atstājiet tukšu, lai izmantotu augstāk norādīto izpildvidi."
+          },
+          "dockerSudo": {
+            "label": "Docker izpilde",
+            "description": "Kā šajā hostā tiek izpildītas Docker komandas. Sudo ar paroli izmanto šim hostam saglabāto Sudo paroli.",
+            "none": "Tieši",
+            "password": "Ar sudo un saglabāto Sudo paroli",
+            "passwordless": "Ar sudo bez paroles"
+          },
+          "alertProblems": {
+            "label": "Brīdinājums par konteinera problēmām",
+            "description": "Nosūtīt brīdinājumu, ja konteineram rodas veselības problēmas, tas nepārtraukti restartējas vai izbeidz darbību ar kļūdu."
+          },
+          "enableStacks": {
+            "label": "Kaužu pārvaldība",
+            "description": "Pārvaldīt compose kaužas šajā resursdatorā. Administratoram arī ir jāļauj to izmantot."
+          },
+          "stacksRoot": {
+            "label": "Kaužu mape",
+            "description": "Mape resursdatorā, kurā katram kauzai ir sava mape ar compose failu."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Kaužu pārvaldība",
+            "description": "Ļaut resursdatoriem izmantot compose kaužu pārvaldību. Kamēr šī opcija ir izslēgta, tā ir slēpta un bloķēta visiem."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Nepieciešams attālināts serveris. Lai izmantotu šo savienojuma veidu, pieslēdzieties attālinātam serverim Iestatījumos."
+      },
+      "hosts": {
+        "docsLink": "Apskatīt dokumentāciju",
+        "hostNotFound": "Serveris nav atrasts",
+        "loadingHost": "Notiek servera ielāde..."
+      },
+      "common": {
+        "remove": "Noņemt",
+        "cancel": "Atcelt",
+        "save": "Saglabāt"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Pārvaldiet Docker un Podman konteinerus savos hostos caur SSH, ar žurnāliem, statistiku un konsole."
+      },
+      "tile": {
+        "title": "Konteineri",
+        "empty": "Šajā resursdatorā Docker nav pieejams.",
+        "running": "Darbojas",
+        "stopped": "Apturēts",
+        "unhealthy": "Nesderīgs"
+      },
+      "card": {
+        "title": "Docker mezgli",
+        "loading": "Ielādē...",
+        "refresh": "Pārbaudīt vēlreiz",
+        "empty": "Nav mezglu, kuriem ir ieslēgts Docker.",
+        "summary": "Darbojas {{running}} no {{total}} konteineriem",
+        "counts": "{{running}} darbojas | {{stopped}} apturēti",
+        "unhealthy_zero": "0 nederīgi",
+        "unhealthy_one": "{{count}} nederīgs",
+        "unhealthy_other": "{{count}} nederīgi"
+      },
+      "operations": {
+        "list": {
+          "title": "Konteineru saraksts"
+        },
+        "summary": {
+          "title": "Konteinera kopsavilkums"
+        },
+        "start": {
+          "title": "Palaikt konteineru"
+        },
+        "stop": {
+          "title": "Apturēt konteineru"
+        },
+        "restart": {
+          "title": "Restartēt konteineru"
+        },
+        "pause": {
+          "title": "Pauzēt konteineru"
+        },
+        "unpause": {
+          "title": "Atsākt konteineru"
+        },
+        "remove": {
+          "title": "Noņemt konteineru",
+          "force": "Piespiedu veidā noņemt darbojošos konteineru"
+        },
+        "container": {
+          "title": "Konteineri",
+          "image": "Attēls",
+          "status": "Statuss",
+          "ports": "Porti"
+        },
+        "unhealthy": {
+          "title": "Nesderīgi konteineri"
+        },
+        "pullImage": {
+          "title": "Ielādēt attēlu"
+        },
+        "image": {
+          "ref": "Attēls"
+        },
+        "removeImage": {
+          "title": "Noņemt attēlu"
+        },
+        "pruneImages": {
+          "title": "Noņemt nelietotos attēlus",
+          "all": "Arī noņemt etiķetētos attēlus, kurus neizmanto neviens konteiners"
+        },
+        "createVolume": {
+          "title": "Izveidot sējumu",
+          "name": "Sējuma nosaukums"
+        },
+        "removeVolume": {
+          "title": "Noņemt sējumu",
+          "name": "Sējuma nosaukums"
+        },
+        "pruneVolumes": {
+          "title": "Noņemt nelietotos sējumus"
+        },
+        "createNetwork": {
+          "title": "Izveidot tīklu",
+          "name": "Tīkla nosaukums",
+          "driver": "Draiveris",
+          "subnet": "Apakštīkls",
+          "drivers": {
+            "bridge": "Tilta",
+            "overlay": "Pārklājuma",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Noņemt tīklu",
+          "name": "Tīkla nosaukums"
+        },
+        "pruneNetworks": {
+          "title": "Noņemt neizmantotos tīklus"
+        }
+      },
+      "tree": {
+        "containers": "Konteineri"
+      }
     }
   }
 }

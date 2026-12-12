@@ -95,7 +95,7 @@ describe("shutdownPlugins closes what plugins own", () => {
     const bundled = tempRoot("termix-bundled-");
     const user = tempRoot("termix-data-");
     createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       root: bundled,
       backendSource: DOCKER_LIKE,
     });
@@ -104,7 +104,7 @@ describe("shutdownPlugins closes what plugins own", () => {
 
     const loader = new PluginLoader();
     await loader.loadAll();
-    await loader.activate("docker");
+    await loader.activate("container-tool");
 
     expect(await isListening(CONSOLE_PORT)).toBe(true);
 

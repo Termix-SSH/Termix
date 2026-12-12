@@ -4207,6 +4207,460 @@
         "loading": "Memuatkan...",
         "empty": "Tiada sesi jauh yang dibuka"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker tidak didayakan untuk hos ini",
+        "validating": "Memvalidasi Docker...",
+        "connecting": "Menyambung...",
+        "error": "Ralat",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Gagal menyambung ke Docker",
+        "containerStarted": "Bekas {{name}} dimulakan",
+        "failedToStartContainer": "Gagal memulakan bekas {{name}}: {{error}}",
+        "containerStopped": "Bekas {{name}} dihentikan",
+        "failedToStopContainer": "Gagal menghentikan bekas {{name}}: {{error}}",
+        "containerRestarted": "Bekas {{name}} dimulakan semula",
+        "failedToRestartContainer": "Gagal memulakan semula bekas {{name}}: {{error}}",
+        "containerPaused": "Bekas {{name}} dijeda",
+        "containerUnpaused": "Jeda bekas {{name}} dibatalkan",
+        "failedToTogglePauseContainer": "Gagal menukar keadaan jeda untuk bekas {{name}}: {{error}}",
+        "containerRemoved": "Bekas {{name}} dialih keluar",
+        "failedToRemoveContainer": "Gagal mengalih keluar bekas {{name}}: {{error}}",
+        "image": "Imej",
+        "ports": "Port",
+        "noPorts": "Tiada port",
+        "start": "Mula",
+        "stop": "Hentikan",
+        "pause": "Jeda",
+        "resume": "Sambung semula",
+        "restart": "Mula semula",
+        "remove": "Alih keluar",
+        "status": "Status",
+        "actions": "Tindakan",
+        "confirmRemoveContainer": "Adakah anda pasti mahu mengalih keluar bekas '{{name}}'? Tindakan ini tidak boleh dibatalkan.",
+        "runningContainerWarning": "Amaran: Bekas ini sedang berjalan. Mengalih keluarnya akan menghentikan bekas terlebih dahulu.",
+        "loadingContainers": "Memuatkan bekas...",
+        "manager": "Pengurus Docker",
+        "autoRefresh": "Segarkan Automatik",
+        "timestamps": "Cap masa",
+        "lines": "baris",
+        "filterLogs": "Tapis log...",
+        "refresh": "Segarkan",
+        "download": "Muat turun",
+        "clear": "Kosongkan",
+        "logsDownloaded": "Log berjaya dimuat turun",
+        "copyLogs": "Salin log",
+        "logsCopied_other": "{{count}} baris disalin",
+        "failedToCopyLogs": "Gagal menyalin log",
+        "last50": "50 terakhir",
+        "last100": "100 terakhir",
+        "last500": "500 terakhir",
+        "last1000": "1000 terakhir",
+        "allLogs": "Semua Log",
+        "noLogsMatching": "Tiada log sepadan dengan \"{{query}}\"",
+        "noLogsAvailable": "Tiada log tersedia",
+        "noContainersFound": "Tiada bekas ditemui",
+        "noContainersFoundHint": "Tiada bekas Docker tersedia pada hos ini",
+        "searchPlaceholder": "Cari bekas...",
+        "allStatuses": "Semua Status",
+        "stateRunning": "Berjalan",
+        "statePaused": "Dijeda",
+        "stateExited": "Keluar",
+        "stateRestarting": "Memulakan semula",
+        "noContainersMatchFilters": "Tiada bekas sepadan dengan penapis anda",
+        "noContainersMatchFiltersHint": "Cuba laraskan carian atau kriteria penapis anda",
+        "failedToFetchStats": "Gagal mendapatkan statistik kontena",
+        "containerNotRunning": "Kontena tidak berjalan",
+        "startContainerToViewStats": "Mula kontena untuk melihat statistik",
+        "loadingStats": "Memuatkan statistik...",
+        "errorLoadingStats": "Ralat memuatkan statistik",
+        "noStatsAvailable": "Tiada statistik tersedia",
+        "cpuUsage": "Penggunaan CPU",
+        "current": "Semasa",
+        "memoryUsage": "Penggunaan Memori",
+        "networkIo": "I/O Rangkaian",
+        "input": "Input",
+        "output": "Output",
+        "blockIo": "I/O Blok",
+        "read": "Baca",
+        "write": "Tulis",
+        "pids": "PIDs",
+        "containerInformation": "Maklumat Kontena",
+        "name": "Nama",
+        "id": "ID",
+        "state": "Status",
+        "containerMustBeRunning": "Kontena mesti berjalan untuk mengakses konsol",
+        "verificationCodePrompt": "Masukkan kod pengesahan",
+        "totpVerificationFailed": "Pengesahan TOTP gagal. Sila cuba lagi.",
+        "incorrectPassphrase": "Frasa laluan salah. Sila cuba lagi.",
+        "browserSignInFailed": "Log masuk gagal. Sila cuba lagi.",
+        "connectedTo": "Sambung ke {{containerName}}",
+        "disconnected": "Putus sambungan",
+        "consoleError": "Ralat konsol",
+        "errorMessage": "Ralat: {{message}}",
+        "failedToConnect": "Gagal menyambung ke kontena",
+        "console": "Konsol",
+        "selectShell": "Pilih shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Sambung",
+        "disconnect": "Putus sambungan",
+        "notConnected": "Tidak disambung",
+        "copyConsole": "Salin output konsol",
+        "consoleCopied": "Output konsol disalin",
+        "clickToConnect": "Klik sambung untuk memulakan sesi shell",
+        "connectingTo": "Menyambung ke {{containerName}}...",
+        "containerNotFound": "Kontena tidak dijumpai",
+        "backToList": "Kembali ke Senarai",
+        "logs": "Log",
+        "stats": "Statistik",
+        "consoleTab": "Konsol",
+        "startContainerToAccess": "Mula kontena untuk mengakses konsol",
+        "noHostSelected": "Tiada hos dipilih",
+        "failedToFetchLogs": "Gagal mendapatkan log: {{error}}",
+        "failedToDownloadLogs": "Gagal memuat turun log: {{error}}",
+        "notEnabledHint": "Hidupkan Docker dalam tetapan hos ini untuk menguruskan kontenanya.",
+        "shellChanged": "Shell \"{{requested}}\" tidak tersedia. Menggunakan \"{{shell}}\" sebagai gantinya.",
+        "failedToConnectWithError": "Gagal menyambung: {{error}}",
+        "errorCode": "Kod ralat: {{code}}",
+        "stacks": {
+          "title": "Stack",
+          "current": "Kontena",
+          "manage": "Stack",
+          "new": "Stack baru",
+          "create": "Cipta stack",
+          "search": "Cari stack...",
+          "loading": "Memuatkan stack...",
+          "empty": "Tiada stack lagi. Stack berada di {{root}} pada hos ini, satu folder setiap satu.",
+          "noMatches": "Tiada stack sepadan.",
+          "external": "Di luar folder stack",
+          "servicesRunning": "{{running}} daripada {{total}} sedang berjalan",
+          "listFailed": "Tidak dapat memuatkan stack",
+          "loadFailed": "Tidak dapat memuatkan stack",
+          "notFound": "Stack ini tidak lagi wujud.",
+          "state": {
+            "running": "Berjalan",
+            "partial": "Sebahagian",
+            "stopped": "Berhenti",
+            "paused": "Jeda",
+            "not-deployed": "Tidak diternyata"
+          },
+          "name": "Nama",
+          "nameHint": "Dicipta di {{root}}. Gunakan huruf kecil, nombor, - dan _.",
+          "nameInvalid": "Gunakan huruf kecil, nombor, - dan _ sahaja.",
+          "envOptional": "Fail persekitaran (pilihan)",
+          "created": "Stack {{name}} dicipta",
+          "createFailed": "Tidak dapat mencipta stack",
+          "overview": "Gambaran keseluruhan",
+          "compose": "Compose",
+          "env": "Persekitaran",
+          "deploy": "Terima",
+          "redeploy": "Tarik dan terima",
+          "pull": "Tarik",
+          "down": "Tutup",
+          "destroy": "Musnahkan",
+          "deleteFiles": "Padam fail",
+          "keepFiles": "Simpan fail",
+          "confirm": {
+            "down": "Hentikan dan buang kontena {{name}}? Isipadu disimpan.",
+            "destroy": "Musnahkan {{name}}? Ini akan membuang kontena, rangkaian dan isipadunya.",
+            "deleteFiles": "Juga padam folder stack {{name}} dari hos?"
+          },
+          "done": {
+            "deploy": "{{name}} diterima",
+            "redeploy": "{{name}} dikemas kini",
+            "pull": "Imej ditarik untuk {{name}}",
+            "start": "Dimulakan",
+            "stop": "Berhenti",
+            "restart": "Mula semula",
+            "pause": "Jeda",
+            "unpause": "Diteruskan",
+            "down": "{{name}} ditutup",
+            "destroy": "{{name}} dimusnahkan"
+          },
+          "actionFailed": "Tindakan gagal",
+          "saved": "Disimpan",
+          "saveFailed": "Tidak dapat menyimpan",
+          "saveDeploy": "Simpan dan terima",
+          "validate": "Semak",
+          "validateFailed": "Tidak dapat memeriksa fail",
+          "valid": "Fail compose adalah sah.",
+          "invalid": "Fail compose tidak sah.",
+          "unsaved": "Perubahan tidak disimpan",
+          "noServices": "Stack ini tiada perkhidmatan.",
+          "notCreated": "Tidak dicipta",
+          "noRunning": "Tiada perkhidmatan berjalan.",
+          "service": "Perkhidmatan",
+          "allServices": "Semua perkhidmatan",
+          "follow": "Ikuti",
+          "noLogs": "Tiada log lagi.",
+          "logsFailed": "Tidak dapat memuat log",
+          "envTable": "Jadual",
+          "envRaw": "Mentah",
+          "addVariable": "Tambah pemboleh ubah",
+          "noVariables": "Tiada pemboleh ubah lagi.",
+          "variableName": "NAMA",
+          "variableValue": "nilai",
+          "reveal": "Tunjuk atau sembunyikan nilai",
+          "events": "Peristiwa",
+          "eventsHint": "Tindakan yang anda jalankan dan perubahan pada perkhidmatan semasa tumpukan ini dibuka.",
+          "noEvents": "Tiada lagi. Tindakan dan perubahan perkhidmatan akan dipaparkan di sini.",
+          "clearEvents": "Kosongkan",
+          "showOutput": "Tunjuk output",
+          "eventState": "{{service}}: {{from}} ke {{to}}",
+          "eventRemoved": "{{service}} telah dialih keluar",
+          "eventFailed": "Gagal: {{action}}",
+          "event": {
+            "deploy": "{{service}} telah diteroka",
+            "redeploy": "Tarik dan teroka {{service}}",
+            "pull": "Tarik imej untuk {{service}}",
+            "start": "Mulakan {{service}}",
+            "stop": "Hentikan {{service}}",
+            "restart": "Mula semula {{service}}",
+            "pause": "Jeda {{service}}",
+            "unpause": "Sambung semula {{service}}",
+            "down": "Tutup {{name}}",
+            "destroy": "Musnahkan {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Kemas kini",
+          "update": "Kemas kini bekas",
+          "check": "Semak kemas kini",
+          "available": "{{count}} kemas kini tersedia. Semak semula",
+          "found": "{{count}} imej mempunyai kemas kini",
+          "none": "Semua imej adalah terkini",
+          "checkFailed": "Tidak dapat semak kemas kini",
+          "updated": "{{name}} dikemas kini",
+          "pulled": "Imej ditarik untuk {{name}}. Cipta semula bekas untuk menggunakannya.",
+          "failed": "Tidak dapat kemas kini {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Cari...",
+          "loading": "Memuatkan...",
+          "listFailed": "Tidak dapat memuatkan senarai",
+          "actionFailed": "Tindakan gagal",
+          "inspectFailed": "Tidak dapat memuatkan butiran",
+          "noMatches": "Tiada padanan",
+          "untagged": "Tanpa tag",
+          "repository": "Repositori",
+          "tag": "Tag",
+          "id": "ID",
+          "size": "Saiz",
+          "created": "Dicipta",
+          "driver": "Pemacu",
+          "mountpoint": "Titik mount",
+          "usage": "Penggunaan",
+          "inUse": "Sedang digunakan",
+          "unused": "Tidak digunakan",
+          "all": "Semua",
+          "inspect": "Butiran",
+          "prune": "Buang yang tidak digunakan",
+          "image": {
+            "title": "Imej",
+            "count": "{{count}} imej",
+            "add": "Tarik imej",
+            "save": "Tarik",
+            "ref": "Imej",
+            "refHint": "Seperti nginx:latest atau ghcr.io/owner/app:1.2. Menarik imej besar mungkin mengambil masa yang lama.",
+            "empty": "Tiada imej pada hos ini",
+            "confirmRemove": "Buang imej {{name}}?",
+            "confirmPrune": "Buang semua imej yang tidak digunakan oleh mana-mana kontena? Ini boleh membebaskan banyak ruang, dan imej perlu ditarik semula kemudian."
+          },
+          "volume": {
+            "title": "Isipadu",
+            "count": "{{count}} isipadu",
+            "add": "Isipadu baharu",
+            "save": "Cipta",
+            "empty": "Tiada isipadu pada hos ini",
+            "confirmRemove": "Buang isipadu {{name}}? Datanya akan dipadam.",
+            "confirmPrune": "Buang semua isipadu yang tidak digunakan oleh mana-mana kontena? Datanya akan dipadam."
+          },
+          "network": {
+            "title": "Rangkaian",
+            "count": "{{count}} rangkaian",
+            "add": "Rangkaian baharu",
+            "save": "Cipta",
+            "subnet": "Subnet (pilihan)",
+            "empty": "Tiada rangkaian pada hos ini",
+            "confirmRemove": "Buang rangkaian {{name}}?",
+            "confirmPrune": "Buang semua rangkaian yang tidak digunakan oleh mana-mana kontena?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Gagal membaca dari papan klip. Pastikan kebenaran papan klip diberikan.",
+        "clipboardWriteFailed": "Gagal menyalin ke papan klip. Pastikan halaman dilayan melalui HTTPS atau localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Gunakan Docker",
+          "description": "Buka pengurus Docker dan konsol kontena pada hos dengan Docker dihidupkan."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Hidupkan Docker",
+            "description": "Urus kontena pada hos ini."
+          },
+          "containerRuntime": {
+            "label": "Masa Jalan Kontena",
+            "description": "Pilih CLI yang digunakan untuk pengurusan kontena pada hos ini",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Laluan CLI",
+            "description": "Laluan penuh ke program docker atau podman, untuk hos di mana ia tidak berada dalam PATH, seperti /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker pada QNAP. Kosongkan untuk menggunakan masa berjalan di atas."
+          },
+          "dockerSudo": {
+            "label": "Jalankan Docker",
+            "description": "Bagaimana arahan Docker dijalankan pada hos ini. Sudo dengan kata laluan menggunakan Kata Laluan Sudo yang disimpan untuk hos ini.",
+            "none": "Secara langsung",
+            "password": "Dengan sudo dan Kata Laluan Sudo yang disimpan",
+            "passwordless": "Dengan sudo tanpa kata laluan"
+          },
+          "alertProblems": {
+            "label": "Amaran masalah kontena",
+            "description": "Hantar amaran apabila kontena menjadi tidak sihat, sentiasa mula semula atau keluar dengan ralat."
+          },
+          "enableStacks": {
+            "label": "Pengurusan tumpukan",
+            "description": "Urus tumpukan komposisi pada hos ini. Pentadbir juga perlu mengizinkannya."
+          },
+          "stacksRoot": {
+            "label": "Folder tumpukan",
+            "description": "Folder pada hos di mana setiap tumpukan mempunyai foldernya sendiri dengan fail komposisi."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Pengurusan tumpukan",
+            "description": "Benarkan hos menggunakan pengurusan tumpukan komposisi. Apabila ini dimatikan, ia disembunyikan dan disekat untuk semua orang."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Pelayan jauh diperlukan. Sambungkan pelayan jauh dalam Tetapan untuk menggunakan jenis sambungan ini."
+      },
+      "hosts": {
+        "docsLink": "Lihat dokumen",
+        "hostNotFound": "Hos tidak dijumpai",
+        "loadingHost": "Memuatkan hos..."
+      },
+      "common": {
+        "remove": "Buang",
+        "cancel": "Batal",
+        "save": "Simpan"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Uruskan kontena Docker dan Podman pada hos anda melalui SSH, dengan log, statistik dan konsol."
+      },
+      "tile": {
+        "title": "Kontena",
+        "empty": "Docker tidak boleh dicapai pada hos ini.",
+        "running": "Berjalan",
+        "stopped": "Berhenti",
+        "unhealthy": "Tidak sihat"
+      },
+      "card": {
+        "title": "Hos Docker",
+        "loading": "Memuatkan...",
+        "refresh": "Semak semula",
+        "empty": "Tiada hos yang mengaktifkan Docker.",
+        "summary": "{{running}} daripada {{total}} bekas sedang berjalan",
+        "counts": "{{running}} berjalan | {{stopped}} dihentikan",
+        "unhealthy_other": "{{count}} tidak sihat"
+      },
+      "operations": {
+        "list": {
+          "title": "Senaraikan kontena"
+        },
+        "summary": {
+          "title": "Ringkasan kontena"
+        },
+        "start": {
+          "title": "Mula kontena"
+        },
+        "stop": {
+          "title": "Hentikan kontena"
+        },
+        "restart": {
+          "title": "Mula semula kontena"
+        },
+        "pause": {
+          "title": "Jeda kontena"
+        },
+        "unpause": {
+          "title": "Sambung semula kontena"
+        },
+        "remove": {
+          "title": "Buang kontena",
+          "force": "Paksa buang kontena yang sedang berjalan"
+        },
+        "container": {
+          "title": "Kontena",
+          "image": "Imej",
+          "status": "Status",
+          "ports": "Port"
+        },
+        "unhealthy": {
+          "title": "Kontena tidak sihat"
+        },
+        "pullImage": {
+          "title": "Tarik imej"
+        },
+        "image": {
+          "ref": "Imej"
+        },
+        "removeImage": {
+          "title": "Buang imej"
+        },
+        "pruneImages": {
+          "title": "Buang imej yang tidak digunakan",
+          "all": "Juga buang imej bertag yang tidak digunakan oleh mana-mana kontena"
+        },
+        "createVolume": {
+          "title": "Cipta isipadu",
+          "name": "Nama isipadu"
+        },
+        "removeVolume": {
+          "title": "Buang isipadu",
+          "name": "Nama isipadu"
+        },
+        "pruneVolumes": {
+          "title": "Buang isipadu yang tidak digunakan"
+        },
+        "createNetwork": {
+          "title": "Cipta rangkaian",
+          "name": "Nama rangkaian",
+          "driver": "Pemacu",
+          "subnet": "Subnet",
+          "drivers": {
+            "bridge": "Jambatan",
+            "overlay": "Tindanan",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Buang rangkaian",
+          "name": "Nama rangkaian"
+        },
+        "pruneNetworks": {
+          "title": "Buang rangkaian yang tidak digunakan"
+        }
+      },
+      "tree": {
+        "containers": "Kontena"
+      }
     }
   }
 }

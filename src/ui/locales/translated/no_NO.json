@@ -4312,6 +4312,462 @@
         "loading": "Laster...",
         "empty": "Ingen åpne fjernsesjoner"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker er ikke aktivert for denne verten",
+        "validating": "Validerer Docker...",
+        "connecting": "Kobler til...",
+        "error": "Feil",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Kunne ikke koble til Docker",
+        "containerStarted": "Beholderen {{name}} er startet",
+        "failedToStartContainer": "Kunne ikke starte beholderen {{name}}: {{error}}",
+        "containerStopped": "Beholderen {{name}} er stoppet",
+        "failedToStopContainer": "Kunne ikke stoppe beholderen {{name}}: {{error}}",
+        "containerRestarted": "Beholderen {{name}} er omstartet",
+        "failedToRestartContainer": "Kunne ikke omstarte beholderen {{name}}: {{error}}",
+        "containerPaused": "Beholderen {{name}} er satt på pause",
+        "containerUnpaused": "Beholderen {{name}} er gjenopptatt",
+        "failedToTogglePauseContainer": "Kunne ikke bytte pausestatus for beholderen {{name}}: {{error}}",
+        "containerRemoved": "Beholderen {{name}} er fjernet",
+        "failedToRemoveContainer": "Kunne ikke fjerne beholderen {{name}}: {{error}}",
+        "image": "Bilde",
+        "ports": "Porter",
+        "noPorts": "Ingen porter",
+        "start": "Start",
+        "stop": "Stopp",
+        "pause": "Pause",
+        "resume": "Gjenoppta",
+        "restart": "Omstart",
+        "remove": "Fjern",
+        "status": "Status",
+        "actions": "Handlinger",
+        "confirmRemoveContainer": "Er du sikker på at du vil fjerne beholderen «{{name}}»? Denne handlingen kan ikke angres.",
+        "runningContainerWarning": "Advarsel: Denne beholderen kjører for øyeblikket. Hvis du fjerner den, vil beholderen først bli stoppet.",
+        "loadingContainers": "Laster inn beholdere...",
+        "manager": "Docker-styring",
+        "autoRefresh": "Automatisk oppdatering",
+        "timestamps": "Tidsstempler",
+        "lines": "linjer",
+        "filterLogs": "Filtrer logger...",
+        "refresh": "Oppdater",
+        "download": "Last ned",
+        "clear": "Tøm",
+        "logsDownloaded": "Logger lastet ned",
+        "copyLogs": "Kopier logger",
+        "logsCopied_one": "Kopierte {{count}} linje",
+        "logsCopied_other": "Kopierte {{count}} linjer",
+        "failedToCopyLogs": "Kunne ikke kopiere logger",
+        "last50": "Siste 50",
+        "last100": "Siste 100",
+        "last500": "Siste 500",
+        "last1000": "Siste 1000",
+        "allLogs": "Alle logger",
+        "noLogsMatching": "Ingen logger som matcher «{{query}}»",
+        "noLogsAvailable": "Ingen logger tilgjengelig",
+        "noContainersFound": "Ingen beholdere funnet",
+        "noContainersFoundHint": "Det er ingen Docker-beholdere tilgjengelig på denne verten",
+        "searchPlaceholder": "Søk i beholdere...",
+        "allStatuses": "Alle statuser",
+        "stateRunning": "Kjører",
+        "statePaused": "På pause",
+        "stateExited": "Avsluttet",
+        "stateRestarting": "Omstarter",
+        "noContainersMatchFilters": "Ingen beholdere matcher filtrene dine",
+        "noContainersMatchFiltersHint": "Prøv å justere søket eller filterkriteriene",
+        "failedToFetchStats": "Kunne ikke hente containerstatistikk",
+        "containerNotRunning": "Container kjører ikke",
+        "startContainerToViewStats": "Start containeren for å se statistikk",
+        "loadingStats": "Laster statistikk...",
+        "errorLoadingStats": "Feil ved lasting av statistikk",
+        "noStatsAvailable": "Ingen statistikk tilgjengelig",
+        "cpuUsage": "CPU-bruk",
+        "current": "Nåværende",
+        "memoryUsage": "Minnebruk",
+        "networkIo": "Nettverks-I/O",
+        "input": "Inndata",
+        "output": "Utdata",
+        "blockIo": "Blokk-I/O",
+        "read": "Les",
+        "write": "Skriv",
+        "pids": "PIDs",
+        "containerInformation": "Containerinformasjon",
+        "name": "Navn",
+        "id": "ID",
+        "state": "Tilstand",
+        "containerMustBeRunning": "Containeren må kjøre for å få tilgang til konsollen",
+        "verificationCodePrompt": "Skriv inn verifiseringskode",
+        "totpVerificationFailed": "TOTP-verifisering mislyktes. Vennligst prøv igjen.",
+        "incorrectPassphrase": "Feil passfrase. Vennligst prøv igjen.",
+        "browserSignInFailed": "Innlogging mislyktes. Vennligst prøv igjen.",
+        "connectedTo": "Tilkoblet {{containerName}}",
+        "disconnected": "Frakoblet",
+        "consoleError": "Konsollfeil",
+        "errorMessage": "Feil: {{message}}",
+        "failedToConnect": "Kunne ikke koble til containeren",
+        "console": "Konsoll",
+        "selectShell": "Velg shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Koble til",
+        "disconnect": "Koble fra",
+        "notConnected": "Ikke tilkoblet",
+        "copyConsole": "Kopier konsollutdata",
+        "consoleCopied": "Konsollutdata kopiert",
+        "clickToConnect": "Klikk Koble til for å starte en shellsønsjon",
+        "connectingTo": "Kobler til {{containerName}}...",
+        "containerNotFound": "Container ikke funnet",
+        "backToList": "Tilbake til liste",
+        "logs": "Logger",
+        "stats": "Statistikk",
+        "consoleTab": "Konsoll",
+        "startContainerToAccess": "Start containeren for å få tilgang til konsollen",
+        "noHostSelected": "Ingen vert valgt",
+        "failedToFetchLogs": "Kunne ikke hente logger: {{error}}",
+        "failedToDownloadLogs": "Kunne ikke laste ned logger: {{error}}",
+        "notEnabledHint": "Skru på Docker i innstillingene for denne verten for å administrere containerne.",
+        "shellChanged": "Shell \"{{requested}}\" er ikke tilgjengelig. Bruker \"{{shell}}\" i stedet.",
+        "failedToConnectWithError": "Kunne ikke koble til: {{error}}",
+        "errorCode": "Feilkode: {{code}}",
+        "stacks": {
+          "title": "Stabler",
+          "current": "Containere",
+          "manage": "Stabler",
+          "new": "Ny stabil",
+          "create": "Opprett stabil",
+          "search": "Søk i stabler...",
+          "loading": "Laster inn stabler...",
+          "empty": "Ingen stabler ennå. Stabler ligger i {{root}} på denne verten, én mappe hver.",
+          "noMatches": "Ingen stabler matcher.",
+          "external": "Utenfor stabler-mappen",
+          "servicesRunning": "{{running}} av {{total}} kjører",
+          "listFailed": "Kunne ikke laste inn stabler",
+          "loadFailed": "Kunne ikke laste inn stablen",
+          "notFound": "Denne stablen finnes ikke lenger.",
+          "state": {
+            "running": "Kjører",
+            "partial": "Delvis",
+            "stopped": "Stoppet",
+            "paused": "Pauset",
+            "not-deployed": "Ikke implementert"
+          },
+          "name": "Navn",
+          "nameHint": "Opprettet i {{root}}. Bruk små bokstaver, tall, - og _.",
+          "nameInvalid": "Bruk kun små bokstaver, tall, - og _.",
+          "envOptional": "Miljøfil (valgfritt)",
+          "created": "Stabil {{name}} opprettet",
+          "createFailed": "Kunne ikke opprette stablen",
+          "overview": "Oversikt",
+          "compose": "Compose",
+          "env": "Miljø",
+          "deploy": "Implementer",
+          "redeploy": "Hent og implementer",
+          "pull": "Hent",
+          "down": "Ta ned",
+          "destroy": "Ødelegg",
+          "deleteFiles": "Slett filer",
+          "keepFiles": "Behold filer",
+          "confirm": {
+            "down": "Stopp og fjern containerne til {{name}}? Volumer beholdes.",
+            "destroy": "Ødelegg {{name}}? Dette fjerner containerne, nettverkene og volumene.",
+            "deleteFiles": "Slett også stabler-mappen til {{name}} fra verten?"
+          },
+          "done": {
+            "deploy": "{{name}} implementert",
+            "redeploy": "{{name}} oppdatert",
+            "pull": "Bilder hentet for {{name}}",
+            "start": "Startet",
+            "stop": "Stoppet",
+            "restart": "Omstartet",
+            "pause": "Pauset",
+            "unpause": "Gjenopptatt",
+            "down": "{{name}} tatt ned",
+            "destroy": "{{name}} ødelagt"
+          },
+          "actionFailed": "Handlingen mislyktes",
+          "saved": "Lagret",
+          "saveFailed": "Kunne ikke lagre",
+          "saveDeploy": "Lagre og implementer",
+          "validate": "Sjekk",
+          "validateFailed": "Kunne ikke sjekke filen",
+          "valid": "Compose-filen er gyldig.",
+          "invalid": "Compose-filen er ikke gyldig.",
+          "unsaved": "Ulagrede endringer",
+          "noServices": "Denne stablen har ingen tjenester.",
+          "notCreated": "Ikke opprettet",
+          "noRunning": "Ingen tjeneste kjører.",
+          "service": "Tjeneste",
+          "allServices": "Alle tjenester",
+          "follow": "Følg",
+          "noLogs": "Ingen logger ennå.",
+          "logsFailed": "Kunne ikke laste inn logger",
+          "envTable": "Tabell",
+          "envRaw": "Rå",
+          "addVariable": "Legg til variabel",
+          "noVariables": "Ingen variabler ennå.",
+          "variableName": "NAVN",
+          "variableValue": "verdi",
+          "reveal": "Vis eller skjul verdi",
+          "events": "Hendelser",
+          "eventsHint": "Handlinger du utfører og endringer i tjenester mens denne stacken er åpen.",
+          "noEvents": "Ingenting ennå. Handlinger og tjenesteendringer vises her.",
+          "clearEvents": "Tøm",
+          "showOutput": "Vis output",
+          "eventState": "{{service}}: {{from}} til {{to}}",
+          "eventRemoved": "{{service}} ble fjernet",
+          "eventFailed": "Mislyktes: {{action}}",
+          "event": {
+            "deploy": "Utrullet {{service}}",
+            "redeploy": "Hentet og utrullet {{service}}",
+            "pull": "Hentet bilder for {{service}}",
+            "start": "Startet {{service}}",
+            "stop": "Stoppet {{service}}",
+            "restart": "Omstartet {{service}}",
+            "pause": "Satt {{service}} på pause",
+            "unpause": "Gjenopptok {{service}}",
+            "down": "Tok ned {{name}}",
+            "destroy": "Ødela {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Oppdatering",
+          "update": "Oppdater beholder",
+          "check": "Sjekk etter oppdateringer",
+          "available": "{{count}} oppdateringer tilgjengelig. Sjekk igjen",
+          "found": "{{count}} bilder har oppdateringer",
+          "none": "Alle bilder er oppdatert",
+          "checkFailed": "Kunne ikke sjekke etter oppdateringer",
+          "updated": "{{name}} oppdatert",
+          "pulled": "Bilde hentet for {{name}}. Opprett beholderen på nytt for å bruke den.",
+          "failed": "Kunne ikke oppdatere {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Søk...",
+          "loading": "Laster...",
+          "listFailed": "Kunne ikke laste listen",
+          "actionFailed": "Handlingen mislyktes",
+          "inspectFailed": "Kunne ikke laste detaljene",
+          "noMatches": "Ingen treff",
+          "untagged": "Uten tagg",
+          "repository": "Repository",
+          "tag": "Tagg",
+          "id": "ID",
+          "size": "Størrelse",
+          "created": "Opprettet",
+          "driver": "Driver",
+          "mountpoint": "Monteringspunkt",
+          "usage": "Bruk",
+          "inUse": "I bruk",
+          "unused": "Ubrukt",
+          "all": "Alle",
+          "inspect": "Detaljer",
+          "prune": "Fjern ubrukte",
+          "image": {
+            "title": "Bilder",
+            "count": "{{count}} bilder",
+            "add": "Hent bilde",
+            "save": "Hent",
+            "ref": "Bilde",
+            "refHint": "Som nginx:latest eller ghcr.io/owner/app:1.2. Det kan ta litt tid å hente et stort bilde.",
+            "empty": "Ingen bilder på denne verten",
+            "confirmRemove": "Fjern bildet {{name}}?",
+            "confirmPrune": "Fjern alle bilder som ingen beholder bruker? Dette kan frigjøre mye plass, og bildene må hentes på nytt senere."
+          },
+          "volume": {
+            "title": "Volumer",
+            "count": "{{count}} volumer",
+            "add": "Nytt volum",
+            "save": "Opprett",
+            "empty": "Ingen volumer på denne verten",
+            "confirmRemove": "Fjern volumet {{name}}? Dataene slettes.",
+            "confirmPrune": "Fjern alle volumer som ingen beholder bruker? Dataene deres slettes."
+          },
+          "network": {
+            "title": "Nettverk",
+            "count": "{{count}} nettverk",
+            "add": "Nytt nettverk",
+            "save": "Opprett",
+            "subnet": "Subnett (valgfritt)",
+            "empty": "Ingen nettverk på denne verten",
+            "confirmRemove": "Fjern nettverket {{name}}?",
+            "confirmPrune": "Fjern alle nettverk som ingen beholder bruker?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Kunne ikke lese fra utklippstavlen. Sørg for at tillatelser for utklippstavlen er gitt.",
+        "clipboardWriteFailed": "Kunne ikke kopiere til utklippstavlen. Sørg for at siden leveres over HTTPS eller localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Bruk Docker",
+          "description": "Åpne Docker-administratoren og containerkonsoller på verter med Docker aktivert."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Aktiver Docker",
+            "description": "Administrer containere på denne verten."
+          },
+          "containerRuntime": {
+            "label": "Container Runtime",
+            "description": "Velg kommandolinjeverktøyet som brukes til containeradministrasjon på denne verten",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Kommandolinjepath",
+            "description": "Fullstendig sti til docker- eller podman-programmet, for vertsmaskiner der det ikke er i PATH, som /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker på QNAP. La stå tomt for å bruke kjøretiden over."
+          },
+          "dockerSudo": {
+            "label": "Kjør Docker",
+            "description": "Hvordan Docker-kommandoer kjøres på denne vertsmaskinen. Sudo med passord bruker det lagrede Sudo-passordet for denne vertsmaskinen.",
+            "none": "Direkte",
+            "password": "Med sudo og det lagrede Sudo-passordet",
+            "passwordless": "Med passordløs sudo"
+          },
+          "alertProblems": {
+            "label": "Varsel ved containerproblemer",
+            "description": "Send et varsel når en container blir ustabil, starter på nytt eller avsluttes med en feil."
+          },
+          "enableStacks": {
+            "label": "Stack-styring",
+            "description": "Styr compose-stacker på denne verten. En administrator må også tillate dette."
+          },
+          "stacksRoot": {
+            "label": "Stack-mappe",
+            "description": "Mappen på verten der hver stack har sin egen mappe med en compose-fil."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Stack-styring",
+            "description": "La verter bruke compose-stack-styring. Når dette er av, er det skjult og blokkert for alle."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Ekstern tjener kreves. Koble til en ekstern tjener i Innstillinger for å bruke denne tilkopingstypen."
+      },
+      "hosts": {
+        "docsLink": "Vis dokumentasjon",
+        "hostNotFound": "Verten ble ikke funnet",
+        "loadingHost": "Laster vert..."
+      },
+      "common": {
+        "remove": "Fjern",
+        "cancel": "Avbryt",
+        "save": "Lagre"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Administrer Docker- og Podman-containere på vertene dine via SSH, med logger, statistikk og en konsoll."
+      },
+      "tile": {
+        "title": "Containere",
+        "empty": "Docker er ikke tilgjengelig på denne verten.",
+        "running": "Kjører",
+        "stopped": "Stoppet",
+        "unhealthy": "Ustabil"
+      },
+      "card": {
+        "title": "Docker-vert",
+        "loading": "Laster...",
+        "refresh": "Sjekk igjen",
+        "empty": "Ingen vert har Docker aktivert.",
+        "summary": "{{running}} av {{total}} containere kjører",
+        "counts": "{{running}} kjører | {{stopped}} stoppet",
+        "unhealthy_one": "{{count}} ustabil",
+        "unhealthy_other": "{{count}} ustabile"
+      },
+      "operations": {
+        "list": {
+          "title": "List opp containere"
+        },
+        "summary": {
+          "title": "Containeroversikt"
+        },
+        "start": {
+          "title": "Start container"
+        },
+        "stop": {
+          "title": "Stopp container"
+        },
+        "restart": {
+          "title": "Start container på nytt"
+        },
+        "pause": {
+          "title": "Pause container"
+        },
+        "unpause": {
+          "title": "Gjenoppta container"
+        },
+        "remove": {
+          "title": "Fjern container",
+          "force": "Tving fjerning av en kjørende container"
+        },
+        "container": {
+          "title": "Containere",
+          "image": "Bilde",
+          "status": "Status",
+          "ports": "Porter"
+        },
+        "unhealthy": {
+          "title": "Ustabile containere"
+        },
+        "pullImage": {
+          "title": "Hent bilde"
+        },
+        "image": {
+          "ref": "Bilde"
+        },
+        "removeImage": {
+          "title": "Fjern bilde"
+        },
+        "pruneImages": {
+          "title": "Fjern ubrukte bilder",
+          "all": "Fjern også taggede bilder som ingen beholder bruker"
+        },
+        "createVolume": {
+          "title": "Opprett volum",
+          "name": "Volumnavn"
+        },
+        "removeVolume": {
+          "title": "Fjern volum",
+          "name": "Volumnavn"
+        },
+        "pruneVolumes": {
+          "title": "Fjern ubrukte volumer"
+        },
+        "createNetwork": {
+          "title": "Opprett nettverk",
+          "name": "Nettverksnavn",
+          "driver": "Driver",
+          "subnet": "Subnett",
+          "drivers": {
+            "bridge": "Bro",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Fjern nettverk",
+          "name": "Nettverksnavn"
+        },
+        "pruneNetworks": {
+          "title": "Fjern ubrukte nettverk"
+        }
+      },
+      "tree": {
+        "containers": "Containere"
+      }
     }
   }
 }

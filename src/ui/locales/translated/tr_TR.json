@@ -4312,6 +4312,462 @@
         "loading": "Yükleniyor...",
         "empty": "Açık uzaktan oturum yok"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Bu ana bilgisayar için Docker etkin değil",
+        "validating": "Docker doğrulanıyor...",
+        "connecting": "Bağlanıyor...",
+        "error": "Hata",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Docker'a bağlanılamadı",
+        "containerStarted": "{{name}} konteyneri başlatıldı",
+        "failedToStartContainer": "{{name}} konteyneri başlatılamadı: {{error}}",
+        "containerStopped": "{{name}} konteyneri durduruldu",
+        "failedToStopContainer": "{{name}} konteyneri durdurulamadı: {{error}}",
+        "containerRestarted": "{{name}} konteyneri yeniden başlatıldı",
+        "failedToRestartContainer": "{{name}} konteyneri yeniden başlatılamadı: {{error}}",
+        "containerPaused": "{{name}} konteyneri duraklatıldı",
+        "containerUnpaused": "{{name}} konteynerinin duraklatması kaldırıldı",
+        "failedToTogglePauseContainer": "{{name}} konteynerinin duraklatma durumu değiştirilemedi: {{error}}",
+        "containerRemoved": "{{name}} konteyneri kaldırıldı",
+        "failedToRemoveContainer": "{{name}} konteyneri kaldırılamadı: {{error}}",
+        "image": "Görüntü",
+        "ports": "Portlar",
+        "noPorts": "Port yok",
+        "start": "Başlat",
+        "stop": "Durdur",
+        "pause": "Duraklat",
+        "resume": "Devam Et",
+        "restart": "Yeniden Başlat",
+        "remove": "Kaldır",
+        "status": "Durum",
+        "actions": "İşlemler",
+        "confirmRemoveContainer": "'{{name}}' konteynerini kaldırmak istediğinize emin misiniz? Bu işlem geri alınamaz.",
+        "runningContainerWarning": "Uyarı: Bu konteyner şu anda çalışıyor. Kaldırılmadan önce durdurulacaktır.",
+        "loadingContainers": "Konteynerler yükleniyor...",
+        "manager": "Docker Yöneticisi",
+        "autoRefresh": "Otomatik Yenile",
+        "timestamps": "Zaman Damgaları",
+        "lines": "satır",
+        "filterLogs": "Günlükleri filtrele...",
+        "refresh": "Yenile",
+        "download": "İndir",
+        "clear": "Temizle",
+        "logsDownloaded": "Günlükler başarıyla indirildi",
+        "copyLogs": "Günlükleri kopyala",
+        "logsCopied_one": "{{count}} satır kopyalandı",
+        "logsCopied_other": "{{count}} satır kopyalandı",
+        "failedToCopyLogs": "Günlükler kopyalanamadı",
+        "last50": "Son 50",
+        "last100": "Son 100",
+        "last500": "Son 500",
+        "last1000": "Son 1000",
+        "allLogs": "Tüm Günlükler",
+        "noLogsMatching": "\"{{query}}\" ile eşleşen günlük yok",
+        "noLogsAvailable": "Günlük mevcut değil",
+        "noContainersFound": "Konteyner bulunamadı",
+        "noContainersFoundHint": "Bu ana bilgisayarda Docker konteyneri yok",
+        "searchPlaceholder": "Konteyner ara...",
+        "allStatuses": "Tüm Durumlar",
+        "stateRunning": "Çalışıyor",
+        "statePaused": "Duraklatıldı",
+        "stateExited": "Çıktı",
+        "stateRestarting": "Yeniden Başlatılıyor",
+        "noContainersMatchFilters": "Filtrelerinizle eşleşen konteyner yok",
+        "noContainersMatchFiltersHint": "Arama veya filtre kriterlerinizi değiştirmeyi deneyin",
+        "failedToFetchStats": "Konteyner istatistikleri alınamadı",
+        "containerNotRunning": "Konteyner çalışmıyor",
+        "startContainerToViewStats": "İstatistikleri görüntülemek için konteyneri başlatın",
+        "loadingStats": "İstatistikler yükleniyor...",
+        "errorLoadingStats": "İstatistikler yüklenirken hata oluştu",
+        "noStatsAvailable": "İstatistik mevcut değil",
+        "cpuUsage": "CPU Kullanımı",
+        "current": "Mevcut",
+        "memoryUsage": "Bellek Kullanımı",
+        "networkIo": "Ağ G/Ç",
+        "input": "Giriş",
+        "output": "Çıkış",
+        "blockIo": "Blok G/Ç",
+        "read": "Okuma",
+        "write": "Yazma",
+        "pids": "PID'ler",
+        "containerInformation": "Konteyner Bilgileri",
+        "name": "Ad",
+        "id": "Kimlik",
+        "state": "Durum",
+        "containerMustBeRunning": "Konsola erişmek için konteyner çalışıyor olmalıdır",
+        "verificationCodePrompt": "Doğrulama kodunu girin",
+        "totpVerificationFailed": "TOTP doğrulaması başarısız oldu. Lütfen tekrar deneyin.",
+        "incorrectPassphrase": "Yanlış parola. Lütfen tekrar deneyin.",
+        "browserSignInFailed": "Oturum açma başarısız oldu. Lütfen tekrar deneyin.",
+        "connectedTo": "{{containerName}} adlı konteynere bağlanıldı",
+        "disconnected": "Bağlantı kesildi",
+        "consoleError": "Konsol hatası",
+        "errorMessage": "Hata: {{message}}",
+        "failedToConnect": "Konteynere bağlanılamadı",
+        "console": "Konsol",
+        "selectShell": "Kabuk seçin",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Bağlan",
+        "disconnect": "Bağlantıyı Kes",
+        "notConnected": "Bağlı değil",
+        "copyConsole": "Konsol çıktısını kopyala",
+        "consoleCopied": "Konsol çıktısı kopyalandı",
+        "clickToConnect": "Kabuk oturumunu başlatmak için bağlan'a tıklayın",
+        "connectingTo": "{{containerName}} adlı konteynere bağlanılıyor...",
+        "containerNotFound": "Konteyner bulunamadı",
+        "backToList": "Listeye Dön",
+        "logs": "Günlükler",
+        "stats": "İstatistikler",
+        "consoleTab": "Konsol",
+        "startContainerToAccess": "Konsola erişmek için konteyneri başlatın",
+        "noHostSelected": "Sunucu seçilmedi",
+        "failedToFetchLogs": "Günlükler alınamadı: {{error}}",
+        "failedToDownloadLogs": "Günlükler indirilemedi: {{error}}",
+        "notEnabledHint": "Konteynerlerini yönetmek için bu sunucunun ayarlarında Docker'ı açın.",
+        "shellChanged": "\"{{requested}}\" kabuğu mevcut değil. Bunun yerine \"{{shell}}\" kullanılıyor.",
+        "failedToConnectWithError": "Bağlanılamadı: {{error}}",
+        "errorCode": "Hata kodu: {{code}}",
+        "stacks": {
+          "title": "Stack'ler",
+          "current": "Konteynerler",
+          "manage": "Stack'ler",
+          "new": "Yeni stack",
+          "create": "Stack oluştur",
+          "search": "Stack'lerde ara...",
+          "loading": "Stack'ler yükleniyor...",
+          "empty": "Henüz stack yok. Stack'ler bu ana makinede {{root}} dizininde, her biri ayrı bir klasörde bulunur.",
+          "noMatches": "Eşleşen stack bulunamadı.",
+          "external": "Stack klasörünün dışında",
+          "servicesRunning": "{{total}} üzerinden {{running}} çalışıyor",
+          "listFailed": "Stack'ler yüklenemedi",
+          "loadFailed": "Stack yüklenemedi",
+          "notFound": "Bu stack artık mevcut değil.",
+          "state": {
+            "running": "Çalışıyor",
+            "partial": "Kısmi",
+            "stopped": "Durduruldu",
+            "paused": "Duraklatıldı",
+            "not-deployed": "Dağıtılmadı"
+          },
+          "name": "Ad",
+          "nameHint": "{{root}} dizininde oluşturuldu. Küçük harf, rakam, - ve _ kullanın.",
+          "nameInvalid": "Sadece küçük harf, rakam, - ve _ kullanın.",
+          "envOptional": "Ortam dosyası (isteğe bağlı)",
+          "created": "{{name}} stack'i oluşturuldu",
+          "createFailed": "Stack oluşturulamadı",
+          "overview": "Genel Bakış",
+          "compose": "Compose",
+          "env": "Ortam",
+          "deploy": "Dağıt",
+          "redeploy": "Çek ve dağıt",
+          "pull": "Çek",
+          "down": "Kaldır",
+          "destroy": "Yok et",
+          "deleteFiles": "Dosyaları sil",
+          "keepFiles": "Dosyaları koru",
+          "confirm": {
+            "down": "{{name}} stack'inin konteynerleri durdurulsun ve kaldırılsın mı? Depolama alanları korunur.",
+            "destroy": "{{name}} stack'i yok edilsin mi? Bu işlem konteynerleri, ağları ve depolama alanlarını kaldırır.",
+            "deleteFiles": "{{name}} stack'inin klasörü de ana makineden silinsin mi?"
+          },
+          "done": {
+            "deploy": "{{name}} dağıtıldı",
+            "redeploy": "{{name}} güncellendi",
+            "pull": "{{name}} için görüntüler çekildi",
+            "start": "Başlatıldı",
+            "stop": "Durduruldu",
+            "restart": "Yeniden başlatıldı",
+            "pause": "Duraklatıldı",
+            "unpause": "Devam ettirildi",
+            "down": "{{name}} kaldırıldı",
+            "destroy": "{{name}} yok edildi"
+          },
+          "actionFailed": "İşlem başarısız oldu",
+          "saved": "Kaydedildi",
+          "saveFailed": "Kaydedilemedi",
+          "saveDeploy": "Kaydet ve dağıt",
+          "validate": "Kontrol et",
+          "validateFailed": "Dosya kontrol edilemedi",
+          "valid": "Compose dosyası geçerli.",
+          "invalid": "Compose dosyası geçerli değil.",
+          "unsaved": "Kaydedilmemiş değişiklikler",
+          "noServices": "Bu stack'te hizmet bulunmuyor.",
+          "notCreated": "Oluşturulmadı",
+          "noRunning": "Hiçbir hizmet çalışmıyor.",
+          "service": "Hizmet",
+          "allServices": "Tüm hizmetler",
+          "follow": "Takip et",
+          "noLogs": "Henüz günlük yok.",
+          "logsFailed": "Günlükler yüklenemedi",
+          "envTable": "Tablo",
+          "envRaw": "Ham",
+          "addVariable": "Değişken ekle",
+          "noVariables": "Henüz değişken yok.",
+          "variableName": "AD",
+          "variableValue": "değer",
+          "reveal": "Değeri göster veya gizle",
+          "events": "Olaylar",
+          "eventsHint": "Bu yığın açıkken çalıştırdığınız işlemler ve hizmetlerdeki değişiklikler.",
+          "noEvents": "Henüz bir şey yok. İşlemler ve hizmet değişiklikleri burada görünür.",
+          "clearEvents": "Temizle",
+          "showOutput": "Çıktıyı göster",
+          "eventState": "{{service}}: {{from}}'dan {{to}}'a",
+          "eventRemoved": "{{service}} kaldırıldı",
+          "eventFailed": "Başarısız: {{action}}",
+          "event": {
+            "deploy": "{{service}} dağıtıldı",
+            "redeploy": "{{service}} çekildi ve dağıtıldı",
+            "pull": "{{service}} için görüntüler çekildi",
+            "start": "{{service}} başlatıldı",
+            "stop": "{{service}} durduruldu",
+            "restart": "{{service}} yeniden başlatıldı",
+            "pause": "{{service}} duraklatıldı",
+            "unpause": "{{service}} devam ettirildi",
+            "down": "{{name}} kapatıldı",
+            "destroy": "{{name}} yok edildi"
+          }
+        },
+        "updates": {
+          "badge": "Güncelleme",
+          "update": "Konteyneri güncelle",
+          "check": "Güncellemeleri kontrol et",
+          "available": "{{count}} güncelleme mevcut. Tekrar kontrol et",
+          "found": "{{count}} görüntü güncelleme bekliyor",
+          "none": "Tüm görüntüler güncel",
+          "checkFailed": "Güncellemeler kontrol edilemedi",
+          "updated": "{{name}} güncellendi",
+          "pulled": "{{name}} için görüntü çekildi. Kullanmak için konteyneri yeniden oluşturun.",
+          "failed": "{{name}} güncellenemedi: {{error}}"
+        },
+        "resources": {
+          "search": "Ara...",
+          "loading": "Yükleniyor...",
+          "listFailed": "Liste yüklenemedi",
+          "actionFailed": "İşlem başarısız oldu",
+          "inspectFailed": "Ayrıntılar yüklenemedi",
+          "noMatches": "Eşleşen sonuç yok",
+          "untagged": "Etiketsiz",
+          "repository": "Depo",
+          "tag": "Etiket",
+          "id": "Kimlik",
+          "size": "Boyut",
+          "created": "Oluşturulma",
+          "driver": "Sürücü",
+          "mountpoint": "Bağlama Noktası",
+          "usage": "Kullanım",
+          "inUse": "Kullanımda",
+          "unused": "Kullanılmayan",
+          "all": "Tümü",
+          "inspect": "Ayrıntılar",
+          "prune": "Kullanılmayanları kaldır",
+          "image": {
+            "title": "Görüntüler",
+            "count": "{{count}} görüntü",
+            "add": "Görüntü çek",
+            "save": "Çek",
+            "ref": "Görüntü",
+            "refHint": "nginx:latest veya ghcr.io/owner/app:1.2 gibi. Büyük bir görüntü çekmek biraz zaman alabilir.",
+            "empty": "Bu sunucuda görüntü yok",
+            "confirmRemove": "{{name}} görüntüsü kaldırılsın mı?",
+            "confirmPrune": "Hiçbir kapsayıcının kullanmadığı tüm görüntüler kaldırılsın mı? Bu işlem çok yer açabilir ve görüntüler daha sonra tekrar çekilmek zorunda kalır."
+          },
+          "volume": {
+            "title": "Hacimler",
+            "count": "{{count}} hacim",
+            "add": "Yeni hacim",
+            "save": "Oluştur",
+            "empty": "Bu sunucuda hacim yok",
+            "confirmRemove": "{{name}} hacimi kaldırılsın mı? Verileri silinecektir.",
+            "confirmPrune": "Hiçbir kapsayıcının kullanmadığı tüm hacimler kaldırılsın mı? Verileri silinecektir."
+          },
+          "network": {
+            "title": "Ağlar",
+            "count": "{{count}} ağ",
+            "add": "Yeni ağ",
+            "save": "Oluştur",
+            "subnet": "Alt ağ (isteğe bağlı)",
+            "empty": "Bu sunucuda ağ yok",
+            "confirmRemove": "{{name}} ağı kaldırılsın mı?",
+            "confirmPrune": "Hiçbir kapsayıcının kullanmadığı tüm ağlar kaldırılsın mı?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Panodan okunamadı. Panoya erişim izinlerinin verildiğinden emin olun.",
+        "clipboardWriteFailed": "Panoya kopyalanamadı. Sayfanın HTTPS veya localhost üzerinden sunulduğundan emin olun."
+      },
+      "permissions": {
+        "use": {
+          "title": "Docker Kullan",
+          "description": "Docker'ın etkin olduğu sunucularda Docker yöneticisini ve konteyner konsollarını açın."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Docker'ı Etkinleştir",
+            "description": "Bu ana makinedeki konteynerleri yönetin."
+          },
+          "containerRuntime": {
+            "label": "Konteyner Çalışma Zamanı",
+            "description": "Bu ana makinede konteyner yönetimi için kullanılan CLI'yi seçin",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI yolu",
+            "description": "Docker veya podman programının tam yolu; PATH üzerinde olmayan sunucular için (örneğin QNAP'ta /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker). Yukarıdaki çalışma zamanını kullanmak için boş bırakın."
+          },
+          "dockerSudo": {
+            "label": "Docker'ı çalıştır",
+            "description": "Bu sunucuda Docker komutlarının nasıl çalıştırılacağı. Şifreli sudo seçeneği, bu sunucu için kaydedilmiş Sudo Şifresini kullanır.",
+            "none": "Doğrudan",
+            "password": "Sudo ve kaydedilmiş Sudo Şifresi ile",
+            "passwordless": "Şifresiz sudo ile"
+          },
+          "alertProblems": {
+            "label": "Konteyner sorunlarında uyarı ver",
+            "description": "Bir konteyner sağlıksız hale geldiğinde, sürekli yeniden başlatıldığında veya bir hata ile çıktığında uyarı gönder."
+          },
+          "enableStacks": {
+            "label": "Yığın yönetimi",
+            "description": "Bu ana makinede compose yığınlarını yönetin. Bir yöneticinin de buna izin vermesi gerekir."
+          },
+          "stacksRoot": {
+            "label": "Yığınlar klasörü",
+            "description": "Her yığının kendi compose dosyasıyla bir klasöre sahip olduğu ana makinedeki klasör."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Yığın yönetimi",
+            "description": "Ana makinelerin compose yığın yönetimini kullanmasına izin verin. Bu kapalıyken, herkes için gizli ve engellenmiş olur."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Uzak sunucu gerekli. Bu bağlantı türünü kullanmak için Ayarlar'dan bir uzak sunucu bağlayın."
+      },
+      "hosts": {
+        "docsLink": "Dokümanları görüntüle",
+        "hostNotFound": "Ana makine bulunamadı",
+        "loadingHost": "Ana makine yükleniyor..."
+      },
+      "common": {
+        "remove": "Kaldır",
+        "cancel": "İptal",
+        "save": "Kaydet"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "SSH üzerinden ana bilgisayarlarınızdaki Docker ve Podman konteynerlerini günlükler, istatistikler ve bir konsol ile yönetin."
+      },
+      "tile": {
+        "title": "Konteynerler",
+        "empty": "Bu ana bilgisayarda Docker'a ulaşılamıyor.",
+        "running": "Çalışıyor",
+        "stopped": "Durduruldu",
+        "unhealthy": "Sağlıksız"
+      },
+      "card": {
+        "title": "Docker sunucuları",
+        "loading": "Yükleniyor...",
+        "refresh": "Tekrar kontrol et",
+        "empty": "Hiçbir sunucuda Docker etkin değil.",
+        "summary": "{{total}} konteynerden {{running}}'i çalışıyor",
+        "counts": "{{running}} çalışıyor | {{stopped}} durdu",
+        "unhealthy_one": "{{count}} sağlıklı değil",
+        "unhealthy_other": "{{count}} sağlıklı değil"
+      },
+      "operations": {
+        "list": {
+          "title": "Konteynerleri listele"
+        },
+        "summary": {
+          "title": "Konteyner özeti"
+        },
+        "start": {
+          "title": "Konteyneri başlat"
+        },
+        "stop": {
+          "title": "Konteyneri durdur"
+        },
+        "restart": {
+          "title": "Konteyneri yeniden başlat"
+        },
+        "pause": {
+          "title": "Konteyneri duraklat"
+        },
+        "unpause": {
+          "title": "Konteyneri devam ettir"
+        },
+        "remove": {
+          "title": "Konteyneri kaldır",
+          "force": "Çalışan bir konteyneri zorla kaldır"
+        },
+        "container": {
+          "title": "Konteynerler",
+          "image": "Görüntü",
+          "status": "Durum",
+          "ports": "Portlar"
+        },
+        "unhealthy": {
+          "title": "Sağlıksız konteynerler"
+        },
+        "pullImage": {
+          "title": "Görüntü çek"
+        },
+        "image": {
+          "ref": "Görüntü"
+        },
+        "removeImage": {
+          "title": "Görüntüyü kaldır"
+        },
+        "pruneImages": {
+          "title": "Kullanılmayan görüntüleri kaldır",
+          "all": "Hiçbir kapsayıcının kullanmadığı etiketli görüntüleri de kaldır"
+        },
+        "createVolume": {
+          "title": "Hacim oluştur",
+          "name": "Hacim adı"
+        },
+        "removeVolume": {
+          "title": "Hacimi kaldır",
+          "name": "Hacim adı"
+        },
+        "pruneVolumes": {
+          "title": "Kullanılmayan hacimleri kaldır"
+        },
+        "createNetwork": {
+          "title": "Ağ oluştur",
+          "name": "Ağ adı",
+          "driver": "Sürücü",
+          "subnet": "Alt ağ",
+          "drivers": {
+            "bridge": "Köprü",
+            "overlay": "Üstüne Bindirme",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Ağ kaldır",
+          "name": "Ağ adı"
+        },
+        "pruneNetworks": {
+          "title": "Kullanılmayan ağları kaldır"
+        }
+      },
+      "tree": {
+        "containers": "Konteynerler"
+      }
     }
   }
 }

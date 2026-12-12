@@ -4522,6 +4522,466 @@
         "loading": "Načítava sa...",
         "empty": "Žiadne otvorené vzdialené relácie"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker nie je pre tento hostiteľ povolený",
+        "validating": "Overovanie Dockeru...",
+        "connecting": "Pripájanie...",
+        "error": "Chyba",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Nepodarilo sa pripojiť k Dockeru",
+        "containerStarted": "Kontajner {{name}} bol spustený",
+        "failedToStartContainer": "Nepodarilo sa spustiť kontajner {{name}}: {{error}}",
+        "containerStopped": "Kontajner {{name}} bol zastavený",
+        "failedToStopContainer": "Nepodarilo sa zastaviť kontajner {{name}}: {{error}}",
+        "containerRestarted": "Kontajner {{name}} bol reštartovaný",
+        "failedToRestartContainer": "Nepodarilo sa reštartovať kontajner {{name}}: {{error}}",
+        "containerPaused": "Kontajner {{name}} je pozastavený",
+        "containerUnpaused": "Kontajner {{name}} bol obnovený",
+        "failedToTogglePauseContainer": "Nepodarilo sa prepnúť stav pozastavenia kontajnera {{name}}: {{error}}",
+        "containerRemoved": "Kontajner {{name}} bol odstránený",
+        "failedToRemoveContainer": "Nepodarilo sa odstrániť kontajner {{name}}: {{error}}",
+        "image": "Obraz",
+        "ports": "Porty",
+        "noPorts": "Žiadne porty",
+        "start": "Spustiť",
+        "stop": "Zastaviť",
+        "pause": "Pozastaviť",
+        "resume": "Obnoviť",
+        "restart": "Reštartovať",
+        "remove": "Odstrániť",
+        "status": "Stav",
+        "actions": "Akcie",
+        "confirmRemoveContainer": "Naozaj chcete odstrániť kontajner '{{name}}'? Túto akciu nie je možné vrátiť späť.",
+        "runningContainerWarning": "Upozornenie: Tento kontajner je momentálne spustený. Odstránením sa kontajner najprv zastaví.",
+        "loadingContainers": "Načítavanie kontajnerov...",
+        "manager": "Správca Dockeru",
+        "autoRefresh": "Automatické obnovenie",
+        "timestamps": "Časové značky",
+        "lines": "riadkov",
+        "filterLogs": "Filtrovať záznamy...",
+        "refresh": "Obnoviť",
+        "download": "Stiahnuť",
+        "clear": "Vymazať",
+        "logsDownloaded": "Záznamy boli úspešne stiahnuté",
+        "copyLogs": "Kopírovať záznamy",
+        "logsCopied_one": "Skopírovaný {{count}} riadok",
+        "logsCopied_few": "Skopírované {{count}} riadky",
+        "logsCopied_many": "Skopírovaných {{count}} riadkov",
+        "logsCopied_other": "Skopírovaných {{count}} riadkov",
+        "failedToCopyLogs": "Nepodarilo sa skopírovať záznamy",
+        "last50": "Posledných 50",
+        "last100": "Posledných 100",
+        "last500": "Posledných 500",
+        "last1000": "Posledných 1000",
+        "allLogs": "Všetky záznamy",
+        "noLogsMatching": "Žiadne záznamy zodpovedajúce \"{{query}}\"",
+        "noLogsAvailable": "Nie sú dostupné žiadne záznamy",
+        "noContainersFound": "Nenašli sa žiadne kontajnery",
+        "noContainersFoundHint": "Na tomto hostiteľovi nie sú dostupné žiadne kontajnery Docker",
+        "searchPlaceholder": "Hľadať kontajnery...",
+        "allStatuses": "Všetky stavy",
+        "stateRunning": "Spustený",
+        "statePaused": "Pozastavený",
+        "stateExited": "Ukončený",
+        "stateRestarting": "Reštartuje sa",
+        "noContainersMatchFilters": "Žiadne kontajnery nezodpovedajú vašim filtrom",
+        "noContainersMatchFiltersHint": "Skúste upraviť vyhľadávanie alebo kritériá filtrovania",
+        "failedToFetchStats": "Nepodarilo sa načítať štatistiky kontajnera",
+        "containerNotRunning": "Kontajner nie je spustený",
+        "startContainerToViewStats": "Spustite kontajner na zobrazenie štatistík",
+        "loadingStats": "Načítavajú sa štatistiky...",
+        "errorLoadingStats": "Chyba pri načítavaní štatistík",
+        "noStatsAvailable": "Nie sú dostupné žiadne štatistiky",
+        "cpuUsage": "Využitie CPU",
+        "current": "Aktuálne",
+        "memoryUsage": "Využitie pamäte",
+        "networkIo": "Sieťový I/O",
+        "input": "Vstup",
+        "output": "Výstup",
+        "blockIo": "Blokový I/O",
+        "read": "Čítanie",
+        "write": "Zápis",
+        "pids": "PIDs",
+        "containerInformation": "Informácie o kontajneri",
+        "name": "Názov",
+        "id": "ID",
+        "state": "Stav",
+        "containerMustBeRunning": "Kontajner musí byť spustený na prístup k konzole",
+        "verificationCodePrompt": "Zadajte overovací kód",
+        "totpVerificationFailed": "Overenie TOTP zlyhalo. Skúste to znova.",
+        "incorrectPassphrase": "Nesprávne heslo. Skúste to znova.",
+        "browserSignInFailed": "Prihlásenie zlyhalo. Skúste to znova.",
+        "connectedTo": "Pripojené k {{containerName}}",
+        "disconnected": "Odpojené",
+        "consoleError": "Chyba konzoly",
+        "errorMessage": "Chyba: {{message}}",
+        "failedToConnect": "Nepodarilo sa pripojiť k kontajneru",
+        "console": "Konzola",
+        "selectShell": "Vyberte shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Pripojiť",
+        "disconnect": "Odpojiť",
+        "notConnected": "Nie je pripojené",
+        "copyConsole": "Kopírovať výstup konzoly",
+        "consoleCopied": "Výstup konzoly skopírovaný",
+        "clickToConnect": "Kliknutím na Pripojiť spustíte shell reláciu",
+        "connectingTo": "Pripájanie k {{containerName}}...",
+        "containerNotFound": "Kontajner nenájdený",
+        "backToList": "Späť na zoznam",
+        "logs": "Logy",
+        "stats": "Štatistiky",
+        "consoleTab": "Konzola",
+        "startContainerToAccess": "Spustite kontajner na prístup k konzole",
+        "noHostSelected": "Nie je vybraný žiadny hostiteľ",
+        "failedToFetchLogs": "Nepodarilo sa načítať logy: {{error}}",
+        "failedToDownloadLogs": "Nepodarilo sa stiahnuť logy: {{error}}",
+        "notEnabledHint": "Zapnite Docker v nastaveniach tohto hostiteľa na správu jeho kontajnerov.",
+        "shellChanged": "Shell \"{{requested}}\" nie je dostupný. Namiesto toho sa používa \"{{shell}}\".",
+        "failedToConnectWithError": "Nepodarilo sa pripojiť: {{error}}",
+        "errorCode": "Kód chyby: {{code}}",
+        "stacks": {
+          "title": "Stohy",
+          "current": "Kontajnery",
+          "manage": "Stohy",
+          "new": "Nový stoh",
+          "create": "Vytvoriť stoh",
+          "search": "Hľadať stohy...",
+          "loading": "Načítavajú sa stohy...",
+          "empty": "Zatiaľ žiadne stohy. Stohy sa nachádzajú v {{root}} na tomto hostiteľovi, každý v samostatnom priečinku.",
+          "noMatches": "Žiadne stohy nevyhovujú.",
+          "external": "Mimo priečinka so stohmi",
+          "servicesRunning": "{{running}} z {{total}} beží",
+          "listFailed": "Nepodarilo sa načítať stohy",
+          "loadFailed": "Nepodarilo sa načítať stoh",
+          "notFound": "Tento stoh už neexistuje.",
+          "state": {
+            "running": "Beží",
+            "partial": "Čiastočne",
+            "stopped": "Zastavené",
+            "paused": "Pozastavené",
+            "not-deployed": "Nenasadené"
+          },
+          "name": "Názov",
+          "nameHint": "Vytvorené v {{root}}. Používajte malé písmená, číslice, - a _.",
+          "nameInvalid": "Používajte iba malé písmená, číslice, - a _.",
+          "envOptional": "Súbor prostredia (voliteľné)",
+          "created": "Stoh {{name}} vytvorený",
+          "createFailed": "Nepodarilo sa vytvoriť stoh",
+          "overview": "Prehľad",
+          "compose": "Compose",
+          "env": "Prostredie",
+          "deploy": "Nasadiť",
+          "redeploy": "Stiahnuť a nasadiť",
+          "pull": "Stiahnuť",
+          "down": "Zrušiť nasadenie",
+          "destroy": "Zničiť",
+          "deleteFiles": "Odstrániť súbory",
+          "keepFiles": "Ponechať súbory",
+          "confirm": {
+            "down": "Zastaviť a odstrániť kontajnery stohu {{name}}? Zvuky sa zachovajú.",
+            "destroy": "Zničiť stoh {{name}}? Tým sa odstránia jeho kontajnery, siete a zvuky.",
+            "deleteFiles": "Odstrániť aj priečinok stohu {{name}} z hostiteľa?"
+          },
+          "done": {
+            "deploy": "{{name}} nasadené",
+            "redeploy": "{{name}} aktualizované",
+            "pull": "Obrazy pre {{name}} stiahnuté",
+            "start": "Spustené",
+            "stop": "Zastavené",
+            "restart": "Reštartované",
+            "pause": "Pozastavené",
+            "unpause": "Obnovené",
+            "down": "{{name}} zrušené nasadenie",
+            "destroy": "{{name}} zničené"
+          },
+          "actionFailed": "Akcia zlyhala",
+          "saved": "Uložené",
+          "saveFailed": "Nepodarilo sa uložiť",
+          "saveDeploy": "Uložiť a nasadiť",
+          "validate": "Skontrolovať",
+          "validateFailed": "Nepodarilo sa skontrolovať súbor",
+          "valid": "Súbor compose je platný.",
+          "invalid": "Súbor compose nie je platný.",
+          "unsaved": "Neuložené zmeny",
+          "noServices": "Tento stoh nemá žiadne služby.",
+          "notCreated": "Nevytvorené",
+          "noRunning": "Žiadna služba nebeží.",
+          "service": "Služba",
+          "allServices": "Všetky služby",
+          "follow": "Sledovať",
+          "noLogs": "Zatiaľ žiadne logy.",
+          "logsFailed": "Nepodarilo sa načítať logy",
+          "envTable": "Tabuľka",
+          "envRaw": "Surové",
+          "addVariable": "Pridať premennú",
+          "noVariables": "Zatiaľ žiadne premenné.",
+          "variableName": "NÁZOV",
+          "variableValue": "hodnota",
+          "reveal": "Zobraziť alebo skryť hodnotu",
+          "events": "Udalosti",
+          "eventsHint": "Akcie, ktoré spúšťate, a zmeny služieb, keď je tento stack otvorený.",
+          "noEvents": "Zatiaľ nič. Tu sa zobrazia akcie a zmeny služieb.",
+          "clearEvents": "Vymazať",
+          "showOutput": "Zobraziť výstup",
+          "eventState": "{{service}}: z {{from}} na {{to}}",
+          "eventRemoved": "{{service}} bola odstránená",
+          "eventFailed": "Zlyhalo: {{action}}",
+          "event": {
+            "deploy": "Nasadená {{service}}",
+            "redeploy": "Stiahnutá a nasadená {{service}}",
+            "pull": "Stiahnuté obrazy pre {{service}}",
+            "start": "Spustená {{service}}",
+            "stop": "Zastavená {{service}}",
+            "restart": "Reštartovaná {{service}}",
+            "pause": "Pozastavená {{service}}",
+            "unpause": "Obnovená {{service}}",
+            "down": "Zrušený {{name}}",
+            "destroy": "Zničený {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Aktualizácia",
+          "update": "Aktualizovať kontajner",
+          "check": "Skontrolovať aktualizácie",
+          "available": "Dostupných {{count}} aktualizácií. Skontrolovať znova",
+          "found": "{{count}} obrazov má aktualizácie",
+          "none": "Všetky obrazy sú aktuálne",
+          "checkFailed": "Nepodarilo sa skontrolovať aktualizácie",
+          "updated": "{{name}} aktualizovaný",
+          "pulled": "Obraz pre {{name}} stiahnutý. Pre jeho použitie vytvorte kontajner znova.",
+          "failed": "Nepodarilo sa aktualizovať {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Vyhľadať...",
+          "loading": "Načítava sa...",
+          "listFailed": "Zoznam sa nepodarilo načítať",
+          "actionFailed": "Akcia zlyhala",
+          "inspectFailed": "Podrobnosti sa nepodarilo načítať",
+          "noMatches": "Žiadne zhody",
+          "untagged": "Bez štítku",
+          "repository": "Repozitár",
+          "tag": "Štítok",
+          "id": "ID",
+          "size": "Veľkosť",
+          "created": "Vytvorené",
+          "driver": "Ovládač",
+          "mountpoint": "Bod pripojenia",
+          "usage": "Využitie",
+          "inUse": "Používané",
+          "unused": "Nepoužívané",
+          "all": "Všetky",
+          "inspect": "Podrobnosti",
+          "prune": "Odstrániť nepoužívané",
+          "image": {
+            "title": "Obrazy",
+            "count": "{{count}} obrazov",
+            "add": "Stiahnuť obraz",
+            "save": "Stiahnuť",
+            "ref": "Obraz",
+            "refHint": "Napríklad nginx:latest alebo ghcr.io/owner/app:1.2. Stiahnutie veľkého obrazu môže trvať chvíľu.",
+            "empty": "Na tomto hostiteľovi nie sú žiadne obrazy",
+            "confirmRemove": "Odstrániť obraz {{name}}?",
+            "confirmPrune": "Odstrániť všetky obrazy, ktoré nepoužíva žiadny kontajner? Tým sa uvoľní veľa miesta a obrazy bude treba neskôr stiahnuť znova."
+          },
+          "volume": {
+            "title": "Zväzky",
+            "count": "{{count}} zväzkov",
+            "add": "Nový zväzok",
+            "save": "Vytvoriť",
+            "empty": "Na tomto hostiteľovi nie sú žiadne zväzky",
+            "confirmRemove": "Odstrániť zväzok {{name}}? Jeho údaje sa vymažú.",
+            "confirmPrune": "Odstrániť všetky zväzky, ktoré nepoužíva žiadny kontajner? Ich údaje sa vymažú."
+          },
+          "network": {
+            "title": "Sieť",
+            "count": "{{count}} sietí",
+            "add": "Nová sieť",
+            "save": "Vytvoriť",
+            "subnet": "Subsieť (voliteľné)",
+            "empty": "Na tomto hostiteľovi nie sú žiadne siete",
+            "confirmRemove": "Odstrániť sieť {{name}}?",
+            "confirmPrune": "Odstrániť všetky siete, ktoré nepoužíva žiadny kontajner?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Nepodarilo sa čítať zo schránky. Uistite sa, že sú udelené oprávnenia pre schránku.",
+        "clipboardWriteFailed": "Nepodarilo sa kopírovať do schránky. Uistite sa, že stránka je poskytovaná cez HTTPS alebo localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Používať Docker",
+          "description": "Otvoriť správcu Dockeru a konzoly kontajnerov na hostiteľoch s povoleným Dockerom."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Povoliť Docker",
+            "description": "Spravujte kontajnery na tomto hostiteľovi."
+          },
+          "containerRuntime": {
+            "label": "Kontajnerový runtime",
+            "description": "Vyberte príkazový riadok používaný na správu kontajnerov na tomto hostiteľovi",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Cesta k CLI",
+            "description": "Úplná cesta k programu docker alebo podman, pre hostiteľov, kde nie je v PATH, napr. /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker na QNAP. Nechajte prázdne, ak chcete použiť runtime vyššie."
+          },
+          "dockerSudo": {
+            "label": "Spustiť Docker",
+            "description": "Ako sa spúšťajú príkazy Dockeru na tomto hostiteľovi. Sudo s heslom používa uložené Sudo heslo pre tohoto hostiteľa.",
+            "none": "Priamo",
+            "password": "S sudo a uloženým Sudo heslom",
+            "passwordless": "S sudo bez hesla"
+          },
+          "alertProblems": {
+            "label": "Upozornenie na problémy kontajnerov",
+            "description": "Poslať upozornenie, keď kontajner prestane byť zdravý, neustále sa reštartuje alebo sa ukončí s chybou."
+          },
+          "enableStacks": {
+            "label": "Správa stackov",
+            "description": "Spravujte compose staky na tomto hostiteľovi. Správca to tiež musí povoliť."
+          },
+          "stacksRoot": {
+            "label": "Priečinok stackov",
+            "description": "Priečinok na hostiteľovi, kde má každý stack svoj vlastný priečinok s compose súborom."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Správa stackov",
+            "description": "Povoliť hostiteľom používať správu compose stackov. Ak je toto vypnuté, je skryté a blokované pre všetkých."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Vyžaduje sa vzdialený server. Pre použitie tohto typu pripojenia pripojte vzdialený server v Nastaveniach."
+      },
+      "hosts": {
+        "docsLink": "Zobraziť dokumentáciu",
+        "hostNotFound": "Hostiteľ sa nenašiel",
+        "loadingHost": "Načítava sa hostiteľ..."
+      },
+      "common": {
+        "remove": "Odstrániť",
+        "cancel": "Zrušiť",
+        "save": "Uložiť"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Spravujte kontajnery Docker a Podman na vašich hostiteľoch cez SSH vrátane záznamov, štatistík a konzoly."
+      },
+      "tile": {
+        "title": "Kontajnery",
+        "empty": "Docker nie je na tomto hostiteľovi dostupný.",
+        "running": "Beží",
+        "stopped": "Zastavený",
+        "unhealthy": "Nesprávny stav"
+      },
+      "card": {
+        "title": "Docker hosty",
+        "loading": "Načítava sa...",
+        "refresh": "Skontrolovať znova",
+        "empty": "Žiadny host nemá zapnutý Docker.",
+        "summary": "{{running}} z {{total}} kontajnerov beží",
+        "counts": "{{running}} beží | {{stopped}} zastavené",
+        "unhealthy_one": "{{count}} nefunkčný",
+        "unhealthy_few": "{{count}} nefunkčné",
+        "unhealthy_many": "{{count}} nefunkčných",
+        "unhealthy_other": "{{count}} nefunkčných"
+      },
+      "operations": {
+        "list": {
+          "title": "Zoznam kontajnerov"
+        },
+        "summary": {
+          "title": "Prehľad kontajnera"
+        },
+        "start": {
+          "title": "Spustiť kontajner"
+        },
+        "stop": {
+          "title": "Zastaviť kontajner"
+        },
+        "restart": {
+          "title": "Reštartovať kontajner"
+        },
+        "pause": {
+          "title": "Pozastaviť kontajner"
+        },
+        "unpause": {
+          "title": "Obnoviť kontajner"
+        },
+        "remove": {
+          "title": "Odstrániť kontajner",
+          "force": "Vynútiť odstránenie bežiaceho kontajnera"
+        },
+        "container": {
+          "title": "Kontajnery",
+          "image": "Obraz",
+          "status": "Stav",
+          "ports": "Porty"
+        },
+        "unhealthy": {
+          "title": "Kontajnery v nesprávnom stave"
+        },
+        "pullImage": {
+          "title": "Stiahnuť obraz"
+        },
+        "image": {
+          "ref": "Obraz"
+        },
+        "removeImage": {
+          "title": "Odstrániť obraz"
+        },
+        "pruneImages": {
+          "title": "Odstrániť nepoužívané obrazy",
+          "all": "Odstrániť aj obrazy so štítkami, ktoré nepoužíva žiadny kontajner"
+        },
+        "createVolume": {
+          "title": "Vytvoriť zväzok",
+          "name": "Názov zväzku"
+        },
+        "removeVolume": {
+          "title": "Odstrániť zväzok",
+          "name": "Názov zväzku"
+        },
+        "pruneVolumes": {
+          "title": "Odstrániť nepoužívané zväzky"
+        },
+        "createNetwork": {
+          "title": "Vytvoriť sieť",
+          "name": "Názov siete",
+          "driver": "Ovládač",
+          "subnet": "Subsieť",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Odstrániť sieť",
+          "name": "Názov siete"
+        },
+        "pruneNetworks": {
+          "title": "Odstrániť nepoužívané siete"
+        }
+      },
+      "tree": {
+        "containers": "Kontajnery"
+      }
     }
   }
 }

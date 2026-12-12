@@ -4207,6 +4207,460 @@
         "loading": "載入中...",
         "empty": "沒有開啟的遠端工作階段"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "此主機未啟用 Docker",
+        "validating": "正在驗證 Docker...",
+        "connecting": "正在連線...",
+        "error": "錯誤",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "無法連線至 Docker",
+        "containerStarted": "容器 {{name}} 已啟動",
+        "failedToStartContainer": "無法啟動容器 {{name}}：{{error}}",
+        "containerStopped": "容器 {{name}} 已停止",
+        "failedToStopContainer": "無法停止容器 {{name}}：{{error}}",
+        "containerRestarted": "容器 {{name}} 已重新啟動",
+        "failedToRestartContainer": "無法重新啟動容器 {{name}}：{{error}}",
+        "containerPaused": "容器 {{name}} 已暫停",
+        "containerUnpaused": "容器 {{name}} 已恢復",
+        "failedToTogglePauseContainer": "無法切換容器 {{name}} 的暫停狀態：{{error}}",
+        "containerRemoved": "容器 {{name}} 已移除",
+        "failedToRemoveContainer": "無法移除容器 {{name}}：{{error}}",
+        "image": "映像",
+        "ports": "連接埠",
+        "noPorts": "無連接埠",
+        "start": "啟動",
+        "stop": "停止",
+        "pause": "暫停",
+        "resume": "恢復",
+        "restart": "重新啟動",
+        "remove": "移除",
+        "status": "狀態",
+        "actions": "動作",
+        "confirmRemoveContainer": "確定要移除容器「{{name}}」嗎？此操作無法復原。",
+        "runningContainerWarning": "警告：此容器目前正在執行。移除它將先停止容器。",
+        "loadingContainers": "正在載入容器...",
+        "manager": "Docker 管理員",
+        "autoRefresh": "自動重新整理",
+        "timestamps": "時間戳記",
+        "lines": "行",
+        "filterLogs": "篩選日誌...",
+        "refresh": "重新整理",
+        "download": "下載",
+        "clear": "清除",
+        "logsDownloaded": "日誌下載成功",
+        "copyLogs": "複製日誌",
+        "logsCopied_other": "已複製 {{count}} 行",
+        "failedToCopyLogs": "無法複製日誌",
+        "last50": "最後 50 行",
+        "last100": "最後 100 行",
+        "last500": "最後 500 行",
+        "last1000": "最後 1000 行",
+        "allLogs": "所有日誌",
+        "noLogsMatching": "沒有符合「{{query}}」的日誌",
+        "noLogsAvailable": "沒有可用的日誌",
+        "noContainersFound": "找不到容器",
+        "noContainersFoundHint": "此主機上沒有可用的 Docker 容器",
+        "searchPlaceholder": "搜尋容器...",
+        "allStatuses": "所有狀態",
+        "stateRunning": "執行中",
+        "statePaused": "已暫停",
+        "stateExited": "已退出",
+        "stateRestarting": "正在重新啟動",
+        "noContainersMatchFilters": "沒有容器符合您的篩選條件",
+        "noContainersMatchFiltersHint": "請嘗試調整搜尋或篩選條件",
+        "failedToFetchStats": "無法取得容器統計資料",
+        "containerNotRunning": "容器未執行",
+        "startContainerToViewStats": "請啟動容器以查看統計資料",
+        "loadingStats": "正在載入統計資料...",
+        "errorLoadingStats": "載入統計資料時發生錯誤",
+        "noStatsAvailable": "沒有可用的統計資料",
+        "cpuUsage": "CPU 使用率",
+        "current": "目前",
+        "memoryUsage": "記憶體使用量",
+        "networkIo": "網路 I/O",
+        "input": "輸入",
+        "output": "輸出",
+        "blockIo": "區塊 I/O",
+        "read": "讀取",
+        "write": "寫入",
+        "pids": "程序 ID",
+        "containerInformation": "容器資訊",
+        "name": "名稱",
+        "id": "ID",
+        "state": "狀態",
+        "containerMustBeRunning": "容器必須正在執行才能存取主控台",
+        "verificationCodePrompt": "輸入驗證碼",
+        "totpVerificationFailed": "TOTP 驗證失敗。請再試一次。",
+        "incorrectPassphrase": "密碼片語不正確，請再試一次。",
+        "browserSignInFailed": "登入失敗。請再試一次。",
+        "connectedTo": "已連線至 {{containerName}}",
+        "disconnected": "已斷開連線",
+        "consoleError": "主控台錯誤",
+        "errorMessage": "錯誤：{{message}}",
+        "failedToConnect": "無法連線至容器",
+        "console": "主控台",
+        "selectShell": "選擇 Shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "連線",
+        "disconnect": "斷開連線",
+        "notConnected": "未連線",
+        "copyConsole": "複製主控台輸出",
+        "consoleCopied": "已複製主控台輸出",
+        "clickToConnect": "點擊連線以啟動 Shell 工作階段",
+        "connectingTo": "正在連線至 {{containerName}}...",
+        "containerNotFound": "找不到容器",
+        "backToList": "返回列表",
+        "logs": "記錄",
+        "stats": "統計資料",
+        "consoleTab": "主控台",
+        "startContainerToAccess": "請啟動容器以存取主控台",
+        "noHostSelected": "未選取主機",
+        "failedToFetchLogs": "無法取得記錄：{{error}}",
+        "failedToDownloadLogs": "無法下載記錄：{{error}}",
+        "notEnabledHint": "請在此主機的設定中啟用 Docker，以管理其容器。",
+        "shellChanged": "Shell \"{{requested}}\" 不可用。改用 \"{{shell}}\"。",
+        "failedToConnectWithError": "連線失敗：{{error}}",
+        "errorCode": "錯誤代碼：{{code}}",
+        "stacks": {
+          "title": "堆疊",
+          "current": "容器",
+          "manage": "堆疊",
+          "new": "新增堆疊",
+          "create": "建立堆疊",
+          "search": "搜尋堆疊...",
+          "loading": "載入堆疊中...",
+          "empty": "目前尚無堆疊。堆疊會存放在此主機的 {{root}} 目錄中，每個堆疊佔用一個資料夾。",
+          "noMatches": "沒有符合的堆疊。",
+          "external": "位於堆疊資料夾之外",
+          "servicesRunning": "{{running}} / {{total}} 個正在執行",
+          "listFailed": "無法載入堆疊",
+          "loadFailed": "無法載入此堆疊",
+          "notFound": "此堆疊已不存在。",
+          "state": {
+            "running": "執行中",
+            "partial": "部分執行",
+            "stopped": "已停止",
+            "paused": "已暫停",
+            "not-deployed": "未部署"
+          },
+          "name": "名稱",
+          "nameHint": "建立於 {{root}}。請使用小寫字母、數字、- 和 _。",
+          "nameInvalid": "僅可使用小寫字母、數字、- 和 _。",
+          "envOptional": "環境變數檔案（選填）",
+          "created": "堆疊 {{name}} 已建立",
+          "createFailed": "無法建立堆疊",
+          "overview": "總覽",
+          "compose": "Compose",
+          "env": "環境變數",
+          "deploy": "部署",
+          "redeploy": "拉取並部署",
+          "pull": "拉取",
+          "down": "關閉",
+          "destroy": "銷毀",
+          "deleteFiles": "刪除檔案",
+          "keepFiles": "保留檔案",
+          "confirm": {
+            "down": "要停止並移除 {{name}} 的容器嗎？資料卷將被保留。",
+            "destroy": "要銷毀 {{name}} 嗎？這將移除其容器、網路和資料卷。",
+            "deleteFiles": "也要從主機上刪除 {{name}} 的堆疊資料夾嗎？"
+          },
+          "done": {
+            "deploy": "{{name}} 已部署",
+            "redeploy": "{{name}} 已更新",
+            "pull": "已為 {{name}} 拉取映像檔",
+            "start": "已啟動",
+            "stop": "已停止",
+            "restart": "已重新啟動",
+            "pause": "已暫停",
+            "unpause": "已恢復",
+            "down": "{{name}} 已關閉",
+            "destroy": "{{name}} 已銷毀"
+          },
+          "actionFailed": "操作失敗",
+          "saved": "已儲存",
+          "saveFailed": "無法儲存",
+          "saveDeploy": "儲存並部署",
+          "validate": "檢查",
+          "validateFailed": "無法檢查檔案",
+          "valid": "Compose 檔案有效。",
+          "invalid": "Compose 檔案無效。",
+          "unsaved": "未儲存的變更",
+          "noServices": "此堆疊沒有任何服務。",
+          "notCreated": "未建立",
+          "noRunning": "沒有任何服務正在執行。",
+          "service": "服務",
+          "allServices": "所有服務",
+          "follow": "追蹤",
+          "noLogs": "尚無日誌。",
+          "logsFailed": "無法載入日誌",
+          "envTable": "表格",
+          "envRaw": "原始",
+          "addVariable": "新增變數",
+          "noVariables": "尚無變數。",
+          "variableName": "名稱",
+          "variableValue": "值",
+          "reveal": "顯示或隱藏值",
+          "events": "事件",
+          "eventsHint": "在此堆疊開啟期間，您執行的動作與服務的變更。",
+          "noEvents": "尚無內容。動作與服務變更將顯示於此。",
+          "clearEvents": "清除",
+          "showOutput": "顯示輸出",
+          "eventState": "{{service}}：從 {{from}} 變更為 {{to}}",
+          "eventRemoved": "{{service}} 已移除",
+          "eventFailed": "失敗：{{action}}",
+          "event": {
+            "deploy": "已部署 {{service}}",
+            "redeploy": "已拉取並部署 {{service}}",
+            "pull": "已拉取 {{service}} 的映像",
+            "start": "已啟動 {{service}}",
+            "stop": "已停止 {{service}}",
+            "restart": "已重新啟動 {{service}}",
+            "pause": "已暫停 {{service}}",
+            "unpause": "已恢復 {{service}}",
+            "down": "已關閉 {{name}}",
+            "destroy": "已銷毀 {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "更新",
+          "update": "更新容器",
+          "check": "檢查更新",
+          "available": "有 {{count}} 個更新可用。再次檢查",
+          "found": "{{count}} 個映像有更新",
+          "none": "所有映像皆為最新版本",
+          "checkFailed": "無法檢查更新",
+          "updated": "{{name}} 已更新",
+          "pulled": "已拉取 {{name}} 的映像。請重新建立容器以使用它。",
+          "failed": "無法更新 {{name}}：{{error}}"
+        },
+        "resources": {
+          "search": "搜尋...",
+          "loading": "載入中...",
+          "listFailed": "無法載入清單",
+          "actionFailed": "動作失敗",
+          "inspectFailed": "無法載入詳細資訊",
+          "noMatches": "沒有相符項目",
+          "untagged": "未標記",
+          "repository": "存放庫",
+          "tag": "標籤",
+          "id": "ID",
+          "size": "大小",
+          "created": "建立時間",
+          "driver": "驅動程式",
+          "mountpoint": "掛載點",
+          "usage": "使用量",
+          "inUse": "使用中",
+          "unused": "未使用",
+          "all": "全部",
+          "inspect": "詳細資訊",
+          "prune": "移除未使用項目",
+          "image": {
+            "title": "映像檔",
+            "count": "{{count}} 個映像檔",
+            "add": "拉取映像檔",
+            "save": "拉取",
+            "ref": "映像檔",
+            "refHint": "例如 nginx:latest 或 ghcr.io/owner/app:1.2。拉取大型映像檔可能需要一些時間。",
+            "empty": "此主機上沒有映像檔",
+            "confirmRemove": "要移除映像檔 {{name}} 嗎？",
+            "confirmPrune": "要移除所有未被容器使用的映像檔嗎？這可以釋放大量空間，但這些映像檔之後需要重新拉取。"
+          },
+          "volume": {
+            "title": "資料卷",
+            "count": "{{count}} 個資料卷",
+            "add": "新增資料卷",
+            "save": "建立",
+            "empty": "此主機上沒有資料卷",
+            "confirmRemove": "要移除資料卷 {{name}} 嗎？其資料將被刪除。",
+            "confirmPrune": "要移除所有未被容器使用的資料卷嗎？其資料將被刪除。"
+          },
+          "network": {
+            "title": "網路",
+            "count": "{{count}} 個網路",
+            "add": "新增網路",
+            "save": "建立",
+            "subnet": "子網路（選填）",
+            "empty": "此主機上沒有網路",
+            "confirmRemove": "要移除網路 {{name}} 嗎？",
+            "confirmPrune": "要移除所有未被容器使用的網路嗎？"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "無法從剪貼簿讀取。請確認已授予剪貼簿權限。",
+        "clipboardWriteFailed": "無法複製到剪貼簿。請確認頁面是透過 HTTPS 或 localhost 提供服務。"
+      },
+      "permissions": {
+        "use": {
+          "title": "使用 Docker",
+          "description": "在已啟用 Docker 的主機上開啟 Docker 管理員與容器主控台。"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "啟用 Docker",
+            "description": "管理此主機上的容器。"
+          },
+          "containerRuntime": {
+            "label": "容器執行環境",
+            "description": "選擇在此主機上用於容器管理的 CLI",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI 路徑",
+            "description": "Docker 或 Podman 程式的完整路徑，適用於未加入 PATH 環境變數的主機，例如 QNAP 上的 /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker。留空則使用上方設定的執行環境。"
+          },
+          "dockerSudo": {
+            "label": "執行 Docker",
+            "description": "在此主機上執行 Docker 指令的方式。選擇「使用密碼的 Sudo」時，將使用為此主機儲存的 Sudo 密碼。",
+            "none": "直接執行",
+            "password": "使用 sudo 與儲存的 Sudo 密碼",
+            "passwordless": "使用免密碼 sudo"
+          },
+          "alertProblems": {
+            "label": "容器異常時發出警示",
+            "description": "當容器狀態異常、持續重新啟動或因錯誤退出時，發送警示通知。"
+          },
+          "enableStacks": {
+            "label": "堆疊管理",
+            "description": "在此主機上管理 Compose 堆疊。管理員也必須允許此功能。"
+          },
+          "stacksRoot": {
+            "label": "堆疊資料夾",
+            "description": "主機上每個堆疊擁有包含 Compose 檔案之獨立資料夾的目錄。"
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "堆疊管理",
+            "description": "允許主機使用 Compose 堆疊管理功能。關閉時，此功能將對所有人隱藏並停用。"
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "需要遠端伺服器。請在設定中連接遠端伺服器以使用此連線類型。"
+      },
+      "hosts": {
+        "docsLink": "查看說明文件",
+        "hostNotFound": "找不到主機",
+        "loadingHost": "正在載入主機..."
+      },
+      "common": {
+        "remove": "移除",
+        "cancel": "取消",
+        "save": "儲存"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "透過 SSH 管理主機上的 Docker 和 Podman 容器，支援日誌、統計和主控台。"
+      },
+      "tile": {
+        "title": "容器",
+        "empty": "此主機無法連線至 Docker。",
+        "running": "執行中",
+        "stopped": "已停止",
+        "unhealthy": "狀態異常"
+      },
+      "card": {
+        "title": "Docker 主機",
+        "loading": "載入中...",
+        "refresh": "再次檢查",
+        "empty": "沒有主機啟用 Docker。",
+        "summary": "{{running}} / {{total}} 個容器正在執行",
+        "counts": "{{running}} 個執行中 | {{stopped}} 個已停止",
+        "unhealthy_other": "{{count}} 個狀態異常"
+      },
+      "operations": {
+        "list": {
+          "title": "列出容器"
+        },
+        "summary": {
+          "title": "容器摘要"
+        },
+        "start": {
+          "title": "啟動容器"
+        },
+        "stop": {
+          "title": "停止容器"
+        },
+        "restart": {
+          "title": "重新啟動容器"
+        },
+        "pause": {
+          "title": "暫停容器"
+        },
+        "unpause": {
+          "title": "恢復容器"
+        },
+        "remove": {
+          "title": "移除容器",
+          "force": "強制移除執行中的容器"
+        },
+        "container": {
+          "title": "容器",
+          "image": "映像",
+          "status": "狀態",
+          "ports": "連接埠"
+        },
+        "unhealthy": {
+          "title": "狀態異常的容器"
+        },
+        "pullImage": {
+          "title": "拉取映像檔"
+        },
+        "image": {
+          "ref": "映像檔"
+        },
+        "removeImage": {
+          "title": "移除映像檔"
+        },
+        "pruneImages": {
+          "title": "移除未使用的映像檔",
+          "all": "同時移除未被容器使用的已標記映像檔"
+        },
+        "createVolume": {
+          "title": "建立資料卷",
+          "name": "資料卷名稱"
+        },
+        "removeVolume": {
+          "title": "移除資料卷",
+          "name": "資料卷名稱"
+        },
+        "pruneVolumes": {
+          "title": "移除未使用的資料卷"
+        },
+        "createNetwork": {
+          "title": "建立網路",
+          "name": "網路名稱",
+          "driver": "驅動程式",
+          "subnet": "子網路",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "移除網路",
+          "name": "網路名稱"
+        },
+        "pruneNetworks": {
+          "title": "移除未使用的網路"
+        }
+      },
+      "tree": {
+        "containers": "容器"
+      }
     }
   }
 }

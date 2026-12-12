@@ -4417,6 +4417,464 @@
         "loading": "S'està carregant...",
         "empty": "No hi ha sessions remotes obertes"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker no està habilitat per a aquest amfitrió",
+        "validating": "Validant Docker...",
+        "connecting": "Connectant...",
+        "error": "Error",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "No s'ha pogut connectar a Docker",
+        "containerStarted": "El contenidor {{name}} s'ha iniciat",
+        "failedToStartContainer": "No s'ha pogut iniciar el contenidor {{name}}: {{error}}",
+        "containerStopped": "El contenidor {{name}} s'ha aturat",
+        "failedToStopContainer": "No s'ha pogut aturar el contenidor {{name}}: {{error}}",
+        "containerRestarted": "El contenidor {{name}} s'ha reiniciat",
+        "failedToRestartContainer": "No s'ha pogut reiniciar el contenidor {{name}}: {{error}}",
+        "containerPaused": "El contenidor {{name}} s'ha posat en pausa",
+        "containerUnpaused": "S'ha reprès el contenidor {{name}}",
+        "failedToTogglePauseContainer": "No s'ha pogut alternar l'estat de pausa del contenidor {{name}}: {{error}}",
+        "containerRemoved": "El contenidor {{name}} s'ha eliminat",
+        "failedToRemoveContainer": "No s'ha pogut eliminar el contenidor {{name}}: {{error}}",
+        "image": "Imatge",
+        "ports": "Ports",
+        "noPorts": "Sense ports",
+        "start": "Inicia",
+        "stop": "Atura",
+        "pause": "Pausa",
+        "resume": "Reprèn",
+        "restart": "Reinicia",
+        "remove": "Elimina",
+        "status": "Estat",
+        "actions": "Accions",
+        "confirmRemoveContainer": "Esteu segur que voleu eliminar el contenidor «{{name}}»? Aquesta acció no es pot desfer.",
+        "runningContainerWarning": "Avís: Aquest contenidor s'està executant actualment. En eliminar-lo, primer s'aturarà el contenidor.",
+        "loadingContainers": "Carregant contenidors...",
+        "manager": "Gestor de Docker",
+        "autoRefresh": "Actualització automàtica",
+        "timestamps": "Marees temporals",
+        "lines": "línies",
+        "filterLogs": "Filtra els registres...",
+        "refresh": "Actualitza",
+        "download": "Descarrega",
+        "clear": "Neteja",
+        "logsDownloaded": "Els registres s'han descarregat correctament",
+        "copyLogs": "Copia els registres",
+        "logsCopied_one": "S'ha copiat {{count}} línia",
+        "logsCopied_many": "S'han copiat {{count}} línies",
+        "logsCopied_other": "S'han copiat {{count}} línies",
+        "failedToCopyLogs": "No s'han pogut copiar els registres",
+        "last50": "Últims 50",
+        "last100": "Últims 100",
+        "last500": "Últims 500",
+        "last1000": "Últims 1000",
+        "allLogs": "Tots els registres",
+        "noLogsMatching": "No hi ha registres que coincideixin amb «{{query}}»",
+        "noLogsAvailable": "No hi ha registres disponibles",
+        "noContainersFound": "No s'han trobat contenidors",
+        "noContainersFoundHint": "No hi ha contenidors de Docker disponibles en aquest amfitrió",
+        "searchPlaceholder": "Cerca contenidors...",
+        "allStatuses": "Tots els estats",
+        "stateRunning": "S'està executant",
+        "statePaused": "En pausa",
+        "stateExited": "Ha sortit",
+        "stateRestarting": "S'està reiniciant",
+        "noContainersMatchFilters": "Cap contenidor no coincideix amb els vostres filtres",
+        "noContainersMatchFiltersHint": "Proveu d'ajustar la cerca o els criteris de filtratge",
+        "failedToFetchStats": "No s'han pogut obtenir les estadístiques del contenidor",
+        "containerNotRunning": "El contenidor no s'està executant",
+        "startContainerToViewStats": "Inicia el contenidor per veure les estadístiques",
+        "loadingStats": "Carregant estadístiques...",
+        "errorLoadingStats": "Error en carregar les estadístiques",
+        "noStatsAvailable": "No hi ha estadístiques disponibles",
+        "cpuUsage": "Ús de la CPU",
+        "current": "Actual",
+        "memoryUsage": "Ús de la memòria",
+        "networkIo": "E/S de xarxa",
+        "input": "Entrada",
+        "output": "Sortida",
+        "blockIo": "E/S de blocs",
+        "read": "Lectura",
+        "write": "Escriptura",
+        "pids": "PIDs",
+        "containerInformation": "Informació del contenidor",
+        "name": "Nom",
+        "id": "ID",
+        "state": "Estat",
+        "containerMustBeRunning": "El contenidor ha d'estar en execució per accedir a la consola",
+        "verificationCodePrompt": "Introduïu el codi de verificació",
+        "totpVerificationFailed": "La verificació TOTP ha fallat. Torneu-ho a provar.",
+        "incorrectPassphrase": "La frase de contrasenya és incorrecta. Si us plau, torneu-ho a provar.",
+        "browserSignInFailed": "L'inici de sessió ha fallat. Torneu-ho a provar.",
+        "connectedTo": "Connectat a {{containerName}}",
+        "disconnected": "Desconnectat",
+        "consoleError": "Error de la consola",
+        "errorMessage": "Error: {{message}}",
+        "failedToConnect": "No s'ha pogut connectar al contenidor",
+        "console": "Consola",
+        "selectShell": "Seleccioneu la shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Connecta",
+        "disconnect": "Desconnecta",
+        "notConnected": "No connectat",
+        "copyConsole": "Copia la sortida de la consola",
+        "consoleCopied": "Sortida de la consola copiada",
+        "clickToConnect": "Feu clic a Connecta per iniciar una sessió de shell",
+        "connectingTo": "Connectant a {{containerName}}...",
+        "containerNotFound": "Contenidor no trobat",
+        "backToList": "Torna a la llista",
+        "logs": "Registres",
+        "stats": "Estadístiques",
+        "consoleTab": "Consola",
+        "startContainerToAccess": "Inicia el contenidor per accedir a la consola",
+        "noHostSelected": "Cap amfitrió seleccionat",
+        "failedToFetchLogs": "No s'han pogut obtenir els registres: {{error}}",
+        "failedToDownloadLogs": "No s'han pogut descarregar els registres: {{error}}",
+        "notEnabledHint": "Activeu Docker a la configuració d'aquest amfitrió per gestionar els seus contenidors.",
+        "shellChanged": "La shell \"{{requested}}\" no està disponible. S'utilitzarà \"{{shell}}\" en el seu lloc.",
+        "failedToConnectWithError": "No s'ha pogut connectar: {{error}}",
+        "errorCode": "Codi d'error: {{code}}",
+        "stacks": {
+          "title": "Piles",
+          "current": "Contenidors",
+          "manage": "Piles",
+          "new": "Pila nova",
+          "create": "Crear pila",
+          "search": "Cercar piles...",
+          "loading": "Carregant piles...",
+          "empty": "Encara no hi ha piles. Les piles es troben a {{root}} en aquest host, amb una carpeta per a cadascuna.",
+          "noMatches": "Cap pila no coincideix.",
+          "external": "Fora de la carpeta de piles",
+          "servicesRunning": "{{running}} de {{total}} en execució",
+          "listFailed": "No s'han pogut carregar les piles",
+          "loadFailed": "No s'ha pogut carregar la pila",
+          "notFound": "Aquesta pila ja no existeix.",
+          "state": {
+            "running": "En execució",
+            "partial": "Parcial",
+            "stopped": "Aturada",
+            "paused": "En pausa",
+            "not-deployed": "No implementada"
+          },
+          "name": "Nom",
+          "nameHint": "Creat a {{root}}. Utilitza minúscules, números, - i _.",
+          "nameInvalid": "Utilitza només minúscules, números, - i _.",
+          "envOptional": "Fitxer d'entorn (opcional)",
+          "created": "Pila {{name}} creada",
+          "createFailed": "No s'ha pogut crear la pila",
+          "overview": "Vista general",
+          "compose": "Compose",
+          "env": "Entorn",
+          "deploy": "Implementar",
+          "redeploy": "Descarregar i implementar",
+          "pull": "Descarregar",
+          "down": "Aturar",
+          "destroy": "Destruir",
+          "deleteFiles": "Eliminar fitxers",
+          "keepFiles": "Conservar fitxers",
+          "confirm": {
+            "down": "Aturar i eliminar els contenidors de {{name}}? Els volums es conserven.",
+            "destroy": "Destruir {{name}}? Això eliminarà els seus contenidors, xarxes i volums.",
+            "deleteFiles": "Voleu eliminar també la carpeta de la pila de {{name}} de l'host?"
+          },
+          "done": {
+            "deploy": "{{name}} implementada",
+            "redeploy": "{{name}} actualitzada",
+            "pull": "Imatges descarregades per a {{name}}",
+            "start": "Iniciat",
+            "stop": "Aturat",
+            "restart": "Reiniciat",
+            "pause": "En pausa",
+            "unpause": "Reprès",
+            "down": "{{name}} aturada",
+            "destroy": "{{name}} destruïda"
+          },
+          "actionFailed": "L'acció ha fallat",
+          "saved": "Desat",
+          "saveFailed": "No s'ha pogut desar",
+          "saveDeploy": "Desar i implementar",
+          "validate": "Comprovar",
+          "validateFailed": "No s'ha pogut comprovar el fitxer",
+          "valid": "El fitxer compose és vàlid.",
+          "invalid": "El fitxer compose no és vàlid.",
+          "unsaved": "Canvis no desats",
+          "noServices": "Aquesta pila no té serveis.",
+          "notCreated": "No creada",
+          "noRunning": "Cap servei no està en execució.",
+          "service": "Servei",
+          "allServices": "Tots els serveis",
+          "follow": "Seguir",
+          "noLogs": "Encara no hi ha registres.",
+          "logsFailed": "No s'han pogut carregar els registres",
+          "envTable": "Taula",
+          "envRaw": "En brut",
+          "addVariable": "Afegir variable",
+          "noVariables": "Encara no hi ha variables.",
+          "variableName": "NOM",
+          "variableValue": "valor",
+          "reveal": "Mostra o amaga el valor",
+          "events": "Esdeveniments",
+          "eventsHint": "Accions que executeu i canvis als serveis mentre aquesta pila està oberta.",
+          "noEvents": "Encara res. Les accions i els canvis de servei s'hi mostren aquí.",
+          "clearEvents": "Netejar",
+          "showOutput": "Mostra la sortida",
+          "eventState": "{{service}}: de {{from}} a {{to}}",
+          "eventRemoved": "{{service}} s'ha eliminat",
+          "eventFailed": "Ha fallat: {{action}}",
+          "event": {
+            "deploy": "{{service}} s'ha implementat",
+            "redeploy": "{{service}} s'ha tret i implementat",
+            "pull": "Imatges per a {{service}} s'han tret",
+            "start": "{{service}} s'ha iniciat",
+            "stop": "{{service}} s'ha aturat",
+            "restart": "{{service}} s'ha reiniciat",
+            "pause": "{{service}} s'ha posat en pausa",
+            "unpause": "{{service}} s'ha reprès",
+            "down": "{{name}} s'ha aturat",
+            "destroy": "{{name}} s'ha destruït"
+          }
+        },
+        "updates": {
+          "badge": "Actualització",
+          "update": "Actualitza el contenidor",
+          "check": "Comprova si hi ha actualitzacions",
+          "available": "{{count}} actualitzacions disponibles. Comprova-ho de nou",
+          "found": "{{count}} imatges tenen actualitzacions",
+          "none": "Totes les imatges estan actualitzades",
+          "checkFailed": "No s'han pogut comprovar les actualitzacions",
+          "updated": "{{name}} actualitzat",
+          "pulled": "Imatge tret per a {{name}}. Recreeu el contenidor per utilitzar-la.",
+          "failed": "No s'ha pogut actualitzar {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Cerca...",
+          "loading": "S'està carregant...",
+          "listFailed": "No s'ha pogut carregar la llista",
+          "actionFailed": "L'acció ha fallat",
+          "inspectFailed": "No s'han pogut carregar els detalls",
+          "noMatches": "Cap resultat",
+          "untagged": "Sense etiqueta",
+          "repository": "Repositori",
+          "tag": "Etiqueta",
+          "id": "ID",
+          "size": "Mida",
+          "created": "Creat",
+          "driver": "Controlador",
+          "mountpoint": "Punt de muntatge",
+          "usage": "Ús",
+          "inUse": "En ús",
+          "unused": "Sense ús",
+          "all": "Tots",
+          "inspect": "Detalls",
+          "prune": "Elimina els elements sense ús",
+          "image": {
+            "title": "Imatges",
+            "count": "{{count}} imatges",
+            "add": "Descarrega una imatge",
+            "save": "Descarrega",
+            "ref": "Imatge",
+            "refHint": "Com nginx:latest o ghcr.io/owner/app:1.2. Descarregar una imatge gran pot trigar una estona.",
+            "empty": "No hi ha imatges en aquest host",
+            "confirmRemove": "Vols eliminar la imatge {{name}}?",
+            "confirmPrune": "Vols eliminar totes les imatges que cap contenidor utilitza? Això pot alliberar molt d'espai i les imatges s'hauran de tornar a descarregar més endavant."
+          },
+          "volume": {
+            "title": "Volums",
+            "count": "{{count}} volums",
+            "add": "Volum nou",
+            "save": "Crea",
+            "empty": "No hi ha volums en aquest host",
+            "confirmRemove": "Vols eliminar el volum {{name}}? Es suprimiran les dades.",
+            "confirmPrune": "Vols eliminar tots els volums que cap contenidor utilitza? Es suprimiran les dades."
+          },
+          "network": {
+            "title": "Xarxes",
+            "count": "{{count}} xarxes",
+            "add": "Xarxa nova",
+            "save": "Crea",
+            "subnet": "Subxarxa (opcional)",
+            "empty": "No hi ha xarxes en aquest host",
+            "confirmRemove": "Vols eliminar la xarxa {{name}}?",
+            "confirmPrune": "Vols eliminar totes les xarxes que cap contenidor utilitza?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "No s'ha pogut llegir del porta-retalls. Assegureu-vos que els permisos del porta-retalls estan concedits.",
+        "clipboardWriteFailed": "No s'ha pogut copiar al porta-retalls. Assegureu-vos que la pàgina s'executa a través d'HTTPS o localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Utilitzar Docker",
+          "description": "Obriu el gestor de Docker i les consoles dels contenidors en amfitrions amb Docker habilitat."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Habilita Docker",
+            "description": "Gestiona els contenidors en aquest host."
+          },
+          "containerRuntime": {
+            "label": "Entorn d'execució de contenidors",
+            "description": "Tria la interfície de línia d'ordres utilitzada per gestionar contenidors en aquest host",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Camí de la CLI",
+            "description": "Camí complet al programa docker o podman, per a amfitrions on no està al PATH, com /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker a QNAP. Deixa-ho buit per utilitzar el runtime anterior."
+          },
+          "dockerSudo": {
+            "label": "Executar Docker",
+            "description": "Com s'executen les ordres de Docker en aquest amfitrió. Sudo amb contrasenya utilitza la contrasenya de Sudo desada per a aquest amfitrió.",
+            "none": "Directament",
+            "password": "Amb sudo i la contrasenya de Sudo desada",
+            "passwordless": "Amb sudo sense contrasenya"
+          },
+          "alertProblems": {
+            "label": "Alerta en cas de problemes amb els contenidors",
+            "description": "Envia una alerta quan un contenidor esdevé no saludable, es reinicia contínuament o surt amb un error."
+          },
+          "enableStacks": {
+            "label": "Gestió de piles",
+            "description": "Gestioneu les piles de compose en aquest amfitrió. Un administrador també ha de permetre-ho."
+          },
+          "stacksRoot": {
+            "label": "Carpeta de piles",
+            "description": "La carpeta de l'amfitrió on cada pila té la seva pròpia carpeta amb un fitxer de compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Gestió de piles",
+            "description": "Permeteu als amfitrions utilitzar la gestió de piles de compose. Mentre això està desactivat, queda amagat i bloquejat per a tothom."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Cal un servidor remot. Connecta un servidor remot a Configuració per utilitzar aquest tipus de connexió."
+      },
+      "hosts": {
+        "docsLink": "Veure la documentació",
+        "hostNotFound": "Host no trobat",
+        "loadingHost": "Carregant host..."
+      },
+      "common": {
+        "remove": "Elimina",
+        "cancel": "Cancel·la",
+        "save": "Desa"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Gestioneu els contenidors de Docker i Podman als vostres servidors a través d'SSH, amb registres, estadístiques i una consola."
+      },
+      "tile": {
+        "title": "Contenidors",
+        "empty": "Docker no és accessible en aquest host.",
+        "running": "En execució",
+        "stopped": "Aturat",
+        "unhealthy": "No saludable"
+      },
+      "card": {
+        "title": "Servidors Docker",
+        "loading": "S'està carregant...",
+        "refresh": "Comprovar de nou",
+        "empty": "Cap servidor té Docker activat.",
+        "summary": "{{running}} de {{total}} contenidors en execució",
+        "counts": "{{running}} en execució | {{stopped}} aturats",
+        "unhealthy_one": "{{count}} no saludable",
+        "unhealthy_many": "{{count}} no saludables",
+        "unhealthy_other": "{{count}} no saludables"
+      },
+      "operations": {
+        "list": {
+          "title": "Llista de contenidors"
+        },
+        "summary": {
+          "title": "Resum del contenidor"
+        },
+        "start": {
+          "title": "Inicia el contenidor"
+        },
+        "stop": {
+          "title": "Atura el contenidor"
+        },
+        "restart": {
+          "title": "Reinicia el contenidor"
+        },
+        "pause": {
+          "title": "Pausa el contenidor"
+        },
+        "unpause": {
+          "title": "Reprèn el contenidor"
+        },
+        "remove": {
+          "title": "Elimina el contenidor",
+          "force": "Força l'eliminació d'un contenidor en execució"
+        },
+        "container": {
+          "title": "Contenidors",
+          "image": "Imatge",
+          "status": "Estat",
+          "ports": "Ports"
+        },
+        "unhealthy": {
+          "title": "Contenidors no saludables"
+        },
+        "pullImage": {
+          "title": "Descarrega una imatge"
+        },
+        "image": {
+          "ref": "Imatge"
+        },
+        "removeImage": {
+          "title": "Elimina una imatge"
+        },
+        "pruneImages": {
+          "title": "Elimina les imatges sense ús",
+          "all": "Elimina també les imatges amb etiqueta que cap contenidor utilitza"
+        },
+        "createVolume": {
+          "title": "Crea un volum",
+          "name": "Nom del volum"
+        },
+        "removeVolume": {
+          "title": "Elimina un volum",
+          "name": "Nom del volum"
+        },
+        "pruneVolumes": {
+          "title": "Elimina els volums sense ús"
+        },
+        "createNetwork": {
+          "title": "Crea una xarxa",
+          "name": "Nom de la xarxa",
+          "driver": "Controlador",
+          "subnet": "Subxarxa",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Eliminar xarxa",
+          "name": "Nom de la xarxa"
+        },
+        "pruneNetworks": {
+          "title": "Eliminar xarxes no utilitzades"
+        }
+      },
+      "tree": {
+        "containers": "Contenidors"
+      }
     }
   }
 }

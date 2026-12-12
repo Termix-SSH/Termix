@@ -4207,6 +4207,460 @@
         "loading": "로딩 중...",
         "empty": "열린 원격 세션이 없습니다"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "이 호스트에서 Docker가 활성화되지 않았습니다",
+        "validating": "Docker 검증 중...",
+        "connecting": "연결 중...",
+        "error": "오류",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Docker에 연결하지 못했습니다",
+        "containerStarted": "컨테이너 {{name}}이(가) 시작되었습니다",
+        "failedToStartContainer": "컨테이너 {{name}}을(를) 시작하지 못했습니다: {{error}}",
+        "containerStopped": "컨테이너 {{name}}이(가) 중지되었습니다",
+        "failedToStopContainer": "컨테이너 {{name}}을(를) 중지하지 못했습니다: {{error}}",
+        "containerRestarted": "컨테이너 {{name}}이(가) 재시작되었습니다",
+        "failedToRestartContainer": "컨테이너 {{name}}을(를) 재시작하지 못했습니다: {{error}}",
+        "containerPaused": "컨테이너 {{name}}이(가) 일시 중지되었습니다",
+        "containerUnpaused": "컨테이너 {{name}}의 일시 중지가 해제되었습니다",
+        "failedToTogglePauseContainer": "컨테이너 {{name}}의 일시 중지 상태를 전환하지 못했습니다: {{error}}",
+        "containerRemoved": "컨테이너 {{name}}이(가) 제거되었습니다",
+        "failedToRemoveContainer": "컨테이너 {{name}}을(를) 제거하지 못했습니다: {{error}}",
+        "image": "이미지",
+        "ports": "포트",
+        "noPorts": "포트 없음",
+        "start": "시작",
+        "stop": "중지",
+        "pause": "일시 중지",
+        "resume": "재개",
+        "restart": "재시작",
+        "remove": "제거",
+        "status": "상태",
+        "actions": "작업",
+        "confirmRemoveContainer": "정말로 컨테이너 '{{name}}'을(를) 제거하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+        "runningContainerWarning": "경고: 이 컨테이너는 현재 실행 중입니다. 제거하면 컨테이너가 먼저 중지됩니다.",
+        "loadingContainers": "컨테이너 로드 중...",
+        "manager": "Docker 관리자",
+        "autoRefresh": "자동 새로 고침",
+        "timestamps": "타임스탬프",
+        "lines": "줄",
+        "filterLogs": "로그 필터링...",
+        "refresh": "새로 고침",
+        "download": "다운로드",
+        "clear": "지우기",
+        "logsDownloaded": "로그가 성공적으로 다운로드되었습니다",
+        "copyLogs": "로그 복사",
+        "logsCopied_other": "{{count}}줄 복사됨",
+        "failedToCopyLogs": "로그를 복사하지 못했습니다",
+        "last50": "최근 50개",
+        "last100": "최근 100개",
+        "last500": "최근 500개",
+        "last1000": "최근 1000개",
+        "allLogs": "모든 로그",
+        "noLogsMatching": "\"{{query}}\"와(과) 일치하는 로그가 없습니다",
+        "noLogsAvailable": "사용 가능한 로그가 없습니다",
+        "noContainersFound": "컨테이너를 찾을 수 없습니다",
+        "noContainersFoundHint": "이 호스트에 사용 가능한 Docker 컨테이너가 없습니다",
+        "searchPlaceholder": "컨테이너 검색...",
+        "allStatuses": "모든 상태",
+        "stateRunning": "실행 중",
+        "statePaused": "일시 중지됨",
+        "stateExited": "종료됨",
+        "stateRestarting": "재시작 중",
+        "noContainersMatchFilters": "필터와 일치하는 컨테이너가 없습니다",
+        "noContainersMatchFiltersHint": "검색어나 필터 기준을 조정해 보세요",
+        "failedToFetchStats": "컨테이너 통계 가져오기 실패",
+        "containerNotRunning": "컨테이너가 실행 중이 아님",
+        "startContainerToViewStats": "통계를 보려면 컨테이너를 시작하세요",
+        "loadingStats": "통계 로딩 중...",
+        "errorLoadingStats": "통계 로딩 오류",
+        "noStatsAvailable": "사용 가능한 통계 없음",
+        "cpuUsage": "CPU 사용량",
+        "current": "현재",
+        "memoryUsage": "메모리 사용량",
+        "networkIo": "네트워크 I/O",
+        "input": "입력",
+        "output": "출력",
+        "blockIo": "블록 I/O",
+        "read": "읽기",
+        "write": "쓰기",
+        "pids": "PID",
+        "containerInformation": "컨테이너 정보",
+        "name": "이름",
+        "id": "ID",
+        "state": "상태",
+        "containerMustBeRunning": "콘솔에 액세스하려면 컨테이너가 실행 중이어야 합니다",
+        "verificationCodePrompt": "인증 코드 입력",
+        "totpVerificationFailed": "TOTP 인증 실패. 다시 시도하세요.",
+        "incorrectPassphrase": "잘못된 암호구문입니다. 다시 시도해 주세요.",
+        "browserSignInFailed": "로그인 실패. 다시 시도하세요.",
+        "connectedTo": "{{containerName}}(으)로 연결됨",
+        "disconnected": "연결 끊김",
+        "consoleError": "콘솔 오류",
+        "errorMessage": "오류: {{message}}",
+        "failedToConnect": "컨테이너 연결 실패",
+        "console": "콘솔",
+        "selectShell": "셸 선택",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "연결",
+        "disconnect": "연결 끊기",
+        "notConnected": "연결 안 됨",
+        "copyConsole": "콘솔 출력 복사",
+        "consoleCopied": "콘솔 출력 복사됨",
+        "clickToConnect": "셸 세션을 시작하려면 연결을 클릭하세요",
+        "connectingTo": "{{containerName}}(으)로 연결 중...",
+        "containerNotFound": "컨테이너를 찾을 수 없음",
+        "backToList": "목록으로 돌아가기",
+        "logs": "로그",
+        "stats": "통계",
+        "consoleTab": "콘솔",
+        "startContainerToAccess": "콘솔에 액세스하려면 컨테이너를 시작하세요",
+        "noHostSelected": "호스트가 선택되지 않음",
+        "failedToFetchLogs": "로그 가져오기 실패: {{error}}",
+        "failedToDownloadLogs": "로그 다운로드 실패: {{error}}",
+        "notEnabledHint": "컨테이너를 관리하려면 이 호스트 설정에서 Docker를 켜세요.",
+        "shellChanged": "셸 \"{{requested}}\"을(를) 사용할 수 없습니다. 대신 \"{{shell}}\"을(를) 사용합니다.",
+        "failedToConnectWithError": "연결 실패: {{error}}",
+        "errorCode": "오류 코드: {{code}}",
+        "stacks": {
+          "title": "스택",
+          "current": "컨테이너",
+          "manage": "스택",
+          "new": "새 스택",
+          "create": "스택 생성",
+          "search": "스택 검색...",
+          "loading": "스택 로드 중...",
+          "empty": "아직 스택이 없습니다. 스택은 이 호스트의 {{root}}에 각자 폴더로 저장됩니다.",
+          "noMatches": "일치하는 스택이 없습니다.",
+          "external": "스택 폴더 외부",
+          "servicesRunning": "{{total}}개 중 {{running}}개 실행 중",
+          "listFailed": "스택을 로드할 수 없습니다",
+          "loadFailed": "스택을 로드할 수 없습니다",
+          "notFound": "이 스택은 더 이상 존재하지 않습니다.",
+          "state": {
+            "running": "실행 중",
+            "partial": "일부 실행",
+            "stopped": "정지됨",
+            "paused": "일시 정지됨",
+            "not-deployed": "배포되지 않음"
+          },
+          "name": "이름",
+          "nameHint": "{{root}}에 생성됩니다. 소문자, 숫자, - 및 _만 사용하세요.",
+          "nameInvalid": "소문자, 숫자, - 및 _만 사용하세요.",
+          "envOptional": "환경 파일 (선택 사항)",
+          "created": "스택 {{name}}이(가) 생성되었습니다",
+          "createFailed": "스택을 생성할 수 없습니다",
+          "overview": "개요",
+          "compose": "Compose",
+          "env": "환경",
+          "deploy": "배포",
+          "redeploy": "Pull 및 배포",
+          "pull": "Pull",
+          "down": "정지 및 제거",
+          "destroy": "완전 제거",
+          "deleteFiles": "파일 삭제",
+          "keepFiles": "파일 유지",
+          "confirm": {
+            "down": "{{name}}의 컨테이너를 정지하고 제거하시겠습니까? 볼륨은 유지됩니다.",
+            "destroy": "{{name}}을(를) 완전히 제거하시겠습니까? 컨테이너, 네트워크 및 볼륨이 모두 제거됩니다.",
+            "deleteFiles": "{{name}}의 스택 폴더도 호스트에서 삭제하시겠습니까?"
+          },
+          "done": {
+            "deploy": "{{name}}이(가) 배포되었습니다",
+            "redeploy": "{{name}}이(가) 업데이트되었습니다",
+            "pull": "{{name}}의 이미지가 Pull되었습니다",
+            "start": "시작됨",
+            "stop": "정지됨",
+            "restart": "재시작됨",
+            "pause": "일시 정지됨",
+            "unpause": "재개됨",
+            "down": "{{name}}이(가) 정지 및 제거되었습니다",
+            "destroy": "{{name}}이(가) 완전히 제거되었습니다"
+          },
+          "actionFailed": "작업이 실패했습니다",
+          "saved": "저장됨",
+          "saveFailed": "저장할 수 없습니다",
+          "saveDeploy": "저장 및 배포",
+          "validate": "확인",
+          "validateFailed": "파일을 확인할 수 없습니다",
+          "valid": "Compose 파일이 유효합니다.",
+          "invalid": "Compose 파일이 유효하지 않습니다.",
+          "unsaved": "저장되지 않은 변경 사항",
+          "noServices": "이 스택에는 서비스가 없습니다.",
+          "notCreated": "생성되지 않음",
+          "noRunning": "실행 중인 서비스가 없습니다.",
+          "service": "서비스",
+          "allServices": "모든 서비스",
+          "follow": "로그 팔로우",
+          "noLogs": "아직 로그가 없습니다.",
+          "logsFailed": "로그를 로드할 수 없습니다",
+          "envTable": "테이블",
+          "envRaw": "원본",
+          "addVariable": "변수 추가",
+          "noVariables": "아직 변수가 없습니다.",
+          "variableName": "이름",
+          "variableValue": "값",
+          "reveal": "값 표시 또는 숨기기",
+          "events": "이벤트",
+          "eventsHint": "이 스택이 열려 있는 동안 실행한 작업 및 서비스 변경 사항입니다.",
+          "noEvents": "아직 없습니다. 작업 및 서비스 변경 사항이 여기에 표시됩니다.",
+          "clearEvents": "지우기",
+          "showOutput": "출력 표시",
+          "eventState": "{{service}}: {{from}}에서 {{to}}(으)로 변경",
+          "eventRemoved": "{{service}}이(가) 제거됨",
+          "eventFailed": "실패: {{action}}",
+          "event": {
+            "deploy": "{{service}} 배포됨",
+            "redeploy": "{{service}} 이미지 가져오기 및 배포 완료",
+            "pull": "{{service}} 이미지 가져오기 완료",
+            "start": "{{service}} 시작됨",
+            "stop": "{{service}} 중지됨",
+            "restart": "{{service}} 재시작됨",
+            "pause": "{{service}} 일시 중지됨",
+            "unpause": "{{service}} 재개됨",
+            "down": "{{name}} 종료됨",
+            "destroy": "{{name}} 삭제됨"
+          }
+        },
+        "updates": {
+          "badge": "업데이트",
+          "update": "컨테이너 업데이트",
+          "check": "업데이트 확인",
+          "available": "업데이트 가능한 항목 {{count}}개. 다시 확인",
+          "found": "업데이트 가능한 이미지 {{count}}개",
+          "none": "모든 이미지가 최신 버전입니다",
+          "checkFailed": "업데이트를 확인할 수 없습니다",
+          "updated": "{{name}} 업데이트됨",
+          "pulled": "{{name}} 이미지 가져오기 완료. 컨테이너를 재생성하여 사용하세요.",
+          "failed": "{{name}} 업데이트 실패: {{error}}"
+        },
+        "resources": {
+          "search": "검색...",
+          "loading": "로딩 중...",
+          "listFailed": "목록을 로드할 수 없습니다",
+          "actionFailed": "작업이 실패했습니다",
+          "inspectFailed": "상세 정보를 로드할 수 없습니다",
+          "noMatches": "일치하는 항목이 없습니다",
+          "untagged": "태그 없음",
+          "repository": "레포지토리",
+          "tag": "태그",
+          "id": "ID",
+          "size": "크기",
+          "created": "생성일",
+          "driver": "드라이버",
+          "mountpoint": "마운트 포인트",
+          "usage": "사용량",
+          "inUse": "사용 중",
+          "unused": "미사용",
+          "all": "전체",
+          "inspect": "상세 정보",
+          "prune": "미사용 항목 제거",
+          "image": {
+            "title": "이미지",
+            "count": "{{count}}개 이미지",
+            "add": "이미지 가져오기",
+            "save": "가져오기",
+            "ref": "이미지",
+            "refHint": "nginx:latest 또는 ghcr.io/owner/app:1.2 형식입니다. 큰 이미지를 가져오려면 시간이 걸릴 수 있습니다.",
+            "empty": "이 호스트에 이미지가 없습니다",
+            "confirmRemove": "이미지 {{name}}을(를) 제거하시겠습니까?",
+            "confirmPrune": "컨테이너에서 사용하지 않는 모든 이미지를 제거하시겠습니까? 이렇게 하면 많은 공간을 확보할 수 있지만, 나중에 이미지를 다시 가져와야 합니다."
+          },
+          "volume": {
+            "title": "볼륨",
+            "count": "{{count}}개 볼륨",
+            "add": "새 볼륨",
+            "save": "생성",
+            "empty": "이 호스트에 볼륨이 없습니다",
+            "confirmRemove": "볼륨 {{name}}을(를) 제거하시겠습니까? 데이터가 삭제됩니다.",
+            "confirmPrune": "컨테이너에서 사용하지 않는 모든 볼륨을 제거하시겠습니까? 데이터가 삭제됩니다."
+          },
+          "network": {
+            "title": "네트워크",
+            "count": "{{count}}개 네트워크",
+            "add": "새 네트워크",
+            "save": "생성",
+            "subnet": "서브넷 (선택 사항)",
+            "empty": "이 호스트에 네트워크가 없습니다",
+            "confirmRemove": "네트워크 {{name}}을(를) 제거하시겠습니까?",
+            "confirmPrune": "컨테이너에서 사용하지 않는 모든 네트워크를 제거하시겠습니까?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "클립보드 읽기 실패. 클립보드 권한이 부여되었는지 확인하세요.",
+        "clipboardWriteFailed": "클립보드 복사 실패. 페이지가 HTTPS 또는 localhost를 통해 제공되는지 확인하세요."
+      },
+      "permissions": {
+        "use": {
+          "title": "Docker 사용",
+          "description": "Docker가 활성화된 호스트에서 Docker 관리자 및 컨테이너 콘솔을 엽니다."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Docker 활성화",
+            "description": "이 호스트에서 컨테이너를 관리합니다."
+          },
+          "containerRuntime": {
+            "label": "컨테이너 런타임",
+            "description": "이 호스트에서 컨테이너 관리를 위해 사용할 CLI를 선택하세요.",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI 경로",
+            "description": "Docker 또는 Podman 프로그램의 전체 경로입니다. PATH에 포함되지 않은 호스트(예: QNAP의 /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker)에 사용합니다. 비워두면 위의 런타임을 사용합니다."
+          },
+          "dockerSudo": {
+            "label": "Docker 실행",
+            "description": "이 호스트에서 Docker 명령어를 실행하는 방법입니다. 비밀번호가 있는 Sudo를 선택하면 이 호스트에 저장된 Sudo 비밀번호를 사용합니다.",
+            "none": "직접 실행",
+            "password": "Sudo 및 저장된 Sudo 비밀번호 사용",
+            "passwordless": "비밀번호 없는 Sudo 사용"
+          },
+          "alertProblems": {
+            "label": "컨테이너 문제 알림",
+            "description": "컨테이너가 비정상 상태가 되거나, 계속 재시작되거나, 오류로 종료될 때 알림을 보냅니다."
+          },
+          "enableStacks": {
+            "label": "스택 관리",
+            "description": "이 호스트에서 컴포즈 스택을 관리합니다. 관리자가 이를 허용해야 합니다."
+          },
+          "stacksRoot": {
+            "label": "스택 폴더",
+            "description": "각 스택이 컴포즈 파일과 함께 자체 폴더를 가지는 호스트의 폴더입니다."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "스택 관리",
+            "description": "호스트에서 컴포즈 스택 관리를 사용할 수 있도록 합니다. 이 설정이 꺼져 있으면 모든 사용자에게 숨겨지고 차단됩니다."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "원격 서버가 필요합니다. 이 연결 유형을 사용하려면 설정에서 원격 서버를 연결하세요."
+      },
+      "hosts": {
+        "docsLink": "문서 보기",
+        "hostNotFound": "호스트를 찾을 수 없습니다",
+        "loadingHost": "호스트 로딩 중..."
+      },
+      "common": {
+        "remove": "제거",
+        "cancel": "취소",
+        "save": "저장"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "SSH를 통해 호스트의 Docker 및 Podman 컨테이너를 관리하고, 로그, 통계 및 콘솔을 제공합니다."
+      },
+      "tile": {
+        "title": "컨테이너",
+        "empty": "이 호스트에서 Docker에 연결할 수 없습니다.",
+        "running": "실행 중",
+        "stopped": "정지됨",
+        "unhealthy": "비정상"
+      },
+      "card": {
+        "title": "Docker 호스트",
+        "loading": "로딩 중...",
+        "refresh": "다시 확인",
+        "empty": "Docker가 활성화된 호스트가 없습니다.",
+        "summary": "{{total}}개 중 {{running}}개 컨테이너 실행 중",
+        "counts": "{{running}}개 실행 중 | {{stopped}}개 중지됨",
+        "unhealthy_other": "{{count}}개 상태 불량"
+      },
+      "operations": {
+        "list": {
+          "title": "컨테이너 목록"
+        },
+        "summary": {
+          "title": "컨테이너 요약"
+        },
+        "start": {
+          "title": "컨테이너 시작"
+        },
+        "stop": {
+          "title": "컨테이너 중지"
+        },
+        "restart": {
+          "title": "컨테이너 재시작"
+        },
+        "pause": {
+          "title": "컨테이너 일시 정지"
+        },
+        "unpause": {
+          "title": "컨테이너 재개"
+        },
+        "remove": {
+          "title": "컨테이너 제거",
+          "force": "실행 중인 컨테이너 강제 제거"
+        },
+        "container": {
+          "title": "컨테이너",
+          "image": "이미지",
+          "status": "상태",
+          "ports": "포트"
+        },
+        "unhealthy": {
+          "title": "비정상 컨테이너"
+        },
+        "pullImage": {
+          "title": "이미지 가져오기"
+        },
+        "image": {
+          "ref": "이미지"
+        },
+        "removeImage": {
+          "title": "이미지 제거"
+        },
+        "pruneImages": {
+          "title": "미사용 이미지 제거",
+          "all": "컨테이너에서 사용하지 않는 태그가 있는 이미지도 제거"
+        },
+        "createVolume": {
+          "title": "볼륨 생성",
+          "name": "볼륨 이름"
+        },
+        "removeVolume": {
+          "title": "볼륨 제거",
+          "name": "볼륨 이름"
+        },
+        "pruneVolumes": {
+          "title": "미사용 볼륨 제거"
+        },
+        "createNetwork": {
+          "title": "네트워크 생성",
+          "name": "네트워크 이름",
+          "driver": "드라이버",
+          "subnet": "서브넷",
+          "drivers": {
+            "bridge": "브리지",
+            "overlay": "오버레이",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "네트워크 제거",
+          "name": "네트워크 이름"
+        },
+        "pruneNetworks": {
+          "title": "사용하지 않는 네트워크 제거"
+        }
+      },
+      "tree": {
+        "containers": "컨테이너"
+      }
     }
   }
 }

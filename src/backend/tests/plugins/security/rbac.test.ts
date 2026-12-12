@@ -189,7 +189,7 @@ describe("role defaults", () => {
     state.roles.set("user", { id: 2, permissions: ["hosts.*"] });
     state.failUpdate = true;
     const fixture = createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       capabilities: ["kv:own"],
       manifestOverrides: {
         category: "Infrastructure",
@@ -203,8 +203,10 @@ describe("role defaults", () => {
     try {
       const plugin = await loader.load(fixture.dir);
       await activatePlugin(plugin.id);
-      expect(state.roles.get("user")?.permissions).not.toContain("docker.run");
-      expect(state.appliedDefaults.has("user:docker.run")).toBe(false);
+      expect(state.roles.get("user")?.permissions).not.toContain(
+        "container-tool.run",
+      );
+      expect(state.appliedDefaults.has("user:container-tool.run")).toBe(false);
 
       // Next boot, the database is fine again.
       await loader.shutdown();
@@ -212,8 +214,10 @@ describe("role defaults", () => {
       resetPluginRuntime();
       const again = getPluginRuntime().loader;
       await activatePlugin((await again.load(fixture.dir)).id);
-      expect(state.roles.get("user")?.permissions).toContain("docker.run");
-      expect(state.appliedDefaults.has("user:docker.run")).toBe(true);
+      expect(state.roles.get("user")?.permissions).toContain(
+        "container-tool.run",
+      );
+      expect(state.appliedDefaults.has("user:container-tool.run")).toBe(true);
       await again.shutdown();
     } finally {
       fixture.cleanup();
@@ -223,7 +227,7 @@ describe("role defaults", () => {
   it("only ever land in the plugin's own namespace", async () => {
     state.roles.set("user", { id: 2, permissions: [] });
     const fixture = createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       capabilities: ["kv:own"],
       manifestOverrides: {
         category: "Infrastructure",
@@ -236,7 +240,9 @@ describe("role defaults", () => {
     const loader = getPluginRuntime().loader;
     try {
       await activatePlugin((await loader.load(fixture.dir)).id);
-      expect(state.roles.get("user")?.permissions).toEqual(["docker.run"]);
+      expect(state.roles.get("user")?.permissions).toEqual([
+        "container-tool.run",
+      ]);
     } finally {
       await loader.shutdown();
       fixture.cleanup();

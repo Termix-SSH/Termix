@@ -4417,6 +4417,464 @@
         "loading": "Se încarcă...",
         "empty": "Nicio sesiune remote deschisă"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker nu este activat pentru acest gazdă",
+        "validating": "Validare Docker...",
+        "connecting": "Conectare...",
+        "error": "Eroare",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Nu s-a putut conecta la Docker",
+        "containerStarted": "Containerul {{name}} a fost pornit",
+        "failedToStartContainer": "Nu s-a putut porni containerul {{name}}: {{error}}",
+        "containerStopped": "Containerul {{name}} a fost oprit",
+        "failedToStopContainer": "Nu s-a putut opri containerul {{name}}: {{error}}",
+        "containerRestarted": "Containerul {{name}} a fost repornit",
+        "failedToRestartContainer": "Nu s-a putut reporni containerul {{name}}: {{error}}",
+        "containerPaused": "Containerul {{name}} a fost pus în pauză",
+        "containerUnpaused": "Containerul {{name}} a fost reluat",
+        "failedToTogglePauseContainer": "Nu s-a putut comuta starea de pauză pentru containerul {{name}}: {{error}}",
+        "containerRemoved": "Containerul {{name}} a fost eliminat",
+        "failedToRemoveContainer": "Nu s-a putut elimina containerul {{name}}: {{error}}",
+        "image": "Imagine",
+        "ports": "Porturi",
+        "noPorts": "Fără porturi",
+        "start": "Pornește",
+        "stop": "Oprește",
+        "pause": "Pauză",
+        "resume": "Reia",
+        "restart": "Repornire",
+        "remove": "Elimină",
+        "status": "Stare",
+        "actions": "Acțiuni",
+        "confirmRemoveContainer": "Sigur doriți să eliminați containerul „{{name}}”? Această acțiune nu poate fi anulată.",
+        "runningContainerWarning": "Avertisment: Acest container rulează în prezent. Eliminarea lui va opri mai întâi containerul.",
+        "loadingContainers": "Se încarcă containerele...",
+        "manager": "Manager Docker",
+        "autoRefresh": "Reîmprospătare automată",
+        "timestamps": "Timestamp-uri",
+        "lines": "linii",
+        "filterLogs": "Filtrează jurnalele...",
+        "refresh": "Reîmprospătează",
+        "download": "Descarcă",
+        "clear": "Șterge",
+        "logsDownloaded": "Jurnalele au fost descărcate cu succes",
+        "copyLogs": "Copiază jurnalele",
+        "logsCopied_one": "{{count}} linie copiată",
+        "logsCopied_few": "{{count}} linii copiate",
+        "logsCopied_other": "{{count}} linii copiate",
+        "failedToCopyLogs": "Nu s-au putut copia jurnalele",
+        "last50": "Ultimele 50",
+        "last100": "Ultimele 100",
+        "last500": "Ultimele 500",
+        "last1000": "Ultimele 1000",
+        "allLogs": "Toate jurnalele",
+        "noLogsMatching": "Niciun jurnal care să corespundă cu „{{query}}”",
+        "noLogsAvailable": "Niciun jurnal disponibil",
+        "noContainersFound": "Niciun container găsit",
+        "noContainersFoundHint": "Nu sunt containere Docker disponibile pe această gazdă",
+        "searchPlaceholder": "Caută containere...",
+        "allStatuses": "Toate stările",
+        "stateRunning": "Rulează",
+        "statePaused": "În pauză",
+        "stateExited": "Oprit",
+        "stateRestarting": "Se repornește",
+        "noContainersMatchFilters": "Niciun container nu corespunde filtrelor dvs.",
+        "noContainersMatchFiltersHint": "Încercați să ajustați criteriile de căutare sau filtrare",
+        "failedToFetchStats": "Nu s-au putut prelua statisticile containerului",
+        "containerNotRunning": "Containerul nu rulează",
+        "startContainerToViewStats": "Pornește containerul pentru a vizualiza statisticile",
+        "loadingStats": "Se încarcă statisticile...",
+        "errorLoadingStats": "Eroare la încărcarea statisticilor",
+        "noStatsAvailable": "Nu sunt disponibile statistici",
+        "cpuUsage": "Utilizare CPU",
+        "current": "Curent",
+        "memoryUsage": "Utilizare memorie",
+        "networkIo": "I/O rețea",
+        "input": "Intrare",
+        "output": "Ieșire",
+        "blockIo": "I/O bloc",
+        "read": "Citire",
+        "write": "Scriere",
+        "pids": "PIDs",
+        "containerInformation": "Informații container",
+        "name": "Nume",
+        "id": "ID",
+        "state": "Stare",
+        "containerMustBeRunning": "Containerul trebuie să ruleze pentru a accesa consola",
+        "verificationCodePrompt": "Introduceți codul de verificare",
+        "totpVerificationFailed": "Verificarea TOTP a eșuat. Încercați din nou.",
+        "incorrectPassphrase": "Fraza de acces este incorectă. Încercați din nou.",
+        "browserSignInFailed": "Autentificarea a eșuat. Încercați din nou.",
+        "connectedTo": "Conectat la {{containerName}}",
+        "disconnected": "Deconectat",
+        "consoleError": "Eroare consolă",
+        "errorMessage": "Eroare: {{message}}",
+        "failedToConnect": "Nu s-a putut conecta la container",
+        "console": "Consolă",
+        "selectShell": "Selectează shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Conectare",
+        "disconnect": "Deconectare",
+        "notConnected": "Neconectat",
+        "copyConsole": "Copiază ieșirea consolei",
+        "consoleCopied": "Ieșirea consolei a fost copiată",
+        "clickToConnect": "Apasă pe conectare pentru a începe o sesiune shell",
+        "connectingTo": "Se conectează la {{containerName}}...",
+        "containerNotFound": "Containerul nu a fost găsit",
+        "backToList": "Înapoi la listă",
+        "logs": "Jurnale",
+        "stats": "Statistici",
+        "consoleTab": "Consolă",
+        "startContainerToAccess": "Pornește containerul pentru a accesa consola",
+        "noHostSelected": "Niciun gazdă selectată",
+        "failedToFetchLogs": "Nu s-au putut prelua jurnalele: {{error}}",
+        "failedToDownloadLogs": "Nu s-au putut descărca jurnalele: {{error}}",
+        "notEnabledHint": "Activează Docker în setările acestei gazde pentru a gestiona containerele sale.",
+        "shellChanged": "Shell-ul „{{requested}}” nu este disponibil. Se folosește „{{shell}}” în schimb.",
+        "failedToConnectWithError": "Nu s-a putut conecta: {{error}}",
+        "errorCode": "Cod eroare: {{code}}",
+        "stacks": {
+          "title": "Stive",
+          "current": "Containere",
+          "manage": "Stive",
+          "new": "Stiv nou",
+          "create": "Creează stivă",
+          "search": "Caută stive...",
+          "loading": "Se încarcă stivele...",
+          "empty": "Încă nu există stive. Stivele se află în {{root}} pe acest gazdă, câte un dosar pentru fiecare.",
+          "noMatches": "Nicio stivă nu corespunde.",
+          "external": "În afara dosarului de stive",
+          "servicesRunning": "{{running}} din {{total}} active",
+          "listFailed": "Nu s-au putut încărca stivele",
+          "loadFailed": "Nu s-a putut încărca stiva",
+          "notFound": "Această stivă nu mai există.",
+          "state": {
+            "running": "Activă",
+            "partial": "Parțială",
+            "stopped": "Oprită",
+            "paused": "În pauză",
+            "not-deployed": "Nedeployată"
+          },
+          "name": "Nume",
+          "nameHint": "Creată în {{root}}. Folosește litere mici, cifre, - și _.",
+          "nameInvalid": "Folosește doar litere mici, cifre, - și _.",
+          "envOptional": "Fișier de mediu (opțional)",
+          "created": "Stiva {{name}} a fost creată",
+          "createFailed": "Nu s-a putut crea stiva",
+          "overview": "Prezentare generală",
+          "compose": "Compose",
+          "env": "Mediu",
+          "deploy": "Deploy",
+          "redeploy": "Pull și deploy",
+          "pull": "Pull",
+          "down": "Oprește",
+          "destroy": "Distruge",
+          "deleteFiles": "Șterge fișierele",
+          "keepFiles": "Păstrează fișierele",
+          "confirm": {
+            "down": "Dorești să oprești și să elimini containerele pentru {{name}}? Volumelor li se păstrează.",
+            "destroy": "Dorești să distrugi {{name}}? Aceasta va elimina containerele, rețelele și volumele sale.",
+            "deleteFiles": "Dorești să ștergi și dosarul stivei {{name}} de pe gazdă?"
+          },
+          "done": {
+            "deploy": "{{name}} a fost deployată",
+            "redeploy": "{{name}} a fost actualizată",
+            "pull": "Imaginile au fost descărcate pentru {{name}}",
+            "start": "Pornită",
+            "stop": "Oprită",
+            "restart": "Redemarată",
+            "pause": "În pauză",
+            "unpause": "Reluată",
+            "down": "{{name}} a fost oprită",
+            "destroy": "{{name}} a fost distrusă"
+          },
+          "actionFailed": "Acțiunea a eșuat",
+          "saved": "Salvat",
+          "saveFailed": "Nu s-a putut salva",
+          "saveDeploy": "Salvează și deploy",
+          "validate": "Verifică",
+          "validateFailed": "Nu s-a putut verifica fișierul",
+          "valid": "Fișierul compose este valid.",
+          "invalid": "Fișierul compose nu este valid.",
+          "unsaved": "Modificări nesalvate",
+          "noServices": "Această stivă nu are servicii.",
+          "notCreated": "Necreată",
+          "noRunning": "Niciun serviciu nu este activ.",
+          "service": "Serviciu",
+          "allServices": "Toate serviciile",
+          "follow": "Urmărește",
+          "noLogs": "Încă nu există jurnale.",
+          "logsFailed": "Nu s-au putut încărca jurnalele",
+          "envTable": "Tabel",
+          "envRaw": "Neratat",
+          "addVariable": "Adaugă variabilă",
+          "noVariables": "Încă nu există variabile.",
+          "variableName": "NUME",
+          "variableValue": "valoare",
+          "reveal": "Afișează sau ascunde valoarea",
+          "events": "Evenimente",
+          "eventsHint": "Acțiunile pe care le execuți și modificările serviciilor în timp ce acest stivă este deschisă.",
+          "noEvents": "Încă nimic. Acțiunile și modificările serviciilor apar aici.",
+          "clearEvents": "Șterge",
+          "showOutput": "Afișează rezultatul",
+          "eventState": "{{service}}: de la {{from}} la {{to}}",
+          "eventRemoved": "{{service}} a fost eliminat",
+          "eventFailed": "Eșuat: {{action}}",
+          "event": {
+            "deploy": "{{service}} a fost implementat",
+            "redeploy": "{{service}} a fost descărcat și implementat",
+            "pull": "Imaginile pentru {{service}} au fost descărcate",
+            "start": "{{service}} a fost pornit",
+            "stop": "{{service}} a fost oprit",
+            "restart": "{{service}} a fost repornit",
+            "pause": "{{service}} a fost pus în pauză",
+            "unpause": "{{service}} a fost reluat",
+            "down": "{{name}} a fost oprit",
+            "destroy": "{{name}} a fost distrus"
+          }
+        },
+        "updates": {
+          "badge": "Actualizare",
+          "update": "Actualizează containerul",
+          "check": "Verifică actualizările",
+          "available": "{{count}} actualizări disponibile. Verifică din nou",
+          "found": "{{count}} imagini au actualizări",
+          "none": "Toate imaginile sunt la zi",
+          "checkFailed": "Nu s-au putut verifica actualizările",
+          "updated": "{{name}} actualizat",
+          "pulled": "Imaginea a fost descărcată pentru {{name}}. Recreează containerul pentru a o folosi.",
+          "failed": "Nu s-a putut actualiza {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Caută...",
+          "loading": "Se încarcă...",
+          "listFailed": "Nu s-a putut încărca lista",
+          "actionFailed": "Acțiunea a eșuat",
+          "inspectFailed": "Nu s-au putut încărca detaliile",
+          "noMatches": "Niciun rezultat",
+          "untagged": "Fără etichetă",
+          "repository": "Depozit",
+          "tag": "Etichetă",
+          "id": "ID",
+          "size": "Dimensiune",
+          "created": "Creat",
+          "driver": "Driver",
+          "mountpoint": "Punct de montare",
+          "usage": "Utilizare",
+          "inUse": "În uz",
+          "unused": "Neutilizat",
+          "all": "Toate",
+          "inspect": "Detalii",
+          "prune": "Elimină neutilizatele",
+          "image": {
+            "title": "Imagini",
+            "count": "{{count}} imagini",
+            "add": "Descarcă imaginea",
+            "save": "Descarcă",
+            "ref": "Imagine",
+            "refHint": "De exemplu nginx:latest sau ghcr.io/owner/app:1.2. Descărcarea unei imagini mari poate dura ceva timp.",
+            "empty": "Nicio imagine pe acest gazdă",
+            "confirmRemove": "Elimini imaginea {{name}}?",
+            "confirmPrune": "Elimini toate imaginile pe care niciun container nu le folosește? Aceasta poate elibera mult spațiu, iar imaginile vor trebui descărcate din nou ulterior."
+          },
+          "volume": {
+            "title": "Volumuri",
+            "count": "{{count}} volume",
+            "add": "Volum nou",
+            "save": "Creează",
+            "empty": "Niciun volum pe acest gazdă",
+            "confirmRemove": "Elimini volumul {{name}}? Datele sale vor fi șterse.",
+            "confirmPrune": "Elimini toate volumurile pe care niciun container nu le folosește? Datele lor vor fi șterse."
+          },
+          "network": {
+            "title": "Rețele",
+            "count": "{{count}} rețele",
+            "add": "Rețea nouă",
+            "save": "Creează",
+            "subnet": "Subrețea (opțional)",
+            "empty": "Nicio rețea pe acest gazdă",
+            "confirmRemove": "Elimini rețeaua {{name}}?",
+            "confirmPrune": "Elimini toate rețelele pe care niciun container nu le folosește?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Nu s-a putut citi din clipboard. Asigură-te că permisiunile pentru clipboard sunt acordate.",
+        "clipboardWriteFailed": "Nu s-a putut copia în clipboard. Asigură-te că pagina este servită prin HTTPS sau localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Folosește Docker",
+          "description": "Deschide managerul Docker și consolele containerelor pe gazdele cu Docker activat."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Activează Docker",
+            "description": "Gestionează containerele pe acest gazdă."
+          },
+          "containerRuntime": {
+            "label": "Mediu de execuție pentru containere",
+            "description": "Alege interfața de linie de comandă folosită pentru gestionarea containerele pe această gazdă",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Calea CLI",
+            "description": "Calea completă către programul docker sau podman, pentru gazde unde acesta nu se află în PATH, cum ar fi /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker pe QNAP. Lăsați gol pentru a utiliza runtime-ul de mai sus."
+          },
+          "dockerSudo": {
+            "label": "Execută Docker",
+            "description": "Cum se execută comenzile Docker pe această gazdă. Sudo cu parolă utilizează Parola Sudo salvată pentru această gazdă.",
+            "none": "Direct",
+            "password": "Cu sudo și parola Sudo salvată",
+            "passwordless": "Cu sudo fără parolă"
+          },
+          "alertProblems": {
+            "label": "Alertă la problemele containerelor",
+            "description": "Trimite o alertă când un container devine nesănătos, se repornește continuu sau se încheie cu o eroare."
+          },
+          "enableStacks": {
+            "label": "Gestionarea stivelor",
+            "description": "Gestionează stivele compose pe acest gazdă. Un administrator trebuie, de asemenea, să permită acest lucru."
+          },
+          "stacksRoot": {
+            "label": "Dosarul stivelor",
+            "description": "Dosarul de pe gazdă în care fiecare stivă are propriul dosar cu un fișier compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Gestionarea stivelor",
+            "description": "Permite gazdelor să folosească gestionarea stivelor compose. Când este dezactivat, este ascuns și blocat pentru toți."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Este necesar un server remote. Conectează un server remote în Setări pentru a utiliza acest tip de conexiune."
+      },
+      "hosts": {
+        "docsLink": "Vezi documentația",
+        "hostNotFound": "Gazda nu a fost găsită",
+        "loadingHost": "Se încarcă gazda..."
+      },
+      "common": {
+        "remove": "Elimină",
+        "cancel": "Anulează",
+        "save": "Salvează"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Administrați containerele Docker și Podman de pe hosturile dvs. prin SSH, cu jurnale, statistici și o consolă."
+      },
+      "tile": {
+        "title": "Containere",
+        "empty": "Docker nu este accesibil pe acest gazdă.",
+        "running": "În execuție",
+        "stopped": "Oprit",
+        "unhealthy": "Nesănătos"
+      },
+      "card": {
+        "title": "Gazde Docker",
+        "loading": "Se încarcă...",
+        "refresh": "Verifică din nou",
+        "empty": "Nicio gazdă nu are Docker activat.",
+        "summary": "{{running}} din {{total}} containere active",
+        "counts": "{{running}} active | {{stopped}} oprite",
+        "unhealthy_one": "{{count}} instabil",
+        "unhealthy_few": "{{count}} instabile",
+        "unhealthy_other": "{{count}} instabile"
+      },
+      "operations": {
+        "list": {
+          "title": "Listează containerele"
+        },
+        "summary": {
+          "title": "Rezumat container"
+        },
+        "start": {
+          "title": "Pornește containerul"
+        },
+        "stop": {
+          "title": "Oprește containerul"
+        },
+        "restart": {
+          "title": "Repornire container"
+        },
+        "pause": {
+          "title": "Pauză container"
+        },
+        "unpause": {
+          "title": "Reia containerul"
+        },
+        "remove": {
+          "title": "Elimină containerul",
+          "force": "Elimină forțat un container în execuție"
+        },
+        "container": {
+          "title": "Containere",
+          "image": "Imagine",
+          "status": "Stare",
+          "ports": "Porturi"
+        },
+        "unhealthy": {
+          "title": "Containere nesănătoase"
+        },
+        "pullImage": {
+          "title": "Descarcă imaginea"
+        },
+        "image": {
+          "ref": "Imagine"
+        },
+        "removeImage": {
+          "title": "Elimină imaginea"
+        },
+        "pruneImages": {
+          "title": "Elimină imaginile neutilizate",
+          "all": "Elimină și imaginile cu etichetă pe care niciun container nu le folosește"
+        },
+        "createVolume": {
+          "title": "Creează volum",
+          "name": "Nume volum"
+        },
+        "removeVolume": {
+          "title": "Elimină volumul",
+          "name": "Nume volum"
+        },
+        "pruneVolumes": {
+          "title": "Elimină volumurile neutilizate"
+        },
+        "createNetwork": {
+          "title": "Creează rețea",
+          "name": "Nume rețea",
+          "driver": "Driver",
+          "subnet": "Subrețea",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Elimină rețeaua",
+          "name": "Numele rețelei"
+        },
+        "pruneNetworks": {
+          "title": "Elimină rețelele neutilizate"
+        }
+      },
+      "tree": {
+        "containers": "Containere"
+      }
     }
   }
 }

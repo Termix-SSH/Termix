@@ -4522,6 +4522,466 @@
         "loading": "Ładowanie...",
         "empty": "Brak otwartych zdalnych sesji"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker nie jest włączony dla tego hosta",
+        "validating": "Weryfikacja Dockera...",
+        "connecting": "Łączenie...",
+        "error": "Błąd",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Nie udało się połączyć z Dockerem",
+        "containerStarted": "Kontener {{name}} uruchomiony",
+        "failedToStartContainer": "Nie udało się uruchomić kontenera {{name}}: {{error}}",
+        "containerStopped": "Kontener {{name}} zatrzymany",
+        "failedToStopContainer": "Nie udało się zatrzymać kontenera {{name}}: {{error}}",
+        "containerRestarted": "Kontener {{name}} uruchomiony ponownie",
+        "failedToRestartContainer": "Nie udało się uruchomić ponownie kontenera {{name}}: {{error}}",
+        "containerPaused": "Kontener {{name}} wstrzymany",
+        "containerUnpaused": "Kontener {{name}} wznowiony",
+        "failedToTogglePauseContainer": "Nie udało się przełączyć stanu wstrzymania kontenera {{name}}: {{error}}",
+        "containerRemoved": "Kontener {{name}} usunięty",
+        "failedToRemoveContainer": "Nie udało się usunąć kontenera {{name}}: {{error}}",
+        "image": "Obraz",
+        "ports": "Porty",
+        "noPorts": "Brak portów",
+        "start": "Uruchom",
+        "stop": "Zatrzymaj",
+        "pause": "Wstrzymaj",
+        "resume": "Wznów",
+        "restart": "Uruchom ponownie",
+        "remove": "Usuń",
+        "status": "Status",
+        "actions": "Akcje",
+        "confirmRemoveContainer": "Czy na pewno chcesz usunąć kontener „{{name}}”? Tej operacji nie można cofnąć.",
+        "runningContainerWarning": "Ostrzeżenie: Ten kontener jest obecnie uruchomiony. Jego usunięcie najpierw go zatrzyma.",
+        "loadingContainers": "Ładowanie kontenerów...",
+        "manager": "Menedżer Dockera",
+        "autoRefresh": "Automatyczne odświeżanie",
+        "timestamps": "Znaczniki czasu",
+        "lines": "linii",
+        "filterLogs": "Filtruj logi...",
+        "refresh": "Odśwież",
+        "download": "Pobierz",
+        "clear": "Wyczyść",
+        "logsDownloaded": "Logi pobrane pomyślnie",
+        "copyLogs": "Kopiuj logi",
+        "logsCopied_one": "Skopiowano {{count}} linię",
+        "logsCopied_few": "Skopiowano {{count}} linie",
+        "logsCopied_many": "Skopiowano {{count}} linii",
+        "logsCopied_other": "Skopiowano {{count}} linii",
+        "failedToCopyLogs": "Nie udało się skopiować logów",
+        "last50": "Ostatnie 50",
+        "last100": "Ostatnie 100",
+        "last500": "Ostatnie 500",
+        "last1000": "Ostatnie 1000",
+        "allLogs": "Wszystkie logi",
+        "noLogsMatching": "Brak logów pasujących do „{{query}}”",
+        "noLogsAvailable": "Brak dostępnych logów",
+        "noContainersFound": "Nie znaleziono kontenerów",
+        "noContainersFoundHint": "Na tym hoście nie ma dostępnych kontenerów Dockera",
+        "searchPlaceholder": "Szukaj kontenerów...",
+        "allStatuses": "Wszystkie statusy",
+        "stateRunning": "Uruchomiony",
+        "statePaused": "Wstrzymany",
+        "stateExited": "Zakończony",
+        "stateRestarting": "Uruchamianie ponownie",
+        "noContainersMatchFilters": "Żaden kontener nie pasuje do Twoich filtrów",
+        "noContainersMatchFiltersHint": "Spróbuj zmienić kryteria wyszukiwania lub filtrowania",
+        "failedToFetchStats": "Nie udało się pobrać statystyk kontenera",
+        "containerNotRunning": "Kontener nie jest uruchomiony",
+        "startContainerToViewStats": "Uruchom kontener, aby wyświetlić statystyki",
+        "loadingStats": "Ładowanie statystyk...",
+        "errorLoadingStats": "Błąd ładowania statystyk",
+        "noStatsAvailable": "Brak dostępnych statystyk",
+        "cpuUsage": "Wykorzystanie CPU",
+        "current": "Aktualne",
+        "memoryUsage": "Wykorzystanie pamięci",
+        "networkIo": "I/O sieci",
+        "input": "Wejście",
+        "output": "Wyjście",
+        "blockIo": "I/O bloków",
+        "read": "Odczyt",
+        "write": "Zapis",
+        "pids": "PIDs",
+        "containerInformation": "Informacje o kontenerze",
+        "name": "Nazwa",
+        "id": "ID",
+        "state": "Stan",
+        "containerMustBeRunning": "Kontener musi być uruchomiony, aby uzyskać dostęp do konsoli",
+        "verificationCodePrompt": "Wprowadź kod weryfikacyjny",
+        "totpVerificationFailed": "Weryfikacja TOTP nie powiodła się. Spróbuj ponownie.",
+        "incorrectPassphrase": "Nieprawidłowa fraza hasłowa. Spróbuj ponownie.",
+        "browserSignInFailed": "Logowanie nie powiodło się. Spróbuj ponownie.",
+        "connectedTo": "Połączono z {{containerName}}",
+        "disconnected": "Rozłączono",
+        "consoleError": "Błąd konsoli",
+        "errorMessage": "Błąd: {{message}}",
+        "failedToConnect": "Nie udało się połączyć z kontenerem",
+        "console": "Konsola",
+        "selectShell": "Wybierz powłokę",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Połącz",
+        "disconnect": "Rozłącz",
+        "notConnected": "Niepołączony",
+        "copyConsole": "Kopiuj wyjście konsoli",
+        "consoleCopied": "Wyjście konsoli skopiowane",
+        "clickToConnect": "Kliknij Połącz, aby rozpocząć sesję powłoki",
+        "connectingTo": "Łączenie z {{containerName}}...",
+        "containerNotFound": "Kontener nie został znaleziony",
+        "backToList": "Wróć do listy",
+        "logs": "Dzienniki",
+        "stats": "Statystyki",
+        "consoleTab": "Konsola",
+        "startContainerToAccess": "Uruchom kontener, aby uzyskać dostęp do konsoli",
+        "noHostSelected": "Nie wybrano hosta",
+        "failedToFetchLogs": "Nie udało się pobrać dzienników: {{error}}",
+        "failedToDownloadLogs": "Nie udało się pobrać dzienników: {{error}}",
+        "notEnabledHint": "Włącz Docker w ustawieniach tego hosta, aby zarządzać jego kontenerami.",
+        "shellChanged": "Powłoka „{{requested}}” nie jest dostępna. Zamiast niej użyto „{{shell}}”.",
+        "failedToConnectWithError": "Nie udało się połączyć: {{error}}",
+        "errorCode": "Kod błędu: {{code}}",
+        "stacks": {
+          "title": "Stosy",
+          "current": "Kontenery",
+          "manage": "Stosy",
+          "new": "Nowy stos",
+          "create": "Utwórz stos",
+          "search": "Szukaj stosów...",
+          "loading": "Ładowanie stosów...",
+          "empty": "Brak stosów. Stosy znajdują się w {{root}} na tym hoście, każdy w osobnym folderze.",
+          "noMatches": "Brak pasujących stosów.",
+          "external": "Na zewnątrz folderu ze stosami",
+          "servicesRunning": "{{running}} z {{total}} uruchomionych",
+          "listFailed": "Nie udało się załadować stosów",
+          "loadFailed": "Nie udało się załadować stosu",
+          "notFound": "Ten stos już nie istnieje.",
+          "state": {
+            "running": "Uruchomiony",
+            "partial": "Częściowy",
+            "stopped": "Zatrzymany",
+            "paused": "Wstrzymany",
+            "not-deployed": "Nie wdrożony"
+          },
+          "name": "Nazwa",
+          "nameHint": "Utworzony w {{root}}. Użyj małych liter, cyfr, - i _.",
+          "nameInvalid": "Użyj tylko małych liter, cyfr, - i _.",
+          "envOptional": "Plik środowiskowy (opcjonalnie)",
+          "created": "Stos {{name}} utworzony",
+          "createFailed": "Nie udało się utworzyć stosu",
+          "overview": "Przegląd",
+          "compose": "Compose",
+          "env": "Środowisko",
+          "deploy": "Wdrożenie",
+          "redeploy": "Pobierz i wdroż",
+          "pull": "Pobierz",
+          "down": "Zatrzymaj",
+          "destroy": "Zniszcz",
+          "deleteFiles": "Usuń pliki",
+          "keepFiles": "Zachowaj pliki",
+          "confirm": {
+            "down": "Zatrzymać i usunąć kontenery stosu {{name}}? Woluminy zostaną zachowane.",
+            "destroy": "Zniszczyć stos {{name}}? Spowoduje to usunięcie jego kontenerów, sieci i woluminów.",
+            "deleteFiles": "Usunąć również folder stosu {{name}} z hosta?"
+          },
+          "done": {
+            "deploy": "{{name}} wdrożony",
+            "redeploy": "{{name}} zaktualizowany",
+            "pull": "Obrazy pobrane dla {{name}}",
+            "start": "Uruchomiony",
+            "stop": "Zatrzymany",
+            "restart": "Restartowany",
+            "pause": "Wstrzymany",
+            "unpause": "Wznowiony",
+            "down": "{{name}} zatrzymany",
+            "destroy": "{{name}} zniszczony"
+          },
+          "actionFailed": "Akcja nie powiodła się",
+          "saved": "Zapisano",
+          "saveFailed": "Nie udało się zapisać",
+          "saveDeploy": "Zapisz i wdroż",
+          "validate": "Sprawdź",
+          "validateFailed": "Nie udało się sprawdzić pliku",
+          "valid": "Plik compose jest poprawny.",
+          "invalid": "Plik compose jest niepoprawny.",
+          "unsaved": "Niezapisane zmiany",
+          "noServices": "Ten stos nie ma usług.",
+          "notCreated": "Nie utworzony",
+          "noRunning": "Żadna usługa nie jest uruchomiona.",
+          "service": "Usługa",
+          "allServices": "Wszystkie usługi",
+          "follow": "Śledź",
+          "noLogs": "Brak logów.",
+          "logsFailed": "Nie udało się załadować logów",
+          "envTable": "Tabela",
+          "envRaw": "Surowe",
+          "addVariable": "Dodaj zmienną",
+          "noVariables": "Brak zmiennych.",
+          "variableName": "NAZWA",
+          "variableValue": "wartość",
+          "reveal": "Pokaż lub ukryj wartość",
+          "events": "Zdarzenia",
+          "eventsHint": "Akcje uruchomione przez Ciebie oraz zmiany w usługach podczas otwarcia tej stosu.",
+          "noEvents": "Nic jeszcze. Tutaj pojawią się akcje i zmiany w usługach.",
+          "clearEvents": "Wyczyść",
+          "showOutput": "Pokaż wynik",
+          "eventState": "{{service}}: z {{from}} na {{to}}",
+          "eventRemoved": "{{service}} zostało usunięte",
+          "eventFailed": "Nieudane: {{action}}",
+          "event": {
+            "deploy": "Wdrożono {{service}}",
+            "redeploy": "Pobrano i wdrożono {{service}}",
+            "pull": "Pobrano obrazy dla {{service}}",
+            "start": "Uruchomiono {{service}}",
+            "stop": "Zatrzymano {{service}}",
+            "restart": "Uruchomiono ponownie {{service}}",
+            "pause": "Wstrzymano {{service}}",
+            "unpause": "Wznowiono {{service}}",
+            "down": "Zatrzymano {{name}}",
+            "destroy": "Usunięto {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Aktualizacja",
+          "update": "Aktualizuj kontener",
+          "check": "Sprawdź aktualizacje",
+          "available": "Dostępne są {{count}} aktualizacji. Sprawdź ponownie",
+          "found": "{{count}} obrazów ma aktualizacje",
+          "none": "Wszystkie obrazy są aktualne",
+          "checkFailed": "Nie udało się sprawdzić aktualizacji",
+          "updated": "{{name}} zaktualizowano",
+          "pulled": "Obraz pobrany dla {{name}}. Odtwórz kontener, aby go użyć.",
+          "failed": "Nie udało się zaktualizować {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Szukaj...",
+          "loading": "Ładowanie...",
+          "listFailed": "Nie udało się załadować listy",
+          "actionFailed": "Akcja nie powiodła się",
+          "inspectFailed": "Nie udało się załadować szczegółów",
+          "noMatches": "Brak wyników",
+          "untagged": "Bez tagu",
+          "repository": "Repozytorium",
+          "tag": "Tag",
+          "id": "ID",
+          "size": "Rozmiar",
+          "created": "Utworzono",
+          "driver": "Sterownik",
+          "mountpoint": "Punkt montowania",
+          "usage": "Użycie",
+          "inUse": "W użyciu",
+          "unused": "Nieużywane",
+          "all": "Wszystkie",
+          "inspect": "Szczegóły",
+          "prune": "Usuń nieużywane",
+          "image": {
+            "title": "Obrazy",
+            "count": "{{count}} obrazów",
+            "add": "Pobierz obraz",
+            "save": "Pobierz",
+            "ref": "Obraz",
+            "refHint": "Np. nginx:latest lub ghcr.io/owner/app:1.2. Pobieranie dużego obrazu może chwilę potrwać.",
+            "empty": "Brak obrazów na tym hoście",
+            "confirmRemove": "Usunąć obraz {{name}}?",
+            "confirmPrune": "Usunąć wszystkie obrazy, których nie używa żaden kontener? Może to zwolnić dużo miejsca, a obrazy będą musiały zostać pobrane ponownie."
+          },
+          "volume": {
+            "title": "Woluminy",
+            "count": "{{count}} woluminów",
+            "add": "Nowy wolumin",
+            "save": "Utwórz",
+            "empty": "Brak woluminów na tym hoście",
+            "confirmRemove": "Usunąć wolumin {{name}}? Jego dane zostaną usunięte.",
+            "confirmPrune": "Usunąć wszystkie woluminy, których nie używa żaden kontener? Ich dane zostaną usunięte."
+          },
+          "network": {
+            "title": "Sieci",
+            "count": "{{count}} sieci",
+            "add": "Nowa sieć",
+            "save": "Utwórz",
+            "subnet": "Podsieć (opcjonalnie)",
+            "empty": "Brak sieci na tym hoście",
+            "confirmRemove": "Usunąć sieć {{name}}?",
+            "confirmPrune": "Usunąć wszystkie sieci, których nie używa żaden kontener?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Nie udało się odczytać ze schowka. Upewnij się, że przyznano uprawnienia do schowka.",
+        "clipboardWriteFailed": "Nie udało się skopiować do schowka. Upewnij się, że strona jest serwowana przez HTTPS lub localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Używanie Dockera",
+          "description": "Otwieranie menedżera Dockera i konsoli kontenerów na hostach z włączonym Dockerem."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Włącz Docker",
+            "description": "Zarządzaj kontenerami na tym hoście."
+          },
+          "containerRuntime": {
+            "label": "Środowisko uruchomieniowe kontenerów",
+            "description": "Wybierz interfejs wiersza poleceń używany do zarządzania kontenerami na tym hoście",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Ścieżka CLI",
+            "description": "Pełna ścieżka do programu docker lub podman, dla hostów, gdzie nie znajduje się on w zmiennej PATH, np. /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker na QNAP. Pozostaw puste, aby użyć środowiska wykonawczego zdefiniowanego powyżej."
+          },
+          "dockerSudo": {
+            "label": "Uruchomienie Dockera",
+            "description": "Sposób uruchamiania poleceń Docker na tym hoście. Opcja sudo z hasłem używa zapisanego hasła sudo dla tego hosta.",
+            "none": "Bezpośrednio",
+            "password": "Z sudo i zapisanym hasłem sudo",
+            "passwordless": "Z sudo bez hasła"
+          },
+          "alertProblems": {
+            "label": "Powiadamiaj o problemach z kontenerami",
+            "description": "Wyślij powiadomienie, gdy kontener stanie się niezdrowy, będzie się ciągle restartować lub zakończy działanie z błędem."
+          },
+          "enableStacks": {
+            "label": "Zarządzanie stosami",
+            "description": "Zarządzaj stosami Compose na tym hoście. Administrator musi to również zezwolić."
+          },
+          "stacksRoot": {
+            "label": "Folder ze stosami",
+            "description": "Folder na hoście, w którym każdy stos ma swój własny folder z plikiem Compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Zarządzanie stosami",
+            "description": "Zezwól hostom na używanie zarządzania stosami Compose. Gdy ta opcja jest wyłączona, funkcja jest ukryta i zablokowana dla wszystkich."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Wymagany jest zdalny serwer. Podłącz zdalny serwer w ustawieniach, aby korzystać z tego typu połączenia."
+      },
+      "hosts": {
+        "docsLink": "Zobacz dokumentację",
+        "hostNotFound": "Host nie został znaleziony",
+        "loadingHost": "Ładowanie hosta..."
+      },
+      "common": {
+        "remove": "Usuń",
+        "cancel": "Anuluj",
+        "save": "Zapisz"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Zarządzaj kontenerami Docker i Podman na swoich hostach przez SSH, z dostępem do logów, statystyk i konsoli."
+      },
+      "tile": {
+        "title": "Kontenery",
+        "empty": "Docker nie jest dostępny na tym hoście.",
+        "running": "Uruchomione",
+        "stopped": "Zatrzymane",
+        "unhealthy": "Niezdrowe"
+      },
+      "card": {
+        "title": "Serwery Docker",
+        "loading": "Ładowanie...",
+        "refresh": "Sprawdź ponownie",
+        "empty": "Żaden serwer nie ma włączonego Dockera.",
+        "summary": "{{running}} z {{total}} kontenerów działa",
+        "counts": "{{running}} działa | {{stopped}} zatrzymane",
+        "unhealthy_one": "{{count}} niezdrowy",
+        "unhealthy_few": "{{count}} niezdrowe",
+        "unhealthy_many": "{{count}} niezdrowych",
+        "unhealthy_other": "{{count}} niezdrowych"
+      },
+      "operations": {
+        "list": {
+          "title": "Lista kontenerów"
+        },
+        "summary": {
+          "title": "Podsumowanie kontenera"
+        },
+        "start": {
+          "title": "Uruchom kontener"
+        },
+        "stop": {
+          "title": "Zatrzymaj kontener"
+        },
+        "restart": {
+          "title": "Restartuj kontener"
+        },
+        "pause": {
+          "title": "Wstrzymaj kontener"
+        },
+        "unpause": {
+          "title": "Wznów działanie kontenera"
+        },
+        "remove": {
+          "title": "Usuń kontener",
+          "force": "Wymuś usunięcie uruchomionego kontenera"
+        },
+        "container": {
+          "title": "Kontenery",
+          "image": "Obraz",
+          "status": "Status",
+          "ports": "Porty"
+        },
+        "unhealthy": {
+          "title": "Niezdrowe kontenery"
+        },
+        "pullImage": {
+          "title": "Pobierz obraz"
+        },
+        "image": {
+          "ref": "Obraz"
+        },
+        "removeImage": {
+          "title": "Usuń obraz"
+        },
+        "pruneImages": {
+          "title": "Usuń nieużywane obrazy",
+          "all": "Usuń również obrazy z tagami, których nie używa żaden kontener"
+        },
+        "createVolume": {
+          "title": "Utwórz wolumin",
+          "name": "Nazwa woluminu"
+        },
+        "removeVolume": {
+          "title": "Usuń wolumin",
+          "name": "Nazwa woluminu"
+        },
+        "pruneVolumes": {
+          "title": "Usuń nieużywane woluminy"
+        },
+        "createNetwork": {
+          "title": "Utwórz sieć",
+          "name": "Nazwa sieci",
+          "driver": "Sterownik",
+          "subnet": "Podsieć",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Usuń sieć",
+          "name": "Nazwa sieci"
+        },
+        "pruneNetworks": {
+          "title": "Usuń nieużywane sieci"
+        }
+      },
+      "tree": {
+        "containers": "Kontenery"
+      }
     }
   }
 }

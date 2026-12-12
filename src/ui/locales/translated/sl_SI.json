@@ -4522,6 +4522,466 @@
         "loading": "Nalaganje...",
         "empty": "Ni odprtih oddaljenih sej"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker ni omogočen za tega gostitelja",
+        "validating": "Preverjanje Dockerja...",
+        "connecting": "Povezovanje...",
+        "error": "Napaka",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Povezava z Dockerjem ni uspela",
+        "containerStarted": "Posode {{name}} je zagnana",
+        "failedToStartContainer": "Zagon posode {{name}} ni uspel: {{error}}",
+        "containerStopped": "Posoda {{name}} je ustavljena",
+        "failedToStopContainer": "Ustavljanje posode {{name}} ni uspelo: {{error}}",
+        "containerRestarted": "Posoda {{name}} je ponovno zagnana",
+        "failedToRestartContainer": "Ponovni zagon posode {{name}} ni uspel: {{error}}",
+        "containerPaused": "Posoda {{name}} je začasno ustavljena",
+        "containerUnpaused": "Posoda {{name}} je nadaljevana",
+        "failedToTogglePauseContainer": "Preklop stanja začasne ustavitve za posodo {{name}} ni uspel: {{error}}",
+        "containerRemoved": "Posoda {{name}} je odstranjena",
+        "failedToRemoveContainer": "Odstranjevanje posode {{name}} ni uspelo: {{error}}",
+        "image": "Slika",
+        "ports": "Vrata",
+        "noPorts": "Brez vrat",
+        "start": "Zaženi",
+        "stop": "Ustavi",
+        "pause": "Začasno ustavi",
+        "resume": "Nadaljuj",
+        "restart": "Ponovni zagon",
+        "remove": "Odstrani",
+        "status": "Stanje",
+        "actions": "Dejanja",
+        "confirmRemoveContainer": "Ali ste prepričani, da želite odstraniti posodo '{{name}}'? Tega dejanja ni mogoče razveljaviti.",
+        "runningContainerWarning": "Opozorilo: Ta posoda trenutno teče. Odstranitev bo najprej ustavila posodo.",
+        "loadingContainers": "Nalaganje posod...",
+        "manager": "Upravitelj Dockerja",
+        "autoRefresh": "Samodejno osveževanje",
+        "timestamps": "Časovni žigi",
+        "lines": "vrstic",
+        "filterLogs": "Filtriraj dnevnike...",
+        "refresh": "Osveži",
+        "download": "Prenesi",
+        "clear": "Počisti",
+        "logsDownloaded": "Dnevniki so bili uspešno preneseni",
+        "copyLogs": "Kopiraj dnevnike",
+        "logsCopied_one": "Kopirana {{count}} vrstica",
+        "logsCopied_two": "Kopirani {{count}} vrstici",
+        "logsCopied_few": "Kopirane {{count}} vrstice",
+        "logsCopied_other": "Kopiranih {{count}} vrstic",
+        "failedToCopyLogs": "Kopiranje dnevnikov ni uspelo",
+        "last50": "Zadnjih 50",
+        "last100": "Zadnjih 100",
+        "last500": "Zadnjih 500",
+        "last1000": "Zadnjih 1000",
+        "allLogs": "Vsi dnevniki",
+        "noLogsMatching": "Ni dnevnikov, ki bi ustrezali \"{{query}}\"",
+        "noLogsAvailable": "Dnevniki niso na voljo",
+        "noContainersFound": "Posod ni bilo mogoče najti",
+        "noContainersFoundHint": "Na tem gostitelju ni na voljo nobene Docker posode",
+        "searchPlaceholder": "Išči posode...",
+        "allStatuses": "Vsa stanja",
+        "stateRunning": "V teku",
+        "statePaused": "Začasno ustavljeno",
+        "stateExited": "Izhod",
+        "stateRestarting": "Ponovni zagon",
+        "noContainersMatchFilters": "Nobena posoda ne ustreza vašim filtrom",
+        "noContainersMatchFiltersHint": "Poskusite prilagoditi iskanje ali kriterije filtra",
+        "failedToFetchStats": "Napaka pri pridobivanju statistik posod",
+        "containerNotRunning": "Posoda ne deluje",
+        "startContainerToViewStats": "Zaženite posodo za ogled statistik",
+        "loadingStats": "Nalaganje statistik...",
+        "errorLoadingStats": "Napaka pri nalaganju statistik",
+        "noStatsAvailable": "Statistika ni na voljo",
+        "cpuUsage": "Poraba CPU",
+        "current": "Trenutno",
+        "memoryUsage": "Poraba pomnilnika",
+        "networkIo": "Omrežni I/O",
+        "input": "Vhod",
+        "output": "Izhod",
+        "blockIo": "Bločni I/O",
+        "read": "Branje",
+        "write": "Pisanje",
+        "pids": "PIDs",
+        "containerInformation": "Podatki o posodi",
+        "name": "Ime",
+        "id": "ID",
+        "state": "Stanje",
+        "containerMustBeRunning": "Posoda mora delovati za dostop do konzole",
+        "verificationCodePrompt": "Vnesite verifikacijsko kodo",
+        "totpVerificationFailed": "TOTP verifikacija ni uspela. Poskusite znova.",
+        "incorrectPassphrase": "Napačna geslena fraza. Poskusite znova.",
+        "browserSignInFailed": "Prijava ni uspela. Poskusite znova.",
+        "connectedTo": "Povezano z {{containerName}}",
+        "disconnected": "Prekinjeno",
+        "consoleError": "Napaka konzole",
+        "errorMessage": "Napaka: {{message}}",
+        "failedToConnect": "Povezava s posodo ni uspela",
+        "console": "Konzola",
+        "selectShell": "Izberite lupino",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Poveži",
+        "disconnect": "Prekini povezavo",
+        "notConnected": "Ni povezave",
+        "copyConsole": "Kopiraj izhod konzole",
+        "consoleCopied": "Izhod konzole je kopiran",
+        "clickToConnect": "Kliknite Poveži za začetek seje lupine",
+        "connectingTo": "Povezovanje z {{containerName}}...",
+        "containerNotFound": "Posoda ni najdena",
+        "backToList": "Nazaj na seznam",
+        "logs": "Dnevniki",
+        "stats": "Statistika",
+        "consoleTab": "Konzola",
+        "startContainerToAccess": "Zaženite posodo za dostop do konzole",
+        "noHostSelected": "Ni izbranega gostitelja",
+        "failedToFetchLogs": "Napaka pri pridobivanju dnevnikov: {{error}}",
+        "failedToDownloadLogs": "Napaka pri prenosu dnevnikov: {{error}}",
+        "notEnabledHint": "Vklopite Docker v nastavitvah tega gostitelja za upravljanje njegovih posod.",
+        "shellChanged": "Lupina \"{{requested}}\" ni na voljo. Uporaba \"{{shell}}\" namesto tega.",
+        "failedToConnectWithError": "Povezava ni uspela: {{error}}",
+        "errorCode": "Koda napake: {{code}}",
+        "stacks": {
+          "title": "Stacki",
+          "current": "Posode",
+          "manage": "Stacki",
+          "new": "Nov stack",
+          "create": "Ustvari stack",
+          "search": "Išči stacke...",
+          "loading": "Nalaganje stackov...",
+          "empty": "Še ni stackov. Stacki so v mapi {{root}} na tem gostitelju, vsak v svoji mapi.",
+          "noMatches": "Ni ujemajočih se stackov.",
+          "external": "Zunaj mape za stacke",
+          "servicesRunning": "{{running}} od {{total}} deluje",
+          "listFailed": "Stackov ni bilo mogoče naložiti",
+          "loadFailed": "Stacka ni bilo mogoče naložiti",
+          "notFound": "Ta stack ne obstaja več.",
+          "state": {
+            "running": "Deluje",
+            "partial": "Delno",
+            "stopped": "Ustavljeno",
+            "paused": "Začasno ustavljeno",
+            "not-deployed": "Ni razporejeno"
+          },
+          "name": "Ime",
+          "nameHint": "Ustvarjeno v {{root}}. Uporabite male črke, številke, - in _.",
+          "nameInvalid": "Uporabite samo male črke, številke, - in _.",
+          "envOptional": "Datoteka okolja (opcijsko)",
+          "created": "Stack {{name}} je bil ustvarjen",
+          "createFailed": "Stacka ni bilo mogoče ustvariti",
+          "overview": "Pregled",
+          "compose": "Compose",
+          "env": "Okolje",
+          "deploy": "Razporedi",
+          "redeploy": "Povleči in razporedi",
+          "pull": "Povleči",
+          "down": "Ustavi",
+          "destroy": "Uniči",
+          "deleteFiles": "Izbriši datoteke",
+          "keepFiles": "Obdrži datoteke",
+          "confirm": {
+            "down": "Ustaviti in odstraniti posode za {{name}}? Prostorske enote bodo ohranjene.",
+            "destroy": "Uničiti {{name}}? To bo odstranilo njegove posode, omrežja in prostorske enote.",
+            "deleteFiles": "Tudi izbrisati mapo stacka za {{name}} z gostitelja?"
+          },
+          "done": {
+            "deploy": "{{name}} je bil razporejen",
+            "redeploy": "{{name}} je bil posodobljen",
+            "pull": "Slike za {{name}} so bile povlečene",
+            "start": "Zažeto",
+            "stop": "Ustavljeno",
+            "restart": "Ponovno zažeto",
+            "pause": "Začasno ustavljeno",
+            "unpause": "Nadaljeno",
+            "down": "{{name}} je bil ustavljen",
+            "destroy": "{{name}} je bil uničen"
+          },
+          "actionFailed": "Dejanje ni uspelo",
+          "saved": "Shranjeno",
+          "saveFailed": "Shranjevanje ni uspelo",
+          "saveDeploy": "Shrani in razporedi",
+          "validate": "Preveri",
+          "validateFailed": "Datoteke ni bilo mogoče preveriti",
+          "valid": "Compose datoteka je veljavna.",
+          "invalid": "Compose datoteka ni veljavna.",
+          "unsaved": "Neshranjene spremembe",
+          "noServices": "Ta stack nima storitev.",
+          "notCreated": "Ni ustvarjeno",
+          "noRunning": "Nobena storitev ne deluje.",
+          "service": "Storitev",
+          "allServices": "Vse storitve",
+          "follow": "Sledi",
+          "noLogs": "Zapisnikov še ni.",
+          "logsFailed": "Zapisnikov ni bilo mogoče naložiti",
+          "envTable": "Tabela",
+          "envRaw": "Surovo",
+          "addVariable": "Dodaj spremenljivko",
+          "noVariables": "Spremenljivk še ni.",
+          "variableName": "IME",
+          "variableValue": "vrednost",
+          "reveal": "Prikaži ali skrij vrednost",
+          "events": "Dogodki",
+          "eventsHint": "Dejanja, ki jih izvedete, in spremembe storitev, medtem ko je ta sklad odprt.",
+          "noEvents": "Še ničesar. Tukaj se prikažejo dejanja in spremembe storitev.",
+          "clearEvents": "Počisti",
+          "showOutput": "Prikaži izhod",
+          "eventState": "{{service}}: od {{from}} do {{to}}",
+          "eventRemoved": "{{service}} je bil odstranjen",
+          "eventFailed": "Napaka: {{action}}",
+          "event": {
+            "deploy": "Uvedena storitev {{service}}",
+            "redeploy": "Povlečena in uvedena storitev {{service}}",
+            "pull": "Povlečene slike za {{service}}",
+            "start": "Zagnana storitev {{service}}",
+            "stop": "Ustavljena storitev {{service}}",
+            "restart": "Ponovno zagnana storitev {{service}}",
+            "pause": "Začasno ustavljena storitev {{service}}",
+            "unpause": "Nadaljevana storitev {{service}}",
+            "down": "Ukinjen {{name}}",
+            "destroy": "Uničen {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Posodobitev",
+          "update": "Posodobi posode",
+          "check": "Preveri posodobitve",
+          "available": "Na voljo je {{count}} posodobitev. Preveri znova",
+          "found": "{{count}} slik ima posodobitve",
+          "none": "Vse slike so posodobljene",
+          "checkFailed": "Posodobitev ni bilo mogoče preveriti",
+          "updated": "{{name}} posodobljen",
+          "pulled": "Slika za {{name}} je bila povlečena. Za uporabo ponovno ustvarite posodo.",
+          "failed": "Posodobitev {{name}} ni uspela: {{error}}"
+        },
+        "resources": {
+          "search": "Išči...",
+          "loading": "Nalaganje...",
+          "listFailed": "Seznam ni mogoče naložiti",
+          "actionFailed": "Dejanje ni uspelo",
+          "inspectFailed": "Podrobnosti ni mogoče naložiti",
+          "noMatches": "Ni ujemajočih se rezultatov",
+          "untagged": "Brez oznake",
+          "repository": "Skladišče",
+          "tag": "Oznaka",
+          "id": "ID",
+          "size": "Velikost",
+          "created": "Ustvarjeno",
+          "driver": "Poganjalnik",
+          "mountpoint": "Točka priklopa",
+          "usage": "Poraba",
+          "inUse": "V uporabi",
+          "unused": "Neuporabljeno",
+          "all": "Vse",
+          "inspect": "Podrobnosti",
+          "prune": "Odstrani neuporabljeno",
+          "image": {
+            "title": "Slike",
+            "count": "{{count}} slike",
+            "add": "Povleci sliko",
+            "save": "Povleci",
+            "ref": "Slika",
+            "refHint": "Na primer nginx:latest ali ghcr.io/owner/app:1.2. Povlečenje velike slike lahko traja nekaj časa.",
+            "empty": "Na tem gostitelju ni slik",
+            "confirmRemove": "Odstraniti sliko {{name}}?",
+            "confirmPrune": "Odstraniti vse slike, ki jih ne uporablja nobena posoda? To lahko sprosti veliko prostora, slike pa boste morali kasneje znova povleči."
+          },
+          "volume": {
+            "title": "Zviti",
+            "count": "{{count}} zviti",
+            "add": "Nov zvit",
+            "save": "Ustvari",
+            "empty": "Na tem gostitelju ni zvitkov",
+            "confirmRemove": "Odstraniti zvitok {{name}}? Njegovi podatki bodo izbrisani.",
+            "confirmPrune": "Odstraniti vse zvitke, ki jih ne uporablja nobena posoda? Njihovi podatki bodo izbrisani."
+          },
+          "network": {
+            "title": "Omrežja",
+            "count": "{{count}} omrežja",
+            "add": "Novo omrežje",
+            "save": "Ustvari",
+            "subnet": "Podomrežje (neobvezno)",
+            "empty": "Na tem gostitelju ni omrežij",
+            "confirmRemove": "Odstraniti omrežje {{name}}?",
+            "confirmPrune": "Odstraniti vsa omrežja, ki jih ne uporablja nobena posoda?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Napaka pri branju iz odložišča. Preverite, ali so dovoljenja za odložišče podeljena.",
+        "clipboardWriteFailed": "Napaka pri kopiranju v odložišče. Preverite, ali je stran dostopna prek HTTPS ali localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Uporaba Dockera",
+          "description": "Odprite upravitelja Dockera in konzole posod na gostiteljih, kjer je Docker omogočen."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Omogoči Docker",
+            "description": "Upravljajte kontejnerje na tem gostitelju."
+          },
+          "containerRuntime": {
+            "label": "Vrstični vmesnik za kontejnerje",
+            "description": "Izberite ukazno vrstico, ki se uporablja za upravljanje kontejnerjev na tem gostitelju",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Pot do ukazne vrstice",
+            "description": "Polna pot do programa docker ali podman, za gostitelje, kjer ni v spremenljivki PATH, na primer /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker na QNAP. Pustite prazno, da uporabite zgoraj navedeno okolje za izvajanje."
+          },
+          "dockerSudo": {
+            "label": "Zaženi Docker",
+            "description": "Kako se ukazi Docker izvajajo na tem gostitelju. Sudo z geslom uporabi shranjeno sudo geslo za tega gostitelja.",
+            "none": "Neposredno",
+            "password": "S sudo in shranjenim sudo geslom",
+            "passwordless": "S sudo brez gesla"
+          },
+          "alertProblems": {
+            "label": "Obvesti o težavah z vsebniki",
+            "description": "Pošljite obvestilo, ko vsebnik postane nezdrav, se nenehno ponovno zažene ali se konča z napako."
+          },
+          "enableStacks": {
+            "label": "Upravljanje skladov",
+            "description": "Upravljajte sklade compose na tem gostitelju. Dovoliti mora tudi skrbnik."
+          },
+          "stacksRoot": {
+            "label": "Mapa skladov",
+            "description": "Mapa na gostitelju, kjer ima vsak sklad svojo mapo z datoteko compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Upravljanje skladov",
+            "description": "Dovoli gostiteljem uporabo upravljanja skladov compose. Ko je to izklopljeno, je za vse skrito in onemogočeno."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Potreben je oddaljeni strežnik. Za uporabo te vrste povezave povežite oddaljeni strežnik v nastavitvah."
+      },
+      "hosts": {
+        "docsLink": "Oglejte si dokumentacijo",
+        "hostNotFound": "Gostitelja ni mogoče najti",
+        "loadingHost": "Nalaganje gostitelja..."
+      },
+      "common": {
+        "remove": "Odstrani",
+        "cancel": "Prekliči",
+        "save": "Shrani"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Upravljajte z Docker in Podman kontejnerji na svojih gostiteljih prek SSH, s dnevniki, statistikami in konzolo."
+      },
+      "tile": {
+        "title": "Vsebniki",
+        "empty": "Docker na tem gostitelju ni dosegljiv.",
+        "running": "Zaženi",
+        "stopped": "Ustavljen",
+        "unhealthy": "Nezdrav"
+      },
+      "card": {
+        "title": "Docker gostitelji",
+        "loading": "Nalaganje...",
+        "refresh": "Preveri znova",
+        "empty": "Noben gostitelj nima vklopljenega Dockerja.",
+        "summary": "{{running}} od {{total}} kontejnerjev se izvaja",
+        "counts": "{{running}} se izvaja | {{stopped}} ustavljenih",
+        "unhealthy_one": "{{count}} nezdrav",
+        "unhealthy_two": "{{count}} nezdrava",
+        "unhealthy_few": "{{count}} nezdravih",
+        "unhealthy_other": "{{count}} nezdravih"
+      },
+      "operations": {
+        "list": {
+          "title": "Seznam vsebnikov"
+        },
+        "summary": {
+          "title": "Povzetek vsebnika"
+        },
+        "start": {
+          "title": "Zaženi vsebnik"
+        },
+        "stop": {
+          "title": "Ustavi vsebnik"
+        },
+        "restart": {
+          "title": "Ponovno zaženi vsebnik"
+        },
+        "pause": {
+          "title": "Premor vsebnika"
+        },
+        "unpause": {
+          "title": "Nadaljuj z vsebnikom"
+        },
+        "remove": {
+          "title": "Odstrani vsebnik",
+          "force": "Vsili odstranitev delujočega vsebnika"
+        },
+        "container": {
+          "title": "Vsebniki",
+          "image": "Slika",
+          "status": "Stanje",
+          "ports": "Vrata"
+        },
+        "unhealthy": {
+          "title": "Nezdravi vsebniki"
+        },
+        "pullImage": {
+          "title": "Povleci sliko"
+        },
+        "image": {
+          "ref": "Slika"
+        },
+        "removeImage": {
+          "title": "Odstrani sliko"
+        },
+        "pruneImages": {
+          "title": "Odstrani neuporabljene slike",
+          "all": "Odstrani tudi označene slike, ki jih ne uporablja nobena posoda"
+        },
+        "createVolume": {
+          "title": "Ustvari zvitok",
+          "name": "Ime zvita"
+        },
+        "removeVolume": {
+          "title": "Odstrani zvitok",
+          "name": "Ime zvita"
+        },
+        "pruneVolumes": {
+          "title": "Odstrani neuporabljene zvitke"
+        },
+        "createNetwork": {
+          "title": "Ustvari omrežje",
+          "name": "Ime omrežja",
+          "driver": "Poganjalnik",
+          "subnet": "Podomrežje",
+          "drivers": {
+            "bridge": "Most",
+            "overlay": "Prekrivanje",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Odstrani omrežje",
+          "name": "Ime omrežja"
+        },
+        "pruneNetworks": {
+          "title": "Odstrani neuporabljena omrežja"
+        }
+      },
+      "tree": {
+        "containers": "Posode"
+      }
     }
   }
 }

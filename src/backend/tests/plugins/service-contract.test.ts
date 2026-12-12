@@ -120,7 +120,7 @@ function consumerFixture(
   ],
 ): Fixture {
   return createFixturePlugin({
-    id: "docker",
+    id: "container-tool",
     capabilities: ["kv:own", "users:impersonate"],
     backendSource: CONSUMER_SOURCE,
     manifestOverrides: { category: "Infrastructure", requires },
@@ -240,7 +240,7 @@ describe("plugin service contracts", () => {
 
     const entry = state.auditEntries.at(-1);
     expect(entry?.success).toBe(true);
-    expect(entry?.username).toBe("plugin:docker");
+    expect(entry?.username).toBe("plugin:container-tool");
     expect(entry?.userId).toBe("alice");
     expect(entry?.action).toBe("plugin_service_testplugin_greet_hello");
     expect(entry?.resourceId).toBe("sample-bundle");

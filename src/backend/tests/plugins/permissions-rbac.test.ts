@@ -246,7 +246,7 @@ describe("namespace escalation is refused", () => {
     });
 
     const fixture = createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       capabilities: ["kv:own"],
       manifestOverrides: {
         category: "Infrastructure",
@@ -266,8 +266,8 @@ describe("namespace escalation is refused", () => {
       await activatePlugin(plugin.id);
 
       // Its own name registered; the one reaching into automations did not.
-      expect(isValidPermission("docker.ps")).toBe(true);
-      expect(isValidPermission("docker.automations.run")).toBe(false);
+      expect(isValidPermission("container-tool.ps")).toBe(true);
+      expect(isValidPermission("container-tool.automations.run")).toBe(false);
       expect(state.warnings.join()).toMatch(/belongs to someone else/);
       const { listRegistrationConflicts } =
         await import("../../plugins/conflicts.js");
@@ -379,7 +379,7 @@ describe("role defaults apply exactly once", () => {
 
   it("adds a declared default to the named role", async () => {
     fixture = createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       capabilities: ["kv:own"],
       manifestOverrides: {
         category: "Infrastructure",
@@ -389,14 +389,16 @@ describe("role defaults apply exactly once", () => {
 
     await registerOnce();
 
-    expect(state.roles.get("user")?.permissions).toContain("docker.run");
-    expect(state.appliedDefaults.has("user:docker.run")).toBe(true);
+    expect(state.roles.get("user")?.permissions).toContain(
+      "container-tool.run",
+    );
+    expect(state.appliedDefaults.has("user:container-tool.run")).toBe(true);
   });
 
   // The whole point of the ledger: an admin's revoke is a decision, not a gap.
   it("does not re-add a default an admin removed", async () => {
     fixture = createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       capabilities: ["kv:own"],
       manifestOverrides: {
         category: "Infrastructure",
@@ -405,7 +407,9 @@ describe("role defaults apply exactly once", () => {
     });
 
     await registerOnce();
-    expect(state.roles.get("user")?.permissions).toContain("docker.run");
+    expect(state.roles.get("user")?.permissions).toContain(
+      "container-tool.run",
+    );
 
     // The admin revokes it.
     state.roles.set("user", { id: 2, permissions: ["hosts.*"] });
@@ -413,12 +417,14 @@ describe("role defaults apply exactly once", () => {
 
     await registerOnce();
 
-    expect(state.roles.get("user")?.permissions).not.toContain("docker.run");
+    expect(state.roles.get("user")?.permissions).not.toContain(
+      "container-tool.run",
+    );
   });
 
   it("leaves a role alone when the plugin declares no defaults", async () => {
     fixture = createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       capabilities: ["kv:own"],
       manifestOverrides: {
         category: "Infrastructure",
@@ -429,12 +435,12 @@ describe("role defaults apply exactly once", () => {
     await registerOnce();
 
     expect(state.roles.get("user")?.permissions).toEqual(["hosts.*"]);
-    expect(isValidPermission("docker.run")).toBe(true);
+    expect(isValidPermission("container-tool.run")).toBe(true);
   });
 
   it("records the qualified id, not the short name", async () => {
     fixture = createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       capabilities: ["kv:own"],
       manifestOverrides: {
         category: "Infrastructure",
@@ -445,8 +451,8 @@ describe("role defaults apply exactly once", () => {
     await registerOnce();
 
     expect(state.roles.get("user")?.permissions).toContain(
-      "docker.containers.run",
+      "container-tool.containers.run",
     );
-    expect(state.known.has("docker.containers.run")).toBe(true);
+    expect(state.known.has("container-tool.containers.run")).toBe(true);
   });
 });

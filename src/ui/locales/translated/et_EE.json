@@ -4312,6 +4312,462 @@
         "loading": "Laadimine...",
         "empty": "Avatud kaugsessioone pole"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker pole sellel peremeesarvel lubatud",
+        "validating": "Dockeri valideerimine...",
+        "connecting": "Ühendamine...",
+        "error": "Viga",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Ühenduse loomine Dockeriga ebaõnnestus",
+        "containerStarted": "Konteiner {{name}} käivitatud",
+        "failedToStartContainer": "Konteineri {{name}} käivitamine ebaõnnestus: {{error}}",
+        "containerStopped": "Konteiner {{name}} peatatud",
+        "failedToStopContainer": "Konteineri {{name}} peatamine ebaõnnestus: {{error}}",
+        "containerRestarted": "Konteiner {{name}} taaskäivitatud",
+        "failedToRestartContainer": "Konteineri {{name}} taaskäivitamine ebaõnnestus: {{error}}",
+        "containerPaused": "Konteiner {{name}} pausile seatud",
+        "containerUnpaused": "Konteineri {{name}} paus eemaldatud",
+        "failedToTogglePauseContainer": "Konteineri {{name}} pausiseisundi muutmise ebaõnnestus: {{error}}",
+        "containerRemoved": "Konteiner {{name}} eemaldatud",
+        "failedToRemoveContainer": "Konteineri {{name}} eemaldamine ebaõnnestus: {{error}}",
+        "image": "Pilt",
+        "ports": "Pordid",
+        "noPorts": "Porte pole",
+        "start": "Käivita",
+        "stop": "Peata",
+        "pause": "Paus",
+        "resume": "Jätka",
+        "restart": "Taaskäivita",
+        "remove": "Eemalda",
+        "status": "Olek",
+        "actions": "Tegevused",
+        "confirmRemoveContainer": "Kas soovid kindlasti konteineri '{{name}}' eemaldada? Seda tegevust ei saa tagasi võtta.",
+        "runningContainerWarning": "Hoiatus: See konteiner töötab hetkel. Selle eemaldamine peatab konteineri esmalt.",
+        "loadingContainers": "Konteinerite laadimine...",
+        "manager": "Dockeri haldur",
+        "autoRefresh": "Automaatne värskendamine",
+        "timestamps": "Ajatemplid",
+        "lines": "rida",
+        "filterLogs": "Logide filtreerimine...",
+        "refresh": "Värskenda",
+        "download": "Laadi alla",
+        "clear": "Tühjenda",
+        "logsDownloaded": "Logid edukalt alla laaditud",
+        "copyLogs": "Logide kopeerimine",
+        "logsCopied_one": "Kopeeritud {{count}} rida",
+        "logsCopied_other": "Kopeeritud {{count}} rida",
+        "failedToCopyLogs": "Logide kopeerimine ebaõnnestus",
+        "last50": "Viimased 50",
+        "last100": "Viimased 100",
+        "last500": "Viimased 500",
+        "last1000": "Viimased 1000",
+        "allLogs": "Kõik logid",
+        "noLogsMatching": "Logisid, mis vastaksid \"{{query}}\"-le, ei leitud",
+        "noLogsAvailable": "Logisid pole saadaval",
+        "noContainersFound": "Konteinereid ei leitud",
+        "noContainersFoundHint": "Sellel peremeesarvel Dockeri konteinereid pole",
+        "searchPlaceholder": "Konteinerite otsimine...",
+        "allStatuses": "Kõik olekud",
+        "stateRunning": "Töötab",
+        "statePaused": "Pausil",
+        "stateExited": "Lõpetatud",
+        "stateRestarting": "Taaskäivitub",
+        "noContainersMatchFilters": "Ükski konteiner ei vasta sinu filtritele",
+        "noContainersMatchFiltersHint": "Proovi oma otsingu- või filtrikriteeriume kohandada",
+        "failedToFetchStats": "Nõudmise konteineri statistika ebaõnnestus",
+        "containerNotRunning": "Konteiner ei tööta",
+        "startContainerToViewStats": "Käivitage konteiner, et vaadata statistikat",
+        "loadingStats": "Statistika laadimine...",
+        "errorLoadingStats": "Viga statistika laadimisel",
+        "noStatsAvailable": "Statistikat ei ole saadaval",
+        "cpuUsage": "CPU kasutus",
+        "current": "Praegune",
+        "memoryUsage": "Mälu kasutus",
+        "networkIo": "Võrgu I/O",
+        "input": "Sisend",
+        "output": "Väljund",
+        "blockIo": "Plokki I/O",
+        "read": "Lugemine",
+        "write": "Kirjutamine",
+        "pids": "PIDs",
+        "containerInformation": "Konteineri teave",
+        "name": "Nimi",
+        "id": "ID",
+        "state": "Olek",
+        "containerMustBeRunning": "Konsooli kasutamiseks peab konteiner töötama",
+        "verificationCodePrompt": "Sisestage kinnituskood",
+        "totpVerificationFailed": "TOTP kinnitamine ebaõnnestus. Palun proovige uuesti.",
+        "incorrectPassphrase": "Vale parool. Proovi uuesti.",
+        "browserSignInFailed": "Sisselogimine ebaõnnestus. Palun proovige uuesti.",
+        "connectedTo": "Ühendatud {{containerName}}-ga",
+        "disconnected": "Ühendus katkenud",
+        "consoleError": "Konsooli viga",
+        "errorMessage": "Viga: {{message}}",
+        "failedToConnect": "Ühenduse loomine konteineriga ebaõnnestus",
+        "console": "Konsool",
+        "selectShell": "Valige shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Ühenda",
+        "disconnect": "Katkesta ühendus",
+        "notConnected": "Ühendus puudub",
+        "copyConsole": "Kopeeri konsooli väljund",
+        "consoleCopied": "Konsooli väljund kopeeritud",
+        "clickToConnect": "Klõpsake ühendamiseks, et alustada shelli seanssi",
+        "connectingTo": "Ühenduse loomine {{containerName}}-ga...",
+        "containerNotFound": "Konteinerit ei leitud",
+        "backToList": "Tagasi nimekirja",
+        "logs": "Logid",
+        "stats": "Statistika",
+        "consoleTab": "Konsool",
+        "startContainerToAccess": "Käivitage konteiner, et pääseda konsooli juurde",
+        "noHostSelected": "Hosti ei ole valitud",
+        "failedToFetchLogs": "Logide hankimine ebaõnnestus: {{error}}",
+        "failedToDownloadLogs": "Logide allalaadimine ebaõnnestus: {{error}}",
+        "notEnabledHint": "Lülitage sisse Docker selle hosti seadetes, et hallata selle konteinereid.",
+        "shellChanged": "Shell \"{{requested}}\" ei ole saadaval. Kasutan selle asemel \"{{shell}}\".",
+        "failedToConnectWithError": "Ühenduse loomine ebaõnnestus: {{error}}",
+        "errorCode": "Vigakood: {{code}}",
+        "stacks": {
+          "title": "Stackid",
+          "current": "Konteinerid",
+          "manage": "Stackid",
+          "new": "Uus stack",
+          "create": "Loo stack",
+          "search": "Otsi stacke...",
+          "loading": "Stackide laadimine...",
+          "empty": "Stacke veel pole. Stackid asuvad sellel hostil kaustas {{root}}, igaüks oma kaustas.",
+          "noMatches": "Ühtegi stacki ei leitud.",
+          "external": "Stackide kausta väljaspool",
+          "servicesRunning": "{{running}}/{{total}} töötab",
+          "listFailed": "Stackide laadimine ebaõnnestus",
+          "loadFailed": "Stacki laadimine ebaõnnestus",
+          "notFound": "Seda stacki enam ei eksisteeri.",
+          "state": {
+            "running": "Töötab",
+            "partial": "Osaline",
+            "stopped": "Peatatud",
+            "paused": "Pausil",
+            "not-deployed": "Pole paigaldatud"
+          },
+          "name": "Nimi",
+          "nameHint": "Loodud kausta {{root}}. Kasuta väiketähti, numbreid, - ja _.",
+          "nameInvalid": "Kasuta ainult väiketähti, numbreid, - ja _.",
+          "envOptional": "Keskkonna fail (valikuline)",
+          "created": "Stack {{name}} loodud",
+          "createFailed": "Stacki loomine ebaõnnestus",
+          "overview": "Ülevaade",
+          "compose": "Compose",
+          "env": "Keskkond",
+          "deploy": "Paigalda",
+          "redeploy": "Tõmba ja paigalda",
+          "pull": "Tõmba",
+          "down": "Peata",
+          "destroy": "Hävita",
+          "deleteFiles": "Kustuta failid",
+          "keepFiles": "Jäta failid alles",
+          "confirm": {
+            "down": "Kas peatada ja eemaldada {{name}} konteinerid? Mahtude säilitatakse.",
+            "destroy": "Kas hävitada {{name}}? See eemaldab selle konteinerid, võrgud ja mahud.",
+            "deleteFiles": "Kas kustutada ka {{name}} stacki kaust hostilt?"
+          },
+          "done": {
+            "deploy": "{{name}} paigaldatud",
+            "redeploy": "{{name}} uuendatud",
+            "pull": "{{name}} pildid tõmmatud",
+            "start": "Käivitatud",
+            "stop": "Peatatud",
+            "restart": "Taaskäivitatud",
+            "pause": "Pausil",
+            "unpause": "Jätkatud",
+            "down": "{{name}} peatatud",
+            "destroy": "{{name}} hävitatud"
+          },
+          "actionFailed": "Tegevus ebaõnnestus",
+          "saved": "Salvestatud",
+          "saveFailed": "Salvestamine ebaõnnestus",
+          "saveDeploy": "Salvesta ja paigalda",
+          "validate": "Kontrolli",
+          "validateFailed": "Faili kontrollimine ebaõnnestus",
+          "valid": "Compose fail on kehtiv.",
+          "invalid": "Compose fail ei ole kehtiv.",
+          "unsaved": "Salvestamata muudatused",
+          "noServices": "Sellel stackil pole teenuseid.",
+          "notCreated": "Pole loodud",
+          "noRunning": "Ükski teenus ei tööta.",
+          "service": "Teenus",
+          "allServices": "Kõik teenused",
+          "follow": "Jälgi",
+          "noLogs": "Logisid veel ei ole.",
+          "logsFailed": "Logide laadimine ei õnnestunud",
+          "envTable": "Tabel",
+          "envRaw": "Toorandmed",
+          "addVariable": "Lisa muutuja",
+          "noVariables": "Muutujaid veel ei ole.",
+          "variableName": "NIMI",
+          "variableValue": "väärtus",
+          "reveal": "Kuva või peida väärtus",
+          "events": "Sündmused",
+          "eventsHint": "Tegevused, mida sa sooritasid, ja teenuste muutused, kui see stack on avatud.",
+          "noEvents": "Veel midagi pole. Tegevused ja teenuste muutused kuvatakse siin.",
+          "clearEvents": "Tühjenda",
+          "showOutput": "Kuva väljund",
+          "eventState": "{{service}}: {{from}} → {{to}}",
+          "eventRemoved": "{{service}} eemaldati",
+          "eventFailed": "Ebaõnnestus: {{action}}",
+          "event": {
+            "deploy": "{{service}} paigaldati",
+            "redeploy": "{{service}} laaditi ja paigaldati",
+            "pull": "{{service}} pildid laaditi",
+            "start": "{{service}} käivitati",
+            "stop": "{{service}} peatati",
+            "restart": "{{service}} taaskäivitati",
+            "pause": "{{service}} peatati ajutiselt",
+            "unpause": "{{service}} jätkati",
+            "down": "{{name}} lõpetati",
+            "destroy": "{{name}} hävitati"
+          }
+        },
+        "updates": {
+          "badge": "Uuendus",
+          "update": "Uuenda konteinerit",
+          "check": "Kontrolli uuendusi",
+          "available": "Uuendusi on saadaval {{count}}. Kontrolli uuesti",
+          "found": "Uuendusi on {{count}} pildil",
+          "none": "Kõik pildid on ajakohased",
+          "checkFailed": "Uuenduste kontrollimine ei õnnestunud",
+          "updated": "{{name}} uuendati",
+          "pulled": "{{name}} pilt laaditi. Kasutamiseks loo konteiner uuesti.",
+          "failed": "{{name}} uuendamine ei õnnestunud: {{error}}"
+        },
+        "resources": {
+          "search": "Otsi...",
+          "loading": "Laadimine...",
+          "listFailed": "Loetelu laadimine ei õnnestunud",
+          "actionFailed": "Tegevus ebaõnnestus",
+          "inspectFailed": "Üksikasjade laadimine ei õnnestunud",
+          "noMatches": "Ühtegi sobivat tulemust ei leitud",
+          "untagged": "Sildistamata",
+          "repository": "Hoidla",
+          "tag": "Silt",
+          "id": "ID",
+          "size": "Suurus",
+          "created": "Loodud",
+          "driver": "Juhtprogramm",
+          "mountpoint": "Haakimispunkt",
+          "usage": "Kasutus",
+          "inUse": "Kasutusel",
+          "unused": "Kasutamata",
+          "all": "Kõik",
+          "inspect": "Üksikasjad",
+          "prune": "Eemalda kasutamata",
+          "image": {
+            "title": "Pildid",
+            "count": "{{count}} pilti",
+            "add": "Laadi pilt alla",
+            "save": "Laadi alla",
+            "ref": "Pilt",
+            "refHint": "Näiteks nginx:latest või ghcr.io/owner/app:1.2. Suure pildi allalaadimine võib aega võtta.",
+            "empty": "Sellel hostil pole pilte",
+            "confirmRemove": "Kas eemaldada pilt {{name}}?",
+            "confirmPrune": "Kas eemaldada kõik pildid, mida ükski konteiner ei kasuta? See võib vabastada palju ruumi ja pildid tuleb hiljem uuesti alla laadida."
+          },
+          "volume": {
+            "title": "Mahuüksused",
+            "count": "{{count}} mahutit",
+            "add": "Uus mahuüksus",
+            "save": "Loo",
+            "empty": "Sellel hostil pole mahuüksusi",
+            "confirmRemove": "Kas eemaldada mahuüksus {{name}}? Selle andmed kustutatakse.",
+            "confirmPrune": "Kas eemaldada kõik mahuüksused, mida ükski konteiner ei kasuta? Nende andmed kustutatakse."
+          },
+          "network": {
+            "title": "Võrgud",
+            "count": "{{count}} võrgustikku",
+            "add": "Uus võrk",
+            "save": "Loo",
+            "subnet": "Alamvõrk (valikuline)",
+            "empty": "Sellel hostil pole võrke",
+            "confirmRemove": "Kas eemaldada võrk {{name}}?",
+            "confirmPrune": "Kas eemaldada kõik võrgud, mida ükski konteiner ei kasuta?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Lõikelaua lugemine ebaõnnestus. Veenduge, et lõikelaua lubad on antud.",
+        "clipboardWriteFailed": "Kopeerimine lõikelauale ebaõnnestus. Veenduge, et lehekülg on teenindatud HTTPS-i või localhosti kaudu."
+      },
+      "permissions": {
+        "use": {
+          "title": "Docker'i kasutamine",
+          "description": "Ava Docker'i haldus ja konteinerite konsoolid hostidel, kus Docker on lubatud."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Luba Docker",
+            "description": "Halda sellel hostil konteinereid."
+          },
+          "containerRuntime": {
+            "label": "Konteineri käituskeskkond",
+            "description": "Vali sellel hostil konteinerite haldamiseks kasutatav käsurea vahend",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI asukoh",
+            "description": "Täielik tee docker- või podman-programmini, neil hostidel, kus see ei ole PATH-is, näiteks /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker QNAP-il. Jäta tühjaks, et kasutada ülal olevat käivitaja."
+          },
+          "dockerSudo": {
+            "label": "Docker käivitamine",
+            "description": "Kuidas Docker-i käsud sellel hostil käivituvad. Sudo parooliga kasutab selle hosti jaoks salvestatud Sudo parooli.",
+            "none": "Otse",
+            "password": "Sudo ja salvestatud Sudo parooliga",
+            "passwordless": "Paroolita sudo-ga"
+          },
+          "alertProblems": {
+            "label": "Teavita konteinerite probleemidest",
+            "description": "Saada teavitus, kui konteiner muutub ebatervislikuks, taaskäivitub korduvalt või lõpeb veaga."
+          },
+          "enableStacks": {
+            "label": "Stackide haldus",
+            "description": "Halda selle hosti compose-stacke. Haldaja peab selle lubama."
+          },
+          "stacksRoot": {
+            "label": "Stackide kaust",
+            "description": "Kaust hostil, kus iga stackil on oma kaust koos compose-failiga."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Stackide haldus",
+            "description": "Luba hostidel kasutada compose-stackide haldust. Kui see on väljalülitatud, on see kõigile peidetud ja blokeeritud."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Kaugserver on nõutav. Ühenda seadetes kaugserver, et kasutada seda ühenduse tüüpi."
+      },
+      "hosts": {
+        "docsLink": "Vaata dokumentatsiooni",
+        "hostNotFound": "Hosti ei leitud",
+        "loadingHost": "Laadin hosti..."
+      },
+      "common": {
+        "remove": "Eemalda",
+        "cancel": "Tühista",
+        "save": "Salvesta"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Halda Dockerit ja Podmani konteinereid oma hostidel SSH kaudu, koos logide, statistika ja konsooliga."
+      },
+      "tile": {
+        "title": "Konteinerid",
+        "empty": "Docker pole sellel hostil saadaval.",
+        "running": "Töötab",
+        "stopped": "Peatatud",
+        "unhealthy": "Ebatervislik"
+      },
+      "card": {
+        "title": "Docker'i peremehoidjad",
+        "loading": "Laadimine...",
+        "refresh": "Kontrolli uuesti",
+        "empty": "Ühelgi peremehoidjal ei ole Dockerit sisse lülitatud.",
+        "summary": "{{running}}/{{total}} konteinerit töötab",
+        "counts": "{{running}} töötab | {{stopped}} peatatud",
+        "unhealthy_one": "{{count}} ebatervislik",
+        "unhealthy_other": "{{count}} ebatervislikku"
+      },
+      "operations": {
+        "list": {
+          "title": "Konteinerite loend"
+        },
+        "summary": {
+          "title": "Konteineri ülevaade"
+        },
+        "start": {
+          "title": "Käivita konteiner"
+        },
+        "stop": {
+          "title": "Peata konteiner"
+        },
+        "restart": {
+          "title": "Taaskäivita konteiner"
+        },
+        "pause": {
+          "title": "Pausi konteiner"
+        },
+        "unpause": {
+          "title": "Jätka konteineri tööd"
+        },
+        "remove": {
+          "title": "Eemalda konteiner",
+          "force": "Sunnitud eemaldamine töötavast kontainerist"
+        },
+        "container": {
+          "title": "Konteinerid",
+          "image": "Pilt",
+          "status": "Olek",
+          "ports": "Pordid"
+        },
+        "unhealthy": {
+          "title": "Ebatervislikud konteinerid"
+        },
+        "pullImage": {
+          "title": "Laadi pilt alla"
+        },
+        "image": {
+          "ref": "Pilt"
+        },
+        "removeImage": {
+          "title": "Eemalda pilt"
+        },
+        "pruneImages": {
+          "title": "Eemalda kasutamata pildid",
+          "all": "Eemalda ka sildistatud pildid, mida ükski konteiner ei kasuta"
+        },
+        "createVolume": {
+          "title": "Loo mahuüksus",
+          "name": "Mahuüksuse nimi"
+        },
+        "removeVolume": {
+          "title": "Eemalda mahuüksus",
+          "name": "Mahuüksuse nimi"
+        },
+        "pruneVolumes": {
+          "title": "Eemalda kasutamata mahuüksused"
+        },
+        "createNetwork": {
+          "title": "Loo võrk",
+          "name": "Võrgu nimi",
+          "driver": "Juhtprogramm",
+          "subnet": "Alamvõrk",
+          "drivers": {
+            "bridge": "Sild",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Eemalda võrk",
+          "name": "Võrgu nimi"
+        },
+        "pruneNetworks": {
+          "title": "Eemalda kasutamata võrgud"
+        }
+      },
+      "tree": {
+        "containers": "Konteinerid"
+      }
     }
   }
 }

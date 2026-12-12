@@ -4312,6 +4312,462 @@
         "loading": "Зареждане...",
         "empty": "Няма отворени отдалечени сесии"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker не е активиран за този хост",
+        "validating": "Валидиране на Docker...",
+        "connecting": "Свързване...",
+        "error": "Грешка",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Неуспешно свързване с Docker",
+        "containerStarted": "Контейнерът {{name}} е стартиран",
+        "failedToStartContainer": "Неуспешно стартиране на контейнер {{name}}: {{error}}",
+        "containerStopped": "Контейнерът {{name}} е спрян",
+        "failedToStopContainer": "Неуспешно спиране на контейнер {{name}}: {{error}}",
+        "containerRestarted": "Контейнерът {{name}} е рестартиран",
+        "failedToRestartContainer": "Неуспешно рестартиране на контейнер {{name}}: {{error}}",
+        "containerPaused": "Контейнерът {{name}} е на пауза",
+        "containerUnpaused": "Паузата на контейнер {{name}} е премахната",
+        "failedToTogglePauseContainer": "Неуспешно превключване на състоянието на пауза за контейнер {{name}}: {{error}}",
+        "containerRemoved": "Контейнерът {{name}} е премахнат",
+        "failedToRemoveContainer": "Неуспешно премахване на контейнер {{name}}: {{error}}",
+        "image": "Образ",
+        "ports": "Портове",
+        "noPorts": "Няма портове",
+        "start": "Стартиране",
+        "stop": "Спиране",
+        "pause": "Пауза",
+        "resume": "Възобновяване",
+        "restart": "Рестартиране",
+        "remove": "Премахване",
+        "status": "Състояние",
+        "actions": "Действия",
+        "confirmRemoveContainer": "Сигурни ли сте, че искате да премахнете контейнера '{{name}}'? Това действие не може да бъде отменено.",
+        "runningContainerWarning": "Внимание: Този контейнер в момента работи. Премахването му ще спре контейнера първо.",
+        "loadingContainers": "Зареждане на контейнери...",
+        "manager": "Управление на Docker",
+        "autoRefresh": "Автоматично обновяване",
+        "timestamps": "Временни отметки",
+        "lines": "редове",
+        "filterLogs": "Филтриране на логове...",
+        "refresh": "Обновяване",
+        "download": "Изтегляне",
+        "clear": "Изчистване",
+        "logsDownloaded": "Логовете са изтеглени успешно",
+        "copyLogs": "Копиране на логове",
+        "logsCopied_one": "Копиран {{count}} ред",
+        "logsCopied_other": "Копирани {{count}} реда",
+        "failedToCopyLogs": "Неуспешно копиране на логове",
+        "last50": "Последни 50",
+        "last100": "Последни 100",
+        "last500": "Последни 500",
+        "last1000": "Последни 1000",
+        "allLogs": "Всички логове",
+        "noLogsMatching": "Няма логове, съвпадащи с \"{{query}}\"",
+        "noLogsAvailable": "Няма налични логове",
+        "noContainersFound": "Не са намерени контейнери",
+        "noContainersFoundHint": "Няма налични Docker контейнери на този хост",
+        "searchPlaceholder": "Търсене на контейнери...",
+        "allStatuses": "Всички състояния",
+        "stateRunning": "Работещ",
+        "statePaused": "На пауза",
+        "stateExited": "Излязъл",
+        "stateRestarting": "Рестартиране",
+        "noContainersMatchFilters": "Няма контейнери, отговарящи на вашите филтри",
+        "noContainersMatchFiltersHint": "Опитайте да коригирате търсенето или критериите за филтриране",
+        "failedToFetchStats": "Грешка при зареждане на статистиката на контейнера",
+        "containerNotRunning": "Контейнерът не работи",
+        "startContainerToViewStats": "Стартирайте контейнера, за да видите статистиката",
+        "loadingStats": "Зареждане на статистиката...",
+        "errorLoadingStats": "Грешка при зареждане на статистиката",
+        "noStatsAvailable": "Няма налична статистика",
+        "cpuUsage": "Използване на CPU",
+        "current": "Текущо",
+        "memoryUsage": "Използване на памет",
+        "networkIo": "Мрежов I/O",
+        "input": "Вход",
+        "output": "Изход",
+        "blockIo": "Блоков I/O",
+        "read": "Четене",
+        "write": "Запис",
+        "pids": "PIDs",
+        "containerInformation": "Информация за контейнера",
+        "name": "Име",
+        "id": "ID",
+        "state": "Състояние",
+        "containerMustBeRunning": "Контейнерът трябва да работи, за да се получи достъп до конзолата",
+        "verificationCodePrompt": "Въведете код за потвърждение",
+        "totpVerificationFailed": "Неуспешно TOTP потвърждение. Опитайте отново.",
+        "incorrectPassphrase": "Грешна парола. Моля, опитайте отново.",
+        "browserSignInFailed": "Неуспешно влизане. Опитайте отново.",
+        "connectedTo": "Свързан с {{containerName}}",
+        "disconnected": "Разединен",
+        "consoleError": "Грешка в конзолата",
+        "errorMessage": "Грешка: {{message}}",
+        "failedToConnect": "Неуспешно свързване с контейнера",
+        "console": "Конзола",
+        "selectShell": "Изберете shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Свържи",
+        "disconnect": "Разедини",
+        "notConnected": "Не е свързан",
+        "copyConsole": "Копирай изхода на конзолата",
+        "consoleCopied": "Изходът на конзолата е копиран",
+        "clickToConnect": "Натиснете „Свържи“, за да стартирате shell сесия",
+        "connectingTo": "Свързване с {{containerName}}...",
+        "containerNotFound": "Контейнерът не е намерен",
+        "backToList": "Назад към списъка",
+        "logs": "Логове",
+        "stats": "Статистика",
+        "consoleTab": "Конзола",
+        "startContainerToAccess": "Стартирайте контейнера, за да получите достъп до конзолата",
+        "noHostSelected": "Не е избран хост",
+        "failedToFetchLogs": "Грешка при зареждане на логовете: {{error}}",
+        "failedToDownloadLogs": "Грешка при изтегляне на логовете: {{error}}",
+        "notEnabledHint": "Включете Docker в настройките на този хост, за да управлявате контейнерите му.",
+        "shellChanged": "Shell \"{{requested}}\" не е наличен. Използва се \"{{shell}}\" вместо него.",
+        "failedToConnectWithError": "Неуспешно свързване: {{error}}",
+        "errorCode": "Код на грешката: {{code}}",
+        "stacks": {
+          "title": "Стекъве",
+          "current": "Контейнери",
+          "manage": "Стекъве",
+          "new": "Нов стек",
+          "create": "Създаване на стек",
+          "search": "Търсене на стекове...",
+          "loading": "Зареждане на стекове...",
+          "empty": "Все още няма стекове. Стекъвете се намират в {{root}} на този хост, всеки в отделна папка.",
+          "noMatches": "Няма съвпадащи стекове.",
+          "external": "Извън папката със стекове",
+          "servicesRunning": "{{running}} от {{total}} работят",
+          "listFailed": "Не може да се заредят стековете",
+          "loadFailed": "Не може да се зареди стекът",
+          "notFound": "Този стек вече не съществува.",
+          "state": {
+            "running": "Работещ",
+            "partial": "Частичен",
+            "stopped": "Спрен",
+            "paused": "Паузиран",
+            "not-deployed": "Не е разположен"
+          },
+          "name": "Име",
+          "nameHint": "Създаден в {{root}}. Използвайте малки букви, цифри, - и _.",
+          "nameInvalid": "Използвайте само малки букви, цифри, - и _.",
+          "envOptional": "Файл с променливи на средата (по избор)",
+          "created": "Стекът {{name}} е създаден",
+          "createFailed": "Не може да се създаде стекът",
+          "overview": "Преглед",
+          "compose": "Compose",
+          "env": "Окружение",
+          "deploy": "Разполагане",
+          "redeploy": "Изтегляне и разполагане",
+          "pull": "Изтегляне",
+          "down": "Спиране",
+          "destroy": "Унищожаване",
+          "deleteFiles": "Изтриване на файлове",
+          "keepFiles": "Запазване на файлове",
+          "confirm": {
+            "down": "Да се спрат и премахнат ли контейнерите на {{name}}? Томовете се запазват.",
+            "destroy": "Да се унищожи ли {{name}}? Това премахва контейнерите, мрежите и томовете му.",
+            "deleteFiles": "Да се изтрие ли и папката на стека {{name}} от хоста?"
+          },
+          "done": {
+            "deploy": "{{name}} е разположен",
+            "redeploy": "{{name}} е актуализиран",
+            "pull": "Образите за {{name}} са изтеглени",
+            "start": "Стартиран",
+            "stop": "Спрен",
+            "restart": "Рестартиран",
+            "pause": "Паузиран",
+            "unpause": "Възобновен",
+            "down": "{{name}} е спрян",
+            "destroy": "{{name}} е унищожен"
+          },
+          "actionFailed": "Действието не бе успешно",
+          "saved": "Запазено",
+          "saveFailed": "Не може да се запази",
+          "saveDeploy": "Запазване и разполагане",
+          "validate": "Проверка",
+          "validateFailed": "Не може да се провери файлът",
+          "valid": "Compose файлът е валиден.",
+          "invalid": "Compose файлът не е валиден.",
+          "unsaved": "Незапазени промени",
+          "noServices": "Този стек няма услуги.",
+          "notCreated": "Не е създаден",
+          "noRunning": "Няма работеща услуга.",
+          "service": "Услуга",
+          "allServices": "Всички услуги",
+          "follow": "Следване",
+          "noLogs": "Все още няма логове.",
+          "logsFailed": "Неуспешно зареждане на логовете",
+          "envTable": "Таблица",
+          "envRaw": "Сурови данни",
+          "addVariable": "Добавяне на променлива",
+          "noVariables": "Все още няма променливи.",
+          "variableName": "ИМЕ",
+          "variableValue": "стойност",
+          "reveal": "Показване или скриване на стойността",
+          "events": "Събития",
+          "eventsHint": "Действия, които изпълнявате, и промени в услугите, докато този стак е отворен.",
+          "noEvents": "Все още нищо. Тук се показват действията и промените в услугите.",
+          "clearEvents": "Изчистване",
+          "showOutput": "Показване на изхода",
+          "eventState": "{{service}}: от {{from}} към {{to}}",
+          "eventRemoved": "{{service}} беше премахната",
+          "eventFailed": "Неуспешно: {{action}}",
+          "event": {
+            "deploy": "{{service}} беше разположена",
+            "redeploy": "{{service}} беше изтеглена и разположена",
+            "pull": "Изтеглени са образите за {{service}}",
+            "start": "{{service}} беше стартирана",
+            "stop": "{{service}} беше спряна",
+            "restart": "{{service}} беше рестартирана",
+            "pause": "{{service}} беше поставена на пауза",
+            "unpause": "{{service}} беше възобновена",
+            "down": "{{name}} беше спрян",
+            "destroy": "{{name}} беше унищожен"
+          }
+        },
+        "updates": {
+          "badge": "Актуализация",
+          "update": "Актуализиране на контейнера",
+          "check": "Проверка за актуализации",
+          "available": "Има {{count}} налични актуализации. Проверете отново",
+          "found": "{{count}} образа имат актуализации",
+          "none": "Всички образи са актуални",
+          "checkFailed": "Неуспешна проверка за актуализации",
+          "updated": "{{name}} беше актуализиран",
+          "pulled": "Образът за {{name}} беше изтеглен. Създайте контейнера отново, за да го използвате.",
+          "failed": "Неуспешна актуализация на {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Търсене...",
+          "loading": "Зареждане...",
+          "listFailed": "Не може да се зареди списъкът",
+          "actionFailed": "Действието не бе успешно",
+          "inspectFailed": "Не може да се заредят детайлите",
+          "noMatches": "Няма съвпадения",
+          "untagged": "Без таг",
+          "repository": "Хранилище",
+          "tag": "Таг",
+          "id": "ID",
+          "size": "Размер",
+          "created": "Създаден",
+          "driver": "Драйвер",
+          "mountpoint": "Точка на монтиране",
+          "usage": "Използване",
+          "inUse": "В употреба",
+          "unused": "Неизползвани",
+          "all": "Всички",
+          "inspect": "Детайли",
+          "prune": "Премахване на неизползвани",
+          "image": {
+            "title": "Образи",
+            "count": "one: {{count}} образ",
+            "add": "Изтегляне на образ",
+            "save": "Изтегляне",
+            "ref": "Образ",
+            "refHint": "Например nginx:latest или ghcr.io/owner/app:1.2. Изтеглянето на голям образ може да отнеме време.",
+            "empty": "Няма образи на този хост",
+            "confirmRemove": "Премахване на образа {{name}}?",
+            "confirmPrune": "Премахване на всеки образ, който не се използва от контейнер? Това може да освободи много място, а образите ще трябва да бъдат изтеглени отново по-късно."
+          },
+          "volume": {
+            "title": "Томове",
+            "count": "one: {{count}} том",
+            "add": "Нов том",
+            "save": "Създаване",
+            "empty": "Няма толове на този хост",
+            "confirmRemove": "Премахване на тома {{name}}? Данните му ще бъдат изтрити.",
+            "confirmPrune": "Премахване на всеки том, който не се използва от контейнер? Данните им ще бъдат изтрити."
+          },
+          "network": {
+            "title": "Мрежи",
+            "count": "one: {{count}} мрежа",
+            "add": "Нова мрежа",
+            "save": "Създаване",
+            "subnet": "Подмрежа (по избор)",
+            "empty": "Няма мрежи на този хост",
+            "confirmRemove": "Премахване на мрежата {{name}}?",
+            "confirmPrune": "Премахване на всяка мрежа, която не се използва от контейнер?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Грешка при четене от клипборда. Уверете се, че са предоставени разрешения за клипборда.",
+        "clipboardWriteFailed": "Грешка при копиране в клипборда. Уверете се, че страницата се сервира през HTTPS или localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Използване на Docker",
+          "description": "Отваряне на Docker мениджъра и конзолите на контейнерите на хостове с включен Docker."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Включи Docker",
+            "description": "Управлявайте контейнери на този хост."
+          },
+          "containerRuntime": {
+            "label": "Контейнерен рантайм",
+            "description": "Изберете CLI, използван за управление на контейнери на този хост",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Път до CLI",
+            "description": "Пълен път до програмата docker или podman, за хостове, където тя не е в PATH, например /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker на QNAP. Оставете празно, за да използвате средата за изпълнение по-горе."
+          },
+          "dockerSudo": {
+            "label": "Изпълнение на Docker",
+            "description": "Как се изпълняват Docker командите на този хост. Sudo с парола използва запазената Sudo парола за този хост.",
+            "none": "Директно",
+            "password": "С sudo и запазената Sudo парола",
+            "passwordless": "С sudo без парола"
+          },
+          "alertProblems": {
+            "label": "Известия при проблеми с контейнерите",
+            "description": "Изпращане на известие, когато контейнер стане нестабилен, непрекъснато се рестартира или приключи с грешка."
+          },
+          "enableStacks": {
+            "label": "Управление на стакове",
+            "description": "Управление на compose стакове на този хост. Администраторът също трябва да го позволи."
+          },
+          "stacksRoot": {
+            "label": "Папка за стакове",
+            "description": "Папката на хоста, в която всеки стак има своя собствена папка с compose файл."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Управление на стакове",
+            "description": "Позволяване на хостовете да използват управление на compose стакове. Когато е изключено, то е скрито и блокирано за всички."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Изисква се отдалечен сървър. Свържете отдалечен сървър в Настройките, за да използвате този тип връзка."
+      },
+      "hosts": {
+        "docsLink": "Преглед на документацията",
+        "hostNotFound": "Хостът не е намерен",
+        "loadingHost": "Зареждане на хоста..."
+      },
+      "common": {
+        "remove": "Премахване",
+        "cancel": "Отказ",
+        "save": "Запазване"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Управлявайте контейнери Docker и Podman на вашите хостове чрез SSH, с достъп до логове, статистика и конзола."
+      },
+      "tile": {
+        "title": "Контейнери",
+        "empty": "Docker не е достъпен на този хост.",
+        "running": "Активни",
+        "stopped": "Спрени",
+        "unhealthy": "Нестабилни"
+      },
+      "card": {
+        "title": "Docker сървъри",
+        "loading": "Зареждане...",
+        "refresh": "Провери отново",
+        "empty": "Няма сървъри с включен Docker.",
+        "summary": "{{running}} от {{total}} контейнера работят",
+        "counts": "{{running}} работят | {{stopped}} спрени",
+        "unhealthy_one": "{{count}} неизправен",
+        "unhealthy_other": "{{count}} неизправни"
+      },
+      "operations": {
+        "list": {
+          "title": "Списък с контейнери"
+        },
+        "summary": {
+          "title": "Обобщение на контейнерите"
+        },
+        "start": {
+          "title": "Стартиране на контейнер"
+        },
+        "stop": {
+          "title": "Спиране на контейнер"
+        },
+        "restart": {
+          "title": "Рестартиране на контейнер"
+        },
+        "pause": {
+          "title": "Паузиране на контейнер"
+        },
+        "unpause": {
+          "title": "Възобновяване на контейнер"
+        },
+        "remove": {
+          "title": "Премахване на контейнер",
+          "force": "Принудително премахване на активен контейнер"
+        },
+        "container": {
+          "title": "Контейнери",
+          "image": "Образ",
+          "status": "Статус",
+          "ports": "Портове"
+        },
+        "unhealthy": {
+          "title": "Нестабилни контейнери"
+        },
+        "pullImage": {
+          "title": "Изтегляне на образ"
+        },
+        "image": {
+          "ref": "Образ"
+        },
+        "removeImage": {
+          "title": "Премахване на образ"
+        },
+        "pruneImages": {
+          "title": "Премахване на неизползвани образи",
+          "all": "Премахване и на образи с тагове, които не се използват от контейнер"
+        },
+        "createVolume": {
+          "title": "Създаване на том",
+          "name": "Име на тома"
+        },
+        "removeVolume": {
+          "title": "Премахване на том",
+          "name": "Име на тома"
+        },
+        "pruneVolumes": {
+          "title": "Премахване на неизползвани толове"
+        },
+        "createNetwork": {
+          "title": "Създаване на мрежа",
+          "name": "Име на мрежата",
+          "driver": "Драйвер",
+          "subnet": "Подмрежа",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Премахване на мрежа",
+          "name": "Име на мрежата"
+        },
+        "pruneNetworks": {
+          "title": "Премахване на неизползвани мрежи"
+        }
+      },
+      "tree": {
+        "containers": "Контейнери"
+      }
     }
   }
 }

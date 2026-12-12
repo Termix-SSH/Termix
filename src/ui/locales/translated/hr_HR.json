@@ -4417,6 +4417,464 @@
         "loading": "Učitavanje...",
         "empty": "Nema otvorenih udaljenih sesija"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker nije omogućen za ovaj host",
+        "validating": "Provjera Dockera...",
+        "connecting": "Povezivanje...",
+        "error": "Greška",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Povezivanje s Dockerom nije uspjelo",
+        "containerStarted": "Kontejner {{name}} je pokrenut",
+        "failedToStartContainer": "Pokretanje kontejnera {{name}} nije uspjelo: {{error}}",
+        "containerStopped": "Kontejner {{name}} je zaustavljen",
+        "failedToStopContainer": "Zaustavljanje kontejnera {{name}} nije uspjelo: {{error}}",
+        "containerRestarted": "Kontejner {{name}} je ponovno pokrenut",
+        "failedToRestartContainer": "Ponovno pokretanje kontejnera {{name}} nije uspjelo: {{error}}",
+        "containerPaused": "Kontejner {{name}} je pauziran",
+        "containerUnpaused": "Pauza kontejnera {{name}} je uklonjena",
+        "failedToTogglePauseContainer": "Promjena stanja pauze za kontejner {{name}} nije uspjela: {{error}}",
+        "containerRemoved": "Kontejner {{name}} je uklonjen",
+        "failedToRemoveContainer": "Uklanjanje kontejnera {{name}} nije uspjelo: {{error}}",
+        "image": "Slika",
+        "ports": "Portovi",
+        "noPorts": "Nema portova",
+        "start": "Pokreni",
+        "stop": "Zaustavi",
+        "pause": "Pauziraj",
+        "resume": "Nastavi",
+        "restart": "Ponovno pokreni",
+        "remove": "Ukloni",
+        "status": "Status",
+        "actions": "Akcije",
+        "confirmRemoveContainer": "Jeste li sigurni da želite ukloniti kontejner '{{name}}'? Ova radnja se ne može poništiti.",
+        "runningContainerWarning": "Upozorenje: Ovaj kontejner je trenutno u radu. Uklanjanjem će se prvo zaustaviti kontejner.",
+        "loadingContainers": "Učitavanje kontejnera...",
+        "manager": "Upravitelj Dockera",
+        "autoRefresh": "Automatsko osvježavanje",
+        "timestamps": "Vremenske oznake",
+        "lines": "redaka",
+        "filterLogs": "Filtriraj dnevnike...",
+        "refresh": "Osvježi",
+        "download": "Preuzmi",
+        "clear": "Očisti",
+        "logsDownloaded": "Dnevnici su uspješno preuzeti",
+        "copyLogs": "Kopiraj dnevnike",
+        "logsCopied_one": "Kopirano {{count}} redak",
+        "logsCopied_few": "Kopirano {{count}} retka",
+        "logsCopied_other": "Kopirano {{count}} redaka",
+        "failedToCopyLogs": "Kopiranje dnevnika nije uspjelo",
+        "last50": "Zadnjih 50",
+        "last100": "Zadnjih 100",
+        "last500": "Zadnjih 500",
+        "last1000": "Zadnjih 1000",
+        "allLogs": "Svi dnevnici",
+        "noLogsMatching": "Nema dnevnika koji odgovaraju \"{{query}}\"",
+        "noLogsAvailable": "Nema dostupnih dnevnika",
+        "noContainersFound": "Nema pronađenih kontejnera",
+        "noContainersFoundHint": "Na ovom hostu nema dostupnih Docker kontejnera",
+        "searchPlaceholder": "Pretraži kontejnere...",
+        "allStatuses": "Svi statusi",
+        "stateRunning": "U radu",
+        "statePaused": "Pauzirano",
+        "stateExited": "Završeno",
+        "stateRestarting": "Ponovno pokretanje",
+        "noContainersMatchFilters": "Nema kontejnera koji odgovaraju vašim filterima",
+        "noContainersMatchFiltersHint": "Pokušajte prilagoditi pretragu ili kriterije filtriranja",
+        "failedToFetchStats": "Neuspješno dohvaćanje statistike kontejnera",
+        "containerNotRunning": "Kontejner ne radi",
+        "startContainerToViewStats": "Pokrenite kontejner za prikaz statistike",
+        "loadingStats": "Učitavanje statistike...",
+        "errorLoadingStats": "Greška pri učitavanju statistike",
+        "noStatsAvailable": "Nema dostupne statistike",
+        "cpuUsage": "Korištenje CPU-a",
+        "current": "Trenutno",
+        "memoryUsage": "Korištenje memorije",
+        "networkIo": "Mrežni I/O",
+        "input": "Ulaz",
+        "output": "Izlaz",
+        "blockIo": "Blok I/O",
+        "read": "Čitanje",
+        "write": "Pisanje",
+        "pids": "PIDs",
+        "containerInformation": "Informacije o kontejneru",
+        "name": "Naziv",
+        "id": "ID",
+        "state": "Stanje",
+        "containerMustBeRunning": "Kontejner mora raditi za pristup konzoli",
+        "verificationCodePrompt": "Unesite kod za provjeru",
+        "totpVerificationFailed": "TOTP provjera nije uspjela. Pokušajte ponovno.",
+        "incorrectPassphrase": "Netočan šifarski izraz. Pokušajte ponovno.",
+        "browserSignInFailed": "Prijava nije uspjela. Pokušajte ponovno.",
+        "connectedTo": "Povezano s {{containerName}}",
+        "disconnected": "Odspojeno",
+        "consoleError": "Greška konzole",
+        "errorMessage": "Greška: {{message}}",
+        "failedToConnect": "Neuspješno povezivanje s kontejnerom",
+        "console": "Konzola",
+        "selectShell": "Odaberite shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Poveži",
+        "disconnect": "Odspoji",
+        "notConnected": "Nije povezano",
+        "copyConsole": "Kopiraj izlaz konzole",
+        "consoleCopied": "Izlaz konzole kopiran",
+        "clickToConnect": "Kliknite Poveži za pokretanje shell sesije",
+        "connectingTo": "Povezivanje s {{containerName}}...",
+        "containerNotFound": "Kontejner nije pronađen",
+        "backToList": "Natrag na popis",
+        "logs": "Zapisnici",
+        "stats": "Statistika",
+        "consoleTab": "Konzola",
+        "startContainerToAccess": "Pokrenite kontejner za pristup konzoli",
+        "noHostSelected": "Nije odabran host",
+        "failedToFetchLogs": "Neuspješno dohvaćanje zapisnika: {{error}}",
+        "failedToDownloadLogs": "Neuspješno preuzimanje zapisnika: {{error}}",
+        "notEnabledHint": "Uključite Docker u postavkama ovog hosta za upravljanje njegovim kontejnerima.",
+        "shellChanged": "Shell \"{{requested}}\" nije dostupan. Umjesto toga koristi se \"{{shell}}\".",
+        "failedToConnectWithError": "Neuspješno povezivanje: {{error}}",
+        "errorCode": "Kod greške: {{code}}",
+        "stacks": {
+          "title": "Stogovi",
+          "current": "Poslužitelji",
+          "manage": "Stogovi",
+          "new": "Novi stog",
+          "create": "Izradi stog",
+          "search": "Pretraži stogove...",
+          "loading": "Učitavanje stogova...",
+          "empty": "Još nema stogova. Stogovi se nalaze u {{root}} na ovom poslužitelju, svaki u zasebnoj mapi.",
+          "noMatches": "Nema podudarnih stogova.",
+          "external": "Izvan mape stogova",
+          "servicesRunning": "{{running}} od {{total}} pokrenuto",
+          "listFailed": "Nije moguće učitati stogove",
+          "loadFailed": "Nije moguće učitati stog",
+          "notFound": "Ovaj stog više ne postoji.",
+          "state": {
+            "running": "Pokrenuto",
+            "partial": "Djelomično",
+            "stopped": "Zaustavljeno",
+            "paused": "Pauzirano",
+            "not-deployed": "Nije raspoređeno"
+          },
+          "name": "Naziv",
+          "nameHint": "Izrađeno u {{root}}. Koristite mala slova, brojeve, - i _.",
+          "nameInvalid": "Koristite samo mala slova, brojeve, - i _.",
+          "envOptional": "Datoteka okoline (opcionalno)",
+          "created": "Stog {{name}} izrađen",
+          "createFailed": "Nije moguće izraditi stog",
+          "overview": "Pregled",
+          "compose": "Compose",
+          "env": "Okolina",
+          "deploy": "Rasporedi",
+          "redeploy": "Povuci i rasporedi",
+          "pull": "Povuci",
+          "down": "Zaustavi",
+          "destroy": "Uništi",
+          "deleteFiles": "Izbriši datoteke",
+          "keepFiles": "Zadrži datoteke",
+          "confirm": {
+            "down": "Zaustaviti i ukloniti poslužitelje od {{name}}? Volumeni se zadržavaju.",
+            "destroy": "Uništiti {{name}}? Time se uklanjaju njegovi poslužitelji, mreže i volumeni.",
+            "deleteFiles": "Također izbrisati mapu stoga {{name}} s poslužitelja?"
+          },
+          "done": {
+            "deploy": "{{name}} raspoređeno",
+            "redeploy": "{{name}} ažurirano",
+            "pull": "Slike preuzete za {{name}}",
+            "start": "Pokrenuto",
+            "stop": "Zaustavljeno",
+            "restart": "Ponovno pokrenuto",
+            "pause": "Pauzirano",
+            "unpause": "Nastavljeno",
+            "down": "{{name}} zaustavljeno",
+            "destroy": "{{name}} uništeno"
+          },
+          "actionFailed": "Akcija nije uspjela",
+          "saved": "Spremljeno",
+          "saveFailed": "Nije moguće spremiti",
+          "saveDeploy": "Spremi i rasporedi",
+          "validate": "Provjeri",
+          "validateFailed": "Nije moguće provjeriti datoteku",
+          "valid": "Compose datoteka je valjana.",
+          "invalid": "Compose datoteka nije valjana.",
+          "unsaved": "Nespremljene promjene",
+          "noServices": "Ovaj stog nema usluga.",
+          "notCreated": "Nije izrađeno",
+          "noRunning": "Nijedna usluga nije pokrenuta.",
+          "service": "Usluga",
+          "allServices": "Sve usluge",
+          "follow": "Prati",
+          "noLogs": "Još nema dnevnika.",
+          "logsFailed": "Nije moguće učitati dnevnik",
+          "envTable": "Tablica",
+          "envRaw": "Sirovi",
+          "addVariable": "Dodaj varijablu",
+          "noVariables": "Još nema varijabli.",
+          "variableName": "IME",
+          "variableValue": "vrijednost",
+          "reveal": "Prikaži ili sakrij vrijednost",
+          "events": "Događaji",
+          "eventsHint": "Radnje koje pokrenete i promjene usluga dok je ovaj stack otvoren.",
+          "noEvents": "Još ništa. Radnje i promjene usluga prikazuju se ovdje.",
+          "clearEvents": "Očisti",
+          "showOutput": "Prikaži izlaz",
+          "eventState": "{{service}}: {{from}} u {{to}}",
+          "eventRemoved": "{{service}} je uklonjen",
+          "eventFailed": "Neuspješno: {{action}}",
+          "event": {
+            "deploy": "Raspoređeno {{service}}",
+            "redeploy": "Preuzeto i raspoređeno {{service}}",
+            "pull": "Preuzete slike za {{service}}",
+            "start": "Pokrenuto {{service}}",
+            "stop": "Zaustavljeno {{service}}",
+            "restart": "Ponovno pokrenuto {{service}}",
+            "pause": "Pauzirano {{service}}",
+            "unpause": "Nastavljeno {{service}}",
+            "down": "Srušeno {{name}}",
+            "destroy": "Uništeno {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Ažuriranje",
+          "update": "Ažuriraj kontejner",
+          "check": "Provjeri ažuriranja",
+          "available": "Dostupno {{count}} ažuriranja. Provjeri ponovno",
+          "found": "{{count}} slika ima ažuriranja",
+          "none": "Sve slike su ažurne",
+          "checkFailed": "Nije moguće provjeriti ažuriranja",
+          "updated": "{{name}} ažurirano",
+          "pulled": "Slika preuzeta za {{name}}. Ponovno stvorite kontejner da biste je koristili.",
+          "failed": "Nije moguće ažurirati {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Pretraži...",
+          "loading": "Učitavanje...",
+          "listFailed": "Popis se ne može učitati",
+          "actionFailed": "Akcija nije uspjela",
+          "inspectFailed": "Detalji se ne mogu učitati",
+          "noMatches": "Nema rezultata",
+          "untagged": "Bez oznake",
+          "repository": "Skladište",
+          "tag": "Oznaka",
+          "id": "ID",
+          "size": "Veličina",
+          "created": "Stvoreno",
+          "driver": "Programski pokretač",
+          "mountpoint": "Točka montiranja",
+          "usage": "Korištenje",
+          "inUse": "U upotrebi",
+          "unused": "Neiskorišteno",
+          "all": "Sve",
+          "inspect": "Detalji",
+          "prune": "Ukloni neiskorišteno",
+          "image": {
+            "title": "Slike",
+            "count": "{{count}} slika",
+            "add": "Preuzmi sliku",
+            "save": "Preuzmi",
+            "ref": "Slika",
+            "refHint": "Na primjer nginx:latest ili ghcr.io/owner/app:1.2. Preuzimanje velike slike može potrajati.",
+            "empty": "Nema slika na ovom hostu",
+            "confirmRemove": "Ukloniti sliku {{name}}?",
+            "confirmPrune": "Ukloniti sve slike koje nijedan kontejner ne koristi? Time se može osloboditi puno prostora, a slike će se morati ponovno preuzeti kasnije."
+          },
+          "volume": {
+            "title": "Volumeni",
+            "count": "{{count}} zapremina",
+            "add": "Novi volumen",
+            "save": "Stvori",
+            "empty": "Nema volumena na ovom hostu",
+            "confirmRemove": "Ukloniti volumen {{name}}? Njegovi podaci će biti obrisani.",
+            "confirmPrune": "Ukloniti sve volumene koje nijedan kontejner ne koristi? Njihovi podaci će biti obrisani."
+          },
+          "network": {
+            "title": "Mreže",
+            "count": "{{count}} mreža",
+            "add": "Nova mreža",
+            "save": "Stvori",
+            "subnet": "Podmreža (opcionalno)",
+            "empty": "Nema mreža na ovom hostu",
+            "confirmRemove": "Ukloniti mrežu {{name}}?",
+            "confirmPrune": "Ukloniti sve mreže koje nijedan kontejner ne koristi?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Neuspješno čitanje iz međuspremnika. Provjerite jesu li odobrene dozvole za međuspremnik.",
+        "clipboardWriteFailed": "Neuspješno kopiranje u međuspremnik. Provjerite je li stranica poslužena putem HTTPS-a ili localhosta."
+      },
+      "permissions": {
+        "use": {
+          "title": "Koristi Docker",
+          "description": "Otvori Docker upravitelj i konzole kontejnera na hostovima s uključenim Dockerom."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Uključi Docker",
+            "description": "Upravljajte kontejnerima na ovom hostu."
+          },
+          "containerRuntime": {
+            "label": "Vrijeme izvođenja kontejnera",
+            "description": "Odaberite CLI koji se koristi za upravljanje kontejnerima na ovom hostu",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Putanja do CLI alata",
+            "description": "Potpuna putanja do programa docker ili podman, za hostove gdje se ne nalazi u PATH-u, npr. /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker na QNAP-u. Ostavite prazno za korištenje gore navedenog runtime okruženja."
+          },
+          "dockerSudo": {
+            "label": "Pokretanje Dockera",
+            "description": "Način na koji se Docker naredbe izvršavaju na ovom hostu. Opcija 'Sudo s lozinkom' koristi lozinku za sudo spremljenu za ovaj host.",
+            "none": "Izravno",
+            "password": "Sudo s spremljenom lozinkom",
+            "passwordless": "Sudo bez lozinke"
+          },
+          "alertProblems": {
+            "label": "Upozori na probleme s kontejnerima",
+            "description": "Pošalji upozorenje kada kontejner postane nestabilan, stalno se ponovno pokreće ili se završi s greškom."
+          },
+          "enableStacks": {
+            "label": "Upravljanje stackovima",
+            "description": "Upravljajte compose stackovima na ovom hostu. Administrator također mora to dopustiti."
+          },
+          "stacksRoot": {
+            "label": "Mapa stackova",
+            "description": "Mapa na hostu u kojoj svaki stack ima svoju mapu s compose datotekom."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Upravljanje stackovima",
+            "description": "Dopusti hostovima korištenje upravljanja compose stackovima. Dok je ovo isključeno, skriveno je i blokirano za sve."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Potreban je udaljeni poslužitelj. Povežite udaljeni poslužitelj u postavkama kako biste koristili ovu vrstu veze."
+      },
+      "hosts": {
+        "docsLink": "Pogledaj dokumentaciju",
+        "hostNotFound": "Host nije pronađen",
+        "loadingHost": "Učitavanje hosta..."
+      },
+      "common": {
+        "remove": "Ukloni",
+        "cancel": "Otkaži",
+        "save": "Spremi"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Upravljajte Docker i Podman kontejnerima na svojim hostovima putem SSH-a, s dnevnim zapisima, statistikama i konzolom."
+      },
+      "tile": {
+        "title": "Kontejneri",
+        "empty": "Docker nije dostupan na ovom hostu.",
+        "running": "Pokrenuto",
+        "stopped": "Zaustavljeno",
+        "unhealthy": "Nestabilno"
+      },
+      "card": {
+        "title": "Docker hostovi",
+        "loading": "Učitavanje...",
+        "refresh": "Provjeri ponovno",
+        "empty": "Nijedan host nema uključen Docker.",
+        "summary": "{{running}} od {{total}} kontejnera se izvršava",
+        "counts": "{{running}} se izvršava | {{stopped}} zaustavljeno",
+        "unhealthy_one": "{{count}} neispravan",
+        "unhealthy_few": "{{count}} neispravna",
+        "unhealthy_other": "{{count}} neispravnih"
+      },
+      "operations": {
+        "list": {
+          "title": "Popis kontejnera"
+        },
+        "summary": {
+          "title": "Sažetak kontejnera"
+        },
+        "start": {
+          "title": "Pokreni kontejner"
+        },
+        "stop": {
+          "title": "Zaustavi kontejner"
+        },
+        "restart": {
+          "title": "Ponovno pokreni kontejner"
+        },
+        "pause": {
+          "title": "Pauziraj kontejner"
+        },
+        "unpause": {
+          "title": "Nastavi kontejner"
+        },
+        "remove": {
+          "title": "Ukloni kontejner",
+          "force": "Prisilno ukloni pokrenuti kontejner"
+        },
+        "container": {
+          "title": "Kontejneri",
+          "image": "Slika",
+          "status": "Status",
+          "ports": "Portovi"
+        },
+        "unhealthy": {
+          "title": "Nestabilni kontejneri"
+        },
+        "pullImage": {
+          "title": "Preuzmi sliku"
+        },
+        "image": {
+          "ref": "Slika"
+        },
+        "removeImage": {
+          "title": "Ukloni sliku"
+        },
+        "pruneImages": {
+          "title": "Ukloni neiskorištene slike",
+          "all": "Ukloni i slike s oznakama koje nijedan kontejner ne koristi"
+        },
+        "createVolume": {
+          "title": "Stvori volumen",
+          "name": "Naziv volumena"
+        },
+        "removeVolume": {
+          "title": "Ukloni volumen",
+          "name": "Naziv volumena"
+        },
+        "pruneVolumes": {
+          "title": "Ukloni neiskorištene volumene"
+        },
+        "createNetwork": {
+          "title": "Stvori mrežu",
+          "name": "Naziv mreže",
+          "driver": "Programski pokretač",
+          "subnet": "Podmreža",
+          "drivers": {
+            "bridge": "Most",
+            "overlay": "Preklapanje",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Ukloni mrežu",
+          "name": "Naziv mreže"
+        },
+        "pruneNetworks": {
+          "title": "Ukloni neiskorištene mreže"
+        }
+      },
+      "tree": {
+        "containers": "Kontejneri"
+      }
     }
   }
 }

@@ -4207,6 +4207,460 @@
         "loading": "読み込み中...",
         "empty": "開いているリモートセッションはありません"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "このホストでは Docker が有効になっていません",
+        "validating": "Docker を検証中...",
+        "connecting": "接続中...",
+        "error": "エラー",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Docker への接続に失敗しました",
+        "containerStarted": "コンテナ {{name}} を開始しました",
+        "failedToStartContainer": "コンテナ {{name}} の開始に失敗しました: {{error}}",
+        "containerStopped": "コンテナ {{name}} を停止しました",
+        "failedToStopContainer": "コンテナ {{name}} の停止に失敗しました: {{error}}",
+        "containerRestarted": "コンテナ {{name}} を再起動しました",
+        "failedToRestartContainer": "コンテナ {{name}} の再起動に失敗しました: {{error}}",
+        "containerPaused": "コンテナ {{name}} を一時停止しました",
+        "containerUnpaused": "コンテナ {{name}} の一時停止を解除しました",
+        "failedToTogglePauseContainer": "コンテナ {{name}} の一時停止状態の切り替えに失敗しました: {{error}}",
+        "containerRemoved": "コンテナ {{name}} を削除しました",
+        "failedToRemoveContainer": "コンテナ {{name}} の削除に失敗しました: {{error}}",
+        "image": "イメージ",
+        "ports": "ポート",
+        "noPorts": "ポートなし",
+        "start": "開始",
+        "stop": "停止",
+        "pause": "一時停止",
+        "resume": "再開",
+        "restart": "再起動",
+        "remove": "削除",
+        "status": "ステータス",
+        "actions": "アクション",
+        "confirmRemoveContainer": "コンテナ '{{name}}' を削除してもよろしいですか？この操作は元に戻せません。",
+        "runningContainerWarning": "警告: このコンテナは現在実行中です。削除すると、まずコンテナが停止されます。",
+        "loadingContainers": "コンテナを読み込み中...",
+        "manager": "Docker マネージャー",
+        "autoRefresh": "自動更新",
+        "timestamps": "タイムスタンプ",
+        "lines": "行",
+        "filterLogs": "ログをフィルタ...",
+        "refresh": "更新",
+        "download": "ダウンロード",
+        "clear": "クリア",
+        "logsDownloaded": "ログのダウンロードに成功しました",
+        "copyLogs": "ログをコピー",
+        "logsCopied_other": "{{count}} 行をコピーしました",
+        "failedToCopyLogs": "ログのコピーに失敗しました",
+        "last50": "最新 50 件",
+        "last100": "最新 100 件",
+        "last500": "最新 500 件",
+        "last1000": "最新 1000 件",
+        "allLogs": "すべてのログ",
+        "noLogsMatching": "「{{query}}」に一致するログがありません",
+        "noLogsAvailable": "利用可能なログがありません",
+        "noContainersFound": "コンテナが見つかりません",
+        "noContainersFoundHint": "このホストには Docker コンテナがありません",
+        "searchPlaceholder": "コンテナを検索...",
+        "allStatuses": "すべてのステータス",
+        "stateRunning": "実行中",
+        "statePaused": "一時停止中",
+        "stateExited": "終了済み",
+        "stateRestarting": "再起動中",
+        "noContainersMatchFilters": "フィルターに一致するコンテナがありません",
+        "noContainersMatchFiltersHint": "検索条件またはフィルター条件を変更してみてください",
+        "failedToFetchStats": "コンテナの統計情報の取得に失敗しました",
+        "containerNotRunning": "コンテナは実行されていません",
+        "startContainerToViewStats": "統計情報を表示するにはコンテナを起動してください",
+        "loadingStats": "統計情報を読み込んでいます...",
+        "errorLoadingStats": "統計情報の読み込み中にエラーが発生しました",
+        "noStatsAvailable": "統計情報はありません",
+        "cpuUsage": "CPU 使用率",
+        "current": "現在",
+        "memoryUsage": "メモリ使用量",
+        "networkIo": "ネットワーク I/O",
+        "input": "入力",
+        "output": "出力",
+        "blockIo": "ブロック I/O",
+        "read": "読み取り",
+        "write": "書き込み",
+        "pids": "PIDs",
+        "containerInformation": "コンテナ情報",
+        "name": "名前",
+        "id": "ID",
+        "state": "状態",
+        "containerMustBeRunning": "コンソールにアクセスするにはコンテナを実行している必要があります",
+        "verificationCodePrompt": "認証コードを入力してください",
+        "totpVerificationFailed": "TOTP 認証に失敗しました。もう一度お試しください。",
+        "incorrectPassphrase": "パスフレーズが正しくありません。もう一度お試しください。",
+        "browserSignInFailed": "サインインに失敗しました。もう一度お試しください。",
+        "connectedTo": "{{containerName}} に接続しました",
+        "disconnected": "接続が切断されました",
+        "consoleError": "コンソールエラー",
+        "errorMessage": "エラー: {{message}}",
+        "failedToConnect": "コンテナへの接続に失敗しました",
+        "console": "コンソール",
+        "selectShell": "シェルを選択",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "接続",
+        "disconnect": "切断",
+        "notConnected": "未接続",
+        "copyConsole": "コンソール出力をコピー",
+        "consoleCopied": "コンソール出力をコピーしました",
+        "clickToConnect": "接続をクリックしてシェルセッションを開始します",
+        "connectingTo": "{{containerName}} に接続しています...",
+        "containerNotFound": "コンテナが見つかりません",
+        "backToList": "一覧に戻る",
+        "logs": "ログ",
+        "stats": "統計",
+        "consoleTab": "コンソール",
+        "startContainerToAccess": "コンソールにアクセスするにはコンテナを起動してください",
+        "noHostSelected": "ホストが選択されていません",
+        "failedToFetchLogs": "ログの取得に失敗しました: {{error}}",
+        "failedToDownloadLogs": "ログのダウンロードに失敗しました: {{error}}",
+        "notEnabledHint": "このホストの設定で Docker を有効にして、コンテナを管理してください。",
+        "shellChanged": "シェル \"{{requested}}\" は利用できません。代わりに \"{{shell}}\" を使用します。",
+        "failedToConnectWithError": "接続に失敗しました: {{error}}",
+        "errorCode": "エラーコード: {{code}}",
+        "stacks": {
+          "title": "スタック",
+          "current": "コンテナ",
+          "manage": "スタック",
+          "new": "新しいスタック",
+          "create": "スタックを作成",
+          "search": "スタックを検索...",
+          "loading": "スタックを読み込んでいます...",
+          "empty": "まだスタックがありません。スタックはこのホストの {{root}} にあり、それぞれ1つのフォルダとして存在します。",
+          "noMatches": "一致するスタックがありません。",
+          "external": "スタックフォルダの外",
+          "servicesRunning": "{{total}} 件中 {{running}} 件が実行中",
+          "listFailed": "スタックを読み込めませんでした",
+          "loadFailed": "スタックを読み込めませんでした",
+          "notFound": "このスタックはもう存在しません。",
+          "state": {
+            "running": "実行中",
+            "partial": "部分的",
+            "stopped": "停止中",
+            "paused": "一時停止中",
+            "not-deployed": "未デプロイ"
+          },
+          "name": "名前",
+          "nameHint": "{{root}} で作成されます。小文字、数字、-、_ を使用してください。",
+          "nameInvalid": "小文字、数字、-、_ のみを使用してください。",
+          "envOptional": "環境ファイル（オプション）",
+          "created": "スタック {{name}} が作成されました",
+          "createFailed": "スタックを作成できませんでした",
+          "overview": "概要",
+          "compose": "Compose",
+          "env": "環境",
+          "deploy": "デプロイ",
+          "redeploy": "Pull してデプロイ",
+          "pull": "Pull",
+          "down": "停止",
+          "destroy": "破棄",
+          "deleteFiles": "ファイルを削除",
+          "keepFiles": "ファイルを保持",
+          "confirm": {
+            "down": "{{name}} のコンテナを停止して削除しますか？ボリュームは保持されます。",
+            "destroy": "{{name}} を破棄しますか？これにより、コンテナ、ネットワーク、ボリュームが削除されます。",
+            "deleteFiles": "{{name}} のスタックフォルダもホストから削除しますか？"
+          },
+          "done": {
+            "deploy": "{{name}} がデプロイされました",
+            "redeploy": "{{name}} が更新されました",
+            "pull": "{{name}} のイメージが Pull されました",
+            "start": "開始しました",
+            "stop": "停止しました",
+            "restart": "再起動しました",
+            "pause": "一時停止しました",
+            "unpause": "再開しました",
+            "down": "{{name}} が停止されました",
+            "destroy": "{{name}} が破棄されました"
+          },
+          "actionFailed": "アクションに失敗しました",
+          "saved": "保存しました",
+          "saveFailed": "保存できませんでした",
+          "saveDeploy": "保存してデプロイ",
+          "validate": "チェック",
+          "validateFailed": "ファイルをチェックできませんでした",
+          "valid": "Compose ファイルは有効です。",
+          "invalid": "Compose ファイルは無効です。",
+          "unsaved": "未保存の変更",
+          "noServices": "このスタックにはサービスがありません。",
+          "notCreated": "未作成",
+          "noRunning": "実行中のサービスがありません。",
+          "service": "サービス",
+          "allServices": "すべてのサービス",
+          "follow": "追従",
+          "noLogs": "まだログがありません。",
+          "logsFailed": "ログを読み込めませんでした",
+          "envTable": "テーブル",
+          "envRaw": "生データ",
+          "addVariable": "変数を追加",
+          "noVariables": "まだ変数はありません。",
+          "variableName": "名前",
+          "variableValue": "値",
+          "reveal": "値を表示または非表示",
+          "events": "イベント",
+          "eventsHint": "このスタックが開いている間に実行した操作や、サービスの変更履歴です。",
+          "noEvents": "まだ何もありません。操作やサービスの変更がここに表示されます。",
+          "clearEvents": "クリア",
+          "showOutput": "出力を表示",
+          "eventState": "{{service}}: {{from}} → {{to}}",
+          "eventRemoved": "{{service}} が削除されました",
+          "eventFailed": "失敗: {{action}}",
+          "event": {
+            "deploy": "{{service}} をデプロイしました",
+            "redeploy": "{{service}} のイメージを取得し、デプロイしました",
+            "pull": "{{service}} のイメージを取得しました",
+            "start": "{{service}} を開始しました",
+            "stop": "{{service}} を停止しました",
+            "restart": "{{service}} を再起動しました",
+            "pause": "{{service}} を一時停止しました",
+            "unpause": "{{service}} を再開しました",
+            "down": "{{name}} を停止しました",
+            "destroy": "{{name}} を破棄しました"
+          }
+        },
+        "updates": {
+          "badge": "更新",
+          "update": "コンテナを更新",
+          "check": "更新を確認",
+          "available": "{{count}} 件の更新があります。再確認",
+          "found": "{{count}} 件のイメージに更新があります",
+          "none": "すべてのイメージは最新です",
+          "checkFailed": "更新を確認できませんでした",
+          "updated": "{{name}} が更新されました",
+          "pulled": "{{name}} のイメージを取得しました。コンテナを再作成して適用してください。",
+          "failed": "{{name}} の更新に失敗しました: {{error}}"
+        },
+        "resources": {
+          "search": "検索...",
+          "loading": "読み込み中...",
+          "listFailed": "リストを読み込めませんでした",
+          "actionFailed": "操作に失敗しました",
+          "inspectFailed": "詳細を読み込めませんでした",
+          "noMatches": "一致するものはありません",
+          "untagged": "タグなし",
+          "repository": "リポジトリ",
+          "tag": "タグ",
+          "id": "ID",
+          "size": "サイズ",
+          "created": "作成日",
+          "driver": "ドライバー",
+          "mountpoint": "マウントポイント",
+          "usage": "使用量",
+          "inUse": "使用中",
+          "unused": "未使用",
+          "all": "すべて",
+          "inspect": "詳細",
+          "prune": "未使用のものを削除",
+          "image": {
+            "title": "イメージ",
+            "count": "イメージ {{count}} 個",
+            "add": "イメージを取得",
+            "save": "取得",
+            "ref": "イメージ",
+            "refHint": "nginx:latest や ghcr.io/owner/app:1.2 のように指定します。大きなイメージの取得には時間がかかる場合があります。",
+            "empty": "このホストにはイメージがありません",
+            "confirmRemove": "イメージ {{name}} を削除しますか？",
+            "confirmPrune": "コンテナが使用していないすべてのイメージを削除しますか？これにより多くのスペースが解放されますが、後でイメージを再度取得する必要があります。"
+          },
+          "volume": {
+            "title": "ボリューム",
+            "count": "ボリューム {{count}} 個",
+            "add": "新しいボリューム",
+            "save": "作成",
+            "empty": "このホストにはボリュームがありません",
+            "confirmRemove": "ボリューム {{name}} を削除しますか？データは削除されます。",
+            "confirmPrune": "コンテナが使用していないすべてのボリュームを削除しますか？データは削除されます。"
+          },
+          "network": {
+            "title": "ネットワーク",
+            "count": "ネットワーク {{count}} 個",
+            "add": "新しいネットワーク",
+            "save": "作成",
+            "subnet": "サブネット（オプション）",
+            "empty": "このホストにはネットワークがありません",
+            "confirmRemove": "ネットワーク {{name}} を削除しますか？",
+            "confirmPrune": "コンテナが使用していないすべてのネットワークを削除しますか？"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "クリップボードからの読み取りに失敗しました。クリップボードの権限が付与されていることを確認してください。",
+        "clipboardWriteFailed": "クリップボードへのコピーに失敗しました。ページが HTTPS または localhost で提供されていることを確認してください。"
+      },
+      "permissions": {
+        "use": {
+          "title": "Docker を使用する",
+          "description": "Docker が有効なホストで、Docker マネージャーとコンテナコンソールを開きます。"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Docker を有効にする",
+            "description": "このホスト上のコンテナを管理します。"
+          },
+          "containerRuntime": {
+            "label": "コンテナランタイム",
+            "description": "このホストでのコンテナ管理に使用する CLI を選択します",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI パス",
+            "description": "docker または podman プログラムへのフルパス。PATH に含まれていないホスト（例：QNAP の /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker）で指定します。空欄の場合は、上記のランタイムを使用します。"
+          },
+          "dockerSudo": {
+            "label": "Docker の実行方法",
+            "description": "このホストでの Docker コマンドの実行方法。パスワード付き sudo は、このホストに保存された Sudo パスワードを使用します。",
+            "none": "直接実行",
+            "password": "sudo と保存された Sudo パスワードを使用",
+            "passwordless": "パスワードなしの sudo を使用"
+          },
+          "alertProblems": {
+            "label": "コンテナの問題を通知する",
+            "description": "コンテナが異常状態になった場合、再起動を繰り返す場合、またはエラーで終了した場合に通知を送信します。"
+          },
+          "enableStacks": {
+            "label": "スタック管理",
+            "description": "このホストで Compose スタックを管理します。管理者による許可も必要です。"
+          },
+          "stacksRoot": {
+            "label": "スタックフォルダ",
+            "description": "各スタックが Compose ファイルを含む独自のフォルダを持つ、ホスト上のフォルダです。"
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "スタック管理",
+            "description": "ホストが Compose スタック管理を使用できるようにします。これをオフにすると、すべてのユーザーから非表示になり、使用できなくなります。"
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "リモートサーバーが必要です。この接続タイプを使用するには、設定でリモートサーバーを接続してください。"
+      },
+      "hosts": {
+        "docsLink": "ドキュメントを表示",
+        "hostNotFound": "ホストが見つかりません",
+        "loadingHost": "ホストを読み込んでいます..."
+      },
+      "common": {
+        "remove": "削除",
+        "cancel": "キャンセル",
+        "save": "保存"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "SSH を介してホスト上の Docker および Podman コンテナを管理し、ログ、統計情報、コンソールを提供します。"
+      },
+      "tile": {
+        "title": "コンテナ",
+        "empty": "このホストでは Docker に接続できません。",
+        "running": "実行中",
+        "stopped": "停止中",
+        "unhealthy": "異常"
+      },
+      "card": {
+        "title": "Docker ホスト",
+        "loading": "読み込み中...",
+        "refresh": "再確認",
+        "empty": "Docker が有効になっているホストがありません。",
+        "summary": "{{total}} 個中 {{running}} 個のコンテナが実行中",
+        "counts": "{{running}} 実行中 | {{stopped}} 停止",
+        "unhealthy_other": "{{count}} 個が異常"
+      },
+      "operations": {
+        "list": {
+          "title": "コンテナ一覧"
+        },
+        "summary": {
+          "title": "コンテナの概要"
+        },
+        "start": {
+          "title": "コンテナの起動"
+        },
+        "stop": {
+          "title": "コンテナの停止"
+        },
+        "restart": {
+          "title": "コンテナの再起動"
+        },
+        "pause": {
+          "title": "コンテナの一時停止"
+        },
+        "unpause": {
+          "title": "コンテナの再開"
+        },
+        "remove": {
+          "title": "コンテナの削除",
+          "force": "実行中のコンテナを強制的に削除"
+        },
+        "container": {
+          "title": "コンテナ",
+          "image": "イメージ",
+          "status": "ステータス",
+          "ports": "ポート"
+        },
+        "unhealthy": {
+          "title": "異常なコンテナ"
+        },
+        "pullImage": {
+          "title": "イメージを取得"
+        },
+        "image": {
+          "ref": "イメージ"
+        },
+        "removeImage": {
+          "title": "イメージを削除"
+        },
+        "pruneImages": {
+          "title": "未使用のイメージを削除",
+          "all": "コンテナが使用していないタグ付きイメージも削除する"
+        },
+        "createVolume": {
+          "title": "ボリュームを作成",
+          "name": "ボリューム名"
+        },
+        "removeVolume": {
+          "title": "ボリュームを削除",
+          "name": "ボリューム名"
+        },
+        "pruneVolumes": {
+          "title": "未使用のボリュームを削除"
+        },
+        "createNetwork": {
+          "title": "ネットワークを作成",
+          "name": "ネットワーク名",
+          "driver": "ドライバー",
+          "subnet": "サブネット",
+          "drivers": {
+            "bridge": "ブリッジ",
+            "overlay": "オーバーレイ",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "ネットワークの削除",
+          "name": "ネットワーク名"
+        },
+        "pruneNetworks": {
+          "title": "未使用のネットワークを削除"
+        }
+      },
+      "tree": {
+        "containers": "コンテナ"
+      }
     }
   }
 }

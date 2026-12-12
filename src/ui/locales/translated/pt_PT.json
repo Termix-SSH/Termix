@@ -4417,6 +4417,464 @@
         "loading": "A carregar...",
         "empty": "Nenhuma sessão remota aberta"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "O Docker não está ativado para este host",
+        "validating": "A validar o Docker...",
+        "connecting": "A ligar...",
+        "error": "Erro",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Falha ao ligar ao Docker",
+        "containerStarted": "Contentor {{name}} iniciado",
+        "failedToStartContainer": "Falha ao iniciar o contentor {{name}}: {{error}}",
+        "containerStopped": "Contentor {{name}} parado",
+        "failedToStopContainer": "Falha ao parar o contentor {{name}}: {{error}}",
+        "containerRestarted": "Contentor {{name}} reiniciado",
+        "failedToRestartContainer": "Falha ao reiniciar o contentor {{name}}: {{error}}",
+        "containerPaused": "Contentor {{name}} em pausa",
+        "containerUnpaused": "Pausa do contentor {{name}} removida",
+        "failedToTogglePauseContainer": "Falha ao alternar o estado de pausa do contentor {{name}}: {{error}}",
+        "containerRemoved": "Contentor {{name}} removido",
+        "failedToRemoveContainer": "Falha ao remover o contentor {{name}}: {{error}}",
+        "image": "Imagem",
+        "ports": "Portas",
+        "noPorts": "Sem portas",
+        "start": "Iniciar",
+        "stop": "Parar",
+        "pause": "Pausar",
+        "resume": "Retomar",
+        "restart": "Reiniciar",
+        "remove": "Remover",
+        "status": "Estado",
+        "actions": "Ações",
+        "confirmRemoveContainer": "Tem a certeza de que deseja remover o contentor '{{name}}'? Esta ação não pode ser desfeita.",
+        "runningContainerWarning": "Aviso: Este contentor está atualmente em execução. A sua remoção irá primeiro parar o contentor.",
+        "loadingContainers": "A carregar contentores...",
+        "manager": "Gestor do Docker",
+        "autoRefresh": "Atualização automática",
+        "timestamps": "Carimbos de data e hora",
+        "lines": "linhas",
+        "filterLogs": "Filtrar registos...",
+        "refresh": "Atualizar",
+        "download": "Transferir",
+        "clear": "Limpar",
+        "logsDownloaded": "Registos transferidos com sucesso",
+        "copyLogs": "Copiar registos",
+        "logsCopied_one": "{{count}} linha copiada",
+        "logsCopied_many": "{{count}} linhas copiadas",
+        "logsCopied_other": "{{count}} linhas copiadas",
+        "failedToCopyLogs": "Falha ao copiar registos",
+        "last50": "Últimas 50",
+        "last100": "Últimas 100",
+        "last500": "Últimas 500",
+        "last1000": "Últimas 1000",
+        "allLogs": "Todos os registos",
+        "noLogsMatching": "Nenhum registo corresponde a \"{{query}}\"",
+        "noLogsAvailable": "Nenhum registo disponível",
+        "noContainersFound": "Nenhum contentor encontrado",
+        "noContainersFoundHint": "Não há contentores Docker disponíveis neste host",
+        "searchPlaceholder": "Pesquisar contentores...",
+        "allStatuses": "Todos os estados",
+        "stateRunning": "Em execução",
+        "statePaused": "Em pausa",
+        "stateExited": "Terminado",
+        "stateRestarting": "A reiniciar",
+        "noContainersMatchFilters": "Nenhum contentor corresponde aos seus filtros",
+        "noContainersMatchFiltersHint": "Tente ajustar a sua pesquisa ou critérios de filtro",
+        "failedToFetchStats": "Falha ao obter estatísticas do contentor",
+        "containerNotRunning": "Contentor não está em execução",
+        "startContainerToViewStats": "Inicie o contentor para ver as estatísticas",
+        "loadingStats": "A carregar estatísticas...",
+        "errorLoadingStats": "Erro ao carregar estatísticas",
+        "noStatsAvailable": "Nenhuma estatística disponível",
+        "cpuUsage": "Utilização da CPU",
+        "current": "Atual",
+        "memoryUsage": "Utilização da Memória",
+        "networkIo": "E/S de Rede",
+        "input": "Entrada",
+        "output": "Saída",
+        "blockIo": "E/S de Bloco",
+        "read": "Leitura",
+        "write": "Escrita",
+        "pids": "PIDs",
+        "containerInformation": "Informação do Contentor",
+        "name": "Nome",
+        "id": "ID",
+        "state": "Estado",
+        "containerMustBeRunning": "O contentor tem de estar em execução para aceder ao console",
+        "verificationCodePrompt": "Introduza o código de verificação",
+        "totpVerificationFailed": "A verificação TOTP falhou. Tente novamente.",
+        "incorrectPassphrase": "Frase-passe incorreta. Tente novamente.",
+        "browserSignInFailed": "A iniciação de sessão falhou. Tente novamente.",
+        "connectedTo": "Ligado a {{containerName}}",
+        "disconnected": "Desligado",
+        "consoleError": "Erro no console",
+        "errorMessage": "Erro: {{message}}",
+        "failedToConnect": "Falha ao ligar ao contentor",
+        "console": "Console",
+        "selectShell": "Selecionar shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Ligar",
+        "disconnect": "Desligar",
+        "notConnected": "Não ligado",
+        "copyConsole": "Copiar saída do console",
+        "consoleCopied": "Saída do console copiada",
+        "clickToConnect": "Clique em Ligar para iniciar uma sessão de shell",
+        "connectingTo": "A ligar a {{containerName}}...",
+        "containerNotFound": "Contentor não encontrado",
+        "backToList": "Voltar à Lista",
+        "logs": "Registos",
+        "stats": "Estatísticas",
+        "consoleTab": "Console",
+        "startContainerToAccess": "Inicie o contentor para aceder ao console",
+        "noHostSelected": "Nenhum host selecionado",
+        "failedToFetchLogs": "Falha ao obter registos: {{error}}",
+        "failedToDownloadLogs": "Falha ao transferir registos: {{error}}",
+        "notEnabledHint": "Ative o Docker nas definições deste host para gerir os seus contentores.",
+        "shellChanged": "O shell \"{{requested}}\" não está disponível. A usar \"{{shell}}\" em vez disso.",
+        "failedToConnectWithError": "Falha ao ligar: {{error}}",
+        "errorCode": "Código de erro: {{code}}",
+        "stacks": {
+          "title": "Stacks",
+          "current": "Contentores",
+          "manage": "Stacks",
+          "new": "Nova stack",
+          "create": "Criar stack",
+          "search": "Pesquisar stacks...",
+          "loading": "A carregar stacks...",
+          "empty": "Ainda não há stacks. As stacks ficam em {{root}} neste host, uma pasta para cada.",
+          "noMatches": "Nenhuma stack corresponde.",
+          "external": "Fora da pasta de stacks",
+          "servicesRunning": "{{running}} de {{total}} em execução",
+          "listFailed": "Não foi possível carregar as stacks",
+          "loadFailed": "Não foi possível carregar a stack",
+          "notFound": "Esta stack já não existe.",
+          "state": {
+            "running": "Em execução",
+            "partial": "Parcial",
+            "stopped": "Parado",
+            "paused": "Em pausa",
+            "not-deployed": "Não implementado"
+          },
+          "name": "Nome",
+          "nameHint": "Criado em {{root}}. Use letras minúsculas, números, - e _.",
+          "nameInvalid": "Use apenas letras minúsculas, números, - e _.",
+          "envOptional": "Ficheiro de ambiente (opcional)",
+          "created": "Stack {{name}} criada",
+          "createFailed": "Não foi possível criar a stack",
+          "overview": "Visão geral",
+          "compose": "Compose",
+          "env": "Ambiente",
+          "deploy": "Implementar",
+          "redeploy": "Obter e implementar",
+          "pull": "Obter",
+          "down": "Parar",
+          "destroy": "Destruir",
+          "deleteFiles": "Eliminar ficheiros",
+          "keepFiles": "Manter ficheiros",
+          "confirm": {
+            "down": "Parar e remover os contentores de {{name}}? Os volumes são mantidos.",
+            "destroy": "Destruir {{name}}? Isto remove os seus contentores, redes e volumes.",
+            "deleteFiles": "Eliminar também a pasta da stack de {{name}} do host?"
+          },
+          "done": {
+            "deploy": "{{name}} implementado",
+            "redeploy": "{{name}} atualizado",
+            "pull": "Imagens obtidas para {{name}}",
+            "start": "Iniciado",
+            "stop": "Parado",
+            "restart": "Reiniciado",
+            "pause": "Em pausa",
+            "unpause": "Retomado",
+            "down": "{{name}} parado",
+            "destroy": "{{name}} destruído"
+          },
+          "actionFailed": "A ação falhou",
+          "saved": "Guardado",
+          "saveFailed": "Não foi possível guardar",
+          "saveDeploy": "Guardar e implementar",
+          "validate": "Verificar",
+          "validateFailed": "Não foi possível verificar o ficheiro",
+          "valid": "O ficheiro compose é válido.",
+          "invalid": "O ficheiro compose não é válido.",
+          "unsaved": "Alterações não guardadas",
+          "noServices": "Esta stack não tem serviços.",
+          "notCreated": "Não criado",
+          "noRunning": "Nenhum serviço está em execução.",
+          "service": "Serviço",
+          "allServices": "Todos os serviços",
+          "follow": "Seguir",
+          "noLogs": "Ainda não há registos.",
+          "logsFailed": "Não foi possível carregar os registos",
+          "envTable": "Tabela",
+          "envRaw": "Cru",
+          "addVariable": "Adicionar variável",
+          "noVariables": "Ainda não há variáveis.",
+          "variableName": "NOME",
+          "variableValue": "valor",
+          "reveal": "Mostrar ou ocultar valor",
+          "events": "Eventos",
+          "eventsHint": "Ações que executas e alterações nos serviços enquanto esta stack está aberta.",
+          "noEvents": "Ainda nada. As ações e alterações nos serviços aparecem aqui.",
+          "clearEvents": "Limpar",
+          "showOutput": "Mostrar saída",
+          "eventState": "{{service}}: de {{from}} para {{to}}",
+          "eventRemoved": "{{service}} foi removido",
+          "eventFailed": "Falhou: {{action}}",
+          "event": {
+            "deploy": "{{service}} implementado",
+            "redeploy": "{{service}} atualizado e implementado",
+            "pull": "Imagens de {{service}} atualizadas",
+            "start": "{{service}} iniciado",
+            "stop": "{{service}} parado",
+            "restart": "{{service}} reiniciado",
+            "pause": "{{service}} em pausa",
+            "unpause": "{{service}} retomado",
+            "down": "{{name}} desativado",
+            "destroy": "{{name}} destruído"
+          }
+        },
+        "updates": {
+          "badge": "Atualização",
+          "update": "Atualizar contentor",
+          "check": "Verificar atualizações",
+          "available": "{{count}} atualizações disponíveis. Verificar novamente",
+          "found": "{{count}} imagens têm atualizações",
+          "none": "Todas as imagens estão atualizadas",
+          "checkFailed": "Não foi possível verificar atualizações",
+          "updated": "{{name}} atualizado",
+          "pulled": "Imagem atualizada para {{name}}. Recria o contentor para a utilizar.",
+          "failed": "Não foi possível atualizar {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Pesquisar...",
+          "loading": "A carregar...",
+          "listFailed": "Não foi possível carregar a lista",
+          "actionFailed": "A ação falhou",
+          "inspectFailed": "Não foi possível carregar os detalhes",
+          "noMatches": "Nenhum resultado",
+          "untagged": "Sem etiqueta",
+          "repository": "Repositório",
+          "tag": "Etiqueta",
+          "id": "ID",
+          "size": "Tamanho",
+          "created": "Criado",
+          "driver": "Driver",
+          "mountpoint": "Ponto de montagem",
+          "usage": "Utilização",
+          "inUse": "Em uso",
+          "unused": "Não utilizado",
+          "all": "Todos",
+          "inspect": "Detalhes",
+          "prune": "Remover não utilizados",
+          "image": {
+            "title": "Imagens",
+            "count": "{{count}} imagens",
+            "add": "Obter imagem",
+            "save": "Obter",
+            "ref": "Imagem",
+            "refHint": "Como nginx:latest ou ghcr.io/owner/app:1.2. Obter uma imagem grande pode demorar um pouco.",
+            "empty": "Nenhuma imagem neste host",
+            "confirmRemove": "Remover a imagem {{name}}?",
+            "confirmPrune": "Remover todas as imagens que nenhum contentor utiliza? Isto pode libertar bastante espaço, e as imagens terão de ser obtidas novamente mais tarde."
+          },
+          "volume": {
+            "title": "Volumes",
+            "count": "{{count}} volumes",
+            "add": "Novo volume",
+            "save": "Criar",
+            "empty": "Nenhum volume neste host",
+            "confirmRemove": "Remover o volume {{name}}? Os seus dados serão eliminados.",
+            "confirmPrune": "Remover todos os volumes que nenhum contentor utiliza? Os seus dados serão eliminados."
+          },
+          "network": {
+            "title": "Redes",
+            "count": "{{count}} redes",
+            "add": "Nova rede",
+            "save": "Criar",
+            "subnet": "Sub-rede (opcional)",
+            "empty": "Nenhuma rede neste host",
+            "confirmRemove": "Remover a rede {{name}}?",
+            "confirmPrune": "Remover todas as redes que nenhum contentor utiliza?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Falha ao ler da área de transferência. Certifique-se de que as permissões da área de transferência estão concedidas.",
+        "clipboardWriteFailed": "Falha ao copiar para a área de transferência. Certifique-se de que a página é servida via HTTPS ou localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Usar Docker",
+          "description": "Abrir o gestor do Docker e os consoles dos contentores em hosts com Docker ativado."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Ativar Docker",
+            "description": "Gerir contentores neste servidor."
+          },
+          "containerRuntime": {
+            "label": "Runtime de Contentores",
+            "description": "Escolha a CLI utilizada para a gestão de contentores neste servidor",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Caminho do CLI",
+            "description": "Caminho completo para o programa docker ou podman, para hosts onde não está no PATH, como /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker no QNAP. Deixe vazio para usar o runtime acima."
+          },
+          "dockerSudo": {
+            "label": "Executar Docker",
+            "description": "Como os comandos do Docker são executados neste host. Sudo com palavra-passe usa a Palavra-passe Sudo guardada para este host.",
+            "none": "Diretamente",
+            "password": "Com sudo e a Palavra-passe Sudo guardada",
+            "passwordless": "Com sudo sem palavra-passe"
+          },
+          "alertProblems": {
+            "label": "Avisar sobre problemas nos contentores",
+            "description": "Enviar um aviso quando um contentor ficar instável, reiniciar repetidamente ou terminar com erro."
+          },
+          "enableStacks": {
+            "label": "Gestão de stacks",
+            "description": "Gerir stacks do compose neste host. Um administrador também tem de o permitir."
+          },
+          "stacksRoot": {
+            "label": "Pasta de stacks",
+            "description": "A pasta no host onde cada stack tem a sua própria pasta com um ficheiro compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Gestão de stacks",
+            "description": "Permitir que os hosts utilizem a gestão de stacks do compose. Enquanto isto estiver desativado, fica oculto e bloqueado para todos."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Servidor remoto necessário. Ligue um servidor remoto nas Definições para utilizar este tipo de ligação."
+      },
+      "hosts": {
+        "docsLink": "Ver documentação",
+        "hostNotFound": "Servidor não encontrado",
+        "loadingHost": "A carregar servidor..."
+      },
+      "common": {
+        "remove": "Remover",
+        "cancel": "Cancelar",
+        "save": "Guardar"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Gere contentores Docker e Podman nos seus hosts via SSH, com registos, estatísticas e consola."
+      },
+      "tile": {
+        "title": "Contentores",
+        "empty": "O Docker não está acessível neste host.",
+        "running": "Em execução",
+        "stopped": "Parado",
+        "unhealthy": "Instável"
+      },
+      "card": {
+        "title": "Hospedeiros Docker",
+        "loading": "A carregar...",
+        "refresh": "Verificar novamente",
+        "empty": "Nenhum hospedeiro tem o Docker ativado.",
+        "summary": "{{running}} de {{total}} contentores em execução",
+        "counts": "{{running}} em execução | {{stopped}} parados",
+        "unhealthy_one": "{{count}} não saudável",
+        "unhealthy_many": "{{count}} não saudáveis",
+        "unhealthy_other": "{{count}} não saudáveis"
+      },
+      "operations": {
+        "list": {
+          "title": "Listar contentores"
+        },
+        "summary": {
+          "title": "Resumo do contentor"
+        },
+        "start": {
+          "title": "Iniciar contentor"
+        },
+        "stop": {
+          "title": "Parar contentor"
+        },
+        "restart": {
+          "title": "Reiniciar contentor"
+        },
+        "pause": {
+          "title": "Pausar contentor"
+        },
+        "unpause": {
+          "title": "Retomar contentor"
+        },
+        "remove": {
+          "title": "Remover contentor",
+          "force": "Forçar a remoção de um contentor em execução"
+        },
+        "container": {
+          "title": "Contentores",
+          "image": "Imagem",
+          "status": "Estado",
+          "ports": "Portas"
+        },
+        "unhealthy": {
+          "title": "Contentores instáveis"
+        },
+        "pullImage": {
+          "title": "Obter imagem"
+        },
+        "image": {
+          "ref": "Imagem"
+        },
+        "removeImage": {
+          "title": "Remover imagem"
+        },
+        "pruneImages": {
+          "title": "Remover imagens não utilizadas",
+          "all": "Remover também as imagens com etiqueta que nenhum contentor utiliza"
+        },
+        "createVolume": {
+          "title": "Criar volume",
+          "name": "Nome do volume"
+        },
+        "removeVolume": {
+          "title": "Remover volume",
+          "name": "Nome do volume"
+        },
+        "pruneVolumes": {
+          "title": "Remover volumes não utilizados"
+        },
+        "createNetwork": {
+          "title": "Criar rede",
+          "name": "Nome da rede",
+          "driver": "Driver",
+          "subnet": "Sub-rede",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Remover rede",
+          "name": "Nome da rede"
+        },
+        "pruneNetworks": {
+          "title": "Remover redes não utilizadas"
+        }
+      },
+      "tree": {
+        "containers": "Contentores"
+      }
     }
   }
 }

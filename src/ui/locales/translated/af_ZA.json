@@ -4312,6 +4312,462 @@
         "loading": "Laai tans...",
         "empty": "Geen oop afgeleë sessies nie"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker is nie vir hierdie gasheer geaktiveer nie",
+        "validating": "Docker word geverifieer...",
+        "connecting": "Koppel tans...",
+        "error": "Fout",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Kon nie aan Docker koppel nie",
+        "containerStarted": "Behuising {{name}} begin",
+        "failedToStartContainer": "Kon nie behuising {{name}} begin nie: {{error}}",
+        "containerStopped": "Behuising {{name}} gestop",
+        "failedToStopContainer": "Kon nie behuising {{name}} stop nie: {{error}}",
+        "containerRestarted": "Behuising {{name}} herbegin",
+        "failedToRestartContainer": "Kon nie behuising {{name}} herbegin nie: {{error}}",
+        "containerPaused": "Behuising {{name}} gepouseer",
+        "containerUnpaused": "Behuising {{name}} hervat",
+        "failedToTogglePauseContainer": "Kon nie die pouseerstatus vir behuising {{name}} omskakel nie: {{error}}",
+        "containerRemoved": "Behuising {{name}} verwyder",
+        "failedToRemoveContainer": "Kon nie behuising {{name}} verwyder nie: {{error}}",
+        "image": "Beeld",
+        "ports": "Hawe",
+        "noPorts": "Geen hawe nie",
+        "start": "Begin",
+        "stop": "Stop",
+        "pause": "Pouseer",
+        "resume": "Hervat",
+        "restart": "Herbegin",
+        "remove": "Verwyder",
+        "status": "Status",
+        "actions": "Aksies",
+        "confirmRemoveContainer": "Is u seker dat u die behuising '{{name}}' wil verwyder? Hierdie aksie kan nie ongedaan gemaak word nie.",
+        "runningContainerWarning": "Waarskuwing: Hierdie behuising loop tans. As u dit verwyder, sal die behuising eers gestop word.",
+        "loadingContainers": "Laai tans behuisinge...",
+        "manager": "Docker-bestuurder",
+        "autoRefresh": "Outo-verfris",
+        "timestamps": "Tydstempels",
+        "lines": "reëls",
+        "filterLogs": "Filter logboeke...",
+        "refresh": "Verfris",
+        "download": "Laai af",
+        "clear": "Vee uit",
+        "logsDownloaded": "Logboeke suksesvol afgelaai",
+        "copyLogs": "Kopieer logboeke",
+        "logsCopied_one": "{{count}} reël gekopieer",
+        "logsCopied_other": "{{count}} reëls gekopieer",
+        "failedToCopyLogs": "Kon nie logboeke kopieer nie",
+        "last50": "Laaste 50",
+        "last100": "Laaste 100",
+        "last500": "Laaste 500",
+        "last1000": "Laaste 1000",
+        "allLogs": "Alle logboeke",
+        "noLogsMatching": "Geen logboeke wat ooreenstem met \"{{query}}\" nie",
+        "noLogsAvailable": "Geen logboeke beskikbaar nie",
+        "noContainersFound": "Geen behuisinge gevind nie",
+        "noContainersFoundHint": "Geen Docker-behuisinge is op hierdie gasheer beskikbaar nie",
+        "searchPlaceholder": "Soek behuisinge...",
+        "allStatuses": "Alle statuses",
+        "stateRunning": "Loop",
+        "statePaused": "Gepouseer",
+        "stateExited": "Afgesluit",
+        "stateRestarting": "Herbegin",
+        "noContainersMatchFilters": "Geen behuisinge stem ooreen met u filters nie",
+        "noContainersMatchFiltersHint": "Probeer om u soek- of filterkriteria aan te pas",
+        "failedToFetchStats": "Kon nie houerstatistieke ophaal nie",
+        "containerNotRunning": "Houer loop nie",
+        "startContainerToViewStats": "Begin die houer om statistieke te sien",
+        "loadingStats": "Laai statistieke...",
+        "errorLoadingStats": "Fout met laai van statistieke",
+        "noStatsAvailable": "Geen statistieke beskikbaar nie",
+        "cpuUsage": "CPU-gebruik",
+        "current": "Huidig",
+        "memoryUsage": "Geheuegebruik",
+        "networkIo": "Netwerk-I/O",
+        "input": "Invoer",
+        "output": "Uitvoer",
+        "blockIo": "Blok-I/O",
+        "read": "Lees",
+        "write": "Skryf",
+        "pids": "PIDs",
+        "containerInformation": "Houer-inligting",
+        "name": "Naam",
+        "id": "ID",
+        "state": "Toestand",
+        "containerMustBeRunning": "Houer moet loop om tot konsol toegang te kry",
+        "verificationCodePrompt": "Voer verifikasiekode in",
+        "totpVerificationFailed": "TOTP-verifikasie het misluk. Probeer asseblief weer.",
+        "incorrectPassphrase": "Onkorrekte wagwoordfrase. Probeer asseblief weer.",
+        "browserSignInFailed": "Aanmelding het misluk. Probeer asseblief weer.",
+        "connectedTo": "Verbind met {{containerName}}",
+        "disconnected": "Ontkoppel",
+        "consoleError": "Konsolfout",
+        "errorMessage": "Fout: {{message}}",
+        "failedToConnect": "Kon nie met houer verbind nie",
+        "console": "Konsol",
+        "selectShell": "Kies skul",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Verbind",
+        "disconnect": "Ontkoppel",
+        "notConnected": "Nie verbind nie",
+        "copyConsole": "Kopieer konsoluitvoer",
+        "consoleCopied": "Konsoluitvoer gekopieer",
+        "clickToConnect": "Klik op Verbind om 'n skulsessie te begin",
+        "connectingTo": "Verbind met {{containerName}}...",
+        "containerNotFound": "Houer nie gevind nie",
+        "backToList": "Terug na lys",
+        "logs": "Logboeke",
+        "stats": "Statistieke",
+        "consoleTab": "Konsol",
+        "startContainerToAccess": "Begin die houer om tot die konsol toegang te kry",
+        "noHostSelected": "Geen gasheer gekies nie",
+        "failedToFetchLogs": "Kon nie logboeke ophaal nie: {{error}}",
+        "failedToDownloadLogs": "Kon nie logboeke aflaai nie: {{error}}",
+        "notEnabledHint": "Skakel Docker in hierdie gasheer se instellings in om sy houers te bestuur.",
+        "shellChanged": "Skul \"{{requested}}\" is nie beskikbaar nie. Gebruik \"{{shell}}\" in plaas daarvan.",
+        "failedToConnectWithError": "Kon nie verbind nie: {{error}}",
+        "errorCode": "Foutkode: {{code}}",
+        "stacks": {
+          "title": "Stapel",
+          "current": "Behouders",
+          "manage": "Stapel",
+          "new": "Nuwe stapel",
+          "create": "Skep stapel",
+          "search": "Soek stapels...",
+          "loading": "Laai stapels...",
+          "empty": "Nog geen stapels nie. Stapels woon in {{root}} op hierdie gasheer, een gids elk.",
+          "noMatches": "Geen stapels pas by nie.",
+          "external": "Buite die stapelgids",
+          "servicesRunning": "{{running}} van {{total}} loop",
+          "listFailed": "Kon nie stapels laai nie",
+          "loadFailed": "Kon nie die stapel laai nie",
+          "notFound": "Hierdie stapel bestaan nie meer nie.",
+          "state": {
+            "running": "Loop",
+            "partial": "Gedeeltelik",
+            "stopped": "Gestop",
+            "paused": "Gepouseer",
+            "not-deployed": "Nie geïmplementeer nie"
+          },
+          "name": "Naam",
+          "nameHint": "Geskep in {{root}}. Gebruik kleinletters, syfers, - en _.",
+          "nameInvalid": "Gebruik slegs kleinletters, syfers, - en _.",
+          "envOptional": "Omgewingslêer (opsioneel)",
+          "created": "Stapel {{name}} geskep",
+          "createFailed": "Kon nie die stapel skep nie",
+          "overview": "Oorsig",
+          "compose": "Samestel",
+          "env": "Omgeving",
+          "deploy": "Implementeer",
+          "redeploy": "Trek en implementeer",
+          "pull": "Trek",
+          "down": "Neerhaal",
+          "destroy": "Verwoes",
+          "deleteFiles": "Vee lêers uit",
+          "keepFiles": "Behou lêers",
+          "confirm": {
+            "down": "Stop en verwyder die behouders van {{name}}? Volumes word behou.",
+            "destroy": "Verwoes {{name}}? Dit verwyder sy behouders, netwerke en volumes.",
+            "deleteFiles": "Vee ook die stapelgids van {{name}} van die gasheer af?"
+          },
+          "done": {
+            "deploy": "{{name}} geïmplementeer",
+            "redeploy": "{{name}} opgedateer",
+            "pull": "Beelde getrek vir {{name}}",
+            "start": "Begin",
+            "stop": "Gestop",
+            "restart": "Herbegin",
+            "pause": "Gepouseer",
+            "unpause": "Hervat",
+            "down": "{{name}} neergehaal",
+            "destroy": "{{name}} verwoes"
+          },
+          "actionFailed": "Die aksie het misluk",
+          "saved": "Stoor",
+          "saveFailed": "Kon nie stoor nie",
+          "saveDeploy": "Stoor en implementeer",
+          "validate": "Kontroleer",
+          "validateFailed": "Kon nie die lêer kontroleer nie",
+          "valid": "Die samestellingslêer is geldig.",
+          "invalid": "Die samestellingslêer is nie geldig nie.",
+          "unsaved": "Onbewaarde veranderinge",
+          "noServices": "Hierdie stapel het geen dienste nie.",
+          "notCreated": "Nie geskep nie",
+          "noRunning": "Geen diens loop nie.",
+          "service": "Diens",
+          "allServices": "Al die dienste",
+          "follow": "Volg",
+          "noLogs": "Nog geen logboeke nie.",
+          "logsFailed": "Kon nie logboeke laai nie",
+          "envTable": "Tabel",
+          "envRaw": "Rou",
+          "addVariable": "Voeg veranderlike by",
+          "noVariables": "Nog geen veranderlikes nie.",
+          "variableName": "NAAM",
+          "variableValue": "waarde",
+          "reveal": "Wys of verberg waarde",
+          "events": "Gebeurtenisse",
+          "eventsHint": "Aksies wat jy uitvoer en veranderinge aan dienste terwyl hierdie stapel oop is.",
+          "noEvents": "Nog niks nie. Aksies en diensveranderinge verskyn hier.",
+          "clearEvents": "Vee uit",
+          "showOutput": "Wys uitvoer",
+          "eventState": "{{service}}: {{from}} na {{to}}",
+          "eventRemoved": "{{service}} is verwyder",
+          "eventFailed": "Misluk: {{action}}",
+          "event": {
+            "deploy": "{{service}} is geïmplementeer",
+            "redeploy": "{{service}} is getrek en geïmplementeer",
+            "pull": "Beelde vir {{service}} is getrek",
+            "start": "{{service}} is begin",
+            "stop": "{{service}} is gestop",
+            "restart": "{{service}} is herbegin",
+            "pause": "{{service}} is gepouseer",
+            "unpause": "{{service}} is hervat",
+            "down": "{{name}} is afgeskakel",
+            "destroy": "{{name}} is vernietig"
+          }
+        },
+        "updates": {
+          "badge": "Opdateer",
+          "update": "Opdateer houer",
+          "check": "Kyk vir opdaterings",
+          "available": "{{count}} opdaterings beskikbaar. Kontroleer weer",
+          "found": "{{count}} beelde het opdaterings",
+          "none": "Al die beelde is op datum",
+          "checkFailed": "Kon nie kyk vir opdaterings nie",
+          "updated": "{{name}} is opgedateer",
+          "pulled": "Beeld is getrek vir {{name}}. Skep die houer nuut om dit te gebruik.",
+          "failed": "Kon nie {{name}} opdateer nie: {{error}}"
+        },
+        "resources": {
+          "search": "Soek...",
+          "loading": "Laai tans...",
+          "listFailed": "Kon nie die lys laai nie",
+          "actionFailed": "Die aksie het misluk",
+          "inspectFailed": "Kon nie die besonderhede laai nie",
+          "noMatches": "Niks pas by nie",
+          "untagged": "Ongeteken",
+          "repository": "Repository",
+          "tag": "Teken",
+          "id": "ID",
+          "size": "Grootte",
+          "created": "Geskep",
+          "driver": "Drywer",
+          "mountpoint": "Aanhegspunt",
+          "usage": "Gebruik",
+          "inUse": "In gebruik",
+          "unused": "Ongebruik",
+          "all": "Almal",
+          "inspect": "Besonderhede",
+          "prune": "Verwyder ongebruik",
+          "image": {
+            "title": "Beelde",
+            "count": "{{count}} beelde",
+            "add": "Trek beeld",
+            "save": "Trek",
+            "ref": "Beeld",
+            "refHint": "Soos nginx:latest of ghcr.io/owner/app:1.2. Om 'n groot beeld te trek, kan dit 'n rukkie neem.",
+            "empty": "Geen beelde op hierdie gasheer nie",
+            "confirmRemove": "Verwyder beeld {{name}}?",
+            "confirmPrune": "Verwyder elke beeld wat geen houer gebruik nie? Dit kan baie spasie vrymaak, en die beelde moet later weer getrek word."
+          },
+          "volume": {
+            "title": "Volums",
+            "count": "{{count}} volumes",
+            "add": "Nuwe volume",
+            "save": "Skep",
+            "empty": "Geen volums op hierdie gasheer nie",
+            "confirmRemove": "Verwyder volume {{name}}? Sy data word verwyder.",
+            "confirmPrune": "Verwyder elke volume wat geen houer gebruik nie? Hul data word verwyder."
+          },
+          "network": {
+            "title": "Netwerke",
+            "count": "{{count}} netwerke",
+            "add": "Nuwe netwerk",
+            "save": "Skep",
+            "subnet": "Subnet (opsioneel)",
+            "empty": "Geen netwerke op hierdie gasheer nie",
+            "confirmRemove": "Verwyder netwerk {{name}}?",
+            "confirmPrune": "Verwyder elke netwerk wat geen houer gebruik nie?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Kon nie van knipbord lees nie. Maak seker dat knipbordtoestemmings verleen is.",
+        "clipboardWriteFailed": "Kon nie na knipbord kopieer nie. Maak seker die bladsy word oor HTTPS of localhost bedien."
+      },
+      "permissions": {
+        "use": {
+          "title": "Gebruik Docker",
+          "description": "Open die Docker-bestuurder en houer-konsols op gasheer met Docker ingeskakel."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Skakel Docker in",
+            "description": "Bestuur hooie op hierdie gasheer."
+          },
+          "containerRuntime": {
+            "label": "Hooi-tyd",
+            "description": "Kies die CLI wat gebruik word vir hooi-bestuur op hierdie gasheer",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI-pad",
+            "description": "Volledige pad na die docker- of podman-program, vir gasheerbedieners waar dit nie op die PATH is nie, soos /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker op QNAP. Laat leeg om die runtime hierbo te gebruik."
+          },
+          "dockerSudo": {
+            "label": "Voer Docker uit",
+            "description": "Hoe Docker-opdragte op hierdie gasheerbediener uitgevoer word. Sudo met wagwoord gebruik die Sudo-wagwoord wat vir hierdie gasheerbediener gestoor is.",
+            "none": "Direk",
+            "password": "Met sudo en die gestoorde Sudo-wagwoord",
+            "passwordless": "Met wagwoordlose sudo"
+          },
+          "alertProblems": {
+            "label": "Waarskuif oor houerprobleme",
+            "description": "Stuur 'n waarskuwing wanneer 'n houer ongesond word, voortdurend herbegin of met 'n fout afsluit."
+          },
+          "enableStacks": {
+            "label": "Stapelbestuur",
+            "description": "Bestuur compose-stapels op hierdie gasheer. 'n Administrateur moet dit ook toelaat."
+          },
+          "stacksRoot": {
+            "label": "Stapels-map",
+            "description": "Die map op die gasheer waar elke stapel sy eie map met 'n compose-lêer het."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Stapelbestuur",
+            "description": "Laat gasheers gebruik maak van compose-stapelbestuur. Terwyl dit af is, is dit vir almal versteek en geblokkeer."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Afgeleë server vereis. Skakel 'n afgeleë server in Instellings aan om hierdie verbindingstipe te gebruik."
+      },
+      "hosts": {
+        "docsLink": "Bekyk dokumentasie",
+        "hostNotFound": "Gasheer nie gevind nie",
+        "loadingHost": "Laai gasheer..."
+      },
+      "common": {
+        "remove": "Verwyder",
+        "cancel": "Kanselleer",
+        "save": "Stoor"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Bestuur Docker- en Podman-houders op jou gasheërs oor SSH, met logboeke, statistieke en 'n konsol."
+      },
+      "tile": {
+        "title": "Houers",
+        "empty": "Docker is nie op hierdie gasheer bereikbaar nie.",
+        "running": "Besig om uit te voer",
+        "stopped": "Gestop",
+        "unhealthy": "Ongesond"
+      },
+      "card": {
+        "title": "Docker-gasheerders",
+        "loading": "Laai tans...",
+        "refresh": "Kontroleer weer",
+        "empty": "Geen gasheerders het Docker ingeskakel nie.",
+        "summary": "{{running}} van {{total}} houerloop",
+        "counts": "{{running}} loop | {{stopped}} gestop",
+        "unhealthy_one": "{{count}} ongesond",
+        "unhealthy_other": "{{count}} ongesond"
+      },
+      "operations": {
+        "list": {
+          "title": "Lys houers"
+        },
+        "summary": {
+          "title": "Houeropsomming"
+        },
+        "start": {
+          "title": "Begin houer"
+        },
+        "stop": {
+          "title": "Stop houer"
+        },
+        "restart": {
+          "title": "Herbegin houer"
+        },
+        "pause": {
+          "title": "Pouseer houer"
+        },
+        "unpause": {
+          "title": "Hervat houer"
+        },
+        "remove": {
+          "title": "Verwyder houer",
+          "force": "Verwyder dwingend 'n houer wat besig is om uit te voer"
+        },
+        "container": {
+          "title": "Houers",
+          "image": "Beeld",
+          "status": "Status",
+          "ports": "Hawens"
+        },
+        "unhealthy": {
+          "title": "Ongesonde houers"
+        },
+        "pullImage": {
+          "title": "Trek beeld"
+        },
+        "image": {
+          "ref": "Beeld"
+        },
+        "removeImage": {
+          "title": "Verwyder beeld"
+        },
+        "pruneImages": {
+          "title": "Verwyder ongebruikte beelde",
+          "all": "Verwyder ook getekende beelde wat geen houer gebruik nie"
+        },
+        "createVolume": {
+          "title": "Skep volume",
+          "name": "Volume naam"
+        },
+        "removeVolume": {
+          "title": "Verwyder volume",
+          "name": "Volume naam"
+        },
+        "pruneVolumes": {
+          "title": "Verwyder ongebruikte volums"
+        },
+        "createNetwork": {
+          "title": "Skep netwerk",
+          "name": "Netwerk naam",
+          "driver": "Drywer",
+          "subnet": "Subnet",
+          "drivers": {
+            "bridge": "Brug",
+            "overlay": "Oorlaai",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Verwyder netwerk",
+          "name": "Netwerknaam"
+        },
+        "pruneNetworks": {
+          "title": "Verwyder ongebruikte netwerke"
+        }
+      },
+      "tree": {
+        "containers": "Behuisinge"
+      }
     }
   }
 }

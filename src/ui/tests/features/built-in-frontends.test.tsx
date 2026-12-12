@@ -60,8 +60,9 @@ describe("built-in feature frontends", () => {
     expect(hasFeatureFrontend("totp")).toBe(true);
     expect(hasFeatureFrontend("webauthn")).toBe(true);
     expect(hasFeatureFrontend("host-status")).toBe(true);
-    expect(hasFeatureFrontend("docker")).toBe(false);
-    await expect(importFeatureFrontend("docker")).rejects.toThrow(
+    expect(hasFeatureFrontend("docker")).toBe(true);
+    expect(hasFeatureFrontend("example-tool")).toBe(false);
+    await expect(importFeatureFrontend("example-tool")).rejects.toThrow(
       /No built-in feature/,
     );
   });
@@ -104,7 +105,7 @@ describe("featureStrings", () => {
       unknown
     > | null;
     expect(german && typeof german.title).toBe("string");
-    expect(await featureStrings("docker", "en")).toBeNull();
+    expect(await featureStrings("example-tool", "en")).toBeNull();
     expect(await featureStrings("totp", "xx_XX")).toBeNull();
   });
 });

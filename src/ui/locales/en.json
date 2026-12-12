@@ -4307,6 +4307,462 @@
         "loading": "Loading...",
         "empty": "No open remote sessions"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker is not enabled for this host",
+        "validating": "Validating Docker...",
+        "connecting": "Connecting...",
+        "error": "Error",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Failed to connect to Docker",
+        "containerStarted": "Container {{name}} started",
+        "failedToStartContainer": "Failed to start container {{name}}: {{error}}",
+        "containerStopped": "Container {{name}} stopped",
+        "failedToStopContainer": "Failed to stop container {{name}}: {{error}}",
+        "containerRestarted": "Container {{name}} restarted",
+        "failedToRestartContainer": "Failed to restart container {{name}}: {{error}}",
+        "containerPaused": "Container {{name}} paused",
+        "containerUnpaused": "Container {{name}} unpaused",
+        "failedToTogglePauseContainer": "Failed to toggle pause state for container {{name}}: {{error}}",
+        "containerRemoved": "Container {{name}} removed",
+        "failedToRemoveContainer": "Failed to remove container {{name}}: {{error}}",
+        "image": "Image",
+        "ports": "Ports",
+        "noPorts": "No ports",
+        "start": "Start",
+        "stop": "Stop",
+        "pause": "Pause",
+        "resume": "Resume",
+        "restart": "Restart",
+        "remove": "Remove",
+        "status": "Status",
+        "actions": "Actions",
+        "confirmRemoveContainer": "Are you sure you want to remove the container '{{name}}'? This action cannot be undone.",
+        "runningContainerWarning": "Warning: This container is currently running. Removing it will stop the container first.",
+        "loadingContainers": "Loading containers...",
+        "manager": "Docker Manager",
+        "autoRefresh": "Auto Refresh",
+        "timestamps": "Timestamps",
+        "lines": "lines",
+        "filterLogs": "Filter logs...",
+        "refresh": "Refresh",
+        "download": "Download",
+        "clear": "Clear",
+        "logsDownloaded": "Logs downloaded successfully",
+        "copyLogs": "Copy logs",
+        "logsCopied_one": "Copied {{count}} line",
+        "logsCopied_other": "Copied {{count}} lines",
+        "failedToCopyLogs": "Failed to copy logs",
+        "last50": "Last 50",
+        "last100": "Last 100",
+        "last500": "Last 500",
+        "last1000": "Last 1000",
+        "allLogs": "All Logs",
+        "noLogsMatching": "No logs matching \"{{query}}\"",
+        "noLogsAvailable": "No logs available",
+        "noContainersFound": "No containers found",
+        "noContainersFoundHint": "No Docker containers are available on this host",
+        "searchPlaceholder": "Search containers...",
+        "allStatuses": "All Statuses",
+        "stateRunning": "Running",
+        "statePaused": "Paused",
+        "stateExited": "Exited",
+        "stateRestarting": "Restarting",
+        "noContainersMatchFilters": "No containers match your filters",
+        "noContainersMatchFiltersHint": "Try adjusting your search or filter criteria",
+        "failedToFetchStats": "Failed to fetch container statistics",
+        "containerNotRunning": "Container not running",
+        "startContainerToViewStats": "Start the container to view statistics",
+        "loadingStats": "Loading statistics...",
+        "errorLoadingStats": "Error loading statistics",
+        "noStatsAvailable": "No statistics available",
+        "cpuUsage": "CPU Usage",
+        "current": "Current",
+        "memoryUsage": "Memory Usage",
+        "networkIo": "Network I/O",
+        "input": "Input",
+        "output": "Output",
+        "blockIo": "Block I/O",
+        "read": "Read",
+        "write": "Write",
+        "pids": "PIDs",
+        "containerInformation": "Container Information",
+        "name": "Name",
+        "id": "ID",
+        "state": "State",
+        "containerMustBeRunning": "Container must be running to access console",
+        "verificationCodePrompt": "Enter verification code",
+        "totpVerificationFailed": "TOTP verification failed. Please try again.",
+        "incorrectPassphrase": "Incorrect passphrase. Please try again.",
+        "browserSignInFailed": "Sign-in failed. Please try again.",
+        "connectedTo": "Connected to {{containerName}}",
+        "disconnected": "Disconnected",
+        "consoleError": "Console error",
+        "errorMessage": "Error: {{message}}",
+        "failedToConnect": "Failed to connect to container",
+        "console": "Console",
+        "selectShell": "Select shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Connect",
+        "disconnect": "Disconnect",
+        "notConnected": "Not connected",
+        "copyConsole": "Copy console output",
+        "consoleCopied": "Console output copied",
+        "clickToConnect": "Click connect to start a shell session",
+        "connectingTo": "Connecting to {{containerName}}...",
+        "containerNotFound": "Container not found",
+        "backToList": "Back to List",
+        "logs": "Logs",
+        "stats": "Stats",
+        "consoleTab": "Console",
+        "startContainerToAccess": "Start the container to access the console",
+        "noHostSelected": "No host selected",
+        "failedToFetchLogs": "Failed to fetch logs: {{error}}",
+        "failedToDownloadLogs": "Failed to download logs: {{error}}",
+        "notEnabledHint": "Turn on Docker in this host's settings to manage its containers.",
+        "shellChanged": "Shell \"{{requested}}\" is not available. Using \"{{shell}}\" instead.",
+        "failedToConnectWithError": "Failed to connect: {{error}}",
+        "errorCode": "Error code: {{code}}",
+        "stacks": {
+          "title": "Stacks",
+          "current": "Containers",
+          "manage": "Stacks",
+          "new": "New stack",
+          "create": "Create stack",
+          "search": "Search stacks...",
+          "loading": "Loading stacks...",
+          "empty": "No stacks yet. Stacks live in {{root}} on this host, one folder each.",
+          "noMatches": "No stacks match.",
+          "external": "Outside the stacks folder",
+          "servicesRunning": "{{running}} of {{total}} running",
+          "listFailed": "Could not load stacks",
+          "loadFailed": "Could not load the stack",
+          "notFound": "This stack no longer exists.",
+          "state": {
+            "running": "Running",
+            "partial": "Partial",
+            "stopped": "Stopped",
+            "paused": "Paused",
+            "not-deployed": "Not deployed"
+          },
+          "name": "Name",
+          "nameHint": "Created in {{root}}. Use lowercase letters, numbers, - and _.",
+          "nameInvalid": "Use lowercase letters, numbers, - and _ only.",
+          "envOptional": "Environment file (optional)",
+          "created": "Stack {{name}} created",
+          "createFailed": "Could not create the stack",
+          "overview": "Overview",
+          "compose": "Compose",
+          "env": "Environment",
+          "deploy": "Deploy",
+          "redeploy": "Pull and deploy",
+          "pull": "Pull",
+          "down": "Take down",
+          "destroy": "Destroy",
+          "deleteFiles": "Delete files",
+          "keepFiles": "Keep files",
+          "confirm": {
+            "down": "Stop and remove the containers of {{name}}? Volumes are kept.",
+            "destroy": "Destroy {{name}}? This removes its containers, networks and volumes.",
+            "deleteFiles": "Also delete the stack folder of {{name}} from the host?"
+          },
+          "done": {
+            "deploy": "{{name}} deployed",
+            "redeploy": "{{name}} updated",
+            "pull": "Images pulled for {{name}}",
+            "start": "Started",
+            "stop": "Stopped",
+            "restart": "Restarted",
+            "pause": "Paused",
+            "unpause": "Resumed",
+            "down": "{{name}} taken down",
+            "destroy": "{{name}} destroyed"
+          },
+          "actionFailed": "The action failed",
+          "saved": "Saved",
+          "saveFailed": "Could not save",
+          "saveDeploy": "Save and deploy",
+          "validate": "Check",
+          "validateFailed": "Could not check the file",
+          "valid": "The compose file is valid.",
+          "invalid": "The compose file is not valid.",
+          "unsaved": "Unsaved changes",
+          "noServices": "This stack has no services.",
+          "notCreated": "Not created",
+          "noRunning": "No service is running.",
+          "service": "Service",
+          "allServices": "All services",
+          "follow": "Follow",
+          "noLogs": "No logs yet.",
+          "logsFailed": "Could not load logs",
+          "envTable": "Table",
+          "envRaw": "Raw",
+          "addVariable": "Add variable",
+          "noVariables": "No variables yet.",
+          "variableName": "NAME",
+          "variableValue": "value",
+          "reveal": "Show or hide value",
+          "events": "Events",
+          "eventsHint": "Actions you run and changes to services while this stack is open.",
+          "noEvents": "Nothing yet. Actions and service changes show up here.",
+          "clearEvents": "Clear",
+          "showOutput": "Show output",
+          "eventState": "{{service}}: {{from}} to {{to}}",
+          "eventRemoved": "{{service}} was removed",
+          "eventFailed": "Failed: {{action}}",
+          "event": {
+            "deploy": "Deployed {{service}}",
+            "redeploy": "Pulled and deployed {{service}}",
+            "pull": "Pulled images for {{service}}",
+            "start": "Started {{service}}",
+            "stop": "Stopped {{service}}",
+            "restart": "Restarted {{service}}",
+            "pause": "Paused {{service}}",
+            "unpause": "Resumed {{service}}",
+            "down": "Took down {{name}}",
+            "destroy": "Destroyed {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Update",
+          "update": "Update container",
+          "check": "Check for updates",
+          "available": "{{count}} updates available. Check again",
+          "found": "{{count}} images have updates",
+          "none": "All images are up to date",
+          "checkFailed": "Could not check for updates",
+          "updated": "{{name}} updated",
+          "pulled": "Image pulled for {{name}}. Recreate the container to use it.",
+          "failed": "Could not update {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Search...",
+          "loading": "Loading...",
+          "listFailed": "Could not load the list",
+          "actionFailed": "The action failed",
+          "inspectFailed": "Could not load the details",
+          "noMatches": "Nothing matches",
+          "untagged": "Untagged",
+          "repository": "Repository",
+          "tag": "Tag",
+          "id": "ID",
+          "size": "Size",
+          "created": "Created",
+          "driver": "Driver",
+          "mountpoint": "Mountpoint",
+          "usage": "Usage",
+          "inUse": "In use",
+          "unused": "Unused",
+          "all": "All",
+          "inspect": "Details",
+          "prune": "Remove unused",
+          "image": {
+            "title": "Images",
+            "count": "{{count}} images",
+            "add": "Pull image",
+            "save": "Pull",
+            "ref": "Image",
+            "refHint": "Like nginx:latest or ghcr.io/owner/app:1.2. Pulling a big image can take a while.",
+            "empty": "No images on this host",
+            "confirmRemove": "Remove image {{name}}?",
+            "confirmPrune": "Remove every image that no container uses? This can free a lot of space, and the images have to be pulled again later."
+          },
+          "volume": {
+            "title": "Volumes",
+            "count": "{{count}} volumes",
+            "add": "New volume",
+            "save": "Create",
+            "empty": "No volumes on this host",
+            "confirmRemove": "Remove volume {{name}}? Its data is deleted.",
+            "confirmPrune": "Remove every volume that no container uses? Their data is deleted."
+          },
+          "network": {
+            "title": "Networks",
+            "count": "{{count}} networks",
+            "add": "New network",
+            "save": "Create",
+            "subnet": "Subnet (optional)",
+            "empty": "No networks on this host",
+            "confirmRemove": "Remove network {{name}}?",
+            "confirmPrune": "Remove every network that no container uses?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Failed to read from clipboard. Make sure clipboard permissions are granted.",
+        "clipboardWriteFailed": "Failed to copy to clipboard. Make sure the page is served over HTTPS or localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Use Docker",
+          "description": "Open the Docker manager and container consoles on hosts with Docker enabled."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Enable Docker",
+            "description": "Manage containers on this host."
+          },
+          "containerRuntime": {
+            "label": "Container Runtime",
+            "description": "Choose the CLI used for container management on this host",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI path",
+            "description": "Full path to the docker or podman program, for hosts where it is not on the PATH, like /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker on QNAP. Leave empty to use the runtime above."
+          },
+          "dockerSudo": {
+            "label": "Run Docker",
+            "description": "How Docker commands run on this host. Sudo with password uses the Sudo Password saved for this host.",
+            "none": "Directly",
+            "password": "With sudo and the saved Sudo Password",
+            "passwordless": "With passwordless sudo"
+          },
+          "alertProblems": {
+            "label": "Alert on container problems",
+            "description": "Send an alert when a container becomes unhealthy, keeps restarting or exits with an error."
+          },
+          "enableStacks": {
+            "label": "Stack management",
+            "description": "Manage compose stacks on this host. An administrator also has to allow it."
+          },
+          "stacksRoot": {
+            "label": "Stacks folder",
+            "description": "The folder on the host where each stack has its own folder with a compose file."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Stack management",
+            "description": "Let hosts use compose stack management. While this is off, it is hidden and blocked for everyone."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Remote server required. Connect a remote server in Settings to use this connection type."
+      },
+      "hosts": {
+        "docsLink": "View docs",
+        "hostNotFound": "Host not found",
+        "loadingHost": "Loading host..."
+      },
+      "common": {
+        "remove": "Remove",
+        "cancel": "Cancel",
+        "save": "Save"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Manage Docker and Podman containers on your hosts over SSH, with logs, stats and a console."
+      },
+      "tile": {
+        "title": "Containers",
+        "empty": "Docker is not reachable on this host.",
+        "running": "Running",
+        "stopped": "Stopped",
+        "unhealthy": "Unhealthy"
+      },
+      "card": {
+        "title": "Docker hosts",
+        "loading": "Loading...",
+        "refresh": "Check again",
+        "empty": "No hosts have Docker turned on.",
+        "summary": "{{running}} of {{total}} containers running",
+        "counts": "{{running}} running | {{stopped}} stopped",
+        "unhealthy_one": "{{count}} unhealthy",
+        "unhealthy_other": "{{count}} unhealthy"
+      },
+      "operations": {
+        "list": {
+          "title": "List containers"
+        },
+        "summary": {
+          "title": "Container summary"
+        },
+        "start": {
+          "title": "Start container"
+        },
+        "stop": {
+          "title": "Stop container"
+        },
+        "restart": {
+          "title": "Restart container"
+        },
+        "pause": {
+          "title": "Pause container"
+        },
+        "unpause": {
+          "title": "Resume container"
+        },
+        "remove": {
+          "title": "Remove container",
+          "force": "Force remove a running container"
+        },
+        "container": {
+          "title": "Containers",
+          "image": "Image",
+          "status": "Status",
+          "ports": "Ports"
+        },
+        "unhealthy": {
+          "title": "Unhealthy containers"
+        },
+        "pullImage": {
+          "title": "Pull image"
+        },
+        "image": {
+          "ref": "Image"
+        },
+        "removeImage": {
+          "title": "Remove image"
+        },
+        "pruneImages": {
+          "title": "Remove unused images",
+          "all": "Also remove tagged images no container uses"
+        },
+        "createVolume": {
+          "title": "Create volume",
+          "name": "Volume name"
+        },
+        "removeVolume": {
+          "title": "Remove volume",
+          "name": "Volume name"
+        },
+        "pruneVolumes": {
+          "title": "Remove unused volumes"
+        },
+        "createNetwork": {
+          "title": "Create network",
+          "name": "Network name",
+          "driver": "Driver",
+          "subnet": "Subnet",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Remove network",
+          "name": "Network name"
+        },
+        "pruneNetworks": {
+          "title": "Remove unused networks"
+        }
+      },
+      "tree": {
+        "containers": "Containers"
+      }
     }
   }
 }

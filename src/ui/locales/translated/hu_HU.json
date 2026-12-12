@@ -4312,6 +4312,462 @@
         "loading": "Betöltés...",
         "empty": "Nincsenek nyitott távoli munkamenetek"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "A Docker nincs engedélyezve ezen a hosztján",
+        "validating": "Docker érvényesítése...",
+        "connecting": "Csatlakozás...",
+        "error": "Hiba",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Nem sikerült csatlakozni a Dockerhez",
+        "containerStarted": "A(z) {{name}} konténer elindult",
+        "failedToStartContainer": "Nem sikerült elindítani a(z) {{name}} konténert: {{error}}",
+        "containerStopped": "A(z) {{name}} konténer leállt",
+        "failedToStopContainer": "Nem sikerült leállítani a(z) {{name}} konténert: {{error}}",
+        "containerRestarted": "A(z) {{name}} konténer újraindult",
+        "failedToRestartContainer": "Nem sikerült újraindítani a(z) {{name}} konténert: {{error}}",
+        "containerPaused": "A(z) {{name}} konténer szüneteltetve",
+        "containerUnpaused": "A(z) {{name}} konténer folytatva",
+        "failedToTogglePauseContainer": "Nem sikerült megváltoztatni a(z) {{name}} konténer szüneteltetési állapotát: {{error}}",
+        "containerRemoved": "A(z) {{name}} konténer eltávolítva",
+        "failedToRemoveContainer": "Nem sikerült eltávolítani a(z) {{name}} konténert: {{error}}",
+        "image": "Kép",
+        "ports": "Portok",
+        "noPorts": "Nincsenek portok",
+        "start": "Indítás",
+        "stop": "Leállítás",
+        "pause": "Szüneteltetés",
+        "resume": "Folytatás",
+        "restart": "Újraindítás",
+        "remove": "Eltávolítás",
+        "status": "Állapot",
+        "actions": "Műveletek",
+        "confirmRemoveContainer": "Biztosan eltávolítja a(z) '{{name}}' konténert? Ez a művelet nem vonható vissza.",
+        "runningContainerWarning": "Figyelem: Ez a konténer jelenleg fut. Az eltávolítás először leállítja a konténert.",
+        "loadingContainers": "Konténerek betöltése...",
+        "manager": "Docker kezelő",
+        "autoRefresh": "Automatikus frissítés",
+        "timestamps": "Időbélyegek",
+        "lines": "sor",
+        "filterLogs": "Naplók szűrése...",
+        "refresh": "Frissítés",
+        "download": "Letöltés",
+        "clear": "Törlés",
+        "logsDownloaded": "A naplók sikeresen letöltve",
+        "copyLogs": "Naplók másolása",
+        "logsCopied_one": "{{count}} sor másolva",
+        "logsCopied_other": "{{count}} sor másolva",
+        "failedToCopyLogs": "Nem sikerült másolni a naplókat",
+        "last50": "Utolsó 50",
+        "last100": "Utolsó 100",
+        "last500": "Utolsó 500",
+        "last1000": "Utolsó 1000",
+        "allLogs": "Összes napló",
+        "noLogsMatching": "Nincs a(z) \"{{query}}\" kifejezésnek megfelelő naplóbejegyzés",
+        "noLogsAvailable": "Nincsenek elérhető naplók",
+        "noContainersFound": "Nem található konténer",
+        "noContainersFoundHint": "Nincsenek Docker konténerek elérhetőek ezen a hosztján",
+        "searchPlaceholder": "Konténerek keresése...",
+        "allStatuses": "Összes állapot",
+        "stateRunning": "Fut",
+        "statePaused": "Szüneteltetve",
+        "stateExited": "Kilépve",
+        "stateRestarting": "Újraindul",
+        "noContainersMatchFilters": "Nincs a szűrőknek megfelelő konténer",
+        "noContainersMatchFiltersHint": "Próbálja meg módosítani a keresési vagy szűrési feltételeket",
+        "failedToFetchStats": "Nem sikerült lekérni a konténer statisztikáit",
+        "containerNotRunning": "A konténer nem fut",
+        "startContainerToViewStats": "Indítsa el a konténert a statisztikák megtekintéséhez",
+        "loadingStats": "Statisztikák betöltése...",
+        "errorLoadingStats": "Hiba a statisztikák betöltésekor",
+        "noStatsAvailable": "Nincsenek elérhető statisztikák",
+        "cpuUsage": "CPU-használat",
+        "current": "Jelenlegi",
+        "memoryUsage": "Memóriahasználat",
+        "networkIo": "Hálózati I/O",
+        "input": "Bemenet",
+        "output": "Kimenet",
+        "blockIo": "Blokk I/O",
+        "read": "Olvasás",
+        "write": "Írás",
+        "pids": "PIDs",
+        "containerInformation": "Konténer információk",
+        "name": "Név",
+        "id": "Azonosító",
+        "state": "Állapot",
+        "containerMustBeRunning": "A konzol eléréséhez a konténernek futnia kell",
+        "verificationCodePrompt": "Adja meg a hitelesítési kódot",
+        "totpVerificationFailed": "A TOTP hitelesítés sikertelen. Kérjük, próbálja újra.",
+        "incorrectPassphrase": "Helytelen jelszófrázis. Kérjük, próbálja újra.",
+        "browserSignInFailed": "A bejelentkezés sikertelen. Kérjük, próbálja újra.",
+        "connectedTo": "Csatlakozva a(z) {{containerName}} konténerhez",
+        "disconnected": "Leválasztva",
+        "consoleError": "Konzol hiba",
+        "errorMessage": "Hiba: {{message}}",
+        "failedToConnect": "Nem sikerült csatlakozni a konténerhez",
+        "console": "Konzol",
+        "selectShell": "Shell kiválasztása",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Csatlakozás",
+        "disconnect": "Leválasztás",
+        "notConnected": "Nincs csatlakozva",
+        "copyConsole": "Konzol kimenet másolása",
+        "consoleCopied": "Konzol kimenet másolva",
+        "clickToConnect": "Kattintson a Csatlakozás gombra egy shell munkamenet indításához",
+        "connectingTo": "Csatlakozás a(z) {{containerName}} konténerhez...",
+        "containerNotFound": "A konténer nem található",
+        "backToList": "Vissza a listához",
+        "logs": "Naplók",
+        "stats": "Statisztikák",
+        "consoleTab": "Konzol",
+        "startContainerToAccess": "Indítsa el a konténert a konzol eléréséhez",
+        "noHostSelected": "Nincs kiválasztva gazdagép",
+        "failedToFetchLogs": "Nem sikerült lekérni a naplókat: {{error}}",
+        "failedToDownloadLogs": "Nem sikerült letölteni a naplókat: {{error}}",
+        "notEnabledHint": "Kapcsolja be a Docker-t ezen a gazdagépen a beállításokban a konténerek kezeléséhez.",
+        "shellChanged": "A(z) \"{{requested}}\" shell nem elérhető. Ehelyett a(z) \"{{shell}}\" shellt használjuk.",
+        "failedToConnectWithError": "Nem sikerült csatlakozni: {{error}}",
+        "errorCode": "Hibakód: {{code}}",
+        "stacks": {
+          "title": "Stackok",
+          "current": "Konténerek",
+          "manage": "Stackok",
+          "new": "Új stack",
+          "create": "Stack létrehozása",
+          "search": "Stackok keresése...",
+          "loading": "Stackok betöltése...",
+          "empty": "Még nincsenek stackok. A stackok ebben a hoston a {{root}} könyvtárban találhatók, mindegyik saját mappában.",
+          "noMatches": "Nincs találat a stackok között.",
+          "external": "A stackok mappája kívül",
+          "servicesRunning": "{{running}}/{{total}} fut",
+          "listFailed": "A stackok nem tölthetők be",
+          "loadFailed": "A stack nem tölthető be",
+          "notFound": "Ez a stack már nem létezik.",
+          "state": {
+            "running": "Fut",
+            "partial": "Részleges",
+            "stopped": "Leállítva",
+            "paused": "Szüneteltetve",
+            "not-deployed": "Nincs telepítve"
+          },
+          "name": "Név",
+          "nameHint": "Létrehozva a {{root}} alatt. Csak kisbetűket, számokat, - és _ karaktereket használjon.",
+          "nameInvalid": "Csak kisbetűket, számokat, - és _ karaktereket használjon.",
+          "envOptional": "Környezeti fájl (opcionális)",
+          "created": "A(z) {{name}} stack létrehozva",
+          "createFailed": "A stack nem hozható létre",
+          "overview": "Áttekintés",
+          "compose": "Compose",
+          "env": "Környezet",
+          "deploy": "Telepítés",
+          "redeploy": "Letöltés és telepítés",
+          "pull": "Letöltés",
+          "down": "Leállítás",
+          "destroy": "Törlés",
+          "deleteFiles": "Fájlok törlése",
+          "keepFiles": "Fájlok megtartása",
+          "confirm": {
+            "down": "Leállítja és eltávolítja a(z) {{name}} konténereit? A kötetek megmaradnak.",
+            "destroy": "Törli a(z) {{name}} stacket? Ez eltávolítja a konténereket, hálózatokat és köteteit.",
+            "deleteFiles": "Törli a(z) {{name}} stack mappáját a hostról is?"
+          },
+          "done": {
+            "deploy": "A(z) {{name}} telepítve",
+            "redeploy": "A(z) {{name}} frissítve",
+            "pull": "A(z) {{name}} képei letöltve",
+            "start": "Indítva",
+            "stop": "Leállítva",
+            "restart": "Újraindítva",
+            "pause": "Szüneteltetve",
+            "unpause": "Folytatva",
+            "down": "A(z) {{name}} leállítva",
+            "destroy": "A(z) {{name}} törölve"
+          },
+          "actionFailed": "A művelet sikertelen",
+          "saved": "Mentve",
+          "saveFailed": "Nem menthető",
+          "saveDeploy": "Mentés és telepítés",
+          "validate": "Ellenőrzés",
+          "validateFailed": "A fájl nem ellenőrizhető",
+          "valid": "A compose fájl érvényes.",
+          "invalid": "A compose fájl nem érvényes.",
+          "unsaved": "Nem mentett módosítások",
+          "noServices": "Ennek a stacknek nincsenek szolgáltatásai.",
+          "notCreated": "Nincs létrehozva",
+          "noRunning": "Nincs futó szolgáltatás.",
+          "service": "Szolgáltatás",
+          "allServices": "Minden szolgáltatás",
+          "follow": "Követés",
+          "noLogs": "Még nincsenek naplók.",
+          "logsFailed": "A naplók betöltése sikertelen",
+          "envTable": "Táblázat",
+          "envRaw": "Nyers",
+          "addVariable": "Változó hozzáadása",
+          "noVariables": "Még nincsenek változók.",
+          "variableName": "NÉV",
+          "variableValue": "érték",
+          "reveal": "Érték megjelenítése vagy elrejtése",
+          "events": "Események",
+          "eventsHint": "A futtatott műveletek és a szolgáltatásokban bekövetkezett változások, amíg ez a stack nyitva van.",
+          "noEvents": "Még semmi. A műveletek és a szolgáltatások változásai itt jelennek meg.",
+          "clearEvents": "Törlés",
+          "showOutput": "Kimenet megjelenítése",
+          "eventState": "{{service}}: {{from}} → {{to}}",
+          "eventRemoved": "{{service}} eltávolítva",
+          "eventFailed": "Sikertelen: {{action}}",
+          "event": {
+            "deploy": "{{service}} telepítve",
+            "redeploy": "{{service}} letöltve és telepítve",
+            "pull": "{{service}} képei letöltve",
+            "start": "{{service}} elindítva",
+            "stop": "{{service}} leállítva",
+            "restart": "{{service}} újraindítva",
+            "pause": "{{service}} szüneteltetve",
+            "unpause": "{{service}} folytatva",
+            "down": "{{name}} leállítva",
+            "destroy": "{{name}} eltávolítva"
+          }
+        },
+        "updates": {
+          "badge": "Frissítés",
+          "update": "Konténer frissítése",
+          "check": "Frissítések keresése",
+          "available": "{{count}} frissítés érhető el. Újrapróbál",
+          "found": "{{count}} kép frissítése elérhető",
+          "none": "Minden kép naprakész",
+          "checkFailed": "A frissítések ellenőrzése sikertelen",
+          "updated": "{{name}} frissítve",
+          "pulled": "{{name}} képe letöltve. Hozd létre újra a konténert a használatához.",
+          "failed": "{{name}} frissítése sikertelen: {{error}}"
+        },
+        "resources": {
+          "search": "Keresés...",
+          "loading": "Betöltés...",
+          "listFailed": "A lista nem tölthető be",
+          "actionFailed": "A művelet sikertelen",
+          "inspectFailed": "A részletek nem tölthetők be",
+          "noMatches": "Nincs találat",
+          "untagged": "Címkézetlen",
+          "repository": "Tároló",
+          "tag": "Címke",
+          "id": "Azonosító",
+          "size": "Méret",
+          "created": "Létrehozva",
+          "driver": "Illesztőprogram",
+          "mountpoint": "Csatolási pont",
+          "usage": "Használat",
+          "inUse": "Használatban",
+          "unused": "Használaton kívüli",
+          "all": "Összes",
+          "inspect": "Részletek",
+          "prune": "Használaton kívüli elemek eltávolítása",
+          "image": {
+            "title": "Képek",
+            "count": "{{count}} kép",
+            "add": "Kép letöltése",
+            "save": "Letöltés",
+            "ref": "Kép",
+            "refHint": "Például nginx:latest vagy ghcr.io/owner/app:1.2. Egy nagy kép letöltése eltarthat egy ideig.",
+            "empty": "Nincsenek képek ezen a gazdagépen",
+            "confirmRemove": "Eltávolítja a(z) {{name}} képet?",
+            "confirmPrune": "Eltávolítja az összes olyan képet, amelyet egyetlen konténer sem használ? Ez sok helyet szabadíthat fel, és a képeket később újra le kell tölteni."
+          },
+          "volume": {
+            "title": "Kötetek",
+            "count": "{{count}} kötet",
+            "add": "Új kötet",
+            "save": "Létrehozás",
+            "empty": "Nincsenek kötetek ezen a gazdagépen",
+            "confirmRemove": "Eltávolítja a(z) {{name}} kötetet? Az adatai törlődnek.",
+            "confirmPrune": "Eltávolítja az összes olyan kötetet, amelyet egyetlen konténer sem használ? Az adataik törlődnek."
+          },
+          "network": {
+            "title": "Hálózatok",
+            "count": "{{count}} hálózat",
+            "add": "Új hálózat",
+            "save": "Létrehozás",
+            "subnet": "Alhálózat (opcionális)",
+            "empty": "Nincsenek hálózatok ezen a gazdagépen",
+            "confirmRemove": "Eltávolítja a(z) {{name}} hálózatot?",
+            "confirmPrune": "Eltávolítja az összes olyan hálózatot, amelyet egyetlen konténer sem használ?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Nem sikerült olvasni a vágólapról. Győződjön meg róla, hogy a vágólap engedélyek megvannak.",
+        "clipboardWriteFailed": "Nem sikerült másolni a vágólapra. Győződjön meg róla, hogy az oldal HTTPS-en vagy localhoston fut."
+      },
+      "permissions": {
+        "use": {
+          "title": "Docker használata",
+          "description": "Docker kezelő és konténer konzolok megnyitása azon gazdagépeken, ahol a Docker engedélyezett."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Docker engedélyezése",
+            "description": "Konténerek kezelése ezen a hoszon."
+          },
+          "containerRuntime": {
+            "label": "Konténer futtatókörnyezet",
+            "description": "Válassza ki a CLI-t, amelyet a konténerek kezelésére használ ezen a hoszon",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI elérési út",
+            "description": "A docker vagy podman program teljes elérési útja, olyan hosztek esetén, ahol nem szerepel a PATH-ban, például /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker a QNAP-on. Hagyd üresen, ha a fenti futtató környezetet szeretnéd használni."
+          },
+          "dockerSudo": {
+            "label": "Docker futtatása",
+            "description": "Hogyan futnak a Docker parancsok ezen a hoszten. A jelszavas sudo a hoszthez mentett Sudo jelszót használja.",
+            "none": "Közvetlenül",
+            "password": "Sudo-val és a mentett Sudo jelszóval",
+            "passwordless": "Jelszó nélküli sudo-val"
+          },
+          "alertProblems": {
+            "label": "Értesítés konténerproblémákról",
+            "description": "Küldjön értesítést, ha egy konténer nem egészséges, folyamatosan újraindul, vagy hibával zárul."
+          },
+          "enableStacks": {
+            "label": "Stack-kezelés",
+            "description": "Compose stack-ek kezelése ezen a hoszton. Egy rendszergazdának is engedélyeznie kell."
+          },
+          "stacksRoot": {
+            "label": "Stack mappa",
+            "description": "A hoszt azon mappája, ahol minden stacknek saját mappája van egy compose fájllal."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Stack-kezelés",
+            "description": "Lehetővé teszi a hosztok számára a compose stack-ek kezelését. Ha ez ki van kapcsolva, mindenki számára rejtve és letiltva van."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Távoli szerver szükséges. Csatlakoztasson egy távoli szervert a Beállításokban, hogy használhassa ezt a kapcsolattípust."
+      },
+      "hosts": {
+        "docsLink": "Dokumentáció megtekintése",
+        "hostNotFound": "A host nem található",
+        "loadingHost": "Host betöltése..."
+      },
+      "common": {
+        "remove": "Eltávolítás",
+        "cancel": "Mégse",
+        "save": "Mentés"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Docker és Podman konténerek kezelése a hoszok között SSH-n keresztül, naplókkal, statisztikákkal és konzollal."
+      },
+      "tile": {
+        "title": "Konténerek",
+        "empty": "A Docker nem érhető el ezen a gazdagépen.",
+        "running": "Fut",
+        "stopped": "Leállítva",
+        "unhealthy": "Nem egészséges"
+      },
+      "card": {
+        "title": "Docker-gazdák",
+        "loading": "Betöltés...",
+        "refresh": "Újrapróbál",
+        "empty": "Egyik gazdán sem fut a Docker.",
+        "summary": "{{running}}/{{total}} konténer fut",
+        "counts": "{{running}} fut | {{stopped}} leállítva",
+        "unhealthy_one": "{{count}} hibás",
+        "unhealthy_other": "{{count}} hibás"
+      },
+      "operations": {
+        "list": {
+          "title": "Konténerek listázása"
+        },
+        "summary": {
+          "title": "Konténer-összefoglaló"
+        },
+        "start": {
+          "title": "Konténer indítása"
+        },
+        "stop": {
+          "title": "Konténer leállítása"
+        },
+        "restart": {
+          "title": "Konténer újraindítása"
+        },
+        "pause": {
+          "title": "Konténer szüneteltetése"
+        },
+        "unpause": {
+          "title": "Konténer folytatása"
+        },
+        "remove": {
+          "title": "Konténer eltávolítása",
+          "force": "Futtatás közbeni konténer erőltetett eltávolítása"
+        },
+        "container": {
+          "title": "Konténerek",
+          "image": "Kép",
+          "status": "Állapot",
+          "ports": "Portok"
+        },
+        "unhealthy": {
+          "title": "Nem egészséges konténerek"
+        },
+        "pullImage": {
+          "title": "Kép letöltése"
+        },
+        "image": {
+          "ref": "Kép"
+        },
+        "removeImage": {
+          "title": "Kép eltávolítása"
+        },
+        "pruneImages": {
+          "title": "Használaton kívüli képek eltávolítása",
+          "all": "A címkézett, de nem használt képek eltávolítása is"
+        },
+        "createVolume": {
+          "title": "Kötet létrehozása",
+          "name": "Kötet neve"
+        },
+        "removeVolume": {
+          "title": "Kötet eltávolítása",
+          "name": "Kötet neve"
+        },
+        "pruneVolumes": {
+          "title": "Használaton kívüli kötetek eltávolítása"
+        },
+        "createNetwork": {
+          "title": "Hálózat létrehozása",
+          "name": "Hálózat neve",
+          "driver": "Illesztőprogram",
+          "subnet": "Alhálózat",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Hálózat eltávolítása",
+          "name": "Hálózat neve"
+        },
+        "pruneNetworks": {
+          "title": "Használaton kívüli hálózatok eltávolítása"
+        }
+      },
+      "tree": {
+        "containers": "Tárolók"
+      }
     }
   }
 }

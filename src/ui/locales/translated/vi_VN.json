@@ -4207,6 +4207,460 @@
         "loading": "Đang tải...",
         "empty": "Không có phiên từ xa đang mở"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker chưa được bật cho host này",
+        "validating": "Đang xác thực Docker...",
+        "connecting": "Đang kết nối...",
+        "error": "Lỗi",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Không thể kết nối đến Docker",
+        "containerStarted": "Container {{name}} đã khởi động",
+        "failedToStartContainer": "Không thể khởi động container {{name}}: {{error}}",
+        "containerStopped": "Container {{name}} đã dừng",
+        "failedToStopContainer": "Không thể dừng container {{name}}: {{error}}",
+        "containerRestarted": "Container {{name}} đã khởi động lại",
+        "failedToRestartContainer": "Không thể khởi động lại container {{name}}: {{error}}",
+        "containerPaused": "Container {{name}} đã tạm dừng",
+        "containerUnpaused": "Container {{name}} đã tiếp tục",
+        "failedToTogglePauseContainer": "Không thể chuyển đổi trạng thái tạm dừng cho container {{name}}: {{error}}",
+        "containerRemoved": "Container {{name}} đã bị xóa",
+        "failedToRemoveContainer": "Không thể xóa container {{name}}: {{error}}",
+        "image": "Image",
+        "ports": "Cổng",
+        "noPorts": "Không có cổng",
+        "start": "Khởi động",
+        "stop": "Dừng",
+        "pause": "Tạm dừng",
+        "resume": "Tiếp tục",
+        "restart": "Khởi động lại",
+        "remove": "Xóa",
+        "status": "Trạng thái",
+        "actions": "Hành động",
+        "confirmRemoveContainer": "Bạn có chắc chắn muốn xóa container '{{name}}'? Hành động này không thể hoàn tác.",
+        "runningContainerWarning": "Cảnh báo: Container này đang chạy. Việc xóa nó sẽ dừng container trước.",
+        "loadingContainers": "Đang tải container...",
+        "manager": "Quản lý Docker",
+        "autoRefresh": "Tự động làm mới",
+        "timestamps": "Dấu thời gian",
+        "lines": "dòng",
+        "filterLogs": "Lọc nhật ký...",
+        "refresh": "Làm mới",
+        "download": "Tải xuống",
+        "clear": "Xóa",
+        "logsDownloaded": "Nhật ký đã tải xuống thành công",
+        "copyLogs": "Sao chép nhật ký",
+        "logsCopied_other": "Đã sao chép {{count}} dòng",
+        "failedToCopyLogs": "Không thể sao chép nhật ký",
+        "last50": "50 dòng cuối",
+        "last100": "100 dòng cuối",
+        "last500": "500 dòng cuối",
+        "last1000": "1000 dòng cuối",
+        "allLogs": "Tất cả nhật ký",
+        "noLogsMatching": "Không có nhật ký phù hợp với \"{{query}}\"",
+        "noLogsAvailable": "Không có nhật ký khả dụng",
+        "noContainersFound": "Không tìm thấy container nào",
+        "noContainersFoundHint": "Không có container Docker nào trên host này",
+        "searchPlaceholder": "Tìm kiếm container...",
+        "allStatuses": "Tất cả trạng thái",
+        "stateRunning": "Đang chạy",
+        "statePaused": "Đã tạm dừng",
+        "stateExited": "Đã thoát",
+        "stateRestarting": "Đang khởi động lại",
+        "noContainersMatchFilters": "Không có container nào phù hợp với bộ lọc của bạn",
+        "noContainersMatchFiltersHint": "Hãy thử điều chỉnh tiêu chí tìm kiếm hoặc bộ lọc",
+        "failedToFetchStats": "Không thể lấy thống kê container",
+        "containerNotRunning": "Container không đang chạy",
+        "startContainerToViewStats": "Khởi động container để xem thống kê",
+        "loadingStats": "Đang tải thống kê...",
+        "errorLoadingStats": "Lỗi khi tải thống kê",
+        "noStatsAvailable": "Không có thống kê nào khả dụng",
+        "cpuUsage": "Sử dụng CPU",
+        "current": "Hiện tại",
+        "memoryUsage": "Sử dụng bộ nhớ",
+        "networkIo": "I/O mạng",
+        "input": "Đầu vào",
+        "output": "Đầu ra",
+        "blockIo": "I/O khối",
+        "read": "Đọc",
+        "write": "Ghi",
+        "pids": "PIDs",
+        "containerInformation": "Thông tin container",
+        "name": "Tên",
+        "id": "ID",
+        "state": "Trạng thái",
+        "containerMustBeRunning": "Container phải đang chạy để truy cập bảng điều khiển",
+        "verificationCodePrompt": "Nhập mã xác minh",
+        "totpVerificationFailed": "Xác minh TOTP thất bại. Vui lòng thử lại.",
+        "incorrectPassphrase": "Mật khẩu không đúng. Vui lòng thử lại.",
+        "browserSignInFailed": "Đăng nhập thất bại. Vui lòng thử lại.",
+        "connectedTo": "Đã kết nối với {{containerName}}",
+        "disconnected": "Đã ngắt kết nối",
+        "consoleError": "Lỗi bảng điều khiển",
+        "errorMessage": "Lỗi: {{message}}",
+        "failedToConnect": "Không thể kết nối với container",
+        "console": "Bảng điều khiển",
+        "selectShell": "Chọn shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Kết nối",
+        "disconnect": "Ngắt kết nối",
+        "notConnected": "Chưa kết nối",
+        "copyConsole": "Sao chép đầu ra bảng điều khiển",
+        "consoleCopied": "Đã sao chép đầu ra bảng điều khiển",
+        "clickToConnect": "Nhấp vào kết nối để bắt đầu phiên shell",
+        "connectingTo": "Đang kết nối với {{containerName}}...",
+        "containerNotFound": "Không tìm thấy container",
+        "backToList": "Quay lại danh sách",
+        "logs": "Nhật ký",
+        "stats": "Thống kê",
+        "consoleTab": "Bảng điều khiển",
+        "startContainerToAccess": "Khởi động container để truy cập bảng điều khiển",
+        "noHostSelected": "Chưa chọn host",
+        "failedToFetchLogs": "Không thể lấy nhật ký: {{error}}",
+        "failedToDownloadLogs": "Không thể tải xuống nhật ký: {{error}}",
+        "notEnabledHint": "Bật Docker trong cài đặt của host này để quản lý các container của nó.",
+        "shellChanged": "Shell \"{{requested}}\" không khả dụng. Đang sử dụng \"{{shell}}\" thay thế.",
+        "failedToConnectWithError": "Không thể kết nối: {{error}}",
+        "errorCode": "Mã lỗi: {{code}}",
+        "stacks": {
+          "title": "Stacks",
+          "current": "Containers",
+          "manage": "Stacks",
+          "new": "Stack mới",
+          "create": "Tạo stack",
+          "search": "Tìm kiếm stacks...",
+          "loading": "Đang tải stacks...",
+          "empty": "Chưa có stack nào. Stacks nằm trong {{root}} trên host này, mỗi stack một thư mục.",
+          "noMatches": "Không tìm thấy stack phù hợp.",
+          "external": "Bên ngoài thư mục stacks",
+          "servicesRunning": "{{running}}/{{total}} đang chạy",
+          "listFailed": "Không thể tải danh sách stacks",
+          "loadFailed": "Không thể tải stack",
+          "notFound": "Stack này không còn tồn tại.",
+          "state": {
+            "running": "Đang chạy",
+            "partial": "Một phần",
+            "stopped": "Đã dừng",
+            "paused": "Đã tạm dừng",
+            "not-deployed": "Chưa triển khai"
+          },
+          "name": "Tên",
+          "nameHint": "Được tạo trong {{root}}. Sử dụng chữ thường, số, - và _.",
+          "nameInvalid": "Chỉ sử dụng chữ thường, số, - và _.",
+          "envOptional": "Tệp môi trường (tùy chọn)",
+          "created": "Đã tạo stack {{name}}",
+          "createFailed": "Không thể tạo stack",
+          "overview": "Tổng quan",
+          "compose": "Compose",
+          "env": "Môi trường",
+          "deploy": "Triển khai",
+          "redeploy": "Kéo và triển khai",
+          "pull": "Kéo",
+          "down": "Dừng và xóa",
+          "destroy": "Hủy bỏ",
+          "deleteFiles": "Xóa tệp",
+          "keepFiles": "Giữ lại tệp",
+          "confirm": {
+            "down": "Dừng và xóa các container của {{name}}? Dữ liệu (volumes) sẽ được giữ lại.",
+            "destroy": "Hủy bỏ {{name}}? Thao tác này sẽ xóa các container, mạng và volumes của nó.",
+            "deleteFiles": "Đồng thời xóa thư mục stack của {{name}} khỏi host?"
+          },
+          "done": {
+            "deploy": "Đã triển khai {{name}}",
+            "redeploy": "Đã cập nhật {{name}}",
+            "pull": "Đã kéo hình ảnh cho {{name}}",
+            "start": "Đã khởi động",
+            "stop": "Đã dừng",
+            "restart": "Đã khởi động lại",
+            "pause": "Đã tạm dừng",
+            "unpause": "Đã tiếp tục",
+            "down": "Đã dừng và xóa {{name}}",
+            "destroy": "Đã hủy bỏ {{name}}"
+          },
+          "actionFailed": "Thao tác thất bại",
+          "saved": "Đã lưu",
+          "saveFailed": "Không thể lưu",
+          "saveDeploy": "Lưu và triển khai",
+          "validate": "Kiểm tra",
+          "validateFailed": "Không thể kiểm tra tệp",
+          "valid": "Tệp compose hợp lệ.",
+          "invalid": "Tệp compose không hợp lệ.",
+          "unsaved": "Thay đổi chưa lưu",
+          "noServices": "Stack này không có dịch vụ nào.",
+          "notCreated": "Chưa được tạo",
+          "noRunning": "Không có dịch vụ nào đang chạy.",
+          "service": "Dịch vụ",
+          "allServices": "Tất cả dịch vụ",
+          "follow": "Theo dõi",
+          "noLogs": "Chưa có nhật ký.",
+          "logsFailed": "Không thể tải nhật ký",
+          "envTable": "Bảng",
+          "envRaw": "Gốc",
+          "addVariable": "Thêm biến",
+          "noVariables": "Chưa có biến.",
+          "variableName": "TÊN",
+          "variableValue": "giá trị",
+          "reveal": "Hiển thị hoặc ẩn giá trị",
+          "events": "Sự kiện",
+          "eventsHint": "Các hành động bạn thực hiện và những thay đổi đối với dịch vụ khi ngăn xếp này đang mở.",
+          "noEvents": "Chưa có gì. Các hành động và thay đổi dịch vụ sẽ hiển thị ở đây.",
+          "clearEvents": "Xóa",
+          "showOutput": "Hiển thị kết quả",
+          "eventState": "{{service}}: từ {{from}} sang {{to}}",
+          "eventRemoved": "{{service}} đã bị xóa",
+          "eventFailed": "Thất bại: {{action}}",
+          "event": {
+            "deploy": "Đã triển khai {{service}}",
+            "redeploy": "Đã kéo và triển khai {{service}}",
+            "pull": "Đã kéo hình ảnh cho {{service}}",
+            "start": "Đã khởi động {{service}}",
+            "stop": "Đã dừng {{service}}",
+            "restart": "Đã khởi động lại {{service}}",
+            "pause": "Đã tạm dừng {{service}}",
+            "unpause": "Đã tiếp tục {{service}}",
+            "down": "Đã hạ {{name}}",
+            "destroy": "Đã hủy {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Cập nhật",
+          "update": "Cập nhật container",
+          "check": "Kiểm tra cập nhật",
+          "available": "Có {{count}} bản cập nhật. Kiểm tra lại",
+          "found": "{{count}} hình ảnh có bản cập nhật",
+          "none": "Tất cả hình ảnh đều đã cập nhật",
+          "checkFailed": "Không thể kiểm tra cập nhật",
+          "updated": "{{name}} đã được cập nhật",
+          "pulled": "Đã kéo hình ảnh cho {{name}}. Tạo lại container để sử dụng.",
+          "failed": "Không thể cập nhật {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Tìm kiếm...",
+          "loading": "Đang tải...",
+          "listFailed": "Không thể tải danh sách",
+          "actionFailed": "Hành động thất bại",
+          "inspectFailed": "Không thể tải chi tiết",
+          "noMatches": "Không có kết quả phù hợp",
+          "untagged": "Chưa gắn thẻ",
+          "repository": "Kho lưu trữ",
+          "tag": "Thẻ",
+          "id": "ID",
+          "size": "Kích thước",
+          "created": "Ngày tạo",
+          "driver": "Trình điều khiển",
+          "mountpoint": "Điểm gắn kết",
+          "usage": "Sử dụng",
+          "inUse": "Đang sử dụng",
+          "unused": "Chưa sử dụng",
+          "all": "Tất cả",
+          "inspect": "Chi tiết",
+          "prune": "Xóa phần chưa sử dụng",
+          "image": {
+            "title": "Hình ảnh",
+            "count": "{{count}} ảnh",
+            "add": "Kéo hình ảnh",
+            "save": "Kéo",
+            "ref": "Hình ảnh",
+            "refHint": "Ví dụ: nginx:latest hoặc ghcr.io/owner/app:1.2. Việc kéo một hình ảnh lớn có thể mất một lúc.",
+            "empty": "Không có hình ảnh trên máy chủ này",
+            "confirmRemove": "Xóa hình ảnh {{name}}?",
+            "confirmPrune": "Xóa mọi hình ảnh mà không có container nào đang sử dụng? Điều này có thể giải phóng nhiều dung lượng, và các hình ảnh sẽ phải được kéo lại sau này."
+          },
+          "volume": {
+            "title": "Volume",
+            "count": "{{count}} khối lưu trữ",
+            "add": "Volume mới",
+            "save": "Tạo",
+            "empty": "Không có volume trên máy chủ này",
+            "confirmRemove": "Xóa volume {{name}}? Dữ liệu của nó sẽ bị xóa.",
+            "confirmPrune": "Xóa mọi volume mà không có container nào đang sử dụng? Dữ liệu của chúng sẽ bị xóa."
+          },
+          "network": {
+            "title": "Mạng",
+            "count": "{{count}} mạng",
+            "add": "Mạng mới",
+            "save": "Tạo",
+            "subnet": "Mạng con (tùy chọn)",
+            "empty": "Không có mạng trên máy chủ này",
+            "confirmRemove": "Xóa mạng {{name}}?",
+            "confirmPrune": "Xóa mọi mạng mà không có container nào đang sử dụng?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Không thể đọc từ clipboard. Hãy đảm bảo đã cấp quyền cho clipboard.",
+        "clipboardWriteFailed": "Không thể sao chép vào clipboard. Hãy đảm bảo trang được phục vụ qua HTTPS hoặc localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Sử dụng Docker",
+          "description": "Mở trình quản lý Docker và bảng điều khiển container trên các host đã bật Docker."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Bật Docker",
+            "description": "Quản lý các container trên host này."
+          },
+          "containerRuntime": {
+            "label": "Container Runtime",
+            "description": "Chọn CLI được sử dụng để quản lý container trên host này",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Đường dẫn CLI",
+            "description": "Đường dẫn đầy đủ đến chương trình docker hoặc podman, dành cho các host không có trong PATH, ví dụ: /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker trên QNAP. Để trống để sử dụng runtime ở trên."
+          },
+          "dockerSudo": {
+            "label": "Chạy Docker",
+            "description": "Cách các lệnh Docker được thực thi trên host này. Tùy chọn Sudo với mật khẩu sẽ sử dụng Mật khẩu Sudo đã lưu cho host này.",
+            "none": "Trực tiếp",
+            "password": "Sử dụng sudo và Mật khẩu Sudo đã lưu",
+            "passwordless": "Sử dụng sudo không cần mật khẩu"
+          },
+          "alertProblems": {
+            "label": "Cảnh báo khi có sự cố với container",
+            "description": "Gửi cảnh báo khi một container bị lỗi, liên tục khởi động lại hoặc thoát với mã lỗi."
+          },
+          "enableStacks": {
+            "label": "Quản lý ngăn xếp",
+            "description": "Quản lý ngăn xếp compose trên máy chủ này. Quản trị viên cũng phải cho phép."
+          },
+          "stacksRoot": {
+            "label": "Thư mục ngăn xếp",
+            "description": "Thư mục trên máy chủ nơi mỗi ngăn xếp có thư mục riêng với tệp compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Quản lý ngăn xếp",
+            "description": "Cho phép máy chủ sử dụng quản lý ngăn xếp compose. Khi tắt, tính năng này sẽ bị ẩn và chặn đối với mọi người."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Yêu cầu máy chủ từ xa. Kết nối một máy chủ từ xa trong Cài đặt để sử dụng loại kết nối này."
+      },
+      "hosts": {
+        "docsLink": "Xem tài liệu",
+        "hostNotFound": "Không tìm thấy host",
+        "loadingHost": "Đang tải host..."
+      },
+      "common": {
+        "remove": "Xóa",
+        "cancel": "Hủy",
+        "save": "Lưu"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Quản lý các container Docker và Podman trên các máy chủ của bạn qua SSH, với nhật ký, thống kê và bảng điều khiển."
+      },
+      "tile": {
+        "title": "Container",
+        "empty": "Không thể kết nối đến Docker trên host này.",
+        "running": "Đang chạy",
+        "stopped": "Đã dừng",
+        "unhealthy": "Bị lỗi"
+      },
+      "card": {
+        "title": "Máy chủ Docker",
+        "loading": "Đang tải...",
+        "refresh": "Kiểm tra lại",
+        "empty": "Không có máy chủ nào bật Docker.",
+        "summary": "{{running}} trong số {{total}} container đang chạy",
+        "counts": "{{running}} đang chạy | {{stopped}} đã dừng",
+        "unhealthy_other": "{{count}} không khỏe mạnh"
+      },
+      "operations": {
+        "list": {
+          "title": "Danh sách container"
+        },
+        "summary": {
+          "title": "Tổng quan container"
+        },
+        "start": {
+          "title": "Khởi động container"
+        },
+        "stop": {
+          "title": "Dừng container"
+        },
+        "restart": {
+          "title": "Khởi động lại container"
+        },
+        "pause": {
+          "title": "Tạm dừng container"
+        },
+        "unpause": {
+          "title": "Tiếp tục chạy container"
+        },
+        "remove": {
+          "title": "Xóa container",
+          "force": "Buộc xóa container đang chạy"
+        },
+        "container": {
+          "title": "Container",
+          "image": "Image",
+          "status": "Trạng thái",
+          "ports": "Cổng"
+        },
+        "unhealthy": {
+          "title": "Container bị lỗi"
+        },
+        "pullImage": {
+          "title": "Kéo hình ảnh"
+        },
+        "image": {
+          "ref": "Hình ảnh"
+        },
+        "removeImage": {
+          "title": "Xóa hình ảnh"
+        },
+        "pruneImages": {
+          "title": "Xóa hình ảnh chưa sử dụng",
+          "all": "Đồng thời xóa các hình ảnh đã gắn thẻ mà không có container nào đang sử dụng"
+        },
+        "createVolume": {
+          "title": "Tạo volume",
+          "name": "Tên volume"
+        },
+        "removeVolume": {
+          "title": "Xóa volume",
+          "name": "Tên volume"
+        },
+        "pruneVolumes": {
+          "title": "Xóa volume chưa sử dụng"
+        },
+        "createNetwork": {
+          "title": "Tạo mạng",
+          "name": "Tên mạng",
+          "driver": "Trình điều khiển",
+          "subnet": "Mạng con",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Xóa mạng",
+          "name": "Tên mạng"
+        },
+        "pruneNetworks": {
+          "title": "Xóa các mạng không sử dụng"
+        }
+      },
+      "tree": {
+        "containers": "Container"
+      }
     }
   }
 }

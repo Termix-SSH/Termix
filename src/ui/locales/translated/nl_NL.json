@@ -4312,6 +4312,462 @@
         "loading": "Laden...",
         "empty": "Geen open remote sessies"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker is niet ingeschakeld voor deze host",
+        "validating": "Docker valideren...",
+        "connecting": "Verbinden...",
+        "error": "Fout",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Verbinding met Docker mislukt",
+        "containerStarted": "Container {{name}} gestart",
+        "failedToStartContainer": "Starten van container {{name}} mislukt: {{error}}",
+        "containerStopped": "Container {{name}} gestopt",
+        "failedToStopContainer": "Stoppen van container {{name}} mislukt: {{error}}",
+        "containerRestarted": "Container {{name}} herstart",
+        "failedToRestartContainer": "Herstarten van container {{name}} mislukt: {{error}}",
+        "containerPaused": "Container {{name}} gepauzeerd",
+        "containerUnpaused": "Container {{name}} hervat",
+        "failedToTogglePauseContainer": "Pauzust van container {{name}} wisselen mislukt: {{error}}",
+        "containerRemoved": "Container {{name}} verwijderd",
+        "failedToRemoveContainer": "Verwijderen van container {{name}} mislukt: {{error}}",
+        "image": "Image",
+        "ports": "Poorten",
+        "noPorts": "Geen poorten",
+        "start": "Starten",
+        "stop": "Stoppen",
+        "pause": "Pauzeren",
+        "resume": "Hervatten",
+        "restart": "Herstarten",
+        "remove": "Verwijderen",
+        "status": "Status",
+        "actions": "Acties",
+        "confirmRemoveContainer": "Weet u zeker dat u de container '{{name}}' wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.",
+        "runningContainerWarning": "Waarschuwing: Deze container is momenteel actief. Bij verwijderen wordt de container eerst gestopt.",
+        "loadingContainers": "Containers laden...",
+        "manager": "Docker Manager",
+        "autoRefresh": "Automatisch vernieuwen",
+        "timestamps": "Tijdstempels",
+        "lines": "regels",
+        "filterLogs": "Logboeken filteren...",
+        "refresh": "Vernieuwen",
+        "download": "Downloaden",
+        "clear": "Wissen",
+        "logsDownloaded": "Logboeken succesvol gedownload",
+        "copyLogs": "Logboeken kopiëren",
+        "logsCopied_one": "{{count}} regel gekopieerd",
+        "logsCopied_other": "{{count}} regels gekopieerd",
+        "failedToCopyLogs": "Kopiëren van logboeken mislukt",
+        "last50": "Laatste 50",
+        "last100": "Laatste 100",
+        "last500": "Laatste 500",
+        "last1000": "Laatste 1000",
+        "allLogs": "Alle logboeken",
+        "noLogsMatching": "Geen logboeken die overeenkomen met \"{{query}}\"",
+        "noLogsAvailable": "Geen logboeken beschikbaar",
+        "noContainersFound": "Geen containers gevonden",
+        "noContainersFoundHint": "Er zijn geen Docker-containers beschikbaar op deze host",
+        "searchPlaceholder": "Zoeken in containers...",
+        "allStatuses": "Alle statussen",
+        "stateRunning": "Actief",
+        "statePaused": "Gepauzeerd",
+        "stateExited": "Afgesloten",
+        "stateRestarting": "Herstarten",
+        "noContainersMatchFilters": "Geen containers die overeenkomen met uw filters",
+        "noContainersMatchFiltersHint": "Pas uw zoekopdracht of filtercriteria aan",
+        "failedToFetchStats": "Kan geen containerstatistieken ophalen",
+        "containerNotRunning": "Container draait niet",
+        "startContainerToViewStats": "Start de container om statistieken te bekijken",
+        "loadingStats": "Statistieken laden...",
+        "errorLoadingStats": "Fout bij het laden van statistieken",
+        "noStatsAvailable": "Geen statistieken beschikbaar",
+        "cpuUsage": "CPU-gebruik",
+        "current": "Huidig",
+        "memoryUsage": "Geheugengebruik",
+        "networkIo": "Netwerk I/O",
+        "input": "Invoer",
+        "output": "Uitvoer",
+        "blockIo": "Block I/O",
+        "read": "Lezen",
+        "write": "Schrijven",
+        "pids": "PIDs",
+        "containerInformation": "Containerinformatie",
+        "name": "Naam",
+        "id": "ID",
+        "state": "Status",
+        "containerMustBeRunning": "De container moet draaien om toegang te krijgen tot de console",
+        "verificationCodePrompt": "Voer verificatiecode in",
+        "totpVerificationFailed": "TOTP-verificatie mislukt. Probeer het opnieuw.",
+        "incorrectPassphrase": "Onjuiste wachtzin. Probeer het opnieuw.",
+        "browserSignInFailed": "Inloggen mislukt. Probeer het opnieuw.",
+        "connectedTo": "Verbonden met {{containerName}}",
+        "disconnected": "Verbinding verbroken",
+        "consoleError": "Consolefout",
+        "errorMessage": "Fout: {{message}}",
+        "failedToConnect": "Kan geen verbinding maken met container",
+        "console": "Console",
+        "selectShell": "Selecteer shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Verbinden",
+        "disconnect": "Verbinding verbreken",
+        "notConnected": "Niet verbonden",
+        "copyConsole": "Console-uitvoer kopiëren",
+        "consoleCopied": "Console-uitvoer gekopieerd",
+        "clickToConnect": "Klik op Verbind om een shellsessie te starten",
+        "connectingTo": "Verbinding maken met {{containerName}}...",
+        "containerNotFound": "Container niet gevonden",
+        "backToList": "Terug naar lijst",
+        "logs": "Logs",
+        "stats": "Statistieken",
+        "consoleTab": "Console",
+        "startContainerToAccess": "Start de container om toegang te krijgen tot de console",
+        "noHostSelected": "Geen host geselecteerd",
+        "failedToFetchLogs": "Kan geen logs ophalen: {{error}}",
+        "failedToDownloadLogs": "Kan logs niet downloaden: {{error}}",
+        "notEnabledHint": "Schakel Docker in de instellingen van deze host in om de containers te beheren.",
+        "shellChanged": "Shell \"{{requested}}\" is niet beschikbaar. In plaats daarvan wordt \"{{shell}}\" gebruikt.",
+        "failedToConnectWithError": "Verbinding mislukt: {{error}}",
+        "errorCode": "Foutcode: {{code}}",
+        "stacks": {
+          "title": "Stacks",
+          "current": "Containers",
+          "manage": "Stacks",
+          "new": "Nieuwe stack",
+          "create": "Stack maken",
+          "search": "Stacks zoeken...",
+          "loading": "Stacks laden...",
+          "empty": "Nog geen stacks. Stacks staan in {{root}} op deze host, elk in een eigen map.",
+          "noMatches": "Geen stacks gevonden.",
+          "external": "Buiten de stacks-map",
+          "servicesRunning": "{{running}} van {{total}} actief",
+          "listFailed": "Stacks konden niet worden geladen",
+          "loadFailed": "De stack kon niet worden geladen",
+          "notFound": "Deze stack bestaat niet meer.",
+          "state": {
+            "running": "Actief",
+            "partial": "Gedeeltelijk",
+            "stopped": "Gestopt",
+            "paused": "Gepauzeerd",
+            "not-deployed": "Niet geïmplementeerd"
+          },
+          "name": "Naam",
+          "nameHint": "Aangemaakt in {{root}}. Gebruik kleine letters, cijfers, - en _.",
+          "nameInvalid": "Gebruik alleen kleine letters, cijfers, - en _.",
+          "envOptional": "Omgevingsbestand (optioneel)",
+          "created": "Stack {{name}} aangemaakt",
+          "createFailed": "De stack kon niet worden aangemaakt",
+          "overview": "Overzicht",
+          "compose": "Compose",
+          "env": "Omgeving",
+          "deploy": "Implementeren",
+          "redeploy": "Ophalen en implementeren",
+          "pull": "Ophalen",
+          "down": "Stoppen",
+          "destroy": "Verwijderen",
+          "deleteFiles": "Bestanden verwijderen",
+          "keepFiles": "Bestanden behouden",
+          "confirm": {
+            "down": "De containers van {{name}} stoppen en verwijderen? Volumes worden behouden.",
+            "destroy": "{{name}} verwijderen? Hiermee worden de containers, netwerken en volumes verwijderd.",
+            "deleteFiles": "Ook de stack-map van {{name}} van de host verwijderen?"
+          },
+          "done": {
+            "deploy": "{{name}} geïmplementeerd",
+            "redeploy": "{{name}} bijgewerkt",
+            "pull": "Beelden opgehaald voor {{name}}",
+            "start": "Gestart",
+            "stop": "Gestopt",
+            "restart": "Herstart",
+            "pause": "Gepauzeerd",
+            "unpause": "Hervat",
+            "down": "{{name}} gestopt",
+            "destroy": "{{name}} verwijderd"
+          },
+          "actionFailed": "De actie is mislukt",
+          "saved": "Opgeslagen",
+          "saveFailed": "Kon niet worden opgeslagen",
+          "saveDeploy": "Opslaan en implementeren",
+          "validate": "Controleren",
+          "validateFailed": "Het bestand kon niet worden gecontroleerd",
+          "valid": "Het compose-bestand is geldig.",
+          "invalid": "Het compose-bestand is niet geldig.",
+          "unsaved": "Niet-opgeslagen wijzigingen",
+          "noServices": "Deze stack heeft geen services.",
+          "notCreated": "Niet aangemaakt",
+          "noRunning": "Geen service is actief.",
+          "service": "Dienst",
+          "allServices": "Alle diensten",
+          "follow": "Volgen",
+          "noLogs": "Nog geen logs.",
+          "logsFailed": "Kon logs niet laden",
+          "envTable": "Tabel",
+          "envRaw": "Ruw",
+          "addVariable": "Variabele toevoegen",
+          "noVariables": "Nog geen variabelen.",
+          "variableName": "NAAM",
+          "variableValue": "waarde",
+          "reveal": "Waarde tonen of verbergen",
+          "events": "Gebeurtenissen",
+          "eventsHint": "Acties die je uitvoert en wijzigingen aan diensten terwijl deze stack open is.",
+          "noEvents": "Nog niets. Acties en wijzigingen aan diensten worden hier getoond.",
+          "clearEvents": "Wissen",
+          "showOutput": "Uitvoer tonen",
+          "eventState": "{{service}}: van {{from}} naar {{to}}",
+          "eventRemoved": "{{service}} is verwijderd",
+          "eventFailed": "Mislukt: {{action}}",
+          "event": {
+            "deploy": "{{service}} geïmplementeerd",
+            "redeploy": "{{service}} opgehaald en geïmplementeerd",
+            "pull": "Beelden opgehaald voor {{service}}",
+            "start": "{{service}} gestart",
+            "stop": "{{service}} gestopt",
+            "restart": "{{service}} herstart",
+            "pause": "{{service}} gepauzeerd",
+            "unpause": "{{service}} hervat",
+            "down": "{{name}} afgesloten",
+            "destroy": "{{name}} vernietigd"
+          }
+        },
+        "updates": {
+          "badge": "Update",
+          "update": "Container bijwerken",
+          "check": "Controleren op updates",
+          "available": "{{count}} updates beschikbaar. Opnieuw controleren",
+          "found": "{{count}} beelden hebben updates",
+          "none": "Alle beelden zijn up-to-date",
+          "checkFailed": "Kon niet controleren op updates",
+          "updated": "{{name}} bijgewerkt",
+          "pulled": "Beeld opgehaald voor {{name}}. Maak de container opnieuw aan om deze te gebruiken.",
+          "failed": "Kon {{name}} niet bijwerken: {{error}}"
+        },
+        "resources": {
+          "search": "Zoeken...",
+          "loading": "Laden...",
+          "listFailed": "De lijst kan niet worden geladen",
+          "actionFailed": "De actie is mislukt",
+          "inspectFailed": "De details kunnen niet worden geladen",
+          "noMatches": "Geen overeenkomsten",
+          "untagged": "Zonder tag",
+          "repository": "Repository",
+          "tag": "Tag",
+          "id": "ID",
+          "size": "Grootte",
+          "created": "Aangemaakt",
+          "driver": "Driver",
+          "mountpoint": "Mountpunt",
+          "usage": "Gebruik",
+          "inUse": "In gebruik",
+          "unused": "Niet in gebruik",
+          "all": "Alles",
+          "inspect": "Details",
+          "prune": "Niet-gebruikte verwijderen",
+          "image": {
+            "title": "Images",
+            "count": "one: {{count}} image",
+            "add": "Image ophalen",
+            "save": "Ophalen",
+            "ref": "Image",
+            "refHint": "Bijvoorbeeld nginx:latest of ghcr.io/owner/app:1.2. Het ophalen van een grote image kan even duren.",
+            "empty": "Geen images op deze host",
+            "confirmRemove": "Image {{name}} verwijderen?",
+            "confirmPrune": "Elke image die door geen enkele container wordt gebruikt, verwijderen? Dit kan veel ruimte vrijmaken, maar de images moeten later opnieuw worden opgehaald."
+          },
+          "volume": {
+            "title": "Volumes",
+            "count": "one: {{count}} volume",
+            "add": "Nieuwe volume",
+            "save": "Maken",
+            "empty": "Geen volumes op deze host",
+            "confirmRemove": "Volume {{name}} verwijderen? De gegevens worden verwijderd.",
+            "confirmPrune": "Elke volume die door geen enkele container wordt gebruikt, verwijderen? De gegevens worden verwijderd."
+          },
+          "network": {
+            "title": "Netwerken",
+            "count": "one: {{count}} netwerk",
+            "add": "Nieuw netwerk",
+            "save": "Maken",
+            "subnet": "Subnet (optioneel)",
+            "empty": "Geen netwerken op deze host",
+            "confirmRemove": "Netwerk {{name}} verwijderen?",
+            "confirmPrune": "Elk netwerk dat door geen enkele container wordt gebruikt, verwijderen?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Kan niet van klembord lezen. Zorg ervoor dat klembordtoestemmingen zijn verleend.",
+        "clipboardWriteFailed": "Kan niet naar klembord kopiëren. Zorg ervoor dat de pagina via HTTPS of localhost wordt geserveerd."
+      },
+      "permissions": {
+        "use": {
+          "title": "Docker gebruiken",
+          "description": "Open de Docker-beheerder en containerconsoles op hosts met Docker ingeschakeld."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Docker inschakelen",
+            "description": "Beheer containers op deze host."
+          },
+          "containerRuntime": {
+            "label": "Containerruntime",
+            "description": "Kies de CLI die wordt gebruikt voor containerbeheer op deze host",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI-pad",
+            "description": "Volledig pad naar het docker- of podman-programma, voor hosts waar het niet in de PATH staat, zoals /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker op QNAP. Laat leeg om de hierboven genoemde runtime te gebruiken."
+          },
+          "dockerSudo": {
+            "label": "Docker uitvoeren",
+            "description": "Hoe Docker-opdrachten op deze host worden uitgevoerd. Sudo met wachtwoord gebruikt het opgeslagen Sudo-wachtwoord voor deze host.",
+            "none": "Direct",
+            "password": "Met sudo en het opgeslagen Sudo-wachtwoord",
+            "passwordless": "Met sudo zonder wachtwoord"
+          },
+          "alertProblems": {
+            "label": "Waarschuwing bij containerproblemen",
+            "description": "Stuur een waarschuwing wanneer een container ongezond wordt, blijft herstarten of afsluit met een fout."
+          },
+          "enableStacks": {
+            "label": "Stackbeheer",
+            "description": "Beheer compose-stacks op deze host. Een beheerder moet dit ook toestaan."
+          },
+          "stacksRoot": {
+            "label": "Stacks-map",
+            "description": "De map op de host waar elke stack zijn eigen map heeft met een compose-bestand."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Stackbeheer",
+            "description": "Sta hosts toe om compose-stackbeheer te gebruiken. Zolang dit uit staat, is het voor iedereen verborgen en geblokkeerd."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Een externe server is vereist. Verbind een externe server in Instellingen om dit verbindingstype te gebruiken."
+      },
+      "hosts": {
+        "docsLink": "Bekijk documentatie",
+        "hostNotFound": "Host niet gevonden",
+        "loadingHost": "Host laden..."
+      },
+      "common": {
+        "remove": "Verwijderen",
+        "cancel": "Annuleren",
+        "save": "Opslaan"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Beheer Docker- en Podman-containers op uw hosts via SSH, met logs, statistieken en een console."
+      },
+      "tile": {
+        "title": "Containers",
+        "empty": "Docker is niet bereikbaar op deze host.",
+        "running": "Actief",
+        "stopped": "Gestopt",
+        "unhealthy": "Ongezond"
+      },
+      "card": {
+        "title": "Docker-hosts",
+        "loading": "Laden...",
+        "refresh": "Opnieuw controleren",
+        "empty": "Geen hosts hebben Docker ingeschakeld.",
+        "summary": "{{running}} van de {{total}} containers actief",
+        "counts": "{{running}} actief | {{stopped}} gestopt",
+        "unhealthy_one": "{{count}} niet gezond",
+        "unhealthy_other": "{{count}} niet gezond"
+      },
+      "operations": {
+        "list": {
+          "title": "Containers tonen"
+        },
+        "summary": {
+          "title": "Containeroverzicht"
+        },
+        "start": {
+          "title": "Container starten"
+        },
+        "stop": {
+          "title": "Container stoppen"
+        },
+        "restart": {
+          "title": "Container herstarten"
+        },
+        "pause": {
+          "title": "Container pauzeren"
+        },
+        "unpause": {
+          "title": "Container hervatten"
+        },
+        "remove": {
+          "title": "Container verwijderen",
+          "force": "Een actieve container geforceerd verwijderen"
+        },
+        "container": {
+          "title": "Containers",
+          "image": "Image",
+          "status": "Status",
+          "ports": "Poorten"
+        },
+        "unhealthy": {
+          "title": "Ongezonde containers"
+        },
+        "pullImage": {
+          "title": "Image ophalen"
+        },
+        "image": {
+          "ref": "Image"
+        },
+        "removeImage": {
+          "title": "Image verwijderen"
+        },
+        "pruneImages": {
+          "title": "Niet-gebruikte images verwijderen",
+          "all": "Verwijder ook getagde images die door geen enkele container worden gebruikt"
+        },
+        "createVolume": {
+          "title": "Volume maken",
+          "name": "Volumenaam"
+        },
+        "removeVolume": {
+          "title": "Volume verwijderen",
+          "name": "Volumenaam"
+        },
+        "pruneVolumes": {
+          "title": "Niet-gebruikte volumes verwijderen"
+        },
+        "createNetwork": {
+          "title": "Netwerk maken",
+          "name": "Netwerknaam",
+          "driver": "Driver",
+          "subnet": "Subnet",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Netwerk verwijderen",
+          "name": "Netwerknaam"
+        },
+        "pruneNetworks": {
+          "title": "Ongebruikte netwerken verwijderen"
+        }
+      },
+      "tree": {
+        "containers": "Containers"
+      }
     }
   }
 }

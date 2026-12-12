@@ -4522,6 +4522,466 @@
         "loading": "Завантаження...",
         "empty": "Немає відкритих віддалених сесій"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker не увімкнено для цього хоста",
+        "validating": "Перевірка Docker...",
+        "connecting": "Підключення...",
+        "error": "Помилка",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Не вдалося підключитися до Docker",
+        "containerStarted": "Контейнер {{name}} запущено",
+        "failedToStartContainer": "Не вдалося запустити контейнер {{name}}: {{error}}",
+        "containerStopped": "Контейнер {{name}} зупинено",
+        "failedToStopContainer": "Не вдалося зупинити контейнер {{name}}: {{error}}",
+        "containerRestarted": "Контейнер {{name}} перезапущено",
+        "failedToRestartContainer": "Не вдалося перезапустити контейнер {{name}}: {{error}}",
+        "containerPaused": "Контейнер {{name}} призупинено",
+        "containerUnpaused": "Контейнер {{name}} відновлено",
+        "failedToTogglePauseContainer": "Не вдалося змінити стан паузи для контейнера {{name}}: {{error}}",
+        "containerRemoved": "Контейнер {{name}} видалено",
+        "failedToRemoveContainer": "Не вдалося видалити контейнер {{name}}: {{error}}",
+        "image": "Образ",
+        "ports": "Порти",
+        "noPorts": "Портів немає",
+        "start": "Запустити",
+        "stop": "Зупинити",
+        "pause": "Призупинити",
+        "resume": "Відновити",
+        "restart": "Перезапустити",
+        "remove": "Видалити",
+        "status": "Стан",
+        "actions": "Дії",
+        "confirmRemoveContainer": "Ви впевнені, що хочете видалити контейнер «{{name}}»? Цю дію неможливо скасувати.",
+        "runningContainerWarning": "Увага: цей контейнер зараз працює. Перед видаленням його буде зупинено.",
+        "loadingContainers": "Завантаження контейнерів...",
+        "manager": "Менеджер Docker",
+        "autoRefresh": "Автооновлення",
+        "timestamps": "Мітки часу",
+        "lines": "рядків",
+        "filterLogs": "Фільтр журналів...",
+        "refresh": "Оновити",
+        "download": "Завантажити",
+        "clear": "Очистити",
+        "logsDownloaded": "Журнали успішно завантажено",
+        "copyLogs": "Копіювати журнали",
+        "logsCopied_one": "Скопійовано {{count}} рядок",
+        "logsCopied_few": "Скопійовано {{count}} рядки",
+        "logsCopied_many": "Скопійовано {{count}} рядків",
+        "logsCopied_other": "Скопійовано {{count}} рядків",
+        "failedToCopyLogs": "Не вдалося скопіювати журнали",
+        "last50": "Останні 50",
+        "last100": "Останні 100",
+        "last500": "Останні 500",
+        "last1000": "Останні 1000",
+        "allLogs": "Усі журнали",
+        "noLogsMatching": "Журналів, що відповідають «{{query}}», не знайдено",
+        "noLogsAvailable": "Журналів немає",
+        "noContainersFound": "Контейнерів не знайдено",
+        "noContainersFoundHint": "На цьому хості немає контейнерів Docker",
+        "searchPlaceholder": "Пошук контейнерів...",
+        "allStatuses": "Усі стани",
+        "stateRunning": "Працює",
+        "statePaused": "Призупинено",
+        "stateExited": "Завершено",
+        "stateRestarting": "Перезапуск",
+        "noContainersMatchFilters": "Контейнерів, що відповідають фільтрам, не знайдено",
+        "noContainersMatchFiltersHint": "Спробуйте змінити параметри пошуку або фільтрації",
+        "failedToFetchStats": "Не вдалося отримати статистику контейнера",
+        "containerNotRunning": "Контейнер не запущено",
+        "startContainerToViewStats": "Запустіть контейнер, щоб переглянути статистику",
+        "loadingStats": "Завантаження статистики...",
+        "errorLoadingStats": "Помилка завантаження статистики",
+        "noStatsAvailable": "Статистика недоступна",
+        "cpuUsage": "Використання CPU",
+        "current": "Поточне",
+        "memoryUsage": "Використання пам'яті",
+        "networkIo": "Мережевий I/O",
+        "input": "Вхід",
+        "output": "Вихід",
+        "blockIo": "Блоковий I/O",
+        "read": "Читання",
+        "write": "Запис",
+        "pids": "PIDs",
+        "containerInformation": "Інформація про контейнер",
+        "name": "Назва",
+        "id": "ID",
+        "state": "Стан",
+        "containerMustBeRunning": "Контейнер має бути запущений для доступу до консолі",
+        "verificationCodePrompt": "Введіть код підтвердження",
+        "totpVerificationFailed": "Помилка перевірки TOTP. Спробуйте ще раз.",
+        "incorrectPassphrase": "Неправильна парольна фраза. Спробуйте ще раз.",
+        "browserSignInFailed": "Не вдалося увійти. Спробуйте ще раз.",
+        "connectedTo": "Підключено до {{containerName}}",
+        "disconnected": "Відключено",
+        "consoleError": "Помилка консолі",
+        "errorMessage": "Помилка: {{message}}",
+        "failedToConnect": "Не вдалося підключитися до контейнера",
+        "console": "Консоль",
+        "selectShell": "Оберіть оболонку",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Підключитися",
+        "disconnect": "Відключитися",
+        "notConnected": "Не підключено",
+        "copyConsole": "Копіювати вивід консолі",
+        "consoleCopied": "Вивід консолі скопійовано",
+        "clickToConnect": "Натисніть «Підключитися», щоб запустити сеанс оболонки",
+        "connectingTo": "Підключення до {{containerName}}...",
+        "containerNotFound": "Контейнер не знайдено",
+        "backToList": "Назад до списку",
+        "logs": "Журнали",
+        "stats": "Статистика",
+        "consoleTab": "Консоль",
+        "startContainerToAccess": "Запустіть контейнер, щоб отримати доступ до консолі",
+        "noHostSelected": "Хост не обрано",
+        "failedToFetchLogs": "Не вдалося отримати журнали: {{error}}",
+        "failedToDownloadLogs": "Не вдалося завантажити журнали: {{error}}",
+        "notEnabledHint": "Увімкніть Docker у налаштуваннях цього хоста, щоб керувати його контейнерами.",
+        "shellChanged": "Оболонка «{{requested}}» недоступна. Замість неї використовується «{{shell}}».",
+        "failedToConnectWithError": "Не вдалося підключитися: {{error}}",
+        "errorCode": "Код помилки: {{code}}",
+        "stacks": {
+          "title": "Стаки",
+          "current": "Контейнери",
+          "manage": "Стаки",
+          "new": "Новий стак",
+          "create": "Створити стак",
+          "search": "Пошук стаків...",
+          "loading": "Завантаження стаків...",
+          "empty": "Стаків поки немає. Стаки зберігаються в {{root}} на цьому хості, по одній папці на стак.",
+          "noMatches": "Стаків не знайдено.",
+          "external": "Поза папкою стаків",
+          "servicesRunning": "{{running}} з {{total}} працює",
+          "listFailed": "Не вдалося завантажити стакі",
+          "loadFailed": "Не вдалося завантажити стак",
+          "notFound": "Цей стак більше не існує.",
+          "state": {
+            "running": "Працює",
+            "partial": "Частково",
+            "stopped": "Зупинено",
+            "paused": "Призупинено",
+            "not-deployed": "Не розгорнуто"
+          },
+          "name": "Назва",
+          "nameHint": "Створено в {{root}}. Використовуйте лише малі літери, цифри, - та _.",
+          "nameInvalid": "Використовуйте лише малі літери, цифри, - та _.",
+          "envOptional": "Файл середовища (необов'язково)",
+          "created": "Стак {{name}} створено",
+          "createFailed": "Не вдалося створити стак",
+          "overview": "Огляд",
+          "compose": "Compose",
+          "env": "Середовище",
+          "deploy": "Розгорнути",
+          "redeploy": "Оновити та розгорнути",
+          "pull": "Завантажити образи",
+          "down": "Зупинити",
+          "destroy": "Видалити",
+          "deleteFiles": "Видалити файли",
+          "keepFiles": "Залишити файли",
+          "confirm": {
+            "down": "Зупинити та видалити контейнери {{name}}? Томі збережуться.",
+            "destroy": "Видалити {{name}}? Це видалить його контейнери, мережі та томі.",
+            "deleteFiles": "Також видалити папку стака {{name}} з хоста?"
+          },
+          "done": {
+            "deploy": "{{name}} розгорнуто",
+            "redeploy": "{{name}} оновлено",
+            "pull": "Образи для {{name}} завантажено",
+            "start": "Запущено",
+            "stop": "Зупинено",
+            "restart": "Перезапущено",
+            "pause": "Призупинено",
+            "unpause": "Відновлено",
+            "down": "{{name}} зупинено",
+            "destroy": "{{name}} видалено"
+          },
+          "actionFailed": "Дію не вдалося виконати",
+          "saved": "Збережено",
+          "saveFailed": "Не вдалося зберегти",
+          "saveDeploy": "Зберегти та розгорнути",
+          "validate": "Перевірити",
+          "validateFailed": "Не вдалося перевірити файл",
+          "valid": "Файл compose є валідним.",
+          "invalid": "Файл compose не є валідним.",
+          "unsaved": "Незбережені зміни",
+          "noServices": "У цьому стаку немає сервісів.",
+          "notCreated": "Не створено",
+          "noRunning": "Жоден сервіс не працює.",
+          "service": "Сервіс",
+          "allServices": "Усі сервіси",
+          "follow": "Слідувати",
+          "noLogs": "Ще немає логів.",
+          "logsFailed": "Не вдалося завантажити логи",
+          "envTable": "Таблиця",
+          "envRaw": "Сирі дані",
+          "addVariable": "Додати змінну",
+          "noVariables": "Ще немає змінних.",
+          "variableName": "НАЗВА",
+          "variableValue": "значення",
+          "reveal": "Показати або сховати значення",
+          "events": "Події",
+          "eventsHint": "Дії, які ви виконуєте, та зміни сервісів, поки цей стек відкрито.",
+          "noEvents": "Ще нічого. Тут відображаються дії та зміни сервісів.",
+          "clearEvents": "Очистити",
+          "showOutput": "Показати вивід",
+          "eventState": "{{service}}: {{from}} на {{to}}",
+          "eventRemoved": "{{service}} було видалено",
+          "eventFailed": "Помилка: {{action}}",
+          "event": {
+            "deploy": "Розгорнуто {{service}}",
+            "redeploy": "Завантажено та розгорнуто {{service}}",
+            "pull": "Завантажено образи для {{service}}",
+            "start": "Запущено {{service}}",
+            "stop": "Зупинено {{service}}",
+            "restart": "Перезапущено {{service}}",
+            "pause": "Призупинено {{service}}",
+            "unpause": "Відновлено {{service}}",
+            "down": "Зупинено {{name}}",
+            "destroy": "Знищено {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Оновлення",
+          "update": "Оновити контейнер",
+          "check": "Перевірити наявність оновлень",
+          "available": "Доступно {{count}} оновлень. Перевірити знову",
+          "found": "Оновлення доступні для {{count}} образів",
+          "none": "Усі образи оновлено",
+          "checkFailed": "Не вдалося перевірити наявність оновлень",
+          "updated": "{{name}} оновлено",
+          "pulled": "Образ для {{name}} завантажено. Перестворіть контейнер, щоб використати його.",
+          "failed": "Не вдалося оновити {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Пошук...",
+          "loading": "Завантаження...",
+          "listFailed": "Не вдалося завантажити список",
+          "actionFailed": "Дію не вдалося виконати",
+          "inspectFailed": "Не вдалося завантажити деталі",
+          "noMatches": "Нічого не знайдено",
+          "untagged": "Без тегу",
+          "repository": "Репозиторій",
+          "tag": "Тег",
+          "id": "ID",
+          "size": "Розмір",
+          "created": "Створено",
+          "driver": "Драйвер",
+          "mountpoint": "Точка монтування",
+          "usage": "Використання",
+          "inUse": "Використовується",
+          "unused": "Не використовується",
+          "all": "Усі",
+          "inspect": "Деталі",
+          "prune": "Видалити невикористовувані",
+          "image": {
+            "title": "Образи",
+            "count": "зображень: {{count}}",
+            "add": "Завантажити образ",
+            "save": "Завантажити",
+            "ref": "Образ",
+            "refHint": "Наприклад, nginx:latest або ghcr.io/owner/app:1.2. Завантаження великого образу може зайняти деякий час.",
+            "empty": "На цьому хості немає образів",
+            "confirmRemove": "Видалити образ {{name}}?",
+            "confirmPrune": "Видалити всі образи, які не використовуються контейнерами? Це може звільнити багато місця, і образи доведеться завантажувати знову пізніше."
+          },
+          "volume": {
+            "title": "Томи",
+            "count": "томів: {{count}}",
+            "add": "Новий том",
+            "save": "Створити",
+            "empty": "На цьому хості немає томів",
+            "confirmRemove": "Видалити том {{name}}? Його дані будуть видалені.",
+            "confirmPrune": "Видалити всі томи, які не використовуються контейнерами? Їхні дані будуть видалені."
+          },
+          "network": {
+            "title": "Мережі",
+            "count": "мереж: {{count}}",
+            "add": "Нова мережа",
+            "save": "Створити",
+            "subnet": "Підмережа (необов'язково)",
+            "empty": "На цьому хості немає мереж",
+            "confirmRemove": "Видалити мережу {{name}}?",
+            "confirmPrune": "Видалити всі мережі, які не використовуються контейнерами?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Не вдалося прочитати з буфера обміну. Переконайтеся, що надано дозволи на доступ до буфера обміну.",
+        "clipboardWriteFailed": "Не вдалося скопіювати в буфер обміну. Переконайтеся, що сторінка працює через HTTPS або localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Використовувати Docker",
+          "description": "Відкривати менеджер Docker та консолі контейнерів на хостах, де увімкнено Docker."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Увімкнути Docker",
+            "description": "Керування контейнерами на цьому хості."
+          },
+          "containerRuntime": {
+            "label": "Середовище виконання контейнерів",
+            "description": "Оберіть CLI, який використовується для керування контейнерами на цьому хості",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "Шлях до CLI",
+            "description": "Повний шлях до програми docker або podman для хостів, де вона не знаходиться у PATH, наприклад /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker на QNAP. Залиште порожнім, щоб використовувати середовище виконання, вказане вище."
+          },
+          "dockerSudo": {
+            "label": "Запуск Docker",
+            "description": "Як виконуються команди Docker на цьому хості. Варіант «Sudo з паролем» використовує пароль Sudo, збережений для цього хоста.",
+            "none": "Безпосередньо",
+            "password": "Через sudo зі збереженим паролем Sudo",
+            "passwordless": "Через sudo без пароля"
+          },
+          "alertProblems": {
+            "label": "Сповіщення про проблеми контейнерів",
+            "description": "Надсилати сповіщення, коли контейнер стає нестабільним, постійно перезапускається або завершується з помилкою."
+          },
+          "enableStacks": {
+            "label": "Управління стеками",
+            "description": "Керування стеками compose на цьому хості. Адміністратор також має дозволити це."
+          },
+          "stacksRoot": {
+            "label": "Тека стеків",
+            "description": "Тека на хості, де кожен стек має власну теку з файлом compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Управління стеками",
+            "description": "Дозволити хостам використовувати керування стеками compose. Поки це вимкнено, функція прихована та заблокована для всіх."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Потрібен віддалений сервер. Підключіть віддалений сервер у Налаштуваннях, щоб використовувати цей тип підключення."
+      },
+      "hosts": {
+        "docsLink": "Переглянути документацію",
+        "hostNotFound": "Хост не знайдено",
+        "loadingHost": "Завантаження хоста..."
+      },
+      "common": {
+        "remove": "Видалити",
+        "cancel": "Скасувати",
+        "save": "Зберегти"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Керуйте контейнерами Docker і Podman на ваших хостах через SSH, переглядайте журнали, статистику та використовуйте консоль."
+      },
+      "tile": {
+        "title": "Контейнери",
+        "empty": "Docker недоступний на цьому хості.",
+        "running": "Запущені",
+        "stopped": "Зупинені",
+        "unhealthy": "Нестабільні"
+      },
+      "card": {
+        "title": "Хости Docker",
+        "loading": "Завантаження...",
+        "refresh": "Перевірити ще раз",
+        "empty": "На жодному хості не увімкнено Docker.",
+        "summary": "{{running}} з {{total}} контейнерів працюють",
+        "counts": "{{running}} працюють | {{stopped}} зупинені",
+        "unhealthy_one": "{{count}} непрацюючий",
+        "unhealthy_few": "{{count}} непрацюючих",
+        "unhealthy_many": "{{count}} непрацюючих",
+        "unhealthy_other": "{{count}} непрацюючих"
+      },
+      "operations": {
+        "list": {
+          "title": "Список контейнерів"
+        },
+        "summary": {
+          "title": "Огляд контейнерів"
+        },
+        "start": {
+          "title": "Запустити контейнер"
+        },
+        "stop": {
+          "title": "Зупинити контейнер"
+        },
+        "restart": {
+          "title": "Перезапустити контейнер"
+        },
+        "pause": {
+          "title": "Призупинити контейнер"
+        },
+        "unpause": {
+          "title": "Відновити контейнер"
+        },
+        "remove": {
+          "title": "Видалити контейнер",
+          "force": "Примусово видалити запущений контейнер"
+        },
+        "container": {
+          "title": "Контейнери",
+          "image": "Образ",
+          "status": "Стан",
+          "ports": "Порти"
+        },
+        "unhealthy": {
+          "title": "Нестабільні контейнери"
+        },
+        "pullImage": {
+          "title": "Завантажити образ"
+        },
+        "image": {
+          "ref": "Образ"
+        },
+        "removeImage": {
+          "title": "Видалити образ"
+        },
+        "pruneImages": {
+          "title": "Видалити невикористовувані образи",
+          "all": "Також видалити теговані образи, які не використовуються контейнерами"
+        },
+        "createVolume": {
+          "title": "Створити том",
+          "name": "Назва тому"
+        },
+        "removeVolume": {
+          "title": "Видалити том",
+          "name": "Назва тому"
+        },
+        "pruneVolumes": {
+          "title": "Видалити невикористовувані томи"
+        },
+        "createNetwork": {
+          "title": "Створити мережу",
+          "name": "Назва мережі",
+          "driver": "Драйвер",
+          "subnet": "Підмережа",
+          "drivers": {
+            "bridge": "Міст",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Видалити мережу",
+          "name": "Назва мережі"
+        },
+        "pruneNetworks": {
+          "title": "Видалити невикористовувані мережі"
+        }
+      },
+      "tree": {
+        "containers": "Контейнери"
+      }
     }
   }
 }

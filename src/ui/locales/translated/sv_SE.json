@@ -4312,6 +4312,462 @@
         "loading": "Laddar...",
         "empty": "Inga öppna fjärrsessioner"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker är inte aktiverat för denna värd",
+        "validating": "Validerar Docker...",
+        "connecting": "Ansluter...",
+        "error": "Fel",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Kunde inte ansluta till Docker",
+        "containerStarted": "Containern {{name}} startades",
+        "failedToStartContainer": "Kunde inte starta containern {{name}}: {{error}}",
+        "containerStopped": "Containern {{name}} stoppades",
+        "failedToStopContainer": "Kunde inte stoppa containern {{name}}: {{error}}",
+        "containerRestarted": "Containern {{name}} startades om",
+        "failedToRestartContainer": "Kunde inte starta om containern {{name}}: {{error}}",
+        "containerPaused": "Containern {{name}} pausades",
+        "containerUnpaused": "Containern {{name}} återupptogs",
+        "failedToTogglePauseContainer": "Kunde inte växla pausläge för containern {{name}}: {{error}}",
+        "containerRemoved": "Containern {{name}} togs bort",
+        "failedToRemoveContainer": "Kunde inte ta bort containern {{name}}: {{error}}",
+        "image": "Avbild",
+        "ports": "Portar",
+        "noPorts": "Inga portar",
+        "start": "Starta",
+        "stop": "Stoppa",
+        "pause": "Pausa",
+        "resume": "Återuppta",
+        "restart": "Starta om",
+        "remove": "Ta bort",
+        "status": "Status",
+        "actions": "Åtgärder",
+        "confirmRemoveContainer": "Är du säker på att du vill ta bort containern \"{{name}}\"? Denna åtgärd kan inte ångras.",
+        "runningContainerWarning": "Varning: Denna container körs för närvarande. Den stoppas först när den tas bort.",
+        "loadingContainers": "Laddar containrar...",
+        "manager": "Dockerhanterare",
+        "autoRefresh": "Automatisk uppdatering",
+        "timestamps": "Tidsstämplar",
+        "lines": "rader",
+        "filterLogs": "Filtrera loggar...",
+        "refresh": "Uppdatera",
+        "download": "Ladda ner",
+        "clear": "Rensa",
+        "logsDownloaded": "Loggar har laddats ner",
+        "copyLogs": "Kopiera loggar",
+        "logsCopied_one": "Kopierade {{count}} rad",
+        "logsCopied_other": "Kopierade {{count}} rader",
+        "failedToCopyLogs": "Kunde inte kopiera loggar",
+        "last50": "Senaste 50",
+        "last100": "Senaste 100",
+        "last500": "Senaste 500",
+        "last1000": "Senaste 1000",
+        "allLogs": "Alla loggar",
+        "noLogsMatching": "Inga loggar matchar \"{{query}}\"",
+        "noLogsAvailable": "Inga loggar tillgängliga",
+        "noContainersFound": "Inga containrar hittades",
+        "noContainersFoundHint": "Inga Docker-containrar är tillgängliga på denna värd",
+        "searchPlaceholder": "Sök efter containrar...",
+        "allStatuses": "Alla statusar",
+        "stateRunning": "Kör",
+        "statePaused": "Pausad",
+        "stateExited": "Avslutad",
+        "stateRestarting": "Startar om",
+        "noContainersMatchFilters": "Inga containrar matchar dina filter",
+        "noContainersMatchFiltersHint": "Försök justera din sökning eller dina filterkriterier",
+        "failedToFetchStats": "Kunde inte hämta behållarstatistik",
+        "containerNotRunning": "Behållaren körs inte",
+        "startContainerToViewStats": "Starta behållaren för att visa statistik",
+        "loadingStats": "Laddar statistik...",
+        "errorLoadingStats": "Fel vid inläsning av statistik",
+        "noStatsAvailable": "Ingen statistik tillgänglig",
+        "cpuUsage": "CPU-användning",
+        "current": "Nuvarande",
+        "memoryUsage": "Minnesanvändning",
+        "networkIo": "Nätverks-I/O",
+        "input": "Inmatning",
+        "output": "Utmattning",
+        "blockIo": "Block-I/O",
+        "read": "Läs",
+        "write": "Skriv",
+        "pids": "PIDs",
+        "containerInformation": "Behållarinformation",
+        "name": "Namn",
+        "id": "ID",
+        "state": "Status",
+        "containerMustBeRunning": "Behållaren måste köras för att komma åt konsolen",
+        "verificationCodePrompt": "Ange verifieringskod",
+        "totpVerificationFailed": "TOTP-verifieringen misslyckades. Försök igen.",
+        "incorrectPassphrase": "Fel lösenfras. Försök igen.",
+        "browserSignInFailed": "Inloggningen misslyckades. Försök igen.",
+        "connectedTo": "Ansluten till {{containerName}}",
+        "disconnected": "Frånkopplad",
+        "consoleError": "Konsolfel",
+        "errorMessage": "Fel: {{message}}",
+        "failedToConnect": "Kunde inte ansluta till behållaren",
+        "console": "Konsol",
+        "selectShell": "Välj skal",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "Anslut",
+        "disconnect": "Koppla från",
+        "notConnected": "Inte ansluten",
+        "copyConsole": "Kopiera konsoloutput",
+        "consoleCopied": "Konsoloutput kopierad",
+        "clickToConnect": "Klicka på Anslut för att starta en skal-session",
+        "connectingTo": "Ansluter till {{containerName}}...",
+        "containerNotFound": "Behållaren hittades inte",
+        "backToList": "Tillbaka till lista",
+        "logs": "Loggar",
+        "stats": "Statistik",
+        "consoleTab": "Konsol",
+        "startContainerToAccess": "Starta behållaren för att komma åt konsolen",
+        "noHostSelected": "Ingen värd vald",
+        "failedToFetchLogs": "Kunde inte hämta loggar: {{error}}",
+        "failedToDownloadLogs": "Kunde inte ladda ner loggar: {{error}}",
+        "notEnabledHint": "Aktivera Docker i denna värdens inställningar för att hantera dess behållare.",
+        "shellChanged": "Skal \"{{requested}}\" är inte tillgängligt. Använder \"{{shell}}\" istället.",
+        "failedToConnectWithError": "Kunde inte ansluta: {{error}}",
+        "errorCode": "Felkod: {{code}}",
+        "stacks": {
+          "title": "Stackar",
+          "current": "Behållare",
+          "manage": "Stackar",
+          "new": "Ny stack",
+          "create": "Skapa stack",
+          "search": "Sök bland stackar...",
+          "loading": "Laddar stackar...",
+          "empty": "Inga stackar ännu. Stackar finns i {{root}} på denna värd, en mapp för varje.",
+          "noMatches": "Inga stackar matchar.",
+          "external": "Utanför stackmappen",
+          "servicesRunning": "{{running}} av {{total}} körs",
+          "listFailed": "Kunde inte ladda stackar",
+          "loadFailed": "Kunde inte ladda stacken",
+          "notFound": "Denna stack finns inte längre.",
+          "state": {
+            "running": "Körs",
+            "partial": "Delvis",
+            "stopped": "Stoppad",
+            "paused": "Pausad",
+            "not-deployed": "Inte distribuerad"
+          },
+          "name": "Namn",
+          "nameHint": "Skapad i {{root}}. Använd små bokstäver, siffror, - och _.",
+          "nameInvalid": "Använd endast små bokstäver, siffror, - och _.",
+          "envOptional": "Miljöfil (valfritt)",
+          "created": "Stacken {{name}} skapad",
+          "createFailed": "Kunde inte skapa stacken",
+          "overview": "Översikt",
+          "compose": "Compose",
+          "env": "Miljö",
+          "deploy": "Distribuera",
+          "redeploy": "Hämta och distribuera",
+          "pull": "Hämta",
+          "down": "Ta ner",
+          "destroy": "Ta bort",
+          "deleteFiles": "Ta bort filer",
+          "keepFiles": "Behåll filer",
+          "confirm": {
+            "down": "Vill du stoppa och ta bort behållarna för {{name}}? Volymerna behålls.",
+            "destroy": "Vill du ta bort {{name}}? Detta tar bort dess behållare, nätverk och volymer.",
+            "deleteFiles": "Vill du också ta bort stackmappen för {{name}} från värden?"
+          },
+          "done": {
+            "deploy": "{{name}} distribuerad",
+            "redeploy": "{{name}} uppdaterad",
+            "pull": "Avbilder hämtade för {{name}}",
+            "start": "Startad",
+            "stop": "Stoppad",
+            "restart": "Startad om",
+            "pause": "Pausad",
+            "unpause": "Återupptagen",
+            "down": "{{name}} tagen ner",
+            "destroy": "{{name}} borttagen"
+          },
+          "actionFailed": "Åtgärden misslyckades",
+          "saved": "Sparad",
+          "saveFailed": "Kunde inte spara",
+          "saveDeploy": "Spara och distribuera",
+          "validate": "Kontrollera",
+          "validateFailed": "Kunde inte kontrollera filen",
+          "valid": "Compose-filen är giltig.",
+          "invalid": "Compose-filen är inte giltig.",
+          "unsaved": "Osparade ändringar",
+          "noServices": "Denna stack har inga tjänster.",
+          "notCreated": "Inte skapad",
+          "noRunning": "Ingen tjänst körs.",
+          "service": "Tjänst",
+          "allServices": "Alla tjänster",
+          "follow": "Följ",
+          "noLogs": "Inga loggar ännu.",
+          "logsFailed": "Kunde inte läsa in loggar",
+          "envTable": "Tabell",
+          "envRaw": "Rådata",
+          "addVariable": "Lägg till variabel",
+          "noVariables": "Inga variabler ännu.",
+          "variableName": "NAMN",
+          "variableValue": "värde",
+          "reveal": "Visa eller dölj värde",
+          "events": "Händelser",
+          "eventsHint": "Åtgärder du utför och ändringar av tjänster medan denna stack är öppen.",
+          "noEvents": "Inget ännu. Åtgärder och tjänsteändringar visas här.",
+          "clearEvents": "Rensa",
+          "showOutput": "Visa utdata",
+          "eventState": "{{service}}: {{from}} till {{to}}",
+          "eventRemoved": "{{service}} togs bort",
+          "eventFailed": "Misslyckades: {{action}}",
+          "event": {
+            "deploy": "Distribuerade {{service}}",
+            "redeploy": "Hämtade och distribuerade {{service}}",
+            "pull": "Hämtade bilder för {{service}}",
+            "start": "Startade {{service}}",
+            "stop": "Stängde av {{service}}",
+            "restart": "Startade om {{service}}",
+            "pause": "Pausade {{service}}",
+            "unpause": "Återupptog {{service}}",
+            "down": "Tog ner {{name}}",
+            "destroy": "Destruerade {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "Uppdatering",
+          "update": "Uppdatera behållare",
+          "check": "Sök efter uppdateringar",
+          "available": "{{count}} uppdateringar tillgängliga. Kontrollera igen",
+          "found": "{{count}} bilder har uppdateringar",
+          "none": "Alla bilder är uppdaterade",
+          "checkFailed": "Kunde inte söka efter uppdateringar",
+          "updated": "{{name}} uppdaterad",
+          "pulled": "Bild hämtad för {{name}}. Skapa om behållaren för att använda den.",
+          "failed": "Kunde inte uppdatera {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "Sök...",
+          "loading": "Laddar...",
+          "listFailed": "Kunde inte ladda listan",
+          "actionFailed": "Åtgärden misslyckades",
+          "inspectFailed": "Kunde inte ladda detaljerna",
+          "noMatches": "Inga träffar",
+          "untagged": "Ej taggad",
+          "repository": "Repository",
+          "tag": "Tagg",
+          "id": "ID",
+          "size": "Storlek",
+          "created": "Skapad",
+          "driver": "Drivrutin",
+          "mountpoint": "Monteringspunkt",
+          "usage": "Användning",
+          "inUse": "I användning",
+          "unused": "Ej i användning",
+          "all": "Alla",
+          "inspect": "Detaljer",
+          "prune": "Ta bort oanvända",
+          "image": {
+            "title": "Avbilder",
+            "count": "{{count}} bilder",
+            "add": "Hämta avbild",
+            "save": "Hämta",
+            "ref": "Avbild",
+            "refHint": "Till exempel nginx:latest eller ghcr.io/owner/app:1.2. Det kan ta en stund att hämta en stor avbild.",
+            "empty": "Inga avbilder på denna host",
+            "confirmRemove": "Ta bort avbilden {{name}}?",
+            "confirmPrune": "Ta bort alla avbilder som ingen container använder? Detta kan frigöra mycket utrymme, och avbilderna måste hämtas igen senare."
+          },
+          "volume": {
+            "title": "Volym",
+            "count": "{{count}} volymer",
+            "add": "Ny volym",
+            "save": "Skapa",
+            "empty": "Inga volymer på denna host",
+            "confirmRemove": "Ta bort volymen {{name}}? Dess data raderas.",
+            "confirmPrune": "Ta bort alla volymer som ingen container använder? Deras data raderas."
+          },
+          "network": {
+            "title": "Nätverk",
+            "count": "{{count}} nätverk",
+            "add": "Nytt nätverk",
+            "save": "Skapa",
+            "subnet": "Subnät (valfritt)",
+            "empty": "Inga nätverk på denna host",
+            "confirmRemove": "Ta bort nätverket {{name}}?",
+            "confirmPrune": "Ta bort alla nätverk som ingen container använder?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "Kunde inte läsa ur urklipp. Se till att behörigheter för urklipp är beviljade.",
+        "clipboardWriteFailed": "Kunde inte kopiera till urklipp. Se till att sidan serveras via HTTPS eller localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "Använd Docker",
+          "description": "Öppna Docker-hanteraren och behållarkonsoler på värdar med Docker aktiverat."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Aktivera Docker",
+            "description": "Hantera behållare på denna värd."
+          },
+          "containerRuntime": {
+            "label": "Behållartid",
+            "description": "Välj kommandoradsverktyget som används för behållarhantering på denna värd",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI-sökväg",
+            "description": "Fullständig sökväg till docker- eller podman-programmet, för värdar där det inte finns med i PATH, till exempel /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker på QNAP. Lämna tomt för att använda körningen ovan."
+          },
+          "dockerSudo": {
+            "label": "Kör Docker",
+            "description": "Hur Docker-kommandon körs på denna värd. Sudo med lösenord använder det sparade Sudo-lösenordet för denna värd.",
+            "none": "Direkt",
+            "password": "Med sudo och det sparade Sudo-lösenordet",
+            "passwordless": "Med lösenordsfritt sudo"
+          },
+          "alertProblems": {
+            "label": "Varna vid problem med behållare",
+            "description": "Skicka en varning när en behållare blir ohälsosam, startar om upprepade gånger eller avslutas med ett fel."
+          },
+          "enableStacks": {
+            "label": "Stackhantering",
+            "description": "Hantera compose-stacks på denna värd. En administratör måste också tillåta det."
+          },
+          "stacksRoot": {
+            "label": "Stackmapp",
+            "description": "Mappen på värden där varje stack har sin egen mapp med en compose-fil."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "Stackhantering",
+            "description": "Tillåt att värdar använder compose-stackhantering. När detta är inaktiverat är det dolt och blockerat för alla."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "En fjärrserver krävs. Anslut en fjärrserver i Inställningar för att använda den här anslutningstypen."
+      },
+      "hosts": {
+        "docsLink": "Visa dokumentation",
+        "hostNotFound": "Värd hittades inte",
+        "loadingHost": "Laddar värd..."
+      },
+      "common": {
+        "remove": "Ta bort",
+        "cancel": "Avbryt",
+        "save": "Spara"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "Hantera Docker- och Podman-containers på dina värdar via SSH, med loggar, statistik och en konsol."
+      },
+      "tile": {
+        "title": "Behållare",
+        "empty": "Docker är inte tillgänglig på denna värd.",
+        "running": "Kör",
+        "stopped": "Stoppad",
+        "unhealthy": "Ohälsosam"
+      },
+      "card": {
+        "title": "Docker-värdar",
+        "loading": "Laddar...",
+        "refresh": "Kontrollera igen",
+        "empty": "Inga värdar har Docker aktiverat.",
+        "summary": "{{running}} av {{total}} containrar körs",
+        "counts": "{{running}} körs | {{stopped}} stoppade",
+        "unhealthy_one": "{{count}} ohälsosam",
+        "unhealthy_other": "{{count}} ohälsosamma"
+      },
+      "operations": {
+        "list": {
+          "title": "Lista behållare"
+        },
+        "summary": {
+          "title": "Behållaröversikt"
+        },
+        "start": {
+          "title": "Starta behållare"
+        },
+        "stop": {
+          "title": "Stoppa behållare"
+        },
+        "restart": {
+          "title": "Starta om behållare"
+        },
+        "pause": {
+          "title": "Pausa behållare"
+        },
+        "unpause": {
+          "title": "Återuppta behållare"
+        },
+        "remove": {
+          "title": "Ta bort behållare",
+          "force": "Tvinga bort en körande behållare"
+        },
+        "container": {
+          "title": "Behållare",
+          "image": "Avbild",
+          "status": "Status",
+          "ports": "Portar"
+        },
+        "unhealthy": {
+          "title": "Ohälsosamma behållare"
+        },
+        "pullImage": {
+          "title": "Hämta avbild"
+        },
+        "image": {
+          "ref": "Avbild"
+        },
+        "removeImage": {
+          "title": "Ta bort avbild"
+        },
+        "pruneImages": {
+          "title": "Ta bort oanvända avbilder",
+          "all": "Ta även bort taggade avbilder som ingen container använder"
+        },
+        "createVolume": {
+          "title": "Skapa volym",
+          "name": "Volymnamn"
+        },
+        "removeVolume": {
+          "title": "Ta bort volym",
+          "name": "Volymnamn"
+        },
+        "pruneVolumes": {
+          "title": "Ta bort oanvända volymer"
+        },
+        "createNetwork": {
+          "title": "Skapa nätverk",
+          "name": "Nätverksnamn",
+          "driver": "Drivrutin",
+          "subnet": "Subnät",
+          "drivers": {
+            "bridge": "Bridge",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "Ta bort nätverk",
+          "name": "Nätverksnamn"
+        },
+        "pruneNetworks": {
+          "title": "Ta bort oanvända nätverk"
+        }
+      },
+      "tree": {
+        "containers": "Behållare"
+      }
     }
   }
 }

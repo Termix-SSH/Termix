@@ -5,6 +5,7 @@ import type { FrontendModule } from "@termix-ssh/plugin-sdk/frontend";
  * loads on demand and registers through the same app the plugins get.
  */
 const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
+  docker: () => import("./docker"),
   "file-manager": () => import("./file-manager"),
   "ssh-terminal": () => import("./ssh-terminal"),
   "remote-desktop": () => import("./remote-desktop"),

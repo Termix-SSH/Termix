@@ -4732,6 +4732,470 @@
         "loading": "جارٍ التحميل...",
         "empty": "لا توجد جلسات عن بُعد مفتوحة"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker غير مفعّل لهذا المضيف",
+        "validating": "جارٍ التحقق من Docker...",
+        "connecting": "جارٍ الاتصال...",
+        "error": "خطأ",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "فشل الاتصال بـ Docker",
+        "containerStarted": "تم بدء تشغيل الحاوية {{name}}",
+        "failedToStartContainer": "فشل بدء تشغيل الحاوية {{name}}: {{error}}",
+        "containerStopped": "تم إيقاف الحاوية {{name}}",
+        "failedToStopContainer": "فشل إيقاف الحاوية {{name}}: {{error}}",
+        "containerRestarted": "تم إعادة تشغيل الحاوية {{name}}",
+        "failedToRestartContainer": "فشل إعادة تشغيل الحاوية {{name}}: {{error}}",
+        "containerPaused": "تم إيقاف الحاوية {{name}} مؤقتاً",
+        "containerUnpaused": "تم استئناف الحاوية {{name}}",
+        "failedToTogglePauseContainer": "فشل تبديل حالة الإيقاف المؤقت للحاوية {{name}}: {{error}}",
+        "containerRemoved": "تمت إزالة الحاوية {{name}}",
+        "failedToRemoveContainer": "فشل إزالة الحاوية {{name}}: {{error}}",
+        "image": "الصورة",
+        "ports": "المنافذ",
+        "noPorts": "لا توجد منافذ",
+        "start": "بدء",
+        "stop": "إيقاف",
+        "pause": "إيقاف مؤقت",
+        "resume": "استئناف",
+        "restart": "إعادة تشغيل",
+        "remove": "إزالة",
+        "status": "الحالة",
+        "actions": "الإجراءات",
+        "confirmRemoveContainer": "هل أنت متأكد من رغبتك في إزالة الحاوية '{{name}}'؟ لا يمكن التراجع عن هذا الإجراء.",
+        "runningContainerWarning": "تحذير: هذه الحاوية قيد التشغيل حالياً. سيؤدي إزالتها إلى إيقاف الحاوية أولاً.",
+        "loadingContainers": "جارٍ تحميل الحاويات...",
+        "manager": "مدير Docker",
+        "autoRefresh": "التحديث التلقائي",
+        "timestamps": "الطوابع الزمنية",
+        "lines": "أسطر",
+        "filterLogs": "تصفية السجلات...",
+        "refresh": "تحديث",
+        "download": "تحميل",
+        "clear": "مسح",
+        "logsDownloaded": "تم تحميل السجلات بنجاح",
+        "copyLogs": "نسخ السجلات",
+        "logsCopied_zero": "تم نسخ {{count}} سطر",
+        "logsCopied_one": "تم نسخ {{count}} سطر",
+        "logsCopied_two": "تم نسخ {{count}} سطر",
+        "logsCopied_few": "تم نسخ {{count}} أسطر",
+        "logsCopied_many": "تم نسخ {{count}} سطر",
+        "logsCopied_other": "تم نسخ {{count}} سطر",
+        "failedToCopyLogs": "فشل نسخ السجلات",
+        "last50": "آخر 50",
+        "last100": "آخر 100",
+        "last500": "آخر 500",
+        "last1000": "آخر 1000",
+        "allLogs": "جميع السجلات",
+        "noLogsMatching": "لا توجد سجلات تطابق \"{{query}}\"",
+        "noLogsAvailable": "لا توجد سجلات متاحة",
+        "noContainersFound": "لم يتم العثور على حاويات",
+        "noContainersFoundHint": "لا توجد حاويات Docker متاحة على هذا المضيف",
+        "searchPlaceholder": "البحث في الحاويات...",
+        "allStatuses": "جميع الحالات",
+        "stateRunning": "قيد التشغيل",
+        "statePaused": "متوقفة مؤقتاً",
+        "stateExited": "منتهية",
+        "stateRestarting": "جارٍ إعادة التشغيل",
+        "noContainersMatchFilters": "لا توجد حاويات تطابق عوامل التصفية الخاصة بك",
+        "noContainersMatchFiltersHint": "حاول تعديل معايير البحث أو التصفية",
+        "failedToFetchStats": "فشل في جلب إحصائيات الحاوية",
+        "containerNotRunning": "الحاوية غير قيد التشغيل",
+        "startContainerToViewStats": "قم بتشغيل الحاوية لعرض الإحصائيات",
+        "loadingStats": "جارٍ تحميل الإحصائيات...",
+        "errorLoadingStats": "خطأ في تحميل الإحصائيات",
+        "noStatsAvailable": "لا توجد إحصائيات متاحة",
+        "cpuUsage": "استخدام وحدة المعالجة المركزية (CPU)",
+        "current": "الحالي",
+        "memoryUsage": "استخدام الذاكرة",
+        "networkIo": "إدخال/إخراج الشبكة",
+        "input": "إدخال",
+        "output": "إخراج",
+        "blockIo": "إدخال/إخراج الكتلي",
+        "read": "قراءة",
+        "write": "كتابة",
+        "pids": "معرفات العمليات (PIDs)",
+        "containerInformation": "معلومات الحاوية",
+        "name": "الاسم",
+        "id": "المعرف",
+        "state": "الحالة",
+        "containerMustBeRunning": "يجب أن تكون الحاوية قيد التشغيل للوصول إلى وحدة التحكم",
+        "verificationCodePrompt": "أدخل رمز التحقق",
+        "totpVerificationFailed": "فشل التحقق من TOTP. يرجى المحاولة مرة أخرى.",
+        "incorrectPassphrase": "عبارة المرور غير صحيحة. يرجى المحاولة مرة أخرى.",
+        "browserSignInFailed": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+        "connectedTo": "متصل بـ {{containerName}}",
+        "disconnected": "غير متصل",
+        "consoleError": "خطأ في وحدة التحكم",
+        "errorMessage": "خطأ: {{message}}",
+        "failedToConnect": "فشل في الاتصال بالحاوية",
+        "console": "وحدة التحكم",
+        "selectShell": "اختر shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "اتصال",
+        "disconnect": "قطع الاتصال",
+        "notConnected": "غير متصل",
+        "copyConsole": "نسخ إخراج وحدة التحكم",
+        "consoleCopied": "تم نسخ إخراج وحدة التحكم",
+        "clickToConnect": "انقر على اتصال لبدء جلسة shell",
+        "connectingTo": "جارٍ الاتصال بـ {{containerName}}...",
+        "containerNotFound": "لم يتم العثور على الحاوية",
+        "backToList": "العودة إلى القائمة",
+        "logs": "السجلات",
+        "stats": "الإحصائيات",
+        "consoleTab": "وحدة التحكم",
+        "startContainerToAccess": "قم بتشغيل الحاوية للوصول إلى وحدة التحكم",
+        "noHostSelected": "لم يتم تحديد مضيف",
+        "failedToFetchLogs": "فشل في جلب السجلات: {{error}}",
+        "failedToDownloadLogs": "فشل في تنزيل السجلات: {{error}}",
+        "notEnabledHint": "قم بتشغيل Docker في إعدادات هذا المضيف لإدارة حاوياته.",
+        "shellChanged": "Shell \"{{requested}}\" غير متاح. سيتم استخدام \"{{shell}}\" بدلاً منه.",
+        "failedToConnectWithError": "فشل في الاتصال: {{error}}",
+        "errorCode": "رمز الخطأ: {{code}}",
+        "stacks": {
+          "title": "المكدسات",
+          "current": "الحاويات",
+          "manage": "المكدسات",
+          "new": "مكدس جديد",
+          "create": "إنشاء مكدس",
+          "search": "البحث في المكدسات...",
+          "loading": "جارٍ تحميل المكدسات...",
+          "empty": "لا توجد مكدسات بعد. توجد المكدسات في {{root}} على هذا المضيف، مكدس واحد في كل مجلد.",
+          "noMatches": "لا توجد مكدسات مطابقة.",
+          "external": "خارج مجلد المكدسات",
+          "servicesRunning": "{{running}} من أصل {{total}} قيد التشغيل",
+          "listFailed": "تعذر تحميل المكدسات",
+          "loadFailed": "تعذر تحميل المكدس",
+          "notFound": "هذا المكدس لم يعد موجوداً.",
+          "state": {
+            "running": "قيد التشغيل",
+            "partial": "جزئي",
+            "stopped": "متوقف",
+            "paused": "متوقف مؤقتاً",
+            "not-deployed": "غير مُنفَّذ"
+          },
+          "name": "الاسم",
+          "nameHint": "تم إنشاؤه في {{root}}. استخدم الأحرف الصغيرة والأرقام و - و _.",
+          "nameInvalid": "استخدم الأحرف الصغيرة والأرقام و - و _ فقط.",
+          "envOptional": "ملف البيئة (اختياري)",
+          "created": "تم إنشاء المكدس {{name}}",
+          "createFailed": "تعذر إنشاء المكدس",
+          "overview": "نظرة عامة",
+          "compose": "Compose",
+          "env": "البيئة",
+          "deploy": "نشر",
+          "redeploy": "سحب ونشر",
+          "pull": "سحب",
+          "down": "إيقاف",
+          "destroy": "تدمير",
+          "deleteFiles": "حذف الملفات",
+          "keepFiles": "إبقاء الملفات",
+          "confirm": {
+            "down": "هل تريد إيقاف وإزالة حاويات {{name}}؟ سيتم الإبقاء على الأحجام.",
+            "destroy": "هل تريد تدمير {{name}}؟ سيؤدي ذلك إلى إزالة حاوياته وشبكاته وأحجامه.",
+            "deleteFiles": "هل تريد أيضاً حذف مجلد المكدس الخاص بـ {{name}} من المضيف؟"
+          },
+          "done": {
+            "deploy": "تم نشر {{name}}",
+            "redeploy": "تم تحديث {{name}}",
+            "pull": "تم سحب الصور لـ {{name}}",
+            "start": "تم البدء",
+            "stop": "تم الإيقاف",
+            "restart": "تم إعادة التشغيل",
+            "pause": "تم الإيقاف المؤقت",
+            "unpause": "تم الاستئناف",
+            "down": "تم إيقاف {{name}}",
+            "destroy": "تم تدمير {{name}}"
+          },
+          "actionFailed": "فشلت العملية",
+          "saved": "تم الحفظ",
+          "saveFailed": "تعذر الحفظ",
+          "saveDeploy": "حفظ ونشر",
+          "validate": "فحص",
+          "validateFailed": "تعذر فحص الملف",
+          "valid": "ملف Compose صالح.",
+          "invalid": "ملف Compose غير صالح.",
+          "unsaved": "تغييرات غير محفوظة",
+          "noServices": "لا يحتوي هذا المكدس على أي خدمات.",
+          "notCreated": "لم يتم إنشاؤه",
+          "noRunning": "لا توجد خدمة قيد التشغيل.",
+          "service": "خدمة",
+          "allServices": "جميع الخدمات",
+          "follow": "متابعة",
+          "noLogs": "لا توجد سجلات بعد.",
+          "logsFailed": "تعذر تحميل السجلات",
+          "envTable": "جدول",
+          "envRaw": "خام",
+          "addVariable": "إضافة متغير",
+          "noVariables": "لا توجد متغيرات بعد.",
+          "variableName": "الاسم",
+          "variableValue": "القيمة",
+          "reveal": "إظهار أو إخفاء القيمة",
+          "events": "الأحداث",
+          "eventsHint": "الإجراءات التي تقوم بتشغيلها والتغييرات التي تطرأ على الخدمات أثناء بقاء هذه المكدسة مفتوحة.",
+          "noEvents": "لا شيء بعد. ستظهر هنا الإجراءات والتغييرات التي تطرأ على الخدمات.",
+          "clearEvents": "مسح",
+          "showOutput": "إظهار المخرجات",
+          "eventState": "{{service}}: من {{from}} إلى {{to}}",
+          "eventRemoved": "تمت إزالة {{service}}",
+          "eventFailed": "فشل: {{action}}",
+          "event": {
+            "deploy": "تم نشر {{service}}",
+            "redeploy": "تم سحب ونشر {{service}}",
+            "pull": "تم سحب الصور لـ {{service}}",
+            "start": "تم تشغيل {{service}}",
+            "stop": "تم إيقاف {{service}}",
+            "restart": "تم إعادة تشغيل {{service}}",
+            "pause": "تم إيقاف {{service}} مؤقتاً",
+            "unpause": "تم استئناف {{service}}",
+            "down": "تم إيقاف {{name}}",
+            "destroy": "تم تدمير {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "تحديث",
+          "update": "تحديث الحاوية",
+          "check": "التحقق من وجود تحديثات",
+          "available": "هناك {{count}} تحديثات متاحة. تحقق مرة أخرى",
+          "found": "هناك تحديثات لـ {{count}} صور",
+          "none": "جميع الصور محدثة",
+          "checkFailed": "تعذر التحقق من وجود تحديثات",
+          "updated": "تم تحديث {{name}}",
+          "pulled": "تم سحب الصورة لـ {{name}}. أعد إنشاء الحاوية لاستخدامها.",
+          "failed": "تعذر تحديث {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "بحث...",
+          "loading": "جارٍ التحميل...",
+          "listFailed": "تعذر تحميل القائمة",
+          "actionFailed": "فشل الإجراء",
+          "inspectFailed": "تعذر تحميل التفاصيل",
+          "noMatches": "لا توجد نتائج مطابقة",
+          "untagged": "بدون وسم",
+          "repository": "المستودع",
+          "tag": "الوسم",
+          "id": "المعرّف",
+          "size": "الحجم",
+          "created": "تاريخ الإنشاء",
+          "driver": "المشغّل",
+          "mountpoint": "نقطة التثبيت",
+          "usage": "الاستخدام",
+          "inUse": "قيد الاستخدام",
+          "unused": "غير مستخدم",
+          "all": "الكل",
+          "inspect": "التفاصيل",
+          "prune": "إزالة العناصر غير المستخدمة",
+          "image": {
+            "title": "الصور",
+            "count": "صور {{count}}",
+            "add": "سحب صورة",
+            "save": "سحب",
+            "ref": "الصورة",
+            "refHint": "مثل nginx:latest أو ghcr.io/owner/app:1.2. قد يستغرق سحب صورة كبيرة بعض الوقت.",
+            "empty": "لا توجد صور على هذا المضيف",
+            "confirmRemove": "إزالة الصورة {{name}}؟",
+            "confirmPrune": "إزالة كل الصور التي لا يستخدمها أي حاوية؟ قد يحرر هذا مساحة كبيرة، ويجب سحب الصور مرة أخرى لاحقاً."
+          },
+          "volume": {
+            "title": "الأحجام",
+            "count": "أحجام {{count}}",
+            "add": "حجم جديد",
+            "save": "إنشاء",
+            "empty": "لا توجد أحجام على هذا المضيف",
+            "confirmRemove": "إزالة الحجم {{name}}؟ سيتم حذف بياناته.",
+            "confirmPrune": "إزالة كل الأحجام التي لا يستخدمها أي حاوية؟ سيتم حذف بياناتها."
+          },
+          "network": {
+            "title": "الشبكات",
+            "count": "شبكات {{count}}",
+            "add": "شبكة جديدة",
+            "save": "إنشاء",
+            "subnet": "الsubnet (اختياري)",
+            "empty": "لا توجد شبكات على هذا المضيف",
+            "confirmRemove": "إزالة الشبكة {{name}}؟",
+            "confirmPrune": "إزالة كل الشبكات التي لا يستخدمها أي حاوية؟"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "فشل في القراءة من الحافظة. تأكد من منح أذونات الحافظة.",
+        "clipboardWriteFailed": "فشل في النسخ إلى الحافظة. تأكد من أن الصفحة تعمل عبر HTTPS أو localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "استخدام Docker",
+          "description": "افتح مدير Docker ووحدات تحكم الحاويات على المضيفين الذين تم تمكين Docker عليهم."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "تمكين Docker",
+            "description": "إدارة الحاويات على هذا المضيف."
+          },
+          "containerRuntime": {
+            "label": "بيئة تشغيل الحاويات",
+            "description": "اختر واجهة سطر الأوامر المستخدمة لإدارة الحاويات على هذا المضيف",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "مسار سطر الأوامر",
+            "description": "المسار الكامل لبرنامج docker أو podman، للمضيفين الذين لا يتوفر فيه على PATH، مثل /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker على QNAP. اتركه فارغًا لاستخدام وقت التشغيل أعلاه."
+          },
+          "dockerSudo": {
+            "label": "تشغيل Docker",
+            "description": "كيفية تشغيل أوامر Docker على هذا المضيف. استخدام sudo مع كلمة المرور يستخدم كلمة مرور sudo المحفوظة لهذا المضيف.",
+            "none": "مباشرة",
+            "password": "باستخدام sudo وكلمة مرور sudo المحفوظة",
+            "passwordless": "باستخدام sudo بدون كلمة مرور"
+          },
+          "alertProblems": {
+            "label": "تنبيه عند وجود مشاكل في الحاويات",
+            "description": "إرسال تنبيه عندما تصبح الحاوية غير صحية، أو تستمر في إعادة التشغيل، أو تتوقف مع وجود خطأ."
+          },
+          "enableStacks": {
+            "label": "إدارة المكدسات",
+            "description": "إدارة مكدسات Compose على هذا المضيف. يجب أيضاً أن يسمح المسؤول بذلك."
+          },
+          "stacksRoot": {
+            "label": "مجلد المكدسات",
+            "description": "المجلد على المضيف حيث يحتوي كل مكدس على مجلد خاص به مع ملف Compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "إدارة المكدسات",
+            "description": "السماح للمضيفين باستخدام إدارة مكدسات Compose. عندما يكون هذا معطلاً، يكون مخفياً وممنوعاً للجميع."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "يتطلب خادمًا بعيدًا. قم بتوصيل خادم بعيد في الإعدادات لاستخدام هذا نوع الاتصال."
+      },
+      "hosts": {
+        "docsLink": "عرض التوثيق",
+        "hostNotFound": "لم يتم العثور على المضيف",
+        "loadingHost": "جارٍ تحميل المضيف..."
+      },
+      "common": {
+        "remove": "إزالة",
+        "cancel": "إلغاء",
+        "save": "حفظ"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "إدارة حاويات Docker و Podman على مضيفيك عبر SSH، مع السجلات والإحصائيات ووحدة تحكم."
+      },
+      "tile": {
+        "title": "الحاويات",
+        "empty": "لا يمكن الوصول إلى Docker على هذا المضيف.",
+        "running": "قيد التشغيل",
+        "stopped": "متوقف",
+        "unhealthy": "غير صحي"
+      },
+      "card": {
+        "title": "مضيفي Docker",
+        "loading": "جارٍ التحميل...",
+        "refresh": "تحقق مرة أخرى",
+        "empty": "لا توجد مضيفات تم فيها تشغيل Docker.",
+        "summary": "{{running}} من أصل {{total}} حاويات قيد التشغيل",
+        "counts": "{{running}} قيد التشغيل | {{stopped}} متوقفة",
+        "unhealthy_zero": "لا توجد حاويات غير صحية",
+        "unhealthy_one": "حاوية واحدة غير صحية",
+        "unhealthy_two": "حاويتان غير صحية",
+        "unhealthy_few": "{{count}} حاويات غير صحية",
+        "unhealthy_many": "{{count}} حاوية غير صحية",
+        "unhealthy_other": "{{count}} حاوية غير صحية"
+      },
+      "operations": {
+        "list": {
+          "title": "عرض قائمة الحاويات"
+        },
+        "summary": {
+          "title": "ملخص الحاوية"
+        },
+        "start": {
+          "title": "تشغيل الحاوية"
+        },
+        "stop": {
+          "title": "إيقاف الحاوية"
+        },
+        "restart": {
+          "title": "إعادة تشغيل الحاوية"
+        },
+        "pause": {
+          "title": "إيقاف الحاوية مؤقتاً"
+        },
+        "unpause": {
+          "title": "استئناف الحاوية"
+        },
+        "remove": {
+          "title": "إزالة الحاوية",
+          "force": "إجبار إزالة حاوية قيد التشغيل"
+        },
+        "container": {
+          "title": "الحاويات",
+          "image": "الصورة",
+          "status": "الحالة",
+          "ports": "المنافذ"
+        },
+        "unhealthy": {
+          "title": "الحاويات غير الصحية"
+        },
+        "pullImage": {
+          "title": "سحب صورة"
+        },
+        "image": {
+          "ref": "الصورة"
+        },
+        "removeImage": {
+          "title": "إزالة صورة"
+        },
+        "pruneImages": {
+          "title": "إزالة الصور غير المستخدمة",
+          "all": "إزالة الصور الموسومة أيضاً التي لا يستخدمها أي حاوية"
+        },
+        "createVolume": {
+          "title": "إنشاء حجم",
+          "name": "اسم الحجم"
+        },
+        "removeVolume": {
+          "title": "إزالة حجم",
+          "name": "اسم الحجم"
+        },
+        "pruneVolumes": {
+          "title": "إزالة الأحجام غير المستخدمة"
+        },
+        "createNetwork": {
+          "title": "إنشاء شبكة",
+          "name": "اسم الشبكة",
+          "driver": "المشغّل",
+          "subnet": "الsubnet",
+          "drivers": {
+            "bridge": "جسر",
+            "overlay": "تراكب",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "إزالة الشبكة",
+          "name": "اسم الشبكة"
+        },
+        "pruneNetworks": {
+          "title": "إزالة الشبكات غير المستخدمة"
+        }
+      },
+      "tree": {
+        "containers": "الحاويات"
+      }
     }
   }
 }

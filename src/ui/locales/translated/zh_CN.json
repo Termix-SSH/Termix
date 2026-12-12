@@ -4207,6 +4207,460 @@
         "loading": "加载中...",
         "empty": "没有打开的远程会话"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "此主机未启用 Docker",
+        "validating": "正在验证 Docker...",
+        "connecting": "正在连接...",
+        "error": "错误",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "无法连接到 Docker",
+        "containerStarted": "容器 {{name}} 已启动",
+        "failedToStartContainer": "启动容器 {{name}} 失败：{{error}}",
+        "containerStopped": "容器 {{name}} 已停止",
+        "failedToStopContainer": "停止容器 {{name}} 失败：{{error}}",
+        "containerRestarted": "容器 {{name}} 已重启",
+        "failedToRestartContainer": "重启容器 {{name}} 失败：{{error}}",
+        "containerPaused": "容器 {{name}} 已暂停",
+        "containerUnpaused": "容器 {{name}} 已恢复",
+        "failedToTogglePauseContainer": "切换容器 {{name}} 的暂停状态失败：{{error}}",
+        "containerRemoved": "容器 {{name}} 已移除",
+        "failedToRemoveContainer": "移除容器 {{name}} 失败：{{error}}",
+        "image": "镜像",
+        "ports": "端口",
+        "noPorts": "无端口",
+        "start": "启动",
+        "stop": "停止",
+        "pause": "暂停",
+        "resume": "恢复",
+        "restart": "重启",
+        "remove": "移除",
+        "status": "状态",
+        "actions": "操作",
+        "confirmRemoveContainer": "确定要移除容器“{{name}}”吗？此操作无法撤销。",
+        "runningContainerWarning": "警告：此容器当前正在运行。移除它将首先停止该容器。",
+        "loadingContainers": "正在加载容器...",
+        "manager": "Docker 管理器",
+        "autoRefresh": "自动刷新",
+        "timestamps": "时间戳",
+        "lines": "行",
+        "filterLogs": "筛选日志...",
+        "refresh": "刷新",
+        "download": "下载",
+        "clear": "清除",
+        "logsDownloaded": "日志下载成功",
+        "copyLogs": "复制日志",
+        "logsCopied_other": "已复制 {{count}} 行",
+        "failedToCopyLogs": "复制日志失败",
+        "last50": "最近 50 条",
+        "last100": "最近 100 条",
+        "last500": "最近 500 条",
+        "last1000": "最近 1000 条",
+        "allLogs": "所有日志",
+        "noLogsMatching": "没有匹配“{{query}}”的日志",
+        "noLogsAvailable": "没有可用的日志",
+        "noContainersFound": "未找到容器",
+        "noContainersFoundHint": "此主机上没有可用的 Docker 容器",
+        "searchPlaceholder": "搜索容器...",
+        "allStatuses": "所有状态",
+        "stateRunning": "运行中",
+        "statePaused": "已暂停",
+        "stateExited": "已退出",
+        "stateRestarting": "正在重启",
+        "noContainersMatchFilters": "没有容器符合您的筛选条件",
+        "noContainersMatchFiltersHint": "请尝试调整搜索或筛选条件",
+        "failedToFetchStats": "获取容器统计信息失败",
+        "containerNotRunning": "容器未运行",
+        "startContainerToViewStats": "启动容器以查看统计信息",
+        "loadingStats": "正在加载统计信息...",
+        "errorLoadingStats": "加载统计信息时出错",
+        "noStatsAvailable": "无可用统计信息",
+        "cpuUsage": "CPU 使用率",
+        "current": "当前",
+        "memoryUsage": "内存使用率",
+        "networkIo": "网络 I/O",
+        "input": "输入",
+        "output": "输出",
+        "blockIo": "块 I/O",
+        "read": "读取",
+        "write": "写入",
+        "pids": "进程 ID",
+        "containerInformation": "容器信息",
+        "name": "名称",
+        "id": "ID",
+        "state": "状态",
+        "containerMustBeRunning": "容器必须处于运行状态才能访问控制台",
+        "verificationCodePrompt": "输入验证码",
+        "totpVerificationFailed": "TOTP 验证失败。请重试。",
+        "incorrectPassphrase": "密码短语不正确。请重试。",
+        "browserSignInFailed": "登录失败。请重试。",
+        "connectedTo": "已连接到 {{containerName}}",
+        "disconnected": "已断开连接",
+        "consoleError": "控制台错误",
+        "errorMessage": "错误：{{message}}",
+        "failedToConnect": "无法连接到容器",
+        "console": "控制台",
+        "selectShell": "选择 Shell",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "连接",
+        "disconnect": "断开连接",
+        "notConnected": "未连接",
+        "copyConsole": "复制控制台输出",
+        "consoleCopied": "已复制控制台输出",
+        "clickToConnect": "点击连接以启动 Shell 会话",
+        "connectingTo": "正在连接到 {{containerName}}...",
+        "containerNotFound": "未找到容器",
+        "backToList": "返回列表",
+        "logs": "日志",
+        "stats": "统计信息",
+        "consoleTab": "控制台",
+        "startContainerToAccess": "启动容器以访问控制台",
+        "noHostSelected": "未选择主机",
+        "failedToFetchLogs": "获取日志失败：{{error}}",
+        "failedToDownloadLogs": "下载日志失败：{{error}}",
+        "notEnabledHint": "在此主机的设置中启用 Docker 以管理其容器。",
+        "shellChanged": "Shell \"{{requested}}\" 不可用。改用 \"{{shell}}\"。",
+        "failedToConnectWithError": "连接失败：{{error}}",
+        "errorCode": "错误代码：{{code}}",
+        "stacks": {
+          "title": "堆栈",
+          "current": "容器",
+          "manage": "堆栈",
+          "new": "新建堆栈",
+          "create": "创建堆栈",
+          "search": "搜索堆栈...",
+          "loading": "正在加载堆栈...",
+          "empty": "暂无堆栈。堆栈位于此主机的 {{root}} 目录下，每个堆栈对应一个文件夹。",
+          "noMatches": "没有匹配的堆栈。",
+          "external": "位于堆栈文件夹之外",
+          "servicesRunning": "{{running}} / {{total}} 正在运行",
+          "listFailed": "无法加载堆栈",
+          "loadFailed": "无法加载该堆栈",
+          "notFound": "该堆栈已不存在。",
+          "state": {
+            "running": "运行中",
+            "partial": "部分运行",
+            "stopped": "已停止",
+            "paused": "已暂停",
+            "not-deployed": "未部署"
+          },
+          "name": "名称",
+          "nameHint": "创建于 {{root}}。请使用小写字母、数字、- 和 _。",
+          "nameInvalid": "仅允许使用小写字母、数字、- 和 _。",
+          "envOptional": "环境文件（可选）",
+          "created": "堆栈 {{name}} 已创建",
+          "createFailed": "无法创建堆栈",
+          "overview": "概览",
+          "compose": "Compose",
+          "env": "环境",
+          "deploy": "部署",
+          "redeploy": "拉取并部署",
+          "pull": "拉取",
+          "down": "停止并移除",
+          "destroy": "销毁",
+          "deleteFiles": "删除文件",
+          "keepFiles": "保留文件",
+          "confirm": {
+            "down": "是否停止并移除 {{name}} 的容器？卷将被保留。",
+            "destroy": "是否销毁 {{name}}？这将移除其容器、网络和卷。",
+            "deleteFiles": "是否同时从主机上删除 {{name}} 的堆栈文件夹？"
+          },
+          "done": {
+            "deploy": "{{name}} 已部署",
+            "redeploy": "{{name}} 已更新",
+            "pull": "{{name}} 的镜像已拉取",
+            "start": "已启动",
+            "stop": "已停止",
+            "restart": "已重启",
+            "pause": "已暂停",
+            "unpause": "已恢复",
+            "down": "{{name}} 已停止并移除",
+            "destroy": "{{name}} 已销毁"
+          },
+          "actionFailed": "操作失败",
+          "saved": "已保存",
+          "saveFailed": "无法保存",
+          "saveDeploy": "保存并部署",
+          "validate": "检查",
+          "validateFailed": "无法检查文件",
+          "valid": "Compose 文件有效。",
+          "invalid": "Compose 文件无效。",
+          "unsaved": "未保存的更改",
+          "noServices": "此堆栈没有服务。",
+          "notCreated": "未创建",
+          "noRunning": "没有服务正在运行。",
+          "service": "服务",
+          "allServices": "所有服务",
+          "follow": "跟随",
+          "noLogs": "暂无日志。",
+          "logsFailed": "无法加载日志",
+          "envTable": "表格",
+          "envRaw": "原始",
+          "addVariable": "添加变量",
+          "noVariables": "暂无变量。",
+          "variableName": "名称",
+          "variableValue": "值",
+          "reveal": "显示或隐藏值",
+          "events": "事件",
+          "eventsHint": "在此堆栈打开期间，您执行的操作和服务的变更。",
+          "noEvents": "暂无内容。操作和服务变更将显示在此处。",
+          "clearEvents": "清除",
+          "showOutput": "显示输出",
+          "eventState": "{{service}}：从 {{from}} 到 {{to}}",
+          "eventRemoved": "{{service}} 已移除",
+          "eventFailed": "失败：{{action}}",
+          "event": {
+            "deploy": "已部署 {{service}}",
+            "redeploy": "已拉取并部署 {{service}}",
+            "pull": "已为 {{service}} 拉取镜像",
+            "start": "已启动 {{service}}",
+            "stop": "已停止 {{service}}",
+            "restart": "已重启 {{service}}",
+            "pause": "已暂停 {{service}}",
+            "unpause": "已恢复 {{service}}",
+            "down": "已关闭 {{name}}",
+            "destroy": "已销毁 {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "更新",
+          "update": "更新容器",
+          "check": "检查更新",
+          "available": "有 {{count}} 个更新可用。再次检查",
+          "found": "{{count}} 个镜像有更新",
+          "none": "所有镜像均为最新版本",
+          "checkFailed": "无法检查更新",
+          "updated": "{{name}} 已更新",
+          "pulled": "已为 {{name}} 拉取镜像。请重建容器以使用新镜像。",
+          "failed": "无法更新 {{name}}：{{error}}"
+        },
+        "resources": {
+          "search": "搜索...",
+          "loading": "加载中...",
+          "listFailed": "无法加载列表",
+          "actionFailed": "操作失败",
+          "inspectFailed": "无法加载详细信息",
+          "noMatches": "无匹配结果",
+          "untagged": "未标记",
+          "repository": "仓库",
+          "tag": "标签",
+          "id": "ID",
+          "size": "大小",
+          "created": "创建时间",
+          "driver": "驱动",
+          "mountpoint": "挂载点",
+          "usage": "使用情况",
+          "inUse": "使用中",
+          "unused": "未使用",
+          "all": "全部",
+          "inspect": "详细信息",
+          "prune": "移除未使用的",
+          "image": {
+            "title": "镜像",
+            "count": "{{count}} 个镜像",
+            "add": "拉取镜像",
+            "save": "拉取",
+            "ref": "镜像",
+            "refHint": "例如 nginx:latest 或 ghcr.io/owner/app:1.2。拉取大镜像可能需要一些时间。",
+            "empty": "此主机上没有镜像",
+            "confirmRemove": "确定要移除镜像 {{name}} 吗？",
+            "confirmPrune": "确定要移除所有未被容器使用的镜像吗？这将释放大量空间，且这些镜像之后需要重新拉取。"
+          },
+          "volume": {
+            "title": "卷",
+            "count": "{{count}} 个卷",
+            "add": "新建卷",
+            "save": "创建",
+            "empty": "此主机上没有卷",
+            "confirmRemove": "确定要移除卷 {{name}} 吗？其数据将被删除。",
+            "confirmPrune": "确定要移除所有未被容器使用的卷吗？其数据将被删除。"
+          },
+          "network": {
+            "title": "网络",
+            "count": "{{count}} 个网络",
+            "add": "新建网络",
+            "save": "创建",
+            "subnet": "子网（可选）",
+            "empty": "此主机上没有网络",
+            "confirmRemove": "确定要移除网络 {{name}} 吗？",
+            "confirmPrune": "确定要移除所有未被容器使用的网络吗？"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "无法从剪贴板读取。请确保已授予剪贴板权限。",
+        "clipboardWriteFailed": "无法复制到剪贴板。请确保页面通过 HTTPS 或 localhost 提供。"
+      },
+      "permissions": {
+        "use": {
+          "title": "使用 Docker",
+          "description": "在启用 Docker 的主机上打开 Docker 管理器和容器控制台。"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "启用 Docker",
+            "description": "管理此主机上的容器。"
+          },
+          "containerRuntime": {
+            "label": "容器运行时",
+            "description": "选择在此主机上用于容器管理的 CLI",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI 路径",
+            "description": "Docker 或 Podman 程序的完整路径，适用于未将其添加到 PATH 环境变量的主机，例如 QNAP 上的 /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker。留空则使用上方指定的运行时。"
+          },
+          "dockerSudo": {
+            "label": "运行 Docker",
+            "description": "在此主机上执行 Docker 命令的方式。选择“使用密码的 sudo”将使用为此主机保存的 Sudo 密码。",
+            "none": "直接运行",
+            "password": "使用 sudo 和已保存的 Sudo 密码",
+            "passwordless": "使用免密 sudo"
+          },
+          "alertProblems": {
+            "label": "容器异常时发送警报",
+            "description": "当容器状态变为不健康、持续重启或因错误退出时，发送警报。"
+          },
+          "enableStacks": {
+            "label": "堆栈管理",
+            "description": "在此主机上管理 Compose 堆栈。管理员也必须允许此功能。"
+          },
+          "stacksRoot": {
+            "label": "堆栈文件夹",
+            "description": "主机上存放堆栈的文件夹，每个堆栈拥有包含 Compose 文件的独立文件夹。"
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "堆栈管理",
+            "description": "允许主机使用 Compose 堆栈管理功能。关闭此选项后，该功能将对所有人隐藏并禁用。"
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "需要远程服务器。请在设置中连接远程服务器以使用此连接类型。"
+      },
+      "hosts": {
+        "docsLink": "查看文档",
+        "hostNotFound": "未找到主机",
+        "loadingHost": "正在加载主机..."
+      },
+      "common": {
+        "remove": "移除",
+        "cancel": "取消",
+        "save": "保存"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "通过 SSH 管理主机上的 Docker 和 Podman 容器，支持日志、统计和控制台。"
+      },
+      "tile": {
+        "title": "容器",
+        "empty": "此主机上的 Docker 不可达。",
+        "running": "运行中",
+        "stopped": "已停止",
+        "unhealthy": "不健康"
+      },
+      "card": {
+        "title": "Docker 主机",
+        "loading": "加载中...",
+        "refresh": "再次检查",
+        "empty": "没有主机启用 Docker。",
+        "summary": "{{running}} / {{total}} 个容器正在运行",
+        "counts": "{{running}} 个运行中 | {{stopped}} 个已停止",
+        "unhealthy_other": "{{count}} 个不健康"
+      },
+      "operations": {
+        "list": {
+          "title": "列出容器"
+        },
+        "summary": {
+          "title": "容器摘要"
+        },
+        "start": {
+          "title": "启动容器"
+        },
+        "stop": {
+          "title": "停止容器"
+        },
+        "restart": {
+          "title": "重启容器"
+        },
+        "pause": {
+          "title": "暂停容器"
+        },
+        "unpause": {
+          "title": "恢复容器"
+        },
+        "remove": {
+          "title": "移除容器",
+          "force": "强制移除正在运行的容器"
+        },
+        "container": {
+          "title": "容器",
+          "image": "镜像",
+          "status": "状态",
+          "ports": "端口"
+        },
+        "unhealthy": {
+          "title": "不健康的容器"
+        },
+        "pullImage": {
+          "title": "拉取镜像"
+        },
+        "image": {
+          "ref": "镜像"
+        },
+        "removeImage": {
+          "title": "移除镜像"
+        },
+        "pruneImages": {
+          "title": "移除未使用的镜像",
+          "all": "同时移除未被容器使用的已标记镜像"
+        },
+        "createVolume": {
+          "title": "创建卷",
+          "name": "卷名称"
+        },
+        "removeVolume": {
+          "title": "移除卷",
+          "name": "卷名称"
+        },
+        "pruneVolumes": {
+          "title": "移除未使用的卷"
+        },
+        "createNetwork": {
+          "title": "创建网络",
+          "name": "网络名称",
+          "driver": "驱动",
+          "subnet": "子网",
+          "drivers": {
+            "bridge": "桥接",
+            "overlay": "覆盖",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "移除网络",
+          "name": "网络名称"
+        },
+        "pruneNetworks": {
+          "title": "移除未使用的网络"
+        }
+      },
+      "tree": {
+        "containers": "容器"
+      }
     }
   }
 }

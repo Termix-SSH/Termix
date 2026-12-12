@@ -4417,6 +4417,464 @@
         "loading": "טוען...",
         "empty": "אין הפעלות מרוחקות פתוחות"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "Docker אינו מופעל עבור מארח זה",
+        "validating": "מתבצעת אימות של Docker...",
+        "connecting": "מתחבר...",
+        "error": "שגיאה",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "החיבור ל-Docker נכשל",
+        "containerStarted": "המיכל {{name}} הופעל",
+        "failedToStartContainer": "הפעלת המיכל {{name}} נכשלה: {{error}}",
+        "containerStopped": "המיכל {{name}} הופסק",
+        "failedToStopContainer": "הפסקת המיכל {{name}} נכשלה: {{error}}",
+        "containerRestarted": "המיכל {{name}} הופעל מחדש",
+        "failedToRestartContainer": "הפעלה מחדש של המיכל {{name}} נכשלה: {{error}}",
+        "containerPaused": "המיכל {{name}} הושהה",
+        "containerUnpaused": "ההשהיה של המיכל {{name}} בוטלה",
+        "failedToTogglePauseContainer": "החלפת מצב ההשהיה של המיכל {{name}} נכשלה: {{error}}",
+        "containerRemoved": "המיכל {{name}} הוסר",
+        "failedToRemoveContainer": "הסרת המיכל {{name}} נכשלה: {{error}}",
+        "image": "דמות",
+        "ports": "יציאות",
+        "noPorts": "אין יציאות",
+        "start": "הפעל",
+        "stop": "עצור",
+        "pause": "השהה",
+        "resume": "המשך",
+        "restart": "הפעל מחדש",
+        "remove": "הסר",
+        "status": "מצב",
+        "actions": "פעולות",
+        "confirmRemoveContainer": "האם אתה בטוח שברצונך להסיר את המיכל '{{name}}'? פעולה זו אינה ניתנת לביטול.",
+        "runningContainerWarning": "אזהרה: מיכל זה פועל כעת. הסרתו תעצור את המיכל תחילה.",
+        "loadingContainers": "טוען מיכלים...",
+        "manager": "מנהל Docker",
+        "autoRefresh": "רענון אוטומטי",
+        "timestamps": "חותמות זמן",
+        "lines": "שורות",
+        "filterLogs": "סינון יומנים...",
+        "refresh": "רענן",
+        "download": "הורד",
+        "clear": "נקה",
+        "logsDownloaded": "היומנים הורדו בהצלחה",
+        "copyLogs": "העתק יומנים",
+        "logsCopied_one": "הועתקה שורה {{count}}",
+        "logsCopied_two": "הועתקו {{count}} שורות",
+        "logsCopied_other": "הועתקו {{count}} שורות",
+        "failedToCopyLogs": "העתקת היומנים נכשלה",
+        "last50": "50 האחרונות",
+        "last100": "100 האחרונות",
+        "last500": "500 האחרונות",
+        "last1000": "1000 האחרונות",
+        "allLogs": "כל היומנים",
+        "noLogsMatching": "אין יומנים התואמים ל-\"{{query}}\"",
+        "noLogsAvailable": "אין יומנים זמינים",
+        "noContainersFound": "לא נמצאו מיכלים",
+        "noContainersFoundHint": "אין מיכלי Docker זמינים במארח זה",
+        "searchPlaceholder": "חיפוש מיכלים...",
+        "allStatuses": "כל המצבים",
+        "stateRunning": "פועל",
+        "statePaused": "מושהה",
+        "stateExited": "יצא",
+        "stateRestarting": "מתבצעת הפעלה מחדש",
+        "noContainersMatchFilters": "אף מיכל אינו תואם את המסננים שלך",
+        "noContainersMatchFiltersHint": "נסה להתאים את קריטריוני החיפוש או הסינון שלך",
+        "failedToFetchStats": "נכשל בהשגת סטטיסטיקות המיכל",
+        "containerNotRunning": "המיכל אינו פועל",
+        "startContainerToViewStats": "הפעל את המיכל כדי לצפות בסטטיסטיקות",
+        "loadingStats": "טוען סטטיסטיקות...",
+        "errorLoadingStats": "שגיאה בטעינת סטטיסטיקות",
+        "noStatsAvailable": "אין סטטיסטיקות זמינות",
+        "cpuUsage": "ניצולת מעבד",
+        "current": "נוכחי",
+        "memoryUsage": "ניצולת זיכרון",
+        "networkIo": "קלט/פלט רשת",
+        "input": "קלט",
+        "output": "פלט",
+        "blockIo": "קלט/פלט בלוקים",
+        "read": "קריאה",
+        "write": "כתיבה",
+        "pids": "מזהי תהליכים",
+        "containerInformation": "מידע על המיכל",
+        "name": "שם",
+        "id": "מזהה",
+        "state": "מצב",
+        "containerMustBeRunning": "המיכל חייב להיות פעיל כדי לגשת לקונסולה",
+        "verificationCodePrompt": "הזן קוד אימות",
+        "totpVerificationFailed": "אימות TOTP נכשל. אנא נסה שוב.",
+        "incorrectPassphrase": "מילת הססמה שגויה. אנא נסה שוב.",
+        "browserSignInFailed": "התחברות נכשלה. אנא נסה שוב.",
+        "connectedTo": "מחובר ל-{{containerName}}",
+        "disconnected": "נתק",
+        "consoleError": "שגיאת קונסולה",
+        "errorMessage": "שגיאה: {{message}}",
+        "failedToConnect": "נכשל בחיבור למיכל",
+        "console": "קונסולה",
+        "selectShell": "בחר מעטפת",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "חבר",
+        "disconnect": "נתק",
+        "notConnected": "לא מחובר",
+        "copyConsole": "העתק פלט קונסולה",
+        "consoleCopied": "פלט הקונסולה הועתק",
+        "clickToConnect": "לחץ על חבר כדי להתחיל סשן מעטפת",
+        "connectingTo": "מתחבר ל-{{containerName}}...",
+        "containerNotFound": "המיכל לא נמצא",
+        "backToList": "חזרה לרשימה",
+        "logs": "יומנים",
+        "stats": "סטטיסטיקות",
+        "consoleTab": "קונסולה",
+        "startContainerToAccess": "הפעל את המיכל כדי לגשת לקונסולה",
+        "noHostSelected": "לא נבחר מארח",
+        "failedToFetchLogs": "נכשל בהשגת יומנים: {{error}}",
+        "failedToDownloadLogs": "נכשל בהורדת יומנים: {{error}}",
+        "notEnabledHint": "הפעל את Docker בהגדרות המארח הזה כדי לנהל את המיכלים שלו.",
+        "shellChanged": "המעטפת \"{{requested}}\" אינה זמינה. משתמשים ב-\"{{shell}}\" במקום.",
+        "failedToConnectWithError": "נכשל בחיבור: {{error}}",
+        "errorCode": "קוד שגיאה: {{code}}",
+        "stacks": {
+          "title": "סטקים",
+          "current": "מיכלים",
+          "manage": "סטקים",
+          "new": "סטק חדש",
+          "create": "צור סטק",
+          "search": "חיפוש סטקים...",
+          "loading": "טוען סטקים...",
+          "empty": "אין סטקים עדיין. סטקים נמצאים ב-{{root}} במארח זה, תיקיה לכל אחד.",
+          "noMatches": "אין סטקים תואמים.",
+          "external": "מחוץ לתיקיית הסטקים",
+          "servicesRunning": "{{running}} מתוך {{total}} פעילים",
+          "listFailed": "לא ניתן לטעון את הסטקים",
+          "loadFailed": "לא ניתן לטעון את הסטק",
+          "notFound": "סטק זה אינו קיים עוד.",
+          "state": {
+            "running": "פעיל",
+            "partial": "חלקי",
+            "stopped": "עצור",
+            "paused": "מושהה",
+            "not-deployed": "לא פרוס"
+          },
+          "name": "שם",
+          "nameHint": "נוצר ב-{{root}}. השתמש באותיות קטנות, מספרים, - ו-_.",
+          "nameInvalid": "השתמש רק באותיות קטנות, מספרים, - ו-_.",
+          "envOptional": "קובץ סביבה (אופציונלי)",
+          "created": "הסטק {{name}} נוצר",
+          "createFailed": "לא ניתן ליצור את הסטק",
+          "overview": "סקירה כללית",
+          "compose": "Compose",
+          "env": "סביבה",
+          "deploy": "פרוס",
+          "redeploy": "משוך ופרוס",
+          "pull": "משוך",
+          "down": "הורד",
+          "destroy": "השמד",
+          "deleteFiles": "מחק קבצים",
+          "keepFiles": "שמור קבצים",
+          "confirm": {
+            "down": "לעצור ולהסיר את המיכלים של {{name}}? כרכים נשמרים.",
+            "destroy": "להשמיד את {{name}}? פעולה זו תסיר את המיכלים, הרשתות והכרכים שלו.",
+            "deleteFiles": "למחוק גם את תיקיית הסטק של {{name}} מהמארח?"
+          },
+          "done": {
+            "deploy": "{{name}} פרוס",
+            "redeploy": "{{name}} עודכן",
+            "pull": "הדגמים נמשכו עבור {{name}}",
+            "start": "הופעל",
+            "stop": "הופסק",
+            "restart": "הופעל מחדש",
+            "pause": "מושהה",
+            "unpause": "התחדש",
+            "down": "{{name}} הורד",
+            "destroy": "{{name}} הושמד"
+          },
+          "actionFailed": "הפעולה נכשלה",
+          "saved": "נשמר",
+          "saveFailed": "לא ניתן לשמור",
+          "saveDeploy": "שמור ופרוס",
+          "validate": "בדוק",
+          "validateFailed": "לא ניתן לבדוק את הקובץ",
+          "valid": "קובץ ה-Compose תקין.",
+          "invalid": "קובץ ה-Compose אינו תקין.",
+          "unsaved": "שינויים שלא נשמרו",
+          "noServices": "סטק זה אינו מכיל שירותים.",
+          "notCreated": "לא נוצר",
+          "noRunning": "אף שירות אינו פעיל.",
+          "service": "שירות",
+          "allServices": "כל השירותים",
+          "follow": "מעקב",
+          "noLogs": "אין יומנים עדיין.",
+          "logsFailed": "לא ניתן לטעון יומנים",
+          "envTable": "טבלה",
+          "envRaw": "גולמי",
+          "addVariable": "הוסף משתנה",
+          "noVariables": "אין משתנים עדיין.",
+          "variableName": "שם",
+          "variableValue": "ערך",
+          "reveal": "הצג או הסתר ערך",
+          "events": "אירועים",
+          "eventsHint": "פעולות שביצעת ושינויים בשירותים בזמן שהסטאק פתוח.",
+          "noEvents": "אין עדיין. פעולות ושינויים בשירותים יופיעו כאן.",
+          "clearEvents": "נקה",
+          "showOutput": "הצג פלט",
+          "eventState": "{{service}}: מ-{{from}} ל-{{to}}",
+          "eventRemoved": "{{service}} הוסר",
+          "eventFailed": "נכשל: {{action}}",
+          "event": {
+            "deploy": "הוצא לפועל {{service}}",
+            "redeploy": "משך והוצא לפועל {{service}}",
+            "pull": "משך תמונות עבור {{service}}",
+            "start": "התחיל {{service}}",
+            "stop": "עצר {{service}}",
+            "restart": "הפעיל מחדש {{service}}",
+            "pause": "השהה {{service}}",
+            "unpause": "המשך {{service}}",
+            "down": "הורד {{name}}",
+            "destroy": "הרס {{name}}"
+          }
+        },
+        "updates": {
+          "badge": "עדכון",
+          "update": "עדכן מיכל",
+          "check": "בדוק עדכונים",
+          "available": "זמינים {{count}} עדכונים. בדוק שוב",
+          "found": "ל-{{count}} תמונות יש עדכונים",
+          "none": "כל התמונות מעודכנות",
+          "checkFailed": "לא ניתן לבדוק עדכונים",
+          "updated": "{{name}} עודכן",
+          "pulled": "תמונה נמשכה עבור {{name}}. צור מחדש את המיכל כדי להשתמש בה.",
+          "failed": "לא ניתן לעדכן את {{name}}: {{error}}"
+        },
+        "resources": {
+          "search": "חיפוש...",
+          "loading": "טוען...",
+          "listFailed": "לא ניתן לטעון את הרשימה",
+          "actionFailed": "הפעולה נכשלה",
+          "inspectFailed": "לא ניתן לטעון את הפרטים",
+          "noMatches": "אין תוצאות תואמות",
+          "untagged": "ללא תג",
+          "repository": "מאגר",
+          "tag": "תג",
+          "id": "מזהה",
+          "size": "גודל",
+          "created": "נוצר",
+          "driver": "נהג",
+          "mountpoint": "נקודת חיבור",
+          "usage": "שימוש",
+          "inUse": "בשימוש",
+          "unused": "לא בשימוש",
+          "all": "הכל",
+          "inspect": "פרטים",
+          "prune": "הסר לא בשימוש",
+          "image": {
+            "title": "דגמים",
+            "count": "תמונות: {{count}}",
+            "add": "הורד דגם",
+            "save": "הורד",
+            "ref": "דגם",
+            "refHint": "למשל nginx:latest או ghcr.io/owner/app:1.2. הורדת דגם גדול עשויה לקחת זמן.",
+            "empty": "אין דגמים במארח זה",
+            "confirmRemove": "להסיר את הדגם {{name}}?",
+            "confirmPrune": "להסיר כל דגם שאף מיכל לא משתמש בו? פעולה זו יכולה לשחרר הרבה מקום, והדגמים יצטרכו להיורד שוב מאוחר יותר."
+          },
+          "volume": {
+            "title": "כרכים",
+            "count": "כרכים: {{count}}",
+            "add": "כרך חדש",
+            "save": "צור",
+            "empty": "אין כרכים במארח זה",
+            "confirmRemove": "להסיר את הכרך {{name}}? הנתונים שלו יימחקו.",
+            "confirmPrune": "להסיר כל כרך שאף מיכל לא משתמש בו? הנתונים שלהם יימחקו."
+          },
+          "network": {
+            "title": "רשתות",
+            "count": "רשתות: {{count}}",
+            "add": "רשת חדשה",
+            "save": "צור",
+            "subnet": "תת-רשת (אופציונלי)",
+            "empty": "אין רשתות במארח זה",
+            "confirmRemove": "להסיר את הרשת {{name}}?",
+            "confirmPrune": "להסיר כל רשת שאף מיכל לא משתמש בה?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "נכשל בקריאה מהלוח. ודא שהרשאות הלוח מוענקות.",
+        "clipboardWriteFailed": "נכשל בהעתקה ללוח. ודא שהדף מוגש דרך HTTPS או localhost."
+      },
+      "permissions": {
+        "use": {
+          "title": "השתמש ב-Docker",
+          "description": "פתח את מנהל ה-Docker וקונסולות המיכלים במארחים עם Docker מופעל."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "הפעל Docker",
+            "description": "ניהול מיכלים במארח זה."
+          },
+          "containerRuntime": {
+            "label": "סביבת הרצת מיכלים",
+            "description": "בחר את שורת הפקודה המשמשת לניהול מיכלים במארח זה",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "נתיב CLI",
+            "description": "הנתיב המלא לתוכנית docker או podman, עבור מארחים שבהם היא אינה נמצאת ב-PATH, כמו /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker ב-QNAP. השאר ריק כדי להשתמש בסביבת הרuntime שצוינה למעלה."
+          },
+          "dockerSudo": {
+            "label": "הפעל את Docker",
+            "description": "כיצד פקודות Docker מופעלות במארח זה. שימוש ב-sudo עם סיסמה משתמש בסיסמת ה-Sudo שנשמרה עבור מארח זה.",
+            "none": "באופן ישיר",
+            "password": "עם sudo וסיסמת ה-Sudo שנשמרה",
+            "passwordless": "עם sudo ללא סיסמה"
+          },
+          "alertProblems": {
+            "label": "התראה על בעיות במיכלים",
+            "description": "שלח התראה כאשר מיכל הופך ללא תקין, ממשיך להתחיל מחדש או יוצא עם שגיאה."
+          },
+          "enableStacks": {
+            "label": "ניהול סטאקים",
+            "description": "נהל סטאקים של Compose במארח זה. מנהל מערכת חייב גם לאפשר זאת."
+          },
+          "stacksRoot": {
+            "label": "תיקיית סטאקים",
+            "description": "התיקייה במארח שבה לכל סטאק יש תיקייה משלו עם קובץ Compose."
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "ניהול סטאקים",
+            "description": "אפשר למארחים להשתמש בניהול סטאקים של Compose. כשזה כבוי, זה מוסתר וחסום לכולם."
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "נדרש שרת מרוחק. חבר שרת מרוחק בהגדרות כדי להשתמש בסוג חיבור זה."
+      },
+      "hosts": {
+        "docsLink": "צפייה בתיעוד",
+        "hostNotFound": "המארח לא נמצא",
+        "loadingHost": "טוען מארח..."
+      },
+      "common": {
+        "remove": "הסר",
+        "cancel": "ביטול",
+        "save": "שמור"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "ניהול מכלי Docker ו-Podman במארחים שלך דרך SSH, כולל יומנים, סטטיסטיקות ומסוף."
+      },
+      "tile": {
+        "title": "מיכלים",
+        "empty": "Docker אינו נגיש במארח זה.",
+        "running": "פעיל",
+        "stopped": "עצור",
+        "unhealthy": "לא תקין"
+      },
+      "card": {
+        "title": "מארחי Docker",
+        "loading": "טוען...",
+        "refresh": "בדיקה שוב",
+        "empty": "לא נמצאו מארחים עם Docker מופעל.",
+        "summary": "{{running}} מתוך {{total}} מכלים פעילים",
+        "counts": "{{running}} פעילים | {{stopped}} מושהים",
+        "unhealthy_one": "{{count}} לא תקין",
+        "unhealthy_two": "{{count}} לא תקינים",
+        "unhealthy_other": "{{count}} לא תקינים"
+      },
+      "operations": {
+        "list": {
+          "title": "רשימת מיכלים"
+        },
+        "summary": {
+          "title": "סיכום מיכל"
+        },
+        "start": {
+          "title": "הפעל מיכל"
+        },
+        "stop": {
+          "title": "עצור מיכל"
+        },
+        "restart": {
+          "title": "התחל מחדש מיכל"
+        },
+        "pause": {
+          "title": "השהה מיכל"
+        },
+        "unpause": {
+          "title": "המשך מיכל"
+        },
+        "remove": {
+          "title": "הסר מיכל",
+          "force": "הסר בכוח מיכל פעיל"
+        },
+        "container": {
+          "title": "מיכלים",
+          "image": "דמות",
+          "status": "סטטוס",
+          "ports": "יציאות"
+        },
+        "unhealthy": {
+          "title": "מיכלים לא תקינים"
+        },
+        "pullImage": {
+          "title": "הורד דגם"
+        },
+        "image": {
+          "ref": "דגם"
+        },
+        "removeImage": {
+          "title": "הסר דגם"
+        },
+        "pruneImages": {
+          "title": "הסר דגמים לא בשימוש",
+          "all": "הסר גם דגמים עם תג שאף מיכל לא משתמש בהם"
+        },
+        "createVolume": {
+          "title": "צור כרך",
+          "name": "שם כרך"
+        },
+        "removeVolume": {
+          "title": "הסר כרך",
+          "name": "שם כרך"
+        },
+        "pruneVolumes": {
+          "title": "הסר כרכים לא בשימוש"
+        },
+        "createNetwork": {
+          "title": "צור רשת",
+          "name": "שם רשת",
+          "driver": "נהג",
+          "subnet": "תת-רשת",
+          "drivers": {
+            "bridge": "גשר",
+            "overlay": "Overlay",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "הסר רשת",
+          "name": "שם הרשת"
+        },
+        "pruneNetworks": {
+          "title": "הסר רשתות לא בשימוש"
+        }
+      },
+      "tree": {
+        "containers": "מיכלים"
+      }
     }
   }
 }

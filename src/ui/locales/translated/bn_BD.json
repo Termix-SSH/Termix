@@ -4312,6 +4312,462 @@
         "loading": "লোড হচ্ছে...",
         "empty": "কোনো খোলা রিমোট সেশন নেই"
       }
+    },
+    "docker": {
+      "docker": {
+        "notEnabled": "এই হোস্টের জন্য Docker সক্রিয় নয়",
+        "validating": "Docker যাচাই করা হচ্ছে...",
+        "connecting": "সংযোগ করা হচ্ছে...",
+        "error": "ত্রুটি",
+        "version": "{{runtime}} {{version}}",
+        "connectionFailed": "Docker-এ সংযোগ করতে ব্যর্থ হয়েছে",
+        "containerStarted": "কন্টেইনার {{name}} শুরু হয়েছে",
+        "failedToStartContainer": "কন্টেইনার {{name}} শুরু করতে ব্যর্থ হয়েছে: {{error}}",
+        "containerStopped": "কন্টেইনার {{name}} থামানো হয়েছে",
+        "failedToStopContainer": "কন্টেইনার {{name}} থামাতে ব্যর্থ হয়েছে: {{error}}",
+        "containerRestarted": "কন্টেইনার {{name}} পুনরায় চালু হয়েছে",
+        "failedToRestartContainer": "কন্টেইনার {{name}} পুনরায় চালু করতে ব্যর্থ হয়েছে: {{error}}",
+        "containerPaused": "কন্টেইনার {{name}} বিরতি দেওয়া হয়েছে",
+        "containerUnpaused": "কন্টেইনার {{name}}-এর বিরতি সরানো হয়েছে",
+        "failedToTogglePauseContainer": "কন্টেইনার {{name}}-এর বিরতি টগল করতে ব্যর্থ হয়েছে: {{error}}",
+        "containerRemoved": "কন্টেইনার {{name}} সরানো হয়েছে",
+        "failedToRemoveContainer": "কন্টেইনার {{name}} সরাতে ব্যর্থ হয়েছে: {{error}}",
+        "image": "ইমেজ",
+        "ports": "পোর্ট",
+        "noPorts": "কোনো পোর্ট নেই",
+        "start": "শুরু করুন",
+        "stop": "থামান",
+        "pause": "বিরতি দিন",
+        "resume": "পুনরায় শুরু করুন",
+        "restart": "পুনরায় চালু করুন",
+        "remove": "সরান",
+        "status": "অবস্থা",
+        "actions": "অ্যাকশন",
+        "confirmRemoveContainer": "আপনি কি নিশ্চিত যে আপনি কন্টেইনার '{{name}}' সরিয়ে ফেলতে চান? এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।",
+        "runningContainerWarning": "সতর্কতা: এই কন্টেইনারটি বর্তমানে চলমান। এটি সরানোর আগে কন্টেইনারটি থামানো হবে।",
+        "loadingContainers": "কন্টেইনার লোড হচ্ছে...",
+        "manager": "Docker ম্যানেজার",
+        "autoRefresh": "স্বয়ংক্রিয় রিফ্রেশ",
+        "timestamps": "টাইমস্ট্যাম্প",
+        "lines": "লাইন",
+        "filterLogs": "লগ ফিল্টার করুন...",
+        "refresh": "রিফ্রেশ",
+        "download": "ডাউনলোড",
+        "clear": "সাফ করুন",
+        "logsDownloaded": "লগ সফলভাবে ডাউনলোড হয়েছে",
+        "copyLogs": "লগ কপি করুন",
+        "logsCopied_one": "{{count}} লাইন কপি করা হয়েছে",
+        "logsCopied_other": "{{count}} লাইন কপি করা হয়েছে",
+        "failedToCopyLogs": "লগ কপি করতে ব্যর্থ হয়েছে",
+        "last50": "শেষ ৫০টি",
+        "last100": "শেষ ১০০টি",
+        "last500": "শেষ ৫০০টি",
+        "last1000": "শেষ ১০০০টি",
+        "allLogs": "সব লগ",
+        "noLogsMatching": "\"{{query}}\" এর সাথে মিলে এমন কোনো লগ নেই",
+        "noLogsAvailable": "কোনো লগ উপলব্ধ নেই",
+        "noContainersFound": "কোনো কন্টেইনার পাওয়া যায়নি",
+        "noContainersFoundHint": "এই হোস্টে কোনো Docker কন্টেইনার উপলব্ধ নেই",
+        "searchPlaceholder": "কন্টেইনার খুঁজুন...",
+        "allStatuses": "সব অবস্থা",
+        "stateRunning": "চলমান",
+        "statePaused": "বিরতিপ্রাপ্ত",
+        "stateExited": "বন্ধ",
+        "stateRestarting": "পুনরায় চালু হচ্ছে",
+        "noContainersMatchFilters": "আপনার ফিল্টারের সাথে মিলে এমন কোনো কন্টেইনার নেই",
+        "noContainersMatchFiltersHint": "আপনার অনুসন্ধান বা ফিল্টার মানদণ্ড পরিবর্তন করে দেখুন",
+        "failedToFetchStats": "কন্টেইনার পরিসংখ্যান আনতে ব্যর্থ হয়েছে",
+        "containerNotRunning": "কন্টেইনার চলছে না",
+        "startContainerToViewStats": "পরিসংখ্যান দেখতে কন্টেইনারটি চালু করুন",
+        "loadingStats": "পরিসংখ্যান লোড হচ্ছে...",
+        "errorLoadingStats": "পরিসংখ্যান লোড করতে ত্রুটি হয়েছে",
+        "noStatsAvailable": "কোনো পরিসংখ্যান উপলব্ধ নেই",
+        "cpuUsage": "CPU ব্যবহার",
+        "current": "বর্তমান",
+        "memoryUsage": "মেমোরি ব্যবহার",
+        "networkIo": "নেটওয়ার্ক I/O",
+        "input": "ইনপুট",
+        "output": "আউটপুট",
+        "blockIo": "ব্লক I/O",
+        "read": "পড়ুন",
+        "write": "লিখুন",
+        "pids": "PIDs",
+        "containerInformation": "কন্টেইনার তথ্য",
+        "name": "নাম",
+        "id": "ID",
+        "state": "অবস্থা",
+        "containerMustBeRunning": "কনসোল অ্যাক্সেস করতে কন্টেইনারটি চলতে হবে",
+        "verificationCodePrompt": "যাচাইকরণ কোড লিখুন",
+        "totpVerificationFailed": "TOTP যাচাইকরণ ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+        "incorrectPassphrase": "ভুল পাসফ্রেজ। অনুগ্রহ করে আবার চেষ্টা করুন।",
+        "browserSignInFailed": "সাইন-ইন ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+        "connectedTo": "{{containerName}} এর সাথে সংযুক্ত",
+        "disconnected": "সংযোগ বিচ্ছিন্ন",
+        "consoleError": "কনসোল ত্রুটি",
+        "errorMessage": "ত্রুটি: {{message}}",
+        "failedToConnect": "কন্টেইনারের সাথে সংযোগ স্থাপনে ব্যর্থ হয়েছে",
+        "console": "কনসোল",
+        "selectShell": "শেল নির্বাচন করুন",
+        "bash": "Bash",
+        "sh": "sh",
+        "ash": "ash",
+        "connect": "সংযোগ করুন",
+        "disconnect": "সংযোগ বিচ্ছিন্ন করুন",
+        "notConnected": "সংযুক্ত নয়",
+        "copyConsole": "কনসোল আউটপুট কপি করুন",
+        "consoleCopied": "কনসোল আউটপুট কপি করা হয়েছে",
+        "clickToConnect": "শেল সেশন শুরু করতে সংযোগ করুন",
+        "connectingTo": "{{containerName}} এর সাথে সংযুক্ত হচ্ছে...",
+        "containerNotFound": "কন্টেইনার পাওয়া যায়নি",
+        "backToList": "তালিকায় ফিরে যান",
+        "logs": "লগ",
+        "stats": "পরিসংখ্যান",
+        "consoleTab": "কনসোল",
+        "startContainerToAccess": "কনসোল অ্যাক্সেস করতে কন্টেইনারটি চালু করুন",
+        "noHostSelected": "কোনো হোস্ট নির্বাচন করা হয়নি",
+        "failedToFetchLogs": "লগ আনতে ব্যর্থ হয়েছে: {{error}}",
+        "failedToDownloadLogs": "লগ ডাউনলোড করতে ব্যর্থ হয়েছে: {{error}}",
+        "notEnabledHint": "এই হোস্টের কন্টেইনার পরিচালনা করতে সেটিংস থেকে Docker চালু করুন।",
+        "shellChanged": "শেল \"{{requested}}\" উপলব্ধ নয়। এর পরিবর্তে \"{{shell}}\" ব্যবহার করা হচ্ছে।",
+        "failedToConnectWithError": "সংযোগ স্থাপনে ব্যর্থ হয়েছে: {{error}}",
+        "errorCode": "ত্রুটি কোড: {{code}}",
+        "stacks": {
+          "title": "স্ট্যাক",
+          "current": "কন্টেইনার",
+          "manage": "স্ট্যাক",
+          "new": "নতুন স্ট্যাক",
+          "create": "স্ট্যাক তৈরি করুন",
+          "search": "স্ট্যাক খুঁজুন...",
+          "loading": "স্ট্যাক লোড হচ্ছে...",
+          "empty": "এখনো কোনো স্ট্যাক নেই। এই হোস্টে স্ট্যাকগুলো {{root}}-এ থাকে, প্রতিটি স্ট্যাকের জন্য একটি ফোল্ডার।",
+          "noMatches": "কোনো স্ট্যাক মিলেনি।",
+          "external": "স্ট্যাক ফোল্ডারের বাইরে",
+          "servicesRunning": "{{total}} এর মধ্যে {{running}} চলছে",
+          "listFailed": "স্ট্যাক লোড করা যায়নি",
+          "loadFailed": "স্ট্যাক লোড করা যায়নি",
+          "notFound": "এই স্ট্যাকটি আর বিদ্যমান নেই।",
+          "state": {
+            "running": "চলছে",
+            "partial": "আংশিক",
+            "stopped": "বন্ধ",
+            "paused": "বিরতি",
+            "not-deployed": "ডেপ্লয় করা হয়নি"
+          },
+          "name": "নাম",
+          "nameHint": "{{root}}-এ তৈরি। ছোট হাতের ইংরেজি অক্ষর, সংখ্যা, - এবং _ ব্যবহার করুন।",
+          "nameInvalid": "শুধুমাত্র ছোট হাতের ইংরেজি অক্ষর, সংখ্যা, - এবং _ ব্যবহার করুন।",
+          "envOptional": "এনভায়রনমেন্ট ফাইল (ঐচ্ছিক)",
+          "created": "স্ট্যাক {{name}} তৈরি হয়েছে",
+          "createFailed": "স্ট্যাক তৈরি করা যায়নি",
+          "overview": "সংক্ষিপ্ত বিবরণ",
+          "compose": "কম্পোজ",
+          "env": "এনভায়রনমেন্ট",
+          "deploy": "ডেপ্লয়",
+          "redeploy": "পুল এবং ডেপ্লয়",
+          "pull": "পুল",
+          "down": "বন্ধ করুন",
+          "destroy": "ধ্বংস করুন",
+          "deleteFiles": "ফাইল মুছুন",
+          "keepFiles": "ফাইল রাখুন",
+          "confirm": {
+            "down": "{{name}}-এর কন্টেইনারগুলো বন্ধ এবং অপসারণ করবেন? ভলিউমগুলো সংরক্ষিত থাকবে।",
+            "destroy": "{{name}} ধ্বংস করবেন? এটি এর কন্টেইনার, নেটওয়ার্ক এবং ভলিউম অপসারণ করবে।",
+            "deleteFiles": "{{name}}-এর স্ট্যাক ফোল্ডারটি হোস্ট থেকেও মুছে ফেলবেন?"
+          },
+          "done": {
+            "deploy": "{{name}} ডেপ্লয় হয়েছে",
+            "redeploy": "{{name}} আপডেট হয়েছে",
+            "pull": "{{name}}-এর জন্য ইমেজ পুল হয়েছে",
+            "start": "শুরু হয়েছে",
+            "stop": "বন্ধ হয়েছে",
+            "restart": "পুনরায় চালু হয়েছে",
+            "pause": "বিরতি নেওয়া হয়েছে",
+            "unpause": "পুনরায় চালু হয়েছে",
+            "down": "{{name}} বন্ধ করা হয়েছে",
+            "destroy": "{{name}} ধ্বংস করা হয়েছে"
+          },
+          "actionFailed": "অ্যাকশনটি ব্যর্থ হয়েছে",
+          "saved": "সংরক্ষিত হয়েছে",
+          "saveFailed": "সংরক্ষণ করা যায়নি",
+          "saveDeploy": "সংরক্ষণ এবং ডেপ্লয়",
+          "validate": "চেক করুন",
+          "validateFailed": "ফাইলটি চেক করা যায়নি",
+          "valid": "কম্পোজ ফাইলটি বৈধ।",
+          "invalid": "কম্পোজ ফাইলটি বৈধ নয়।",
+          "unsaved": "সংরক্ষণ না করা পরিবর্তন",
+          "noServices": "এই স্ট্যাকে কোনো সার্ভিস নেই।",
+          "notCreated": "তৈরি করা হয়নি",
+          "noRunning": "কোনো সার্ভিস চলছে না।",
+          "service": "সার্ভিস",
+          "allServices": "সব সার্ভিস",
+          "follow": "ফলো",
+          "noLogs": "এখনো কোনো লগ নেই।",
+          "logsFailed": "লগ লোড করা যায়নি",
+          "envTable": "টেবিল",
+          "envRaw": "র‍aw",
+          "addVariable": "ভেরিয়েবল যোগ করুন",
+          "noVariables": "এখনো কোনো ভেরিয়েবল নেই।",
+          "variableName": "নাম",
+          "variableValue": "মান",
+          "reveal": "মান দেখান বা লুকান",
+          "events": "ইভেন্ট",
+          "eventsHint": "এই স্ট্যাক খোলা থাকাকালীন আপনি যেসব অ্যাকশন চালান এবং সার্ভিসে যেসব পরিবর্তন হয়।",
+          "noEvents": "এখনো কিছু নেই। অ্যাকশন এবং সার্ভিসের পরিবর্তন এখানে দেখা যাবে।",
+          "clearEvents": "মুছে ফেলুন",
+          "showOutput": "আউটপুট দেখান",
+          "eventState": "{{service}}: {{from}} থেকে {{to}}",
+          "eventRemoved": "{{service}} মুছে ফেলা হয়েছে",
+          "eventFailed": "ব্যর্থ: {{action}}",
+          "event": {
+            "deploy": "{{service}} ডিপ্লয় করা হয়েছে",
+            "redeploy": "{{service}} পুল এবং ডিপ্লয় করা হয়েছে",
+            "pull": "{{service}} এর জন্য ইমেজ পুল করা হয়েছে",
+            "start": "{{service}} শুরু করা হয়েছে",
+            "stop": "{{service}} থামানো হয়েছে",
+            "restart": "{{service}} রিস্টার্ট করা হয়েছে",
+            "pause": "{{service}} পজ করা হয়েছে",
+            "unpause": "{{service}} রিজুম করা হয়েছে",
+            "down": "{{name}} নামিয়ে আনা হয়েছে",
+            "destroy": "{{name}} ধ্বংস করা হয়েছে"
+          }
+        },
+        "updates": {
+          "badge": "আপডেট",
+          "update": "কন্টেইনার আপডেট করুন",
+          "check": "আপডেটের জন্য চেক করুন",
+          "available": "{{count}} টি আপডেট উপলব্ধ। আবার চেক করুন",
+          "found": "{{count}} টি ইমেজে আপডেট আছে",
+          "none": "সব ইমেজ আপডেট করা আছে",
+          "checkFailed": "আপডেটের জন্য চেক করা যায়নি",
+          "updated": "{{name}} আপডেট করা হয়েছে",
+          "pulled": "{{name}} এর জন্য ইমেজ পুল করা হয়েছে। এটি ব্যবহার করতে কন্টেইনারটি পুনরায় তৈরি করুন।",
+          "failed": "{{name}} আপডেট করা যায়নি: {{error}}"
+        },
+        "resources": {
+          "search": "অনুসন্ধান করুন...",
+          "loading": "লোড হচ্ছে...",
+          "listFailed": "তালিকা লোড করা যায়নি",
+          "actionFailed": "অ্যাকশনটি ব্যর্থ হয়েছে",
+          "inspectFailed": "বিস্তারিত তথ্য লোড করা যায়নি",
+          "noMatches": "কিছুই মিলছে না",
+          "untagged": "অনট্যাগড",
+          "repository": "রিপোজিটরি",
+          "tag": "ট্যাগ",
+          "id": "আইডি",
+          "size": "আকার",
+          "created": "তৈরি হয়েছে",
+          "driver": "ড্রাইভার",
+          "mountpoint": "মাউন্টপয়েন্ট",
+          "usage": "ব্যবহার",
+          "inUse": "ব্যবহৃত",
+          "unused": "অব্যবহৃত",
+          "all": "সব",
+          "inspect": "বিস্তারিত",
+          "prune": "অব্যবহৃত মুছুন",
+          "image": {
+            "title": "ইমেজ",
+            "count": "{{count}}টি ইমেজ",
+            "add": "ইমেজ পুল করুন",
+            "save": "পুল",
+            "ref": "ইমেজ",
+            "refHint": "যেমন nginx:latest অথবা ghcr.io/owner/app:1.2। বড় ইমেজ পুল করতে কিছু সময় লাগতে পারে।",
+            "empty": "এই হোস্টে কোনো ইমেজ নেই",
+            "confirmRemove": "ইমেজ {{name}} মুছবেন?",
+            "confirmPrune": "যেসব ইমেজ কোনো কন্টেইনার ব্যবহার করছে না, সেগুলো মুছবেন? এতে অনেক জায়গা ফাঁকা হতে পারে এবং পরে ইমেজগুলো আবার পুল করতে হবে।"
+          },
+          "volume": {
+            "title": "ভলিউম",
+            "count": "{{count}}টি ভলিউম",
+            "add": "নতুন ভলিউম",
+            "save": "তৈরি করুন",
+            "empty": "এই হোস্টে কোনো ভলিউম নেই",
+            "confirmRemove": "ভলিউম {{name}} মুছবেন? এর ডেটা মুছে যাবে।",
+            "confirmPrune": "যেসব ভলিউম কোনো কন্টেইনার ব্যবহার করছে না, সেগুলো মুছবেন? তাদের ডেটা মুছে যাবে।"
+          },
+          "network": {
+            "title": "নেটওয়ার্ক",
+            "count": "{{count}}টি নেটওয়ার্ক",
+            "add": "নতুন নেটওয়ার্ক",
+            "save": "তৈরি করুন",
+            "subnet": "সাবনেট (ঐচ্ছিক)",
+            "empty": "এই হোস্টে কোনো নেটওয়ার্ক নেই",
+            "confirmRemove": "নেটওয়ার্ক {{name}} মুছবেন?",
+            "confirmPrune": "যেসব নেটওয়ার্ক কোনো কন্টেইনার ব্যবহার করছে না, সেগুলো মুছবেন?"
+          }
+        }
+      },
+      "nav": {
+        "docker": "Docker"
+      },
+      "terminal": {
+        "clipboardReadFailed": "ক্লিপবোর্ড থেকে পড়তে ব্যর্থ হয়েছে। নিশ্চিত করুন যে ক্লিপবোর্ডের অনুমতি দেওয়া হয়েছে।",
+        "clipboardWriteFailed": "ক্লিপবোর্ডে কপি করতে ব্যর্থ হয়েছে। নিশ্চিত করুন যে পৃষ্ঠাটি HTTPS বা localhost এর মাধ্যমে পরিবেশিত হচ্ছে।"
+      },
+      "permissions": {
+        "use": {
+          "title": "Docker ব্যবহার করুন",
+          "description": "Docker সক্রিয় হোস্টে Docker ম্যানেজার এবং কন্টেইনার কনসোল খুলুন।"
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Docker সক্রিয় করুন",
+            "description": "এই হোস্টে কন্টেইনার পরিচালনা করুন।"
+          },
+          "containerRuntime": {
+            "label": "কন্টেইনার রানটাইম",
+            "description": "এই হোস্টে কন্টেইনার পরিচালনার জন্য ব্যবহৃত CLI নির্বাচন করুন",
+            "docker": "Docker",
+            "podman": "Podman"
+          },
+          "dockerPath": {
+            "label": "CLI পথ",
+            "description": "Docker বা podman প্রোগ্রামের সম্পূর্ণ পথ, যেসব হোস্টে এটি PATH-এ নেই, যেমন QNAP-এর জন্য /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker। উপরের রানটাইম ব্যবহার করতে খালি রাখুন।"
+          },
+          "dockerSudo": {
+            "label": "Docker চালান",
+            "description": "এই হোস্টে Docker কমান্ড কীভাবে চলে। পাসওয়ার্ড সহ Sudo ব্যবহার করে এই হোস্টের জন্য সংরক্ষিত Sudo পাসওয়ার্ড ব্যবহার করে।",
+            "none": "সরাসরি",
+            "password": "Sudo এবং সংরক্ষিত Sudo পাসওয়ার্ড সহ",
+            "passwordless": "পাসওয়ার্ডবিহীন sudo সহ"
+          },
+          "alertProblems": {
+            "label": "কন্টেইনার সমস্যায় সতর্কতা",
+            "description": "কন্টেইনার অস্বাস্থ্যকর হলে, বারবার রিস্টার্ট হলে বা কোনো ত্রুটির সাথে বন্ধ হলে সতর্কবার্তা পাঠান।"
+          },
+          "enableStacks": {
+            "label": "স্ট্যাক ব্যবস্থাপনা",
+            "description": "এই হোস্টে কম্পোজ স্ট্যাক ব্যবস্থাপনা করুন। একজন প্রশাসকেরও এটি অনুমোদন করতে হবে।"
+          },
+          "stacksRoot": {
+            "label": "স্ট্যাক ফোল্ডার",
+            "description": "হোস্টের সেই ফোল্ডার যেখানে প্রতিটি স্ট্যাকের নিজস্ব ফোল্ডার এবং একটি কম্পোজ ফাইল থাকে।"
+          }
+        },
+        "admin": {
+          "stacksEnabled": {
+            "label": "স্ট্যাক ব্যবস্থাপনা",
+            "description": "হোস্টগুলোকে কম্পোজ স্ট্যাক ব্যবস্থাপনা ব্যবহার করতে দিন। এটি বন্ধ থাকলে এটি সবাইয়ের জন্য লুকানো এবং ব্লক করা থাকে।"
+          }
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "রিমোট সার্ভার প্রয়োজন। এই সংযোগের ধরনটি ব্যবহার করতে সেটিংসে একটি রিমোট সার্ভার সংযুক্ত করুন।"
+      },
+      "hosts": {
+        "docsLink": "ডক্স দেখুন",
+        "hostNotFound": "হোস্ট পাওয়া যায়নি",
+        "loadingHost": "হোস্ট লোড হচ্ছে..."
+      },
+      "common": {
+        "remove": "সরান",
+        "cancel": "বাতিল করুন",
+        "save": "সংরক্ষণ করুন"
+      },
+      "plugin": {
+        "name": "Docker",
+        "description": "SSH এর মাধ্যমে আপনার হোস্টগুলিতে Docker এবং Podman কন্টেইনার পরিচালনা করুন, যার মধ্যে লগ, পরিসংখ্যান এবং একটি কনসোল রয়েছে।"
+      },
+      "tile": {
+        "title": "কন্টেইনার",
+        "empty": "এই হোস্টে Docker-এর সাথে সংযোগ স্থাপন করা যাচ্ছে না।",
+        "running": "চলমান",
+        "stopped": "বন্ধ",
+        "unhealthy": "অস্বাস্থ্যকর"
+      },
+      "card": {
+        "title": "Docker হোস্ট",
+        "loading": "লোড হচ্ছে...",
+        "refresh": "আবার চেক করুন",
+        "empty": "কোনো হোস্টেই Docker চালু নেই।",
+        "summary": "{{total}} টি কন্টেইনারের মধ্যে {{running}} টি চলছে",
+        "counts": "{{running}} চলছে | {{stopped}} বন্ধ",
+        "unhealthy_one": "{{count}}টি অস্বাস্থ্যকর",
+        "unhealthy_other": "{{count}}টি অস্বাস্থ্যকর"
+      },
+      "operations": {
+        "list": {
+          "title": "কন্টেইনার তালিকা"
+        },
+        "summary": {
+          "title": "কন্টেইনার সারাংশ"
+        },
+        "start": {
+          "title": "কন্টেইনার চালু করুন"
+        },
+        "stop": {
+          "title": "কন্টেইনার বন্ধ করুন"
+        },
+        "restart": {
+          "title": "কন্টেইনার রিস্টার্ট করুন"
+        },
+        "pause": {
+          "title": "কন্টেইনার পজ করুন"
+        },
+        "unpause": {
+          "title": "কন্টেইনার চালু করুন"
+        },
+        "remove": {
+          "title": "কন্টেইনার মুছুন",
+          "force": "চলমান কন্টেইনার জোরপূর্বক মুছুন"
+        },
+        "container": {
+          "title": "কন্টেইনার",
+          "image": "ইমেজ",
+          "status": "অবস্থা",
+          "ports": "পোর্ট"
+        },
+        "unhealthy": {
+          "title": "অস্বাস্থ্যকর কন্টেইনার"
+        },
+        "pullImage": {
+          "title": "ইমেজ পুল করুন"
+        },
+        "image": {
+          "ref": "ইমেজ"
+        },
+        "removeImage": {
+          "title": "ইমেজ মুছুন"
+        },
+        "pruneImages": {
+          "title": "অব্যবহৃত ইমেজ মুছুন",
+          "all": "যেসব ট্যাগযুক্ত ইমেজ কোনো কন্টেইনার ব্যবহার করছে না, সেগুলোও মুছুন"
+        },
+        "createVolume": {
+          "title": "ভলিউম তৈরি করুন",
+          "name": "ভলিউমের নাম"
+        },
+        "removeVolume": {
+          "title": "ভলিউম মুছুন",
+          "name": "ভলিউমের নাম"
+        },
+        "pruneVolumes": {
+          "title": "অব্যবহৃত ভলিউম মুছুন"
+        },
+        "createNetwork": {
+          "title": "নেটওয়ার্ক তৈরি করুন",
+          "name": "নেটওয়ার্কের নাম",
+          "driver": "ড্রাইভার",
+          "subnet": "সাবনেট",
+          "drivers": {
+            "bridge": "ব্রিজ",
+            "overlay": "ওভারলে",
+            "macvlan": "Macvlan",
+            "ipvlan": "IPvlan"
+          }
+        },
+        "removeNetwork": {
+          "title": "নেটওয়ার্ক মুছুন",
+          "name": "নেটওয়ার্কের নাম"
+        },
+        "pruneNetworks": {
+          "title": "অব্যবহৃত নেটওয়ার্ক মুছুন"
+        }
+      },
+      "tree": {
+        "containers": "কন্টেইনার"
+      }
     }
   }
 }
