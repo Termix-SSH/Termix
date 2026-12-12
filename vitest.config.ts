@@ -1,3 +1,4 @@
+import fs from "fs";
 import path from "path";
 import { defineConfig } from "vitest/config";
 
@@ -19,6 +20,33 @@ const SDK_SOURCE_PARTS = [
   "ssh-keys",
   "table-builder",
 ];
+
+/** Kit files still byte for byte the same as core's, counted once under core. */
+function kitCopiesOfCore(dirs: string[]): string[] {
+  const copies: string[] = [];
+  for (const dir of dirs) {
+    const kitDir = path.join(__dirname, "packages/plugin-kit/src/ui", dir);
+    for (const file of fs.readdirSync(kitDir, {
+      recursive: true,
+    }) as string[]) {
+      if (!/\.tsx?$/.test(file)) continue;
+      const core = path.join(__dirname, "src/ui", dir, file);
+      if (!fs.existsSync(core)) continue;
+      if (
+        !fs.readFileSync(core).equals(fs.readFileSync(path.join(kitDir, file)))
+      )
+        continue;
+      copies.push(
+        path.posix.join(
+          "packages/plugin-kit/src/ui",
+          dir,
+          file.split(path.sep).join("/"),
+        ),
+      );
+    }
+  }
+  return copies;
+}
 
 export default defineConfig({
   resolve: {
@@ -82,13 +110,14 @@ export default defineConfig({
         "src/backend/tests/**",
         "src/ui/tests/**",
         "src/ui/locales/**",
-        // The kit's frame runtime counts. The rest of the kit is a frozen
+        // The kit's own frame runtime counts. The rest of the kit is a frozen
         // copy of core UI code that core's own suite covers.
         "packages/plugin-kit/scripts/**",
         "packages/plugin-kit/tests/**",
         "packages/plugin-kit/src/{sdk,types}/**",
         "packages/plugin-kit/src/ui/{api,auth,components,contexts,dashboard,diagnostics,features,hooks,i18n,lib,locales,look,manage,onboarding,plugins,settings,shell,sidebar,ssh}/**",
         "packages/plugin-kit/src/ui/main-axios.ts",
+        ...kitCopiesOfCore(["plugin-frame", "plugin-host"]),
       ],
     },
     projects: [
