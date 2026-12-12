@@ -45,7 +45,7 @@ import {
 import { getPanel, resetPanels } from "@/shell/panel-registry";
 import { invokeAction } from "@/shell/action-registry";
 import { listHostActions } from "@/sidebar/host-contributions";
-import { getCompanionDef, resetCompanions } from "@/shell/companions";
+import { getCompanionDef, resetCompanions } from "@/shell/terminal-side-list";
 import { FramePort } from "@/plugin-frame/rpc";
 import { FRAME_CHANNEL, type FrameMessage } from "@/plugin-frame/protocol";
 

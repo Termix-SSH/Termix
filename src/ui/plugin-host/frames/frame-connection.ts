@@ -31,7 +31,7 @@ import { answersPending } from "./answer-pending";
 import { getPluginStoreState, knownPluginIds } from "../plugin-store";
 import { shell, shellHost } from "../shell-bridge";
 import { getTabType } from "@/shell/tab-registry";
-import { toggleCompanion } from "@/shell/companions";
+import { toggleCompanion } from "@/shell/terminal-side-list";
 import {
   hostActionsFor,
   listHostActions,

@@ -11,8 +11,8 @@ import {
   resetCompanions,
   resetCompanionStates,
   toggleCompanion,
-} from "../../shell/companions";
-import { CompanionFrame } from "../../shell/CompanionFrame";
+} from "../../shell/terminal-side-list";
+import { TerminalSideList } from "../../shell/TerminalSideList";
 
 const tab = (extra: Partial<Tab> = {}) =>
   ({
@@ -61,9 +61,9 @@ describe("companions", () => {
 
   it("renders only the tab when nothing applies", () => {
     render(
-      <CompanionFrame tab={tab()} isVisible>
+      <TerminalSideList tab={tab()} isVisible>
         <div>content</div>
-      </CompanionFrame>,
+      </TerminalSideList>,
     );
     expect(screen.getByText("content")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
@@ -76,9 +76,9 @@ describe("companions", () => {
       component: () => <div>panel body</div>,
     });
     render(
-      <CompanionFrame tab={tab()} isVisible>
+      <TerminalSideList tab={tab()} isVisible>
         <div>content</div>
-      </CompanionFrame>,
+      </TerminalSideList>,
     );
     expect(screen.queryByText("panel body")).toBeNull();
     fireEvent.click(screen.getByTitle("a.title"));
@@ -97,9 +97,9 @@ describe("companions", () => {
       });
     }
     render(
-      <CompanionFrame tab={tab()} isVisible>
+      <TerminalSideList tab={tab()} isVisible>
         <div>content</div>
-      </CompanionFrame>,
+      </TerminalSideList>,
     );
     const bar = screen.getByTitle("c0.title").parentElement!;
     expect(bar.className).toContain("min-h-0");

@@ -14,7 +14,7 @@ import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
 import type { UiPluginPresets } from "@/types/ui-preferences";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useTabTypes } from "@/shell/tab-registry";
-import { useCompanionDefs } from "@/shell/companions";
+import { useCompanionDefs } from "@/shell/terminal-side-list";
 import { useHostActions } from "@/sidebar/host-contributions";
 import { enabledHostProtocols } from "@/sidebar/host-protocols";
 import { useOptionalShellController } from "@/shell/controller/ShellControllerProvider";

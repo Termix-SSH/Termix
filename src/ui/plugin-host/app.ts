@@ -22,7 +22,7 @@ import {
   toggleCompanion,
   type CompanionDefaults,
   type CompanionRenderProps,
-} from "@/shell/companions";
+} from "@/shell/terminal-side-list";
 import { registerPanel, type PanelRenderProps } from "@/shell/panel-registry";
 import {
   registerHostEditorSection,

@@ -13,7 +13,7 @@ import {
   type TabTypeDef,
 } from "./tab-registry";
 import { getPanel, type PanelDef } from "./panel-registry";
-import { CompanionFrame } from "./CompanionFrame";
+import { TerminalSideList } from "./TerminalSideList";
 import {
   markAdaptiveResourceUsed,
   runAdaptiveBackgroundTask,
@@ -139,10 +139,15 @@ const RegisteredTab = memo(function RegisteredTab({
       shell={shell}
     />
   );
+  if (tab.type !== "terminal" && tab.type !== "local-terminal") {
+    return withTabSuspense(
+      def.panelFrame ? <PanelTabFrame>{content}</PanelTabFrame> : content,
+    );
+  }
   return withTabSuspense(
-    <CompanionFrame tab={tab} isVisible={isVisible}>
+    <TerminalSideList tab={tab} isVisible={isVisible}>
       {def.panelFrame ? <PanelTabFrame>{content}</PanelTabFrame> : content}
-    </CompanionFrame>,
+    </TerminalSideList>,
   );
 });
 

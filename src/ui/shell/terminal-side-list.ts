@@ -82,7 +82,7 @@ export function resolveCompanionLayout(
 }
 
 export function companionApplies(def: CompanionDef, tab: Tab): boolean {
-  if (!tab.host) return false;
+  if (!tab.host && tab.type !== "local-terminal") return false;
   if (def.tabTypes?.length && !def.tabTypes.includes(tab.type)) return false;
   const layout = resolveCompanionLayout(tab.type, tab.host);
   if (layout.enabled === false || layout.hidden?.includes(def.id)) return false;

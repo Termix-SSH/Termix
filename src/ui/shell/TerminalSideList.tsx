@@ -31,7 +31,7 @@ import {
   type CompanionDef,
   type CompanionDefaults,
   type CompanionSide,
-} from "./companions";
+} from "./terminal-side-list";
 
 const DEFAULT_SIDE_SIZE = 360;
 const DEFAULT_BOTTOM_SIZE = 280;
@@ -62,7 +62,7 @@ function sideIcon(side: CompanionSide) {
  * Puts a pane beside a tab for the companions that apply to it. The tab keeps
  * its place in the tree, so opening or closing a companion never remounts it.
  */
-export const CompanionFrame = memo(function CompanionFrame({
+export const TerminalSideList = memo(function TerminalSideList({
   tab,
   isVisible,
   children,
@@ -83,7 +83,6 @@ export const CompanionFrame = memo(function CompanionFrame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [defs, layoutDefs, tab.type, tab.host],
   );
-  if (applicable.length === 0) return <>{children}</>;
   return (
     <CompanionLayout tab={tab} defs={applicable} isVisible={isVisible}>
       {children}
@@ -138,7 +137,7 @@ function CompanionLayout({
     );
     if (!ready) return;
     const auto = defs.find((def) => defaults[def.id]?.open);
-    patchCompanionState(key, { seen: true, openId: auto?.id ?? null });
+    if (auto) patchCompanionState(key, { seen: true, openId: auto.id });
   }, [state.seen, isVisible, defs, defaults, key]);
 
   const active = defs.find((def) => def.id === state.openId) ?? null;

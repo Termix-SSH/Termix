@@ -36,7 +36,7 @@ import {
   registerSlotContribution,
 } from "@/shell/action-registry";
 import { listHostActions } from "@/sidebar/host-contributions";
-import { listCompanionDefs } from "@/shell/companions";
+import { listCompanionDefs } from "@/shell/terminal-side-list";
 import {
   getHostEditorSection,
   resetHostEditorSections,
