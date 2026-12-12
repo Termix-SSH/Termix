@@ -6,9 +6,9 @@ const DONE_KEY = "termix_retiredLayoutsCarried";
 const OPEN_FOLDERS = "hostOpenFolders";
 const SIDEBAR_WIDTH = "termix_sidebarWidth";
 const PENDING_COLLAPSED = "termix_pendingCollapsedFolders";
-const HOST_EXPANDED = "host-layout.expanded";
-const HOST_WIDTH = "host-layout.treeWidth";
-const ORIGINAL_COLLAPSED = "original-layout.collapsedFolders";
+const HOST_EXPANDED = "host-layout.expanded"; // plugin-id-ok: retired layout key to carry over
+const HOST_WIDTH = "host-layout.treeWidth"; // plugin-id-ok: retired layout key to carry over
+const ORIGINAL_COLLAPSED = "original-layout.collapsedFolders"; // plugin-id-ok: retired layout key to carry over
 
 function readList(storage: Storage, key: string): string[] | null {
   try {

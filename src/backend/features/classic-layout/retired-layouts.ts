@@ -12,9 +12,9 @@ const ADMIN_LAYOUT = "ui.layout";
  * community layouts kept nothing the one shell can use.
  */
 const SHELL_COPIES: Record<string, string> = {
-  original: "original-layout",
-  host: "host-layout",
-  terminal: "terminal-layout",
+  original: "original-layout", // plugin-id-ok: retired layout prefs to move
+  host: "host-layout", // plugin-id-ok: retired layout prefs to move
+  terminal: "terminal-layout", // plugin-id-ok: retired layout prefs to move
 };
 const PREFERENCE_KEYS = [
   "dashboardGrid",
