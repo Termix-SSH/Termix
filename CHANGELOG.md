@@ -6,6 +6,12 @@
 
 - GOALS.md says what Termix is for and which feature requests fit
 
+### Changed
+
+- Authenticator codes, backup codes and passkeys are available on every install. Existing enrollments keep working
+- The host list includes online status on every install
+- A plugin package that uses the id of a feature built into Termix is ignored, and its saved data is kept
+
 ## 26.12.1
 
 ### Added

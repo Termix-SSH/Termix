@@ -48,6 +48,8 @@ What every install has, with or without plugins:
 - Credentials: Reuse saved passwords and keys across hosts, with host defaults you can set for the server, a user or a folder
 - Sharing and Roles: Share hosts, credentials and folders with users or roles at four levels: connect, view, edit and manage
 - Accounts: Local accounts, sessions you can see and revoke, trusted devices, API keys and an audit log
+- Sign in with a passkey or add a second step with an authenticator app or security key
+- See which hosts are online in the host list. Termix checks each host by connecting to its port
 - Security: Passwords, keys and other secrets are encrypted per user, and the database can be encrypted on disk
 - Desktop Sync: The desktop app runs on its own and can link to a Termix server to keep an offline copy of your account
 - Interface: Tabs and split screen, a command palette (double tap left shift), rebindable shortcuts, themes, branding and around 30 languages
@@ -69,11 +71,9 @@ Plugins add everything else. Admins can install, update or remove plugins from t
 | [File Manager](https://github.com/Termix-SSH/Plugin-File-Manager)           | Browse, edit and move files over SFTP, FTP, WebDAV and SMB, including straight from one server to another.                                 |
 | [Host Metrics](https://github.com/Termix-SSH/Plugin-Host-Metrics)           | Live CPU, memory, disk, network and GPU stats, plus tools to manage your hosts.                                                            |
 | [Host Layout](https://github.com/Termix-SSH/Plugin-Host-Layout)             | A host first Termix layout with a tree of hosts and every tool as a tab on the selected host.                                              |
-| [Host Status](https://github.com/Termix-SSH/Plugin-Host-Status)             | Shows if each host is online with a dot in the host list, checked by connecting to its port.                                               |
 | [Import and Export](https://github.com/Termix-SSH/Plugin-Import-Export)     | Import hosts from a JSON file or an SSH config file and export them to share or back up.                                                   |
 | [Operations Center](https://github.com/Termix-SSH/Plugin-Operations-Center) | Run, roll out, approve and track every plugin action across your hosts, with a page per host and tables across all of them.                |
 | [Original Layout](https://github.com/Termix-SSH/Plugin-Original-Layout)     | The Termix layout from before 2.3.0, with a floating sidebar of host folders and a floating tab bar.                                       |
-| [Passkeys](https://github.com/Termix-SSH/Plugin-WebAuthn)                   | Sign in with a passkey or security key instead of a password.                                                                              |
 | [Remote Desktop](https://github.com/Termix-SSH/Plugin-Remote-Desktop)       | RDP, VNC, Apple Remote Desktop, RustDesk and Telnet sessions in your browser, with clipboard, file transfer, sharing and recording.        |
 | [Serial](https://github.com/Termix-SSH/Plugin-Serial)                       | Open a serial console to a router, switch or other device plugged into your computer.                                                      |
 | [Simple Layout](https://github.com/Termix-SSH/Plugin-Simple-Layout)         | A simple Termix layout for small setups with a top bar, a Home screen and only the basics.                                                 |
@@ -82,7 +82,6 @@ Plugins add everything else. Admins can install, update or remove plugins from t
 | [SSH Terminal](https://github.com/Termix-SSH/Plugin-SSH-Terminal)           | SSH terminal sessions with tabs, split screen, history, macros and a local terminal in the desktop app.                                    |
 | [Sync](https://github.com/Termix-SSH/Plugin-Sync)                           | Sync the desktop app with one or more servers, and manage other Termix servers as remote sites from a master.                              |
 | [Terminal Layout](https://github.com/Termix-SSH/Plugin-Terminal-Layout)     | A terminal first Termix layout with a command palette for everything and tiled panes like tmux.                                            |
-| [TOTP](https://github.com/Termix-SSH/Plugin-TOTP)                           | Two-factor sign in with a code from an authenticator app, with backup codes.                                                               |
 | [Tunnels](https://github.com/Termix-SSH/Plugin-Tunnels)                     | SSH port forwarding that reconnects on its own, WireGuard gateways that publish private services, and client tunnels from the desktop app. |
 | [Usage Statistics](https://github.com/Termix-SSH/Plugin-Telemetry)          | Sends a small anonymous daily report so we can see how Termix is used.                                                                     |
 | [Wall Display](https://github.com/Termix-SSH/Plugin-Wall-Display)           | A full screen Termix layout for a TV or spare monitor that cycles through your status views.                                               |
