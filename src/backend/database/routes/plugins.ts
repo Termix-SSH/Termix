@@ -13,6 +13,7 @@ import {
   createCurrentPluginRepository,
 } from "../repositories/factory.js";
 import { getPluginRuntime } from "../../plugins/index.js";
+import { isRetiredLookRecord } from "../../plugins/loader.js";
 import {
   isLegacyPluginApi,
   resolvePluginDesktopMode,
@@ -188,7 +189,8 @@ router.get("/public-manifest", async (_req: Request, res: Response) => {
  *       decides.
  *
  *       While TERMIX_SAFE_MODE is on, an enabled plugin that safe mode keeps
- *       off reports `state: "safe-mode"`.
+ *       off reports `state: "safe-mode"`. A layout or theme plugin never
+ *       loads, so it reports `state: "retired"` and `enabled: false`.
  *     tags:
  *       - Plugins
  *     responses:
@@ -765,6 +767,7 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
         let desktopMode: unknown = loaded
           ? resolvePluginDesktopMode(loaded.manifest)
           : undefined;
+        let retired = false;
         try {
           const manifest = JSON.parse(record.manifestJson) as {
             contributes?: unknown;
@@ -793,6 +796,7 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
             ? resolvePluginDesktopMode(loaded.manifest)
             : (manifest?.desktop ??
               (manifest?.runtime === "desktop" ? "local" : undefined));
+          retired = isRetiredLookRecord(record.id, manifest);
           contributes = manifest?.contributes ?? null;
           capabilities = Array.isArray(manifest?.capabilities)
             ? (manifest.capabilities as string[])
@@ -823,11 +827,14 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
           id: record.id,
           name: record.name,
           version: record.version,
-          enabled: record.state === "enabled",
-          state:
-            record.state === "enabled" &&
-            loaded?.state !== "active" &&
-            !mayRunInSafeMode(record.id, loader.list())
+          // A layout or theme plugin never loads now. It shows as off, and
+          // its saved state stays for a downgrade.
+          enabled: record.state === "enabled" && !retired,
+          state: retired
+            ? "retired"
+            : record.state === "enabled" &&
+                loaded?.state !== "active" &&
+                !mayRunInSafeMode(record.id, loader.list())
               ? "safe-mode"
               : (loaded?.state ?? record.state),
           runsOnServer: linked && desktopMode === "server",

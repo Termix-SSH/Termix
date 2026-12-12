@@ -17,6 +17,7 @@ import {
   type LoadedPlugin,
   assertBundledUpdate,
   isRetiredLook,
+  isRetiredLookRecord,
   removeStaleStaging,
   unsafeArchivePath,
 } from "../../plugins/loader.js";
@@ -197,6 +198,19 @@ describe("PluginLoader themes and skipped looks", () => {
     expect(
       isRetiredLook({ capabilities: ["ui:tab"], contributes: {} } as never),
     ).toBe(false);
+  });
+
+  it("tells a saved look manifest apart, never a built-in feature", () => {
+    const layout = { capabilities: ["ui:layout"], contributes: {} };
+    expect(isRetiredLookRecord("wall-display", layout)).toBe(true);
+    expect(
+      isRetiredLookRecord("nord-theme", { contributes: { themes: [{}] } }),
+    ).toBe(true);
+    expect(isRetiredLookRecord("classic-themes", layout)).toBe(false);
+    expect(isRetiredLookRecord("notes", { capabilities: "ui:layout" })).toBe(
+      false,
+    );
+    expect(isRetiredLookRecord("notes", null)).toBe(false);
   });
 
   it("remembers why a layout plugin was skipped", async () => {

@@ -41,7 +41,7 @@
 - Tunnel gateways. Owners see a notice on the Tunnels page
 - The terminal toolbar and its Files, Docker, Stats and Tunnels panels. Image upload and tmux detach are in the terminal menu
 - The Community layouts and themes setting. Layouts and themes from other authors always stay in their sandbox
-- Layout and theme plugins. They are ignored when installed, and the layout step is gone from onboarding
+- Layout and theme plugins. They are ignored when installed and show as off on the Plugins page, and the layout step is gone from onboarding
 - RustDesk and Moonlight connections. Hosts that had one keep their other connections and show a note instead
 - The Send now and New instance id buttons for usage statistics
 

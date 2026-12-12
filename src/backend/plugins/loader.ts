@@ -139,6 +139,25 @@ export function isRetiredLook(manifest: PluginManifest): boolean {
   );
 }
 
+/** isRetiredLook for a manifest saved in the database. Never a built-in feature. */
+export function isRetiredLookRecord(id: string, manifest: unknown): boolean {
+  if (isBuiltInFeatureId(id) || !manifest || typeof manifest !== "object") {
+    return false;
+  }
+  const raw = manifest as {
+    capabilities?: unknown;
+    contributes?: { layouts?: unknown; themes?: unknown };
+  };
+  const list = (value: unknown) => (Array.isArray(value) ? value : []);
+  return isRetiredLook({
+    capabilities: list(raw.capabilities),
+    contributes: {
+      layouts: list(raw.contributes?.layouts),
+      themes: list(raw.contributes?.themes),
+    },
+  } as unknown as PluginManifest);
+}
+
 /** What can still be said about a plugin folder that failed to load. */
 function describeSkipped(
   dir: string,

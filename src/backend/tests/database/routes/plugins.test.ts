@@ -982,6 +982,42 @@ describe("plugins route", () => {
     }
   });
 
+  it("reports a layout or theme plugin as retired and off", async () => {
+    state.plugins.set(
+      "wall-display",
+      makePlugin({
+        id: "wall-display",
+        manifestJson: JSON.stringify({
+          capabilities: ["ui:layout"],
+          contributes: { layouts: [{ id: "wall" }] },
+        }),
+      }),
+    );
+    state.plugins.set(
+      "nord-theme",
+      makePlugin({
+        id: "nord-theme",
+        manifestJson: JSON.stringify({
+          capabilities: [],
+          contributes: { themes: [{ id: "nord" }] },
+        }),
+      }),
+    );
+
+    const body = (await (await fetch(`${baseUrl}/plugins`)).json()) as Array<{
+      id: string;
+      state: string;
+      enabled: boolean;
+    }>;
+
+    for (const id of ["wall-display", "nord-theme"]) {
+      expect(body.find((p) => p.id === id)).toMatchObject({
+        state: "retired",
+        enabled: false,
+      });
+    }
+  });
+
   it("grants a declared capability", async () => {
     state.plugins.set("sample-plugin", makePlugin());
 
