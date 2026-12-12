@@ -990,7 +990,12 @@
     "localDesktopSignedOutDesc": "Anda telah keluar dari sesi desktop lokal. Lanjutkan secara lokal untuk menggunakan server Termix bawaan perangkat ini lagi.",
     "localDesktopUnavailableDesc": "Termix tidak dapat memulai sesi desktop lokal. Coba lagi daripada mendaftarkan akun baru.",
     "continueLocalDesktop": "Lanjutkan dengan desktop lokal",
-    "retryLocalDesktop": "Coba lagi sesi desktop lokal"
+    "retryLocalDesktop": "Coba lagi sesi desktop lokal",
+    "factorSetup": {
+      "title": "Atur faktor kedua",
+      "body": "Admin Anda memerlukan faktor kedua untuk masuk. Atur di bawah ini untuk terus menggunakan Termix.",
+      "signOut": "Keluar"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verifikasi Kunci Host SSH",
@@ -1924,6 +1929,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Masuk dua faktor dengan kode dari aplikasi autentikator, beserta kode cadangan."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Pengguna yang belum memiliki faktor kedua harus mengonfigurasinya setelah masuk, sebelum dapat menggunakan Termix. Masuk menggunakan passkey dengan PIN atau sidik jari juga diperhitungkan.",
+            "off": "Nonaktif",
+            "newDevice": "Pada perangkat baru",
+            "always": "Setiap kali masuk"
+          }
+        }
       }
     },
     "webauthn": {

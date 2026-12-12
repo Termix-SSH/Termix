@@ -4602,5 +4602,12 @@
   "features.telemetry.status.previewDescription": "4b3d170ab789",
   "features.telemetry.status.loadFailed": "9ea929fb93bc",
   "features.telemetry.plugin.name": "9b187fc78205",
-  "features.telemetry.plugin.description": "def4fc8a369b"
+  "features.telemetry.plugin.description": "def4fc8a369b",
+  "features.totp.settings.admin.requireSecondFactor.description": "c5497f8896e2",
+  "features.totp.settings.admin.requireSecondFactor.off": "e3de5ab0ca4c",
+  "features.totp.settings.admin.requireSecondFactor.newDevice": "c56d440829ed",
+  "features.totp.settings.admin.requireSecondFactor.always": "84d9cbefabf8",
+  "auth.factorSetup.title": "b0b30ed4b306",
+  "auth.factorSetup.body": "e6db9fa0c2c3",
+  "auth.factorSetup.signOut": "dc1649a16c14"
 }

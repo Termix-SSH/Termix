@@ -1016,7 +1016,12 @@
     "localDesktopSignedOutDesc": "Jūs izrakstījāties no vietējās darbvirsmas sesijas. Turpiniet lokāli, lai atkal izmantotu šīs ierīces iebūvēto Termix serveri.",
     "localDesktopUnavailableDesc": "Termix nevarēja uzsākt vietējo darbvirsmas sesiju. Mēģiniet to vēlreiz, nevis reģistrējiet jaunu kontu.",
     "continueLocalDesktop": "Turpināt ar vietējo darbvirsmu",
-    "retryLocalDesktop": "Mēģināt vēlreiz ar vietējo darbvirsmas sesiju"
+    "retryLocalDesktop": "Mēģināt vēlreiz ar vietējo darbvirsmas sesiju",
+    "factorSetup": {
+      "title": "Iestatīt otro autentifikācijas faktoru",
+      "body": "Jūsu administrators prasa izmantot otro autentifikācijas faktoru, lai pieteiktos. Iestatiet to zemāk, lai turpinātu izmantot Termix.",
+      "signOut": "Izrakstīties"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verificēt SSH mezgla atslēgu",
@@ -2024,6 +2029,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Divu faktoru pieteikšanās ar kodu no autentifikatora lietotnes, ar rezerves kodiem."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Lietotājiem, kuriem tas nav iestatīts, būs jāiestata otrais faktors pēc pieteikšanās, pirms varēs izmantot Termix. Pieteikšanās ar Passkey, izmantojot PIN kodu vai pirkstu nospiedumu, tiek uzskatīta par derīgu.",
+            "off": "Izslēgts",
+            "newDevice": "Jaunā ierīcē",
+            "always": "Katru pieteikšanos"
+          }
+        }
       }
     },
     "webauthn": {

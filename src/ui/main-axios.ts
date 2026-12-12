@@ -115,6 +115,8 @@ export interface UserInfo {
   registered_at?: string;
   /** On a desktop linked to a server, the account it is signed in to there. */
   linked?: LinkedAccountInfo | null;
+  /** "second-factor-setup" while a login rule wants a second factor set up. */
+  restriction?: string | null;
 }
 
 export interface LinkedAccountInfo {

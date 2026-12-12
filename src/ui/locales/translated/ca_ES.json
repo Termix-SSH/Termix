@@ -1016,7 +1016,12 @@
     "localDesktopSignedOutDesc": "Heu tancat la sessió de l'escriptori local. Continueu localment per utilitzar de nou el servidor Termix integrat d'aquest dispositiu.",
     "localDesktopUnavailableDesc": "Termix no ha pogut iniciar una sessió d'escriptori local. Intenteu-ho de nou en lloc de registrar un nou compte.",
     "continueLocalDesktop": "Continua amb l'escriptori local",
-    "retryLocalDesktop": "Torna a intentar la sessió de l'escriptori local"
+    "retryLocalDesktop": "Torna a intentar la sessió de l'escriptori local",
+    "factorSetup": {
+      "title": "Configura un factor secundari",
+      "body": "El vostre administrador requereix un factor secundari per iniciar la sessió. Configureu-ne un a continuació per continuar utilitzant Termix.",
+      "signOut": "Tanca la sessió"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verifica la clau d'amfitrió SSH",
@@ -2024,6 +2029,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Inici de sessió amb autenticació de dos factors mitjançant un codi d'una aplicació d'autenticació, amb còdigs de reserva."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Les persones que no en tinguin un hauran de configurar-ne un després d'iniciar sessió, abans de poder utilitzar Termix. Un inici de sessió amb passkey mitjançant un PIN o empremta digital també és vàlid.",
+            "off": "Desactivat",
+            "newDevice": "En un dispositiu nou",
+            "always": "En cada inici de sessió"
+          }
+        }
       }
     },
     "webauthn": {

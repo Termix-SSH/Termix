@@ -990,7 +990,12 @@
     "localDesktopSignedOutDesc": "您已退出本地桌面会话。继续本地操作以再次使用此设备内置的 Termix 服务器。",
     "localDesktopUnavailableDesc": "Termix 无法启动本地桌面会话。请重试，而不是注册新账户。",
     "continueLocalDesktop": "继续使用本地桌面",
-    "retryLocalDesktop": "重试本地桌面会话"
+    "retryLocalDesktop": "重试本地桌面会话",
+    "factorSetup": {
+      "title": "设置第二因素",
+      "body": "您的管理员要求使用第二因素登录。请在下方设置一个，以继续使用 Termix。",
+      "signOut": "退出登录"
+    }
   },
   "hostKey": {
     "verifyNewHost": "验证 SSH 主机密钥",
@@ -1924,6 +1929,16 @@
       "plugin": {
         "name": "TOTP 两步验证",
         "description": "使用身份验证器应用中的验证码进行两步验证登录，并提供备用码。"
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "未设置第二因素的用户必须在登录后、使用 Termix 之前完成设置。使用 PIN 码或指纹进行 Passkey 登录也符合要求。",
+            "off": "关闭",
+            "newDevice": "在新设备上",
+            "always": "每次登录时"
+          }
+        }
       }
     },
     "webauthn": {

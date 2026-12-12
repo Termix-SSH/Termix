@@ -990,7 +990,12 @@
     "localDesktopSignedOutDesc": "ローカルデスクトップセッションからサインアウトしました。このデバイスの内蔵 Termix サーバーを再度使用するには、ローカルで続行してください。",
     "localDesktopUnavailableDesc": "Termix はローカルデスクトップセッションを開始できませんでした。新しいアカウントを登録する代わりに、再試行してください。",
     "continueLocalDesktop": "ローカルデスクトップで続行",
-    "retryLocalDesktop": "ローカルデスクトップセッションを再試行"
+    "retryLocalDesktop": "ローカルデスクトップセッションを再試行",
+    "factorSetup": {
+      "title": "2要素認証を設定する",
+      "body": "管理者はサインインに2要素認証を必要としています。Termixを引き続きご利用いただくには、以下で設定してください。",
+      "signOut": "サインアウト"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH ホストキーを確認",
@@ -1924,6 +1929,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "認証アプリのコードを使用した2要素認証サインイン。バックアップコードも利用可能。"
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "設定していないユーザーは、Termix を使用する前にサインイン後に設定する必要があります。PIN または指紋を使用した Passkey サインインも有効です。",
+            "off": "オフ",
+            "newDevice": "新しいデバイスでのみ",
+            "always": "すべてのログイン時"
+          }
+        }
       }
     },
     "webauthn": {

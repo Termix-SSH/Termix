@@ -1003,7 +1003,12 @@
     "localDesktopSignedOutDesc": "Te logisite välja kohalikust töölaua seanssist. Jätkake kohalikult, et kasutada uuesti selle seadme sisseehitatud Termix serverit.",
     "localDesktopUnavailableDesc": "Termix ei suutnud käivitada kohalikku töölaua seanssi. Proovige seda uuesti, mitte registreerida uut kontot.",
     "continueLocalDesktop": "Jätkamine kohaliku töölauaga",
-    "retryLocalDesktop": "Proovi kohalikku töölaua seanssi uuesti"
+    "retryLocalDesktop": "Proovi kohalikku töölaua seanssi uuesti",
+    "factorSetup": {
+      "title": "Seadista teine autentimismeetod",
+      "body": "Teie administraator nõuab sisselogimiseks teist autentimismeetodit. Seadista see all, et Termixit edasi kasutada.",
+      "signOut": "Logi välja"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Kinnita SSH hosti võti",
@@ -1974,6 +1979,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Kaheastmeline sisselogimine autentimusrakenduse koodiga koos varukoodidega."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Kasutajad, kellel seda pole, peavad selle seadistama pärast sisselogimist, enne kui saavad Termixit kasutada. Passkey-põhine sisselogimine PIN-koodi või sõrmejäljega loeb.",
+            "off": "Väljas",
+            "newDevice": "Uuel seadmel",
+            "always": "Iga sisselogimise korral"
+          }
+        }
       }
     },
     "webauthn": {

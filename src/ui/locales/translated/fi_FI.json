@@ -1003,7 +1003,12 @@
     "localDesktopSignedOutDesc": "Kirjauduit ulos paikallisesta työpöytäistunnosta. Jatka paikallisesti käyttääksesi tämän laitteen sisäänrakennettua Termix-palvelinta uudelleen.",
     "localDesktopUnavailableDesc": "Termix ei voinut aloittaa paikallista työpöytäistuntoa. Yritä uudelleen sen sijaan, että rekisteröisit uuden tilin.",
     "continueLocalDesktop": "Jatka paikallisella työpöydällä",
-    "retryLocalDesktop": "Yritä paikallista työpöytäistuntoa uudelleen"
+    "retryLocalDesktop": "Yritä paikallista työpöytäistuntoa uudelleen",
+    "factorSetup": {
+      "title": "Määritä toinen todennustapa",
+      "body": "Ylläpitäjän vaatima toinen todennustapa puuttuu. Määritä se alla jatkaaksesi Termixin käyttöä.",
+      "signOut": "Kirjaudu ulos"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Vahvista SSH-palvelimen avain",
@@ -1974,6 +1979,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Kaksivaiheinen kirjautuminen todennussovelluksen koodilla ja varakoodien avulla."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Käyttäjien, joilla ei ole toista todennustapaa, on määritettävä se kirjautumisen jälkeen ennen Termixin käyttöä. PIN-koodilla tai sormenjäljellä tehty passkey-kirjautuminen kelpaa.",
+            "off": "Pois päältä",
+            "newDevice": "Uudella laitteella",
+            "always": "Jokaisella kirjautumisella"
+          }
+        }
       }
     },
     "webauthn": {

@@ -72,12 +72,21 @@ import { ServerStatusProvider } from "@/lib/ServerStatusContext";
 import { useHostList } from "@/shell/controller/use-hosts";
 import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
 import {
+  SECOND_FACTOR_SETUP,
+  needsSecondFactorSetup,
+} from "@/auth/second-factor-setup";
+import {
   resolveStartupOnboarding,
   type StartupOnboarding,
 } from "@/onboarding/startup";
 
 const AppShell = lazy(() =>
   import("@/AppShell").then((m) => ({ default: m.AppShell })),
+);
+const SecondFactorSetup = lazy(() =>
+  import("@/auth/SecondFactorSetup").then((m) => ({
+    default: m.SecondFactorSetup,
+  })),
 );
 const OnboardingStage = lazy(() =>
   import("@/onboarding/OnboardingStage").then((m) => ({
@@ -162,6 +171,7 @@ type Phase =
   | "idle-auth"
   | "loading-app"
   | "onboarding"
+  | "factor-setup"
   | "fading-in"
   | "idle-app"
   | "fading-out";
@@ -357,7 +367,7 @@ function App() {
         if (resumeViewLink()) return;
         setPhase("loading-app");
         await loadApp();
-        await enterApp();
+        await enterApp(info.restriction ?? null);
       })
       .catch((err: unknown) => {
         // Only treat a genuine auth rejection (401/403) as "not logged in".
@@ -416,8 +426,19 @@ function App() {
     timerRef.current = setTimeout(() => setPhase("idle-app"), 450);
   }
 
-  /** Opens on onboarding first when there is something to show. */
-  async function enterApp() {
+  /**
+   * Opens on two-step setup when a login rule requires it, else on
+   * onboarding first when there is something to show.
+   */
+  async function enterApp(restriction?: string | null) {
+    const setup =
+      restriction === undefined
+        ? await needsSecondFactorSetup()
+        : restriction === SECOND_FACTOR_SETUP;
+    if (setup) {
+      setPhase("factor-setup");
+      return;
+    }
     const plan = await resolveStartupOnboarding().catch(() => null);
     setStartup(plan);
     if (plan?.mode) {
@@ -500,7 +521,7 @@ function App() {
         : "jwt=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax";
     }
     // The app never mounted, so there is nothing to fade out of.
-    if (phase === "onboarding") {
+    if (phase === "onboarding" || phase === "factor-setup") {
       setStartup(null);
       setAuthUsername("");
       setPhase("idle-auth");
@@ -561,6 +582,15 @@ function App() {
             </p>
           </div>
         </div>
+      )}
+
+      {phase === "factor-setup" && (
+        <Suspense fallback={null}>
+          <SecondFactorSetup
+            onDone={() => window.location.reload()}
+            onLogout={() => handleLogout({ manual: true })}
+          />
+        </Suspense>
       )}
 
       {(showApp || phase === "onboarding") && (

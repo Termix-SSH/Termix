@@ -1029,7 +1029,12 @@
     "localDesktopSignedOutDesc": "Odhlásili ste sa z relácie lokálnej plochy. Pokračujte lokálne, aby ste mohli znova použiť zabudovaný server Termix na tomto zariadení.",
     "localDesktopUnavailableDesc": "Termix sa nepodarilo spustiť reláciu lokálnej plochy. Skúste to znamiesto registrácie nového účtu.",
     "continueLocalDesktop": "Pokračovať s lokálnou plochou",
-    "retryLocalDesktop": "Skúsiť znova reláciu lokálnej plochy"
+    "retryLocalDesktop": "Skúsiť znova reláciu lokálnej plochy",
+    "factorSetup": {
+      "title": "Nastaviť druhý faktor",
+      "body": "Váš správca vyžaduje druhý faktor na prihlásenie. Nastavte si ho nižšie, aby ste mohli pokračovať v používaní Termix.",
+      "signOut": "Odhlásiť sa"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Overiť kľúč hostiteľa SSH",
@@ -2074,6 +2079,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Dvojfaktorové prihlásenie pomocou kódu z aplikácie pre overovanie, vrátane záložných kódov."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Používatelia, ktorí ho nemajú, si ho musia nastaviť po prihlásení, skôr než budú môcť používať Termix. Prihlásenie pomocou passkey s PINom alebo odtlačkom prsta sa počíta.",
+            "off": "Vypnuté",
+            "newDevice": "Na novom zariadení",
+            "always": "Pri každom prihlásení"
+          }
+        }
       }
     },
     "webauthn": {

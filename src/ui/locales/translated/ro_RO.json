@@ -1016,7 +1016,12 @@
     "localDesktopSignedOutDesc": "V-ați deconectat de la sesiunea desktop locală. Continuați local pentru a utiliza din nou serverul Termix integrat al acestui dispozitiv.",
     "localDesktopUnavailableDesc": "Termix nu a putut porni o sesiune desktop locală. Încercați din nou în loc să înregistrați un cont nou.",
     "continueLocalDesktop": "Continuă cu desktopul local",
-    "retryLocalDesktop": "Reîncearcă sesiunea desktop locală"
+    "retryLocalDesktop": "Reîncearcă sesiunea desktop locală",
+    "factorSetup": {
+      "title": "Configurați un factor de autentificare secundară",
+      "body": "Administratorul dvs. necesită un factor de autentificare secundară pentru a vă conecta. Configurați unul mai jos pentru a continua să utilizați Termix.",
+      "signOut": "Deconectare"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verifică cheia gazdă SSH",
@@ -2024,6 +2029,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Autentificare cu doi factori folosind un cod dintr-o aplicație de autentificare, cu coduri de rezervă."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Utilizatorii care nu au unul configurat trebuie să îl seteze după autentificare, înainte de a putea folosi Termix. Autentificarea cu o cheie de acces (passkey) folosind un PIN sau amprentă este acceptată.",
+            "off": "Dezactivat",
+            "newDevice": "Pe un dispozitiv nou",
+            "always": "La fiecare autentificare"
+          }
+        }
       }
     },
     "webauthn": {

@@ -1003,7 +1003,12 @@
     "localDesktopSignedOutDesc": "Jy het afgemeld van die plaaslike werkskerm-sessie. Gaan plaaslik voort om hierdie toestel se ingeboude Termix-bediener weer te gebruik.",
     "localDesktopUnavailableDesc": "Termix kon nie 'n plaaslike werkskerm-sessie begin nie. Probeer dit weer in plaas daarvan om 'n nuwe rekening te registreer.",
     "continueLocalDesktop": "Gaan voort met plaaslike werkskerm",
-    "retryLocalDesktop": "Probeer plaaslike werkskerm-sessie weer"
+    "retryLocalDesktop": "Probeer plaaslike werkskerm-sessie weer",
+    "factorSetup": {
+      "title": "Stel 'n tweede faktor op",
+      "body": "U administrateur vereis 'n tweede faktor om aan te meld. Stel een hieronder op om voort te gaan met Termix.",
+      "signOut": "Teken uit"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verifieer SSH-gasheersleutel",
@@ -1974,6 +1979,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Tweefaktor-aanmelding met 'n kode van 'n autentikator-toepassing, met rugsteunkodes."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Mense sonder een moet een opstel nadat hulle aangemeld het, voordat hulle Termix kan gebruik. 'n Aanmelding met 'n passkey met 'n PIN of vingerafdruk tel ook.",
+            "off": "Af",
+            "newDevice": "Op 'n nuwe toestel",
+            "always": "By elke aanmelding"
+          }
+        }
       }
     },
     "webauthn": {

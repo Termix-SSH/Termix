@@ -1003,7 +1003,12 @@
     "localDesktopSignedOutDesc": "Yerel masaüstü oturumundan çıkış yaptınız. Bu cihazın yerleşik Termix sunucusunu tekrar kullanmak için yerel olarak devam edin.",
     "localDesktopUnavailableDesc": "Termix yerel bir masaüstü oturumu başlatamadı. Yeni bir hesap kaydetmek yerine yeniden deneyin.",
     "continueLocalDesktop": "Yerel masaüstü ile devam et",
-    "retryLocalDesktop": "Yerel masaüstü oturumunu tekrar dene"
+    "retryLocalDesktop": "Yerel masaüstü oturumunu tekrar dene",
+    "factorSetup": {
+      "title": "İkinci faktör kurulumu",
+      "body": "Yöneticiniz giriş için ikinci faktör gerektiriyor. Termix'i kullanmaya devam etmek için aşağıdan bir tane kurun.",
+      "signOut": "Çıkış yap"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH Sunucu Anahtarını Doğrula",
@@ -1974,6 +1979,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Kimlik doğrulayıcı uygulamasından gelen bir kodla iki faktörlü giriş, yedek kodlarla."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Olmayanlar giriş yaptıktan sonra, Termix'i kullanmadan önce bir tane kurmak zorundadır. PIN veya parmak izi ile passkey girişi de sayılır.",
+            "off": "Kapalı",
+            "newDevice": "Yeni bir cihazda",
+            "always": "Her girişte"
+          }
+        }
       }
     },
     "webauthn": {

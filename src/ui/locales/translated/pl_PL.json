@@ -1029,7 +1029,12 @@
     "localDesktopSignedOutDesc": "Wylogowano z sesji lokalnego pulpitu. Kontynuuj lokalnie, aby ponownie użyć wbudowanego serwera Termix na tym urządzeniu.",
     "localDesktopUnavailableDesc": "Termix nie mógł uruchomić sesji lokalnego pulpitu. Spróbuj ponownie zamiast rejestrować nowe konto.",
     "continueLocalDesktop": "Kontynuuj z lokalnym pulpitem",
-    "retryLocalDesktop": "Ponów próbę sesji lokalnego pulpitu"
+    "retryLocalDesktop": "Ponów próbę sesji lokalnego pulpitu",
+    "factorSetup": {
+      "title": "Skonfiguruj drugi czynnik uwierzytelniający",
+      "body": "Twój administrator wymaga drugiego czynnika uwierzytelniającego do logowania. Skonfiguruj go poniżej, aby nadal korzystać z Termix.",
+      "signOut": "Wyloguj się"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Zweryfikuj klucz hosta SSH",
@@ -2074,6 +2079,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Logowanie dwuetapowe za pomocą kodu z aplikacji uwierzytelniającej, z kodami awaryjnymi."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Osoby, które go nie mają, muszą go skonfigurować po zalogowaniu, zanim będą mogły korzystać z Termix. Zalogowanie się za pomocą klucza dostępu z PIN-em lub odciskiem palca jest uznawane za spełnienie tego wymogu.",
+            "off": "Wyłączone",
+            "newDevice": "Na nowym urządzeniu",
+            "always": "Przy każdym logowaniu"
+          }
+        }
       }
     },
     "webauthn": {

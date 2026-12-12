@@ -5,6 +5,7 @@
  */
 
 import type {
+  PluginAuthPolicyProvider,
   PluginLoginMethod,
   PluginSecondFactor,
   PluginWebAuthnCeremony,
@@ -19,6 +20,7 @@ import {
   checkSecondFactorPrompt,
 } from "../auth/login-descriptors.js";
 import { safeRedirect } from "../auth/logout-redirect.js";
+import { provideAuthPolicy } from "../auth/policy.js";
 import {
   ownedRateLimitKey,
   recordFactorEnrollment,
@@ -89,6 +91,12 @@ export function createFeatureAuth(ctx: FeatureContext) {
         prompt: checkSecondFactorPrompt(factor.prompt),
       });
       ctx.disposables.add(dispose, `second factor "${factor.id}"`);
+    },
+
+    /** A login rule; core asks every provider and the strictest wins. */
+    providePolicy(provider: PluginAuthPolicyProvider): void {
+      const dispose = provideAuthPolicy(id, provider);
+      ctx.disposables.add(dispose, "login policy");
     },
 
     registerWebAuthnCeremony(ceremony: PluginWebAuthnCeremony): void {

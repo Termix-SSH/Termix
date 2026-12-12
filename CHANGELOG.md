@@ -6,6 +6,7 @@
 
 - GOALS.md says what Termix is for and which feature requests fit
 - The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
+- Admins can require two-step login for everyone. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
 
 ### Changed
 

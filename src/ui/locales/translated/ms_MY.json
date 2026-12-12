@@ -990,7 +990,12 @@
     "localDesktopSignedOutDesc": "Anda telah log keluar dari sesi meja kerja tempatan. Teruskan secara tempatan untuk menggunakan pelayan Termix terbina dalam peranti ini sekali lagi.",
     "localDesktopUnavailableDesc": "Termix tidak dapat memulakan sesi meja kerja tempatan. Cuba semula daripada mendaftar akaun baharu.",
     "continueLocalDesktop": "Teruskan dengan meja kerja tempatan",
-    "retryLocalDesktop": "Cuba semula sesi meja kerja tempatan"
+    "retryLocalDesktop": "Cuba semula sesi meja kerja tempatan",
+    "factorSetup": {
+      "title": "Sediakan faktor kedua",
+      "body": "Pentadbir anda memerlukan faktor kedua untuk log masuk. Sediakan satu di bawah untuk terus menggunakan Termix.",
+      "signOut": "Log keluar"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Pengesahan Kunci Hoster SSH",
@@ -1924,6 +1929,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Log masuk dua faktor dengan kod daripada aplikasi pengesah, beserta kod sandaran."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Pengguna yang belum mempunyai faktor kedua mesti mengaturnya selepas log masuk, sebelum mereka boleh menggunakan Termix. Log masuk menggunakan passkey dengan PIN atau cap jari juga dikira sah.",
+            "off": "Mati",
+            "newDevice": "Pada peranti baharu",
+            "always": "Setiap kali log masuk"
+          }
+        }
       }
     },
     "webauthn": {

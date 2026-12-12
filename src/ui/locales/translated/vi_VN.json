@@ -990,7 +990,12 @@
     "localDesktopSignedOutDesc": "Bạn đã đăng xuất khỏi phiên máy tính để bàn cục bộ. Tiếp tục cục bộ để sử dụng lại máy chủ Termix tích hợp của thiết bị này.",
     "localDesktopUnavailableDesc": "Termix không thể khởi động phiên máy tính để bàn cục bộ. Hãy thử lại thay vì đăng ký tài khoản mới.",
     "continueLocalDesktop": "Tiếp tục với máy tính để bàn cục bộ",
-    "retryLocalDesktop": "Thử lại phiên máy tính để bàn cục bộ"
+    "retryLocalDesktop": "Thử lại phiên máy tính để bàn cục bộ",
+    "factorSetup": {
+      "title": "Thiết lập yếu tố xác thực thứ hai",
+      "body": "Quản trị viên yêu cầu yếu tố xác thực thứ hai để đăng nhập. Hãy thiết lập bên dưới để tiếp tục sử dụng Termix.",
+      "signOut": "Đăng xuất"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Xác minh khóa máy chủ SSH",
@@ -1924,6 +1929,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Đăng nhập xác thực hai yếu tố bằng mã từ ứng dụng xác thực, kèm theo mã dự phòng."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Người dùng chưa cấu hình phải thiết lập sau khi đăng nhập trước khi có thể sử dụng Termix. Đăng nhập bằng Passkey với mã PIN hoặc vân tay cũng được chấp nhận.",
+            "off": "Tắt",
+            "newDevice": "Trên thiết bị mới",
+            "always": "Mỗi lần đăng nhập"
+          }
+        }
       }
     },
     "webauthn": {

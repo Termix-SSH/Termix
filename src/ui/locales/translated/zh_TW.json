@@ -990,7 +990,12 @@
     "localDesktopSignedOutDesc": "您已登出本機桌面工作階段。請繼續使用本機模式，以再次使用此裝置內建的 Termix 伺服器。",
     "localDesktopUnavailableDesc": "Termix 無法啟動本機桌面工作階段。請嘗試重試，而非註冊新帳戶。",
     "continueLocalDesktop": "繼續使用本機桌面",
-    "retryLocalDesktop": "重試本機桌面工作階段"
+    "retryLocalDesktop": "重試本機桌面工作階段",
+    "factorSetup": {
+      "title": "設定第二因素驗證",
+      "body": "您的管理員要求使用第二因素驗證才能登入。請在下方完成設定，以繼續使用 Termix。",
+      "signOut": "登出"
+    }
   },
   "hostKey": {
     "verifyNewHost": "驗證 SSH 主機金鑰",
@@ -1924,6 +1929,16 @@
       "plugin": {
         "name": "TOTP 兩步驟驗證",
         "description": "使用驗證器應用程式中的驗證碼進行兩步驟驗證登入，並提供備用碼。"
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "未設定第二因素的使用者必須在登入後、使用 Termix 之前完成設定。使用 PIN 碼或指紋透過 Passkey 登入也視為已通過驗證。",
+            "off": "關閉",
+            "newDevice": "在新裝置上",
+            "always": "每次登入時"
+          }
+        }
       }
     },
     "webauthn": {

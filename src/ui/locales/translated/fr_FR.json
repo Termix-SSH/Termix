@@ -1016,7 +1016,12 @@
     "localDesktopSignedOutDesc": "Vous vous êtes déconnecté de la session de bureau local. Continuez en local pour utiliser à nouveau le serveur Termix intégré de cet appareil.",
     "localDesktopUnavailableDesc": "Termix n'a pas pu démarrer une session de bureau local. Réessayez plutôt que de créer un nouveau compte.",
     "continueLocalDesktop": "Continuer avec le bureau local",
-    "retryLocalDesktop": "Réessayer la session de bureau local"
+    "retryLocalDesktop": "Réessayer la session de bureau local",
+    "factorSetup": {
+      "title": "Configurer un facteur d'authentification secondaire",
+      "body": "Votre administrateur exige un facteur d'authentification secondaire pour se connecter. Configurez-en un ci-dessous pour continuer à utiliser Termix.",
+      "signOut": "Se déconnecter"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Vérifier la clé hôte SSH",
@@ -2024,6 +2029,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Connexion à deux facteurs avec un code depuis une application d'authentification, avec des codes de secours."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Les personnes qui n'en ont pas doivent en configurer un après s'être connectées, avant de pouvoir utiliser Termix. Une connexion par passkey avec un code PIN ou une empreinte digitale est prise en compte.",
+            "off": "Désactivé",
+            "newDevice": "Sur un nouvel appareil",
+            "always": "À chaque connexion"
+          }
+        }
       }
     },
     "webauthn": {

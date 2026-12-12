@@ -1003,7 +1003,12 @@
     "localDesktopSignedOutDesc": "Kijelentkezett a helyi asztali munkamenetből. Folytassa helyi módban, hogy újra használhassa az eszköz beépített Termix szerverét.",
     "localDesktopUnavailableDesc": "A Termix nem tudott elindítani egy helyi asztali munkamenetet. Próbálja meg újra, ahelyett, hogy új fiókot regisztrálna.",
     "continueLocalDesktop": "Folytatás helyi asztallal",
-    "retryLocalDesktop": "Helyi asztali munkamenet újrapróbálása"
+    "retryLocalDesktop": "Helyi asztali munkamenet újrapróbálása",
+    "factorSetup": {
+      "title": "Második hitelesítési módszer beállítása",
+      "body": "A rendszergazdád második hitelesítési módszert ír elő a bejelentkezéshez. Állíts be egyet lentebb, hogy továbbra is használd a Termixet.",
+      "signOut": "Kijelentkezés"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH gazdagépi kulcs ellenőrzése",
@@ -1974,6 +1979,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Kétfaktoros bejelentkezés egy hitelesítő alkalmazásból származó kóddal, biztonsági másolati kódokkal."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Azoknak, akiknek nincs beállítva, bejelentkezés után, a Termix használata előtt be kell állítaniuk. A PIN-kóddal vagy ujjlenyomattal történő passkeyes bejelentkezés is megfelel.",
+            "off": "Ki",
+            "newDevice": "Új eszközön",
+            "always": "Minden bejelentkezéskor"
+          }
+        }
       }
     },
     "webauthn": {

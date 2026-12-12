@@ -1003,7 +1003,12 @@
     "localDesktopSignedOutDesc": "Du har logget ud af den lokale desktop-session. Fortsæt lokalt for at bruge denne enheds indbyggede Termix-server igen.",
     "localDesktopUnavailableDesc": "Termix kunne ikke starte en lokal desktop-session. Prøv igen i stedet for at registrere en ny konto.",
     "continueLocalDesktop": "Fortsæt med lokal desktop",
-    "retryLocalDesktop": "Prøv igen med lokal desktop-session"
+    "retryLocalDesktop": "Prøv igen med lokal desktop-session",
+    "factorSetup": {
+      "title": "Opsæt en anden faktor",
+      "body": "Din administrator kræver en anden faktor for at logge ind. Opsæt en nedenfor for at fortsætte med at bruge Termix.",
+      "signOut": "Log ud"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Bekræft SSH-værtnøgle",
@@ -1974,6 +1979,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "To-faktor-login med en kode fra en autentifikator-app, med backup-koder."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Personer uden en anden faktor skal opsætte en efter login, før de kan bruge Termix. Login med en passkey med PIN eller fingeraftryk tæller.",
+            "off": "Deaktiveret",
+            "newDevice": "På en ny enhed",
+            "always": "Ved hvert login"
+          }
+        }
       }
     },
     "webauthn": {

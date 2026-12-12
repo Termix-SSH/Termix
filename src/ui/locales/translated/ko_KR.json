@@ -990,7 +990,12 @@
     "localDesktopSignedOutDesc": "로컬 데스크톱 세션에서 로그아웃했습니다. 이 장치의 기본 Termix 서버를 다시 사용하려면 로컬로 계속하세요.",
     "localDesktopUnavailableDesc": "Termix에서 로컬 데스크톱 세션을 시작할 수 없습니다. 새 계정을 등록하는 대신 다시 시도하세요.",
     "continueLocalDesktop": "로컬 데스크톱으로 계속",
-    "retryLocalDesktop": "로컬 데스크톱 세션 재시도"
+    "retryLocalDesktop": "로컬 데스크톱 세션 재시도",
+    "factorSetup": {
+      "title": "2차 인증 요소 설정",
+      "body": "관리자가 로그인 시 2차 인증 요소를 요구합니다. 아래에서 설정하여 Termix를 계속 사용하세요.",
+      "signOut": "로그아웃"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH 호스트 키 확인",
@@ -1924,6 +1929,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "인증 앱의 코드와 백업 코드를 사용한 2단계 인증 로그인."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "두 번째 인증 요소가 없는 사용자는 Termix를 사용하기 전에 로그인 후 설정해야 합니다. PIN 또는 지문으로 인증하는 패스키 로그인은 해당됩니다.",
+            "off": "끄기",
+            "newDevice": "새 기기에서",
+            "always": "모든 로그인 시"
+          }
+        }
       }
     },
     "webauthn": {

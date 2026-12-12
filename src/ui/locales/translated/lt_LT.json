@@ -1029,7 +1029,12 @@
     "localDesktopSignedOutDesc": "Atsijungėte nuo vietinės darbalaukio sesijos. Tęskite vietinai, kad vėl naudotumėte šio įrenginio integruotą Termix serverį.",
     "localDesktopUnavailableDesc": "Termix nepavyko paleisti vietinės darbalaukio sesijos. Pabandykite dar kartą, o ne registruoti naują paskyrą.",
     "continueLocalDesktop": "Tęsti su vietiniu darbalaukiu",
-    "retryLocalDesktop": "Pabandyti vietinę darbalaukio sesiją dar kartą"
+    "retryLocalDesktop": "Pabandyti vietinę darbalaukio sesiją dar kartą",
+    "factorSetup": {
+      "title": "Nustatyti antrąją autentifikavimo priemonę",
+      "body": "Jūsų administratorius reikalauja naudoti antrąją autentifikavimo priemonę prisijungiant. Nustatykite ją žemiau, kad galėtumėte toliau naudotis Termix.",
+      "signOut": "Atsijungti"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Patvirtinti SSH serverio raktą",
@@ -2074,6 +2079,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Dvejų faktorių prisijungimas su autentifikatoriaus programėlės kodu ir atsarginiais kodais."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Naudotojai, neturintys antrojo patvirtinimo veiksnio, turi jį sukonfigūruoti prisijungę, prieš galėdami naudoti Termix. Prisijungimas su prisijungimo raktu naudojant PIN kodą arba pirštų atspaudą taip pat tinka.",
+            "off": "Išjungta",
+            "newDevice": "Naujam įrenginiui",
+            "always": "Kiekvieną kartą prisijungiant"
+          }
+        }
       }
     },
     "webauthn": {

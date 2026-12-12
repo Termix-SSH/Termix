@@ -1016,7 +1016,12 @@
     "localDesktopSignedOutDesc": "Has cerrado la sesión del escritorio local. Continúa localmente para volver a usar el servidor Termix integrado de este dispositivo.",
     "localDesktopUnavailableDesc": "Termix no pudo iniciar una sesión de escritorio local. Inténtalo de nuevo en lugar de registrar una nueva cuenta.",
     "continueLocalDesktop": "Continuar con el escritorio local",
-    "retryLocalDesktop": "Reintentar sesión de escritorio local"
+    "retryLocalDesktop": "Reintentar sesión de escritorio local",
+    "factorSetup": {
+      "title": "Configurar un segundo factor",
+      "body": "Tu administrador requiere un segundo factor para iniciar sesión. Configura uno a continuación para seguir usando Termix.",
+      "signOut": "Cerrar sesión"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verificar clave de host SSH",
@@ -2024,6 +2029,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Inicio de sesión con dos factores mediante un código de una aplicación de autenticación, con códigos de respaldo."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Las personas que no tengan uno configurado deberán establecerlo después de iniciar sesión, antes de poder usar Termix. Un inicio de sesión con passkey mediante PIN o huella digital también es válido.",
+            "off": "Desactivado",
+            "newDevice": "En un dispositivo nuevo",
+            "always": "En cada inicio de sesión"
+          }
+        }
       }
     },
     "webauthn": {

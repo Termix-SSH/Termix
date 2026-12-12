@@ -1016,7 +1016,12 @@
     "localDesktopSignedOutDesc": "You signed out of the local desktop session. Continue locally to use this device's built-in Termix server again.",
     "localDesktopUnavailableDesc": "Termix could not start a local desktop session. Retry it instead of registering a new account.",
     "continueLocalDesktop": "Continue with local desktop",
-    "retryLocalDesktop": "Retry local desktop session"
+    "retryLocalDesktop": "Retry local desktop session",
+    "factorSetup": {
+      "title": "Configura un secondo fattore",
+      "body": "Il tuo amministratore richiede un secondo fattore per accedere. Configuralo qui sotto per continuare a usare Termix.",
+      "signOut": "Esci"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verify SSH Host Key",
@@ -2024,6 +2029,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Accesso a due fattori con un codice da un'app di autenticazione, con codici di backup."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Le persone che non ne hanno uno devono configurarlo dopo l'accesso, prima di poter utilizzare Termix. Un accesso con passkey tramite PIN o impronta digitale è valido.",
+            "off": "Disattivato",
+            "newDevice": "Su un nuovo dispositivo",
+            "always": "Ad ogni accesso"
+          }
+        }
       }
     },
     "webauthn": {

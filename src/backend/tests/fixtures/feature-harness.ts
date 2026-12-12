@@ -97,6 +97,8 @@ export const mockCoreAuth = {
       throw new LoginMethodError(featureCoreMocks.refuseEnrollment, 409);
     }
   },
+  isSecondFactorAfterExternalLoginEnabled: () =>
+    featureCoreMocks.coreSettings.second_factor_after_external_login === "true",
 };
 
 export const mockLoginRateLimiter = {

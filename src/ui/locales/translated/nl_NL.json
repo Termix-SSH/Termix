@@ -1003,7 +1003,12 @@
     "localDesktopSignedOutDesc": "Je bent afgemeld van de lokale bureaubladsessie. Ga lokaal verder om de ingebouwde Termix-server van dit apparaat opnieuw te gebruiken.",
     "localDesktopUnavailableDesc": "Termix kon geen lokale bureaubladsessie starten. Probeer het opnieuw in plaats van een nieuw account te registreren.",
     "continueLocalDesktop": "Doorgaan met lokaal bureaublad",
-    "retryLocalDesktop": "Lokale bureaubladsessie opnieuw proberen"
+    "retryLocalDesktop": "Lokale bureaubladsessie opnieuw proberen",
+    "factorSetup": {
+      "title": "Stel een tweede factor in",
+      "body": "Je beheerder vereist een tweede factor om in te loggen. Stel er hieronder een in om Termix te blijven gebruiken.",
+      "signOut": "Uitloggen"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH-hostsleutel verifiëren",
@@ -1974,6 +1979,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Tweestapsverificatie met een code uit een authenticator-app, inclusief back-upcodes."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Gebruikers zonder tweede factor moeten er een instellen na het inloggen, voordat ze Termix kunnen gebruiken. Een inlog met een passkey met PIN of vingerafdruk telt mee.",
+            "off": "Uit",
+            "newDevice": "Op een nieuw apparaat",
+            "always": "Bij elke inlogpoging"
+          }
+        }
       }
     },
     "webauthn": {

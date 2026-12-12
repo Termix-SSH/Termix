@@ -1016,7 +1016,12 @@
     "localDesktopSignedOutDesc": "Odjavili ste se sa sesije lokalne radne površine. Nastavite lokalno kako biste ponovno koristili ugrađeni Termix poslužitelj na ovom uređaju.",
     "localDesktopUnavailableDesc": "Termix nije mogao pokrenuti sesiju lokalne radne površine. Pokušajte ponovno umjesto registracije novog računa.",
     "continueLocalDesktop": "Nastavi s lokalnom radnom površinom",
-    "retryLocalDesktop": "Pokušaj ponovno s sesijom lokalne radne površine"
+    "retryLocalDesktop": "Pokušaj ponovno s sesijom lokalne radne površine",
+    "factorSetup": {
+      "title": "Postavite drugu metodu autentifikacije",
+      "body": "Vaš administrator zahtijeva drugu metodu autentifikacije za prijavu. Postavite je u nastavku kako biste nastavili koristiti Termix.",
+      "signOut": "Odjava"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Potvrdi SSH ključ domaćina",
@@ -2024,6 +2029,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Dvofaktorska prijava s kodom iz aplikacije za autentifikaciju, uz rezervne kodove."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Osobe koje ga nemaju moraju ga postaviti nakon prijave, prije nego što mogu koristiti Termix. Prijava putem passkeyja s PIN-om ili otiskom prsta se računa.",
+            "off": "Isključeno",
+            "newDevice": "Na novom uređaju",
+            "always": "Pri svakoj prijavi"
+          }
+        }
       }
     },
     "webauthn": {

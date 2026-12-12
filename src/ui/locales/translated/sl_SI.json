@@ -1029,7 +1029,12 @@
     "localDesktopSignedOutDesc": "Odjavili ste se iz lokalne namizne seje. Nadaljujte lokalno, da znova uporabite vgrajeni Termix strežnik tega naprave.",
     "localDesktopUnavailableDesc": "Termix ni mogel začeti lokalne namizne seje. Poskusite znova namesto registracije novega računa.",
     "continueLocalDesktop": "Nadaljuj z lokalnim namizjem",
-    "retryLocalDesktop": "Poskusi znova lokalno namizno sejo"
+    "retryLocalDesktop": "Poskusi znova lokalno namizno sejo",
+    "factorSetup": {
+      "title": "Nastavitev drugega faktorja",
+      "body": "Vaš skrbnik zahteva drugi faktor za prijavo. Spodaj nastavite enega, da boste lahko nadaljevali z uporabo Termixa.",
+      "signOut": "Odjava"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Preveri SSH ključ gostitelja",
@@ -2074,6 +2079,16 @@
       "plugin": {
         "name": "TOTP",
         "description": "Dvofaktorska overitev s kodo iz aplikacije za preverjanje pristnosti, z rezervnimi kodami."
+      },
+      "settings": {
+        "admin": {
+          "requireSecondFactor": {
+            "description": "Uporabniki, ki ga nimajo, ga morajo nastaviti po prijavi, preden lahko uporabljajo Termix. Prijava s ključem za dostop (passkey) z PIN kodo ali prstnim odtisom se šteje.",
+            "off": "Izklopljeno",
+            "newDevice": "Na novi napravi",
+            "always": "Pri vsaki prijavi"
+          }
+        }
       }
     },
     "webauthn": {
