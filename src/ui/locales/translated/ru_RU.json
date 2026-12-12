@@ -2156,6 +2156,968 @@
           "title": "В сети"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Добавить",
+        "arrowDown": "Стрелка вниз",
+        "arrowLeft": "Стрелка влево",
+        "arrowRight": "Стрелка вправо",
+        "arrowUp": "Стрелка вверх",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Готово",
+        "editQuickKeys": "Редактировать быстрые клавиши",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Вставить",
+        "quickKeyPlaceholder": "напр. sudo ",
+        "quickKeysDesc": "Нажмите ×, чтобы удалить. Поддерживается до 8 символов.",
+        "quickKeysTitle": "Быстрые клавиши",
+        "removeQuickKey": "Удалить",
+        "resetDefaults": "Сбросить до значений по умолчанию",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Подключение к хостам за Cloudflare Tunnel с использованием нативного транспорта WebSocket без открытия порта 22 для публичного интернета.",
+        "enableCloudflareTunnel": "Включить Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Маршрутизация SSH-трафика через Cloudflare Zero Trust (WSS) с использованием основного адреса хоста вместо прямых TCP-соединений.",
+        "cloudflareTunnelHostname": "Имя хоста туннеля",
+        "cloudflareTunnelHostnameDesc": "Публичный домен, маршрутизируемый к вашему SSH-сервису в Cloudflare Tunnel (оставьте пустым, чтобы использовать основной адрес хоста).",
+        "cloudflareTunnelPort": "Порт туннеля",
+        "cloudflareTunnelPortDesc": "Порт HTTPS/WSS на стороне Cloudflare (по умолчанию 443).",
+        "cloudflareTunnelClientId": "ID клиента сервисного токена",
+        "cloudflareTunnelClientIdDesc": "Необязательный заголовок CF-Access-Client-Id. Требуется только если политика Cloudflare Access Zero Trust требует использование сервисных токенов.",
+        "cloudflareTunnelClientSecret": "Секрет клиента сервисного токена",
+        "cloudflareTunnelClientSecretDesc": "Необязательный заголовок CF-Access-Client-Secret для аутентификации Cloudflare Access.",
+        "clipboardHttpWarning": "Не удалось прочитать буфер обмена. Некоторые браузеры ограничивают доступ к буферу обмена вне HTTPS — попробуйте Ctrl+V или запустите Termix по HTTPS.",
+        "connecting": "Подключение...",
+        "connectionLost": "Соединение потеряно",
+        "requestAccess": "Запросить доступ",
+        "verifyAccess": "Подтвердить",
+        "recording": "Запись",
+        "editHost": "Редактировать хост",
+        "connectionRejected": "Соединение отклонено сервером. Проверьте данные аутентификации и сетевые настройки.",
+        "connectionTimeout": "Превышено время ожидания подключения",
+        "hostKeyRejected": "Проверка ключа хоста SSH не пройдена. Соединение отменено.",
+        "linkDialogCopy": "Копировать",
+        "linkDialogOpen": "Открыть",
+        "linkDialogTitle": "Открыть ссылку",
+        "maxReconnectAttemptsReached": "Достигнуто максимальное количество попыток переподключения",
+        "noHostSelected": "Хост не выбран",
+        "passwordPromptFillTitle": "Вставить сохраненный пароль в это поле?",
+        "suPasswordFillTitle": "Вставить сохранённый пароль для {{user}}?",
+        "reconnect": "Переподключиться",
+        "reconnected": "Переподключение выполнено успешно",
+        "reconnecting": "Переподключение... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Соединение потеряно, переподключение...",
+        "searchCaseSensitive": "С учетом регистра",
+        "searchClose": "Закрыть (Escape)",
+        "searchNext": "Следующее совпадение (Enter)",
+        "searchNoResults": "Ничего не найдено",
+        "searchPlaceholder": "Найти",
+        "searchPrevious": "Предыдущее совпадение (Shift+Enter)",
+        "searchRegex": "Использовать регулярное выражение",
+        "searchResultCount": "{{index}} из {{count}}",
+        "searchWholeWord": "Точное совпадение слова",
+        "sessionTakenOver": "Эта сессия была открыта в другом окне или вкладке.",
+        "tmuxAttached": "Подключенные клиенты",
+        "tmuxAttachedCount_one": "{{count}} подключено",
+        "tmuxAttachedCount_few": "{{count}} подключено",
+        "tmuxAttachedCount_many": "{{count}} подключено",
+        "tmuxAttachedCount_other": "{{count}} подключено",
+        "tmuxCopyHint": "Откорректируйте выделение и нажмите Enter, чтобы скопировать в буфер обмена",
+        "tmuxCreateNew": "Создать новую сессию",
+        "tmuxDetached": "Отключено от сессии tmux",
+        "tmuxLastActivity": "Последняя активность",
+        "tmuxSessionAttached": "Сессия tmux подключена: {{name}}",
+        "tmuxSessionCreated": "Сессия tmux создана: {{name}}",
+        "tmuxSessionPickerDesc": "На этом хосте найдены существующие сессии tmux. Выберите одну для повторного подключения или создайте новую сессию.",
+        "tmuxSessionPickerTitle": "Сессии tmux",
+        "tmuxTimeDays": "{{count}} дн. назад",
+        "tmuxTimeHours": "{{count}} ч. назад",
+        "tmuxTimeJustNow": "только что",
+        "tmuxTimeMinutes": "{{count}} мин. назад",
+        "tmuxUnavailable": "tmux не установлен на удалённом хосте, используется стандартный shell",
+        "tmuxWindowCount_one": "{{count}} окно",
+        "tmuxWindowCount_few": "{{count}} окна",
+        "tmuxWindowCount_many": "{{count}} окон",
+        "tmuxWindowCount_other": "{{count}} окон",
+        "tmuxWindows": "Окна",
+        "unknownError": "Произошла неизвестная ошибка",
+        "websocketAbnormalClose": "Соединение закрыто неожиданно. Это может быть связано с настройками обратного прокси или SSL. Проверьте логи сервера.",
+        "websocketError": "Ошибка подключения WebSocket",
+        "clipboardReadFailed": "Не удалось прочитать из буфера обмена. Убедитесь, что предоставлены разрешения на доступ к буферу.",
+        "clipboardWriteFailed": "Не удалось скопировать в буфер обмена. Убедитесь, что страница обслуживается через HTTPS или localhost.",
+        "connected": "Подключено",
+        "totpCodeLabel": "Код подтверждения",
+        "duplicateTab": "Дублировать вкладку",
+        "imageChooseFile": "Выберите файл изображения",
+        "imageUploaded": "Изображение загружено: {{path}}",
+        "imageClipboardUnavailable": "Этот браузер не может читать изображения из буфера обмена",
+        "imageClipboardEmpty": "В буфере обмена не найдено изображений",
+        "fileDropHint": "Перетащите файл, чтобы загрузить его",
+        "fileDropFolder": "Загружать папки нельзя. Перетащите вместо них файлы",
+        "fileTooLarge": "{{name}} больше 50 МБ. Загружайте большие файлы через rz или файловый менеджер",
+        "localShell": "Локальный терминал",
+        "localBackendUnreachable": "Локальный бэкенд недоступен",
+        "processExited": "Процесс завершён ({{code}})",
+        "sharedAuthLoadFailed": "Не удалось загрузить общие учётные данные SSH",
+        "sessionExpiredLogin": "Сессия Termix завершена. Войдите снова.",
+        "imageUploadFailed": "Не удалось загрузить изображение",
+        "imageUploadedNotPasted": "Изображение загружено, но терминал не был открыт для вставки: {{path}}",
+        "fileUploaded": "Файл загружен: {{path}}",
+        "fileUploadFailed": "Не удалось загрузить файл",
+        "fileUploadedNotPasted": "Файл загружен, но терминал не был открыт для вставки: {{path}}",
+        "clipboardImageReadFailed": "Не удалось прочитать буфер обмена",
+        "autocompleteHintComplete": "Tab или Enter для завершения",
+        "autocompleteHintNavigate": "↑↓ для навигации",
+        "autocompleteHintClose": "Esc для закрытия",
+        "cloudflareTunnelClientSecretPlaceholder": "Необязательный секрет сервисного токена",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Новый секрет сервисного токена",
+        "secretSaved": "Сохранено",
+        "secretReplace": "Заменить",
+        "secretClear": "Очистить",
+        "secretCancel": "Отмена",
+        "hideSecret": "Скрыть секрет",
+        "showSecret": "Показать секрет",
+        "sessionEndedKeepOpen": "Сессия завершена. Нажмите Enter для повторного подключения.",
+        "askUsername": {
+          "title": "Войти как",
+          "description": "{{host}} запрашивает имя пользователя каждый раз. Введите имя для входа.",
+          "connect": "Подключиться",
+          "cancelled": "Имя пользователя не указано"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Отсоединить tmux",
+        "detachTmuxDescription": "Отсоединиться от сессии tmux",
+        "image": "Изображение",
+        "label": "Панель инструментов терминала",
+        "more": "Ещё",
+        "paste": "Вставить изображение",
+        "settingsTitle": "Панель инструментов",
+        "upload": "Загрузить изображение",
+        "uploadingImage": "Загрузка...",
+        "tools": "Инструменты"
+      },
+      "history": {
+        "noTerminalSelected": "Терминал не выбран",
+        "noTerminalSelectedHint": "Откройте вкладку SSH-терминала, чтобы просмотреть историю команд",
+        "searchPlaceholder": "Поиск в истории...",
+        "clearAll": "Очистить всё",
+        "noHistoryEntries": "Записей в истории нет",
+        "trackingDisabled": "Отслеживание истории отключено",
+        "trackingDisabledHint": "Включите «Историю команд» на вкладке SSH-терминала этого хоста.",
+        "commandCount_one": "{{count}} команда",
+        "commandCount_few": "{{count}} команды",
+        "commandCount_many": "{{count}} команд",
+        "commandCount_other": "{{count}} команд",
+        "deleteConfirm": "Удалить эту команду из истории?",
+        "clearAllConfirm": "Очистить всю историю команд для этого хоста?",
+        "clearFailed": "Не удалось очистить историю",
+        "deleteFailed": "Не удалось удалить команду",
+        "settingsTitle": "Настройки истории"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Панели"
+      },
+      "touchInput": {
+        "enabled": "Включить сенсорный ввод",
+        "enabledDesc": "Разрешить прокрутку одним пальцем в терминалах",
+        "momentumEnabled": "Включить инерцию",
+        "momentumEnabledDesc": "Продолжать прокрутку кратковременно после свайпа",
+        "advanced": "Дополнительно",
+        "resetDefaults": "Сбросить до значений по умолчанию",
+        "dragThreshold": "Порог перетаскивания",
+        "maxWheelDelta": "Максимальный дельта-шаг колеса",
+        "momentumSampleWindow": "Окно выборки инерции",
+        "releaseGracePeriod": "Период задержки отпускания",
+        "minimumVelocity": "Минимальная скорость",
+        "maximumVelocity": "Максимальная скорость",
+        "maximumDuration": "Максимальная длительность",
+        "maximumTravel": "Максимальное расстояние",
+        "decayTime": "Время затухания",
+        "pixelsPerTick": "Пикселей за тик",
+        "maximumFrameInterval": "Максимальный интервал кадров",
+        "maximumTicksPerFrame": "Максимальное число тиков за кадр"
+      },
+      "imageStorage": {
+        "instanceId": "ID экземпляра сессии терминала",
+        "instanceIdDesc": "Идентификатор экземпляра одной из ваших подключённых вкладок терминала, используется для проверки видимости.",
+        "selectedModeUnavailable": "Недоступно",
+        "test": "Тест",
+        "testing": "Тестирование...",
+        "testFailed": "Не удалось протестировать хранилище изображений",
+        "testConnected": "Сессия терминала подключена.",
+        "testNotConnected": "Нет подключённой сессии терминала с этим идентификатором экземпляра.",
+        "testSelectedMode": "Для загрузки будет использован: {{mode}}",
+        "testLocalVisible": "Локальная директория видна с подключённого хоста.",
+        "testLocalNotVisible": "Локальная директория НЕ видна с подключённого хоста."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Сенсорный ввод",
+            "images": "Хранилище изображений",
+            "sessions": "Сессии",
+            "x11": "Пересылка X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Сохранение сессий терминала",
+            "description": "Как долго отключённый терминал сохраняется на сервере перед закрытием. Минимум 1, максимум 1440 минут. Для сессий, которые должны жить дольше, включите Auto-Tmux на хосте."
+          },
+          "commandHistoryEnabled": {
+            "label": "История команд",
+            "description": "Разрешить запись истории команд. Если отключено, история не сохраняется независимо от настроек отдельных хостов."
+          },
+          "imageStorageMode": {
+            "label": "Режим хранения",
+            "description": "Куда записываются вставленные и загруженные изображения терминала. Авто выбирает по типу подключения, Локальный и Удалённый (SFTP) фиксированы.",
+            "auto": "Авто",
+            "local": "Локальный",
+            "remoteSftp": "Удалённый (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Локальная директория",
+            "description": "Абсолютный путь на бэкенде Termix, куда записываются изображения в локальном режиме. Никогда не показывается после сохранения. Если пусто, используется TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Путь на хосте",
+            "description": "Вид локальной директории со стороны хоста, который получают агенты терминала."
+          },
+          "imageTtlMs": {
+            "label": "Время жизни (мс)",
+            "description": "Как долго сохраняется загруженное изображение, в миллисекундах. Если пусто, используется TERMIX_IMAGE_TTL_MS или один час."
+          },
+          "imageMaxCount": {
+            "label": "Максимальное количество изображений",
+            "description": "Максимальное количество изображений, сохраняемых одновременно. Если пусто, используется TERMIX_MAX_IMAGE_COUNT или 100."
+          },
+          "imageMaxBytes": {
+            "label": "Максимальный размер хранилища (байты)",
+            "description": "Максимальное количество байт изображений, сохраняемых одновременно. Если пусто, используется TERMIX_MAX_IMAGE_STORAGE_BYTES или 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Сохранять сессии после отключения",
+            "description": "Сохранять отключённый терминал на сервере в течение указанного времени выше, чтобы при повторном открытии вкладки продолжить с того места, где остановились."
+          },
+          "x11Display": {
+            "label": "X-сервер для пересылки X11",
+            "description": "Где будут отображаться окна с хостов, использующих пересылку X11, например localhost:0. Этот адрес должен быть доступен с сервера Termix, поэтому это в основном для настольного приложения с VcXsrv, XQuartz или Xwayland на этом компьютере. Оставьте пустым, чтобы отключить пересылку X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Показывать панель инструментов",
+            "description": "Панель вдоль края терминала с инструментами этого хоста и статистикой в реальном времени."
+          },
+          "enableTerminalPanels": {
+            "label": "Показать панель инструментов",
+            "description": "Панель рядом с терминалом для открытия файлов, контейнеров и метрик."
+          },
+          "terminalPanelSide": {
+            "label": "Расположение",
+            "description": "Где панель открывается по умолчанию. Её можно переместить позже.",
+            "right": "Справа",
+            "left": "Слева",
+            "bottom": "Снизу"
+          },
+          "terminalPanelButtons": {
+            "label": "Панели",
+            "description": "Включайте или отключайте панели и меняйте их порядок.",
+            "reset": "Сбросить",
+            "moveUp": "Переместить вверх",
+            "moveDown": "Переместить вниз"
+          },
+          "terminalToolbarPosition": {
+            "label": "Положение",
+            "description": "Какой край терминала занимает панель инструментов.",
+            "bottom": "Снизу",
+            "top": "Сверху"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Статистика в реальном времени",
+            "description": "Показывать статистику хоста в реальном времени справа на панели инструментов."
+          },
+          "enableCommandHistory": {
+            "label": "История команд",
+            "description": "Записывать команды, выполненные в этом терминале, для истории и автозаполнения"
+          },
+          "connectFrom": {
+            "label": "Подключаться с (мобильное приложение)",
+            "description": "Откуда мобильное приложение открывает SSH для этого хоста: с телефона, с этого сервера или с телефона, если он может достичь хоста напрямую.",
+            "auto": "Автоматически",
+            "device": "С телефона",
+            "server": "С этого сервера"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Туннель Cloudflare",
+            "description": "Маршрутизация SSH-трафика через Cloudflare Zero Trust по WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Имя хоста туннеля",
+            "description": "Публичное имя хоста туннеля Cloudflare"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Порт туннеля",
+            "description": "Порт HTTPS/WSS на границе сети Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Идентификатор клиента токена службы Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Секрет клиента токена службы Cloudflare Access"
+          },
+          "enableTerminal": {
+            "label": "Включить терминал",
+            "description": "Предлагать SSH-терминал для этого хоста."
+          },
+          "theme": {
+            "label": "Тема"
+          },
+          "cursorBlink": {
+            "label": "Мигающий курсор"
+          },
+          "cursorStyle": {
+            "label": "Стиль курсора"
+          },
+          "fontSize": {
+            "label": "Размер шрифта"
+          },
+          "fontFamily": {
+            "label": "Шрифт"
+          },
+          "scrollback": {
+            "label": "Прокрутка"
+          },
+          "letterSpacing": {
+            "label": "Межбуквенный интервал"
+          },
+          "padding": {
+            "label": "Отступы"
+          },
+          "lineHeight": {
+            "label": "Высота строки"
+          },
+          "bellStyle": {
+            "label": "Звонок"
+          },
+          "minimumContrastRatio": {
+            "label": "Минимальное соотношение контрастности"
+          },
+          "backgroundImage": {
+            "label": "Фоновое изображение"
+          },
+          "backgroundImageOpacity": {
+            "label": "Прозрачность фонового изображения"
+          },
+          "customThemeColors": {
+            "label": "Пользовательские цвета темы"
+          },
+          "rightClickSelectsWord": {
+            "label": "Правый клик выделяет слово"
+          },
+          "wheelZoom": {
+            "label": "Масштабирование с Ctrl или Cmd и прокруткой"
+          },
+          "macOptionIsMeta": {
+            "label": "Option как Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Клавиша быстрого прокручивания"
+          },
+          "fastScrollSensitivity": {
+            "label": "Скорость быстрого прокручивания"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Автозапуск Mosh"
+          },
+          "moshCommand": {
+            "label": "Команда Mosh"
+          },
+          "autoTmux": {
+            "label": "Автозапуск tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Спрашивать, если существует одна сессия tmux"
+          },
+          "useSSHTitle": {
+            "label": "Использовать заголовок SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "Подсветка синтаксиса"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Категории подсветки синтаксиса"
+          },
+          "linkClickBehavior": {
+            "label": "Клик по ссылке"
+          },
+          "localEcho": {
+            "label": "Локальное эхо"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Предлагать автозаполнение паролей"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Автозаполнение запросов sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Автозаполнение запросов su"
+          },
+          "autoReconnect": {
+            "label": "Автоматическое переподключение"
+          },
+          "terminalToolbarLabels": {
+            "label": "Подписи кнопок",
+            "description": "На узких терминалах подписи автоматически скрываются, остаются только иконки.",
+            "labeled": "Иконки и подписи",
+            "icons": "Только иконки"
+          },
+          "terminalToolbarButtons": {
+            "label": "Кнопки",
+            "description": "Включайте или отключайте кнопки и меняйте их порядок.",
+            "reset": "Сбросить",
+            "moveUp": "Переместить вверх",
+            "moveDown": "Переместить вниз",
+            "tmuxHint": "Отображается только при подключенном tmux"
+          },
+          "keepOpenOnExit": {
+            "label": "Оставлять вкладку открытой при выходе"
+          },
+          "forwardX11": {
+            "label": "Пересылка X11",
+            "description": "Отображать окна графических программ, запущенных в терминале, например xclock или утилиту настроек. Требуется настройка X-сервера в Настройках, SSH-терминале и включённая опция X11Forwarding на хосте."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Автодополнение команд",
+            "description": "Нажмите Tab во время ввода имени команды, чтобы выбрать из ранее выполненных команд. Имена файлов и аргументы по-прежнему автодополняются в оболочке"
+          },
+          "customThemes": {
+            "label": "Сохраненные темы"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Всегда показывать кнопки макросов",
+            "description": "Всегда показывать кнопки запуска и удаления под каждым макросом. Отключите, чтобы показывать их только при наведении."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Всегда показывать кнопки истории",
+            "description": "Всегда показывать кнопки копирования и удаления под каждой командой. Отключите, чтобы показывать их только при наведении."
+          },
+          "displayTitle": "Отображение",
+          "zmodem": {
+            "label": "Передача файлов rz и sz",
+            "description": "Загрузка и скачивание файлов с помощью rz и sz (lrzsz) прямо в терминале."
+          },
+          "rightClickAction": {
+            "label": "Действие правой кнопки мыши в терминале",
+            "description": "Зажмите Shift, чтобы открыть меню терминала, или используйте копирование и вставку, если это выбрано здесь",
+            "copyPaste": "Копировать или вставить",
+            "menu": "Меню терминала",
+            "native": "Меню браузера"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V вставляет текст",
+            "description": "Отключите, чтобы передавать Ctrl+V в оболочку. Ctrl+Shift+V всё равно вставляет текст"
+          },
+          "copyOnSelect": {
+            "label": "Автоматически копировать выделенный текст",
+            "description": "Текст копируется сразу после выделения в терминале"
+          },
+          "gpuRendering": {
+            "label": "Аппаратное ускорение",
+            "description": "Отрисовка терминала через WebGL, что обеспечивает плавную работу при большом объёме вывода. Отключите, если текст отображается некорректно."
+          },
+          "inlineImages": {
+            "label": "Встроенные изображения",
+            "description": "Отображать изображения, выводимые программами в формате sixel или iTerm, например в chafa или превью yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Локальный терминал"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Использовать живые сессии терминала",
+          "description": "Позволяет другим функциям, таким как совместное использование и запись сессий, получать доступ к вашим активным сессиям терминала."
+        },
+        "history": {
+          "title": "Чтение истории команд",
+          "description": "Позволяет другим функциям, таким как ИИ-помощник, читать вашу историю команд."
+        },
+        "monitor": {
+          "title": "Просмотр сессий всех пользователей",
+          "description": "Позволяет другим функциям, таким как запись сессий, просматривать, отслеживать и завершать активные терминальные сессии всех пользователей."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Терминал",
+        "addHost": "Добавить хост",
+        "applyGlobalThemeTooltip": "Применить эту тему",
+        "backgroundImageDesc": "Необязательный URL для фонового изображения терминала",
+        "backgroundImageLabel": "URL фонового изображения",
+        "backgroundImageOpacityLabel": "Прозрачность фонового изображения",
+        "backspaceMode": "Режим Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Режим Backspace",
+        "backspaceModeNormal": "Обычный (DEL)",
+        "behaviorAndAdvanced": "Поведение и дополнительные настройки",
+        "bellStyle": "Стиль сигнала",
+        "bellStyleBoth": "Оба",
+        "bellStyleLabel": "Стиль сигнала",
+        "bellStyleNone": "Нет",
+        "bellStyleSound": "Звук",
+        "bellStyleVisual": "Визуальный",
+        "colorTheme": "Цветовая тема",
+        "cursorBlink": "Мигание курсора",
+        "cursorBlinking": "Мигание курсора",
+        "cursorBlinkingDesc": "Включить анимацию мигания курсора терминала",
+        "cursorStyle": "Стиль курсора",
+        "cursorStyleBar": "Полоса",
+        "cursorStyleBlock": "Блок",
+        "cursorStyleLabel": "Стиль курсора",
+        "cursorStyleUnderline": "Подчёркивание",
+        "customThemeAnsiColors": "Цвета ANSI",
+        "customThemeBackground": "Фон",
+        "customThemeBlack": "Чёрный",
+        "customThemeBlue": "Синий",
+        "customThemeBrightBlack": "Ярко-чёрный",
+        "customThemeBrightBlue": "Ярко-синий",
+        "customThemeBrightCyan": "Ярко-голубой",
+        "customThemeBrightGreen": "Ярко-зелёный",
+        "customThemeBrightMagenta": "Ярко-пурпурный",
+        "customThemeBrightRed": "Ярко-красный",
+        "customThemeBrightWhite": "Ярко-белый",
+        "customThemeBrightYellow": "Ярко-жёлтый",
+        "customThemeColors": "Пользовательские цвета",
+        "customThemeCursor": "Курсор",
+        "customThemeCursorAccent": "Акцент курсора",
+        "customThemeCyan": "Голубой",
+        "customThemeForeground": "Передний план",
+        "customThemeGreen": "Зелёный",
+        "customThemeMagenta": "Пурпурный",
+        "customThemeRed": "Красный",
+        "customThemeResetTooltip": "Сбросить до значений по умолчанию",
+        "customThemeSelection": "Выделение",
+        "customThemeWhite": "Белый",
+        "customThemeYellow": "Жёлтый",
+        "deleteGlobalThemeTooltip": "Удалить эту тему",
+        "docsLink": "Открыть документацию",
+        "enableAutoMosh": "Включить Auto-Mosh",
+        "enableAutoMoshDesc": "Использовать Mosh вместо SSH, если он доступен",
+        "enableAutoTmux": "Включить Auto-Tmux",
+        "autoTmuxAskWhenOne": "Спрашивать, если существует одна сессия",
+        "autoTmuxAskWhenOneDesc": "Показывать выбор сессии даже при наличии одной сессии tmux, чтобы новая вкладка могла запустить собственную сессию вместо присоединения к существующей",
+        "enableAutoTmuxDesc": "Сохраняйте оболочку и все запущенные в ней процессы при разрывах соединения и перезапусках браузера, используя tmux (tmux должен быть установлен на хосте)",
+        "fastScrollModifier": "Модификатор быстрого прокручивания",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Модификатор быстрого прокручивания",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Чувствительность быстрого прокручивания",
+        "fastScrollSensitivityLabel": "Чувствительность быстрого прокручивания",
+        "fontFamily": "Семейство шрифтов",
+        "fontFamilyCustomHint": "Выберите встроенный шрифт или выберите «Пользовательский» и введите точное имя шрифта, уже установленного в вашей системе (например, MesloLGS NF, Noto Sans Mono). Termix не может устанавливать шрифты за вас, сначала установите его в вашей ОС.",
+        "fontFamilyCustomOption": "Пользовательский...",
+        "fontFamilyCustomPlaceholder": "Точное имя шрифта, например, MesloLGS NF",
+        "fontFamilyLabel": "Семейство шрифтов",
+        "fontSize": "Размер шрифта",
+        "fontSizeLabel": "Размер шрифта",
+        "hostNotFound": "Хост не найден",
+        "letterSpacing": "Межбуквенный интервал",
+        "letterSpacingPx": "Межбуквенный интервал (px)",
+        "paddingPx": "Отступы (px)",
+        "lineHeight": "Высота строки",
+        "lineHeightLabel": "Высота строки",
+        "linkClickBehaviorConfirm": "Показывать всплывающее окно для открытия или копирования",
+        "linkClickBehaviorDesc": "Управляет тем, что происходит при клике по ссылке в терминале. Ctrl+клик (Cmd+клик на Mac) всегда открывает ссылку немедленно. Используйте «По умолчанию», чтобы следовать настройке на уровне приложения.",
+        "linkClickBehaviorDirect": "Открывать напрямую",
+        "linkClickBehaviorModifier": "Открывать по Ctrl+клику (Cmd+клик на Mac)",
+        "linkClickBehaviorLabel": "Поведение при клике на ссылку",
+        "loadingHost": "Загрузка хоста...",
+        "localEchoAuto": "Автоматически",
+        "localEchoDesc": "Локально отображать безопасные печатаемые символы при медленном соединении. Запросы паролей и управляющие вводы никогда не отображаются.",
+        "localEchoLabel": "Локальное эхо",
+        "localEchoOff": "Выкл.",
+        "localEchoOn": "Всегда вкл.",
+        "macOptionIsMetaLabel": "Клавиша Option отправляет Meta",
+        "macOptionIsMetaShortDesc": "Отключите, чтобы вводить специальные символы (например, @ или |) с помощью клавиши Option/Alt на macOS, вместо отправки Meta",
+        "moshCommand": "Команда MOSH",
+        "moshCommandLabel": "Команда MOSH",
+        "noSavedThemes": "Сохранённых тем пока нет",
+        "none": "Нет",
+        "passwordPromptAutoFillDesc": "Предлагать автозаполнение сохранённого пароля, когда терминал запрашивает его. Отключите, чтобы никогда не автозаполнять пароль на этом хосте.",
+        "passwordPromptAutoFillLabel": "Предлагать автозаполнение пароля",
+        "autoReconnectLabel": "Автопереподключение",
+        "autoReconnectDesc": "Автоматически переподключаться при разрыве SSH-соединения, например, после сбоя сети или выхода из спящего режима. Сохраняет историю прокрутки.",
+        "rightClickSelectsWord": "Правый клик выделяет слово",
+        "rightClickSelectsWordLabel": "Правый клик выделяет слово",
+        "rightClickSelectsWordShortDesc": "Выделять слово под курсором при правом клике",
+        "wheelZoomLabel": "Масштабирование с Ctrl/Cmd + прокрутка",
+        "wheelZoomShortDesc": "Изменять размер шрифта прокруткой при удержании Ctrl или Cmd",
+        "saveAsGlobalTheme": "Сохранить как глобальную тему",
+        "saveGlobalThemeError": "Не удалось сохранить тему",
+        "saveGlobalThemeNamePrompt": "Введите название для этой темы",
+        "saveGlobalThemeSuccess": "Тема сохранена",
+        "savedThemesLabel": "Сохранённые темы",
+        "scrollbackBufferLabel": "Буфер прокрутки",
+        "scrollbackMaxLines": "Максимальное количество строк, сохраняемых в истории",
+        "sudoPasswordAutoFill": "Автозаполнение пароля sudo",
+        "sudoPasswordAutoFillDesc": "Сохранить пароль sudo, чтобы метрики хоста, запросы терминала и другие функции могли автоматически выполнять привилегированные команды.",
+        "sudoPasswordAutoFillLabel": "Автозаполнение пароля sudo",
+        "suPasswordAutoFillLabel": "Автозаполнение пароля su",
+        "suPasswordAutoFillDesc": "При запросе su предлагать пароль, сохранённый для другого хоста с тем же адресом и пользователем, на которого переключается su",
+        "syntaxCategoryIpAddresses": "IP-адреса",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Уровни логов",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Помеченные числа",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Пути к файлам",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Метки времени",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL-адреса",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Подсвечивать вывод терминала (ошибки, пути, IP, метки времени)",
+        "syntaxHighlightingLabel": "Подсветка синтаксиса",
+        "terminalAppearance": "Внешний вид терминала",
+        "theme": "Тема",
+        "themePreview": "Предпросмотр темы",
+        "useSSHTitleDesc": "Обновлять название вкладки из заголовка окна оболочки, а не из имени хоста",
+        "useSSHTitleLabel": "Использовать заголовок окна SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "Успешно"
+        },
+        "guac": {
+          "permissionLevel": "Уровень разрешений"
+        },
+        "deleteGlobalThemeConfirm": "Удалить тему {{name}}?",
+        "keepOpenOnExitLabel": "Оставлять вкладку открытой при выходе",
+        "keepOpenOnExitDesc": "При завершении работы оболочки или закрытии соединения оставлять вкладку и её вывод. Нажмите Enter для повторного подключения."
+      },
+      "nav": {
+        "history": "История",
+        "localTerminal": "Локальный терминал",
+        "terminal": "Терминал",
+        "macros": "Макросы"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Открыть новый локальный терминал",
+        "copy": "Копировать выделенное",
+        "paste": "Вставить",
+        "clearConsole": "Очистить консоль",
+        "sendControlCode": "Отправить сигнал Ctrl+буква",
+        "sendText": "Отправить текст",
+        "controlCodeLabel": "Буква",
+        "textLabel": "Текст для отправки",
+        "appendEnterLabel": "Нажать Enter после отправки",
+        "clipboardPermissionNote": "При первом использовании в некоторых браузерах может потребоваться разрешение на доступ к буферу обмена.",
+        "textRequired": "Введите текст для отправки",
+        "controlCodeRequired": "Введите одну букву для управляющего кода",
+        "builtIn": {
+          "copyCtrlC": "Копировать выделенное (Ctrl+C, только когда выделен текст)",
+          "copyCtrlShiftC": "Копировать выделенное (Ctrl+Shift+C)",
+          "copyCmdC": "Копировать выделенное (Cmd+C)",
+          "pasteCtrlShiftV": "Вставить из буфера обмена (Ctrl+Shift+V)",
+          "ctrlW": "Отправить Ctrl+W в оболочку (блокирует закрытие вкладки браузера)",
+          "ctrlT": "Отправить Ctrl+T в оболочку (блокирует открытие новой вкладки браузера)",
+          "ctrlN": "Отправить Ctrl+N в оболочку (блокирует открытие нового окна браузера)",
+          "ctrlQ": "Отправить Ctrl+Q в оболочку (блокирует выход из браузера)"
+        },
+        "toggleBroadcast": "Включить или выключить трансляцию"
+      },
+      "macros": {
+        "title": "Макросы",
+        "description": "Выполняйте сохранённую последовательность команд в терминале и реагируйте на ответы сервера.",
+        "target": "Цель",
+        "noTerminal": "Нет открытого терминала",
+        "empty": "Макросов пока нет",
+        "emptyHint": "Создайте макрос для автоматизации действий в терминале, например входа в систему, перезапуска службы или ответов на запросы.",
+        "create": "Новый макрос",
+        "noMatches": "Макросы не найдены.",
+        "stepCount_one": "{{count}} шаг",
+        "stepCount_few": "{{count}} шага",
+        "stepCount_many": "{{count}} шагов",
+        "stepCount_other": "{{count}} шагов",
+        "back": "Назад к макросам",
+        "name": "Имя",
+        "namePlaceholder": "Перезапустить веб-сервер",
+        "nameRequired": "Дайте макросу имя перед сохранением",
+        "descriptionLabel": "Описание",
+        "descriptionPlaceholder": "Что делает этот макрос (необязательно)",
+        "save": "Сохранить",
+        "saved": "Макрос сохранён",
+        "saveFailed": "Не удалось сохранить макрос",
+        "delete": "Удалить",
+        "deleteTitle": "Удалить этот макрос?",
+        "deleteBody": "«{{name}}» будет удалён безвозвратно. Это действие нельзя отменить.",
+        "deleted": "Макрос удалён",
+        "cancel": "Отмена",
+        "run": "Запустить",
+        "stop": "Остановить",
+        "running": "Выполняется...",
+        "completed": "Макрос завершён",
+        "failed": "Ошибка макроса",
+        "timedOut": "Превышено время ожидания {{pattern}}",
+        "needTerminal": "Сначала откройте и подключите терминал",
+        "noSteps": "В этом макросе пока нет шагов. Добавьте один ниже.",
+        "addStep": "Добавить шаг",
+        "removeStep": "Удалить шаг",
+        "confirmRunTitle": "Выполнить этот макрос?",
+        "confirmRunBody": "«{{name}}» отправит команды на {{host}}.",
+        "confirmRunAction": "Выполнить макрос",
+        "stepTypes": {
+          "send": {
+            "label": "Отправить команду",
+            "help": "Вводит текст в терминал, как если бы вы напечатали его сами."
+          },
+          "wait": {
+            "label": "Ожидать вывод",
+            "help": "Пауза до тех пор, пока сервер не выведет указанный текст, например, запрос пароля."
+          },
+          "delay": {
+            "label": "Пауза",
+            "help": "Ожидает заданное время перед следующим шагом."
+          },
+          "if": {
+            "label": "Если вывод содержит",
+            "help": "Проверяет весь вывод сервера на данный момент и выполняет одну из двух веток."
+          },
+          "repeat": {
+            "label": "Повторить",
+            "help": "Выполняет вложенные шаги заданное количество раз."
+          }
+        },
+        "send": {
+          "text": "Команда или текст",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Нажать Enter после отправки"
+        },
+        "wait": {
+          "pattern": "Ожидать, пока вывод не будет содержать",
+          "patternPlaceholder": "password:",
+          "timeout": "Отказаться через",
+          "onTimeout": "Если текст не появится",
+          "stop": "Остановить макрос",
+          "continue": "Продолжить в любом случае"
+        },
+        "delay": {
+          "duration": "Ожидать"
+        },
+        "ifStep": {
+          "pattern": "Если вывод содержит",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Тогда выполнить",
+          "else": "Иначе выполнить"
+        },
+        "repeat": {
+          "count": "Количество повторений",
+          "times": "раз"
+        },
+        "match": {
+          "useRegex": "Использовать регулярное выражение",
+          "invalidRegex": "Неверное регулярное выражение, будет использован поиск по обычному тексту"
+        },
+        "seconds": "секунд",
+        "search": "Поиск макросов",
+        "settingsTitle": "Настройки макросов"
+      },
+      "errors": {
+        "remoteServerRequired": "Требуется удалённый сервер. Подключите удалённый сервер в настройках, чтобы использовать этот тип подключения."
+      },
+      "plugin": {
+        "name": "SSH-терминал",
+        "description": "SSH-терминальные сессии с вкладками, разделённым экраном, историей, макросами и локальным терминалом в настольном приложении."
+      },
+      "zmodem": {
+        "waiting": "Хост ожидает файлы (rz).",
+        "choose": "Выбрать файлы",
+        "sending": "Загрузка {{name}}",
+        "receiving": "Скачивание {{name}}",
+        "cancel": "Отменить передачу"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Начать трансляцию ввода",
+          "stop": "Остановить трансляцию",
+          "stopShort": "Стоп",
+          "on": "Трансляция включена",
+          "paused": "Трансляция приостановлена",
+          "pausedForPassword": "Приостановлено при запросе пароля",
+          "pause": "Пауза",
+          "resume": "Продолжить",
+          "members_one": "{{count}} терминал",
+          "members_few": "{{count}} терминала",
+          "members_many": "{{count}} терминалов",
+          "members_other": "{{count}} терминалов",
+          "allOpen": "Все открытые",
+          "thisSplit": "Этот раздел",
+          "sameFolder": "В той же папке",
+          "offline": "Не в сети",
+          "offlineCount_one": "{{count}} не в сети",
+          "offlineCount_few": "{{count}} не в сети",
+          "offlineCount_many": "{{count}} не в сети",
+          "offlineCount_other": "{{count}} не в сети",
+          "openMore": "Откройте ещё один терминал для трансляции в него",
+          "compose": "Составить",
+          "composeHint": "Введите команду. Ctrl+Enter отправит её группе",
+          "send": "Отправить",
+          "pressEnter": "Нажмите Enter",
+          "skipped_one": "Пропущен {{count}} терминал, который не в сети или запрашивает пароль",
+          "skipped_few": "Пропущено {{count}} терминала, которые не в сети или запрашивают пароль",
+          "skipped_many": "Пропущено {{count}} терминалов, которые не в сети или запрашивают пароль",
+          "skipped_other": "Пропущено {{count}} терминалов, которые не в сети или запрашивают пароль"
+        },
+        "fill": {
+          "label": "Заполнить пароль",
+          "done_one": "Пароль заполнен в {{count}} терминале",
+          "done_few": "Пароль заполнен в {{count}} терминалах",
+          "done_many": "Пароль заполнен в {{count}} терминалах",
+          "done_other": "Пароль заполнен в {{count}} терминалах",
+          "noPassword_one": "Нет сохранённого пароля для {{count}} терминала",
+          "noPassword_few": "Нет сохранённого пароля для {{count}} терминалов",
+          "noPassword_many": "Нет сохранённого пароля для {{count}} терминалов",
+          "noPassword_other": "Нет сохранённого пароля для {{count}} терминалов",
+          "notAsking_one": "{{count}} терминал не запрашивает пароль",
+          "notAsking_few": "{{count}} терминала не запрашивают пароль",
+          "notAsking_many": "{{count}} терминалов не запрашивают пароль",
+          "notAsking_other": "{{count}} терминалов не запрашивают пароль"
+        },
+        "find": {
+          "all": "Найти во всех терминалах",
+          "badRegex": "Это регулярное выражение недействительно",
+          "capped": "Показаны первые {{count}} результатов"
+        },
+        "watch": {
+          "title": "Наблюдение за выводом",
+          "note": "Правила работают, пока Termix открыт. В уведомлениях указывается имя правила и хост, но не вывод.",
+          "name": "Имя правила",
+          "when": "Оповещать, когда",
+          "kindMatch": "Вывод совпадает",
+          "kindQuiet": "Вывод прекращается",
+          "kindActivity": "Новый вывод на заднем плане",
+          "pattern": "Текст для поиска",
+          "seconds": "Секунд тишины",
+          "add": "Добавить правило",
+          "delete": "Удалить правило",
+          "describeMatch": "Совпадает с {{pattern}}",
+          "describeQuiet_one": "Тишина в течение {{count}} секунды",
+          "describeQuiet_few": "Тишина в течение {{count}} секунд",
+          "describeQuiet_many": "Тишина в течение {{count}} секунд",
+          "describeQuiet_other": "Тишина в течение {{count}} секунд",
+          "describeActivity": "Новый вывод на заднем плане",
+          "nameRequired": "Дайте правилу имя",
+          "patternRequired": "Введите текст для поиска",
+          "badRegex": "Это регулярное выражение недействительно",
+          "secondsRequired": "Введите 1 секунду или больше",
+          "fired": "{{rule}} на {{host}}",
+          "saveFailed": "Не удалось сохранить правила наблюдения",
+          "active_one": "{{count}} правило наблюдения активно",
+          "active_few": "{{count}} правила наблюдения активны",
+          "active_many": "{{count}} правил наблюдения активно",
+          "active_other": "{{count}} правил наблюдения активно"
+        },
+        "output": {
+          "save": "Сохранить вывод",
+          "copy": "Копировать вывод",
+          "saveSelection": "Сохранить выделенное",
+          "empty": "Нечего сохранять",
+          "copied": "Вывод скопирован",
+          "copyFailed": "Не удалось скопировать вывод"
+        },
+        "fix": {
+          "resetDisplay": "Сбросить отображение",
+          "clearScrollback": "Очистить прокрутку",
+          "resetShell": "Сбросить оболочку",
+          "resetShellTitle": "Сбросить оболочку?",
+          "resetShellDescription": "Это выполнит команды stty sane и reset в приглашении. Любой текст на текущей строке будет выполнен вместе с ними."
+        },
+        "keys": {
+          "title": "Отправить клавишу",
+          "custom": "Ctrl + буква",
+          "customTitle": "Отправить Ctrl + буква",
+          "customDescription": "Введите букву для отправки с Ctrl"
+        },
+        "menu": {
+          "copy": "Копировать",
+          "paste": "Вставить",
+          "selectAll": "Выделить всё",
+          "find": "Найти",
+          "clear": "Очистить"
+        },
+        "openTerminalFirst": "Откройте SSH-терминал, чтобы использовать его инструменты"
+      },
+      "operations": {
+        "check": {
+          "title": "Проверить вход по SSH"
+        },
+        "history": {
+          "title": "Недавние команды"
+        },
+        "open": {
+          "title": "Открыть сессию терминала",
+          "description": "Открывает настоящий терминал на хосте, который остаётся открытым между вызовами, для программ, которые задают вопросы или продолжают работать. Возвращает sessionId. Пользователь может открыть ту же сессию во вкладке, чтобы наблюдать или перехватить управление. Для одной команды проще использовать «Выполнить команду»."
+        },
+        "send": {
+          "title": "Ввести текст в сессию терминала",
+          "description": "Вводит текст в сессию из «Открыть сессию терминала» и возвращает то, что вывел хост после этого. resourceKey — это sessionId.",
+          "text": "Текст",
+          "enter": "Нажать Enter после ввода",
+          "wait": "Ожидать вывода (секунды)"
+        },
+        "screen": {
+          "title": "Прочитать сессию терминала",
+          "description": "Возвращает последний вывод сессии из «Открыть сессию терминала» в виде обычного текста. resourceKey — это sessionId."
+        },
+        "close": {
+          "title": "Закрыть сессию терминала",
+          "description": "Завершает сессию из «Открыть сессию терминала». resourceKey — это sessionId."
+        },
+        "run": {
+          "title": "Выполнить команду",
+          "description": "Выполняет команду оболочки на хосте через SSH и возвращает её вывод и код выхода. Без терминала, поэтому программы, которые задают вопросы, не получат ответа.",
+          "command": "Команда",
+          "timeout": "Остановить через (секунды)"
+        },
+        "login": {
+          "title": "Вход по SSH"
+        },
+        "sessions": {
+          "title": "Открытые терминальные сессии"
+        },
+        "session": {
+          "title": "Терминальные сессии",
+          "state": "Состояние",
+          "started": "Начало"
+        }
+      },
+      "card": {
+        "title": "Открытые терминалы",
+        "loading": "Загрузка...",
+        "empty": "Нет открытых терминальных сессий",
+        "agent": "ИИ",
+        "connected": "Подключено",
+        "detached": "Отключено",
+        "tmux": "tmux {{name}}",
+        "refresh": "Обновить"
+      }
     }
   }
 }

@@ -116,7 +116,7 @@ describe("PluginLoader discovery", () => {
   });
 
   // A plugin dropped into the data directory must never be able to take over
-  // an id the install already ships, or "ssh-terminal" becomes whatever the
+  // an id the install already ships, or "sample-bundle" becomes whatever the
   // last person to write that folder wanted it to be.
   it("refuses a user plugin that shadows a bundled id", async () => {
     const bundled = tempRoot("termix-bundled-");
@@ -124,9 +124,9 @@ describe("PluginLoader discovery", () => {
     const userPlugins = path.join(user, "plugins");
     fs.mkdirSync(userPlugins, { recursive: true });
 
-    createFixturePlugin({ id: "ssh-terminal", root: bundled });
+    createFixturePlugin({ id: "sample-bundle", root: bundled });
     createFixturePlugin({
-      id: "ssh-terminal",
+      id: "sample-bundle",
       root: userPlugins,
       manifestOverrides: { name: "Impostor" },
     });
@@ -585,6 +585,18 @@ describe("PluginLoader error budget", () => {
     return loader;
   }
 
+  it("records a built-in error without tripping its budget", async () => {
+    const loader = await failing(1);
+    const feature = loader.get("ssh-terminal");
+    expect(feature?.source).toBe("builtin");
+    const state = feature?.state;
+    await loader.reportError("ssh-terminal", new Error("terminal error"));
+    expect(loader.get("ssh-terminal")).toMatchObject({
+      state,
+      lastError: "terminal error",
+    });
+  });
+
   it("marks a plugin failed once it trips the threshold", async () => {
     const loader = await failing(3);
 
@@ -635,7 +647,7 @@ describe("PluginLoader uninstall and pins", () => {
   it("ignores the shipped copy of a bundled plugin an admin uninstalled", async () => {
     const bundled = tempRoot("termix-bundled-");
     const user = tempRoot("termix-data-");
-    createFixturePlugin({ id: "ssh-terminal", root: bundled });
+    createFixturePlugin({ id: "sample-bundle", root: bundled });
     createFixturePlugin({ id: "docker", root: bundled });
     setRoots(bundled, user);
 
@@ -643,7 +655,9 @@ describe("PluginLoader uninstall and pins", () => {
     loader.setUninstalled(["docker"]);
     const loaded = await loader.loadAll();
 
-    expect(onDisk(loaded).map((plugin) => plugin.id)).toEqual(["ssh-terminal"]);
+    expect(onDisk(loaded).map((plugin) => plugin.id)).toEqual([
+      "sample-bundle",
+    ]);
     expect(loader.bundledVersion("docker")).toBeUndefined();
     expect(loader.bundledIds().has("docker")).toBe(false);
   });

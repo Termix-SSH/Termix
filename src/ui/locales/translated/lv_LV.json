@@ -2106,6 +2106,956 @@
           "title": "Tiešsaistē"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Pievienot",
+        "arrowDown": "Pulkstenis uz leju",
+        "arrowLeft": "Pulkstenis uz kreiso",
+        "arrowRight": "Pulkstenis uz labo",
+        "arrowUp": "Pulkstenis uz augšu",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Gatavs",
+        "editQuickKeys": "Rediģēt ātrās taustiņu kombinācijas",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Ielīmēt",
+        "quickKeyPlaceholder": "piem. sudo ",
+        "quickKeysDesc": "Nospiediet ×, lai noņemtu. Atbalsta līdz 8 rakstzīmēm.",
+        "quickKeysTitle": "Ātrās taustiņu kombinācijas",
+        "removeQuickKey": "Noņemt",
+        "resetDefaults": "Atjaunot noklusējuma vērtības",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Savienojieties ar mezgliem aiz Cloudflare Tunnel, izmantojot iebūvēto WebSocket transportu, neatverot 22. portu publiskajam internetam.",
+        "enableCloudflareTunnel": "Iespējot Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Maršrutējiet SSH datplūsmu caur Cloudflare Zero Trust (WSS), izmantojot mezgla galveno adresi, nevis tiešos TCP savienojumus.",
+        "cloudflareTunnelHostname": "Tunela resursdators",
+        "cloudflareTunnelHostnameDesc": "Publiskais domēns, kas maršrutēts uz jūsu SSH izcelsmes pakalpojumu Cloudflare Tunnel (atstājiet tukšu, lai izmantotu mezgla galveno adresi).",
+        "cloudflareTunnelPort": "Tunela ports",
+        "cloudflareTunnelPortDesc": "Cloudflare malas HTTPS/WSS ports (noklusējums ir 443).",
+        "cloudflareTunnelClientId": "Pakalpojuma marķiera klienta ID",
+        "cloudflareTunnelClientIdDesc": "Neobligāts CF-Access-Client-Id virsraksts. Nepieciešams tikai tad, ja Cloudflare Access Zero Trust politika pieprasa pakalpojuma marķierus.",
+        "cloudflareTunnelClientSecret": "Pakalpojuma marķiera klienta noslēpums",
+        "cloudflareTunnelClientSecretDesc": "Neobligāts CF-Access-Client-Secret virsraksts Cloudflare Access autentifikācijai.",
+        "clipboardHttpWarning": "Neizdevās izlasīt starpliktuvi. Daži pārlūkprogrammas ierobežo piekļuvi starpliktuvei ārpus HTTPS — mēģiniet izmantot Ctrl+V vai palaidiet Termix pār HTTPS.",
+        "connecting": "Notiek savienojums...",
+        "connectionLost": "Savienojums zaudēts",
+        "requestAccess": "Pieprasīt piekļuvi",
+        "verifyAccess": "Verificēt",
+        "recording": "Ieraksts",
+        "editHost": "Rediģēt hostu",
+        "connectionRejected": "Savienojums noraidīts no servera. Lūdzu, pārbaudiet autentifikācijas un tīkla konfigurāciju.",
+        "connectionTimeout": "Savienojuma laika limits pārsniegts",
+        "hostKeyRejected": "SSH hosta atslēgas verifikācija noraidīta. Savienojums atcelts.",
+        "linkDialogCopy": "Kopēt",
+        "linkDialogOpen": "Atvērt",
+        "linkDialogTitle": "Atvērt saiti",
+        "maxReconnectAttemptsReached": "Sasniegts maksimālais pārsavienojšanās mēģinājumu skaits",
+        "noHostSelected": "Nav izvēlēts hosts",
+        "passwordPromptFillTitle": "Aizpildīt saglabāto paroli šajā aicinājumā?",
+        "suPasswordFillTitle": "Aizpildīt saglabāto paroli lietotājam {{user}}?",
+        "reconnect": "Pārsavienot",
+        "reconnected": "Veiksmīgi pārsavienots",
+        "reconnecting": "Notiek pārsavienojums... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Savienojums zaudēts, notiek pārsavienojums...",
+        "searchCaseSensitive": "Atbilstība reģistram",
+        "searchClose": "Aizvērt (Escape)",
+        "searchNext": "Nākamā atbilstība (Enter)",
+        "searchNoResults": "Nav rezultātu",
+        "searchPlaceholder": "Meklēt",
+        "searchPrevious": "Iepriekšējā atbilstība (Shift+Enter)",
+        "searchRegex": "Izmantot regulāru izteiksmi",
+        "searchResultCount": "{{index}} no {{count}}",
+        "searchWholeWord": "Atbilstība pilnam vārdam",
+        "sessionTakenOver": "Šī sesija tika atvērta citā logā vai cilnē.",
+        "tmuxAttached": "Pieslēgtie klienti",
+        "tmuxAttachedCount_zero": "0 pievienots",
+        "tmuxAttachedCount_one": "{{count}} pievienots",
+        "tmuxAttachedCount_other": "{{count}} pievienoti",
+        "tmuxCopyHint": "Pielāgojiet atlasi un nospiediet Enter, lai kopētu uz starpliktuvi",
+        "tmuxCreateNew": "Sākt jaunu sesiju",
+        "tmuxDetached": "Atvienots no tmux sesijas",
+        "tmuxLastActivity": "Pēdējā aktivitāte",
+        "tmuxSessionAttached": "tmux sesija pieslēgta: {{name}}",
+        "tmuxSessionCreated": "tmux sesija izveidota: {{name}}",
+        "tmuxSessionPickerDesc": "Šajā hostā atrastas esošās tmux sesijas. Izvēlieties vienu, lai pārsavienotos, vai izveidojiet jaunu sesiju.",
+        "tmuxSessionPickerTitle": "tmux Sesijas",
+        "tmuxTimeDays": "Pirms {{count}} d.",
+        "tmuxTimeHours": "{{count}} h pirms",
+        "tmuxTimeJustNow": "tikko",
+        "tmuxTimeMinutes": "{{count}} min pirms",
+        "tmuxUnavailable": "Tālizstrādātājā nav instalēts tmux, tiek izmantots standarta čauls",
+        "tmuxWindowCount_zero": "0 logi",
+        "tmuxWindowCount_one": "{{count}} logs",
+        "tmuxWindowCount_other": "{{count}} logi",
+        "tmuxWindows": "Logi",
+        "unknownError": "Radās nezināma kļūda",
+        "websocketAbnormalClose": "Savienojums tika negaidīti aizvērts. Tas var būt saistīts ar reversā proxy vai SSL konfigurācijas problēmām. Lūdzu, pārbaudiet servera žurnālus.",
+        "websocketError": "WebSocket savienojuma kļūda",
+        "clipboardReadFailed": "Neizdevās lasīt no starpliktuves. Pārliecinieties, ka ir piešķirtas starpliktuves atļaujas.",
+        "clipboardWriteFailed": "Neizdevās kopēt uz starpliktuvi. Pārliecinieties, ka lapa tiek apkalpota caur HTTPS vai localhost.",
+        "connected": "Savienots",
+        "totpCodeLabel": "Verifikācijas kods",
+        "duplicateTab": "Dubultot cilni",
+        "imageChooseFile": "Izvēlieties attēla failu",
+        "imageUploaded": "Attēls augšupielādēts: {{path}}",
+        "imageClipboardUnavailable": "Šis pārlūks nevar lasīt attēlus no starpliktuves",
+        "imageClipboardEmpty": "Starpliktuvē nav atrasts attēls",
+        "fileDropHint": "Nometiet failu, lai to augšupielādētu",
+        "fileDropFolder": "Mapes nevar augšupielādēt. Tā vietā nometiet tajās esošos failus",
+        "fileTooLarge": "{{name}} ir lielāks par 50 MB. Lielākus failus augšupielādējiet, izmantojot rz vai failu pārvaldnieku",
+        "localShell": "Vietējais termināļa čauls",
+        "localBackendUnreachable": "Vietējais backend nav sasniedzams",
+        "processExited": "Process izbeidzās ({{code}})",
+        "sharedAuthLoadFailed": "Neizdevās ielādēt kopīgo SSH pieteikšanos",
+        "sessionExpiredLogin": "Jūsu Termix sesija ir beigusies. Lūdzu, piesakieties vēlreiz.",
+        "imageUploadFailed": "Attēla augšupielāde neizdevās",
+        "imageUploadedNotPasted": "Attēls augšupielādēts, bet terminālis nebija atvērts, lai to ielīmētu: {{path}}",
+        "fileUploaded": "Fails augšupielādēts: {{path}}",
+        "fileUploadFailed": "Faila augšupielāde neizdevās",
+        "fileUploadedNotPasted": "Fails augšupielādēts, bet terminālis nebija atvērts, lai to ielīmētu: {{path}}",
+        "clipboardImageReadFailed": "Neizdevās izlasīt starpliktuvi",
+        "autocompleteHintComplete": "Nospiediet Tab vai Enter, lai pabeigtu",
+        "autocompleteHintNavigate": "↑↓, lai navigētu",
+        "autocompleteHintClose": "Esc, lai aizvērtu",
+        "cloudflareTunnelClientSecretPlaceholder": "Neobligāts pakalpojuma marķiera noslēpums",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Jauns pakalpojuma marķiera noslēpums",
+        "secretSaved": "Saglabāts",
+        "secretReplace": "Aizstāt",
+        "secretClear": "Notīrīt",
+        "secretCancel": "Atcelt",
+        "hideSecret": "Paslēpt noslēpumu",
+        "showSecret": "Rādīt noslēpumu",
+        "sessionEndedKeepOpen": "Sesija pabeigta. Nospiediet Enter, lai atkārtoti izveidotu savienojumu.",
+        "askUsername": {
+          "title": "Pieslēgties kā",
+          "description": "{{host}} katru reizi prasa lietotājvārdu. Ierakstiet to, kā vēlaties pieslēgties.",
+          "connect": "Savienot",
+          "cancelled": "Lietotājvārds netika norādīts"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Atvienot tmux",
+        "detachTmuxDescription": "Atvienoties no tmux sesijas",
+        "image": "Attēls",
+        "label": "Termināļa rīkjosla",
+        "more": "Vairāk",
+        "paste": "Ielīmēt attēlu",
+        "settingsTitle": "Rīkjosla",
+        "upload": "Augšupielādēt attēlu",
+        "uploadingImage": "Augšupielāde...",
+        "tools": "Rīki"
+      },
+      "history": {
+        "noTerminalSelected": "Terminālis nav izvēlēts",
+        "noTerminalSelectedHint": "Atveriet SSH termināļa cilni, lai apskatītu tā komandu vēsturi",
+        "searchPlaceholder": "Meklēt vēsturē...",
+        "clearAll": "Notīrīt visu",
+        "noHistoryEntries": "Nav vēstures ierakstu",
+        "trackingDisabled": "Vēstures izsekošana ir atspējota",
+        "trackingDisabledHint": "Ieslēdziet Komandu vēsturi šī izstrādātāja SSH Termināļa cilnē.",
+        "commandCount_zero": "0 komandas",
+        "commandCount_one": "{{count}} komanda",
+        "commandCount_other": "{{count}} komandas",
+        "deleteConfirm": "Vai noņemt šo komandu no vēstures?",
+        "clearAllConfirm": "Vai iztīrīt visu komandu vēsturi šim hostam?",
+        "clearFailed": "Neizdevās iztīrīt vēsturi",
+        "deleteFailed": "Neizdevās noņemt komandu",
+        "settingsTitle": "Vēstures iestatījumi"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Paneli"
+      },
+      "touchInput": {
+        "enabled": "Iespējot pieskāriena ievadi",
+        "enabledDesc": "Atļaut viena pirksta pieskāriena ritināšanu termināļos",
+        "momentumEnabled": "Iespējot inerci",
+        "momentumEnabledDesc": "Turpināt ritināšanu īsu brīdi pēc pirksta vilkiena",
+        "advanced": "Papildu",
+        "resetDefaults": "Atjaunot noklusējuma vērtības",
+        "dragThreshold": "Vilkšanas slieksnis",
+        "maxWheelDelta": "Maksimālā riteņa delta",
+        "momentumSampleWindow": "Inerces paraugu logs",
+        "releaseGracePeriod": "Atbrīvošanas grācijas periods",
+        "minimumVelocity": "Minimālais ātrums",
+        "maximumVelocity": "Maksimālais ātrums",
+        "maximumDuration": "Maksimālais ilgums",
+        "maximumTravel": "Maksimālais nobīdes attālums",
+        "decayTime": "Būšanas laiks",
+        "pixelsPerTick": "Pikseļi uz tika",
+        "maximumFrameInterval": "Maksimālais kadru intervāls",
+        "maximumTicksPerFrame": "Maksimālie tiki uz kadru"
+      },
+      "imageStorage": {
+        "instanceId": "Termināļa sesijas instances ID",
+        "instanceIdDesc": "Vienas no jūsu pieslēgtajiem termināļa cilnām Instance ID, kas tiek izmantots redzamības testēšanai.",
+        "selectedModeUnavailable": "Nav pieejams",
+        "test": "Testēt",
+        "testing": "Testēšana...",
+        "testFailed": "Neizdevās testēt attēlu glabātuvi",
+        "testConnected": "Termināļa sesija ir pieslēgta.",
+        "testNotConnected": "Nav pieslēgtas termināļa sesijas ar šo Instance ID.",
+        "testSelectedMode": "Augšupielāde izmantotu: {{mode}}",
+        "testLocalVisible": "Vietējais direktorijs ir redzams no pieslēgtā hosta.",
+        "testLocalNotVisible": "Vietējais direktorijs NAV redzams no pieslēgtā hosta."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Pieskāriena ievade",
+            "images": "Attēlu glabātuve",
+            "sessions": "Sesijas",
+            "x11": "X11 pārvirzīšana"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Termināļa sesiju saglabāšana",
+            "description": "Cik ilgi atvienots terminālis tiek turēts aktīvs serverī, pirms tas tiek aizvērts. Min 1, maks 1440 minūtes. Sesijām, kurām jāpastāv ilgāk, iespējiet Auto-Tmux uz hosta."
+          },
+          "commandHistoryEnabled": {
+            "label": "Komandu vēsture",
+            "description": "Atļaut komandu vēstures ierakstīšanu. Ja ir atspējots, vēsture netiek saglabāta neatkarīgi no katra hosta iestatījumiem."
+          },
+          "imageStorageMode": {
+            "label": "Glabāšanas režīms",
+            "description": "Kur tiek saglabāti ielīmētie un augšupielādētie termināļa attēli. Auto izvēlas pēc savienojuma, Vietējais un Tālais (SFTP) ir fiksēti.",
+            "auto": "Auto",
+            "local": "Vietējais",
+            "remoteSftp": "Tālais (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Vietējais direktorijs",
+            "description": "Absolūtais ceļš Termix backendā, kur vietējais režīms raksta attēlus. Nekad netiek rādīts pēc saglabāšanas. Tukšs izmanto TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Hosta ceļš",
+            "description": "Vietējā direktorija skats hosta pusē, ko saņem termināļa aģenti."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Cik ilgi augšupielādēts attēls tiek saglabāts, milisekundēs. Tukšs izmanto TERMIX_IMAGE_TTL_MS vai vienu stundu."
+          },
+          "imageMaxCount": {
+            "label": "Maks. attēlu skaits",
+            "description": "Lielākais vienlaicīgi saglabāto attēlu skaits. Tukšs izmanto TERMIX_MAX_IMAGE_COUNT vai 100."
+          },
+          "imageMaxBytes": {
+            "label": "Maks. glabāšanas baiti",
+            "description": "Lielākais vienlaicīgi saglabāto attēlu baitu skaits. Tukšs izmanto TERMIX_MAX_IMAGE_STORAGE_BYTES vai 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Saglabāt sesijas pēc atvienošanās",
+            "description": "Turēt atvienotu termināli aktīvu serverī iepriekš norādīto laiku, lai, atverot tā cilni, turpinātu tur, kur apstājās."
+          },
+          "x11Display": {
+            "label": "X serveris X11 pārvirzīšanai",
+            "description": "Kur parādās logi no hostiem ar X11 pārvirzīšanu, piemēram, localhost:0. Tam ir jābūt sasniedzamam no Termix servera, tāpēc tas galvenokārt ir paredzēts darbam ar desktop lietotni, izmantojot VcXsrv, XQuartz vai Xwayland šajā datorā. Atstājiet tukšu, lai izslēgtu X11 pārvirzīšanu.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Rādīt rīkjoslu",
+            "description": "Josta gar termināļa malu ar šī hosta rīkiem un tiešraides statistiku."
+          },
+          "enableTerminalPanels": {
+            "label": "Rādīt panelu joslu",
+            "description": "Josta blakus terminālim, kas atver failu, konteineru un metrikas panelus."
+          },
+          "terminalPanelSide": {
+            "label": "Puse",
+            "description": "Kur panels vispirms atveras. To joprojām var pārvietot no paša panela.",
+            "right": "Labajā pusē",
+            "left": "Kreisajā pusē",
+            "bottom": "Apakšā"
+          },
+          "terminalPanelButtons": {
+            "label": "Paneli",
+            "description": "Ieslēdziet vai izslēdziet panelus un mainiet to secību.",
+            "reset": "Atiestatīt",
+            "moveUp": "Pārvietot uz augšu",
+            "moveDown": "Pārvietot uz leju"
+          },
+          "terminalToolbarPosition": {
+            "label": "Pozīcija",
+            "description": "Kāda termināļa mala rīkjosla atrodas.",
+            "bottom": "Apakšā",
+            "top": "Augšā"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Tiešraides statistika",
+            "description": "Rādīt hosta tiešraides statistiku rīkjoslas labajā pusē."
+          },
+          "enableCommandHistory": {
+            "label": "Komandu vēsture",
+            "description": "Ierakstīt šajā terminālī izpildītās komandas vēsturei un automātiskai aizpildei"
+          },
+          "connectFrom": {
+            "label": "Savienoties no (mobilā lietotne)",
+            "description": "Kur mobilā lietotne atver SSH šim hostam: telefonā, šajā serverī vai telefonā, ja tas var sasniegt hostu.",
+            "auto": "Automātiski",
+            "device": "Telefons",
+            "server": "Šis serveris"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare tunelis",
+            "description": "Maršrutēt SSH datplūsmu caur Cloudflare Zero Trust, izmantojot WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tuneļa resursdators",
+            "description": "Cloudflare tuneļa publiskais resursdators"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Tuneļa ports",
+            "description": "Cloudflare malas HTTPS/WSS ports"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access pakalpojuma marķiera klienta ID"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access pakalpojuma žetona klienta noslēpums"
+          },
+          "enableTerminal": {
+            "label": "Iespējot termināli",
+            "description": "Piedāvāt SSH termināli šim hostam."
+          },
+          "theme": {
+            "label": "Tēma"
+          },
+          "cursorBlink": {
+            "label": "Mirgojošs kursors"
+          },
+          "cursorStyle": {
+            "label": "Kursora stils"
+          },
+          "fontSize": {
+            "label": "Fonta izmērs"
+          },
+          "fontFamily": {
+            "label": "Fonts"
+          },
+          "scrollback": {
+            "label": "Ritināšana atpakaļ"
+          },
+          "letterSpacing": {
+            "label": "Burtu atstarpe"
+          },
+          "padding": {
+            "label": "Aizpilde"
+          },
+          "lineHeight": {
+            "label": "Rindas augstums"
+          },
+          "bellStyle": {
+            "label": "Zvana signāls"
+          },
+          "minimumContrastRatio": {
+            "label": "Minimālā kontrasta attiecība"
+          },
+          "backgroundImage": {
+            "label": "Fona attēls"
+          },
+          "backgroundImageOpacity": {
+            "label": "Fona attēla caurspīdīgums"
+          },
+          "customThemeColors": {
+            "label": "Pielāgotas tēmas krāsas"
+          },
+          "rightClickSelectsWord": {
+            "label": "Labais klikšķis atlasa vārdu"
+          },
+          "wheelZoom": {
+            "label": "Tuvina ar Ctrl vai Cmd un ritināšanu"
+          },
+          "macOptionIsMeta": {
+            "label": "Option ir Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Ātrās ritināšanas taustiņš"
+          },
+          "fastScrollSensitivity": {
+            "label": "Ātrās ritināšanas ātrums"
+          },
+          "backspaceMode": {
+            "label": "Atkāpšanās taustiņš"
+          },
+          "autoMosh": {
+            "label": "Automātisks mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh komanda"
+          },
+          "autoTmux": {
+            "label": "Automātisks tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Jautāt, ja eksistē viena tmux sesija"
+          },
+          "useSSHTitle": {
+            "label": "Izmantot SSH virsrakstu"
+          },
+          "syntaxHighlighting": {
+            "label": "Sintakses izcelšana"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Sintakses izcelšanas kategorijas"
+          },
+          "linkClickBehavior": {
+            "label": "Saites klikšķis"
+          },
+          "localEcho": {
+            "label": "Vietējā atbalss"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Piedāvāt aizpildīt paroles pieprasījumus"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Aizpildīt sudo pieprasījumus"
+          },
+          "suPasswordAutoFill": {
+            "label": "Aizpildīt su aicinājumus"
+          },
+          "autoReconnect": {
+            "label": "Automātiski pārsavienot"
+          },
+          "terminalToolbarLabels": {
+            "label": "Pogas apzīmējumi",
+            "description": "Šaurākos termināļos apzīmējumi automātiski tiek slēpti, atstājot tikai ikonas.",
+            "labeled": "Ikonas un apzīmējumi",
+            "icons": "Tikai ikonas"
+          },
+          "terminalToolbarButtons": {
+            "label": "Pogas",
+            "description": "Ieslēdziet vai izslēdziet pogas un mainiet to secību.",
+            "reset": "Atiestatīt",
+            "moveUp": "Pārvietot uz augšu",
+            "moveDown": "Pārvietot uz leju",
+            "tmuxHint": "Rādīts tikai tad, kad ir pieslēgts tmux"
+          },
+          "keepOpenOnExit": {
+            "label": "Paturēt cilni atvērtu pēc iziešanas"
+          },
+          "forwardX11": {
+            "label": "X11 pārvirzīšana",
+            "description": "Rādīt grafisko programmu logus, kuras palaižat terminālī, piemēram, xclock vai iestatījumu rīkus. Nepieciešams X serveris, kas iestatīts Iestatījumos, SSH Terminālī, un X11Forwarding yes uz hosta."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Komandu automātiskā aizpilde",
+            "description": "Nospiediet Tab, rakstot komandas nosaukumu, lai izvēlētos no iepriekš izpildītajām komandām. Failu nosaukumi un argumenti joprojām tiek pabeigti terminālī."
+          },
+          "customThemes": {
+            "label": "Saglabātie temati"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Vienmēr rādīt makro pogas",
+            "description": "Turēt redzamas izpildes un dzēšanas pogas zem katras makro komandas. Izslēdziet, lai tās rādītu tikai, novietojot peli virs tām."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Vienmēr rādīt vēstures pogas",
+            "description": "Turēt redzamas kopēšanas un dzēšanas pogas zem katras komandas. Izslēdziet, lai tās rādītu tikai, novietojot peli virs tām."
+          },
+          "displayTitle": "Attēlojums",
+          "zmodem": {
+            "label": "rz un sz failu pārsūtīšana",
+            "description": "Augšupielādēt un lejupielādēt failus ar rz un sz (lrzsz) tieši terminālī."
+          },
+          "rightClickAction": {
+            "label": "Labais klikšķis terminālī",
+            "description": "Nospiediet Shift, lai iegūtu termināļa izvēlni, vai arī, ja šeit izvēlaties izvēlni, varat kopēt un ielīmēt",
+            "copyPaste": "Kopēt vai ielīmēt",
+            "menu": "Termināļa izvēlne",
+            "native": "Pārlūkprogrammas izvēlne"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V ielīmē",
+            "description": "Atspējojiet, lai nosūtītu Ctrl+V čaulai. Ctrl+Shift+V joprojām ielīmē"
+          },
+          "copyOnSelect": {
+            "label": "Automātiski kopēt atlasīto tekstu",
+            "description": "Teksts tiek kopēts tiklīdz to atlasāt terminālī"
+          },
+          "gpuRendering": {
+            "label": "GPU renderēšana",
+            "description": "Termināļa zīmēšana, izmantojot WebGL, kas spēj tikt galā ar lielu izvades apjomu. Izslēdziet, ja teksts izskatās nepareizi."
+          },
+          "inlineImages": {
+            "label": "Iekšējās attēli",
+            "description": "Rādīt attēlus, kurus programmas izdrukā, izmantojot sixel vai iTerm attēlu formātu, piemēram, chafa vai yazi priekšskatījumus."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Vietējais terminālis"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Izmantot tiešsaistes termināļa sesijas",
+          "description": "Ļauj citām funkcijām, piemēram, sesiju koplietošanai un ierakstīšanai, piekļūt jūsu tiešsaistes termināļa sesijām."
+        },
+        "history": {
+          "title": "Lasīt komandu vēsturi",
+          "description": "Ļauj citām funkcijām, piemēram, MI asistentam, lasīt jūsu komandu vēsturi."
+        },
+        "monitor": {
+          "title": "Apskatīt visu sesijas",
+          "description": "Ļauj citām funkcijām, piemēram, Sesiju ierakstam, uzskaitīt, skatīt un izbeigt visu lietotāju tiešraides termināļa sesijas."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminālis",
+        "addHost": "Pievienot resursdatoru",
+        "applyGlobalThemeTooltip": "Piemērot šo tematu",
+        "backgroundImageDesc": "Neobligāts URL termināļa fona attēlam",
+        "backgroundImageLabel": "Fona attēla URL",
+        "backgroundImageOpacityLabel": "Fona attēla caurspīdīgums",
+        "backspaceMode": "Atkāpšanās režīms",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Atkāpšanās režīms",
+        "backspaceModeNormal": "Parasts (DEL)",
+        "behaviorAndAdvanced": "Uzvedība un papildu iestatījumi",
+        "bellStyle": "Zvana stils",
+        "bellStyleBoth": "Abi",
+        "bellStyleLabel": "Zvana stils",
+        "bellStyleNone": "Nav",
+        "bellStyleSound": "Skaņa",
+        "bellStyleVisual": "Vizuāls",
+        "colorTheme": "Krāsu temats",
+        "cursorBlink": "Kursora mirgošana",
+        "cursorBlinking": "Kursora mirgošana",
+        "cursorBlinkingDesc": "Ieslēgt termināļa kursora mirgošanas animāciju",
+        "cursorStyle": "Kursora stils",
+        "cursorStyleBar": "Stabiņš",
+        "cursorStyleBlock": "Bloks",
+        "cursorStyleLabel": "Kursora stils",
+        "cursorStyleUnderline": "Pasvītrojums",
+        "customThemeAnsiColors": "ANSI krāsas",
+        "customThemeBackground": "Fons",
+        "customThemeBlack": "Melna",
+        "customThemeBlue": "Zila",
+        "customThemeBrightBlack": "Spilgti melna",
+        "customThemeBrightBlue": "Spilgti zila",
+        "customThemeBrightCyan": "Spilgti ciāna",
+        "customThemeBrightGreen": "Spilgti zaļa",
+        "customThemeBrightMagenta": "Spilgti magenta",
+        "customThemeBrightRed": "Spilgti sarkana",
+        "customThemeBrightWhite": "Spilgti balta",
+        "customThemeBrightYellow": "Spilgti dzeltena",
+        "customThemeColors": "Pielāgotas krāsas",
+        "customThemeCursor": "Kursors",
+        "customThemeCursorAccent": "Kursora akcents",
+        "customThemeCyan": "Ciāna",
+        "customThemeForeground": "Priekšplāns",
+        "customThemeGreen": "Zaļa",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Sarkana",
+        "customThemeResetTooltip": "Atjaunot noklusējuma vērtības",
+        "customThemeSelection": "Izvēle",
+        "customThemeWhite": "Balta",
+        "customThemeYellow": "Dzeltena",
+        "deleteGlobalThemeTooltip": "Dzēst šo tēmu",
+        "docsLink": "Apskatīt dokumentāciju",
+        "enableAutoMosh": "Iespējot automātisko Mosh",
+        "enableAutoMoshDesc": "Ja pieejams, dot priekšroku Mosh vietā SSH",
+        "enableAutoTmux": "Iespējot automātisko tmux",
+        "autoTmuxAskWhenOne": "Jautāt, ja eksistē viena sesija",
+        "autoTmuxAskWhenOneDesc": "Rādīt sesiju izvēlni pat ar vienu tmux sesiju, lai jauna cilne varētu sākt savu sesiju, nevis pievienoties tai",
+        "enableAutoTmuxDesc": "Uzturiet savu komandrindu un tajā izpildāmos procesus dzīvus pat pēc atvienošanās vai pārlūkprogrammas restarta, izmantojot tmux (tmux ir jābūt instalētam uz servera)",
+        "fastScrollModifier": "Ātrās ritināšanas modificētājs",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Ātrās ritināšanas modificētājs",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Ātrās ritināšanas jutīgums",
+        "fastScrollSensitivityLabel": "Ātrās ritināšanas jutīgums",
+        "fontFamily": "Fonta ģimene",
+        "fontFamilyCustomHint": "Izvēlieties iekļauto fontu vai izvēlieties Pielāgots un ierakstiet precīzu fonta nosaukumu, kas jau ir instalēts jūsu sistēmā (piemēram, MesloLGS NF, Noto Sans Mono). Termix nevar instalēt fontus jūsu vietā, vispirms instalējiet to savā operētājsistēmā.",
+        "fontFamilyCustomOption": "Pielāgots...",
+        "fontFamilyCustomPlaceholder": "Precīzs fonta nosaukums, piemēram, MesloLGS NF",
+        "fontFamilyLabel": "Fonta ģimene",
+        "fontSize": "Fonta izmērs",
+        "fontSizeLabel": "Fonta izmērs",
+        "hostNotFound": "Serveris nav atrasts",
+        "letterSpacing": "Burtu atstarpe",
+        "letterSpacingPx": "Burtu atstarpe (px)",
+        "paddingPx": "Aizpilde (px)",
+        "lineHeight": "Rindas augstums",
+        "lineHeightLabel": "Rindas augstums",
+        "linkClickBehaviorConfirm": "Rādīt izlūkojumu, lai atvērtu vai kopētu",
+        "linkClickBehaviorDesc": "Kontrolē, kas notiek, kad noklikšķināt uz saites terminālī. Ctrl+klikšķis (Cmd+klikšķis Mac datorā) vienmēr to atver uzreiz. Izmantojiet 'Noklusējums', lai sekotu lietotnes līmeņa iestatījumam.",
+        "linkClickBehaviorDirect": "Atvērt tieši",
+        "linkClickBehaviorModifier": "Atvērt ar Ctrl+klikšķi (Cmd+klikšķi Mac datorā)",
+        "linkClickBehaviorLabel": "Saites noklikšķināšanas uzvedība",
+        "loadingHost": "Ielādē serveri...",
+        "localEchoAuto": "Automātiski",
+        "localEchoDesc": "Lokāli paredz drošus drukājamus taustienu spiedienus lēnos savienojumos. Paroles pieprasījumi un vadības ievade nekad netiek atspoguļoti.",
+        "localEchoLabel": "Lokālā atspoguļošana",
+        "localEchoOff": "Izslēgts",
+        "localEchoOn": "Vienmēr ieslēgts",
+        "macOptionIsMetaLabel": "Option taustiņš nosūta Meta",
+        "macOptionIsMetaShortDesc": "Izslēdziet, lai macOS ar Option/Alt taustiņu ievadītu īpašus rakstzīmes (piemēram, @ vai |), nevis nosūtītu Meta",
+        "moshCommand": "MOSH komanda",
+        "moshCommandLabel": "MOSH komanda",
+        "noSavedThemes": "Vēl nav saglabātu tēmu",
+        "none": "Nav",
+        "passwordPromptAutoFillDesc": "Piedāvāt aizpildīt saglabāto paroli, kad terminālis to pieprasa. Izslēdziet, lai šajā hostā nekad neaizpildītu paroles automātiski.",
+        "passwordPromptAutoFillLabel": "Piedāvāt paroles automātisko aizpildīšanu",
+        "autoReconnectLabel": "Automātiskā pārsavienošana",
+        "autoReconnectDesc": "Automātiski pārsavienojas, kad SSH savienojums tiek pārtraukts, piemēram, pēc tīkla traucējumiem vai miega režīma. Saglabā ritināšanas vēsturi.",
+        "rightClickSelectsWord": "Labais klikšķis atlasa vārdu",
+        "rightClickSelectsWordLabel": "Labais klikšķis atlasa vārdu",
+        "rightClickSelectsWordShortDesc": "Atlasīt vārdu zem kursora ar labo klikšķi",
+        "wheelZoomLabel": "Tuvina ar Ctrl/Cmd + ritināšanu",
+        "wheelZoomShortDesc": "Maina fonta izmēru, ritinot, turot nospiestu Ctrl vai Cmd",
+        "saveAsGlobalTheme": "Saglabāt kā globālo tēmu",
+        "saveGlobalThemeError": "Neizdevās saglabāt tēmu",
+        "saveGlobalThemeNamePrompt": "Ievadiet šīs tēmas nosaukumu",
+        "saveGlobalThemeSuccess": "Tēma saglabāta",
+        "savedThemesLabel": "Saglabātās tēmas",
+        "scrollbackBufferLabel": "Ritināšanas buferis",
+        "scrollbackMaxLines": "Maksimālais rindu skaits, kas tiek saglabāts vēsturē",
+        "sudoPasswordAutoFill": "Sudo paroles automātiskā aizpildīšana",
+        "sudoPasswordAutoFillDesc": "Saglabājiet sudo paroli, lai hosta metrikas, termināļa pieprasījumi un citi varētu automātiski izpildīt privilēģiju komandas.",
+        "sudoPasswordAutoFillLabel": "Sudo paroles automātiskā aizpildīšana",
+        "suPasswordAutoFillLabel": "Su paroles automātiskā aizpildīšana",
+        "suPasswordAutoFillDesc": "Su aicinājumā piedāvāt paroli, kas saglabāta citā hostā ar to pašu adresi un lietotāju, uz kuru su pārslēdzas",
+        "syntaxCategoryIpAddresses": "IP adreses",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Žurnāla līmeņi",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Apzīmēti skaitļi",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Failu ceļi",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Laika zīmes",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Iekrāso termināļa izvadi (kļūdas, ceļus, IP, laika zīmes)",
+        "syntaxHighlightingLabel": "Sintakses izcelšana",
+        "terminalAppearance": "Termināļa izskats",
+        "theme": "Tēma",
+        "themePreview": "Tēmas priekšskatījums",
+        "useSSHTitleDesc": "Atjaunināt cilnes nosaukumu no čaulas loga nosaukuma, nevis no hosta nosaukuma",
+        "useSSHTitleLabel": "Izmantot SSH loga nosaukumu",
+        "proxmoxLastSyncStatus": {
+          "success": "Veiksmīgi"
+        },
+        "guac": {
+          "permissionLevel": "Atļauju līmenis"
+        },
+        "deleteGlobalThemeConfirm": "Dzēst tēmu {{name}}?",
+        "keepOpenOnExitLabel": "Paturēt cilni atvērtu pēc iziešanas",
+        "keepOpenOnExitDesc": "Kad čaula iziet vai savienojums tiek aizvērts, saglabājiet cilni un tās izvadi. Nospiediet Enter, lai atkārtoti izveidotu savienojumu."
+      },
+      "nav": {
+        "history": "Vēsture",
+        "localTerminal": "Lokālais terminālis",
+        "terminal": "Terminālis",
+        "macros": "Makro"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Atvērt jaunu vietējo termināli",
+        "copy": "Kopēt atlasi",
+        "paste": "Ielīmēt",
+        "clearConsole": "Notīrīt konsole",
+        "sendControlCode": "Sūtīt Ctrl+burtu signālu",
+        "sendText": "Sūtīt tekstu",
+        "controlCodeLabel": "Burts",
+        "textLabel": "Teksts, kas jānosūta",
+        "appendEnterLabel": "Pēc nosūtīšanas nospiediet Enter",
+        "clipboardPermissionNote": "Dažos pārlūkprogrammās pirmreizējai lietošanai var tikt prasīta starpliknes atļauja.",
+        "textRequired": "Ievadiet tekstu, kas jānosūta",
+        "controlCodeRequired": "Ievadiet vienu burtu vadības kodam",
+        "builtIn": {
+          "copyCtrlC": "Kopēt atlasi (Ctrl+C, tikai ja ir atlasīts teksts)",
+          "copyCtrlShiftC": "Kopēt atlasi (Ctrl+Shift+C)",
+          "copyCmdC": "Kopēt atlasi (Cmd+C)",
+          "pasteCtrlShiftV": "Ielīmēt no starpliknes (Ctrl+Shift+V)",
+          "ctrlW": "Sūtīt Ctrl+W čaulai (bloķēts, lai neatvērtu pārlūkprogrammas cilni)",
+          "ctrlT": "Sūtīt Ctrl+T čaulai (bloķēts, lai neatvērtu pārlūkprogrammas cilni)",
+          "ctrlN": "Sūtīt Ctrl+N čaulai (bloķēts, lai neatvērtu pārlūkprogrammas logu)",
+          "ctrlQ": "Sūtīt Ctrl+Q čaulai (bloķēts, lai neizietu no pārlūkprogrammas)"
+        },
+        "toggleBroadcast": "Ieslēgt vai izslēgt translāciju"
+      },
+      "macros": {
+        "title": "Makrokomandas",
+        "description": "Izpildiet saglabātu komandu sēriju terminālī un reaģējiet uz to, ko serveris atsūta atpakaļ.",
+        "target": "Mērķis",
+        "noTerminal": "Nav atvērts neviens terminālis",
+        "empty": "Vēl nav makrokomandu",
+        "emptyHint": "Izveidojiet makrokomandu, lai automatizētu termināļa darbības, piemēram, pieteikšanos, pakalpojuma restartēšanu vai atbilžu sniegšanu uz jautājumiem.",
+        "create": "Jauna makrokomanda",
+        "noMatches": "Nav atrasta neviena makrokomanda.",
+        "stepCount_zero": "0 soļi",
+        "stepCount_one": "{{count}} solis",
+        "stepCount_other": "{{count}} soļi",
+        "back": "Atpakaļ pie makrokomandām",
+        "name": "Nosaukums",
+        "namePlaceholder": "Restartēt tīmekļa serveri",
+        "nameRequired": "Pirms saglabāšanas piešķiriet makrokomandai nosaukumu",
+        "descriptionLabel": "Apraksts",
+        "descriptionPlaceholder": "Ko šī makrokomanda dara (neobligāti)",
+        "save": "Saglabāt",
+        "saved": "Makrokomanda saglabāta",
+        "saveFailed": "Neizdevās saglabāt makrokomandu",
+        "delete": "Dzēst",
+        "deleteTitle": "Dzēst šo makrokomandu?",
+        "deleteBody": "\"{{name}}\" tiks neatgriezeniski dzēsts. Šo darbību nevar atsaukt.",
+        "deleted": "Makrokomanda dzēsta",
+        "cancel": "Atcelt",
+        "run": "Izpildīt",
+        "stop": "Apturēt",
+        "running": "Izpildās...",
+        "completed": "Makrokomanda pabeigta",
+        "failed": "Makrokomanda neizdevās",
+        "timedOut": "Laika limits gaidot {{pattern}}",
+        "needTerminal": "Vispirms atveriet un pieslēdzieties terminālim",
+        "noSteps": "Šai makrokomandai vēl nav soļu. Pieskaitiet vienu zemāk.",
+        "addStep": "Pievienot soli",
+        "removeStep": "Noņemt soli",
+        "confirmRunTitle": "Izpildīt šo makro?",
+        "confirmRunBody": "\"{{name}}\" sūtīs komandas uz {{host}}.",
+        "confirmRunAction": "Izpildīt makro",
+        "stepTypes": {
+          "send": {
+            "label": "Nosūtīt komandu",
+            "help": "Ieraksta tekstu terminālī, tāpat kā to ierakstītu jūs."
+          },
+          "wait": {
+            "label": "Gaidīt izvades rezultātu",
+            "help": "Pauzē, līdz serveris izdrukā norādīto tekstu, piemēram, paroles pieprasījumu."
+          },
+          "delay": {
+            "label": "Pauze",
+            "help": "Gaida noteiktu laika periodu pirms nākamā soļa."
+          },
+          "if": {
+            "label": "Ja izvades rezultāts satur",
+            "help": "Pārbauda visu, ko serveris līdz šim ir izdrukājis, un pēc tam izpilda vienu no diviem zariem."
+          },
+          "repeat": {
+            "label": "Atkārtot",
+            "help": "Izpilda tajā iekļautos soļus noteiktu reižu skaitu."
+          }
+        },
+        "send": {
+          "text": "Komanda vai teksts",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Pēc nosūtīšanas nospiediet Enter"
+        },
+        "wait": {
+          "pattern": "Gaidīt, līdz izvades rezultāts satur",
+          "patternPlaceholder": "password:",
+          "timeout": "Atteikties pēc",
+          "onTimeout": "Ja tas nekad neparādās",
+          "stop": "Apturēt makro",
+          "continue": "Tomēr turpināt"
+        },
+        "delay": {
+          "duration": "Gaidīt"
+        },
+        "ifStep": {
+          "pattern": "Ja izvades rezultāts satur",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Tad izpildīt šo",
+          "else": "Pretējā gadījumā izpildīt šo"
+        },
+        "repeat": {
+          "count": "Atkārtojumu skaits",
+          "times": "reizes"
+        },
+        "match": {
+          "useRegex": "Saskaņot ar regulāru izteiksmi",
+          "invalidRegex": "Nav derīga regulāra izteiksme, tā tiks saskaņota kā parasts teksts"
+        },
+        "seconds": "sekundes",
+        "search": "Meklēt makro",
+        "settingsTitle": "Makro iestatījumi"
+      },
+      "errors": {
+        "remoteServerRequired": "Nepieciešams attālināts serveris. Lai izmantotu šo savienojuma veidu, pieslēdziet attālinātu serveri Iestatījumos."
+      },
+      "plugin": {
+        "name": "SSH terminālis",
+        "description": "SSH termināļa sesijas ar ciltīm, sadalītu ekrānu, vēsturi, makro un vietējo termināli darbvirsmas lietotnē."
+      },
+      "zmodem": {
+        "waiting": "Hosts gaida failus (rz).",
+        "choose": "Izvēlieties failus",
+        "sending": "Augšupielādē {{name}}",
+        "receiving": "Lejupielādē {{name}}",
+        "cancel": "Atcelt pārsūtīšanu"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Translēt ievadi",
+          "stop": "Apturēt translāciju",
+          "stopShort": "Apturēt",
+          "on": "Translācija ieslēgta",
+          "paused": "Translācija apturēta",
+          "pausedForPassword": "Apturēts pie paroles pieprasījuma",
+          "pause": "Apturēt",
+          "resume": "Turpināt",
+          "members_zero": "0 termināļi",
+          "members_one": "{{count}} terminālis",
+          "members_other": "{{count}} termināļi",
+          "allOpen": "Visi atvērtie",
+          "thisSplit": "Šī sadalījuma skats",
+          "sameFolder": "Tāds pats mape",
+          "offline": "Bezsaistē",
+          "offlineCount_zero": "0 bezsaistē",
+          "offlineCount_one": "{{count}} bezsaistē",
+          "offlineCount_other": "{{count}} bezsaistē",
+          "openMore": "Atveriet citu termināli, lai translētu uz to",
+          "compose": "Sastādīt",
+          "composeHint": "Rakstiet komandu. Ctrl+Enter nosūta to grupai",
+          "send": "Nosūtīt",
+          "pressEnter": "Nospiediet Enter",
+          "skipped_zero": "Izlaisti 0 termināļi, kas ir bezsaistē vai prasa paroli",
+          "skipped_one": "Izlaists {{count}} terminālis, kas ir bezsaistē vai prasa paroli",
+          "skipped_other": "Izlaisti {{count}} termināļi, kas ir bezsaistē vai prasa paroli"
+        },
+        "fill": {
+          "label": "Aizpildīt paroli",
+          "done_zero": "Parole aizpildīta 0 termināļos",
+          "done_one": "Parole aizpildīta {{count}} terminālī",
+          "done_other": "Parole aizpildīta {{count}} termināļos",
+          "noPassword_zero": "Nav saglabātas paroles 0 termināļiem",
+          "noPassword_one": "Nav saglabātas paroles {{count}} terminālim",
+          "noPassword_other": "Nav saglabātas paroles {{count}} termināļiem",
+          "notAsking_zero": "0 termināļi neprasa paroli",
+          "notAsking_one": "{{count}} terminālis neprasa paroli",
+          "notAsking_other": "{{count}} termināļi neprasa paroli"
+        },
+        "find": {
+          "all": "Meklēt visos termināļos",
+          "badRegex": "Šī regulārā izteiksme nav derīga",
+          "capped": "Tiek rādīti pirmie {{count}} rezultāti"
+        },
+        "watch": {
+          "title": "Vērot izvadi",
+          "note": "Noteikumi darbojas, kamēr Termix ir atvērts. Brīdinājumi nosauc noteikumu un hosti, nekad ne izvadi.",
+          "name": "Noteikuma nosaukums",
+          "when": "Brīdināt, kad",
+          "kindMatch": "Izvade sakrīt ar",
+          "kindQuiet": "Izvade kļūst klusa",
+          "kindActivity": "Jauna izvade fonā",
+          "pattern": "Meklējamais teksts",
+          "seconds": "Klusuma sekundes",
+          "add": "Pievienot noteikumu",
+          "delete": "Dzēst noteikumu",
+          "describeMatch": "Sakrīt ar {{pattern}}",
+          "describeQuiet_zero": "Klusums 0 sekundes",
+          "describeQuiet_one": "Klusums {{count}} sekundi",
+          "describeQuiet_other": "Klusums {{count}} sekundes",
+          "describeActivity": "Jauna izvade fonā",
+          "nameRequired": "Dodiet noteikumam nosaukumu",
+          "patternRequired": "Ievadiet meklējamo tekstu",
+          "badRegex": "Šī regulārā izteiksme nav derīga",
+          "secondsRequired": "Ievadiet 1 vai vairāk sekundes",
+          "fired": "{{rule}} uz {{host}}",
+          "saveFailed": "Neizdevās saglabāt novērošanas noteikumus",
+          "active_zero": "0 vērošanas noteikumi ieslēgti",
+          "active_one": "{{count}} vērošanas noteikums ieslēgts",
+          "active_other": "{{count}} vērošanas noteikumi ieslēgti"
+        },
+        "output": {
+          "save": "Saglabāt izvadi",
+          "copy": "Kopēt izvadi",
+          "saveSelection": "Saglabāt atlasi",
+          "empty": "Nav nekas saglabājams",
+          "copied": "Izvade nokopēta",
+          "copyFailed": "Neizdevās kopēt izvadi"
+        },
+        "fix": {
+          "resetDisplay": "Atiestatīt displeju",
+          "clearScrollback": "Notīrīt ritināšanas vēsturi",
+          "resetShell": "Atiestatīt komandrindu",
+          "resetShellTitle": "Atiestatīt komandrindu?",
+          "resetShellDescription": "Tiks ievadītas komandas stty sane un reset. Jebkuru tekstu uz pašreizējās rindas tiks izpildīts kopā ar tām."
+        },
+        "keys": {
+          "title": "Nosūtīt taustiņu",
+          "custom": "Ctrl + burts",
+          "customTitle": "Nosūtīt Ctrl + burts",
+          "customDescription": "Ierakstiet burtu, ko nosūtīt kopā ar Ctrl"
+        },
+        "menu": {
+          "copy": "Kopēt",
+          "paste": "Ielīmēt",
+          "selectAll": "Atlasīt visu",
+          "find": "Meklēt",
+          "clear": "Notīrīt"
+        },
+        "openTerminalFirst": "Atveriet SSH termināli, lai izmantotu tā rīkus"
+      },
+      "operations": {
+        "check": {
+          "title": "Pārbaudīt SSH pieteikšanos"
+        },
+        "history": {
+          "title": "Nesenās komandas"
+        },
+        "open": {
+          "title": "Atvērt termināļa sesiju",
+          "description": "Atver reālu termināli uz servera, kas paliek atvērts starp izsaukumiem, programmām, kas uzdod jautājumus vai turpina darboties. Atgriež sessionId. Lietotājs var atvērt to pašu sesiju cilnē, lai novērotu vai pārņemtu kontroli. Vienkāršai komandas izpildei ir ērtāk izmantot „Izpildīt komandu”."
+        },
+        "send": {
+          "title": "Ievadīt tekstu termināļa sesijā",
+          "description": "Ievada tekstu sesijā, kas atvērta ar „Atvērt termināļa sesiju”, un atgriež to, ko serveris izdrukāja pēc tam. resourceKey ir sessionId.",
+          "text": "Teksts",
+          "enter": "Pēc tam nospied Enter",
+          "wait": "Gaidīt izvadi (sekundes)"
+        },
+        "screen": {
+          "title": "Lasīt termināļa sesiju",
+          "description": "Atgriež jaunāko sesijas izvadi no „Atvērt termināļa sesiju” kā parasto tekstu. resourceKey ir sessionId."
+        },
+        "close": {
+          "title": "Aizvērt termināļa sesiju",
+          "description": "Beidz sesiju, kas atvērta ar „Atvērt termināļa sesiju”. resourceKey ir sessionId."
+        },
+        "run": {
+          "title": "Izpildīt komandu",
+          "description": "Izpilda apvalka komandu uz servera caur SSH un atgriež tās izvadi un iziešanas kodu. Nav termināļa, tāpēc programmām, kas uzdod jautājumus, netiek sniegta atbilde.",
+          "command": "Komanda",
+          "timeout": "Apturēt pēc (sekundes)"
+        },
+        "login": {
+          "title": "SSH pieteikšanās"
+        },
+        "sessions": {
+          "title": "Atvērtas termināļa sesijas"
+        },
+        "session": {
+          "title": "Termināļa sesijas",
+          "state": "Stāvoklis",
+          "started": "Sākts"
+        }
+      },
+      "card": {
+        "title": "Atvērtie termināļi",
+        "loading": "Ielādē...",
+        "empty": "Nav atvērtu termināļa sesiju",
+        "agent": "MI",
+        "connected": "Savienots",
+        "detached": "Atvienots",
+        "tmux": "tmux {{name}}",
+        "refresh": "Atsvaidzināt"
+      }
     }
   }
 }

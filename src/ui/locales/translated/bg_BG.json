@@ -2056,6 +2056,944 @@
           "title": "Онлайн"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Добавяне",
+        "arrowDown": "Стрелка надолу",
+        "arrowLeft": "Стрелка наляво",
+        "arrowRight": "Стрелка надясно",
+        "arrowUp": "Стрелка нагоре",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Готово",
+        "editQuickKeys": "Редактиране на бързите клавиши",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Поставяне",
+        "quickKeyPlaceholder": "напр. sudo ",
+        "quickKeysDesc": "Натиснете × за премахване. Поддържа се до 8 символа.",
+        "quickKeysTitle": "Бързи клавиши",
+        "removeQuickKey": "Премахване",
+        "resetDefaults": "Възстановяване на стойностите по подразбиране",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Свързване с хостове зад Cloudflare Tunnel чрез нативен WebSocket транспорт, без да отваряте порт 22 към публичния интернет.",
+        "enableCloudflareTunnel": "Активиране на Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Посочете SSH трафика през Cloudflare Zero Trust (WSS), като използвате основния адрес на хоста, вместо директни TCP сокове.",
+        "cloudflareTunnelHostname": "Име на хоста на тунела",
+        "cloudflareTunnelHostnameDesc": "Публично домейн име, насочено към вашия SSH произход в Cloudflare Tunnel (оставете празно, за да използвате основния адрес на хоста).",
+        "cloudflareTunnelPort": "Порт на тунела",
+        "cloudflareTunnelPortDesc": "Порт за HTTPS/WSS на Cloudflare (по подразбиране е 443).",
+        "cloudflareTunnelClientId": "Идентификатор на клиент за служебен токен",
+        "cloudflareTunnelClientIdDesc": "Незадължителна CF-Access-Client-Id заглавка. Изисква се само ако Cloudflare Access Zero Trust политиката изисква Service Tokens.",
+        "cloudflareTunnelClientSecret": "Тайна на клиента за служебен токен",
+        "cloudflareTunnelClientSecretDesc": "Незадължителна CF-Access-Client-Secret заглавка за автентикация чрез Cloudflare Access.",
+        "clipboardHttpWarning": "Не може да се прочете буферът за обмен. Някои браузъри ограничават достъпа до буфера извън HTTPS – опитайте с Ctrl+V или сервирайте Termix чрез HTTPS.",
+        "connecting": "Свързване...",
+        "connectionLost": "Връзката е прекъсната",
+        "requestAccess": "Заявяване на достъп",
+        "verifyAccess": "Потвърждаване",
+        "recording": "Записване",
+        "editHost": "Редактиране на хост",
+        "connectionRejected": "Връзката е отхвърлена от сървъра. Моля, проверете удостоверяването и мрежовата конфигурация.",
+        "connectionTimeout": "Времето за връзка изтече",
+        "hostKeyRejected": "Проверката на SSH ключа на хоста е отхвърлена. Връзката е отменена.",
+        "linkDialogCopy": "Копиране",
+        "linkDialogOpen": "Отваряне",
+        "linkDialogTitle": "Отваряне на връзка",
+        "maxReconnectAttemptsReached": "Достигнат е максималният брой опити за повторно свързване",
+        "noHostSelected": "Не е избран хост",
+        "passwordPromptFillTitle": "Да се попълни запазената парола в това поле?",
+        "suPasswordFillTitle": "Да се попълни запазената парола за {{user}}?",
+        "reconnect": "Повторно свързване",
+        "reconnected": "Успешно повторно свързване",
+        "reconnecting": "Повторно свързване... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Връзката е прекъсната, повторно свързване...",
+        "searchCaseSensitive": "Съвпадение на главни/малки букви",
+        "searchClose": "Затваряне (Escape)",
+        "searchNext": "Следващо съвпадение (Enter)",
+        "searchNoResults": "Няма резултати",
+        "searchPlaceholder": "Търсене",
+        "searchPrevious": "Предишно съвпадение (Shift+Enter)",
+        "searchRegex": "Използване на регулярен израз",
+        "searchResultCount": "{{index}} от {{count}}",
+        "searchWholeWord": "Съвпадение на цялата дума",
+        "sessionTakenOver": "Тази сесия е отворена в друг прозорец или раздел.",
+        "tmuxAttached": "Свързани клиенти",
+        "tmuxAttachedCount_one": "{{count}} свързан",
+        "tmuxAttachedCount_other": "{{count}} свързани",
+        "tmuxCopyHint": "Настройте избора и натиснете Enter, за да копирате в буфера за обмен",
+        "tmuxCreateNew": "Стартиране на нова сесия",
+        "tmuxDetached": "Откачен от tmux сесия",
+        "tmuxLastActivity": "Последна активност",
+        "tmuxSessionAttached": "tmux сесията е свързана: {{name}}",
+        "tmuxSessionCreated": "tmux сесията е създадена: {{name}}",
+        "tmuxSessionPickerDesc": "Намерени са съществуващи tmux сесии на този хост. Изберете една за повторно свързване или създайте нова сесия.",
+        "tmuxSessionPickerTitle": "tmux сесии",
+        "tmuxTimeDays": "преди {{count}} дни",
+        "tmuxTimeHours": "{{count}} ч. насам",
+        "tmuxTimeJustNow": "току-що",
+        "tmuxTimeMinutes": "{{count}} мин. насам",
+        "tmuxUnavailable": "tmux не е инсталиран на отдалечения хост, превключва се към стандартен шел",
+        "tmuxWindowCount_one": "{{count}} прозорец",
+        "tmuxWindowCount_other": "{{count}} прозореца",
+        "tmuxWindows": "Прозорци",
+        "unknownError": "Възникна неизвестна грешка",
+        "websocketAbnormalClose": "Връзката бе прекъсната неочаквано. Това може да се дължи на проблем с конфигурацията на reverse proxy или SSL. Моля, проверете логовете на сървъра.",
+        "websocketError": "Грешка при WebSocket връзката",
+        "clipboardReadFailed": "Неуспешно четене от клипборда. Уверете се, че са предоставени разрешения за достъп до клипборда.",
+        "clipboardWriteFailed": "Неуспешно копиране в клипборда. Уверете се, че страницата се сервира през HTTPS или localhost.",
+        "connected": "Свързан",
+        "totpCodeLabel": "Код за верификация",
+        "duplicateTab": "Дублиране на раздела",
+        "imageChooseFile": "Изберете изображение",
+        "imageUploaded": "Изображението е качено: {{path}}",
+        "imageClipboardUnavailable": "Този браузър не може да чете изображения от клипборда",
+        "imageClipboardEmpty": "Не е намерено изображение в клипборда",
+        "fileDropHint": "Пуснете файл, за да го качите",
+        "fileDropFolder": "Папките не могат да бъдат качени. Вместо това пуснете файловете в тях",
+        "fileTooLarge": "{{name}} е по-голям от 50 MB. Качвайте по-големи файлове с rz или файлов мениджър",
+        "localShell": "Локален терминален шел",
+        "localBackendUnreachable": "Локалният бекенд е недостъпен",
+        "processExited": "Процесът приключи ({{code}})",
+        "sharedAuthLoadFailed": "Неуспешно зареждане на споделеното SSH влизане",
+        "sessionExpiredLogin": "Сесията ви в Termix приключи. Влезте отново.",
+        "imageUploadFailed": "Качването на изображението е неуспешно",
+        "imageUploadedNotPasted": "Изображението е качено, но терминалът не е отворен за поставяне: {{path}}",
+        "fileUploaded": "Файлът е качен: {{path}}",
+        "fileUploadFailed": "Качването на файла се провали",
+        "fileUploadedNotPasted": "Файлът е качен, но терминалът не беше отворен за поставяне: {{path}}",
+        "clipboardImageReadFailed": "Неуспешно четене от клипборда",
+        "autocompleteHintComplete": "Tab или Enter за завършване",
+        "autocompleteHintNavigate": "↑↓ за навигация",
+        "autocompleteHintClose": "Esc за затваряне",
+        "cloudflareTunnelClientSecretPlaceholder": "Незадължителна тайна на служебния токен",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Нова тайна на служебния токен",
+        "secretSaved": "Запазено",
+        "secretReplace": "Замени",
+        "secretClear": "Изчисти",
+        "secretCancel": "Отказ",
+        "hideSecret": "Скрий тайната",
+        "showSecret": "Покажи тайната",
+        "sessionEndedKeepOpen": "Сесията приключи. Натиснете Enter, за да се свържете отново.",
+        "askUsername": {
+          "title": "Вход като",
+          "description": "{{host}} изисква потребителско име всеки път. Въведете това, с което искате да влезете.",
+          "connect": "Свързване",
+          "cancelled": "Не е въведено потребителско име"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Отделяне на tmux",
+        "detachTmuxDescription": "Отделяне от tmux сесията",
+        "image": "Изображение",
+        "label": "Лента с инструменти на терминала",
+        "more": "Още",
+        "paste": "Поставяне на изображение",
+        "settingsTitle": "Лента с инструменти",
+        "upload": "Качване на изображение",
+        "uploadingImage": "Качване...",
+        "tools": "Инструменти"
+      },
+      "history": {
+        "noTerminalSelected": "Не е избран терминал",
+        "noTerminalSelectedHint": "Отворете SSH терминален раздел, за да видите историята на командите му",
+        "searchPlaceholder": "Търсене в историята...",
+        "clearAll": "Изчистване на всичко",
+        "noHistoryEntries": "Няма записи в историята",
+        "trackingDisabled": "Следенето на историята е изключено",
+        "trackingDisabledHint": "Включете История на командите в раздела SSH Terminal на този хост.",
+        "commandCount_one": "{{count}} команда",
+        "commandCount_other": "{{count}} команди",
+        "deleteConfirm": "Да се премахне тази команда от историята?",
+        "clearAllConfirm": "Да се изчисти цялата история на командите за този хост?",
+        "clearFailed": "Неуспешно изчистване на историята",
+        "deleteFailed": "Неуспешно премахване на командата",
+        "settingsTitle": "Настройки на историята"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Панели"
+      },
+      "touchInput": {
+        "enabled": "Включване на докосване",
+        "enabledDesc": "Позволяване на скролване с един пръст в терминалите",
+        "momentumEnabled": "Включване на инерция",
+        "momentumEnabledDesc": "Продължаване на скролването кратко след плъзгане",
+        "advanced": "Разширени",
+        "resetDefaults": "Възстановяване на стойностите по подразбиране",
+        "dragThreshold": "Праг за влачене",
+        "maxWheelDelta": "Максимална разлика на колелцето",
+        "momentumSampleWindow": "Прозорец за извадка на инерцията",
+        "releaseGracePeriod": "Период на толерантност при освобождаване",
+        "minimumVelocity": "Минимална скорост",
+        "maximumVelocity": "Максимална скорост",
+        "maximumDuration": "Максимална продължителност",
+        "maximumTravel": "Максимално разстояние",
+        "decayTime": "Време за затихване",
+        "pixelsPerTick": "Пиксели на такт",
+        "maximumFrameInterval": "Максимален интервал между кадъри",
+        "maximumTicksPerFrame": "Максимален брой тактове на кадър"
+      },
+      "imageStorage": {
+        "instanceId": "ID на инстанция на терминална сесия",
+        "instanceIdDesc": "Идентификатор на инстанция на една от вашите свързани терминални раздели, използван за тестване на видимостта.",
+        "selectedModeUnavailable": "Недостъпно",
+        "test": "Тест",
+        "testing": "Тестване...",
+        "testFailed": "Грешка при тестване на хранилището за изображения",
+        "testConnected": "Терминалната сесия е свързана.",
+        "testNotConnected": "Няма свързана терминална сесия с този идентификатор на инстанция.",
+        "testSelectedMode": "Качването би използвало: {{mode}}",
+        "testLocalVisible": "Локалната директория е видима от свързания хост.",
+        "testLocalNotVisible": "Локалната директория НЕ е видима от свързания хост."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Докосване",
+            "images": "Хранилище за изображения",
+            "sessions": "Сесии",
+            "x11": "X11 пренасочване"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Персистентност на терминалната сесия",
+            "description": "За колко време да се поддържа активен прекъснат терминал на сървъра, преди да бъде затворен. Минимум 1, максимум 1440 минути. За сесии, които трябва да оцелеят по-дълго, активирайте Auto-Tmux на хоста."
+          },
+          "commandHistoryEnabled": {
+            "label": "История на командите",
+            "description": "Разрешаване на записване на историята на командите. Когато е деактивирано, историята не се запазва, независимо от настройките за всеки хост."
+          },
+          "imageStorageMode": {
+            "label": "Режим на съхранение",
+            "description": "Къде се записват поставените и качените изображения от терминала. Автоматичният режим избира според връзката, докато Локален и Отдалечен (SFTP) са фиксирани.",
+            "auto": "Автоматичен",
+            "local": "Локален",
+            "remoteSftp": "Отдалечен (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Локална директория",
+            "description": "Абсолютен път на Termix бекенда, където локалният режим записва изображения. Никога не се показва след запазване. Ако е празно, се използва TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Път на хоста",
+            "description": "Изгледът на хоста към локалната директория, който терминалните агенти получават."
+          },
+          "imageTtlMs": {
+            "label": "TTL (мс)",
+            "description": "За колко време да се запазва качено изображение, в милисекунди. Ако е празно, се използва TERMIX_IMAGE_TTL_MS или един час."
+          },
+          "imageMaxCount": {
+            "label": "Максимален брой изображения",
+            "description": "Най-много изображения, запазени едновременно. Ако е празно, се използва TERMIX_MAX_IMAGE_COUNT или 100."
+          },
+          "imageMaxBytes": {
+            "label": "Максимален размер на хранилището (байтове)",
+            "description": "Най-много байтове от изображения, запазени едновременно. Ако е празно, се използва TERMIX_MAX_IMAGE_STORAGE_BYTES или 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Запазване на сесиите след прекъсване",
+            "description": "Поддържане на прекъснат терминал активен на сървъра за посоченото време по-горе, така че при повторно отваряне на раздела му да продължи откъдето е спрял."
+          },
+          "x11Display": {
+            "label": "X сървър за X11 пренасочване",
+            "description": "Къде се появяват прозорците от хостове с X11 пренасочване, например localhost:0. Трябва да бъде достъпен от Termix сървъра, така че това е предимно за десктоп приложението с VcXsrv, XQuartz или Xwayland на този компютър. Оставете празно, за да изключите X11 пренасочването.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Показване на лентата с инструменти",
+            "description": "Лента по ръба на терминала с инструментите на този хост и статистика в реално време."
+          },
+          "enableTerminalPanels": {
+            "label": "Показване на лентата с панели",
+            "description": "Лента до терминала, която отваря панелите за файлове, контейнери и метрики."
+          },
+          "terminalPanelSide": {
+            "label": "Позиция",
+            "description": "Къде се отваря панелът първоначално. Винаги можете да го преместите от самия панел.",
+            "right": "Дясно",
+            "left": "Ляво",
+            "bottom": "Долу"
+          },
+          "terminalPanelButtons": {
+            "label": "Панели",
+            "description": "Включване или изключване на панели и промяна на реда им.",
+            "reset": "Нулиране",
+            "moveUp": "Премести нагоре",
+            "moveDown": "Премести надолу"
+          },
+          "terminalToolbarPosition": {
+            "label": "Позиция",
+            "description": "На кой ръб на терминала да се намира лентата с инструменти.",
+            "bottom": "Долу",
+            "top": "Горе"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Статистика в реално време",
+            "description": "Показване на статистиката на хоста в реално време в дясната страна на лентата с инструменти."
+          },
+          "enableCommandHistory": {
+            "label": "История на командите",
+            "description": "Записване на командите, изпълнени в този терминал, за история и автоматично довършване"
+          },
+          "connectFrom": {
+            "label": "Свързване от (мобилно приложение)",
+            "description": "Къде мобилното приложение отваря SSH за този хост: на телефона, на този сървър или на телефона, когато може да достигне до хоста.",
+            "auto": "Автоматично",
+            "device": "Телефонът",
+            "server": "Този сървър"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "Посочете SSH трафика през Cloudflare Zero Trust чрез WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Име на хоста на тунела",
+            "description": "Публично име на хоста на Cloudflare Tunnel"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Порт на тунела",
+            "description": "HTTPS/WSS порт на Cloudflare edge"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Client ID на Cloudflare Access Service Token"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Тайн клиентски ключ за Cloudflare Access Service Token"
+          },
+          "enableTerminal": {
+            "label": "Активиране на терминала",
+            "description": "Предлагане на SSH терминал за този хост."
+          },
+          "theme": {
+            "label": "Тема"
+          },
+          "cursorBlink": {
+            "label": "Мигащ курсор"
+          },
+          "cursorStyle": {
+            "label": "Стил на курсора"
+          },
+          "fontSize": {
+            "label": "Размер на шрифта"
+          },
+          "fontFamily": {
+            "label": "Шрифт"
+          },
+          "scrollback": {
+            "label": "Превъртане назад"
+          },
+          "letterSpacing": {
+            "label": "Разстояние между буквите"
+          },
+          "padding": {
+            "label": "Отстъп"
+          },
+          "lineHeight": {
+            "label": "Височина на реда"
+          },
+          "bellStyle": {
+            "label": "Звънец"
+          },
+          "minimumContrastRatio": {
+            "label": "Минимално съотношение на контраста"
+          },
+          "backgroundImage": {
+            "label": "Фоново изображение"
+          },
+          "backgroundImageOpacity": {
+            "label": "Непрозрачност на фоновото изображение"
+          },
+          "customThemeColors": {
+            "label": "Персонализирани цветове на темата"
+          },
+          "rightClickSelectsWord": {
+            "label": "Десен клик избира дума"
+          },
+          "wheelZoom": {
+            "label": "Мащабиране с Ctrl или Cmd и плъзгане"
+          },
+          "macOptionIsMeta": {
+            "label": "Option е Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Клавиш за бързо плъзгане"
+          },
+          "fastScrollSensitivity": {
+            "label": "Скорост на бързото плъзгане"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Автоматично mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh команда"
+          },
+          "autoTmux": {
+            "label": "Автоматично tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Питане, когато съществува една tmux сесия"
+          },
+          "useSSHTitle": {
+            "label": "Използване на SSH заглавието"
+          },
+          "syntaxHighlighting": {
+            "label": "Оцветяване на синтаксиса"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Категории за оцветяване на синтаксиса"
+          },
+          "linkClickBehavior": {
+            "label": "Клик върху връзка"
+          },
+          "localEcho": {
+            "label": "Локален ехо"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Предлагане за попълване на заявки за парола"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Попълване на заявки за sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Попълване на заявки за su"
+          },
+          "autoReconnect": {
+            "label": "Автоматично повторно свързване"
+          },
+          "terminalToolbarLabels": {
+            "label": "Етикети на бутоните",
+            "description": "Тесните терминали автоматично преминават към икони.",
+            "labeled": "Икони и етикети",
+            "icons": "Само икони"
+          },
+          "terminalToolbarButtons": {
+            "label": "Бутони",
+            "description": "Включване или изключване на бутоните и промяна на реда им.",
+            "reset": "Нулиране",
+            "moveUp": "Преместване нагоре",
+            "moveDown": "Преместване надолу",
+            "tmuxHint": "Показва се само когато tmux е свързан"
+          },
+          "keepOpenOnExit": {
+            "label": "Запази раздела отворен при изход"
+          },
+          "forwardX11": {
+            "label": "X11 пренасочване",
+            "description": "Показва прозорците на графични програми, които стартирате в терминала, като xclock или инструмент за настройки. Изисква зададен X сървър в Настройки, SSH терминал и X11Forwarding yes на хоста."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Автоматично довършване на команди",
+            "description": "Натиснете Tab, докато въвеждате име на команда, за да изберете от командите, които сте изпълнявали преди. Имената на файловете и аргументите все още се допълват в терминала."
+          },
+          "customThemes": {
+            "label": "Запазени теми"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Винаги показване на бутоните за макроси",
+            "description": "Бутоните за стартиране и изтриване под всеки макрос остават видими. Изключете, за да се показват само при посочване с мишката."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Винаги показване на бутоните за история",
+            "description": "Бутоните за копиране и изтриване под всяка команда остават видими. Изключете, за да се показват само при посочване с мишката."
+          },
+          "displayTitle": "Дисплей",
+          "zmodem": {
+            "label": "Прехвърляне на файлове с rz и sz",
+            "description": "Качване и изтегляне на файлове с rz и sz (lrzsz) директно в терминала."
+          },
+          "rightClickAction": {
+            "label": "Десен клик в терминала",
+            "description": "Задръжте Shift, за да получите менюто на терминала, или копирайте и поставяйте, ако менюто е вашият избор тук",
+            "copyPaste": "Копиране или поставяне",
+            "menu": "Меню на терминала",
+            "native": "Меню на браузъра"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V поставя",
+            "description": "Изключете, за да изпращате Ctrl+V към обвивката. Ctrl+Shift+V все още поставя"
+          },
+          "copyOnSelect": {
+            "label": "Автоматично копиране на избрания текст",
+            "description": "Копира текста веднага щом го изберете в терминала"
+          },
+          "gpuRendering": {
+            "label": "GPU рендиране",
+            "description": "Рендира терминала с WebGL, което се справя добре с тежък изход. Изключете, ако текстът изглежда неправилно."
+          },
+          "inlineImages": {
+            "label": "Вградени изображения",
+            "description": "Показва изображения, които програмите отпечатват с sixel или формата на iTerm, като chafa или превьюта на yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Локален терминал"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Използване на активни терминални сесии",
+          "description": "Позволява на други функции, като споделяне и запис на сесии, да достъпват вашите активни терминални сесии."
+        },
+        "history": {
+          "title": "Четене на историята на командите",
+          "description": "Позволява на други функции, като AI асистента, да четат вашата история на командите."
+        },
+        "monitor": {
+          "title": "Наблюдение на сесиите на всички потребители",
+          "description": "Позволява на други функции, като Запис на сесия, да изброяват, наблюдават и приключват активните терминални сесии на всеки потребител."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Терминал",
+        "addHost": "Добавяне на хост",
+        "applyGlobalThemeTooltip": "Прилагане на тази тема",
+        "backgroundImageDesc": "Незадължителен URL за фонов образ на терминала",
+        "backgroundImageLabel": "URL на фоновия образ",
+        "backgroundImageOpacityLabel": "Непрозрачност на фоновия образ",
+        "backspaceMode": "Режим на Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Режим на Backspace",
+        "backspaceModeNormal": "Нормален (DEL)",
+        "behaviorAndAdvanced": "Поведение и разширени",
+        "bellStyle": "Стил на звънец",
+        "bellStyleBoth": "И двете",
+        "bellStyleLabel": "Стил на звънец",
+        "bellStyleNone": "Няма",
+        "bellStyleSound": "Звук",
+        "bellStyleVisual": "Визуален",
+        "colorTheme": "Цветна тема",
+        "cursorBlink": "Мигане на курсора",
+        "cursorBlinking": "Мигане на курсора",
+        "cursorBlinkingDesc": "Активиране на анимацията за мигане на терминалния курсор",
+        "cursorStyle": "Стил на курсора",
+        "cursorStyleBar": "Линия",
+        "cursorStyleBlock": "Блок",
+        "cursorStyleLabel": "Стил на курсора",
+        "cursorStyleUnderline": "Подчертаване",
+        "customThemeAnsiColors": "ANSI цветове",
+        "customThemeBackground": "Фон",
+        "customThemeBlack": "Черен",
+        "customThemeBlue": "Син",
+        "customThemeBrightBlack": "Ярко черен",
+        "customThemeBrightBlue": "Ярко син",
+        "customThemeBrightCyan": "Ярко циан",
+        "customThemeBrightGreen": "Ярко зелен",
+        "customThemeBrightMagenta": "Ярко пурпурен",
+        "customThemeBrightRed": "Ярко червен",
+        "customThemeBrightWhite": "Ярко бял",
+        "customThemeBrightYellow": "Ярко жълт",
+        "customThemeColors": "Персонализирани цветове",
+        "customThemeCursor": "Курсор",
+        "customThemeCursorAccent": "Акцент на курсора",
+        "customThemeCyan": "Циан",
+        "customThemeForeground": "Преден план",
+        "customThemeGreen": "Зелен",
+        "customThemeMagenta": "Пурпурен",
+        "customThemeRed": "Червен",
+        "customThemeResetTooltip": "Възстановяване на стойностите по подразбиране",
+        "customThemeSelection": "Избор",
+        "customThemeWhite": "Бял",
+        "customThemeYellow": "Жълт",
+        "deleteGlobalThemeTooltip": "Изтриване на тази тема",
+        "docsLink": "Преглед на документацията",
+        "enableAutoMosh": "Активиране на Auto-Mosh",
+        "enableAutoMoshDesc": "Предпочитане на Mosh пред SSH, ако е наличен",
+        "enableAutoTmux": "Активиране на Auto-Tmux",
+        "autoTmuxAskWhenOne": "Питане, когато съществува една сесия",
+        "autoTmuxAskWhenOneDesc": "Показване на избора на сесия дори при една tmux сесия, така че новият таб да може да стартира своя собствена сесия вместо да се присъедини към нея",
+        "enableAutoTmuxDesc": "Поддържане на активността на shell-а и всичко, което се изпълнява в него, при прекъсване на връзката или рестартиране на браузъра, като се изпълнява вътре в tmux (tmux трябва да е инсталиран на хоста)",
+        "fastScrollModifier": "Модификатор за бързо превъртане",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Модификатор за бързо превъртане",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Чувствителност на бързото превъртане",
+        "fastScrollSensitivityLabel": "Чувствителност на бързото превъртане",
+        "fontFamily": "Шрифт",
+        "fontFamilyCustomHint": "Изберете вграден шрифт или изберете Персонализиран и въведете точното име на шрифт, който вече е инсталиран във вашата система (напр. MesloLGS NF, Noto Sans Mono). Termix не може да инсталира шрифтове за вас, първо ги инсталирайте в операционната си система.",
+        "fontFamilyCustomOption": "Персонализиран...",
+        "fontFamilyCustomPlaceholder": "Точно име на шрифта, напр. MesloLGS NF",
+        "fontFamilyLabel": "Шрифт",
+        "fontSize": "Размер на шрифта",
+        "fontSizeLabel": "Размер на шрифта",
+        "hostNotFound": "Хостът не е намерен",
+        "letterSpacing": "Разстояние между буквите",
+        "letterSpacingPx": "Разстояние между буквите (px)",
+        "paddingPx": "Отстъп (px)",
+        "lineHeight": "Височина на реда",
+        "lineHeightLabel": "Височина на реда",
+        "linkClickBehaviorConfirm": "Показване на прозорец за отваряне или копиране",
+        "linkClickBehaviorDesc": "Контролира какво се случва, когато кликнете върху връзка в терминала. Ctrl+клик (Cmd+клик на Mac) винаги я отваря веднага. Използвайте 'По подразбиране', за да следвате настройката на ниво приложение.",
+        "linkClickBehaviorDirect": "Директно отваряне",
+        "linkClickBehaviorModifier": "Отваряне с Ctrl+клик (Cmd+клик на Mac)",
+        "linkClickBehaviorLabel": "Поведение при клик върху връзка",
+        "loadingHost": "Зареждане на хост...",
+        "localEchoAuto": "Автоматично",
+        "localEchoDesc": "Предсказва безопасни печатаеми натискания локално при бавни връзки. Подсказките за парола и контролните входни данни никога не се отразяват.",
+        "localEchoLabel": "Локално отразяване",
+        "localEchoOff": "Изключено",
+        "localEchoOn": "Винаги включено",
+        "macOptionIsMetaLabel": "Клавишът Option изпраща Meta",
+        "macOptionIsMetaShortDesc": "Изключете, за да въвеждате специални символи (като @ или |) с клавиша Option/Alt на macOS, вместо да изпращате Meta",
+        "moshCommand": "MOSH команда",
+        "moshCommandLabel": "MOSH команда",
+        "noSavedThemes": "Все още няма запазени теми",
+        "none": "Няма",
+        "passwordPromptAutoFillDesc": "Предлага автоматично попълване на запазената парола, когато терминалът поиска такава. Изключете, за да не се попълва автоматично никаква парола за този хост.",
+        "passwordPromptAutoFillLabel": "Предлагане на автоматично попълване на парола",
+        "autoReconnectLabel": "Автоматично повторно свързване",
+        "autoReconnectDesc": "Повторно свързване автоматично, когато SSH връзката прекъсне, например след мрежов проблем или заспиване. Запазва историята на скролването.",
+        "rightClickSelectsWord": "Десен клик избира дума",
+        "rightClickSelectsWordLabel": "Десен клик избира дума",
+        "rightClickSelectsWordShortDesc": "Избира думата под курсора при десен клик",
+        "wheelZoomLabel": "Мащабиране с Ctrl/Cmd + скрол",
+        "wheelZoomShortDesc": "Промяна на размера на шрифта чрез скролване, докато държите Ctrl или Cmd",
+        "saveAsGlobalTheme": "Запазване като глобална тема",
+        "saveGlobalThemeError": "Грешка при запазване на темата",
+        "saveGlobalThemeNamePrompt": "Въведете име за тази тема",
+        "saveGlobalThemeSuccess": "Темата е запазена",
+        "savedThemesLabel": "Запазени теми",
+        "scrollbackBufferLabel": "Буфер за скролване",
+        "scrollbackMaxLines": "Максимален брой редове, запазвани в историята",
+        "sudoPasswordAutoFill": "Автоматично попълване на sudo парола",
+        "sudoPasswordAutoFillDesc": "Запазване на sudo парола, за да могат метриките на хоста, подсказките в терминала и други да изпълняват привилегировани команди автоматично.",
+        "sudoPasswordAutoFillLabel": "Автоматично попълване на sudo парола",
+        "suPasswordAutoFillLabel": "Автоматично попълване на парола за su",
+        "suPasswordAutoFillDesc": "При заявка за su, предлагане на паролата, запазена за друг хост със същия адрес и потребител, към който su превключва",
+        "syntaxCategoryIpAddresses": "IP адреси",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Нива на логове",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Етикетирани числа",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Пътища до файлове",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Временни отметки",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL адреси",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Оцветяване на изхода на терминала (грешки, пътища, IP адреси, временни отметки)",
+        "syntaxHighlightingLabel": "Оцветяване на синтаксиса",
+        "terminalAppearance": "Изглед на терминала",
+        "theme": "Тема",
+        "themePreview": "Преглед на темата",
+        "useSSHTitleDesc": "Актуализиране на заглавието на таба от заглавието на прозореца на shell-а, вместо от името на хоста",
+        "useSSHTitleLabel": "Използване на заглавието на SSH прозореца",
+        "proxmoxLastSyncStatus": {
+          "success": "Успешно"
+        },
+        "guac": {
+          "permissionLevel": "Ниво на разрешение"
+        },
+        "deleteGlobalThemeConfirm": "Изтриване на темата {{name}}?",
+        "keepOpenOnExitLabel": "Запази раздела отворен при изход",
+        "keepOpenOnExitDesc": "Когато shell-ът приключи или връзката се прекъсне, запази раздела и неговия изход. Натиснете Enter, за да се свържете отново."
+      },
+      "nav": {
+        "history": "История",
+        "localTerminal": "Локален терминал",
+        "terminal": "Терминал",
+        "macros": "Макроси"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Отвори нов локален терминал",
+        "copy": "Копиране на селекцията",
+        "paste": "Поставяне",
+        "clearConsole": "Изчистване на конзолата",
+        "sendControlCode": "Изпращане на Ctrl+буква сигнал",
+        "sendText": "Изпращане на текст",
+        "controlCodeLabel": "Буква",
+        "textLabel": "Текст за изпращане",
+        "appendEnterLabel": "Натискане на Enter след изпращане",
+        "clipboardPermissionNote": "Може да поиска разрешение за клипборда при първа употреба в някои браузъри.",
+        "textRequired": "Въведете текста за изпращане",
+        "controlCodeRequired": "Въведете една буква за контролния код",
+        "builtIn": {
+          "copyCtrlC": "Копиране на селекцията (Ctrl+C, само когато има избран текст)",
+          "copyCtrlShiftC": "Копиране на селекцията (Ctrl+Shift+C)",
+          "copyCmdC": "Копиране на селекцията (Cmd+C)",
+          "pasteCtrlShiftV": "Поставяне от клипборда (Ctrl+Shift+V)",
+          "ctrlW": "Изпращане на Ctrl+W към shell (блокирано за затваряне на браузър табло)",
+          "ctrlT": "Изпращане на Ctrl+T към shell (блокирано за отваряне на браузър табло)",
+          "ctrlN": "Изпращане на Ctrl+N към shell (блокирано за отваряне на браузър прозорец)",
+          "ctrlQ": "Изпращане на Ctrl+Q към shell (блокирано за изход от браузъра)"
+        },
+        "toggleBroadcast": "Включване или изключване на разпространението"
+      },
+      "macros": {
+        "title": "Макроси",
+        "description": "Изпълнете запазена поредица от команди в терминал и реагирайте на това, което сървърът връща.",
+        "target": "Цел",
+        "noTerminal": "Няма отворен терминал",
+        "empty": "Все още няма макроси",
+        "emptyHint": "Създайте макрос за автоматизиране на терминален поток, като влизане в системата, рестартиране на услуга или отговаряне на заявки.",
+        "create": "Нов макрос",
+        "noMatches": "Няма съвпадащи макроси.",
+        "stepCount_one": "{{count}} стъпка",
+        "stepCount_other": "{{count}} стъпки",
+        "back": "Назад към макросите",
+        "name": "Име",
+        "namePlaceholder": "Рестартиране на уеб сървър",
+        "nameRequired": "Дайте име на макроса преди запазване",
+        "descriptionLabel": "Описание",
+        "descriptionPlaceholder": "Какво прави този макрос (по избор)",
+        "save": "Запазване",
+        "saved": "Макросът е запазен",
+        "saveFailed": "Неуспешно запазване на макроса",
+        "delete": "Изтриване",
+        "deleteTitle": "Изтриване на този макрос?",
+        "deleteBody": "\"{{name}}\" ще бъде изтрит завинаги. Това действие не може да бъде отменено.",
+        "deleted": "Макросът е изтрит",
+        "cancel": "Отказ",
+        "run": "Изпълни",
+        "stop": "Спри",
+        "running": "Изпълнява се...",
+        "completed": "Макросът приключи",
+        "failed": "Макросът се провали",
+        "timedOut": "Изтече времето за изчакване на {{pattern}}",
+        "needTerminal": "Първо отворете и свържете терминал",
+        "noSteps": "Този макрос все още няма стъпки. Добавете една по-долу.",
+        "addStep": "Добави стъпка",
+        "removeStep": "Премахни стъпка",
+        "confirmRunTitle": "Да стартира ли този макрос?",
+        "confirmRunBody": "\"{{name}}\" ще изпрати команди към {{host}}.",
+        "confirmRunAction": "Стартирай макрос",
+        "stepTypes": {
+          "send": {
+            "label": "Изпрати команда",
+            "help": "Въвежда текст в терминала, точно както ако го бяхте написали ръчно."
+          },
+          "wait": {
+            "label": "Чакай изход",
+            "help": "Паузира, докато сървърът не отпечата посочения от вас текст, например заявка за парола."
+          },
+          "delay": {
+            "label": "Пауза",
+            "help": "Чака фиксирано време преди следващата стъпка."
+          },
+          "if": {
+            "label": "Ако изходът съдържа",
+            "help": "Проверява всичко, което сървърът е отпечатал до момента, и след това изпълнява една от две клонове."
+          },
+          "repeat": {
+            "label": "Повтори",
+            "help": "Изпълнява стъпките вътре в него определен брой пъти."
+          }
+        },
+        "send": {
+          "text": "Команда или текст",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Натисни Enter след изпращане"
+        },
+        "wait": {
+          "pattern": "Чакай, докато изходът съдържа",
+          "patternPlaceholder": "password:",
+          "timeout": "Откажи след",
+          "onTimeout": "Ако никога не се появи",
+          "stop": "Спри макроса",
+          "continue": "Продължи въпреки това"
+        },
+        "delay": {
+          "duration": "Чакай за"
+        },
+        "ifStep": {
+          "pattern": "Ако изходът съдържа",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Тогава направи това",
+          "else": "В противен случай направи това"
+        },
+        "repeat": {
+          "count": "Брой пъти",
+          "times": "пъти"
+        },
+        "match": {
+          "useRegex": "Съвпадение с регулярна выражение",
+          "invalidRegex": "Невалидна регулярна выражение, ще се търси като обикновен текст"
+        },
+        "seconds": "секунди",
+        "search": "Търси макроси",
+        "settingsTitle": "Настройки на макросите"
+      },
+      "errors": {
+        "remoteServerRequired": "Изисква се отдалечен сървър. Свържете отдалечен сървър в Настройките, за да използвате този тип връзка."
+      },
+      "plugin": {
+        "name": "SSH терминал",
+        "description": "SSH терминални сесии с раздели, разделен екран, история, макроси и локален терминал в десктоп приложението."
+      },
+      "zmodem": {
+        "waiting": "Хостът чака файлове (rz).",
+        "choose": "Избор на файлове",
+        "sending": "Качване на {{name}}",
+        "receiving": "Изтегляне на {{name}}",
+        "cancel": "Отказ от прехвърляне"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Разпространение на входа",
+          "stop": "Спиране на разпространението",
+          "stopShort": "Спри",
+          "on": "Разпространение включено",
+          "paused": "Разпространението е на пауза",
+          "pausedForPassword": "На пауза при поискване на парола",
+          "pause": "Пауза",
+          "resume": "Продължи",
+          "members_one": "{{count}} терминал",
+          "members_other": "{{count}} терминала",
+          "allOpen": "Всички отворени",
+          "thisSplit": "Това разделяне",
+          "sameFolder": "Същата папка",
+          "offline": "Извън линия",
+          "offlineCount_one": "{{count}} извън линия",
+          "offlineCount_other": "{{count}} извън линия",
+          "openMore": "Отворете друг терминал, за да разпространявате към него",
+          "compose": "Съставяне",
+          "composeHint": "Напишете команда. Ctrl+Enter я изпраща към групата",
+          "send": "Изпрати",
+          "pressEnter": "Натиснете Enter",
+          "skipped_one": "Пропуснат {{count}} терминал, който е извън линия или пита за парола",
+          "skipped_other": "Пропуснати {{count}} терминала, които са извън линия или питат за парола"
+        },
+        "fill": {
+          "label": "Попълване на парола",
+          "done_one": "Попълнена е паролата в {{count}} терминал",
+          "done_other": "Попълнена е паролата в {{count}} терминала",
+          "noPassword_one": "Няма запазена парола за {{count}} терминал",
+          "noPassword_other": "Няма запазена парола за {{count}} терминала",
+          "notAsking_one": "{{count}} терминал не пита за парола",
+          "notAsking_other": "{{count}} терминала не питат за парола"
+        },
+        "find": {
+          "all": "Търсене във всички терминали",
+          "badRegex": "Това регулярното изражение не е валидно",
+          "capped": "Показани са първите {{count}} резултата"
+        },
+        "watch": {
+          "title": "Наблюдение на изхода",
+          "note": "Правилата се изпълняват, докато Termix е отворен. Известията посочват името на правилото и хоста, но никога изхода.",
+          "name": "Име на правилото",
+          "when": "Известие, когато",
+          "kindMatch": "Изходът съвпада",
+          "kindQuiet": "Изходът замълчава",
+          "kindActivity": "Нов изход във фонов режим",
+          "pattern": "Текст за търсене",
+          "seconds": "Секунди тишина",
+          "add": "Добавяне на правило",
+          "delete": "Изтриване на правило",
+          "describeMatch": "Съвпада с {{pattern}}",
+          "describeQuiet_one": "Тишина за {{count}} секунда",
+          "describeQuiet_other": "Тишина за {{count}} секунди",
+          "describeActivity": "Нов изход във фонов режим",
+          "nameRequired": "Дайте име на правилото",
+          "patternRequired": "Въведете текста за търсене",
+          "badRegex": "Това регулярното изражение не е валидно",
+          "secondsRequired": "Въведете 1 секунда или повече",
+          "fired": "{{rule}} на {{host}}",
+          "saveFailed": "Неуспешно запазване на правилата за наблюдение",
+          "active_one": "{{count}} правило за наблюдение включено",
+          "active_other": "{{count}} правила за наблюдение включени"
+        },
+        "output": {
+          "save": "Запази изхода",
+          "copy": "Копирай изхода",
+          "saveSelection": "Запази селекцията",
+          "empty": "Няма нищо за запазване",
+          "copied": "Изходът е копиран",
+          "copyFailed": "Неуспешно копиране на изхода"
+        },
+        "fix": {
+          "resetDisplay": "Нулиране на дисплея",
+          "clearScrollback": "Изчистване на историята на скрола",
+          "resetShell": "Нулиране на shell-а",
+          "resetShellTitle": "Нулиране на shell-а?",
+          "resetShellDescription": "Това изпълнява `stty sane` и `reset` в командния ред. Всичък текст на текущия ред ще бъде изпълнен заедно с тях."
+        },
+        "keys": {
+          "title": "Изпрати клавиш",
+          "custom": "Ctrl + буква",
+          "customTitle": "Изпрати Ctrl + буква",
+          "customDescription": "Въведете буквата, която да се изпрати с Ctrl"
+        },
+        "menu": {
+          "copy": "Копирай",
+          "paste": "Постави",
+          "selectAll": "Избери всичко",
+          "find": "Търси",
+          "clear": "Изчисти"
+        },
+        "openTerminalFirst": "Отворете SSH терминал, за да използвате неговите инструменти"
+      },
+      "operations": {
+        "check": {
+          "title": "Проверка на SSH влизането"
+        },
+        "history": {
+          "title": "Последни команди"
+        },
+        "open": {
+          "title": "Отваряне на терминална сесия",
+          "description": "Отваря истински терминал на хоста, който остава отворен между извикванията, за програми, които задават въпроси или продължават да работят. Връща sessionId. Потребителят може да отвори същата сесия в раздел, за да я наблюдава или да я поеме. За една команда, Изпълняване на команда е по-просто."
+        },
+        "send": {
+          "title": "Въвеждане в терминална сесия",
+          "description": "Въвежда текст в сесия от Отваряне на терминална сесия и връща това, което хостът е отпечатал след него. resourceKey е sessionId.",
+          "text": "Текст",
+          "enter": "Натискане на Enter след него",
+          "wait": "Изчакване за изход (секунди)"
+        },
+        "screen": {
+          "title": "Четене на терминална сесия",
+          "description": "Връща последния изход на сесия от Отваряне на терминална сесия като обикновен текст. resourceKey е sessionId."
+        },
+        "close": {
+          "title": "Затваряне на терминална сесия",
+          "description": "Завършва сесия от Отваряне на терминална сесия. resourceKey е sessionId."
+        },
+        "run": {
+          "title": "Изпълняване на команда",
+          "description": "Изпълнява shell команда на хоста чрез SSH и връща нейния изход и код за изход. Няма терминал, така че програмите, които задават въпроси, не получават отговор.",
+          "command": "Команда",
+          "timeout": "Спиране след (секунди)"
+        },
+        "login": {
+          "title": "SSH влизане"
+        },
+        "sessions": {
+          "title": "Отворени терминални сесии"
+        },
+        "session": {
+          "title": "Терминални сесии",
+          "state": "Състояние",
+          "started": "Стартирано"
+        }
+      },
+      "card": {
+        "title": "Отворени терминали",
+        "loading": "Зареждане...",
+        "empty": "Няма отворени терминални сесии",
+        "agent": "ИИ",
+        "connected": "Свързан",
+        "detached": "Отделен",
+        "tmux": "tmux {{name}}",
+        "refresh": "Опресняване"
+      }
     }
   }
 }

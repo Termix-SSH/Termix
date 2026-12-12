@@ -2006,6 +2006,932 @@
           "title": "Dalam talian"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Tambah",
+        "arrowDown": "Anak Panah Bawah",
+        "arrowLeft": "Anak Panah Kiri",
+        "arrowRight": "Anak Panah Kanan",
+        "arrowUp": "Anak Panah Atas",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Selesai",
+        "editQuickKeys": "Sunting kekunci pantas",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Tampal",
+        "quickKeyPlaceholder": "cth. sudo ",
+        "quickKeysDesc": "Ketuk × untuk membuang. Menyokong sehingga 8 aksara.",
+        "quickKeysTitle": "Kekunci Pantas",
+        "removeQuickKey": "Buang",
+        "resetDefaults": "Set semula ke lalai",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Sambung ke hos di sebalik Cloudflare Tunnel menggunakan penghantaran WebSocket asli tanpa membuka port 22 mentah ke internet awam.",
+        "enableCloudflareTunnel": "Dayakan Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Halakan trafik SSH melalui Cloudflare Zero Trust (WSS) menggunakan alamat utama hos berbanding soket TCP langsung.",
+        "cloudflareTunnelHostname": "Nama Hos Terowong",
+        "cloudflareTunnelHostnameDesc": "Domain awam yang dihalakan ke perkhidmatan asal SSH anda dalam Cloudflare Tunnel (biarkan kosong untuk menggunakan alamat utama hos).",
+        "cloudflareTunnelPort": "Port Terowong",
+        "cloudflareTunnelPortDesc": "Port HTTPS/WSS tepi di Cloudflare (lalai ialah 443).",
+        "cloudflareTunnelClientId": "ID Pelanggan Token Perkhidmatan",
+        "cloudflareTunnelClientIdDesc": "Pilihan CF-Access-Client-Id header. Diperlukan hanya jika dasar Cloudflare Access Zero Trust menguatkuasakan Token Perkhidmatan.",
+        "cloudflareTunnelClientSecret": "Rahsia Pelanggan Token Perkhidmatan",
+        "cloudflareTunnelClientSecretDesc": "Pilihan CF-Access-Client-Secret header untuk pengesahan Cloudflare Access.",
+        "clipboardHttpWarning": "Tidak dapat membaca papan klip. Sesetengah pelayar mengehadkan akses papan klip di luar HTTPS - cuba Ctrl+V sebagai gantinya, atau perkhidmatkan Termix melalui HTTPS.",
+        "connecting": "Menyambung...",
+        "connectionLost": "Sambungan terputus",
+        "requestAccess": "Minta akses",
+        "verifyAccess": "Pengesahan",
+        "recording": "Rakaman",
+        "editHost": "Sunting hos",
+        "connectionRejected": "Sambungan ditolak oleh pelayan. Sila semak pengesahan dan konfigurasi rangkaian anda.",
+        "connectionTimeout": "Had masa sambungan tercapai",
+        "hostKeyRejected": "Pengesahan kekunci hos SSH ditolak. Sambungan dibatalkan.",
+        "linkDialogCopy": "Salin",
+        "linkDialogOpen": "Buka",
+        "linkDialogTitle": "Buka Pautan",
+        "maxReconnectAttemptsReached": "Had cubaan sambungan semula maksimum tercapai",
+        "noHostSelected": "Tiada hos dipilih",
+        "passwordPromptFillTitle": "Isi kata laluan yang disimpan ke dalam permintaan ini?",
+        "suPasswordFillTitle": "Isi kata laluan yang disimpan untuk {{user}}?",
+        "reconnect": "Sambung semula",
+        "reconnected": "Berjaya menyambung semula",
+        "reconnecting": "Menyambung semula... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Sambungan terputus, menyambung semula...",
+        "searchCaseSensitive": "Padankan Kes",
+        "searchClose": "Tutup (Escape)",
+        "searchNext": "Padanan Seterusnya (Enter)",
+        "searchNoResults": "Tiada hasil",
+        "searchPlaceholder": "Cari",
+        "searchPrevious": "Padanan Sebelumnya (Shift+Enter)",
+        "searchRegex": "Gunakan Ungkapan Biasa",
+        "searchResultCount": "{{index}} daripada {{count}}",
+        "searchWholeWord": "Padankan Perkataan Penuh",
+        "sessionTakenOver": "Sesi ini dibuka di tetingkap atau tab lain.",
+        "tmuxAttached": "Klien yang disambungkan",
+        "tmuxAttachedCount_other": "{{count}} disambilk",
+        "tmuxCopyHint": "Laraskan pemilihan dan tekan Enter untuk menyalin ke papan klip",
+        "tmuxCreateNew": "Mula sesi baru",
+        "tmuxDetached": "Terputus dari sesi tmux",
+        "tmuxLastActivity": "Aktiviti terakhir",
+        "tmuxSessionAttached": "sesi tmux disambungkan: {{name}}",
+        "tmuxSessionCreated": "sesi tmux dicipta: {{name}}",
+        "tmuxSessionPickerDesc": "Sesi tmux sedia ada ditemui pada hos ini. Pilih satu untuk menyambung semula atau cipta sesi baru.",
+        "tmuxSessionPickerTitle": "Sesi tmux",
+        "tmuxTimeDays": "{{count}} hari lalu",
+        "tmuxTimeHours": "{{count}}j lalu",
+        "tmuxTimeJustNow": "baru sahaja",
+        "tmuxTimeMinutes": "{{count}}m lalu",
+        "tmuxUnavailable": "tmux tidak dipasang pada hos jauh, kembali ke shell standard",
+        "tmuxWindowCount_other": "{{count}} tetingkap",
+        "tmuxWindows": "Tetingkap",
+        "unknownError": "Ralat tidak diketahui berlaku",
+        "websocketAbnormalClose": "Sambungan ditutup secara tidak dijangka. Ini mungkin disebabkan oleh isu konfigurasi pelayan songsang atau SSL. Sila semak log pelayan.",
+        "websocketError": "Ralat sambungan WebSocket",
+        "clipboardReadFailed": "Gagal membaca dari papan klip. Pastikan kebenaran papan klip diberikan.",
+        "clipboardWriteFailed": "Gagal menyalin ke papan klip. Pastikan halaman ini dilayan melalui HTTPS atau localhost.",
+        "connected": "Bersambung",
+        "totpCodeLabel": "Kod Pengesahan",
+        "duplicateTab": "Salin tab",
+        "imageChooseFile": "Pilih fail imej",
+        "imageUploaded": "Imej dimuat naik: {{path}}",
+        "imageClipboardUnavailable": "Pelayar ini tidak boleh membaca imej dari papan klip",
+        "imageClipboardEmpty": "Tiada imej ditemui dalam papan klip",
+        "fileDropHint": "Lepaskan fail untuk memuat naiknya",
+        "fileDropFolder": "Folder tidak boleh dimuat naik. Lepaskan fail di dalamnya sebagai gantinya",
+        "fileTooLarge": "{{name}} lebih besar daripada 50 MB. Muat naik fail yang lebih besar dengan rz atau pengurus fail",
+        "localShell": "Shell terminal tempatan",
+        "localBackendUnreachable": "Backend tempatan tidak boleh dicapai",
+        "processExited": "Proses telah tamat ({{code}})",
+        "sharedAuthLoadFailed": "Tidak dapat memuatkan log masuk SSH kongsi",
+        "sessionExpiredLogin": "Sesi Termix anda telah tamat. Sila log masuk semula.",
+        "imageUploadFailed": "Muat naik imej gagal",
+        "imageUploadedNotPasted": "Imej berjaya dimuat naik, tetapi terminal tidak dibuka untuk menampalnya: {{path}}",
+        "fileUploaded": "Fail dimuat naik: {{path}}",
+        "fileUploadFailed": "Pemuatnaikan fail gagal",
+        "fileUploadedNotPasted": "Fail dimuat naik, tetapi terminal tidak dibuka untuk menampalnya: {{path}}",
+        "clipboardImageReadFailed": "Tidak dapat membaca papan klip",
+        "autocompleteHintComplete": "Tab atau Enter untuk lengkapkan",
+        "autocompleteHintNavigate": "↑↓ untuk navigasi",
+        "autocompleteHintClose": "Esc untuk tutup",
+        "cloudflareTunnelClientSecretPlaceholder": "Rahsia token perkhidmatan (pilihan)",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Rahsia token perkhidmatan baharu",
+        "secretSaved": "Disimpan",
+        "secretReplace": "Ganti",
+        "secretClear": "Kosongkan",
+        "secretCancel": "Batal",
+        "hideSecret": "Sembunyikan rahsia",
+        "showSecret": "Tunjukkan rahsia",
+        "sessionEndedKeepOpen": "Sesi tamat. Tekan Enter untuk menyambung semula.",
+        "askUsername": {
+          "title": "Log masuk sebagai",
+          "description": "{{host}} meminta nama pengguna setiap kali. Taipkan nama pengguna untuk log masuk.",
+          "connect": "Sambung",
+          "cancelled": "Tiada nama pengguna diberikan"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Lepaskan tmux",
+        "detachTmuxDescription": "Lepaskan daripada sesi tmux",
+        "image": "Imej",
+        "label": "Bar alat terminal",
+        "more": "Lagi",
+        "paste": "Tampal imej",
+        "settingsTitle": "Bar alat",
+        "upload": "Muat naik imej",
+        "uploadingImage": "Sedang memuat naik...",
+        "tools": "Alat"
+      },
+      "history": {
+        "noTerminalSelected": "Tiada terminal dipilih",
+        "noTerminalSelectedHint": "Buka tab terminal SSH untuk melihat sejarah perintahnya",
+        "searchPlaceholder": "Cari sejarah...",
+        "clearAll": "Kosongkan Semua",
+        "noHistoryEntries": "Tiada entri sejarah",
+        "trackingDisabled": "Penjejakan sejarah dinyahdayakan",
+        "trackingDisabledHint": "Hidupkan Sejarah Perintah pada tab Terminal SSH hos ini.",
+        "commandCount_other": "{{count}} perintah",
+        "deleteConfirm": "Buang perintah ini dari sejarah?",
+        "clearAllConfirm": "Padamkan keseluruhan sejarah arahan untuk hos ini?",
+        "clearFailed": "Tidak dapat memadam sejarah",
+        "deleteFailed": "Tidak dapat membuang arahan",
+        "settingsTitle": "Tetapan sejarah"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panel"
+      },
+      "touchInput": {
+        "enabled": "Dayakan Input Sentuh",
+        "enabledDesc": "Benarkan tatal sentuh satu jari dalam terminal",
+        "momentumEnabled": "Dayakan Momentum",
+        "momentumEnabledDesc": "Teruskan tatal sebentar selepas sapuan",
+        "advanced": "Lanjutan",
+        "resetDefaults": "Set semula ke lalai",
+        "dragThreshold": "Ambang seret",
+        "maxWheelDelta": "Delta roda maksimum",
+        "momentumSampleWindow": "Tetingkap sampel momentum",
+        "releaseGracePeriod": "Tempoh toleransi pelepasan",
+        "minimumVelocity": "Kelajuan minimum",
+        "maximumVelocity": "Kelajuan maksimum",
+        "maximumDuration": "Tempoh maksimum",
+        "maximumTravel": "Perjalanan maksimum",
+        "decayTime": "Masa reput",
+        "pixelsPerTick": "Piksel per detik",
+        "maximumFrameInterval": "Selang bingkai maksimum",
+        "maximumTicksPerFrame": "Detik maksimum per bingkai"
+      },
+      "imageStorage": {
+        "instanceId": "ID contoh sesi terminal",
+        "instanceIdDesc": "ID Instans bagi salah satu tab terminal yang disambungkan, digunakan untuk menguji keterlihatan.",
+        "selectedModeUnavailable": "Tidak tersedia",
+        "test": "Uji",
+        "testing": "Sedang menguji...",
+        "testFailed": "Gagal menguji storan imej",
+        "testConnected": "Sesi terminal telah disambungkan.",
+        "testNotConnected": "Tiada sesi terminal yang disambungkan dengan ID instans ini.",
+        "testSelectedMode": "Muat naik akan menggunakan: {{mode}}",
+        "testLocalVisible": "Direktori tempatan boleh dilihat dari hos yang disambungkan.",
+        "testLocalNotVisible": "Direktori tempatan TIDAK boleh dilihat dari hos yang disambungkan."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Input Sentuh",
+            "images": "Storan Imej",
+            "sessions": "Sesi",
+            "x11": "Pengehalaan X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Ketahanan Sesi Terminal",
+            "description": "Lama terminal yang terputus dikekalkan hidup pada pelayan sebelum ditutup. Min 1, maks 1440 minit. Untuk sesi yang perlu bertahan lebih lama, aktifkan Auto-Tmux pada hos."
+          },
+          "commandHistoryEnabled": {
+            "label": "Sejarah Perintah",
+            "description": "Benarkan rakaman sejarah perintah. Apabila dilumpuhkan, sejarah tidak disimpan tanpa mengira tetapan per-hos."
+          },
+          "imageStorageMode": {
+            "label": "Mod Stor",
+            "description": "Di mana imej terminal yang dilekatkan dan dimuat naik ditulis. Auto memilih berdasarkan sambungan, Tempatan dan Jauh (SFTP) adalah tetap.",
+            "auto": "Auto",
+            "local": "Tempatan",
+            "remoteSftp": "Jauh (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Direktori tempatan",
+            "description": "Laluan mutlak pada backend Termix di mana mod tempatan menulis imej. Tidak pernah ditunjukkan selepas disimpan. Kosong menggunakan TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Laluan hos",
+            "description": "Pandangan sisi hos bagi direktori tempatan yang diterima oleh ejen terminal."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Lama imej yang dimuat naik dikekalkan, dalam milisaat. Kosong menggunakan TERMIX_IMAGE_TTL_MS atau satu jam."
+          },
+          "imageMaxCount": {
+            "label": "Bilangan imej maksimum",
+            "description": "Bilangan imej paling banyak yang dikekalkan serentak. Kosong menggunakan TERMIX_MAX_IMAGE_COUNT atau 100."
+          },
+          "imageMaxBytes": {
+            "label": "Bait storan maksimum",
+            "description": "Bilangan bait imej paling banyak yang dikekalkan serentak. Kosong menggunakan TERMIX_MAX_IMAGE_STORAGE_BYTES atau 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Kekalkan sesi selepas terputus",
+            "description": "Kekalkan terminal yang terputus hidup pada pelayan untuk tempoh di atas, supaya membuka semula tabnya sambung dari tempat ia berhenti."
+          },
+          "x11Display": {
+            "label": "Pelayan X untuk pengehalaan X11",
+            "description": "Di mana tetingkap dari hos dengan pengehalaan X11 muncul, seperti localhost:0. Ia mesti boleh dicapai dari pelayan Termix, jadi ini kebanyakannya untuk aplikasi desktop dengan VcXsrv, XQuartz atau Xwayland pada komputer ini. Kosongkan untuk mematikan pengehalaan X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Paparkan bar alat",
+            "description": "Bar di sepanjang tepi terminal dengan alat hos ini dan statistik langsung."
+          },
+          "enableTerminalPanels": {
+            "label": "Paparkan bar panel",
+            "description": "Bar di sebelah terminal yang membuka panel fail, kontena dan metrik."
+          },
+          "terminalPanelSide": {
+            "label": "Sisi",
+            "description": "Di mana panel dibuka pertama kali. Anda masih boleh memindahkannya dari panel.",
+            "right": "Kanan",
+            "left": "Kiri",
+            "bottom": "Bawah"
+          },
+          "terminalPanelButtons": {
+            "label": "Panel",
+            "description": "Hidupkan atau matikan panel dan tukar susunannya.",
+            "reset": "Set semula",
+            "moveUp": "Gerak ke atas",
+            "moveDown": "Gerak ke bawah"
+          },
+          "terminalToolbarPosition": {
+            "label": "Kedudukan",
+            "description": "Tepi terminal di mana bar alat diletakkan.",
+            "bottom": "Bawah",
+            "top": "Atas"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Statistik langsung",
+            "description": "Paparkan statistik hos langsung di sebelah kanan bar alat."
+          },
+          "enableCommandHistory": {
+            "label": "Sejarah Perintah",
+            "description": "Rakam perintah yang dijalankan dalam terminal ini untuk sejarah dan auto-lengkap"
+          },
+          "connectFrom": {
+            "label": "Sambung dari (aplikasi mudah alih)",
+            "description": "Di mana aplikasi mudah alih membuka SSH untuk hos ini: telefon, pelayan ini, atau telefon apabila ia dapat mencapai hos.",
+            "auto": "Automatik",
+            "device": "Telefon",
+            "server": "Pelayan ini"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Terowong Cloudflare",
+            "description": "Arahkan lalu lintas SSH melalui Cloudflare Zero Trust menggunakan WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Nama Hos Terowong",
+            "description": "Nama hos awam Terowong Cloudflare"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Port Terowong",
+            "description": "Port HTTPS/WSS tepi Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "ID Pelanggan Token Perkhidmatan Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Rahsia Pelanggan Token Perkhidmatan Akses Cloudflare"
+          },
+          "enableTerminal": {
+            "label": "Aktifkan Terminal",
+            "description": "Tawarkan terminal SSH untuk hos ini."
+          },
+          "theme": {
+            "label": "Tema"
+          },
+          "cursorBlink": {
+            "label": "Kursor berkelip"
+          },
+          "cursorStyle": {
+            "label": "Gaya kursor"
+          },
+          "fontSize": {
+            "label": "Saiz fon"
+          },
+          "fontFamily": {
+            "label": "Fon"
+          },
+          "scrollback": {
+            "label": "Skrol balik"
+          },
+          "letterSpacing": {
+            "label": "Jarak huruf"
+          },
+          "padding": {
+            "label": "Pad"
+          },
+          "lineHeight": {
+            "label": "Ketinggian baris"
+          },
+          "bellStyle": {
+            "label": "Loceng"
+          },
+          "minimumContrastRatio": {
+            "label": "Nisbah kontras minimum"
+          },
+          "backgroundImage": {
+            "label": "Imej latar belakang"
+          },
+          "backgroundImageOpacity": {
+            "label": "Ketelusan imej latar belakang"
+          },
+          "customThemeColors": {
+            "label": "Warna tema tersuai"
+          },
+          "rightClickSelectsWord": {
+            "label": "Klik kanan memilih perkataan"
+          },
+          "wheelZoom": {
+            "label": "Zum dengan Ctrl atau Cmd dan tatal"
+          },
+          "macOptionIsMeta": {
+            "label": "Option ialah Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Kunci tatal pantas"
+          },
+          "fastScrollSensitivity": {
+            "label": "Kelajuan tatal pantas"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Auto mosh"
+          },
+          "moshCommand": {
+            "label": "Arahan Mosh"
+          },
+          "autoTmux": {
+            "label": "Auto tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Tanya apabila satu sesi tmux wujud"
+          },
+          "useSSHTitle": {
+            "label": "Gunakan tajuk SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "Penyorotan sintaks"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Kategori penyorotan sintaks"
+          },
+          "linkClickBehavior": {
+            "label": "Klik pautan"
+          },
+          "localEcho": {
+            "label": "Gema tempatan"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Tawar untuk mengisi permintaan kata laluan"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Isi permintaan sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Isi permintaan su"
+          },
+          "autoReconnect": {
+            "label": "Sambung semula secara automatik"
+          },
+          "terminalToolbarLabels": {
+            "label": "Label butang",
+            "description": "Terminal yang sempit akan bertukar kepada ikon secara automatik.",
+            "labeled": "Ikon dan label",
+            "icons": "Ikon sahaja"
+          },
+          "terminalToolbarButtons": {
+            "label": "Butang",
+            "description": "Hidupkan atau matikan butang dan tukar susunannya.",
+            "reset": "Set semula",
+            "moveUp": "Gerakkan ke atas",
+            "moveDown": "Gerakkan ke bawah",
+            "tmuxHint": "Hanya dipaparkan semasa tmux disambungkan"
+          },
+          "keepOpenOnExit": {
+            "label": "Kekalkan tab terbuka semasa keluar"
+          },
+          "forwardX11": {
+            "label": "Pengehalaan X11",
+            "description": "Paparkan tetingkap program grafik yang anda mulakan dalam terminal, seperti xclock atau alat tetapan. Memerlukan pelayan X ditetapkan dalam Tetapan, Terminal SSH, dan X11Forwarding yes pada hos."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Auto-lengkap Arahan",
+            "description": "Tekan Tab semasa menaip nama arahan untuk memilih daripada arahan yang pernah anda jalankan sebelum ini. Nama fail dan hujah masih lengkap dalam shell."
+          },
+          "customThemes": {
+            "label": "Tema yang disimpan"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Sentiasa papar butang makro",
+            "description": "Kekalkan butang laksanakan dan padam di bawah setiap makro kelihatan. Matikan untuk memaparkannya hanya semasa kursor di atas."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Sentiasa papar butang sejarah",
+            "description": "Kekalkan butang salin dan padam di bawah setiap arahan kelihatan. Matikan untuk memaparkannya hanya semasa kursor di atas."
+          },
+          "displayTitle": "Paparan",
+          "zmodem": {
+            "label": "Pemindahan fail rz dan sz",
+            "description": "Muat naik dan muat turun fail dengan rz dan sz (lrzsz) terus di terminal."
+          },
+          "rightClickAction": {
+            "label": "Klik kanan dalam terminal",
+            "description": "Tahan Shift untuk mendapatkan menu terminal sebagai gantinya, atau salin dan tampal jika menu adalah pilihan anda di sini",
+            "copyPaste": "Salin atau tampal",
+            "menu": "Menu terminal",
+            "native": "Menu pelayar"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V menampal",
+            "description": "Matikan untuk menghantar Ctrl+V ke shell. Ctrl+Shift+V masih menampal"
+          },
+          "copyOnSelect": {
+            "label": "Salin teks yang dipilih secara automatik",
+            "description": "Menyalin teks sebaik sahaja anda memilihnya dalam terminal"
+          },
+          "gpuRendering": {
+            "label": "Pemaparan GPU",
+            "description": "Lukis terminal dengan WebGL, yang dapat mengikut output yang berat. Matikan jika teks kelihatan salah."
+          },
+          "inlineImages": {
+            "label": "Imej sebaris",
+            "description": "Paparkan gambar yang dicetak oleh program dengan sixel atau format imej iTerm, seperti pratonton chafa atau yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Terminal Tempatan"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Gunakan sesi terminal langsung",
+          "description": "Membolehkan ciri lain, seperti perkongsian dan rakaman sesi, mengakses sesi terminal langsung anda."
+        },
+        "history": {
+          "title": "Baca sejarah arahan",
+          "description": "Membolehkan ciri lain, seperti pembantu AI, membaca sejarah arahan anda."
+        },
+        "monitor": {
+          "title": "Pantau sesi semua orang",
+          "description": "Membolehkan ciri lain, seperti Rakaman Sesi, menyenaraikan, memantau dan menamatkan sesi terminal langsung setiap pengguna."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminal",
+        "addHost": "Tambah Host",
+        "applyGlobalThemeTooltip": "Gunakan tema ini",
+        "backgroundImageDesc": "URL pilihan untuk imej latar belakang terminal",
+        "backgroundImageLabel": "URL Imej Latar Belakang",
+        "backgroundImageOpacityLabel": "Ketelusan Imej Latar Belakang",
+        "backspaceMode": "Mod Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Mod Backspace",
+        "backspaceModeNormal": "Normal (DEL)",
+        "behaviorAndAdvanced": "Tingkah Laku & Lanjutan",
+        "bellStyle": "Gaya Loceng",
+        "bellStyleBoth": "Kedua-duanya",
+        "bellStyleLabel": "Gaya Loceng",
+        "bellStyleNone": "Tiada",
+        "bellStyleSound": "Bunyi",
+        "bellStyleVisual": "Visual",
+        "colorTheme": "Tema Warna",
+        "cursorBlink": "Kelip Kursor",
+        "cursorBlinking": "Kelip Kursor",
+        "cursorBlinkingDesc": "Dayakan animasi kelip untuk kursor terminal",
+        "cursorStyle": "Gaya Kursor",
+        "cursorStyleBar": "Bar",
+        "cursorStyleBlock": "Blok",
+        "cursorStyleLabel": "Gaya Kursor",
+        "cursorStyleUnderline": "Garis Bawah",
+        "customThemeAnsiColors": "Warna ANSI",
+        "customThemeBackground": "Latar Belakang",
+        "customThemeBlack": "Hitam",
+        "customThemeBlue": "Biru",
+        "customThemeBrightBlack": "Hitam Terang",
+        "customThemeBrightBlue": "Biru Terang",
+        "customThemeBrightCyan": "Sian Terang",
+        "customThemeBrightGreen": "Hijau Terang",
+        "customThemeBrightMagenta": "Magenta Terang",
+        "customThemeBrightRed": "Merah Terang",
+        "customThemeBrightWhite": "Putih Terang",
+        "customThemeBrightYellow": "Kuning Terang",
+        "customThemeColors": "Warna Tersuai",
+        "customThemeCursor": "Kursor",
+        "customThemeCursorAccent": "Aksen Kursor",
+        "customThemeCyan": "Sian",
+        "customThemeForeground": "Latar Depan",
+        "customThemeGreen": "Hijau",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Merah",
+        "customThemeResetTooltip": "Set semula ke lalai",
+        "customThemeSelection": "Pilihan",
+        "customThemeWhite": "Putih",
+        "customThemeYellow": "Kuning",
+        "deleteGlobalThemeTooltip": "Padam tema ini",
+        "docsLink": "Lihat dokumen",
+        "enableAutoMosh": "Dayakan Auto-Mosh",
+        "enableAutoMoshDesc": "Utamakan Mosh berbanding SSH jika tersedia",
+        "enableAutoTmux": "Dayakan Auto-Tmux",
+        "autoTmuxAskWhenOne": "Tanya apabila satu sesi wujud",
+        "autoTmuxAskWhenOneDesc": "Papar pemilih sesi walaupun dengan satu sesi tmux, supaya tab baru boleh memulakan sesi sendiri daripada menyertainya",
+        "enableAutoTmuxDesc": "Kekalkan shell dan sebarang proses yang berjalan di dalamnya tetap aktif semasa terputus sambungan atau mulakan semula pelayar dengan menjalankannya di dalam tmux (tmux mesti dipasang pada hos)",
+        "fastScrollModifier": "Pembetul Skrol Pantas",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Pembetul Skrol Pantas",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Kepekaan Skrol Pantas",
+        "fastScrollSensitivityLabel": "Kepekaan Skrol Pantas",
+        "fontFamily": "Keluarga Fon",
+        "fontFamilyCustomHint": "Pilih fon yang disertakan, atau pilih Tersuai dan taip nama tepat fon yang sudah dipasang pada sistem anda (cth. MesloLGS NF, Noto Sans Mono). Termix tidak boleh memasang fon untuk anda, pasang ia pada OS anda terlebih dahulu.",
+        "fontFamilyCustomOption": "Tersuai...",
+        "fontFamilyCustomPlaceholder": "Nama fon tepat, cth. MesloLGS NF",
+        "fontFamilyLabel": "Keluarga Fon",
+        "fontSize": "Saiz Fon",
+        "fontSizeLabel": "Saiz Fon",
+        "hostNotFound": "Hos tidak dijumpai",
+        "letterSpacing": "Jarak Huruf",
+        "letterSpacingPx": "Jarak Huruf (px)",
+        "paddingPx": "Pad (px)",
+        "lineHeight": "Ketinggian Baris",
+        "lineHeightLabel": "Ketinggian Baris",
+        "linkClickBehaviorConfirm": "Paparkan tetingkap timbul untuk buka atau salin",
+        "linkClickBehaviorDesc": "Mengawal apa yang berlaku apabila anda mengklik pautan di terminal. Klik Ctrl (Klik Cmd pada Mac) sentiasa membukanya serta-merta. Gunakan 'Lalai' untuk mengikuti tetapan peringkat aplikasi.",
+        "linkClickBehaviorDirect": "Buka terus",
+        "linkClickBehaviorModifier": "Buka dengan klik Ctrl (Klik Cmd pada Mac)",
+        "linkClickBehaviorLabel": "Tingkah Laku Klik Pautan",
+        "loadingHost": "Memuatkan hos...",
+        "localEchoAuto": "Automatik",
+        "localEchoDesc": "Ramalkan kekunci cetakan yang selamat secara tempatan pada sambungan yang perlahan. Arahan kata laluan dan input kawalan tidak pernah dipaparkan semula.",
+        "localEchoLabel": "Gema Tempatan",
+        "localEchoOff": "Mati",
+        "localEchoOn": "Sentiasa hidup",
+        "macOptionIsMetaLabel": "Kekunci Option Hantar Meta",
+        "macOptionIsMetaShortDesc": "Matikan untuk menaip aksara khas (seperti @ atau |) dengan kekunci Option/Alt pada macOS daripada menghantar Meta",
+        "moshCommand": "Arahan MOSH",
+        "moshCommandLabel": "Arahan MOSH",
+        "noSavedThemes": "Tiada tema disimpan lagi",
+        "none": "Tiada",
+        "passwordPromptAutoFillDesc": "Tawarkan untuk mengisi kata laluan yang disimpan apabila terminal memintanya. Matikan untuk tidak pernah mengisi sebarang kata laluan secara automatik pada hos ini.",
+        "passwordPromptAutoFillLabel": "Tawarkan Isi Automatik Kata Laluan",
+        "autoReconnectLabel": "Sambung Semula Automatik",
+        "autoReconnectDesc": "Sambung semula secara automatik apabila sambungan SSH terputus, seperti selepas gangguan rangkaian atau mod tidur. Kekalkan sejarah tatal.",
+        "rightClickSelectsWord": "Klik Kanan Pilih Perkataan",
+        "rightClickSelectsWordLabel": "Klik Kanan Pilih Perkataan",
+        "rightClickSelectsWordShortDesc": "Pilih perkataan di bawah kursor apabila klik kanan",
+        "wheelZoomLabel": "Zum Dengan Ctrl/Cmd + Tatal",
+        "wheelZoomShortDesc": "Ubah saiz fon dengan menatal sambil menahan Ctrl atau Cmd",
+        "saveAsGlobalTheme": "Simpan sebagai Tema Global",
+        "saveGlobalThemeError": "Gagal menyimpan tema",
+        "saveGlobalThemeNamePrompt": "Masukkan nama untuk tema ini",
+        "saveGlobalThemeSuccess": "Tema disimpan",
+        "savedThemesLabel": "Tema Disimpan",
+        "scrollbackBufferLabel": "Penimbal Tatal Balik",
+        "scrollbackMaxLines": "Bilangan maksimum baris yang disimpan dalam sejarah",
+        "sudoPasswordAutoFill": "Isi Automatik Kata Laluan Sudo",
+        "sudoPasswordAutoFillDesc": "Simpan kata laluan sudo supaya metrik hos, arahan terminal, dan lain-lain boleh menjalankan arahan berkeistimewaan secara automatik.",
+        "sudoPasswordAutoFillLabel": "Isi Automatik Kata Laluan Sudo",
+        "suPasswordAutoFillLabel": "Isi Automatik Kata Laluan Su",
+        "suPasswordAutoFillDesc": "Pada permintaan su, tawarkan kata laluan yang disimpan pada hos lain dengan alamat yang sama dan pengguna yang su tukar kepadanya",
+        "syntaxCategoryIpAddresses": "Alamat IP",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Tahap Log",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Nombor Berlabel",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Laluan Fail",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Cap Masa",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Warnakan output terminal (ralat, laluan, IP, cap masa)",
+        "syntaxHighlightingLabel": "Penyorotan Sintaks",
+        "terminalAppearance": "Penampilan Terminal",
+        "theme": "Tema",
+        "themePreview": "Pratonton Tema",
+        "useSSHTitleDesc": "Kemas kini tajuk tab daripada tajuk tingkap shell daripada nama hos",
+        "useSSHTitleLabel": "Gunakan Tajuk Tingkap SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "Berjaya"
+        },
+        "guac": {
+          "permissionLevel": "Tahap Kebenaran"
+        },
+        "deleteGlobalThemeConfirm": "Padam tema {{name}}?",
+        "keepOpenOnExitLabel": "Kekalkan tab terbuka semasa keluar",
+        "keepOpenOnExitDesc": "Apabila shell keluar atau sambungan ditutup, kekalkan tab dan keluarannya. Tekan Enter untuk menyambung semula."
+      },
+      "nav": {
+        "history": "Sejarah",
+        "localTerminal": "Terminal Tempatan",
+        "terminal": "Terminal",
+        "macros": "Makro"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Buka Terminal Tempatan Baharu",
+        "copy": "Salin pemilihan",
+        "paste": "Tampal",
+        "clearConsole": "Kosongkan konsol",
+        "sendControlCode": "Hantar isyarat Ctrl+huruf",
+        "sendText": "Hantar teks",
+        "controlCodeLabel": "Huruf",
+        "textLabel": "Teks untuk dihantar",
+        "appendEnterLabel": "Tekan Enter selepas menghantar",
+        "clipboardPermissionNote": "Mungkin meminta kebenaran papan klip pada penggunaan pertama dalam sesetengah pelayar.",
+        "textRequired": "Masukkan teks untuk dihantar",
+        "controlCodeRequired": "Masukkan satu huruf untuk kod kawalan",
+        "builtIn": {
+          "copyCtrlC": "Salin pemilihan (Ctrl+C, hanya apabila teks dipilih)",
+          "copyCtrlShiftC": "Salin pemilihan (Ctrl+Shift+C)",
+          "copyCmdC": "Salin pemilihan (Cmd+C)",
+          "pasteCtrlShiftV": "Tampal dari papan klip (Ctrl+Shift+V)",
+          "ctrlW": "Hantar Ctrl+W ke shell (dihalang daripada menutup tab pelayar)",
+          "ctrlT": "Hantar Ctrl+T ke shell (dihalang daripada membuka tab pelayar)",
+          "ctrlN": "Hantar Ctrl+N ke shell (dihalang daripada membuka tetingkap pelayar)",
+          "ctrlQ": "Hantar Ctrl+Q ke shell (dihalang daripada keluar pelayar)"
+        },
+        "toggleBroadcast": "Hidupkan atau matikan siaran"
+      },
+      "macros": {
+        "title": "Makro",
+        "description": "Jalankan siri arahan yang disimpan dalam terminal, dan bertindak balas kepada apa yang dihantar balik oleh pelayan.",
+        "target": "Sasaran",
+        "noTerminal": "Tiada terminal dibuka",
+        "empty": "Tiada makro lagi",
+        "emptyHint": "Cipta makro untuk mengautomasikan aliran terminal, seperti log masuk, memulakan semula perkhidmatan, atau menjawab permintaan.",
+        "create": "Makro baru",
+        "noMatches": "Tiada makro sepadan.",
+        "stepCount_other": "{{count}} langkah",
+        "back": "Kembali ke makro",
+        "name": "Nama",
+        "namePlaceholder": "Mulakan semula pelayan web",
+        "nameRequired": "Berikan nama kepada makro sebelum menyimpan",
+        "descriptionLabel": "Penerangan",
+        "descriptionPlaceholder": "Apa yang dilakukan oleh makro ini (pilihan)",
+        "save": "Simpan",
+        "saved": "Makro disimpan",
+        "saveFailed": "Tidak dapat menyimpan makro",
+        "delete": "Padam",
+        "deleteTitle": "Padam makro ini?",
+        "deleteBody": "\"{{name}}\" akan dipadamkan secara kekal. Ini tidak boleh dibatalkan.",
+        "deleted": "Makro dipadam",
+        "cancel": "Batal",
+        "run": "Jalankan",
+        "stop": "Henti",
+        "running": "Sedang berjalan...",
+        "completed": "Makro selesai",
+        "failed": "Makro gagal",
+        "timedOut": "Had masa tamat semasa menunggu {{pattern}}",
+        "needTerminal": "Buka dan sambungkan terminal terlebih dahulu",
+        "noSteps": "Makro ini belum mempunyai langkah. Tambah satu di bawah.",
+        "addStep": "Tambah langkah",
+        "removeStep": "Buang langkah",
+        "confirmRunTitle": "Jalankan makro ini?",
+        "confirmRunBody": "\"{{name}}\" akan menghantar arahan ke {{host}}.",
+        "confirmRunAction": "Jalankan makro",
+        "stepTypes": {
+          "send": {
+            "label": "Hantar arahan",
+            "help": "Mengetik teks ke dalam terminal, sama seperti jika anda menaipnya sendiri."
+          },
+          "wait": {
+            "label": "Tunggu output",
+            "help": "Berhenti sebentar sehingga pelayan mencetak teks yang anda nyatakan, seperti permintaan kata laluan."
+          },
+          "delay": {
+            "label": "Jeda",
+            "help": "Menunggu tempoh masa yang tetap sebelum langkah seterusnya."
+          },
+          "if": {
+            "label": "Jika output mengandungi",
+            "help": "Memeriksa semua yang telah dicetak oleh pelayan setakat ini, kemudian menjalankan salah satu daripada dua cabang."
+          },
+          "repeat": {
+            "label": "Ulang",
+            "help": "Menjalankan langkah di dalamnya sejumlah kali yang ditetapkan."
+          }
+        },
+        "send": {
+          "text": "Arahan atau teks",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Tekan Enter selepas menghantar"
+        },
+        "wait": {
+          "pattern": "Tunggu sehingga output mengandungi",
+          "patternPlaceholder": "password:",
+          "timeout": "Berhenti selepas",
+          "onTimeout": "Jika ia tidak pernah muncul",
+          "stop": "Hentikan makro",
+          "continue": "Teruskan juga"
+        },
+        "delay": {
+          "duration": "Tunggu selama"
+        },
+        "ifStep": {
+          "pattern": "Jika output mengandungi",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Kemudian lakukan ini",
+          "else": "Jika tidak, lakukan ini"
+        },
+        "repeat": {
+          "count": "Bilangan kali",
+          "times": "kali"
+        },
+        "match": {
+          "useRegex": "Padankan dengan ungkapan biasa",
+          "invalidRegex": "Bukan ungkapan biasa yang sah, ia akan dipadankan sebagai teks biasa"
+        },
+        "seconds": "saat",
+        "search": "Cari makro",
+        "settingsTitle": "Tetapan makro"
+      },
+      "errors": {
+        "remoteServerRequired": "Pelayan jauh diperlukan. Sambungkan pelayan jauh dalam Tetapan untuk menggunakan jenis sambungan ini."
+      },
+      "plugin": {
+        "name": "Terminal SSH",
+        "description": "Sesi terminal SSH dengan tab, skrin bahagi, sejarah, makro dan terminal tempatan dalam aplikasi desktop."
+      },
+      "zmodem": {
+        "waiting": "Hos sedang menunggu fail (rz).",
+        "choose": "Pilih fail",
+        "sending": "Memuat naik {{name}}",
+        "receiving": "Memuat turun {{name}}",
+        "cancel": "Batalkan pemindahan"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Siarkan input",
+          "stop": "Hentikan siaran",
+          "stopShort": "Hentikan",
+          "on": "Siaran hidup",
+          "paused": "Siaran dijeda",
+          "pausedForPassword": "Dijeda pada permintaan kata laluan",
+          "pause": "Jeda",
+          "resume": "Sambung semula",
+          "members_other": "{{count}} terminal",
+          "allOpen": "Semua dibuka",
+          "thisSplit": "Pembahagian ini",
+          "sameFolder": "Folder yang sama",
+          "offline": "Luar talian",
+          "offlineCount_other": "{{count}} luar talian",
+          "openMore": "Buka terminal lain untuk disiarkan kepadanya",
+          "compose": "Tulis",
+          "composeHint": "Tulis arahan. Ctrl+Enter menghantarnya ke kumpulan",
+          "send": "Hantar",
+          "pressEnter": "Tekan Enter",
+          "skipped_other": "Langkau {{count}} terminal yang luar talian atau meminta kata laluan"
+        },
+        "fill": {
+          "label": "Isi kata laluan",
+          "done_other": "Mengisi kata laluan dalam {{count}} terminal",
+          "noPassword_other": "Tiada kata laluan disimpan untuk {{count}} terminal",
+          "notAsking_other": "{{count}} terminal tidak meminta kata laluan"
+        },
+        "find": {
+          "all": "Cari dalam semua terminal",
+          "badRegex": "Regex ini tidak sah",
+          "capped": "Menunjukkan {{count}} hasil pertama"
+        },
+        "watch": {
+          "title": "Pantau output",
+          "note": "Peraturan berjalan semasa Termix dibuka. Amaran menamakan peraturan dan hos, bukan output.",
+          "name": "Nama peraturan",
+          "when": "Amaran apabila",
+          "kindMatch": "Output sepadan",
+          "kindQuiet": "Output menjadi senyap",
+          "kindActivity": "Output baru di latar belakang",
+          "pattern": "Teks untuk dicari",
+          "seconds": "Saat senyap",
+          "add": "Tambah peraturan",
+          "delete": "Padam peraturan",
+          "describeMatch": "Sepadan dengan {{pattern}}",
+          "describeQuiet_other": "Senyap selama {{count}} saat",
+          "describeActivity": "Output baru di latar belakang",
+          "nameRequired": "Berikan nama kepada peraturan",
+          "patternRequired": "Masukkan teks untuk dicari",
+          "badRegex": "Regex ini tidak sah",
+          "secondsRequired": "Masukkan 1 saat atau lebih",
+          "fired": "{{rule}} pada {{host}}",
+          "saveFailed": "Tidak dapat menyimpan peraturan pantau",
+          "active_other": "{{count}} peraturan pantau hidup"
+        },
+        "output": {
+          "save": "Simpan output",
+          "copy": "Salin output",
+          "saveSelection": "Simpan pilihan",
+          "empty": "Tiada apa-apa untuk disimpan",
+          "copied": "Output disalin",
+          "copyFailed": "Gagal menyalin output"
+        },
+        "fix": {
+          "resetDisplay": "Set semula paparan",
+          "clearScrollback": "Kosongkan skrol balik",
+          "resetShell": "Set semula shell",
+          "resetShellTitle": "Set semula shell?",
+          "resetShellDescription": "Ini akan menaip stty sane dan reset di prompt. Sebarang teks pada baris akan dijalankan bersamanya."
+        },
+        "keys": {
+          "title": "Hantar kekunci",
+          "custom": "Ctrl + huruf",
+          "customTitle": "Hantar Ctrl + huruf",
+          "customDescription": "Taip huruf untuk dihantar bersama Ctrl"
+        },
+        "menu": {
+          "copy": "Salin",
+          "paste": "Tampal",
+          "selectAll": "Pilih semua",
+          "find": "Cari",
+          "clear": "Kosongkan"
+        },
+        "openTerminalFirst": "Buka terminal SSH untuk menggunakan alatnya"
+      },
+      "operations": {
+        "check": {
+          "title": "Semak log masuk SSH"
+        },
+        "history": {
+          "title": "Arahan terkini"
+        },
+        "open": {
+          "title": "Buka sesi terminal",
+          "description": "Membuka terminal sebenar pada hos yang kekal terbuka antara panggilan, untuk program yang meminta soalan atau terus berjalan. Mengembalikan sessionId. Pengguna boleh membuka sesi yang sama dalam tab untuk menonton atau mengambil alih. Untuk satu arahan, Jalankan arahan lebih mudah."
+        },
+        "send": {
+          "title": "Taip ke dalam sesi terminal",
+          "description": "Menaip teks ke dalam sesi dari Buka sesi terminal dan mengembalikan apa yang dicetak oleh hos selepasnya. resourceKey ialah sessionId.",
+          "text": "Teks",
+          "enter": "Tekan Enter selepasnya",
+          "wait": "Tunggu output (saat)"
+        },
+        "screen": {
+          "title": "Baca sesi terminal",
+          "description": "Mengembalikan output terkini dari sesi Buka sesi terminal, sebagai teks biasa. resourceKey ialah sessionId."
+        },
+        "close": {
+          "title": "Tutup sesi terminal",
+          "description": "Mengakhiri sesi dari Buka sesi terminal. resourceKey ialah sessionId."
+        },
+        "run": {
+          "title": "Jalankan arahan",
+          "description": "Menjalankan arahan shell pada hos melalui SSH dan mengembalikan output dan kod keluarannya. Tiada terminal, jadi program yang meminta soalan tidak mendapat jawapan.",
+          "command": "Arahan",
+          "timeout": "Berhenti selepas (saat)"
+        },
+        "login": {
+          "title": "Log masuk SSH"
+        },
+        "sessions": {
+          "title": "Sesi terminal terbuka"
+        },
+        "session": {
+          "title": "Sesi terminal",
+          "state": "Status",
+          "started": "Dimulakan"
+        }
+      },
+      "card": {
+        "title": "Terminal terbuka",
+        "loading": "Memuatkan...",
+        "empty": "Tiada sesi terminal terbuka",
+        "agent": "AI",
+        "connected": "Disambungkan",
+        "detached": "Dipisahkan",
+        "tmux": "tmux {{name}}",
+        "refresh": "Muat semula"
+      }
     }
   }
 }

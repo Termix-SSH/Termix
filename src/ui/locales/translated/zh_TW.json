@@ -2006,6 +2006,932 @@
           "title": "線上"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "新增",
+        "arrowDown": "向下箭頭",
+        "arrowLeft": "向左箭頭",
+        "arrowRight": "向右箭頭",
+        "arrowUp": "向上箭頭",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "完成",
+        "editQuickKeys": "編輯快速鍵",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "貼上",
+        "quickKeyPlaceholder": "例如：sudo ",
+        "quickKeysDesc": "點擊 × 即可移除。最多支援 8 個字元。",
+        "quickKeysTitle": "快速鍵",
+        "removeQuickKey": "移除",
+        "resetDefaults": "重設為預設值",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "使用原生 WebSocket 傳輸連接位於 Cloudflare Tunnel 後方的主機，無需將原始 22 埠對公網開放。",
+        "enableCloudflareTunnel": "啟用 Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "使用主機的主要位址，透過 Cloudflare Zero Trust (WSS) 路由 SSH 流量，而非直接使用 TCP 連線。",
+        "cloudflareTunnelHostname": "Tunnel 主機名稱",
+        "cloudflareTunnelHostnameDesc": "路由至 Cloudflare Tunnel 中 SSH 來源服務的公開網域（留空則使用主機的主要位址）。",
+        "cloudflareTunnelPort": "隧道連接埠",
+        "cloudflareTunnelPortDesc": "Cloudflare 上的 Edge HTTPS/WSS 連接埠（預設為 443）。",
+        "cloudflareTunnelClientId": "服務權杖用戶端 ID",
+        "cloudflareTunnelClientIdDesc": "可選的 CF-Access-Client-Id 標頭。僅在 Cloudflare Access Zero Trust 政策強制使用服務權杖時才需要。",
+        "cloudflareTunnelClientSecret": "服務權杖用戶端金鑰",
+        "cloudflareTunnelClientSecretDesc": "用於 Cloudflare Access 驗證的選填 CF-Access-Client-Secret 標頭。",
+        "clipboardHttpWarning": "無法讀取剪貼簿。部分瀏覽器限制在非 HTTPS 環境下存取剪貼簿，請嘗試改用 Ctrl+V，或透過 HTTPS 提供 Termix 服務。",
+        "connecting": "連線中...",
+        "connectionLost": "連線中斷",
+        "requestAccess": "請求存取權限",
+        "verifyAccess": "驗證",
+        "recording": "正在錄製",
+        "editHost": "編輯主機",
+        "connectionRejected": "連線遭伺服器拒絕。請檢查您的驗證資訊與網路設定。",
+        "connectionTimeout": "連線逾時",
+        "hostKeyRejected": "SSH 主機金鑰驗證失敗。連線已取消。",
+        "linkDialogCopy": "複製",
+        "linkDialogOpen": "開啟",
+        "linkDialogTitle": "開啟連結",
+        "maxReconnectAttemptsReached": "已達到最大重新連線次數",
+        "noHostSelected": "未選取主機",
+        "passwordPromptFillTitle": "要將已儲存的密碼填入此提示嗎？",
+        "suPasswordFillTitle": "要填入 {{user}} 的已儲存密碼嗎？",
+        "reconnect": "重新連線",
+        "reconnected": "重新連線成功",
+        "reconnecting": "重新連線中...（{{attempt}}/{{max}}）",
+        "autoReconnecting": "連線中斷，正在重新連線...",
+        "searchCaseSensitive": "區分大小寫",
+        "searchClose": "關閉（Escape）",
+        "searchNext": "下一個符合項目（Enter）",
+        "searchNoResults": "無結果",
+        "searchPlaceholder": "尋找",
+        "searchPrevious": "上一個符合項目（Shift+Enter）",
+        "searchRegex": "使用正規表示式",
+        "searchResultCount": "第 {{index}} 筆，共 {{count}} 筆",
+        "searchWholeWord": "符合整個單字",
+        "sessionTakenOver": "此工作階段已在另一個視窗或分頁中開啟。",
+        "tmuxAttached": "已連線的用戶端",
+        "tmuxAttachedCount_other": "{{count}} 個已附加",
+        "tmuxCopyHint": "調整選取範圍後，按 Enter 複製到剪貼簿",
+        "tmuxCreateNew": "啟動新工作階段",
+        "tmuxDetached": "已從 tmux 工作階段分離",
+        "tmuxLastActivity": "最後活動時間",
+        "tmuxSessionAttached": "已附加至 tmux 工作階段：{{name}}",
+        "tmuxSessionCreated": "已建立 tmux 工作階段：{{name}}",
+        "tmuxSessionPickerDesc": "在此主機上找到現有的 tmux 工作階段。請選取一個以重新附加，或建立新工作階段。",
+        "tmuxSessionPickerTitle": "tmux 工作階段",
+        "tmuxTimeDays": "{{count}} 天前",
+        "tmuxTimeHours": "{{count}} 小時前",
+        "tmuxTimeJustNow": "剛剛",
+        "tmuxTimeMinutes": "{{count}} 分鐘前",
+        "tmuxUnavailable": "遠端主機未安裝 tmux，已回退至標準 shell",
+        "tmuxWindowCount_other": "{{count}} 個視窗",
+        "tmuxWindows": "視窗",
+        "unknownError": "發生未知錯誤",
+        "websocketAbnormalClose": "連線意外中斷。這可能是由於反向代理或 SSL 設定問題所致。請檢查伺服器日誌。",
+        "websocketError": "WebSocket 連線錯誤",
+        "clipboardReadFailed": "無法讀取剪貼簿。請確認已授予剪貼簿權限。",
+        "clipboardWriteFailed": "無法複製到剪貼簿。請確認頁面是透過 HTTPS 或 localhost 提供服務。",
+        "connected": "已連線",
+        "totpCodeLabel": "驗證碼",
+        "duplicateTab": "複製分頁",
+        "imageChooseFile": "選擇影像檔案",
+        "imageUploaded": "影像已上傳：{{path}}",
+        "imageClipboardUnavailable": "此瀏覽器無法從剪貼簿讀取影像",
+        "imageClipboardEmpty": "剪貼簿中未找到影像",
+        "fileDropHint": "拖放檔案以上傳",
+        "fileDropFolder": "無法上傳資料夾。請改為拖放其中的檔案。",
+        "fileTooLarge": "{{name}} 超過 50 MB。請使用 rz 或檔案管理員上傳較大的檔案。",
+        "localShell": "本機終端機 shell",
+        "localBackendUnreachable": "無法連線至本機後端",
+        "processExited": "程序已結束（{{code}}）",
+        "sharedAuthLoadFailed": "無法載入共用 SSH 登入資訊",
+        "sessionExpiredLogin": "您的 Termix 工作階段已結束。請重新登入。",
+        "imageUploadFailed": "圖片上傳失敗",
+        "imageUploadedNotPasted": "圖片已上傳，但終端機未開啟，無法貼上：{{path}}",
+        "fileUploaded": "檔案已上傳：{{path}}",
+        "fileUploadFailed": "檔案上傳失敗",
+        "fileUploadedNotPasted": "檔案已上傳，但終端機未開啟以貼上內容：{{path}}",
+        "clipboardImageReadFailed": "無法讀取剪貼簿",
+        "autocompleteHintComplete": "按 Tab 或 Enter 完成",
+        "autocompleteHintNavigate": "↑↓ 瀏覽",
+        "autocompleteHintClose": "按 Esc 關閉",
+        "cloudflareTunnelClientSecretPlaceholder": "選填服務權杖金鑰",
+        "cloudflareTunnelClientSecretPlaceholderNew": "新的服務權杖金鑰",
+        "secretSaved": "已儲存",
+        "secretReplace": "取代",
+        "secretClear": "清除",
+        "secretCancel": "取消",
+        "hideSecret": "隱藏金鑰",
+        "showSecret": "顯示金鑰",
+        "sessionEndedKeepOpen": "工作階段已結束。按 Enter 重新連線。",
+        "askUsername": {
+          "title": "登入身分",
+          "description": "{{host}} 每次都會要求輸入使用者名稱。請輸入您要登入的使用者名稱。",
+          "connect": "連線",
+          "cancelled": "未提供使用者名稱"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "分離 tmux",
+        "detachTmuxDescription": "從 tmux 工作階段分離",
+        "image": "影像",
+        "label": "終端機工具列",
+        "more": "更多",
+        "paste": "貼上影像",
+        "settingsTitle": "工具列",
+        "upload": "上傳影像",
+        "uploadingImage": "上傳中...",
+        "tools": "工具"
+      },
+      "history": {
+        "noTerminalSelected": "未選取終端機",
+        "noTerminalSelectedHint": "開啟 SSH 終端機分頁以查看其命令歷史記錄",
+        "searchPlaceholder": "搜尋歷史記錄...",
+        "clearAll": "全部清除",
+        "noHistoryEntries": "沒有歷史記錄項目",
+        "trackingDisabled": "歷史記錄追蹤已停用",
+        "trackingDisabledHint": "在此主機的 SSH 終端機分頁中開啟命令歷史記錄。",
+        "commandCount_other": "{{count}} 個命令",
+        "deleteConfirm": "要從歷史記錄中移除此命令嗎？",
+        "clearAllConfirm": "要清除此主機的所有命令歷史記錄嗎？",
+        "clearFailed": "無法清除歷史記錄",
+        "deleteFailed": "無法移除該命令",
+        "settingsTitle": "歷史記錄設定"
+      },
+      "terminalPanels": {
+        "settingsTitle": "面板"
+      },
+      "touchInput": {
+        "enabled": "啟用觸控輸入",
+        "enabledDesc": "允許在終端機中使用單指觸控捲動",
+        "momentumEnabled": "啟用慣性捲動",
+        "momentumEnabledDesc": "滑動後繼續短暫捲動",
+        "advanced": "進階",
+        "resetDefaults": "重設為預設值",
+        "dragThreshold": "拖曳閾值",
+        "maxWheelDelta": "最大滾輪增量",
+        "momentumSampleWindow": "慣性取樣視窗",
+        "releaseGracePeriod": "釋放寬限期",
+        "minimumVelocity": "最小速度",
+        "maximumVelocity": "最大速度",
+        "maximumDuration": "最大持續時間",
+        "maximumTravel": "最大移動距離",
+        "decayTime": "衰減時間",
+        "pixelsPerTick": "每滴答像素數",
+        "maximumFrameInterval": "最大幀間隔",
+        "maximumTicksPerFrame": "每幀最大滴答數"
+      },
+      "imageStorage": {
+        "instanceId": "終端機工作階段執行個體 ID",
+        "instanceIdDesc": "您已連線的終端機分頁之一的執行個體 ID，用於測試可見性。",
+        "selectedModeUnavailable": "不可用",
+        "test": "測試",
+        "testing": "測試中...",
+        "testFailed": "測試影像儲存失敗",
+        "testConnected": "終端機工作階段已連線。",
+        "testNotConnected": "沒有使用此執行個體 ID 的已連線終端機工作階段。",
+        "testSelectedMode": "上傳將使用：{{mode}}",
+        "testLocalVisible": "本機目錄對已連線的主機可見。",
+        "testLocalNotVisible": "本機目錄對已連線的主機**不可見**。"
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "觸控輸入",
+            "images": "影像儲存",
+            "sessions": "工作階段",
+            "x11": "X11 轉發"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "終端機工作階段持續時間",
+            "description": "中斷連線的終端機在伺服器上保持活躍的時間，超過此時間後將關閉。最小值為 1，最大值為 1440 分鐘。對於需要在此時間之後仍保持活躍的工作階段，請在主机上啟用自動 tmux。"
+          },
+          "commandHistoryEnabled": {
+            "label": "命令歷史記錄",
+            "description": "允許記錄命令歷史記錄。禁用後，無論個別主機的設定為何，都不會儲存歷史記錄。"
+          },
+          "imageStorageMode": {
+            "label": "儲存模式",
+            "description": "貼上或上傳的終端機影像的寫入位置。自動模式會根據連線類型選擇，本機和遠端（SFTP）則是固定模式。",
+            "auto": "自動",
+            "local": "本機",
+            "remoteSftp": "遠端（SFTP）"
+          },
+          "imageLocalDir": {
+            "label": "本機目錄",
+            "description": "Termix 後端上的絕對路徑，用於本機模式寫入影像。儲存後不會顯示。留空則使用 TERMIX_IMAGE_DIR。"
+          },
+          "imageHostPath": {
+            "label": "主機路徑",
+            "description": "終端機代理接收到的本機目錄的主機端視圖。"
+          },
+          "imageTtlMs": {
+            "label": "TTL（毫秒）",
+            "description": "上傳影像的保留時間，以毫秒為單位。留空則使用 TERMIX_IMAGE_TTL_MS 或一小時。"
+          },
+          "imageMaxCount": {
+            "label": "最大影像數量",
+            "description": "同時保留的最大影像數量。留空則使用 TERMIX_MAX_IMAGE_COUNT 或 100。"
+          },
+          "imageMaxBytes": {
+            "label": "最大儲存位元組數",
+            "description": "同時保留的最大影像位元組數。留空則使用 TERMIX_MAX_IMAGE_STORAGE_BYTES 或 5 GiB。"
+          },
+          "sessionPersistence": {
+            "label": "斷開連線後保留工作階段",
+            "description": "在伺服器上保持中斷連線的終端機活躍，時間如上所述，以便重新開啟其分頁時可以從中斷處繼續。"
+          },
+          "x11Display": {
+            "label": "X11 轉發的 X 伺服器",
+            "description": "具有 X11 轉發功能的主機上的視窗顯示位置，例如 localhost:0。此位置必須能從 Termix 伺服器存取，因此主要適用於在本機電腦上執行 VcXsrv、XQuartz 或 Xwayland 的桌面應用程式。留空即可關閉 X11 轉發。",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "顯示工具列",
+            "description": "終端機邊緣的一條工具列，包含此主機的工具和即時統計資訊。"
+          },
+          "enableTerminalPanels": {
+            "label": "顯示面板列",
+            "description": "終端機旁邊的列，用於開啟檔案、容器和指標面板。"
+          },
+          "terminalPanelSide": {
+            "label": "位置",
+            "description": "面板首次開啟的位置。您仍可以從面板移動它。",
+            "right": "右側",
+            "left": "左側",
+            "bottom": "底部"
+          },
+          "terminalPanelButtons": {
+            "label": "面板",
+            "description": "開啟或關閉面板，並調整其順序。",
+            "reset": "重設",
+            "moveUp": "上移",
+            "moveDown": "下移"
+          },
+          "terminalToolbarPosition": {
+            "label": "位置",
+            "description": "工具列位於終端機的哪條邊緣。",
+            "bottom": "底部",
+            "top": "頂部"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "即時統計資訊",
+            "description": "在工具列的右側顯示主機的即時統計資訊。"
+          },
+          "enableCommandHistory": {
+            "label": "命令歷史記錄",
+            "description": "記錄在此終端機中執行的命令，用於歷史記錄和自動完成"
+          },
+          "connectFrom": {
+            "label": "連線來源（行動裝置應用程式）",
+            "description": "行動裝置應用程式為此主機開啟 SSH 的位置：手機、此伺服器，或當手機能直接連線至主機時的手機。",
+            "auto": "自動",
+            "device": "手機",
+            "server": "此伺服器"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "透過 WebSocket 將 SSH 流量路由至 Cloudflare Zero Trust"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tunnel 主機名稱",
+            "description": "Cloudflare Tunnel 公開主機名稱"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Tunnel 連接埠",
+            "description": "Cloudflare 邊緣 HTTPS/WSS 連接埠"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access 服務權杖用戶端 ID"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access 服務憑證用戶端密鑰"
+          },
+          "enableTerminal": {
+            "label": "啟用終端機",
+            "description": "為此主機提供 SSH 終端機。"
+          },
+          "theme": {
+            "label": "主題"
+          },
+          "cursorBlink": {
+            "label": "游標閃爍"
+          },
+          "cursorStyle": {
+            "label": "游標樣式"
+          },
+          "fontSize": {
+            "label": "字體大小"
+          },
+          "fontFamily": {
+            "label": "字體"
+          },
+          "scrollback": {
+            "label": "滾動回溯"
+          },
+          "letterSpacing": {
+            "label": "字間距"
+          },
+          "padding": {
+            "label": "內距"
+          },
+          "lineHeight": {
+            "label": "行高"
+          },
+          "bellStyle": {
+            "label": "鈴聲"
+          },
+          "minimumContrastRatio": {
+            "label": "最小對比度"
+          },
+          "backgroundImage": {
+            "label": "背景影像"
+          },
+          "backgroundImageOpacity": {
+            "label": "背景影像透明度"
+          },
+          "customThemeColors": {
+            "label": "自訂主題顏色"
+          },
+          "rightClickSelectsWord": {
+            "label": "右鍵點擊選取單字"
+          },
+          "wheelZoom": {
+            "label": "使用 Ctrl 或 Cmd 搭配滾輪縮放"
+          },
+          "macOptionIsMeta": {
+            "label": "Option 鍵作為 Meta"
+          },
+          "fastScrollModifier": {
+            "label": "快速捲動鍵"
+          },
+          "fastScrollSensitivity": {
+            "label": "快速捲動速度"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "自動 Mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh 指令"
+          },
+          "autoTmux": {
+            "label": "自動 tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "當存在一個 tmux 工作階段時詢問"
+          },
+          "useSSHTitle": {
+            "label": "使用 SSH 標題"
+          },
+          "syntaxHighlighting": {
+            "label": "語法高亮"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "語法高亮類別"
+          },
+          "linkClickBehavior": {
+            "label": "連結點擊"
+          },
+          "localEcho": {
+            "label": "本地回顯"
+          },
+          "passwordPromptAutoFill": {
+            "label": "提供填入密碼提示"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "填入 sudo 提示"
+          },
+          "suPasswordAutoFill": {
+            "label": "自動填入 su 提示"
+          },
+          "autoReconnect": {
+            "label": "自動重新連線"
+          },
+          "terminalToolbarLabels": {
+            "label": "按鈕標籤",
+            "description": "狹窄的終端機會自動隱藏標籤，僅顯示圖示。",
+            "labeled": "圖示與標籤",
+            "icons": "僅圖示"
+          },
+          "terminalToolbarButtons": {
+            "label": "按鈕",
+            "description": "開啟或關閉按鈕，並調整其順序。",
+            "reset": "重設",
+            "moveUp": "上移",
+            "moveDown": "下移",
+            "tmuxHint": "僅在連接 tmux 時顯示"
+          },
+          "keepOpenOnExit": {
+            "label": "退出時保持分頁開啟"
+          },
+          "forwardX11": {
+            "label": "X11 轉發",
+            "description": "顯示您在終端機中啟動的圖形程式視窗，例如 xclock 或設定工具。需要在設定中設定 X 伺服器、SSH 終端機，並在主機上啟用 X11Forwarding。"
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "指令自動完成",
+            "description": "輸入指令名稱時按下 Tab 鍵，即可從先前執行過的指令中選擇。檔案名稱與參數仍會由 Shell 自動補齊。"
+          },
+          "customThemes": {
+            "label": "已儲存的主題"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "始終顯示巨集按鈕",
+            "description": "保持每個巨集下方的執行與刪除按鈕可見。關閉後僅在滑鼠懸停時顯示。"
+          },
+          "historyAlwaysShowActions": {
+            "label": "始終顯示歷史記錄按鈕",
+            "description": "保持每個指令下方的複製與刪除按鈕可見。關閉後僅在滑鼠懸停時顯示。"
+          },
+          "displayTitle": "顯示",
+          "zmodem": {
+            "label": "rz 與 sz 檔案傳輸",
+            "description": "在終端機中直接使用 rz 和 sz (lrzsz) 上傳與下載檔案。"
+          },
+          "rightClickAction": {
+            "label": "在終端機中按右鍵",
+            "description": "按住 Shift 鍵可顯示終端機選單，若在此處選擇選單，則可進行複製或貼上",
+            "copyPaste": "複製或貼上",
+            "menu": "終端機選單",
+            "native": "瀏覽器選單"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V 貼上",
+            "description": "關閉後會將 Ctrl+V 傳送至殼層。Ctrl+Shift+V 仍可貼上"
+          },
+          "copyOnSelect": {
+            "label": "自動複製選取的文字",
+            "description": "在終端機中選取文字時立即複製"
+          },
+          "gpuRendering": {
+            "label": "GPU 渲染",
+            "description": "使用 WebGL 繪製終端機，以應對大量輸出。如果文字顯示異常，請關閉此功能。"
+          },
+          "inlineImages": {
+            "label": "內嵌圖片",
+            "description": "顯示程式透過 sixel 或 iTerm 圖片格式輸出的圖片，例如 chafa 或 yazi 預覽。"
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "本地終端機"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "使用即時終端機工作階段",
+          "description": "讓其他功能（例如工作階段分享與錄製）存取您的即時終端機工作階段。"
+        },
+        "history": {
+          "title": "讀取指令歷史記錄",
+          "description": "讓其他功能（例如 AI 助手）讀取您的指令歷史記錄。"
+        },
+        "monitor": {
+          "title": "監控所有使用者的工作階段",
+          "description": "允許其他功能（例如工作階段錄製）列出、監控並結束所有使用者的即時終端機工作階段。"
+        }
+      },
+      "hosts": {
+        "tabTerminal": "終端機",
+        "addHost": "新增主機",
+        "applyGlobalThemeTooltip": "套用此主題",
+        "backgroundImageDesc": "終端機背景圖片的選填 URL",
+        "backgroundImageLabel": "背景圖片 URL",
+        "backgroundImageOpacityLabel": "背景圖片透明度",
+        "backspaceMode": "Backspace 模式",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Backspace 模式",
+        "backspaceModeNormal": "一般 (DEL)",
+        "behaviorAndAdvanced": "行為與進階",
+        "bellStyle": "響鈴樣式",
+        "bellStyleBoth": "兩者",
+        "bellStyleLabel": "響鈴樣式",
+        "bellStyleNone": "無",
+        "bellStyleSound": "聲音",
+        "bellStyleVisual": "視覺",
+        "colorTheme": "色彩主題",
+        "cursorBlink": "游標閃爍",
+        "cursorBlinking": "游標閃爍",
+        "cursorBlinkingDesc": "啟用終端機游標的閃爍動畫",
+        "cursorStyle": "游標樣式",
+        "cursorStyleBar": "直線",
+        "cursorStyleBlock": "方塊",
+        "cursorStyleLabel": "游標樣式",
+        "cursorStyleUnderline": "底線",
+        "customThemeAnsiColors": "ANSI 色彩",
+        "customThemeBackground": "背景",
+        "customThemeBlack": "黑色",
+        "customThemeBlue": "藍色",
+        "customThemeBrightBlack": "亮黑",
+        "customThemeBrightBlue": "亮藍",
+        "customThemeBrightCyan": "亮青",
+        "customThemeBrightGreen": "亮綠",
+        "customThemeBrightMagenta": "亮紫",
+        "customThemeBrightRed": "亮紅",
+        "customThemeBrightWhite": "亮白",
+        "customThemeBrightYellow": "亮黃",
+        "customThemeColors": "自訂色彩",
+        "customThemeCursor": "游標",
+        "customThemeCursorAccent": "游標強調色",
+        "customThemeCyan": "青色",
+        "customThemeForeground": "前景",
+        "customThemeGreen": "綠色",
+        "customThemeMagenta": "紫色",
+        "customThemeRed": "紅色",
+        "customThemeResetTooltip": "重設為預設值",
+        "customThemeSelection": "選取範圍",
+        "customThemeWhite": "白色",
+        "customThemeYellow": "黃色",
+        "deleteGlobalThemeTooltip": "刪除此主題",
+        "docsLink": "查看說明文件",
+        "enableAutoMosh": "啟用自動 Mosh",
+        "enableAutoMoshDesc": "若可用，優先使用 Mosh 而非 SSH",
+        "enableAutoTmux": "啟用自動 Tmux",
+        "autoTmuxAskWhenOne": "當存在一個工作階段時詢問",
+        "autoTmuxAskWhenOneDesc": "即使只有一個 tmux 工作階段也顯示工作階段選擇器，以便新分頁可以啟動自己的工作階段，而非加入現有工作階段",
+        "enableAutoTmuxDesc": "透過在 tmux 中執行，讓您的 shell 及其中的程序在斷線或瀏覽器重啟時保持運行（主機必須已安裝 tmux）",
+        "fastScrollModifier": "快速捲動修飾鍵",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "快速捲動修飾鍵",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "快速捲動靈敏度",
+        "fastScrollSensitivityLabel": "快速捲動靈敏度",
+        "fontFamily": "字型",
+        "fontFamilyCustomHint": "選擇內建字型，或選擇「自訂」並輸入系統中已安裝的字型精確名稱（例如 MesloLGS NF、Noto Sans Mono）。Termix 無法為您安裝字型，請先在作業系統中安裝。",
+        "fontFamilyCustomOption": "自訂...",
+        "fontFamilyCustomPlaceholder": "精確字型名稱，例如 MesloLGS NF",
+        "fontFamilyLabel": "字型",
+        "fontSize": "字型大小",
+        "fontSizeLabel": "字型大小",
+        "hostNotFound": "找不到主機",
+        "letterSpacing": "字距",
+        "letterSpacingPx": "字距 (px)",
+        "paddingPx": "內距 (px)",
+        "lineHeight": "行高",
+        "lineHeightLabel": "行高",
+        "linkClickBehaviorConfirm": "顯示彈出視窗以開啟或複製",
+        "linkClickBehaviorDesc": "控制您在終端機中點擊連結時的行為。Ctrl+點擊（Mac 上為 Cmd+點擊）會立即開啟連結。使用「預設」以遵循應用程式層級的設定。",
+        "linkClickBehaviorDirect": "直接開啟",
+        "linkClickBehaviorModifier": "使用 Ctrl+點擊（Mac 上為 Cmd+點擊）開啟",
+        "linkClickBehaviorLabel": "連結點擊行為",
+        "loadingHost": "正在載入主機...",
+        "localEchoAuto": "自動",
+        "localEchoDesc": "在連線緩慢時，於本地預測安全的可列印按鍵。密碼提示與控制輸入絕不會被回顯。",
+        "localEchoLabel": "本地回顯",
+        "localEchoOff": "關閉",
+        "localEchoOn": "始終開啟",
+        "macOptionIsMetaLabel": "Option 鍵發送 Meta",
+        "macOptionIsMetaShortDesc": "停用後，在 macOS 上可使用 Option/Alt 鍵輸入特殊字元（如 @ 或 |），而非發送 Meta",
+        "moshCommand": "MOSH 指令",
+        "moshCommandLabel": "MOSH 指令",
+        "noSavedThemes": "尚無已儲存的主題",
+        "none": "無",
+        "passwordPromptAutoFillDesc": "當終端機要求輸入密碼時，提供填入已儲存的密碼。關閉後，此主機將永不自動填入任何密碼。",
+        "passwordPromptAutoFillLabel": "提供密碼自動填入",
+        "autoReconnectLabel": "自動重新連線",
+        "autoReconnectDesc": "當 SSH 連線中斷時（例如網路閃斷或休眠後）自動重新連線。保留捲動歷史記錄。",
+        "rightClickSelectsWord": "右鍵選取單字",
+        "rightClickSelectsWordLabel": "右鍵選取單字",
+        "rightClickSelectsWordShortDesc": "右鍵點擊時選取游標下方的單字",
+        "wheelZoomLabel": "使用 Ctrl/Cmd + 滾輪縮放",
+        "wheelZoomShortDesc": "按住 Ctrl 或 Cmd 並滾動以變更字型大小",
+        "saveAsGlobalTheme": "儲存為全域主題",
+        "saveGlobalThemeError": "儲存主題失敗",
+        "saveGlobalThemeNamePrompt": "為此主題輸入名稱",
+        "saveGlobalThemeSuccess": "主題已儲存",
+        "savedThemesLabel": "已儲存的主題",
+        "scrollbackBufferLabel": "捲動緩衝區",
+        "scrollbackMaxLines": "歷史記錄中保留的最大行數",
+        "sudoPasswordAutoFill": "Sudo 密碼自動填入",
+        "sudoPasswordAutoFillDesc": "儲存 sudo 密碼，以便主機指標、終端機提示等能自動執行具特權的指令。",
+        "sudoPasswordAutoFillLabel": "Sudo 密碼自動填入",
+        "suPasswordAutoFillLabel": "Su 密碼自動填入",
+        "suPasswordAutoFillDesc": "在 su 提示時，提供與 su 切換到的使用者相同位址之其他主機上已儲存的密碼",
+        "syntaxCategoryIpAddresses": "IP 位址",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "記錄層級",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "帶標籤的數字",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "檔案路徑",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "時間戳記",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "為終端機輸出上色（錯誤、路徑、IP、時間戳記）",
+        "syntaxHighlightingLabel": "語法突顯",
+        "terminalAppearance": "終端機外觀",
+        "theme": "主題",
+        "themePreview": "主題預覽",
+        "useSSHTitleDesc": "使用 Shell 的視窗標題而非主機名稱來更新分頁標題",
+        "useSSHTitleLabel": "使用 SSH 視窗標題",
+        "proxmoxLastSyncStatus": {
+          "success": "成功"
+        },
+        "guac": {
+          "permissionLevel": "權限層級"
+        },
+        "deleteGlobalThemeConfirm": "刪除主題 {{name}}？",
+        "keepOpenOnExitLabel": "退出時保持分頁開啟",
+        "keepOpenOnExitDesc": "當 Shell 退出或連線關閉時，保留分頁及其輸出內容。按 Enter 鍵重新連線。"
+      },
+      "nav": {
+        "history": "歷史記錄",
+        "localTerminal": "本地終端機",
+        "terminal": "終端機",
+        "macros": "巨集"
+      },
+      "keybindings": {
+        "openLocalTerminal": "開啟新的本機終端機",
+        "copy": "複製選取內容",
+        "paste": "貼上",
+        "clearConsole": "清除主控台",
+        "sendControlCode": "傳送 Ctrl+字母 訊號",
+        "sendText": "傳送文字",
+        "controlCodeLabel": "字母",
+        "textLabel": "要傳送的內容",
+        "appendEnterLabel": "傳送後按下 Enter",
+        "clipboardPermissionNote": "在某些瀏覽器中首次使用時，可能會提示要求剪貼簿權限。",
+        "textRequired": "請輸入要傳送的內容",
+        "controlCodeRequired": "請輸入一個字母作為控制碼",
+        "builtIn": {
+          "copyCtrlC": "複製選取內容（Ctrl+C，僅在選取文字時有效）",
+          "copyCtrlShiftC": "複製選取內容（Ctrl+Shift+C）",
+          "copyCmdC": "複製選取內容（Cmd+C）",
+          "pasteCtrlShiftV": "從剪貼簿貼上（Ctrl+Shift+V）",
+          "ctrlW": "向 Shell 傳送 Ctrl+W（已阻擋關閉瀏覽器分頁的動作）",
+          "ctrlT": "向 Shell 傳送 Ctrl+T（已阻擋開啟瀏覽器分頁的動作）",
+          "ctrlN": "向 Shell 傳送 Ctrl+N（已阻擋開啟瀏覽器視窗的動作）",
+          "ctrlQ": "向 Shell 傳送 Ctrl+Q（已阻擋退出瀏覽器的動作）"
+        },
+        "toggleBroadcast": "開啟或關閉廣播"
+      },
+      "macros": {
+        "title": "巨集",
+        "description": "在終端機中執行一連串已儲存的指令，並對伺服器傳回的回應做出反應。",
+        "target": "目標",
+        "noTerminal": "沒有開啟終端機",
+        "empty": "尚無巨集",
+        "emptyHint": "建立巨集以自動化終端機流程，例如登入、重新啟動服務或回應提示。",
+        "create": "新增巨集",
+        "noMatches": "沒有符合的巨集。",
+        "stepCount_other": "{{count}} 個步驟",
+        "back": "返回巨集",
+        "name": "名稱",
+        "namePlaceholder": "重新啟動網頁伺服器",
+        "nameRequired": "儲存前請為巨集命名",
+        "descriptionLabel": "說明",
+        "descriptionPlaceholder": "此巨集的功能（選填）",
+        "save": "儲存",
+        "saved": "巨集已儲存",
+        "saveFailed": "無法儲存巨集",
+        "delete": "刪除",
+        "deleteTitle": "要刪除此巨集嗎？",
+        "deleteBody": "「{{name}}」將被永久刪除，此操作無法復原。",
+        "deleted": "巨集已刪除",
+        "cancel": "取消",
+        "run": "執行",
+        "stop": "停止",
+        "running": "執行中...",
+        "completed": "巨集已完成",
+        "failed": "巨集執行失敗",
+        "timedOut": "等待 {{pattern}} 時逾時",
+        "needTerminal": "請先開啟並連線至終端機",
+        "noSteps": "此巨集尚無步驟。請在下方新增一個。",
+        "addStep": "新增步驟",
+        "removeStep": "移除步驟",
+        "confirmRunTitle": "執行此巨集？",
+        "confirmRunBody": "「{{name}}」將向 {{host}} 發送指令。",
+        "confirmRunAction": "執行巨集",
+        "stepTypes": {
+          "send": {
+            "label": "發送指令",
+            "help": "將文字輸入至終端機，效果等同於手動輸入。"
+          },
+          "wait": {
+            "label": "等待輸出",
+            "help": "暫停執行，直到伺服器印出您指定的文字（例如密碼提示）。"
+          },
+          "delay": {
+            "label": "暫停",
+            "help": "在執行下一步之前，等待固定的時間。"
+          },
+          "if": {
+            "label": "若輸出包含",
+            "help": "檢查伺服器迄今印出的所有內容，然後執行兩個分支其中之一。"
+          },
+          "repeat": {
+            "label": "重複",
+            "help": "將內部步驟執行指定的次數。"
+          }
+        },
+        "send": {
+          "text": "指令或文字",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "發送後按下 Enter"
+        },
+        "wait": {
+          "pattern": "等待直到輸出包含",
+          "patternPlaceholder": "password:",
+          "timeout": "逾時時間",
+          "onTimeout": "若始終未出現",
+          "stop": "停止巨集",
+          "continue": "繼續執行"
+        },
+        "delay": {
+          "duration": "等待時間"
+        },
+        "ifStep": {
+          "pattern": "若輸出包含",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "則執行此動作",
+          "else": "否則執行此動作"
+        },
+        "repeat": {
+          "count": "次數",
+          "times": "次"
+        },
+        "match": {
+          "useRegex": "使用正規表示式比對",
+          "invalidRegex": "無效的正規表示式，將以純文字方式比對"
+        },
+        "seconds": "秒",
+        "search": "搜尋巨集",
+        "settingsTitle": "巨集設定"
+      },
+      "errors": {
+        "remoteServerRequired": "需要遠端伺服器。請在設定中連接遠端伺服器，才能使用此連線類型。"
+      },
+      "plugin": {
+        "name": "SSH 終端機",
+        "description": "SSH 終端機工作階段，支援分頁、分割畫面、歷史記錄、巨集，桌面應用程式中還有本機終端機。"
+      },
+      "zmodem": {
+        "waiting": "主機正在等待檔案（rz）。",
+        "choose": "選擇檔案",
+        "sending": "正在上傳 {{name}}",
+        "receiving": "正在下載 {{name}}",
+        "cancel": "取消傳輸"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "開始廣播輸入",
+          "stop": "停止廣播",
+          "stopShort": "停止",
+          "on": "廣播已開啟",
+          "paused": "廣播已暫停",
+          "pausedForPassword": "在密碼提示處暫停",
+          "pause": "暫停",
+          "resume": "繼續",
+          "members_other": "{{count}} 個終端機",
+          "allOpen": "全部開啟",
+          "thisSplit": "此分割視窗",
+          "sameFolder": "相同資料夾",
+          "offline": "離線",
+          "offlineCount_other": "{{count}} 個離線",
+          "openMore": "開啟另一個終端機以向其廣播",
+          "compose": "撰寫",
+          "composeHint": "撰寫指令。按 Ctrl+Enter 將其傳送至群組",
+          "send": "傳送",
+          "pressEnter": "按 Enter",
+          "skipped_other": "已跳過 {{count}} 個離線或正在要求密碼的終端機"
+        },
+        "fill": {
+          "label": "填入密碼",
+          "done_other": "已在 {{count}} 個終端機中填入密碼",
+          "noPassword_other": "{{count}} 個終端機沒有已儲存的密碼",
+          "notAsking_other": "{{count}} 個終端機未要求密碼"
+        },
+        "find": {
+          "all": "在所有終端機中尋找",
+          "badRegex": "此正規表示法無效",
+          "capped": "顯示前 {{count}} 個結果"
+        },
+        "watch": {
+          "title": "監控輸出",
+          "note": "規則在 Termix 開啟時執行。警示會顯示規則名稱與主機，不會顯示輸出內容。",
+          "name": "規則名稱",
+          "when": "警示時機",
+          "kindMatch": "輸出內容符合",
+          "kindQuiet": "輸出內容停止",
+          "kindActivity": "背景有新輸出",
+          "pattern": "要尋找的文字",
+          "seconds": "靜止秒數",
+          "add": "新增規則",
+          "delete": "刪除規則",
+          "describeMatch": "符合 {{pattern}}",
+          "describeQuiet_other": "靜止 {{count}} 秒",
+          "describeActivity": "背景有新輸出",
+          "nameRequired": "請為規則命名",
+          "patternRequired": "輸入要尋找的文字",
+          "badRegex": "此正規表示法無效",
+          "secondsRequired": "輸入 1 秒或更多",
+          "fired": "{{rule}} 在 {{host}} 上觸發",
+          "saveFailed": "無法儲存監控規則",
+          "active_other": "{{count}} 個監控規則已開啟"
+        },
+        "output": {
+          "save": "儲存輸出",
+          "copy": "複製輸出",
+          "saveSelection": "儲存選取內容",
+          "empty": "沒有可儲存的內容",
+          "copied": "已複製輸出",
+          "copyFailed": "無法複製輸出"
+        },
+        "fix": {
+          "resetDisplay": "重設顯示",
+          "clearScrollback": "清除捲動記錄",
+          "resetShell": "重設 Shell",
+          "resetShellTitle": "要重設 Shell 嗎？",
+          "resetShellDescription": "這會在提示字元處輸入 stty sane 和 reset。該行上的任何文字都會一併執行。"
+        },
+        "keys": {
+          "title": "傳送按鍵",
+          "custom": "Ctrl + 字母",
+          "customTitle": "傳送 Ctrl + 字母",
+          "customDescription": "輸入要與 Ctrl 一起傳送的字母"
+        },
+        "menu": {
+          "copy": "複製",
+          "paste": "貼上",
+          "selectAll": "全選",
+          "find": "尋找",
+          "clear": "清除"
+        },
+        "openTerminalFirst": "開啟 SSH 終端機以使用其工具"
+      },
+      "operations": {
+        "check": {
+          "title": "檢查 SSH 登入"
+        },
+        "history": {
+          "title": "最近命令"
+        },
+        "open": {
+          "title": "開啟終端機工作階段",
+          "description": "在主機上開啟一個真實的終端機，該終端機會在多次呼叫之間保持開啟狀態，適用於需要互動或持續運行的程式。會回傳 sessionId。使用者可以在分頁中開啟相同的工作階段以觀看或接管。若只需執行單一指令，使用「執行指令」更為簡單。"
+        },
+        "send": {
+          "title": "在終端機工作階段中輸入",
+          "description": "向由「開啟終端機工作階段」建立的工作階段輸入文字，並回傳主機隨後輸出的內容。resourceKey 為 sessionId。",
+          "text": "文字",
+          "enter": "輸入後按下 Enter",
+          "wait": "等待輸出（秒）"
+        },
+        "screen": {
+          "title": "讀取終端機工作階段",
+          "description": "以純文字格式回傳由「開啟終端機工作階段」建立之工作階段的最新輸出內容。resourceKey 為 sessionId。"
+        },
+        "close": {
+          "title": "關閉終端機工作階段",
+          "description": "結束由「開啟終端機工作階段」建立的工作階段。resourceKey 為 sessionId。"
+        },
+        "run": {
+          "title": "執行指令",
+          "description": "透過 SSH 在主機上執行 Shell 指令，並回傳其輸出內容與退出代碼。由於沒有終端機介面，因此無法回應需要互動的程式。",
+          "command": "指令",
+          "timeout": "逾時停止（秒）"
+        },
+        "login": {
+          "title": "SSH 登入"
+        },
+        "sessions": {
+          "title": "開啟的終端機工作階段"
+        },
+        "session": {
+          "title": "終端機工作階段",
+          "state": "狀態",
+          "started": "開始時間"
+        }
+      },
+      "card": {
+        "title": "開啟的終端機",
+        "loading": "載入中...",
+        "empty": "沒有開啟的終端機工作階段",
+        "agent": "AI",
+        "connected": "已連線",
+        "detached": "已分離",
+        "tmux": "tmux {{name}}",
+        "refresh": "重新整理"
+      }
     }
   }
 }

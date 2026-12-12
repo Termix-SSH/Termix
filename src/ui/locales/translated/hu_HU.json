@@ -2056,6 +2056,944 @@
           "title": "Online"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Hozzáadás",
+        "arrowDown": "Nyil lefelé",
+        "arrowLeft": "Nyil balra",
+        "arrowRight": "Nyil jobbra",
+        "arrowUp": "Nyil felfelé",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Kész",
+        "editQuickKeys": "Gyorsbillentyűk szerkesztése",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Beillesztés",
+        "quickKeyPlaceholder": "pl. sudo ",
+        "quickKeysDesc": "Koppints a ×-re az eltávolításhoz. Maximum 8 karaktert támogat.",
+        "quickKeysTitle": "Gyorsbillentyűk",
+        "removeQuickKey": "Eltávolítás",
+        "resetDefaults": "Alapértelmezett értékek visszaállítása",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Csatlakozzon a Cloudflare Tunnel mögötti gazdagépekhez a natív WebSocket transzport használatával, anélkül, hogy a nyers 22-es portot nyilvánosan elérhetővé tenné az interneten.",
+        "enableCloudflareTunnel": "Cloudflare Tunnel engedélyezése",
+        "enableCloudflareTunnelDesc": "Az SSH-forgalom útvonaltervezése a Cloudflare Zero Trust (WSS) rendszerén keresztül a gazdagép fő címének használatával, közvetlen TCP-szoktok helyett.",
+        "cloudflareTunnelHostname": "Tunnel gazdagépnév",
+        "cloudflareTunnelHostnameDesc": "A Cloudflare Tunnelben az SSH eredeti szolgáltatásához irányított nyilvános domain (hagyja üresen a gazdagép fő címének használatához).",
+        "cloudflareTunnelPort": "Tunnel port",
+        "cloudflareTunnelPortDesc": "A Cloudflare-en lévő HTTPS/WSS port (alapértelmezett: 443).",
+        "cloudflareTunnelClientId": "Szolgáltatási token ügyfélazonosítója",
+        "cloudflareTunnelClientIdDesc": "Opcionális CF-Access-Client-Id fejléc. Csak akkor szükséges, ha a Cloudflare Access Zero Trust szabályzat előírja a szolgáltatási tokenek használatát.",
+        "cloudflareTunnelClientSecret": "Szolgáltatási token ügyfél titka",
+        "cloudflareTunnelClientSecretDesc": "Opcionális CF-Access-Client-Secret fejléc a Cloudflare Access hitelesítéshez.",
+        "clipboardHttpWarning": "Nem sikerült olvasni a vágólapot. Egyes böngészők korlátozzák a vágólap hozzáférését HTTPS-en kívül – próbáld meg a Ctrl+V billentyűkombinációt, vagy futtasd a Termixet HTTPS-en keresztül.",
+        "connecting": "Csatlakozás...",
+        "connectionLost": "A kapcsolat megszakadt",
+        "requestAccess": "Hozzáférés kérése",
+        "verifyAccess": "Ellenőrzés",
+        "recording": "Rögzítés",
+        "editHost": "Host szerkesztése",
+        "connectionRejected": "A szerver elutasította a kapcsolatot. Kérlek, ellenőrizd a hitelesítési és hálózati beállításaidat.",
+        "connectionTimeout": "Kapcsolat időtúllépés",
+        "hostKeyRejected": "Az SSH hoszt kulcs ellenőrzése sikertelen. A kapcsolat megszakadt.",
+        "linkDialogCopy": "Másolás",
+        "linkDialogOpen": "Megnyitás",
+        "linkDialogTitle": "Hivatkozás megnyitása",
+        "maxReconnectAttemptsReached": "A maximális újracsatlakozási kísérletek száma elérve",
+        "noHostSelected": "Nincs kiválasztva hoszt",
+        "passwordPromptFillTitle": "Betöltse a mentett jelszót ebbe a mezőbe?",
+        "suPasswordFillTitle": "A {{user}} mentett jelszavát beírja?",
+        "reconnect": "Újracsatlakozás",
+        "reconnected": "Sikeres újracsatlakozás",
+        "reconnecting": "Újracsatlakozás... ({{attempt}}/{{max}})",
+        "autoReconnecting": "A kapcsolat megszakadt, újracsatlakozás...",
+        "searchCaseSensitive": "Kis- és nagybetűk megkülönböztetése",
+        "searchClose": "Bezárás (Escape)",
+        "searchNext": "Következő találat (Enter)",
+        "searchNoResults": "Nincs találat",
+        "searchPlaceholder": "Keresés",
+        "searchPrevious": "Előző találat (Shift+Enter)",
+        "searchRegex": "Reguláris kifejezés használata",
+        "searchResultCount": "{{index}}/{{count}}",
+        "searchWholeWord": "Teljes szó egyezése",
+        "sessionTakenOver": "Ezt a munkamenetet egy másik ablakban vagy lapon nyitották meg.",
+        "tmuxAttached": "Csatlakoztatott kliensek",
+        "tmuxAttachedCount_one": "{{count}} csatlakoztatva",
+        "tmuxAttachedCount_other": "{{count}} csatlakoztatva",
+        "tmuxCopyHint": "Javítsd ki a kijelölést, majd nyomj Entert a vágólapra másoláshoz",
+        "tmuxCreateNew": "Új munkamenet indítása",
+        "tmuxDetached": "Leválasztva a tmux munkamenetről",
+        "tmuxLastActivity": "Utolsó tevékenység",
+        "tmuxSessionAttached": "tmux munkamenet csatlakoztatva: {{name}}",
+        "tmuxSessionCreated": "tmux munkamenet létrehozva: {{name}}",
+        "tmuxSessionPickerDesc": "Meglévő tmux munkamenetek találhatók ezen a hoszton. Válassz egyet az újracsatlakozáshoz, vagy hozz létre egy új munkamenetet.",
+        "tmuxSessionPickerTitle": "tmux munkamenetek",
+        "tmuxTimeDays": "{{count}} nappal ezelőtt",
+        "tmuxTimeHours": "{{count}} órája",
+        "tmuxTimeJustNow": "éppen most",
+        "tmuxTimeMinutes": "{{count}} perce",
+        "tmuxUnavailable": "A távoli gépen nincs telepítve a tmux, visszatérés a szabványos shellhez",
+        "tmuxWindowCount_one": "{{count}} ablak",
+        "tmuxWindowCount_other": "{{count}} ablak",
+        "tmuxWindows": "Ablakok",
+        "unknownError": "Ismeretlen hiba történt",
+        "websocketAbnormalClose": "A kapcsolat váratlanul megszakadt. Ez egy fordított proxy vagy SSL konfigurációs probléma miatt következhet be. Kérjük, ellenőrizze a szerver naplóit.",
+        "websocketError": "WebSocket kapcsolati hiba",
+        "clipboardReadFailed": "Nem sikerült olvasni a vágólapról. Győződjön meg róla, hogy a vágólap engedélyek megvannak.",
+        "clipboardWriteFailed": "Nem sikerült másolni a vágólapra. Győződjön meg róla, hogy az oldal HTTPS-en vagy localhoston keresztül érhető el.",
+        "connected": "Csatlakozva",
+        "totpCodeLabel": "Hitelesítési kód",
+        "duplicateTab": "Fül duplikálása",
+        "imageChooseFile": "Válasszon egy képfájlt",
+        "imageUploaded": "Kép feltöltve: {{path}}",
+        "imageClipboardUnavailable": "Ez a böngésző nem tudja olvasni a képeket a vágólapról",
+        "imageClipboardEmpty": "Nem található kép a vágólapban",
+        "fileDropHint": "Húzz ide egy fájlt a feltöltéshez",
+        "fileDropFolder": "Mappák nem tölthetők fel. Húzza ide a mappában lévő fájlokat helyette.",
+        "fileTooLarge": "A(z) {{name}} mérete meghaladja az 50 MB-ot. Nagyobb fájlokat az rz paranccsal vagy egy fájlkezelővel tölthet fel.",
+        "localShell": "Helyi terminál shell",
+        "localBackendUnreachable": "A helyi backend nem érhető el",
+        "processExited": "A folyamat befejeződött ({{code}})",
+        "sharedAuthLoadFailed": "A megosztott SSH-bejelentkezés betöltése sikertelen",
+        "sessionExpiredLogin": "A Termix-munkamenet lejárt. Jelentkezzen be újra.",
+        "imageUploadFailed": "A kép feltöltése sikertelen",
+        "imageUploadedNotPasted": "A kép feltöltve, de a terminál nem volt nyitva a beillesztéshez: {{path}}",
+        "fileUploaded": "Fájl feltöltve: {{path}}",
+        "fileUploadFailed": "A fájl feltöltése sikertelen",
+        "fileUploadedNotPasted": "A fájl feltöltve, de a terminál nem volt nyitva a beillesztéshez: {{path}}",
+        "clipboardImageReadFailed": "A vágólap olvasása sikertelen",
+        "autocompleteHintComplete": "Tab vagy Enter a befejezéshez",
+        "autocompleteHintNavigate": "↑↓ a navigáláshoz",
+        "autocompleteHintClose": "Esc a bezáráshoz",
+        "cloudflareTunnelClientSecretPlaceholder": "Opcionális szolgáltatási token titok",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Új szolgáltatási token titok",
+        "secretSaved": "Mentve",
+        "secretReplace": "Csere",
+        "secretClear": "Törlés",
+        "secretCancel": "Mégse",
+        "hideSecret": "Titok elrejtése",
+        "showSecret": "Titok megjelenítése",
+        "sessionEndedKeepOpen": "A munkamenet véget ért. Nyomja meg az Enter billentyűt az újracsatlakozáshoz.",
+        "askUsername": {
+          "title": "Bejelentkezés mint",
+          "description": "A(z) {{host}} minden alkalommal felhasználónevet kér. Írja be azt, aként be szeretne jelentkezni.",
+          "connect": "Csatlakozás",
+          "cancelled": "Nem adott meg felhasználónevet"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Tmux leválasztása",
+        "detachTmuxDescription": "Leválasztás a tmux munkamenetről",
+        "image": "Kép",
+        "label": "Terminál eszköztár",
+        "more": "Továbbiak",
+        "paste": "Kép beillesztése",
+        "settingsTitle": "Eszköztár",
+        "upload": "Kép feltöltése",
+        "uploadingImage": "Feltöltés...",
+        "tools": "Eszközök"
+      },
+      "history": {
+        "noTerminalSelected": "Nincs kijelölve terminál",
+        "noTerminalSelectedHint": "Nyisson meg egy SSH terminál fület a parancstörténet megtekintéséhez",
+        "searchPlaceholder": "Történet keresése...",
+        "clearAll": "Összes törlése",
+        "noHistoryEntries": "Nincsenek történetbejegyzések",
+        "trackingDisabled": "A történetkövetés letiltva",
+        "trackingDisabledHint": "Kapcsolja be a Parancstörténetet ezen a gépen az SSH Terminál fülön.",
+        "commandCount_one": "{{count}} parancs",
+        "commandCount_other": "{{count}} parancs",
+        "deleteConfirm": "Eltávolítja ezt a parancsot a történetből?",
+        "clearAllConfirm": "Törli a teljes parancstörténetet ehhez a gazdagéphez?",
+        "clearFailed": "A történet törlése sikertelen",
+        "deleteFailed": "A parancs eltávolítása sikertelen",
+        "settingsTitle": "Történet beállítások"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panelok"
+      },
+      "touchInput": {
+        "enabled": "Érintésvezérlés engedélyezése",
+        "enabledDesc": "Egyujjas érintéses görgetés engedélyezése a terminálokban",
+        "momentumEnabled": "Tehetetlenség engedélyezése",
+        "momentumEnabledDesc": "A csúsztatás után rövid ideig folytatódjon a görgetés",
+        "advanced": "Haladó",
+        "resetDefaults": "Alapértelmezett értékek visszaállítása",
+        "dragThreshold": "Húzási küszöbérték",
+        "maxWheelDelta": "Maximális görgődelta",
+        "momentumSampleWindow": "Tehetetlenség mintavételezési ablak",
+        "releaseGracePeriod": "Engedélyezési türelmi idő",
+        "minimumVelocity": "Minimális sebesség",
+        "maximumVelocity": "Maximális sebesség",
+        "maximumDuration": "Maximális időtartam",
+        "maximumTravel": "Maximális út",
+        "decayTime": "Leépülési idő",
+        "pixelsPerTick": "Pixel tickenként",
+        "maximumFrameInterval": "Maximális képkocka-intervallum",
+        "maximumTicksPerFrame": "Maximális tick képkockánként"
+      },
+      "imageStorage": {
+        "instanceId": "Terminál munkamenet példányazonosító",
+        "instanceIdDesc": "Az egyik csatlakoztatott terminál-fül példányazonosítója, amely a láthatóság tesztelésére szolgál.",
+        "selectedModeUnavailable": "Nem elérhető",
+        "test": "Teszt",
+        "testing": "Tesztelés...",
+        "testFailed": "Nem sikerült tesztelni a képtárolót",
+        "testConnected": "A terminálmunkamenet csatlakoztatva van.",
+        "testNotConnected": "Nincs csatlakoztatott terminálmunkamenet ezzel a példányazonosítóval.",
+        "testSelectedMode": "A feltöltés ezt használná: {{mode}}",
+        "testLocalVisible": "A helyi könyvtár látható a csatlakoztatott gazdagépről.",
+        "testLocalNotVisible": "A helyi könyvtár NEM látható a csatlakoztatott gazdagépről."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Érintéses bemenet",
+            "images": "Képtároló",
+            "sessions": "Munkamenetek",
+            "x11": "X11 továbbítás"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Terminálmunkamenet élettartama",
+            "description": "Mennyi ideig marad életben a kiszolgálón a leválasztott terminál, mielőtt bezárják. Minimum 1, maximum 1440 perc. Azoknak a munkameneteknek, amelyeknek ennél tovább kell élniük, engedélyezze az Auto-Tmux opciót a gazdagépen."
+          },
+          "commandHistoryEnabled": {
+            "label": "Parancstörténet",
+            "description": "Parancstörténet rögzítésének engedélyezése. Letiltás esetén a történet nem mentődik el, függetlenül a gazdagép-specifikus beállításoktól."
+          },
+          "imageStorageMode": {
+            "label": "Tárolási mód",
+            "description": "Hová kerülnek a beillesztett és feltöltött terminálképek. Az Auto a kapcsolattól függően választ, a Helyi és a Távoli (SFTP) rögzített.",
+            "auto": "Automatikus",
+            "local": "Helyi",
+            "remoteSftp": "Távoli (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Helyi könyvtár",
+            "description": "Abszolút elérési út a Termix háttérszolgáltatón, ahová a helyi mód írja a képeket. Mentés után soha nem jelenik meg. Üresen a TERMIX_IMAGE_DIR értéket használja."
+          },
+          "imageHostPath": {
+            "label": "Gazdagép-útvonal",
+            "description": "A helyi könyvtár gazdagépi nézete, amelyet a terminálügynökök kapnak meg."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Mennyi ideig marad meg egy feltöltött kép, milliszekundumban. Üresen a TERMIX_IMAGE_TTL_MS vagy egy órát használ."
+          },
+          "imageMaxCount": {
+            "label": "Maximális képszám",
+            "description": "Egyszerre megtartott képek maximális száma. Üresen a TERMIX_MAX_IMAGE_COUNT vagy 100 értéket használja."
+          },
+          "imageMaxBytes": {
+            "label": "Maximális tárhely (bájt)",
+            "description": "Egyszerre megtartott képek maximális mérete bájtban. Üresen a TERMIX_MAX_IMAGE_STORAGE_BYTES vagy 5 GiB értéket használja."
+          },
+          "sessionPersistence": {
+            "label": "Munkamenetek megtartása leválasztás után",
+            "description": "A leválasztott terminál életben tartása a kiszolgálón a fenti időtartamig, így a fül újranyitásakor ott folytatja, ahol abbahagyta."
+          },
+          "x11Display": {
+            "label": "X11 továbbításhoz használt X szerver",
+            "description": "Ahol megjelennek az X11 továbbítással rendelkező hostokról érkező ablakok, például localhost:0. A Termix szerverről elérhetőnek kell lennie, ezért ez főleg az asztali alkalmazásra vonatkozik, ha a számítógépen VcXsrv, XQuartz vagy Xwayland fut. Hagyja üresen az X11 továbbítás letiltásához.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Eszköztár megjelenítése",
+            "description": "Egy sáv a terminál szélén, amely tartalmazza a gazdagép eszközeit és az élő statisztikákat."
+          },
+          "enableTerminalPanels": {
+            "label": "Panel sáv megjelenítése",
+            "description": "Egy sáv a terminál mellett, amely megnyitja a fájlok, konténerek és metrikák paneljeit."
+          },
+          "terminalPanelSide": {
+            "label": "Oldal",
+            "description": "Ahol a panel először megnyílik. A panelt később is áthelyezheti.",
+            "right": "Jobb",
+            "left": "Bal",
+            "bottom": "Alsó"
+          },
+          "terminalPanelButtons": {
+            "label": "Panelok",
+            "description": "Panelok be- és kikapcsolása, valamint sorrendjük módosítása.",
+            "reset": "Visszaállítás",
+            "moveUp": "Mozgatás felfelé",
+            "moveDown": "Mozgatás lefelé"
+          },
+          "terminalToolbarPosition": {
+            "label": "Pozíció",
+            "description": "A terminál melyik szélén helyezkedik el az eszköztár.",
+            "bottom": "Alul",
+            "top": "Felül"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Élő statisztikák",
+            "description": "Élő gazdagép-statisztikák megjelenítése az eszköztár jobb oldalán."
+          },
+          "enableCommandHistory": {
+            "label": "Parancstörténet",
+            "description": "A ebben a terminálban futtatott parancsok rögzítése a történet és az automatikus kiegészítés számára"
+          },
+          "connectFrom": {
+            "label": "Csatlakozás innen (mobilalkalmazás)",
+            "description": "Ahol a mobilalkalmazás megnyitja az SSH-t ehhez a hosthoz: a telefonon, ezen a szerveren, vagy a telefonon, ha elérheti a hostot.",
+            "auto": "Automatikus",
+            "device": "A telefon",
+            "server": "Ez a szerver"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare-alagút",
+            "description": "Az SSH-forgalom irányítása a Cloudflare Zero Truston keresztül WebSocketen"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Alagút hosztneve",
+            "description": "A Cloudflare-alagút nyilvános hosztneve"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Alagút portja",
+            "description": "Cloudflare edge HTTPS/WSS port"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access szolgáltatás token kliensazonosítója"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access szolgáltatási token ügyfél titka"
+          },
+          "enableTerminal": {
+            "label": "Terminál engedélyezése",
+            "description": "SSH terminál biztosítása ehhez a gazdagéphez."
+          },
+          "theme": {
+            "label": "Téma"
+          },
+          "cursorBlink": {
+            "label": "Villanó kurzor"
+          },
+          "cursorStyle": {
+            "label": "Kurzor stílusa"
+          },
+          "fontSize": {
+            "label": "Betűméret"
+          },
+          "fontFamily": {
+            "label": "Betűtípus"
+          },
+          "scrollback": {
+            "label": "Visszagörgetés"
+          },
+          "letterSpacing": {
+            "label": "Karaktertávolság"
+          },
+          "padding": {
+            "label": "Margó"
+          },
+          "lineHeight": {
+            "label": "Sormagasság"
+          },
+          "bellStyle": {
+            "label": "Csengő"
+          },
+          "minimumContrastRatio": {
+            "label": "Minimális kontrasztarány"
+          },
+          "backgroundImage": {
+            "label": "Háttérkép"
+          },
+          "backgroundImageOpacity": {
+            "label": "Háttérkép átlátszósága"
+          },
+          "customThemeColors": {
+            "label": "Egyéni témaszínek"
+          },
+          "rightClickSelectsWord": {
+            "label": "Jobb klikk kijelöl szót"
+          },
+          "wheelZoom": {
+            "label": "Nagyítás Ctrl vagy Cmd + görgővel"
+          },
+          "macOptionIsMeta": {
+            "label": "Option a Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Gyors görgetés billentyűje"
+          },
+          "fastScrollSensitivity": {
+            "label": "Gyors görgetés sebessége"
+          },
+          "backspaceMode": {
+            "label": "Vissza"
+          },
+          "autoMosh": {
+            "label": "Automatikus mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh parancs"
+          },
+          "autoTmux": {
+            "label": "Automatikus tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Kérdezzen, ha egy tmux munkamenet létezik"
+          },
+          "useSSHTitle": {
+            "label": "Az SSH cím használata"
+          },
+          "syntaxHighlighting": {
+            "label": "Szintaxis kiemelés"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Szintaxis kiemelés kategóriái"
+          },
+          "linkClickBehavior": {
+            "label": "Hivatkozás kattintás"
+          },
+          "localEcho": {
+            "label": "Helyi visszajelzés"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Jelszókitöltés ajánlása"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Sudo kitöltés"
+          },
+          "suPasswordAutoFill": {
+            "label": "su parancsok kitöltése"
+          },
+          "autoReconnect": {
+            "label": "Automatikus újracsatlakozás"
+          },
+          "terminalToolbarLabels": {
+            "label": "Gombfeliratok",
+            "description": "Keskeny termináloknál a feliratok automatikusan eltűnnek.",
+            "labeled": "Ikonok és feliratok",
+            "icons": "Csak ikonok"
+          },
+          "terminalToolbarButtons": {
+            "label": "Gombok",
+            "description": "Gombok be- és kikapcsolása, sorrendjük módosítása.",
+            "reset": "Visszaállítás",
+            "moveUp": "Mozgatás felfelé",
+            "moveDown": "Mozgatás lefelé",
+            "tmuxHint": "Csak akkor jelenik meg, ha csatlakoztatva van a tmux"
+          },
+          "keepOpenOnExit": {
+            "label": "Fül megnyitva tartása kilépéskor"
+          },
+          "forwardX11": {
+            "label": "X11 továbbítás",
+            "description": "A terminálban indított grafikus programok ablakainak megjelenítése, például az xclock vagy egy beállítóeszköz. Ehhez X szervert kell beállítani a Beállításokban, SSH Terminál alatt, és az X11Forwarding yes beállításnak meg kell lennie a hoston."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Parancs automatikus kiegészítés",
+            "description": "Nyomja meg a Tab billentyűt egy parancs neve begépelése közben, hogy a korábban futtatott parancsok közül válasszon. A fájlok nevei és az argumentumok továbbra is a shell által automatikusan kiegészítődnek."
+          },
+          "customThemes": {
+            "label": "Mentett témák"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Makró gombok mindig láthatók",
+            "description": "A makrók alatti futtatás és törlés gombok mindig láthatók maradnak. Kapcsold ki, ha csak rámutatáskor jelenjenek meg."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Előzmények gombok mindig láthatók",
+            "description": "A parancsok alatti másolás és törlés gombok mindig láthatók maradnak. Kapcsold ki, ha csak rámutatáskor jelenjenek meg."
+          },
+          "displayTitle": "Megjelenítés",
+          "zmodem": {
+            "label": "rz és sz fájlküldések",
+            "description": "Fájlok feltöltése és letöltése az rz és sz (lrzsz) segítségével közvetlenül a terminálban."
+          },
+          "rightClickAction": {
+            "label": "Jobb klikk a terminálban",
+            "description": "Tartsa lenyomva a Shift billentyűt a terminálmenü megjelenítéséhez, vagy másoljon és illesszen be, ha a menü a választott opció",
+            "copyPaste": "Másolás vagy beillesztés",
+            "menu": "Terminálmenü",
+            "native": "Böngészőmenü"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V beillesztés",
+            "description": "Kapcsolja ki, ha a Ctrl+V-t a shell-nek szeretné elküldeni. A Ctrl+Shift+V továbbra is beilleszt"
+          },
+          "copyOnSelect": {
+            "label": "Kijelölt szöveg automatikus másolása",
+            "description": "A szöveget azonnal másolja, amikor kijelöli a terminálban"
+          },
+          "gpuRendering": {
+            "label": "GPU alapú megjelenítés",
+            "description": "A terminál WebGL-lel történő rajzolása, amely jól kezeli a nagy kimenetet. Kapcsolja ki, ha a szöveg helytelenül jelenik meg."
+          },
+          "inlineImages": {
+            "label": "Inline képek",
+            "description": "A sixel vagy az iTerm képformátummal nyomtatott képek megjelenítése, például a chafa vagy a yazi előnézetek."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Helyi terminál"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Élő terminálmunkamenetek használata",
+          "description": "Lehetővé teszi, hogy más funkciók, például a munkamenetmegosztás és rögzítés, hozzáférjenek az élő terminálmunkamenetekhez."
+        },
+        "history": {
+          "title": "Parancselőzmények olvasása",
+          "description": "Lehetővé teszi, hogy más funkciók, például az AI asszisztens, olvassa a parancselőzményeidet."
+        },
+        "monitor": {
+          "title": "Mindenki munkameneteinek megtekintése",
+          "description": "Lehetővé teszi más funkciók számára, például a Munkamenet-rögzítés számára, hogy felsorolják, megtekintsék és lezárják minden felhasználó élő terminálmunkameneteit."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminál",
+        "addHost": "Host hozzáadása",
+        "applyGlobalThemeTooltip": "Ez a téma alkalmazása",
+        "backgroundImageDesc": "Opcionális URL a terminál háttérképéhez",
+        "backgroundImageLabel": "Háttérkép URL",
+        "backgroundImageOpacityLabel": "Háttérkép átlátszósága",
+        "backspaceMode": "Vissza mód",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Vissza mód",
+        "backspaceModeNormal": "Normál (DEL)",
+        "behaviorAndAdvanced": "Viselkedés és haladó",
+        "bellStyle": "Csengés stílusa",
+        "bellStyleBoth": "Mindkettő",
+        "bellStyleLabel": "Csengés stílusa",
+        "bellStyleNone": "Nincs",
+        "bellStyleSound": "Hang",
+        "bellStyleVisual": "Vizuális",
+        "colorTheme": "Színtéma",
+        "cursorBlink": "Kurzor villogása",
+        "cursorBlinking": "Kurzor villogása",
+        "cursorBlinkingDesc": "A terminál kurzor villogó animációjának engedélyezése",
+        "cursorStyle": "Kurzor stílus",
+        "cursorStyleBar": "Sáv",
+        "cursorStyleBlock": "Blokk",
+        "cursorStyleLabel": "Kurzor stílus",
+        "cursorStyleUnderline": "Aláhúzás",
+        "customThemeAnsiColors": "ANSI színek",
+        "customThemeBackground": "Háttér",
+        "customThemeBlack": "Fekete",
+        "customThemeBlue": "Kék",
+        "customThemeBrightBlack": "Világos fekete",
+        "customThemeBrightBlue": "Világos kék",
+        "customThemeBrightCyan": "Világos cián",
+        "customThemeBrightGreen": "Világos zöld",
+        "customThemeBrightMagenta": "Világos bíbor",
+        "customThemeBrightRed": "Világos piros",
+        "customThemeBrightWhite": "Világos fehér",
+        "customThemeBrightYellow": "Világos sárga",
+        "customThemeColors": "Egyéni színek",
+        "customThemeCursor": "Kurzor",
+        "customThemeCursorAccent": "Kurzor kiemelés",
+        "customThemeCyan": "Cián",
+        "customThemeForeground": "Előtér",
+        "customThemeGreen": "Zöld",
+        "customThemeMagenta": "Bíbor",
+        "customThemeRed": "Piros",
+        "customThemeResetTooltip": "Alapértelmezett értékek visszaállítása",
+        "customThemeSelection": "Kijelölés",
+        "customThemeWhite": "Fehér",
+        "customThemeYellow": "Sárga",
+        "deleteGlobalThemeTooltip": "Téma törlése",
+        "docsLink": "Dokumentáció megtekintése",
+        "enableAutoMosh": "Automatikus Mosh engedélyezése",
+        "enableAutoMoshDesc": "Mosh használata az SSH helyett, ha elérhető",
+        "enableAutoTmux": "Automatikus tmux engedélyezése",
+        "autoTmuxAskWhenOne": "Kérdezzen, ha egy munkamenet létezik",
+        "autoTmuxAskWhenOneDesc": "Mutasd a munkamenet-választót akkor is, ha csak egy tmux munkamenet van, így egy új lap saját munkamenetet indíthat, ahelyett hogy csatlakozna meglévőhöz",
+        "enableAutoTmuxDesc": "A shell és a benne futó folyamatok életben tartása kapcsolatbontás és böngésző újraindítás esetén tmux használatával (a tmux-nak telepítve kell lennie a hoston)",
+        "fastScrollModifier": "Gyors görgetés módosítója",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Gyors görgetés módosítója",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Gyors görgetés érzékenysége",
+        "fastScrollSensitivityLabel": "Gyors görgetés érzékenysége",
+        "fontFamily": "Betűtípus-család",
+        "fontFamilyCustomHint": "Válasszon egy beépített betűtípust, vagy válassza az Egyéni lehetőséget, és írja be pontosan a rendszerén már telepített betűtípus nevét (pl. MesloLGS NF, Noto Sans Mono). A Termix nem telepíthet betűtípusokat, először telepítse azt az operációs rendszerére.",
+        "fontFamilyCustomOption": "Egyéni...",
+        "fontFamilyCustomPlaceholder": "Betűtípus pontos neve, pl. MesloLGS NF",
+        "fontFamilyLabel": "Betűtípus-család",
+        "fontSize": "Betűméret",
+        "fontSizeLabel": "Betűméret",
+        "hostNotFound": "Host nem található",
+        "letterSpacing": "Karaktertávolság",
+        "letterSpacingPx": "Karaktertávolság (px)",
+        "paddingPx": "Margó (px)",
+        "lineHeight": "Sormagasság",
+        "lineHeightLabel": "Sormagasság",
+        "linkClickBehaviorConfirm": "Felugró ablak megjelenítése a megnyitás vagy másolás választásához",
+        "linkClickBehaviorDesc": "Ez vezérli, mi történik, amikor a terminálban egy hivatkozásra kattint. A Ctrl+kattintás (Mac-en Cmd+kattintás) mindig azonnal megnyitja azt. A 'Alapértelmezett' beállítás követi az alkalmazásszintű beállítást.",
+        "linkClickBehaviorDirect": "Közvetlen megnyitás",
+        "linkClickBehaviorModifier": "Megnyitás Ctrl+kattintással (Mac-en Cmd+kattintás)",
+        "linkClickBehaviorLabel": "Hivatkozás-kattintás viselkedése",
+        "loadingHost": "Host betöltése...",
+        "localEchoAuto": "Automatikus",
+        "localEchoDesc": "Biztonságos, nyomtatható billentyűleütések helyi előrejelzése lassú kapcsolatoknál. A jelszó-kérések és a vezérlő bemenetek soha nem jelennek meg.",
+        "localEchoLabel": "Helyi visszajelzés",
+        "localEchoOff": "Ki",
+        "localEchoOn": "Mindig be",
+        "macOptionIsMetaLabel": "Az Option billentyű Meta-t küld",
+        "macOptionIsMetaShortDesc": "Kapcsold ki, ha speciális karaktereket (pl. @ vagy |) szeretnél gépelni az Option/Alt billentyűvel macOS-en, ahelyett, hogy Meta-t küldenél",
+        "moshCommand": "MOSH parancs",
+        "moshCommandLabel": "MOSH parancs",
+        "noSavedThemes": "Még nincsenek mentett témák",
+        "none": "Egyik sem",
+        "passwordPromptAutoFillDesc": "Ajánlja a mentett jelszó kitöltését, amikor a terminál kéri. Kapcsold ki, ha soha ne töltse be automatikusan semmilyen jelszót ezen a hoszton.",
+        "passwordPromptAutoFillLabel": "Jelszó automatikus kitöltés ajánlása",
+        "autoReconnectLabel": "Automatikus újracsatlakozás",
+        "autoReconnectDesc": "Automatikus újracsatlakozás, ha az SSH-kapcsolat megszakad, például hálózati zavar vagy alvó mód miatt. Megőrzi a görgetési előzményeket.",
+        "rightClickSelectsWord": "Jobb klikk kijelöli a szót",
+        "rightClickSelectsWordLabel": "Jobb klikk kijelöli a szót",
+        "rightClickSelectsWordShortDesc": "A kurzor alatti szó kijelölése jobb klikkre",
+        "wheelZoomLabel": "Nagyítás Ctrl/Cmd + görgetéssel",
+        "wheelZoomShortDesc": "A betűméret módosítása görgetéssel, miközben nyomva tartod a Ctrl vagy Cmd billentyűt",
+        "saveAsGlobalTheme": "Mentés globális témaként",
+        "saveGlobalThemeError": "A téma mentése sikertelen",
+        "saveGlobalThemeNamePrompt": "Adj nevet ennek a témának",
+        "saveGlobalThemeSuccess": "Téma mentve",
+        "savedThemesLabel": "Mentett témák",
+        "scrollbackBufferLabel": "Görgetési puffer",
+        "scrollbackMaxLines": "Az előzményekben megtartott sorok maximális száma",
+        "sudoPasswordAutoFill": "Sudo jelszó automatikus kitöltése",
+        "sudoPasswordAutoFillDesc": "Sudo jelszó tárolása, hogy a hoszt metrikák, a terminál kérések és mások automatikusan futtathassanak jogosultságot igénylő parancsokat.",
+        "sudoPasswordAutoFillLabel": "Sudo jelszó automatikus kitöltése",
+        "suPasswordAutoFillLabel": "Su jelszó automatikus kitöltése",
+        "suPasswordAutoFillDesc": "Su parancsnál ajánlja fel a másik hoston mentett jelszót, amelynek ugyanaz a címe, és ahhoz a felhasználóhoz kapcsolódik, akire az su vált",
+        "syntaxCategoryIpAddresses": "IP-címek",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Naplózási szintek",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Címkézett számok",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Fájlpályák",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Időbélyegek",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL-ek",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "A terminál kimenetének színezése (hibák, útvonalak, IP-k, időbélyegek)",
+        "syntaxHighlightingLabel": "Szintaxis kiemelés",
+        "terminalAppearance": "Terminál megjelenése",
+        "theme": "Téma",
+        "themePreview": "Téma előnézet",
+        "useSSHTitleDesc": "A fül címének frissítése a shell ablakcíméből a hoszt neve helyett",
+        "useSSHTitleLabel": "SSH ablakcím használata",
+        "proxmoxLastSyncStatus": {
+          "success": "Sikeres"
+        },
+        "guac": {
+          "permissionLevel": "Jogosultsági szint"
+        },
+        "deleteGlobalThemeConfirm": "Törli a(z) {{name}} témát?",
+        "keepOpenOnExitLabel": "Fül megnyitva tartása kilépéskor",
+        "keepOpenOnExitDesc": "Ha a shell kilép, vagy a kapcsolat megszakad, a fül és a kimenete megmarad. Nyomja meg az Enter billentyűt az újracsatlakozáshoz."
+      },
+      "nav": {
+        "history": "Előzmények",
+        "localTerminal": "Helyi terminál",
+        "terminal": "Terminál",
+        "macros": "Makrók"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Új helyi terminál megnyitása",
+        "copy": "Kijelölés másolása",
+        "paste": "Beillesztés",
+        "clearConsole": "Konzol törlése",
+        "sendControlCode": "Ctrl+betű jel küldése",
+        "sendText": "Szöveg küldése",
+        "controlCodeLabel": "Betű",
+        "textLabel": "Küldendő szöveg",
+        "appendEnterLabel": "Enter lenyomása küldés után",
+        "clipboardPermissionNote": "Egyes böngészőkben előfordulhat, hogy az első használatkor engedélyt kér a vágólap hozzáféréséhez.",
+        "textRequired": "Adja meg a küldendő szöveget",
+        "controlCodeRequired": "Adjon meg egyetlen betűt a vezérlőkódhoz",
+        "builtIn": {
+          "copyCtrlC": "Kijelölés másolása (Ctrl+C, csak szövegkijelölés esetén)",
+          "copyCtrlShiftC": "Kijelölés másolása (Ctrl+Shift+C)",
+          "copyCmdC": "Kijelölés másolása (Cmd+C)",
+          "pasteCtrlShiftV": "Beillesztés a vágólapról (Ctrl+Shift+V)",
+          "ctrlW": "Ctrl+W küldése a shellnek (megakadályozza a böngészőfül bezárását)",
+          "ctrlT": "Ctrl+T küldése a shellnek (megakadályozza az új böngészőfül megnyitását)",
+          "ctrlN": "Ctrl+N küldése a shellnek (megakadályozza az új böngészőablak megnyitását)",
+          "ctrlQ": "Ctrl+Q küldése a shellnek (megakadályozza a böngésző kilépését)"
+        },
+        "toggleBroadcast": "Adatküldés be- vagy kikapcsolása"
+      },
+      "macros": {
+        "title": "Makrók",
+        "description": "Futtasson egy mentett parancssorozatot egy terminálban, és reagáljon a szerver által visszaadott válaszokra.",
+        "target": "Cél",
+        "noTerminal": "Nincs megnyitott terminál",
+        "empty": "Még nincsenek makrók",
+        "emptyHint": "Hozzon létre egy makrót egy terminálfolyamat automatizálásához, például bejelentkezéshez, szolgáltatás újraindításához vagy kérdésekre válaszoláshoz.",
+        "create": "Új makró",
+        "noMatches": "Nincs találat a makrók között.",
+        "stepCount_one": "{{count}} lépés",
+        "stepCount_other": "{{count}} lépés",
+        "back": "Vissza a makrókhoz",
+        "name": "Név",
+        "namePlaceholder": "Webserver újraindítása",
+        "nameRequired": "Adjon nevet a makrónak mentés előtt",
+        "descriptionLabel": "Leírás",
+        "descriptionPlaceholder": "Mit csinál ez a makró (opcionális)",
+        "save": "Mentés",
+        "saved": "Makró mentve",
+        "saveFailed": "A makró nem menthető",
+        "delete": "Törlés",
+        "deleteTitle": "Törli ezt a makrót?",
+        "deleteBody": "A(z) \"{{name}}\" makró véglegesen törlődik. Ez a művelet nem vonható vissza.",
+        "deleted": "Makró törölve",
+        "cancel": "Mégse",
+        "run": "Futtatás",
+        "stop": "Leállítás",
+        "running": "Futás...",
+        "completed": "Makró befejeződött",
+        "failed": "Makró sikertelen",
+        "timedOut": "Időtúllépés a(z) {{pattern}} mintára várva",
+        "needTerminal": "Először nyisson meg és csatlakoztasson egy terminált",
+        "noSteps": "Ez a makró még nem tartalmaz lépéseket. Adjon hozzá egyet lent.",
+        "addStep": "Lépés hozzáadása",
+        "removeStep": "Lépés eltávolítása",
+        "confirmRunTitle": "Makró futtatása?",
+        "confirmRunBody": "A „{{name}}” parancsokat küld a(z) {{host}} kiszolgálónak.",
+        "confirmRunAction": "Makró futtatása",
+        "stepTypes": {
+          "send": {
+            "label": "Parancs küldése",
+            "help": "Szöveget ír be a terminálba, mintha Ön gépelte volna."
+          },
+          "wait": {
+            "label": "Várakozás kimenetre",
+            "help": "Megáll, amíg a kiszolgáló ki nem nyomtatja a megadott szöveget, például egy jelszókérést."
+          },
+          "delay": {
+            "label": "Szünet",
+            "help": "Vár egy rögzített ideig a következő lépés előtt."
+          },
+          "if": {
+            "label": "Ha a kimenet tartalmazza",
+            "help": "Ellenőrzi a kiszolgáló eddig kiírt összes szövegét, majd a két ágra közül az egyiket futtatja."
+          },
+          "repeat": {
+            "label": "Ismétlés",
+            "help": "A benne lévő lépéseket megadott számú alkalommal hajtja végre."
+          }
+        },
+        "send": {
+          "text": "Parancs vagy szöveg",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Enter lenyomása küldés után"
+        },
+        "wait": {
+          "pattern": "Várakozás, amíg a kimenet tartalmazza",
+          "patternPlaceholder": "password:",
+          "timeout": "Feladás után",
+          "onTimeout": "Ha soha nem jelenik meg",
+          "stop": "Makró leállítása",
+          "continue": "Folytatás mindenképpen"
+        },
+        "delay": {
+          "duration": "Várakozás ideje"
+        },
+        "ifStep": {
+          "pattern": "Ha a kimenet tartalmazza",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Ekkor ezt tegye",
+          "else": "Egyébként ezt tegye"
+        },
+        "repeat": {
+          "count": "Ismétlések száma",
+          "times": "alkalommal"
+        },
+        "match": {
+          "useRegex": "Összehasonlítás reguláris kifejezéssel",
+          "invalidRegex": "Érvénytelen reguláris kifejezés, sima szövegként lesz keresve"
+        },
+        "seconds": "másodperc",
+        "search": "Makrók keresése",
+        "settingsTitle": "Makróbeállítások"
+      },
+      "errors": {
+        "remoteServerRequired": "Távoli kiszolgáló szükséges. Csatlakoztasson egy távoli kiszolgálót a Beállításokban, hogy használhassa ezt a csatlakozástípust."
+      },
+      "plugin": {
+        "name": "SSH terminál",
+        "description": "SSH terminálmunkamenetek fülekkel, osztott képernyővel, előzményekkel, makrókkal és helyi terminállal az asztali alkalmazásban."
+      },
+      "zmodem": {
+        "waiting": "A host fájlokat vár (rz).",
+        "choose": "Fájlok kiválasztása",
+        "sending": "{{name}} feltöltése",
+        "receiving": "{{name}} letöltése",
+        "cancel": "Átvitel megszakítása"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Bemenet adatküldése",
+          "stop": "Adatküldés leállítása",
+          "stopShort": "Leállítás",
+          "on": "Adatküldés bekapcsolva",
+          "paused": "Adatküldés szüneteltetve",
+          "pausedForPassword": "Szüneteltetve jelszó-kérésnél",
+          "pause": "Szüneteltetés",
+          "resume": "Folytatás",
+          "members_one": "{{count}} terminál",
+          "members_other": "{{count}} terminál",
+          "allOpen": "Összes nyitva",
+          "thisSplit": "Ez a felosztás",
+          "sameFolder": "Ugyanaz a mappa",
+          "offline": "Offline",
+          "offlineCount_one": "{{count}} offline",
+          "offlineCount_other": "{{count}} offline",
+          "openMore": "Nyisson meg egy másik terminált az adatküldéshez",
+          "compose": "Összeállítás",
+          "composeHint": "Írjon be egy parancsot. A Ctrl+Enter elküldi a csoportnak",
+          "send": "Küldés",
+          "pressEnter": "Enter megnyomása",
+          "skipped_one": "{{count}} offline vagy jelszót kérő terminál kihagyva",
+          "skipped_other": "{{count}} offline vagy jelszót kérő terminál kihagyva"
+        },
+        "fill": {
+          "label": "Jelszó kitöltése",
+          "done_one": "A jelszót {{count}} terminálban kitöltve",
+          "done_other": "A jelszót {{count}} terminálban kitöltve",
+          "noPassword_one": "Nincs mentett jelszó {{count}} terminálhoz",
+          "noPassword_other": "Nincs mentett jelszó {{count}} terminálhoz",
+          "notAsking_one": "{{count}} terminál nem kér jelszót",
+          "notAsking_other": "{{count}} terminál nem kér jelszót"
+        },
+        "find": {
+          "all": "Keresés az összes terminálban",
+          "badRegex": "Ez a reguláris kifejezés érvénytelen",
+          "capped": "Az első {{count}} találat megjelenítése"
+        },
+        "watch": {
+          "title": "Kimenet figyelése",
+          "note": "A szabályok akkor futnak, amikor a Termix nyitva van. Az értesítések a szabály és a host nevét tartalmazzák, soha a kimenetet.",
+          "name": "Szabály neve",
+          "when": "Értesítés, ha",
+          "kindMatch": "A kimenet egyezik",
+          "kindQuiet": "A kimenet csendes",
+          "kindActivity": "Új kimenet a háttérben",
+          "pattern": "Keresendő szöveg",
+          "seconds": "Csendes másodpercek",
+          "add": "Szabály hozzáadása",
+          "delete": "Szabály törlése",
+          "describeMatch": "Egyezik: {{pattern}}",
+          "describeQuiet_one": "Csendes {{count}} másodpercig",
+          "describeQuiet_other": "Csendes {{count}} másodpercig",
+          "describeActivity": "Új kimenet a háttérben",
+          "nameRequired": "Adjon nevet a szabálynak",
+          "patternRequired": "Adja meg a keresendő szöveget",
+          "badRegex": "Ez a reguláris kifejezés érvénytelen",
+          "secondsRequired": "Adjon meg 1 vagy több másodpercet",
+          "fired": "{{rule}} a(z) {{host}} hoston",
+          "saveFailed": "A figyelési szabályok mentése sikertelen",
+          "active_one": "{{count}} figyelő szabály bekapcsolva",
+          "active_other": "{{count}} figyelő szabály bekapcsolva"
+        },
+        "output": {
+          "save": "Kimenet mentése",
+          "copy": "Kimenet másolása",
+          "saveSelection": "Kijelölés mentése",
+          "empty": "Nincs mit menteni",
+          "copied": "Kimenet másolva",
+          "copyFailed": "A kimenet nem másolható"
+        },
+        "fix": {
+          "resetDisplay": "Kijelző visszaállítása",
+          "clearScrollback": "Görgetési előzmények törlése",
+          "resetShell": "Parancssor visszaállítása",
+          "resetShellTitle": "Parancssor visszaállítása?",
+          "resetShellDescription": "Ez a parancs a stty sane és reset utasításokat adja meg a parancssorban. A soron lévő összes szöveg végrehajtódik."
+        },
+        "keys": {
+          "title": "Billentyű küldése",
+          "custom": "Ctrl + betű",
+          "customTitle": "Ctrl + betű küldése",
+          "customDescription": "Írja be a Ctrl-vel együtt küldeni kívánt betűt"
+        },
+        "menu": {
+          "copy": "Másolás",
+          "paste": "Beillesztés",
+          "selectAll": "Összes kijelölése",
+          "find": "Keresés",
+          "clear": "Törlés"
+        },
+        "openTerminalFirst": "Nyisson meg egy SSH terminált az eszközei használatához"
+      },
+      "operations": {
+        "check": {
+          "title": "SSH-bejelentkezés ellenőrzése"
+        },
+        "history": {
+          "title": "Legutóbbi parancsok"
+        },
+        "open": {
+          "title": "Terminál munkamenet megnyitása",
+          "description": "Megnyit egy valódi terminált a gazdagépen, amely a hívások között is nyitva marad, azoknak a programoknak, amelyek kérdéseket tesznek fel vagy folyamatosan futnak. Visszaad egy sessionId-t. A felhasználó megnyithatja ugyanazt a munkamenetet egy lapon, hogy figyелje vagy átvegye az irányítást. Egyetlen parancs futtatásához az Egy parancs futtatása egyszerűbb."
+        },
+        "send": {
+          "title": "Szöveg beírása egy terminál munkamenetbe",
+          "description": "Szöveget ír be egy a Terminál munkamenet megnyitása által létrehozott munkamenetbe, és visszaadja, amit a gazdagép kiírt utána. A resourceKey a sessionId.",
+          "text": "Szöveg",
+          "enter": "Enter megnyomása utána",
+          "wait": "Várakozás a kimenetre (másodperc)"
+        },
+        "screen": {
+          "title": "Terminál munkamenet olvasása",
+          "description": "Visszaadja a Terminál munkamenet megnyitása által létrehozott munkamenet legfrissebb kimenetét sima szövegként. A resourceKey a sessionId."
+        },
+        "close": {
+          "title": "Terminál munkamenet bezárása",
+          "description": "Lezárja a Terminál munkamenet megnyitása által létrehozott munkamenetet. A resourceKey a sessionId."
+        },
+        "run": {
+          "title": "Parancs futtatása",
+          "description": "Futtat egy shell parancsot a gazdagépen SSH-n keresztül, és visszaadja annak kimenetét és kilépési kódját. Nincs terminál, így a kérdéseket feltevő programok nem kapnak választ.",
+          "command": "Parancs",
+          "timeout": "Megállítás után (másodperc)"
+        },
+        "login": {
+          "title": "SSH-bejelentkezés"
+        },
+        "sessions": {
+          "title": "Nyitott terminálmunkamenetek"
+        },
+        "session": {
+          "title": "Terminálmunkamenetek",
+          "state": "Állapot",
+          "started": "Indítás"
+        }
+      },
+      "card": {
+        "title": "Nyitott terminálok",
+        "loading": "Betöltés...",
+        "empty": "Nincsenek nyitott terminálmunkamenetek",
+        "agent": "MI",
+        "connected": "Csatlakoztatva",
+        "detached": "Leválasztva",
+        "tmux": "tmux {{name}}",
+        "refresh": "Frissítés"
+      }
     }
   }
 }

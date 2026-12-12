@@ -2106,6 +2106,956 @@
           "title": "מחובר"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "הוסף",
+        "arrowDown": "חץ למטה",
+        "arrowLeft": "חץ לשמאל",
+        "arrowRight": "חץ לימין",
+        "arrowUp": "חץ למעלה",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "בוצע",
+        "editQuickKeys": "עריכת מקשים מהירים",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "הדבק",
+        "quickKeyPlaceholder": "למשל: sudo ",
+        "quickKeysDesc": "לחץ על × כדי להסיר. תומך עד 8 תווים.",
+        "quickKeysTitle": "מקשים מהירים",
+        "removeQuickKey": "הסר",
+        "resetDefaults": "אפס לברירות מחדל",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "התחבר למארחים שמאחורי Cloudflare Tunnel באמצעות תעבורת WebSocket מקורית, ללא פתיחת פורט 22 גולמי לאינטרנט הציבורי.",
+        "enableCloudflareTunnel": "הפעל Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "הפנה תעבורת SSH דרך Cloudflare Zero Trust (WSS) באמצעות הכתובת הראשית של המארח במקום שקעי TCP ישירים.",
+        "cloudflareTunnelHostname": "שם מארח של ה-Tunnel",
+        "cloudflareTunnelHostnameDesc": "דומיין ציבורי המופנה לשירות המקור של SSH ב-Cloudflare Tunnel (השאר ריק כדי להשתמש בכתובת הראשית של המארח).",
+        "cloudflareTunnelPort": "פורט ה-Tunnel",
+        "cloudflareTunnelPortDesc": "פורט HTTPS/WSS בקצה ב-Cloudflare (ברירת מחדל היא 443).",
+        "cloudflareTunnelClientId": "מזהה לקוח של אסימון שירות",
+        "cloudflareTunnelClientIdDesc": "כותרת אופציונלית CF-Access-Client-Id. נדרש רק אם מדיניות Cloudflare Access Zero Trust אכופה אסימוני שירות.",
+        "cloudflareTunnelClientSecret": "סוד לקוח של אסימון שירות",
+        "cloudflareTunnelClientSecretDesc": "כותרת CF-Access-Client-Secret אופציונלית לאימות Cloudflare Access.",
+        "clipboardHttpWarning": "לא ניתן לקרוא את הלוח. דפדפנים מסוימים מגבילים גישה ללוח מחוץ ל-HTTPS - נסה Ctrl+V במקום, או הפעל את Termix דרך HTTPS.",
+        "connecting": "מתחבר...",
+        "connectionLost": "החיבור אבד",
+        "requestAccess": "בקש גישה",
+        "verifyAccess": "אמת",
+        "recording": "הקלטה",
+        "editHost": "עריכת מארח",
+        "connectionRejected": "החיבור נדחה על ידי השרת. אנא בדוק את פרטי האימות והתצורה הרשתית שלך.",
+        "connectionTimeout": "פג תוקף חיבור",
+        "hostKeyRejected": "אימות מפתח מארח SSH נדחה. החיבוט בוטל.",
+        "linkDialogCopy": "העתק",
+        "linkDialogOpen": "פתח",
+        "linkDialogTitle": "פתח קישור",
+        "maxReconnectAttemptsReached": "הושג מספר ניסיונות החיבור מחדש המקסימלי",
+        "noHostSelected": "לא נבחר מארח",
+        "passwordPromptFillTitle": "להזין את הסיסמה השמורה לשאילתה זו?",
+        "suPasswordFillTitle": "להזין את הסיסמה השמורה עבור {{user}}?",
+        "reconnect": "חבר מחדש",
+        "reconnected": "החיבור מחדש בוצע בהצלחה",
+        "reconnecting": "מתחבר מחדש... ({{attempt}}/{{max}})",
+        "autoReconnecting": "החיבור אבד, מתחבר מחדש...",
+        "searchCaseSensitive": "התאם רישיות",
+        "searchClose": "סגור (Escape)",
+        "searchNext": "התאמה הבאה (Enter)",
+        "searchNoResults": "אין תוצאות",
+        "searchPlaceholder": "חפש",
+        "searchPrevious": "התאמה קודמת (Shift+Enter)",
+        "searchRegex": "השתמש בביטוי רגולרי",
+        "searchResultCount": "{{index}} מתוך {{count}}",
+        "searchWholeWord": "התאם מילה שלמה",
+        "sessionTakenOver": "האסימון הזה נפתח בחלון או בלשונית אחרת.",
+        "tmuxAttached": "לקוחות מחוברים",
+        "tmuxAttachedCount_one": "{{count}} מחובר",
+        "tmuxAttachedCount_two": "{{count}} מחוברים",
+        "tmuxAttachedCount_other": "{{count}} מחוברים",
+        "tmuxCopyHint": "התאם את הבחירה ולחץ Enter כדי להעתיק ללוח",
+        "tmuxCreateNew": "התחל הפעלה חדשה",
+        "tmuxDetached": "נתק מההפעלה של tmux",
+        "tmuxLastActivity": "פעילות אחרונה",
+        "tmuxSessionAttached": "הפעלת tmux מחוברת: {{name}}",
+        "tmuxSessionCreated": "הפעלת tmux נוצרה: {{name}}",
+        "tmuxSessionPickerDesc": "נמצאו הפעלות tmux קיימות במארח זה. בחר אחת כדי להתחבר מחדש או צור הפעלה חדשה.",
+        "tmuxSessionPickerTitle": "הפעלות tmux",
+        "tmuxTimeDays": "לפני {{count}} ימים",
+        "tmuxTimeHours": "{{count}} שעות",
+        "tmuxTimeJustNow": "עכשיו",
+        "tmuxTimeMinutes": "{{count}} דקות",
+        "tmuxUnavailable": "tmux לא מותקן במארח המרוחק, חוזר ל-shell סטנדרטי",
+        "tmuxWindowCount_one": "{{count}} חלון",
+        "tmuxWindowCount_two": "{{count}} חלונות",
+        "tmuxWindowCount_other": "{{count}} חלונות",
+        "tmuxWindows": "חלונות",
+        "unknownError": "אירעה שגיאה לא ידועה",
+        "websocketAbnormalClose": "החיבור נסגר באופן בלתי צפוי. ייתכן שמדובר בבעיה בתצורת reverse proxy או SSL. אנא בדוק את יומני השרת.",
+        "websocketError": "שגיאה בחיבור WebSocket",
+        "clipboardReadFailed": "קריאה מהלוח נכשלה. ודא שניתנו הרשאות ללוח.",
+        "clipboardWriteFailed": "העתקה ללוח נכשלה. ודא שהדף מוגש דרך HTTPS או localhost.",
+        "connected": "מחובר",
+        "totpCodeLabel": "קוד אימות",
+        "duplicateTab": "שכפול לשונית",
+        "imageChooseFile": "בחר קובץ תמונה",
+        "imageUploaded": "התמונה הועלתה: {{path}}",
+        "imageClipboardUnavailable": "דפדפן זה אינו יכול לקרוא תמונות מהלוח",
+        "imageClipboardEmpty": "לא נמצאה תמונה בלוח",
+        "fileDropHint": "גרור קובץ לכאן כדי להעלות אותו",
+        "fileDropFolder": "לא ניתן להעלות תיקיות. גרור את הקבצים בתוכן במקום זאת",
+        "fileTooLarge": "{{name}} גדול מ-50 MB. העלה קבצים גדולים יותר באמצעות rz או מנהל קבצים",
+        "localShell": "Shell של מסוף מקומי",
+        "localBackendUnreachable": "לא ניתן להגיע לשרת המקומי",
+        "processExited": "התהליך הסתיים ({{code}})",
+        "sharedAuthLoadFailed": "לא ניתן היה לטעון את התחברות ה-SSH המשותפת",
+        "sessionExpiredLogin": "הפעלה ב-Termix הסתיימה. אנא התחבר שוב.",
+        "imageUploadFailed": "העלאת התמונה נכשלה",
+        "imageUploadedNotPasted": "התמונה הועלתה, אך המסוף לא היה פתוח להדבקתה: {{path}}",
+        "fileUploaded": "הקובץ הועלה: {{path}}",
+        "fileUploadFailed": "העלאת הקובץ נכשלה",
+        "fileUploadedNotPasted": "הקובץ הועלה, אך המסוף לא היה פתוח להדבקתו: {{path}}",
+        "clipboardImageReadFailed": "לא ניתן היה לקרוא מהלוח",
+        "autocompleteHintComplete": "Tab או Enter להשלמה",
+        "autocompleteHintNavigate": "↑↓ לנווט",
+        "autocompleteHintClose": "Esc לסגירה",
+        "cloudflareTunnelClientSecretPlaceholder": "סוד אסימון שירות אופציונלי",
+        "cloudflareTunnelClientSecretPlaceholderNew": "סוד אסימון שירות חדש",
+        "secretSaved": "נשמר",
+        "secretReplace": "החלף",
+        "secretClear": "נקה",
+        "secretCancel": "ביטול",
+        "hideSecret": "הסתר סוד",
+        "showSecret": "הצג סוד",
+        "sessionEndedKeepOpen": "ההפעלה הסתיימה. לחץ על Enter כדי להתחבר מחדש.",
+        "askUsername": {
+          "title": "התחבר כ",
+          "description": "{{host}} מבקש שם משתמש בכל פעם. הקלד את השם שברצונך להתחבר כמותו.",
+          "connect": "התחבר",
+          "cancelled": "לא סופק שם משתמש"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "ניתוק מ-tmux",
+        "detachTmuxDescription": "ניתוק מהמפגש של tmux",
+        "image": "תמונה",
+        "label": "סרגל כלים של מסוף",
+        "more": "עוד",
+        "paste": "הדבקת תמונה",
+        "settingsTitle": "סרגל כלים",
+        "upload": "העלאת תמונה",
+        "uploadingImage": "מעלה...",
+        "tools": "כלים"
+      },
+      "history": {
+        "noTerminalSelected": "לא נבחר מסוף",
+        "noTerminalSelectedHint": "פתח לשונית מסוף SSH כדי לצפות בהיסטוריית הפקודות שלו",
+        "searchPlaceholder": "חיפוש בהיסטוריה...",
+        "clearAll": "ניקוי הכל",
+        "noHistoryEntries": "אין ערכים בהיסטוריה",
+        "trackingDisabled": "מעקב היסטוריה מושבת",
+        "trackingDisabledHint": "הפעל היסטוריית פקודות בלשונית מסוף SSH של מארח זה.",
+        "commandCount_one": "{{count}} פקודה",
+        "commandCount_two": "{{count}} פקודות",
+        "commandCount_other": "{{count}} פקודות",
+        "deleteConfirm": "להסיר פקודה זו מההיסטוריה?",
+        "clearAllConfirm": "למחוק את כל היסטוריית הפקודות עבור מארח זה?",
+        "clearFailed": "לא ניתן היה למחוק את ההיסטוריה",
+        "deleteFailed": "לא ניתן היה להסיר את הפקודה",
+        "settingsTitle": "הגדרות היסטוריה"
+      },
+      "terminalPanels": {
+        "settingsTitle": "לוחות"
+      },
+      "touchInput": {
+        "enabled": "הפעלת קלט מגע",
+        "enabledDesc": "לאפשר גלילה במגע באצבע אחת במסופים",
+        "momentumEnabled": "הפעלת תנע",
+        "momentumEnabledDesc": "המשך גלילה קצרה לאחר החלקה",
+        "advanced": "מתקדם",
+        "resetDefaults": "איפוס לערכי ברירת מחדל",
+        "dragThreshold": "סף גרירה",
+        "maxWheelDelta": "מקסימום דלתא של גלגל",
+        "momentumSampleWindow": "חלון דגימת תנע",
+        "releaseGracePeriod": "תקופת חסד לשחרור",
+        "minimumVelocity": "מהירות מינימלית",
+        "maximumVelocity": "מהירות מקסימלית",
+        "maximumDuration": "משך מקסימלי",
+        "maximumTravel": "מרחק מקסימלי",
+        "decayTime": "זמן דעיכה",
+        "pixelsPerTick": "פיקסלים לכל טיק",
+        "maximumFrameInterval": "מרווח פריימים מקסימלי",
+        "maximumTicksPerFrame": "מקסימום טיקים לפריים"
+      },
+      "imageStorage": {
+        "instanceId": "מזהה מופע של מפגש מסוף",
+        "instanceIdDesc": "מזהה מופע (Instance ID) של אחד מלשוניות הטרמינל המחוברים שלך, משמש לבדיקת נראות.",
+        "selectedModeUnavailable": "לא זמין",
+        "test": "בדיקה",
+        "testing": "מבצע בדיקה...",
+        "testFailed": "הבדיקה של אחסון תמונות נכשלה",
+        "testConnected": "הפעלת הטרמינל מחוברת.",
+        "testNotConnected": "אין הפעלת טרמינל מחוברת עם מזהה מופע זה.",
+        "testSelectedMode": "העלאה תשתמש ב: {{mode}}",
+        "testLocalVisible": "התיקייה המקומית נראית מהמארח המחובר.",
+        "testLocalNotVisible": "התיקייה המקומית אינה נראית מהמארח המחובר."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "קלט מגע",
+            "images": "אחסון תמונות",
+            "sessions": "הפעלות",
+            "x11": "העברת X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "שמירת הפעלות טרמינל",
+            "description": "כמה זמן טרמינל מנותק נשמר פעיל בשרת לפני הסגירה. מינימום 1, מקסימום 1440 דקות. עבור הפעלות שחייבות להימשך מעבר לזמן זה, הפעל Auto-Tmux על המארח."
+          },
+          "commandHistoryEnabled": {
+            "label": "היסטוריית פקודות",
+            "description": "אפשר הקלטת היסטוריית פקודות. כשמושבת, ההיסטוריה אינה נשמרת ללא קשר להגדרות המארח."
+          },
+          "imageStorageMode": {
+            "label": "מצב אחסון",
+            "description": "לאן תמונות טרמינל מדובבות ומעולות נכתבות. אוטומטי בוחר לפי החיבור, מקומי ורחוק (SFTP) הם קבועים.",
+            "auto": "אוטומטי",
+            "local": "מקומי",
+            "remoteSftp": "רחוק (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "תיקייה מקומית",
+            "description": "נתיב מוחלט ב-Backend של Termix שבו מצב מקומי כותב תמונות. לעולם לא מוצג לאחר השמירה. ריק משתמש ב-TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "נתיב במארח",
+            "description": "התצוגה בצד המארח של התיקייה המקומית שהסוכנים בטרמינל מקבלים."
+          },
+          "imageTtlMs": {
+            "label": "TTL (מילי-שניות)",
+            "description": "כמה זמן תמונה מעולה נשמרת, במילי-שניות. ריק משתמש ב-TERMIX_IMAGE_TTL_MS או שעה אחת."
+          },
+          "imageMaxCount": {
+            "label": "מקסימום תמונות",
+            "description": "מספר התמונות המקסימלי שנשמר בו זמנית. ריק משתמש ב-TERMIX_MAX_IMAGE_COUNT או 100."
+          },
+          "imageMaxBytes": {
+            "label": "מקסימום בתים לאחסון",
+            "description": "מספר הבתים המקסימלי של תמונות שנשמר בו זמנית. ריק משתמש ב-TERMIX_MAX_IMAGE_STORAGE_BYTES או 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "שמור הפעלות לאחר ניתוק",
+            "description": "שמור טרמינל מנותק פעיל בשרת לזמן הנ\"ל, כך שפתיחת הלשונית מחדש תמשיך מאיפה שהפסיקה."
+          },
+          "x11Display": {
+            "label": "שרת X להעברת X11",
+            "description": "המיקום שבו מופיעים חלונות ממארחים עם העברת X11, כמו localhost:0. חייב להיות נגיש משרת Termix, ולכן זה בעיקר ליישום שולחן העבודה עם VcXsrv, XQuartz או Xwayland במחשב הזה. השאר ריק כדי לכבות את העברת X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "הצג סרגל כלים",
+            "description": "סרגל לאורך שפת הטרמינל עם הכלים והסטטיסטיקות החיות של המארח הזה."
+          },
+          "enableTerminalPanels": {
+            "label": "הצג שורת לוחות",
+            "description": "שורה ליד הטרמינל שפותחת את לוחות הקבצים, המיכלים והמטריקות."
+          },
+          "terminalPanelSide": {
+            "label": "צד",
+            "description": "איפה לוח נפתח לראשונה. עדיין אפשר להזיז אותו מהלוח.",
+            "right": "ימין",
+            "left": "שמאל",
+            "bottom": "מטה"
+          },
+          "terminalPanelButtons": {
+            "label": "לוחות",
+            "description": "הפעל או כבה לוחות ושנה את הסדר שלהם.",
+            "reset": "אפס",
+            "moveUp": "הזז למעלה",
+            "moveDown": "הזז למטה"
+          },
+          "terminalToolbarPosition": {
+            "label": "מיקום",
+            "description": "לאיזו שפה של הטרמינל סרגל הכלים יוצמד.",
+            "bottom": "תחתון",
+            "top": "עליון"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "סטטיסטיקות חיות",
+            "description": "הצג סטטיסטיקות מארח חיות בצד ימין של סרגל הכלים."
+          },
+          "enableCommandHistory": {
+            "label": "היסטוריית פקודות",
+            "description": "הקלט פקודות שרצות בטרמינל זה עבור היסטוריה והשלמה אוטומטית"
+          },
+          "connectFrom": {
+            "label": "חיבור מ- (אפליקציה ניידת)",
+            "description": "איפה האפליקציה הניידת פותחת SSH עבור מארח זה: הטלפון, השרת הזה, או הטלפון כשהוא יכול להגיע למארח.",
+            "auto": "אוטומטי",
+            "device": "הטלפון",
+            "server": "השרת הזה"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "מנהרת Cloudflare",
+            "description": "העברת תעבורת SSH דרך Cloudflare Zero Trust באמצעות WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "שם מארח של המנהרה",
+            "description": "שם מארח ציבורי של מנהרת Cloudflare"
+          },
+          "cloudflareTunnelPort": {
+            "label": "פורט המנהרה",
+            "description": "פורט HTTPS/WSS של שפת Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "מזהה לקוח של אסימון שירות Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "סוד לקוח של אסימון שירות Cloudflare Access"
+          },
+          "enableTerminal": {
+            "label": "אפשר טרמינל",
+            "description": "הצע טרמינל SSH עבור מארח זה."
+          },
+          "theme": {
+            "label": "ערכת נושא"
+          },
+          "cursorBlink": {
+            "label": "סמן מהבהב"
+          },
+          "cursorStyle": {
+            "label": "סגנון סמן"
+          },
+          "fontSize": {
+            "label": "גודל גופן"
+          },
+          "fontFamily": {
+            "label": "גופן"
+          },
+          "scrollback": {
+            "label": "גלילה לאחור"
+          },
+          "letterSpacing": {
+            "label": "רווח בין אותיות"
+          },
+          "padding": {
+            "label": "ריפוד"
+          },
+          "lineHeight": {
+            "label": "גובה שורה"
+          },
+          "bellStyle": {
+            "label": "פעמון"
+          },
+          "minimumContrastRatio": {
+            "label": "יחס ניגודיות מינימלי"
+          },
+          "backgroundImage": {
+            "label": "תמונת רקע"
+          },
+          "backgroundImageOpacity": {
+            "label": "אטימות תמונת רקע"
+          },
+          "customThemeColors": {
+            "label": "צבעי ערכת נושא מותאמים אישית"
+          },
+          "rightClickSelectsWord": {
+            "label": "לחיצה ימנית בוחרת מילה"
+          },
+          "wheelZoom": {
+            "label": "התקרב עם Ctrl או Cmd וגלילה"
+          },
+          "macOptionIsMeta": {
+            "label": "Option הוא Meta"
+          },
+          "fastScrollModifier": {
+            "label": "מקש גלילה מהירה"
+          },
+          "fastScrollSensitivity": {
+            "label": "מהירות גלילה מהירה"
+          },
+          "backspaceMode": {
+            "label": "מחיקה אחורה"
+          },
+          "autoMosh": {
+            "label": "Mosh אוטומטי"
+          },
+          "moshCommand": {
+            "label": "פקודת Mosh"
+          },
+          "autoTmux": {
+            "label": "tmux אוטומטי"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "לשאול כשקיימת סשן tmux אחד"
+          },
+          "useSSHTitle": {
+            "label": "השתמש בכותרת ה-SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "הדגשת תחביר"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "קטגוריות הדגשת תחביר"
+          },
+          "linkClickBehavior": {
+            "label": "לחיצה על קישור"
+          },
+          "localEcho": {
+            "label": "הדפסה מקומית"
+          },
+          "passwordPromptAutoFill": {
+            "label": "הצעת מילוי אוטומטי לשדות סיסמה"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "מילוי אוטומטי לשדות sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "הזנה אוטומטית של בקשות su"
+          },
+          "autoReconnect": {
+            "label": "חיבור מחדש אוטומטי"
+          },
+          "terminalToolbarLabels": {
+            "label": "תוויות כפתורים",
+            "description": "טרמינלים צרים יורדים לאייקונים לבד.",
+            "labeled": "אייקונים ותוויות",
+            "icons": "אייקונים בלבד"
+          },
+          "terminalToolbarButtons": {
+            "label": "כפתורים",
+            "description": "הפעל או כבה כפתורים ושנה את סדרם.",
+            "reset": "אפס",
+            "moveUp": "הזז למעלה",
+            "moveDown": "הזז למטה",
+            "tmuxHint": "מוצג רק כאשר tmux מחובר"
+          },
+          "keepOpenOnExit": {
+            "label": "השאר את הלשונית פתוחה ביציאה"
+          },
+          "forwardX11": {
+            "label": "העברת X11",
+            "description": "הצג חלונות של תוכניות גרפיות שאתה מפעיל במסוף, כמו xclock או כלי הגדרות. דורש הגדרת שרת X בהגדרות, מסוף SSH, ו-X11Forwarding yes במארח."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "השלמה אוטומטית של פקודות",
+            "description": "לחץ על Tab בזמן הקלדת שם פקודה כדי לבחור מפקודות שרצת בעבר. שמות קבצים ופרמטרים עדיין משלימים בתוך המעטפת"
+          },
+          "customThemes": {
+            "label": "ערכות נושא שמורות"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "הצג תמיד את כפתורי המאקרו",
+            "description": "שמור על כפתורי ההפעלה והמחיקה מתחת לכל מאקרו גלויים. כבה כדי להציג אותם רק בעת ריחוף."
+          },
+          "historyAlwaysShowActions": {
+            "label": "הצג תמיד את כפתורי ההיסטוריה",
+            "description": "שמור על כפתורי ההעתקה והמחיקה מתחת לכל פקודה גלויים. כבה כדי להציג אותם רק בעת ריחוף."
+          },
+          "displayTitle": "תצוגה",
+          "zmodem": {
+            "label": "העברות קבצים rz ו-sz",
+            "description": "העלאה והורדה של קבצים עם rz ו-sz (lrzsz) ישירות בטרמינל."
+          },
+          "rightClickAction": {
+            "label": "לחיצה ימנית בטרמינל",
+            "description": "החזק Shift כדי לקבל את תפריט הטרמינל במקום זאת, או להעתיק ולהדביק אם התפריט הוא הבחירה שלך כאן",
+            "copyPaste": "העתקה או הדבקה",
+            "menu": "תפריט הטרמינל",
+            "native": "תפריט הדפדפן"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V מדביק",
+            "description": "כבה כדי לשלוח Ctrl+V ל-shell. Ctrl+Shift+V עדיין מדביק"
+          },
+          "copyOnSelect": {
+            "label": "העתק טקסט נבחר באופן אוטומטי",
+            "description": "מעתיק טקסט ברגע שבוחרים אותו בטרמינל"
+          },
+          "gpuRendering": {
+            "label": "עיבוד GPU",
+            "description": "צייר את המסוף באמצעות WebGL, מה שמאפשר להתמודד עם פלט כבד. כבה אם הטקסט מוצג לא נכון."
+          },
+          "inlineImages": {
+            "label": "תמונות מוטמעות",
+            "description": "הצג תמונות שתוכניות מדפיסות בפורמט sixel או iTerm, כמו תצוגות מקדימות של chafa או yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "טרמינל מקומי"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "השתמש במוסדי טרמינל חיים",
+          "description": "מאפשר לתכונות אחרות, כמו שיתוף והקלטת מושבים, לגשת למוסדי הטרמינל החיים שלך."
+        },
+        "history": {
+          "title": "קרא היסטוריית פקודות",
+          "description": "מאפשר לתכונות אחרות, כמו עוזר ה-AI, לקרוא את היסטוריית הפקודות שלך."
+        },
+        "monitor": {
+          "title": "צפה בהפעלות של כולם",
+          "description": "מאפשר לתכונות אחרות, כמו הקלטת הפעלות, לרשום, לצפות ולסגור הפעלות מסוף פעילות של כל המשתמשים."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "טרמינל",
+        "addHost": "הוסף מארח",
+        "applyGlobalThemeTooltip": "החל את ערכת הנושא הזו",
+        "backgroundImageDesc": "כתובת URL אופציונלית לתמונת רקע של הטרמינל",
+        "backgroundImageLabel": "כתובת URL של תמונת רקע",
+        "backgroundImageOpacityLabel": "שקיפות תמונת רקע",
+        "backspaceMode": "מצב מחיקה אחורה",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "מצב מחיקה אחורה",
+        "backspaceModeNormal": "רגיל (DEL)",
+        "behaviorAndAdvanced": "התנהגות ומתקדם",
+        "bellStyle": "סגנון פעמון",
+        "bellStyleBoth": "שניהם",
+        "bellStyleLabel": "סגנון פעמון",
+        "bellStyleNone": "ללא",
+        "bellStyleSound": "צליל",
+        "bellStyleVisual": "ויזואלי",
+        "colorTheme": "ערכת צבעים",
+        "cursorBlink": "הבהוב סמן",
+        "cursorBlinking": "הבהוב סמן",
+        "cursorBlinkingDesc": "אפשר אנימציית הבהוב לסמן הטרמינל",
+        "cursorStyle": "סגנון סמן",
+        "cursorStyleBar": "פס",
+        "cursorStyleBlock": "בלוק",
+        "cursorStyleLabel": "סגנון סמן",
+        "cursorStyleUnderline": "קו תחתון",
+        "customThemeAnsiColors": "צבעי ANSI",
+        "customThemeBackground": "רקע",
+        "customThemeBlack": "שחור",
+        "customThemeBlue": "כחול",
+        "customThemeBrightBlack": "שחור בהיר",
+        "customThemeBrightBlue": "כחול בהיר",
+        "customThemeBrightCyan": "טורקיז בהיר",
+        "customThemeBrightGreen": "ירוק בהיר",
+        "customThemeBrightMagenta": "מגנטה בהיר",
+        "customThemeBrightRed": "אדום בהיר",
+        "customThemeBrightWhite": "לבן בהיר",
+        "customThemeBrightYellow": "צהוב בהיר",
+        "customThemeColors": "צבעים מותאמים אישית",
+        "customThemeCursor": "סמן",
+        "customThemeCursorAccent": "הדגשת סמן",
+        "customThemeCyan": "טורקיז",
+        "customThemeForeground": "קדמה",
+        "customThemeGreen": "ירוק",
+        "customThemeMagenta": "מגנטה",
+        "customThemeRed": "אדום",
+        "customThemeResetTooltip": "איפוס לערכי ברירת מחדל",
+        "customThemeSelection": "בחירה",
+        "customThemeWhite": "לבן",
+        "customThemeYellow": "צהוב",
+        "deleteGlobalThemeTooltip": "מחיקת ערכת נושא זו",
+        "docsLink": "צפייה בתיעוד",
+        "enableAutoMosh": "הפעלת Auto-Mosh",
+        "enableAutoMoshDesc": "העדפת Mosh על פני SSH אם זמין",
+        "enableAutoTmux": "הפעלת Auto-Tmux",
+        "autoTmuxAskWhenOne": "לשאול כשקיימת סשן אחד",
+        "autoTmuxAskWhenOneDesc": "להציג את בוחר הסשנים גם כשקיים סשן tmux אחד, כך שניתן יהיה לפתוח סשן חדש במקום להצטרף לקיים",
+        "enableAutoTmuxDesc": "שמירה על פעילות ה-shell וכל התהליכים הרצים בו גם לאחר ניתוק או הפעלה מחדש של הדפדפן, באמצעות הרצה בתוך tmux (נדרש התקנת tmux במארח)",
+        "fastScrollModifier": "מקש עזר לגלילה מהירה",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "מקש עזר לגלילה מהירה",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "רגישות גלילה מהירה",
+        "fastScrollSensitivityLabel": "רגישות גלילה מהירה",
+        "fontFamily": "משפחת פונטים",
+        "fontFamilyCustomHint": "בחר פונט מובנה, או בחר מותאם אישית והקלד את השם המדויק של פונט שכבר מותקן במערכת שלך (למשל MesloLGS NF, Noto Sans Mono). Termix אינו יכול להתקין פונטים עבורך, התקן אותו במערכת ההפעלה תחילה.",
+        "fontFamilyCustomOption": "מותאם אישית...",
+        "fontFamilyCustomPlaceholder": "שם פונט מדויק, למשל MesloLGS NF",
+        "fontFamilyLabel": "משפחת פונטים",
+        "fontSize": "גודל פונט",
+        "fontSizeLabel": "גודל פונט",
+        "hostNotFound": "המארח לא נמצא",
+        "letterSpacing": "רווח בין אותיות",
+        "letterSpacingPx": "רווח בין אותיות (px)",
+        "paddingPx": "ריפוד (פיקסלים)",
+        "lineHeight": "גובה שורה",
+        "lineHeightLabel": "גובה שורה",
+        "linkClickBehaviorConfirm": "הצגת חלון קופץ לפתיחה או העתקה",
+        "linkClickBehaviorDesc": "שולט במה שקורה כשלוחצים על קישור בטרמינל. לחיצה עם Ctrl (Cmd במאק) תמיד פותחת אותו מיד. השתמש ב'ברירת מחדל' כדי לעקוב אחר הגדרת ברירת המחדל של האפליקציה.",
+        "linkClickBehaviorDirect": "פתיחה ישירה",
+        "linkClickBehaviorModifier": "פתיחה עם Ctrl+לחיצה (Cmd+לחיצה במאק)",
+        "linkClickBehaviorLabel": "התנהגות לחיצה על קישור",
+        "loadingHost": "טוען מארח...",
+        "localEchoAuto": "אוטומטי",
+        "localEchoDesc": "חזייה מקומית של מקשים בטוחים להדפסה בחיבורים איטיים. בקשות סיסמה וקלט בקרה לעולם לא מוצגים.",
+        "localEchoLabel": "הד מקומי",
+        "localEchoOff": "כבוי",
+        "localEchoOn": "תמיד דלוק",
+        "macOptionIsMetaLabel": "מקש Option שולח Meta",
+        "macOptionIsMetaShortDesc": "כבה כדי להקליד תווים מיוחדים (כמו @ או |) עם מקש Option/Alt ב-macOS במקום לשלוח Meta",
+        "moshCommand": "פקודת MOSH",
+        "moshCommandLabel": "פקודת MOSH",
+        "noSavedThemes": "אין ערכות נושא שמורות עדיין",
+        "none": "ללא",
+        "passwordPromptAutoFillDesc": "הצעה למלא את הסיסמה השמורה כאשר המסוף מבקש אחת. כבה כדי לעולם לא למלא אוטומטית סיסמה כלשהי במארח זה.",
+        "passwordPromptAutoFillLabel": "הצעת מילוי אוטומטי של סיסמה",
+        "autoReconnectLabel": "חיבור מחדש אוטומטי",
+        "autoReconnectDesc": "מתחבר מחדש בעצמו כאשר חיבור ה-SSH נופל, למשל לאחר הפרעה ברשת או שינה. שומר את היסטוריית הגלילה.",
+        "rightClickSelectsWord": "לחיצה ימנית בוחרת מילה",
+        "rightClickSelectsWordLabel": "לחיצה ימנית בוחרת מילה",
+        "rightClickSelectsWordShortDesc": "בוחר את המילה מתחת לסמן בעת לחיצה ימנית",
+        "wheelZoomLabel": "זום עם Ctrl/Cmd + גלילה",
+        "wheelZoomShortDesc": "שנה את גודל הגופן על ידי גלילה תוך לחיצה על Ctrl או Cmd",
+        "saveAsGlobalTheme": "שמירה כערכת נושא גלובלית",
+        "saveGlobalThemeError": "שמירת ערכת הנושא נכשלה",
+        "saveGlobalThemeNamePrompt": "הזן שם לערכת הנושא הזו",
+        "saveGlobalThemeSuccess": "ערכת הנושא נשמרה",
+        "savedThemesLabel": "ערכות נושא שמורות",
+        "scrollbackBufferLabel": "זיכרון גלילה אחורה",
+        "scrollbackMaxLines": "מספר השורות המקסימלי הנשמר בהיסטוריה",
+        "sudoPasswordAutoFill": "מילוי אוטומטי של סיסמת Sudo",
+        "sudoPasswordAutoFillDesc": "אחסן סיסמת sudo כדי שמדדי מארח, בקשות מסוף ואחרים יוכלו להריץ פקודות מיוחסות באופן אוטומטי.",
+        "sudoPasswordAutoFillLabel": "מילוי אוטומטי של סיסמת Sudo",
+        "suPasswordAutoFillLabel": "הזנה אוטומטית של סיסמת Su",
+        "suPasswordAutoFillDesc": "בבקשת su, להציע את הסיסמה השמורה במארח אחר עם אותה כתובת ומשתמש אליו su מתחלף",
+        "syntaxCategoryIpAddresses": "כתובות IP",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "רמות יומן",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "מספרים עם תווית",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "נתיבי קבצים",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "חותמות זמן",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "כתובות URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "צביעת פלט המסוף (שגיאות, נתיבים, כתובות IP, חותמות זמן)",
+        "syntaxHighlightingLabel": "הדגשת תחביר",
+        "terminalAppearance": "מראה המסוף",
+        "theme": "ערכת נושא",
+        "themePreview": "תצוגה מקדימה של ערכת נושא",
+        "useSSHTitleDesc": "עדכן את כותרת הלשונית מכותרת החלון של הקליפה במקום משם המארח",
+        "useSSHTitleLabel": "השתמש בכותרת חלון SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "הצלחה"
+        },
+        "guac": {
+          "permissionLevel": "רמת הרשאה"
+        },
+        "deleteGlobalThemeConfirm": "למחוק את ערכת הנושא {{name}}?",
+        "keepOpenOnExitLabel": "השאר את הלשונית פתוחה ביציאה",
+        "keepOpenOnExitDesc": "כאשר מעטפת הפקודות יוצאת או שהחיבור נסגר, שמור על הלשונית ואת הפלט שלה. לחץ על Enter כדי להתחבר מחדש."
+      },
+      "nav": {
+        "history": "היסטוריה",
+        "localTerminal": "מסוף מקומי",
+        "terminal": "מסוף",
+        "macros": "מאקרו"
+      },
+      "keybindings": {
+        "openLocalTerminal": "פתח מסוף מקומי חדש",
+        "copy": "העתק בחירה",
+        "paste": "הדבק",
+        "clearConsole": "נקה מסוף",
+        "sendControlCode": "שלח אותר Ctrl+אות",
+        "sendText": "שלח טקסט",
+        "controlCodeLabel": "אות",
+        "textLabel": "טקסט לשליחה",
+        "appendEnterLabel": "לחץ Enter לאחר השליחה",
+        "clipboardPermissionNote": "ייתכן שתתבקש לאשר הרשאת לוח בקרה בשימוש הראשון בדפדפנים מסוימים.",
+        "textRequired": "הזן את הטקסט לשליחה",
+        "controlCodeRequired": "הזן אות בודדת לאותר הבקרה",
+        "builtIn": {
+          "copyCtrlC": "העתק בחירה (Ctrl+C, רק כאשר טקסט נבחר)",
+          "copyCtrlShiftC": "העתק בחירה (Ctrl+Shift+C)",
+          "copyCmdC": "העתק בחירה (Cmd+C)",
+          "pasteCtrlShiftV": "הדבק מלוח הבקרה (Ctrl+Shift+V)",
+          "ctrlW": "שלח Ctrl+W ל-shell (מונע סגירת לשונית בדפדפן)",
+          "ctrlT": "שלח Ctrl+T ל-shell (מונע פתיחת לשונית בדפדפן)",
+          "ctrlN": "שלח Ctrl+N ל-shell (מונע פתיחת חלון בדפדפן)",
+          "ctrlQ": "שלח Ctrl+Q ל-shell (מונע יציאה מהדפדפן)"
+        },
+        "toggleBroadcast": "הפעל או כבה שידור"
+      },
+      "macros": {
+        "title": "מאקרו",
+        "description": "הפעל סדרה שמורה של פקודות בטרמינל, ותגובות למה שהשרת מחזיר.",
+        "target": "יעד",
+        "noTerminal": "אין טרמינל פתוח",
+        "empty": "אין מאקרו עדיין",
+        "emptyHint": "צור מאקרו כדי לאוטומטת זרימת טרמינל, כמו התחברות, הפעלה מחדש של שירות, או מענה לשאלות.",
+        "create": "מאקרו חדש",
+        "noMatches": "אין מאקרו תואמים.",
+        "stepCount_one": "{{count}} שלב",
+        "stepCount_two": "{{count}} שלבים",
+        "stepCount_other": "{{count}} שלבים",
+        "back": "חזרה למאקרו",
+        "name": "שם",
+        "namePlaceholder": "הפעל מחדש שרת אינטרנט",
+        "nameRequired": "תן שם למאקרו לפני שמירה",
+        "descriptionLabel": "תיאור",
+        "descriptionPlaceholder": "מה המאקרו עושה (אופציונלי)",
+        "save": "שמור",
+        "saved": "המאקרו נשמר",
+        "saveFailed": "לא ניתן לשמור את המאקרו",
+        "delete": "מחק",
+        "deleteTitle": "למחוק את המאקרו הזה?",
+        "deleteBody": "\"{{name}}\" יימחק לצמיתות. פעולה זו אינה ניתנת לביטול.",
+        "deleted": "המאקרו נמחק",
+        "cancel": "ביטול",
+        "run": "הפעל",
+        "stop": "עצור",
+        "running": "מפעיל...",
+        "completed": "המאקרו הסתיים",
+        "failed": "המאקרו נכשל",
+        "timedOut": "התרחש תום זמן המתנה ל-{{pattern}}",
+        "needTerminal": "פתח וחבר טרמינל קודם",
+        "noSteps": "למאקרו הזה אין שלבים עדיין. הוסף אחד למטה.",
+        "addStep": "הוסף שלב",
+        "removeStep": "הסר שלב",
+        "confirmRunTitle": "להריץ את המאקרו הזה?",
+        "confirmRunBody": "\"{{name}}\" ישלח פקודות ל-{{host}}.",
+        "confirmRunAction": "הרץ מאקרו",
+        "stepTypes": {
+          "send": {
+            "label": "שלח פקודה",
+            "help": "מקליד טקסט לתוך הטרמינל, בדיוק כמו אם היית מקליד אותו בעצמך."
+          },
+          "wait": {
+            "label": "המתן לפלט",
+            "help": "ממתין עד שהשרת מדפיס את הטקסט שציינת, כמו בקשת סיסמה."
+          },
+          "delay": {
+            "label": "השהה",
+            "help": "ממתין זמן קבוע לפני השלב הבא."
+          },
+          "if": {
+            "label": "אם הפלט מכיל",
+            "help": "בודק הכל שהשרת הדפיס עד כה, ואז מריץ אחת משתי ענפים."
+          },
+          "repeat": {
+            "label": "חזור",
+            "help": "מריץ את השלבים בתוכו מספר פעמים קבוע."
+          }
+        },
+        "send": {
+          "text": "פקודה או טקסט",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "לחץ Enter לאחר השליחה"
+        },
+        "wait": {
+          "pattern": "המתן עד שהפלט מכיל",
+          "patternPlaceholder": "password:",
+          "timeout": "וותר אחרי",
+          "onTimeout": "אם זה לעולם לא מופיע",
+          "stop": "עצור את המאקרו",
+          "continue": "המשך בכל זאת"
+        },
+        "delay": {
+          "duration": "המתן למשך"
+        },
+        "ifStep": {
+          "pattern": "אם הפלט מכיל",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "אז בצע את זה",
+          "else": "אחרת בצע את זה"
+        },
+        "repeat": {
+          "count": "מספר הפעמים",
+          "times": "פעמים"
+        },
+        "match": {
+          "useRegex": "התאם באמצעות ביטוי רגולרי",
+          "invalidRegex": "לא ביטוי רגולרי תקין, יותאם כטקסט רגיל"
+        },
+        "seconds": "שניות",
+        "search": "חפש מאקרו",
+        "settingsTitle": "הגדרות מאקרו"
+      },
+      "errors": {
+        "remoteServerRequired": "נדרש שרת מרוחק. חבר שרת מרוחק בהגדרות כדי להשתמש בסוג חיבור זה."
+      },
+      "plugin": {
+        "name": "טרמינל SSH",
+        "description": "הפעלות מסוף SSH עם לשוניות, חלוקת מסך, היסטוריה, מאקרו ומסוף מקומי באפליקציית שולחן העבודה."
+      },
+      "zmodem": {
+        "waiting": "המארח ממתין לקבצים (rz).",
+        "choose": "בחירת קבצים",
+        "sending": "מעלה את {{name}}",
+        "receiving": "מוריד את {{name}}",
+        "cancel": "ביטול העברה"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "התחל שידור קלט",
+          "stop": "עצור שידור",
+          "stopShort": "עצור",
+          "on": "שידור פעיל",
+          "paused": "שידור מושהה",
+          "pausedForPassword": "מושהה בהמתנה להזנת סיסמה",
+          "pause": "השהה",
+          "resume": "המשך",
+          "members_one": "טרמינל {{count}}",
+          "members_two": "טרמינלים {{count}}",
+          "members_other": "טרמינלים {{count}}",
+          "allOpen": "הכל פתוח",
+          "thisSplit": "פיצול זה",
+          "sameFolder": "אותה תיקיה",
+          "offline": "לא מקוון",
+          "offlineCount_one": "לא מקוון {{count}}",
+          "offlineCount_two": "לא מקוונים {{count}}",
+          "offlineCount_other": "לא מקוונים {{count}}",
+          "openMore": "פתח טרמינל נוסף כדי לשדר אליו",
+          "compose": "הרכב",
+          "composeHint": "כתוב פקודה. Ctrl+Enter שולח אותה לקבוצה",
+          "send": "שלח",
+          "pressEnter": "לחץ Enter",
+          "skipped_one": "דלג על טרמינל {{count}} שאינו מקוון או מבקש סיסמה",
+          "skipped_two": "דלג על טרמינלים {{count}} שאינם מקוונים או מבקשים סיסמה",
+          "skipped_other": "דלג על טרמינלים {{count}} שאינם מקוונים או מבקשים סיסמה"
+        },
+        "fill": {
+          "label": "מלא סיסמה",
+          "done_one": "מילאתי את הסיסמה בטרמינל {{count}}",
+          "done_two": "מילאתי את הסיסמה בטרמינלים {{count}}",
+          "done_other": "מילאתי את הסיסמה בטרמינלים {{count}}",
+          "noPassword_one": "אין סיסמה שמורה לטרמינל {{count}}",
+          "noPassword_two": "אין סיסמה שמורה לטרמינלים {{count}}",
+          "noPassword_other": "אין סיסמה שמורה לטרמינלים {{count}}",
+          "notAsking_one": "טרמינל {{count}} אינו מבקש סיסמה",
+          "notAsking_two": "טרמינלים {{count}} אינם מבקשים סיסמה",
+          "notAsking_other": "טרמינלים {{count}} אינם מבקשים סיסמה"
+        },
+        "find": {
+          "all": "חפש בכל הטרמינלים",
+          "badRegex": "ביטוי רגולרי זה אינו תקין",
+          "capped": "מציג את התוצאות הראשונות {{count}}"
+        },
+        "watch": {
+          "title": "עקוב אחר פלט",
+          "note": "הכללים פועלים כאשר Termix פתוח. התראות מציינות את שם הכלל והמארח, לעולם לא את הפלט.",
+          "name": "שם הכלל",
+          "when": "התרע כאשר",
+          "kindMatch": "הפלט תואם",
+          "kindQuiet": "הפלט נהיה שקט",
+          "kindActivity": "פלט חדש ברקע",
+          "pattern": "טקסט לחיפוש",
+          "seconds": "שניות של שקט",
+          "add": "הוסף כלל",
+          "delete": "מחק כלל",
+          "describeMatch": "תואם את {{pattern}}",
+          "describeQuiet_one": "שקט למשך {{count}} שנייה",
+          "describeQuiet_two": "שקט למשך {{count}} שניות",
+          "describeQuiet_other": "שקט למשך {{count}} שניות",
+          "describeActivity": "פלט חדש ברקע",
+          "nameRequired": "תן שם לכלל",
+          "patternRequired": "הזן את הטקסט לחיפוש",
+          "badRegex": "ביטוי רגולרי זה אינו תקין",
+          "secondsRequired": "הזן שנייה אחת או יותר",
+          "fired": "{{rule}} על {{host}}",
+          "saveFailed": "לא ניתן היה לשמור את כללי המעקב",
+          "active_one": "כלל מעקב {{count}} פעיל",
+          "active_two": "כללי מעקב {{count}} פעילים",
+          "active_other": "כללי מעקב {{count}} פעילים"
+        },
+        "output": {
+          "save": "שמור פלט",
+          "copy": "העתק פלט",
+          "saveSelection": "שמור בחירה",
+          "empty": "אין מה לשמור",
+          "copied": "הפלט הועתק",
+          "copyFailed": "לא ניתן להעתיק את הפלט"
+        },
+        "fix": {
+          "resetDisplay": "אפס תצוגה",
+          "clearScrollback": "נקה היסטוריית גלילה",
+          "resetShell": "אפס מעטפת",
+          "resetShellTitle": "לאפס את המעטפת?",
+          "resetShellDescription": "פעולה זו מקלידה את הפקודות stty sane ו-reset בשורת הפקודה. כל טקסט בשורה ירוץ יחד איתן."
+        },
+        "keys": {
+          "title": "שלח מקש",
+          "custom": "Ctrl + אות",
+          "customTitle": "שלח Ctrl + אות",
+          "customDescription": "הקלד את האות לשליחה עם Ctrl"
+        },
+        "menu": {
+          "copy": "העתק",
+          "paste": "הדבק",
+          "selectAll": "בחר הכל",
+          "find": "חפש",
+          "clear": "נקה"
+        },
+        "openTerminalFirst": "פתח מסוף SSH כדי להשתמש בכליו"
+      },
+      "operations": {
+        "check": {
+          "title": "בדוק התחברות SSH"
+        },
+        "history": {
+          "title": "פקודות אחרונות"
+        },
+        "open": {
+          "title": "פתיחת הפעלת מסוף",
+          "description": "פותח מסוף אמיתי במארח שנשאר פתוח בין קריאות, לתוכניות שמבקשות שאלות או ממשיכות לפעול. מחזיר sessionId. המשתמש יכול לפתוח את אותה הפעלה בלשונית כדי לצפות או לקחת שליטה. לפקודה אחת, הפעלת פקודה פשוטה יותר."
+        },
+        "send": {
+          "title": "הקלדה בהפעלת מסוף",
+          "description": "מקליד טקסט בהפעלה מפתח מסוף ומחזיר מה שהמארח הדפיס אחרי זה. resourceKey הוא sessionId.",
+          "text": "טקסט",
+          "enter": "לחץ Enter אחרי זה",
+          "wait": "המתן לפלט (שניות)"
+        },
+        "screen": {
+          "title": "קריאת הפעלת מסוף",
+          "description": "מחזיר את הפלט העדכני ביותר של הפעלה מפתח מסוף, כטקסט רגיל. resourceKey הוא sessionId."
+        },
+        "close": {
+          "title": "סגירת הפעלת מסוף",
+          "description": "מסיים הפעלה מפתח מסוף. resourceKey הוא sessionId."
+        },
+        "run": {
+          "title": "הפעלת פקודה",
+          "description": "מפעיל פקודת shell במארח דרך SSH ומחזיר את הפלט וקוד היציאה. אין מסוף, אז תוכניות שמבקשות שאלות לא מקבלות תשובה.",
+          "command": "פקודה",
+          "timeout": "עצור אחרי (שניות)"
+        },
+        "login": {
+          "title": "התחברות SSH"
+        },
+        "sessions": {
+          "title": "הפעלות מסוף פתוחות"
+        },
+        "session": {
+          "title": "הפעלות מסוף",
+          "state": "מצב",
+          "started": "התחיל"
+        }
+      },
+      "card": {
+        "title": "מסופים פתוחים",
+        "loading": "טוען...",
+        "empty": "אין הפעלות מסוף פתוחות",
+        "agent": "בינה מלאכותית",
+        "connected": "מחובר",
+        "detached": "מנותק",
+        "tmux": "tmux {{name}}",
+        "refresh": "רענן"
+      }
     }
   }
 }

@@ -2056,6 +2056,944 @@
           "title": "Συνδεδεμένος"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Προσθήκη",
+        "arrowDown": "Βέλος Κάτω",
+        "arrowLeft": "Βέλος Αριστερά",
+        "arrowRight": "Βέλος Δεξιά",
+        "arrowUp": "Βέλος Πάνω",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Τέλος",
+        "editQuickKeys": "Επεξεργασία γρήγορων πλήκτρων",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Επικόλληση",
+        "quickKeyPlaceholder": "π.χ. sudo ",
+        "quickKeysDesc": "Πατήστε × για αφαίρεση. Υποστηρίζει έως 8 χαρακτήρες.",
+        "quickKeysTitle": "Γρήγορα Πλήκτρα",
+        "removeQuickKey": "Αφαίρεση",
+        "resetDefaults": "Επαναφορά στις προεπιλογές",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Συνδεθείτε σε hosts πίσω από ένα Cloudflare Tunnel χρησιμοποιώντας το ενσωματωμένο WebSocket transport, χωρίς να ανοίξετε το raw port 22 στο δημόσιο διαδίκτυο.",
+        "enableCloudflareTunnel": "Ενεργοποίηση Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Κατευθύνετε την κίνηση SSH μέσω του Cloudflare Zero Trust (WSS) χρησιμοποιώντας τη κύρια διεύθυνση του host αντί για άμεσες TCP sockets.",
+        "cloudflareTunnelHostname": "Hostname Tunnel",
+        "cloudflareTunnelHostnameDesc": "Δημόσιο domain που κατευθύνεται στην υπηρεσία SSH origin σας στο Cloudflare Tunnel (αφήστε κενό για να χρησιμοποιηθεί η κύρια διεύθυνση του host).",
+        "cloudflareTunnelPort": "Θύρα Tunnel",
+        "cloudflareTunnelPortDesc": "Θύρα HTTPS/WSS στο Cloudflare edge (προεπιλογή είναι η 443).",
+        "cloudflareTunnelClientId": "Service Token Client ID",
+        "cloudflareTunnelClientIdDesc": "Προαιρετική κεφαλίδα CF-Access-Client-Id. Απαιτείται μόνο εάν η πολιτική Cloudflare Access Zero Trust επιβάλλει Service Tokens.",
+        "cloudflareTunnelClientSecret": "Μυστικό πελάτη Service Token",
+        "cloudflareTunnelClientSecretDesc": "Προαιρετική κεφαλίδα CF-Access-Client-Secret για την ταυτοποίηση Cloudflare Access.",
+        "clipboardHttpWarning": "Αδυναμία ανάγνωσης του clipboard. Ορισμένοι περιηγητές περιορίζουν την πρόσβαση στο clipboard εκτός HTTPS - δοκιμάστε το Ctrl+V αντί για αυτό, ή εξυπηρετήστε το Termix μέσω HTTPS.",
+        "connecting": "Σύνδεση...",
+        "connectionLost": "Η σύνδεση χάθηκε",
+        "requestAccess": "Αίτηση πρόσβασης",
+        "verifyAccess": "Επαλήθευση",
+        "recording": "Εγγραφή",
+        "editHost": "Επεξεργασία host",
+        "connectionRejected": "Η σύνδεση απορρίφθηκε από τον διακομιστή. Ελέγξτε τις ρυθμίσεις ελέγχου ταυτότητας και δικτύου.",
+        "connectionTimeout": "Λήξη χρόνου σύνδεσης",
+        "hostKeyRejected": "Απορρίφθηκε η επαλήθευση του κλειδιού διακομιστή SSH. Η σύνδεση ακυρώθηκε.",
+        "linkDialogCopy": "Αντιγραφή",
+        "linkDialogOpen": "Άνοιγμα",
+        "linkDialogTitle": "Άνοιγμα Συνδέσμου",
+        "maxReconnectAttemptsReached": "Έφτασε το μέγιστο όριο προσπαθών επανασύνδεσης",
+        "noHostSelected": "Δεν έχει επιλεγεί διακομιστής",
+        "passwordPromptFillTitle": "Να συμπληρωθεί ο αποθηκευμένος κωδικός σε αυτό το αίτημα;",
+        "suPasswordFillTitle": "Συμπλήρωση του αποθηκευμένου κωδικού για τον {{user}};",
+        "reconnect": "Επανασύνδεση",
+        "reconnected": "Επανασύνδεση επιτυχής",
+        "reconnecting": "Επανασύνδεση... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Η σύνδεση χάθηκε, επανασύνδεση...",
+        "searchCaseSensitive": "Ταίριασμα Κεφαλαίων",
+        "searchClose": "Κλείσιμο (Escape)",
+        "searchNext": "Επόμενο Ταίριασμα (Enter)",
+        "searchNoResults": "Κανένα αποτέλεσμα",
+        "searchPlaceholder": "Εύρεση",
+        "searchPrevious": "Προηγούμενο Ταίριασμα (Shift+Enter)",
+        "searchRegex": "Χρήση Κανονικής Έκφρασης",
+        "searchResultCount": "{{index}} από {{count}}",
+        "searchWholeWord": "Ταίριασμα Ολόκληρης Λέξης",
+        "sessionTakenOver": "Αυτή η συνεδρία ανοίχτηκε σε άλλο παράθυρο ή καρτέλα.",
+        "tmuxAttached": "Συνδεδεμένοι πελάτες",
+        "tmuxAttachedCount_one": "{{count}} προσαρτημένο",
+        "tmuxAttachedCount_other": "{{count}} προσαρτημένα",
+        "tmuxCopyHint": "Ρυθμίστε την επιλογή και πατήστε Enter για αντιγραφή στο clipboard",
+        "tmuxCreateNew": "Έναρξη νέας συνεδρίας",
+        "tmuxDetached": "Αποσύνδεση από συνεδρία tmux",
+        "tmuxLastActivity": "Τελευταία δραστηριότητα",
+        "tmuxSessionAttached": "Συνδεδεμένη συνεδρία tmux: {{name}}",
+        "tmuxSessionCreated": "Δημιουργήθηκε συνεδρία tmux: {{name}}",
+        "tmuxSessionPickerDesc": "Βρέθηκαν υπάρχουσες συνεδρίες tmux σε αυτόν τον διακομιστή. Επιλέξτε μία για επανασύνδεση ή δημιουργήστε νέα συνεδρία.",
+        "tmuxSessionPickerTitle": "Συνεδρίες tmux",
+        "tmuxTimeDays": "{{count}} ημέρες πριν",
+        "tmuxTimeHours": "{{count}} ώρες πριν",
+        "tmuxTimeJustNow": "μόλις τώρα",
+        "tmuxTimeMinutes": "{{count}} λεπτά πριν",
+        "tmuxUnavailable": "Το tmux δεν είναι εγκατεστημένο στον απομακρυσμένο υπολογιστή, επιστροφή σε τυπικό shell",
+        "tmuxWindowCount_one": "{{count}} παράθυρο",
+        "tmuxWindowCount_other": "{{count}} παράθυρα",
+        "tmuxWindows": "Παραθύρα",
+        "unknownError": "Προέκυψε άγνωστο σφάλμα",
+        "websocketAbnormalClose": "Η σύνδεση έκλεισε απροσδόκητα. Αυτό μπορεί να οφείλεται σε πρόβλημα με το reverse proxy ή τη διαμόρφωση SSL. Ελέγξτε τα αρχεία καταγραφής του διακομιστή.",
+        "websocketError": "Σφάλμα σύνδεσης WebSocket",
+        "clipboardReadFailed": "Αποτυχία ανάγνωσης από το πρόχειρο. Βεβαιωθείτε ότι έχουν χορηγηθεί οι άδειες πρόσβασης στο πρόχειρο.",
+        "clipboardWriteFailed": "Αποτυχία αντιγραφής στο πρόχειρο. Βεβαιωθείτε ότι η σελίδα εξυπηρετείται μέσω HTTPS ή localhost.",
+        "connected": "Συνδεδεμένος",
+        "totpCodeLabel": "Κωδικός επαλήθευσης",
+        "duplicateTab": "Διπλότυπη καρτέλα",
+        "imageChooseFile": "Επιλέξτε αρχείο εικόνας",
+        "imageUploaded": "Η εικόνα ανεβάστηκε: {{path}}",
+        "imageClipboardUnavailable": "Αυτός ο περιηγητής δεν μπορεί να διαβάσει εικόνες από το πρόχειρο",
+        "imageClipboardEmpty": "Δεν βρέθηκε εικόνα στο πρόχειρο",
+        "fileDropHint": "Αφήστε ένα αρχείο για να το ανεβάσετε",
+        "fileDropFolder": "Οι φάκελοι δεν μπορούν να ανεβούν. Αφήστε τα αρχεία που περιέχουν αντί για αυτό.",
+        "fileTooLarge": "Το {{name}} είναι μεγαλύτερο από 50 MB. Ανεβάστε μεγαλύτερα αρχεία με το rz ή έναν διαχειριστή αρχείων",
+        "localShell": "Τοπικό shell τερματικού",
+        "localBackendUnreachable": "Το τοπικό backend δεν είναι προσβάσιμο",
+        "processExited": "Η διεργασία τερματίστηκε ({{code}})",
+        "sharedAuthLoadFailed": "Αδυναμία φόρτωσης του κοινού SSH login",
+        "sessionExpiredLogin": "Η συνεδρία Termix σας έληξε. Συνδεθείτε ξανά.",
+        "imageUploadFailed": "Αποτυχία ανάρτησης εικόνας",
+        "imageUploadedNotPasted": "Η εικόνα ανεβήκε, αλλά ο τερματικός σταθμός δεν ήταν ανοιχτός για επικόλληση: {{path}}",
+        "fileUploaded": "Το αρχείο ανεβήκε: {{path}}",
+        "fileUploadFailed": "Αποτυχία ανέβασματος αρχείου",
+        "fileUploadedNotPasted": "Το αρχείο ανεβήκε, αλλά ο τερματικός σταθμός δεν ήταν ανοιχτός για να επικολληθεί: {{path}}",
+        "clipboardImageReadFailed": "Αδυναμία ανάγνωσης του clipboard",
+        "autocompleteHintComplete": "Tab ή Enter για ολοκλήρωση",
+        "autocompleteHintNavigate": "↑↓ για πλοήγηση",
+        "autocompleteHintClose": "Esc για κλείσιμο",
+        "cloudflareTunnelClientSecretPlaceholder": "Προαιρετικό μυστικό service token",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Νέο μυστικό service token",
+        "secretSaved": "Αποθηκεύτηκε",
+        "secretReplace": "Αντικατάσταση",
+        "secretClear": "Εκκαθάριση",
+        "secretCancel": "Ακύρωση",
+        "hideSecret": "Απόκρυψη μυστικού",
+        "showSecret": "Εμφάνιση μυστικού",
+        "sessionEndedKeepOpen": "Η συνεδρία τερματίστηκε. Πατήστε Enter για επανασύνδεση.",
+        "askUsername": {
+          "title": "Σύνδεση ως",
+          "description": "Το {{host}} ζητά όνομα χρήστη κάθε φορά. Πληκτρολογήστε αυτό με το οποίο θέλετε να συνδεθείτε.",
+          "connect": "Σύνδεση",
+          "cancelled": "Δεν δόθηκε όνομα χρήστη"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Αποσύνδεση tmux",
+        "detachTmuxDescription": "Αποσύνδεση από τη συνεδρία tmux",
+        "image": "Εικόνα",
+        "label": "Γραμμή εργαλείων τερματικού",
+        "more": "Περισσότερα",
+        "paste": "Επικόλληση εικόνας",
+        "settingsTitle": "Γραμμή εργαλείων",
+        "upload": "Ανέβασμα εικόνας",
+        "uploadingImage": "Ανέβασμα...",
+        "tools": "Εργαλεία"
+      },
+      "history": {
+        "noTerminalSelected": "Δεν έχει επιλεγεί τερματικό",
+        "noTerminalSelectedHint": "Ανοίξτε μια καρτέλα τερματικού SSH για να δείτε το ιστορικό εντολών της",
+        "searchPlaceholder": "Αναζήτηση στο ιστορικό...",
+        "clearAll": "Εκκαθάριση όλων",
+        "noHistoryEntries": "Δεν υπάρχουν καταχωρίσεις ιστορικού",
+        "trackingDisabled": "Η παρακολούθηση ιστορικού είναι απενεργοποιημένη",
+        "trackingDisabledHint": "Ενεργοποιήστε το Ιστορικό Εντολών στην καρτέλα SSH Terminal αυτού του υπολογιστή.",
+        "commandCount_one": "{{count}} εντολή",
+        "commandCount_other": "{{count}} εντολές",
+        "deleteConfirm": "Να αφαιρεθεί αυτή η εντολή από το ιστορικό;",
+        "clearAllConfirm": "Διαγραφή ολόκληρου του ιστορικού εντολών για αυτόν τον host;",
+        "clearFailed": "Αδυναμία διαγραφής του ιστορικού",
+        "deleteFailed": "Αδυναμία αφαίρεσης της εντολής",
+        "settingsTitle": "Ρυθμίσεις ιστορικού"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Πίνακες"
+      },
+      "touchInput": {
+        "enabled": "Ενεργοποίηση αφής",
+        "enabledDesc": "Επιτρέψτε κύλιση με ένα δάχτυλο στα τερματικά",
+        "momentumEnabled": "Ενεργοποίηση ορμής",
+        "momentumEnabledDesc": "Συνέχεια κύλισης για λίγο μετά από μια κίνηση",
+        "advanced": "Για προχωρημένους",
+        "resetDefaults": "Επαναφορά στις προεπιλογές",
+        "dragThreshold": "Όριο σύρσης",
+        "maxWheelDelta": "Μέγιστη μεταβολή τροχού",
+        "momentumSampleWindow": "Παράθυρο δειγματοληψίας ορμής",
+        "releaseGracePeriod": "Περίοδος χάριτος απελευθέρωσης",
+        "minimumVelocity": "Ελάχιστη ταχύτητα",
+        "maximumVelocity": "Μέγιστη ταχύτητα",
+        "maximumDuration": "Μέγιστη διάρκεια",
+        "maximumTravel": "Μέγιστη απόσταση",
+        "decayTime": "Χρόνος απόσβεσης",
+        "pixelsPerTick": "Εικονοστοιχεία ανά παλμό",
+        "maximumFrameInterval": "Μέγιστο διάστημα καρέ",
+        "maximumTicksPerFrame": "Μέγιστοι παλμοί ανά καρέ"
+      },
+      "imageStorage": {
+        "instanceId": "Αναγνωριστικό στιγμιότυπου συνεδρίας τερματικού",
+        "instanceIdDesc": "Το Instance ID ενός από τους συνδεδεμένους καρτέλες τερματικού σας, χρησιμοποιείται για τον έλεγχο ορατότητας.",
+        "selectedModeUnavailable": "Μη διαθέσιμο",
+        "test": "Δοκιμή",
+        "testing": "Γίνεται δοκιμή...",
+        "testFailed": "Αποτυχία δοκιμής αποθήκευσης εικόνων",
+        "testConnected": "Η συνεδρία τερματικού είναι συνδεδεμένη.",
+        "testNotConnected": "Δεν υπάρχει συνδεδεμένη συνεδρία τερματικού με αυτό το Instance ID.",
+        "testSelectedMode": "Μια αποστολή θα χρησιμοποιούσε: {{mode}}",
+        "testLocalVisible": "Ο τοπικός φάκελος είναι ορατός από τον συνδεδεμένο host.",
+        "testLocalNotVisible": "Ο τοπικός φάκελος ΔΕΝ είναι ορατός από τον συνδεδεμένο host."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Είσοδος αφής",
+            "images": "Αποθήκευση εικόνων",
+            "sessions": "Συνεδρίες",
+            "x11": "Μεταφορά X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Διατήρηση συνεδρίας τερματικού",
+            "description": "Πόσο καιρό παραμένει ενεργή μια αποσυνδεδεμένη συνεδρία τερματικού στον server πριν κλείσει. Ελάχιστο 1, μέγιστο 1440 λεπτά. Για συνεδρίες που πρέπει να επιβιώνουν περισσότερο, ενεργοποιήστε το Auto-Tmux στον host."
+          },
+          "commandHistoryEnabled": {
+            "label": "Ιστορικό εντολών",
+            "description": "Επιτρέψτε την καταγραφή ιστορικού εντολών. Όταν είναι απενεργοποιημένο, το ιστορικό δεν αποθηκεύεται ανεξάρτητα από τις ρυθμίσεις ανά host."
+          },
+          "imageStorageMode": {
+            "label": "Λειτουργία αποθήκευσης",
+            "description": "Πού γράφονται οι εικόνες τερματικού που επικολλούνται ή ανεβαίνουν. Το Αυτόματο επιλέγει ανάλογα με τη σύνδεση, ενώ το Τοπικό και το Απομακρυσμένο (SFTP) είναι σταθερές επιλογές.",
+            "auto": "Αυτόματο",
+            "local": "Τοπικό",
+            "remoteSftp": "Απομακρυσμένο (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Τοπικός φάκελος",
+            "description": "Απόλυτη διαδρομή στο backend του Termix όπου η τοπική λειτουργία γράφει εικόνες. Δεν εμφανίζεται ποτέ μετά την αποθήκευση. Αν είναι κενό, χρησιμοποιείται το TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Διαδρομή host",
+            "description": "Η προβολή πλευράς host του τοπικού φακέλου που λαμβάνουν οι agents τερματικού."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Πόσο καιρό διατηρείται μια ανεβασμένη εικόνα, σε χιλιοστά του δευτερολέπτου. Αν είναι κενό, χρησιμοποιείται το TERMIX_IMAGE_TTL_MS ή μία ώρα."
+          },
+          "imageMaxCount": {
+            "label": "Μέγιστος αριθμός εικόνων",
+            "description": "Ο μέγιστος αριθμός εικόνων που διατηρούνται ταυτόχρονα. Αν είναι κενό, χρησιμοποιείται το TERMIX_MAX_IMAGE_COUNT ή 100."
+          },
+          "imageMaxBytes": {
+            "label": "Μέγιστο μέγεθος αποθήκευσης (bytes)",
+            "description": "Το μέγιστο πλήθος bytes εικόνων που διατηρούνται ταυτόχρονα. Αν είναι κενό, χρησιμοποιείται το TERMIX_MAX_IMAGE_STORAGE_BYTES ή 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Διατήρηση συνεδριών μετά την αποσύνδεση",
+            "description": "Διατηρεί μια αποσυνδεδεμένη συνεδρία τερματικού ενεργή στον server για τον παραπάνω χρόνο, ώστε να συνεχίζει από εκεί που είχε μείνει όταν ανοίξετε ξανά την καρτέλα της."
+          },
+          "x11Display": {
+            "label": "Διακομιστής X για μεταφορά X11",
+            "description": "Πού εμφανίζονται τα παράθυρα από hosts με μεταφορά X11, όπως localhost:0. Πρέπει να είναι προσβάσιμος από τον διακομιστή Termix, οπότε αυτό ισχύει κυρίως για την εφαρμογή επιφάνειας εργασίας με VcXsrv, XQuartz ή Xwayland σε αυτόν τον υπολογιστή. Αφήστε κενό για να απενεργοποιήσετε τη μεταφορά X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Εμφάνιση γραμμής εργαλείων",
+            "description": "Μια μπάρα κατά μήκος της άκρης του τερματικού με τα εργαλεία και τις ζωντανές στατιστικές αυτού του host."
+          },
+          "enableTerminalPanels": {
+            "label": "Εμφάνιση γραμμής πινάκων",
+            "description": "Μια γραμμή δίπλα στο τερματικό που ανοίγει τους πίνακες αρχείων, δοχείων και μετρήσεων."
+          },
+          "terminalPanelSide": {
+            "label": "Πλευρά",
+            "description": "Πού ανοίγει πρώτα ένας πίνακας. Μπορείτε ακόμα να τον μετακινήσετε από τον πίνακα.",
+            "right": "Δεξιά",
+            "left": "Αριστερά",
+            "bottom": "Κάτω"
+          },
+          "terminalPanelButtons": {
+            "label": "Πίνακες",
+            "description": "Ενεργοποίηση ή απενεργοποίηση πινάκων και αλλαγή της σειράς τους.",
+            "reset": "Επαναφορά",
+            "moveUp": "Μετακίνηση προς τα πάνω",
+            "moveDown": "Μετακίνηση προς τα κάτω"
+          },
+          "terminalToolbarPosition": {
+            "label": "Θέση",
+            "description": "Ποια άκρη του τερματικού θα φιλοξενεί τη γραμμή εργαλείων.",
+            "bottom": "Κάτω",
+            "top": "Πάνω"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Ζωντανές στατιστικές",
+            "description": "Εμφάνιση ζωντανών στατιστικών του host στη δεξιά πλευρά της γραμμής εργαλείων."
+          },
+          "enableCommandHistory": {
+            "label": "Ιστορικό εντολών",
+            "description": "Καταγραφή των εντολών που εκτελούνται σε αυτόν τον τερματικό για ιστορικό και αυτόματη συμπλήρωση"
+          },
+          "connectFrom": {
+            "label": "Σύνδεση από (εφαρμογή κινητού)",
+            "description": "Πού ανοίγει η εφαρμογή κινητού το SSH για αυτόν τον host: στο τηλέφωνο, σε αυτόν τον server ή στο τηλέφωνο όταν μπορεί να φτάσει τον host.",
+            "auto": "Αυτόματη",
+            "device": "Το τηλέφωνο",
+            "server": "Αυτός ο server"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Σήραγγα Cloudflare",
+            "description": "Κατεύθυνση της κίνησης SSH μέσω του Cloudflare Zero Trust μέσω WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Όνομα υπολογιστή σήραγγας",
+            "description": "Δημόσιο όνομα υπολογιστή της σήραγγας Cloudflare"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Θύρα σήραγγας",
+            "description": "Θύρα HTTPS/WSS στο άκρο του Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Client ID του Service Token πρόσβασης Cloudflare"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Μυστικό πελάτη (Client Secret) για το Cloudflare Access Service Token"
+          },
+          "enableTerminal": {
+            "label": "Ενεργοποίηση τερματικού",
+            "description": "Προσφορά SSH τερματικού για αυτόν τον host."
+          },
+          "theme": {
+            "label": "Θέμα"
+          },
+          "cursorBlink": {
+            "label": "Αναβοσβήνущий δρομέας"
+          },
+          "cursorStyle": {
+            "label": "Στυλ δρομέα"
+          },
+          "fontSize": {
+            "label": "Μέγεθος γραμματοσειράς"
+          },
+          "fontFamily": {
+            "label": "Γραμματοσειρά"
+          },
+          "scrollback": {
+            "label": "Κύλιση προς τα πίσω"
+          },
+          "letterSpacing": {
+            "label": "Διάστημα γραμμάτων"
+          },
+          "padding": {
+            "label": "Διάκενο"
+          },
+          "lineHeight": {
+            "label": "Ύψος γραμμής"
+          },
+          "bellStyle": {
+            "label": "Κώδωνας"
+          },
+          "minimumContrastRatio": {
+            "label": "Ελάχιστη αναλογία αντίθεσης"
+          },
+          "backgroundImage": {
+            "label": "Εικόνα φόντου"
+          },
+          "backgroundImageOpacity": {
+            "label": "Διαφάνεια εικόνας φόντου"
+          },
+          "customThemeColors": {
+            "label": "Προσαρμοσμένα χρώματα θέματος"
+          },
+          "rightClickSelectsWord": {
+            "label": "Κλικ με το δεξί κουμπί επιλέγει λέξη"
+          },
+          "wheelZoom": {
+            "label": "Μεγέθυνση με Ctrl ή Cmd και κύλιση"
+          },
+          "macOptionIsMeta": {
+            "label": "Το Option λειτουργεί ως Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Πλήκτρο γρήγορης κύλισης"
+          },
+          "fastScrollSensitivity": {
+            "label": "Ταχύτητα γρήγορης κύλισης"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Αυτόματο mosh"
+          },
+          "moshCommand": {
+            "label": "Εντολή mosh"
+          },
+          "autoTmux": {
+            "label": "Αυτόματο tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Ερώτηση όταν υπάρχει μία συνεδρία tmux"
+          },
+          "useSSHTitle": {
+            "label": "Χρήση τίτλου SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "Επισήμανση σύνταξης"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Κατηγορίες επισήμανσης σύνταξης"
+          },
+          "linkClickBehavior": {
+            "label": "Κλικ σε σύνδεσμο"
+          },
+          "localEcho": {
+            "label": "Τοπική ανάκλαση (Local echo)"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Πρόταση συμπλήρωσης αιτημάτων κωδικού"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Συμπλήρωση αιτημάτων sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Συμπλήρωση αιτημάτων su"
+          },
+          "autoReconnect": {
+            "label": "Αυτόματη επανασύνδεση"
+          },
+          "terminalToolbarLabels": {
+            "label": "Ετικέτες κουμπιών",
+            "description": "Σε στενούς τερματικούς σταθμούς, οι ετικέτες αφαιρούνται αυτόματα και εμφανίζονται μόνο τα εικονίδια.",
+            "labeled": "Εικονίδια και ετικέτες",
+            "icons": "Μόνο εικονίδια"
+          },
+          "terminalToolbarButtons": {
+            "label": "Κουμπιά",
+            "description": "Ενεργοποίηση ή απενεργοποίηση κουμπιών και αλλαγή της σειράς τους.",
+            "reset": "Επαναφορά",
+            "moveUp": "Μετακίνηση πάνω",
+            "moveDown": "Μετακίνηση κάτω",
+            "tmuxHint": "Εμφανίζεται μόνο όταν το tmux είναι συνδεδεμένο"
+          },
+          "keepOpenOnExit": {
+            "label": "Διατήρηση ανοιχτής καρτέλας κατά την έξοδο"
+          },
+          "forwardX11": {
+            "label": "Μεταφορά X11",
+            "description": "Εμφάνιση παραθύρων γραφικών προγραμμάτων που εκκινείτε στον τερματικό σταθμό, όπως xclock ή ένα εργαλείο ρυθμίσεων. Απαιτείται διακομιστής X στις Ρυθμίσεις, SSH Terminal, και X11Forwarding yes στον host."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Αυτόματη συμπλήρωση εντολών",
+            "description": "Πατήστε Tab ενώ πληκτρολογείτε ένα όνομα εντολής για να επιλέξετε από εντολές που έχετε εκτελέσει στο παρελθόν. Τα ονόματα αρχείων και τα ορίσματα ολοκληρώνονται κανονικά στο shell."
+          },
+          "customThemes": {
+            "label": "Αποθηκευμένα θέματα"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Πάντα εμφάνιση κουμπιών μακροεντολών",
+            "description": "Διατήρηση ορατών των κουμπιών εκτέλεσης και διαγραφής κάτω από κάθε μακροεντολή. Απενεργοποιήστε για να εμφανίζονται μόνο όταν περνάτε το ποντίκι από πάνω."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Πάντα εμφάνιση κουμπιών ιστορικού",
+            "description": "Διατήρηση ορατών των κουμπιών αντιγραφής και διαγραφής κάτω από κάθε εντολή. Απενεργοποιήστε για να εμφανίζονται μόνο όταν περνάτε το ποντίκι από πάνω."
+          },
+          "displayTitle": "Οθόνη",
+          "zmodem": {
+            "label": "Μεταφορές αρχείων rz και sz",
+            "description": "Ανέβασμα και λήψη αρχείων με rz και sz (lrzsz) απευθείας στον terminal."
+          },
+          "rightClickAction": {
+            "label": "Δεξί κλικ στον τερματικό",
+            "description": "Κρατήστε πατημένο το Shift για να εμφανιστεί το μενού του τερματικού, ή αντιγραφή/επικόλληση αν αυτό είναι η επιλογή σας εδώ",
+            "copyPaste": "Αντιγραφή ή επικόλληση",
+            "menu": "Μενού τερματικού",
+            "native": "Μενού προγράμματος περιήγησης"
+          },
+          "ctrlVPaste": {
+            "label": "Το Ctrl+V επικολλά",
+            "description": "Απενεργοποιήστε για να στέλνετε το Ctrl+V στο shell. Το Ctrl+Shift+V εξακολουθεί να επικολλά"
+          },
+          "copyOnSelect": {
+            "label": "Αυτόματη αντιγραφή επιλεγμένου κειμένου",
+            "description": "Αντιγράφει το κείμενο μόλις το επιλέξετε στον τερματικό"
+          },
+          "gpuRendering": {
+            "label": "Απόδοση GPU",
+            "description": "Σχεδίαση του τερματικού σταθμού με WebGL, το οποίο διατηρεί την απόδοση με έντονη έξοδο. Απενεργοποιήστε αν το κείμενο φαίνεται λανθασμένα."
+          },
+          "inlineImages": {
+            "label": "Ενσωματωμένες εικόνες",
+            "description": "Εμφάνιση εικόνων που εκτυπώνουν τα προγράμματα με sixel ή τη μορφή εικόνας iTerm, όπως chafa ή προεπισκοπήσεις yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Τοπικός τερματικός σταθμός"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Χρήση ενεργών συνεδριών τερματικού",
+          "description": "Επιτρέπει σε άλλες λειτουργίες, όπως η κοινή χρήση και η εγγραφή συνεδριών, να έχουν πρόσβαση στις ενεργές συνεδρίες τερματικού σας."
+        },
+        "history": {
+          "title": "Ανάγνωση ιστορικού εντολών",
+          "description": "Επιτρέπει σε άλλες λειτουργίες, όπως ο βοηθός AI, να διαβάζουν το ιστορικό εντολών σας."
+        },
+        "monitor": {
+          "title": "Παρακολούθηση όλων των συνεδριών",
+          "description": "Επιτρέπει σε άλλες λειτουργίες, όπως η Εγγραφή Συνεδρίας, να αναφέρουν, παρακολουθούν και τερματίζουν τις ενεργές συνεδρίες τερματικού σταθμού όλων των χρηστών."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Τερματικός σταθμός",
+        "addHost": "Προσθήκη Υπολογιστή",
+        "applyGlobalThemeTooltip": "Εφαρμογή αυτού του θέματος",
+        "backgroundImageDesc": "Προαιρετικό URL για εικόνα φόντου τερματικού",
+        "backgroundImageLabel": "URL Εικόνας Φόντου",
+        "backgroundImageOpacityLabel": "Διαφάνεια Εικόνας Φόντου",
+        "backspaceMode": "Λειτουργία Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Λειτουργία Backspace",
+        "backspaceModeNormal": "Κανονική (DEL)",
+        "behaviorAndAdvanced": "Συμπεριφορά & Προχωρημένες",
+        "bellStyle": "Στυλ Καμπανάρας",
+        "bellStyleBoth": "Και τα δύο",
+        "bellStyleLabel": "Στυλ Καμπανάρας",
+        "bellStyleNone": "Κανένα",
+        "bellStyleSound": "Ήχος",
+        "bellStyleVisual": "Οπτικό",
+        "colorTheme": "Θέμα Χρωμάτων",
+        "cursorBlink": "Αναβοσβήνση Δείκτη",
+        "cursorBlinking": "Αναβοσβήνση Δείκτη",
+        "cursorBlinkingDesc": "Ενεργοποίηση κινούμενης αναβοσβήνσης για τον δείκτη του τερματικού",
+        "cursorStyle": "Στυλ Δρομέα",
+        "cursorStyleBar": "Ράβδος",
+        "cursorStyleBlock": "Πλήρης",
+        "cursorStyleLabel": "Στυλ Δρομέα",
+        "cursorStyleUnderline": "Υπογράμμιση",
+        "customThemeAnsiColors": "Χρώματα ANSI",
+        "customThemeBackground": "Φόντο",
+        "customThemeBlack": "Μαύρο",
+        "customThemeBlue": "Μπλε",
+        "customThemeBrightBlack": "Φωτεινό Μαύρο",
+        "customThemeBrightBlue": "Φωτεινό Μπλε",
+        "customThemeBrightCyan": "Φωτεινό Κυανό",
+        "customThemeBrightGreen": "Φωτεινό Πράσινο",
+        "customThemeBrightMagenta": "Φωτεινό Ματζέντα",
+        "customThemeBrightRed": "Φωτεινό Κόκκινο",
+        "customThemeBrightWhite": "Φωτεινό Λευκό",
+        "customThemeBrightYellow": "Φωτεινό Κίτρινο",
+        "customThemeColors": "Προσαρμοσμένα Χρώματα",
+        "customThemeCursor": "Δρομέας",
+        "customThemeCursorAccent": "Ενίσχυση Δρομέα",
+        "customThemeCyan": "Κυανό",
+        "customThemeForeground": "Πρόσθιο Πλάνο",
+        "customThemeGreen": "Πράσινο",
+        "customThemeMagenta": "Ματζέντα",
+        "customThemeRed": "Κόκκινο",
+        "customThemeResetTooltip": "Επαναφορά στις προεπιλογές",
+        "customThemeSelection": "Επιλογή",
+        "customThemeWhite": "Λευκό",
+        "customThemeYellow": "Κίτρινο",
+        "deleteGlobalThemeTooltip": "Διαγραφή αυτού του θέματος",
+        "docsLink": "Προβολή τεκμηρίωσης",
+        "enableAutoMosh": "Ενεργοποίηση Αυτόματου Mosh",
+        "enableAutoMoshDesc": "Προτίμηση του Mosh έναντι του SSH, εφόσον διατίθεται",
+        "enableAutoTmux": "Ενεργοποίηση Αυτόματου Tmux",
+        "autoTmuxAskWhenOne": "Ερώτηση όταν υπάρχει μία συνεδρία",
+        "autoTmuxAskWhenOneDesc": "Εμφάνιση του επιλογέα συνεδριών ακόμη και με μία συνεδρία tmux, ώστε μια νέα καρτέλα να ξεκινήσει τη δική της συνεδρία αντί να ενταχθεί σε αυτήν",
+        "enableAutoTmuxDesc": "Διατήρηση της κελύφους και όλων των διεργασιών της ενεργών κατά τις αποσυνδέσεις και τις επανεκκινήσεις του προγράμματος περιήγησης, εκτελώντας τις εντός tmux (απαιτείται εγκατάσταση του tmux στον υπολογιστή)",
+        "fastScrollModifier": "Τροποποιητής Γρήγορης Κύλισης",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Τροποποιητής Γρήγορης Κύλισης",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Ευαισθησία Γρήγορης Κύλισης",
+        "fastScrollSensitivityLabel": "Ευαισθησία Γρήγορης Κύλισης",
+        "fontFamily": "Οικογένεια Γραμματοσειράς",
+        "fontFamilyCustomHint": "Επιλέξτε μια ενσωματωμένη γραμματοσειρά ή επιλέξτε «Προσαρμοσμένη» και πληκτρολογήστε το ακριβές όνομα μιας γραμματοσειράς που είναι ήδη εγκατεστημένη στο σύστημά σας (π.χ. MesloLGS NF, Noto Sans Mono). Το Termix δεν μπορεί να εγκαταστήσει γραμματοσειρές για εσάς· εγκαταστήστε την πρώτα στο λειτουργικό σας σύστημα.",
+        "fontFamilyCustomOption": "Προσαρμοσμένη...",
+        "fontFamilyCustomPlaceholder": "Ακριβές όνομα γραμματοσειράς, π.χ. MesloLGS NF",
+        "fontFamilyLabel": "Οικογένεια Γραμματοσειράς",
+        "fontSize": "Μέγεθος Γραμματοσειράς",
+        "fontSizeLabel": "Μέγεθος Γραμματοσειράς",
+        "hostNotFound": "Ο υπολογιστής δεν βρέθηκε",
+        "letterSpacing": "Διάστημα Γραμμάτων",
+        "letterSpacingPx": "Διάστημα Γραμμάτων (px)",
+        "paddingPx": "Διάκενο (px)",
+        "lineHeight": "Ύψος Γραμμής",
+        "lineHeightLabel": "Ύψος Γραμμής",
+        "linkClickBehaviorConfirm": "Εμφάνιση παραθύρου για άνοιγμα ή αντιγραφή",
+        "linkClickBehaviorDesc": "Ελέγχει τι συμβαίνει όταν κάνετε κλικ σε έναν σύνδεσμο στον terminal. Το Ctrl+click (Cmd+click σε Mac) τον ανοίγει πάντα αμέσως. Χρησιμοποιήστε «Προεπιλογή» για να ακολουθήσετε τη ρύθμιση σε επίπεδο εφαρμογής.",
+        "linkClickBehaviorDirect": "Άμεσο άνοιγμα",
+        "linkClickBehaviorModifier": "Άνοιγμα με Ctrl+click (Cmd+click σε Mac)",
+        "linkClickBehaviorLabel": "Συμπεριφορά Κλικ Συνδέσμου",
+        "loadingHost": "Φόρτωση υπολογιστή...",
+        "localEchoAuto": "Αυτόματο",
+        "localEchoDesc": "Προβλέπει ασφαλή πληκτρολογήσιμα πλήκτρα τοπικά σε αργές συνδέσεις. Οι αιτήσεις κωδικού και τα ελέγχου εισόδου δεν εμφανίζονται ποτέ.",
+        "localEchoLabel": "Τοπική Επαναφορά",
+        "localEchoOff": "Απενεργοποιημένο",
+        "localEchoOn": "Πάντα ενεργοποιημένο",
+        "macOptionIsMetaLabel": "Το πλήκτρο Option στέλνει Meta",
+        "macOptionIsMetaShortDesc": "Απενεργοποιήστε για να πληκτρολογήσετε ειδικούς χαρακτήρες (όπως @ ή |) με το πλήκτρο Option/Alt στο macOS αντί να στέλνετε Meta",
+        "moshCommand": "Εντολή MOSH",
+        "moshCommandLabel": "Εντολή MOSH",
+        "noSavedThemes": "Δεν υπάρχουν αποθηκευμένα θέματα ακόμα",
+        "none": "Κανένα",
+        "passwordPromptAutoFillDesc": "Προσφέρετε να συμπληρώσετε τον αποθηκευμένο κωδικό όταν ο τερματικός σταθμός ζητήσει έναν. Απενεργοποιήστε για να μην συμπληρώνεται αυτόματα κανένας κωδικός σε αυτόν τον υπολογιστή.",
+        "passwordPromptAutoFillLabel": "Πρόταση Αυτόματης Συμπλήρωσης Κωδικού",
+        "autoReconnectLabel": "Αυτόματη Επανασύνδεση",
+        "autoReconnectDesc": "Επανασύνδεση αυτόματα όταν η σύνδεση SSH διακόπτεται, όπως μετά από μια διακοπή δικτύου ή ύπνο. Διατηρεί το ιστορικό κύλισης.",
+        "rightClickSelectsWord": "Ο δεξιός κλικ επιλέγει λέξη",
+        "rightClickSelectsWordLabel": "Ο δεξιός κλικ επιλέγει λέξη",
+        "rightClickSelectsWordShortDesc": "Επιλέξτε τη λέξη κάτω από τον δείκτη με δεξί κλικ",
+        "wheelZoomLabel": "Μεγέθυνση με Ctrl/Cmd + Κύλιση",
+        "wheelZoomShortDesc": "Αλλάξτε το μέγεθος γραμματοσειράς κάνοντας κύλιση ενώ κρατάτε πατημένο το Ctrl ή Cmd",
+        "saveAsGlobalTheme": "Αποθήκευση ως Παγκόσμιο Θέμα",
+        "saveGlobalThemeError": "Αποτυχία αποθήκευσης θέματος",
+        "saveGlobalThemeNamePrompt": "Εισάγετε ένα όνομα για αυτό το θέμα",
+        "saveGlobalThemeSuccess": "Το θέμα αποθηκεύτηκε",
+        "savedThemesLabel": "Αποθηκευμένα Θέματα",
+        "scrollbackBufferLabel": "Μνήμη Κύλισης",
+        "scrollbackMaxLines": "Μέγιστος αριθμός γραμμών που διατηρούνται στο ιστορικό",
+        "sudoPasswordAutoFill": "Αυτόματη Συμπλήρωση Κωδικού Sudo",
+        "sudoPasswordAutoFillDesc": "Αποθηκεύστε έναν κωδικό sudo ώστε οι μετρήσεις υπολογιστή, οι αιτήσεις τερματικού και άλλες να μπορούν να εκτελέσουν προνόμια εντολές αυτόματα.",
+        "sudoPasswordAutoFillLabel": "Αυτόματη Συμπλήρωση Κωδικού Sudo",
+        "suPasswordAutoFillLabel": "Αυτόματη συμπλήρωση κωδικού Su",
+        "suPasswordAutoFillDesc": "Σε ένα αίτημα su, προσφορά του κωδικού που έχει αποθηκευτεί σε έναν άλλο host με την ίδια διεύθυνση και τον χρήστη στον οποίο μεταβαίνει το su",
+        "syntaxCategoryIpAddresses": "Διευθύνσεις IP",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Επίπεδα Καταγραφής",
+        "syntaxCategoryLogLevelsDesc": "σφάλμα, προειδοποίηση, πληροφορία, αποσφαλμάτωση, θανατηφόρο",
+        "syntaxCategoryNumbers": "Αριθμοί με Ετικέτες",
+        "syntaxCategoryNumbersDesc": "θύρα 8080, έξοδος 1, κατάσταση 404",
+        "syntaxCategoryPaths": "Διαδρομές Αρχείων",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Χρονικές Σφραγίδες",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URLs",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Χρωματισμός εξόδου τερματικού (σφάλματα, διαδρομές, IPs, χρονικές σφραγίδες)",
+        "syntaxHighlightingLabel": "Επισήμανση Συντακτικού",
+        "terminalAppearance": "Εμφάνιση Τερματικού",
+        "theme": "Θέμα",
+        "themePreview": "Προεπισκόπηση Θέματος",
+        "useSSHTitleDesc": "Ενημερώστε τον τίτλο της καρτέλας από τον τίτλο του παραθύρου του shell αντί από το όνομα του υπολογιστή",
+        "useSSHTitleLabel": "Χρήση Τίτλου Παραθύρου SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "Επιτυχία"
+        },
+        "guac": {
+          "permissionLevel": "Επίπεδο Άδειας"
+        },
+        "deleteGlobalThemeConfirm": "Διαγραφή του θέματος {{name}};",
+        "keepOpenOnExitLabel": "Διατήρηση ανοιχτής καρτέλας κατά την έξοδο",
+        "keepOpenOnExitDesc": "Όταν το shell τερματίσει ή η σύνδεση κλείσει, διατηρήστε την καρτέλα και την έξοδό της. Πατήστε Enter για επανασύνδεση."
+      },
+      "nav": {
+        "history": "Ιστορικό",
+        "localTerminal": "Τοπικός Τερματικός Σταθμός",
+        "terminal": "Τερματικός Σταθμός",
+        "macros": "Μακροεντολές"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Άνοιγμα νέου Τοπικού Τερματικού",
+        "copy": "Αντιγραφή επιλογής",
+        "paste": "Επικόλληση",
+        "clearConsole": "Εκκαθάριση κονσόλας",
+        "sendControlCode": "Αποστολή σήματος Ctrl+γράμμα",
+        "sendText": "Αποστολή κειμένου",
+        "controlCodeLabel": "Γράμμα",
+        "textLabel": "Κείμενο προς αποστολή",
+        "appendEnterLabel": "Πατάτε Enter μετά την αποστολή",
+        "clipboardPermissionNote": "Ίσως ζητηθεί άδεια για το πρόχειρο κατά την πρώτη χρήση σε ορισμένους περιηγητές.",
+        "textRequired": "Εισάγετε το κείμενο προς αποστολή",
+        "controlCodeRequired": "Εισάγετε ένα μόνο γράμμα για τον κωδικό ελέγχου",
+        "builtIn": {
+          "copyCtrlC": "Αντιγραφή επιλογής (Ctrl+C, μόνο όταν έχει επιλεγεί κείμενο)",
+          "copyCtrlShiftC": "Αντιγραφή επιλογής (Ctrl+Shift+C)",
+          "copyCmdC": "Αντιγραφή επιλογής (Cmd+C)",
+          "pasteCtrlShiftV": "Επικόλληση από πρόχειρο (Ctrl+Shift+V)",
+          "ctrlW": "Αποστολή Ctrl+W στο shell (εμποδίζεται το κλείσιμο καρτέλας περιηγητή)",
+          "ctrlT": "Αποστολή Ctrl+T στο shell (εμποδίζεται το άνοιγμα καρτέλας περιηγητή)",
+          "ctrlN": "Αποστολή Ctrl+N στο shell (εμποδίζεται το άνοιγμα παραθύρου περιηγητή)",
+          "ctrlQ": "Αποστολή Ctrl+Q στο shell (εμποδίζεται η έξοδος από τον περιηγητή)"
+        },
+        "toggleBroadcast": "Ενεργοποίηση ή απενεργοποίηση μετάδοσης"
+      },
+      "macros": {
+        "title": "Μακροεντολές",
+        "description": "Εκτελέστε μια αποθηκευμένη σειρά εντολών σε ένα τερματικό και αντιδράστε σε αυτά που στέλνει πίσω ο διακομιστής.",
+        "target": "Στόχος",
+        "noTerminal": "Δεν υπάρχει ανοιχτό τερματικό",
+        "empty": "Δεν υπάρχουν ακόμη μακροεντολές",
+        "emptyHint": "Δημιουργήστε μια μακροεντολή για να αυτοματοποιήσετε μια ροή τερματικού, όπως σύνδεση, επανεκκίνηση υπηρεσίας ή απάντηση σε αιτήματα.",
+        "create": "Νέα μακροεντολή",
+        "noMatches": "Καμία μακροεντολή δεν ταιριάζει.",
+        "stepCount_one": "{{count}} βήμα",
+        "stepCount_other": "{{count}} βήματα",
+        "back": "Πίσω στις μακροεντολές",
+        "name": "Όνομα",
+        "namePlaceholder": "Επανεκκίνηση web server",
+        "nameRequired": "Δώστε ένα όνομα στη μακροεντολή πριν την αποθήκευση",
+        "descriptionLabel": "Περιγραφή",
+        "descriptionPlaceholder": "Τι κάνει αυτή η μακροεντολή (προαιρετικό)",
+        "save": "Αποθήκευση",
+        "saved": "Η μακροεντολή αποθηκεύτηκε",
+        "saveFailed": "Αδυναμία αποθήκευσης της μακροεντολής",
+        "delete": "Διαγραφή",
+        "deleteTitle": "Διαγραφή αυτής της μακροεντολής;",
+        "deleteBody": "Το \"{{name}}\" θα διαγραφεί οριστικά. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.",
+        "deleted": "Η μακροεντολή διαγράφηκε",
+        "cancel": "Ακύρωση",
+        "run": "Εκτέλεση",
+        "stop": "Διακοπή",
+        "running": "Εκτελείται...",
+        "completed": "Η μακροεντολή ολοκληρώθηκε",
+        "failed": "Η μακροεντολή απέτυχε",
+        "timedOut": "Λήξη χρόνου αναμονής για το {{pattern}}",
+        "needTerminal": "Ανοίξτε και συνδεθείτε σε ένα τερματικό πρώτα",
+        "noSteps": "Αυτή η μακροεντολή δεν έχει ακόμη βήματα. Προσθέστε ένα παρακάτω.",
+        "addStep": "Προσθήκη βήματος",
+        "removeStep": "Αφαίρεση βήματος",
+        "confirmRunTitle": "Εκτέλεση αυτού του μακροεντολής;",
+        "confirmRunBody": "Το «{{name}}» θα στείλει εντολές στο {{host}}.",
+        "confirmRunAction": "Εκτέλεση μακροεντολής",
+        "stepTypes": {
+          "send": {
+            "label": "Αποστολή εντολής",
+            "help": "Πληκτρολογεί κείμενο στον τερματικό, ακριβώς όπως αν το πληκτρολογούσατε εσείς."
+          },
+          "wait": {
+            "label": "Αναμονή για έξοδο",
+            "help": "Παύει μέχρι ο διακομιστής να εκτυπώσει το κείμενο που ορίζετε, όπως ένα αίτημα κωδικού πρόσβασης."
+          },
+          "delay": {
+            "label": "Παύση",
+            "help": "Περιμένει ένα σταθερό χρονικό διάστημα πριν το επόμενο βήμα."
+          },
+          "if": {
+            "label": "Αν η έξοδος περιέχει",
+            "help": "Ελέγχει όσα έχει εκτυπώσει ο διακομιστής μέχρι στιγμής και στη συνέχεια εκτελεί μία από δύο διαδρομές."
+          },
+          "repeat": {
+            "label": "Επανάληψη",
+            "help": "Εκτελεί τα βήματα μέσα του έναν καθορισμένο αριθμό φορών."
+          }
+        },
+        "send": {
+          "text": "Εντολή ή κείμενο",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Πατήστε Enter μετά την αποστολή"
+        },
+        "wait": {
+          "pattern": "Αναμονή μέχρι η έξοδος να περιέχει",
+          "patternPlaceholder": "κωδικός:",
+          "timeout": "Αποτυχία μετά από",
+          "onTimeout": "Αν δεν εμφανιστεί ποτέ",
+          "stop": "Διακοπή της μακροεντολής",
+          "continue": "Συνέχεια ούτως ή άλλως"
+        },
+        "delay": {
+          "duration": "Αναμονή για"
+        },
+        "ifStep": {
+          "pattern": "Αν η έξοδος περιέχει",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Τότε κάντε αυτό",
+          "else": "Αλλιώς κάντε αυτό"
+        },
+        "repeat": {
+          "count": "Αριθμός φορών",
+          "times": "φορές"
+        },
+        "match": {
+          "useRegex": "Ταίριασμα με κανονική έκφραση",
+          "invalidRegex": "Δεν είναι έγκυρη κανονική έκφραση, θα ταιριάξει ως απλό κείμενο"
+        },
+        "seconds": "δευτερόλεπτα",
+        "search": "Αναζήτηση μακροεντολών",
+        "settingsTitle": "Ρυθμίσεις μακροεντολών"
+      },
+      "errors": {
+        "remoteServerRequired": "Απαιτείται απομακρυσμένος διακομιστής. Συνδέστε έναν απομακρυσμένο διακομιστή στις Ρυθμίσεις για να χρησιμοποιήσετε αυτόν τον τύπο σύνδεσης."
+      },
+      "plugin": {
+        "name": "Τερματικός SSH",
+        "description": "Σεσόν τερματικού SSH με καρτέλες, χωρισμένη οθόνη, ιστορικό, μακροεντολές και τοπικό τερματικό στην εφαρμογή επιφάνειας εργασίας."
+      },
+      "zmodem": {
+        "waiting": "Ο host περιμένει αρχεία (rz).",
+        "choose": "Επιλογή αρχείων",
+        "sending": "Ανέβασμα {{name}}",
+        "receiving": "Λήψη {{name}}",
+        "cancel": "Ακύρωση μεταφοράς"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Μετάδοση εισόδου",
+          "stop": "Διακοπή μετάδοσης",
+          "stopShort": "Διακοπή",
+          "on": "Μετάδοση ενεργή",
+          "paused": "Μετάδοση σε παύση",
+          "pausedForPassword": "Παύση σε αίτημα κωδικού",
+          "pause": "Παύση",
+          "resume": "Συνέχιση",
+          "members_one": "{{count}} τερματικό",
+          "members_other": "{{count}} τερματικά",
+          "allOpen": "Όλα ανοιχτά",
+          "thisSplit": "Αυτή η διαίρεση",
+          "sameFolder": "Ίδιος φάκελος",
+          "offline": "Εκτός σύνδεσης",
+          "offlineCount_one": "{{count}} εκτός σύνδεσης",
+          "offlineCount_other": "{{count}} εκτός σύνδεσης",
+          "openMore": "Ανοίξτε έναν άλλο τερματικό για να μεταδώσετε σε αυτόν",
+          "compose": "Σύνθεση",
+          "composeHint": "Γράψτε μια εντολή. Το Ctrl+Enter την στέλνει στην ομάδα",
+          "send": "Αποστολή",
+          "pressEnter": "Πατήστε Enter",
+          "skipped_one": "Παράλειψη {{count}} τερματικού που είναι εκτός σύνδεσης ή ζητά κωδικό",
+          "skipped_other": "Παράλειψη {{count}} τερματικών που είναι εκτός σύνδεσης ή ζητούν κωδικό"
+        },
+        "fill": {
+          "label": "Συμπλήρωση κωδικού",
+          "done_one": "Συμπληρώθηκε ο κωδικός σε {{count}} τερματικό",
+          "done_other": "Συμπληρώθηκε ο κωδικός σε {{count}} τερματικά",
+          "noPassword_one": "Δεν υπάρχει αποθηκευμένος κωδικός για {{count}} τερματικό",
+          "noPassword_other": "Δεν υπάρχει αποθηκευμένος κωδικός για {{count}} τερματικά",
+          "notAsking_one": "{{count}} τερματικό δεν ζητά κωδικό",
+          "notAsking_other": "{{count}} τερματικά δεν ζητούν κωδικό"
+        },
+        "find": {
+          "all": "Εύρεση σε όλους τους τερματικούς",
+          "badRegex": "Αυτή η κανονική έκφραση δεν είναι έγκυρη",
+          "capped": "Εμφάνιση των πρώτων {{count}} αποτελεσμάτων"
+        },
+        "watch": {
+          "title": "Παρακολούθηση εξόδου",
+          "note": "Οι κανόνες εκτελούνται ενώ το Termix είναι ανοιχτό. Οι ειδοποιήσεις αναφέρουν τον κανόνα και τον υπολογιστή, ποτέ την έξοδο.",
+          "name": "Όνομα κανόνα",
+          "when": "Ειδοποίηση όταν",
+          "kindMatch": "Η έξοδος ταιριάζει",
+          "kindQuiet": "Η έξοδος σιωπά",
+          "kindActivity": "Νέα έξοδος στο παρασκήνιο",
+          "pattern": "Κείμενο για αναζήτηση",
+          "seconds": "Δευτερόλεπτα σιωπής",
+          "add": "Προσθήκη κανόνα",
+          "delete": "Διαγραφή κανόνα",
+          "describeMatch": "Ταιριάζει με {{pattern}}",
+          "describeQuiet_one": "Σιωπή για {{count}} δευτερόλεπτο",
+          "describeQuiet_other": "Σιωπή για {{count}} δευτερόλεπτα",
+          "describeActivity": "Νέα έξοδος στο παρασκήνιο",
+          "nameRequired": "Δώστε ένα όνομα στον κανόνα",
+          "patternRequired": "Εισάγετε το κείμενο για αναζήτηση",
+          "badRegex": "Αυτή η κανονική έκφραση δεν είναι έγκυρη",
+          "secondsRequired": "Εισάγετε 1 δευτερόλεπτο ή περισσότερο",
+          "fired": "{{rule}} στο {{host}}",
+          "saveFailed": "Αδυναμία αποθήκευσης των κανόνων παρακολούθησης",
+          "active_one": "{{count}} κανόνας παρακολούθησης ενεργός",
+          "active_other": "{{count}} κανόνες παρακολούθησης ενεργοί"
+        },
+        "output": {
+          "save": "Αποθήκευση εξόδου",
+          "copy": "Αντιγραφή εξόδου",
+          "saveSelection": "Αποθήκευση επιλογής",
+          "empty": "Δεν υπάρχει κάτι για αποθήκευση",
+          "copied": "Η έξοδος αντιγράφηκε",
+          "copyFailed": "Αδυναμία αντιγραφής της εξόδου"
+        },
+        "fix": {
+          "resetDisplay": "Επαναφορά οθόνης",
+          "clearScrollback": "Εκκαθάριση ιστορικού κύλισης",
+          "resetShell": "Επαναφορά shell",
+          "resetShellTitle": "Επαναφορά του shell;",
+          "resetShellDescription": "Αυτό πληκτρολογεί τα stty sane και reset στην εντολή. Οποιοδήποτε κείμενο στη γραμμή εκτελείται μαζί τους."
+        },
+        "keys": {
+          "title": "Αποστολή πλήκτρου",
+          "custom": "Ctrl + γράμμα",
+          "customTitle": "Αποστολή Ctrl + γράμμα",
+          "customDescription": "Πληκτρολογήστε το γράμμα που θέλετε να στείλετε με το Ctrl"
+        },
+        "menu": {
+          "copy": "Αντιγραφή",
+          "paste": "Επικόλληση",
+          "selectAll": "Επιλογή όλων",
+          "find": "Αναζήτηση",
+          "clear": "Εκκαθάριση"
+        },
+        "openTerminalFirst": "Ανοίξτε ένα τερματικό SSH για να χρησιμοποιήσετε τα εργαλεία του"
+      },
+      "operations": {
+        "check": {
+          "title": "Έλεγχος SSH login"
+        },
+        "history": {
+          "title": "Πρόσφατες εντολές"
+        },
+        "open": {
+          "title": "Άνοιγμα συνεδρίας τερματικού",
+          "description": "Ανοίγει ένα πραγματικό τερματικό στον υπολογιστή που παραμένει ανοιχτό μεταξύ κλήσεων, για προγράμματα που ζητούν πληροφορίες ή συνεχίζουν να εκτελούνται. Επιστρέφει ένα sessionId. Ο χρήστης μπορεί να ανοίξει την ίδια συνεδρία σε μια καρτέλα για παρακολούθηση ή ανάληψη ελέγχου. Για μία εντολή, η εκτέλεση εντολής είναι πιο απλή."
+        },
+        "send": {
+          "title": "Πληκτρολόγηση σε συνεδρία τερματικού",
+          "description": "Πληκτρολογεί κείμενο σε μια συνεδρία από το Άνοιγμα συνεδρίας τερματικού και επιστρέφει αυτό που εκτύπωσε ο υπολογιστής μετά από αυτό. Το resourceKey είναι το sessionId.",
+          "text": "Κείμενο",
+          "enter": "Πατήστε Enter μετά από αυτό",
+          "wait": "Αναμονή για έξοδο (δευτερόλεπτα)"
+        },
+        "screen": {
+          "title": "Ανάγνωση συνεδρίας τερματικού",
+          "description": "Επιστρέφει την τελευταία έξοδο μιας συνεδρίας από το Άνοιγμα συνεδρίας τερματικού, ως απλό κείμενο. Το resourceKey είναι το sessionId."
+        },
+        "close": {
+          "title": "Κλείσιμο συνεδρίας τερματικού",
+          "description": "Τερματίζει μια συνεδρία από το Άνοιγμα συνεδρίας τερματικού. Το resourceKey είναι το sessionId."
+        },
+        "run": {
+          "title": "Εκτέλεση εντολής",
+          "description": "Εκτελεί μια εντολή shell στον υπολογιστή μέσω SSH και επιστρέφει την έξοδο και τον κωδικό εξόδου της. Δεν υπάρχει τερματικό, οπότε τα προγράμματα που ζητούν πληροφορίες δεν λαμβάνουν απάντηση.",
+          "command": "Εντολή",
+          "timeout": "Διακοπή μετά από (δευτερόλεπτα)"
+        },
+        "login": {
+          "title": "SSH login"
+        },
+        "sessions": {
+          "title": "Ανοιχτές συνεδρίες τερματικού σταθμού"
+        },
+        "session": {
+          "title": "Συνεδρίες τερματικού σταθμού",
+          "state": "Κατάσταση",
+          "started": "Έναρξη"
+        }
+      },
+      "card": {
+        "title": "Ανοιχτοί τερματικοί σταθμοί",
+        "loading": "Φόρτωση...",
+        "empty": "Δεν υπάρχουν ανοιχτές συνεδρίες τερματικού σταθμού",
+        "agent": "Τεχνητή Νοημοσύνη",
+        "connected": "Συνδεδεμένο",
+        "detached": "Αποσυνδεδεμένο",
+        "tmux": "tmux {{name}}",
+        "refresh": "Ανανέωση"
+      }
     }
   }
 }

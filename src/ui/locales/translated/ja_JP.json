@@ -2006,6 +2006,932 @@
           "title": "オンライン"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "追加",
+        "arrowDown": "下矢印",
+        "arrowLeft": "左矢印",
+        "arrowRight": "右矢印",
+        "arrowUp": "上矢印",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "完了",
+        "editQuickKeys": "クイックキーを編集",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "貼り付け",
+        "quickKeyPlaceholder": "例: sudo ",
+        "quickKeysDesc": "× をタップして削除します。最大 8 文字まで対応しています。",
+        "quickKeysTitle": "クイックキー",
+        "removeQuickKey": "削除",
+        "resetDefaults": "デフォルトに戻す",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "生のポート 22 をインターネットに公開することなく、ネイティブな WebSocket トランスポートを使用して、Cloudflare Tunnel の背後にあるホストに接続します。",
+        "enableCloudflareTunnel": "Cloudflare Tunnel を有効にする",
+        "enableCloudflareTunnelDesc": "直接の TCP ソケットではなく、ホストのメインアドレスを使用して、SSH トラフィックを Cloudflare Zero Trust (WSS) 経由でルーティングします。",
+        "cloudflareTunnelHostname": "Tunnel のホスト名",
+        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel で SSH 元サービスにルーティングされる公開ドメイン（ホストのメインアドレスを使用する場合は空のままにしてください）。",
+        "cloudflareTunnelPort": "Tunnel ポート",
+        "cloudflareTunnelPortDesc": "Cloudflare 上のエッジ HTTPS/WSS ポート（デフォルトは 443）。",
+        "cloudflareTunnelClientId": "サービストークン クライアント ID",
+        "cloudflareTunnelClientIdDesc": "オプションの CF-Access-Client-Id ヘッダー。Cloudflare Access Zero Trust ポリシーでサービストークンが強制されている場合にのみ必要です。",
+        "cloudflareTunnelClientSecret": "サービストークンクライアントシークレット",
+        "cloudflareTunnelClientSecretDesc": "Cloudflare Access 認証用のオプションの CF-Access-Client-Secret ヘッダー。",
+        "clipboardHttpWarning": "クリップボードを読み取れませんでした。一部のブラウザでは HTTPS 以外でのクリップボードアクセスが制限されています。Ctrl+V を試すか、Termix を HTTPS で提供してください。",
+        "connecting": "接続中...",
+        "connectionLost": "接続が切断されました",
+        "requestAccess": "アクセスをリクエスト",
+        "verifyAccess": "確認",
+        "recording": "録画中",
+        "editHost": "ホストを編集",
+        "connectionRejected": "サーバーによって接続が拒否されました。認証とネットワーク設定を確認してください。",
+        "connectionTimeout": "接続タイムアウト",
+        "hostKeyRejected": "SSH ホストキーの検証が拒否されました。接続がキャンセルされました。",
+        "linkDialogCopy": "コピー",
+        "linkDialogOpen": "開く",
+        "linkDialogTitle": "リンクを開く",
+        "maxReconnectAttemptsReached": "再接続試行回数の上限に達しました",
+        "noHostSelected": "ホストが選択されていません",
+        "passwordPromptFillTitle": "保存されたパスワードをこのプロンプトに埋め込みますか？",
+        "suPasswordFillTitle": "{{user}} の保存されたパスワードを入力しますか？",
+        "reconnect": "再接続",
+        "reconnected": "再接続に成功しました",
+        "reconnecting": "再接続中... ({{attempt}}/{{max}})",
+        "autoReconnecting": "接続が切断されました。再接続中...",
+        "searchCaseSensitive": "大文字小文字を区別",
+        "searchClose": "閉じる (Escape)",
+        "searchNext": "次の一致 (Enter)",
+        "searchNoResults": "結果がありません",
+        "searchPlaceholder": "検索",
+        "searchPrevious": "前の一致 (Shift+Enter)",
+        "searchRegex": "正規表現を使用",
+        "searchResultCount": "{{index}} / {{count}}",
+        "searchWholeWord": "単語全体に一致",
+        "sessionTakenOver": "このセッションは、別のウィンドウまたはタブで開かれました。",
+        "tmuxAttached": "接続中のクライアント",
+        "tmuxAttachedCount_other": "{{count}} 個接続中",
+        "tmuxCopyHint": "選択範囲を調整し、Enter を押してクリップボードにコピーします",
+        "tmuxCreateNew": "新しいセッションを開始",
+        "tmuxDetached": "tmux セッションから切り離されました",
+        "tmuxLastActivity": "最終アクティビティ",
+        "tmuxSessionAttached": "tmux セッションに接続しました: {{name}}",
+        "tmuxSessionCreated": "tmux セッションを作成しました: {{name}}",
+        "tmuxSessionPickerDesc": "このホストに既存の tmux セッションが見つかりました。再接続するか、新しいセッションを作成してください。",
+        "tmuxSessionPickerTitle": "tmux セッション",
+        "tmuxTimeDays": "{{count}}日前",
+        "tmuxTimeHours": "{{count}}時間前",
+        "tmuxTimeJustNow": "たった今",
+        "tmuxTimeMinutes": "{{count}}分前",
+        "tmuxUnavailable": "リモートホストにtmuxがインストールされていないため、標準シェルにフォールバックします",
+        "tmuxWindowCount_other": "{{count}} ウィンドウ",
+        "tmuxWindows": "ウィンドウ",
+        "unknownError": "不明なエラーが発生しました",
+        "websocketAbnormalClose": "接続が予期せず切断されました。リバースプロキシまたはSSL設定の問題が原因である可能性があります。サーバーログを確認してください。",
+        "websocketError": "WebSocket接続エラー",
+        "clipboardReadFailed": "クリップボードの読み取りに失敗しました。クリップボードへのアクセス権限が付与されていることを確認してください。",
+        "clipboardWriteFailed": "クリップボードへのコピーに失敗しました。ページがHTTPSまたはlocalhostで提供されていることを確認してください。",
+        "connected": "接続済み",
+        "totpCodeLabel": "認証コード",
+        "duplicateTab": "タブを複製",
+        "imageChooseFile": "画像ファイルを選択",
+        "imageUploaded": "画像をアップロードしました: {{path}}",
+        "imageClipboardUnavailable": "このブラウザはクリップボードから画像を読み取ることができません",
+        "imageClipboardEmpty": "クリップボードに画像が見つかりません",
+        "fileDropHint": "ファイルをドロップしてアップロード",
+        "fileDropFolder": "フォルダはアップロードできません。代わりに中にあるファイルをドロップしてください",
+        "fileTooLarge": "{{name}} は 50 MB を超えています。rz またはファイルマネージャーを使用して大きなファイルをアップロードしてください",
+        "localShell": "ローカルターミナルシェル",
+        "localBackendUnreachable": "ローカルバックエンドに接続できません",
+        "processExited": "プロセスが終了しました ({{code}})",
+        "sharedAuthLoadFailed": "共有SSHログインを読み込めませんでした",
+        "sessionExpiredLogin": "Termixのセッションが終了しました。再度サインインしてください。",
+        "imageUploadFailed": "画像のアップロードに失敗しました",
+        "imageUploadedNotPasted": "画像はアップロードされましたが、貼り付けるためのターミナルが開いていませんでした: {{path}}",
+        "fileUploaded": "ファイルがアップロードされました: {{path}}",
+        "fileUploadFailed": "ファイルのアップロードに失敗しました",
+        "fileUploadedNotPasted": "ファイルはアップロードされましたが、貼り付けのためにターミナルが開いていませんでした: {{path}}",
+        "clipboardImageReadFailed": "クリップボードを読み取れませんでした",
+        "autocompleteHintComplete": "TabまたはEnterで補完",
+        "autocompleteHintNavigate": "↑↓で移動",
+        "autocompleteHintClose": "Escで閉じる",
+        "cloudflareTunnelClientSecretPlaceholder": "オプションのサービストークンシークレット",
+        "cloudflareTunnelClientSecretPlaceholderNew": "新しいサービストークンシークレット",
+        "secretSaved": "保存済み",
+        "secretReplace": "置換",
+        "secretClear": "クリア",
+        "secretCancel": "キャンセル",
+        "hideSecret": "シークレットを隠す",
+        "showSecret": "シークレットを表示",
+        "sessionEndedKeepOpen": "セッションが終了しました。Enter キーを押して再接続します。",
+        "askUsername": {
+          "title": "ログインユーザー",
+          "description": "{{host}} は毎回ユーザー名を求めます。ログインするユーザー名を入力してください。",
+          "connect": "接続",
+          "cancelled": "ユーザー名が指定されませんでした"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "tmuxをデタッチ",
+        "detachTmuxDescription": "tmuxセッションからデタッチします",
+        "image": "画像",
+        "label": "ターミナルツールバー",
+        "more": "その他",
+        "paste": "画像を貼り付け",
+        "settingsTitle": "ツールバー",
+        "upload": "画像をアップロード",
+        "uploadingImage": "アップロード中...",
+        "tools": "ツール"
+      },
+      "history": {
+        "noTerminalSelected": "ターミナルが選択されていません",
+        "noTerminalSelectedHint": "コマンド履歴を表示するには、SSHターミナルタブを開いてください",
+        "searchPlaceholder": "履歴を検索...",
+        "clearAll": "すべてクリア",
+        "noHistoryEntries": "履歴がありません",
+        "trackingDisabled": "履歴の追跡が無効です",
+        "trackingDisabledHint": "このホストのSSHターミナルタブで「コマンド履歴」を有効にしてください。",
+        "commandCount_other": "{{count}}コマンド",
+        "deleteConfirm": "このコマンドを履歴から削除しますか？",
+        "clearAllConfirm": "このホストのすべてのコマンド履歴を消去しますか？",
+        "clearFailed": "履歴を消去できませんでした",
+        "deleteFailed": "コマンドを削除できませんでした",
+        "settingsTitle": "履歴設定"
+      },
+      "terminalPanels": {
+        "settingsTitle": "パネル"
+      },
+      "touchInput": {
+        "enabled": "タッチ入力を有効にする",
+        "enabledDesc": "ターミナルで1本の指でのスクロールを許可する",
+        "momentumEnabled": "慣性スクロールを有効にする",
+        "momentumEnabledDesc": "スワイプ後、短時間スクロールを継続する",
+        "advanced": "詳細設定",
+        "resetDefaults": "デフォルトに戻す",
+        "dragThreshold": "ドラッグしきい値",
+        "maxWheelDelta": "ホイールデルタの最大値",
+        "momentumSampleWindow": "慣性サンプリングウィンドウ",
+        "releaseGracePeriod": "リリース猶予期間",
+        "minimumVelocity": "最小速度",
+        "maximumVelocity": "最大速度",
+        "maximumDuration": "最大継続時間",
+        "maximumTravel": "最大移動距離",
+        "decayTime": "減衰時間",
+        "pixelsPerTick": "1ティックあたりのピクセル数",
+        "maximumFrameInterval": "フレーム間隔の最大値",
+        "maximumTicksPerFrame": "1フレームあたりの最大ティック数"
+      },
+      "imageStorage": {
+        "instanceId": "ターミナルセッションのインスタンスID",
+        "instanceIdDesc": "接続されているターミナルタブのインスタンスID。可視性のテストに使用されます。",
+        "selectedModeUnavailable": "利用不可",
+        "test": "テスト",
+        "testing": "テスト中...",
+        "testFailed": "画像ストレージのテストに失敗しました",
+        "testConnected": "ターミナルセッションは接続されています。",
+        "testNotConnected": "このインスタンスIDを持つ接続済みターミナルセッションがありません。",
+        "testSelectedMode": "アップロードには次が使用されます: {{mode}}",
+        "testLocalVisible": "ローカルディレクトリは接続されたホストから参照可能です。",
+        "testLocalNotVisible": "ローカルディレクトリは接続されたホストから参照できません。"
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "タッチ入力",
+            "images": "画像ストレージ",
+            "sessions": "セッション",
+            "x11": "X11 フォワーディング"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "ターミナルセッションの保持",
+            "description": "切断されたターミナルがサーバー上で閉じられる前に保持される時間。最小1分、最大1440分。この時間を超えてセッションを維持する必要がある場合は、ホストでAuto-Tmuxを有効にしてください。"
+          },
+          "commandHistoryEnabled": {
+            "label": "コマンド履歴",
+            "description": "コマンド履歴の記録を許可します。無効にすると、ホストごとの設定に関係なく履歴は保存されません。"
+          },
+          "imageStorageMode": {
+            "label": "ストレージモード",
+            "description": "貼り付けまたはアップロードされたターミナル画像の保存先。Autoは接続に応じて選択し、LocalとRemote (SFTP)は固定されます。",
+            "auto": "自動",
+            "local": "ローカル",
+            "remoteSftp": "リモート (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "ローカルディレクトリ",
+            "description": "ローカルモードで画像が書き込まれるTermixバックエンド上の絶対パス。保存後は表示されません。空の場合、TERMIX_IMAGE_DIRが使用されます。"
+          },
+          "imageHostPath": {
+            "label": "ホストパス",
+            "description": "ターミナルエージェントが受け取る、ローカルディレクトリのホスト側での表示パス。"
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "アップロードされた画像の保持時間（ミリ秒）。空の場合、TERMIX_IMAGE_TTL_MSまたは1時間が使用されます。"
+          },
+          "imageMaxCount": {
+            "label": "最大画像数",
+            "description": "同時に保持される画像の最大数。空の場合、TERMIX_MAX_IMAGE_COUNTまたは100が使用されます。"
+          },
+          "imageMaxBytes": {
+            "label": "最大ストレージバイト数",
+            "description": "同時に保持される画像の最大バイト数。空の場合、TERMIX_MAX_IMAGE_STORAGE_BYTESまたは5 GiBが使用されます。"
+          },
+          "sessionPersistence": {
+            "label": "切断後もセッションを保持",
+            "description": "切断されたターミナルをサーバー上で上記の時間だけ保持し、タブを再度開いたときに中断したところから再開できるようにします。"
+          },
+          "x11Display": {
+            "label": "X11 フォワーディング用の X サーバー",
+            "description": "X11 フォワーディングが有効なホストからのウィンドウが表示される場所（例: localhost:0）です。Termix サーバーから到達可能である必要があるため、これは主にこのコンピューター上の VcXsrv、XQuartz、または Xwayland を備えたデスクトップアプリ向けです。X11 フォワーディングを無効にするには空白のままにしてください。",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "ツールバーを表示",
+            "description": "このホストのツールとライブ統計情報を表示する、ターミナルの端に沿ったバー。"
+          },
+          "enableTerminalPanels": {
+            "label": "パネルバーを表示",
+            "description": "ファイル、コンテナ、メトリクスなどのパネルを開くための、ターミナル横のバーです。"
+          },
+          "terminalPanelSide": {
+            "label": "配置位置",
+            "description": "パネルが最初に開く位置です。パネルから移動させることもできます。",
+            "right": "右",
+            "left": "左",
+            "bottom": "下"
+          },
+          "terminalPanelButtons": {
+            "label": "パネル",
+            "description": "パネルのオン/オフと表示順序を変更します。",
+            "reset": "リセット",
+            "moveUp": "上に移動",
+            "moveDown": "下に移動"
+          },
+          "terminalToolbarPosition": {
+            "label": "位置",
+            "description": "ツールバーが配置されるターミナルの端。",
+            "bottom": "下",
+            "top": "上"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "ライブ統計",
+            "description": "ツールバーの右側にホストのライブ統計を表示します。"
+          },
+          "enableCommandHistory": {
+            "label": "コマンド履歴",
+            "description": "このターミナルで実行されたコマンドを記録し、履歴と自動補完に使用します"
+          },
+          "connectFrom": {
+            "label": "接続元（モバイルアプリ）",
+            "description": "モバイルアプリがこのホストの SSH を開く場所：スマートフォン、このサーバー、またはホストに到達できる場合のスマートフォン。",
+            "auto": "自動",
+            "device": "スマートフォン",
+            "server": "このサーバー"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "WebSocket を介して Cloudflare Zero Trust 経由で SSH トラフィックをルーティングします"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "トンネルホスト名",
+            "description": "Cloudflare Tunnel の公開ホスト名"
+          },
+          "cloudflareTunnelPort": {
+            "label": "トンネルポート",
+            "description": "Cloudflare エッジの HTTPS/WSS ポート"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access サービストークンのクライアント ID"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access サービス トークンのクライアントシークレット"
+          },
+          "enableTerminal": {
+            "label": "ターミナルを有効化",
+            "description": "このホストにSSHターミナルを提供します。"
+          },
+          "theme": {
+            "label": "テーマ"
+          },
+          "cursorBlink": {
+            "label": "カーソル点滅"
+          },
+          "cursorStyle": {
+            "label": "カーソルスタイル"
+          },
+          "fontSize": {
+            "label": "フォントサイズ"
+          },
+          "fontFamily": {
+            "label": "フォント"
+          },
+          "scrollback": {
+            "label": "スクロールバック"
+          },
+          "letterSpacing": {
+            "label": "文字間隔"
+          },
+          "padding": {
+            "label": "パディング"
+          },
+          "lineHeight": {
+            "label": "行の高さ"
+          },
+          "bellStyle": {
+            "label": "ベル"
+          },
+          "minimumContrastRatio": {
+            "label": "最小コントラスト比"
+          },
+          "backgroundImage": {
+            "label": "背景画像"
+          },
+          "backgroundImageOpacity": {
+            "label": "背景画像の不透明度"
+          },
+          "customThemeColors": {
+            "label": "カスタムテーマカラー"
+          },
+          "rightClickSelectsWord": {
+            "label": "右クリックで単語を選択"
+          },
+          "wheelZoom": {
+            "label": "Ctrl または Cmd とスクロールでズーム"
+          },
+          "macOptionIsMeta": {
+            "label": "Option キーを Meta として扱う"
+          },
+          "fastScrollModifier": {
+            "label": "高速スクロールキー"
+          },
+          "fastScrollSensitivity": {
+            "label": "高速スクロールの速度"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "自動 Mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh コマンド"
+          },
+          "autoTmux": {
+            "label": "自動 tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "tmux セッションが1つ存在する際に確認する"
+          },
+          "useSSHTitle": {
+            "label": "SSH タイトルを使用する"
+          },
+          "syntaxHighlighting": {
+            "label": "シンタックスハイライト"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "シンタックスハイライトのカテゴリ"
+          },
+          "linkClickBehavior": {
+            "label": "リンククリック"
+          },
+          "localEcho": {
+            "label": "ローカルエコー"
+          },
+          "passwordPromptAutoFill": {
+            "label": "パスワードプロンプトの自動入力提案"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "sudo プロンプトの自動入力"
+          },
+          "suPasswordAutoFill": {
+            "label": "su プロンプトへの自動入力"
+          },
+          "autoReconnect": {
+            "label": "自動的に再接続する"
+          },
+          "terminalToolbarLabels": {
+            "label": "ボタンのラベル",
+            "description": "ターミナルが狭くなると、自動的にアイコンのみ表示されます。",
+            "labeled": "アイコンとラベル",
+            "icons": "アイコンのみ"
+          },
+          "terminalToolbarButtons": {
+            "label": "ボタン",
+            "description": "ボタンのオン/オフと順序を変更します。",
+            "reset": "リセット",
+            "moveUp": "上に移動",
+            "moveDown": "下に移動",
+            "tmuxHint": "tmux に接続している間のみ表示されます"
+          },
+          "keepOpenOnExit": {
+            "label": "終了時にタブを開いたままにする"
+          },
+          "forwardX11": {
+            "label": "X11 フォワーディング",
+            "description": "ターミナルで起動したグラフィカルプログラムのウィンドウ（xclock や設定ツールなど）を表示します。設定で X サーバーが設定され、SSH ターミナルとホストで X11Forwarding yes が設定されている必要があります。"
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "コマンド自動補完",
+            "description": "コマンド名を入力中に Tab キーを押すと、以前実行したコマンドから選択できます。ファイル名と引数はシェル内で補完されます。"
+          },
+          "customThemes": {
+            "label": "保存されたテーマ"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "マクロボタンを常に表示する",
+            "description": "各マクロの下にある実行と削除ボタンを常に表示します。オフにすると、ホバー時のみ表示されます。"
+          },
+          "historyAlwaysShowActions": {
+            "label": "履歴ボタンを常に表示する",
+            "description": "各コマンドの下にあるコピーと削除ボタンを常に表示します。オフにすると、ホバー時のみ表示されます。"
+          },
+          "displayTitle": "表示",
+          "zmodem": {
+            "label": "rz および sz によるファイル転送",
+            "description": "ターミナル内で rz および sz (lrzsz) を使用してファイルをアップロードおよびダウンロードします。"
+          },
+          "rightClickAction": {
+            "label": "ターミナルでの右クリック動作",
+            "description": "Shift キーを押しながらクリックするとターミナルメニューを表示できます。ここでメニューを選択している場合は、コピー＆ペーストも可能です。",
+            "copyPaste": "コピーまたは貼り付け",
+            "menu": "ターミナルメニュー",
+            "native": "ブラウザメニュー"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V で貼り付け",
+            "description": "オフにすると Ctrl+V がシェルに送信されます。Ctrl+Shift+V は引き続き貼り付けとして機能します。"
+          },
+          "copyOnSelect": {
+            "label": "選択したテキストを自動的にコピー",
+            "description": "ターミナルでテキストを選択した瞬間にコピーします。"
+          },
+          "gpuRendering": {
+            "label": "GPU レンダリング",
+            "description": "ターミナルを WebGL で描画し、大量の出力にも対応します。テキストの表示が正しくない場合は無効にしてください。"
+          },
+          "inlineImages": {
+            "label": "インライン画像",
+            "description": "chafa や yazi のプレビューなど、sixel または iTerm 画像形式で出力するプログラムが表示する画像を表示します。"
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "ローカルターミナル"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "ライブターミナルセッションの使用",
+          "description": "セッション共有や録画などの他の機能から、ライブターミナルセッションにアクセスできるようにします。"
+        },
+        "history": {
+          "title": "コマンド履歴の読み取り",
+          "description": "AI アシスタントなどの他の機能から、コマンド履歴を読み取れるようにします。"
+        },
+        "monitor": {
+          "title": "すべてのユーザーのセッションを監視",
+          "description": "セッション録画などの他の機能に、すべてのユーザーのライブターミナルセッションの一覧表示、監視、終了を許可します。"
+        }
+      },
+      "hosts": {
+        "tabTerminal": "ターミナル",
+        "addHost": "ホストを追加",
+        "applyGlobalThemeTooltip": "このテーマを適用",
+        "backgroundImageDesc": "ターミナルの背景画像のオプションURL",
+        "backgroundImageLabel": "背景画像のURL",
+        "backgroundImageOpacityLabel": "背景画像の不透明度",
+        "backspaceMode": "Backspace モード",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Backspace モード",
+        "backspaceModeNormal": "通常 (DEL)",
+        "behaviorAndAdvanced": "動作と詳細設定",
+        "bellStyle": "ベルスタイル",
+        "bellStyleBoth": "両方",
+        "bellStyleLabel": "ベルスタイル",
+        "bellStyleNone": "なし",
+        "bellStyleSound": "サウンド",
+        "bellStyleVisual": "視覚",
+        "colorTheme": "カラーテーマ",
+        "cursorBlink": "カーソル点滅",
+        "cursorBlinking": "カーソル点滅",
+        "cursorBlinkingDesc": "ターミナルカーソルの点滅アニメーションを有効にします",
+        "cursorStyle": "カーソルのスタイル",
+        "cursorStyleBar": "バー",
+        "cursorStyleBlock": "ブロック",
+        "cursorStyleLabel": "カーソルのスタイル",
+        "cursorStyleUnderline": "アンダーライン",
+        "customThemeAnsiColors": "ANSI カラー",
+        "customThemeBackground": "背景",
+        "customThemeBlack": "黒",
+        "customThemeBlue": "青",
+        "customThemeBrightBlack": "明るい黒",
+        "customThemeBrightBlue": "明るい青",
+        "customThemeBrightCyan": "明るいシアン",
+        "customThemeBrightGreen": "明るい緑",
+        "customThemeBrightMagenta": "明るいマゼンタ",
+        "customThemeBrightRed": "明るい赤",
+        "customThemeBrightWhite": "明るい白",
+        "customThemeBrightYellow": "明るい黄",
+        "customThemeColors": "カスタムカラー",
+        "customThemeCursor": "カーソル",
+        "customThemeCursorAccent": "カーソルアクセント",
+        "customThemeCyan": "シアン",
+        "customThemeForeground": "前景",
+        "customThemeGreen": "緑",
+        "customThemeMagenta": "マゼンタ",
+        "customThemeRed": "赤",
+        "customThemeResetTooltip": "デフォルトに戻す",
+        "customThemeSelection": "選択範囲",
+        "customThemeWhite": "白",
+        "customThemeYellow": "黄",
+        "deleteGlobalThemeTooltip": "このテーマを削除",
+        "docsLink": "ドキュメントを表示",
+        "enableAutoMosh": "Auto-Mosh を有効にする",
+        "enableAutoMoshDesc": "利用可能な場合は SSH より Mosh を優先する",
+        "enableAutoTmux": "Auto-Tmux を有効にする",
+        "autoTmuxAskWhenOne": "セッションが1つ存在する際に確認する",
+        "autoTmuxAskWhenOneDesc": "tmux セッションが1つしかない場合でもセッション選択画面を表示し、既存のセッションに参加するのではなく、新しいタブで独自のセッションを開始できるようにします。",
+        "enableAutoTmuxDesc": "tmux 内で実行することで、切断やブラウザの再起動後もシェルとその実行中のプロセスを維持します（ホストに tmux がインストールされている必要があります）",
+        "fastScrollModifier": "高速スクロール修飾キー",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "高速スクロール修飾キー",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "高速スクロール感度",
+        "fastScrollSensitivityLabel": "高速スクロール感度",
+        "fontFamily": "フォントファミリー",
+        "fontFamilyCustomHint": "バンドルされたフォントを選択するか、「カスタム」を選択してシステムに既にインストールされているフォントの正確な名前を入力してください（例: MesloLGS NF, Noto Sans Mono）。Termix はフォントをインストールできません。まず OS にインストールしてください。",
+        "fontFamilyCustomOption": "カスタム...",
+        "fontFamilyCustomPlaceholder": "正確なフォント名（例: MesloLGS NF）",
+        "fontFamilyLabel": "フォントファミリー",
+        "fontSize": "フォントサイズ",
+        "fontSizeLabel": "フォントサイズ",
+        "hostNotFound": "ホストが見つかりません",
+        "letterSpacing": "文字間隔",
+        "letterSpacingPx": "文字間隔 (px)",
+        "paddingPx": "パディング (px)",
+        "lineHeight": "行の高さ",
+        "lineHeightLabel": "行の高さ",
+        "linkClickBehaviorConfirm": "ポップアップで開くかコピーするか確認",
+        "linkClickBehaviorDesc": "ターミナル内のリンクをクリックした際の動作を制御します。Ctrl+クリック（Mac では Cmd+クリック）は常に即座に開きます。「デフォルト」を選択すると、アプリレベルの設定に従います。",
+        "linkClickBehaviorDirect": "直接開く",
+        "linkClickBehaviorModifier": "Ctrl+クリック（Mac では Cmd+クリック）で開く",
+        "linkClickBehaviorLabel": "リンククリック時の動作",
+        "loadingHost": "ホストを読み込み中...",
+        "localEchoAuto": "自動",
+        "localEchoDesc": "低速接続時に安全な印刷可能キー入力をローカルで予測します。パスワードプロンプトや制御入力は決してエコーされません。",
+        "localEchoLabel": "ローカルエコー",
+        "localEchoOff": "オフ",
+        "localEchoOn": "常時オン",
+        "macOptionIsMetaLabel": "Option キーで Meta を送信",
+        "macOptionIsMetaShortDesc": "macOS で Option/Alt キーを使用して特殊文字（@ や | など）を入力できるようにするには、Meta の送信を無効にしてください",
+        "moshCommand": "MOSH コマンド",
+        "moshCommandLabel": "MOSH コマンド",
+        "noSavedThemes": "保存されたテーマはありません",
+        "none": "なし",
+        "passwordPromptAutoFillDesc": "ターミナルがパスワードを要求した際に、保存されたパスワードを自動入力するオプションを表示します。このホストでパスワードの自動入力を一切行わない場合はオフにしてください。",
+        "passwordPromptAutoFillLabel": "パスワードの自動入力提案",
+        "autoReconnectLabel": "自動再接続",
+        "autoReconnectDesc": "ネットワークの一時的な切断やスリープ復帰など、SSH 接続が切断された際に自動的に再接続します。スクロールバック履歴は保持されます。",
+        "rightClickSelectsWord": "右クリックで単語を選択",
+        "rightClickSelectsWordLabel": "右クリックで単語を選択",
+        "rightClickSelectsWordShortDesc": "右クリック時にカーソル下の単語を選択します",
+        "wheelZoomLabel": "Ctrl/Cmd + スクロールでズーム",
+        "wheelZoomShortDesc": "Ctrl または Cmd キーを押しながらスクロールすることでフォントサイズを変更します",
+        "saveAsGlobalTheme": "グローバルテーマとして保存",
+        "saveGlobalThemeError": "テーマの保存に失敗しました",
+        "saveGlobalThemeNamePrompt": "このテーマの名前を入力してください",
+        "saveGlobalThemeSuccess": "テーマが保存されました",
+        "savedThemesLabel": "保存されたテーマ",
+        "scrollbackBufferLabel": "スクロールバックバッファ",
+        "scrollbackMaxLines": "履歴に保持する最大行数",
+        "sudoPasswordAutoFill": "Sudo パスワードの自動入力",
+        "sudoPasswordAutoFillDesc": "ホストメトリクス、ターミナルプロンプトなどで特権コマンドを自動的に実行できるよう、sudo パスワードを保存します。",
+        "sudoPasswordAutoFillLabel": "Sudo パスワードの自動入力",
+        "suPasswordAutoFillLabel": "Su パスワードの自動入力",
+        "suPasswordAutoFillDesc": "su プロンプトで、同じアドレスと su が切り替えるユーザーを持つ別のホストに保存されたパスワードを提案します。",
+        "syntaxCategoryIpAddresses": "IP アドレス",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "ログレベル",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "ラベル付き数値",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "ファイルパス",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "タイムスタンプ",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "ターミナル出力に色を付けます（エラー、パス、IP、タイムスタンプなど）",
+        "syntaxHighlightingLabel": "シンタックスハイライト",
+        "terminalAppearance": "ターミナルの外観",
+        "theme": "テーマ",
+        "themePreview": "テーマプレビュー",
+        "useSSHTitleDesc": "ホスト名ではなく、シェル側のウィンドウタイトルからタブタイトルを更新します",
+        "useSSHTitleLabel": "SSH ウィンドウタイトルを使用",
+        "proxmoxLastSyncStatus": {
+          "success": "成功"
+        },
+        "guac": {
+          "permissionLevel": "権限レベル"
+        },
+        "deleteGlobalThemeConfirm": "テーマ「{{name}}」を削除しますか？",
+        "keepOpenOnExitLabel": "終了時にタブを開いたままにする",
+        "keepOpenOnExitDesc": "シェルが終了したり接続が閉じたりしても、タブとその出力を保持します。Enter キーを押して再接続します。"
+      },
+      "nav": {
+        "history": "履歴",
+        "localTerminal": "ローカルターミナル",
+        "terminal": "ターミナル",
+        "macros": "マクロ"
+      },
+      "keybindings": {
+        "openLocalTerminal": "新しいローカルターミナルを開く",
+        "copy": "選択範囲をコピー",
+        "paste": "貼り付け",
+        "clearConsole": "コンソールをクリア",
+        "sendControlCode": "Ctrl+文字 シグナルを送信",
+        "sendText": "テキストを送信",
+        "controlCodeLabel": "文字",
+        "textLabel": "送信するテキスト",
+        "appendEnterLabel": "送信後に Enter を押す",
+        "clipboardPermissionNote": "一部のブラウザでは、初回使用時にクリップボードの権限を求められる場合があります。",
+        "textRequired": "送信するテキストを入力してください",
+        "controlCodeRequired": "コントロールコード用に1文字を入力してください",
+        "builtIn": {
+          "copyCtrlC": "選択範囲をコピー (Ctrl+C、テキストが選択されている場合のみ)",
+          "copyCtrlShiftC": "選択範囲をコピー (Ctrl+Shift+C)",
+          "copyCmdC": "選択範囲をコピー (Cmd+C)",
+          "pasteCtrlShiftV": "クリップボードから貼り付け (Ctrl+Shift+V)",
+          "ctrlW": "シェルに Ctrl+W を送信 (ブラウザタブの閉じる操作をブロック)",
+          "ctrlT": "シェルに Ctrl+T を送信 (ブラウザタブの作成操作をブロック)",
+          "ctrlN": "シェルに Ctrl+N を送信 (ブラウザウィンドウの作成操作をブロック)",
+          "ctrlQ": "シェルに Ctrl+Q を送信 (ブラウザの終了操作をブロック)"
+        },
+        "toggleBroadcast": "ブロードキャストのオン/オフ"
+      },
+      "macros": {
+        "title": "マクロ",
+        "description": "ターミナルで保存されたコマンドのシリーズを実行し、サーバーからの応答に応じて動作します。",
+        "target": "対象",
+        "noTerminal": "ターミナルが開いていません",
+        "empty": "まだマクロがありません",
+        "emptyHint": "ログイン、サービスの再起動、プロンプトへの応答などのターミナルフローを自動化するマクロを作成してください。",
+        "create": "新しいマクロ",
+        "noMatches": "一致するマクロがありません。",
+        "stepCount_other": "{{count}} ステップ",
+        "back": "マクロに戻る",
+        "name": "名前",
+        "namePlaceholder": "Web サーバーを再起動",
+        "nameRequired": "保存する前にマクロに名前を付けてください",
+        "descriptionLabel": "説明",
+        "descriptionPlaceholder": "このマクロの動作 (オプション)",
+        "save": "保存",
+        "saved": "マクロを保存しました",
+        "saveFailed": "マクロを保存できませんでした",
+        "delete": "削除",
+        "deleteTitle": "このマクロを削除しますか？",
+        "deleteBody": "「{{name}}」は完全に削除されます。この操作は元に戻せません。",
+        "deleted": "マクロを削除しました",
+        "cancel": "キャンセル",
+        "run": "実行",
+        "stop": "停止",
+        "running": "実行中...",
+        "completed": "マクロが完了しました",
+        "failed": "マクロが失敗しました",
+        "timedOut": "{{pattern}} の待機がタイムアウトしました",
+        "needTerminal": "まずターミナルを開いて接続してください",
+        "noSteps": "このマクロにはまだステップがありません。以下に追加してください。",
+        "addStep": "ステップを追加",
+        "removeStep": "ステップを削除",
+        "confirmRunTitle": "このマクロを実行しますか？",
+        "confirmRunBody": "「{{name}}」は {{host}} にコマンドを送信します。",
+        "confirmRunAction": "マクロを実行",
+        "stepTypes": {
+          "send": {
+            "label": "コマンドを送信",
+            "help": "キーボードで入力した場合と同様に、ターミナルにテキストを入力します。"
+          },
+          "wait": {
+            "label": "出力を待つ",
+            "help": "パスワードプロンプトのように、サーバーが指定したテキストを表示するまで一時停止します。"
+          },
+          "delay": {
+            "label": "一時停止",
+            "help": "次のステップの前に、一定時間待機します。"
+          },
+          "if": {
+            "label": "出力に次の文字列が含まれる場合",
+            "help": "サーバーがこれまでに出力したすべての内容を確認し、2つの分岐のいずれかを実行します。"
+          },
+          "repeat": {
+            "label": "繰り返し",
+            "help": "内部のステップを指定回数実行します。"
+          }
+        },
+        "send": {
+          "text": "コマンドまたはテキスト",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "送信後に Enter キーを押す"
+        },
+        "wait": {
+          "pattern": "出力に次の文字列が含まれるまで待つ",
+          "patternPlaceholder": "password:",
+          "timeout": "次の時間後に中止",
+          "onTimeout": "表示されない場合",
+          "stop": "マクロを停止",
+          "continue": "そのまま続行"
+        },
+        "delay": {
+          "duration": "待機時間"
+        },
+        "ifStep": {
+          "pattern": "出力に次の文字列が含まれる場合",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "この場合",
+          "else": "それ以外の場合"
+        },
+        "repeat": {
+          "count": "回数",
+          "times": "回"
+        },
+        "match": {
+          "useRegex": "正規表現で一致させる",
+          "invalidRegex": "有効な正規表現ではありません。プレーンテキストとして一致させます。"
+        },
+        "seconds": "秒",
+        "search": "マクロを検索",
+        "settingsTitle": "マクロの設定"
+      },
+      "errors": {
+        "remoteServerRequired": "リモートサーバーが必要です。この接続タイプを使用するには、設定でリモートサーバーを接続してください。"
+      },
+      "plugin": {
+        "name": "SSH ターミナル",
+        "description": "タブ、分割画面、履歴、マクロ、およびデスクトップアプリのローカルターミナルを備えた SSH ターミナルセッション。"
+      },
+      "zmodem": {
+        "waiting": "ホストがファイルの受信を待機しています（rz）。",
+        "choose": "ファイルを選択",
+        "sending": "{{name}} をアップロード中",
+        "receiving": "{{name}} をダウンロード中",
+        "cancel": "転送をキャンセル"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "入力のブロードキャストを開始",
+          "stop": "ブロードキャストを停止",
+          "stopShort": "停止",
+          "on": "ブロードキャスト中",
+          "paused": "ブロードキャスト一時停止中",
+          "pausedForPassword": "パスワード入力で一時停止中",
+          "pause": "一時停止",
+          "resume": "再開",
+          "members_other": "{{count}} 個のターミナル",
+          "allOpen": "すべて開く",
+          "thisSplit": "この分割画面",
+          "sameFolder": "同じフォルダ",
+          "offline": "オフライン",
+          "offlineCount_other": "{{count}} 個オフライン",
+          "openMore": "ブロードキャスト対象として別のターミナルを開いてください",
+          "compose": "作成",
+          "composeHint": "コマンドを入力してください。Ctrl+Enter でグループに送信します。",
+          "send": "送信",
+          "pressEnter": "Enter キーを押す",
+          "skipped_other": "オフラインまたはパスワード入力を要求している {{count}} 個のターミナルをスキップしました"
+        },
+        "fill": {
+          "label": "パスワードを自動入力",
+          "done_other": "{{count}} 個のターミナルにパスワードを入力しました",
+          "noPassword_other": "{{count}} 個のターミナルに保存されたパスワードがありません",
+          "notAsking_other": "{{count}} 個のターミナルはパスワードを要求していません"
+        },
+        "find": {
+          "all": "すべてのターミナルで検索",
+          "badRegex": "この正規表現は無効です",
+          "capped": "最初の {{count}} 件の結果を表示しています"
+        },
+        "watch": {
+          "title": "出力の監視",
+          "note": "ルールは Termix が開いている間実行されます。アラートにはルール名とホスト名が表示され、出力内容は表示されません。",
+          "name": "ルール名",
+          "when": "アラート条件",
+          "kindMatch": "出力が一致した場合",
+          "kindQuiet": "出力が停止した場合",
+          "kindActivity": "バックグラウンドで新しい出力がある場合",
+          "pattern": "検索するテキスト",
+          "seconds": "停止時間（秒）",
+          "add": "ルールを追加",
+          "delete": "ルールを削除",
+          "describeMatch": "{{pattern}} に一致",
+          "describeQuiet_other": "{{count}} 秒間停止",
+          "describeActivity": "バックグラウンドで新しい出力がある場合",
+          "nameRequired": "ルールに名前を付けてください",
+          "patternRequired": "検索するテキストを入力してください",
+          "badRegex": "この正規表現は無効です",
+          "secondsRequired": "1 秒以上を入力してください",
+          "fired": "{{host}} 上の {{rule}}",
+          "saveFailed": "ウォッチルールを保存できませんでした",
+          "active_other": "{{count}} 個の監視ルールが有効"
+        },
+        "output": {
+          "save": "出力を保存",
+          "copy": "出力をコピー",
+          "saveSelection": "選択範囲を保存",
+          "empty": "保存する内容がありません",
+          "copied": "出力をコピーしました",
+          "copyFailed": "出力をコピーできませんでした"
+        },
+        "fix": {
+          "resetDisplay": "表示をリセット",
+          "clearScrollback": "スクロールバックをクリア",
+          "resetShell": "シェルをリセット",
+          "resetShellTitle": "シェルをリセットしますか？",
+          "resetShellDescription": "プロンプトで `stty sane` と `reset` を入力します。現在の行にあるテキストも一緒に実行されます。"
+        },
+        "keys": {
+          "title": "キーを送信",
+          "custom": "Ctrl + 文字",
+          "customTitle": "Ctrl + 文字を送信",
+          "customDescription": "Ctrl と一緒に送信する文字を入力してください"
+        },
+        "menu": {
+          "copy": "コピー",
+          "paste": "貼り付け",
+          "selectAll": "すべて選択",
+          "find": "検索",
+          "clear": "クリア"
+        },
+        "openTerminalFirst": "ツールを使用するには SSH ターミナルを開いてください"
+      },
+      "operations": {
+        "check": {
+          "title": "SSHログインの確認"
+        },
+        "history": {
+          "title": "最近のコマンド"
+        },
+        "open": {
+          "title": "ターミナルセッションを開く",
+          "description": "質問を求めたり、実行を継続したりするプログラム向けに、ホスト上で呼び出し間も開いたままになる本物のターミナルを開きます。sessionId を返します。ユーザーはタブで同じセッションを開いて監視したり、操作を引き継いだりできます。単一のコマンドを実行する場合は、コマンドの実行の方がシンプルです。"
+        },
+        "send": {
+          "title": "ターミナルセッションに入力する",
+          "description": "ターミナルセッションを開くで作成されたセッションにテキストを入力し、ホストがその後に表示した内容を返します。resourceKey は sessionId です。",
+          "text": "テキスト",
+          "enter": "その後 Enter キーを押す",
+          "wait": "出力を待機する（秒）"
+        },
+        "screen": {
+          "title": "ターミナルセッションを読み取る",
+          "description": "ターミナルセッションを開くで作成されたセッションの最新の出力を、プレーンテキストとして返します。resourceKey は sessionId です。"
+        },
+        "close": {
+          "title": "ターミナルセッションを閉じる",
+          "description": "ターミナルセッションを開くで作成されたセッションを終了します。resourceKey は sessionId です。"
+        },
+        "run": {
+          "title": "コマンドを実行する",
+          "description": "SSH を介してホスト上でシェルコマンドを実行し、その出力と終了コードを返します。ターミナルを使用しないため、質問を求めるプログラムには回答が返されません。",
+          "command": "コマンド",
+          "timeout": "停止までの時間（秒）"
+        },
+        "login": {
+          "title": "SSHログイン"
+        },
+        "sessions": {
+          "title": "開いているターミナルセッション"
+        },
+        "session": {
+          "title": "ターミナルセッション",
+          "state": "状態",
+          "started": "開始時刻"
+        }
+      },
+      "card": {
+        "title": "開いているターミナル",
+        "loading": "読み込み中...",
+        "empty": "開いているターミナルセッションはありません",
+        "agent": "AI",
+        "connected": "接続済み",
+        "detached": "切断済み",
+        "tmux": "tmux {{name}}",
+        "refresh": "更新"
+      }
     }
   }
 }

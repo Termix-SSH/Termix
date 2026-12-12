@@ -2056,6 +2056,944 @@
           "title": "ऑनलाइन"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "जोड़ें",
+        "arrowDown": "नीचे तीर",
+        "arrowLeft": "बाएं तीर",
+        "arrowRight": "दाएं तीर",
+        "arrowUp": "ऊपर तीर",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "हो गया",
+        "editQuickKeys": "क्विक कीज़ संपादित करें",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "पेस्ट",
+        "quickKeyPlaceholder": "उदा. sudo ",
+        "quickKeysDesc": "हटाने के लिए × टैप करें। अधिकतम 8 वर्णों का समर्थन करता है।",
+        "quickKeysTitle": "क्विक कीज़",
+        "removeQuickKey": "हटाएं",
+        "resetDefaults": "डिफ़ॉल्ट पर रीसेट करें",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "बिना सार्वजनिक इंटरनेट पर कच्चा पोर्ट 22 खोले, नेटिव WebSocket ट्रांसपोर्ट का उपयोग करके Cloudflare Tunnel के पीछे मौजूद होस्ट से कनेक्ट करें।",
+        "enableCloudflareTunnel": "Cloudflare Tunnel सक्षम करें",
+        "enableCloudflareTunnelDesc": "सीधे TCP सॉकेट के बजाय होस्ट के मुख्य पते का उपयोग करके Cloudflare Zero Trust (WSS) के माध्यम से SSH ट्रैफ़िक राउट करें।",
+        "cloudflareTunnelHostname": "टनल होस्टनेम",
+        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel में आपके SSH ओरिजिन सर्विस के लिए राउट किया गया सार्वजनिक डोमेन (होस्ट के मुख्य पते का उपयोग करने के लिए खाली छोड़ दें)।",
+        "cloudflareTunnelPort": "टनल पोर्ट",
+        "cloudflareTunnelPortDesc": "Cloudflare पर एज HTTPS/WSS पोर्ट (डिफ़ॉल्ट 443 है)।",
+        "cloudflareTunnelClientId": "सर्विस टोकन क्लाइंट ID",
+        "cloudflareTunnelClientIdDesc": "वैकल्पिक CF-Access-Client-Id हेडर। केवल तभी आवश्यक है जब Cloudflare Access Zero Trust नीति सर्विस टोकन को लागू करती हो।",
+        "cloudflareTunnelClientSecret": "सर्विस टोकन क्लाइंट सीक्रेट",
+        "cloudflareTunnelClientSecretDesc": "क्लाउडफ्लेयर एक्सेस प्रमाणीकरण के लिए वैकल्पिक CF-Access-Client-Secret हेडर।",
+        "clipboardHttpWarning": "क्लिपबोर्ड पढ़ने में असमर्थ। कुछ ब्राउज़र HTTPS के बाहर क्लिपबोर्ड एक्सेस को सीमित करते हैं - कृपया Ctrl+V का उपयोग करें, या Termix को HTTPS पर सर्व करें।",
+        "connecting": "कनेक्ट हो रहा है...",
+        "connectionLost": "कनेक्शन खो गया",
+        "requestAccess": "पहुंच का अनुरोध करें",
+        "verifyAccess": "सत्यापित करें",
+        "recording": "रिकॉर्डिंग",
+        "editHost": "होस्ट संपादित करें",
+        "connectionRejected": "सर्वर द्वारा कनेक्शन अस्वीकार किया गया। कृपया अपनी प्रमाणीकरण और नेटवर्क कॉन्फ़िगरेशन की जांच करें।",
+        "connectionTimeout": "कनेक्शन टाइमआउट",
+        "hostKeyRejected": "SSH होस्ट की सत्यापन अस्वीकार किया गया। कनेक्शन रद्द किया गया।",
+        "linkDialogCopy": "कॉपी",
+        "linkDialogOpen": "खोलें",
+        "linkDialogTitle": "लिंक खोलें",
+        "maxReconnectAttemptsReached": "अधिकतम पुनः कनेक्ट प्रयास पूरे हो गए",
+        "noHostSelected": "कोई होस्ट चयनित नहीं",
+        "passwordPromptFillTitle": "इस प्रॉम्प्ट में सहेजे गए पासवर्ड को भरें?",
+        "suPasswordFillTitle": "{{user}} के लिए सहेजा गया पासवर्ड भरें?",
+        "reconnect": "पुनः कनेक्ट करें",
+        "reconnected": "सफलतापूर्वक पुनः कनेक्ट किया गया",
+        "reconnecting": "पुनः कनेक्ट हो रहा है... ({{attempt}}/{{max}})",
+        "autoReconnecting": "कनेक्शन खो गया, पुनः कनेक्ट हो रहा है...",
+        "searchCaseSensitive": "केस मैच करें",
+        "searchClose": "बंद करें (Escape)",
+        "searchNext": "अगला मैच (Enter)",
+        "searchNoResults": "कोई परिणाम नहीं",
+        "searchPlaceholder": "खोजें",
+        "searchPrevious": "पिछला मैच (Shift+Enter)",
+        "searchRegex": "रेगुलर एक्सप्रेशन का उपयोग करें",
+        "searchResultCount": "{{count}} में से {{index}}",
+        "searchWholeWord": "पूरा शब्द मैच करें",
+        "sessionTakenOver": "यह सेशन किसी अन्य विंडो या टैब में खोला गया था।",
+        "tmuxAttached": "जुड़े हुए क्लाइंट",
+        "tmuxAttachedCount_one": "{{count}} जुड़ा हुआ",
+        "tmuxAttachedCount_other": "{{count}} जुड़े हुए",
+        "tmuxCopyHint": "चयन को समायोजित करें और क्लिपबोर्ड पर कॉपी करने के लिए Enter दबाएं",
+        "tmuxCreateNew": "नया सत्र शुरू करें",
+        "tmuxDetached": "tmux सत्र से डिटेच किया गया",
+        "tmuxLastActivity": "आखिरी गतिविधि",
+        "tmuxSessionAttached": "tmux सत्र जुड़ा: {{name}}",
+        "tmuxSessionCreated": "tmux सत्र बनाया गया: {{name}}",
+        "tmuxSessionPickerDesc": "इस होस्ट पर मौजूदा tmux सत्र मिले। पुनः जोड़ने के लिए एक का चयन करें या नया सत्र बनाएं।",
+        "tmuxSessionPickerTitle": "tmux सत्र",
+        "tmuxTimeDays": "{{count}} दिन पहले",
+        "tmuxTimeHours": "{{count}} घंटे पहले",
+        "tmuxTimeJustNow": "बस अभी",
+        "tmuxTimeMinutes": "{{count}} मिनट पहले",
+        "tmuxUnavailable": "रिमोट होस्ट पर tmux इंस्टॉल नहीं है, मानक शेल पर वापस जा रहे हैं",
+        "tmuxWindowCount_one": "{{count}} विंडो",
+        "tmuxWindowCount_other": "{{count}} विंडो",
+        "tmuxWindows": "विंडोज़",
+        "unknownError": "अज्ञात त्रुटि हुई",
+        "websocketAbnormalClose": "कनेक्शन अचानक बंद हो गया। इसका कारण रिवर्स प्रॉक्सी या SSL कॉन्फ़िगरेशन समस्या हो सकती है। कृपया सर्वर लॉग जांचें।",
+        "websocketError": "WebSocket कनेक्शन त्रुटि",
+        "clipboardReadFailed": "क्लिपबोर्ड से पढ़ने में विफल। सुनिश्चित करें कि क्लिपबोर्ड अनुमतियां दी गई हैं।",
+        "clipboardWriteFailed": "क्लिपबोर्ड पर कॉपी करने में विफल। सुनिश्चित करें कि पेज HTTPS या लोकलहोस्ट के माध्यम से सर्व हो रहा है।",
+        "connected": "कनेक्ट किया गया",
+        "totpCodeLabel": "सत्यापन कोड",
+        "duplicateTab": "टैब डुप्लिकेट करें",
+        "imageChooseFile": "एक इमेज फ़ाइल चुनें",
+        "imageUploaded": "इमेज अपलोड की गई: {{path}}",
+        "imageClipboardUnavailable": "यह ब्राउज़र क्लिपबोर्ड से इमेज नहीं पढ़ सकता",
+        "imageClipboardEmpty": "क्लिपबोर्ड में कोई इमेज नहीं मिली",
+        "fileDropHint": "अपलोड करने के लिए फ़ाइल यहाँ छोड़ें",
+        "fileDropFolder": "फ़ोल्डर अपलोड नहीं किए जा सकते। इसके बजाय उनमें मौजूद फ़ाइलें छोड़ें",
+        "fileTooLarge": "{{name}} 50 MB से बड़ी है। rz या फ़ाइल मैनेजर का उपयोग करके बड़ी फ़ाइलें अपलोड करें",
+        "localShell": "लोकल टर्मिनल शेल",
+        "localBackendUnreachable": "स्थानीय बैकएंड तक पहुंच नहीं है",
+        "processExited": "प्रक्रिया समाप्त हो गई ({{code}})",
+        "sharedAuthLoadFailed": "साझा SSH लॉगिन लोड नहीं किया जा सका",
+        "sessionExpiredLogin": "आपकी Termix सत्र समाप्त हो गया है। फिर से साइन इन करें।",
+        "imageUploadFailed": "छवि अपलोड विफल",
+        "imageUploadedNotPasted": "छवि अपलोड हो गई, लेकिन टर्मिनल पेस्ट करने के लिए खुला नहीं था: {{path}}",
+        "fileUploaded": "फ़ाइल अपलोड की गई: {{path}}",
+        "fileUploadFailed": "फ़ाइल अपलोड विफल",
+        "fileUploadedNotPasted": "फ़ाइल अपलोड की गई, लेकिन पेस्ट करने के लिए टर्मिनल खुला नहीं था: {{path}}",
+        "clipboardImageReadFailed": "क्लिपबोर्ड पढ़ा नहीं जा सका",
+        "autocompleteHintComplete": "पूर्ण करने के लिए Tab या Enter दबाएं",
+        "autocompleteHintNavigate": "नेविगेट करने के लिए ↑↓",
+        "autocompleteHintClose": "बंद करने के लिए Esc",
+        "cloudflareTunnelClientSecretPlaceholder": "वैकल्पिक सर्विस टोकन सीक्रेट",
+        "cloudflareTunnelClientSecretPlaceholderNew": "नया सर्विस टोकन सीक्रेट",
+        "secretSaved": "सहेजा गया",
+        "secretReplace": "बदलें",
+        "secretClear": "साफ़ करें",
+        "secretCancel": "रद्द करें",
+        "hideSecret": "सीक्रेट छिपाएं",
+        "showSecret": "सीक्रेट दिखाएं",
+        "sessionEndedKeepOpen": "सत्र समाप्त हो गया। पुनः कनेक्ट करने के लिए Enter दबाएँ।",
+        "askUsername": {
+          "title": "इस रूप में लॉग इन करें",
+          "description": "{{host}} हर बार उपयोगकर्ता नाम मांगता है। लॉग इन करने के लिए जो उपयोगकर्ता नाम उपयोग करना है, उसे टाइप करें।",
+          "connect": "कनेक्ट करें",
+          "cancelled": "कोई उपयोगकर्ता नाम नहीं दिया गया"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "tmux डिटेच करें",
+        "detachTmuxDescription": "tmux सेशन से डिटेच करें",
+        "image": "इमेज",
+        "label": "टर्मिनल टूलबार",
+        "more": "और",
+        "paste": "इमेज पेस्ट करें",
+        "settingsTitle": "टूलबार",
+        "upload": "इमेज अपलोड करें",
+        "uploadingImage": "अपलोड हो रहा है...",
+        "tools": "उपकरण"
+      },
+      "history": {
+        "noTerminalSelected": "कोई टर्मिनल चयनित नहीं",
+        "noTerminalSelectedHint": "कमांड हिस्ट्री देखने के लिए एक SSH टर्मिनल टैब खोलें",
+        "searchPlaceholder": "हिस्ट्री खोजें...",
+        "clearAll": "सभी साफ़ करें",
+        "noHistoryEntries": "कोई हिस्ट्री एंट्री नहीं",
+        "trackingDisabled": "हिस्ट्री ट्रैकिंग अक्षम है",
+        "trackingDisabledHint": "इस होस्ट के SSH टर्मिनल टैब में कमांड हिस्ट्री चालू करें।",
+        "commandCount_one": "{{count}} कमांड",
+        "commandCount_other": "{{count}} कमांड",
+        "deleteConfirm": "इस कमांड को हिस्ट्री से हटाएं?",
+        "clearAllConfirm": "क्या इस होस्ट के लिए पूरा कमांड इतिहास साफ़ करना है?",
+        "clearFailed": "इतिहास साफ़ नहीं किया जा सका",
+        "deleteFailed": "कमांड हटाया नहीं जा सका",
+        "settingsTitle": "हिस्ट्री सेटिंग्स"
+      },
+      "terminalPanels": {
+        "settingsTitle": "पैनल"
+      },
+      "touchInput": {
+        "enabled": "टच इनपुट सक्षम करें",
+        "enabledDesc": "टर्मिनल में एक उंगली से टच स्क्रॉलिंग की अनुमति दें",
+        "momentumEnabled": "मोमेंटम सक्षम करें",
+        "momentumEnabledDesc": "स्वाइप के बाद थोड़ी देर के लिए स्क्रॉलिंग जारी रखें",
+        "advanced": "उन्नत",
+        "resetDefaults": "डिफ़ॉल्ट पर रीसेट करें",
+        "dragThreshold": "ड्रैग थ्रेशोल्ड",
+        "maxWheelDelta": "अधिकतम व्हील डेल्टा",
+        "momentumSampleWindow": "मोमेंटम सैंपल विंडो",
+        "releaseGracePeriod": "रिलीज ग्रेस पीरियड",
+        "minimumVelocity": "न्यूनतम वेग",
+        "maximumVelocity": "अधिकतम वेग",
+        "maximumDuration": "अधिकतम अवधि",
+        "maximumTravel": "अधिकतम यात्रा",
+        "decayTime": "क्षय समय",
+        "pixelsPerTick": "प्रति टिक पिक्सेल",
+        "maximumFrameInterval": "अधिकतम फ्रेम अंतराल",
+        "maximumTicksPerFrame": "प्रति फ्रेम अधिकतम टिक"
+      },
+      "imageStorage": {
+        "instanceId": "टर्मिनल सेशन इंस्टेंस ID",
+        "instanceIdDesc": "आपके जुड़े हुए टर्मिनल टैबों में से एक का इंस्टेंस ID, जो दृश्यता परीक्षण के लिए उपयोग किया जाता है।",
+        "selectedModeUnavailable": "अनुपलब्ध",
+        "test": "परीक्षण",
+        "testing": "परीक्षण चल रहा है...",
+        "testFailed": "इमेज स्टोरेज का परीक्षण करने में विफल",
+        "testConnected": "टर्मिनल सत्र जुड़ा हुआ है।",
+        "testNotConnected": "इस इंस्टेंस ID के साथ कोई जुड़ा हुआ टर्मिनल सत्र नहीं है।",
+        "testSelectedMode": "अपलोड इसका उपयोग करेगा: {{mode}}",
+        "testLocalVisible": "स्थानीय डायरेक्टरी जुड़े हुए होस्ट से दृश्यमान है।",
+        "testLocalNotVisible": "स्थानीय डायरेक्टरी जुड़े हुए होस्ट से दृश्यमान नहीं है।"
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "टच इनपुट",
+            "images": "इमेज स्टोरेज",
+            "sessions": "सत्र",
+            "x11": "X11 फॉरवर्डिंग"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "टर्मिनल सत्र टिकाऊपन",
+            "description": "बंद होने से पहले सर्वर पर डिस्कनेक्ट किए गए टर्मिनल को कितनी देर तक सक्रिय रखा जाए। न्यूनतम 1, अधिकतम 1440 मिनट। उन सत्रों के लिए जो इस समय से अधिक चलें, होस्ट पर ऑटो-tmux सक्षम करें।"
+          },
+          "commandHistoryEnabled": {
+            "label": "कमांड इतिहास",
+            "description": "कमांड इतिहास रिकॉर्डिंग की अनुमति दें। जब अक्षम किया जाता है, तो प्रति-होस्ट सेटिंग्स की परवाह किए बिना इतिहास सहेजा नहीं जाता।"
+          },
+          "imageStorageMode": {
+            "label": "स्टोरेज मोड",
+            "description": "पेस्ट किए गए और अपलोड किए गए टर्मिनल इमेज कहाँ लिखे जाते हैं। ऑटो कनेक्शन के आधार पर चुनता है, स्थानीय और रिमोट (SFTP) स्थिर हैं।",
+            "auto": "ऑटो",
+            "local": "स्थानीय",
+            "remoteSftp": "रिमोट (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "स्थानीय डायरेक्टरी",
+            "description": "Termix बैकएंड पर वह पूर्ण पथ जहाँ स्थानीय मोड इमेज लिखता है। सहेजने के बाद कभी नहीं दिखाया जाता। खाली होने पर TERMIX_IMAGE_DIR का उपयोग करता है।"
+          },
+          "imageHostPath": {
+            "label": "होस्ट पथ",
+            "description": "स्थानीय डायरेक्टरी का वह दृश्य जो टर्मिनल एजेंट्स को प्राप्त होता है।"
+          },
+          "imageTtlMs": {
+            "label": "TTL (मिलीसेकंड)",
+            "description": "अपलोड की गई इमेज को मिलीसेकंड में कितनी देर तक रखा जाए। खाली होने पर TERMIX_IMAGE_TTL_MS या एक घंटे का उपयोग करता है।"
+          },
+          "imageMaxCount": {
+            "label": "अधिकतम इमेज संख्या",
+            "description": "एक साथ रखी जाने वाली अधिकतम इमेज। खाली होने पर TERMIX_MAX_IMAGE_COUNT या 100 का उपयोग करता है।"
+          },
+          "imageMaxBytes": {
+            "label": "अधिकतम स्टोरेज बाइट्स",
+            "description": "एक साथ रखे जाने वाले इमेज के अधिकतम बाइट्स। खाली होने पर TERMIX_MAX_IMAGE_STORAGE_BYTES या 5 GiB का उपयोग करता है।"
+          },
+          "sessionPersistence": {
+            "label": "डिस्कनेक्ट के बाद सत्र बनाए रखें",
+            "description": "उपर्युक्त समय के लिए सर्वर पर डिस्कनेक्ट किए गए टर्मिनल को सक्रिय रखें, ताकि इसके टैब को फिर से खोलने पर वहीँ से आगे बढ़ा जा सके जहाँ छोड़ा गया था।"
+          },
+          "x11Display": {
+            "label": "X11 फॉरवर्डिंग के लिए X सर्वर",
+            "description": "X11 फॉरवर्डिंग वाले होस्ट से विंडो कहाँ दिखाई देंगी, जैसे localhost:0। यह Termix सर्वर से पहुँच योग्य होना चाहिए, इसलिए यह मुख्य रूप से इस कंप्यूटर पर VcXsrv, XQuartz या Xwayland वाले डेस्कटॉप ऐप के लिए है। X11 फॉरवर्डिंग बंद करने के लिए इसे खाली छोड़ दें।",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "टूलबार दिखाएं",
+            "description": "टर्मिनल के किनारे के साथ एक पट्टी जिसमें इस होस्ट के टूल्स और लाइव स्टैट्स होते हैं।"
+          },
+          "enableTerminalPanels": {
+            "label": "पैनल बार दिखाएं",
+            "description": "टर्मिनल के बगल में एक बार जो फ़ाइलें, कंटेनर और मेट्रिक्स पैनल खोलता है।"
+          },
+          "terminalPanelSide": {
+            "label": "पक्ष",
+            "description": "पैनल सबसे पहले कहाँ खुलता है। आप पैनल से इसे अभी भी हटा सकते हैं।",
+            "right": "दायाँ",
+            "left": "बायाँ",
+            "bottom": "नीचे"
+          },
+          "terminalPanelButtons": {
+            "label": "पैनल",
+            "description": "पैनल चालू या बंद करें और उनकी क्रम बदलें।",
+            "reset": "रीसेट",
+            "moveUp": "ऊपर ले जाएं",
+            "moveDown": "नीचे ले जाएं"
+          },
+          "terminalToolbarPosition": {
+            "label": "स्थिति",
+            "description": "टूलबार टर्मिनल के किस किनारे पर स्थित है।",
+            "bottom": "नीचे",
+            "top": "ऊपर"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "लाइव स्टैट्स",
+            "description": "टूलबार के दाईं ओर लाइव होस्ट स्टैट्स दिखाएं।"
+          },
+          "enableCommandHistory": {
+            "label": "कमांड इतिहास",
+            "description": "इतिहास और ऑटोकंप्लीट के लिए इस टर्मिनल में चलाई गई कमांड्स को रिकॉर्ड करें"
+          },
+          "connectFrom": {
+            "label": "कनेक्ट करें (मोबाइल ऐप से)",
+            "description": "मोबाइल ऐप इस होस्ट के लिए SSH कहाँ खोलता है: फोन, यह सर्वर, या फोन जब वह होस्ट तक पहुँच सके।",
+            "auto": "स्वचालित",
+            "device": "फोन",
+            "server": "यह सर्वर"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare टनल",
+            "description": "WebSocket के माध्यम से Cloudflare Zero Trust के ऊपर SSH ट्रैफ़िक राउट करें"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "टनल होस्टनेम",
+            "description": "Cloudflare टनल सार्वजनिक होस्टनेम"
+          },
+          "cloudflareTunnelPort": {
+            "label": "टनल पोर्ट",
+            "description": "Cloudflare एज HTTPS/WSS पोर्ट"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access सेवा टोकन क्लाइंट ID"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access सेवा टोकन क्लाइंट सीक्रेट"
+          },
+          "enableTerminal": {
+            "label": "टर्मिनल सक्षम करें",
+            "description": "इस होस्ट के लिए एक SSH टर्मिनल प्रदान करें।"
+          },
+          "theme": {
+            "label": "थीम"
+          },
+          "cursorBlink": {
+            "label": "चमकता कर्सर"
+          },
+          "cursorStyle": {
+            "label": "कर्सर शैली"
+          },
+          "fontSize": {
+            "label": "फ़ॉन्ट आकार"
+          },
+          "fontFamily": {
+            "label": "फ़ॉन्ट"
+          },
+          "scrollback": {
+            "label": "स्क्रॉलबैक"
+          },
+          "letterSpacing": {
+            "label": "अक्षर अंतराल"
+          },
+          "padding": {
+            "label": "पैडिंग"
+          },
+          "lineHeight": {
+            "label": "लाइन ऊंचाई"
+          },
+          "bellStyle": {
+            "label": "बेल"
+          },
+          "minimumContrastRatio": {
+            "label": "न्यूनतम कंट्रास्ट अनुपात"
+          },
+          "backgroundImage": {
+            "label": "बैकग्राउंड इमेज"
+          },
+          "backgroundImageOpacity": {
+            "label": "बैकग्राउंड इमेज पारदर्शिता"
+          },
+          "customThemeColors": {
+            "label": "कस्टम थीम रंग"
+          },
+          "rightClickSelectsWord": {
+            "label": "राइट क्लिक शब्द चयनित करता है"
+          },
+          "wheelZoom": {
+            "label": "Ctrl या Cmd और स्क्रॉल के साथ ज़ूम करें"
+          },
+          "macOptionIsMeta": {
+            "label": "Option Meta है"
+          },
+          "fastScrollModifier": {
+            "label": "तेज़ स्क्रॉल कुंजी"
+          },
+          "fastScrollSensitivity": {
+            "label": "तेज़ स्क्रॉल गति"
+          },
+          "backspaceMode": {
+            "label": "बैकस्पेस"
+          },
+          "autoMosh": {
+            "label": "स्वचालित mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh कमांड"
+          },
+          "autoTmux": {
+            "label": "स्वचालित tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "जब एक tmux सत्र मौजूद हो तो पूछें"
+          },
+          "useSSHTitle": {
+            "label": "SSH शीर्षक का उपयोग करें"
+          },
+          "syntaxHighlighting": {
+            "label": "सिंटैक्स हाइलाइटिंग"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "सिंटैक्स हाइलाइटिंग श्रेणियाँ"
+          },
+          "linkClickBehavior": {
+            "label": "लिंक क्लिक"
+          },
+          "localEcho": {
+            "label": "स्थानीय इको"
+          },
+          "passwordPromptAutoFill": {
+            "label": "पासवर्ड प्रॉम्प्ट भरने का प्रस्ताव दें"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "sudo प्रॉम्प्ट भरें"
+          },
+          "suPasswordAutoFill": {
+            "label": "su प्रॉम्प्ट भरें"
+          },
+          "autoReconnect": {
+            "label": "स्वचालित रूप से पुनः कनेक्ट करें"
+          },
+          "terminalToolbarLabels": {
+            "label": "बटन लेबल",
+            "description": "संकीर्ण टर्मिनल अपने आप आइकन में बदल जाते हैं।",
+            "labeled": "आइकन और लेबल",
+            "icons": "केवल आइकन"
+          },
+          "terminalToolbarButtons": {
+            "label": "बटन",
+            "description": "बटन चालू या बंद करें और उनकी क्रम बदलें।",
+            "reset": "रीसेट",
+            "moveUp": "ऊपर ले जाएं",
+            "moveDown": "नीचे ले जाएं",
+            "tmuxHint": "केवल तभी दिखाई देता है जब tmux जुड़ा हो"
+          },
+          "keepOpenOnExit": {
+            "label": "बाहर निकलने पर टैब खुला रखें"
+          },
+          "forwardX11": {
+            "label": "X11 फॉरवर्डिंग",
+            "description": "टर्मिनल में शुरू की गई ग्राफिकल प्रोग्रामों की विंडो दिखाएं, जैसे xclock या सेटिंग्स टूल। इसके लिए सेटिंग्स में X सर्वर सेट होना चाहिए, SSH टर्मिनल, और होस्ट पर X11Forwarding yes होना चाहिए।"
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "कमांड ऑटोकंप्लीट",
+            "description": "कमांड का नाम टाइप करते समय Tab दबाएं ताकि आप पिछली बार चलाए गए कमांड्स में से चुन सकें। फ़ाइल नाम और तर्क (arguments) शेल में ही पूर्ण होंगे।"
+          },
+          "customThemes": {
+            "label": "सहेजे गए थीम"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "हमेशा मैक्रो बटन दिखाएं",
+            "description": "प्रत्येक मैक्रो के नीचे चलाएं और हटाएं बटन दृश्यमान रखें। उन्हें केवल होवर पर दिखाने के लिए बंद करें।"
+          },
+          "historyAlwaysShowActions": {
+            "label": "हमेशा इतिहास बटन दिखाएं",
+            "description": "प्रत्येक कमांड के नीचे कॉपी और हटाएं बटन दृश्यमान रखें। उन्हें केवल होवर पर दिखाने के लिए बंद करें।"
+          },
+          "displayTitle": "डिस्प्ले",
+          "zmodem": {
+            "label": "rz और sz फ़ाइल स्थानांतरण",
+            "description": "rz और sz (lrzsz) के साथ फ़ाइलों को सीधे टर्मिनल में अपलोड और डाउनलोड करें।"
+          },
+          "rightClickAction": {
+            "label": "टर्मिनल में राइट क्लिक",
+            "description": "टर्मिनल मेनू प्राप्त करने के लिए Shift दबाए रखें, या यदि यहाँ मेनू आपका विकल्प है तो कॉपी और पेस्ट करें",
+            "copyPaste": "कॉपी या पेस्ट करें",
+            "menu": "टर्मिनल मेनू",
+            "native": "ब्राउज़र मेनू"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V पेस्ट करता है",
+            "description": "Ctrl+V को शेल को भेजने के लिए बंद करें। Ctrl+Shift+V अभी भी पेस्ट करता है"
+          },
+          "copyOnSelect": {
+            "label": "चयनित टेक्स्ट स्वचालित रूप से कॉपी करें",
+            "description": "जैसे ही आप टर्मिनल में टेक्स्ट चयन करते हैं, उसे कॉपी करता है"
+          },
+          "gpuRendering": {
+            "label": "GPU रेंडरिंग",
+            "description": "WebGL का उपयोग करके टर्मिनल को ड्रा करें, जो भारी आउटपुट के साथ चलता है। यदि टेक्स्ट गलत दिखे तो इसे बंद करें।"
+          },
+          "inlineImages": {
+            "label": "इनलाइन इमेज",
+            "description": "सिक्सल या iTerm इमेज फॉर्मेट के साथ प्रोग्राम द्वारा प्रिंट की गई तस्वीरें दिखाएं, जैसे chafa या yazi पूर्वावलोकन।"
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "स्थानीय टर्मिनल"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "लाइव टर्मिनल सत्र का उपयोग करें",
+          "description": "सत्र साझाकरण और रिकॉर्डिंग जैसे अन्य फीचर्स को आपके लाइव टर्मिनल सत्र तक पहुंचने देता है।"
+        },
+        "history": {
+          "title": "कमांड इतिहास पढ़ें",
+          "description": "AI सहायक जैसे अन्य फीचर्स को आपके कमांड इतिहास को पढ़ने देता है।"
+        },
+        "monitor": {
+          "title": "सभी का सत्र देखें",
+          "description": "सत्र रिकॉर्डिंग जैसे अन्य फीचर्स को हर उपयोगकर्ता के लाइव टर्मिनल सत्रों की सूची बनाने, देखने और समाप्त करने की अनुमति देता है।"
+        }
+      },
+      "hosts": {
+        "tabTerminal": "टर्मिनल",
+        "addHost": "होस्ट जोड़ें",
+        "applyGlobalThemeTooltip": "इस थीम को लागू करें",
+        "backgroundImageDesc": "टर्मिनल पृष्ठभूमि छवि के लिए वैकल्पिक URL",
+        "backgroundImageLabel": "पृष्ठभूमि छवि URL",
+        "backgroundImageOpacityLabel": "पृष्ठभूमि छवि पारदर्शिता",
+        "backspaceMode": "बैकस्पेस मोड",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "बैकस्पेस मोड",
+        "backspaceModeNormal": "सामान्य (DEL)",
+        "behaviorAndAdvanced": "व्यवहार और उन्नत",
+        "bellStyle": "बेल शैली",
+        "bellStyleBoth": "दोनों",
+        "bellStyleLabel": "बेल शैली",
+        "bellStyleNone": "कोई नहीं",
+        "bellStyleSound": "ध्वनि",
+        "bellStyleVisual": "दृश्य",
+        "colorTheme": "रंग थीम",
+        "cursorBlink": "कर्सर ब्लिंक",
+        "cursorBlinking": "कर्सर ब्लिंकिंग",
+        "cursorBlinkingDesc": "टर्मिनल कर्सर के लिए ब्लिंकिंग एनिमेशन सक्षम करें",
+        "cursorStyle": "कर्सर शैली",
+        "cursorStyleBar": "बार",
+        "cursorStyleBlock": "ब्लॉक",
+        "cursorStyleLabel": "कर्सर शैली",
+        "cursorStyleUnderline": "अंडरलाइन",
+        "customThemeAnsiColors": "ANSI रंग",
+        "customThemeBackground": "पृष्ठभूमि",
+        "customThemeBlack": "काला",
+        "customThemeBlue": "नीला",
+        "customThemeBrightBlack": "चमकीला काला",
+        "customThemeBrightBlue": "चमकीला नीला",
+        "customThemeBrightCyan": "चमकीला सायन",
+        "customThemeBrightGreen": "चमकीला हरा",
+        "customThemeBrightMagenta": "चमकीला मैजेंटा",
+        "customThemeBrightRed": "चमकीला लाल",
+        "customThemeBrightWhite": "चमकीला सफेद",
+        "customThemeBrightYellow": "चमकीला पीला",
+        "customThemeColors": "कस्टम रंग",
+        "customThemeCursor": "कर्सर",
+        "customThemeCursorAccent": "कर्सर एक्सेंट",
+        "customThemeCyan": "सायन",
+        "customThemeForeground": "फोरग्राउंड",
+        "customThemeGreen": "हरा",
+        "customThemeMagenta": "मैजेंटा",
+        "customThemeRed": "लाल",
+        "customThemeResetTooltip": "डिफ़ॉल्ट पर रीसेट करें",
+        "customThemeSelection": "चयन",
+        "customThemeWhite": "सफेद",
+        "customThemeYellow": "पीला",
+        "deleteGlobalThemeTooltip": "इस थीम को हटाएं",
+        "docsLink": "दस्तावेज़ देखें",
+        "enableAutoMosh": "ऑटो-Mosh सक्षम करें",
+        "enableAutoMoshDesc": "यदि उपलब्ध हो तो SSH के बजाय Mosh को प्राथमिकता दें",
+        "enableAutoTmux": "ऑटो-Tmux सक्षम करें",
+        "autoTmuxAskWhenOne": "जब एक सत्र मौजूद हो तो पूछें",
+        "autoTmuxAskWhenOneDesc": "भले ही एक tmux सत्र मौजूद हो, सत्र पिकर दिखाएं, ताकि एक नया टैब उसमें शामिल होने के बजाय अपना स्वयं का सत्र शुरू कर सके",
+        "enableAutoTmuxDesc": "अलग होने और ब्राउज़र पुनरारंभ के दौरान अपने शेल और उसमें चल रहे किसी भी काम को जीवित रखने के लिए tmux के अंदर चलाएं (tmux होस्ट पर इंस्टॉल होना चाहिए)",
+        "fastScrollModifier": "फ़ास्ट स्क्रॉल मॉडिफ़ायर",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "फ़ास्ट स्क्रॉल मॉडिफ़ायर",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "फ़ास्ट स्क्रॉल संवेदनशीलता",
+        "fastScrollSensitivityLabel": "फ़ास्ट स्क्रॉल संवेदनशीलता",
+        "fontFamily": "फ़ॉन्ट फैमिली",
+        "fontFamilyCustomHint": "किसी बंडल किए गए फ़ॉन्ट का चयन करें, या कस्टम चुनें और अपने सिस्टम पर पहले से इंस्टॉल किए गए फ़ॉन्ट का सटीक नाम टाइप करें (जैसे MesloLGS NF, Noto Sans Mono)। Termix आपके लिए फ़ॉन्ट इंस्टॉल नहीं कर सकता, पहले इसे अपने OS पर इंस्टॉल करें।",
+        "fontFamilyCustomOption": "कस्टम...",
+        "fontFamilyCustomPlaceholder": "सटीक फ़ॉन्ट नाम, जैसे MesloLGS NF",
+        "fontFamilyLabel": "फ़ॉन्ट फैमिली",
+        "fontSize": "फ़ॉन्ट आकार",
+        "fontSizeLabel": "फ़ॉन्ट आकार",
+        "hostNotFound": "होस्ट नहीं मिला",
+        "letterSpacing": "अक्षर अंतराल",
+        "letterSpacingPx": "अक्षर अंतराल (px)",
+        "paddingPx": "पैडिंग (px)",
+        "lineHeight": "लाइन ऊंचाई",
+        "lineHeightLabel": "लाइन ऊंचाई",
+        "linkClickBehaviorConfirm": "खोलने या कॉपी करने के लिए पॉपअप दिखाएं",
+        "linkClickBehaviorDesc": "नियंत्रित करता है कि जब आप टर्मिनल में किसी लिंक पर क्लिक करते हैं तो क्या होता है। Ctrl+क्लिक (Mac पर Cmd+क्लिक) हमेशा इसे तुरंत खोलता है। ऐप-स्तर की सेटिंग का पालन करने के लिए 'डिफ़ॉल्ट' का उपयोग करें।",
+        "linkClickBehaviorDirect": "सीधे खोलें",
+        "linkClickBehaviorModifier": "Ctrl+क्लिक (Mac पर Cmd+क्लिक) के साथ खोलें",
+        "linkClickBehaviorLabel": "लिंक क्लिक व्यवहार",
+        "loadingHost": "होस्ट लोड हो रहा है...",
+        "localEchoAuto": "स्वचालित",
+        "localEchoDesc": "धीमी कनेक्शन पर सुरक्षित प्रिंटेबल कीस्ट्रोक को स्थानीय रूप से अनुमानित करें। पासवर्ड प्रॉम्प्ट और कंट्रोल इनपुट कभी भी एको नहीं होते।",
+        "localEchoLabel": "स्थानीय एको",
+        "localEchoOff": "बंद",
+        "localEchoOn": "हमेशा चालू",
+        "macOptionIsMetaLabel": "ऑप्शन की मेटा भेजता है",
+        "macOptionIsMetaShortDesc": "macOS पर ऑप्शन/अлт की के साथ विशेष वर्ण (जैसे @ या |) टाइप करने के लिए अक्षम करें, मेटा भेजने के बजाय",
+        "moshCommand": "MOSH कमांड",
+        "moshCommandLabel": "MOSH कमांड",
+        "noSavedThemes": "अभी तक कोई थीम सेव नहीं हुई",
+        "none": "कोई नहीं",
+        "passwordPromptAutoFillDesc": "जब टर्मिनल पासवर्ड मांगे तो सेव किया गया पासवर्ड भरने का विकल्प दें। इस होस्ट पर कभी भी पासवर्ड ऑटो-फिल न करने के लिए बंद करें।",
+        "passwordPromptAutoFillLabel": "पासवर्ड ऑटो-फिल का विकल्प दें",
+        "autoReconnectLabel": "ऑटो रिकनेक्ट",
+        "autoReconnectDesc": "जब SSH कनेक्शन टूटे तो अपने आप रिकनेक्ट करें, जैसे नेटवर्क गड़बड़ी या स्लीप के बाद। स्क्रॉलबैक बनाए रखता है।",
+        "rightClickSelectsWord": "राइट क्लिक शब्द चुनता है",
+        "rightClickSelectsWordLabel": "राइट-क्लिक शब्द चुनता है",
+        "rightClickSelectsWordShortDesc": "राइट-क्लिक पर कर्सर के नीचे शब्द चुनें",
+        "wheelZoomLabel": "Ctrl/Cmd + स्क्रॉल के साथ ज़ूम करें",
+        "wheelZoomShortDesc": "Ctrl या Cmd दबाए रखते हुए स्क्रॉल करके फ़ॉन्ट का आकार बदलें",
+        "saveAsGlobalTheme": "ग्लोबल थीम के रूप में सेव करें",
+        "saveGlobalThemeError": "थीम सेव करने में विफल",
+        "saveGlobalThemeNamePrompt": "इस थीम के लिए एक नाम दर्ज करें",
+        "saveGlobalThemeSuccess": "थीम सेव हो गई",
+        "savedThemesLabel": "सेव की गई थीमें",
+        "scrollbackBufferLabel": "स्क्रॉलबैक बफर",
+        "scrollbackMaxLines": "इतिहास में रखे जाने वाली अधिकतम पंक्तियों की संख्या",
+        "sudoPasswordAutoFill": "Sudo पासवर्ड ऑटो-फिल",
+        "sudoPasswordAutoFillDesc": "एक sudo पासवर्ड स्टोर करें ताकि होस्ट मेट्रिक्स, टर्मिनल प्रॉम्प्ट और अन्य स्वचालित रूप से विशेषाधिकार प्राप्त कमांड चला सकें।",
+        "sudoPasswordAutoFillLabel": "Sudo पासवर्ड ऑटो-फिल",
+        "suPasswordAutoFillLabel": "Su पासवर्ड ऑटो-फ़िल",
+        "suPasswordAutoFillDesc": "एक su प्रॉम्प्ट पर, उस पासवर्ड की पेशकश करें जो उसी पते वाले किसी अन्य होस्ट पर सहेजा गया है और जिस उपयोगकर्ता में su स्विच करता है",
+        "syntaxCategoryIpAddresses": "IP पते",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "लॉग स्तर",
+        "syntaxCategoryLogLevelsDesc": "त्रुटि, चेतावनी, जानकारी, डीबग, घातक",
+        "syntaxCategoryNumbers": "लेबल वाले नंबर",
+        "syntaxCategoryNumbersDesc": "पोर्ट 8080, बाहर निकलें 1, स्थिति 404",
+        "syntaxCategoryPaths": "फ़ाइल पथ",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "टाइमस्टैम्प",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URLs",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "टर्मिनल आउटपुट को रंग दें (त्रुटियाँ, पथ, IPs, टाइमस्टैम्प)",
+        "syntaxHighlightingLabel": "सिंटैक्स हाइलाइटिंग",
+        "terminalAppearance": "टर्मिनल की उपस्थिति",
+        "theme": "थीम",
+        "themePreview": "थीम पूर्वावलोकन",
+        "useSSHTitleDesc": "होस्ट नाम के बजाय शेल की विंडो शीर्षक से टैब शीर्षक अपडेट करें",
+        "useSSHTitleLabel": "SSH विंडो शीर्षक का उपयोग करें",
+        "proxmoxLastSyncStatus": {
+          "success": "सफलता"
+        },
+        "guac": {
+          "permissionLevel": "अनुमति स्तर"
+        },
+        "deleteGlobalThemeConfirm": "क्या थीम {{name}} को हटाना है?",
+        "keepOpenOnExitLabel": "बाहर निकलने पर टैब खुला रखें",
+        "keepOpenOnExitDesc": "जब शेल बाहर निकलता है या कनेक्शन बंद होता है, तो टैब और उसका आउटपुट रखें। पुनः कनेक्ट करने के लिए Enter दबाएं।"
+      },
+      "nav": {
+        "history": "इतिहास",
+        "localTerminal": "स्थानीय टर्मिनल",
+        "terminal": "टर्मिनल",
+        "macros": "मैक्रो"
+      },
+      "keybindings": {
+        "openLocalTerminal": "नया स्थानीय टर्मिनल खोलें",
+        "copy": "चयन कॉपी करें",
+        "paste": "पेस्ट करें",
+        "clearConsole": "कंसोल साफ़ करें",
+        "sendControlCode": "Ctrl+अक्षर सिग्नल भेजें",
+        "sendText": "टेक्स्ट भेजें",
+        "controlCodeLabel": "अक्षर",
+        "textLabel": "भेजने के लिए टेक्स्ट",
+        "appendEnterLabel": "भेजने के बाद Enter दबाएं",
+        "clipboardPermissionNote": "कुछ ब्राउज़रों में पहले उपयोग पर क्लिपबोर्ड अनुमति के लिए प्रॉम्पट हो सकता है।",
+        "textRequired": "भेजने के लिए टेक्स्ट दर्ज करें",
+        "controlCodeRequired": "कंट्रोल कोड के लिए एक अक्षर दर्ज करें",
+        "builtIn": {
+          "copyCtrlC": "चयन कॉपी करें (Ctrl+C, केवल जब टेक्स्ट चयनित हो)",
+          "copyCtrlShiftC": "चयन कॉपी करें (Ctrl+Shift+C)",
+          "copyCmdC": "चयन कॉपी करें (Cmd+C)",
+          "pasteCtrlShiftV": "क्लिपबोर्ड से पेस्ट करें (Ctrl+Shift+V)",
+          "ctrlW": "शेल को Ctrl+W भेजें (ब्राउज़र टैब बंद होने से रोका गया)",
+          "ctrlT": "शेल को Ctrl+T भेजें (ब्राउज़र टैब खुलने से रोका गया)",
+          "ctrlN": "शेल को Ctrl+N भेजें (ब्राउज़र विंडो खुलने से रोका गया)",
+          "ctrlQ": "शेल को Ctrl+Q भेजें (ब्राउज़र बंद होने से रोका गया)"
+        },
+        "toggleBroadcast": "ब्रॉडकास्ट चालू या बंद करें"
+      },
+      "macros": {
+        "title": "मैक्रो",
+        "description": "एक टर्मिनल में सहेजे गए कमांडों की श्रृंखला चलाएं, और सर्वर द्वारा वापस भेजे गए प्रतिक्रिया पर प्रतिक्रिया दें।",
+        "target": "लक्ष्य",
+        "noTerminal": "कोई टर्मिनल खुला नहीं है",
+        "empty": "अभी तक कोई मैक्रो नहीं",
+        "emptyHint": "टर्मिनल प्रवाह को स्वचालित करने के लिए एक मैक्रो बनाएं, जैसे लॉग इन करना, सेवा को पुनरारंभ करना, या प्रॉम्प्ट का उत्तर देना।",
+        "create": "नया मैक्रो",
+        "noMatches": "कोई मैक्रो मेल नहीं खाता।",
+        "stepCount_one": "{{count}} चरण",
+        "stepCount_other": "{{count}} चरण",
+        "back": "मैक्रो पर वापस जाएं",
+        "name": "नाम",
+        "namePlaceholder": "वेब सर्वर पुनरारंभ करें",
+        "nameRequired": "सहेजने से पहले मैक्रो को एक नाम दें",
+        "descriptionLabel": "विवरण",
+        "descriptionPlaceholder": "यह मैक्रो क्या करता है (वैकल्पिक)",
+        "save": "सहेजें",
+        "saved": "मैक्रो सहेजा गया",
+        "saveFailed": "मैक्रो सहेजा नहीं जा सका",
+        "delete": "हटाएं",
+        "deleteTitle": "क्या इस मैक्रो को हटाना है?",
+        "deleteBody": "\"{{name}}\" स्थायी रूप से हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।",
+        "deleted": "मैक्रो हटाया गया",
+        "cancel": "रद्द करें",
+        "run": "चलाएं",
+        "stop": "बंद करें",
+        "running": "चल रहा है...",
+        "completed": "मैक्रो समाप्त हुआ",
+        "failed": "मैक्रो विफल रहा",
+        "timedOut": "{{pattern}} के लिए प्रतीक्षा करते समय समय समाप्त हो गया",
+        "needTerminal": "पहले एक टर्मिनल खोलें और कनेक्ट करें",
+        "noSteps": "इस मैक्रो में अभी तक कोई चरण नहीं है। नीचे एक जोड़ें।",
+        "addStep": "चरण जोड़ें",
+        "removeStep": "चरण हटाएं",
+        "confirmRunTitle": "क्या इस मैक्रो को चलाना है?",
+        "confirmRunBody": "\"{{name}}\" कमांड {{host}} पर भेजेगा।",
+        "confirmRunAction": "मैक्रो चलाएं",
+        "stepTypes": {
+          "send": {
+            "label": "कमांड भेजें",
+            "help": "टेक्स्ट को टर्मिनल में टाइप करता है, ठीक वैसे ही जैसे आपने टाइप किया हो।"
+          },
+          "wait": {
+            "label": "आउटपुट के लिए प्रतीक्षा करें",
+            "help": "तब तक रुकता है जब तक सर्वर आप द्वारा नामित टेक्स्ट प्रिंट नहीं करता, जैसे पासवर्ड प्रॉम्प्ट।"
+          },
+          "delay": {
+            "label": "रुकें",
+            "help": "अगले चरण से पहले एक निश्चित समय के लिए प्रतीक्षा करता है।"
+          },
+          "if": {
+            "label": "यदि आउटपुट में है",
+            "help": "सर्वर द्वारा अब तक प्रिंट किए गए सभी की जांच करता है, फिर दो शाखाओं में से एक को चलाता है।"
+          },
+          "repeat": {
+            "label": "दोहराएं",
+            "help": "इसके अंदर के चरणों को एक निर्धारित संख्या में बार चलाता है।"
+          }
+        },
+        "send": {
+          "text": "कमांड या टेक्स्ट",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "भेजने के बाद Enter दबाएं"
+        },
+        "wait": {
+          "pattern": "तब तक प्रतीक्षा करें जब तक आउटपुट में न हो",
+          "patternPlaceholder": "password:",
+          "timeout": "इसके बाद छोड़ दें",
+          "onTimeout": "यदि यह कभी नहीं दिखता",
+          "stop": "मैक्रो रोकें",
+          "continue": "फिर भी जारी रखें"
+        },
+        "delay": {
+          "duration": "इसके लिए प्रतीक्षा करें"
+        },
+        "ifStep": {
+          "pattern": "यदि आउटपुट में है",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "फिर यह करें",
+          "else": "अन्यथा यह करें"
+        },
+        "repeat": {
+          "count": "बारों की संख्या",
+          "times": "बार"
+        },
+        "match": {
+          "useRegex": "रेगुलर एक्सप्रेशन से मेल खोजें",
+          "invalidRegex": "मान्य रेगुलर एक्सप्रेशन नहीं है, इसे सादे टेक्स्ट के रूप में मिलाया जाएगा"
+        },
+        "seconds": "सेकंड",
+        "search": "मैक्रो खोजें",
+        "settingsTitle": "मैक्रो सेटिंग्स"
+      },
+      "errors": {
+        "remoteServerRequired": "रिमोट सर्वर आवश्यक है। इस कनेक्शन प्रकार का उपयोग करने के लिए सेटिंग्स में एक रिमोट सर्वर कनेक्ट करें।"
+      },
+      "plugin": {
+        "name": "SSH टर्मिनल",
+        "description": "डेस्कटॉप ऐप में टैब्स, स्प्लिट स्क्रीन, इतिहास, मैक्रो और स्थानीय टर्मिनल के साथ SSH टर्मिनल सत्र।"
+      },
+      "zmodem": {
+        "waiting": "होस्ट फ़ाइलों के लिए प्रतीक्षा कर रहा है (rz)।",
+        "choose": "फ़ाइलें चुनें",
+        "sending": "{{name}} अपलोड हो रहा है",
+        "receiving": "{{name}} डाउनलोड हो रहा है",
+        "cancel": "स्थानांतरण रद्द करें"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "इनपुट ब्रॉडकास्ट करें",
+          "stop": "ब्रॉडकास्ट बंद करें",
+          "stopShort": "बंद करें",
+          "on": "ब्रॉडकास्ट चालू",
+          "paused": "ब्रॉडकास्ट रूका हुआ",
+          "pausedForPassword": "पासवर्ड प्रॉम्प्ट पर रूका हुआ",
+          "pause": "रोकें",
+          "resume": "फिर से शुरू करें",
+          "members_one": "{{count}} टर्मिनल",
+          "members_other": "{{count}} टर्मिनल",
+          "allOpen": "सभी खुले",
+          "thisSplit": "यह स्प्लिट",
+          "sameFolder": "समान फ़ोल्डर",
+          "offline": "ऑफ़लाइन",
+          "offlineCount_one": "{{count}} ऑफ़लाइन",
+          "offlineCount_other": "{{count}} ऑफ़लाइन",
+          "openMore": "इसमें ब्रॉडकास्ट करने के लिए एक और टर्मिनल खोलें",
+          "compose": "रचें",
+          "composeHint": "एक कमांड लिखें। Ctrl+Enter इसे ग्रुप को भेजता है",
+          "send": "भेजें",
+          "pressEnter": "Enter दबाएं",
+          "skipped_one": "{{count}} टर्मिनल को छोड़ दिया गया जो ऑफ़लाइन है या पासवर्ड मांग रहा है",
+          "skipped_other": "{{count}} टर्मिनल को छोड़ दिया गया जो ऑफ़लाइन हैं या पासवर्ड मांग रहे हैं"
+        },
+        "fill": {
+          "label": "पासवर्ड भरें",
+          "done_one": "{{count}} टर्मिनल में पासवर्ड भरा गया",
+          "done_other": "{{count}} टर्मिनल में पासवर्ड भरा गया",
+          "noPassword_one": "{{count}} टर्मिनल के लिए कोई सेव पासवर्ड नहीं",
+          "noPassword_other": "{{count}} टर्मिनल के लिए कोई सेव पासवर्ड नहीं",
+          "notAsking_one": "{{count}} टर्मिनल पासवर्ड नहीं मांग रहा",
+          "notAsking_other": "{{count}} टर्मिनल पासवर्ड नहीं मांग रहे"
+        },
+        "find": {
+          "all": "सभी टर्मिनल में खोजें",
+          "badRegex": "यह रेगुलर एक्सप्रेशन वैध नहीं है",
+          "capped": "पहले {{count}} परिणाम दिखाए जा रहे हैं"
+        },
+        "watch": {
+          "title": "आउटपुट देखें",
+          "note": "नियम तब तक चलते हैं जब तक Termix खुला हो। अलर्ट नियम और होस्ट का नाम बताते हैं, कभी भी आउटपुट का नहीं।",
+          "name": "नियम का नाम",
+          "when": "अलर्ट जब",
+          "kindMatch": "आउटपुट मेल खाता है",
+          "kindQuiet": "आउटपुट शांत हो जाता है",
+          "kindActivity": "बैकग्राउंड में नया आउटपुट",
+          "pattern": "खोजने के लिए टेक्स्ट",
+          "seconds": "शांति की सेकंडें",
+          "add": "नियम जोड़ें",
+          "delete": "नियम हटाएं",
+          "describeMatch": "{{pattern}} से मेल खाता है",
+          "describeQuiet_one": "{{count}} सेकंड के लिए शांत",
+          "describeQuiet_other": "{{count}} सेकंड के लिए शांत",
+          "describeActivity": "बैकग्राउंड में नया आउटपुट",
+          "nameRequired": "नियम को एक नाम दें",
+          "patternRequired": "खोजने के लिए टेक्स्ट दर्ज करें",
+          "badRegex": "यह रेगुलर एक्सप्रेशन वैध नहीं है",
+          "secondsRequired": "1 सेकंड या अधिक दर्ज करें",
+          "fired": "{{host}} पर {{rule}}",
+          "saveFailed": "वॉच नियम सहेजे नहीं जा सके",
+          "active_one": "{{count}} वॉच नियम चालू",
+          "active_other": "{{count}} वॉच नियम चालू"
+        },
+        "output": {
+          "save": "आउटपुट सहेजें",
+          "copy": "आउटपुट कॉपी करें",
+          "saveSelection": "चयन सहेजें",
+          "empty": "सहेजने के लिए कुछ नहीं है",
+          "copied": "आउटपुट कॉपी किया गया",
+          "copyFailed": "आउटपुट कॉपी नहीं किया जा सका"
+        },
+        "fix": {
+          "resetDisplay": "डिस्प्ले रीसेट करें",
+          "clearScrollback": "स्क्रॉलबैक साफ़ करें",
+          "resetShell": "शेल रीसेट करें",
+          "resetShellTitle": "शेल रीसेट करें?",
+          "resetShellDescription": "यह प्रॉम्प्ट पर stty sane और reset टाइप करता है। लाइन पर मौजूद कोई भी पाठ इसके साथ चलेगा।"
+        },
+        "keys": {
+          "title": "की भेजें",
+          "custom": "Ctrl + अक्षर",
+          "customTitle": "Ctrl + अक्षर भेजें",
+          "customDescription": "Ctrl के साथ भेजने के लिए अक्षर टाइप करें"
+        },
+        "menu": {
+          "copy": "कॉपी करें",
+          "paste": "पेस्ट करें",
+          "selectAll": "सभी का चयन करें",
+          "find": "खोजें",
+          "clear": "साफ़ करें"
+        },
+        "openTerminalFirst": "उसके टूल्स का उपयोग करने के लिए एक SSH टर्मिनल खोलें"
+      },
+      "operations": {
+        "check": {
+          "title": "SSH लॉगिन जांचें"
+        },
+        "history": {
+          "title": "हाल के कमांड"
+        },
+        "open": {
+          "title": "एक टर्मिनल सेशन खोलें",
+          "description": "होस्ट पर एक वास्तविक टर्मिनल खोलता है जो कॉल के बीच खुला रहता है, उन प्रोग्रामों के लिए जो सवाल पूछते हैं या चलते रहते हैं। एक sessionId लौटाता है। उपयोगकर्ता उसी सेशन को एक टैब में खोलकर देख सकता है या नियंत्रण ले सकता है। एक ही कमांड के लिए, कमांड चलाएं सरल है।"
+        },
+        "send": {
+          "title": "टर्मिनल सेशन में टाइप करें",
+          "description": "खोलें टर्मिनल सेशन से सेशन में टेक्स्ट टाइप करता है और उसके बाद होस्ट द्वारा प्रिंट की गई सामग्री लौटाता है। resourceKey sessionId है।",
+          "text": "टेक्स्ट",
+          "enter": "इसके बाद Enter दबाएं",
+          "wait": "आउटपुट के लिए प्रतीक्षा करें (सेकंड)"
+        },
+        "screen": {
+          "title": "टर्मिनल सेशन पढ़ें",
+          "description": "खोलें टर्मिनल सेशन से सेशन का नवीनतम आउटपुट, सादे टेक्स्ट के रूप में लौटाता है। resourceKey sessionId है।"
+        },
+        "close": {
+          "title": "टर्मिनल सेशन बंद करें",
+          "description": "खोलें टर्मिनल सेशन से सेशन समाप्त करता है। resourceKey sessionId है।"
+        },
+        "run": {
+          "title": "कमांड चलाएं",
+          "description": "SSH के माध्यम से होस्ट पर एक शेल कमांड चलाता है और इसका आउटपुट और एग्जिट कोड लौटाता है। कोई टर्मिनल नहीं, इसलिए जो प्रोग्राम सवाल पूछते हैं उन्हें कोई जवाब नहीं मिलता।",
+          "command": "कमांड",
+          "timeout": "इसके बाद रोकें (सेकंड)"
+        },
+        "login": {
+          "title": "SSH लॉगिन"
+        },
+        "sessions": {
+          "title": "खुले टर्मिनल सत्र"
+        },
+        "session": {
+          "title": "टर्मिनल सत्र",
+          "state": "स्थिति",
+          "started": "शुरू हुआ"
+        }
+      },
+      "card": {
+        "title": "खुले टर्मिनल",
+        "loading": "लोड हो रहा है...",
+        "empty": "कोई खुला टर्मिनल सत्र नहीं",
+        "agent": "AI",
+        "connected": "कनेक्टेड",
+        "detached": "डिटेच किया गया",
+        "tmux": "tmux {{name}}",
+        "refresh": "रिफ़्रेश करें"
+      }
     }
   }
 }

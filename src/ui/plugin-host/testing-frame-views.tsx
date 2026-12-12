@@ -30,7 +30,7 @@ import {
   listSettingsComponents,
 } from "@/settings/settings-components";
 import { getSlotContributions } from "@/shell/action-registry";
-import { listCompanionDefs } from "@/shell/companions";
+import { listCompanionDefs } from "@/shell/terminal-side-list";
 import { listHostSections } from "@/shell/host-sections";
 import { listExtensions } from "./extension-registry";
 import { getPluginComponent } from "./component-registry";

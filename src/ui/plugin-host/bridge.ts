@@ -7,7 +7,7 @@ import {
 } from "@/sidebar/host-protocols";
 import { useHostActions } from "@/sidebar/host-contributions";
 import { tabTypeForActivity, useTabTypes } from "@/shell/tab-registry";
-import { useCompanionDefs } from "@/shell/companions";
+import { useCompanionDefs } from "@/shell/terminal-side-list";
 import { getExtension, useExtensions } from "./extension-registry";
 import { useTranslation as useI18nTranslation } from "react-i18next";
 import { toast } from "sonner";

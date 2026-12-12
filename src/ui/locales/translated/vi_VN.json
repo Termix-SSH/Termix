@@ -2006,6 +2006,932 @@
           "title": "Trực tuyến"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Thêm",
+        "arrowDown": "Mũi tên xuống",
+        "arrowLeft": "Mũi tên trái",
+        "arrowRight": "Mũi tên phải",
+        "arrowUp": "Mũi tên lên",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Xong",
+        "editQuickKeys": "Chỉnh sửa phím nhanh",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Dán",
+        "quickKeyPlaceholder": "vd. sudo ",
+        "quickKeysDesc": "Nhấn × để xóa. Hỗ trợ tối đa 8 ký tự.",
+        "quickKeysTitle": "Phím nhanh",
+        "removeQuickKey": "Xóa",
+        "resetDefaults": "Đặt lại mặc định",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Kết nối đến các host phía sau Cloudflare Tunnel bằng giao thức WebSocket gốc mà không cần mở cổng 22 thô ra internet công cộng.",
+        "enableCloudflareTunnel": "Bật Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Định tuyến lưu lượng SSH qua Cloudflare Zero Trust (WSS) bằng cách sử dụng địa chỉ chính của host thay vì các socket TCP trực tiếp.",
+        "cloudflareTunnelHostname": "Tên máy chủ Tunnel",
+        "cloudflareTunnelHostnameDesc": "Tên miền công cộng được định tuyến đến dịch vụ nguồn SSH của bạn trong Cloudflare Tunnel (để trống để sử dụng địa chỉ chính của host).",
+        "cloudflareTunnelPort": "Cổng Tunnel",
+        "cloudflareTunnelPortDesc": "Cổng HTTPS/WSS cạnh trên Cloudflare (mặc định là 443).",
+        "cloudflareTunnelClientId": "ID Client của Service Token",
+        "cloudflareTunnelClientIdDesc": "Tiêu đề CF-Access-Client-Id tùy chọn. Chỉ bắt buộc nếu chính sách Cloudflare Access Zero Trust yêu cầu Service Tokens.",
+        "cloudflareTunnelClientSecret": "Client Secret của Service Token",
+        "cloudflareTunnelClientSecretDesc": "Tiêu đề CF-Access-Client-Secret tùy chọn cho xác thực Cloudflare Access.",
+        "clipboardHttpWarning": "Không thể đọc clipboard. Một số trình duyệt hạn chế truy cập clipboard ngoài HTTPS - hãy thử Ctrl+V, hoặc chạy Termix qua HTTPS.",
+        "connecting": "Đang kết nối...",
+        "connectionLost": "Mất kết nối",
+        "requestAccess": "Yêu cầu quyền truy cập",
+        "verifyAccess": "Xác minh",
+        "recording": "Đang ghi",
+        "editHost": "Chỉnh sửa host",
+        "connectionRejected": "Kết nối bị máy chủ từ chối. Vui lòng kiểm tra thông tin xác thực và cấu hình mạng của bạn.",
+        "connectionTimeout": "Hết thời gian kết nối",
+        "hostKeyRejected": "Xác minh khóa máy chủ SSH bị từ chối. Đã hủy kết nối.",
+        "linkDialogCopy": "Sao chép",
+        "linkDialogOpen": "Mở",
+        "linkDialogTitle": "Mở liên kết",
+        "maxReconnectAttemptsReached": "Đã đạt số lần thử kết nối lại tối đa",
+        "noHostSelected": "Chưa chọn máy chủ",
+        "passwordPromptFillTitle": "Điền mật khẩu đã lưu vào lời nhắc này?",
+        "suPasswordFillTitle": "Điền mật khẩu đã lưu cho {{user}}?",
+        "reconnect": "Kết nối lại",
+        "reconnected": "Kết nối lại thành công",
+        "reconnecting": "Đang kết nối lại... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Mất kết nối, đang kết nối lại...",
+        "searchCaseSensitive": "Phân biệt chữ hoa/thường",
+        "searchClose": "Đóng (Escape)",
+        "searchNext": "Kết quả tiếp theo (Enter)",
+        "searchNoResults": "Không có kết quả",
+        "searchPlaceholder": "Tìm",
+        "searchPrevious": "Kết quả trước (Shift+Enter)",
+        "searchRegex": "Sử dụng biểu thức chính quy",
+        "searchResultCount": "{{index}} trong số {{count}}",
+        "searchWholeWord": "Khớp toàn bộ từ",
+        "sessionTakenOver": "Phiên làm việc này đã được mở trong một cửa sổ hoặc tab khác.",
+        "tmuxAttached": "Client đang kết nối",
+        "tmuxAttachedCount_other": "{{count}} phiên bản đang kết nối",
+        "tmuxCopyHint": "Điều chỉnh vùng chọn và nhấn Enter để sao chép vào clipboard",
+        "tmuxCreateNew": "Bắt đầu phiên làm việc mới",
+        "tmuxDetached": "Đã ngắt kết nối khỏi phiên tmux",
+        "tmuxLastActivity": "Hoạt động gần nhất",
+        "tmuxSessionAttached": "Đã kết nối phiên tmux: {{name}}",
+        "tmuxSessionCreated": "Đã tạo phiên tmux: {{name}}",
+        "tmuxSessionPickerDesc": "Tìm thấy các phiên tmux hiện có trên máy chủ này. Chọn một để kết nối lại hoặc tạo phiên mới.",
+        "tmuxSessionPickerTitle": "Phiên tmux",
+        "tmuxTimeDays": "{{count}} ngày trước",
+        "tmuxTimeHours": "{{count}}h trước",
+        "tmuxTimeJustNow": "vừa xong",
+        "tmuxTimeMinutes": "{{count}}p trước",
+        "tmuxUnavailable": "tmux không được cài đặt trên máy chủ từ xa, đang chuyển sang shell tiêu chuẩn",
+        "tmuxWindowCount_other": "{{count}} cửa sổ",
+        "tmuxWindows": "Cửa sổ",
+        "unknownError": "Đã xảy ra lỗi không xác định",
+        "websocketAbnormalClose": "Kết nối bị đóng bất ngờ. Điều này có thể do vấn đề cấu hình reverse proxy hoặc SSL. Vui lòng kiểm tra nhật ký máy chủ.",
+        "websocketError": "Lỗi kết nối WebSocket",
+        "clipboardReadFailed": "Không thể đọc từ clipboard. Hãy đảm bảo đã cấp quyền truy cập clipboard.",
+        "clipboardWriteFailed": "Không thể sao chép vào clipboard. Hãy đảm bảo trang web được phục vụ qua HTTPS hoặc localhost.",
+        "connected": "Đã kết nối",
+        "totpCodeLabel": "Mã xác minh",
+        "duplicateTab": "Nhân bản tab",
+        "imageChooseFile": "Chọn một tệp hình ảnh",
+        "imageUploaded": "Đã tải lên hình ảnh: {{path}}",
+        "imageClipboardUnavailable": "Trình duyệt này không thể đọc hình ảnh từ clipboard",
+        "imageClipboardEmpty": "Không tìm thấy hình ảnh trong clipboard",
+        "fileDropHint": "Thả tệp vào đây để tải lên",
+        "fileDropFolder": "Không thể tải lên thư mục. Hãy thả các tệp bên trong thư mục đó vào đây thay thế",
+        "fileTooLarge": "{{name}} lớn hơn 50 MB. Hãy dùng rz hoặc trình quản lý tệp để tải các tệp lớn hơn",
+        "localShell": "Shell terminal cục bộ",
+        "localBackendUnreachable": "Không thể kết nối đến backend cục bộ",
+        "processExited": "Quá trình đã thoát ({{code}})",
+        "sharedAuthLoadFailed": "Không thể tải đăng nhập SSH chia sẻ",
+        "sessionExpiredLogin": "Phiên Termix của bạn đã kết thúc. Vui lòng đăng nhập lại.",
+        "imageUploadFailed": "Tải ảnh lên thất bại",
+        "imageUploadedNotPasted": "Đã tải ảnh lên, nhưng terminal không mở để dán: {{path}}",
+        "fileUploaded": "Đã tải lên tệp: {{path}}",
+        "fileUploadFailed": "Tải lên tệp thất bại",
+        "fileUploadedNotPasted": "Đã tải lên tệp, nhưng terminal không mở để dán nội dung: {{path}}",
+        "clipboardImageReadFailed": "Không thể đọc clipboard",
+        "autocompleteHintComplete": "Nhấn Tab hoặc Enter để hoàn thành",
+        "autocompleteHintNavigate": "↑↓ để di chuyển",
+        "autocompleteHintClose": "Nhấn Esc để đóng",
+        "cloudflareTunnelClientSecretPlaceholder": "Client secret của service token tùy chọn",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Client secret của service token mới",
+        "secretSaved": "Đã lưu",
+        "secretReplace": "Thay thế",
+        "secretClear": "Xóa",
+        "secretCancel": "Hủy",
+        "hideSecret": "Ẩn bí mật",
+        "showSecret": "Hiển thị bí mật",
+        "sessionEndedKeepOpen": "Phiên đã kết thúc. Nhấn Enter để kết nối lại.",
+        "askUsername": {
+          "title": "Đăng nhập với tư cách",
+          "description": "{{host}} yêu cầu nhập tên người dùng mỗi lần. Hãy nhập tên người dùng để đăng nhập.",
+          "connect": "Kết nối",
+          "cancelled": "Không cung cấp tên người dùng"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Tách tmux",
+        "detachTmuxDescription": "Tách khỏi phiên tmux",
+        "image": "Hình ảnh",
+        "label": "Thanh công cụ terminal",
+        "more": "Thêm",
+        "paste": "Dán hình ảnh",
+        "settingsTitle": "Thanh công cụ",
+        "upload": "Tải lên hình ảnh",
+        "uploadingImage": "Đang tải lên...",
+        "tools": "Công cụ"
+      },
+      "history": {
+        "noTerminalSelected": "Chưa chọn terminal nào",
+        "noTerminalSelectedHint": "Mở một tab terminal SSH để xem lịch sử lệnh của nó",
+        "searchPlaceholder": "Tìm kiếm lịch sử...",
+        "clearAll": "Xóa tất cả",
+        "noHistoryEntries": "Không có mục lịch sử",
+        "trackingDisabled": "Theo dõi lịch sử đã bị tắt",
+        "trackingDisabledHint": "Bật Lịch sử lệnh trong tab Terminal SSH của máy chủ này.",
+        "commandCount_other": "{{count}} lệnh",
+        "deleteConfirm": "Xóa lệnh này khỏi lịch sử?",
+        "clearAllConfirm": "Xóa toàn bộ lịch sử lệnh cho host này?",
+        "clearFailed": "Không thể xóa lịch sử",
+        "deleteFailed": "Không thể xóa lệnh",
+        "settingsTitle": "Cài đặt lịch sử"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Bảng điều khiển"
+      },
+      "touchInput": {
+        "enabled": "Bật nhập liệu cảm ứng",
+        "enabledDesc": "Cho phép cuộn bằng một ngón tay trong terminal",
+        "momentumEnabled": "Bật quán tính",
+        "momentumEnabledDesc": "Tiếp tục cuộn trong thời gian ngắn sau khi vuốt",
+        "advanced": "Nâng cao",
+        "resetDefaults": "Đặt lại về mặc định",
+        "dragThreshold": "Ngưỡng kéo",
+        "maxWheelDelta": "Delta bánh xe tối đa",
+        "momentumSampleWindow": "Cửa sổ mẫu quán tính",
+        "releaseGracePeriod": "Thời gian ân hạn thả",
+        "minimumVelocity": "Vận tốc tối thiểu",
+        "maximumVelocity": "Vận tốc tối đa",
+        "maximumDuration": "Thời lượng tối đa",
+        "maximumTravel": "Khoảng cách di chuyển tối đa",
+        "decayTime": "Thời gian suy giảm",
+        "pixelsPerTick": "Pixel mỗi nhịp",
+        "maximumFrameInterval": "Khoảng thời gian khung hình tối đa",
+        "maximumTicksPerFrame": "Số nhịp tối đa mỗi khung hình"
+      },
+      "imageStorage": {
+        "instanceId": "ID phiên bản phiên terminal",
+        "instanceIdDesc": "ID của một trong các tab terminal đang kết nối của bạn, được dùng để kiểm tra khả năng hiển thị.",
+        "selectedModeUnavailable": "Không khả dụng",
+        "test": "Kiểm tra",
+        "testing": "Đang kiểm tra...",
+        "testFailed": "Không thể kiểm tra bộ lưu trữ hình ảnh",
+        "testConnected": "Phiên terminal đang kết nối.",
+        "testNotConnected": "Không có phiên terminal nào đang kết nối với ID phiên bản này.",
+        "testSelectedMode": "Tải lên sẽ sử dụng: {{mode}}",
+        "testLocalVisible": "Thư mục cục bộ có thể thấy được từ máy chủ đang kết nối.",
+        "testLocalNotVisible": "Thư mục cục bộ KHÔNG thể thấy được từ máy chủ đang kết nối."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Đầu vào cảm ứng",
+            "images": "Bộ lưu trữ hình ảnh",
+            "sessions": "Phiên làm việc",
+            "x11": "Chuyển tiếp X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Thời gian duy trì phiên terminal",
+            "description": "Thời gian giữ phiên terminal ngắt kết nối còn sống trên máy chủ trước khi đóng. Tối thiểu 1, tối đa 1440 phút. Đối với các phiên cần tồn tại lâu hơn, hãy bật Auto-Tmux trên máy chủ."
+          },
+          "commandHistoryEnabled": {
+            "label": "Lịch sử lệnh",
+            "description": "Cho phép ghi lại lịch sử lệnh. Khi tắt, lịch sử sẽ không được lưu bất kể cài đặt từng máy chủ."
+          },
+          "imageStorageMode": {
+            "label": "Chế độ lưu trữ",
+            "description": "Nơi lưu các hình ảnh terminal được dán hoặc tải lên. Tự động chọn theo kết nối, Cục bộ và Từ xa (SFTP) là cố định.",
+            "auto": "Tự động",
+            "local": "Cục bộ",
+            "remoteSftp": "Từ xa (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Thư mục cục bộ",
+            "description": "Đường dẫn tuyệt đối trên backend Termix nơi chế độ cục bộ ghi hình ảnh. Không bao giờ hiển thị sau khi lưu. Để trống sẽ dùng TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Đường dẫn máy chủ",
+            "description": "Góc nhìn phía máy chủ của thư mục cục bộ mà các tác nhân terminal nhận được."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Thời gian giữ hình ảnh đã tải lên, tính bằng mili giây. Để trống sẽ dùng TERMIX_IMAGE_TTL_MS hoặc một giờ."
+          },
+          "imageMaxCount": {
+            "label": "Số lượng hình ảnh tối đa",
+            "description": "Số lượng hình ảnh giữ lại cùng lúc nhiều nhất. Để trống sẽ dùng TERMIX_MAX_IMAGE_COUNT hoặc 100."
+          },
+          "imageMaxBytes": {
+            "label": "Số byte lưu trữ tối đa",
+            "description": "Số byte hình ảnh giữ lại cùng lúc nhiều nhất. Để trống sẽ dùng TERMIX_MAX_IMAGE_STORAGE_BYTES hoặc 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Giữ phiên làm việc sau khi ngắt kết nối",
+            "description": "Giữ phiên terminal ngắt kết nối còn sống trên máy chủ trong thời gian trên, để khi mở lại tab sẽ tiếp tục từ nơi đã dừng."
+          },
+          "x11Display": {
+            "label": "Máy chủ X cho chuyển tiếp X11",
+            "description": "Vị trí hiển thị các cửa sổ từ các host có bật chuyển tiếp X11, ví dụ: localhost:0. Địa chỉ này phải có thể truy cập được từ máy chủ Termix, nên thường dùng cho ứng dụng desktop với VcXsrv, XQuartz hoặc Xwayland trên máy tính này. Để trống để tắt chuyển tiếp X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Hiển thị thanh công cụ",
+            "description": "Một thanh dọc theo cạnh của terminal với các công cụ và thống kê trực tiếp của máy chủ này."
+          },
+          "enableTerminalPanels": {
+            "label": "Hiển thị thanh bảng điều khiển",
+            "description": "Một thanh bên cạnh terminal để mở các bảng điều khiển tập tin, container và chỉ số."
+          },
+          "terminalPanelSide": {
+            "label": "Vị trí",
+            "description": "Vị trí mặc định khi mở bảng điều khiển. Bạn vẫn có thể di chuyển nó từ chính bảng điều khiển.",
+            "right": "Phải",
+            "left": "Trái",
+            "bottom": "Dưới"
+          },
+          "terminalPanelButtons": {
+            "label": "Bảng điều khiển",
+            "description": "Bật hoặc tắt các bảng điều khiển và thay đổi thứ tự của chúng.",
+            "reset": "Đặt lại",
+            "moveUp": "Di chuyển lên",
+            "moveDown": "Di chuyển xuống"
+          },
+          "terminalToolbarPosition": {
+            "label": "Vị trí",
+            "description": "Cạnh nào của terminal mà thanh công cụ nằm trên đó.",
+            "bottom": "Dưới",
+            "top": "Trên"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Thống kê trực tiếp",
+            "description": "Hiển thị thống kê máy chủ trực tiếp ở bên phải thanh công cụ."
+          },
+          "enableCommandHistory": {
+            "label": "Lịch sử lệnh",
+            "description": "Ghi lại các lệnh chạy trong terminal này để sử dụng cho lịch sử và tự động hoàn thành"
+          },
+          "connectFrom": {
+            "label": "Kết nối từ (ứng dụng di động)",
+            "description": "Nơi ứng dụng di động mở SSH cho host này: điện thoại, máy chủ này, hoặc điện thoại khi có thể kết nối đến host.",
+            "auto": "Tự động",
+            "device": "Điện thoại",
+            "server": "Máy chủ này"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "Định tuyến lưu lượng SSH qua Cloudflare Zero Trust thông qua WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tên máy chủ Tunnel",
+            "description": "Tên máy chủ công cộng của Cloudflare Tunnel"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Cổng Tunnel",
+            "description": "Cổng HTTPS/WSS cạnh của Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "ID Client của Service Token Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Client Secret của Service Token Cloudflare Access"
+          },
+          "enableTerminal": {
+            "label": "Bật Terminal",
+            "description": "Cung cấp terminal SSH cho máy chủ này."
+          },
+          "theme": {
+            "label": "Giao diện"
+          },
+          "cursorBlink": {
+            "label": "Con trỏ nhấp nháy"
+          },
+          "cursorStyle": {
+            "label": "Kiểu con trỏ"
+          },
+          "fontSize": {
+            "label": "Cỡ chữ"
+          },
+          "fontFamily": {
+            "label": "Phông chữ"
+          },
+          "scrollback": {
+            "label": "Cuộn lại"
+          },
+          "letterSpacing": {
+            "label": "Khoảng cách chữ"
+          },
+          "padding": {
+            "label": "Khoảng đệm"
+          },
+          "lineHeight": {
+            "label": "Chiều cao dòng"
+          },
+          "bellStyle": {
+            "label": "Chuông"
+          },
+          "minimumContrastRatio": {
+            "label": "Tỷ lệ tương phản tối thiểu"
+          },
+          "backgroundImage": {
+            "label": "Hình nền"
+          },
+          "backgroundImageOpacity": {
+            "label": "Độ mờ hình nền"
+          },
+          "customThemeColors": {
+            "label": "Màu sắc giao diện tùy chỉnh"
+          },
+          "rightClickSelectsWord": {
+            "label": "Nhấp chuột phải chọn từ"
+          },
+          "wheelZoom": {
+            "label": "Phóng to bằng Ctrl hoặc Cmd và cuộn chuột"
+          },
+          "macOptionIsMeta": {
+            "label": "Option là Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Phím cuộn nhanh"
+          },
+          "fastScrollSensitivity": {
+            "label": "Tốc độ cuộn nhanh"
+          },
+          "backspaceMode": {
+            "label": "Phím Backspace"
+          },
+          "autoMosh": {
+            "label": "Tự động Mosh"
+          },
+          "moshCommand": {
+            "label": "Lệnh Mosh"
+          },
+          "autoTmux": {
+            "label": "Tự động tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Hỏi khi có một phiên tmux"
+          },
+          "useSSHTitle": {
+            "label": "Sử dụng tiêu đề SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "Tô màu cú pháp"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Danh mục tô màu cú pháp"
+          },
+          "linkClickBehavior": {
+            "label": "Hành động khi nhấp vào liên kết"
+          },
+          "localEcho": {
+            "label": "In lại ký tự tại chỗ"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Đề xuất điền mật khẩu"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Điền mật khẩu sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Điền tự động mật khẩu su"
+          },
+          "autoReconnect": {
+            "label": "Tự động kết nối lại"
+          },
+          "terminalToolbarLabels": {
+            "label": "Nhãn nút",
+            "description": "Các terminal hẹp sẽ tự động chuyển sang chỉ hiển thị biểu tượng.",
+            "labeled": "Biểu tượng và nhãn",
+            "icons": "Chỉ biểu tượng"
+          },
+          "terminalToolbarButtons": {
+            "label": "Nút",
+            "description": "Bật hoặc tắt nút và thay đổi thứ tự của chúng.",
+            "reset": "Đặt lại",
+            "moveUp": "Di chuyển lên",
+            "moveDown": "Di chuyển xuống",
+            "tmuxHint": "Chỉ hiển thị khi đang kết nối tmux"
+          },
+          "keepOpenOnExit": {
+            "label": "Giữ tab mở khi thoát"
+          },
+          "forwardX11": {
+            "label": "Chuyển tiếp X11",
+            "description": "Hiển thị cửa sổ của các chương trình đồ họa bạn khởi chạy trong terminal, như xclock hoặc công cụ cài đặt. Cần cấu hình máy chủ X trong Cài đặt, SSH Terminal, và bật X11Forwarding yes trên host."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Tự động hoàn thành lệnh",
+            "description": "Nhấn Tab khi đang nhập tên lệnh để chọn từ các lệnh bạn đã chạy trước đó. Tên tệp và đối số vẫn được tự động hoàn thành trong shell."
+          },
+          "customThemes": {
+            "label": "Giao diện đã lưu"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Luôn hiển thị nút macro",
+            "description": "Giữ các nút chạy và xóa dưới mỗi macro luôn hiển thị. Tắt để chỉ hiển thị chúng khi di chuột qua."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Luôn hiển thị nút lịch sử",
+            "description": "Giữ các nút sao chép và xóa dưới mỗi lệnh luôn hiển thị. Tắt để chỉ hiển thị chúng khi di chuột qua."
+          },
+          "displayTitle": "Hiển thị",
+          "zmodem": {
+            "label": "Truyền tệp rz và sz",
+            "description": "Tải lên và tải xuống tệp bằng rz và sz (lrzsz) trực tiếp trong terminal."
+          },
+          "rightClickAction": {
+            "label": "Nhấp chuột phải trong terminal",
+            "description": "Giữ Shift để hiển thị menu terminal thay thế, hoặc sao chép/dán nếu bạn chọn menu ở đây",
+            "copyPaste": "Sao chép hoặc dán",
+            "menu": "Menu terminal",
+            "native": "Menu trình duyệt"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V để dán",
+            "description": "Tắt để gửi Ctrl+V đến shell. Ctrl+Shift+V vẫn dùng để dán"
+          },
+          "copyOnSelect": {
+            "label": "Tự động sao chép văn bản đã chọn",
+            "description": "Sao chép văn bản ngay khi bạn chọn nó trong terminal"
+          },
+          "gpuRendering": {
+            "label": "Kết xuất bằng GPU",
+            "description": "Vẽ terminal bằng WebGL, giúp xử lý tốt lượng đầu ra lớn. Tắt nếu văn bản hiển thị sai."
+          },
+          "inlineImages": {
+            "label": "Hình ảnh nội tuyến",
+            "description": "Hiển thị hình ảnh do chương trình in ra dưới dạng sixel hoặc định dạng hình ảnh iTerm, như chafa hoặc bản xem trước của yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Terminal cục bộ"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Sử dụng phiên terminal trực tiếp",
+          "description": "Cho phép các tính năng khác, như chia sẻ và ghi lại phiên, truy cập vào các phiên terminal trực tiếp của bạn."
+        },
+        "history": {
+          "title": "Đọc lịch sử lệnh",
+          "description": "Cho phép các tính năng khác, như trợ lý AI, đọc lịch sử lệnh của bạn."
+        },
+        "monitor": {
+          "title": "Theo dõi phiên của mọi người",
+          "description": "Cho phép các tính năng khác, như Ghi phiên, liệt kê, xem và kết thúc các phiên terminal đang hoạt động của tất cả người dùng."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminal",
+        "addHost": "Thêm Host",
+        "applyGlobalThemeTooltip": "Áp dụng giao diện này",
+        "backgroundImageDesc": "URL tùy chọn cho hình ảnh nền terminal",
+        "backgroundImageLabel": "URL Hình ảnh nền",
+        "backgroundImageOpacityLabel": "Độ mờ Hình ảnh nền",
+        "backspaceMode": "Chế độ Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Chế độ Backspace",
+        "backspaceModeNormal": "Bình thường (DEL)",
+        "behaviorAndAdvanced": "Hành vi & Nâng cao",
+        "bellStyle": "Kiểu chuông",
+        "bellStyleBoth": "Cả hai",
+        "bellStyleLabel": "Kiểu chuông",
+        "bellStyleNone": "Không",
+        "bellStyleSound": "Âm thanh",
+        "bellStyleVisual": "Trực quan",
+        "colorTheme": "Giao diện màu",
+        "cursorBlink": "Nhấp nháy con trỏ",
+        "cursorBlinking": "Con trỏ nhấp nháy",
+        "cursorBlinkingDesc": "Bật hiệu ứng nhấp nháy cho con trỏ terminal",
+        "cursorStyle": "Kiểu con trỏ",
+        "cursorStyleBar": "Thanh",
+        "cursorStyleBlock": "Khối",
+        "cursorStyleLabel": "Kiểu con trỏ",
+        "cursorStyleUnderline": "Gạch chân",
+        "customThemeAnsiColors": "Màu ANSI",
+        "customThemeBackground": "Nền",
+        "customThemeBlack": "Đen",
+        "customThemeBlue": "Xanh dương",
+        "customThemeBrightBlack": "Đen sáng",
+        "customThemeBrightBlue": "Xanh dương sáng",
+        "customThemeBrightCyan": "Xanh lơ sáng",
+        "customThemeBrightGreen": "Xanh lá sáng",
+        "customThemeBrightMagenta": "Đỏ tươi sáng",
+        "customThemeBrightRed": "Đỏ sáng",
+        "customThemeBrightWhite": "Trắng sáng",
+        "customThemeBrightYellow": "Vàng sáng",
+        "customThemeColors": "Màu tùy chỉnh",
+        "customThemeCursor": "Con trỏ",
+        "customThemeCursorAccent": "Màu nhấn con trỏ",
+        "customThemeCyan": "Xanh lơ",
+        "customThemeForeground": "Chữ",
+        "customThemeGreen": "Xanh lá",
+        "customThemeMagenta": "Đỏ tươi",
+        "customThemeRed": "Đỏ",
+        "customThemeResetTooltip": "Đặt lại về mặc định",
+        "customThemeSelection": "Phông chữ",
+        "customThemeWhite": "Trắng",
+        "customThemeYellow": "Vàng",
+        "deleteGlobalThemeTooltip": "Xóa chủ đề này",
+        "docsLink": "Xem tài liệu",
+        "enableAutoMosh": "Bật Auto-Mosh",
+        "enableAutoMoshDesc": "Ưu tiên Mosh thay vì SSH nếu có sẵn",
+        "enableAutoTmux": "Bật Auto-Tmux",
+        "autoTmuxAskWhenOne": "Hỏi khi có một phiên",
+        "autoTmuxAskWhenOneDesc": "Hiển thị trình chọn phiên ngay cả khi chỉ có một phiên tmux, để tab mới có thể bắt đầu phiên riêng thay vì tham gia vào phiên đó",
+        "enableAutoTmuxDesc": "Giữ shell và mọi thứ đang chạy trong đó hoạt động xuyên suốt các lần ngắt kết nối và khởi động lại trình duyệt bằng cách chạy bên trong tmux (tmux phải được cài đặt trên máy chủ)",
+        "fastScrollModifier": "Phím sửa đổi cuộn nhanh",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Phím sửa đổi cuộn nhanh",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Độ nhạy cuộn nhanh",
+        "fastScrollSensitivityLabel": "Độ nhạy cuộn nhanh",
+        "fontFamily": "Phông chữ",
+        "fontFamilyCustomHint": "Chọn một phông chữ có sẵn, hoặc chọn Tùy chỉnh và nhập chính xác tên của phông chữ đã được cài đặt trên hệ thống của bạn (ví dụ: MesloLGS NF, Noto Sans Mono). Termix không thể tự cài đặt phông chữ, hãy cài đặt nó trên hệ điều hành của bạn trước.",
+        "fontFamilyCustomOption": "Tùy chỉnh...",
+        "fontFamilyCustomPlaceholder": "Tên phông chữ chính xác, ví dụ: MesloLGS NF",
+        "fontFamilyLabel": "Phông chữ",
+        "fontSize": "Cỡ chữ",
+        "fontSizeLabel": "Cỡ chữ",
+        "hostNotFound": "Không tìm thấy máy chủ",
+        "letterSpacing": "Khoảng cách chữ",
+        "letterSpacingPx": "Khoảng cách chữ (px)",
+        "paddingPx": "Khoảng đệm (px)",
+        "lineHeight": "Chiều cao dòng",
+        "lineHeightLabel": "Chiều cao dòng",
+        "linkClickBehaviorConfirm": "Hiển thị hộp thoại để mở hoặc sao chép",
+        "linkClickBehaviorDesc": "Kiểm soát hành động khi bạn nhấp vào liên kết trong terminal. Nhấp Ctrl+click (Cmd+click trên Mac) luôn mở ngay lập tức. Dùng 'Mặc định' để theo cài đặt cấp ứng dụng.",
+        "linkClickBehaviorDirect": "Mở trực tiếp",
+        "linkClickBehaviorModifier": "Mở bằng Ctrl+click (Cmd+click trên Mac)",
+        "linkClickBehaviorLabel": "Hành động khi nhấp vào liên kết",
+        "loadingHost": "Đang tải máy chủ...",
+        "localEchoAuto": "Tự động",
+        "localEchoDesc": "Dự đoán và hiển thị ngay các ký tự gõ an toàn trên kết nối chậm. Các lời nhắc mật khẩu và đầu vào điều khiển không bao giờ được hiển thị.",
+        "localEchoLabel": "Hiển thị ngay tại máy khách",
+        "localEchoOff": "Tắt",
+        "localEchoOn": "Luôn bật",
+        "macOptionIsMetaLabel": "Phím Option gửi Meta",
+        "macOptionIsMetaShortDesc": "Tắt để gõ các ký tự đặc biệt (như @ hoặc |) bằng phím Option/Alt trên macOS thay vì gửi Meta",
+        "moshCommand": "Lệnh MOSH",
+        "moshCommandLabel": "Lệnh MOSH",
+        "noSavedThemes": "Chưa có chủ đề nào được lưu",
+        "none": "Không có",
+        "passwordPromptAutoFillDesc": "Đề xuất điền mật khẩu đã lưu khi terminal yêu cầu. Tắt để không bao giờ tự động điền mật khẩu nào trên máy chủ này.",
+        "passwordPromptAutoFillLabel": "Đề xuất điền mật khẩu tự động",
+        "autoReconnectLabel": "Tự động kết nối lại",
+        "autoReconnectDesc": "Tự động kết nối lại khi kết nối SSH bị ngắt, chẳng hạn sau khi mạng chập chờn hoặc máy ngủ. Giữ lại lịch sử cuộn.",
+        "rightClickSelectsWord": "Nhấp chuột phải chọn từ",
+        "rightClickSelectsWordLabel": "Nhấp chuột phải chọn từ",
+        "rightClickSelectsWordShortDesc": "Chọn từ dưới con trỏ khi nhấp chuột phải",
+        "wheelZoomLabel": "Thu phóng với Ctrl/Cmd + Cuộn",
+        "wheelZoomShortDesc": "Thay đổi kích thước phông chữ bằng cách cuộn khi giữ Ctrl hoặc Cmd",
+        "saveAsGlobalTheme": "Lưu làm chủ đề toàn cục",
+        "saveGlobalThemeError": "Không thể lưu chủ đề",
+        "saveGlobalThemeNamePrompt": "Nhập tên cho chủ đề này",
+        "saveGlobalThemeSuccess": "Đã lưu chủ đề",
+        "savedThemesLabel": "Chủ đề đã lưu",
+        "scrollbackBufferLabel": "Bộ đệm cuộn",
+        "scrollbackMaxLines": "Số dòng tối đa được giữ trong lịch sử",
+        "sudoPasswordAutoFill": "Điền mật khẩu sudo tự động",
+        "sudoPasswordAutoFillDesc": "Lưu mật khẩu sudo để các chỉ số máy chủ, lời nhắc terminal và các tính năng khác có thể chạy lệnh đặc quyền tự động.",
+        "sudoPasswordAutoFillLabel": "Điền mật khẩu sudo tự động",
+        "suPasswordAutoFillLabel": "Điền tự động mật khẩu Su",
+        "suPasswordAutoFillDesc": "Tại lời nhắc su, đề xuất mật khẩu đã lưu trên host khác có cùng địa chỉ và người dùng mà su chuyển sang",
+        "syntaxCategoryIpAddresses": "Địa chỉ IP",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Cấp độ nhật ký",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Số có nhãn",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Đường dẫn tệp",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Dấu thời gian",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Tô màu đầu ra terminal (lỗi, đường dẫn, IP, dấu thời gian)",
+        "syntaxHighlightingLabel": "Tô màu cú pháp",
+        "terminalAppearance": "Giao diện terminal",
+        "theme": "Chủ đề",
+        "themePreview": "Xem trước chủ đề",
+        "useSSHTitleDesc": "Cập nhật tiêu đề tab từ tiêu đề cửa sổ của shell thay vì tên máy chủ",
+        "useSSHTitleLabel": "Sử dụng tiêu đề cửa sổ SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "Thành công"
+        },
+        "guac": {
+          "permissionLevel": "Mức độ quyền"
+        },
+        "deleteGlobalThemeConfirm": "Xóa chủ đề {{name}}?",
+        "keepOpenOnExitLabel": "Giữ tab mở khi thoát",
+        "keepOpenOnExitDesc": "Khi shell thoát hoặc kết nối đóng, giữ lại tab và đầu ra của nó. Nhấn Enter để kết nối lại."
+      },
+      "nav": {
+        "history": "Lịch sử",
+        "localTerminal": "Terminal cục bộ",
+        "terminal": "Terminal",
+        "macros": "Macro"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Mở Terminal Cục bộ mới",
+        "copy": "Sao chép vùng chọn",
+        "paste": "Dán",
+        "clearConsole": "Xóa console",
+        "sendControlCode": "Gửi tín hiệu Ctrl+ký tự",
+        "sendText": "Gửi văn bản",
+        "controlCodeLabel": "Ký tự",
+        "textLabel": "Văn bản cần gửi",
+        "appendEnterLabel": "Nhấn Enter sau khi gửi",
+        "clipboardPermissionNote": "Có thể yêu cầu quyền truy cập clipboard khi sử dụng lần đầu trên một số trình duyệt.",
+        "textRequired": "Nhập văn bản cần gửi",
+        "controlCodeRequired": "Nhập một ký tự duy nhất cho mã điều khiển",
+        "builtIn": {
+          "copyCtrlC": "Sao chép vùng chọn (Ctrl+C, chỉ khi có văn bản được chọn)",
+          "copyCtrlShiftC": "Sao chép vùng chọn (Ctrl+Shift+C)",
+          "copyCmdC": "Sao chép vùng chọn (Cmd+C)",
+          "pasteCtrlShiftV": "Dán từ clipboard (Ctrl+Shift+V)",
+          "ctrlW": "Gửi Ctrl+W đến shell (ngăn chặn việc đóng tab trình duyệt)",
+          "ctrlT": "Gửi Ctrl+T đến shell (ngăn chặn việc mở tab trình duyệt)",
+          "ctrlN": "Gửi Ctrl+N đến shell (ngăn chặn việc mở cửa sổ trình duyệt)",
+          "ctrlQ": "Gửi Ctrl+Q đến shell (ngăn chặn việc thoát trình duyệt)"
+        },
+        "toggleBroadcast": "Bật hoặc tắt phát sóng"
+      },
+      "macros": {
+        "title": "Macro",
+        "description": "Chạy một chuỗi lệnh đã lưu trong terminal và phản hồi lại những gì máy chủ trả về.",
+        "target": "Mục tiêu",
+        "noTerminal": "Không có terminal nào đang mở",
+        "empty": "Chưa có macro nào",
+        "emptyHint": "Tạo một macro để tự động hóa quy trình terminal, như đăng nhập, khởi động lại dịch vụ hoặc trả lời các lời nhắc.",
+        "create": "Macro mới",
+        "noMatches": "Không có macro nào khớp.",
+        "stepCount_other": "{{count}} bước",
+        "back": "Quay lại macro",
+        "name": "Tên",
+        "namePlaceholder": "Khởi động lại máy chủ web",
+        "nameRequired": "Đặt tên cho macro trước khi lưu",
+        "descriptionLabel": "Mô tả",
+        "descriptionPlaceholder": "Macro này làm gì (tùy chọn)",
+        "save": "Lưu",
+        "saved": "Đã lưu macro",
+        "saveFailed": "Không thể lưu macro",
+        "delete": "Xóa",
+        "deleteTitle": "Xóa macro này?",
+        "deleteBody": "\"{{name}}\" sẽ bị xóa vĩnh viễn. Thao tác này không thể hoàn tác.",
+        "deleted": "Đã xóa macro",
+        "cancel": "Hủy",
+        "run": "Chạy",
+        "stop": "Dừng",
+        "running": "Đang chạy...",
+        "completed": "Macro đã hoàn thành",
+        "failed": "Macro thất bại",
+        "timedOut": "Hết thời gian chờ đợi {{pattern}}",
+        "needTerminal": "Mở và kết nối terminal trước",
+        "noSteps": "Macro này chưa có bước nào. Thêm một bước bên dưới.",
+        "addStep": "Thêm bước",
+        "removeStep": "Xóa bước",
+        "confirmRunTitle": "Chạy macro này?",
+        "confirmRunBody": "\"{{name}}\" sẽ gửi lệnh đến {{host}}.",
+        "confirmRunAction": "Chạy macro",
+        "stepTypes": {
+          "send": {
+            "label": "Gửi lệnh",
+            "help": "Nhập văn bản vào terminal, giống như khi bạn tự gõ."
+          },
+          "wait": {
+            "label": "Chờ đầu ra",
+            "help": "Tạm dừng cho đến khi máy chủ in ra văn bản bạn chỉ định, ví dụ như lời nhắc nhập mật khẩu."
+          },
+          "delay": {
+            "label": "Tạm dừng",
+            "help": "Chờ một khoảng thời gian cố định trước khi thực hiện bước tiếp theo."
+          },
+          "if": {
+            "label": "Nếu đầu ra chứa",
+            "help": "Kiểm tra mọi thứ máy chủ đã in ra cho đến nay, sau đó thực hiện một trong hai nhánh."
+          },
+          "repeat": {
+            "label": "Lặp lại",
+            "help": "Thực hiện các bước bên trong một số lần nhất định."
+          }
+        },
+        "send": {
+          "text": "Lệnh hoặc văn bản",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Nhấn Enter sau khi gửi"
+        },
+        "wait": {
+          "pattern": "Chờ cho đến khi đầu ra chứa",
+          "patternPlaceholder": "password:",
+          "timeout": "Bỏ qua sau",
+          "onTimeout": "Nếu không bao giờ xuất hiện",
+          "stop": "Dừng macro",
+          "continue": "Vẫn tiếp tục"
+        },
+        "delay": {
+          "duration": "Chờ trong"
+        },
+        "ifStep": {
+          "pattern": "Nếu đầu ra chứa",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Sau đó làm điều này",
+          "else": "Ngược lại làm điều này"
+        },
+        "repeat": {
+          "count": "Số lần",
+          "times": "lần"
+        },
+        "match": {
+          "useRegex": "Khớp với biểu thức chính quy",
+          "invalidRegex": "Không phải là biểu thức chính quy hợp lệ, sẽ được khớp như văn bản thuần"
+        },
+        "seconds": "giây",
+        "search": "Tìm kiếm macro",
+        "settingsTitle": "Cài đặt macro"
+      },
+      "errors": {
+        "remoteServerRequired": "Yêu cầu máy chủ từ xa. Kết nối máy chủ từ xa trong Cài đặt để sử dụng loại kết nối này."
+      },
+      "plugin": {
+        "name": "Terminal SSH",
+        "description": "Các phiên terminal SSH với tab, chia màn hình, lịch sử, macro và terminal cục bộ trong ứng dụng desktop."
+      },
+      "zmodem": {
+        "waiting": "Host đang chờ tệp (rz).",
+        "choose": "Chọn tệp",
+        "sending": "Đang tải lên {{name}}",
+        "receiving": "Đang tải xuống {{name}}",
+        "cancel": "Hủy truyền tệp"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Phát sóng đầu vào",
+          "stop": "Dừng phát sóng",
+          "stopShort": "Dừng",
+          "on": "Đang phát sóng",
+          "paused": "Đã tạm dừng phát sóng",
+          "pausedForPassword": "Tạm dừng tại yêu cầu mật khẩu",
+          "pause": "Tạm dừng",
+          "resume": "Tiếp tục",
+          "members_other": "{{count}} terminal",
+          "allOpen": "Tất cả đang mở",
+          "thisSplit": "Chia màn hình này",
+          "sameFolder": "Cùng thư mục",
+          "offline": "Ngoại tuyến",
+          "offlineCount_other": "{{count}} ngoại tuyến",
+          "openMore": "Mở thêm terminal để phát sóng đến",
+          "compose": "Soạn thảo",
+          "composeHint": "Viết lệnh. Ctrl+Enter để gửi đến nhóm",
+          "send": "Gửi",
+          "pressEnter": "Nhấn Enter",
+          "skipped_other": "Bỏ qua {{count}} terminal đang ngoại tuyến hoặc yêu cầu mật khẩu"
+        },
+        "fill": {
+          "label": "Điền mật khẩu",
+          "done_other": "Đã điền mật khẩu vào {{count}} terminal",
+          "noPassword_other": "Không có mật khẩu đã lưu cho {{count}} terminal",
+          "notAsking_other": "{{count}} terminal không yêu cầu mật khẩu"
+        },
+        "find": {
+          "all": "Tìm trong tất cả terminal",
+          "badRegex": "Biểu thức chính quy này không hợp lệ",
+          "capped": "Hiển thị {{count}} kết quả đầu tiên"
+        },
+        "watch": {
+          "title": "Theo dõi đầu ra",
+          "note": "Quy tắc chạy khi Termix đang mở. Cảnh báo nêu tên quy tắc và host, không bao gồm nội dung đầu ra.",
+          "name": "Tên quy tắc",
+          "when": "Cảnh báo khi",
+          "kindMatch": "Đầu ra khớp với",
+          "kindQuiet": "Đầu ra im lặng",
+          "kindActivity": "Có đầu ra mới ở nền",
+          "pattern": "Văn bản cần tìm",
+          "seconds": "Giây im lặng",
+          "add": "Thêm quy tắc",
+          "delete": "Xóa quy tắc",
+          "describeMatch": "Khớp với {{pattern}}",
+          "describeQuiet_other": "Im lặng trong {{count}} giây",
+          "describeActivity": "Có đầu ra mới ở nền",
+          "nameRequired": "Đặt tên cho quy tắc",
+          "patternRequired": "Nhập văn bản cần tìm",
+          "badRegex": "Biểu thức chính quy này không hợp lệ",
+          "secondsRequired": "Nhập 1 giây trở lên",
+          "fired": "{{rule}} trên {{host}}",
+          "saveFailed": "Không thể lưu quy tắc theo dõi",
+          "active_other": "{{count}} quy tắc theo dõi đang bật"
+        },
+        "output": {
+          "save": "Lưu kết quả",
+          "copy": "Sao chép kết quả",
+          "saveSelection": "Lưu phần đã chọn",
+          "empty": "Không có gì để lưu",
+          "copied": "Đã sao chép kết quả",
+          "copyFailed": "Không thể sao chép kết quả"
+        },
+        "fix": {
+          "resetDisplay": "Đặt lại hiển thị",
+          "clearScrollback": "Xóa lịch sử cuộn",
+          "resetShell": "Đặt lại shell",
+          "resetShellTitle": "Đặt lại shell?",
+          "resetShellDescription": "Hành động này sẽ gõ lệnh stty sane và reset tại dấu nhắc lệnh. Bất kỳ văn bản nào trên dòng hiện tại sẽ được thực thi cùng với nó."
+        },
+        "keys": {
+          "title": "Gửi phím",
+          "custom": "Ctrl + chữ cái",
+          "customTitle": "Gửi Ctrl + chữ cái",
+          "customDescription": "Nhập chữ cái cần gửi kèm với Ctrl"
+        },
+        "menu": {
+          "copy": "Sao chép",
+          "paste": "Dán",
+          "selectAll": "Chọn tất cả",
+          "find": "Tìm kiếm",
+          "clear": "Xóa"
+        },
+        "openTerminalFirst": "Mở một terminal SSH để sử dụng các công cụ của nó"
+      },
+      "operations": {
+        "check": {
+          "title": "Kiểm tra đăng nhập SSH"
+        },
+        "history": {
+          "title": "Lệnh gần đây"
+        },
+        "open": {
+          "title": "Mở phiên làm việc terminal",
+          "description": "Mở một terminal thực trên host, duy trì trạng thái mở giữa các lệnh, dành cho các chương trình yêu cầu nhập liệu hoặc chạy liên tục. Trả về sessionId. Người dùng có thể mở cùng phiên làm việc trong một tab để theo dõi hoặc tiếp quản. Đối với một lệnh đơn lẻ, Chạy lệnh đơn giản hơn."
+        },
+        "send": {
+          "title": "Nhập liệu vào phiên làm việc terminal",
+          "description": "Nhập văn bản vào một phiên làm việc từ Mở phiên làm việc terminal và trả về nội dung host in ra sau đó. resourceKey là sessionId.",
+          "text": "Văn bản",
+          "enter": "Nhấn Enter sau khi nhập",
+          "wait": "Chờ đầu ra (giây)"
+        },
+        "screen": {
+          "title": "Đọc phiên làm việc terminal",
+          "description": "Trả về đầu ra mới nhất của một phiên làm việc từ Mở phiên làm việc terminal, dưới dạng văn bản thuần. resourceKey là sessionId."
+        },
+        "close": {
+          "title": "Đóng phiên làm việc terminal",
+          "description": "Kết thúc một phiên làm việc từ Mở phiên làm việc terminal. resourceKey là sessionId."
+        },
+        "run": {
+          "title": "Chạy lệnh",
+          "description": "Chạy lệnh shell trên host qua SSH và trả về đầu ra cùng mã thoát. Không có terminal, nên các chương trình yêu cầu nhập liệu sẽ không nhận được phản hồi.",
+          "command": "Lệnh",
+          "timeout": "Dừng sau (giây)"
+        },
+        "login": {
+          "title": "Đăng nhập SSH"
+        },
+        "sessions": {
+          "title": "Phiên terminal đang mở"
+        },
+        "session": {
+          "title": "Phiên terminal",
+          "state": "Trạng thái",
+          "started": "Bắt đầu"
+        }
+      },
+      "card": {
+        "title": "Terminal đang mở",
+        "loading": "Đang tải...",
+        "empty": "Không có phiên terminal đang mở",
+        "agent": "AI",
+        "connected": "Đã kết nối",
+        "detached": "Đã ngắt kết nối",
+        "tmux": "tmux {{name}}",
+        "refresh": "Làm mới"
+      }
     }
   }
 }

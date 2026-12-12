@@ -2106,6 +2106,956 @@
           "title": "En línia"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Afegeix",
+        "arrowDown": "Fletxa avall",
+        "arrowLeft": "Fletxa esquerra",
+        "arrowRight": "Fletxa dreta",
+        "arrowUp": "Fletxa amunt",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Supr",
+        "done": "Fet",
+        "editQuickKeys": "Edita les tecles ràpides",
+        "end": "Final",
+        "esc": "Esc",
+        "home": "Inici",
+        "pageDown": "AvPàg",
+        "pageUp": "RePàg",
+        "paste": "Enganxa",
+        "quickKeyPlaceholder": "p. ex. sudo ",
+        "quickKeysDesc": "Feu × per eliminar. Admet fins a 8 caràcters.",
+        "quickKeysTitle": "Tecles ràpides",
+        "removeQuickKey": "Elimina",
+        "resetDefaults": "Restableix els valors predeterminats",
+        "shift": "Maj",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Connecta't a amfitrions darrere d'un Cloudflare Tunnel mitjançant el transport WebSocket natiu sense obrir el port 22 en brut a Internet.",
+        "enableCloudflareTunnel": "Activa Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Encamina el tràfic SSH a través de Cloudflare Zero Trust (WSS) utilitzant l'adreça principal de l'amfitrió en lloc de sockets TCP directes.",
+        "cloudflareTunnelHostname": "Nom d'amfitrió del túnel",
+        "cloudflareTunnelHostnameDesc": "Domini públic encaminat al servei d'origen SSH al Cloudflare Tunnel (deixa-ho buit per utilitzar l'adreça principal de l'amfitrió).",
+        "cloudflareTunnelPort": "Port del túnel",
+        "cloudflareTunnelPortDesc": "Port HTTPS/WSS del vora a Cloudflare (per defecte és 443).",
+        "cloudflareTunnelClientId": "ID de client del testimoni de servei",
+        "cloudflareTunnelClientIdDesc": "Capçalera CF-Access-Client-Id opcional. Només és necessari si la política de Cloudflare Access Zero Trust requereix testimonis de servei.",
+        "cloudflareTunnelClientSecret": "Secret del client del testimoni de servei",
+        "cloudflareTunnelClientSecretDesc": "Capçalera opcional CF-Access-Client-Secret per a l'autenticació de Cloudflare Access.",
+        "clipboardHttpWarning": "No s'ha pogut llegir el porta-retalls. Alguns navegadors restringeixen l'accés al porta-retalls fora d'HTTPS; proveu de fer servir Ctrl+V o bé executeu Termix amb HTTPS.",
+        "connecting": "Connectant...",
+        "connectionLost": "Connexió perduda",
+        "requestAccess": "Sol·licitar accés",
+        "verifyAccess": "Verificar",
+        "recording": "Enregistrament",
+        "editHost": "Edita l'amfitrió",
+        "connectionRejected": "Connexió rebutjada pel servidor. Comproveu l'autenticació i la configuració de la xarxa.",
+        "connectionTimeout": "Temps d'espera de la connexió esgotat",
+        "hostKeyRejected": "Verificació de la clau d'amfitrió SSH rebutjada. Connexió cancel·lada.",
+        "linkDialogCopy": "Copia",
+        "linkDialogOpen": "Obre",
+        "linkDialogTitle": "Obre l'enllaç",
+        "maxReconnectAttemptsReached": "S'ha arribat al nombre màxim de intents de reconexió",
+        "noHostSelected": "Cap amfitrió seleccionat",
+        "passwordPromptFillTitle": "Voleu omplir aquest camp amb la contrasenya desada?",
+        "suPasswordFillTitle": "Vols omplir la contrasenya desada per a {{user}}?",
+        "reconnect": "Torna a connectar",
+        "reconnected": "Connexió restablerta correctament",
+        "reconnecting": "Tornant a connectar... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Connexió perduda, tornant a connectar...",
+        "searchCaseSensitive": "Coincidència de majúscules i minúscules",
+        "searchClose": "Tanca (Escape)",
+        "searchNext": "Coincidència següent (Retorn)",
+        "searchNoResults": "Cap resultat",
+        "searchPlaceholder": "Cerca",
+        "searchPrevious": "Coincidència anterior (Maj+Retorn)",
+        "searchRegex": "Fes servir una expressió regular",
+        "searchResultCount": "{{index}} de {{count}}",
+        "searchWholeWord": "Coincidència de paraula sencera",
+        "sessionTakenOver": "Aquesta sessió s'ha obert en una altra finestra o pestanya.",
+        "tmuxAttached": "Clients connectats",
+        "tmuxAttachedCount_one": "{{count}} adjunt",
+        "tmuxAttachedCount_many": "{{count}} adjunts",
+        "tmuxAttachedCount_other": "{{count}} adjunts",
+        "tmuxCopyHint": "Ajusteu la selecció i premeu Retorn per copiar al porta-retalls",
+        "tmuxCreateNew": "Inicia una sessió nova",
+        "tmuxDetached": "S'ha desconnectat de la sessió tmux",
+        "tmuxLastActivity": "Darrera activitat",
+        "tmuxSessionAttached": "Sessió tmux connectada: {{name}}",
+        "tmuxSessionCreated": "Sessió tmux creada: {{name}}",
+        "tmuxSessionPickerDesc": "S'han trobat sessions tmux existents en aquest amfitrió. Seleccioneu-ne una per tornar-hi a connectar o creeu-ne una de nova.",
+        "tmuxSessionPickerTitle": "Sessions tmux",
+        "tmuxTimeDays": "Fa {{count}}d",
+        "tmuxTimeHours": "{{count}}h enrere",
+        "tmuxTimeJustNow": "ara mateix",
+        "tmuxTimeMinutes": "{{count}}m enrere",
+        "tmuxUnavailable": "El tmux no està instal·lat a l'amfitrió remot; es torna a la shell estàndard",
+        "tmuxWindowCount_one": "{{count}} finestra",
+        "tmuxWindowCount_many": "{{count}} finestres",
+        "tmuxWindowCount_other": "{{count}} finestres",
+        "tmuxWindows": "Finestres",
+        "unknownError": "S'ha produït un error desconegut",
+        "websocketAbnormalClose": "La connexió s'ha tancat inesperadament. Això pot ser degut a un problema de configuració del proxy invers o d'SSL. Comproveu els registres del servidor.",
+        "websocketError": "Error de connexió WebSocket",
+        "clipboardReadFailed": "No s'ha pogut llegir del porta-retalls. Assegureu-vos que els permisos del porta-retalls estan concedits.",
+        "clipboardWriteFailed": "No s'ha pogut copiar al porta-retalls. Assegureu-vos que la pàgina s'ha servit a través d'HTTPS o localhost.",
+        "connected": "Connectat",
+        "totpCodeLabel": "Codi de verificació",
+        "duplicateTab": "Duplicar pestanya",
+        "imageChooseFile": "Trieu un fitxer d'imatge",
+        "imageUploaded": "Imatge pujada: {{path}}",
+        "imageClipboardUnavailable": "Aquest navegador no pot llegir imatges del porta-retalls",
+        "imageClipboardEmpty": "No s'ha trobat cap imatge al porta-retalls",
+        "fileDropHint": "Deixa anar un fitxer per pujar-lo",
+        "fileDropFolder": "No es poden pujar carpetes. Deixa anar els fitxers que hi ha dins en el seu lloc",
+        "fileTooLarge": "{{name}} és més gran de 50 MB. Puga fitxers més grans amb rz o un gestor de fitxers",
+        "localShell": "Shell del terminal local",
+        "localBackendUnreachable": "El backend local no és accessible",
+        "processExited": "El procés ha finalitzat ({{code}})",
+        "sharedAuthLoadFailed": "No s'ha pogut carregar l'inici de sessió SSH compartit",
+        "sessionExpiredLogin": "La sessió de Termix ha finalitzat. Inicieu sessió de nou.",
+        "imageUploadFailed": "Ha fallat la pujada de la imatge",
+        "imageUploadedNotPasted": "La imatge s'ha pujat, però el terminal no estava obert per enganxar-la: {{path}}",
+        "fileUploaded": "Fitxer pujat: {{path}}",
+        "fileUploadFailed": "Ha fallat la pujada del fitxer",
+        "fileUploadedNotPasted": "Fitxer pujat, però el terminal no estava obert per enganxar-lo: {{path}}",
+        "clipboardImageReadFailed": "No s'ha pogut llegir el portapapers",
+        "autocompleteHintComplete": "Tab o Retorn per completar",
+        "autocompleteHintNavigate": "↑↓ per navegar",
+        "autocompleteHintClose": "Esc per tancar",
+        "cloudflareTunnelClientSecretPlaceholder": "Secret del testimoni de servei (opcional)",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Nou secret del testimoni de servei",
+        "secretSaved": "Desat",
+        "secretReplace": "Substituir",
+        "secretClear": "Esborrar",
+        "secretCancel": "Cancel·lar",
+        "hideSecret": "Amaga el secret",
+        "showSecret": "Mostra el secret",
+        "sessionEndedKeepOpen": "Sessió finalitzada. Premeu Retorn per tornar a connectar.",
+        "askUsername": {
+          "title": "Inicia sessió com a",
+          "description": "{{host}} demana un nom d'usuari cada vegada. Escriu el que vols utilitzar per iniciar sessió.",
+          "connect": "Connecta",
+          "cancelled": "No s'ha proporcionat cap nom d'usuari"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Desenganxar tmux",
+        "detachTmuxDescription": "Desenganxar-se de la sessió tmux",
+        "image": "Imatge",
+        "label": "Barra d'eines del terminal",
+        "more": "Més",
+        "paste": "Enganxar imatge",
+        "settingsTitle": "Barra d'eines",
+        "upload": "Pujar imatge",
+        "uploadingImage": "Pujant...",
+        "tools": "Eines"
+      },
+      "history": {
+        "noTerminalSelected": "Cap terminal seleccionat",
+        "noTerminalSelectedHint": "Obriu una pestanya del terminal SSH per veure'n l'historial d'ordres",
+        "searchPlaceholder": "Cerca a l'historial...",
+        "clearAll": "Esborra-ho tot",
+        "noHistoryEntries": "Cap entrada a l'historial",
+        "trackingDisabled": "El seguiment de l'historial està desactivat",
+        "trackingDisabledHint": "Activeu l'Historial d'ordres a la pestanya del terminal SSH d'aquest amfitrió.",
+        "commandCount_one": "{{count}} ordre",
+        "commandCount_many": "{{count}} ordres",
+        "commandCount_other": "{{count}} ordres",
+        "deleteConfirm": "Voleu eliminar aquesta ordre de l'historial?",
+        "clearAllConfirm": "Voleu esborrar tot l'historial d'ordres d'aquest host?",
+        "clearFailed": "No s'ha pogut esborrar l'historial",
+        "deleteFailed": "No s'ha pogut eliminar l'ordre",
+        "settingsTitle": "Configuració de l'historial"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panells"
+      },
+      "touchInput": {
+        "enabled": "Activa la entrada tàctil",
+        "enabledDesc": "Permeteu el desplaçament tàctil amb un dit als terminals",
+        "momentumEnabled": "Activa la inèrcia",
+        "momentumEnabledDesc": "Continua desplaçant breument després d'un lliscament",
+        "advanced": "Avançat",
+        "resetDefaults": "Restableix els valors predeterminats",
+        "dragThreshold": "Llindar d'arrossegament",
+        "maxWheelDelta": "Delta màxim de la roda",
+        "momentumSampleWindow": "Finestra de mostra d'inèrcia",
+        "releaseGracePeriod": "Període de gràcia de l'alliberament",
+        "minimumVelocity": "Velocitat mínima",
+        "maximumVelocity": "Velocitat màxima",
+        "maximumDuration": "Durada màxima",
+        "maximumTravel": "Recorregut màxim",
+        "decayTime": "Temps de decaïment",
+        "pixelsPerTick": "Píxels per tic",
+        "maximumFrameInterval": "Interval màxim de fotogrames",
+        "maximumTicksPerFrame": "Tics màxims per fotograma"
+      },
+      "imageStorage": {
+        "instanceId": "ID d'instància de la sessió del terminal",
+        "instanceIdDesc": "ID de la instància d'una de les pestanyes del terminal connectades, utilitzat per provar la visibilitat.",
+        "selectedModeUnavailable": "No disponible",
+        "test": "Prova",
+        "testing": "Provant...",
+        "testFailed": "No s'ha pogut provar l'emmagatzematge d'imatges",
+        "testConnected": "La sessió del terminal està connectada.",
+        "testNotConnected": "No hi ha cap sessió de terminal connectada amb aquest ID d'instància.",
+        "testSelectedMode": "Una càrrega utilitzaria: {{mode}}",
+        "testLocalVisible": "El directori local és visible des de l'amfitrió connectat.",
+        "testLocalNotVisible": "El directori local NO és visible des de l'amfitrió connectat."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Entrada tàctil",
+            "images": "Emmagatzematge d'imatges",
+            "sessions": "Sessions",
+            "x11": "Encaminament X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Persistència de la sessió del terminal",
+            "description": "Quant de temps es manté activa una sessió de terminal desconnectada al servidor abans de tancar-la. Mínim 1, màxim 1440 minuts. Per a sessions que han de sobreviure a aquest temps, activeu Auto-Tmux a l'amfitrió."
+          },
+          "commandHistoryEnabled": {
+            "label": "Historial d'ordres",
+            "description": "Permetre l'enregistrament de l'historial d'ordres. Quan està desactivat, l'historial no es desa independentment de la configuració de cada amfitrió."
+          },
+          "imageStorageMode": {
+            "label": "Mode d'emmagatzematge",
+            "description": "On s'escriuen les imatges del terminal enganxades o carregades. Automàtic tria segons la connexió, Local i Remot (SFTP) són fixos.",
+            "auto": "Automàtic",
+            "local": "Local",
+            "remoteSftp": "Remot (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Directori local",
+            "description": "Camí absolut al backend de Termix on el mode local escriu les imatges. Mai es mostra després de desar. Si està buit, utilitza TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Camí de l'amfitrió",
+            "description": "La vista del costat de l'amfitrió del directori local que reben els agents del terminal."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Quant de temps es manté una imatge carregada, en mil·lisegons. Si està buit, utilitza TERMIX_IMAGE_TTL_MS o una hora."
+          },
+          "imageMaxCount": {
+            "label": "Nombre màxim d'imatges",
+            "description": "Nombre màxim d'imatges conservades alhora. Si està buit, utilitza TERMIX_MAX_IMAGE_COUNT o 100."
+          },
+          "imageMaxBytes": {
+            "label": "Bytes màxims d'emmagatzematge",
+            "description": "Nombre màxim de bytes d'imatges conservats alhora. Si està buit, utilitza TERMIX_MAX_IMAGE_STORAGE_BYTES o 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Mantenir les sessions després de desconnectar",
+            "description": "Mantenir una sessió de terminal desconnectada activa al servidor durant el temps indicat, de manera que en tornar a obrir la pestanya es recuperi des d'on s'havia quedat."
+          },
+          "x11Display": {
+            "label": "Servidor X per a l'encaminament X11",
+            "description": "On apareixen les finestres dels amfitrions amb encaminament X11, com localhost:0. Ha de ser accessible des del servidor Termix, així que això és principalment per a l'aplicació d'escriptori amb VcXsrv, XQuartz o Xwayland en aquest ordinador. Deixa-ho buit per desactivar l'encaminament X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Mostrar la barra d'eines",
+            "description": "Una barra al llarg del vora del terminal amb les eines d'aquest amfitrió i les estadístiques en directe."
+          },
+          "enableTerminalPanels": {
+            "label": "Mostra la barra de panells",
+            "description": "Una barra al costat del terminal que obre els panells de fitxers, contenidors i mètriques."
+          },
+          "terminalPanelSide": {
+            "label": "Costat",
+            "description": "On s'obre un panell per defecte. Sempre el pots moure des del panell.",
+            "right": "Dreta",
+            "left": "Esquerra",
+            "bottom": "Inferior"
+          },
+          "terminalPanelButtons": {
+            "label": "Panells",
+            "description": "Activa o desactiva els panells i canvia-ne l'ordre.",
+            "reset": "Restableix",
+            "moveUp": "Pujar",
+            "moveDown": "Baixar"
+          },
+          "terminalToolbarPosition": {
+            "label": "Posició",
+            "description": "Quin vora del terminal ocupa la barra d'eines.",
+            "bottom": "Inferior",
+            "top": "Superior"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Estadístiques en directe",
+            "description": "Mostrar les estadístiques en directe de l'amfitrió al costat dret de la barra d'eines."
+          },
+          "enableCommandHistory": {
+            "label": "Historial d'ordres",
+            "description": "Enregistrar les ordres executades en aquest terminal per a l'historial i l'ompliment automàtic"
+          },
+          "connectFrom": {
+            "label": "Connecta des de (aplicació mòbil)",
+            "description": "On l'aplicació mòbil obre SSH per a aquest amfitrió: el telèfon, aquest servidor o el telèfon quan pot arribar a l'amfitrió.",
+            "auto": "Automàtic",
+            "device": "El telèfon",
+            "server": "Aquest servidor"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Túnel de Cloudflare",
+            "description": "Encamina el trànsit SSH a través de Cloudflare Zero Trust mitjançant WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Nom d'amfitrió del túnel",
+            "description": "Nom d'amfitrió públic del túnel de Cloudflare"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Port del túnel",
+            "description": "Port HTTPS/WSS del vora de Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Identificador del client del testimoni de servei de Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Clau secreta del client del token de servei d'accés de Cloudflare"
+          },
+          "enableTerminal": {
+            "label": "Activar el terminal",
+            "description": "Ofereix un terminal SSH per a aquest amfitrió."
+          },
+          "theme": {
+            "label": "Tema"
+          },
+          "cursorBlink": {
+            "label": "Cursor parpellejant"
+          },
+          "cursorStyle": {
+            "label": "Estil del cursor"
+          },
+          "fontSize": {
+            "label": "Mida de la font"
+          },
+          "fontFamily": {
+            "label": "Font"
+          },
+          "scrollback": {
+            "label": "Desplaçament enrere"
+          },
+          "letterSpacing": {
+            "label": "Espaiat de lletres"
+          },
+          "padding": {
+            "label": "Espaiat"
+          },
+          "lineHeight": {
+            "label": "Alçada de línia"
+          },
+          "bellStyle": {
+            "label": "Campana"
+          },
+          "minimumContrastRatio": {
+            "label": "Relació de contrast mínima"
+          },
+          "backgroundImage": {
+            "label": "Imatge de fons"
+          },
+          "backgroundImageOpacity": {
+            "label": "Opacitat de la imatge de fons"
+          },
+          "customThemeColors": {
+            "label": "Colors personalitzats del tema"
+          },
+          "rightClickSelectsWord": {
+            "label": "El clic dret selecciona la paraula"
+          },
+          "wheelZoom": {
+            "label": "Amplia amb Ctrl o Cmd i el desplaçament"
+          },
+          "macOptionIsMeta": {
+            "label": "Option és Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Tecla de desplaçament ràpid"
+          },
+          "fastScrollSensitivity": {
+            "label": "Velocitat del desplaçament ràpid"
+          },
+          "backspaceMode": {
+            "label": "Retrocés"
+          },
+          "autoMosh": {
+            "label": "Mosh automàtic"
+          },
+          "moshCommand": {
+            "label": "Comandament Mosh"
+          },
+          "autoTmux": {
+            "label": "Tmux automàtic"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Demana quan existeix una sessió de tmux"
+          },
+          "useSSHTitle": {
+            "label": "Utilitza el títol SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "Resaltat de sintaxi"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Categories de resaltat de sintaxi"
+          },
+          "linkClickBehavior": {
+            "label": "Clic a enllaços"
+          },
+          "localEcho": {
+            "label": "Eco local"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Oferir omplir els camps de contrasenya"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Omplir els camps de sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Omple els indicis de su"
+          },
+          "autoReconnect": {
+            "label": "Torna a connectar automàticament"
+          },
+          "terminalToolbarLabels": {
+            "label": "Etiquetes dels botons",
+            "description": "Els terminals estrets mostren només icones automàticament.",
+            "labeled": "Icones i etiquetes",
+            "icons": "Només icones"
+          },
+          "terminalToolbarButtons": {
+            "label": "Botons",
+            "description": "Activa o desactiva els botons i canvia la seva ordre.",
+            "reset": "Restableix",
+            "moveUp": "Mou amunt",
+            "moveDown": "Mou avall",
+            "tmuxHint": "Només es mostra quan tmux està connectat"
+          },
+          "keepOpenOnExit": {
+            "label": "Mantenir la pestanya oberta en sortir"
+          },
+          "forwardX11": {
+            "label": "Encaminament X11",
+            "description": "Mostra les finestres de programes gràfics que iniciïs al terminal, com xclock o una eina de configuració. Requereix un servidor X configurat a Configuració, Terminal SSH i X11Forwarding yes a l'amfitrió."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Autocompletat de comandaments",
+            "description": "Premeu Tab mentre escriviu un nom de comanda per triar entre les comandes que heu executat abans. Els noms de fitxers i els arguments encara es completen a la shell."
+          },
+          "customThemes": {
+            "label": "Temes desats"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Mostra sempre els botons de les macros",
+            "description": "Mantén visibles els botons d'executar i suprimir sota cada macro. Desactiva-ho per mostrar-los només en passar el cursor per sobre."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Mostra sempre els botons de l'historial",
+            "description": "Mantén visibles els botons de copiar i suprimir sota cada comandament. Desactiva-ho per mostrar-los només en passar el cursor per sobre."
+          },
+          "displayTitle": "Pantalla",
+          "zmodem": {
+            "label": "Transferències de fitxers rz i sz",
+            "description": "Pujar i baixar fitxers amb rz i sz (lrzsz) directament al terminal."
+          },
+          "rightClickAction": {
+            "label": "Clic dret al terminal",
+            "description": "Mantén premuda la tecla Shift per obtenir el menú del terminal, o copia i enganxa si has triat el menú aquí",
+            "copyPaste": "Copia o enganxa",
+            "menu": "Menú del terminal",
+            "native": "Menú del navegador"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V enganxa",
+            "description": "Desactiva-ho per enviar Ctrl+V al shell. Ctrl+Shift+V continua enganxant"
+          },
+          "copyOnSelect": {
+            "label": "Copia automàticament el text seleccionat",
+            "description": "Copia el text tan bon punt el selecciones al terminal"
+          },
+          "gpuRendering": {
+            "label": "Renderitzat per GPU",
+            "description": "Dibuixa el terminal amb WebGL, que manté el ritme amb una sortida intensa. Desactiva-ho si el text es veu malament."
+          },
+          "inlineImages": {
+            "label": "Imatges en línia",
+            "description": "Mostra imatges que els programes imprimen amb sixel o el format d'imatge d'iTerm, com les previsualitzacions de chafa o yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Terminal local"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Utilitza sessions de terminal en directe",
+          "description": "Permet que altres funcions, com el compartiment i l'enregistrament de sessions, accedeixin a les teves sessions de terminal en directe."
+        },
+        "history": {
+          "title": "Llegeix l'historial de comandaments",
+          "description": "Permet que altres funcions, com l'assistent d'IA, llegeixin el teu historial de comandaments."
+        },
+        "monitor": {
+          "title": "Vigilar les sessions de tothom",
+          "description": "Permet a altres funcions, com ara l'Enregistrament de sessions, llistar, vigilar i finalitzar les sessions de terminal en directe de tots els usuaris."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminal",
+        "addHost": "Afegeix un amfitrió",
+        "applyGlobalThemeTooltip": "Aplica aquest tema",
+        "backgroundImageDesc": "URL opcional per a una imatge de fons del terminal",
+        "backgroundImageLabel": "URL de la imatge de fons",
+        "backgroundImageOpacityLabel": "Opacitat de la imatge de fons",
+        "backspaceMode": "Mode de retrocés",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Mode de retrocés",
+        "backspaceModeNormal": "Normal (DEL)",
+        "behaviorAndAdvanced": "Comportament i avançat",
+        "bellStyle": "Estil de campana",
+        "bellStyleBoth": "Tots dos",
+        "bellStyleLabel": "Estil de campana",
+        "bellStyleNone": "Cap",
+        "bellStyleSound": "So",
+        "bellStyleVisual": "Visual",
+        "colorTheme": "Tema de colors",
+        "cursorBlink": "Parpelleig del cursor",
+        "cursorBlinking": "Parpelleig del cursor",
+        "cursorBlinkingDesc": "Activa l'animació de parpelleig per al cursor del terminal",
+        "cursorStyle": "Estil del cursor",
+        "cursorStyleBar": "Barra",
+        "cursorStyleBlock": "Bloc",
+        "cursorStyleLabel": "Estil del cursor",
+        "cursorStyleUnderline": "Subratllat",
+        "customThemeAnsiColors": "Colors ANSI",
+        "customThemeBackground": "Fons",
+        "customThemeBlack": "Negre",
+        "customThemeBlue": "Blau",
+        "customThemeBrightBlack": "Negre brillant",
+        "customThemeBrightBlue": "Blau brillant",
+        "customThemeBrightCyan": "Cian brillant",
+        "customThemeBrightGreen": "Verd brillant",
+        "customThemeBrightMagenta": "Magenta brillant",
+        "customThemeBrightRed": "Vermell brillant",
+        "customThemeBrightWhite": "Blanc brillant",
+        "customThemeBrightYellow": "Groc brillant",
+        "customThemeColors": "Colors personalitzats",
+        "customThemeCursor": "Cursor",
+        "customThemeCursorAccent": "Accent del cursor",
+        "customThemeCyan": "Cian",
+        "customThemeForeground": "Primer pla",
+        "customThemeGreen": "Verd",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Vermell",
+        "customThemeResetTooltip": "Restablir els valors predeterminats",
+        "customThemeSelection": "Selecció",
+        "customThemeWhite": "Blanc",
+        "customThemeYellow": "Groc",
+        "deleteGlobalThemeTooltip": "Suprimeix aquest tema",
+        "docsLink": "Veure la documentació",
+        "enableAutoMosh": "Habilitar Auto-Mosh",
+        "enableAutoMoshDesc": "Preferir Mosh sobre SSH si està disponible",
+        "enableAutoTmux": "Habilitar Auto-Tmux",
+        "autoTmuxAskWhenOne": "Demana quan existeix una sessió",
+        "autoTmuxAskWhenOneDesc": "Mostra el selector de sessions fins i tot amb una sessió de tmux, perquè una nova pestanya pugui iniciar la seva pròpia sessió en lloc d'unir-s'hi",
+        "enableAutoTmuxDesc": "Mantén la teva shell i tot el que s'hi executa actiu durant les desconnexions i els reinicis del navegador executant-ho dins de tmux (tmux ha d'estar instal·lat a l'amfitrió)",
+        "fastScrollModifier": "Modificador del desplaçament ràpid",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Modificador del desplaçament ràpid",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Sensibilitat del desplaçament ràpid",
+        "fastScrollSensitivityLabel": "Sensibilitat del desplaçament ràpid",
+        "fontFamily": "Família de tipus de lletra",
+        "fontFamilyCustomHint": "Tria un tipus de lletra inclòs o selecciona Personalitzat i escriu el nom exacte d'un tipus de lletra ja instal·lat al teu sistema (per exemple, MesloLGS NF, Noto Sans Mono). Termix no pot instal·lar tipus de lletra per tu; primer instal·la'l al teu sistema operatiu.",
+        "fontFamilyCustomOption": "Personalitzat...",
+        "fontFamilyCustomPlaceholder": "Nom exacte del tipus de lletra, p. ex. MesloLGS NF",
+        "fontFamilyLabel": "Família de tipus de lletra",
+        "fontSize": "Mida del tipus de lletra",
+        "fontSizeLabel": "Mida del tipus de lletra",
+        "hostNotFound": "Amfitrió no trobat",
+        "letterSpacing": "Espaiat de lletres",
+        "letterSpacingPx": "Espaiat de lletres (px)",
+        "paddingPx": "Espaiat (px)",
+        "lineHeight": "Alçada de línia",
+        "lineHeightLabel": "Alçada de línia",
+        "linkClickBehaviorConfirm": "Mostra un emergent per obrir o copiar",
+        "linkClickBehaviorDesc": "Controla què passa quan fas clic en un enllaç al terminal. Ctrl+clic (Cmd+clic a Mac) sempre l'obre immediatament. Utilitza 'Per defecte' per seguir la configuració a nivell d'aplicació.",
+        "linkClickBehaviorDirect": "Obrir directament",
+        "linkClickBehaviorModifier": "Obre amb Ctrl+clic (Cmd+clic a Mac)",
+        "linkClickBehaviorLabel": "Comportament en fer clic en un enllaç",
+        "loadingHost": "Carregant amfitrió...",
+        "localEchoAuto": "Automàtic",
+        "localEchoDesc": "Prediu les tecles imprimibles segures localment en connexions lentes. Les sol·licituds de contrasenya i les entrades de control mai es mostren.",
+        "localEchoLabel": "Eco local",
+        "localEchoOff": "Desactivat",
+        "localEchoOn": "Sempre activat",
+        "macOptionIsMetaLabel": "La tecla Option envia Meta",
+        "macOptionIsMetaShortDesc": "Desactiva-ho per escriure caràcters especials (com @ o |) amb la tecla Option/Alt a macOS en lloc d'enviar Meta",
+        "moshCommand": "Comandament MOSH",
+        "moshCommandLabel": "Comandament MOSH",
+        "noSavedThemes": "Encara no hi ha temes desats",
+        "none": "Cap",
+        "passwordPromptAutoFillDesc": "Ofereix omplir automàticament la contrasenya desada quan el terminal la demani. Desactiva-ho per no omplir mai automàticament cap contrasenya en aquest amfitrió.",
+        "passwordPromptAutoFillLabel": "Ompliment automàtic de contrasenya",
+        "autoReconnectLabel": "Reconnexió automàtica",
+        "autoReconnectDesc": "Torna a connectar-se automàticament quan es perd la connexió SSH, com després d'una interrupció de xarxa o suspensió. Conserva l'historial de desplaçament.",
+        "rightClickSelectsWord": "El clic dret selecciona la paraula",
+        "rightClickSelectsWordLabel": "El clic dret selecciona la paraula",
+        "rightClickSelectsWordShortDesc": "Selecciona la paraula sota el cursor en fer clic dret",
+        "wheelZoomLabel": "Zoom amb Ctrl/Cmd + desplaçament",
+        "wheelZoomShortDesc": "Canvia la mida de la lletra desplaçant-te mentre mantens premuda la tecla Ctrl o Cmd",
+        "saveAsGlobalTheme": "Desa com a tema global",
+        "saveGlobalThemeError": "No s'ha pogut desar el tema",
+        "saveGlobalThemeNamePrompt": "Introdueix un nom per a aquest tema",
+        "saveGlobalThemeSuccess": "Tema desat",
+        "savedThemesLabel": "Temes desats",
+        "scrollbackBufferLabel": "Memòria intermèdia de desplaçament",
+        "scrollbackMaxLines": "Nombre màxim de línies conservades a l'historial",
+        "sudoPasswordAutoFill": "Ompliment automàtic de la contrasenya de sudo",
+        "sudoPasswordAutoFillDesc": "Emmagatzema una contrasenya de sudo perquè les mètriques de l'amfitrió, les sol·licituds del terminal i altres puguin executar comandaments amb privilegis automàticament.",
+        "sudoPasswordAutoFillLabel": "Ompliment automàtic de la contrasenya de sudo",
+        "suPasswordAutoFillLabel": "Ompliment automàtic de la contrasenya de su",
+        "suPasswordAutoFillDesc": "En un indici de su, ofereix la contrasenya desada en un altre amfitrió amb la mateixa adreça i l'usuari al qual canvia su",
+        "syntaxCategoryIpAddresses": "Adreces IP",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Nivells de registre",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Nombres amb etiqueta",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Rutes de fitxers",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Segells temporals",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URLs",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Colorit la sortida del terminal (errors, rutes, IPs, segells temporals)",
+        "syntaxHighlightingLabel": "Resaltat de sintaxi",
+        "terminalAppearance": "Aparença del terminal",
+        "theme": "Tema",
+        "themePreview": "Vista prèvia del tema",
+        "useSSHTitleDesc": "Actualitza el títol de la pestanya des del títol de la finestra de la shell en lloc del nom de l'amfitrió",
+        "useSSHTitleLabel": "Utilitza el títol de la finestra SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "Èxit"
+        },
+        "guac": {
+          "permissionLevel": "Nivell de permís"
+        },
+        "deleteGlobalThemeConfirm": "Vols suprimir el tema {{name}}?",
+        "keepOpenOnExitLabel": "Mantenir la pestanya oberta en sortir",
+        "keepOpenOnExitDesc": "Quan la shell surti o la connexió es tanqui, mantén la pestanya i la seva sortida. Prem Retorn per tornar a connectar."
+      },
+      "nav": {
+        "history": "Historial",
+        "localTerminal": "Terminal local",
+        "terminal": "Terminal",
+        "macros": "Macros"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Obrir un nou terminal local",
+        "copy": "Copia la selecció",
+        "paste": "Enganxa",
+        "clearConsole": "Neteja la consola",
+        "sendControlCode": "Envia el senyal Ctrl+lletra",
+        "sendText": "Envia text",
+        "controlCodeLabel": "Lletra",
+        "textLabel": "Text a enviar",
+        "appendEnterLabel": "Prem Enter després d'enviar",
+        "clipboardPermissionNote": "Pot demanar permís per al porta-retalls en el primer ús en alguns navegadors.",
+        "textRequired": "Introdueix el text a enviar",
+        "controlCodeRequired": "Introdueix una sola lletra per al codi de control",
+        "builtIn": {
+          "copyCtrlC": "Copia la selecció (Ctrl+C, només quan hi ha text seleccionat)",
+          "copyCtrlShiftC": "Copia la selecció (Ctrl+Maj+C)",
+          "copyCmdC": "Copia la selecció (Cmd+C)",
+          "pasteCtrlShiftV": "Enganxa des del porta-retalls (Ctrl+Maj+V)",
+          "ctrlW": "Envia Ctrl+W al shell (bloquejat per evitar tancar la pestanya del navegador)",
+          "ctrlT": "Envia Ctrl+T al shell (bloquejat per evitar obrir una pestanya del navegador)",
+          "ctrlN": "Envia Ctrl+N al shell (bloquejat per evitar obrir una finestra del navegador)",
+          "ctrlQ": "Envia Ctrl+Q al shell (bloquejat per evitar sortir del navegador)"
+        },
+        "toggleBroadcast": "Activa o desactiva la difusió"
+      },
+      "macros": {
+        "title": "Macros",
+        "description": "Executa una sèrie desada d'ordres en una terminal i reacciona al que el servidor respon.",
+        "target": "Objectiu",
+        "noTerminal": "No hi ha cap terminal oberta",
+        "empty": "Encara no hi ha cap macro",
+        "emptyHint": "Crea una macro per automatitzar un flux de terminal, com ara iniciar sessió, reiniciar un servei o respondre a sol·licituds.",
+        "create": "Nova macro",
+        "noMatches": "Cap macro coincideix.",
+        "stepCount_one": "{{count}} pas",
+        "stepCount_many": "{{count}} passos",
+        "stepCount_other": "{{count}} passos",
+        "back": "Torna a les macros",
+        "name": "Nom",
+        "namePlaceholder": "Reinicia el servidor web",
+        "nameRequired": "Dona un nom a la macro abans de desar-la",
+        "descriptionLabel": "Descripció",
+        "descriptionPlaceholder": "Què fa aquesta macro (opcional)",
+        "save": "Desa",
+        "saved": "Macro desada",
+        "saveFailed": "No s'ha pogut desar la macro",
+        "delete": "Suprimeix",
+        "deleteTitle": "Vols suprimir aquesta macro?",
+        "deleteBody": "\"{{name}}\" s'esborrarà permanentment. Aquesta acció no es pot desfer.",
+        "deleted": "Macro suprimida",
+        "cancel": "Cancel·la",
+        "run": "Executa",
+        "stop": "Atura",
+        "running": "S'està executant...",
+        "completed": "Macro finalitzada",
+        "failed": "La macro ha fallat",
+        "timedOut": "S'ha esgotat el temps d'espera per a {{pattern}}",
+        "needTerminal": "Obre i connecta una terminal primer",
+        "noSteps": "Aquesta macro encara no té cap pas. Afegeix-ne un a continuació.",
+        "addStep": "Afegir pas",
+        "removeStep": "Eliminar pas",
+        "confirmRunTitle": "Executar aquesta macro?",
+        "confirmRunBody": "«{{name}}» enviarà ordres a {{host}}.",
+        "confirmRunAction": "Executar macro",
+        "stepTypes": {
+          "send": {
+            "label": "Enviar ordre",
+            "help": "Escriu text al terminal, com si l'haguessis escrit tu mateix."
+          },
+          "wait": {
+            "label": "Esperar la sortida",
+            "help": "Espera fins que el servidor mostri el text que indiquis, com ara una sol·licitud de contrasenya."
+          },
+          "delay": {
+            "label": "Pausa",
+            "help": "Espera un temps fix abans del pas següent."
+          },
+          "if": {
+            "label": "Si la sortida conté",
+            "help": "Comprova tot el que el servidor ha mostrat fins ara i executa una de les dues branques."
+          },
+          "repeat": {
+            "label": "Repetir",
+            "help": "Executa els passos que conté un nombre determinat de vegades."
+          }
+        },
+        "send": {
+          "text": "Ordre o text",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Prem Retorn després d'enviar"
+        },
+        "wait": {
+          "pattern": "Espera fins que la sortida contingui",
+          "patternPlaceholder": "contrasenya:",
+          "timeout": "Renunciar després de",
+          "onTimeout": "Si mai apareix",
+          "stop": "Aturar la macro",
+          "continue": "Continuar de totes maneres"
+        },
+        "delay": {
+          "duration": "Esperar durant"
+        },
+        "ifStep": {
+          "pattern": "Si la sortida conté",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Aleshores fer això",
+          "else": "En cas contrari, fer això"
+        },
+        "repeat": {
+          "count": "Nombre de vegades",
+          "times": "vegades"
+        },
+        "match": {
+          "useRegex": "Coincidir amb una expressió regular",
+          "invalidRegex": "No és una expressió regular vàlida; es buscarà com a text pla"
+        },
+        "seconds": "segons",
+        "search": "Cercar macros",
+        "settingsTitle": "Configuració de macros"
+      },
+      "errors": {
+        "remoteServerRequired": "Cal un servidor remot. Connecta un servidor remot a Configuració per utilitzar aquest tipus de connexió."
+      },
+      "plugin": {
+        "name": "Terminal SSH",
+        "description": "Sessions de terminal SSH amb pestanyes, pantalla dividida, historial, macros i un terminal local a l'aplicació d'escriptori."
+      },
+      "zmodem": {
+        "waiting": "L'amfitrió està esperant fitxers (rz).",
+        "choose": "Tria fitxers",
+        "sending": "Pujant {{name}}",
+        "receiving": "Baixant {{name}}",
+        "cancel": "Cancel·la la transferència"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Difon l'entrada",
+          "stop": "Atura la difusió",
+          "stopShort": "Atura",
+          "on": "Difusió activada",
+          "paused": "Difusió en pausa",
+          "pausedForPassword": "En pausa a la sol·licitud de contrasenya",
+          "pause": "Pausa",
+          "resume": "Reprèn",
+          "members_one": "{{count}} terminal",
+          "members_many": "{{count}} terminals",
+          "members_other": "{{count}} terminals",
+          "allOpen": "Tots oberts",
+          "thisSplit": "Aquesta divisió",
+          "sameFolder": "Mateixa carpeta",
+          "offline": "Desconnectat",
+          "offlineCount_one": "{{count}} desconnectat",
+          "offlineCount_many": "{{count}} desconnectats",
+          "offlineCount_other": "{{count}} desconnectats",
+          "openMore": "Obre un altre terminal per difondre-hi",
+          "compose": "Compon",
+          "composeHint": "Escriu un comandament. Ctrl+Enter l'envia al grup",
+          "send": "Envia",
+          "pressEnter": "Prem Enter",
+          "skipped_one": "S'ha omès {{count}} terminal que està desconnectat o demanant una contrasenya",
+          "skipped_many": "S'han omès {{count}} terminals que estan desconnectats o demanant una contrasenya",
+          "skipped_other": "S'han omès {{count}} terminals que estan desconnectats o demanant una contrasenya"
+        },
+        "fill": {
+          "label": "Omplir la contrasenya",
+          "done_one": "S'ha omplert la contrasenya a {{count}} terminal",
+          "done_many": "S'ha omplert la contrasenya a {{count}} terminals",
+          "done_other": "S'ha omplert la contrasenya a {{count}} terminals",
+          "noPassword_one": "No hi ha cap contrasenya desada per a {{count}} terminal",
+          "noPassword_many": "No hi ha cap contrasenya desada per a {{count}} terminals",
+          "noPassword_other": "No hi ha cap contrasenya desada per a {{count}} terminals",
+          "notAsking_one": "{{count}} terminal no demana una contrasenya",
+          "notAsking_many": "{{count}} terminals no demanen una contrasenya",
+          "notAsking_other": "{{count}} terminals no demanen una contrasenya"
+        },
+        "find": {
+          "all": "Cerca en tots els terminals",
+          "badRegex": "Aquesta expressió regular no és vàlida",
+          "capped": "Es mostren els primers {{count}} resultats"
+        },
+        "watch": {
+          "title": "Vigila la sortida",
+          "note": "Les regles s'executen mentre Termix està obert. Les alertes indiquen el nom de la regla i l'amfitrió, mai la sortida.",
+          "name": "Nom de la regla",
+          "when": "Alerta quan",
+          "kindMatch": "La sortida coincideix",
+          "kindQuiet": "La sortida es queda en silenci",
+          "kindActivity": "Nova sortida en segon pla",
+          "pattern": "Text a buscar",
+          "seconds": "Segons de silenci",
+          "add": "Afegeix una regla",
+          "delete": "Suprimeix la regla",
+          "describeMatch": "Coincideix amb {{pattern}}",
+          "describeQuiet_one": "Silenci durant {{count}} segon",
+          "describeQuiet_many": "Silenci durant {{count}} segons",
+          "describeQuiet_other": "Silenci durant {{count}} segons",
+          "describeActivity": "Nova sortida en segon pla",
+          "nameRequired": "Dona un nom a la regla",
+          "patternRequired": "Introdueix el text a buscar",
+          "badRegex": "Aquesta expressió regular no és vàlida",
+          "secondsRequired": "Introdueix 1 segon o més",
+          "fired": "{{rule}} a {{host}}",
+          "saveFailed": "No s'han pogut desar les regles de vigilància",
+          "active_one": "{{count}} regla de vigilància activada",
+          "active_many": "{{count}} regles de vigilància activades",
+          "active_other": "{{count}} regles de vigilància activades"
+        },
+        "output": {
+          "save": "Desa la sortida",
+          "copy": "Copia la sortida",
+          "saveSelection": "Desa la selecció",
+          "empty": "No hi ha res per desar",
+          "copied": "Sortida copiada",
+          "copyFailed": "No s'ha pogut copiar la sortida"
+        },
+        "fix": {
+          "resetDisplay": "Restableix la visualització",
+          "clearScrollback": "Esborra l'historial de desplaçament",
+          "resetShell": "Restableix la shell",
+          "resetShellTitle": "Vols restablir la shell?",
+          "resetShellDescription": "Això escriu `stty sane` i `reset` a l'indicador. Qualsevol text a la línia s'executarà amb ells."
+        },
+        "keys": {
+          "title": "Envia una tecla",
+          "custom": "Ctrl + lletra",
+          "customTitle": "Envia Ctrl + lletra",
+          "customDescription": "Escriu la lletra que vols enviar amb Ctrl"
+        },
+        "menu": {
+          "copy": "Copia",
+          "paste": "Enganxa",
+          "selectAll": "Selecciona-ho tot",
+          "find": "Cerca",
+          "clear": "Esborra"
+        },
+        "openTerminalFirst": "Obre un terminal SSH per utilitzar-ne les eines"
+      },
+      "operations": {
+        "check": {
+          "title": "Comprovar l'inici de sessió SSH"
+        },
+        "history": {
+          "title": "Ordres recents"
+        },
+        "open": {
+          "title": "Obre una sessió de terminal",
+          "description": "Obre un terminal real a l'amfitrió que es manté obert entre crides, per a programes que fan preguntes o que continuen executant-se. Retorna un sessionId. L'usuari pot obrir la mateixa sessió en una pestanya per observar-la o prendre'n el control. Per a una sola ordre, Executa una ordre és més senzill."
+        },
+        "send": {
+          "title": "Escriu en una sessió de terminal",
+          "description": "Escriu text en una sessió oberta amb Obre una sessió de terminal i retorna el que l'amfitrió ha imprès després. El resourceKey és el sessionId.",
+          "text": "Text",
+          "enter": "Prem Retorn després",
+          "wait": "Espera la sortida (segons)"
+        },
+        "screen": {
+          "title": "Llegeix una sessió de terminal",
+          "description": "Retorna l'última sortida d'una sessió oberta amb Obre una sessió de terminal, com a text pla. El resourceKey és el sessionId."
+        },
+        "close": {
+          "title": "Tanca una sessió de terminal",
+          "description": "Finalitza una sessió oberta amb Obre una sessió de terminal. El resourceKey és el sessionId."
+        },
+        "run": {
+          "title": "Executa una ordre",
+          "description": "Executa una ordre de shell a l'amfitrió a través d'SSH i retorna la seva sortida i codi de sortida. No hi ha terminal, per la qual cosa els programes que fan preguntes no reben resposta.",
+          "command": "Ordre",
+          "timeout": "Atura després de (segons)"
+        },
+        "login": {
+          "title": "Inici de sessió SSH"
+        },
+        "sessions": {
+          "title": "Sessions de terminal obertes"
+        },
+        "session": {
+          "title": "Sessions de terminal",
+          "state": "Estat",
+          "started": "Iniciat"
+        }
+      },
+      "card": {
+        "title": "Terminals oberts",
+        "loading": "S'està carregant...",
+        "empty": "No hi ha sessions de terminal obertes",
+        "agent": "IA",
+        "connected": "Connectat",
+        "detached": "Desconnectat",
+        "tmux": "tmux {{name}}",
+        "refresh": "Actualitzar"
+      }
     }
   }
 }

@@ -96,18 +96,18 @@ const { remoteJson } = await import("../../../sync/client/http.js");
 const { sendCoreAlert } = await import("../../../notify/core-notify.js");
 
 const bundled = {
-  id: "ssh-terminal",
+  id: "sample-bundle",
   source: "bundled",
   state: "active",
-  manifest: { id: "ssh-terminal", version: "1.0.0", capabilities: [] },
+  manifest: { id: "sample-bundle", version: "1.0.0", capabilities: [] },
 };
 
 function serverHas(version: string) {
   vi.mocked(remoteJson).mockResolvedValue({
     plugins: [
       {
-        id: "ssh-terminal",
-        name: "SSH Terminal",
+        id: "sample-bundle",
+        name: "Sample Bundle",
         version,
         source: "bundled",
         artifact: true,
@@ -123,8 +123,8 @@ function serverHas(version: string) {
 
 beforeEach(() => {
   state.dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-mirror-"));
-  state.loaded = new Map([["ssh-terminal", { ...bundled }]]);
-  state.enabled = new Set(["ssh-terminal"]);
+  state.loaded = new Map([["sample-bundle", { ...bundled }]]);
+  state.enabled = new Set(["sample-bundle"]);
   state.install.mockReset();
   state.fetch.mockReset();
   state.loadBundled.mockReset();
@@ -188,7 +188,7 @@ describe("mirrorPlugins", () => {
   it("loads the exact official release for an unpacked server bundle", async () => {
     state.loaded.clear();
     state.enabled.clear();
-    state.deviceOff.add("ssh-terminal");
+    state.deviceOff.add("sample-bundle");
     const plugin = {
       ...bundled,
       source: "user",
@@ -224,8 +224,8 @@ describe("mirrorPlugins", () => {
 
     await mirrorPlugins({} as never);
 
-    expect(state.loaded.has("ssh-terminal")).toBe(true);
-    expect(state.enabled.has("ssh-terminal")).toBe(true);
+    expect(state.loaded.has("sample-bundle")).toBe(true);
+    expect(state.enabled.has("sample-bundle")).toBe(true);
     expect(state.install).not.toHaveBeenCalled();
   });
 
@@ -240,17 +240,17 @@ describe("mirrorPlugins", () => {
 
     await mirrorPlugins({} as never);
 
-    expect(state.loadBundled).toHaveBeenCalledWith("ssh-terminal");
-    expect(state.loaded.has("ssh-terminal")).toBe(true);
-    expect(state.enabled.has("ssh-terminal")).toBe(true);
-    expect(fs.existsSync(path.join(state.dir, "ssh-terminal.tmxplug"))).toBe(
+    expect(state.loadBundled).toHaveBeenCalledWith("sample-bundle");
+    expect(state.loaded.has("sample-bundle")).toBe(true);
+    expect(state.enabled.has("sample-bundle")).toBe(true);
+    expect(fs.existsSync(path.join(state.dir, "sample-bundle.tmxplug"))).toBe(
       false,
     );
   });
 
   it("restores an earlier update file when a newer one fails", async () => {
     serverHas("1.2.0");
-    const file = path.join(state.dir, "ssh-terminal.tmxplug");
+    const file = path.join(state.dir, "sample-bundle.tmxplug");
     fs.writeFileSync(file, "old");
     state.fetch.mockResolvedValue({
       ok: true,
@@ -261,7 +261,7 @@ describe("mirrorPlugins", () => {
       .mockRejectedValueOnce(new Error("bad archive"))
       .mockImplementationOnce(async () => {
         const plugin = { ...bundled };
-        state.loaded.set("ssh-terminal", plugin);
+        state.loaded.set("sample-bundle", plugin);
         return plugin;
       });
 
@@ -269,16 +269,16 @@ describe("mirrorPlugins", () => {
 
     expect(fs.readFileSync(file, "utf8")).toBe("old");
     expect(state.install).toHaveBeenCalledTimes(2);
-    expect(state.loaded.has("ssh-terminal")).toBe(true);
-    expect(state.enabled.has("ssh-terminal")).toBe(true);
+    expect(state.loaded.has("sample-bundle")).toBe(true);
+    expect(state.enabled.has("sample-bundle")).toBe(true);
   });
 
   it("replaces an older shipped copy with a newer one the server installed itself", async () => {
     vi.mocked(remoteJson).mockResolvedValue({
       plugins: [
         {
-          id: "ssh-terminal",
-          name: "SSH Terminal",
+          id: "sample-bundle",
+          name: "Sample Bundle",
           version: "1.1.0",
           source: "user",
           artifact: true,
@@ -297,12 +297,12 @@ describe("mirrorPlugins", () => {
     });
     state.install.mockImplementation(async () => {
       const plugin = {
-        id: "ssh-terminal",
+        id: "sample-bundle",
         source: "user",
         state: "active",
-        manifest: { id: "ssh-terminal", version: "1.1.0", capabilities: [] },
+        manifest: { id: "sample-bundle", version: "1.1.0", capabilities: [] },
       };
-      state.loaded.set("ssh-terminal", plugin);
+      state.loaded.set("sample-bundle", plugin);
       return plugin;
     });
 
@@ -619,15 +619,15 @@ it("waits for an in-flight local plugin change before applying a remote update",
 
 it("keeps a plugin turned off on this desktop off while the server runs it", async () => {
   serverHas("1.0.0");
-  state.deviceOff.add("ssh-terminal");
+  state.deviceOff.add("sample-bundle");
 
   await mirrorPlugins({} as never);
-  expect(state.enabled.has("ssh-terminal")).toBe(false);
+  expect(state.enabled.has("sample-bundle")).toBe(false);
 
   await mirrorPlugins({} as never);
-  expect(state.enabled.has("ssh-terminal")).toBe(false);
+  expect(state.enabled.has("sample-bundle")).toBe(false);
 
   state.deviceOff.clear();
   await mirrorPlugins({} as never);
-  expect(state.enabled.has("ssh-terminal")).toBe(true);
+  expect(state.enabled.has("sample-bundle")).toBe(true);
 });

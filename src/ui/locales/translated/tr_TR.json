@@ -2056,6 +2056,944 @@
           "title": "Çevrimiçi"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Ekle",
+        "arrowDown": "Aşağı Ok",
+        "arrowLeft": "Sol Ok",
+        "arrowRight": "Sağ Ok",
+        "arrowUp": "Yukarı Ok",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Tamam",
+        "editQuickKeys": "Hızlı tuşları düzenle",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Yapıştır",
+        "quickKeyPlaceholder": "örn. sudo ",
+        "quickKeysDesc": "Kaldırmak için × işaretine dokunun. En fazla 8 karakter desteklenir.",
+        "quickKeysTitle": "Hızlı Tuşlar",
+        "removeQuickKey": "Kaldır",
+        "resetDefaults": "Varsayılana sıfırla",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Hamile port 22'yi herkese açık internete açmadan, yerel WebSocket taşıma katmanı kullanarak Cloudflare Tunnel arkasındaki sunuculara bağlanın.",
+        "enableCloudflareTunnel": "Cloudflare Tunnel'ı Etkinleştir",
+        "enableCloudflareTunnelDesc": "Doğrudan TCP soketleri yerine, sunucunun ana adresini kullanarak SSH trafiğini Cloudflare Zero Trust (WSS) üzerinden yönlendirin.",
+        "cloudflareTunnelHostname": "Tunnel Ana Bilgisayar Adı",
+        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel'da SSH kaynak hizmetinize yönlendirilen genel alan adı (sunucunun ana adresini kullanmak için boş bırakın).",
+        "cloudflareTunnelPort": "Tunnel Bağlantı Noktası",
+        "cloudflareTunnelPortDesc": "Cloudflare'daki uç HTTPS/WSS bağlantı noktası (varsayılan 443'tür).",
+        "cloudflareTunnelClientId": "Hizmet Belirteci İstemci Kimliği",
+        "cloudflareTunnelClientIdDesc": "İsteğe bağlı CF-Access-Client-Id başlığı. Sadece Cloudflare Access Zero Trust ilkesi Hizmet Belirteçlerini zorunlu kılıyorsa gereklidir.",
+        "cloudflareTunnelClientSecret": "Hizmet Kimlik Doğrulama İstemci Sırrı",
+        "cloudflareTunnelClientSecretDesc": "Cloudflare Access kimlik doğrulaması için isteğe bağlı CF-Access-Client-Secret başlığı.",
+        "clipboardHttpWarning": "Pano okunamadı. Bazı tarayıcılar HTTPS dışındaki bağlantılarda pano erişimini kısıtlar - bunun yerine Ctrl+V deneyin veya Termix'i HTTPS üzerinden çalıştırın.",
+        "connecting": "Bağlanılıyor...",
+        "connectionLost": "Bağlantı kesildi",
+        "requestAccess": "Erişim iste",
+        "verifyAccess": "Doğrula",
+        "recording": "Kaydediliyor",
+        "editHost": "Ana makineyi düzenle",
+        "connectionRejected": "Bağlantı sunucu tarafından reddedildi. Lütfen kimlik doğrulama ve ağ yapılandırmanızı kontrol edin.",
+        "connectionTimeout": "Bağlantı zaman aşımı",
+        "hostKeyRejected": "SSH ana bilgisayar anahtarı doğrulaması reddedildi. Bağlantı iptal edildi.",
+        "linkDialogCopy": "Kopyala",
+        "linkDialogOpen": "Aç",
+        "linkDialogTitle": "Bağlantıyı Aç",
+        "maxReconnectAttemptsReached": "Maksimum yeniden bağlantı denemesine ulaşıldı",
+        "noHostSelected": "Ana bilgisayar seçilmedi",
+        "passwordPromptFillTitle": "Kaydedilen parola bu isteme doldurulsun mu?",
+        "suPasswordFillTitle": "{{user}} için kaydedilen şifre doldurulsun mu?",
+        "reconnect": "Yeniden Bağlan",
+        "reconnected": "Başarıyla yeniden bağlanıldı",
+        "reconnecting": "Yeniden bağlanılıyor... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Bağlantı kesildi, yeniden bağlanılıyor...",
+        "searchCaseSensitive": "Büyük/Küçük Harf Duyarlı",
+        "searchClose": "Kapat (Escape)",
+        "searchNext": "Sonraki Eşleşme (Enter)",
+        "searchNoResults": "Sonuç bulunamadı",
+        "searchPlaceholder": "Bul",
+        "searchPrevious": "Önceki Eşleşme (Shift+Enter)",
+        "searchRegex": "Düzenli İfade Kullan",
+        "searchResultCount": "{{count}} içinde {{index}}",
+        "searchWholeWord": "Tam Kelime Eşleştir",
+        "sessionTakenOver": "Bu oturum başka bir pencerede veya sekmede açıldı.",
+        "tmuxAttached": "Bağlı istemciler",
+        "tmuxAttachedCount_one": "{{count}} bağlı",
+        "tmuxAttachedCount_other": "{{count}} bağlı",
+        "tmuxCopyHint": "Seçimi ayarlayın ve panoya kopyalamak için Enter'a basın",
+        "tmuxCreateNew": "Yeni oturum başlat",
+        "tmuxDetached": "tmux oturumundan ayrıldı",
+        "tmuxLastActivity": "Son aktivite",
+        "tmuxSessionAttached": "tmux oturumu bağlandı: {{name}}",
+        "tmuxSessionCreated": "tmux oturumu oluşturuldu: {{name}}",
+        "tmuxSessionPickerDesc": "Bu ana bilgisayarda mevcut tmux oturumları bulundu. Yeniden bağlanmak için birini seçin veya yeni bir oturum oluşturun.",
+        "tmuxSessionPickerTitle": "tmux Oturumları",
+        "tmuxTimeDays": "{{count}} gün önce",
+        "tmuxTimeHours": "{{count}} saat önce",
+        "tmuxTimeJustNow": "az önce",
+        "tmuxTimeMinutes": "{{count}} dk önce",
+        "tmuxUnavailable": "Uzak sunucuda tmux yüklü değil, standart kabuğa geri dönülüyor",
+        "tmuxWindowCount_one": "{{count}} pencere",
+        "tmuxWindowCount_other": "{{count}} pencere",
+        "tmuxWindows": "Pencereler",
+        "unknownError": "Bilinmeyen bir hata oluştu",
+        "websocketAbnormalClose": "Bağlantı beklenmedik şekilde kapatıldı. Bu durum, ters proxy veya SSL yapılandırma sorunlarından kaynaklanıyor olabilir. Lütfen sunucu günlüklerini kontrol edin.",
+        "websocketError": "WebSocket bağlantı hatası",
+        "clipboardReadFailed": "Panodan okuma başarısız oldu. Lütfen pano izinlerinin verildiğinden emin olun.",
+        "clipboardWriteFailed": "Panoya kopyalama başarısız oldu. Lütfen sayfanın HTTPS veya localhost üzerinden sunulduğundan emin olun.",
+        "connected": "Bağlı",
+        "totpCodeLabel": "Doğrulama Kodu",
+        "duplicateTab": "Sekmeyi çoğalt",
+        "imageChooseFile": "Bir görüntü dosyası seçin",
+        "imageUploaded": "Görüntü yüklendi: {{path}}",
+        "imageClipboardUnavailable": "Bu tarayıcı panodan görüntüleri okuyamaz",
+        "imageClipboardEmpty": "Panoda görüntü bulunamadı",
+        "fileDropHint": "Yüklemek için bir dosya bırakın",
+        "fileDropFolder": "Klasörler yüklenemez. Bunun yerine içindeki dosyaları bırakın",
+        "fileTooLarge": "{{name}} 50 MB'tan büyük. Daha büyük dosyaları rz veya bir dosya yöneticisi ile yükleyin",
+        "localShell": "Yerel terminal kabuğu",
+        "localBackendUnreachable": "Yerel arka uç erişilemiyor",
+        "processExited": "İşlem sonlandırıldı ({{code}})",
+        "sharedAuthLoadFailed": "Paylaşılan SSH oturumu yüklenemedi",
+        "sessionExpiredLogin": "Termix oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
+        "imageUploadFailed": "Görsel yüklenemedi",
+        "imageUploadedNotPasted": "Görsel yüklendi, ancak yapıştırılacak açık bir terminal yok: {{path}}",
+        "fileUploaded": "Dosya yüklendi: {{path}}",
+        "fileUploadFailed": "Dosya yükleme başarısız oldu",
+        "fileUploadedNotPasted": "Dosya yüklendi, ancak yapıştırılacak şekilde açık bir terminal yoktu: {{path}}",
+        "clipboardImageReadFailed": "Pano okunamadı",
+        "autocompleteHintComplete": "Tamamlamak için Tab veya Enter'a basın",
+        "autocompleteHintNavigate": "Gezinmek için ↑↓",
+        "autocompleteHintClose": "Kapatmak için Esc",
+        "cloudflareTunnelClientSecretPlaceholder": "İsteğe bağlı hizmet kimlik doğrulama sırrı",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Yeni hizmet kimlik doğrulama sırrı",
+        "secretSaved": "Kaydedildi",
+        "secretReplace": "Değiştir",
+        "secretClear": "Temizle",
+        "secretCancel": "İptal",
+        "hideSecret": "Sırrı gizle",
+        "showSecret": "Sırrı göster",
+        "sessionEndedKeepOpen": "Oturum sona erdi. Yeniden bağlanmak için Enter'a basın.",
+        "askUsername": {
+          "title": "Giriş yap",
+          "description": "{{host}} her seferinde bir kullanıcı adı ister. Giriş yapmak istediğiniz kullanıcı adını yazın.",
+          "connect": "Bağlan",
+          "cancelled": "Kullanıcı adı verilmedi"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "tmux'tan ayrıl",
+        "detachTmuxDescription": "tmux oturumundan ayrıl",
+        "image": "Görüntü",
+        "label": "Terminal araç çubuğu",
+        "more": "Daha fazla",
+        "paste": "Görüntü yapıştır",
+        "settingsTitle": "Araç çubuğu",
+        "upload": "Görüntü yükle",
+        "uploadingImage": "Yükleniyor...",
+        "tools": "Araçlar"
+      },
+      "history": {
+        "noTerminalSelected": "Hiçbir terminal seçili değil",
+        "noTerminalSelectedHint": "Komut geçmişini görüntülemek için bir SSH terminal sekmesi açın",
+        "searchPlaceholder": "Geçmişte ara...",
+        "clearAll": "Tümünü Temizle",
+        "noHistoryEntries": "Geçmiş girişi yok",
+        "trackingDisabled": "Geçmiş izleme devre dışı",
+        "trackingDisabledHint": "Bu sunucunun SSH Terminal sekmesinde Komut Geçmişini açın.",
+        "commandCount_one": "{{count}} komut",
+        "commandCount_other": "{{count}} komut",
+        "deleteConfirm": "Bu komut geçmişten silinsin mi?",
+        "clearAllConfirm": "Bu sunucu için tüm komut geçmişi silinsin mi?",
+        "clearFailed": "Geçmiş temizlenemedi",
+        "deleteFailed": "Komut silinemedi",
+        "settingsTitle": "Geçmiş ayarları"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Paneller"
+      },
+      "touchInput": {
+        "enabled": "Dokunmatik Girişi Etkinleştir",
+        "enabledDesc": "Terminallerde tek parmakla kaydırmaya izin ver",
+        "momentumEnabled": "Momentumu Etkinleştir",
+        "momentumEnabledDesc": "Kaydırmadan sonra kısa bir süre daha kaydırmaya devam et",
+        "advanced": "Gelişmiş",
+        "resetDefaults": "Varsayılana sıfırla",
+        "dragThreshold": "Sürükleme eşiği",
+        "maxWheelDelta": "Maksimum tekerlek deltası",
+        "momentumSampleWindow": "Momentum örnek penceresi",
+        "releaseGracePeriod": "Bırakma tolerans süresi",
+        "minimumVelocity": "Minimum hız",
+        "maximumVelocity": "Maksimum hız",
+        "maximumDuration": "Maksimum süre",
+        "maximumTravel": "Maksimum mesafe",
+        "decayTime": "Azalma süresi",
+        "pixelsPerTick": "Tik başına piksel",
+        "maximumFrameInterval": "Maksimum kare aralığı",
+        "maximumTicksPerFrame": "Kare başına maksimum tik sayısı"
+      },
+      "imageStorage": {
+        "instanceId": "Terminal oturum örnek kimliği",
+        "instanceIdDesc": "Görünürlüğü test etmek için kullanılan, bağlı terminal sekmelerinden birinin Örneği Kimliği.",
+        "selectedModeUnavailable": "Kullanılamıyor",
+        "test": "Test Et",
+        "testing": "Test ediliyor...",
+        "testFailed": "Görsel depolama test edilemedi",
+        "testConnected": "Terminal oturumu bağlı.",
+        "testNotConnected": "Bu örnek kimliğine sahip bağlı bir terminal oturumu yok.",
+        "testSelectedMode": "Bir yükleme şunu kullanırdı: {{mode}}",
+        "testLocalVisible": "Yerel dizin, bağlı sunucudan görülebilir durumda.",
+        "testLocalNotVisible": "Yerel dizin, bağlı sunucudan GÖRÜLEMEZ durumda."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Dokunmatik Giriş",
+            "images": "Görsel Depolama",
+            "sessions": "Oturumlar",
+            "x11": "X11 yönlendirmesi"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Terminal Oturumu Kalıcılığı",
+            "description": "Bağlantısı kesilen bir terminalin, kapatılmadan önce sunucuda ne kadar süreyle canlı tutulacağı. Min 1, max 1440 dakika. Bu süreden daha uzun süreli oturumlar için sunucuda Otomatik Tmux özelliğini etkinleştirin."
+          },
+          "commandHistoryEnabled": {
+            "label": "Komut Geçmişi",
+            "description": "Komut geçmişi kayıtlarına izin ver. Devre dışı bırakıldığında, sunucu başına ayarlardan bağımsız olarak geçmiş kaydedilmez."
+          },
+          "imageStorageMode": {
+            "label": "Depolama Modu",
+            "description": "Yapıştırılan ve yüklenen terminal görsellerinin yazıldığı yer. Otomatik, bağlantıya göre seçim yapar; Yerel ve Uzaktan (SFTP) sabittir.",
+            "auto": "Otomatik",
+            "local": "Yerel",
+            "remoteSftp": "Uzaktan (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Yerel dizin",
+            "description": "Yerel modun görselleri yazdığı Termix arka uçundaki mutlak yol. Kaydettikten sonra asla gösterilmez. Boş bırakılırsa TERMIX_IMAGE_DIR kullanılır."
+          },
+          "imageHostPath": {
+            "label": "Sunucu yolu",
+            "description": "Terminal aracılarının aldığı yerel dizinin sunucu tarafındaki görünümü."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Yüklenen bir görselin milisaniye cinsinden ne kadar süreyle saklanacağı. Boş bırakılırsa TERMIX_IMAGE_TTL_MS veya bir saat kullanılır."
+          },
+          "imageMaxCount": {
+            "label": "Maksimum görsel sayısı",
+            "description": "Aynı anda saklanan en fazla görsel sayısı. Boş bırakılırsa TERMIX_MAX_IMAGE_COUNT veya 100 kullanılır."
+          },
+          "imageMaxBytes": {
+            "label": "Maksimum depolama baytı",
+            "description": "Aynı anda saklanan görsellerin en fazla bayt sayısı. Boş bırakılırsa TERMIX_MAX_IMAGE_STORAGE_BYTES veya 5 GiB kullanılır."
+          },
+          "sessionPersistence": {
+            "label": "Bağlantı kesildikten sonra oturumları koru",
+            "description": "Bağlantısı kesilen bir terminali yukarıdaki süre boyunca sunucuda canlı tutun, böylece sekmesini yeniden açtığınızda kaldığı yerden devam edebilir."
+          },
+          "x11Display": {
+            "label": "X11 yönlendirmesi için X sunucusu",
+            "description": "X11 yönlendirmesi olan ana makinelerden gelen pencerelerin göründüğü yer, örneğin localhost:0. Termix sunucusundan erişilebilir olmalıdır, bu nedenle bu ayar çoğunlukla bu bilgisayarda VcXsrv, XQuartz veya Xwayland ile çalışan masaüstü uygulaması içindir. X11 yönlendirmesini kapatmak için boş bırakın.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Araç çubuğunu göster",
+            "description": "Bu sunucunun araçlarını ve canlı istatistiklerini içeren, terminalin kenarında bir çubuk."
+          },
+          "enableTerminalPanels": {
+            "label": "Panel çubuğunu göster",
+            "description": "Dosyalar, konteynerler ve metrikler panellerini açan, terminalin yanındaki bir çubuk."
+          },
+          "terminalPanelSide": {
+            "label": "Konum",
+            "description": "Bir panelin ilk açıldığı yer. Paneli yine de panel üzerinden taşıyabilirsiniz.",
+            "right": "Sağ",
+            "left": "Sol",
+            "bottom": "Alt"
+          },
+          "terminalPanelButtons": {
+            "label": "Paneller",
+            "description": "Panelleri açın veya kapatın ve sıralarını değiştirin.",
+            "reset": "Sıfırla",
+            "moveUp": "Yukarı taşı",
+            "moveDown": "Aşağı taşı"
+          },
+          "terminalToolbarPosition": {
+            "label": "Konum",
+            "description": "Araç çubuğunun terminalin hangi kenarında yer alacağı.",
+            "bottom": "Alt",
+            "top": "Üst"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Canlı istatistikler",
+            "description": "Araç çubuğunun sağ tarafında canlı sunucu istatistiklerini göster."
+          },
+          "enableCommandHistory": {
+            "label": "Komut Geçmişi",
+            "description": "Geçmiş ve otomatik tamamlama için bu terminalde çalıştırılan komutları kaydet"
+          },
+          "connectFrom": {
+            "label": "Bağlanacak yer (mobil uygulama)",
+            "description": "Mobil uygulamanın bu ana makine için SSH bağlantısını nerede açacağı: telefon, bu sunucu veya ana makineye erişebildiğinde telefon.",
+            "auto": "Otomatik",
+            "device": "Telefon",
+            "server": "Bu sunucu"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "SSH trafiğini WebSocket üzerinden Cloudflare Zero Trust'a yönlendir"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tunnel Ana Bilgisayar Adı",
+            "description": "Cloudflare Tunnel genel ana bilgisayar adı"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Tunnel Bağlantı Noktası",
+            "description": "Cloudflare edge HTTPS/WSS bağlantı noktası"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access Hizmet Token İstemci Kimliği"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access Hizmet Token İstemci Sırrı"
+          },
+          "enableTerminal": {
+            "label": "Terminali Etkinleştir",
+            "description": "Bu sunucu için bir SSH terminali sun."
+          },
+          "theme": {
+            "label": "Tema"
+          },
+          "cursorBlink": {
+            "label": "Yanıp sönen imleç"
+          },
+          "cursorStyle": {
+            "label": "İmleç stili"
+          },
+          "fontSize": {
+            "label": "Yazı tipi boyutu"
+          },
+          "fontFamily": {
+            "label": "Yazı tipi"
+          },
+          "scrollback": {
+            "label": "Kaydırma geçmişi"
+          },
+          "letterSpacing": {
+            "label": "Harf aralığı"
+          },
+          "padding": {
+            "label": "Dolgu"
+          },
+          "lineHeight": {
+            "label": "Satır yüksekliği"
+          },
+          "bellStyle": {
+            "label": "Zil"
+          },
+          "minimumContrastRatio": {
+            "label": "Minimum kontrast oranı"
+          },
+          "backgroundImage": {
+            "label": "Arka plan görseli"
+          },
+          "backgroundImageOpacity": {
+            "label": "Arka plan görseli opaklığı"
+          },
+          "customThemeColors": {
+            "label": "Özel tema renkleri"
+          },
+          "rightClickSelectsWord": {
+            "label": "Sağ tık kelimeyi seçer"
+          },
+          "wheelZoom": {
+            "label": "Ctrl veya Cmd ile kaydırarak yakınlaştır"
+          },
+          "macOptionIsMeta": {
+            "label": "Option tuşu Meta olarak işlev görür"
+          },
+          "fastScrollModifier": {
+            "label": "Hızlı kaydırma tuşu"
+          },
+          "fastScrollSensitivity": {
+            "label": "Hızlı kaydırma hızı"
+          },
+          "backspaceMode": {
+            "label": "Geri silme"
+          },
+          "autoMosh": {
+            "label": "Otomatik mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh komutu"
+          },
+          "autoTmux": {
+            "label": "Otomatik tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Bir tmux oturumu varsa sor"
+          },
+          "useSSHTitle": {
+            "label": "SSH başlığını kullan"
+          },
+          "syntaxHighlighting": {
+            "label": "Sözdizimi vurgulama"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Sözdizimi vurgulama kategorileri"
+          },
+          "linkClickBehavior": {
+            "label": "Bağlantı tıklama"
+          },
+          "localEcho": {
+            "label": "Yerel yankı"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Şifre istemlerini doldurmayı teklif et"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Sudo istemlerini doldur"
+          },
+          "suPasswordAutoFill": {
+            "label": "su istemlerini doldur"
+          },
+          "autoReconnect": {
+            "label": "Otomatik olarak yeniden bağlan"
+          },
+          "terminalToolbarLabels": {
+            "label": "Düğme etiketleri",
+            "description": "Dar terminaller kendi kendine simgelere düşer.",
+            "labeled": "Simgeler ve etiketler",
+            "icons": "Sadece simgeler"
+          },
+          "terminalToolbarButtons": {
+            "label": "Düğmeler",
+            "description": "Düğmeleri aç veya kapat ve sıralarını değiştir.",
+            "reset": "Sıfırla",
+            "moveUp": "Yukarı taşı",
+            "moveDown": "Aşağı taşı",
+            "tmuxHint": "Sadece tmux bağlıyken gösterilir"
+          },
+          "keepOpenOnExit": {
+            "label": "Çıkışta sekme açık kalsın"
+          },
+          "forwardX11": {
+            "label": "X11 yönlendirmesi",
+            "description": "Terminalde başlattığınız grafiksel programların pencerelerini gösterin, örneğin xclock veya bir ayar aracı. Ayarlar'da bir X sunucusu, SSH Terminal ve ana makinede X11Forwarding yes ayarının yapılandırılmış olması gerekir."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Komut Otomatik Tamamlama",
+            "description": "Daha önce çalıştırdığınız komutlardan seçim yapmak için komut adı yazarken Tab tuşuna basın. Dosya adları ve argümanlar hala kabuk içinde tamamlanır."
+          },
+          "customThemes": {
+            "label": "Kaydedilmiş temalar"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Makro düğmelerini her zaman göster",
+            "description": "Her makronun altındaki çalıştır ve sil düğmelerini görünür tut. Sadece üzerine gelindiğinde göstermek için kapatın."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Geçmiş düğmelerini her zaman göster",
+            "description": "Her komutun altındaki kopyala ve sil düğmelerini görünür tut. Sadece üzerine gelindiğinde göstermek için kapatın."
+          },
+          "displayTitle": "Görüntüleme",
+          "zmodem": {
+            "label": "rz ve sz dosya aktarımları",
+            "description": "rz ve sz (lrzsz) kullanarak dosyaları doğrudan terminalde yükleyin ve indirin."
+          },
+          "rightClickAction": {
+            "label": "Terminalde sağ tıkla",
+            "description": "Terminal menüsünü açmak için Shift tuşuna basılı tutun veya burada menüyü seçtiyseniz kopyala/yapıştır yapın",
+            "copyPaste": "Kopyala veya yapıştır",
+            "menu": "Terminal menüsü",
+            "native": "Tarayıcı menüsü"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V ile yapıştır",
+            "description": "Ctrl+V'yi kabuğa göndermek için kapatın. Ctrl+Shift+V yine de yapıştırır"
+          },
+          "copyOnSelect": {
+            "label": "Seçili metni otomatik kopyala",
+            "description": "Terminalde metni seçtiğiniz anda kopyalar"
+          },
+          "gpuRendering": {
+            "label": "GPU ile çizim",
+            "description": "Terminali WebGL ile çizerek yoğun çıktıları takiben. Metinler yanlış görünüyorsa kapatın."
+          },
+          "inlineImages": {
+            "label": "Satır içi resimler",
+            "description": "chafa veya yazi önizlemeleri gibi sixel veya iTerm resim formatıyla yazdırdığı resimleri gösterin."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Yerel Terminal"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Canlı terminal oturumlarını kullan",
+          "description": "Oturum paylaşımı ve kaydı gibi diğer özelliklerin canlı terminal oturumlarınıza erişmesine olanak tanır."
+        },
+        "history": {
+          "title": "Komut geçmişini oku",
+          "description": "Yapay zeka asistanı gibi diğer özelliklerin komut geçmişinizi okumasına olanak tanır."
+        },
+        "monitor": {
+          "title": "Tüm kullanıcı oturumlarını izle",
+          "description": "Oturum Kaydı gibi diğer özelliklerin, tüm kullanıcıların canlı terminal oturumlarını listelemesine, izlemesine ve sonlandırmasına olanak tanır."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminal",
+        "addHost": "Ana Bilgisayar Ekle",
+        "applyGlobalThemeTooltip": "Bu temayı uygula",
+        "backgroundImageDesc": "Terminal arka plan resmi için isteğe bağlı URL",
+        "backgroundImageLabel": "Arka Plan Resmi URL'si",
+        "backgroundImageOpacityLabel": "Arka Plan Resmi Opaklığı",
+        "backspaceMode": "Geri Silme Modu",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Geri Silme Modu",
+        "backspaceModeNormal": "Normal (DEL)",
+        "behaviorAndAdvanced": "Davranış ve Gelişmiş",
+        "bellStyle": "Zil Stili",
+        "bellStyleBoth": "Her İkisi",
+        "bellStyleLabel": "Zil Stili",
+        "bellStyleNone": "Yok",
+        "bellStyleSound": "Ses",
+        "bellStyleVisual": "Görsel",
+        "colorTheme": "Renk Teması",
+        "cursorBlink": "İmleç Yanıp Sönme",
+        "cursorBlinking": "İmleç Yanıp Sönme",
+        "cursorBlinkingDesc": "Terminal imleci için yanıp sönme animasyonunu etkinleştir",
+        "cursorStyle": "İmleç Stili",
+        "cursorStyleBar": "Çubuk",
+        "cursorStyleBlock": "Blok",
+        "cursorStyleLabel": "İmleç Stili",
+        "cursorStyleUnderline": "Altı Çizili",
+        "customThemeAnsiColors": "ANSI Renkleri",
+        "customThemeBackground": "Arka Plan",
+        "customThemeBlack": "Siyah",
+        "customThemeBlue": "Mavi",
+        "customThemeBrightBlack": "Açık Siyah",
+        "customThemeBrightBlue": "Açık Mavi",
+        "customThemeBrightCyan": "Açık Camgöbeği",
+        "customThemeBrightGreen": "Açık Yeşil",
+        "customThemeBrightMagenta": "Açık Eflatun",
+        "customThemeBrightRed": "Açık Kırmızı",
+        "customThemeBrightWhite": "Açık Beyaz",
+        "customThemeBrightYellow": "Açık Sarı",
+        "customThemeColors": "Özel Renkler",
+        "customThemeCursor": "İmleç",
+        "customThemeCursorAccent": "İmleç Vurgusu",
+        "customThemeCyan": "Camgöbeği",
+        "customThemeForeground": "Ön Plan",
+        "customThemeGreen": "Yeşil",
+        "customThemeMagenta": "Eflatun",
+        "customThemeRed": "Kırmızı",
+        "customThemeResetTooltip": "Varsayılana sıfırla",
+        "customThemeSelection": "Seçim",
+        "customThemeWhite": "Beyaz",
+        "customThemeYellow": "Sarı",
+        "deleteGlobalThemeTooltip": "Bu temayı sil",
+        "docsLink": "Dokümanları görüntüle",
+        "enableAutoMosh": "Otomatik Mosh'u Etkinleştir",
+        "enableAutoMoshDesc": "Mosh kullanılabilirse SSH yerine onu tercih et",
+        "enableAutoTmux": "Otomatik Tmux'u Etkinleştir",
+        "autoTmuxAskWhenOne": "Bir oturum varsa sor",
+        "autoTmuxAskWhenOneDesc": "Yeni bir sekmenin ona katılmak yerine kendi oturumunu başlatmasına olanak tanımak için, tek bir tmux oturumu olsa bile oturum seçicisini göster",
+        "enableAutoTmuxDesc": "Kabuk ve içinde çalışan her şeyi bağlantı kesintileri ve tarayıcı yeniden başlatmaları arasında canlı tutmak için tmux içinde çalıştır (tmux sunucuda yüklü olmalıdır)",
+        "fastScrollModifier": "Hızlı Kaydırma Değiştiricisi",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Hızlı Kaydırma Değiştiricisi",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Hızlı Kaydırma Hassasiyeti",
+        "fastScrollSensitivityLabel": "Hızlı Kaydırma Hassasiyeti",
+        "fontFamily": "Yazı Tipi Ailesi",
+        "fontFamilyCustomHint": "Paket içindeki bir yazı tipi seçin veya Özel'i seçip sisteminizde zaten yüklü olan bir yazı tipinin tam adını yazın (ör. MesloLGS NF, Noto Sans Mono). Termix sizin için yazı tipi yükleyemez, önce işletim sisteminize yükleyin.",
+        "fontFamilyCustomOption": "Özel...",
+        "fontFamilyCustomPlaceholder": "Tam yazı tipi adı, örn. MesloLGS NF",
+        "fontFamilyLabel": "Yazı Tipi Ailesi",
+        "fontSize": "Yazı Tipi Boyutu",
+        "fontSizeLabel": "Yazı Tipi Boyutu",
+        "hostNotFound": "Sunucu bulunamadı",
+        "letterSpacing": "Harf Aralığı",
+        "letterSpacingPx": "Harf Aralığı (px)",
+        "paddingPx": "Dolgu (px)",
+        "lineHeight": "Satır Yüksekliği",
+        "lineHeightLabel": "Satır Yüksekliği",
+        "linkClickBehaviorConfirm": "Açmak veya kopyalamak için açılır pencere göster",
+        "linkClickBehaviorDesc": "Terminalde bir bağlantıya tıklandığında ne olacağını kontrol eder. Ctrl+tıklama (Mac'te Cmd+tıklama) her zaman onu hemen açar. Uygulama düzeyindeki ayarı takip etmek için 'Varsayılan'ı kullanın.",
+        "linkClickBehaviorDirect": "Doğrudan aç",
+        "linkClickBehaviorModifier": "Ctrl+tıklama ile aç (Mac'te Cmd+tıklama)",
+        "linkClickBehaviorLabel": "Bağlantı Tıklama Davranışı",
+        "loadingHost": "Sunucu yükleniyor...",
+        "localEchoAuto": "Otomatik",
+        "localEchoDesc": "Yavaş bağlantılarda güvenli yazılabilir tuş vuruşlarını yerel olarak öngör. Şifre istemleri ve kontrol girişleri asla yankılanmaz.",
+        "localEchoLabel": "Yerel Yankı",
+        "localEchoOff": "Kapalı",
+        "localEchoOn": "Her zaman açık",
+        "macOptionIsMetaLabel": "Option Tuşu Meta Gönderir",
+        "macOptionIsMetaShortDesc": "macOS'ta Option/Alt tuşu ile özel karakterler (@ veya | gibi) yazmak için devre dışı bırakın, aksi takdirde Meta gönderir",
+        "moshCommand": "MOSH Komutu",
+        "moshCommandLabel": "MOSH Komutu",
+        "noSavedThemes": "Henüz kaydedilmiş tema yok",
+        "none": "Yok",
+        "passwordPromptAutoFillDesc": "Terminal bir şifre istediğinde kaydedilmiş şifreyi doldurmayı teklif et. Bu ana bilgisayar için hiçbir şifrenin otomatik olarak doldurulmamasını istiyorsanız kapatın.",
+        "passwordPromptAutoFillLabel": "Şifre Otomatik Doldurmayı Teklif Et",
+        "autoReconnectLabel": "Otomatik Yeniden Bağlan",
+        "autoReconnectDesc": "SSH bağlantısı düştüğünde, örneğin ağ kopması veya uyku modu sonrası, kendi kendine yeniden bağlan. Kaydırma geçmişini korur.",
+        "rightClickSelectsWord": "Sağ Tıklama Kelimeyi Seçer",
+        "rightClickSelectsWordLabel": "Sağ Tıklama Kelimeyi Seçer",
+        "rightClickSelectsWordShortDesc": "Sağ tıklandığında imlecin altındaki kelimeyi seç",
+        "wheelZoomLabel": "Ctrl/Cmd + Kaydır ile Yakınlaştır",
+        "wheelZoomShortDesc": "Ctrl veya Cmd tuşuna basılı tutarken kaydırarak yazı tipi boyutunu değiştir",
+        "saveAsGlobalTheme": "Küresel Tema Olarak Kaydet",
+        "saveGlobalThemeError": "Tema kaydedilemedi",
+        "saveGlobalThemeNamePrompt": "Bu tema için bir isim girin",
+        "saveGlobalThemeSuccess": "Tema kaydedildi",
+        "savedThemesLabel": "Kaydedilmiş Temalar",
+        "scrollbackBufferLabel": "Kaydırma Arabelleği",
+        "scrollbackMaxLines": "Geçmişte tutulan maksimum satır sayısı",
+        "sudoPasswordAutoFill": "Sudo Şifresi Otomatik Doldurma",
+        "sudoPasswordAutoFillDesc": "Ana bilgisayar metrikleri, terminal istemleri ve diğerlerinin ayrıcalıklı komutları otomatik olarak çalıştırabilmesi için bir sudo şifresi saklayın.",
+        "sudoPasswordAutoFillLabel": "Sudo Şifresi Otomatik Doldurma",
+        "suPasswordAutoFillLabel": "Su Şifresi Otomatik Doldurma",
+        "suPasswordAutoFillDesc": "Bir su isteminde, aynı adrese sahip başka bir ana makinede kaydedilmiş ve su'nun geçiş yaptığı kullanıcıya ait şifreyi öner",
+        "syntaxCategoryIpAddresses": "IP Adresleri",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Günlük Seviyeleri",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Etiketli Sayılar",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Dosya Yolları",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Zaman Damgaları",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL'ler",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Terminal çıktısını renklendir (hatalar, yollar, IP'ler, zaman damgaları)",
+        "syntaxHighlightingLabel": "Sözdizimi Vurgulama",
+        "terminalAppearance": "Terminal Görünümü",
+        "theme": "Tema",
+        "themePreview": "Tema Önizlemesi",
+        "useSSHTitleDesc": "Sekme başlığını ana bilgisayar adı yerine kabuk penceresinin başlığından güncelle",
+        "useSSHTitleLabel": "SSH Pencere Başlığını Kullan",
+        "proxmoxLastSyncStatus": {
+          "success": "Başarılı"
+        },
+        "guac": {
+          "permissionLevel": "İzin Seviyesi"
+        },
+        "deleteGlobalThemeConfirm": "{{name}} teması silinsin mi?",
+        "keepOpenOnExitLabel": "Çıkışta sekme açık kalsın",
+        "keepOpenOnExitDesc": "Kabuk çıktığında veya bağlantı kapandığında, sekme ve çıktısını koru. Yeniden bağlanmak için Enter'a bas."
+      },
+      "nav": {
+        "history": "Geçmiş",
+        "localTerminal": "Yerel Terminal",
+        "terminal": "Terminal",
+        "macros": "Makrolar"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Yeni Yerel Terminal Aç",
+        "copy": "Seçimi kopyala",
+        "paste": "Yapıştır",
+        "clearConsole": "Konsolu temizle",
+        "sendControlCode": "Ctrl+harf sinyali gönder",
+        "sendText": "Metin gönder",
+        "controlCodeLabel": "Harf",
+        "textLabel": "Gönderilecek metin",
+        "appendEnterLabel": "Gönderdikten sonra Enter'a bas",
+        "clipboardPermissionNote": "Bazı tarayıcılarda ilk kullanımda panoya erişim izni istenebilir.",
+        "textRequired": "Gönderilecek metni girin",
+        "controlCodeRequired": "Kontrol kodu için tek bir harf girin",
+        "builtIn": {
+          "copyCtrlC": "Seçimi kopyala (Ctrl+C, yalnızca metin seçiliyken)",
+          "copyCtrlShiftC": "Seçimi kopyala (Ctrl+Shift+C)",
+          "copyCmdC": "Seçimi kopyala (Cmd+C)",
+          "pasteCtrlShiftV": "Panodan yapıştır (Ctrl+Shift+V)",
+          "ctrlW": "Ctrl+W'yi kabuğa gönder (tarayıcı sekmesinin kapanmasını engeller)",
+          "ctrlT": "Ctrl+T'yi kabuğa gönder (tarayıcı sekmesinin açılmasını engeller)",
+          "ctrlN": "Ctrl+N'yi kabuğa gönder (tarayıcı penceresinin açılmasını engeller)",
+          "ctrlQ": "Ctrl+Q'yu kabuğa gönder (tarayıcının kapanmasını engeller)"
+        },
+        "toggleBroadcast": "Yayını aç veya kapat"
+      },
+      "macros": {
+        "title": "Makrolar",
+        "description": "Bir terminalde kaydedilmiş bir komut serisi çalıştırın ve sunucunun geri gönderdiği verilere göre tepki verin.",
+        "target": "Hedef",
+        "noTerminal": "Açık terminal yok",
+        "empty": "Henüz makro yok",
+        "emptyHint": "Giriş yapma, bir hizmeti yeniden başlatma veya istemlere yanıt verme gibi bir terminal akışını otomatikleştirmek için bir makro oluşturun.",
+        "create": "Yeni makro",
+        "noMatches": "Eşleşen makro yok.",
+        "stepCount_one": "{{count}} adım",
+        "stepCount_other": "{{count}} adım",
+        "back": "Makrolara geri dön",
+        "name": "Ad",
+        "namePlaceholder": "Web sunucusunu yeniden başlat",
+        "nameRequired": "Kaydetmeden önce makroya bir ad verin",
+        "descriptionLabel": "Açıklama",
+        "descriptionPlaceholder": "Bu makronun ne yaptığı (isteğe bağlı)",
+        "save": "Kaydet",
+        "saved": "Makro kaydedildi",
+        "saveFailed": "Makro kaydedilemedi",
+        "delete": "Sil",
+        "deleteTitle": "Bu makro silinsin mi?",
+        "deleteBody": "\"{{name}}\" kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+        "deleted": "Makro silindi",
+        "cancel": "İptal",
+        "run": "Çalıştır",
+        "stop": "Durdur",
+        "running": "Çalışıyor...",
+        "completed": "Makro tamamlandı",
+        "failed": "Makro başarısız oldu",
+        "timedOut": "{{pattern}} beklenirken zaman aşımı oluştu",
+        "needTerminal": "Önce bir terminal açın ve bağlanın",
+        "noSteps": "Bu makronun henüz adımı yok. Aşağıdan bir tane ekleyin.",
+        "addStep": "Adım ekle",
+        "removeStep": "Adımı kaldır",
+        "confirmRunTitle": "Bu makroyu çalıştırsın mı?",
+        "confirmRunBody": "\"{{name}}\" komutlarını {{host}} adresine gönderecek.",
+        "confirmRunAction": "Makroyu çalıştır",
+        "stepTypes": {
+          "send": {
+            "label": "Komut gönder",
+            "help": "Terminalde metin yazar, sanki siz yazmışsınız gibi."
+          },
+          "wait": {
+            "label": "Çıktıyı bekle",
+            "help": "Sunucu, şifre istemi gibi belirttiğiniz metni yazana kadar bekler."
+          },
+          "delay": {
+            "label": "Duraklat",
+            "help": "Sonraki adımdan önce belirli bir süre bekler."
+          },
+          "if": {
+            "label": "Çıktı şunu içeriyorsa",
+            "help": "Sunucunun şu ana kadar yazdıkları kontrol edilir, ardından iki şubeden biri çalıştırılır."
+          },
+          "repeat": {
+            "label": "Tekrarla",
+            "help": "İçindeki adımları belirli sayıda kez çalıştırır."
+          }
+        },
+        "send": {
+          "text": "Komut veya metin",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Gönderdikten sonra Enter'a bas"
+        },
+        "wait": {
+          "pattern": "Çıktı şunu içerene kadar bekle",
+          "patternPlaceholder": "password:",
+          "timeout": "Şu süreden sonra vazgeç",
+          "onTimeout": "Hiç görünmezse",
+          "stop": "Makroyu durdur",
+          "continue": "Yine de devam et"
+        },
+        "delay": {
+          "duration": "Şu kadar bekle"
+        },
+        "ifStep": {
+          "pattern": "Çıktı şunu içeriyorsa",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Sonra bunu yap",
+          "else": "Aksi takdirde bunu yap"
+        },
+        "repeat": {
+          "count": "Tekrar sayısı",
+          "times": "kez"
+        },
+        "match": {
+          "useRegex": "Düzenli ifade ile eşleştir",
+          "invalidRegex": "Geçerli bir düzenli ifade değil, düz metin olarak eşleştirilecek"
+        },
+        "seconds": "saniye",
+        "search": "Makroları ara",
+        "settingsTitle": "Makro ayarları"
+      },
+      "errors": {
+        "remoteServerRequired": "Uzak sunucu gerekli. Bu bağlantı türünü kullanmak için Ayarlar'dan bir uzak sunucu bağlayın."
+      },
+      "plugin": {
+        "name": "SSH Terminali",
+        "description": "Sekmeler, bölünmüş ekran, geçmiş, makrolar ve masaüstü uygulamada yerel terminal ile SSH terminal oturumları."
+      },
+      "zmodem": {
+        "waiting": "Ana makine dosyaları bekliyor (rz).",
+        "choose": "Dosyaları seç",
+        "sending": "{{name}} yükleniyor",
+        "receiving": "{{name}} indiriliyor",
+        "cancel": "Aktarımı iptal et"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Girdiyi yayınla",
+          "stop": "Yayını durdur",
+          "stopShort": "Durdur",
+          "on": "Yayın açık",
+          "paused": "Yayın duraklatıldı",
+          "pausedForPassword": "Şifre isteminde duraklatıldı",
+          "pause": "Duraklat",
+          "resume": "Devam et",
+          "members_one": "{{count}} terminal",
+          "members_other": "{{count}} terminal",
+          "allOpen": "Tümü açık",
+          "thisSplit": "Bu bölünmüş görünüm",
+          "sameFolder": "Aynı klasör",
+          "offline": "Çevrimdışı",
+          "offlineCount_one": "{{count}} çevrimdışı",
+          "offlineCount_other": "{{count}} çevrimdışı",
+          "openMore": "Yayın yapmak için başka bir terminal açın",
+          "compose": "Oluştur",
+          "composeHint": "Bir komut yazın. Ctrl+Enter grubuna gönderir",
+          "send": "Gönder",
+          "pressEnter": "Enter'a basın",
+          "skipped_one": "Çevrimdışı veya şifre isteyen {{count}} terminal atlandı",
+          "skipped_other": "Çevrimdışı veya şifre isteyen {{count}} terminal atlandı"
+        },
+        "fill": {
+          "label": "Şifreyi doldur",
+          "done_one": "{{count}} terminalde şifre dolduruldu",
+          "done_other": "{{count}} terminalde şifre dolduruldu",
+          "noPassword_one": "{{count}} terminal için kayıtlı şifre yok",
+          "noPassword_other": "{{count}} terminal için kayıtlı şifre yok",
+          "notAsking_one": "{{count}} terminal şifre istemiyor",
+          "notAsking_other": "{{count}} terminal şifre istemiyor"
+        },
+        "find": {
+          "all": "Tüm terminallerde bul",
+          "badRegex": "Bu regex geçerli değil",
+          "capped": "İlk {{count}} sonuç gösteriliyor"
+        },
+        "watch": {
+          "title": "Çıktıyı izle",
+          "note": "Kurallar Termix açıkken çalışır. Uyarılar kural ve ana bilgisayarı adlandırır, asla çıktıyı değil.",
+          "name": "Kural adı",
+          "when": "Uyarı zamanı",
+          "kindMatch": "Çıktı eşleşirse",
+          "kindQuiet": "Çıktı sessizleşirse",
+          "kindActivity": "Arka planda yeni çıktı varsa",
+          "pattern": "Aranacak metin",
+          "seconds": "Sessizlik süresi (saniye)",
+          "add": "Kural ekle",
+          "delete": "Kuralı sil",
+          "describeMatch": "{{pattern}} ile eşleşir",
+          "describeQuiet_one": "{{count}} saniye sessiz",
+          "describeQuiet_other": "{{count}} saniye sessiz",
+          "describeActivity": "Arka planda yeni çıktı",
+          "nameRequired": "Kurala bir ad verin",
+          "patternRequired": "Aranacak metni girin",
+          "badRegex": "Bu regex geçerli değil",
+          "secondsRequired": "1 saniye veya daha fazla girin",
+          "fired": "{{rule}} üzerinde {{host}}",
+          "saveFailed": "İzleme kuralları kaydedilemedi",
+          "active_one": "{{count}} izleme kuralı açık",
+          "active_other": "{{count}} izleme kuralı açık"
+        },
+        "output": {
+          "save": "Çıktıyı kaydet",
+          "copy": "Çıktıyı kopyala",
+          "saveSelection": "Seçimi kaydet",
+          "empty": "Kaydedilecek bir şey yok",
+          "copied": "Çıktı kopyalandı",
+          "copyFailed": "Çıktı kopyalanamadı"
+        },
+        "fix": {
+          "resetDisplay": "Ekranı sıfırla",
+          "clearScrollback": "Kaydırma geçmişini temizle",
+          "resetShell": "Kabuk (shell) sıfırla",
+          "resetShellTitle": "Kabuk sıfırlansın mı?",
+          "resetShellDescription": "Bu işlem, komut isteminde stty sane ve reset komutlarını çalıştırır. Satırda bulunan herhangi bir metin de birlikte çalıştırılır."
+        },
+        "keys": {
+          "title": "Tuş gönder",
+          "custom": "Ctrl + harf",
+          "customTitle": "Ctrl + harf gönder",
+          "customDescription": "Ctrl ile birlikte gönderilecek harfi yazın"
+        },
+        "menu": {
+          "copy": "Kopyala",
+          "paste": "Yapıştır",
+          "selectAll": "Tümünü seç",
+          "find": "Bul",
+          "clear": "Temizle"
+        },
+        "openTerminalFirst": "Araçları kullanmak için bir SSH terminali açın"
+      },
+      "operations": {
+        "check": {
+          "title": "SSH girişini kontrol et"
+        },
+        "history": {
+          "title": "Son komutlar"
+        },
+        "open": {
+          "title": "Bir terminal oturumu aç",
+          "description": "Sorular soran veya sürekli çalışan programlar için, çağrılar arasında açık kalan gerçek bir terminal açar. Bir sessionId döndürür. Kullanıcı aynı oturumu izlemek veya devralmak için bir sekmede açabilir. Tek bir komut için Komut çalıştır daha basittir."
+        },
+        "send": {
+          "title": "Bir terminal oturumuna yaz",
+          "description": "Bir terminal oturumu aç işleminden gelen bir oturuma metin yazar ve ardından sunucunun yazdırdıklarını döndürür. resourceKey, sessionId'dir.",
+          "text": "Metin",
+          "enter": "Sonra Enter'a bas",
+          "wait": "Çıktıyı bekle (saniye)"
+        },
+        "screen": {
+          "title": "Bir terminal oturumunu oku",
+          "description": "Bir terminal oturumu aç işleminden gelen bir oturumun en son çıktısını düz metin olarak döndürür. resourceKey, sessionId'dir."
+        },
+        "close": {
+          "title": "Bir terminal oturumunu kapat",
+          "description": "Bir terminal oturumu aç işleminden gelen bir oturumu sonlandırır. resourceKey, sessionId'dir."
+        },
+        "run": {
+          "title": "Komut çalıştır",
+          "description": "SSH üzerinden sunucuda bir kabuk komutu çalıştırır ve çıktısını ile çıkış kodunu döndürür. Terminal olmadığı için soru soran programlara cevap verilmez.",
+          "command": "Komut",
+          "timeout": "Sonra durdur (saniye)"
+        },
+        "login": {
+          "title": "SSH girişi"
+        },
+        "sessions": {
+          "title": "Açık terminal oturumları"
+        },
+        "session": {
+          "title": "Terminal oturumları",
+          "state": "Durum",
+          "started": "Başlangıç"
+        }
+      },
+      "card": {
+        "title": "Açık terminaller",
+        "loading": "Yükleniyor...",
+        "empty": "Açık terminal oturumu yok",
+        "agent": "Yapay Zeka",
+        "connected": "Bağlı",
+        "detached": "Bağlantı kesildi",
+        "tmux": "tmux {{name}}",
+        "refresh": "Yenile"
+      }
     }
   }
 }

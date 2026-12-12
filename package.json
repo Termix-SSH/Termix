@@ -15,7 +15,7 @@
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "postinstall": "node scripts/patch-app-builder-lib.cjs && node scripts/patch-better-sqlite3.cjs && node scripts/patch-nan.cjs && node scripts/patch-node-pty.cjs && node scripts/patch-ssh2-agent.cjs && node scripts/patch-ssh2-sk.cjs && node scripts/patch-ssh2-write.cjs",
+    "postinstall": "node scripts/patch-app-builder-lib.cjs && node scripts/patch-better-sqlite3.cjs && node scripts/patch-nan.cjs && node scripts/patch-node-pty.cjs && node scripts/patch-ssh2-agent.cjs && node scripts/patch-ssh2-sk.cjs && node scripts/patch-ssh2-write.cjs && node packages/plugin-sdk/cli/patches/xterm-android-ime.cjs",
     "ci:install": "npm ci --ignore-scripts --no-audit --no-fund && npm run postinstall && node scripts/drop-cpu-features.cjs && npm rebuild node-pty",
     "recover": "node dist/backend/recovery/cli.js",
     "sbom": "cyclonedx-npm --omit dev --package-lock-only --ignore-npm-errors --output-reproducible --output-format JSON --output-file sbom.cdx.json",
@@ -79,6 +79,7 @@
     "drizzle-orm": "^0.45.4",
     "electron-updater": "^6.8.11",
     "express": "^5.3.0",
+    "jpeg-js": "^0.4.4",
     "jsonwebtoken": "^9.0.3",
     "motion": "^14.14.0",
     "multer": "^2.5.0",
@@ -86,6 +87,7 @@
     "nanoid": "^6.0.2",
     "node-pty": "^1.1.0",
     "pg": "^8.23.0",
+    "pngjs": "^7.0.0",
     "qrcode": "^1.5.4",
     "semver": "^7.8.6",
     "serialport": "^13.0.0",
@@ -136,6 +138,7 @@
     "@types/multer": "^2.2.0",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.4",
     "@types/ssh2": "^1.15.6",
@@ -147,6 +150,13 @@
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "@xterm/addon-clipboard": "^0.2.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-image": "^0.9.0",
+    "@xterm/addon-search": "^0.16.0",
+    "@xterm/addon-unicode11": "^0.9.0",
+    "@xterm/addon-web-links": "^0.12.0",
+    "@xterm/addon-webgl": "^0.19.0",
+    "@xterm/xterm": "^6.0.0",
     "c8": "12.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -174,6 +184,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^17.1.13",
+    "react-xtermjs": "^1.0.10",
     "reflect-metadata": "^0.2.2",
     "sonner": "^2.0.8",
     "supertest": "^7.3.2",
@@ -185,7 +196,8 @@
     "vite": "^8.4.0",
     "vite-plugin-svgr": "^5.2.0",
     "vitest": "^5.1.2",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "zmodem.js": "^0.1.10"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
@@ -224,6 +236,9 @@
     "minimatch@10": "^11.0.9",
     "node-gyp": {
       "tar": "file:../../vendor/tar-compat"
+    },
+    "react-xtermjs": {
+      "@xterm/xterm": "$@xterm/xterm"
     }
   },
   "optionalDependencies": {

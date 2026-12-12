@@ -2106,6 +2106,956 @@
           "title": "Доступан"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Додај",
+        "arrowDown": "Стрелица доле",
+        "arrowLeft": "Стрелица лево",
+        "arrowRight": "Стрелица десно",
+        "arrowUp": "Стрелица горе",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Готово",
+        "editQuickKeys": "Уреди брзе тастере",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Налепи",
+        "quickKeyPlaceholder": "нпр. sudo ",
+        "quickKeysDesc": "Притисни × за уклањање. Подржава до 8 карактера.",
+        "quickKeysTitle": "Брзи тастери",
+        "removeQuickKey": "Уклони",
+        "resetDefaults": "Врати на подразумевано",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Повежите се са хостовима иза Cloudflare Tunnel користећи нативни WebSocket транспорт, без отварања сировог порта 22 ка јавном интернету.",
+        "enableCloudflareTunnel": "Омогући Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Усмерите SSH саобраћај кроз Cloudflare Zero Trust (WSS) користећи главну адресу хоста уместо директних TCP сокета.",
+        "cloudflareTunnelHostname": "Име хоста тунела",
+        "cloudflareTunnelHostnameDesc": "Јавни домусин усмерен ка вашем SSH пореклу у Cloudflare Tunnel (оставите празно да бисте користили главну адресу хоста).",
+        "cloudflareTunnelPort": "Порт тунела",
+        "cloudflareTunnelPortDesc": "HTTPS/WSS порт на Cloudflare ивици (подразумевано је 443).",
+        "cloudflareTunnelClientId": "ID клијента сервисног токена",
+        "cloudflareTunnelClientIdDesc": "Опциони CF-Access-Client-Id заглавље. Потребно само ако Cloudflare Access Zero Trust политика захтева сервисне токене.",
+        "cloudflareTunnelClientSecret": "Тајна клијента сервисног токена",
+        "cloudflareTunnelClientSecretDesc": "Опциони CF-Access-Client-Secret заглавље за Cloudflare Access аутентификацију.",
+        "clipboardHttpWarning": "Није могуће прочитати клипборд. Неки прегледачи ограничавају приступ клипборду ван HTTPS-а — покушајте Ctrl+V или користите Termix преко HTTPS-а.",
+        "connecting": "Повезивање...",
+        "connectionLost": "Веза је прекинута",
+        "requestAccess": "Затражи приступ",
+        "verifyAccess": "Потврди",
+        "recording": "Снимање",
+        "editHost": "Измени хост",
+        "connectionRejected": "Веза је одбијена од стране сервера. Проверите аутентификацију и мрежну конфигурацију.",
+        "connectionTimeout": "Истекло време повезивања",
+        "hostKeyRejected": "Верификација SSH кључа домаћина је одбијена. Веза је отказана.",
+        "linkDialogCopy": "Копирај",
+        "linkDialogOpen": "Отвори",
+        "linkDialogTitle": "Отвори везу",
+        "maxReconnectAttemptsReached": "Достигнут је максимални број покушаја поновног повезивања",
+        "noHostSelected": "Није изабран домаћин",
+        "passwordPromptFillTitle": "Да ли да се унесе сачувана лозинка у овај захтев?",
+        "suPasswordFillTitle": "Попунити сачувану лозинку за {{user}}?",
+        "reconnect": "Поново повези",
+        "reconnected": "Успешно поново повезано",
+        "reconnecting": "Поново повезивање... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Веза је прекинута, поново повезивање...",
+        "searchCaseSensitive": "Подржи величину слова",
+        "searchClose": "Затвори (Escape)",
+        "searchNext": "Следећи поклопац (Enter)",
+        "searchNoResults": "Нема резултата",
+        "searchPlaceholder": "Пронађи",
+        "searchPrevious": "Претходни поклопац (Shift+Enter)",
+        "searchRegex": "Користи регуларни израз",
+        "searchResultCount": "{{index}} од {{count}}",
+        "searchWholeWord": "Подржи целу реч",
+        "sessionTakenOver": "Ова сесија је отворена у другом прозору или картици.",
+        "tmuxAttached": "Прикључени клијенти",
+        "tmuxAttachedCount_one": "{{count}} прикључен",
+        "tmuxAttachedCount_few": "{{count}} прикључена",
+        "tmuxAttachedCount_other": "{{count}} прикључених",
+        "tmuxCopyHint": "Прилагодите избор и притисните Enter да копирате у клипборд",
+        "tmuxCreateNew": "Покрени нову сесију",
+        "tmuxDetached": "Одвојено од tmux сесије",
+        "tmuxLastActivity": "Последња активност",
+        "tmuxSessionAttached": "tmux сесија прикључена: {{name}}",
+        "tmuxSessionCreated": "tmux сесија креирана: {{name}}",
+        "tmuxSessionPickerDesc": "Пронађене су постојеће tmux сесије на овом домаћину. Изаберите једну за поновно повезивање или креирајте нову сесију.",
+        "tmuxSessionPickerTitle": "tmux сесије",
+        "tmuxTimeDays": "пре {{count}} дана",
+        "tmuxTimeHours": "{{count}} сати",
+        "tmuxTimeJustNow": "управо сада",
+        "tmuxTimeMinutes": "{{count}} мин",
+        "tmuxUnavailable": "tmux није инсталиран на удаљеном хосту, враћање на стандардни шел",
+        "tmuxWindowCount_one": "{{count}} прозор",
+        "tmuxWindowCount_few": "{{count}} прозора",
+        "tmuxWindowCount_other": "{{count}} прозора",
+        "tmuxWindows": "Прозори",
+        "unknownError": "Дошло је до непознате грешке",
+        "websocketAbnormalClose": "Веза је неочекивано прекинута. Ово може бити због проблема са реверсним проксијем или SSL конфигурацијом. Проверите серверске логове.",
+        "websocketError": "Грешка WebSocket везе",
+        "clipboardReadFailed": "Неуспешно читање из клипборда. Уверите се да су дозволе за клипборд додељене.",
+        "clipboardWriteFailed": "Неуспешно копирање у клипборд. Уверите се да је страница сервирана преко HTTPS-а или localhost-а.",
+        "connected": "Повезано",
+        "totpCodeLabel": "Код за верификацију",
+        "duplicateTab": "Дуплирај табу",
+        "imageChooseFile": "Изаберите слику",
+        "imageUploaded": "Слика је отпремљена: {{path}}",
+        "imageClipboardUnavailable": "Овај прегледач не може да чита слике из клипборда",
+        "imageClipboardEmpty": "Није пронађена слика у клипборду",
+        "fileDropHint": "Испустите датотеку да бисте је отпремили",
+        "fileDropFolder": "Фаслице се не могу отпремити. Уместо тога, испустите датотеке из њих",
+        "fileTooLarge": "{{name}} је већи од 50 MB. Отпремите веће датотеке помоћу rz или менаџера датотека",
+        "localShell": "Локални терминал шел",
+        "localBackendUnreachable": "Локални бекенд није доступан",
+        "processExited": "Процес је завршен ({{code}})",
+        "sharedAuthLoadFailed": "Није могуће учитати заједничку SSH пријаву",
+        "sessionExpiredLogin": "Ваша Termix сесија је истекла. Поново се пријавите.",
+        "imageUploadFailed": "Отпремање слике није успело",
+        "imageUploadedNotPasted": "Слика је отпремљена, али терминал није био отворен за њено убацивање: {{path}}",
+        "fileUploaded": "Датотека је отпремљена: {{path}}",
+        "fileUploadFailed": "Отпремање датотеке није успело",
+        "fileUploadedNotPasted": "Датотека је отпремљена, али терминал није био отворен за њено убацивање: {{path}}",
+        "clipboardImageReadFailed": "Није могуће прочитати клипборд",
+        "autocompleteHintComplete": "Tab или Enter за потврду",
+        "autocompleteHintNavigate": "↑↓ за навигацију",
+        "autocompleteHintClose": "Esc за затварање",
+        "cloudflareTunnelClientSecretPlaceholder": "Опциона тајна сервисног токена",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Нова тајна сервисног токена",
+        "secretSaved": "Сачувано",
+        "secretReplace": "Замени",
+        "secretClear": "Обриши",
+        "secretCancel": "Откажи",
+        "hideSecret": "Сакриј тајну",
+        "showSecret": "Прикажи тајну",
+        "sessionEndedKeepOpen": "Сесија је завршена. Притисните Enter за поновно повезивање.",
+        "askUsername": {
+          "title": "Пријави се као",
+          "description": "{{host}} тражи корисничко име сваки пут. Унесите оно за које желите да се пријавите.",
+          "connect": "Повези се",
+          "cancelled": "Није дат кориснички назив"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Одвоји tmux",
+        "detachTmuxDescription": "Одвоји се од tmux сесије",
+        "image": "Слика",
+        "label": "Алатна трака терминала",
+        "more": "Више",
+        "paste": "Налепи слику",
+        "settingsTitle": "Алатна трака",
+        "upload": "Отпреми слику",
+        "uploadingImage": "Отпремање...",
+        "tools": "Алати"
+      },
+      "history": {
+        "noTerminalSelected": "Није изабран терминал",
+        "noTerminalSelectedHint": "Отворите SSH терминал табу да бисте видели историју команди",
+        "searchPlaceholder": "Претражи историју...",
+        "clearAll": "Обриши све",
+        "noHistoryEntries": "Нема ставки у историји",
+        "trackingDisabled": "Праћење историје је онемогућено",
+        "trackingDisabledHint": "Укључите Историју команди у SSH терминал табу овог хоста.",
+        "commandCount_one": "{{count}} команда",
+        "commandCount_few": "{{count}} команде",
+        "commandCount_other": "{{count}} команди",
+        "deleteConfirm": "Уклонити ову команду из историје?",
+        "clearAllConfirm": "Да ли желите да обришете целу историју команди за овог хоста?",
+        "clearFailed": "Није могуће обрисати историју",
+        "deleteFailed": "Није могуће уклонити команду",
+        "settingsTitle": "Подешавања историје"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Панели"
+      },
+      "touchInput": {
+        "enabled": "Омогући додирни унос",
+        "enabledDesc": "Дозволи скроловање једним прстом у терминалима",
+        "momentumEnabled": "Омогући инерцију",
+        "momentumEnabledDesc": "Настави скроловање кратко након померања",
+        "advanced": "Напредно",
+        "resetDefaults": "Ресетуј на подразумевано",
+        "dragThreshold": "Праг повлачења",
+        "maxWheelDelta": "Максимална разлика точња",
+        "momentumSampleWindow": "Прозор узорка инерције",
+        "releaseGracePeriod": "Период милости за пуштање",
+        "minimumVelocity": "Минимална брзина",
+        "maximumVelocity": "Максимална брзина",
+        "maximumDuration": "Максимално трајање",
+        "maximumTravel": "Максимално путовање",
+        "decayTime": "Време опадања",
+        "pixelsPerTick": "Пиксели по тикету",
+        "maximumFrameInterval": "Максимални интервал фрејмова",
+        "maximumTicksPerFrame": "Максимални тикети по фрејму"
+      },
+      "imageStorage": {
+        "instanceId": "ID инстанце терминал сесије",
+        "instanceIdDesc": "ID инстанце једне од ваших повезаних терминалских картица, користи се за тестирање видљивости.",
+        "selectedModeUnavailable": "Није доступно",
+        "test": "Тест",
+        "testing": "Тестирање...",
+        "testFailed": "Тестирање складишта слика није успело",
+        "testConnected": "Терминалска сесија је повезана.",
+        "testNotConnected": "Нема повезане терминалске сесије са овим ID инстанце.",
+        "testSelectedMode": "Отпремање би користило: {{mode}}",
+        "testLocalVisible": "Локални директоријум је видљив са повезаног хоста.",
+        "testLocalNotVisible": "Локални директоријум НИЈЕ видљив са повезаног хоста."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Додирни унос",
+            "images": "Складиште слика",
+            "sessions": "Сесије",
+            "x11": "X11 пренос"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Перзистентност терминалске сесије",
+            "description": "Како дуго се прекинути терминал чува на серверу пре затварања. Мин 1, макс 1440 минута. За сесије које морају да преживе ово, омогућите Auto-Tmux на хосту."
+          },
+          "commandHistoryEnabled": {
+            "label": "Историја команди",
+            "description": "Дозволи бележење историје команди. Када је онемогућено, историја се не чува без обзира на подешавања по хосту."
+          },
+          "imageStorageMode": {
+            "label": "Режим складишта",
+            "description": "Где се налепљене и отпремљене терминалске слике чувају. Аутоматски бира према вези, Локално и Удаљено (SFTP) су фиксни.",
+            "auto": "Аутоматски",
+            "local": "Локално",
+            "remoteSftp": "Удаљено (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Локални директоријум",
+            "description": "Апсолутна путања на Termix бекенду где локални режим чува слике. Никада се не приказује након чувања. Празно користи TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Путања на хосту",
+            "description": "Приказ локалног директоријума са стране хоста који терминалски агенти примају."
+          },
+          "imageTtlMs": {
+            "label": "TTL (мс)",
+            "description": "Како дуго се отпремљена слика чува, у милисекундама. Празно користи TERMIX_IMAGE_TTL_MS или један сат."
+          },
+          "imageMaxCount": {
+            "label": "Максималан број слика",
+            "description": "Највећи број слика које се истовремено чувају. Празно користи TERMIX_MAX_IMAGE_COUNT или 100."
+          },
+          "imageMaxBytes": {
+            "label": "Максимална величина складишта (бајтови)",
+            "description": "Највећи број бајтова слика који се истовремено чува. Празно користи TERMIX_MAX_IMAGE_STORAGE_BYTES или 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Зачувај сесије након прекида везе",
+            "description": "Одржава прекинути терминал активним на серверу током времена изнад, тако да поновно отварање његове картице наставља тамо где је стао."
+          },
+          "x11Display": {
+            "label": "X сервер за X11 пренос",
+            "description": "Где се појављују прозори са хостова који имају укључен X11 пренос, на пример localhost:0. Мора бити доступан са Termix сервера, па је ово углавном за десктоп апликацију са VcXsrv, XQuartz или Xwayland на овом рачунару. Оставите празно да бисте искључили X11 пренос.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Прикажи траку са алаткама",
+            "description": "Трака уз ивицу терминала са алаткама овог хоста и статистиком уживо."
+          },
+          "enableTerminalPanels": {
+            "label": "Прикажи траку панела",
+            "description": "Трака поред терминала која отвара панеле за датотеке, контејнере и метрике."
+          },
+          "terminalPanelSide": {
+            "label": "Позиција",
+            "description": "Где се панел први пут отвара. И даље га можете померати са панела.",
+            "right": "Десно",
+            "left": "Лево",
+            "bottom": "Доле"
+          },
+          "terminalPanelButtons": {
+            "label": "Панели",
+            "description": "Укључите или искључите панеле и промените њихов редослед.",
+            "reset": "Ресетуј",
+            "moveUp": "Помери горе",
+            "moveDown": "Помери доле"
+          },
+          "terminalToolbarPosition": {
+            "label": "Позиција",
+            "description": "Која ивица терминала држи траку са алаткама.",
+            "bottom": "Доле",
+            "top": "Горе"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Статистика уживо",
+            "description": "Прикажи статистику хоста уживо на десној страни траке са алаткама."
+          },
+          "enableCommandHistory": {
+            "label": "Историја команди",
+            "description": "Бележи команде покренуте у овом терминалу ради историје и аутоматског довршавања"
+          },
+          "connectFrom": {
+            "label": "Повежи се са (мобилна апликација)",
+            "description": "Где мобилна апликација отвара SSH за овај хост: на телефону, на овом серверу или на телефону када може да ступи у контакт са хостом.",
+            "auto": "Аутоматски",
+            "device": "Телефон",
+            "server": "Овај сервер"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "Усмерите SSH саобраћај преко Cloudflare Zero Trust путем WebSocket-а"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Име хоста тунела",
+            "description": "Јавно име хоста Cloudflare Tunnel-а"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Порт тунела",
+            "description": "HTTPS/WSS порт на Cloudflare ивици"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "ID клијента Cloudflare Access сервисног токена"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Тајна клијента Cloudflare Access сервисног токена"
+          },
+          "enableTerminal": {
+            "label": "Омогући терминал",
+            "description": "Нуди SSH терминал за овај хост."
+          },
+          "theme": {
+            "label": "Тема"
+          },
+          "cursorBlink": {
+            "label": "Трепћући курсор"
+          },
+          "cursorStyle": {
+            "label": "Стил курсора"
+          },
+          "fontSize": {
+            "label": "Величина фонта"
+          },
+          "fontFamily": {
+            "label": "Фонт"
+          },
+          "scrollback": {
+            "label": "Скроловање"
+          },
+          "letterSpacing": {
+            "label": "Размак слова"
+          },
+          "padding": {
+            "label": "Ивица"
+          },
+          "lineHeight": {
+            "label": "Висина линије"
+          },
+          "bellStyle": {
+            "label": "Звонац"
+          },
+          "minimumContrastRatio": {
+            "label": "Минимални однос контраста"
+          },
+          "backgroundImage": {
+            "label": "Позадинска слика"
+          },
+          "backgroundImageOpacity": {
+            "label": "Непрозирност позадинске слике"
+          },
+          "customThemeColors": {
+            "label": "Прилагођене боје теме"
+          },
+          "rightClickSelectsWord": {
+            "label": "Десни клик бира реч"
+          },
+          "wheelZoom": {
+            "label": "Увећајте Ctrl или Cmd и тркачким точком"
+          },
+          "macOptionIsMeta": {
+            "label": "Option је Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Тастер за брзо скроловање"
+          },
+          "fastScrollSensitivity": {
+            "label": "Брзина брзог скроловања"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Аутоматски mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh команда"
+          },
+          "autoTmux": {
+            "label": "Аутоматски tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Питај када постоји једна tmux сесија"
+          },
+          "useSSHTitle": {
+            "label": "Користи SSH наслов"
+          },
+          "syntaxHighlighting": {
+            "label": "Истичање синтаксе"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Категорије истичања синтаксе"
+          },
+          "linkClickBehavior": {
+            "label": "Клик на везу"
+          },
+          "localEcho": {
+            "label": "Локални ехо"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Понуди попуну захтева за лозинку"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Попуни sudo захтеве"
+          },
+          "suPasswordAutoFill": {
+            "label": "Попуни су захтеве"
+          },
+          "autoReconnect": {
+            "label": "Аутоматско поновно повезивање"
+          },
+          "terminalToolbarLabels": {
+            "label": "Ознаке дугмади",
+            "description": "Уски терминали аутоматски прелазе на иконе.",
+            "labeled": "Иконе и ознаке",
+            "icons": "Само иконе"
+          },
+          "terminalToolbarButtons": {
+            "label": "Дугмад",
+            "description": "Укључите или искључите дугмад и промените њихов редослед.",
+            "reset": "Ресетуј",
+            "moveUp": "Помери горе",
+            "moveDown": "Помери доле",
+            "tmuxHint": "Приказује се само док је tmux повезан"
+          },
+          "keepOpenOnExit": {
+            "label": "Задржи картицу отвореном при излазу"
+          },
+          "forwardX11": {
+            "label": "X11 пренос",
+            "description": "Прикажи прозоре графичких програма које покренете у терминалу, као што су xclock или алатка за подешавања. Потребан је X сервер подешен у Подешавањима, SSH терминалу и X11Forwarding yes на хосту."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Аутодопунa команди",
+            "description": "Притисните Tab док куцате назив команде да бисте изабрали из раније покренутих команди. Називи датотека и аргументи се и даље аутоматски дописују у шкољци."
+          },
+          "customThemes": {
+            "label": "Сачувани теме"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Увек прикажи дугмад за макрое",
+            "description": "Задржите дугмад за покретање и брисање испод сваког макроа видљивим. Искључите да би се приказивала само при прелазу мишем."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Увек прикажи дугмад за историју",
+            "description": "Задржите дугмад за копирање и брисање испод сваке команде видљивим. Искључите да би се приказивала само при прелазу мишем."
+          },
+          "displayTitle": "Приказ",
+          "zmodem": {
+            "label": "rz и sz преноси фајлова",
+            "description": "Отпремајте и преузимајте фајлове помоћу rz и sz (lrzsz) директно у терминалу."
+          },
+          "rightClickAction": {
+            "label": "Десни клик у терминалу",
+            "description": "Држите Shift да бисте добили мени терминала уместо тога, или копирајте и залепите ако је мени ваш избор овде",
+            "copyPaste": "Копирај или залепи",
+            "menu": "Мени терминала",
+            "native": "Мени прегледача"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V лепи",
+            "description": "Искључите да бисте послали Ctrl+V шкољци. Ctrl+Shift+V и даље лепи"
+          },
+          "copyOnSelect": {
+            "label": "Аутоматски копирај изабрани текст",
+            "description": "Копира текст чим га изаберете у терминалу"
+          },
+          "gpuRendering": {
+            "label": "GPU рендерирање",
+            "description": "Цртај терминал помоћу WebGL-а, што прати велику количину излаза. Искључите ако текст изгледа погрешно."
+          },
+          "inlineImages": {
+            "label": "Уграђене слике",
+            "description": "Прикажи слике које програми штампају помоћу sixel или iTerm формата слике, као што су chafa или yazi прегледи."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Локални терминал"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Користи сесије терминала уживо",
+          "description": "Омогућава другим функцијама, као што је дељење и снимање сесија, приступ вашим сесијама терминала уживо."
+        },
+        "history": {
+          "title": "Читај историју команди",
+          "description": "Омогућава другим функцијама, као што је AI асистент, да читају вашу историју команди."
+        },
+        "monitor": {
+          "title": "Пратите сесије свих корисника",
+          "description": "Омогућава другим функцијама, као што је Снимање сесије, да наводе, прате и прекидају живе терминал сесије свих корисника."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Терминал",
+        "addHost": "Додај хост",
+        "applyGlobalThemeTooltip": "Примени овај тему",
+        "backgroundImageDesc": "Опциони URL за позадинску слику терминала",
+        "backgroundImageLabel": "URL позадинске слике",
+        "backgroundImageOpacityLabel": "Непрозирност позадинске слике",
+        "backspaceMode": "Режим Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Режим Backspace",
+        "backspaceModeNormal": "Нормално (DEL)",
+        "behaviorAndAdvanced": "Понашање и напредно",
+        "bellStyle": "Стил звона",
+        "bellStyleBoth": "Оба",
+        "bellStyleLabel": "Стил звона",
+        "bellStyleNone": "Ништа",
+        "bellStyleSound": "Звук",
+        "bellStyleVisual": "Визуелно",
+        "colorTheme": "Тема боја",
+        "cursorBlink": "Треперење курсора",
+        "cursorBlinking": "Треперење курсора",
+        "cursorBlinkingDesc": "Омогући анимацију треперења за курсор терминала",
+        "cursorStyle": "Стил курсора",
+        "cursorStyleBar": "Црта",
+        "cursorStyleBlock": "Блок",
+        "cursorStyleLabel": "Стил курсора",
+        "cursorStyleUnderline": "Подвлака",
+        "customThemeAnsiColors": "ANSI боје",
+        "customThemeBackground": "Позадина",
+        "customThemeBlack": "Црна",
+        "customThemeBlue": "Плава",
+        "customThemeBrightBlack": "Светло црна",
+        "customThemeBrightBlue": "Светло плава",
+        "customThemeBrightCyan": "Светло тиркизна",
+        "customThemeBrightGreen": "Светло зелена",
+        "customThemeBrightMagenta": "Светло магента",
+        "customThemeBrightRed": "Светло црвена",
+        "customThemeBrightWhite": "Светло бела",
+        "customThemeBrightYellow": "Светло жута",
+        "customThemeColors": "Прилагођене боје",
+        "customThemeCursor": "Курсор",
+        "customThemeCursorAccent": "Акцент курсора",
+        "customThemeCyan": "Тиркизна",
+        "customThemeForeground": "Предњи план",
+        "customThemeGreen": "Зелена",
+        "customThemeMagenta": "Магента",
+        "customThemeRed": "Црвена",
+        "customThemeResetTooltip": "Врати на подразумевано",
+        "customThemeSelection": "Изабрани текст",
+        "customThemeWhite": "Бела",
+        "customThemeYellow": "Жута",
+        "deleteGlobalThemeTooltip": "Обриши ову тему",
+        "docsLink": "Погледај документацију",
+        "enableAutoMosh": "Укључи аутоматски Mosh",
+        "enableAutoMoshDesc": "Преферирај Mosh уместо SSH ако је доступан",
+        "enableAutoTmux": "Укључи аутоматски tmux",
+        "autoTmuxAskWhenOne": "Питај када постоји једна сесија",
+        "autoTmuxAskWhenOneDesc": "Прикажи изборник сесија чак и када постоји једна tmux сесија, тако да нова картица може да покрене своју сесију уместо да се придружи постојећој",
+        "enableAutoTmuxDesc": "Одржавај своју шкољку и све што се у њој извршава активним током прекида везе и покретања прегледача тако што ће се извршавати унутар tmux-а (tmux мора бити инсталиран на хосту)",
+        "fastScrollModifier": "Модификатор за брзо скроловање",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Модификатор за брзо скроловање",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Осетљивост брзог скроловања",
+        "fastScrollSensitivityLabel": "Осетљивост брзог скроловања",
+        "fontFamily": "Породица фонта",
+        "fontFamilyCustomHint": "Изаберите уграђени фонт или одаберите Прилагођено и унесите тачан назив фонта који је већ инсталиран на вашем систему (нпр. MesloLGS NF, Noto Sans Mono). Termix не може да инсталира фонтове за вас, прво га инсталирајте на свој оперативни систем.",
+        "fontFamilyCustomOption": "Прилагођено...",
+        "fontFamilyCustomPlaceholder": "Тачан назив фонта, нпр. MesloLGS NF",
+        "fontFamilyLabel": "Породица фонта",
+        "fontSize": "Величина фонта",
+        "fontSizeLabel": "Величина фонта",
+        "hostNotFound": "Хост није пронађен",
+        "letterSpacing": "Размак између слова",
+        "letterSpacingPx": "Размак између слова (px)",
+        "paddingPx": "Ивица (px)",
+        "lineHeight": "Висина линије",
+        "lineHeightLabel": "Висина линије",
+        "linkClickBehaviorConfirm": "Прикажи прозорче за отварање или копирање",
+        "linkClickBehaviorDesc": "Контролише шта се дешава када кликнете на везу у терминалу. Ctrl+клик (Cmd+клик на Маку) увек одмах отвара везу. Користите 'Подразумевано' да бисте пратили подешавање на нивоу апликације.",
+        "linkClickBehaviorDirect": "Отвори директно",
+        "linkClickBehaviorModifier": "Отвори са Ctrl+клик (Cmd+клик на Маку)",
+        "linkClickBehaviorLabel": "Понашање при клику на везу",
+        "loadingHost": "Учитавање хоста...",
+        "localEchoAuto": "Аутоматски",
+        "localEchoDesc": "Локално предвиђање сигурних штампаних тастера на споријим везама. Захтеви за лозинку и контролни улаз никада се не ехују.",
+        "localEchoLabel": "Локални ехо",
+        "localEchoOff": "Искључено",
+        "localEchoOn": "Увек укључено",
+        "macOptionIsMetaLabel": "Option тастер шаље Meta",
+        "macOptionIsMetaShortDesc": "Искључите да бисте куцали специјалне карактере (као @ или |) са Option/Alt тастером на macOS уместо слања Meta",
+        "moshCommand": "MOSH команда",
+        "moshCommandLabel": "MOSH команда",
+        "noSavedThemes": "Још нема сачуваних тема",
+        "none": "Ништа",
+        "passwordPromptAutoFillDesc": "Понудите аутоматско попуњавање сачуване лозинке када терминал затражи. Искључите да никада не аутоматски попуњавате лозинку на овом хосту.",
+        "passwordPromptAutoFillLabel": "Понуди ауто-попуњавање лозинке",
+        "autoReconnectLabel": "Аутоматско поновно повезивање",
+        "autoReconnectDesc": "Аутоматски се поново повезује када SSH веза падне, на пример након мрежног прекида или спавања. Чува историју скроловања.",
+        "rightClickSelectsWord": "Десни клик бира реч",
+        "rightClickSelectsWordLabel": "Десни клик бира реч",
+        "rightClickSelectsWordShortDesc": "Изаберите реч испод курсора десним кликом",
+        "wheelZoomLabel": "Зумирање са Ctrl/Cmd + скрол",
+        "wheelZoomShortDesc": "Промените величину фонта скроловањем док држите Ctrl или Cmd",
+        "saveAsGlobalTheme": "Сачувај као глобалну тему",
+        "saveGlobalThemeError": "Неуспешно чување теме",
+        "saveGlobalThemeNamePrompt": "Унесите име за ову тему",
+        "saveGlobalThemeSuccess": "Тема је сачувана",
+        "savedThemesLabel": "Сачуване теме",
+        "scrollbackBufferLabel": "Бафер за скроловање",
+        "scrollbackMaxLines": "Максималан број линија које се чувају у историји",
+        "sudoPasswordAutoFill": "Ауто-попуњавање sudo лозинке",
+        "sudoPasswordAutoFillDesc": "Сачувајте sudo лозинку како би метrike хоста, захтеви терминала и други могли аутоматски да покрену привилеговане команде.",
+        "sudoPasswordAutoFillLabel": "Ауто-попуњавање sudo лозинке",
+        "suPasswordAutoFillLabel": "Аутоматско попуњавање су лозинке",
+        "suPasswordAutoFillDesc": "На су захтеву, понуди лозинку сачувану на другом хосту са истом адресом и корисником на кога су прелази",
+        "syntaxCategoryIpAddresses": "IP адресе",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Нивои лога",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Означени бројеви",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Путање фајлова",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Временски печати",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL-ови",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Обојите излаз терминала (грешке, путање, IP-адресе, временски печати)",
+        "syntaxHighlightingLabel": "Истакни синтаксу",
+        "terminalAppearance": "Изглед терминала",
+        "theme": "Тема",
+        "themePreview": "Преглед теме",
+        "useSSHTitleDesc": "Ажурирајте наслов картице из наслова прозора shelл-а уместо имена хоста",
+        "useSSHTitleLabel": "Користи SSH наслов прозора",
+        "proxmoxLastSyncStatus": {
+          "success": "Успех"
+        },
+        "guac": {
+          "permissionLevel": "Ниво дозвола"
+        },
+        "deleteGlobalThemeConfirm": "Обрисати тему {{name}}?",
+        "keepOpenOnExitLabel": "Задржи картицу отвореном при излазу",
+        "keepOpenOnExitDesc": "Када shell изађе или се веза прекине, задржите картицу и њен излаз. Притисните Enter за поновно повезивање."
+      },
+      "nav": {
+        "history": "Историја",
+        "localTerminal": "Локални терминал",
+        "terminal": "Терминал",
+        "macros": "Макрои"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Отвори нови локални терминал",
+        "copy": "Копирај изабрано",
+        "paste": "Налепи",
+        "clearConsole": "Очисти конзолу",
+        "sendControlCode": "Пошаљи Ctrl+слово сигнал",
+        "sendText": "Пошаљи текст",
+        "controlCodeLabel": "Слово",
+        "textLabel": "Текст за слање",
+        "appendEnterLabel": "Притисни Enter после слања",
+        "clipboardPermissionNote": "Може тражити дозволу за клипборд при првом коришћењу у неким прегледачима.",
+        "textRequired": "Унесите текст за слање",
+        "controlCodeRequired": "Унесите једно слово за контролни код",
+        "builtIn": {
+          "copyCtrlC": "Копирај изабрано (Ctrl+C, само када је текст изабран)",
+          "copyCtrlShiftC": "Копирај изабрано (Ctrl+Shift+C)",
+          "copyCmdC": "Копирај изабрано (Cmd+C)",
+          "pasteCtrlShiftV": "Налепи из клипборда (Ctrl+Shift+V)",
+          "ctrlW": "Пошаљи Ctrl+W у шел (блокирано да не би затворило картицу прегледача)",
+          "ctrlT": "Пошаљи Ctrl+T у шел (блокирано да не би отворило картицу прегледача)",
+          "ctrlN": "Пошаљи Ctrl+N у шел (блокирано да не би отворило прозор прегледача)",
+          "ctrlQ": "Пошаљи Ctrl+Q у шел (блокирано да не би затворило прегледач)"
+        },
+        "toggleBroadcast": "Укључи или искључи емитовање"
+      },
+      "macros": {
+        "title": "Макрои",
+        "description": "Покрените сачувану серију команди у терминалу и реагујте на оно што сервер врати.",
+        "target": "Циљ",
+        "noTerminal": "Нема отвореног терминала",
+        "empty": "Још нема макроа",
+        "emptyHint": "Направите макро за аутоматизацију терминалског тока, као што је пријављивање, покретање услуге или одговарање на упите.",
+        "create": "Нови макро",
+        "noMatches": "Нема макроа који одговарају.",
+        "stepCount_one": "{{count}} корак",
+        "stepCount_few": "{{count}} корака",
+        "stepCount_other": "{{count}} корака",
+        "back": "Назад на макроје",
+        "name": "Назив",
+        "namePlaceholder": "Покрени веб сервер",
+        "nameRequired": "Дајте макроу назив пре чувања",
+        "descriptionLabel": "Опис",
+        "descriptionPlaceholder": "Шта овај макро ради (опционо)",
+        "save": "Сачувај",
+        "saved": "Макро је сачуван",
+        "saveFailed": "Не могу да сачувам макро",
+        "delete": "Обриши",
+        "deleteTitle": "Обрисати овај макро?",
+        "deleteBody": "\"{{name}}\" ће бити трајно обрисан. Ово се не може поништити.",
+        "deleted": "Макро је обрисан",
+        "cancel": "Откажи",
+        "run": "Покрени",
+        "stop": "Заустави",
+        "running": "Извршава се...",
+        "completed": "Макро је завршен",
+        "failed": "Макро је неуспешан",
+        "timedOut": "Истекло је време чекања на {{pattern}}",
+        "needTerminal": "Прво отворите и повежите терминал",
+        "noSteps": "Овај макро још нема кораке. Додајте један испод.",
+        "addStep": "Додај корак",
+        "removeStep": "Уклони корак",
+        "confirmRunTitle": "Покренути овај макро?",
+        "confirmRunBody": "\"{{name}}\" ће послати команде на {{host}}.",
+        "confirmRunAction": "Покрени макро",
+        "stepTypes": {
+          "send": {
+            "label": "Пошаљи команду",
+            "help": "Уноси текст у терминал, као да сте га сами куцали."
+          },
+          "wait": {
+            "label": "Чекај излаз",
+            "help": "Паузира док сервер не исписани текст који наведете, на пример захтев за лозинку."
+          },
+          "delay": {
+            "label": "Паузирај",
+            "help": "Чека одређено време пре следећег корака."
+          },
+          "if": {
+            "label": "Ако излаз садржи",
+            "help": "Проверава све што је сервер досад исписао, па извршава једну од две гране."
+          },
+          "repeat": {
+            "label": "Понови",
+            "help": "Извршава кораке унутар њега одређени број пута."
+          }
+        },
+        "send": {
+          "text": "Команда или текст",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Притисни Enter након слања"
+        },
+        "wait": {
+          "pattern": "Чекај док излаз не садржи",
+          "patternPlaceholder": "password:",
+          "timeout": "Одустани након",
+          "onTimeout": "Ако се никад не појави",
+          "stop": "Заустави макро",
+          "continue": "Ипак настави"
+        },
+        "delay": {
+          "duration": "Чекај"
+        },
+        "ifStep": {
+          "pattern": "Ако излаз садржи",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Онда уради ово",
+          "else": "Иначе уради ово"
+        },
+        "repeat": {
+          "count": "Број пута",
+          "times": "пута"
+        },
+        "match": {
+          "useRegex": "Упореди помоћу регуларног израза",
+          "invalidRegex": "Није важећи регуларни израз, биће упоређен као обичан текст"
+        },
+        "seconds": "секунди",
+        "search": "Претражи макрое",
+        "settingsTitle": "Подешавања макроа"
+      },
+      "errors": {
+        "remoteServerRequired": "Потребан је удаљени сервер. Повежите удаљени сервер у Подешавањима да бисте користили овај тип везе."
+      },
+      "plugin": {
+        "name": "SSH терминал",
+        "description": "SSH терминал сесије са картицама, подељеним екраном, историјом, макрима и локалним терминалом у десктоп апликацији."
+      },
+      "zmodem": {
+        "waiting": "Хост чека фајлове (rz).",
+        "choose": "Изабери фајлове",
+        "sending": "Отпремање {{name}}",
+        "receiving": "Преузимање {{name}}",
+        "cancel": "Откажи пренос"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Емитовај унос",
+          "stop": "Заустави емитовање",
+          "stopShort": "Заустави",
+          "on": "Емитовање укључено",
+          "paused": "Емитовање паузирано",
+          "pausedForPassword": "Паузирано на захтеву за лозинку",
+          "pause": "Паузирај",
+          "resume": "Настави",
+          "members_one": "{{count}} терминал",
+          "members_few": "{{count}} терминала",
+          "members_other": "{{count}} терминала",
+          "allOpen": "Сви отворени",
+          "thisSplit": "Ова подела",
+          "sameFolder": "Иста фасцикла",
+          "offline": "Искључен",
+          "offlineCount_one": "{{count}} искључен",
+          "offlineCount_few": "{{count}} искључена",
+          "offlineCount_other": "{{count}} искључених",
+          "openMore": "Отворите још један терминал да бисте емитовали у њега",
+          "compose": "Састави",
+          "composeHint": "Напишите наредбу. Ctrl+Enter је шаље групи",
+          "send": "Пошаљи",
+          "pressEnter": "Притисните Enter",
+          "skipped_one": "Прескочен {{count}} терминал који је искључен или тражи лозинку",
+          "skipped_few": "Прескочена {{count}} терминала која су искључена или траже лозинку",
+          "skipped_other": "Прескочено {{count}} терминала која су искључена или траже лозинку"
+        },
+        "fill": {
+          "label": "Попуни лозинку",
+          "done_one": "Попуњена лозинка у {{count}} терминалу",
+          "done_few": "Попуњена лозинка у {{count}} терминала",
+          "done_other": "Попуњена лозинка у {{count}} терминала",
+          "noPassword_one": "Нема сачуване лозинке за {{count}} терминал",
+          "noPassword_few": "Нема сачуване лозинке за {{count}} терминала",
+          "noPassword_other": "Нема сачуване лозинке за {{count}} терминала",
+          "notAsking_one": "{{count}} терминал не тражи лозинку",
+          "notAsking_few": "{{count}} терминала не траже лозинку",
+          "notAsking_other": "{{count}} терминала не траже лозинку"
+        },
+        "find": {
+          "all": "Пронађи у свим терминалима",
+          "badRegex": "Ова регуларна експресија није исправна",
+          "capped": "Приказује првих {{count}} резултата"
+        },
+        "watch": {
+          "title": "Праћење излаза",
+          "note": "Правила се извршавају док је Termix отворен. Обавештења наводе име правила и домаћина, никада излаз.",
+          "name": "Име правила",
+          "when": "Обавести када",
+          "kindMatch": "Излаз се подудара",
+          "kindQuiet": "Излаз је тих",
+          "kindActivity": "Нови излаз у позадини",
+          "pattern": "Текст за претрагу",
+          "seconds": "Секунди тишине",
+          "add": "Додај правило",
+          "delete": "Обриши правило",
+          "describeMatch": "Подудара се са {{pattern}}",
+          "describeQuiet_one": "Тихо {{count}} секунду",
+          "describeQuiet_few": "Тихо {{count}} секунде",
+          "describeQuiet_other": "Тихо {{count}} секунди",
+          "describeActivity": "Нови излаз у позадини",
+          "nameRequired": "Дајте правилу име",
+          "patternRequired": "Унесите текст за претрагу",
+          "badRegex": "Ова регуларна експресија није исправна",
+          "secondsRequired": "Унесите 1 секунду или више",
+          "fired": "{{rule}} на {{host}}",
+          "saveFailed": "Није могуће сачувати правила за праћење",
+          "active_one": "{{count}} правило праћења укључено",
+          "active_few": "{{count}} правила праћења укључена",
+          "active_other": "{{count}} правила праћења укључено"
+        },
+        "output": {
+          "save": "Сачувај излаз",
+          "copy": "Копирај излаз",
+          "saveSelection": "Сачувај избор",
+          "empty": "Нема ништа за чување",
+          "copied": "Излаз је копиран",
+          "copyFailed": "Није могуће копирати излаз"
+        },
+        "fix": {
+          "resetDisplay": "Ресетуј приказ",
+          "clearScrollback": "Обриши историју скроловања",
+          "resetShell": "Ресетуј шел",
+          "resetShellTitle": "Ресетовати шел?",
+          "resetShellDescription": "Ово куца `stty sane` и `reset` на командној линији. Било који текст на линији ће се извршити заједно са тим."
+        },
+        "keys": {
+          "title": "Пошаљи тастер",
+          "custom": "Ctrl + слово",
+          "customTitle": "Пошаљи Ctrl + слово",
+          "customDescription": "Унесите слово које желите да пошаљете са Ctrl"
+        },
+        "menu": {
+          "copy": "Копирај",
+          "paste": "Налепи",
+          "selectAll": "Изабери све",
+          "find": "Пронађи",
+          "clear": "Очисти"
+        },
+        "openTerminalFirst": "Отворите SSH терминал да бисте користили његове алате"
+      },
+      "operations": {
+        "check": {
+          "title": "Провери SSH пријаву"
+        },
+        "history": {
+          "title": "Скорашње команде"
+        },
+        "open": {
+          "title": "Отвори терминал сесију",
+          "description": "Отвара прави терминал на хосту који остаје отворен између позива, за програме који постављају питања или се настављају да раде. Враћа sessionId. Корисник може отворити исту сесију у картици да је прати или преузме контролу. За једну команду, Изврши команду је једноставније."
+        },
+        "send": {
+          "title": "Укуцај у терминал сесију",
+          "description": "Укуцава текст у сесију из Отвори терминал сесију и враћа оно што је хост исписао након тога. resourceKey је sessionId.",
+          "text": "Текст",
+          "enter": "Притисни Enter након тога",
+          "wait": "Чекај на излаз (секунде)"
+        },
+        "screen": {
+          "title": "Прочитај терминал сесију",
+          "description": "Враћа најновији излаз сесије из Отвори терминал сесију, као обичан текст. resourceKey је sessionId."
+        },
+        "close": {
+          "title": "Затвори терминал сесију",
+          "description": "Завршава сесију из Отвори терминал сесију. resourceKey је sessionId."
+        },
+        "run": {
+          "title": "Изврши команду",
+          "description": "Извршава shell команду на хосту преко SSH-а и враћа њен излаз и код излаза. Нема терминала, па програми који постављају питања не добијају одговор.",
+          "command": "Команда",
+          "timeout": "Заустави после (секунде)"
+        },
+        "login": {
+          "title": "SSH пријава"
+        },
+        "sessions": {
+          "title": "Отворене терминал сесије"
+        },
+        "session": {
+          "title": "Терминал сесије",
+          "state": "Стање",
+          "started": "Покренуто"
+        }
+      },
+      "card": {
+        "title": "Отворени терминали",
+        "loading": "Учитавање...",
+        "empty": "Нема отворених терминал сесија",
+        "agent": "Вештачка интелигенција",
+        "connected": "Повезано",
+        "detached": "Одвојено",
+        "tmux": "tmux {{name}}",
+        "refresh": "Освежи"
+      }
     }
   }
 }

@@ -19,11 +19,13 @@ COPY .npmrc ./
 COPY vendor ./vendor
 
 COPY scripts/patch-ssh2-agent.cjs scripts/patch-ssh2-sk.cjs scripts/patch-ssh2-write.cjs ./scripts/
+COPY packages/plugin-sdk/cli/patches/xterm-android-ime.cjs ./scripts/
 
 RUN npm ci --ignore-scripts && \
     node scripts/patch-ssh2-agent.cjs && \
     node scripts/patch-ssh2-sk.cjs && \
     node scripts/patch-ssh2-write.cjs && \
+    node scripts/xterm-android-ime.cjs && \
     npm cache clean --force
 
 # Stage 2: Build frontend

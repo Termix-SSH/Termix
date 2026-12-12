@@ -2056,6 +2056,944 @@
           "title": "Aanlyn"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Voeg by",
+        "arrowDown": "Pyl Af",
+        "arrowLeft": "Pyl Links",
+        "arrowRight": "Pyl Regs",
+        "arrowUp": "Pyl Op",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Klaar",
+        "editQuickKeys": "Wysig vinnige sleutels",
+        "end": "Einde",
+        "esc": "Esc",
+        "home": "Tuis",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Plak",
+        "quickKeyPlaceholder": "bv. sudo ",
+        "quickKeysDesc": "Tik × om te verwyder. Ondersteun tot 8 karakters.",
+        "quickKeysTitle": "Vinnige Sleutels",
+        "removeQuickKey": "Verwyder",
+        "resetDefaults": "Stel terug na verstek",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare-tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Konnekteer aan gasheer agter ’n Cloudflare-tunnel met behulp van inheemse WebSocket-oordrag sonder om rou poort 22 na die openbare internet oop te maak.",
+        "enableCloudflareTunnel": "Aktiveer Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Rig SSH-verkeer deur Cloudflare Zero Trust (WSS) met behulp van die gasheer se hoofadres in plaas van direkte TCP-sokkels.",
+        "cloudflareTunnelHostname": "Tunnel-hostnaam",
+        "cloudflareTunnelHostnameDesc": "Openbare domein wat na jou SSH-herkomsdiens in Cloudflare Tunnel gerouteer word (laat leeg om die gasheer se hoofadres te gebruik).",
+        "cloudflareTunnelPort": "Tunnelpoort",
+        "cloudflareTunnelPortDesc": "Edge HTTPS/WSS-poort op Cloudflare (verstek is 443).",
+        "cloudflareTunnelClientId": "Diensprogramtoken-kliënt-ID",
+        "cloudflareTunnelClientIdDesc": "Opsionele CF-Access-Client-Id-kop. Slegs vereis as die Cloudflare Access Zero Trust-beleid diens tokens afdwing.",
+        "cloudflareTunnelClientSecret": "Diens-tekenkliëntgeheim",
+        "cloudflareTunnelClientSecretDesc": "Opsionele CF-Access-Client-Secret-opskrif vir Cloudflare Access-verifikasie.",
+        "clipboardHttpWarning": "Kon nie die knipbord lees nie. Sommige blaaiers beperk toegang tot die knipbord buite HTTPS - probeer Ctrl+V in plaas daarvan, of bedien Termix oor HTTPS.",
+        "connecting": "Maak verbinding...",
+        "connectionLost": "Verbinding verlore",
+        "requestAccess": "Vra toegang aan",
+        "verifyAccess": "Verifieer",
+        "recording": "Opname",
+        "editHost": "Redige gasheer",
+        "connectionRejected": "Verbinding deur bediener verwerp. Kontroleer asseblief jou outentikasie en netwerkkonfigurasie.",
+        "connectionTimeout": "Verbindingstyd verstryk",
+        "hostKeyRejected": "SSH-bedienersleutelverifikasie verwerp. Verbinding gekanselleer.",
+        "linkDialogCopy": "Kopieer",
+        "linkDialogOpen": "Maak oop",
+        "linkDialogTitle": "Maak Skakel Oop",
+        "maxReconnectAttemptsReached": "Maksimum aantal herverbindingspogings bereik",
+        "noHostSelected": "Geen gasheer gekies nie",
+        "passwordPromptFillTitle": "Vul die gestoorde wagwoord in hierdie versoek in?",
+        "suPasswordFillTitle": "Vul die gestoorde wagwoord vir {{user}} in?",
+        "reconnect": "Hermaak verbinding",
+        "reconnected": "Suksesvol herverbind",
+        "reconnecting": "Hermaak verbinding... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Verbinding verlore, maak herverbinding...",
+        "searchCaseSensitive": "Pas Geval Aan",
+        "searchClose": "Maak toe (Escape)",
+        "searchNext": "Volgende Ooreenkoms (Enter)",
+        "searchNoResults": "Geen resultate nie",
+        "searchPlaceholder": "Vind",
+        "searchPrevious": "Vorige Ooreenkoms (Shift+Enter)",
+        "searchRegex": "Gebruik Gewone Uitdrukking",
+        "searchResultCount": "{{index}} van {{count}}",
+        "searchWholeWord": "Pas Hele Woord Aan",
+        "sessionTakenOver": "Hierdie sessie is in 'n ander venster of oortjie oopgemaak.",
+        "tmuxAttached": "Aangeslote kliënte",
+        "tmuxAttachedCount_one": "{{count}} geheg",
+        "tmuxAttachedCount_other": "{{count}} geheg",
+        "tmuxCopyHint": "Pas seleksie aan en druk Enter om na die knipbord te kopieer",
+        "tmuxCreateNew": "Begin nuwe sessie",
+        "tmuxDetached": "Ontkoppel van tmux-sessie",
+        "tmuxLastActivity": "Laaste aktiwiteit",
+        "tmuxSessionAttached": "tmux-sessie aangesluit: {{name}}",
+        "tmuxSessionCreated": "tmux-sessie geskep: {{name}}",
+        "tmuxSessionPickerDesc": "Bestaande tmux-sessies op hierdie gasheer gevind. Kies een om weer aan te sluit of skep 'n nuwe sessie.",
+        "tmuxSessionPickerTitle": "tmux-sessies",
+        "tmuxTimeDays": "{{count}}d gelede",
+        "tmuxTimeHours": "{{count}}u gelede",
+        "tmuxTimeJustNow": "net nou",
+        "tmuxTimeMinutes": "{{count}}m gelede",
+        "tmuxUnavailable": "tmux is nie op die afstandshouer geïnstalleer nie, val terug na standaard shell",
+        "tmuxWindowCount_one": "{{count}} venster",
+        "tmuxWindowCount_other": "{{count}} vensters",
+        "tmuxWindows": "Vensters",
+        "unknownError": "Onbekende fout het voorgekom",
+        "websocketAbnormalClose": "Verbinding is onverwags gesluit. Dit kan weens 'n omgekeerde proxy- of SSL-konfigurasieprobleem wees. Kontroleer asseblief bedienerlogboeke.",
+        "websocketError": "WebSocket-verbindingsfout",
+        "clipboardReadFailed": "Kon nie van die knipbord lees nie. Maak seker dat knipbordtoestemmings verleen is.",
+        "clipboardWriteFailed": "Kon nie na die knipbord kopieer nie. Maak seker die bladsy word oor HTTPS of localhost bedien.",
+        "connected": "Verbond",
+        "totpCodeLabel": "Verifikasiekode",
+        "duplicateTab": "Dupliseer tab",
+        "imageChooseFile": "Kies 'n beeldlêer",
+        "imageUploaded": "Beeld opgelaai: {{path}}",
+        "imageClipboardUnavailable": "Hierdie blaaier kan nie beelde van die knipbord lees nie",
+        "imageClipboardEmpty": "Geen beeld in die knipbord gevind nie",
+        "fileDropHint": "Sleep 'n lêer hierheen om dit op te laai",
+        "fileDropFolder": "Gooi lêers in die vouer in plaas daarvan, aangesien vouers nie opgelaai kan word nie",
+        "fileTooLarge": "{{name}} is groter as 50 MB. Laai groter lêers op met rz of 'n lêerbestuurder",
+        "localShell": "Plaaslike terminaal-shell",
+        "localBackendUnreachable": "Die plaaslike backend is nie bereikbaar nie",
+        "processExited": "Proses het geëindig ({{code}})",
+        "sharedAuthLoadFailed": "Kon nie die gedeelde SSH-aanmelding laai nie",
+        "sessionExpiredLogin": "Jou Termix-sessie het geëindig. Meld weer aan.",
+        "imageUploadFailed": "Prent-oplaai het misluk",
+        "imageUploadedNotPasted": "Prent is opgelaai, maar die terminaal was nie oop om dit te plak nie: {{path}}",
+        "fileUploaded": "Lêer opgelaai: {{path}}",
+        "fileUploadFailed": "Lêeroplaai het misluk",
+        "fileUploadedNotPasted": "Lêer opgelaai, maar die terminaal was nie oop om dit te plak nie: {{path}}",
+        "clipboardImageReadFailed": "Kon nie die knipbord lees nie",
+        "autocompleteHintComplete": "Tab of Enter om te voltooi",
+        "autocompleteHintNavigate": "↑↓ om te navigeer",
+        "autocompleteHintClose": "Esc om te sluit",
+        "cloudflareTunnelClientSecretPlaceholder": "Opsionele diens-tekengeheim",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Nuwe diens-tekengeheim",
+        "secretSaved": "Stoor",
+        "secretReplace": "Vervang",
+        "secretClear": "Vee uit",
+        "secretCancel": "Kanselleer",
+        "hideSecret": "Versteek geheim",
+        "showSecret": "Wys geheim",
+        "sessionEndedKeepOpen": "Sessie beëindig. Druk Enter om weer te verbind.",
+        "askUsername": {
+          "title": "Meld aan as",
+          "description": "{{host}} vra elke keer vir 'n gebruikersnaam. Teken die een in om aan te meld.",
+          "connect": "Koppel",
+          "cancelled": "Geen gebruikersnaam is gegee nie"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Ontkoppel tmux",
+        "detachTmuxDescription": "Ontkoppel van die tmux-sessie",
+        "image": "Beeld",
+        "label": "Terminaal-balk",
+        "more": "Meer",
+        "paste": "Plak beeld",
+        "settingsTitle": "Balk",
+        "upload": "Laai beeld op",
+        "uploadingImage": "Laai op...",
+        "tools": "Gereedskap"
+      },
+      "history": {
+        "noTerminalSelected": "Geen terminaal gekies nie",
+        "noTerminalSelectedHint": "Maak 'n SSH-terminaal tab oop om die opdraggeskiedenis daarvan te sien",
+        "searchPlaceholder": "Soek geskiedenis...",
+        "clearAll": "Vee alles uit",
+        "noHistoryEntries": "Geen geskiedenisinskrywings nie",
+        "trackingDisabled": "Geskiedenisopsporing is gedeaktiveer",
+        "trackingDisabledHint": "Skakel Opdraggeskiedenis in hierdie houer se SSH-terminaal tab aan.",
+        "commandCount_one": "{{count}} opdrag",
+        "commandCount_other": "{{count}} opdragte",
+        "deleteConfirm": "Verwyder hierdie opdrag uit die geskiedenis?",
+        "clearAllConfirm": "Vee die hele opdraggeskiedenis vir hierdie gasheer uit?",
+        "clearFailed": "Kon nie die geskiedenis vee nie",
+        "deleteFailed": "Kon nie die opdrag verwyder nie",
+        "settingsTitle": "Geskiedenisinstellings"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panele"
+      },
+      "touchInput": {
+        "enabled": "Aktiveer aanraakinput",
+        "enabledDesc": "Laat eenvinger-aanraakrol toe in terminale",
+        "momentumEnabled": "Aktiveer momentum",
+        "momentumEnabledDesc": "Gaan kortliks voort met rol na 'n vee",
+        "advanced": "Gevorderd",
+        "resetDefaults": "Stel terug na verstek",
+        "dragThreshold": "Sleep-drempel",
+        "maxWheelDelta": "Maksimum wiel-delta",
+        "momentumSampleWindow": "Momentum-steekproefvenster",
+        "releaseGracePeriod": "Vrygawe-gnadeduur",
+        "minimumVelocity": "Minimum snelheid",
+        "maximumVelocity": "Maksimum snelheid",
+        "maximumDuration": "Maksimum duur",
+        "maximumTravel": "Maksimum reis",
+        "decayTime": "Afbraaktyd",
+        "pixelsPerTick": "Piksele per tik",
+        "maximumFrameInterval": "Maksimum raaminterval",
+        "maximumTicksPerFrame": "Maksimum tik per raam"
+      },
+      "imageStorage": {
+        "instanceId": "Terminaal-sessie-instanse-ID",
+        "instanceIdDesc": "Instansie-ID van een van jou gekoppelde terminaal-oortjies, gebruik om sigbaarheid te toets.",
+        "selectedModeUnavailable": "Onbeskikbaar",
+        "test": "Toets",
+        "testing": "Besig om te toets...",
+        "testFailed": "Kon nie beeldberging toets nie",
+        "testConnected": "Terminaal-sessie is gekoppel.",
+        "testNotConnected": "Geen gekoppelde terminaal-sessie met hierdie instansie-ID nie.",
+        "testSelectedMode": "'n Oplaaie sou gebruik: {{mode}}",
+        "testLocalVisible": "Die plaaslike gids is sigbaar vanaf die gekoppelde gasheer.",
+        "testLocalNotVisible": "Die plaaslike gids is NIG sigbaar vanaf die gekoppelde gasheer."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Aanraak-invoer",
+            "images": "Beeldberging",
+            "sessions": "Sessies",
+            "x11": "X11-doorgif"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Terminaal-sessie-duur",
+            "description": "Hoe lank 'n ontkoppelde terminaal op die bediener lewe gehou word voordat dit gesluit word. Min 1, maks 1440 minute. Vir sessies wat langer moet lewe, aktiveer Auto-Tmux op die gasheer."
+          },
+          "commandHistoryEnabled": {
+            "label": "Opdraggeskiedenis",
+            "description": "Laat opdraggeskiedenis-opname toe. Wanneer gedeaktiveer, word geskiedenis nie gestoor nie, ongeag per-gasheer-instellings."
+          },
+          "imageStorageMode": {
+            "label": "Bergingmodus",
+            "description": "Waar ingevoegde en opgelaai terminaalbeelde geskryf word. Outo kies volgens verbinding, Plaaslik en Verre (SFTP) is vas.",
+            "auto": "Outo",
+            "local": "Plaaslik",
+            "remoteSftp": "Verre (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Plaaslike gids",
+            "description": "Absolute pad op die Termix-agterkant waar plaaslike modus beelde skryf. Word nooit na stoor getoon nie. Leeg gebruik TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Gasheerpad",
+            "description": "Die gasheer-kant se aansig van die plaaslike gids wat terminaal-agente ontvang."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Hoe lank 'n opgelaai beeld gehou word, in millisekondes. Leeg gebruik TERMIX_IMAGE_TTL_MS of een uur."
+          },
+          "imageMaxCount": {
+            "label": "Maks beeldaantal",
+            "description": "Meeste beelde gelyktydig gehou. Leeg gebruik TERMIX_MAX_IMAGE_COUNT of 100."
+          },
+          "imageMaxBytes": {
+            "label": "Maks berging-bajte",
+            "description": "Meeste bajte van beelde gelyktydig gehou. Leeg gebruik TERMIX_MAX_IMAGE_STORAGE_BYTES of 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Hou sessies na ontkoppeling",
+            "description": "Hou 'n ontkoppelde terminaal op die bediener lewe vir die tyd hierbo, sodat die oortjie weer oopgemaak word waar dit gelaat is."
+          },
+          "x11Display": {
+            "label": "X-bedienaar vir X11-doorgif",
+            "description": "Waar vensters van gasheer met X11-doorgif verskyn, soos localhost:0. Dit moet bereikbaar wees vanaf die Termix-bedienaar, so dit is meestal vir die skryfprogram met VcXsrv, XQuartz of Xwayland op hierdie rekenaar. Laat leeg om X11-doorgif af te skakel.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Wys hulpmiddelbalk",
+            "description": "'n Balk langs die rand van die terminaal met hierdie gasheer se gereedskap en lewende statistieke."
+          },
+          "enableTerminalPanels": {
+            "label": "Wys paneelbalk",
+            "description": "'n Balk langs die terminaal wat die lêer-, houer- en metrieke-panele oopmaak."
+          },
+          "terminalPanelSide": {
+            "label": "Sy",
+            "description": "Waar 'n paneel eerste oopmaak. Jy kan dit steeds vanaf die paneel beweeg.",
+            "right": "Regs",
+            "left": "Links",
+            "bottom": "Onder"
+          },
+          "terminalPanelButtons": {
+            "label": "Panele",
+            "description": "Skakel panele aan of af en verander hul volgorde.",
+            "reset": "Herstel",
+            "moveUp": "Skuif op",
+            "moveDown": "Skuif af"
+          },
+          "terminalToolbarPosition": {
+            "label": "Posisie",
+            "description": "Watter rand van die terminaal die hulpmiddelbalk op sit.",
+            "bottom": "Onder",
+            "top": "Bo"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Lewende statistieke",
+            "description": "Wys lewende gasheer-statistieke aan die regterkant van die hulpmiddelbalk."
+          },
+          "enableCommandHistory": {
+            "label": "Opdraggeskiedenis",
+            "description": "Neem opdragte wat in hierdie terminaal uitgevoer word vir geskiedenis en outo-voltooing op"
+          },
+          "connectFrom": {
+            "label": "Maak verbinding vanaf (mobiele app)",
+            "description": "Waar die mobiele app SSH vir hierdie gasheer oopmaak: die foon, hierdie bediener, of die foon wanneer dit die gasheer kan bereik.",
+            "auto": "Outomaties",
+            "device": "Die foon",
+            "server": "Hierdie bediener"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare-tunnel",
+            "description": "Rig SSH-verkeer oor Cloudflare Zero Trust via WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tunnel-hostnaam",
+            "description": "Openbare Cloudflare-tunnel-hostnaam"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Tunnel-poort",
+            "description": "Cloudflare-edge HTTPS/WSS-poort"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access-diens token kliënt-ID"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access-diensetoken-kliëntgeheim"
+          },
+          "enableTerminal": {
+            "label": "Aktiveer Terminaal",
+            "description": "Bied 'n SSH-terminaal vir hierdie gasheer."
+          },
+          "theme": {
+            "label": "Tema"
+          },
+          "cursorBlink": {
+            "label": "Knipperende cursor"
+          },
+          "cursorStyle": {
+            "label": "Cursor-styl"
+          },
+          "fontSize": {
+            "label": "Lettergrootte"
+          },
+          "fontFamily": {
+            "label": "Lettertipe"
+          },
+          "scrollback": {
+            "label": "Terugrol"
+          },
+          "letterSpacing": {
+            "label": "Letterafstand"
+          },
+          "padding": {
+            "label": "Afvulling"
+          },
+          "lineHeight": {
+            "label": "Reëlhoogte"
+          },
+          "bellStyle": {
+            "label": "Bel"
+          },
+          "minimumContrastRatio": {
+            "label": "Minimum kontrasverhouding"
+          },
+          "backgroundImage": {
+            "label": "Agtergrondbeeld"
+          },
+          "backgroundImageOpacity": {
+            "label": "Agtergrondbeeld deursigtigheid"
+          },
+          "customThemeColors": {
+            "label": "Aangepaste temakleure"
+          },
+          "rightClickSelectsWord": {
+            "label": "Regsklik kies woord"
+          },
+          "wheelZoom": {
+            "label": "Zoom met Ctrl of Cmd en rol"
+          },
+          "macOptionIsMeta": {
+            "label": "Option is Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Vinnige skroltoets"
+          },
+          "fastScrollSensitivity": {
+            "label": "Vinnige skrolspoed"
+          },
+          "backspaceMode": {
+            "label": "Rugspasie"
+          },
+          "autoMosh": {
+            "label": "Outo-mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh-opdrag"
+          },
+          "autoTmux": {
+            "label": "Outo-tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Vra wanneer een tmux-sessie bestaan"
+          },
+          "useSSHTitle": {
+            "label": "Gebruik die SSH-titel"
+          },
+          "syntaxHighlighting": {
+            "label": "Sintaksisverligting"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Sintaksisverligting-kategorieë"
+          },
+          "linkClickBehavior": {
+            "label": "Skakelklik"
+          },
+          "localEcho": {
+            "label": "Plaaslike echo"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Bied aan om wagwoord-aanvrae in te vul"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Vul sudo-aanvrae in"
+          },
+          "suPasswordAutoFill": {
+            "label": "Vul su-aanwysings in"
+          },
+          "autoReconnect": {
+            "label": "Herkoppel outomaties"
+          },
+          "terminalToolbarLabels": {
+            "label": "Knoppie-etikette",
+            "description": "Smalle terminale skakel outomaties oor na ikone.",
+            "labeled": "Ikone en etikette",
+            "icons": "Slegs ikone"
+          },
+          "terminalToolbarButtons": {
+            "label": "Knoppies",
+            "description": "Skakel knoppies aan of af en verander hul volgorde.",
+            "reset": "Stel terug",
+            "moveUp": "Beweeg op",
+            "moveDown": "Beweeg af",
+            "tmuxHint": "Wys slegs terwyl tmux gekoppel is"
+          },
+          "keepOpenOnExit": {
+            "label": "Hou oopblad oop by afsluiting"
+          },
+          "forwardX11": {
+            "label": "X11-doorgif",
+            "description": "Wys vensters van grafiese programme wat jy in die terminaal begin, soos xclock of 'n instellingshulpmiddel. Vereis 'n X-bedienaar wat in Instellings, SSH Terminal, en X11Forwarding ja op die gasheer ingestel is."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Opdrag-outo-inkompleet",
+            "description": "Druk Tab terwyl jy 'n opdragnaam tik om uit opdragte wat jy voorheen geloop het, te kies. Lêernames en argumente word steeds in die skil voltooi"
+          },
+          "customThemes": {
+            "label": "Opgeslate temas"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Wys altyd makro-knoppies",
+            "description": "Hou die uitvoer- en verwyderknoppies onder elke makro sigbaar. Skakel af om dit slegs by hover te wys."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Wys altyd geskiedenis-knoppies",
+            "description": "Hou die kopieer- en verwyderknoppies onder elke opdrag sigbaar. Skakel af om dit slegs by hover te wys."
+          },
+          "displayTitle": "Vertoning",
+          "zmodem": {
+            "label": "rz en sz-lêeroordrae",
+            "description": "Laai lêers op en af met rz en sz (lrzsz) reg in die terminaal."
+          },
+          "rightClickAction": {
+            "label": "Regs-klik in die terminaal",
+            "description": "Hou Shift ingedruk om die terminaalmenu te kry, of kopieer en plak as die menu jou keuse hier is",
+            "copyPaste": "Kopieer of plak",
+            "menu": "Terminaalmenu",
+            "native": "Blaaiermenu"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V plak",
+            "description": "Skakel af om Ctrl+V na die shell te stuur. Ctrl+Shift+V plak steeds"
+          },
+          "copyOnSelect": {
+            "label": "Kopieer geselekteerde teks outomaties",
+            "description": "Kopieer teks sodra jy dit in die terminaal selekteer"
+          },
+          "gpuRendering": {
+            "label": "GPU-afbeelding",
+            "description": "Teken die terminaal met WebGL, wat bybly met swaar uitvoer. Skakel af as teks verkeerd lyk."
+          },
+          "inlineImages": {
+            "label": "Inlynbeelde",
+            "description": "Wys prente wat programme met sixel of die iTerm-beeldformaat druk, soos chafa of yazi voorskoue."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Plaaslike Terminaal"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Gebruik lewende terminaal-sessies",
+          "description": "Laat ander funksies, soos sessie-deling en -opname, toegang kry tot jou lewende terminaal-sessies."
+        },
+        "history": {
+          "title": "Lees opdraggeskiedenis",
+          "description": "Laat ander funksies, soos die AI-assistent, jou opdraggeskiedenis lees."
+        },
+        "monitor": {
+          "title": "Beskou almal se sessies",
+          "description": "Laat ander funksies, soos Sessie-opname, die lewende terminaal-sessies van elke gebruiker lys, beskou en beëindig."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminaal",
+        "addHost": "Voeg Gasheer by",
+        "applyGlobalThemeTooltip": "Pas hierdie tema toe",
+        "backgroundImageDesc": "Opsionele URL vir 'n terminaal-agtergrondprent",
+        "backgroundImageLabel": "Agtergrondprent-URL",
+        "backgroundImageOpacityLabel": "Agtergrondprent-deursigtigheid",
+        "backspaceMode": "Rugspasie-modus",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Rugspasie-modus",
+        "backspaceModeNormal": "Normaal (DEL)",
+        "behaviorAndAdvanced": "Gedrag & Gevorderd",
+        "bellStyle": "Bel-styl",
+        "bellStyleBoth": "Beide",
+        "bellStyleLabel": "Bel-styl",
+        "bellStyleNone": "Geen",
+        "bellStyleSound": "Klank",
+        "bellStyleVisual": "Visueel",
+        "colorTheme": "Kleurtema",
+        "cursorBlink": "Cursor-bliksem",
+        "cursorBlinking": "Cursor-bliksem",
+        "cursorBlinkingDesc": "Aktiveer bliksem-animasie vir die terminaal-cursor",
+        "cursorStyle": "Voorstyl",
+        "cursorStyleBar": "Staf",
+        "cursorStyleBlock": "Blok",
+        "cursorStyleLabel": "Voorstyl",
+        "cursorStyleUnderline": "Onderstreep",
+        "customThemeAnsiColors": "ANSI-kleure",
+        "customThemeBackground": "Agtergrond",
+        "customThemeBlack": "Swart",
+        "customThemeBlue": "Blou",
+        "customThemeBrightBlack": "Helder Swart",
+        "customThemeBrightBlue": "Helder Blou",
+        "customThemeBrightCyan": "Helder Sian",
+        "customThemeBrightGreen": "Helder Groen",
+        "customThemeBrightMagenta": "Helder Magenta",
+        "customThemeBrightRed": "Helder Rooi",
+        "customThemeBrightWhite": "Helder Wit",
+        "customThemeBrightYellow": "Helder Geel",
+        "customThemeColors": "Aangepaste kleure",
+        "customThemeCursor": "Voor",
+        "customThemeCursorAccent": "Voorklemtoon",
+        "customThemeCyan": "Sian",
+        "customThemeForeground": "Voorgrond",
+        "customThemeGreen": "Groen",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Rooi",
+        "customThemeResetTooltip": "Stel terug na verstek",
+        "customThemeSelection": "Seleksie",
+        "customThemeWhite": "Wit",
+        "customThemeYellow": "Geel",
+        "deleteGlobalThemeTooltip": "Verwyder hierdie tema",
+        "docsLink": "Bekyk dokumentasie",
+        "enableAutoMosh": "Aktiveer outo-Mosh",
+        "enableAutoMoshDesc": "Gebruik Mosh eerder as SSH indien beskikbaar",
+        "enableAutoTmux": "Aktiveer outo-tmux",
+        "autoTmuxAskWhenOne": "Vra wanneer een sessie bestaan",
+        "autoTmuxAskWhenOneDesc": "Wys die sessiekiezer selfs met een tmux-sessie, sodat 'n nuwe tabblad sy eie sessie kan begin in plaas daarvan om dit by te sluit",
+        "enableAutoTmuxDesc": "Hou jou skul en enige programme wat daarin loop lewendig oor verbreekte verbinding en blaaierherstarts deur binne tmux te loop (tmux moet op die gasheer geïnstalleer wees)",
+        "fastScrollModifier": "Vinnige skrol-wysiger",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Vinnige skrol-wysiger",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Vinnige skrol-gevoeligheid",
+        "fastScrollSensitivityLabel": "Vinnige skrol-gevoeligheid",
+        "fontFamily": "Lettertipefamilie",
+        "fontFamilyCustomHint": "Kies 'n ingeboude lettertipe, of kies Aangepas en tik die presiese naam van 'n lettertipe wat reeds op jou stelsel geïnstalleer is (bv. MesloLGS NF, Noto Sans Mono). Termix kan nie lettertipes vir jou installeer nie, installeer dit eers op jou bedryfstelsel.",
+        "fontFamilyCustomOption": "Aangepas...",
+        "fontFamilyCustomPlaceholder": "Presiese lettertipenaam, bv. MesloLGS NF",
+        "fontFamilyLabel": "Lettertipefamilie",
+        "fontSize": "Lettertipegrootte",
+        "fontSizeLabel": "Lettertipegrootte",
+        "hostNotFound": "Gasheer nie gevind nie",
+        "letterSpacing": "Letterafstand",
+        "letterSpacingPx": "Letterafstand (px)",
+        "paddingPx": "Afvulling (px)",
+        "lineHeight": "Reëlhoogte",
+        "lineHeightLabel": "Reëlhoogte",
+        "linkClickBehaviorConfirm": "Wys pop-up om te open of te kopieer",
+        "linkClickBehaviorDesc": "Beheer wat gebeur wanneer jy op 'n skakel in die terminaal klik. Ctrl+klik (Cmd+klik op Mac) maak dit altyd dadelik oop. Gebruik 'Standaard' om die app-vlakinstelling te volg.",
+        "linkClickBehaviorDirect": "Open direk",
+        "linkClickBehaviorModifier": "Maak oop met Ctrl+klik (Cmd+klik op Mac)",
+        "linkClickBehaviorLabel": "Skakelklik-gedrag",
+        "loadingHost": "Laai gasheer...",
+        "localEchoAuto": "Outomaties",
+        "localEchoDesc": "Voorspel veilige, afdrukbare toetsaanslae plaaslik op stadige verbindinge. Wagwoord-aanvrae en beheer-invoer word nooit weergegee nie.",
+        "localEchoLabel": "Plaaslike Echo",
+        "localEchoOff": "Af",
+        "localEchoOn": "Altyd aan",
+        "macOptionIsMetaLabel": "Opsie-toets stuur Meta",
+        "macOptionIsMetaShortDesc": "Deaktiveer om spesiale karakters (soos @ of |) met die Opsie/Alt-toets op macOS te tik in plaas daarvan om Meta te stuur",
+        "moshCommand": "MOSH-opdrag",
+        "moshCommandLabel": "MOSH-opdrag",
+        "noSavedThemes": "Nog geen temas gestoor nie",
+        "none": "Geen",
+        "passwordPromptAutoFillDesc": "Bied aan om die gestoorde wagwoord in te vul wanneer die terminaal daarvoor vra. Skakel af om nooit enige wagwoord outomaties in te vul op hierdie gasheer nie.",
+        "passwordPromptAutoFillLabel": "Bied Wagwoord-Outovulling Aan",
+        "autoReconnectLabel": "Outo-herverbinding",
+        "autoReconnectDesc": "Her verbind outomaties wanneer die SSH-verbinding verbygaan, soos na 'n netwerkstoring of slaapstand. Hou die terugrol geskiedenis.",
+        "rightClickSelectsWord": "Regsklik kies woord",
+        "rightClickSelectsWordLabel": "Regsklik kies woord",
+        "rightClickSelectsWordShortDesc": "Kies die woord onder die cursor by regsklik",
+        "wheelZoomLabel": "Zoom met Ctrl/Cmd + Rol",
+        "wheelZoomShortDesc": "Verander die lettergrootte deur te rol terwyl jy Ctrl of Cmd ingedruk hou",
+        "saveAsGlobalTheme": "Stoor as Globale Tema",
+        "saveGlobalThemeError": "Kon nie tema stoor nie",
+        "saveGlobalThemeNamePrompt": "Voer 'n naam in vir hierdie tema",
+        "saveGlobalThemeSuccess": "Tema gestoor",
+        "savedThemesLabel": "Gestoorde Temas",
+        "scrollbackBufferLabel": "Terugrol-buffer",
+        "scrollbackMaxLines": "Maksimum aantal reëls wat in geskiedenis gehou word",
+        "sudoPasswordAutoFill": "Sudo-wagwoord outovulling",
+        "sudoPasswordAutoFillDesc": "Stoor 'n sudo-wagwoord sodat gasheer-metriek, terminaal-aanvrae en ander voorregte opdragte outomaties kan uitvoer.",
+        "sudoPasswordAutoFillLabel": "Sudo-wagwoord outovulling",
+        "suPasswordAutoFillLabel": "Su-wagwoord outovulling",
+        "suPasswordAutoFillDesc": "Bied by 'n su-aanwysing die wagwoord wat op 'n ander gasheer met dieselfde adres gestoor is, en die gebruiker waarna su omskakel",
+        "syntaxCategoryIpAddresses": "IP-adresse",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Logvlakke",
+        "syntaxCategoryLogLevelsDesc": "fout, waarsku, inligting, ontfouting, dodelik",
+        "syntaxCategoryNumbers": "Gemerkte Nommer",
+        "syntaxCategoryNumbersDesc": "poort 8080, uitgang 1, status 404",
+        "syntaxCategoryPaths": "Lêerpad",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Tydstempels",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL's",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Kleur terminaal-uitvoer (foute, paaie, IP's, tydstempels)",
+        "syntaxHighlightingLabel": "Sintaksis-verligting",
+        "terminalAppearance": "Terminaal-verskynsel",
+        "theme": "Tema",
+        "themePreview": "Tema-voorskou",
+        "useSSHTitleDesc": "Dateer die oortjie se titel op vanaf die skul se venstertitel in plaas van die gasheernaam",
+        "useSSHTitleLabel": "Gebruik SSH-venstertitel",
+        "proxmoxLastSyncStatus": {
+          "success": "Sukses"
+        },
+        "guac": {
+          "permissionLevel": "Toestemmingsvlak"
+        },
+        "deleteGlobalThemeConfirm": "Vee die tema {{name}} uit?",
+        "keepOpenOnExitLabel": "Hou oopblad oop by afsluiting",
+        "keepOpenOnExitDesc": "Wanneer die skil afsluit of die verbinding verbygaan, hou die oopblad en sy uitset. Druk Enter om weer te verbind."
+      },
+      "nav": {
+        "history": "Geskiedenis",
+        "localTerminal": "Plaaslike Terminaal",
+        "terminal": "Terminaal",
+        "macros": "Makro's"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Maak nuwe plaaslike terminaal oop",
+        "copy": "Kopieer seleksie",
+        "paste": "Plak",
+        "clearConsole": "Vee konsole uit",
+        "sendControlCode": "Stuur Ctrl+letter sein",
+        "sendText": "Stuur teks",
+        "controlCodeLabel": "Letter",
+        "textLabel": "Teks om te stuur",
+        "appendEnterLabel": "Druk Enter na stuur",
+        "clipboardPermissionNote": "Mag dalk vra vir knipbord-toestemming by eerste gebruik in sommige blaaiers.",
+        "textRequired": "Voer die teks in om te stuur",
+        "controlCodeRequired": "Voer 'n enkele letter in vir die beheerkode",
+        "builtIn": {
+          "copyCtrlC": "Kopieer seleksie (Ctrl+C, slegs wanneer teks geselekteer is)",
+          "copyCtrlShiftC": "Kopieer seleksie (Ctrl+Shift+C)",
+          "copyCmdC": "Kopieer seleksie (Cmd+C)",
+          "pasteCtrlShiftV": "Plak van knipbord (Ctrl+Shift+V)",
+          "ctrlW": "Stuur Ctrl+W na shell (geblokkeer van sluit blaaier-oortjie)",
+          "ctrlT": "Stuur Ctrl+T na shell (geblokkeer van oopmaak blaaier-oortjie)",
+          "ctrlN": "Stuur Ctrl+N na shell (geblokkeer van oopmaak blaaier-venster)",
+          "ctrlQ": "Stuur Ctrl+Q na shell (geblokkeer van verlaat blaaier)"
+        },
+        "toggleBroadcast": "Skakel uitsaai aan of af"
+      },
+      "macros": {
+        "title": "Makro's",
+        "description": "Voer 'n gestoorde reeks opdragte in 'n terminaal uit, en reageer op wat die bediener terugstuur.",
+        "target": "Teiken",
+        "noTerminal": "Geen terminaal oop nie",
+        "empty": "Nog geen makro's nie",
+        "emptyHint": "Skep 'n makro om 'n terminaal-vloei te outomatiseer, soos aanmeld, 'n diens herbegin, of reageer op promps.",
+        "create": "Nuwe makro",
+        "noMatches": "Geen makro's pas nie.",
+        "stepCount_one": "{{count}} stap",
+        "stepCount_other": "{{count}} stappe",
+        "back": "Terug na makro's",
+        "name": "Naam",
+        "namePlaceholder": "Herbegin webbediener",
+        "nameRequired": "Geef die makro 'n naam voordat jy stoor",
+        "descriptionLabel": "Beskrywing",
+        "descriptionPlaceholder": "Wat hierdie makro doen (opsioneel)",
+        "save": "Stoor",
+        "saved": "Makro gestoor",
+        "saveFailed": "Kon nie die makro stoor nie",
+        "delete": "Vee uit",
+        "deleteTitle": "Vee hierdie makro uit?",
+        "deleteBody": "\"{{name}}\" sal permanent verwyder word. Dit kan nie ongedaan gemaak word nie.",
+        "deleted": "Makro uitgevee",
+        "cancel": "Kanselleer",
+        "run": "Voer uit",
+        "stop": "Stop",
+        "running": "Besig om uit te voer...",
+        "completed": "Makro voltooi",
+        "failed": "Makro misluk",
+        "timedOut": "Het oortyd wag vir {{pattern}}",
+        "needTerminal": "Maak eers 'n terminaal oop en maak 'n verbinding",
+        "noSteps": "Hierdie makro het nog geen stappe nie. Voeg een hieronder by.",
+        "addStep": "Stap byvoeg",
+        "removeStep": "Stap verwyder",
+        "confirmRunTitle": "Voer hierdie makro uit?",
+        "confirmRunBody": "\"{{name}}\" sal opdragte na {{host}} stuur.",
+        "confirmRunAction": "Voer makro uit",
+        "stepTypes": {
+          "send": {
+            "label": "Stuur opdrag",
+            "help": "Tik teks in die terminaal, presies asof jy dit self getik het."
+          },
+          "wait": {
+            "label": "Wag vir uitset",
+            "help": "Pouseer totdat die bediener die teks wat jy spesifiseer, soos 'n wagwoord-aanvraag, afdruk."
+          },
+          "delay": {
+            "label": "Pouseer",
+            "help": "Wag 'n vaste tydperk voor die volgende stap."
+          },
+          "if": {
+            "label": "As uitset bevat",
+            "help": "Kontroleer alles wat die bediener tot dusver afgedruk het, en voer dan een van twee takke uit."
+          },
+          "repeat": {
+            "label": "Herhaal",
+            "help": "Voer die stappe daarin 'n vasgestelde aantal kere uit."
+          }
+        },
+        "send": {
+          "text": "Opdrag of teks",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Druk Enter na stuur"
+        },
+        "wait": {
+          "pattern": "Wag totdat die uitset bevat",
+          "patternPlaceholder": "wagwoord:",
+          "timeout": "Gee op na",
+          "onTimeout": "As dit nooit verskyn nie",
+          "stop": "Stop die makro",
+          "continue": "Gaan tog voort"
+        },
+        "delay": {
+          "duration": "Wag vir"
+        },
+        "ifStep": {
+          "pattern": "As die uitset bevat",
+          "patternPlaceholder": "Aktief: aktief (lopend)",
+          "then": "Dan doen dit",
+          "else": "Anders doen dit"
+        },
+        "repeat": {
+          "count": "Aantal kere",
+          "times": "kere"
+        },
+        "match": {
+          "useRegex": "Ooreenstem met 'n reguliere uitdrukking",
+          "invalidRegex": "Nie 'n geldige reguliere uitdrukking nie, dit sal as plat teks ooreengestem word"
+        },
+        "seconds": "sekondes",
+        "search": "Soek makro's",
+        "settingsTitle": "Makro-instellings"
+      },
+      "errors": {
+        "remoteServerRequired": "Verre bediener vereis. Skakel 'n verre bediener in Instellings aan om hierdie verbindings tipe te gebruik."
+      },
+      "plugin": {
+        "name": "SSH-terminal",
+        "description": "SSH-terminaalsessies met oopblaaie, gesplitste skerm, geskiedenis, makro's en 'n plaaslike terminaal in die burebladtoepassing."
+      },
+      "zmodem": {
+        "waiting": "Die gasheer wag vir lêers (rz).",
+        "choose": "Kies lêers",
+        "sending": "Laai {{name}} op",
+        "receiving": "Laai {{name}} af",
+        "cancel": "Kanselleer oordrag"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Begin uitsaai van invoer",
+          "stop": "Stop uitsaai",
+          "stopShort": "Stop",
+          "on": "Uitsaai aan",
+          "paused": "Uitsaai gepouseer",
+          "pausedForPassword": "Gepouseer by wagwoordpromp",
+          "pause": "Pouseer",
+          "resume": "Hervat",
+          "members_one": "{{count}} terminaal",
+          "members_other": "{{count}} terminale",
+          "allOpen": "Almal oop",
+          "thisSplit": "Hierdie splitsing",
+          "sameFolder": "Selfde gids",
+          "offline": "Vanlyn",
+          "offlineCount_one": "{{count}} vanlyn",
+          "offlineCount_other": "{{count}} vanlyn",
+          "openMore": "Maak 'n ander terminaal oop om daarheen uit te saai",
+          "compose": "Stel saam",
+          "composeHint": "Skryf 'n opdrag. Ctrl+Enter stuur dit na die groep",
+          "send": "Stuur",
+          "pressEnter": "Druk Enter",
+          "skipped_one": "Het {{count}} terminaal oorgeslaan wat vanlyn is of 'n wagwoord vra",
+          "skipped_other": "Het {{count}} terminale oorgeslaan wat vanlyn is of 'n wagwoord vra"
+        },
+        "fill": {
+          "label": "Vul wagwoord in",
+          "done_one": "Het die wagwoord in {{count}} terminaal ingevul",
+          "done_other": "Het die wagwoord in {{count}} terminale ingevul",
+          "noPassword_one": "Geen gestoorde wagwoord vir {{count}} terminaal nie",
+          "noPassword_other": "Geen gestoorde wagwoord vir {{count}} terminale nie",
+          "notAsking_one": "{{count}} terminaal vra nie vir 'n wagwoord nie",
+          "notAsking_other": "{{count}} terminale vra nie vir 'n wagwoord nie"
+        },
+        "find": {
+          "all": "Soek in alle terminale",
+          "badRegex": "Hierdie regex is nie geldig nie",
+          "capped": "Wys die eerste {{count}} resultate"
+        },
+        "watch": {
+          "title": "Monitor uitvoer",
+          "note": "Reëls word uitgevoer terwyl Termix oop is. Waarskuwings noem die reël en gasheer, nooit die uitvoer nie.",
+          "name": "Reël naam",
+          "when": "Waarskuwing wanneer",
+          "kindMatch": "Uitvoer stem ooreen",
+          "kindQuiet": "Uitvoer word stil",
+          "kindActivity": "Nuwe uitvoer in die agtergrond",
+          "pattern": "Teks om na te soek",
+          "seconds": "Sekondes van stilte",
+          "add": "Voeg reël by",
+          "delete": "Verwyder reël",
+          "describeMatch": "Stem ooreen met {{pattern}}",
+          "describeQuiet_one": "Stil vir {{count}} sekonde",
+          "describeQuiet_other": "Stil vir {{count}} sekondes",
+          "describeActivity": "Nuwe uitvoer in die agtergrond",
+          "nameRequired": "Geef die reël 'n naam",
+          "patternRequired": "Voer die teks in om na te soek",
+          "badRegex": "Hierdie regex is nie geldig nie",
+          "secondsRequired": "Voer 1 sekonde of meer in",
+          "fired": "{{rule}} op {{host}}",
+          "saveFailed": "Kon nie die waaksaamheidsreëls stoor nie",
+          "active_one": "{{count}} monitorreël aan",
+          "active_other": "{{count}} monitorreëls aan"
+        },
+        "output": {
+          "save": "Stoor uitset",
+          "copy": "Kopieer uitset",
+          "saveSelection": "Stoor seleksie",
+          "empty": "Daar is niks om te stoor nie",
+          "copied": "Uitset gekopieer",
+          "copyFailed": "Kon nie die uitset kopieer nie"
+        },
+        "fix": {
+          "resetDisplay": "Stel vertoning terug",
+          "clearScrollback": "Vee scrollback uit",
+          "resetShell": "Stel shell terug",
+          "resetShellTitle": "Stel die shell terug?",
+          "resetShellDescription": "Dit tik stty sane en reset by die prompt. Enige teks op die lyn word daarmee uitgevoer."
+        },
+        "keys": {
+          "title": "Stuur sleutel",
+          "custom": "Ctrl + letter",
+          "customTitle": "Stuur Ctrl + letter",
+          "customDescription": "Tik die letter om saam met Ctrl te stuur"
+        },
+        "menu": {
+          "copy": "Kopieer",
+          "paste": "Plak",
+          "selectAll": "Selekteer alles",
+          "find": "Soek",
+          "clear": "Vee uit"
+        },
+        "openTerminalFirst": "Maak 'n SSH-terminal oop om sy gereedskap te gebruik"
+      },
+      "operations": {
+        "check": {
+          "title": "Kontroleer SSH-aanmelding"
+        },
+        "history": {
+          "title": "Onlangse opdragte"
+        },
+        "open": {
+          "title": "Maak 'n terminale-sessie oop",
+          "description": "Maak 'n werklike terminaal op die gasheer oop wat oop bly tussen oproepe, vir programme wat vrae stel of aanhou loop. Gee 'n sessionId terug. Die gebruiker kan dieselfde sessie in 'n oortjie oopmaak om te kyk of oor te neem. Vir een opdrag is Voer 'n opdrag uit eenvoudiger."
+        },
+        "send": {
+          "title": "Tik in 'n terminale-sessie",
+          "description": "Tik teks in 'n sessie van Maak 'n terminale-sessie oop en gee terug wat die gasheer daarna gedruk het. resourceKey is die sessionId.",
+          "text": "Teks",
+          "enter": "Druk Enter daarna",
+          "wait": "Wag vir uitvoer (sekondes)"
+        },
+        "screen": {
+          "title": "Lees 'n terminale-sessie",
+          "description": "Gee die nuutste uitvoer van 'n sessie van Maak 'n terminale-sessie oop terug, as plat teks. resourceKey is die sessionId."
+        },
+        "close": {
+          "title": "Maak 'n terminale-sessie toe",
+          "description": "Beëindig 'n sessie van Maak 'n terminale-sessie oop. resourceKey is die sessionId."
+        },
+        "run": {
+          "title": "Voer 'n opdrag uit",
+          "description": "Voer 'n skilopdrag op die gasheer oor SSH uit en gee die uitvoer en uitgangkode terug. Geen terminaal, dus kry programme wat vrae stel geen antwoord nie.",
+          "command": "Opdrag",
+          "timeout": "Stop na (sekondes)"
+        },
+        "login": {
+          "title": "SSH-aanmelding"
+        },
+        "sessions": {
+          "title": "Oop terminaal-sessies"
+        },
+        "session": {
+          "title": "Terminaal-sessies",
+          "state": "Toestand",
+          "started": "Begin"
+        }
+      },
+      "card": {
+        "title": "Oop terminale",
+        "loading": "Laai tans...",
+        "empty": "Geen oop terminaal-sessies nie",
+        "agent": "KI",
+        "connected": "Verbind",
+        "detached": "Ontkoppel",
+        "tmux": "tmux {{name}}",
+        "refresh": "Verfris"
+      }
     }
   }
 }

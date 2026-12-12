@@ -2006,6 +2006,932 @@
           "title": "在线"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "添加",
+        "arrowDown": "向下箭头",
+        "arrowLeft": "向左箭头",
+        "arrowRight": "向右箭头",
+        "arrowUp": "向上箭头",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "完成",
+        "editQuickKeys": "编辑快捷键",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "粘贴",
+        "quickKeyPlaceholder": "例如 sudo ",
+        "quickKeysDesc": "点击 × 可移除。最多支持 8 个字符。",
+        "quickKeysTitle": "快捷键",
+        "removeQuickKey": "移除",
+        "resetDefaults": "恢复默认设置",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "使用原生 WebSocket 传输连接到 Cloudflare Tunnel 后的主机，无需将原始 22 端口暴露给公网。",
+        "enableCloudflareTunnel": "启用 Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "使用主机的主地址，通过 Cloudflare Zero Trust (WSS) 路由 SSH 流量，而不是直接使用 TCP 套接字。",
+        "cloudflareTunnelHostname": "隧道主机名",
+        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel 中路由到您 SSH 源服务的公共域名（留空则使用主机的主地址）。",
+        "cloudflareTunnelPort": "隧道端口",
+        "cloudflareTunnelPortDesc": "Cloudflare 上的边缘 HTTPS/WSS 端口（默认为 443）。",
+        "cloudflareTunnelClientId": "服务令牌客户端 ID",
+        "cloudflareTunnelClientIdDesc": "可选的 CF-Access-Client-Id 标头。仅在 Cloudflare Access Zero Trust 策略强制使用服务令牌时才需要。",
+        "cloudflareTunnelClientSecret": "服务令牌客户端密钥",
+        "cloudflareTunnelClientSecretDesc": "用于 Cloudflare Access 身份验证的可选 CF-Access-Client-Secret 标头。",
+        "clipboardHttpWarning": "无法读取剪贴板。某些浏览器限制在非 HTTPS 环境下访问剪贴板——请尝试使用 Ctrl+V，或通过 HTTPS 提供 Termix 服务。",
+        "connecting": "正在连接...",
+        "connectionLost": "连接已断开",
+        "requestAccess": "请求访问",
+        "verifyAccess": "验证",
+        "recording": "正在录制",
+        "editHost": "编辑主机",
+        "connectionRejected": "连接被服务器拒绝。请检查您的身份验证和网络配置。",
+        "connectionTimeout": "连接超时",
+        "hostKeyRejected": "SSH 主机密钥验证被拒绝。连接已取消。",
+        "linkDialogCopy": "复制",
+        "linkDialogOpen": "打开",
+        "linkDialogTitle": "打开链接",
+        "maxReconnectAttemptsReached": "已达到最大重连尝试次数",
+        "noHostSelected": "未选择主机",
+        "passwordPromptFillTitle": "是否在此提示符中填入已保存的密码？",
+        "suPasswordFillTitle": "是否填入 {{user}} 的已保存密码？",
+        "reconnect": "重新连接",
+        "reconnected": "重新连接成功",
+        "reconnecting": "正在重新连接...（{{attempt}}/{{max}}）",
+        "autoReconnecting": "连接已断开，正在重新连接...",
+        "searchCaseSensitive": "区分大小写",
+        "searchClose": "关闭（Escape）",
+        "searchNext": "下一个匹配项（Enter）",
+        "searchNoResults": "无结果",
+        "searchPlaceholder": "查找",
+        "searchPrevious": "上一个匹配项（Shift+Enter）",
+        "searchRegex": "使用正则表达式",
+        "searchResultCount": "{{index}} / {{count}}",
+        "searchWholeWord": "全字匹配",
+        "sessionTakenOver": "此会话已在另一个窗口或标签页中打开。",
+        "tmuxAttached": "已连接的客户端",
+        "tmuxAttachedCount_other": "{{count}} 个已附加",
+        "tmuxCopyHint": "调整选区并按 Enter 键复制到剪贴板",
+        "tmuxCreateNew": "启动新会话",
+        "tmuxDetached": "已从 tmux 会话分离",
+        "tmuxLastActivity": "最后活动时间",
+        "tmuxSessionAttached": "tmux 会话已附加：{{name}}",
+        "tmuxSessionCreated": "tmux 会话已创建：{{name}}",
+        "tmuxSessionPickerDesc": "在此主机上找到现有的 tmux 会话。请选择一个以重新附加，或创建新会话。",
+        "tmuxSessionPickerTitle": "tmux 会话",
+        "tmuxTimeDays": "{{count}} 天前",
+        "tmuxTimeHours": "{{count}} 小时前",
+        "tmuxTimeJustNow": "刚刚",
+        "tmuxTimeMinutes": "{{count}} 分钟前",
+        "tmuxUnavailable": "远程主机未安装 tmux，已回退到标准 shell",
+        "tmuxWindowCount_other": "{{count}} 个窗口",
+        "tmuxWindows": "窗口",
+        "unknownError": "发生未知错误",
+        "websocketAbnormalClose": "连接意外关闭。这可能是由于反向代理或 SSL 配置问题导致的。请检查服务器日志。",
+        "websocketError": "WebSocket 连接错误",
+        "clipboardReadFailed": "读取剪贴板失败。请确保已授予剪贴板权限。",
+        "clipboardWriteFailed": "复制到剪贴板失败。请确保页面通过 HTTPS 或 localhost 提供服务。",
+        "connected": "已连接",
+        "totpCodeLabel": "验证码",
+        "duplicateTab": "复制标签页",
+        "imageChooseFile": "选择图像文件",
+        "imageUploaded": "图像已上传：{{path}}",
+        "imageClipboardUnavailable": "此浏览器无法从剪贴板读取图像",
+        "imageClipboardEmpty": "剪贴板中未找到图像",
+        "fileDropHint": "拖放文件以上传",
+        "fileDropFolder": "无法上传文件夹。请改为拖放其中的文件",
+        "fileTooLarge": "{{name}} 大于 50 MB。请使用 rz 或文件管理器上传更大的文件",
+        "localShell": "本地终端 shell",
+        "localBackendUnreachable": "无法连接到本地后端",
+        "processExited": "进程已退出（{{code}}）",
+        "sharedAuthLoadFailed": "无法加载共享 SSH 登录信息",
+        "sessionExpiredLogin": "您的 Termix 会话已结束。请重新登录。",
+        "imageUploadFailed": "图片上传失败",
+        "imageUploadedNotPasted": "图片已上传，但终端未打开，无法粘贴：{{path}}",
+        "fileUploaded": "文件已上传：{{path}}",
+        "fileUploadFailed": "文件上传失败",
+        "fileUploadedNotPasted": "文件已上传，但终端未处于可粘贴状态：{{path}}",
+        "clipboardImageReadFailed": "无法读取剪贴板",
+        "autocompleteHintComplete": "按 Tab 或 Enter 完成",
+        "autocompleteHintNavigate": "↑↓ 导航",
+        "autocompleteHintClose": "按 Esc 关闭",
+        "cloudflareTunnelClientSecretPlaceholder": "可选的服务令牌密钥",
+        "cloudflareTunnelClientSecretPlaceholderNew": "新的服务令牌密钥",
+        "secretSaved": "已保存",
+        "secretReplace": "替换",
+        "secretClear": "清除",
+        "secretCancel": "取消",
+        "hideSecret": "隐藏密钥",
+        "showSecret": "显示密钥",
+        "sessionEndedKeepOpen": "会话已结束。按 Enter 键重新连接。",
+        "askUsername": {
+          "title": "登录身份",
+          "description": "{{host}} 每次都会要求输入用户名。请输入要用于登录的用户名。",
+          "connect": "连接",
+          "cancelled": "未提供用户名"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "分离 tmux",
+        "detachTmuxDescription": "从 tmux 会话中分离",
+        "image": "图像",
+        "label": "终端工具栏",
+        "more": "更多",
+        "paste": "粘贴图像",
+        "settingsTitle": "工具栏",
+        "upload": "上传图像",
+        "uploadingImage": "上传中...",
+        "tools": "工具"
+      },
+      "history": {
+        "noTerminalSelected": "未选择终端",
+        "noTerminalSelectedHint": "打开 SSH 终端标签页以查看其命令历史记录",
+        "searchPlaceholder": "搜索历史记录...",
+        "clearAll": "全部清除",
+        "noHistoryEntries": "无历史记录",
+        "trackingDisabled": "历史记录跟踪已禁用",
+        "trackingDisabledHint": "在此主机的 SSH 终端标签页中启用命令历史记录。",
+        "commandCount_other": "{{count}} 条命令",
+        "deleteConfirm": "要从历史记录中删除此命令吗？",
+        "clearAllConfirm": "要清除此主机的所有命令历史记录吗？",
+        "clearFailed": "无法清除历史记录",
+        "deleteFailed": "无法删除该命令",
+        "settingsTitle": "历史记录设置"
+      },
+      "terminalPanels": {
+        "settingsTitle": "面板"
+      },
+      "touchInput": {
+        "enabled": "启用触摸输入",
+        "enabledDesc": "允许在终端中使用单指触摸滚动",
+        "momentumEnabled": "启用惯性滚动",
+        "momentumEnabledDesc": "滑动后继续短暂滚动",
+        "advanced": "高级",
+        "resetDefaults": "恢复默认设置",
+        "dragThreshold": "拖拽阈值",
+        "maxWheelDelta": "最大滚轮增量",
+        "momentumSampleWindow": "惯性采样窗口",
+        "releaseGracePeriod": "释放宽限期",
+        "minimumVelocity": "最小速度",
+        "maximumVelocity": "最大速度",
+        "maximumDuration": "最大持续时间",
+        "maximumTravel": "最大行程",
+        "decayTime": "衰减时间",
+        "pixelsPerTick": "每滴像素数",
+        "maximumFrameInterval": "最大帧间隔",
+        "maximumTicksPerFrame": "每帧最大滴数"
+      },
+      "imageStorage": {
+        "instanceId": "终端会话实例 ID",
+        "instanceIdDesc": "已连接的终端标签页之一的实例 ID，用于测试可见性。",
+        "selectedModeUnavailable": "不可用",
+        "test": "测试",
+        "testing": "正在测试...",
+        "testFailed": "图片存储测试失败",
+        "testConnected": "终端会话已连接。",
+        "testNotConnected": "没有与此实例 ID 对应的已连接终端会话。",
+        "testSelectedMode": "上传将使用：{{mode}}",
+        "testLocalVisible": "本地目录对已连接的主机可见。",
+        "testLocalNotVisible": "本地目录对已连接的主机不可见。"
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "触控输入",
+            "images": "图片存储",
+            "sessions": "会话",
+            "x11": "X11 转发"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "终端会话持久化",
+            "description": "断开连接的终端在服务器上保持存活的时间，超时后将被关闭。最小 1 分钟，最大 1440 分钟。对于需要在此时间之后仍然存活的会话，请在主机上启用 Auto-Tmux。"
+          },
+          "commandHistoryEnabled": {
+            "label": "命令历史",
+            "description": "允许记录命令历史。禁用后，无论主机设置如何，都不会保存历史记录。"
+          },
+          "imageStorageMode": {
+            "label": "存储模式",
+            "description": "粘贴和上传的终端图片的写入位置。自动模式根据连接方式选择，本地和远程 (SFTP) 为固定模式。",
+            "auto": "自动",
+            "local": "本地",
+            "remoteSftp": "远程 (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "本地目录",
+            "description": "Termix 后端上本地模式写入图片的绝对路径。保存后不再显示。留空则使用 TERMIX_IMAGE_DIR。"
+          },
+          "imageHostPath": {
+            "label": "主机路径",
+            "description": "终端代理接收到的本地目录在主机侧的视图。"
+          },
+          "imageTtlMs": {
+            "label": "TTL (毫秒)",
+            "description": "上传图片的保留时间，单位为毫秒。留空则使用 TERMIX_IMAGE_TTL_MS 或一小时。"
+          },
+          "imageMaxCount": {
+            "label": "最大图片数量",
+            "description": "同时保留的最大图片数量。留空则使用 TERMIX_MAX_IMAGE_COUNT 或 100。"
+          },
+          "imageMaxBytes": {
+            "label": "最大存储字节数",
+            "description": "同时保留的图片最大字节数。留空则使用 TERMIX_MAX_IMAGE_STORAGE_BYTES 或 5 GiB。"
+          },
+          "sessionPersistence": {
+            "label": "断开连接后保留会话",
+            "description": "在服务器上保持断开连接的终端存活上述时间，以便重新打开其标签页时可以从断点继续。"
+          },
+          "x11Display": {
+            "label": "X11 转发的 X 服务器",
+            "description": "启用 X11 转发的主机窗口显示位置，例如 localhost:0。该地址必须能从 Termix 服务器访问，因此这主要适用于在本机运行 VcXsrv、XQuartz 或 Xwayland 的桌面版应用。留空以关闭 X11 转发。",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "显示工具栏",
+            "description": "位于终端边缘的一栏，包含此主机的工具和实时统计信息。"
+          },
+          "enableTerminalPanels": {
+            "label": "显示面板栏",
+            "description": "位于终端旁边的栏，用于打开文件、容器和指标面板。"
+          },
+          "terminalPanelSide": {
+            "label": "位置",
+            "description": "面板首次打开的位置。您仍可以从面板中移动它。",
+            "right": "右侧",
+            "left": "左侧",
+            "bottom": "底部"
+          },
+          "terminalPanelButtons": {
+            "label": "面板",
+            "description": "开启或关闭面板，并更改其顺序。",
+            "reset": "重置",
+            "moveUp": "上移",
+            "moveDown": "下移"
+          },
+          "terminalToolbarPosition": {
+            "label": "位置",
+            "description": "工具栏位于终端的哪条边缘。",
+            "bottom": "底部",
+            "top": "顶部"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "实时统计",
+            "description": "在工具栏右侧显示主机的实时统计信息。"
+          },
+          "enableCommandHistory": {
+            "label": "命令历史",
+            "description": "记录在此终端中运行的命令，用于历史和自动补全"
+          },
+          "connectFrom": {
+            "label": "连接来源（移动应用）",
+            "description": "移动应用为此主机打开 SSH 的位置：手机、此服务器，或手机能直接访问该主机时。",
+            "auto": "自动",
+            "device": "手机",
+            "server": "此服务器"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "通过 WebSocket 将 SSH 流量路由到 Cloudflare Zero Trust"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tunnel 主机名",
+            "description": "Cloudflare Tunnel 公共主机名"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Tunnel 端口",
+            "description": "Cloudflare 边缘 HTTPS/WSS 端口"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access 服务令牌客户端 ID"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access 服务令牌客户端密钥"
+          },
+          "enableTerminal": {
+            "label": "启用终端",
+            "description": "为此主机提供 SSH 终端。"
+          },
+          "theme": {
+            "label": "主题"
+          },
+          "cursorBlink": {
+            "label": "光标闪烁"
+          },
+          "cursorStyle": {
+            "label": "光标样式"
+          },
+          "fontSize": {
+            "label": "字体大小"
+          },
+          "fontFamily": {
+            "label": "字体"
+          },
+          "scrollback": {
+            "label": "回滚行数"
+          },
+          "letterSpacing": {
+            "label": "字间距"
+          },
+          "padding": {
+            "label": "内边距"
+          },
+          "lineHeight": {
+            "label": "行高"
+          },
+          "bellStyle": {
+            "label": "响铃"
+          },
+          "minimumContrastRatio": {
+            "label": "最小对比度"
+          },
+          "backgroundImage": {
+            "label": "背景图片"
+          },
+          "backgroundImageOpacity": {
+            "label": "背景图片不透明度"
+          },
+          "customThemeColors": {
+            "label": "自定义主题颜色"
+          },
+          "rightClickSelectsWord": {
+            "label": "右键单击选择单词"
+          },
+          "wheelZoom": {
+            "label": "使用 Ctrl 或 Cmd 加滚轮缩放"
+          },
+          "macOptionIsMeta": {
+            "label": "Option 键作为 Meta 键"
+          },
+          "fastScrollModifier": {
+            "label": "快速滚动修饰键"
+          },
+          "fastScrollSensitivity": {
+            "label": "快速滚动速度"
+          },
+          "backspaceMode": {
+            "label": "退格键"
+          },
+          "autoMosh": {
+            "label": "自动启用 Mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh 命令"
+          },
+          "autoTmux": {
+            "label": "自动启用 tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "存在一个 tmux 会话时询问"
+          },
+          "useSSHTitle": {
+            "label": "使用 SSH 标题"
+          },
+          "syntaxHighlighting": {
+            "label": "语法高亮"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "语法高亮类别"
+          },
+          "linkClickBehavior": {
+            "label": "链接点击行为"
+          },
+          "localEcho": {
+            "label": "本地回显"
+          },
+          "passwordPromptAutoFill": {
+            "label": "提供填充密码提示"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "填充 sudo 提示"
+          },
+          "suPasswordAutoFill": {
+            "label": "自动填充 su 提示"
+          },
+          "autoReconnect": {
+            "label": "自动重新连接"
+          },
+          "terminalToolbarLabels": {
+            "label": "按钮标签",
+            "description": "窄终端会自动隐藏标签，仅显示图标。",
+            "labeled": "图标和标签",
+            "icons": "仅图标"
+          },
+          "terminalToolbarButtons": {
+            "label": "按钮",
+            "description": "开启或关闭按钮，并调整其顺序。",
+            "reset": "重置",
+            "moveUp": "上移",
+            "moveDown": "下移",
+            "tmuxHint": "仅在连接 tmux 时显示"
+          },
+          "keepOpenOnExit": {
+            "label": "退出时保持标签页打开"
+          },
+          "forwardX11": {
+            "label": "X11 转发",
+            "description": "显示在终端中启动的图形程序窗口，如 xclock 或设置工具。需要在设置中配置 X 服务器，并在主机上启用 X11Forwarding yes。"
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "命令自动补全",
+            "description": "输入命令名称时按 Tab 键，可从之前运行过的命令中选择。文件名和参数仍由 Shell 自动补全。"
+          },
+          "customThemes": {
+            "label": "已保存的主题"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "始终显示宏按钮",
+            "description": "保持每个宏下方的运行和删除按钮可见。关闭后仅在悬停时显示。"
+          },
+          "historyAlwaysShowActions": {
+            "label": "始终显示历史记录按钮",
+            "description": "保持每个命令下方的复制和删除按钮可见。关闭后仅在悬停时显示。"
+          },
+          "displayTitle": "显示",
+          "zmodem": {
+            "label": "rz 和 sz 文件传输",
+            "description": "在终端中直接使用 rz 和 sz (lrzsz) 上传和下载文件。"
+          },
+          "rightClickAction": {
+            "label": "终端中的右键操作",
+            "description": "按住 Shift 键可显示终端菜单，或者如果此处选择了菜单，则执行复制和粘贴操作",
+            "copyPaste": "复制或粘贴",
+            "menu": "终端菜单",
+            "native": "浏览器菜单"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V 粘贴",
+            "description": "关闭后，Ctrl+V 将发送给 Shell。Ctrl+Shift+V 仍用于粘贴"
+          },
+          "copyOnSelect": {
+            "label": "自动复制选中的文本",
+            "description": "在终端中选中文本后立即复制"
+          },
+          "gpuRendering": {
+            "label": "GPU 渲染",
+            "description": "使用 WebGL 绘制终端，以应对大量输出。如果文本显示异常，请关闭此选项。"
+          },
+          "inlineImages": {
+            "label": "内联图片",
+            "description": "显示程序通过 sixel 或 iTerm 图片格式输出的图片，如 chafa 或 yazi 预览。"
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "本地终端"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "使用实时终端会话",
+          "description": "允许其他功能（如会话共享和录制）访问您的实时终端会话。"
+        },
+        "history": {
+          "title": "读取命令历史",
+          "description": "允许其他功能（如 AI 助手）读取您的命令历史。"
+        },
+        "monitor": {
+          "title": "监视所有用户的会话",
+          "description": "允许其他功能（如会话录制）列出、查看和结束所有用户的实时终端会话。"
+        }
+      },
+      "hosts": {
+        "tabTerminal": "终端",
+        "addHost": "添加主机",
+        "applyGlobalThemeTooltip": "应用此主题",
+        "backgroundImageDesc": "终端背景图片的可选 URL",
+        "backgroundImageLabel": "背景图片 URL",
+        "backgroundImageOpacityLabel": "背景图片透明度",
+        "backspaceMode": "退格键模式",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "退格键模式",
+        "backspaceModeNormal": "正常 (DEL)",
+        "behaviorAndAdvanced": "行为与高级设置",
+        "bellStyle": "响铃样式",
+        "bellStyleBoth": "两者",
+        "bellStyleLabel": "响铃样式",
+        "bellStyleNone": "无",
+        "bellStyleSound": "声音",
+        "bellStyleVisual": "视觉",
+        "colorTheme": "配色方案",
+        "cursorBlink": "光标闪烁",
+        "cursorBlinking": "光标闪烁",
+        "cursorBlinkingDesc": "启用终端光标的闪烁动画",
+        "cursorStyle": "光标样式",
+        "cursorStyleBar": "竖线",
+        "cursorStyleBlock": "方块",
+        "cursorStyleLabel": "光标样式",
+        "cursorStyleUnderline": "下划线",
+        "customThemeAnsiColors": "ANSI 颜色",
+        "customThemeBackground": "背景",
+        "customThemeBlack": "黑色",
+        "customThemeBlue": "蓝色",
+        "customThemeBrightBlack": "亮黑",
+        "customThemeBrightBlue": "亮蓝",
+        "customThemeBrightCyan": "亮青",
+        "customThemeBrightGreen": "亮绿",
+        "customThemeBrightMagenta": "亮品红",
+        "customThemeBrightRed": "亮红",
+        "customThemeBrightWhite": "亮白",
+        "customThemeBrightYellow": "亮黄",
+        "customThemeColors": "自定义颜色",
+        "customThemeCursor": "光标",
+        "customThemeCursorAccent": "光标强调色",
+        "customThemeCyan": "青色",
+        "customThemeForeground": "前景",
+        "customThemeGreen": "绿色",
+        "customThemeMagenta": "品红",
+        "customThemeRed": "红色",
+        "customThemeResetTooltip": "重置为默认值",
+        "customThemeSelection": "选区",
+        "customThemeWhite": "白色",
+        "customThemeYellow": "黄色",
+        "deleteGlobalThemeTooltip": "删除此主题",
+        "docsLink": "查看文档",
+        "enableAutoMosh": "启用自动 Mosh",
+        "enableAutoMoshDesc": "如果可用，优先使用 Mosh 而非 SSH",
+        "enableAutoTmux": "启用自动 Tmux",
+        "autoTmuxAskWhenOne": "存在一个会话时询问",
+        "autoTmuxAskWhenOneDesc": "即使只有一个 tmux 会话也显示会话选择器，以便新标签页可以启动自己的会话而不是加入现有会话",
+        "enableAutoTmuxDesc": "通过在 tmux 中运行，保持您的 Shell 及其中的进程在断开连接和浏览器重启后仍然存活（主机上必须已安装 tmux）",
+        "fastScrollModifier": "快速滚动修饰键",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "快速滚动修饰键",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "快速滚动灵敏度",
+        "fastScrollSensitivityLabel": "快速滚动灵敏度",
+        "fontFamily": "字体族",
+        "fontFamilyCustomHint": "选择一个内置字体，或选择“自定义”并输入您系统中已安装的字体确切名称（例如 MesloLGS NF、Noto Sans Mono）。Termix 无法为您安装字体，请先在操作系统中安装。",
+        "fontFamilyCustomOption": "自定义...",
+        "fontFamilyCustomPlaceholder": "确切字体名称，例如 MesloLGS NF",
+        "fontFamilyLabel": "字体族",
+        "fontSize": "字体大小",
+        "fontSizeLabel": "字体大小",
+        "hostNotFound": "未找到主机",
+        "letterSpacing": "字间距",
+        "letterSpacingPx": "字间距 (px)",
+        "paddingPx": "内边距 (px)",
+        "lineHeight": "行高",
+        "lineHeightLabel": "行高",
+        "linkClickBehaviorConfirm": "显示弹窗以打开或复制",
+        "linkClickBehaviorDesc": "控制在终端中点击链接时的行为。Ctrl+点击（Mac 上为 Cmd+点击）会立即打开链接。选择“默认”以遵循应用级设置。",
+        "linkClickBehaviorDirect": "直接打开",
+        "linkClickBehaviorModifier": "使用 Ctrl+点击（Mac 上为 Cmd+点击）打开",
+        "linkClickBehaviorLabel": "链接点击行为",
+        "loadingHost": "正在加载主机...",
+        "localEchoAuto": "自动",
+        "localEchoDesc": "在慢速连接时，在本地预测安全的可打印按键。密码提示和控制输入永远不会回显。",
+        "localEchoLabel": "本地回显",
+        "localEchoOff": "关闭",
+        "localEchoOn": "始终开启",
+        "macOptionIsMetaLabel": "Option 键发送 Meta",
+        "macOptionIsMetaShortDesc": "禁用后，在 macOS 上使用 Option/Alt 键输入特殊字符（如 @ 或 |），而不是发送 Meta",
+        "moshCommand": "MOSH 命令",
+        "moshCommandLabel": "MOSH 命令",
+        "noSavedThemes": "暂无已保存的主题",
+        "none": "无",
+        "passwordPromptAutoFillDesc": "当终端请求密码时，提供填充已保存的密码。关闭后，此主机将永远不会自动填充任何密码。",
+        "passwordPromptAutoFillLabel": "提供密码自动填充",
+        "autoReconnectLabel": "自动重连",
+        "autoReconnectDesc": "当 SSH 连接断开时（例如网络波动或休眠后）自动重新连接。保留滚动历史。",
+        "rightClickSelectsWord": "右键选择单词",
+        "rightClickSelectsWordLabel": "右键选择单词",
+        "rightClickSelectsWordShortDesc": "右键单击时选择光标下的单词",
+        "wheelZoomLabel": "使用 Ctrl/Cmd + 滚轮缩放",
+        "wheelZoomShortDesc": "按住 Ctrl 或 Cmd 并滚动以更改字体大小",
+        "saveAsGlobalTheme": "保存为全局主题",
+        "saveGlobalThemeError": "保存主题失败",
+        "saveGlobalThemeNamePrompt": "为此主题输入名称",
+        "saveGlobalThemeSuccess": "主题已保存",
+        "savedThemesLabel": "已保存的主题",
+        "scrollbackBufferLabel": "滚动缓冲区",
+        "scrollbackMaxLines": "历史记录中保留的最大行数",
+        "sudoPasswordAutoFill": "Sudo 密码自动填充",
+        "sudoPasswordAutoFillDesc": "存储 sudo 密码，以便主机指标、终端提示等可以自动运行特权命令。",
+        "sudoPasswordAutoFillLabel": "Sudo 密码自动填充",
+        "suPasswordAutoFillLabel": "Su 密码自动填充",
+        "suPasswordAutoFillDesc": "在 su 提示符下，提供与 su 切换到的用户具有相同地址的其他主机上已保存的密码",
+        "syntaxCategoryIpAddresses": "IP 地址",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "日志级别",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "带标签的数字",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "文件路径",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "时间戳",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "为终端输出着色（错误、路径、IP、时间戳）",
+        "syntaxHighlightingLabel": "语法高亮",
+        "terminalAppearance": "终端外观",
+        "theme": "主题",
+        "themePreview": "主题预览",
+        "useSSHTitleDesc": "使用 shell 的窗口标题更新标签页标题，而不是主机名",
+        "useSSHTitleLabel": "使用 SSH 窗口标题",
+        "proxmoxLastSyncStatus": {
+          "success": "成功"
+        },
+        "guac": {
+          "permissionLevel": "权限级别"
+        },
+        "deleteGlobalThemeConfirm": "删除主题 {{name}}？",
+        "keepOpenOnExitLabel": "退出时保持标签页打开",
+        "keepOpenOnExitDesc": "当 Shell 退出或连接关闭时，保留标签页及其输出。按 Enter 键重新连接。"
+      },
+      "nav": {
+        "history": "历史记录",
+        "localTerminal": "本地终端",
+        "terminal": "终端",
+        "macros": "宏"
+      },
+      "keybindings": {
+        "openLocalTerminal": "打开新的本地终端",
+        "copy": "复制选区",
+        "paste": "粘贴",
+        "clearConsole": "清除控制台",
+        "sendControlCode": "发送 Ctrl+字母 信号",
+        "sendText": "发送文本",
+        "controlCodeLabel": "字母",
+        "textLabel": "要发送的文本",
+        "appendEnterLabel": "发送后按回车",
+        "clipboardPermissionNote": "在某些浏览器中首次使用时可能会提示请求剪贴板权限。",
+        "textRequired": "请输入要发送的文本",
+        "controlCodeRequired": "请输入一个字母作为控制码",
+        "builtIn": {
+          "copyCtrlC": "复制选区（Ctrl+C，仅在选中文本时有效）",
+          "copyCtrlShiftC": "复制选区（Ctrl+Shift+C）",
+          "copyCmdC": "复制选区（Cmd+C）",
+          "pasteCtrlShiftV": "从剪贴板粘贴（Ctrl+Shift+V）",
+          "ctrlW": "向 Shell 发送 Ctrl+W（阻止关闭浏览器标签页）",
+          "ctrlT": "向 Shell 发送 Ctrl+T（阻止打开浏览器标签页）",
+          "ctrlN": "向 Shell 发送 Ctrl+N（阻止打开浏览器窗口）",
+          "ctrlQ": "向 Shell 发送 Ctrl+Q（阻止退出浏览器）"
+        },
+        "toggleBroadcast": "开启或关闭广播"
+      },
+      "macros": {
+        "title": "宏",
+        "description": "在终端中运行保存的命令序列，并对服务器返回的内容做出响应。",
+        "target": "目标",
+        "noTerminal": "没有打开的终端",
+        "empty": "暂无宏",
+        "emptyHint": "创建一个宏来自动化终端流程，例如登录、重启服务或回答提示。",
+        "create": "新建宏",
+        "noMatches": "没有匹配的宏。",
+        "stepCount_other": "{{count}} 个步骤",
+        "back": "返回宏列表",
+        "name": "名称",
+        "namePlaceholder": "重启 Web 服务器",
+        "nameRequired": "保存前请为宏命名",
+        "descriptionLabel": "描述",
+        "descriptionPlaceholder": "此宏的功能（可选）",
+        "save": "保存",
+        "saved": "宏已保存",
+        "saveFailed": "无法保存宏",
+        "delete": "删除",
+        "deleteTitle": "删除此宏？",
+        "deleteBody": "“{{name}}”将被永久删除。此操作无法撤销。",
+        "deleted": "宏已删除",
+        "cancel": "取消",
+        "run": "运行",
+        "stop": "停止",
+        "running": "运行中...",
+        "completed": "宏已完成",
+        "failed": "宏运行失败",
+        "timedOut": "等待 {{pattern}} 超时",
+        "needTerminal": "请先打开并连接终端",
+        "noSteps": "此宏暂无步骤。请在下方添加。",
+        "addStep": "添加步骤",
+        "removeStep": "移除步骤",
+        "confirmRunTitle": "运行此宏？",
+        "confirmRunBody": "“{{name}}”将向 {{host}} 发送命令。",
+        "confirmRunAction": "运行宏",
+        "stepTypes": {
+          "send": {
+            "label": "发送命令",
+            "help": "向终端输入文本，效果等同于手动键入。"
+          },
+          "wait": {
+            "label": "等待输出",
+            "help": "暂停执行，直到服务器打印出你指定的文本（例如密码提示）。"
+          },
+          "delay": {
+            "label": "暂停",
+            "help": "在下一步之前等待固定的时间。"
+          },
+          "if": {
+            "label": "如果输出包含",
+            "help": "检查服务器目前为止打印的所有内容，然后执行两个分支中的一个。"
+          },
+          "repeat": {
+            "label": "重复",
+            "help": "将内部的步骤执行指定的次数。"
+          }
+        },
+        "send": {
+          "text": "命令或文本",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "发送后按 Enter"
+        },
+        "wait": {
+          "pattern": "等待直到输出包含",
+          "patternPlaceholder": "password:",
+          "timeout": "超时时间",
+          "onTimeout": "如果始终未出现",
+          "stop": "停止宏",
+          "continue": "继续执行"
+        },
+        "delay": {
+          "duration": "等待时长"
+        },
+        "ifStep": {
+          "pattern": "如果输出包含",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "则执行以下操作",
+          "else": "否则执行以下操作"
+        },
+        "repeat": {
+          "count": "重复次数",
+          "times": "次"
+        },
+        "match": {
+          "useRegex": "使用正则表达式匹配",
+          "invalidRegex": "无效的正则表达式，将作为纯文本进行匹配"
+        },
+        "seconds": "秒",
+        "search": "搜索宏",
+        "settingsTitle": "宏设置"
+      },
+      "errors": {
+        "remoteServerRequired": "需要远程服务器。请在设置中连接远程服务器以使用此连接类型。"
+      },
+      "plugin": {
+        "name": "SSH 终端",
+        "description": "SSH 终端会话，支持标签页、分屏、历史记录、宏，桌面应用中还有本地终端。"
+      },
+      "zmodem": {
+        "waiting": "主机正在等待文件（rz）。",
+        "choose": "选择文件",
+        "sending": "正在上传 {{name}}",
+        "receiving": "正在下载 {{name}}",
+        "cancel": "取消传输"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "广播输入",
+          "stop": "停止广播",
+          "stopShort": "停止",
+          "on": "广播已开启",
+          "paused": "广播已暂停",
+          "pausedForPassword": "在密码提示处暂停",
+          "pause": "暂停",
+          "resume": "恢复",
+          "members_other": "{{count}} 个终端",
+          "allOpen": "全部打开",
+          "thisSplit": "当前分屏",
+          "sameFolder": "同一文件夹",
+          "offline": "离线",
+          "offlineCount_other": "{{count}} 个离线",
+          "openMore": "打开另一个终端以向其广播",
+          "compose": "编写",
+          "composeHint": "编写命令。按 Ctrl+Enter 将其发送给组",
+          "send": "发送",
+          "pressEnter": "按 Enter",
+          "skipped_other": "跳过了 {{count}} 个离线或正在请求密码的终端"
+        },
+        "fill": {
+          "label": "填充密码",
+          "done_other": "已在 {{count}} 个终端中填充密码",
+          "noPassword_other": "{{count}} 个终端没有保存的密码",
+          "notAsking_other": "{{count}} 个终端未请求密码"
+        },
+        "find": {
+          "all": "在所有终端中查找",
+          "badRegex": "此正则表达式无效",
+          "capped": "显示前 {{count}} 个结果"
+        },
+        "watch": {
+          "title": "监视输出",
+          "note": "规则在 Termix 打开时运行。警报会注明规则和主机名称，绝不会包含输出内容。",
+          "name": "规则名称",
+          "when": "当...时警报",
+          "kindMatch": "输出匹配",
+          "kindQuiet": "输出停止",
+          "kindActivity": "后台有新输出",
+          "pattern": "要查找的文本",
+          "seconds": "静默秒数",
+          "add": "添加规则",
+          "delete": "删除规则",
+          "describeMatch": "匹配 {{pattern}}",
+          "describeQuiet_other": "静默 {{count}} 秒",
+          "describeActivity": "后台有新输出",
+          "nameRequired": "请为规则命名",
+          "patternRequired": "输入要查找的文本",
+          "badRegex": "此正则表达式无效",
+          "secondsRequired": "输入 1 秒或更多",
+          "fired": "{{rule}} 在 {{host}} 上触发",
+          "saveFailed": "无法保存监视规则",
+          "active_other": "{{count}} 个监视规则已开启"
+        },
+        "output": {
+          "save": "保存输出",
+          "copy": "复制输出",
+          "saveSelection": "保存选区",
+          "empty": "没有可保存的内容",
+          "copied": "输出已复制",
+          "copyFailed": "无法复制输出"
+        },
+        "fix": {
+          "resetDisplay": "重置显示",
+          "clearScrollback": "清除滚动缓冲区",
+          "resetShell": "重置 Shell",
+          "resetShellTitle": "重置 Shell？",
+          "resetShellDescription": "这将在提示符处输入 stty sane 和 reset。当前行上的任何文本都会随之执行。"
+        },
+        "keys": {
+          "title": "发送按键",
+          "custom": "Ctrl + 字母",
+          "customTitle": "发送 Ctrl + 字母",
+          "customDescription": "输入要与 Ctrl 一起发送的字母"
+        },
+        "menu": {
+          "copy": "复制",
+          "paste": "粘贴",
+          "selectAll": "全选",
+          "find": "查找",
+          "clear": "清除"
+        },
+        "openTerminalFirst": "打开 SSH 终端以使用其工具"
+      },
+      "operations": {
+        "check": {
+          "title": "检查 SSH 登录"
+        },
+        "history": {
+          "title": "最近命令"
+        },
+        "open": {
+          "title": "打开终端会话",
+          "description": "在主机上打开一个真实终端，该终端在多次调用之间保持开启状态，适用于需要交互或持续运行的程序。返回一个 sessionId。用户可以在标签页中打开同一会话以查看或接管。如果只需执行一条命令，使用“运行命令”更简单。"
+        },
+        "send": {
+          "title": "向终端会话输入内容",
+          "description": "向由“打开终端会话”创建的会话中输入文本，并返回主机随后输出的内容。resourceKey 为 sessionId。",
+          "text": "文本",
+          "enter": "输入后按回车",
+          "wait": "等待输出（秒）"
+        },
+        "screen": {
+          "title": "读取终端会话",
+          "description": "以纯文本形式返回由“打开终端会话”创建的会话的最新输出。resourceKey 为 sessionId。"
+        },
+        "close": {
+          "title": "关闭终端会话",
+          "description": "结束由“打开终端会话”创建的会话。resourceKey 为 sessionId。"
+        },
+        "run": {
+          "title": "运行命令",
+          "description": "通过 SSH 在主机上运行 shell 命令，并返回其输出和退出码。由于没有终端，需要交互的程序将无法获得响应。",
+          "command": "命令",
+          "timeout": "超时停止（秒）"
+        },
+        "login": {
+          "title": "SSH 登录"
+        },
+        "sessions": {
+          "title": "打开的终端会话"
+        },
+        "session": {
+          "title": "终端会话",
+          "state": "状态",
+          "started": "开始时间"
+        }
+      },
+      "card": {
+        "title": "打开的终端",
+        "loading": "加载中...",
+        "empty": "没有打开的终端会话",
+        "agent": "AI",
+        "connected": "已连接",
+        "detached": "已分离",
+        "tmux": "tmux {{name}}",
+        "refresh": "刷新"
+      }
     }
   }
 }

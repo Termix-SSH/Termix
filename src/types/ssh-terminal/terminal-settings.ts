@@ -1,0 +1,442 @@
+/**
+ * The terminal's look and behavior: this plugin's host, user and admin
+ * settings, and the 2.8 `terminalConfig` shape they replaced.
+ *
+ * Shared by the backend (import, the 2.8 host payload) and the frontend (the
+ * terminal and the host editor), so both read one list of keys.
+ */
+
+export interface TerminalThemeColors {
+  background: string;
+  foreground: string;
+  cursor?: string;
+  cursorAccent?: string;
+  selectionBackground?: string;
+  selectionForeground?: string;
+  black: string;
+  red: string;
+  green: string;
+  yellow: string;
+  blue: string;
+  magenta: string;
+  cyan: string;
+  white: string;
+  brightBlack: string;
+  brightRed: string;
+  brightGreen: string;
+  brightYellow: string;
+  brightBlue: string;
+  brightMagenta: string;
+  brightCyan: string;
+  brightWhite: string;
+}
+
+interface SyntaxHighlightingOptions {
+  logLevels: boolean;
+  paths: boolean;
+  timestamps: boolean;
+  ipAddresses: boolean;
+  urls: boolean;
+  numbers: boolean;
+}
+
+export type CursorStyle = "block" | "underline" | "bar";
+export type BellStyle = "none" | "sound" | "visual" | "both";
+export type FastScrollModifier = "alt" | "ctrl" | "shift";
+export type BackspaceMode = "normal" | "control-h";
+type HostLocalEcho = "default" | "off" | "auto" | "on";
+type HostLinkClickBehavior = "default" | "confirm" | "direct" | "modifier";
+
+/** How a terminal looks. Each value follows the host defaults unless the host sets it. */
+export interface TerminalAppearance {
+  theme: string;
+  cursorBlink: boolean;
+  cursorStyle: CursorStyle;
+  fontSize: number;
+  fontFamily: string;
+  scrollback: number;
+  letterSpacing: number;
+  /** Space around the text, in px. */
+  padding: number;
+  lineHeight: number;
+  bellStyle: BellStyle;
+  minimumContrastRatio: number;
+  backgroundImage: string;
+  backgroundImageOpacity: number;
+  customThemeColors: TerminalThemeColors | null;
+}
+
+/** How a terminal behaves on one host. */
+export interface TerminalBehavior {
+  rightClickSelectsWord: boolean;
+  /** Ctrl or Cmd plus the wheel changes the font size. */
+  wheelZoom: boolean;
+  macOptionIsMeta: boolean;
+  fastScrollModifier: FastScrollModifier;
+  fastScrollSensitivity: number;
+  backspaceMode: BackspaceMode;
+  autoMosh: boolean;
+  moshCommand: string;
+  autoTmux: boolean;
+  /** With one tmux session, ask instead of attaching, so a new one can start. */
+  autoTmuxAskWhenOne: boolean;
+  useSSHTitle: boolean;
+  syntaxHighlighting: boolean;
+  syntaxHighlightingOptions: SyntaxHighlightingOptions;
+  linkClickBehavior: HostLinkClickBehavior;
+  localEcho: HostLocalEcho;
+  passwordPromptAutoFill: boolean;
+  sudoPasswordAutoFill: boolean;
+  /** Fill su prompts with the password saved for the target user. */
+  suPasswordAutoFill: boolean;
+  autoReconnect: boolean;
+  keepOpenOnExit: boolean;
+  cloudflareTunnelEnabled: boolean;
+  cloudflareTunnelHostname: string;
+  cloudflareTunnelPort: number;
+  cloudflareTunnelClientId: string;
+  cloudflareTunnelClientSecret: string;
+}
+
+/** Everything the host editor's Terminal tab edits. */
+export type HostTerminalSettings = TerminalAppearance & TerminalBehavior;
+
+const APPEARANCE_KEYS = [
+  "theme",
+  "cursorBlink",
+  "cursorStyle",
+  "fontSize",
+  "fontFamily",
+  "scrollback",
+  "letterSpacing",
+  "padding",
+  "lineHeight",
+  "bellStyle",
+  "minimumContrastRatio",
+  "backgroundImage",
+  "backgroundImageOpacity",
+  "customThemeColors",
+] as const satisfies readonly (keyof TerminalAppearance)[];
+
+/** The look of a terminal, which a host-less one like the local terminal reads from defaults. */
+export const TERMINAL_APPEARANCE_KEYS: readonly string[] = APPEARANCE_KEYS;
+
+const BEHAVIOR_KEYS = [
+  "rightClickSelectsWord",
+  "wheelZoom",
+  "macOptionIsMeta",
+  "fastScrollModifier",
+  "fastScrollSensitivity",
+  "backspaceMode",
+  "autoMosh",
+  "moshCommand",
+  "autoTmux",
+  "autoTmuxAskWhenOne",
+  "useSSHTitle",
+  "syntaxHighlighting",
+  "syntaxHighlightingOptions",
+  "linkClickBehavior",
+  "localEcho",
+  "passwordPromptAutoFill",
+  "sudoPasswordAutoFill",
+  "suPasswordAutoFill",
+  "autoReconnect",
+  "keepOpenOnExit",
+  "cloudflareTunnelEnabled",
+  "cloudflareTunnelHostname",
+  "cloudflareTunnelPort",
+  "cloudflareTunnelClientId",
+  "cloudflareTunnelClientSecret",
+] as const satisfies readonly (keyof TerminalBehavior)[];
+
+export const DEFAULT_MOSH_COMMAND = "mosh-server new -s -l LANG=en_US.UTF-8";
+const DEFAULT_FONT_FAMILY = "Caskaydia Cove Nerd Font Mono";
+
+const DEFAULT_SYNTAX_HIGHLIGHTING: SyntaxHighlightingOptions = {
+  logLevels: true,
+  paths: true,
+  timestamps: true,
+  ipAddresses: true,
+  urls: true,
+  numbers: true,
+};
+
+export const DEFAULT_APPEARANCE: TerminalAppearance = {
+  theme: "termix",
+  cursorBlink: true,
+  cursorStyle: "bar",
+  fontSize: 14,
+  fontFamily: DEFAULT_FONT_FAMILY,
+  scrollback: 10000,
+  letterSpacing: 0,
+  padding: 0,
+  lineHeight: 1,
+  bellStyle: "none",
+  minimumContrastRatio: 1,
+  backgroundImage: "",
+  backgroundImageOpacity: 0.15,
+  customThemeColors: null,
+};
+
+export const DEFAULT_BEHAVIOR: TerminalBehavior = {
+  rightClickSelectsWord: false,
+  wheelZoom: true,
+  macOptionIsMeta: false,
+  fastScrollModifier: "alt",
+  fastScrollSensitivity: 5,
+  backspaceMode: "normal",
+  autoMosh: false,
+  moshCommand: "",
+  autoTmux: false,
+  autoTmuxAskWhenOne: false,
+  useSSHTitle: false,
+  syntaxHighlighting: true,
+  syntaxHighlightingOptions: DEFAULT_SYNTAX_HIGHLIGHTING,
+  linkClickBehavior: "confirm",
+  localEcho: "auto",
+  passwordPromptAutoFill: true,
+  sudoPasswordAutoFill: false,
+  suPasswordAutoFill: false,
+  autoReconnect: false,
+  keepOpenOnExit: false,
+  cloudflareTunnelEnabled: false,
+  cloudflareTunnelHostname: "",
+  cloudflareTunnelPort: 443,
+  cloudflareTunnelClientId: "",
+  cloudflareTunnelClientSecret: "",
+};
+
+export const DEFAULT_HOST_TERMINAL_SETTINGS: HostTerminalSettings = {
+  ...DEFAULT_APPEARANCE,
+  ...DEFAULT_BEHAVIOR,
+};
+
+export interface SavedCustomTheme {
+  id: string;
+  name: string;
+  colors: TerminalThemeColors;
+}
+
+export type RightClickAction = "copyPaste" | "menu" | "native";
+
+/** The ssh-terminal user settings the terminal reads. */
+export interface TerminalUserSettings {
+  customThemes: SavedCustomTheme[];
+  commandAutocomplete: boolean;
+  /** rz and sz file transfers in the browser. */
+  zmodem: boolean;
+  rightClickAction: RightClickAction;
+  ctrlVPaste: boolean;
+  copyOnSelect: boolean;
+  /** Draw with WebGL, falling back to the DOM renderer when it fails. */
+  gpuRendering: boolean;
+  /** Show sixel and iTerm inline images. */
+  inlineImages: boolean;
+}
+
+export const DEFAULT_USER_SETTINGS: TerminalUserSettings = {
+  customThemes: [],
+  commandAutocomplete: false,
+  zmodem: true,
+  rightClickAction: "copyPaste",
+  ctrlVPaste: true,
+  copyOnSelect: false,
+  gpuRendering: true,
+  inlineImages: true,
+};
+
+const ENUMS: Record<string, readonly string[]> = {
+  cursorStyle: ["block", "underline", "bar"],
+  bellStyle: ["none", "sound", "visual", "both"],
+  fastScrollModifier: ["alt", "ctrl", "shift"],
+  backspaceMode: ["normal", "control-h"],
+  linkClickBehavior: ["default", "confirm", "direct", "modifier"],
+  localEcho: ["default", "off", "auto", "on"],
+};
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+/** A JSON string or an object as an object, anything else as null. */
+function asObject(value: unknown): Record<string, unknown> | null {
+  let parsed = value;
+  if (typeof parsed === "string") {
+    if (!parsed) return null;
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      return null;
+    }
+  }
+  return isObject(parsed) ? parsed : null;
+}
+
+function finite(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === "") return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+/** One key's value, typed, or undefined when it does not fit the key. */
+function pick(key: string, value: unknown): unknown {
+  if (value === undefined) return undefined;
+  if (ENUMS[key]) {
+    return typeof value === "string" && ENUMS[key].includes(value)
+      ? value
+      : undefined;
+  }
+  switch (key) {
+    case "theme":
+      if (typeof value !== "string" || !value) return undefined;
+      // 2.8 spelled the app-following theme several ways.
+      return [
+        "Termix Dark",
+        "Termix Light",
+        "termixDark",
+        "termixLight",
+      ].includes(value)
+        ? "termix"
+        : value;
+    case "fontFamily":
+      return typeof value === "string" && value ? value : undefined;
+    case "cloudflareTunnelHostname":
+    case "cloudflareTunnelClientId":
+    case "cloudflareTunnelClientSecret":
+      return typeof value === "string" && value !== "[object Object]"
+        ? value
+        : undefined;
+    case "backgroundImage":
+    case "moshCommand":
+      return value === null
+        ? ""
+        : typeof value === "string"
+          ? value
+          : undefined;
+    case "customThemeColors":
+      return value === null ? null : isObject(value) ? value : undefined;
+    case "syntaxHighlightingOptions":
+      return isObject(value)
+        ? { ...DEFAULT_SYNTAX_HIGHLIGHTING, ...value }
+        : undefined;
+    case "cloudflareTunnelPort":
+    case "fontSize":
+    case "scrollback":
+    case "letterSpacing":
+    case "padding":
+    case "lineHeight":
+    case "minimumContrastRatio":
+    case "backgroundImageOpacity":
+    case "fastScrollSensitivity":
+      return finite(value);
+    default:
+      return typeof value === "boolean" ? value : undefined;
+  }
+}
+
+/** The keys of an object that fit, typed, with everything else dropped. */
+function pickTerminalValues(
+  source: Record<string, unknown> | null | undefined,
+  keys: readonly string[],
+): Record<string, unknown> {
+  const values: Record<string, unknown> = {};
+  if (!source) return values;
+  for (const key of keys) {
+    const value = pick(key, source[key]);
+    if (value !== undefined) values[key] = value;
+  }
+  return values;
+}
+
+/** The host settings a 2.8 `terminalConfig` carried, each one typed. */
+export function hostSettingsFromTerminalConfig(
+  terminalConfig: unknown,
+): Record<string, unknown> {
+  const config = asObject(terminalConfig);
+  if (!config) return {};
+  return pickTerminalValues(config, [...BEHAVIOR_KEYS, ...APPEARANCE_KEYS]);
+}
+
+/** Stored host values over the defaults, each one typed. */
+export function readHostTerminalSettings(
+  values: Record<string, unknown> | null | undefined,
+): HostTerminalSettings {
+  const typed = pickTerminalValues(values, [
+    ...APPEARANCE_KEYS,
+    ...BEHAVIOR_KEYS,
+  ]);
+  return {
+    ...DEFAULT_HOST_TERMINAL_SETTINGS,
+    ...typed,
+  } as HostTerminalSettings;
+}
+
+export function readUserSettings(
+  values: Record<string, unknown> | null | undefined,
+): TerminalUserSettings {
+  const source = values ?? {};
+  const themes = Array.isArray(source.customThemes)
+    ? source.customThemes
+    : typeof source.customThemes === "string"
+      ? (() => {
+          try {
+            const parsed = JSON.parse(source.customThemes as string);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        })()
+      : [];
+  return {
+    customThemes: themes.filter(
+      (theme): theme is SavedCustomTheme =>
+        isObject(theme) &&
+        typeof theme.id === "string" &&
+        typeof theme.name === "string" &&
+        isObject(theme.colors),
+    ),
+    commandAutocomplete: source.commandAutocomplete === true,
+    zmodem: source.zmodem !== false,
+    rightClickAction:
+      source.rightClickAction === "menu" || source.rightClickAction === "native"
+        ? source.rightClickAction
+        : "copyPaste",
+    ctrlVPaste: source.ctrlVPaste !== false,
+    copyOnSelect: source.copyOnSelect === true,
+    gpuRendering: source.gpuRendering !== false,
+    inlineImages: source.inlineImages !== false,
+  };
+}
+
+/**
+ * What a terminal on a host runs with: the host's values over the built-in
+ * ones. The host's values already follow its host defaults, and for a host
+ * shared with this user its look follows theirs.
+ */
+export function resolveTerminalSettings(
+  host: HostTerminalSettings | null | undefined,
+): TerminalAppearance & TerminalBehavior {
+  const own = host ?? DEFAULT_HOST_TERMINAL_SETTINGS;
+  const resolved = {} as Record<string, unknown>;
+  for (const key of APPEARANCE_KEYS) {
+    resolved[key] = own[key] ?? DEFAULT_APPEARANCE[key];
+  }
+  for (const key of BEHAVIOR_KEYS) resolved[key] = own[key];
+  return resolved as unknown as TerminalAppearance & TerminalBehavior;
+}
+
+/**
+ * The host's settings in the 2.8 `terminalConfig` shape, for clients that
+ * still read it (Termix-Mobile).
+ */
+export function terminalConfigFromHostSettings(
+  values: Record<string, unknown>,
+): Record<string, unknown> {
+  const settings = readHostTerminalSettings(values);
+  const config: Record<string, unknown> = {};
+  for (const key of BEHAVIOR_KEYS) config[key] = settings[key];
+  for (const key of APPEARANCE_KEYS) config[key] = settings[key];
+  if (config.linkClickBehavior === "default") delete config.linkClickBehavior;
+  if (config.localEcho === "default") delete config.localEcho;
+  return config;
+}

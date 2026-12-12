@@ -2056,6 +2056,944 @@
           "title": "অনলাইন"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "যোগ করুন",
+        "arrowDown": "নিচের তীর",
+        "arrowLeft": "বাম তীর",
+        "arrowRight": "ডান তীর",
+        "arrowUp": "উপরের তীর",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "সম্পন্ন",
+        "editQuickKeys": "কুইক কী সম্পাদনা করুন",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "পেস্ট",
+        "quickKeyPlaceholder": "যেমন: sudo ",
+        "quickKeysDesc": "অপসারণ করতে × ট্যাপ করুন। সর্বোচ্চ ৮টি অক্ষর সমর্থিত।",
+        "quickKeysTitle": "কুইক কী",
+        "removeQuickKey": "অপসারণ",
+        "resetDefaults": "ডিফল্টে রিসেট করুন",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "পাবলিক ইন্টারনেটে র‍aw পোর্ট 22 খোলা ছাড়াই নেটিভ WebSocket ট্রান্সপোর্ট ব্যবহার করে Cloudflare টানেলের পেছনের হোস্টগুলোর সাথে সংযোগ স্থাপন করুন।",
+        "enableCloudflareTunnel": "Cloudflare টানেল সক্রিয় করুন",
+        "enableCloudflareTunnelDesc": "ডাইরেক্ট TCP সকেটের পরিবর্তে হোস্টের প্রধান ঠিকানা ব্যবহার করে Cloudflare Zero Trust (WSS) এর মাধ্যমে SSH ট্রাফিক রাউট করুন।",
+        "cloudflareTunnelHostname": "টানেল হোস্টনেম",
+        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel-এ আপনার SSH মূল সেবাতে রাউট করা পাবলিক ডোমেইন (হোস্টের প্রধান ঠিকানা ব্যবহার করতে খালি রাখুন)।",
+        "cloudflareTunnelPort": "টানেল পোর্ট",
+        "cloudflareTunnelPortDesc": "Cloudflare-এর এজ HTTPS/WSS পোর্ট (ডিফল্ট ৪৪৩)।",
+        "cloudflareTunnelClientId": "সার্ভিস টোকেন ক্লায়েন্ট আইডি",
+        "cloudflareTunnelClientIdDesc": "ঐচ্ছিক CF-Access-Client-Id হেডার। শুধুমাত্র তখন প্রয়োজনীয় যদি Cloudflare Access Zero Trust পলিসি সার্ভিস টোকেন বাধ্যতামূলক করে।",
+        "cloudflareTunnelClientSecret": "সার্ভিস টোকেন ক্লায়েন্ট সিক্রেট",
+        "cloudflareTunnelClientSecretDesc": "Cloudflare Access প্রমাণীকরণের জন্য ঐচ্ছিক CF-Access-Client-Secret হেডার।",
+        "clipboardHttpWarning": "ক্লিপবোর্ড পড়া যায়নি। কিছু ব্রাউজার HTTPS-এর বাইরে ক্লিপবোর্ড অ্যাক্সেস সীমিত করে - এর পরিবর্তে Ctrl+V চেষ্টা করুন, অথবা HTTPS-এর মাধ্যমে Termix চালান।",
+        "connecting": "সংযোগ হচ্ছে...",
+        "connectionLost": "সংযোগ বিচ্ছিন্ন হয়েছে",
+        "requestAccess": "অ্যাক্সেসের অনুরোধ করুন",
+        "verifyAccess": "যাচাই করুন",
+        "recording": "রেকর্ডিং",
+        "editHost": "হোস্ট সম্পাদনা করুন",
+        "connectionRejected": "সার্ভার দ্বারা সংযোগ প্রত্যাখ্যান করা হয়েছে। অনুগ্রহ করে আপনার প্রমাণীকরণ এবং নেটওয়ার্ক কনফিগারেশন পরীক্ষা করুন।",
+        "connectionTimeout": "সংযোগের সময় শেষ হয়েছে",
+        "hostKeyRejected": "SSH হোস্ট কী যাচাইকরণ প্রত্যাখ্যান করা হয়েছে। সংযোগ বাতিল করা হয়েছে।",
+        "linkDialogCopy": "কপি",
+        "linkDialogOpen": "খুলুন",
+        "linkDialogTitle": "লিংক খুলুন",
+        "maxReconnectAttemptsReached": "সর্বোচ্চ পুনঃসংযোগের চেষ্টা সম্পন্ন হয়েছে",
+        "noHostSelected": "কোনো হোস্ট নির্বাচন করা হয়নি",
+        "passwordPromptFillTitle": "এই প্রম্পটে সংরক্ষিত পাসওয়ার্ডটি বসান?",
+        "suPasswordFillTitle": "{{user}} এর জন্য সংরক্ষিত পাসওয়ার্ড পূরণ করবেন?",
+        "reconnect": "পুনঃসংযোগ",
+        "reconnected": "সফলভাবে পুনঃসংযুক্ত হয়েছে",
+        "reconnecting": "পুনঃসংযুক্ত হচ্ছে... ({{attempt}}/{{max}})",
+        "autoReconnecting": "সংযোগ বিচ্ছিন্ন হয়েছে, পুনঃসংযুক্ত হচ্ছে...",
+        "searchCaseSensitive": "কেস মিলান",
+        "searchClose": "বন্ধ করুন (Escape)",
+        "searchNext": "পরবর্তী মিল (Enter)",
+        "searchNoResults": "কোনো ফলাফল নেই",
+        "searchPlaceholder": "খুঁজুন",
+        "searchPrevious": "পূর্ববর্তী মিল (Shift+Enter)",
+        "searchRegex": "নিয়মিত অভিব্যক্তি ব্যবহার করুন",
+        "searchResultCount": "{{count}} এর মধ্যে {{index}}",
+        "searchWholeWord": "পুরো শব্দ মিলান",
+        "sessionTakenOver": "এই সেশনটি অন্য উইন্ডো বা ট্যাবে খোলা হয়েছে।",
+        "tmuxAttached": "সংযুক্ত ক্লায়েন্ট",
+        "tmuxAttachedCount_one": "{{count}} সংযুক্ত",
+        "tmuxAttachedCount_other": "{{count}} সংযুক্ত",
+        "tmuxCopyHint": "ক্লিপবোর্ডে কপি করতে নির্বাচন সামঞ্জস্য করুন এবং Enter চাপুন",
+        "tmuxCreateNew": "নতুন সেশন শুরু করুন",
+        "tmuxDetached": "tmux সেশন থেকে বিচ্ছিন্ন হয়েছে",
+        "tmuxLastActivity": "সর্বশেষ কার্যকলাপ",
+        "tmuxSessionAttached": "tmux সেশন সংযুক্ত: {{name}}",
+        "tmuxSessionCreated": "tmux সেশন তৈরি হয়েছে: {{name}}",
+        "tmuxSessionPickerDesc": "এই হোস্টে বিদ্যমান tmux সেশন পাওয়া গেছে। পুনঃসংযুক্ত করতে বা নতুন সেশন তৈরি করতে একটি নির্বাচন করুন।",
+        "tmuxSessionPickerTitle": "tmux সেশন",
+        "tmuxTimeDays": "{{count}} দিন আগে",
+        "tmuxTimeHours": "{{count}} ঘণ্টা আগে",
+        "tmuxTimeJustNow": "এইমাত্র",
+        "tmuxTimeMinutes": "{{count}} মিনিট আগে",
+        "tmuxUnavailable": "রিমোট হোস্টে tmux ইনস্টল করা নেই, স্ট্যান্ডার্ড শেলে ফিরে যাওয়া হচ্ছে",
+        "tmuxWindowCount_one": "{{count}} উইন্ডো",
+        "tmuxWindowCount_other": "{{count}} উইন্ডো",
+        "tmuxWindows": "উইন্ডো",
+        "unknownError": "অজানা ত্রুটি ঘটেছে",
+        "websocketAbnormalClose": "সংযোগ অপ্রত্যাশিতভাবে বন্ধ হয়েছে। এটি রিভার্স প্রক্সি বা এসএসএল কনফিগারেশন সমস্যার কারণে হতে পারে। দয়া করে সার্ভার লগ পরীক্ষা করুন।",
+        "websocketError": "WebSocket সংযোগ ত্রুটি",
+        "clipboardReadFailed": "ক্লিপবোর্ড থেকে পড়তে ব্যর্থ হয়েছে। নিশ্চিত করুন যে ক্লিপবোর্ডের অনুমতি দেওয়া হয়েছে।",
+        "clipboardWriteFailed": "ক্লিপবোর্ডে কপি করতে ব্যর্থ হয়েছে। নিশ্চিত করুন যে পৃষ্ঠাটি HTTPS বা localhost এর মাধ্যমে পরিবেশিত হচ্ছে।",
+        "connected": "সংযুক্ত",
+        "totpCodeLabel": "যাচাইকরণ কোড",
+        "duplicateTab": "ট্যাব ডুপ্লিকেট করুন",
+        "imageChooseFile": "একটি ইমেজ ফাইল নির্বাচন করুন",
+        "imageUploaded": "ইমেজ আপলোড হয়েছে: {{path}}",
+        "imageClipboardUnavailable": "এই ব্রাউজারটি ক্লিপবোর্ড থেকে ইমেজ পড়তে পারে না",
+        "imageClipboardEmpty": "ক্লিপবোর্ডে কোনো ইমেজ পাওয়া যায়নি",
+        "fileDropHint": "আপলোড করতে একটি ফাইল এখানে ফেলুন",
+        "fileDropFolder": "ফোল্ডার আপলোড করা যায় না। এর পরিবর্তে ফোল্ডারের ভেতরের ফাইলগুলো ফেলুন",
+        "fileTooLarge": "{{name}} ৫০ এমবি-এর চেয়ে বড়। বড় ফাইল আপলোড করতে rz বা ফাইল ম্যানেজার ব্যবহার করুন",
+        "localShell": "লোকাল টার্মিনাল শেল",
+        "localBackendUnreachable": "লোকাল ব্যাকএন্ডে সংযোগ করা যাচ্ছে না",
+        "processExited": "প্রসেস বের হয়ে গেছে ({{code}})",
+        "sharedAuthLoadFailed": "শেয়ার করা SSH লগইন লোড করা যায়নি",
+        "sessionExpiredLogin": "আপনার Termix সেশন শেষ হয়েছে। আবার সাইন ইন করুন।",
+        "imageUploadFailed": "ইমেজ আপলোড ব্যর্থ হয়েছে",
+        "imageUploadedNotPasted": "ইমেজ আপলোড হয়েছে, কিন্তু পেস্ট করার জন্য টার্মিনাল খোলা ছিল না: {{path}}",
+        "fileUploaded": "ফাইল আপলোড হয়েছে: {{path}}",
+        "fileUploadFailed": "ফাইল আপলোড ব্যর্থ হয়েছে",
+        "fileUploadedNotPasted": "ফাইল আপলোড হয়েছে, কিন্তু পেস্ট করার জন্য টার্মিনাল খোলা ছিল না: {{path}}",
+        "clipboardImageReadFailed": "ক্লিপবোর্ড পড়া যায়নি",
+        "autocompleteHintComplete": "সম্পূর্ণ করতে Tab বা Enter চাপুন",
+        "autocompleteHintNavigate": "নেভিগেট করতে ↑↓",
+        "autocompleteHintClose": "বন্ধ করতে Esc",
+        "cloudflareTunnelClientSecretPlaceholder": "ঐচ্ছিক সার্ভিস টোকেন সিক্রেট",
+        "cloudflareTunnelClientSecretPlaceholderNew": "নতুন সার্ভিস টোকেন সিক্রেট",
+        "secretSaved": "সংরক্ষিত হয়েছে",
+        "secretReplace": "প্রতিস্থাপন করুন",
+        "secretClear": "মুছে ফেলুন",
+        "secretCancel": "বাতিল করুন",
+        "hideSecret": "সিক্রেট লুকান",
+        "showSecret": "সিক্রেট দেখান",
+        "sessionEndedKeepOpen": "সেশন শেষ হয়েছে। পুনরায় সংযোগ করতে Enter চাপুন।",
+        "askUsername": {
+          "title": "লগইন করুন",
+          "description": "{{host}} প্রতিবার ইউজারনেম চায়। লগইন করার জন্য যে ইউজারনেমটি ব্যবহার করতে চান তা লিখুন।",
+          "connect": "কানেক্ট করুন",
+          "cancelled": "কোনো ইউজারনেম দেওয়া হয়নি"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "tmux ডিট্যাচ করুন",
+        "detachTmuxDescription": "tmux সেশন থেকে ডিট্যাচ করুন",
+        "image": "ইমেজ",
+        "label": "টার্মিনাল টুলবার",
+        "more": "আরও",
+        "paste": "ইমেজ পেস্ট করুন",
+        "settingsTitle": "টুলবার",
+        "upload": "ইমেজ আপলোড করুন",
+        "uploadingImage": "আপলোড হচ্ছে...",
+        "tools": "টুলস"
+      },
+      "history": {
+        "noTerminalSelected": "কোনো টার্মিনাল নির্বাচন করা হয়নি",
+        "noTerminalSelectedHint": "কমান্ড ইতিহাস দেখতে একটি SSH টার্মিনাল ট্যাব খুলুন",
+        "searchPlaceholder": "ইতিহাস খুঁজুন...",
+        "clearAll": "সব মুছুন",
+        "noHistoryEntries": "কোনো ইতিহাস এন্ট্রি নেই",
+        "trackingDisabled": "ইতিহাস ট্র্যাকিং নিষ্ক্রিয় করা আছে",
+        "trackingDisabledHint": "এই হোস্টের SSH টার্মিনাল ট্যাবে কমান্ড ইতিহাস চালু করুন।",
+        "commandCount_one": "{{count}} কমান্ড",
+        "commandCount_other": "{{count}} কমান্ড",
+        "deleteConfirm": "ইতিহাস থেকে এই কমান্ডটি মুছে ফেলবেন?",
+        "clearAllConfirm": "এই হোস্টের জন্য সম্পূর্ণ কমান্ড হিস্ট্রি মুছে ফেলবেন?",
+        "clearFailed": "হিস্ট্রি মুছে ফেলা যায়নি",
+        "deleteFailed": "কমান্ডটি মুছে ফেলা যায়নি",
+        "settingsTitle": "ইতিহাস সেটিংস"
+      },
+      "terminalPanels": {
+        "settingsTitle": "প্যানেল"
+      },
+      "touchInput": {
+        "enabled": "টাচ ইনপুট চালু করুন",
+        "enabledDesc": "টার্মিনালে এক আঙুলের টাচ স্ক্রলিং অনুমতি দিন",
+        "momentumEnabled": "মোমেন্টাম চালু করুন",
+        "momentumEnabledDesc": "সোয়াইপ করার পর কিছুক্ষণ স্ক্রলিং চালিয়ে যান",
+        "advanced": "অ্যাডভান্সড",
+        "resetDefaults": "ডিফল্টে রিসেট করুন",
+        "dragThreshold": "ড্র্যাগ থ্রেশহোল্ড",
+        "maxWheelDelta": "সর্বোচ্চ হুইল ডেল্টা",
+        "momentumSampleWindow": "মোমেন্টাম স্যাম্পল উইন্ডো",
+        "releaseGracePeriod": "রিলিজ গ্রেস পিরিয়ড",
+        "minimumVelocity": "সর্বনিম্ন বেগ",
+        "maximumVelocity": "সর্বোচ্চ বেগ",
+        "maximumDuration": "সর্বোচ্চ সময়কাল",
+        "maximumTravel": "সর্বোচ্চ দূরত্ব",
+        "decayTime": "ডিকে টাইম",
+        "pixelsPerTick": "প্রতি টিকে পিক্সেল",
+        "maximumFrameInterval": "সর্বোচ্চ ফ্রেম ব্যবধান",
+        "maximumTicksPerFrame": "প্রতি ফ্রেমে সর্বোচ্চ টিক"
+      },
+      "imageStorage": {
+        "instanceId": "টার্মিনাল সেশন ইনস্ট্যান্স আইডি",
+        "instanceIdDesc": "দৃশ্যমানতা পরীক্ষা করতে ব্যবহৃত আপনার সংযুক্ত টার্মিনাল ট্যাবগুলির একটির ইনস্ট্যান্স আইডি।",
+        "selectedModeUnavailable": "অনুপলব্ধ",
+        "test": "পরীক্ষা",
+        "testing": "পরীক্ষা চলছে...",
+        "testFailed": "ইমেজ স্টোরেজ পরীক্ষা করতে ব্যর্থ হয়েছে",
+        "testConnected": "টার্মিনাল সেশন সংযুক্ত।",
+        "testNotConnected": "এই ইনস্ট্যান্স আইডির সাথে কোনো সংযুক্ত টার্মিনাল সেশন নেই।",
+        "testSelectedMode": "একটি আপলোড ব্যবহার করবে: {{mode}}",
+        "testLocalVisible": "সংযুক্ত হোস্ট থেকে স্থানীয় ডিরেক্টরি দৃশ্যমান।",
+        "testLocalNotVisible": "সংযুক্ত হোস্ট থেকে স্থানীয় ডিরেক্টরি দৃশ্যমান নয়।"
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "টাচ ইনপুট",
+            "images": "ইমেজ স্টোরেজ",
+            "sessions": "সেশন",
+            "x11": "X11 ফরওয়ার্ডিং"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "টার্মিনাল সেশন স্থায়িত্ব",
+            "description": "সার্ভারে বন্ধ করার আগে ডিসকানেক্টেড টার্মিনাল কতক্ষণ সক্রিয় রাখা হবে। সর্বনিম্ন ১, সর্বোচ্চ ১৪৪০ মিনিট। এই সময়ের চেয়ে বেশি সময় ধরে সেশন চালু রাখতে হলে হোস্টে অটো-টমাক্স (Auto-Tmux) সক্রিয় করুন।"
+          },
+          "commandHistoryEnabled": {
+            "label": "কমান্ড হিস্ট্রি",
+            "description": "কমান্ড হিস্ট্রি রেকর্ডিং অনুমতি দিন। নিষ্ক্রিয় থাকলে, প্রতিটি হোস্টের সেটিংস নির্বিশেষে হিস্ট্রি সংরক্ষিত হবে না।"
+          },
+          "imageStorageMode": {
+            "label": "স্টোরেজ মোড",
+            "description": "পেস্ট করা এবং আপলোড করা টার্মিনাল ইমেজ কোথায় লেখা হবে। অটো সংযোগ অনুযায়ী নির্বাচন করে, স্থানীয় এবং রিমোট (SFTP) স্থির।",
+            "auto": "অটো",
+            "local": "স্থানীয়",
+            "remoteSftp": "রিমোট (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "স্থানীয় ডিরেক্টরি",
+            "description": "টার্মিক্স ব্যাকএন্ডে স্থানীয় মোডে ইমেজ লেখার জন্য পরম পথ। সংরক্ষণের পর কখনো দেখানো হয় না। খালি থাকলে TERMIX_IMAGE_DIR ব্যবহার করে।"
+          },
+          "imageHostPath": {
+            "label": "হোস্ট পথ",
+            "description": "টার্মিনাল এজেন্টগুলি যে স্থানীয় ডিরেক্টরির দৃশ্যপাত পায়, তা হোস্ট-সাইডের দৃশ্য।"
+          },
+          "imageTtlMs": {
+            "label": "টিটিএল (মিলিসেকেন্ড)",
+            "description": "মিলিসেকেন্ডে আপলোড করা ইমেজ কতক্ষণ রাখা হবে। খালি থাকলে TERMIX_IMAGE_TTL_MS বা এক ঘণ্টা ব্যবহার করে।"
+          },
+          "imageMaxCount": {
+            "label": "সর্বোচ্চ ইমেজ সংখ্যা",
+            "description": "একসাথে রাখা সর্বোচ্চ ইমেজ সংখ্যা। খালি থাকলে TERMIX_MAX_IMAGE_COUNT বা ১০০ ব্যবহার করে।"
+          },
+          "imageMaxBytes": {
+            "label": "সর্বোচ্চ স্টোরেজ বাইট",
+            "description": "একসাথে রাখা ইমেজের সর্বোচ্চ বাইট সংখ্যা। খালি থাকলে TERMIX_MAX_IMAGE_STORAGE_BYTES বা ৫ GiB ব্যবহার করে।"
+          },
+          "sessionPersistence": {
+            "label": "ডিসকানেক্টের পর সেশন রাখুন",
+            "description": "উপরের সময়ের জন্য সার্ভারে ডিসকানেক্টেড টার্মিনাল সক্রিয় রাখুন, যাতে এর ট্যাব আবার খুললে যেখানে থেমেছিল সেখান থেকে শুরু হয়।"
+          },
+          "x11Display": {
+            "label": "X11 ফরওয়ার্ডিংয়ের জন্য X সার্ভার",
+            "description": "X11 ফরওয়ার্ডিং সহ হোস্টগুলোর উইন্ডো কোথায় দেখাবে, যেমন localhost:0। এটি Termix সার্ভার থেকে অ্যাক্সেসযোগ্য হতে হবে, তাই এটি মূলত এই কম্পিউটারে VcXsrv, XQuartz বা Xwayland সহ ডেস্কটপ অ্যাপের জন্য। X11 ফরওয়ার্ডিং বন্ধ করতে খালি রাখুন।",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "টুলবার দেখান",
+            "description": "টার্মিনালের প্রান্তে এই হোস্টের টুল এবং লাইভ পরিসংখ্যান সহ একটি বার।"
+          },
+          "enableTerminalPanels": {
+            "label": "প্যানেল বার দেখান",
+            "description": "টার্মিনালের পাশে একটি বার যা ফাইল, কন্টেইনার এবং মেট্রিক্স প্যানেল খোলে।"
+          },
+          "terminalPanelSide": {
+            "label": "পাশ",
+            "description": "প্যানেলটি প্রথমে কোথায় খুলবে। আপনি প্যানেল থেকে এটি সরিয়ে নিতে পারবেন।",
+            "right": "ডান",
+            "left": "বাম",
+            "bottom": "নিচ"
+          },
+          "terminalPanelButtons": {
+            "label": "প্যানেল",
+            "description": "প্যানেল চালু বা বন্ধ করুন এবং তাদের ক্রম পরিবর্তন করুন।",
+            "reset": "রিসেট",
+            "moveUp": "উপরে সরান",
+            "moveDown": "নিচে সরান"
+          },
+          "terminalToolbarPosition": {
+            "label": "অবস্থান",
+            "description": "টার্মিনালের কোন প্রান্তে টুলবার থাকবে।",
+            "bottom": "নিচে",
+            "top": "উপরে"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "লাইভ পরিসংখ্যান",
+            "description": "টুলবারের ডান পাশে লাইভ হোস্ট পরিসংখ্যান দেখান।"
+          },
+          "enableCommandHistory": {
+            "label": "কমান্ড হিস্ট্রি",
+            "description": "হিস্ট্রি এবং অটোকমপ্লিটের জন্য এই টার্মিনালে চালানো কমান্ড রেকর্ড করুন"
+          },
+          "connectFrom": {
+            "label": "সংযোগ করুন (মোবাইল অ্যাপ থেকে)",
+            "description": "মোবাইল অ্যাপটি এই হোস্টের জন্য SSH কোথায় খুলবে: ফোন, এই সার্ভার, অথবা ফোন যখন এটি হোস্টের সাথে সংযোগ স্থাপন করতে পারে।",
+            "auto": "স্বয়ংক্রিয়",
+            "device": "ফোন",
+            "server": "এই সার্ভার"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare টানেল",
+            "description": "WebSocket এর মাধ্যমে Cloudflare Zero Trust এর উপর দিয়ে SSH ট্রাফিক রাউট করুন"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "টানেল হোস্টনেম",
+            "description": "Cloudflare টানেলের পাবলিক হোস্টনেম"
+          },
+          "cloudflareTunnelPort": {
+            "label": "টানেল পোর্ট",
+            "description": "Cloudflare এজ HTTPS/WSS পোর্ট"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access সার্ভিস টোকেন ক্লায়েন্ট আইডি"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access Service Token Client Secret"
+          },
+          "enableTerminal": {
+            "label": "টার্মিনাল সক্রিয় করুন",
+            "description": "এই হোস্টের জন্য একটি SSH টার্মিনাল অফার করুন।"
+          },
+          "theme": {
+            "label": "থিম"
+          },
+          "cursorBlink": {
+            "label": "ঝাপটানো কার্সর"
+          },
+          "cursorStyle": {
+            "label": "কার্সর স্টাইল"
+          },
+          "fontSize": {
+            "label": "ফন্ট সাইজ"
+          },
+          "fontFamily": {
+            "label": "ফন্ট"
+          },
+          "scrollback": {
+            "label": "স্ক্রলব্যাক"
+          },
+          "letterSpacing": {
+            "label": "অক্ষর ব্যবধান"
+          },
+          "padding": {
+            "label": "প্যাডিং"
+          },
+          "lineHeight": {
+            "label": "লাইন উচ্চতা"
+          },
+          "bellStyle": {
+            "label": "বেল"
+          },
+          "minimumContrastRatio": {
+            "label": "সর্বনিম্ন কনট্রাস্ট অনুপাত"
+          },
+          "backgroundImage": {
+            "label": "ব্যাকগ্রাউন্ড ইমেজ"
+          },
+          "backgroundImageOpacity": {
+            "label": "ব্যাকগ্রাউন্ড ইমেজ স্বচ্ছতা"
+          },
+          "customThemeColors": {
+            "label": "কাস্টম থিম রং"
+          },
+          "rightClickSelectsWord": {
+            "label": "ডান ক্লিক শব্দ নির্বাচন করে"
+          },
+          "wheelZoom": {
+            "label": "Ctrl বা Cmd এবং স্ক্রল দিয়ে জুম করুন"
+          },
+          "macOptionIsMeta": {
+            "label": "Option হলো Meta"
+          },
+          "fastScrollModifier": {
+            "label": "দ্রুত স্ক্রল কী"
+          },
+          "fastScrollSensitivity": {
+            "label": "দ্রুত স্ক্রল গতি"
+          },
+          "backspaceMode": {
+            "label": "ব্যাকস্পেস"
+          },
+          "autoMosh": {
+            "label": "স্বয়ংক্রিয় মোশ"
+          },
+          "moshCommand": {
+            "label": "মোশ কমান্ড"
+          },
+          "autoTmux": {
+            "label": "স্বয়ংক্রিয় tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "একটি tmux সেশন থাকলে জিজ্ঞাসা করুন"
+          },
+          "useSSHTitle": {
+            "label": "SSH শিরোনাম ব্যবহার করুন"
+          },
+          "syntaxHighlighting": {
+            "label": "সিনট্যাক্স হাইলাইটিং"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "সিনট্যাক্স হাইলাইটিং ক্যাটাগরি"
+          },
+          "linkClickBehavior": {
+            "label": "লিংক ক্লিক"
+          },
+          "localEcho": {
+            "label": "লোকাল ইকো"
+          },
+          "passwordPromptAutoFill": {
+            "label": "পাসওয়ার্ড প্রম্পট পূরণের প্রস্তাব দিন"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "sudo প্রম্পট পূরণ করুন"
+          },
+          "suPasswordAutoFill": {
+            "label": "su প্রম্পট পূরণ করুন"
+          },
+          "autoReconnect": {
+            "label": "স্বয়ংক্রিয়ভাবে পুনরায় সংযোগ করুন"
+          },
+          "terminalToolbarLabels": {
+            "label": "বাটন লেবেল",
+            "description": "সংকীর্ণ টার্মিনাল স্বয়ংক্রিয়ভাবে আইকনে পরিণত হয়।",
+            "labeled": "আইকন এবং লেবেল",
+            "icons": "শুধুমাত্র আইকন"
+          },
+          "terminalToolbarButtons": {
+            "label": "বাটন",
+            "description": "বাটন চালু বা বন্ধ করুন এবং তাদের ক্রম পরিবর্তন করুন।",
+            "reset": "রিসেট",
+            "moveUp": "উপরে সরান",
+            "moveDown": "নিচে সরান",
+            "tmuxHint": "শুধুমাত্র tmux সংযুক্ত থাকাকালীন প্রদর্শিত হয়"
+          },
+          "keepOpenOnExit": {
+            "label": "বের হওয়ার সময় ট্যাব খোলা রাখুন"
+          },
+          "forwardX11": {
+            "label": "X11 ফরওয়ার্ডিং",
+            "description": "টার্মিনালে যে গ্রাফিক্যাল প্রোগ্রাম চালান (যেমন xclock বা সেটিংস টুল), তার উইন্ডো দেখান। এর জন্য সেটিংসে X সার্ভার সেট করা প্রয়োজন, SSH টার্মিনাল এবং হোস্টে X11Forwarding yes থাকতে হবে।"
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "কমান্ড অটোকমপ্লিট",
+            "description": "আপনি আগে যেসব কমান্ড চালিয়েছেন, তাদের থেকে বেছে নিতে কমান্ডের নাম টাইপ করার সময় Tab চাপুন। ফাইলের নাম এবং আর্গুমেন্টগুলি শেলে স্বয়ংক্রিয়ভাবে সম্পূর্ণ হবে।"
+          },
+          "customThemes": {
+            "label": "সংরক্ষিত থিম"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "সর্বদা ম্যাক্রো বাটন দেখান",
+            "description": "প্রতিটি ম্যাক্রোর নিচের চালু এবং মুছে ফেলার বাটন সর্বদা দৃশ্যমান রাখুন। শুধুমাত্র হোভার করলে দেখানোর জন্য বন্ধ করুন।"
+          },
+          "historyAlwaysShowActions": {
+            "label": "সর্বদা ইতিহাস বাটন দেখান",
+            "description": "প্রতিটি কমান্ডের নিচের কপি এবং মুছে ফেলার বাটন সর্বদা দৃশ্যমান রাখুন। শুধুমাত্র হোভার করলে দেখানোর জন্য বন্ধ করুন।"
+          },
+          "displayTitle": "ডিসপ্লে",
+          "zmodem": {
+            "label": "rz এবং sz ফাইল স্থানান্তর",
+            "description": "টার্মিনালে সরাসরি rz এবং sz (lrzsz) ব্যবহার করে ফাইল আপলোড এবং ডাউনলোড করুন।"
+          },
+          "rightClickAction": {
+            "label": "টার্মিনালে রাইট ক্লিক",
+            "description": "টার্মিনাল মেনু পেতে Shift ধরে রাখুন, অথবা যদি এখানে মেনু আপনার পছন্দ হয় তবে কপি এবং পেস্ট করুন",
+            "copyPaste": "কপি বা পেস্ট",
+            "menu": "টার্মিনাল মেনু",
+            "native": "ব্রাউজার মেনু"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V পেস্ট করে",
+            "description": "Ctrl+V শেলের কাছে পাঠাতে বন্ধ করুন। Ctrl+Shift+V এখনও পেস্ট করবে"
+          },
+          "copyOnSelect": {
+            "label": "নির্বাচিত টেক্সট স্বয়ংক্রিয়ভাবে কপি করুন",
+            "description": "টার্মিনালে এটি নির্বাচন করার সাথে সাথে টেক্সট কপি করে"
+          },
+          "gpuRendering": {
+            "label": "GPU রেন্ডারিং",
+            "description": "টার্মিনালটি WebGL দিয়ে আঁকুন, যা ভারী আউটপুটের সাথে তাল মিলিয়ে চলতে পারে। যদি টেক্সট ভুল দেখায় তবে এটি বন্ধ করুন।"
+          },
+          "inlineImages": {
+            "label": "ইনলাইন ইমেজ",
+            "description": "সিক্সেল বা iTerm ইমেজ ফরম্যাট ব্যবহার করে প্রোগ্রাম যে ছবি প্রিন্ট করে (যেমন chafa বা yazi প্রিভিউ), তা দেখান।"
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "লোকাল টার্মিনাল"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "লাইভ টার্মিনাল সেশন ব্যবহার করুন",
+          "description": "সেশন শেয়ারিং এবং রেকর্ডিংয়ের মতো অন্যান্য ফিচারকে আপনার লাইভ টার্মিনাল সেশনে পৌঁছানোর অনুমতি দেয়।"
+        },
+        "history": {
+          "title": "কমান্ড ইতিহাস পড়ুন",
+          "description": "AI সহকারীর মতো অন্যান্য ফিচারকে আপনার কমান্ড ইতিহাস পড়ার অনুমতি দেয়।"
+        },
+        "monitor": {
+          "title": "সবাইয়ের সেশন দেখুন",
+          "description": "সেশন রেকর্ডিংয়ের মতো অন্যান্য ফিচারকে প্রতিটি ব্যবহারকারীর লাইভ টার্মিনাল সেশন তালিকাভুক্ত, পর্যবেক্ষণ এবং শেষ করার অনুমতি দেয়।"
+        }
+      },
+      "hosts": {
+        "tabTerminal": "টার্মিনাল",
+        "addHost": "হোস্ট যোগ করুন",
+        "applyGlobalThemeTooltip": "এই থিম প্রয়োগ করুন",
+        "backgroundImageDesc": "টার্মিনাল ব্যাকগ্রাউন্ড ছবির জন্য ঐচ্ছিক URL",
+        "backgroundImageLabel": "ব্যাকগ্রাউন্ড ছবির URL",
+        "backgroundImageOpacityLabel": "ব্যাকগ্রাউন্ড ছবির স্বচ্ছতা",
+        "backspaceMode": "ব্যাকস্পেস মোড",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "ব্যাকস্পেস মোড",
+        "backspaceModeNormal": "স্বাভাবিক (DEL)",
+        "behaviorAndAdvanced": "আচরণ ও উন্নত",
+        "bellStyle": "বেল স্টাইল",
+        "bellStyleBoth": "উভয়",
+        "bellStyleLabel": "বেল স্টাইল",
+        "bellStyleNone": "কোনোটিই নয়",
+        "bellStyleSound": "শব্দ",
+        "bellStyleVisual": "ভিজ্যুয়াল",
+        "colorTheme": "রঙের থিম",
+        "cursorBlink": "কার্সর ব্লিংক",
+        "cursorBlinking": "কার্সর ব্লিংকিং",
+        "cursorBlinkingDesc": "টার্মিনাল কার্সরের জন্য ব্লিংকিং অ্যানিমেশন সক্ষম করুন",
+        "cursorStyle": "কার্সর স্টাইল",
+        "cursorStyleBar": "বার",
+        "cursorStyleBlock": "ব্লক",
+        "cursorStyleLabel": "কার্সর স্টাইল",
+        "cursorStyleUnderline": "আন্ডারলাইন",
+        "customThemeAnsiColors": "ANSI রং",
+        "customThemeBackground": "ব্যাকগ্রাউন্ড",
+        "customThemeBlack": "কালো",
+        "customThemeBlue": "নীল",
+        "customThemeBrightBlack": "উজ্জ্বল কালো",
+        "customThemeBrightBlue": "উজ্জ্বল নীল",
+        "customThemeBrightCyan": "উজ্জ্বল সায়ান",
+        "customThemeBrightGreen": "উজ্জ্বল সবুজ",
+        "customThemeBrightMagenta": "উজ্জ্বল ম্যাজেন্টা",
+        "customThemeBrightRed": "উজ্জ্বল লাল",
+        "customThemeBrightWhite": "উজ্জ্বল সাদা",
+        "customThemeBrightYellow": "উজ্জ্বল হলুদ",
+        "customThemeColors": "কাস্টম রং",
+        "customThemeCursor": "কার্সর",
+        "customThemeCursorAccent": "কার্সর অ্যাকসেন্ট",
+        "customThemeCyan": "সায়ান",
+        "customThemeForeground": "ফোরগ্রাউন্ড",
+        "customThemeGreen": "সবুজ",
+        "customThemeMagenta": "ম্যাজেন্টা",
+        "customThemeRed": "লাল",
+        "customThemeResetTooltip": "ডিফল্টে রিসেট করুন",
+        "customThemeSelection": "সিলেকশন",
+        "customThemeWhite": "সাদা",
+        "customThemeYellow": "হলুদ",
+        "deleteGlobalThemeTooltip": "এই থিমটি মুছুন",
+        "docsLink": "ডক্স দেখুন",
+        "enableAutoMosh": "অটো-মোশ সক্রিয় করুন",
+        "enableAutoMoshDesc": "যদি উপলব্ধ থাকে তবে SSH এর পরিবর্তে মোশ পছন্দ করুন",
+        "enableAutoTmux": "অটো-tmux সক্রিয় করুন",
+        "autoTmuxAskWhenOne": "একটি সেশন থাকলে জিজ্ঞাসা করুন",
+        "autoTmuxAskWhenOneDesc": "একটি tmux সেশন থাকলেও সেশন পিকার দেখান, যাতে নতুন ট্যাবটি নিজস্ব সেশন শুরু করতে পারে এবং এতে যোগদান না করে",
+        "enableAutoTmuxDesc": "ডিসকানেক্ট এবং ব্রাউজার রিস্টার্টের সময় আপনার শেল এবং এতে চলমান যেকোনো কিছু জীবিত রাখতে tmux এর ভেতরে চালান (tmux হোস্টে ইনস্টল করা থাকতে হবে)",
+        "fastScrollModifier": "দ্রুত স্ক্রল মডিফায়ার",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "দ্রুত স্ক্রল মডিফায়ার",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "দ্রুত স্ক্রল সংবেদনশীলতা",
+        "fastScrollSensitivityLabel": "দ্রুত স্ক্রল সংবেদনশীলতা",
+        "fontFamily": "ফন্ট ফ্যামিলি",
+        "fontFamilyCustomHint": "একটি বান্ডেল ফন্ট বেছে নিন, অথবা কাস্টম নির্বাচন করে আপনার সিস্টেমে ইতিমধ্যে ইনস্টল করা ফন্টের সঠিক নাম টাইপ করুন (যেমন: MesloLGS NF, Noto Sans Mono)। Termix আপনার জন্য ফন্ট ইনস্টল করতে পারে না, প্রথমে আপনার OS এ এটি ইনস্টল করুন।",
+        "fontFamilyCustomOption": "কাস্টম...",
+        "fontFamilyCustomPlaceholder": "ফন্টের সঠিক নাম, যেমন: MesloLGS NF",
+        "fontFamilyLabel": "ফন্ট ফ্যামিলি",
+        "fontSize": "ফন্ট সাইজ",
+        "fontSizeLabel": "ফন্ট সাইজ",
+        "hostNotFound": "হোস্ট পাওয়া যায়নি",
+        "letterSpacing": "অক্ষর ব্যবধান",
+        "letterSpacingPx": "অক্ষর ব্যবধান (px)",
+        "paddingPx": "প্যাডিং (px)",
+        "lineHeight": "লাইন হাইট",
+        "lineHeightLabel": "লাইন হাইট",
+        "linkClickBehaviorConfirm": "খোলা বা কপি করার জন্য পপআপ দেখান",
+        "linkClickBehaviorDesc": "টার্মিনালে একটি লিংকে ক্লিক করলে কী হবে তা নিয়ন্ত্রণ করে। Ctrl+click (ম্যাকে Cmd+click) সবসময় এটি সাথে সাথে খোলে। অ্যাপ-লেভেল সেটিং অনুসরণ করতে 'ডিফল্ট' ব্যবহার করুন।",
+        "linkClickBehaviorDirect": "সরাসরি খুলুন",
+        "linkClickBehaviorModifier": "Ctrl+click (ম্যাকে Cmd+click) দিয়ে খুলুন",
+        "linkClickBehaviorLabel": "লিঙ্ক ক্লিক আচরণ",
+        "loadingHost": "হোস্ট লোড হচ্ছে...",
+        "localEchoAuto": "স্বয়ংক্রিয়",
+        "localEchoDesc": "ধীর সংযোগে স্থানীয়ভাবে নিরাপদ মুদ্রণযোগ্য কীবস্ট্রোক অনুমান করুন। পাসওয়ার্ড প্রম্পট এবং কন্ট্রোল ইনপুট কখনও ইকো করা হয় না।",
+        "localEchoLabel": "লোকাল ইকো",
+        "localEchoOff": "বন্ধ",
+        "localEchoOn": "সর্বদা চালু",
+        "macOptionIsMetaLabel": "অপশন কী মেটা পাঠায়",
+        "macOptionIsMetaShortDesc": "macOS-এ মেটা পাঠানোর পরিবর্তে অপশন/অল্ট কী দিয়ে বিশেষ অক্ষর (যেমন @ বা |) টাইপ করতে বন্ধ করুন",
+        "moshCommand": "MOSH কমান্ড",
+        "moshCommandLabel": "MOSH কমান্ড",
+        "noSavedThemes": "এখনো কোনো থিম সেভ করা হয়নি",
+        "none": "কোনোটিই নয়",
+        "passwordPromptAutoFillDesc": "টার্মিনাল যখন পাসওয়ার্ড চায় তখন সেভ করা পাসওয়ার্ড পূরণ করার প্রস্তাব দিন। এই হোস্টে কোনো পাসওয়ার্ড কখনোই অটো-ফিল না করতে বন্ধ করুন।",
+        "passwordPromptAutoFillLabel": "পাসওয়ার্ড অটো-ফিলের প্রস্তাব",
+        "autoReconnectLabel": "অটো রিকানেক্ট",
+        "autoReconnectDesc": "নেটওয়ার্ক সমস্যা বা স্লিপের পরে SSH সংযোগ ছিঁড়ে গেলে স্বয়ংক্রিয়ভাবে পুনরায় সংযোগ করুন। স্ক্রলব্যাক বজায় রাখে।",
+        "rightClickSelectsWord": "রাইট ক্লিক শব্দ নির্বাচন করে",
+        "rightClickSelectsWordLabel": "রাইট-ক্লিক শব্দ নির্বাচন করে",
+        "rightClickSelectsWordShortDesc": "রাইট-ক্লিকে কার্সরের নিচের শব্দটি নির্বাচন করুন",
+        "wheelZoomLabel": "Ctrl/Cmd + স্ক্রল দিয়ে জুম করুন",
+        "wheelZoomShortDesc": "Ctrl বা Cmd চেপে ধরে স্ক্রল করে ফন্টের আকার পরিবর্তন করুন",
+        "saveAsGlobalTheme": "গ্লোবাল থিম হিসেবে সেভ করুন",
+        "saveGlobalThemeError": "থিম সেভ করতে ব্যর্থ হয়েছে",
+        "saveGlobalThemeNamePrompt": "এই থিমের জন্য একটি নাম লিখুন",
+        "saveGlobalThemeSuccess": "থিম সেভ হয়েছে",
+        "savedThemesLabel": "সেভ করা থিম",
+        "scrollbackBufferLabel": "স্ক্রলব্যাক বাফার",
+        "scrollbackMaxLines": "ইতিহাসে রাখা সর্বোচ্চ লাইনের সংখ্যা",
+        "sudoPasswordAutoFill": "Sudo পাসওয়ার্ড অটো-ফিল",
+        "sudoPasswordAutoFillDesc": "হোস্ট মেট্রিক্স, টার্মিনাল প্রম্পট এবং অন্যান্যরা স্বয়ংক্রিয়ভাবে প্রাইভিলেজড কমান্ড চালানোর জন্য একটি sudo পাসওয়ার্ড সংরক্ষণ করুন।",
+        "sudoPasswordAutoFillLabel": "Sudo পাসওয়ার্ড অটো-ফিল",
+        "suPasswordAutoFillLabel": "Su পাসওয়ার্ড অটো-ফিল",
+        "suPasswordAutoFillDesc": "su প্রম্পটে, একই ঠিকানা এবং su সুইচ করে এমন ব্যবহারকারী সহ অন্য হোস্টে সংরক্ষিত পাসওয়ার্ড অফার করুন",
+        "syntaxCategoryIpAddresses": "IP ঠিকানা",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "লগ লেভেল",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "লেবেলযুক্ত সংখ্যা",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "ফাইল পাথ",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "টাইমস্ট্যাম্প",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "টার্মিনাল আউটপুট রঙিন করুন (ত্রুটি, পাথ, IP, টাইমস্ট্যাম্প)",
+        "syntaxHighlightingLabel": "সিনট্যাক্স হাইলাইটিং",
+        "terminalAppearance": "টার্মিনালের চেহারা",
+        "theme": "থিম",
+        "themePreview": "থিম প্রিভিউ",
+        "useSSHTitleDesc": "হোস্টের নামের পরিবর্তে শেলের উইন্ডো টাইটেল থেকে ট্যাবের শিরোনাম আপডেট করুন",
+        "useSSHTitleLabel": "SSH উইন্ডো টাইটেল ব্যবহার করুন",
+        "proxmoxLastSyncStatus": {
+          "success": "সফল"
+        },
+        "guac": {
+          "permissionLevel": "অনুমতির স্তর"
+        },
+        "deleteGlobalThemeConfirm": "থিম {{name}} মুছে ফেলবেন?",
+        "keepOpenOnExitLabel": "বের হওয়ার সময় ট্যাবটি খোলা রাখুন",
+        "keepOpenOnExitDesc": "যখন শেল বের হয়ে যায় বা সংযোগ বন্ধ হয়, ট্যাব এবং এর আউটপুট রাখুন। পুনরায় সংযোগ করতে Enter চাপুন।"
+      },
+      "nav": {
+        "history": "ইতিহাস",
+        "localTerminal": "লোকাল টার্মিনাল",
+        "terminal": "টার্মিনাল",
+        "macros": "ম্যাক্রো"
+      },
+      "keybindings": {
+        "openLocalTerminal": "নতুন স্থানীয় টার্মিনাল খুলুন",
+        "copy": "নির্বাচন কপি করুন",
+        "paste": "পেস্ট",
+        "clearConsole": "কনসোল পরিষ্কার করুন",
+        "sendControlCode": "Ctrl+অক্ষর সিগন্যাল পাঠান",
+        "sendText": "টেক্সট পাঠান",
+        "controlCodeLabel": "অক্ষর",
+        "textLabel": "পাঠানোর টেক্সট",
+        "appendEnterLabel": "পাঠানোর পর Enter চাপুন",
+        "clipboardPermissionNote": "কিছু ব্রাউজারে প্রথম ব্যবহারের সময় ক্লিপবোর্ড অনুমতির জন্য জিজ্ঞাসা করতে পারে।",
+        "textRequired": "পাঠানোর টেক্সট লিখুন",
+        "controlCodeRequired": "কন্ট্রোল কোডের জন্য একটি একক অক্ষর লিখুন",
+        "builtIn": {
+          "copyCtrlC": "নির্বাচন কপি করুন (Ctrl+C, শুধুমাত্র টেক্সট নির্বাচন করা থাকলে)",
+          "copyCtrlShiftC": "নির্বাচন কপি করুন (Ctrl+Shift+C)",
+          "copyCmdC": "নির্বাচন কপি করুন (Cmd+C)",
+          "pasteCtrlShiftV": "ক্লিপবোর্ড থেকে পেস্ট করুন (Ctrl+Shift+V)",
+          "ctrlW": "শেলে Ctrl+W পাঠান (ব্রাউজার ট্যাব বন্ধ হওয়া থেকে রোধ করা হয়েছে)",
+          "ctrlT": "শেলে Ctrl+T পাঠান (ব্রাউজার ট্যাব খোলা হওয়া থেকে রোধ করা হয়েছে)",
+          "ctrlN": "শেলে Ctrl+N পাঠান (ব্রাউজার উইন্ডো খোলা হওয়া থেকে রোধ করা হয়েছে)",
+          "ctrlQ": "শেলে Ctrl+Q পাঠান (ব্রাউজার বন্ধ হওয়া থেকে রোধ করা হয়েছে)"
+        },
+        "toggleBroadcast": "ব্রডকাস্ট চালু বা বন্ধ করুন"
+      },
+      "macros": {
+        "title": "ম্যাক্রো",
+        "description": "একটি টার্মিনালে সংরক্ষিত কমান্ডের একটি সিরিজ চালান এবং সার্ভার যা ফিরিয়ে দেয় তার প্রতি প্রতিক্রিয়া জানান।",
+        "target": "টার্গেট",
+        "noTerminal": "কোনো টার্মিনাল খোলা নেই",
+        "empty": "এখনো কোনো ম্যাক্রো নেই",
+        "emptyHint": "লগইন, সার্ভিস রিস্টার্ট করা বা প্রম্পটে উত্তর দেওয়ার মতো টার্মিনাল প্রক্রিয়া স্বয়ংক্রিয় করতে একটি ম্যাক্রো তৈরি করুন।",
+        "create": "নতুন ম্যাক্রো",
+        "noMatches": "কোনো ম্যাক্রো মিলছে না।",
+        "stepCount_one": "{{count}} ধাপ",
+        "stepCount_other": "{{count}} ধাপ",
+        "back": "ম্যাক্রোতে ফিরে যান",
+        "name": "নাম",
+        "namePlaceholder": "ওয়েব সার্ভার রিস্টার্ট করুন",
+        "nameRequired": "সংরক্ষণ করার আগে ম্যাক্রোটির একটি নাম দিন",
+        "descriptionLabel": "বিবরণ",
+        "descriptionPlaceholder": "এই ম্যাক্রোটি কী করে (ঐচ্ছিক)",
+        "save": "সংরক্ষণ করুন",
+        "saved": "ম্যাক্রো সংরক্ষিত হয়েছে",
+        "saveFailed": "ম্যাক্রো সংরক্ষণ করা যায়নি",
+        "delete": "মুছে ফেলুন",
+        "deleteTitle": "এই ম্যাক্রোটি মুছে ফেলবেন?",
+        "deleteBody": "\"{{name}}\" স্থায়ীভাবে মুছে ফেলা হবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।",
+        "deleted": "ম্যাক্রো মুছে ফেলা হয়েছে",
+        "cancel": "বাতিল করুন",
+        "run": "চালান",
+        "stop": "বন্ধ করুন",
+        "running": "চলছে...",
+        "completed": "ম্যাক্রো সম্পন্ন হয়েছে",
+        "failed": "ম্যাক্রো ব্যর্থ হয়েছে",
+        "timedOut": "{{pattern}} এর জন্য অপেক্ষা করার সময় সময়সীমা শেষ হয়েছে",
+        "needTerminal": "প্রথমে একটি টার্মিনাল খুলুন এবং সংযোগ করুন",
+        "noSteps": "এই ম্যাক্রোতে এখনো কোনো ধাপ নেই। নিচে একটি যোগ করুন।",
+        "addStep": "ধাপ যোগ করুন",
+        "removeStep": "ধাপ সরান",
+        "confirmRunTitle": "এই ম্যাক্রোটি চালান?",
+        "confirmRunBody": "\"{{name}}\" {{host}}-এ কমান্ড পাঠাবে।",
+        "confirmRunAction": "ম্যাক্রো চালান",
+        "stepTypes": {
+          "send": {
+            "label": "কমান্ড পাঠান",
+            "help": "টার্মিনালে টেক্সট টাইপ করে, ঠিক যেমন আপনি টাইপ করতেন।"
+          },
+          "wait": {
+            "label": "আউটপুটের জন্য অপেক্ষা করুন",
+            "help": "পাসওয়ার্ড প্রম্পটের মতো, আপনি যে টেক্সটটি উল্লেখ করবেন সেটি সার্ভার প্রিন্ট না করা পর্যন্ত বিরতি দেয়।"
+          },
+          "delay": {
+            "label": "বিরতি",
+            "help": "পরবর্তী ধাপের আগে নির্দিষ্ট সময়ের জন্য অপেক্ষা করে।"
+          },
+          "if": {
+            "label": "যদি আউটপুটে থাকে",
+            "help": "সার্ভার যা কিছু প্রিন্ট করেছে তা পরীক্ষা করে, তারপর দুটি শাখার একটি চালায়।"
+          },
+          "repeat": {
+            "label": "পুনরাবৃত্তি",
+            "help": "এর ভেতরের ধাপগুলো নির্দিষ্ট সংখ্যকবার চালায়।"
+          }
+        },
+        "send": {
+          "text": "কমান্ড বা টেক্সট",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "পাঠানোর পর Enter চাপুন"
+        },
+        "wait": {
+          "pattern": "অপেক্ষা করুন যতক্ষণ না আউটপুটে থাকে",
+          "patternPlaceholder": "password:",
+          "timeout": "এর পরে ছেড়ে দিন",
+          "onTimeout": "যদি এটি কখনো না দেখা যায়",
+          "stop": "ম্যাক্রো থামান",
+          "continue": "তবুও চালিয়ে যান"
+        },
+        "delay": {
+          "duration": "অপেক্ষা করুন"
+        },
+        "ifStep": {
+          "pattern": "যদি আউটপুটে থাকে",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "তাহলে এটি করুন",
+          "else": "অন্যথায় এটি করুন"
+        },
+        "repeat": {
+          "count": "বার সংখ্যা",
+          "times": "বার"
+        },
+        "match": {
+          "useRegex": "রেগুলার এক্সপ্রেশন দিয়ে মিলান",
+          "invalidRegex": "এটি বৈধ রেগুলার এক্সপ্রেশন নয়, এটি সাধারণ টেক্সট হিসেবে মিলবে"
+        },
+        "seconds": "সেকেন্ড",
+        "search": "ম্যাক্রো খুঁজুন",
+        "settingsTitle": "ম্যাক্রো সেটিংস"
+      },
+      "errors": {
+        "remoteServerRequired": "রিমোট সার্ভার প্রয়োজন। এই সংযোগের ধরনটি ব্যবহার করতে সেটিংসে একটি রিমোট সার্ভার সংযুক্ত করুন।"
+      },
+      "plugin": {
+        "name": "SSH টার্মিনাল",
+        "description": "ট্যাব, স্প্লিট স্ক্রিন, হিস্ট্রি, ম্যাক্রো এবং ডেস্কটপ অ্যাপে একটি স্থানীয় টার্মিনাল সহ SSH টার্মিনাল সেশন।"
+      },
+      "zmodem": {
+        "waiting": "হোস্ট ফাইলের জন্য অপেক্ষা করছে (rz)।",
+        "choose": "ফাইল নির্বাচন করুন",
+        "sending": "{{name}} আপলোড হচ্ছে",
+        "receiving": "{{name}} ডাউনলোড হচ্ছে",
+        "cancel": "স্থানান্তর বাতিল করুন"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "ইনপুট ব্রডকাস্ট করুন",
+          "stop": "ব্রডকাস্ট বন্ধ করুন",
+          "stopShort": "বন্ধ করুন",
+          "on": "ব্রডকাস্ট চালু",
+          "paused": "ব্রডকাস্ট বিরতিতে",
+          "pausedForPassword": "পাসওয়ার্ড প্রম্পটে বিরতি",
+          "pause": "বিরতি",
+          "resume": "পুনরায় শুরু",
+          "members_one": "{{count}} টার্মিনাল",
+          "members_other": "{{count}} টার্মিনাল",
+          "allOpen": "সব খোলা",
+          "thisSplit": "এই স্প্লিট",
+          "sameFolder": "একই ফোল্ডার",
+          "offline": "অফলাইন",
+          "offlineCount_one": "{{count}} অফলাইন",
+          "offlineCount_other": "{{count}} অফলাইন",
+          "openMore": "এটিতে ব্রডকাস্ট করতে আরেকটি টার্মিনাল খুলুন",
+          "compose": "রচনা",
+          "composeHint": "একটি কমান্ড লিখুন। Ctrl+Enter এটি গ্রুপের কাছে পাঠায়",
+          "send": "পাঠান",
+          "pressEnter": "Enter চাপুন",
+          "skipped_one": "অফলাইন বা পাসওয়ার্ড চাইছে এমন {{count}} টার্মিনাল বাদ দেওয়া হয়েছে",
+          "skipped_other": "অফলাইন বা পাসওয়ার্ড চাইছে এমন {{count}} টার্মিনাল বাদ দেওয়া হয়েছে"
+        },
+        "fill": {
+          "label": "পাসওয়ার্ড পূরণ করুন",
+          "done_one": "{{count}} টার্মিনালে পাসওয়ার্ড পূরণ করা হয়েছে",
+          "done_other": "{{count}} টার্মিনালে পাসওয়ার্ড পূরণ করা হয়েছে",
+          "noPassword_one": "{{count}} টার্মিনালের জন্য কোনো সংরক্ষিত পাসওয়ার্ড নেই",
+          "noPassword_other": "{{count}} টার্মিনালের জন্য কোনো সংরক্ষিত পাসওয়ার্ড নেই",
+          "notAsking_one": "{{count}} টার্মিনাল পাসওয়ার্ড চাইছে না",
+          "notAsking_other": "{{count}} টার্মিনাল পাসওয়ার্ড চাইছে না"
+        },
+        "find": {
+          "all": "সব টার্মিনালে খুঁজুন",
+          "badRegex": "এই রেগুলার এক্সপ্রেশন বৈধ নয়",
+          "capped": "প্রথম {{count}} ফলাফল দেখানো হচ্ছে"
+        },
+        "watch": {
+          "title": "আউটপুট পর্যবেক্ষণ করুন",
+          "note": "নিয়মগুলো Termix খোলা থাকাকালীন চলে। অ্যালার্টগুলো নিয়ম এবং হোস্টের নাম উল্লেখ করে, কখনোই আউটপুটের নয়।",
+          "name": "নিয়মের নাম",
+          "when": "কখন অ্যালার্ট করবেন",
+          "kindMatch": "আউটপুট মিলেছে",
+          "kindQuiet": "আউটপুট নীরব হয়ে গেছে",
+          "kindActivity": "ব্যাকগ্রাউন্ডে নতুন আউটপুট",
+          "pattern": "খুঁজতে টেক্সট",
+          "seconds": "নীরবতার সেকেন্ড",
+          "add": "নিয়ম যোগ করুন",
+          "delete": "নিয়ম মুছুন",
+          "describeMatch": "{{pattern}} এর সাথে মিলেছে",
+          "describeQuiet_one": "{{count}} সেকেন্ড ধরে নীরব",
+          "describeQuiet_other": "{{count}} সেকেন্ড ধরে নীরব",
+          "describeActivity": "ব্যাকগ্রাউন্ডে নতুন আউটপুট",
+          "nameRequired": "নিয়মটির একটি নাম দিন",
+          "patternRequired": "খুঁজতে টেক্সট লিখুন",
+          "badRegex": "এই রেগুলার এক্সপ্রেশন বৈধ নয়",
+          "secondsRequired": "১ সেকেন্ড বা তার বেশি লিখুন",
+          "fired": "{{host}} এ {{rule}}",
+          "saveFailed": "ওয়াচ রুলস সেভ করা যায়নি",
+          "active_one": "{{count}} ওয়াচ নিয়ম চালু",
+          "active_other": "{{count}} ওয়াচ নিয়ম চালু"
+        },
+        "output": {
+          "save": "আউটপুট সংরক্ষণ করুন",
+          "copy": "আউটপুট কপি করুন",
+          "saveSelection": "নির্বাচন সংরক্ষণ করুন",
+          "empty": "সংরক্ষণ করার মতো কিছু নেই",
+          "copied": "আউটপুট কপি হয়েছে",
+          "copyFailed": "আউটপুট কপি করা যায়নি"
+        },
+        "fix": {
+          "resetDisplay": "ডিসপ্লে রিসেট করুন",
+          "clearScrollback": "স্ক্রলব্যাক পরিষ্কার করুন",
+          "resetShell": "শেল রিসেট করুন",
+          "resetShellTitle": "শেল রিসেট করবেন?",
+          "resetShellDescription": "এটি প্রম্পটে stty sane এবং reset টাইপ করে। লাইনের যেকোনো টেক্সট এর সাথে চালিত হবে।"
+        },
+        "keys": {
+          "title": "কি পাঠান",
+          "custom": "Ctrl + অক্ষর",
+          "customTitle": "Ctrl + অক্ষর পাঠান",
+          "customDescription": "Ctrl এর সাথে পাঠানোর জন্য অক্ষরটি টাইপ করুন"
+        },
+        "menu": {
+          "copy": "কপি",
+          "paste": "পেস্ট",
+          "selectAll": "সব নির্বাচন করুন",
+          "find": "খুঁজুন",
+          "clear": "পরিষ্কার করুন"
+        },
+        "openTerminalFirst": "এর টুলস ব্যবহার করতে একটি SSH টার্মিনাল খুলুন"
+      },
+      "operations": {
+        "check": {
+          "title": "SSH লগইন যাচাই করুন"
+        },
+        "history": {
+          "title": "সাম্প্রতিক কমান্ড"
+        },
+        "open": {
+          "title": "একটি টার্মিনাল সেশন খুলুন",
+          "description": "হোস্টে একটি বাস্তব টার্মিনাল খোলে যা কলগুলোর মধ্যে খোলা থাকে, প্রশ্ন জিজ্ঞাসা করা বা চলমান থাকা প্রোগ্রামগুলোর জন্য। এটি একটি sessionId ফেরত দেয়। ব্যবহারকারী একই সেশনটি একটি ট্যাবে খুলে দেখতে বা নিয়ন্ত্রণ করতে পারেন। একটি মাত্র কমান্ডের জন্য, কমান্ড চালানো সহজ।"
+        },
+        "send": {
+          "title": "একটি টার্মিনাল সেশনে টাইপ করুন",
+          "description": "একটি টার্মিনাল সেশন খুলুন সেশন থেকে টেক্সট টাইপ করে এবং এর পরে হোস্ট যা মুদ্রণ করেছে তা ফেরত দেয়। resourceKey হলো sessionId।",
+          "text": "টেক্সট",
+          "enter": "এর পরে Enter চাপুন",
+          "wait": "আউটপুটের জন্য অপেক্ষা করুন (সেকেন্ড)"
+        },
+        "screen": {
+          "title": "একটি টার্মিনাল সেশন পড়ুন",
+          "description": "একটি টার্মিনাল সেশন খুলুন সেশন থেকে সর্বশেষ আউটপুট প্লেইন টেক্সট হিসেবে ফেরত দেয়। resourceKey হলো sessionId।"
+        },
+        "close": {
+          "title": "একটি টার্মিনাল সেশন বন্ধ করুন",
+          "description": "একটি টার্মিনাল সেশন খুলুন সেশন শেষ করে। resourceKey হলো sessionId।"
+        },
+        "run": {
+          "title": "একটি কমান্ড চালান",
+          "description": "SSH এর মাধ্যমে হোস্টে একটি শেল কমান্ড চালায় এবং এর আউটপুট ও এক্সিট কোড ফেরত দেয়। কোনো টার্মিনাল নেই, তাই প্রশ্ন জিজ্ঞাসা করা প্রোগ্রামগুলোর কোনো উত্তর পাওয়া যায় না।",
+          "command": "কমান্ড",
+          "timeout": "এর পরে থামুন (সেকেন্ড)"
+        },
+        "login": {
+          "title": "SSH লগইন"
+        },
+        "sessions": {
+          "title": "খোলা টার্মিনাল সেশন"
+        },
+        "session": {
+          "title": "টার্মিনাল সেশন",
+          "state": "অবস্থা",
+          "started": "শুরু হয়েছে"
+        }
+      },
+      "card": {
+        "title": "খোলা টার্মিনাল",
+        "loading": "লোড হচ্ছে...",
+        "empty": "কোনো খোলা টার্মিনাল সেশন নেই",
+        "agent": "AI",
+        "connected": "সংযুক্ত",
+        "detached": "বিচ্ছিন্ন",
+        "tmux": "tmux {{name}}",
+        "refresh": "রিফ্রেশ করুন"
+      }
     }
   }
 }

@@ -7,6 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { BuiltInFeature } from "./types.js";
 import { manifest as hostStatus } from "./host-status/manifest.js";
+import { manifest as sshTerminal } from "./ssh-terminal/manifest.js";
+import { migrations as sshTerminalMigrations } from "./ssh-terminal/migrations.js";
 import { manifest as totp } from "./totp/manifest.js";
 import { migrations as totpMigrations } from "./totp/migrations.js";
 import { manifest as webauthn } from "./webauthn/manifest.js";
@@ -16,6 +18,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
     manifest: hostStatus,
     load: () => import("./host-status/index.js"),
+  },
+  {
+    manifest: sshTerminal,
+    migrations: sshTerminalMigrations,
+    load: () => import("./ssh-terminal/index.js"),
   },
   {
     manifest: totp,

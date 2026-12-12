@@ -2006,6 +2006,932 @@
           "title": "ออนไลน์"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "เพิ่ม",
+        "arrowDown": "ลูกศรลง",
+        "arrowLeft": "ลูกศรซ้าย",
+        "arrowRight": "ลูกศรขวา",
+        "arrowUp": "ลูกศรขึ้น",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "เสร็จสิ้น",
+        "editQuickKeys": "แก้ไขปุ่มลัด",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "วาง",
+        "quickKeyPlaceholder": "เช่น sudo ",
+        "quickKeysDesc": "แตะ × เพื่อลบ รองรับสูงสุด 8 ตัวอักษร",
+        "quickKeysTitle": "ปุ่มลัด",
+        "removeQuickKey": "ลบ",
+        "resetDefaults": "รีเซ็ตเป็นค่าเริ่มต้น",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "เชื่อมต่อกับโฮสต์ที่อยู่หลัง Cloudflare Tunnel โดยใช้ WebSocket แบบเนทีฟ โดยไม่ต้องเปิดพอร์ต 22 ให้เข้าถึงได้จากอินเทอร์เน็ตสาธารณะ",
+        "enableCloudflareTunnel": "เปิดใช้งาน Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "กำหนดเส้นทาง SSH ผ่าน Cloudflare Zero Trust (WSS) โดยใช้ที่อยู่หลักของโฮสต์ แทนการใช้ TCP socket โดยตรง",
+        "cloudflareTunnelHostname": "ชื่อโฮสต์ของ Tunnel",
+        "cloudflareTunnelHostnameDesc": "โดเมนสาธารณะที่ชี้ไปยังบริการ SSH ต้นทางของคุณใน Cloudflare Tunnel (เว้นว่างไว้เพื่อใช้ที่อยู่หลักของโฮสต์)",
+        "cloudflareTunnelPort": "พอร์ตของ Tunnel",
+        "cloudflareTunnelPortDesc": "พอร์ต HTTPS/WSS ที่ขอบเครือข่ายของ Cloudflare (ค่าเริ่มต้นคือ 443)",
+        "cloudflareTunnelClientId": "Client ID ของ Service Token",
+        "cloudflareTunnelClientIdDesc": "ส่วนหัว CF-Access-Client-Id (ไม่บังคับ) จำเป็นเฉพาะเมื่อ Cloudflare Access Zero Trust กำหนดนโยบายให้ใช้ Service Tokens",
+        "cloudflareTunnelClientSecret": "Service Token Client Secret",
+        "cloudflareTunnelClientSecretDesc": "ส่วนหัว CF-Access-Client-Secret แบบไม่บังคับสำหรับการตรวจสอบสิทธิ์ Cloudflare Access",
+        "clipboardHttpWarning": "ไม่สามารถอ่านคลิปบอร์ดได้ บางเบราว์เซอร์จำกัดการเข้าถึงคลิปบอร์ดนอก HTTPS - ลองใช้ Ctrl+V แทน หรือให้บริการ Termix ผ่าน HTTPS",
+        "connecting": "กำลังเชื่อมต่อ...",
+        "connectionLost": "การเชื่อมต่อขาด",
+        "requestAccess": "ร้องขอสิทธิ์เข้าถึง",
+        "verifyAccess": "ยืนยัน",
+        "recording": "กำลังบันทึก",
+        "editHost": "แก้ไขโฮสต์",
+        "connectionRejected": "เซิร์ฟเวอร์ปฏิเสธการเชื่อมต่อ โปรดตรวจสอบการยืนยันตัวตนและการตั้งค่าเครือข่ายของคุณ",
+        "connectionTimeout": "การเชื่อมต่อหมดเวลา",
+        "hostKeyRejected": "การตรวจสอบคีย์โฮสต์ SSH ถูกปฏิเสธ ยกเลิกการเชื่อมต่อ",
+        "linkDialogCopy": "คัดลอก",
+        "linkDialogOpen": "เปิด",
+        "linkDialogTitle": "เปิดลิงก์",
+        "maxReconnectAttemptsReached": "ถึงจำนวนครั้งที่พยายามเชื่อมต่อใหม่สูงสุดแล้ว",
+        "noHostSelected": "ไม่ได้เลือกโฮสต์",
+        "passwordPromptFillTitle": "ต้องการกรอกรหัสผ่านที่บันทึกไว้ลงในช่องนี้หรือไม่?",
+        "suPasswordFillTitle": "กรอกรหัสผ่านที่บันทึกไว้สำหรับ {{user}} หรือไม่?",
+        "reconnect": "เชื่อมต่อใหม่",
+        "reconnected": "เชื่อมต่อใหม่สำเร็จ",
+        "reconnecting": "กำลังเชื่อมต่อใหม่... ({{attempt}}/{{max}})",
+        "autoReconnecting": "การเชื่อมต่อขาด กำลังเชื่อมต่อใหม่...",
+        "searchCaseSensitive": "ตรงตัวพิมพ์ใหญ่-เล็ก",
+        "searchClose": "ปิด (Escape)",
+        "searchNext": "ผลลัพธ์ถัดไป (Enter)",
+        "searchNoResults": "ไม่พบผลลัพธ์",
+        "searchPlaceholder": "ค้นหา",
+        "searchPrevious": "ผลลัพธ์ก่อนหน้า (Shift+Enter)",
+        "searchRegex": "ใช้ Regular Expression",
+        "searchResultCount": "{{index}} จาก {{count}}",
+        "searchWholeWord": "ตรงทั้งคำ",
+        "sessionTakenOver": "เซสชันนี้ถูกเปิดในหน้าต่างหรือแท็บอื่น",
+        "tmuxAttached": "ไคลเอนต์ที่เชื่อมต่อ",
+        "tmuxAttachedCount_other": "เชื่อมต่อ {{count}} เซสชัน",
+        "tmuxCopyHint": "ปรับการเลือกแล้วกด Enter เพื่อคัดลอกไปยังคลิปบอร์ด",
+        "tmuxCreateNew": "เริ่มเซสชันใหม่",
+        "tmuxDetached": "แยกออกจากเซสชัน tmux",
+        "tmuxLastActivity": "กิจกรรมล่าสุด",
+        "tmuxSessionAttached": "เชื่อมต่อเซสชัน tmux: {{name}}",
+        "tmuxSessionCreated": "สร้างเซสชัน tmux: {{name}}",
+        "tmuxSessionPickerDesc": "พบเซสชัน tmux ที่มีอยู่บนโฮสต์นี้ เลือกหนึ่งเพื่อเชื่อมต่อใหม่หรือสร้างเซสชันใหม่",
+        "tmuxSessionPickerTitle": "เซสชัน tmux",
+        "tmuxTimeDays": "{{count}} วันก่อน",
+        "tmuxTimeHours": "{{count}} ชั่วโมงที่แล้ว",
+        "tmuxTimeJustNow": "เมื่อสักครู่",
+        "tmuxTimeMinutes": "{{count}} นาทีที่แล้ว",
+        "tmuxUnavailable": "tmux ไม่ได้ติดตั้งบนโฮสต์ระยะไกล กำลังใช้ shell มาตรฐานแทน",
+        "tmuxWindowCount_other": "{{count}} หน้าต่าง",
+        "tmuxWindows": "หน้าต่าง",
+        "unknownError": "เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ",
+        "websocketAbnormalClose": "การเชื่อมต่อถูกปิดอย่างกะทันหัน อาจเกิดจากปัญหาการตั้งค่า reverse proxy หรือ SSL โปรดตรวจสอบบันทึกของเซิร์ฟเวอร์",
+        "websocketError": "ข้อผิดพลาดในการเชื่อมต่อ WebSocket",
+        "clipboardReadFailed": "ไม่สามารถอ่านจากคลิปบอร์ดได้ โปรดตรวจสอบว่าได้อนุญาตสิทธิ์คลิปบอร์ดแล้ว",
+        "clipboardWriteFailed": "ไม่สามารถคัดลอกไปยังคลิปบอร์ดได้ โปรดตรวจสอบว่าหน้าเว็บทำงานผ่าน HTTPS หรือ localhost",
+        "connected": "เชื่อมต่อแล้ว",
+        "totpCodeLabel": "รหัสยืนยัน",
+        "duplicateTab": "คัดลอกแท็บ",
+        "imageChooseFile": "เลือกไฟล์รูปภาพ",
+        "imageUploaded": "อัปโหลดรูปภาพแล้ว: {{path}}",
+        "imageClipboardUnavailable": "เบราว์เซอร์นี้ไม่สามารถอ่านรูปภาพจากคลิปบอร์ดได้",
+        "imageClipboardEmpty": "ไม่พบรูปภาพในคลิปบอร์ด",
+        "fileDropHint": "วางไฟล์เพื่ออัปโหลด",
+        "fileDropFolder": "ไม่สามารถอัปโหลดโฟลเดอร์ได้ กรุณาวางไฟล์ภายในโฟลเดอร์แทน",
+        "fileTooLarge": "{{name}} มีขนาดใหญ่กว่า 50 MB กรุณาอัปโหลดไฟล์ขนาดใหญ่ด้วยคำสั่ง rz หรือใช้ตัวจัดการไฟล์",
+        "localShell": "Shell ของเทอร์มินัลท้องถิ่น",
+        "localBackendUnreachable": "ไม่สามารถเข้าถึง backend ท้องถิ่นได้",
+        "processExited": "กระบวนการสิ้นสุดแล้ว ({{code}})",
+        "sharedAuthLoadFailed": "ไม่สามารถโหลดการเข้าสู่ระบบ SSH แบบแชร์ได้",
+        "sessionExpiredLogin": "เซสชัน Termix ของคุณหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง",
+        "imageUploadFailed": "การอัปโหลดรูปภาพล้มเหลว",
+        "imageUploadedNotPasted": "อัปโหลดรูปภาพสำเร็จ แต่เทอร์มินัลไม่ได้เปิดอยู่เพื่อวาง: {{path}}",
+        "fileUploaded": "อัปโหลดไฟล์สำเร็จ: {{path}}",
+        "fileUploadFailed": "อัปโหลดไฟล์ล้มเหลว",
+        "fileUploadedNotPasted": "อัปโหลดไฟล์สำเร็จ แต่ไม่สามารถวางในเทอร์มินัลได้เนื่องจากเทอร์มินัลไม่เปิดอยู่: {{path}}",
+        "clipboardImageReadFailed": "ไม่สามารถอ่านคลิปบอร์ดได้",
+        "autocompleteHintComplete": "กด Tab หรือ Enter เพื่อดำเนินการต่อ",
+        "autocompleteHintNavigate": "↑↓ เพื่อเลื่อนเลือก",
+        "autocompleteHintClose": "Esc เพื่อปิด",
+        "cloudflareTunnelClientSecretPlaceholder": "Secret ของ Service Token แบบไม่บังคับ",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Secret ของ Service Token ใหม่",
+        "secretSaved": "บันทึกแล้ว",
+        "secretReplace": "แทนที่",
+        "secretClear": "ล้าง",
+        "secretCancel": "ยกเลิก",
+        "hideSecret": "ซ่อน Secret",
+        "showSecret": "แสดง Secret",
+        "sessionEndedKeepOpen": "เซสชันสิ้นสุดลง กด Enter เพื่อเชื่อมต่อใหม่",
+        "askUsername": {
+          "title": "เข้าสู่ระบบเป็น",
+          "description": "{{host}} ขอชื่อผู้ใช้ทุกครั้ง กรุณาพิมพ์ชื่อผู้ใช้ที่จะใช้เข้าสู่ระบบ",
+          "connect": "เชื่อมต่อ",
+          "cancelled": "ไม่ได้ระบุชื่อผู้ใช้"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "ยกเลิกการแนบ tmux",
+        "detachTmuxDescription": "ยกเลิกการแนบจากเซสชัน tmux",
+        "image": "รูปภาพ",
+        "label": "แถบเครื่องมือเทอร์มินัล",
+        "more": "เพิ่มเติม",
+        "paste": "วางรูปภาพ",
+        "settingsTitle": "แถบเครื่องมือ",
+        "upload": "อัปโหลดรูปภาพ",
+        "uploadingImage": "กำลังอัปโหลด...",
+        "tools": "เครื่องมือ"
+      },
+      "history": {
+        "noTerminalSelected": "ไม่ได้เลือกเทอร์มินัล",
+        "noTerminalSelectedHint": "เปิดแท็บเทอร์มินัล SSH เพื่อดูประวัติคำสั่ง",
+        "searchPlaceholder": "ค้นหาประวัติ...",
+        "clearAll": "ล้างทั้งหมด",
+        "noHistoryEntries": "ไม่มีรายการประวัติ",
+        "trackingDisabled": "การติดตามประวัติถูกปิดใช้งาน",
+        "trackingDisabledHint": "เปิดใช้งานประวัติคำสั่งในแท็บเทอร์มินัล SSH ของโฮสต์นี้",
+        "commandCount_other": "{{count}} คำสั่ง",
+        "deleteConfirm": "ลบคำสั่งนี้จากประวัติหรือไม่?",
+        "clearAllConfirm": "ต้องการล้างประวัติคำสั่งทั้งหมดสำหรับโฮสต์นี้หรือไม่?",
+        "clearFailed": "ไม่สามารถล้างประวัติได้",
+        "deleteFailed": "ไม่สามารถลบคำสั่งได้",
+        "settingsTitle": "การตั้งค่าประวัติ"
+      },
+      "terminalPanels": {
+        "settingsTitle": "แผงควบคุม"
+      },
+      "touchInput": {
+        "enabled": "เปิดใช้งานการป้อนข้อมูลแบบสัมผัส",
+        "enabledDesc": "อนุญาตให้เลื่อนด้วยนิ้วเดียวในเทอร์มินัล",
+        "momentumEnabled": "เปิดใช้งานโมเมนตัม",
+        "momentumEnabledDesc": "เลื่อนต่อเล็กน้อยหลังจากปัด",
+        "advanced": "ขั้นสูง",
+        "resetDefaults": "รีเซ็ตเป็นค่าเริ่มต้น",
+        "dragThreshold": "เกณฑ์การลาก",
+        "maxWheelDelta": "ค่าเดลตาของล้อสูงสุด",
+        "momentumSampleWindow": "หน้าต่างตัวอย่างโมเมนตัม",
+        "releaseGracePeriod": "ระยะเวลาผ่อนผันหลังปล่อย",
+        "minimumVelocity": "ความเร็วขั้นต่ำ",
+        "maximumVelocity": "ความเร็วสูงสุด",
+        "maximumDuration": "ระยะเวลาสูงสุด",
+        "maximumTravel": "ระยะทางสูงสุด",
+        "decayTime": "เวลาการสลายตัว",
+        "pixelsPerTick": "พิกเซลต่อจังหวะ",
+        "maximumFrameInterval": "ช่วงเฟรมสูงสุด",
+        "maximumTicksPerFrame": "จำนวนจังหวะต่อเฟรมสูงสุด"
+      },
+      "imageStorage": {
+        "instanceId": "ID ของอินสแตนซ์เซสชันเทอร์มินัล",
+        "instanceIdDesc": "ID ของอินสแตนซ์จากแท็บเทอร์มินัลที่เชื่อมต่ออยู่ของคุณ ใช้สำหรับทดสอบการมองเห็น",
+        "selectedModeUnavailable": "ไม่สามารถใช้งานได้",
+        "test": "ทดสอบ",
+        "testing": "กำลังทดสอบ...",
+        "testFailed": "การทดสอบที่เก็บรูปภาพล้มเหลว",
+        "testConnected": "เซสชันเทอร์มินัลเชื่อมต่ออยู่",
+        "testNotConnected": "ไม่พบเซสชันเทอร์มินัลที่เชื่อมต่อด้วย ID อินสแตนซ์นี้",
+        "testSelectedMode": "การอัปโหลดจะใช้: {{mode}}",
+        "testLocalVisible": "ไดเรกทอรีท้องถิ่นมองเห็นได้จากโฮสต์ที่เชื่อมต่อ",
+        "testLocalNotVisible": "ไดเรกทอรีท้องถิ่นไม่สามารถมองเห็นได้จากโฮสต์ที่เชื่อมต่อ"
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "การป้อนข้อมูลแบบสัมผัส",
+            "images": "ที่เก็บรูปภาพ",
+            "sessions": "เซสชัน",
+            "x11": "การส่งต่อ X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "การคงอยู่ของเซสชันเทอร์มินัล",
+            "description": "ระยะเวลาที่เทอร์มินัลที่ตัดการเชื่อมต่อจะยังคงทำงานอยู่บนเซิร์ฟเวอร์ก่อนจะถูกปิด ขั้นต่ำ 1 สูงสุด 1440 นาที สำหรับเซสชันที่ต้องอยู่ได้นานกว่านี้ ให้เปิดใช้งาน Auto-Tmux บนโฮสต์"
+          },
+          "commandHistoryEnabled": {
+            "label": "ประวัติคำสั่ง",
+            "description": "อนุญาตให้บันทึกประวัติคำสั่ง เมื่อปิดใช้งาน ประวัติจะไม่ถูกบันทึกไม่ว่าการตั้งค่ารายโฮสต์จะเป็นอย่างไร"
+          },
+          "imageStorageMode": {
+            "label": "โหมดการจัดเก็บ",
+            "description": "ตำแหน่งที่รูปภาพเทอร์มินัลที่วางและอัปโหลดจะถูกเขียน Auto จะเลือกตามการเชื่อมต่อ ส่วน Local และ Remote (SFTP) จะถูกกำหนดตายตัว",
+            "auto": "อัตโนมัติ",
+            "local": "ท้องถิ่น",
+            "remoteSftp": "ระยะไกล (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "ไดเรกทอรีท้องถิ่น",
+            "description": "เส้นทางสัมบูรณ์บนแบ็กเอนด์ของ Termix ที่โหมดท้องถิ่นใช้เขียนรูปภาพ ไม่แสดงหลังจากบันทึก หากว่างเปล่าจะใช้ TERMIX_IMAGE_DIR"
+          },
+          "imageHostPath": {
+            "label": "เส้นทางโฮสต์",
+            "description": "มุมมองฝั่งโฮสต์ของไดเรกทอรีท้องถิ่นที่เอเจนต์เทอร์มินัลได้รับ"
+          },
+          "imageTtlMs": {
+            "label": "TTL (มิลลิวินาที)",
+            "description": "ระยะเวลาที่รูปภาพที่อัปโหลดจะถูกเก็บไว้ เป็นมิลลิวินาที หากว่างเปล่าจะใช้ TERMIX_IMAGE_TTL_MS หรือหนึ่งชั่วโมง"
+          },
+          "imageMaxCount": {
+            "label": "จำนวนรูปภาพสูงสุด",
+            "description": "จำนวนรูปภาพสูงสุดที่เก็บไว้พร้อมกัน หากว่างเปล่าจะใช้ TERMIX_MAX_IMAGE_COUNT หรือ 100"
+          },
+          "imageMaxBytes": {
+            "label": "ไบต์การจัดเก็บสูงสุด",
+            "description": "จำนวนไบต์ของรูปภาพสูงสุดที่เก็บไว้พร้อมกัน หากว่างเปล่าจะใช้ TERMIX_MAX_IMAGE_STORAGE_BYTES หรือ 5 GiB"
+          },
+          "sessionPersistence": {
+            "label": "คงเซสชันไว้หลังตัดการเชื่อมต่อ",
+            "description": "คงเทอร์มินัลที่ตัดการเชื่อมต่อไว้บนเซิร์ฟเวอร์ตามระยะเวลาข้างต้น เพื่อให้การเปิดแท็บใหม่กลับมาทำงานต่อจากจุดที่หยุดไว้"
+          },
+          "x11Display": {
+            "label": "เซิร์ฟเวอร์ X สำหรับการส่งต่อ X11",
+            "description": "ตำแหน่งที่หน้าต่างจากโฮสต์ที่มีการส่งต่อ X11 จะแสดง เช่น localhost:0 ต้องสามารถเข้าถึงได้จากเซิร์ฟเวอร์ Termix ดังนั้นส่วนใหญ่จะใช้กับแอปเดสก์ท็อปที่มี VcXsrv, XQuartz หรือ Xwayland บนเครื่องนี้ เว้นว่างไว้เพื่อปิดการส่งต่อ X11",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "แสดงแถบเครื่องมือ",
+            "description": "แถบเครื่องมือที่ขอบของเทอร์มินัลพร้อมเครื่องมือและสถิติแบบเรียลไทม์ของโฮสต์นี้"
+          },
+          "enableTerminalPanels": {
+            "label": "แสดงแถบแผงควบคุม",
+            "description": "แถบที่อยู่ถัดจากเทอร์มินัล สำหรับเปิดแผงควบคุมไฟล์ คอนเทนเนอร์ และเมตริก"
+          },
+          "terminalPanelSide": {
+            "label": "ด้าน",
+            "description": "ตำแหน่งที่แผงควบคุมเปิดขึ้นเป็นครั้งแรก คุณสามารถย้ายตำแหน่งได้จากแผงควบคุมเอง",
+            "right": "ขวา",
+            "left": "ซ้าย",
+            "bottom": "ด้านล่าง"
+          },
+          "terminalPanelButtons": {
+            "label": "แผงควบคุม",
+            "description": "เปิดหรือปิดแผงควบคุม และเปลี่ยนลำดับการแสดงผล",
+            "reset": "รีเซ็ต",
+            "moveUp": "เลื่อนขึ้น",
+            "moveDown": "เลื่อนลง"
+          },
+          "terminalToolbarPosition": {
+            "label": "ตำแหน่ง",
+            "description": "ขอบของเทอร์มินัลที่แถบเครื่องมือจะปรากฏ",
+            "bottom": "ด้านล่าง",
+            "top": "ด้านบน"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "สถิติแบบเรียลไทม์",
+            "description": "แสดงสถิติโฮสต์แบบเรียลไทม์ที่ด้านขวาของแถบเครื่องมือ"
+          },
+          "enableCommandHistory": {
+            "label": "ประวัติคำสั่ง",
+            "description": "บันทึกคำสั่งที่รันในเทอร์มินัลนี้เพื่อใช้สำหรับประวัติและการเติมอัตโนมัติ"
+          },
+          "connectFrom": {
+            "label": "เชื่อมต่อจาก (แอปมือถือ)",
+            "description": "ตำแหน่งที่แอปมือถือเปิด SSH สำหรับโฮสต์นี้: โทรศัพท์, เซิร์ฟเวอร์นี้, หรือโทรศัพท์เมื่อสามารถเข้าถึงโฮสต์ได้",
+            "auto": "อัตโนมัติ",
+            "device": "โทรศัพท์",
+            "server": "เซิร์ฟเวอร์นี้"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "กำหนดเส้นทาง SSH ผ่าน Cloudflare Zero Trust โดยใช้ WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "ชื่อโฮสต์ของ Tunnel",
+            "description": "ชื่อโฮสต์สาธารณะของ Cloudflare Tunnel"
+          },
+          "cloudflareTunnelPort": {
+            "label": "พอร์ตของ Tunnel",
+            "description": "พอร์ต HTTPS/WSS ของ Cloudflare edge"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Client ID ของ Cloudflare Access Service Token"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Client Secret ของ Cloudflare Access Service Token"
+          },
+          "enableTerminal": {
+            "label": "เปิดใช้งานเทอร์มินัล",
+            "description": "เสนอเทอร์มินัล SSH สำหรับโฮสต์นี้"
+          },
+          "theme": {
+            "label": "ธีม"
+          },
+          "cursorBlink": {
+            "label": "เคอร์เซอร์กระพริบ"
+          },
+          "cursorStyle": {
+            "label": "สไตล์เคอร์เซอร์"
+          },
+          "fontSize": {
+            "label": "ขนาดฟอนต์"
+          },
+          "fontFamily": {
+            "label": "ฟอนต์"
+          },
+          "scrollback": {
+            "label": "การเลื่อนย้อนกลับ"
+          },
+          "letterSpacing": {
+            "label": "ระยะห่างระหว่างตัวอักษร"
+          },
+          "padding": {
+            "label": "ระยะห่างภายใน"
+          },
+          "lineHeight": {
+            "label": "ความสูงบรรทัด"
+          },
+          "bellStyle": {
+            "label": "เสียงกระดิ่ง"
+          },
+          "minimumContrastRatio": {
+            "label": "อัตราส่วนความคมชัดขั้นต่ำ"
+          },
+          "backgroundImage": {
+            "label": "รูปภาพพื้นหลัง"
+          },
+          "backgroundImageOpacity": {
+            "label": "ความทึบของรูปภาพพื้นหลัง"
+          },
+          "customThemeColors": {
+            "label": "สีธีมแบบกำหนดเอง"
+          },
+          "rightClickSelectsWord": {
+            "label": "คลิกขวาเพื่อเลือกคำ"
+          },
+          "wheelZoom": {
+            "label": "ซูมด้วย Ctrl หรือ Cmd พร้อมการเลื่อน"
+          },
+          "macOptionIsMeta": {
+            "label": "Option เป็น Meta"
+          },
+          "fastScrollModifier": {
+            "label": "ปุ่มเลื่อนเร็ว"
+          },
+          "fastScrollSensitivity": {
+            "label": "ความเร็วการเลื่อนเร็ว"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "เปิด Mosh อัตโนมัติ"
+          },
+          "moshCommand": {
+            "label": "คำสั่ง Mosh"
+          },
+          "autoTmux": {
+            "label": "เปิด tmux อัตโนมัติ"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "ถามเมื่อมีเซสชัน tmux อยู่หนึ่งเซสชัน"
+          },
+          "useSSHTitle": {
+            "label": "ใช้ชื่อจาก SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "การเน้นสีไวยากรณ์"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "หมวดหมู่การเน้นสีไวยากรณ์"
+          },
+          "linkClickBehavior": {
+            "label": "การคลิกลิงก์"
+          },
+          "localEcho": {
+            "label": "Local echo"
+          },
+          "passwordPromptAutoFill": {
+            "label": "เสนอการกรอกรหัสผ่านอัตโนมัติ"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "กรอกรหัสผ่าน sudo อัตโนมัติ"
+          },
+          "suPasswordAutoFill": {
+            "label": "กรอกคำสั่ง su อัตโนมัติ"
+          },
+          "autoReconnect": {
+            "label": "เชื่อมต่อใหม่อัตโนมัติ"
+          },
+          "terminalToolbarLabels": {
+            "label": "ป้ายกำกับปุ่ม",
+            "description": "เทอร์มินัลที่แคบจะแสดงเฉพาะไอคอนโดยอัตโนมัติ",
+            "labeled": "ไอคอนและป้ายกำกับ",
+            "icons": "ไอคอนเท่านั้น"
+          },
+          "terminalToolbarButtons": {
+            "label": "ปุ่ม",
+            "description": "เปิดหรือปิดปุ่มและเปลี่ยนลำดับ",
+            "reset": "รีเซ็ต",
+            "moveUp": "เลื่อนขึ้น",
+            "moveDown": "เลื่อนลง",
+            "tmuxHint": "แสดงเฉพาะเมื่อเชื่อมต่อ tmux อยู่"
+          },
+          "keepOpenOnExit": {
+            "label": "คงแท็บไว้เมื่อออกจากระบบ"
+          },
+          "forwardX11": {
+            "label": "การส่งต่อ X11",
+            "description": "แสดงหน้าต่างของโปรแกรมกราฟิกที่คุณเริ่มในเทอร์มินัล เช่น xclock หรือเครื่องมือตั้งค่า ต้องตั้งค่าเซิร์ฟเวอร์ X ในการตั้งค่า เทอร์มินัล SSH และเปิด X11Forwarding yes บนโฮสต์"
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "เติมคำสั่งอัตโนมัติ",
+            "description": "กด Tab ขณะพิมพ์ชื่อคำสั่งเพื่อเลือกจากคำสั่งที่เคยใช้มาก่อน ชื่อไฟล์และอาร์กิวเมนต์ยังคงทำงานแบบเติมอัตโนมัติในเชลล์"
+          },
+          "customThemes": {
+            "label": "ธีมที่บันทึกไว้"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "แสดงปุ่มมาโครเสมอ",
+            "description": "คงปุ่มเรียกใช้และลบไว้ใต้แต่ละมาโครให้มองเห็นได้ ปิดเพื่อแสดงเฉพาะเมื่อวางเมาส์เหนือ"
+          },
+          "historyAlwaysShowActions": {
+            "label": "แสดงปุ่มประวัติเสมอ",
+            "description": "คงปุ่มคัดลอกและลบไว้ใต้แต่ละคำสั่งให้มองเห็นได้ ปิดเพื่อแสดงเฉพาะเมื่อวางเมาส์เหนือ"
+          },
+          "displayTitle": "การแสดงผล",
+          "zmodem": {
+            "label": "การถ่ายโอนไฟล์ rz และ sz",
+            "description": "อัปโหลดและดาวน์โหลดไฟล์ด้วย rz และ sz (lrzsz) โดยตรงในเทอร์มินัล"
+          },
+          "rightClickAction": {
+            "label": "คลิกขวาในเทอร์มินัล",
+            "description": "กด Shift ค้างไว้เพื่อแสดงเมนูเทอร์มินัลแทน หรือคัดลอกและวางหากเมนูเป็นตัวเลือกของคุณที่นี่",
+            "copyPaste": "คัดลอกหรือวาง",
+            "menu": "เมนูเทอร์มินัล",
+            "native": "เมนูเบราว์เซอร์"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V เพื่อวาง",
+            "description": "ปิดเพื่อส่ง Ctrl+V ไปยังเชลล์ Ctrl+Shift+V ยังคงใช้สำหรับวางได้"
+          },
+          "copyOnSelect": {
+            "label": "คัดลอกข้อความที่เลือกอัตโนมัติ",
+            "description": "คัดลอกข้อความทันทีที่คุณเลือกในเทอร์มินัล"
+          },
+          "gpuRendering": {
+            "label": "การเรนเดอร์ด้วย GPU",
+            "description": "วาดเทอร์มินัลด้วย WebGL ซึ่งรองรับการแสดงผลหนักได้ดี ปิดหากข้อความแสดงผลผิดปกติ"
+          },
+          "inlineImages": {
+            "label": "รูปภาพแบบอินไลน์",
+            "description": "แสดงรูปภาพที่โปรแกรมพิมพ์ด้วยรูปแบบ sixel หรือ iTerm เช่น chafa หรือตัวอย่าง yazi"
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "เทอร์มินัลท้องถิ่น"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "ใช้เซสชันเทอร์มินัลสด",
+          "description": "อนุญาตให้ฟีเจอร์อื่นๆ เช่น การแชร์และบันทึกเซสชัน เข้าถึงเซสชันเทอร์มินัลสดของคุณ"
+        },
+        "history": {
+          "title": "อ่านประวัติคำสั่ง",
+          "description": "อนุญาตให้ฟีเจอร์อื่นๆ เช่น ผู้ช่วย AI อ่านประวัติคำสั่งของคุณ"
+        },
+        "monitor": {
+          "title": "ดูเซสชันของทุกคน",
+          "description": "อนุญาตให้ฟีเจอร์อื่นๆ เช่น การบันทึกเซสชัน สามารถแสดงรายการ ดู และยุติเซสชันเทอร์มินัลแบบสดของผู้ใช้ทุกคนได้"
+        }
+      },
+      "hosts": {
+        "tabTerminal": "เทอร์มินัล",
+        "addHost": "เพิ่มโฮสต์",
+        "applyGlobalThemeTooltip": "ใช้ธีมนี้",
+        "backgroundImageDesc": "URL สำหรับภาพพื้นหลังเทอร์มินัล (ไม่บังคับ)",
+        "backgroundImageLabel": "URL ภาพพื้นหลัง",
+        "backgroundImageOpacityLabel": "ความทึบของภาพพื้นหลัง",
+        "backspaceMode": "โหมด Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "โหมด Backspace",
+        "backspaceModeNormal": "ปกติ (DEL)",
+        "behaviorAndAdvanced": "พฤติกรรมและขั้นสูง",
+        "bellStyle": "สไตล์เสียงกระดิ่ง",
+        "bellStyleBoth": "ทั้งสองแบบ",
+        "bellStyleLabel": "สไตล์เสียงกระดิ่ง",
+        "bellStyleNone": "ไม่มี",
+        "bellStyleSound": "เสียง",
+        "bellStyleVisual": "ภาพ",
+        "colorTheme": "ธีมสี",
+        "cursorBlink": "เคอร์เซอร์กระพริบ",
+        "cursorBlinking": "การกระพริบของเคอร์เซอร์",
+        "cursorBlinkingDesc": "เปิดใช้งานการกระพริบของเคอร์เซอร์เทอร์มินัล",
+        "cursorStyle": "รูปแบบเคอร์เซอร์",
+        "cursorStyleBar": "แถบ",
+        "cursorStyleBlock": "บล็อก",
+        "cursorStyleLabel": "รูปแบบเคอร์เซอร์",
+        "cursorStyleUnderline": "ขีดเส้นใต้",
+        "customThemeAnsiColors": "สี ANSI",
+        "customThemeBackground": "พื้นหลัง",
+        "customThemeBlack": "ดำ",
+        "customThemeBlue": "น้ำเงิน",
+        "customThemeBrightBlack": "ดำสว่าง",
+        "customThemeBrightBlue": "น้ำเงินสว่าง",
+        "customThemeBrightCyan": "เขียวอมฟ้าสว่าง",
+        "customThemeBrightGreen": "เขียวสว่าง",
+        "customThemeBrightMagenta": "ม่วงแดงสว่าง",
+        "customThemeBrightRed": "แดงสว่าง",
+        "customThemeBrightWhite": "ขาวสว่าง",
+        "customThemeBrightYellow": "เหลืองสว่าง",
+        "customThemeColors": "สีที่กำหนดเอง",
+        "customThemeCursor": "เคอร์เซอร์",
+        "customThemeCursorAccent": "สีเน้นเคอร์เซอร์",
+        "customThemeCyan": "เขียวอมฟ้า",
+        "customThemeForeground": "พื้นหน้า",
+        "customThemeGreen": "เขียว",
+        "customThemeMagenta": "ม่วงแดง",
+        "customThemeRed": "แดง",
+        "customThemeResetTooltip": "รีเซ็ตเป็นค่าเริ่มต้น",
+        "customThemeSelection": "ส่วนที่เลือก",
+        "customThemeWhite": "ขาว",
+        "customThemeYellow": "เหลือง",
+        "deleteGlobalThemeTooltip": "ลบธีมนี้",
+        "docsLink": "ดูเอกสาร",
+        "enableAutoMosh": "เปิดใช้งาน Auto-Mosh",
+        "enableAutoMoshDesc": "ใช้ Mosh แทน SSH หากมีให้ใช้งาน",
+        "enableAutoTmux": "เปิดใช้งาน Auto-Tmux",
+        "autoTmuxAskWhenOne": "ถามเมื่อมีเซสชันอยู่หนึ่งเซสชัน",
+        "autoTmuxAskWhenOneDesc": "แสดงตัวเลือกเซสชันแม้จะมีเซสชัน tmux เพียงหนึ่งเซสชัน เพื่อให้แท็บใหม่สามารถเริ่มเซสชันของตัวเองแทนที่จะเข้าร่วมเซสชันนั้น",
+        "enableAutoTmuxDesc": "รักษาเซสชัน shell และกระบวนการที่ทำงานอยู่ให้คงอยู่แม้การเชื่อมต่อจะขาดหายหรือเบราว์เซอร์ถูกปิดใหม่ โดยรันภายใน tmux (ต้องติดตั้ง tmux บนโฮสต์ไว้ก่อน)",
+        "fastScrollModifier": "ปุ่มปรับความเร็วในการเลื่อน",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "ปุ่มปรับความเร็วในการเลื่อน",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "ความไวในการเลื่อนเร็ว",
+        "fastScrollSensitivityLabel": "ความไวในการเลื่อนเร็ว",
+        "fontFamily": "ตระกูลฟอนต์",
+        "fontFamilyCustomHint": "เลือกฟอนต์ที่รวมอยู่ในแอป หรือเลือก 'กำหนดเอง' แล้วพิมพ์ชื่อฟอนต์ที่ติดตั้งอยู่ในระบบของคุณอย่างถูกต้อง (เช่น MesloLGS NF, Noto Sans Mono) Termix ไม่สามารถติดตั้งฟอนต์ให้คุณได้ กรุณาติดตั้งฟอนต์ในระบบปฏิบัติการของคุณก่อน",
+        "fontFamilyCustomOption": "กำหนดเอง...",
+        "fontFamilyCustomPlaceholder": "ชื่อฟอนต์ที่แน่นอน เช่น MesloLGS NF",
+        "fontFamilyLabel": "ตระกูลฟอนต์",
+        "fontSize": "ขนาดฟอนต์",
+        "fontSizeLabel": "ขนาดฟอนต์",
+        "hostNotFound": "ไม่พบโฮสต์",
+        "letterSpacing": "ระยะห่างระหว่างตัวอักษร",
+        "letterSpacingPx": "ระยะห่างระหว่างตัวอักษร (px)",
+        "paddingPx": "ระยะห่างภายใน (พิกเซล)",
+        "lineHeight": "ความสูงบรรทัด",
+        "lineHeightLabel": "ความสูงบรรทัด",
+        "linkClickBehaviorConfirm": "แสดงป๊อปอัปเพื่อยืนยันการเปิดหรือคัดลอก",
+        "linkClickBehaviorDesc": "ควบคุมสิ่งที่เกิดขึ้นเมื่อคุณคลิกลิงก์ในเทอร์มินัล Ctrl+คลิก (Cmd+คลิกบน Mac) จะเปิดลิงก์ทันที ใช้ 'ค่าเริ่มต้น' เพื่อปฏิบัติตามการตั้งค่าระดับแอป",
+        "linkClickBehaviorDirect": "เปิดโดยตรง",
+        "linkClickBehaviorModifier": "เปิดด้วย Ctrl+คลิก (Cmd+คลิกบน Mac)",
+        "linkClickBehaviorLabel": "พฤติกรรมการคลิกลิงก์",
+        "loadingHost": "กำลังโหลดโฮสต์...",
+        "localEchoAuto": "อัตโนมัติ",
+        "localEchoDesc": "ทำนายการพิมพ์คีย์ที่ปลอดภัยและพิมพ์ได้บนเครื่องท้องถิ่นสำหรับเครือข่ายที่ช้า คำขอรหัสผ่านและอินพุตควบคุมจะไม่ถูกแสดงซ้ำ",
+        "localEchoLabel": "การแสดงผลซ้ำบนเครื่องท้องถิ่น",
+        "localEchoOff": "ปิด",
+        "localEchoOn": "เปิดเสมอ",
+        "macOptionIsMetaLabel": "ปุ่ม Option ส่ง Meta",
+        "macOptionIsMetaShortDesc": "ปิดใช้งานเพื่อพิมพ์อักขระพิเศษ (เช่น @ หรือ |) ด้วยปุ่ม Option/Alt บน macOS แทนการส่ง Meta",
+        "moshCommand": "คำสั่ง MOSH",
+        "moshCommandLabel": "คำสั่ง MOSH",
+        "noSavedThemes": "ยังไม่มีธีมที่บันทึกไว้",
+        "none": "ไม่มี",
+        "passwordPromptAutoFillDesc": "เสนอให้กรอกรหัสผ่านที่บันทึกไว้เมื่อเทอร์มินัลขอกรอก ปิดใช้งานเพื่อไม่ให้กรอกรหัสผ่านอัตโนมัติสำหรับโฮสต์นี้เลย",
+        "passwordPromptAutoFillLabel": "เสนอการกรอกรหัสผ่านอัตโนมัติ",
+        "autoReconnectLabel": "เชื่อมต่อใหม่อัตโนมัติ",
+        "autoReconnectDesc": "เชื่อมต่อใหม่โดยอัตโนมัติเมื่อการเชื่อมต่อ SSH หลุด เช่น หลังการสะดุดของเครือข่ายหรือการพักเครื่อง รักษาประวัติการเลื่อนหน้าจอไว้",
+        "rightClickSelectsWord": "คลิกขวาเลือกคำ",
+        "rightClickSelectsWordLabel": "คลิกขวาเลือกคำ",
+        "rightClickSelectsWordShortDesc": "เลือกคำใต้เคอร์เซอร์เมื่อคลิกขวา",
+        "wheelZoomLabel": "ซูมด้วย Ctrl/Cmd + เลื่อน",
+        "wheelZoomShortDesc": "เปลี่ยนขนาดฟอนต์โดยการเลื่อนขณะกด Ctrl หรือ Cmd",
+        "saveAsGlobalTheme": "บันทึกเป็นธีมทั่วโลก",
+        "saveGlobalThemeError": "ไม่สามารถบันทึกธีมได้",
+        "saveGlobalThemeNamePrompt": "ป้อนชื่อสำหรับธีมนี้",
+        "saveGlobalThemeSuccess": "บันทึกธีมแล้ว",
+        "savedThemesLabel": "ธีมที่บันทึกไว้",
+        "scrollbackBufferLabel": "บัฟเฟอร์เลื่อนย้อนกลับ",
+        "scrollbackMaxLines": "จำนวนบรรทัดสูงสุดที่เก็บไว้ในประวัติ",
+        "sudoPasswordAutoFill": "การกรอกรหัสผ่าน Sudo อัตโนมัติ",
+        "sudoPasswordAutoFillDesc": "เก็บรหัสผ่าน sudo เพื่อให้เมตริกโฮสต์ คำขอในเทอร์มินัล และอื่นๆ สามารถรันคำสั่งที่มีสิทธิ์พิเศษได้โดยอัตโนมัติ",
+        "sudoPasswordAutoFillLabel": "การกรอกรหัสผ่าน Sudo อัตโนมัติ",
+        "suPasswordAutoFillLabel": "กรอกรหัสผ่าน Su อัตโนมัติ",
+        "suPasswordAutoFillDesc": "ที่คำสั่ง su เสนอรหัสผ่านที่บันทึกไว้บนโฮสต์อื่นที่มีที่อยู่เดียวกันและผู้ใช้ที่ su สลับไป",
+        "syntaxCategoryIpAddresses": "ที่อยู่ IP",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "ระดับล็อก",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "ตัวเลขที่มีป้ายกำกับ",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "พาธไฟล์",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "ประทับเวลา",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "เพิ่มสีให้กับผลลัพธ์ของเทอร์มินัล (ข้อผิดพลาด พาธ IP ประทับเวลา)",
+        "syntaxHighlightingLabel": "การเน้นไวยากรณ์",
+        "terminalAppearance": "รูปลักษณ์ของเทอร์มินัล",
+        "theme": "ธีม",
+        "themePreview": "ตัวอย่างธีม",
+        "useSSHTitleDesc": "อัปเดตชื่อแท็บจากชื่อหน้าต่างของเชลล์แทนชื่อโฮสต์",
+        "useSSHTitleLabel": "ใช้ชื่อหน้าต่าง SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "สำเร็จ"
+        },
+        "guac": {
+          "permissionLevel": "ระดับสิทธิ์"
+        },
+        "deleteGlobalThemeConfirm": "ลบธีม {{name}} หรือไม่?",
+        "keepOpenOnExitLabel": "คงแท็บไว้เมื่อออกจากระบบ",
+        "keepOpenOnExitDesc": "เมื่อ shell สิ้นสุดหรือการเชื่อมต่อปิดลง ให้คงแท็บและผลลัพธ์ไว้ กด Enter เพื่อเชื่อมต่อใหม่"
+      },
+      "nav": {
+        "history": "ประวัติ",
+        "localTerminal": "เทอร์มินัลท้องถิ่น",
+        "terminal": "เทอร์มินัล",
+        "macros": "มาโคร"
+      },
+      "keybindings": {
+        "openLocalTerminal": "เปิดเทอร์มินัลท้องถิ่นใหม่",
+        "copy": "คัดลอกส่วนที่เลือก",
+        "paste": "วาง",
+        "clearConsole": "ล้างคอนโซล",
+        "sendControlCode": "ส่งสัญญาณ Ctrl+ตัวอักษร",
+        "sendText": "ส่งข้อความ",
+        "controlCodeLabel": "ตัวอักษร",
+        "textLabel": "ข้อความที่จะส่ง",
+        "appendEnterLabel": "กด Enter หลังจากส่ง",
+        "clipboardPermissionNote": "อาจมีการขอสิทธิ์เข้าถึงคลิปบอร์ดในการใช้งานครั้งแรกบนเบราว์เซอร์บางตัว",
+        "textRequired": "ป้อนข้อความที่จะส่ง",
+        "controlCodeRequired": "ป้อนตัวอักษรเดียวสำหรับโค้ดควบคุม",
+        "builtIn": {
+          "copyCtrlC": "คัดลอกส่วนที่เลือก (Ctrl+C เฉพาะเมื่อมีการเลือกข้อความ)",
+          "copyCtrlShiftC": "คัดลอกส่วนที่เลือก (Ctrl+Shift+C)",
+          "copyCmdC": "คัดลอกส่วนที่เลือก (Cmd+C)",
+          "pasteCtrlShiftV": "วางจากคลิปบอร์ด (Ctrl+Shift+V)",
+          "ctrlW": "ส่ง Ctrl+W ไปยัง shell (ป้องกันไม่ให้ปิดแท็บเบราว์เซอร์)",
+          "ctrlT": "ส่ง Ctrl+T ไปยัง shell (ป้องกันไม่ให้เปิดแท็บเบราว์เซอร์)",
+          "ctrlN": "ส่ง Ctrl+N ไปยัง shell (ป้องกันไม่ให้เปิดหน้าต่างเบราว์เซอร์)",
+          "ctrlQ": "ส่ง Ctrl+Q ไปยัง shell (ป้องกันไม่ให้ปิดเบราว์เซอร์)"
+        },
+        "toggleBroadcast": "เปิดหรือปิดการแพร่สัญญาณ"
+      },
+      "macros": {
+        "title": "มาโคร",
+        "description": "รันชุดคำสั่งที่บันทึกไว้ในเทอร์มินัล และตอบสนองต่อสิ่งที่เซิร์ฟเวอร์ส่งกลับมา",
+        "target": "เป้าหมาย",
+        "noTerminal": "ไม่มีเทอร์มินัลที่เปิดอยู่",
+        "empty": "ยังไม่มีมาโคร",
+        "emptyHint": "สร้างมาโครเพื่ออัตโนมัติขั้นตอนในเทอร์มินัล เช่น การเข้าสู่ระบบ การรีสตาร์ทบริการ หรือการตอบคำถาม",
+        "create": "มาโครใหม่",
+        "noMatches": "ไม่มีมาโครที่ตรงกัน",
+        "stepCount_other": "{{count}} ขั้นตอน",
+        "back": "กลับไปยังมาโคร",
+        "name": "ชื่อ",
+        "namePlaceholder": "รีสตาร์ทเว็บเซิร์ฟเวอร์",
+        "nameRequired": "ตั้งชื่อให้มาโครก่อนบันทึก",
+        "descriptionLabel": "คำอธิบาย",
+        "descriptionPlaceholder": "สิ่งที่มาโครนี้ทำ (ไม่บังคับ)",
+        "save": "บันทึก",
+        "saved": "บันทึกมาโครแล้ว",
+        "saveFailed": "ไม่สามารถบันทึกมาโครได้",
+        "delete": "ลบ",
+        "deleteTitle": "ลบมาโครนี้หรือไม่?",
+        "deleteBody": "\"{{name}}\" จะถูกลบอย่างถาวร การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+        "deleted": "ลบมาโครแล้ว",
+        "cancel": "ยกเลิก",
+        "run": "รัน",
+        "stop": "หยุด",
+        "running": "กำลังรัน...",
+        "completed": "มาโครเสร็จสิ้น",
+        "failed": "มาโครล้มเหลว",
+        "timedOut": "หมดเวลาขณะรอ {{pattern}}",
+        "needTerminal": "เปิดและเชื่อมต่อเทอร์มินัลก่อน",
+        "noSteps": "มาโครนี้ยังไม่มีขั้นตอน เพิ่มด้านล่าง",
+        "addStep": "เพิ่มขั้นตอน",
+        "removeStep": "ลบขั้นตอน",
+        "confirmRunTitle": "ต้องการเรียกใช้แมโครนี้หรือไม่?",
+        "confirmRunBody": "\"{{name}}\" จะส่งคำสั่งไปยัง {{host}}",
+        "confirmRunAction": "เรียกใช้แมโคร",
+        "stepTypes": {
+          "send": {
+            "label": "ส่งคำสั่ง",
+            "help": "พิมพ์ข้อความลงในเทอร์มินัล เหมือนกับที่คุณพิมพ์เอง"
+          },
+          "wait": {
+            "label": "รอผลลัพธ์",
+            "help": "หยุดชั่วคราวจนกว่าเซิร์ฟเวอร์จะพิมพ์ข้อความที่คุณระบุ เช่น หน้าต่างป้อนรหัสผ่าน"
+          },
+          "delay": {
+            "label": "หยุดชั่วคราว",
+            "help": "รอเวลาตามกำหนดก่อนดำเนินการขั้นตอนถัดไป"
+          },
+          "if": {
+            "label": "หากผลลัพธ์มีข้อความ",
+            "help": "ตรวจสอบข้อความทั้งหมดที่เซิร์ฟเวอร์พิมพ์ออกมาแล้ว จากนั้นดำเนินการหนึ่งในสองสาขา"
+          },
+          "repeat": {
+            "label": "ทำซ้ำ",
+            "help": "ดำเนินการขั้นตอนภายในจำนวนครั้งที่กำหนด"
+          }
+        },
+        "send": {
+          "text": "คำสั่งหรือข้อความ",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "กด Enter หลังส่ง"
+        },
+        "wait": {
+          "pattern": "รอจนกว่าผลลัพธ์จะมีข้อความ",
+          "patternPlaceholder": "password:",
+          "timeout": "ยกเลิกหลังจาก",
+          "onTimeout": "หากไม่ปรากฏ",
+          "stop": "หยุดแมโคร",
+          "continue": "ดำเนินการต่ออยู่ดี"
+        },
+        "delay": {
+          "duration": "รอเป็นเวลา"
+        },
+        "ifStep": {
+          "pattern": "หากผลลัพธ์มีข้อความ",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "จากนั้นดำเนินการนี้",
+          "else": "ในกรณีอื่นดำเนินการนี้"
+        },
+        "repeat": {
+          "count": "จำนวนครั้ง",
+          "times": "ครั้ง"
+        },
+        "match": {
+          "useRegex": "จับคู่ด้วยนิพจน์ทั่วไป (Regular Expression)",
+          "invalidRegex": "ไม่ใช่นิพจน์ทั่วไปที่ถูกต้อง จะจับคู่เป็นข้อความธรรมดา"
+        },
+        "seconds": "วินาที",
+        "search": "ค้นหาแมโคร",
+        "settingsTitle": "การตั้งค่าแมโคร"
+      },
+      "errors": {
+        "remoteServerRequired": "จำเป็นต้องมีเซิร์ฟเวอร์ระยะไกล เชื่อมต่อเซิร์ฟเวอร์ระยะไกลในการตั้งค่าเพื่อใช้ประเภทการเชื่อมต่อนี้"
+      },
+      "plugin": {
+        "name": "เทอร์มินัล SSH",
+        "description": "เซสชันเทอร์มินัล SSH พร้อมแท็บ แบ่งหน้าจอ ประวัติ มาโคร และเทอร์มินัลท้องถิ่นในแอปเดสก์ท็อป"
+      },
+      "zmodem": {
+        "waiting": "โฮสต์กำลังรอไฟล์ (rz)",
+        "choose": "เลือกไฟล์",
+        "sending": "กำลังอัปโหลด {{name}}",
+        "receiving": "กำลังดาวน์โหลด {{name}}",
+        "cancel": "ยกเลิกการถ่ายโอน"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "เริ่มแพร่สัญญาณข้อมูลป้อนเข้า",
+          "stop": "หยุดแพร่สัญญาณ",
+          "stopShort": "หยุด",
+          "on": "เปิดแพร่สัญญาณ",
+          "paused": "แพร่สัญญาณหยุดชั่วคราว",
+          "pausedForPassword": "หยุดชั่วคราวที่การแจ้งเตือนรหัสผ่าน",
+          "pause": "หยุดชั่วคราว",
+          "resume": "ดำเนินการต่อ",
+          "members_other": "เทอร์มินัล {{count}} ตัว",
+          "allOpen": "เปิดทั้งหมด",
+          "thisSplit": "การแบ่งหน้าจอปัจจุบัน",
+          "sameFolder": "โฟลเดอร์เดียวกัน",
+          "offline": "ออฟไลน์",
+          "offlineCount_other": "ออฟไลน์ {{count}} ตัว",
+          "openMore": "เปิดเทอร์มินัลอื่นเพื่อแพร่สัญญาณไปยังนั้น",
+          "compose": "เขียนคำสั่ง",
+          "composeHint": "เขียนคำสั่ง Ctrl+Enter เพื่อส่งไปยังกลุ่ม",
+          "send": "ส่ง",
+          "pressEnter": "กด Enter",
+          "skipped_other": "ข้ามเทอร์มินัล {{count}} ตัวที่ออฟไลน์หรือกำลังขอรหัสผ่าน"
+        },
+        "fill": {
+          "label": "กรอกรหัสผ่าน",
+          "done_other": "กรอกรหัสผ่านในเทอร์มินัล {{count}} ตัว",
+          "noPassword_other": "ไม่มีรหัสผ่านที่บันทึกไว้สำหรับเทอร์มินัล {{count}} ตัว",
+          "notAsking_other": "เทอร์มินัล {{count}} ตัวไม่กำลังขอรหัสผ่าน"
+        },
+        "find": {
+          "all": "ค้นหาในเทอร์มินัลทั้งหมด",
+          "badRegex": "Regex นี้ไม่ถูกต้อง",
+          "capped": "แสดงผลลัพธ์ {{count}} รายการแรก"
+        },
+        "watch": {
+          "title": "ดูผลลัพธ์",
+          "note": "กฎจะทำงานเมื่อ Termix เปิดอยู่ การแจ้งเตือนจะระบุชื่อกฎและโฮสต์ ไม่ระบุผลลัพธ์",
+          "name": "ชื่อกฎ",
+          "when": "แจ้งเตือนเมื่อ",
+          "kindMatch": "ผลลัพธ์ตรงกัน",
+          "kindQuiet": "ผลลัพธ์เงียบลง",
+          "kindActivity": "มีผลลัพธ์ใหม่ในพื้นหลัง",
+          "pattern": "ข้อความที่ต้องการค้นหา",
+          "seconds": "วินาทีของความเงียบ",
+          "add": "เพิ่มกฎ",
+          "delete": "ลบกฎ",
+          "describeMatch": "ตรงกับ {{pattern}}",
+          "describeQuiet_other": "เงียบเป็นเวลา {{count}} วินาที",
+          "describeActivity": "มีผลลัพธ์ใหม่ในพื้นหลัง",
+          "nameRequired": "ตั้งชื่อให้กับกฎ",
+          "patternRequired": "ป้อนข้อความที่ต้องการค้นหา",
+          "badRegex": "Regex นี้ไม่ถูกต้อง",
+          "secondsRequired": "ป้อน 1 วินาทีหรือมากกว่า",
+          "fired": "{{rule}} บน {{host}}",
+          "saveFailed": "ไม่สามารถบันทึกกฎการเฝ้าดูได้",
+          "active_other": "กฎการเฝ้าระวัง {{count}} ตัวเปิดอยู่"
+        },
+        "output": {
+          "save": "บันทึกผลลัพธ์",
+          "copy": "คัดลอกผลลัพธ์",
+          "saveSelection": "บันทึกส่วนที่เลือก",
+          "empty": "ไม่มีอะไรให้บันทึก",
+          "copied": "คัดลอกผลลัพธ์แล้ว",
+          "copyFailed": "ไม่สามารถคัดลอกผลลัพธ์ได้"
+        },
+        "fix": {
+          "resetDisplay": "รีเซ็ตการแสดงผล",
+          "clearScrollback": "ล้างประวัติการเลื่อน",
+          "resetShell": "รีเซ็ต shell",
+          "resetShellTitle": "รีเซ็ต shell ใช่หรือไม่?",
+          "resetShellDescription": "คำสั่งนี้จะพิมพ์ stty sane และ reset ที่บรรทัดคำสั่ง ข้อความใดๆ บนบรรทัดนั้นจะถูกดำเนินการพร้อมกัน"
+        },
+        "keys": {
+          "title": "ส่งคีย์",
+          "custom": "Ctrl + ตัวอักษร",
+          "customTitle": "ส่ง Ctrl + ตัวอักษร",
+          "customDescription": "พิมพ์ตัวอักษรที่จะส่งพร้อมกับ Ctrl"
+        },
+        "menu": {
+          "copy": "คัดลอก",
+          "paste": "วาง",
+          "selectAll": "เลือกทั้งหมด",
+          "find": "ค้นหา",
+          "clear": "ล้าง"
+        },
+        "openTerminalFirst": "เปิดเทอร์มินัล SSH เพื่อใช้เครื่องมือ"
+      },
+      "operations": {
+        "check": {
+          "title": "ตรวจสอบการเข้าสู่ระบบ SSH"
+        },
+        "history": {
+          "title": "คำสั่งล่าสุด"
+        },
+        "open": {
+          "title": "เปิดเซสชันเทอร์มินัล",
+          "description": "เปิดเทอร์มินัลจริงบนโฮสต์ที่คงเปิดอยู่ระหว่างการใช้งาน เหมาะสำหรับโปรแกรมที่ถามคำถามหรือทำงานต่อเนื่อง คืนค่า sessionId ผู้ใช้สามารถเปิดเซสชันเดียวกันในแท็บเพื่อดูหรือเข้าควบคุมได้ หากต้องการรันคำสั่งเดียว การใช้ รันคำสั่ง จะง่ายกว่า"
+        },
+        "send": {
+          "title": "พิมพ์ลงในเซสชันเทอร์มินัล",
+          "description": "พิมพ์ข้อความลงในเซสชันจาก เปิดเซสชันเทอร์มินัล และคืนค่าผลลัพธ์ที่โฮสต์พิมพ์ออกมา resourceKey คือ sessionId",
+          "text": "ข้อความ",
+          "enter": "กด Enter หลังจากพิมพ์",
+          "wait": "รอผลลัพธ์ (วินาที)"
+        },
+        "screen": {
+          "title": "อ่านเซสชันเทอร์มินัล",
+          "description": "คืนค่าผลลัพธ์ล่าสุดของเซสชันจาก เปิดเซสชันเทอร์มินัล เป็นข้อความธรรมดา resourceKey คือ sessionId"
+        },
+        "close": {
+          "title": "ปิดเซสชันเทอร์มินัล",
+          "description": "สิ้นสุดเซสชันจาก เปิดเซสชันเทอร์มินัล resourceKey คือ sessionId"
+        },
+        "run": {
+          "title": "รันคำสั่ง",
+          "description": "รันคำสั่งเชลล์บนโฮสต์ผ่าน SSH และคืนค่าผลลัพธ์และรหัสสถานะออก ไม่มีเทอร์มินัล ดังนั้นโปรแกรมที่ถามคำถามจะไม่ได้รับคำตอบ",
+          "command": "คำสั่ง",
+          "timeout": "หยุดหลังจาก (วินาที)"
+        },
+        "login": {
+          "title": "การเข้าสู่ระบบ SSH"
+        },
+        "sessions": {
+          "title": "เซสชันเทอร์มินัลที่เปิดอยู่"
+        },
+        "session": {
+          "title": "เซสชันเทอร์มินัล",
+          "state": "สถานะ",
+          "started": "เริ่มต้นเมื่อ"
+        }
+      },
+      "card": {
+        "title": "เทอร์มินัลที่เปิดอยู่",
+        "loading": "กำลังโหลด...",
+        "empty": "ไม่มีเซสชันเทอร์มินัลที่เปิดอยู่",
+        "agent": "AI",
+        "connected": "เชื่อมต่อแล้ว",
+        "detached": "ยกเลิกการเชื่อมต่อ",
+        "tmux": "tmux {{name}}",
+        "refresh": "รีเฟรช"
+      }
     }
   }
 }

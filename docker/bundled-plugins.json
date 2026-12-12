@@ -421,17 +421,6 @@
       }
     },
     {
-      "id": "ssh-terminal",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-SSH-Terminal/releases/download/v1.6.1/ssh-terminal-1.6.1.tmxplug",
-      "sha256": "d3f3c5a5d11fa27458e7ec64f642189cb6a5a2c8c6e12fa5aec5a42e466c0fe3",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
-    },
-    {
       "id": "sso",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-SSO/releases/download/v1.3.0/sso-1.3.0.tmxplug",

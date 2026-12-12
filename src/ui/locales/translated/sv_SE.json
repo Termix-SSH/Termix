@@ -2056,6 +2056,944 @@
           "title": "Online"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Lägg till",
+        "arrowDown": "Pil ner",
+        "arrowLeft": "Pil vänster",
+        "arrowRight": "Pil höger",
+        "arrowUp": "Pil upp",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Klar",
+        "editQuickKeys": "Redigera snabbtangenter",
+        "end": "Slut",
+        "esc": "Esc",
+        "home": "Hem",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Klistra in",
+        "quickKeyPlaceholder": "t.ex. sudo ",
+        "quickKeysDesc": "Tryck på × för att ta bort. Stöder upp till 8 tecken.",
+        "quickKeysTitle": "Snabbtangenter",
+        "removeQuickKey": "Ta bort",
+        "resetDefaults": "Återställ till standard",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Anslut till värdar bakom ett Cloudflare Tunnel med inbyggd WebSocket-transport utan att öppna port 22 mot det offentliga internet.",
+        "enableCloudflareTunnel": "Aktivera Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Dirigera SSH-trafik genom Cloudflare Zero Trust (WSS) med värdens huvudadress istället för direkta TCP-anslutningar.",
+        "cloudflareTunnelHostname": "Tunnelvärdnamn",
+        "cloudflareTunnelHostnameDesc": "Offentlig domän som dirigeras till din SSH-ursprungstjänst i Cloudflare Tunnel (lämna tomt för att använda värdens huvudadress).",
+        "cloudflareTunnelPort": "Tunnelport",
+        "cloudflareTunnelPortDesc": "Edge HTTPS/WSS-port på Cloudflare (standard är 443).",
+        "cloudflareTunnelClientId": "Service Token Client ID",
+        "cloudflareTunnelClientIdDesc": "Valfritt CF-Access-Client-Id-huvud. Krävs endast om Cloudflare Access Zero Trust-policy kräver Service Tokens.",
+        "cloudflareTunnelClientSecret": "Service Token Client Secret",
+        "cloudflareTunnelClientSecretDesc": "Valfritt CF-Access-Client-Secret-huvud för Cloudflare Access-autentisering.",
+        "clipboardHttpWarning": "Kunde inte läsa urklipp. Vissa webbläsare begränsar åtkomst till urklipp utanför HTTPS – prova Ctrl+V istället, eller kör Termix över HTTPS.",
+        "connecting": "Ansluter...",
+        "connectionLost": "Anslutningen tappades",
+        "requestAccess": "Begär åtkomst",
+        "verifyAccess": "Verifiera",
+        "recording": "Spelar in",
+        "editHost": "Redigera värd",
+        "connectionRejected": "Anslutningen avvisades av servern. Kontrollera dina inloggningsuppgifter och nätverkskonfigurationen.",
+        "connectionTimeout": "Anslutningstid överskriden",
+        "hostKeyRejected": "Verifiering av SSH-värdnyckel avvisad. Anslutningen avbröts.",
+        "linkDialogCopy": "Kopiera",
+        "linkDialogOpen": "Öppna",
+        "linkDialogTitle": "Öppna länk",
+        "maxReconnectAttemptsReached": "Maximalt antal återanslutningsförsök nått",
+        "noHostSelected": "Inget värd valt",
+        "passwordPromptFillTitle": "Vill du fylla i det sparade lösenordet i denna prompt?",
+        "suPasswordFillTitle": "Fyll i det sparade lösenordet för {{user}}?",
+        "reconnect": "Återanslut",
+        "reconnected": "Återansluten",
+        "reconnecting": "Återansluter... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Anslutningen tappades, återansluter...",
+        "searchCaseSensitive": "Skiftlägeskänsligt",
+        "searchClose": "Stäng (Escape)",
+        "searchNext": "Nästa träff (Enter)",
+        "searchNoResults": "Inga resultat",
+        "searchPlaceholder": "Sök",
+        "searchPrevious": "Föregående träff (Shift+Enter)",
+        "searchRegex": "Använd reguljärt uttryck",
+        "searchResultCount": "{{index}} av {{count}}",
+        "searchWholeWord": "Matcha hela ordet",
+        "sessionTakenOver": "Denna session öppnades i ett annat fönster eller en annan flik.",
+        "tmuxAttached": "Anslutna klienter",
+        "tmuxAttachedCount_one": "{{count}} ansluten",
+        "tmuxAttachedCount_other": "{{count}} anslutna",
+        "tmuxCopyHint": "Justera markeringen och tryck på Enter för att kopiera till urklipp",
+        "tmuxCreateNew": "Starta ny session",
+        "tmuxDetached": "Frånkopplad från tmux-session",
+        "tmuxLastActivity": "Senaste aktivitet",
+        "tmuxSessionAttached": "tmux-session ansluten: {{name}}",
+        "tmuxSessionCreated": "tmux-session skapad: {{name}}",
+        "tmuxSessionPickerDesc": "Befintliga tmux-sessioner hittades på detta värd. Välj en för att återansluta eller skapa en ny session.",
+        "tmuxSessionPickerTitle": "tmux-sessioner",
+        "tmuxTimeDays": "{{count}} d sedan",
+        "tmuxTimeHours": "{{count}} h sedan",
+        "tmuxTimeJustNow": "just nu",
+        "tmuxTimeMinutes": "{{count}} min sedan",
+        "tmuxUnavailable": "tmux är inte installerat på den fjärransluta värdens, faller tillbaka till standard shell",
+        "tmuxWindowCount_one": "{{count}} fönster",
+        "tmuxWindowCount_other": "{{count}} fönster",
+        "tmuxWindows": "Fönster",
+        "unknownError": "Ett okänt fel inträffade",
+        "websocketAbnormalClose": "Anslutningen stängdes oväntat. Detta kan bero på en konfigurationsproblem med reverse proxy eller SSL. Kontrollera serverloggen.",
+        "websocketError": "WebSocket-anslutningsfel",
+        "clipboardReadFailed": "Kunde inte läsa ur urklipp. Se till att behörigheter för urklipp är beviljade.",
+        "clipboardWriteFailed": "Kunde inte kopiera till urklipp. Se till att sidan serveras via HTTPS eller localhost.",
+        "connected": "Ansluten",
+        "totpCodeLabel": "Verifieringskod",
+        "duplicateTab": "Duplicera flik",
+        "imageChooseFile": "Välj en bildfil",
+        "imageUploaded": "Bild uppladdad: {{path}}",
+        "imageClipboardUnavailable": "Den här webbläsaren kan inte läsa bilder från urklipp",
+        "imageClipboardEmpty": "Ingen bild hittades i urklipp",
+        "fileDropHint": "Släpp en fil för att ladda upp den",
+        "fileDropFolder": "Mappar kan inte laddas upp. Släpp filerna i mappen istället",
+        "fileTooLarge": "{{name}} är större än 50 MB. Ladda upp större filer med rz eller en filhanterare",
+        "localShell": "Lokal terminalshell",
+        "localBackendUnreachable": "Den lokala backenden är inte nåbar",
+        "processExited": "Processen avslutades ({{code}})",
+        "sharedAuthLoadFailed": "Kunde inte läsa in den delade SSH-inloggningen",
+        "sessionExpiredLogin": "Din Termix-session har löpt ut. Logga in igen.",
+        "imageUploadFailed": "Bilduppladdningen misslyckades",
+        "imageUploadedNotPasted": "Bilden laddades upp, men terminalen var inte öppen för att klistra in den: {{path}}",
+        "fileUploaded": "Fil uppladdad: {{path}}",
+        "fileUploadFailed": "Filuppladdningen misslyckades",
+        "fileUploadedNotPasted": "Fil uppladdad, men terminalen var inte öppen för att klistra in den: {{path}}",
+        "clipboardImageReadFailed": "Kunde inte läsa urklipp",
+        "autocompleteHintComplete": "Tab eller Enter för att slutföra",
+        "autocompleteHintNavigate": "↑↓ för att navigera",
+        "autocompleteHintClose": "Esc för att stänga",
+        "cloudflareTunnelClientSecretPlaceholder": "Valfri service token secret",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Ny service token secret",
+        "secretSaved": "Sparad",
+        "secretReplace": "Ersätt",
+        "secretClear": "Rensa",
+        "secretCancel": "Avbryt",
+        "hideSecret": "Dölj hemlighet",
+        "showSecret": "Visa hemlighet",
+        "sessionEndedKeepOpen": "Sessionen avslutad. Tryck Enter för att ansluta igen.",
+        "askUsername": {
+          "title": "Logga in som",
+          "description": "{{host}} ber om ett användarnamn varje gång. Ange det du vill logga in som.",
+          "connect": "Anslut",
+          "cancelled": "Inget användarnamn angavs"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Koppla bort tmux",
+        "detachTmuxDescription": "Koppla bort från tmux-sessionen",
+        "image": "Bild",
+        "label": "Terminalverktygsfält",
+        "more": "Mer",
+        "paste": "Klistra in bild",
+        "settingsTitle": "Verktygsfält",
+        "upload": "Ladda upp bild",
+        "uploadingImage": "Laddar upp...",
+        "tools": "Verktyg"
+      },
+      "history": {
+        "noTerminalSelected": "Ingen terminal vald",
+        "noTerminalSelectedHint": "Öppna en SSH-terminalflik för att visa dess kommandohistorik",
+        "searchPlaceholder": "Sök i historik...",
+        "clearAll": "Rensa alla",
+        "noHistoryEntries": "Inga historikposter",
+        "trackingDisabled": "Historikspårning är inaktiverad",
+        "trackingDisabledHint": "Aktivera Kommandohistorik i denna värdens SSH-terminalflik.",
+        "commandCount_one": "{{count}} kommando",
+        "commandCount_other": "{{count}} kommandon",
+        "deleteConfirm": "Ta bort detta kommando från historiken?",
+        "clearAllConfirm": "Rensa hela kommandohistoriken för denna värd?",
+        "clearFailed": "Kunde inte rensa historiken",
+        "deleteFailed": "Kunde inte ta bort kommandot",
+        "settingsTitle": "Historikinställningar"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Paneler"
+      },
+      "touchInput": {
+        "enabled": "Aktivera pekinsmatning",
+        "enabledDesc": "Tillåt en-finger pekinsmatning i terminaler",
+        "momentumEnabled": "Aktivera rörelsemängd",
+        "momentumEnabledDesc": "Fortsätt rulla kort efter ett svep",
+        "advanced": "Avancerat",
+        "resetDefaults": "Återställ till standardvärden",
+        "dragThreshold": "Dra tröskel",
+        "maxWheelDelta": "Maximal hjuldelta",
+        "momentumSampleWindow": "Rörelsemängd provfönster",
+        "releaseGracePeriod": "Släpp nådperiod",
+        "minimumVelocity": "Minsta hastighet",
+        "maximumVelocity": "Maximal hastighet",
+        "maximumDuration": "Maximal varaktighet",
+        "maximumTravel": "Maximal sträcka",
+        "decayTime": "Avtagningstid",
+        "pixelsPerTick": "Pixlar per tick",
+        "maximumFrameInterval": "Maximal bildintervall",
+        "maximumTicksPerFrame": "Maximala ticks per bild"
+      },
+      "imageStorage": {
+        "instanceId": "Terminalsessionens instans-ID",
+        "instanceIdDesc": "Instans-ID för en av dina anslutna terminalflikar, används för att testa synlighet.",
+        "selectedModeUnavailable": "Otillgänglig",
+        "test": "Testa",
+        "testing": "Testar...",
+        "testFailed": "Kunde inte testa bildlagring",
+        "testConnected": "Terminalsessionen är ansluten.",
+        "testNotConnected": "Ingen ansluten terminalsession med detta instans-ID.",
+        "testSelectedMode": "En uppladdning skulle använda: {{mode}}",
+        "testLocalVisible": "Den lokala mappen är synlig från den anslutna värdservern.",
+        "testLocalNotVisible": "Den lokala mappen är INTE synlig från den anslutna värdservern."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Pekning",
+            "images": "Bildlagring",
+            "sessions": "Sessioner",
+            "x11": "X11-forwarding"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Terminalsessions livslängd",
+            "description": "Hur länge en frånkopplad terminal hålls igång på servern innan den stängs. Min 1, max 1440 minuter. För sessioner som måste överleva denna tid, aktivera Auto-Tmux på värdservern."
+          },
+          "commandHistoryEnabled": {
+            "label": "Kommandohistorik",
+            "description": "Tillåt inspelning av kommandohistorik. När inaktiverat sparas historiken inte oavsett inställningar per värd."
+          },
+          "imageStorageMode": {
+            "label": "Lagringsläge",
+            "description": "Var klistrade in och uppladdade terminalbilder skrivs. Auto väljer baserat på anslutning, Lokal och Fjärr (SFTP) är fasta.",
+            "auto": "Auto",
+            "local": "Lokal",
+            "remoteSftp": "Fjärr (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Lokal mapp",
+            "description": "Absolut sökväg på Termix-backend där lokalt läge skriver bilder. Visas aldrig efter sparande. Tomt använder TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Värdserverns sökväg",
+            "description": "Värdserverns vy av den lokala mappen som terminalagenter får."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Hur länge en uppladdad bild sparas, i millisekunder. Tomt använder TERMIX_IMAGE_TTL_MS eller en timme."
+          },
+          "imageMaxCount": {
+            "label": "Max antal bilder",
+            "description": "Flest bilder som sparas samtidigt. Tomt använder TERMIX_MAX_IMAGE_COUNT eller 100."
+          },
+          "imageMaxBytes": {
+            "label": "Max lagringsbytes",
+            "description": "Flest bytes av bilder som sparas samtidigt. Tomt använder TERMIX_MAX_IMAGE_STORAGE_BYTES eller 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Behåll sessioner efter frånkoppling",
+            "description": "Håll en frånkopplad terminal igång på servern under tiden ovan, så att omöppning av dess flik tar upp där den slutade."
+          },
+          "x11Display": {
+            "label": "X-server för X11-forwarding",
+            "description": "Var fönster från värdar med X11-forwarding visas, t.ex. localhost:0. Den måste vara nåbar från Termix-servern, så detta gäller främst skrivbordsappen med VcXsrv, XQuartz eller Xwayland på denna dator. Lämna tomt för att stänga av X11-forwarding.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Visa verktygsfält",
+            "description": "En rad längs kanten av terminalen med denna värdserverns verktyg och live-statistik."
+          },
+          "enableTerminalPanels": {
+            "label": "Visa panelrad",
+            "description": "En rad bredvid terminalen som öppnar panelerna för filer, containrar och metrik."
+          },
+          "terminalPanelSide": {
+            "label": "Placering",
+            "description": "Var en panel öppnas först. Du kan fortfarande flytta den från panelen.",
+            "right": "Höger",
+            "left": "Vänster",
+            "bottom": "Nere"
+          },
+          "terminalPanelButtons": {
+            "label": "Paneler",
+            "description": "Aktivera eller inaktivera paneler och ändra deras ordning.",
+            "reset": "Återställ",
+            "moveUp": "Flytta upp",
+            "moveDown": "Flytta ner"
+          },
+          "terminalToolbarPosition": {
+            "label": "Position",
+            "description": "Vilken kant av terminalen verktygsfältet sitter på.",
+            "bottom": "Botten",
+            "top": "Topp"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Live-statistik",
+            "description": "Visa live-statistik för värdservern på höger sida av verktygsfältet."
+          },
+          "enableCommandHistory": {
+            "label": "Kommandohistorik",
+            "description": "Spela in kommandon som körs i denna terminal för historik och automatisk komplettering"
+          },
+          "connectFrom": {
+            "label": "Anslut från (mobilapp)",
+            "description": "Var mobilappen öppnar SSH för denna värd: telefonen, denna server, eller telefonen när den kan nå värden.",
+            "auto": "Automatiskt",
+            "device": "Telefonen",
+            "server": "Denna server"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "Dirigera SSH-trafik över Cloudflare Zero Trust via WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tunnelvärdnamn",
+            "description": "Offentligt värdnamn för Cloudflare Tunnel"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Tunnelport",
+            "description": "Cloudflare edge HTTPS/WSS-port"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access Service Token Client ID"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access Service Token Client Secret"
+          },
+          "enableTerminal": {
+            "label": "Aktivera terminal",
+            "description": "Erbjud en SSH-terminal för denna värdserver."
+          },
+          "theme": {
+            "label": "Tema"
+          },
+          "cursorBlink": {
+            "label": "Blinkande markör"
+          },
+          "cursorStyle": {
+            "label": "Markörstil"
+          },
+          "fontSize": {
+            "label": "Teckenstorlek"
+          },
+          "fontFamily": {
+            "label": "Typsnitt"
+          },
+          "scrollback": {
+            "label": "Rullningshistorik"
+          },
+          "letterSpacing": {
+            "label": "Bokstavsmellanrum"
+          },
+          "padding": {
+            "label": "Marginal"
+          },
+          "lineHeight": {
+            "label": "Radhöjd"
+          },
+          "bellStyle": {
+            "label": "Klockljud"
+          },
+          "minimumContrastRatio": {
+            "label": "Minsta kontrastförhållande"
+          },
+          "backgroundImage": {
+            "label": "Bakgrundsbild"
+          },
+          "backgroundImageOpacity": {
+            "label": "Bakgrundsbildens opacitet"
+          },
+          "customThemeColors": {
+            "label": "Anpassade temafärger"
+          },
+          "rightClickSelectsWord": {
+            "label": "Högerklick markerar ord"
+          },
+          "wheelZoom": {
+            "label": "Zooma med Ctrl eller Cmd och rulla"
+          },
+          "macOptionIsMeta": {
+            "label": "Option är Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Tangent för snabb rullning"
+          },
+          "fastScrollSensitivity": {
+            "label": "Hastighet för snabb rullning"
+          },
+          "backspaceMode": {
+            "label": "Backsteg"
+          },
+          "autoMosh": {
+            "label": "Auto mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh-kommando"
+          },
+          "autoTmux": {
+            "label": "Auto tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Fråga när en tmux-session finns"
+          },
+          "useSSHTitle": {
+            "label": "Använd SSH-titeln"
+          },
+          "syntaxHighlighting": {
+            "label": "Syntaxmarkering"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Kategorier för syntaxmarkering"
+          },
+          "linkClickBehavior": {
+            "label": "Klick på länk"
+          },
+          "localEcho": {
+            "label": "Lokal ek"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Erbjud att fylla i lösenordsfrågor"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Fyll i sudo-frågor"
+          },
+          "suPasswordAutoFill": {
+            "label": "Fyll i su-återkallelser"
+          },
+          "autoReconnect": {
+            "label": "Återanslut automatiskt"
+          },
+          "terminalToolbarLabels": {
+            "label": "Knappetiketter",
+            "description": "Smala terminaler byter automatiskt till ikoner.",
+            "labeled": "Ikoner och etiketter",
+            "icons": "Endast ikoner"
+          },
+          "terminalToolbarButtons": {
+            "label": "Knappar",
+            "description": "Aktivera eller inaktivera knappar och ändra deras ordning.",
+            "reset": "Återställ",
+            "moveUp": "Flytta upp",
+            "moveDown": "Flytta ner",
+            "tmuxHint": "Visas endast när tmux är ansluten"
+          },
+          "keepOpenOnExit": {
+            "label": "Behåll fliken öppen vid avslut"
+          },
+          "forwardX11": {
+            "label": "X11-forwarding",
+            "description": "Visa fönster för grafiska program du startar i terminalen, som xclock eller ett inställningsverktyg. Kräver att en X-server är konfigurerad i Inställningar, SSH-terminal, och att X11Forwarding är inställt på yes på värden."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Kommandofullständighet",
+            "description": "Tryck på Tab när du skriver ett kommandonamn för att välja bland kommandon du kört tidigare. Filnamn och argument kompletteras fortfarande i skalet."
+          },
+          "customThemes": {
+            "label": "Sparade teman"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Visa alltid makroknappar",
+            "description": "Behåll knapparna för körning och borttagning under varje makro synliga. Stäng av för att endast visa dem vid hovring."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Visa alltid historikknapprar",
+            "description": "Behåll knapparna för kopiering och borttagning under varje kommando synliga. Stäng av för att endast visa dem vid hovring."
+          },
+          "displayTitle": "Skärm",
+          "zmodem": {
+            "label": "rz- och sz-filöverföringar",
+            "description": "Ladda upp och ladda ner filer med rz och sz (lrzsz) direkt i terminalen."
+          },
+          "rightClickAction": {
+            "label": "Högerklicka i terminalen",
+            "description": "Håll Shift för att få terminalmenyn istället, eller kopiera och klistra in om menyn är ditt val här",
+            "copyPaste": "Kopiera eller klistra in",
+            "menu": "Terminalmeny",
+            "native": "Webbläsarmeny"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V klistrar in",
+            "description": "Stäng av för att skicka Ctrl+V till skalet. Ctrl+Shift+V klistrar fortfarande in"
+          },
+          "copyOnSelect": {
+            "label": "Kopiera markerad text automatiskt",
+            "description": "Kopierar text så snart du markerar den i terminalen"
+          },
+          "gpuRendering": {
+            "label": "GPU-rendering",
+            "description": "Rita terminalen med WebGL, vilket hanterar tung utdata bättre. Stäng av om texten ser fel ut."
+          },
+          "inlineImages": {
+            "label": "Inline-bilder",
+            "description": "Visa bilder som program skriver ut med sixel eller iTerm-bildformat, som chafa eller yazi-förhandsvisningar."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Lokal terminal"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Använd live-terminalsessioner",
+          "description": "Låter andra funktioner, såsom delning och inspelning av sessioner, komma åt dina live-terminalsessioner."
+        },
+        "history": {
+          "title": "Läs kommandohistorik",
+          "description": "Låter andra funktioner, såsom AI-assistenten, läsa din kommandohistorik."
+        },
+        "monitor": {
+          "title": "Övervaka alla sessioner",
+          "description": "Tillåter andra funktioner, som sessioninspelning, att lista, övervaka och avsluta live-terminalsessioner för alla användare."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminal",
+        "addHost": "Lägg till värd",
+        "applyGlobalThemeTooltip": "Tillämpa detta tema",
+        "backgroundImageDesc": "Valfri URL för en bakgrundsbild i terminalen",
+        "backgroundImageLabel": "URL för bakgrundsbild",
+        "backgroundImageOpacityLabel": "Opacitet för bakgrundsbild",
+        "backspaceMode": "Läge för backsteg",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Läge för backsteg",
+        "backspaceModeNormal": "Normalt (DEL)",
+        "behaviorAndAdvanced": "Beteende & Avancerat",
+        "bellStyle": "Klockstil",
+        "bellStyleBoth": "Båda",
+        "bellStyleLabel": "Klockstil",
+        "bellStyleNone": "Ingen",
+        "bellStyleSound": "Ljud",
+        "bellStyleVisual": "Visuell",
+        "colorTheme": "Färgtema",
+        "cursorBlink": "Blinkande markör",
+        "cursorBlinking": "Blinkande markör",
+        "cursorBlinkingDesc": "Aktivera blinkande animation för terminalmarkören",
+        "cursorStyle": "Markörsstil",
+        "cursorStyleBar": "Streck",
+        "cursorStyleBlock": "Block",
+        "cursorStyleLabel": "Markörsstil",
+        "cursorStyleUnderline": "Understruken",
+        "customThemeAnsiColors": "ANSI-färger",
+        "customThemeBackground": "Bakgrund",
+        "customThemeBlack": "Svart",
+        "customThemeBlue": "Blå",
+        "customThemeBrightBlack": "Ljus svart",
+        "customThemeBrightBlue": "Ljus blå",
+        "customThemeBrightCyan": "Ljus cyan",
+        "customThemeBrightGreen": "Ljus grön",
+        "customThemeBrightMagenta": "Ljus magenta",
+        "customThemeBrightRed": "Ljus röd",
+        "customThemeBrightWhite": "Ljus vit",
+        "customThemeBrightYellow": "Ljus gul",
+        "customThemeColors": "Anpassade färger",
+        "customThemeCursor": "Markör",
+        "customThemeCursorAccent": "Markörsaccent",
+        "customThemeCyan": "Cyan",
+        "customThemeForeground": "Förgrund",
+        "customThemeGreen": "Grön",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Röd",
+        "customThemeResetTooltip": "Återställ till standardvärden",
+        "customThemeSelection": "Markering",
+        "customThemeWhite": "Vit",
+        "customThemeYellow": "Gul",
+        "deleteGlobalThemeTooltip": "Ta bort detta tema",
+        "docsLink": "Visa dokumentation",
+        "enableAutoMosh": "Aktivera Auto-Mosh",
+        "enableAutoMoshDesc": "Föredra Mosh framför SSH om det finns tillgängligt",
+        "enableAutoTmux": "Aktivera Auto-Tmux",
+        "autoTmuxAskWhenOne": "Fråga när en session finns",
+        "autoTmuxAskWhenOneDesc": "Visa sessionsväljaren även med en tmux-session, så att en ny flik kan starta sin egen session istället för att gå med i den",
+        "enableAutoTmuxDesc": "Håll din skal och allt som körs i det vid liv över avbrott och webbläsaromstartar genom att köra inuti tmux (tmux måste vara installerat på värdmaskinen)",
+        "fastScrollModifier": "Modifierare för snabb rullning",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Modifierare för snabb rullning",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Känslighet för snabb rullning",
+        "fastScrollSensitivityLabel": "Känslighet för snabb rullning",
+        "fontFamily": "Typsnittsfamilj",
+        "fontFamilyCustomHint": "Välj ett medföljande typsnitt, eller välj Anpassat och skriv det exakta namnet på ett typsnitt som redan är installerat på ditt system (t.ex. MesloLGS NF, Noto Sans Mono). Termix kan inte installera typsnitt åt dig, installera det i ditt operativsystem först.",
+        "fontFamilyCustomOption": "Anpassat...",
+        "fontFamilyCustomPlaceholder": "Exakt typsnittsnamn, t.ex. MesloLGS NF",
+        "fontFamilyLabel": "Typsnittsfamilj",
+        "fontSize": "Teckenstorlek",
+        "fontSizeLabel": "Teckenstorlek",
+        "hostNotFound": "Värdmaskinen hittades inte",
+        "letterSpacing": "Bokstavsmellanrum",
+        "letterSpacingPx": "Bokstavsmellanrum (px)",
+        "paddingPx": "Marginal (px)",
+        "lineHeight": "Radhöjd",
+        "lineHeightLabel": "Radhöjd",
+        "linkClickBehaviorConfirm": "Visa popup för att öppna eller kopiera",
+        "linkClickBehaviorDesc": "Styr vad som händer när du klickar på en länk i terminalen. Ctrl+klick (Cmd+klick på Mac) öppnar den alltid direkt. Använd 'Standard' för att följa inställningen på appnivå.",
+        "linkClickBehaviorDirect": "Öppna direkt",
+        "linkClickBehaviorModifier": "Öppna med Ctrl+klick (Cmd+klick på Mac)",
+        "linkClickBehaviorLabel": "Beteende vid klick på länk",
+        "loadingHost": "Laddar värdmaskin...",
+        "localEchoAuto": "Automatisk",
+        "localEchoDesc": "Förutsäga säkra skrivbara tangenttryckningar lokalt vid långsamma anslutningar. Lösenordsfrågor och kontrollinmatning återges aldrig.",
+        "localEchoLabel": "Lokal återgivning",
+        "localEchoOff": "Av",
+        "localEchoOn": "Alltid på",
+        "macOptionIsMetaLabel": "Option-tangenten skickar Meta",
+        "macOptionIsMetaShortDesc": "Inaktivera för att skriva specialtecken (som @ eller |) med Option/Alt-tangenten på macOS istället för att skicka Meta",
+        "moshCommand": "MOSH-kommando",
+        "moshCommandLabel": "MOSH-kommando",
+        "noSavedThemes": "Inga sparade teman än",
+        "none": "Ingen",
+        "passwordPromptAutoFillDesc": "Erbjud att fylla i det sparade lösenordet när terminalen frågar efter ett. Stäng av för att aldrig automatiskt fylla i något lösenord för denna värd.",
+        "passwordPromptAutoFillLabel": "Erbjud automatisk ifyllning av lösenord",
+        "autoReconnectLabel": "Automatisk återanslutning",
+        "autoReconnectDesc": "Återanslut automatiskt när SSH-anslutningen bryts, till exempel efter ett nätverksavbrott eller viloläge. Behåller rullningshistoriken.",
+        "rightClickSelectsWord": "Högerklick markerar ord",
+        "rightClickSelectsWordLabel": "Högerklick markerar ord",
+        "rightClickSelectsWordShortDesc": "Markera ordet under markören vid högerklick",
+        "wheelZoomLabel": "Zooma med Ctrl/Cmd + rullning",
+        "wheelZoomShortDesc": "Ändra teckenstorleken genom att rulla medan du håller inne Ctrl eller Cmd",
+        "saveAsGlobalTheme": "Spara som globalt tema",
+        "saveGlobalThemeError": "Kunde inte spara temat",
+        "saveGlobalThemeNamePrompt": "Ange ett namn för detta tema",
+        "saveGlobalThemeSuccess": "Temat har sparats",
+        "savedThemesLabel": "Sparade teman",
+        "scrollbackBufferLabel": "Rullningsbuffert",
+        "scrollbackMaxLines": "Maximalt antal rader som behålls i historiken",
+        "sudoPasswordAutoFill": "Automatisk ifyllning av sudo-lösenord",
+        "sudoPasswordAutoFillDesc": "Lagra ett sudo-lösenord så att värdmetriker, terminalfrågor och andra kan köra privilegierade kommandon automatiskt.",
+        "sudoPasswordAutoFillLabel": "Automatisk ifyllning av sudo-lösenord",
+        "suPasswordAutoFillLabel": "Automatisk ifyllning av su-lösenord",
+        "suPasswordAutoFillDesc": "Vid en su-återkallelse, erbjud lösenordet som är sparat på en annan värd med samma adress och användaren som su byter till",
+        "syntaxCategoryIpAddresses": "IP-adresser",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Loggnivåer",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Etiketterade nummer",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Filsökvägar",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Tidsstämplar",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL:er",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Färgmarkera terminalutdata (fel, sökvägar, IP-adresser, tidsstämplar)",
+        "syntaxHighlightingLabel": "Syntaxmarkering",
+        "terminalAppearance": "Terminalens utseende",
+        "theme": "Tema",
+        "themePreview": "Temaförhandsgranskning",
+        "useSSHTitleDesc": "Uppdatera fliktiteln från skalprogrammets fliktitel istället för värdnamnet",
+        "useSSHTitleLabel": "Använd SSH-fliktitel",
+        "proxmoxLastSyncStatus": {
+          "success": "Lyckades"
+        },
+        "guac": {
+          "permissionLevel": "Behörighetsnivå"
+        },
+        "deleteGlobalThemeConfirm": "Vill du ta bort temat {{name}}?",
+        "keepOpenOnExitLabel": "Behåll fliken öppen vid avslut",
+        "keepOpenOnExitDesc": "När skalprogrammet avslutas eller anslutningen stängs, behåll fliken och dess utdata. Tryck Enter för att ansluta igen."
+      },
+      "nav": {
+        "history": "Historik",
+        "localTerminal": "Lokal terminal",
+        "terminal": "Terminal",
+        "macros": "Makron"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Öppna ny lokal terminal",
+        "copy": "Kopiera markering",
+        "paste": "Klistra in",
+        "clearConsole": "Rensa konsolen",
+        "sendControlCode": "Skicka Ctrl+bokstav-signal",
+        "sendText": "Skicka text",
+        "controlCodeLabel": "Bokstav",
+        "textLabel": "Text att skicka",
+        "appendEnterLabel": "Tryck på Enter efter sändning",
+        "clipboardPermissionNote": "Kan be om klippbordsbehörighet vid första användningen i vissa webbläsare.",
+        "textRequired": "Ange texten att skicka",
+        "controlCodeRequired": "Ange en enskild bokstav för kontrollkoden",
+        "builtIn": {
+          "copyCtrlC": "Kopiera markering (Ctrl+C, endast när text är markerad)",
+          "copyCtrlShiftC": "Kopiera markering (Ctrl+Shift+C)",
+          "copyCmdC": "Kopiera markering (Cmd+C)",
+          "pasteCtrlShiftV": "Klistra in från klippbordet (Ctrl+Shift+V)",
+          "ctrlW": "Skicka Ctrl+W till skal (blockeras från att stänga webbläsarflik)",
+          "ctrlT": "Skicka Ctrl+T till skal (blockeras från att öppna webbläsarflik)",
+          "ctrlN": "Skicka Ctrl+N till skal (blockeras från att öppna webbläsarfönster)",
+          "ctrlQ": "Skicka Ctrl+Q till skal (blockeras från att avsluta webbläsaren)"
+        },
+        "toggleBroadcast": "Växla sändning på eller av"
+      },
+      "macros": {
+        "title": "Makron",
+        "description": "Kör en sparad serie av kommandon i en terminal och reagera på vad servern skickar tillbaka.",
+        "target": "Mål",
+        "noTerminal": "Ingen terminal öppen",
+        "empty": "Inga makron ännu",
+        "emptyHint": "Skapa ett makro för att automatisera ett terminalflöde, som inloggning, omstart av en tjänst eller svara på prompter.",
+        "create": "Nytt makro",
+        "noMatches": "Inga makron matchar.",
+        "stepCount_one": "{{count}} steg",
+        "stepCount_other": "{{count}} steg",
+        "back": "Tillbaka till makron",
+        "name": "Namn",
+        "namePlaceholder": "Starta om webbservern",
+        "nameRequired": "Ge makrot ett namn innan du sparar",
+        "descriptionLabel": "Beskrivning",
+        "descriptionPlaceholder": "Vad detta makro gör (valfritt)",
+        "save": "Spara",
+        "saved": "Makro sparat",
+        "saveFailed": "Kunde inte spara makrot",
+        "delete": "Ta bort",
+        "deleteTitle": "Ta bort detta makro?",
+        "deleteBody": "\"{{name}}\" kommer att tas bort permanent. Detta kan inte ångras.",
+        "deleted": "Makro borttaget",
+        "cancel": "Avbryt",
+        "run": "Kör",
+        "stop": "Stoppa",
+        "running": "Kör...",
+        "completed": "Makro avslutat",
+        "failed": "Makrot misslyckades",
+        "timedOut": "Tidsgränsen överskreds medan väntan på {{pattern}} pågick",
+        "needTerminal": "Öppna och anslut en terminal först",
+        "noSteps": "Detta makro har inga steg ännu. Lägg till ett nedan.",
+        "addStep": "Lägg till steg",
+        "removeStep": "Ta bort steg",
+        "confirmRunTitle": "Kör denna makro?",
+        "confirmRunBody": "\"{{name}}\" kommer att skicka kommandon till {{host}}.",
+        "confirmRunAction": "Kör makro",
+        "stepTypes": {
+          "send": {
+            "label": "Skicka kommando",
+            "help": "Skriver in text i terminalen, precis som om du hade skrivit den själv."
+          },
+          "wait": {
+            "label": "Vänta på utdata",
+            "help": "Pausar tills servern skriver ut den text du anger, till exempel en lösenfråga."
+          },
+          "delay": {
+            "label": "Paus",
+            "help": "Väntar en fast tid innan nästa steg."
+          },
+          "if": {
+            "label": "Om utdata innehåller",
+            "help": "Kontrollerar allt som servern har skrivit ut hittills och kör sedan en av två grenar."
+          },
+          "repeat": {
+            "label": "Upprepa",
+            "help": "Kör stegen inuti den ett bestämt antal gånger."
+          }
+        },
+        "send": {
+          "text": "Kommando eller text",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Tryck på Enter efter sändning"
+        },
+        "wait": {
+          "pattern": "Vänta tills utdata innehåller",
+          "patternPlaceholder": "lösenord:",
+          "timeout": "Ge upp efter",
+          "onTimeout": "Om det aldrig visas",
+          "stop": "Stoppa makrot",
+          "continue": "Fortsätt ändå"
+        },
+        "delay": {
+          "duration": "Vänta i"
+        },
+        "ifStep": {
+          "pattern": "Om utdata innehåller",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Gör sedan detta",
+          "else": "Annars gör detta"
+        },
+        "repeat": {
+          "count": "Antal gånger",
+          "times": "gånger"
+        },
+        "match": {
+          "useRegex": "Matcha med ett reguljärt uttryck",
+          "invalidRegex": "Inte ett giltigt reguljärt uttryck, det kommer att matchas som vanlig text"
+        },
+        "seconds": "sekunder",
+        "search": "Sök makron",
+        "settingsTitle": "Makroinställningar"
+      },
+      "errors": {
+        "remoteServerRequired": "En fjärrserver krävs. Anslut en fjärrserver i Inställningar för att använda den här anslutningstypen."
+      },
+      "plugin": {
+        "name": "SSH-terminal",
+        "description": "SSH-terminalsessioner med flikar, delad skärm, historik, makron och en lokal terminal i skrivbordsappen."
+      },
+      "zmodem": {
+        "waiting": "Värden väntar på filer (rz).",
+        "choose": "Välj filer",
+        "sending": "Laddar upp {{name}}",
+        "receiving": "Laddar ner {{name}}",
+        "cancel": "Avbryt överföring"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Sänd inmatning",
+          "stop": "Stoppa sändning",
+          "stopShort": "Stoppa",
+          "on": "Sändning på",
+          "paused": "Sändning pausad",
+          "pausedForPassword": "Pausad vid lösenordsfråga",
+          "pause": "Pausa",
+          "resume": "Återuppta",
+          "members_one": "{{count}} terminal",
+          "members_other": "{{count}} terminaler",
+          "allOpen": "Alla öppna",
+          "thisSplit": "Denna delning",
+          "sameFolder": "Samma mapp",
+          "offline": "Offline",
+          "offlineCount_one": "{{count}} offline",
+          "offlineCount_other": "{{count}} offline",
+          "openMore": "Öppna en annan terminal för att sända till den",
+          "compose": "Skriv",
+          "composeHint": "Skriv ett kommando. Ctrl+Enter skickar det till gruppen",
+          "send": "Skicka",
+          "pressEnter": "Tryck på Enter",
+          "skipped_one": "Hoppade över {{count}} terminal som är offline eller frågar efter lösenord",
+          "skipped_other": "Hoppade över {{count}} terminaler som är offline eller frågar efter lösenord"
+        },
+        "fill": {
+          "label": "Fyll i lösenord",
+          "done_one": "Fyllde i lösenordet i {{count}} terminal",
+          "done_other": "Fyllde i lösenordet i {{count}} terminaler",
+          "noPassword_one": "Inget sparade lösenord för {{count}} terminal",
+          "noPassword_other": "Inget sparade lösenord för {{count}} terminaler",
+          "notAsking_one": "{{count}} terminal frågar inte efter lösenord",
+          "notAsking_other": "{{count}} terminaler frågar inte efter lösenord"
+        },
+        "find": {
+          "all": "Sök i alla terminaler",
+          "badRegex": "Detta reguljära uttryck är inte giltigt",
+          "capped": "Visar de första {{count}} resultaten"
+        },
+        "watch": {
+          "title": "Övervaka utdata",
+          "note": "Regler körs medan Termix är öppet. Varningar nämner regeln och värdens namn, aldrig utdata.",
+          "name": "Regelns namn",
+          "when": "Varna när",
+          "kindMatch": "Utdata matchar",
+          "kindQuiet": "Utdata blir tyst",
+          "kindActivity": "Ny utdata i bakgrunden",
+          "pattern": "Text att leta efter",
+          "seconds": "Sekunder av tystnad",
+          "add": "Lägg till regel",
+          "delete": "Ta bort regel",
+          "describeMatch": "Matchar {{pattern}}",
+          "describeQuiet_one": "Tyst i {{count}} sekund",
+          "describeQuiet_other": "Tyst i {{count}} sekunder",
+          "describeActivity": "Ny utdata i bakgrunden",
+          "nameRequired": "Ge regeln ett namn",
+          "patternRequired": "Ange texten att leta efter",
+          "badRegex": "Detta reguljära uttryck är inte giltigt",
+          "secondsRequired": "Ange 1 sekund eller mer",
+          "fired": "{{rule}} på {{host}}",
+          "saveFailed": "Kunde inte spara övervakningsreglerna",
+          "active_one": "{{count}} övervakningsregel på",
+          "active_other": "{{count}} övervakningsregler på"
+        },
+        "output": {
+          "save": "Spara utdata",
+          "copy": "Kopiera utdata",
+          "saveSelection": "Spara markering",
+          "empty": "Det finns inget att spara",
+          "copied": "Utdata kopierad",
+          "copyFailed": "Kunde inte kopiera utdata"
+        },
+        "fix": {
+          "resetDisplay": "Återställ visning",
+          "clearScrollback": "Rensa rullningsbuffert",
+          "resetShell": "Återställ skal",
+          "resetShellTitle": "Vill du återställa skalet?",
+          "resetShellDescription": "Detta skriver stty sane och reset vid kommandoraden. All text på raden körs med det."
+        },
+        "keys": {
+          "title": "Skicka tangent",
+          "custom": "Ctrl + bokstav",
+          "customTitle": "Skicka Ctrl + bokstav",
+          "customDescription": "Skriv in bokstaven som ska skickas med Ctrl"
+        },
+        "menu": {
+          "copy": "Kopiera",
+          "paste": "Klistra in",
+          "selectAll": "Markera allt",
+          "find": "Sök",
+          "clear": "Rensa"
+        },
+        "openTerminalFirst": "Öppna en SSH-terminal för att använda dess verktyg"
+      },
+      "operations": {
+        "check": {
+          "title": "Kontrollera SSH-inloggning"
+        },
+        "history": {
+          "title": "Senaste kommandon"
+        },
+        "open": {
+          "title": "Öppna en terminalsession",
+          "description": "Öppnar en riktig terminal på värdmaskinen som förblir öppen mellan anrop, för program som ställer frågor eller fortsätter att köras. Returnerar ett sessionId. Användaren kan öppna samma session i en flik för att se eller ta över. För ett enda kommando är Kör ett kommando enklare."
+        },
+        "send": {
+          "title": "Skriv in i en terminalsession",
+          "description": "Skriver in text i en session från Öppna en terminalsession och returnerar vad värdmaskinen skrev ut efteråt. resourceKey är sessionId.",
+          "text": "Text",
+          "enter": "Tryck på Retur efteråt",
+          "wait": "Vänta på utdata (sekunder)"
+        },
+        "screen": {
+          "title": "Läs en terminalsession",
+          "description": "Returnerar den senaste utdata från en session i Öppna en terminalsession, som ren text. resourceKey är sessionId."
+        },
+        "close": {
+          "title": "Stäng en terminalsession",
+          "description": "Avslutar en session från Öppna en terminalsession. resourceKey är sessionId."
+        },
+        "run": {
+          "title": "Kör ett kommando",
+          "description": "Kör ett skal-kommando på värdmaskinen via SSH och returnerar dess utdata och avslutningskod. Ingen terminal, så program som ställer frågor får inget svar.",
+          "command": "Kommando",
+          "timeout": "Avsluta efter (sekunder)"
+        },
+        "login": {
+          "title": "SSH-inloggning"
+        },
+        "sessions": {
+          "title": "Öppna terminalsessioner"
+        },
+        "session": {
+          "title": "Terminalsessioner",
+          "state": "Status",
+          "started": "Startad"
+        }
+      },
+      "card": {
+        "title": "Öppna terminaler",
+        "loading": "Laddar...",
+        "empty": "Inga öppna terminalsessioner",
+        "agent": "AI",
+        "connected": "Ansluten",
+        "detached": "Frånkopplad",
+        "tmux": "tmux {{name}}",
+        "refresh": "Uppdatera"
+      }
     }
   }
 }

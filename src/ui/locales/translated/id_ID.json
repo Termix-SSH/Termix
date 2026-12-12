@@ -2006,6 +2006,932 @@
           "title": "Tersedia"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Tambah",
+        "arrowDown": "Panah Bawah",
+        "arrowLeft": "Panah Kiri",
+        "arrowRight": "Panah Kanan",
+        "arrowUp": "Panah Atas",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Selesai",
+        "editQuickKeys": "Edit kunci cepat",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Tempel",
+        "quickKeyPlaceholder": "mis. sudo ",
+        "quickKeysDesc": "Ketuk × untuk menghapus. Mendukung hingga 8 karakter.",
+        "quickKeysTitle": "Kunci Cepat",
+        "removeQuickKey": "Hapus",
+        "resetDefaults": "Atur ulang ke default",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Sambungkan ke host di balik Cloudflare Tunnel menggunakan transport WebSocket asli tanpa membuka port 22 mentah ke internet publik.",
+        "enableCloudflareTunnel": "Aktifkan Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Arahkan lalu lintas SSH melalui Cloudflare Zero Trust (WSS) menggunakan alamat utama host alih-alih soket TCP langsung.",
+        "cloudflareTunnelHostname": "Hostname Tunnel",
+        "cloudflareTunnelHostnameDesc": "Domain publik yang diarahkan ke layanan asal SSH Anda di Cloudflare Tunnel (kosongkan untuk menggunakan alamat utama host).",
+        "cloudflareTunnelPort": "Port Tunnel",
+        "cloudflareTunnelPortDesc": "Port HTTPS/WSS tepi di Cloudflare (standar adalah 443).",
+        "cloudflareTunnelClientId": "ID Klien Token Layanan",
+        "cloudflareTunnelClientIdDesc": "Header CF-Access-Client-Id opsional. Diperlukan hanya jika kebijakan Cloudflare Access Zero Trust memaksa penggunaan Token Layanan.",
+        "cloudflareTunnelClientSecret": "Rahasia Klien Token Layanan",
+        "cloudflareTunnelClientSecretDesc": "Header CF-Access-Client-Secret opsional untuk autentikasi Cloudflare Access.",
+        "clipboardHttpWarning": "Tidak dapat membaca papan klip. Beberapa browser membatasi akses papan klip di luar HTTPS - coba Ctrl+V, atau jalankan Termix melalui HTTPS.",
+        "connecting": "Menghubungkan...",
+        "connectionLost": "Koneksi terputus",
+        "requestAccess": "Minta akses",
+        "verifyAccess": "Verifikasi",
+        "recording": "Perekaman",
+        "editHost": "Edit host",
+        "connectionRejected": "Koneksi ditolak oleh server. Periksa autentikasi dan konfigurasi jaringan Anda.",
+        "connectionTimeout": "Waktu koneksi habis",
+        "hostKeyRejected": "Verifikasi kunci host SSH ditolak. Koneksi dibatalkan.",
+        "linkDialogCopy": "Salin",
+        "linkDialogOpen": "Buka",
+        "linkDialogTitle": "Buka Tautan",
+        "maxReconnectAttemptsReached": "Mencapai batas maksimum upaya koneksi ulang",
+        "noHostSelected": "Tidak ada host yang dipilih",
+        "passwordPromptFillTitle": "Isi kata sandi yang disimpan ke prompt ini?",
+        "suPasswordFillTitle": "Isi kata sandi yang disimpan untuk {{user}}?",
+        "reconnect": "Hubungkan ulang",
+        "reconnected": "Berhasil terhubung kembali",
+        "reconnecting": "Menghubungkan ulang... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Koneksi terputus, menghubungkan ulang...",
+        "searchCaseSensitive": "Sesuaikan Huruf",
+        "searchClose": "Tutup (Escape)",
+        "searchNext": "Cocokan Berikutnya (Enter)",
+        "searchNoResults": "Tidak ada hasil",
+        "searchPlaceholder": "Cari",
+        "searchPrevious": "Cocokan Sebelumnya (Shift+Enter)",
+        "searchRegex": "Gunakan Ekspresi Reguler",
+        "searchResultCount": "{{index}} dari {{count}}",
+        "searchWholeWord": "Cocokkan Seluruh Kata",
+        "sessionTakenOver": "Sesi ini dibuka di jendela atau tab lain.",
+        "tmuxAttached": "Klien yang terhubung",
+        "tmuxAttachedCount_other": "{{count}} terlampir",
+        "tmuxCopyHint": "Sesuaikan seleksi dan tekan Enter untuk menyalin ke papan klip",
+        "tmuxCreateNew": "Mulai sesi baru",
+        "tmuxDetached": "Terputus dari sesi tmux",
+        "tmuxLastActivity": "Aktivitas terakhir",
+        "tmuxSessionAttached": "Sesi tmux terhubung: {{name}}",
+        "tmuxSessionCreated": "Sesi tmux dibuat: {{name}}",
+        "tmuxSessionPickerDesc": "Sesi tmux yang ada ditemukan di host ini. Pilih satu untuk menyambung kembali atau buat sesi baru.",
+        "tmuxSessionPickerTitle": "Sesi tmux",
+        "tmuxTimeDays": "{{count}} hari lalu",
+        "tmuxTimeHours": "{{count}}j lalu",
+        "tmuxTimeJustNow": "baru saja",
+        "tmuxTimeMinutes": "{{count}}m lalu",
+        "tmuxUnavailable": "tmux tidak terinstal pada host jarak jauh, beralih ke shell standar",
+        "tmuxWindowCount_other": "{{count}} jendela",
+        "tmuxWindows": "Jendela",
+        "unknownError": "Terjadi kesalahan yang tidak diketahui",
+        "websocketAbnormalClose": "Koneksi ditutup secara tidak terduga. Ini mungkin disebabkan oleh masalah konfigurasi reverse proxy atau SSL. Periksa log server.",
+        "websocketError": "Kesalahan koneksi WebSocket",
+        "clipboardReadFailed": "Gagal membaca dari papan klip. Pastikan izin papan klip telah diberikan.",
+        "clipboardWriteFailed": "Gagal menyalin ke papan klip. Pastikan halaman disajikan melalui HTTPS atau localhost.",
+        "connected": "Terhubung",
+        "totpCodeLabel": "Kode Verifikasi",
+        "duplicateTab": "Duplikat tab",
+        "imageChooseFile": "Pilih file gambar",
+        "imageUploaded": "Gambar diunggah: {{path}}",
+        "imageClipboardUnavailable": "Browser ini tidak dapat membaca gambar dari papan klip",
+        "imageClipboardEmpty": "Tidak ada gambar ditemukan di papan klip",
+        "fileDropHint": "Lepaskan file untuk mengunggahnya",
+        "fileDropFolder": "Folder tidak dapat diunggah. Lepaskan file di dalamnya sebagai gantinya",
+        "fileTooLarge": "{{name}} lebih besar dari 50 MB. Unggah file yang lebih besar dengan rz atau manajer file",
+        "localShell": "Shell terminal lokal",
+        "localBackendUnreachable": "Backend lokal tidak dapat dijangkau",
+        "processExited": "Proses keluar ({{code}})",
+        "sharedAuthLoadFailed": "Gagal memuat login SSH bersama",
+        "sessionExpiredLogin": "Sesi Termix Anda telah berakhir. Masuk kembali.",
+        "imageUploadFailed": "Pengunggahan gambar gagal",
+        "imageUploadedNotPasted": "Gambar berhasil diunggah, tetapi terminal tidak terbuka untuk menempelkannya: {{path}}",
+        "fileUploaded": "File diunggah: {{path}}",
+        "fileUploadFailed": "Pengunggahan file gagal",
+        "fileUploadedNotPasted": "File diunggah, tetapi terminal tidak terbuka untuk menempelkannya: {{path}}",
+        "clipboardImageReadFailed": "Gagal membaca papan klip",
+        "autocompleteHintComplete": "Tekan Tab atau Enter untuk melengkapi",
+        "autocompleteHintNavigate": "↑↓ untuk menavigasi",
+        "autocompleteHintClose": "Esc untuk menutup",
+        "cloudflareTunnelClientSecretPlaceholder": "Rahasia token layanan opsional",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Rahasia token layanan baru",
+        "secretSaved": "Disimpan",
+        "secretReplace": "Ganti",
+        "secretClear": "Hapus",
+        "secretCancel": "Batal",
+        "hideSecret": "Sembunyikan rahasia",
+        "showSecret": "Tampilkan rahasia",
+        "sessionEndedKeepOpen": "Sesi berakhir. Tekan Enter untuk terhubung kembali.",
+        "askUsername": {
+          "title": "Masuk sebagai",
+          "description": "{{host}} meminta nama pengguna setiap kali. Ketik nama pengguna yang ingin digunakan untuk masuk.",
+          "connect": "Sambungkan",
+          "cancelled": "Tidak ada nama pengguna yang diberikan"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Lepas tmux",
+        "detachTmuxDescription": "Lepas dari sesi tmux",
+        "image": "Gambar",
+        "label": "Bilah alat terminal",
+        "more": "Lainnya",
+        "paste": "Tempel gambar",
+        "settingsTitle": "Bilah alat",
+        "upload": "Unggah gambar",
+        "uploadingImage": "Mengunggah...",
+        "tools": "Alat"
+      },
+      "history": {
+        "noTerminalSelected": "Tidak ada terminal yang dipilih",
+        "noTerminalSelectedHint": "Buka tab terminal SSH untuk melihat riwayat perintahnya",
+        "searchPlaceholder": "Cari riwayat...",
+        "clearAll": "Hapus Semua",
+        "noHistoryEntries": "Tidak ada entri riwayat",
+        "trackingDisabled": "Pelacakan riwayat dinonaktifkan",
+        "trackingDisabledHint": "Aktifkan Riwayat Perintah di tab Terminal SSH host ini.",
+        "commandCount_other": "{{count}} perintah",
+        "deleteConfirm": "Hapus perintah ini dari riwayat?",
+        "clearAllConfirm": "Hapus seluruh riwayat perintah untuk host ini?",
+        "clearFailed": "Gagal menghapus riwayat",
+        "deleteFailed": "Gagal menghapus perintah",
+        "settingsTitle": "Pengaturan riwayat"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panel"
+      },
+      "touchInput": {
+        "enabled": "Aktifkan Input Sentuh",
+        "enabledDesc": "Izinkan gulir sentuh satu jari di terminal",
+        "momentumEnabled": "Aktifkan Momentum",
+        "momentumEnabledDesc": "Lanjutkan gulir sebentar setelah gesekan",
+        "advanced": "Lanjutan",
+        "resetDefaults": "Atur ulang ke default",
+        "dragThreshold": "Ambang batas seret",
+        "maxWheelDelta": "Delta roda maksimum",
+        "momentumSampleWindow": "Jendela sampel momentum",
+        "releaseGracePeriod": "Masa tenggang pelepasan",
+        "minimumVelocity": "Kecepatan minimum",
+        "maximumVelocity": "Kecepatan maksimum",
+        "maximumDuration": "Durasi maksimum",
+        "maximumTravel": "Jarak tempuh maksimum",
+        "decayTime": "Waktu peluruhan",
+        "pixelsPerTick": "Piksel per tik",
+        "maximumFrameInterval": "Interval bingkai maksimum",
+        "maximumTicksPerFrame": "Tik maksimum per bingkai"
+      },
+      "imageStorage": {
+        "instanceId": "ID instance sesi terminal",
+        "instanceIdDesc": "ID Instansi dari salah satu tab terminal yang terhubung, digunakan untuk menguji visibilitas.",
+        "selectedModeUnavailable": "Tidak tersedia",
+        "test": "Uji",
+        "testing": "Menguji...",
+        "testFailed": "Gagal menguji penyimpanan gambar",
+        "testConnected": "Sesi terminal terhubung.",
+        "testNotConnected": "Tidak ada sesi terminal yang terhubung dengan ID instansi ini.",
+        "testSelectedMode": "Pengunggahan akan menggunakan: {{mode}}",
+        "testLocalVisible": "Direktori lokal terlihat dari host yang terhubung.",
+        "testLocalNotVisible": "Direktori lokal TIDAK terlihat dari host yang terhubung."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Input Sentuh",
+            "images": "Penyimpanan Gambar",
+            "sessions": "Sesi",
+            "x11": "Penerusan X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Ketahanan Sesi Terminal",
+            "description": "Seberapa lama terminal yang terputus tetap aktif di server sebelum ditutup. Min 1, maks 1440 menit. Untuk sesi yang harus bertahan lebih lama, aktifkan Auto-Tmux pada host."
+          },
+          "commandHistoryEnabled": {
+            "label": "Riwayat Perintah",
+            "description": "Izinkan pencatatan riwayat perintah. Saat dinonaktifkan, riwayat tidak disimpan terlepas dari pengaturan per-host."
+          },
+          "imageStorageMode": {
+            "label": "Mode Penyimpanan",
+            "description": "Di mana gambar terminal yang disalin dan diunggah ditulis. Otomatis memilih berdasarkan koneksi, Lokal dan Jauh (SFTP) tetap.",
+            "auto": "Otomatis",
+            "local": "Lokal",
+            "remoteSftp": "Jauh (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Direktori lokal",
+            "description": "Path absolut di backend Termix di mana mode lokal menulis gambar. Tidak pernah ditampilkan setelah disimpan. Kosong menggunakan TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Path host",
+            "description": "Tampilan sisi host dari direktori lokal yang diterima oleh agen terminal."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Seberapa lama gambar yang diunggah disimpan, dalam milidetik. Kosong menggunakan TERMIX_IMAGE_TTL_MS atau satu jam."
+          },
+          "imageMaxCount": {
+            "label": "Jumlah gambar maks",
+            "description": "Jumlah gambar terbanyak yang disimpan sekaligus. Kosong menggunakan TERMIX_MAX_IMAGE_COUNT atau 100."
+          },
+          "imageMaxBytes": {
+            "label": "Bait penyimpanan maks",
+            "description": "Jumlah bait gambar terbanyak yang disimpan sekaligus. Kosong menggunakan TERMIX_MAX_IMAGE_STORAGE_BYTES atau 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Pertahankan sesi setelah terputus",
+            "description": "Pertahankan terminal yang terputus tetap aktif di server selama waktu di atas, sehingga membuka kembali tabnya melanjutkan dari tempat terakhir."
+          },
+          "x11Display": {
+            "label": "Server X untuk penerusan X11",
+            "description": "Di mana jendela dari host dengan penerusan X11 muncul, seperti localhost:0. Ini harus dapat dijangkau dari server Termix, jadi ini sebagian besar untuk aplikasi desktop dengan VcXsrv, XQuartz, atau Xwayland di komputer ini. Kosongkan untuk menonaktifkan penerusan X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Tampilkan bilah alat",
+            "description": "Bilah di tepi terminal dengan alat host ini dan statistik langsung."
+          },
+          "enableTerminalPanels": {
+            "label": "Tampilkan bilah panel",
+            "description": "Bilah di samping terminal yang membuka panel file, kontainer, dan metrik."
+          },
+          "terminalPanelSide": {
+            "label": "Posisi",
+            "description": "Di mana panel pertama kali terbuka. Anda masih dapat memindahkannya dari panel.",
+            "right": "Kanan",
+            "left": "Kiri",
+            "bottom": "Bawah"
+          },
+          "terminalPanelButtons": {
+            "label": "Panel",
+            "description": "Nyalakan atau matikan panel dan ubah urutannya.",
+            "reset": "Reset",
+            "moveUp": "Pindah ke atas",
+            "moveDown": "Pindah ke bawah"
+          },
+          "terminalToolbarPosition": {
+            "label": "Posisi",
+            "description": "Tepi terminal tempat bilah alat berada.",
+            "bottom": "Bawah",
+            "top": "Atas"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Statistik langsung",
+            "description": "Tampilkan statistik host langsung di sisi kanan bilah alat."
+          },
+          "enableCommandHistory": {
+            "label": "Riwayat Perintah",
+            "description": "Catat perintah yang dijalankan di terminal ini untuk riwayat dan pelengkapan otomatis"
+          },
+          "connectFrom": {
+            "label": "Sambungkan dari (aplikasi seluler)",
+            "description": "Di mana aplikasi seluler membuka SSH untuk host ini: di ponsel, server ini, atau di ponsel jika dapat menjangkau host.",
+            "auto": "Otomatis",
+            "device": "Ponsel",
+            "server": "Server ini"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "Arahkan lalu lintas SSH melalui Cloudflare Zero Trust via WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Nama Host Terowongan",
+            "description": "Nama host publik Cloudflare Tunnel"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Port Terowongan",
+            "description": "Port HTTPS/WSS tepi Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "ID Klien Token Layanan Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Client Secret Token Layanan Cloudflare Access"
+          },
+          "enableTerminal": {
+            "label": "Aktifkan Terminal",
+            "description": "Tawarkan terminal SSH untuk host ini."
+          },
+          "theme": {
+            "label": "Tema"
+          },
+          "cursorBlink": {
+            "label": "Kursor berkedip"
+          },
+          "cursorStyle": {
+            "label": "Gaya kursor"
+          },
+          "fontSize": {
+            "label": "Ukuran font"
+          },
+          "fontFamily": {
+            "label": "Font"
+          },
+          "scrollback": {
+            "label": "Gulung balik"
+          },
+          "letterSpacing": {
+            "label": "Jarak huruf"
+          },
+          "padding": {
+            "label": "Jarak dalam"
+          },
+          "lineHeight": {
+            "label": "Tinggi baris"
+          },
+          "bellStyle": {
+            "label": "Bel"
+          },
+          "minimumContrastRatio": {
+            "label": "Rasio kontras minimum"
+          },
+          "backgroundImage": {
+            "label": "Gambar latar belakang"
+          },
+          "backgroundImageOpacity": {
+            "label": "Opasitas gambar latar belakang"
+          },
+          "customThemeColors": {
+            "label": "Warna tema kustom"
+          },
+          "rightClickSelectsWord": {
+            "label": "Klik kanan memilih kata"
+          },
+          "wheelZoom": {
+            "label": "Perbesar dengan Ctrl atau Cmd dan gulir"
+          },
+          "macOptionIsMeta": {
+            "label": "Option adalah Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Tombol gulir cepat"
+          },
+          "fastScrollSensitivity": {
+            "label": "Kecepatan gulir cepat"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Mosh otomatis"
+          },
+          "moshCommand": {
+            "label": "Perintah Mosh"
+          },
+          "autoTmux": {
+            "label": "Tmux otomatis"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Tanya saat satu sesi tmux ada"
+          },
+          "useSSHTitle": {
+            "label": "Gunakan judul SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "Penyorotan sintaks"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Kategori penyorotan sintaks"
+          },
+          "linkClickBehavior": {
+            "label": "Klik tautan"
+          },
+          "localEcho": {
+            "label": "Echo lokal"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Tawarkan untuk mengisi permintaan kata sandi"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Isi permintaan sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Isi prompt su"
+          },
+          "autoReconnect": {
+            "label": "Sambungkan ulang secara otomatis"
+          },
+          "terminalToolbarLabels": {
+            "label": "Label tombol",
+            "description": "Terminal yang sempit akan otomatis beralih ke ikon.",
+            "labeled": "Ikon dan label",
+            "icons": "Hanya ikon"
+          },
+          "terminalToolbarButtons": {
+            "label": "Tombol",
+            "description": "Hidupkan atau matikan tombol dan ubah urutannya.",
+            "reset": "Setel ulang",
+            "moveUp": "Pindah ke atas",
+            "moveDown": "Pindah ke bawah",
+            "tmuxHint": "Hanya muncul saat tmux terhubung"
+          },
+          "keepOpenOnExit": {
+            "label": "Biarkan tab tetap terbuka saat keluar"
+          },
+          "forwardX11": {
+            "label": "Penerusan X11",
+            "description": "Tampilkan jendela program grafis yang Anda jalankan di terminal, seperti xclock atau alat pengaturan. Membutuhkan server X yang diatur di Pengaturan, Terminal SSH, dan X11Forwarding yes di host."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Penyelesaian Otomatis Perintah",
+            "description": "Tekan Tab saat mengetik nama perintah untuk memilih dari perintah yang pernah Anda jalankan sebelumnya. Nama file dan argumen tetap dilengkapi di shell."
+          },
+          "customThemes": {
+            "label": "Tema yang disimpan"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Selalu tampilkan tombol makro",
+            "description": "Jaga tombol jalankan dan hapus di bawah setiap makro agar tetap terlihat. Matikan untuk menampilkannya hanya saat kursor diarahkan."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Selalu tampilkan tombol riwayat",
+            "description": "Jaga tombol salin dan hapus di bawah setiap perintah agar tetap terlihat. Matikan untuk menampilkannya hanya saat kursor diarahkan."
+          },
+          "displayTitle": "Tampilan",
+          "zmodem": {
+            "label": "Transfer file rz dan sz",
+            "description": "Unggah dan unduh file dengan rz dan sz (lrzsz) langsung di terminal."
+          },
+          "rightClickAction": {
+            "label": "Klik kanan di terminal",
+            "description": "Tahan Shift untuk menampilkan menu terminal, atau salin dan tempel jika menu adalah pilihan Anda di sini",
+            "copyPaste": "Salin atau tempel",
+            "menu": "Menu terminal",
+            "native": "Menu browser"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V untuk menempel",
+            "description": "Matikan untuk mengirim Ctrl+V ke shell. Ctrl+Shift+V tetap berfungsi untuk menempel"
+          },
+          "copyOnSelect": {
+            "label": "Salin teks yang dipilih secara otomatis",
+            "description": "Menyalin teks segera setelah Anda memilihnya di terminal"
+          },
+          "gpuRendering": {
+            "label": "Rendering GPU",
+            "description": "Gambar terminal dengan WebGL, yang tetap mengikuti keluaran yang berat. Matikan jika teks terlihat salah."
+          },
+          "inlineImages": {
+            "label": "Gambar sebaris",
+            "description": "Tampilkan gambar yang dicetak oleh program dengan sixel atau format gambar iTerm, seperti pratinjau chafa atau yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Terminal Lokal"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Gunakan sesi terminal langsung",
+          "description": "Memungkinkan fitur lain, seperti berbagi dan perekaman sesi, untuk mengakses sesi terminal langsung Anda."
+        },
+        "history": {
+          "title": "Baca riwayat perintah",
+          "description": "Memungkinkan fitur lain, seperti asisten AI, untuk membaca riwayat perintah Anda."
+        },
+        "monitor": {
+          "title": "Pantau sesi semua orang",
+          "description": "Memungkinkan fitur lain, seperti Perekaman Sesi, untuk melihat daftar, memantau, dan mengakhiri sesi terminal langsung dari setiap pengguna."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminal",
+        "addHost": "Tambahkan Host",
+        "applyGlobalThemeTooltip": "Terapkan tema ini",
+        "backgroundImageDesc": "URL opsional untuk gambar latar belakang terminal",
+        "backgroundImageLabel": "URL Gambar Latar Belakang",
+        "backgroundImageOpacityLabel": "Opasitas Gambar Latar Belakang",
+        "backspaceMode": "Mode Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Mode Backspace",
+        "backspaceModeNormal": "Normal (DEL)",
+        "behaviorAndAdvanced": "Perilaku & Lanjutan",
+        "bellStyle": "Gaya Bel",
+        "bellStyleBoth": "Keduanya",
+        "bellStyleLabel": "Gaya Bel",
+        "bellStyleNone": "Tidak ada",
+        "bellStyleSound": "Suara",
+        "bellStyleVisual": "Visual",
+        "colorTheme": "Tema Warna",
+        "cursorBlink": "Kedip Kursor",
+        "cursorBlinking": "Kedip Kursor",
+        "cursorBlinkingDesc": "Aktifkan animasi kedip untuk kursor terminal",
+        "cursorStyle": "Gaya Kursor",
+        "cursorStyleBar": "Batang",
+        "cursorStyleBlock": "Blok",
+        "cursorStyleLabel": "Gaya Kursor",
+        "cursorStyleUnderline": "Garis Bawah",
+        "customThemeAnsiColors": "Warna ANSI",
+        "customThemeBackground": "Latar Belakang",
+        "customThemeBlack": "Hitam",
+        "customThemeBlue": "Biru",
+        "customThemeBrightBlack": "Hitam Terang",
+        "customThemeBrightBlue": "Biru Terang",
+        "customThemeBrightCyan": "Sian Terang",
+        "customThemeBrightGreen": "Hijau Terang",
+        "customThemeBrightMagenta": "Magenta Terang",
+        "customThemeBrightRed": "Merah Terang",
+        "customThemeBrightWhite": "Putih Terang",
+        "customThemeBrightYellow": "Kuning Terang",
+        "customThemeColors": "Warna Kustom",
+        "customThemeCursor": "Kursor",
+        "customThemeCursorAccent": "Aksen Kursor",
+        "customThemeCyan": "Sian",
+        "customThemeForeground": "Latar Depan",
+        "customThemeGreen": "Hijau",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Merah",
+        "customThemeResetTooltip": "Atur ulang ke default",
+        "customThemeSelection": "Seleksi",
+        "customThemeWhite": "Putih",
+        "customThemeYellow": "Kuning",
+        "deleteGlobalThemeTooltip": "Hapus tema ini",
+        "docsLink": "Lihat dokumentasi",
+        "enableAutoMosh": "Aktifkan Auto-Mosh",
+        "enableAutoMoshDesc": "Utamakan Mosh daripada SSH jika tersedia",
+        "enableAutoTmux": "Aktifkan Auto-Tmux",
+        "autoTmuxAskWhenOne": "Tanya saat satu sesi ada",
+        "autoTmuxAskWhenOneDesc": "Tampilkan pemilih sesi bahkan dengan satu sesi tmux, sehingga tab baru dapat memulai sesi sendiri alih-alih bergabung dengannya",
+        "enableAutoTmuxDesc": "Jaga shell dan proses yang berjalan di dalamnya tetap hidup saat terputus atau browser diulang dengan menjalankannya di dalam tmux (tmux harus terinstal di host)",
+        "fastScrollModifier": "Modifikasi Gulir Cepat",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Modifikasi Gulir Cepat",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Sensitivitas Gulir Cepat",
+        "fastScrollSensitivityLabel": "Sensitivitas Gulir Cepat",
+        "fontFamily": "Keluarga Font",
+        "fontFamilyCustomHint": "Pilih font bawaan, atau pilih Kustom dan ketik nama persis font yang sudah terinstal di sistem Anda (mis. MesloLGS NF, Noto Sans Mono). Termix tidak dapat menginstal font untuk Anda, instal di OS Anda terlebih dahulu.",
+        "fontFamilyCustomOption": "Kustom...",
+        "fontFamilyCustomPlaceholder": "Nama font persis, mis. MesloLGS NF",
+        "fontFamilyLabel": "Keluarga Font",
+        "fontSize": "Ukuran Font",
+        "fontSizeLabel": "Ukuran Font",
+        "hostNotFound": "Host tidak ditemukan",
+        "letterSpacing": "Jarak Huruf",
+        "letterSpacingPx": "Jarak Huruf (px)",
+        "paddingPx": "Jarak dalam (px)",
+        "lineHeight": "Tinggi Baris",
+        "lineHeightLabel": "Tinggi Baris",
+        "linkClickBehaviorConfirm": "Tampilkan popup untuk membuka atau menyalin",
+        "linkClickBehaviorDesc": "Mengontrol apa yang terjadi saat Anda mengklik tautan di terminal. Ctrl+klik (Cmd+klik di Mac) selalu membukanya langsung. Gunakan 'Bawaan' untuk mengikuti pengaturan tingkat aplikasi.",
+        "linkClickBehaviorDirect": "Buka langsung",
+        "linkClickBehaviorModifier": "Buka dengan Ctrl+klik (Cmd+klik di Mac)",
+        "linkClickBehaviorLabel": "Perilaku Klik Tautan",
+        "loadingHost": "Memuat host...",
+        "localEchoAuto": "Otomatis",
+        "localEchoDesc": "Memprediksi ketukan keyboard yang aman secara lokal pada koneksi lambat. Prompt kata sandi dan input kontrol tidak pernah ditampilkan.",
+        "localEchoLabel": "Gema Lokal",
+        "localEchoOff": "Mati",
+        "localEchoOn": "Selalu aktif",
+        "macOptionIsMetaLabel": "Tombol Option Mengirim Meta",
+        "macOptionIsMetaShortDesc": "Nonaktifkan untuk mengetik karakter khusus (seperti @ atau |) dengan tombol Option/Alt di macOS alih-alih mengirim Meta",
+        "moshCommand": "Perintah MOSH",
+        "moshCommandLabel": "Perintah MOSH",
+        "noSavedThemes": "Belum ada tema yang disimpan",
+        "none": "Tidak ada",
+        "passwordPromptAutoFillDesc": "Tawarkan untuk mengisi kata sandi yang disimpan saat terminal memintanya. Matikan untuk tidak pernah mengisi otomatis kata sandi apa pun pada host ini.",
+        "passwordPromptAutoFillLabel": "Tawarkan Pengisian Otomatis Kata Sandi",
+        "autoReconnectLabel": "Sambungkan Ulang Otomatis",
+        "autoReconnectDesc": "Sambungkan ulang secara otomatis ketika koneksi SSH terputus, seperti setelah gangguan jaringan atau mode tidur. Menjaga riwayat gulir.",
+        "rightClickSelectsWord": "Klik Kanan Memilih Kata",
+        "rightClickSelectsWordLabel": "Klik Kanan Memilih Kata",
+        "rightClickSelectsWordShortDesc": "Pilih kata di bawah kursor saat klik kanan",
+        "wheelZoomLabel": "Zoom dengan Ctrl/Cmd + Gulir",
+        "wheelZoomShortDesc": "Ubah ukuran font dengan menggulir sambil menahan Ctrl atau Cmd",
+        "saveAsGlobalTheme": "Simpan sebagai Tema Global",
+        "saveGlobalThemeError": "Gagal menyimpan tema",
+        "saveGlobalThemeNamePrompt": "Masukkan nama untuk tema ini",
+        "saveGlobalThemeSuccess": "Tema disimpan",
+        "savedThemesLabel": "Tema Tersimpan",
+        "scrollbackBufferLabel": "Buffer Gulir",
+        "scrollbackMaxLines": "Jumlah maksimum baris yang disimpan dalam riwayat",
+        "sudoPasswordAutoFill": "Pengisian Otomatis Kata Sandi Sudo",
+        "sudoPasswordAutoFillDesc": "Simpan kata sandi sudo agar metrik host, prompt terminal, dan lainnya dapat menjalankan perintah berprivilege secara otomatis.",
+        "sudoPasswordAutoFillLabel": "Pengisian Otomatis Kata Sandi Sudo",
+        "suPasswordAutoFillLabel": "Isi Otomatis Kata Sandi Su",
+        "suPasswordAutoFillDesc": "Pada prompt su, tawarkan kata sandi yang disimpan di host lain dengan alamat yang sama dan pengguna yang beralih ke su",
+        "syntaxCategoryIpAddresses": "Alamat IP",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Tingkat Log",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Angka Berlabel",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Path File",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Timestamp",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Berikan warna pada output terminal (error, path, IP, timestamp)",
+        "syntaxHighlightingLabel": "Penyorotan Sintaks",
+        "terminalAppearance": "Tampilan Terminal",
+        "theme": "Tema",
+        "themePreview": "Pratinjau Tema",
+        "useSSHTitleDesc": "Perbarui judul tab dari judul jendela shell alih-alih nama host",
+        "useSSHTitleLabel": "Gunakan Judul Jendela SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "Berhasil"
+        },
+        "guac": {
+          "permissionLevel": "Tingkat Izin"
+        },
+        "deleteGlobalThemeConfirm": "Hapus tema {{name}}?",
+        "keepOpenOnExitLabel": "Biarkan tab tetap terbuka saat keluar",
+        "keepOpenOnExitDesc": "Saat shell keluar atau koneksi terputus, pertahankan tab dan keluarannya. Tekan Enter untuk terhubung kembali."
+      },
+      "nav": {
+        "history": "Riwayat",
+        "localTerminal": "Terminal Lokal",
+        "terminal": "Terminal",
+        "macros": "Makro"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Buka Terminal Lokal Baru",
+        "copy": "Salin pilihan",
+        "paste": "Tempel",
+        "clearConsole": "Bersihkan konsol",
+        "sendControlCode": "Kirim sinyal Ctrl+huruf",
+        "sendText": "Kirim teks",
+        "controlCodeLabel": "Huruf",
+        "textLabel": "Teks untuk dikirim",
+        "appendEnterLabel": "Tekan Enter setelah mengirim",
+        "clipboardPermissionNote": "Mungkin meminta izin papan klip saat pertama kali digunakan di beberapa browser.",
+        "textRequired": "Masukkan teks yang akan dikirim",
+        "controlCodeRequired": "Masukkan satu huruf untuk kode kontrol",
+        "builtIn": {
+          "copyCtrlC": "Salin pilihan (Ctrl+C, hanya saat teks dipilih)",
+          "copyCtrlShiftC": "Salin pilihan (Ctrl+Shift+C)",
+          "copyCmdC": "Salin pilihan (Cmd+C)",
+          "pasteCtrlShiftV": "Tempel dari papan klip (Ctrl+Shift+V)",
+          "ctrlW": "Kirim Ctrl+W ke shell (diblokir agar tidak menutup tab browser)",
+          "ctrlT": "Kirim Ctrl+T ke shell (diblokir agar tidak membuka tab browser)",
+          "ctrlN": "Kirim Ctrl+N ke shell (diblokir agar tidak membuka jendela browser)",
+          "ctrlQ": "Kirim Ctrl+Q ke shell (diblokir agar tidak keluar dari browser)"
+        },
+        "toggleBroadcast": "Hidupkan atau matikan siaran"
+      },
+      "macros": {
+        "title": "Makro",
+        "description": "Jalankan serangkaian perintah yang disimpan di terminal, dan bereaksi terhadap apa yang dikirimkan kembali oleh server.",
+        "target": "Target",
+        "noTerminal": "Tidak ada terminal yang terbuka",
+        "empty": "Belum ada makro",
+        "emptyHint": "Buat makro untuk mengotomatisasi alur terminal, seperti login, memulai ulang layanan, atau menjawab prompt.",
+        "create": "Makro baru",
+        "noMatches": "Tidak ada makro yang cocok.",
+        "stepCount_other": "{{count}} langkah",
+        "back": "Kembali ke makro",
+        "name": "Nama",
+        "namePlaceholder": "Mulai ulang server web",
+        "nameRequired": "Berikan nama pada makro sebelum menyimpan",
+        "descriptionLabel": "Deskripsi",
+        "descriptionPlaceholder": "Apa yang dilakukan makro ini (opsional)",
+        "save": "Simpan",
+        "saved": "Makro disimpan",
+        "saveFailed": "Gagal menyimpan makro",
+        "delete": "Hapus",
+        "deleteTitle": "Hapus makro ini?",
+        "deleteBody": "\"{{name}}\" akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
+        "deleted": "Makro dihapus",
+        "cancel": "Batal",
+        "run": "Jalankan",
+        "stop": "Berhenti",
+        "running": "Sedang berjalan...",
+        "completed": "Makro selesai",
+        "failed": "Makro gagal",
+        "timedOut": "Waktu habis saat menunggu {{pattern}}",
+        "needTerminal": "Buka dan sambungkan terminal terlebih dahulu",
+        "noSteps": "Makro ini belum memiliki langkah. Tambahkan satu di bawah.",
+        "addStep": "Tambahkan langkah",
+        "removeStep": "Hapus langkah",
+        "confirmRunTitle": "Jalankan makro ini?",
+        "confirmRunBody": "\"{{name}}\" akan mengirim perintah ke {{host}}.",
+        "confirmRunAction": "Jalankan makro",
+        "stepTypes": {
+          "send": {
+            "label": "Kirim perintah",
+            "help": "Mengetik teks ke terminal, sama seperti jika Anda mengetiknya sendiri."
+          },
+          "wait": {
+            "label": "Tunggu output",
+            "help": "Berhenti sejenak hingga server mencetak teks yang Anda sebutkan, seperti prompt kata sandi."
+          },
+          "delay": {
+            "label": "Jeda",
+            "help": "Menunggu waktu tertentu sebelum langkah berikutnya."
+          },
+          "if": {
+            "label": "Jika output berisi",
+            "help": "Memeriksa semua yang telah dicetak server sejauh ini, lalu menjalankan salah satu dari dua cabang."
+          },
+          "repeat": {
+            "label": "Ulangi",
+            "help": "Menjalankan langkah di dalamnya sejumlah kali yang ditetapkan."
+          }
+        },
+        "send": {
+          "text": "Perintah atau teks",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Tekan Enter setelah mengirim"
+        },
+        "wait": {
+          "pattern": "Tunggu hingga output berisi",
+          "patternPlaceholder": "password:",
+          "timeout": "Berhenti setelah",
+          "onTimeout": "Jika tidak pernah muncul",
+          "stop": "Hentikan makro",
+          "continue": "Lanjutkan saja"
+        },
+        "delay": {
+          "duration": "Tunggu selama"
+        },
+        "ifStep": {
+          "pattern": "Jika output berisi",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Lalu lakukan ini",
+          "else": "Atau lakukan ini"
+        },
+        "repeat": {
+          "count": "Jumlah kali",
+          "times": "kali"
+        },
+        "match": {
+          "useRegex": "Cocokkan dengan ekspresi reguler",
+          "invalidRegex": "Bukan ekspresi reguler yang valid, akan dicocokkan sebagai teks biasa"
+        },
+        "seconds": "detik",
+        "search": "Cari makro",
+        "settingsTitle": "Pengaturan makro"
+      },
+      "errors": {
+        "remoteServerRequired": "Server jarak jauh diperlukan. Hubungkan server jarak jauh di Pengaturan untuk menggunakan jenis koneksi ini."
+      },
+      "plugin": {
+        "name": "Terminal SSH",
+        "description": "Sesi terminal SSH dengan tab, layar terbagi, riwayat, makro, dan terminal lokal di aplikasi desktop."
+      },
+      "zmodem": {
+        "waiting": "Host sedang menunggu file (rz).",
+        "choose": "Pilih file",
+        "sending": "Mengunggah {{name}}",
+        "receiving": "Mengunduh {{name}}",
+        "cancel": "Batalkan transfer"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Mulai siaran input",
+          "stop": "Hentikan siaran",
+          "stopShort": "Hentikan",
+          "on": "Siaran aktif",
+          "paused": "Siaran dijeda",
+          "pausedForPassword": "Dijeda pada permintaan kata sandi",
+          "pause": "Jeda",
+          "resume": "Lanjutkan",
+          "members_other": "{{count}} terminal",
+          "allOpen": "Semua terbuka",
+          "thisSplit": "Pembagian ini",
+          "sameFolder": "Folder yang sama",
+          "offline": "Luring",
+          "offlineCount_other": "{{count}} luring",
+          "openMore": "Buka terminal lain untuk menyiarkan ke sana",
+          "compose": "Susun",
+          "composeHint": "Tulis perintah. Ctrl+Enter mengirimnya ke grup",
+          "send": "Kirim",
+          "pressEnter": "Tekan Enter",
+          "skipped_other": "Melewati {{count}} terminal yang luring atau meminta kata sandi"
+        },
+        "fill": {
+          "label": "Isi kata sandi",
+          "done_other": "Mengisi kata sandi di {{count}} terminal",
+          "noPassword_other": "Tidak ada kata sandi tersimpan untuk {{count}} terminal",
+          "notAsking_other": "{{count}} terminal tidak meminta kata sandi"
+        },
+        "find": {
+          "all": "Cari di semua terminal",
+          "badRegex": "Regex ini tidak valid",
+          "capped": "Menampilkan {{count}} hasil pertama"
+        },
+        "watch": {
+          "title": "Pantau output",
+          "note": "Aturan berjalan saat Termix terbuka. Peringatan menyebutkan nama aturan dan host, bukan outputnya.",
+          "name": "Nama aturan",
+          "when": "Berikan peringatan saat",
+          "kindMatch": "Output cocok dengan",
+          "kindQuiet": "Output menjadi hening",
+          "kindActivity": "Output baru di latar belakang",
+          "pattern": "Teks yang dicari",
+          "seconds": "Detik keheningan",
+          "add": "Tambah aturan",
+          "delete": "Hapus aturan",
+          "describeMatch": "Cocok dengan {{pattern}}",
+          "describeQuiet_other": "Hening selama {{count}} detik",
+          "describeActivity": "Output baru di latar belakang",
+          "nameRequired": "Berikan nama pada aturan",
+          "patternRequired": "Masukkan teks yang dicari",
+          "badRegex": "Regex ini tidak valid",
+          "secondsRequired": "Masukkan 1 detik atau lebih",
+          "fired": "{{rule}} di {{host}}",
+          "saveFailed": "Gagal menyimpan aturan pantau",
+          "active_other": "{{count}} aturan pantau aktif"
+        },
+        "output": {
+          "save": "Simpan output",
+          "copy": "Salin output",
+          "saveSelection": "Simpan pilihan",
+          "empty": "Tidak ada yang bisa disimpan",
+          "copied": "Output disalin",
+          "copyFailed": "Gagal menyalin output"
+        },
+        "fix": {
+          "resetDisplay": "Atur ulang tampilan",
+          "clearScrollback": "Bersihkan riwayat gulir",
+          "resetShell": "Atur ulang shell",
+          "resetShellTitle": "Atur ulang shell?",
+          "resetShellDescription": "Ini akan menjalankan perintah stty sane dan reset di prompt. Teks apa pun di baris tersebut akan dijalankan bersamanya."
+        },
+        "keys": {
+          "title": "Kirim tombol",
+          "custom": "Ctrl + huruf",
+          "customTitle": "Kirim Ctrl + huruf",
+          "customDescription": "Ketik huruf yang ingin dikirim bersama Ctrl"
+        },
+        "menu": {
+          "copy": "Salin",
+          "paste": "Tempel",
+          "selectAll": "Pilih semua",
+          "find": "Cari",
+          "clear": "Bersihkan"
+        },
+        "openTerminalFirst": "Buka terminal SSH untuk menggunakan alatnya"
+      },
+      "operations": {
+        "check": {
+          "title": "Periksa login SSH"
+        },
+        "history": {
+          "title": "Perintah terbaru"
+        },
+        "open": {
+          "title": "Buka sesi terminal",
+          "description": "Membuka terminal nyata di host yang tetap terbuka antar pemanggilan, untuk program yang meminta pertanyaan atau terus berjalan. Mengembalikan sessionId. Pengguna dapat membuka sesi yang sama di tab untuk menonton atau mengambil alih. Untuk satu perintah, Jalankan perintah lebih sederhana."
+        },
+        "send": {
+          "title": "Ketik ke dalam sesi terminal",
+          "description": "Mengetik teks ke dalam sesi dari Buka sesi terminal dan mengembalikan apa yang dicetak host setelahnya. resourceKey adalah sessionId.",
+          "text": "Teks",
+          "enter": "Tekan Enter setelahnya",
+          "wait": "Tunggu output (detik)"
+        },
+        "screen": {
+          "title": "Baca sesi terminal",
+          "description": "Mengembalikan output terbaru dari sesi Buka sesi terminal, sebagai teks biasa. resourceKey adalah sessionId."
+        },
+        "close": {
+          "title": "Tutup sesi terminal",
+          "description": "Mengakhiri sesi dari Buka sesi terminal. resourceKey adalah sessionId."
+        },
+        "run": {
+          "title": "Jalankan perintah",
+          "description": "Menjalankan perintah shell di host melalui SSH dan mengembalikan output serta kode keluarannya. Tidak ada terminal, jadi program yang meminta pertanyaan tidak mendapat jawaban.",
+          "command": "Perintah",
+          "timeout": "Berhenti setelah (detik)"
+        },
+        "login": {
+          "title": "Login SSH"
+        },
+        "sessions": {
+          "title": "Sesi terminal terbuka"
+        },
+        "session": {
+          "title": "Sesi terminal",
+          "state": "Status",
+          "started": "Dimulai"
+        }
+      },
+      "card": {
+        "title": "Terminal terbuka",
+        "loading": "Memuat...",
+        "empty": "Tidak ada sesi terminal terbuka",
+        "agent": "AI",
+        "connected": "Terhubung",
+        "detached": "Terputus",
+        "tmux": "tmux {{name}}",
+        "refresh": "Segarkan"
+      }
     }
   }
 }

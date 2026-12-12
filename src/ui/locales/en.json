@@ -2050,6 +2050,944 @@
           "title": "Online"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Add",
+        "arrowDown": "Arrow Down",
+        "arrowLeft": "Arrow Left",
+        "arrowRight": "Arrow Right",
+        "arrowUp": "Arrow Up",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Done",
+        "editQuickKeys": "Edit quick keys",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Paste",
+        "quickKeyPlaceholder": "e.g. sudo ",
+        "quickKeysDesc": "Tap × to remove. Supports up to 8 characters.",
+        "quickKeysTitle": "Quick Keys",
+        "removeQuickKey": "Remove",
+        "resetDefaults": "Reset to defaults",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Connect to hosts behind a Cloudflare Tunnel using native WebSocket transport without opening raw port 22 to the public internet.",
+        "enableCloudflareTunnel": "Enable Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Route SSH traffic through Cloudflare Zero Trust (WSS) using the host's main address instead of direct TCP sockets.",
+        "cloudflareTunnelHostname": "Tunnel Hostname",
+        "cloudflareTunnelHostnameDesc": "Public domain routed to your SSH origin service in Cloudflare Tunnel (leave empty to use the host's main address).",
+        "cloudflareTunnelPort": "Tunnel Port",
+        "cloudflareTunnelPortDesc": "Edge HTTPS/WSS port on Cloudflare (default is 443).",
+        "cloudflareTunnelClientId": "Service Token Client ID",
+        "cloudflareTunnelClientIdDesc": "Optional CF-Access-Client-Id header. Required only if Cloudflare Access Zero Trust policy enforces Service Tokens.",
+        "cloudflareTunnelClientSecret": "Service Token Client Secret",
+        "cloudflareTunnelClientSecretDesc": "Optional CF-Access-Client-Secret header for Cloudflare Access authentication.",
+        "clipboardHttpWarning": "Couldn't read the clipboard. Some browsers restrict clipboard access outside HTTPS - try Ctrl+V instead, or serve Termix over HTTPS.",
+        "connecting": "Connecting...",
+        "connectionLost": "Connection lost",
+        "requestAccess": "Request access",
+        "verifyAccess": "Verify",
+        "recording": "Recording",
+        "editHost": "Edit host",
+        "connectionRejected": "Connection rejected by server. Please check your authentication and network configuration.",
+        "connectionTimeout": "Connection timeout",
+        "hostKeyRejected": "SSH host key verification rejected. Connection cancelled.",
+        "linkDialogCopy": "Copy",
+        "linkDialogOpen": "Open",
+        "linkDialogTitle": "Open Link",
+        "maxReconnectAttemptsReached": "Maximum reconnection attempts reached",
+        "noHostSelected": "No host selected",
+        "passwordPromptFillTitle": "Fill the saved password into this prompt?",
+        "suPasswordFillTitle": "Fill the saved password for {{user}}?",
+        "reconnect": "Reconnect",
+        "reconnected": "Reconnected successfully",
+        "reconnecting": "Reconnecting... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Connection lost, reconnecting...",
+        "searchCaseSensitive": "Match Case",
+        "searchClose": "Close (Escape)",
+        "searchNext": "Next Match (Enter)",
+        "searchNoResults": "No results",
+        "searchPlaceholder": "Find",
+        "searchPrevious": "Previous Match (Shift+Enter)",
+        "searchRegex": "Use Regular Expression",
+        "searchResultCount": "{{index}} of {{count}}",
+        "searchWholeWord": "Match Whole Word",
+        "sessionTakenOver": "This session was opened in another window or tab.",
+        "tmuxAttached": "Attached clients",
+        "tmuxAttachedCount_one": "{{count}} attached",
+        "tmuxAttachedCount_other": "{{count}} attached",
+        "tmuxCopyHint": "Adjust selection and press Enter to copy to clipboard",
+        "tmuxCreateNew": "Start new session",
+        "tmuxDetached": "Detached from tmux session",
+        "tmuxLastActivity": "Last activity",
+        "tmuxSessionAttached": "tmux session attached: {{name}}",
+        "tmuxSessionCreated": "tmux session created: {{name}}",
+        "tmuxSessionPickerDesc": "Existing tmux sessions found on this host. Select one to reattach or create a new session.",
+        "tmuxSessionPickerTitle": "tmux Sessions",
+        "tmuxTimeDays": "{{count}}d ago",
+        "tmuxTimeHours": "{{count}}h ago",
+        "tmuxTimeJustNow": "just now",
+        "tmuxTimeMinutes": "{{count}}m ago",
+        "tmuxUnavailable": "tmux is not installed on the remote host, falling back to standard shell",
+        "tmuxWindowCount_one": "{{count}} window",
+        "tmuxWindowCount_other": "{{count}} windows",
+        "tmuxWindows": "Windows",
+        "unknownError": "Unknown error occurred",
+        "websocketAbnormalClose": "Connection closed unexpectedly. This may be due to a reverse proxy or SSL configuration issue. Please check server logs.",
+        "websocketError": "WebSocket connection error",
+        "clipboardReadFailed": "Failed to read from clipboard. Make sure clipboard permissions are granted.",
+        "clipboardWriteFailed": "Failed to copy to clipboard. Make sure the page is served over HTTPS or localhost.",
+        "connected": "Connected",
+        "totpCodeLabel": "Verification Code",
+        "duplicateTab": "Duplicate tab",
+        "imageChooseFile": "Choose an image file",
+        "imageUploaded": "Image uploaded: {{path}}",
+        "imageClipboardUnavailable": "This browser cannot read images from the clipboard",
+        "imageClipboardEmpty": "No image found in the clipboard",
+        "fileDropHint": "Drop a file to upload it",
+        "fileDropFolder": "Folders can't be uploaded. Drop the files in them instead",
+        "fileTooLarge": "{{name}} is larger than 50 MB. Upload larger files with rz or a file manager",
+        "localShell": "Local terminal shell",
+        "localBackendUnreachable": "The local backend is not reachable",
+        "processExited": "Process exited ({{code}})",
+        "sharedAuthLoadFailed": "Could not load the shared SSH login",
+        "sessionExpiredLogin": "Your Termix session ended. Sign in again.",
+        "imageUploadFailed": "Image upload failed",
+        "imageUploadedNotPasted": "Image uploaded, but the terminal was not open to paste it: {{path}}",
+        "fileUploaded": "File uploaded: {{path}}",
+        "fileUploadFailed": "File upload failed",
+        "fileUploadedNotPasted": "File uploaded, but the terminal was not open to paste it: {{path}}",
+        "clipboardImageReadFailed": "Could not read the clipboard",
+        "autocompleteHintComplete": "Tab or Enter to complete",
+        "autocompleteHintNavigate": "↑↓ to navigate",
+        "autocompleteHintClose": "Esc to close",
+        "cloudflareTunnelClientSecretPlaceholder": "Optional service token secret",
+        "cloudflareTunnelClientSecretPlaceholderNew": "New service token secret",
+        "secretSaved": "Saved",
+        "secretReplace": "Replace",
+        "secretClear": "Clear",
+        "secretCancel": "Cancel",
+        "hideSecret": "Hide secret",
+        "showSecret": "Show secret",
+        "sessionEndedKeepOpen": "Session ended. Press Enter to reconnect.",
+        "askUsername": {
+          "title": "Log in as",
+          "description": "{{host}} asks for a username each time. Type the one to log in as.",
+          "connect": "Connect",
+          "cancelled": "No username was given"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Detach tmux",
+        "detachTmuxDescription": "Detach from the tmux session",
+        "image": "Image",
+        "label": "Terminal toolbar",
+        "more": "More",
+        "paste": "Paste image",
+        "settingsTitle": "Toolbar",
+        "upload": "Upload image",
+        "uploadingImage": "Uploading...",
+        "tools": "Tools"
+      },
+      "history": {
+        "noTerminalSelected": "No terminal selected",
+        "noTerminalSelectedHint": "Open an SSH terminal tab to view its command history",
+        "searchPlaceholder": "Search history...",
+        "clearAll": "Clear All",
+        "noHistoryEntries": "No history entries",
+        "trackingDisabled": "History tracking is disabled",
+        "trackingDisabledHint": "Turn on Command History in this host's SSH Terminal tab.",
+        "commandCount_one": "{{count}} command",
+        "commandCount_other": "{{count}} commands",
+        "deleteConfirm": "Remove this command from history?",
+        "clearAllConfirm": "Clear the whole command history for this host?",
+        "clearFailed": "Could not clear the history",
+        "deleteFailed": "Could not remove the command",
+        "settingsTitle": "History settings"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panels"
+      },
+      "touchInput": {
+        "enabled": "Enable Touch Input",
+        "enabledDesc": "Allow one-finger touch scrolling in terminals",
+        "momentumEnabled": "Enable Momentum",
+        "momentumEnabledDesc": "Continue scrolling briefly after a swipe",
+        "advanced": "Advanced",
+        "resetDefaults": "Reset to defaults",
+        "dragThreshold": "Drag threshold",
+        "maxWheelDelta": "Maximum wheel delta",
+        "momentumSampleWindow": "Momentum sample window",
+        "releaseGracePeriod": "Release grace period",
+        "minimumVelocity": "Minimum velocity",
+        "maximumVelocity": "Maximum velocity",
+        "maximumDuration": "Maximum duration",
+        "maximumTravel": "Maximum travel",
+        "decayTime": "Decay time",
+        "pixelsPerTick": "Pixels per tick",
+        "maximumFrameInterval": "Maximum frame interval",
+        "maximumTicksPerFrame": "Maximum ticks per frame"
+      },
+      "imageStorage": {
+        "instanceId": "Terminal session instance ID",
+        "instanceIdDesc": "Instance ID of one of your connected terminal tabs, used to test visibility.",
+        "selectedModeUnavailable": "Unavailable",
+        "test": "Test",
+        "testing": "Testing...",
+        "testFailed": "Failed to test image storage",
+        "testConnected": "Terminal session is connected.",
+        "testNotConnected": "No connected terminal session with this instance ID.",
+        "testSelectedMode": "An upload would use: {{mode}}",
+        "testLocalVisible": "The local directory is visible from the connected host.",
+        "testLocalNotVisible": "The local directory is NOT visible from the connected host."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Touch Input",
+            "images": "Image Storage",
+            "sessions": "Sessions",
+            "x11": "X11 forwarding"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Terminal Session Persistence",
+            "description": "How long a disconnected terminal is kept alive on the server before it is closed. Min 1, max 1440 minutes. For sessions that must outlive this, enable Auto-Tmux on the host."
+          },
+          "commandHistoryEnabled": {
+            "label": "Command History",
+            "description": "Allow command history recording. When disabled, history is not saved regardless of per-host settings."
+          },
+          "imageStorageMode": {
+            "label": "Storage Mode",
+            "description": "Where pasted and uploaded terminal images are written. Auto picks by connection, Local and Remote (SFTP) are fixed.",
+            "auto": "Auto",
+            "local": "Local",
+            "remoteSftp": "Remote (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Local directory",
+            "description": "Absolute path on the Termix backend where local mode writes images. Never shown after saving. Empty uses TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Host path",
+            "description": "The host-side view of the local directory that terminal agents receive."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "How long an uploaded image is kept, in milliseconds. Empty uses TERMIX_IMAGE_TTL_MS or one hour."
+          },
+          "imageMaxCount": {
+            "label": "Max image count",
+            "description": "Most images kept at once. Empty uses TERMIX_MAX_IMAGE_COUNT or 100."
+          },
+          "imageMaxBytes": {
+            "label": "Max storage bytes",
+            "description": "Most bytes of images kept at once. Empty uses TERMIX_MAX_IMAGE_STORAGE_BYTES or 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Keep sessions after disconnect",
+            "description": "Keep a disconnected terminal alive on the server for the time above, so reopening its tab picks up where it left off."
+          },
+          "x11Display": {
+            "label": "X server for X11 forwarding",
+            "description": "Where windows from hosts with X11 forwarding show up, like localhost:0. It must be reachable from the Termix server, so this is mostly for the desktop app with VcXsrv, XQuartz or Xwayland on this computer. Leave empty to turn X11 forwarding off.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Show toolbar",
+            "description": "A bar along the edge of the terminal with this host's tools and live stats."
+          },
+          "enableTerminalPanels": {
+            "label": "Show panel bar",
+            "description": "A bar beside the terminal that opens the files, containers and metrics panels."
+          },
+          "terminalPanelSide": {
+            "label": "Side",
+            "description": "Where a panel opens first. You can still move it from the panel.",
+            "right": "Right",
+            "left": "Left",
+            "bottom": "Bottom"
+          },
+          "terminalPanelButtons": {
+            "label": "Panels",
+            "description": "Turn panels on or off and change their order.",
+            "reset": "Reset",
+            "moveUp": "Move up",
+            "moveDown": "Move down"
+          },
+          "terminalToolbarPosition": {
+            "label": "Position",
+            "description": "Which edge of the terminal the toolbar sits on.",
+            "bottom": "Bottom",
+            "top": "Top"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Live stats",
+            "description": "Show live host stats on the right side of the toolbar."
+          },
+          "enableCommandHistory": {
+            "label": "Command History",
+            "description": "Record commands run in this terminal for history and autocomplete"
+          },
+          "connectFrom": {
+            "label": "Connect from (mobile app)",
+            "description": "Where the mobile app opens SSH for this host: the phone, this server, or the phone when it can reach the host.",
+            "auto": "Automatic",
+            "device": "The phone",
+            "server": "This server"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "Route SSH traffic over Cloudflare Zero Trust via WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tunnel Hostname",
+            "description": "Cloudflare Tunnel public hostname"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Tunnel Port",
+            "description": "Cloudflare edge HTTPS/WSS port"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access Service Token Client ID"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access Service Token Client Secret"
+          },
+          "enableTerminal": {
+            "label": "Enable Terminal",
+            "description": "Offer an SSH terminal for this host."
+          },
+          "theme": {
+            "label": "Theme"
+          },
+          "cursorBlink": {
+            "label": "Blinking cursor"
+          },
+          "cursorStyle": {
+            "label": "Cursor style"
+          },
+          "fontSize": {
+            "label": "Font size"
+          },
+          "fontFamily": {
+            "label": "Font"
+          },
+          "scrollback": {
+            "label": "Scrollback"
+          },
+          "letterSpacing": {
+            "label": "Letter spacing"
+          },
+          "padding": {
+            "label": "Padding"
+          },
+          "lineHeight": {
+            "label": "Line height"
+          },
+          "bellStyle": {
+            "label": "Bell"
+          },
+          "minimumContrastRatio": {
+            "label": "Minimum contrast ratio"
+          },
+          "backgroundImage": {
+            "label": "Background image"
+          },
+          "backgroundImageOpacity": {
+            "label": "Background image opacity"
+          },
+          "customThemeColors": {
+            "label": "Custom theme colors"
+          },
+          "rightClickSelectsWord": {
+            "label": "Right click selects word"
+          },
+          "wheelZoom": {
+            "label": "Zoom with Ctrl or Cmd and scroll"
+          },
+          "macOptionIsMeta": {
+            "label": "Option is Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Fast scroll key"
+          },
+          "fastScrollSensitivity": {
+            "label": "Fast scroll speed"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Auto mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh command"
+          },
+          "autoTmux": {
+            "label": "Auto tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Ask when one tmux session exists"
+          },
+          "useSSHTitle": {
+            "label": "Use the SSH title"
+          },
+          "syntaxHighlighting": {
+            "label": "Syntax highlighting"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Syntax highlighting categories"
+          },
+          "linkClickBehavior": {
+            "label": "Link click"
+          },
+          "localEcho": {
+            "label": "Local echo"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Offer to fill password prompts"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Fill sudo prompts"
+          },
+          "suPasswordAutoFill": {
+            "label": "Fill su prompts"
+          },
+          "autoReconnect": {
+            "label": "Reconnect automatically"
+          },
+          "terminalToolbarLabels": {
+            "label": "Button labels",
+            "description": "Narrow terminals drop to icons on their own.",
+            "labeled": "Icons and labels",
+            "icons": "Icons only"
+          },
+          "terminalToolbarButtons": {
+            "label": "Buttons",
+            "description": "Turn buttons on or off and change their order.",
+            "reset": "Reset",
+            "moveUp": "Move up",
+            "moveDown": "Move down",
+            "tmuxHint": "Only shows while tmux is attached"
+          },
+          "keepOpenOnExit": {
+            "label": "Keep tab open on exit"
+          },
+          "forwardX11": {
+            "label": "X11 forwarding",
+            "description": "Show windows of graphical programs you start in the terminal, like xclock or a settings tool. Needs an X server set in Settings, SSH Terminal, and X11Forwarding yes on the host."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Command Autocomplete",
+            "description": "Press Tab while typing a command name to pick from commands you ran before. File names and arguments still complete in the shell"
+          },
+          "customThemes": {
+            "label": "Saved themes"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Always show macro buttons",
+            "description": "Keep the run and delete buttons under each macro visible. Turn off to show them only on hover."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Always show history buttons",
+            "description": "Keep the copy and delete buttons under each command visible. Turn off to show them only on hover."
+          },
+          "displayTitle": "Display",
+          "zmodem": {
+            "label": "rz and sz file transfers",
+            "description": "Upload and download files with rz and sz (lrzsz) right in the terminal."
+          },
+          "rightClickAction": {
+            "label": "Right click in the terminal",
+            "description": "Hold Shift to get the terminal menu instead, or copy and paste if the menu is your choice here",
+            "copyPaste": "Copy or paste",
+            "menu": "Terminal menu",
+            "native": "Browser menu"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V pastes",
+            "description": "Turn off to send Ctrl+V to the shell. Ctrl+Shift+V still pastes"
+          },
+          "copyOnSelect": {
+            "label": "Copy selected text automatically",
+            "description": "Copies text as soon as you select it in the terminal"
+          },
+          "gpuRendering": {
+            "label": "GPU rendering",
+            "description": "Draw the terminal with WebGL, which keeps up with heavy output. Turn off if text looks wrong."
+          },
+          "inlineImages": {
+            "label": "Inline images",
+            "description": "Show pictures that programs print with sixel or the iTerm image format, like chafa or yazi previews."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Local Terminal"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Use live terminal sessions",
+          "description": "Lets other features, such as session sharing and recording, reach your live terminal sessions."
+        },
+        "history": {
+          "title": "Read command history",
+          "description": "Lets other features, such as the AI assistant, read your command history."
+        },
+        "monitor": {
+          "title": "Watch everyone's sessions",
+          "description": "Lets other features, such as Session Recording, list, watch and end the live terminal sessions of every user."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminal",
+        "addHost": "Add Host",
+        "applyGlobalThemeTooltip": "Apply this theme",
+        "backgroundImageDesc": "Optional URL for a terminal background image",
+        "backgroundImageLabel": "Background Image URL",
+        "backgroundImageOpacityLabel": "Background Image Opacity",
+        "backspaceMode": "Backspace Mode",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Backspace Mode",
+        "backspaceModeNormal": "Normal (DEL)",
+        "behaviorAndAdvanced": "Behavior & Advanced",
+        "bellStyle": "Bell Style",
+        "bellStyleBoth": "Both",
+        "bellStyleLabel": "Bell Style",
+        "bellStyleNone": "None",
+        "bellStyleSound": "Sound",
+        "bellStyleVisual": "Visual",
+        "colorTheme": "Color Theme",
+        "cursorBlink": "Cursor Blink",
+        "cursorBlinking": "Cursor Blinking",
+        "cursorBlinkingDesc": "Enable blinking animation for the terminal cursor",
+        "cursorStyle": "Cursor Style",
+        "cursorStyleBar": "Bar",
+        "cursorStyleBlock": "Block",
+        "cursorStyleLabel": "Cursor Style",
+        "cursorStyleUnderline": "Underline",
+        "customThemeAnsiColors": "ANSI Colors",
+        "customThemeBackground": "Background",
+        "customThemeBlack": "Black",
+        "customThemeBlue": "Blue",
+        "customThemeBrightBlack": "Bright Black",
+        "customThemeBrightBlue": "Bright Blue",
+        "customThemeBrightCyan": "Bright Cyan",
+        "customThemeBrightGreen": "Bright Green",
+        "customThemeBrightMagenta": "Bright Magenta",
+        "customThemeBrightRed": "Bright Red",
+        "customThemeBrightWhite": "Bright White",
+        "customThemeBrightYellow": "Bright Yellow",
+        "customThemeColors": "Custom Colors",
+        "customThemeCursor": "Cursor",
+        "customThemeCursorAccent": "Cursor Accent",
+        "customThemeCyan": "Cyan",
+        "customThemeForeground": "Foreground",
+        "customThemeGreen": "Green",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Red",
+        "customThemeResetTooltip": "Reset to defaults",
+        "customThemeSelection": "Selection",
+        "customThemeWhite": "White",
+        "customThemeYellow": "Yellow",
+        "deleteGlobalThemeTooltip": "Delete this theme",
+        "docsLink": "View docs",
+        "enableAutoMosh": "Enable Auto-Mosh",
+        "enableAutoMoshDesc": "Prefer Mosh over SSH if available",
+        "enableAutoTmux": "Enable Auto-Tmux",
+        "autoTmuxAskWhenOne": "Ask when one session exists",
+        "autoTmuxAskWhenOneDesc": "Show the session picker even with one tmux session, so a new tab can start its own session instead of joining it",
+        "enableAutoTmuxDesc": "Keep your shell and anything running in it alive across disconnects and browser restarts by running inside tmux (tmux must be installed on the host)",
+        "fastScrollModifier": "Fast Scroll Modifier",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Fast Scroll Modifier",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Fast Scroll Sensitivity",
+        "fastScrollSensitivityLabel": "Fast Scroll Sensitivity",
+        "fontFamily": "Font Family",
+        "fontFamilyCustomHint": "Pick a bundled font, or choose Custom and type the exact name of a font already installed on your system (e.g. MesloLGS NF, Noto Sans Mono). Termix cannot install fonts for you, install it on your OS first.",
+        "fontFamilyCustomOption": "Custom...",
+        "fontFamilyCustomPlaceholder": "Exact font name, e.g. MesloLGS NF",
+        "fontFamilyLabel": "Font Family",
+        "fontSize": "Font Size",
+        "fontSizeLabel": "Font Size",
+        "hostNotFound": "Host not found",
+        "letterSpacing": "Letter Spacing",
+        "letterSpacingPx": "Letter Spacing (px)",
+        "paddingPx": "Padding (px)",
+        "lineHeight": "Line Height",
+        "lineHeightLabel": "Line Height",
+        "linkClickBehaviorConfirm": "Show popup to open or copy",
+        "linkClickBehaviorDesc": "Controls what happens when you click a link in the terminal. Ctrl+click (Cmd+click on Mac) always opens it right away. Use 'Default' to follow the app-level setting.",
+        "linkClickBehaviorDirect": "Open directly",
+        "linkClickBehaviorModifier": "Open with Ctrl+click (Cmd+click on Mac)",
+        "linkClickBehaviorLabel": "Link Click Behavior",
+        "loadingHost": "Loading host...",
+        "localEchoAuto": "Automatic",
+        "localEchoDesc": "Predict safe printable keystrokes locally on slow connections. Password prompts and control input are never echoed.",
+        "localEchoLabel": "Local Echo",
+        "localEchoOff": "Off",
+        "localEchoOn": "Always on",
+        "macOptionIsMetaLabel": "Option Key Sends Meta",
+        "macOptionIsMetaShortDesc": "Disable to type special characters (like @ or |) with the Option/Alt key on macOS instead of sending Meta",
+        "moshCommand": "MOSH Command",
+        "moshCommandLabel": "Mosh Command",
+        "noSavedThemes": "No saved themes yet",
+        "none": "None",
+        "passwordPromptAutoFillDesc": "Offer to fill in the saved password when the terminal asks for one. Turn off to never auto-fill any password on this host.",
+        "passwordPromptAutoFillLabel": "Offer Password Auto-fill",
+        "autoReconnectLabel": "Auto Reconnect",
+        "autoReconnectDesc": "Reconnect on its own when the SSH connection drops, like after a network blip or sleep. Keeps the scrollback.",
+        "rightClickSelectsWord": "Right Click Selects Word",
+        "rightClickSelectsWordLabel": "Right-click Selects Word",
+        "rightClickSelectsWordShortDesc": "Select the word under cursor on right-click",
+        "wheelZoomLabel": "Zoom With Ctrl/Cmd + Scroll",
+        "wheelZoomShortDesc": "Change the font size by scrolling while holding Ctrl or Cmd",
+        "saveAsGlobalTheme": "Save as Global Theme",
+        "saveGlobalThemeError": "Failed to save theme",
+        "saveGlobalThemeNamePrompt": "Enter a name for this theme",
+        "saveGlobalThemeSuccess": "Theme saved",
+        "savedThemesLabel": "Saved Themes",
+        "scrollbackBufferLabel": "Scrollback Buffer",
+        "scrollbackMaxLines": "Maximum number of lines kept in history",
+        "sudoPasswordAutoFill": "Sudo Password Auto-Fill",
+        "sudoPasswordAutoFillDesc": "Store a sudo password so host metrics, terminal prompts, and others can run privileged commands automatically.",
+        "sudoPasswordAutoFillLabel": "Sudo Password Auto-fill",
+        "suPasswordAutoFillLabel": "Su Password Auto-fill",
+        "suPasswordAutoFillDesc": "At a su prompt, offer the password saved on another host with the same address and the user su switches to",
+        "syntaxCategoryIpAddresses": "IP Addresses",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Log Levels",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Labeled Numbers",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "File Paths",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Timestamps",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URLs",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Colorize terminal output (errors, paths, IPs, timestamps)",
+        "syntaxHighlightingLabel": "Syntax Highlighting",
+        "terminalAppearance": "Terminal Appearance",
+        "theme": "Theme",
+        "themePreview": "Theme Preview",
+        "useSSHTitleDesc": "Update the tab title from the shell's window title instead of the host name",
+        "useSSHTitleLabel": "Use SSH Window Title",
+        "proxmoxLastSyncStatus": {
+          "success": "Success"
+        },
+        "guac": {
+          "permissionLevel": "Permission Level"
+        },
+        "deleteGlobalThemeConfirm": "Delete the theme {{name}}?",
+        "keepOpenOnExitLabel": "Keep tab open on exit",
+        "keepOpenOnExitDesc": "When the shell exits or the connection closes, keep the tab and its output. Press Enter to reconnect."
+      },
+      "nav": {
+        "history": "History",
+        "localTerminal": "Local Terminal",
+        "terminal": "Terminal",
+        "macros": "Macros"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Open new Local Terminal",
+        "copy": "Copy selection",
+        "paste": "Paste",
+        "clearConsole": "Clear console",
+        "sendControlCode": "Send Ctrl+letter signal",
+        "sendText": "Send text",
+        "controlCodeLabel": "Letter",
+        "textLabel": "Text to send",
+        "appendEnterLabel": "Press Enter after sending",
+        "clipboardPermissionNote": "May prompt for clipboard permission on first use in some browsers.",
+        "textRequired": "Enter the text to send",
+        "controlCodeRequired": "Enter a single letter for the control code",
+        "builtIn": {
+          "copyCtrlC": "Copy selection (Ctrl+C, only when text is selected)",
+          "copyCtrlShiftC": "Copy selection (Ctrl+Shift+C)",
+          "copyCmdC": "Copy selection (Cmd+C)",
+          "pasteCtrlShiftV": "Paste from clipboard (Ctrl+Shift+V)",
+          "ctrlW": "Send Ctrl+W to shell (blocked from closing browser tab)",
+          "ctrlT": "Send Ctrl+T to shell (blocked from opening browser tab)",
+          "ctrlN": "Send Ctrl+N to shell (blocked from opening browser window)",
+          "ctrlQ": "Send Ctrl+Q to shell (blocked from quitting browser)"
+        },
+        "toggleBroadcast": "Turn broadcast on or off"
+      },
+      "macros": {
+        "title": "Macros",
+        "description": "Run a saved series of commands in a terminal, and react to what the server sends back.",
+        "target": "Target",
+        "noTerminal": "No terminal open",
+        "empty": "No macros yet",
+        "emptyHint": "Create a macro to automate a terminal flow, like logging in, restarting a service, or answering prompts.",
+        "create": "New macro",
+        "noMatches": "No macros match.",
+        "stepCount_one": "{{count}} step",
+        "stepCount_other": "{{count}} steps",
+        "back": "Back to macros",
+        "name": "Name",
+        "namePlaceholder": "Restart web server",
+        "nameRequired": "Give the macro a name before saving",
+        "descriptionLabel": "Description",
+        "descriptionPlaceholder": "What this macro does (optional)",
+        "save": "Save",
+        "saved": "Macro saved",
+        "saveFailed": "Could not save the macro",
+        "delete": "Delete",
+        "deleteTitle": "Delete this macro?",
+        "deleteBody": "\"{{name}}\" will be permanently deleted. This cannot be undone.",
+        "deleted": "Macro deleted",
+        "cancel": "Cancel",
+        "run": "Run",
+        "stop": "Stop",
+        "running": "Running...",
+        "completed": "Macro finished",
+        "failed": "Macro failed",
+        "timedOut": "Timed out waiting for {{pattern}}",
+        "needTerminal": "Open and connect a terminal first",
+        "noSteps": "This macro has no steps yet. Add one below.",
+        "addStep": "Add step",
+        "removeStep": "Remove step",
+        "confirmRunTitle": "Run this macro?",
+        "confirmRunBody": "\"{{name}}\" will send commands to {{host}}.",
+        "confirmRunAction": "Run macro",
+        "stepTypes": {
+          "send": {
+            "label": "Send command",
+            "help": "Types text into the terminal, the same as if you typed it."
+          },
+          "wait": {
+            "label": "Wait for output",
+            "help": "Pauses until the server prints the text you name, like a password prompt."
+          },
+          "delay": {
+            "label": "Pause",
+            "help": "Waits a fixed amount of time before the next step."
+          },
+          "if": {
+            "label": "If output contains",
+            "help": "Checks everything the server has printed so far, then runs one of two branches."
+          },
+          "repeat": {
+            "label": "Repeat",
+            "help": "Runs the steps inside it a set number of times."
+          }
+        },
+        "send": {
+          "text": "Command or text",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Press Enter after sending"
+        },
+        "wait": {
+          "pattern": "Wait until the output contains",
+          "patternPlaceholder": "password:",
+          "timeout": "Give up after",
+          "onTimeout": "If it never appears",
+          "stop": "Stop the macro",
+          "continue": "Keep going anyway"
+        },
+        "delay": {
+          "duration": "Wait for"
+        },
+        "ifStep": {
+          "pattern": "If the output contains",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Then do this",
+          "else": "Otherwise do this"
+        },
+        "repeat": {
+          "count": "Number of times",
+          "times": "times"
+        },
+        "match": {
+          "useRegex": "Match with a regular expression",
+          "invalidRegex": "Not a valid regular expression, it will be matched as plain text"
+        },
+        "seconds": "seconds",
+        "search": "Search macros",
+        "settingsTitle": "Macro settings"
+      },
+      "errors": {
+        "remoteServerRequired": "Remote server required. Connect a remote server in Settings to use this connection type."
+      },
+      "plugin": {
+        "name": "SSH Terminal",
+        "description": "SSH terminal sessions with tabs, split screen, history, macros and a local terminal in the desktop app."
+      },
+      "zmodem": {
+        "waiting": "The host is waiting for files (rz).",
+        "choose": "Choose files",
+        "sending": "Uploading {{name}}",
+        "receiving": "Downloading {{name}}",
+        "cancel": "Cancel transfer"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Broadcast input",
+          "stop": "Stop broadcast",
+          "stopShort": "Stop",
+          "on": "Broadcast on",
+          "paused": "Broadcast paused",
+          "pausedForPassword": "Paused at password prompt",
+          "pause": "Pause",
+          "resume": "Resume",
+          "members_one": "{{count}} terminal",
+          "members_other": "{{count}} terminals",
+          "allOpen": "All open",
+          "thisSplit": "This split",
+          "sameFolder": "Same folder",
+          "offline": "Offline",
+          "offlineCount_one": "{{count}} offline",
+          "offlineCount_other": "{{count}} offline",
+          "openMore": "Open another terminal to broadcast to it",
+          "compose": "Compose",
+          "composeHint": "Write a command. Ctrl+Enter sends it to the group",
+          "send": "Send",
+          "pressEnter": "Press Enter",
+          "skipped_one": "Skipped {{count}} terminal that is offline or asking for a password",
+          "skipped_other": "Skipped {{count}} terminals that are offline or asking for a password"
+        },
+        "fill": {
+          "label": "Fill password",
+          "done_one": "Filled the password in {{count}} terminal",
+          "done_other": "Filled the password in {{count}} terminals",
+          "noPassword_one": "No saved password for {{count}} terminal",
+          "noPassword_other": "No saved password for {{count}} terminals",
+          "notAsking_one": "{{count}} terminal is not asking for a password",
+          "notAsking_other": "{{count}} terminals are not asking for a password"
+        },
+        "find": {
+          "all": "Find in all terminals",
+          "badRegex": "This regex is not valid",
+          "capped": "Showing the first {{count}} results"
+        },
+        "watch": {
+          "title": "Watch output",
+          "note": "Rules run while Termix is open. Alerts name the rule and host, never the output.",
+          "name": "Rule name",
+          "when": "Alert when",
+          "kindMatch": "Output matches",
+          "kindQuiet": "Output goes quiet",
+          "kindActivity": "New output in the background",
+          "pattern": "Text to look for",
+          "seconds": "Seconds of quiet",
+          "add": "Add rule",
+          "delete": "Delete rule",
+          "describeMatch": "Matches {{pattern}}",
+          "describeQuiet_one": "Quiet for {{count}} second",
+          "describeQuiet_other": "Quiet for {{count}} seconds",
+          "describeActivity": "New output in the background",
+          "nameRequired": "Give the rule a name",
+          "patternRequired": "Enter the text to look for",
+          "badRegex": "This regex is not valid",
+          "secondsRequired": "Enter 1 second or more",
+          "fired": "{{rule}} on {{host}}",
+          "saveFailed": "Could not save the watch rules",
+          "active_one": "{{count}} watch rule on",
+          "active_other": "{{count}} watch rules on"
+        },
+        "output": {
+          "save": "Save output",
+          "copy": "Copy output",
+          "saveSelection": "Save selection",
+          "empty": "There is nothing to save",
+          "copied": "Output copied",
+          "copyFailed": "Could not copy the output"
+        },
+        "fix": {
+          "resetDisplay": "Reset display",
+          "clearScrollback": "Clear scrollback",
+          "resetShell": "Reset shell",
+          "resetShellTitle": "Reset the shell?",
+          "resetShellDescription": "This types stty sane and reset at the prompt. Any text on the line runs with it."
+        },
+        "keys": {
+          "title": "Send key",
+          "custom": "Ctrl + letter",
+          "customTitle": "Send Ctrl + letter",
+          "customDescription": "Type the letter to send with Ctrl"
+        },
+        "menu": {
+          "copy": "Copy",
+          "paste": "Paste",
+          "selectAll": "Select all",
+          "find": "Find",
+          "clear": "Clear"
+        },
+        "openTerminalFirst": "Open an SSH terminal to use its tools"
+      },
+      "operations": {
+        "check": {
+          "title": "Check SSH login"
+        },
+        "history": {
+          "title": "Recent commands"
+        },
+        "open": {
+          "title": "Open a terminal session",
+          "description": "Opens a real terminal on the host that stays open between calls, for programs that ask questions or keep running. Returns a sessionId. The user can open the same session in a tab to watch or take over. For one command, Run a command is simpler."
+        },
+        "send": {
+          "title": "Type into a terminal session",
+          "description": "Types text into a session from Open a terminal session and returns what the host printed after it. resourceKey is the sessionId.",
+          "text": "Text",
+          "enter": "Press Enter after it",
+          "wait": "Wait for output (seconds)"
+        },
+        "screen": {
+          "title": "Read a terminal session",
+          "description": "Returns the latest output of a session from Open a terminal session, as plain text. resourceKey is the sessionId."
+        },
+        "close": {
+          "title": "Close a terminal session",
+          "description": "Ends a session from Open a terminal session. resourceKey is the sessionId."
+        },
+        "run": {
+          "title": "Run a command",
+          "description": "Runs a shell command on the host over SSH and returns its output and exit code. No terminal, so programs that ask questions get no answer.",
+          "command": "Command",
+          "timeout": "Stop after (seconds)"
+        },
+        "login": {
+          "title": "SSH login"
+        },
+        "sessions": {
+          "title": "Open terminal sessions"
+        },
+        "session": {
+          "title": "Terminal sessions",
+          "state": "State",
+          "started": "Started"
+        }
+      },
+      "card": {
+        "title": "Open terminals",
+        "loading": "Loading...",
+        "empty": "No open terminal sessions",
+        "agent": "AI",
+        "connected": "Connected",
+        "detached": "Detached",
+        "tmux": "tmux {{name}}",
+        "refresh": "Refresh"
+      }
     }
   }
 }

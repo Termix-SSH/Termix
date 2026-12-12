@@ -2156,6 +2156,968 @@
           "title": "Online"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Přidat",
+        "arrowDown": "Šipka dolů",
+        "arrowLeft": "Šipka doleva",
+        "arrowRight": "Šipka doprava",
+        "arrowUp": "Šipka nahoru",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Hotovo",
+        "editQuickKeys": "Upravit rychlé klávesy",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Vložit",
+        "quickKeyPlaceholder": "např. sudo ",
+        "quickKeysDesc": "Klepnutím na × odstraníte. Podporuje až 8 znaků.",
+        "quickKeysTitle": "Rychlé klávesy",
+        "removeQuickKey": "Odstranit",
+        "resetDefaults": "Obnovit výchozí hodnoty",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Připojte se k hostitelům za Cloudflare Tunnel pomocí nativní WebSocket transportní vrstvy, aniž byste museli otevírat port 22 veřejnému internetu.",
+        "enableCloudflareTunnel": "Povolit Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Směrovat SSH provoz přes Cloudflare Zero Trust (WSS) pomocí hlavní adresy hostitele místo přímých TCP socketů.",
+        "cloudflareTunnelHostname": "Název hostitele tunelu",
+        "cloudflareTunnelHostnameDesc": "Veřejná doména směrovaná k vaší SSH původní službě v Cloudflare Tunnel (nechte prázdné pro použití hlavní adresy hostitele).",
+        "cloudflareTunnelPort": "Port tunelu",
+        "cloudflareTunnelPortDesc": "Port HTTPS/WSS na Cloudflare (výchozí je 443).",
+        "cloudflareTunnelClientId": "ID klienta Service Token",
+        "cloudflareTunnelClientIdDesc": "Volitelná hlavička CF-Access-Client-Id. Vyžadováno pouze pokud Cloudflare Access Zero Trust politika vynucuje Service Tokens.",
+        "cloudflareTunnelClientSecret": "Tajný klíč klienta service tokenu",
+        "cloudflareTunnelClientSecretDesc": "Volitelný hlavička CF-Access-Client-Secret pro ověřování Cloudflare Access.",
+        "clipboardHttpWarning": "Nelze přečíst schránku. Některé prohlížeče omezují přístup ke schránce mimo HTTPS – zkuste místo toho Ctrl+V nebo spusťte Termix přes HTTPS.",
+        "connecting": "Připojování...",
+        "connectionLost": "Připojení ztraceno",
+        "requestAccess": "Požádat o přístup",
+        "verifyAccess": "Ověřit",
+        "recording": "Nahrávání",
+        "editHost": "Upravit host",
+        "connectionRejected": "Připojení bylo serverem zamítnuto. Zkontrolujte prosím své přihlašovací údaje a síťovou konfiguraci.",
+        "connectionTimeout": "Časový limit připojení vypršel",
+        "hostKeyRejected": "Ověření klíče SSH hostitele zamítnuto. Připojení zrušeno.",
+        "linkDialogCopy": "Kopírovat",
+        "linkDialogOpen": "Otevřít",
+        "linkDialogTitle": "Otevřít odkaz",
+        "maxReconnectAttemptsReached": "Dosáhnut maximální počet pokusů o opětovné připojení",
+        "noHostSelected": "Nebyl vybrán žádný hostitel",
+        "passwordPromptFillTitle": "Vložit uložené heslo do tohoto výzvy?",
+        "suPasswordFillTitle": "Vyplnit uložené heslo pro {{user}}?",
+        "reconnect": "Znovu připojit",
+        "reconnected": "Úspěšně znovu připojeno",
+        "reconnecting": "Opětovné připojování... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Připojení ztraceno, opětovné připojování...",
+        "searchCaseSensitive": "Rozlišovat velikost písmen",
+        "searchClose": "Zavřít (Escape)",
+        "searchNext": "Další výskyt (Enter)",
+        "searchNoResults": "Žádné výsledky",
+        "searchPlaceholder": "Hledat",
+        "searchPrevious": "Předchozí výskyt (Shift+Enter)",
+        "searchRegex": "Použít regulární výraz",
+        "searchResultCount": "{{index}} z {{count}}",
+        "searchWholeWord": "Hledat celé slovo",
+        "sessionTakenOver": "Tato relace byla otevřena v jiném okně nebo kartě.",
+        "tmuxAttached": "Připojení klienti",
+        "tmuxAttachedCount_one": "{{count}} připojen",
+        "tmuxAttachedCount_few": "{{count}} připojeny",
+        "tmuxAttachedCount_many": "{{count}} připojených",
+        "tmuxAttachedCount_other": "{{count}} připojených",
+        "tmuxCopyHint": "Upravte výběr a stiskněte Enter pro zkopírování do schránky",
+        "tmuxCreateNew": "Spustit novou relaci",
+        "tmuxDetached": "Odpojeno od relace tmux",
+        "tmuxLastActivity": "Poslední aktivita",
+        "tmuxSessionAttached": "Relace tmux připojena: {{name}}",
+        "tmuxSessionCreated": "Relace tmux vytvořena: {{name}}",
+        "tmuxSessionPickerDesc": "Na tomto hostiteli byly nalezeny existující relace tmux. Vyberte jednu pro opětovné připojení nebo vytvořte novou relaci.",
+        "tmuxSessionPickerTitle": "Relace tmux",
+        "tmuxTimeDays": "před {{count}} dny",
+        "tmuxTimeHours": "{{count}} h zpět",
+        "tmuxTimeJustNow": "právě teď",
+        "tmuxTimeMinutes": "{{count}} min zpět",
+        "tmuxUnavailable": "tmux není na vzdáleném hostiteli nainstalován, přepíná se na standardní shell",
+        "tmuxWindowCount_one": "{{count}} okno",
+        "tmuxWindowCount_few": "{{count}} okna",
+        "tmuxWindowCount_many": "{{count}} oken",
+        "tmuxWindowCount_other": "{{count}} oken",
+        "tmuxWindows": "Okna",
+        "unknownError": "Došlo k neznámé chybě",
+        "websocketAbnormalClose": "Připojení bylo neočekávaně ukončeno. Může jít o problém s reverzním proxy serverem nebo konfigurací SSL. Zkontrolujte prosím protokoly serveru.",
+        "websocketError": "Chyba připojení WebSocket",
+        "clipboardReadFailed": "Čtení ze schránky selhalo. Ujistěte se, že jsou udělena oprávnění pro schránku.",
+        "clipboardWriteFailed": "Kopírování do schránky selhalo. Ujistěte se, že je stránka poskytována přes HTTPS nebo localhost.",
+        "connected": "Připojeno",
+        "totpCodeLabel": "Ověřovací kód",
+        "duplicateTab": "Duplikovat kartu",
+        "imageChooseFile": "Vyberte obrázek",
+        "imageUploaded": "Obrázek nahrán: {{path}}",
+        "imageClipboardUnavailable": "Tento prohlížeč neumí číst obrázky ze schránky",
+        "imageClipboardEmpty": "Ve schránce nebyl nalezen žádný obrázek",
+        "fileDropHint": "Přetáhněte soubor pro nahrání",
+        "fileDropFolder": "Složky nelze nahrát. Místo toho přetáhněte soubory, které v nich jsou.",
+        "fileTooLarge": "Soubor {{name}} je větší než 50 MB. Větší soubory nahrajte pomocí příkazu rz nebo správce souborů.",
+        "localShell": "Místní terminálový shell",
+        "localBackendUnreachable": "Lokální backend není dostupný",
+        "processExited": "Proces ukončen ({{code}})",
+        "sharedAuthLoadFailed": "Nelze načíst sdílené SSH přihlášení",
+        "sessionExpiredLogin": "Vaše relace Termix skončila. Přihlaste se znovu.",
+        "imageUploadFailed": "Nahrání obrázku selhalo",
+        "imageUploadedNotPasted": "Obrázek byl nahrán, ale terminál nebyl otevřený pro vložení: {{path}}",
+        "fileUploaded": "Soubor nahrán: {{path}}",
+        "fileUploadFailed": "Nahrávání souboru selhalo",
+        "fileUploadedNotPasted": "Soubor byl nahrán, ale terminál nebyl otevřený pro vložení: {{path}}",
+        "clipboardImageReadFailed": "Nelze přečíst schránku",
+        "autocompleteHintComplete": "Tab nebo Enter pro dokončení",
+        "autocompleteHintNavigate": "↑↓ pro navigaci",
+        "autocompleteHintClose": "Esc pro zavření",
+        "cloudflareTunnelClientSecretPlaceholder": "Volitelný tajný klíč service tokenu",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Nový tajný klíč service tokenu",
+        "secretSaved": "Uloženo",
+        "secretReplace": "Nahradit",
+        "secretClear": "Vymazat",
+        "secretCancel": "Zrušit",
+        "hideSecret": "Skrýt tajný klíč",
+        "showSecret": "Zobrazit tajný klíč",
+        "sessionEndedKeepOpen": "Relace skončila. Stiskněte Enter pro připojení.",
+        "askUsername": {
+          "title": "Přihlásit se jako",
+          "description": "{{host}} pokaždé žádá o uživatelské jméno. Zadejte jméno, pod kterým se chcete přihlásit.",
+          "connect": "Připojit",
+          "cancelled": "Nebylo zadáno žádné uživatelské jméno"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Odpojit tmux",
+        "detachTmuxDescription": "Odpojit se od relace tmux",
+        "image": "Obrázek",
+        "label": "Panel nástrojů terminálu",
+        "more": "Více",
+        "paste": "Vložit obrázek",
+        "settingsTitle": "Panel nástrojů",
+        "upload": "Nahrát obrázek",
+        "uploadingImage": "Nahrávání...",
+        "tools": "Nástroje"
+      },
+      "history": {
+        "noTerminalSelected": "Nebyl vybrán žádný terminál",
+        "noTerminalSelectedHint": "Otevřete kartu SSH terminálu pro zobrazení historie příkazů",
+        "searchPlaceholder": "Hledat v historii...",
+        "clearAll": "Vymazat vše",
+        "noHistoryEntries": "Žádné záznamy v historii",
+        "trackingDisabled": "Sledování historie je vypnuto",
+        "trackingDisabledHint": "Zapněte historii příkazů na kartě SSH terminálu tohoto hostitele.",
+        "commandCount_one": "{{count}} příkaz",
+        "commandCount_few": "{{count}} příkazy",
+        "commandCount_many": "{{count}} příkazů",
+        "commandCount_other": "{{count}} příkazů",
+        "deleteConfirm": "Odebrat tento příkaz z historie?",
+        "clearAllConfirm": "Vymazat celou historii příkazů pro tohoto hosta?",
+        "clearFailed": "Nelze vymazat historii",
+        "deleteFailed": "Nelze odstranit příkaz",
+        "settingsTitle": "Nastavení historie"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panely"
+      },
+      "touchInput": {
+        "enabled": "Povolit dotykový vstup",
+        "enabledDesc": "Povolit posouvání jedním prstem v terminálech",
+        "momentumEnabled": "Povolit setrvačnost",
+        "momentumEnabledDesc": "Pokračovat v posouvání krátce po přejetí prstem",
+        "advanced": "Rozšířené",
+        "resetDefaults": "Obnovit výchozí hodnoty",
+        "dragThreshold": "Prahová hodnota tažení",
+        "maxWheelDelta": "Maximální delta kolečka",
+        "momentumSampleWindow": "Okno vzorkování setrvačnosti",
+        "releaseGracePeriod": "Milostná lhůta po uvolnění",
+        "minimumVelocity": "Minimální rychlost",
+        "maximumVelocity": "Maximální rychlost",
+        "maximumDuration": "Maximální doba trvání",
+        "maximumTravel": "Maximální vzdálenost",
+        "decayTime": "Doba útlumu",
+        "pixelsPerTick": "Pixely na tik",
+        "maximumFrameInterval": "Maximální interval snímků",
+        "maximumTicksPerFrame": "Maximální tiky na snímek"
+      },
+      "imageStorage": {
+        "instanceId": "ID instance relace terminálu",
+        "instanceIdDesc": "ID instance jedné z vašich připojených záložek terminálu, používaný k testování viditelnosti.",
+        "selectedModeUnavailable": "Nedostupné",
+        "test": "Test",
+        "testing": "Testování...",
+        "testFailed": "Test úložiště obrázků selhal",
+        "testConnected": "Relace terminálu je připojena.",
+        "testNotConnected": "Žádná připojená relace terminálu s tímto ID instance.",
+        "testSelectedMode": "Nahrávání by použilo: {{mode}}",
+        "testLocalVisible": "Lokální adresář je viditelný z připojeného hostitele.",
+        "testLocalNotVisible": "Lokální adresář NENÍ viditelný z připojeného hostitele."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Dotykový vstup",
+            "images": "Úložiště obrázků",
+            "sessions": "Relace",
+            "x11": "Přeposílání X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Trvalost relace terminálu",
+            "description": "Jak dlouho je odpojený terminál udržován aktivní na serveru, než je uzavřen. Min 1, max 1440 minut. Pro relace, které musí přežít déle, povolte Auto-Tmux na hostiteli."
+          },
+          "commandHistoryEnabled": {
+            "label": "Historie příkazů",
+            "description": "Povolit nahrávání historie příkazů. Pokud je zakázáno, historie se neukládá bez ohledu na nastavení jednotlivých hostitelů."
+          },
+          "imageStorageMode": {
+            "label": "Režim úložiště",
+            "description": "Kam se zapisují vložené a nahrané obrázky z terminálu. Auto vybírá podle připojení, Lokální a Vzdálené (SFTP) jsou pevně dané.",
+            "auto": "Automaticky",
+            "local": "Lokální",
+            "remoteSftp": "Vzdálené (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Lokální adresář",
+            "description": "Absolutní cesta na backendu Termix, kam režim Lokální zapisuje obrázky. Po uložení se nezobrazuje. Prázdná hodnota používá TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Cesta na hostiteli",
+            "description": "Pohled na straně hostitele na lokální adresář, který dostávají agenti terminálu."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Jak dlouho je nahraný obrázek uchováván, v milisekundách. Prázdná hodnota používá TERMIX_IMAGE_TTL_MS nebo jednu hodinu."
+          },
+          "imageMaxCount": {
+            "label": "Max. počet obrázků",
+            "description": "Nejvyšší počet obrázků uchovávaných najednou. Prázdná hodnota používá TERMIX_MAX_IMAGE_COUNT nebo 100."
+          },
+          "imageMaxBytes": {
+            "label": "Max. velikost úložiště (bajty)",
+            "description": "Nejvyšší počet bajtů obrázků uchovávaných najednou. Prázdná hodnota používá TERMIX_MAX_IMAGE_STORAGE_BYTES nebo 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Udržovat relace po odpojení",
+            "description": "Udržovat odpojený terminál aktivní na serveru po dobu uvedenou výše, takže při opětovném otevření záložky pokračujete tam, kde jste skončili."
+          },
+          "x11Display": {
+            "label": "X server pro přeposílání X11",
+            "description": "Kde se zobrazí okna z hostitelů s povoleným přeposíláním X11, například localhost:0. Musí být dostupný z Termix serveru, takže se to týká hlavně desktopové aplikace s VcXsrv, XQuartz nebo Xwayland na tomto počítači. Nechte prázdné pro vypnutí přeposílání X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Zobrazit panel nástrojů",
+            "description": "Pruh podél okraje terminálu s nástroji tohoto hostitele a živými statistikami."
+          },
+          "enableTerminalPanels": {
+            "label": "Zobrazit lištu panelů",
+            "description": "Lišta vedle terminálu, která otevírá panely souborů, kontejnerů a metrik."
+          },
+          "terminalPanelSide": {
+            "label": "Umístění",
+            "description": "Kde se panel otevře jako první. Stále ho můžete přesunout přímo z panelu.",
+            "right": "Vpravo",
+            "left": "Vlevo",
+            "bottom": "Dole"
+          },
+          "terminalPanelButtons": {
+            "label": "Panely",
+            "description": "Zapnout nebo vypnout panely a změnit jejich pořadí.",
+            "reset": "Obnovit",
+            "moveUp": "Posunout nahoru",
+            "moveDown": "Posunout dolů"
+          },
+          "terminalToolbarPosition": {
+            "label": "Pozice",
+            "description": "Na kterém okraji terminálu se panel nástrojů nachází.",
+            "bottom": "Dole",
+            "top": "Nahoře"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Živé statistiky",
+            "description": "Zobrazit živé statistiky hostitele na pravé straně panelu nástrojů."
+          },
+          "enableCommandHistory": {
+            "label": "Historie příkazů",
+            "description": "Zaznamenávat příkazy spuštěné v tomto terminálu pro historii a automatické doplňování"
+          },
+          "connectFrom": {
+            "label": "Připojit z (mobilní aplikace)",
+            "description": "Kde mobilní aplikace otevře SSH pro tohoto hosta: na telefonu, na tomto serveru nebo na telefonu, pokud se může k hostovi připojit.",
+            "auto": "Automaticky",
+            "device": "Telefon",
+            "server": "Tento server"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "Směrovat SSH provoz přes Cloudflare Zero Trust pomocí WebSocketu"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Název tunelu",
+            "description": "Veřejný název Cloudflare Tunnelu"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Port tunelu",
+            "description": "HTTPS/WSS port na Cloudflare edge"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "ID klienta pro Cloudflare Access Service Token"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Tajný klíč klienta pro Cloudflare Access Service Token"
+          },
+          "enableTerminal": {
+            "label": "Povolit terminál",
+            "description": "Nabídnout SSH terminál pro tohoto hostitele."
+          },
+          "theme": {
+            "label": "Motiv"
+          },
+          "cursorBlink": {
+            "label": "Blikající kurzor"
+          },
+          "cursorStyle": {
+            "label": "Styl kurzoru"
+          },
+          "fontSize": {
+            "label": "Velikost písma"
+          },
+          "fontFamily": {
+            "label": "Písmo"
+          },
+          "scrollback": {
+            "label": "Posun zpět"
+          },
+          "letterSpacing": {
+            "label": "Mezery mezi písmeny"
+          },
+          "padding": {
+            "label": "Odsazení"
+          },
+          "lineHeight": {
+            "label": "Výška řádku"
+          },
+          "bellStyle": {
+            "label": "Zvukový signál"
+          },
+          "minimumContrastRatio": {
+            "label": "Minimální poměr kontrastu"
+          },
+          "backgroundImage": {
+            "label": "Obrázek na pozadí"
+          },
+          "backgroundImageOpacity": {
+            "label": "Průhlednost obrázku na pozadí"
+          },
+          "customThemeColors": {
+            "label": "Vlastní barvy motivu"
+          },
+          "rightClickSelectsWord": {
+            "label": "Kliknutí pravým tlačítkem vybere slovo"
+          },
+          "wheelZoom": {
+            "label": "Přiblížení pomocí Ctrl nebo Cmd a kolečka myši"
+          },
+          "macOptionIsMeta": {
+            "label": "Option jako Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Klávesa pro rychlé posouvání"
+          },
+          "fastScrollSensitivity": {
+            "label": "Rychlost rychlého posouvání"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Automatické mosh"
+          },
+          "moshCommand": {
+            "label": "Příkaz mosh"
+          },
+          "autoTmux": {
+            "label": "Automatické tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Zeptat se, když existuje jedna relace tmux"
+          },
+          "useSSHTitle": {
+            "label": "Použít SSH název"
+          },
+          "syntaxHighlighting": {
+            "label": "Zvýrazňování syntaxe"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Kategorie zvýrazňování syntaxe"
+          },
+          "linkClickBehavior": {
+            "label": "Kliknutí na odkaz"
+          },
+          "localEcho": {
+            "label": "Lokální echo"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Nabídnout vyplnění výzev pro heslo"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Vyplňovat výzvy pro sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Vyplňovat výzvy su"
+          },
+          "autoReconnect": {
+            "label": "Automatické připojení"
+          },
+          "terminalToolbarLabels": {
+            "label": "Popisky tlačítek",
+            "description": "Úzké terminály se automaticky zmenší na ikony.",
+            "labeled": "Ikony a popisky",
+            "icons": "Pouze ikony"
+          },
+          "terminalToolbarButtons": {
+            "label": "Tlačítka",
+            "description": "Zapněte nebo vypněte tlačítka a změňte jejich pořadí.",
+            "reset": "Obnovit",
+            "moveUp": "Posunout nahoru",
+            "moveDown": "Posunout dolů",
+            "tmuxHint": "Zobrazuje se pouze při připojení k tmux"
+          },
+          "keepOpenOnExit": {
+            "label": "Ponechat kartu otevřenou po ukončení"
+          },
+          "forwardX11": {
+            "label": "Přeposílání X11",
+            "description": "Zobrazovat okna grafických programů, které spustíte v terminálu, jako xclock nebo nástroj pro nastavení. Vyžaduje nastavený X server v Nastavení, SSH Terminálu a X11Forwarding yes na hostiteli."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Automatické doplňování příkazů",
+            "description": "Stiskněte Tab při psaní názvu příkazu pro výběr z příkazů, které jste spouštěli dříve. Názvy souborů a argumenty se stále doplňují v shellu."
+          },
+          "customThemes": {
+            "label": "Uložené motivy"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Vždy zobrazovat tlačítka makra",
+            "description": "Udržet tlačítka spustit a smazat pod každým makrem viditelná. Vypněte, aby se zobrazovala pouze při najetí myší."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Vždy zobrazovat tlačítka historie",
+            "description": "Udržet tlačítka kopírovat a smazat pod každým příkazem viditelná. Vypněte, aby se zobrazovala pouze při najetí myší."
+          },
+          "displayTitle": "Zobrazení",
+          "zmodem": {
+            "label": "Přenosy souborů rz a sz",
+            "description": "Nahrávání a stahování souborů pomocí rz a sz (lrzsz) přímo v terminálu."
+          },
+          "rightClickAction": {
+            "label": "Kliknutí pravým tlačítkem v terminálu",
+            "description": "Podržte Shift pro zobrazení nabídky terminálu, nebo pro kopírování a vkládání, pokud je zde vybrána nabídka",
+            "copyPaste": "Kopírovat nebo vložit",
+            "menu": "Nabídka terminálu",
+            "native": "Nabídka prohlížeče"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V vkládá",
+            "description": "Vypněte pro odeslání Ctrl+V do shellu. Ctrl+Shift+V stále vkládá"
+          },
+          "copyOnSelect": {
+            "label": "Automaticky kopírovat vybraný text",
+            "description": "Text se zkopíruje ihned po jeho výběru v terminálu"
+          },
+          "gpuRendering": {
+            "label": "Grafické vykreslování",
+            "description": "Vykreslovat terminál pomocí WebGL, což lépe zvládá velké množství výstupu. Vypněte, pokud se text zobrazuje nesprávně."
+          },
+          "inlineImages": {
+            "label": "Obrazy v textu",
+            "description": "Zobrazovat obrázky, které programy vytisknou ve formátu sixel nebo iTerm, jako náhledy z chafa nebo yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Lokální terminál"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Používat živé relace terminálu",
+          "description": "Umožňuje dalším funkcím, jako je sdílení a nahrávání relací, přistupovat k vašim živým relacím terminálu."
+        },
+        "history": {
+          "title": "Číst historii příkazů",
+          "description": "Umožňuje dalším funkcím, jako je AI asistent, číst vaši historii příkazů."
+        },
+        "monitor": {
+          "title": "Sledovat relace všech uživatelů",
+          "description": "Umožňuje dalším funkcím, jako je nahrávání relací, zobrazovat, sledovat a ukončovat živé relace terminálu všech uživatelů."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminál",
+        "addHost": "Přidat hostitele",
+        "applyGlobalThemeTooltip": "Použít tento motiv",
+        "backgroundImageDesc": "Volitelná URL pro obrázek na pozadí terminálu",
+        "backgroundImageLabel": "URL obrázku na pozadí",
+        "backgroundImageOpacityLabel": "Průhlednost obrázku na pozadí",
+        "backspaceMode": "Režim backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Režim backspace",
+        "backspaceModeNormal": "Normální (DEL)",
+        "behaviorAndAdvanced": "Chování a pokročilé",
+        "bellStyle": "Styl zvonku",
+        "bellStyleBoth": "Oba",
+        "bellStyleLabel": "Styl zvonku",
+        "bellStyleNone": "Žádný",
+        "bellStyleSound": "Zvuk",
+        "bellStyleVisual": "Vizuální",
+        "colorTheme": "Barevný motiv",
+        "cursorBlink": "Blikání kurzoru",
+        "cursorBlinking": "Blikání kurzoru",
+        "cursorBlinkingDesc": "Povolit blikající animaci pro kurzor terminálu",
+        "cursorStyle": "Styl kurzoru",
+        "cursorStyleBar": "Čára",
+        "cursorStyleBlock": "Blok",
+        "cursorStyleLabel": "Styl kurzoru",
+        "cursorStyleUnderline": "Podtržítko",
+        "customThemeAnsiColors": "ANSI barvy",
+        "customThemeBackground": "Pozadí",
+        "customThemeBlack": "Černá",
+        "customThemeBlue": "Modrá",
+        "customThemeBrightBlack": "Světle černá",
+        "customThemeBrightBlue": "Světle modrá",
+        "customThemeBrightCyan": "Světle azurová",
+        "customThemeBrightGreen": "Světle zelená",
+        "customThemeBrightMagenta": "Světle purpurová",
+        "customThemeBrightRed": "Světle červená",
+        "customThemeBrightWhite": "Světle bílá",
+        "customThemeBrightYellow": "Světle žlutá",
+        "customThemeColors": "Vlastní barvy",
+        "customThemeCursor": "Kurzor",
+        "customThemeCursorAccent": "Akcent kurzoru",
+        "customThemeCyan": "Azurová",
+        "customThemeForeground": "Popředí",
+        "customThemeGreen": "Zelená",
+        "customThemeMagenta": "Purpurová",
+        "customThemeRed": "Červená",
+        "customThemeResetTooltip": "Obnovit výchozí hodnoty",
+        "customThemeSelection": "Výběr",
+        "customThemeWhite": "Bílá",
+        "customThemeYellow": "Žlutá",
+        "deleteGlobalThemeTooltip": "Smazat toto téma",
+        "docsLink": "Zobrazit dokumentaci",
+        "enableAutoMosh": "Povolit Auto-Mosh",
+        "enableAutoMoshDesc": "Pokud je k dispozici, upřednostnit Mosh před SSH",
+        "enableAutoTmux": "Povolit Auto-Tmux",
+        "autoTmuxAskWhenOne": "Zeptat se, když existuje jedna relace",
+        "autoTmuxAskWhenOneDesc": "Zobrazit výběr relace i při jedné relaci tmux, aby nová karta mohla spustit vlastní relaci místo připojení k existující",
+        "enableAutoTmuxDesc": "Udržujte svůj shell a vše, co v něm běží, aktivní i po přerušení spojení nebo restartu prohlížeče spuštěním uvnitř tmuxu (tmux musí být nainstalován na hostiteli)",
+        "fastScrollModifier": "Modifikátor rychlého posouvání",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Modifikátor rychlého posouvání",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Citlivost rychlého posouvání",
+        "fastScrollSensitivityLabel": "Citlivost rychlého posouvání",
+        "fontFamily": "Rodina písem",
+        "fontFamilyCustomHint": "Vyberte předinstalované písmo nebo zvolte Vlastní a zadejte přesný název písma, které je již nainstalováno ve vašem systému (např. MesloLGS NF, Noto Sans Mono). Termix nemůže písma instalovat za vás, nejprve je nainstalujte do svého operačního systému.",
+        "fontFamilyCustomOption": "Vlastní...",
+        "fontFamilyCustomPlaceholder": "Přesný název písma, např. MesloLGS NF",
+        "fontFamilyLabel": "Rodina písem",
+        "fontSize": "Velikost písma",
+        "fontSizeLabel": "Velikost písma",
+        "hostNotFound": "Hostitel nebyl nalezen",
+        "letterSpacing": "Mezery mezi znaky",
+        "letterSpacingPx": "Mezery mezi znaky (px)",
+        "paddingPx": "Odsazení (px)",
+        "lineHeight": "Výška řádku",
+        "lineHeightLabel": "Výška řádku",
+        "linkClickBehaviorConfirm": "Zobrazit vyskakovací okno pro otevření nebo kopírování",
+        "linkClickBehaviorDesc": "Řídí, co se stane po kliknutí na odkaz v terminálu. Ctrl+kliknutí (Cmd+kliknutí na Mac) ho vždy otevře okamžitě. Použijte 'Výchozí' pro dodržení nastavení na úrovni aplikace.",
+        "linkClickBehaviorDirect": "Otevřít přímo",
+        "linkClickBehaviorModifier": "Otevřít pomocí Ctrl+kliknutí (Cmd+kliknutí na Mac)",
+        "linkClickBehaviorLabel": "Chování při kliknutí na odkaz",
+        "loadingHost": "Načítání hostitele...",
+        "localEchoAuto": "Automaticky",
+        "localEchoDesc": "Předvídá bezpečné tisknutelné znaky lokálně při pomalých připojeních. Dotazy na heslo a ovládací vstupy se nikdy nezobrazují.",
+        "localEchoLabel": "Lokální echo",
+        "localEchoOff": "Vypnuto",
+        "localEchoOn": "Vždy zapnuto",
+        "macOptionIsMetaLabel": "Klávesa Option odesílá Meta",
+        "macOptionIsMetaShortDesc": "Vypněte, abyste na macOS pomocí klávesy Option/Alt psali speciální znaky (jako @ nebo |) místo odesílání Meta",
+        "moshCommand": "Příkaz MOSH",
+        "moshCommandLabel": "Příkaz MOSH",
+        "noSavedThemes": "Zatím nejsou uložena žádná témata",
+        "none": "Žádné",
+        "passwordPromptAutoFillDesc": "Nabídnout doplnění uloženého hesla, když po něm terminál požádá. Vypněte, pokud se na tomto hostiteli nemá automaticky doplňovat žádné heslo.",
+        "passwordPromptAutoFillLabel": "Nabídnout automatické doplnění hesla",
+        "autoReconnectLabel": "Automatické připojení",
+        "autoReconnectDesc": "Automaticky se znovu připojí, když přeruší SSH spojení, například po výpadku sítě nebo uspání. Zachová historii posouvání.",
+        "rightClickSelectsWord": "Kliknutím pravým tlačítkem vybere slovo",
+        "rightClickSelectsWordLabel": "Kliknutím pravým tlačítkem vybere slovo",
+        "rightClickSelectsWordShortDesc": "Vybere slovo pod kurzorem při kliknutí pravým tlačítkem",
+        "wheelZoomLabel": "Přiblížení pomocí Ctrl/Cmd + kolečko",
+        "wheelZoomShortDesc": "Změna velikosti písma posouváním při podržení Ctrl nebo Cmd",
+        "saveAsGlobalTheme": "Uložit jako globální téma",
+        "saveGlobalThemeError": "Téma se nepodařilo uložit",
+        "saveGlobalThemeNamePrompt": "Zadejte název pro toto téma",
+        "saveGlobalThemeSuccess": "Téma uloženo",
+        "savedThemesLabel": "Uložená témata",
+        "scrollbackBufferLabel": "Bufor posouvání",
+        "scrollbackMaxLines": "Maximální počet řádků uchovávaných v historii",
+        "sudoPasswordAutoFill": "Automatické doplnění sudo hesla",
+        "sudoPasswordAutoFillDesc": "Uložit sudo heslo, aby mohly metriky hostitele, dotazy v terminálu a další automaticky spouštět příkazy s oprávněním správce.",
+        "sudoPasswordAutoFillLabel": "Automatické doplnění sudo hesla",
+        "suPasswordAutoFillLabel": "Automatické vyplňování hesla su",
+        "suPasswordAutoFillDesc": "Při výzvě su nabídnout heslo uložené na jiném hostovi se stejnou adresou a uživatelem, na kterého se su přepíná",
+        "syntaxCategoryIpAddresses": "IP adresy",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Úrovně protokolování",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Označená čísla",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Cesty k souborům",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Časová razítka",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL adresy",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Zvýrazní výstup terminálu (chyby, cesty, IP adresy, časová razítka)",
+        "syntaxHighlightingLabel": "Zvýrazňování syntaxe",
+        "terminalAppearance": "Vzhled terminálu",
+        "theme": "Téma",
+        "themePreview": "Náhled tématu",
+        "useSSHTitleDesc": "Aktualizovat název záložky z názvu okna shellu místo z názvu hostitele",
+        "useSSHTitleLabel": "Použít název SSH okna",
+        "proxmoxLastSyncStatus": {
+          "success": "Úspěch"
+        },
+        "guac": {
+          "permissionLevel": "Úroveň oprávnění"
+        },
+        "deleteGlobalThemeConfirm": "Smazat téma {{name}}?",
+        "keepOpenOnExitLabel": "Ponechat kartu otevřenou po ukončení",
+        "keepOpenOnExitDesc": "Po ukončení shellu nebo uzavření připojení ponechat kartu a její výstup. Stiskněte Enter pro opětovné připojení."
+      },
+      "nav": {
+        "history": "Historie",
+        "localTerminal": "Lokální terminál",
+        "terminal": "Terminál",
+        "macros": "Makra"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Otevřít nový místní terminál",
+        "copy": "Kopírovat výběr",
+        "paste": "Vložit",
+        "clearConsole": "Vymazat konzoli",
+        "sendControlCode": "Poslat signál Ctrl+písmeno",
+        "sendText": "Poslat text",
+        "controlCodeLabel": "Písmeno",
+        "textLabel": "Text k odeslání",
+        "appendEnterLabel": "Stisknout Enter po odeslání",
+        "clipboardPermissionNote": "Při prvním použití v některých prohlížečích se může vyžádat oprávnění pro schránku.",
+        "textRequired": "Zadejte text k odeslání",
+        "controlCodeRequired": "Zadejte jedno písmeno pro kontrolní kód",
+        "builtIn": {
+          "copyCtrlC": "Kopírovat výběr (Ctrl+C, pouze když je vybrán text)",
+          "copyCtrlShiftC": "Kopírovat výběr (Ctrl+Shift+C)",
+          "copyCmdC": "Kopírovat výběr (Cmd+C)",
+          "pasteCtrlShiftV": "Vložit ze schránky (Ctrl+Shift+V)",
+          "ctrlW": "Poslat Ctrl+W do shellu (zablokováno pro zavření karty prohlížeče)",
+          "ctrlT": "Poslat Ctrl+T do shellu (zablokováno pro otevření karty prohlížeče)",
+          "ctrlN": "Poslat Ctrl+N do shellu (zablokováno pro otevření okna prohlížeče)",
+          "ctrlQ": "Poslat Ctrl+Q do shellu (zablokováno pro ukončení prohlížeče)"
+        },
+        "toggleBroadcast": "Zapnout nebo vypnout vysílání"
+      },
+      "macros": {
+        "title": "Makra",
+        "description": "Spustit uloženou sérii příkazů v terminálu a reagovat na odpovědi serveru.",
+        "target": "Cíl",
+        "noTerminal": "Žádný otevřený terminál",
+        "empty": "Zatím žádná makra",
+        "emptyHint": "Vytvořte makro pro automatizaci toku v terminálu, jako je přihlášení, restart služby nebo odpovídání na výzvy.",
+        "create": "Nové makro",
+        "noMatches": "Žádná makra neodpovídají.",
+        "stepCount_one": "{{count}} krok",
+        "stepCount_few": "{{count}} kroky",
+        "stepCount_many": "{{count}} kroků",
+        "stepCount_other": "{{count}} kroků",
+        "back": "Zpět na makra",
+        "name": "Název",
+        "namePlaceholder": "Restartovat webový server",
+        "nameRequired": "Před uložením přiřaďte makru název",
+        "descriptionLabel": "Popis",
+        "descriptionPlaceholder": "Co toto makro dělá (volitelné)",
+        "save": "Uložit",
+        "saved": "Makro uloženo",
+        "saveFailed": "Nelze uložit makro",
+        "delete": "Smazat",
+        "deleteTitle": "Smazat toto makro?",
+        "deleteBody": "\"{{name}}\" bude trvale smazáno. Tuto akci nelze vrátit zpět.",
+        "deleted": "Makro smazáno",
+        "cancel": "Zrušit",
+        "run": "Spustit",
+        "stop": "Zastavit",
+        "running": "Běží...",
+        "completed": "Makro dokončeno",
+        "failed": "Makro selhalo",
+        "timedOut": "Časový limit vypršel při čekání na {{pattern}}",
+        "needTerminal": "Nejprve otevřete a připojte terminál",
+        "noSteps": "Toto makro zatím nemá žádné kroky. Přidejte jeden níže.",
+        "addStep": "Přidat krok",
+        "removeStep": "Odebrat krok",
+        "confirmRunTitle": "Spustit tento makro?",
+        "confirmRunBody": "\"{{name}}\" odešle příkazy na {{host}}.",
+        "confirmRunAction": "Spustit makro",
+        "stepTypes": {
+          "send": {
+            "label": "Odeslat příkaz",
+            "help": "Zadá text do terminálu, jako byste ho napsal/a sám/sama."
+          },
+          "wait": {
+            "label": "Počkat na výstup",
+            "help": "Pozastaví se, dokud server nevytiskne zadaný text, například výzvu k zadání hesla."
+          },
+          "delay": {
+            "label": "Pozastavit",
+            "help": "Počká pevně stanovenou dobu před dalším krokem."
+          },
+          "if": {
+            "label": "Pokud výstup obsahuje",
+            "help": "Zkontroluje vše, co server dosud vytiskl, a poté spustí jednu ze dvou větví."
+          },
+          "repeat": {
+            "label": "Opakovat",
+            "help": "Spustí kroky uvnitř něj zadaný početkrát."
+          }
+        },
+        "send": {
+          "text": "Příkaz nebo text",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Po odeslání stisknout Enter"
+        },
+        "wait": {
+          "pattern": "Počkat, dokud výstup neobsahuje",
+          "patternPlaceholder": "heslo:",
+          "timeout": "Vzdát se po",
+          "onTimeout": "Pokud se nikdy neobjeví",
+          "stop": "Zastavit makro",
+          "continue": "Pokračovat přesto"
+        },
+        "delay": {
+          "duration": "Počkat"
+        },
+        "ifStep": {
+          "pattern": "Pokud výstup obsahuje",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Pak udělej toto",
+          "else": "Jinak udělej toto"
+        },
+        "repeat": {
+          "count": "Počet opakování",
+          "times": "krát"
+        },
+        "match": {
+          "useRegex": "Porovnat pomocí regulárního výrazu",
+          "invalidRegex": "Neplatný regulární výraz, bude porovnán jako obyčejný text"
+        },
+        "seconds": "sekund",
+        "search": "Hledat makra",
+        "settingsTitle": "Nastavení maker"
+      },
+      "errors": {
+        "remoteServerRequired": "Je vyžadován vzdálený server. Pro použití tohoto typu připojení připojte vzdálený server v Nastavení."
+      },
+      "plugin": {
+        "name": "SSH Terminál",
+        "description": "SSH terminálové relace s kartami, rozděleným zobrazením, historií, makry a místním terminálem v desktopové aplikaci."
+      },
+      "zmodem": {
+        "waiting": "Host čeká na soubory (rz).",
+        "choose": "Vybrat soubory",
+        "sending": "Nahrávání {{name}}",
+        "receiving": "Stahování {{name}}",
+        "cancel": "Zrušit přenos"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Vysílat vstup",
+          "stop": "Zastavit vysílání",
+          "stopShort": "Zastavit",
+          "on": "Vysílání zapnuto",
+          "paused": "Vysílání pozastaveno",
+          "pausedForPassword": "Pozastaveno při výzvě k zadání hesla",
+          "pause": "Pozastavit",
+          "resume": "Obnovit",
+          "members_one": "{{count}} terminál",
+          "members_few": "{{count}} terminály",
+          "members_many": "{{count}} terminálů",
+          "members_other": "{{count}} terminálů",
+          "allOpen": "Všechny otevřené",
+          "thisSplit": "Tento rozdělený pohled",
+          "sameFolder": "Stejná složka",
+          "offline": "Offline",
+          "offlineCount_one": "{{count}} offline",
+          "offlineCount_few": "{{count}} offline",
+          "offlineCount_many": "{{count}} offline",
+          "offlineCount_other": "{{count}} offline",
+          "openMore": "Otevřete další terminál pro vysílání do něj",
+          "compose": "Sestavit",
+          "composeHint": "Napište příkaz. Ctrl+Enter ji odešle do skupiny",
+          "send": "Odeslat",
+          "pressEnter": "Stiskněte Enter",
+          "skipped_one": "Přeskočen {{count}} terminál, který je offline nebo žádá o heslo",
+          "skipped_few": "Přeskočeno {{count}} terminálů, které jsou offline nebo žádají o heslo",
+          "skipped_many": "Přeskočeno {{count}} terminálů, které jsou offline nebo žádají o heslo",
+          "skipped_other": "Přeskočeno {{count}} terminálů, které jsou offline nebo žádají o heslo"
+        },
+        "fill": {
+          "label": "Vyplnit heslo",
+          "done_one": "Heslo vyplněno v {{count}} terminálu",
+          "done_few": "Heslo vyplněno v {{count}} terminálech",
+          "done_many": "Heslo vyplněno v {{count}} terminálech",
+          "done_other": "Heslo vyplněno v {{count}} terminálech",
+          "noPassword_one": "Žádné uložené heslo pro {{count}} terminál",
+          "noPassword_few": "Žádné uložené heslo pro {{count}} terminály",
+          "noPassword_many": "Žádné uložené heslo pro {{count}} terminálů",
+          "noPassword_other": "Žádné uložené heslo pro {{count}} terminálů",
+          "notAsking_one": "{{count}} terminál neptá na heslo",
+          "notAsking_few": "{{count}} terminály se neptají na heslo",
+          "notAsking_many": "{{count}} terminálů se neptá na heslo",
+          "notAsking_other": "{{count}} terminálů se neptá na heslo"
+        },
+        "find": {
+          "all": "Hledat ve všech terminálech",
+          "badRegex": "Tento regulární výraz není platný",
+          "capped": "Zobrazují se první {{count}} výsledků"
+        },
+        "watch": {
+          "title": "Sledovat výstup",
+          "note": "Pravidla běží, když je Termix otevřený. Upozornění obsahují název pravidla a hostitele, nikdy ne výstup.",
+          "name": "Název pravidla",
+          "when": "Upozornit, když",
+          "kindMatch": "Výstup odpovídá",
+          "kindQuiet": "Výstup utichne",
+          "kindActivity": "Nový výstup na pozadí",
+          "pattern": "Text k vyhledání",
+          "seconds": "Sekundy ticha",
+          "add": "Přidat pravidlo",
+          "delete": "Smazat pravidlo",
+          "describeMatch": "Odpovídá {{pattern}}",
+          "describeQuiet_one": "Ticho po dobu {{count}} sekundy",
+          "describeQuiet_few": "Ticho po dobu {{count}} sekund",
+          "describeQuiet_many": "Ticho po dobu {{count}} sekund",
+          "describeQuiet_other": "Ticho po dobu {{count}} sekund",
+          "describeActivity": "Nový výstup na pozadí",
+          "nameRequired": "Najmenujte pravidlo",
+          "patternRequired": "Zadejte text k vyhledání",
+          "badRegex": "Tento regulární výraz není platný",
+          "secondsRequired": "Zadejte 1 sekundu nebo více",
+          "fired": "{{rule}} na {{host}}",
+          "saveFailed": "Nelze uložit pravidla sledování",
+          "active_one": "{{count}} pravidlo sledování zapnuto",
+          "active_few": "{{count}} pravidla sledování zapnuta",
+          "active_many": "{{count}} pravidel sledování zapnuto",
+          "active_other": "{{count}} pravidel sledování zapnuto"
+        },
+        "output": {
+          "save": "Uložit výstup",
+          "copy": "Kopírovat výstup",
+          "saveSelection": "Uložit výběr",
+          "empty": "Není co ukládat",
+          "copied": "Výstup zkopírován",
+          "copyFailed": "Výstup se nepodařilo zkopírovat"
+        },
+        "fix": {
+          "resetDisplay": "Obnovit zobrazení",
+          "clearScrollback": "Vymazat historii scrollování",
+          "resetShell": "Obnovit shell",
+          "resetShellTitle": "Obnovit shell?",
+          "resetShellDescription": "Tím se na příkazovém řádku zadá `stty sane` a `reset`. Jakýkoli text na řádku se spustí spolu s nimi."
+        },
+        "keys": {
+          "title": "Odeslat klávesu",
+          "custom": "Ctrl + písmeno",
+          "customTitle": "Odeslat Ctrl + písmeno",
+          "customDescription": "Zadejte písmeno, které chcete odeslat s Ctrl"
+        },
+        "menu": {
+          "copy": "Kopírovat",
+          "paste": "Vložit",
+          "selectAll": "Vybrat vše",
+          "find": "Hledat",
+          "clear": "Vymazat"
+        },
+        "openTerminalFirst": "Otevřete SSH terminál pro použití jeho nástrojů"
+      },
+      "operations": {
+        "check": {
+          "title": "Zkontrolovat SSH přihlášení"
+        },
+        "history": {
+          "title": "Nedávné příkazy"
+        },
+        "open": {
+          "title": "Otevřít relaci terminálu",
+          "description": "Otevře skutečný terminál na hostiteli, který zůstává otevřený mezi jednotlivými voláními, což je vhodné pro programy, které se ptají na vstup nebo běží neustále. Vrátí sessionId. Uživatel může stejnou relaci otevřít v kartě pro sledování nebo převzetí ovládání. Pro spuštění jediného příkazu je jednodušší použít Spustit příkaz."
+        },
+        "send": {
+          "title": "Zadat text do relace terminálu",
+          "description": "Zadá text do relace z operace Otevřít relaci terminálu a vrátí výstup, který hostitel po zadání vytiskl. resourceKey je sessionId.",
+          "text": "Text",
+          "enter": "Po zadání stisknout Enter",
+          "wait": "Čekat na výstup (sekundy)"
+        },
+        "screen": {
+          "title": "Přečíst výstup relace terminálu",
+          "description": "Vrátí nejnovější výstup relace z operace Otevřít relaci terminálu jako prostý text. resourceKey je sessionId."
+        },
+        "close": {
+          "title": "Zavřít relaci terminálu",
+          "description": "Ukončí relaci z operace Otevřít relaci terminálu. resourceKey je sessionId."
+        },
+        "run": {
+          "title": "Spustit příkaz",
+          "description": "Spustí shell příkaz na hostiteli přes SSH a vrátí jeho výstup a návratový kód. Neotevírá se terminál, takže programy, které se ptají na vstup, nedostanou odpověď.",
+          "command": "Příkaz",
+          "timeout": "Ukončit po (sekundy)"
+        },
+        "login": {
+          "title": "SSH přihlášení"
+        },
+        "sessions": {
+          "title": "Otevřené relace terminálu"
+        },
+        "session": {
+          "title": "Relace terminálu",
+          "state": "Stav",
+          "started": "Začátek"
+        }
+      },
+      "card": {
+        "title": "Otevřené terminály",
+        "loading": "Načítání...",
+        "empty": "Žádné otevřené relace terminálu",
+        "agent": "AI",
+        "connected": "Připojeno",
+        "detached": "Odpojeno",
+        "tmux": "tmux {{name}}",
+        "refresh": "Obnovit"
+      }
     }
   }
 }

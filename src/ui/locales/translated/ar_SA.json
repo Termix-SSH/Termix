@@ -2256,6 +2256,992 @@
           "title": "متصل"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "إضافة",
+        "arrowDown": "سهم لأسفل",
+        "arrowLeft": "سهم لليسار",
+        "arrowRight": "سهم لليمين",
+        "arrowUp": "سهم لأعلى",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "تم",
+        "editQuickKeys": "تعديل المفاتيح السريعة",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "لصق",
+        "quickKeyPlaceholder": "مثال: sudo ",
+        "quickKeysDesc": "انقر على × للإزالة. يدعم حتى 8 أحرف.",
+        "quickKeysTitle": "المفاتيح السريعة",
+        "removeQuickKey": "إزالة",
+        "resetDefaults": "إعادة تعيين إلى الإعدادات الافتراضية",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "نفق Cloudflare (Zero Trust)",
+        "cloudflareTunnelDesc": "الاتصال بالمضيفين الموجودين خلف نفق Cloudflare باستخدام نقل WebSocket الأصلي دون فتح المنفذ الخام 22 للإنترنت العام.",
+        "enableCloudflareTunnel": "تفعيل نفق Cloudflare",
+        "enableCloudflareTunnelDesc": "توجيه حركة مرور SSH عبر Cloudflare Zero Trust (WSS) باستخدام العنوان الرئيسي للمضيف بدلاً من مقابس TCP المباشرة.",
+        "cloudflareTunnelHostname": "اسم مضيف النفق",
+        "cloudflareTunnelHostnameDesc": "نطاق عام موجه إلى خدمة SSH الأصلية الخاصة بك في نفق Cloudflare (اتركه فارغًا لاستخدام العنوان الرئيسي للمضيف).",
+        "cloudflareTunnelPort": "منفذ النفق",
+        "cloudflareTunnelPortDesc": "منفذ HTTPS/WSS على Cloudflare (الافتراضي هو 443).",
+        "cloudflareTunnelClientId": "معرف عميل رمز الخدمة",
+        "cloudflareTunnelClientIdDesc": "رأس CF-Access-Client-Id اختياري. مطلوب فقط إذا كانت سياسة Cloudflare Access Zero Trust تفرض استخدام رموز الخدمة (Service Tokens).",
+        "cloudflareTunnelClientSecret": "سر عميل رمز الخدمة",
+        "cloudflareTunnelClientSecretDesc": "رأس CF-Access-Client-Secret الاختياري للمصادقة عبر Cloudflare Access.",
+        "clipboardHttpWarning": "تعذر قراءة الحافظة. بعض المتصفحات تقيد الوصول إلى الحافظة خارج HTTPS - جرّب Ctrl+V بدلاً من ذلك، أو قم بتشغيل Termix عبر HTTPS.",
+        "connecting": "جارٍ الاتصال...",
+        "connectionLost": "انقطع الاتصال",
+        "requestAccess": "طلب الوصول",
+        "verifyAccess": "التحقق",
+        "recording": "تسجيل",
+        "editHost": "تعديل المضيف",
+        "connectionRejected": "رفض الخادم الاتصال. يرجى التحقق من إعدادات المصادقة والشبكة.",
+        "connectionTimeout": "انتهت مهلة الاتصال",
+        "hostKeyRejected": "فشل التحقق من مفتاح مضيف SSH. تم إلغاء الاتصال.",
+        "linkDialogCopy": "نسخ",
+        "linkDialogOpen": "فتح",
+        "linkDialogTitle": "فتح الرابط",
+        "maxReconnectAttemptsReached": "تم الوصول إلى الحد الأقصى لمحاولات إعادة الاتصال",
+        "noHostSelected": "لم يتم تحديد مضيف",
+        "passwordPromptFillTitle": "هل تريد ملء كلمة المرور المحفوظة في هذا الطلب؟",
+        "suPasswordFillTitle": "هل تريد ملء كلمة المرور المحفوظة لـ {{user}}؟",
+        "reconnect": "إعادة الاتصال",
+        "reconnected": "تمت إعادة الاتصال بنجاح",
+        "reconnecting": "جارٍ إعادة الاتصال... ({{attempt}}/{{max}})",
+        "autoReconnecting": "انقطع الاتصال، جارٍ إعادة الاتصال...",
+        "searchCaseSensitive": "تطابق حالة الأحرف",
+        "searchClose": "إغلاق (Escape)",
+        "searchNext": "التالي (Enter)",
+        "searchNoResults": "لا توجد نتائج",
+        "searchPlaceholder": "بحث",
+        "searchPrevious": "السابق (Shift+Enter)",
+        "searchRegex": "استخدام التعبيرات النمطية",
+        "searchResultCount": "{{index}} من {{count}}",
+        "searchWholeWord": "تطابق الكلمة كاملة",
+        "sessionTakenOver": "تم فتح هذه الجلسة في نافذة أو علامة تبويب أخرى.",
+        "tmuxAttached": "العملاء المتصلون",
+        "tmuxAttachedCount_zero": "0 مرفق",
+        "tmuxAttachedCount_one": "{{count}} مرفق",
+        "tmuxAttachedCount_two": "{{count}} مرفق",
+        "tmuxAttachedCount_few": "{{count}} مرفقات",
+        "tmuxAttachedCount_many": "{{count}} مرفقًا",
+        "tmuxAttachedCount_other": "{{count}} مرفق",
+        "tmuxCopyHint": "عدّل التحديد واضغط Enter للنسخ إلى الحافظة",
+        "tmuxCreateNew": "بدء جلسة جديدة",
+        "tmuxDetached": "تم فصل الجلسة عن tmux",
+        "tmuxLastActivity": "آخر نشاط",
+        "tmuxSessionAttached": "تمت إرفاق جلسة tmux: {{name}}",
+        "tmuxSessionCreated": "تم إنشاء جلسة tmux: {{name}}",
+        "tmuxSessionPickerDesc": "تم العثور على جلسات tmux موجودة على هذا المضيف. اختر واحدة لإعادة الاتصال أو أنشئ جلسة جديدة.",
+        "tmuxSessionPickerTitle": "جلسات tmux",
+        "tmuxTimeDays": "منذ {{count}} يوم",
+        "tmuxTimeHours": "{{count}} ساعة مضت",
+        "tmuxTimeJustNow": "الآن",
+        "tmuxTimeMinutes": "{{count}} دقيقة مضت",
+        "tmuxUnavailable": "لم يتم تثبيت tmux على المضيف البعيد، سيتم الرجوع إلى shell القياسي",
+        "tmuxWindowCount_zero": "لا توجد نوافذ",
+        "tmuxWindowCount_one": "نافذة واحدة",
+        "tmuxWindowCount_two": "نوافذتان",
+        "tmuxWindowCount_few": "{{count}} نوافذ",
+        "tmuxWindowCount_many": "{{count}} نافذة",
+        "tmuxWindowCount_other": "{{count}} نافذة",
+        "tmuxWindows": "النوافذ",
+        "unknownError": "حدث خطأ غير معروف",
+        "websocketAbnormalClose": "تم إغلاق الاتصال بشكل غير متوقع. قد يكون ذلك بسبب مشكلة في إعدادات الوكيل العكسي أو SSL. يرجى التحقق من سجلات الخادم.",
+        "websocketError": "خطأ في اتصال WebSocket",
+        "clipboardReadFailed": "فشل في القراءة من الحافظة. تأكد من منح أذونات الحافظة.",
+        "clipboardWriteFailed": "فشل في النسخ إلى الحافظة. تأكد من أن الصفحة تعمل عبر HTTPS أو localhost.",
+        "connected": "متصل",
+        "totpCodeLabel": "رمز التحقق",
+        "duplicateTab": "تكرار علامة التبويب",
+        "imageChooseFile": "اختر ملف صورة",
+        "imageUploaded": "تم رفع الصورة: {{path}}",
+        "imageClipboardUnavailable": "لا يمكن لهذا المتصفح قراءة الصور من الحافظة",
+        "imageClipboardEmpty": "لم يتم العثور على صورة في الحافظة",
+        "fileDropHint": "أفلت ملفًا لرفعه",
+        "fileDropFolder": "لا يمكن رفع المجلدات. أفلت الملفات الموجودة بداخلها بدلاً من ذلك",
+        "fileTooLarge": "{{name}} أكبر من 50 ميجابايت. ارفع ملفات أكبر باستخدام rz أو مدير الملفات",
+        "localShell": "محطة shell المحلية",
+        "localBackendUnreachable": "الخادم المحلي غير متاح",
+        "processExited": "انتهت العملية ({{code}})",
+        "sharedAuthLoadFailed": "فشل تحميل بيانات تسجيل الدخول المشتركة لـ SSH",
+        "sessionExpiredLogin": "انتهت جلسة Termix الخاصة بك. سجّل الدخول مرة أخرى.",
+        "imageUploadFailed": "فشل رفع الصورة",
+        "imageUploadedNotPasted": "تم رفع الصورة، لكن الطرفية لم تكن مفتوحة للصقها: {{path}}",
+        "fileUploaded": "تم رفع الملف: {{path}}",
+        "fileUploadFailed": "فشل رفع الملف",
+        "fileUploadedNotPasted": "تم رفع الملف، لكن الطرفية لم تكن مفتوحة للصق المسار: {{path}}",
+        "clipboardImageReadFailed": "تعذر قراءة الحافظة",
+        "autocompleteHintComplete": "Tab أو Enter للإكمال",
+        "autocompleteHintNavigate": "↑↓ للتنقل",
+        "autocompleteHintClose": "Esc للإغلاق",
+        "cloudflareTunnelClientSecretPlaceholder": "سر رمز الخدمة الاختياري",
+        "cloudflareTunnelClientSecretPlaceholderNew": "سر رمز الخدمة الجديد",
+        "secretSaved": "تم الحفظ",
+        "secretReplace": "استبدال",
+        "secretClear": "مسح",
+        "secretCancel": "إلغاء",
+        "hideSecret": "إخفاء السر",
+        "showSecret": "إظهار السر",
+        "sessionEndedKeepOpen": "انتهت الجلسة. اضغط Enter لإعادة الاتصال.",
+        "askUsername": {
+          "title": "تسجيل الدخول باسم",
+          "description": "{{host}} يطلب اسم مستخدم في كل مرة. اكتب الاسم الذي تريد تسجيل الدخول به.",
+          "connect": "اتصال",
+          "cancelled": "لم يتم تقديم اسم مستخدم"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "فصل tmux",
+        "detachTmuxDescription": "فصل عن جلسة tmux",
+        "image": "صورة",
+        "label": "شريط أدوات المحطة الطرفية",
+        "more": "المزيد",
+        "paste": "لصق صورة",
+        "settingsTitle": "شريط الأدوات",
+        "upload": "رفع صورة",
+        "uploadingImage": "جارٍ الرفع...",
+        "tools": "الأدوات"
+      },
+      "history": {
+        "noTerminalSelected": "لم يتم تحديد محطة طرفية",
+        "noTerminalSelectedHint": "افتح علامة تبويب محطة SSH لعرض سجل الأوامر الخاص بها",
+        "searchPlaceholder": "البحث في السجل...",
+        "clearAll": "مسح الكل",
+        "noHistoryEntries": "لا توجد إدخالات في السجل",
+        "trackingDisabled": "تتبع السجل معطل",
+        "trackingDisabledHint": "قم بتشغيل سجل الأوامر في علامة تبويب محطة SSH الخاصة بهذا المضيف.",
+        "commandCount_zero": "لا توجد أوامر",
+        "commandCount_one": "أمر واحد",
+        "commandCount_two": "أمران",
+        "commandCount_few": "{{count}} أوامر",
+        "commandCount_many": "{{count}} أمرًا",
+        "commandCount_other": "{{count}} أمر",
+        "deleteConfirm": "هل تريد إزالة هذا الأمر من السجل؟",
+        "clearAllConfirm": "هل تريد مسح سجل الأوامر بالكامل لهذا المضيف؟",
+        "clearFailed": "تعذر مسح السجل",
+        "deleteFailed": "تعذر إزالة الأمر",
+        "settingsTitle": "إعدادات السجل"
+      },
+      "terminalPanels": {
+        "settingsTitle": "الألواح"
+      },
+      "touchInput": {
+        "enabled": "تفعيل الإدخال باللمس",
+        "enabledDesc": "السماح بالتمرير بإصبع واحد في المحطات الطرفية",
+        "momentumEnabled": "تفعيل الزخم",
+        "momentumEnabledDesc": "استمرار التمرير لفترة وجيزة بعد السحب",
+        "advanced": "متقدم",
+        "resetDefaults": "إعادة تعيين إلى الإعدادات الافتراضية",
+        "dragThreshold": "عتبة السحب",
+        "maxWheelDelta": "الحد الأقصى لفرق العجلة",
+        "momentumSampleWindow": "نافذة عينة الزخم",
+        "releaseGracePeriod": "فترة سماح للإفلات",
+        "minimumVelocity": "الحد الأدنى للسرعة",
+        "maximumVelocity": "الحد الأقصى للسرعة",
+        "maximumDuration": "الحد الأقصى للمدة",
+        "maximumTravel": "الحد الأقصى للمسافة",
+        "decayTime": "وقت التضاؤل",
+        "pixelsPerTick": "البكسلات لكل نبضة",
+        "maximumFrameInterval": "الحد الأقصى لفاصل الإطار",
+        "maximumTicksPerFrame": "الحد الأقصى للنبضات لكل إطار"
+      },
+      "imageStorage": {
+        "instanceId": "معرف جلسة المحطة الطرفية",
+        "instanceIdDesc": "معرف المثيل (Instance ID) لإحدى علامات التبويب الطرفية المتصلة، يُستخدم لاختبار الرؤية.",
+        "selectedModeUnavailable": "غير متاح",
+        "test": "اختبار",
+        "testing": "جارٍ الاختبار...",
+        "testFailed": "فشل اختبار تخزين الصور",
+        "testConnected": "جلسة الطرفية متصلة.",
+        "testNotConnected": "لا توجد جلسة طرفية متصلة بهذا المعرف.",
+        "testSelectedMode": "سيستخدم الرفع: {{mode}}",
+        "testLocalVisible": "المجلد المحلي مرئي من المضيف المتصل.",
+        "testLocalNotVisible": "المجلد المحلي غير مرئي من المضيف المتصل."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "إدخال اللمس",
+            "images": "تخزين الصور",
+            "sessions": "الجلسات",
+            "x11": "إعادة توجيه X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "استمرارية جلسة الطرفية",
+            "description": "مدى بقاء الطرفية المتقطعة نشطة على الخادم قبل إغلاقها. الحد الأدنى 1، والحد الأقصى 1440 دقيقة. للجلسات التي يجب أن تستمر لفترة أطول، فعّل Auto-Tmux على المضيف."
+          },
+          "commandHistoryEnabled": {
+            "label": "سجل الأوامر",
+            "description": "السماح بتسجيل سجل الأوامر. عند التعطيل، لن يتم حفظ السجل بغض النظر عن إعدادات كل مضيف."
+          },
+          "imageStorageMode": {
+            "label": "وضع التخزين",
+            "description": "مكان كتابة الصور المُلصقة والمرفوعة في الطرفية. الوضع التلقائي يختار بناءً على الاتصال، بينما المحلي والبعيد (SFTP) ثابتان.",
+            "auto": "تلقائي",
+            "local": "محلي",
+            "remoteSftp": "بعيد (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "المجلد المحلي",
+            "description": "المسار المطلق على خادم Termix حيث يكتب الوضع المحلي الصور. لا يظهر بعد الحفظ. إذا كان فارغاً، يستخدم TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "مسار المضيف",
+            "description": "عرض جانب المضيف للمجلد المحلي الذي تتلقاه وكلاء الطرفية."
+          },
+          "imageTtlMs": {
+            "label": "مدة الحياة (TTL) (مللي ثانية)",
+            "description": "مدى بقاء الصورة المرفوعة، بالمللي ثانية. إذا كان فارغاً، يستخدم TERMIX_IMAGE_TTL_MS أو ساعة واحدة."
+          },
+          "imageMaxCount": {
+            "label": "الحد الأقصى لعدد الصور",
+            "description": "أقصى عدد من الصور المحفوظة في وقت واحد. إذا كان فارغاً، يستخدم TERMIX_MAX_IMAGE_COUNT أو 100."
+          },
+          "imageMaxBytes": {
+            "label": "الحد الأقصى للبايتات المخزنة",
+            "description": "أقصى عدد من بايتات الصور المحفوظة في وقت واحد. إذا كان فارغاً، يستخدم TERMIX_MAX_IMAGE_STORAGE_BYTES أو 5 جيجابايت."
+          },
+          "sessionPersistence": {
+            "label": "الحفاظ على الجلسات بعد قطع الاتصال",
+            "description": "إبقاء الطرفية المتقطعة نشطة على الخادم للمدة المذكورة أعلاه، بحيث يعيد فتح علامة التبويب استئناف العمل من حيث توقف."
+          },
+          "x11Display": {
+            "label": "خادم X لإعادة توجيه X11",
+            "description": "المكان الذي تظهر فيه النوافذ من الأجهزة التي تستخدم إعادة توجيه X11، مثل localhost:0. يجب أن يكون هذا الخادم قابلاً للوصول من خادم Termix، لذا فهو مخصص في الغالب لتطبيق سطح المكتب مع VcXsrv أو XQuartz أو Xwayland على هذا الكمبيوتر. اتركه فارغًا لإيقاف إعادة توجيه X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "إظهار شريط الأدوات",
+            "description": "شريط على حافة الطرفية يحتوي على أدوات هذا المضيف والإحصائيات المباشرة."
+          },
+          "enableTerminalPanels": {
+            "label": "إظهار شريط الألواح",
+            "description": "شريط بجانب الطرفية يفتح ألواح الملفات والحاويات والمقاييس."
+          },
+          "terminalPanelSide": {
+            "label": "الموقع",
+            "description": "المكان الذي يفتح فيه اللوح أولاً. يمكنك لا يزال تحريكه من اللوح.",
+            "right": "يمين",
+            "left": "يسار",
+            "bottom": "أسفل"
+          },
+          "terminalPanelButtons": {
+            "label": "الألواح",
+            "description": "تشغيل أو إيقاف الألواح وتغيير ترتيبها.",
+            "reset": "إعادة تعيين",
+            "moveUp": "نقل لأعلى",
+            "moveDown": "نقل لأسفل"
+          },
+          "terminalToolbarPosition": {
+            "label": "الموقع",
+            "description": "الحافة التي يظهر عليها شريط الأدوات في الطرفية.",
+            "bottom": "أسفل",
+            "top": "أعلى"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "الإحصائيات المباشرة",
+            "description": "إظهار إحصائيات المضيف المباشرة على الجانب الأيمن من شريط الأدوات."
+          },
+          "enableCommandHistory": {
+            "label": "سجل الأوامر",
+            "description": "تسجيل الأوامر التي يتم تشغيلها في هذه الطرفية للسجل والإكمال التلقائي"
+          },
+          "connectFrom": {
+            "label": "الاتصال من (تطبيق الهاتف)",
+            "description": "أين يفتح تطبيق الهاتف SSH لهذا المضيف: الهاتف، هذا الخادم، أو الهاتف عندما يتمكن من الوصول إلى المضيف.",
+            "auto": "تلقائي",
+            "device": "الهاتف",
+            "server": "هذا الخادم"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "نفق Cloudflare",
+            "description": "توجيه حركة SSH عبر Cloudflare Zero Trust باستخدام WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "اسم مضيف النفق",
+            "description": "اسم المضيف العام لـ Cloudflare Tunnel"
+          },
+          "cloudflareTunnelPort": {
+            "label": "منفذ النفق",
+            "description": "منفذ HTTPS/WSS على حافة Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "معرف عميل رمز خدمة Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "سر العميل الخاص برمز الخدمة لـ Cloudflare Access"
+          },
+          "enableTerminal": {
+            "label": "تفعيل الطرفية",
+            "description": "توفير طرفية SSH لهذا المضيف."
+          },
+          "theme": {
+            "label": "السمة"
+          },
+          "cursorBlink": {
+            "label": "مؤشر وامض"
+          },
+          "cursorStyle": {
+            "label": "نمط المؤشر"
+          },
+          "fontSize": {
+            "label": "حجم الخط"
+          },
+          "fontFamily": {
+            "label": "الخط"
+          },
+          "scrollback": {
+            "label": "التمرير الخلفي"
+          },
+          "letterSpacing": {
+            "label": "تباعد الحروف"
+          },
+          "padding": {
+            "label": "الحشو"
+          },
+          "lineHeight": {
+            "label": "ارتفاع السطر"
+          },
+          "bellStyle": {
+            "label": "الجرس"
+          },
+          "minimumContrastRatio": {
+            "label": "نسبة التباين الدنيا"
+          },
+          "backgroundImage": {
+            "label": "صورة الخلفية"
+          },
+          "backgroundImageOpacity": {
+            "label": "شفافية صورة الخلفية"
+          },
+          "customThemeColors": {
+            "label": "ألوان السمة المخصصة"
+          },
+          "rightClickSelectsWord": {
+            "label": "النقر بزر الماوس الأيمن يحدد الكلمة"
+          },
+          "wheelZoom": {
+            "label": "التكبير باستخدام Ctrl أو Cmd مع التمرير"
+          },
+          "macOptionIsMeta": {
+            "label": "Option هو Meta"
+          },
+          "fastScrollModifier": {
+            "label": "مفتاح التمرير السريع"
+          },
+          "fastScrollSensitivity": {
+            "label": "سرعة التمرير السريع"
+          },
+          "backspaceMode": {
+            "label": "مسح الخلفي"
+          },
+          "autoMosh": {
+            "label": "تشغيل Mosh تلقائياً"
+          },
+          "moshCommand": {
+            "label": "أمر Mosh"
+          },
+          "autoTmux": {
+            "label": "تشغيل tmux تلقائياً"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "اسأل عندما توجد جلسة tmux واحدة"
+          },
+          "useSSHTitle": {
+            "label": "استخدام عنوان SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "تلوين الصيغة"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "فئات تلوين الصيغة"
+          },
+          "linkClickBehavior": {
+            "label": "النقر على الرابط"
+          },
+          "localEcho": {
+            "label": "الصدى المحلي"
+          },
+          "passwordPromptAutoFill": {
+            "label": "اقتراح ملء مطالبات كلمة المرور"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "ملء مطالبات sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "ملء مطالبات su"
+          },
+          "autoReconnect": {
+            "label": "إعادة الاتصال تلقائياً"
+          },
+          "terminalToolbarLabels": {
+            "label": "تسميات الأزرار",
+            "description": "تظهر الأيقونات فقط في الشاشات الضيقة تلقائياً.",
+            "labeled": "أيقونات وتسميات",
+            "icons": "أيقونات فقط"
+          },
+          "terminalToolbarButtons": {
+            "label": "الأزرار",
+            "description": "تفعيل أو تعطيل الأزرار وتغيير ترتيبها.",
+            "reset": "إعادة تعيين",
+            "moveUp": "تحريك لأعلى",
+            "moveDown": "تحريك لأسفل",
+            "tmuxHint": "يظهر فقط عند الاتصال بـ tmux"
+          },
+          "keepOpenOnExit": {
+            "label": "إبقاء علامة التبويب مفتوحة عند الخروج"
+          },
+          "forwardX11": {
+            "label": "إعادة توجيه X11",
+            "description": "عرض نوافذ البرامج الرسومية التي تبدأ تشغيلها في الطرفية، مثل xclock أو أداة الإعدادات. يتطلب إعداد خادم X في الإعدادات، وتفعيل SSH Terminal، وتعيين X11Forwarding إلى yes على الجهاز."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "إكمال الأوامر تلقائياً",
+            "description": "اضغط على Tab أثناء كتابة اسم الأمر للاختيار من الأوامر التي قمت بتشغيلها سابقاً. لا تزال أسماء الملفات والحجج تُكتمل داخل shell."
+          },
+          "customThemes": {
+            "label": "المظاهر المحفوظة"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "إظهار أزرار الماكرو دائماً",
+            "description": "إبقاء أزرار التشغيل والحذف أسفل كل ماكرو مرئية. عطّلها لإظهارها فقط عند التمرير فوقها."
+          },
+          "historyAlwaysShowActions": {
+            "label": "إظهار أزرار السجل دائماً",
+            "description": "إبقاء أزرار النسخ والحذف أسفل كل أمر مرئية. عطّلها لإظهارها فقط عند التمرير فوقها."
+          },
+          "displayTitle": "العرض",
+          "zmodem": {
+            "label": "نقل الملفات rz و sz",
+            "description": "تحميل وتنزيل الملفات باستخدام rz و sz (lrzsz) مباشرة في الطرفية."
+          },
+          "rightClickAction": {
+            "label": "النقر بزر الماوس الأيمن في الطرفية",
+            "description": "اضغط باستمرار على Shift لعرض قائمة الطرفية بدلاً من ذلك، أو للنسخ واللصق إذا كانت القائمة هي خيارك هنا",
+            "copyPaste": "نسخ أو لصق",
+            "menu": "قائمة الطرفية",
+            "native": "قائمة المتصفح"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V للصق",
+            "description": "قم بإيقاف التشغيل لإرسال Ctrl+V إلى shell. لا يزال Ctrl+Shift+V للصق"
+          },
+          "copyOnSelect": {
+            "label": "نسخ النص المحدد تلقائيًا",
+            "description": "ينسخ النص بمجرد تحديده في الطرفية"
+          },
+          "gpuRendering": {
+            "label": "العرض باستخدام GPU",
+            "description": "رسم الطرفية باستخدام WebGL، مما يحافظ على الأداء مع المخرجات الثقيلة. قم بإيقاف التشغيل إذا بدت النصوص بشكل خاطئ."
+          },
+          "inlineImages": {
+            "label": "الصور المضمنة",
+            "description": "عرض الصور التي تطبعها البرامج بتنسيق sixel أو iTerm، مثل chafa أو معاينات yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "الطرفية المحلية"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "استخدام جلسات الطرفية المباشرة",
+          "description": "يسمح للميزات الأخرى، مثل مشاركة الجلسات وتسجيلها، بالوصول إلى جلسات الطرفية المباشرة الخاصة بك."
+        },
+        "history": {
+          "title": "قراءة سجل الأوامر",
+          "description": "يسمح للميزات الأخرى، مثل مساعد الذكاء الاصطناعي، بقراءة سجل الأوامر الخاص بك."
+        },
+        "monitor": {
+          "title": "مراقبة جلسات الجميع",
+          "description": "يسمح للميزات الأخرى، مثل تسجيل الجلسة، بإدراج ومراقبة وإنهاء جلسات الطرفية المباشرة لجميع المستخدمين."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "الطرفية",
+        "addHost": "إضافة مضيف",
+        "applyGlobalThemeTooltip": "تطبيق هذا المظهر",
+        "backgroundImageDesc": "رابط اختياري لصورة خلفية الطرفية",
+        "backgroundImageLabel": "رابط صورة الخلفية",
+        "backgroundImageOpacityLabel": "شفافية صورة الخلفية",
+        "backspaceMode": "وضع مسح الخلفي",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "وضع مسح الخلفي",
+        "backspaceModeNormal": "عادي (DEL)",
+        "behaviorAndAdvanced": "السلوك والمتقدم",
+        "bellStyle": "نمط الجرس",
+        "bellStyleBoth": "كلاهما",
+        "bellStyleLabel": "نمط الجرس",
+        "bellStyleNone": "لا شيء",
+        "bellStyleSound": "صوتي",
+        "bellStyleVisual": "بصري",
+        "colorTheme": "مظهر الألوان",
+        "cursorBlink": "وميض المؤشر",
+        "cursorBlinking": "وميض المؤشر",
+        "cursorBlinkingDesc": "تفعيل تأثير الوميض لمؤشر الطرفية",
+        "cursorStyle": "نمط المؤشر",
+        "cursorStyleBar": "شريط",
+        "cursorStyleBlock": "كتلة",
+        "cursorStyleLabel": "نمط المؤشر",
+        "cursorStyleUnderline": "تسطير",
+        "customThemeAnsiColors": "ألوان ANSI",
+        "customThemeBackground": "الخلفية",
+        "customThemeBlack": "أسود",
+        "customThemeBlue": "أزرق",
+        "customThemeBrightBlack": "أسود ساطع",
+        "customThemeBrightBlue": "أزرق ساطع",
+        "customThemeBrightCyan": "سماوي ساطع",
+        "customThemeBrightGreen": "أخضر ساطع",
+        "customThemeBrightMagenta": "أرجواني ساطع",
+        "customThemeBrightRed": "أحمر ساطع",
+        "customThemeBrightWhite": "أبيض ساطع",
+        "customThemeBrightYellow": "أصفر ساطع",
+        "customThemeColors": "ألوان مخصصة",
+        "customThemeCursor": "المؤشر",
+        "customThemeCursorAccent": "لون المؤشر الثانوي",
+        "customThemeCyan": "سماوي",
+        "customThemeForeground": "المقدمة",
+        "customThemeGreen": "أخضر",
+        "customThemeMagenta": "أرجواني",
+        "customThemeRed": "أحمر",
+        "customThemeResetTooltip": "إعادة التعيين إلى الإعدادات الافتراضية",
+        "customThemeSelection": "الاختيار",
+        "customThemeWhite": "أبيض",
+        "customThemeYellow": "أصفر",
+        "deleteGlobalThemeTooltip": "حذف هذا السمة",
+        "docsLink": "عرض التوثيق",
+        "enableAutoMosh": "تفعيل Mosh التلقائي",
+        "enableAutoMoshDesc": "استخدام Mosh بدلاً من SSH إذا كان متاحاً",
+        "enableAutoTmux": "تفعيل tmux التلقائي",
+        "autoTmuxAskWhenOne": "اسأل عندما توجد جلسة واحدة",
+        "autoTmuxAskWhenOneDesc": "إظهار منتقي الجلسات حتى مع وجود جلسة tmux واحدة، بحيث يمكن لعلامة تبويب جديدة بدء جلستها الخاصة بدلاً من الانضمام إليها",
+        "enableAutoTmuxDesc": "الحفاظ على بقاء shell وأي عمليات تعمل فيه نشطة عبر انقطاعات الاتصال وإعادة تشغيل المتصفح من خلال التشغيل داخل tmux (يجب تثبيت tmux على المضيف)",
+        "fastScrollModifier": "معدّل التمرير السريع",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "معدّل التمرير السريع",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "حساسية التمرير السريع",
+        "fastScrollSensitivityLabel": "حساسية التمرير السريع",
+        "fontFamily": "عائلة الخط",
+        "fontFamilyCustomHint": "اختر خطاً مضمناً، أو اختر مخصص واكتب الاسم الدقيق لخط مثبت بالفعل على نظامك (مثل MesloLGS NF، Noto Sans Mono). لا يمكن لـ Termix تثبيت الخطوط نيابة عنك، قم بتثبيتها على نظام التشغيل أولاً.",
+        "fontFamilyCustomOption": "مخصص...",
+        "fontFamilyCustomPlaceholder": "الاسم الدقيق للخط، مثل MesloLGS NF",
+        "fontFamilyLabel": "عائلة الخط",
+        "fontSize": "حجم الخط",
+        "fontSizeLabel": "حجم الخط",
+        "hostNotFound": "لم يتم العثور على المضيف",
+        "letterSpacing": "تباعد الأحرف",
+        "letterSpacingPx": "تباعد الأحرف (بكسل)",
+        "paddingPx": "الحشو (بكسل)",
+        "lineHeight": "ارتفاع السطر",
+        "lineHeightLabel": "ارتفاع السطر",
+        "linkClickBehaviorConfirm": "إظهار نافذة منبثقة لفتح أو نسخ الرابط",
+        "linkClickBehaviorDesc": "يتحكم في ما يحدث عند النقر على رابط في الطرفية. النقر مع Ctrl (Cmd على Mac) يفتحه دائماً على الفور. استخدم 'الافتراضي' لاتباع إعداد مستوى التطبيق.",
+        "linkClickBehaviorDirect": "الفتح مباشرة",
+        "linkClickBehaviorModifier": "الفتح بالنقر مع Ctrl (Cmd على Mac)",
+        "linkClickBehaviorLabel": "سلوك النقر على الرابط",
+        "loadingHost": "جارٍ تحميل المضيف...",
+        "localEchoAuto": "تلقائي",
+        "localEchoDesc": "توقع الضربات الآمنة القابلة للطباعة محلياً على الاتصالات البطيئة. لا يتم إعادة صدى مطالبات كلمة المرور أو مدخلات التحكم أبداً.",
+        "localEchoLabel": "إعادة الصدى المحلي",
+        "localEchoOff": "إيقاف",
+        "localEchoOn": "مفعّل دائماً",
+        "macOptionIsMetaLabel": "مفتاح Option يرسل Meta",
+        "macOptionIsMetaShortDesc": "عطّل لكتابة الأحرف الخاصة (مثل @ أو |) باستخدام مفتاح Option/Alt على macOS بدلاً من إرسال Meta",
+        "moshCommand": "أمر MOSH",
+        "moshCommandLabel": "أمر MOSH",
+        "noSavedThemes": "لا توجد سمات محفوظة بعد",
+        "none": "لا شيء",
+        "passwordPromptAutoFillDesc": "اقتراح ملء كلمة المرور المحفوظة عندما يطلبها الطرفي. عطّل لمنع ملء أي كلمة مرور تلقائياً على هذا المضيف.",
+        "passwordPromptAutoFillLabel": "اقتراح ملء كلمة المرور تلقائياً",
+        "autoReconnectLabel": "إعادة الاتصال التلقائي",
+        "autoReconnectDesc": "إعادة الاتصال تلقائياً عند انقطاع اتصال SSH، مثل بعد انقطاع الشبكة أو وضع السكون. يحافظ على سجل التمرير.",
+        "rightClickSelectsWord": "النقر بزر الماوس الأيمن يحدد الكلمة",
+        "rightClickSelectsWordLabel": "النقر بزر الماوس الأيمن يحدد الكلمة",
+        "rightClickSelectsWordShortDesc": "تحديد الكلمة تحت المؤشر عند النقر بزر الماوس الأيمن",
+        "wheelZoomLabel": "التكبير باستخدام Ctrl/Cmd + التمرير",
+        "wheelZoomShortDesc": "تغيير حجم الخط بالتمرير أثناء الضغط على Ctrl أو Cmd",
+        "saveAsGlobalTheme": "حفظ كسمة عالمية",
+        "saveGlobalThemeError": "فشل حفظ السمة",
+        "saveGlobalThemeNamePrompt": "أدخل اسماً لهذه السمة",
+        "saveGlobalThemeSuccess": "تم حفظ السمة",
+        "savedThemesLabel": "السمات المحفوظة",
+        "scrollbackBufferLabel": "ذاكرة التخزين المؤقت للتمرير",
+        "scrollbackMaxLines": "الحد الأقصى لعدد الأسطر المحفوظة في السجل",
+        "sudoPasswordAutoFill": "ملء كلمة مرور Sudo تلقائياً",
+        "sudoPasswordAutoFillDesc": "تخزين كلمة مرور sudo بحيث يمكن لمقاييس المضيف، ومطالبات الطرفي، وغيرها تشغيل الأوامر ذات الامتيازات تلقائياً.",
+        "sudoPasswordAutoFillLabel": "ملء كلمة مرور Sudo تلقائياً",
+        "suPasswordAutoFillLabel": "الملء التلقائي لكلمة مرور Su",
+        "suPasswordAutoFillDesc": "عند مطالبة su، اعرض كلمة المرور المحفوظة على مضيف آخر بنفس العنوان والمستخدم الذي ينتقل إليه su",
+        "syntaxCategoryIpAddresses": "عناوين IP",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1، 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "مستويات السجل",
+        "syntaxCategoryLogLevelsDesc": "error، warn، info، debug، fatal",
+        "syntaxCategoryNumbers": "أرقام موسومة",
+        "syntaxCategoryNumbersDesc": "port 8080، exit 1، status 404",
+        "syntaxCategoryPaths": "مسارات الملفات",
+        "syntaxCategoryPathsDesc": "/usr/share/doc، ~/file.txt",
+        "syntaxCategoryTimestamps": "الطوابع الزمنية",
+        "syntaxCategoryTimestampsDesc": "[12:34:56]، 2024-01-15",
+        "syntaxCategoryUrls": "عناوين URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "تلوين مخرجات الطرفي (الأخطاء، المسارات، عناوين IP، الطوابع الزمنية)",
+        "syntaxHighlightingLabel": "تلوين الصيغة",
+        "terminalAppearance": "مظهر الطرفي",
+        "theme": "السمة",
+        "themePreview": "معاينة السمة",
+        "useSSHTitleDesc": "تحديث عنوان اللسان من عنوان نافذة shell بدلاً من اسم المضيف",
+        "useSSHTitleLabel": "استخدام عنوان نافذة SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "نجاح"
+        },
+        "guac": {
+          "permissionLevel": "مستوى الإذن"
+        },
+        "deleteGlobalThemeConfirm": "حذف السمة {{name}}؟",
+        "keepOpenOnExitLabel": "إبقاء علامة التبويب مفتوحة عند الخروج",
+        "keepOpenOnExitDesc": "عند خروج shell أو إغلاق الاتصال، احتفظ بعلامة التبويب ومخرجاتها. اضغط Enter لإعادة الاتصال."
+      },
+      "nav": {
+        "history": "السجل",
+        "localTerminal": "طرفي محلي",
+        "terminal": "طرفي",
+        "macros": "الماكرو"
+      },
+      "keybindings": {
+        "openLocalTerminal": "فتح نافذة طرفية محلية جديدة",
+        "copy": "نسخ التحديد",
+        "paste": "لصق",
+        "clearConsole": "مسح وحدة التحكم",
+        "sendControlCode": "إرسال إشارة Ctrl+حرف",
+        "sendText": "إرسال نص",
+        "controlCodeLabel": "الحرف",
+        "textLabel": "النص المراد إرساله",
+        "appendEnterLabel": "اضغط Enter بعد الإرسال",
+        "clipboardPermissionNote": "قد يطلب الإذن للوصول إلى الحافظة عند الاستخدام الأول في بعض المتصفحات.",
+        "textRequired": "أدخل النص المراد إرساله",
+        "controlCodeRequired": "أدخل حرفاً واحداً لرمز التحكم",
+        "builtIn": {
+          "copyCtrlC": "نسخ التحديد (Ctrl+C، فقط عند تحديد نص)",
+          "copyCtrlShiftC": "نسخ التحديد (Ctrl+Shift+C)",
+          "copyCmdC": "نسخ التحديد (Cmd+C)",
+          "pasteCtrlShiftV": "لصق من الحافظة (Ctrl+Shift+V)",
+          "ctrlW": "إرسال Ctrl+W إلى shell (تم حظر إغلاق علامة تبويب المتصفح)",
+          "ctrlT": "إرسال Ctrl+T إلى shell (تم حظر فتح علامة تبويب المتصفح)",
+          "ctrlN": "إرسال Ctrl+N إلى shell (تم حظر فتح نافذة المتصفح)",
+          "ctrlQ": "إرسال Ctrl+Q إلى shell (تم حظر إغلاق المتصفح)"
+        },
+        "toggleBroadcast": "تفعيل أو إيقاف البث"
+      },
+      "macros": {
+        "title": "الماكرو",
+        "description": "تشغيل سلسلة محفوظة من الأوامر في طرفية، والاستجابة لما يرده الخادم.",
+        "target": "الهدف",
+        "noTerminal": "لا توجد طرفية مفتوحة",
+        "empty": "لا توجد ماكرو بعد",
+        "emptyHint": "أنشئ ماكرو لأتمتة سير عمل الطرفية، مثل تسجيل الدخول، إعادة تشغيل خدمة، أو الرد على المطالبات.",
+        "create": "ماكرو جديد",
+        "noMatches": "لا توجد ماكرو مطابقة.",
+        "stepCount_zero": "لا توجد خطوات",
+        "stepCount_one": "خطوة واحدة",
+        "stepCount_two": "خطوتان",
+        "stepCount_few": "{{count}} خطوات",
+        "stepCount_many": "{{count}} خطوة",
+        "stepCount_other": "{{count}} خطوة",
+        "back": "العودة إلى الماكرو",
+        "name": "الاسم",
+        "namePlaceholder": "إعادة تشغيل خادم الويب",
+        "nameRequired": "أعطِ الماكرو اسماً قبل الحفظ",
+        "descriptionLabel": "الوصف",
+        "descriptionPlaceholder": "ما يفعله هذا الماكرو (اختياري)",
+        "save": "حفظ",
+        "saved": "تم حفظ الماكرو",
+        "saveFailed": "تعذر حفظ الماكرو",
+        "delete": "حذف",
+        "deleteTitle": "حذف هذا الماكرو؟",
+        "deleteBody": "سيتم حذف \"{{name}}\" نهائياً. لا يمكن التراجع عن هذا الإجراء.",
+        "deleted": "تم حذف الماكرو",
+        "cancel": "إلغاء",
+        "run": "تشغيل",
+        "stop": "إيقاف",
+        "running": "جارٍ التشغيل...",
+        "completed": "انتهى الماكرو",
+        "failed": "فشل الماكرو",
+        "timedOut": "انتهت مهلة الانتظار عن {{pattern}}",
+        "needTerminal": "افتح طرفية واتصل بها أولاً",
+        "noSteps": "لا توجد خطوات لهذا الماكرو بعد. أضف واحدة أدناه.",
+        "addStep": "إضافة خطوة",
+        "removeStep": "إزالة خطوة",
+        "confirmRunTitle": "تشغيل هذا الماكرو؟",
+        "confirmRunBody": "سيرسل \"{{name}}\" أوامر إلى {{host}}.",
+        "confirmRunAction": "تشغيل الماكرو",
+        "stepTypes": {
+          "send": {
+            "label": "إرسال أمر",
+            "help": "يكتب النص في الطرفية، تماماً كما لو كنت قد كتبته بنفسك."
+          },
+          "wait": {
+            "label": "الانتظار حتى ظهور المخرجات",
+            "help": "يتوقف مؤقتاً حتى يطبع الخادم النص الذي تحدده، مثل مطالبة إدخال كلمة المرور."
+          },
+          "delay": {
+            "label": "توقف مؤقت",
+            "help": "ينتظر فترة زمنية ثابتة قبل الانتقال إلى الخطوة التالية."
+          },
+          "if": {
+            "label": "إذا احتوت المخرجات على",
+            "help": "يفحص كل ما طبعه الخادم حتى الآن، ثم ينفذ أحد الفرعين."
+          },
+          "repeat": {
+            "label": "تكرار",
+            "help": "ينفذ الخطوات الموجودة داخله عدداً محدداً من المرات."
+          }
+        },
+        "send": {
+          "text": "الأمر أو النص",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "اضغط Enter بعد الإرسال"
+        },
+        "wait": {
+          "pattern": "انتظر حتى تحتوي المخرجات على",
+          "patternPlaceholder": "كلمة المرور:",
+          "timeout": "التوقف بعد",
+          "onTimeout": "إذا لم تظهر أبداً",
+          "stop": "إيقاف الماكرو",
+          "continue": "المتابعة على أي حال"
+        },
+        "delay": {
+          "duration": "انتظر لمدة"
+        },
+        "ifStep": {
+          "pattern": "إذا احتوت المخرجات على",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "ثم قم بذلك",
+          "else": "بخلاف ذلك، قم بذلك"
+        },
+        "repeat": {
+          "count": "عدد المرات",
+          "times": "مرات"
+        },
+        "match": {
+          "useRegex": "التطابق باستخدام تعبير نمطي",
+          "invalidRegex": "ليس تعبيراً نمطياً صالحاً، سيتم التطابق كنص عادي"
+        },
+        "seconds": "ثوانٍ",
+        "search": "البحث في الماكرو",
+        "settingsTitle": "إعدادات الماكرو"
+      },
+      "errors": {
+        "remoteServerRequired": "الخادم البعيد مطلوب. قم بتوصيل خادم بعيد في الإعدادات لاستخدام هذا نوع الاتصال."
+      },
+      "plugin": {
+        "name": "طرفية SSH",
+        "description": "جلسات طرفية SSH مع علامات تبويب، وشاشة مقسمة، وسجل، ومacrOs، وطرفية محلية في تطبيق سطح المكتب."
+      },
+      "zmodem": {
+        "waiting": "المضيف في انتظار الملفات (rz).",
+        "choose": "اختر الملفات",
+        "sending": "جارٍ تحميل {{name}}",
+        "receiving": "جارٍ تنزيل {{name}}",
+        "cancel": "إلغاء النقل"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "بث الإدخال",
+          "stop": "إيقاف البث",
+          "stopShort": "إيقاف",
+          "on": "البث مفعّل",
+          "paused": "البث متوقف مؤقتًا",
+          "pausedForPassword": "متوقف مؤقتًا عند مطالبة كلمة المرور",
+          "pause": "إيقاف مؤقت",
+          "resume": "استئناف",
+          "members_zero": "لا توجد طرفيات",
+          "members_one": "طرفية واحدة",
+          "members_two": "طرفيتان",
+          "members_few": "{{count}} طرفيات",
+          "members_many": "{{count}} طرفية",
+          "members_other": "{{count}} طرفية",
+          "allOpen": "الكل مفتوح",
+          "thisSplit": "هذا التقسيم",
+          "sameFolder": "نفس المجلد",
+          "offline": "غير متصل",
+          "offlineCount_zero": "لا يوجد غير متصل",
+          "offlineCount_one": "واحد غير متصل",
+          "offlineCount_two": "اثنان غير متصلين",
+          "offlineCount_few": "{{count}} غير متصلين",
+          "offlineCount_many": "{{count}} غير متصل",
+          "offlineCount_other": "{{count}} غير متصل",
+          "openMore": "افتح طرفية أخرى للبث إليها",
+          "compose": "تأليف",
+          "composeHint": "اكتب أمرًا. يرسل Ctrl+Enter الأمر إلى المجموعة",
+          "send": "إرسال",
+          "pressEnter": "اضغط Enter",
+          "skipped_zero": "تم تخطي 0 طرفيات غير متصلة أو تطلب كلمة مرور",
+          "skipped_one": "تم تخطي طرفية واحدة غير متصلة أو تطلب كلمة مرور",
+          "skipped_two": "تم تخطي طرفيتين غير متصلتين أو تطلبان كلمة مرور",
+          "skipped_few": "تم تخطي {{count}} طرفيات غير متصلة أو تطلب كلمة مرور",
+          "skipped_many": "تم تخطي {{count}} طرفية غير متصلة أو تطلب كلمة مرور",
+          "skipped_other": "تم تخطي {{count}} طرفية غير متصلة أو تطلب كلمة مرور"
+        },
+        "fill": {
+          "label": "ملء كلمة المرور",
+          "done_zero": "تم ملء كلمة المرور في 0 طرفيات",
+          "done_one": "تم ملء كلمة المرور في طرفية واحدة",
+          "done_two": "تم ملء كلمة المرور في طرفيتين",
+          "done_few": "تم ملء كلمة المرور في {{count}} طرفيات",
+          "done_many": "تم ملء كلمة المرور في {{count}} طرفية",
+          "done_other": "تم ملء كلمة المرور في {{count}} طرفية",
+          "noPassword_zero": "لا توجد كلمة مرور محفوظة لـ 0 طرفيات",
+          "noPassword_one": "لا توجد كلمة مرور محفوظة لطرفية واحدة",
+          "noPassword_two": "لا توجد كلمة مرور محفوظة لطرفيتين",
+          "noPassword_few": "لا توجد كلمة مرور محفوظة لـ {{count}} طرفيات",
+          "noPassword_many": "لا توجد كلمة مرور محفوظة لـ {{count}} طرفية",
+          "noPassword_other": "لا توجد كلمة مرور محفوظة لـ {{count}} طرفية",
+          "notAsking_zero": "0 طرفيات لا تطلب كلمة مرور",
+          "notAsking_one": "طرفية واحدة لا تطلب كلمة مرور",
+          "notAsking_two": "طرفيتان لا تطلبان كلمة مرور",
+          "notAsking_few": "{{count}} طرفيات لا تطلب كلمة مرور",
+          "notAsking_many": "{{count}} طرفية لا تطلب كلمة مرور",
+          "notAsking_other": "{{count}} طرفية لا تطلب كلمة مرور"
+        },
+        "find": {
+          "all": "البحث في جميع الطرفيات",
+          "badRegex": "هذا التعبير النمطي غير صالح",
+          "capped": "عرض أول {{count}} نتيجة"
+        },
+        "watch": {
+          "title": "مراقبة المخرجات",
+          "note": "تعمل القواعد أثناء فتح Termix. تذكر التنبيهات اسم القاعدة والمضيف، وليس المخرجات.",
+          "name": "اسم القاعدة",
+          "when": "تنبيه عند",
+          "kindMatch": "تطابق المخرجات",
+          "kindQuiet": "تصبح المخرجات صامتة",
+          "kindActivity": "مخرجات جديدة في الخلفية",
+          "pattern": "النص للبحث عنه",
+          "seconds": "ثوانٍ من الصمت",
+          "add": "إضافة قاعدة",
+          "delete": "حذف القاعدة",
+          "describeMatch": "يتطابق مع {{pattern}}",
+          "describeQuiet_zero": "صامت لمدة 0 ثانية",
+          "describeQuiet_one": "صامت لمدة ثانية واحدة",
+          "describeQuiet_two": "صامت لمدة ثانيتين",
+          "describeQuiet_few": "صامت لمدة {{count}} ثوانٍ",
+          "describeQuiet_many": "صامت لمدة {{count}} ثانية",
+          "describeQuiet_other": "صامت لمدة {{count}} ثانية",
+          "describeActivity": "مخرجات جديدة في الخلفية",
+          "nameRequired": "أعطِ القاعدة اسمًا",
+          "patternRequired": "أدخل النص للبحث عنه",
+          "badRegex": "هذا التعبير النمطي غير صالح",
+          "secondsRequired": "أدخل ثانية واحدة أو أكثر",
+          "fired": "{{rule}} على {{host}}",
+          "saveFailed": "تعذر حفظ قواعد المراقبة",
+          "active_zero": "لا توجد قواعد مراقبة مفعّلة",
+          "active_one": "قاعدة مراقبة واحدة مفعّلة",
+          "active_two": "قاعدتا مراقبة مفعّلتان",
+          "active_few": "{{count}} قواعد مراقبة مفعّلة",
+          "active_many": "{{count}} قاعدة مراقبة مفعّلة",
+          "active_other": "{{count}} قاعدة مراقبة مفعّلة"
+        },
+        "output": {
+          "save": "حفظ المخرجات",
+          "copy": "نسخ المخرجات",
+          "saveSelection": "حفظ التحديد",
+          "empty": "لا يوجد شيء لحفظه",
+          "copied": "تم نسخ المخرجات",
+          "copyFailed": "تعذر نسخ المخرجات"
+        },
+        "fix": {
+          "resetDisplay": "إعادة تعيين العرض",
+          "clearScrollback": "مسح سجل التمرير",
+          "resetShell": "إعادة تعيين shell",
+          "resetShellTitle": "إعادة تعيين shell؟",
+          "resetShellDescription": "سيقوم هذا بإدخال أمرَي stty sane و reset في سطر الأوامر. سيتم تنفيذ أي نص موجود على السطر معهما."
+        },
+        "keys": {
+          "title": "إرسال مفتاح",
+          "custom": "Ctrl + حرف",
+          "customTitle": "إرسال Ctrl + حرف",
+          "customDescription": "اكتب الحرف المراد إرساله مع Ctrl"
+        },
+        "menu": {
+          "copy": "نسخ",
+          "paste": "لصق",
+          "selectAll": "تحديد الكل",
+          "find": "بحث",
+          "clear": "مسح"
+        },
+        "openTerminalFirst": "افتح طرفية SSH لاستخدام أدواتها"
+      },
+      "operations": {
+        "check": {
+          "title": "فحص تسجيل الدخول عبر SSH"
+        },
+        "history": {
+          "title": "الأوامر الأخيرة"
+        },
+        "open": {
+          "title": "فتح جلسة طرفية",
+          "description": "يفتح طرفية حقيقية على الخادم تظل مفتوحة بين المكالمات، للبرامج التي تطرح أسئلة أو تستمر في التشغيل. تُرجع معرف الجلسة (sessionId). يمكن للمستخدم فتح نفس الجلسة في علامة تبويب للمشاهدة أو الاستيلاء عليها. لأمر واحد، يُعد تشغيل أمر أبسط."
+        },
+        "send": {
+          "title": "الكتابة في جلسة طرفية",
+          "description": "تكتب نصًا في جلسة من \"فتح جلسة طرفية\" وتُرجع ما طبعه الخادم بعدها. resourceKey هو معرف الجلسة (sessionId).",
+          "text": "نص",
+          "enter": "اضغط Enter بعدها",
+          "wait": "انتظر المخرجات (بالثواني)"
+        },
+        "screen": {
+          "title": "قراءة جلسة طرفية",
+          "description": "تُرجع أحدث مخرجات جلسة من \"فتح جلسة طرفية\" كنص عادي. resourceKey هو معرف الجلسة (sessionId)."
+        },
+        "close": {
+          "title": "إغلاق جلسة طرفية",
+          "description": "تُنهي جلسة من \"فتح جلسة طرفية\". resourceKey هو معرف الجلسة (sessionId)."
+        },
+        "run": {
+          "title": "تشغيل أمر",
+          "description": "تشغيل أمر shell على الخادم عبر SSH وإرجاع مخرجاته ورمز الخروج. لا توجد طرفية، لذا لا تتلقى البرامج التي تطرح أسئلة أي إجابة.",
+          "command": "أمر",
+          "timeout": "توقف بعد (بالثواني)"
+        },
+        "login": {
+          "title": "تسجيل الدخول عبر SSH"
+        },
+        "sessions": {
+          "title": "جلسات الطرفية المفتوحة"
+        },
+        "session": {
+          "title": "جلسات الطرفية",
+          "state": "الحالة",
+          "started": "بدأت"
+        }
+      },
+      "card": {
+        "title": "الطرفيات المفتوحة",
+        "loading": "جارٍ التحميل...",
+        "empty": "لا توجد جلسات طرفية مفتوحة",
+        "agent": "الذكاء الاصطناعي",
+        "connected": "متصل",
+        "detached": "منفصل",
+        "tmux": "tmux {{name}}",
+        "refresh": "تحديث"
+      }
     }
   }
 }

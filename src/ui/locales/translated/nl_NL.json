@@ -2056,6 +2056,944 @@
           "title": "Online"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Toevoegen",
+        "arrowDown": "Pijl omlaag",
+        "arrowLeft": "Pijl links",
+        "arrowRight": "Pijl rechts",
+        "arrowUp": "Pijl omhoog",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Klaar",
+        "editQuickKeys": "Sneltoetsen bewerken",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Plakken",
+        "quickKeyPlaceholder": "bijv. sudo ",
+        "quickKeysDesc": "Tik op × om te verwijderen. Ondersteunt maximaal 8 tekens.",
+        "quickKeysTitle": "Sneltoetsen",
+        "removeQuickKey": "Verwijderen",
+        "resetDefaults": "Terugzetten naar standaardwaarden",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Verbind met hosts achter een Cloudflare Tunnel met behulp van native WebSocket-transport, zonder poort 22 open te stellen voor het openbare internet.",
+        "enableCloudflareTunnel": "Cloudflare Tunnel inschakelen",
+        "enableCloudflareTunnelDesc": "Routeer SSH-verkeer via Cloudflare Zero Trust (WSS) met behulp van het hoofdadres van de host, in plaats van directe TCP-sockets.",
+        "cloudflareTunnelHostname": "Tunnel-hostnaam",
+        "cloudflareTunnelHostnameDesc": "Openbaar domein dat wordt doorgestuurd naar uw SSH-origindienst in Cloudflare Tunnel (laat leeg om het hoofdadres van de host te gebruiken).",
+        "cloudflareTunnelPort": "Tunnelpoort",
+        "cloudflareTunnelPortDesc": "Edge HTTPS/WSS-poort op Cloudflare (standaard is 443).",
+        "cloudflareTunnelClientId": "Service Token Client ID",
+        "cloudflareTunnelClientIdDesc": "Optionele CF-Access-Client-Id-header. Alleen vereist als het Cloudflare Access Zero Trust-beleid Service Tokens afdwingt.",
+        "cloudflareTunnelClientSecret": "Service Token Client Secret",
+        "cloudflareTunnelClientSecretDesc": "Optionele CF-Access-Client-Secret-header voor Cloudflare Access-authenticatie.",
+        "clipboardHttpWarning": "Kon het klembord niet lezen. Sommige browsers beperken toegang tot het klembord buiten HTTPS - probeer Ctrl+V, of serveer Termix via HTTPS.",
+        "connecting": "Verbinden...",
+        "connectionLost": "Verbinding verbroken",
+        "requestAccess": "Toegang aanvragen",
+        "verifyAccess": "Verifiëren",
+        "recording": "Opname",
+        "editHost": "Host bewerken",
+        "connectionRejected": "Verbinding geweigerd door de server. Controleer uw authenticatie en netwerkconfiguratie.",
+        "connectionTimeout": "Verbindingstijd verstreken",
+        "hostKeyRejected": "SSH-hostsleutelverificatie geweigerd. Verbinding geannuleerd.",
+        "linkDialogCopy": "Kopiëren",
+        "linkDialogOpen": "Openen",
+        "linkDialogTitle": "Link openen",
+        "maxReconnectAttemptsReached": "Maximaal aantal herverbindingspogingen bereikt",
+        "noHostSelected": "Geen host geselecteerd",
+        "passwordPromptFillTitle": "Het opgeslagen wachtwoord in deze prompt invullen?",
+        "suPasswordFillTitle": "Het opgeslagen wachtwoord voor {{user}} invullen?",
+        "reconnect": "Opnieuw verbinden",
+        "reconnected": "Succesvol opnieuw verbonden",
+        "reconnecting": "Opnieuw verbinden... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Verbinding verbroken, opnieuw verbinden...",
+        "searchCaseSensitive": "Hoofdlettergevoelig",
+        "searchClose": "Sluiten (Escape)",
+        "searchNext": "Volgende resultaat (Enter)",
+        "searchNoResults": "Geen resultaten",
+        "searchPlaceholder": "Zoeken",
+        "searchPrevious": "Vorige resultaat (Shift+Enter)",
+        "searchRegex": "Reguliere expressie gebruiken",
+        "searchResultCount": "{{index}} van {{count}}",
+        "searchWholeWord": "Hele woord overeenkomen",
+        "sessionTakenOver": "Deze sessie is geopend in een ander venster of tabblad.",
+        "tmuxAttached": "Aangesloten clients",
+        "tmuxAttachedCount_one": "{{count}} verbonden",
+        "tmuxAttachedCount_other": "{{count}} verbonden",
+        "tmuxCopyHint": "Pas de selectie aan en druk op Enter om naar het klembord te kopiëren",
+        "tmuxCreateNew": "Nieuwe sessie starten",
+        "tmuxDetached": "Losgekoppeld van tmux-sessie",
+        "tmuxLastActivity": "Laatste activiteit",
+        "tmuxSessionAttached": "tmux-sessie aangesloten: {{name}}",
+        "tmuxSessionCreated": "tmux-sessie aangemaakt: {{name}}",
+        "tmuxSessionPickerDesc": "Bestaande tmux-sessies gevonden op deze host. Selecteer er een om opnieuw aan te sluiten of maak een nieuwe sessie aan.",
+        "tmuxSessionPickerTitle": "tmux-sessies",
+        "tmuxTimeDays": "{{count}}d geleden",
+        "tmuxTimeHours": "{{count}}u geleden",
+        "tmuxTimeJustNow": "zojuist",
+        "tmuxTimeMinutes": "{{count}}m geleden",
+        "tmuxUnavailable": "tmux is niet geïnstalleerd op de externe host, teruggelopen naar standaard shell",
+        "tmuxWindowCount_one": "{{count}} venster",
+        "tmuxWindowCount_other": "{{count}} vensters",
+        "tmuxWindows": "Vensters",
+        "unknownError": "Er is een onbekende fout opgetreden",
+        "websocketAbnormalClose": "Verbinding onverwacht gesloten. Dit kan komen door een reverse proxy of SSL-configuratieprobleem. Controleer de serverlogs.",
+        "websocketError": "WebSocket-verbindingfout",
+        "clipboardReadFailed": "Lezen van klembord mislukt. Zorg dat klembordtoestemmingen zijn verleend.",
+        "clipboardWriteFailed": "Kopiëren naar klembord mislukt. Zorg dat de pagina via HTTPS of localhost wordt geserveerd.",
+        "connected": "Verbonden",
+        "totpCodeLabel": "Verificatiecode",
+        "duplicateTab": "Tab dupliceren",
+        "imageChooseFile": "Kies een afbeeldingsbestand",
+        "imageUploaded": "Afbeelding geüpload: {{path}}",
+        "imageClipboardUnavailable": "Deze browser kan geen afbeeldingen van het klembord lezen",
+        "imageClipboardEmpty": "Geen afbeelding gevonden op het klembord",
+        "fileDropHint": "Sleep een bestand om het te uploaden",
+        "fileDropFolder": "Mappen kunnen niet worden geüpload. Sleep in plaats daarvan de bestanden erin",
+        "fileTooLarge": "{{name}} is groter dan 50 MB. Upload grotere bestanden met rz of een bestandsbeheerder",
+        "localShell": "Lokale terminalshell",
+        "localBackendUnreachable": "De lokale backend is niet bereikbaar",
+        "processExited": "Proces is afgesloten ({{code}})",
+        "sharedAuthLoadFailed": "De gedeelde SSH-inloggegevens konden niet worden geladen",
+        "sessionExpiredLogin": "Je Termix-sessie is verlopen. Meld je opnieuw aan.",
+        "imageUploadFailed": "Uploaden van afbeelding mislukt",
+        "imageUploadedNotPasted": "Afbeelding geüpload, maar de terminal was niet geopend om deze te plakken: {{path}}",
+        "fileUploaded": "Bestand geüpload: {{path}}",
+        "fileUploadFailed": "Uploaden van bestand mislukt",
+        "fileUploadedNotPasted": "Bestand geüpload, maar de terminal was niet geopend om het te plakken: {{path}}",
+        "clipboardImageReadFailed": "Het klembord kon niet worden gelezen",
+        "autocompleteHintComplete": "Tab of Enter om te voltooien",
+        "autocompleteHintNavigate": "↑↓ om te navigeren",
+        "autocompleteHintClose": "Esc om te sluiten",
+        "cloudflareTunnelClientSecretPlaceholder": "Optioneel service token-geheim",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Nieuw service token-geheim",
+        "secretSaved": "Opgeslagen",
+        "secretReplace": "Vervangen",
+        "secretClear": "Wissen",
+        "secretCancel": "Annuleren",
+        "hideSecret": "Geheim verbergen",
+        "showSecret": "Geheim tonen",
+        "sessionEndedKeepOpen": "Sessie beëindigd. Druk op Enter om opnieuw te verbinden.",
+        "askUsername": {
+          "title": "Inloggen als",
+          "description": "{{host}} vraagt elke keer om een gebruikersnaam. Typ de naam waarmee je wilt inloggen.",
+          "connect": "Verbinden",
+          "cancelled": "Er is geen gebruikersnaam opgegeven"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "tmux loskoppelen",
+        "detachTmuxDescription": "Loskoppelen van de tmux-sessie",
+        "image": "Afbeelding",
+        "label": "Terminalwerkbalk",
+        "more": "Meer",
+        "paste": "Afbeelding plakken",
+        "settingsTitle": "Werkbalk",
+        "upload": "Afbeelding uploaden",
+        "uploadingImage": "Uploaden...",
+        "tools": "Tools"
+      },
+      "history": {
+        "noTerminalSelected": "Geen terminal geselecteerd",
+        "noTerminalSelectedHint": "Open een SSH-terminaltab om de opdrachtgeschiedenis te bekijken",
+        "searchPlaceholder": "Zoeken in geschiedenis...",
+        "clearAll": "Alles wissen",
+        "noHistoryEntries": "Geen geschiedenisitems",
+        "trackingDisabled": "Geschiedenisregistratie is uitgeschakeld",
+        "trackingDisabledHint": "Schakel Opdrachtgeschiedenis in op het SSH-terminaltab van deze host.",
+        "commandCount_one": "{{count}} opdracht",
+        "commandCount_other": "{{count}} opdrachten",
+        "deleteConfirm": "Deze opdracht uit de geschiedenis verwijderen?",
+        "clearAllConfirm": "De volledige commandogeschiedenis voor deze host wissen?",
+        "clearFailed": "De geschiedenis kon niet worden gewist",
+        "deleteFailed": "Het commando kon niet worden verwijderd",
+        "settingsTitle": "Geschiedenisinstellingen"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panelen"
+      },
+      "touchInput": {
+        "enabled": "Aanraakinvoer inschakelen",
+        "enabledDesc": "Toestaan om met één vinger te scrollen in terminals",
+        "momentumEnabled": "Momentum inschakelen",
+        "momentumEnabledDesc": "Blijf kort doorgaan met scrollen na een veegbeweging",
+        "advanced": "Geavanceerd",
+        "resetDefaults": "Terugzetten naar standaardwaarden",
+        "dragThreshold": "Sleepdrempel",
+        "maxWheelDelta": "Maximale wieldelta",
+        "momentumSampleWindow": "Momentumsteekproefvenster",
+        "releaseGracePeriod": "Vrijgavegenadeperiode",
+        "minimumVelocity": "Minimumsnelheid",
+        "maximumVelocity": "Maximumsnelheid",
+        "maximumDuration": "Maximale duur",
+        "maximumTravel": "Maximale afstand",
+        "decayTime": "Aftijming",
+        "pixelsPerTick": "Pixels per tik",
+        "maximumFrameInterval": "Maximaal frameinterval",
+        "maximumTicksPerFrame": "Maximale tikken per frame"
+      },
+      "imageStorage": {
+        "instanceId": "Terminalsessie-ID",
+        "instanceIdDesc": "Instance-ID van een van je verbonden terminaltabbladen, gebruikt om zichtbaarheid te testen.",
+        "selectedModeUnavailable": "Niet beschikbaar",
+        "test": "Testen",
+        "testing": "Bezig met testen...",
+        "testFailed": "Kan afbeeldingsopslag niet testen",
+        "testConnected": "Terminalsessie is verbonden.",
+        "testNotConnected": "Geen verbonden terminalsessie met deze instance-ID.",
+        "testSelectedMode": "Een upload zou gebruiken: {{mode}}",
+        "testLocalVisible": "De lokale map is zichtbaar vanaf de verbonden host.",
+        "testLocalNotVisible": "De lokale map is NIET zichtbaar vanaf de verbonden host."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Touch-invoer",
+            "images": "Afbeeldingsopslag",
+            "sessions": "Sessies",
+            "x11": "X11-doorsturing"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Terminalsessie-persistentie",
+            "description": "Hoe lang een losgekoppelde terminal op de server actief blijft voordat deze wordt gesloten. Min 1, max 1440 minuten. Voor sessies die langer moeten duren, schakel Auto-Tmux in op de host."
+          },
+          "commandHistoryEnabled": {
+            "label": "Commandogeschiedenis",
+            "description": "Sta het opnemen van commandogeschiedenis toe. Als dit is uitgeschakeld, wordt de geschiedenis niet opgeslagen, ongeacht de instellingen per host."
+          },
+          "imageStorageMode": {
+            "label": "Opslagmodus",
+            "description": "Waar geplakte en geüploade terminalafbeeldingen worden geschreven. Auto kiest op basis van de verbinding, Lokaal en Ver (SFTP) zijn vast.",
+            "auto": "Auto",
+            "local": "Lokaal",
+            "remoteSftp": "Ver (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Lokale map",
+            "description": "Absoluut pad op de Termix-backend waar modus 'lokaal' afbeeldingen schrijft. Wordt nooit getoond na het opslaan. Leeg gebruikt TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Hostpad",
+            "description": "Het host-perspectief van de lokale map dat terminalagents ontvangen."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Hoe lang een geüploade afbeelding wordt bewaard, in milliseconden. Leeg gebruikt TERMIX_IMAGE_TTL_MS of één uur."
+          },
+          "imageMaxCount": {
+            "label": "Max. aantal afbeeldingen",
+            "description": "Meeste afbeeldingen die tegelijk worden bewaard. Leeg gebruikt TERMIX_MAX_IMAGE_COUNT of 100."
+          },
+          "imageMaxBytes": {
+            "label": "Max. opslagbytes",
+            "description": "Meeste bytes aan afbeeldingen die tegelijk worden bewaard. Leeg gebruikt TERMIX_MAX_IMAGE_STORAGE_BYTES of 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Sessies behouden na loskoppeling",
+            "description": "Houd een losgekoppelde terminal op de server actief voor de hierboven genoemde tijd, zodat het opnieuw openen van het tabblad voortgaat waar het was gebleven."
+          },
+          "x11Display": {
+            "label": "X-server voor X11-doorsturing",
+            "description": "Waar vensters van hosts met X11-doorsturing verschijnen, zoals localhost:0. Deze moet bereikbaar zijn vanaf de Termix-server, dus dit is voornamelijk bedoeld voor de desktop-app met VcXsrv, XQuartz of Xwayland op deze computer. Laat leeg om X11-doorsturing uit te schakelen.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Werkbalk tonen",
+            "description": "Een balk langs de rand van de terminal met de tools en live-statistieken van deze host."
+          },
+          "enableTerminalPanels": {
+            "label": "Paneelbalk tonen",
+            "description": "Een balk naast het terminalvenster waarmee je de panelen voor bestanden, containers en metingen opent."
+          },
+          "terminalPanelSide": {
+            "label": "Kant",
+            "description": "Waar een paneel standaard opent. Je kunt het paneel later nog verplaatsen.",
+            "right": "Rechts",
+            "left": "Links",
+            "bottom": "Onder"
+          },
+          "terminalPanelButtons": {
+            "label": "Panelen",
+            "description": "Schakel panelen in of uit en pas de volgorde aan.",
+            "reset": "Resetten",
+            "moveUp": "Omhoog verplaatsen",
+            "moveDown": "Omlaag verplaatsen"
+          },
+          "terminalToolbarPosition": {
+            "label": "Positie",
+            "description": "Welke rand van de terminal de werkbalk gebruikt.",
+            "bottom": "Onder",
+            "top": "Boven"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Live-statistieken",
+            "description": "Toon live host-statistieken aan de rechterkant van de werkbalk."
+          },
+          "enableCommandHistory": {
+            "label": "Commandogeschiedenis",
+            "description": "Neem commando's op die in deze terminal worden uitgevoerd voor geschiedenis en automatische voltooiing"
+          },
+          "connectFrom": {
+            "label": "Verbinden vanaf (mobiele app)",
+            "description": "Waar de mobiele app SSH voor deze host opent: op de telefoon, op deze server, of op de telefoon als deze de host kan bereiken.",
+            "auto": "Automatisch",
+            "device": "De telefoon",
+            "server": "Deze server"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "Routeer SSH-verkeer via Cloudflare Zero Trust door WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tunnel-hostnaam",
+            "description": "Openbare hostnaam van Cloudflare Tunnel"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Tunnel-poort",
+            "description": "Cloudflare edge HTTPS/WSS-poort"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access Service Token Client ID"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access Service Token Client Secret"
+          },
+          "enableTerminal": {
+            "label": "Terminal inschakelen",
+            "description": "Bied een SSH-terminal aan voor deze host."
+          },
+          "theme": {
+            "label": "Thema"
+          },
+          "cursorBlink": {
+            "label": "Knipperende cursor"
+          },
+          "cursorStyle": {
+            "label": "Cursorstijl"
+          },
+          "fontSize": {
+            "label": "Lettergrootte"
+          },
+          "fontFamily": {
+            "label": "Lettertype"
+          },
+          "scrollback": {
+            "label": "Scrollback"
+          },
+          "letterSpacing": {
+            "label": "Letterafstand"
+          },
+          "padding": {
+            "label": "Ruimte"
+          },
+          "lineHeight": {
+            "label": "Regelhoogte"
+          },
+          "bellStyle": {
+            "label": "Bel"
+          },
+          "minimumContrastRatio": {
+            "label": "Minimale contrastverhouding"
+          },
+          "backgroundImage": {
+            "label": "Achtergrondafbeelding"
+          },
+          "backgroundImageOpacity": {
+            "label": "Doorzichtigheid achtergrondafbeelding"
+          },
+          "customThemeColors": {
+            "label": "Aangepaste themakleuren"
+          },
+          "rightClickSelectsWord": {
+            "label": "Rechtsklik selecteert woord"
+          },
+          "wheelZoom": {
+            "label": "Zoomen met Ctrl of Cmd en scrollen"
+          },
+          "macOptionIsMeta": {
+            "label": "Option is Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Snel scrollen toets"
+          },
+          "fastScrollSensitivity": {
+            "label": "Snel scrollen snelheid"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Automatisch mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh-opdracht"
+          },
+          "autoTmux": {
+            "label": "Automatisch tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Vragen als er één tmux-sessie bestaat"
+          },
+          "useSSHTitle": {
+            "label": "Gebruik de SSH-titel"
+          },
+          "syntaxHighlighting": {
+            "label": "Syntaxismarkering"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Categorieën voor syntaxismarkering"
+          },
+          "linkClickBehavior": {
+            "label": "Link klikgedrag"
+          },
+          "localEcho": {
+            "label": "Lokaal echo"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Aanbieden om wachtwoordvragen in te vullen"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Sudo-vragen invullen"
+          },
+          "suPasswordAutoFill": {
+            "label": "Su-aanvragen invullen"
+          },
+          "autoReconnect": {
+            "label": "Automatisch opnieuw verbinden"
+          },
+          "terminalToolbarLabels": {
+            "label": "Knoplabels",
+            "description": "Smalle terminals schakelen automatisch over naar alleen pictogrammen.",
+            "labeled": "Pictogrammen en labels",
+            "icons": "Alleen pictogrammen"
+          },
+          "terminalToolbarButtons": {
+            "label": "Knoppen",
+            "description": "Schakel knoppen in of uit en wijzig de volgorde.",
+            "reset": "Resetten",
+            "moveUp": "Omhoog verplaatsen",
+            "moveDown": "Omlaag verplaatsen",
+            "tmuxHint": "Wordt alleen weergegeven terwijl tmux is aangesloten"
+          },
+          "keepOpenOnExit": {
+            "label": "Tabblad openhouden bij afsluiten"
+          },
+          "forwardX11": {
+            "label": "X11-doorsturing",
+            "description": "Toon vensters van grafische programma's die je in de terminal start, zoals xclock of een instellingenprogramma. Vereist een X-server die is ingesteld in Instellingen, SSH Terminal, en X11Forwarding yes op de host."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Opdrachtautocomplete",
+            "description": "Druk op Tab terwijl je een commandonaam typt om te kiezen uit eerder uitgevoerde commando's. Bestandsnamen en argumenten worden nog steeds in de shell voltooid."
+          },
+          "customThemes": {
+            "label": "Opgeslagen thema's"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Altijd macroknoppen tonen",
+            "description": "Houd de knoppen voor uitvoeren en verwijderen onder elke macro zichtbaar. Zet uit om ze alleen bij hover te tonen."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Altijd geschiedenis-knoppen tonen",
+            "description": "Houd de knoppen voor kopiëren en verwijderen onder elke opdracht zichtbaar. Zet uit om ze alleen bij hover te tonen."
+          },
+          "displayTitle": "Weergave",
+          "zmodem": {
+            "label": "rz- en sz-bestandsoverdrachten",
+            "description": "Bestanden uploaden en downloaden met rz en sz (lrzsz) direct in de terminal."
+          },
+          "rightClickAction": {
+            "label": "Rechtsklikken in de terminal",
+            "description": "Houd Shift ingedrukt voor het terminalmenu, of voor kopiëren en plakken als je hier het menu hebt gekozen",
+            "copyPaste": "Kopiëren of plakken",
+            "menu": "Terminalmenu",
+            "native": "Browsermenu"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V plakt",
+            "description": "Schakel uit om Ctrl+V naar de shell te sturen. Ctrl+Shift+V plakt nog steeds"
+          },
+          "copyOnSelect": {
+            "label": "Geselecteerde tekst automatisch kopiëren",
+            "description": "Kopieert tekst zodra je deze in de terminal selecteert"
+          },
+          "gpuRendering": {
+            "label": "GPU-weergave",
+            "description": "Teken de terminal met WebGL, wat goed omgaat met zware uitvoer. Schakel uit als tekst er verkeerd uitziet."
+          },
+          "inlineImages": {
+            "label": "Inlijn afbeeldingen",
+            "description": "Toon afbeeldingen die programma's afdrukken met sixel of het iTerm-afbeeldingsformaat, zoals chafa of yazi-voorbeelden."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Lokale terminal"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Live terminalsessies gebruiken",
+          "description": "Staat andere functies, zoals sessiedeling en -opname, toe om toegang te krijgen tot je live terminalsessies."
+        },
+        "history": {
+          "title": "Opdrachtgeschiedenis lezen",
+          "description": "Staat andere functies, zoals de AI-assistent, toe om je opdrachtgeschiedenis te lezen."
+        },
+        "monitor": {
+          "title": "Sessies van iedereen bekijken",
+          "description": "Staat andere functies, zoals Sessieopname, toe om de actieve terminalsessies van alle gebruikers te bekijken, te bekijken en te beëindigen."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminal",
+        "addHost": "Host toevoegen",
+        "applyGlobalThemeTooltip": "Dit thema toepassen",
+        "backgroundImageDesc": "Optionele URL voor een terminalachtergrondafbeelding",
+        "backgroundImageLabel": "URL van achtergrondafbeelding",
+        "backgroundImageOpacityLabel": "Doorzichtigheid achtergrondafbeelding",
+        "backspaceMode": "Backspace-modus",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Backspace-modus",
+        "backspaceModeNormal": "Normaal (DEL)",
+        "behaviorAndAdvanced": "Gedrag & Geavanceerd",
+        "bellStyle": "Belstijl",
+        "bellStyleBoth": "Beide",
+        "bellStyleLabel": "Belstijl",
+        "bellStyleNone": "Geen",
+        "bellStyleSound": "Geluid",
+        "bellStyleVisual": "Visueel",
+        "colorTheme": "Kleurenthema",
+        "cursorBlink": "Cursor knipperen",
+        "cursorBlinking": "Cursor knipperen",
+        "cursorBlinkingDesc": "Schakel de knipperende animatie voor de terminalcursor in",
+        "cursorStyle": "Cursorstijl",
+        "cursorStyleBar": "Stip",
+        "cursorStyleBlock": "Blok",
+        "cursorStyleLabel": "Cursorstijl",
+        "cursorStyleUnderline": "Onderstreping",
+        "customThemeAnsiColors": "ANSI-kleuren",
+        "customThemeBackground": "Achtergrond",
+        "customThemeBlack": "Zwart",
+        "customThemeBlue": "Blauw",
+        "customThemeBrightBlack": "Fles zwart",
+        "customThemeBrightBlue": "Fles blauw",
+        "customThemeBrightCyan": "Fles cyaan",
+        "customThemeBrightGreen": "Fles groen",
+        "customThemeBrightMagenta": "Fles magenta",
+        "customThemeBrightRed": "Fles rood",
+        "customThemeBrightWhite": "Fles wit",
+        "customThemeBrightYellow": "Fles geel",
+        "customThemeColors": "Aangepaste kleuren",
+        "customThemeCursor": "Cursor",
+        "customThemeCursorAccent": "Cursoraccent",
+        "customThemeCyan": "Cyaan",
+        "customThemeForeground": "Voorgrond",
+        "customThemeGreen": "Groen",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Rood",
+        "customThemeResetTooltip": "Terugzetten naar standaardwaarden",
+        "customThemeSelection": "Selectie",
+        "customThemeWhite": "Wit",
+        "customThemeYellow": "Geel",
+        "deleteGlobalThemeTooltip": "Dit thema verwijderen",
+        "docsLink": "Documentatie bekijken",
+        "enableAutoMosh": "Auto-Mosh inschakelen",
+        "enableAutoMoshDesc": "Geef voorkeur aan Mosh boven SSH indien beschikbaar",
+        "enableAutoTmux": "Auto-Tmux inschakelen",
+        "autoTmuxAskWhenOne": "Vragen als er één sessie bestaat",
+        "autoTmuxAskWhenOneDesc": "Toon de sessiekiezer zelfs met één tmux-sessie, zodat een nieuw tabblad zijn eigen sessie kan starten in plaats van deze te joinen",
+        "enableAutoTmuxDesc": "Houd je shell en alles dat erin draait actief bij verbindingsverlies en browserherstarts door binnen tmux te draaien (tmux moet op de host geïnstalleerd zijn)",
+        "fastScrollModifier": "Snel scrollen-modificator",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Snel scrollen-modificator",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Gevoeligheid snel scrollen",
+        "fastScrollSensitivityLabel": "Gevoeligheid snel scrollen",
+        "fontFamily": "Lettertypefamilie",
+        "fontFamilyCustomHint": "Kies een meegeleverd lettertype, of kies Aangepast en typ de exacte naam van een lettertype dat al op je systeem is geïnstalleerd (bijv. MesloLGS NF, Noto Sans Mono). Termix kan geen lettertypen voor je installeren; installeer deze eerst op je besturingssysteem.",
+        "fontFamilyCustomOption": "Aangepast...",
+        "fontFamilyCustomPlaceholder": "Exacte lettertypenaam, bijv. MesloLGS NF",
+        "fontFamilyLabel": "Lettertypefamilie",
+        "fontSize": "Lettergrootte",
+        "fontSizeLabel": "Lettergrootte",
+        "hostNotFound": "Host niet gevonden",
+        "letterSpacing": "Letterafstand",
+        "letterSpacingPx": "Letterafstand (px)",
+        "paddingPx": "Ruimte (px)",
+        "lineHeight": "Regelafstand",
+        "lineHeightLabel": "Regelafstand",
+        "linkClickBehaviorConfirm": "Pop-up tonen om te openen of kopiëren",
+        "linkClickBehaviorDesc": "Bepaalt wat er gebeurt als je op een link in de terminal klikt. Ctrl+click (Cmd+click op Mac) opent deze altijd direct. Gebruik 'Standaard' om de app-instelling te volgen.",
+        "linkClickBehaviorDirect": "Direct openen",
+        "linkClickBehaviorModifier": "Openen met Ctrl+click (Cmd+click op Mac)",
+        "linkClickBehaviorLabel": "Gedrag bij klikken op link",
+        "loadingHost": "Host laden...",
+        "localEchoAuto": "Automatisch",
+        "localEchoDesc": "Voorspel veilige, afdrukbare toetsaanslagen lokaal bij langzame verbindingen. Wachtwoordprompts en besturingsinvoer worden nooit weergegeven.",
+        "localEchoLabel": "Lokaal Echo",
+        "localEchoOff": "Uit",
+        "localEchoOn": "Altijd aan",
+        "macOptionIsMetaLabel": "Optietoets stuurt Meta",
+        "macOptionIsMetaShortDesc": "Schakel uit om speciale tekens (zoals @ of |) met de Option/Alt-toets op macOS in te voeren in plaats van Meta te sturen",
+        "moshCommand": "MOSH-opdracht",
+        "moshCommandLabel": "MOSH-opdracht",
+        "noSavedThemes": "Nog geen opgeslagen thema's",
+        "none": "Geen",
+        "passwordPromptAutoFillDesc": "Bied aan het opgeslagen wachtwoord in te vullen wanneer de terminal erom vraagt. Schakel uit om nooit automatisch wachtwoorden in te vullen op deze host.",
+        "passwordPromptAutoFillLabel": "Wachtwoordautovulling aanbieden",
+        "autoReconnectLabel": "Automatisch opnieuw verbinden",
+        "autoReconnectDesc": "Verbind automatisch opnieuw als de SSH-verbinding verbroken wordt, bijvoorbeeld na een netwerkstoring of sluimerstand. Behoudt de scrollback.",
+        "rightClickSelectsWord": "Rechtsklik selecteert woord",
+        "rightClickSelectsWordLabel": "Rechtsklik selecteert woord",
+        "rightClickSelectsWordShortDesc": "Selecteer het woord onder de cursor bij rechtsklik",
+        "wheelZoomLabel": "Zoomen met Ctrl/Cmd + Scroll",
+        "wheelZoomShortDesc": "Verander de lettergrootte door te scrollen terwijl je Ctrl of Cmd ingedrukt houdt",
+        "saveAsGlobalTheme": "Opslaan als globaal thema",
+        "saveGlobalThemeError": "Thema kon niet worden opgeslagen",
+        "saveGlobalThemeNamePrompt": "Voer een naam in voor dit thema",
+        "saveGlobalThemeSuccess": "Thema opgeslagen",
+        "savedThemesLabel": "Opgeslagen thema's",
+        "scrollbackBufferLabel": "Scrollbackbuffer",
+        "scrollbackMaxLines": "Maximaal aantal regels dat in de geschiedenis wordt bewaard",
+        "sudoPasswordAutoFill": "Sudo-wachtwoordautovulling",
+        "sudoPasswordAutoFillDesc": "Bewaar een sudo-wachtwoord zodat hostmetrieken, terminalprompts en andere functies automatisch bevoorrechte opdrachten kunnen uitvoeren.",
+        "sudoPasswordAutoFillLabel": "Sudo-wachtwoordautovulling",
+        "suPasswordAutoFillLabel": "Automatisch invullen su-wachtwoord",
+        "suPasswordAutoFillDesc": "Bied bij een su-aanvraag het wachtwoord aan dat is opgeslagen op een andere host met hetzelfde adres en de gebruiker waarnaar su schakelt",
+        "syntaxCategoryIpAddresses": "IP-adressen",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Logniveaus",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Gelabelde nummers",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Bestandspaden",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Tijdstempels",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL's",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Kleur terminaloutput (fouten, paden, IP's, tijdstempels)",
+        "syntaxHighlightingLabel": "Syntaxismarkering",
+        "terminalAppearance": "Terminaluitstraling",
+        "theme": "Thema",
+        "themePreview": "Themavoorbeeld",
+        "useSSHTitleDesc": "Werk de tabbladtitel bij vanuit de venstertitel van de shell in plaats van de hostnaam",
+        "useSSHTitleLabel": "Gebruik SSH-venstertitel",
+        "proxmoxLastSyncStatus": {
+          "success": "Geslaagd"
+        },
+        "guac": {
+          "permissionLevel": "Toestemmingsniveau"
+        },
+        "deleteGlobalThemeConfirm": "Thema {{name}} verwijderen?",
+        "keepOpenOnExitLabel": "Tabblad openhouden bij afsluiten",
+        "keepOpenOnExitDesc": "Houd het tabblad en de uitvoer open wanneer de shell afsluit of de verbinding wordt verbroken. Druk op Enter om opnieuw te verbinden."
+      },
+      "nav": {
+        "history": "Geschiedenis",
+        "localTerminal": "Lokale terminal",
+        "terminal": "Terminal",
+        "macros": "Macro's"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Nieuwe lokale terminal openen",
+        "copy": "Selectie kopiëren",
+        "paste": "Plakken",
+        "clearConsole": "Console wissen",
+        "sendControlCode": "Stuur Ctrl+letter signaal",
+        "sendText": "Tekst verzenden",
+        "controlCodeLabel": "Letter",
+        "textLabel": "Tekst om te verzenden",
+        "appendEnterLabel": "Druk op Enter na verzending",
+        "clipboardPermissionNote": "Kan bij eerste gebruik in sommige browsers vragen om machtiging voor het klembord.",
+        "textRequired": "Voer de tekst in die u wilt verzenden",
+        "controlCodeRequired": "Voer één letter in voor de controlecode",
+        "builtIn": {
+          "copyCtrlC": "Selectie kopiëren (Ctrl+C, alleen wanneer tekst is geselecteerd)",
+          "copyCtrlShiftC": "Selectie kopiëren (Ctrl+Shift+C)",
+          "copyCmdC": "Selectie kopiëren (Cmd+C)",
+          "pasteCtrlShiftV": "Plakken van klembord (Ctrl+Shift+V)",
+          "ctrlW": "Stuur Ctrl+W naar shell (voorkomt sluiten van browsertabblad)",
+          "ctrlT": "Stuur Ctrl+T naar shell (voorkomt openen van browsertabblad)",
+          "ctrlN": "Stuur Ctrl+N naar shell (voorkomt openen van browservenster)",
+          "ctrlQ": "Stuur Ctrl+Q naar shell (voorkomt afsluiten van browser)"
+        },
+        "toggleBroadcast": "Uitzenden in- of uitschakelen"
+      },
+      "macros": {
+        "title": "Macro's",
+        "description": "Voer een opgeslagen reeks commando's uit in een terminal en reageer op wat de server terugstuurt.",
+        "target": "Doel",
+        "noTerminal": "Geen terminal open",
+        "empty": "Nog geen macro's",
+        "emptyHint": "Maak een macro om een terminalworkflow te automatiseren, zoals inloggen, een service herstarten of vragen beantwoorden.",
+        "create": "Nieuwe macro",
+        "noMatches": "Geen macro's gevonden.",
+        "stepCount_one": "{{count}} stap",
+        "stepCount_other": "{{count}} stappen",
+        "back": "Terug naar macro's",
+        "name": "Naam",
+        "namePlaceholder": "Webserver herstarten",
+        "nameRequired": "Geef de macro een naam voordat u opslaat",
+        "descriptionLabel": "Beschrijving",
+        "descriptionPlaceholder": "Wat deze macro doet (optioneel)",
+        "save": "Opslaan",
+        "saved": "Macro opgeslagen",
+        "saveFailed": "Kon de macro niet opslaan",
+        "delete": "Verwijderen",
+        "deleteTitle": "Deze macro verwijderen?",
+        "deleteBody": "\"{{name}}\" wordt permanent verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "deleted": "Macro verwijderd",
+        "cancel": "Annuleren",
+        "run": "Uitvoeren",
+        "stop": "Stoppen",
+        "running": "Bezig...",
+        "completed": "Macro voltooid",
+        "failed": "Macro mislukt",
+        "timedOut": "Time-out bij het wachten op {{pattern}}",
+        "needTerminal": "Open en verbinding eerst een terminal",
+        "noSteps": "Deze macro heeft nog geen stappen. Voeg er hieronder een toe.",
+        "addStep": "Stap toevoegen",
+        "removeStep": "Stap verwijderen",
+        "confirmRunTitle": "Deze macro uitvoeren?",
+        "confirmRunBody": "\"{{name}}\" zal commando's sturen naar {{host}}.",
+        "confirmRunAction": "Macro uitvoeren",
+        "stepTypes": {
+          "send": {
+            "label": "Commando sturen",
+            "help": "Typ tekst in de terminal, alsof je het zelf had getypt."
+          },
+          "wait": {
+            "label": "Wachten op uitvoer",
+            "help": "Pauzeert totdat de server de door jou opgegeven tekst weergeeft, zoals een wachtwoordprompt."
+          },
+          "delay": {
+            "label": "Pauzeren",
+            "help": "Wacht een vaste tijd voordat de volgende stap wordt uitgevoerd."
+          },
+          "if": {
+            "label": "Als uitvoer bevat",
+            "help": "Controleert alles wat de server tot nu toe heeft weergegeven en voert vervolgens een van de twee takken uit."
+          },
+          "repeat": {
+            "label": "Herhalen",
+            "help": "Voert de stappen erin een vast aantal keren uit."
+          }
+        },
+        "send": {
+          "text": "Commando of tekst",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Enter indrukken na verzenden"
+        },
+        "wait": {
+          "pattern": "Wachten tot de uitvoer bevat",
+          "patternPlaceholder": "wachtwoord:",
+          "timeout": "Opgeven na",
+          "onTimeout": "Als het niet verschijnt",
+          "stop": "Macro stoppen",
+          "continue": "Toch doorgaan"
+        },
+        "delay": {
+          "duration": "Wachten op"
+        },
+        "ifStep": {
+          "pattern": "Als de uitvoer bevat",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Dan dit doen",
+          "else": "Anders dit doen"
+        },
+        "repeat": {
+          "count": "Aantal keren",
+          "times": "keer"
+        },
+        "match": {
+          "useRegex": "Vergelijken met een reguliere expressie",
+          "invalidRegex": "Geen geldige reguliere expressie, wordt vergeleken als platte tekst"
+        },
+        "seconds": "seconden",
+        "search": "Macros zoeken",
+        "settingsTitle": "Macro-instellingen"
+      },
+      "errors": {
+        "remoteServerRequired": "Externe server vereist. Verbind een externe server in Instellingen om dit verbindingstype te gebruiken."
+      },
+      "plugin": {
+        "name": "SSH-terminal",
+        "description": "SSH-terminalsessies met tabbladen, gesplitst scherm, geschiedenis, macros en een lokale terminal in de desktop-app."
+      },
+      "zmodem": {
+        "waiting": "De host wacht op bestanden (rz).",
+        "choose": "Bestanden kiezen",
+        "sending": "Uploaden van {{name}}",
+        "receiving": "Downloaden van {{name}}",
+        "cancel": "Overdracht annuleren"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Invoer uitzenden",
+          "stop": "Uitzenden stoppen",
+          "stopShort": "Stoppen",
+          "on": "Uitzenden aan",
+          "paused": "Uitzenden gepauzeerd",
+          "pausedForPassword": "Gepauzeerd bij wachtwoordprompt",
+          "pause": "Pauzeren",
+          "resume": "Hervatten",
+          "members_one": "{{count}} terminal",
+          "members_other": "{{count}} terminals",
+          "allOpen": "Alle open",
+          "thisSplit": "Deze splitsing",
+          "sameFolder": "Zelfde map",
+          "offline": "Offline",
+          "offlineCount_one": "{{count}} offline",
+          "offlineCount_other": "{{count}} offline",
+          "openMore": "Open een andere terminal om er naar uit te zenden",
+          "compose": "Opstellen",
+          "composeHint": "Schrijf een opdracht. Ctrl+Enter stuurt deze naar de groep",
+          "send": "Verzenden",
+          "pressEnter": "Druk op Enter",
+          "skipped_one": "{{count}} terminal overgeslagen die offline is of om een wachtwoord vraagt",
+          "skipped_other": "{{count}} terminals overgeslagen die offline zijn of om een wachtwoord vragen"
+        },
+        "fill": {
+          "label": "Wachtwoord invullen",
+          "done_one": "Wachtwoord ingevuld in {{count}} terminal",
+          "done_other": "Wachtwoord ingevuld in {{count}} terminals",
+          "noPassword_one": "Geen opgeslagen wachtwoord voor {{count}} terminal",
+          "noPassword_other": "Geen opgeslagen wachtwoord voor {{count}} terminals",
+          "notAsking_one": "{{count}} terminal vraagt niet om een wachtwoord",
+          "notAsking_other": "{{count}} terminals vragen niet om een wachtwoord"
+        },
+        "find": {
+          "all": "Zoeken in alle terminals",
+          "badRegex": "Deze regex is ongeldig",
+          "capped": "De eerste {{count}} resultaten worden weergegeven"
+        },
+        "watch": {
+          "title": "Uitvoer volgen",
+          "note": "Regels worden uitgevoerd terwijl Termix open is. Meldingen noemen de regel en de host, nooit de uitvoer.",
+          "name": "Regelnaam",
+          "when": "Melding wanneer",
+          "kindMatch": "Uitvoer komt overeen met",
+          "kindQuiet": "Uitvoer wordt stil",
+          "kindActivity": "Nieuwe uitvoer op de achtergrond",
+          "pattern": "Tekst om naar te zoeken",
+          "seconds": "Seconden stilte",
+          "add": "Regel toevoegen",
+          "delete": "Regel verwijderen",
+          "describeMatch": "Komt overeen met {{pattern}}",
+          "describeQuiet_one": "{{count}} seconde stil",
+          "describeQuiet_other": "{{count}} seconden stil",
+          "describeActivity": "Nieuwe uitvoer op de achtergrond",
+          "nameRequired": "Geef de regel een naam",
+          "patternRequired": "Voer de tekst in om naar te zoeken",
+          "badRegex": "Deze regex is ongeldig",
+          "secondsRequired": "Voer 1 seconde of meer in",
+          "fired": "{{rule}} op {{host}}",
+          "saveFailed": "De bewakingsregels konden niet worden opgeslagen",
+          "active_one": "{{count}} volgregel aan",
+          "active_other": "{{count}} volgregels aan"
+        },
+        "output": {
+          "save": "Uitvoer opslaan",
+          "copy": "Uitvoer kopiëren",
+          "saveSelection": "Selectie opslaan",
+          "empty": "Er is niets om op te slaan",
+          "copied": "Uitvoer gekopieerd",
+          "copyFailed": "Kon de uitvoer niet kopiëren"
+        },
+        "fix": {
+          "resetDisplay": "Weergave resetten",
+          "clearScrollback": "Scrollgeschiedenis wissen",
+          "resetShell": "Shell resetten",
+          "resetShellTitle": "Shell resetten?",
+          "resetShellDescription": "Dit voert 'stty sane' en 'reset' uit op de prompt. Eventuele tekst op de regel wordt mee uitgevoerd."
+        },
+        "keys": {
+          "title": "Toets verzenden",
+          "custom": "Ctrl + letter",
+          "customTitle": "Ctrl + letter verzenden",
+          "customDescription": "Typ de letter die samen met Ctrl moet worden verzonden"
+        },
+        "menu": {
+          "copy": "Kopiëren",
+          "paste": "Plakken",
+          "selectAll": "Alles selecteren",
+          "find": "Zoeken",
+          "clear": "Wissen"
+        },
+        "openTerminalFirst": "Open een SSH-terminal om de hulpprogramma's te gebruiken"
+      },
+      "operations": {
+        "check": {
+          "title": "SSH-inloggegevens controleren"
+        },
+        "history": {
+          "title": "Recente commando's"
+        },
+        "open": {
+          "title": "Een terminalsessie openen",
+          "description": "Opent een echte terminal op de host die open blijft tussen aanroepen, voor programma's die vragen stellen of blijven draaien. Retourneert een sessionId. De gebruiker kan dezelfde sessie in een tabblad openen om toe te kijken of over te nemen. Voor één opdracht is Een opdracht uitvoeren eenvoudiger."
+        },
+        "send": {
+          "title": "Typen in een terminalsessie",
+          "description": "Typ tekst in een sessie van Een terminalsessie openen en retourneert wat de host daarna heeft afgedrukt. resourceKey is de sessionId.",
+          "text": "Tekst",
+          "enter": "Enter indrukken daarna",
+          "wait": "Wachten op uitvoer (seconden)"
+        },
+        "screen": {
+          "title": "Een terminalsessie lezen",
+          "description": "Retourneert de nieuwste uitvoer van een sessie van Een terminalsessie openen, als platte tekst. resourceKey is de sessionId."
+        },
+        "close": {
+          "title": "Een terminalsessie sluiten",
+          "description": "Beëindigt een sessie van Een terminalsessie openen. resourceKey is de sessionId."
+        },
+        "run": {
+          "title": "Een opdracht uitvoeren",
+          "description": "Voert een shell-opdracht uit op de host via SSH en retourneert de uitvoer en de exitcode. Geen terminal, dus programma's die vragen stellen krijgen geen antwoord.",
+          "command": "Opdracht",
+          "timeout": "Stoppen na (seconden)"
+        },
+        "login": {
+          "title": "SSH-inloggegevens"
+        },
+        "sessions": {
+          "title": "Open terminalsessies"
+        },
+        "session": {
+          "title": "Terminalsessies",
+          "state": "Status",
+          "started": "Gestart"
+        }
+      },
+      "card": {
+        "title": "Open terminals",
+        "loading": "Laden...",
+        "empty": "Geen open terminalsessies",
+        "agent": "AI",
+        "connected": "Verbonden",
+        "detached": "Gekoppeld",
+        "tmux": "tmux {{name}}",
+        "refresh": "Vernieuwen"
+      }
     }
   }
 }

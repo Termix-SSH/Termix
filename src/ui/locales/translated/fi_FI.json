@@ -2056,6 +2056,944 @@
           "title": "Online"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Lisää",
+        "arrowDown": "Nuoli alas",
+        "arrowLeft": "Nuoli vasemmalle",
+        "arrowRight": "Nuoli oikealle",
+        "arrowUp": "Nuoli ylös",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Valmis",
+        "editQuickKeys": "Muokkaa pikakäynnistysnäppäimiä",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Liitä",
+        "quickKeyPlaceholder": "esim. sudo ",
+        "quickKeysDesc": "Poista painamalla ×. Tukee enintään 8 merkkiä.",
+        "quickKeysTitle": "Pikakäynnistysnäppäimet",
+        "removeQuickKey": "Poista",
+        "resetDefaults": "Palauta oletusarvot",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Yhdistä Cloudflare-tunnelin takana oleviin isäntiin käyttämällä natiivia WebSocket-kuljetusta ilman, että porttia 22 tarvitsee avata julkiseen internetiin.",
+        "enableCloudflareTunnel": "Ota Cloudflare-tunneli käyttöön",
+        "enableCloudflareTunnelDesc": "Reititä SSH-liikenne Cloudflare Zero Trustin (WSS) kautta käyttäen isäntälaitteen pääosoitetta suorien TCP-yhteyksien sijaan.",
+        "cloudflareTunnelHostname": "Tunnelin isäntänimi",
+        "cloudflareTunnelHostnameDesc": "Julkinen verkkotunnus, joka ohjataan SSH-alkuperäispalveluusi Cloudflare-tunnelin kautta (jätä tyhjäksi käyttääksesi isäntälaitteen pääosoitetta).",
+        "cloudflareTunnelPort": "Tunnelin portti",
+        "cloudflareTunnelPortDesc": "Cloudflaren HTTPS/WSS-portti (oletus on 443).",
+        "cloudflareTunnelClientId": "Palvelun asiakas-ID",
+        "cloudflareTunnelClientIdDesc": "Valinnainen CF-Access-Client-Id-otsake. Vaaditaan vain, jos Cloudflare Access Zero Trust -käytäntö vaatii palveluntunnisteita.",
+        "cloudflareTunnelClientSecret": "Palvelun avaimen asiakassalaisuus",
+        "cloudflareTunnelClientSecretDesc": "Valinnainen CF-Access-Client-Secret-otsake Cloudflare Access -todennusta varten.",
+        "clipboardHttpWarning": "Leikepöydän lukeminen epäonnistui. Jotkin selaimet rajoittavat leikepöydän käyttöä HTTPS:n ulkopuolella – kokeile Ctrl+V tai käytä Termixiä HTTPS:n kautta.",
+        "connecting": "Yhdistetään...",
+        "connectionLost": "Yhteys katkesi",
+        "requestAccess": "Pyydä pääsyä",
+        "verifyAccess": "Vahvista",
+        "recording": "Nauhoitus",
+        "editHost": "Muokkaa isäntää",
+        "connectionRejected": "Palvelin hylkäsi yhteyden. Tarkista tunnistautumistiedot ja verkkokokoonpano.",
+        "connectionTimeout": "Yhteyden aikakatkaisu",
+        "hostKeyRejected": "SSH-palvelimen avaimen varmistus epäonnistui. Yhteys peruutettu.",
+        "linkDialogCopy": "Kopioi",
+        "linkDialogOpen": "Avaa",
+        "linkDialogTitle": "Avaa linkki",
+        "maxReconnectAttemptsReached": "Uudelleenyhteydenottoyritysten enimmäismäärä saavutettu",
+        "noHostSelected": "Palainta ei valittu",
+        "passwordPromptFillTitle": "Täytetäänkö tallennettu salasana tähän kehotteeseen?",
+        "suPasswordFillTitle": "Täytetäänko tallennettu salasana käyttäjälle {{user}}?",
+        "reconnect": "Yhdistä uudelleen",
+        "reconnected": "Yhteys muodostettu uudelleen onnistuneesti",
+        "reconnecting": "Yhdistetään uudelleen... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Yhteys katkesi, yhdistetään uudelleen...",
+        "searchCaseSensitive": "Huomioi kirjainkoko",
+        "searchClose": "Sulje (Escape)",
+        "searchNext": "Seuraava osuma (Enter)",
+        "searchNoResults": "Ei tuloksia",
+        "searchPlaceholder": "Etsi",
+        "searchPrevious": "Edellinen osuma (Shift+Enter)",
+        "searchRegex": "Käytä säännöllistä lauseketta",
+        "searchResultCount": "{{index}} / {{count}}",
+        "searchWholeWord": "Koko sana",
+        "sessionTakenOver": "Tämä istunto avattiin toisessa ikkunassa tai välilehdessä.",
+        "tmuxAttached": "Liitetyt asiakkaat",
+        "tmuxAttachedCount_one": "{{count}} liitetty",
+        "tmuxAttachedCount_other": "{{count}} liitettyä",
+        "tmuxCopyHint": "Säädä valintaa ja paina Enter kopioidaksesi leikepöydälle",
+        "tmuxCreateNew": "Aloita uusi istunto",
+        "tmuxDetached": "Irrotettu tmux-istunnosta",
+        "tmuxLastActivity": "Viimeisin aktiviteetti",
+        "tmuxSessionAttached": "tmux-istunto liitetty: {{name}}",
+        "tmuxSessionCreated": "tmux-istunto luotu: {{name}}",
+        "tmuxSessionPickerDesc": "Tällä palvelimella löytyi olemassa olevia tmux-istuntoja. Valitse yksi liitettäväksi tai luo uusi istunto.",
+        "tmuxSessionPickerTitle": "tmux-istunnot",
+        "tmuxTimeDays": "{{count}} pv sitten",
+        "tmuxTimeHours": "{{count}} t sitten",
+        "tmuxTimeJustNow": "juuri nyt",
+        "tmuxTimeMinutes": "{{count}} min sitten",
+        "tmuxUnavailable": "tmuxia ei ole asennettu etäisäntään, käytetään peruskomentotulkkia",
+        "tmuxWindowCount_one": "{{count}} ikkuna",
+        "tmuxWindowCount_other": "{{count}} ikkunaa",
+        "tmuxWindows": "Ikkunat",
+        "unknownError": "Tuntematon virhe",
+        "websocketAbnormalClose": "Yhteys katkesi odottamatta. Tämä voi johtua käänteisen välityspalvelimen tai SSL-määritysten ongelmasta. Tarkista palvelimen lokit.",
+        "websocketError": "WebSocket-yhteysvirhe",
+        "clipboardReadFailed": "Leikepöydän lukeminen epäonnistui. Varmista, että leikepöydän käyttöoikeudet on myönnetty.",
+        "clipboardWriteFailed": "Kopiointi leikepöydälle epäonnistui. Varmista, että sivu palveltaisiin HTTPS:n tai localhostin kautta.",
+        "connected": "Yhdistetty",
+        "totpCodeLabel": "Varmennuskoodi",
+        "duplicateTab": "Monista välilehti",
+        "imageChooseFile": "Valitse kuvatiedosto",
+        "imageUploaded": "Kuva ladattu: {{path}}",
+        "imageClipboardUnavailable": "Tämä selain ei voi lukea kuvia leikepöydältä",
+        "imageClipboardEmpty": "Leikepöydältä ei löytynyt kuvaa",
+        "fileDropHint": "Pudota tiedosto ladatakseen se",
+        "fileDropFolder": "Kansioita ei voi ladata. Pudota niiden sisältämät tiedostot sen sijaan.",
+        "fileTooLarge": "{{name}} on suurempi kuin 50 Mt. Lataa suurempia tiedostoja rz-komennolla tai tiedostonhallinnalla.",
+        "localShell": "Paikallinen komentotulkki",
+        "localBackendUnreachable": "Paikallinen backend ei ole tavoitettavissa",
+        "processExited": "Prosessi päättyi ({{code}})",
+        "sharedAuthLoadFailed": "Jakautunutta SSH-tiliä ei voitu ladata",
+        "sessionExpiredLogin": "Termix-istuntosi on päättynyt. Kirjaudu sisään uudelleen.",
+        "imageUploadFailed": "Kuvan lataus epäonnistui",
+        "imageUploadedNotPasted": "Kuva ladattiin, mutta terminaali ei ollut auki liimataksesi sen: {{path}}",
+        "fileUploaded": "Tiedosto ladattu: {{path}}",
+        "fileUploadFailed": "Tiedoston lataus epäonnistui",
+        "fileUploadedNotPasted": "Tiedosto ladattu, mutta terminaali ei ollut auki liitettäväksi: {{path}}",
+        "clipboardImageReadFailed": "Leikepöytää ei voitu lukea",
+        "autocompleteHintComplete": "Tab tai Enter täydentää",
+        "autocompleteHintNavigate": "↑↓ siirtyäksesi",
+        "autocompleteHintClose": "Esc sulkeaksesi",
+        "cloudflareTunnelClientSecretPlaceholder": "Valinnainen palvelun avaimen salaisuus",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Uusi palvelun avaimen salaisuus",
+        "secretSaved": "Tallennettu",
+        "secretReplace": "Korvaa",
+        "secretClear": "Tyhjennä",
+        "secretCancel": "Peruuta",
+        "hideSecret": "Piilota salaisuus",
+        "showSecret": "Näytä salaisuus",
+        "sessionEndedKeepOpen": "Istunto päättyi. Paina Enter-painiketta muodostaaksesi yhteyden uudelleen.",
+        "askUsername": {
+          "title": "Kirjaudu sisään nimellä",
+          "description": "{{host}} pyytää käyttäjänimeä joka kerta. Kirjoita nimi, jolla haluat kirjautua sisään.",
+          "connect": "Yhdistä",
+          "cancelled": "Käyttäjänimeä ei annettu"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Irrota tmux",
+        "detachTmuxDescription": "Irrota tmux-istunnosta",
+        "image": "Kuva",
+        "label": "Päätepalkki",
+        "more": "Lisää",
+        "paste": "Liitä kuva",
+        "settingsTitle": "Työkalurivi",
+        "upload": "Lataa kuva",
+        "uploadingImage": "Ladataan...",
+        "tools": "Työkalut"
+      },
+      "history": {
+        "noTerminalSelected": "Päätettä ei valittu",
+        "noTerminalSelectedHint": "Avaa SSH-päätteen välilehti nähdäksesi sen komentohistorian",
+        "searchPlaceholder": "Hae historiasta...",
+        "clearAll": "Tyhjennä kaikki",
+        "noHistoryEntries": "Historiassa ei ole merkintöjä",
+        "trackingDisabled": "Historian seuranta on poistettu käytöstä",
+        "trackingDisabledHint": "Ota Komentohistoria käyttöön tämän isännän SSH-päätteen välilehdellä.",
+        "commandCount_one": "{{count}} komento",
+        "commandCount_other": "{{count}} komentoa",
+        "deleteConfirm": "Poistetaanko tämä komento historiasta?",
+        "clearAllConfirm": "Tyhjennetäänkö koko komentohistoria tälle isäntäpalvelimelle?",
+        "clearFailed": "Historiaa ei voitu tyhjentää",
+        "deleteFailed": "Komentoa ei voitu poistaa",
+        "settingsTitle": "Historian asetukset"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Paneelit"
+      },
+      "touchInput": {
+        "enabled": "Ota kosketustulo käyttöön",
+        "enabledDesc": "Salli yhden sormen kosketuskierros päätteissä",
+        "momentumEnabled": "Ota jatkuvuus käyttöön",
+        "momentumEnabledDesc": "Jatka vieritystä hetken pyyhkäisyn jälkeen",
+        "advanced": "Lisäasetukset",
+        "resetDefaults": "Palauta oletusarvot",
+        "dragThreshold": "Raahauskynnys",
+        "maxWheelDelta": "Suurin rullan delta",
+        "momentumSampleWindow": "Jatkuvuuden näyteikkuna",
+        "releaseGracePeriod": "Vapautuksen armovuosikauden",
+        "minimumVelocity": "Vähimmäisnopeus",
+        "maximumVelocity": "Enimmäisnopeus",
+        "maximumDuration": "Enimmäiskesto",
+        "maximumTravel": "Enimmäismatka",
+        "decayTime": "Vaimennusaika",
+        "pixelsPerTick": "Pikseliä per sykki",
+        "maximumFrameInterval": "Enimmäiskehiväli",
+        "maximumTicksPerFrame": "Enimmäissykkejä per kehä"
+      },
+      "imageStorage": {
+        "instanceId": "Päätteistunnon esiintymätunnus",
+        "instanceIdDesc": "Yhdistetyn terminaalin välilehden instanssitunnus, jota käytetään näkyvyyden testaamiseen.",
+        "selectedModeUnavailable": "Ei saatavilla",
+        "test": "Testaa",
+        "testing": "Testataan...",
+        "testFailed": "Kuvamuistin testaus epäonnistui",
+        "testConnected": "Terminaalisessio on yhdistetty.",
+        "testNotConnected": "Tällä instanssitunnuksella ei ole yhteyttä olevaa terminaalisessiota.",
+        "testSelectedMode": "Lataus käyttäisi: {{mode}}",
+        "testLocalVisible": "Paikallinen hakemisto on näkyvissä yhdistetystä isäntäpalvelimesta.",
+        "testLocalNotVisible": "Paikallinen hakemisto EI ole näkyvissä yhdistetystä isäntäpalvelimesta."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Kosketustulo",
+            "images": "Kuvamuisti",
+            "sessions": "Sessiot",
+            "x11": "X11-etsitys"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Terminaalisession säilyvyys",
+            "description": "Kuinka kauan katkennut terminaali pidetään elossa palvelimella ennen sulkemista. Vähintään 1, enintään 1440 minuuttia. Sessioille, joiden on kestettävä tätä pidempään, ota Auto-Tmux käyttöön isäntäpalvelimessa."
+          },
+          "commandHistoryEnabled": {
+            "label": "Komentohistoria",
+            "description": "Salli komentohistorian tallennus. Kun poistettu käytöstä, historiaa ei tallenneta riippumatta isäntäkohtaisista asetuksista."
+          },
+          "imageStorageMode": {
+            "label": "Tallennustila",
+            "description": "Mihin liitetyt ja ladatut terminaalin kuvat kirjoitetaan. Automaattinen valitsee yhteyden perusteella, Paikallinen ja Etä (SFTP) ovat kiinteitä.",
+            "auto": "Automaattinen",
+            "local": "Paikallinen",
+            "remoteSftp": "Etä (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Paikallinen hakemisto",
+            "description": "Absoluuttinen polku Termixin taustapalvelimella, johon paikallinen tila kirjoittaa kuvat. Ei koskaan näytetä tallennuksen jälkeen. Tyhjä käyttää TERMIX_IMAGE_DIR-muuttujaa."
+          },
+          "imageHostPath": {
+            "label": "Isäntäpolku",
+            "description": "Paikallisen hakemiston näkymä isäntäpuolella, jonka terminaalin agentit saavat."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Kuinka kauan ladattu kuva säilytetään millisekunneissa. Tyhjä käyttää TERMIX_IMAGE_TTL_MS-muuttujaa tai yhtä tuntia."
+          },
+          "imageMaxCount": {
+            "label": "Kuvien enimmäismäärä",
+            "description": "Samanaikaisesti säilytettävien kuvien enimmäismäärä. Tyhjä käyttää TERMIX_MAX_IMAGE_COUNT-muuttujaa tai 100."
+          },
+          "imageMaxBytes": {
+            "label": "Tallennustilan enimmäiskoko tavuina",
+            "description": "Samanaikaisesti säilytettävien kuvien enimmäiskoko tavuina. Tyhjä käyttää TERMIX_MAX_IMAGE_STORAGE_BYTES-muuttujaa tai 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Pidä sessiot yllä katkaisun jälkeen",
+            "description": "Pidä katkennut terminaali elossa palvelimella yllä olevan ajan, jotta välilehden uudelleen avaaminen jatkaa siitä, mihin jäi."
+          },
+          "x11Display": {
+            "label": "X-palvelin X11-etsintää varten",
+            "description": "Sijainti, johon X11-etsinnän käyttävien isäntien ikkunat ilmestyvät, kuten localhost:0. Sen on oltava Termix-palvelimelta saavutettavissa, joten tämä on pääasiassa työpöytäsovellusta varten, jossa käytetään VcXsrv:tä, XQuartzia tai Xwaylandia tässä tietokoneessa. Jätä tyhjäksi, jos haluat poistaa X11-etsinnän käytöstä.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Näytä työkalurivi",
+            "description": "Palkki terminaalin reunassa, jossa on tämän isäntäpalvelimen työkalut ja reaaliaikaiset tilastot."
+          },
+          "enableTerminalPanels": {
+            "label": "Näytä paneelipalkki",
+            "description": "Palkki terminaalin vieressä, joka avaa tiedostojen, konttien ja mittareiden paneelit."
+          },
+          "terminalPanelSide": {
+            "label": "Sijainti",
+            "description": "Missä paneeli avautuu ensimmäisenä. Voit silti siirtää sitä paneelista.",
+            "right": "Oikea",
+            "left": "Vasen",
+            "bottom": "Ala"
+          },
+          "terminalPanelButtons": {
+            "label": "Paneelit",
+            "description": "Kytke paneelit päälle tai pois ja muuta niiden järjestystä.",
+            "reset": "Palauta",
+            "moveUp": "Siirrä ylös",
+            "moveDown": "Siirrä alas"
+          },
+          "terminalToolbarPosition": {
+            "label": "Sijainti",
+            "description": "Mihin terminaalin reunaan työkalurivi sijoitetaan.",
+            "bottom": "Alareuna",
+            "top": "Yläreuna"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Reaaliaikaiset tilastot",
+            "description": "Näytä isäntäpalvelimen reaaliaikaiset tilastot työkalurivin oikealla puolella."
+          },
+          "enableCommandHistory": {
+            "label": "Komentohistoria",
+            "description": "Tallenna tämän terminaalissa suoritettujen komentojen historia ja automaattinen täydennys"
+          },
+          "connectFrom": {
+            "label": "Yhdistä (mobiilisovellus)",
+            "description": "Missä mobiilisovellus avaa SSH-yhteyden tähän isäntään: puhelimessa, tässä palvelimessa vai puhelimessa, jos se pääsee yhteyteen isännän kanssa.",
+            "auto": "Automaattinen",
+            "device": "Puhelin",
+            "server": "Tämä palvelin"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare-tunneli",
+            "description": "Reititä SSH-liikenne Cloudflare Zero Trustin kautta WebSocketin välityksellä"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tunnelin isäntänimi",
+            "description": "Cloudflare-tunnelin julkinen isäntänimi"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Tunnelin portti",
+            "description": "Cloudflare-reunan HTTPS/WSS-portti"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access -palvelun asiakastunnus"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access -palvelun asiakassalaisuus"
+          },
+          "enableTerminal": {
+            "label": "Ota terminaali käyttöön",
+            "description": "Tarjoa SSH-terminaali tälle isäntäpalvelimelle."
+          },
+          "theme": {
+            "label": "Teema"
+          },
+          "cursorBlink": {
+            "label": "Välkkyvä kursori"
+          },
+          "cursorStyle": {
+            "label": "Kursorin tyyli"
+          },
+          "fontSize": {
+            "label": "Fonttikoko"
+          },
+          "fontFamily": {
+            "label": "Fontti"
+          },
+          "scrollback": {
+            "label": "Vierityshistoria"
+          },
+          "letterSpacing": {
+            "label": "Kirjainväli"
+          },
+          "padding": {
+            "label": "Tyhjää tilaa"
+          },
+          "lineHeight": {
+            "label": "Riviväli"
+          },
+          "bellStyle": {
+            "label": "Kellonsoitto"
+          },
+          "minimumContrastRatio": {
+            "label": "Vähimmäiskontrastisuhde"
+          },
+          "backgroundImage": {
+            "label": "Taustakuva"
+          },
+          "backgroundImageOpacity": {
+            "label": "Taustakuvan läpinäkyvyys"
+          },
+          "customThemeColors": {
+            "label": "Mukautetut teeman värit"
+          },
+          "rightClickSelectsWord": {
+            "label": "Oikean painikkeen napsautus valitsee sanan"
+          },
+          "wheelZoom": {
+            "label": "Zoomaa Ctrl- tai Cmd-näppäimellä ja rullauksella"
+          },
+          "macOptionIsMeta": {
+            "label": "Option on Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Nopean vierityksen näppäin"
+          },
+          "fastScrollSensitivity": {
+            "label": "Nopean vierityksen nopeus"
+          },
+          "backspaceMode": {
+            "label": "Takaisinpoisto"
+          },
+          "autoMosh": {
+            "label": "Automaattinen mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh-komento"
+          },
+          "autoTmux": {
+            "label": "Automaattinen tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Kysy, kun yksi tmux-istunto on olemassa"
+          },
+          "useSSHTitle": {
+            "label": "Käytä SSH-otsikkoa"
+          },
+          "syntaxHighlighting": {
+            "label": "Syntaksin korostus"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Syntaksin korostuksen kategoriat"
+          },
+          "linkClickBehavior": {
+            "label": "Linkin napsautus"
+          },
+          "localEcho": {
+            "label": "Paikallinen kaiku"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Tarjoa salasanan täyttöä"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Täytä sudo-pyyntöjä"
+          },
+          "suPasswordAutoFill": {
+            "label": "Täytä su-pyyntöjä"
+          },
+          "autoReconnect": {
+            "label": "Yhdistä uudelleen automaattisesti"
+          },
+          "terminalToolbarLabels": {
+            "label": "Painikkeiden nimet",
+            "description": "Kapeat terminaalit vaihtuvat automaattisesti vain kuvakkeisiin.",
+            "labeled": "Kuvakkeet ja nimet",
+            "icons": "Vain kuvakkeet"
+          },
+          "terminalToolbarButtons": {
+            "label": "Painikkeet",
+            "description": "Ota painikkeet käyttöön tai pois ja muuta niiden järjestystä.",
+            "reset": "Palauta",
+            "moveUp": "Siirrä ylös",
+            "moveDown": "Siirrä alas",
+            "tmuxHint": "Näytetään vain, kun tmux on liitetty"
+          },
+          "keepOpenOnExit": {
+            "label": "Pidä välilehti auki poistumisen jälkeen"
+          },
+          "forwardX11": {
+            "label": "X11-etsitys",
+            "description": "Näytä graafisten ohjelmien ikkunat, jotka käynnistät terminaalissa, kuten xclock tai asetustyökalu. Vaatii X-palvelimen määrittämisen Asetukset → SSH-terminaali -kohdassa ja X11Forwarding yes -asetuksen isännällä."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Komentojen automaattinen täydennys",
+            "description": "Paina Tab-näppäintä komennon nimeä kirjoittaessasi valitaksesi aiemmin suorittamistasi komentoja. Tiedostonimet ja argumentit täydentyvät edelleen shellissä."
+          },
+          "customThemes": {
+            "label": "Tallennetut teemat"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Näytä makropainikkeet aina",
+            "description": "Pidä suorita- ja poistopainikkeet näkyvissä jokaisen makron alla. Ota pois käytöstä näkyäkseen vain hiiren vierityksellä."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Näytä historian painikkeet aina",
+            "description": "Pidä kopioi- ja poistopainikkeet näkyvissä jokaisen komennon alla. Ota pois käytöstä näkyäkseen vain hiiren vierityksellä."
+          },
+          "displayTitle": "Näyttö",
+          "zmodem": {
+            "label": "rz- ja sz-tiedostonsiirrot",
+            "description": "Lataa ja lataa tiedostoja rz- ja sz-komennoilla (lrzsz) suoraan terminaaliin."
+          },
+          "rightClickAction": {
+            "label": "Oikea napsautus terminaalissa",
+            "description": "Pidä Shift-näppäintä painettuna saadaksesi terminaalivalikon, tai kopioi ja liitä, jos valikko on valintasi tässä",
+            "copyPaste": "Kopioi tai liitä",
+            "menu": "Terminaalin valikko",
+            "native": "Selaimen valikko"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V liittää",
+            "description": "Kytke pois päältä lähettääksesi Ctrl+V:n shellille. Ctrl+Shift+V liittää silti"
+          },
+          "copyOnSelect": {
+            "label": "Kopioi valittu teksti automaattisesti",
+            "description": "Kopioi tekstin heti, kun valitset sen terminaalissa"
+          },
+          "gpuRendering": {
+            "label": "GPU-renderöinti",
+            "description": "Piirrä terminaali WebGL:llä, joka pysyy perässä raskaan tulosteen kanssa. Ota pois käytöstä, jos teksti näyttää väärältä."
+          },
+          "inlineImages": {
+            "label": "Upotetut kuvat",
+            "description": "Näytä kuvat, jotka ohjelmat tulostavat sixel- tai iTerm-kuvamuodossa, kuten chafa- tai yazi-esikatselut."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Paikallinen terminaali"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Käytä reaaliaikaisia terminaalisessioita",
+          "description": "Mahdollistaa muiden ominaisuuksien, kuten sessioiden jakamisen ja tallentamisen, käyttää reaaliaikaisia terminaalisessioitasi."
+        },
+        "history": {
+          "title": "Lue komentojen historia",
+          "description": "Mahdollistaa muiden ominaisuuksien, kuten tekoälyavustajan, lukea komentojesi historian."
+        },
+        "monitor": {
+          "title": "Seuraa kaikkien istuntoja",
+          "description": "Mahdollistaa muiden ominaisuuksien, kuten istunnon nauhoituksen, listata, seurata ja lopettaa kaikkien käyttäjien reaaliaikaiset terminaali-istunnot."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminaali",
+        "addHost": "Lisää isäntä",
+        "applyGlobalThemeTooltip": "Käytä tätä teemaa",
+        "backgroundImageDesc": "Valinnainen URL-osoite terminaalin taustakuvalle",
+        "backgroundImageLabel": "Taustakuvan URL-osoite",
+        "backgroundImageOpacityLabel": "Taustakuvan läpinäkyvyys",
+        "backspaceMode": "Takaisinpoiston tila",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Takaisinpoiston tila",
+        "backspaceModeNormal": "Normaali (DEL)",
+        "behaviorAndAdvanced": "Käyttäytyminen ja lisäasetukset",
+        "bellStyle": "Kellon tyyli",
+        "bellStyleBoth": "Molemmat",
+        "bellStyleLabel": "Kellon tyyli",
+        "bellStyleNone": "Ei mitään",
+        "bellStyleSound": "Ääni",
+        "bellStyleVisual": "Visuaalinen",
+        "colorTheme": "Väriteema",
+        "cursorBlink": "Kursorin välkkyminen",
+        "cursorBlinking": "Kursorin välkkyminen",
+        "cursorBlinkingDesc": "Ota käyttöön terminaalin kursorin välkkymisanimaatio",
+        "cursorStyle": "Kursorin tyyli",
+        "cursorStyleBar": "Palkki",
+        "cursorStyleBlock": "Lohko",
+        "cursorStyleLabel": "Kursorin tyyli",
+        "cursorStyleUnderline": "Alleviivaus",
+        "customThemeAnsiColors": "ANSI-värit",
+        "customThemeBackground": "Tausta",
+        "customThemeBlack": "Musta",
+        "customThemeBlue": "Sininen",
+        "customThemeBrightBlack": "Kirkas musta",
+        "customThemeBrightBlue": "Kirkas sininen",
+        "customThemeBrightCyan": "Kirkas syaani",
+        "customThemeBrightGreen": "Kirkas vihreä",
+        "customThemeBrightMagenta": "Kirkas magenta",
+        "customThemeBrightRed": "Kirkas punainen",
+        "customThemeBrightWhite": "Kirkas valkoinen",
+        "customThemeBrightYellow": "Kirkas keltainen",
+        "customThemeColors": "Mukautetut värit",
+        "customThemeCursor": "Kursori",
+        "customThemeCursorAccent": "Kursorin korostus",
+        "customThemeCyan": "Syaani",
+        "customThemeForeground": "Esi",
+        "customThemeGreen": "Vihreä",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Punainen",
+        "customThemeResetTooltip": "Palauta oletusasetukset",
+        "customThemeSelection": "Valinta",
+        "customThemeWhite": "Valkoinen",
+        "customThemeYellow": "Keltainen",
+        "deleteGlobalThemeTooltip": "Poista tämä teema",
+        "docsLink": "Näytä dokumentaatio",
+        "enableAutoMosh": "Ota Auto-Mosh käyttöön",
+        "enableAutoMoshDesc": "Käytä Moshia SSH:n sijaan, jos saatavilla",
+        "enableAutoTmux": "Ota Auto-Tmux käyttöön",
+        "autoTmuxAskWhenOne": "Kysy, kun yksi istunto on olemassa",
+        "autoTmuxAskWhenOneDesc": "Näytä istuntojen valikko, vaikka vain yksi tmux-istunto olisi olemassa, jotta uusi välilehti voi aloittaa oman istuntonsa sen sijaan, että liittyisi siihen",
+        "enableAutoTmuxDesc": "Pidä shell ja sen prosessit elossa katkoksiin ja selaimen uudelleenkäynnistyksiin huolimatta ajamalla ne tmuxin sisällä (tmux on oltava asennettuna isäntäpalvelimelle)",
+        "fastScrollModifier": "Nopean vierityksen muuttin",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Nopean vierityksen muuttin",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Nopean vierityksen herkkyys",
+        "fastScrollSensitivityLabel": "Nopean vierityksen herkkyys",
+        "fontFamily": "Fonttiperhe",
+        "fontFamilyCustomHint": "Valitse mukana tuleva fontti tai valitse Mukautettu ja kirjoita tarkka nimi järjestelmääsi jo asennetulle fontille (esim. MesloLGS NF, Noto Sans Mono). Termix ei voi asentaa fontteja puolestasi, asenna fontti ensin käyttöjärjestelmääsi.",
+        "fontFamilyCustomOption": "Mukautettu...",
+        "fontFamilyCustomPlaceholder": "Tarkka fontin nimi, esim. MesloLGS NF",
+        "fontFamilyLabel": "Fonttiperhe",
+        "fontSize": "Fonttikoko",
+        "fontSizeLabel": "Fonttikoko",
+        "hostNotFound": "Isäntäpalvelinta ei löydy",
+        "letterSpacing": "Kirjainväli",
+        "letterSpacingPx": "Kirjainväli (px)",
+        "paddingPx": "Tyhjää tilaa (px)",
+        "lineHeight": "Riviväli",
+        "lineHeightLabel": "Riviväli",
+        "linkClickBehaviorConfirm": "Näytä ponnahdusikkuna avaamiseksi tai kopioimiseksi",
+        "linkClickBehaviorDesc": "Hallitsee, mitä tapahtuu, kun napsautat linkkiä terminaalissa. Ctrl+napsautus (Cmd+napsautus Macissa) avaa sen aina välittömästi. Käytä 'Oletus'-asetusta noudattaaksesi sovelluksen tasoinen asetusta.",
+        "linkClickBehaviorDirect": "Avaa suoraan",
+        "linkClickBehaviorModifier": "Avaa Ctrl+napsautuksella (Cmd+napsautus Macissa)",
+        "linkClickBehaviorLabel": "Linkin napsautustoiminto",
+        "loadingHost": "Ladataan isäntäpalvelinta...",
+        "localEchoAuto": "Automaattinen",
+        "localEchoDesc": "Ennusta paikallisesti turvalliset näppäimen painallukset hitaissa yhteyksissä. Salasanapyyntöjä ja ohjaustulostetta ei koskaan näytetä.",
+        "localEchoLabel": "Paikallinen kaiku",
+        "localEchoOff": "Pois päältä",
+        "localEchoOn": "Aina päällä",
+        "macOptionIsMetaLabel": "Option-näppäin lähettää Meta-koodin",
+        "macOptionIsMetaShortDesc": "Poista käytöstä, jos haluat kirjoittaa erikoismerkkejä (kuten @ tai |) Option/Alt-näppäimellä macOS:ssä sen sijaan, että se lähettäisi Meta-koodin",
+        "moshCommand": "MOSH-komento",
+        "moshCommandLabel": "MOSH-komento",
+        "noSavedThemes": "Tallennettuja teemoja ei vielä ole",
+        "none": "Ei mitään",
+        "passwordPromptAutoFillDesc": "Tarjoa tallennetun salasanan täyttö, kun pääte pyytää sitä. Poista käytöstä, jotta mikään salasana ei täyty automaattisesti tässä isäntäpalvelimessa.",
+        "passwordPromptAutoFillLabel": "Tarjoa salasanan automaattinen täyttö",
+        "autoReconnectLabel": "Automaattinen uudelleenyhteys",
+        "autoReconnectDesc": "Yhdistä uudelleen automaattisesti, kun SSH-yhteys katkeaa, esimerkiksi verkkovirheen tai valmiustilan jälkeen. Säilyttää vierityshistorian.",
+        "rightClickSelectsWord": "Oikea klikkaus valitsee sanan",
+        "rightClickSelectsWordLabel": "Oikea klikkaus valitsee sanan",
+        "rightClickSelectsWordShortDesc": "Valitse kohdistimen alla oleva sana oikealla klikkauksella",
+        "wheelZoomLabel": "Zoomaa Ctrl/Cmd + vierityksellä",
+        "wheelZoomShortDesc": "Muuta fonttikokoa vierittämällä, kun pidät Ctrl- tai Cmd-näppäintä pohjassa",
+        "saveAsGlobalTheme": "Tallenna globaalina teemana",
+        "saveGlobalThemeError": "Teeman tallennus epäonnistui",
+        "saveGlobalThemeNamePrompt": "Anna nimi tälle teemalle",
+        "saveGlobalThemeSuccess": "Teema tallennettu",
+        "savedThemesLabel": "Tallennetut teemat",
+        "scrollbackBufferLabel": "Vierityspuskuri",
+        "scrollbackMaxLines": "Historiaan tallennettavien rivien enimmäismäärä",
+        "sudoPasswordAutoFill": "Sudo-salasanan automaattinen täyttö",
+        "sudoPasswordAutoFillDesc": "Tallenna sudo-salasana, jotta isäntäpalvelimen metrikat, päätepäätteen pyynnöt ja muut voivat suorittaa oikeudelliset komennot automaattisesti.",
+        "sudoPasswordAutoFillLabel": "Sudo-salasanan automaattinen täyttö",
+        "suPasswordAutoFillLabel": "Su-salasanan automaattinen täyttö",
+        "suPasswordAutoFillDesc": "Tarjoa su-pyyntöön tallennettu salasana toiselta isännältä, jolla on sama osoite ja käyttäjä, johon su vaihtaa",
+        "syntaxCategoryIpAddresses": "IP-osoitteet",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Lokitason tasot",
+        "syntaxCategoryLogLevelsDesc": "virhe, varoitus, tieto, virheenkorjaus, kohtalokas",
+        "syntaxCategoryNumbers": "Nimettyjen numerot",
+        "syntaxCategoryNumbersDesc": "portti 8080, poistu 1, tila 404",
+        "syntaxCategoryPaths": "Tiedostopolut",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Aikaleimat",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL-osoitteet",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Värjää päätepäätteen ulostulo (virheet, polut, IP-osoitteet, aikaleimat)",
+        "syntaxHighlightingLabel": "Syntaksin korostus",
+        "terminalAppearance": "Päätepäätteen ulkonäkö",
+        "theme": "Teema",
+        "themePreview": "Teeman esikatselu",
+        "useSSHTitleDesc": "Päivitä välilehden otsikko shellin ikkunan otsikosta isäntäpalvelimen nimen sijaan",
+        "useSSHTitleLabel": "Käytä SSH-ikkunan otsikkoa",
+        "proxmoxLastSyncStatus": {
+          "success": "Onnistui"
+        },
+        "guac": {
+          "permissionLevel": "Oikeustaso"
+        },
+        "deleteGlobalThemeConfirm": "Haluatko poistaa teeman {{name}}?",
+        "keepOpenOnExitLabel": "Pidä välilehti auki poistumisen jälkeen",
+        "keepOpenOnExitDesc": "Kun shell-pääte sulkeutuu tai yhteys katkeaa, pidä välilehti ja sen ulostulo auki. Paina Enter-yhtymää muodostaaksesi yhteyden uudelleen."
+      },
+      "nav": {
+        "history": "Historia",
+        "localTerminal": "Paikallinen pääte",
+        "terminal": "Pääte",
+        "macros": "Makrot"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Avaa uusi paikallinen pääte",
+        "copy": "Kopioi valinta",
+        "paste": "Liitä",
+        "clearConsole": "Tyhjennä konsoli",
+        "sendControlCode": "Lähetä Ctrl+kirjain-signaali",
+        "sendText": "Lähetä teksti",
+        "controlCodeLabel": "Kirjain",
+        "textLabel": "Lähetettävä teksti",
+        "appendEnterLabel": "Paina Enteriä lähetyksen jälkeen",
+        "clipboardPermissionNote": "Jotkin selaimet voivat pyytää leikepöydän käyttöoikeutta ensimmäisellä käyttökerralla.",
+        "textRequired": "Syötä lähetettävä teksti",
+        "controlCodeRequired": "Syötä yksi kirjain ohjauskoodia varten",
+        "builtIn": {
+          "copyCtrlC": "Kopioi valinta (Ctrl+C, vain kun tekstiä on valittu)",
+          "copyCtrlShiftC": "Kopioi valinta (Ctrl+Shift+C)",
+          "copyCmdC": "Kopioi valinta (Cmd+C)",
+          "pasteCtrlShiftV": "Liitä leikepöydältä (Ctrl+Shift+V)",
+          "ctrlW": "Lähetä Ctrl+W shellille (estää selaimen välilehden sulkemisen)",
+          "ctrlT": "Lähetä Ctrl+T shellille (estää selaimen välilehden avaamisen)",
+          "ctrlN": "Lähetä Ctrl+N shellille (estää selaimen ikkunan avaamisen)",
+          "ctrlQ": "Lähetä Ctrl+Q shellille (estää selaimen lopettamisen)"
+        },
+        "toggleBroadcast": "Kytke lähetys päälle tai pois päältä"
+      },
+      "macros": {
+        "title": "Makrot",
+        "description": "Suorita tallennettu komentosarja terminaalissa ja reagoi palvelimen lähettämään vastaukseen.",
+        "target": "Kohde",
+        "noTerminal": "Ei avointa terminaalia",
+        "empty": "Ei vielä makroja",
+        "emptyHint": "Luo makro automaattista terminaalioperaatiota varten, kuten kirjautumista, palvelun uudelleenkäynnistystä tai kysymyksiin vastaamista.",
+        "create": "Uusi makro",
+        "noMatches": "Ei vastaavia makroja.",
+        "stepCount_one": "{{count}} vaihe",
+        "stepCount_other": "{{count}} vaihetta",
+        "back": "Takaisin makroihin",
+        "name": "Nimi",
+        "namePlaceholder": "Käynnistä verkkopalvelin uudelleen",
+        "nameRequired": "Anna makrolle nimi ennen tallentamista",
+        "descriptionLabel": "Kuvaus",
+        "descriptionPlaceholder": "Mitä tämä makro tekee (valinnainen)",
+        "save": "Tallenna",
+        "saved": "Makro tallennettu",
+        "saveFailed": "Makron tallennus epäonnistui",
+        "delete": "Poista",
+        "deleteTitle": "Haluatko poistaa tämän makron?",
+        "deleteBody": "\"{{name}}\" poistetaan pysyvästi. Tätä ei voi peruuttaa.",
+        "deleted": "Makro poistettu",
+        "cancel": "Peruuta",
+        "run": "Suorita",
+        "stop": "Pysäytä",
+        "running": "Suoritetaan...",
+        "completed": "Makro suoritettu",
+        "failed": "Makro epäonnistui",
+        "timedOut": "Aikakatkaisu odotettaessa kuvioita {{pattern}}",
+        "needTerminal": "Avaa ja yhdistä terminaali ensin",
+        "noSteps": "Tässä makrossa ei ole vielä vaiheita. Lisää yksi alla.",
+        "addStep": "Lisää vaihe",
+        "removeStep": "Poista vaihe",
+        "confirmRunTitle": "Suoritetaanko tämä makro?",
+        "confirmRunBody": "\"{{name}}\" lähettää komentoja kohteeseen {{host}}.",
+        "confirmRunAction": "Suorita makro",
+        "stepTypes": {
+          "send": {
+            "label": "Lähetä komento",
+            "help": "Kirjoittaa tekstin terminaaliin, aivan kuin olisit kirjoittanut sen itse."
+          },
+          "wait": {
+            "label": "Odota tulostetta",
+            "help": "Keskeyttää suorituksen, kunnes palvelin tulostaa määrittämäsi tekstin, kuten salasanan pyynnön."
+          },
+          "delay": {
+            "label": "Tauko",
+            "help": "Odottaa asetetun ajan ennen seuraavaa vaihetta."
+          },
+          "if": {
+            "label": "Jos tuloste sisältää",
+            "help": "Tarkistaa kaiken palvelimen tähän mennessä tulostaman tekstin ja suorittaa sitten toisen kahdesta haarasta."
+          },
+          "repeat": {
+            "label": "Toista",
+            "help": "Suorittaa sisäiset vaiheet asetetun määrän kertoja."
+          }
+        },
+        "send": {
+          "text": "Komento tai teksti",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Paina Enter-näppäintä lähettämisen jälkeen"
+        },
+        "wait": {
+          "pattern": "Odota, kunnes tuloste sisältää",
+          "patternPlaceholder": "password:",
+          "timeout": "Anna periksi ajan jälkeen",
+          "onTimeout": "Jos se ei koskaan näy",
+          "stop": "Pysäytä makro",
+          "continue": "Jatka silti"
+        },
+        "delay": {
+          "duration": "Odota"
+        },
+        "ifStep": {
+          "pattern": "Jos tuloste sisältää",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Sitten tee tämä",
+          "else": "Muuten tee tämä"
+        },
+        "repeat": {
+          "count": "Toistojen määrä",
+          "times": "kertaa"
+        },
+        "match": {
+          "useRegex": "Vastaavuus säännöllisellä lausekkeella",
+          "invalidRegex": "Ei kelvollinen säännöllinen lauseke, sitä käytetään tavallisena tekstinä"
+        },
+        "seconds": "sekuntia",
+        "search": "Hae makroja",
+        "settingsTitle": "Makroasetukset"
+      },
+      "errors": {
+        "remoteServerRequired": "Etäpalvelin vaaditaan. Yhdistä etäpalvelin Asetukset-valikosta käyttääksesi tätä yhteydentyyppiä."
+      },
+      "plugin": {
+        "name": "SSH-terminaali",
+        "description": "SSH-päätesessiot, joissa on välilehtiä, jaettu näkymä, historia, makrot ja paikallinen pääte työpöytäsovelluksessa."
+      },
+      "zmodem": {
+        "waiting": "Isäntä odottaa tiedostoja (rz).",
+        "choose": "Valitse tiedostot",
+        "sending": "Ladataan {{name}}",
+        "receiving": "Ladataan {{name}}",
+        "cancel": "Peruuta siirto"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Lähetä syöte",
+          "stop": "Lopeta lähetys",
+          "stopShort": "Lopeta",
+          "on": "Lähetys päällä",
+          "paused": "Lähetys keskeytetty",
+          "pausedForPassword": "Keskeytetty salasanan pyynnössä",
+          "pause": "Keskeytä",
+          "resume": "Jatka",
+          "members_one": "{{count}} terminaali",
+          "members_other": "{{count}} terminaalia",
+          "allOpen": "Kaikki auki",
+          "thisSplit": "Tämä jako",
+          "sameFolder": "Sama kansio",
+          "offline": "Ei yhteyttä",
+          "offlineCount_one": "{{count}} ei yhteyttä",
+          "offlineCount_other": "{{count}} ei yhteyttä",
+          "openMore": "Avaa toinen terminaali lähettääksesi siihen",
+          "compose": "Kirjoita",
+          "composeHint": "Kirjoita komento. Ctrl+Enter lähettää sen ryhmälle",
+          "send": "Lähetä",
+          "pressEnter": "Paina Enter",
+          "skipped_one": "Ohitettu {{count}} terminaali, joka on ilman yhteyttä tai pyytää salasanaa",
+          "skipped_other": "Ohitettu {{count}} terminaalia, jotka ovat ilman yhteyttä tai pyytävät salasanaa"
+        },
+        "fill": {
+          "label": "Täytä salasana",
+          "done_one": "Salasana täytetty {{count}} terminaaliin",
+          "done_other": "Salasana täytetty {{count}} terminaaliin",
+          "noPassword_one": "Ei tallennettua salasanaa {{count}} terminaaliin",
+          "noPassword_other": "Ei tallennettua salasanaa {{count}} terminaaliin",
+          "notAsking_one": "{{count}} terminaali ei pyydä salasanaa",
+          "notAsking_other": "{{count}} terminaalia eivät pyydä salasanaa"
+        },
+        "find": {
+          "all": "Etsi kaikista terminaaleista",
+          "badRegex": "Tämä säännöllinen lauseke ei ole kelvollinen",
+          "capped": "Näytetään ensimmäiset {{count}} tulosta"
+        },
+        "watch": {
+          "title": "Seuraa tulostetta",
+          "note": "Säännöt toimivat, kun Termix on auki. Ilmoitukset mainitsevat säännön ja isäntäkonen, ei tulostetta.",
+          "name": "Säännön nimi",
+          "when": "Ilmoita, kun",
+          "kindMatch": "Tuloste vastaa",
+          "kindQuiet": "Tuloste hiljenee",
+          "kindActivity": "Uusi tuloste taustalla",
+          "pattern": "Etsittävä teksti",
+          "seconds": "Hiljaisuuden sekunteja",
+          "add": "Lisää sääntö",
+          "delete": "Poista sääntö",
+          "describeMatch": "Vastaa {{pattern}}:ää",
+          "describeQuiet_one": "Hiljaa {{count}} sekunti",
+          "describeQuiet_other": "Hiljaa {{count}} sekuntia",
+          "describeActivity": "Uusi tuloste taustalla",
+          "nameRequired": "Anna säännölle nimi",
+          "patternRequired": "Syötä etsittävä teksti",
+          "badRegex": "Tämä säännöllinen lauseke ei ole kelvollinen",
+          "secondsRequired": "Syötä 1 sekunti tai enemmän",
+          "fired": "{{rule}} isäntäkonessa {{host}}",
+          "saveFailed": "Seurantasääntöjä ei voitu tallentaa",
+          "active_one": "{{count}} seurantasääntö päällä",
+          "active_other": "{{count}} seurantasääntöä päällä"
+        },
+        "output": {
+          "save": "Tallenna tuloste",
+          "copy": "Kopioi tuloste",
+          "saveSelection": "Tallenna valinta",
+          "empty": "Tallennettavaa ei ole",
+          "copied": "Tuloste kopioitu",
+          "copyFailed": "Tulostetta ei voitu kopioida"
+        },
+        "fix": {
+          "resetDisplay": "Palauta näyttö",
+          "clearScrollback": "Tyhjennä vierityshistoria",
+          "resetShell": "Palauta shell",
+          "resetShellTitle": "Palautetaanko shell?",
+          "resetShellDescription": "Tämä syöttää komennot stty sane ja reset promptiin. Rivillä oleva teksti suoritetaan niiden mukana."
+        },
+        "keys": {
+          "title": "Lähetä näppäin",
+          "custom": "Ctrl + kirjain",
+          "customTitle": "Lähetä Ctrl + kirjain",
+          "customDescription": "Kirjoita kirjain, joka lähetetään Ctrl:n kanssa"
+        },
+        "menu": {
+          "copy": "Kopioi",
+          "paste": "Liitä",
+          "selectAll": "Valitse kaikki",
+          "find": "Etsi",
+          "clear": "Tyhjennä"
+        },
+        "openTerminalFirst": "Avaa SSH-pääte käyttääksesi sen työkaluja"
+      },
+      "operations": {
+        "check": {
+          "title": "Tarkista SSH-tili"
+        },
+        "history": {
+          "title": "Viimeisimmät komennot"
+        },
+        "open": {
+          "title": "Avaa pääteistunto",
+          "description": "Avaa todellisen päätteen isäntälaitteelle, joka pysyy auki kutsujen välillä ohjelmille, jotka kysyvät kysymyksiä tai pysyvät käynnissä. Palauttaa sessionIdin. Käyttäjä voi avata saman istunnon välilehdelle seuratakseen tai ottaakseen sen haltuunsa. Yhden komennon ajamiseen Käytä komentoa on yksinkertaisempi."
+        },
+        "send": {
+          "title": "Kirjoita pääteistuntoon",
+          "description": "Kirjoittaa tekstin istuntoon, joka on avattu Avaa pääteistunto -toiminnolla, ja palauttaa isäntälaitteen tulosteen sen jälkeen. resourceKey on sessionId.",
+          "text": "Teksti",
+          "enter": "Paina Enter sen jälkeen",
+          "wait": "Odota tulostetta (sekuntia)"
+        },
+        "screen": {
+          "title": "Lue pääteistunto",
+          "description": "Palauttaa istunnon viimeisimmän tulosteen Avaa pääteistunto -toiminnosta tasokkaana tekstinä. resourceKey on sessionId."
+        },
+        "close": {
+          "title": "Sulje pääteistunto",
+          "description": "Lopettaa istunnon, joka on avattu Avaa pääteistunto -toiminnolla. resourceKey on sessionId."
+        },
+        "run": {
+          "title": "Suorita komento",
+          "description": "Suorittaa shell-komennon isäntälaitteella SSH:n kautta ja palauttaa sen tulosteen ja poistumisarvon. Ei pääteikkunaa, joten ohjelmat, jotka kysyvät kysymyksiä, eivät saa vastausta.",
+          "command": "Komento",
+          "timeout": "Keskeytä ajan jälkeen (sekuntia)"
+        },
+        "login": {
+          "title": "SSH-tili"
+        },
+        "sessions": {
+          "title": "Avoinna olevat terminaali-istunnot"
+        },
+        "session": {
+          "title": "Terminaali-istunnot",
+          "state": "Tila",
+          "started": "Aloitettu"
+        }
+      },
+      "card": {
+        "title": "Avoinna olevat terminaali-istunnot",
+        "loading": "Ladataan...",
+        "empty": "Ei avoinna olevia terminaali-istuntoja",
+        "agent": "Tekoäly",
+        "connected": "Yhdistetty",
+        "detached": "Irrotettu",
+        "tmux": "tmux {{name}}",
+        "refresh": "Päivitä"
+      }
     }
   }
 }

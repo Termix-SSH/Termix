@@ -2106,6 +2106,956 @@
           "title": "En ligne"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Ajouter",
+        "arrowDown": "Flèche bas",
+        "arrowLeft": "Flèche gauche",
+        "arrowRight": "Flèche droite",
+        "arrowUp": "Flèche haut",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Suppr",
+        "done": "Terminé",
+        "editQuickKeys": "Modifier les touches rapides",
+        "end": "Fin",
+        "esc": "Échap",
+        "home": "Début",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Coller",
+        "quickKeyPlaceholder": "ex. sudo ",
+        "quickKeysDesc": "Appuyez sur × pour supprimer. Jusqu'à 8 caractères autorisés.",
+        "quickKeysTitle": "Touches rapides",
+        "removeQuickKey": "Supprimer",
+        "resetDefaults": "Réinitialiser par défaut",
+        "shift": "Maj",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Connectez-vous aux hôtes situés derrière un Cloudflare Tunnel en utilisant le transport WebSocket natif, sans ouvrir le port 22 brut à Internet public.",
+        "enableCloudflareTunnel": "Activer Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Acheminez le trafic SSH via Cloudflare Zero Trust (WSS) en utilisant l'adresse principale de l'hôte au lieu de sockets TCP directs.",
+        "cloudflareTunnelHostname": "Nom d'hôte du tunnel",
+        "cloudflareTunnelHostnameDesc": "Domaine public acheminé vers votre service d'origine SSH dans Cloudflare Tunnel (laissez vide pour utiliser l'adresse principale de l'hôte).",
+        "cloudflareTunnelPort": "Port du tunnel",
+        "cloudflareTunnelPortDesc": "Port HTTPS/WSS sur le bord de Cloudflare (la valeur par défaut est 443).",
+        "cloudflareTunnelClientId": "ID client du jeton de service",
+        "cloudflareTunnelClientIdDesc": "En-tête CF-Access-Client-Id facultatif. Requis uniquement si la politique Zero Trust de Cloudflare Access impose l'utilisation de jetons de service.",
+        "cloudflareTunnelClientSecret": "Secret client du jeton de service",
+        "cloudflareTunnelClientSecretDesc": "En-tête CF-Access-Client-Secret facultatif pour l'authentification Cloudflare Access.",
+        "clipboardHttpWarning": "Impossible de lire le presse-papiers. Certains navigateurs restreignent l'accès au presse-papiers en dehors de HTTPS - essayez Ctrl+V à la place, ou servez Termix via HTTPS.",
+        "connecting": "Connexion en cours...",
+        "connectionLost": "Connexion perdue",
+        "requestAccess": "Demander l'accès",
+        "verifyAccess": "Vérifier",
+        "recording": "Enregistrement",
+        "editHost": "Modifier l'hôte",
+        "connectionRejected": "Connexion rejetée par le serveur. Veuillez vérifier votre authentification et votre configuration réseau.",
+        "connectionTimeout": "Délai de connexion dépassé",
+        "hostKeyRejected": "Vérification de la clé hôte SSH rejetée. Connexion annulée.",
+        "linkDialogCopy": "Copier",
+        "linkDialogOpen": "Ouvrir",
+        "linkDialogTitle": "Ouvrir le lien",
+        "maxReconnectAttemptsReached": "Nombre maximum de tentatives de reconnexion atteint",
+        "noHostSelected": "Aucun hôte sélectionné",
+        "passwordPromptFillTitle": "Remplir ce champ avec le mot de passe enregistré ?",
+        "suPasswordFillTitle": "Remplir le mot de passe enregistré pour {{user}} ?",
+        "reconnect": "Se reconnecter",
+        "reconnected": "Reconnexion réussie",
+        "reconnecting": "Reconnexion en cours... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Connexion perdue, reconnexion en cours...",
+        "searchCaseSensitive": "Respecter la casse",
+        "searchClose": "Fermer (Échap)",
+        "searchNext": "Résultat suivant (Entrée)",
+        "searchNoResults": "Aucun résultat",
+        "searchPlaceholder": "Rechercher",
+        "searchPrevious": "Résultat précédent (Maj+Entrée)",
+        "searchRegex": "Utiliser une expression régulière",
+        "searchResultCount": "{{index}} sur {{count}}",
+        "searchWholeWord": "Correspondance mot entier",
+        "sessionTakenOver": "Cette session a été ouverte dans une autre fenêtre ou un autre onglet.",
+        "tmuxAttached": "Clients attachés",
+        "tmuxAttachedCount_one": "{{count}} session attachée",
+        "tmuxAttachedCount_many": "{{count}} sessions attachées",
+        "tmuxAttachedCount_other": "{{count}} sessions attachées",
+        "tmuxCopyHint": "Ajustez la sélection et appuyez sur Entrée pour copier dans le presse-papiers",
+        "tmuxCreateNew": "Démarrer une nouvelle session",
+        "tmuxDetached": "Déconnecté de la session tmux",
+        "tmuxLastActivity": "Dernière activité",
+        "tmuxSessionAttached": "Session tmux attachée : {{name}}",
+        "tmuxSessionCreated": "Session tmux créée : {{name}}",
+        "tmuxSessionPickerDesc": "Des sessions tmux existantes ont été trouvées sur cet hôte. Sélectionnez-en une pour vous y rattacher ou créez une nouvelle session.",
+        "tmuxSessionPickerTitle": "Sessions tmux",
+        "tmuxTimeDays": "Il y a {{count}}j",
+        "tmuxTimeHours": "{{count}}h",
+        "tmuxTimeJustNow": "à l'instant",
+        "tmuxTimeMinutes": "{{count}}min",
+        "tmuxUnavailable": "tmux n'est pas installé sur l'hôte distant, bascule vers le shell standard",
+        "tmuxWindowCount_one": "{{count}} fenêtre",
+        "tmuxWindowCount_many": "{{count}} fenêtres",
+        "tmuxWindowCount_other": "{{count}} fenêtres",
+        "tmuxWindows": "Fenêtres",
+        "unknownError": "Une erreur inconnue s'est produite",
+        "websocketAbnormalClose": "Connexion fermée de manière inattendue. Cela peut être dû à un problème de configuration du proxy inverse ou du SSL. Veuillez vérifier les journaux du serveur.",
+        "websocketError": "Erreur de connexion WebSocket",
+        "clipboardReadFailed": "Échec de la lecture du presse-papiers. Assurez-vous que les autorisations du presse-papiers sont accordées.",
+        "clipboardWriteFailed": "Échec de la copie dans le presse-papiers. Assurez-vous que la page est servie via HTTPS ou localhost.",
+        "connected": "Connecté",
+        "totpCodeLabel": "Code de vérification",
+        "duplicateTab": "Dupliquer l'onglet",
+        "imageChooseFile": "Choisir un fichier image",
+        "imageUploaded": "Image téléchargée : {{path}}",
+        "imageClipboardUnavailable": "Ce navigateur ne peut pas lire les images depuis le presse-papiers",
+        "imageClipboardEmpty": "Aucune image trouvée dans le presse-papiers",
+        "fileDropHint": "Déposez un fichier pour le télécharger",
+        "fileDropFolder": "Les dossiers ne peuvent pas être téléchargés. Déposez plutôt les fichiers qu'ils contiennent",
+        "fileTooLarge": "{{name}} est supérieur à 50 Mo. Téléchargez des fichiers plus volumineux avec rz ou un gestionnaire de fichiers",
+        "localShell": "Shell du terminal local",
+        "localBackendUnreachable": "Le backend local n'est pas accessible",
+        "processExited": "Le processus s'est terminé ({{code}})",
+        "sharedAuthLoadFailed": "Impossible de charger la connexion SSH partagée",
+        "sessionExpiredLogin": "Votre session Termix a expiré. Connectez-vous à nouveau.",
+        "imageUploadFailed": "Échec du téléchargement de l'image",
+        "imageUploadedNotPasted": "Image téléchargée, mais le terminal n'était pas ouvert pour la coller : {{path}}",
+        "fileUploaded": "Fichier téléchargé : {{path}}",
+        "fileUploadFailed": "Échec du téléchargement du fichier",
+        "fileUploadedNotPasted": "Fichier téléchargé, mais le terminal n'était pas ouvert pour le coller : {{path}}",
+        "clipboardImageReadFailed": "Impossible de lire le presse-papiers",
+        "autocompleteHintComplete": "Tab ou Entrée pour compléter",
+        "autocompleteHintNavigate": "↑↓ pour naviguer",
+        "autocompleteHintClose": "Échap pour fermer",
+        "cloudflareTunnelClientSecretPlaceholder": "Secret du jeton de service (facultatif)",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Nouveau secret du jeton de service",
+        "secretSaved": "Enregistré",
+        "secretReplace": "Remplacer",
+        "secretClear": "Effacer",
+        "secretCancel": "Annuler",
+        "hideSecret": "Masquer le secret",
+        "showSecret": "Afficher le secret",
+        "sessionEndedKeepOpen": "Session terminée. Appuyez sur Entrée pour vous reconnecter.",
+        "askUsername": {
+          "title": "Se connecter en tant que",
+          "description": "{{host}} demande un nom d'utilisateur à chaque fois. Tapez celui avec lequel vous souhaitez vous connecter.",
+          "connect": "Se connecter",
+          "cancelled": "Aucun nom d'utilisateur n'a été fourni"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Détacher tmux",
+        "detachTmuxDescription": "Se détacher de la session tmux",
+        "image": "Image",
+        "label": "Barre d'outils du terminal",
+        "more": "Plus",
+        "paste": "Coller une image",
+        "settingsTitle": "Barre d'outils",
+        "upload": "Télécharger une image",
+        "uploadingImage": "Téléchargement...",
+        "tools": "Outils"
+      },
+      "history": {
+        "noTerminalSelected": "Aucun terminal sélectionné",
+        "noTerminalSelectedHint": "Ouvrez un onglet de terminal SSH pour afficher son historique de commandes",
+        "searchPlaceholder": "Rechercher dans l'historique...",
+        "clearAll": "Tout effacer",
+        "noHistoryEntries": "Aucune entrée dans l'historique",
+        "trackingDisabled": "Le suivi de l'historique est désactivé",
+        "trackingDisabledHint": "Activez l'historique des commandes dans l'onglet Terminal SSH de cet hôte.",
+        "commandCount_one": "{{count}} commande",
+        "commandCount_many": "{{count}} commandes",
+        "commandCount_other": "{{count}} commandes",
+        "deleteConfirm": "Supprimer cette commande de l'historique ?",
+        "clearAllConfirm": "Effacer tout l'historique des commandes pour cet hôte ?",
+        "clearFailed": "Impossible de vider l'historique",
+        "deleteFailed": "Impossible de supprimer la commande",
+        "settingsTitle": "Paramètres de l'historique"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panneaux"
+      },
+      "touchInput": {
+        "enabled": "Activer l'entrée tactile",
+        "enabledDesc": "Autoriser le défilement tactile à un doigt dans les terminaux",
+        "momentumEnabled": "Activer l'inertie",
+        "momentumEnabledDesc": "Continuer le défilement brièvement après un balayage",
+        "advanced": "Avancé",
+        "resetDefaults": "Réinitialiser aux valeurs par défaut",
+        "dragThreshold": "Seuil de glissement",
+        "maxWheelDelta": "Delta maximal de la molette",
+        "momentumSampleWindow": "Fenêtre d'échantillonnage de l'inertie",
+        "releaseGracePeriod": "Délai de grâce de relâchement",
+        "minimumVelocity": "Vitesse minimale",
+        "maximumVelocity": "Vitesse maximale",
+        "maximumDuration": "Durée maximale",
+        "maximumTravel": "Distance maximale",
+        "decayTime": "Temps de décroissance",
+        "pixelsPerTick": "Pixels par tick",
+        "maximumFrameInterval": "Intervalle maximal entre les images",
+        "maximumTicksPerFrame": "Tics maximaux par image"
+      },
+      "imageStorage": {
+        "instanceId": "ID d'instance de session du terminal",
+        "instanceIdDesc": "Identifiant d'instance de l'un de vos onglets de terminal connectés, utilisé pour tester la visibilité.",
+        "selectedModeUnavailable": "Indisponible",
+        "test": "Tester",
+        "testing": "Test en cours...",
+        "testFailed": "Échec du test du stockage d'images",
+        "testConnected": "La session du terminal est connectée.",
+        "testNotConnected": "Aucune session de terminal connectée avec cet identifiant d'instance.",
+        "testSelectedMode": "Un téléchargement utiliserait : {{mode}}",
+        "testLocalVisible": "Le répertoire local est visible depuis l'hôte connecté.",
+        "testLocalNotVisible": "Le répertoire local n'est PAS visible depuis l'hôte connecté."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Entrée tactile",
+            "images": "Stockage d'images",
+            "sessions": "Sessions",
+            "x11": "Transparence X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Persistance des sessions du terminal",
+            "description": "Durée pendant laquelle un terminal déconnecté reste actif sur le serveur avant d'être fermé. Minimum 1, maximum 1440 minutes. Pour les sessions qui doivent survivre à ce délai, activez Auto-Tmux sur l'hôte."
+          },
+          "commandHistoryEnabled": {
+            "label": "Historique des commandes",
+            "description": "Autoriser l'enregistrement de l'historique des commandes. Lorsqu'il est désactivé, l'historique n'est pas sauvegardé, indépendamment des paramètres par hôte."
+          },
+          "imageStorageMode": {
+            "label": "Mode de stockage",
+            "description": "Emplacement d'écriture des images de terminal collées ou téléchargées. Auto choisit selon la connexion, Local et Remote (SFTP) sont fixes.",
+            "auto": "Auto",
+            "local": "Local",
+            "remoteSftp": "Distant (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Répertoire local",
+            "description": "Chemin absolu sur le backend Termix où le mode local écrit les images. Jamais affiché après la sauvegarde. Vide utilise TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Chemin sur l'hôte",
+            "description": "La vue côté hôte du répertoire local que les agents du terminal reçoivent."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Durée de conservation d'une image téléchargée, en millisecondes. Vide utilise TERMIX_IMAGE_TTL_MS ou une heure."
+          },
+          "imageMaxCount": {
+            "label": "Nombre maximal d'images",
+            "description": "Nombre maximal d'images conservées simultanément. Vide utilise TERMIX_MAX_IMAGE_COUNT ou 100."
+          },
+          "imageMaxBytes": {
+            "label": "Taille maximale du stockage (octets)",
+            "description": "Nombre maximal d'octets d'images conservés simultanément. Vide utilise TERMIX_MAX_IMAGE_STORAGE_BYTES ou 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Conserver les sessions après déconnexion",
+            "description": "Garder un terminal déconnecté actif sur le serveur pendant la durée ci-dessus, afin que la réouverture de son onglet reprenne là où il s'était arrêté."
+          },
+          "x11Display": {
+            "label": "Serveur X pour la transparence X11",
+            "description": "L'endroit où apparaissent les fenêtres des hôtes avec transparence X11, comme localhost:0. Il doit être accessible depuis le serveur Termix, donc cela concerne principalement l'application de bureau avec VcXsrv, XQuartz ou Xwayland sur cet ordinateur. Laissez vide pour désactiver la transparence X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Afficher la barre d'outils",
+            "description": "Une barre le long du bord du terminal avec les outils de cet hôte et les statistiques en direct."
+          },
+          "enableTerminalPanels": {
+            "label": "Afficher la barre de panneaux",
+            "description": "Une barre à côté du terminal qui ouvre les panneaux de fichiers, de conteneurs et de métriques."
+          },
+          "terminalPanelSide": {
+            "label": "Côté",
+            "description": "Emplacement d'ouverture initial d'un panneau. Vous pouvez toujours le déplacer depuis le panneau.",
+            "right": "Droite",
+            "left": "Gauche",
+            "bottom": "Bas"
+          },
+          "terminalPanelButtons": {
+            "label": "Panneaux",
+            "description": "Activer ou désactiver les panneaux et modifier leur ordre.",
+            "reset": "Réinitialiser",
+            "moveUp": "Déplacer vers le haut",
+            "moveDown": "Déplacer vers le bas"
+          },
+          "terminalToolbarPosition": {
+            "label": "Position",
+            "description": "Le bord du terminal sur lequel se trouve la barre d'outils.",
+            "bottom": "Bas",
+            "top": "Haut"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Statistiques en direct",
+            "description": "Afficher les statistiques en direct de l'hôte sur le côté droit de la barre d'outils."
+          },
+          "enableCommandHistory": {
+            "label": "Historique des commandes",
+            "description": "Enregistrer les commandes exécutées dans ce terminal pour l'historique et l'auto-complétion"
+          },
+          "connectFrom": {
+            "label": "Se connecter depuis (application mobile)",
+            "description": "Où l'application mobile ouvre SSH pour cet hôte : le téléphone, ce serveur, ou le téléphone s'il peut atteindre l'hôte.",
+            "auto": "Automatique",
+            "device": "Le téléphone",
+            "server": "Ce serveur"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Tunnel Cloudflare",
+            "description": "Acheminer le trafic SSH via Cloudflare Zero Trust à l'aide de WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Nom d'hôte du tunnel",
+            "description": "Nom d'hôte public du tunnel Cloudflare"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Port du tunnel",
+            "description": "Port HTTPS/WSS du nœud de périphérie Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "ID client du jeton de service Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Secret client du jeton de service Cloudflare Access"
+          },
+          "enableTerminal": {
+            "label": "Activer le terminal",
+            "description": "Proposer un terminal SSH pour cet hôte."
+          },
+          "theme": {
+            "label": "Thème"
+          },
+          "cursorBlink": {
+            "label": "Curseur clignotant"
+          },
+          "cursorStyle": {
+            "label": "Style du curseur"
+          },
+          "fontSize": {
+            "label": "Taille de la police"
+          },
+          "fontFamily": {
+            "label": "Police"
+          },
+          "scrollback": {
+            "label": "Défilement"
+          },
+          "letterSpacing": {
+            "label": "Espacement des lettres"
+          },
+          "padding": {
+            "label": "Marge intérieure"
+          },
+          "lineHeight": {
+            "label": "Hauteur de ligne"
+          },
+          "bellStyle": {
+            "label": "Sonnerie"
+          },
+          "minimumContrastRatio": {
+            "label": "Ratio de contraste minimum"
+          },
+          "backgroundImage": {
+            "label": "Image de fond"
+          },
+          "backgroundImageOpacity": {
+            "label": "Opacité de l'image de fond"
+          },
+          "customThemeColors": {
+            "label": "Couleurs de thème personnalisées"
+          },
+          "rightClickSelectsWord": {
+            "label": "Clic droit sélectionne le mot"
+          },
+          "wheelZoom": {
+            "label": "Zoomer avec Ctrl ou Cmd et la molette"
+          },
+          "macOptionIsMeta": {
+            "label": "Option est Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Touche de défilement rapide"
+          },
+          "fastScrollSensitivity": {
+            "label": "Vitesse de défilement rapide"
+          },
+          "backspaceMode": {
+            "label": "Retour arrière"
+          },
+          "autoMosh": {
+            "label": "Mosh automatique"
+          },
+          "moshCommand": {
+            "label": "Commande Mosh"
+          },
+          "autoTmux": {
+            "label": "Tmux automatique"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Demander lorsqu'une session tmux existe"
+          },
+          "useSSHTitle": {
+            "label": "Utiliser le titre SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "Coloration syntaxique"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Catégories de coloration syntaxique"
+          },
+          "linkClickBehavior": {
+            "label": "Clic sur les liens"
+          },
+          "localEcho": {
+            "label": "Écho local"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Proposer de remplir les invites de mot de passe"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Remplir les invites sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Remplir les invites su"
+          },
+          "autoReconnect": {
+            "label": "Reconnecter automatiquement"
+          },
+          "terminalToolbarLabels": {
+            "label": "Étiquettes des boutons",
+            "description": "Les terminaux étroits passent automatiquement aux icônes.",
+            "labeled": "Icônes et étiquettes",
+            "icons": "Icônes uniquement"
+          },
+          "terminalToolbarButtons": {
+            "label": "Boutons",
+            "description": "Activer ou désactiver les boutons et modifier leur ordre.",
+            "reset": "Réinitialiser",
+            "moveUp": "Déplacer vers le haut",
+            "moveDown": "Déplacer vers le bas",
+            "tmuxHint": "Affiché uniquement lorsque tmux est attaché"
+          },
+          "keepOpenOnExit": {
+            "label": "Garder l'onglet ouvert à la fermeture"
+          },
+          "forwardX11": {
+            "label": "Transparence X11",
+            "description": "Affiche les fenêtres des programmes graphiques que vous lancez dans le terminal, comme xclock ou un outil de configuration. Nécessite un serveur X défini dans Paramètres, Terminal SSH, et X11Forwarding yes sur l'hôte."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Autocomplétion des commandes",
+            "description": "Appuyez sur Tab en tapant le nom d'une commande pour choisir parmi les commandes que vous avez exécutées précédemment. Les noms de fichiers et les arguments sont toujours complétés par le shell."
+          },
+          "customThemes": {
+            "label": "Thèmes enregistrés"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Toujours afficher les boutons des macros",
+            "description": "Garder les boutons Exécuter et Supprimer sous chaque macro visibles. Désactiver pour les afficher uniquement au survol."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Toujours afficher les boutons de l'historique",
+            "description": "Garder les boutons Copier et Supprimer sous chaque commande visibles. Désactiver pour les afficher uniquement au survol."
+          },
+          "displayTitle": "Affichage",
+          "zmodem": {
+            "label": "Transferts de fichiers rz et sz",
+            "description": "Télécharger et télécharger des fichiers avec rz et sz (lrzsz) directement dans le terminal."
+          },
+          "rightClickAction": {
+            "label": "Clic droit dans le terminal",
+            "description": "Maintenez Maj pour afficher le menu du terminal à la place, ou copiez-collez si le menu est votre choix ici",
+            "copyPaste": "Copier ou coller",
+            "menu": "Menu du terminal",
+            "native": "Menu du navigateur"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V pour coller",
+            "description": "Désactivez pour envoyer Ctrl+V au shell. Ctrl+Maj+V colle toujours"
+          },
+          "copyOnSelect": {
+            "label": "Copier automatiquement le texte sélectionné",
+            "description": "Copie le texte dès que vous le sélectionnez dans le terminal"
+          },
+          "gpuRendering": {
+            "label": "Rendu GPU",
+            "description": "Dessine le terminal avec WebGL, ce qui permet de suivre les sorties importantes. Désactivez si le texte apparaît incorrectement."
+          },
+          "inlineImages": {
+            "label": "Images en ligne",
+            "description": "Affiche les images imprimées par les programmes avec sixel ou le format d'image iTerm, comme chafa ou les aperçus yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Terminal local"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Utiliser les sessions de terminal en direct",
+          "description": "Permet à d'autres fonctionnalités, telles que le partage et l'enregistrement de sessions, d'accéder à vos sessions de terminal en direct."
+        },
+        "history": {
+          "title": "Lire l'historique des commandes",
+          "description": "Permet à d'autres fonctionnalités, telles que l'assistant IA, de lire votre historique des commandes."
+        },
+        "monitor": {
+          "title": "Surveiller les sessions de tous les utilisateurs",
+          "description": "Permet à d'autres fonctionnalités, comme l'enregistrement de session, de lister, surveiller et terminer les sessions terminales en direct de chaque utilisateur."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminal",
+        "addHost": "Ajouter un hôte",
+        "applyGlobalThemeTooltip": "Appliquer ce thème",
+        "backgroundImageDesc": "URL facultative pour une image d'arrière-plan du terminal",
+        "backgroundImageLabel": "URL de l'image d'arrière-plan",
+        "backgroundImageOpacityLabel": "Opacité de l'image d'arrière-plan",
+        "backspaceMode": "Mode Retour arrière",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Mode Retour arrière",
+        "backspaceModeNormal": "Normal (DEL)",
+        "behaviorAndAdvanced": "Comportement & Avancé",
+        "bellStyle": "Style de sonnerie",
+        "bellStyleBoth": "Les deux",
+        "bellStyleLabel": "Style de sonnerie",
+        "bellStyleNone": "Aucun",
+        "bellStyleSound": "Son",
+        "bellStyleVisual": "Visuel",
+        "colorTheme": "Thème de couleurs",
+        "cursorBlink": "Clignotement du curseur",
+        "cursorBlinking": "Clignotement du curseur",
+        "cursorBlinkingDesc": "Activer l'animation de clignotement pour le curseur du terminal",
+        "cursorStyle": "Style du curseur",
+        "cursorStyleBar": "Barre",
+        "cursorStyleBlock": "Bloc",
+        "cursorStyleLabel": "Style du curseur",
+        "cursorStyleUnderline": "Souligné",
+        "customThemeAnsiColors": "Couleurs ANSI",
+        "customThemeBackground": "Arrière-plan",
+        "customThemeBlack": "Noir",
+        "customThemeBlue": "Bleu",
+        "customThemeBrightBlack": "Noir vif",
+        "customThemeBrightBlue": "Bleu vif",
+        "customThemeBrightCyan": "Cyan vif",
+        "customThemeBrightGreen": "Vert vif",
+        "customThemeBrightMagenta": "Magenta vif",
+        "customThemeBrightRed": "Rouge vif",
+        "customThemeBrightWhite": "Blanc vif",
+        "customThemeBrightYellow": "Jaune vif",
+        "customThemeColors": "Couleurs personnalisées",
+        "customThemeCursor": "Curseur",
+        "customThemeCursorAccent": "Accent du curseur",
+        "customThemeCyan": "Cyan",
+        "customThemeForeground": "Premier plan",
+        "customThemeGreen": "Vert",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Rouge",
+        "customThemeResetTooltip": "Réinitialiser aux valeurs par défaut",
+        "customThemeSelection": "Sélection",
+        "customThemeWhite": "Blanc",
+        "customThemeYellow": "Jaune",
+        "deleteGlobalThemeTooltip": "Supprimer ce thème",
+        "docsLink": "Voir la documentation",
+        "enableAutoMosh": "Activer Auto-Mosh",
+        "enableAutoMoshDesc": "Préférer Mosh à SSH si disponible",
+        "enableAutoTmux": "Activer Auto-Tmux",
+        "autoTmuxAskWhenOne": "Demander lorsqu'une session existe",
+        "autoTmuxAskWhenOneDesc": "Afficher le sélecteur de session même avec une seule session tmux, afin qu'un nouvel onglet puisse démarrer sa propre session au lieu de s'y joindre",
+        "enableAutoTmuxDesc": "Gardez votre shell et tout ce qui s'y exécute en vie lors des déconnexions et des redémarrages du navigateur en l'exécutant dans tmux (tmux doit être installé sur l'hôte)",
+        "fastScrollModifier": "Modificateur de défilement rapide",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Modificateur de défilement rapide",
+        "fastScrollModifierShift": "Maj",
+        "fastScrollSensitivity": "Sensibilité du défilement rapide",
+        "fastScrollSensitivityLabel": "Sensibilité du défilement rapide",
+        "fontFamily": "Famille de polices",
+        "fontFamilyCustomHint": "Choisissez une police intégrée, ou sélectionnez Personnalisé et tapez le nom exact d'une police déjà installée sur votre système (par ex. MesloLGS NF, Noto Sans Mono). Termix ne peut pas installer de polices pour vous, installez-la d'abord sur votre système d'exploitation.",
+        "fontFamilyCustomOption": "Personnalisé...",
+        "fontFamilyCustomPlaceholder": "Nom exact de la police, par ex. MesloLGS NF",
+        "fontFamilyLabel": "Famille de polices",
+        "fontSize": "Taille de la police",
+        "fontSizeLabel": "Taille de la police",
+        "hostNotFound": "Hôte introuvable",
+        "letterSpacing": "Espacement des lettres",
+        "letterSpacingPx": "Espacement des lettres (px)",
+        "paddingPx": "Marge intérieure (px)",
+        "lineHeight": "Hauteur de ligne",
+        "lineHeightLabel": "Hauteur de ligne",
+        "linkClickBehaviorConfirm": "Afficher une fenêtre contextuelle pour ouvrir ou copier",
+        "linkClickBehaviorDesc": "Contrôle ce qui se passe lorsque vous cliquez sur un lien dans le terminal. Ctrl+clic (Cmd+clic sur Mac) l'ouvre toujours immédiatement. Utilisez 'Par défaut' pour suivre le paramètre au niveau de l'application.",
+        "linkClickBehaviorDirect": "Ouvrir directement",
+        "linkClickBehaviorModifier": "Ouvrir avec Ctrl+clic (Cmd+clic sur Mac)",
+        "linkClickBehaviorLabel": "Comportement au clic sur un lien",
+        "loadingHost": "Chargement de l'hôte...",
+        "localEchoAuto": "Automatique",
+        "localEchoDesc": "Prédit les frappes sûres et imprimables localement sur les connexions lentes. Les invites de mot de passe et les entrées de contrôle ne sont jamais affichées.",
+        "localEchoLabel": "Écho local",
+        "localEchoOff": "Désactivé",
+        "localEchoOn": "Toujours activé",
+        "macOptionIsMetaLabel": "La touche Option envoie Meta",
+        "macOptionIsMetaShortDesc": "Désactivez pour taper des caractères spéciaux (comme @ ou |) avec la touche Option/Alt sur macOS au lieu d'envoyer Meta",
+        "moshCommand": "Commande MOSH",
+        "moshCommandLabel": "Commande MOSH",
+        "noSavedThemes": "Aucun thème enregistré pour le moment",
+        "none": "Aucun",
+        "passwordPromptAutoFillDesc": "Propose de remplir le mot de passe enregistré lorsque le terminal en demande un. Désactivez pour ne jamais remplir automatiquement de mot de passe sur cet hôte.",
+        "passwordPromptAutoFillLabel": "Proposer le remplissage automatique du mot de passe",
+        "autoReconnectLabel": "Reconnexion automatique",
+        "autoReconnectDesc": "Se reconnecte automatiquement lorsque la connexion SSH est interrompue, par exemple après une coupure réseau ou une mise en veille. Conserve l'historique de défilement.",
+        "rightClickSelectsWord": "Le clic droit sélectionne le mot",
+        "rightClickSelectsWordLabel": "Le clic droit sélectionne le mot",
+        "rightClickSelectsWordShortDesc": "Sélectionne le mot sous le curseur lors d'un clic droit",
+        "wheelZoomLabel": "Zoom avec Ctrl/Cmd + Molette",
+        "wheelZoomShortDesc": "Modifie la taille de la police en faisant défiler la molette tout en maintenant Ctrl ou Cmd",
+        "saveAsGlobalTheme": "Enregistrer en tant que thème global",
+        "saveGlobalThemeError": "Échec de l'enregistrement du thème",
+        "saveGlobalThemeNamePrompt": "Entrez un nom pour ce thème",
+        "saveGlobalThemeSuccess": "Thème enregistré",
+        "savedThemesLabel": "Thèmes enregistrés",
+        "scrollbackBufferLabel": "Tampon de défilement",
+        "scrollbackMaxLines": "Nombre maximum de lignes conservées dans l'historique",
+        "sudoPasswordAutoFill": "Remplissage automatique du mot de passe sudo",
+        "sudoPasswordAutoFillDesc": "Stocke un mot de passe sudo afin que les métriques de l'hôte, les invites du terminal et d'autres puissent exécuter automatiquement des commandes privilégiées.",
+        "sudoPasswordAutoFillLabel": "Remplissage automatique du mot de passe sudo",
+        "suPasswordAutoFillLabel": "Remplissage automatique du mot de passe Su",
+        "suPasswordAutoFillDesc": "À une invite su, proposer le mot de passe enregistré sur un autre hôte avec la même adresse et l'utilisateur vers lequel su bascule",
+        "syntaxCategoryIpAddresses": "Adresses IP",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Niveaux de journalisation",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Nombres étiquetés",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Chemins de fichiers",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Horodatages",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URLs",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Colorise la sortie du terminal (erreurs, chemins, IPs, horodatages)",
+        "syntaxHighlightingLabel": "Coloration syntaxique",
+        "terminalAppearance": "Apparence du terminal",
+        "theme": "Thème",
+        "themePreview": "Aperçu du thème",
+        "useSSHTitleDesc": "Met à jour le titre de l'onglet à partir du titre de fenêtre du shell au lieu du nom de l'hôte",
+        "useSSHTitleLabel": "Utiliser le titre de fenêtre SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "Succès"
+        },
+        "guac": {
+          "permissionLevel": "Niveau de permission"
+        },
+        "deleteGlobalThemeConfirm": "Supprimer le thème {{name}} ?",
+        "keepOpenOnExitLabel": "Garder l'onglet ouvert à la fermeture",
+        "keepOpenOnExitDesc": "Lorsque le shell se ferme ou que la connexion est interrompue, conservez l'onglet et sa sortie. Appuyez sur Entrée pour vous reconnecter."
+      },
+      "nav": {
+        "history": "Historique",
+        "localTerminal": "Terminal local",
+        "terminal": "Terminal",
+        "macros": "Macros"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Ouvrir un nouveau terminal local",
+        "copy": "Copier la sélection",
+        "paste": "Coller",
+        "clearConsole": "Effacer la console",
+        "sendControlCode": "Envoyer un signal Ctrl+lettre",
+        "sendText": "Envoyer du texte",
+        "controlCodeLabel": "Lettre",
+        "textLabel": "Texte à envoyer",
+        "appendEnterLabel": "Appuyer sur Entrée après l'envoi",
+        "clipboardPermissionNote": "Une demande d'autorisation d'accès au presse-papiers peut s'afficher lors de la première utilisation dans certains navigateurs.",
+        "textRequired": "Saisissez le texte à envoyer",
+        "controlCodeRequired": "Saisissez une seule lettre pour le code de contrôle",
+        "builtIn": {
+          "copyCtrlC": "Copier la sélection (Ctrl+C, uniquement si du texte est sélectionné)",
+          "copyCtrlShiftC": "Copier la sélection (Ctrl+Maj+C)",
+          "copyCmdC": "Copier la sélection (Cmd+C)",
+          "pasteCtrlShiftV": "Coller depuis le presse-papiers (Ctrl+Maj+V)",
+          "ctrlW": "Envoyer Ctrl+W au shell (empêche la fermeture de l'onglet du navigateur)",
+          "ctrlT": "Envoyer Ctrl+T au shell (empêche l'ouverture d'un nouvel onglet du navigateur)",
+          "ctrlN": "Envoyer Ctrl+N au shell (empêche l'ouverture d'une nouvelle fenêtre du navigateur)",
+          "ctrlQ": "Envoyer Ctrl+Q au shell (empêche la fermeture du navigateur)"
+        },
+        "toggleBroadcast": "Activer ou désactiver la diffusion"
+      },
+      "macros": {
+        "title": "Macros",
+        "description": "Exécutez une série de commandes enregistrées dans un terminal et réagissez aux réponses du serveur.",
+        "target": "Cible",
+        "noTerminal": "Aucun terminal ouvert",
+        "empty": "Aucune macro pour le moment",
+        "emptyHint": "Créez une macro pour automatiser un flux de travail dans le terminal, comme une connexion, le redémarrage d'un service ou la réponse à des invites.",
+        "create": "Nouvelle macro",
+        "noMatches": "Aucune macro ne correspond.",
+        "stepCount_one": "{{count}} étape",
+        "stepCount_many": "{{count}} étapes",
+        "stepCount_other": "{{count}} étapes",
+        "back": "Retour aux macros",
+        "name": "Nom",
+        "namePlaceholder": "Redémarrer le serveur web",
+        "nameRequired": "Donnez un nom à la macro avant de sauvegarder",
+        "descriptionLabel": "Description",
+        "descriptionPlaceholder": "Ce que fait cette macro (facultatif)",
+        "save": "Sauvegarder",
+        "saved": "Macro sauvegardée",
+        "saveFailed": "Impossible de sauvegarder la macro",
+        "delete": "Supprimer",
+        "deleteTitle": "Supprimer cette macro ?",
+        "deleteBody": "« {{name}} » sera définitivement supprimé. Cette action est irréversible.",
+        "deleted": "Macro supprimée",
+        "cancel": "Annuler",
+        "run": "Exécuter",
+        "stop": "Arrêter",
+        "running": "En cours d'exécution...",
+        "completed": "Macro terminée",
+        "failed": "Échec de la macro",
+        "timedOut": "Délai d'attente dépassé pour {{pattern}}",
+        "needTerminal": "Ouvrez et connectez d'abord un terminal",
+        "noSteps": "Cette macro ne contient aucune étape. Ajoutez-en une ci-dessous.",
+        "addStep": "Ajouter une étape",
+        "removeStep": "Supprimer l'étape",
+        "confirmRunTitle": "Exécuter cette macro ?",
+        "confirmRunBody": "« {{name}} » enverra des commandes à {{host}}.",
+        "confirmRunAction": "Exécuter la macro",
+        "stepTypes": {
+          "send": {
+            "label": "Envoyer une commande",
+            "help": "Saisit du texte dans le terminal, comme si vous l'aviez tapé vous-même."
+          },
+          "wait": {
+            "label": "Attendre la sortie",
+            "help": "Met en pause jusqu'à ce que le serveur affiche le texte spécifié, comme une invite de mot de passe."
+          },
+          "delay": {
+            "label": "Pause",
+            "help": "Attend une durée fixe avant l'étape suivante."
+          },
+          "if": {
+            "label": "Si la sortie contient",
+            "help": "Vérifie tout ce que le serveur a affiché jusqu'à présent, puis exécute l'une des deux branches."
+          },
+          "repeat": {
+            "label": "Répéter",
+            "help": "Exécute les étapes qu'elle contient un nombre défini de fois."
+          }
+        },
+        "send": {
+          "text": "Commande ou texte",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Appuyer sur Entrée après l'envoi"
+        },
+        "wait": {
+          "pattern": "Attendre que la sortie contienne",
+          "patternPlaceholder": "mot de passe :",
+          "timeout": "Abandonner après",
+          "onTimeout": "S'il n'apparaît jamais",
+          "stop": "Arrêter la macro",
+          "continue": "Continuer quand même"
+        },
+        "delay": {
+          "duration": "Attendre"
+        },
+        "ifStep": {
+          "pattern": "Si la sortie contient",
+          "patternPlaceholder": "Active : actif (en cours d'exécution)",
+          "then": "Alors faire ceci",
+          "else": "Sinon faire ceci"
+        },
+        "repeat": {
+          "count": "Nombre de fois",
+          "times": "fois"
+        },
+        "match": {
+          "useRegex": "Correspondre avec une expression régulière",
+          "invalidRegex": "Expression régulière invalide, elle sera traitée comme du texte brut"
+        },
+        "seconds": "secondes",
+        "search": "Rechercher des macros",
+        "settingsTitle": "Paramètres des macros"
+      },
+      "errors": {
+        "remoteServerRequired": "Serveur distant requis. Connectez un serveur distant dans les Paramètres pour utiliser ce type de connexion."
+      },
+      "plugin": {
+        "name": "Terminal SSH",
+        "description": "Sessions de terminal SSH avec onglets, écran partagé, historique, macros et un terminal local dans l'application de bureau."
+      },
+      "zmodem": {
+        "waiting": "L'hôte attend des fichiers (rz).",
+        "choose": "Choisir des fichiers",
+        "sending": "Téléchargement de {{name}}",
+        "receiving": "Téléchargement de {{name}}",
+        "cancel": "Annuler le transfert"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Diffuser l'entrée",
+          "stop": "Arrêter la diffusion",
+          "stopShort": "Arrêter",
+          "on": "Diffusion activée",
+          "paused": "Diffusion en pause",
+          "pausedForPassword": "Mis en pause à l'invite de mot de passe",
+          "pause": "Pause",
+          "resume": "Reprendre",
+          "members_one": "{{count}} terminal",
+          "members_many": "{{count}} terminaux",
+          "members_other": "{{count}} terminaux",
+          "allOpen": "Tous ouverts",
+          "thisSplit": "Cette vue divisée",
+          "sameFolder": "Même dossier",
+          "offline": "Hors ligne",
+          "offlineCount_one": "{{count}} hors ligne",
+          "offlineCount_many": "{{count}} hors ligne",
+          "offlineCount_other": "{{count}} hors ligne",
+          "openMore": "Ouvrez un autre terminal pour lui diffuser",
+          "compose": "Composer",
+          "composeHint": "Écrivez une commande. Ctrl+Entrée l'envoie au groupe",
+          "send": "Envoyer",
+          "pressEnter": "Appuyez sur Entrée",
+          "skipped_one": "{{count}} terminal ignoré car hors ligne ou demandant un mot de passe",
+          "skipped_many": "{{count}} terminaux ignorés car hors ligne ou demandant un mot de passe",
+          "skipped_other": "{{count}} terminaux ignorés car hors ligne ou demandant un mot de passe"
+        },
+        "fill": {
+          "label": "Remplir le mot de passe",
+          "done_one": "Mot de passe rempli dans {{count}} terminal",
+          "done_many": "Mot de passe rempli dans {{count}} terminaux",
+          "done_other": "Mot de passe rempli dans {{count}} terminaux",
+          "noPassword_one": "Aucun mot de passe enregistré pour {{count}} terminal",
+          "noPassword_many": "Aucun mot de passe enregistré pour {{count}} terminaux",
+          "noPassword_other": "Aucun mot de passe enregistré pour {{count}} terminaux",
+          "notAsking_one": "{{count}} terminal ne demande pas de mot de passe",
+          "notAsking_many": "{{count}} terminaux ne demandent pas de mot de passe",
+          "notAsking_other": "{{count}} terminaux ne demandent pas de mot de passe"
+        },
+        "find": {
+          "all": "Rechercher dans tous les terminaux",
+          "badRegex": "Cette expression régulière n'est pas valide",
+          "capped": "Affichage des {{count}} premiers résultats"
+        },
+        "watch": {
+          "title": "Surveiller la sortie",
+          "note": "Les règles s'exécutent tant que Termix est ouvert. Les alertes indiquent le nom de la règle et l'hôte, jamais la sortie.",
+          "name": "Nom de la règle",
+          "when": "Alerter quand",
+          "kindMatch": "La sortie correspond",
+          "kindQuiet": "La sortie se tait",
+          "kindActivity": "Nouvelle sortie en arrière-plan",
+          "pattern": "Texte à rechercher",
+          "seconds": "Secondes de silence",
+          "add": "Ajouter une règle",
+          "delete": "Supprimer la règle",
+          "describeMatch": "Correspond à {{pattern}}",
+          "describeQuiet_one": "Silence pendant {{count}} seconde",
+          "describeQuiet_many": "Silence pendant {{count}} secondes",
+          "describeQuiet_other": "Silence pendant {{count}} secondes",
+          "describeActivity": "Nouvelle sortie en arrière-plan",
+          "nameRequired": "Donnez un nom à la règle",
+          "patternRequired": "Entrez le texte à rechercher",
+          "badRegex": "Cette expression régulière n'est pas valide",
+          "secondsRequired": "Entrez 1 seconde ou plus",
+          "fired": "{{rule}} sur {{host}}",
+          "saveFailed": "Impossible de sauvegarder les règles de surveillance",
+          "active_one": "{{count}} règle de surveillance active",
+          "active_many": "{{count}} règles de surveillance actives",
+          "active_other": "{{count}} règles de surveillance actives"
+        },
+        "output": {
+          "save": "Enregistrer la sortie",
+          "copy": "Copier la sortie",
+          "saveSelection": "Enregistrer la sélection",
+          "empty": "Il n'y a rien à enregistrer",
+          "copied": "Sortie copiée",
+          "copyFailed": "Impossible de copier la sortie"
+        },
+        "fix": {
+          "resetDisplay": "Réinitialiser l'affichage",
+          "clearScrollback": "Effacer l'historique de défilement",
+          "resetShell": "Réinitialiser le shell",
+          "resetShellTitle": "Réinitialiser le shell ?",
+          "resetShellDescription": "Cela envoie les commandes stty sane et reset à l'invite. Tout texte présent sur la ligne sera exécuté avec elles."
+        },
+        "keys": {
+          "title": "Envoyer une touche",
+          "custom": "Ctrl + lettre",
+          "customTitle": "Envoyer Ctrl + lettre",
+          "customDescription": "Saisissez la lettre à envoyer avec Ctrl"
+        },
+        "menu": {
+          "copy": "Copier",
+          "paste": "Coller",
+          "selectAll": "Tout sélectionner",
+          "find": "Rechercher",
+          "clear": "Effacer"
+        },
+        "openTerminalFirst": "Ouvrez un terminal SSH pour utiliser ses outils"
+      },
+      "operations": {
+        "check": {
+          "title": "Vérifier la connexion SSH"
+        },
+        "history": {
+          "title": "Commandes récentes"
+        },
+        "open": {
+          "title": "Ouvrir une session terminal",
+          "description": "Ouvre un terminal réel sur l'hôte qui reste ouvert entre les appels, pour les programmes qui posent des questions ou continuent de s'exécuter. Retourne un sessionId. L'utilisateur peut ouvrir la même session dans un onglet pour la surveiller ou la reprendre. Pour une seule commande, Exécuter une commande est plus simple."
+        },
+        "send": {
+          "title": "Saisir dans une session terminal",
+          "description": "Saisit du texte dans une session issue de Ouvrir une session terminal et retourne ce que l'hôte a affiché ensuite. resourceKey est le sessionId.",
+          "text": "Texte",
+          "enter": "Appuyer sur Entrée après",
+          "wait": "Attendre la sortie (secondes)"
+        },
+        "screen": {
+          "title": "Lire une session terminal",
+          "description": "Retourne la dernière sortie d'une session issue de Ouvrir une session terminal, en texte brut. resourceKey est le sessionId."
+        },
+        "close": {
+          "title": "Fermer une session terminal",
+          "description": "Met fin à une session issue de Ouvrir une session terminal. resourceKey est le sessionId."
+        },
+        "run": {
+          "title": "Exécuter une commande",
+          "description": "Exécute une commande shell sur l'hôte via SSH et retourne sa sortie et son code de sortie. Pas de terminal, donc les programmes qui posent des questions ne reçoivent pas de réponse.",
+          "command": "Commande",
+          "timeout": "Arrêter après (secondes)"
+        },
+        "login": {
+          "title": "Connexion SSH"
+        },
+        "sessions": {
+          "title": "Sessions terminales ouvertes"
+        },
+        "session": {
+          "title": "Sessions terminales",
+          "state": "État",
+          "started": "Démarré"
+        }
+      },
+      "card": {
+        "title": "Terminaux ouverts",
+        "loading": "Chargement...",
+        "empty": "Aucune session terminale ouverte",
+        "agent": "IA",
+        "connected": "Connecté",
+        "detached": "Déconnecté",
+        "tmux": "tmux {{name}}",
+        "refresh": "Actualiser"
+      }
     }
   }
 }

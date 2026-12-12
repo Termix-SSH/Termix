@@ -2106,6 +2106,956 @@
           "title": "Online"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Adaugă",
+        "arrowDown": "Săgeată jos",
+        "arrowLeft": "Săgeată stânga",
+        "arrowRight": "Săgeată dreapta",
+        "arrowUp": "Săgeată sus",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Gata",
+        "editQuickKeys": "Editează tastele rapide",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Lipește",
+        "quickKeyPlaceholder": "ex. sudo ",
+        "quickKeysDesc": "Apasă × pentru a elimina. Suportă până la 8 caractere.",
+        "quickKeysTitle": "Taste rapide",
+        "removeQuickKey": "Elimină",
+        "resetDefaults": "Resetează la valorile implicite",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Conectează-te la gazde aflate în spatele unui Cloudflare Tunnel folosind transportul nativ WebSocket, fără a deschide portul 22 brut către internetul public.",
+        "enableCloudflareTunnel": "Activează Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Dirijează traficul SSH prin Cloudflare Zero Trust (WSS) folosind adresa principală a gazdei, în loc de socket-uri TCP directe.",
+        "cloudflareTunnelHostname": "Numele gazdei pentru tunnel",
+        "cloudflareTunnelHostnameDesc": "Domeniul public dirijat către serviciul tău SSH de origine în Cloudflare Tunnel (lasă gol pentru a folosi adresa principală a gazdei).",
+        "cloudflareTunnelPort": "Portul tunnel-ului",
+        "cloudflareTunnelPortDesc": "Portul HTTPS/WSS la marginea rețelei Cloudflare (implicit este 443).",
+        "cloudflareTunnelClientId": "ID-ul clientului pentru Service Token",
+        "cloudflareTunnelClientIdDesc": "Antetul opțional CF-Access-Client-Id. Necesitar doar dacă politica Cloudflare Access Zero Trust impune utilizarea Service Token-urilor.",
+        "cloudflareTunnelClientSecret": "Secretul clientului pentru tokenul de serviciu",
+        "cloudflareTunnelClientSecretDesc": "Antetul opțional CF-Access-Client-Secret pentru autentificarea Cloudflare Access.",
+        "clipboardHttpWarning": "Nu s-a putut citi clipboard-ul. Unele browsere restricționează accesul la clipboard în afara HTTPS – încearcă Ctrl+V sau servește Termix prin HTTPS.",
+        "connecting": "Se conectează...",
+        "connectionLost": "Conexiunea a fost pierdută",
+        "requestAccess": "Solicită acces",
+        "verifyAccess": "Verifică",
+        "recording": "Înregistrare",
+        "editHost": "Editează gazda",
+        "connectionRejected": "Conexiunea a fost respinsă de server. Verifică autentificarea și configurația de rețea.",
+        "connectionTimeout": "Timpul de așteptare al conexiunii a expirat",
+        "hostKeyRejected": "Verificarea cheii SSH a gazdei a fost respinsă. Conexiunea a fost anulată.",
+        "linkDialogCopy": "Copiază",
+        "linkDialogOpen": "Deschide",
+        "linkDialogTitle": "Deschide link-ul",
+        "maxReconnectAttemptsReached": "Numărul maxim de încercări de reconectare a fost atins",
+        "noHostSelected": "Nicio gazdă selectată",
+        "passwordPromptFillTitle": "Completezi parola salvată în acest prompt?",
+        "suPasswordFillTitle": "Se completează parola salvată pentru {{user}}?",
+        "reconnect": "Reconectează",
+        "reconnected": "Reconectare reușită",
+        "reconnecting": "Se reconectează... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Conexiunea a fost pierdută, se reconectează...",
+        "searchCaseSensitive": "Potrivește majusculele",
+        "searchClose": "Închide (Escape)",
+        "searchNext": "Potrivire următoare (Enter)",
+        "searchNoResults": "Niciun rezultat",
+        "searchPlaceholder": "Caută",
+        "searchPrevious": "Potrivire anterioară (Shift+Enter)",
+        "searchRegex": "Folosește expresie regulată",
+        "searchResultCount": "{{index}} din {{count}}",
+        "searchWholeWord": "Potrivește cuvântul întreg",
+        "sessionTakenOver": "Această sesiune a fost deschisă într-o altă fereastră sau filă.",
+        "tmuxAttached": "Clienți atașați",
+        "tmuxAttachedCount_one": "{{count}} atașat",
+        "tmuxAttachedCount_few": "{{count}} atașate",
+        "tmuxAttachedCount_other": "{{count}} atașate",
+        "tmuxCopyHint": "Ajustează selecția și apasă Enter pentru a copia în clipboard",
+        "tmuxCreateNew": "Pornește o sesiune nouă",
+        "tmuxDetached": "Deconectat de la sesiunea tmux",
+        "tmuxLastActivity": "Ultima activitate",
+        "tmuxSessionAttached": "Sesiunea tmux atașată: {{name}}",
+        "tmuxSessionCreated": "Sesiunea tmux creată: {{name}}",
+        "tmuxSessionPickerDesc": "S-au găsit sesiuni tmux existente pe această gazdă. Selectează una pentru a te reconecta sau creează o sesiune nouă.",
+        "tmuxSessionPickerTitle": "Sesiuni tmux",
+        "tmuxTimeDays": "acum {{count}}z",
+        "tmuxTimeHours": "{{count}}h în urmă",
+        "tmuxTimeJustNow": "acum",
+        "tmuxTimeMinutes": "{{count}}m în urmă",
+        "tmuxUnavailable": "tmux nu este instalat pe gazda remote, se revine la shell-ul standard",
+        "tmuxWindowCount_one": "{{count}} fereastră",
+        "tmuxWindowCount_few": "{{count}} ferestre",
+        "tmuxWindowCount_other": "{{count}} ferestre",
+        "tmuxWindows": "Ferestre",
+        "unknownError": "A apărut o eroare necunoscută",
+        "websocketAbnormalClose": "Conexiunea s-a încheiat neașteptat. Acest lucru poate fi cauzat de o problemă de configurare a proxy-ului invers sau SSL. Verificați jurnalele serverului.",
+        "websocketError": "Eroare de conexiune WebSocket",
+        "clipboardReadFailed": "Citirea din clipboard a eșuat. Asigurați-vă că permisiunile pentru clipboard sunt acordate.",
+        "clipboardWriteFailed": "Copierea în clipboard a eșuat. Asigurați-vă că pagina este servită prin HTTPS sau localhost.",
+        "connected": "Conectat",
+        "totpCodeLabel": "Cod de verificare",
+        "duplicateTab": "Duplicare tab",
+        "imageChooseFile": "Alegeți un fișier imagine",
+        "imageUploaded": "Imagine încărcată: {{path}}",
+        "imageClipboardUnavailable": "Acest browser nu poate citi imagini din clipboard",
+        "imageClipboardEmpty": "Nicio imagine găsită în clipboard",
+        "fileDropHint": "Plasați un fișier pentru a-l încărca",
+        "fileDropFolder": "Dosarele nu pot fi încărcate. Plasați în schimb fișierele din ele",
+        "fileTooLarge": "{{name}} este mai mare de 50 MB. Încărcați fișiere mai mari cu rz sau un manager de fișiere",
+        "localShell": "Shell terminal local",
+        "localBackendUnreachable": "Backend-ul local nu este accesibil",
+        "processExited": "Procesul s-a încheiat ({{code}})",
+        "sharedAuthLoadFailed": "Nu s-a putut încărca autentificarea SSH partajată",
+        "sessionExpiredLogin": "Sesiunea Termix a expirat. Conectează-te din nou.",
+        "imageUploadFailed": "Încărcarea imaginii a eșuat",
+        "imageUploadedNotPasted": "Imaginea a fost încărcată, dar terminalul nu era deschis pentru a o insera: {{path}}",
+        "fileUploaded": "Fișier încărcat: {{path}}",
+        "fileUploadFailed": "Încărcarea fișierului a eșuat",
+        "fileUploadedNotPasted": "Fișier încărcat, dar terminalul nu era deschis pentru a-l lipi: {{path}}",
+        "clipboardImageReadFailed": "Nu s-a putut citi clipboard-ul",
+        "autocompleteHintComplete": "Tab sau Enter pentru a completa",
+        "autocompleteHintNavigate": "↑↓ pentru navigare",
+        "autocompleteHintClose": "Esc pentru a închide",
+        "cloudflareTunnelClientSecretPlaceholder": "Secretul opțional pentru tokenul de serviciu",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Noul secret pentru tokenul de serviciu",
+        "secretSaved": "Salvat",
+        "secretReplace": "Înlocuiește",
+        "secretClear": "Șterge",
+        "secretCancel": "Anulează",
+        "hideSecret": "Ascunde secretul",
+        "showSecret": "Afișează secretul",
+        "sessionEndedKeepOpen": "Sesiunea s-a încheiat. Apasă Enter pentru a reconecta.",
+        "askUsername": {
+          "title": "Autentificare ca",
+          "description": "{{host}} cere un nume de utilizator de fiecare dată. Tastați cel cu care doriți să vă autentificați.",
+          "connect": "Conectare",
+          "cancelled": "Nu a fost furnizat niciun nume de utilizator"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Deconectare tmux",
+        "detachTmuxDescription": "Deconectare de la sesiunea tmux",
+        "image": "Imagine",
+        "label": "Bara de instrumente a terminalului",
+        "more": "Mai mult",
+        "paste": "Lipire imagine",
+        "settingsTitle": "Bara de instrumente",
+        "upload": "Încărcare imagine",
+        "uploadingImage": "Se încarcă...",
+        "tools": "Unelte"
+      },
+      "history": {
+        "noTerminalSelected": "Niciun terminal selectat",
+        "noTerminalSelectedHint": "Deschideți un tab terminal SSH pentru a vizualiza istoricul comenzilor",
+        "searchPlaceholder": "Căutare în istoric...",
+        "clearAll": "Șterge tot",
+        "noHistoryEntries": "Nicio intrare în istoric",
+        "trackingDisabled": "Urmărirea istoricului este dezactivată",
+        "trackingDisabledHint": "Activați Istoricul comenzilor în tab-ul Terminal SSH al acestei gazde.",
+        "commandCount_one": "{{count}} comandă",
+        "commandCount_few": "{{count}} comenzi",
+        "commandCount_other": "{{count}} comenzi",
+        "deleteConfirm": "Ștergeți această comandă din istoric?",
+        "clearAllConfirm": "Șterge tot istoricul comenzilor pentru acest host?",
+        "clearFailed": "Nu s-a putut șterge istoricul",
+        "deleteFailed": "Nu s-a putut elimina comanda",
+        "settingsTitle": "Setări istoric"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panouri"
+      },
+      "touchInput": {
+        "enabled": "Activare intrare tactilă",
+        "enabledDesc": "Permiteți derularea cu un deget în terminale",
+        "momentumEnabled": "Activare inerție",
+        "momentumEnabledDesc": "Continuă derularea scurt timp după o glisare",
+        "advanced": "Avansat",
+        "resetDefaults": "Resetare la valorile implicite",
+        "dragThreshold": "Prag de tragere",
+        "maxWheelDelta": "Delta maximă a rotiței",
+        "momentumSampleWindow": "Fereastră de eșantionare a inerției",
+        "releaseGracePeriod": "Perioadă de grație la eliberare",
+        "minimumVelocity": "Viteză minimă",
+        "maximumVelocity": "Viteză maximă",
+        "maximumDuration": "Durata maximă",
+        "maximumTravel": "Distanța maximă parcursă",
+        "decayTime": "Timp de atenuare",
+        "pixelsPerTick": "Pixeli per tick",
+        "maximumFrameInterval": "Interval maxim de cadru",
+        "maximumTicksPerFrame": "Număr maxim de tick-uri per cadru"
+      },
+      "imageStorage": {
+        "instanceId": "ID instanță sesiune terminal",
+        "instanceIdDesc": "ID-ul instanței unuia dintre tab-urile terminal conectate, folosit pentru a testa vizibilitatea.",
+        "selectedModeUnavailable": "Indisponibil",
+        "test": "Testare",
+        "testing": "Se testează...",
+        "testFailed": "Eșec la testarea stocării imaginilor",
+        "testConnected": "Sesiunea terminal este conectată.",
+        "testNotConnected": "Nicio sesiune terminal conectată cu acest ID de instanță.",
+        "testSelectedMode": "O încărcare ar folosi: {{mode}}",
+        "testLocalVisible": "Directorul local este vizibil de pe gazda conectată.",
+        "testLocalNotVisible": "Directorul local NU este vizibil de pe gazda conectată."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Intrare tactilă",
+            "images": "Stocare imagini",
+            "sessions": "Sesiuni",
+            "x11": "Redirecționare X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Persistența sesiunii terminal",
+            "description": "Cât timp este menținută activă o sesiune terminal deconectată pe server înainte de a fi închisă. Min 1, max 1440 minute. Pentru sesiunile care trebuie să supraviețuiască acestui interval, activați Auto-Tmux pe gazdă."
+          },
+          "commandHistoryEnabled": {
+            "label": "Istoric comenzi",
+            "description": "Permite înregistrarea istoricului comenzilor. Când este dezactivat, istoricul nu este salvat, indiferent de setările pe gazdă."
+          },
+          "imageStorageMode": {
+            "label": "Mod de stocare",
+            "description": "Unde sunt scrise imaginile terminal lipite și încărcate. Auto alege în funcție de conexiune, Local și Remote (SFTP) sunt fixe.",
+            "auto": "Automat",
+            "local": "Local",
+            "remoteSftp": "Remote (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Director local",
+            "description": "Calea absolută pe backend-ul Termix unde modul local scrie imaginile. Nu este afișat niciodată după salvare. Dacă este gol, se folosește TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Cale pe gazdă",
+            "description": "Vizualizarea din partea gazdei a directorului local pe care o primesc agenții terminalului."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Cât timp este păstrată o imagine încărcată, în milisecunde. Dacă este gol, se folosește TERMIX_IMAGE_TTL_MS sau o oră."
+          },
+          "imageMaxCount": {
+            "label": "Număr maxim de imagini",
+            "description": "Cel mai mare număr de imagini păstrate simultan. Dacă este gol, se folosește TERMIX_MAX_IMAGE_COUNT sau 100."
+          },
+          "imageMaxBytes": {
+            "label": "Număr maxim de octeți stocați",
+            "description": "Cel mai mare număr de octeți de imagini păstrați simultan. Dacă este gol, se folosește TERMIX_MAX_IMAGE_STORAGE_BYTES sau 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Păstrează sesiunile după deconectare",
+            "description": "Menține o sesiune terminal deconectată activă pe server pentru perioada de mai sus, astfel încât redeschiderea tab-ului său să preia de unde a rămas."
+          },
+          "x11Display": {
+            "label": "Server X pentru redirecționare X11",
+            "description": "Unde apar ferestrele de la gazdele cu redirecționare X11, de exemplu localhost:0. Trebuie să fie accesibil de la serverul Termix, așa că este folosit în principal pentru aplicația desktop cu VcXsrv, XQuartz sau Xwayland pe acest computer. Lăsați gol pentru a dezactiva redirecționarea X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Afișează bara de instrumente",
+            "description": "O bară de-a lungul marginii terminalului cu instrumentele acestei gazde și statisticile în timp real."
+          },
+          "enableTerminalPanels": {
+            "label": "Afișează bara de panouri",
+            "description": "O bară lângă terminal care deschide panourile de fișiere, containere și metrici."
+          },
+          "terminalPanelSide": {
+            "label": "Poziție",
+            "description": "Unde se deschide un panou inițial. Îl poți muta ulterior din panou.",
+            "right": "Dreapta",
+            "left": "Stânga",
+            "bottom": "Jos"
+          },
+          "terminalPanelButtons": {
+            "label": "Panouri",
+            "description": "Activează sau dezactivează panourile și modifică ordinea lor.",
+            "reset": "Resetare",
+            "moveUp": "Mută în sus",
+            "moveDown": "Mută în jos"
+          },
+          "terminalToolbarPosition": {
+            "label": "Poziție",
+            "description": "Pe ce margine a terminalului se află bara de instrumente.",
+            "bottom": "Jos",
+            "top": "Sus"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Statistici în timp real",
+            "description": "Afișează statisticile gazdei în timp real pe partea dreaptă a barei de instrumente."
+          },
+          "enableCommandHistory": {
+            "label": "Istoric comenzi",
+            "description": "Înregistrează comenzile executate în acest terminal pentru istoric și completare automată"
+          },
+          "connectFrom": {
+            "label": "Conectare de la (aplicație mobilă)",
+            "description": "Unde deschide aplicația mobilă SSH pentru această gazdă: telefonul, acest server sau telefonul atunci când poate ajunge la gazdă.",
+            "auto": "Automat",
+            "device": "Telefonul",
+            "server": "Acest server"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Tunel Cloudflare",
+            "description": "Rutează traficul SSH prin Cloudflare Zero Trust folosind WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Numele gazdei tunelului",
+            "description": "Numele gazdei publice al tunelului Cloudflare"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Portul tunelului",
+            "description": "Portul HTTPS/WSS la marginea rețelei Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "ID-ul clientului pentru tokenul serviciului Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Secretul clientului pentru Cloudflare Access Service Token"
+          },
+          "enableTerminal": {
+            "label": "Activează Terminal",
+            "description": "Oferă un terminal SSH pentru această gazdă."
+          },
+          "theme": {
+            "label": "Temă"
+          },
+          "cursorBlink": {
+            "label": "Cursor care clipește"
+          },
+          "cursorStyle": {
+            "label": "Stil cursor"
+          },
+          "fontSize": {
+            "label": "Dimensiune font"
+          },
+          "fontFamily": {
+            "label": "Font"
+          },
+          "scrollback": {
+            "label": "Derulare înapoi"
+          },
+          "letterSpacing": {
+            "label": "Spațiere litere"
+          },
+          "padding": {
+            "label": "Spațiere"
+          },
+          "lineHeight": {
+            "label": "Înălțime linie"
+          },
+          "bellStyle": {
+            "label": "Sunet clopoțel"
+          },
+          "minimumContrastRatio": {
+            "label": "Raport minim de contrast"
+          },
+          "backgroundImage": {
+            "label": "Imagine de fundal"
+          },
+          "backgroundImageOpacity": {
+            "label": "Opacitate imagine de fundal"
+          },
+          "customThemeColors": {
+            "label": "Culori personalizate temă"
+          },
+          "rightClickSelectsWord": {
+            "label": "Click dreapta selectează cuvântul"
+          },
+          "wheelZoom": {
+            "label": "Mărire cu Ctrl sau Cmd și derulare"
+          },
+          "macOptionIsMeta": {
+            "label": "Opțiunea este Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Tasta pentru derulare rapidă"
+          },
+          "fastScrollSensitivity": {
+            "label": "Viteza derulării rapide"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Mosh automat"
+          },
+          "moshCommand": {
+            "label": "Comandă Mosh"
+          },
+          "autoTmux": {
+            "label": "Tmux automat"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Întreabă când există o sesiune tmux"
+          },
+          "useSSHTitle": {
+            "label": "Folosește titlul SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "Evidențierea sintaxei"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Categorii de evidențiere a sintaxei"
+          },
+          "linkClickBehavior": {
+            "label": "Comportament la clic pe link"
+          },
+          "localEcho": {
+            "label": "Eco local"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Sugestie de completare a parolei"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Completare automată a solicitărilor sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Completează prompturile su"
+          },
+          "autoReconnect": {
+            "label": "Reconectare automată"
+          },
+          "terminalToolbarLabels": {
+            "label": "Etichete butoane",
+            "description": "Terminalele înguste afișează doar pictograme.",
+            "labeled": "Pictograme și etichete",
+            "icons": "Doar pictograme"
+          },
+          "terminalToolbarButtons": {
+            "label": "Butoane",
+            "description": "Activați sau dezactivați butoanele și modificați ordinea lor.",
+            "reset": "Resetează",
+            "moveUp": "Mută în sus",
+            "moveDown": "Mută în jos",
+            "tmuxHint": "Se afișează doar când tmux este atașat"
+          },
+          "keepOpenOnExit": {
+            "label": "Păstrează fila deschisă la ieșire"
+          },
+          "forwardX11": {
+            "label": "Redirecționare X11",
+            "description": "Afișați ferestrele programelor grafice pe care le porniți în terminal, cum ar fi xclock sau un instrument de configurare. Necesită un server X configurat în Setări, Terminal SSH și X11Forwarding yes pe gazdă."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Completare automată a comenzilor",
+            "description": "Apasă Tab în timp ce scrii un nume de comandă pentru a alege dintre comenzile pe care le-ai rulat anterior. Numele de fișiere și argumentele se completează încă în shell."
+          },
+          "customThemes": {
+            "label": "Teme salvate"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Afișează mereu butoanele macro",
+            "description": "Păstrează vizibile butoanele de executare și ștergere sub fiecare macro. Dezactivează pentru a le afișa doar la trecerea cu mouse-ul."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Afișează mereu butoanele istoricului",
+            "description": "Păstrează vizibile butoanele de copiere și ștergere sub fiecare comandă. Dezactivează pentru a le afișa doar la trecerea cu mouse-ul."
+          },
+          "displayTitle": "Afișaj",
+          "zmodem": {
+            "label": "Transferuri de fișiere rz și sz",
+            "description": "Încarcă și descarcă fișiere cu rz și sz (lrzsz) direct în terminal."
+          },
+          "rightClickAction": {
+            "label": "Click dreapta în terminal",
+            "description": "Ține apăsat Shift pentru a afișa meniul terminalului, sau pentru a copia și lipi dacă ai ales meniul aici",
+            "copyPaste": "Copiază sau lipește",
+            "menu": "Meniul terminalului",
+            "native": "Meniul browserului"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V lipește",
+            "description": "Dezactivează pentru a trimite Ctrl+V către shell. Ctrl+Shift+V continuă să lipească"
+          },
+          "copyOnSelect": {
+            "label": "Copiază automat textul selectat",
+            "description": "Copiază textul imediat ce îl selectezi în terminal"
+          },
+          "gpuRendering": {
+            "label": "Randare GPU",
+            "description": "Desenează terminalul cu WebGL, ceea ce menține performanța la ieșiri intensive. Dezactivați dacă textul nu arată corect."
+          },
+          "inlineImages": {
+            "label": "Imagini inline",
+            "description": "Afișați imaginile pe care programele le afișează cu sixel sau formatul de imagine iTerm, cum ar fi previzualizările chafa sau yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Terminal local"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Folosește sesiuni terminale live",
+          "description": "Permite altor funcții, cum ar fi partajarea și înregistrarea sesiunilor, să acceseze sesiunile tale terminale live."
+        },
+        "history": {
+          "title": "Citește istoricul comenzilor",
+          "description": "Permite altor funcții, cum ar fi asistentul AI, să citească istoricul tău de comenzi."
+        },
+        "monitor": {
+          "title": "Monitorizează sesiunile tuturor utilizatorilor",
+          "description": "Permite altor funcții, cum ar fi Înregistrarea sesiunilor, să listeze, să monitorizeze și să încheie sesiunile active ale terminalului pentru fiecare utilizator."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminal",
+        "addHost": "Adaugă gazdă",
+        "applyGlobalThemeTooltip": "Aplică această temă",
+        "backgroundImageDesc": "URL opțional pentru o imagine de fundal a terminalului",
+        "backgroundImageLabel": "URL imagine de fundal",
+        "backgroundImageOpacityLabel": "Opacitate imagine de fundal",
+        "backspaceMode": "Mod Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Mod Backspace",
+        "backspaceModeNormal": "Normal (DEL)",
+        "behaviorAndAdvanced": "Comportament & Avansat",
+        "bellStyle": "Stil clopot",
+        "bellStyleBoth": "Ambele",
+        "bellStyleLabel": "Stil clopot",
+        "bellStyleNone": "Niciunul",
+        "bellStyleSound": "Sunet",
+        "bellStyleVisual": "Vizual",
+        "colorTheme": "Temă de culori",
+        "cursorBlink": "Cursor intermitent",
+        "cursorBlinking": "Cursor intermitent",
+        "cursorBlinkingDesc": "Activează animația de clipire pentru cursorul terminalului",
+        "cursorStyle": "Stilul cursorului",
+        "cursorStyleBar": "Bară",
+        "cursorStyleBlock": "Bloc",
+        "cursorStyleLabel": "Stilul cursorului",
+        "cursorStyleUnderline": "Subliniere",
+        "customThemeAnsiColors": "Culori ANSI",
+        "customThemeBackground": "Fundal",
+        "customThemeBlack": "Negru",
+        "customThemeBlue": "Albastru",
+        "customThemeBrightBlack": "Negru intens",
+        "customThemeBrightBlue": "Albastru intens",
+        "customThemeBrightCyan": "Cyan intens",
+        "customThemeBrightGreen": "Verde intens",
+        "customThemeBrightMagenta": "Magenta intens",
+        "customThemeBrightRed": "Roșu intens",
+        "customThemeBrightWhite": "Alb intens",
+        "customThemeBrightYellow": "Galben intens",
+        "customThemeColors": "Culori personalizate",
+        "customThemeCursor": "Cursor",
+        "customThemeCursorAccent": "Accent cursor",
+        "customThemeCyan": "Cyan",
+        "customThemeForeground": "Prim-plan",
+        "customThemeGreen": "Verde",
+        "customThemeMagenta": "Magenta",
+        "customThemeRed": "Roșu",
+        "customThemeResetTooltip": "Resetează la valorile implicite",
+        "customThemeSelection": "Selecție",
+        "customThemeWhite": "Alb",
+        "customThemeYellow": "Galben",
+        "deleteGlobalThemeTooltip": "Șterge acest temă",
+        "docsLink": "Vezi documentația",
+        "enableAutoMosh": "Activează Auto-Mosh",
+        "enableAutoMoshDesc": "Preferă Mosh în locul SSH dacă este disponibil",
+        "enableAutoTmux": "Activează Auto-Tmux",
+        "autoTmuxAskWhenOne": "Întreabă când există o sesiune",
+        "autoTmuxAskWhenOneDesc": "Afișează selectorul de sesiune chiar și cu o singură sesiune tmux, astfel încât un tab nou să își poată începe propria sesiune în loc să se alăture celei existente",
+        "enableAutoTmuxDesc": "Menține shell-ul și orice procese în execuție active în timpul deconectărilor și repornirilor browserului, rulându-le în tmux (tmux trebuie instalat pe gazdă)",
+        "fastScrollModifier": "Modifier pentru derulare rapidă",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Modifier pentru derulare rapidă",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Sensibilitate derulare rapidă",
+        "fastScrollSensitivityLabel": "Sensibilitate derulare rapidă",
+        "fontFamily": "Familie de fonturi",
+        "fontFamilyCustomHint": "Alege un font inclus sau selectează Personalizat și tastează numele exact al unui font deja instalat pe sistemul tău (de ex. MesloLGS NF, Noto Sans Mono). Termix nu poate instala fonturi pentru tine; instalează-l mai întâi în sistemul de operare.",
+        "fontFamilyCustomOption": "Personalizat...",
+        "fontFamilyCustomPlaceholder": "Numele exact al fontului, de ex. MesloLGS NF",
+        "fontFamilyLabel": "Familie de fonturi",
+        "fontSize": "Dimensiune font",
+        "fontSizeLabel": "Dimensiune font",
+        "hostNotFound": "Gazda nu a fost găsită",
+        "letterSpacing": "Spațiere între litere",
+        "letterSpacingPx": "Spațiere între litere (px)",
+        "paddingPx": "Spațiere (px)",
+        "lineHeight": "Înălțime linie",
+        "lineHeightLabel": "Înălțime linie",
+        "linkClickBehaviorConfirm": "Afișează fereastra pentru a deschide sau copia",
+        "linkClickBehaviorDesc": "Controlează ce se întâmplă când dai clic pe un link în terminal. Ctrl+clic (Cmd+clic pe Mac) îl deschide întotdeauna imediat. Folosește 'Implicit' pentru a urma setarea la nivel de aplicație.",
+        "linkClickBehaviorDirect": "Deschide direct",
+        "linkClickBehaviorModifier": "Deschide cu Ctrl+clic (Cmd+clic pe Mac)",
+        "linkClickBehaviorLabel": "Comportament la click pe link",
+        "loadingHost": "Se încarcă gazda...",
+        "localEchoAuto": "Automat",
+        "localEchoDesc": "Afișează local tastele sigure și tipăribile pe conexiuni lente. Solicitățile de parolă și intrările de control nu sunt niciodată afișate.",
+        "localEchoLabel": "Afișare locală",
+        "localEchoOff": "Oprit",
+        "localEchoOn": "Întotdeauna pornit",
+        "macOptionIsMetaLabel": "Tasta Option trimite Meta",
+        "macOptionIsMetaShortDesc": "Dezactivați pentru a tasta caractere speciale (cum ar fi @ sau |) cu tasta Option/Alt pe macOS, în loc să trimiteți Meta",
+        "moshCommand": "Comandă MOSH",
+        "moshCommandLabel": "Comandă MOSH",
+        "noSavedThemes": "Nu există încă teme salvate",
+        "none": "Niciuna",
+        "passwordPromptAutoFillDesc": "Oferiți să completați parola salvată când terminalul o solicită. Dezactivați pentru a nu completa automat nicio parolă pe acest gazdă.",
+        "passwordPromptAutoFillLabel": "Ofere completarea automată a parolei",
+        "autoReconnectLabel": "Reconectare automată",
+        "autoReconnectDesc": "Reconectează automat când conexiunea SSH se întrerupe, de exemplu după o întrerupere de rețea sau suspendare. Păstrează istoricul de derulare.",
+        "rightClickSelectsWord": "Click dreapta selectează cuvântul",
+        "rightClickSelectsWordLabel": "Click dreapta selectează cuvântul",
+        "rightClickSelectsWordShortDesc": "Selectează cuvântul de sub cursor la click dreapta",
+        "wheelZoomLabel": "Zoom cu Ctrl/Cmd + Scroll",
+        "wheelZoomShortDesc": "Schimbați dimensiunea fontului derulând în timp ce țineți apăsată tasta Ctrl sau Cmd",
+        "saveAsGlobalTheme": "Salvează ca temă globală",
+        "saveGlobalThemeError": "Salvarea temei a eșuat",
+        "saveGlobalThemeNamePrompt": "Introduceți un nume pentru această temă",
+        "saveGlobalThemeSuccess": "Tema a fost salvată",
+        "savedThemesLabel": "Teme salvate",
+        "scrollbackBufferLabel": "Buffer de derulare",
+        "scrollbackMaxLines": "Numărul maxim de linii păstrate în istoric",
+        "sudoPasswordAutoFill": "Completare automată a parolei sudo",
+        "sudoPasswordAutoFillDesc": "Stocați o parolă sudo astfel încât metricile gazdei, solicitările terminalului și altele să poată executa comenzi privilegiate automat.",
+        "sudoPasswordAutoFillLabel": "Completare automată a parolei sudo",
+        "suPasswordAutoFillLabel": "Completare automată parolă Su",
+        "suPasswordAutoFillDesc": "La un prompt su, oferă parola salvată pe o altă gazdă cu aceeași adresă și utilizatorul către care comută su",
+        "syntaxCategoryIpAddresses": "Adrese IP",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Niveluri de jurnal",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Numere etichetate",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Căi de fișier",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Mărci temporale",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL-uri",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Colorează ieșirea terminalului (erori, căi, IP-uri, mărci temporale)",
+        "syntaxHighlightingLabel": "Evidențiere sintaxă",
+        "terminalAppearance": "Aspect terminal",
+        "theme": "Temă",
+        "themePreview": "Previzualizare temă",
+        "useSSHTitleDesc": "Actualizează titlul filei din titlul ferestrei shell, în loc de numele gazdei",
+        "useSSHTitleLabel": "Folosește titlul ferestrei SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "Succes"
+        },
+        "guac": {
+          "permissionLevel": "Nivel de permisiune"
+        },
+        "deleteGlobalThemeConfirm": "Ștergeți tema {{name}}?",
+        "keepOpenOnExitLabel": "Păstrează fila deschisă la ieșire",
+        "keepOpenOnExitDesc": "Când shell-ul se închide sau conexiunea se întrerupe, păstrează fila și ieșirea acesteia. Apasă Enter pentru a reconecta."
+      },
+      "nav": {
+        "history": "Istoric",
+        "localTerminal": "Terminal local",
+        "terminal": "Terminal",
+        "macros": "Macro-uri"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Deschide un nou Terminal Local",
+        "copy": "Copiază selecția",
+        "paste": "Lipește",
+        "clearConsole": "Șterge consola",
+        "sendControlCode": "Trimite semnal Ctrl+literă",
+        "sendText": "Trimite text",
+        "controlCodeLabel": "Literă",
+        "textLabel": "Text de trimis",
+        "appendEnterLabel": "Apasă Enter după trimitere",
+        "clipboardPermissionNote": "S-ar putea să solicite permisiunea pentru clipboard la prima utilizare în unele browsere.",
+        "textRequired": "Introdu textul de trimis",
+        "controlCodeRequired": "Introdu o singură literă pentru codul de control",
+        "builtIn": {
+          "copyCtrlC": "Copiază selecția (Ctrl+C, doar când textul este selectat)",
+          "copyCtrlShiftC": "Copiază selecția (Ctrl+Shift+C)",
+          "copyCmdC": "Copiază selecția (Cmd+C)",
+          "pasteCtrlShiftV": "Lipește din clipboard (Ctrl+Shift+V)",
+          "ctrlW": "Trimite Ctrl+W către shell (blocat pentru a nu închide tabul browserului)",
+          "ctrlT": "Trimite Ctrl+T către shell (blocat pentru a nu deschide un tab în browser)",
+          "ctrlN": "Trimite Ctrl+N către shell (blocat pentru a nu deschide o fereastră în browser)",
+          "ctrlQ": "Trimite Ctrl+Q către shell (blocat pentru a nu închide browserul)"
+        },
+        "toggleBroadcast": "Activează sau dezactivează difuzarea"
+      },
+      "macros": {
+        "title": "Macro-uri",
+        "description": "Execută o serie salvată de comenzi într-un terminal și reacționează la ceea ce serverul returnează.",
+        "target": "Țintă",
+        "noTerminal": "Niciun terminal deschis",
+        "empty": "Încă nu există macro-uri",
+        "emptyHint": "Creează o macro pentru a automatiza un flux în terminal, cum ar fi autentificarea, restartarea unui serviciu sau răspunsul la solicitări.",
+        "create": "Macro nouă",
+        "noMatches": "Nicio macro nu corespunde.",
+        "stepCount_one": "{{count}} pas",
+        "stepCount_few": "{{count}} pași",
+        "stepCount_other": "{{count}} pași",
+        "back": "Înapoi la macro-uri",
+        "name": "Nume",
+        "namePlaceholder": "Restartare server web",
+        "nameRequired": "Dă un nume macro-ului înainte de a salva",
+        "descriptionLabel": "Descriere",
+        "descriptionPlaceholder": "Ce face această macro (opțional)",
+        "save": "Salvează",
+        "saved": "Macro salvată",
+        "saveFailed": "Nu s-a putut salva macro-ul",
+        "delete": "Șterge",
+        "deleteTitle": "Ștergi această macro?",
+        "deleteBody": "\"{{name}}\" va fi ștearsă definitiv. Această acțiune nu poate fi anulată.",
+        "deleted": "Macro ștearsă",
+        "cancel": "Anulează",
+        "run": "Execută",
+        "stop": "Oprește",
+        "running": "Se execută...",
+        "completed": "Macro finalizată",
+        "failed": "Macro eșuată",
+        "timedOut": "Timpul de așteptare a expirat pentru {{pattern}}",
+        "needTerminal": "Deschide și conectează mai întâi un terminal",
+        "noSteps": "Această macro nu are încă pași. Adaugă unul mai jos.",
+        "addStep": "Adaugă pas",
+        "removeStep": "Elimină pasul",
+        "confirmRunTitle": "Execuți această macro?",
+        "confirmRunBody": "„{{name}}” va trimite comenzi către {{host}}.",
+        "confirmRunAction": "Execută macro",
+        "stepTypes": {
+          "send": {
+            "label": "Trimite comandă",
+            "help": "Introduce text în terminal, exact ca și cum l-ai tastat tu."
+          },
+          "wait": {
+            "label": "Așteaptă ieșirea",
+            "help": "Pune în pauză până când serverul afișează textul specificat, de exemplu un prompt de parolă."
+          },
+          "delay": {
+            "label": "Pauză",
+            "help": "Așteaptă o perioadă fixă de timp înainte de pasul următor."
+          },
+          "if": {
+            "label": "Dacă ieșirea conține",
+            "help": "Verifică tot ce a afișat serverul până acum, apoi execută una dintre cele două ramuri."
+          },
+          "repeat": {
+            "label": "Repetă",
+            "help": "Execută pașii din interior de un număr stabilit de ori."
+          }
+        },
+        "send": {
+          "text": "Comandă sau text",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Apasă Enter după trimitere"
+        },
+        "wait": {
+          "pattern": "Așteaptă până când ieșirea conține",
+          "patternPlaceholder": "password:",
+          "timeout": "Renunță după",
+          "onTimeout": "Dacă nu apare niciodată",
+          "stop": "Oprește macro",
+          "continue": "Continuă oricum"
+        },
+        "delay": {
+          "duration": "Așteaptă timp de"
+        },
+        "ifStep": {
+          "pattern": "Dacă ieșirea conține",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Atunci fă asta",
+          "else": "Altfel fă asta"
+        },
+        "repeat": {
+          "count": "Număr de ori",
+          "times": "ori"
+        },
+        "match": {
+          "useRegex": "Potrivește cu o expresie regulată",
+          "invalidRegex": "Nu este o expresie regulată validă, va fi căutată ca text simplu"
+        },
+        "seconds": "secunde",
+        "search": "Caută macro-uri",
+        "settingsTitle": "Setări macro"
+      },
+      "errors": {
+        "remoteServerRequired": "Server remote necesar. Conectează un server remote în Setări pentru a utiliza acest tip de conexiune."
+      },
+      "plugin": {
+        "name": "Terminal SSH",
+        "description": "Sesiuni de terminal SSH cu file, ecran împărțit, istoric, macro-uri și un terminal local în aplicația desktop."
+      },
+      "zmodem": {
+        "waiting": "Gazda așteaptă fișiere (rz).",
+        "choose": "Alege fișiere",
+        "sending": "Se încarcă {{name}}",
+        "receiving": "Se descarcă {{name}}",
+        "cancel": "Anulează transferul"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Difuzează intrarea",
+          "stop": "Oprește difuzarea",
+          "stopShort": "Oprește",
+          "on": "Difuzare activă",
+          "paused": "Difuzare în pauză",
+          "pausedForPassword": "În pauză la solicitarea parolei",
+          "pause": "Pauză",
+          "resume": "Reia",
+          "members_one": "{{count}} terminal",
+          "members_few": "{{count}} terminale",
+          "members_other": "{{count}} terminale",
+          "allOpen": "Toate deschise",
+          "thisSplit": "Această divizare",
+          "sameFolder": "Același dosar",
+          "offline": "Deconectat",
+          "offlineCount_one": "{{count}} deconectat",
+          "offlineCount_few": "{{count}} deconectate",
+          "offlineCount_other": "{{count}} deconectate",
+          "openMore": "Deschide un alt terminal pentru a difuza către el",
+          "compose": "Compune",
+          "composeHint": "Scrie o comandă. Ctrl+Enter o trimite grupului",
+          "send": "Trimite",
+          "pressEnter": "Apasă Enter",
+          "skipped_one": "Am sărit peste {{count}} terminal care este deconectat sau solicită o parolă",
+          "skipped_few": "Am sărit peste {{count}} terminale care sunt deconectate sau solicită o parolă",
+          "skipped_other": "Am sărit peste {{count}} terminale care sunt deconectate sau solicită o parolă"
+        },
+        "fill": {
+          "label": "Completează parola",
+          "done_one": "Am completat parola în {{count}} terminal",
+          "done_few": "Am completat parola în {{count}} terminale",
+          "done_other": "Am completat parola în {{count}} terminale",
+          "noPassword_one": "Nicio parolă salvată pentru {{count}} terminal",
+          "noPassword_few": "Nicio parolă salvată pentru {{count}} terminale",
+          "noPassword_other": "Nicio parolă salvată pentru {{count}} terminale",
+          "notAsking_one": "{{count}} terminal nu solicită o parolă",
+          "notAsking_few": "{{count}} terminale nu solicită o parolă",
+          "notAsking_other": "{{count}} terminale nu solicită o parolă"
+        },
+        "find": {
+          "all": "Caută în toate terminalele",
+          "badRegex": "Această expresie regulată nu este validă",
+          "capped": "Se afișează primele {{count}} rezultate"
+        },
+        "watch": {
+          "title": "Monitorizează ieșirea",
+          "note": "Regulile se execută cât timp Termix este deschis. Alertele menționează regula și gazda, niciodată ieșirea.",
+          "name": "Numele regulii",
+          "when": "Alertează când",
+          "kindMatch": "Ieșirea se potrivește",
+          "kindQuiet": "Ieșirea devine liniștită",
+          "kindActivity": "Ieșire nouă în fundal",
+          "pattern": "Textul de căutat",
+          "seconds": "Secunde de liniște",
+          "add": "Adaugă regulă",
+          "delete": "Șterge regula",
+          "describeMatch": "Se potrivește cu {{pattern}}",
+          "describeQuiet_one": "Liniște timp de {{count}} secundă",
+          "describeQuiet_few": "Liniște timp de {{count}} secunde",
+          "describeQuiet_other": "Liniște timp de {{count}} secunde",
+          "describeActivity": "Ieșire nouă în fundal",
+          "nameRequired": "Dă un nume regulii",
+          "patternRequired": "Introdu textul de căutat",
+          "badRegex": "Această expresie regulată nu este validă",
+          "secondsRequired": "Introdu 1 secundă sau mai mult",
+          "fired": "{{rule}} pe {{host}}",
+          "saveFailed": "Nu s-au putut salva regulile de monitorizare",
+          "active_one": "{{count}} regulă de monitorizare activă",
+          "active_few": "{{count}} reguli de monitorizare active",
+          "active_other": "{{count}} reguli de monitorizare active"
+        },
+        "output": {
+          "save": "Salvează ieșirea",
+          "copy": "Copiază ieșirea",
+          "saveSelection": "Salvează selecția",
+          "empty": "Nu există nimic de salvat",
+          "copied": "Ieșire copiată",
+          "copyFailed": "Nu s-a putut copia ieșirea"
+        },
+        "fix": {
+          "resetDisplay": "Resetează afișajul",
+          "clearScrollback": "Șterge istoricul derulării",
+          "resetShell": "Resetează shell-ul",
+          "resetShellTitle": "Resetezi shell-ul?",
+          "resetShellDescription": "Aceasta tastează `stty sane` și `reset` la prompt. Orice text de pe linie va fi executat împreună cu ele."
+        },
+        "keys": {
+          "title": "Trimite tasta",
+          "custom": "Ctrl + literă",
+          "customTitle": "Trimite Ctrl + literă",
+          "customDescription": "Tastează litera pe care să o trimiți împreună cu Ctrl"
+        },
+        "menu": {
+          "copy": "Copiază",
+          "paste": "Lipește",
+          "selectAll": "Selectează tot",
+          "find": "Caută",
+          "clear": "Șterge"
+        },
+        "openTerminalFirst": "Deschide un terminal SSH pentru a utiliza instrumentele sale"
+      },
+      "operations": {
+        "check": {
+          "title": "Verifică autentificarea SSH"
+        },
+        "history": {
+          "title": "Comenzi recente"
+        },
+        "open": {
+          "title": "Deschide o sesiune terminal",
+          "description": "Deschide un terminal real pe gazdă care rămâne activ între apeluri, pentru programe care pun întrebări sau rulează continuu. Returnează un sessionId. Utilizatorul poate deschide aceeași sesiune într-o filă pentru a monitoriza sau prelua controlul. Pentru o singură comandă, Execută o comandă este mai simplu."
+        },
+        "send": {
+          "title": "Scrie într-o sesiune terminal",
+          "description": "Scrie text într-o sesiune din Deschide o sesiune terminal și returnează ce a afișat gazda după aceea. resourceKey este sessionId.",
+          "text": "Text",
+          "enter": "Apasă Enter după",
+          "wait": "Așteaptă ieșirea (secunde)"
+        },
+        "screen": {
+          "title": "Citește o sesiune terminal",
+          "description": "Returnează cea mai recentă ieșire a unei sesiuni din Deschide o sesiune terminal, ca text simplu. resourceKey este sessionId."
+        },
+        "close": {
+          "title": "Închide o sesiune terminal",
+          "description": "Încheie o sesiune din Deschide o sesiune terminal. resourceKey este sessionId."
+        },
+        "run": {
+          "title": "Execută o comandă",
+          "description": "Execută o comandă shell pe gazdă prin SSH și returnează ieșirea și codul de ieșire. Fără terminal, deci programele care pun întrebări nu primesc răspuns.",
+          "command": "Comandă",
+          "timeout": "Oprește după (secunde)"
+        },
+        "login": {
+          "title": "Autentificare SSH"
+        },
+        "sessions": {
+          "title": "Sesiuni active ale terminalului"
+        },
+        "session": {
+          "title": "Sesiuni terminal",
+          "state": "Stare",
+          "started": "Început"
+        }
+      },
+      "card": {
+        "title": "Terminale deschise",
+        "loading": "Se încarcă...",
+        "empty": "Nicio sesiune activă a terminalului",
+        "agent": "IA",
+        "connected": "Conectat",
+        "detached": "Deconectat",
+        "tmux": "tmux {{name}}",
+        "refresh": "Reîmprospătează"
+      }
     }
   }
 }

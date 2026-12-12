@@ -993,6 +993,8 @@ export class PluginLoader {
       { operation: "plugin_runtime" },
     );
 
+    // A built-in feature is part of core: it is logged, never switched off.
+    if (plugin.source === "builtin") return;
     const windowMs = this.options.errorWindowMs ?? DEFAULT_ERROR_WINDOW_MS;
     const threshold = this.options.errorThreshold ?? DEFAULT_ERROR_THRESHOLD;
     const now = Date.now();

@@ -2156,6 +2156,968 @@
           "title": "Онлайн"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Додати",
+        "arrowDown": "Стрілка вниз",
+        "arrowLeft": "Стрілка вліво",
+        "arrowRight": "Стрілка вправо",
+        "arrowUp": "Стрілка вгору",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Готово",
+        "editQuickKeys": "Редагувати швидкі клавіші",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Вставити",
+        "quickKeyPlaceholder": "напр. sudo ",
+        "quickKeysDesc": "Натисніть ×, щоб видалити. Підтримується до 8 символів.",
+        "quickKeysTitle": "Швидкі клавіші",
+        "removeQuickKey": "Видалити",
+        "resetDefaults": "Скинути до типових",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Підключення до хостів за Cloudflare Tunnel за допомогою нативного транспорту WebSocket без відкриття порту 22 для публічного інтернету.",
+        "enableCloudflareTunnel": "Увімкнути Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Маршрутизація SSH-трафіку через Cloudflare Zero Trust (WSS) за основною адресою хоста замість прямих TCP-з'єднань.",
+        "cloudflareTunnelHostname": "Ім'я хоста тунелю",
+        "cloudflareTunnelHostnameDesc": "Публічний домен, маршрутизований до вашого SSH-сервісу в Cloudflare Tunnel (залиште порожнім, щоб використовувати основну адресу хоста).",
+        "cloudflareTunnelPort": "Порт тунелю",
+        "cloudflareTunnelPortDesc": "Порт HTTPS/WSS на Cloudflare (за замовчуванням 443).",
+        "cloudflareTunnelClientId": "ID клієнта сервісного токена",
+        "cloudflareTunnelClientIdDesc": "Необов'язковий заголовок CF-Access-Client-Id. Потрібен лише якщо політика Cloudflare Access Zero Trust вимагає сервісні токени.",
+        "cloudflareTunnelClientSecret": "Секрет клієнта сервісного токена",
+        "cloudflareTunnelClientSecretDesc": "Необов'язковий заголовок CF-Access-Client-Secret для автентифікації Cloudflare Access.",
+        "clipboardHttpWarning": "Не вдалося прочитати буфер обміну. Деякі браузери обмежують доступ до буфера поза HTTPS — спробуйте Ctrl+V або запустіть Termix через HTTPS.",
+        "connecting": "Підключення...",
+        "connectionLost": "З'єднання втрачено",
+        "requestAccess": "Запитати доступ",
+        "verifyAccess": "Підтвердити",
+        "recording": "Запис",
+        "editHost": "Редагувати хост",
+        "connectionRejected": "З'єднання відхилено сервером. Перевірте дані автентифікації та мережеві налаштування.",
+        "connectionTimeout": "Тайм-аут з'єднання",
+        "hostKeyRejected": "Перевірку ключа хоста SSH відхилено. З'єднання скасовано.",
+        "linkDialogCopy": "Копіювати",
+        "linkDialogOpen": "Відкрити",
+        "linkDialogTitle": "Відкрити посилання",
+        "maxReconnectAttemptsReached": "Досягнуто максимальної кількості спроб перепідключення",
+        "noHostSelected": "Хост не вибрано",
+        "passwordPromptFillTitle": "Заповнити це поле збереженим паролем?",
+        "suPasswordFillTitle": "Вставити збережений пароль для {{user}}?",
+        "reconnect": "Перепідключитися",
+        "reconnected": "Успішно перепідключено",
+        "reconnecting": "Перепідключення... ({{attempt}}/{{max}})",
+        "autoReconnecting": "З'єднання втрачено, перепідключення...",
+        "searchCaseSensitive": "З урахуванням регістру",
+        "searchClose": "Закрити (Escape)",
+        "searchNext": "Наступне (Enter)",
+        "searchNoResults": "Нічого не знайдено",
+        "searchPlaceholder": "Знайти",
+        "searchPrevious": "Попереднє (Shift+Enter)",
+        "searchRegex": "Використовувати регулярний вираз",
+        "searchResultCount": "{{index}} з {{count}}",
+        "searchWholeWord": "Ціле слово",
+        "sessionTakenOver": "Цей сеанс було відкрито в іншому вікні або вкладці.",
+        "tmuxAttached": "Підключені клієнти",
+        "tmuxAttachedCount_one": "{{count}} підключений",
+        "tmuxAttachedCount_few": "{{count}} підключених",
+        "tmuxAttachedCount_many": "{{count}} підключених",
+        "tmuxAttachedCount_other": "{{count}} підключених",
+        "tmuxCopyHint": "Виділіть текст і натисніть Enter, щоб скопіювати в буфер обміну",
+        "tmuxCreateNew": "Створити нову сесію",
+        "tmuxDetached": "Від'єднано від сесії tmux",
+        "tmuxLastActivity": "Остання активність",
+        "tmuxSessionAttached": "Сесію tmux підключено: {{name}}",
+        "tmuxSessionCreated": "Сесію tmux створено: {{name}}",
+        "tmuxSessionPickerDesc": "На цьому хості знайдено існуючі сесії tmux. Виберіть одну для підключення або створіть нову сесію.",
+        "tmuxSessionPickerTitle": "Сесії tmux",
+        "tmuxTimeDays": "{{count}} дн. тому",
+        "tmuxTimeHours": "{{count}} год тому",
+        "tmuxTimeJustNow": "щойно",
+        "tmuxTimeMinutes": "{{count}} хв тому",
+        "tmuxUnavailable": "tmux не встановлено на віддаленому хості, використовується стандартний оболонка",
+        "tmuxWindowCount_one": "{{count}} вікно",
+        "tmuxWindowCount_few": "{{count}} вікна",
+        "tmuxWindowCount_many": "{{count}} вікон",
+        "tmuxWindowCount_other": "{{count}} вікон",
+        "tmuxWindows": "Вікна",
+        "unknownError": "Сталася невідома помилка",
+        "websocketAbnormalClose": "З'єднання неочікувано закрито. Це може бути пов'язано з налаштуваннями зворотного проксі або SSL. Перевірте журнали сервера.",
+        "websocketError": "Помилка з'єднання WebSocket",
+        "clipboardReadFailed": "Не вдалося прочитати з буфера обміну. Переконайтеся, що надано дозволи для буфера обміну.",
+        "clipboardWriteFailed": "Не вдалося скопіювати в буфер обміну. Переконайтеся, що сторінка працює через HTTPS або localhost.",
+        "connected": "Підключено",
+        "totpCodeLabel": "Код підтвердження",
+        "duplicateTab": "Дублювати вкладку",
+        "imageChooseFile": "Оберіть файл зображення",
+        "imageUploaded": "Зображення завантажено: {{path}}",
+        "imageClipboardUnavailable": "Цей браузер не може читати зображення з буфера обміну",
+        "imageClipboardEmpty": "У буфері обміну не знайдено зображення",
+        "fileDropHint": "Перетягніть файл, щоб завантажити його",
+        "fileDropFolder": "Теки не можна завантажувати. Натомість перетягніть файли з них",
+        "fileTooLarge": "{{name}} перевищує 50 МБ. Завантажуйте більші файли через rz або файловий менеджер",
+        "localShell": "Локальна оболонка терміналу",
+        "localBackendUnreachable": "Локальний бекенд недоступний",
+        "processExited": "Процес завершено ({{code}})",
+        "sharedAuthLoadFailed": "Не вдалося завантажити спільний SSH-логін",
+        "sessionExpiredLogin": "Ваша сесія Termix закінчилася. Увійдіть знову.",
+        "imageUploadFailed": "Не вдалося завантажити зображення",
+        "imageUploadedNotPasted": "Зображення завантажено, але термінал не був відкритий для вставки: {{path}}",
+        "fileUploaded": "Файл завантажено: {{path}}",
+        "fileUploadFailed": "Не вдалося завантажити файл",
+        "fileUploadedNotPasted": "Файл завантажено, але термінал не був відкритий для вставки: {{path}}",
+        "clipboardImageReadFailed": "Не вдалося прочитати буфер обміну",
+        "autocompleteHintComplete": "Tab або Enter для завершення",
+        "autocompleteHintNavigate": "↑↓ для навігації",
+        "autocompleteHintClose": "Esc для закриття",
+        "cloudflareTunnelClientSecretPlaceholder": "Необов'язковий секрет сервісного токена",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Новий секрет сервісного токена",
+        "secretSaved": "Збережено",
+        "secretReplace": "Замінити",
+        "secretClear": "Очистити",
+        "secretCancel": "Скасувати",
+        "hideSecret": "Приховати секрет",
+        "showSecret": "Показати секрет",
+        "sessionEndedKeepOpen": "Сесію завершено. Натисніть Enter, щоб підключитися знову.",
+        "askUsername": {
+          "title": "Увійти як",
+          "description": "{{host}} щоразу запитує ім'я користувача. Введіть те, під яким хочете увійти.",
+          "connect": "Підключитися",
+          "cancelled": "Ім'я користувача не вказано"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Від'єднати tmux",
+        "detachTmuxDescription": "Від'єднатися від сесії tmux",
+        "image": "Зображення",
+        "label": "Панель інструментів терміналу",
+        "more": "Більше",
+        "paste": "Вставити зображення",
+        "settingsTitle": "Панель інструментів",
+        "upload": "Завантажити зображення",
+        "uploadingImage": "Завантаження...",
+        "tools": "Інструменти"
+      },
+      "history": {
+        "noTerminalSelected": "Термінал не обрано",
+        "noTerminalSelectedHint": "Відкрийте вкладку SSH-терміналу, щоб переглянути історію команд",
+        "searchPlaceholder": "Пошук в історії...",
+        "clearAll": "Очистити все",
+        "noHistoryEntries": "Записів в історії немає",
+        "trackingDisabled": "Відстеження історії вимкнено",
+        "trackingDisabledHint": "Увімкніть Історію команд у вкладці SSH-терміналу цього хоста.",
+        "commandCount_one": "{{count}} команда",
+        "commandCount_few": "{{count}} команди",
+        "commandCount_many": "{{count}} команд",
+        "commandCount_other": "{{count}} команд",
+        "deleteConfirm": "Видалити цю команду з історії?",
+        "clearAllConfirm": "Очистити всю історію команд для цього хоста?",
+        "clearFailed": "Не вдалося очистити історію",
+        "deleteFailed": "Не вдалося видалити команду",
+        "settingsTitle": "Налаштування історії"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Панелі"
+      },
+      "touchInput": {
+        "enabled": "Увімкнути сенсорний ввід",
+        "enabledDesc": "Дозволити прокрутку одним пальцем у терміналах",
+        "momentumEnabled": "Увімкнути інерцію",
+        "momentumEnabledDesc": "Продовжувати прокрутку коротко після свайпа",
+        "advanced": "Розширені",
+        "resetDefaults": "Скинути до типових",
+        "dragThreshold": "Поріг перетягування",
+        "maxWheelDelta": "Максимальна дельта колеса",
+        "momentumSampleWindow": "Вікно вибірки інерції",
+        "releaseGracePeriod": "Період затримки після відпускання",
+        "minimumVelocity": "Мінімальна швидкість",
+        "maximumVelocity": "Максимальна швидкість",
+        "maximumDuration": "Максимальна тривалість",
+        "maximumTravel": "Максимальна відстань",
+        "decayTime": "Час затухання",
+        "pixelsPerTick": "Пікселів за тик",
+        "maximumFrameInterval": "Максимальний інтервал кадрів",
+        "maximumTicksPerFrame": "Максимальна кількість тиків за кадр"
+      },
+      "imageStorage": {
+        "instanceId": "Ідентифікатор екземпляра сесії терміналу",
+        "instanceIdDesc": "Ідентифікатор екземпляра одного з ваших підключених вкладок терміналу, використовується для перевірки видимості.",
+        "selectedModeUnavailable": "Недоступно",
+        "test": "Перевірка",
+        "testing": "Перевірка...",
+        "testFailed": "Не вдалося перевірити сховище зображень",
+        "testConnected": "Сесія терміналу підключена.",
+        "testNotConnected": "Немає підключеної сесії терміналу з таким ідентифікатором екземпляра.",
+        "testSelectedMode": "Для завантаження буде використано: {{mode}}",
+        "testLocalVisible": "Локальний каталог видимий з підключеного хоста.",
+        "testLocalNotVisible": "Локальний каталог НЕ видимий з підключеного хоста."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Дотиковий ввід",
+            "images": "Сховище зображень",
+            "sessions": "Сесії",
+            "x11": "Переадресація X11"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Збереження сесій терміналу",
+            "description": "Як довго відключений термінал зберігається на сервері перед закриттям. Мінімум 1, максимум 1440 хвилин. Для сесій, які мають пережити цей час, увімкніть Auto-Tmux на хості."
+          },
+          "commandHistoryEnabled": {
+            "label": "Історія команд",
+            "description": "Дозволити запис історії команд. Якщо вимкнено, історія не зберігається незалежно від налаштувань окремого хоста."
+          },
+          "imageStorageMode": {
+            "label": "Режим сховища",
+            "description": "Куди записуються вставлені та завантажені зображення терміналу. Авто вибирає за типом підключення, Локально та Віддалено (SFTP) є фіксованими.",
+            "auto": "Авто",
+            "local": "Локально",
+            "remoteSftp": "Віддалено (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Локальний каталог",
+            "description": "Абсолютний шлях на бекенді Termix, куди записуються зображення в локальному режимі. Ніколи не показується після збереження. Якщо порожньо, використовується TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Шлях на хості",
+            "description": "Вид локального каталогу з боку хоста, який отримують агенти терміналу."
+          },
+          "imageTtlMs": {
+            "label": "TTL (мс)",
+            "description": "Як довго зберігається завантажене зображення, у мілісекундах. Якщо порожньо, використовується TERMIX_IMAGE_TTL_MS або одна година."
+          },
+          "imageMaxCount": {
+            "label": "Максимальна кількість зображень",
+            "description": "Найбільша кількість зображень, що зберігаються одночасно. Якщо порожньо, використовується TERMIX_MAX_IMAGE_COUNT або 100."
+          },
+          "imageMaxBytes": {
+            "label": "Максимальний розмір сховища (байти)",
+            "description": "Найбільша кількість байтів зображень, що зберігаються одночасно. Якщо порожньо, використовується TERMIX_MAX_IMAGE_STORAGE_BYTES або 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Зберігати сесії після відключення",
+            "description": "Зберігати відключений термінал активним на сервері протягом часу, вказаного вище, щоб при повторному відкритті його вкладки можна було продовжити з того місця, де ви зупинилися."
+          },
+          "x11Display": {
+            "label": "X-сервер для переадресації X11",
+            "description": "Де з'являтимуться вікна з хостів із увімкненою переадресацією X11, наприклад localhost:0. Він має бути доступний із сервера Termix, тому це переважно для десктопної програми з VcXsrv, XQuartz або Xwayland на цьому комп'ютері. Залиште порожнім, щоб вимкнути переадресацію X11.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Показувати панель інструментів",
+            "description": "Панель уздовж краю терміналу з інструментами цього хоста та статистикою в реальному часі."
+          },
+          "enableTerminalPanels": {
+            "label": "Показувати панель інструментів",
+            "description": "Панель поруч із терміналом, яка відкриває панелі файлів, контейнерів та метрик."
+          },
+          "terminalPanelSide": {
+            "label": "Розташування",
+            "description": "Де панель відкривається за замовчуванням. Ви все одно можете перемістити її з панелі.",
+            "right": "Справа",
+            "left": "Сліва",
+            "bottom": "Знизу"
+          },
+          "terminalPanelButtons": {
+            "label": "Панелі",
+            "description": "Увімкніть або вимкніть панелі та змініть їхній порядок.",
+            "reset": "Скинути",
+            "moveUp": "Перемістити вгору",
+            "moveDown": "Перемістити вниз"
+          },
+          "terminalToolbarPosition": {
+            "label": "Позиція",
+            "description": "Який край терміналу використовується для розміщення панелі інструментів.",
+            "bottom": "Знизу",
+            "top": "Зверху"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Статистика в реальному часі",
+            "description": "Показувати статистику хоста в реальному часі на правій стороні панелі інструментів."
+          },
+          "enableCommandHistory": {
+            "label": "Історія команд",
+            "description": "Записувати команди, виконані в цьому терміналі, для історії та автодоповнення"
+          },
+          "connectFrom": {
+            "label": "Підключатися з (мобільний додаток)",
+            "description": "Де мобільний додаток відкриває SSH для цього хоста: на телефоні, на цьому сервері чи на телефоні, якщо він може досягти хоста.",
+            "auto": "Автоматично",
+            "device": "На телефоні",
+            "server": "На цьому сервері"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "Маршрутизація SSH-трафіку через Cloudflare Zero Trust за допомогою WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Ім'я хоста тунелю",
+            "description": "Публічне ім'я хоста Cloudflare Tunnel"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Порт тунелю",
+            "description": "Порт HTTPS/WSS на Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "ID клієнта сервісного токена Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Секрет клієнта сервісного токена Cloudflare Access"
+          },
+          "enableTerminal": {
+            "label": "Увімкнути термінал",
+            "description": "Надавати SSH-термінал для цього хоста."
+          },
+          "theme": {
+            "label": "Тема"
+          },
+          "cursorBlink": {
+            "label": "Мерехтливий курсор"
+          },
+          "cursorStyle": {
+            "label": "Стиль курсора"
+          },
+          "fontSize": {
+            "label": "Розмір шрифту"
+          },
+          "fontFamily": {
+            "label": "Шрифт"
+          },
+          "scrollback": {
+            "label": "Прокрутка"
+          },
+          "letterSpacing": {
+            "label": "Міжлітерний інтервал"
+          },
+          "padding": {
+            "label": "Відступи"
+          },
+          "lineHeight": {
+            "label": "Висота рядка"
+          },
+          "bellStyle": {
+            "label": "Дзвінок"
+          },
+          "minimumContrastRatio": {
+            "label": "Мінімальне співвідношення контрастності"
+          },
+          "backgroundImage": {
+            "label": "Фонове зображення"
+          },
+          "backgroundImageOpacity": {
+            "label": "Непрозорість фонового зображення"
+          },
+          "customThemeColors": {
+            "label": "Користувацькі кольори теми"
+          },
+          "rightClickSelectsWord": {
+            "label": "Правий клік виділяє слово"
+          },
+          "wheelZoom": {
+            "label": "Масштабування з Ctrl або Cmd та прокруткою"
+          },
+          "macOptionIsMeta": {
+            "label": "Option як Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Клавіша швидкої прокрутки"
+          },
+          "fastScrollSensitivity": {
+            "label": "Швидкість швидкої прокрутки"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Авто mosh"
+          },
+          "moshCommand": {
+            "label": "Команда mosh"
+          },
+          "autoTmux": {
+            "label": "Авто tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Запитувати, коли існує одна сесія tmux"
+          },
+          "useSSHTitle": {
+            "label": "Використовувати заголовок SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "Підсвічування синтаксису"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Категорії підсвічування синтаксису"
+          },
+          "linkClickBehavior": {
+            "label": "Клік по посиланню"
+          },
+          "localEcho": {
+            "label": "Локальний відгук"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Пропонувати заповнення запитів пароля"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Заповнювати запити sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Автозаповнення запитів su"
+          },
+          "autoReconnect": {
+            "label": "Автоматичне перепідключення"
+          },
+          "terminalToolbarLabels": {
+            "label": "Мітки кнопок",
+            "description": "На вузьких терміналах мітки автоматично замінюються на іконки.",
+            "labeled": "Іконки та мітки",
+            "icons": "Тільки іконки"
+          },
+          "terminalToolbarButtons": {
+            "label": "Кнопки",
+            "description": "Увімкніть або вимкніть кнопки та змініть їхній порядок.",
+            "reset": "Скинути",
+            "moveUp": "Перемістити вгору",
+            "moveDown": "Перемістити вниз",
+            "tmuxHint": "Відображається лише під час підключення до tmux"
+          },
+          "keepOpenOnExit": {
+            "label": "Залишати вкладку відкритою після виходу"
+          },
+          "forwardX11": {
+            "label": "Переадресація X11",
+            "description": "Відображайте вікна графічних програм, які запускаєте в терміналі, наприклад xclock або інструмент налаштувань. Потрібен X-сервер, налаштований у Налаштуваннях, SSH Terminal, і X11Forwarding yes на хості."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Автодоповнення команд",
+            "description": "Натисніть Tab під час введення назви команди, щоб обрати з команд, які ви запускали раніше. Імена файлів та аргументи досі заповнюються автоматично в оболонці"
+          },
+          "customThemes": {
+            "label": "Збережені теми"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Завжди показувати кнопки макросів",
+            "description": "Залишати кнопки запуску та видалення під кожним макросом видимими. Вимкніть, щоб показувати їх лише при наведенні."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Завжди показувати кнопки історії",
+            "description": "Залишати кнопки копіювання та видалення під кожною командою видимими. Вимкніть, щоб показувати їх лише при наведенні."
+          },
+          "displayTitle": "Дисплей",
+          "zmodem": {
+            "label": "Передача файлів rz та sz",
+            "description": "Завантажуйте та завантажуйте файли за допомогою rz та sz (lrzsz) прямо в терміналі."
+          },
+          "rightClickAction": {
+            "label": "Дія при натисканні правою кнопкою миші в терміналі",
+            "description": "Утримуйте Shift, щоб відкрити меню терміналу, або копіювати/вставити, якщо ви обрали меню тут",
+            "copyPaste": "Копіювати або вставити",
+            "menu": "Меню терміналу",
+            "native": "Меню браузера"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V вставляє текст",
+            "description": "Вимкніть, щоб надсилати Ctrl+V до оболонки. Ctrl+Shift+V все одно вставляє текст"
+          },
+          "copyOnSelect": {
+            "label": "Автоматично копіювати виділений текст",
+            "description": "Копіює текст одразу після його виділення в терміналі"
+          },
+          "gpuRendering": {
+            "label": "Рендеринг GPU",
+            "description": "Відображайте термінал за допомогою WebGL, що дозволяє працювати з великим обсягом виводу. Вимкніть, якщо текст відображається неправильно."
+          },
+          "inlineImages": {
+            "label": "Зображення в тексті",
+            "description": "Відображайте зображення, які програми виводять у форматі sixel або iTerm, наприклад chafa або попередній перегляд yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Локальний термінал"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Використовувати активні сесії терміналу",
+          "description": "Дозволяє іншим функціям, таким як спільний доступ до сесій та запис, отримувати доступ до ваших активних сесій терміналу."
+        },
+        "history": {
+          "title": "Читати історію команд",
+          "description": "Дозволяє іншим функціям, таким як AI-помічник, читати вашу історію команд."
+        },
+        "monitor": {
+          "title": "Спостерігати за сесіями всіх користувачів",
+          "description": "Дозволяє іншим функціям, таким як Запис сесій, переглядати, відстежувати та завершувати активні термінальні сесії всіх користувачів."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Термінал",
+        "addHost": "Додати хост",
+        "applyGlobalThemeTooltip": "Застосувати цю тему",
+        "backgroundImageDesc": "Необов'язкова URL-адреса для фонових зображень терміналу",
+        "backgroundImageLabel": "URL-адреса фонового зображення",
+        "backgroundImageOpacityLabel": "Непрозорість фонового зображення",
+        "backspaceMode": "Режим Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Режим Backspace",
+        "backspaceModeNormal": "Звичайний (DEL)",
+        "behaviorAndAdvanced": "Поведінка та розширені налаштування",
+        "bellStyle": "Стиль дзвінка",
+        "bellStyleBoth": "Обидва",
+        "bellStyleLabel": "Стиль дзвінка",
+        "bellStyleNone": "Немає",
+        "bellStyleSound": "Звук",
+        "bellStyleVisual": "Візуальний",
+        "colorTheme": "Кольорова тема",
+        "cursorBlink": "Миготіння курсору",
+        "cursorBlinking": "Миготіння курсору",
+        "cursorBlinkingDesc": "Увімкнути анімацію миготіння курсору терміналу",
+        "cursorStyle": "Стиль курсора",
+        "cursorStyleBar": "Смуга",
+        "cursorStyleBlock": "Блок",
+        "cursorStyleLabel": "Стиль курсора",
+        "cursorStyleUnderline": "Підкреслення",
+        "customThemeAnsiColors": "Кольори ANSI",
+        "customThemeBackground": "Фон",
+        "customThemeBlack": "Чорний",
+        "customThemeBlue": "Синій",
+        "customThemeBrightBlack": "Яскраво-чорний",
+        "customThemeBrightBlue": "Яскраво-синій",
+        "customThemeBrightCyan": "Яскраво-бірюзовий",
+        "customThemeBrightGreen": "Яскраво-зелений",
+        "customThemeBrightMagenta": "Яскраво-пурпуровий",
+        "customThemeBrightRed": "Яскраво-червоний",
+        "customThemeBrightWhite": "Яскраво-білий",
+        "customThemeBrightYellow": "Яскраво-жовтий",
+        "customThemeColors": "Користувацькі кольори",
+        "customThemeCursor": "Курсор",
+        "customThemeCursorAccent": "Акцент курсора",
+        "customThemeCyan": "Бірюзовий",
+        "customThemeForeground": "Передній план",
+        "customThemeGreen": "Зелений",
+        "customThemeMagenta": "Пурпуровий",
+        "customThemeRed": "Червоний",
+        "customThemeResetTooltip": "Скинути до типових значень",
+        "customThemeSelection": "Виділення",
+        "customThemeWhite": "Білий",
+        "customThemeYellow": "Жовтий",
+        "deleteGlobalThemeTooltip": "Видалити цю тему",
+        "docsLink": "Переглянути документацію",
+        "enableAutoMosh": "Увімкнути Auto-Mosh",
+        "enableAutoMoshDesc": "Використовувати Mosh замість SSH, якщо він доступний",
+        "enableAutoTmux": "Увімкнути Auto-Tmux",
+        "autoTmuxAskWhenOne": "Запитувати, коли існує одна сесія",
+        "autoTmuxAskWhenOneDesc": "Показувати вибір сесії навіть при одній сесії tmux, щоб нова вкладка могла запустити власну сесію замість приєднання до неї",
+        "enableAutoTmuxDesc": "Зберігайте оболонку та всі запущені в ній процеси активними під час роз’єднання та перезапуску браузера, запускаючи їх у tmux (tmux має бути встановлений на хості)",
+        "fastScrollModifier": "Модифікатор швидкої прокрутки",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Модифікатор швидкої прокрутки",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Чутливість швидкої прокрутки",
+        "fastScrollSensitivityLabel": "Чутливість швидкої прокрутки",
+        "fontFamily": "Сімейство шрифтів",
+        "fontFamilyCustomHint": "Оберіть вбудований шрифт або виберіть «Користувацький» і введіть точну назву шрифту, який уже встановлено на вашій системі (наприклад, MesloLGS NF, Noto Sans Mono). Termix не може встановлювати шрифти за вас, спочатку встановіть його у вашій ОС.",
+        "fontFamilyCustomOption": "Користувацький...",
+        "fontFamilyCustomPlaceholder": "Точна назва шрифту, напр. MesloLGS NF",
+        "fontFamilyLabel": "Сімейство шрифтів",
+        "fontSize": "Розмір шрифту",
+        "fontSizeLabel": "Розмір шрифту",
+        "hostNotFound": "Хост не знайдено",
+        "letterSpacing": "Міжлітерний інтервал",
+        "letterSpacingPx": "Міжлітерний інтервал (px)",
+        "paddingPx": "Відступи (px)",
+        "lineHeight": "Висота рядка",
+        "lineHeightLabel": "Висота рядка",
+        "linkClickBehaviorConfirm": "Показувати спливаюче вікно для відкриття або копіювання",
+        "linkClickBehaviorDesc": "Керує тим, що відбувається, коли ви натискаєте на посилання в терміналі. Ctrl+клік (Cmd+клік на Mac) завжди відкриває його одразу. Використовуйте «За замовчуванням», щоб дотримуватися налаштування на рівні додатка.",
+        "linkClickBehaviorDirect": "Відкривати напряму",
+        "linkClickBehaviorModifier": "Відкривати за допомогою Ctrl+клік (Cmd+клік на Mac)",
+        "linkClickBehaviorLabel": "Дія при натисканні на посилання",
+        "loadingHost": "Завантаження хоста...",
+        "localEchoAuto": "Автоматично",
+        "localEchoDesc": "Локально відображати безпечні друковані символи на повільних з’єднаннях. Запити паролів та керуючі символи ніколи не відображаються.",
+        "localEchoLabel": "Локальне відображення",
+        "localEchoOff": "Вимкнено",
+        "localEchoOn": "Завжди увімкнено",
+        "macOptionIsMetaLabel": "Клавіша Option надсилає Meta",
+        "macOptionIsMetaShortDesc": "Вимкніть, щоб вводити спеціальні символи (наприклад @ або |) за допомогою клавіші Option/Alt на macOS замість надсилання Meta",
+        "moshCommand": "Команда MOSH",
+        "moshCommandLabel": "Команда MOSH",
+        "noSavedThemes": "Ще немає збережених тем",
+        "none": "Немає",
+        "passwordPromptAutoFillDesc": "Запропонувати автоматичне заповнення збереженого пароля, коли термінал запитує його. Вимкніть, щоб ніколи не заповнювати пароль автоматично для цього хоста.",
+        "passwordPromptAutoFillLabel": "Запропонувати автозаповнення пароля",
+        "autoReconnectLabel": "Автоматичне перепідключення",
+        "autoReconnectDesc": "Автоматично перепідключатися при втраті SSH-з’єднання, наприклад після перебоїв у мережі або сну системи. Зберігає історію прокрутки.",
+        "rightClickSelectsWord": "Правий клік виділяє слово",
+        "rightClickSelectsWordLabel": "Правий клік виділяє слово",
+        "rightClickSelectsWordShortDesc": "Виділяти слово під курсором при правому кліку",
+        "wheelZoomLabel": "Масштабування колесом з Ctrl/Cmd",
+        "wheelZoomShortDesc": "Змінювати розмір шрифту прокруткою з утриманням Ctrl або Cmd",
+        "saveAsGlobalTheme": "Зберегти як глобальну тему",
+        "saveGlobalThemeError": "Не вдалося зберегти тему",
+        "saveGlobalThemeNamePrompt": "Введіть назву для цієї теми",
+        "saveGlobalThemeSuccess": "Тему збережено",
+        "savedThemesLabel": "Збережені теми",
+        "scrollbackBufferLabel": "Буфер прокрутки",
+        "scrollbackMaxLines": "Максимальна кількість рядків, що зберігаються в історії",
+        "sudoPasswordAutoFill": "Автозаповнення пароля sudo",
+        "sudoPasswordAutoFillDesc": "Зберігати пароль sudo, щоб метрики хоста, запити терміналу та інші могли автоматично виконувати привілейовані команди.",
+        "sudoPasswordAutoFillLabel": "Автозаповнення пароля sudo",
+        "suPasswordAutoFillLabel": "Автозаповнення пароля su",
+        "suPasswordAutoFillDesc": "При запиті su пропонувати пароль, збережений на іншому хості з тією ж адресою та користувачем, на якого перемикається su",
+        "syntaxCategoryIpAddresses": "IP-адреси",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Рівні логування",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Позначені числа",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Шляхи до файлів",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Мітки часу",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL-адреси",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Підсвічувати вивід терміналу (помилки, шляхи, IP, мітки часу)",
+        "syntaxHighlightingLabel": "Підсвічування синтаксису",
+        "terminalAppearance": "Зовнішній вигляд терміналу",
+        "theme": "Тема",
+        "themePreview": "Попередній перегляд теми",
+        "useSSHTitleDesc": "Оновлювати заголовок вкладки з назви вікна оболонки замість назви хоста",
+        "useSSHTitleLabel": "Використовувати заголовок SSH-вікна",
+        "proxmoxLastSyncStatus": {
+          "success": "Успішно"
+        },
+        "guac": {
+          "permissionLevel": "Рівень дозволів"
+        },
+        "deleteGlobalThemeConfirm": "Видалити тему {{name}}?",
+        "keepOpenOnExitLabel": "Залишати вкладку відкритою після виходу",
+        "keepOpenOnExitDesc": "Коли оболонка завершує роботу або з'єднання розривається, залишати вкладку та її вивід. Натисніть Enter, щоб підключитися знову."
+      },
+      "nav": {
+        "history": "Історія",
+        "localTerminal": "Локальний термінал",
+        "terminal": "Термінал",
+        "macros": "Макроси"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Відкрити новий локальний термінал",
+        "copy": "Копіювати виділене",
+        "paste": "Вставити",
+        "clearConsole": "Очистити консоль",
+        "sendControlCode": "Надіслати сигнал Ctrl+літера",
+        "sendText": "Надіслати текст",
+        "controlCodeLabel": "Літера",
+        "textLabel": "Текст для надсилання",
+        "appendEnterLabel": "Натиснути Enter після надсилання",
+        "clipboardPermissionNote": "Можливо, буде запропоновано надати дозвіл на буфер обміну при першому використанні в деяких браузерах.",
+        "textRequired": "Введіть текст для надсилання",
+        "controlCodeRequired": "Введіть одну літеру для контрольового коду",
+        "builtIn": {
+          "copyCtrlC": "Копіювати виділене (Ctrl+C, лише коли виділено текст)",
+          "copyCtrlShiftC": "Копіювати виділене (Ctrl+Shift+C)",
+          "copyCmdC": "Копіювати виділене (Cmd+C)",
+          "pasteCtrlShiftV": "Вставити з буфера обміну (Ctrl+Shift+V)",
+          "ctrlW": "Надіслати Ctrl+W у оболонку (блокує закриття вкладки браузера)",
+          "ctrlT": "Надіслати Ctrl+T у оболонку (блокує відкриття нової вкладки браузера)",
+          "ctrlN": "Надіслати Ctrl+N у оболонку (блокує відкриття нового вікна браузера)",
+          "ctrlQ": "Надіслати Ctrl+Q у оболонку (блокує вихід з браузера)"
+        },
+        "toggleBroadcast": "Увімкнути або вимкнути трансляцію"
+      },
+      "macros": {
+        "title": "Макроси",
+        "description": "Виконуйте збережену серію команд у терміналі та реагуйте на відповідь сервера.",
+        "target": "Ціль",
+        "noTerminal": "Немає відкритого терміналу",
+        "empty": "Ще немає макросів",
+        "emptyHint": "Створіть макрос для автоматизації дій у терміналі, наприклад, входу в систему, перезапуску служби або відповіді на запити.",
+        "create": "Новий макрос",
+        "noMatches": "Не знайдено відповідних макросів.",
+        "stepCount_one": "{{count}} крок",
+        "stepCount_few": "{{count}} кроки",
+        "stepCount_many": "{{count}} кроків",
+        "stepCount_other": "{{count}} кроків",
+        "back": "Назад до макросів",
+        "name": "Назва",
+        "namePlaceholder": "Перезапустити веб-сервер",
+        "nameRequired": "Дайте макросу назву перед збереженням",
+        "descriptionLabel": "Опис",
+        "descriptionPlaceholder": "Що робить цей макрос (необов'язково)",
+        "save": "Зберегти",
+        "saved": "Макрос збережено",
+        "saveFailed": "Не вдалося зберегти макрос",
+        "delete": "Видалити",
+        "deleteTitle": "Видалити цей макрос?",
+        "deleteBody": "«{{name}}» буде видалено назавжди. Цю дію неможливо скасувати.",
+        "deleted": "Макрос видалено",
+        "cancel": "Скасувати",
+        "run": "Запустити",
+        "stop": "Зупинити",
+        "running": "Виконується...",
+        "completed": "Макрос завершено",
+        "failed": "Помилка виконання макроса",
+        "timedOut": "Час очікування на {{pattern}} вичерпано",
+        "needTerminal": "Спочатку відкрийте та підключіть термінал",
+        "noSteps": "У цьому макросі ще немає кроків. Додайте один нижче.",
+        "addStep": "Додати крок",
+        "removeStep": "Видалити крок",
+        "confirmRunTitle": "Запустити цей макрос?",
+        "confirmRunBody": "«{{name}}» надішле команди на {{host}}.",
+        "confirmRunAction": "Запустити макрос",
+        "stepTypes": {
+          "send": {
+            "label": "Надіслати команду",
+            "help": "Вводить текст у термінал, ніби ви ввели його самі."
+          },
+          "wait": {
+            "label": "Чекати на вивід",
+            "help": "Пауза, доки сервер не виведе вказаний текст, наприклад, запит пароля."
+          },
+          "delay": {
+            "label": "Пауза",
+            "help": "Чекає фіксований час перед наступним кроком."
+          },
+          "if": {
+            "label": "Якщо вивід містить",
+            "help": "Перевіряє все, що сервер вивів досі, і виконує одну з двох гілок."
+          },
+          "repeat": {
+            "label": "Повторити",
+            "help": "Виконує вбудовані кроки задану кількість разів."
+          }
+        },
+        "send": {
+          "text": "Команда або текст",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Натиснути Enter після надсилання"
+        },
+        "wait": {
+          "pattern": "Чекати, доки вивід не міститиме",
+          "patternPlaceholder": "password:",
+          "timeout": "Зупинитися через",
+          "onTimeout": "Якщо не з'явиться",
+          "stop": "Зупинити макрос",
+          "continue": "Продовжити виконання"
+        },
+        "delay": {
+          "duration": "Чекати"
+        },
+        "ifStep": {
+          "pattern": "Якщо вивід містить",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Тоді виконати",
+          "else": "Інакше виконати"
+        },
+        "repeat": {
+          "count": "Кількість разів",
+          "times": "разів"
+        },
+        "match": {
+          "useRegex": "Шукати за регулярним виразом",
+          "invalidRegex": "Невірний регулярний вираз, буде шукатися як звичайний текст"
+        },
+        "seconds": "секунд",
+        "search": "Пошук макросів",
+        "settingsTitle": "Налаштування макросів"
+      },
+      "errors": {
+        "remoteServerRequired": "Потрібен віддалений сервер. Підключіть віддалений сервер у Налаштуваннях, щоб використовувати цей тип підключення."
+      },
+      "plugin": {
+        "name": "SSH-термінал",
+        "description": "SSH-термінал з вкладками, розділеним екраном, історією, макросами та локальним терміналом у десктопному додатку."
+      },
+      "zmodem": {
+        "waiting": "Хост очікує файли (rz).",
+        "choose": "Обрати файли",
+        "sending": "Завантаження {{name}}",
+        "receiving": "Завантаження {{name}}",
+        "cancel": "Скасувати передачу"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Транслювати ввід",
+          "stop": "Зупинити трансляцію",
+          "stopShort": "Зупинити",
+          "on": "Трансляція увімкнена",
+          "paused": "Трансляцію призупинено",
+          "pausedForPassword": "Призупинено на запиті пароля",
+          "pause": "Призупинити",
+          "resume": "Відновити",
+          "members_one": "{{count}} термінал",
+          "members_few": "{{count}} термінали",
+          "members_many": "{{count}} терміналів",
+          "members_other": "{{count}} терміналів",
+          "allOpen": "Всі відкриті",
+          "thisSplit": "Цей розділ",
+          "sameFolder": "Та сама папка",
+          "offline": "Не в мережі",
+          "offlineCount_one": "{{count}} не в мережі",
+          "offlineCount_few": "{{count}} не в мережі",
+          "offlineCount_many": "{{count}} не в мережі",
+          "offlineCount_other": "{{count}} не в мережі",
+          "openMore": "Відкрийте інший термінал, щоб транслювати до нього",
+          "compose": "Скласти",
+          "composeHint": "Напишіть команду. Ctrl+Enter надішле її до групи",
+          "send": "Надіслати",
+          "pressEnter": "Натисніть Enter",
+          "skipped_one": "Пропущено {{count}} термінал, який не в мережі або запитує пароль",
+          "skipped_few": "Пропущено {{count}} термінали, які не в мережі або запитують пароль",
+          "skipped_many": "Пропущено {{count}} терміналів, які не в мережі або запитують пароль",
+          "skipped_other": "Пропущено {{count}} терміналів, які не в мережі або запитують пароль"
+        },
+        "fill": {
+          "label": "Заповнити пароль",
+          "done_one": "Пароль заповнено в {{count}} терміналі",
+          "done_few": "Пароль заповнено в {{count}} терміналах",
+          "done_many": "Пароль заповнено в {{count}} терміналах",
+          "done_other": "Пароль заповнено в {{count}} терміналах",
+          "noPassword_one": "Немає збереженого пароля для {{count}} терміналу",
+          "noPassword_few": "Немає збереженого пароля для {{count}} терміналів",
+          "noPassword_many": "Немає збереженого пароля для {{count}} терміналів",
+          "noPassword_other": "Немає збереженого пароля для {{count}} терміналів",
+          "notAsking_one": "{{count}} термінал не запитує пароль",
+          "notAsking_few": "{{count}} термінали не запитують пароль",
+          "notAsking_many": "{{count}} терміналів не запитує пароль",
+          "notAsking_other": "{{count}} терміналів не запитує пароль"
+        },
+        "find": {
+          "all": "Знайти в усіх терміналах",
+          "badRegex": "Цей регулярний вираз недійсний",
+          "capped": "Показано перші {{count}} результатів"
+        },
+        "watch": {
+          "title": "Спостереження за виводом",
+          "note": "Правила працюють, поки Termix відкрито. Сповіщення називають правило та хост, але ніколи не показують вивід.",
+          "name": "Назва правила",
+          "when": "Сповістити, коли",
+          "kindMatch": "Вивід збігається",
+          "kindQuiet": "Вивід припиняється",
+          "kindActivity": "Новий вивід у фоновому режимі",
+          "pattern": "Текст для пошуку",
+          "seconds": "Секунд тиші",
+          "add": "Додати правило",
+          "delete": "Видалити правило",
+          "describeMatch": "Збігається з {{pattern}}",
+          "describeQuiet_one": "Тиша протягом {{count}} секунди",
+          "describeQuiet_few": "Тиша протягом {{count}} секунд",
+          "describeQuiet_many": "Тиша протягом {{count}} секунд",
+          "describeQuiet_other": "Тиша протягом {{count}} секунд",
+          "describeActivity": "Новий вивід у фоновому режимі",
+          "nameRequired": "Дайте правилу назву",
+          "patternRequired": "Введіть текст для пошуку",
+          "badRegex": "Цей регулярний вираз недійсний",
+          "secondsRequired": "Введіть 1 секунду або більше",
+          "fired": "{{rule}} на {{host}}",
+          "saveFailed": "Не вдалося зберегти правила спостереження",
+          "active_one": "{{count}} правило спостереження увімкнено",
+          "active_few": "{{count}} правила спостереження увімкнено",
+          "active_many": "{{count}} правил спостереження увімкнено",
+          "active_other": "{{count}} правил спостереження увімкнено"
+        },
+        "output": {
+          "save": "Зберегти вивід",
+          "copy": "Копіювати вивід",
+          "saveSelection": "Зберегти виділене",
+          "empty": "Немає нічого для збереження",
+          "copied": "Вивід скопійовано",
+          "copyFailed": "Не вдалося скопіювати вивід"
+        },
+        "fix": {
+          "resetDisplay": "Скинути відображення",
+          "clearScrollback": "Очистити історію прокрутки",
+          "resetShell": "Скинути оболонку",
+          "resetShellTitle": "Скинути оболонку?",
+          "resetShellDescription": "Це вводить команди stty sane та reset у командному рядку. Будь-який текст на поточному рядку буде виконаний разом із ними."
+        },
+        "keys": {
+          "title": "Надіслати клавішу",
+          "custom": "Ctrl + літера",
+          "customTitle": "Надіслати Ctrl + літера",
+          "customDescription": "Введіть літеру, яку потрібно надіслати разом із Ctrl"
+        },
+        "menu": {
+          "copy": "Копіювати",
+          "paste": "Вставити",
+          "selectAll": "Виділити все",
+          "find": "Знайти",
+          "clear": "Очистити"
+        },
+        "openTerminalFirst": "Відкрийте SSH-термінал, щоб використовувати його інструменти"
+      },
+      "operations": {
+        "check": {
+          "title": "Перевірити SSH-логін"
+        },
+        "history": {
+          "title": "Останні команди"
+        },
+        "open": {
+          "title": "Відкрити термінал",
+          "description": "Відкриває справжній термінал на хості, який залишається активним між викликами, для програм, що запитують дані або працюють постійно. Повертає sessionId. Користувач може відкрити ту саму сесію у вкладці, щоб спостерігати або перехопити керування. Для виконання однієї команди простіше використати «Виконати команду»."
+        },
+        "send": {
+          "title": "Ввести текст у термінал",
+          "description": "Вводить текст у сесію, створену через «Відкрити термінал», і повертає вивід хоста після цього. resourceKey — це sessionId.",
+          "text": "Текст",
+          "enter": "Натиснути Enter після введення",
+          "wait": "Чекати виводу (секунди)"
+        },
+        "screen": {
+          "title": "Прочитати вивід терміналу",
+          "description": "Повертає останній вивід сесії, створеної через «Відкрити термінал», як звичайний текст. resourceKey — це sessionId."
+        },
+        "close": {
+          "title": "Закрити термінал",
+          "description": "Закінчує сесію, створену через «Відкрити термінал». resourceKey — це sessionId."
+        },
+        "run": {
+          "title": "Виконати команду",
+          "description": "Виконує оболонкову команду на хості через SSH і повертає її вивід та код виходу. Термінал не використовується, тому програми, що запитують дані, не отримають відповіді.",
+          "command": "Команда",
+          "timeout": "Зупинити після (секунди)"
+        },
+        "login": {
+          "title": "SSH-логін"
+        },
+        "sessions": {
+          "title": "Відкриті термінальні сесії"
+        },
+        "session": {
+          "title": "Термінальні сесії",
+          "state": "Стан",
+          "started": "Початок"
+        }
+      },
+      "card": {
+        "title": "Відкриті термінали",
+        "loading": "Завантаження...",
+        "empty": "Немає відкритих термінальних сесій",
+        "agent": "ШІ",
+        "connected": "Підключено",
+        "detached": "Відключено",
+        "tmux": "tmux {{name}}",
+        "refresh": "Оновити"
+      }
     }
   }
 }

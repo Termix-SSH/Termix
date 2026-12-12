@@ -2156,6 +2156,968 @@
           "title": "Online"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Pridať",
+        "arrowDown": "Šípka dole",
+        "arrowLeft": "Šípka vľavo",
+        "arrowRight": "Šípka vpravo",
+        "arrowUp": "Šípka hore",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Hotovo",
+        "editQuickKeys": "Upraviť rýchle klávesy",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Vložiť",
+        "quickKeyPlaceholder": "napr. sudo ",
+        "quickKeysDesc": "Kliknutím na × odstránite. Podporuje až 8 znakov.",
+        "quickKeysTitle": "Rýchle klávesy",
+        "removeQuickKey": "Odstrániť",
+        "resetDefaults": "Obnoviť predvolené hodnoty",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Pripojte sa k hostiteľom za Cloudflare Tunnel pomocou natívneho WebSocket transportu bez otvárania portu 22 verejnému internetu.",
+        "enableCloudflareTunnel": "Povoliť Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Presmerovať SSH prevádzku cez Cloudflare Zero Trust (WSS) pomocou hlavnej adresy hostiteľa namiesto priamych TCP soketov.",
+        "cloudflareTunnelHostname": "Meno hostiteľa tunela",
+        "cloudflareTunnelHostnameDesc": "Verejná doména presmerovaná na váš SSH pôvodný servis v Cloudflare Tunnel (nechajte prázdne pre použitie hlavnej adresy hostiteľa).",
+        "cloudflareTunnelPort": "Port tunela",
+        "cloudflareTunnelPortDesc": "Port HTTPS/WSS na okraji Cloudflare (predvolená hodnota je 443).",
+        "cloudflareTunnelClientId": "ID klienta Service Token",
+        "cloudflareTunnelClientIdDesc": "Voliteľný hlavička CF-Access-Client-Id. Vyžaduje sa len v prípade, že politika Cloudflare Access Zero Trust vynucuje Service Tokens.",
+        "cloudflareTunnelClientSecret": "Tajný kľúč klienta Service Token",
+        "cloudflareTunnelClientSecretDesc": "Voliteľná hlavička CF-Access-Client-Secret pre autentifikáciu Cloudflare Access.",
+        "clipboardHttpWarning": "Nepodarilo sa prečítať schránku. Niektoré prehliadače obmedzujú prístup k schránke mimo HTTPS – skúste namiesto toho Ctrl+V alebo spustite Termix cez HTTPS.",
+        "connecting": "Pripájanie...",
+        "connectionLost": "Stratené spojenie",
+        "requestAccess": "Požiadať o prístup",
+        "verifyAccess": "Overiť",
+        "recording": "Nahrávanie",
+        "editHost": "Upraviť host",
+        "connectionRejected": "Spojenie bolo serverom zamietnuté. Skontrolujte svoje prihlasovacie údaje a sieťovú konfiguráciu.",
+        "connectionTimeout": "Časový limit spojenia vypršal",
+        "hostKeyRejected": "Overenie SSH kľúča hostiteľa bolo zamietnuté. Spojenie bolo zrušené.",
+        "linkDialogCopy": "Kopírovať",
+        "linkDialogOpen": "Otvoriť",
+        "linkDialogTitle": "Otvoriť odkaz",
+        "maxReconnectAttemptsReached": "Dosiahnutý maximálny počet pokusov o opätovné pripojenie",
+        "noHostSelected": "Nie je vybraný žiadny hostiteľ",
+        "passwordPromptFillTitle": "Vložiť uložené heslo do tohto výzvy?",
+        "suPasswordFillTitle": "Doplniť uložené heslo pre {{user}}?",
+        "reconnect": "Opätovne pripojiť",
+        "reconnected": "Úspešne opätovne pripojené",
+        "reconnecting": "Opätovné pripájanie... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Stratené spojenie, opätovné pripájanie...",
+        "searchCaseSensitive": "Rozlišovať veľkosť písmen",
+        "searchClose": "Zavrieť (Escape)",
+        "searchNext": "Ďalší výskyt (Enter)",
+        "searchNoResults": "Žiadne výsledky",
+        "searchPlaceholder": "Hľadať",
+        "searchPrevious": "Predchádzajúci výskyt (Shift+Enter)",
+        "searchRegex": "Použiť regulárny výraz",
+        "searchResultCount": "{{index}} z {{count}}",
+        "searchWholeWord": "Hľadať celé slovo",
+        "sessionTakenOver": "Táto relácia bola otvorená v inom okne alebo karte.",
+        "tmuxAttached": "Pripojení klienti",
+        "tmuxAttachedCount_one": "{{count}} pripojený",
+        "tmuxAttachedCount_few": "{{count}} pripojené",
+        "tmuxAttachedCount_many": "{{count}} pripojených",
+        "tmuxAttachedCount_other": "{{count}} pripojených",
+        "tmuxCopyHint": "Upravte výber a stlačte Enter na skopírovanie do schránky",
+        "tmuxCreateNew": "Spustiť novú reláciu",
+        "tmuxDetached": "Odpojené od relácie tmux",
+        "tmuxLastActivity": "Posledná aktivita",
+        "tmuxSessionAttached": "Relácia tmux pripojená: {{name}}",
+        "tmuxSessionCreated": "Relácia tmux vytvorená: {{name}}",
+        "tmuxSessionPickerDesc": "Na tomto hostiteľovi boli nájdené existujúce relácie tmux. Vyberte jednu na opätovné pripojenie alebo vytvorte novú reláciu.",
+        "tmuxSessionPickerTitle": "Relácie tmux",
+        "tmuxTimeDays": "pred {{count}} dňami",
+        "tmuxTimeHours": "{{count}} h",
+        "tmuxTimeJustNow": "práve teraz",
+        "tmuxTimeMinutes": "{{count}} min",
+        "tmuxUnavailable": "tmux nie je nainštalovaný na vzdialenom hostiteľovi, prepíname na štandardný shell",
+        "tmuxWindowCount_one": "{{count}} okno",
+        "tmuxWindowCount_few": "{{count}} okná",
+        "tmuxWindowCount_many": "{{count}} okien",
+        "tmuxWindowCount_other": "{{count}} okien",
+        "tmuxWindows": "Okná",
+        "unknownError": "Vyskytla sa neznáma chyba",
+        "websocketAbnormalClose": "Pripojenie bolo neočakávane ukončené. Môže ísť o problém s reverzným proxy serverom alebo konfiguráciou SSL. Skontrolujte protokoly servera.",
+        "websocketError": "Chyba pripojenia WebSocket",
+        "clipboardReadFailed": "Nepodarilo sa čítať zo schránky. Uistite sa, že sú udelené oprávnenia pre schránku.",
+        "clipboardWriteFailed": "Nepodarilo sa skopírovať do schránky. Uistite sa, že stránka je poskytovaná cez HTTPS alebo localhost.",
+        "connected": "Pripojené",
+        "totpCodeLabel": "Overovací kód",
+        "duplicateTab": "Duplikovať kartu",
+        "imageChooseFile": "Vyberte obrázok",
+        "imageUploaded": "Obrázok nahraný: {{path}}",
+        "imageClipboardUnavailable": "Tento prehliadač nedokáže čítať obrázky zo schránky",
+        "imageClipboardEmpty": "V schránke sa nenašiel žiadny obrázok",
+        "fileDropHint": "Presuňte sem súbor na nahranie",
+        "fileDropFolder": "Priečinky nemožno nahrať. Namiesto toho presuňte súbory, ktoré v nich sú.",
+        "fileTooLarge": "{{name}} je väčší ako 50 MB. Väčšie súbory nahrajte pomocou príkazu rz alebo správcu súborov.",
+        "localShell": "Lokálny terminálový shell",
+        "localBackendUnreachable": "Lokálny backend nie je dostupný",
+        "processExited": "Proces sa ukončil ({{code}})",
+        "sharedAuthLoadFailed": "Nepodarilo sa načítať zdieľané SSH prihlásenie",
+        "sessionExpiredLogin": "Vaša Termix relácia sa ukončila. Prihláste sa znova.",
+        "imageUploadFailed": "Nahrávanie obrázku zlyhalo",
+        "imageUploadedNotPasted": "Obrázok bol nahraný, ale terminál nebol otvorený na jeho vloženie: {{path}}",
+        "fileUploaded": "Súbor nahraný: {{path}}",
+        "fileUploadFailed": "Nahrávanie súboru zlyhalo",
+        "fileUploadedNotPasted": "Súbor bol nahraný, ale terminál nebol otvorený na vloženie: {{path}}",
+        "clipboardImageReadFailed": "Nepodarilo sa prečítať schránku",
+        "autocompleteHintComplete": "Tab alebo Enter na dokončenie",
+        "autocompleteHintNavigate": "↑↓ na navigáciu",
+        "autocompleteHintClose": "Esc na zatvorenie",
+        "cloudflareTunnelClientSecretPlaceholder": "Voliteľný tajný kľúč service token",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Nový tajný kľúč service token",
+        "secretSaved": "Uložené",
+        "secretReplace": "Nahradiť",
+        "secretClear": "Vymazať",
+        "secretCancel": "Zrušiť",
+        "hideSecret": "Skryť tajný kľúč",
+        "showSecret": "Zobraziť tajný kľúč",
+        "sessionEndedKeepOpen": "Relácia skončila. Stlačte Enter pre opätovné pripojenie.",
+        "askUsername": {
+          "title": "Prihlásiť sa ako",
+          "description": "{{host}} pri každom pripojení vyžaduje používateľské meno. Zadajte meno, pod ktorým sa chcete prihlásiť.",
+          "connect": "Pripojiť",
+          "cancelled": "Nezadalo sa žiadne používateľské meno"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Odpojiť tmux",
+        "detachTmuxDescription": "Odpojiť sa od relácie tmux",
+        "image": "Obrázok",
+        "label": "Panel nástrojov terminálu",
+        "more": "Viac",
+        "paste": "Vložiť obrázok",
+        "settingsTitle": "Panel nástrojov",
+        "upload": "Nahrať obrázok",
+        "uploadingImage": "Nahrávanie...",
+        "tools": "Nástroje"
+      },
+      "history": {
+        "noTerminalSelected": "Nie je vybraný žiadny terminál",
+        "noTerminalSelectedHint": "Otvorte kartu SSH terminálu na zobrazenie histórie príkazov",
+        "searchPlaceholder": "Hľadať v histórii...",
+        "clearAll": "Vymazať všetko",
+        "noHistoryEntries": "Žiadne záznamy v histórii",
+        "trackingDisabled": "Sledovanie histórie je vypnuté",
+        "trackingDisabledHint": "Zapnite históriu príkazov na karte SSH terminálu tohto hostiteľa.",
+        "commandCount_one": "{{count}} príkaz",
+        "commandCount_few": "{{count}} príkazy",
+        "commandCount_many": "{{count}} príkazov",
+        "commandCount_other": "{{count}} príkazov",
+        "deleteConfirm": "Odstrániť tento príkaz z histórie?",
+        "clearAllConfirm": "Vymazať celú históriu príkazov pre tohoto hostiteľa?",
+        "clearFailed": "Nepodarilo sa vymazať históriu",
+        "deleteFailed": "Nepodarilo sa odstrániť príkaz",
+        "settingsTitle": "Nastavenia histórie"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Panely"
+      },
+      "touchInput": {
+        "enabled": "Povoliť dotykový vstup",
+        "enabledDesc": "Povoliť posúvanie jedným prstom v termináloch",
+        "momentumEnabled": "Povoliť hybnosť",
+        "momentumEnabledDesc": "Pokračovať v posúvaní krátko po potiahnutí",
+        "advanced": "Rozšírené",
+        "resetDefaults": "Obnoviť predvolené hodnoty",
+        "dragThreshold": "Práh potiahnutia",
+        "maxWheelDelta": "Maximálna zmena kolieska",
+        "momentumSampleWindow": "Okno vzorky hybnosti",
+        "releaseGracePeriod": "Obdobie po uvoľnení",
+        "minimumVelocity": "Minimálna rýchlosť",
+        "maximumVelocity": "Maximálna rýchlosť",
+        "maximumDuration": "Maximálna dĺžka trvania",
+        "maximumTravel": "Maximálna vzdialenosť",
+        "decayTime": "Čas útlmu",
+        "pixelsPerTick": "Pixely na tik",
+        "maximumFrameInterval": "Maximálny interval snímok",
+        "maximumTicksPerFrame": "Maximálny počet tikov na snímku"
+      },
+      "imageStorage": {
+        "instanceId": "ID inštancie relácie terminálu",
+        "instanceIdDesc": "ID inštancie jednej z vašich pripojených kariet terminálu, používa sa na testovanie viditeľnosti.",
+        "selectedModeUnavailable": "Nedostupné",
+        "test": "Test",
+        "testing": "Testovanie...",
+        "testFailed": "Nepodarilo sa otestovať úložisko obrázkov",
+        "testConnected": "Relácia terminálu je pripojená.",
+        "testNotConnected": "Žiadna pripojená relácia terminálu s týmto ID inštancie.",
+        "testSelectedMode": "Nahranie by použilo: {{mode}}",
+        "testLocalVisible": "Lokálny adresár je viditeľný z pripojeného hostiteľa.",
+        "testLocalNotVisible": "Lokálny adresár NIE JE viditeľný z pripojeného hostiteľa."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Dotykový vstup",
+            "images": "Úložisko obrázkov",
+            "sessions": "Relácie",
+            "x11": "X11 preposielanie"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Trvanie relácie terminálu",
+            "description": "Ako dlho zostane odpojený terminál aktívny na serveri, kým sa neuzavrie. Min 1, max 1440 minút. Pre relácie, ktoré musia pretrvať dlhšie, povoľte Auto-Tmux na hostiteľovi."
+          },
+          "commandHistoryEnabled": {
+            "label": "História príkazov",
+            "description": "Povoliť zaznamenávanie histórie príkazov. Ak je vypnuté, história sa neukladá bez ohľadu na nastavenia jednotlivých hostiteľov."
+          },
+          "imageStorageMode": {
+            "label": "Režim úložiska",
+            "description": "Kam sa zapisujú vložené a nahrané obrázky z terminálu. Auto vyberá podľa pripojenia, Lokálne a Vzdialené (SFTP) sú fixné.",
+            "auto": "Auto",
+            "local": "Lokálne",
+            "remoteSftp": "Vzdialené (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Lokálny adresár",
+            "description": "Absolútna cesta na Termix backendi, kam sa v lokálnom režime zapisujú obrázky. Po uložení sa nezobrazuje. Ak je prázdne, použije sa TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Cesta na hostiteľovi",
+            "description": "Pohľad na lokálny adresár zo strany hostiteľa, ktorý dostávajú agenti terminálu."
+          },
+          "imageTtlMs": {
+            "label": "TTL (ms)",
+            "description": "Ako dlho sa uchováva nahraný obrázok, v milisekundách. Ak je prázdne, použije sa TERMIX_IMAGE_TTL_MS alebo jedna hodina."
+          },
+          "imageMaxCount": {
+            "label": "Max. počet obrázkov",
+            "description": "Najviac obrázkov uchovaných naraz. Ak je prázdne, použije sa TERMIX_MAX_IMAGE_COUNT alebo 100."
+          },
+          "imageMaxBytes": {
+            "label": "Max. veľkosť úložiska (bajty)",
+            "description": "Najviac bajtov obrázkov uchovaných naraz. Ak je prázdne, použije sa TERMIX_MAX_IMAGE_STORAGE_BYTES alebo 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Udržiavať relácie po odpojení",
+            "description": "Udržiavať odpojený terminál aktívny na serveri po dobu uvedenú vyššie, aby sa po opätovnom otvorení karty pokračovalo tam, kde sa zastavilo."
+          },
+          "x11Display": {
+            "label": "X server pre X11 preposielanie",
+            "description": "Kde sa zobrazia okná z hostiteľov s X11 preposielaním, napríklad localhost:0. Musí byť dostupný z Termix servera, takže sa to týka najmä desktopovej aplikácie s VcXsrv, XQuartz alebo Xwayland na tomto počítači. Ak chcete X11 preposielanie vypnúť, nechajte prázdne.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Zobraziť panel nástrojov",
+            "description": "Pás na okraji terminálu s nástrojmi tohto hostiteľa a živými štatistikami."
+          },
+          "enableTerminalPanels": {
+            "label": "Zobraziť lištu panelov",
+            "description": "Lišta vedľa terminálu, ktorá otvára panely súborov, kontajnerov a metrík."
+          },
+          "terminalPanelSide": {
+            "label": "Strana",
+            "description": "Kde sa panel otvorí ako prvý. Stále ho môžete presunúť z panelu.",
+            "right": "Vpravo",
+            "left": "Vľavo",
+            "bottom": "Dole"
+          },
+          "terminalPanelButtons": {
+            "label": "Panely",
+            "description": "Zapnúť alebo vypnúť panely a zmeniť ich poradie.",
+            "reset": "Obnoviť",
+            "moveUp": "Posunúť hore",
+            "moveDown": "Posunúť dole"
+          },
+          "terminalToolbarPosition": {
+            "label": "Pozícia",
+            "description": "Na ktorom okraji terminálu sa nachádza panel nástrojov.",
+            "bottom": "Dole",
+            "top": "Hore"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Živé štatistiky",
+            "description": "Zobraziť živé štatistiky hostiteľa na pravej strane panela nástrojov."
+          },
+          "enableCommandHistory": {
+            "label": "História príkazov",
+            "description": "Zaznamenávať príkazy spustené v tomto termináli pre históriu a automatické dopĺňanie"
+          },
+          "connectFrom": {
+            "label": "Pripojiť z (mobilná aplikácia)",
+            "description": "Kde mobilná aplikácia otvorí SSH pre tento host: telefón, tento server alebo telefón, ak sa dokáže pripojiť k hostovi.",
+            "auto": "Automaticky",
+            "device": "Telefón",
+            "server": "Tento server"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare Tunnel",
+            "description": "Presmerovať SSH prevádzku cez Cloudflare Zero Trust prostredníctvom WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Meno hostiteľa tunela",
+            "description": "Verejné meno hostiteľa Cloudflare Tunnel"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Port tunela",
+            "description": "Port HTTPS/WSS na okraji Cloudflare"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "ID klienta Service Token Cloudflare Access"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Tajný kľúč klienta Service Token Cloudflare Access"
+          },
+          "enableTerminal": {
+            "label": "Povoliť terminál",
+            "description": "Nabídnúť SSH terminál pre tohoto hostiteľa."
+          },
+          "theme": {
+            "label": "Téma"
+          },
+          "cursorBlink": {
+            "label": "Blikajúci kurzor"
+          },
+          "cursorStyle": {
+            "label": "Štýl kurzora"
+          },
+          "fontSize": {
+            "label": "Veľkosť písma"
+          },
+          "fontFamily": {
+            "label": "Písmo"
+          },
+          "scrollback": {
+            "label": "Posúvanie späť"
+          },
+          "letterSpacing": {
+            "label": "Medzery medzi písmenami"
+          },
+          "padding": {
+            "label": "Odsadenie"
+          },
+          "lineHeight": {
+            "label": "Výška riadku"
+          },
+          "bellStyle": {
+            "label": "Zvonenie"
+          },
+          "minimumContrastRatio": {
+            "label": "Minimálny pomer kontrastu"
+          },
+          "backgroundImage": {
+            "label": "Obrázok na pozadí"
+          },
+          "backgroundImageOpacity": {
+            "label": "Priehľadnosť obrázka na pozadí"
+          },
+          "customThemeColors": {
+            "label": "Vlastné farby témy"
+          },
+          "rightClickSelectsWord": {
+            "label": "Kliknutím pravým tlačidlom sa vyberie slovo"
+          },
+          "wheelZoom": {
+            "label": "Priblíženie pomocou Ctrl alebo Cmd a posúvania"
+          },
+          "macOptionIsMeta": {
+            "label": "Option je Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Kláves pre rýchle posúvanie"
+          },
+          "fastScrollSensitivity": {
+            "label": "Rýchlosť rýchleho posúvania"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Automatické mosh"
+          },
+          "moshCommand": {
+            "label": "Príkaz mosh"
+          },
+          "autoTmux": {
+            "label": "Automatické tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Opýtať sa, keď existuje jedna relácia tmux"
+          },
+          "useSSHTitle": {
+            "label": "Použiť názov z SSH"
+          },
+          "syntaxHighlighting": {
+            "label": "Zvýrazňovanie syntaxe"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Kategorii zvýrazňovania syntaxe"
+          },
+          "linkClickBehavior": {
+            "label": "Kliknutie na odkaz"
+          },
+          "localEcho": {
+            "label": "Lokálny echo"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Nabídnutie vyplnenia výziev na zadanie hesla"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Vyplnenie výziev sudo"
+          },
+          "suPasswordAutoFill": {
+            "label": "Doplňovať výzvy su"
+          },
+          "autoReconnect": {
+            "label": "Automatické opätovné pripojenie"
+          },
+          "terminalToolbarLabels": {
+            "label": "Popisky tlačidiel",
+            "description": "Úzke terminály sa automaticky zmenšia na ikony.",
+            "labeled": "Ikony a popisky",
+            "icons": "Len ikony"
+          },
+          "terminalToolbarButtons": {
+            "label": "Tlačidlá",
+            "description": "Zapínanie a vypínanie tlačidiel a zmena ich poradia.",
+            "reset": "Obnoviť",
+            "moveUp": "Posunúť hore",
+            "moveDown": "Posunúť dole",
+            "tmuxHint": "Zobrazuje sa len pri pripojenom tmux"
+          },
+          "keepOpenOnExit": {
+            "label": "Nezavrieť kartu po ukončení"
+          },
+          "forwardX11": {
+            "label": "X11 preposielanie",
+            "description": "Zobrazovať okná grafických programov, ktoré spustíte v termináli, ako napríklad xclock alebo nástroj nastavení. Vyžaduje nastavený X server v Nastaveniach, SSH Termináli a X11Forwarding yes na hostiteľovi."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Automatické dopĺňanie príkazov",
+            "description": "Stlačte Tab pri písaní názvu príkazu, aby ste si vybrali z príkazov, ktoré ste spustili skôr. Názvy súborov a argumenty sa stále dopĺňajú v shel."
+          },
+          "customThemes": {
+            "label": "Uložené témy"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Vždy zobrazovať tlačidlá makier",
+            "description": "Udržať tlačidlá spustenia a odstránenia pod každou makrou viditeľné. Vypnutím sa zobrazia len pri najetí myšou."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Vždy zobrazovať tlačidlá histórie",
+            "description": "Udržať tlačidlá kopírovania a odstránenia pod každým príkazom viditeľné. Vypnutím sa zobrazia len pri najetí myšou."
+          },
+          "displayTitle": "Zobrazenie",
+          "zmodem": {
+            "label": "Prenos súborov rz a sz",
+            "description": "Nahrávajte a sťahujte súbory pomocou rz a sz (lrzsz) priamo v termináli."
+          },
+          "rightClickAction": {
+            "label": "Kliknutie pravým tlačidlom v termináli",
+            "description": "Podržte Shift pre zobrazenie ponuky terminálu, alebo pre kopírovanie a vkladanie, ak ste si tu vybrali ponuku",
+            "copyPaste": "Kopírovať alebo vložiť",
+            "menu": "Ponuka terminálu",
+            "native": "Ponuka prehliadača"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V vkladá",
+            "description": "Vypnutím sa odošle Ctrl+V do shellu. Ctrl+Shift+V stále vkladá"
+          },
+          "copyOnSelect": {
+            "label": "Automaticky kopírovať vybraný text",
+            "description": "Text sa skopíruje hneď po jeho výbere v termináli"
+          },
+          "gpuRendering": {
+            "label": "GPU vykresľovanie",
+            "description": "Vykresľovať terminál pomocou WebGL, čo zvládne aj náročný výstup. Vypnite, ak sa text zobrazuje nesprávne."
+          },
+          "inlineImages": {
+            "label": "Vložené obrázky",
+            "description": "Zobrazovať obrázky, ktoré programy vytlačia vo formáte sixel alebo iTerm, napríklad náhľady z chafa alebo yazi."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Lokálny terminál"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Používanie živých relácií terminálu",
+          "description": "Umožňuje iným funkciám, ako je zdieľanie relácií a nahrávanie, prístup k vašim živým reláciám terminálu."
+        },
+        "history": {
+          "title": "Čítanie histórie príkazov",
+          "description": "Umožňuje iným funkciám, ako je AI asistent, čítať vašu históriu príkazov."
+        },
+        "monitor": {
+          "title": "Sledovať relácie všetkých používateľov",
+          "description": "Umožňuje iným funkciám, ako je nahrávanie relácií, zoznamovať, sledovať a ukončovať živé relácie terminálu všetkých používateľov."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminál",
+        "addHost": "Pridať hostiteľa",
+        "applyGlobalThemeTooltip": "Použiť túto tému",
+        "backgroundImageDesc": "Voliteľná URL adresa pre pozadie terminálu",
+        "backgroundImageLabel": "URL adresa pozadia",
+        "backgroundImageOpacityLabel": "Priehľadnosť pozadia",
+        "backspaceMode": "Režim Backspace",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Režim Backspace",
+        "backspaceModeNormal": "Normálny (DEL)",
+        "behaviorAndAdvanced": "Správanie a pokročilé",
+        "bellStyle": "Štýl zvonenia",
+        "bellStyleBoth": "Obe",
+        "bellStyleLabel": "Štýl zvonenia",
+        "bellStyleNone": "Žiadny",
+        "bellStyleSound": "Zvuk",
+        "bellStyleVisual": "Vizuálny",
+        "colorTheme": "Farebná téma",
+        "cursorBlink": "Blikanie kurzora",
+        "cursorBlinking": "Blikanie kurzora",
+        "cursorBlinkingDesc": "Povoliť animáciu blikania kurzora terminálu",
+        "cursorStyle": "Štýl kurzora",
+        "cursorStyleBar": "Čiara",
+        "cursorStyleBlock": "Blok",
+        "cursorStyleLabel": "Štýl kurzora",
+        "cursorStyleUnderline": "Podčiarknutie",
+        "customThemeAnsiColors": "ANSI farby",
+        "customThemeBackground": "Pozadie",
+        "customThemeBlack": "Čierna",
+        "customThemeBlue": "Modrá",
+        "customThemeBrightBlack": "Svetlá čierna",
+        "customThemeBrightBlue": "Svetlá modrá",
+        "customThemeBrightCyan": "Svetlá azúrová",
+        "customThemeBrightGreen": "Svetlá zelená",
+        "customThemeBrightMagenta": "Svetlá purpurová",
+        "customThemeBrightRed": "Svetlá červená",
+        "customThemeBrightWhite": "Svetlá biela",
+        "customThemeBrightYellow": "Svetlá žltá",
+        "customThemeColors": "Vlastné farby",
+        "customThemeCursor": "Kurzor",
+        "customThemeCursorAccent": "Akcent kurzora",
+        "customThemeCyan": "Azúrová",
+        "customThemeForeground": "Popredie",
+        "customThemeGreen": "Zelená",
+        "customThemeMagenta": "Purpurová",
+        "customThemeRed": "Červená",
+        "customThemeResetTooltip": "Obnoviť predvolené hodnoty",
+        "customThemeSelection": "Výber",
+        "customThemeWhite": "Biela",
+        "customThemeYellow": "Žltá",
+        "deleteGlobalThemeTooltip": "Odstrániť tento motív",
+        "docsLink": "Zobraziť dokumentáciu",
+        "enableAutoMosh": "Povoliť Auto-Mosh",
+        "enableAutoMoshDesc": "Ak je dostupný, uprednostniť Mosh pred SSH",
+        "enableAutoTmux": "Povoliť Auto-Tmux",
+        "autoTmuxAskWhenOne": "Opýtať sa, keď existuje jedna relácia",
+        "autoTmuxAskWhenOneDesc": "Zobraziť výber relácie aj pri jednej relácii tmux, aby nová karta mohla začať vlastnú reláciu namiesto pripojenia k nej",
+        "enableAutoTmuxDesc": "Udržujte svoj shell a všetko, čo v ňom beží, nažive aj pri odpojení alebo reštarte prehliadača spustením vo vnútri tmux (tmux musí byť nainštalovaný na hostiteľovi)",
+        "fastScrollModifier": "Modifikátor rýchleho posúvania",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Modifikátor rýchleho posúvania",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Citlivosť rýchleho posúvania",
+        "fastScrollSensitivityLabel": "Citlivosť rýchleho posúvania",
+        "fontFamily": "Rodina písiem",
+        "fontFamilyCustomHint": "Vyberte zabudované písmo alebo zvolte Vlastné a zadajte presný názov písma, ktoré je už nainštalované vo vašom systéme (napr. MesloLGS NF, Noto Sans Mono). Termix vám nemôže písmo nainštalovať, najprv ho nainštalujte vo svojom operačnom systéme.",
+        "fontFamilyCustomOption": "Vlastné...",
+        "fontFamilyCustomPlaceholder": "Presný názov písma, napr. MesloLGS NF",
+        "fontFamilyLabel": "Rodina písiem",
+        "fontSize": "Veľkosť písma",
+        "fontSizeLabel": "Veľkosť písma",
+        "hostNotFound": "Hostiteľ sa nenašiel",
+        "letterSpacing": "Medzery medzi znakmi",
+        "letterSpacingPx": "Medzery medzi znakmi (px)",
+        "paddingPx": "Odsadenie (px)",
+        "lineHeight": "Výška riadku",
+        "lineHeightLabel": "Výška riadku",
+        "linkClickBehaviorConfirm": "Zobraziť výzvu na otvorenie alebo kopírovanie",
+        "linkClickBehaviorDesc": "Ovláda, čo sa stane po kliknutí na odkaz v termináli. Ctrl+klik (Cmd+klik na Mac) ho vždy otvorí okamžite. Použite 'Predvolené' na dodržanie nastavenia na úrovni aplikácie.",
+        "linkClickBehaviorDirect": "Otvoriť priamo",
+        "linkClickBehaviorModifier": "Otvoriť pomocou Ctrl+klik (Cmd+klik na Mac)",
+        "linkClickBehaviorLabel": "Správanie pri kliknutí na odkaz",
+        "loadingHost": "Načítava sa hostiteľ...",
+        "localEchoAuto": "Automaticky",
+        "localEchoDesc": "Predikuje bezpečné tlačitelné znaky lokálne pri pomalých pripojeniach. Žiaduce heslá a ovládacie vstupy sa nikdy nezobrazujú.",
+        "localEchoLabel": "Lokálny echo",
+        "localEchoOff": "Vypnuté",
+        "localEchoOn": "Vždy zapnuté",
+        "macOptionIsMetaLabel": "Kláves Option posiela Meta",
+        "macOptionIsMetaShortDesc": "Vypnutím umožníte písanie špeciálnych znakov (ako @ alebo |) pomocou klávesu Option/Alt na macOS namiesto odosielania Meta",
+        "moshCommand": "Príkaz MOSH",
+        "moshCommandLabel": "Príkaz MOSH",
+        "noSavedThemes": "Zatiaľ nie sú uložené žiadne témy",
+        "none": "Žiadne",
+        "passwordPromptAutoFillDesc": "Nabídnite vyplnenie uloženého hesla, keď terminál požiada o zadanie. Vypnutím zakážete automatické vyplňovanie akéhokoľvek hesla pre tento host.",
+        "passwordPromptAutoFillLabel": "Nabídnutie automatického vyplnenia hesla",
+        "autoReconnectLabel": "Automatické opätovné pripojenie",
+        "autoReconnectDesc": "Automaticky sa opätovne pripojí, keď sa SSH pripojenie preruší, napríklad po výpadku siete alebo uspánia. Zachováva históriu posúvania.",
+        "rightClickSelectsWord": "Kliknutím pravým tlačidlom sa vyberie slovo",
+        "rightClickSelectsWordLabel": "Kliknutie pravým tlačidlom vyberie slovo",
+        "rightClickSelectsWordShortDesc": "Vyberte slovo pod kurzorom kliknutím pravým tlačidlom",
+        "wheelZoomLabel": "Priblíženie pomocou Ctrl/Cmd + posúvanie",
+        "wheelZoomShortDesc": "Zmeňte veľkosť píska posúvaním pri podržaní Ctrl alebo Cmd",
+        "saveAsGlobalTheme": "Uložiť ako globálnu tému",
+        "saveGlobalThemeError": "Nepodarilo sa uložiť tému",
+        "saveGlobalThemeNamePrompt": "Zadajte názov pre túto tému",
+        "saveGlobalThemeSuccess": "Téma bola uložená",
+        "savedThemesLabel": "Uložené témy",
+        "scrollbackBufferLabel": "Bufor posúvania",
+        "scrollbackMaxLines": "Maximálny počet riadkov uchovávaných v histórii",
+        "sudoPasswordAutoFill": "Automatické vyplnenie sudo hesla",
+        "sudoPasswordAutoFillDesc": "Uložte sudo heslo, aby mohli metriky hosta, výzvy v termináli a iné spúšťať privilégiované príkazy automaticky.",
+        "sudoPasswordAutoFillLabel": "Automatické vyplnenie sudo hesla",
+        "suPasswordAutoFillLabel": "Automatické dopĺňanie hesla su",
+        "suPasswordAutoFillDesc": "Pri výzve su ponúknuť heslo uložené na inom hostovi s rovnakou adresou a používateľom, na ktorého sa su prepína",
+        "syntaxCategoryIpAddresses": "IP adresy",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Úrovne logovania",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Označené čísla",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Cesty k súborom",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Časové značky",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL adresy",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Zafarbenie výstupu terminálu (chyby, cesty, IP adresy, časové značky)",
+        "syntaxHighlightingLabel": "Zvýrazňovanie syntaxe",
+        "terminalAppearance": "Vzhľad terminálu",
+        "theme": "Téma",
+        "themePreview": "Náhľad témy",
+        "useSSHTitleDesc": "Aktualizujte názov karty z názvu okna shellu namiesto názvu hosta",
+        "useSSHTitleLabel": "Použiť názov okna SSH",
+        "proxmoxLastSyncStatus": {
+          "success": "Úspech"
+        },
+        "guac": {
+          "permissionLevel": "Úroveň oprávnení"
+        },
+        "deleteGlobalThemeConfirm": "Odstrániť tému {{name}}?",
+        "keepOpenOnExitLabel": "Nezavrieť kartu po ukončení",
+        "keepOpenOnExitDesc": "Keď sa shell ukončí alebo sa pripojenie preruší, ponechajte kartu a jej výstup. Stlačte Enter pre opätovné pripojenie."
+      },
+      "nav": {
+        "history": "História",
+        "localTerminal": "Lokálny terminál",
+        "terminal": "Terminál",
+        "macros": "Makrá"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Otvoriť nový lokálny terminál",
+        "copy": "Kopírovať výber",
+        "paste": "Vložiť",
+        "clearConsole": "Vymazať konzolu",
+        "sendControlCode": "Poslať signál Ctrl+písmeno",
+        "sendText": "Poslať text",
+        "controlCodeLabel": "Písmeno",
+        "textLabel": "Text na odoslanie",
+        "appendEnterLabel": "Stlačiť Enter po odoslaní",
+        "clipboardPermissionNote": "Pri prvom použití v niektorých prehliadačoch sa môže vyžiadať povolenie pre schránku.",
+        "textRequired": "Zadajte text na odoslanie",
+        "controlCodeRequired": "Zadajte jedno písmeno pre kontrolný kód",
+        "builtIn": {
+          "copyCtrlC": "Kopírovať výber (Ctrl+C, iba keď je vybraný text)",
+          "copyCtrlShiftC": "Kopírovať výber (Ctrl+Shift+C)",
+          "copyCmdC": "Kopírovať výber (Cmd+C)",
+          "pasteCtrlShiftV": "Vložiť zo schránky (Ctrl+Shift+V)",
+          "ctrlW": "Poslať Ctrl+W do shellu (zablokované, aby sa nezatvorila karta prehliadača)",
+          "ctrlT": "Poslať Ctrl+T do shellu (zablokované, aby sa neotvorila karta prehliadača)",
+          "ctrlN": "Poslať Ctrl+N do shellu (zablokované, aby sa neotvorilo okno prehliadača)",
+          "ctrlQ": "Poslať Ctrl+Q do shellu (zablokované, aby sa neukončil prehliadač)"
+        },
+        "toggleBroadcast": "Zapnúť alebo vypnúť vysielanie"
+      },
+      "macros": {
+        "title": "Makrá",
+        "description": "Spustiť uloženú sériu príkazov v termináli a reagovať na odpoveď servera.",
+        "target": "Cieľ",
+        "noTerminal": "Žiadny otvorený terminál",
+        "empty": "Zatiaľ žiadne makrá",
+        "emptyHint": "Vytvorte makro na automatizáciu toku v termináli, napríklad prihlásenie, reštart služby alebo odpovedanie na výzvy.",
+        "create": "Nové makro",
+        "noMatches": "Žiadne makrá nevyhovujú.",
+        "stepCount_one": "{{count}} krok",
+        "stepCount_few": "{{count}} kroky",
+        "stepCount_many": "{{count}} krokov",
+        "stepCount_other": "{{count}} krokov",
+        "back": "Späť na makrá",
+        "name": "Názov",
+        "namePlaceholder": "Reštartovať webový server",
+        "nameRequired": "Pred uložením zadajte makru názov",
+        "descriptionLabel": "Popis",
+        "descriptionPlaceholder": "Čo toto makro robí (voliteľné)",
+        "save": "Uložiť",
+        "saved": "Makro uložené",
+        "saveFailed": "Nepodarilo sa uložiť makro",
+        "delete": "Odstrániť",
+        "deleteTitle": "Odstrániť toto makro?",
+        "deleteBody": "\"{{name}}\" bude trvalo odstránené. Tuto akciu nie je možné vrátiť späť.",
+        "deleted": "Makro odstránené",
+        "cancel": "Zrušiť",
+        "run": "Spustiť",
+        "stop": "Zastaviť",
+        "running": "Prebieha...",
+        "completed": "Makro dokončené",
+        "failed": "Makro zlyhalo",
+        "timedOut": "Časový limit pri čakání na {{pattern}}",
+        "needTerminal": "Najprv otvorte a pripojte terminál",
+        "noSteps": "Toto makro zatiaľ nemá žiadne kroky. Pridajte jeden nižšie.",
+        "addStep": "Pridať krok",
+        "removeStep": "Odstrániť krok",
+        "confirmRunTitle": "Spustiť túto makro?",
+        "confirmRunBody": "„{{name}}“ pošle príkazy na {{host}}.",
+        "confirmRunAction": "Spustiť makro",
+        "stepTypes": {
+          "send": {
+            "label": "Poslať príkaz",
+            "help": "Zadáva text do terminálu, rovnako ako keby ste ho napísali sami."
+          },
+          "wait": {
+            "label": "Čakať na výstup",
+            "help": "Pozastaví sa, kým server nevytlačí text, ktorý zadáte, napríklad výzvu na zadanie hesla."
+          },
+          "delay": {
+            "label": "Pozastaviť",
+            "help": "Počká pevnú dobu pred ďalším krokom."
+          },
+          "if": {
+            "label": "Ak výstup obsahuje",
+            "help": "Skontroluje všetko, čo server zatiaľ vytlačil, a potom spustí jednu z dvoch vetiev."
+          },
+          "repeat": {
+            "label": "Opakovať",
+            "help": "Spustí kroky vo vnútri zadaný počet krát."
+          }
+        },
+        "send": {
+          "text": "Príkaz alebo text",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Po odoslaní stlačiť Enter"
+        },
+        "wait": {
+          "pattern": "Čakať, kým výstup neobsahuje",
+          "patternPlaceholder": "heslo:",
+          "timeout": "Vzdať sa po",
+          "onTimeout": "Ak sa nikdy neobjaví",
+          "stop": "Zastaviť makro",
+          "continue": "Pokračovať aj tak"
+        },
+        "delay": {
+          "duration": "Čakať na"
+        },
+        "ifStep": {
+          "pattern": "Ak výstup obsahuje",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Potom urobiť toto",
+          "else": "Inak urobiť toto"
+        },
+        "repeat": {
+          "count": "Počet opakovaní",
+          "times": "krát"
+        },
+        "match": {
+          "useRegex": "Porovnať pomocou regulárneho výrazu",
+          "invalidRegex": "Nie je platný regulárny výraz, bude porovnaný ako obyčajný text"
+        },
+        "seconds": "sekúnd",
+        "search": "Hľadať makrá",
+        "settingsTitle": "Nastavenia makier"
+      },
+      "errors": {
+        "remoteServerRequired": "Vyžaduje sa vzdialený server. Pripojte vzdialený server v Nastaveniach, aby ste mohli použiť tento typ pripojenia."
+      },
+      "plugin": {
+        "name": "SSH terminál",
+        "description": "SSH terminálové relácie s kartami, rozdelenou obrazovkou, históriou, makrami a lokálnym terminálom v desktopovej aplikácii."
+      },
+      "zmodem": {
+        "waiting": "Host čaká na súbory (rz).",
+        "choose": "Vybrať súbory",
+        "sending": "Nahrávanie {{name}}",
+        "receiving": "Sťahovanie {{name}}",
+        "cancel": "Zrušiť prenos"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Vysielať vstup",
+          "stop": "Zastaviť vysielanie",
+          "stopShort": "Zastaviť",
+          "on": "Vysielanie zapnuté",
+          "paused": "Vysielanie pozastavené",
+          "pausedForPassword": "Pozastavené pri výzve na zadanie hesla",
+          "pause": "Pozastaviť",
+          "resume": "Pokračovať",
+          "members_one": "{{count}} terminál",
+          "members_few": "{{count}} terminály",
+          "members_many": "{{count}} terminálov",
+          "members_other": "{{count}} terminálov",
+          "allOpen": "Všetky otvorené",
+          "thisSplit": "Toto rozdelenie",
+          "sameFolder": "Rovnaký priečinok",
+          "offline": "Offline",
+          "offlineCount_one": "{{count}} offline",
+          "offlineCount_few": "{{count}} offline",
+          "offlineCount_many": "{{count}} offline",
+          "offlineCount_other": "{{count}} offline",
+          "openMore": "Otvorte ďalší terminál pre vysielanie do neho",
+          "compose": "Skladať",
+          "composeHint": "Napíšte príkaz. Ctrl+Enter ho odošle do skupiny",
+          "send": "Odoslať",
+          "pressEnter": "Stlačte Enter",
+          "skipped_one": "Preskočený {{count}} terminál, ktorý je offline alebo sa pýta na heslo",
+          "skipped_few": "Preskočené {{count}} terminály, ktoré sú offline alebo sa pýtajú na heslo",
+          "skipped_many": "Preskočených {{count}} terminálov, ktoré sú offline alebo sa pýtajú na heslo",
+          "skipped_other": "Preskočených {{count}} terminálov, ktoré sú offline alebo sa pýtajú na heslo"
+        },
+        "fill": {
+          "label": "Doplň heslo",
+          "done_one": "Heslo bolo doplnené v {{count}} termináli",
+          "done_few": "Heslo bolo doplnené v {{count}} termináloch",
+          "done_many": "Heslo bolo doplnené v {{count}} termináloch",
+          "done_other": "Heslo bolo doplnené v {{count}} termináloch",
+          "noPassword_one": "Žiadne uložené heslo pre {{count}} terminál",
+          "noPassword_few": "Žiadne uložené heslo pre {{count}} terminály",
+          "noPassword_many": "Žiadne uložené heslo pre {{count}} terminálov",
+          "noPassword_other": "Žiadne uložené heslo pre {{count}} terminálov",
+          "notAsking_one": "{{count}} terminál sa nepýta na heslo",
+          "notAsking_few": "{{count}} terminály sa nepýtajú na heslo",
+          "notAsking_many": "{{count}} terminálov sa nepýta na heslo",
+          "notAsking_other": "{{count}} terminálov sa nepýta na heslo"
+        },
+        "find": {
+          "all": "Hľadať vo všetkých termináloch",
+          "badRegex": "Tento regulárny výraz nie je platný",
+          "capped": "Zobrazujú sa prvé {{count}} výsledky"
+        },
+        "watch": {
+          "title": "Sledovať výstup",
+          "note": "Pravidlá bežia, kým je Termix otvorený. Upozornenia uvádzajú názov pravidla a hostiteľa, nikdy nie výstup.",
+          "name": "Názov pravidla",
+          "when": "Upozorniť, keď",
+          "kindMatch": "Výstup zodpovedá",
+          "kindQuiet": "Výstup sa zastaví",
+          "kindActivity": "Nový výstup na pozadí",
+          "pattern": "Text na vyhľadávanie",
+          "seconds": "Sekundy ticha",
+          "add": "Pridať pravidlo",
+          "delete": "Odstrániť pravidlo",
+          "describeMatch": "Zodpovedá {{pattern}}",
+          "describeQuiet_one": "Ticho po dobu {{count}} sekundy",
+          "describeQuiet_few": "Ticho po dobu {{count}} sekúnd",
+          "describeQuiet_many": "Ticho po dobu {{count}} sekúnd",
+          "describeQuiet_other": "Ticho po dobu {{count}} sekúnd",
+          "describeActivity": "Nový výstup na pozadí",
+          "nameRequired": "Pravidlu zadajte názov",
+          "patternRequired": "Zadajte text na vyhľadávanie",
+          "badRegex": "Tento regulárny výraz nie je platný",
+          "secondsRequired": "Zadajte 1 sekundu alebo viac",
+          "fired": "{{rule}} na {{host}}",
+          "saveFailed": "Nepodarilo sa uložiť pravidlá sledovania",
+          "active_one": "{{count}} pravidlo sledovania zapnuté",
+          "active_few": "{{count}} pravidlá sledovania zapnuté",
+          "active_many": "{{count}} pravidiel sledovania zapnutých",
+          "active_other": "{{count}} pravidiel sledovania zapnutých"
+        },
+        "output": {
+          "save": "Uložiť výstup",
+          "copy": "Kopírovať výstup",
+          "saveSelection": "Uložiť výber",
+          "empty": "Nie je nič na uloženie",
+          "copied": "Výstup skopírovaný",
+          "copyFailed": "Výstup sa nepodarilo skopírovať"
+        },
+        "fix": {
+          "resetDisplay": "Obnoviť zobrazenie",
+          "clearScrollback": "Vymazať históriu posúvania",
+          "resetShell": "Obnoviť shell",
+          "resetShellTitle": "Obnoviť shell?",
+          "resetShellDescription": "Toto zadá príkazy stty sane a reset na riadku príkazov. Akýkoľvek text na riadku sa spustí spolu s nimi."
+        },
+        "keys": {
+          "title": "Poslať kláves",
+          "custom": "Ctrl + písmeno",
+          "customTitle": "Poslať Ctrl + písmeno",
+          "customDescription": "Zadajte písmeno, ktoré chcete poslať s Ctrl"
+        },
+        "menu": {
+          "copy": "Kopírovať",
+          "paste": "Vložiť",
+          "selectAll": "Označiť všetko",
+          "find": "Hľadať",
+          "clear": "Vymazať"
+        },
+        "openTerminalFirst": "Otvorte SSH terminál na použitie jeho nástrojov"
+      },
+      "operations": {
+        "check": {
+          "title": "Skontrolovať SSH prihlásenie"
+        },
+        "history": {
+          "title": "Nedávne príkazy"
+        },
+        "open": {
+          "title": "Otvoriť reláciu terminálu",
+          "description": "Otvorí skutočný terminál na hostiteľovi, ktorý zostáva otvorený medzi jednotlivými volaniami, pre programy, ktoré kladú otázky alebo bežia neustále. Vrátí sessionId. Používateľ môže otvoriť tú istú reláciu v karte na sledovanie alebo prevzatie ovládania. Pre jeden príkaz je Spustiť príkaz jednoduchšie."
+        },
+        "send": {
+          "title": "Napísať do relácie terminálu",
+          "description": "Napíše text do relácie z Otvoriť reláciu terminálu a vráti, čo hostiteľ po ňom vytlačil. resourceKey je sessionId.",
+          "text": "Text",
+          "enter": "Stlačiť Enter za ním",
+          "wait": "Čakať na výstup (sekundy)"
+        },
+        "screen": {
+          "title": "Prečítať reláciu terminálu",
+          "description": "Vráti najnovší výstup relácie z Otvoriť reláciu terminálu ako obyčajný text. resourceKey je sessionId."
+        },
+        "close": {
+          "title": "Zavrieť reláciu terminálu",
+          "description": "Ukončí reláciu z Otvoriť reláciu terminálu. resourceKey je sessionId."
+        },
+        "run": {
+          "title": "Spustiť príkaz",
+          "description": "Spustí shell príkaz na hostiteľovi cez SSH a vráti jeho výstup a ukončovací kód. Žiadny terminál, takže programy, ktoré kladú otázky, nedostanú odpoveď.",
+          "command": "Príkaz",
+          "timeout": "Zastaviť po (sekundy)"
+        },
+        "login": {
+          "title": "SSH prihlásenie"
+        },
+        "sessions": {
+          "title": "Otvorené relácie terminálu"
+        },
+        "session": {
+          "title": "Relácie terminálu",
+          "state": "Stav",
+          "started": "Spustené"
+        }
+      },
+      "card": {
+        "title": "Otvorené terminály",
+        "loading": "Načítava sa...",
+        "empty": "Žiadne otvorené relácie terminálu",
+        "agent": "AI",
+        "connected": "Pripojené",
+        "detached": "Odpojené",
+        "tmux": "tmux {{name}}",
+        "refresh": "Obnoviť"
+      }
     }
   }
 }

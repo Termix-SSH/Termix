@@ -1,0 +1,1202 @@
+import type { PluginManifest } from "../../plugins/manifest.js";
+
+/** Same id, version and contributions the SSH Terminal plugin had. */
+export const manifest: PluginManifest = {
+  id: "ssh-terminal",
+  name: "SSH Terminal",
+  version: "1.6.1",
+  description:
+    "SSH terminal sessions with tabs, split screen, history, macros and a local terminal in the desktop app.",
+  author: {
+    name: "Termix",
+  },
+  license: "Apache-2.0",
+  docs: "https://docs.termix.site/plugins/ssh-terminal",
+  video: "https://www.youtube.com/watch?v=A8mSVayxS7o",
+  category: "Terminal",
+  icon: "SquareTerminal",
+  features: [
+    "Tabs and split screen",
+    "Jump hosts and host key verification",
+    "Cloudflare Tunnel (Zero Trust) support",
+    "Sessions stay alive after a disconnect and reconnect on their own",
+    "Tmux and Mosh support",
+    "Themes, fonts and syntax highlighting",
+    "A toolbar with live stats and quick links to the host's other tools",
+    "Command history with autocomplete",
+    "Macros that automate logins and prompts",
+    "Broadcast typing and commands to several terminals at once",
+    "Alerts when output matches, a job goes quiet or a background tab has news",
+    "Search all open terminals, and save or copy their output",
+    "Fix a garbled terminal and send keys that are hard to type",
+    "A local terminal in the desktop app",
+  ],
+  env: [
+    {
+      name: "TERMIX_IMAGE_STORAGE_MODE",
+      description:
+        "Where pasted terminal images go: auto, local or remote. Only used until an admin saves the setting.",
+    },
+    {
+      name: "TERMIX_IMAGE_DIR",
+      description: "Folder on the Termix server for local image storage.",
+      default: "DATA_DIR/termix-image-v0",
+    },
+    {
+      name: "TERMIX_IMAGE_HOST_PATH",
+      description:
+        "The same folder as the host sees it, for agents that read images.",
+      default: "/tmp/termix-image-v0",
+    },
+    {
+      name: "TERMIX_IMAGE_TTL_MS",
+      description: "How long an image is kept, in milliseconds.",
+      default: "3600000",
+    },
+    {
+      name: "TERMIX_MAX_IMAGE_COUNT",
+      description: "Most images kept at once.",
+      default: "100",
+    },
+    {
+      name: "TERMIX_MAX_IMAGE_STORAGE_BYTES",
+      description: "Most bytes of images kept at once.",
+      default: "5368709120",
+    },
+  ],
+  engine: {
+    termix: ">=26.11.2-0",
+    api: "^2.7.0",
+  },
+  capabilities: [
+    "hosts:read",
+    "credentials:use",
+    "credentials:read",
+    "ssh:connect",
+    "ssh:transport",
+    "network:serve",
+    "db:own",
+    "events:core",
+    "ui:surface",
+    "desktop:local",
+    "notify:send",
+    "operations:provide",
+    "network:sockets",
+    "files:own",
+  ],
+  sandbox: {
+    schedules: [
+      {
+        id: "cloudflare-refresh",
+        every: 60000,
+      },
+    ],
+    registry: [
+      "ssh-terminal.hostImportNormalizer",
+      "ssh-terminal.hostPayloadLegacy",
+    ],
+  },
+  provides: [
+    {
+      service: "sessions.live",
+      version: "1.1.0",
+      permission: "ssh-terminal.sessions",
+      names: ["ssh"],
+    },
+    {
+      service: "terminal.history",
+      version: "1.0.0",
+      permission: "ssh-terminal.history",
+    },
+  ],
+  requires: [
+    {
+      service: "tmux.sessions",
+      versionRange: "^2.0.0",
+      optional: true,
+    },
+    {
+      service: "sessions.sharing",
+      versionRange: "^1.0.0",
+      optional: true,
+    },
+    {
+      service: "recordings.writer",
+      versionRange: "^1.0.0",
+      optional: true,
+    },
+  ],
+  contributes: {
+    guest: true,
+    tabs: [
+      {
+        id: "terminal",
+        titleKey: "nav.terminal",
+        icon: "SquareTerminal",
+        openFrom: ["host-context-menu", "palette"],
+      },
+      {
+        id: "local-terminal",
+        titleKey: "nav.localTerminal",
+        icon: "Laptop",
+        openFrom: ["rail", "palette"],
+      },
+    ],
+    panels: [
+      {
+        id: "history",
+        titleKey: "nav.history",
+        icon: "History",
+      },
+      {
+        id: "macros",
+        titleKey: "nav.macros",
+        icon: "Braces",
+      },
+    ],
+    actionSlots: [
+      {
+        id: "terminal.toolbar",
+        accepts: ["button"],
+      },
+      {
+        id: "terminal.toolbarStatus",
+        accepts: ["component"],
+      },
+      {
+        id: "terminal.sidePanel",
+        accepts: ["component"],
+      },
+      {
+        id: "terminal.overlay",
+        accepts: ["component"],
+      },
+    ],
+    permissions: [
+      {
+        name: "sessions",
+        titleKey: "permissions.sessions.title",
+        descriptionKey: "permissions.sessions.description",
+        defaultRoles: ["admin", "user"],
+      },
+      {
+        name: "history",
+        titleKey: "permissions.history.title",
+        descriptionKey: "permissions.history.description",
+        defaultRoles: ["admin", "user"],
+      },
+      {
+        name: "monitor",
+        titleKey: "permissions.monitor.title",
+        descriptionKey: "permissions.monitor.description",
+        defaultRoles: ["admin"],
+      },
+    ],
+    settings: {
+      admin: [
+        {
+          key: "sessionTimeoutMinutes",
+          type: "number",
+          labelKey: "settings.admin.sessionTimeoutMinutes.label",
+          descriptionKey: "settings.admin.sessionTimeoutMinutes.description",
+          group: "settings.admin.group.sessions",
+          min: 1,
+          max: 1440,
+          default: 30,
+        },
+        {
+          key: "sessionPersistence",
+          type: "boolean",
+          labelKey: "settings.admin.sessionPersistence.label",
+          descriptionKey: "settings.admin.sessionPersistence.description",
+          group: "settings.admin.group.sessions",
+          default: true,
+        },
+        {
+          key: "commandHistoryEnabled",
+          type: "boolean",
+          labelKey: "settings.admin.commandHistoryEnabled.label",
+          descriptionKey: "settings.admin.commandHistoryEnabled.description",
+          group: "settings.admin.group.sessions",
+          default: true,
+        },
+        {
+          key: "touchInput",
+          type: "custom",
+          component: "touchInput",
+          group: "settings.admin.group.touch",
+        },
+        {
+          key: "imageStorageMode",
+          type: "select",
+          labelKey: "settings.admin.imageStorageMode.label",
+          descriptionKey: "settings.admin.imageStorageMode.description",
+          group: "settings.admin.group.images",
+          options: [
+            {
+              value: "auto",
+              labelKey: "settings.admin.imageStorageMode.auto",
+            },
+            {
+              value: "local",
+              labelKey: "settings.admin.imageStorageMode.local",
+            },
+            {
+              value: "remote-sftp",
+              labelKey: "settings.admin.imageStorageMode.remoteSftp",
+            },
+          ],
+        },
+        {
+          key: "imageLocalDir",
+          type: "secret",
+          labelKey: "settings.admin.imageLocalDir.label",
+          descriptionKey: "settings.admin.imageLocalDir.description",
+          group: "settings.admin.group.images",
+        },
+        {
+          key: "imageHostPath",
+          type: "string",
+          labelKey: "settings.admin.imageHostPath.label",
+          descriptionKey: "settings.admin.imageHostPath.description",
+          group: "settings.admin.group.images",
+        },
+        {
+          key: "imageTtlMs",
+          type: "number",
+          labelKey: "settings.admin.imageTtlMs.label",
+          descriptionKey: "settings.admin.imageTtlMs.description",
+          group: "settings.admin.group.images",
+          min: 0,
+        },
+        {
+          key: "imageMaxCount",
+          type: "number",
+          labelKey: "settings.admin.imageMaxCount.label",
+          descriptionKey: "settings.admin.imageMaxCount.description",
+          group: "settings.admin.group.images",
+          min: 1,
+        },
+        {
+          key: "imageMaxBytes",
+          type: "number",
+          labelKey: "settings.admin.imageMaxBytes.label",
+          descriptionKey: "settings.admin.imageMaxBytes.description",
+          group: "settings.admin.group.images",
+          min: 1048576,
+        },
+        {
+          key: "imageStorageTest",
+          type: "custom",
+          component: "imageStorageTest",
+          group: "settings.admin.group.images",
+        },
+        {
+          key: "x11Display",
+          type: "string",
+          labelKey: "settings.admin.x11Display.label",
+          descriptionKey: "settings.admin.x11Display.description",
+          placeholderKey: "settings.admin.x11Display.placeholder",
+          group: "settings.admin.group.x11",
+        },
+      ],
+      host: {
+        editorGroup: "ssh",
+        editorOrder: 12,
+        enableKey: "enableTerminal",
+        enableLabelKey: "settings.host.enableTerminal.label",
+        enableDescriptionKey: "settings.host.enableTerminal.description",
+        enableDefault: true,
+        fields: [
+          {
+            key: "enableTerminalToolbar",
+            type: "boolean",
+            labelKey: "settings.host.enableTerminalToolbar.label",
+            hidden: true,
+            default: true,
+          },
+          {
+            key: "terminalToolbarPosition",
+            type: "select",
+            labelKey: "settings.host.terminalToolbarPosition.label",
+            hidden: true,
+            default: "bottom",
+            options: [
+              {
+                value: "bottom",
+                labelKey: "settings.host.terminalToolbarPosition.bottom",
+              },
+              {
+                value: "top",
+                labelKey: "settings.host.terminalToolbarPosition.top",
+              },
+            ],
+          },
+          {
+            key: "terminalToolbarLabels",
+            type: "select",
+            labelKey: "settings.host.terminalToolbarLabels.label",
+            hidden: true,
+            default: "labeled",
+            options: [
+              {
+                value: "labeled",
+                labelKey: "settings.host.terminalToolbarLabels.labeled",
+              },
+              {
+                value: "icons",
+                labelKey: "settings.host.terminalToolbarLabels.icons",
+              },
+            ],
+          },
+          {
+            key: "terminalToolbarShowStatus",
+            type: "boolean",
+            labelKey: "settings.host.terminalToolbarShowStatus.label",
+            hidden: true,
+            default: true,
+          },
+          {
+            key: "terminalToolbarButtons",
+            type: "json",
+            labelKey: "settings.host.terminalToolbarButtons.label",
+            hidden: true,
+          },
+          {
+            key: "enableTerminalPanels",
+            type: "boolean",
+            labelKey: "settings.host.enableTerminalPanels.label",
+            hidden: true,
+            default: true,
+          },
+          {
+            key: "terminalPanelSide",
+            type: "select",
+            labelKey: "settings.host.terminalPanelSide.label",
+            hidden: true,
+            default: "right",
+            options: [
+              {
+                value: "right",
+                labelKey: "settings.host.terminalPanelSide.right",
+              },
+              {
+                value: "left",
+                labelKey: "settings.host.terminalPanelSide.left",
+              },
+              {
+                value: "bottom",
+                labelKey: "settings.host.terminalPanelSide.bottom",
+              },
+            ],
+          },
+          {
+            key: "terminalPanelButtons",
+            type: "json",
+            labelKey: "settings.host.terminalPanelButtons.label",
+            hidden: true,
+          },
+          {
+            key: "enableCommandHistory",
+            type: "boolean",
+            labelKey: "settings.host.enableCommandHistory.label",
+            descriptionKey: "settings.host.enableCommandHistory.description",
+            default: true,
+          },
+          {
+            key: "forwardX11",
+            type: "boolean",
+            labelKey: "settings.host.forwardX11.label",
+            descriptionKey: "settings.host.forwardX11.description",
+            default: false,
+          },
+          {
+            key: "connectFrom",
+            type: "select",
+            labelKey: "settings.host.connectFrom.label",
+            descriptionKey: "settings.host.connectFrom.description",
+            default: "auto",
+            personal: true,
+            options: [
+              {
+                value: "auto",
+                labelKey: "settings.host.connectFrom.auto",
+              },
+              {
+                value: "device",
+                labelKey: "settings.host.connectFrom.device",
+              },
+              {
+                value: "server",
+                labelKey: "settings.host.connectFrom.server",
+              },
+            ],
+          },
+          {
+            key: "cloudflareTunnelEnabled",
+            type: "boolean",
+            labelKey: "settings.host.cloudflareTunnelEnabled.label",
+            descriptionKey: "settings.host.cloudflareTunnelEnabled.description",
+            hidden: true,
+            default: false,
+          },
+          {
+            key: "cloudflareTunnelHostname",
+            type: "string",
+            labelKey: "settings.host.cloudflareTunnelHostname.label",
+            descriptionKey:
+              "settings.host.cloudflareTunnelHostname.description",
+            hidden: true,
+            default: "",
+          },
+          {
+            key: "cloudflareTunnelPort",
+            type: "number",
+            labelKey: "settings.host.cloudflareTunnelPort.label",
+            descriptionKey: "settings.host.cloudflareTunnelPort.description",
+            hidden: true,
+            default: 443,
+          },
+          {
+            key: "cloudflareTunnelClientId",
+            type: "string",
+            labelKey: "settings.host.cloudflareTunnelClientId.label",
+            descriptionKey:
+              "settings.host.cloudflareTunnelClientId.description",
+            hidden: true,
+            default: "",
+          },
+          {
+            key: "cloudflareTunnelClientSecret",
+            type: "secret",
+            labelKey: "settings.host.cloudflareTunnelClientSecret.label",
+            descriptionKey:
+              "settings.host.cloudflareTunnelClientSecret.description",
+            hidden: true,
+            default: "",
+          },
+          {
+            key: "theme",
+            type: "string",
+            labelKey: "settings.host.theme.label",
+            hidden: true,
+            default: "termix",
+            personal: true,
+          },
+          {
+            key: "cursorBlink",
+            type: "boolean",
+            labelKey: "settings.host.cursorBlink.label",
+            hidden: true,
+            default: true,
+            personal: true,
+          },
+          {
+            key: "cursorStyle",
+            type: "select",
+            labelKey: "settings.host.cursorStyle.label",
+            hidden: true,
+            default: "bar",
+            options: [
+              {
+                value: "block",
+                labelKey: "hosts.cursorStyleBlock",
+              },
+              {
+                value: "underline",
+                labelKey: "hosts.cursorStyleUnderline",
+              },
+              {
+                value: "bar",
+                labelKey: "hosts.cursorStyleBar",
+              },
+            ],
+            personal: true,
+          },
+          {
+            key: "fontSize",
+            type: "number",
+            labelKey: "settings.host.fontSize.label",
+            hidden: true,
+            default: 14,
+            personal: true,
+          },
+          {
+            key: "fontFamily",
+            type: "string",
+            labelKey: "settings.host.fontFamily.label",
+            hidden: true,
+            default: "Caskaydia Cove Nerd Font Mono",
+            personal: true,
+          },
+          {
+            key: "scrollback",
+            type: "number",
+            labelKey: "settings.host.scrollback.label",
+            hidden: true,
+            default: 10000,
+            personal: true,
+          },
+          {
+            key: "letterSpacing",
+            type: "number",
+            labelKey: "settings.host.letterSpacing.label",
+            hidden: true,
+            default: 0,
+            personal: true,
+          },
+          {
+            key: "padding",
+            type: "number",
+            labelKey: "settings.host.padding.label",
+            hidden: true,
+            default: 0,
+            personal: true,
+          },
+          {
+            key: "lineHeight",
+            type: "number",
+            labelKey: "settings.host.lineHeight.label",
+            hidden: true,
+            default: 1,
+            personal: true,
+          },
+          {
+            key: "bellStyle",
+            type: "select",
+            labelKey: "settings.host.bellStyle.label",
+            hidden: true,
+            default: "none",
+            options: [
+              {
+                value: "none",
+                labelKey: "hosts.bellStyleNone",
+              },
+              {
+                value: "sound",
+                labelKey: "hosts.bellStyleSound",
+              },
+              {
+                value: "visual",
+                labelKey: "hosts.bellStyleVisual",
+              },
+              {
+                value: "both",
+                labelKey: "hosts.bellStyleBoth",
+              },
+            ],
+            personal: true,
+          },
+          {
+            key: "minimumContrastRatio",
+            type: "number",
+            labelKey: "settings.host.minimumContrastRatio.label",
+            hidden: true,
+            default: 1,
+            personal: true,
+          },
+          {
+            key: "backgroundImage",
+            type: "string",
+            labelKey: "settings.host.backgroundImage.label",
+            hidden: true,
+            default: "",
+            personal: true,
+          },
+          {
+            key: "backgroundImageOpacity",
+            type: "number",
+            labelKey: "settings.host.backgroundImageOpacity.label",
+            hidden: true,
+            default: 0.15,
+            personal: true,
+          },
+          {
+            key: "customThemeColors",
+            type: "json",
+            labelKey: "settings.host.customThemeColors.label",
+            hidden: true,
+            personal: true,
+          },
+          {
+            key: "rightClickSelectsWord",
+            type: "boolean",
+            labelKey: "settings.host.rightClickSelectsWord.label",
+            hidden: true,
+            default: false,
+          },
+          {
+            key: "wheelZoom",
+            type: "boolean",
+            labelKey: "settings.host.wheelZoom.label",
+            hidden: true,
+            default: true,
+          },
+          {
+            key: "macOptionIsMeta",
+            type: "boolean",
+            labelKey: "settings.host.macOptionIsMeta.label",
+            hidden: true,
+            default: false,
+          },
+          {
+            key: "fastScrollModifier",
+            type: "select",
+            labelKey: "settings.host.fastScrollModifier.label",
+            hidden: true,
+            default: "alt",
+            options: [
+              {
+                value: "alt",
+                labelKey: "hosts.fastScrollModifierAlt",
+              },
+              {
+                value: "ctrl",
+                labelKey: "hosts.fastScrollModifierCtrl",
+              },
+              {
+                value: "shift",
+                labelKey: "hosts.fastScrollModifierShift",
+              },
+            ],
+          },
+          {
+            key: "fastScrollSensitivity",
+            type: "number",
+            labelKey: "settings.host.fastScrollSensitivity.label",
+            hidden: true,
+            default: 5,
+          },
+          {
+            key: "backspaceMode",
+            type: "select",
+            labelKey: "settings.host.backspaceMode.label",
+            hidden: true,
+            default: "normal",
+            options: [
+              {
+                value: "normal",
+                labelKey: "hosts.backspaceModeNormal",
+              },
+              {
+                value: "control-h",
+                labelKey: "hosts.backspaceModeControlH",
+              },
+            ],
+          },
+          {
+            key: "autoMosh",
+            type: "boolean",
+            labelKey: "settings.host.autoMosh.label",
+            hidden: true,
+            default: false,
+          },
+          {
+            key: "moshCommand",
+            type: "string",
+            labelKey: "settings.host.moshCommand.label",
+            hidden: true,
+            default: "",
+          },
+          {
+            key: "autoTmux",
+            type: "boolean",
+            labelKey: "settings.host.autoTmux.label",
+            hidden: true,
+            default: false,
+          },
+          {
+            key: "autoTmuxAskWhenOne",
+            type: "boolean",
+            labelKey: "settings.host.autoTmuxAskWhenOne.label",
+            hidden: true,
+            default: false,
+          },
+          {
+            key: "useSSHTitle",
+            type: "boolean",
+            labelKey: "settings.host.useSSHTitle.label",
+            hidden: true,
+            default: false,
+          },
+          {
+            key: "syntaxHighlighting",
+            type: "boolean",
+            labelKey: "settings.host.syntaxHighlighting.label",
+            hidden: true,
+            default: true,
+          },
+          {
+            key: "syntaxHighlightingOptions",
+            type: "json",
+            labelKey: "settings.host.syntaxHighlightingOptions.label",
+            hidden: true,
+          },
+          {
+            key: "linkClickBehavior",
+            type: "select",
+            labelKey: "settings.host.linkClickBehavior.label",
+            hidden: true,
+            default: "confirm",
+            options: [
+              {
+                value: "confirm",
+                labelKey: "hosts.linkClickBehaviorConfirm",
+              },
+              {
+                value: "direct",
+                labelKey: "hosts.linkClickBehaviorDirect",
+              },
+              {
+                value: "modifier",
+                labelKey: "hosts.linkClickBehaviorModifier",
+              },
+            ],
+          },
+          {
+            key: "localEcho",
+            type: "select",
+            labelKey: "settings.host.localEcho.label",
+            hidden: true,
+            default: "auto",
+            options: [
+              {
+                value: "off",
+                labelKey: "hosts.localEchoOff",
+              },
+              {
+                value: "auto",
+                labelKey: "hosts.localEchoAuto",
+              },
+              {
+                value: "on",
+                labelKey: "hosts.localEchoOn",
+              },
+            ],
+          },
+          {
+            key: "passwordPromptAutoFill",
+            type: "boolean",
+            labelKey: "settings.host.passwordPromptAutoFill.label",
+            hidden: true,
+            default: true,
+          },
+          {
+            key: "sudoPasswordAutoFill",
+            type: "boolean",
+            labelKey: "settings.host.sudoPasswordAutoFill.label",
+            hidden: true,
+            default: false,
+          },
+          {
+            key: "suPasswordAutoFill",
+            type: "boolean",
+            labelKey: "settings.host.suPasswordAutoFill.label",
+            hidden: true,
+            default: false,
+          },
+          {
+            key: "autoReconnect",
+            type: "boolean",
+            labelKey: "settings.host.autoReconnect.label",
+            hidden: true,
+            default: false,
+          },
+          {
+            key: "keepOpenOnExit",
+            type: "boolean",
+            labelKey: "settings.host.keepOpenOnExit.label",
+            hidden: true,
+            default: false,
+          },
+        ],
+      },
+      user: [
+        {
+          key: "customThemes",
+          type: "json",
+          labelKey: "settings.user.customThemes.label",
+          hidden: true,
+          default: [],
+        },
+        {
+          key: "commandAutocomplete",
+          type: "boolean",
+          labelKey: "settings.user.commandAutocomplete.label",
+          descriptionKey: "settings.user.commandAutocomplete.description",
+          default: false,
+        },
+        {
+          key: "zmodem",
+          type: "boolean",
+          labelKey: "settings.user.zmodem.label",
+          descriptionKey: "settings.user.zmodem.description",
+          default: true,
+        },
+        {
+          key: "rightClickAction",
+          type: "select",
+          labelKey: "settings.user.rightClickAction.label",
+          descriptionKey: "settings.user.rightClickAction.description",
+          default: "copyPaste",
+          options: [
+            {
+              value: "copyPaste",
+              labelKey: "settings.user.rightClickAction.copyPaste",
+            },
+            {
+              value: "menu",
+              labelKey: "settings.user.rightClickAction.menu",
+            },
+            {
+              value: "native",
+              labelKey: "settings.user.rightClickAction.native",
+            },
+          ],
+        },
+        {
+          key: "ctrlVPaste",
+          type: "boolean",
+          labelKey: "settings.user.ctrlVPaste.label",
+          descriptionKey: "settings.user.ctrlVPaste.description",
+          default: true,
+        },
+        {
+          key: "copyOnSelect",
+          type: "boolean",
+          labelKey: "settings.user.copyOnSelect.label",
+          descriptionKey: "settings.user.copyOnSelect.description",
+          default: false,
+        },
+        {
+          key: "gpuRendering",
+          type: "boolean",
+          labelKey: "settings.user.gpuRendering.label",
+          descriptionKey: "settings.user.gpuRendering.description",
+          default: true,
+        },
+        {
+          key: "inlineImages",
+          type: "boolean",
+          labelKey: "settings.user.inlineImages.label",
+          descriptionKey: "settings.user.inlineImages.description",
+          default: true,
+        },
+        {
+          key: "watchRules",
+          type: "json",
+          labelKey: "terminalTools.watch.title",
+          hidden: true,
+          default: [],
+        },
+        {
+          key: "macros",
+          type: "json",
+          labelKey: "macros.title",
+          hidden: true,
+          default: [],
+        },
+        {
+          key: "macrosAlwaysShowActions",
+          type: "boolean",
+          labelKey: "settings.user.macrosAlwaysShowActions.label",
+          descriptionKey: "settings.user.macrosAlwaysShowActions.description",
+          default: false,
+        },
+        {
+          key: "historyAlwaysShowActions",
+          type: "boolean",
+          labelKey: "settings.user.historyAlwaysShowActions.label",
+          descriptionKey: "settings.user.historyAlwaysShowActions.description",
+          default: false,
+        },
+      ],
+    },
+    keybindingActions: [
+      {
+        id: "copy",
+      },
+      {
+        id: "paste",
+      },
+      {
+        id: "clearConsole",
+      },
+      {
+        id: "sendControlCode",
+        params: {
+          controlCode: {
+            type: "string",
+            required: true,
+            pattern: "^[a-zA-Z]$",
+          },
+        },
+      },
+      {
+        id: "sendText",
+        params: {
+          text: {
+            type: "string",
+            maxLength: 65536,
+            required: true,
+          },
+          appendEnter: {
+            type: "boolean",
+          },
+        },
+      },
+      {
+        id: "openLocalTerminal",
+      },
+      {
+        id: "toggleBroadcast",
+      },
+    ],
+    uses: [
+      "files.openEditor",
+      "files.openHost",
+      "session.terminalView",
+      "snippets.startupCommand", // plugin-id-ok: released startup command action
+    ],
+    operations: {
+      actions: [
+        {
+          id: "ssh-terminal.check-login",
+          titleKey: "operations.check.title",
+          icon: "LogIn",
+          scope: "host",
+          risk: "read",
+          permission: "sessions",
+          hostAccess: "connect",
+          when: {
+            settings: {
+              enableTerminal: true,
+            },
+          },
+          surfaces: {
+            assistant: true,
+            mcp: true,
+          },
+        },
+        {
+          id: "ssh-terminal.run-command",
+          titleKey: "operations.run.title",
+          descriptionKey: "operations.run.description",
+          icon: "TerminalSquare",
+          scope: "host",
+          risk: "change",
+          permission: "sessions",
+          hostAccess: "connect",
+          timeoutMs: 630000,
+          inputs: [
+            {
+              key: "command",
+              type: "textarea",
+              labelKey: "operations.run.command",
+              required: true,
+            },
+            {
+              key: "timeoutSec",
+              type: "number",
+              labelKey: "operations.run.timeout",
+              default: 60,
+              min: 1,
+              max: 600,
+            },
+          ],
+          when: {
+            settings: {
+              enableTerminal: true,
+            },
+          },
+          surfaces: {
+            assistant: true,
+            mcp: true,
+            palette: false,
+          },
+        },
+        {
+          id: "ssh-terminal.open-session",
+          titleKey: "operations.open.title",
+          descriptionKey: "operations.open.description",
+          icon: "SquareTerminal",
+          scope: "host",
+          risk: "change",
+          permission: "sessions",
+          hostAccess: "connect",
+          when: {
+            settings: {
+              enableTerminal: true,
+            },
+          },
+          surfaces: {
+            assistant: true,
+            mcp: true,
+            palette: false,
+          },
+        },
+        {
+          id: "ssh-terminal.send-input",
+          titleKey: "operations.send.title",
+          descriptionKey: "operations.send.description",
+          icon: "SquareTerminal",
+          scope: "resource",
+          resource: "ssh-terminal.session",
+          risk: "change",
+          permission: "sessions",
+          hostAccess: "connect",
+          inputs: [
+            {
+              key: "text",
+              type: "textarea",
+              labelKey: "operations.send.text",
+              required: true,
+            },
+            {
+              key: "enter",
+              type: "boolean",
+              labelKey: "operations.send.enter",
+              default: true,
+            },
+            {
+              key: "waitSec",
+              type: "number",
+              labelKey: "operations.send.wait",
+              default: 3,
+              min: 1,
+              max: 30,
+            },
+          ],
+          when: {
+            settings: {
+              enableTerminal: true,
+            },
+          },
+          surfaces: {
+            assistant: true,
+            mcp: true,
+            palette: false,
+          },
+        },
+        {
+          id: "ssh-terminal.read-screen",
+          titleKey: "operations.screen.title",
+          descriptionKey: "operations.screen.description",
+          icon: "SquareTerminal",
+          scope: "resource",
+          resource: "ssh-terminal.session",
+          risk: "read",
+          permission: "sessions",
+          hostAccess: "connect",
+          when: {
+            settings: {
+              enableTerminal: true,
+            },
+          },
+          surfaces: {
+            assistant: true,
+            mcp: true,
+            palette: false,
+          },
+        },
+        {
+          id: "ssh-terminal.close-session",
+          titleKey: "operations.close.title",
+          descriptionKey: "operations.close.description",
+          icon: "SquareTerminal",
+          scope: "resource",
+          resource: "ssh-terminal.session",
+          risk: "change",
+          permission: "sessions",
+          hostAccess: "connect",
+          when: {
+            settings: {
+              enableTerminal: true,
+            },
+          },
+          surfaces: {
+            assistant: true,
+            mcp: true,
+            palette: false,
+          },
+        },
+        {
+          id: "ssh-terminal.recent-commands",
+          titleKey: "operations.history.title",
+          icon: "History",
+          scope: "host",
+          risk: "read",
+          permission: "history",
+          hostAccess: "connect",
+          when: {
+            settings: {
+              enableTerminal: true,
+            },
+          },
+          surfaces: {
+            palette: false,
+          },
+        },
+        {
+          id: "ssh-terminal.sessions",
+          titleKey: "operations.sessions.title",
+          icon: "SquareTerminal",
+          scope: "host",
+          risk: "read",
+          permission: "sessions",
+          hostAccess: "connect",
+          when: {
+            settings: {
+              enableTerminal: true,
+            },
+          },
+          surfaces: {
+            assistant: true,
+            mcp: true,
+            palette: false,
+          },
+        },
+      ],
+      signals: [
+        {
+          id: "ssh-terminal.login",
+          titleKey: "operations.login.title",
+          read: "ssh-terminal.check-login",
+          scope: "host",
+          kind: "status",
+          refreshSec: 600,
+        },
+      ],
+      resources: [
+        {
+          id: "ssh-terminal.session",
+          titleKey: "operations.session.title",
+          icon: "SquareTerminal",
+          list: "ssh-terminal.sessions",
+          key: "id",
+          name: "name",
+          status: "state",
+          columns: [
+            {
+              key: "state",
+              titleKey: "operations.session.state",
+              type: "status",
+            },
+            {
+              key: "started",
+              titleKey: "operations.session.started",
+            },
+          ],
+        },
+      ],
+    },
+    dashboardCards: [
+      {
+        id: "terminal-sessions",
+        titleKey: "card.title",
+        icon: "SquareTerminal",
+      },
+    ],
+  },
+  platforms: ["linux", "win32", "darwin"],
+};

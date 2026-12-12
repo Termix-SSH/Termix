@@ -50,6 +50,20 @@ const DIALECTS: Dialect[] = ["sqlite", "postgres", "mysql"];
 
 /** What servers recorded for the released plugins: TOTP 1.1.0, Passkeys 1.4.0. */
 const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
+  "ssh-terminal": {
+    mysql: {
+      "0001_adopt_command_history":
+        "eee834dc99b1ec9e750546d9932442a74ed85edd6c1a9e7b82d72451863c2112",
+    },
+    sqlite: {
+      "0001_adopt_command_history":
+        "f1e3b37fdd9a8c060cc9bd3e30d6ff88d72523f65a12a31e12438287ab10000b",
+    },
+    postgres: {
+      "0001_adopt_command_history":
+        "2140d5eccdcfde3944a0edd7084e3df20e71750634300d390feec09ca5051b79",
+    },
+  },
   totp: {
     sqlite: {
       "0001_create_enrollments":
@@ -147,7 +161,9 @@ describe("migration records", () => {
           { bundled: true },
         );
         expect(applied).toEqual(Object.keys(RELEASED[id][dialect]));
-        expect(runner.executed.flat().join("\n")).toContain(`p_${id}_`);
+        expect(runner.executed.flat().join("\n")).toContain(
+          `p_${id.replaceAll("-", "_")}_`,
+        );
       });
     }
   }

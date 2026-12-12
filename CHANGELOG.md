@@ -9,6 +9,7 @@
 
 ### Changed
 
+- SSH and local terminals open directly in the app. Snippets, macros and history can open beside the terminal
 - Authenticator codes, backup codes and passkeys are available on every install. Existing enrollments keep working
 - The host list includes online status on every install
 - A plugin package that uses the id of a feature built into Termix is ignored, and its saved data is kept
@@ -17,6 +18,7 @@
 
 ### Removed
 
+- The terminal toolbar and its Files, Docker, Stats and Tunnels panels. Image upload and tmux detach are in the terminal menu
 - The Community layouts and themes setting. Layouts and themes from other authors always stay in their sandbox
 
 ## 26.12.1

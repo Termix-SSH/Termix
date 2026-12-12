@@ -2156,6 +2156,968 @@
           "title": "Pasiekiamas"
         }
       }
+    },
+    "ssh-terminal": {
+      "mobileKeyboard": {
+        "addQuickKey": "Pridėti",
+        "arrowDown": "Rodyklė žemyn",
+        "arrowLeft": "Rodyklė į kairę",
+        "arrowRight": "Rodyklė į dešinę",
+        "arrowUp": "Rodyklė aukštyn",
+        "backTab": "⇥",
+        "ctrl": "Ctrl",
+        "delete": "Del",
+        "done": "Atlikta",
+        "editQuickKeys": "Redaguoti sparčiuosius klavišus",
+        "end": "End",
+        "esc": "Esc",
+        "home": "Home",
+        "pageDown": "PgDn",
+        "pageUp": "PgUp",
+        "paste": "Įklijuoti",
+        "quickKeyPlaceholder": "pvz. sudo ",
+        "quickKeysDesc": "Paspauskite ×, kad pašalintumėte. Palaiko iki 8 simbolių.",
+        "quickKeysTitle": "Spartieji klavišai",
+        "removeQuickKey": "Pašalinti",
+        "resetDefaults": "Atstatyti numatytuosius",
+        "shift": "Shift",
+        "tab": "Tab"
+      },
+      "terminal": {
+        "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
+        "cloudflareTunnelDesc": "Prisijunkite prie serverių, esančių už Cloudflare Tunnel, naudodami natyvų WebSocket perdavimą, neatidarydami 22 prievado viešajam internetui.",
+        "enableCloudflareTunnel": "Įjungti Cloudflare Tunnel",
+        "enableCloudflareTunnelDesc": "Maršrutizuokite SSH srautą per Cloudflare Zero Trust (WSS) naudodami pagrindinį serverio adresą, o ne tiesioginius TCP lizdus.",
+        "cloudflareTunnelHostname": "Tunelio pavadinimas",
+        "cloudflareTunnelHostnameDesc": "Viešas domenas, nukreiptas į jūsų SSH kilmės tarnybą Cloudflare Tunnel (palikite tuščią, jei norite naudoti pagrindinį serverio adresą).",
+        "cloudflareTunnelPort": "Tunelio prievadas",
+        "cloudflareTunnelPortDesc": "Cloudflare HTTPS/WSS prievadas (numatytasis – 443).",
+        "cloudflareTunnelClientId": "Tarnybos žetono kliento ID",
+        "cloudflareTunnelClientIdDesc": "Pasirenkama CF-Access-Client-Id antraštė. Reikalinga tik tada, kai Cloudflare Access Zero Trust politika reikalauja tarnybos žetonų.",
+        "cloudflareTunnelClientSecret": "Paslaugos žetono kliento slaptažodis",
+        "cloudflareTunnelClientSecretDesc": "Pasirinktinė CF-Access-Client-Secret antraštė Cloudflare Access autentifikacijai.",
+        "clipboardHttpWarning": "Nepavyko perskaityti iškarpinės. Kai kurie naršyklės riboja iškarpinės prieigą ne HTTPS režimu – bandykite naudoti Ctrl+V arba paleiskite Termix per HTTPS.",
+        "connecting": "Jungiamasi...",
+        "connectionLost": "Ryšys prarastas",
+        "requestAccess": "Prašyti prieigos",
+        "verifyAccess": "Patvirtinti",
+        "recording": "Įrašoma",
+        "editHost": "Redaguoti serverį",
+        "connectionRejected": "Serveris atmetė ryšį. Patikrinkite autentifikaciją ir tinklo konfigūraciją.",
+        "connectionTimeout": "Ryšio laikas baigėsi",
+        "hostKeyRejected": "SSH serverio rakto patikrinimas atmestas. Ryšys atšauktas.",
+        "linkDialogCopy": "Kopijuoti",
+        "linkDialogOpen": "Atidaryti",
+        "linkDialogTitle": "Atidaryti nuorodą",
+        "maxReconnectAttemptsReached": "Pasiektas maksimalus perkrovimo bandymų skaičius",
+        "noHostSelected": "Nepasirinktas serveris",
+        "passwordPromptFillTitle": "Įvesti išsaugotą slaptažodį į šį užklausą?",
+        "suPasswordFillTitle": "Įvesti išsaugotą slaptažodį vartotojui {{user}}?",
+        "reconnect": "Perjungti",
+        "reconnected": "Sėkmingai perjungta",
+        "reconnecting": "Perjungiamasi... ({{attempt}}/{{max}})",
+        "autoReconnecting": "Ryšys prarastas, perjungiamasi...",
+        "searchCaseSensitive": "Atsižvelgti į raidžių dydį",
+        "searchClose": "Uždaryti (Escape)",
+        "searchNext": "Kitas sutapimas (Enter)",
+        "searchNoResults": "Rezultatų nerasta",
+        "searchPlaceholder": "Ieškoti",
+        "searchPrevious": "Ankstesnis sutapimas (Shift+Enter)",
+        "searchRegex": "Naudoti reguliariąsias išraiškas",
+        "searchResultCount": "{{index}} iš {{count}}",
+        "searchWholeWord": "Atitikti visą žodį",
+        "sessionTakenOver": "Ši sesija buvo atidaryta kitame lange ar skirtuke.",
+        "tmuxAttached": "Prijungti klientai",
+        "tmuxAttachedCount_one": "{{count}} prijungtas",
+        "tmuxAttachedCount_few": "{{count}} prijungti",
+        "tmuxAttachedCount_many": "{{count}} prijungtų",
+        "tmuxAttachedCount_other": "{{count}} prijungtų",
+        "tmuxCopyHint": "Pritaikyme pasirinkimą ir paspauskite Enter, kad nukopijuotumėte į iškarpinę",
+        "tmuxCreateNew": "Pradėti naują sesiją",
+        "tmuxDetached": "Atsijungta nuo tmux sesijos",
+        "tmuxLastActivity": "Paskutinė veikla",
+        "tmuxSessionAttached": "tmux sesija prijungta: {{name}}",
+        "tmuxSessionCreated": "tmux sesija sukurta: {{name}}",
+        "tmuxSessionPickerDesc": "Šiame serveryje rasta esamų tmux sesijų. Pasirinkite vieną, kad prisijungtumėte, arba sukurkite naują sesiją.",
+        "tmuxSessionPickerTitle": "tmux sesijos",
+        "tmuxTimeDays": "prieš {{count}} d.",
+        "tmuxTimeHours": "{{count}} val. prieš",
+        "tmuxTimeJustNow": "bent ką",
+        "tmuxTimeMinutes": "{{count}} min. prieš",
+        "tmuxUnavailable": "tmux nėra įdiegtas nuotoliniame serveryje, naudojamas standartinis shell",
+        "tmuxWindowCount_one": "{{count}} langas",
+        "tmuxWindowCount_few": "{{count}} langai",
+        "tmuxWindowCount_many": "{{count}} langų",
+        "tmuxWindowCount_other": "{{count}} langų",
+        "tmuxWindows": "Langai",
+        "unknownError": "Įvyko nežinoma klaida",
+        "websocketAbnormalClose": "Prisijungimas netikėtai nutrūko. Tai gali būti dėl atvirkštinio proxy arba SSL konfigūracijos problemos. Patikrinkite serverio žurnalus.",
+        "websocketError": "WebSocket prisijungimo klaida",
+        "clipboardReadFailed": "Nepavyko nuskaityti iš iškarpinės. Įsitikinkite, kad suteiktos iškarpinės leidimai.",
+        "clipboardWriteFailed": "Nepavyko nukopijuoti į iškarpinę. Įsitikinkite, kad puslapis pasiekiamas per HTTPS arba localhost.",
+        "connected": "Prisijungta",
+        "totpCodeLabel": "Patvirtinimo kodas",
+        "duplicateTab": "Dubliuoti skirtuką",
+        "imageChooseFile": "Pasirinkite paveikslėlio failą",
+        "imageUploaded": "Paveikslėlis įkeltas: {{path}}",
+        "imageClipboardUnavailable": "Šis naršyklė negali skaityti paveikslėlių iš iškarpinės",
+        "imageClipboardEmpty": "Iškarpinėje nerastas joks paveikslėlis",
+        "fileDropHint": "Nukreipkite failą, kad jį įkeltumėte",
+        "fileDropFolder": "Aplankų įkelti negalima. Vietoj to nukreipkite juose esančius failus",
+        "fileTooLarge": "{{name}} yra didesnis nei 50 MB. Didesnius failus įkelkite naudodami rz arba failų tvarkytuvę",
+        "localShell": "Vietinis terminalo shell",
+        "localBackendUnreachable": "Vietinis galinis serveris nepasiekiamas",
+        "processExited": "Procesas baigtas ({{code}})",
+        "sharedAuthLoadFailed": "Nepavyko įkelti bendrinamos SSH prisijungimo informacijos",
+        "sessionExpiredLogin": "Jūsų Termix sesija baigėsi. Prisijunkite iš naujo.",
+        "imageUploadFailed": "Nepavyko įkelti paveikslėlio",
+        "imageUploadedNotPasted": "Paveikslėlis įkeltas, bet terminalas nebuvo atidarytas, kad jį įklijuotumėte: {{path}}",
+        "fileUploaded": "Failas įkeltas: {{path}}",
+        "fileUploadFailed": "Nepavyko įkelti failo",
+        "fileUploadedNotPasted": "Failas įkeltas, bet terminalas nebuvo atidarytas, kad jį įklijuotumėte: {{path}}",
+        "clipboardImageReadFailed": "Nepavyko perskaityti iškarpinės",
+        "autocompleteHintComplete": "Tab arba Enter, kad užbaigtumėte",
+        "autocompleteHintNavigate": "↑↓ naršymui",
+        "autocompleteHintClose": "Esc, kad uždarytumėte",
+        "cloudflareTunnelClientSecretPlaceholder": "Pasirinktinis paslaugos žetono slaptažodis",
+        "cloudflareTunnelClientSecretPlaceholderNew": "Naujas paslaugos žetono slaptažodis",
+        "secretSaved": "Išsaugota",
+        "secretReplace": "Pakeisti",
+        "secretClear": "Išvalyti",
+        "secretCancel": "Atšaukti",
+        "hideSecret": "Slėpti slaptažodį",
+        "showSecret": "Rodyti slaptažodį",
+        "sessionEndedKeepOpen": "Sesija baigta. Paspauskite Enter, kad prisijungtumėte iš naujo.",
+        "askUsername": {
+          "title": "Prisijungti kaip",
+          "description": "{{host}} kiekvieną kartą prašo vartotojo vardo. Įveskite tą, kuriuo norite prisijungti.",
+          "connect": "Prisijungti",
+          "cancelled": "Vartotojo vardas nebuvo pateiktas"
+        }
+      },
+      "terminalToolbar": {
+        "detachTmux": "Atsijungti nuo tmux",
+        "detachTmuxDescription": "Atsijungti nuo tmux sesijos",
+        "image": "Paveikslėlis",
+        "label": "Terminalo įrankių juosta",
+        "more": "Daugiau",
+        "paste": "Įklijuoti paveikslėlį",
+        "settingsTitle": "Įrankių juosta",
+        "upload": "Įkelti paveikslėlį",
+        "uploadingImage": "Įkeliamas...",
+        "tools": "Įrankiai"
+      },
+      "history": {
+        "noTerminalSelected": "Nepasirinktas terminalas",
+        "noTerminalSelectedHint": "Atidarykite SSH terminalo skirtuką, kad matytumėte jo komandų istoriją",
+        "searchPlaceholder": "Ieškoti istorijoje...",
+        "clearAll": "Išvalyti viską",
+        "noHistoryEntries": "Nėra istorijos įrašų",
+        "trackingDisabled": "Istorijos sekimas išjungtas",
+        "trackingDisabledHint": "Įjunkite Komandų istoriją šio serverio SSH terminalo skirtuke.",
+        "commandCount_one": "{{count}} komanda",
+        "commandCount_few": "{{count}} komandos",
+        "commandCount_many": "{{count}} komandų",
+        "commandCount_other": "{{count}} komandos",
+        "deleteConfirm": "Pašalinti šią komandą iš istorijos?",
+        "clearAllConfirm": "Išvalyti visą komandų istoriją šiam hostui?",
+        "clearFailed": "Nepavyko išvalyti istorijos",
+        "deleteFailed": "Nepavyko pašalinti komandos",
+        "settingsTitle": "Istorijos nustatymai"
+      },
+      "terminalPanels": {
+        "settingsTitle": "Paneliai"
+      },
+      "touchInput": {
+        "enabled": "Įjungti lietimo įvestį",
+        "enabledDesc": "Leisti slinkti vienu pirštu terminaluose",
+        "momentumEnabled": "Įjungti inerciją",
+        "momentumEnabledDesc": "Tęsti slinkimą trumpam po braidymo",
+        "advanced": "Išplėstiniai",
+        "resetDefaults": "Atstatyti numatytuosius",
+        "dragThreshold": "Vilimo slenkstis",
+        "maxWheelDelta": "Maksimalus rato delta",
+        "momentumSampleWindow": "Inercijos mėginio langas",
+        "releaseGracePeriod": "Atleidimo malonės laikotarpis",
+        "minimumVelocity": "Minimalus greitis",
+        "maximumVelocity": "Maksimalus greitis",
+        "maximumDuration": "Maksimalus trukmė",
+        "maximumTravel": "Maksimalus nuotolis",
+        "decayTime": "Nykimui laikas",
+        "pixelsPerTick": "Pikseliai per taktą",
+        "maximumFrameInterval": "Maksimalus kadro intervalas",
+        "maximumTicksPerFrame": "Maksimalus taktų skaičius kadre"
+      },
+      "imageStorage": {
+        "instanceId": "Terminalo sesijos egzemplioriaus ID",
+        "instanceIdDesc": "Jungtų terminalo skirtukų pavyzdžio ID, naudojamas matomumui patikrinti.",
+        "selectedModeUnavailable": "Nepasiekiamas",
+        "test": "Patikrinti",
+        "testing": "Patikrinama...",
+        "testFailed": "Nepavyko patikrinti paveikslėlių saugyklos",
+        "testConnected": "Terminalo sesija prijungta.",
+        "testNotConnected": "Nėra prijungtos terminalo sesijos su šiuo pavyzdžio ID.",
+        "testSelectedMode": "Įkėlimas naudotų: {{mode}}",
+        "testLocalVisible": "Vietinis katalogas matomas iš prijungto serverio.",
+        "testLocalNotVisible": "Vietinis katalogas NEMATOMAS iš prijungto serverio."
+      },
+      "settings": {
+        "admin": {
+          "group": {
+            "touch": "Liečiamasis įvestis",
+            "images": "Paveikslėlių saugykla",
+            "sessions": "Sesijos",
+            "x11": "X11 persiuntimas"
+          },
+          "sessionTimeoutMinutes": {
+            "label": "Terminalo sesijos išlaikymas",
+            "description": "Kiek laiko atjungtas terminalas išlieka aktyvus serveryje, kol yra uždarytas. Min. 1, maks. 1440 minutės. Sesijoms, kurios turi išlikti ilgiau, įgalinkite Auto-Tmux serveryje."
+          },
+          "commandHistoryEnabled": {
+            "label": "Komandų istorija",
+            "description": "Leisti komandų istorijos įrašymą. Išjungus, istorija neįrašoma nepriklausomai nuo kiekvieno serverio nustatymų."
+          },
+          "imageStorageMode": {
+            "label": "Saugojimo režimas",
+            "description": "Kur įklijuoti ir įkelti terminalo paveikslėliai yra įrašomi. Automatinis režimas pasirenka pagal ryšį, Vietinis ir Nuotolinis (SFTP) yra fiksuoti.",
+            "auto": "Automatinis",
+            "local": "Vietinis",
+            "remoteSftp": "Nuotolinis (SFTP)"
+          },
+          "imageLocalDir": {
+            "label": "Vietinis katalogas",
+            "description": "Absoliutus kelias Termix galinėje sistemoje, kur vietinis režimas įrašo paveikslėlius. Niekada nerodomas išsaugojus. Tuščia reikšmė naudoja TERMIX_IMAGE_DIR."
+          },
+          "imageHostPath": {
+            "label": "Serverio kelias",
+            "description": "Vietinio katalogo vaizdas serverio pusėje, kurį gauna terminalo agentai."
+          },
+          "imageTtlMs": {
+            "label": "Gyvenimo laikas (ms)",
+            "description": "Kiek laiko įkeltas paveikslėlis išlieka, milisekundėmis. Tuščia reikšmė naudoja TERMIX_IMAGE_TTL_MS arba vieną valandą."
+          },
+          "imageMaxCount": {
+            "label": "Maks. paveikslėlių skaičius",
+            "description": "Daugiausia vienu metu išsaugomų paveikslėlių. Tuščia reikšmė naudoja TERMIX_MAX_IMAGE_COUNT arba 100."
+          },
+          "imageMaxBytes": {
+            "label": "Maks. saugyklos baitai",
+            "description": "Daugiausia vienu metu išsaugomų paveikslėlių baitų. Tuščia reikšmė naudoja TERMIX_MAX_IMAGE_STORAGE_BYTES arba 5 GiB."
+          },
+          "sessionPersistence": {
+            "label": "Išlaikyti sesijas atjungus",
+            "description": "Išlaikyti atjungtą terminalą aktyvų serveryje aukščiau nurodytą laiką, kad atidarius jo skirtuką būtų tęsiama nuo ten, kur buvo palikta."
+          },
+          "x11Display": {
+            "label": "X serveris X11 persiuntimui",
+            "description": "Kur atsiveria langai iš hostų, kuriuose įjungtas X11 persiuntimas, pvz., localhost:0. Jis turi būti pasiekiamas iš Termix serverio, todėl tai daugiausia skirta darbalaukio programai su VcXsrv, XQuartz arba Xwayland šiame kompiuteryje. Palikite tuščią, kad išjungtumėte X11 persiuntimą.",
+            "placeholder": "localhost:0"
+          }
+        },
+        "host": {
+          "enableTerminalToolbar": {
+            "label": "Rodyti įrankių juostą",
+            "description": "Juosta terminalo krašte su šio serverio įrankiais ir realaus laiko statistika."
+          },
+          "enableTerminalPanels": {
+            "label": "Rodyti panelių juostą",
+            "description": "Juosta šalia terminalo, atverianti failų, konteinerių ir metrikų panelius."
+          },
+          "terminalPanelSide": {
+            "label": "Pusė",
+            "description": "Kur pirmiausia atidaromas panelis. Jį visada galite perkelti iš paties panelio.",
+            "right": "Dešinė",
+            "left": "Kairė",
+            "bottom": "Apačia"
+          },
+          "terminalPanelButtons": {
+            "label": "Paneliai",
+            "description": "Įjunkite arba išjunkite panelius ir pakeiskite jų tvarką.",
+            "reset": "Atstatyti",
+            "moveUp": "Perkelti aukštyn",
+            "moveDown": "Perkelti žemyn"
+          },
+          "terminalToolbarPosition": {
+            "label": "Padėtis",
+            "description": "Kur terminalo krašte yra įrankių juosta.",
+            "bottom": "Apačia",
+            "top": "Viršus"
+          },
+          "terminalToolbarShowStatus": {
+            "label": "Realaus laiko statistika",
+            "description": "Rodyti realaus laiko serverio statistiką įrankių juostos dešinėje pusėje."
+          },
+          "enableCommandHistory": {
+            "label": "Komandų istorija",
+            "description": "Įrašyti šio terminalo vykdytas komandas istorijai ir automatiniam užpildymui"
+          },
+          "connectFrom": {
+            "label": "Prisijungti iš (mobilioji programėlė)",
+            "description": "Kur mobilioji programėlė atidaro SSH šiam serveriui: telefone, šiame serveryje ar telefone, kai jis gali pasiekti serverį.",
+            "auto": "Automatiškai",
+            "device": "Telefone",
+            "server": "Šiame serveryje"
+          },
+          "cloudflareTunnelEnabled": {
+            "label": "Cloudflare tunelis",
+            "description": "Maršrutuokite SSH srautą per Cloudflare Zero Trust naudojant WebSocket"
+          },
+          "cloudflareTunnelHostname": {
+            "label": "Tunelio pavadinimas",
+            "description": "Cloudflare tunelio viešasis pavadinimas"
+          },
+          "cloudflareTunnelPort": {
+            "label": "Tunelio prievadas",
+            "description": "Cloudflare krašto HTTPS/WSS prievadas"
+          },
+          "cloudflareTunnelClientId": {
+            "label": "CF-Access-Client-Id",
+            "description": "Cloudflare Access paslaugos žetono kliento ID"
+          },
+          "cloudflareTunnelClientSecret": {
+            "label": "CF-Access-Client-Secret",
+            "description": "Cloudflare Access paslaugos žetono kliento slaptafrasė"
+          },
+          "enableTerminal": {
+            "label": "Įgalinti terminalą",
+            "description": "Siūlyti SSH terminalą šiam serveriui."
+          },
+          "theme": {
+            "label": "Tema"
+          },
+          "cursorBlink": {
+            "label": "Mirksintis kursorius"
+          },
+          "cursorStyle": {
+            "label": "Kursoriaus stilius"
+          },
+          "fontSize": {
+            "label": "Šrifto dydis"
+          },
+          "fontFamily": {
+            "label": "Šriftas"
+          },
+          "scrollback": {
+            "label": "Slinkimo istorija"
+          },
+          "letterSpacing": {
+            "label": "Rašmenų tarpas"
+          },
+          "padding": {
+            "label": "Atitraukimas"
+          },
+          "lineHeight": {
+            "label": "Eilutės aukštis"
+          },
+          "bellStyle": {
+            "label": "Varpelis"
+          },
+          "minimumContrastRatio": {
+            "label": "Minimalus kontrasto santykis"
+          },
+          "backgroundImage": {
+            "label": "Fono paveikslėlis"
+          },
+          "backgroundImageOpacity": {
+            "label": "Fono paveikslėlio skaidrumas"
+          },
+          "customThemeColors": {
+            "label": "Temos spalvos"
+          },
+          "rightClickSelectsWord": {
+            "label": "Dešinysis pelės mygtukas pažymi žodį"
+          },
+          "wheelZoom": {
+            "label": "Mastelis su Ctrl arba Cmd ir slinkimu"
+          },
+          "macOptionIsMeta": {
+            "label": "Option yra Meta"
+          },
+          "fastScrollModifier": {
+            "label": "Greito slinkimo klavišas"
+          },
+          "fastScrollSensitivity": {
+            "label": "Greito slinkimo greitis"
+          },
+          "backspaceMode": {
+            "label": "Backspace"
+          },
+          "autoMosh": {
+            "label": "Automatinis mosh"
+          },
+          "moshCommand": {
+            "label": "Mosh komanda"
+          },
+          "autoTmux": {
+            "label": "Automatinis tmux"
+          },
+          "autoTmuxAskWhenOne": {
+            "label": "Klausti, kai egzistuoja viena tmux sesija"
+          },
+          "useSSHTitle": {
+            "label": "Naudoti SSH pavadinimą"
+          },
+          "syntaxHighlighting": {
+            "label": "Sintaksės paryškinimas"
+          },
+          "syntaxHighlightingOptions": {
+            "label": "Sintaksės paryškinimo kategorijos"
+          },
+          "linkClickBehavior": {
+            "label": "Nuorodos paspaudimas"
+          },
+          "localEcho": {
+            "label": "Vietinis atkartojimas"
+          },
+          "passwordPromptAutoFill": {
+            "label": "Siūlyti užpildyti slaptažodžio užklausas"
+          },
+          "sudoPasswordAutoFill": {
+            "label": "Užpildyti sudo užklausas"
+          },
+          "suPasswordAutoFill": {
+            "label": "Užpildyti su užklausas"
+          },
+          "autoReconnect": {
+            "label": "Automatiškai perkrauti"
+          },
+          "terminalToolbarLabels": {
+            "label": "Mygtukų etiketės",
+            "description": "Siauri terminalai automatiškai rodo tik piktogramas.",
+            "labeled": "Piktogramos ir etiketės",
+            "icons": "Tik piktogramos"
+          },
+          "terminalToolbarButtons": {
+            "label": "Mygtukai",
+            "description": "Įjunkite arba išjunkite mygtukus ir pakeiskite jų tvarką.",
+            "reset": "Atstatyti",
+            "moveUp": "Perkelti aukštyn",
+            "moveDown": "Perkelti žemyn",
+            "tmuxHint": "Rodoma tik prijungus tmux"
+          },
+          "keepOpenOnExit": {
+            "label": "Išėjus palikti skirtuką atidarytą"
+          },
+          "forwardX11": {
+            "label": "X11 persiuntimas",
+            "description": "Rodyti grafinių programų langus, kuriuos paleidžiate terminale, pvz., xclock ar nustatymų įrankį. Reikia nustatyti X serverį Nustatymuose, SSH terminale ir hoste įjungti X11Forwarding yes."
+          }
+        },
+        "user": {
+          "commandAutocomplete": {
+            "label": "Komandų užbaigimas",
+            "description": "Spauskite Tab, kai rašote komandos pavadinimą, kad pasirinktumėte iš anksčiau vykdytų komandų. Failų pavadinimai ir argumentai vis tiek bus užbaigiami komandinėje eilutėje."
+          },
+          "customThemes": {
+            "label": "Išsaugotos temos"
+          },
+          "macrosAlwaysShowActions": {
+            "label": "Visada rodyti makro mygtukus",
+            "description": "Palikti paleidimo ir šalinimo mygtukus po kiekvienu makru matomus. Išjungus, jie bus rodomi tik užvedus pelę."
+          },
+          "historyAlwaysShowActions": {
+            "label": "Visada rodyti istorijos mygtukus",
+            "description": "Palikti kopijavimo ir šalinimo mygtukus po kiekviena komanda matomus. Išjungus, jie bus rodomi tik užvedus pelę."
+          },
+          "displayTitle": "Ekrano nustatymai",
+          "zmodem": {
+            "label": "rz ir sz failų perdavimai",
+            "description": "Įkelkite ir atsisiųskite failus naudodami rz ir sz (lrzsz) tiesiai terminale."
+          },
+          "rightClickAction": {
+            "label": "Dešinysis pelės spustelėjimas terminale",
+            "description": "Laikykite nuspaustą „Shift“, kad atidarytumėte terminalo meniu vietoj to, arba kopijuokite ir įklijuokite, jei čia pasirinkote meniu.",
+            "copyPaste": "Kopijuoti arba įklijuoti",
+            "menu": "Terminalo meniu",
+            "native": "Naršyklės meniu"
+          },
+          "ctrlVPaste": {
+            "label": "Ctrl+V įklijuoja",
+            "description": "Išjungus, Ctrl+V bus siunčiamas į shell aplinką. Ctrl+Shift+V vis tiek įklijuos."
+          },
+          "copyOnSelect": {
+            "label": "Automatiškai kopijuoti pažymėtą tekstą",
+            "description": "Tekstas kopijuojamas iškart jį pažymėjus terminale."
+          },
+          "gpuRendering": {
+            "label": "GPU vaizdavimas",
+            "description": "Terminalą piešti naudojant WebGL, kas gerai tinka intensyviam išvesties srautui. Išjunkite, jei tekstas atrodo neteisingai."
+          },
+          "inlineImages": {
+            "label": "Vaizdai tekste",
+            "description": "Rodyti vaizdus, kuriuos programos išveda naudodamos sixel arba iTerm vaizdo formatą, pvz., chafa ar yazi peržiūras."
+          }
+        }
+      },
+      "palette": {
+        "localTerminal": "Vietinis terminalas"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Naudoti gyvus terminalo seansus",
+          "description": "Leisti kitoms funkcijoms, pvz., seansų dalinimuisi ir įrašymui, pasiekti jūsų gyvus terminalo seansus."
+        },
+        "history": {
+          "title": "Skaityti komandų istoriją",
+          "description": "Leisti kitoms funkcijoms, pvz., AI asistentui, skaityti jūsų komandų istoriją."
+        },
+        "monitor": {
+          "title": "Stebėti visų sesijas",
+          "description": "Leidžia kitoms funkcijoms, pvz., sesijų įrašymui, rodyti, stebėti ir baigti visų vartotojų aktyvias terminalo sesijas."
+        }
+      },
+      "hosts": {
+        "tabTerminal": "Terminalas",
+        "addHost": "Pridėti serverį",
+        "applyGlobalThemeTooltip": "Taikyti šią temą",
+        "backgroundImageDesc": "Pasirenkama URL terminalo fono paveikslėliui",
+        "backgroundImageLabel": "Fono paveikslėlio URL",
+        "backgroundImageOpacityLabel": "Fono paveikslėlio skaidrumas",
+        "backspaceMode": "Backspace režimas",
+        "backspaceModeControlH": "Control-H (BS)",
+        "backspaceModeLabel": "Backspace režimas",
+        "backspaceModeNormal": "Normalus (DEL)",
+        "behaviorAndAdvanced": "Elgsena ir išplėstiniai nustatymai",
+        "bellStyle": "Varpelio stilius",
+        "bellStyleBoth": "Abu",
+        "bellStyleLabel": "Varpelio stilius",
+        "bellStyleNone": "Nėra",
+        "bellStyleSound": "Garsas",
+        "bellStyleVisual": "Vaizdas",
+        "colorTheme": "Spalvų tema",
+        "cursorBlink": "Kursoriaus mirksėjimas",
+        "cursorBlinking": "Kursoriaus mirksėjimas",
+        "cursorBlinkingDesc": "Įgalinti terminalo kursoriaus mirksėjimo animaciją",
+        "cursorStyle": "Kursoriaus stilius",
+        "cursorStyleBar": "Juostelė",
+        "cursorStyleBlock": "Blokas",
+        "cursorStyleLabel": "Kursoriaus stilius",
+        "cursorStyleUnderline": "Pabraukimas",
+        "customThemeAnsiColors": "ANSI spalvos",
+        "customThemeBackground": "Fonas",
+        "customThemeBlack": "Juoda",
+        "customThemeBlue": "Mėlyna",
+        "customThemeBrightBlack": "Šviesi juoda",
+        "customThemeBrightBlue": "Šviesi mėlyna",
+        "customThemeBrightCyan": "Šviesi žalsvai mėlyna",
+        "customThemeBrightGreen": "Šviesi žalia",
+        "customThemeBrightMagenta": "Šviesi purpurinė",
+        "customThemeBrightRed": "Šviesi raudona",
+        "customThemeBrightWhite": "Šviesi balta",
+        "customThemeBrightYellow": "Šviesi geltona",
+        "customThemeColors": "Pasirinktinės spalvos",
+        "customThemeCursor": "Kursorius",
+        "customThemeCursorAccent": "Kursoriaus akcentas",
+        "customThemeCyan": "Žalsvai mėlyna",
+        "customThemeForeground": "Priekinis planas",
+        "customThemeGreen": "Žalia",
+        "customThemeMagenta": "Purpurinė",
+        "customThemeRed": "Raudona",
+        "customThemeResetTooltip": "Atstatyti numatytuosius",
+        "customThemeSelection": "Pažymėjimas",
+        "customThemeWhite": "Balta",
+        "customThemeYellow": "Geltona",
+        "deleteGlobalThemeTooltip": "Šalinti šią temą",
+        "docsLink": "Peržiūrėti dokumentaciją",
+        "enableAutoMosh": "Įgalinti automatinį Mosh",
+        "enableAutoMoshDesc": "Jei prieinamas, naudoti Mosh vietoj SSH",
+        "enableAutoTmux": "Įgalinti automatinį tmux",
+        "autoTmuxAskWhenOne": "Klausti, kai egzistuoja viena sesija",
+        "autoTmuxAskWhenOneDesc": "Rodyti sesijos pasirinkimą net ir esant vienai tmux sesijai, kad nauja kortelė galėtų pradėti savo sesiją, o ne prisijungti prie esamos",
+        "enableAutoTmuxDesc": "Paleidus komandinę eilutę tmux viduje, ji ir joje vykdomi procesai išliks aktyvūs net atjungus ar perkrovus naršyklę (tmux turi būti įdiegtas serveryje)",
+        "fastScrollModifier": "Greito slinkimo modifikatorius",
+        "fastScrollModifierAlt": "Alt",
+        "fastScrollModifierCtrl": "Ctrl",
+        "fastScrollModifierLabel": "Greito slinkimo modifikatorius",
+        "fastScrollModifierShift": "Shift",
+        "fastScrollSensitivity": "Greito slinkimo jautrumas",
+        "fastScrollSensitivityLabel": "Greito slinkimo jautrumas",
+        "fontFamily": "Šrifto šeima",
+        "fontFamilyCustomHint": "Pasirinkite įtrauktą šriftą arba pasirinkite „Pasirinktinis“ ir įveskite tikslią šrifto pavadinimą, jau įdiegtą jūsų sistemoje (pvz., MesloLGS NF, Noto Sans Mono). Termix negali įdiegti šriftų už jus – pirmiausia įdiekite jį savo operacinėje sistemoje.",
+        "fontFamilyCustomOption": "Pasirinktinis...",
+        "fontFamilyCustomPlaceholder": "Tikslus šrifto pavadinimas, pvz., MesloLGS NF",
+        "fontFamilyLabel": "Šrifto šeima",
+        "fontSize": "Šrifto dydis",
+        "fontSizeLabel": "Šrifto dydis",
+        "hostNotFound": "Serveris nerastas",
+        "letterSpacing": "Rašmenų tarpas",
+        "letterSpacingPx": "Rašmenų tarpas (px)",
+        "paddingPx": "Atitraukimas (px)",
+        "lineHeight": "Eilučių aukštis",
+        "lineHeightLabel": "Eilučių aukštis",
+        "linkClickBehaviorConfirm": "Rodyti langą atidarymui arba kopijavimui",
+        "linkClickBehaviorDesc": "Valdo, kas nutinka paspaudus nuorodą terminale. Ctrl+paspaudimas (Cmd+paspaudimas „Mac“ kompiuteriuose) visada ją atidaro iškart. Naudokite „Numatytoji“, kad sekti programos lygio nustatymą.",
+        "linkClickBehaviorDirect": "Atidaryti tiesiogiai",
+        "linkClickBehaviorModifier": "Atidaryti su Ctrl+paspaudimu (Cmd+paspaudimu „Mac“ kompiuteriuose)",
+        "linkClickBehaviorLabel": "Nuorodos spustelėjimo elgsena",
+        "loadingHost": "Įkeliamas serveris...",
+        "localEchoAuto": "Automatinis",
+        "localEchoDesc": "Lokaliai numatyti saugius spausdinamus klavišus esant lėtam ryšiui. Slaptažodžių užklausos ir valdymo įvestis niekada nėra atspausdinami.",
+        "localEchoLabel": "Lokalus atspausdinimas",
+        "localEchoOff": "Išjungta",
+        "localEchoOn": "Visada įjungta",
+        "macOptionIsMetaLabel": "„Option“ klavišas siunčia „Meta“",
+        "macOptionIsMetaShortDesc": "Išjunkite, kad macOS su „Option“/„Alt“ klavišu būtų galima rašyti specialius simbolius (pvz., @ arba |), o ne siųsti „Meta“",
+        "moshCommand": "„MOSH“ komanda",
+        "moshCommandLabel": "„MOSH“ komanda",
+        "noSavedThemes": "Dar nėra išsaugotų temų",
+        "none": "Nėra",
+        "passwordPromptAutoFillDesc": "Siūlyti įvesti išsaugotą slaptažodį, kai terminalas jo prašo. Išjunkite, kad šiam hostui niekada nebūtų automatiškai įvedamas joks slaptažodis.",
+        "passwordPromptAutoFillLabel": "Siūlyti automatinį slaptažodžio įvedimą",
+        "autoReconnectLabel": "Automatinis perklijavimas",
+        "autoReconnectDesc": "Automatiškai perklijuoti, kai nutrūksta SSH ryšys (pvz., dėl tinklo sutrikimo arba miego režimo). Išlaiko slinkimo istoriją.",
+        "rightClickSelectsWord": "Dešinys pelės paspaudimas pažymi žodį",
+        "rightClickSelectsWordLabel": "Dešinys pelės paspaudimas pažymi žodį",
+        "rightClickSelectsWordShortDesc": "Pažymėti žodį po kursoriumi paspaudus dešinį pelės klavišą",
+        "wheelZoomLabel": "Mastelio keitimas su Ctrl/Cmd + slinkimu",
+        "wheelZoomShortDesc": "Keisti šrifto dydį slinkiant, laikant nuspaustą Ctrl arba Cmd",
+        "saveAsGlobalTheme": "Išsaugoti kaip globalią temą",
+        "saveGlobalThemeError": "Nepavyko išsaugoti temos",
+        "saveGlobalThemeNamePrompt": "Įveskite šios temos pavadinimą",
+        "saveGlobalThemeSuccess": "Tema išsaugota",
+        "savedThemesLabel": "Išsaugotos temos",
+        "scrollbackBufferLabel": "Slinkimo buferis",
+        "scrollbackMaxLines": "Maksimalus istorijoje išsaugomų eilučių skaičius",
+        "sudoPasswordAutoFill": "„Sudo“ slaptažodžio automatinis įvedimas",
+        "sudoPasswordAutoFillDesc": "Išsaugoti „sudo“ slaptažodį, kad hosto metrikos, terminalo užklausos ir kt. galėtų automatiškai vykdyti privilegijuotas komandas.",
+        "sudoPasswordAutoFillLabel": "„Sudo“ slaptažodžio automatinis įvedimas",
+        "suPasswordAutoFillLabel": "Automatinis su slaptažodžio užpildymas",
+        "suPasswordAutoFillDesc": "Su užklausoje pasiūlyti slaptažodį, išsaugotą kitame serveryje su tuo pačiu adresu ir vartotoju, į kurį su perjungia",
+        "syntaxCategoryIpAddresses": "IP adresai",
+        "syntaxCategoryIpAddressesDesc": "192.168.1.1, 10.0.0.1:8080",
+        "syntaxCategoryLogLevels": "Žurnalų lygiai",
+        "syntaxCategoryLogLevelsDesc": "error, warn, info, debug, fatal",
+        "syntaxCategoryNumbers": "Pažymėti skaičiai",
+        "syntaxCategoryNumbersDesc": "port 8080, exit 1, status 404",
+        "syntaxCategoryPaths": "Failų keliai",
+        "syntaxCategoryPathsDesc": "/usr/share/doc, ~/file.txt",
+        "syntaxCategoryTimestamps": "Laiko žymos",
+        "syntaxCategoryTimestampsDesc": "[12:34:56], 2024-01-15",
+        "syntaxCategoryUrls": "URL",
+        "syntaxCategoryUrlsDesc": "https://example.com",
+        "syntaxHighlightingDesc": "Spalvoti terminalo išvestį (klaidas, kelius, IP, laiko žymas)",
+        "syntaxHighlightingLabel": "Sintaksės paryškinimas",
+        "terminalAppearance": "Terminalo išvaizda",
+        "theme": "Tema",
+        "themePreview": "Temos peržiūra",
+        "useSSHTitleDesc": "Atnaujinti kortelės pavadinimą iš shell langelio pavadinimo, o ne iš hosto pavadinimo",
+        "useSSHTitleLabel": "Naudoti SSH langelio pavadinimą",
+        "proxmoxLastSyncStatus": {
+          "success": "Sėkminga"
+        },
+        "guac": {
+          "permissionLevel": "Leidimų lygis"
+        },
+        "deleteGlobalThemeConfirm": "Ištrinti temą {{name}}?",
+        "keepOpenOnExitLabel": "Išėjus palikti skirtuką atidarytą",
+        "keepOpenOnExitDesc": "Kai komandinė eilutė baigia darbą arba jungtis nutrūksta, palikti skirtuką ir jo išvestį. Paspauskite Enter, kad prisijungtumėte iš naujo."
+      },
+      "nav": {
+        "history": "Istorija",
+        "localTerminal": "Vietinis terminalas",
+        "terminal": "Terminalas",
+        "macros": "Makrokomandos"
+      },
+      "keybindings": {
+        "openLocalTerminal": "Atidaryti naują vietinę komandinę eilutę",
+        "copy": "Kopijuoti pasirinkimą",
+        "paste": "Įklijuoti",
+        "clearConsole": "Išvalyti konsolę",
+        "sendControlCode": "Siųsti Ctrl+raidės signalą",
+        "sendText": "Siųsti tekstą",
+        "controlCodeLabel": "Raidė",
+        "textLabel": "Siunčiamas tekstas",
+        "appendEnterLabel": "Paspausti Enter po siuntimo",
+        "clipboardPermissionNote": "Kai kuriuose naršyklose pirmą kartą naudojant gali būti paprašyta leisti naudoti iškarpinę.",
+        "textRequired": "Įveskite siunčiamą tekstą",
+        "controlCodeRequired": "Įveskite vieną raidę valdymo kodui",
+        "builtIn": {
+          "copyCtrlC": "Kopijuoti pasirinkimą (Ctrl+C, tik kai tekstas pažymėtas)",
+          "copyCtrlShiftC": "Kopijuoti pasirinkimą (Ctrl+Shift+C)",
+          "copyCmdC": "Kopijuoti pasirinkimą (Cmd+C)",
+          "pasteCtrlShiftV": "Įklijuoti iš iškarpinės (Ctrl+Shift+V)",
+          "ctrlW": "Siųsti Ctrl+W į shell (užblokuota, kad neužvertų naršyklės skirtuko)",
+          "ctrlT": "Siųsti Ctrl+T į shell (užblokuota, kad neatvertų naršyklės skirtuko)",
+          "ctrlN": "Siųsti Ctrl+N į shell (užblokuota, kad neatvertų naršyklės lango)",
+          "ctrlQ": "Siųsti Ctrl+Q į shell (užblokuota, kad neišeitų iš naršyklės)"
+        },
+        "toggleBroadcast": "Įjungti arba išjungti transliavimą"
+      },
+      "macros": {
+        "title": "Makrokomandos",
+        "description": "Vykdyti išsaugotą komandų seką terminale ir reaguoti į tai, ką serveris siunčia atgal.",
+        "target": "Tikslas",
+        "noTerminal": "Terminalas neatidarytas",
+        "empty": "Dar nėra makrokomandų",
+        "emptyHint": "Sukurkite makrokomandą, kad automatizuotumėte terminalo veiksmus, pavyzdžiui, prisijungimą, paslaugos paleidimą iš naujo ar atsakymus į užklausas.",
+        "create": "Nauja makrokomanda",
+        "noMatches": "Nėra atitinkančių makrokomandų.",
+        "stepCount_one": "{{count}} žingsnis",
+        "stepCount_few": "{{count}} žingsniai",
+        "stepCount_many": "{{count}} žingsnių",
+        "stepCount_other": "{{count}} žingsnių",
+        "back": "Atgal į makrokomandas",
+        "name": "Pavadinimas",
+        "namePlaceholder": "Paleisti svetainės serverį iš naujo",
+        "nameRequired": "Prieš išsaugodami suteikite makrokomandai pavadinimą",
+        "descriptionLabel": "Aprašymas",
+        "descriptionPlaceholder": "Ką ši makrokomanda daro (nebūtina)",
+        "save": "Išsaugoti",
+        "saved": "Makrokomanda išsaugota",
+        "saveFailed": "Nepavyko išsaugoti makrokomandos",
+        "delete": "Pašalinti",
+        "deleteTitle": "Pašalinti šią makrokomandą?",
+        "deleteBody": "„{{name}}“ bus pašalinta visam laikui. Šio veiksmo negalima atšaukti.",
+        "deleted": "Makrokomanda pašalinta",
+        "cancel": "Atšaukti",
+        "run": "Vykdyti",
+        "stop": "Sustabdyti",
+        "running": "Vykdoma...",
+        "completed": "Makrokomanda baigta",
+        "failed": "Makrokomanda nepavyko",
+        "timedOut": "Laiko limitas pasibaigė laukiant {{pattern}}",
+        "needTerminal": "Pirmiausia atidarykite ir prisijunkite prie terminalo",
+        "noSteps": "Ši makrokomanda dar neturi žingsnių. Pridėkite vieną žemiau.",
+        "addStep": "Pridėti žingsnį",
+        "removeStep": "Pašalinti žingsnį",
+        "confirmRunTitle": "Vykdyti šį makrokomandą?",
+        "confirmRunBody": "„{{name}}“ siųs komandas į {{host}}.",
+        "confirmRunAction": "Vykdyti makrokomandą",
+        "stepTypes": {
+          "send": {
+            "label": "Siųsti komandą",
+            "help": "Įveda tekstą į terminalą, lyg jį būtų įvedę patys."
+          },
+          "wait": {
+            "label": "Laukti išvesties",
+            "help": "Pauzė, kol serveris išspausdins nurodytą tekstą, pavyzdžiui, slaptažodžio prašymą."
+          },
+          "delay": {
+            "label": "Pauzė",
+            "help": "Palaukia nustatytą laiką prieš kitą žingsnį."
+          },
+          "if": {
+            "label": "Jei išvestyje yra",
+            "help": "Patikrina viską, ką serveris iki šiol išspausdino, tada vykdo vieną iš dviejų šakų."
+          },
+          "repeat": {
+            "label": "Kartoti",
+            "help": "Vykdo jo viduje esančius žingsnius nustatytą skaičių kartų."
+          }
+        },
+        "send": {
+          "text": "Komanda arba tekstas",
+          "textPlaceholder": "systemctl restart nginx",
+          "pressEnter": "Po siuntimo paspausti Enter"
+        },
+        "wait": {
+          "pattern": "Laukti, kol išvestyje bus",
+          "patternPlaceholder": "password:",
+          "timeout": "Atsisakyti po",
+          "onTimeout": "Jei niekada nepasirodys",
+          "stop": "Sustabdyti makrokomandą",
+          "continue": "Vis tiek tęsti"
+        },
+        "delay": {
+          "duration": "Laukti"
+        },
+        "ifStep": {
+          "pattern": "Jei išvestyje yra",
+          "patternPlaceholder": "Active: active (running)",
+          "then": "Tada atlikite tai",
+          "else": "Kitu atveju atlikite tai"
+        },
+        "repeat": {
+          "count": "Kartų skaičius",
+          "times": "kartus"
+        },
+        "match": {
+          "useRegex": "Derinti su reguliariąja išraiška",
+          "invalidRegex": "Neteisinga reguliari išraiška, ji bus derinama kaip paprastas tekstas"
+        },
+        "seconds": "sekundes",
+        "search": "Ieškoti makrokomandų",
+        "settingsTitle": "Makrokomandų nustatymai"
+      },
+      "errors": {
+        "remoteServerRequired": "Reikalingas nuotolinis serveris. Nustatymuose prijunkite nuotolinį serverį, kad galėtumėte naudoti šį ryšio tipą."
+      },
+      "plugin": {
+        "name": "SSH terminalas",
+        "description": "SSH terminalo sesijos su skirtukais, padalintu ekranu, istorija, makrokomandomis ir vietine komandine eilute darbalaukio programoje."
+      },
+      "zmodem": {
+        "waiting": "Serveris laukia failų (rz).",
+        "choose": "Pasirinkti failus",
+        "sending": "Įkeliamas {{name}}",
+        "receiving": "Atsisiunčiamas {{name}}",
+        "cancel": "Atšaukti perdavimą"
+      },
+      "terminalTools": {
+        "broadcast": {
+          "start": "Transliuoti įvestį",
+          "stop": "Sustabdyti transliavimą",
+          "stopShort": "Sustabdyti",
+          "on": "Transliavimas įjungtas",
+          "paused": "Transliavimas pristabdytas",
+          "pausedForPassword": "Pristabdyta laukiant slaptažodžio",
+          "pause": "Pristabdyti",
+          "resume": "Tęsti",
+          "members_one": "{{count}} terminalas",
+          "members_few": "{{count}} terminalai",
+          "members_many": "{{count}} terminalų",
+          "members_other": "{{count}} terminalų",
+          "allOpen": "Visi atidaryti",
+          "thisSplit": "Šis padalintas vaizdas",
+          "sameFolder": "Toje pačioje aplankelyje",
+          "offline": "Neprisijungę",
+          "offlineCount_one": "{{count}} neprisijungęs",
+          "offlineCount_few": "{{count}} neprisijungę",
+          "offlineCount_many": "{{count}} neprisijungusių",
+          "offlineCount_other": "{{count}} neprisijungusių",
+          "openMore": "Atidarykite kitą terminalą, kad galėtumėte transliuoti į jį",
+          "compose": "Rašyti",
+          "composeHint": "Parašykite komandą. Ctrl+Enter išsiųs ją grupei",
+          "send": "Siųsti",
+          "pressEnter": "Paspauskite Enter",
+          "skipped_one": "Praleistas {{count}} terminalas, kuris yra neprisijungęs arba prašo slaptažodžio",
+          "skipped_few": "Praleisti {{count}} terminalai, kurie yra neprisijungę arba prašo slaptažodžio",
+          "skipped_many": "Praleista {{count}} terminalų, kurie yra neprisijungę arba prašo slaptažodžio",
+          "skipped_other": "Praleista {{count}} terminalų, kurie yra neprisijungę arba prašo slaptažodžio"
+        },
+        "fill": {
+          "label": "Užpildyti slaptažodį",
+          "done_one": "Slaptažodis užpildytas {{count}} terminaluose",
+          "done_few": "Slaptažodis užpildytas {{count}} terminaluose",
+          "done_many": "Slaptažodis užpildytas {{count}} terminalų",
+          "done_other": "Slaptažodis užpildytas {{count}} terminalų",
+          "noPassword_one": "Nėra išsaugoto slaptažodžio {{count}} terminalui",
+          "noPassword_few": "Nėra išsaugoto slaptažodžio {{count}} terminalams",
+          "noPassword_many": "Nėra išsaugoto slaptažodžio {{count}} terminalų",
+          "noPassword_other": "Nėra išsaugoto slaptažodžio {{count}} terminalų",
+          "notAsking_one": "{{count}} terminalas neprašo slaptažodžio",
+          "notAsking_few": "{{count}} terminalai neprašo slaptažodžio",
+          "notAsking_many": "{{count}} terminalų neprašo slaptažodžio",
+          "notAsking_other": "{{count}} terminalų neprašo slaptažodžio"
+        },
+        "find": {
+          "all": "Ieškoti visuose terminaluose",
+          "badRegex": "Ši reguliarioji išraiška neteisinga",
+          "capped": "Rodomi pirmieji {{count}} rezultatai"
+        },
+        "watch": {
+          "title": "Stebėti išvestį",
+          "note": "Taisyklės veikia, kol Termix yra atidarytas. Pranešimuose nurodoma taisyklės ir serverio pavadinimai, bet niekada ne pati išvestis.",
+          "name": "Taisyklės pavadinimas",
+          "when": "Pranešti, kai",
+          "kindMatch": "Išvestis atitinka",
+          "kindQuiet": "Išvestis nutyla",
+          "kindActivity": "Nauja išvestis fone",
+          "pattern": "Tekstas, kurį ieškoti",
+          "seconds": "Tylos sekundžių skaičius",
+          "add": "Pridėti taisyklę",
+          "delete": "Šalinti taisyklę",
+          "describeMatch": "Atitinka {{pattern}}",
+          "describeQuiet_one": "Tyla {{count}} sekundę",
+          "describeQuiet_few": "Tyla {{count}} sekundes",
+          "describeQuiet_many": "Tyla {{count}} sekundžių",
+          "describeQuiet_other": "Tyla {{count}} sekundžių",
+          "describeActivity": "Nauja išvestis fone",
+          "nameRequired": "Pavadinkite taisyklę",
+          "patternRequired": "Įveskite tekstą, kurį ieškoti",
+          "badRegex": "Ši reguliarioji išraiška neteisinga",
+          "secondsRequired": "Įveskite 1 sekundę arba daugiau",
+          "fired": "{{rule}} serveryje {{host}}",
+          "saveFailed": "Nepavyko išsaugoti stebėjimo taisyklių",
+          "active_one": "{{count}} stebėjimo taisyklė įjungta",
+          "active_few": "{{count}} stebėjimo taisyklės įjungtos",
+          "active_many": "{{count}} stebėjimo taisyklių įjungta",
+          "active_other": "{{count}} stebėjimo taisyklių įjungta"
+        },
+        "output": {
+          "save": "Išsaugoti išvestį",
+          "copy": "Kopijuoti išvestį",
+          "saveSelection": "Išsaugoti pasirinkimą",
+          "empty": "Nėra ko išsaugoti",
+          "copied": "Išvestis nukopijuota",
+          "copyFailed": "Nepavyko nukopijuoti išvesties"
+        },
+        "fix": {
+          "resetDisplay": "Atstatyti ekraną",
+          "clearScrollback": "Išvalyti slinkimo istoriją",
+          "resetShell": "Atstatyti komandinę eilutę",
+          "resetShellTitle": "Atstatyti komandinę eilutę?",
+          "resetShellDescription": "Tai komandinėje eilutėje įveda „stty sane“ ir „reset“. Bet koks eilutėje esantis tekstas bus paleistas kartu."
+        },
+        "keys": {
+          "title": "Siųsti klavišą",
+          "custom": "Ctrl + raidė",
+          "customTitle": "Siųsti Ctrl + raidę",
+          "customDescription": "Įveskite raidę, kurią norite siųsti su Ctrl"
+        },
+        "menu": {
+          "copy": "Kopijuoti",
+          "paste": "Įklijuoti",
+          "selectAll": "Pažymėti viską",
+          "find": "Ieškoti",
+          "clear": "Išvalyti"
+        },
+        "openTerminalFirst": "Atidarykite SSH terminalą, kad galėtumėte naudoti jo įrankius"
+      },
+      "operations": {
+        "check": {
+          "title": "Patikrinti SSH prisijungimą"
+        },
+        "history": {
+          "title": "Naujausios komandos"
+        },
+        "open": {
+          "title": "Atidaryti terminalo sesiją",
+          "description": "Atidaro tikrą terminalą serveryje, kuris lieka atidarytas tarp iškvietimų, skirtas programoms, kurios užduoda klausimus arba veikia nuolat. Grąžina sesijos ID. Naudotojas gali atidaryti tą pačią sesiją skirtuke, kad stebėtų arba perimtų kontrolę. Vienam komandos vykdymui paprasčiau naudoti „Vykdymo komandą“."
+        },
+        "send": {
+          "title": "Rašyti į terminalo sesiją",
+          "description": "Įveda tekstą į sesiją, sukurtą operacija „Atidaryti terminalo sesiją“, ir grąžina, ką serveris išspausdino po to. resourceKey yra sesijos ID.",
+          "text": "Tekstas",
+          "enter": "Po to paspausti Enter",
+          "wait": "Laukti išvesties (sekundžių)"
+        },
+        "screen": {
+          "title": "Skaityti terminalo sesiją",
+          "description": "Grąžina naujausią sesijos išvestį, sukurtą operacija „Atidaryti terminalo sesiją“, kaip paprastą tekstą. resourceKey yra sesijos ID."
+        },
+        "close": {
+          "title": "Uždaryti terminalo sesiją",
+          "description": "Baigia sesiją, sukurtą operacija „Atidaryti terminalo sesiją“. resourceKey yra sesijos ID."
+        },
+        "run": {
+          "title": "Vykdymo komandą",
+          "description": "Vykdo shell komandą serveryje per SSH ir grąžina jos išvestį bei išėjimo kodą. Terminalo nėra, todėl programos, kurios užduoda klausimus, negaus atsakymo.",
+          "command": "Komanda",
+          "timeout": "Sustabdyti po (sekundžių)"
+        },
+        "login": {
+          "title": "SSH prisijungimas"
+        },
+        "sessions": {
+          "title": "Atidarytos terminalo sesijos"
+        },
+        "session": {
+          "title": "Terminalo sesijos",
+          "state": "Būsena",
+          "started": "Pradėta"
+        }
+      },
+      "card": {
+        "title": "Atidaryti terminalai",
+        "loading": "Įkeliamas...",
+        "empty": "Nėra atidarytų terminalo sesijų",
+        "agent": "MI",
+        "connected": "Prijungta",
+        "detached": "Atsijungta",
+        "tmux": "tmux {{name}}",
+        "refresh": "Atnaujinti"
+      }
     }
   }
 }
