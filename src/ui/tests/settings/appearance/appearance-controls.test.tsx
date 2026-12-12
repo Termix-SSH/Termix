@@ -16,8 +16,8 @@ vi.mock("@/api/open-tabs-api", () => prefsApi);
 
 const lookApi = vi.hoisted(() => ({
   getLook: vi.fn(),
-  saveUserLook: vi.fn(async () => {}),
-  saveDefaultLook: vi.fn(),
+  saveUserTheme: vi.fn(async () => {}),
+  saveDefaultTheme: vi.fn(),
 }));
 vi.mock("@/api/look-api", () => lookApi);
 
@@ -48,7 +48,7 @@ beforeEach(() => {
   prefsApi.saveUserPreferences.mockClear();
   theme.setTheme.mockClear();
   theme.setThemePreview.mockClear();
-  lookApi.saveUserLook.mockClear();
+  lookApi.saveUserTheme.mockClear();
 });
 
 describe("isHexColor", () => {
@@ -82,7 +82,7 @@ describe("useAppearanceSettings", () => {
         theme: "nord",
       }),
     );
-    expect(lookApi.saveUserLook).toHaveBeenCalledWith({ themeId: "nord" });
+    expect(lookApi.saveUserTheme).toHaveBeenCalledWith("nord");
     expect(prefsApi.saveUserPreferences).toHaveBeenCalledWith({
       fontSize: "lg",
     });
@@ -118,7 +118,7 @@ describe("useAppearanceSettings in local mode", () => {
       result.current.setTheme("nord");
     });
     await waitFor(() =>
-      expect(lookApi.saveUserLook).toHaveBeenCalledWith({ themeId: null }),
+      expect(lookApi.saveUserTheme).toHaveBeenCalledWith(null),
     );
     expect(prefsApi.saveUserPreferences).not.toHaveBeenCalledWith({
       theme: "nord",

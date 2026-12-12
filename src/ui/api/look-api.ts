@@ -1,27 +1,12 @@
 import { authApi } from "@/main-axios";
 
-/** A layout or theme plugin the server found but could not load. */
-export interface UnavailableLook {
-  id: string;
-  version: string | null;
-  layouts: string[];
-  themes: string[];
-  error: string;
-}
-
-/** Everything the browser picks the layout and theme from. */
+/** Everything the browser picks the theme from. */
 export interface LookResponse {
-  layoutId: string | null;
   themeId: string | null;
-  /** Admin defaults. */
-  defaults: { layout: string | null; theme: string | null };
-  /** The default-look plugin's layout and theme. */
-  defaultLook: { layout: string | null; theme: string | null };
-  /** TERMIX_SAFE_LAYOUT is set on the server. */
-  safeLayout: boolean;
-  /** TERMIX_SAFE_MODE is set: only layout and theme plugins run. */
+  /** Admin default. */
+  defaults: { theme: string | null };
+  /** TERMIX_SAFE_MODE is set: plugins do not run. */
   safeMode?: boolean;
-  unavailable: UnavailableLook[];
 }
 
 export async function getLook(): Promise<LookResponse> {
@@ -29,22 +14,17 @@ export async function getLook(): Promise<LookResponse> {
   return response.data;
 }
 
-/** The user's own layout and theme; null follows the default. */
-export async function saveUserLook(look: {
-  layoutId?: string | null;
-  themeId?: string | null;
-}): Promise<void> {
-  await authApi.put("/user-preferences", look);
+/** The user's own theme; null follows the default. */
+export async function saveUserTheme(themeId: string | null): Promise<void> {
+  await authApi.put("/user-preferences", { themeId });
 }
 
-/** Admin only. Null clears a default. */
-export async function saveDefaultLook(defaults: {
-  layout?: string | null;
-  theme?: string | null;
-}): Promise<{ layout: string | null; theme: string | null }> {
-  const response = await authApi.put(
-    "/user-preferences/look/defaults",
-    defaults,
-  );
+/** Admin only. Null clears the default. */
+export async function saveDefaultTheme(
+  theme: string | null,
+): Promise<{ theme: string | null }> {
+  const response = await authApi.put("/user-preferences/look/defaults", {
+    theme,
+  });
   return response.data;
 }

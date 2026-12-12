@@ -658,7 +658,7 @@ export {
   FONT_SIZES,
   UI_FONTS,
 } from "@/lib/theme";
-export { registerLayout } from "@/look/layout-registry";
+export { registerLayout } from "@/look/retired-layouts";
 export { useChooseTheme } from "@/look/use-look-theme";
 export {
   type AccessRecord,
@@ -827,7 +827,7 @@ export { OPEN_PLUGINS_EVENT } from "@/plugins/open-plugins";
 export { isPrerelease } from "@/plugins/plugin-model";
 export { usePluginHostSections } from "@/settings/HostPluginSections";
 export { SettingsFieldRow } from "@/settings/SettingsFields";
-export { LookSettings } from "@/look/LookSettings";
+export { DefaultThemeSettings as LookSettings } from "@/look/DefaultThemeSettings";
 export { useThemeOptions } from "@/settings/appearance/appearance-controls";
 export {
   hasVisibleFields,

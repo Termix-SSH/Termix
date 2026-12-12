@@ -1,0 +1,38 @@
+.solarized {
+  --background: #002b36;
+  --foreground: #b7c4c4;
+  --card: #073642;
+  --card-foreground: #b7c4c4;
+  --popover: #073642;
+  --popover-foreground: #b7c4c4;
+  --primary: #268bd2;
+  --primary-foreground: #002b36;
+  --secondary: #0b4654;
+  --secondary-foreground: #b7c4c4;
+  --surface: #073642;
+  --surface-dim: #00212b;
+  --muted: #0b4654;
+  --muted-foreground: #9fb3b3;
+  --accent: #105667;
+  --accent-foreground: #d5dddd;
+  --destructive: #dc322f;
+  --border: #20464f;
+  --input: rgba(159, 179, 179, 0.16);
+  --ring: #268bd2;
+  --chart-1: #dc322f;
+  --chart-2: #2aa198;
+  --chart-3: #859900;
+  --chart-4: #b58900;
+  --chart-5: #6c71c4;
+  --radius: 0.625rem;
+  --sidebar: #073642;
+  --sidebar-foreground: #b7c4c4;
+  --sidebar-primary: #268bd2;
+  --sidebar-primary-foreground: #002b36;
+  --sidebar-accent: #105667;
+  --sidebar-accent-foreground: #d5dddd;
+  --sidebar-border: #254f59;
+  --sidebar-ring: #268bd2;
+  --warning: #b58900;
+  --terminal-bg: #002b36;
+}

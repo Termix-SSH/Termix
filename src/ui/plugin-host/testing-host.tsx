@@ -697,7 +697,6 @@ export {
   setPluginSummaries,
 } from "@/plugin-host/plugin-store";
 export { setPermissionsForTesting } from "@/hooks/use-permissions";
-export { getRegisteredLayout } from "@/look/layout-registry";
 export { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
 export { ServerStatusProvider } from "@/lib/ServerStatusContext";
 export { TabPortals } from "@/shell/stage/TabPortals";

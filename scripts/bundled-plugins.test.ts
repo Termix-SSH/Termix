@@ -736,13 +736,9 @@ describe("plugin profiles", () => {
     ).toThrow(/unknown plugin profile/);
   });
 
-  it("keeps the real file valid with a default look in the minimal tier", () => {
+  it("keeps the real file valid, with only core in the minimal tier", () => {
     const real = loadBundledPlugins(path.resolve(__dirname, ".."));
-    const minimal = pluginsForProfile(real, "minimal");
-    expect(minimal.length).toBeGreaterThan(0);
-    expect(minimal.every((p: { defaultLook: boolean }) => p.defaultLook)).toBe(
-      true,
-    );
+    expect(pluginsForProfile(real, "minimal")).toEqual([]);
     expect(pluginsForProfile(real, "standard").length).toBeLessThan(
       real.length,
     );

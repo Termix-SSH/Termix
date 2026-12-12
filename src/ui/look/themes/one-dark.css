@@ -1,0 +1,38 @@
+.one-dark {
+  --background: #282c34;
+  --foreground: #abb2bf;
+  --card: #2f343d;
+  --card-foreground: #abb2bf;
+  --popover: #2f343d;
+  --popover-foreground: #abb2bf;
+  --primary: #61afef;
+  --primary-foreground: #282c34;
+  --secondary: #3a404b;
+  --secondary-foreground: #abb2bf;
+  --surface: #2f343d;
+  --surface-dim: #21252b;
+  --muted: #3a404b;
+  --muted-foreground: #9aa3b2;
+  --accent: #424957;
+  --accent-foreground: #abb2bf;
+  --destructive: #e06c75;
+  --border: #3d414b;
+  --input: rgba(154, 163, 178, 0.14);
+  --ring: #61afef;
+  --chart-1: #e06c75;
+  --chart-2: #56b6c2;
+  --chart-3: #98c379;
+  --chart-4: #e5c07b;
+  --chart-5: #c678dd;
+  --radius: 0.625rem;
+  --sidebar: #21252b;
+  --sidebar-foreground: #abb2bf;
+  --sidebar-primary: #61afef;
+  --sidebar-primary-foreground: #282c34;
+  --sidebar-accent: #424957;
+  --sidebar-accent-foreground: #abb2bf;
+  --sidebar-border: #373c43;
+  --sidebar-ring: #61afef;
+  --warning: #e5c07b;
+  --terminal-bg: #282c34;
+}

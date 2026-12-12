@@ -6,6 +6,8 @@ import type { FrontendModule } from "@termix-ssh/plugin-sdk/frontend";
  */
 const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   alerts: () => import("./alerts"),
+  "classic-layout": () => import("./classic-layout"),
+  "classic-themes": () => import("./classic-themes"),
   docker: () => import("./docker"),
   "host-metrics": () => import("./host-metrics"),
   "file-manager": () => import("./file-manager"),

@@ -11,13 +11,12 @@ function plugin(id: string, manifest: Partial<PluginManifest> = {}) {
 }
 
 const plugins = [
-  plugin("layout", {
-    contributes: { layouts: [{ id: "classic" }] },
-    dependencies: { helper: "^1.0.0" },
-  } as Partial<PluginManifest>),
-  plugin("themes", {
-    contributes: { themes: [{ id: "dark" }] },
-  } as Partial<PluginManifest>),
+  {
+    ...plugin("shell", {
+      dependencies: { helper: "^1.0.0" },
+    } as Partial<PluginManifest>),
+    source: "builtin",
+  },
   plugin("helper"),
   plugin("docker"),
 ];
@@ -46,12 +45,8 @@ describe("safeModePluginIds", () => {
     expect(mayRunInSafeMode("docker", [...plugins, builtIn])).toBe(false);
   });
 
-  it("keeps layout and theme plugins and what they depend on", () => {
-    expect([...safeModePluginIds(plugins)].sort()).toEqual([
-      "helper",
-      "layout",
-      "themes",
-    ]);
+  it("keeps built-in features and what they depend on", () => {
+    expect([...safeModePluginIds(plugins)].sort()).toEqual(["helper", "shell"]);
   });
 });
 
@@ -60,10 +55,10 @@ describe("mayRunInSafeMode", () => {
     expect(mayRunInSafeMode("docker", plugins)).toBe(true);
   });
 
-  it("only lets look plugins run when safe mode is on", () => {
+  it("only lets built-in features run when safe mode is on", () => {
     process.env.TERMIX_SAFE_MODE = "1";
     expect(mayRunInSafeMode("docker", plugins)).toBe(false);
-    expect(mayRunInSafeMode("layout", plugins)).toBe(true);
+    expect(mayRunInSafeMode("shell", plugins)).toBe(true);
     expect(mayRunInSafeMode("helper", plugins)).toBe(true);
   });
 });

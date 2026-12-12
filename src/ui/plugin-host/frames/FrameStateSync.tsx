@@ -6,7 +6,8 @@
 import { useEffect, useMemo, useState } from "react";
 import i18n from "@/i18n/i18n";
 import { useTheme } from "@/components/theme-provider";
-import { getTheme, themeMode, useThemes } from "@/look/theme-registry";
+import { themeMode, useThemes } from "@/look/theme-registry";
+import { themeCssText } from "@/look/theme-css-text";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useServerStatus } from "@/lib/ServerStatusContext";
 import { readStatusColorScheme } from "@/hooks/use-status-color-scheme";
@@ -42,22 +43,6 @@ import { DataWatchHost } from "./data-watches";
 import { ForeignViewHost } from "./foreign-views";
 import { webSerialAvailable } from "./serial-bridge";
 import { frameThemeStyle } from "./frame-theme-tokens";
-
-const themeCssCache = new Map<string, string>();
-
-async function themeCss(href: string | undefined): Promise<string[]> {
-  if (!href) return [];
-  const cached = themeCssCache.get(href);
-  if (cached !== undefined) return [cached];
-  try {
-    const response = await fetch(href);
-    const text = response.ok ? await response.text() : "";
-    themeCssCache.set(href, text);
-    return [text];
-  } catch {
-    return [];
-  }
-}
 
 function useDocumentLook(): { className: string; style: string } {
   const read = () => ({
@@ -105,7 +90,7 @@ export function FrameStateSync() {
   useEffect(() => {
     let cancelled = false;
     const applied = theme === "system" ? themeMode(theme) : theme;
-    void themeCss(getTheme(applied)?.cssHref).then((css) => {
+    void themeCssText(applied).then((css) => {
       if (cancelled) return;
       setSharedState({
         theme: {

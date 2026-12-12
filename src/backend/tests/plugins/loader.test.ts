@@ -16,6 +16,7 @@ import {
   PluginLoader,
   type LoadedPlugin,
   assertBundledUpdate,
+  isRetiredLook,
   removeStaleStaging,
   unsafeArchivePath,
 } from "../../plugins/loader.js";
@@ -160,37 +161,42 @@ describe("PluginLoader themes and skipped looks", () => {
     },
   };
 
-  it("loads a plugin whose theme CSS is allowed", async () => {
-    const fixture = createFixturePlugin(themed);
-    cleanups.push(fixture.cleanup);
-    fs.mkdirSync(path.join(fixture.dir, "themes"));
-    fs.writeFileSync(
-      path.join(fixture.dir, "themes", "paper.css"),
-      ".paper { --background: #fff; }",
-    );
-    const plugin = await new PluginLoader().load(fixture.dir, "bundled");
-    expect(plugin.manifest.contributes?.themes?.[0].id).toBe("paper");
-  });
-
-  it("refuses a plugin whose theme CSS reaches outside", async () => {
-    const fixture = createFixturePlugin(themed);
-    cleanups.push(fixture.cleanup);
-    fs.mkdirSync(path.join(fixture.dir, "themes"));
-    fs.writeFileSync(
-      path.join(fixture.dir, "themes", "paper.css"),
-      '@import url("https://example.com/x.css");',
-    );
-    await expect(
-      new PluginLoader().load(fixture.dir, "bundled"),
-    ).rejects.toThrow(/theme paper is not allowed: @import/);
-  });
-
-  it("refuses a plugin whose theme file is missing", async () => {
+  it("refuses a layout plugin, since the shell is built in", async () => {
     const fixture = createFixturePlugin(themed);
     cleanups.push(fixture.cleanup);
     await expect(
       new PluginLoader().load(fixture.dir, "bundled"),
-    ).rejects.toThrow(/theme paper file themes\/paper.css is missing/);
+    ).rejects.toThrow(/is a layout or theme plugin/);
+  });
+
+  it("refuses a theme only plugin", async () => {
+    const fixture = createFixturePlugin({
+      capabilities: ["ui:theme"],
+      manifestOverrides: {
+        contributes: {
+          themes: [
+            { id: "paper", label: "Paper", mode: "light", css: "p.css" },
+          ],
+        },
+      },
+    });
+    cleanups.push(fixture.cleanup);
+    await expect(new PluginLoader().load(fixture.dir, "user")).rejects.toThrow(
+      /is a layout or theme plugin/,
+    );
+  });
+
+  it("tells a look plugin apart from others", () => {
+    expect(isRetiredLook({ capabilities: ["ui:layout"] } as never)).toBe(true);
+    expect(
+      isRetiredLook({
+        capabilities: [],
+        contributes: { themes: [{ id: "x" }] },
+      } as never),
+    ).toBe(true);
+    expect(
+      isRetiredLook({ capabilities: ["ui:tab"], contributes: {} } as never),
+    ).toBe(false);
   });
 
   it("remembers why a layout plugin was skipped", async () => {

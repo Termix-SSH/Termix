@@ -1,0 +1,38 @@
+.tokyo-night {
+  --background: #1a1b26;
+  --foreground: #c0caf5;
+  --card: #1f2335;
+  --card-foreground: #c0caf5;
+  --popover: #1f2335;
+  --popover-foreground: #c0caf5;
+  --primary: #7aa2f7;
+  --primary-foreground: #1a1b26;
+  --secondary: #2a2f47;
+  --secondary-foreground: #c0caf5;
+  --surface: #1f2335;
+  --surface-dim: #16161e;
+  --muted: #2a2f47;
+  --muted-foreground: #8b93bd;
+  --accent: #2f3654;
+  --accent-foreground: #c0caf5;
+  --destructive: #f7768e;
+  --border: #313344;
+  --input: rgba(139, 147, 189, 0.16);
+  --ring: #7aa2f7;
+  --chart-1: #f7768e;
+  --chart-2: #7dcfff;
+  --chart-3: #9ece6a;
+  --chart-4: #e0af68;
+  --chart-5: #bb9af7;
+  --radius: 0.625rem;
+  --sidebar: #16161e;
+  --sidebar-foreground: #c0caf5;
+  --sidebar-primary: #7aa2f7;
+  --sidebar-primary-foreground: #1a1b26;
+  --sidebar-accent: #2f3654;
+  --sidebar-accent-foreground: #c0caf5;
+  --sidebar-border: #2d2f3e;
+  --sidebar-ring: #7aa2f7;
+  --warning: #e0af68;
+  --terminal-bg: #1a1b26;
+}

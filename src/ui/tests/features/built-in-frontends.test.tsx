@@ -4,7 +4,7 @@ vi.mock("@/api/look-api", () => ({
   getLook: vi.fn(async () => {
     throw new Error("no server");
   }),
-  saveUserLook: vi.fn(),
+  saveUserTheme: vi.fn(),
   saveDefaultLook: vi.fn(),
 }));
 
@@ -22,7 +22,7 @@ import {
   getLoginMethodUI,
   getSecondFactorUI,
 } from "@/plugin-host/auth-registry";
-import { resetLook } from "@/look/look-store";
+import { resetLook } from "@/look/theme-choice";
 import en from "@/locales/en.json";
 
 function builtIn(id: string): PluginSummary {

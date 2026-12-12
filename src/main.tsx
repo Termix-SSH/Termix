@@ -9,6 +9,7 @@ import {
 import { StrictMode, Suspense, lazy, useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./ui/index.css";
+import "./ui/look/themes/index.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./ui/i18n/i18n";
 import { isElectron } from "@/lib/electron";
@@ -49,9 +50,7 @@ import {
 } from "@/plugin-host/loader";
 import { settledPromise } from "@/plugin-host/plugin-store";
 import { resetShellBridge } from "@/plugin-host/shell-bridge";
-import { loadLook, refreshLook, resetLook } from "@/look/look-store";
-import { resetPluginThemes } from "@/look/theme-registry";
-import { resetPluginLayouts } from "@/look/layout-registry";
+import { loadLook, refreshLook, resetLook } from "@/look/theme-choice";
 import { preloadPermissions } from "@/hooks/use-permissions";
 import { getUserPreferences } from "@/api/open-tabs-api";
 import {
@@ -503,8 +502,6 @@ function App() {
     void stopPluginRuntime();
     resetShellBridge();
     resetLook();
-    resetPluginThemes();
-    resetPluginLayouts();
     clearStoredAuth();
     localStorage.removeItem("jwt");
     if (isElectron() && options?.manual) {

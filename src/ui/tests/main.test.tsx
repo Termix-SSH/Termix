@@ -22,8 +22,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 /** Look replies: before the plugins are listed, and once they are. */
-const partialLook = { layoutId: null, themeId: null };
-const savedLook = { layoutId: "saved-layout", themeId: null };
+const partialLook = { themeId: null };
+const savedLook = { themeId: "saved-theme" };
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -33,7 +33,7 @@ function deferred<T>() {
 
 /** The look store the page loaded (openPage loads modules fresh). */
 async function lookState() {
-  const store = await import("@/look/look-store");
+  const store = await import("@/look/theme-choice");
   return store.getLookState();
 }
 
@@ -74,7 +74,7 @@ vi.mock("@/lib/embedded-server-status", () => ({
 vi.mock("@/api/look-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/look-api")>()),
   getLook: mocks.getLook,
-  saveUserLook: vi.fn(async () => {}),
+  saveUserTheme: vi.fn(async () => {}),
 }));
 vi.mock("@/auth/Auth", () => ({
   Auth: ({ onLogin }: { onLogin: (username: string) => void }) => (
@@ -384,31 +384,30 @@ describe("opening the app", () => {
       expect((await lookState()).response).toEqual(savedLook);
     }, 10_000);
 
-    it("keeps a layout the user saved while the late read was on its way", async () => {
+    it("keeps a theme the user saved while the late read was on its way", async () => {
       const late = deferred<typeof partialLook>();
       mocks.getLook
         .mockResolvedValueOnce(partialLook)
         .mockReturnValueOnce(late.promise)
-        .mockResolvedValueOnce({ ...savedLook, layoutId: "chosen" });
+        .mockResolvedValueOnce({ ...savedLook, themeId: "chosen" });
       await openPage("/");
       fireEvent.click(await screen.findByText("sign in"));
       expect(await screen.findByText("app shell")).toBeTruthy();
 
       (await nextCheck())("listed");
       await vi.waitFor(() => expect(mocks.getLook).toHaveBeenCalledTimes(2));
-      const store = await import("@/look/look-store");
-      await store.chooseLayout("chosen");
+      const store = await import("@/look/theme-choice");
+      await store.chooseThemeForAccount("chosen");
       late.resolve(partialLook);
       await new Promise((resolve) => setTimeout(resolve, 20));
-      expect((await lookState()).response?.layoutId).toBe("chosen");
+      expect((await lookState()).response?.themeId).toBe("chosen");
 
-      // The save itself announces the layout change once; the late read
-      // announces it again once it applied the fresh look.
-      await vi.waitFor(() => expect(changed).toHaveBeenCalledTimes(2), {
+      // The late read announces the plugin list once it applied the fresh look.
+      await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce(), {
         timeout: 6_000,
       });
       expect(mocks.getLook).toHaveBeenCalledTimes(3);
-      expect((await lookState()).response?.layoutId).toBe("chosen");
+      expect((await lookState()).response?.themeId).toBe("chosen");
     }, 10_000);
 
     it("shows the first look when the late reads started before it all fail", async () => {
@@ -433,12 +432,12 @@ describe("opening the app", () => {
       fireEvent.click(screen.getByText("sign out"));
     });
 
-    it("keeps a layout saved during the late read after the first look failed", async () => {
+    it("keeps a theme saved during the late read after the first look failed", async () => {
       const late = deferred<typeof partialLook>();
       mocks.getLook
         .mockRejectedValueOnce(new Error("busy"))
         .mockReturnValueOnce(late.promise)
-        .mockResolvedValueOnce({ ...savedLook, layoutId: "chosen" });
+        .mockResolvedValueOnce({ ...savedLook, themeId: "chosen" });
       await openPage("/");
       fireEvent.click(await screen.findByText("sign in"));
       expect(await screen.findByText("app shell")).toBeTruthy();
@@ -446,19 +445,18 @@ describe("opening the app", () => {
 
       (await nextCheck())("listed");
       await vi.waitFor(() => expect(mocks.getLook).toHaveBeenCalledTimes(2));
-      const store = await import("@/look/look-store");
-      await store.chooseLayout("chosen");
+      const store = await import("@/look/theme-choice");
+      await store.chooseThemeForAccount("chosen");
       late.resolve(partialLook);
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect((await lookState()).response).toBeNull();
 
-      // The save itself announces the layout change once; the late read
-      // announces it again once it applied the fresh look.
-      await vi.waitFor(() => expect(changed).toHaveBeenCalledTimes(2), {
+      // The late read announces the plugin list once it applied the fresh look.
+      await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce(), {
         timeout: 6_000,
       });
       expect(mocks.getLook).toHaveBeenCalledTimes(3);
-      expect((await lookState()).response?.layoutId).toBe("chosen");
+      expect((await lookState()).response?.themeId).toBe("chosen");
     }, 10_000);
 
     it("stops checking when the user signs out", async () => {

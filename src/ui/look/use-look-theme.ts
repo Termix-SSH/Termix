@@ -1,9 +1,11 @@
 import { useCallback, useLayoutEffect } from "react";
 import { useTheme } from "@/components/theme-provider";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
-import { chooseThemeForAccount, useLookState } from "./look-store";
-import { getLayoutDescriptor, getRegisteredLayout } from "./layout-registry";
-import { resolveThemeId } from "./resolve-look";
+import {
+  chooseThemeForAccount,
+  resolveThemeId,
+  useLookState,
+} from "./theme-choice";
 
 const LOCAL_THEME_KEY = "vite-ui-theme";
 
@@ -20,21 +22,18 @@ function readLocalTheme(): string | null {
  * picked themselves is kept in this browser too; a default is only shown,
  * so a later default change still reaches them.
  */
-export function useLookTheme(layoutId: string): void {
+export function useLookTheme(): void {
   const { theme, setTheme } = useTheme();
   const look = useLookState();
-  const layoutDefault =
-    getRegisteredLayout(layoutId)?.defaultTheme ??
-    getLayoutDescriptor(layoutId)?.defaultTheme;
 
   useLayoutEffect(() => {
     if (!look.loaded) return;
-    const next = resolveThemeId(look.response, readLocalTheme(), layoutDefault);
+    const next = resolveThemeId(look.response, readLocalTheme());
     if (next === theme) return;
     setTheme(next, !!look.response?.themeId);
     // Only when the look itself changes, not on every theme switch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [look, layoutDefault]);
+  }, [look]);
 }
 
 /**

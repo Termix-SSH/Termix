@@ -1,0 +1,14 @@
+/* The Classic themes, kept as they were when they were a plugin. */
+@import "./dark.css";
+@import "./light.css";
+@import "./dracula.css";
+@import "./catppuccin.css";
+@import "./nord.css";
+@import "./solarized.css";
+@import "./tokyo-night.css";
+@import "./one-dark.css";
+@import "./gruvbox.css";
+@import "./high-contrast-dark.css";
+@import "./high-contrast-light.css";
+@import "./colorblind-dark.css";
+@import "./colorblind-light.css";

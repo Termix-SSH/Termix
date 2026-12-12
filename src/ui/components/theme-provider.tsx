@@ -4,10 +4,8 @@ import type { ThemeId } from "@/types/ui-types";
 import {
   SYSTEM_THEME,
   effectiveThemeId,
-  getTheme,
   useThemes,
 } from "@/look/theme-registry";
-import { applyThemeCss } from "@/look/theme-css";
 
 type ThemeProviderProps = {
   children: React.ReactNode;
@@ -43,10 +41,9 @@ export function ThemeProvider({
     () => (localStorage.getItem(storageKey) as ThemeId) || defaultTheme,
   );
   const [previewTheme, setPreviewTheme] = useState<ThemeId | null>(null);
-  // Plugin themes arrive after login; the class and CSS follow them.
   const themes = useThemes();
 
-  // A saved theme whose plugin is gone shows as System.
+  // A saved theme that is not one of ours shows as System.
   const shownTheme = effectiveThemeId(theme);
   const activeTheme = previewTheme ?? shownTheme;
 
@@ -58,19 +55,10 @@ export function ThemeProvider({
           ? "dark"
           : "light"
         : activeTheme;
-    const swap = () => {
-      root.classList.remove(...themes.map((entry) => entry.id));
-      if (appliedClass) root.classList.remove(appliedClass);
-      root.classList.add(applied);
-      appliedClass = applied;
-    };
-    // On first paint there is nothing to keep showing while the sheet loads.
-    if (!appliedClass) {
-      swap();
-      applyThemeCss(applied, getTheme(applied));
-    } else {
-      applyThemeCss(applied, getTheme(applied), swap);
-    }
+    root.classList.remove(...themes.map((entry) => entry.id));
+    if (appliedClass) root.classList.remove(appliedClass);
+    root.classList.add(applied);
+    appliedClass = applied;
   }, [activeTheme, themes]);
 
   const value = {

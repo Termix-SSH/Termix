@@ -16,11 +16,7 @@ import path from "node:path";
 import semver from "semver";
 import * as tar from "tar";
 import { pluginLogger } from "../utils/logger.js";
-import {
-  isTermixCompatible,
-  parseManifest,
-  validateThemeCss,
-} from "./manifest.js";
+import { isTermixCompatible, parseManifest } from "./manifest.js";
 import {
   isOfficialPlugin,
   isLegacyPlugin,
@@ -131,25 +127,16 @@ export interface PluginLoaderOptions {
 }
 
 /**
- * Every theme file a manifest declares must sit inside the plugin and hold
- * only what a theme may hold. Refusing the plugin keeps a bad file from ever
- * being served.
+ * Termix has one shell and its own themes now, so a plugin that brings a
+ * layout or a theme never loads. Its files and data stay.
  */
-function validatePluginThemes(dir: string, manifest: PluginManifest): void {
-  for (const theme of manifest.contributes?.themes ?? []) {
-    const file = path.join(dir, theme.css);
-    if (!fs.existsSync(file) || !isRealPathInside(dir, file)) {
-      throw new Error(
-        `Plugin ${manifest.id} theme ${theme.id} file ${theme.css} is missing`,
-      );
-    }
-    const errors = validateThemeCss(fs.readFileSync(file, "utf8"), theme.id);
-    if (errors.length > 0) {
-      throw new Error(
-        `Plugin ${manifest.id} theme ${theme.id} is not allowed: ${errors.join("; ")}`,
-      );
-    }
-  }
+export function isRetiredLook(manifest: PluginManifest): boolean {
+  return (
+    manifest.capabilities.includes("ui:layout") ||
+    manifest.capabilities.includes("ui:theme") ||
+    (manifest.contributes?.layouts?.length ?? 0) > 0 ||
+    (manifest.contributes?.themes?.length ?? 0) > 0
+  );
 }
 
 /** What can still be said about a plugin folder that failed to load. */
@@ -301,6 +288,10 @@ export class PluginLoader {
       throw new BuiltInFeatureIdError(manifest.id);
     }
 
+    if (source !== "builtin" && isRetiredLook(manifest)) {
+      throw new RetiredLookError(manifest.id);
+    }
+
     if (path.basename(dir) !== manifest.id) {
       throw new Error(
         `Plugin directory "${path.basename(dir)}" does not match manifest id "${manifest.id}"`,
@@ -319,8 +310,6 @@ export class PluginLoader {
         `Plugin ${manifest.id} backend entry resolves outside the plugin directory`,
       );
     }
-
-    validatePluginThemes(dir, manifest);
 
     if (this.plugins.has(manifest.id)) {
       throw new Error(`another plugin already uses the id "${manifest.id}"`);
@@ -1085,6 +1074,15 @@ function withTimeout<T>(
 const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
 /** A plugin package that uses the id of a feature built into core. */
+export class RetiredLookError extends Error {
+  constructor(readonly pluginId: string) {
+    super(
+      `"${pluginId}" is a layout or theme plugin. Termix has one built-in look now, so it is ignored`,
+    );
+    this.name = "RetiredLookError";
+  }
+}
+
 export class BuiltInFeatureIdError extends Error {
   constructor(readonly pluginId: string) {
     super(

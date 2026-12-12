@@ -18,13 +18,6 @@ import {
   setPluginSummaries,
 } from "./plugin-store";
 import { syncHostFeatureTabs } from "@/settings/host-feature-tabs";
-import {
-  chosenLayoutId,
-  loadLook,
-  safeLayoutRequested,
-} from "@/look/look-store";
-import { BUILTIN_THEMES, setPluginThemes } from "@/look/theme-registry";
-import { setPluginLayouts } from "@/look/layout-registry";
 import { startFramedPlugin } from "./frames/frame-plugins";
 import { reportFrameFailure } from "./frames/frame-failures";
 import { dropFrameToken } from "./frames/frame-token";
@@ -67,8 +60,6 @@ let queue: Promise<void> = Promise.resolve();
 let deps: PluginLoaderDeps | null = null;
 let started = false;
 let guestMode = false;
-/** Signed in with the full runtime: only the chosen layout's code loads. */
-let gateLayouts = false;
 /** Background frames still starting; boot waits on these. */
 const booting = new Set<Promise<void>>();
 
@@ -403,75 +394,11 @@ function namespaceVersion(summary: PluginSummary): string {
   return `${summary.version}|${summary.assetVersion ?? ""}`;
 }
 
-/** Puts every running plugin's themes and every enabled plugin's layouts on offer. */
-function syncLooks(summaries: PluginSummary[]): void {
-  const fallback = (mode: "light" | "dark") =>
-    BUILTIN_THEMES.find((theme) => theme.id === mode)!.swatch;
-  setPluginThemes(
-    summaries.filter(serverServesAssets).flatMap((summary) =>
-      summary.themeVersion
-        ? (summary.contributes?.themes ?? []).map((theme) => ({
-            id: theme.id,
-            label: theme.label,
-            mode: theme.mode,
-            swatch: theme.swatch ?? fallback(theme.mode),
-            pluginId: summary.id,
-            cssHref: assetUrlWithVersion(
-              summary.id,
-              `_themes/${theme.id}.css`,
-              summary.themeVersion,
-            ),
-          }))
-        : [],
-    ),
-  );
-  setPluginLayouts(
-    summaries
-      .filter((summary) => summary.enabled)
-      .flatMap((summary) =>
-        (summary.contributes?.layouts ?? []).map((layout) => ({
-          id: layout.id,
-          label: layout.label,
-          description: layout.description,
-          defaultTheme: layout.defaultTheme,
-          pluginId: summary.id,
-        })),
-      ),
-  );
-}
-
-/**
- * A layout plugin's code runs only while one of its layouts is the one
- * shown, and never in the repair view, so a broken layout cannot break the
- * way out of it.
- */
-async function withoutUnchosenLayouts(
-  summaries: PluginSummary[],
-): Promise<PluginSummary[]> {
-  if (!gateLayouts) return summaries;
-  await loadLook();
-  const chosen = safeLayoutRequested() ? null : chosenLayoutId();
-  return summaries.map((summary) => {
-    const layouts = summary.contributes?.layouts ?? [];
-    if (layouts.length === 0) return summary;
-    if (layouts.some((layout) => layout.id === chosen)) return summary;
-    if (
-      summary.frontend &&
-      getPluginRecord(summary.id)?.frontend !== "inactive"
-    )
-      setFrontendState(summary.id, "inactive");
-    return { ...summary, frontend: false };
-  });
-}
-
 async function reconcile(summaries: PluginSummary[]): Promise<void> {
   setPluginSummaries(summaries);
-  syncLooks(summaries);
   await loadNamespaces(summaries.filter(serverServesAssets));
 
-  const { order, blocked } = orderForActivation(
-    await withoutUnchosenLayouts(summaries),
-  );
+  const { order, blocked } = orderForActivation(summaries);
   const wanted = new Map(order.map((summary) => [summary.id, summary]));
 
   // Dependents go first, so nothing outlives what it depends on.
@@ -742,7 +669,6 @@ export function startPluginRuntime(
     return syncPlugins();
   }
 
-  gateLayouts = true;
   if (!started && typeof window !== "undefined") {
     started = true;
     lastFocusSync = Date.now();
@@ -755,7 +681,6 @@ export function startPluginRuntime(
 /** Deactivates every plugin, on logout. */
 export function stopPluginRuntime(): Promise<void> {
   resetCurrentUserCache();
-  gateLayouts = false;
   if (startingRetry) clearTimeout(startingRetry);
   startingRetry = null;
   if (started && typeof window !== "undefined") {

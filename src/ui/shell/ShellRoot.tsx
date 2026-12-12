@@ -7,13 +7,13 @@ import { DesktopTrayNotice } from "@/shell/DesktopTrayNotice";
 import { SafeModeNotice } from "@/shell/SafeModeNotice";
 import { ColdBootStage } from "@/shell/ColdBootStage";
 import { TabPortals } from "@/shell/stage/TabPortals";
-import { LayoutHost } from "@/shell/layout/LayoutHost";
+import { ShellLayout } from "@/shell/ShellLayout";
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
 import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
 import { StepUpPromptHost } from "@/auth/StepUpPrompt";
 
 /**
- * The signed-in app: the shell's state, the chosen layout, every tab's
+ * The signed-in app: the shell's state, the shell itself, every tab's
  * content and the pieces core always owns (overlays, onboarding).
  */
 export function ShellRoot({
@@ -27,7 +27,7 @@ export function ShellRoot({
     <ServerStatusProvider isAuthenticated={!!username}>
       <ShellControllerProvider username={username} onLogout={onLogout}>
         <FrameStateSync />
-        <LayoutHost />
+        <ShellLayout />
         <TabPortals />
         <ComponentSlot slotId="shell.overlay" />
         <OnboardingHost />

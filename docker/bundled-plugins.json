@@ -50,22 +50,6 @@
       "tier": "full"
     },
     {
-      "id": "classic-layout",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Classic-Layout/releases/download/v1.3.0/classic-layout-1.3.0.tmxplug",
-      "sha256": "b81106744d14a28e28b4b39abd8dabfa892eef520249b24c654d77aa8725dfce",
-      "tier": "minimal",
-      "defaultLook": true
-    },
-    {
-      "id": "classic-themes",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Classic-Themes/releases/download/v1.2.0/classic-themes-1.2.0.tmxplug",
-      "sha256": "02830e80bc2f9641390cc50042b886b513560ad29444e6eb7c3bf90df069f56c",
-      "tier": "minimal",
-      "defaultLook": true
-    },
-    {
       "id": "cloud-providers",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Cloud-Providers/releases/download/v1.3.0/cloud-providers-1.3.0.tmxplug",
@@ -131,13 +115,6 @@
       "url": "https://github.com/Termix-SSH/Plugin-Homepage/releases/download/v1.2.4/homepage-1.2.4.tmxplug",
       "sha256": "58a326200b30aafc8bd2bea723b8cd7fa2eebb94289be3a1461143124e26221d",
       "tier": "full"
-    },
-    {
-      "id": "host-layout",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Host-Layout/releases/download/v1.0.2/host-layout-1.0.2.tmxplug",
-      "sha256": "28d4f3dfc8603c1d2501f3723790ddf919ba55a4a4f45c8979a32d412ce54262",
-      "tier": "standard"
     },
     {
       "id": "hosts-config",
@@ -226,13 +203,6 @@
       "url": "https://github.com/Termix-SSH/Plugin-OPKSSH/releases/download/v1.0.4/opkssh-1.0.4.tmxplug",
       "sha256": "acd0ee2b0382d4c7042dfc802e94f2a1bc91d0a43cc7b23aa8fbab08ff8edf20",
       "tier": "full"
-    },
-    {
-      "id": "original-layout",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Original-Layout/releases/download/v1.1.0/original-layout-1.1.0.tmxplug",
-      "sha256": "3fbb0be5d2a3164609d08dc537b243a7bd165c703df64b8d9b7562307b6303b2",
-      "tier": "standard"
     },
     {
       "id": "out-of-band",
@@ -337,13 +307,6 @@
       "tier": "full"
     },
     {
-      "id": "simple-layout",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Simple-Layout/releases/download/v1.2.2/simple-layout-1.2.2.tmxplug",
-      "sha256": "57e01ca09a721a050d95ae7db02e4026cd9e2f028a6dc77bcaefd5c337939e6b",
-      "tier": "standard"
-    },
-    {
       "id": "step-ca",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Step-CA/releases/download/v1.1.0/step-ca-1.1.0.tmxplug",
@@ -363,13 +326,6 @@
       "url": "https://github.com/Termix-SSH/Plugin-Tailscale/releases/download/v1.3.1/tailscale-1.3.1.tmxplug",
       "sha256": "1465aaaede8c76ddc65c678ce0ecdc7e6c3d47e5f2ae72016b0cc7e9fc1e7548",
       "tier": "full"
-    },
-    {
-      "id": "terminal-layout",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Terminal-Layout/releases/download/v1.0.2/terminal-layout-1.0.2.tmxplug",
-      "sha256": "50d1658efffdf2e8a48d0f3f73e123dcf340f5be54e1cb8882a59699d3f6fc5d",
-      "tier": "standard"
     },
     {
       "id": "termix-identity",
@@ -426,13 +382,6 @@
       "url": "https://github.com/Termix-SSH/Plugin-Wake-On-LAN/releases/download/v1.4.1/wake-on-lan-1.4.1.tmxplug",
       "sha256": "7e88878f6fdff923e6a8f09d0686db3229e7fc806765177b404f1a0b4e1efc4b",
       "tier": "full"
-    },
-    {
-      "id": "wall-display",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Wall-Display/releases/download/v1.0.0/wall-display-1.0.0.tmxplug",
-      "sha256": "deaa8be11df0feb4ad80127fbc56288f7f46cfd7e57aff7d3577b6579c794444",
-      "tier": "standard"
     },
     {
       "id": "warpgate",

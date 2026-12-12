@@ -13,92 +13,110 @@ export interface ThemeSwatch {
 export interface ThemeDef {
   /** Also the class put on <html> while the theme is active. */
   id: string;
-  /** i18n key: core's for built-ins, the plugin namespace's for plugins. */
+  /** i18n key in core's strings. */
   label: string;
   mode: "light" | "dark";
   swatch: ThemeSwatch;
-  /** Set for a plugin theme. */
-  pluginId?: string;
-  /** Where a plugin theme's CSS is served. Built-ins live in index.css. */
-  cssHref?: string;
 }
 
 /**
- * The two themes core keeps as a fallback, with their tokens in index.css.
- * The rest come from theme plugins. A plugin theme with the same id takes
- * the built-in's place while it is installed.
+ * Every theme Termix has. Their tokens are in look/themes, loaded with the
+ * app, so a theme shows on first paint.
  */
 export const BUILTIN_THEMES: readonly ThemeDef[] = [
   {
     id: "light",
-    label: "newUi.sidebar.userProfile.themeLight",
+    label: "features.classic-themes.theme.light",
     mode: "light",
     swatch: { background: "#ffffff", panel: "#eef0f3", text: "#1f2937" },
   },
   {
     id: "dark",
-    label: "newUi.sidebar.userProfile.themeDark",
+    label: "features.classic-themes.theme.dark",
     mode: "dark",
     swatch: { background: "#1a1c22", panel: "#25272e", text: "#e5e7eb" },
   },
+  {
+    id: "dracula",
+    label: "features.classic-themes.theme.dracula",
+    mode: "dark",
+    swatch: { background: "#282a36", panel: "#44475a", text: "#f8f8f2" },
+  },
+  {
+    id: "catppuccin",
+    label: "features.classic-themes.theme.catppuccin",
+    mode: "dark",
+    swatch: { background: "#1e1e2e", panel: "#313244", text: "#cdd6f4" },
+  },
+  {
+    id: "nord",
+    label: "features.classic-themes.theme.nord",
+    mode: "dark",
+    swatch: { background: "#2e3440", panel: "#3b4252", text: "#eceff4" },
+  },
+  {
+    id: "solarized",
+    label: "features.classic-themes.theme.solarized",
+    mode: "dark",
+    swatch: { background: "#002b36", panel: "#073642", text: "#93a1a1" },
+  },
+  {
+    id: "tokyo-night",
+    label: "features.classic-themes.theme.tokyoNight",
+    mode: "dark",
+    swatch: { background: "#1a1b26", panel: "#24283b", text: "#c0caf5" },
+  },
+  {
+    id: "one-dark",
+    label: "features.classic-themes.theme.oneDark",
+    mode: "dark",
+    swatch: { background: "#282c34", panel: "#21252b", text: "#abb2bf" },
+  },
+  {
+    id: "gruvbox",
+    label: "features.classic-themes.theme.gruvbox",
+    mode: "dark",
+    swatch: { background: "#282828", panel: "#3c3836", text: "#ebdbb2" },
+  },
+  {
+    id: "high-contrast-dark",
+    label: "features.classic-themes.theme.highContrastDark",
+    mode: "dark",
+    swatch: { background: "#000000", panel: "#1f1f1f", text: "#ffffff" },
+  },
+  {
+    id: "high-contrast-light",
+    label: "features.classic-themes.theme.highContrastLight",
+    mode: "light",
+    swatch: { background: "#ffffff", panel: "#ededed", text: "#000000" },
+  },
+  {
+    id: "colorblind-dark",
+    label: "features.classic-themes.theme.colorblindDark",
+    mode: "dark",
+    swatch: { background: "#1a1c22", panel: "#56b4e9", text: "#e69f00" },
+  },
+  {
+    id: "colorblind-light",
+    label: "features.classic-themes.theme.colorblindLight",
+    mode: "light",
+    swatch: { background: "#ffffff", panel: "#0072b2", text: "#b83c00" },
+  },
 ];
 
-const builtins = new Map(BUILTIN_THEMES.map((theme) => [theme.id, theme]));
-let pluginThemes = new Map<string, ThemeDef>();
-/** False until the plugin list has been read once this session. */
-let pluginThemesKnown = false;
-const listeners = new Set<() => void>();
-let snapshot: ThemeDef[] | null = null;
+const byId = new Map(BUILTIN_THEMES.map((theme) => [theme.id, theme]));
+const list = [...BUILTIN_THEMES];
 
-function emit() {
-  snapshot = null;
-  for (const listener of listeners) listener();
-}
-
-/** Built-ins in their order, a plugin theme in a built-in's place, then the rest as declared. */
 export function listThemes(): ThemeDef[] {
-  if (!snapshot) {
-    const replaced = BUILTIN_THEMES.map(
-      (theme) => pluginThemes.get(theme.id) ?? theme,
-    );
-    const extra = [...pluginThemes.values()].filter(
-      (theme) => !builtins.has(theme.id),
-    );
-    snapshot = [...replaced, ...extra];
-  }
-  return snapshot;
+  return list;
 }
 
 export function getTheme(id: string): ThemeDef | undefined {
-  return pluginThemes.get(id) ?? builtins.get(id);
+  return byId.get(id);
 }
 
-/** Replaces every plugin theme at once, from the plugin list. */
-export function setPluginThemes(themes: ThemeDef[]): void {
-  const first = !pluginThemesKnown;
-  pluginThemesKnown = true;
-  const next = new Map(themes.map((theme) => [theme.id, theme]));
-  const same =
-    next.size === pluginThemes.size &&
-    [...next].every(([id, theme]) => {
-      const current = pluginThemes.get(id);
-      return (
-        current?.cssHref === theme.cssHref &&
-        current?.pluginId === theme.pluginId &&
-        current?.label === theme.label &&
-        current?.mode === theme.mode
-      );
-    });
-  if (same && !first) return;
-  pluginThemes = next;
-  emit();
-}
-
-export function subscribeThemes(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+function subscribeThemes(): () => void {
+  return () => undefined;
 }
 
 export function useThemes(): ThemeDef[] {
@@ -107,36 +125,22 @@ export function useThemes(): ThemeDef[] {
 
 /** The light or dark mode a theme id stands for, following the OS for system. */
 export function themeMode(id: string): "light" | "dark" {
-  if (id === SYSTEM_THEME) {
-    return typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  }
   const theme = getTheme(id);
   if (theme) return theme.mode;
-  // A theme that went away follows the OS, once the plugins have said so.
-  return pluginThemesKnown ? themeMode(SYSTEM_THEME) : "dark";
+  return typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
 }
 
-/** The theme to show for a saved id: itself, or System when it is gone. */
+/**
+ * The theme to show for a saved id: itself, or System when it is not one of
+ * ours (a theme plugin that no longer loads).
+ */
 export function effectiveThemeId(id: string): string {
-  if (id === SYSTEM_THEME || getTheme(id) || !pluginThemesKnown) return id;
-  return SYSTEM_THEME;
+  return getTheme(id) ? id : SYSTEM_THEME;
 }
 
 export function themeLabel(theme: ThemeDef, t: TFunction): string {
-  if (!theme.pluginId) return t(theme.label);
-  return t(`${theme.pluginId}:${theme.label}`, { defaultValue: theme.label });
-}
-
-export function arePluginThemesKnown(): boolean {
-  return pluginThemesKnown;
-}
-
-/** On logout, and a test seam. */
-export function resetPluginThemes(): void {
-  pluginThemes = new Map();
-  pluginThemesKnown = false;
-  emit();
+  return t(theme.label);
 }
