@@ -36,6 +36,10 @@ const values = (name) =>
   );
 
 const log = (message) => console.log(`[authz] ${message}`);
+// Built in features are checked in core's own table, not their old repos.
+const builtIn = createRequire(import.meta.url)(
+  "../lib/bundled-plugins.cjs",
+).builtInFeatureIds();
 
 function pluginTables() {
   const found = [];
@@ -52,6 +56,7 @@ function pluginTables() {
     const manifest = JSON.parse(
       fs.readFileSync(path.join(dir, "manifest.json"), "utf8"),
     );
+    if (builtIn.has(manifest.id)) continue;
     if (!fs.existsSync(file)) {
       tables.push({ missing: true, file, pluginId: manifest.id });
       continue;
@@ -114,10 +119,39 @@ function stageLocal(parents, repos, workDir, pinnedDir) {
   return target;
 }
 
+/** Live routes of built in features, nested ones matched to their entry. */
+function builtInRoutes(inventory, table) {
+  const keys = Object.keys(table.routes);
+  const out = [];
+  for (const route of [...inventory.http, ...inventory.ws]) {
+    const id = /^\/plugin-(?:api|ws)\/([^/]+)/.exec(route.path)?.[1];
+    if (!id || !builtIn.has(id)) continue;
+    if (!route.partial) {
+      out.push(route);
+      continue;
+    }
+    const prefix = `/plugin-api/${id}`;
+    const tail = route.path.slice(prefix.length).replace(/\/+$/, "");
+    const match = keys.find((key) => {
+      const [method, keyPath] = key.split(" ");
+      return (
+        method === route.method &&
+        keyPath.startsWith(`${prefix}/`) &&
+        keyPath.replace(/\/+$/, "").endsWith(tail)
+      );
+    });
+    out.push(
+      match ? { method: route.method, path: match.split(" ")[1] } : route,
+    );
+  }
+  return out;
+}
+
 async function main() {
   const only = value("--only")?.split(",");
   const tables = [];
   const problems = [];
+  let core = null;
 
   if (!flag("--no-core")) {
     const table = loadTable(path.join(coreDir, "authz.json"));
@@ -125,7 +159,7 @@ async function main() {
     const { rows, unresolved } = scanCore(coreDir);
     for (const route of unresolved)
       problems.push(`core: route with no known mount: ${route}`);
-    problems.push(...coverage(table, rows).map((p) => `core: ${p}`));
+    core = { table, rows };
     tables.push(table);
   }
   const plugins = pluginTables();
@@ -179,6 +213,16 @@ async function main() {
     });
 
     const inventory = server.inventory();
+    if (core) {
+      // Built in features build some routes and sockets at runtime, so
+      // the live list is added to the static scan.
+      const served = builtInRoutes(inventory, core.table);
+      problems.push(
+        ...coverage(core.table, [...core.rows, ...served]).map(
+          (p) => `core: ${p}`,
+        ),
+      );
+    }
     for (const table of tables.filter((t) => t.pluginId)) {
       const served = [...inventory.http, ...inventory.ws].filter(
         (route) =>
