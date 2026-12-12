@@ -6396,6 +6396,280 @@
         "name": "Käyttötilastot",
         "description": "Lähettää pienen anonyymin päivittäisen raportin, jotta voimme nähdä, miten Termixiä käytetään."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Synkronoi",
+        "description": "Synkronoi työpöytäsovellus yhden tai useamman palvelimen kanssa ja hallinnoi muita Termix-palvelimia etäkohteina pääpalvelimelta."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Hallitse etäkohteita",
+          "description": "Lisää, muokkaa ja poista etä Termix-kohteita sekä avaa istuntoja niiden palvelimilla."
+        }
+      },
+      "accounts": {
+        "title": "Tilit",
+        "switch": "Vaihda tiliä",
+        "thisDevice": "Tämä laite",
+        "addServer": "Lisää palvelin",
+        "addAccount": "Lisää tili",
+        "removeTitle": "Poistetaanko tämä tili?",
+        "removeDescription": "Tunnus {{name}} ja sen tietojen kopio tältä laitteelta poistetaan. Palvelin säilyttää omat tietonsa.",
+        "notLinked": "Ei vielä yhdistetty palvelimeen",
+        "signedIn": "Kirjautuneena",
+        "signedInHere": "Kirjautuneena myös tähän selaimeen",
+        "removeLabel": "Poista {{name}}"
+      },
+      "sites": {
+        "title": "Sivustot",
+        "add": "Lisää sivusto",
+        "addTitle": "Lisää etäsivusto",
+        "addHelp": "Luo API-avain toiselle Termix-palvelimelle ja liitä se tähän. Tämä palvelin voi sitten listata sen isäntien ja avata istuntoja niille. Avaimen käyttäjä siellä päättää, mitä näet.",
+        "name": "Nimi",
+        "address": "Osoite",
+        "apiKey": "API-avain",
+        "apiKeyHint": "Luotu toisella palvelimella sen API-avain-asetuksista.",
+        "added": "Sivusto lisätty",
+        "failed": "Sivusto lisättiin, mutta sitä ei voitu tavoittaa",
+        "refresh": "Päivitä",
+        "remove": "Poista",
+        "removeTitle": "Poistetaanko tämä sivusto?",
+        "removeDescription": "{{name}} unohdetaan täältä. API-avain pysyy voimassa palvelimella, kunnes poistat sen sieltä.",
+        "emptyTitle": "Ei etäsivustoja",
+        "empty": "Lisää toinen Termix-palvelin, ja sen SSH-isäntätyöasemat näkyvät isäntätyöasemasi listassa.",
+        "hostCount_one": "{{count}} isäntätyöasema",
+        "hostCount_other": "{{count}} isäntätyöasemaa",
+        "status": {
+          "pending": "Tarkistetaan",
+          "ok": "Yhdistetty",
+          "error": "Saavuttamaton"
+        },
+        "stats": {
+          "sites": "Sivustot",
+          "reachable": "Yhdistetty",
+          "unreachable": "Saavuttamaton",
+          "hosts": "Isäntätyöasemat",
+          "online": "Verkkossa",
+          "offline": "Ei yhteyttä"
+        },
+        "intro": "Jokaisen sivuston SSH-isäntäpalvelimet näkyvät isäntälistassasi sivuston nimellä nimetyssä kansiossa. Ne ovat tässä vain luettavissa, muokkaa niitä sivustolla. Kirjautumistiedot kopioidaan tänne, joten tiedostot, tunnelit ja muut työkalut toimivat myös.",
+        "edit": "Muokkaa",
+        "editTitle": "Muokkaa sivustoa",
+        "save": "Tallenna",
+        "saved": "Sivusto tallennettu",
+        "nameHint": "Tämä on myös kansion nimi, jossa isännät sijaitsevat.",
+        "apiKeyKeep": "Jätä tyhjäksi, jos haluat säilyttää tallennetun avaimen.",
+        "shareWith": "Jaa isännät kanssa",
+        "shareHint": "Roolit, jotka voivat nähdä ja avata ne. Vain sinä olet oletuksena.",
+        "noRoles": "Ei rooleja valittavaksi.",
+        "remoteStatus": "Sivuston tila: {{status}}"
+      },
+      "sync": {
+        "server": "Termix-palvelin",
+        "account": "Tili",
+        "status": "Tila",
+        "never": "ei koskaan",
+        "justNow": "juuri nyt",
+        "actionFailed": "Toiminto epäonnistui. Yritä uudelleen.",
+        "unlinkedTitle": "Vain tällä laitteella",
+        "unlinkedBody": "Termix toimii itsenäisesti tällä laitteella. Linkitä se Termix-palvelimeesi pitääksesi kaiken synkronoituna.",
+        "unlinkedPointHosts": "Isäntäsi, tunnistetietosi, koodinpätkäsi ja asetukset seuraavat sinua jokaisella laitteella.",
+        "unlinkedPointOffline": "Kaikki toimii edelleen, kun palvelinta ei voida tavoittaa, ja synkronoi myöhemmin.",
+        "unlinkedPointAccount": "Kirjaudut sisään palvelintililläsi, ja täällä näkyvät myös muiden jakamat isännät.",
+        "linkButton": "Yhdistä palvelimeen",
+        "state": {
+          "syncing": "Synkronoidaan",
+          "offline": "Palvelinta ei voida tavoittaa",
+          "error": "Synkronointi pysäytetty",
+          "signedOut": "Kirjauduttu ulos",
+          "synced": "Synkronoitu {{time}}"
+        },
+        "signInAgain": "Kirjaudu sisään uudelleen",
+        "syncNow": "Synkronoi nyt",
+        "unlink": "Irrota yhteys",
+        "unlinked": "Tätä laitetta ei ole enää linkitetty",
+        "unlinkTitle": "Irrotetaanko tämän laitteen yhteys?",
+        "unlinkDescription": "Synkronointi pysäytetään ja kirjautuminen palvelimelle lopetetaan. Muiden jakamat isäntäpalvelimet poistetaan laitteesta joka tapauksessa.",
+        "unlinkKeepTitle": "Pidä tietoni täällä",
+        "unlinkKeepBody": "Isäntäpalvelimesi, kirjautumistietosi ja asetukset pysyvät tällä laitteella ja toimivat itsenäisesti.",
+        "unlinkRemoveTitle": "Poista synkronoidut tiedot",
+        "unlinkRemoveBody": "Kaikki palvelimelta saatu data poistetaan tältä laitteelta. Vain laitteelle jääneet isäntäpalvelimet säilyvät.",
+        "conflictsTitle": "Ristiriidat",
+        "conflictsDescription": "Nämä muutettiin sekä tässä että palvelimella samanaikaisesti. Palvelimen versio on käytössä. Pidä omasi lähettääksesi sen palvelimelle sen sijaan.",
+        "keepMine": "Pidä omat",
+        "keepServer": "Pidä palvelimen",
+        "keepAllMine": "Pidä kaikki omat",
+        "keepAllServer": "Pidä kaikki palvelimen",
+        "keepAllMineTitle": "Pidä kaikki omat versiot",
+        "keepAllMineBody": "Kaikkien {{count}} ristiriidan omat versiot korvaavat palvelimen version seuraavassa synkronoinnissa.",
+        "keepAllServerTitle": "Pidä kaikki palvelimen versiot",
+        "keepAllServerBody": "Kaikkien {{count}} ristiriidan muutokset hylätään ja palvelimen versiot säilyvät.",
+        "errorsTitle": "Ei synkronoitu",
+        "errorsDescription": "Palvelin ei hyväksynyt näitä muutoksia. Ne pysyvät tässä laitteessa.",
+        "errorPermission": "Palvelimen tililläsi ei ole oikeutta tehdä tätä muutosta.",
+        "retry": "Yritä uudelleen",
+        "whatSyncs": "Mitä synkronoidaan",
+        "whatSyncsDescription": "Sammuta kaikki, jotka haluat pitää vain tässä laitteessa.",
+        "coreGroup": "Termix",
+        "notOnServer": "Palvelimella ei ole tätä",
+        "notOnDevice": "Ei vielä tällä laitteella",
+        "localOnlyHint": "Voit myös pitää yksittäiset isäntäpalvelimet tai kansiot vain tällä laitteella niiden asetuksista.",
+        "originTitle": "Yhteyksien alkuperä",
+        "originDescription": "Yhdistä isäntäpalvelimiin joko tältä laitteelta tai palvelimen kautta. Voit muuttaa tätä isäntäpalvelimen kerrallaan.",
+        "originLocal": "Tämä laite",
+        "originRemote": "Palvelin",
+        "proxy": {
+          "title": "Käänteinen välityspalvelin",
+          "description": "Tarvitaan vain, jos palvelimesi edessä on esimerkiksi Cloudflare Access tai kirjautumissivu.",
+          "saved": "Tallennettu",
+          "headersTitle": "Lisäotsakot",
+          "headersHint": "Lähetetään jokaisen pyynnön mukana palvelimelle, esimerkiksi Cloudflare Access -palvelun tunnus.",
+          "headerName": "Otsikon nimi",
+          "headerValue": "Arvo",
+          "savedValue": "Tallennettu, muokkaa kirjoittamalla",
+          "addHeader": "Lisää otsikko",
+          "removeHeader": "Poista otsikko",
+          "basicAuthTitle": "Käyttäjätunnus ja salasana",
+          "basicAuthHint": "Välityspalvelimelle, joka pyytää käyttäjätunnuksen ja salasanan ennen Termixiä.",
+          "username": "Käyttäjätunnus",
+          "password": "Salasana",
+          "clientCertTitle": "Asiakassertifikaatti",
+          "clientCertHint": "Palvelimelle tai välityspalvelimelle, joka vaatii sertifikaatin (vastavuorainen TLS). Käytä .pfx- tai .p12-tiedostoa. Järjestelmän varastosta löytyvä sertifikaatti otetaan käyttöön automaattisesti.",
+          "chooseCert": "Valitse tiedosto",
+          "noCert": "Tiedostoa ei ole valittu",
+          "certPassphrase": "Salasana",
+          "allowInvalidCertificate": "Luota itseallekirjoitettuun sertifikaattiin",
+          "allowInvalidCertificateHint": "Vain omalle palvelimelle, kun sen sertifikaatti ei ole tunnetulta viranomaiselta.",
+          "signIn": "Kirjaudu sisään kirjautumisvälityspalvelimeen",
+          "signInHint": "Kirjautumisvälityspalvelimille kuten Authelia tai Authentik. Avaa sen kirjautumissivun ja tallentaa sen evästeen otsakkeeksi.",
+          "signInTitle": "Kirjaudu sisään kirjautumisvälityspalvelimeesi",
+          "signedIn": "Kirjautunut sisään kirjautumisvälityspalvelimeen",
+          "signInNoCookie": "Palvelin vastasi ilman välityspalvelimen kirjautumista, joten tallennettavaa ei ollut",
+          "signInFailed": "Kirjautuminen kirjautumisvälityspalvelimeen epäonnistui"
+        },
+        "minutesAgo_one": "{{count}} minuutti sitten",
+        "minutesAgo_other": "{{count}} minuuttia sitten",
+        "hoursAgo_one": "{{count}} tunti sitten",
+        "hoursAgo_other": "{{count}} tuntia sitten",
+        "pending_one": "{{count}} muutos odottaa synkronointia",
+        "pending_other": "{{count}} muutosta odottaa synkronointia",
+        "problems": {
+          "invalidUrl": "Tuo ei näytä verkkosoitteelta.",
+          "unreachable": "Palvelimeen ei saatu yhteyttä. Tarkista osoite ja varmista, että palvelin on käynnissä.",
+          "unreachableWithReason": "Palvelimeen ei saatu yhteyttä: {{reason}}",
+          "tlsUntrusted": "Palvelimen sertifikaattia ei luoteta. Jos kyseessä on oma palvelimesi, jossa on itse allekirjoitettu sertifikaatti, ota alla oleva vaihtoehto käyttöön.",
+          "basicAuthRequired": "Palvelimen edessä oleva komponentti pyytää käyttäjätunnusta ja salasanaa. Syötä ne alla.",
+          "clientCertInvalid": "Asiakassertifikaatti tai sen salasanake ei ole voimassa, tai palvelin ei hyväksynyt sitä.",
+          "proxyLogin": "Kirjautumissivu tai välityspalvelin vastasi Termixin sijaan. Kirjaudu siihen alla tai lisää tarvittavat otsakkeet, tai tarkista osoite.",
+          "notTermix": "Termix-palvelinta ei löydy kyseisestä osoitteesta. Jos se toimii polun takana, sisällytä se osoitteeseen, kuten https://example.com/termix.",
+          "syncOff": "Sync-liitännäinen on kytketty pois päältä kyseisellä Termix-palvelimella. Ylläpitäjä voi ottaa sen käyttöön palvelimen Liitännäiset-osiosta, jonka jälkeen voit yrittää uudelleen.",
+          "versionMismatch": "Palvelimella on vanhempi Termix-versio. Päivitä se versioon 2.9 tai uudempa, jotta voit yhdistää sen.",
+          "differentAccount": "Olet kirjautunut toiseen tiliin. Kirjaudu tiliin, johon tämä laite on linkitetty, tai irrota linkitys ensin."
+        },
+        "wizard": {
+          "title": "Linkitä Termix-palvelimeen",
+          "reloginTitle": "Kirjaudu sisään uudelleen",
+          "savedServers": "Viimeisimmät palvelimet",
+          "removeServer": "Poista listalta",
+          "serverDescription": "Syötä osoite, jota käytät Termixin avaamiseen selaimessa.",
+          "signinDescription": "Kirjaudu sisään osoitteeseen {{url}}",
+          "chooseDescription": "Tässä laitteessa on jo dataa. Mitä sille pitäisi tehdä?",
+          "finishingDescription": "Linkitetään laitetta.",
+          "serverUrl": "Palvelimen osoite",
+          "serverUrlHint": "Esimerkiksi https://termix.example.com",
+          "showProxySettings": "Käänteisen välityspalvelimen asetukset",
+          "hideProxySettings": "Piilota käänteisen välityspalvelimen asetukset",
+          "continue": "Jatka",
+          "back": "Takaisin",
+          "mergeTitle": "Lisää se tililleni",
+          "mergeBody_one": "Tämän laitteen kohde lisätään tilillesi. Tililläsi jo olevat kohteet säilyvät palvelimella ennallaan.",
+          "mergeBody_other": "Tämän laitteen {{count}} kohdetta lisätään tilillesi. Tililläsi jo olevat kohteet säilyvät palvelimella ennallaan.",
+          "replaceTitle": "Korvaa se tililläni",
+          "replaceBody_one": "Tämän laitteen kohde poistetaan, ja laite ottaa kaiken tililtäsi. Vain tähän laitteeseen tallennetut isäntäkohteet säilyvät.",
+          "replaceBody_other": "Tämän laitteen {{count}} kohdetta poistetaan, ja laite ottaa kaiken tililtäsi. Vain tähän laitteeseen tallennetut isäntäkohteet säilyvät.",
+          "link": "Linkitä",
+          "linking": "Linkitetään ja suoritetaan ensimmäinen synkronointi...",
+          "linked": "Linkitetty. Tietosi synkronoidaan nyt.",
+          "signedInAgain": "Kirjauduttu sisään. Synkronointi jatkuu."
+        },
+        "entities": {
+          "hosts": "Isäntäpalvelimet",
+          "sshCredentials": "Kirjautumistiedot",
+          "sshFolders": "Kansiot",
+          "userPreferences": "Asetukset",
+          "pluginUserSettings": "Liitännäisten asetukset",
+          "sharedHosts": "Sinulle jaetut isäntäpalvelimet",
+          "sharedCredentials": "Sinulle jaetut kirjautumistiedot",
+          "vaultProfiles": "Vault-profiilit",
+          "snippetFolders": "Koodinpätkä-kansiot",
+          "snippets": "Koodinpätkät",
+          "dashboardServiceLinks": "Palvelulinkit",
+          "homepageItems": "Kotisivun kohteet",
+          "networkTopology": "Verkkokartta",
+          "workspaces": "Työtilat",
+          "hostDefaults": "Isäntien oletusarvot",
+          "hostDefaultsAdmin": "Palvelimen isäntien oletusarvot",
+          "aiProviders": "Te keinotekoinen älykkyyden tarjoajat",
+          "homepageLayouts": "Etusivun asettelut",
+          "accountProfile": "Tilin profiili"
+        },
+        "navTitle": "Synkronointi"
+      },
+      "onboarding": {
+        "desktopTitle": "Miten haluat käyttää Termixiä?",
+        "desktopBody": "Voit muuttaa tätä milloin tahansa Synkronointi-valikosta sivupalkissa.",
+        "desktopLocalTitle": "Vain tällä laitteella",
+        "desktopLocalBody": "Kaikki tallennetaan tähän. Ei asennettavaa.",
+        "desktopLinkTitle": "Termix-palvelimen kanssa",
+        "desktopLinkBody": "Kirjaudu palvelimeesi käyttääksesi samoja isäntiä ja asetuksia kaikilla laitteilla.",
+        "desktopLinked": "Linkitetty palvelimeen {{server}}"
+      },
+      "common": {
+        "cancel": "Peruuta",
+        "save": "Tallenna",
+        "error": "Virhe"
+      },
+      "errors": {
+        "authTokenMissing": "Palvelin ei palauttanut uutta todennusavainta. Kirjaudu sisään uudelleen.",
+        "authTokenSaveFailed": "Todennusavaimen tallennus epäonnistui",
+        "failedExternalLogin": "Ulkopuolisen kirjautumisen käynnistäminen epäonnistui",
+        "failedToLoadServer": "Palvelimen lataaminen epäonnistui"
+      },
+      "auth": {
+        "loadingServer": "Ladataan palvelinta...",
+        "serverAuthentication": "Palvelimen kirjautuminen"
+      },
+      "settings": {
+        "host": {
+          "site": "Etäpaikka"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Ilmoita, kun sivustoa ei voida saavuttaa",
+            "description": "Lähetä ilmoitus, kun etäpaikka lakkaa vastaamasta ja kun se alkaa taas vastata."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Listaa etäpaikat"
+        },
+        "refresh": {
+          "title": "Päivitä etäpaikka"
+        },
+        "site": "Etäpaikka",
+        "sites": {
+          "title": "Etäpaikat"
+        }
+      },
+      "card": {
+        "title": "Etäpaikat",
+        "loading": "Ladataan",
+        "empty": "Etäpaikkoja ei vielä ole.",
+        "sites": "{{reachable}}/{{total}} etäpaikkaa saavutettavissa",
+        "hosts": "{{online}} palvelinta käytössä, {{offline}} poissa käytöstä"
+      }
     }
   }
 }

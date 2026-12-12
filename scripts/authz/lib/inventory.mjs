@@ -214,8 +214,11 @@ export function scanCore(coreDir) {
     }
   }
 
-  // A built-in feature's router is served at /plugin-api/<id>.
+  // A built-in feature's router is served at /plugin-api/<id>, except the
+  // sync protocol, which core's sync forwarder serves on /sync.
   const featureMount = (file) => {
+    if (slash(file).endsWith("/src/backend/features/sync/server-routes.ts"))
+      return ["/sync"];
     const match = /\/src\/backend\/features\/([a-z0-9-]+)\//.exec(file);
     return match ? [`/plugin-api/${match[1]}`] : null;
   };

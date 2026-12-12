@@ -6396,6 +6396,280 @@
         "name": "Brugsstatistik",
         "description": "Sender en lille anonym daglig rapport, så vi kan se, hvordan Termix bruges."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sync",
+        "description": "Synkroniser desktop-appen med en eller flere servere, og administrer andre Termix-servere som fjerntilgængelige steder fra en master."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Administrer fjerntilgængelige steder",
+          "description": "Tilføj, rediger og fjern fjerntilgængelige Termix-steder, og åbn sessioner på deres værter."
+        }
+      },
+      "accounts": {
+        "title": "Konti",
+        "switch": "Skift konto",
+        "thisDevice": "Denne enhed",
+        "addServer": "Tilføj en server",
+        "addAccount": "Tilføj en konto",
+        "removeTitle": "Fjern denne konto?",
+        "removeDescription": "{{name}} og dens kopi af dataene på denne enhed vil blive slettet. Serveren beholder sine data.",
+        "notLinked": "Ikke knyttet til en server endnu",
+        "signedIn": "Logget ind",
+        "signedInHere": "Også logget ind i denne browser",
+        "removeLabel": "Fjern {{name}}"
+      },
+      "sites": {
+        "title": "Steder",
+        "add": "Tilføj sted",
+        "addTitle": "Tilføj et fjerntilgængeligt sted",
+        "addHelp": "Opret en API-nøgle på den anden Termix-server, og indsæt den her. Denne server kan derefter liste dens værter og åbne sessioner på dem. Brugeren bag nøglen der bestemmer, hvad du kan se.",
+        "name": "Navn",
+        "address": "Adresse",
+        "apiKey": "API-nøgle",
+        "apiKeyHint": "Oprettet på den anden server i dens API-nøgle-indstillinger.",
+        "added": "Sted tilføjet",
+        "failed": "Stedet blev tilføjet, men kunne ikke nås",
+        "refresh": "Opdater",
+        "remove": "Fjern",
+        "removeTitle": "Fjern dette sted?",
+        "removeDescription": "{{name}} glemmes her. API-nøglen forbliver gyldig på den server, indtil du sletter den der.",
+        "emptyTitle": "Ingen fjerntilgængelige steder",
+        "empty": "Tilføj en anden Termix-server, og dens SSH-værter vises i din værtsliste.",
+        "hostCount_one": "{{count}} vært",
+        "hostCount_other": "{{count}} værter",
+        "status": {
+          "pending": "Tjekker",
+          "ok": "Forbundet",
+          "error": "Ikke tilgængelig"
+        },
+        "stats": {
+          "sites": "Steder",
+          "reachable": "Forbundet",
+          "unreachable": "Ikke tilgængelig",
+          "hosts": "Værter",
+          "online": "Online",
+          "offline": "Offline"
+        },
+        "intro": "SSH-værterne for hvert sted vises i din værtsliste i en mappe med stedets navn. De er skrivebeskyttede her; ændre dem på stedet. Deres login-oplysninger kopieres hertil, så filer, tunneler og de andre værktøjer også virker.",
+        "edit": "Rediger",
+        "editTitle": "Rediger sted",
+        "save": "Gem",
+        "saved": "Sted gemt",
+        "nameHint": "Også navnet på mappen, dens værter befinder sig i.",
+        "apiKeyKeep": "Lad være tomt for at beholde den gemte nøgle.",
+        "shareWith": "Del værterne med",
+        "shareHint": "Rolle, der kan se og åbne dem. Kun du kan som standard.",
+        "noRoles": "Der er ingen roller at vælge.",
+        "remoteStatus": "Status på stedet: {{status}}"
+      },
+      "sync": {
+        "server": "Termix-server",
+        "account": "Konto",
+        "status": "Status",
+        "never": "aldrig",
+        "justNow": "lige nu",
+        "actionFailed": "Det virkede ikke. Prøv igen.",
+        "unlinkedTitle": "Kun denne enhed",
+        "unlinkedBody": "Termix fungerer selvstændigt på denne enhed. Knyt den til din Termix-server for at holde alt synkroniseret.",
+        "unlinkedPointHosts": "Dine værter, legitimationsoplysninger, uddrag og indstillinger følger dig til alle enheder.",
+        "unlinkedPointOffline": "Alt fungerer stadig, når serveren ikke kan nås, og opdateres senere.",
+        "unlinkedPointAccount": "Du logger ind med din serverkonto, og værter, som andre har delt med dig, vises også her.",
+        "linkButton": "Link til en server",
+        "state": {
+          "syncing": "Synkroniserer",
+          "offline": "Serveren kan ikke nås",
+          "error": "Synkronisering stoppet",
+          "signedOut": "Logget ud",
+          "synced": "Synkroniseret {{time}}"
+        },
+        "signInAgain": "Log ind igen",
+        "syncNow": "Synkroniser nu",
+        "unlink": "Fjern link",
+        "unlinked": "Denne enhed er ikke længere linket",
+        "unlinkTitle": "Fjern link fra denne enhed?",
+        "unlinkDescription": "Den stopper med at synkronisere og logger ud af serveren. Værter, som andre har delt med dig, fjernes fra denne enhed uanset hvad.",
+        "unlinkKeepTitle": "Behold mine data her",
+        "unlinkKeepBody": "Dine værter, legitimationsoplysninger og indstillinger forbliver på denne enhed og fungerer fortsat uafhængigt.",
+        "unlinkRemoveTitle": "Fjern synkroniserede data",
+        "unlinkRemoveBody": "Alt, der kom fra serveren, fjernes fra denne enhed. Kun værter, der er beholdt lokalt på denne enhed, forbliver.",
+        "conflictsTitle": "Konflikter",
+        "conflictsDescription": "Disse blev ændret her og på serveren på samme tid. Serverversionen er i brug. Behold din version for at sende den til serveren i stedet.",
+        "keepMine": "Behold min",
+        "keepServer": "Behold serverens",
+        "keepAllMine": "Behold alle mine",
+        "keepAllServer": "Behold alle server",
+        "keepAllMineTitle": "Behold alle dine versioner",
+        "keepAllMineBody": "Din version af alle {{count}} konflikter erstatter serverversionen ved næste synkronisering.",
+        "keepAllServerTitle": "Behold alle serverversioner",
+        "keepAllServerBody": "Dine ændringer i alle {{count}} konflikter forkastes, og serverversionerne beholdes.",
+        "errorsTitle": "Ikke synkroniseret",
+        "errorsDescription": "Serveren accepterede ikke disse ændringer. De forbliver på denne enhed.",
+        "errorPermission": "Din konto på serveren har ikke tilladelse til at foretage denne ændring.",
+        "retry": "Prøv igen",
+        "whatSyncs": "Hvad der synkroniseres",
+        "whatSyncsDescription": "Sluk for alt, du ønsker at beholde kun på denne enhed.",
+        "coreGroup": "Termix",
+        "notOnServer": "Serveren har ikke dette",
+        "notOnDevice": "Ikke på denne enhed endnu",
+        "localOnlyHint": "Du kan også beholde enkelte værter eller mapper kun på denne enhed via deres indstillinger.",
+        "originTitle": "Hvor forbindelser starter",
+        "originDescription": "Forbind til værter fra denne enhed eller gennem serveren. Du kan ændre dette pr. vært.",
+        "originLocal": "Denne enhed",
+        "originRemote": "Serveren",
+        "proxy": {
+          "title": "Omvendt proxy",
+          "description": "Kun nødvendigt, når noget som Cloudflare Access eller en login-side sidder foran din server.",
+          "saved": "Gemt",
+          "headersTitle": "Ekstra headers",
+          "headersHint": "Sendes med hver forespørgsel til serveren, f.eks. en Cloudflare Access service token.",
+          "headerName": "Header-navn",
+          "headerValue": "Værdi",
+          "savedValue": "Gemt, skriv for at ændre",
+          "addHeader": "Tilføj header",
+          "removeHeader": "Fjern header",
+          "basicAuthTitle": "Brugernavn og adgangskode",
+          "basicAuthHint": "Til en proxy, der beder om brugernavn og adgangskode før Termix.",
+          "username": "Brugernavn",
+          "password": "Adgangskode",
+          "clientCertTitle": "Klientcertifikat",
+          "clientCertHint": "Til en server eller proxy, der beder om et certifikat (mutual TLS). Brug en .pfx- eller .p12-fil. Et certifikat i dit systemlager hentes automatisk.",
+          "chooseCert": "Vælg fil",
+          "noCert": "Ingen fil valgt",
+          "certPassphrase": "Adgangsfrase",
+          "allowInvalidCertificate": "Stol på et selvsigneret certifikat",
+          "allowInvalidCertificateHint": "Kun til din egen server, når dens certifikat ikke er fra en kendt myndighed.",
+          "signIn": "Log ind på login-proxyen",
+          "signInHint": "Til en login-proxy som Authelia eller Authentik. Åbner dens login-side og gemmer dens cookie som en header.",
+          "signInTitle": "Log ind på din login-proxy",
+          "signedIn": "Logget ind på login-proxyen",
+          "signInNoCookie": "Serveren svarede uden en proxy-login, så der var intet at gemme",
+          "signInFailed": "Kunne ikke logge ind på login-proxyen"
+        },
+        "minutesAgo_one": "{{count}} minut siden",
+        "minutesAgo_other": "{{count}} minutter siden",
+        "hoursAgo_one": "{{count}} time siden",
+        "hoursAgo_other": "{{count}} timer siden",
+        "pending_one": "{{count}} ændring venter på synkronisering",
+        "pending_other": "{{count}} ændringer venter på synkronisering",
+        "problems": {
+          "invalidUrl": "Det ligner ikke en webadresse.",
+          "unreachable": "Kunne ikke nå serveren. Tjek adressen og at serveren kører.",
+          "unreachableWithReason": "Kunne ikke nå serveren: {{reason}}",
+          "tlsUntrusted": "Servercertifikatet er ikke betroet. Hvis dette er din egen server med et selvsigneret certifikat, skal du slå indstillingen nedenfor til.",
+          "basicAuthRequired": "Noget foran serveren beder om et brugernavn og en adgangskode. Indtast dem nedenfor.",
+          "clientCertInvalid": "Klientcertifikatet eller dets adgangskode er ikke gyldig, eller serveren accepterede det ikke.",
+          "proxyLogin": "En login-side eller proxy svarede i stedet for Termix. Log ind på den nedenfor, eller tilføj de headers, den kræver, eller tjek adressen.",
+          "notTermix": "Der er ingen Termix-server på den adresse. Hvis den kører under en sti, skal du inkludere den, f.eks. https://example.com/termix.",
+          "syncOff": "Den Termix-server har Sync-pluginet deaktiveret. En administrator kan aktivere det under Plugins på serveren, og du kan derefter prøve igen.",
+          "versionMismatch": "Den server kører en ældre version af Termix. Opdater den til 2.9 eller nyere for at koble den til.",
+          "differentAccount": "Du er logget ind på en anden konto. Log ind på den konto, denne enhed er knyttet til, eller frakobl den først."
+        },
+        "wizard": {
+          "title": "Knyt til en Termix-server",
+          "reloginTitle": "Log ind igen",
+          "savedServers": "Seneste servere",
+          "removeServer": "Fjern fra listen",
+          "serverDescription": "Indtast den adresse, du bruger til at åbne Termix i din browser.",
+          "signinDescription": "Log ind på {{url}}",
+          "chooseDescription": "Denne enhed har allerede data. Hvad skal der ske med dem?",
+          "finishingDescription": "Knytter denne enhed.",
+          "serverUrl": "Serveradresse",
+          "serverUrlHint": "For eksempel https://termix.example.com",
+          "showProxySettings": "Indstillinger for reverse proxy",
+          "hideProxySettings": "Skjul indstillinger for reverse proxy",
+          "continue": "Fortsæt",
+          "back": "Tilbage",
+          "mergeTitle": "Tilføj det til min konto",
+          "mergeBody_one": "Elementet på denne enhed tilføjes til din konto. Elementer, din konto allerede har, forbliver uændrede på serveren.",
+          "mergeBody_other": "De {{count}} elementer på denne enhed tilføjes til din konto. Elementer, din konto allerede har, forbliver uændrede på serveren.",
+          "replaceTitle": "Erstat det med min konto",
+          "replaceBody_one": "Elementet på denne enhed fjernes, og denne enhed henter alt fra din konto. Værter, der kun er gemt på denne enhed, forbliver.",
+          "replaceBody_other": "De {{count}} elementer på denne enhed fjernes, og denne enhed henter alt fra din konto. Værter, der kun er gemt på denne enhed, forbliver.",
+          "link": "Link",
+          "linking": "Læser sammen og kører den første synkronisering...",
+          "linked": "Tilkoblet. Dine data synkroniseres nu.",
+          "signedInAgain": "Logget ind. Synkroniseringen kører igen."
+        },
+        "entities": {
+          "hosts": "Værter",
+          "sshCredentials": "Legitimationsoplysninger",
+          "sshFolders": "Mapper",
+          "userPreferences": "Indstillinger",
+          "pluginUserSettings": "Plugin-indstillinger",
+          "sharedHosts": "Værter delt med dig",
+          "sharedCredentials": "Legitimationsoplysninger delt med dig",
+          "vaultProfiles": "Vault-profiler",
+          "snippetFolders": "Snippetmapper",
+          "snippets": "Snippets",
+          "dashboardServiceLinks": "Serviceslinks",
+          "homepageItems": "Hjemmesideelementer",
+          "networkTopology": "Netværkskort",
+          "workspaces": "Arbejdsområder",
+          "hostDefaults": "Standardværdier for værter",
+          "hostDefaultsAdmin": "Standardværdier for serverværter",
+          "aiProviders": "AI-leverandører",
+          "homepageLayouts": "Startside-layouts",
+          "accountProfile": "Kontoprofil"
+        },
+        "navTitle": "Synkronisering"
+      },
+      "onboarding": {
+        "desktopTitle": "Hvordan vil du bruge Termix?",
+        "desktopBody": "Du kan ændre dette når som helst under Synkronisering i sidebjælken.",
+        "desktopLocalTitle": "Kun på denne enhed",
+        "desktopLocalBody": "Alt gemmes her. Intet skal konfigureres.",
+        "desktopLinkTitle": "Med min Termix-server",
+        "desktopLinkBody": "Log ind på din server for at bruge de samme værter og indstillinger på alle enheder.",
+        "desktopLinked": "Forbundet til {{server}}"
+      },
+      "common": {
+        "cancel": "Annuller",
+        "save": "Gem",
+        "error": "Fejl"
+      },
+      "errors": {
+        "authTokenMissing": "Serveren returnerede ikke en ny autentificeringsnøgle. Log venligst ind igen.",
+        "authTokenSaveFailed": "Kunne ikke gemme autentificeringsnøgle",
+        "failedExternalLogin": "Kunne ikke starte ekstern login",
+        "failedToLoadServer": "Kunne ikke indlæse server"
+      },
+      "auth": {
+        "loadingServer": "Indlæser server...",
+        "serverAuthentication": "Serverlogin"
+      },
+      "settings": {
+        "host": {
+          "site": "Fjernsted"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Advar, når en side ikke kan nås",
+            "description": "Send en advarsel, når en fjern side holder op med at svare, og når den kommer tilbage."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Vis liste over fjerne sider"
+        },
+        "refresh": {
+          "title": "Opdater fjern side"
+        },
+        "site": "Side",
+        "sites": {
+          "title": "Fjerne sider"
+        }
+      },
+      "card": {
+        "title": "Fjerne sider",
+        "loading": "Indlæser",
+        "empty": "Der er ingen fjerne sider endnu.",
+        "sites": "{{reachable}} af {{total}} sider kan nås",
+        "hosts": "{{online}} værter online, {{offline}} offline"
+      }
     }
   }
 }

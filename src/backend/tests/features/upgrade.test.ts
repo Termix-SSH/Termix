@@ -148,6 +148,26 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "f0fe3a072215f6bbf63e6dd01f843391a069a43152a6d3b12a6ffbf0f03c28cb",
     },
   },
+  sync: {
+    sqlite: {
+      "0001_create_sync":
+        "665d68803ec5b918b84ed2ddec3ad7d86cacae4b4ca249be94d236faf4a4b424",
+      "0002_mirror_site_hosts":
+        "3cd971012fddcd4ad9957b4f135cd46acb7b219e67298bccd0b7c739e82767e6",
+    },
+    postgres: {
+      "0001_create_sync":
+        "519bda759ec638e921dfdfbfc9d1179b2aa131372066244d284d8fb0144bbbde",
+      "0002_mirror_site_hosts":
+        "86b3da7d5eb732564e9e3189b65a26fc89aba79dd47a8606048c7c36e75a7545",
+    },
+    mysql: {
+      "0001_create_sync":
+        "cf0db94ab57a008f64553d1a64533d3697eacbe138eb03384f4e8d32b5ce2a37",
+      "0002_mirror_site_hosts":
+        "00840b7f230341c52729255f2d1ed2c61fec2978f7874ddc9bc525d31cd2d507",
+    },
+  },
   tunnels: {
     sqlite: {
       "0001_adopt_c2s_tunnel_presets":

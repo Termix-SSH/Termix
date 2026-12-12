@@ -6646,6 +6646,292 @@
         "name": "Statistike uporabe",
         "description": "Pošlje kratek anonimni dnevni poročilo, da lahko vidimo, kako se Termix uporablja."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sinkronizacija",
+        "description": "Sinkronizirajte namizno aplikacijo z enim ali več strežniki in upravljajte druge Termix strežnike kot oddaljena mesta iz glavnega strežnika."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Upravljanje oddaljenih mest",
+          "description": "Dodajanje, urejanje in odstranjevanje oddaljenih Termix mest ter odpiranje sej na njihovih gostiteljih."
+        }
+      },
+      "accounts": {
+        "title": "Računi",
+        "switch": "Zamenjaj račun",
+        "thisDevice": "Ta naprava",
+        "addServer": "Dodaj strežnik",
+        "addAccount": "Dodaj račun",
+        "removeTitle": "Odstraniti ta račun?",
+        "removeDescription": "{{name}} in njegova kopija podatkov na tej napravi bosta izbrisana. Strežnik ohrani svoje podatke.",
+        "notLinked": "Še ni povezano s strežnikom",
+        "signedIn": "Prijavljen",
+        "signedInHere": "Tudi prijavljen v tem brskalniku",
+        "removeLabel": "Odstrani {{name}}"
+      },
+      "sites": {
+        "title": "Mesta",
+        "add": "Dodaj mesto",
+        "addTitle": "Dodaj oddaljeno mesto",
+        "addHelp": "Ustvarite API ključ na drugem Termix strežniku in ga prilepite sem. Ta strežnik bo lahko naštela njegove gostitelje in odprla seje zanje. Uporabnik ključa tam odloča, kaj lahko vidite.",
+        "name": "Ime",
+        "address": "Naslov",
+        "apiKey": "API ključ",
+        "apiKeyHint": "Ustvarjen na drugem strežniku, v nastavitvah API ključev.",
+        "added": "Mesto dodano",
+        "failed": "Mesto je bilo dodano, vendar ga ni mogoče doseči",
+        "refresh": "Osveži",
+        "remove": "Odstrani",
+        "removeTitle": "Odstraniti to mesto?",
+        "removeDescription": "{{name}} bo pozabljeno tukaj. API ključ ostane veljaven na tem strežniku, dokler ga ne izbrišete tam.",
+        "emptyTitle": "Ni oddaljenih mest",
+        "empty": "Dodajte drug Termix strežnik in njegovi SSH gostitelji se bodo pojavili v vašem seznamu gostiteljev.",
+        "hostCount_one": "{{count}} gostitelj",
+        "hostCount_two": "{{count}} gostitelja",
+        "hostCount_few": "{{count}} gostitelji",
+        "hostCount_other": "{{count}} gostiteljev",
+        "status": {
+          "pending": "Preverjanje",
+          "ok": "Povezano",
+          "error": "Nedosegljivo"
+        },
+        "stats": {
+          "sites": "Mesta",
+          "reachable": "Povezano",
+          "unreachable": "Nedosegljivo",
+          "hosts": "Gostitelji",
+          "online": "Na spletu",
+          "offline": "Izven spletu"
+        },
+        "intro": "SSH gostitelji vsakega mesta se pojavijo v vašem seznamu gostiteljev v mapi, poimenovani po mestu. Tukaj so samo za branje, spremenite jih na mestu. Njihove prijave so kopirane sem, zato delujejo tudi datoteke, tuneli in drugi orodja.",
+        "edit": "Uredi",
+        "editTitle": "Uredi mesto",
+        "save": "Shrani",
+        "saved": "Mesto shranjeno",
+        "nameHint": "Tudi ime mape, v kateri so njegovi gostitelji.",
+        "apiKeyKeep": "Pustite prazno, da ohranite shranjeni ključ.",
+        "shareWith": "Deli gostitelje z",
+        "shareHint": "Vloge, ki jih lahko vidijo in odprejo. Privzeto samo vi.",
+        "noRoles": "Ni vlog za izbiro.",
+        "remoteStatus": "Stanje na mestu: {{status}}"
+      },
+      "sync": {
+        "server": "Termix strežnik",
+        "account": "Račun",
+        "status": "Stanje",
+        "never": "nikoli",
+        "justNow": "pravkar",
+        "actionFailed": "To ni delovalo. Poskusite znova.",
+        "unlinkedTitle": "Samo ta naprava",
+        "unlinkedBody": "Termix deluje samostojno na tej napravi. Povežite ga s svojim Termix strežnikom, da boste vse ohranili sinhronizirano.",
+        "unlinkedPointHosts": "Vaši gostitelji, poverilnice, odlomki in nastavitve vas spremljajo na vsako napravo.",
+        "unlinkedPointOffline": "Vse še vedno deluje, ko strežnika ni mogoče doseči, in se kasneje uskladi.",
+        "unlinkedPointAccount": "Prijavite se s svojim računom na strežniku, tukaj pa se prikažejo tudi gostitelji, ki so vam jih drugi delili.",
+        "linkButton": "Poveži s strežnikom",
+        "state": {
+          "syncing": "Usklajevanje",
+          "offline": "Strežnika ni mogoče doseči",
+          "error": "Usklajevanje je ustavljeno",
+          "signedOut": "Odjava",
+          "synced": "Usklajeno {{time}}"
+        },
+        "signInAgain": "Ponovna prijava",
+        "syncNow": "Uskladi zdaj",
+        "unlink": "Prekini povezavo",
+        "unlinked": "Ta naprava ni več povezana",
+        "unlinkTitle": "Prekineti povezavo te naprave?",
+        "unlinkDescription": "Usklajevanje se ustavi in odjavite se s strežnika. Gostitelji, ki so vam jih drugi delili, bodo s te naprave odstranjeni v vsakem primeru.",
+        "unlinkKeepTitle": "Ohrani moje podatke tukaj",
+        "unlinkKeepBody": "Vaši gostitelji, poverilnice in nastavitve ostanejo na tej napravi in delujejo samostojno.",
+        "unlinkRemoveTitle": "Odstrani usklajene podatke",
+        "unlinkRemoveBody": "Vse, kar je prišlo s strežnika, bo s te naprave odstranjeno. Ohranjeni bodo le gostitelji, ki ostanejo na tej napravi.",
+        "conflictsTitle": "Sukobi",
+        "conflictsDescription": "Ti so bili spremenjeni tukaj in na strežniku hkrati. Uporablja se različica s strežnika. Ohranite svojo, če jo želite namesto tega poslati na strežnik.",
+        "keepMine": "Ohrani mojo različico",
+        "keepServer": "Ohrani različico s strežnika",
+        "keepAllMine": "Ohrani vse moje",
+        "keepAllServer": "Ohrani vse iz strežnika",
+        "keepAllMineTitle": "Ohrani vse svoje različice",
+        "keepAllMineBody": "Vaša različica vseh {{count}} neskladij bo naslednjič pri sinhronizaciji nadomestila različico na strežniku.",
+        "keepAllServerTitle": "Ohrani vse različice strežnika",
+        "keepAllServerBody": "Vaše spremembe v vseh {{count}} neskladjih bodo zavrnjene, ohranile pa se bodo različice s strežnika.",
+        "errorsTitle": "Ni usklajeno",
+        "errorsDescription": "Strežnik teh sprememb ni sprejel. Ostanejo na tej napravi.",
+        "errorPermission": "Vaš račun na strežniku nima dovoljenja za to spremembo.",
+        "retry": "Poskusi znova",
+        "whatSyncs": "Kaj se usklajuje",
+        "whatSyncsDescription": "Izklopite vse, kar želite ohraniti le na tej napravi.",
+        "coreGroup": "Termix",
+        "notOnServer": "Strežnik tega nima",
+        "notOnDevice": "Še ni na tej napravi",
+        "localOnlyHint": "Posamezne gostitelje ali mape lahko na tej napravi ohranite tudi iz njihovih nastavitev.",
+        "originTitle": "Kje se začnejo povezave",
+        "originDescription": "Povežite se z gostitelji s te naprave ali prek strežnika. To lahko spremenite za vsakega gostitelja posebej.",
+        "originLocal": "Ta naprava",
+        "originRemote": "Strežnik",
+        "proxy": {
+          "title": "Obratni proxy",
+          "description": "Potreben le, ko je pred vašim strežnikom nekaj, kot je Cloudflare Access ali stran za prijavo.",
+          "saved": "Shranjeno",
+          "headersTitle": "Dodatne glave",
+          "headersHint": "Pošljejo se z vsako zahtevo na strežnik, na primer žeton storitve Cloudflare Access.",
+          "headerName": "Ime glave",
+          "headerValue": "Vrednost",
+          "savedValue": "Shranjeno, vnesite za spremembo",
+          "addHeader": "Dodaj glavo",
+          "removeHeader": "Odstrani glavo",
+          "basicAuthTitle": "Uporabniško ime in geslo",
+          "basicAuthHint": "Za proxy, ki pred Termixom zahteva uporabniško ime in geslo.",
+          "username": "Uporabniško ime",
+          "password": "Geslo",
+          "clientCertTitle": "Odjemalsko potrdilo",
+          "clientCertHint": "Za strežnik ali proxy, ki zahteva potrdilo (vzajemni TLS). Uporabite datoteko .pfx ali .p12. Potrdilo iz sistemskega sklada se samodejno prevzame.",
+          "chooseCert": "Izberi datoteko",
+          "noCert": "Ni izbrane datoteke",
+          "certPassphrase": "Geslo",
+          "allowInvalidCertificate": "Zaupaj samopodpisanemu potrdilu",
+          "allowInvalidCertificateHint": "Samo za vaš lastni strežnik, ko njegovo potrdilo ni od znanega izdajatelja.",
+          "signIn": "Prijava v prijavnega posrednika",
+          "signInHint": "Za prijavnega posrednika, kot sta Authelia ali Authentik. Odpre njegovo prijavno stran in shrani piškotek kot glavo.",
+          "signInTitle": "Prijava v vašega prijavnega posrednika",
+          "signedIn": "Prijava v prijavnega posrednika je uspešna",
+          "signInNoCookie": "Strežnik je odgovoril brez prijave prek posrednika, zato ni bilo ničesar za shraniti.",
+          "signInFailed": "Prijava v prijavnega posrednika ni uspela"
+        },
+        "minutesAgo_one": "pred {{count}} minuto",
+        "minutesAgo_two": "pred {{count}} minutama",
+        "minutesAgo_few": "pred {{count}} minutami",
+        "minutesAgo_other": "pred {{count}} minutami",
+        "hoursAgo_one": "pred {{count}} uro",
+        "hoursAgo_two": "pred {{count}} urama",
+        "hoursAgo_few": "pred {{count}} urami",
+        "hoursAgo_other": "pred {{count}} urami",
+        "pending_one": "{{count}} sprememba čaka na sinhronizacijo",
+        "pending_two": "{{count}} spremembi čakata na sinhronizacijo",
+        "pending_few": "{{count}} spremembe čakajo na sinhronizacijo",
+        "pending_other": "{{count}} sprememb čaka na sinhronizacijo",
+        "problems": {
+          "invalidUrl": "To ne izgleda kot spletni naslov.",
+          "unreachable": "Strežnika ni mogoče doseči. Preverite naslov in ali strežnik deluje.",
+          "unreachableWithReason": "Strežnika ni mogoče doseči: {{reason}}",
+          "tlsUntrusted": "Potrdilo strežnika ni zaupanja vredno. Če je to vaš strežnik s samopodpisanim potrdilom, vklopite spodnjo možnost.",
+          "basicAuthRequired": "Nekaj pred strežnikom zahteva uporabniško ime in geslo. Vnesite jih spodaj.",
+          "clientCertInvalid": "Potrdilo odjemalca ali njegova geslena fraza nista veljavni ali pa ga strežnik ni sprejel.",
+          "proxyLogin": "Namesto Termixa je odgovorila prijavnica stran ali posrednik. Prijavite se vanjo spodaj ali dodajte potrebne glave, ali pa preverite naslov.",
+          "notTermix": "Na tem naslovu ni strežnika Termix. Če deluje pod potjo, jo vključite, na primer https://example.com/termix.",
+          "syncOff": "Na tem strežniku Termix je vtičnik Sinhronizacija onemogočen. Skrbnik ga lahko omogoči v razdelku Vtičniki na strežniku, nato pa poskusite znova.",
+          "versionMismatch": "Ta strežnik uporablja starejšo različico Termix. Posodobite ga na različico 2.9 ali novejšo za povezavo.",
+          "differentAccount": "Prijavili ste se v drug račun. Prijavite se v račun, s katerim je ta naprava povezana, ali najprej prekinite povezavo."
+        },
+        "wizard": {
+          "title": "Poveži s strežnikom Termix",
+          "reloginTitle": "Ponovna prijava",
+          "savedServers": "Nedavni strežniki",
+          "removeServer": "Odstrani iz seznama",
+          "serverDescription": "Vnesite naslov, ki ga uporabljate za odpiranje Termix v brskalniku.",
+          "signinDescription": "Prijavite se v {{url}}",
+          "chooseDescription": "Ta naprava že vsebuje podatke. Kaj naj se z njimi zgodi?",
+          "finishingDescription": "Povezovanje te naprave.",
+          "serverUrl": "Naslov strežnika",
+          "serverUrlHint": "Na primer https://termix.example.com",
+          "showProxySettings": "Nastavitve obratnega proxyja",
+          "hideProxySettings": "Skrij nastavitve obratnega proxyja",
+          "continue": "Nadaljuj",
+          "back": "Nazaj",
+          "mergeTitle": "Dodaj v moj račun",
+          "mergeBody_one": "Predmet na tej napravi se doda v vaš račun. Predmeti, ki jih vaš račun že ima, ostanejo na strežniku nespremenjeni.",
+          "mergeBody_two": "Predmeta na tej napravi se dodata v vaš račun. Predmeti, ki jih vaš račun že ima, ostanejo na strežniku nespremenjeni.",
+          "mergeBody_few": "Ti {{count}} predmeti na tej napravi se dodajo v vaš račun. Predmeti, ki jih vaš račun že ima, ostanejo na strežniku nespremenjeni.",
+          "mergeBody_other": "Ti {{count}} predmeti na tej napravi se dodajo v vaš račun. Predmeti, ki jih vaš račun že ima, ostanejo na strežniku nespremenjeni.",
+          "replaceTitle": "Zamenjaj z mojim računom",
+          "replaceBody_one": "Predmet na tej napravi se odstrani, naprava pa prevzame vse iz vašega računa. Strežniki, shranjeni le na tej napravi, ostanejo.",
+          "replaceBody_two": "Predmeta na tej napravi se odstranita, naprava pa prevzame vse iz vašega računa. Strežniki, shranjeni le na tej napravi, ostanejo.",
+          "replaceBody_few": "Ti {{count}} predmeti na tej napravi se odstranijo, naprava pa prevzame vse iz vašega računa. Strežniki, shranjeni le na tej napravi, ostanejo.",
+          "replaceBody_other": "Ti {{count}} predmeti na tej napravi se odstranijo, naprava pa prevzame vse iz vašega računa. Strežniki, shranjeni le na tej napravi, ostanejo.",
+          "link": "Poveži",
+          "linking": "Povezovanje in izvajanje prve sinhronizacije...",
+          "linked": "Povezano. Vaši podatki se zdaj sinhronizirajo.",
+          "signedInAgain": "Prijavljeno. Sinhronizacija se ponovno izvaja."
+        },
+        "entities": {
+          "hosts": "Strežniki",
+          "sshCredentials": "Poverilnice",
+          "sshFolders": "Mape",
+          "userPreferences": "Nastavitve",
+          "pluginUserSettings": "Nastavitve vtičnikov",
+          "sharedHosts": "Strežniki, deljeni z vami",
+          "sharedCredentials": "Poverilnice, deljene z vami",
+          "vaultProfiles": "Profili Vault",
+          "snippetFolders": "Mape za odlomke",
+          "snippets": "Odlomki",
+          "dashboardServiceLinks": "Povezave do storitev",
+          "homepageItems": "Elementi domače strani",
+          "networkTopology": "Omrežna karta",
+          "workspaces": "Delovna okolja",
+          "hostDefaults": "Privzete nastavitve strežnikov",
+          "hostDefaultsAdmin": "Privzete nastavitve strežnikov za upravitelje",
+          "aiProviders": "Ponudniki AI",
+          "homepageLayouts": "Razporeditve domače strani",
+          "accountProfile": "Profil računa"
+        },
+        "navTitle": "Sinhronizacija"
+      },
+      "onboarding": {
+        "desktopTitle": "Kako želite uporabljati Termix?",
+        "desktopBody": "To lahko kadarkoli spremenite v Sinhronizaciji v stranski vrstici.",
+        "desktopLocalTitle": "Samo na tej napravi",
+        "desktopLocalBody": "Vse je shranjeno tukaj. Ničesar ni treba nastaviti.",
+        "desktopLinkTitle": "Z mojim strežnikom Termix",
+        "desktopLinkBody": "Prijavite se v svoj strežnik, da uporabljate iste strežnike in nastavitve na vsaki napravi.",
+        "desktopLinked": "Povezano z {{server}}"
+      },
+      "common": {
+        "cancel": "Prekliči",
+        "save": "Shrani",
+        "error": "Napaka"
+      },
+      "errors": {
+        "authTokenMissing": "Strežnik ni vrnil novega žetona za preverjanje pristnosti. Prosimo, ponovno se prijavite.",
+        "authTokenSaveFailed": "Shranjevanje žetona za preverjanje pristnosti ni uspelo",
+        "failedExternalLogin": "Zagon zunanjega postopka prijave ni uspel",
+        "failedToLoadServer": "Nalaganje strežnika ni uspelo"
+      },
+      "auth": {
+        "loadingServer": "Nalaganje strežnika...",
+        "serverAuthentication": "Prijava na strežnik"
+      },
+      "settings": {
+        "host": {
+          "site": "Oddaljeno spletno mesto"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Opozori, ko spletnega mesta ni mogoče doseči",
+            "description": "Pošlji opozorilo, ko oddaljeno spletno mesto preneha odgovarjati in ko se ponovno poveže."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Seznam oddaljenih spletnih mest"
+        },
+        "refresh": {
+          "title": "Osveži oddaljeno spletno mesto"
+        },
+        "site": "Spletno mesto",
+        "sites": {
+          "title": "Oddaljena spletna mesta"
+        }
+      },
+      "card": {
+        "title": "Oddaljena spletna mesta",
+        "loading": "Nalaganje",
+        "empty": "Še ni oddaljenih spletnih mest.",
+        "sites": "{{reachable}} od {{total}} spletnih mest je dosegljivih",
+        "hosts": "{{online}} gostiteljev je aktivnih, {{offline}} neaktivnih"
+      }
     }
   }
 }

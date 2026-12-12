@@ -6396,6 +6396,280 @@
         "name": "Gebruiksstatistieke",
         "description": "Stuur 'n klein anonieme daglike verslag sodat ons kan sien hoe Termix gebruik word."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sinkroniseer",
+        "description": "Sinkroniseer die lessenaarprogram met een of meer bedieners, en bestuur ander Termix-bedieners as afstandse plekke vanaf 'n hoofbediener."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Bestuur afstandse plekke",
+          "description": "Voeg afstandse Termix-plekke by, redigeer en verwyder hulle, en open sessies op hul bedieners."
+        }
+      },
+      "accounts": {
+        "title": "Rekeninge",
+        "switch": "Wissel rekening",
+        "thisDevice": "Hierdie toestel",
+        "addServer": "Voeg 'n bediener by",
+        "addAccount": "Voeg 'n rekening by",
+        "removeTitle": "Verwyder hierdie rekening?",
+        "removeDescription": "“{{name}}” en sy kopie van die data op hierdie toestel sal verwyder word. Die bediener behou sy data.",
+        "notLinked": "Nog nie aan ’n bediener gekoppel nie",
+        "signedIn": "Aanmeld",
+        "signedInHere": "Ook aangemeld in hierdie blaaier",
+        "removeLabel": "Verwyder {{name}}"
+      },
+      "sites": {
+        "title": "Talle",
+        "add": "Voeg ’n taak by",
+        "addTitle": "Voeg ’n afgeleë taak by",
+        "addHelp": "Maak ’n API-sleutel op die ander Termix-bediener en plak dit hier. Hierdie bediener kan dan sy gasheerlys en sessies daarop oopmaak. Die sleutel se gebruiker daar bepaal wat jy kan sien.",
+        "name": "Naam",
+        "address": "Adres",
+        "apiKey": "API-sleutel",
+        "apiKeyHint": "Gemaak op die ander bediener, in sy API-sleutelinstellings.",
+        "added": "Webwerf bygevoeg",
+        "failed": "Die webwerf is bygevoeg, maar kon nie bereik word nie",
+        "refresh": "Verfris",
+        "remove": "Verwyder",
+        "removeTitle": "Verwyder hierdie webwerf?",
+        "removeDescription": "{{name}} word hier vergeet. Die API-sleutel bly geldig op daardie bediener totdat jy dit daar verwyder.",
+        "emptyTitle": "Geen afgeleë webwerwe nie",
+        "empty": "Voeg 'n ander Termix-bedienaar by, en sy SSH-gasheërs verskyn in jou gasheerlys.",
+        "hostCount_one": "{{count}} gasheer",
+        "hostCount_other": "{{count}} gasheërs",
+        "status": {
+          "pending": "Kontroleer",
+          "ok": "Verbind",
+          "error": "Onbereikbaar"
+        },
+        "stats": {
+          "sites": "Talle",
+          "reachable": "Verbind",
+          "unreachable": "Onbereikbaar",
+          "hosts": "Gasheërs",
+          "online": "Aanlyn",
+          "offline": "Vanlynlyn"
+        },
+        "intro": "Die SSH-gasheerders van elke webwerf verskyn in jou gasheerderslys in 'n gids wat na die webwerf vernoem is. Hulle is slegs-lees hier, verander hulle op die webwerf. Hul aanmeldings is hierheen gekopieer, sodat lêers, tonnels en die ander gereedskap ook werk.",
+        "edit": "Wysig",
+        "editTitle": "Wysig webwerf",
+        "save": "Stoor",
+        "saved": "Webwerf gestoor",
+        "nameHint": "Ook die naam van die gids waar sy gasheerders in is.",
+        "apiKeyKeep": "Laat leeg om die gestoorde sleutel te behou.",
+        "shareWith": "Deel die gasheerders met",
+        "shareHint": "Rolle wat hulle kan sien en oopmaak. Slegs jy kan dit by verstek.",
+        "noRoles": "Daar is geen rolle om uit te kies nie.",
+        "remoteStatus": "Status op die webwerf: {{status}}"
+      },
+      "sync": {
+        "server": "Termix-bediener",
+        "account": "Rekening",
+        "status": "Status",
+        "never": "nooit",
+        "justNow": "net nou",
+        "actionFailed": "Dit het nie gewerk nie. Probeer weer.",
+        "unlinkedTitle": "Slegs hierdie toestel",
+        "unlinkedBody": "Termix werk onafhanklik op hierdie toestel. Koppel dit aan jou Termix-bediener om alles op datum te hou.",
+        "unlinkedPointHosts": "Jou gasheërs, geloofsbriewe, fragmente en instellings volg jou na elke toestel.",
+        "unlinkedPointOffline": "Alles werk steeds wanneer die bediener nie bereikbaar is nie, en vang later in.",
+        "unlinkedPointAccount": "Jy meld aan met jou bedienerrekening, en gasheërs wat mense met jou gedeel het, verskyn hier ook.",
+        "linkButton": "Koppel aan 'n bediener",
+        "state": {
+          "syncing": "Sinkroniseer",
+          "offline": "Bediener nie bereikbaar nie",
+          "error": "Sinkronisering gestop",
+          "signedOut": "Afmeld",
+          "synced": "Gesinkroniseer {{time}}"
+        },
+        "signInAgain": "Meld weer aan",
+        "syncNow": "Sinkroniseer nou",
+        "unlink": "Ontkoppel",
+        "unlinked": "Hierdie toestel is nie langer gekoppel nie",
+        "unlinkTitle": "Ontkoppel hierdie toestel?",
+        "unlinkDescription": "Dit stop sinkronisering en meld af van die bediener. Hosts wat deur ander met jou gedeel is, word in elk geval van hierdie toestel verwyder.",
+        "unlinkKeepTitle": "Behou my data hier",
+        "unlinkKeepBody": "Jou hosts, geloofsbriewe en instellings bly op hierdie toestel en werk voort onafhanklik.",
+        "unlinkRemoveTitle": "Verwyder gesinkroniseerde data",
+        "unlinkRemoveBody": "Alles wat van die bediener gekom het, word van hierdie toestel verwyder. Slegs hosts wat op hierdie toestel gehou word, bly.",
+        "conflictsTitle": "Konflikte",
+        "conflictsDescription": "Hierdie is gelyktydig hier en op die bediener verander. Die bedienerweergawe word tans gebruik. Hou joune om dit na die bediener te stuur in plaas daarvan.",
+        "keepMine": "Hou myne",
+        "keepServer": "Hou bediener",
+        "keepAllMine": "Behou almal van my",
+        "keepAllServer": "Behou almal van die bediener",
+        "keepAllMineTitle": "Behou al jou weergawes",
+        "keepAllMineBody": "Jou weergawe van al die {{count}} konflikte vervang die bedienerweergawe tydens die volgende sinkronisering.",
+        "keepAllServerTitle": "Behou al die bedienerweergawes",
+        "keepAllServerBody": "Jou veranderinge in al die {{count}} konflikte word verwyder en die bedienerweergawes bly behoue.",
+        "errorsTitle": "Nie gesinchroniseer nie",
+        "errorsDescription": "Die bediener het hierdie veranderinge nie aanvaar nie. Hulle bly op hierdie toestel.",
+        "errorPermission": "Jou rekening op die bediener is nie toegelaat om hierdie verandering te maak nie.",
+        "retry": "Probeer weer",
+        "whatSyncs": "Wat sinchroniseer",
+        "whatSyncsDescription": "Skakel iets af wat jy slegs op hierdie toestel wil hou.",
+        "coreGroup": "Termix",
+        "notOnServer": "Die bediener het nie dit nie",
+        "notOnDevice": "Nog nie op hierdie toestel nie",
+        "localOnlyHint": "Jy kan ook individuele gasheerbedieners of vouers op hierdie toestel hou vanaf hul instellings.",
+        "originTitle": "Waar verbinding begin",
+        "originDescription": "Maak verbinding met gasheerbedieners vanaf hierdie toestel, of deur die bediener. Jy kan dit per gasheer verander.",
+        "originLocal": "Hierdie toestel",
+        "originRemote": "Die bediener",
+        "proxy": {
+          "title": "Omgekeerde proxy",
+          "description": "Slegs nodig wanneer iets soos Cloudflare Access of 'n aanmeldbladsy voor jou bediener sit.",
+          "saved": "Opgesluit",
+          "headersTitle": "Extra koptekste",
+          "headersHint": "Word saam met elke versoek na die bediener gestuur, byvoorbeeld ’n Cloudflare Access-diens token.",
+          "headerName": "Koptekstnaam",
+          "headerValue": "Waarde",
+          "savedValue": "Stoor, tik om te verander",
+          "addHeader": "Voeg koptekst by",
+          "removeHeader": "Verwyder koptekst",
+          "basicAuthTitle": "Gebruikersnaam en wagwoord",
+          "basicAuthHint": "Vir ’n proxy wat om ’n gebruikersnaam en wagwoord vra voordat Termix.",
+          "username": "Gebruikersnaam",
+          "password": "Wagwoord",
+          "clientCertTitle": "Kliëntsertifikaat",
+          "clientCertHint": "Vir 'n bediener of proxy wat om 'n sertifikaat vra (wesekeerde TLS). Gebruik 'n .pfx of .p12-lêer. 'n Sertifikaat in jou stelselwinkel word outomaties opgehaal.",
+          "chooseCert": "Kies lêer",
+          "noCert": "Geen lêer gekies nie",
+          "certPassphrase": "Wagwoord",
+          "allowInvalidCertificate": "Vertrou 'n selfondertekende sertifikaat",
+          "allowInvalidCertificateHint": "Slegs vir jou eie bediener, wanneer sy sertifikaat nie van 'n bekende owerheid is nie.",
+          "signIn": "Meld aan by die aanmeldproxy",
+          "signInHint": "Vir 'n aanmeldproxy soos Authelia of Authentik. Maak die aanmeldblad oop en bewaar die koekie as 'n kop.",
+          "signInTitle": "Meld aan by jou aanmeldproxy",
+          "signedIn": "Aangemeld by die aanmeldproxy",
+          "signInNoCookie": "Die bediener het geantwoord sonder 'n proxy-aanmelding, so daar was niks om te bewaar nie",
+          "signInFailed": "Kon nie by die aanmeldproxy aanmeld nie"
+        },
+        "minutesAgo_one": "{{count}} minuut gelede",
+        "minutesAgo_other": "{{count}} minute gelede",
+        "hoursAgo_one": "{{count}} uur gelede",
+        "hoursAgo_other": "{{count}} ure gelede",
+        "pending_one": "{{count}} verandering wag om te sinkroniseer",
+        "pending_other": "{{count}} veranderinge wag om te sinkroniseer",
+        "problems": {
+          "invalidUrl": "Dit lyk nie soos 'n webadres nie.",
+          "unreachable": "Kon nie die bediener bereik nie. Kontroleer die adres en dat die bediener loop.",
+          "unreachableWithReason": "Kon nie die bediener bereik nie: {{reason}}",
+          "tlsUntrusted": "Die bedienersertifikaat word nie vertrou nie. As dit jou eie bediener is met 'n self-ondertekende sertifikaat, skakel die opsie hieronder aan.",
+          "basicAuthRequired": "Iets voor die bediener vra vir 'n gebruikersnaam en wagwoord. Voer dit hieronder in.",
+          "clientCertInvalid": "Die kliëntsertifikaat of sy wagwoord is nie geldig nie, of die bediener het dit nie aanvaar nie.",
+          "proxyLogin": "'n Aanmeldblad of proxy het geantwoord in plaas van Termix. Meld hieronder aan, voeg die koppe by wat dit benodig, of kontroleer die adres.",
+          "notTermix": "Daar is geen Termix-bedriener op daardie adres nie. As dit onder 'n pad loop, sluit dit in, soos https://example.com/termix.",
+          "syncOff": "Daardie Termix-bedienaar het die Sinkroniseer-plug-in afgeskakel. ’n Admin kan dit inskakel onder Plug-ins op die bedienaar, en dan weer probeer.",
+          "versionMismatch": "Daardie bediener loop 'n ouer Termix. Werk dit op na 2.9 of nuwer om te koppel.",
+          "differentAccount": "U het by 'n ander rekening aangemeld. Meld aan by die rekening waaraan hierdie toestel gekoppel is, of ontkoppel eers."
+        },
+        "wizard": {
+          "title": "Koppel aan 'n Termix-bedienaar",
+          "reloginTitle": "Meld weer aan",
+          "savedServers": "Onlangse bedienaars",
+          "removeServer": "Verwyder van die lys",
+          "serverDescription": "Voer die adres in wat u gebruik om Termix in u blaaier oop te maak.",
+          "signinDescription": "Meld aan by {{url}}",
+          "chooseDescription": "Hierdie toestel het reeds data. Wat moet daarmee gebeur?",
+          "finishingDescription": "Hierdie toestel word gekoppel.",
+          "serverUrl": "Bedienaaradres",
+          "serverUrlHint": "Byvoorbeeld https://termix.example.com",
+          "showProxySettings": "Omgekeerde proxy-instellings",
+          "hideProxySettings": "Versteek omgekeerde proxy-instellings",
+          "continue": "Gaan voort",
+          "back": "Terug",
+          "mergeTitle": "Voeg dit by my rekening",
+          "mergeBody_one": "Die item op hierdie toestel word by jou rekening gevoeg. Items wat jou rekening reeds het, bly soos hulle is op die bediener.",
+          "mergeBody_other": "Die {{count}} items op hierdie toestel word by jou rekening gevoeg. Items wat jou rekening reeds het, bly soos hulle is op die bediener.",
+          "replaceTitle": "Vervang dit met my rekening",
+          "replaceBody_one": "Die item op hierdie toestel word verwyder, en hierdie toestel neem alles van jou rekening. Hosts wat slegs op hierdie toestel gehou word, bly.",
+          "replaceBody_other": "Die {{count}} items op hierdie toestel word verwyder, en hierdie toestel neem alles van jou rekening. Hosts wat slegs op hierdie toestel gehou word, bly.",
+          "link": "Koppel",
+          "linking": "Skakel en voer die eerste sinkronisering uit...",
+          "linked": "Geskakel. Jou data word nou gesinkroniseer.",
+          "signedInAgain": "Aangemeld. Sinkronisering loop weer."
+        },
+        "entities": {
+          "hosts": "Gashere",
+          "sshCredentials": "Aangiftes",
+          "sshFolders": "Gooie",
+          "userPreferences": "Voorkeure",
+          "pluginUserSettings": "Inpropinstellings",
+          "sharedHosts": "Gashere wat met jou gedeel is",
+          "sharedCredentials": "Aangiftes wat met jou gedeel is",
+          "vaultProfiles": "Vault profiele",
+          "snippetFolders": "Snippet vouers",
+          "snippets": "Snippets",
+          "dashboardServiceLinks": "Dienskoppelings",
+          "homepageItems": "Huisblad-items",
+          "networkTopology": "Netwerkkaart",
+          "workspaces": "Werkruimtes",
+          "hostDefaults": "Gasheerstandaarde",
+          "hostDefaultsAdmin": "Bedienergasheerstandaarde",
+          "aiProviders": "AI-lewerders",
+          "homepageLayouts": "Tuisskikopslae",
+          "accountProfile": "Rekeningprofiel"
+        },
+        "navTitle": "Sinkroniseer"
+      },
+      "onboarding": {
+        "desktopTitle": "Hoe wil jy Termix gebruik?",
+        "desktopBody": "Jy kan dit enige tyd verander vanaf Sinkroniseer in die sybalk.",
+        "desktopLocalTitle": "Slegs op hierdie toestel",
+        "desktopLocalBody": "Alles word hier gestoor. Niks om op te stel nie.",
+        "desktopLinkTitle": "Met my Termix-bediener",
+        "desktopLinkBody": "Meld aan by jou bediener om dieselfde gasheer en instellings op elke toestel te gebruik.",
+        "desktopLinked": "Gekoppel aan {{server}}"
+      },
+      "common": {
+        "cancel": "Kanselleer",
+        "save": "Stoor",
+        "error": "Fout"
+      },
+      "errors": {
+        "authTokenMissing": "Die bediener het nie 'n nuwe autentiseringsteken teruggegee nie. Teken asseblief weer aan.",
+        "authTokenSaveFailed": "Kon nie autentiseringsteken stoor nie",
+        "failedExternalLogin": "Kon nie eksterne aanmelding begin nie",
+        "failedToLoadServer": "Kon nie bediener laai nie"
+      },
+      "auth": {
+        "loadingServer": "Laai bediener...",
+        "serverAuthentication": "Bedieneraanmelding"
+      },
+      "settings": {
+        "host": {
+          "site": "Afgeleë webwerf"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Waarskuif wanneer 'n webwerf nie bereikbaar is nie",
+            "description": "Stuur 'n waarskuwing wanneer 'n afgeleë webwerf ophou antwoord en wanneer dit weer beskikbaar is."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Lys afgeleë webwerwe"
+        },
+        "refresh": {
+          "title": "Verfris afgeleë webwerf"
+        },
+        "site": "Webwerf",
+        "sites": {
+          "title": "Afgeleë webwerwe"
+        }
+      },
+      "card": {
+        "title": "Afgeleë webwerwe",
+        "loading": "Laai tans",
+        "empty": "Nog geen afgeleë webwerwe nie.",
+        "sites": "{{reachable}} van {{total}} webwerwe bereikbaar",
+        "hosts": "{{online}} gasheerbedieners aanlyn, {{offline}} aflyn"
+      }
     }
   }
 }

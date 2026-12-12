@@ -6396,6 +6396,280 @@
         "name": "Nutzungsstatistiken",
         "description": "Sendet einen kleinen anonymen täglichen Bericht, damit wir sehen können, wie Termix genutzt wird."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sync",
+        "description": "Synchronisieren Sie die Desktop-App mit einem oder mehreren Servern und verwalten Sie andere Termix-Server als Remote-Standorte von einem Master aus."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Remote-Standorte verwalten",
+          "description": "Fügen Sie entfernte Termix-Standorte hinzu, bearbeiten und entfernen Sie sie und öffnen Sie Sitzungen auf deren Hosts."
+        }
+      },
+      "accounts": {
+        "title": "Konten",
+        "switch": "Konto wechseln",
+        "thisDevice": "Dieses Gerät",
+        "addServer": "Server hinzufügen",
+        "addAccount": "Konto hinzufügen",
+        "removeTitle": "Dieses Konto entfernen?",
+        "removeDescription": "{{name}} und die lokale Kopie der Daten auf diesem Gerät werden gelöscht. Die Daten auf dem Server bleiben erhalten.",
+        "notLinked": "Noch nicht mit einem Server verknüpft",
+        "signedIn": "Angemeldet",
+        "signedInHere": "Auch in diesem Browser angemeldet",
+        "removeLabel": "{{name}} entfernen"
+      },
+      "sites": {
+        "title": "Standorte",
+        "add": "Standort hinzufügen",
+        "addTitle": "Remote-Standort hinzufügen",
+        "addHelp": "Erstellen Sie einen API-Schlüssel auf dem anderen Termix-Server und fügen Sie ihn hier ein. Dieser Server kann dann die Hosts auflisten und Sitzungen darauf öffnen. Der Benutzer des Schlüssels dort entscheidet, was Sie sehen können.",
+        "name": "Name",
+        "address": "Adresse",
+        "apiKey": "API-Schlüssel",
+        "apiKeyHint": "Erstellt auf dem anderen Server in dessen API-Schlüssel-Einstellungen.",
+        "added": "Site hinzugefügt",
+        "failed": "Die Site wurde hinzugefügt, konnte aber nicht erreicht werden",
+        "refresh": "Aktualisieren",
+        "remove": "Entfernen",
+        "removeTitle": "Diese Site entfernen?",
+        "removeDescription": "{{name}} wird hier vergessen. Der API-Schlüssel bleibt auf diesem Server gültig, bis Sie ihn dort löschen.",
+        "emptyTitle": "Keine Remote-Sites",
+        "empty": "Fügen Sie einen weiteren Termix-Server hinzu, und seine SSH-Hosts werden in Ihrer Host-Liste angezeigt.",
+        "hostCount_one": "{{count}} Host",
+        "hostCount_other": "{{count}} Hosts",
+        "status": {
+          "pending": "Prüfen",
+          "ok": "Verbunden",
+          "error": "Nicht erreichbar"
+        },
+        "stats": {
+          "sites": "Sites",
+          "reachable": "Verbunden",
+          "unreachable": "Nicht erreichbar",
+          "hosts": "Hosts",
+          "online": "Online",
+          "offline": "Offline"
+        },
+        "intro": "Die SSH-Hosts jeder Site erscheinen in Ihrer Host-Liste in einem Ordner, der nach der Site benannt ist. Sie sind hier schreibgeschützt; ändern Sie sie auf der Site. Ihre Anmeldeinformationen werden hierher kopiert, sodass auch Dateien, Tunnel und andere Tools funktionieren.",
+        "edit": "Bearbeiten",
+        "editTitle": "Site bearbeiten",
+        "save": "Speichern",
+        "saved": "Site gespeichert",
+        "nameHint": "Dies ist auch der Name des Ordners, in dem sich die Hosts befinden.",
+        "apiKeyKeep": "Leer lassen, um den gespeicherten Schlüssel beizubehalten.",
+        "shareWith": "Hosts teilen mit",
+        "shareHint": "Rollen, die sie sehen und öffnen können. Standardmäßig nur Sie.",
+        "noRoles": "Es sind keine Rollen verfügbar.",
+        "remoteStatus": "Status auf der Site: {{status}}"
+      },
+      "sync": {
+        "server": "Termix-Server",
+        "account": "Konto",
+        "status": "Status",
+        "never": "nie",
+        "justNow": "gerade eben",
+        "actionFailed": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+        "unlinkedTitle": "Nur dieses Gerät",
+        "unlinkedBody": "Termix funktioniert auf diesem Gerät eigenständig. Verknüpfen Sie es mit Ihrem Termix-Server, um alles synchron zu halten.",
+        "unlinkedPointHosts": "Ihre Hosts, Anmeldeinformationen, Code-Schnipsel und Einstellungen sind auf allen Ihren Geräten verfügbar.",
+        "unlinkedPointOffline": "Alles funktioniert weiterhin, wenn der Server nicht erreichbar ist, und synchronisiert sich später automatisch.",
+        "unlinkedPointAccount": "Sie melden sich mit Ihrem Server-Konto an, und Hosts, die andere mit Ihnen geteilt haben, erscheinen ebenfalls hier.",
+        "linkButton": "Mit einem Server verknüpfen",
+        "state": {
+          "syncing": "Synchronisiere",
+          "offline": "Server nicht erreichbar",
+          "error": "Synchronisierung gestoppt",
+          "signedOut": "Abgemeldet",
+          "synced": "Synchronisiert um {{time}}"
+        },
+        "signInAgain": "Erneut anmelden",
+        "syncNow": "Jetzt synchronisieren",
+        "unlink": "Verknüpfung aufheben",
+        "unlinked": "Dieses Gerät ist nicht mehr verknüpft",
+        "unlinkTitle": "Verknüpfung dieses Geräts aufheben?",
+        "unlinkDescription": "Die Synchronisierung wird gestoppt und Sie werden vom Server abgemeldet. Von anderen mit Ihnen geteilte Hosts werden auf jeden Fall von diesem Gerät entfernt.",
+        "unlinkKeepTitle": "Meine Daten hier behalten",
+        "unlinkKeepBody": "Ihre Hosts, Anmeldeinformationen und Einstellungen bleiben auf diesem Gerät und funktionieren weiterhin eigenständig.",
+        "unlinkRemoveTitle": "Synchronisierte Daten entfernen",
+        "unlinkRemoveBody": "Alles, was vom Server stammt, wird von diesem Gerät entfernt. Nur die Hosts, die ausschließlich auf diesem Gerät gespeichert sind, bleiben erhalten.",
+        "conflictsTitle": "Konflikte",
+        "conflictsDescription": "Diese wurden hier und auf dem Server gleichzeitig geändert. Die Serverversion wird verwendet. Behalten Sie Ihre Version, um sie stattdessen an den Server zu senden.",
+        "keepMine": "Meine behalten",
+        "keepServer": "Server behalten",
+        "keepAllMine": "Alle lokalen behalten",
+        "keepAllServer": "Alle Serverversionen behalten",
+        "keepAllMineTitle": "Alle lokalen Versionen behalten",
+        "keepAllMineBody": "Ihre Version aller {{count}} Konflikte ersetzt bei der nächsten Synchronisierung die Serverversion.",
+        "keepAllServerTitle": "Alle Serverversionen behalten",
+        "keepAllServerBody": "Ihre Änderungen in allen {{count}} Konflikten werden verworfen und die Serverversionen bleiben erhalten.",
+        "errorsTitle": "Nicht synchronisiert",
+        "errorsDescription": "Der Server hat diese Änderungen nicht akzeptiert. Sie bleiben auf diesem Gerät.",
+        "errorPermission": "Ihr Konto auf dem Server ist nicht berechtigt, diese Änderung vorzunehmen.",
+        "retry": "Erneut versuchen",
+        "whatSyncs": "Was wird synchronisiert",
+        "whatSyncsDescription": "Schalten Sie alles aus, was Sie nur auf diesem Gerät behalten möchten.",
+        "coreGroup": "Termix",
+        "notOnServer": "Das hat der Server nicht",
+        "notOnDevice": "Noch nicht auf diesem Gerät",
+        "localOnlyHint": "Du kannst einzelne Hosts oder Ordner auch über deren Einstellungen nur auf diesem Gerät behalten.",
+        "originTitle": "Wo Verbindungen starten",
+        "originDescription": "Verbinde dich mit Hosts von diesem Gerät aus oder über den Server. Das kannst du pro Host ändern.",
+        "originLocal": "Dieses Gerät",
+        "originRemote": "Der Server",
+        "proxy": {
+          "title": "Reverse-Proxy",
+          "description": "Nur nötig, wenn etwas wie Cloudflare Access oder eine Anmeldeseite vor deinem Server steht.",
+          "saved": "Gespeichert",
+          "headersTitle": "Zusätzliche Header",
+          "headersHint": "Wird mit jeder Anfrage an den Server gesendet, z. B. ein Cloudflare Access Service-Token.",
+          "headerName": "Header-Name",
+          "headerValue": "Wert",
+          "savedValue": "Gespeichert, zum Ändern tippen",
+          "addHeader": "Header hinzufügen",
+          "removeHeader": "Header entfernen",
+          "basicAuthTitle": "Benutzername und Passwort",
+          "basicAuthHint": "Für einen Proxy, der vor Termix nach Benutzername und Passwort fragt.",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "clientCertTitle": "Client-Zertifikat",
+          "clientCertHint": "Für einen Server oder Proxy, der ein Zertifikat anfordert (gegenseitiges TLS). Verwenden Sie eine .pfx- oder .p12-Datei. Ein Zertifikat aus Ihrem Systemspeicher wird automatisch erkannt.",
+          "chooseCert": "Datei auswählen",
+          "noCert": "Keine Datei ausgewählt",
+          "certPassphrase": "Passphrase",
+          "allowInvalidCertificate": "Selbstsigniertes Zertifikat vertrauen",
+          "allowInvalidCertificateHint": "Nur für Ihren eigenen Server, wenn dessen Zertifikat nicht von einer bekannten Stelle stammt.",
+          "signIn": "Beim Login-Proxy anmelden",
+          "signInHint": "Für einen Login-Proxy wie Authelia oder Authentik. Öffnet die Anmeldeseite und speichert dessen Cookie als Header.",
+          "signInTitle": "Bei Ihrem Login-Proxy anmelden",
+          "signedIn": "Beim Login-Proxy angemeldet",
+          "signInNoCookie": "Der Server hat ohne eine Proxy-Anmeldung geantwortet, daher gab es nichts zu speichern.",
+          "signInFailed": "Anmeldung beim Login-Proxy fehlgeschlagen"
+        },
+        "minutesAgo_one": "Vor {{count}} Minute",
+        "minutesAgo_other": "Vor {{count}} Minuten",
+        "hoursAgo_one": "Vor {{count}} Stunde",
+        "hoursAgo_other": "Vor {{count}} Stunden",
+        "pending_one": "{{count}} Änderung wartet auf Synchronisierung",
+        "pending_other": "{{count}} Änderungen warten auf Synchronisierung",
+        "problems": {
+          "invalidUrl": "Das sieht nicht nach einer Webadresse aus.",
+          "unreachable": "Der Server konnte nicht erreicht werden. Überprüfen Sie die Adresse und stellen Sie sicher, dass der Server läuft.",
+          "unreachableWithReason": "Der Server konnte nicht erreicht werden: {{reason}}",
+          "tlsUntrusted": "Das Serverzertifikat ist nicht vertrauenswürdig. Wenn dies Ihr eigener Server mit einem selbstsignierten Zertifikat ist, aktivieren Sie die Option unten.",
+          "basicAuthRequired": "Ein System vor dem Server fordert einen Benutzernamen und ein Passwort an. Geben Sie diese unten ein.",
+          "clientCertInvalid": "Das Clientzertifikat oder dessen Passphrase ist ungültig, oder der Server hat es nicht akzeptiert.",
+          "proxyLogin": "Eine Anmeldeseite oder ein Proxy hat anstelle von Termix geantwortet. Melden Sie sich unten an oder fügen Sie die benötigten Header hinzu, oder überprüfen Sie die Adresse.",
+          "notTermix": "An dieser Adresse befindet sich kein Termix-Server. Wenn er unter einem Pfad läuft, fügen Sie diesen hinzu, z. B. https://example.com/termix.",
+          "syncOff": "Bei diesem Termix-Server ist das Sync-Plugin deaktiviert. Ein Administrator kann es auf dem Server unter Plugins aktivieren. Versuchen Sie es dann erneut.",
+          "versionMismatch": "Dieser Server läuft mit einer älteren Version von Termix. Aktualisieren Sie ihn auf Version 2.9 oder höher, um ihn zu verknüpfen.",
+          "differentAccount": "Sie haben sich bei einem anderen Konto angemeldet. Melden Sie sich beim Konto an, mit dem dieses Gerät verknüpft ist, oder trennen Sie die Verknüpfung zuerst."
+        },
+        "wizard": {
+          "title": "Mit einem Termix-Server verknüpfen",
+          "reloginTitle": "Erneut anmelden",
+          "savedServers": "Letzte Server",
+          "removeServer": "Aus der Liste entfernen",
+          "serverDescription": "Geben Sie die Adresse ein, die Sie verwenden, um Termix in Ihrem Browser zu öffnen.",
+          "signinDescription": "Bei {{url}} anmelden",
+          "chooseDescription": "Dieses Gerät enthält bereits Daten. Was soll mit ihnen geschehen?",
+          "finishingDescription": "Verknüpfe dieses Gerät.",
+          "serverUrl": "Serveradresse",
+          "serverUrlHint": "Zum Beispiel https://termix.example.com",
+          "showProxySettings": "Reverse-Proxy-Einstellungen",
+          "hideProxySettings": "Reverse-Proxy-Einstellungen ausblenden",
+          "continue": "Weiter",
+          "back": "Zurück",
+          "mergeTitle": "Zu meinem Konto hinzufügen",
+          "mergeBody_one": "Der Eintrag auf diesem Gerät wird zu Ihrem Konto hinzugefügt. Einträge, die Ihr Konto bereits hat, bleiben unverändert auf dem Server.",
+          "mergeBody_other": "Die {{count}} Einträge auf diesem Gerät werden zu Ihrem Konto hinzugefügt. Einträge, die Ihr Konto bereits hat, bleiben unverändert auf dem Server.",
+          "replaceTitle": "Durch mein Konto ersetzen",
+          "replaceBody_one": "Der Eintrag auf diesem Gerät wird entfernt und dieses Gerät übernimmt alles von Ihrem Konto. Nur Hosts, die nur auf diesem Gerät gespeichert sind, bleiben erhalten.",
+          "replaceBody_other": "Die {{count}} Einträge auf diesem Gerät werden entfernt und dieses Gerät übernimmt alles von Ihrem Konto. Nur Hosts, die nur auf diesem Gerät gespeichert sind, bleiben erhalten.",
+          "link": "Verknüpfen",
+          "linking": "Verknüpfung und erster Synchronisierungsvorgang...",
+          "linked": "Verknüpft. Ihre Daten werden jetzt synchronisiert.",
+          "signedInAgain": "Angemeldet. Die Synchronisierung läuft wieder."
+        },
+        "entities": {
+          "hosts": "Hosts",
+          "sshCredentials": "Anmeldedaten",
+          "sshFolders": "Ordner",
+          "userPreferences": "Einstellungen",
+          "pluginUserSettings": "Plug-in-Einstellungen",
+          "sharedHosts": "Mit Ihnen geteilte Hosts",
+          "sharedCredentials": "Mit Ihnen geteilte Anmeldedaten",
+          "vaultProfiles": "Vault-Profile",
+          "snippetFolders": "Snippet-Ordner",
+          "snippets": "Snippets",
+          "dashboardServiceLinks": "Service-Links",
+          "homepageItems": "Startseiten-Elemente",
+          "networkTopology": "Netzwerkübersicht",
+          "workspaces": "Arbeitsbereiche",
+          "hostDefaults": "Host-Standardwerte",
+          "hostDefaultsAdmin": "Server-Host-Standardwerte",
+          "aiProviders": "AI-Anbieter",
+          "homepageLayouts": "Startseitenlayouts",
+          "accountProfile": "Kontoprofil"
+        },
+        "navTitle": "Synchronisierung"
+      },
+      "onboarding": {
+        "desktopTitle": "Wie möchten Sie Termix nutzen?",
+        "desktopBody": "Sie können dies jederzeit in der Synchronisierung in der Seitenleiste ändern.",
+        "desktopLocalTitle": "Nur auf diesem Gerät",
+        "desktopLocalBody": "Alles wird hier gespeichert. Keine Einrichtung erforderlich.",
+        "desktopLinkTitle": "Mit meinem Termix-Server",
+        "desktopLinkBody": "Melden Sie sich bei Ihrem Server an, um dieselben Hosts und Einstellungen auf allen Geräten zu verwenden.",
+        "desktopLinked": "Verbunden mit {{server}}"
+      },
+      "common": {
+        "cancel": "Abbrechen",
+        "save": "Speichern",
+        "error": "Fehler"
+      },
+      "errors": {
+        "authTokenMissing": "Der Server hat kein neues Authentifizierungs-Token zurückgegeben. Bitte melden Sie sich erneut an.",
+        "authTokenSaveFailed": "Fehler beim Speichern des Authentifizierungs-Tokens",
+        "failedExternalLogin": "Fehler beim Starten der externen Anmeldung",
+        "failedToLoadServer": "Fehler beim Laden des Servers"
+      },
+      "auth": {
+        "loadingServer": "Server wird geladen...",
+        "serverAuthentication": "Server-Anmeldung"
+      },
+      "settings": {
+        "host": {
+          "site": "Remote-Standort"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Benachrichtigung, wenn eine Site nicht erreichbar ist",
+            "description": "Sende eine Benachrichtigung, wenn eine Remote-Site nicht mehr antwortet und wenn sie wieder erreichbar ist."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Remote-Sites auflisten"
+        },
+        "refresh": {
+          "title": "Remote-Site aktualisieren"
+        },
+        "site": "Site",
+        "sites": {
+          "title": "Remote-Sites"
+        }
+      },
+      "card": {
+        "title": "Remote-Sites",
+        "loading": "Wird geladen",
+        "empty": "Noch keine Remote-Sites.",
+        "sites": "{{reachable}} von {{total}} Sites erreichbar",
+        "hosts": "{{online}} Hosts online, {{offline}} offline"
+      }
     }
   }
 }

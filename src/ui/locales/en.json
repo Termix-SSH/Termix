@@ -6406,6 +6406,284 @@
         "text": "Termix sends a small anonymous report once a day so we can see which features are used. It never includes host names, user names, commands or addresses.",
         "saveFailed": "Could not save your usage statistics choice"
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sync",
+        "description": "Sync the desktop app with one or more servers, and manage other Termix servers as remote sites from a master."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Manage remote sites",
+          "description": "Add, edit and remove remote Termix sites and open sessions on their hosts."
+        }
+      },
+      "accounts": {
+        "title": "Accounts",
+        "switch": "Switch account",
+        "thisDevice": "This device",
+        "addServer": "Add a server",
+        "addAccount": "Add an account",
+        "removeTitle": "Remove this account?",
+        "removeDescription": "{{name}} and its copy of the data on this device will be deleted. The server keeps its data.",
+        "notLinked": "Not linked to a server yet",
+        "signedIn": "Signed in",
+        "signedInHere": "Also signed in on this browser",
+        "removeLabel": "Remove {{name}}"
+      },
+      "sites": {
+        "title": "Sites",
+        "add": "Add site",
+        "addTitle": "Add a remote site",
+        "addHelp": "Make an API key on the other Termix server and paste it here. This server can then list its hosts and open sessions on them. The key's user there decides what you can see.",
+        "name": "Name",
+        "address": "Address",
+        "apiKey": "API key",
+        "apiKeyHint": "Made on the other server, in its API key settings.",
+        "added": "Site added",
+        "failed": "The site was added but could not be reached",
+        "refresh": "Refresh",
+        "remove": "Remove",
+        "removeTitle": "Remove this site?",
+        "removeDescription": "{{name}} is forgotten here. The API key stays valid on that server until you delete it there.",
+        "emptyTitle": "No remote sites",
+        "empty": "Add another Termix server and its SSH hosts show up in your host list.",
+        "hostCount_one": "{{count}} host",
+        "hostCount_other": "{{count}} hosts",
+        "status": {
+          "pending": "Checking",
+          "ok": "Connected",
+          "error": "Unreachable"
+        },
+        "stats": {
+          "sites": "Sites",
+          "reachable": "Connected",
+          "unreachable": "Unreachable",
+          "hosts": "Hosts",
+          "online": "Online",
+          "offline": "Offline"
+        },
+        "intro": "The SSH hosts of each site appear in your host list in a folder named after the site. They are read only here, change them on the site. Their logins are copied here, so files, tunnels and the other tools work too.",
+        "edit": "Edit",
+        "editTitle": "Edit site",
+        "save": "Save",
+        "saved": "Site saved",
+        "nameHint": "Also the name of the folder its hosts are in.",
+        "apiKeyKeep": "Leave blank to keep the saved key.",
+        "shareWith": "Share the hosts with",
+        "shareHint": "Roles that can see and open them. Only you can by default.",
+        "noRoles": "There are no roles to pick.",
+        "remoteStatus": "Status on the site: {{status}}"
+      },
+      "sync": {
+        "server": "Termix server",
+        "account": "Account",
+        "status": "Status",
+        "never": "never",
+        "justNow": "just now",
+        "actionFailed": "That did not work. Try again.",
+        "unlinkedTitle": "This device only",
+        "unlinkedBody": "Termix works on its own on this device. Link it to your Termix server to keep everything in step.",
+        "unlinkedPointHosts": "Your hosts, credentials, snippets and settings follow you to every device.",
+        "unlinkedPointOffline": "Everything still works when the server cannot be reached, and catches up later.",
+        "unlinkedPointAccount": "You sign in with your server account, and hosts people shared with you show up here too.",
+        "linkButton": "Link to a server",
+        "state": {
+          "syncing": "Syncing",
+          "offline": "Server not reachable",
+          "error": "Sync stopped",
+          "signedOut": "Signed out",
+          "synced": "Synced {{time}}"
+        },
+        "signInAgain": "Sign in again",
+        "syncNow": "Sync now",
+        "unlink": "Unlink",
+        "unlinked": "This device is no longer linked",
+        "unlinkTitle": "Unlink this device?",
+        "unlinkDescription": "It stops syncing and signs out of the server. Hosts shared with you by others are removed from this device either way.",
+        "unlinkKeepTitle": "Keep my data here",
+        "unlinkKeepBody": "Your hosts, credentials and settings stay on this device and keep working on their own.",
+        "unlinkRemoveTitle": "Remove synced data",
+        "unlinkRemoveBody": "Everything that came from the server is removed from this device. Hosts kept on this device only stay.",
+        "conflictsTitle": "Conflicts",
+        "conflictsDescription": "These were changed here and on the server at the same time. The server version is in use. Keep yours to send it to the server instead.",
+        "keepMine": "Keep mine",
+        "keepServer": "Keep server",
+        "keepAllMine": "Keep all mine",
+        "keepAllServer": "Keep all server",
+        "keepAllMineTitle": "Keep all of your versions",
+        "keepAllMineBody": "Your version of all {{count}} conflicts replaces the server version on the next sync.",
+        "keepAllServerTitle": "Keep all server versions",
+        "keepAllServerBody": "Your changes in all {{count}} conflicts are dropped and the server versions stay.",
+        "errorsTitle": "Not synced",
+        "errorsDescription": "The server did not accept these changes. They stay on this device.",
+        "errorPermission": "Your account on the server is not allowed to make this change.",
+        "retry": "Try again",
+        "whatSyncs": "What syncs",
+        "whatSyncsDescription": "Turn off anything you want to keep on this device only.",
+        "coreGroup": "Termix",
+        "notOnServer": "The server does not have this",
+        "notOnDevice": "Not on this device yet",
+        "localOnlyHint": "You can also keep single hosts or folders on this device from their settings.",
+        "originTitle": "Where connections start",
+        "originDescription": "Connect to hosts from this device, or through the server. You can change this per host.",
+        "originLocal": "This device",
+        "originRemote": "The server",
+        "proxy": {
+          "title": "Reverse proxy",
+          "description": "Only needed when something like Cloudflare Access or a login page sits in front of your server.",
+          "saved": "Saved",
+          "headersTitle": "Extra headers",
+          "headersHint": "Sent with every request to the server, for example a Cloudflare Access service token.",
+          "headerName": "Header name",
+          "headerValue": "Value",
+          "savedValue": "Saved, type to change",
+          "addHeader": "Add header",
+          "removeHeader": "Remove header",
+          "basicAuthTitle": "Username and password",
+          "basicAuthHint": "For a proxy that asks for a username and password before Termix.",
+          "username": "Username",
+          "password": "Password",
+          "clientCertTitle": "Client certificate",
+          "clientCertHint": "For a server or proxy that asks for a certificate (mutual TLS). Use a .pfx or .p12 file. A certificate in your system store is picked up on its own.",
+          "chooseCert": "Choose file",
+          "noCert": "No file chosen",
+          "certPassphrase": "Passphrase",
+          "allowInvalidCertificate": "Trust a self-signed certificate",
+          "allowInvalidCertificateHint": "Only for your own server, when its certificate is not from a known authority.",
+          "signIn": "Sign in to the login proxy",
+          "signInHint": "For a login proxy like Authelia or Authentik. Opens its sign in page and keeps its cookie as a header.",
+          "signInTitle": "Sign in to your login proxy",
+          "signedIn": "Signed in to the login proxy",
+          "signInNoCookie": "The server answered without a proxy sign in, so there was nothing to keep",
+          "signInFailed": "Could not sign in to the login proxy"
+        },
+        "minutesAgo_one": "{{count}} minute ago",
+        "minutesAgo_other": "{{count}} minutes ago",
+        "hoursAgo_one": "{{count}} hour ago",
+        "hoursAgo_other": "{{count}} hours ago",
+        "pending_one": "{{count}} change waiting to sync",
+        "pending_other": "{{count}} changes waiting to sync",
+        "problems": {
+          "invalidUrl": "That does not look like a web address.",
+          "unreachable": "Could not reach the server. Check the address and that the server is running.",
+          "unreachableWithReason": "Could not reach the server: {{reason}}",
+          "tlsUntrusted": "The server certificate is not trusted. If this is your own server with a self-signed certificate, turn on the option below.",
+          "basicAuthRequired": "Something in front of the server asks for a username and password. Enter them below.",
+          "clientCertInvalid": "The client certificate or its passphrase is not valid, or the server did not accept it.",
+          "proxyLogin": "A login page or proxy answered instead of Termix. Sign in to it below or add the headers it needs, or check the address.",
+          "notTermix": "There is no Termix server at that address. If it runs under a path, include it, like https://example.com/termix.",
+          "syncOff": "That Termix server has the Sync plugin turned off. An admin can turn it on in Plugins on the server, then try again.",
+          "versionMismatch": "That server runs an older Termix. Update it to 2.9 or newer to link.",
+          "differentAccount": "You signed in to a different account. Sign in to the account this device is linked to, or unlink first."
+        },
+        "wizard": {
+          "title": "Link to a Termix server",
+          "reloginTitle": "Sign in again",
+          "savedServers": "Recent servers",
+          "removeServer": "Remove from the list",
+          "serverDescription": "Enter the address you use to open Termix in your browser.",
+          "signinDescription": "Sign in to {{url}}",
+          "chooseDescription": "This device already has data. What should happen to it?",
+          "finishingDescription": "Linking this device.",
+          "serverUrl": "Server address",
+          "serverUrlHint": "For example https://termix.example.com",
+          "showProxySettings": "Reverse proxy settings",
+          "hideProxySettings": "Hide reverse proxy settings",
+          "continue": "Continue",
+          "back": "Back",
+          "mergeTitle": "Add it to my account",
+          "mergeBody_one": "The item on this device is added to your account. Items your account already has stay as they are on the server.",
+          "mergeBody_other": "The {{count}} items on this device are added to your account. Items your account already has stay as they are on the server.",
+          "replaceTitle": "Replace it with my account",
+          "replaceBody_one": "The item on this device is removed, and this device takes everything from your account. Hosts kept on this device only stay.",
+          "replaceBody_other": "The {{count}} items on this device are removed, and this device takes everything from your account. Hosts kept on this device only stay.",
+          "link": "Link",
+          "linking": "Linking and running the first sync...",
+          "linked": "Linked. Your data is syncing now.",
+          "signedInAgain": "Signed in. Sync is running again."
+        },
+        "entities": {
+          "hosts": "Hosts",
+          "sshCredentials": "Credentials",
+          "sshFolders": "Folders",
+          "userPreferences": "Preferences",
+          "pluginUserSettings": "Plugin settings",
+          "sharedHosts": "Hosts shared with you",
+          "sharedCredentials": "Credentials shared with you",
+          "vaultProfiles": "Vault profiles",
+          "snippetFolders": "Snippet folders",
+          "snippets": "Snippets",
+          "dashboardServiceLinks": "Service links",
+          "homepageItems": "Homepage items",
+          "networkTopology": "Network map",
+          "workspaces": "Workspaces",
+          "hostDefaults": "Host defaults",
+          "hostDefaultsAdmin": "Server host defaults",
+          "aiProviders": "AI providers",
+          "homepageLayouts": "Homepage layouts",
+          "accountProfile": "Account profile"
+        },
+        "navTitle": "Sync"
+      },
+      "onboarding": {
+        "desktopTitle": "How do you want to use Termix?",
+        "desktopBody": "You can change this any time from Sync in the sidebar.",
+        "desktopLocalTitle": "On this device only",
+        "desktopLocalBody": "Everything is stored here. Nothing to set up.",
+        "desktopLinkTitle": "With my Termix server",
+        "desktopLinkBody": "Sign in to your server to use the same hosts and settings on every device.",
+        "desktopLinked": "Linked to {{server}}"
+      },
+      "common": {
+        "cancel": "Cancel",
+        "save": "Save",
+        "error": "Error"
+      },
+      "errors": {
+        "authTokenMissing": "The server did not return a new authentication token. Please sign in again.",
+        "authTokenSaveFailed": "Failed to save authentication token",
+        "failedExternalLogin": "Failed to start external sign-in",
+        "failedToLoadServer": "Failed to load server"
+      },
+      "auth": {
+        "loadingServer": "Loading server...",
+        "serverAuthentication": "Server sign-in"
+      },
+      "settings": {
+        "host": {
+          "site": "Remote site"
+        },
+        "admin": {
+          "deviceSync": {
+            "label": "Let the desktop and phone apps sync",
+            "description": "Desktop and phone apps can link to this server and keep an offline copy of each account. When this is off they can't link or sync."
+          },
+          "alertOnSiteErrors": {
+            "label": "Alert when a site can not be reached",
+            "description": "Send an alert when a remote site stops answering and when it comes back."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "List remote sites"
+        },
+        "refresh": {
+          "title": "Refresh remote site"
+        },
+        "site": "Site",
+        "sites": {
+          "title": "Remote sites"
+        }
+      },
+      "card": {
+        "title": "Remote sites",
+        "loading": "Loading",
+        "empty": "No remote sites yet.",
+        "sites": "{{reachable}} of {{total}} sites reachable",
+        "hosts": "{{online}} hosts online, {{offline}} offline"
+      }
     }
   }
 }

@@ -6396,6 +6396,280 @@
         "name": "Bruksstatistikk",
         "description": "Sender en liten anonym daglig rapport slik at vi kan se hvordan Termix brukes."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sync",
+        "description": "Synkroniser skrivebordsappen med én eller flere servere, og administrer andre Termix-servere som eksterne steder fra en hovedserver."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Administrer eksterne steder",
+          "description": "Legg til, rediger og fjern eksterne Termix-steder, og åpne økter på deres vertsmaskiner."
+        }
+      },
+      "accounts": {
+        "title": "Kontoer",
+        "switch": "Bytt konto",
+        "thisDevice": "Denne enheten",
+        "addServer": "Legg til en server",
+        "addAccount": "Legg til en konto",
+        "removeTitle": "Fjerne denne kontoen?",
+        "removeDescription": "«{{name}}» og kopiene av dataene på denne enheten blir slettet. Serveren beholder dataene sine.",
+        "notLinked": "Ikke koblet til en server ennå",
+        "signedIn": "Logget inn",
+        "signedInHere": "Også logget inn i denne nettleseren",
+        "removeLabel": "Fjern «{{name}}»"
+      },
+      "sites": {
+        "title": "Steder",
+        "add": "Legg til sted",
+        "addTitle": "Legg til et eksternt sted",
+        "addHelp": "Opprett en API-nøkkel på den andre Termix-serveren og lim den inn her. Denne serveren kan deretter liste opp vertene der og åpne økter på dem. Brukeren som eier nøkkelen der, bestemmer hva du kan se.",
+        "name": "Navn",
+        "address": "Adresse",
+        "apiKey": "API-nøkkel",
+        "apiKeyHint": "Opprettet på den andre serveren, i innstillingene for API-nøkler.",
+        "added": "Sted lagt til",
+        "failed": "Stedet ble lagt til, men kunne ikke nås",
+        "refresh": "Oppdater",
+        "remove": "Fjern",
+        "removeTitle": "Fjerne dette stedet?",
+        "removeDescription": "{{name}} glemmes her. API-nøkkelen forblir gyldig på den serveren til du sletter den der.",
+        "emptyTitle": "Ingen eksterne steder",
+        "empty": "Legg til en annen Termix-tjener, og SSH-vertene vises i vertslisten din.",
+        "hostCount_one": "{{count}} vert",
+        "hostCount_other": "{{count}} verter",
+        "status": {
+          "pending": "Sjekker",
+          "ok": "Tilkoblet",
+          "error": "Uoppnåelig"
+        },
+        "stats": {
+          "sites": "Tjenere",
+          "reachable": "Tilkoblet",
+          "unreachable": "Uoppnåelig",
+          "hosts": "Verter",
+          "online": "Online",
+          "offline": "Frakoblet"
+        },
+        "intro": "SSH-vertene for hvert nettsted vises i vertslisten din i en mappe med samme navn som nettstedet. De er skrivebeskyttet her; endre dem på nettstedet. Påloggingene deres kopieres hit, slik at filer, tunneler og andre verktøy også fungerer.",
+        "edit": "Rediger",
+        "editTitle": "Rediger nettsted",
+        "save": "Lagre",
+        "saved": "Nettsted lagret",
+        "nameHint": "Også navnet på mappen vertene befinner seg i.",
+        "apiKeyKeep": "La stå tomt for å beholde den lagrede nøkkelen.",
+        "shareWith": "Del vertene med",
+        "shareHint": "Roller som kan se og åpne dem. Bare du kan dette som standard.",
+        "noRoles": "Det finnes ingen roller å velge mellom.",
+        "remoteStatus": "Status på nettstedet: {{status}}"
+      },
+      "sync": {
+        "server": "Termix-tjener",
+        "account": "Konto",
+        "status": "Status",
+        "never": "aldri",
+        "justNow": "akkurat nå",
+        "actionFailed": "Det fungerte ikke. Prøv igjen.",
+        "unlinkedTitle": "Kun denne enheten",
+        "unlinkedBody": "Termix fungerer selvstendig på denne enheten. Koble den til Termix-tjeneren din for å holde alt synkronisert.",
+        "unlinkedPointHosts": "Værtene, legitimasjonene, kommandoene og innstillingene dine følger deg til alle enheter.",
+        "unlinkedPointOffline": "Alt fungerer fortsatt når serveren ikke er tilgjengelig, og synkroniseres senere.",
+        "unlinkedPointAccount": "Du logger inn med serverkontoen din, og værter andre har delt med deg vises også her.",
+        "linkButton": "Koble til en server",
+        "state": {
+          "syncing": "Synkroniserer",
+          "offline": "Serveren er ikke tilgjengelig",
+          "error": "Synkronisering stoppet",
+          "signedOut": "Logget ut",
+          "synced": "Synkronisert {{time}}"
+        },
+        "signInAgain": "Logg inn på nytt",
+        "syncNow": "Synkroniser nå",
+        "unlink": "Koble fra",
+        "unlinked": "Denne enheten er ikke lenger koblet til",
+        "unlinkTitle": "Vil du koble fra denne enheten?",
+        "unlinkDescription": "Synkronisering stoppes, og du blir logget ut av serveren. Vertsdatamaskiner som andre har delt med deg, fjernes fra denne enheten uansett.",
+        "unlinkKeepTitle": "Behold dataene mine her",
+        "unlinkKeepBody": "Vertsdatamaskinene, legitimasjonen og innstillingene dine beholdes på denne enheten og fortsetter å fungere uavhengig.",
+        "unlinkRemoveTitle": "Fjern synkroniserte data",
+        "unlinkRemoveBody": "Alt som kom fra serveren fjernes fra denne enheten. Kun vertsdatamaskiner som kun er lagret lokalt på denne enheten, beholdes.",
+        "conflictsTitle": "Konflikter",
+        "conflictsDescription": "Disse ble endret både lokalt og på serveren samtidig. Serverversjonen er i bruk. Behold din versjon for å sende den til serveren i stedet.",
+        "keepMine": "Behold min",
+        "keepServer": "Behold server",
+        "keepAllMine": "Behold alle mine",
+        "keepAllServer": "Behold alle serverens",
+        "keepAllMineTitle": "Behold alle dine versjoner",
+        "keepAllMineBody": "Din versjon av alle {{count}} konflikter erstatter serverversjonen ved neste synkronisering.",
+        "keepAllServerTitle": "Behold alle serverversjoner",
+        "keepAllServerBody": "Dine endringer i alle {{count}} konflikter forkastes, og serverversjonene beholdes.",
+        "errorsTitle": "Ikke synkronisert",
+        "errorsDescription": "Serveren aksepterte ikke disse endringene. De blir værende på denne enheten.",
+        "errorPermission": "Kontoen din på serveren har ikke tillatelse til å gjøre denne endringen.",
+        "retry": "Prøv igjen",
+        "whatSyncs": "Hva som synkroniseres",
+        "whatSyncsDescription": "Slå av alt du vil beholde kun på denne enheten.",
+        "coreGroup": "Termix",
+        "notOnServer": "Serveren har ikke dette",
+        "notOnDevice": "Ikke på denne enheten ennå",
+        "localOnlyHint": "Du kan også beholde enkelte vertsmaskiner eller mapper på denne enheten fra innstillingene deres.",
+        "originTitle": "Hvor tilkoblinger starter",
+        "originDescription": "Koble til vertsmaskiner fra denne enheten, eller gjennom serveren. Du kan endre dette for hver vertsmaskin.",
+        "originLocal": "Denne enheten",
+        "originRemote": "Serveren",
+        "proxy": {
+          "title": "Omvendt proxy",
+          "description": "Kun nødvendig når noe som Cloudflare Access eller en innloggingsside sitter foran serveren din.",
+          "saved": "Lagret",
+          "headersTitle": "Ekstra-headers",
+          "headersHint": "Sendes med hver forespørsel til serveren, for eksempel et Cloudflare Access-service-token.",
+          "headerName": "Header-navn",
+          "headerValue": "Verdi",
+          "savedValue": "Lagret, skriv for å endre",
+          "addHeader": "Legg til header",
+          "removeHeader": "Fjern header",
+          "basicAuthTitle": "Brukernavn og passord",
+          "basicAuthHint": "For en proxy som ber om brukernavn og passord før Termix.",
+          "username": "Brukernavn",
+          "password": "Passord",
+          "clientCertTitle": "Klient sertifikat",
+          "clientCertHint": "For en server eller proxy som ber om et sertifikat (gjensidig TLS). Bruk en .pfx- eller .p12-fil. Et sertifikat i systemlagret ditt blir tatt opp automatisk.",
+          "chooseCert": "Velg fil",
+          "noCert": "Ingen fil valgt",
+          "certPassphrase": "Passfrase",
+          "allowInvalidCertificate": "Stol på et selvsignert sertifikat",
+          "allowInvalidCertificateHint": "Kun for din egen server, når sertifikatet ikke er fra en kjent autoritet.",
+          "signIn": "Logg inn i påloggingsproxyen",
+          "signInHint": "For en påloggingsproxy som Authelia eller Authentik. Åpner påloggingssiden og lagrer cookien som en header.",
+          "signInTitle": "Logg inn i påloggingsproxyen din",
+          "signedIn": "Logget inn i påloggingsproxyen",
+          "signInNoCookie": "Serveren svarte uten en proxy-pålogging, så det var ingenting å lagre",
+          "signInFailed": "Kunne ikke logge inn i påloggingsproxyen"
+        },
+        "minutesAgo_one": "{{count}} minutt siden",
+        "minutesAgo_other": "{{count}} minutter siden",
+        "hoursAgo_one": "{{count}} time siden",
+        "hoursAgo_other": "{{count}} timer siden",
+        "pending_one": "{{count}} endring venter på synkronisering",
+        "pending_other": "{{count}} endringer venter på synkronisering",
+        "problems": {
+          "invalidUrl": "Det ser ikke ut som en gyldig nettadresse.",
+          "unreachable": "Kunne ikke nå serveren. Sjekk adressen og at serveren kjører.",
+          "unreachableWithReason": "Kunne ikke nå serveren: {{reason}}",
+          "tlsUntrusted": "Serverens sertifikat er ikke stilt tillit til. Hvis dette er din egen server med et selvsignert sertifikat, slå på alternativet nedenfor.",
+          "basicAuthRequired": "Noe foran serveren ber om brukernavn og passord. Fyll dem inn nedenfor.",
+          "clientCertInvalid": "Klientsertifikatet eller passfrasen er ugyldig, eller serveren aksepterte det ikke.",
+          "proxyLogin": "En påloggingsside eller proxy svarte i stedet for Termix. Logg inn i den nedenfor, eller legg til de headerne den trenger, eller sjekk adressen.",
+          "notTermix": "Det finnes ingen Termix-server på den adressen. Hvis den kjører under en sti, inkluder den, som https://example.com/termix.",
+          "syncOff": "Den Termix-serveren har Sync-pluginet deaktivert. En administrator kan aktivere det under Plugins på serveren, og du kan prøve igjen.",
+          "versionMismatch": "Den serveren kjører en eldre versjon av Termix. Oppdater den til 2.9 eller nyere for å koble den.",
+          "differentAccount": "Du har logget inn på en annen konto. Logg inn på kontoen denne enheten er koblet til, eller koble den fra først."
+        },
+        "wizard": {
+          "title": "Koble til en Termix-server",
+          "reloginTitle": "Logg inn på nytt",
+          "savedServers": "Siste servere",
+          "removeServer": "Fjern fra listen",
+          "serverDescription": "Skriv inn adressen du bruker for å åpne Termix i nettleseren din.",
+          "signinDescription": "Logg inn på {{url}}",
+          "chooseDescription": "Denne enheten har allerede data. Hva skal det skje med dem?",
+          "finishingDescription": "Kobler denne enheten.",
+          "serverUrl": "Serveradresse",
+          "serverUrlHint": "For eksempel https://termix.example.com",
+          "showProxySettings": "Innstillinger for revers proxy",
+          "hideProxySettings": "Skjul innstillinger for revers proxy",
+          "continue": "Fortsett",
+          "back": "Tilbake",
+          "mergeTitle": "Legg til i kontoen min",
+          "mergeBody_one": "Elementet på denne enheten legges til i kontoen din. Elementer kontoen din allerede har, beholdes som de er på serveren.",
+          "mergeBody_other": "De {{count}} elementene på denne enheten legges til i kontoen din. Elementer kontoen din allerede har, beholdes som de er på serveren.",
+          "replaceTitle": "Erstatt med kontoen min",
+          "replaceBody_one": "Elementet på denne enheten fjernes, og denne enheten henter alt fra kontoen din. Vertsdatamaskiner som kun er lagret på denne enheten, beholdes.",
+          "replaceBody_other": "De {{count}} elementene på denne enheten fjernes, og denne enheten henter alt fra kontoen din. Vertsdatamaskiner som kun er lagret på denne enheten, beholdes.",
+          "link": "Koble",
+          "linking": "Kobler til og kjører første synkronisering...",
+          "linked": "Koblet til. Dataene dine synkroniseres nå.",
+          "signedInAgain": "Logget på. Synkroniseringen kjører igjen."
+        },
+        "entities": {
+          "hosts": "Vertstjenester",
+          "sshCredentials": "Innloggingsdetaljer",
+          "sshFolders": "Mapper",
+          "userPreferences": "Innstillinger",
+          "pluginUserSettings": "Tilleggsinnstillinger",
+          "sharedHosts": "Vertstjenester delt med deg",
+          "sharedCredentials": "Innloggingsdetaljer delt med deg",
+          "vaultProfiles": "Vault-profiler",
+          "snippetFolders": "Snippetsmapper",
+          "snippets": "Snippets",
+          "dashboardServiceLinks": "Tjenestelenker",
+          "homepageItems": "Hjemmesideelementer",
+          "networkTopology": "Nettverkskart",
+          "workspaces": "Arbeidsområder",
+          "hostDefaults": "Standardverdier for vert",
+          "hostDefaultsAdmin": "Standardverdier for serververt",
+          "aiProviders": "AI-leverandører",
+          "homepageLayouts": "Hjemmesideoppsett",
+          "accountProfile": "Kontoprofil"
+        },
+        "navTitle": "Synkronisering"
+      },
+      "onboarding": {
+        "desktopTitle": "Hvordan vil du bruke Termix?",
+        "desktopBody": "Du kan endre dette når som helst fra Synkronisering i sidefeltet.",
+        "desktopLocalTitle": "Kun på denne enheten",
+        "desktopLocalBody": "Alt lagres her. Ingen oppsett nødvendig.",
+        "desktopLinkTitle": "Med min Termix-server",
+        "desktopLinkBody": "Logg inn på serveren din for å bruke de samme vertene og innstillingene på alle enheter.",
+        "desktopLinked": "Koblet til {{server}}"
+      },
+      "common": {
+        "cancel": "Avbryt",
+        "save": "Lagre",
+        "error": "Feil"
+      },
+      "errors": {
+        "authTokenMissing": "Serveren returnerte ikke en ny autentiserings-token. Vennligst logg inn på nytt.",
+        "authTokenSaveFailed": "Kunne ikke lagre autentiserings-token",
+        "failedExternalLogin": "Kunne ikke starte ekstern pålogging",
+        "failedToLoadServer": "Kunne ikke laste server"
+      },
+      "auth": {
+        "loadingServer": "Laster server...",
+        "serverAuthentication": "Serverpålogging"
+      },
+      "settings": {
+        "host": {
+          "site": "Ekstern side"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Varsle når en vertsmappe ikke kan nås",
+            "description": "Send en varsel når en fjern vertsmappe slutter å svare og når den kommer tilbake."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Liste over fjern vertsmappe"
+        },
+        "refresh": {
+          "title": "Oppdater fjern vertsmappe"
+        },
+        "site": "Vertsmappe",
+        "sites": {
+          "title": "Fjern vertsmappe"
+        }
+      },
+      "card": {
+        "title": "Fjern vertsmappe",
+        "loading": "Laster",
+        "empty": "Ingen fjern vertsmappe ennå.",
+        "sites": "{{reachable}} av {{total}} vertsmappe kan nås",
+        "hosts": "{{online}} vert er tilgjengelig, {{offline}} utilgjengelig"
+      }
     }
   }
 }

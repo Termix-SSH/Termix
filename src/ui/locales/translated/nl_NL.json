@@ -6396,6 +6396,280 @@
         "name": "Gebruiksstatistieken",
         "description": "Verzendt een klein anoniem dagelijks rapport, zodat we kunnen zien hoe Termix wordt gebruikt."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sync",
+        "description": "Synchroniseer de desktop-app met één of meer servers en beheer andere Termix-servers als externe locaties vanuit een master."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Externe locaties beheren",
+          "description": "Externe Termix-locaties toevoegen, bewerken en verwijderen, en sessies op hun hosts openen."
+        }
+      },
+      "accounts": {
+        "title": "Accounts",
+        "switch": "Account wisselen",
+        "thisDevice": "Dit apparaat",
+        "addServer": "Server toevoegen",
+        "addAccount": "Account toevoegen",
+        "removeTitle": "Deze account verwijderen?",
+        "removeDescription": "{{name}} en de kopie van de gegevens op dit apparaat worden verwijderd. De server behoudt zijn gegevens.",
+        "notLinked": "Nog niet gekoppeld aan een server",
+        "signedIn": "Ingelogd",
+        "signedInHere": "Ook ingelogd in deze browser",
+        "removeLabel": "{{name}} verwijderen"
+      },
+      "sites": {
+        "title": "Locaties",
+        "add": "Locatie toevoegen",
+        "addTitle": "Externe locatie toevoegen",
+        "addHelp": "Maak een API-sleutel op de andere Termix-server en plak deze hier. Deze server kan dan de hosts daarvan tonen en sessies op hen openen. De gebruiker van de sleutel op die server bepaalt wat je kunt zien.",
+        "name": "Naam",
+        "address": "Adres",
+        "apiKey": "API-sleutel",
+        "apiKeyHint": "Gemaakt op de andere server, in de API-sleutelinstellingen.",
+        "added": "Locatie toegevoegd",
+        "failed": "De locatie is toegevoegd, maar kan niet worden bereikt",
+        "refresh": "Vernieuwen",
+        "remove": "Verwijderen",
+        "removeTitle": "Deze locatie verwijderen?",
+        "removeDescription": "{{name}} wordt hier vergeten. De API-sleutel blijft geldig op die server tot je hem daar verwijdert.",
+        "emptyTitle": "Geen externe locaties",
+        "empty": "Voeg een andere Termix-server toe en de SSH-hosts daarvan verschijnen in je hostlijst.",
+        "hostCount_one": "{{count}} host",
+        "hostCount_other": "{{count}} hosts",
+        "status": {
+          "pending": "Controleren",
+          "ok": "Verbonden",
+          "error": "Onbereikbaar"
+        },
+        "stats": {
+          "sites": "Locaties",
+          "reachable": "Verbonden",
+          "unreachable": "Onbereikbaar",
+          "hosts": "Hosts",
+          "online": "Online",
+          "offline": "Offline"
+        },
+        "intro": "De SSH-hosts van elke locatie verschijnen in je hostlijst in een map met de naam van de locatie. Ze zijn hier alleen-lezen; wijzig ze op de locatie. De inloggegevens worden hier gekopieerd, dus bestanden, tunnels en de andere tools werken ook.",
+        "edit": "Bewerken",
+        "editTitle": "Locatie bewerken",
+        "save": "Opslaan",
+        "saved": "Locatie opgeslagen",
+        "nameHint": "Ook de naam van de map waarin de hosts staan.",
+        "apiKeyKeep": "Laat leeg om de opgeslagen sleutel te behouden.",
+        "shareWith": "Hosts delen met",
+        "shareHint": "Rollen die ze kunnen zien en openen. Standaard alleen jij.",
+        "noRoles": "Er zijn geen rollen om uit te kiezen.",
+        "remoteStatus": "Status op de locatie: {{status}}"
+      },
+      "sync": {
+        "server": "Termix-server",
+        "account": "Account",
+        "status": "Status",
+        "never": "nooit",
+        "justNow": "zojuist",
+        "actionFailed": "Dat is niet gelukt. Probeer het opnieuw.",
+        "unlinkedTitle": "Alleen dit apparaat",
+        "unlinkedBody": "Termix werkt op dit apparaat zelfstandig. Koppel het aan je Termix-server om alles gesynchroniseerd te houden.",
+        "unlinkedPointHosts": "Je hosts, referenties, codefragmenten en instellingen volgen je naar elk apparaat.",
+        "unlinkedPointOffline": "Alles werkt nog steeds als de server niet bereikbaar is en wordt later bijgewerkt.",
+        "unlinkedPointAccount": "Je meldt je aan met je serveraccount, en hosts die anderen met je hebben gedeeld, verschijnen hier ook.",
+        "linkButton": "Koppelen aan een server",
+        "state": {
+          "syncing": "Synchroniseren",
+          "offline": "Server niet bereikbaar",
+          "error": "Synchronisatie gestopt",
+          "signedOut": "Afmelding",
+          "synced": "Gesynchroniseerd {{time}}"
+        },
+        "signInAgain": "Opnieuw aanmelden",
+        "syncNow": "Nu synchroniseren",
+        "unlink": "Koppeling verbreken",
+        "unlinked": "Dit apparaat is niet langer gekoppeld",
+        "unlinkTitle": "Koppeling met dit apparaat verbreken?",
+        "unlinkDescription": "Synchronisatie stopt en je wordt afgemeld bij de server. Hosts die anderen met je hebben gedeeld, worden in elk geval van dit apparaat verwijderd.",
+        "unlinkKeepTitle": "Mijn gegevens hier bewaren",
+        "unlinkKeepBody": "Je hosts, referenties en instellingen blijven op dit apparaat en blijven zelfstandig werken.",
+        "unlinkRemoveTitle": "Gesynchroniseerde gegevens verwijderen",
+        "unlinkRemoveBody": "Alles wat van de server kwam, wordt van dit apparaat verwijderd. Alleen hosts die lokaal op dit apparaat zijn bewaard, blijven achter.",
+        "conflictsTitle": "Conflicten",
+        "conflictsDescription": "Deze zijn hier en op de server tegelijkertijd gewijzigd. De serverversie wordt gebruikt. Bewaar uw versie om deze in plaats daarvan naar de server te sturen.",
+        "keepMine": "De mijne bewaren",
+        "keepServer": "Server bewaren",
+        "keepAllMine": "Behoud al mijn versies",
+        "keepAllServer": "Behoud alle serverversies",
+        "keepAllMineTitle": "Behoud al je versies",
+        "keepAllMineBody": "Je versie van alle {{count}} conflicten vervangt de serverversie bij de volgende synchronisatie.",
+        "keepAllServerTitle": "Behoud alle serverversies",
+        "keepAllServerBody": "Je wijzigingen in alle {{count}} conflicten worden verwijderd en de serverversies blijven behouden.",
+        "errorsTitle": "Niet gesynchroniseerd",
+        "errorsDescription": "De server heeft deze wijzigingen niet geaccepteerd. Ze blijven op dit apparaat.",
+        "errorPermission": "Uw account op de server mag deze wijziging niet aanbrengen.",
+        "retry": "Opnieuw proberen",
+        "whatSyncs": "Wat wordt gesynchroniseerd",
+        "whatSyncsDescription": "Schakel uit wat u alleen op dit apparaat wilt bewaren.",
+        "coreGroup": "Termix",
+        "notOnServer": "De server heeft dit niet",
+        "notOnDevice": "Nog niet op dit apparaat",
+        "localOnlyHint": "Je kunt ook individuele hosts of mappen op dit apparaat bewaren via hun instellingen.",
+        "originTitle": "Waar verbindingen beginnen",
+        "originDescription": "Maak verbinding met hosts vanaf dit apparaat, of via de server. Je kunt dit per host wijzigen.",
+        "originLocal": "Dit apparaat",
+        "originRemote": "De server",
+        "proxy": {
+          "title": "Reverse proxy",
+          "description": "Alleen nodig als er iets zoals Cloudflare Access of een inlogpagina voor je server staat.",
+          "saved": "Opgeslagen",
+          "headersTitle": "Extra headers",
+          "headersHint": "Verzonden met elke aanvraag naar de server, bijvoorbeeld een Cloudflare Access servicetoken.",
+          "headerName": "Headernaam",
+          "headerValue": "Waarde",
+          "savedValue": "Opgeslagen, typ om te wijzigen",
+          "addHeader": "Header toevoegen",
+          "removeHeader": "Header verwijderen",
+          "basicAuthTitle": "Gebruikersnaam en wachtwoord",
+          "basicAuthHint": "Voor een proxy die om een gebruikersnaam en wachtwoord vraagt voordat Termix verbinding maakt.",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "clientCertTitle": "Clientcertificaat",
+          "clientCertHint": "Voor een server of proxy die om een certificaat vraagt (mutual TLS). Gebruik een .pfx- of .p12-bestand. Een certificaat in je systeemopslag wordt automatisch opgepakt.",
+          "chooseCert": "Bestand kiezen",
+          "noCert": "Geen bestand gekozen",
+          "certPassphrase": "Wachtwoordzin",
+          "allowInvalidCertificate": "Een zelfondertekend certificaat vertrouwen",
+          "allowInvalidCertificateHint": "Alleen voor je eigen server, wanneer het certificaat niet afkomstig is van een bekende autoriteit.",
+          "signIn": "Inloggen bij de loginproxy",
+          "signInHint": "Voor een loginproxy zoals Authelia of Authentik. Opent de inlogpagina en bewaart de cookie als header.",
+          "signInTitle": "Inloggen bij je loginproxy",
+          "signedIn": "Ingelogd bij de loginproxy",
+          "signInNoCookie": "De server antwoordde zonder een proxy-inlog, dus er was niets om op te slaan",
+          "signInFailed": "Kan niet inloggen bij de loginproxy"
+        },
+        "minutesAgo_one": "{{count}} minuut geleden",
+        "minutesAgo_other": "{{count}} minuten geleden",
+        "hoursAgo_one": "{{count}} uur geleden",
+        "hoursAgo_other": "{{count}} uur geleden",
+        "pending_one": "{{count}} wijziging wacht op synchronisatie",
+        "pending_other": "{{count}} wijzigingen wachten op synchronisatie",
+        "problems": {
+          "invalidUrl": "Dat lijkt niet op een webadres.",
+          "unreachable": "De server is niet bereikbaar. Controleer het adres en of de server draait.",
+          "unreachableWithReason": "De server is niet bereikbaar: {{reason}}",
+          "tlsUntrusted": "Het servercertificaat is niet vertrouwd. Als dit uw eigen server is met een zelfondertekend certificaat, schakel dan de optie hieronder in.",
+          "basicAuthRequired": "Er wordt voor de server om een gebruikersnaam en wachtwoord gevraagd. Voer deze hieronder in.",
+          "clientCertInvalid": "Het clientcertificaat of de wachtzin is ongeldig, of de server heeft het niet geaccepteerd.",
+          "proxyLogin": "Er werd een inlogpagina of proxy teruggegeven in plaats van Termix. Log hieronder in, voeg de benodigde headers toe, of controleer het adres.",
+          "notTermix": "Op dat adres draait geen Termix-server. Als het onder een pad draait, neem dat dan mee, zoals https://example.com/termix.",
+          "syncOff": "De Sync-plugin is op die Termix-server uitgeschakeld. Een beheerder kan deze inschakelen via Plugins op de server. Probeer het daarna opnieuw.",
+          "versionMismatch": "Die server draait een oudere versie van Termix. Werk deze bij naar 2.9 of hoger om te koppelen.",
+          "differentAccount": "Je bent ingelogd bij een ander account. Log in bij het account waarmee dit apparaat is gekoppeld, of koppel het eerst los."
+        },
+        "wizard": {
+          "title": "Koppelen aan een Termix-server",
+          "reloginTitle": "Opnieuw inloggen",
+          "savedServers": "Recente servers",
+          "removeServer": "Verwijderen uit de lijst",
+          "serverDescription": "Voer het adres in dat je gebruikt om Termix in je browser te openen.",
+          "signinDescription": "Log in bij {{url}}",
+          "chooseDescription": "Dit apparaat bevat al gegevens. Wat moet er mee gebeuren?",
+          "finishingDescription": "Dit apparaat wordt gekoppeld.",
+          "serverUrl": "Serveradres",
+          "serverUrlHint": "Bijvoorbeeld https://termix.example.com",
+          "showProxySettings": "Instellingen voor reverse proxy",
+          "hideProxySettings": "Instellingen voor reverse proxy verbergen",
+          "continue": "Doorgaan",
+          "back": "Terug",
+          "mergeTitle": "Toevoegen aan mijn account",
+          "mergeBody_one": "Het item op dit apparaat wordt toegevoegd aan je account. Items die je account al heeft, blijven zoals ze zijn op de server.",
+          "mergeBody_other": "De {{count}} items op dit apparaat worden toegevoegd aan je account. Items die je account al heeft, blijven zoals ze zijn op de server.",
+          "replaceTitle": "Vervangen door mijn account",
+          "replaceBody_one": "Het item op dit apparaat wordt verwijderd en dit apparaat neemt alles over van je account. Hosts die alleen op dit apparaat zijn bewaard, blijven behouden.",
+          "replaceBody_other": "De {{count}} items op dit apparaat worden verwijderd en dit apparaat neemt alles over van je account. Hosts die alleen op dit apparaat zijn bewaard, blijven behouden.",
+          "link": "Koppelen",
+          "linking": "Koppelen en eerste synchronisatie uitvoeren...",
+          "linked": "Gekoppeld. Uw gegevens worden nu gesynchroniseerd.",
+          "signedInAgain": "Ingelogd. Synchronisatie is weer actief."
+        },
+        "entities": {
+          "hosts": "Hosts",
+          "sshCredentials": "Aanmeldgegevens",
+          "sshFolders": "Mappen",
+          "userPreferences": "Voorkeuren",
+          "pluginUserSettings": "Plug-ininstellingen",
+          "sharedHosts": "Hosts die met u zijn gedeeld",
+          "sharedCredentials": "Aanmeldgegevens die met u zijn gedeeld",
+          "vaultProfiles": "Vault-profielen",
+          "snippetFolders": "Snippetmappen",
+          "snippets": "Snippets",
+          "dashboardServiceLinks": "Servicelinks",
+          "homepageItems": "Startpagina-items",
+          "networkTopology": "Netwerkkaart",
+          "workspaces": "Werkruimtes",
+          "hostDefaults": "Standaardwaarden host",
+          "hostDefaultsAdmin": "Standaardwaarden serverhost",
+          "aiProviders": "AI-aanbieders",
+          "homepageLayouts": "Startpagina-indelingen",
+          "accountProfile": "Accountprofiel"
+        },
+        "navTitle": "Synchronisatie"
+      },
+      "onboarding": {
+        "desktopTitle": "Hoe wilt u Termix gebruiken?",
+        "desktopBody": "U kunt dit altijd wijzigen via Synchronisatie in de zijbalk.",
+        "desktopLocalTitle": "Alleen op dit apparaat",
+        "desktopLocalBody": "Alles wordt hierop opgeslagen. Geen configuratie nodig.",
+        "desktopLinkTitle": "Met mijn Termix-server",
+        "desktopLinkBody": "Meld u aan bij uw server om dezelfde hosts en instellingen op elk apparaat te gebruiken.",
+        "desktopLinked": "Gekoppeld aan {{server}}"
+      },
+      "common": {
+        "cancel": "Annuleren",
+        "save": "Opslaan",
+        "error": "Fout"
+      },
+      "errors": {
+        "authTokenMissing": "De server heeft geen nieuw authenticatietoken teruggegeven. Meld je opnieuw aan.",
+        "authTokenSaveFailed": "Het opslaan van het authenticatietoken is mislukt",
+        "failedExternalLogin": "Het starten van de externe aanmelding is mislukt",
+        "failedToLoadServer": "Het laden van de server is mislukt"
+      },
+      "auth": {
+        "loadingServer": "Server laden...",
+        "serverAuthentication": "Serveraanmelding"
+      },
+      "settings": {
+        "host": {
+          "site": "Externe site"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Waarschuwing wanneer een site niet bereikbaar is",
+            "description": "Stuur een waarschuwing wanneer een externe site niet meer reageert en wanneer deze weer beschikbaar is."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Externe sites weergeven"
+        },
+        "refresh": {
+          "title": "Externe site vernieuwen"
+        },
+        "site": "Site",
+        "sites": {
+          "title": "Externe sites"
+        }
+      },
+      "card": {
+        "title": "Externe sites",
+        "loading": "Laden",
+        "empty": "Nog geen externe sites.",
+        "sites": "{{reachable}} van de {{total}} sites zijn bereikbaar",
+        "hosts": "{{online}} hosts online, {{offline}} offline"
+      }
     }
   }
 }

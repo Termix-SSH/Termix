@@ -358,17 +358,6 @@
       "tier": "full"
     },
     {
-      "id": "sync",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Sync/releases/download/v1.3.2/sync-1.3.2.tmxplug",
-      "sha256": "df9b034b8a65b59baf7657a67a11dfeb74b55e8dd92ffe5cd5c52674def03fe3",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": "desktop",
-        "consent": false
-      }
-    },
-    {
       "id": "tailscale",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Tailscale/releases/download/v1.3.1/tailscale-1.3.1.tmxplug",

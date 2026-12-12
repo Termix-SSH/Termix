@@ -6271,6 +6271,274 @@
         "name": "使用統計",
         "description": "Termix の利用状況を確認するために、小さな匿名のデイリーレポートを送信します。"
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sync",
+        "description": "デスクトップアプリを1つ以上のサーバーと同期し、マスターから他のTermixサーバーをリモートサイトとして管理します。"
+      },
+      "permissions": {
+        "sites": {
+          "title": "リモートサイトの管理",
+          "description": "リモートのTermixサイトを追加、編集、削除し、そのホストでセッションを開きます。"
+        }
+      },
+      "accounts": {
+        "title": "アカウント",
+        "switch": "アカウントを切り替え",
+        "thisDevice": "このデバイス",
+        "addServer": "サーバーを追加",
+        "addAccount": "アカウントを追加",
+        "removeTitle": "このアカウントを削除しますか？",
+        "removeDescription": "{{name}}とこのデバイス上のデータのコピーが削除されます。サーバー側のデータは保持されます。",
+        "notLinked": "まだサーバーにリンクされていません",
+        "signedIn": "サインイン済み",
+        "signedInHere": "このブラウザでもサインイン済み",
+        "removeLabel": "{{name}}を削除"
+      },
+      "sites": {
+        "title": "サイト",
+        "add": "サイトを追加",
+        "addTitle": "リモートサイトを追加",
+        "addHelp": "別のTermixサーバーでAPIキーを作成し、ここに貼り付けてください。このサーバーはそのホストを一覧表示し、セッションを開くことができます。表示できる内容は、そのキーの所有者によって決定されます。",
+        "name": "名前",
+        "address": "アドレス",
+        "apiKey": "APIキー",
+        "apiKeyHint": "別のサーバーのAPIキー設定で作成されたもの。",
+        "added": "サイトが追加されました",
+        "failed": "サイトは追加されましたが、接続できませんでした",
+        "refresh": "更新",
+        "remove": "削除",
+        "removeTitle": "このサイトを削除しますか？",
+        "removeDescription": "{{name}}はここで忘れられます。APIキーは、そこで削除するまで有効のままです。",
+        "emptyTitle": "リモートサイトがありません",
+        "empty": "別のTermixサーバーを追加すると、そのSSHホストがホスト一覧に表示されます。",
+        "hostCount_other": "{{count}}台のホスト",
+        "status": {
+          "pending": "確認中",
+          "ok": "接続済み",
+          "error": "到達不可"
+        },
+        "stats": {
+          "sites": "サイト",
+          "reachable": "接続済み",
+          "unreachable": "到達不可",
+          "hosts": "ホスト",
+          "online": "オンライン",
+          "offline": "オフライン"
+        },
+        "intro": "各サイトのSSHホストは、サイト名が付けられたフォルダ内にホスト一覧に表示されます。ここでは読み取り専用で、変更はサイト側で行ってください。ログイン情報はここにもコピーされるため、ファイル、トンネル、その他のツールも利用できます。",
+        "edit": "編集",
+        "editTitle": "サイトを編集",
+        "save": "保存",
+        "saved": "サイトが保存されました",
+        "nameHint": "ホストが属するフォルダの名前にもなります。",
+        "apiKeyKeep": "保存されたキーを維持する場合は空白のままにしてください。",
+        "shareWith": "ホストを共有する対象",
+        "shareHint": "これらを表示し、開くことができるロール。デフォルトではあなたのみです。",
+        "noRoles": "選択できるロールがありません。",
+        "remoteStatus": "サイト上のステータス: {{status}}"
+      },
+      "sync": {
+        "server": "Termixサーバー",
+        "account": "アカウント",
+        "status": "ステータス",
+        "never": "なし",
+        "justNow": "たった今",
+        "actionFailed": "操作に失敗しました。もう一度お試しください。",
+        "unlinkedTitle": "このデバイスのみ",
+        "unlinkedBody": "Termixはこのデバイスで単独で動作します。すべてを同期するには、Termixサーバーにリンクしてください。",
+        "unlinkedPointHosts": "ホスト、認証情報、スニペット、設定は、すべてのデバイスに同期されます。",
+        "unlinkedPointOffline": "サーバーに接続できない場合でも動作し、後で同期されます。",
+        "unlinkedPointAccount": "サーバーのアカウントでサインインし、他のユーザーから共有されたホストもここに表示されます。",
+        "linkButton": "サーバーにリンク",
+        "state": {
+          "syncing": "同期中",
+          "offline": "サーバーに接続できません",
+          "error": "同期が停止しました",
+          "signedOut": "サインアウト済み",
+          "synced": "{{time}} に同期済み"
+        },
+        "signInAgain": "再度サインイン",
+        "syncNow": "今すぐ同期",
+        "unlink": "リンク解除",
+        "unlinked": "このデバイスはリンク解除されました",
+        "unlinkTitle": "このデバイスのリンクを解除しますか？",
+        "unlinkDescription": "同期が停止し、サーバーからサインアウトされます。他のユーザーから共有されたホストは、いずれにせよこのデバイスから削除されます。",
+        "unlinkKeepTitle": "データをこのデバイスに保持",
+        "unlinkKeepBody": "ホスト、認証情報、設定はこのデバイスに保持され、独立して動作し続けます。",
+        "unlinkRemoveTitle": "同期データを削除",
+        "unlinkRemoveBody": "サーバー由来のデータはすべてこのデバイスから削除されます。このデバイスにのみ保持されたホストは残ります。",
+        "conflictsTitle": "競合",
+        "conflictsDescription": "これらは、このデバイスとサーバーで同時に変更されました。現在サーバーのバージョンが使用されています。代わりにサーバーに送信するには、自分のバージョンを保持してください。",
+        "keepMine": "自分のバージョンを保持",
+        "keepServer": "サーバーのバージョンを保持",
+        "keepAllMine": "すべてローカルを保持",
+        "keepAllServer": "すべてサーバーを保持",
+        "keepAllMineTitle": "すべてのローカルバージョンを保持",
+        "keepAllMineBody": "次の同期時に、{{count}} 件のすべての競合について、サーバーのバージョンがローカルのバージョンに置き換えられます。",
+        "keepAllServerTitle": "すべてのサーバーバージョンを保持",
+        "keepAllServerBody": "{{count}} 件のすべての競合について、ローカルの変更は破棄され、サーバーのバージョンが保持されます。",
+        "errorsTitle": "同期されていない",
+        "errorsDescription": "サーバーはこれらの変更を受け付けませんでした。これらはこのデバイスに残ります。",
+        "errorPermission": "サーバー上のアカウントには、この変更を行う権限がありません。",
+        "retry": "再試行",
+        "whatSyncs": "同期対象",
+        "whatSyncsDescription": "このデバイスにのみ保持したい項目はオフにしてください。",
+        "coreGroup": "Termix",
+        "notOnServer": "サーバーにはありません",
+        "notOnDevice": "このデバイスにはまだありません",
+        "localOnlyHint": "設定から、個々のホストやフォルダをこのデバイスにのみ保持することもできます。",
+        "originTitle": "接続の開始場所",
+        "originDescription": "このデバイスから、またはサーバー経由でホストに接続します。ホストごとに設定を変更できます。",
+        "originLocal": "このデバイス",
+        "originRemote": "サーバー",
+        "proxy": {
+          "title": "リバースプロキシ",
+          "description": "Cloudflare Access やログインページなどがサーバーの前にある場合にのみ必要です。",
+          "saved": "保存済み",
+          "headersTitle": "追加ヘッダー",
+          "headersHint": "サーバーへのすべてのリクエストに送信されます。例えば、Cloudflare Access のサービストークンなど。",
+          "headerName": "ヘッダー名",
+          "headerValue": "値",
+          "savedValue": "保存済み。変更するには入力してください",
+          "addHeader": "ヘッダーを追加",
+          "removeHeader": "ヘッダーを削除",
+          "basicAuthTitle": "ユーザー名とパスワード",
+          "basicAuthHint": "Termix の前にユーザー名とパスワードを要求するプロキシ用です。",
+          "username": "ユーザー名",
+          "password": "パスワード",
+          "clientCertTitle": "クライアント証明書",
+          "clientCertHint": "証明書（相互 TLS）を要求するサーバーまたはプロキシ用です。.pfx または .p12 ファイルを使用してください。システムストア内の証明書は自動的に検出されます。",
+          "chooseCert": "ファイルを選択",
+          "noCert": "ファイルが選択されていません",
+          "certPassphrase": "パスフレーズ",
+          "allowInvalidCertificate": "自己署名証明書を信頼する",
+          "allowInvalidCertificateHint": "証明書が既知の認証局から発行されていない、自分のサーバーの場合のみ使用してください。",
+          "signIn": "ログインプロキシにサインイン",
+          "signInHint": "Authelia や Authentik などのログインプロキシ用。サインインページを開き、その Cookie をヘッダーとして保持します。",
+          "signInTitle": "ログインプロキシにサインイン",
+          "signedIn": "ログインプロキシにサインイン済み",
+          "signInNoCookie": "サーバーからプロキシのサインイン応答が返されなかったため、保持するものがありませんでした",
+          "signInFailed": "ログインプロキシへのサインインに失敗しました"
+        },
+        "minutesAgo_other": "{{count}} 分前",
+        "hoursAgo_other": "{{count}} 時間前",
+        "pending_other": "{{count}} 件の変更が同期を待機中",
+        "problems": {
+          "invalidUrl": "Web アドレスの形式ではありません。",
+          "unreachable": "サーバーに接続できません。アドレスとサーバーの実行状態を確認してください。",
+          "unreachableWithReason": "サーバーに接続できません: {{reason}}",
+          "tlsUntrusted": "サーバー証明書が信頼されていません。自己署名証明書を使用しているご自身のサーバーの場合は、以下のオプションを有効にしてください。",
+          "basicAuthRequired": "サーバーの前段でユーザー名とパスワードの入力が求められています。以下に入力してください。",
+          "clientCertInvalid": "クライアント証明書またはそのパスフレーズが無効です。または、サーバーが受け入れませんでした。",
+          "proxyLogin": "Termix の代わりにログインページまたはプロキシが応答しました。以下でサインインするか、必要なヘッダーを追加するか、アドレスを確認してください。",
+          "notTermix": "そのアドレスには Termix サーバーがありません。パス配下で稼働している場合は、https://example.com/termix のように含めてください。",
+          "syncOff": "その Termix サーバーでは Sync プラグインが無効化されています。管理者がサーバーのプラグイン設定で有効化してから、もう一度お試しください。",
+          "versionMismatch": "そのサーバーは古いバージョンの Termix を実行しています。リンクするには 2.9 以降にアップデートしてください。",
+          "differentAccount": "別のアカウントにサインインしています。このデバイスがリンクされているアカウントにサインインするか、まずリンクを解除してください。"
+        },
+        "wizard": {
+          "title": "Termix サーバーにリンク",
+          "reloginTitle": "再サインイン",
+          "savedServers": "最近のサーバー",
+          "removeServer": "リストから削除",
+          "serverDescription": "ブラウザで Termix を開く際に使用するアドレスを入力してください。",
+          "signinDescription": "{{url}} にサインイン",
+          "chooseDescription": "このデバイスには既にデータがあります。どのように処理しますか？",
+          "finishingDescription": "このデバイスをリンクしています。",
+          "serverUrl": "サーバーアドレス",
+          "serverUrlHint": "例: https://termix.example.com",
+          "showProxySettings": "リバースプロキシの設定",
+          "hideProxySettings": "リバースプロキシの設定を隠す",
+          "continue": "続行",
+          "back": "戻る",
+          "mergeTitle": "アカウントに追加",
+          "mergeBody_other": "このデバイス上の {{count}} 件のアイテムがアカウントに追加されます。アカウントに既に存在するアイテムは、サーバー上の状態のまま変更されません。",
+          "replaceTitle": "アカウントの内容で上書き",
+          "replaceBody_other": "このデバイス上の {{count}} 件のアイテムが削除され、このデバイスはアカウントからすべてのデータを取得します。このデバイスにのみ保持されているホストは残ります。",
+          "link": "リンク",
+          "linking": "リンクして最初の同期を実行しています...",
+          "linked": "リンクしました。データが同期中です。",
+          "signedInAgain": "サインインしました。同期が再開されました。"
+        },
+        "entities": {
+          "hosts": "ホスト",
+          "sshCredentials": "認証情報",
+          "sshFolders": "フォルダ",
+          "userPreferences": "環境設定",
+          "pluginUserSettings": "プラグイン設定",
+          "sharedHosts": "共有されたホスト",
+          "sharedCredentials": "共有された認証情報",
+          "vaultProfiles": "Vault プロファイル",
+          "snippetFolders": "スニペットフォルダ",
+          "snippets": "スニペット",
+          "dashboardServiceLinks": "サービスリンク",
+          "homepageItems": "ホームページアイテム",
+          "networkTopology": "ネットワークマップ",
+          "workspaces": "ワークスペース",
+          "hostDefaults": "ホストのデフォルト設定",
+          "hostDefaultsAdmin": "サーバーのホストデフォルト設定",
+          "aiProviders": "AI プロバイダー",
+          "homepageLayouts": "ホームページレイアウト",
+          "accountProfile": "アカウントプロフィール"
+        },
+        "navTitle": "同期"
+      },
+      "onboarding": {
+        "desktopTitle": "Termix をどのようにご利用になりますか？",
+        "desktopBody": "これはサイドバーの「同期」からいつでも変更できます。",
+        "desktopLocalTitle": "このデバイスでのみ",
+        "desktopLocalBody": "すべてがここに保存されます。設定は不要です。",
+        "desktopLinkTitle": "Termix サーバーと連携",
+        "desktopLinkBody": "サーバーにサインインして、すべてのデバイスで同じホストと設定を使用します。",
+        "desktopLinked": "{{server}} とリンク済み"
+      },
+      "common": {
+        "cancel": "キャンセル",
+        "save": "保存",
+        "error": "エラー"
+      },
+      "errors": {
+        "authTokenMissing": "サーバーから新しい認証トークンが返されませんでした。再度サインインしてください。",
+        "authTokenSaveFailed": "認証トークンの保存に失敗しました",
+        "failedExternalLogin": "外部サインインの開始に失敗しました",
+        "failedToLoadServer": "サーバーの読み込みに失敗しました"
+      },
+      "auth": {
+        "loadingServer": "サーバーを読み込んでいます...",
+        "serverAuthentication": "サーバーへのサインイン"
+      },
+      "settings": {
+        "host": {
+          "site": "リモートサイト"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "サイトに到達できない場合にアラートを表示",
+            "description": "リモートサイトが応答を停止した場合と、応答を再開した場合にアラートを送信します。"
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "リモートサイトのリスト"
+        },
+        "refresh": {
+          "title": "リモートサイトを再読み込み"
+        },
+        "site": "サイト",
+        "sites": {
+          "title": "リモートサイト"
+        }
+      },
+      "card": {
+        "title": "リモートサイト",
+        "loading": "読み込み中",
+        "empty": "まだリモートサイトがありません。",
+        "sites": "{{total}} サイト中 {{reachable}} サイトに到達可能",
+        "hosts": "{{online}} ホストがオンライン、{{offline}} ホストがオフライン"
+      }
     }
   }
 }

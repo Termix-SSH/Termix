@@ -6520,6 +6520,286 @@
         "name": "סטטיסטיקות שימוש",
         "description": "שולח דוח יומי קטן ואנונימי כדי שנוכל לראות כיצד Termix נעשה שימוש."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "סנכרון",
+        "description": "סנכרן את אפליקציית הדסקטופ עם שרת אחד או יותר, ונהל שרתים אחרים של Termix כאתרים מרוחקים משרת ראשי."
+      },
+      "permissions": {
+        "sites": {
+          "title": "ניהול אתרים מרוחקים",
+          "description": "הוסף, ערוך והסר אתרים מרוחקים של Termix ופתח סשנים על השרתים שלהם."
+        }
+      },
+      "accounts": {
+        "title": "חשבונות",
+        "switch": "החלף חשבון",
+        "thisDevice": "המכשיר הזה",
+        "addServer": "הוסף שרת",
+        "addAccount": "הוסף חשבון",
+        "removeTitle": "להסיר את החשבון הזה?",
+        "removeDescription": "{{name}} ועותק הנתונים שלו במכשיר זה יימחקו. השרת שומר את הנתונים שלו.",
+        "notLinked": "טרם קושר לשרת",
+        "signedIn": "מחובר",
+        "signedInHere": "מחובר גם בדפדפן זה",
+        "removeLabel": "הסר את {{name}}"
+      },
+      "sites": {
+        "title": "אתרים",
+        "add": "הוסף אתר",
+        "addTitle": "הוסף אתר מרוחק",
+        "addHelp": "צור מפתח API בשרת Termix האחר והדבק אותו כאן. שרת זה יוכל אז לרשום את המארחים שלו ולפתוח בהם סשנים. המשתמש של המפתח שם מחליט מה תוכל לראות.",
+        "name": "שם",
+        "address": "כתובת",
+        "apiKey": "מפתח API",
+        "apiKeyHint": "נוצר בשרת האחר, בהגדרות מפתח ה-API שלו.",
+        "added": "האתר נוסף",
+        "failed": "האתר נוסף אך לא ניתן להגיע אליו",
+        "refresh": "רענון",
+        "remove": "הסרה",
+        "removeTitle": "להסיר את האתר הזה?",
+        "removeDescription": "{{name}} ישכח מכאן. מפתח ה-API יישאר תקף בשרת עד שתמחק אותו שם.",
+        "emptyTitle": "אין אתרים מרוחקים",
+        "empty": "הוסף שרת Termix נוסף, ושרתי ה-SSH שלו יופיעו ברשימת המארחים שלך.",
+        "hostCount_one": "{{count}} מארח",
+        "hostCount_two": "{{count}} מארחים",
+        "hostCount_other": "{{count}} מארחים",
+        "status": {
+          "pending": "בודק",
+          "ok": "מחובר",
+          "error": "לא ניתן להגעה"
+        },
+        "stats": {
+          "sites": "אתרים",
+          "reachable": "מחוברים",
+          "unreachable": "לא ניתן להגעה",
+          "hosts": "מארחים",
+          "online": "מחובר",
+          "offline": "לא מחובר"
+        },
+        "intro": "מארחי ה-SSH של כל אתר מופיעים ברשימת המארחים שלך בתיקיה שנקראת על שם האתר. הם לקריאה בלבד כאן, שנה אותם באתר. התחברויות שלהם מועתקות לכאן, כך שקבצים, מנהרות וכלים אחרים עובדים גם כן.",
+        "edit": "עריכה",
+        "editTitle": "עריכת אתר",
+        "save": "שמירה",
+        "saved": "האתר נשמר",
+        "nameHint": "גם שם התיקייה שבה נמצאים המארחים שלו.",
+        "apiKeyKeep": "השאר ריק כדי לשמור על המפתח השמור.",
+        "shareWith": "שתף את המארחים עם",
+        "shareHint": "תפקידים שיכולים לראות ולפתוח אותם. רק אתה כברירת מחדל.",
+        "noRoles": "אין תפקידים לבחירה.",
+        "remoteStatus": "סטטוס באתר: {{status}}"
+      },
+      "sync": {
+        "server": "שרת Termix",
+        "account": "חשבון",
+        "status": "סטטוס",
+        "never": "לעולם לא",
+        "justNow": "עכשיו",
+        "actionFailed": "הפעולה נכשלה. נסה שוב.",
+        "unlinkedTitle": "מכשיר זה בלבד",
+        "unlinkedBody": "Termix פועל באופן עצמאי במכשיר זה. חבר אותו לשרת Termix שלך כדי לשמור על סנכרון מלא.",
+        "unlinkedPointHosts": "המארחים, האישורים, הקטעים וההגדרות שלך עוקבים אחריך לכל מכשיר.",
+        "unlinkedPointOffline": "הכל עדיין עובד כשהשרת אינו נגיש, ומתעדכן מאוחר יותר.",
+        "unlinkedPointAccount": "אתה נכנס עם חשבון השרת שלך, והמארחים שאנשים שיתפו איתך מופיעים כאן גם כן.",
+        "linkButton": "קשר לשרת",
+        "state": {
+          "syncing": "מתבצע סנכרון",
+          "offline": "השרת אינו נגיש",
+          "error": "הסנכרון הופסק",
+          "signedOut": "יצאת מהחשבון",
+          "synced": "סונכרן ב-{{time}}"
+        },
+        "signInAgain": "התחבר שוב",
+        "syncNow": "סנכרון עכשיו",
+        "unlink": "ניתוק קישור",
+        "unlinked": "המכשיר הזה אינו מקושר עוד",
+        "unlinkTitle": "לנתק את הקישור של המכשיר הזה?",
+        "unlinkDescription": "פעולה זו עוצרת את הסנכרון ומנתקת את החיבור מהשרת. מארחים ששיתפו איתך אחרים יוסרו מהמכשיר הזה בכל מקרה.",
+        "unlinkKeepTitle": "להשאיר את הנתונים שלי כאן",
+        "unlinkKeepBody": "המארחים, האישורים וההגדרות שלך יישארו על המכשיר הזה וימשיכו לפעול באופן עצמאי.",
+        "unlinkRemoveTitle": "הסרת נתונים מסונכרנים",
+        "unlinkRemoveBody": "כל מה שהגיע מהשרת יוסר מהמכשיר הזה. רק מארחים שנשמרו על המכשיר הזה יישארו.",
+        "conflictsTitle": "סכסוכים",
+        "conflictsDescription": "האלה שונו כאן ובשרת בו זמנית. גרסת השרת בשימוש. שמור את שלך כדי לשלוח אותה לשרת במקום זאת.",
+        "keepMine": "שמור את שלי",
+        "keepServer": "שמור את השרת",
+        "keepAllMine": "שמור הכל שלי",
+        "keepAllServer": "שמור הכל מהשרת",
+        "keepAllMineTitle": "שמור את כל הגרסאות שלך",
+        "keepAllMineBody": "הגרסה שלך של כל {{count}} הסכסוכים תחליף את גרסת השרת בסנכרון הבא.",
+        "keepAllServerTitle": "שמור את כל גרסאות השרת",
+        "keepAllServerBody": "השינויים שלך בכל {{count}} הסכסוכים יימחקו וגרסאות השרת יישארו.",
+        "errorsTitle": "לא סונכרן",
+        "errorsDescription": "השרת לא קיבל את השינויים האלה. הם נשארים במכשיר הזה.",
+        "errorPermission": "החשבון שלך בשרת לא מורשה לבצע שינוי זה.",
+        "retry": "נסה שוב",
+        "whatSyncs": "מה מסונכרן",
+        "whatSyncsDescription": "כבה כל דבר שתרצה לשמור רק במכשיר הזה.",
+        "coreGroup": "Termix",
+        "notOnServer": "השרת אינו מכיל זאת",
+        "notOnDevice": "עדיין לא במכשיר זה",
+        "localOnlyHint": "אתה יכול גם לשמור מארחים בודדים או תיקיות במכשיר זה מההגדרות שלהם.",
+        "originTitle": "מקור החיבורים",
+        "originDescription": "התחבר למארחים מהמכשיר הזה, או דרך השרת. ניתן לשנות זאת עבור כל מארח.",
+        "originLocal": "המכשיר הזה",
+        "originRemote": "השרת",
+        "proxy": {
+          "title": "פרוקסי הפוך",
+          "description": "נדרש רק כאשר משהו כמו Cloudflare Access או דף התחברות נמצא לפני השרת שלך.",
+          "saved": "נשמר",
+          "headersTitle": "כותרות נוספות",
+          "headersHint": "נשלחות עם כל בקשה לשרת, למשל אסימון שירות של Cloudflare Access.",
+          "headerName": "שם כותרת",
+          "headerValue": "ערך",
+          "savedValue": "נשמר, הקלד כדי לשנות",
+          "addHeader": "הוסף כותרת",
+          "removeHeader": "הסר כותרת",
+          "basicAuthTitle": "שם משתמש וסיסמה",
+          "basicAuthHint": "לפרוקסי שמבקש שם משתמש וסיסמה לפני Termix.",
+          "username": "שם משתמש",
+          "password": "סיסמה",
+          "clientCertTitle": "תעודת לקוח",
+          "clientCertHint": "לשרת או פרוקסי הדורש תעודה (TLS הדדי). השתמש בקובץ .p12 או .pfx. תעודה מאוחסנת בחנות המערכת נטענת באופן אוטומטי.",
+          "chooseCert": "בחירת קובץ",
+          "noCert": "לא נבחר קובץ",
+          "certPassphrase": "מילת סיסמה",
+          "allowInvalidCertificate": "אמון תעודה עצמאית",
+          "allowInvalidCertificateHint": "רק לשרת שלך, כאשר התעודה שלו אינה מונפקת על ידי רשות מוכרת.",
+          "signIn": "התחבר לפרוקסי ההתחברות",
+          "signInHint": "לפרוקסי התחברות כמו Authelia או Authentik. פותח את דף ההתחברות שלו ושומר את העוגיה שלו ככותרת.",
+          "signInTitle": "התחבר לפרוקסי ההתחברות שלך",
+          "signedIn": "מחובר לפרוקסי ההתחברות",
+          "signInNoCookie": "השרת ענה ללא התחברות דרך פרוקסי, כך שלא היה מה לשמור",
+          "signInFailed": "לא ניתן להתחבר לפרוקסי ההתחברות"
+        },
+        "minutesAgo_one": "לפני דקה",
+        "minutesAgo_two": "לפני דקות",
+        "minutesAgo_other": "לפני {{count}} דקות",
+        "hoursAgo_one": "לפני שעה",
+        "hoursAgo_two": "לפני שעתיים",
+        "hoursAgo_other": "לפני {{count}} שעות",
+        "pending_one": "שינוי אחד ממתין לסנכרון",
+        "pending_two": "{{count}} שינויים ממתינים לסנכרון",
+        "pending_other": "{{count}} שינויים ממתינים לסנכרון",
+        "problems": {
+          "invalidUrl": "זה לא נראה כמו כתובת אינטרנט.",
+          "unreachable": "לא ניתן להגיע לשרת. בדוק את הכתובת וודא שהשרת פועל.",
+          "unreachableWithReason": "לא ניתן להגיע לשרת: {{reason}}",
+          "tlsUntrusted": "תעודת השרת אינה מאומתת. אם זה שרת שלך עם תעודה עצמאית, הפעל את האפשרות למטה.",
+          "basicAuthRequired": "משהו לפני השרת מבקש שם משתמש וסיסמה. הזן אותם למטה.",
+          "clientCertInvalid": "תעודת הלקוח או סיסמתה אינם תקפים, או שהשרת לא קיבל אותם.",
+          "proxyLogin": "דף התחברות או פרוקסי ענו במקום Termix. התחבר אליו למטה או הוסף את הכותרות שהוא דורש, או בדוק את הכתובת.",
+          "notTermix": "אין שרת Termix בכתובת זו. אם הוא פועל תחת נתיב, כלול אותו, כמו https://example.com/termix.",
+          "syncOff": "בשרת Termix זה תוסף ה-Sync כבוי. מנהל יכול להפעיל אותו בתוספים בשרת, ואז לנסות שוב.",
+          "versionMismatch": "השרת הזה מפעיל גרסה ישנה יותר של Termix. עדכן אותו לגרסה 2.9 או חדשה יותר כדי לחבר.",
+          "differentAccount": "התחברת לחשבון אחר. התחבר לחשבון אליו מכשיר זה מקושר, או בטל את הקישור תחילה."
+        },
+        "wizard": {
+          "title": "קשר לשרת Termix",
+          "reloginTitle": "התחבר שוב",
+          "savedServers": "שרתים אחרונים",
+          "removeServer": "הסר מהרשימה",
+          "serverDescription": "הזן את הכתובת שבה אתה משתמש כדי לפתוח את Termix בדפדפן שלך.",
+          "signinDescription": "התחבר ל-{{url}}",
+          "chooseDescription": "למכשיר זה כבר יש נתונים. מה צריך לקרות להם?",
+          "finishingDescription": "מקשר את המכשיר הזה.",
+          "serverUrl": "כתובת השרת",
+          "serverUrlHint": "למשל https://termix.example.com",
+          "showProxySettings": "הגדרות פרוקסי הפוך",
+          "hideProxySettings": "הסתר הגדרות פרוקסי הפוך",
+          "continue": "המשך",
+          "back": "חזור",
+          "mergeTitle": "הוסף לחשבון שלי",
+          "mergeBody_one": "הפריט במכשיר הזה יתווסף לחשבון שלך. פריטים שכבר קיימים בחשבון יישארו כפי שהם בשרת.",
+          "mergeBody_two": "שני הפריטים במכשיר הזה יתווספו לחשבון שלך. פריטים שכבר קיימים בחשבון יישארו כפי שהם בשרת.",
+          "mergeBody_other": "ה-{{count}} פריטים במכשיר הזה יתווספו לחשבון שלך. פריטים שכבר קיימים בחשבון יישארו כפי שהם בשרת.",
+          "replaceTitle": "החלף עם החשבון שלי",
+          "replaceBody_one": "הפריט במכשיר הזה יוסר, והמכשיר יקבל את כל התוכן מהחשבון שלך. מארחים שנשמרו רק במכשיר הזה יישארו.",
+          "replaceBody_two": "שני הפריטים במכשיר הזה יוסרו, והמכשיר יקבל את כל התוכן מהחשבון שלך. מארחים שנשמרו רק במכשיר הזה יישארו.",
+          "replaceBody_other": "ה-{{count}} פריטים במכשיר הזה יוסרו, והמכשיר יקבל את כל התוכן מהחשבון שלך. מארחים שנשמרו רק במכשיר הזה יישארו.",
+          "link": "קישור",
+          "linking": "קישור והרצת הסנכרון הראשון...",
+          "linked": "מקושר. הנתונים שלך מסונכרנים כעת.",
+          "signedInAgain": "התחברות בוצעה. הסנכרון פועל שוב."
+        },
+        "entities": {
+          "hosts": "מארחים",
+          "sshCredentials": "פרטי כניסה",
+          "sshFolders": "תיקיות",
+          "userPreferences": "העדפות",
+          "pluginUserSettings": "הגדרות תוספים",
+          "sharedHosts": "מארחים ששיתפו איתך",
+          "sharedCredentials": "פרטי כניסה ששיתפו איתך",
+          "vaultProfiles": "פרופילי Vault",
+          "snippetFolders": "תיקיות קטעי קוד",
+          "snippets": "קטעי קוד",
+          "dashboardServiceLinks": "קישורי שירותים",
+          "homepageItems": "פריטי דף הבית",
+          "networkTopology": "מפת רשת",
+          "workspaces": "מרחבי עבודה",
+          "hostDefaults": "הגדרות ברירת מחדל למארחים",
+          "hostDefaultsAdmin": "הגדרות ברירת מחדל למארחי שרת",
+          "aiProviders": "ספקי AI",
+          "homepageLayouts": "פריסות דף הבית",
+          "accountProfile": "פרופיל חשבון"
+        },
+        "navTitle": "סנכרון"
+      },
+      "onboarding": {
+        "desktopTitle": "איך תרצה להשתמש ב-Termix?",
+        "desktopBody": "תוכל לשנות זאת בכל עת מתפריט הסנכרון בסרגל הצד.",
+        "desktopLocalTitle": "במכשיר זה בלבד",
+        "desktopLocalBody": "הכל מאוחסן כאן. אין צורך בהגדרות.",
+        "desktopLinkTitle": "עם שרת Termix שלי",
+        "desktopLinkBody": "התחבר לשרת שלך כדי להשתמש באותם מארחים והגדרות בכל מכשיר.",
+        "desktopLinked": "מקושר ל-{{server}}"
+      },
+      "common": {
+        "cancel": "ביטול",
+        "save": "שמירה",
+        "error": "שגיאה"
+      },
+      "errors": {
+        "authTokenMissing": "השרת לא החזיר אסימון אימות חדש. אנא היכנס שוב.",
+        "authTokenSaveFailed": "השמירה של אסימון האימות נכשלה",
+        "failedExternalLogin": "הפעלת כניסה חיצונית נכשלה",
+        "failedToLoadServer": "טעינת השרת נכשלה"
+      },
+      "auth": {
+        "loadingServer": "טוען את השרת...",
+        "serverAuthentication": "כניסה לשרת"
+      },
+      "settings": {
+        "host": {
+          "site": "אתר מרוחק"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "התרע כאשר אתר לא ניתן להגעה",
+            "description": "שלח התראה כאשר אתר מרוחק מפסיק להגיב וכאשר הוא חוזר להיות זמין."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "רשימת אתרים מרוחקים"
+        },
+        "refresh": {
+          "title": "רענן אתר מרוחק"
+        },
+        "site": "אתר",
+        "sites": {
+          "title": "אתרים מרוחקים"
+        }
+      },
+      "card": {
+        "title": "אתרים מרוחקים",
+        "loading": "טוען",
+        "empty": "אין אתרים מרוחקים עדיין.",
+        "sites": "{{reachable}} מתוך {{total}} אתרים זמינים",
+        "hosts": "{{online}} מארחים מחוברים, {{offline}} לא מחוברים"
+      }
     }
   }
 }

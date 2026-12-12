@@ -6271,6 +6271,272 @@
         "name": "Statistik Penggunaan",
         "description": "Mengirim laporan harian anonim kecil agar kami dapat melihat bagaimana Termix digunakan."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sinkronisasi",
+        "description": "Sinkronkan aplikasi desktop dengan satu atau lebih server, dan kelola server Termix lain sebagai situs jarak jauh dari server utama."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Kelola situs jarak jauh",
+          "description": "Tambah, edit, dan hapus situs Termix jarak jauh, serta buka sesi pada host-nya."
+        }
+      },
+      "accounts": {
+        "title": "Akun",
+        "switch": "Ganti akun",
+        "thisDevice": "Perangkat ini",
+        "addServer": "Tambah server",
+        "addAccount": "Tambah akun",
+        "removeTitle": "Hapus akun ini?",
+        "removeDescription": "{{name}} dan salinan datanya di perangkat ini akan dihapus. Server tetap menyimpan datanya.",
+        "notLinked": "Belum terhubung ke server",
+        "signedIn": "Sudah masuk",
+        "signedInHere": "Juga masuk di browser ini",
+        "removeLabel": "Hapus {{name}}"
+      },
+      "sites": {
+        "title": "Situs",
+        "add": "Tambah situs",
+        "addTitle": "Tambah situs jarak jauh",
+        "addHelp": "Buat kunci API di server Termix lain dan tempelkan di sini. Server ini kemudian dapat menampilkan host-nya dan membuka sesi di atasnya. Pengguna kunci di sana menentukan apa yang bisa Anda lihat.",
+        "name": "Nama",
+        "address": "Alamat",
+        "apiKey": "Kunci API",
+        "apiKeyHint": "Dibuat di server lain, di pengaturan kunci API-nya.",
+        "added": "Situs ditambahkan",
+        "failed": "Situs ditambahkan tetapi tidak dapat dijangkau",
+        "refresh": "Segarkan",
+        "remove": "Hapus",
+        "removeTitle": "Hapus situs ini?",
+        "removeDescription": "{{name}} akan dilupakan di sini. Kunci API tetap berlaku di server tersebut hingga Anda menghapusnya di sana.",
+        "emptyTitle": "Tidak ada situs jarak jauh",
+        "empty": "Tambah server Termix lain dan host SSH-nya akan muncul di daftar host Anda.",
+        "hostCount_other": "{{count}} host",
+        "status": {
+          "pending": "Memeriksa",
+          "ok": "Terhubung",
+          "error": "Tidak dapat dijangkau"
+        },
+        "stats": {
+          "sites": "Situs",
+          "reachable": "Terhubung",
+          "unreachable": "Tidak dapat dijangkau",
+          "hosts": "Host",
+          "online": "Online",
+          "offline": "Offline"
+        },
+        "intro": "Host SSH dari setiap situs muncul di daftar host Anda dalam folder yang dinamai sesuai situs. Host ini hanya dapat dibaca di sini, ubah di situs asalnya. Login-nya disalin ke sini, sehingga file, terowongan, dan alat lainnya juga berfungsi.",
+        "edit": "Edit",
+        "editTitle": "Edit situs",
+        "save": "Simpan",
+        "saved": "Situs disimpan",
+        "nameHint": "Juga nama folder tempat host-hostnya berada.",
+        "apiKeyKeep": "Biarkan kosong untuk mempertahankan kunci yang tersimpan.",
+        "shareWith": "Bagikan host dengan",
+        "shareHint": "Peran yang dapat melihat dan membukanya. Secara default hanya Anda.",
+        "noRoles": "Tidak ada peran yang bisa dipilih.",
+        "remoteStatus": "Status di situs: {{status}}"
+      },
+      "sync": {
+        "server": "Server Termix",
+        "account": "Akun",
+        "status": "Status",
+        "never": "belum pernah",
+        "justNow": "baru saja",
+        "actionFailed": "Itu tidak berhasil. Coba lagi.",
+        "unlinkedTitle": "Hanya perangkat ini",
+        "unlinkedBody": "Termix bekerja secara mandiri di perangkat ini. Hubungkan ke server Termix Anda agar semuanya tetap selaras.",
+        "unlinkedPointHosts": "Host, kredensial, cuplikan, dan pengaturan Anda mengikuti Anda ke setiap perangkat.",
+        "unlinkedPointOffline": "Semua tetap berfungsi saat server tidak dapat dijangkau, dan akan tersinkronisasi nanti.",
+        "unlinkedPointAccount": "Anda masuk menggunakan akun server Anda, dan host yang dibagikan orang lain kepada Anda juga muncul di sini.",
+        "linkButton": "Hubungkan ke server",
+        "state": {
+          "syncing": "Menyinkronkan",
+          "offline": "Server tidak dapat dijangkau",
+          "error": "Sinkronisasi berhenti",
+          "signedOut": "Keluar",
+          "synced": "Tersinkronisasi {{time}}"
+        },
+        "signInAgain": "Masuk lagi",
+        "syncNow": "Sinkronkan sekarang",
+        "unlink": "Putuskan hubungan",
+        "unlinked": "Perangkat ini tidak lagi terhubung",
+        "unlinkTitle": "Putuskan hubungan perangkat ini?",
+        "unlinkDescription": "Ini akan menghentikan sinkronisasi dan keluar dari server. Host yang dibagikan orang lain kepada Anda akan dihapus dari perangkat ini.",
+        "unlinkKeepTitle": "Simpan data saya di sini",
+        "unlinkKeepBody": "Host, kredensial, dan pengaturan Anda tetap ada di perangkat ini dan terus berfungsi secara mandiri.",
+        "unlinkRemoveTitle": "Hapus data yang disinkronkan",
+        "unlinkRemoveBody": "Semua yang berasal dari server akan dihapus dari perangkat ini. Hanya host yang disimpan di perangkat ini yang akan tetap ada.",
+        "conflictsTitle": "Konflik",
+        "conflictsDescription": "Item ini diubah di sini dan di server pada waktu yang sama. Versi server sedang digunakan. Simpan versi Anda untuk mengirimkannya ke server sebagai gantinya.",
+        "keepMine": "Simpan milik saya",
+        "keepServer": "Simpan milik server",
+        "keepAllMine": "Simpan semua milik saya",
+        "keepAllServer": "Simpan semua dari server",
+        "keepAllMineTitle": "Simpan semua versi Anda",
+        "keepAllMineBody": "Versi Anda dari semua konflik {{count}} akan menggantikan versi server pada sinkronisasi berikutnya.",
+        "keepAllServerTitle": "Simpan semua versi server",
+        "keepAllServerBody": "Perubahan Anda di semua konflik {{count}} akan dibuang dan versi server tetap digunakan.",
+        "errorsTitle": "Tidak tersinkronkan",
+        "errorsDescription": "Server tidak menerima perubahan ini. Perubahan tersebut tetap ada di perangkat ini.",
+        "errorPermission": "Akun Anda di server tidak diizinkan untuk melakukan perubahan ini.",
+        "retry": "Coba lagi",
+        "whatSyncs": "Apa yang disinkronkan",
+        "whatSyncsDescription": "Matikan apa pun yang ingin Anda simpan hanya di perangkat ini.",
+        "coreGroup": "Termix",
+        "notOnServer": "Server tidak memiliki ini",
+        "notOnDevice": "Belum ada di perangkat ini",
+        "localOnlyHint": "Anda juga dapat menyimpan host atau folder tunggal di perangkat ini melalui pengaturan mereka.",
+        "originTitle": "Dimana koneksi dimulai",
+        "originDescription": "Hubungkan ke host dari perangkat ini, atau melalui server. Anda dapat mengubah ini per host.",
+        "originLocal": "Perangkat ini",
+        "originRemote": "Server",
+        "proxy": {
+          "title": "Proxy terbalik",
+          "description": "Hanya diperlukan saat sesuatu seperti Cloudflare Access atau halaman login berada di depan server Anda.",
+          "saved": "Disimpan",
+          "headersTitle": "Header tambahan",
+          "headersHint": "Dikirim dengan setiap permintaan ke server, misalnya token layanan Cloudflare Access.",
+          "headerName": "Nama header",
+          "headerValue": "Nilai",
+          "savedValue": "Disimpan, ketik untuk mengubah",
+          "addHeader": "Tambahkan header",
+          "removeHeader": "Hapus header",
+          "basicAuthTitle": "Nama pengguna dan kata sandi",
+          "basicAuthHint": "Untuk proxy yang meminta nama pengguna dan kata sandi sebelum Termix.",
+          "username": "Nama pengguna",
+          "password": "Kata sandi",
+          "clientCertTitle": "Sertifikat klien",
+          "clientCertHint": "Untuk server atau proxy yang meminta sertifikat (mutual TLS). Gunakan file .pfx atau .p12. Sertifikat di penyimpanan sistem Anda akan diambil secara otomatis.",
+          "chooseCert": "Pilih file",
+          "noCert": "Tidak ada file yang dipilih",
+          "certPassphrase": "Passphrase",
+          "allowInvalidCertificate": "Percayai sertifikat yang ditandatangani sendiri",
+          "allowInvalidCertificateHint": "Hanya untuk server Anda sendiri, ketika sertifikatnya tidak berasal dari otoritas yang dikenal.",
+          "signIn": "Masuk ke proxy login",
+          "signInHint": "Untuk proxy login seperti Authelia atau Authentik. Membuka halaman masuknya dan menyimpan cookie-nya sebagai header.",
+          "signInTitle": "Masuk ke proxy login Anda",
+          "signedIn": "Berhasil masuk ke proxy login",
+          "signInNoCookie": "Server merespons tanpa login proxy, sehingga tidak ada yang perlu disimpan",
+          "signInFailed": "Gagal masuk ke proxy login"
+        },
+        "minutesAgo_other": "{{count}} menit yang lalu",
+        "hoursAgo_other": "{{count}} jam yang lalu",
+        "pending_other": "{{count}} perubahan menunggu sinkronisasi",
+        "problems": {
+          "invalidUrl": "Itu tidak terlihat seperti alamat web.",
+          "unreachable": "Tidak dapat menghubungi server. Periksa alamat dan pastikan server sedang berjalan.",
+          "unreachableWithReason": "Tidak dapat menghubungi server: {{reason}}",
+          "tlsUntrusted": "Sertifikat server tidak dipercaya. Jika ini adalah server Anda sendiri dengan sertifikat yang ditandatangani sendiri, aktifkan opsi di bawah ini.",
+          "basicAuthRequired": "Ada sesuatu di depan server yang meminta nama pengguna dan kata sandi. Masukkan di bawah ini.",
+          "clientCertInvalid": "Sertifikat klien atau frasa sandinya tidak valid, atau server tidak menerimanya.",
+          "proxyLogin": "Halaman login atau proxy merespons alih-alih Termix. Masuk ke halaman tersebut di bawah ini atau tambahkan header yang diperlukan, atau periksa alamatnya.",
+          "notTermix": "Tidak ada server Termix di alamat tersebut. Jika berjalan di bawah jalur, sertakan, seperti https://example.com/termix.",
+          "syncOff": "Termix server tersebut memiliki plugin Sinkronisasi yang dimatikan. Admin dapat mengaktifkannya di Plugins pada server, lalu coba lagi.",
+          "versionMismatch": "Server tersebut menjalankan Termix yang lebih lama. Perbarui ke versi 2.9 atau lebih baru untuk menghubungkan.",
+          "differentAccount": "Anda masuk ke akun yang berbeda. Masuk ke akun yang terhubung dengan perangkat ini, atau putuskan hubungan terlebih dahulu."
+        },
+        "wizard": {
+          "title": "Hubungkan ke server Termix",
+          "reloginTitle": "Masuk lagi",
+          "savedServers": "Server terbaru",
+          "removeServer": "Hapus dari daftar",
+          "serverDescription": "Masukkan alamat yang Anda gunakan untuk membuka Termix di browser Anda.",
+          "signinDescription": "Masuk ke {{url}}",
+          "chooseDescription": "Perangkat ini sudah memiliki data. Apa yang harus dilakukan dengannya?",
+          "finishingDescription": "Menghubungkan perangkat ini.",
+          "serverUrl": "Alamat server",
+          "serverUrlHint": "Misalnya https://termix.example.com",
+          "showProxySettings": "Pengaturan reverse proxy",
+          "hideProxySettings": "Sembunyikan pengaturan reverse proxy",
+          "continue": "Lanjutkan",
+          "back": "Kembali",
+          "mergeTitle": "Tambahkan ke akun saya",
+          "replaceTitle": "Ganti dengan akun saya",
+          "link": "Hubungkan",
+          "linking": "Menghubungkan dan menjalankan sinkronisasi pertama...",
+          "linked": "Terhubung. Data Anda sedang disinkronkan sekarang.",
+          "signedInAgain": "Telah masuk. Sinkronisasi berjalan lagi."
+        },
+        "entities": {
+          "hosts": "Host",
+          "sshCredentials": "Kredensial",
+          "sshFolders": "Folder",
+          "userPreferences": "Preferensi",
+          "pluginUserSettings": "Pengaturan plugin",
+          "sharedHosts": "Host yang dibagikan dengan Anda",
+          "sharedCredentials": "Kredensial yang dibagikan dengan Anda",
+          "vaultProfiles": "Profil Vault",
+          "snippetFolders": "Folder snippet",
+          "snippets": "Snippet",
+          "dashboardServiceLinks": "Tautan layanan",
+          "homepageItems": "Item beranda",
+          "networkTopology": "Peta jaringan",
+          "workspaces": "Ruang kerja",
+          "hostDefaults": "Pengaturan default host",
+          "hostDefaultsAdmin": "Pengaturan default host server",
+          "aiProviders": "Penyedia AI",
+          "homepageLayouts": "Tata letak beranda",
+          "accountProfile": "Profil akun"
+        },
+        "navTitle": "Sinkronisasi"
+      },
+      "onboarding": {
+        "desktopTitle": "Bagaimana Anda ingin menggunakan Termix?",
+        "desktopBody": "Anda dapat mengubah ini kapan saja dari Sinkronisasi di bilah sisi.",
+        "desktopLocalTitle": "Hanya di perangkat ini",
+        "desktopLocalBody": "Semuanya disimpan di sini. Tidak perlu pengaturan.",
+        "desktopLinkTitle": "Dengan server Termix saya",
+        "desktopLinkBody": "Masuk ke server Anda untuk menggunakan host dan pengaturan yang sama di setiap perangkat.",
+        "desktopLinked": "Terhubung ke {{server}}"
+      },
+      "common": {
+        "cancel": "Batal",
+        "save": "Simpan",
+        "error": "Kesalahan"
+      },
+      "errors": {
+        "authTokenMissing": "Server tidak mengembalikan token autentikasi baru. Silakan masuk kembali.",
+        "authTokenSaveFailed": "Gagal menyimpan token autentikasi",
+        "failedExternalLogin": "Gagal memulai masuk eksternal",
+        "failedToLoadServer": "Gagal memuat server"
+      },
+      "auth": {
+        "loadingServer": "Memuat server...",
+        "serverAuthentication": "Masuk ke server"
+      },
+      "settings": {
+        "host": {
+          "site": "Situs jarak jauh"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Peringatkan ketika situs tidak dapat diakses",
+            "description": "Kirim peringatan ketika situs remote berhenti merespons dan ketika kembali online."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Daftar situs remote"
+        },
+        "refresh": {
+          "title": "Muat ulang situs remote"
+        },
+        "site": "Situs",
+        "sites": {
+          "title": "Situs remote"
+        }
+      },
+      "card": {
+        "title": "Situs remote",
+        "loading": "Memuat",
+        "empty": "Belum ada situs remote.",
+        "sites": "{{reachable}} dari {{total}} situs dapat diakses",
+        "hosts": "{{online}} host online, {{offline}} offline"
+      }
     }
   }
 }

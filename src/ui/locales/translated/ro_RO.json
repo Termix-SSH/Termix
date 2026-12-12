@@ -6521,6 +6521,286 @@
         "name": "Statistici de utilizare",
         "description": "Trimite un raport zilnic mic și anonim, astfel încât să putem vedea cum este utilizat Termix."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sincronizare",
+        "description": "Sincronizează aplicația desktop cu unul sau mai multe servere și gestionează alte servere Termix ca site-uri remote dintr-unul principal."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Gestionează site-uri remote",
+          "description": "Adaugă, editează și elimină site-uri Termix remote și deschide sesiuni pe host-urile lor."
+        }
+      },
+      "accounts": {
+        "title": "Conturi",
+        "switch": "Schimbă contul",
+        "thisDevice": "Acest dispozitiv",
+        "addServer": "Adaugă un server",
+        "addAccount": "Adaugă un cont",
+        "removeTitle": "Elimini acest cont?",
+        "removeDescription": "{{name}} și copia datelor sale de pe acest dispozitiv vor fi șterse. Serverul își păstrează datele.",
+        "notLinked": "Nu este încă legat de un server",
+        "signedIn": "Autentificat",
+        "signedInHere": "Autentificat și în acest browser",
+        "removeLabel": "Elimină {{name}}"
+      },
+      "sites": {
+        "title": "Site-uri",
+        "add": "Adaugă site",
+        "addTitle": "Adaugă un site remote",
+        "addHelp": "Generează o cheie API pe celălalt server Termix și lipește-o aici. Acest server poate apoi să listeze host-urile sale și să deschidă sesiuni pe ele. Utilizatorul cheii de acolo decide ce poți vedea.",
+        "name": "Nume",
+        "address": "Adresă",
+        "apiKey": "Cheie API",
+        "apiKeyHint": "Generată pe celălalt server, în setările cheii API.",
+        "added": "Site adăugat",
+        "failed": "Site-ul a fost adăugat, dar nu poate fi accesat",
+        "refresh": "Reîmprospătează",
+        "remove": "Elimină",
+        "removeTitle": "Elimini acest site?",
+        "removeDescription": "{{name}} este uitat aici. Cheia API rămâne validă pe acel server până o ștergi de acolo.",
+        "emptyTitle": "Niciun site remote",
+        "empty": "Adaugă un alt server Termix și host-urile SSH vor apărea în lista ta de host-uri.",
+        "hostCount_one": "{{count}} host",
+        "hostCount_few": "{{count}} host-uri",
+        "hostCount_other": "{{count}} host-uri",
+        "status": {
+          "pending": "Se verifică",
+          "ok": "Conectat",
+          "error": "Inaccesibil"
+        },
+        "stats": {
+          "sites": "Site-uri",
+          "reachable": "Conectate",
+          "unreachable": "Inaccesibile",
+          "hosts": "Host-uri",
+          "online": "Online",
+          "offline": "Offline"
+        },
+        "intro": "Host-urile SSH ale fiecărui site apar în lista ta de host-uri într-un folder cu numele site-ului. Sunt doar în citire aici, modifică-le pe site. Datele de autentificare sunt copiate aici, deci fișierele, tunelurile și celelalte instrumente funcționează și ele.",
+        "edit": "Editează",
+        "editTitle": "Editează site",
+        "save": "Salvează",
+        "saved": "Site salvat",
+        "nameHint": "De asemenea, numele folderului în care se află host-urile sale.",
+        "apiKeyKeep": "Lasă gol pentru a păstra cheia salvată.",
+        "shareWith": "Distribuie host-urile cu",
+        "shareHint": "Rolurile care le pot vedea și deschide. Doar tu, implicit.",
+        "noRoles": "Nu există roluri de ales.",
+        "remoteStatus": "Starea pe site: {{status}}"
+      },
+      "sync": {
+        "server": "Server Termix",
+        "account": "Cont",
+        "status": "Stare",
+        "never": "niciodată",
+        "justNow": "acum",
+        "actionFailed": "Nu a funcționat. Încearcă din nou.",
+        "unlinkedTitle": "Doar acest dispozitiv",
+        "unlinkedBody": "Termix funcționează independent pe acest dispozitiv. Conectează-l la serverul tău Termix pentru a menține totul sincronizat.",
+        "unlinkedPointHosts": "Gazdele, acreditările, fragmentele și setările tale te însoțesc pe fiecare dispozitiv.",
+        "unlinkedPointOffline": "Totul funcționează și atunci când serverul nu poate fi contactat, sincronizându-se ulterior.",
+        "unlinkedPointAccount": "Te autentifici cu contul tău de pe server, iar gazdele partajate cu tine de alții apar și aici.",
+        "linkButton": "Conectează la un server",
+        "state": {
+          "syncing": "Se sincronizează",
+          "offline": "Serverul nu poate fi contactat",
+          "error": "Sincronizarea a fost oprită",
+          "signedOut": "Deconectat",
+          "synced": "Sincronizat {{time}}"
+        },
+        "signInAgain": "Autentifică-te din nou",
+        "syncNow": "Sincronizează acum",
+        "unlink": "Deconectează",
+        "unlinked": "Acest dispozitiv nu mai este conectat",
+        "unlinkTitle": "Deconectezi acest dispozitiv?",
+        "unlinkDescription": "Sincronizarea se oprește și te deconectează de la server. Gazdele partajate cu tine de alții sunt eliminate de pe acest dispozitiv în orice caz.",
+        "unlinkKeepTitle": "Păstrează-ți datele aici",
+        "unlinkKeepBody": "Gazdele, acreditările și setările tale rămân pe acest dispozitiv și continuă să funcționeze independent.",
+        "unlinkRemoveTitle": "Elimină datele sincronizate",
+        "unlinkRemoveBody": "Tot ce a provenit de pe server este eliminat de pe acest dispozitiv. Rămân doar gazdele păstrate local pe acest dispozitiv.",
+        "conflictsTitle": "Conflicte",
+        "conflictsDescription": "Acestea au fost modificate aici și pe server în același timp. Versiunea de pe server este cea activă. Păstrează-ți versiunea pentru a o trimite pe server în schimb.",
+        "keepMine": "Păstrează a mea",
+        "keepServer": "Păstrează a serverului",
+        "keepAllMine": "Păstrează toate ale mele",
+        "keepAllServer": "Păstrează toate ale serverului",
+        "keepAllMineTitle": "Păstrează toate versiunile tale",
+        "keepAllMineBody": "Versiunea ta pentru toate conflictele {{count}} va înlocui versiunea de pe server la următoarea sincronizare.",
+        "keepAllServerTitle": "Păstrează toate versiunile de pe server",
+        "keepAllServerBody": "Modificările tale din toate conflictele {{count}} vor fi eliminate, iar versiunile de pe server vor rămâne.",
+        "errorsTitle": "Nu sunt sincronizate",
+        "errorsDescription": "Serverul nu a acceptat aceste modificări. Ele rămân pe acest dispozitiv.",
+        "errorPermission": "Contul tău de pe server nu are permisiunea de a face această modificare.",
+        "retry": "Încearcă din nou",
+        "whatSyncs": "Ce se sincronizează",
+        "whatSyncsDescription": "Dezactivează orice dorești să păstrezi doar pe acest dispozitiv.",
+        "coreGroup": "Termix",
+        "notOnServer": "Serverul nu are acest lucru",
+        "notOnDevice": "Nu este încă pe acest dispozitiv",
+        "localOnlyHint": "Poți păstra și gazde sau foldere individuale pe acest dispozitiv din setările lor.",
+        "originTitle": "De unde pornesc conexiunile",
+        "originDescription": "Conectează-te la gazde de pe acest dispozitiv sau prin intermediul serverului. Poți modifica acest lucru pentru fiecare gazdă.",
+        "originLocal": "Acest dispozitiv",
+        "originRemote": "Serverul",
+        "proxy": {
+          "title": "Proxy invers",
+          "description": "Necesar doar când ceva precum Cloudflare Access sau o pagină de autentificare se află în fața serverului tău.",
+          "saved": "Salvat",
+          "headersTitle": "Antete suplimentare",
+          "headersHint": "Trimise cu fiecare cerere către server, de exemplu un token de serviciu Cloudflare Access.",
+          "headerName": "Numele antetului",
+          "headerValue": "Valoare",
+          "savedValue": "Salvat, tastează pentru a modifica",
+          "addHeader": "Adaugă antet",
+          "removeHeader": "Elimină antet",
+          "basicAuthTitle": "Nume de utilizator și parolă",
+          "basicAuthHint": "Pentru un proxy care cere un nume de utilizator și o parolă înainte de Termix.",
+          "username": "Nume de utilizator",
+          "password": "Parolă",
+          "clientCertTitle": "Certificat client",
+          "clientCertHint": "Pentru un server sau proxy care cere un certificat (TLS mutual). Folosește un fișier .pfx sau .p12. Un certificat din stocul sistemului este preluat automat.",
+          "chooseCert": "Alege fișier",
+          "noCert": "Niciun fișier ales",
+          "certPassphrase": "Frază de acces",
+          "allowInvalidCertificate": "Încrede un certificat semnat de sine",
+          "allowInvalidCertificateHint": "Doar pentru propriul server, atunci când certificatul său nu provine de la o autoritate cunoscută.",
+          "signIn": "Autentificare în proxy-ul de autentificare",
+          "signInHint": "Pentru un proxy de autentificare precum Authelia sau Authentik. Deschide pagina de autentificare și păstrează cookie-ul său ca antet.",
+          "signInTitle": "Autentificare în proxy-ul tău de autentificare",
+          "signedIn": "Autentificat în proxy-ul de autentificare",
+          "signInNoCookie": "Serverul a răspuns fără o autentificare prin proxy, deci nu a existat nimic de păstrat",
+          "signInFailed": "Nu s-a putut autentifica în proxy-ul de autentificare"
+        },
+        "minutesAgo_one": "acum {{count}} minut",
+        "minutesAgo_few": "acum {{count}} minute",
+        "minutesAgo_other": "acum {{count}} minute",
+        "hoursAgo_one": "acum {{count}} oră",
+        "hoursAgo_few": "acum {{count}} ore",
+        "hoursAgo_other": "acum {{count}} ore",
+        "pending_one": "{{count}} modificare în așteptarea sincronizării",
+        "pending_few": "{{count}} modificări în așteptarea sincronizării",
+        "pending_other": "{{count}} modificări în așteptarea sincronizării",
+        "problems": {
+          "invalidUrl": "Acesta nu pare a fi o adresă web.",
+          "unreachable": "Nu s-a putut accesa serverul. Verificați adresa și că serverul este pornit.",
+          "unreachableWithReason": "Nu s-a putut accesa serverul: {{reason}}",
+          "tlsUntrusted": "Certificatul serverului nu este de încredere. Dacă acesta este serverul dvs. cu un certificat semnat de sine, activați opțiunea de mai jos.",
+          "basicAuthRequired": "Un element din fața serverului solicită un nume de utilizator și o parolă. Introduceți-le mai jos.",
+          "clientCertInvalid": "Certificatul clientului sau fraza sa de parolă nu este validă, sau serverul nu l-a acceptat.",
+          "proxyLogin": "O pagină de autentificare sau un proxy a răspuns în loc de Termix. Autentifică-te în acesta mai jos sau adaugă antetele necesare, sau verifică adresa.",
+          "notTermix": "Nu există un server Termix la această adresă. Dacă rulează pe o cale, includeți-o, de exemplu https://example.com/termix.",
+          "syncOff": "Acest server Termix are pluginul Sync dezactivat. Un administrator îl poate activa în secțiunea Plugins de pe server, apoi puteți încerca din nou.",
+          "versionMismatch": "Acest server rulează o versiune mai veche de Termix. Actualizați-l la 2.9 sau mai nou pentru a-l conecta.",
+          "differentAccount": "V-ați autentificat într-un cont diferit. Autentificați-vă în contul cu care este legat acest dispozitiv sau deconectați-l mai întâi."
+        },
+        "wizard": {
+          "title": "Conectare la un server Termix",
+          "reloginTitle": "Autentificare din nou",
+          "savedServers": "Servere recente",
+          "removeServer": "Ștergere din listă",
+          "serverDescription": "Introduceți adresa pe care o folosiți pentru a deschide Termix în browser.",
+          "signinDescription": "Autentificare la {{url}}",
+          "chooseDescription": "Acest dispozitiv are deja date. Ce ar trebui să se întâmple cu ele?",
+          "finishingDescription": "Se conectează acest dispozitiv.",
+          "serverUrl": "Adresa serverului",
+          "serverUrlHint": "De exemplu https://termix.example.com",
+          "showProxySettings": "Setări proxy invers",
+          "hideProxySettings": "Ascunde setările proxy invers",
+          "continue": "Continuă",
+          "back": "Înapoi",
+          "mergeTitle": "Adaugă-l în contul meu",
+          "mergeBody_one": "Elementul de pe acest dispozitiv este adăugat în contul dvs. Elementele pe care contul dvs. le are deja rămân neschimbate pe server.",
+          "mergeBody_few": "Cele {{count}} elemente de pe acest dispozitiv sunt adăugate în contul dvs. Elementele pe care contul dvs. le are deja rămân neschimbate pe server.",
+          "mergeBody_other": "Cele {{count}} elemente de pe acest dispozitiv sunt adăugate în contul dvs. Elementele pe care contul dvs. le are deja rămân neschimbate pe server.",
+          "replaceTitle": "Înlocuiește-l cu contul meu",
+          "replaceBody_one": "Elementul de pe acest dispozitiv este eliminat, iar acest dispozitiv preia totul din contul dvs. Gazdele păstrate doar pe acest dispozitiv rămân.",
+          "replaceBody_few": "Cele {{count}} elemente de pe acest dispozitiv sunt eliminate, iar acest dispozitiv preia totul din contul dvs. Gazdele păstrate doar pe acest dispozitiv rămân.",
+          "replaceBody_other": "Cele {{count}} elemente de pe acest dispozitiv sunt eliminate, iar acest dispozitiv preia totul din contul dvs. Gazdele păstrate doar pe acest dispozitiv rămân.",
+          "link": "Conectare",
+          "linking": "Se conectează și se rulează prima sincronizare...",
+          "linked": "Conectat. Datele dvs. se sincronizează acum.",
+          "signedInAgain": "Autentificat. Sincronizarea rulează din nou."
+        },
+        "entities": {
+          "hosts": "Gazde",
+          "sshCredentials": "Credențiale",
+          "sshFolders": "Dosare",
+          "userPreferences": "Preferințe",
+          "pluginUserSettings": "Setări plugin",
+          "sharedHosts": "Gazde partajate cu dvs.",
+          "sharedCredentials": "Credențiale partajate cu dvs.",
+          "vaultProfiles": "Profiluri Vault",
+          "snippetFolders": "Dosare de fragmente",
+          "snippets": "Fragmente",
+          "dashboardServiceLinks": "Legături de servicii",
+          "homepageItems": "Elemente pagină principală",
+          "networkTopology": "Hartă de rețea",
+          "workspaces": "Spații de lucru",
+          "hostDefaults": "Setări implicite gazdă",
+          "hostDefaultsAdmin": "Setări implicite gazdă server",
+          "aiProviders": "Furnizori AI",
+          "homepageLayouts": "Aspecte pagină principală",
+          "accountProfile": "Profil cont"
+        },
+        "navTitle": "Sincronizare"
+      },
+      "onboarding": {
+        "desktopTitle": "Cum doriți să folosiți Termix?",
+        "desktopBody": "Puteți modifica acest lucru oricând din Sincronizare în bara laterală.",
+        "desktopLocalTitle": "Doar pe acest dispozitiv",
+        "desktopLocalBody": "Totul este stocat aici. Nu este nevoie de configurare.",
+        "desktopLinkTitle": "Cu serverul meu Termix",
+        "desktopLinkBody": "Autentificați-vă pe server pentru a folosi aceleași gazde și setări pe fiecare dispozitiv.",
+        "desktopLinked": "Conectat la {{server}}"
+      },
+      "common": {
+        "cancel": "Anulează",
+        "save": "Salvează",
+        "error": "Eroare"
+      },
+      "errors": {
+        "authTokenMissing": "Serverul nu a returnat un nou token de autentificare. Te rugăm să te autentifici din nou.",
+        "authTokenSaveFailed": "Salvarea tokenului de autentificare a eșuat",
+        "failedExternalLogin": "Pornirea autentificării externe a eșuat",
+        "failedToLoadServer": "Încărcarea serverului a eșuat"
+      },
+      "auth": {
+        "loadingServer": "Se încarcă serverul...",
+        "serverAuthentication": "Autentificare server"
+      },
+      "settings": {
+        "host": {
+          "site": "Site remote"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Alertează când un site nu poate fi accesat",
+            "description": "Trimite o alertă când un site remote încetează să răspundă și când revine online."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Listează site-urile remote"
+        },
+        "refresh": {
+          "title": "Reîmprospătează site-ul remote"
+        },
+        "site": "Site",
+        "sites": {
+          "title": "Site-uri remote"
+        }
+      },
+      "card": {
+        "title": "Site-uri remote",
+        "loading": "Se încarcă",
+        "empty": "Încă nu există site-uri remote.",
+        "sites": "{{reachable}} din {{total}} site-uri accesibile",
+        "hosts": "{{online}} host-uri online, {{offline}} offline"
+      }
     }
   }
 }

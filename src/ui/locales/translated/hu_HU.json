@@ -6396,6 +6396,280 @@
         "name": "Használati statisztikák",
         "description": "Küld egy kis, névtelen napi jelentést, hogy lássuk, hogyan használják a Termixet."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Szinkronizálás",
+        "description": "Szinkronizálja az asztali alkalmazást egy vagy több szerverrel, és kezelje a többi Termix szervert távoli helyként egy mesterből."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Távoli helyek kezelése",
+          "description": "Távoli Termix helyek hozzáadása, szerkesztése és eltávolítása, valamint munkamenetek megnyitása a gazdagépeiken."
+        }
+      },
+      "accounts": {
+        "title": "Fiókok",
+        "switch": "Fiók váltása",
+        "thisDevice": "Ez az eszköz",
+        "addServer": "Szerver hozzáadása",
+        "addAccount": "Fiók hozzáadása",
+        "removeTitle": "Eltávolítja ezt a fiókot?",
+        "removeDescription": "A(z) {{name}} és az adatainak másolata ezen az eszközön törlésre kerül. A szerver megtartja az adatait.",
+        "notLinked": "Még nincs kapcsolva szerverhez",
+        "signedIn": "Bejelentkezve",
+        "signedInHere": "Bejelentkezve ezen a böngészőn is",
+        "removeLabel": "A(z) {{name}} eltávolítása"
+      },
+      "sites": {
+        "title": "Helyek",
+        "add": "Hely hozzáadása",
+        "addTitle": "Távoli hely hozzáadása",
+        "addHelp": "Hozzon létre egy API-kulcsot a másik Termix szerveren, és illessze be ide. Ez a szerver ezután felsorolhatja a gazdagépeit, és munkameneteket nyithat rajtuk. A kulcs tulajdonosa dönti el, mit láthat.",
+        "name": "Név",
+        "address": "Cím",
+        "apiKey": "API-kulcs",
+        "apiKeyHint": "A másik szerveren, az API-kulcs beállításaiban készült.",
+        "added": "Hely hozzáadva",
+        "failed": "A hely hozzá lett adva, de nem érhető el",
+        "refresh": "Frissítés",
+        "remove": "Eltávolítás",
+        "removeTitle": "Eltávolítja ezt a helyet?",
+        "removeDescription": "A(z) {{name}} itt elfelejtésre kerül. Az API-kulcs érvényes marad azon a szerveren, amíg ott nem törli.",
+        "emptyTitle": "Nincsenek távoli helyek",
+        "empty": "Adjon hozzá egy másik Termix szervert, és az SSH gazdagépei megjelennek a gazdagép-listájában.",
+        "hostCount_one": "{{count}} gazdagép",
+        "hostCount_other": "{{count}} gazdagép",
+        "status": {
+          "pending": "Ellenőrzés",
+          "ok": "Csatlakozva",
+          "error": "Nem elérhető"
+        },
+        "stats": {
+          "sites": "Helyek",
+          "reachable": "Csatlakozva",
+          "unreachable": "Nem elérhető",
+          "hosts": "Gazdagépek",
+          "online": "Online",
+          "offline": "Offline"
+        },
+        "intro": "Minden hely SSH gazdagépei megjelennek a gazdagép-listájában a hely nevét viselő mappában. Itt csak olvashatók, a helyen módosítsa őket. A bejelentkezési adataik ide másolódnak, így a fájlok, alagutak és egyéb eszközök is működnek.",
+        "edit": "Szerkesztés",
+        "editTitle": "Hely szerkesztése",
+        "save": "Mentés",
+        "saved": "Hely mentve",
+        "nameHint": "Ez egyben a mappa neve is, amelyben a gazdagépek találhatók.",
+        "apiKeyKeep": "Hagyja üresen a mentett kulcs megtartásához.",
+        "shareWith": "Gazdagépek megosztása ezzel",
+        "shareHint": "Szerepkörök, amelyek láthatják és megnyithatják őket. Alapértelmezetten csak Ön.",
+        "noRoles": "Nincs választható szerepkör.",
+        "remoteStatus": "Státusz a helyen: {{status}}"
+      },
+      "sync": {
+        "server": "Termix szerver",
+        "account": "Fiók",
+        "status": "Státusz",
+        "never": "soha",
+        "justNow": "épp most",
+        "actionFailed": "Ez nem működött. Próbálja újra.",
+        "unlinkedTitle": "Csak ez az eszköz",
+        "unlinkedBody": "A Termix önállóan működik ezen az eszközön. Kapcsolja össze a Termix szerverével, hogy minden szinkronban maradjon.",
+        "unlinkedPointHosts": "A gazdáid, hitelesítő adataid, kódrészleteid és beállításaid követnek minden eszközön.",
+        "unlinkedPointOffline": "Minden továbbra is működik, ha a szerver nem érhető el, és később szinkronizál.",
+        "unlinkedPointAccount": "A szerverfiókoddal jelentkezel be, és a hozzád osztott gazdák is megjelennek itt.",
+        "linkButton": "Csatlakozás egy szerverhez",
+        "state": {
+          "syncing": "Szinkronizálás",
+          "offline": "A szerver nem érhető el",
+          "error": "A szinkronizálás leállt",
+          "signedOut": "Kijelentkezve",
+          "synced": "Szinkronizálva {{time}}"
+        },
+        "signInAgain": "Jelentkezz be újra",
+        "syncNow": "Szinkronizálás most",
+        "unlink": "Leválasztás",
+        "unlinked": "Ez az eszköz már nincs csatlakoztatva",
+        "unlinkTitle": "Leválasztod ezt az eszközt?",
+        "unlinkDescription": "Megszűnik a szinkronizálás, és kijelentkezik a szerverről. A hozzád osztott gazdák mindenképpen eltávolításra kerülnek erről az eszközről.",
+        "unlinkKeepTitle": "Adatmegőrzés ezen az eszközön",
+        "unlinkKeepBody": "A gazdáid, hitelesítő adataid és beállításaid maradnak ezen az eszközön, és önállóan működnek tovább.",
+        "unlinkRemoveTitle": "Szinkronizált adatok eltávolítása",
+        "unlinkRemoveBody": "A szerverről származó minden adat eltávolításra kerül erről az eszközről. Csak az itt maradt gazdák maradnak meg.",
+        "conflictsTitle": "Ütközések",
+        "conflictsDescription": "Ezeket egyszerre módosítottad itt és a szerveren is. A szerver verziója van használatban. Tartsd meg a sajátodat, hogy azt küldd a szervernek.",
+        "keepMine": "Saját verzió megtartása",
+        "keepServer": "Szerver verziójának megtartása",
+        "keepAllMine": "Minden saját verzió megtartása",
+        "keepAllServer": "Minden szerververzió megtartása",
+        "keepAllMineTitle": "Minden saját verzió megtartása",
+        "keepAllMineBody": "Az összes {{count}} ütközés saját verziója felülírja a szerver verzióját a következő szinkronizálás során.",
+        "keepAllServerTitle": "Minden szerververzió megtartása",
+        "keepAllServerBody": "Az összes {{count}} ütközésben a saját módosítások elvetésre kerülnek, a szerver verziói pedig megmaradnak.",
+        "errorsTitle": "Nem szinkronizált",
+        "errorsDescription": "A szerver nem fogadta el ezeket a módosításokat. Ezek maradnak ezen az eszközön.",
+        "errorPermission": "A szerveren lévő fiókod nem jogosult erre a módosításra.",
+        "retry": "Újrapróbálkozás",
+        "whatSyncs": "Mi szinkronizálódik",
+        "whatSyncsDescription": "Kapcsold ki azt, amit csak ezen az eszközön szeretnél megtartani.",
+        "coreGroup": "Termix",
+        "notOnServer": "A szerveren nincs meg ez",
+        "notOnDevice": "Még nincs meg ezen az eszközön",
+        "localOnlyHint": "Egyes gazdákat vagy mappákat is megtarthatok ezen az eszközön a beállításaikból.",
+        "originTitle": "A kapcsolatok eredete",
+        "originDescription": "Csatlakozz a gazdához erről az eszközről, vagy a szerveren keresztül. Ezt gazdanként módosíthatod.",
+        "originLocal": "Ez az eszköz",
+        "originRemote": "A szerver",
+        "proxy": {
+          "title": "Fordított proxy",
+          "description": "Csak akkor szükséges, ha valami, mint a Cloudflare Access vagy egy bejelentkezési oldal, a szervered előtt van.",
+          "saved": "Mentve",
+          "headersTitle": "További fejlécek",
+          "headersHint": "Minden kérésnél elküldve a szervernek, például egy Cloudflare Access szolgáltatási token.",
+          "headerName": "Fejléc neve",
+          "headerValue": "Érték",
+          "savedValue": "Mentve, gépelés a módosításhoz",
+          "addHeader": "Fejléc hozzáadása",
+          "removeHeader": "Fejléc eltávolítása",
+          "basicAuthTitle": "Felhasználónév és jelszó",
+          "basicAuthHint": "Olyan proxyhoz, amely a Termix előtt kér felhasználónevet és jelszót.",
+          "username": "Felhasználónév",
+          "password": "Jelszó",
+          "clientCertTitle": "Kliens tanúsítvány",
+          "clientCertHint": "Olyan szerverhez vagy proxyhoz, amely tanúsítványt kér (kölcsönös TLS). Használj .pfx vagy .p12 fájlt. A rendszer tárolójában lévő tanúsítvány automatikusan felismerésre kerül.",
+          "chooseCert": "Fájl kiválasztása",
+          "noCert": "Nincs fájl kiválasztva",
+          "certPassphrase": "Jelszó",
+          "allowInvalidCertificate": "Önaláírt tanúsítvány megbízása",
+          "allowInvalidCertificateHint": "Csak a saját szerveredhez, ha a tanúsítványa nem ismert hatóságtól származik.",
+          "signIn": "Bejelentkezés a bejelentkezési proxyba",
+          "signInHint": "Authelia vagy Authentik típusú bejelentkezési proxykhoz. Megnyitja a bejelentkezési oldalt, és a cookie-t fejlécként tárolja.",
+          "signInTitle": "Bejelentkezés a bejelentkezési proxyba",
+          "signedIn": "Sikeres bejelentkezés a bejelentkezési proxyba",
+          "signInNoCookie": "A szerver válaszolt proxy bejelentkezés nélkül, így nem volt mit tárolni",
+          "signInFailed": "Nem sikerült bejelentkezni a bejelentkezési proxyba"
+        },
+        "minutesAgo_one": "{{count}} perce",
+        "minutesAgo_other": "{{count}} perce",
+        "hoursAgo_one": "{{count}} órája",
+        "hoursAgo_other": "{{count}} órája",
+        "pending_one": "{{count}} módosítás vár a szinkronizálásra",
+        "pending_other": "{{count}} módosítás vár a szinkronizálásra",
+        "problems": {
+          "invalidUrl": "Ez nem úgy néz ki, mint egy webcím.",
+          "unreachable": "Nem sikerült elérni a szervert. Ellenőrizd a címet, és hogy a szerver fut-e.",
+          "unreachableWithReason": "Nem sikerült elérni a szervert: {{reason}}",
+          "tlsUntrusted": "A szerver tanúsítványa nem megbízható. Ha ez a saját szervered, és önállóan aláírt tanúsítványt használ, kapcsold be az alábbi lehetőséget.",
+          "basicAuthRequired": "A szerver előtt lévő valami felhasználónevet és jelszót kér. Írd be őket lentebb.",
+          "clientCertInvalid": "A kliens tanúsítvány vagy a jelszava érvénytelen, vagy a szerver nem fogadta el.",
+          "proxyLogin": "Egy bejelentkezési oldal vagy proxy válaszolt a Termix helyett. Jelentkezzen be alább, vagy adja hozzá a szükséges fejléceket, vagy ellenőrizze a címet.",
+          "notTermix": "Nincs Termix szerver ezen a címen. Ha egy elérési úton fut, add meg azt is, például https://example.com/termix.",
+          "syncOff": "A Termix-szerveren a Szinkronizálás bővítmény letiltva. Egy rendszergazda engedélyezheti a bővítményeket a szerveren, majd próbálja meg újra.",
+          "versionMismatch": "Ez a szerver régebbi Termix verziót futtat. Frissítsd 2.9-es vagy újabb verzióra a kapcsolathoz.",
+          "differentAccount": "Egy másik fiókba jelentkezett be. Jelentkezzen be abba a fiókba, amelyhez ez az eszköz van kapcsolva, vagy először bontsa meg a kapcsolatot."
+        },
+        "wizard": {
+          "title": "Kapcsolódás egy Termix szerverhez",
+          "reloginTitle": "Újrajelentkezés",
+          "savedServers": "Legutóbbi szerverek",
+          "removeServer": "Eltávolítás a listából",
+          "serverDescription": "Adja meg azt a címet, amelyet a böngészőben a Termix megnyitásához használ.",
+          "signinDescription": "Jelentkezzen be ide: {{url}}",
+          "chooseDescription": "Ezen az eszközön már vannak adatok. Mit tegyünk velük?",
+          "finishingDescription": "Az eszköz összekapcsolása folyamatban.",
+          "serverUrl": "Szerver címe",
+          "serverUrlHint": "Például https://termix.example.com",
+          "showProxySettings": "Fordított proxy beállításai",
+          "hideProxySettings": "Fordított proxy beállításainak elrejtése",
+          "continue": "Tovább",
+          "back": "Vissza",
+          "mergeTitle": "Hozzáadása a fiókhoz",
+          "mergeBody_one": "Az eszközön lévő elem hozzáadásra kerül a fiókhoz. A fiókban már meglévő elemek változatlanok maradnak a szerveren.",
+          "mergeBody_other": "Az eszközön lévő {{count}} elem hozzáadásra kerül a fiókhoz. A fiókban már meglévő elemek változatlanok maradnak a szerveren.",
+          "replaceTitle": "Cseréje a fiókból származóval",
+          "replaceBody_one": "Az eszközön lévő elem törlésre kerül, és az eszköz átvállalja a fiók összes adatát. Azok a hostok, amelyeket csak ezen az eszközön őriztél meg, megmaradnak.",
+          "replaceBody_other": "Az eszközön lévő {{count}} elem törlésre kerül, és az eszköz átvállalja a fiók összes adatát. Azok a hostok, amelyeket csak ezen az eszközön őriztél meg, megmaradnak.",
+          "link": "Összekapcsolás",
+          "linking": "Összekötés és az első szinkronizálás futtatása...",
+          "linked": "Összekötve. Az adataid most szinkronizálódnak.",
+          "signedInAgain": "Bejelentkezve. A szinkronizálás újra fut."
+        },
+        "entities": {
+          "hosts": "Hostok",
+          "sshCredentials": "Hitelesítő adatok",
+          "sshFolders": "Mappák",
+          "userPreferences": "Beállítások",
+          "pluginUserSettings": "Bővítménybeállítások",
+          "sharedHosts": "Veled megosztott hostok",
+          "sharedCredentials": "Veled megosztott hitelesítő adatok",
+          "vaultProfiles": "Vault profilok",
+          "snippetFolders": "Kódvázlat mappák",
+          "snippets": "Kódvázlatok",
+          "dashboardServiceLinks": "Szolgáltatás hivatkozások",
+          "homepageItems": "Főoldal elemek",
+          "networkTopology": "Hálózati térkép",
+          "workspaces": "Munkaterületek",
+          "hostDefaults": "Host alapértelmezések",
+          "hostDefaultsAdmin": "Szerver host alapértelmezések",
+          "aiProviders": "AI szolgáltatók",
+          "homepageLayouts": "Főoldal elrendezései",
+          "accountProfile": "Fiókprofil"
+        },
+        "navTitle": "Szinkronizálás"
+      },
+      "onboarding": {
+        "desktopTitle": "Hogyan szeretnéd használni a Termixet?",
+        "desktopBody": "Ezt bármikor módosíthatod a Szinkronizálás menüpontban az oldalsávban.",
+        "desktopLocalTitle": "Csak ezen az eszközön",
+        "desktopLocalBody": "Minden itt tárolódik. Nem kell semmit beállítani.",
+        "desktopLinkTitle": "A Termix szerveremmel",
+        "desktopLinkBody": "Jelentkezz be a szerveredre, hogy ugyanazokat a hosztokat és beállításokat használd minden eszközön.",
+        "desktopLinked": "Csatlakoztatva ehhez: {{server}}"
+      },
+      "common": {
+        "cancel": "Mégse",
+        "save": "Mentés",
+        "error": "Hiba"
+      },
+      "errors": {
+        "authTokenMissing": "A szerver nem adott vissza új hitelesítési tokent. Kérjük, jelentkezzen be újra.",
+        "authTokenSaveFailed": "Nem sikerült menteni a hitelesítési tokent",
+        "failedExternalLogin": "Nem sikerült elindítani a külső bejelentkezést",
+        "failedToLoadServer": "Nem sikerült betölteni a szervert"
+      },
+      "auth": {
+        "loadingServer": "Szerver betöltése...",
+        "serverAuthentication": "Szerver bejelentkezés"
+      },
+      "settings": {
+        "host": {
+          "site": "Távoli hely"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Riasztás, ha egy távoli helyszín nem érhető el",
+            "description": "Riasztás küldése, amikor egy távoli helyszín nem válaszol, és amikor újra elérhetővé válik."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Távoli helyszínek listázása"
+        },
+        "refresh": {
+          "title": "Távoli helyszín frissítése"
+        },
+        "site": "Helyszín",
+        "sites": {
+          "title": "Távoli helyszínek"
+        }
+      },
+      "card": {
+        "title": "Távoli helyszínek",
+        "loading": "Betöltés",
+        "empty": "Még nincsenek távoli helyszínek.",
+        "sites": "{{reachable}}/{{total}} helyszín elérhető",
+        "hosts": "{{online}} host online, {{offline}} offline"
+      }
     }
   }
 }

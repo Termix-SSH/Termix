@@ -6646,6 +6646,292 @@
         "name": "Naudojimo statistika",
         "description": "Siunčia trumpą anoniminį kasdienį ataskaitą, kad galėtume stebėti, kaip naudojama „Termix“."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sinchronizavimas",
+        "description": "Sinchronizuokite darbalaukio programą su vienu ar daugiau serverių ir valdykite kitus Termix serverius kaip nuotolinius mazgus iš pagrindinio."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Valdyti nuotolinius mazgus",
+          "description": "Pridėkite, redaguokite ir pašalinkite nuotolinius Termix mazgus bei atidarykite sesijas jų serveriuose."
+        }
+      },
+      "accounts": {
+        "title": "Paskyros",
+        "switch": "Keisti paskyrą",
+        "thisDevice": "Šis įrenginys",
+        "addServer": "Pridėti serverį",
+        "addAccount": "Pridėti paskyrą",
+        "removeTitle": "Pašalinti šią paskyrą?",
+        "removeDescription": "„{{name}}“ ir šioje įrenginyje esantys duomenų kopijos bus pašalinti. Serveris išlaiko savo duomenis.",
+        "notLinked": "Dar nesujungta su serveriu",
+        "signedIn": "Prisijungta",
+        "signedInHere": "Taip pat prisijungta šiame naršyklėje",
+        "removeLabel": "Pašalinti „{{name}}“"
+      },
+      "sites": {
+        "title": "Svetainės",
+        "add": "Pridėti svetainę",
+        "addTitle": "Pridėti nuotolinę svetainę",
+        "addHelp": "Sukurkite API raktą kitame „Termix“ serveryje ir įklijuokite jį čia. Šis serveris tada galės peržiūrėti jo hostus ir atidaryti sesijas juose. To serverio vartotojas, kuriam priklauso raktas, nusprendžia, ką matysite.",
+        "name": "Pavadinimas",
+        "address": "Adresas",
+        "apiKey": "API raktas",
+        "apiKeyHint": "Sukurta kitame serveryje, jo API rakto nustatymuose.",
+        "added": "Svetainė pridėta",
+        "failed": "Svetainė pridėta, tačiau jos nepavyko pasiekti",
+        "refresh": "Atnaujinti",
+        "remove": "Pašalinti",
+        "removeTitle": "Pašalinti šią svetainę?",
+        "removeDescription": "{{name}} čia bus pamiršta. API raktas tame serveryje išliks galiojantis, kol jį ten ištrinsite.",
+        "emptyTitle": "Nėra nuotolinių svetainių",
+        "empty": "Pridėkite dar vieną Termix serverį, ir jo SSH hostai atsiras jūsų hostų sąraše.",
+        "hostCount_one": "{{count}} hostas",
+        "hostCount_few": "{{count}} hostai",
+        "hostCount_many": "{{count}} hostų",
+        "hostCount_other": "{{count}} hostų",
+        "status": {
+          "pending": "Tikrinama",
+          "ok": "Prijungta",
+          "error": "Nepasiekiama"
+        },
+        "stats": {
+          "sites": "Svetainės",
+          "reachable": "Prijungta",
+          "unreachable": "Nepasiekiama",
+          "hosts": "Hostai",
+          "online": "Tinklo",
+          "offline": "Neprisijungęs"
+        },
+        "intro": "Kiekvieno svetainės SSH serveriai rodomi jūsų serverių sąraše aplankelyje, pavadintame pagal svetainę. Šiame skyriuje jie yra tik skaitymo režimu, todėl juos redaguokite pačioje svetainėje. Prisijungimo duomenys yra nukopijuoti čia, todėl failų valdymas, tuneliai ir kitos įrankiai taip pat veikia.",
+        "edit": "Redaguoti",
+        "editTitle": "Redaguoti svetainę",
+        "save": "Išsaugoti",
+        "saved": "Svetainė išsaugota",
+        "nameHint": "Taip pat tai yra aplanko, kuriame yra šie serveriai, pavadinimas.",
+        "apiKeyKeep": "Palikite tuščią, jei norite išlaikyti išsaugotą raktą.",
+        "shareWith": "Bendrinti serverius su",
+        "shareHint": "Vaidmenys, kurie gali matyti ir atidaryti šiuos serverius. Numatyta, kad tik jūs.",
+        "noRoles": "Nėra vaidmenų, iš kurių galima rinktis.",
+        "remoteStatus": "Būsena svetainėje: {{status}}"
+      },
+      "sync": {
+        "server": "Termix serveris",
+        "account": "Paskyra",
+        "status": "Būsena",
+        "never": "niekada",
+        "justNow": "bent ką",
+        "actionFailed": "Nepavyko. Bandykite dar kartą.",
+        "unlinkedTitle": "Tik šiame įrenginyje",
+        "unlinkedBody": "Termix šiame įrenginyje veikia savarankiškai. Susiekite jį su savo Termix serveriu, kad viskas būtų sinchronizuota.",
+        "unlinkedPointHosts": "Jūsų serveriai, prisijungimo duomenys, komandos ir nustatymai seka už jus į kiekvieną įrenginį.",
+        "unlinkedPointOffline": "Viskas veikia ir tada, kai serveris nepasiekiamas, o vėliau duomenys sinchronizuojami.",
+        "unlinkedPointAccount": "Prisijungiate naudodami savo serverio paskyrą, o čia taip pat rodomi serveriai, kuriuos su jumis pasidalijo kiti žmonės.",
+        "linkButton": "Susieti su serveriu",
+        "state": {
+          "syncing": "Sinchronizuojama",
+          "offline": "Serveris nepasiekiamas",
+          "error": "Sinchronizavimas sustabdytas",
+          "signedOut": "Atsijungta",
+          "synced": "Sinchronizuota {{time}}"
+        },
+        "signInAgain": "Prisijungti iš naujo",
+        "syncNow": "Sinchronizuoti dabar",
+        "unlink": "Atsijungti",
+        "unlinked": "Šis įrenginys nebeprisijungęs",
+        "unlinkTitle": "Atsijungti nuo šio įrenginio?",
+        "unlinkDescription": "Sinchronizavimas bus sustabdytas ir atjungta nuo serverio. Kitiems jūsų dalinami serveriai bus pašalinti iš šio įrenginio.",
+        "unlinkKeepTitle": "Palikti mano duomenis čia",
+        "unlinkKeepBody": "Jūsų serveriai, prisijungimo duomenys ir nustatymai liks šiame įrenginyje ir toliau veiks savarankiškai.",
+        "unlinkRemoveTitle": "Pašalinti sinchronizuotus duomenis",
+        "unlinkRemoveBody": "Visi iš serverio atsiųsti duomenys bus pašalinti iš šio įrenginio. Liks tik tie serveriai, kurie buvo išsaugoti tik šiame įrenginyje.",
+        "conflictsTitle": "Konfliktai",
+        "conflictsDescription": "Šie elementai buvo pakeisti ir čia, ir serveryje tuo pačiu metu. Šiuo metu naudojama serverio versija. Pasirinkite „Išsaugoti mano“, jei norite išsiųsti savo versiją į serverį vietoj jos.",
+        "keepMine": "Išsaugoti mano",
+        "keepServer": "Išsaugoti serverio",
+        "keepAllMine": "Palikti visus mano",
+        "keepAllServer": "Palikti visus serverio",
+        "keepAllMineTitle": "Palikti visas jūsų versijas",
+        "keepAllMineBody": "Jūsų visų {{count}} konfliktų versijos pakeis serverio versijas kitu sinchronizavimu.",
+        "keepAllServerTitle": "Palikti visas serverio versijas",
+        "keepAllServerBody": "Jūsų pakeitimai visuose {{count}} konfliktuose bus atmesti, o serverio versijos išliks.",
+        "errorsTitle": "Nesinchronizuota",
+        "errorsDescription": "Serveris nepriėmė šių pakeitimų. Jie lieka šiame įrenginyje.",
+        "errorPermission": "Jūsų serverio paskyra neturi teisių atlikti šį pakeitimą.",
+        "retry": "Bandyti dar kartą",
+        "whatSyncs": "Kas sinchronizuojama",
+        "whatSyncsDescription": "Išjunkite viską, ką norite išlaikyti tik šiame įrenginyje.",
+        "coreGroup": "Termix",
+        "notOnServer": "To nėra serveryje",
+        "notOnDevice": "Dar nėra šiame įrenginyje",
+        "localOnlyHint": "Galite taip pat palikti atskirus serverius arba aplankus tik šiame įrenginyje per jų nustatymus.",
+        "originTitle": "Kur prasideda ryšiai",
+        "originDescription": "Jungtis prie serverių iš šio įrenginio arba per serverį. Tai galima pakeisti kiekvienam serveriui atskirai.",
+        "originLocal": "Šis įrenginys",
+        "originRemote": "Serveris",
+        "proxy": {
+          "title": "Atvirkštinis šliuzas",
+          "description": "Reikalinga tik tada, kai prieš jūsų serverį yra kažkas panašaus į „Cloudflare Access“ ar prisijungimo puslapį.",
+          "saved": "Išsaugota",
+          "headersTitle": "Papildomi antraštės",
+          "headersHint": "Siunčiamos su kiekvienu užklausimu į serverį, pavyzdžiui, „Cloudflare Access“ paslaugos žetonas.",
+          "headerName": "Antraštės pavadinimas",
+          "headerValue": "Reikšmė",
+          "savedValue": "Išsaugota, įveskite, kad pakeistumėte",
+          "addHeader": "Pridėti antraštę",
+          "removeHeader": "Pašalinti antraštę",
+          "basicAuthTitle": "Vartotojo vardas ir slaptažodis",
+          "basicAuthHint": "Proksui, kuris prašo vartotojo vardo ir slaptažodžio prieš „Termix“.",
+          "username": "Vartotojo vardas",
+          "password": "Slaptažodis",
+          "clientCertTitle": "Kliento sertifikatas",
+          "clientCertHint": "Skirta serveriui ar tarpiniam serveriui, kuris prašo sertifikato (abipusis TLS). Naudokite .pfx arba .p12 failą. Sertifikatas iš sistemos saugyklos bus naudojamas automatiškai.",
+          "chooseCert": "Pasirinkti failą",
+          "noCert": "Failas nepasirinktas",
+          "certPassphrase": "Slaptafrasė",
+          "allowInvalidCertificate": "Pasitikėti savarankiškai pasirašytu sertifikatu",
+          "allowInvalidCertificateHint": "Tik savo serveriui, kai jo sertifikatas nėra iš žinomo sertifikavimo centro.",
+          "signIn": "Prisijunkite prie prisijungimo tarpinio serverio",
+          "signInHint": "Skirta prisijungimo tarpiniams serveriams, pvz., Authelia ar Authentik. Atidaro prisijungimo puslapį ir išsaugo slapuką kaip antraštę.",
+          "signInTitle": "Prisijunkite prie savo prisijungimo tarpinio serverio",
+          "signedIn": "Sėkmingai prisijungta prie prisijungimo tarpinio serverio",
+          "signInNoCookie": "Serveris atsakė be prisijungimo tarpinio serverio patvirtinimo, todėl nieko išsaugoti nebuvo",
+          "signInFailed": "Nepavyko prisijungti prie prisijungimo tarpinio serverio"
+        },
+        "minutesAgo_one": "Prieš {{count}} minutę",
+        "minutesAgo_few": "Prieš {{count}} minutes",
+        "minutesAgo_many": "Prieš {{count}} minučių",
+        "minutesAgo_other": "Prieš {{count}} minučių",
+        "hoursAgo_one": "Prieš {{count}} valandą",
+        "hoursAgo_few": "Prieš {{count}} valandas",
+        "hoursAgo_many": "Prieš {{count}} valandų",
+        "hoursAgo_other": "Prieš {{count}} valandų",
+        "pending_one": "{{count}} pakeitimas laukia sinchronizavimo",
+        "pending_few": "{{count}} pakeitimai laukia sinchronizavimo",
+        "pending_many": "{{count}} pakeitimų laukia sinchronizavimo",
+        "pending_other": "{{count}} pakeitimų laukia sinchronizavimo",
+        "problems": {
+          "invalidUrl": "Tai neatrodo kaip tinklo adresas.",
+          "unreachable": "Nepavyko pasiekti serverio. Patikrinkite adresą ir įsitikinkite, kad serveris veikia.",
+          "unreachableWithReason": "Nepavyko pasiekti serverio: {{reason}}",
+          "tlsUntrusted": "Serverio sertifikatas nėra patikimas. Jei tai jūsų serveris su saviparašuotu sertifikatu, įjunkite žemiau esantį pasirinkimą.",
+          "basicAuthRequired": "Kažkas prieš serverį prašo vartotojo vardo ir slaptažodžio. Įveskite juos žemiau.",
+          "clientCertInvalid": "Kliento sertifikatas arba jo slaptažodis neteisingi, arba serveris jo nepriėmė.",
+          "proxyLogin": "Vietoj Termix atsakė prisijungimo puslapis arba tarpinis serveris. Prisijunkite prie jo žemiau, pridėkite reikiamas antraštes arba patikrinkite adresą.",
+          "notTermix": "Pateiktame adrese nėra Termix serverio. Jei jis veikia po keliu, įtraukite jį, pvz., https://example.com/termix.",
+          "syncOff": "Termix serveryje išjungtas „Sync“ priedas. Administratorius gali jį įjungti serveryje skiltyje „Plugins“, tada bandykite dar kartą.",
+          "versionMismatch": "Tame serveryje veikia senesnė Termix versija. Norėdami susieti, atnaujinkite ją į 2.9 arba naujesnę.",
+          "differentAccount": "Prisijungėte prie kitos paskyros. Prisijunkite prie paskyros, kurią sieja šis įrenginys, arba pirmiausia atjunkite jį."
+        },
+        "wizard": {
+          "title": "Susieti su Termix serveriu",
+          "reloginTitle": "Prisijunkite iš naujo",
+          "savedServers": "Neseniai naudoti serveriai",
+          "removeServer": "Pašalinti iš sąrašo",
+          "serverDescription": "Įveskite adresą, kurį naudojate Termix atidarymui naršyklėje.",
+          "signinDescription": "Prisijunkite prie {{url}}",
+          "chooseDescription": "Šiame įrenginyje jau yra duomenų. Ką su jais daryti?",
+          "finishingDescription": "Siejamas šis įrenginys.",
+          "serverUrl": "Serverio adresas",
+          "serverUrlHint": "Pavyzdžiui, https://termix.example.com",
+          "showProxySettings": "Atvirkštinio šliuzo nustatymai",
+          "hideProxySettings": "Slėpti atvirkštinio šliuzo nustatymus",
+          "continue": "Tęsti",
+          "back": "Atgal",
+          "mergeTitle": "Pridėti prie mano paskyros",
+          "mergeBody_one": "Šio įrenginio elementas bus pridėtas prie jūsų paskyros. Elementai, kuriuos jūsų paskyra jau turi, serveryje liks nepakitę.",
+          "mergeBody_few": "Šio įrenginio {{count}} elementai bus pridėti prie jūsų paskyros. Elementai, kuriuos jūsų paskyra jau turi, serveryje liks nepakitę.",
+          "mergeBody_many": "Šio įrenginio {{count}} elementų bus pridėta prie jūsų paskyros. Elementai, kuriuos jūsų paskyra jau turi, serveryje liks nepakitę.",
+          "mergeBody_other": "Šio įrenginio {{count}} elementai bus pridėti prie jūsų paskyros. Elementai, kuriuos jūsų paskyra jau turi, serveryje liks nepakitę.",
+          "replaceTitle": "Pakeisti mano paskyros duomenimis",
+          "replaceBody_one": "Šio įrenginio elementas bus pašalintas, o įrenginys perims viską iš jūsų paskyros. Liks tik tie hostai, kurie išsaugoti tik šiame įrenginyje.",
+          "replaceBody_few": "Šio įrenginio {{count}} elementai bus pašalinti, o įrenginys perims viską iš jūsų paskyros. Liks tik tie hostai, kurie išsaugoti tik šiame įrenginyje.",
+          "replaceBody_many": "Šio įrenginio {{count}} elementų bus pašalinta, o įrenginys perims viską iš jūsų paskyros. Liks tik tie hostai, kurie išsaugoti tik šiame įrenginyje.",
+          "replaceBody_other": "Šio įrenginio {{count}} elementai bus pašalinti, o įrenginys perims viską iš jūsų paskyros. Liks tik tie hostai, kurie išsaugoti tik šiame įrenginyje.",
+          "link": "Susieti",
+          "linking": "Susiejama ir vykdomas pirmasis sinchronizavimas...",
+          "linked": "Susieta. Duomenys dabar sinchronizuojami.",
+          "signedInAgain": "Prisijungta. Sinchronizacija vėl vykdoma."
+        },
+        "entities": {
+          "hosts": "Serveriai",
+          "sshCredentials": "Prijungimo duomenys",
+          "sshFolders": "Aplankai",
+          "userPreferences": "Nuostatos",
+          "pluginUserSettings": "Priedų nustatymai",
+          "sharedHosts": "Su jumis pasidalinti serveriai",
+          "sharedCredentials": "Su jumis pasidalinti prijungimo duomenys",
+          "vaultProfiles": "Vault profiliai",
+          "snippetFolders": "Kodų fragmentų aplankai",
+          "snippets": "Kodų fragmentai",
+          "dashboardServiceLinks": "Paslaugų nuorodos",
+          "homepageItems": "Pradinio puslapio elementai",
+          "networkTopology": "Tinklo schema",
+          "workspaces": "Darbo aplinkos",
+          "hostDefaults": "Serverio numatytieji nustatymai",
+          "hostDefaultsAdmin": "Serverio administratoriaus numatytieji nustatymai",
+          "aiProviders": "MI tiekėjai",
+          "homepageLayouts": "Pagrindinio puslapio išdėstymai",
+          "accountProfile": "Paskyros profilis"
+        },
+        "navTitle": "Sinchronizavimas"
+      },
+      "onboarding": {
+        "desktopTitle": "Kaip norite naudoti Termix?",
+        "desktopBody": "Tai galite pakeisti bet kada per Sinchronizavimą šoninėje juostoje.",
+        "desktopLocalTitle": "Tik šiame įrenginyje",
+        "desktopLocalBody": "Viskas saugoma čia. Nėra ko konfigūruoti.",
+        "desktopLinkTitle": "Su mano Termix serveriu",
+        "desktopLinkBody": "Prisijunkite prie savo serverio, kad naudotumėte tuos pačius hostus ir nustatymus visuose įrenginiuose.",
+        "desktopLinked": "Susietas su {{server}}"
+      },
+      "common": {
+        "cancel": "Atšaukti",
+        "save": "Išsaugoti",
+        "error": "Klaida"
+      },
+      "errors": {
+        "authTokenMissing": "Serveris negrąžino naujo autentifikacijos žetono. Prisijunkite dar kartą.",
+        "authTokenSaveFailed": "Nepavyko išsaugoti autentifikacijos žetono",
+        "failedExternalLogin": "Nepavyko pradėti išorinio prisijungimo",
+        "failedToLoadServer": "Nepavyko įkelti serverio"
+      },
+      "auth": {
+        "loadingServer": "Įkeliamas serveris...",
+        "serverAuthentication": "Serverio prisijungimas"
+      },
+      "settings": {
+        "host": {
+          "site": "Nuotolinė svetainė"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Įspėti, kai svetainė nepasiekiama",
+            "description": "Siųsti įspėjimą, kai nuotolinė svetainė nustoja atsakyti ir kai vėl tampa pasiekiama."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Nuotolinių svetainių sąrašas"
+        },
+        "refresh": {
+          "title": "Atnaujinti nuotolinę svetainę"
+        },
+        "site": "Svetainė",
+        "sites": {
+          "title": "Nuotolinės svetainės"
+        }
+      },
+      "card": {
+        "title": "Nuotolinės svetainės",
+        "loading": "Kraunama",
+        "empty": "Dar nėra nuotolinių svetainių.",
+        "sites": "{{reachable}} iš {{total}} svetainių pasiekiamos",
+        "hosts": "{{online}} serverių prisijungę, {{offline}} atjungti"
+      }
     }
   }
 }

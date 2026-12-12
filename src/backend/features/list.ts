@@ -20,6 +20,8 @@ import { manifest as snippets } from "./snippets/manifest.js";
 import { migrations as snippetsMigrations } from "./snippets/migrations.js";
 import { manifest as sso } from "./sso/manifest.js";
 import { migrations as ssoMigrations } from "./sso/migrations.js";
+import { manifest as sync } from "./sync/manifest.js";
+import { migrations as syncMigrations } from "./sync/migrations.js";
 import { manifest as sshTerminal } from "./ssh-terminal/manifest.js";
 import { migrations as sshTerminalMigrations } from "./ssh-terminal/migrations.js";
 import { manifest as telemetry } from "./telemetry/manifest.js";
@@ -78,6 +80,12 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: sshTerminal,
     migrations: sshTerminalMigrations,
     load: () => import("./ssh-terminal/index.js"),
+  },
+  {
+    manifest: sync,
+    migrations: syncMigrations,
+    load: () => import("./sync/index.js"),
+    keepsPluginOff: true,
   },
   {
     manifest: telemetry,

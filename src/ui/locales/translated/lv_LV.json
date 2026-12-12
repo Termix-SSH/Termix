@@ -6521,6 +6521,286 @@
         "name": "Lietošanas statistika",
         "description": "Nosūta nelielu anonīmu ikdienas ziņojumu, lai mēs varētu redzēt, kā tiek izmantots Termix."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sinhronizācija",
+        "description": "Sinhronizējiet darbvirsmas lietotni ar vienu vai vairākām serveriem un pārvaldiet citus Termix serverus kā attālos vietnes no galvenā servera."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Pārvaldīt attālos vietnes",
+          "description": "Pievienot, rediģēt un noņemt attālas Termix vietnes un atvērt sesijas to hostos."
+        }
+      },
+      "accounts": {
+        "title": "Konti",
+        "switch": "Mainīt kontu",
+        "thisDevice": "Šī ierīce",
+        "addServer": "Pievienot serveri",
+        "addAccount": "Pievienot kontu",
+        "removeTitle": "Noņemt šo kontu?",
+        "removeDescription": "No ierīces tiks dzēsts {{name}} un tā datu kopija. Serveris saglabā savus datus.",
+        "notLinked": "Vēl nav saistīts ar serveri",
+        "signedIn": "Pieslēdzies",
+        "signedInHere": "Arī pieslēdzies šajā pārlūkprogrammā",
+        "removeLabel": "Noņemt {{name}}"
+      },
+      "sites": {
+        "title": "Vietnes",
+        "add": "Pievienot vietni",
+        "addTitle": "Pievienot attālinātu vietni",
+        "addHelp": "Izveidojiet API atslēgu citā Termix serverī un ielīmējiet to šeit. Šis servers tad varēs uzskaitīt tā hostus un atvērt sesijas uz tiem. Tur esošais atslēgas lietotājs nosaka, ko jūs varat redzēt.",
+        "name": "Nosaukums",
+        "address": "Adrese",
+        "apiKey": "API atslēga",
+        "apiKeyHint": "Izveidota citā serverī tā API atslēgu iestatījumos.",
+        "added": "Vietne pievienota",
+        "failed": "Vietne tika pievienota, taču to nevarēja sasniegt",
+        "refresh": "Atsvaidzināt",
+        "remove": "Noņemt",
+        "removeTitle": "Noņemt šo vietni?",
+        "removeDescription": "{{name}} tiks aizmirsta šeit. API atslēga paliks derīga uz tā servera, līdz jūs to tur dzēsīsiet.",
+        "emptyTitle": "Nav attālinātu vietņu",
+        "empty": "Pievienojiet citu Termix serveri, un tā SSH mezgli parādīsies jūsu mezglu sarakstā.",
+        "hostCount_zero": "0 mezgli",
+        "hostCount_one": "{{count}} mezgls",
+        "hostCount_other": "{{count}} mezgli",
+        "status": {
+          "pending": "Pārbauda",
+          "ok": "Savienots",
+          "error": "Nesasniedzams"
+        },
+        "stats": {
+          "sites": "Vietnes",
+          "reachable": "Savienots",
+          "unreachable": "Nesasniedzams",
+          "hosts": "Mezgli",
+          "online": "Tiešsaistē",
+          "offline": "Bezsaistē"
+        },
+        "intro": "Katras vietnes SSH mezgli tiek parādīti jūsu mezglu sarakstā mapē ar vietnes nosaukumu. Šeit tie ir tikai lasāmi, mainiet tos vietnē. To pieteikšanās dati tiek kopēti šeit, tāpēc darbosies arī faili, tunelis un pārējie rīki.",
+        "edit": "Rediģēt",
+        "editTitle": "Rediģēt vietni",
+        "save": "Saglabāt",
+        "saved": "Vietne saglabāta",
+        "nameHint": "Tas ir arī mapes nosaukums, kurā atrodas tās mezgli.",
+        "apiKeyKeep": "Atstājiet tukšu, lai saglabātu esošo atslēgu.",
+        "shareWith": "Koplietot mezglus ar",
+        "shareHint": "Lomas, kas var tos redzēt un atvērt. Noklusējuma režīmā tikai jūs.",
+        "noRoles": "Nav lomu, no kurām izvēlēties.",
+        "remoteStatus": "Statuss vietnē: {{status}}"
+      },
+      "sync": {
+        "server": "Termix serveris",
+        "account": "Konts",
+        "status": "Statuss",
+        "never": "nekad",
+        "justNow": "tikko",
+        "actionFailed": "Tas nestrādāja. Mēģiniet vēlreiz.",
+        "unlinkedTitle": "Tikai šī ierīce",
+        "unlinkedBody": "Termix šajā ierīcē darbojas neatkarīgi. Savienojiet to ar savu Termix serveri, lai viss būtu sinhronizēts.",
+        "unlinkedPointHosts": "Jūsu mezgli, pieteikšanās dati, fragmenti un iestatījumi pieejami visās ierīcēs.",
+        "unlinkedPointOffline": "Viss turpina darboties, kad serveris nav sasniedzams, un vēlāk sinhronizējas.",
+        "unlinkedPointAccount": "Piesakoties ar savu servera kontu, šeit parādās arī mezgli, ko ar jums ir kopīgojuši citi.",
+        "linkButton": "Sasaistīt ar serveri",
+        "state": {
+          "syncing": "Sinhronizē",
+          "offline": "Serveris nav sasniedzams",
+          "error": "Sinhronizācija apturēta",
+          "signedOut": "Izrakstījies",
+          "synced": "Sinhronizēts {{time}}"
+        },
+        "signInAgain": "Piesakieties vēlreiz",
+        "syncNow": "Sinhronizēt tagad",
+        "unlink": "Atsaistīt",
+        "unlinked": "Šī ierīce vairs nav saistīta",
+        "unlinkTitle": "Atsaistīt šo ierīci?",
+        "unlinkDescription": "Tā aptur sinhronizāciju un izrakstās no servera. Citu lietotāju ar jums kopīgotie mezgli no šīs ierīces tiek noņemti jebkurā gadījumā.",
+        "unlinkKeepTitle": "Atstāt manus datus šeit",
+        "unlinkKeepBody": "Jūsu mezgli, pieteikšanās dati un iestatījumi paliek šajā ierīcē un turpina darboties neatkarīgi.",
+        "unlinkRemoveTitle": "Noņemt sinhronizētos datus",
+        "unlinkRemoveBody": "No šīs ierīces tiek noņemti visi dati, kas nāca no servera. Paliek tikai tie mezgli, kas saglabāti tikai šajā ierīcē.",
+        "conflictsTitle": "Konflikti",
+        "conflictsDescription": "Šie tika mainīti gan šeit, gan serverī vienlaicīgi. Tiek izmantota servera versija. Saglabājiet savu, lai nosūtītu to serverī vietā.",
+        "keepMine": "Saglabāt manu",
+        "keepServer": "Saglabāt servera",
+        "keepAllMine": "Saglabāt visu manu",
+        "keepAllServer": "Saglabāt visu servera",
+        "keepAllMineTitle": "Saglabāt visas jūsu versijas",
+        "keepAllMineBody": "Jūsu versija visos {{count}} konfliktos nākamajā sinhronizācijā aizstās servera versiju.",
+        "keepAllServerTitle": "Saglabāt visas servera versijas",
+        "keepAllServerBody": "Jūsu izmaiņas visos {{count}} konfliktos tiks noraidītas, un paliks spēkā servera versijas.",
+        "errorsTitle": "Nesen sinhronizēti",
+        "errorsDescription": "Serveris neņēma šīs izmaiņas. Tās paliek šajā ierīcē.",
+        "errorPermission": "Jūsu konts serverī nav atļauts veikt šo izmaiņu.",
+        "retry": "Mēģināt vēlreiz",
+        "whatSyncs": "Ko sinhronizēt",
+        "whatSyncsDescription": "Izslēdziet jebko, ko vēlaties saglabāt tikai šajā ierīcē.",
+        "coreGroup": "Termix",
+        "notOnServer": "Šim serverim šī informācija nav",
+        "notOnDevice": "Šajā ierīcē vēl nav",
+        "localOnlyHint": "Jūs varat arī saglabāt atsevišķus mezglus vai mapes šajā ierīcē to iestatījumos.",
+        "originTitle": "Kur sākas savienojumi",
+        "originDescription": "Savienojieties ar mezgliem no šīs ierīces vai caur serveri. To var mainīt katram mezglam atsevišķi.",
+        "originLocal": "Šī ierīce",
+        "originRemote": "Serveris",
+        "proxy": {
+          "title": "Apgrieztais starpniekserveris",
+          "description": "Nepieciešams tikai tad, ja jūsu servera priekšā ir kaut kas līdzīgs Cloudflare Access vai pieteikšanās lapai.",
+          "saved": "Saglabāts",
+          "headersTitle": "Papildu virsraksti",
+          "headersHint": "Nosūtīti ar katru pieprasījumu uz serveri, piemēram, Cloudflare Access pakalpojuma marķieri.",
+          "headerName": "Virsraksta nosaukums",
+          "headerValue": "Vērtība",
+          "savedValue": "Saglabāts, ierakstiet, lai mainītu",
+          "addHeader": "Pievienot virsrakstu",
+          "removeHeader": "Noņemt virsrakstu",
+          "basicAuthTitle": "Lietotājvārds un parole",
+          "basicAuthHint": "Proksijai, kas pieprasa lietotājvārdu un paroli pirms Termix.",
+          "username": "Lietotājvārds",
+          "password": "Parole",
+          "clientCertTitle": "Klienta sertifikāts",
+          "clientCertHint": "Serverim vai starpniekserverim, kas pieprasa sertifikātu (savstarpējā TLS). Izmantojiet .pfx vai .p12 failu. Sertifikāts no sistēmas krātuves tiek izmantots automātiski.",
+          "chooseCert": "Izvēlieties failu",
+          "noCert": "Nav izvēlēts fails",
+          "certPassphrase": "Paroles frāze",
+          "allowInvalidCertificate": "Uzticēties pašparakstītam sertifikātam",
+          "allowInvalidCertificateHint": "Tikai savam serverim, ja tā sertifikāts nav no zināma izdevēja.",
+          "signIn": "Pieslēgties pieteikšanās starpniekserverim",
+          "signInHint": "Pieteikšanās starpniekserverim, piemēram, Authelia vai Authentik. Atver tā pieteikšanās lapu un saglabā tā sīkdatni kā galveni.",
+          "signInTitle": "Pieslēgties savam pieteikšanās starpniekserverim",
+          "signedIn": "Pieslēgts pieteikšanās starpniekserverim",
+          "signInNoCookie": "Serveris atbildēja bez starpniekservera pieteikšanās, tāpēc nebija ko saglabāt",
+          "signInFailed": "Neizdevās pieslēgties pieteikšanās starpniekserverim"
+        },
+        "minutesAgo_zero": "pirms {{count}} minūtēm",
+        "minutesAgo_one": "pirms {{count}} minūtes",
+        "minutesAgo_other": "pirms {{count}} minūtēm",
+        "hoursAgo_zero": "pirms {{count}} stundām",
+        "hoursAgo_one": "pirms {{count}} stundas",
+        "hoursAgo_other": "pirms {{count}} stundām",
+        "pending_zero": "Nav izmaiņu, kuras sinhronizēt",
+        "pending_one": "{{count}} izmaiņa gaida sinhronizāciju",
+        "pending_other": "{{count}} izmaiņas gaida sinhronizāciju",
+        "problems": {
+          "invalidUrl": "Tas neizskatās kā tīmekļa adrese.",
+          "unreachable": "Nevarēja sasniegt serveri. Pārbaudiet adresi un vai servers darbojas.",
+          "unreachableWithReason": "Nevarēja sasniegt serveri: {{reason}}",
+          "tlsUntrusted": "Servera sertifikāts nav uzticams. Ja šis ir jūsu pats serveris ar pašparakstītu sertifikātu, ieslēdziet zemāk esošo opciju.",
+          "basicAuthRequired": "Kaut kas pirms servera prasa lietotājvārdu un paroli. Ievadiet tos zemāk.",
+          "clientCertInvalid": "Klienta sertifikāts vai tā parolfrāze nav derīga, vai arī servers to nepieņēma.",
+          "proxyLogin": "Vietā Termix atbildēja pieteikšanās lapa vai starpniekserveris. Pieslēdzieties tai zemāk vai pievienojiet nepieciešamās galvenes, vai pārbaudiet adresi.",
+          "notTermix": "Šajā adresē nav Termix servera. Ja tas darbojas zem ceļa, iekļaujiet to, piemēram, https://example.com/termix.",
+          "syncOff": "Šajā Termix serverī ir atslēgts Sinhronizācijas spraudnis. Administrators to var ieslēgt serverī sadaļā Spraudņi, pēc tam mēģiniet vēlreiz.",
+          "versionMismatch": "Šis servers izmanto vecāku Termix versiju. Atjauniniet to uz 2.9 vai jaunāku, lai izveidotu saiti.",
+          "differentAccount": "Jūs esat pierakstījies citā kontā. Pierakstieties kontā, ar kuru ir saistīts šis ierīce, vai vispirms atsaistiet ierīci."
+        },
+        "wizard": {
+          "title": "Saistīt ar Termix serveri",
+          "reloginTitle": "Pierakstieties vēlreiz",
+          "savedServers": "Nesenie serveri",
+          "removeServer": "Noņemt no saraksta",
+          "serverDescription": "Ievadiet adresi, kuru izmantojat, lai atvērtu Termix pārlūkprogrammā.",
+          "signinDescription": "Pierakstieties vietnē {{url}}",
+          "chooseDescription": "Šajā ierīcē jau ir dati. Ko ar tiem darīt?",
+          "finishingDescription": "Šīs ierīces saistīšana.",
+          "serverUrl": "Servera adrese",
+          "serverUrlHint": "Piemēram, https://termix.example.com",
+          "showProxySettings": "Apgriezītā starpniekservera iestatījumi",
+          "hideProxySettings": "Paslēpt apgriezītā starpniekservera iestatījumus",
+          "continue": "Turpināt",
+          "back": "Atpakaļ",
+          "mergeTitle": "Pievienot to manam kontam",
+          "mergeBody_zero": "Šī ierīce satur 0 vienumus, kas tiks pievienoti jūsu kontam. Vienumi, kas jau ir jūsu kontā, paliks serverī nemainīgi.",
+          "mergeBody_one": "Šī ierīce satur 1 vienumu, kas tiks pievienots jūsu kontam. Vienumi, kas jau ir jūsu kontā, paliks serverī nemainīgi.",
+          "mergeBody_other": "Šīs ierīces {{count}} vienumi tiks pievienoti jūsu kontam. Vienumi, kas jau ir jūsu kontā, paliks serverī nemainīgi.",
+          "replaceTitle": "Aizstāt to ar manu kontu",
+          "replaceBody_zero": "Šī ierīce satur 0 vienumus, kas tiks noņemti, un šī ierīce pārņems visu no jūsu konta. Tikai tie hosti, kas saglabāti tikai šajā ierīcē, paliks.",
+          "replaceBody_one": "Šī ierīce satur 1 vienumu, kas tiks noņemts, un šī ierīce pārņems visu no jūsu konta. Tikai tie hosti, kas saglabāti tikai šajā ierīcē, paliks.",
+          "replaceBody_other": "Šīs ierīces {{count}} vienumi tiks noņemti, un šī ierīce pārņems visu no jūsu konta. Tikai tie hosti, kas saglabāti tikai šajā ierīcē, paliks.",
+          "link": "Saites",
+          "linking": "Notiek saistīšana un pirmā sinhronizācija...",
+          "linked": "Saistīts. Jūsu dati tagad tiek sinhronizēti.",
+          "signedInAgain": "Pieteicies. Sinhronizācija turpinās."
+        },
+        "entities": {
+          "hosts": "Resursdatori",
+          "sshCredentials": "Piekļuves dati",
+          "sshFolders": "Mapes",
+          "userPreferences": "Iestatījumi",
+          "pluginUserSettings": "Spraudņu iestatījumi",
+          "sharedHosts": "Ar jums kopīgotie resursdatori",
+          "sharedCredentials": "Ar jums kopīgotie piekļuves dati",
+          "vaultProfiles": "Vault profili",
+          "snippetFolders": "Kodu fragmentu mapes",
+          "snippets": "Kodu fragmenti",
+          "dashboardServiceLinks": "Pakalpojumu saites",
+          "homepageItems": "Sākumlapas elementi",
+          "networkTopology": "Tīkla karte",
+          "workspaces": "Darbvietas",
+          "hostDefaults": "Resursdatora noklusējuma iestatījumi",
+          "hostDefaultsAdmin": "Servera resursdatora noklusējuma iestatījumi",
+          "aiProviders": "MI pakalpojumu sniedzēji",
+          "homepageLayouts": "Sākumlapas izkārtojumi",
+          "accountProfile": "Konta profils"
+        },
+        "navTitle": "Sinhronizācija"
+      },
+      "onboarding": {
+        "desktopTitle": "Kā vēlaties izmantot Termix?",
+        "desktopBody": "To varat mainīt jebkurā laikā, izmantojot Sinhronizāciju sānjoslā.",
+        "desktopLocalTitle": "Tikai šajā ierīcē",
+        "desktopLocalBody": "Viss tiek glabāts šeit. Nav jāiestata nekas.",
+        "desktopLinkTitle": "Ar manu Termix serveri",
+        "desktopLinkBody": "Pieslēdzieties savam serverim, lai izmantotu tos pašus mezglus un iestatījumus visās ierīcēs.",
+        "desktopLinked": "Saitēts ar {{server}}"
+      },
+      "common": {
+        "cancel": "Atcelt",
+        "save": "Saglabāt",
+        "error": "Kļūda"
+      },
+      "errors": {
+        "authTokenMissing": "Serveris neatgriezīja jaunu autentifikācijas tokeni. Lūdzu, pieslēdzieties vēlreiz.",
+        "authTokenSaveFailed": "Neizdevās saglabāt autentifikācijas tokeni",
+        "failedExternalLogin": "Neizdevās uzsākt ārējo pieslēgšanos",
+        "failedToLoadServer": "Neizdevās ielādēt serveri"
+      },
+      "auth": {
+        "loadingServer": "Notiek servera ielāde...",
+        "serverAuthentication": "Servera pieslēgšanās"
+      },
+      "settings": {
+        "host": {
+          "site": "Tālvadības vietne"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Brīdināt, ja vietni nevar sasniegt",
+            "description": "Nosūtīt brīdinājumu, kad attālinātā vietna pārtrauc atbildēt un kad tā atkal kļūst pieejama."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Attālināto vietņu saraksts"
+        },
+        "refresh": {
+          "title": "Atsvaidzināt attālināto vietni"
+        },
+        "site": "Vietne",
+        "sites": {
+          "title": "Attālinātās vietnes"
+        }
+      },
+      "card": {
+        "title": "Attālinātās vietnes",
+        "loading": "Ielādē",
+        "empty": "Vēl nav attālinātu vietņu.",
+        "sites": "Sasniegamas {{reachable}} no {{total}} vietnēm",
+        "hosts": "{{online}} mezgli tiešsaistē, {{offline}} bezsaistē"
+      }
     }
   }
 }

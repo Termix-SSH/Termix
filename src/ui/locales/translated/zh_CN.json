@@ -6271,6 +6271,274 @@
         "name": "使用统计信息",
         "description": "每天发送一份简短的匿名报告，帮助我们了解 Termix 的使用情况。"
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "同步",
+        "description": "将桌面应用与一台或多台服务器同步，并从主服务器管理其他 Termix 服务器作为远程站点。"
+      },
+      "permissions": {
+        "sites": {
+          "title": "管理远程站点",
+          "description": "添加、编辑和删除远程 Termix 站点，并在其主机上打开会话。"
+        }
+      },
+      "accounts": {
+        "title": "账户",
+        "switch": "切换账户",
+        "thisDevice": "此设备",
+        "addServer": "添加服务器",
+        "addAccount": "添加账户",
+        "removeTitle": "移除此账户？",
+        "removeDescription": "{{name}} 及其在此设备上的数据副本将被删除。服务器将保留其数据。",
+        "notLinked": "尚未链接到服务器",
+        "signedIn": "已登录",
+        "signedInHere": "在此浏览器上也已登录",
+        "removeLabel": "移除 {{name}}"
+      },
+      "sites": {
+        "title": "站点",
+        "add": "添加站点",
+        "addTitle": "添加远程站点",
+        "addHelp": "在另一台 Termix 服务器上创建 API 密钥并粘贴到这里。然后，此服务器可以列出其主机并在上面打开会话。该密钥的用户决定您可以看到的内容。",
+        "name": "名称",
+        "address": "地址",
+        "apiKey": "API 密钥",
+        "apiKeyHint": "在另一台服务器的 API 密钥设置中生成。",
+        "added": "站点已添加",
+        "failed": "站点已添加，但无法连接",
+        "refresh": "刷新",
+        "remove": "移除",
+        "removeTitle": "移除此站点？",
+        "removeDescription": "{{name}} 将在此处被移除。该 API 密钥在另一台服务器上仍然有效，直到您在那里将其删除。",
+        "emptyTitle": "没有远程站点",
+        "empty": "添加另一个 Termix 服务器，其 SSH 主机将显示在您的主机列表中。",
+        "hostCount_other": "{{count}} 台主机",
+        "status": {
+          "pending": "正在检查",
+          "ok": "已连接",
+          "error": "无法访问"
+        },
+        "stats": {
+          "sites": "站点",
+          "reachable": "已连接",
+          "unreachable": "无法访问",
+          "hosts": "主机",
+          "online": "在线",
+          "offline": "离线"
+        },
+        "intro": "每个站点的 SSH 主机将显示在主机列表中，并归入以站点命名的文件夹。这些主机在此处为只读状态，如需修改请前往站点操作。其登录凭据已同步至此，因此文件管理、隧道及其他工具均可正常使用。",
+        "edit": "编辑",
+        "editTitle": "编辑站点",
+        "save": "保存",
+        "saved": "站点已保存",
+        "nameHint": "这也是其主机所在文件夹的名称。",
+        "apiKeyKeep": "留空则保留已保存的密钥。",
+        "shareWith": "与以下角色共享主机",
+        "shareHint": "可以查看和打开这些主机的角色。默认情况下仅您自己可见。",
+        "noRoles": "没有可选的角色。",
+        "remoteStatus": "站点状态：{{status}}"
+      },
+      "sync": {
+        "server": "Termix 服务器",
+        "account": "账户",
+        "status": "状态",
+        "never": "从未",
+        "justNow": "刚刚",
+        "actionFailed": "操作失败，请重试。",
+        "unlinkedTitle": "仅限此设备",
+        "unlinkedBody": "Termix 在此设备上独立运行。将其链接到您的 Termix 服务器以同步所有数据。",
+        "unlinkedPointHosts": "您的主机、凭据、代码片段和设置会同步到所有设备。",
+        "unlinkedPointOffline": "即使无法连接到服务器，所有功能仍可正常使用，待恢复连接后会自动同步。",
+        "unlinkedPointAccount": "使用您的服务器账户登录，他人共享给您的主机也会显示在此处。",
+        "linkButton": "链接到服务器",
+        "state": {
+          "syncing": "正在同步",
+          "offline": "无法连接到服务器",
+          "error": "同步已停止",
+          "signedOut": "已退出登录",
+          "synced": "已于 {{time}} 同步"
+        },
+        "signInAgain": "重新登录",
+        "syncNow": "立即同步",
+        "unlink": "取消关联",
+        "unlinked": "此设备已取消关联",
+        "unlinkTitle": "取消关联此设备？",
+        "unlinkDescription": "这将停止同步并退出服务器。其他用户与您共享的主机无论如何都会从此设备中移除。",
+        "unlinkKeepTitle": "保留我的数据",
+        "unlinkKeepBody": "您的主机、凭据和设置将保留在此设备上，并继续独立运行。",
+        "unlinkRemoveTitle": "移除已同步的数据",
+        "unlinkRemoveBody": "所有来自服务器的数据都将从此设备中移除。仅保留在此设备上的主机。",
+        "conflictsTitle": "冲突",
+        "conflictsDescription": "这些内容在此处和服务器上同时被修改。当前使用的是服务器版本。保留您的版本以将其发送到服务器。",
+        "keepMine": "保留我的",
+        "keepServer": "保留服务器",
+        "keepAllMine": "保留我所有的版本",
+        "keepAllServer": "保留服务器所有的版本",
+        "keepAllMineTitle": "保留你所有的版本",
+        "keepAllMineBody": "在下次同步时，所有 {{count}} 个冲突项中的你的版本将替换服务器版本。",
+        "keepAllServerTitle": "保留服务器所有的版本",
+        "keepAllServerBody": "所有 {{count}} 个冲突项中的你的更改将被丢弃，保留服务器版本。",
+        "errorsTitle": "未同步",
+        "errorsDescription": "服务器未接受这些更改。它们仍保留在此设备上。",
+        "errorPermission": "您在服务器上的账户无权进行此更改。",
+        "retry": "重试",
+        "whatSyncs": "同步内容",
+        "whatSyncsDescription": "关闭您希望仅保留在此设备上的任何内容。",
+        "coreGroup": "Termix",
+        "notOnServer": "服务器上不存在此项",
+        "notOnDevice": "尚未同步到此设备",
+        "localOnlyHint": "您也可以从设置中，将单个主机或文件夹仅保留在此设备上。",
+        "originTitle": "连接来源",
+        "originDescription": "从此设备直接连接主机，或通过服务器连接。您可以为每个主机单独设置。",
+        "originLocal": "此设备",
+        "originRemote": "服务器",
+        "proxy": {
+          "title": "反向代理",
+          "description": "仅当您的服务器前有 Cloudflare Access 或登录页面等中间层时才需要。",
+          "saved": "已保存",
+          "headersTitle": "额外标头",
+          "headersHint": "随每次请求发送至服务器，例如 Cloudflare Access 服务令牌。",
+          "headerName": "标头名称",
+          "headerValue": "值",
+          "savedValue": "已保存，输入以修改",
+          "addHeader": "添加标头",
+          "removeHeader": "移除标头",
+          "basicAuthTitle": "用户名和密码",
+          "basicAuthHint": "用于在 Termix 之前要求输入用户名和密码的代理。",
+          "username": "用户名",
+          "password": "密码",
+          "clientCertTitle": "客户端证书",
+          "clientCertHint": "用于要求证书（双向 TLS）的服务器或代理。请使用 .pfx 或 .p12 文件。系统证书存储中的证书会自动加载。",
+          "chooseCert": "选择文件",
+          "noCert": "未选择文件",
+          "certPassphrase": "密码短语",
+          "allowInvalidCertificate": "信任自签名证书",
+          "allowInvalidCertificateHint": "仅适用于您自己的服务器，且其证书不受已知机构信任时。",
+          "signIn": "登录到登录代理",
+          "signInHint": "适用于 Authelia 或 Authentik 等登录代理。将打开其登录页面，并将其 Cookie 保留为请求头。",
+          "signInTitle": "登录到您的登录代理",
+          "signedIn": "已登录到登录代理",
+          "signInNoCookie": "服务器响应中未包含代理登录信息，因此没有内容可保留",
+          "signInFailed": "无法登录到登录代理"
+        },
+        "minutesAgo_other": "{{count}} 分钟前",
+        "hoursAgo_other": "{{count}} 小时前",
+        "pending_other": "{{count}} 项更改等待同步",
+        "problems": {
+          "invalidUrl": "这看起来不像是一个有效的网址。",
+          "unreachable": "无法连接到服务器。请检查地址是否正确，并确认服务器正在运行。",
+          "unreachableWithReason": "无法连接到服务器：{{reason}}",
+          "tlsUntrusted": "服务器证书不受信任。如果您使用的是带有自签名证书的自有服务器，请启用下方的选项。",
+          "basicAuthRequired": "服务器前置组件要求输入用户名和密码。请在下方输入。",
+          "clientCertInvalid": "客户端证书或其密码无效，或者服务器未接受该证书。",
+          "proxyLogin": "返回的是登录页面或代理响应，而非 Termix。请在下方登录，或添加所需的请求头，或检查地址是否正确。",
+          "notTermix": "该地址上没有 Termix 服务器。如果它运行在某个路径下，请包含该路径，例如 https://example.com/termix。",
+          "syncOff": "该 Termix 服务器已关闭同步插件。管理员可以在服务器的“插件”设置中将其开启，然后重试。",
+          "versionMismatch": "该服务器运行的是旧版 Termix。请将其更新至 2.9 或更高版本以进行关联。",
+          "differentAccount": "您已登录到另一个账户。请登录与此设备关联的账户，或先解除关联。"
+        },
+        "wizard": {
+          "title": "链接到 Termix 服务器",
+          "reloginTitle": "重新登录",
+          "savedServers": "最近使用的服务器",
+          "removeServer": "从列表中移除",
+          "serverDescription": "输入您在浏览器中打开 Termix 时使用的地址。",
+          "signinDescription": "登录到 {{url}}",
+          "chooseDescription": "此设备已有数据。您希望如何处理这些数据？",
+          "finishingDescription": "正在链接此设备。",
+          "serverUrl": "服务器地址",
+          "serverUrlHint": "例如 https://termix.example.com",
+          "showProxySettings": "反向代理设置",
+          "hideProxySettings": "隐藏反向代理设置",
+          "continue": "继续",
+          "back": "返回",
+          "mergeTitle": "添加到我的账户",
+          "mergeBody_other": "此设备上的 {{count}} 个项目将添加到您的账户。您的账户中已有的项目在服务器上保持不变。",
+          "replaceTitle": "用我的账户替换",
+          "replaceBody_other": "此设备上的 {{count}} 个项目将被移除，此设备将同步您账户中的所有数据。仅保留在此设备上的主机将不受影响。",
+          "link": "关联",
+          "linking": "正在关联并运行首次同步...",
+          "linked": "已关联。您的数据正在同步。",
+          "signedInAgain": "已登录。同步已恢复运行。"
+        },
+        "entities": {
+          "hosts": "主机",
+          "sshCredentials": "凭据",
+          "sshFolders": "文件夹",
+          "userPreferences": "偏好设置",
+          "pluginUserSettings": "插件设置",
+          "sharedHosts": "与您共享的主机",
+          "sharedCredentials": "与您共享的凭据",
+          "vaultProfiles": "Vault 配置文件",
+          "snippetFolders": "代码片段文件夹",
+          "snippets": "代码片段",
+          "dashboardServiceLinks": "服务链接",
+          "homepageItems": "主页项目",
+          "networkTopology": "网络拓扑图",
+          "workspaces": "工作区",
+          "hostDefaults": "主机默认设置",
+          "hostDefaultsAdmin": "服务器主机默认设置",
+          "aiProviders": "AI 提供商",
+          "homepageLayouts": "主页布局",
+          "accountProfile": "账户资料"
+        },
+        "navTitle": "同步"
+      },
+      "onboarding": {
+        "desktopTitle": "您希望如何使用 Termix？",
+        "desktopBody": "您可以随时在侧边栏的“同步”中更改此设置。",
+        "desktopLocalTitle": "仅在此设备上",
+        "desktopLocalBody": "所有内容均存储在此处。无需任何设置。",
+        "desktopLinkTitle": "使用我的 Termix 服务器",
+        "desktopLinkBody": "登录您的服务器，以便在所有设备上使用相同的主机和设置。",
+        "desktopLinked": "已链接到 {{server}}"
+      },
+      "common": {
+        "cancel": "取消",
+        "save": "保存",
+        "error": "错误"
+      },
+      "errors": {
+        "authTokenMissing": "服务器未返回新的身份验证令牌。请重新登录。",
+        "authTokenSaveFailed": "保存身份验证令牌失败",
+        "failedExternalLogin": "启动外部登录失败",
+        "failedToLoadServer": "加载服务器失败"
+      },
+      "auth": {
+        "loadingServer": "正在加载服务器...",
+        "serverAuthentication": "服务器登录"
+      },
+      "settings": {
+        "host": {
+          "site": "远程站点"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "当站点无法访问时发送警报",
+            "description": "当远程站点停止响应以及恢复连接时发送警报。"
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "列出远程站点"
+        },
+        "refresh": {
+          "title": "刷新远程站点"
+        },
+        "site": "站点",
+        "sites": {
+          "title": "远程站点"
+        }
+      },
+      "card": {
+        "title": "远程站点",
+        "loading": "加载中",
+        "empty": "暂无远程站点。",
+        "sites": "{{reachable}} / {{total}} 个站点可访问",
+        "hosts": "{{online}} 个主机在线，{{offline}} 个离线"
+      }
     }
   }
 }

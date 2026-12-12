@@ -6396,6 +6396,280 @@
         "name": "Användarstatistik",
         "description": "Skickar en liten anonym daglig rapport så att vi kan se hur Termix används."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sync",
+        "description": "Synkronisera skrivbordsappen med en eller flera servrar och hantera andra Termix-servrar som fjärrplatser från en huvudserver."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Hantera fjärrplatser",
+          "description": "Lägg till, redigera och ta bort fjärrplatser för Termix och öppna sessioner på deras värdar."
+        }
+      },
+      "accounts": {
+        "title": "Konton",
+        "switch": "Byt konto",
+        "thisDevice": "Den här enheten",
+        "addServer": "Lägg till en server",
+        "addAccount": "Lägg till ett konto",
+        "removeTitle": "Ta bort det här kontot?",
+        "removeDescription": "{{name}} och dess kopia av data på den här enheten raderas. Servern behåller sina data.",
+        "notLinked": "Inte länkad till en server ännu",
+        "signedIn": "Inloggad",
+        "signedInHere": "Även inloggad i den här webbläsaren",
+        "removeLabel": "Ta bort {{name}}"
+      },
+      "sites": {
+        "title": "Platser",
+        "add": "Lägg till plats",
+        "addTitle": "Lägg till en fjärrplats",
+        "addHelp": "Skapa en API-nyckel på den andra Termix-servern och klistra in den här. Denna server kan sedan lista dess värdar och öppna sessioner på dem. Nyckelns användare där bestämmer vad du kan se.",
+        "name": "Namn",
+        "address": "Adress",
+        "apiKey": "API-nyckel",
+        "apiKeyHint": "Skapad på den andra servern, i dess API-nyckelinställningar.",
+        "added": "Platsen har lagts till",
+        "failed": "Platsen lades till men kunde inte nås",
+        "refresh": "Uppdatera",
+        "remove": "Ta bort",
+        "removeTitle": "Ta bort den här platsen?",
+        "removeDescription": "{{name}} glöms bort här. API-nyckeln förblir giltig på den servern tills du tar bort den där.",
+        "emptyTitle": "Inga fjärrplatser",
+        "empty": "Lägg till en annan Termix-server så visas dess SSH-värdar i din värdlista.",
+        "hostCount_one": "{{count}} värd",
+        "hostCount_other": "{{count}} värdar",
+        "status": {
+          "pending": "Kontrollerar",
+          "ok": "Ansluten",
+          "error": "Oåtkomlig"
+        },
+        "stats": {
+          "sites": "Platser",
+          "reachable": "Ansluten",
+          "unreachable": "Oåtkomlig",
+          "hosts": "Värdar",
+          "online": "Online",
+          "offline": "Offline"
+        },
+        "intro": "SSH-värdarna för varje plats visas i din värdlista i en mapp med platsens namn. De är skrivskyddade här, ändra dem på platsen. Deras inloggningsuppgifter kopieras hit, så filer, tunnlar och de andra verktygen fungerar också.",
+        "edit": "Redigera",
+        "editTitle": "Redigera plats",
+        "save": "Spara",
+        "saved": "Platsen har sparats",
+        "nameHint": "Även namnet på mappen som dess värdar finns i.",
+        "apiKeyKeep": "Lämna tomt för att behålla den sparade nyckeln.",
+        "shareWith": "Dela värdarna med",
+        "shareHint": "Roller som kan se och öppna dem. Endast du kan det som standard.",
+        "noRoles": "Det finns inga roller att välja.",
+        "remoteStatus": "Status på platsen: {{status}}"
+      },
+      "sync": {
+        "server": "Termix-server",
+        "account": "Konto",
+        "status": "Status",
+        "never": "aldrig",
+        "justNow": "just nu",
+        "actionFailed": "Det fungerade inte. Försök igen.",
+        "unlinkedTitle": "Endast den här enheten",
+        "unlinkedBody": "Termix fungerar självständigt på den här enheten. Länka den till din Termix-server för att hålla allt synkroniserat.",
+        "unlinkedPointHosts": "Dina värdar, inloggningsuppgifter, kommandon och inställningar följer med dig till alla enheter.",
+        "unlinkedPointOffline": "Allt fungerar fortfarande när servern inte kan nås och synkroniseras senare.",
+        "unlinkedPointAccount": "Du loggar in med ditt serverkonto, och värdar som andra delat med dig visas också här.",
+        "linkButton": "Länka till en server",
+        "state": {
+          "syncing": "Synkroniserar",
+          "offline": "Servern kan inte nås",
+          "error": "Synkronisering stoppad",
+          "signedOut": "Utloggad",
+          "synced": "Synkroniserad {{time}}"
+        },
+        "signInAgain": "Logga in igen",
+        "syncNow": "Synkronisera nu",
+        "unlink": "Koppla bort",
+        "unlinked": "Denna enhet är inte längre länkad",
+        "unlinkTitle": "Koppla bort denna enhet?",
+        "unlinkDescription": "Synkronisering stoppas och du loggas ut från servern. Värdar som andra delat med dig tas bort från denna enhet i alla fall.",
+        "unlinkKeepTitle": "Behåll mina data här",
+        "unlinkKeepBody": "Dina värdar, inloggningsuppgifter och inställningar stannar kvar på denna enhet och fortsätter att fungera lokalt.",
+        "unlinkRemoveTitle": "Ta bort synkroniserade data",
+        "unlinkRemoveBody": "Allt som kom från servern tas bort från denna enhet. Endast värdar som behållits lokalt på enheten stannar kvar.",
+        "conflictsTitle": "Konflikter",
+        "conflictsDescription": "Dessa ändrades både här och på servern samtidigt. Serverversionen används. Behåll din version för att skicka den till servern istället.",
+        "keepMine": "Behåll min version",
+        "keepServer": "Behåll serverversionen",
+        "keepAllMine": "Behåll alla mina",
+        "keepAllServer": "Behåll alla från servern",
+        "keepAllMineTitle": "Behåll alla dina versioner",
+        "keepAllMineBody": "Din version av alla {{count}} konflikter ersätter serverns version vid nästa synkronisering.",
+        "keepAllServerTitle": "Behåll alla serverversioner",
+        "keepAllServerBody": "Dina ändringar i alla {{count}} konflikter ignoreras och serverversionerna behålls.",
+        "errorsTitle": "Inte synkroniserade",
+        "errorsDescription": "Servern accepterade inte dessa ändringar. De stannar kvar på denna enhet.",
+        "errorPermission": "Ditt konto på servern har inte behörighet att göra denna ändring.",
+        "retry": "Försök igen",
+        "whatSyncs": "Vad som synkroniseras",
+        "whatSyncsDescription": "Stäng av allt du vill behålla endast på denna enhet.",
+        "coreGroup": "Termix",
+        "notOnServer": "Servern har inte detta",
+        "notOnDevice": "Inte på denna enhet ännu",
+        "localOnlyHint": "Du kan också behålla enskilda värdar eller mappar lokalt på denna enhet via deras inställningar.",
+        "originTitle": "Var anslutningar startar",
+        "originDescription": "Anslut till värdar från denna enhet, eller via servern. Du kan ändra detta per värd.",
+        "originLocal": "Denna enhet",
+        "originRemote": "Servern",
+        "proxy": {
+          "title": "Omvänd proxy",
+          "description": "Endast nödvändigt när något som Cloudflare Access eller en inloggningssida sitter framför din server.",
+          "saved": "Sparad",
+          "headersTitle": "Extra rubriker",
+          "headersHint": "Skickas med varje begäran till servern, till exempel en Cloudflare Access-service-token.",
+          "headerName": "Rubriknamn",
+          "headerValue": "Värde",
+          "savedValue": "Sparad, skriv för att ändra",
+          "addHeader": "Lägg till rubrik",
+          "removeHeader": "Ta bort rubrik",
+          "basicAuthTitle": "Användarnamn och lösenord",
+          "basicAuthHint": "För en proxy som frågar efter användarnamn och lösenord innan Termix.",
+          "username": "Användarnamn",
+          "password": "Lösenord",
+          "clientCertTitle": "Klientcertifikat",
+          "clientCertHint": "För en server eller proxy som begär ett certifikat (ömsesidig TLS). Använd en .pfx- eller .p12-fil. Ett certifikat i ditt systemcertifikatlager hämtas automatiskt.",
+          "chooseCert": "Välj fil",
+          "noCert": "Ingen fil vald",
+          "certPassphrase": "Lösenfras",
+          "allowInvalidCertificate": "Lita på ett självsignerat certifikat",
+          "allowInvalidCertificateHint": "Endast för din egen server, när dess certifikat inte kommer från en känd auktoritet.",
+          "signIn": "Logga in på inloggningsproxyn",
+          "signInHint": "För en inloggningsproxy som Authelia eller Authentik. Öppnar dess inloggnings sida och sparar dess cookie som en header.",
+          "signInTitle": "Logga in på din inloggningsproxy",
+          "signedIn": "Inloggad på inloggningsproxyn",
+          "signInNoCookie": "Servern svarade utan en proxy-inloggning, så det fanns inget att spara",
+          "signInFailed": "Kunde inte logga in på inloggningsproxyn"
+        },
+        "minutesAgo_one": "{{count}} minut sedan",
+        "minutesAgo_other": "{{count}} minuter sedan",
+        "hoursAgo_one": "{{count}} timme sedan",
+        "hoursAgo_other": "{{count}} timmar sedan",
+        "pending_one": "{{count}} ändring väntar på synkronisering",
+        "pending_other": "{{count}} ändringar väntar på synkronisering",
+        "problems": {
+          "invalidUrl": "Det ser inte ut som en webbadress.",
+          "unreachable": "Kunde inte nå servern. Kontrollera adressen och att servern är igång.",
+          "unreachableWithReason": "Kunde inte nå servern: {{reason}}",
+          "tlsUntrusted": "Serverns certifikat är inte betrodd. Om detta är din egen server med ett självsignerat certifikat, aktivera alternativet nedan.",
+          "basicAuthRequired": "Något framför servern ber om ett användarnamn och lösenord. Ange dem nedan.",
+          "clientCertInvalid": "Klientcertifikatet eller dess lösenfras är inte giltig, eller så accepterade inte servern det.",
+          "proxyLogin": "En inloggningssida eller proxy svarade istället för Termix. Logga in på den nedan eller lägg till de headers den behöver, eller kontrollera adressen.",
+          "notTermix": "Det finns ingen Termix-server på den adressen. Om den körs under en sökväg, inkludera den, som https://example.com/termix.",
+          "syncOff": "Den Termix-servern har Synkronisera-tillägget inaktiverat. En administratör kan aktivera det under Tillägg på servern och sedan försöka igen.",
+          "versionMismatch": "Den servern kör en äldre version av Termix. Uppdatera den till 2.9 eller nyare för att länka.",
+          "differentAccount": "Du har loggat in på ett annat konto. Logga in på det konto som denna enhet är länkad till, eller länka bort först."
+        },
+        "wizard": {
+          "title": "Länka till en Termix-server",
+          "reloginTitle": "Logga in igen",
+          "savedServers": "Senaste servrar",
+          "removeServer": "Ta bort från listan",
+          "serverDescription": "Ange adressen du använder för att öppna Termix i din webbläsare.",
+          "signinDescription": "Logga in på {{url}}",
+          "chooseDescription": "Denna enhet har redan data. Vad ska hända med den?",
+          "finishingDescription": "Länkar denna enhet.",
+          "serverUrl": "Serveradress",
+          "serverUrlHint": "Till exempel https://termix.example.com",
+          "showProxySettings": "Inställningar för omvänd proxy",
+          "hideProxySettings": "Dölj inställningar för omvänd proxy",
+          "continue": "Fortsätt",
+          "back": "Tillbaka",
+          "mergeTitle": "Lägg till i mitt konto",
+          "mergeBody_one": "Objektet på denna enhet läggs till i ditt konto. Objekt som ditt konto redan har förblir oförändrade på servern.",
+          "mergeBody_other": "De {{count}} objekten på denna enhet läggs till i ditt konto. Objekt som ditt konto redan har förblir oförändrade på servern.",
+          "replaceTitle": "Ersätt med mitt konto",
+          "replaceBody_one": "Objektet på denna enhet tas bort, och denna enhet tar allt från ditt konto. Värdar som endast finns på denna enhet behålls.",
+          "replaceBody_other": "De {{count}} objekten på denna enhet tas bort, och denna enhet tar allt från ditt konto. Värdar som endast finns på denna enhet behålls.",
+          "link": "Länka",
+          "linking": "Länkar och kör första synkroniseringen...",
+          "linked": "Länkad. Dina data synkroniseras nu.",
+          "signedInAgain": "Inloggad. Synkroniseringen körs igen."
+        },
+        "entities": {
+          "hosts": "Värdar",
+          "sshCredentials": "Inloggningsuppgifter",
+          "sshFolders": "Mappar",
+          "userPreferences": "Inställningar",
+          "pluginUserSettings": "Inställningar för tillägg",
+          "sharedHosts": "Värdar delade med dig",
+          "sharedCredentials": "Inloggningsuppgifter delade med dig",
+          "vaultProfiles": "Vault-profiler",
+          "snippetFolders": "Mappar för kodsnuttar",
+          "snippets": "Kodsnuttar",
+          "dashboardServiceLinks": "Länkar till tjänster",
+          "homepageItems": "Objekt på startsidan",
+          "networkTopology": "Nätverkskarta",
+          "workspaces": "Arbetsytor",
+          "hostDefaults": "Standardvärden för värdar",
+          "hostDefaultsAdmin": "Standardvärden för servervärdar",
+          "aiProviders": "AI-leverantörer",
+          "homepageLayouts": "Layouter för startsidan",
+          "accountProfile": "Kontoprofil"
+        },
+        "navTitle": "Synkronisering"
+      },
+      "onboarding": {
+        "desktopTitle": "Hur vill du använda Termix?",
+        "desktopBody": "Du kan ändra detta när som helst under Synkronisering i sidofältet.",
+        "desktopLocalTitle": "Endast på denna enhet",
+        "desktopLocalBody": "Allt lagras här. Inget att konfigurera.",
+        "desktopLinkTitle": "Med min Termix-server",
+        "desktopLinkBody": "Logga in på din server för att använda samma värdar och inställningar på alla enheter.",
+        "desktopLinked": "Länkad till {{server}}"
+      },
+      "common": {
+        "cancel": "Avbryt",
+        "save": "Spara",
+        "error": "Fel"
+      },
+      "errors": {
+        "authTokenMissing": "Servern returnerade inte en ny autentiseringskod. Logga in igen.",
+        "authTokenSaveFailed": "Kunde inte spara autentiseringskoden",
+        "failedExternalLogin": "Kunde inte starta extern inloggning",
+        "failedToLoadServer": "Kunde inte ladda servern"
+      },
+      "auth": {
+        "loadingServer": "Laddar server...",
+        "serverAuthentication": "Serverinloggning"
+      },
+      "settings": {
+        "host": {
+          "site": "Fjärrplats"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Varna när en webbplats inte kan nås",
+            "description": "Skicka en varning när en fjärrwebbplats slutar svara och när den blir tillgänglig igen."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Lista fjärrwebbplatser"
+        },
+        "refresh": {
+          "title": "Uppdatera fjärrwebbplats"
+        },
+        "site": "Webbplats",
+        "sites": {
+          "title": "Fjärrwebbplatser"
+        }
+      },
+      "card": {
+        "title": "Fjärrwebbplatser",
+        "loading": "Laddar",
+        "empty": "Inga fjärrwebbplatser ännu.",
+        "sites": "{{reachable}} av {{total}} webbplatser nåbara",
+        "hosts": "{{online}} värdar online, {{offline}} offline"
+      }
     }
   }
 }

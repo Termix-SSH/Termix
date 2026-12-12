@@ -6646,6 +6646,292 @@
         "name": "Statystyki użycia",
         "description": "Wysyła krótką, anonimową codzienną raport, abyśmy mogli zobaczyć, jak Termix jest używany."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Synchronizacja",
+        "description": "Synchronizuj aplikację desktopową z jednym lub więcej serwerami oraz zarządzaj innymi serwerami Termix jako zdalnymi lokalizacjami z poziomu serwera głównego."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Zarządzaj zdalnymi lokalizacjami",
+          "description": "Dodawaj, edytuj i usuwaj zdalne lokalizacje Termix oraz otwieraj sesje na ich hostach."
+        }
+      },
+      "accounts": {
+        "title": "Konta",
+        "switch": "Przełącz konto",
+        "thisDevice": "To urządzenie",
+        "addServer": "Dodaj serwer",
+        "addAccount": "Dodaj konto",
+        "removeTitle": "Usunąć to konto?",
+        "removeDescription": "Usunięto {{name}} oraz jego kopię danych na tym urządzeniu. Serwer zachowuje swoje dane.",
+        "notLinked": "Nie połączono jeszcze z serwerem",
+        "signedIn": "Zalogowano",
+        "signedInHere": "Zalogowano również w tej przeglądarce",
+        "removeLabel": "Usuń {{name}}"
+      },
+      "sites": {
+        "title": "Serwery",
+        "add": "Dodaj serwer",
+        "addTitle": "Dodaj zdalny serwer",
+        "addHelp": "Wygeneruj klucz API na innym serwerze Termix i wklej go tutaj. Ten serwer będzie mógł wyświetlać listę hostów i otwierać sesje na nich. Użytkownik klucza na tym serwerze decyduje, co możesz zobaczyć.",
+        "name": "Nazwa",
+        "address": "Adres",
+        "apiKey": "Klucz API",
+        "apiKeyHint": "Wygenerowany na zdalnym serwerze w ustawieniach klucza API.",
+        "added": "Strona dodana",
+        "failed": "Strona została dodana, ale nie można się do niej połączyć",
+        "refresh": "Odśwież",
+        "remove": "Usuń",
+        "removeTitle": "Usunąć tę stronę?",
+        "removeDescription": "{{name}} zostanie zapomniana tutaj. Klucz API pozostanie ważny na tym serwerze, dopóki nie usuniesz go tam.",
+        "emptyTitle": "Brak zdalnych stron",
+        "empty": "Dodaj kolejny serwer Termix, a jego hosty SSH pojawią się na liście hostów.",
+        "hostCount_one": "{{count}} host",
+        "hostCount_few": "{{count}} hosty",
+        "hostCount_many": "{{count}} hostów",
+        "hostCount_other": "{{count}} hostów",
+        "status": {
+          "pending": "Sprawdzanie",
+          "ok": "Połączono",
+          "error": "Niedostępny"
+        },
+        "stats": {
+          "sites": "Serwery",
+          "reachable": "Połączone",
+          "unreachable": "Niedostępne",
+          "hosts": "Hosty",
+          "online": "Online",
+          "offline": "Offline"
+        },
+        "intro": "Serwery SSH każdej witryny pojawiają się na liście hostów w folderze o nazwie tej witryny. Są one tylko do odczytu — edytuj je bezpośrednio w witrynie. Dane logowania są kopiowane tutaj, dzięki czemu pliki, tunele i inne narzędzia również działają.",
+        "edit": "Edytuj",
+        "editTitle": "Edytuj witrynę",
+        "save": "Zapisz",
+        "saved": "Witryna zapisana",
+        "nameHint": "Jest to również nazwa folderu, w którym znajdują się jej hosty.",
+        "apiKeyKeep": "Pozostaw puste, aby zachować zapisany klucz.",
+        "shareWith": "Udostępnij hosty z",
+        "shareHint": "Role, które mogą je widzieć i otwierać. Domyślnie tylko Ty.",
+        "noRoles": "Brak ról do wyboru.",
+        "remoteStatus": "Status na stronie: {{status}}"
+      },
+      "sync": {
+        "server": "Serwer Termix",
+        "account": "Konto",
+        "status": "Status",
+        "never": "nigdy",
+        "justNow": "właśnie teraz",
+        "actionFailed": "To nie zadziałało. Spróbuj ponownie.",
+        "unlinkedTitle": "Tylko to urządzenie",
+        "unlinkedBody": "Termix działa samodzielnie na tym urządzeniu. Połącz go z serwerem Termix, aby utrzymać wszystko w synchronizacji.",
+        "unlinkedPointHosts": "Twoje hosty, poświadczenia, fragmenty kodu i ustawienia są dostępne na każdym urządzeniu.",
+        "unlinkedPointOffline": "Wszystko działa, nawet gdy serwer jest niedostępny, a zmiany są synchronizowane później.",
+        "unlinkedPointAccount": "Logujesz się za pomocą konta serwera, a hosty udostępnione przez innych użytkowników również pojawiają się tutaj.",
+        "linkButton": "Połącz z serwerem",
+        "state": {
+          "syncing": "Synchronizowanie",
+          "offline": "Serwer niedostępny",
+          "error": "Synchronizacja zatrzymana",
+          "signedOut": "Wylogowano",
+          "synced": "Zsynchronizowano {{time}}"
+        },
+        "signInAgain": "Zaloguj się ponownie",
+        "syncNow": "Synchronizuj teraz",
+        "unlink": "Odłącz",
+        "unlinked": "To urządzenie nie jest już połączone",
+        "unlinkTitle": "Odłączyć to urządzenie?",
+        "unlinkDescription": "Zatrzymuje synchronizację i wylogowuje z serwera. Hosty udostępnione przez innych użytkowników są usuwane z tego urządzenia w każdym przypadku.",
+        "unlinkKeepTitle": "Zachowaj moje dane tutaj",
+        "unlinkKeepBody": "Twoje hosty, dane logowania i ustawienia pozostaną na tym urządzeniu i będą działać samodzielnie.",
+        "unlinkRemoveTitle": "Usuń zsynchronizowane dane",
+        "unlinkRemoveBody": "Wszystko, co pochodziło z serwera, zostanie usunięte z tego urządzenia. Pozostaną tylko hosty przechowywane wyłącznie na tym urządzeniu.",
+        "conflictsTitle": "Konflikty",
+        "conflictsDescription": "Te elementy zostały zmienione zarówno lokalnie, jak i na serwerze w tym samym czasie. W użyciu jest wersja z serwera. Wybierz opcję \"Zachowaj moją\", aby wysłać lokalną wersję do serwera.",
+        "keepMine": "Zachowaj moją",
+        "keepServer": "Zachowaj z serwera",
+        "keepAllMine": "Zachowaj wszystkie moje",
+        "keepAllServer": "Zachowaj wszystkie z serwera",
+        "keepAllMineTitle": "Zachowaj wszystkie moje wersje",
+        "keepAllMineBody": "Twoja wersja wszystkich {{count}} konfliktów zastąpi wersję z serwera przy następnej synchronizacji.",
+        "keepAllServerTitle": "Zachowaj wszystkie wersje z serwera",
+        "keepAllServerBody": "Twoje zmiany we wszystkich {{count}} konfliktach zostaną odrzucone, a wersje z serwera zostaną zachowane.",
+        "errorsTitle": "Nie zsynchronizowano",
+        "errorsDescription": "Serwer nie zaakceptował tych zmian. Pozostaną one na tym urządzeniu.",
+        "errorPermission": "Twoje konto na serwerze nie ma uprawnień do wprowadzenia tej zmiany.",
+        "retry": "Spróbuj ponownie",
+        "whatSyncs": "Co jest synchronizowane",
+        "whatSyncsDescription": "Wyłącz synchronizację dla elementów, które chcesz zachować wyłącznie na tym urządzeniu.",
+        "coreGroup": "Termix",
+        "notOnServer": "Serwer nie ma tego",
+        "notOnDevice": "Jeszcze nie na tym urządzeniu",
+        "localOnlyHint": "Możesz również przechowywać pojedyncze hosty lub foldery tylko na tym urządzeniu, korzystając z ich ustawień.",
+        "originTitle": "Początek połączeń",
+        "originDescription": "Łącz się z hostami z tego urządzenia lub przez serwer. Możesz to zmienić dla każdego hosta.",
+        "originLocal": "To urządzenie",
+        "originRemote": "Serwer",
+        "proxy": {
+          "title": "Proxy odwrotne",
+          "description": "Wymagane tylko wtedy, gdy przed serwerem znajduje się coś takiego jak Cloudflare Access lub strona logowania.",
+          "saved": "Zapisano",
+          "headersTitle": "Dodatkowe nagłówki",
+          "headersHint": "Wysyłane z każdym żądaniem do serwera, na przykład token usługi Cloudflare Access.",
+          "headerName": "Nazwa nagłówka",
+          "headerValue": "Wartość",
+          "savedValue": "Zapisano, wpisz, aby zmienić",
+          "addHeader": "Dodaj nagłówek",
+          "removeHeader": "Usuń nagłówek",
+          "basicAuthTitle": "Nazwa użytkownika i hasło",
+          "basicAuthHint": "Dla proxy, które wymaga podania nazwy użytkownika i hasła przed połączeniem z Termix.",
+          "username": "Nazwa użytkownika",
+          "password": "Hasło",
+          "clientCertTitle": "Certyfikat klienta",
+          "clientCertHint": "Dla serwera lub proxy wymagającego certyfikatu (wzajemne TLS). Użyj pliku .pfx lub .p12. Certyfikat z magazynu systemowego jest pobierany automatycznie.",
+          "chooseCert": "Wybierz plik",
+          "noCert": "Nie wybrano pliku",
+          "certPassphrase": "Hasło",
+          "allowInvalidCertificate": "Ufaj certyfikatowi samopodpisanemu",
+          "allowInvalidCertificateHint": "Tylko dla własnego serwera, gdy jego certyfikat nie pochodzi od zaufanej instytucji.",
+          "signIn": "Zaloguj się do proxy logowania",
+          "signInHint": "Dla proxy logowania, takiego jak Authelia czy Authentik. Otwiera stronę logowania i zachowuje jego ciasteczko jako nagłówek.",
+          "signInTitle": "Zaloguj się do swojego proxy logowania",
+          "signedIn": "Zalogowano do proxy logowania",
+          "signInNoCookie": "Serwer odpowiedział bez zalogowania do proxy, więc nie było nic do zachowania",
+          "signInFailed": "Nie udało się zalogować do proxy logowania"
+        },
+        "minutesAgo_one": "{{count}} minutę temu",
+        "minutesAgo_few": "{{count}} minuty temu",
+        "minutesAgo_many": "{{count}} minut temu",
+        "minutesAgo_other": "{{count}} minut temu",
+        "hoursAgo_one": "{{count}} godzinę temu",
+        "hoursAgo_few": "{{count}} godziny temu",
+        "hoursAgo_many": "{{count}} godzin temu",
+        "hoursAgo_other": "{{count}} godzin temu",
+        "pending_one": "{{count}} zmiana oczekuje na synchronizację",
+        "pending_few": "{{count}} zmiany oczekują na synchronizację",
+        "pending_many": "{{count}} zmian oczekuje na synchronizację",
+        "pending_other": "{{count}} zmiany oczekują na synchronizację",
+        "problems": {
+          "invalidUrl": "To nie wygląda na adres internetowy.",
+          "unreachable": "Nie udało się połączyć z serwerem. Sprawdź adres i czy serwer jest uruchomiony.",
+          "unreachableWithReason": "Nie udało się połączyć z serwerem: {{reason}}",
+          "tlsUntrusted": "Certyfikat serwera nie jest zaufany. Jeśli jest to Twój własny serwer z certyfikatem samopodpisany, włącz opcję poniżej.",
+          "basicAuthRequired": "Coś przed serwerem wymaga podania nazwy użytkownika i hasła. Wpisz je poniżej.",
+          "clientCertInvalid": "Certyfikat klienta lub jego fraza hasłowa są nieprawidłowe, lub serwer ich nie zaakceptował.",
+          "proxyLogin": "Strona logowania lub proxy odpowiedziało zamiast Termix. Zaloguj się do niego poniżej lub dodaj wymagane nagłówki, albo sprawdź adres.",
+          "notTermix": "Pod tym adresem nie ma serwera Termix. Jeśli działa pod ścieżką, podaj ją, np. https://example.com/termix.",
+          "syncOff": "Serwer Termix ma włączone wtyczki synchronizacji. Administrator może je włączyć w ustawieniach wtyczek na serwerze, a następnie spróbować ponownie.",
+          "versionMismatch": "Ten serwer uruchamia starszą wersję Termix. Zaktualizuj go do wersji 2.9 lub nowszej, aby połączyć.",
+          "differentAccount": "Zalogowano się na inne konto. Zaloguj się na konto powiązane z tym urządzeniem lub najpierw je odłącz."
+        },
+        "wizard": {
+          "title": "Powiąż z serwerem Termix",
+          "reloginTitle": "Zaloguj się ponownie",
+          "savedServers": "Ostatnie serwery",
+          "removeServer": "Usuń z listy",
+          "serverDescription": "Wpisz adres, którego używasz do otwierania Termix w przeglądarce.",
+          "signinDescription": "Zaloguj się na {{url}}",
+          "chooseDescription": "To urządzenie zawiera już dane. Co należy z nimi zrobić?",
+          "finishingDescription": "Powiązywanie tego urządzenia.",
+          "serverUrl": "Adres serwera",
+          "serverUrlHint": "Na przykład https://termix.example.com",
+          "showProxySettings": "Ustawienia serwera odwrotnego (reverse proxy)",
+          "hideProxySettings": "Ukryj ustawienia serwera odwrotnego (reverse proxy)",
+          "continue": "Dalej",
+          "back": "Wstecz",
+          "mergeTitle": "Dodaj do mojego konta",
+          "mergeBody_one": "Element z tego urządzenia zostanie dodany do Twojego konta. Elementy, które już są na koncie, pozostaną bez zmian na serwerze.",
+          "mergeBody_few": "Te {{count}} elementy z tego urządzenia zostaną dodane do Twojego konta. Elementy, które już są na koncie, pozostaną bez zmian na serwerze.",
+          "mergeBody_many": "Te {{count}} elementów z tego urządzenia zostanie dodanych do Twojego konta. Elementy, które już są na koncie, pozostaną bez zmian na serwerze.",
+          "mergeBody_other": "Te {{count}} elementów z tego urządzenia zostanie dodanych do Twojego konta. Elementy, które już są na koncie, pozostaną bez zmian na serwerze.",
+          "replaceTitle": "Zastąp danymi z mojego konta",
+          "replaceBody_one": "Element z tego urządzenia zostanie usunięty, a urządzenie przejmie wszystko z Twojego konta. Hosty przechowywane wyłącznie na tym urządzeniu pozostaną.",
+          "replaceBody_few": "Te {{count}} elementy z tego urządzenia zostaną usunięte, a urządzenie przejmie wszystko z Twojego konta. Hosty przechowywane wyłącznie na tym urządzeniu pozostaną.",
+          "replaceBody_many": "Te {{count}} elementów z tego urządzenia zostanie usuniętych, a urządzenie przejmie wszystko z Twojego konta. Hosty przechowywane wyłącznie na tym urządzeniu pozostaną.",
+          "replaceBody_other": "Te {{count}} elementów z tego urządzenia zostanie usuniętych, a urządzenie przejmie wszystko z Twojego konta. Hosty przechowywane wyłącznie na tym urządzeniu pozostaną.",
+          "link": "Połącz",
+          "linking": "Łączenie i uruchamianie pierwszej synchronizacji...",
+          "linked": "Połączono. Twoje dane są teraz synchronizowane.",
+          "signedInAgain": "Zalogowano. Synchronizacja została wznowiona."
+        },
+        "entities": {
+          "hosts": "Hosty",
+          "sshCredentials": "Dane logowania",
+          "sshFolders": "Foldery",
+          "userPreferences": "Preferencje",
+          "pluginUserSettings": "Ustawienia wtyczek",
+          "sharedHosts": "Hosty udostępnione Tobie",
+          "sharedCredentials": "Dane logowania udostępnione Tobie",
+          "vaultProfiles": "Profile Vault",
+          "snippetFolders": "Foldery fragmentów kodu",
+          "snippets": "Fragmenty kodu",
+          "dashboardServiceLinks": "Linki do usług",
+          "homepageItems": "Elementy strony głównej",
+          "networkTopology": "Mapa sieci",
+          "workspaces": "Przestrzeze robocze",
+          "hostDefaults": "Domyślne ustawienia hosta",
+          "hostDefaultsAdmin": "Domyślne ustawienia hosta serwera",
+          "aiProviders": "Dostawcy AI",
+          "homepageLayouts": "Układy strony głównej",
+          "accountProfile": "Profil konta"
+        },
+        "navTitle": "Synchronizacja"
+      },
+      "onboarding": {
+        "desktopTitle": "Jak chcesz korzystać z Termix?",
+        "desktopBody": "Zawsze możesz to zmienić później w sekcji Synchronizacja na pasku bocznym.",
+        "desktopLocalTitle": "Tylko na tym urządzeniu",
+        "desktopLocalBody": "Wszystko jest przechowywane lokalnie. Nie wymaga konfiguracji.",
+        "desktopLinkTitle": "Z moim serwerem Termix",
+        "desktopLinkBody": "Zaloguj się do serwera, aby korzystać z tych samych hostów i ustawień na każdym urządzeniu.",
+        "desktopLinked": "Połączono z {{server}}"
+      },
+      "common": {
+        "cancel": "Anuluj",
+        "save": "Zapisz",
+        "error": "Błąd"
+      },
+      "errors": {
+        "authTokenMissing": "Serwer nie zwrócił nowego tokena uwierzytelniającego. Zaloguj się ponownie.",
+        "authTokenSaveFailed": "Nie udało się zapisać tokena uwierzytelniającego",
+        "failedExternalLogin": "Nie udało się uruchomić zewnętrznego logowania",
+        "failedToLoadServer": "Nie udało się załadować serwera"
+      },
+      "auth": {
+        "loadingServer": "Ładowanie serwera...",
+        "serverAuthentication": "Logowanie do serwera"
+      },
+      "settings": {
+        "host": {
+          "site": "Zdalna witryna"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Powiadom, gdy strona jest nieosiągalna",
+            "description": "Wyślij powiadomienie, gdy zdalna strona przestanie odpowiadać oraz gdy wróci do działania."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Lista zdalnych stron"
+        },
+        "refresh": {
+          "title": "Odśwież zdalną stronę"
+        },
+        "site": "Strona",
+        "sites": {
+          "title": "Zdalne strony"
+        }
+      },
+      "card": {
+        "title": "Zdalne strony",
+        "loading": "Ładowanie",
+        "empty": "Brak jeszcze żadnych zdalnych stron.",
+        "sites": "{{reachable}} z {{total}} stron osiągalnych",
+        "hosts": "{{online}} hostów online, {{offline}} offline"
+      }
     }
   }
 }

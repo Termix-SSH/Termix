@@ -6396,6 +6396,280 @@
         "name": "Kullanım İstatistikleri",
         "description": "Termix'in nasıl kullanıldığını görebilmemiz için küçük, anonim bir günlük rapor gönderir."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Senkronizasyon",
+        "description": "Masaüstü uygulamasını bir veya daha fazla sunucuyla senkronize edin ve diğer Termix sunucularını bir ana sunucudan uzak siteler olarak yönetin."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Uzak siteleri yönet",
+          "description": "Uzak Termix sitelerini ekleyin, düzenleyin ve kaldırın; sunucularındaki oturumları açın."
+        }
+      },
+      "accounts": {
+        "title": "Hesaplar",
+        "switch": "Hesap değiştir",
+        "thisDevice": "Bu cihaz",
+        "addServer": "Sunucu ekle",
+        "addAccount": "Hesap ekle",
+        "removeTitle": "Bu hesap kaldırılsın mı?",
+        "removeDescription": "{{name}} ve bu cihazdaki veri kopyası silinecektir. Sunucu verilerini korur.",
+        "notLinked": "Henüz bir sunucuya bağlanmadı",
+        "signedIn": "Oturum açıldı",
+        "signedInHere": "Bu tarayıcıda da oturum açıldı",
+        "removeLabel": "{{name}} kaldır"
+      },
+      "sites": {
+        "title": "Siteler",
+        "add": "Site ekle",
+        "addTitle": "Uzak site ekle",
+        "addHelp": "Diğer Termix sunucusunda bir API anahtarı oluşturun ve buraya yapıştırın. Bu sunucu artık onun sunucularını listeleyebilir ve üzerinde oturum açabilir. Anahtarın oradaki kullanıcısı ne görebileceğinizi belirler.",
+        "name": "Ad",
+        "address": "Adres",
+        "apiKey": "API anahtarı",
+        "apiKeyHint": "Diğer sunucunun API anahtarı ayarlarında oluşturuldu.",
+        "added": "Site eklendi",
+        "failed": "Site eklendi ancak ulaşılamıyor",
+        "refresh": "Yenile",
+        "remove": "Kaldır",
+        "removeTitle": "Bu site kaldırılsın mı?",
+        "removeDescription": "{{name}} burada unutulur. API anahtarı, orada silene kadar geçerliliğini korur.",
+        "emptyTitle": "Uzak site yok",
+        "empty": "Başka bir Termix sunucusu ekleyin; SSH sunucuları sunucu listenizde görünecektir.",
+        "hostCount_one": "{{count}} sunucu",
+        "hostCount_other": "{{count}} sunucu",
+        "status": {
+          "pending": "Kontrol ediliyor",
+          "ok": "Bağlı",
+          "error": "Ulaşılamıyor"
+        },
+        "stats": {
+          "sites": "Siteler",
+          "reachable": "Bağlı",
+          "unreachable": "Ulaşılamıyor",
+          "hosts": "Sunucular",
+          "online": "Çevrimiçi",
+          "offline": "Çevrimdışı"
+        },
+        "intro": "Her sitenin SSH sunucuları, site adıyla adlandırılmış bir klasörde sunucu listenizde görünür. Burada salt okunur durumdadırlar; değişiklikleri sitede yapın. Oturum bilgileri buraya kopyalanır, böylece dosyalar, tüneller ve diğer araçlar da çalışır.",
+        "edit": "Düzenle",
+        "editTitle": "Site düzenle",
+        "save": "Kaydet",
+        "saved": "Site kaydedildi",
+        "nameHint": "Ayrıca sunucularının bulunduğu klasörün adıdır.",
+        "apiKeyKeep": "Kaydedilen anahtarı korumak için boş bırakın.",
+        "shareWith": "Sunucuları şununla paylaş",
+        "shareHint": "Görebilen ve açabilen roller. Varsayılan olarak yalnızca siz.",
+        "noRoles": "Seçilecek rol yok.",
+        "remoteStatus": "Sitedeki durum: {{status}}"
+      },
+      "sync": {
+        "server": "Termix sunucusu",
+        "account": "Hesap",
+        "status": "Durum",
+        "never": "hiçbir zaman",
+        "justNow": "az önce",
+        "actionFailed": "Bu işlem başarısız oldu. Tekrar deneyin.",
+        "unlinkedTitle": "Yalnızca bu cihaz",
+        "unlinkedBody": "Termix bu cihazda kendi başına çalışır. Her şeyi senkronize tutmak için Termix sunucunuza bağlayın.",
+        "unlinkedPointHosts": "Ana bilgisayarlarınız, kimlik bilgileriniz, kod parçacıklarınız ve ayarlarınız her cihazda sizinle birlikte hareket eder.",
+        "unlinkedPointOffline": "Sunucuya ulaşılamadığında her şey yine de çalışır ve daha sonra senkronize olur.",
+        "unlinkedPointAccount": "Sunucu hesabınızla giriş yaparsınız ve başkalarının sizinle paylaştığı ana bilgisayarlar da burada görünür.",
+        "linkButton": "Bir sunucuya bağla",
+        "state": {
+          "syncing": "Senkronize ediliyor",
+          "offline": "Sunucuya ulaşılamıyor",
+          "error": "Senkronizasyon durdu",
+          "signedOut": "Çıkış yapıldı",
+          "synced": "{{time}} senkronize edildi"
+        },
+        "signInAgain": "Tekrar giriş yap",
+        "syncNow": "Şimdi senkronize et",
+        "unlink": "Bağlantıyı kaldır",
+        "unlinked": "Bu cihaz artık bağlı değil",
+        "unlinkTitle": "Bu cihazın bağlantısı kesilsin mi?",
+        "unlinkDescription": "Senkronizasyonu durdurur ve sunucudan çıkış yapar. Başkalarının sizinle paylaştığı ana bilgisayarlar her durumda bu cihazdan kaldırılır.",
+        "unlinkKeepTitle": "Verilerimi burada tut",
+        "unlinkKeepBody": "Ana bilgisayarlarınız, kimlik bilgileriniz ve ayarlarınız bu cihazda kalır ve kendi başlarına çalışmaya devam eder.",
+        "unlinkRemoveTitle": "Senkronize edilmiş verileri kaldır",
+        "unlinkRemoveBody": "Sunucudan gelen her şey bu cihazdan kaldırılır. Sadece bu cihazda tutulan ana bilgisayarlar kalır.",
+        "conflictsTitle": "Çakışmalar",
+        "conflictsDescription": "Bu öğeler aynı anda burada ve sunucuda değiştirildi. Sunucu sürümü kullanımda. Bunun yerine sunucuya göndermek için kendi sürümünüzü tutun.",
+        "keepMine": "Kendi sürümümü tut",
+        "keepServer": "Sunucu sürümünü tut",
+        "keepAllMine": "Hepsini benimkiler olarak tut",
+        "keepAllServer": "Hepsini sunucu olarak tut",
+        "keepAllMineTitle": "Tüm sürümlerini koru",
+        "keepAllMineBody": "Tüm {{count}} çakışmadaki sürümün, bir sonraki senkronizasyonda sunucu sürümünün yerini alır.",
+        "keepAllServerTitle": "Tüm sunucu sürümlerini koru",
+        "keepAllServerBody": "Tüm {{count}} çakışmadaki değişikliklerin silinir ve sunucu sürümleri korunur.",
+        "errorsTitle": "Senkronize edilemedi",
+        "errorsDescription": "Sunucu bu değişiklikleri kabul etmedi. Bu değişiklikler bu cihazda kalır.",
+        "errorPermission": "Sunucudaki hesabınız bu değişikliği yapmaya yetkili değil.",
+        "retry": "Tekrar dene",
+        "whatSyncs": "Ne senkronize edilir",
+        "whatSyncsDescription": "Sadece bu cihazda tutmak istediğiniz her şeyi kapatın.",
+        "coreGroup": "Termix",
+        "notOnServer": "Sunucuda bu yok",
+        "notOnDevice": "Henüz bu cihazda yok",
+        "localOnlyHint": "Ayrıca tekil ana bilgisayarları veya klasörleri ayarlarından bu cihazda tutabilirsiniz.",
+        "originTitle": "Bağlantıların başladığı yer",
+        "originDescription": "Bu cihazdan veya sunucu üzerinden ana bilgisayarlara bağlanın. Bunu her ana bilgisayar için değiştirebilirsiniz.",
+        "originLocal": "Bu cihaz",
+        "originRemote": "Sunucu",
+        "proxy": {
+          "title": "Ters proxy",
+          "description": "Sadece sunucunuzun önünde Cloudflare Access veya bir giriş sayfası gibi bir şey olduğunda gereklidir.",
+          "saved": "Kaydedildi",
+          "headersTitle": "Ek başlıklar",
+          "headersHint": "Sunucuya yapılan her istekle birlikte gönderilir, örneğin bir Cloudflare Access hizmet belirteci.",
+          "headerName": "Başlık adı",
+          "headerValue": "Değer",
+          "savedValue": "Kaydedildi, değiştirmek için yazın",
+          "addHeader": "Başlık ekle",
+          "removeHeader": "Başlığı kaldır",
+          "basicAuthTitle": "Kullanıcı adı ve şifre",
+          "basicAuthHint": "Termix'ten önce kullanıcı adı ve şifre isteyen bir proxy için.",
+          "username": "Kullanıcı adı",
+          "password": "Şifre",
+          "clientCertTitle": "İstemci sertifikası",
+          "clientCertHint": "Sertifika isteyen bir sunucu veya proxy için (karşılıklı TLS). .pfx veya .p12 dosyası kullanın. Sistem mağazanızdaki bir sertifika kendi kendine alınır.",
+          "chooseCert": "Dosya seç",
+          "noCert": "Dosya seçilmedi",
+          "certPassphrase": "Parola",
+          "allowInvalidCertificate": "Kendi kendine imzalı bir sertifikaya güven",
+          "allowInvalidCertificateHint": "Sadece kendi sunucunuz için, sertifikası bilinen bir otoriteden değilse.",
+          "signIn": "Giriş vekiline giriş yap",
+          "signInHint": "Authelia veya Authentik gibi bir giriş vekili için. Giriş sayfasını açar ve çerezini bir başlık olarak saklar.",
+          "signInTitle": "Giriş vekiline giriş yap",
+          "signedIn": "Giriş vekiline giriş yapıldı",
+          "signInNoCookie": "Sunucu, vekil girişi olmadan yanıt verdiği için saklanacak bir şey yoktu",
+          "signInFailed": "Giriş vekiline giriş yapılamadı"
+        },
+        "minutesAgo_one": "{{count}} dakika önce",
+        "minutesAgo_other": "{{count}} dakika önce",
+        "hoursAgo_one": "{{count}} saat önce",
+        "hoursAgo_other": "{{count}} saat önce",
+        "pending_one": "{{count}} değişiklik senkronize edilmeyi bekliyor",
+        "pending_other": "{{count}} değişiklik senkronize edilmeyi bekliyor",
+        "problems": {
+          "invalidUrl": "Bu bir web adresi gibi görünmüyor.",
+          "unreachable": "Sunucuya ulaşılamadı. Adresi ve sunucunun çalıştığından emin olun.",
+          "unreachableWithReason": "Sunucuya ulaşılamadı: {{reason}}",
+          "tlsUntrusted": "Sunucu sertifikası güvenilir değil. Bu kendi kendine imzalı bir sertifikaya sahip kendi sunucunuzsa, aşağıdaki seçeneği açın.",
+          "basicAuthRequired": "Sunucunun önünde bir şey kullanıcı adı ve şifre istiyor. Bunları aşağıya girin.",
+          "clientCertInvalid": "İstemci sertifikası veya parola geçersiz, ya da sunucu bunu kabul etmedi.",
+          "proxyLogin": "Termix yerine bir giriş sayfası veya vekil yanıt verdi. Aşağıdan giriş yapın veya gerekli başlıkları ekleyin, ya da adresi kontrol edin.",
+          "notTermix": "Bu adreste bir Termix sunucusu yok. Bir yol altında çalışıyorsa, https://example.com/termix gibi yolunu da ekleyin.",
+          "syncOff": "Bu Termix sunucusunda Eşitleme eklentisi devre dışı bırakılmış. Bir yönetici, sunucudaki Eklentiler bölümünden bunu etkinleştirebilir, ardından tekrar deneyebilirsiniz.",
+          "versionMismatch": "Bu sunucu daha eski bir Termix sürümü çalıştırıyor. Bağlamak için 2.9 veya daha yeni bir sürüme güncelleyin.",
+          "differentAccount": "Farklı bir hesaba giriş yaptınız. Bu cihazın bağlandığı hesaba giriş yapın veya önce bağlantıyı kaldırın."
+        },
+        "wizard": {
+          "title": "Bir Termix sunucusuna bağlan",
+          "reloginTitle": "Tekrar giriş yap",
+          "savedServers": "Son sunucular",
+          "removeServer": "Listeden kaldır",
+          "serverDescription": "Tarayıcınızda Termix'i açmak için kullandığınız adresi girin.",
+          "signinDescription": "{{url}} adresine giriş yap",
+          "chooseDescription": "Bu cihazda zaten veri var. Ne yapılmalı?",
+          "finishingDescription": "Bu cihaz bağlanıyor.",
+          "serverUrl": "Sunucu adresi",
+          "serverUrlHint": "Örneğin https://termix.example.com",
+          "showProxySettings": "Ters proxy ayarları",
+          "hideProxySettings": "Ters proxy ayarlarını gizle",
+          "continue": "Devam et",
+          "back": "Geri",
+          "mergeTitle": "Hesabıma ekle",
+          "mergeBody_one": "Bu cihazdaki öğe hesabınıza eklenir. Hesabınızda zaten olan öğeler sunucuda olduğu gibi kalır.",
+          "mergeBody_other": "Bu cihazdaki {{count}} öğe hesabınıza eklenir. Hesabınızda zaten olan öğeler sunucuda olduğu gibi kalır.",
+          "replaceTitle": "Hesabımla değiştir",
+          "replaceBody_one": "Bu cihazdaki öğe kaldırılır ve bu cihaz hesabınızdan her şeyi alır. Sadece bu cihazda tutulan ana bilgisayarlar kalır.",
+          "replaceBody_other": "Bu cihazdaki {{count}} öğe kaldırılır ve bu cihaz hesabınızdan her şeyi alır. Sadece bu cihazda tutulan ana bilgisayarlar kalır.",
+          "link": "Bağla",
+          "linking": "Bağlanıyor ve ilk senkronizasyon çalıştırılıyor...",
+          "linked": "Bağlandı. Verileriniz şimdi senkronize ediliyor.",
+          "signedInAgain": "Giriş yapıldı. Senkronizasyon tekrar çalışıyor."
+        },
+        "entities": {
+          "hosts": "Ana bilgisayarlar",
+          "sshCredentials": "Kimlik bilgileri",
+          "sshFolders": "Klasörler",
+          "userPreferences": "Tercihler",
+          "pluginUserSettings": "Eklenti ayarları",
+          "sharedHosts": "Sizinle paylaşılan ana bilgisayarlar",
+          "sharedCredentials": "Sizinle paylaşılan kimlik bilgileri",
+          "vaultProfiles": "Vault profilleri",
+          "snippetFolders": "Kod parçası klasörleri",
+          "snippets": "Kod parçaları",
+          "dashboardServiceLinks": "Hizmet bağlantıları",
+          "homepageItems": "Ana sayfa öğeleri",
+          "networkTopology": "Ağ haritası",
+          "workspaces": "Çalışma alanları",
+          "hostDefaults": "Ana bilgisayar varsayılanları",
+          "hostDefaultsAdmin": "Sunucu ana bilgisayar varsayılanları",
+          "aiProviders": "AI sağlayıcıları",
+          "homepageLayouts": "Ana sayfa düzenleri",
+          "accountProfile": "Hesap profili"
+        },
+        "navTitle": "Senkronizasyon"
+      },
+      "onboarding": {
+        "desktopTitle": "Termix'i nasıl kullanmak istiyorsunuz?",
+        "desktopBody": "Bunu kenar çubuğundaki Senkronizasyon'dan istediğiniz zaman değiştirebilirsiniz.",
+        "desktopLocalTitle": "Sadece bu cihazda",
+        "desktopLocalBody": "Her şey burada saklanır. Kurulum gerekmez.",
+        "desktopLinkTitle": "Termix sunucumla",
+        "desktopLinkBody": "Her cihazda aynı ana bilgisayarları ve ayarları kullanmak için sunucunuza giriş yapın.",
+        "desktopLinked": "{{server}} adresine bağlandı"
+      },
+      "common": {
+        "cancel": "İptal",
+        "save": "Kaydet",
+        "error": "Hata"
+      },
+      "errors": {
+        "authTokenMissing": "Sunucu yeni bir kimlik doğrulama belirteci döndürmedi. Lütfen tekrar giriş yapın.",
+        "authTokenSaveFailed": "Kimlik doğrulama belirteci kaydedilemedi",
+        "failedExternalLogin": "Harici giriş başlatılamadı",
+        "failedToLoadServer": "Sunucu yüklenemedi"
+      },
+      "auth": {
+        "loadingServer": "Sunucu yükleniyor...",
+        "serverAuthentication": "Sunucu girişi"
+      },
+      "settings": {
+        "host": {
+          "site": "Uzak site"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Bir siteye ulaşılamadığında uyarı ver",
+            "description": "Uzak bir site yanıt vermeyi bıraktığında ve tekrar bağlandığında uyarı gönder."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Uzak siteleri listele"
+        },
+        "refresh": {
+          "title": "Uzak siteyi yenile"
+        },
+        "site": "Site",
+        "sites": {
+          "title": "Uzak siteler"
+        }
+      },
+      "card": {
+        "title": "Uzak siteler",
+        "loading": "Yükleniyor",
+        "empty": "Henüz uzak site yok.",
+        "sites": "{{total}} sitenin {{reachable}}'üne ulaşılabiliyor",
+        "hosts": "{{online}} sunucu çevrimiçi, {{offline}} çevrimdışı"
+      }
     }
   }
 }

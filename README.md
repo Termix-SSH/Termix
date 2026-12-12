@@ -53,7 +53,7 @@ What every install has, with or without plugins:
 - See which hosts are online in the host list. Termix checks each host by connecting to its port
 - Security: Passwords, keys and other secrets are encrypted per user, and the database can be encrypted on disk
 - Import and export: Import hosts from SSH config, Termius, MobaXterm, PuTTY, SecureCRT or mRemoteNG, export them to share, and back them up to an S3 bucket on a schedule
-- Desktop Sync: The desktop app runs on its own and can link to a Termix server to keep an offline copy of your account
+- Sync: The desktop app runs on its own and can link to one or more Termix servers to keep an offline copy of each account, and a server can manage other Termix servers as remote sites
 - Usage statistics: A small anonymous daily report of which features are used, never with host names, user names, commands or addresses. One switch in Settings turns it off
 - Interface: Tabs and split screen, a command palette (double tap left shift), rebindable shortcuts, themes, branding and around 30 languages
 - Databases: SQLite by default, with PostgreSQL and MySQL supported too
@@ -74,7 +74,6 @@ Plugins add everything else. Admins can install, update or remove plugins from t
 | [Original Layout](https://github.com/Termix-SSH/Plugin-Original-Layout)     | The Termix layout from before 2.3.0, with a floating sidebar of host folders and a floating tab bar.                        |
 | [Serial](https://github.com/Termix-SSH/Plugin-Serial)                       | Open a serial console to a router, switch or other device plugged into your computer.                                       |
 | [Simple Layout](https://github.com/Termix-SSH/Plugin-Simple-Layout)         | A simple Termix layout for small setups with a top bar, a Home screen and only the basics.                                  |
-| [Sync](https://github.com/Termix-SSH/Plugin-Sync)                           | Sync the desktop app with one or more servers, and manage other Termix servers as remote sites from a master.               |
 | [Terminal Layout](https://github.com/Termix-SSH/Plugin-Terminal-Layout)     | A terminal first Termix layout with a command palette for everything and tiled panes like tmux.                             |
 | [Wall Display](https://github.com/Termix-SSH/Plugin-Wall-Display)           | A full screen Termix layout for a TV or spare monitor that cycles through your status views.                                |
 | [Workspaces](https://github.com/Termix-SSH/Plugin-Workspaces)               | Save your open tabs and split layouts and reopen them in one click.                                                         |

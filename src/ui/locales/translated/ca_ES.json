@@ -6521,6 +6521,286 @@
         "name": "Estadístiques d'ús",
         "description": "Envia un petit informe diari anònim perquè puguem veure com s'utilitza Termix."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sincronització",
+        "description": "Sincronitza l'aplicació d'escriptori amb un o més servidors i gestiona altres servidors de Termix com a llocs remots des d'un servidor principal."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Gestiona llocs remots",
+          "description": "Afegeix, edita i elimina llocs remots de Termix i obre sessions als seus servidors."
+        }
+      },
+      "accounts": {
+        "title": "Comptes",
+        "switch": "Canvia de compte",
+        "thisDevice": "Aquest dispositiu",
+        "addServer": "Afegeix un servidor",
+        "addAccount": "Afegeix un compte",
+        "removeTitle": "Vols eliminar aquest compte?",
+        "removeDescription": "Es suprimirà {{name}} i la còpia de les dades d'aquest dispositiu. El servidor conserva les seves dades.",
+        "notLinked": "Encara no està enllaçat a cap servidor",
+        "signedIn": "Sessió iniciada",
+        "signedInHere": "També heu iniciat sessió en aquest navegador",
+        "removeLabel": "Suprimeix {{name}}"
+      },
+      "sites": {
+        "title": "Llocs",
+        "add": "Afegeix un lloc",
+        "addTitle": "Afegeix un lloc remot",
+        "addHelp": "Creeu una clau API a l'altre servidor Termix i enganxeu-la aquí. Aquest servidor podrà llistar els seus amfitrions i obrir sessions en ells. L'usuari de la clau allà decideix què podeu veure.",
+        "name": "Nom",
+        "address": "Adreça",
+        "apiKey": "Clau API",
+        "apiKeyHint": "Generada a l'altre servidor, a la configuració de la clau API.",
+        "added": "Lloc afegit",
+        "failed": "El lloc s'ha afegit, però no s'hi pot accedir",
+        "refresh": "Actualitza",
+        "remove": "Elimina",
+        "removeTitle": "Vols eliminar aquest lloc?",
+        "removeDescription": "{{name}} s'oblidarà aquí. La clau API romandrà vàlida en aquest servidor fins que la suprimeixis allà.",
+        "emptyTitle": "No hi ha llocs remots",
+        "empty": "Afegeix un altre servidor Termix i els seus amfitrions SSH apareixeran a la llista d'amfitrions.",
+        "hostCount_one": "{{count}} amfitrió",
+        "hostCount_many": "{{count}} amfitrions",
+        "hostCount_other": "{{count}} amfitrions",
+        "status": {
+          "pending": "Comprovant",
+          "ok": "Connectat",
+          "error": "Inaccessible"
+        },
+        "stats": {
+          "sites": "Llocs",
+          "reachable": "Connectats",
+          "unreachable": "Inaccessibles",
+          "hosts": "Amfitrions",
+          "online": "En línia",
+          "offline": "Desconnectat"
+        },
+        "intro": "Els amfitrions SSH de cada lloc apareixen a la llista d'amfitrions en una carpeta amb el nom del lloc. Són de només lectura aquí; modifiqueu-los al lloc. Les seves credencials d'inici de sessió es copien aquí, de manera que els fitxers, els túnels i les altres eines també funcionen.",
+        "edit": "Edita",
+        "editTitle": "Edita el lloc",
+        "save": "Desa",
+        "saved": "Lloc desat",
+        "nameHint": "També és el nom de la carpeta on es troben els seus amfitrions.",
+        "apiKeyKeep": "Deixeu-ho en blanc per mantenir la clau desada.",
+        "shareWith": "Comparteix els amfitrions amb",
+        "shareHint": "Rols que poden veure i obrir-los. Per defecte, només tu.",
+        "noRoles": "No hi ha cap rol per seleccionar.",
+        "remoteStatus": "Estat al lloc: {{status}}"
+      },
+      "sync": {
+        "server": "Servidor de Termix",
+        "account": "Compte",
+        "status": "Estat",
+        "never": "mai",
+        "justNow": "ara mateix",
+        "actionFailed": "No ha funcionat. Torna-ho a provar.",
+        "unlinkedTitle": "Només en aquest dispositiu",
+        "unlinkedBody": "Termix funciona de manera independent en aquest dispositiu. Vincula'l al teu servidor de Termix per mantenir tot sincronitzat.",
+        "unlinkedPointHosts": "Els teus amfitrions, credencials, fragments i configuracions et segueixen a tots els dispositius.",
+        "unlinkedPointOffline": "Tot continua funcionant quan el servidor no és accessible i es sincronitza més tard.",
+        "unlinkedPointAccount": "Inicia sessió amb el teu compte de servidor, i els amfitrions que la gent ha compartit amb tu també apareixen aquí.",
+        "linkButton": "Vincular a un servidor",
+        "state": {
+          "syncing": "Sincronitzant",
+          "offline": "Servidor no accessible",
+          "error": "Sincronització aturada",
+          "signedOut": "Sessió tancada",
+          "synced": "Sincronitzat {{time}}"
+        },
+        "signInAgain": "Inicia sessió de nou",
+        "syncNow": "Sincronitza ara",
+        "unlink": "Desvincula",
+        "unlinked": "Aquest dispositiu ja no està vinculat",
+        "unlinkTitle": "Vols desvincular aquest dispositiu?",
+        "unlinkDescription": "Deixa de sincronitzar i tanca la sessió del servidor. Els amfitrions compartits amb tu per altres persones s'eliminen d'aquest dispositiu en qualsevol cas.",
+        "unlinkKeepTitle": "Conserva les meves dades aquí",
+        "unlinkKeepBody": "Els teus amfitrions, credencials i configuracions es mantenen en aquest dispositiu i continuen funcionant de manera independent.",
+        "unlinkRemoveTitle": "Elimina les dades sincronitzades",
+        "unlinkRemoveBody": "Tot el que prové del servidor s'elimina d'aquest dispositiu. Només es mantenen els amfitrions conservats en aquest dispositiu.",
+        "conflictsTitle": "Conflictes",
+        "conflictsDescription": "Aquests elements s'han modificat aquí i al servidor al mateix temps. S'està utilitzant la versió del servidor. Mantén la teva per enviar-la al servidor en el seu lloc.",
+        "keepMine": "Mantén la meva",
+        "keepServer": "Mantén la del servidor",
+        "keepAllMine": "Mantenir tots els meus",
+        "keepAllServer": "Mantenir tots els del servidor",
+        "keepAllMineTitle": "Mantenir totes les teves versions",
+        "keepAllMineBody": "La teva versió dels {{count}} conflictes substituirà la versió del servidor a la propera sincronització.",
+        "keepAllServerTitle": "Mantenir totes les versions del servidor",
+        "keepAllServerBody": "Els teus canvis en els {{count}} conflictes es descartaran i es mantindran les versions del servidor.",
+        "errorsTitle": "No sincronitzat",
+        "errorsDescription": "El servidor no ha acceptat aquests canvis. Es mantenen en aquest dispositiu.",
+        "errorPermission": "El teu compte al servidor no té permís per fer aquest canvi.",
+        "retry": "Torna-ho a provar",
+        "whatSyncs": "Què es sincronitza",
+        "whatSyncsDescription": "Desactiva el que vulguis mantenir només en aquest dispositiu.",
+        "coreGroup": "Termix",
+        "notOnServer": "El servidor no té això",
+        "notOnDevice": "Encara no hi és en aquest dispositiu",
+        "localOnlyHint": "També pots mantenir hosts o carpetes individuals en aquest dispositiu des de la seva configuració.",
+        "originTitle": "D'on comencen les connexions",
+        "originDescription": "Connecta't als hosts des d'aquest dispositiu o a través del servidor. Pots canviar-ho per a cada host.",
+        "originLocal": "Aquest dispositiu",
+        "originRemote": "El servidor",
+        "proxy": {
+          "title": "Proxy invers",
+          "description": "Només és necessari quan alguna cosa com Cloudflare Access o una pàgina d'inici de sessió es troba davant del teu servidor.",
+          "saved": "Desat",
+          "headersTitle": "Capçaleres addicionals",
+          "headersHint": "S'envien amb cada sol·licitud al servidor, per exemple, un testimoni del servei Cloudflare Access.",
+          "headerName": "Nom de la capçalera",
+          "headerValue": "Valor",
+          "savedValue": "Desat, escriu per canviar-lo",
+          "addHeader": "Afegeix capçalera",
+          "removeHeader": "Elimina capçalera",
+          "basicAuthTitle": "Nom d'usuari i contrasenya",
+          "basicAuthHint": "Per a un proxy que demana un nom d'usuari i una contrasenya abans que Termix.",
+          "username": "Nom d'usuari",
+          "password": "Contrasenya",
+          "clientCertTitle": "Certificat del client",
+          "clientCertHint": "Per a un servidor o proxy que demana un certificat (TLS mutu). Utilitza un fitxer .pfx o .p12. Un certificat a l'emmagatzematge del sistema es detecta automàticament.",
+          "chooseCert": "Tria un fitxer",
+          "noCert": "No s'ha triat cap fitxer",
+          "certPassphrase": "Frase de pas",
+          "allowInvalidCertificate": "Confia en un certificat autofirmat",
+          "allowInvalidCertificateHint": "Només per al teu propi servidor, quan el seu certificat no sigui d'una autoritat coneguda.",
+          "signIn": "Inicia sessió al proxy d'autenticació",
+          "signInHint": "Per a un proxy d'autenticació com Authelia o Authentik. Obre la pàgina d'inici de sessió i conserva la seva cookie com a capçalera.",
+          "signInTitle": "Inicia sessió al teu proxy d'autenticació",
+          "signedIn": "Sessió iniciada al proxy d'autenticació",
+          "signInNoCookie": "El servidor ha respost sense un inici de sessió del proxy, per la qual cosa no hi havia res per conservar",
+          "signInFailed": "No s'ha pogut iniciar sessió al proxy d'autenticació"
+        },
+        "minutesAgo_one": "Fa {{count}} minut",
+        "minutesAgo_many": "Fa {{count}} minuts",
+        "minutesAgo_other": "Fa {{count}} minuts",
+        "hoursAgo_one": "Fa {{count}} hora",
+        "hoursAgo_many": "Fa {{count}} hores",
+        "hoursAgo_other": "Fa {{count}} hores",
+        "pending_one": "{{count}} canvi pendent de sincronitzar",
+        "pending_many": "{{count}} canvis pendents de sincronitzar",
+        "pending_other": "{{count}} canvis pendents de sincronitzar",
+        "problems": {
+          "invalidUrl": "Això no sembla una adreça web.",
+          "unreachable": "No s'ha pogut connectar al servidor. Comprova l'adreça i que el servidor estigui en funcionament.",
+          "unreachableWithReason": "No s'ha pogut connectar al servidor: {{reason}}",
+          "tlsUntrusted": "El certificat del servidor no és de confiança. Si es tracta del teu propi servidor amb un certificat autofirmat, activa l'opció de sota.",
+          "basicAuthRequired": "Alguna cosa davant del servidor demana un nom d'usuari i una contrasenya. Introdueix-los a sota.",
+          "clientCertInvalid": "El certificat del client o la seva frase de pas no són vàlids, o el servidor no els ha acceptat.",
+          "proxyLogin": "Una pàgina d'inici de sessió o un proxy ha respost en lloc de Termix. Inicia sessió a continuació o afegeix les capçaleres que necessita, o comprova l'adreça.",
+          "notTermix": "No hi ha cap servidor Termix en aquesta adreça. Si s'executa en una ruta, inclou-la, com ara https://example.com/termix.",
+          "syncOff": "Aquest servidor de Termix té el complement de sincronització desactivat. Un administrador pot activar-lo a la secció de complements del servidor i, a continuació, tornar-ho a provar.",
+          "versionMismatch": "Aquest servidor executa una versió antiga de Termix. Actualitza'l a la 2.9 o superior per enllaçar-lo.",
+          "differentAccount": "Has iniciat sessió amb un compte diferent. Inicia sessió amb el compte amb què està vinculat aquest dispositiu o desvincula'l primer."
+        },
+        "wizard": {
+          "title": "Vincular a un servidor Termix",
+          "reloginTitle": "Inicia sessió de nou",
+          "savedServers": "Servidors recents",
+          "removeServer": "Eliminar de la llista",
+          "serverDescription": "Introdueix l'adreça que utilitzes per obrir Termix al navegador.",
+          "signinDescription": "Inicia sessió a {{url}}",
+          "chooseDescription": "Aquest dispositiu ja té dades. Què s'ha de fer amb elles?",
+          "finishingDescription": "Vinculant aquest dispositiu.",
+          "serverUrl": "Adreça del servidor",
+          "serverUrlHint": "Per exemple, https://termix.example.com",
+          "showProxySettings": "Configuració del proxy invers",
+          "hideProxySettings": "Amaga la configuració del proxy invers",
+          "continue": "Continua",
+          "back": "Enrere",
+          "mergeTitle": "Afegeix-ho al meu compte",
+          "mergeBody_one": "L'element d'aquest dispositiu s'afegeix al teu compte. Els elements que ja té el teu compte es mantenen tal com estan al servidor.",
+          "mergeBody_many": "Els {{count}} elements d'aquest dispositiu s'afegeixen al teu compte. Els elements que ja té el teu compte es mantenen tal com estan al servidor.",
+          "mergeBody_other": "Els {{count}} elements d'aquest dispositiu s'afegeixen al teu compte. Els elements que ja té el teu compte es mantenen tal com estan al servidor.",
+          "replaceTitle": "Substitueix-ho pel meu compte",
+          "replaceBody_one": "L'element d'aquest dispositiu s'elimina i aquest dispositiu pren tot del teu compte. Només es mantenen els amfitrions que es guarden únicament en aquest dispositiu.",
+          "replaceBody_many": "Els {{count}} elements d'aquest dispositiu s'eliminen i aquest dispositiu pren tot del teu compte. Només es mantenen els amfitrions que es guarden únicament en aquest dispositiu.",
+          "replaceBody_other": "Els {{count}} elements d'aquest dispositiu s'eliminen i aquest dispositiu pren tot del teu compte. Només es mantenen els amfitrions que es guarden únicament en aquest dispositiu.",
+          "link": "Vincula",
+          "linking": "S'està enllaçant i executant la primera sincronització...",
+          "linked": "Enllaçat. Les teves dades s'estan sincronitzant ara.",
+          "signedInAgain": "S'ha iniciat la sessió. La sincronització s'ha tornat a executar."
+        },
+        "entities": {
+          "hosts": "Amfitrions",
+          "sshCredentials": "Credencials",
+          "sshFolders": "Carpetes",
+          "userPreferences": "Preferències",
+          "pluginUserSettings": "Configuració del complement",
+          "sharedHosts": "Amfitrions compartits amb tu",
+          "sharedCredentials": "Credencials compartides amb tu",
+          "vaultProfiles": "Perfils de Vault",
+          "snippetFolders": "Carpetes de fragments",
+          "snippets": "Fragments",
+          "dashboardServiceLinks": "Enllaços de servei",
+          "homepageItems": "Elements de la pàgina d'inici",
+          "networkTopology": "Mapa de xarxa",
+          "workspaces": "Espais de treball",
+          "hostDefaults": "Valors predeterminats de l'amfitrió",
+          "hostDefaultsAdmin": "Valors predeterminats de l'amfitrió del servidor",
+          "aiProviders": "Proveïdors d'IA",
+          "homepageLayouts": "Disposicions de la pàgina d'inici",
+          "accountProfile": "Perfil del compte"
+        },
+        "navTitle": "Sincronització"
+      },
+      "onboarding": {
+        "desktopTitle": "Com vols utilitzar Termix?",
+        "desktopBody": "Pots canviar-ho en qualsevol moment des de Sincronització a la barra lateral.",
+        "desktopLocalTitle": "Només en aquest dispositiu",
+        "desktopLocalBody": "Tot s'emmagatzema aquí. No cal configurar res.",
+        "desktopLinkTitle": "Amb el meu servidor Termix",
+        "desktopLinkBody": "Inicia sessió al teu servidor per utilitzar els mateixos amfitrions i configuracions en tots els dispositius.",
+        "desktopLinked": "Vinculat a {{server}}"
+      },
+      "common": {
+        "cancel": "Cancel·la",
+        "save": "Desa",
+        "error": "Error"
+      },
+      "errors": {
+        "authTokenMissing": "El servidor no ha retornat un nou testimoni d'autenticació. Si us plau, inicia sessió de nou.",
+        "authTokenSaveFailed": "No s'ha pogut desar el testimoni d'autenticació",
+        "failedExternalLogin": "No s'ha pogut iniciar l'inici de sessió extern",
+        "failedToLoadServer": "No s'ha pogut carregar el servidor"
+      },
+      "auth": {
+        "loadingServer": "Carregant servidor...",
+        "serverAuthentication": "Inici de sessió al servidor"
+      },
+      "settings": {
+        "host": {
+          "site": "Lloc remot"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Avisa quan un lloc no es pot arribar",
+            "description": "Envia una alerta quan un lloc remot deixi de respondre i quan torni a estar disponible."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Llista llocs remots"
+        },
+        "refresh": {
+          "title": "Actualitza el lloc remot"
+        },
+        "site": "Lloc",
+        "sites": {
+          "title": "Llocs remots"
+        }
+      },
+      "card": {
+        "title": "Llocs remots",
+        "loading": "Carregant",
+        "empty": "Encara no hi ha llocs remots.",
+        "sites": "{{reachable}} de {{total}} llocs accessibles",
+        "hosts": "{{online}} amfitrions en línia, {{offline}} fora de línia"
+      }
     }
   }
 }

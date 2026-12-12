@@ -6271,6 +6271,274 @@
         "name": "사용량 통계",
         "description": "Termix 사용 방법을 파악할 수 있도록 작은 익명 일일 보고서를 전송합니다."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "동기화",
+        "description": "데스크톱 앱을 하나 이상의 서버와 동기화하고, 마스터 서버에서 다른 Termix 서버를 원격 사이트로 관리합니다."
+      },
+      "permissions": {
+        "sites": {
+          "title": "원격 사이트 관리",
+          "description": "원격 Termix 사이트를 추가, 수정 및 제거하고 해당 사이트의 호스트에서 세션을 엽니다."
+        }
+      },
+      "accounts": {
+        "title": "계정",
+        "switch": "계정 전환",
+        "thisDevice": "이 기기",
+        "addServer": "서버 추가",
+        "addAccount": "계정 추가",
+        "removeTitle": "이 계정을 제거하시겠습니까?",
+        "removeDescription": "{{name}}과 이 기기의 데이터 사본이 삭제됩니다. 서버의 데이터는 유지됩니다.",
+        "notLinked": "아직 서버에 연결되지 않음",
+        "signedIn": "로그인됨",
+        "signedInHere": "이 브라우저에서도 로그인됨",
+        "removeLabel": "{{name}} 제거"
+      },
+      "sites": {
+        "title": "사이트",
+        "add": "사이트 추가",
+        "addTitle": "원격 사이트 추가",
+        "addHelp": "다른 Termix 서버에서 API 키를 생성하여 여기에 붙여넣으세요. 이 서버는 해당 호스트 목록을 확인하고 세션을 열 수 있습니다. 해당 서버의 키 소유자가 무엇을 볼 수 있는지 결정합니다.",
+        "name": "이름",
+        "address": "주소",
+        "apiKey": "API 키",
+        "apiKeyHint": "다른 서버의 API 키 설정에서 생성한 키입니다.",
+        "added": "사이트 추가됨",
+        "failed": "사이트가 추가되었지만 연결할 수 없습니다",
+        "refresh": "새로고침",
+        "remove": "제거",
+        "removeTitle": "이 사이트를 제거하시겠습니까?",
+        "removeDescription": "{{name}}은(는) 여기서 잊혀집니다. API 키는 해당 서버에서 삭제할 때까지 유효합니다.",
+        "emptyTitle": "원격 사이트 없음",
+        "empty": "다른 Termix 서버를 추가하면 호스트 목록에 해당 SSH 호스트가 표시됩니다.",
+        "hostCount_other": "{{count}}개 호스트",
+        "status": {
+          "pending": "확인 중",
+          "ok": "연결됨",
+          "error": "연결 불가"
+        },
+        "stats": {
+          "sites": "사이트",
+          "reachable": "연결됨",
+          "unreachable": "연결 불가",
+          "hosts": "호스트",
+          "online": "온라인",
+          "offline": "오프라인"
+        },
+        "intro": "각 사이트의 SSH 호스트는 사이트 이름이 붙은 폴더에 호스트 목록에 표시됩니다. 여기서는 읽기 전용이며, 사이트에서 변경해야 합니다. 로그인 정보는 여기에 복사되므로 파일, 터널 및 기타 도구도 사용할 수 있습니다.",
+        "edit": "수정",
+        "editTitle": "사이트 수정",
+        "save": "저장",
+        "saved": "사이트 저장됨",
+        "nameHint": "호스트가 속한 폴더 이름이기도 합니다.",
+        "apiKeyKeep": "저장된 키를 유지하려면 비워두세요.",
+        "shareWith": "호스트 공유 대상",
+        "shareHint": "보거나 열 수 있는 역할입니다. 기본적으로 본인만 가능합니다.",
+        "noRoles": "선택할 역할이 없습니다.",
+        "remoteStatus": "사이트 상태: {{status}}"
+      },
+      "sync": {
+        "server": "Termix 서버",
+        "account": "계정",
+        "status": "상태",
+        "never": "없음",
+        "justNow": "방금",
+        "actionFailed": "작업이 실패했습니다. 다시 시도하세요.",
+        "unlinkedTitle": "이 기기 전용",
+        "unlinkedBody": "Termix는 이 기기에서 독립적으로 작동합니다. 모든 것을 동기화하려면 Termix 서버에 연결하세요.",
+        "unlinkedPointHosts": "호스트, 자격 증명, 스니펫 및 설정이 모든 기기를 따라다닙니다.",
+        "unlinkedPointOffline": "서버에 연결할 수 없을 때도 모든 기능이 작동하며, 나중에 동기화됩니다.",
+        "unlinkedPointAccount": "서버 계정으로 로그인하면 다른 사람이 공유한 호스트도 여기에 표시됩니다.",
+        "linkButton": "서버에 연결",
+        "state": {
+          "syncing": "동기화 중",
+          "offline": "서버에 연결할 수 없음",
+          "error": "동기화 중지됨",
+          "signedOut": "로그아웃됨",
+          "synced": "{{time}}에 동기화됨"
+        },
+        "signInAgain": "다시 로그인",
+        "syncNow": "지금 동기화",
+        "unlink": "연결 끊기",
+        "unlinked": "이 기기는 더 이상 연결되지 않았습니다.",
+        "unlinkTitle": "이 기기의 연결을 끊겠습니까?",
+        "unlinkDescription": "동기화가 중지되고 서버에서 로그아웃됩니다. 다른 사람이 공유한 호스트는 어쨌든 이 기기에서 제거됩니다.",
+        "unlinkKeepTitle": "이 기기에 데이터 유지",
+        "unlinkKeepBody": "호스트, 자격 증명 및 설정이 이 기기에 남아 독립적으로 작동합니다.",
+        "unlinkRemoveTitle": "동기화된 데이터 제거",
+        "unlinkRemoveBody": "서버에서 온 모든 데이터가 이 기기에서 제거됩니다. 이 기기에만 남아 있는 호스트는 유지됩니다.",
+        "conflictsTitle": "충돌",
+        "conflictsDescription": "이 항목들은 여기와 서버에서 동시에 변경되었습니다. 현재 서버 버전이 사용 중입니다. 대신 서버에 보내려면 내 버전을 유지하세요.",
+        "keepMine": "내 버전 유지",
+        "keepServer": "서버 버전 유지",
+        "keepAllMine": "내 버전 모두 유지",
+        "keepAllServer": "서버 버전 모두 유지",
+        "keepAllMineTitle": "내 버전 모두 유지",
+        "keepAllMineBody": "다음 동기화 시 모든 {{count}}건의 충돌에서 내 버전이 서버 버전을 대체합니다.",
+        "keepAllServerTitle": "서버 버전 모두 유지",
+        "keepAllServerBody": "모든 {{count}}건의 충돌에서 내 변경사항이 삭제되고 서버 버전이 유지됩니다.",
+        "errorsTitle": "동기화되지 않음",
+        "errorsDescription": "서버가 이 변경 사항을 수락하지 않았습니다. 이 기기에서 유지됩니다.",
+        "errorPermission": "서버의 계정에는 이 변경 사항을 적용할 권한이 없습니다.",
+        "retry": "다시 시도",
+        "whatSyncs": "동기화 대상",
+        "whatSyncsDescription": "이 기기에서만 유지하려는 항목은 끄세요.",
+        "coreGroup": "Termix",
+        "notOnServer": "서버에 없음",
+        "notOnDevice": "이 기기에는 아직 없음",
+        "localOnlyHint": "설정에서 개별 호스트나 폴더를 이 기기에서만 유지할 수도 있습니다.",
+        "originTitle": "연결 시작 위치",
+        "originDescription": "이 기기에서 호스트에 연결하거나 서버를 통해 연결합니다. 호스트별로 변경할 수 있습니다.",
+        "originLocal": "이 기기",
+        "originRemote": "서버",
+        "proxy": {
+          "title": "역방향 프록시",
+          "description": "Cloudflare Access나 로그인 페이지가 서버 앞에 있을 때만 필요합니다.",
+          "saved": "저장됨",
+          "headersTitle": "추가 헤더",
+          "headersHint": "Cloudflare Access 서비스 토큰처럼 서버로 보내는 모든 요청에 포함됩니다.",
+          "headerName": "헤더 이름",
+          "headerValue": "값",
+          "savedValue": "저장됨, 변경하려면 입력하세요",
+          "addHeader": "헤더 추가",
+          "removeHeader": "헤더 제거",
+          "basicAuthTitle": "사용자 이름 및 비밀번호",
+          "basicAuthHint": "Termix 전에 사용자 이름과 비밀번호를 묻는 프록시용입니다.",
+          "username": "사용자 이름",
+          "password": "비밀번호",
+          "clientCertTitle": "클라이언트 인증서",
+          "clientCertHint": "인증서를 요구하는 서버나 프록시(상호 TLS)용입니다. .pfx 또는 .p12 파일을 사용하세요. 시스템 저장소의 인증서는 자동으로 인식됩니다.",
+          "chooseCert": "파일 선택",
+          "noCert": "선택된 파일 없음",
+          "certPassphrase": "암호구",
+          "allowInvalidCertificate": "자체 서명 인증서 신뢰",
+          "allowInvalidCertificateHint": "인증서가 알려진 기관에서 발급되지 않은 경우에만 자신의 서버에 대해 사용하세요.",
+          "signIn": "로그인 프록시에 로그인",
+          "signInHint": "Authelia 또는 Authentik와 같은 로그인 프록시용입니다. 로그인 페이지를 열며 쿠키를 헤더로 유지합니다.",
+          "signInTitle": "로그인 프록시에 로그인",
+          "signedIn": "로그인 프록시에 로그인됨",
+          "signInNoCookie": "서버가 프록시 로그인 없이 응답하여 유지할 내용이 없습니다",
+          "signInFailed": "로그인 프록시에 로그인할 수 없습니다"
+        },
+        "minutesAgo_other": "{{count}}분 전",
+        "hoursAgo_other": "{{count}}시간 전",
+        "pending_other": "동기화 대기 중인 변경 사항 {{count}}개",
+        "problems": {
+          "invalidUrl": "웹 주소처럼 보이지 않습니다.",
+          "unreachable": "서버에 연결할 수 없습니다. 주소를 확인하고 서버가 실행 중인지 확인하세요.",
+          "unreachableWithReason": "서버에 연결할 수 없습니다: {{reason}}",
+          "tlsUntrusted": "서버 인증서가 신뢰되지 않습니다. 자체 서명 인증서를 사용하는 자체 서버인 경우 아래 옵션을 켜세요.",
+          "basicAuthRequired": "서버 앞에 있는 구성 요소에서 사용자 이름과 비밀번호를 요청합니다. 아래에 입력하세요.",
+          "clientCertInvalid": "클라이언트 인증서 또는 암호 구문이 유효하지 않거나 서버가 이를 수락하지 않았습니다.",
+          "proxyLogin": "Termix 대신 로그인 페이지나 프록시가 응답했습니다. 아래에서 로그인하거나 필요한 헤더를 추가하거나 주소를 확인하세요.",
+          "notTermix": "해당 주소에 Termix 서버가 없습니다. 경로 아래에서 실행 중인 경우 https://example.com/termix와 같이 포함하세요.",
+          "syncOff": "해당 Termix 서버에서 동기화 플러그인이 꺼져 있습니다. 관리자가 서버의 플러그인에서 이를 켜고 다시 시도할 수 있습니다.",
+          "versionMismatch": "해당 서버는 구버전 Termix를 실행 중입니다. 연결하려면 2.9 이상으로 업데이트하세요.",
+          "differentAccount": "다른 계정에 로그인했습니다. 이 장치가 연결된 계정에 로그인하거나 먼저 연결을 해제하세요."
+        },
+        "wizard": {
+          "title": "Termix 서버에 연결하기",
+          "reloginTitle": "다시 로그인하기",
+          "savedServers": "최근 서버",
+          "removeServer": "목록에서 제거",
+          "serverDescription": "브라우저에서 Termix를 열 때 사용하는 주소를 입력하세요.",
+          "signinDescription": "{{url}}에 로그인하기",
+          "chooseDescription": "이 장치에 이미 데이터가 있습니다. 어떻게 처리하시겠습니까?",
+          "finishingDescription": "이 장치를 연결하는 중입니다.",
+          "serverUrl": "서버 주소",
+          "serverUrlHint": "예: https://termix.example.com",
+          "showProxySettings": "리버스 프록시 설정",
+          "hideProxySettings": "리버스 프록시 설정 숨기기",
+          "continue": "계속",
+          "back": "뒤로",
+          "mergeTitle": "내 계정에 추가하기",
+          "mergeBody_other": "이 장치의 항목 {{count}}개가 계정에 추가됩니다. 계정에 이미 있는 항목은 서버에서 그대로 유지됩니다.",
+          "replaceTitle": "내 계정으로 대체하기",
+          "replaceBody_other": "이 장치의 항목 {{count}}개가 제거되고, 이 장치는 계정에서 모든 항목을 가져옵니다. 이 장치에만 유지된 호스트는 그대로 남습니다.",
+          "link": "연결",
+          "linking": "연결 중이며 첫 번째 동기화를 실행하는 중입니다...",
+          "linked": "연결되었습니다. 데이터가 현재 동기화되고 있습니다.",
+          "signedInAgain": "로그인되었습니다. 동기화가 다시 실행되고 있습니다."
+        },
+        "entities": {
+          "hosts": "호스트",
+          "sshCredentials": "자격 증명",
+          "sshFolders": "폴더",
+          "userPreferences": "환경 설정",
+          "pluginUserSettings": "플러그인 설정",
+          "sharedHosts": "나와 공유된 호스트",
+          "sharedCredentials": "나와 공유된 자격 증명",
+          "vaultProfiles": "Vault 프로필",
+          "snippetFolders": "스니펫 폴더",
+          "snippets": "스니펫",
+          "dashboardServiceLinks": "서비스 링크",
+          "homepageItems": "홈페이지 항목",
+          "networkTopology": "네트워크 맵",
+          "workspaces": "작업 공간",
+          "hostDefaults": "호스트 기본값",
+          "hostDefaultsAdmin": "서버 호스트 기본값",
+          "aiProviders": "AI 제공자",
+          "homepageLayouts": "홈페이지 레이아웃",
+          "accountProfile": "계정 프로필"
+        },
+        "navTitle": "동기화"
+      },
+      "onboarding": {
+        "desktopTitle": "Termix를 어떻게 사용하시겠습니까?",
+        "desktopBody": "사이드바의 동기화에서 언제든지 이를 변경할 수 있습니다.",
+        "desktopLocalTitle": "이 장치에서만",
+        "desktopLocalBody": "모든 것이 여기에 저장됩니다. 설정할 필요가 없습니다.",
+        "desktopLinkTitle": "내 Termix 서버와 함께",
+        "desktopLinkBody": "서버에 로그인하여 모든 장치에서 동일한 호스트와 설정을 사용하세요.",
+        "desktopLinked": "{{server}}에 연결됨"
+      },
+      "common": {
+        "cancel": "취소",
+        "save": "저장",
+        "error": "오류"
+      },
+      "errors": {
+        "authTokenMissing": "서버에서 새 인증 토큰을 반환하지 않았습니다. 다시 로그인해 주세요.",
+        "authTokenSaveFailed": "인증 토큰 저장에 실패했습니다",
+        "failedExternalLogin": "외부 로그인 시작에 실패했습니다",
+        "failedToLoadServer": "서버 로드 실패"
+      },
+      "auth": {
+        "loadingServer": "서버 로드 중...",
+        "serverAuthentication": "서버 로그인"
+      },
+      "settings": {
+        "host": {
+          "site": "원격 사이트"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "사이트에 연결할 수 없을 때 알림",
+            "description": "원격 사이트가 응답을 멈추거나 다시 응답할 때 알림을 보냅니다."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "원격 사이트 목록"
+        },
+        "refresh": {
+          "title": "원격 사이트 새로고침"
+        },
+        "site": "사이트",
+        "sites": {
+          "title": "원격 사이트"
+        }
+      },
+      "card": {
+        "title": "원격 사이트",
+        "loading": "로딩 중",
+        "empty": "아직 원격 사이트가 없습니다.",
+        "sites": "{{total}}개 중 {{reachable}}개 사이트 연결 가능",
+        "hosts": "{{online}}개 호스트 온라인, {{offline}}개 오프라인"
+      }
     }
   }
 }

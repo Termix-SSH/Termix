@@ -6271,6 +6271,273 @@
         "name": "Thống kê sử dụng",
         "description": "Gửi báo cáo hàng ngày ẩn danh nhỏ gọn để chúng tôi có thể theo dõi cách Termix được sử dụng."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Đồng bộ",
+        "description": "Đồng bộ ứng dụng máy tính để bàn với một hoặc nhiều máy chủ, và quản lý các máy chủ Termix khác dưới dạng các trang web từ xa từ một máy chủ chính."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Quản lý các trang web từ xa",
+          "description": "Thêm, chỉnh sửa và xóa các trang web Termix từ xa, cũng như mở các phiên làm việc trên các máy chủ của chúng."
+        }
+      },
+      "accounts": {
+        "title": "Tài khoản",
+        "switch": "Chuyển tài khoản",
+        "thisDevice": "Thiết bị này",
+        "addServer": "Thêm máy chủ",
+        "addAccount": "Thêm tài khoản",
+        "removeTitle": "Xóa tài khoản này?",
+        "removeDescription": "{{name}} và bản sao dữ liệu của nó trên thiết bị này sẽ bị xóa. Máy chủ vẫn giữ nguyên dữ liệu của nó.",
+        "notLinked": "Chưa liên kết với máy chủ nào",
+        "signedIn": "Đã đăng nhập",
+        "signedInHere": "Cũng đã đăng nhập trên trình duyệt này",
+        "removeLabel": "Xóa {{name}}"
+      },
+      "sites": {
+        "title": "Trang web",
+        "add": "Thêm trang web",
+        "addTitle": "Thêm trang web từ xa",
+        "addHelp": "Tạo một khóa API trên máy chủ Termix khác và dán nó vào đây. Máy chủ này sau đó có thể liệt kê các máy chủ của nó và mở các phiên làm việc trên chúng. Người dùng của khóa đó quyết định những gì bạn có thể xem.",
+        "name": "Tên",
+        "address": "Địa chỉ",
+        "apiKey": "Khóa API",
+        "apiKeyHint": "Được tạo trên máy chủ khác, trong cài đặt khóa API của nó.",
+        "added": "Đã thêm trang web",
+        "failed": "Trang web đã được thêm nhưng không thể kết nối được",
+        "refresh": "Làm mới",
+        "remove": "Xóa",
+        "removeTitle": "Xóa trang web này?",
+        "removeDescription": "{{name}} sẽ bị quên ở đây. Khóa API vẫn hợp lệ trên máy chủ đó cho đến khi bạn xóa nó ở đó.",
+        "emptyTitle": "Không có trang web từ xa",
+        "empty": "Thêm một máy chủ Termix khác và các máy chủ SSH của nó sẽ xuất hiện trong danh sách máy chủ của bạn.",
+        "hostCount_other": "{{count}} máy chủ",
+        "status": {
+          "pending": "Đang kiểm tra",
+          "ok": "Đã kết nối",
+          "error": "Không thể kết nối"
+        },
+        "stats": {
+          "sites": "Trang web",
+          "reachable": "Đã kết nối",
+          "unreachable": "Không thể kết nối",
+          "hosts": "Máy chủ",
+          "online": "Trực tuyến",
+          "offline": "Ngoại tuyến"
+        },
+        "intro": "Các máy chủ SSH của mỗi trang web sẽ xuất hiện trong danh sách máy chủ của bạn trong một thư mục có tên theo trang web. Chúng chỉ đọc ở đây, hãy thay đổi chúng trên trang web. Các thông tin đăng nhập của chúng được sao chép ở đây, vì vậy các tệp, đường hầm và các công cụ khác cũng hoạt động.",
+        "edit": "Chỉnh sửa",
+        "editTitle": "Chỉnh sửa trang web",
+        "save": "Lưu",
+        "saved": "Đã lưu trang web",
+        "nameHint": "Cũng là tên của thư mục chứa các máy chủ của nó.",
+        "apiKeyKeep": "Để trống để giữ lại khóa đã lưu.",
+        "shareWith": "Chia sẻ các máy chủ với",
+        "shareHint": "Các vai trò có thể xem và mở chúng. Mặc định chỉ có bạn.",
+        "noRoles": "Không có vai trò nào để chọn.",
+        "remoteStatus": "Trạng thái trên trang web: {{status}}"
+      },
+      "sync": {
+        "server": "Máy chủ Termix",
+        "account": "Tài khoản",
+        "status": "Trạng thái",
+        "never": "chưa bao giờ",
+        "justNow": "vừa xong",
+        "actionFailed": "Hành động đó không thành công. Hãy thử lại.",
+        "unlinkedTitle": "Chỉ thiết bị này",
+        "unlinkedBody": "Termix hoạt động độc lập trên thiết bị này. Liên kết nó với máy chủ Termix của bạn để giữ mọi thứ đồng bộ.",
+        "unlinkedPointHosts": "Máy chủ, thông tin đăng nhập, đoạn lệnh và cài đặt của bạn sẽ đồng bộ đến mọi thiết bị.",
+        "unlinkedPointOffline": "Mọi thứ vẫn hoạt động khi không thể kết nối đến máy chủ và sẽ đồng bộ lại sau.",
+        "unlinkedPointAccount": "Bạn đăng nhập bằng tài khoản máy chủ của mình, và các máy chủ mà người khác chia sẻ với bạn cũng sẽ hiển thị ở đây.",
+        "linkButton": "Liên kết với máy chủ",
+        "state": {
+          "syncing": "Đang đồng bộ",
+          "offline": "Không thể kết nối đến máy chủ",
+          "error": "Đồng bộ đã dừng",
+          "signedOut": "Đã đăng xuất",
+          "synced": "Đã đồng bộ {{time}}"
+        },
+        "signInAgain": "Đăng nhập lại",
+        "syncNow": "Đồng bộ ngay",
+        "unlink": "Hủy liên kết",
+        "unlinked": "Thiết bị này không còn được liên kết",
+        "unlinkTitle": "Hủy liên kết thiết bị này?",
+        "unlinkDescription": "Việc này sẽ dừng đồng bộ và đăng xuất khỏi máy chủ. Các máy chủ được người khác chia sẻ với bạn sẽ bị xóa khỏi thiết bị này trong mọi trường hợp.",
+        "unlinkKeepTitle": "Giữ dữ liệu của tôi ở đây",
+        "unlinkKeepBody": "Máy chủ, thông tin đăng nhập và cài đặt của bạn sẽ được giữ lại trên thiết bị này và tiếp tục hoạt động độc lập.",
+        "unlinkRemoveTitle": "Xóa dữ liệu đã đồng bộ",
+        "unlinkRemoveBody": "Mọi thứ từ máy chủ sẽ bị xóa khỏi thiết bị này. Chỉ các máy chủ được giữ lại trên thiết bị này mới còn lại.",
+        "conflictsTitle": "Xung đột",
+        "conflictsDescription": "Những mục này đã được thay đổi trên cả thiết bị và máy chủ cùng lúc. Phiên bản trên máy chủ đang được sử dụng. Giữ lại phiên bản của bạn để gửi nó lên máy chủ thay thế.",
+        "keepMine": "Giữ của tôi",
+        "keepServer": "Giữ của máy chủ",
+        "keepAllMine": "Giữ lại tất cả của tôi",
+        "keepAllServer": "Giữ lại tất cả của máy chủ",
+        "keepAllMineTitle": "Giữ lại tất cả các phiên bản của bạn",
+        "keepAllMineBody": "Phiên bản của bạn trong tất cả {{count}} xung đột sẽ thay thế phiên bản trên máy chủ trong lần đồng bộ tiếp theo.",
+        "keepAllServerTitle": "Giữ lại tất cả các phiên bản của máy chủ",
+        "keepAllServerBody": "Các thay đổi của bạn trong tất cả {{count}} xung đột sẽ bị bỏ qua và phiên bản của máy chủ sẽ được giữ lại.",
+        "errorsTitle": "Chưa đồng bộ",
+        "errorsDescription": "Máy chủ không chấp nhận những thay đổi này. Chúng vẫn còn trên thiết bị này.",
+        "errorPermission": "Tài khoản của bạn trên máy chủ không được phép thực hiện thay đổi này.",
+        "retry": "Thử lại",
+        "whatSyncs": "Những gì được đồng bộ",
+        "whatSyncsDescription": "Tắt bất kỳ mục nào bạn muốn giữ riêng trên thiết bị này.",
+        "coreGroup": "Termix",
+        "notOnServer": "Máy chủ không có mục này",
+        "notOnDevice": "Chưa có trên thiết bị này",
+        "localOnlyHint": "Bạn cũng có thể giữ riêng từng máy chủ hoặc thư mục trên thiết bị này từ cài đặt của chúng.",
+        "originTitle": "Nơi bắt đầu kết nối",
+        "originDescription": "Kết nối đến máy chủ từ thiết bị này, hoặc thông qua máy chủ. Bạn có thể thay đổi điều này cho từng máy chủ.",
+        "originLocal": "Thiết bị này",
+        "originRemote": "Máy chủ",
+        "proxy": {
+          "title": "Proxy ngược",
+          "description": "Chỉ cần thiết khi có thứ gì đó như Cloudflare Access hoặc trang đăng nhập đứng trước máy chủ của bạn.",
+          "saved": "Đã lưu",
+          "headersTitle": "Tiêu đề bổ sung",
+          "headersHint": "Được gửi kèm với mọi yêu cầu đến máy chủ, ví dụ như token dịch vụ Cloudflare Access.",
+          "headerName": "Tên tiêu đề",
+          "headerValue": "Giá trị",
+          "savedValue": "Đã lưu, gõ để thay đổi",
+          "addHeader": "Thêm tiêu đề",
+          "removeHeader": "Xóa tiêu đề",
+          "basicAuthTitle": "Tên người dùng và mật khẩu",
+          "basicAuthHint": "Dành cho proxy yêu cầu tên người dùng và mật khẩu trước khi đến Termix.",
+          "username": "Tên người dùng",
+          "password": "Mật khẩu",
+          "clientCertTitle": "Chứng chỉ khách hàng",
+          "clientCertHint": "Dành cho máy chủ hoặc proxy yêu cầu chứng chỉ (mutual TLS). Sử dụng file .pfx hoặc .p12. Chứng chỉ trong kho hệ thống của bạn sẽ được tự động nhận diện.",
+          "chooseCert": "Chọn file",
+          "noCert": "Chưa chọn file",
+          "certPassphrase": "Mật khẩu",
+          "allowInvalidCertificate": "Tin tưởng chứng chỉ tự ký",
+          "allowInvalidCertificateHint": "Chỉ dành cho máy chủ của riêng bạn, khi chứng chỉ của nó không đến từ cơ quan cấp chứng chỉ được tin cậy.",
+          "signIn": "Đăng nhập vào proxy xác thực",
+          "signInHint": "Dành cho các proxy xác thực như Authelia hoặc Authentik. Mở trang đăng nhập của proxy và lưu cookie dưới dạng tiêu đề (header).",
+          "signInTitle": "Đăng nhập vào proxy xác thực của bạn",
+          "signedIn": "Đã đăng nhập vào proxy xác thực",
+          "signInNoCookie": "Máy chủ phản hồi mà không có yêu cầu đăng nhập proxy, nên không có gì cần lưu giữ",
+          "signInFailed": "Không thể đăng nhập vào proxy xác thực"
+        },
+        "minutesAgo_other": "{{count}} phút trước",
+        "hoursAgo_other": "{{count}} giờ trước",
+        "pending_other": "{{count}} thay đổi đang chờ đồng bộ",
+        "problems": {
+          "invalidUrl": "Đó không giống một địa chỉ web.",
+          "unreachable": "Không thể kết nối đến máy chủ. Vui lòng kiểm tra địa chỉ và đảm bảo máy chủ đang hoạt động.",
+          "unreachableWithReason": "Không thể kết nối đến máy chủ: {{reason}}",
+          "tlsUntrusted": "Chứng chỉ của máy chủ không được tin cậy. Nếu đây là máy chủ của bạn với chứng chỉ tự ký, hãy bật tùy chọn bên dưới.",
+          "basicAuthRequired": "Có một thành phần phía trước máy chủ yêu cầu tên người dùng và mật khẩu. Vui lòng nhập chúng bên dưới.",
+          "clientCertInvalid": "Chứng chỉ khách hàng hoặc mật khẩu của nó không hợp lệ, hoặc máy chủ đã từ chối nó.",
+          "proxyLogin": "Một trang đăng nhập hoặc proxy đã phản hồi thay vì Termix. Hãy đăng nhập vào nó bên dưới hoặc thêm các tiêu đề (headers) cần thiết, hoặc kiểm tra lại địa chỉ.",
+          "notTermix": "Không có máy chủ Termix tại địa chỉ đó. Nếu nó chạy trên một đường dẫn cụ thể, hãy bao gồm đường dẫn đó, ví dụ: https://example.com/termix.",
+          "syncOff": "Máy chủ Termix đó đã tắt plugin Đồng bộ hóa. Quản trị viên có thể bật nó trong mục Plugin trên máy chủ, sau đó thử lại.",
+          "versionMismatch": "Máy chủ đó đang chạy phiên bản Termix cũ hơn. Vui lòng cập nhật lên phiên bản 2.9 hoặc mới hơn để liên kết.",
+          "differentAccount": "Bạn đã đăng nhập vào một tài khoản khác. Vui lòng đăng nhập vào tài khoản mà thiết bị này đang liên kết, hoặc hủy liên kết trước."
+        },
+        "wizard": {
+          "title": "Liên kết với máy chủ Termix",
+          "reloginTitle": "Đăng nhập lại",
+          "savedServers": "Máy chủ gần đây",
+          "removeServer": "Xóa khỏi danh sách",
+          "serverDescription": "Nhập địa chỉ bạn sử dụng để mở Termix trong trình duyệt.",
+          "signinDescription": "Đăng nhập vào {{url}}",
+          "chooseDescription": "Thiết bị này đã có dữ liệu. Bạn muốn xử lý như thế nào?",
+          "finishingDescription": "Đang liên kết thiết bị này.",
+          "serverUrl": "Địa chỉ máy chủ",
+          "serverUrlHint": "Ví dụ: https://termix.example.com",
+          "showProxySettings": "Cài đặt proxy ngược",
+          "hideProxySettings": "Ẩn cài đặt proxy ngược",
+          "continue": "Tiếp tục",
+          "back": "Quay lại",
+          "mergeTitle": "Thêm vào tài khoản của tôi",
+          "replaceTitle": "Thay thế bằng tài khoản của tôi",
+          "replaceBody_other": "{{count}} mục trên thiết bị này sẽ bị xóa, và thiết bị này sẽ nhận mọi thứ từ tài khoản của bạn. Các host chỉ được lưu trên thiết bị này sẽ vẫn giữ lại.",
+          "link": "Liên kết",
+          "linking": "Đang liên kết và chạy đồng bộ đầu tiên...",
+          "linked": "Đã liên kết. Dữ liệu của bạn đang được đồng bộ.",
+          "signedInAgain": "Đã đăng nhập. Đồng bộ đang chạy lại."
+        },
+        "entities": {
+          "hosts": "Máy chủ",
+          "sshCredentials": "Thông tin đăng nhập",
+          "sshFolders": "Thư mục",
+          "userPreferences": "Tùy chọn",
+          "pluginUserSettings": "Cài đặt plugin",
+          "sharedHosts": "Máy chủ được chia sẻ với bạn",
+          "sharedCredentials": "Thông tin đăng nhập được chia sẻ với bạn",
+          "vaultProfiles": "Hồ sơ Vault",
+          "snippetFolders": "Thư mục snippet",
+          "snippets": "Snippets",
+          "dashboardServiceLinks": "Liên kết dịch vụ",
+          "homepageItems": "Mục trang chủ",
+          "networkTopology": "Sơ đồ mạng",
+          "workspaces": "Không gian làm việc",
+          "hostDefaults": "Cài đặt mặc định cho máy chủ",
+          "hostDefaultsAdmin": "Cài đặt mặc định cho máy chủ từ quản trị viên",
+          "aiProviders": "Nhà cung cấp AI",
+          "homepageLayouts": "Bố cục trang chủ",
+          "accountProfile": "Hồ sơ tài khoản"
+        },
+        "navTitle": "Đồng bộ"
+      },
+      "onboarding": {
+        "desktopTitle": "Bạn muốn sử dụng Termix như thế nào?",
+        "desktopBody": "Bạn có thể thay đổi bất kỳ lúc nào từ mục Đồng bộ trong thanh bên.",
+        "desktopLocalTitle": "Chỉ trên thiết bị này",
+        "desktopLocalBody": "Tất cả dữ liệu được lưu trữ tại đây. Không cần thiết lập gì thêm.",
+        "desktopLinkTitle": "Với máy chủ Termix của tôi",
+        "desktopLinkBody": "Đăng nhập vào máy chủ của bạn để sử dụng cùng các máy chủ và cài đặt trên mọi thiết bị.",
+        "desktopLinked": "Đã liên kết với {{server}}"
+      },
+      "common": {
+        "cancel": "Hủy",
+        "save": "Lưu",
+        "error": "Lỗi"
+      },
+      "errors": {
+        "authTokenMissing": "Máy chủ không trả về mã xác thực mới. Vui lòng đăng nhập lại.",
+        "authTokenSaveFailed": "Không thể lưu mã xác thực",
+        "failedExternalLogin": "Không thể bắt đầu đăng nhập bên ngoài",
+        "failedToLoadServer": "Không thể tải máy chủ"
+      },
+      "auth": {
+        "loadingServer": "Đang tải máy chủ...",
+        "serverAuthentication": "Đăng nhập máy chủ"
+      },
+      "settings": {
+        "host": {
+          "site": "Trang web từ xa"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Cảnh báo khi không thể truy cập trang web",
+            "description": "Gửi cảnh báo khi trang web từ xa ngừng phản hồi và khi nó hoạt động trở lại."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Liệt kê các trang web từ xa"
+        },
+        "refresh": {
+          "title": "Làm mới trang web từ xa"
+        },
+        "site": "Trang web",
+        "sites": {
+          "title": "Các trang web từ xa"
+        }
+      },
+      "card": {
+        "title": "Các trang web từ xa",
+        "loading": "Đang tải",
+        "empty": "Chưa có trang web từ xa nào.",
+        "sites": "{{reachable}} trong số {{total}} trang web có thể truy cập",
+        "hosts": "{{online}} máy chủ trực tuyến, {{offline}} ngoại tuyến"
+      }
     }
   }
 }

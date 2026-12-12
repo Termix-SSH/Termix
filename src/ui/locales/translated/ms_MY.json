@@ -6271,6 +6271,272 @@
         "name": "Statistik Penggunaan",
         "description": "Menghantar laporan harian kecil secara tidak bernama supaya kami dapat melihat bagaimana Termix digunakan."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sync",
+        "description": "Serentak aplikasi desktop dengan satu atau lebih pelayan, dan uruskan pelayan Termix lain sebagai tapak jauh dari pelayan utama."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Urus tapak jauh",
+          "description": "Tambah, sunting dan buang tapak Termix jauh serta buka sesi pada hosnya."
+        }
+      },
+      "accounts": {
+        "title": "Akaun",
+        "switch": "Tukar akaun",
+        "thisDevice": "Peranti ini",
+        "addServer": "Tambah pelayan",
+        "addAccount": "Tambah akaun",
+        "removeTitle": "Buang akaun ini?",
+        "removeDescription": "{{name}} dan salinan datanya pada peranti ini akan dipadam. Pelayan mengekalkan datanya.",
+        "notLinked": "Belum disambungkan ke pelayan",
+        "signedIn": "Telah log masuk",
+        "signedInHere": "Juga log masuk pada pelayar ini",
+        "removeLabel": "Buang {{name}}"
+      },
+      "sites": {
+        "title": "Tapak",
+        "add": "Tambah tapak",
+        "addTitle": "Tambah tapak jauh",
+        "addHelp": "Buat kunci API pada pelayan Termix lain dan tampal di sini. Pelayan ini kemudian boleh menyenaraikan hosnya dan membuka sesi pada hos tersebut. Pengguna kunci di sana menentukan apa yang boleh anda lihat.",
+        "name": "Nama",
+        "address": "Alamat",
+        "apiKey": "Kunci API",
+        "apiKeyHint": "Dibuat pada pelayan lain, dalam tetapan kunci APInya.",
+        "added": "Tapak ditambah",
+        "failed": "Tapak ditambah tetapi tidak dapat dicapai",
+        "refresh": "Muat semula",
+        "remove": "Buang",
+        "removeTitle": "Buang tapak ini?",
+        "removeDescription": "{{name}} dilupakan di sini. Kunci API kekal sah pada pelayan tersebut sehingga anda memadamnya di sana.",
+        "emptyTitle": "Tiada tapak jauh",
+        "empty": "Tambah pelayan Termix lain dan hos SSHnya akan muncul dalam senarai hos anda.",
+        "hostCount_other": "{{count}} hos",
+        "status": {
+          "pending": "Memeriksa",
+          "ok": "Disambungkan",
+          "error": "Tidak dapat dicapai"
+        },
+        "stats": {
+          "sites": "Tapak",
+          "reachable": "Disambungkan",
+          "unreachable": "Tidak dapat dicapai",
+          "hosts": "Hos",
+          "online": "Dalam talian",
+          "offline": "Luar talian"
+        },
+        "intro": "Hos SSH setiap tapak muncul dalam senarai hos anda dalam folder yang dinamakan mengikut tapak. Ia hanya boleh dibaca di sini, ubah pada tapak. Log masuknya disalin ke sini, jadi fail, terowong dan alat lain juga berfungsi.",
+        "edit": "Sunting",
+        "editTitle": "Sunting tapak",
+        "save": "Simpan",
+        "saved": "Tapak disimpan",
+        "nameHint": "Juga nama folder tempat hosnya berada.",
+        "apiKeyKeep": "Biarkan kosong untuk mengekalkan kunci yang disimpan.",
+        "shareWith": "Kongsi hos dengan",
+        "shareHint": "Peranan yang boleh melihat dan membukanya. Hanya anda secara lalai.",
+        "noRoles": "Tiada peranan untuk dipilih.",
+        "remoteStatus": "Status pada tapak: {{status}}"
+      },
+      "sync": {
+        "server": "Pelayan Termix",
+        "account": "Akaun",
+        "status": "Status",
+        "never": "tidak pernah",
+        "justNow": "baru sahaja",
+        "actionFailed": "Itu tidak berjaya. Cuba lagi.",
+        "unlinkedTitle": "Peranti ini sahaja",
+        "unlinkedBody": "Termix berfungsi secara bebas pada peranti ini. Sambungkan ke pelayan Termix anda untuk mengekalkan segala-galanya serentak.",
+        "unlinkedPointHosts": "Hos, kelayakan, petikan dan tetapan anda mengikuti anda ke setiap peranti.",
+        "unlinkedPointOffline": "Semua fungsi masih berjalan apabila pelayan tidak dapat dicapai, dan akan disegerakkan kemudian.",
+        "unlinkedPointAccount": "Anda log masuk dengan akaun pelayan anda, dan hos yang dikongsi oleh orang lain juga akan muncul di sini.",
+        "linkButton": "Pautkan ke pelayan",
+        "state": {
+          "syncing": "Menyegerakkan",
+          "offline": "Pelayan tidak dapat dicapai",
+          "error": "Penyegerakan berhenti",
+          "signedOut": "Telah log keluar",
+          "synced": "Disegerakkan {{time}}"
+        },
+        "signInAgain": "Log masuk semula",
+        "syncNow": "Segerakkan sekarang",
+        "unlink": "Nyahpaut",
+        "unlinked": "Peranti ini tidak lagi dipautkan",
+        "unlinkTitle": "Nyahpaut peranti ini?",
+        "unlinkDescription": "Ia akan menghentikan penyegerakan dan log keluar dari pelayan. Hos yang dikongsi dengan anda oleh orang lain akan dikeluarkan dari peranti ini dalam kes mana-mana.",
+        "unlinkKeepTitle": "Simpan data saya di sini",
+        "unlinkKeepBody": "Hos, kelayakan dan tetapan anda kekal pada peranti ini dan terus berfungsi secara bebas.",
+        "unlinkRemoveTitle": "Buang data yang disegerakkan",
+        "unlinkRemoveBody": "Semua data yang berasal dari pelayan akan dikeluarkan dari peranti ini. Hanya hos yang disimpan pada peranti ini akan kekal.",
+        "conflictsTitle": "Pertentangan",
+        "conflictsDescription": "Item ini diubah di sini dan pada pelayan pada masa yang sama. Versi pelayan sedang digunakan. Simpan versi anda untuk menghantarnya ke pelayan sebagai gantinya.",
+        "keepMine": "Simpan milik saya",
+        "keepServer": "Simpan milik pelayan",
+        "keepAllMine": "Simpan semua milik saya",
+        "keepAllServer": "Simpan semua pelayan",
+        "keepAllMineTitle": "Simpan semua versi anda",
+        "keepAllMineBody": "Versi anda bagi semua {{count}} konflik akan menggantikan versi pelayan pada serentak seterusnya.",
+        "keepAllServerTitle": "Simpan semua versi pelayan",
+        "keepAllServerBody": "Tukaran anda dalam semua {{count}} konflik akan dibuang dan versi pelayan kekal.",
+        "errorsTitle": "Tidak disegerakkan",
+        "errorsDescription": "Pelayan tidak menerima perubahan ini. Ia kekal pada peranti ini.",
+        "errorPermission": "Akaun anda pada pelayan tidak dibenarkan membuat perubahan ini.",
+        "retry": "Cuba lagi",
+        "whatSyncs": "Apa yang disegerakkan",
+        "whatSyncsDescription": "Matikan apa sahaja yang ingin anda simpan hanya pada peranti ini.",
+        "coreGroup": "Termix",
+        "notOnServer": "Pelayan tidak mempunyai ini",
+        "notOnDevice": "Belum pada peranti ini",
+        "localOnlyHint": "Anda juga boleh menyimpan hos atau folder tunggal pada peranti ini dari tetapan mereka.",
+        "originTitle": "Di mana sambungan bermula",
+        "originDescription": "Sambung ke hos dari peranti ini, atau melalui pelayan. Anda boleh mengubah ini bagi setiap hos.",
+        "originLocal": "Peranti ini",
+        "originRemote": "Pelayan",
+        "proxy": {
+          "title": "Proksi songsang",
+          "description": "Hanya diperlukan apabila sesuatu seperti Cloudflare Access atau halaman log masuk berada di hadapan pelayan anda.",
+          "saved": "Disimpan",
+          "headersTitle": "Pengepala tambahan",
+          "headersHint": "Dihantar dengan setiap permintaan ke pelayan, contohnya token perkhidmatan Cloudflare Access.",
+          "headerName": "Nama pengepala",
+          "headerValue": "Nilai",
+          "savedValue": "Disimpan, taip untuk mengubah",
+          "addHeader": "Tambah pengepala",
+          "removeHeader": "Buang pengepala",
+          "basicAuthTitle": "Nama pengguna dan kata laluan",
+          "basicAuthHint": "Untuk proksi yang meminta nama pengguna dan kata laluan sebelum Termix.",
+          "username": "Nama pengguna",
+          "password": "Kata laluan",
+          "clientCertTitle": "Sijil klien",
+          "clientCertHint": "Untuk pelayan atau proksi yang meminta sijil (TLS timbal balik). Gunakan fail .pfx atau .p12. Sijil dalam storan sistem anda akan dikesan secara automatik.",
+          "chooseCert": "Pilih fail",
+          "noCert": "Tiada fail dipilih",
+          "certPassphrase": "Frasa laluan",
+          "allowInvalidCertificate": "Percayai sijil tandatangan sendiri",
+          "allowInvalidCertificateHint": "Hanya untuk pelayan anda sendiri, apabila sijilnya bukan daripada pihak berkuasa yang dikenali.",
+          "signIn": "Log masuk ke pelayan log masuk",
+          "signInHint": "Untuk pelayan log masuk seperti Authelia atau Authentik. Membuka halaman log masuknya dan menyimpan kuki sebagai header.",
+          "signInTitle": "Log masuk ke pelayan log masuk anda",
+          "signedIn": "Berjaya log masuk ke pelayan log masuk",
+          "signInNoCookie": "Pelayan menjawab tanpa log masuk pelayan, jadi tiada apa yang perlu disimpan",
+          "signInFailed": "Gagal log masuk ke pelayan log masuk"
+        },
+        "minutesAgo_other": "{{count}} minit lalu",
+        "hoursAgo_other": "{{count}} jam lalu",
+        "pending_other": "{{count}} perubahan menunggu untuk disegerakkan",
+        "problems": {
+          "invalidUrl": "Alamat web itu tidak kelihatan sah.",
+          "unreachable": "Tidak dapat menghubungi pelayan. Semak alamat dan pastikan pelayan sedang berjalan.",
+          "unreachableWithReason": "Tidak dapat menghubungi pelayan: {{reason}}",
+          "tlsUntrusted": "Sijil pelayan tidak dipercayai. Jika ini adalah pelayan anda sendiri dengan sijil tandatangan sendiri, hidupkan pilihan di bawah.",
+          "basicAuthRequired": "Sesuatu di hadapan pelayan meminta nama pengguna dan kata laluan. Masukkan maklumat tersebut di bawah.",
+          "clientCertInvalid": "Sijil klien atau frasa lalunya tidak sah, atau pelayan tidak menerimanya.",
+          "proxyLogin": "Halaman log masuk atau pelayan menjawab bukannya Termix. Log masuk ke bawah atau tambah header yang diperlukan, atau semak alamat.",
+          "notTermix": "Tiada pelayan Termix di alamat tersebut. Jika ia berjalan di bawah laluan, sertakan laluan itu, seperti https://example.com/termix.",
+          "syncOff": "Pelayan Termix tersebut mempunyai plugin Sync dimatikan. Admin boleh mengaktifkannya dalam Plugins pada pelayan, kemudian cuba lagi.",
+          "versionMismatch": "Pelayan tersebut menjalankan versi Termix yang lebih lama. Kemaskini ke 2.9 atau lebih baru untuk menyambungkannya.",
+          "differentAccount": "Anda log masuk ke akaun yang berbeza. Log masuk ke akaun yang disambungkan dengan peranti ini, atau nyahsambungkan terlebih dahulu."
+        },
+        "wizard": {
+          "title": "Sambungkan ke pelayan Termix",
+          "reloginTitle": "Log masuk semula",
+          "savedServers": "Pelayan terkini",
+          "removeServer": "Buang daripada senarai",
+          "serverDescription": "Masukkan alamat yang anda gunakan untuk membuka Termix dalam pelayar web anda.",
+          "signinDescription": "Log masuk ke {{url}}",
+          "chooseDescription": "Peranti ini sudah mempunyai data. Apa yang perlu dilakukan terhadapnya?",
+          "finishingDescription": "Menyambungkan peranti ini.",
+          "serverUrl": "Alamat pelayan",
+          "serverUrlHint": "Contohnya https://termix.example.com",
+          "showProxySettings": "Tetapan pelayan songsang",
+          "hideProxySettings": "Sembunyikan tetapan pelayan songsang",
+          "continue": "Teruskan",
+          "back": "Kembali",
+          "mergeTitle": "Tambahkan ke akaun saya",
+          "replaceTitle": "Gantikan dengan akaun saya",
+          "link": "Paut",
+          "linking": "Menautkan dan menjalankan penyegerakan pertama...",
+          "linked": "Bersambung. Data anda sedang disegerakkan sekarang.",
+          "signedInAgain": "Telah log masuk. Penyegerakan sedang berjalan semula."
+        },
+        "entities": {
+          "hosts": "Hos",
+          "sshCredentials": "Kelayakan",
+          "sshFolders": "Folder",
+          "userPreferences": "Keutamaan",
+          "pluginUserSettings": "Tetapan plugin",
+          "sharedHosts": "Hos yang dikongsi dengan anda",
+          "sharedCredentials": "Kelayakan yang dikongsi dengan anda",
+          "vaultProfiles": "Profil Vault",
+          "snippetFolders": "Folder snippet",
+          "snippets": "Snippet",
+          "dashboardServiceLinks": "Pautan perkhidmatan",
+          "homepageItems": "Item halaman utama",
+          "networkTopology": "Peta rangkaian",
+          "workspaces": "Ruang kerja",
+          "hostDefaults": "Lalai hos",
+          "hostDefaultsAdmin": "Lalai hos pelayan",
+          "aiProviders": "Pembekal AI",
+          "homepageLayouts": "Susun atur halaman utama",
+          "accountProfile": "Profil akaun"
+        },
+        "navTitle": "Serentak"
+      },
+      "onboarding": {
+        "desktopTitle": "Bagaimana anda ingin menggunakan Termix?",
+        "desktopBody": "Anda boleh mengubah ini bila-bila masa dari Serentak di bar sisi.",
+        "desktopLocalTitle": "Hanya pada peranti ini",
+        "desktopLocalBody": "Semua disimpan di sini. Tiada apa-apa perlu ditetapkan.",
+        "desktopLinkTitle": "Dengan pelayan Termix saya",
+        "desktopLinkBody": "Log masuk ke pelayan anda untuk menggunakan hos dan tetapan yang sama pada setiap peranti.",
+        "desktopLinked": "Disambungkan ke {{server}}"
+      },
+      "common": {
+        "cancel": "Batal",
+        "save": "Simpan",
+        "error": "Ralat"
+      },
+      "errors": {
+        "authTokenMissing": "Pelayan tidak mengembalikan token pengesahan baharu. Sila log masuk semula.",
+        "authTokenSaveFailed": "Gagal menyimpan token pengesahan",
+        "failedExternalLogin": "Gagal memulakan log masuk luaran",
+        "failedToLoadServer": "Gagal memuatkan pelayan"
+      },
+      "auth": {
+        "loadingServer": "Memuatkan pelayan...",
+        "serverAuthentication": "Log masuk pelayan"
+      },
+      "settings": {
+        "host": {
+          "site": "Laman jauh"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Amaran apabila tapak tidak dapat dicapai",
+            "description": "Hantar amaran apabila tapak jauh berhenti menjawab dan apabila ia kembali."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Senaraikan tapak jauh"
+        },
+        "refresh": {
+          "title": "Muat semula tapak jauh"
+        },
+        "site": "Tapak",
+        "sites": {
+          "title": "Tapak jauh"
+        }
+      },
+      "card": {
+        "title": "Tapak jauh",
+        "loading": "Memuat",
+        "empty": "Tiada tapak jauh lagi.",
+        "sites": "{{reachable}} daripada {{total}} tapak boleh dicapai",
+        "hosts": "{{online}} host dalam talian, {{offline}} luar talian"
+      }
     }
   }
 }

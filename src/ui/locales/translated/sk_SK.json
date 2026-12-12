@@ -6646,6 +6646,292 @@
         "name": "Štatistiky používania",
         "description": "Odošle malú anonymnú dennú správu, aby sme videli, ako sa Termix používa."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sync",
+        "description": "Synchronizujte desktopovú aplikáciu s jedným alebo viacerými servermi a spravujte iné servery Termix ako vzdialené lokality z hlavného servera."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Spravovať vzdialené lokality",
+          "description": "Pridávať, upravovať a odstraňovať vzdialené lokality Termix a otvárať relácie na ich hostoch."
+        }
+      },
+      "accounts": {
+        "title": "Účty",
+        "switch": "Prepnúť účet",
+        "thisDevice": "Toto zariadenie",
+        "addServer": "Pridať server",
+        "addAccount": "Pridať účet",
+        "removeTitle": "Odstrániť tento účet?",
+        "removeDescription": "{{name}} a jeho kópia dát na tomto zariadení budú vymazané. Server si zachová svoje dáta.",
+        "notLinked": "Zatiaľ nie je prepojený so serverom",
+        "signedIn": "Prihlásený",
+        "signedInHere": "Taktiež prihlásený v tomto prehliadači",
+        "removeLabel": "Odstrániť {{name}}"
+      },
+      "sites": {
+        "title": "Lokality",
+        "add": "Pridať lokalitu",
+        "addTitle": "Pridať vzdialenú lokalitu",
+        "addHelp": "Vytvorte API kľúč na inom serveri Termix a vložte ho sem. Tento server potom môže zoznamovať jeho hosty a otvárať relácie na nich. Používateľ kľúča tam rozhoduje, čo môžete vidieť.",
+        "name": "Názov",
+        "address": "Adresa",
+        "apiKey": "API kľúč",
+        "apiKeyHint": "Vytvorený na inom serveri, v nastaveniach API kľúčov.",
+        "added": "Lokalita pridaná",
+        "failed": "Lokalita bola pridaná, ale nedá sa k nej pripojiť",
+        "refresh": "Obnoviť",
+        "remove": "Odstrániť",
+        "removeTitle": "Odstrániť túto lokalitu?",
+        "removeDescription": "{{name}} bude zabudnutý tu. API kľúč zostane platný na tom serveri, kým ho tam nevymažete.",
+        "emptyTitle": "Žiadne vzdialené lokality",
+        "empty": "Pridajte ďalší server Termix a jeho SSH hosty sa zobrazia vo vašom zozname hostov.",
+        "hostCount_one": "{{count}} host",
+        "hostCount_few": "{{count}} hosty",
+        "hostCount_many": "{{count}} hostov",
+        "hostCount_other": "{{count}} hostov",
+        "status": {
+          "pending": "Kontrola",
+          "ok": "Pripojené",
+          "error": "Nedostupné"
+        },
+        "stats": {
+          "sites": "Lokality",
+          "reachable": "Pripojené",
+          "unreachable": "Nedostupné",
+          "hosts": "Hosty",
+          "online": "Online",
+          "offline": "Offline"
+        },
+        "intro": "SSH hosty každej lokality sa zobrazia vo vašom zozname hostov v priečinku pomenovanom podľa lokality. Sú tu len na čítanie, upravujte ich na lokalite. Ich prihlásenia sú skopírované sem, takže fungujú aj súbory, tunely a ostatné nástroje.",
+        "edit": "Upraviť",
+        "editTitle": "Upraviť lokalitu",
+        "save": "Uložiť",
+        "saved": "Lokalita uložená",
+        "nameHint": "Taktiež názov priečinka, v ktorom sú jeho hosty.",
+        "apiKeyKeep": "Nechajte prázdne, ak chcete zachovať uložený kľúč.",
+        "shareWith": "Zdieľať hosty s",
+        "shareHint": "Roly, ktoré ich môžu vidieť a otvárať. Predvolene len vy.",
+        "noRoles": "Žiadne roly na výber.",
+        "remoteStatus": "Stav na lokalite: {{status}}"
+      },
+      "sync": {
+        "server": "Server Termix",
+        "account": "Účet",
+        "status": "Stav",
+        "never": "nikdy",
+        "justNow": "práve teraz",
+        "actionFailed": "To nefungovalo. Skúste to znova.",
+        "unlinkedTitle": "Len toto zariadenie",
+        "unlinkedBody": "Termix funguje na tomto zariadení samostatne. Prepojte ho so svojím serverom Termix, aby ste mali všetko synchronizované.",
+        "unlinkedPointHosts": "Vaše hosty, poverenia, úryvky a nastavenia vás nasledujú na každom zariadení.",
+        "unlinkedPointOffline": "Všetko funguje aj vtedy, keď nie je možné dosiahnuť server, a neskôr sa synchronizuje.",
+        "unlinkedPointAccount": "Prihlásite sa pomocou svojho serverového účtu a hosty, ktoré vám ostatní zdieľali, sa tu tiež zobrazia.",
+        "linkButton": "Prepojiť so serverom",
+        "state": {
+          "syncing": "Synchronizácia",
+          "offline": "Server nie je dostupný",
+          "error": "Synchronizácia bola zastavená",
+          "signedOut": "Odhlásený",
+          "synced": "Synchronizované {{time}}"
+        },
+        "signInAgain": "Prihlásiť sa znova",
+        "syncNow": "Synchronizovať teraz",
+        "unlink": "Odpojiť",
+        "unlinked": "Toto zariadenie už nie je prepojené",
+        "unlinkTitle": "Odpojiť toto zariadenie?",
+        "unlinkDescription": "Zastaví sa synchronizácia a odhlási sa zo servera. Hosty zdieľané inými používateľmi budú z tohto zariadenia odstránené v každom prípade.",
+        "unlinkKeepTitle": "Zachovať moje údaje tu",
+        "unlinkKeepBody": "Vaše hosty, poverenia a nastavenia zostanú na tomto zariadení a budú fungovať nezávisle.",
+        "unlinkRemoveTitle": "Odstrániť synchronizované údaje",
+        "unlinkRemoveBody": "Všetko, čo prišlo zo servera, bude z tohto zariadenia odstránené. Zostanú len hosty, ktoré boli ponechané na tomto zariadení.",
+        "conflictsTitle": "Konflikty",
+        "conflictsDescription": "Tieto položky boli zmenené tu aj na serveri súčasne. Používa sa verzia zo servera. Zachovanie vašej verzie ju odošle na server namiesto toho.",
+        "keepMine": "Zachovať moju",
+        "keepServer": "Zachovať serverovú",
+        "keepAllMine": "Zachovať všetky moje",
+        "keepAllServer": "Zachovať všetky zo servera",
+        "keepAllMineTitle": "Zachovať všetky vaše verzie",
+        "keepAllMineBody": "Vaša verzia všetkých {{count}} konfliktov nahradí verziu na serveri pri ďalšom synchronizovaní.",
+        "keepAllServerTitle": "Zachovať všetky verzie zo servera",
+        "keepAllServerBody": "Vaše zmeny vo všetkých {{count}} konfliktoch budú zahodené a verzie zo servera zostanú.",
+        "errorsTitle": "Nesynchronizované",
+        "errorsDescription": "Server tieto zmeny neprijal. Zostávajú na tomto zariadení.",
+        "errorPermission": "Váš účet na serveri nemá povolenie na vykonanie tejto zmeny.",
+        "retry": "Skúsiť znova",
+        "whatSyncs": "Čo sa synchronizuje",
+        "whatSyncsDescription": "Vypnite akúkoľvek položku, ktorú chcete ponechať iba na tomto zariadení.",
+        "coreGroup": "Termix",
+        "notOnServer": "Server toto nemá",
+        "notOnDevice": "Ešte nie na tomto zariadení",
+        "localOnlyHint": "Jednotlivých hostov alebo priečinky môžete ponechať na tomto zariadení aj z ich nastavení.",
+        "originTitle": "Kde začínajú pripojenia",
+        "originDescription": "Pripájajte sa k hostom z tohto zariadenia alebo cez server. Toto môžete zmeniť pre každého hosta.",
+        "originLocal": "Toto zariadenie",
+        "originRemote": "Server",
+        "proxy": {
+          "title": "Reverzný proxy",
+          "description": "Potrebné len vtedy, keď pred vaším serverom stojí niečo ako Cloudflare Access alebo prihlasovacia stránka.",
+          "saved": "Uložené",
+          "headersTitle": "Ďalšie hlavičky",
+          "headersHint": "Odosielané s každým požiadavkou na server, napríklad token služby Cloudflare Access.",
+          "headerName": "Názov hlavičky",
+          "headerValue": "Hodnota",
+          "savedValue": "Uložené, zadajte na zmenu",
+          "addHeader": "Pridať hlavičku",
+          "removeHeader": "Odstrániť hlavičku",
+          "basicAuthTitle": "Meno a heslo",
+          "basicAuthHint": "Pre proxy, ktorá vyžaduje meno a heslo pred Termix.",
+          "username": "Meno",
+          "password": "Heslo",
+          "clientCertTitle": "Klientsky certifikát",
+          "clientCertHint": "Pre server alebo proxy, ktoré vyžaduje certifikát (vzájomné TLS). Použite súbor .pfx alebo .p12. Certifikát z vášho systémového úložiska sa načíta automaticky.",
+          "chooseCert": "Vybrať súbor",
+          "noCert": "Nevybraný žiadny súbor",
+          "certPassphrase": "Prístupová fráza",
+          "allowInvalidCertificate": "Dôverovať samopodpísanému certifikátu",
+          "allowInvalidCertificateHint": "Len pre váš vlastný server, keď jeho certifikát nie je od známej autority.",
+          "signIn": "Prihlásiť sa do prihlasovacieho proxy",
+          "signInHint": "Pre prihlasovacie proxy ako Authelia alebo Authentik. Otvorí ich prihlasovaciu stránku a uloží ich cookie ako hlavičku.",
+          "signInTitle": "Prihláste sa do svojho prihlasovacieho proxy",
+          "signedIn": "Prihlásený do prihlasovacieho proxy",
+          "signInNoCookie": "Server odpovedal bez prihlásenia cez proxy, takže nebolo čo uložiť",
+          "signInFailed": "Nepodarilo sa prihlásiť do prihlasovacieho proxy"
+        },
+        "minutesAgo_one": "pred {{count}} minútou",
+        "minutesAgo_few": "pred {{count}} minútami",
+        "minutesAgo_many": "pred {{count}} minútami",
+        "minutesAgo_other": "pred {{count}} minútami",
+        "hoursAgo_one": "pred {{count}} hodinou",
+        "hoursAgo_few": "pred {{count}} hodinami",
+        "hoursAgo_many": "pred {{count}} hodinami",
+        "hoursAgo_other": "pred {{count}} hodinami",
+        "pending_one": "{{count}} zmena čaká na synchronizáciu",
+        "pending_few": "{{count}} zmeny čakajú na synchronizáciu",
+        "pending_many": "{{count}} zmien čaká na synchronizáciu",
+        "pending_other": "{{count}} zmeny čakajú na synchronizáciu",
+        "problems": {
+          "invalidUrl": "To nevyzerá ako webová adresa.",
+          "unreachable": "Nie je možné sa pripojiť k serveru. Skontrolujte adresu a či je server spustený.",
+          "unreachableWithReason": "Nie je možné sa pripojiť k serveru: {{reason}}",
+          "tlsUntrusted": "Certifikát servera nie je dôveryhodný. Ak ide o váš vlastný server s vlastným certifikátom, zapnite možnosť nižšie.",
+          "basicAuthRequired": "Niečo pred serverom vyžaduje používateľské meno a heslo. Zadajte ich nižšie.",
+          "clientCertInvalid": "Klientsky certifikát alebo jeho heslo nie je platné, alebo ho server neprijal.",
+          "proxyLogin": "Namiesto Termix odpovedala prihlasovacia stránka alebo proxy. Prihláste sa do nej nižšie, pridajte potrebné hlavičky, alebo skontrolujte adresu.",
+          "notTermix": "Na tejto adrese nie je server Termix. Ak beží pod cestou, zahrňte ju, napr. https://example.com/termix.",
+          "syncOff": "Funkcia Sync na tomto serveri Termix je vypnutá. Správca ju môže zapnúť v časti Pluginy na serveri a potom to skúste znova.",
+          "versionMismatch": "Tento server beží na staršej verzii Termix. Pre prepojenie ho aktualizujte na verziu 2.9 alebo novšiu.",
+          "differentAccount": "Prihlásili ste sa do iného účtu. Prihláste sa do účtu, ku ktorému je toto zariadenie prepojené, alebo ho najprv odpojte."
+        },
+        "wizard": {
+          "title": "Prepojiť so serverom Termix",
+          "reloginTitle": "Prihlásiť sa znova",
+          "savedServers": "Nedávne servery",
+          "removeServer": "Odstrániť zo zoznamu",
+          "serverDescription": "Zadajte adresu, ktorú používate na otvorenie Termix vo vašom prehliadači.",
+          "signinDescription": "Prihlásiť sa do {{url}}",
+          "chooseDescription": "Toto zariadenie už obsahuje údaje. Čo s nimi máte urobiť?",
+          "finishingDescription": "Prepojenie tohto zariadenia.",
+          "serverUrl": "Adresa servera",
+          "serverUrlHint": "Napríklad https://termix.example.com",
+          "showProxySettings": "Nastavenia reverznej proxy",
+          "hideProxySettings": "Skryť nastavenia reverznej proxy",
+          "continue": "Pokračovať",
+          "back": "Späť",
+          "mergeTitle": "Pridať do môjho účtu",
+          "mergeBody_one": "Položka na tomto zariadení sa pridá do vášho účtu. Položky, ktoré váš účet už obsahuje, zostanú na serveru nezmenené.",
+          "mergeBody_few": "{{count}} položiek na tomto zariadení sa pridá do vášho účtu. Položky, ktoré váš účet už obsahuje, zostanú na serveri nezmenené.",
+          "mergeBody_many": "{{count}} položiek na tomto zariadení sa pridá do vášho účtu. Položky, ktoré váš účet už obsahuje, zostanú na serveri nezmenené.",
+          "mergeBody_other": "{{count}} položiek na tomto zariadení sa pridá do vášho účtu. Položky, ktoré váš účet už obsahuje, zostanú na serveri nezmenené.",
+          "replaceTitle": "Nahradiť mojím účtom",
+          "replaceBody_one": "Položka na tomto zariadení sa odstráni a toto zariadenie prevezme všetko z vášho účtu. Hostitelia uložené len na tomto zariadení zostanú.",
+          "replaceBody_few": "{{count}} položiek na tomto zariadení sa odstráni a toto zariadenie prevezme všetko z vášho účtu. Hostitelia uložené len na tomto zariadení zostanú.",
+          "replaceBody_many": "{{count}} položiek na tomto zariadení sa odstráni a toto zariadenie prevezme všetko z vášho účtu. Hostitelia uložené len na tomto zariadení zostanú.",
+          "replaceBody_other": "{{count}} položiek na tomto zariadení sa odstráni a toto zariadenie prevezme všetko z vášho účtu. Hostitelia uložené len na tomto zariadení zostanú.",
+          "link": "Prepojiť",
+          "linking": "Prepojenie a spúšťanie prvej synchronizácie...",
+          "linked": "Prepojené. Vaše údaje sa teraz synchronizujú.",
+          "signedInAgain": "Prihlásené. Synchronizácia beží znova."
+        },
+        "entities": {
+          "hosts": "Hostitelia",
+          "sshCredentials": "Poverenia",
+          "sshFolders": "Priečinky",
+          "userPreferences": "Predvoľby",
+          "pluginUserSettings": "Nastavenia pluginov",
+          "sharedHosts": "Hostitelia zdieľaní s vami",
+          "sharedCredentials": "Poverenia zdieľané s vami",
+          "vaultProfiles": "Profily Vault",
+          "snippetFolders": "Priečinky útržkov",
+          "snippets": "Útržky",
+          "dashboardServiceLinks": "Odkazy na služby",
+          "homepageItems": "Položky domovskej stránky",
+          "networkTopology": "Sieťová mapa",
+          "workspaces": "Pracovné priestory",
+          "hostDefaults": "Predvolené hodnoty hostiteľov",
+          "hostDefaultsAdmin": "Predvolené hodnoty hostiteľov servera",
+          "aiProviders": "Poskytovatelia AI",
+          "homepageLayouts": "Rozloženia domovskej stránky",
+          "accountProfile": "Profil účtu"
+        },
+        "navTitle": "Synchronizácia"
+      },
+      "onboarding": {
+        "desktopTitle": "Ako chcete používať Termix?",
+        "desktopBody": "Toto môžete kedykoľvek zmeniť v časti Synchronizácia v bočnom paneli.",
+        "desktopLocalTitle": "Len na tomto zariadení",
+        "desktopLocalBody": "Všetko je uložené tu. Nie je potrebné nič nastavovať.",
+        "desktopLinkTitle": "S mojím serverom Termix",
+        "desktopLinkBody": "Prihláste sa do svojho servera, aby ste mohli na každom zariadení používať rovnakých hostiteľov a nastavenia.",
+        "desktopLinked": "Prepojené s {{server}}"
+      },
+      "common": {
+        "cancel": "Zrušiť",
+        "save": "Uložiť",
+        "error": "Chyba"
+      },
+      "errors": {
+        "authTokenMissing": "Server nevrátil nový autentizačný token. Prosím, prihláste sa znova.",
+        "authTokenSaveFailed": "Nepodarilo sa uložiť autentizačný token",
+        "failedExternalLogin": "Nepodarilo sa spustiť externé prihlásenie",
+        "failedToLoadServer": "Nepodarilo sa načítať server"
+      },
+      "auth": {
+        "loadingServer": "Načítava sa server...",
+        "serverAuthentication": "Prihlásenie do servera"
+      },
+      "settings": {
+        "host": {
+          "site": "Vzdialené miesto"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Upozornenie, keď nie je možné sa pripojiť na vzdialené miesto",
+            "description": "Poslať upozornenie, keď vzdialené miesto prestane odpovedať a keď sa znova stane dostupným."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Zoznam vzdialených miest"
+        },
+        "refresh": {
+          "title": "Obnoviť vzdialené miesto"
+        },
+        "site": "Miesto",
+        "sites": {
+          "title": "Vzdialené miesta"
+        }
+      },
+      "card": {
+        "title": "Vzdialené miesta",
+        "loading": "Načítava sa",
+        "empty": "Zatiaľ žiadne vzdialené miesta.",
+        "sites": "{{reachable}} z {{total}} miest je dostupných",
+        "hosts": "{{online}} hostov je online, {{offline}} offline"
+      }
     }
   }
 }

@@ -6271,6 +6271,274 @@
         "name": "使用統計資料",
         "description": "每天傳送一份簡短的匿名報告，協助我們了解 Termix 的使用情況。"
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "同步",
+        "description": "將桌面應用程式與一台或多台伺服器同步，並從主控端管理其他 Termix 伺服器作為遠端站台。"
+      },
+      "permissions": {
+        "sites": {
+          "title": "管理遠端站台",
+          "description": "新增、編輯和移除遠端 Termix 站台，並在其主機上開啟工作階段。"
+        }
+      },
+      "accounts": {
+        "title": "帳戶",
+        "switch": "切換帳戶",
+        "thisDevice": "此裝置",
+        "addServer": "新增伺服器",
+        "addAccount": "新增帳戶",
+        "removeTitle": "要移除此帳戶嗎？",
+        "removeDescription": "「{{name}}」及其在本裝置上的資料副本將被刪除。伺服器上的資料將予以保留。",
+        "notLinked": "尚未連結至伺服器",
+        "signedIn": "已登入",
+        "signedInHere": "在此瀏覽器上也已登入",
+        "removeLabel": "移除「{{name}}」"
+      },
+      "sites": {
+        "title": "站台",
+        "add": "新增站台",
+        "addTitle": "新增遠端站台",
+        "addHelp": "在另一台 Termix 伺服器上建立 API 金鑰，並將其貼上至此。此伺服器即可列出該伺服器的主機並開啟工作階段。該金鑰的使用者將決定您能看見的內容。",
+        "name": "名稱",
+        "address": "位址",
+        "apiKey": "API 金鑰",
+        "apiKeyHint": "在另一台伺服器的 API 金鑰設定中建立。",
+        "added": "已新增站台",
+        "failed": "站台已新增，但無法連線",
+        "refresh": "重新整理",
+        "remove": "移除",
+        "removeTitle": "要移除此站台嗎？",
+        "removeDescription": "{{name}} 將在此處被遺忘。該 API 金鑰在該伺服器上仍會保持有效，直到您在那邊刪除它為止。",
+        "emptyTitle": "沒有遠端站台",
+        "empty": "新增另一個 Termix 伺服器，其 SSH 主機將顯示於您的主機清單中。",
+        "hostCount_other": "{{count}} 個主機",
+        "status": {
+          "pending": "檢查中",
+          "ok": "已連線",
+          "error": "無法連線"
+        },
+        "stats": {
+          "sites": "伺服器",
+          "reachable": "已連線",
+          "unreachable": "無法連線",
+          "hosts": "主機",
+          "online": "線上",
+          "offline": "離線"
+        },
+        "intro": "每個站點的 SSH 主機都會出現在您的主機清單中，並放在以該站點命名的資料夾內。這些主機在此處為唯讀狀態，請前往站點進行修改。其登入資訊會複製至此，因此檔案、隧道及其他工具也能正常運作。",
+        "edit": "編輯",
+        "editTitle": "編輯站點",
+        "save": "儲存",
+        "saved": "站點已儲存",
+        "nameHint": "這也是其主機所在資料夾的名稱。",
+        "apiKeyKeep": "留空以保留已儲存的金鑰。",
+        "shareWith": "與以下角色共用主機",
+        "shareHint": "可以查看並開啟這些主機的權限角色。預設僅限您本人。",
+        "noRoles": "沒有可選的角色。",
+        "remoteStatus": "網站狀態：{{status}}"
+      },
+      "sync": {
+        "server": "Termix 伺服器",
+        "account": "帳號",
+        "status": "狀態",
+        "never": "從未",
+        "justNow": "剛剛",
+        "actionFailed": "操作失敗，請再試一次。",
+        "unlinkedTitle": "僅限此裝置",
+        "unlinkedBody": "Termix 在此裝置上獨立運作。將其連結至您的 Termix 伺服器，即可保持所有資料同步。",
+        "unlinkedPointHosts": "您的主機、憑證、程式碼片段與設定會同步至所有裝置。",
+        "unlinkedPointOffline": "即使無法連線至伺服器，所有功能仍可正常運作，待連線恢復後再進行同步。",
+        "unlinkedPointAccount": "您使用伺服器帳號登入，其他人與您分享的主機也會顯示在此處。",
+        "linkButton": "連結至伺服器",
+        "state": {
+          "syncing": "正在同步",
+          "offline": "無法連線至伺服器",
+          "error": "同步已停止",
+          "signedOut": "已登出",
+          "synced": "已於 {{time}} 同步"
+        },
+        "signInAgain": "重新登入",
+        "syncNow": "立即同步",
+        "unlink": "解除連結",
+        "unlinked": "此裝置已不再連結",
+        "unlinkTitle": "解除此裝置的連結？",
+        "unlinkDescription": "這將停止同步並登出伺服器。無論如何，其他使用者與您分享的伺服器都會從此裝置移除。",
+        "unlinkKeepTitle": "保留此處的資料",
+        "unlinkKeepBody": "您的伺服器、憑證與設定將保留在此裝置上，並繼續獨立運作。",
+        "unlinkRemoveTitle": "移除已同步的資料",
+        "unlinkRemoveBody": "所有來自伺服器的資料都會從此裝置移除。僅保留僅存在於此裝置上的伺服器。",
+        "conflictsTitle": "衝突",
+        "conflictsDescription": "這些項目在此端與伺服器上同時被修改。目前使用的是伺服器版本。若要保留您的版本並將其傳送至伺服器，請選擇「保留我的版本」。",
+        "keepMine": "保留我的版本",
+        "keepServer": "保留伺服器版本",
+        "keepAllMine": "保留所有我的版本",
+        "keepAllServer": "保留所有伺服器版本",
+        "keepAllMineTitle": "保留所有您的版本",
+        "keepAllMineBody": "在所有 {{count}} 個衝突中，您的版本將在下一次同步時取代伺服器版本。",
+        "keepAllServerTitle": "保留所有伺服器版本",
+        "keepAllServerBody": "在所有 {{count}} 個衝突中，您的變更將被捨棄，並保留伺服器版本。",
+        "errorsTitle": "未同步",
+        "errorsDescription": "伺服器未接受這些變更。它們將保留在此裝置上。",
+        "errorPermission": "您在伺服器上的帳戶無權進行此變更。",
+        "retry": "重試",
+        "whatSyncs": "同步項目",
+        "whatSyncsDescription": "關閉任何您希望僅保留在此裝置上的項目。",
+        "coreGroup": "Termix",
+        "notOnServer": "伺服器上沒有此項目",
+        "notOnDevice": "尚未同步至此裝置",
+        "localOnlyHint": "您也可以從設定中，將個別主機或資料夾僅保留在此裝置上。",
+        "originTitle": "連線來源",
+        "originDescription": "從此裝置連線至主機，或透過伺服器連線。您可以針對每個主機個別設定。",
+        "originLocal": "此裝置",
+        "originRemote": "伺服器",
+        "proxy": {
+          "title": "反向代理",
+          "description": "僅在伺服器前方有 Cloudflare Access 或登入頁面等機制時才需要設定。",
+          "saved": "已儲存",
+          "headersTitle": "額外標頭",
+          "headersHint": "會隨每個請求傳送至伺服器，例如 Cloudflare Access 服務權杖。",
+          "headerName": "標頭名稱",
+          "headerValue": "值",
+          "savedValue": "已儲存，輸入以變更",
+          "addHeader": "新增標頭",
+          "removeHeader": "移除標頭",
+          "basicAuthTitle": "使用者名稱與密碼",
+          "basicAuthHint": "用於在 Termix 之前要求輸入使用者名稱與密碼的代理伺服器。",
+          "username": "使用者名稱",
+          "password": "密碼",
+          "clientCertTitle": "用戶端憑證",
+          "clientCertHint": "用於要求憑證的伺服器或代理伺服器（雙向 TLS）。請使用 .pfx 或 .p12 檔案。系統憑證存放區中的憑證會自動載入。",
+          "chooseCert": "選擇檔案",
+          "noCert": "未選擇檔案",
+          "certPassphrase": "密碼片語",
+          "allowInvalidCertificate": "信任自我簽署憑證",
+          "allowInvalidCertificateHint": "僅適用於您自己的伺服器，且其憑證並非來自已知憑證授權單位時。",
+          "signIn": "登入登入代理",
+          "signInHint": "適用於 Authelia 或 Authentik 等登入代理。將開啟其登入頁面，並將 Cookie 保留為標頭。",
+          "signInTitle": "登入您的登入代理",
+          "signedIn": "已登入登入代理",
+          "signInNoCookie": "伺服器回應時未包含代理登入資訊，因此沒有內容可保留",
+          "signInFailed": "無法登入登入代理"
+        },
+        "minutesAgo_other": "{{count}} 分鐘前",
+        "hoursAgo_other": "{{count}} 小時前",
+        "pending_other": "{{count}} 項變更等待同步",
+        "problems": {
+          "invalidUrl": "這看起來不像有效的網址。",
+          "unreachable": "無法連線至伺服器。請檢查網址並確認伺服器正在運作。",
+          "unreachableWithReason": "無法連線至伺服器：{{reason}}",
+          "tlsUntrusted": "伺服器憑證不受信任。如果您使用的是自簽憑證的伺服器，請開啟下方的選項。",
+          "basicAuthRequired": "伺服器前方有機制要求輸入使用者名稱與密碼。請在下方輸入。",
+          "clientCertInvalid": "用戶端憑證或其密碼片語無效，或伺服器未接受該憑證。",
+          "proxyLogin": "回應的是登入頁面或代理，而非 Termix。請在下方登入，或新增所需的標頭，或檢查網址。",
+          "notTermix": "該地址沒有 Termix 伺服器。如果伺服器運行在特定路徑下，請包含該路徑，例如 https://example.com/termix。",
+          "syncOff": "該 Termix 伺服器已關閉同步外掛程式。管理員可在伺服器的「外掛程式」中將其開啟，然後再試一次。",
+          "versionMismatch": "該伺服器運行的是舊版 Termix。請更新至 2.9 或更新版本以進行連結。",
+          "differentAccount": "您已登入不同的帳戶。請登入此裝置所連結的帳戶，或先解除連結。"
+        },
+        "wizard": {
+          "title": "連結至 Termix 伺服器",
+          "reloginTitle": "重新登入",
+          "savedServers": "近期的伺服器",
+          "removeServer": "從清單中移除",
+          "serverDescription": "輸入您在瀏覽器中開啟 Termix 所使用的網址。",
+          "signinDescription": "登入 {{url}}",
+          "chooseDescription": "此裝置已有資料。您希望如何處理？",
+          "finishingDescription": "正在連結此裝置。",
+          "serverUrl": "伺服器網址",
+          "serverUrlHint": "例如 https://termix.example.com",
+          "showProxySettings": "反向代理設定",
+          "hideProxySettings": "隱藏反向代理設定",
+          "continue": "繼續",
+          "back": "返回",
+          "mergeTitle": "新增至我的帳戶",
+          "mergeBody_other": "此裝置上的 {{count}} 個項目將新增至您的帳戶。您的帳戶中已存在的項目將維持伺服器上的原狀。",
+          "replaceTitle": "以我的帳戶取代",
+          "replaceBody_other": "此裝置上的 {{count}} 個項目將被移除，且此裝置將從您的帳戶取得所有資料。僅保留在此裝置上的主機將繼續保留。",
+          "link": "連結",
+          "linking": "正在連結並執行首次同步...",
+          "linked": "已連結。您的資料正在同步。",
+          "signedInAgain": "已登入。同步已重新執行。"
+        },
+        "entities": {
+          "hosts": "主機",
+          "sshCredentials": "憑證",
+          "sshFolders": "資料夾",
+          "userPreferences": "偏好設定",
+          "pluginUserSettings": "外掛設定",
+          "sharedHosts": "與您分享的主機",
+          "sharedCredentials": "與您分享的憑證",
+          "vaultProfiles": "Vault 設定檔",
+          "snippetFolders": "程式碼片段資料夾",
+          "snippets": "程式碼片段",
+          "dashboardServiceLinks": "服務連結",
+          "homepageItems": "首頁項目",
+          "networkTopology": "網路拓撲圖",
+          "workspaces": "工作區",
+          "hostDefaults": "主機預設值",
+          "hostDefaultsAdmin": "伺服器主機預設值",
+          "aiProviders": "AI 服務提供者",
+          "homepageLayouts": "首頁版面配置",
+          "accountProfile": "帳戶個人資料"
+        },
+        "navTitle": "同步"
+      },
+      "onboarding": {
+        "desktopTitle": "您希望如何使用 Termix？",
+        "desktopBody": "您可以隨時從側邊欄的「同步」功能變更此設定。",
+        "desktopLocalTitle": "僅限此裝置",
+        "desktopLocalBody": "所有資料皆儲存於此，無需額外設定。",
+        "desktopLinkTitle": "連結至我的 Termix 伺服器",
+        "desktopLinkBody": "登入您的伺服器，即可在所有裝置上使用相同的主機與設定。",
+        "desktopLinked": "已連結至 {{server}}"
+      },
+      "common": {
+        "cancel": "取消",
+        "save": "儲存",
+        "error": "錯誤"
+      },
+      "errors": {
+        "authTokenMissing": "伺服器未回傳新的驗證權杖。請重新登入。",
+        "authTokenSaveFailed": "儲存驗證權杖失敗",
+        "failedExternalLogin": "啟動外部登入失敗",
+        "failedToLoadServer": "載入伺服器失敗"
+      },
+      "auth": {
+        "loadingServer": "正在載入伺服器...",
+        "serverAuthentication": "伺服器登入"
+      },
+      "settings": {
+        "host": {
+          "site": "遠端站台"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "當站台無法連線時發出警示",
+            "description": "當遠端站台停止回應或恢復連線時，傳送警示通知。"
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "列出遠端站台"
+        },
+        "refresh": {
+          "title": "重新整理遠端站台"
+        },
+        "site": "站台",
+        "sites": {
+          "title": "遠端站台"
+        }
+      },
+      "card": {
+        "title": "遠端站台",
+        "loading": "載入中",
+        "empty": "目前尚無遠端站台。",
+        "sites": "{{reachable}} / {{total}} 個站台可連線",
+        "hosts": "{{online}} 個主機線上，{{offline}} 個離線"
+      }
     }
   }
 }

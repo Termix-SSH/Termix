@@ -6396,6 +6396,280 @@
         "name": "Kasutusstatistika",
         "description": "Saadab väikese anonüümse igapäevase aruande, et saaksime näha, kuidas Termixit kasutatakse."
       }
+    },
+    "sync": {
+      "plugin": {
+        "name": "Sünkroonimine",
+        "description": "Sünkrooni lauaarvuti rakendus ühe või mitme serveriga ning haldage teisi Termixi servereid kaugkohtadena peamasterist."
+      },
+      "permissions": {
+        "sites": {
+          "title": "Kaugkohtade haldamine",
+          "description": "Lisage, muutke ja eemaldage kaugseisvaid Termixi kohti ning avage nende hostide sessioone."
+        }
+      },
+      "accounts": {
+        "title": "Kontod",
+        "switch": "Lülita kontole",
+        "thisDevice": "See seade",
+        "addServer": "Lisa server",
+        "addAccount": "Lisa konto",
+        "removeTitle": "Eemaldada see konto?",
+        "removeDescription": "Kontot {{name}} ja selle andmete koopia sellel seadmel kustutatakse. Server hoiab oma andmeid alles.",
+        "notLinked": "Pole veel serveriga seotud",
+        "signedIn": "Sisse logitud",
+        "signedInHere": "Sisse logitud ka selles brauseris",
+        "removeLabel": "Eemalda {{name}}"
+      },
+      "sites": {
+        "title": "Saidid",
+        "add": "Lisa sait",
+        "addTitle": "Lisa kaugsait",
+        "addHelp": "Loo teisel Termixi serveril API-klõps ja kleepi see siia. See server saab siis loetleda oma hoste ja avada neil sessioone. Klõpsu omanik seal otsustab, mida sa näed.",
+        "name": "Nimi",
+        "address": "Aadress",
+        "apiKey": "API- võti",
+        "apiKeyHint": "Loodud teisel serveril selle API-võtme seadetes.",
+        "added": "Sait lisatud",
+        "failed": "Sait lisati, kuid seda ei õnnestunud saavutada",
+        "refresh": "Värskenda",
+        "remove": "Eemalda",
+        "removeTitle": "Kas eemaldada see sait?",
+        "removeDescription": "{{name}} unustatakse siin. API-võti kehtib sellel serveril seni, kuni kustutate selle seal.",
+        "emptyTitle": "Puuduvad kaugsaidid",
+        "empty": "Lisa veel üks Termixi server ja selle SSH-majapidamised ilmuvad sinu majapidamiste nimekirja.",
+        "hostCount_one": "{{count}} majapidamine",
+        "hostCount_other": "{{count}} majapidamist",
+        "status": {
+          "pending": "Kontrollimine",
+          "ok": "Ühendatud",
+          "error": "Saavutamatu"
+        },
+        "stats": {
+          "sites": "Saidid",
+          "reachable": "Ühendatud",
+          "unreachable": "Saavutamatu",
+          "hosts": "Majapidamised",
+          "online": "Ühenduses",
+          "offline": "Väljas"
+        },
+        "intro": "Iga saidi SSH-majutid ilmuvad sinu majutite loendis kausta, mille nimi on sama mis saidil. Need on siin kirjutuskaitstud; muuda neid saidil. Nende sisselogimisandmed kopeeritakse siia, seega töötavad ka failid, tunnelid ja muud tööriistad.",
+        "edit": "Muuda",
+        "editTitle": "Muuda saidi andmeid",
+        "save": "Salvesta",
+        "saved": "Sait salvestatud",
+        "nameHint": "See on ka kausta nimi, kus asuvad selle saidi majutid.",
+        "apiKeyKeep": "Jäta tühjaks, et säilitada salvestatud võti.",
+        "shareWith": "Jaga majutid kasutajatega",
+        "shareHint": "Rollid, kes saavad neid näha ja avada. Vaikimisi ainult sina.",
+        "noRoles": "Valikuid ei ole.",
+        "remoteStatus": "Saidi olek: {{status}}"
+      },
+      "sync": {
+        "server": "Termixi server",
+        "account": "Konto",
+        "status": "Olek",
+        "never": "mitte kunagi",
+        "justNow": "just nüüd",
+        "actionFailed": "See ei õnnestunud. Proovi uuesti.",
+        "unlinkedTitle": "Ainult sellel seadmel",
+        "unlinkedBody": "Termix töötab sellel seadmel iseseisvalt. Ühenda see oma Termixi serveriga, et hoida kõik sünkroonis.",
+        "unlinkedPointHosts": "Teie peremehed, usaldusandmed, koodilõigud ja seaded liiguvad teiega kaasa igale seadmele.",
+        "unlinkedPointOffline": "Kõik töötab edasi ka siis, kui serverit ei saa saavutada, ja sünkroonib hiljem.",
+        "unlinkedPointAccount": "Te logite sisse oma serveri kontoga ja siin kuvatakse ka teiega jagatud peremehed.",
+        "linkButton": "Seosta serveriga",
+        "state": {
+          "syncing": "Sünkroonimine",
+          "offline": "Serverit ei saa saavutada",
+          "error": "Sünkroonimine peatunud",
+          "signedOut": "Logitud välja",
+          "synced": "Sünkroonitud {{time}}"
+        },
+        "signInAgain": "Logi uuesti sisse",
+        "syncNow": "Sünkrooni nüüd",
+        "unlink": "Ühenduse katkestamine",
+        "unlinked": "See seade ei ole enam seotud",
+        "unlinkTitle": "Kas katkestada selle seadme ühendus?",
+        "unlinkDescription": "Sünkroonimine peatub ja sisselogimine serverist väljub. Teiste poolt sinuga jagatud hostid eemaldatakse sellelt seadmelt igal juhul.",
+        "unlinkKeepTitle": "Hoia mu andmed siin",
+        "unlinkKeepBody": "Sinu hostid, sisselogimisandmed ja seaded jäävad sellele seadmele ja töötavad edasi iseseisvalt.",
+        "unlinkRemoveTitle": "Eemalda sünkroonitud andmed",
+        "unlinkRemoveBody": "Kõik serverist pärit andmed eemaldatakse sellelt seadmelt. Ainult sellel seadmel hoitavad hostid jäävad alles.",
+        "conflictsTitle": "Konfliktid",
+        "conflictsDescription": "Need on muudetud nii siin kui ka serveril samaaegselt. Kasutusel on serveri versioon. Hoidke oma versiooni, et saata see serverile selle asemel.",
+        "keepMine": "Hoida oma versioon",
+        "keepServer": "Hoida serveri versioon",
+        "keepAllMine": "Hoia kõik minu versioonid",
+        "keepAllServer": "Hoia kõik serveri versioonid",
+        "keepAllMineTitle": "Hoia kõik minu versioonid",
+        "keepAllMineBody": "Järgmisel sünkroonimisel asendavad sinu versioonid kõigis {{count}} konfliktis serveri versioone.",
+        "keepAllServerTitle": "Hoia kõik serveri versioonid",
+        "keepAllServerBody": "Sinu muudatused kõigis {{count}} konfliktis jäetakse vahele ja serveri versioonid jäävad alles.",
+        "errorsTitle": "Sünkroonimata",
+        "errorsDescription": "Server ei aktsepteerinud neid muudatusi. Need jäävad sellele seadmele.",
+        "errorPermission": "Teie serveri konto ei ole lubatud seda muudatust teha.",
+        "retry": "Proovi uuesti",
+        "whatSyncs": "Mis sünkroonitakse",
+        "whatSyncsDescription": "Lülitage välja kõik, mida soovite hoida ainult sellel seadmel.",
+        "coreGroup": "Termix",
+        "notOnServer": "Serveril seda pole",
+        "notOnDevice": "Sellel seadmel veel pole",
+        "localOnlyHint": "Saate hoida üksikuid hoste või kaustu ainult sellel seadmel nende seadistustest.",
+        "originTitle": "Ühenduste alguspunkt",
+        "originDescription": "Ühenduge hostidega sellelt seadmelt või serveri kaudu. Seda saab igal hostil eraldi muuta.",
+        "originLocal": "See seade",
+        "originRemote": "Server",
+        "proxy": {
+          "title": "Pöördproksü",
+          "description": "Vajalik ainult siis, kui serveri ees on näiteks Cloudflare Access või sisselogimisleht.",
+          "saved": "Salvestatud",
+          "headersTitle": "Lisapeadrid",
+          "headersHint": "Saadetakse koos igasõniga serverile, näiteks Cloudflare Accessi teenuse token.",
+          "headerName": "Pea nimi",
+          "headerValue": "Väärtus",
+          "savedValue": "Salvestatud, muutmiseks kirjutage",
+          "addHeader": "Lisa pea",
+          "removeHeader": "Eemalda pea",
+          "basicAuthTitle": "Kasutajanimi ja parool",
+          "basicAuthHint": "Proksy jaoks, mis küsib kasutajat ja parooli enne Termixi.",
+          "username": "Kasutajanimi",
+          "password": "Salasõna",
+          "clientCertTitle": "Kliendi sertifikaat",
+          "clientCertHint": "Serveri või proksy jaoks, mis nõuab sertifikaati (vastastikune TLS). Kasuta .pfx või .p12 faili. Süsteemi sertifikaadihoidlast võetakse sertifikaat automaatselt kasutusele.",
+          "chooseCert": "Vali fail",
+          "noCert": "Faili ei valitud",
+          "certPassphrase": "Parool",
+          "allowInvalidCertificate": "Usalda isesertifitseeritud sertifikaati",
+          "allowInvalidCertificateHint": "Ainult oma serveri jaoks, kui selle sertifikaat ei ole tuntud sertifitseerimisasutuselt.",
+          "signIn": "Logi sisse logini proksesse",
+          "signInHint": "Loginiproksesse, nagu Authelia või Authentik. Avab selle sisselogimislehe ja salvestab selle küpsise päiseks.",
+          "signInTitle": "Logi sisse oma loginiproksesse",
+          "signedIn": "Oled loginiproksesse sisse loginud",
+          "signInNoCookie": "Server vastas ilma proksesse sisselogimiseta, seega ei olnud midagi salvestada",
+          "signInFailed": "Ei õnnestunud loginiproksesse sisse logida"
+        },
+        "minutesAgo_one": "{{count}} minut tagasi",
+        "minutesAgo_other": "{{count}} minutit tagasi",
+        "hoursAgo_one": "{{count}} tund tagasi",
+        "hoursAgo_other": "{{count}} tundi tagasi",
+        "pending_one": "{{count}} muudatus ootab sünkroonimist",
+        "pending_other": "{{count}} muudatust ootab sünkroonimist",
+        "problems": {
+          "invalidUrl": "See ei näe välja nagu veebiaadress.",
+          "unreachable": "Serverit ei õnnestunud saavutada. Kontrolli aadressi ja veendu, et server töötab.",
+          "unreachableWithReason": "Serverit ei õnnestunud saavutada: {{reason}}",
+          "tlsUntrusted": "Serveri sertifikaati ei usaldata. Kui see on sinu enda server isesertifitseeritud sertifikaadiga, lülita sisse allolev valik.",
+          "basicAuthRequired": "Midagi serveri ees küsib kasutajat ja parooli. Sisesta need allolevasse väljasse.",
+          "clientCertInvalid": "Kliendi sertifikaat või selle parool ei kehti või server ei aktsepteerinud seda.",
+          "proxyLogin": "Termixi asemel vastas sisselogimisleht või proksess. Logi sellele allpool sisse või lisa vajalikud päised või kontrolli aadressi.",
+          "notTermix": "Sellel aadressil ei asu Termixi serverit. Kui see töötab teatud teel, sisalda see, näiteks https://example.com/termix.",
+          "syncOff": "Sellel Termixi serveril on Sünkroonimine-pliinis lülitatud välja. Serveri haldaja saab selle sisse lülitada Plugins (Pliinisid) menüüs ja seejärel uuesti proovida.",
+          "versionMismatch": "See server töötab vanema Termixi versiooniga. Uuenda see versioonile 2.9 või uuemale, et seostada.",
+          "differentAccount": "Oled sisseloginud teise kontoga. Logi sisse kontoga, millega see seade on seotud, või eemenda seos enne jätkamist."
+        },
+        "wizard": {
+          "title": "Seo Termixi serveriga",
+          "reloginTitle": "Logi uuesti sisse",
+          "savedServers": "Hiljutised serverid",
+          "removeServer": "Eemalda nimekirjast",
+          "serverDescription": "Sisesta aadress, mida kasutad Termixi avamiseks oma brauseris.",
+          "signinDescription": "Logi sisse aadressil {{url}}",
+          "chooseDescription": "Selles seadmes on juba andmeid. Mida sellega teha?",
+          "finishingDescription": "Seadme sidumine.",
+          "serverUrl": "Serveri aadress",
+          "serverUrlHint": "Näiteks https://termix.example.com",
+          "showProxySettings": "Pöördproksy seaded",
+          "hideProxySettings": "Peida pöördproksy seaded",
+          "continue": "Jätka",
+          "back": "Tagasi",
+          "mergeTitle": "Lisa see minu kontole",
+          "mergeBody_one": "Seadme üksus lisatakse sinu kontole. Kontol juba olemasolevad üksused jäävad serverisse muutumatuteks.",
+          "mergeBody_other": "Seadme {{count}} üksust lisatakse sinu kontole. Kontol juba olemasolevad üksused jäävad serverisse muutumatuteks.",
+          "replaceTitle": "Asenda see minu kontoga",
+          "replaceBody_one": "Seadme üksus eemaldatakse ja seade võtab kõik sinu kontolt. Ainult sellel seadmel hoitud pered jäävad alles.",
+          "replaceBody_other": "Seadme {{count}} üksust eemaldatakse ja seade võtab kõik sinu kontolt. Ainult sellel seadmel hoitud pered jäävad alles.",
+          "link": "Lingi",
+          "linking": "Seostamine ja esimese sünkroonimise käivitamine...",
+          "linked": "Seotud. Teie andmeid sünkroonitakse.",
+          "signedInAgain": "Sisselogitud. Sünkroonimine on uuesti käivitatud."
+        },
+        "entities": {
+          "hosts": "Peremed",
+          "sshCredentials": "Sisselogimisandmed",
+          "sshFolders": "Kaustad",
+          "userPreferences": "Eelistused",
+          "pluginUserSettings": "Päringu seaded",
+          "sharedHosts": "Teiega jagatud peremed",
+          "sharedCredentials": "Teiega jagatud sisselogimisandmed",
+          "vaultProfiles": "Vaulti profiilid",
+          "snippetFolders": "Koodilõikude kaustad",
+          "snippets": "Koodilõigud",
+          "dashboardServiceLinks": "Teenuste lingid",
+          "homepageItems": "Avalehe elemendid",
+          "networkTopology": "Võrgukaart",
+          "workspaces": "Tööruumid",
+          "hostDefaults": "Hosti vaikimisi seaded",
+          "hostDefaultsAdmin": "Serveri hosti vaikimisi seaded",
+          "aiProviders": "AI pakkujad",
+          "homepageLayouts": "Avalehe paigutused",
+          "accountProfile": "Kontoprofiil"
+        },
+        "navTitle": "Sünkroonimine"
+      },
+      "onboarding": {
+        "desktopTitle": "Kuidas soovid Termixit kasutada?",
+        "desktopBody": "Saad seda igal ajal külgriba Sünkroonimise menüüst muuta.",
+        "desktopLocalTitle": "Ainult sellel seadmel",
+        "desktopLocalBody": "Kõik salvestatakse siia. Midagi seadistada ei ole vaja.",
+        "desktopLinkTitle": "Minu Termixi serveriga",
+        "desktopLinkBody": "Logi oma serverisse sisse, et kasutada kõigil seadmetel samu hoste ja seadeid.",
+        "desktopLinked": "Seotud serveriga {{server}}"
+      },
+      "common": {
+        "cancel": "Tühista",
+        "save": "Salvesta",
+        "error": "Viga"
+      },
+      "errors": {
+        "authTokenMissing": "Server ei tagastanud uut autentimistokenit. Palun logi uuesti sisse.",
+        "authTokenSaveFailed": "Autentimistokeni salvestamine ebaõnnestus",
+        "failedExternalLogin": "Välise sisselogimise käivitamine ebaõnnestus",
+        "failedToLoadServer": "Serveri laadimine ebaõnnestus"
+      },
+      "auth": {
+        "loadingServer": "Serveri laadimine...",
+        "serverAuthentication": "Serveri sisselogimine"
+      },
+      "settings": {
+        "host": {
+          "site": "Kaugasukoht"
+        },
+        "admin": {
+          "alertOnSiteErrors": {
+            "label": "Teata, kui saidile ei saa ligi",
+            "description": "Saada teade, kui kaugserver lakkab vastamast ja kui ta uuesti vastama hakkab."
+          }
+        }
+      },
+      "operations": {
+        "list": {
+          "title": "Kaugserverite loendamine"
+        },
+        "refresh": {
+          "title": "Kaugserveri värskendamine"
+        },
+        "site": "Server",
+        "sites": {
+          "title": "Kaugserverid"
+        }
+      },
+      "card": {
+        "title": "Kaugserverid",
+        "loading": "Laadimine",
+        "empty": "Kaugservereid pole veel lisatud.",
+        "sites": "{{reachable}}/{{total}} serverit saadaval",
+        "hosts": "{{online}} serverit online, {{offline}} offline"
+      }
     }
   }
 }
