@@ -28,6 +28,10 @@
 - Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work
 - Plugin screens take the app's colors from one list of theme colors
 
+### Fixed
+
+- termix-recover and npm run recover start again
+
 ### Removed
 
 - Tunnel gateways. Owners see a notice on the Tunnels page
