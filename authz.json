@@ -503,6 +503,89 @@
     "GET /plugin-api/core/plugins/public-manifest": {
       "access": "public"
     },
+    "GET /plugin-api/host-status": {
+      "access": "user"
+    },
+    "POST /plugin-api/host-status/refresh": {
+      "access": "user"
+    },
+    "GET /plugin-api/host-status/settings": {
+      "access": "admin"
+    },
+    "PUT /plugin-api/host-status/settings": {
+      "access": "admin"
+    },
+    "POST /plugin-api/totp/backup-codes": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/totp/disable": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/totp/enable": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/totp/setup": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "GET /plugin-api/totp/status": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/authenticate/options": {
+      "access": "public",
+      "allow": ["setup"]
+    },
+    "GET /plugin-api/webauthn/credentials": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "DELETE /plugin-api/webauthn/credentials/:credentialId": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "webauthn.credentials"
+      },
+      "params": {
+        "credentialId": "=authz-none"
+      },
+      "destructive": true,
+      "allow": ["setup"],
+      "allowed": "any",
+      "note": "Deletes only the caller own keys",
+      "filtered": true
+    },
+    "GET /plugin-api/webauthn/login-options": {
+      "access": "public",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/register/options": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/register/verify": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "GET /plugin-api/webauthn/second-factor": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/second-factor/disable": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/second-factor/enable": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/second-factor/proof-options": {
+      "access": "user",
+      "allow": ["setup"]
+    },
     "WS /plugin-ws/core/ssh-relay": {
       "access": "user",
       "resource": {

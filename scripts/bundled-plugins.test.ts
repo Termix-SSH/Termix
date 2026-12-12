@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import * as tar from "tar";
 import {
+  builtInFeatureIds,
   parseBundledPlugins,
   loadBundledPlugins,
   fetchArtifact,
@@ -745,5 +746,79 @@ describe("plugin profiles", () => {
     expect(pluginsForProfile(real, "standard").length).toBeLessThan(
       real.length,
     );
+  });
+});
+
+describe("features built into core", () => {
+  const index = {
+    plugins: ["alpha", "beta"].map((id) => ({
+      id,
+      versions: [
+        {
+          version: "1.0.0",
+          url: `https://example.test/${id}.tmxplug`,
+          sha256: SHA,
+        },
+      ],
+    })),
+  };
+
+  it("reads built-in ids from feature folders with a manifest", () => {
+    const root = tempDir();
+    const features = path.join(root, "src", "backend", "features");
+    fs.mkdirSync(path.join(features, "alpha"), { recursive: true });
+    fs.writeFileSync(path.join(features, "alpha", "manifest.ts"), "");
+    fs.mkdirSync(path.join(features, "helpers"));
+    expect([...builtInFeatureIds(root)]).toEqual(["alpha"]);
+    expect(builtInFeatureIds(tempDir()).size).toBe(0);
+  });
+
+  it("never pins a built-in feature from the registry", () => {
+    const builtIn = new Set(["alpha"]);
+    expect(
+      pinsFromIndex(index, null, [], null, {}, builtIn).map(
+        (pin: { id: string }) => pin.id,
+      ),
+    ).toEqual(["beta"]);
+    expect(
+      pinsFromIndex(index, ["alpha", "beta"], [], null, {}, builtIn).map(
+        (pin: { id: string }) => pin.id,
+      ),
+    ).toEqual(["beta"]);
+  });
+
+  it("never stages or builds a local repo of a built-in feature", () => {
+    const dir = tempDir();
+    for (const id of ["a", "b"]) {
+      const root = path.join(dir, `Plugin-${id}`);
+      fs.mkdirSync(path.join(root, "src"), { recursive: true });
+      fs.mkdirSync(path.join(root, "node_modules"));
+      fs.writeFileSync(
+        path.join(root, "manifest.json"),
+        JSON.stringify({ id }),
+      );
+      fs.writeFileSync(path.join(root, "src", "index.ts"), "x");
+    }
+    fs.mkdirSync(path.join(dir, "Plugin-b", "dist"));
+    fs.mkdirSync(path.join(dir, "Plugin-a", "dist"));
+    const builtIn = new Set(["a"]);
+    expect([...findLocalPluginBuilds(dir, builtIn).keys()]).toEqual(["b"]);
+    const run: string[] = [];
+    rebuildLocalPlugins(
+      dir,
+      null,
+      (_repo: string, id: string) => run.push(id),
+      builtIn,
+    );
+    expect(run).not.toContain("a");
+  });
+
+  it("keeps built-in features out of the real file", () => {
+    const real = loadBundledPlugins(path.resolve(__dirname, ".."));
+    const builtIn = builtInFeatureIds(path.resolve(__dirname, ".."));
+    expect(builtIn.size).toBeGreaterThan(0);
+    expect(
+      real.filter((entry: { id: string }) => builtIn.has(entry.id)),
+    ).toEqual([]);
   });
 });

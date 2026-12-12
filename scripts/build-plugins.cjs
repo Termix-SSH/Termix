@@ -13,6 +13,7 @@
  * changed since its last build is rebuilt first with this checkout's SDK, so
  * SDK edits apply without publishing, then any built one (has
  * dist/) is copied in place of its pin, or added when it has no pin.
+ * Repos of features built into core are skipped.
  */
 
 const crypto = require("node:crypto");

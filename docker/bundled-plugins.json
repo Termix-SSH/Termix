@@ -184,17 +184,6 @@
       }
     },
     {
-      "id": "host-status",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Host-Status/releases/download/v1.2.1/host-status-1.2.1.tmxplug",
-      "sha256": "98bd2f7798e8dd43fc18ace5cd25330c0775803713e25f511df8eae133d4eb90",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
-    },
-    {
       "id": "hosts-config",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Hosts-Config/releases/download/v1.2.1/hosts-config-1.2.1.tmxplug",
@@ -519,17 +508,6 @@
       "tier": "full"
     },
     {
-      "id": "totp",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-TOTP/releases/download/v1.1.0/totp-1.1.0.tmxplug",
-      "sha256": "3f71d8d1b7a64ed9d9321c8cb1b526aa0113a2bd5cb199fe9a6d63274cb02df4",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
-    },
-    {
       "id": "tunnels",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Tunnels/releases/download/v1.5.1/tunnels-1.5.1.tmxplug",
@@ -609,17 +587,6 @@
       "url": "https://github.com/Termix-SSH/Plugin-Web-Servers/releases/download/v1.1.0/web-servers-1.1.0.tmxplug",
       "sha256": "b968beb19705f81b82009518cd592c281dc37dfc292c7a8df4a8dd2ec40744dd",
       "tier": "full"
-    },
-    {
-      "id": "webauthn",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-WebAuthn/releases/download/v1.4.0/webauthn-1.4.0.tmxplug",
-      "sha256": "ecde6ffcdf61dc7c6da9889d394b60a576f704133ee361d6cc4acf5bfaa216ae",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
     },
     {
       "id": "wireguard",

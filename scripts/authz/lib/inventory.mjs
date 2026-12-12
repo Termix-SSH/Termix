@@ -214,10 +214,15 @@ export function scanCore(coreDir) {
     }
   }
 
+  // A built-in feature's router is served at /plugin-api/<id>.
+  const featureMount = (file) => {
+    const match = /\/src\/backend\/features\/([a-z0-9-]+)\//.exec(file);
+    return match ? [`/plugin-api/${match[1]}`] : null;
+  };
   const rows = [];
   const unresolved = [];
   for (const c of calls) {
-    const prefixes = prefix.get(`${c.file}|${c.recv}`);
+    const prefixes = prefix.get(`${c.file}|${c.recv}`) ?? featureMount(c.file);
     if (!prefixes) {
       unresolved.push(
         `${c.method} ${c.path} (${path.relative(coreDir, c.file)}:${c.line})`,

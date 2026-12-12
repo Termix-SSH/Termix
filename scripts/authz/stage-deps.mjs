@@ -5,16 +5,18 @@
 //   node scripts/authz/stage-deps.mjs <pluginDir> <outDir>
 //   node scripts/authz/stage-deps.mjs --seed <outDir>
 //
-// The seed also needs totp and login-security (pending, setup and expired
-// sessions), so those are built too unless they are the plugin itself.
-// --seed builds those plus alerts and host-status, for core's own run: pinned releases can
-// still be builds for an older plugin API that core no longer runs.
+// The seed also needs login-security (pending, setup and expired sessions),
+// so it is built too unless it is the plugin itself. --seed builds it plus
+// alerts, for core's own run: pinned releases can still be builds for an
+// older plugin API that core no longer runs. Features built into core are
+// never built here.
 //
 // Repos come from the official registry index. Only source is cloned: CI must
 // never download a .tmxplug, which would count as a download.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { newestDevBranch } from "./lib/dev-branch.mjs";
 
 const INDEX =
@@ -28,10 +30,12 @@ if (!pluginDir || !outDir) {
 }
 
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-const HARNESS = ["totp", "login-security"];
-// Core's own run also needs an operation to run (alerts) and a host status
-// provider (host-status) for those routes.
-const CORE_SEED = [...HARNESS, "alerts", "host-status"];
+const HARNESS = ["login-security"];
+// Core's own run also needs an operation to run (alerts).
+const CORE_SEED = [...HARNESS, "alerts"];
+const builtIn = createRequire(import.meta.url)(
+  "../lib/bundled-plugins.cjs",
+).builtInFeatureIds();
 // npm.cmd needs a shell on Windows; git must not get one (paths with spaces).
 const run = (cmd, args, cwd) =>
   execFileSync(cmd, args, { cwd, stdio: "inherit", shell: cmd === "npm.cmd" });
@@ -59,7 +63,7 @@ async function main() {
     ];
     first = false;
     for (const id of wanted) {
-      if (done.has(id)) continue;
+      if (done.has(id) || builtIn.has(id)) continue;
       done.add(id);
       const repository = byId.get(id)?.repository;
       if (

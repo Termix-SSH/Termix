@@ -25,6 +25,9 @@
  * theme) a fresh install shows. Core finds the default look this way, so it
  * never names a plugin. Such a plugin always starts enabled and cannot be
  * uninstalled, only swapped for another look.
+ *
+ * Features built into core (src/backend/features/<id>/) are never pinned,
+ * staged or built here, even when the registry or ../Plugins still has them.
  */
 
 const crypto = require("node:crypto");
@@ -37,6 +40,23 @@ const ENV_NAME = /^[A-Z][A-Z0-9_]*$/;
 const ONBOARDING_KEYS = new Set(["recommended", "consent", "enabledByEnv"]);
 const SHA256 = /^[0-9a-f]{64}$/;
 const PROFILES = ["minimal", "standard", "full"];
+const CORE_ROOT = path.resolve(__dirname, "..", "..");
+
+/** Ids of the features built into core: folders with a manifest.ts. */
+function builtInFeatureIds(root = CORE_ROOT) {
+  const dir = path.join(root, "src", "backend", "features");
+  if (!fs.existsSync(dir)) return new Set();
+  return new Set(
+    fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() &&
+          fs.existsSync(path.join(dir, entry.name, "manifest.ts")),
+      )
+      .map((entry) => entry.name),
+  );
+}
 /** Stages no plugin, for an image that gets its plugins mounted (CI budgets). */
 const EMPTY_PROFILE = "none";
 const DEFAULT_PROFILE = "standard";
@@ -336,11 +356,14 @@ function pinsFromIndex(
   current = [],
   coreVersion = null,
   defaults = {},
+  builtIn = builtInFeatureIds(),
 ) {
   const plugins = Array.isArray(index?.plugins) ? index.plugins : [];
   const byId = new Map(plugins.map((plugin) => [plugin.id, plugin]));
   const currentById = new Map(current.map((entry) => [entry.id, entry]));
-  const wanted = ids ?? plugins.map((plugin) => plugin.id);
+  const wanted = (ids ?? plugins.map((plugin) => plugin.id)).filter(
+    (id) => !builtIn.has(id),
+  );
   const pins = [...wanted].sort().map((id) => {
     const listed = byId.get(id);
     // gated holds releases that need a newer Termix than old builds check for.
@@ -392,7 +415,7 @@ const LOCAL_FILES = [
  * Built plugin repos under dir (each with manifest.json and dist/), by id.
  * Used in development to stage local plugin builds instead of the pins.
  */
-function findLocalPluginBuilds(dir) {
+function findLocalPluginBuilds(dir, builtIn = builtInFeatureIds()) {
   const builds = new Map();
   if (!dir || !fs.existsSync(dir)) return builds;
   for (const name of fs.readdirSync(dir)) {
@@ -402,7 +425,9 @@ function findLocalPluginBuilds(dir) {
     if (!fs.existsSync(path.join(repo, "dist"))) continue;
     try {
       const { id } = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-      if (typeof id === "string" && ID.test(id)) builds.set(id, repo);
+      if (typeof id === "string" && ID.test(id) && !builtIn.has(id)) {
+        builds.set(id, repo);
+      }
     } catch {
       // not a plugin repo
     }
@@ -470,7 +495,7 @@ function localSdkBuildCommand() {
  * Builds each plugin repo whose build is missing or out of date. ids limits
  * it to those plugins; null builds every one.
  */
-function rebuildLocalPlugins(dir, ids, run) {
+function rebuildLocalPlugins(dir, ids, run, builtIn = builtInFeatureIds()) {
   const rebuilt = [];
   if (!dir || !fs.existsSync(dir)) return rebuilt;
   for (const name of fs.readdirSync(dir)) {
@@ -484,6 +509,7 @@ function rebuildLocalPlugins(dir, ids, run) {
     } catch {
       continue;
     }
+    if (builtIn.has(id)) continue;
     if ((ids && !ids.has(id)) || !isLocalBuildStale(repo, LOCAL_SDK_CLI))
       continue;
     run(repo, id);
@@ -522,6 +548,7 @@ function copyLocalBuild(repo, destination) {
 
 module.exports = {
   PROFILES,
+  builtInFeatureIds,
   resolveProfile,
   pluginsForProfile,
   findLocalPluginBuilds,
