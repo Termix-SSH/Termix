@@ -44,9 +44,14 @@ describe("needsSecondFactorSetup", () => {
     expect(await needsSecondFactorSetup()).toBe(false);
   });
 
-  it("is false when the check fails", async () => {
+  it("is false when the check fails at startup", async () => {
     api.getUserInfo.mockRejectedValue(new Error("offline"));
     expect(await needsSecondFactorSetup()).toBe(false);
+  });
+
+  it("keeps setup open when the check fails while it is shown", async () => {
+    api.getUserInfo.mockRejectedValue(new Error("offline"));
+    expect(await needsSecondFactorSetup(true)).toBe(true);
   });
 });
 
@@ -61,7 +66,7 @@ describe("SecondFactorSetup", () => {
     expect(onLogout).toHaveBeenCalledTimes(1);
   });
 
-  it("opens the app once a factor is set up", async () => {
+  it("waits for the user to save recovery codes before continuing", async () => {
     const onDone = vi.fn();
     render(<SecondFactorSetup onDone={onDone} onLogout={vi.fn()} />);
     await act(async () => {
@@ -72,7 +77,20 @@ describe("SecondFactorSetup", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5_000);
     });
+    expect(onDone).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "common.continue" }));
     expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers no way on while the check fails", async () => {
+    render(<SecondFactorSetup onDone={vi.fn()} onLogout={vi.fn()} />);
+    api.getUserInfo.mockRejectedValue(new Error("offline"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_000);
+    });
+    expect(screen.queryByRole("button", { name: "common.continue" })).toBe(
+      null,
+    );
   });
 
   it("stops watching after it closes", async () => {

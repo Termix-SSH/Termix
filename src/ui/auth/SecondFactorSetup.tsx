@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/button";
@@ -10,7 +10,7 @@ const POLL_MS = 5_000;
 /**
  * Shown instead of the app when an admin requires two-step login and this
  * account has no second factor yet. Setting one up lifts the restriction on
- * the server, so the screen watches for that and then opens the app.
+ * the server, so the screen lets the user save their recovery codes before continuing.
  */
 export function SecondFactorSetup({
   onDone,
@@ -21,18 +21,21 @@ export function SecondFactorSetup({
 }) {
   const { t } = useTranslation();
 
+  const [ready, setReady] = useState(false);
+
   useEffect(() => {
+    if (ready) return;
     let live = true;
     const timer = window.setInterval(() => {
-      void needsSecondFactorSetup().then((still) => {
-        if (live && !still) onDone();
+      void needsSecondFactorSetup(true).then((still) => {
+        if (live && !still) setReady(true);
       });
     }, POLL_MS);
     return () => {
       live = false;
       window.clearInterval(timer);
     };
-  }, [onDone]);
+  }, [ready]);
 
   return (
     <div
@@ -49,7 +52,8 @@ export function SecondFactorSetup({
           {t("auth.factorSetup.body")}
         </p>
         <AuthEnrollmentSections factorsOnly />
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
+          {ready && <Button onClick={onDone}>{t("common.continue")}</Button>}
           <Button variant="outline" onClick={onLogout}>
             <LogOut className="size-4" />
             {t("auth.factorSetup.signOut")}
