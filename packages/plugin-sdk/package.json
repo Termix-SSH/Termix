@@ -124,7 +124,9 @@
     "README.md",
     "CHANGELOG.md",
     "PLUGIN-GUIDE.md",
-    "client.d.ts"
+    "client.d.ts",
+    "bridge-contract.json",
+    "stable-api.json"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
