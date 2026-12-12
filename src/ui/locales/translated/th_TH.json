@@ -3655,6 +3655,558 @@
         "limits": "ใช้ SMB 2 กับ NTLMv2 ยังไม่รองรับแชร์ที่ต้องการ SMB 3 การเข้ารหัส หรือการเซ็นชื่อ เช่น Windows 11 24H2 โดยค่าเริ่มต้น",
         "guestNote": "เชื่อมต่อในฐานะแขกโดยไม่ต้องใช้รหัสผ่าน"
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "กำลังเชื่อมต่อกับเซสชัน {{type}}...",
+        "checkingGuacd": "กำลังตรวจสอบบริการเดสก์ท็อประยะไกล...",
+        "requestingToken": "กำลังขอโทเค็นการเชื่อมต่อ {{type}}...",
+        "openingSession": "กำลังเปิดเซสชัน {{type}}...",
+        "negotiating": "กำลังเจรจาการจับมือ (handshake) {{type}}...",
+        "reconnectingAfterLost": "การเชื่อมต่อขาดขณะแท็บถูกซ่อน กำลังเชื่อมต่อใหม่...",
+        "connectionLost": "การเชื่อมต่อขาดและไม่สามารถกู้คืนได้ กรุณาเชื่อมต่อใหม่เพื่อลองอีกครั้ง",
+        "sessionReady": "เซสชัน {{type}} พร้อมใช้งานแล้ว",
+        "connectionError": "ข้อผิดพลาดในการเชื่อมต่อ",
+        "clipboardWaiting": "คัดลอกข้อความในเซสชันแล้ว คลิกหรือกดปุ่มที่นี่เพื่อวางลงในคลิปบอร์ด เปิด Termix ผ่าน HTTPS เพื่อคัดลอกทันที",
+        "failedToConnect": "ไม่สามารถรับโทเค็นการเชื่อมต่อได้",
+        "requestAccess": "ขอสิทธิ์เข้าถึง",
+        "verifyAccess": "ยืนยัน",
+        "hostNotFound": "ไม่พบโฮสต์",
+        "noHostSelected": "ไม่ได้เลือกโฮสต์",
+        "guacdUnavailable": "guacd ภายนอกไม่ตอบสนอง โปรดตรวจสอบว่ากำลังทำงานอยู่ หรือปิดใช้งาน \"ใช้ guacd ภายนอก\" ในการตั้งค่าเดสก์ท็อประยะไกล",
+        "credentialPromptTitle": "ป้อนข้อมูลเข้าสู่ระบบ RDP",
+        "credentialPromptDescription": "โฮสต์นี้ถูกตั้งค่าให้ขอข้อมูลเข้าสู่ระบบเมื่อเชื่อมต่อ ข้อมูลเหล่านี้จะใช้เฉพาะในเซสชันนี้และไม่ถูกบันทึกไว้",
+        "connect": "เชื่อมต่อ",
+        "files": {
+          "title": "ไฟล์ไดรฟ์",
+          "parent": "ไดเรกทอรีหลัก",
+          "refresh": "รีเฟรช",
+          "empty": "โฟลเดอร์นี้ว่างเปล่า",
+          "listFailed": "ไม่สามารถอ่านโฟลเดอร์นี้ได้",
+          "download": "ดาวน์โหลด",
+          "downloadFailed": "ไม่สามารถดาวน์โหลด {{name}} ได้",
+          "upload": "อัปโหลดไฟล์",
+          "uploading": "กำลังอัปโหลด {{name}}...",
+          "uploaded": "อัปโหลด {{name}} เรียบร้อย",
+          "uploadFailed": "ไม่สามารถอัปโหลด {{name}} ได้",
+          "uploadDisabled": "การอัปโหลดถูกปิดใช้งานสำหรับการเชื่อมต่อนี้",
+          "driveUnavailable": "เปิดใช้งานการเปลี่ยนเส้นทางไดรฟ์ RDP ก่อนอัปโหลดไฟล์",
+          "driveNotWritable": "Termix ไม่สามารถเขียนไปยังโฟลเดอร์ไดรฟ์ได้ โปรดตรวจสอบ RDP_DRIVE_PATH หรือ GUACD_DRIVE_PATH (หากใช้ guacd ภายนอก) และสิทธิ์การเข้าถึง",
+          "dropToUpload": "วางไฟล์เพื่ออัปโหลด"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (ล็อกหน้าจอ)",
+          "winKey": "ปุ่ม Windows",
+          "superL": "Super+L (ล็อกหน้าจอ)",
+          "superKey": "ปุ่ม Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (ล็อกหน้าจอ)",
+          "cmdKey": "ปุ่ม Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (กดค้างอยู่ - คลิกเพื่อปล่อย)",
+          "stickyInactive": "{{key}} (คลิกเพื่อกดค้าง)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "ลูกศรขึ้น",
+          "arrowDown": "ลูกศรลง",
+          "arrowLeft": "ลูกศรซ้าย",
+          "arrowRight": "ลูกศรขวา",
+          "fnToggle": "ปุ่มฟังก์ชัน",
+          "zoomIn": "ซูมเข้า",
+          "zoomOut": "ซูมออก",
+          "resetZoom": "รีเซ็ตการซูม",
+          "fitToScreen": "พอดีกับหน้าจอ",
+          "switchToTrackpad": "สลับเป็นโหมดแทร็กแพด (ลากเพื่อเลื่อนเคอร์เซอร์ แตะเพื่อคลิก)",
+          "switchToTouch": "สลับเป็นโหมดสัมผัส (แตะตรงตำแหน่งที่ต้องการคลิก)",
+          "label": "แถบเครื่องมือเดสก์ท็อประยะไกล",
+          "more": "เพิ่มเติม",
+          "items": {
+            "files": "ไฟล์",
+            "touchMode": "โหมดสัมผัส",
+            "zoom": "ซูม",
+            "lock": "ล็อกหน้าจอ",
+            "metaKey": "ปุ่มระบบ",
+            "modifiers": "ปุ่มแก้ไขแบบค้าง",
+            "arrows": "ปุ่มลูกศร",
+            "forceQuit": "บังคับปิด",
+            "macLock": "ล็อกหน้าจอ",
+            "spotlight": "Spotlight",
+            "logoff": "ออกจากระบบ",
+            "record": "บันทึก",
+            "softKeyboard": "คีย์บอร์ด",
+            "paste": "วาง",
+            "viewOnly": "ดูเท่านั้น"
+          },
+          "hints": {
+            "files": "แสดงเมื่อเปิดไดรฟ์ RDP แล้ว",
+            "touchMode": "เฉพาะบนหน้าจอสัมผัส",
+            "modifiers": "ปุ่ม Ctrl, Alt, Shift และปุ่มระบบจะค้างไว้จนกว่าจะกดปุ่มถัดไป",
+            "logoff": "ออกจากระบบ Windows โดยเรียกใช้คำสั่ง logoff จากกล่อง Run เซสชันต้องเปิดอยู่และแสดงเดสก์ท็อป",
+            "record": "เริ่มหรือหยุดการบันทึกเซสชันนี้ จำเป็นต้องใช้ปลั๊กอิน Session Recording และเอนจินในตัว",
+            "softKeyboard": "แสดงคีย์บอร์ดบนหน้าจอสำหรับโทรศัพท์หรือแท็บเล็ต",
+            "viewOnly": "หยุดส่งการคลิกเมาส์และการพิมพ์คีย์บอร์ด เพื่อให้คุณสามารถดูได้โดยไม่มีการเปลี่ยนแปลงใดๆ"
+          },
+          "option": "Option",
+          "logoffConfirm": "ต้องการออกจากระบบ Windows นี้หรือไม่ งานที่ยังไม่ได้บันทึกจะสูญหาย",
+          "recordStart": "เริ่มบันทึก",
+          "recordStop": "หยุดบันทึก",
+          "recordStarted": "เริ่มบันทึกแล้ว",
+          "recordStopped": "บันทึกเซสชันแล้วใน Session Recording",
+          "recordFailed": "ไม่สามารถเปลี่ยนการบันทึกได้",
+          "recordRequired": "ผู้ดูแลระบบกำหนดให้ต้องบันทึกหน้าจอสำหรับโฮสต์นี้",
+          "recordRequiredLabel": "กำลังบันทึก (จำเป็น)",
+          "showKeyboard": "แสดงคีย์บอร์ด",
+          "pasteUnavailable": "ไม่สามารถอ่านคลิปบอร์ดได้ กรุณาโฟกัสที่เซสชันแล้วกดปุ่มลัดสำหรับการวาง",
+          "viewOnlyOn": "เปิดโหมดดูเท่านั้นอยู่ คลิกเพื่อส่งการป้อนข้อมูลอีกครั้ง",
+          "viewOnlyOff": "เปิดโหมดดูเท่านั้น"
+        },
+        "disabled": "Remote Desktop ถูกปิดใช้งาน ผู้ดูแลระบบสามารถเปิดใช้งานได้ในส่วนการตั้งค่า",
+        "viewOnlyStarted": "โหมดดูเท่านั้น: ไม่มีการส่งการคลิกเมาส์และการพิมพ์คีย์บอร์ดของคุณ"
+      },
+      "hosts": {
+        "nativeRdpOpened": "เปิดใน Windows Remote Desktop แล้ว",
+        "nativeRdpFailed": "เปิด Windows Remote Desktop ไม่สำเร็จ",
+        "openNativeRdp": "เปิดใน Windows Remote Desktop",
+        "guac": {
+          "toolbar": "แถบเครื่องมือ",
+          "connection": "การเชื่อมต่อ",
+          "authentication": "การตรวจสอบสิทธิ์",
+          "storedCredential": "ข้อมูลรับรองที่บันทึกไว้",
+          "authMethod": "วิธีการตรวจสอบสิทธิ์",
+          "authTypeDirect": "โดยตรง",
+          "authTypeCredential": "ข้อมูลรับรอง",
+          "authTypeNone": "ไม่มี",
+          "authTypeNoneDesc": "ไม่ได้บันทึกข้อมูลรับรองใดๆ คุณจะถูกขอให้ป้อนชื่อผู้ใช้และรหัสผ่านทุกครั้งเมื่อเชื่อมต่อ และจะไม่ถูกบันทึก",
+          "selectCredential": "เลือกข้อมูลรับรอง...",
+          "connectionSettings": "การตั้งค่าการเชื่อมต่อ",
+          "displaySettings": "การตั้งค่าการแสดงผล",
+          "audioSettings": "การตั้งค่าเสียง",
+          "rdpPerformance": "ประสิทธิภาพ RDP",
+          "deviceRedirection": "การเปลี่ยนเส้นทางอุปกรณ์",
+          "session": "เซสชัน",
+          "gateway": "เกตเวย์",
+          "remoteApp": "RemoteApp",
+          "clipboard": "คลิปบอร์ด",
+          "sessionRecording": "การบันทึกเซสชัน",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "การตั้งค่า VNC",
+          "terminalSettings": "การตั้งค่าเทอร์มินัล",
+          "rdpPort": "พอร์ต RDP",
+          "username": "ชื่อผู้ใช้",
+          "password": "รหัสผ่าน",
+          "passwordSaved": "บันทึกรหัสผ่านแล้ว พิมพ์เพื่อเปลี่ยน",
+          "domain": "โดเมน",
+          "securityMode": "โหมดความปลอดภัย",
+          "width": "ความกว้าง",
+          "height": "ความสูง",
+          "dpi": "DPI",
+          "clientName": "ชื่อไคลเอนต์",
+          "initialProgram": "โปรแกรมเริ่มต้น",
+          "serverLayout": "เลย์เอาต์เซิร์ฟเวอร์",
+          "timezone": "เขตเวลา",
+          "loadBalanceInfo": "ข้อมูลการปรับสมดุลโหลด / คูปอง",
+          "kdcUrl": "ที่อยู่ KDC ของ Kerberos",
+          "kdcUrlDesc": "โดเมนคอนโทรลเลอร์สำหรับการเข้าสู่ระบบด้วย Kerberos สำหรับบัญชีใน Protected Users จำเป็นต้องใช้เอนจินในตัว ระบุชื่อโฮสต์ด้วยชื่อ DNS และกรอกโดเมนให้ครบ ทิ้งว่างไว้หากใช้ NTLM",
+          "loadBalanceInfoDesc": "คุกกี้ของ RD Connection Broker สำหรับการปรับสมดุลโหลดของฟาร์ม RDS (เช่น tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd Proxy (ไม่บังคับ)",
+          "guacdHostname": "โฮสต์ guacd",
+          "guacdHostnamePlaceholder": "ค่าเริ่มต้นทั่วโลก",
+          "guacdPort": "พอร์ต guacd",
+          "guacdProxyDesc": "Termix จะเชื่อมต่อกับโฮสต์นี้โดยตรง กำหนดเซิร์ฟเวอร์ guacd เฉพาะเมื่อต้องการให้โฮสต์นี้ผ่าน guacd ของคุณเอง ทิ้งว่างไว้เพื่อใช้การตั้งค่าทั่วโลก",
+          "guacdAdminOnly": "เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถเปลี่ยนเซิร์ฟเวอร์ guacd สำหรับโฮสต์ได้",
+          "guacdSaveHostFirst": "บันทึกโฮสต์ก่อน จากนั้นตั้งค่าเซิร์ฟเวอร์ guacd ของมันที่นี่",
+          "guacdSave": "บันทึกเซิร์ฟเวอร์ guacd",
+          "guacdSaved": "บันทึกเซิร์ฟเวอร์ guacd แล้ว",
+          "guacdSaveFailed": "บันทึกเซิร์ฟเวอร์ guacd ไม่สำเร็จ",
+          "gatewayHostname": "ชื่อโฮสต์เกตเวย์",
+          "gatewayPort": "พอร์ตเกตเวย์",
+          "gatewayUsername": "ชื่อผู้ใช้เกตเวย์",
+          "gatewayPassword": "รหัสผ่านเกตเวย์",
+          "gatewayDomain": "โดเมนเกตเวย์",
+          "gatewayNote": "RD Gateway ต้องการ guacd ภายนอก โฮสต์ที่มีเกตเวย์จะเชื่อมต่อกับเกตเวย์นั้นเมื่อมีการตั้งค่า ในส่วนการตั้งค่า Remote Desktop หรือภายใต้ guacd Proxy",
+          "remoteAppProgram": "โปรแกรม RemoteApp",
+          "workingDirectory": "ไดเรกทอรีทำงาน",
+          "arguments": "อาร์กิวเมนต์",
+          "normalizeLineEndings": "ปรับบรรทัดให้มาตรฐาน",
+          "macAddress": "ที่อยู่ MAC",
+          "broadcastAddress": "ที่อยู่ Broadcast",
+          "udpPort": "พอร์ต UDP",
+          "waitTimeS": "เวลาในการรอ (วิ.)",
+          "driveName": "ชื่อไดรฟ์",
+          "ignoreCertificate": "ละเว้นใบรับรอง",
+          "ignoreCertificateDesc": "อนุญาตการเชื่อมต่อกับโฮสต์ที่ใช้ใบรับรองที่ลงนามด้วยตนเอง",
+          "forceLossless": "บังคับใช้ Lossless",
+          "forceLosslessDesc": "บังคับใช้การเข้ารหัสภาพแบบ Lossless (คุณภาพสูงขึ้น ใช้แบนด์วิดท์มากขึ้น)",
+          "disableAudio": "ปิดใช้งานเสียง",
+          "disableAudioDesc": "ปิดเสียงทั้งหมดจากเซสชันระยะไกล",
+          "enableAudioInput": "เปิดใช้งานอินพุตเสียง (ไมโครโฟน)",
+          "enableAudioInputDesc": "ส่งต่อไมโครโฟนท้องถิ่นไปยังเซสชันระยะไกล | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
+          "wallpaper": "วอลเปเปอร์",
+          "wallpaperDesc": "แสดงวอลเปเปอร์เดสก์ท็อป (การปิดใช้งานจะปรับปรุงประสิทธิภาพ)",
+          "theming": "ธีม",
+          "themingDesc": "เปิดใช้งานธีมและสไตล์ภาพ",
+          "fontSmoothing": "การปรับความคมชัดของฟอนต์",
+          "fontSmoothingDesc": "เปิดใช้งานการเรนเดอร์ฟอนต์ ClearType",
+          "fullWindowDrag": "ลากหน้าต่างเต็มรูปแบบ",
+          "fullWindowDragDesc": "แสดงเนื้อหาหน้าต่างขณะลาก",
+          "desktopComposition": "การประกอบเดสก์ท็อป",
+          "desktopCompositionDesc": "เปิดใช้งานเอฟเฟกต์กระจก Aero",
+          "menuAnimations": "แอนิเมชันเมนู",
+          "menuAnimationsDesc": "เปิดใช้งานแอนิเมชันจางหายและเลื่อนของเมนู",
+          "disableBitmapCaching": "ปิดใช้งานแคชบิตแมป",
+          "disableBitmapCachingDesc": "ปิดใช้งานแคชบิตแมป (อาจช่วยแก้ปัญหาภาพกระพริบ) | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
+          "disableOffscreenCaching": "ปิดใช้งานแคชออฟสกรีน",
+          "disableOffscreenCachingDesc": "ปิดใช้งานแคชออฟสกรีน | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
+          "disableGlyphCaching": "ปิดใช้งานแคชกลิฟ",
+          "disableGlyphCachingDesc": "ปิดใช้งานแคชกลิฟ | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
+          "enableGfx": "เปิดใช้งาน GFX",
+          "enableGfxDesc": "ใช้ RemoteFX graphics pipeline | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
+          "enablePrinting": "เปิดใช้งานการพิมพ์",
+          "enablePrintingDesc": "เปลี่ยนเส้นทางเครื่องพิมพ์ท้องถิ่นไปยังเซสชันระยะไกล",
+          "enableDriveRedirection": "เปิดใช้งานการเปลี่ยนเส้นทางไดรฟ์",
+          "enableDriveRedirectionDesc": "แมปโฟลเดอร์ท้องถิ่นเป็นไดรฟ์ในเซสชันระยะไกล",
+          "disableDownload": "ปิดใช้งานการดาวน์โหลด",
+          "disableDownloadDesc": "ป้องกันการดาวน์โหลดไฟล์จากเซสชันระยะไกล",
+          "disableUpload": "ปิดใช้งานการอัปโหลด",
+          "disableUploadDesc": "ป้องกันการอัปโหลดไฟล์ไปยังเซสชันระยะไกล",
+          "enableTouch": "เปิดใช้งานการสัมผัส",
+          "enableTouchDesc": "เปิดใช้งานการส่งต่ออินพุตแบบสัมผัส | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
+          "consoleSession": "เซสชันคอนโซล",
+          "consoleSessionDesc": "เชื่อมต่อกับคอนโซล (เซสชัน 0) แทนที่จะเป็นเซสชันใหม่",
+          "sendWolPacket": "ส่งแพ็กเก็ต WOL",
+          "sendWolPacketDesc": "ส่งแพ็กเก็ตเวทมนตร์เพื่อปลุกโฮสต์นี้ก่อนเชื่อมต่อ",
+          "disableCopy": "ปิดใช้งานการคัดลอก",
+          "disableCopyDesc": "ป้องกันการคัดลอกข้อความจากเซสชันระยะไกล",
+          "disablePaste": "ปิดใช้งานการวาง",
+          "disablePasteDesc": "ป้องกันการวางข้อความลงในเซสชันระยะไกล",
+          "excludeOutput": "ยกเว้นเอาต์พุต",
+          "excludeOutputDesc": "ไม่บันทึกเอาต์พุตหน้าจอ (เฉพาะข้อมูลเมตา)",
+          "excludeMouse": "ยกเว้นเมาส์",
+          "excludeMouseDesc": "ไม่บันทึกการเคลื่อนไหวของเมาส์",
+          "includeKeystrokes": "รวมการกดปุ่ม",
+          "includeKeystrokesDesc": "บันทึกการกดปุ่มดิบเพิ่มเติมจากผลลัพธ์บนหน้าจอ",
+          "vncPort": "พอร์ต VNC",
+          "vncPassword": "รหัสผ่าน VNC",
+          "vncUsernameOptional": "ชื่อผู้ใช้ (ไม่บังคับ)",
+          "vncLeaveBlank": "เว้นว่างไว้หากไม่จำเป็น",
+          "cursorMode": "โหมดเคอร์เซอร์",
+          "swapRedBlue": "สลับแดง/น้ำเงิน",
+          "swapRedBlueDesc": "สลับช่องสัญญาณสีแดงและน้ำเงิน (แก้ไขปัญหาระบบสีบางประการ)",
+          "readOnly": "อ่านอย่างเดียว",
+          "readOnlyDesc": "ดูหน้าจอระยะไกลโดยไม่ส่งข้อมูลป้อนเข้าใดๆ",
+          "telnetPort": "พอร์ต Telnet",
+          "terminalType": "ประเภทเทอร์มินัล",
+          "fontName": "ชื่อฟอนต์",
+          "fontNameDesc": "ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น เครื่องมือในตัวใช้ฟอนต์ monospace ของตัวเอง",
+          "fontSize": "ขนาดฟอนต์",
+          "colorScheme": "ชุดสี",
+          "backspaceKey": "ปุ่ม Backspace",
+          "colorDepth": "ความลึกของสี",
+          "resizeMethod": "วิธีการปรับขนาด",
+          "driveNamePlaceholder": "ไดรฟ์ Termix",
+          "options": {
+            "any": "ทั้งหมด",
+            "auto": "อัตโนมัติ",
+            "nlaExtended": "NLA Extended",
+            "color8": "8-bit",
+            "color16": "16-bit",
+            "color24": "24-bit",
+            "color32": "32-bit",
+            "displayUpdate": "การอัปเดตหน้าจอ",
+            "reconnect": "เชื่อมต่อใหม่",
+            "preserve": "รักษาไว้",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "ท้องถิ่น",
+            "remote": "ระยะไกล",
+            "failsafe": "failsafe",
+            "blackOnWhite": "ดำบนขาว",
+            "whiteOnBlack": "ขาวบนดำ",
+            "grayOnBlack": "เทาบนดำ",
+            "greenOnBlack": "เขียวบนดำ"
+          },
+          "ardSettings": "การตั้งค่า Apple Remote Desktop",
+          "ardPort": "พอร์ต ARD",
+          "ardPassword": "รหัสผ่าน macOS",
+          "ardUsername": "ชื่อผู้ใช้ macOS",
+          "ardLeaveBlank": "เว้นว่างไว้หากต้องการใช้เฉพาะรหัสผ่าน VNC"
+        },
+        "remoteDesktop": "เดสก์ท็อประยะไกล",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "เครือข่ายเสมือน",
+        "unencryptedShell": "เชลล์ที่ไม่มีการเข้ารหัส",
+        "remoteDesktopNotes": "หมายเหตุ",
+        "userDefaultsNote": "การตั้งค่าที่คุณไม่เปลี่ยนแปลงจะยึดตามค่าเริ่มต้นของโฮสต์",
+        "connectionOriginNote": "ในแอปเดสก์ท็อป RDP VNC และ Telnet จะทำงานบนอุปกรณ์นี้เมื่อโฮสต์ถูกตั้งค่าเป็นค่าเริ่มต้น (Default) เช่นเดียวกับ SSH เลือกเซิร์ฟเวอร์ระยะไกลหากต้องการให้ทำงานบนเซิร์ฟเวอร์แทน",
+        "docsLink": "ดูเอกสาร",
+        "connectionOriginGuacamoleNote": "RDP VNC และ Telnet จะทำงานบนอุปกรณ์นี้ตามค่าเริ่มต้น เช่นเดียวกับ SSH เลือกเซิร์ฟเวอร์ระยะไกลหากต้องการให้ทำงานบนเซิร์ฟเวอร์แทน",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac Screen Sharing",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "ตั้งค่าเดสก์ท็อประยะไกล",
+        "guacdBuiltin": "เดสก์ท็อปรันอยู่ใน Termix แล้ว จึงไม่จำเป็นต้องตั้งค่าเพิ่มเติม",
+        "guacdIntro": "การตั้งค่าเดสก์ท็อประยะไกลถูกกำหนดให้ใช้ guacd ของคุณ ตรวจสอบว่า guacd ตอบสนอง หรือชี้ Termix ไปยัง guacd",
+        "guacdChecking": "กำลังค้นหา guacd",
+        "guacdConnected": "guacd กำลังทำงานที่ {{address}}",
+        "guacdMissing": "guacd ไม่ตอบกลับที่ {{address}}",
+        "guacdMissingDesc": "คุณสามารถดำเนินการต่อและตั้งค่าในภายหลัง เซสชันเดสก์ท็อประยะไกลจะไม่สามารถเชื่อมต่อได้จนกว่า guacd จะตอบกลับ",
+        "guacdCheckFailed": "ไม่สามารถตรวจสอบ guacd ได้",
+        "guacdComposeTitle": "เพิ่มลงในไฟล์ docker compose ของคุณ",
+        "guacdSaveAndCheck": "บันทึกและตรวจสอบ",
+        "guacdEnvNote": "หากมีการตั้งค่า GUACD_URL, GUACD_HOST หรือ GUACD_PORT บนเซิร์ฟเวอร์ ค่าเหล่านั้นจะมีความสำคัญเหนือกว่าค่านี้"
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "ความลึกของสี",
+            "description": "ใช้สำหรับโฮสต์ RDP ที่ยังคงใช้ค่าเริ่มต้น"
+          },
+          "resizeMethod": {
+            "label": "วิธีการปรับขนาด",
+            "description": "กำหนดว่าหน้าจอระยะไกลจะปรับตามขนาดหน้าต่างอย่างไร"
+          },
+          "resizeDisplayUpdate": "อัปเดตการแสดงผล",
+          "resizeReconnect": "เชื่อมต่อใหม่",
+          "inherit": "สืบทอด",
+          "on": "เปิด",
+          "off": "ปิด",
+          "forceLossless": {
+            "label": "บังคับใช้การเข้ารหัสแบบไม่สูญเสียข้อมูล",
+            "description": "บังคับใช้การเข้ารหัสภาพแบบไม่สูญเสียข้อมูล (คุณภาพสูงขึ้น ใช้แบนด์วิดท์มากขึ้น)"
+          },
+          "enableWallpaper": {
+            "label": "วอลเปเปอร์",
+            "description": "แสดงวอลเปเปอร์เดสก์ท็อป (การปิดใช้งานจะช่วยให้ประสิทธิภาพดีขึ้น)"
+          },
+          "enableFontSmoothing": {
+            "label": "การปรับความคมชัดของฟอนต์",
+            "description": "เปิดใช้งานการเรนเดอร์ฟอนต์ ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "การประกอบเดสก์ท็อป",
+            "description": "เปิดใช้งานเอฟเฟกต์กระจก Aero"
+          },
+          "disableAudio": {
+            "label": "ปิดใช้งานเสียง",
+            "description": "ปิดเสียงทั้งหมดจากเซสชันระยะไกล"
+          },
+          "enablePrinting": {
+            "label": "เปิดใช้งานการพิมพ์",
+            "description": "เปลี่ยนเส้นทางเครื่องพิมพ์ท้องถิ่นไปยังเซสชันระยะไกล"
+          },
+          "enableDrive": {
+            "label": "เปิดใช้งานการเปลี่ยนเส้นทางไดรฟ์",
+            "description": "แมปโฟลเดอร์ท้องถิ่นเป็นไดรฟ์ในเซสชันระยะไกล"
+          },
+          "disableCopy": {
+            "label": "ปิดใช้งานการคัดลอก",
+            "description": "ป้องกันไม่ให้คัดลอกข้อความจากเซสชันระยะไกล"
+          },
+          "disablePaste": {
+            "label": "ปิดใช้งานการวาง",
+            "description": "ป้องกันไม่ให้วางข้อความลงในเซสชันระยะไกล"
+          },
+          "colorDepth16": "16 บิต",
+          "colorDepth24": "24 บิต",
+          "colorDepth32": "32 บิต",
+          "quickConnectViewOnly": {
+            "label": "เริ่มเซสชัน Quick Connect ในโหมดดูเท่านั้น",
+            "description": "เซสชัน RDP, VNC และ ARD ของ Quick Connect จะเปิดขึ้นโดยไม่ส่งการคลิกเมาส์และการพิมพ์คีย์บอร์ดของคุณ เปิดการป้อนข้อมูลจากแถบเครื่องมือเมื่อต้องการดำเนินการ"
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "เปิดใช้งานเดสก์ท็อประยะไกล",
+            "description": "อนุญาตการเชื่อมต่อ RDP VNC และ Telnet"
+          },
+          "useGuacd": {
+            "label": "ใช้ guacd ภายนอก",
+            "description": "Termix จะจัดการ RDP, VNC และ Telnet ด้วยตัวเอง เปิดใช้งานตัวเลือกนี้เพื่อส่งการเชื่อมต่อเหล่านี้ไปยัง guacd ของคุณเองแทน ค่า REMOTE_DESKTOP_ENGINE จะแทนที่การตั้งค่านี้"
+          },
+          "guacdUrl": {
+            "label": "URL ของ guacd",
+            "description": "ตำแหน่งที่ guacd รับฟังการเชื่อมต่อ ในรูปแบบ host:port ตัวแปรสภาพแวดล้อม GUACD_URL, GUACD_HOST และ GUACD_PORT จะแทนที่ค่านี้",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "ที่อยู่ guacd สำหรับแต่ละโฮสต์"
+          },
+          "hostGuacdMigrated": {
+            "label": "ที่อยู่ guacd สำหรับแต่ละโฮสต์ถูกย้ายแล้ว"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "พอร์ต RDP"
+          },
+          "vncPort": {
+            "label": "พอร์ต VNC"
+          },
+          "telnetPort": {
+            "label": "พอร์ต Telnet"
+          },
+          "rdpSecurity": {
+            "label": "โหมดความปลอดภัย RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "เพิกเฉยต่อข้อผิดพลาดของใบรับรอง"
+          },
+          "guacamoleConfig": {
+            "label": "การตั้งค่าการเชื่อมต่อ"
+          },
+          "enableToolbar": {
+            "label": "แถบเครื่องมือเดสก์ท็อประยะไกล",
+            "description": "แสดงแถบเครื่องมือในเซสชัน RDP, VNC, ARD และ Telnet"
+          },
+          "displayGroup": "การแสดงผล",
+          "displayDefaultsTab": "เดสก์ท็อประยะไกล",
+          "toolbarPosition": {
+            "label": "ตำแหน่งแถบเครื่องมือ",
+            "description": "แสดงแถบเครื่องมือไว้ด้านบนหรือด้านล่างของเซสชัน",
+            "top": "ด้านบน",
+            "bottom": "ด้านล่าง"
+          },
+          "toolbarLabels": {
+            "label": "ป้ายชื่อแถบเครื่องมือ",
+            "description": "แสดงชื่อถัดจากไอคอน หรือแสดงเฉพาะไอคอน ชื่อจะซ่อนอัตโนมัติเมื่อพื้นที่ไม่เพียงพอ",
+            "labeled": "ไอคอนและชื่อ",
+            "icons": "ไอคอนเท่านั้น"
+          },
+          "toolbarButtons": {
+            "label": "ปุ่มในแถบเครื่องมือ",
+            "description": "เลือกปุ่มที่จะแสดงและลำดับการวาง ปุ่มที่แสดงไม่หมดจะถูกย้ายไปอยู่ในเมนูเพิ่มเติม",
+            "reset": "รีเซ็ต",
+            "moveUp": "เลื่อนขึ้น",
+            "moveDown": "เลื่อนลง"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "พอร์ต ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "พอร์ต IP โดยตรงของ RustDesk"
+          },
+          "rustdeskId": {
+            "label": "ID ของ RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "การเข้าถึง IP โดยตรงของ RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "เซสชัน IP โดยตรงของ RustDesk ที่ไม่มีการเข้ารหัส"
+          },
+          "rustdeskIdServer": {
+            "label": "เซิร์ฟเวอร์ ID ของ RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "เซิร์ฟเวอร์รีเลย์ของ RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "คีย์เซิร์ฟเวอร์ของ RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "พอร์ตของ Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "พีซีของ Moonlight Web"
+          },
+          "moonlightAppId": {
+            "label": "แอปพลิเคชันของ Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "อัตราบิตของ Moonlight"
+          },
+          "moonlightFps": {
+            "label": "อัตราเฟรมของ Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "โปรโตคอลการส่งข้อมูลของ Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "เชื่อมต่อ RDP ใหม่โดยอัตโนมัติ",
+            "description": "เชื่อมต่อใหม่เมื่อเซสชัน RDP หลุด เปิดใช้งานเพื่อเชื่อมต่อใหม่โดยอัตโนมัติ ปิดเพื่อเชื่อมต่อด้วยตนเองและหลีกเลี่ยงการขัดจังหวะเซสชันที่เปิดจากไคลเอนต์อื่น"
+          },
+          "rdpAutoResize": {
+            "label": "ปรับขนาด RDP โดยอัตโนมัติ",
+            "description": "ปรับความละเอียดระยะไกลเมื่อหน้าต่างเปลี่ยนขนาด ปิดเพื่อรักษาขนาดที่เลือกไว้เมื่อเชื่อมต่อจนกว่าจะเชื่อมต่อใหม่"
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "เชื่อมต่อด้วย RDP",
+        "connectVnc": "เชื่อมต่อด้วย VNC",
+        "connectTelnet": "เชื่อมต่อด้วย Telnet",
+        "connectArd": "เชื่อมต่อด้วย Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "แชร์เซสชันเดสก์ท็อประยะไกล",
+          "description": "อนุญาตให้การแชร์เซสชันและห้องทำงานร่วมกันแสดงเซสชัน RDP, VNC และ Telnet ของผู้ใช้รายนี้ให้ผู้อื่นเห็น"
+        },
+        "monitor": {
+          "title": "ดูเซสชันเดสก์ท็อปรีโมตของทุกคน",
+          "description": "อนุญาตให้ฟีเจอร์อื่นๆ เช่น การบันทึกเซสชัน สามารถแสดงรายการ ดู และปิดเซสชัน RDP, VNC และ Telnet ของผู้ใช้ทุกคนได้"
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "จำเป็นต้องมีเซิร์ฟเวอร์ระยะไกล โปรดเชื่อมต่อเซิร์ฟเวอร์ระยะไกลในหน้าการตั้งค่าเพื่อใช้ประเภทการเชื่อมต่อนี้"
+      },
+      "plugin": {
+        "name": "เดสก์ท็อประยะไกล",
+        "description": "เซสชัน RDP, VNC และ Telnet ในเบราว์เซอร์ พร้อมการคัดลอกข้อความ โอนย้ายไฟล์ การแชร์ และการบันทึก"
+      },
+      "operations": {
+        "check": {
+          "title": "ตรวจสอบพอร์ตเดสก์ท็อปรีโมต"
+        },
+        "ports": {
+          "title": "เดสก์ท็อปรีโมต"
+        },
+        "sessions": {
+          "title": "เปิดเซสชันรีโมต"
+        },
+        "session": {
+          "title": "เซสชันรีโมต",
+          "protocol": "ประเภท",
+          "started": "เริ่มต้นเมื่อ"
+        }
+      },
+      "card": {
+        "title": "เซสชันรีโมต",
+        "loading": "กำลังโหลด...",
+        "empty": "ไม่มีเซสชันรีโมตที่เปิดอยู่"
+      }
     }
   }
 }

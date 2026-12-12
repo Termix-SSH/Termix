@@ -3760,6 +3760,558 @@
         "limits": "SMB 2-t használ NTLMv2-vel. Azok a megosztások, amelyekhez SMB 3, titkosítás vagy aláírás szükséges, például a Windows 11 24H2 alapértelmezett beállításai, még nem támogatottak.",
         "guestNote": "Vendégként csatlakozik jelszó nélkül."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Csatlakozás a(z) {{type}} munkamenethez...",
+        "checkingGuacd": "Távoli asztal szolgáltatás ellenőrzése...",
+        "requestingToken": "{{type}} kapcsolati token kérése...",
+        "openingSession": "{{type}} munkamenet megnyitása...",
+        "negotiating": "{{type}} kézfogás tárgyalása...",
+        "reconnectingAfterLost": "A kapcsolat megszakadt, miközben a lap rejtve volt. Újra csatlakozás...",
+        "connectionLost": "A kapcsolat megszakadt, és nem sikerült helyreállítani. Csatlakozzon újra a próbálkozáshoz.",
+        "sessionReady": "A(z) {{type}} munkamenet készen áll",
+        "connectionError": "Kapcsolati hiba",
+        "clipboardWaiting": "Szöveg másolva a munkamenetben. Kattintson ide, vagy nyomjon meg egy billentyűt, hogy a vágólapra helyezze. Nyissa meg a Termixet HTTPS-en keresztül a azonnali másoláshoz.",
+        "failedToConnect": "Nem sikerült megszerezni a kapcsolati tokent",
+        "requestAccess": "Hozzáférés kérése",
+        "verifyAccess": "Ellenőrzés",
+        "hostNotFound": "A gazdagép nem található",
+        "noHostSelected": "Nincs kiválasztva gazdagép",
+        "guacdUnavailable": "A külső guacd nem válaszol. Ellenőrizze, hogy fut-e, vagy kapcsolja ki a Külső guacd használata opciót a Távoli asztal beállításaiban.",
+        "credentialPromptTitle": "RDP hitelesítő adatok megadása",
+        "credentialPromptDescription": "Ez a gazdagép úgy van beállítva, hogy csatlakozáskor kérje a hitelesítő adatokat. Ezeket csak az aktuális munkamenetben használjuk, és nem mentjük el őket.",
+        "connect": "Csatlakozás",
+        "files": {
+          "title": "Meghajtó fájlok",
+          "parent": "Szülőkönyvtár",
+          "refresh": "Frissítés",
+          "empty": "Ez a mappa üres",
+          "listFailed": "Nem sikerült olvasni ezt a mappát",
+          "download": "Letöltés",
+          "downloadFailed": "Nem sikerült letölteni a(z) {{name}} fájlt",
+          "upload": "Fájlok feltöltése",
+          "uploading": "{{name}} feltöltése...",
+          "uploaded": "{{name}} feltöltve",
+          "uploadFailed": "Nem sikerült feltölteni a(z) {{name}} fájlt",
+          "uploadDisabled": "A feltöltés letiltva ezen a kapcsolaton",
+          "driveUnavailable": "Engedélyezze az RDP meghajtó-átirányítást a fájlok feltöltése előtt",
+          "driveNotWritable": "A Termix nem írhat a meghajtó mappájába. Ellenőrizze az RDP_DRIVE_PATH, vagy külső guacd esetén a GUACD_DRIVE_PATH értékét, valamint a jogosultságokat.",
+          "dropToUpload": "Húzza ide a fájlokat a feltöltéshez"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Képernyőzár)",
+          "winKey": "Windows billentyű",
+          "superL": "Super+L (Képernyőzár)",
+          "superKey": "Super billentyű",
+          "super": "Super",
+          "cmdL": "Cmd+L (Képernyőzár)",
+          "cmdKey": "Command billentyű",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (lenyomva – kattintson a felengedéshez)",
+          "stickyInactive": "{{key}} (kattintson a lenyomáshoz)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Fel nyíl",
+          "arrowDown": "Le nyíl",
+          "arrowLeft": "Balra nyíl",
+          "arrowRight": "Jobbra nyíl",
+          "fnToggle": "Funkciós billentyűk",
+          "zoomIn": "Nagyítás",
+          "zoomOut": "Kicsinyítés",
+          "resetZoom": "Nagyítás visszaállítása",
+          "fitToScreen": "Képernyőhöz igazítás",
+          "switchToTrackpad": "Átkapcsolás érintőpad módra (húzással mozgatja a kurzort, koppintással kattint)",
+          "switchToTouch": "Átkapcsolás érintő módra (koppintson közvetlenül a kívánt helyre)",
+          "label": "Távoli asztal eszköztár",
+          "more": "Továbbiak",
+          "items": {
+            "files": "Fájlok",
+            "touchMode": "Érintő mód",
+            "zoom": "Nagyítás",
+            "lock": "Képernyőzár",
+            "metaKey": "Rendszerbillentyű",
+            "modifiers": "Ragadós módosító billentyűk",
+            "arrows": "Nyilak",
+            "forceQuit": "Kényszerített kilépés",
+            "macLock": "Képernyőzár",
+            "spotlight": "Spotlight",
+            "logoff": "Kijelentkezés",
+            "record": "Felvétel",
+            "softKeyboard": "Billentyűzet",
+            "paste": "Beillesztés",
+            "viewOnly": "Csak megtekintés"
+          },
+          "hints": {
+            "files": "Csak akkor jelenik meg, ha az RDP-meghajtó be van kapcsolva",
+            "touchMode": "Csak érintőképernyőn",
+            "modifiers": "A Ctrl, Alt, Shift és a rendszerbillentyű lenyomva marad a következő billentyűig",
+            "logoff": "Kijelentkezik a Windowsból a logoff parancs futtatásával a Futtató ablakból. A munkamenetnek nyitottnak kell lennie, és meg kell jelenítenie az asztalt.",
+            "record": "Egy munkamenet-felvétel indítását vagy leállítását kezdeményezi. Szükséges a Session Recording bővítmény és a beépített motor.",
+            "softKeyboard": "Megjeleníti a képernyőbillentyűzetet telefonon vagy táblagépen",
+            "viewOnly": "Leállítja az egér és billentyűzet bemenetek küldését, így csak nézhet, anélkül, hogy bármit is módosítana."
+          },
+          "option": "Option",
+          "logoffConfirm": "Kijelentkezik ebből a Windows munkamenetből? A mentetlen munka elveszik.",
+          "recordStart": "Felvétel indítása",
+          "recordStop": "Felvétel leállítása",
+          "recordStarted": "Felvétel elindítva",
+          "recordStopped": "Felvétel mentve a Session Recordingba",
+          "recordFailed": "Nem sikerült módosítani a felvételt",
+          "recordRequired": "Egy rendszergazda kötelezővé tette a felvételt ezen a hoszton",
+          "recordRequiredLabel": "Felvétel (kötelező)",
+          "showKeyboard": "Billentyűzet megjelenítése",
+          "pasteUnavailable": "Nem sikerült beolvasni a vágólap tartalmát. Kattintson a munkamenetre, majd nyomja meg a beillesztés gyorsbillentyűjét.",
+          "viewOnlyOn": "Csak megtekintés mód bekapcsolva. Kattintson ide a bemenet újraküldéséhez",
+          "viewOnlyOff": "Csak megtekintés mód bekapcsolása"
+        },
+        "disabled": "A Távoli asztal kikapcsolva van. Egy rendszergazda bekapcsolhatja a Beállításokban.",
+        "viewOnlyStarted": "Csak megtekintés: az egér és billentyűzet bemenetek nem kerülnek küldésre"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Megnyitva a Windows Távoli asztalban",
+        "nativeRdpFailed": "Nem sikerült megnyitni a Windows Távoli asztalt",
+        "openNativeRdp": "Megnyitás a Windows Távoli asztalban",
+        "guac": {
+          "toolbar": "Eszköztár",
+          "connection": "Kapcsolat",
+          "authentication": "Hitelesítés",
+          "storedCredential": "Mentett hitelesítő adat",
+          "authMethod": "Hitelesítési módszer",
+          "authTypeDirect": "Közvetlen",
+          "authTypeCredential": "Hitelesítő adat",
+          "authTypeNone": "Nincs",
+          "authTypeNoneDesc": "Nincsenek mentett hitelesítő adatok. Minden kapcsolódáskor felkéri felhasználónév és jelszó megadására; ezek nem kerülnek mentésre.",
+          "selectCredential": "Válasszon egy hitelesítő adatot...",
+          "connectionSettings": "Kapcsolati beállítások",
+          "displaySettings": "Kijelző beállítások",
+          "audioSettings": "Hangbeállítások",
+          "rdpPerformance": "RDP teljesítmény",
+          "deviceRedirection": "Eszközátirányítás",
+          "session": "Munkamenet",
+          "gateway": "Kapuhely",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Vágólap",
+          "sessionRecording": "Munkamenet rögzítése",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC beállítások",
+          "terminalSettings": "Terminál beállítások",
+          "rdpPort": "RDP port",
+          "username": "Felhasználónév",
+          "password": "Jelszó",
+          "passwordSaved": "Jelszó mentve, gépeljen a módosításhoz",
+          "domain": "Domain",
+          "securityMode": "Biztonsági mód",
+          "width": "Szélesség",
+          "height": "Magasság",
+          "dpi": "DPI",
+          "clientName": "Kliens neve",
+          "initialProgram": "Kezdőprogram",
+          "serverLayout": "Szerver elrendezés",
+          "timezone": "Időzóna",
+          "loadBalanceInfo": "Terheléselosztási információ / Cookie",
+          "kdcUrl": "Kerberos KDC-cím",
+          "kdcUrlDesc": "Kerberos-bejelentkezéshez szükséges tartományvezérlő a Protected Users fiókokhoz. A beépített motor, a DNS-névvel megadott gazdagép és a kitöltött tartomány szükséges. Hagyja üresen NTLM esetén.",
+          "loadBalanceInfoDesc": "RD Connection Broker cookie az RDS farm terheléselosztásához (pl. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd proxy (opcionális)",
+          "guacdHostname": "guacd gazdagép",
+          "guacdHostnamePlaceholder": "Globális alapértelmezett",
+          "guacdPort": "guacd port",
+          "guacdProxyDesc": "A Termix közvetlenül csatlakozik ehhez a gazdagéphez. Csak akkor adj meg egy guacd szervert, ha ezt a gazdagépet a saját guacd-n keresztül szeretnéd elérni. Hagyd üresen a globális beállítás használatához.",
+          "guacdAdminOnly": "Csak a rendszergazdák módosíthatják egy gazdagép guacd szerverét.",
+          "guacdSaveHostFirst": "Először mentse el a gazdagépet, majd állítsa be itt a guacd szerverét.",
+          "guacdSave": "guacd szerver mentése",
+          "guacdSaved": "guacd szerver mentve",
+          "guacdSaveFailed": "Nem sikerült menteni a guacd szervert",
+          "gatewayHostname": "Kapuhely gépnév",
+          "gatewayPort": "Kapuhely port",
+          "gatewayUsername": "Kapuhely felhasználónév",
+          "gatewayPassword": "Kapujelszó",
+          "gatewayDomain": "Kapudomain",
+          "gatewayNote": "Az RD Gateway külső guacd-t igényel. A gateway-t használó gazdagépek ahhoz csatlakoznak, ha be van állítva a Távoli asztal beállításaiban vagy a guacd Proxy alatt.",
+          "remoteAppProgram": "RemoteApp-program",
+          "workingDirectory": "Munkakönyvtár",
+          "arguments": "Argumentumok",
+          "normalizeLineEndings": "Sorcsoportok normalizálása",
+          "macAddress": "MAC-cím",
+          "broadcastAddress": "Broadcast-cím",
+          "udpPort": "UDP-port",
+          "waitTimeS": "Várakozási idő (mp)",
+          "driveName": "Meghajtónév",
+          "ignoreCertificate": "Tanúsítvány figyelmen kívül hagyása",
+          "ignoreCertificateDesc": "Önaláírt tanúsítvánnyal rendelkező hostokhoz való csatlakozás engedélyezése",
+          "forceLossless": "Veszteségmentesség kényszerítése",
+          "forceLosslessDesc": "Veszteségmentes képkódolás kényszerítése (magasabb minőség, nagyobb sávszélesség)",
+          "disableAudio": "Hang letiltása",
+          "disableAudioDesc": "Minden hang némítása a távoli munkamenetben",
+          "enableAudioInput": "Hangbemenet engedélyezése (mikrofon)",
+          "enableAudioInputDesc": "Helyi mikrofon továbbítása a távoli munkamenetbe | Csak külső guacd esetén",
+          "wallpaper": "Asztali háttérkép",
+          "wallpaperDesc": "Asztali háttérkép megjelenítése (a letiltás javítja a teljesítményt)",
+          "theming": "Témák",
+          "themingDesc": "Vizuális témák és stílusok engedélyezése",
+          "fontSmoothing": "Betűtípus-élesítés",
+          "fontSmoothingDesc": "ClearType betűtípus-leképezés engedélyezése",
+          "fullWindowDrag": "Teljes ablak húzása",
+          "fullWindowDragDesc": "Ablaktartalom megjelenítése húzás közben",
+          "desktopComposition": "Asztali kompozíció",
+          "desktopCompositionDesc": "Aero üveghatások engedélyezése",
+          "menuAnimations": "Menüanimációk",
+          "menuAnimationsDesc": "Menühalványodási és csúszó animációk engedélyezése",
+          "disableBitmapCaching": "Bitmap-gyorsítótár letiltása",
+          "disableBitmapCachingDesc": "Bitmap-gyorsítótár kikapcsolása (segíthet a hibák elhárításában) | Csak külső guacd esetén",
+          "disableOffscreenCaching": "Képernyőn kívüli gyorsítótár letiltása",
+          "disableOffscreenCachingDesc": "Képernyőn kívüli gyorsítótár kikapcsolása | Csak külső guacd esetén",
+          "disableGlyphCaching": "Glikf-gyorsítótár letiltása",
+          "disableGlyphCachingDesc": "Glyf-gyorsítótár kikapcsolása | Csak külső guacd esetén",
+          "enableGfx": "GFX engedélyezése",
+          "enableGfxDesc": "RemoteFX grafikai csővezeték használata | Csak külső guacd esetén",
+          "enablePrinting": "Nyomtatás engedélyezése",
+          "enablePrintingDesc": "Helyi nyomtatók átirányítása a távoli munkamenetbe",
+          "enableDriveRedirection": "Meghajtó-átirányítás engedélyezése",
+          "enableDriveRedirectionDesc": "Helyi mappa leképezése meghajtóként a távoli munkamenetben",
+          "disableDownload": "Letöltés letiltása",
+          "disableDownloadDesc": "Fájlok letöltésének megakadályozása a távoli munkamenetből",
+          "disableUpload": "Feltöltés letiltása",
+          "disableUploadDesc": "Fájlok feltöltésének megakadályozása a távoli munkamenetbe",
+          "enableTouch": "Érintés engedélyezése",
+          "enableTouchDesc": "Érintésvezérlés továbbításának engedélyezése | Csak külső guacd esetén",
+          "consoleSession": "Konzolos munkamenet",
+          "consoleSessionDesc": "Csatlakozás a konzolhoz (0. munkamenet) új munkamenet helyett",
+          "sendWolPacket": "WOL-csomag küldése",
+          "sendWolPacketDesc": "Varázscsomag küldése a host felébresztésére csatlakozás előtt",
+          "disableCopy": "Másolás letiltása",
+          "disableCopyDesc": "Szöveg másolásának megakadályozása a távoli munkamenetből",
+          "disablePaste": "Beillesztés letiltása",
+          "disablePasteDesc": "Szöveg beillesztésének megakadályozása a távoli munkamenetbe",
+          "excludeOutput": "Kimenet kizárása",
+          "excludeOutputDesc": "Képernyőkimenet rögzítésének elhagyása (csak metaadatok)",
+          "excludeMouse": "Egér kizárása",
+          "excludeMouseDesc": "Ne rögzítse az egérmozgásokat",
+          "includeKeystrokes": "Billentyűleütések rögzítése",
+          "includeKeystrokesDesc": "A képernyőkimeneten kívül a nyers billentyűleütések rögzítése is",
+          "vncPort": "VNC-port",
+          "vncPassword": "VNC jelszó",
+          "vncUsernameOptional": "Felhasználónév (opcionális)",
+          "vncLeaveBlank": "Hagyja üresen, ha nem szükséges",
+          "cursorMode": "Kurzormód",
+          "swapRedBlue": "Piros/kék csere",
+          "swapRedBlueDesc": "A piros és kék színkanálok cseréje (egyes színproblémák javítása)",
+          "readOnly": "Csak olvasható",
+          "readOnlyDesc": "A távoli képernyő megtekintése bemenet küldése nélkül",
+          "telnetPort": "Telnet-port",
+          "terminalType": "Termináltípus",
+          "fontName": "Betűtípus neve",
+          "fontNameDesc": "Csak külső guacd esetén. A beépített motor saját monospace betűtípust használ.",
+          "fontSize": "Betűméret",
+          "colorScheme": "Színséma",
+          "backspaceKey": "Visszafele billentyű",
+          "colorDepth": "Színmélység",
+          "resizeMethod": "Átméretezési módszer",
+          "driveNamePlaceholder": "Termix meghajtó",
+          "options": {
+            "any": "Bármelyik",
+            "auto": "Automatikus",
+            "nlaExtended": "NLA Extended",
+            "color8": "8 bites",
+            "color16": "16 bites",
+            "color24": "24 bites",
+            "color32": "32 bites",
+            "displayUpdate": "Kijelzőfrissítés",
+            "reconnect": "Újracsatlakozás",
+            "preserve": "Megőrzés",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Helyi",
+            "remote": "Távoli",
+            "failsafe": "biztonsági",
+            "blackOnWhite": "Fekete fehér alapon",
+            "whiteOnBlack": "Fekete fehér alapon",
+            "grayOnBlack": "Szürke fekete alapon",
+            "greenOnBlack": "Zöld fekete alapon"
+          },
+          "ardSettings": "Apple Remote Desktop beállítások",
+          "ardPort": "ARD port",
+          "ardPassword": "macOS jelszó",
+          "ardUsername": "macOS felhasználónév",
+          "ardLeaveBlank": "Hagyja üresen, ha csak VNC jelszót szeretne használni"
+        },
+        "remoteDesktop": "Távoli asztal",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Virtuális hálózat",
+        "unencryptedShell": "Nem titkosított shell",
+        "remoteDesktopNotes": "Jegyzetek",
+        "userDefaultsNote": "A nem módosított beállítások a gazdagép alapértelmezett értékeit követik.",
+        "connectionOriginNote": "Az asztali alkalmazásban az RDP, VNC és Telnet alapértelmezetten ezen az eszközön fut, akárcsak az SSH. Ha a kiszolgálón szeretné futtatni őket, válassza a Távoli kiszolgáló lehetőséget.",
+        "docsLink": "Dokumentáció megtekintése",
+        "connectionOriginGuacamoleNote": "Az RDP, VNC és Telnet alapértelmezetten ezen az eszközön fut, akárcsak az SSH. Ha a kiszolgálón szeretné futtatni őket, válassza a Távoli kiszolgáló lehetőséget.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac képernyőmegosztás",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Távoli asztal beállítása",
+        "guacdBuiltin": "A távoli asztal funkció a Termixbe van építve, így itt nincs beállítandó.",
+        "guacdIntro": "A távoli asztal beállítása a saját guacd szolgáltatását használja. Ellenőrizze, hogy válaszol-e, vagy állítsa be a Termix számára.",
+        "guacdChecking": "guacd keresése",
+        "guacdConnected": "A guacd fut a(z) {{address}} címen",
+        "guacdMissing": "A guacd nem válaszol a(z) {{address}} címen",
+        "guacdMissingDesc": "Folytathatja, és később állíthatja be. A távoli asztali munkamenetek addig nem csatlakoznak, amíg nem válaszol.",
+        "guacdCheckFailed": "Nem sikerült ellenőrizni a guacd-ot",
+        "guacdComposeTitle": "Adja hozzá a docker compose fájlhoz",
+        "guacdSaveAndCheck": "Mentés és ellenőrzés",
+        "guacdEnvNote": "Ha a GUACD_URL, GUACD_HOST vagy GUACD_PORT be van állítva a szerveren, az felülírja ezt az értéket."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Színmélység",
+            "description": "Azoknál az RDP hoszteknél használatos, amelyek az alapértelmezett értéket használják."
+          },
+          "resizeMethod": {
+            "label": "Átméretezési módszer",
+            "description": "Hogyan követi a távoli képernyő az ablak méretét."
+          },
+          "resizeDisplayUpdate": "Kijelző frissítése",
+          "resizeReconnect": "Újracsatlakozás",
+          "inherit": "Öröklés",
+          "on": "Be",
+          "off": "Ki",
+          "forceLossless": {
+            "label": "Veszteségmentes kényszerítése",
+            "description": "Veszteségmentes képkódolás kényszerítése (magasabb minőség, nagyobb sávszélesség)"
+          },
+          "enableWallpaper": {
+            "label": "Háttérkép",
+            "description": "Asztali háttérkép megjelenítése (a letiltás javítja a teljesítményt)"
+          },
+          "enableFontSmoothing": {
+            "label": "Betűtípus-élesítés",
+            "description": "ClearType betűtípus-megjelenítés engedélyezése"
+          },
+          "enableDesktopComposition": {
+            "label": "Asztali kompozíció",
+            "description": "Aero üveghatások engedélyezése"
+          },
+          "disableAudio": {
+            "label": "Hang letiltása",
+            "description": "Minden hang némítása a távoli munkamenetből"
+          },
+          "enablePrinting": {
+            "label": "Nyomtatás engedélyezése",
+            "description": "Helyi nyomtatók átirányítása a távoli munkamenetbe"
+          },
+          "enableDrive": {
+            "label": "Meghajtó-átirányítás engedélyezése",
+            "description": "Helyi mappa leképezése meghajtóként a távoli munkamenetben"
+          },
+          "disableCopy": {
+            "label": "Másolás letiltása",
+            "description": "Szöveg másolásának megakadályozása a távoli munkamenetből"
+          },
+          "disablePaste": {
+            "label": "Beillesztés letiltása",
+            "description": "Szöveg beillesztésének megakadályozása a távoli munkamenetbe"
+          },
+          "colorDepth16": "16 bites",
+          "colorDepth24": "24 bites",
+          "colorDepth32": "32 bites",
+          "quickConnectViewOnly": {
+            "label": "Gyors kapcsolódási munkamenetek csak megtekintés módban induljanak",
+            "description": "A Gyors kapcsolódás RDP, VNC és ARD munkamenetei úgy nyílnak meg, hogy az egér és billentyűzet bemenetek ne kerüljenek küldésre. A eszköztárból kapcsolhatja be a bemenetet, amikor cselekedni szeretne."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Távoli asztal engedélyezése",
+            "description": "RDP, VNC és Telnet kapcsolatok engedélyezése."
+          },
+          "useGuacd": {
+            "label": "Külső guacd használata",
+            "description": "Termix önmagában kezeli az RDP, VNC és Telnet kapcsolatokat. Kapcsold be ezt az opciót, ha a saját guacd szerveredre szeretnéd irányítani ezeket. A REMOTE_DESKTOP_ENGINE felülírja ezt a beállítást."
+          },
+          "guacdUrl": {
+            "label": "guacd URL",
+            "description": "Ahol a guacd figyel, host:port formátumban. A GUACD_URL, GUACD_HOST és GUACD_PORT környezeti változók felülírják ezt.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Hoszt-specifikus guacd címek"
+          },
+          "hostGuacdMigrated": {
+            "label": "Hoszt-specifikus guacd címek áthelyezve"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP port"
+          },
+          "vncPort": {
+            "label": "VNC port"
+          },
+          "telnetPort": {
+            "label": "Telnet port"
+          },
+          "rdpSecurity": {
+            "label": "RDP biztonsági mód"
+          },
+          "rdpIgnoreCert": {
+            "label": "Tanúsítványhibák figyelmen kívül hagyása"
+          },
+          "guacamoleConfig": {
+            "label": "Kapcsolati beállítások"
+          },
+          "enableToolbar": {
+            "label": "Távoli asztal eszköztár",
+            "description": "Eszköztár megjelenítése RDP, VNC, ARD és Telnet munkamenetekben."
+          },
+          "displayGroup": "Kijelző",
+          "displayDefaultsTab": "Távoli asztal",
+          "toolbarPosition": {
+            "label": "Eszköztár pozíciója",
+            "description": "Az eszköztár megjelenítése a munkamenet felett vagy alatt.",
+            "top": "Felül",
+            "bottom": "Alul"
+          },
+          "toolbarLabels": {
+            "label": "Eszköztár címkék",
+            "description": "Név megjelenítése az ikonok mellett, vagy csak ikonok. A nevek automatikusan elrejtődnek, ha kevés a hely.",
+            "labeled": "Ikonok és nevek",
+            "icons": "Csak ikonok"
+          },
+          "toolbarButtons": {
+            "label": "Eszköztár gombjai",
+            "description": "Válaszd ki, mely gombok jelenjenek meg, és milyen sorrendben. Azok a gombok, amelyek nem férnek el, a Több menüben lesznek.",
+            "reset": "Visszaállítás",
+            "moveUp": "Mozgatás felfelé",
+            "moveDown": "Mozgatás lefelé"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD-port"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk közvetlen IP-port"
+          },
+          "rustdeskId": {
+            "label": "RustDesk-azonosító"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk közvetlen IP-hozzáférés"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk nem titkosított közvetlen IP-címes munkamenetek"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk azonosító-szerver"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk továbbító szerver"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk szerverkulcs"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine-port"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight alkalmazás"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight bitráta"
+          },
+          "moonlightFps": {
+            "label": "Moonlight képkockasebesség"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight továbbítási mód"
+          },
+          "rdpAutoReconnect": {
+            "label": "RDP automatikus újracsatlakozás",
+            "description": "Újracsatlakozás, ha az RDP-munkamenet megszakad. Kapcsold ki, ha manuálisan szeretnél újracsatlakozni, és elkerülni, hogy megszakadjon egy másik klienstől megnyitott munkamenet."
+          },
+          "rdpAutoResize": {
+            "label": "RDP automatikus átméretezés",
+            "description": "A távoli felbontás igazítása az ablak méretének változásakor. Kapcsold ki, ha a csatlakozáskor választott méretet szeretnéd megtartani az újracsatlakozásig."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Csatlakozás RDP-vel",
+        "connectVnc": "Csatlakozás VNC-vel",
+        "connectTelnet": "Csatlakozás Telnet-tel",
+        "connectArd": "Csatlakozás Apple Remote Desktop segítségével"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Távoli asztal munkamenetek megosztása",
+          "description": "Engedélyezi, hogy a munkamenet-megosztás és az együttműködési szobák megmutassák másoknak ennek a felhasználónak az RDP, VNC és Telnet munkameneteit."
+        },
+        "monitor": {
+          "title": "Mindenki távoli asztali munkameneteinek megtekintése",
+          "description": "Lehetővé teszi más funkciók számára, például a munkamenet-felvétel számára, hogy listázzák, megtekintsék és lezárják minden felhasználó RDP-, VNC- és Telnet-munkamenedeit."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Távoli szerver szükséges. Csatlakoztasson egy távoli szervert a Beállításokban, hogy használhassa ezt a csatlakozástípust."
+      },
+      "plugin": {
+        "name": "Távoli asztal",
+        "description": "RDP-, VNC- és Telnet-munkamenetek a böngésződben, vágólap-, fájlátvitel-, megosztási és rögzítési funkciókkal."
+      },
+      "operations": {
+        "check": {
+          "title": "Távoli asztali portok ellenőrzése"
+        },
+        "ports": {
+          "title": "Távoli asztal"
+        },
+        "sessions": {
+          "title": "Távoli munkamenetek megnyitása"
+        },
+        "session": {
+          "title": "Távoli munkamenetek",
+          "protocol": "Típus",
+          "started": "Indítva"
+        }
+      },
+      "card": {
+        "title": "Távoli munkamenetek",
+        "loading": "Betöltés...",
+        "empty": "Nincsenek nyitott távoli munkamenetek"
+      }
     }
   }
 }

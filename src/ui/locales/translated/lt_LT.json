@@ -3970,6 +3970,558 @@
         "limits": "Naudoja SMB 2 su NTLMv2. Bendrinimai, reikalaujantys SMB 3, šifravimo arba parašų, pvz., Windows 11 24H2 pagal nutylėjimą, dar nepalaikomi.",
         "guestNote": "Prisijungia kaip svečias be slaptažodžio."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Jungiama prie {{type}} sesijos...",
+        "checkingGuacd": "Tikrinama nuotolinio darbalaukio paslauga...",
+        "requestingToken": "Prašoma {{type}} prisijungimo žetonų...",
+        "openingSession": "Atidaroma {{type}} sesija...",
+        "negotiating": "Derinamas {{type}} susitarimas...",
+        "reconnectingAfterLost": "Ryšys nutrūko, kai skirtukas buvo paslėptas. Vėl jungiamasi...",
+        "connectionLost": "Ryšys nutrūko ir nepavyko jo atkurti. Prisijunkite iš naujo, kad bandytumėte dar kartą.",
+        "sessionReady": "{{type}} sesija paruošta",
+        "connectionError": "Prisijungimo klaida",
+        "clipboardWaiting": "Tekstas nukopijuotas sesijoje. Spustelėkite arba paspauskite klavišą čia, kad įdėtumėte jį į iškarpinę. Atidarykite Termix per HTTPS, kad nukopijuotumėte iškart.",
+        "failedToConnect": "Nepavyko gauti prisijungimo žetono",
+        "requestAccess": "Prašyti prieigos",
+        "verifyAccess": "Patvirtinti",
+        "hostNotFound": "Mazgas nerastas",
+        "noHostSelected": "Nepasirinktas mazgas",
+        "guacdUnavailable": "Išorinis guacd neatsako. Įsitikinkite, kad jis veikia, arba nuimkite žymę „Naudoti išorinį guacd“ nuotolinio darbalaukio nustatymuose.",
+        "credentialPromptTitle": "Įveskite RDP prisijungimo duomenis",
+        "credentialPromptDescription": "Šiam mazgui nustatyta prašyti prisijungimo duomenų prisijungiant. Jie naudojami tik šiai sesijai ir nėra išsaugomi.",
+        "connect": "Prisijungti",
+        "files": {
+          "title": "Disko failai",
+          "parent": "Viršutinė aplankas",
+          "refresh": "Atnaujinti",
+          "empty": "Šis aplankas tuščias",
+          "listFailed": "Nepavyko perskaityti šio aplanke",
+          "download": "Atsisiųsti",
+          "downloadFailed": "Nepavyko atsisiųsti {{name}}",
+          "upload": "Įkelti failus",
+          "uploading": "Įkeliamas {{name}}...",
+          "uploaded": "Įkeltas {{name}}",
+          "uploadFailed": "Nepavyko įkelti {{name}}",
+          "uploadDisabled": "Šiam prisijungimui įkėlimai išjungti",
+          "driveUnavailable": "Prieš įkeliant failus įjunkite RDP disko nukreipimą",
+          "driveNotWritable": "Termix negali rašyti į disko aplanką. Patikrinkite RDP_DRIVE_PATH arba GUACD_DRIVE_PATH (naudojant išorinį guacd) ir jo teises.",
+          "dropToUpload": "Nukreipkite failus, kad įkeltumėte"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Užrakinti ekraną)",
+          "winKey": "Windows klavišas",
+          "superL": "Super+L (Užrakinti ekraną)",
+          "superKey": "Super klavišas",
+          "super": "Super",
+          "cmdL": "Cmd+L (Užrakinti ekraną)",
+          "cmdKey": "Command klavišas",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (užfiksuota – spustelėkite, kad atleistumėte)",
+          "stickyInactive": "{{key}} (spustelėkite, kad užfiksuotumėte)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Rodyklė į viršų",
+          "arrowDown": "Rodyklė žemyn",
+          "arrowLeft": "Rodyklė į kairę",
+          "arrowRight": "Rodyklė į dešinę",
+          "fnToggle": "Funkciniai klavišai",
+          "zoomIn": "Priartinti",
+          "zoomOut": "Sumažinti",
+          "resetZoom": "Atstatyti mastelį",
+          "fitToScreen": "Priderinti prie ekrano",
+          "switchToTrackpad": "Perjungti į jutiklinio kilimėlio režimą (tempkite, kad judintumėte žymeklį, bakstelėkite, kad spustelėtumėte)",
+          "switchToTouch": "Perjungti į lietimo režimą (bakstelėkite tiesiai ten, kur norite spustelėti)",
+          "label": "Nuotolinio darbalaukio įrankių juosta",
+          "more": "Daugiau",
+          "items": {
+            "files": "Failai",
+            "touchMode": "Jutiklinis režimas",
+            "zoom": "Mastelis",
+            "lock": "Užrakinti ekraną",
+            "metaKey": "Sistemos klavišas",
+            "modifiers": "Lipnūs modifikatoriaus klavišai",
+            "arrows": "Rodyklės",
+            "forceQuit": "Priverstinai baigti",
+            "macLock": "Užrakinti ekraną",
+            "spotlight": "Spotlight",
+            "logoff": "Atsijungti",
+            "record": "Įrašyti",
+            "softKeyboard": "Klaviatūra",
+            "paste": "Įklijuoti",
+            "viewOnly": "Tik peržiūra"
+          },
+          "hints": {
+            "files": "Rodoma tik įjungus RDP diską",
+            "touchMode": "Tik jutikliniuose ekranuose",
+            "modifiers": "Ctrl, Alt, Shift ir sistemos klavišas laikomi nuspausti iki kito klavišo paspaudimo",
+            "logoff": "Atsijungia nuo Windows, paleidžiant logoff iš Run langelio. Sesija turi būti atidaryta ir rodyti darbalaukį.",
+            "record": "Pradeda arba sustabdo šios sesijos įrašymą. Reikalingas Session Recording priedas ir integruota variklio sistema.",
+            "softKeyboard": "Rodo ekraninę klaviatūrą telefone ar planšetiniame kompiuteryje",
+            "viewOnly": "Nustoja siųsti pelės ir klaviatūros įvesčius, kad galėtumėte stebėti nieko nekeisdami."
+          },
+          "option": "Option",
+          "logoffConfirm": "Atsijungti nuo šios Windows sesijos? Neišsaugotas darbas bus prarastas.",
+          "recordStart": "Pradėti įrašymą",
+          "recordStop": "Sustabdyti įrašymą",
+          "recordStarted": "Įrašymas pradėtas",
+          "recordStopped": "Įrašymas išsaugotas Session Recording",
+          "recordFailed": "Nepavyko pakeisti įrašymo",
+          "recordRequired": "Administratorius šiam hostui nustatė privalomą įrašymą",
+          "recordRequiredLabel": "Įrašymas (privaloma)",
+          "showKeyboard": "Rodyti klaviatūrą",
+          "pasteUnavailable": "Nepavyko nuskaityti iškarpinės. Pasirinkite sesiją ir paspauskite įklijimo klavišų kombinaciją.",
+          "viewOnlyOn": "Įjungta tik peržiūra. Spustelėkite, kad vėl siųstumėte įvesčius",
+          "viewOnlyOff": "Įjungti tik peržiūrą"
+        },
+        "disabled": "Nuotolinis darbalaukis išjungtas. Administratorius gali jį įjungti „Nustatymuose“.",
+        "viewOnlyStarted": "Tik peržiūra: jūsų pelės ir klaviatūros įvesčiai nesiunčiami"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Atidaryta „Windows Remote Desktop“",
+        "nativeRdpFailed": "Nepavyko atidaryti „Windows Remote Desktop“",
+        "openNativeRdp": "Atidaryti „Windows Remote Desktop“",
+        "guac": {
+          "toolbar": "Įrankių juosta",
+          "connection": "Ryšys",
+          "authentication": "Autentifikacija",
+          "storedCredential": "Išsaugotos prisijungimo duomenys",
+          "authMethod": "Autentifikavimo būdas",
+          "authTypeDirect": "Tiesioginis",
+          "authTypeCredential": "Prisijungimo duomenys",
+          "authTypeNone": "Nėra",
+          "authTypeNoneDesc": "Prisijungimo duomenys nėra išsaugoti. Kiekvieną kartą prisijungiant bus paprašyta įvesti vartotojo vardą ir slaptažodį; jie nebus išsaugoti.",
+          "selectCredential": "Pasirinkite prisijungimo duomenis...",
+          "connectionSettings": "Ryšio nustatymai",
+          "displaySettings": "Ekrano nustatymai",
+          "audioSettings": "Garso nustatymai",
+          "rdpPerformance": "RDP našumas",
+          "deviceRedirection": "Įrenginių nukreipimas",
+          "session": "Sesija",
+          "gateway": "Šliuzas",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Iškarpinė",
+          "sessionRecording": "Sesijos įrašymas",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC nustatymai",
+          "terminalSettings": "Terminalo nustatymai",
+          "rdpPort": "RDP prievadas",
+          "username": "Vartotojo vardas",
+          "password": "Slaptažodis",
+          "passwordSaved": "Slaptažodis išsaugotas, įveskite, jei norite pakeisti",
+          "domain": "Domenas",
+          "securityMode": "Saugumo režimas",
+          "width": "Plotis",
+          "height": "Aukštis",
+          "dpi": "DPI",
+          "clientName": "Kliento pavadinimas",
+          "initialProgram": "Pradinė programa",
+          "serverLayout": "Serverio išdėstymas",
+          "timezone": "Laiko juosta",
+          "loadBalanceInfo": "Apkrovos balansavimo informacija / slapukas",
+          "kdcUrl": "Kerberos KDC adresas",
+          "kdcUrlDesc": "Kerberos prisijungimo domenų valdiklis, skirtas „Protected Users“ paskyroms. Reikia integruoto variklio, hosto, įvesto pagal DNS vardą, ir užpildyto domeno. Palikite tuščią NTLM atveju.",
+          "loadBalanceInfoDesc": "RD Connection Broker slapukas RDS fermos apkrovos balansavimui (pvz., tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd tarpinis serveris (nebūtina)",
+          "guacdHostname": "guacd serveris",
+          "guacdHostnamePlaceholder": "Globalus numatytasis",
+          "guacdPort": "guacd prievadas",
+          "guacdProxyDesc": "Termix prisijungia prie šio serverio tiesiogiai. Nustatykite savo guacd serverį tik jei norite, kad šis serveris būtų pasiekiamas per jį. Palikite tuščią, kad būtų naudojamas globalus nustatymas.",
+          "guacdAdminOnly": "Tik administratoriai gali pakeisti guacd serverį kompiuteriui.",
+          "guacdSaveHostFirst": "Pirmiausia išsaugokite kompiuterį, tada čia nustatykite jo guacd serverį.",
+          "guacdSave": "Išsaugoti guacd serverį",
+          "guacdSaved": "guacd serveris išsaugotas",
+          "guacdSaveFailed": "Nepavyko išsaugoti guacd serverio",
+          "gatewayHostname": "Šliuzo serverio vardas",
+          "gatewayPort": "Šliuzo prievadas",
+          "gatewayUsername": "Šliuzo vartotojo vardas",
+          "gatewayPassword": "Slenkčio slaptažodis",
+          "gatewayDomain": "Slenkčio domenas",
+          "gatewayNote": "RD Gateway reikalauja išorinio guacd. Jei nustatytas šliuzas (Remote Desktop nustatymuose arba guacd Proxy skiltyje), šliuzą turintys serveriai jungiasi per jį.",
+          "remoteAppProgram": "RemoteApp programa",
+          "workingDirectory": "Darbinis katalogas",
+          "arguments": "Argumentai",
+          "normalizeLineEndings": "Normalizuoti eilučių pabaigas",
+          "macAddress": "MAC adresas",
+          "broadcastAddress": "Platintojo adresas",
+          "udpPort": "UDP prievadas",
+          "waitTimeS": "Laukimo laikas (s)",
+          "driveName": "Disko pavadinimas",
+          "ignoreCertificate": "Ignoruoti sertifikatą",
+          "ignoreCertificateDesc": "Leisti jungtis prie serverių su saviparašytais sertifikatais",
+          "forceLossless": "Priverstinai be nuostolių",
+          "forceLosslessDesc": "Priverstinai naudoti vaizdo kodavimą be nuostolių (aukštesnė kokybė, daugiau pralaidumo)",
+          "disableAudio": "Išjungti garsą",
+          "disableAudioDesc": "Nutildyti visą nuotolinės sesijos garsą",
+          "enableAudioInput": "Įjungti garso įvestį (mikrofoną)",
+          "enableAudioInputDesc": "Perkelti vietinį mikrofoną į nuotolinę sesiją | Tik su išoriniu guacd",
+          "wallpaper": "Darbalaukio fonas",
+          "wallpaperDesc": "Rodyti darbalaukio foną (išjungus pagerinamas našumas)",
+          "theming": "Temos",
+          "themingDesc": "Įjungti vizualines temas ir stilius",
+          "fontSmoothing": "Šriftų glodinimas",
+          "fontSmoothingDesc": "Įjungti ClearType šriftų atvaizdavimą",
+          "fullWindowDrag": "Viso lango vilkimas",
+          "fullWindowDragDesc": "Rodyti lango turinį vilkimo metu",
+          "desktopComposition": "Darbalaukio kompozicija",
+          "desktopCompositionDesc": "Įjungti Aero stiklo efektus",
+          "menuAnimations": "Meniu animacijos",
+          "menuAnimationsDesc": "Įjungti meniu išnykimo ir slinkimo animacijas",
+          "disableBitmapCaching": "Išjungti bitinių vaizdų talpyklą",
+          "disableBitmapCachingDesc": "Išjungti bitų žemėlapio talpyklą (gali padėti išspręsti vaizdo sutrikimus) | Tik su išoriniu guacd",
+          "disableOffscreenCaching": "Išjungti už ekrano ribų talpyklą",
+          "disableOffscreenCachingDesc": "Išjungti už ekrano ribų esančio turinio talpyklą | Tik su išoriniu guacd",
+          "disableGlyphCaching": "Išjungti glikfų talpyklą",
+          "disableGlyphCachingDesc": "Išjungti simbolių talpyklą | Tik su išoriniu guacd",
+          "enableGfx": "Įjungti GFX",
+          "enableGfxDesc": "Naudoti RemoteFX grafikos vamzdelį | Tik su išoriniu guacd",
+          "enablePrinting": "Įjungti spausdinimą",
+          "enablePrintingDesc": "Perkelti vietinius spausdintuvus į nuotolinę sesiją",
+          "enableDriveRedirection": "Įjungti diskų nukreipimą",
+          "enableDriveRedirectionDesc": "Vietinį katalogą susieti kaip diską nuotolinėje sesijoje",
+          "disableDownload": "Išjungti atsisiuntimą",
+          "disableDownloadDesc": "Drausti failų atsisiuntimą iš nuotolinės sesijos",
+          "disableUpload": "Išjungti įkėlimą",
+          "disableUploadDesc": "Drausti failų įkėlimą į nuotolinę sesiją",
+          "enableTouch": "Įjungti lietimą",
+          "enableTouchDesc": "Įjungti lietimo įvesties perdavimą | Tik su išoriniu guacd",
+          "consoleSession": "Konsolės sesija",
+          "consoleSessionDesc": "Jungtis prie konsolės (0 sesija) vietoj naujos sesijos",
+          "sendWolPacket": "Siųsti WOL paketą",
+          "sendWolPacketDesc": "Prieš jungiantis siųsti magišką paketą, kad būtų pažadintas šis serveris",
+          "disableCopy": "Išjungti kopijavimą",
+          "disableCopyDesc": "Drausti teksto kopijavimą iš nuotolinės sesijos",
+          "disablePaste": "Išjungti įklijavimą",
+          "disablePasteDesc": "Drausti teksto įklijavimą į nuotolinę sesiją",
+          "excludeOutput": "Išimti išvestį",
+          "excludeOutputDesc": "Neįrašyti ekrano išvesties (tik metaduomenys)",
+          "excludeMouse": "Išimti pelę",
+          "excludeMouseDesc": "Neįrašyti pelės judesių",
+          "includeKeystrokes": "Įtraukti klavišų paspaudimus",
+          "includeKeystrokesDesc": "Įrašyti žaliuosius klavišų paspaudimus be ekrano išvesties",
+          "vncPort": "VNC prievadas",
+          "vncPassword": "VNC slaptažodis",
+          "vncUsernameOptional": "Vartotojo vardas (nebūtina)",
+          "vncLeaveBlank": "Palikite tuščią, jei nereikia",
+          "cursorMode": "Kursoriaus režimas",
+          "swapRedBlue": "Sukeisti raudoną/mėlyną",
+          "swapRedBlueDesc": "Sukeisti raudonus ir mėlynus spalvų kanalus (išsprendžia kai kurias spalvų problemas)",
+          "readOnly": "Tik skaitymui",
+          "readOnlyDesc": "Peržiūrėti nuotolinį ekraną neįsiunčiant jokių įvesties duomenų",
+          "telnetPort": "Telnet prievadas",
+          "terminalType": "Terminalo tipas",
+          "fontName": "Šrifto pavadinimas",
+          "fontNameDesc": "Tik su išoriniu guacd. Įmontuotas variklis naudoja savo monospacinę šriftą.",
+          "fontSize": "Šrifto dydis",
+          "colorScheme": "Spalvų schema",
+          "backspaceKey": "Backspace klavišas",
+          "colorDepth": "Spalvų gylis",
+          "resizeMethod": "Dydžio keitimo metodas",
+          "driveNamePlaceholder": "Termix diskas",
+          "options": {
+            "any": "Bet kuris",
+            "auto": "Automatiškai",
+            "nlaExtended": "NLA Extended",
+            "color8": "8 bitų",
+            "color16": "16 bitų",
+            "color24": "24 bitų",
+            "color32": "32 bitų",
+            "displayUpdate": "Ekrano atnaujinimas",
+            "reconnect": "Prijungti iš naujo",
+            "preserve": "Išsaugoti",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Vietinis",
+            "remote": "Nuotolinis",
+            "failsafe": "saugus",
+            "blackOnWhite": "Juoda ant baltos",
+            "whiteOnBlack": "Balta ant juodos",
+            "grayOnBlack": "Pilka ant juodos",
+            "greenOnBlack": "Žalia ant juodos"
+          },
+          "ardSettings": "Apple Remote Desktop nustatymai",
+          "ardPort": "ARD prievadas",
+          "ardPassword": "macOS slaptažodis",
+          "ardUsername": "macOS vartotojo vardas",
+          "ardLeaveBlank": "Palikite tuščią, jei naudojamas tik VNC slaptažodis"
+        },
+        "remoteDesktop": "Nuotolinis darbalaukis",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Virtuali tinklo",
+        "unencryptedShell": "Nešifruota komandų eilutė",
+        "remoteDesktopNotes": "Pastabos",
+        "userDefaultsNote": "Nepakeisti nustatymai seka jūsų serverio numatytuosius nustatymus.",
+        "connectionOriginNote": "Darbalaukio programoje RDP, VNC ir Telnet veikia šiame įrenginyje, kai serveris paliekamas numatytasis (kaip SSH). Jei norite, kad jie veiktų serveryje, pasirinkite Nuotolinis serveris.",
+        "docsLink": "Peržiūrėti dokumentaciją",
+        "connectionOriginGuacamoleNote": "RDP, VNC ir Telnet numatyta veikia šiame įrenginyje (kaip SSH). Jei norite, kad jie veiktų serveryje, pasirinkite Nuotolinis serveris.",
+        "tabArd": "Apple nuotolinis darbalaukis",
+        "appleScreenSharing": "Mac ekrano bendrinimas",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Sukonfigūruoti nuotolinį darbalaukį",
+        "guacdBuiltin": "Nuotolinis darbalaukis veikia integruotai su Termix, todėl čia nieko nereikia konfigūruoti.",
+        "guacdIntro": "Nuotoliniam darbalaukiui nustatyta naudoti jūsų paties guacd. Patikrinkite, ar jis atsako, arba nurodykite Termix, kur jį rasti.",
+        "guacdChecking": "Ieškoma guacd",
+        "guacdConnected": "guacd veikia adresu {{address}}",
+        "guacdMissing": "guacd neatsako adresu {{address}}",
+        "guacdMissingDesc": "Galite tęsti ir sukonfigūruoti vėliau. Nuotolinio darbalaukio sesijos neprisijungs, kol jis neatsakys.",
+        "guacdCheckFailed": "Nepavyko patikrinti guacd",
+        "guacdComposeTitle": "Pridėkite jį prie savo docker compose failo",
+        "guacdSaveAndCheck": "Išsaugoti ir patikrinti",
+        "guacdEnvNote": "Jei serveryje nustatyti GUACD_URL, GUACD_HOST arba GUACD_PORT, jie turi prioritetą prieš šį nustatymą."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Spalvų gylis",
+            "description": "Naudojama RDP hostams, kurie palieka numatytąjį nustatymą."
+          },
+          "resizeMethod": {
+            "label": "Dydžio keitimo būdas",
+            "description": "Kaip nuotolinis ekranas prisitaiko prie lango dydžio."
+          },
+          "resizeDisplayUpdate": "Ekrano atnaujinimas",
+          "resizeReconnect": "Perjungti",
+          "inherit": "Paveldėti",
+          "on": "Įjungta",
+          "off": "Išjungta",
+          "forceLossless": {
+            "label": "Priverstinai be nuostolių",
+            "description": "Priverstinai naudoti vaizdo kodavimą be nuostolių (aukštesnė kokybė, daugiau pralaidumo)"
+          },
+          "enableWallpaper": {
+            "label": "Fonas",
+            "description": "Rodyti darbalaukio foną (išjungus pagerinamas našumas)"
+          },
+          "enableFontSmoothing": {
+            "label": "Šriftų glodinimas",
+            "description": "Įjungti ClearType šriftų atvaizdavimą"
+          },
+          "enableDesktopComposition": {
+            "label": "Darbalaukio kompozicija",
+            "description": "Įjungti Aero stiklo efektus"
+          },
+          "disableAudio": {
+            "label": "Išjungti garsą",
+            "description": "Nutildyti visą garsą iš nuotolinės sesijos"
+          },
+          "enablePrinting": {
+            "label": "Įjungti spausdinimą",
+            "description": "Perkelti vietinius spausdintuvus į nuotolinę sesiją"
+          },
+          "enableDrive": {
+            "label": "Įjungti disko nukreipimą",
+            "description": "Vietinį aplanką susieti kaip diską nuotolinėje sesijoje"
+          },
+          "disableCopy": {
+            "label": "Išjungti kopijavimą",
+            "description": "Neleisti kopijuoti teksto iš nuotolinės sesijos"
+          },
+          "disablePaste": {
+            "label": "Išjungti įklijavimą",
+            "description": "Neleisti įklijuoti teksto į nuotolinę sesiją"
+          },
+          "colorDepth16": "16 bitų",
+          "colorDepth24": "24 bitų",
+          "colorDepth32": "32 bitų",
+          "quickConnectViewOnly": {
+            "label": "Pradėti „Quick Connect“ sesijas tik peržiūros režimu",
+            "description": "„Quick Connect“ RDP, VNC ir ARD sesijos atsidaro nesiunčiant jūsų pelės ir klaviatūros įvesčių. Įjunkite įvestį iš įrankių juostos, kai norėsite atlikti veiksmus."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Įjungti nuotolinį darbalaukį",
+            "description": "Leisti RDP, VNC ir Telnet prisijungimus."
+          },
+          "useGuacd": {
+            "label": "Naudoti išorinį guacd",
+            "description": "Termix pats vykdo RDP, VNC ir Telnet sesijas. Įjunkite šią parinktį, jei norite nukreipti jas į savo guacd. REMOTE_DESKTOP_ENGINE perrašo šią nustatymą."
+          },
+          "guacdUrl": {
+            "label": "guacd URL",
+            "description": "Kur guacd laukia ryšių, kaip hostas:portas. GUACD_URL, GUACD_HOST ir GUACD_PORT aplinkos kintamieji perrašo šį nustatymą.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Kiekvieno hosto guacd adresai"
+          },
+          "hostGuacdMigrated": {
+            "label": "Kiekvieno hosto guacd adresai perkelti"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP portas"
+          },
+          "vncPort": {
+            "label": "VNC portas"
+          },
+          "telnetPort": {
+            "label": "Telnet portas"
+          },
+          "rdpSecurity": {
+            "label": "RDP saugumo režimas"
+          },
+          "rdpIgnoreCert": {
+            "label": "Ignoruoti sertifikato klaidas"
+          },
+          "guacamoleConfig": {
+            "label": "Jungimo nustatymai"
+          },
+          "enableToolbar": {
+            "label": "Nuotolinio darbalaukio įrankių juosta",
+            "description": "Rodyti įrankių juostą RDP, VNC, ARD ir Telnet sesijose."
+          },
+          "displayGroup": "Ekrano nustatymai",
+          "displayDefaultsTab": "Nuotolinis darbalaukis",
+          "toolbarPosition": {
+            "label": "Įrankių juostos padėtis",
+            "description": "Rodyti įrankių juostą virš sesijos arba po jos.",
+            "top": "Viršuje",
+            "bottom": "Apačioje"
+          },
+          "toolbarLabels": {
+            "label": "Įrankių juostos etiketės",
+            "description": "Rodyti pavadinimus šalia piktogramų arba tik piktogramas. Pavadinimai savaime slepiasi, kai trūksta vietos.",
+            "labeled": "Piktogramos ir pavadinimai",
+            "icons": "Tik piktogramos"
+          },
+          "toolbarButtons": {
+            "label": "Įrankių juostos mygtukai",
+            "description": "Pasirinkite, kurie mygtukai rodomi ir kokia tvarka. Mygtukai, kurie netelpa, bus rodomi meniu „Daugiau“.",
+            "reset": "Atstatyti",
+            "moveUp": "Perkelti aukštyn",
+            "moveDown": "Perkelti žemyn"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD prievadas"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Tiesioginio RustDesk IP prievadas"
+          },
+          "rustdeskId": {
+            "label": "RustDesk ID"
+          },
+          "rustdeskDirect": {
+            "label": "Tiesioginis RustDesk IP prisijungimas"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk nesifrizuotos tiesioginės IP sesijos"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID serveris"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk perdavimo serveris"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk serverio raktas"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine prievadas"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight programėlė"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight bitų srautas"
+          },
+          "moonlightFps": {
+            "label": "Moonlight kadrų dažnis"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight perdavimo protokolas"
+          },
+          "rdpAutoReconnect": {
+            "label": "Automatiškai perkrauti RDP",
+            "description": "Perkrauti, kai RDP sesija nutrūksta. Išjunkite, norėdami perkrauti rankiniu būdu ir išvengti sesijų, atidarytų iš kito kliento, nutraukimo."
+          },
+          "rdpAutoResize": {
+            "label": "Automatiškai keisti RDP dydį",
+            "description": "Reguliuoti nuotolinę raišką, kai keičiasi lango dydis. Išjunkite, norėdami išlaikyti pasirinktą dydį nuo prisijungimo momento iki perkrovimo."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Prisijungti per RDP",
+        "connectVnc": "Prisijungti per VNC",
+        "connectTelnet": "Prisijungti per Telnet",
+        "connectArd": "Prisijungti per Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Bendrinti nuotolinio darbalaukio sesijas",
+          "description": "Leisti sesijų bendrinimui ir bendradarbiavimo kambariams rodyti šio vartotojo RDP, VNC ir Telnet sesijas kitiems."
+        },
+        "monitor": {
+          "title": "Stebėti visų vartotojų nuotolinių darbalaukių sesijas",
+          "description": "Leisti kitoms funkcijoms, pvz., sesijų įrašymui, rodyti, stebėti ir baigti visų vartotojų RDP, VNC ir Telnet sesijas."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Reikalingas nuotolinis serveris. Nustatymuose prijunkite nuotolinį serverį, kad galėtumėte naudoti šį ryšio tipą."
+      },
+      "plugin": {
+        "name": "Nuotolinis darbalaukis",
+        "description": "RDP, VNC ir Telnet sesijos naršyklėje, su iškarpine, failų perdavimu, bendrinimu ir įrašymu."
+      },
+      "operations": {
+        "check": {
+          "title": "Patikrinti nuotolinių darbalaukių prievadus"
+        },
+        "ports": {
+          "title": "Nuotolinis darbalaukis"
+        },
+        "sessions": {
+          "title": "Atidaryti nuotolines sesijas"
+        },
+        "session": {
+          "title": "Nuotolinės sesijos",
+          "protocol": "Tipas",
+          "started": "Pradėta"
+        }
+      },
+      "card": {
+        "title": "Nuotolinės sesijos",
+        "loading": "Įkeliama...",
+        "empty": "Nėra atidarytų nuotolinių sesijų"
+      }
     }
   }
 }

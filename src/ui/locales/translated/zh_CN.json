@@ -3655,6 +3655,558 @@
         "limits": "使用 SMB 2 和 NTLMv2。尚不支持需要 SMB 3、加密或签名的共享（例如 Windows 11 24H2 的默认设置）。",
         "guestNote": "以访客身份连接，无需密码。"
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "正在连接到 {{type}} 会话...",
+        "checkingGuacd": "正在检查远程桌面服务...",
+        "requestingToken": "正在请求 {{type}} 连接令牌...",
+        "openingSession": "正在打开 {{type}} 会话...",
+        "negotiating": "正在协商 {{type}} 握手...",
+        "reconnectingAfterLost": "标签页隐藏时连接断开。正在重新连接...",
+        "connectionLost": "连接断开且无法恢复。请重新连接以重试。",
+        "sessionReady": "{{type}} 会话已就绪",
+        "connectionError": "连接错误",
+        "clipboardWaiting": "文本已在会话中复制。在此处点击或按键将其放入剪贴板。通过 HTTPS 打开 Termix 可立即复制。",
+        "failedToConnect": "获取连接令牌失败",
+        "requestAccess": "请求访问",
+        "verifyAccess": "验证",
+        "hostNotFound": "未找到主机",
+        "noHostSelected": "未选择主机",
+        "guacdUnavailable": "外部 guacd 无响应。请检查其是否正在运行，或在远程桌面设置中关闭“使用外部 guacd”。",
+        "credentialPromptTitle": "输入 RDP 凭据",
+        "credentialPromptDescription": "此主机设置为在连接时提示输入凭据。这些凭据仅用于本次会话，不会保存。",
+        "connect": "连接",
+        "files": {
+          "title": "驱动器文件",
+          "parent": "上级目录",
+          "refresh": "刷新",
+          "empty": "此文件夹为空",
+          "listFailed": "读取此文件夹失败",
+          "download": "下载",
+          "downloadFailed": "下载 {{name}} 失败",
+          "upload": "上传文件",
+          "uploading": "正在上传 {{name}}...",
+          "uploaded": "已上传 {{name}}",
+          "uploadFailed": "上传 {{name}} 失败",
+          "uploadDisabled": "此连接已禁用上传",
+          "driveUnavailable": "上传文件前请启用 RDP 驱动器重定向",
+          "driveNotWritable": "Termix 无法写入驱动器文件夹。请检查 RDP_DRIVE_PATH，若使用外部 guacd 则检查 GUACD_DRIVE_PATH 及其权限。",
+          "dropToUpload": "拖放文件以上传"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (锁定屏幕)",
+          "winKey": "Windows 键",
+          "superL": "Super+L (锁定屏幕)",
+          "superKey": "Super 键",
+          "super": "Super",
+          "cmdL": "Cmd+L (锁定屏幕)",
+          "cmdKey": "Command 键",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (已锁定 - 点击释放)",
+          "stickyInactive": "{{key}} (点击锁定)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "向上箭头",
+          "arrowDown": "向下箭头",
+          "arrowLeft": "向左箭头",
+          "arrowRight": "向右箭头",
+          "fnToggle": "功能键",
+          "zoomIn": "放大",
+          "zoomOut": "缩小",
+          "resetZoom": "重置缩放",
+          "fitToScreen": "适应屏幕",
+          "switchToTrackpad": "切换到触控板模式（拖动移动光标，轻点单击）",
+          "switchToTouch": "切换到触摸模式（直接轻点要点击的位置）",
+          "label": "远程桌面工具栏",
+          "more": "更多",
+          "items": {
+            "files": "文件",
+            "touchMode": "触摸模式",
+            "zoom": "缩放",
+            "lock": "锁定屏幕",
+            "metaKey": "系统键",
+            "modifiers": "粘滞修饰键",
+            "arrows": "方向键",
+            "forceQuit": "强制退出",
+            "macLock": "锁定屏幕",
+            "spotlight": "聚焦搜索",
+            "logoff": "注销",
+            "record": "录制",
+            "softKeyboard": "键盘",
+            "paste": "粘贴",
+            "viewOnly": "仅查看"
+          },
+          "hints": {
+            "files": "启用 RDP 驱动器后显示",
+            "touchMode": "仅限触摸屏",
+            "modifiers": "Ctrl、Alt、Shift 和系统键将保持按下状态，直到按下下一个键",
+            "logoff": "通过运行“运行”对话框中的 logoff 命令来注销 Windows。会话必须处于打开状态并显示桌面。",
+            "record": "开始或停止录制此会话。需要会话录制插件和内置引擎。",
+            "softKeyboard": "在手机或平板上显示屏幕键盘",
+            "viewOnly": "停止发送鼠标和键盘输入，以便在不进行任何更改的情况下进行观看。"
+          },
+          "option": "Option",
+          "logoffConfirm": "要注销此 Windows 会话吗？其中未保存的工作将会丢失。",
+          "recordStart": "开始录制",
+          "recordStop": "停止录制",
+          "recordStarted": "录制已开始",
+          "recordStopped": "录制已保存到会话录制",
+          "recordFailed": "无法更改录制状态",
+          "recordRequired": "管理员已在此主机上强制要求录制",
+          "recordRequiredLabel": "录制（强制）",
+          "showKeyboard": "显示键盘",
+          "pasteUnavailable": "无法读取剪贴板。请聚焦会话并按下粘贴快捷键。",
+          "viewOnlyOn": "已启用仅查看模式。点击以恢复发送输入。",
+          "viewOnlyOff": "启用仅查看模式"
+        },
+        "disabled": "远程桌面已关闭。管理员可以在设置中将其开启。",
+        "viewOnlyStarted": "仅查看模式：您的鼠标和键盘输入不会发送"
+      },
+      "hosts": {
+        "nativeRdpOpened": "已在 Windows 远程桌面中打开",
+        "nativeRdpFailed": "打开 Windows 远程桌面失败",
+        "openNativeRdp": "在 Windows 远程桌面中打开",
+        "guac": {
+          "toolbar": "工具栏",
+          "connection": "连接",
+          "authentication": "身份验证",
+          "storedCredential": "已保存的凭据",
+          "authMethod": "身份验证方式",
+          "authTypeDirect": "直接",
+          "authTypeCredential": "凭据",
+          "authTypeNone": "无",
+          "authTypeNoneDesc": "未保存任何凭据。每次连接时都会提示输入用户名和密码，且不会保存。",
+          "selectCredential": "选择凭据...",
+          "connectionSettings": "连接设置",
+          "displaySettings": "显示设置",
+          "audioSettings": "音频设置",
+          "rdpPerformance": "RDP 性能",
+          "deviceRedirection": "设备重定向",
+          "session": "会话",
+          "gateway": "网关",
+          "remoteApp": "RemoteApp",
+          "clipboard": "剪贴板",
+          "sessionRecording": "会话录制",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC 设置",
+          "terminalSettings": "终端设置",
+          "rdpPort": "RDP 端口",
+          "username": "用户名",
+          "password": "密码",
+          "passwordSaved": "密码已保存，输入以更改",
+          "domain": "域",
+          "securityMode": "安全模式",
+          "width": "宽度",
+          "height": "高度",
+          "dpi": "DPI",
+          "clientName": "客户端名称",
+          "initialProgram": "初始程序",
+          "serverLayout": "服务器布局",
+          "timezone": "时区",
+          "loadBalanceInfo": "负载均衡信息 / Cookie",
+          "kdcUrl": "Kerberos KDC 地址",
+          "kdcUrlDesc": "用于 Kerberos 登录的域控制器，适用于受保护用户组中的账户。需要使用内置引擎，通过 DNS 名称输入主机，并填写域名。若使用 NTLM 请留空。",
+          "loadBalanceInfoDesc": "用于 RDS 农场负载均衡的 RD 连接代理 cookie（例如 tsv://MS Terminal Services Plugin.1.CollectionName）",
+          "guacdProxy": "guacd 代理（可选）",
+          "guacdHostname": "guacd 主机",
+          "guacdHostnamePlaceholder": "全局默认值",
+          "guacdPort": "guacd 端口",
+          "guacdProxyDesc": "Termix 将直接连接到此主机。仅当此主机应通过您自己的 guacd 连接时才设置 guacd 服务器。留空以使用全局设置。",
+          "guacdAdminOnly": "只有管理员可以更改主机的 guacd 服务器。",
+          "guacdSaveHostFirst": "请先保存主机，然后在此处设置其 guacd 服务器。",
+          "guacdSave": "保存 guacd 服务器",
+          "guacdSaved": "guacd 服务器已保存",
+          "guacdSaveFailed": "保存 guacd 服务器失败",
+          "gatewayHostname": "网关主机名",
+          "gatewayPort": "网关端口",
+          "gatewayUsername": "网关用户名",
+          "gatewayPassword": "网关密码",
+          "gatewayDomain": "网关域",
+          "gatewayNote": "RD 网关需要外部 guacd。配置了网关的主机将在远程桌面设置或 guacd 代理中设置网关时通过该网关连接。",
+          "remoteAppProgram": "RemoteApp 程序",
+          "workingDirectory": "工作目录",
+          "arguments": "参数",
+          "normalizeLineEndings": "规范化换行符",
+          "macAddress": "MAC 地址",
+          "broadcastAddress": "广播地址",
+          "udpPort": "UDP 端口",
+          "waitTimeS": "等待时间（秒）",
+          "driveName": "驱动器名称",
+          "ignoreCertificate": "忽略证书",
+          "ignoreCertificateDesc": "允许连接到使用自签名证书的主机",
+          "forceLossless": "强制无损",
+          "forceLosslessDesc": "强制使用无损图像编码（画质更高，占用更多带宽）",
+          "disableAudio": "禁用音频",
+          "disableAudioDesc": "静音远程会话中的所有音频",
+          "enableAudioInput": "启用音频输入（麦克风）",
+          "enableAudioInputDesc": "将本地麦克风转发到远程会话 | 仅限外部 guacd",
+          "wallpaper": "壁纸",
+          "wallpaperDesc": "显示桌面壁纸（禁用可提高性能）",
+          "theming": "主题",
+          "themingDesc": "启用视觉主题和样式",
+          "fontSmoothing": "字体平滑",
+          "fontSmoothingDesc": "启用 ClearType 字体渲染",
+          "fullWindowDrag": "完整窗口拖拽",
+          "fullWindowDragDesc": "拖拽时显示窗口内容",
+          "desktopComposition": "桌面组合",
+          "desktopCompositionDesc": "启用 Aero 玻璃效果",
+          "menuAnimations": "菜单动画",
+          "menuAnimationsDesc": "启用菜单淡入淡出和滑动动画",
+          "disableBitmapCaching": "禁用位图缓存",
+          "disableBitmapCachingDesc": "关闭位图缓存（可能有助于解决显示问题） | 仅限外部 guacd",
+          "disableOffscreenCaching": "禁用离屏缓存",
+          "disableOffscreenCachingDesc": "关闭离屏缓存 | 仅限外部 guacd",
+          "disableGlyphCaching": "禁用字形缓存",
+          "disableGlyphCachingDesc": "关闭字形缓存 | 仅限外部 guacd",
+          "enableGfx": "启用 GFX",
+          "enableGfxDesc": "使用 RemoteFX 图形管道 | 仅限外部 guacd",
+          "enablePrinting": "启用打印",
+          "enablePrintingDesc": "将本地打印机重定向到远程会话",
+          "enableDriveRedirection": "启用驱动器重定向",
+          "enableDriveRedirectionDesc": "在远程会话中将本地文件夹映射为驱动器",
+          "disableDownload": "禁用下载",
+          "disableDownloadDesc": "禁止从远程会话下载文件",
+          "disableUpload": "禁用上传",
+          "disableUploadDesc": "禁止向远程会话上传文件",
+          "enableTouch": "启用触摸",
+          "enableTouchDesc": "启用触摸输入转发 | 仅限外部 guacd",
+          "consoleSession": "控制台会话",
+          "consoleSessionDesc": "连接到控制台（会话 0）而不是新建会话",
+          "sendWolPacket": "发送 WOL 数据包",
+          "sendWolPacketDesc": "在连接前发送魔术数据包以唤醒此主机",
+          "disableCopy": "禁用复制",
+          "disableCopyDesc": "禁止从远程会话复制文本",
+          "disablePaste": "禁用粘贴",
+          "disablePasteDesc": "禁止向远程会话粘贴文本",
+          "excludeOutput": "排除输出",
+          "excludeOutputDesc": "不记录屏幕输出（仅记录元数据）",
+          "excludeMouse": "排除鼠标",
+          "excludeMouseDesc": "不记录鼠标移动",
+          "includeKeystrokes": "包含按键",
+          "includeKeystrokesDesc": "除屏幕输出外，还记录原始按键",
+          "vncPort": "VNC 端口",
+          "vncPassword": "VNC 密码",
+          "vncUsernameOptional": "用户名（可选）",
+          "vncLeaveBlank": "如不需要请留空",
+          "cursorMode": "光标模式",
+          "swapRedBlue": "交换红/蓝通道",
+          "swapRedBlueDesc": "交换红色和蓝色通道（修复某些颜色问题）",
+          "readOnly": "只读",
+          "readOnlyDesc": "查看远程屏幕，不发送任何输入",
+          "telnetPort": "Telnet 端口",
+          "terminalType": "终端类型",
+          "fontName": "字体名称",
+          "fontNameDesc": "仅限外部 guacd。内置引擎使用其自身的等宽字体。",
+          "fontSize": "字体大小",
+          "colorScheme": "配色方案",
+          "backspaceKey": "退格键",
+          "colorDepth": "颜色深度",
+          "resizeMethod": "调整大小方式",
+          "driveNamePlaceholder": "Termix 驱动器",
+          "options": {
+            "any": "任意",
+            "auto": "自动",
+            "nlaExtended": "NLA 扩展",
+            "color8": "8 位",
+            "color16": "16 位",
+            "color24": "24 位",
+            "color32": "32 位",
+            "displayUpdate": "显示更新",
+            "reconnect": "重新连接",
+            "preserve": "保留",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "本地",
+            "remote": "远程",
+            "failsafe": "安全模式",
+            "blackOnWhite": "白底黑字",
+            "whiteOnBlack": "黑底白字",
+            "grayOnBlack": "黑底灰字",
+            "greenOnBlack": "黑底绿字"
+          },
+          "ardSettings": "Apple Remote Desktop 设置",
+          "ardPort": "ARD 端口",
+          "ardPassword": "macOS 密码",
+          "ardUsername": "macOS 用户名",
+          "ardLeaveBlank": "留空以仅使用 VNC 密码"
+        },
+        "remoteDesktop": "远程桌面",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "虚拟网络",
+        "unencryptedShell": "未加密的 Shell",
+        "remoteDesktopNotes": "备注",
+        "userDefaultsNote": "未更改的设置将遵循主机的默认值。",
+        "connectionOriginNote": "在桌面应用中，当主机保留为“默认”时，RDP、VNC 和 Telnet 会在此设备上运行，就像 SSH 一样。选择“远程服务器”以在服务器上运行它们。",
+        "docsLink": "查看文档",
+        "connectionOriginGuacamoleNote": "RDP、VNC 和 Telnet 默认在此设备上运行，就像 SSH 一样。选择“远程服务器”以在服务器上运行它们。",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac 屏幕共享",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "设置远程桌面",
+        "guacdBuiltin": "远程桌面功能已内置于 Termix，因此此处无需任何设置。",
+        "guacdIntro": "远程桌面设置为使用您自己的 guacd。请检查其是否响应，或为 Termix 指定其地址。",
+        "guacdChecking": "正在查找 guacd",
+        "guacdConnected": "guacd 正在 {{address}} 运行",
+        "guacdMissing": "guacd 未在 {{address}} 响应",
+        "guacdMissingDesc": "您可以继续操作，稍后再进行设置。在 guacd 响应之前，远程桌面会话将无法连接。",
+        "guacdCheckFailed": "无法检查 guacd",
+        "guacdComposeTitle": "将其添加到 docker compose 文件",
+        "guacdSaveAndCheck": "保存并检查",
+        "guacdEnvNote": "如果服务器上设置了 GUACD_URL、GUACD_HOST 或 GUACD_PORT，则优先使用这些设置。"
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "颜色深度",
+            "description": "用于保留默认设置的 RDP 主机。"
+          },
+          "resizeMethod": {
+            "label": "调整大小方式",
+            "description": "远程屏幕如何跟随窗口大小变化。"
+          },
+          "resizeDisplayUpdate": "显示更新",
+          "resizeReconnect": "重新连接",
+          "inherit": "继承",
+          "on": "开启",
+          "off": "关闭",
+          "forceLossless": {
+            "label": "强制无损",
+            "description": "强制使用无损图像编码（质量更高，占用更多带宽）"
+          },
+          "enableWallpaper": {
+            "label": "壁纸",
+            "description": "显示桌面壁纸（禁用可提高性能）"
+          },
+          "enableFontSmoothing": {
+            "label": "字体平滑",
+            "description": "启用 ClearType 字体渲染"
+          },
+          "enableDesktopComposition": {
+            "label": "桌面组合",
+            "description": "启用 Aero 玻璃效果"
+          },
+          "disableAudio": {
+            "label": "禁用音频",
+            "description": "静音远程会话中的所有音频"
+          },
+          "enablePrinting": {
+            "label": "启用打印",
+            "description": "将本地打印机重定向到远程会话"
+          },
+          "enableDrive": {
+            "label": "启用驱动器重定向",
+            "description": "在远程会话中将本地文件夹映射为驱动器"
+          },
+          "disableCopy": {
+            "label": "禁用复制",
+            "description": "禁止从远程会话复制文本"
+          },
+          "disablePaste": {
+            "label": "禁用粘贴",
+            "description": "禁止向远程会话粘贴文本"
+          },
+          "colorDepth16": "16 位",
+          "colorDepth24": "24 位",
+          "colorDepth32": "32 位",
+          "quickConnectViewOnly": {
+            "label": "以仅查看模式启动快速连接会话",
+            "description": "快速连接的 RDP、VNC 和 ARD 会话将在不发送鼠标和键盘输入的情况下打开。当您需要进行操作时，可以从工具栏开启输入功能。"
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "启用远程桌面",
+            "description": "允许 RDP、VNC 和 Telnet 连接。"
+          },
+          "useGuacd": {
+            "label": "使用外部 guacd",
+            "description": "Termix 自行运行 RDP、VNC 和 Telnet。开启此项以将它们发送到您自己的 guacd。REMOTE_DESKTOP_ENGINE 环境变量会覆盖此设置。"
+          },
+          "guacdUrl": {
+            "label": "guacd URL",
+            "description": "guacd 监听的地址，格式为 host:port。GUACD_URL、GUACD_HOST 和 GUACD_PORT 环境变量将覆盖此设置。",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "每台主机的 guacd 地址"
+          },
+          "hostGuacdMigrated": {
+            "label": "每台主机的 guacd 地址已迁移"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP 端口"
+          },
+          "vncPort": {
+            "label": "VNC 端口"
+          },
+          "telnetPort": {
+            "label": "Telnet 端口"
+          },
+          "rdpSecurity": {
+            "label": "RDP 安全模式"
+          },
+          "rdpIgnoreCert": {
+            "label": "忽略证书错误"
+          },
+          "guacamoleConfig": {
+            "label": "连接设置"
+          },
+          "enableToolbar": {
+            "label": "远程桌面工具栏",
+            "description": "在 RDP、VNC、ARD 和 Telnet 会话中显示工具栏。"
+          },
+          "displayGroup": "显示",
+          "displayDefaultsTab": "远程桌面",
+          "toolbarPosition": {
+            "label": "工具栏位置",
+            "description": "在会话上方或下方显示工具栏。",
+            "top": "顶部",
+            "bottom": "底部"
+          },
+          "toolbarLabels": {
+            "label": "工具栏标签",
+            "description": "在图标旁边显示名称，或仅显示图标。空间不足时名称会自动隐藏。",
+            "labeled": "图标和名称",
+            "icons": "仅图标"
+          },
+          "toolbarButtons": {
+            "label": "工具栏按钮",
+            "description": "选择显示哪些按钮及其顺序。无法容纳的按钮将移至“更多”菜单。",
+            "reset": "重置",
+            "moveUp": "上移",
+            "moveDown": "下移"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD 端口"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk 直连 IP 端口"
+          },
+          "rustdeskId": {
+            "label": "RustDesk ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk 直连 IP 访问"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk 未加密的直接 IP 会话"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID 服务器"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk 中继服务器"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk 服务器密钥"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine 端口"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight 应用"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight 比特率"
+          },
+          "moonlightFps": {
+            "label": "Moonlight 帧率"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight 传输协议"
+          },
+          "rdpAutoReconnect": {
+            "label": "自动重连 RDP",
+            "description": "RDP 会话断开后自动重连。关闭后需要手动重连，可避免打断从其他客户端打开的会话。"
+          },
+          "rdpAutoResize": {
+            "label": "自动调整 RDP 分辨率",
+            "description": "窗口大小变化时调整远端分辨率。关闭后保留连接时的尺寸，直到重新连接。"
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "使用 RDP 连接",
+        "connectVnc": "使用 VNC 连接",
+        "connectTelnet": "使用 Telnet 连接",
+        "connectArd": "使用 Apple Remote Desktop 连接"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "共享远程桌面会话",
+          "description": "允许会话共享和协作房间向其他用户显示此用户的 RDP、VNC 和 Telnet 会话。"
+        },
+        "monitor": {
+          "title": "监视所有人的远程桌面会话",
+          "description": "允许其他功能（如会话录制）列出、监视和结束所有用户的 RDP、VNC 和 Telnet 会话。"
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "需要远程服务器。请在设置中连接远程服务器以使用此连接类型。"
+      },
+      "plugin": {
+        "name": "远程桌面",
+        "description": "在浏览器中进行 RDP、VNC 和 Telnet 会话，支持剪贴板、文件传输、共享和录制。"
+      },
+      "operations": {
+        "check": {
+          "title": "检查远程桌面端口"
+        },
+        "ports": {
+          "title": "远程桌面"
+        },
+        "sessions": {
+          "title": "打开远程会话"
+        },
+        "session": {
+          "title": "远程会话",
+          "protocol": "类型",
+          "started": "开始时间"
+        }
+      },
+      "card": {
+        "title": "远程会话",
+        "loading": "加载中...",
+        "empty": "没有打开的远程会话"
+      }
     }
   }
 }

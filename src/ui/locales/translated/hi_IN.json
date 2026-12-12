@@ -3760,6 +3760,558 @@
         "limits": "NTLMv2 के साथ SMB 2 का उपयोग करता है। SMB 3, एन्क्रिप्शन या साइनिंग की आवश्यकता वाले शेयर, जैसे कि डिफ़ॉल्ट रूप से Windows 11 24H2, अभी तक समर्थित नहीं हैं।",
         "guestNote": "कोई पासवर्ड नहीं होने के बावजूद गेस्ट के रूप में कनेक्ट करता है।"
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "{{type}} सत्र से कनेक्ट हो रहा है...",
+        "checkingGuacd": "रिमोट डेस्कटॉप सेवा की जाँच हो रही है...",
+        "requestingToken": "{{type}} कनेक्शन टोकन अनुरोध किया जा रहा है...",
+        "openingSession": "{{type}} सत्र खोला जा रहा है...",
+        "negotiating": "{{type}} हैंडशेक का विनिमय हो रहा है...",
+        "reconnectingAfterLost": "टैब छिपा होने के दौरान कनेक्शन टूट गया। पुनः कनेक्ट हो रहा है...",
+        "connectionLost": "कनेक्शन टूट गया और वापस नहीं आ सका। पुनः प्रयास करने के लिए कनेक्ट करें।",
+        "sessionReady": "{{type}} सत्र तैयार है",
+        "connectionError": "कनेक्शन त्रुटि",
+        "clipboardWaiting": "सत्र में टेक्स्ट कॉपी किया गया। इसे अपने क्लिपबोर्ड पर रखने के लिए यहाँ क्लिक करें या कोई कुंजी दबाएँ। तुरंत कॉपी करने के लिए HTTPS के माध्यम से Termix खोलें।",
+        "failedToConnect": "कनेक्शन टोकन प्राप्त करने में विफल",
+        "requestAccess": "पहुंच का अनुरोध करें",
+        "verifyAccess": "सत्यापित करें",
+        "hostNotFound": "होस्ट नहीं मिला",
+        "noHostSelected": "कोई होस्ट चयनित नहीं है",
+        "guacdUnavailable": "बाहरी guacd जवाब नहीं दे रहा है। जांचें कि यह चल रहा है, या रिमोट डेस्कटॉप सेटिंग्स में 'Use an external guacd' बंद कर दें।",
+        "credentialPromptTitle": "RDP क्रेडेंशियल दर्ज करें",
+        "credentialPromptDescription": "इस होस्ट को कनेक्ट होने पर क्रेडेंशियल के लिए प्रॉम्प्ट करने के लिए सेट किया गया है। इन्हें केवल इस सत्र के लिए उपयोग किया जाता है और ये सेव नहीं होते।",
+        "connect": "कनेक्ट करें",
+        "files": {
+          "title": "ड्राइव फ़ाइलें",
+          "parent": "पैरेंट डायरेक्टरी",
+          "refresh": "रिफ़्रेश करें",
+          "empty": "यह फ़ोल्डर खाली है",
+          "listFailed": "इस फ़ोल्डर को पढ़ने में विफल",
+          "download": "डाउनलोड करें",
+          "downloadFailed": "{{name}} डाउनलोड करने में विफल",
+          "upload": "फ़ाइलें अपलोड करें",
+          "uploading": "{{name}} अपलोड हो रहा है...",
+          "uploaded": "{{name}} अपलोड हो गया",
+          "uploadFailed": "{{name}} अपलोड करने में विफल",
+          "uploadDisabled": "इस कनेक्शन के लिए अपलोड अक्षम हैं",
+          "driveUnavailable": "फ़ाइलें अपलोड करने से पहले RDP ड्राइव रीडायरेक्शन सक्षम करें",
+          "driveNotWritable": "Termix ड्राइव फ़ोल्डर में लिख नहीं सकता। RDP_DRIVE_PATH, या बाहरी guacd के साथ GUACD_DRIVE_PATH और इसके अनुमतियों की जांच करें।",
+          "dropToUpload": "अपलोड करने के लिए फ़ाइलें छोड़ें"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (लॉक स्क्रीन)",
+          "winKey": "Windows कुंजी",
+          "superL": "Super+L (लॉक स्क्रीन)",
+          "superKey": "Super कुंजी",
+          "super": "Super",
+          "cmdL": "Cmd+L (लॉक स्क्रीन)",
+          "cmdKey": "Command कुंजी",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (लैचेड - रिलीज करने के लिए क्लिक करें)",
+          "stickyInactive": "{{key}} (लैच करने के लिए क्लिक करें)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "ऊपर तीर",
+          "arrowDown": "नीचे तीर",
+          "arrowLeft": "बाएँ तीर",
+          "arrowRight": "दाएँ तीर",
+          "fnToggle": "फ़ंक्शन कुंजियाँ",
+          "zoomIn": "ज़ूम इन",
+          "zoomOut": "ज़ूम आउट",
+          "resetZoom": "ज़ूम रीसेट करें",
+          "fitToScreen": "स्क्रीन पर फिट करें",
+          "switchToTrackpad": "ट्रैकपैड मोड पर स्विच करें (कर्सर को चलाने के लिए खींचें, क्लिक करने के लिए टैप करें)",
+          "switchToTouch": "टच मोड पर स्विच करें (जहाँ क्लिक करना चाहें वहाँ सीधे टैप करें)",
+          "label": "रिमोट डेस्कटॉप टूलबार",
+          "more": "और",
+          "items": {
+            "files": "फ़ाइलें",
+            "touchMode": "टच मोड",
+            "zoom": "ज़ूम",
+            "lock": "स्क्रीन लॉक करें",
+            "metaKey": "सिस्टम की",
+            "modifiers": "स्टिकी मॉडिफ़ायर कीज़",
+            "arrows": "Arrow keys",
+            "forceQuit": "Force Quit",
+            "macLock": "Lock screen",
+            "spotlight": "Spotlight",
+            "logoff": "साइन आउट",
+            "record": "रिकॉर्ड करें",
+            "softKeyboard": "कीबोर्ड",
+            "paste": "पेस्ट करें",
+            "viewOnly": "केवल देखें"
+          },
+          "hints": {
+            "files": "Shows once the RDP drive is on",
+            "touchMode": "Only on touch screens",
+            "modifiers": "Ctrl, Alt, Shift and the system key stay held until the next key",
+            "logoff": "रन बॉक्स से logoff चलाकर Windows से साइन आउट करता है। सत्र खुला होना चाहिए और डेस्कटॉप दिखा रहा होना चाहिए।",
+            "record": "इस सत्र की रिकॉर्डिंग शुरू या बंद करता है। इसके लिए Session Recording प्लगइन और बिल्ट-इन इंजन की आवश्यकता होती है।",
+            "softKeyboard": "फ़ोन या टैबलेट पर स्क्रीन-कीबोर्ड दिखाता है",
+            "viewOnly": "यह आपकी माउस और कीबोर्ड इनपुट भेजना बंद कर देता है, ताकि आप बिना कुछ बदले केवल देख सकें।"
+          },
+          "option": "Option",
+          "logoffConfirm": "क्या आप इस Windows सत्र से साइन आउट करना चाहते हैं? इसमें असहेज काम खो जाएगा।",
+          "recordStart": "रिकॉर्डिंग शुरू करें",
+          "recordStop": "रिकॉर्डिंग बंद करें",
+          "recordStarted": "रिकॉर्डिंग शुरू हो गई",
+          "recordStopped": "रिकॉर्डिंग Session Recording में सेव हो गई",
+          "recordFailed": "रिकॉर्डिंग बदलने में असमर्थ",
+          "recordRequired": "एक एडमिन ने इस होस्ट पर रिकॉर्डिंग अनिवार्य कर दी है",
+          "recordRequiredLabel": "रिकॉर्डिंग (अनिवार्य)",
+          "showKeyboard": "कीबोर्ड दिखाएं",
+          "pasteUnavailable": "क्लिपबोर्ड पढ़ने में असमर्थ। सत्र पर फोकस करें और अपना पेस्ट शॉर्टकट दबाएं।",
+          "viewOnlyOn": "केवल देखें चालू है। इनपुट फिर से भेजने के लिए क्लिक करें",
+          "viewOnlyOff": "केवल देखें चालू करें"
+        },
+        "disabled": "रिमोट डेस्कटॉप बंद है। एक एडमिन सेटिंग्स में इसे चालू कर सकता है।",
+        "viewOnlyStarted": "केवल देखें: आपकी माउस और कीबोर्ड इनपुट भेजी नहीं जा रही हैं"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Windows Remote Desktop में खोला गया",
+        "nativeRdpFailed": "Windows Remote Desktop खोलने में विफल",
+        "openNativeRdp": "Windows Remote Desktop में खोलें",
+        "guac": {
+          "toolbar": "टूलबार",
+          "connection": "कनेक्शन",
+          "authentication": "प्रमाणीकरण",
+          "storedCredential": "संग्रहित क्रेडेंशियल",
+          "authMethod": "प्रमाणीकरण विधि",
+          "authTypeDirect": "सीधा",
+          "authTypeCredential": "क्रेडेंशियल",
+          "authTypeNone": "कोई नहीं",
+          "authTypeNoneDesc": "कोई क्रेडेंशियल संग्रहित नहीं हैं। कनेक्ट करने पर आपको हर बार उपयोगकर्ता नाम और पासवर्ड के लिए प्रॉम्प्ट किया जाएगा; उन्हें सेव नहीं किया जाएगा।",
+          "selectCredential": "एक क्रेडेंशियल चुनें...",
+          "connectionSettings": "कनेक्शन सेटिंग्स",
+          "displaySettings": "डिस्प्ले सेटिंग्स",
+          "audioSettings": "ऑडियो सेटिंग्स",
+          "rdpPerformance": "RDP प्रदर्शन",
+          "deviceRedirection": "डिवाइस रीडायरेक्शन",
+          "session": "सत्र",
+          "gateway": "गेटवे",
+          "remoteApp": "RemoteApp",
+          "clipboard": "क्लिपबोर्ड",
+          "sessionRecording": "सत्र रिकॉर्डिंग",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC सेटिंग्स",
+          "terminalSettings": "टर्मिनल सेटिंग्स",
+          "rdpPort": "RDP पोर्ट",
+          "username": "उपयोगकर्ता नाम",
+          "password": "पासवर्ड",
+          "passwordSaved": "पासवर्ड सेव हो गया, बदलने के लिए टाइप करें",
+          "domain": "डोमेन",
+          "securityMode": "सुरक्षा मोड",
+          "width": "चौड़ाई",
+          "height": "ऊंचाई",
+          "dpi": "DPI",
+          "clientName": "क्लाइंट नाम",
+          "initialProgram": "प्रारंभिक प्रोग्राम",
+          "serverLayout": "सर्वर लेआउट",
+          "timezone": "समय क्षेत्र",
+          "loadBalanceInfo": "लोड बैलेंस जानकारी / कुकी",
+          "kdcUrl": "केरबरोस KDC पता",
+          "kdcUrlDesc": "प्रोटेक्टेड यूजर्स में खातों के लिए केरबरोस साइन-इन के लिए डोमेन कंट्रोलर। इसके लिए बिल्ट-इन इंजन की आवश्यकता होती है, होस्ट को उसके DNS नाम से दर्ज करना होता है और डोमेन भरना होता है। NTLM के लिए खाली छोड़ दें।",
+          "loadBalanceInfoDesc": "RDS फार्म लोड बैलेंसिंग के लिए RD कनेक्शन ब्रोकर कुकी (उदा. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd Proxy (optional)",
+          "guacdHostname": "guacd होस्ट",
+          "guacdHostnamePlaceholder": "वैश्विक डिफ़ॉल्ट",
+          "guacdPort": "guacd पोर्ट",
+          "guacdProxyDesc": "Termix connects to this host itself. Only set a guacd server if this host should go through your own guacd instead. Leave blank to use the global setting.",
+          "guacdAdminOnly": "केवल एडमिन ही किसी होस्ट के लिए guacd सर्वर बदल सकते हैं।",
+          "guacdSaveHostFirst": "पहले होस्ट को सेव करें, फिर यहाँ इसका guacd सर्वर सेट करें।",
+          "guacdSave": "guacd सर्वर सेव करें",
+          "guacdSaved": "guacd सर्वर सेव हो गया",
+          "guacdSaveFailed": "guacd सर्वर सेव करने में विफल",
+          "gatewayHostname": "गेटवे होस्टनेम",
+          "gatewayPort": "गेटवे पोर्ट",
+          "gatewayUsername": "गेटवे उपयोगकर्ता नाम",
+          "gatewayPassword": "गेटवे पासवर्ड",
+          "gatewayDomain": "गेटवे डोमेन",
+          "gatewayNote": "RD Gateway के लिए बाहरी guacd की आवश्यकता होती है। जब गेटवे सेट अप किया जाता है, तो होस्ट (Remote Desktop सेटिंग्स या guacd Proxy के तहत) उस पर जाते हैं।",
+          "remoteAppProgram": "RemoteApp प्रोग्राम",
+          "workingDirectory": "वर्किंग डायरेक्टरी",
+          "arguments": "आर्ग्यूमेंट्स",
+          "normalizeLineEndings": "लाइन एंडिंग्स सामान्य करें",
+          "macAddress": "MAC पता",
+          "broadcastAddress": "ब्रॉडकास्ट पता",
+          "udpPort": "UDP पोर्ट",
+          "waitTimeS": "प्रतीक्षा समय (सेकंड)",
+          "driveName": "ड्राइव का नाम",
+          "ignoreCertificate": "सर्टिफिकेट नज़रअंदाज़ करें",
+          "ignoreCertificateDesc": "सेल्फ-साइनड सर्टिफिकेट वाले होस्ट से कनेक्शन की अनुमति दें",
+          "forceLossless": "लॉसलेस ज़बरदस्ती करें",
+          "forceLosslessDesc": "लॉसलेस इमेज एन्कोडिंग ज़बरदस्ती करें (उच्च गुणवत्ता, अधिक बैंडविड्थ)",
+          "disableAudio": "ऑडियो अक्षम करें",
+          "disableAudioDesc": "रिमोट सेशन से सभी ऑडियो म्यूट करें",
+          "enableAudioInput": "ऑडियो इनपुट सक्षम करें (माइक्रोफ़ोन)",
+          "enableAudioInputDesc": "स्थानीय माइक्रोफ़ोन को दूरस्थ सत्र पर फॉरवर्ड करें | केवल बाहरी guacd के साथ",
+          "wallpaper": "वॉलपेपर",
+          "wallpaperDesc": "डेस्कटॉप वॉलपेपर दिखाएं (अक्षम करने से प्रदर्शन बेहतर होता है)",
+          "theming": "थीमिंग",
+          "themingDesc": "दृश्य थीम और शैलियों को सक्षम करें",
+          "fontSmoothing": "फ़ॉन्ट स्मूथिंग",
+          "fontSmoothingDesc": "ClearType फ़ॉन्ट रेंडरिंग सक्षम करें",
+          "fullWindowDrag": "पूर्ण विंडो ड्रैग",
+          "fullWindowDragDesc": "ड्रैग करते समय विंडो सामग्री दिखाएं",
+          "desktopComposition": "डेस्कटॉप कंपोज़िशन",
+          "desktopCompositionDesc": "Aero ग्लास प्रभाव सक्षम करें",
+          "menuAnimations": "मेनू एनिमेशन",
+          "menuAnimationsDesc": "मेनू फेड और स्लाइड एनिमेशन सक्षम करें",
+          "disableBitmapCaching": "बिटमैप कैशिंग अक्षम करें",
+          "disableBitmapCachingDesc": "बिटमैप कैश बंद करें (ग्लिच में मदद कर सकता है) | केवल बाहरी guacd के साथ",
+          "disableOffscreenCaching": "ऑफ़स्क्रीन कैशिंग अक्षम करें",
+          "disableOffscreenCachingDesc": "ऑफस्क्रीन कैश बंद करें | केवल बाहरी guacd के साथ",
+          "disableGlyphCaching": "ग्लिफ़ कैशिंग अक्षम करें",
+          "disableGlyphCachingDesc": "ग्लिफ़ कैश बंद करें | केवल बाहरी guacd के साथ",
+          "enableGfx": "GFX सक्षम करें",
+          "enableGfxDesc": "RemoteFX ग्राफ़िक्स पाइपलाइन का उपयोग करें | केवल बाहरी guacd के साथ",
+          "enablePrinting": "प्रिंटिंग सक्षम करें",
+          "enablePrintingDesc": "स्थानीय प्रिंटर को रिमोट सेशन में रीडायरेक्ट करें",
+          "enableDriveRedirection": "ड्राइव रीडायरेक्शन सक्षम करें",
+          "enableDriveRedirectionDesc": "स्थानीय फ़ोल्डर को रिमोट सेशन में ड्राइव के रूप में मैप करें",
+          "disableDownload": "डाउनलोड अक्षम करें",
+          "disableDownloadDesc": "रिमोट सेशन से फ़ाइलों को डाउनलोड करने से रोकें",
+          "disableUpload": "अपलोड अक्षम करें",
+          "disableUploadDesc": "रिमोट सेशन में फ़ाइलों को अपलोड करने से रोकें",
+          "enableTouch": "टच सक्षम करें",
+          "enableTouchDesc": "टच इनपुट फॉरवर्डिंग सक्षम करें | केवल बाहरी guacd के साथ",
+          "consoleSession": "कंसोल सेशन",
+          "consoleSessionDesc": "नए सेशन के बजाय कंसोल (सेशन 0) से कनेक्ट करें",
+          "sendWolPacket": "WOL पैकेट भेजें",
+          "sendWolPacketDesc": "कनेक्ट करने से पहले इस होस्ट को जगाने के लिए मैजिक पैकेट भेजें",
+          "disableCopy": "कॉपी अक्षम करें",
+          "disableCopyDesc": "रिमोट सेशन से टेक्स्ट कॉपी करने से रोकें",
+          "disablePaste": "पेस्ट अक्षम करें",
+          "disablePasteDesc": "रिमोट सेशन में टेक्स्ट पेस्ट करने से रोकें",
+          "excludeOutput": "आउटपुट बाहर रखें",
+          "excludeOutputDesc": "स्क्रीन आउटपुट रिकॉर्ड न करें (केवल मेटाडेटा)",
+          "excludeMouse": "माउस बाहर रखें",
+          "excludeMouseDesc": "माउस की गतिविधियों को रिकॉर्ड न करें",
+          "includeKeystrokes": "कीस्ट्रोक शामिल करें",
+          "includeKeystrokesDesc": "स्क्रीन आउटपुट के अतिरिक्त कच्चे कीस्ट्रोक रिकॉर्ड करें",
+          "vncPort": "VNC पोर्ट",
+          "vncPassword": "VNC पासवर्ड",
+          "vncUsernameOptional": "उपयोगकर्ता नाम (वैकल्पिक)",
+          "vncLeaveBlank": "यदि आवश्यक न हो तो खाली छोड़ दें",
+          "cursorMode": "कर्सर मोड",
+          "swapRedBlue": "लाल/नीला बदलें",
+          "swapRedBlueDesc": "लाल और नीले रंग के चैनल बदलें (कुछ रंग समस्याओं को ठीक करता है)",
+          "readOnly": "केवल-पठनीय",
+          "readOnlyDesc": "कोई इनपुट भेजे बिना दूरस्थ स्क्रीन देखें",
+          "telnetPort": "Telnet पोर्ट",
+          "terminalType": "टर्मिनल प्रकार",
+          "fontName": "फ़ॉन्ट का नाम",
+          "fontNameDesc": "केवल बाहरी guacd के साथ। बिल्ट-इन इंजन अपना स्वयं का मोनोस्पेस फ़ॉन्ट उपयोग करता है।",
+          "fontSize": "फ़ॉन्ट का आकार",
+          "colorScheme": "रंग योजना",
+          "backspaceKey": "बैकस्पेस कुंजी",
+          "colorDepth": "रंग गहराई",
+          "resizeMethod": "आकार बदलने की विधि",
+          "driveNamePlaceholder": "Termix ड्राइव",
+          "options": {
+            "any": "कोई भी",
+            "auto": "स्वचालित",
+            "nlaExtended": "NLA विस्तारित",
+            "color8": "8-बिट",
+            "color16": "16-बिट",
+            "color24": "24-बिट",
+            "color32": "32-बिट",
+            "displayUpdate": "डिस्प्ले अपडेट",
+            "reconnect": "पुनः कनेक्ट करें",
+            "preserve": "बनाए रखें",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "स्थानीय",
+            "remote": "दूरस्थ",
+            "failsafe": "फ़ेलसेफ़",
+            "blackOnWhite": "सफ़ेद पर काला",
+            "whiteOnBlack": "काले पर सफ़ेद",
+            "grayOnBlack": "काले पर भूरा",
+            "greenOnBlack": "काले पर हरा"
+          },
+          "ardSettings": "Apple Remote Desktop सेटिंग्स",
+          "ardPort": "ARD पोर्ट",
+          "ardPassword": "macOS पासवर्ड",
+          "ardUsername": "macOS उपयोगकर्ता नाम",
+          "ardLeaveBlank": "केवल VNC पासवर्ड के लिए खाली छोड़ें"
+        },
+        "remoteDesktop": "रिमोट डेस्कटॉप",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "वर्चुअल नेटवर्क",
+        "unencryptedShell": "असंरक्षित शेल",
+        "remoteDesktopNotes": "नोट्स",
+        "userDefaultsNote": "जो सेटिंग्स आप अपरिवर्तित छोड़ते हैं, वे आपके होस्ट डिफ़ॉल्ट्स का पालन करती हैं।",
+        "connectionOriginNote": "डेस्कटॉप ऐप पर, जब होस्ट को डिफ़ॉल्ट पर छोड़ा जाता है (जैसे SSH), तो RDP, VNC और Telnet इस डिवाइस पर चलते हैं। उन्हें सर्वर पर चलाने के लिए दूरस्थ सर्वर चुनें।",
+        "docsLink": "दस्तावेज़ देखें",
+        "connectionOriginGuacamoleNote": "RDP, VNC और Telnet डिफ़ॉल्ट रूप से इस डिवाइस पर चलते हैं, जैसे SSH। उन्हें सर्वर पर चलाने के लिए दूरस्थ सर्वर चुनें।",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac स्क्रीन शेयरिंग",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "मूनलाइट"
+      },
+      "onboarding": {
+        "guacdTitle": "रिमोट डेस्कटॉप सेट करें",
+        "guacdBuiltin": "रिमोट डेस्कटॉप Termix में बिल्ट-इन चलता है, इसलिए यहाँ सेटअप करने के लिए कुछ नहीं है।",
+        "guacdIntro": "रिमोट डेस्कटॉप को आपके अपने guacd का उपयोग करने के लिए सेट किया गया है। जाँच करें कि यह प्रतिक्रिया दे रहा है, या Termix को उसकी ओर इशारा करें।",
+        "guacdChecking": "guacd की तलाश में",
+        "guacdConnected": "guacd {{address}} पर चल रहा है",
+        "guacdMissing": "guacd {{address}} पर जवाब नहीं दे रहा है",
+        "guacdMissingDesc": "आप आगे बढ़ सकते हैं और बाद में इसे सेट कर सकते हैं। जब तक यह जवाब न दे, रिमोट डेस्कटॉप सत्र कनेक्ट नहीं होंगे।",
+        "guacdCheckFailed": "guacd की जाँच नहीं कर सका",
+        "guacdComposeTitle": "इसे अपने डॉकर कंपोज़ फ़ाइल में जोड़ें",
+        "guacdSaveAndCheck": "सहेजें और जाँच करें",
+        "guacdEnvNote": "यदि सर्वर पर GUACD_URL, GUACD_HOST या GUACD_PORT सेट है, तो यह इस पर प्राथमिकता रखता है।"
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "रंग गहराई",
+            "description": "उन RDP होस्ट के लिए उपयोग किया जाता है जो इसे अपने डिफ़ॉल्ट पर छोड़ देते हैं।"
+          },
+          "resizeMethod": {
+            "label": "आकार बदलने की विधि",
+            "description": "दूरस्थ स्क्रीन विंडो के आकार का अनुसरण कैसे करती है।"
+          },
+          "resizeDisplayUpdate": "डिस्प्ले अपडेट",
+          "resizeReconnect": "पुनः कनेक्ट करें",
+          "inherit": "विरासत में लें",
+          "on": "चालू",
+          "off": "बंद",
+          "forceLossless": {
+            "label": "लॉसलेस ज़बरदस्ती करें",
+            "description": "लॉसलेस इमेज एन्कोडिंग ज़बरदस्ती करें (उच्च गुणवत्ता, अधिक बैंडविड्थ)"
+          },
+          "enableWallpaper": {
+            "label": "वॉलपेपर",
+            "description": "डेस्कटॉप वॉलपेपर दिखाएं (बंद करने से प्रदर्शन में सुधार होता है)"
+          },
+          "enableFontSmoothing": {
+            "label": "फ़ॉन्ट स्मूथिंग",
+            "description": "ClearType फ़ॉन्ट रेंडरिंग सक्षम करें"
+          },
+          "enableDesktopComposition": {
+            "label": "डेस्कटॉप कंपोज़िशन",
+            "description": "Aero ग्लास प्रभाव सक्षम करें"
+          },
+          "disableAudio": {
+            "label": "ऑडियो अक्षम करें",
+            "description": "दूरस्थ सत्र से सभी ऑडियो म्यूट करें"
+          },
+          "enablePrinting": {
+            "label": "प्रिंटिंग सक्षम करें",
+            "description": "स्थानीय प्रिंटर को दूरस्थ सत्र में रीडायरेक्ट करें"
+          },
+          "enableDrive": {
+            "label": "ड्राइव रीडायरेक्शन सक्षम करें",
+            "description": "स्थानीय फ़ोल्डर को दूरस्थ सत्र में ड्राइव के रूप में मैप करें"
+          },
+          "disableCopy": {
+            "label": "कॉपी अक्षम करें",
+            "description": "दूरस्थ सत्र से पाठ कॉपी करने से रोकें"
+          },
+          "disablePaste": {
+            "label": "पेस्ट अक्षम करें",
+            "description": "दूरस्थ सत्र में पाठ पेस्ट करने से रोकें"
+          },
+          "colorDepth16": "16-बिट",
+          "colorDepth24": "24-बिट",
+          "colorDepth32": "32-बिट",
+          "quickConnectViewOnly": {
+            "label": "क्विक कनेक्ट सत्रों को केवल देखने के लिए शुरू करें",
+            "description": "क्विक कनेक्ट RDP, VNC और ARD सत्र बिना आपकी माउस और कीबोर्ड इनपुट भेजे खुलते हैं। जब आप कुछ करना चाहें, तो टूलबार से इनपुट चालू करें।"
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "रिमोट डेस्कटॉप सक्षम करें",
+            "description": "RDP, VNC और Telnet कनेक्शन की अनुमति दें।"
+          },
+          "useGuacd": {
+            "label": "बाहरी guacd का उपयोग करें",
+            "description": "Termix स्वयं RDP, VNC और Telnet चलाता है। इन्हें अपने स्वयं के guacd पर भेजने के लिए इसे चालू करें। REMOTE_DESKTOP_ENGINE इसका अधिग्रहण करता है।"
+          },
+          "guacdUrl": {
+            "label": "guacd URL",
+            "description": "जहां guacd सुनता है, host:port के रूप में। GUACD_URL, GUACD_HOST और GUACD_PORT पर्यावरण चर इस पर अधिरोधित करते हैं।",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "प्रति-होस्ट guacd पते"
+          },
+          "hostGuacdMigrated": {
+            "label": "प्रति-होस्ट guacd पते स्थानांतरित"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP पोर्ट"
+          },
+          "vncPort": {
+            "label": "VNC पोर्ट"
+          },
+          "telnetPort": {
+            "label": "Telnet पोर्ट"
+          },
+          "rdpSecurity": {
+            "label": "RDP सुरक्षा मोड"
+          },
+          "rdpIgnoreCert": {
+            "label": "सर्टिफिकेट त्रुटियों को नज़रअंदाज़ करें"
+          },
+          "guacamoleConfig": {
+            "label": "कनेक्शन सेटिंग्स"
+          },
+          "enableToolbar": {
+            "label": "रिमोट डेस्कटॉप टूलबार",
+            "description": "RDP, VNC, ARD और Telnet सत्रों में टूलबार दिखाएं।"
+          },
+          "displayGroup": "डिस्प्ले",
+          "displayDefaultsTab": "रिमोट डेस्कटॉप",
+          "toolbarPosition": {
+            "label": "टूलबार की स्थिति",
+            "description": "सत्र के ऊपर या नीचे टूलबार दिखाएं।",
+            "top": "ऊपर",
+            "bottom": "नीचे"
+          },
+          "toolbarLabels": {
+            "label": "टूलबार लेबल",
+            "description": "आइकनों के बगल में नाम दिखाएं, या केवल आइकन। जब जगह कम हो जाती है तो नाम अपने आप छिप जाते हैं।",
+            "labeled": "आइकन और नाम",
+            "icons": "केवल आइकन"
+          },
+          "toolbarButtons": {
+            "label": "टूलबार बटन",
+            "description": "चुनें कि कौन से बटन दिखें और किस क्रम में। जो बटन फिट नहीं होंगे, वे 'और' मेनू में जाएंगे।",
+            "reset": "रीसेट करें",
+            "moveUp": "ऊपर ले जाएं",
+            "moveDown": "नीचे ले जाएं"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD पोर्ट"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk प्रत्यक्ष IP पोर्ट"
+          },
+          "rustdeskId": {
+            "label": "RustDesk ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk प्रत्यक्ष IP एक्सेस"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk अगूढ़ सीधे IP सत्र"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID सर्वर"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk रिले सर्वर"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk सर्वर कुंजी"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine पोर्ट"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight ऐप"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight बिटरेट"
+          },
+          "moonlightFps": {
+            "label": "Moonlight फ्रेम रेट"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight ट्रांसपोर्ट"
+          },
+          "rdpAutoReconnect": {
+            "label": "RDP को स्वचालित रूप से पुनः कनेक्ट करें",
+            "description": "जब RDP सत्र खो जाए तो पुनः कनेक्ट करें। किसी अन्य क्लाइंट से खोले गए सत्रों को बाधित करने से बचने और मैन्युअल रूप से पुनः कनेक्ट करने के लिए इसे बंद करें।"
+          },
+          "rdpAutoResize": {
+            "label": "RDP का आकार स्वचालित रूप से समायोजित करें",
+            "description": "जब विंडो का आकार बदलता है तो रिमोट रिज़ॉल्यूशन को समायोजित करें। पुनः कनेक्ट होने तक कनेक्शन पर चुने गए आकार को बनाए रखने के लिए इसे बंद करें।"
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "RDP के साथ कनेक्ट करें",
+        "connectVnc": "VNC के साथ कनेक्ट करें",
+        "connectTelnet": "Telnet के साथ कनेक्ट करें",
+        "connectArd": "Apple Remote Desktop से कनेक्ट करें"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "रिमोट डेस्कटॉप सत्र साझा करें",
+          "description": "सत्र साझाकरण और सहयोग कक्षों को इस उपयोगकर्ता के RDP, VNC और Telnet सत्रों को अन्य लोगों को दिखाने दें।"
+        },
+        "monitor": {
+          "title": "सभी उपयोगकर्ताओं की रिमोट डेस्कटॉप सत्र देखें",
+          "description": "सत्र रिकॉर्डिंग जैसे अन्य फीचर्स को हर उपयोगकर्ता के RDP, VNC और Telnet सत्रों की सूची देखने, निगरानी करने और समाप्त करने की अनुमति देता है।"
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "रिमोट सर्वर आवश्यक है। इस कनेक्शन प्रकार का उपयोग करने के लिए सेटिंग्स में एक रिमोट सर्वर कनेक्ट करें।"
+      },
+      "plugin": {
+        "name": "रिमोट डेस्कटॉप",
+        "description": "ब्राउज़र में RDP, VNC और Telnet सत्र, क्लिपबोर्ड, फ़ाइल ट्रांसफर, शेयरिंग और रिकॉर्डिंग के साथ।"
+      },
+      "operations": {
+        "check": {
+          "title": "रिमोट डेस्कटॉप पोर्ट्स की जाँच करें"
+        },
+        "ports": {
+          "title": "रिमोट डेस्कटॉप"
+        },
+        "sessions": {
+          "title": "खुले रिमोट सत्र"
+        },
+        "session": {
+          "title": "रिमोट सत्र",
+          "protocol": "प्रकार",
+          "started": "शुरू हुआ"
+        }
+      },
+      "card": {
+        "title": "रिमोट सत्र",
+        "loading": "लोड हो रहा है...",
+        "empty": "कोई खुला रिमोट सत्र नहीं"
+      }
     }
   }
 }

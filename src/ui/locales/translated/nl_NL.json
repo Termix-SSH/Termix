@@ -3760,6 +3760,558 @@
         "limits": "Gebruikt SMB 2 met NTLMv2. Shares die SMB 3, encryptie of ondertekening vereisen, zoals Windows 11 24H2 standaard, worden nog niet ondersteund.",
         "guestNote": "Verbindt als gast zonder wachtwoord."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Verbinden met {{type}}-sessie...",
+        "checkingGuacd": "Controleer de remote desktop-service...",
+        "requestingToken": "Verzoek om {{type}}-verbindingstoken...",
+        "openingSession": "{{type}}-sessie openen...",
+        "negotiating": "{{type}}-handshake onderhandelen...",
+        "reconnectingAfterLost": "De verbinding viel weg terwijl het tabblad verborgen was. Opnieuw verbinden...",
+        "connectionLost": "De verbinding viel weg en kon niet worden hersteld. Verbind opnieuw om het opnieuw te proberen.",
+        "sessionReady": "{{type}}-sessie is klaar",
+        "connectionError": "Verbindingsfout",
+        "clipboardWaiting": "Tekst gekopieerd in de sessie. Klik of druk op een toets hier om het naar je klembord te kopiëren. Open Termix via HTTPS om direct te kopiëren.",
+        "failedToConnect": "Kon geen verbindingstoken ophalen",
+        "requestAccess": "Toegang aanvragen",
+        "verifyAccess": "Verifiëren",
+        "hostNotFound": "Host niet gevonden",
+        "noHostSelected": "Geen host geselecteerd",
+        "guacdUnavailable": "De externe guacd reageert niet. Controleer of deze draait, of schakel 'Gebruik een externe guacd' uit in de instellingen voor Remote Desktop.",
+        "credentialPromptTitle": "RDP-inloggegevens invoeren",
+        "credentialPromptDescription": "Voor deze host zijn inloggegevens bij het verbinden nodig. Deze worden alleen voor deze sessie gebruikt en niet opgeslagen.",
+        "connect": "Verbinden",
+        "files": {
+          "title": "Stationbestanden",
+          "parent": "Bovenliggende map",
+          "refresh": "Vernieuwen",
+          "empty": "Deze map is leeg",
+          "listFailed": "Kon deze map niet lezen",
+          "download": "Downloaden",
+          "downloadFailed": "Kon {{name}} niet downloaden",
+          "upload": "Bestanden uploaden",
+          "uploading": "{{name}} uploaden...",
+          "uploaded": "{{name}} geüpload",
+          "uploadFailed": "Kon {{name}} niet uploaden",
+          "uploadDisabled": "Uploaden is uitgeschakeld voor deze verbinding",
+          "driveUnavailable": "Schakel RDP-stationherleiding in voordat u bestanden uploadt",
+          "driveNotWritable": "Termix kan niet schrijven naar de map van het station. Controleer RDP_DRIVE_PATH, of GUACD_DRIVE_PATH bij een externe guacd, en de bijbehorende machtigingen.",
+          "dropToUpload": "Sleep bestanden om te uploaden"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Vergrendelscherm)",
+          "winKey": "Windows-toets",
+          "superL": "Super+L (Vergrendelscherm)",
+          "superKey": "Super-toets",
+          "super": "Super",
+          "cmdL": "Cmd+L (Vergrendelscherm)",
+          "cmdKey": "Command-toets",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (vastgezet - klik om los te maken)",
+          "stickyInactive": "{{key}} (klik om vast te zetten)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Pagina omhoog",
+          "pageDown": "Pagina omlaag",
+          "arrowUp": "Pijl omhoog",
+          "arrowDown": "Pijl omlaag",
+          "arrowLeft": "Pijl links",
+          "arrowRight": "Pijl rechts",
+          "fnToggle": "Functietoetsen",
+          "zoomIn": "Inzoomen",
+          "zoomOut": "Uitzoomen",
+          "resetZoom": "Zoom resetten",
+          "fitToScreen": "Passend op scherm",
+          "switchToTrackpad": "Overschakelen naar trackpadmodus (slepen om cursor te verplaatsen, tikken om te klikken)",
+          "switchToTouch": "Overschakelen naar touchmodus (tik direct waar je wilt klikken)",
+          "label": "Werkbalk voor Remote Desktop",
+          "more": "Meer",
+          "items": {
+            "files": "Bestanden",
+            "touchMode": "Aanraakmodus",
+            "zoom": "Zoomen",
+            "lock": "Vergrendelscherm",
+            "metaKey": "Systeemtoets",
+            "modifiers": "Klevende modificatietoetsen",
+            "arrows": "Pijltoetsen",
+            "forceQuit": "Geforceerd afsluiten",
+            "macLock": "Vergrendelscherm",
+            "spotlight": "Spotlight",
+            "logoff": "Afmelden",
+            "record": "Opnemen",
+            "softKeyboard": "Toetsenbord",
+            "paste": "Plakken",
+            "viewOnly": "Alleen bekijken"
+          },
+          "hints": {
+            "files": "Wordt weergegeven zodra het RDP-station is ingeschakeld",
+            "touchMode": "Alleen op aanraakschermen",
+            "modifiers": "Ctrl, Alt, Shift en de systeemtoets blijven ingedrukt tot de volgende toetsaanslag",
+            "logoff": "Meldt af bij Windows door logoff uit te voeren via het Uitvoeren-dialoogvenster. De sessie moet open zijn en het bureaublad tonen.",
+            "record": "Start of stopt de opname van deze sessie. Vereist de plugin Sessieopname en de ingebouwde engine.",
+            "softKeyboard": "Toont het schermtoetsenbord op een telefoon of tablet",
+            "viewOnly": "Stopt met het verzenden van je muis- en toetsenbordinput, zodat je kunt kijken zonder iets te wijzigen."
+          },
+          "option": "Optie",
+          "logoffConfirm": "Afmelden van deze Windows-sessie? Niet-opgeslagen werk hierin gaat verloren.",
+          "recordStart": "Opname starten",
+          "recordStop": "Opname stoppen",
+          "recordStarted": "Opname gestart",
+          "recordStopped": "Opname opgeslagen in Sessieopname",
+          "recordFailed": "Kon de opname niet wijzigen",
+          "recordRequired": "Een beheerder heeft opnemen verplicht gesteld op deze host",
+          "recordRequiredLabel": "Opname (verplicht)",
+          "showKeyboard": "Toetsenbord tonen",
+          "pasteUnavailable": "Het klembord kon niet worden gelezen. Zet de focus op de sessie en druk op uw sneltoets voor plakken.",
+          "viewOnlyOn": "Alleen bekijken is ingeschakeld. Klik om input weer te verzenden",
+          "viewOnlyOff": "Alleen bekijken inschakelen"
+        },
+        "disabled": "Remote Desktop is uitgeschakeld. Een beheerder kan het inschakelen in Instellingen.",
+        "viewOnlyStarted": "Alleen bekijken: je muis- en toetsenbordinput worden niet verzonden"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Geopend in Windows Remote Desktop",
+        "nativeRdpFailed": "Kan Windows Remote Desktop niet openen",
+        "openNativeRdp": "Openen in Windows Remote Desktop",
+        "guac": {
+          "toolbar": "Werkbalk",
+          "connection": "Verbinding",
+          "authentication": "Authenticatie",
+          "storedCredential": "Opgeslagen referenties",
+          "authMethod": "Authenticatiemethode",
+          "authTypeDirect": "Direct",
+          "authTypeCredential": "Referenties",
+          "authTypeNone": "Geen",
+          "authTypeNoneDesc": "Er zijn geen referenties opgeslagen. Je wordt elke keer bij het verbinden om een gebruikersnaam en wachtwoord gevraagd; deze worden niet opgeslagen.",
+          "selectCredential": "Selecteer een referentie...",
+          "connectionSettings": "Verbindingsinstellingen",
+          "displaySettings": "Beeldscherm-instellingen",
+          "audioSettings": "Audio-instellingen",
+          "rdpPerformance": "RDP-prestaties",
+          "deviceRedirection": "Apparaatdoorsturing",
+          "session": "Sessie",
+          "gateway": "Gateway",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Klembord",
+          "sessionRecording": "Sessieopname",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC-instellingen",
+          "terminalSettings": "Terminalinstellingen",
+          "rdpPort": "RDP-poort",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "passwordSaved": "Wachtwoord opgeslagen, typ om te wijzigen",
+          "domain": "Domein",
+          "securityMode": "Beveiligingsmodus",
+          "width": "Breedte",
+          "height": "Hoogte",
+          "dpi": "DPI",
+          "clientName": "Clientnaam",
+          "initialProgram": "Startprogramma",
+          "serverLayout": "Serverindeling",
+          "timezone": "Tijdzone",
+          "loadBalanceInfo": "Loadbalance-informatie / Cookie",
+          "kdcUrl": "Kerberos KDC-adres",
+          "kdcUrlDesc": "Domeincontroller voor Kerberos-aanmelding, voor accounts in Protected Users. Vereist de ingebouwde engine, de host ingevoerd met de DNS-naam en het ingevulde domein. Laat leeg voor NTLM.",
+          "loadBalanceInfoDesc": "RD Connection Broker-cookie voor loadbalancing van RDS-farms (bijv. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd-proxy (optioneel)",
+          "guacdHostname": "guacd-host",
+          "guacdHostnamePlaceholder": "Standaard voor alle hosts",
+          "guacdPort": "guacd-poort",
+          "guacdProxyDesc": "Termix maakt zelf verbinding met deze host. Stel alleen een guacd-server in als deze host via jouw eigen guacd moet gaan. Laat leeg om de globale instelling te gebruiken.",
+          "guacdAdminOnly": "Alleen beheerders kunnen de guacd-server voor een host wijzigen.",
+          "guacdSaveHostFirst": "Sla de host eerst op, stel vervolgens hier de guacd-server in.",
+          "guacdSave": "guacd-server opslaan",
+          "guacdSaved": "guacd-server opgeslagen",
+          "guacdSaveFailed": "Kan de guacd-server niet opslaan",
+          "gatewayHostname": "Gateway-hostnaam",
+          "gatewayPort": "Gateway-poort",
+          "gatewayUsername": "Gateway-gebruikersnaam",
+          "gatewayPassword": "Gatewaywachtwoord",
+          "gatewayDomain": "Gatewaydomein",
+          "gatewayNote": "RD Gateway vereist een externe guacd. Hosts met een gateway gebruiken deze wanneer deze is ingesteld, in de instellingen voor Remote Desktop of onder guacd-proxy.",
+          "remoteAppProgram": "RemoteApp-programma",
+          "workingDirectory": "Werkmap",
+          "arguments": "Argumenten",
+          "normalizeLineEndings": "Regel-einden normaliseren",
+          "macAddress": "MAC-adres",
+          "broadcastAddress": "Broadcastadres",
+          "udpPort": "UDP-poort",
+          "waitTimeS": "Wachttijd (s)",
+          "driveName": "Schijfname",
+          "ignoreCertificate": "Certificaat negeren",
+          "ignoreCertificateDesc": "Sta verbindingen toe met hosts die zelfondertekende certificaten hebben",
+          "forceLossless": "Verliesvrij forceren",
+          "forceLosslessDesc": "Forceer verliesvrije afbeeldingscodering (hogere kwaliteit, meer bandbreedte)",
+          "disableAudio": "Audio uitschakelen",
+          "disableAudioDesc": "Demp alle audio van de externe sessie",
+          "enableAudioInput": "Audio-invoer inschakelen (microfoon)",
+          "enableAudioInputDesc": "Lokale microfoon doorsturen naar de externe sessie | Alleen met een externe guacd",
+          "wallpaper": "Achtergrondafbeelding",
+          "wallpaperDesc": "Toon bureaubladachtergrond (uitschakelen verbetert de prestaties)",
+          "theming": "Thema's",
+          "themingDesc": "Schakel visuele thema's en stijlen in",
+          "fontSmoothing": "Lettertypegladstelling",
+          "fontSmoothingDesc": "Schakel ClearType-lettertype-weergave in",
+          "fullWindowDrag": "Volledig venster slepen",
+          "fullWindowDragDesc": "Toon vensterinhoud tijdens het slepen",
+          "desktopComposition": "Bureaubladcompositie",
+          "desktopCompositionDesc": "Schakel Aero-glas-effecten in",
+          "menuAnimations": "Menu-animaties",
+          "menuAnimationsDesc": "Schakel vervagende en schuivende menu-animaties in",
+          "disableBitmapCaching": "Bitmapcache uitschakelen",
+          "disableBitmapCachingDesc": "Bitmapcache uitschakelen (kan helpen bij weergaveproblemen) | Alleen met een externe guacd",
+          "disableOffscreenCaching": "Offscreen-cache uitschakelen",
+          "disableOffscreenCachingDesc": "Offscreen-cache uitschakelen | Alleen met een externe guacd",
+          "disableGlyphCaching": "Glyphcache uitschakelen",
+          "disableGlyphCachingDesc": "Glyph-cache uitschakelen | Alleen met een externe guacd",
+          "enableGfx": "GFX inschakelen",
+          "enableGfxDesc": "RemoteFX-graphicspipeline gebruiken | Alleen met een externe guacd",
+          "enablePrinting": "Printen inschakelen",
+          "enablePrintingDesc": "Stuur lokale printers door naar de externe sessie",
+          "enableDriveRedirection": "Schijfdoorsturing inschakelen",
+          "enableDriveRedirectionDesc": "Maak een lokale map beschikbaar als schijf in de externe sessie",
+          "disableDownload": "Downloaden uitschakelen",
+          "disableDownloadDesc": "Voorkom het downloaden van bestanden vanuit de externe sessie",
+          "disableUpload": "Uploaden uitschakelen",
+          "disableUploadDesc": "Voorkom het uploaden van bestanden naar de externe sessie",
+          "enableTouch": "Touch inschakelen",
+          "enableTouchDesc": "Doorsturen van aanraakinvoer inschakelen | Alleen met een externe guacd",
+          "consoleSession": "Console-sessie",
+          "consoleSessionDesc": "Verbind met de console (sessie 0) in plaats van een nieuwe sessie",
+          "sendWolPacket": "WOL-pakket verzenden",
+          "sendWolPacketDesc": "Verzend een magic packet om deze host wakker te maken voordat er verbinding wordt gemaakt",
+          "disableCopy": "Kopiëren uitschakelen",
+          "disableCopyDesc": "Voorkom het kopiëren van tekst vanuit de externe sessie",
+          "disablePaste": "Plakken uitschakelen",
+          "disablePasteDesc": "Voorkom het plakken van tekst in de externe sessie",
+          "excludeOutput": "Uitvoer uitsluiten",
+          "excludeOutputDesc": "Neem geen schermuitvoer op (alleen metadata)",
+          "excludeMouse": "Muis uitsluiten",
+          "excludeMouseDesc": "Muisbewegingen niet opnemen",
+          "includeKeystrokes": "Toetsaanslagen opnemen",
+          "includeKeystrokesDesc": "Ruwe toetsaanslagen opnemen naast de schermoutput",
+          "vncPort": "VNC-poort",
+          "vncPassword": "VNC-wachtwoord",
+          "vncUsernameOptional": "Gebruikersnaam (optioneel)",
+          "vncLeaveBlank": "Laat leeg indien niet vereist",
+          "cursorMode": "Cursormodus",
+          "swapRedBlue": "Rood/blauw omwisselen",
+          "swapRedBlueDesc": "Wissel de rode en blauwe kleurkanalen (lost sommige kleurproblemen op)",
+          "readOnly": "Alleen-lezen",
+          "readOnlyDesc": "Bekijk het externe scherm zonder invoer te verzenden",
+          "telnetPort": "Telnet-poort",
+          "terminalType": "Terminaltype",
+          "fontName": "Lettertype",
+          "fontNameDesc": "Alleen met een externe guacd. De ingebouwde engine gebruikt zijn eigen monospace-lettertype.",
+          "fontSize": "Lettergrootte",
+          "colorScheme": "Kleurschema",
+          "backspaceKey": "Backspace-toets",
+          "colorDepth": "Kleurdiepte",
+          "resizeMethod": "Herschalingsmethode",
+          "driveNamePlaceholder": "Termix-schijf",
+          "options": {
+            "any": "Elke",
+            "auto": "Automatisch",
+            "nlaExtended": "NLA Extended",
+            "color8": "8-bit",
+            "color16": "16-bit",
+            "color24": "24-bit",
+            "color32": "32-bit",
+            "displayUpdate": "Schermverversing",
+            "reconnect": "Opnieuw verbinden",
+            "preserve": "Behouden",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Lokaal",
+            "remote": "Extern",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Zwart op wit",
+            "whiteOnBlack": "Wit op zwart",
+            "grayOnBlack": "Grijs op zwart",
+            "greenOnBlack": "Groen op zwart"
+          },
+          "ardSettings": "Instellingen voor Apple Remote Desktop",
+          "ardPort": "ARD-poort",
+          "ardPassword": "macOS-wachtwoord",
+          "ardUsername": "macOS-gebruikersnaam",
+          "ardLeaveBlank": "Laat leeg voor een wachtwoord dat alleen voor VNC geldt"
+        },
+        "remoteDesktop": "Extern bureaublad",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Virtueel netwerk",
+        "unencryptedShell": "Onversleutelde shell",
+        "remoteDesktopNotes": "Notities",
+        "userDefaultsNote": "Instellingen die je niet wijzigt, volgen de standaardwaarden van je host.",
+        "connectionOriginNote": "In de desktop-app draaien RDP, VNC en Telnet op dit apparaat wanneer de host op 'Standaard' staat, net als SSH. Kies 'Externe server' om ze op de server te laten draaien.",
+        "docsLink": "Documentatie bekijken",
+        "connectionOriginGuacamoleNote": "RDP, VNC en Telnet draaien standaard op dit apparaat, net als SSH. Kies 'Externe server' om ze op de server te laten draaien.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac-schermdeling",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Extern bureaublad instellen",
+        "guacdBuiltin": "Remote desktop is ingebouwd in Termix, dus er is hier niets in te stellen.",
+        "guacdIntro": "Remote Desktop is ingesteld op het gebruik van je eigen guacd. Controleer of deze reageert, of wijs Termix naar deze.",
+        "guacdChecking": "Zoeken naar guacd",
+        "guacdConnected": "guacd draait op {{address}}",
+        "guacdMissing": "guacd reageert niet op {{address}}",
+        "guacdMissingDesc": "Je kunt doorgaan en dit later instellen. Sessies voor extern bureaublad maken geen verbinding totdat guacd reageert.",
+        "guacdCheckFailed": "Kon guacd niet controleren",
+        "guacdComposeTitle": "Voeg het toe aan je docker-compose-bestand",
+        "guacdSaveAndCheck": "Opslaan en controleren",
+        "guacdEnvNote": "Als GUACD_URL, GUACD_HOST of GUACD_PORT op de server is ingesteld, heeft dat voorrang op deze instelling."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Kleurdiepte",
+            "description": "Wordt gebruikt voor RDP-hosts die de standaardwaarde behouden."
+          },
+          "resizeMethod": {
+            "label": "Herschalingsmethode",
+            "description": "Hoe het externe scherm zich aanpast aan de venstergrootte."
+          },
+          "resizeDisplayUpdate": "Weergave bijwerken",
+          "resizeReconnect": "Opnieuw verbinden",
+          "inherit": "Overerven",
+          "on": "Aan",
+          "off": "Uit",
+          "forceLossless": {
+            "label": "Verliesvrij forceren",
+            "description": "Verliesvrije afbeeldingscodering forceren (hogere kwaliteit, meer bandbreedte)"
+          },
+          "enableWallpaper": {
+            "label": "Achtergrondafbeelding",
+            "description": "Bureaubladachtergrond tonen (uitschakelen verbetert de prestaties)"
+          },
+          "enableFontSmoothing": {
+            "label": "Lettertypegladstelling",
+            "description": "ClearType-lettertype weergave inschakelen"
+          },
+          "enableDesktopComposition": {
+            "label": "Bureaubladcompositie",
+            "description": "Aero-glas effecten inschakelen"
+          },
+          "disableAudio": {
+            "label": "Audio uitschakelen",
+            "description": "Alle audio van de externe sessie dempen"
+          },
+          "enablePrinting": {
+            "label": "Printen inschakelen",
+            "description": "Lokale printers doorsturen naar de externe sessie"
+          },
+          "enableDrive": {
+            "label": "Schijfdoorsturing inschakelen",
+            "description": "Een lokale map koppelen als schijf in de externe sessie"
+          },
+          "disableCopy": {
+            "label": "Kopiëren uitschakelen",
+            "description": "Tekst kopiëren vanuit de externe sessie voorkomen"
+          },
+          "disablePaste": {
+            "label": "Plakken uitschakelen",
+            "description": "Tekst plakken in de externe sessie voorkomen"
+          },
+          "colorDepth16": "16-bit",
+          "colorDepth24": "24-bit",
+          "colorDepth32": "32-bit",
+          "quickConnectViewOnly": {
+            "label": "Quick Connect-sessies starten in alleen-lezen-modus",
+            "description": "Quick Connect-sessies voor RDP, VNC en ARD openen zonder je muis- en toetsenbordinput te verzenden. Schakel input in via de werkbalk als je actie wilt ondernemen."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Extern bureaublad inschakelen",
+            "description": "RDP-, VNC- en Telnet-verbindingen toestaan."
+          },
+          "useGuacd": {
+            "label": "Gebruik een externe guacd",
+            "description": "Termix draait RDP, VNC en Telnet zelf. Schakel dit in om ze in plaats daarvan naar je eigen guacd te sturen. REMOTE_DESKTOP_ENGINE overschrijft deze instelling."
+          },
+          "guacdUrl": {
+            "label": "guacd-URL",
+            "description": "Waar guacd luistert, als host:poort. De omgevingsvariabelen GUACD_URL, GUACD_HOST en GUACD_PORT overschrijven dit.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "guacd-adressen per host"
+          },
+          "hostGuacdMigrated": {
+            "label": "guacd-adressen per host verplaatst"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP-poort"
+          },
+          "vncPort": {
+            "label": "VNC-poort"
+          },
+          "telnetPort": {
+            "label": "Telnet-poort"
+          },
+          "rdpSecurity": {
+            "label": "RDP-beveiligingsmodus"
+          },
+          "rdpIgnoreCert": {
+            "label": "Certificaatfouten negeren"
+          },
+          "guacamoleConfig": {
+            "label": "Verbindingsinstellingen"
+          },
+          "enableToolbar": {
+            "label": "Werkbalk extern bureaublad",
+            "description": "Werkbalk weergeven in RDP-, VNC-, ARD- en Telnet-sessies."
+          },
+          "displayGroup": "Weergave",
+          "displayDefaultsTab": "Extern bureaublad",
+          "toolbarPosition": {
+            "label": "Positie van werkbalk",
+            "description": "Werkbalk boven of onder de sessie weergeven.",
+            "top": "Boven",
+            "bottom": "Onder"
+          },
+          "toolbarLabels": {
+            "label": "Labels op werkbalk",
+            "description": "Namen naast de pictogrammen weergeven, of alleen pictogrammen. Namen worden automatisch verborgen als er onvoldoende ruimte is.",
+            "labeled": "Pictogrammen en namen",
+            "icons": "Alleen pictogrammen"
+          },
+          "toolbarButtons": {
+            "label": "Knoppen op werkbalk",
+            "description": "Kies welke knoppen worden weergegeven en in welke volgorde. Knoppen die niet passen, worden in het menu 'Meer' geplaatst.",
+            "reset": "Herstellen",
+            "moveUp": "Omhoog verplaatsen",
+            "moveDown": "Omlaag verplaatsen"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD-poort"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk directe IP-poort"
+          },
+          "rustdeskId": {
+            "label": "RustDesk-ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk directe IP-toegang"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Onversleutelde directe IP-sessies voor RustDesk"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID-server"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay-server"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk-serverkey"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine-poort"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web-PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight-app"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight-bitrate"
+          },
+          "moonlightFps": {
+            "label": "Moonlight-beeldfrequentie"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight-transport"
+          },
+          "rdpAutoReconnect": {
+            "label": "RDP automatisch opnieuw verbinden",
+            "description": "Verbind opnieuw als een RDP-sessie verloren gaat. Zet dit uit om handmatig opnieuw te verbinden en onderbrekingen van sessies geopend vanuit een andere client te voorkomen."
+          },
+          "rdpAutoResize": {
+            "label": "RDP automatisch van formaat wijzigen",
+            "description": "Pas de externe resolutie aan wanneer het venster van formaat verandert. Zet dit uit om de bij het verbinden gekozen grootte te behouden tot opnieuw verbinding wordt gemaakt."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Verbinden met RDP",
+        "connectVnc": "Verbinden met VNC",
+        "connectTelnet": "Verbinden met Telnet",
+        "connectArd": "Verbinden met Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Externe bureaubladsessies delen",
+          "description": "Laat sessiedeling en samenwerkingsruimtes de RDP-, VNC- en Telnet-sessies van deze gebruiker tonen aan anderen."
+        },
+        "monitor": {
+          "title": "Bekijk de bureaubladsessies van iedereen",
+          "description": "Staat andere functies, zoals Sessie-opname, toe om de RDP-, VNC- en Telnet-sessies van alle gebruikers te bekijken, te bekijken en te beëindigen."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Externe server vereist. Verbind een externe server in Instellingen om dit verbindungstype te gebruiken."
+      },
+      "plugin": {
+        "name": "Extern bureaublad",
+        "description": "RDP-, VNC- en Telnet-sessies in je browser, met klembord, bestandsoverdracht, delen en opnemen."
+      },
+      "operations": {
+        "check": {
+          "title": "Controleer poorten voor remote desktop"
+        },
+        "ports": {
+          "title": "Remote desktop"
+        },
+        "sessions": {
+          "title": "Open remote sessies"
+        },
+        "session": {
+          "title": "Remote sessies",
+          "protocol": "Type",
+          "started": "Gestart"
+        }
+      },
+      "card": {
+        "title": "Remote sessies",
+        "loading": "Laden...",
+        "empty": "Geen open remote sessies"
+      }
     }
   }
 }

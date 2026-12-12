@@ -3760,6 +3760,558 @@
         "limits": "NTLMv2 ile SMB 2 kullanır. Varsayılan olarak Windows 11 24H2 gibi SMB 3, şifreleme veya imzalama gerektiren paylaşımlar henüz desteklenmiyor.",
         "guestNote": "Şifresiz misafir olarak bağlanır."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "{{type}} oturumuna bağlanılıyor...",
+        "checkingGuacd": "Uzaktan masaüstü servisi kontrol ediliyor...",
+        "requestingToken": "{{type}} bağlantı jetonu isteniyor...",
+        "openingSession": "{{type}} oturumu açılıyor...",
+        "negotiating": "{{type}} el sıkışması (handshake) müzakere ediliyor...",
+        "reconnectingAfterLost": "Bağlantı sekme gizliyken koptu. Yeniden bağlanılıyor...",
+        "connectionLost": "Bağlantı koptu ve yeniden kurulamadı. Tekrar denemek için yeniden bağlanın.",
+        "sessionReady": "{{type}} oturumu hazır",
+        "connectionError": "Bağlantı hatası",
+        "clipboardWaiting": "Oturumda metin kopyalandı. Panonuza yapıştırmak için buraya tıklayın veya bir tuşa basın. Hemen kopyalamak için Termix'i HTTPS üzerinden açın.",
+        "failedToConnect": "Bağlantı jetonu alınamadı",
+        "requestAccess": "Erişim iste",
+        "verifyAccess": "Doğrula",
+        "hostNotFound": "Ana bilgisayar bulunamadı",
+        "noHostSelected": "Hiçbir ana bilgisayar seçilmedi",
+        "guacdUnavailable": "Harici guacd yanıt vermiyor. Çalıştığından emin olun veya Uzaktan Masaüstü ayarlarında Harici guacd kullan seçeneğini kapatın.",
+        "credentialPromptTitle": "RDP Kimlik Bilgilerini Girin",
+        "credentialPromptDescription": "Bu ana bilgisayar, bağlanırken kimlik bilgisi istemeye ayarlanmış. Bu bilgiler yalnızca bu oturum için kullanılır ve kaydedilmez.",
+        "connect": "Bağlan",
+        "files": {
+          "title": "Sürücü Dosyaları",
+          "parent": "Üst dizin",
+          "refresh": "Yenile",
+          "empty": "Bu klasör boş",
+          "listFailed": "Bu klasör okunamadı",
+          "download": "İndir",
+          "downloadFailed": "{{name}} indirilemedi",
+          "upload": "Dosya yükle",
+          "uploading": "{{name}} yükleniyor...",
+          "uploaded": "{{name}} yüklendi",
+          "uploadFailed": "{{name}} yüklenemedi",
+          "uploadDisabled": "Bu bağlantı için yüklemeler devre dışı",
+          "driveUnavailable": "Dosya yüklemeden önce RDP sürücü yönlendirmesini etkinleştirin",
+          "driveNotWritable": "Termix sürücü klasörüne yazamıyor. RDP_DRIVE_PATH veya harici guacd kullanıyorsanız GUACD_DRIVE_PATH ve izinlerini kontrol edin.",
+          "dropToUpload": "Yüklemek için dosyaları buraya bırakın"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Ekranı Kilitle)",
+          "winKey": "Windows Tuşu",
+          "superL": "Super+L (Ekranı Kilitle)",
+          "superKey": "Super Tuşu",
+          "super": "Super",
+          "cmdL": "Cmd+L (Ekranı Kilitle)",
+          "cmdKey": "Command Tuşu",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (kilitli - bırakmak için tıklayın)",
+          "stickyInactive": "{{key}} (kilitlemek için tıklayın)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Sayfa Yukarı",
+          "pageDown": "Sayfa Aşağı",
+          "arrowUp": "Yukarı Ok",
+          "arrowDown": "Aşağı Ok",
+          "arrowLeft": "Sol Ok",
+          "arrowRight": "Sağ Ok",
+          "fnToggle": "Fonksiyon Tuşları",
+          "zoomIn": "Yakınlaştır",
+          "zoomOut": "Uzaklaştır",
+          "resetZoom": "Yakınlaştırma sıfırla",
+          "fitToScreen": "Ekrana sığdır",
+          "switchToTrackpad": "Touchpad moduna geç (imleci sürükleyerek taşı, tıklamak için dokun)",
+          "switchToTouch": "Dokunmatik moduna geç (tıklamak istediğin yere doğrudan dokun)",
+          "label": "Uzaktan masaüstü araç çubuğu",
+          "more": "Daha fazla",
+          "items": {
+            "files": "Dosyalar",
+            "touchMode": "Dokunmatik modu",
+            "zoom": "Yakınlaştır",
+            "lock": "Ekranı kilitle",
+            "metaKey": "Sistem tuşu",
+            "modifiers": "Yapışkan değiştirici tuşları",
+            "arrows": "Ok tuşları",
+            "forceQuit": "Zorla Çık",
+            "macLock": "Ekranı kilitle",
+            "spotlight": "Spotlight",
+            "logoff": "Oturumu kapat",
+            "record": "Kaydet",
+            "softKeyboard": "Klavye",
+            "paste": "Yapıştır",
+            "viewOnly": "Saltık görüntüleme"
+          },
+          "hints": {
+            "files": "RDP sürücüsü açıldığında görünür",
+            "touchMode": "Yalnızca dokunmatik ekranlarda",
+            "modifiers": "Ctrl, Alt, Shift ve sistem tuşu bir sonraki tuşa basılana kadar basılı tutulur",
+            "logoff": "Çalıştır kutusundan logoff komutunu çalıştırarak Windows oturumunu kapatır. Oturumun açık ve masaüstünün görünür olması gerekir.",
+            "record": "Bu oturumun kaydını başlatır veya durdurur. Oturum Kaydı eklentisi ve yerleşik motor gerektirir.",
+            "softKeyboard": "Telefon veya tablette ekranda klavye gösterir",
+            "viewOnly": "Fare ve klavye girişlerini göndermeyi durdurur, böylece hiçbir şeyi değiştirmeden izleyebilirsiniz."
+          },
+          "option": "Seçenek",
+          "logoffConfirm": "Bu Windows oturumundan çıkış yapılsın mı? Kaydedilmemiş işler kaybolacak.",
+          "recordStart": "Kaydı başlat",
+          "recordStop": "Kaydı durdur",
+          "recordStarted": "Kayıt başladı",
+          "recordStopped": "Kayıt Oturum Kaydı'na kaydedildi",
+          "recordFailed": "Kayıt değiştirilemedi",
+          "recordRequired": "Bir yönetici bu ana makinede kaydı zorunlu kıldı",
+          "recordRequiredLabel": "Kayıt (zorunlu)",
+          "showKeyboard": "Klavyeyi göster",
+          "pasteUnavailable": "Panodan okunamadı. Oturuma odaklanın ve yapıştırma kısayolunuzu kullanın.",
+          "viewOnlyOn": "Salt görüntüleme açık. Girişi tekrar göndermek için tıklayın",
+          "viewOnlyOff": "Salt görüntülemeyi aç"
+        },
+        "disabled": "Uzak Masaüstü kapalı. Bir yönetici bunu Ayarlar'dan açabilir.",
+        "viewOnlyStarted": "Salt görüntüleme: fare ve klavye girişleri gönderilmiyor"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Windows Uzak Masaüstü'nde açıldı",
+        "nativeRdpFailed": "Windows Uzak Masaüstü açılamadı",
+        "openNativeRdp": "Windows Uzak Masaüstü'nde aç",
+        "guac": {
+          "toolbar": "Araç çubuğu",
+          "connection": "Bağlantı",
+          "authentication": "Kimlik Doğrulama",
+          "storedCredential": "Kayıtlı Kimlik Bilgisi",
+          "authMethod": "Kimlik Doğrulama Yöntemi",
+          "authTypeDirect": "Doğrudan",
+          "authTypeCredential": "Kimlik Bilgisi",
+          "authTypeNone": "Yok",
+          "authTypeNoneDesc": "Hiçbir kimlik bilgisi kaydedilmez. Her bağlantıda kullanıcı adı ve şifre istenecek; bunlar kaydedilmez.",
+          "selectCredential": "Bir kimlik bilgisi seçin...",
+          "connectionSettings": "Bağlantı Ayarları",
+          "displaySettings": "Ekran Ayarları",
+          "audioSettings": "Ses Ayarları",
+          "rdpPerformance": "RDP Performansı",
+          "deviceRedirection": "Cihaz Yönlendirmesi",
+          "session": "Oturum",
+          "gateway": "Ağ Geçidi",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Pano",
+          "sessionRecording": "Oturum Kaydı",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC Ayarları",
+          "terminalSettings": "Terminal Ayarları",
+          "rdpPort": "RDP Bağlantı Noktası",
+          "username": "Kullanıcı Adı",
+          "password": "Şifre",
+          "passwordSaved": "Şifre kaydedildi, değiştirmek için yazın",
+          "domain": "Alan Adı",
+          "securityMode": "Güvenlik Modu",
+          "width": "Genişlik",
+          "height": "Yükseklik",
+          "dpi": "DPI",
+          "clientName": "İstemci Adı",
+          "initialProgram": "Başlangıç Programı",
+          "serverLayout": "Sunucu Düzeni",
+          "timezone": "Saat Dilimi",
+          "loadBalanceInfo": "Yük Dengeleme Bilgisi / Çerez",
+          "kdcUrl": "Kerberos KDC Adresi",
+          "kdcUrlDesc": "Korunan Kullanıcılar'daki hesaplar için Kerberos oturum açma işleminin etki alanı denetleyicisi. Yerleşik motoru, ana makinenin DNS adı ile girilmesini ve etki alanının doldurulmasını gerektirir. NTLM için boş bırakın.",
+          "loadBalanceInfoDesc": "RDS çiftliği yük dengeleme için RD Bağlantı Aracı çerezi (ör. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd Proxy (isteğe bağlı)",
+          "guacdHostname": "guacd Sunucusu",
+          "guacdHostnamePlaceholder": "Genel varsayılan",
+          "guacdPort": "guacd Bağlantı Noktası",
+          "guacdProxyDesc": "Termix bu ana makineye doğrudan bağlanır. Bu ana makinenin kendi guacd sunucunuz üzerinden geçmesini istiyorsanız yalnızca bir guacd sunucusu belirleyin. Küresel ayarı kullanmak için boş bırakın.",
+          "guacdAdminOnly": "Bir ana bilgisayar için guacd sunucusunu yalnızca yöneticiler değiştirebilir.",
+          "guacdSaveHostFirst": "Önce ana bilgisayarı kaydedin, ardından burada guacd sunucusunu ayarlayın.",
+          "guacdSave": "guacd sunucusunu kaydet",
+          "guacdSaved": "guacd sunucusu kaydedildi",
+          "guacdSaveFailed": "guacd sunucusu kaydedilemedi",
+          "gatewayHostname": "Ağ Geçidi Ana Bilgisayar Adı",
+          "gatewayPort": "Ağ Geçidi Bağlantı Noktası",
+          "gatewayUsername": "Ağ Geçidi Kullanıcı Adı",
+          "gatewayPassword": "Ağ Geçidi Şifresi",
+          "gatewayDomain": "Ağ Geçidi Alan Adı",
+          "gatewayNote": "RD Gateway, harici bir guacd gerektirir. Geçit yapılandırıldığında, bu geçidi kullanan ana bilgisayarlar Uzaktan Masaüstü ayarları veya guacd Proxy altında belirtilen geçide yönlendirilir.",
+          "remoteAppProgram": "RemoteApp Programı",
+          "workingDirectory": "Çalışma Dizin",
+          "arguments": "Bağımsız Değişkenler",
+          "normalizeLineEndings": "Satır Sonlarını Normalleştir",
+          "macAddress": "MAC Adresi",
+          "broadcastAddress": "Yayın Adresi",
+          "udpPort": "UDP Bağlantı Noktası",
+          "waitTimeS": "Bekleme Süresi (s)",
+          "driveName": "Sürücü Adı",
+          "ignoreCertificate": "Sertifikayı Yoksay",
+          "ignoreCertificateDesc": "Kendi kendine imzalı sertifikalara sahip ana makinelere bağlantıya izin ver",
+          "forceLossless": "Kayıpsız Modu Zorla",
+          "forceLosslessDesc": "Kayıpsız görüntü kodlamasını zorla (daha yüksek kalite, daha fazla bant genişliği)",
+          "disableAudio": "Sesi Devre Dışı Bırak",
+          "disableAudioDesc": "Uzaktaki oturumdaki tüm sesleri sustur",
+          "enableAudioInput": "Ses Girdisini Etkinleştir (Mikrofon)",
+          "enableAudioInputDesc": "Yerel mikrofonu uzaktaki oturuma ilet | Sadece harici guacd ile",
+          "wallpaper": "Duvar Kağıdı",
+          "wallpaperDesc": "Masaüstü duvar kağıdını göster (devre dışı bırakmak performansı artırır)",
+          "theming": "Tema",
+          "themingDesc": "Görsel temaları ve stilleri etkinleştir",
+          "fontSmoothing": "Yazı Tipi Pürüzsüzleştirme",
+          "fontSmoothingDesc": "ClearType yazı tipi işleme özelliğini etkinleştir",
+          "fullWindowDrag": "Tam Pencere Sürükleme",
+          "fullWindowDragDesc": "Sürüklerken pencere içeriğini göster",
+          "desktopComposition": "Masaüstü Bileşimi",
+          "desktopCompositionDesc": "Aero cam efektlerini etkinleştir",
+          "menuAnimations": "Menü Animasyonları",
+          "menuAnimationsDesc": "Menü solma ve kayma animasyonlarını etkinleştir",
+          "disableBitmapCaching": "Bitmap Önbelleklemeyi Devre Dışı Bırak",
+          "disableBitmapCachingDesc": "Bitmap önbelleğini kapatın (görüntü bozukluklarını düzeltebilir) | Sadece harici guacd ile",
+          "disableOffscreenCaching": "Ekran Dışı Önbelleklemeyi Devre Dışı Bırak",
+          "disableOffscreenCachingDesc": "Ekran dışı önbelleği kapatın | Sadece harici guacd ile",
+          "disableGlyphCaching": "Glyf Önbelleklemeyi Devre Dışı Bırak",
+          "disableGlyphCachingDesc": "Glif önbelleğini kapatın | Sadece harici guacd ile",
+          "enableGfx": "GFX'yi Etkinleştir",
+          "enableGfxDesc": "RemoteFX grafik işleme hattını kullanın | Sadece harici guacd ile",
+          "enablePrinting": "Yazdırmayı Etkinleştir",
+          "enablePrintingDesc": "Yerel yazıcıları uzaktaki oturuma yönlendir",
+          "enableDriveRedirection": "Sürücü Yönlendirmesini Etkinleştir",
+          "enableDriveRedirectionDesc": "Yerel bir klasörü uzaktaki oturumda sürücü olarak eşleştir",
+          "disableDownload": "İndirmeyi Devre Dışı Bırak",
+          "disableDownloadDesc": "Uzaktaki oturumdan dosya indirmeyi engelle",
+          "disableUpload": "Yüklemeyi Devre Dışı Bırak",
+          "disableUploadDesc": "Uzaktaki oturuma dosya yüklemeyi engelle",
+          "enableTouch": "Dokunmatik Etkinleştir",
+          "enableTouchDesc": "Dokunmatik giriş iletmeyi etkinleştirin | Sadece harici guacd ile",
+          "consoleSession": "Konsol Oturumu",
+          "consoleSessionDesc": "Yeni bir oturum yerine konsola (oturum 0) bağlan",
+          "sendWolPacket": "WOL Paketi Gönder",
+          "sendWolPacketDesc": "Bağlanmadan önce bu ana makineyi uyandırmak için bir sihirli paket gönder",
+          "disableCopy": "Kopyalamayı Devre Dışı Bırak",
+          "disableCopyDesc": "Uzaktaki oturumdan metin kopyalamayı engelle",
+          "disablePaste": "Yapıştırmayı Devre Dışı Bırak",
+          "disablePasteDesc": "Uzaktaki oturuma metin yapıştırmayı engelle",
+          "excludeOutput": "Çıktıyı Hariç Tut",
+          "excludeOutputDesc": "Ekran çıktısını kaydetme (yalnızca meta veriler)",
+          "excludeMouse": "Fareyi Hariç Tut",
+          "excludeMouseDesc": "Fare hareketlerini kaydetme",
+          "includeKeystrokes": "Tuş Vuruşlarını Dahil Et",
+          "includeKeystrokesDesc": "Ekran çıktısına ek olarak ham tuş vuruşlarını kaydet",
+          "vncPort": "VNC Bağlantı Noktası",
+          "vncPassword": "VNC Şifresi",
+          "vncUsernameOptional": "Kullanıcı Adı (isteğe bağlı)",
+          "vncLeaveBlank": "Gerekli değilse boş bırakın",
+          "cursorMode": "İmleç Modu",
+          "swapRedBlue": "Kırmızı/Mavi Değiştir",
+          "swapRedBlueDesc": "Kırmızı ve mavi renk kanallarını değiştirin (bazı renk sorunlarını düzeltir)",
+          "readOnly": "Salt okunur",
+          "readOnlyDesc": "Herhangi bir giriş göndermeden uzaktan ekranı görüntüleyin",
+          "telnetPort": "Telnet Bağlantı Noktası",
+          "terminalType": "Terminal Türü",
+          "fontName": "Yazı Tipi Adı",
+          "fontNameDesc": "Sadece harici guacd ile. Dahili motor kendi sabit genişlikli yazı tipini kullanır.",
+          "fontSize": "Yazı Tipi Boyutu",
+          "colorScheme": "Renk Şeması",
+          "backspaceKey": "Geri Silme Tuşu",
+          "colorDepth": "Renk Derinliği",
+          "resizeMethod": "Yeniden Boyutlandırma Yöntemi",
+          "driveNamePlaceholder": "Termix Sürücüsü",
+          "options": {
+            "any": "Herhangi biri",
+            "auto": "Otomatik",
+            "nlaExtended": "NLA Genişletilmiş",
+            "color8": "8-bit",
+            "color16": "16-bit",
+            "color24": "24-bit",
+            "color32": "32-bit",
+            "displayUpdate": "Ekran Güncellemesi",
+            "reconnect": "Yeniden Bağlan",
+            "preserve": "Koruma",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Yerel",
+            "remote": "Uzaktan",
+            "failsafe": "güvenli mod",
+            "blackOnWhite": "Beyaz Üzerinde Siyah",
+            "whiteOnBlack": "Siyah Üzerinde Beyaz",
+            "grayOnBlack": "Siyah Üzerinde Gri",
+            "greenOnBlack": "Siyah Üzerinde Yeşil"
+          },
+          "ardSettings": "Apple Remote Desktop Ayarları",
+          "ardPort": "ARD Bağlantı Noktası",
+          "ardPassword": "macOS Şifresi",
+          "ardUsername": "macOS Kullanıcı Adı",
+          "ardLeaveBlank": "Sadece VNC şifresi için boş bırakın"
+        },
+        "remoteDesktop": "Uzaktan Masaüstü",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Sanal Ağ",
+        "unencryptedShell": "Şifrelenmemiş kabuk",
+        "remoteDesktopNotes": "Notlar",
+        "userDefaultsNote": "Değiştirmeyi seçtiğiniz ayarlar, ana bilgisayarınızın varsayılanlarını kullanır.",
+        "connectionOriginNote": "Masaüstü uygulamasında, SSH gibi, ana bilgisayar Varsayılan olarak bırakıldığında RDP, VNC ve Telnet bu cihazda çalışır. Bunun yerine bunları sunucuda çalıştırmak için Uzak sunucu seçeneğini belirleyin.",
+        "docsLink": "Dokümanları görüntüle",
+        "connectionOriginGuacamoleNote": "SSH gibi, RDP, VNC ve Telnet varsayılan olarak bu cihazda çalışır. Bunun yerine bunları sunucuda çalıştırmak için Uzak sunucu seçeneğini belirleyin.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac Ekran Paylaşımı",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Uzaktan masaüstünü kurun",
+        "guacdBuiltin": "Uzak masaüstü Termix ile birlikte dahili olarak çalışır, bu nedenle burada kurulacak bir şey yoktur.",
+        "guacdIntro": "Uzak masaüstü, kendi guacd'nizi kullanacak şekilde ayarlandı. Yanıt verdiğini kontrol edin veya Termix'i ona yönlendirin.",
+        "guacdChecking": "guacd aranıyor",
+        "guacdConnected": "guacd {{address}} adresinde çalışıyor",
+        "guacdMissing": "guacd {{address}} adresinde yanıt vermiyor",
+        "guacdMissingDesc": "Devam edip daha sonra kurulumu yapabilirsiniz. Yanıt verene kadar uzaktan masaüstü oturumları bağlanmayacak.",
+        "guacdCheckFailed": "guacd kontrol edilemedi",
+        "guacdComposeTitle": "Docker compose dosyanıza ekleyin",
+        "guacdSaveAndCheck": "Kaydet ve kontrol et",
+        "guacdEnvNote": "Sunucuda GUACD_URL, GUACD_HOST veya GUACD_PORT ayarlanmışsa, bunlar bu ayarın önceliğini alır."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Renk Derinliği",
+            "description": "Varsayılan değerini kullanan RDP sunucuları için kullanılır."
+          },
+          "resizeMethod": {
+            "label": "Yeniden Boyutlandırma Yöntemi",
+            "description": "Uzak ekranın pencere boyutunu nasıl takip edeceği."
+          },
+          "resizeDisplayUpdate": "Ekran Güncellemesi",
+          "resizeReconnect": "Yeniden Bağlan",
+          "inherit": "Devral",
+          "on": "Açık",
+          "off": "Kapalı",
+          "forceLossless": {
+            "label": "Kayıpsız Modu Zorla",
+            "description": "Kayıpsız görüntü kodlamasını zorla (daha yüksek kalite, daha fazla bant genişliği)"
+          },
+          "enableWallpaper": {
+            "label": "Duvar Kağıdı",
+            "description": "Masaüstü duvar kağıdını göster (devre dışı bırakma performansı artırır)"
+          },
+          "enableFontSmoothing": {
+            "label": "Yazı Tipi Pürüzsüzleştirme",
+            "description": "ClearType yazı tipi işleme özelliğini etkinleştir"
+          },
+          "enableDesktopComposition": {
+            "label": "Masaüstü Bileşimi",
+            "description": "Aero cam efektlerini etkinleştir"
+          },
+          "disableAudio": {
+            "label": "Sesi Devre Dışı Bırak",
+            "description": "Uzak oturumdaki tüm sesleri sustur"
+          },
+          "enablePrinting": {
+            "label": "Yazdırmayı Etkinleştir",
+            "description": "Yerel yazıcıları uzak oturuma yönlendir"
+          },
+          "enableDrive": {
+            "label": "Sürücü Yönlendirmesini Etkinleştir",
+            "description": "Yerel bir klasörü uzak oturumda sürücü olarak eşleştir"
+          },
+          "disableCopy": {
+            "label": "Kopyalamayı Devre Dışı Bırak",
+            "description": "Uzak oturumdan metin kopyalanmasını engelle"
+          },
+          "disablePaste": {
+            "label": "Yapıştırmayı Devre Dışı Bırak",
+            "description": "Uzak oturuma metin yapıştırılmasını engelle"
+          },
+          "colorDepth16": "16-bit",
+          "colorDepth24": "24-bit",
+          "colorDepth32": "32-bit",
+          "quickConnectViewOnly": {
+            "label": "Hızlı Bağlantı oturumlarını salt görüntüleme olarak başlat",
+            "description": "Hızlı Bağlantı RDP, VNC ve ARD oturumları fare ve klavye girişlerini göndermeden açılır. Eylem gerçekleştirmek istediğinizde araç çubuğundan girişi açın."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Uzak Masaüstünü Etkinleştir",
+            "description": "RDP, VNC ve Telnet bağlantılarına izin verin."
+          },
+          "useGuacd": {
+            "label": "Harici bir guacd kullanın",
+            "description": "Termix, RDP, VNC ve Telnet bağlantılarını kendi içinde yönetir. Bu özelliği açarak bu bağlantıları kendi guacd sunucunuza yönlendirin. REMOTE_DESKTOP_ENGINE bu ayarın üzerine yazar."
+          },
+          "guacdUrl": {
+            "label": "guacd URL'si",
+            "description": "guacd'nin dinlediği adres, sunucu:port formatında. GUACD_URL, GUACD_HOST ve GUACD_PORT ortam değişkenleri bu ayarın önceliğini alır.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Sunucu başına guacd adresleri"
+          },
+          "hostGuacdMigrated": {
+            "label": "Sunucu başına guacd adresleri taşındı"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP bağlantı noktası"
+          },
+          "vncPort": {
+            "label": "VNC bağlantı noktası"
+          },
+          "telnetPort": {
+            "label": "Telnet bağlantı noktası"
+          },
+          "rdpSecurity": {
+            "label": "RDP güvenlik modu"
+          },
+          "rdpIgnoreCert": {
+            "label": "Sertifika hatalarını yoksay"
+          },
+          "guacamoleConfig": {
+            "label": "Bağlantı ayarları"
+          },
+          "enableToolbar": {
+            "label": "Uzak masaüstü araç çubuğu",
+            "description": "RDP, VNC, ARD ve Telnet oturumlarında araç çubuğunu göster."
+          },
+          "displayGroup": "Ekran",
+          "displayDefaultsTab": "Uzak Masaüstü",
+          "toolbarPosition": {
+            "label": "Araç çubuğu konumu",
+            "description": "Araç çubuğunu oturumun üstünde veya altında göster.",
+            "top": "Üst",
+            "bottom": "Alt"
+          },
+          "toolbarLabels": {
+            "label": "Araç çubuğu etiketleri",
+            "description": "Simgelerin yanında isimleri göster veya yalnızca simgeleri kullan. Yeterli alan kalmadığında isimler otomatik olarak gizlenir.",
+            "labeled": "Simgeler ve isimler",
+            "icons": "Sadece simgeler"
+          },
+          "toolbarButtons": {
+            "label": "Araç çubuğu düğmeleri",
+            "description": "Hangi düğmelerin görüneceğini ve sıralamalarını seçin. Sığmayan düğmeler \"Diğer\" menüsüne taşınır.",
+            "reset": "Sıfırla",
+            "moveUp": "Yukarı taşı",
+            "moveDown": "Aşağı taşı"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD bağlantı noktası"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk doğrudan IP bağlantı noktası"
+          },
+          "rustdeskId": {
+            "label": "RustDesk ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk doğrudan IP erişimi"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk şifrelenmemiş doğrudan IP oturumları"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID sunucusu"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk iletim sunucusu"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk sunucu anahtarı"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine bağlantı noktası"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight uygulaması"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight bit hızı"
+          },
+          "moonlightFps": {
+            "label": "Moonlight kare hızı"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight taşıma protokolü"
+          },
+          "rdpAutoReconnect": {
+            "label": "RDP'yi otomatik olarak yeniden bağla",
+            "description": "Bir RDP oturumu kaybolduğunda yeniden bağlanın. Başka bir istemciden açılan oturumları kesintiye uğratmamak için manuel yeniden bağlanmayı tercih ediyorsanız kapatın."
+          },
+          "rdpAutoResize": {
+            "label": "RDP boyutunu otomatik olarak ayarla",
+            "description": "Pencere boyutu değiştiğinde uzaktan çözünürlüğü ayarlayın. Yeniden bağlanana kadar bağlantıda seçilen boyutu korumak için kapatın."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "RDP ile Bağlan",
+        "connectVnc": "VNC ile Bağlan",
+        "connectTelnet": "Telnet ile Bağlan",
+        "connectArd": "Apple Remote Desktop ile bağlan"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Uzak masaüstü oturumlarını paylaş",
+          "description": "Oturum paylaşımı ve işbirliği odalarının, bu kullanıcının RDP, VNC ve Telnet oturumlarını diğerlerine göstermesine izin ver."
+        },
+        "monitor": {
+          "title": "Tüm kullanıcıların uzaktan masaüstü oturumlarını izle",
+          "description": "Oturum Kaydı gibi diğer özelliklerin, tüm kullanıcıların RDP, VNC ve Telnet oturumlarını listelemesine, izlemesine ve sonlandırmasına olanak tanır."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Uzak sunucu gerekli. Bu bağlantı türünü kullanmak için Ayarlar'dan bir uzak sunucu bağlayın."
+      },
+      "plugin": {
+        "name": "Uzak Masaüstü",
+        "description": "Panodan kopyalama, dosya aktarımı, paylaşım ve kayıt özellikleriyle tarayıcınızda RDP, VNC ve Telnet oturumları."
+      },
+      "operations": {
+        "check": {
+          "title": "Uzaktan masaüstü bağlantı noktalarını kontrol et"
+        },
+        "ports": {
+          "title": "Uzaktan masaüstü"
+        },
+        "sessions": {
+          "title": "Açık uzaktan oturumlar"
+        },
+        "session": {
+          "title": "Uzaktan oturumlar",
+          "protocol": "Tür",
+          "started": "Başlangıç"
+        }
+      },
+      "card": {
+        "title": "Uzaktan oturumlar",
+        "loading": "Yükleniyor...",
+        "empty": "Açık uzaktan oturum yok"
+      }
     }
   }
 }

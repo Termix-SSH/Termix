@@ -3970,6 +3970,558 @@
         "limits": "Používá SMB 2 s NTLMv2. Sdílení vyžadující SMB 3, šifrování nebo podepisování (např. výchozí nastavení ve Windows 11 24H2) zatím nejsou podporována.",
         "guestNote": "Připojení jako host bez hesla."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Připojování k relaci {{type}}...",
+        "checkingGuacd": "Kontrola služby pro vzdálenou plochu...",
+        "requestingToken": "Žádost o token pro připojení {{type}}...",
+        "openingSession": "Otevírání relace {{type}}...",
+        "negotiating": "Vyjednávání handshake protokolu {{type}}...",
+        "reconnectingAfterLost": "Připojení bylo přerušeno, zatímco byla karta skrytá. Opětovné připojování...",
+        "connectionLost": "Připojení bylo přerušeno a nelze ho obnovit. Pro opakovaný pokus se připojte znovu.",
+        "sessionReady": "Relace {{type}} je připravena",
+        "connectionError": "Chyba připojení",
+        "clipboardWaiting": "Text byl zkopírován v relaci. Klikněte sem nebo stiskněte klávesu, aby se přenesl do schránky. Pro okamžité kopírování otevřete Termix přes HTTPS.",
+        "failedToConnect": "Nepodařilo se získat token pro připojení",
+        "requestAccess": "Požádat o přístup",
+        "verifyAccess": "Ověřit",
+        "hostNotFound": "Hostitel nebyl nalezen",
+        "noHostSelected": "Nebyl vybrán žádný hostitel",
+        "guacdUnavailable": "Externí služba guacd neodpovídá. Zkontrolujte, zda běží, nebo v nastavení Vzdálené plochy vypněte možnost Použít externí guacd.",
+        "credentialPromptTitle": "Zadejte přihlašovací údaje RDP",
+        "credentialPromptDescription": "Tento hostitel je nastaven tak, aby při připojení vyžadoval přihlašovací údaje. Použijí se pouze pro tuto relaci a nebudou uloženy.",
+        "connect": "Připojit",
+        "files": {
+          "title": "Soubory na jednotce",
+          "parent": "Nadřazený adresář",
+          "refresh": "Obnovit",
+          "empty": "Tato složka je prázdná",
+          "listFailed": "Nepodařilo se přečíst tuto složku",
+          "download": "Stáhnout",
+          "downloadFailed": "Nepodařilo se stáhnout {{name}}",
+          "upload": "Nahrát soubory",
+          "uploading": "Nahrávání {{name}}...",
+          "uploaded": "Nahráno {{name}}",
+          "uploadFailed": "Nepodařilo se nahrát {{name}}",
+          "uploadDisabled": "Nahrávání je pro toto připojení zakázáno",
+          "driveUnavailable": "Před nahráváním souborů povolte přesměrování jednotky RDP",
+          "driveNotWritable": "Termix nemůže zapisovat do složky jednotky. Zkontrolujte RDP_DRIVE_PATH nebo GUACD_DRIVE_PATH při použití externího guacd a jejich oprávnění.",
+          "dropToUpload": "Přetáhněte soubory pro nahrání"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Uzamknout obrazovku)",
+          "winKey": "Klávesa Windows",
+          "superL": "Super+L (Uzamknout obrazovku)",
+          "superKey": "Klávesa Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (Uzamknout obrazovku)",
+          "cmdKey": "Klávesa Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (zajisto - kliknutím uvolnit)",
+          "stickyInactive": "{{key}} (kliknutím zajistit)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Šipka nahoru",
+          "arrowDown": "Šipka dolů",
+          "arrowLeft": "Šipka doleva",
+          "arrowRight": "Šipka doprava",
+          "fnToggle": "Funkční klávesy",
+          "zoomIn": "Přiblížit",
+          "zoomOut": "Přiblížit",
+          "resetZoom": "Obnovit přiblížení",
+          "fitToScreen": "Přizpůsobit obrazovce",
+          "switchToTrackpad": "Přepnout na režim touchpadu (přetáhněte pro pohyb kurzoru, klepnutí pro kliknutí)",
+          "switchToTouch": "Přepnout na dotykový režim (klepněte přímo na místo, kde chcete kliknout)",
+          "label": "Nástrojová lišta vzdálené plochy",
+          "more": "Více",
+          "items": {
+            "files": "Soubory",
+            "touchMode": "Režim dotyku",
+            "zoom": "Přiblížit",
+            "lock": "Uzamknout obrazovku",
+            "metaKey": "Systémová klávesa",
+            "modifiers": "Přilepené modifikační klávesy",
+            "arrows": "Šipky",
+            "forceQuit": "Vynutit ukončení",
+            "macLock": "Uzamknout obrazovku",
+            "spotlight": "Spotlight",
+            "logoff": "Odhlásit se",
+            "record": "Nahrávat",
+            "softKeyboard": "Klávesnice",
+            "paste": "Vložit",
+            "viewOnly": "Pouze pro zobrazení"
+          },
+          "hints": {
+            "files": "Zobrazí se, jakmile je RDP jednotka aktivní",
+            "touchMode": "Pouze na dotykových obrazovkách",
+            "modifiers": "Ctrl, Alt, Shift a systémová klávesa zůstávají stisknuty do další klávesy",
+            "logoff": "Odhlásí uživatele z Windows spuštěním příkazu logoff z dialogu Spustit. Relace musí být otevřená a zobrazovat plochu.",
+            "record": "Spustí nebo zastaví nahrávání této relace. Vyžaduje plugin Session Recording a vestavěný engine.",
+            "softKeyboard": "Zobrazí obrazovkovou klávesnici na telefonu nebo tabletu",
+            "viewOnly": "Přestane odesílat vaše vstupy z myši a klávesnice, takže můžete sledovat, aniž byste cokoli měnili."
+          },
+          "option": "Option",
+          "logoffConfirm": "Chcete se odhlásit z této relace Windows? Neuložená práce v ní bude ztracena.",
+          "recordStart": "Spustit nahrávání",
+          "recordStop": "Zastavit nahrávání",
+          "recordStarted": "Nahrávání spuštěno",
+          "recordStopped": "Nahrávání uloženo do Session Recording",
+          "recordFailed": "Nepodařilo se změnit nahrávání",
+          "recordRequired": "Správce nastavil povinné nahrávání na tomto hostiteli",
+          "recordRequiredLabel": "Nahrávání (povinné)",
+          "showKeyboard": "Zobrazit klávesnici",
+          "pasteUnavailable": "Nelze přečíst schránku. Zaměřte relaci a stiskněte klávesovou zkratku pro vložení.",
+          "viewOnlyOn": "Režim pouze pro zobrazení je zapnutý. Kliknutím znovu povolíte odesílání vstupů.",
+          "viewOnlyOff": "Zapnout režim pouze pro zobrazení"
+        },
+        "disabled": "Vzdálená plocha je vypnutá. Administrátor ji může zapnout v Nastavení.",
+        "viewOnlyStarted": "Pouze pro zobrazení: vaše vstupy z myši a klávesnice se neodesílají"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Otevřeno ve Vzdálené ploše Windows",
+        "nativeRdpFailed": "Nepodařilo se otevřít Vzdálenou plochu Windows",
+        "openNativeRdp": "Otevřít ve Vzdálené ploše Windows",
+        "guac": {
+          "toolbar": "Panel nástrojů",
+          "connection": "Připojení",
+          "authentication": "Ověření",
+          "storedCredential": "Uložené přihlašovací údaje",
+          "authMethod": "Metoda ověření",
+          "authTypeDirect": "Přímé",
+          "authTypeCredential": "Přihlašovací údaje",
+          "authTypeNone": "Žádné",
+          "authTypeNoneDesc": "Nejsou uloženy žádné přihlašovací údaje. Při každém připojení budete vyzváni k zadání uživatelského jména a hesla; nejsou ukládány.",
+          "selectCredential": "Vyberte přihlašovací údaje...",
+          "connectionSettings": "Nastavení připojení",
+          "displaySettings": "Nastavení zobrazení",
+          "audioSettings": "Nastavení zvuku",
+          "rdpPerformance": "Výkon RDP",
+          "deviceRedirection": "Přesměrování zařízení",
+          "session": "Relace",
+          "gateway": "Brána",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Schránka",
+          "sessionRecording": "Nahrávání relace",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "Nastavení VNC",
+          "terminalSettings": "Nastavení terminálu",
+          "rdpPort": "Port RDP",
+          "username": "Uživatelské jméno",
+          "password": "Heslo",
+          "passwordSaved": "Heslo uloženo, pro změnu zadejte nové",
+          "domain": "Doména",
+          "securityMode": "Režim zabezpečení",
+          "width": "Šířka",
+          "height": "Výška",
+          "dpi": "DPI",
+          "clientName": "Název klienta",
+          "initialProgram": "Počáteční program",
+          "serverLayout": "Rozložení serveru",
+          "timezone": "Časové pásmo",
+          "loadBalanceInfo": "Informace o vyvažování zátěže / Cookie",
+          "kdcUrl": "Adresa Kerberos KDC",
+          "kdcUrlDesc": "Doménový ovladač pro přihlášení přes Kerberos, pro účty v skupině Protected Users. Vyžaduje vestavěný engine, hostitele zadaný pomocí DNS jména a vyplněnou doménu. Nechte prázdné pro NTLM.",
+          "loadBalanceInfoDesc": "Cookie pro vyvažování zátěže farmy RDS prostřednictvím RD Connection Broker (např. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "Proxy pro guacd (volitelné)",
+          "guacdHostname": "Hostitel guacd",
+          "guacdHostnamePlaceholder": "Globální výchozí",
+          "guacdPort": "Port guacd",
+          "guacdProxyDesc": "Termix se k tomuto hostiteli připojí přímo. Nastavte server guacd pouze v případě, že má tento hostitel procházet vaším vlastním guacd. Nechte prázdné pro použití globálního nastavení.",
+          "guacdAdminOnly": "Server guacd pro hostitele mohou měnit pouze administrátoři.",
+          "guacdSaveHostFirst": "Nejprve uložte hostitele, poté zde nastavte jeho server guacd.",
+          "guacdSave": "Uložit server guacd",
+          "guacdSaved": "Server guacd uložen",
+          "guacdSaveFailed": "Nepodařilo se uložit server guacd",
+          "gatewayHostname": "Název hostitele brány",
+          "gatewayPort": "Port brány",
+          "gatewayUsername": "Uživatelské jméno brány",
+          "gatewayPassword": "Heslo brány",
+          "gatewayDomain": "Doména brány",
+          "gatewayNote": "RD Gateway vyžaduje externí guacd. Hostitelé s gateway se k němu připojí, pokud je nastaven v nastavení Vzdálené plochy nebo v sekci guacd Proxy.",
+          "remoteAppProgram": "Program RemoteApp",
+          "workingDirectory": "Pracovní adresář",
+          "arguments": "Argumenty",
+          "normalizeLineEndings": "Normalizovat konce řádků",
+          "macAddress": "MAC adresa",
+          "broadcastAddress": "Vysílací adresa",
+          "udpPort": "UDP port",
+          "waitTimeS": "Čas čekání (s)",
+          "driveName": "Název jednotky",
+          "ignoreCertificate": "Ignorovat certifikát",
+          "ignoreCertificateDesc": "Povolit připojení k hostitelům s vlastními certifikáty",
+          "forceLossless": "Vynutit bez ztrát",
+          "forceLosslessDesc": "Vynutit kódování obrazu bez ztrát (vyšší kvalita, více propustnosti)",
+          "disableAudio": "Zakázat zvuk",
+          "disableAudioDesc": "Ztlumit veškerý zvuk z vzdálené relace",
+          "enableAudioInput": "Povolit vstup zvuku (mikrofon)",
+          "enableAudioInputDesc": "Přeposlat místní mikrofon do vzdálené relace | Pouze s externím guacd",
+          "wallpaper": "Tapeta",
+          "wallpaperDesc": "Zobrazit tapetu plochy (zakázání zlepšuje výkon)",
+          "theming": "Témata",
+          "themingDesc": "Povolit vizuální témata a styly",
+          "fontSmoothing": "Vyhlazování písma",
+          "fontSmoothingDesc": "Povolit vykreslování písma ClearType",
+          "fullWindowDrag": "Tahání celého okna",
+          "fullWindowDragDesc": "Zobrazit obsah okna při přetažení",
+          "desktopComposition": "Složení plochy",
+          "desktopCompositionDesc": "Povolit efekty Aero Glass",
+          "menuAnimations": "Animace nabídek",
+          "menuAnimationsDesc": "Povolit animace vyblednutí a posunu nabídek",
+          "disableBitmapCaching": "Zakázat ukládání bitmap do mezipaměti",
+          "disableBitmapCachingDesc": "Vypnout bitmapovou mezipaměť (může pomoci při vizuálních chybách) | Pouze s externím guacd",
+          "disableOffscreenCaching": "Zakázat ukládání mimo obrazovku do mezipaměti",
+          "disableOffscreenCachingDesc": "Vypnout offscreen cache | Pouze s externím guacd",
+          "disableGlyphCaching": "Zakázat ukládání glyfů do mezipaměti",
+          "disableGlyphCachingDesc": "Vypnout mezipaměť znaků | Pouze s externím guacd",
+          "enableGfx": "Povolit GFX",
+          "enableGfxDesc": "Použít grafické rozhraní RemoteFX | Pouze s externím guacd",
+          "enablePrinting": "Povolit tisk",
+          "enablePrintingDesc": "Přesměrovat místní tiskárny do vzdálené relace",
+          "enableDriveRedirection": "Povolit přesměrování jednotek",
+          "enableDriveRedirectionDesc": "Mapovat místní složku jako jednotku ve vzdálené relaci",
+          "disableDownload": "Zakázat stahování",
+          "disableDownloadDesc": "Zakázat stahování souborů ze vzdálené relace",
+          "disableUpload": "Zakázat nahrávání",
+          "disableUploadDesc": "Zakázat nahrávání souborů do vzdálené relace",
+          "enableTouch": "Povolit dotykový vstup",
+          "enableTouchDesc": "Povolit přenos dotyků | Pouze s externím guacd",
+          "consoleSession": "Konzolová relace",
+          "consoleSessionDesc": "Připojit se ke konzoli (relace 0) místo nové relace",
+          "sendWolPacket": "Odeslat WOL paket",
+          "sendWolPacketDesc": "Odeslat magický paket pro probuzení tohoto hostitele před připojením",
+          "disableCopy": "Zakázat kopírování",
+          "disableCopyDesc": "Zakázat kopírování textu ze vzdálené relace",
+          "disablePaste": "Zakázat vkládání",
+          "disablePasteDesc": "Zakázat vkládání textu do vzdálené relace",
+          "excludeOutput": "Vyloučit výstup",
+          "excludeOutputDesc": "Nezaznamenávat výstup obrazovky (pouze metadata)",
+          "excludeMouse": "Vyloučit myš",
+          "excludeMouseDesc": "Nenahrávat pohyby myši",
+          "includeKeystrokes": "Zahrnout stisky kláves",
+          "includeKeystrokesDesc": "Nahrávat surové stisky kláves kromě výstupu na obrazovce",
+          "vncPort": "Port VNC",
+          "vncPassword": "Heslo VNC",
+          "vncUsernameOptional": "Uživatelské jméno (volitelné)",
+          "vncLeaveBlank": "Ponechte prázdné, pokud není vyžadováno",
+          "cursorMode": "Režim kurzoru",
+          "swapRedBlue": "Prohodit červenou a modrou",
+          "swapRedBlueDesc": "Prohodit červený a modrý barevný kanál (opravuje některé barevné problémy)",
+          "readOnly": "Pouze pro čtení",
+          "readOnlyDesc": "Zobrazit vzdálenou obrazovku bez odesílání jakéhokoli vstupu",
+          "telnetPort": "Port Telnet",
+          "terminalType": "Typ terminálu",
+          "fontName": "Název písma",
+          "fontNameDesc": "Pouze s externím guacd. Vestavěný engine používá vlastní monospace písmo.",
+          "fontSize": "Velikost písma",
+          "colorScheme": "Barevné schéma",
+          "backspaceKey": "Klávesa Backspace",
+          "colorDepth": "Barevná hloubka",
+          "resizeMethod": "Metoda změny velikosti",
+          "driveNamePlaceholder": "Disk Termix",
+          "options": {
+            "any": "Jakýkoli",
+            "auto": "Automaticky",
+            "nlaExtended": "NLA rozšířené",
+            "color8": "8bit",
+            "color16": "16bit",
+            "color24": "24bit",
+            "color32": "32bit",
+            "displayUpdate": "Aktualizace zobrazení",
+            "reconnect": "Znovu připojit",
+            "preserve": "Zachovat",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Lokální",
+            "remote": "Vzdálený",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Černá na bílé",
+            "whiteOnBlack": "Bílá na černé",
+            "grayOnBlack": "Šedá na černé",
+            "greenOnBlack": "Zelená na černé"
+          },
+          "ardSettings": "Nastavení Apple Remote Desktop",
+          "ardPort": "Port ARD",
+          "ardPassword": "Heslo macOS",
+          "ardUsername": "Uživatelské jméno macOS",
+          "ardLeaveBlank": "Ponechte prázdné pro heslo pouze pro VNC"
+        },
+        "remoteDesktop": "Vzdálená plocha",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Virtuální síť",
+        "unencryptedShell": "Nešifrovaný shell",
+        "remoteDesktopNotes": "Poznámky",
+        "userDefaultsNote": "Nastavení, která ponecháte beze změny, se řídí výchozími hodnotami hostitele.",
+        "connectionOriginNote": "V desktopové aplikaci se RDP, VNC a Telnet při nastavení hostitele na Výchozí (jako u SSH) spouští na tomto zařízení. Pro spuštění na serveru vyberte Vzdálený server.",
+        "docsLink": "Zobrazit dokumentaci",
+        "connectionOriginGuacamoleNote": "RDP, VNC a Telnet se ve výchozím nastavení spouští na tomto zařízení, stejně jako SSH. Pokud je chcete spouštět na serveru, vyberte Vzdálený server.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Sdílení obrazovky Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Nastavit vzdálenou plochu",
+        "guacdBuiltin": "Vzdálená plocha je součástí Termix, takže zde není třeba nic nastavovat.",
+        "guacdIntro": "Vzdálená plocha je nastavena na použití vašeho vlastního guacd. Ověřte, zda odpovídá, nebo Termixu uveďte jeho adresu.",
+        "guacdChecking": "Vyhledávání guacd",
+        "guacdConnected": "guacd běží na adrese {{address}}",
+        "guacdMissing": "guacd neodpovídá na adrese {{address}}",
+        "guacdMissingDesc": "Můžete pokračovat a nastavit jej později. Relace vzdálené plochy se nepřipojí, dokud neodpoví.",
+        "guacdCheckFailed": "Nelze zkontrolovat guacd",
+        "guacdComposeTitle": "Přidejte jej do svého docker compose souboru",
+        "guacdSaveAndCheck": "Uložit a zkontrolovat",
+        "guacdEnvNote": "Pokud jsou na serveru nastaveny proměnné prostředí GUACD_URL, GUACD_HOST nebo GUACD_PORT, mají přednost před tímto nastavením."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Barevná hloubka",
+            "description": "Používá se pro RDP hosty, kteří ponechávají výchozí hodnotu."
+          },
+          "resizeMethod": {
+            "label": "Metoda změny velikosti",
+            "description": "Jak se vzdálená obrazovka přizpůsobuje velikosti okna."
+          },
+          "resizeDisplayUpdate": "Aktualizace zobrazení",
+          "resizeReconnect": "Připojit znovu",
+          "inherit": "Zdědit",
+          "on": "Zapnuto",
+          "off": "Vypnuto",
+          "forceLossless": {
+            "label": "Vynutit bez ztrát",
+            "description": "Vynutit kompresi obrazu bez ztrát (vyšší kvalita, vyšší spotřeba přenosové kapacity)"
+          },
+          "enableWallpaper": {
+            "label": "Tapeta",
+            "description": "Zobrazit tapetu plochy (vypnutí zlepšuje výkon)"
+          },
+          "enableFontSmoothing": {
+            "label": "Vyhlazování písma",
+            "description": "Povolit vykreslování písma ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "Složení plochy",
+            "description": "Povolit efekty Aero Glass"
+          },
+          "disableAudio": {
+            "label": "Zakázat zvuk",
+            "description": "Ztlumit veškerý zvuk ze vzdálené relace"
+          },
+          "enablePrinting": {
+            "label": "Povolit tisk",
+            "description": "Přesměrovat místní tiskárny do vzdálené relace"
+          },
+          "enableDrive": {
+            "label": "Povolit přesměrování jednotek",
+            "description": "Mapovat místní složku jako jednotku ve vzdálené relaci"
+          },
+          "disableCopy": {
+            "label": "Zakázat kopírování",
+            "description": "Zakázat kopírování textu ze vzdálené relace"
+          },
+          "disablePaste": {
+            "label": "Zakázat vkládání",
+            "description": "Zakázat vkládání textu do vzdálené relace"
+          },
+          "colorDepth16": "16bit",
+          "colorDepth24": "24bit",
+          "colorDepth32": "32bit",
+          "quickConnectViewOnly": {
+            "label": "Spouštět relace Rychlého připojení pouze pro zobrazení",
+            "description": "Relace Rychlého připojení pro RDP, VNC a ARD se otevřou bez odesílání vstupů z myši a klávesnice. Vstupy můžete povolit z panelu nástrojů, když budete chtít interagovat."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Povolit vzdálenou plochu",
+            "description": "Povolit připojení RDP, VNC a Telnet."
+          },
+          "useGuacd": {
+            "label": "Použít externí guacd",
+            "description": "Termix sám o sobě zpracovává RDP, VNC a Telnet. Zapněte tuto možnost, pokud chcete tyto protokoly směrovat na vlastní instanci guacd. Nastavení REMOTE_DESKTOP_ENGINE tuto možnost přepíše."
+          },
+          "guacdUrl": {
+            "label": "URL adresa guacd",
+            "description": "Kde guacd naslouchá, ve formátu host:port. Proměnné prostředí GUACD_URL, GUACD_HOST a GUACD_PORT toto nastavení přepíší.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Adresy guacd pro jednotlivé hosty"
+          },
+          "hostGuacdMigrated": {
+            "label": "Adresy guacd pro jednotlivé hosty byly přesunuty"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "Port RDP"
+          },
+          "vncPort": {
+            "label": "Port VNC"
+          },
+          "telnetPort": {
+            "label": "Port Telnet"
+          },
+          "rdpSecurity": {
+            "label": "Režim zabezpečení RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "Ignorovat chyby certifikátu"
+          },
+          "guacamoleConfig": {
+            "label": "Nastavení připojení"
+          },
+          "enableToolbar": {
+            "label": "Panel nástrojů vzdálené plochy",
+            "description": "Zobrazit lištu nástrojů v relacích RDP, VNC, ARD a Telnet."
+          },
+          "displayGroup": "Zobrazení",
+          "displayDefaultsTab": "Vzdálená plocha",
+          "toolbarPosition": {
+            "label": "Pozice lišty nástrojů",
+            "description": "Zobrazit lištu nástrojů nad nebo pod relací.",
+            "top": "Nahoře",
+            "bottom": "Dole"
+          },
+          "toolbarLabels": {
+            "label": "Popisky v liště nástrojů",
+            "description": "Zobrazit názvy vedle ikon nebo pouze ikony. Názvy se automaticky skryjí, pokud není dostatek místa.",
+            "labeled": "Ikony a názvy",
+            "icons": "Pouze ikony"
+          },
+          "toolbarButtons": {
+            "label": "Tlačítka panelu nástrojů",
+            "description": "Vyberte, která tlačítka se zobrazí a v jakém pořadí. Tlačítka, která se nevejdou, se zobrazí v nabídce Více.",
+            "reset": "Obnovit",
+            "moveUp": "Posunout nahoru",
+            "moveDown": "Posunout dolů"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "Port ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Přímý IP port RustDesk"
+          },
+          "rustdeskId": {
+            "label": "ID RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "Přímý IP přístup RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Nešifrované přímé IP relace RustDesk"
+          },
+          "rustdeskIdServer": {
+            "label": "ID server RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "Relay server RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "Klíč serveru RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Port Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Aplikace Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "Přenosová rychlost Moonlight"
+          },
+          "moonlightFps": {
+            "label": "Snímková frekvence Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "Přenosový protokol Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "Automaticky znovu připojit RDP",
+            "description": "Znovu připojit při ztrátě RDP relace. Vypněte pro ruční připojení a předejte přerušení relací otevřených z jiného klienta."
+          },
+          "rdpAutoResize": {
+            "label": "Automaticky měnit velikost RDP",
+            "description": "Přizpůsobit vzdálené rozlišení při změně velikosti okna. Vypněte pro zachování velikosti zvolené při připojení do dalšího připojení."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Připojit pomocí RDP",
+        "connectVnc": "Připojit pomocí VNC",
+        "connectTelnet": "Připojit pomocí Telnet",
+        "connectArd": "Připojit pomocí Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Sdílet relace vzdálené plochy",
+          "description": "Povolit, aby sdílení relací a místnosti pro spolupráci zobrazovaly relace RDP, VNC a Telnet tohoto uživatele ostatním."
+        },
+        "monitor": {
+          "title": "Sledovat vzdálené plochy všech uživatelů",
+          "description": "Umožňuje dalším funkcím, jako je nahrávání relací, zobrazovat, sledovat a ukončovat relace RDP, VNC a Telnet všech uživatelů."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Je vyžadován vzdálený server. Pro použití tohoto typu připojení připojte vzdálený server v Nastavení."
+      },
+      "plugin": {
+        "name": "Vzdálená plocha",
+        "description": "RDP, VNC a Telnet relace ve vašem prohlížeči s podporou schránky, přenosu souborů, sdílení a nahrávání."
+      },
+      "operations": {
+        "check": {
+          "title": "Zkontrolovat porty vzdálené plochy"
+        },
+        "ports": {
+          "title": "Vzdálená plocha"
+        },
+        "sessions": {
+          "title": "Otevřít vzdálené relace"
+        },
+        "session": {
+          "title": "Vzdálené relace",
+          "protocol": "Typ",
+          "started": "Začátek"
+        }
+      },
+      "card": {
+        "title": "Vzdálené relace",
+        "loading": "Načítání...",
+        "empty": "Žádné otevřené vzdálené relace"
+      }
     }
   }
 }

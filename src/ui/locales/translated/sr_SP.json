@@ -3865,6 +3865,558 @@
         "limits": "Користи SMB 2 са NTLMv2. Дељене мappе које захтевају SMB 3, шифровање или потписивање, као што је Windows 11 24H2 подразумевано, још нису подржане.",
         "guestNote": "Повезује се као гост без лозинке."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Повезивање са {{type}} сесијом...",
+        "checkingGuacd": "Провера услуге удаљеног радног стола...",
+        "requestingToken": "Захтевање {{type}} токена за повезивање...",
+        "openingSession": "Отварање {{type}} сесије...",
+        "negotiating": "Погодовање {{type}} рукопоља...",
+        "reconnectingAfterLost": "Веза је прекинута док је картица била сакривена. Повраћај везе...",
+        "connectionLost": "Веза је прекинута и не може се аутоматски обновити. Покрените поновно повезивање да бисте покушали поново.",
+        "sessionReady": "{{type}} сесија је спремна",
+        "connectionError": "Грешка у повезивању",
+        "clipboardWaiting": "Текст је копиран у сесији. Кликните или притисните тастер овде да га ставите у оставу. Отворите Termix преко HTTPS-а да бисте га копирали одмах.",
+        "failedToConnect": "Неуспешно добијање токена за повезивање",
+        "requestAccess": "Затражи приступ",
+        "verifyAccess": "Потврди",
+        "hostNotFound": "Домаћин није пронађен",
+        "noHostSelected": "Није изабран домаћин",
+        "guacdUnavailable": "Спољни guacd не одговара. Проверите да ли ради или искључите опцију Користи спољни guacd у подешавањима Удаљене радне површи.",
+        "credentialPromptTitle": "Унесите RDP акредитиве",
+        "credentialPromptDescription": "Овај домаћин је подешен да тражи акредитиве при повезивању. Користиће се само за ову сесију и неће се сачувати.",
+        "connect": "Повезивање",
+        "files": {
+          "title": "Датотеке погонa",
+          "parent": "Родитељски директоријум",
+          "refresh": "Освежи",
+          "empty": "Ова фасцикла је празна",
+          "listFailed": "Неуспешно читање ове фасцикле",
+          "download": "Преузми",
+          "downloadFailed": "Неуспешно преузимање {{name}}",
+          "upload": "Отпреми датотеке",
+          "uploading": "Отпремање {{name}}...",
+          "uploaded": "Отпремљено {{name}}",
+          "uploadFailed": "Неуспешно отпремање {{name}}",
+          "uploadDisabled": "Отпремање је онемогућено за ову везу",
+          "driveUnavailable": "Омогућите пренос погонa за RDP пре отпремања датотека",
+          "driveNotWritable": "Termix не може да пише у фасциклу погонa. Проверите RDP_DRIVE_PATH, односно GUACD_DRIVE_PATH ако користите спољни guacd, као и његове дозволе.",
+          "dropToUpload": "Испустите датотеке за отпремање"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Закључавање екрана)",
+          "winKey": "Windows тастер",
+          "superL": "Super+L (Закључавање екрана)",
+          "superKey": "Super тастер",
+          "super": "Super",
+          "cmdL": "Cmd+L (Закључавање екрана)",
+          "cmdKey": "Command тастер",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (закључано - кликните за откључавање)",
+          "stickyInactive": "{{key}} (кликните за закључавање)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Стрелица горе",
+          "arrowDown": "Стрелица доле",
+          "arrowLeft": "Стрелица лево",
+          "arrowRight": "Стрелица десно",
+          "fnToggle": "Функционални тастери",
+          "zoomIn": "Увећај",
+          "zoomOut": "Умањи",
+          "resetZoom": "Ресетуј зум",
+          "fitToScreen": "Прилагоди екрану",
+          "switchToTrackpad": "Пређи на режим тачпада (превуци за померање курсора, тапни за клик)",
+          "switchToTouch": "Пређи на додирни режим (тапни директно где желите да кликнете)",
+          "label": "Алатна трака удаљене радне површи",
+          "more": "Више",
+          "items": {
+            "files": "Датотеке",
+            "touchMode": "Режим додира",
+            "zoom": "Зум",
+            "lock": "Закључај екран",
+            "metaKey": "Системски тастер",
+            "modifiers": "Лепљиви модификатори",
+            "arrows": "Тастери за стрелице",
+            "forceQuit": "Присилно затварање",
+            "macLock": "Закључај екран",
+            "spotlight": "Spotlight",
+            "logoff": "Одјави се",
+            "record": "Снимање",
+            "softKeyboard": "Тастатура",
+            "paste": "Налепи",
+            "viewOnly": "Само за преглед"
+          },
+          "hints": {
+            "files": "Појављује се када је RDP диск укључен",
+            "touchMode": "Само на екранима осетљивим на додир",
+            "modifiers": "Ctrl, Alt, Shift и системски тастер остају притиснути до следећег тастера",
+            "logoff": "Одјављује се са Windows-а покретањем наредбе logoff из дијалога Run. Сесија мора бити отворена и приказивати радну површину.",
+            "record": "Започиње или зауставља снимање ове сесије. Потребан је додатак Session Recording и уграђени мотор.",
+            "softKeyboard": "Приказује екранску тастатуру на телефону или таблету",
+            "viewOnly": "Престаје да шаље догађаје миша и тастатуре, тако да можете да гледате без икаквих промена."
+          },
+          "option": "Option",
+          "logoffConfirm": "Да ли желите да се одјавите из ове Windows сесије? Несахрањени рад ће бити изгубљен.",
+          "recordStart": "Започни снимање",
+          "recordStop": "Заустави снимање",
+          "recordStarted": "Снимање је започето",
+          "recordStopped": "Снимање је сачувано у Session Recording",
+          "recordFailed": "Није могуће променити снимање",
+          "recordRequired": "Администратор је поставио снимање као обавезно на овом хосту",
+          "recordRequiredLabel": "Снимање (обавезно)",
+          "showKeyboard": "Прикажи тастатуру",
+          "pasteUnavailable": "Није могуће прочитати садржај клипборда. Фокусирајте сесију и притисните пречицу за лепљење.",
+          "viewOnlyOn": "Режим само за преглед је укључен. Кликните да поново шаљете унос.",
+          "viewOnlyOff": "Укључи режим само за преглед"
+        },
+        "disabled": "Ремот десктоп је искључен. Администратор га може укључити у Подешавањима.",
+        "viewOnlyStarted": "Само за преглед: ваш миш и тастатура се не шаљу"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Отворено у Windows Remote Desktop",
+        "nativeRdpFailed": "Неуспешно отварање Windows Remote Desktop",
+        "openNativeRdp": "Отвори у Windows Remote Desktop",
+        "guac": {
+          "toolbar": "Трака са алаткама",
+          "connection": "Веза",
+          "authentication": "Аутентификација",
+          "storedCredential": "Сачувани подаци за пријаву",
+          "authMethod": "Метод аутентификације",
+          "authTypeDirect": "Директно",
+          "authTypeCredential": "Подаци за пријаву",
+          "authTypeNone": "Ништа",
+          "authTypeNoneDesc": "Подаци за пријаву нису сачувани. При свакој вези бићете питани за корисничко име и лозинку; они се не чувају.",
+          "selectCredential": "Изаберите податке за пријаву...",
+          "connectionSettings": "Подешавања везе",
+          "displaySettings": "Подешавања приказа",
+          "audioSettings": "Подешавања звука",
+          "rdpPerformance": "RDP перформансе",
+          "deviceRedirection": "Редиректовање уређаја",
+          "session": "Сесија",
+          "gateway": "Гатевеј",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Клипборд",
+          "sessionRecording": "Снимање сесије",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC подешавања",
+          "terminalSettings": "Подешавања терминала",
+          "rdpPort": "RDP порт",
+          "username": "Корисничко име",
+          "password": "Лозинка",
+          "passwordSaved": "Лозинка је сачувана, укуцајте за промену",
+          "domain": "Домен",
+          "securityMode": "Режим безбедности",
+          "width": "Ширина",
+          "height": "Висина",
+          "dpi": "DPI",
+          "clientName": "Назив клијента",
+          "initialProgram": "Почетни програм",
+          "serverLayout": "Распоред сервера",
+          "timezone": "Временска зона",
+          "loadBalanceInfo": "Информације о балансирању оптерећења / Колачић",
+          "kdcUrl": "Керберос KDC адреса",
+          "kdcUrlDesc": "Доменски контролер за Керберос пријаву, за налоге у Protected Users. Захтева уграђени мотор, хост унет преко DNS имена и попуњен домен. Оставите празно за NTLM.",
+          "loadBalanceInfoDesc": "RD Connection Broker колачић за балансирање оптерећења RDS фарма (нпр. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd прокси (опционо)",
+          "guacdHostname": "guacd хост",
+          "guacdHostnamePlaceholder": "Глобална подразумевана вредност",
+          "guacdPort": "guacd порт",
+          "guacdProxyDesc": "Termix се директно повезује са овим хостом. Поставите guacd сервер само ако овај хост треба да пролази кроз ваш сопствени guacd. Оставите празно да бисте користили глобалну поставку.",
+          "guacdAdminOnly": "Само администратори могу променити guacd сервер за хост.",
+          "guacdSaveHostFirst": "Прво сачувајте хост, па онда подесите његов guacd сервер овде.",
+          "guacdSave": "Сачувај guacd сервер",
+          "guacdSaved": "guacd сервер је сачуван",
+          "guacdSaveFailed": "Неуспешно чување guacd сервера",
+          "gatewayHostname": "Назив гатевеј хоста",
+          "gatewayPort": "Гатевеј порт",
+          "gatewayUsername": "Гатевеј корисничко име",
+          "gatewayPassword": "Лозинка за врата",
+          "gatewayDomain": "Домен врата",
+          "gatewayNote": "RD Gateway zahteva eksterni guacd. Hostovi sa gateway-om će se povezati na njega kada je podešen, u podešavanjima Remote Desktop-a ili pod guacd Proxy.",
+          "remoteAppProgram": "RemoteApp програм",
+          "workingDirectory": "Радни директоријум",
+          "arguments": "Аргументи",
+          "normalizeLineEndings": "Нормализуј крајеве линија",
+          "macAddress": "MAC адреса",
+          "broadcastAddress": "Broadcast адреса",
+          "udpPort": "UDP порт",
+          "waitTimeS": "Време чекања (с)",
+          "driveName": "Назив диска",
+          "ignoreCertificate": "Занемари сертификат",
+          "ignoreCertificateDesc": "Дозволи везе са хостовима који имају само-потписане сертификате",
+          "forceLossless": "Присили без губитака",
+          "forceLosslessDesc": "Присили кодирање слика без губитака (већи квалитет, више пропусног опсега)",
+          "disableAudio": "Онемогући звук",
+          "disableAudioDesc": "Искључи све звукове из удаљене сесије",
+          "enableAudioInput": "Омогући аудио улаз (микрофон)",
+          "enableAudioInputDesc": "Prosledi lokalni mikrofon u daljinsku sesiju | Samo sa eksternim guacd-om",
+          "wallpaper": "Позадина",
+          "wallpaperDesc": "Прикажи позадину радне површине (искључивање побољшава перформансе)",
+          "theming": "Теме",
+          "themingDesc": "Омогући визуелне теме и стилове",
+          "fontSmoothing": "Заглађивање фонта",
+          "fontSmoothingDesc": "Омогући ClearType рендеринг фонта",
+          "fullWindowDrag": "Пун пренос прозора",
+          "fullWindowDragDesc": "Прикажи садржај прозора током превлачења",
+          "desktopComposition": "Композиција радне површине",
+          "desktopCompositionDesc": "Омогући Aero стаклене ефекте",
+          "menuAnimations": "Анимације менија",
+          "menuAnimationsDesc": "Омогући анимације блеђења и клизања менија",
+          "disableBitmapCaching": "Онемогући кеширање битмапа",
+          "disableBitmapCachingDesc": "Isključi bitmap keširanje (može pomoći kod vizuelnih grešaka) | Samo sa eksternim guacd-om",
+          "disableOffscreenCaching": "Онемогући кеширање ван екрана",
+          "disableOffscreenCachingDesc": "Isključi keširanje van ekrana | Samo sa eksternim guacd-om",
+          "disableGlyphCaching": "Онемогући кеширање глифа",
+          "disableGlyphCachingDesc": "Isključi keširanje glifa | Samo sa eksternim guacd-om",
+          "enableGfx": "Омогући GFX",
+          "enableGfxDesc": "Koristi RemoteFX grafički pipeline | Samo sa eksternim guacd-om",
+          "enablePrinting": "Омогући штампање",
+          "enablePrintingDesc": "Упути локалне штампаче ка удаљеној сесији",
+          "enableDriveRedirection": "Омогући пренос диска",
+          "enableDriveRedirectionDesc": "Мапирај локални фолдер као диск у удаљеној сесији",
+          "disableDownload": "Онемогући преузимање",
+          "disableDownloadDesc": "Спречи преузимање фајлова из удаљене сесије",
+          "disableUpload": "Онемогући слање",
+          "disableUploadDesc": "Спречи слање фајлова ка удаљеној сесији",
+          "enableTouch": "Омогући додир",
+          "enableTouchDesc": "Omogući prosleđivanje dodira | Samo sa eksternim guacd-om",
+          "consoleSession": "Конзолска сесија",
+          "consoleSessionDesc": "Повези се на конзолу (сесија 0) уместо на нову сесију",
+          "sendWolPacket": "Пошаљи WOL пакет",
+          "sendWolPacketDesc": "Пошаљи магични пакет да буди овај хост пре повезивања",
+          "disableCopy": "Онемогући копирање",
+          "disableCopyDesc": "Спречи копирање текста из удаљене сесије",
+          "disablePaste": "Онемогући лепљење",
+          "disablePasteDesc": "Спречи лепљење текста у удаљену сесију",
+          "excludeOutput": "Искључи излаз",
+          "excludeOutputDesc": "Не снимати излаз екрана (само метаподаци)",
+          "excludeMouse": "Искључи миш",
+          "excludeMouseDesc": "Не бележи покрете миша",
+          "includeKeystrokes": "Укључи притиске тастера",
+          "includeKeystrokesDesc": "Бележи сирове притиске тастера поред излаза са екрана",
+          "vncPort": "VNC порт",
+          "vncPassword": "VNC лозинка",
+          "vncUsernameOptional": "Корисничко име (опционо)",
+          "vncLeaveBlank": "Оставите празно ако није потребно",
+          "cursorMode": "Режим курсора",
+          "swapRedBlue": "Замени црвену и плаву",
+          "swapRedBlueDesc": "Замени црвени и плави канал боје (поправља неке проблеме са бојама)",
+          "readOnly": "Само за читање",
+          "readOnlyDesc": "Прикажите удаљени екран без слања било каквог уноса",
+          "telnetPort": "Telnet порт",
+          "terminalType": "Тип терминала",
+          "fontName": "Назив фонта",
+          "fontNameDesc": "Samo sa eksternim guacd-om. Ugrađeni motor koristi sopstveni monospace font.",
+          "fontSize": "Величина фонта",
+          "colorScheme": "Шема боја",
+          "backspaceKey": "Backspace тастер",
+          "colorDepth": "Дубина боје",
+          "resizeMethod": "Метода промене величине",
+          "driveNamePlaceholder": "Termix диск",
+          "options": {
+            "any": "Било који",
+            "auto": "Аутоматски",
+            "nlaExtended": "NLA Extended",
+            "color8": "8-бит",
+            "color16": "16-бит",
+            "color24": "24-бит",
+            "color32": "32-бит",
+            "displayUpdate": "Ажурирање приказа",
+            "reconnect": "Поново повези",
+            "preserve": "Зачувај",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Локално",
+            "remote": "Удаљено",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Црно на белом",
+            "whiteOnBlack": "Бело на црном",
+            "grayOnBlack": "Сиво на црном",
+            "greenOnBlack": "Зелено на црном"
+          },
+          "ardSettings": "Podešavanja Apple Remote Desktop-a",
+          "ardPort": "ARD port",
+          "ardPassword": "macOS лозинка",
+          "ardUsername": "macOS корисничко име",
+          "ardLeaveBlank": "Оставите празно за само VNC лозинку"
+        },
+        "remoteDesktop": "Удаљена радна површина",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Виртуелна мрежа",
+        "unencryptedShell": "Нешифрован shell",
+        "remoteDesktopNotes": "Напомене",
+        "userDefaultsNote": "Подешавања која оставите непромењена прате подразумевана подешавања вашег хоста.",
+        "connectionOriginNote": "У десктоп апликацији, RDP, VNC и Telnet се извршавају на овом уређају када је домаћин остављен на Подразумевано, као SSH. Изаберите Удаљени сервер да би се извршавали на серверу.",
+        "docsLink": "Погледај документацију",
+        "connectionOriginGuacamoleNote": "RDP, VNC и Telnet се подразумевано извршавају на овом уређају, као SSH. Изаберите Удаљени сервер да би се извршавали на серверу.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac дељење екрана",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Подесите удаљену радну површину",
+        "guacdBuiltin": "Удаљени радни сто је уграђен у Termix, па ништа није потребно подешавати овде.",
+        "guacdIntro": "Удаљена радна површина је подешена да користи ваш сопствени guacd. Проверите да ли одговара или усмерите Termix на њега.",
+        "guacdChecking": "Тражим guacd",
+        "guacdConnected": "guacd ради на {{address}}",
+        "guacdMissing": "guacd не одговара на {{address}}",
+        "guacdMissingDesc": "Можете наставити и подесити га касније. Сесије удаљене радне површине се неће повезати док не одговори.",
+        "guacdCheckFailed": "Није могуће проверити guacd",
+        "guacdComposeTitle": "Додајте га у вашу docker compose датотеку",
+        "guacdSaveAndCheck": "Сачувај и провери",
+        "guacdEnvNote": "Ако су GUACD_URL, GUACD_HOST или GUACD_PORT подешени на серверу, они имају предност над овим."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Дубина боје",
+            "description": "Користи се за RDP хостове који остављају подразумевану вредност."
+          },
+          "resizeMethod": {
+            "label": "Метода промене величине",
+            "description": "Како удаљени екран прати величину прозора."
+          },
+          "resizeDisplayUpdate": "Ажурирање приказа",
+          "resizeReconnect": "Повезивање",
+          "inherit": "Наслеђуј",
+          "on": "Укључено",
+          "off": "Искључено",
+          "forceLossless": {
+            "label": "Присилно без губитака",
+            "description": "Присили кодирање слика без губитака (већи квалитет, више пропусног опсега)"
+          },
+          "enableWallpaper": {
+            "label": "Позадина",
+            "description": "Прикажи позадину радне површине (искључивање побољшава перформансе)"
+          },
+          "enableFontSmoothing": {
+            "label": "Израђивање фонта",
+            "description": "Омогући ClearType рендеринг фонта"
+          },
+          "enableDesktopComposition": {
+            "label": "Композиција радне површине",
+            "description": "Омогући Aero стаклене ефекте"
+          },
+          "disableAudio": {
+            "label": "Искључи звук",
+            "description": "Утишај св звук из удаљене сесије"
+          },
+          "enablePrinting": {
+            "label": "Омогући штампање",
+            "description": "Усмери локачне штампаче ка удаљеној сесији"
+          },
+          "enableDrive": {
+            "label": "Омогући усмеравање диска",
+            "description": "Мапирај локални фолдер као диск у удаљеној сесији"
+          },
+          "disableCopy": {
+            "label": "Онемогући копирање",
+            "description": "Спречи копирање текста из удаљене сесије"
+          },
+          "disablePaste": {
+            "label": "Онемогући лепљење",
+            "description": "Спречи лепљење текста у удаљену сесију"
+          },
+          "colorDepth16": "16-бит",
+          "colorDepth24": "24-бит",
+          "colorDepth32": "32-бит",
+          "quickConnectViewOnly": {
+            "label": "Покрени сесије брзе везе у режиму само за преглед",
+            "description": "Сесије брзе везе за RDP, VNC и ARD отварају се без слања уноса са миша и тастатуре. Укључите унос са траке алата када желите да интерагујете."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Омогући удаљену радну површину",
+            "description": "Дозволи RDP, VNC и Telnet везе."
+          },
+          "useGuacd": {
+            "label": "Користи спољни guacd",
+            "description": "Termix samostalno pokreće RDP, VNC i Telnet. Uključite ovo da biste ih usmerili ka sopstvenom guacd servisu. REMOTE_DESKTOP_ENGINE pretera ovu postavku."
+          },
+          "guacdUrl": {
+            "label": "guacd URL",
+            "description": "Где guacd слуша, као host:port. GUACD_URL, GUACD_HOST и GUACD_PORT променљиве окружења прекописују ово.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "guacd адресе по хосту"
+          },
+          "hostGuacdMigrated": {
+            "label": "guacd адресе по хосту су премештене"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP порт"
+          },
+          "vncPort": {
+            "label": "VNC порт"
+          },
+          "telnetPort": {
+            "label": "Telnet порт"
+          },
+          "rdpSecurity": {
+            "label": "RDP безбедносни режим"
+          },
+          "rdpIgnoreCert": {
+            "label": "Занемари грешке сертификата"
+          },
+          "guacamoleConfig": {
+            "label": "Podešavanja konekcije"
+          },
+          "enableToolbar": {
+            "label": "Алатна трака удаљене радне површине",
+            "description": "Prikaži traku sa alatima u RDP, VNC, ARD i Telnet sesijama."
+          },
+          "displayGroup": "Приказ",
+          "displayDefaultsTab": "Удаљена радна површина",
+          "toolbarPosition": {
+            "label": "Pozicija trake sa alatima",
+            "description": "Prikaži traku sa alatima iznad ili ispod sesije.",
+            "top": "Vrh",
+            "bottom": "Dno"
+          },
+          "toolbarLabels": {
+            "label": "Oznake na traci sa alatima",
+            "description": "Prikaži imena pored ikonica ili samo ikonice. Imena se automatski skrivaju kada nema dovoljno prostora.",
+            "labeled": "Ikonice i imena",
+            "icons": "Само иконе"
+          },
+          "toolbarButtons": {
+            "label": "Дугмад на траци са алаткама",
+            "description": "Изаберите која дугмад ће бити приказана и у ком редоследу. Дугмад која не stanu у траку налазе се у менију Више.",
+            "reset": "Ресетуј",
+            "moveUp": "Помери нагоре",
+            "moveDown": "Помери надоле"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD порт"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk директан IP порт"
+          },
+          "rustdeskId": {
+            "label": "RustDesk ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk директан IP приступ"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk нешифроване директне IP сесије"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID сервер"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk релај сервер"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk серверски кључ"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine порт"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web рачунар"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight апликација"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight брзина преноса"
+          },
+          "moonlightFps": {
+            "label": "Moonlight брзина кадрова"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight протокол преноса"
+          },
+          "rdpAutoReconnect": {
+            "label": "Аутоматски поново повези RDP",
+            "description": "Поново повези када се RDP сесија изгуби. Искључите да бисте се ручно поново повезали и избегли прекидање сесија отворених из другог клијента."
+          },
+          "rdpAutoResize": {
+            "label": "Аутоматски промени величину RDP-а",
+            "description": "Прилагоди удаљену резолуцију када се прозор промени. Искључите да бисте задржали величину изабрану при повезивању до следећег поновног повезивања."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Повезивање преко RDP",
+        "connectVnc": "Повезивање преко VNC",
+        "connectTelnet": "Повезивање преко Telnet",
+        "connectArd": "Повезивање преко Apple Remote Desktop-а"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Дели сесије удаљене радне површине",
+          "description": "Дозволи да дељење сесија и собе за сарадњу прикажу RDP, VNC и Telnet сесије овог корисника другима."
+        },
+        "monitor": {
+          "title": "Прати даљинске сесије свих корисника",
+          "description": "Омогућава другим функцијама, као што је Снимање сесије, да наведу, прате и прекину RDP, VNC и Telnet сесије свих корисника."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Потребан је удаљени сервер. Повежите удаљени сервер у Подешавањима да бисте користили овај тип везе."
+      },
+      "plugin": {
+        "name": "Удаљена радна површина",
+        "description": "RDP, VNC и Telnet сесије у вашем прегледачу, са подршком за клипборд, пренос фајлова, дељење и снимање."
+      },
+      "operations": {
+        "check": {
+          "title": "Провери портове за даљинску радну површ"
+        },
+        "ports": {
+          "title": "Даљинска радна површ"
+        },
+        "sessions": {
+          "title": "Отвори даљинске сесије"
+        },
+        "session": {
+          "title": "Даљинске сесије",
+          "protocol": "Тип",
+          "started": "Покренута"
+        }
+      },
+      "card": {
+        "title": "Даљинске сесије",
+        "loading": "Учитавање...",
+        "empty": "Нема отворених даљинских сесија"
+      }
     }
   }
 }

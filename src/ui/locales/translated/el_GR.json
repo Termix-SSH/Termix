@@ -3760,6 +3760,558 @@
         "limits": "Χρησιμοποιεί SMB 2 με NTLMv2. Τα κοινόχρηστα που απαιτούν SMB 3, κρυπτογράφηση ή υπογραφή, όπως το Windows 11 24H2 από προεπιλογή, δεν υποστηρίζονται ακόμη.",
         "guestNote": "Συνδέεται ως επισκέπτης χωρίς κωδικό πρόσβασης."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Σύνδεση στη συνεδρία {{type}}...",
+        "checkingGuacd": "Έλεγχος υπηρεσίας απομακρυσμένης επιφάνειας εργασίας...",
+        "requestingToken": "Αίτηση διακριτικού σύνδεσης {{type}}...",
+        "openingSession": "Άνοιγμα συνεδρίας {{type}}...",
+        "negotiating": "Διαπραγμάτευση χειραψίας {{type}}...",
+        "reconnectingAfterLost": "Η σύνδεση διακόπηκε ενώ η καρτέλα ήταν κρυφή. Επανασύνδεση...",
+        "connectionLost": "Η σύνδεση διακόπηκε και δεν ήταν δυνατή η επαναφορά της. Συνδεθείτε ξανά για να το δοκιμάσετε.",
+        "sessionReady": "Η συνεδρία {{type}} είναι έτοιμη",
+        "connectionError": "Σφάλμα σύνδεσης",
+        "clipboardWaiting": "Το κείμενο αντιγράφηκε στη συνεδρία. Κάντε κλικ ή πατήστε ένα πλήκτρο εδώ για να το τοποθετήσετε στο πρόχειρο. Ανοίξτε το Termix μέσω HTTPS για άμεσο αντιγραφή.",
+        "failedToConnect": "Αποτυχία λήψης διακριτικού σύνδεσης",
+        "requestAccess": "Αίτηση πρόσβασης",
+        "verifyAccess": "Επαλήθευση",
+        "hostNotFound": "Ο υπολογιστής δεν βρέθηκε",
+        "noHostSelected": "Δεν έχει επιλεγεί υπολογιστής",
+        "guacdUnavailable": "Ο εξωτερικός guacd δεν απαντά. Ελέγξτε ότι εκτελείται ή απενεργοποιήστε τη χρήση εξωτερικού guacd στις ρυθμίσεις Απομακρυσμένης Εργασιακής Επιφάνειας.",
+        "credentialPromptTitle": "Εισαγωγή διαπιστευτηρίων RDP",
+        "credentialPromptDescription": "Αυτός ο υπολογιστής έχει ρυθμιστεί να ζητά διαπιστευτήρια κατά τη σύνδεση. Χρησιμοποιούνται μόνο για αυτή τη συνεδρία και δεν αποθηκεύονται.",
+        "connect": "Σύνδεση",
+        "files": {
+          "title": "Αρχείες μονάδας",
+          "parent": "Γονικός φάκελος",
+          "refresh": "Ανανέωση",
+          "empty": "Αυτός ο φάκελος είναι άδειος",
+          "listFailed": "Αποτυχία ανάγνωσης αυτού του φακέλου",
+          "download": "Λήψη",
+          "downloadFailed": "Αποτυχία λήψης του {{name}}",
+          "upload": "Μεταφόρτωση αρχείων",
+          "uploading": "Μεταφόρτωση του {{name}}...",
+          "uploaded": "Μεταφορτώθηκε το {{name}}",
+          "uploadFailed": "Αποτυχία μεταφόρτωσης του {{name}}",
+          "uploadDisabled": "Οι μεταφορτώσεις είναι απενεργοποιημένες για αυτή τη σύνδεση",
+          "driveUnavailable": "Ενεργοποιήστε την ανακατεύθυνση μονάδας RDP πριν μεταφορτώσετε αρχεία",
+          "driveNotWritable": "Το Termix δεν μπορεί να γράψει στον φάκελο μονάδας. Ελέγξτε το RDP_DRIVE_PATH ή το GUACD_DRIVE_PATH με εξωτερικό guacd, καθώς και τα δικαιώματα πρόσβασής του.",
+          "dropToUpload": "Αφήστε τα αρχεία εδώ για μεταφόρτωση"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Κλείδωμα οθόνης)",
+          "winKey": "Πλήκτρο Windows",
+          "superL": "Super+L (Κλείδωμα οθόνης)",
+          "superKey": "Πλήκτρο Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (Κλείδωμα οθόνης)",
+          "cmdKey": "Πλήκτρο Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (κλειδωμένο - κάντε κλικ για απελευθέρωση)",
+          "stickyInactive": "{{key}} (κάντε κλικ για κλείδωμα)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Βέλος πάνω",
+          "arrowDown": "Βέλος κάτω",
+          "arrowLeft": "Βέλος αριστερά",
+          "arrowRight": "Βέλος δεξιά",
+          "fnToggle": "Λειτουργικά πλήκτρα",
+          "zoomIn": "Μεγέθυνση",
+          "zoomOut": "Σμίκρυνση",
+          "resetZoom": "Επαναφορά ζουμ",
+          "fitToScreen": "Προσαρμογή στην οθόνη",
+          "switchToTrackpad": "Εναλλαγή σε λειτουργία trackpad (σύρετε για κίνηση του δρομέα, πατήστε για κλικ)",
+          "switchToTouch": "Εναλλαγή σε λειτουργία αφής (πατήστε απευθείας εκεί που θέλετε να κάνετε κλικ)",
+          "label": "Γραμμή εργαλείων απομακρυσμένης εργασιακής επιφάνειας",
+          "more": "Περισσότερα",
+          "items": {
+            "files": "Αρχεία",
+            "touchMode": "Λειτουργία αφής",
+            "zoom": "Μεγέθυνση",
+            "lock": "Κλείδωμα οθόνης",
+            "metaKey": "Πλήκτρο συστήματος",
+            "modifiers": "Ενδεικτικά πλήκτρος τροποποιητές",
+            "arrows": "Πλήκτρα βελονών",
+            "forceQuit": "Αναγκαστική έξοδος",
+            "macLock": "Κλείδωμα οθόνης",
+            "spotlight": "Spotlight",
+            "logoff": "Αποσύνδεση",
+            "record": "Εγγραφή",
+            "softKeyboard": "Πληκτρολόγιο",
+            "paste": "Επικόλληση",
+            "viewOnly": "Μόνο προβολή"
+          },
+          "hints": {
+            "files": "Εμφανίζεται μόλις ενεργοποιηθεί ο δίσκος RDP",
+            "touchMode": "Μόνο σε οθόνες αφής",
+            "modifiers": "Τα πλήκτρα Ctrl, Alt, Shift και το πλήκτρο συστήματος παραμένουν πατημένα μέχρι το επόμενο πλήκτρο",
+            "logoff": "Αποσυνδέεται από το Windows εκτελώντας την εντολή logoff από το παράθυρο Run. Η συνεδρία πρέπει να είναι ανοιχτή και να εμφανίζει την επιφάνεια εργασίας.",
+            "record": "Εκκινεί ή σταματά την εγγραφή αυτής της συνεδρίας. Απαιτείται το πρόσθετο Session Recording και η ενσωματωμένη μηχανή.",
+            "softKeyboard": "Εμφανίζει το πληκτρολόγιο στην οθόνη σε κινητό ή tablet",
+            "viewOnly": "Διακόπτει την αποστολή των εντολών του ποντικιού και του πληκτρολογίου, ώστε να παρακολουθείτε χωρίς να κάνετε καμία αλλαγή."
+          },
+          "option": "Επιλογή",
+          "logoffConfirm": "Αποσύνδεση από αυτή τη συνεδρία Windows; Η μη αποθηκευμένη εργασία θα χαθεί.",
+          "recordStart": "Έναρξη εγγραφής",
+          "recordStop": "Διακοπή εγγραφής",
+          "recordStarted": "Η εγγραφή ξεκίνησε",
+          "recordStopped": "Η εγγραφή αποθηκεύτηκε στο Session Recording",
+          "recordFailed": "Αδυναμία αλλαγής της εγγραφής",
+          "recordRequired": "Ένας διαχειριστής έχει καθορίσει την εγγραφή ως υποχρεωτική σε αυτόν τον υπολογιστή",
+          "recordRequiredLabel": "Εγγραφή (υποχρεωτική)",
+          "showKeyboard": "Εμφάνιση πληκτρολογίου",
+          "pasteUnavailable": "Δεν ήταν δυνατή η ανάγνωση του προχείρου. Εστιάστε στη συνεδρία και πατήστε το συντόμευμα επικόλλησης.",
+          "viewOnlyOn": "Η λειτουργία μόνο προβολής είναι ενεργή. Κάντε κλικ για να στείλετε ξανά εντολές",
+          "viewOnlyOff": "Ενεργοποίηση μόνο προβολής"
+        },
+        "disabled": "Το Remote Desktop είναι απενεργοποιημένο. Ένας διαχειριστής μπορεί να το ενεργοποιήσει στις Ρυθμίσεις.",
+        "viewOnlyStarted": "Μόνο προβολή: οι εντολές του ποντικιού και του πληκτρολογίου δεν αποστέλλονται"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Άνοιξε στο Windows Remote Desktop",
+        "nativeRdpFailed": "Αποτυχία ανοίγματος του Windows Remote Desktop",
+        "openNativeRdp": "Άνοιγμα στο Windows Remote Desktop",
+        "guac": {
+          "toolbar": "Γραμμή εργαλείων",
+          "connection": "Σύνδεση",
+          "authentication": "Επαλήθευση",
+          "storedCredential": "Αποθηκευμένο στοιχείο σύνδεσης",
+          "authMethod": "Μέθοδος ελέγχου ταυτότητας",
+          "authTypeDirect": "Άμεση",
+          "authTypeCredential": "Στοιχείο σύνδεσης",
+          "authTypeNone": "Κανένα",
+          "authTypeNoneDesc": "Δεν αποθηκεύονται στοιχεία σύνδεσης. Θα σας ζητηθεί όνομα χρήστη και κωδικός πρόσβασης κάθε φορά που συνδέεστε· δεν αποθηκεύονται.",
+          "selectCredential": "Επιλέξτε ένα στοιχείο σύνδεσης...",
+          "connectionSettings": "Ρυθμίσεις σύνδεσης",
+          "displaySettings": "Ρυθμίσεις οθόνης",
+          "audioSettings": "Ρυθμίσεις ήχου",
+          "rdpPerformance": "Ενέργεια RDP",
+          "deviceRedirection": "Ανακατεύθυνση συσκευής",
+          "session": "Συνεδρία",
+          "gateway": "Πύλη",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Πρόχειρο",
+          "sessionRecording": "Εγγραφή συνεδρίας",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "Ρυθμίσεις VNC",
+          "terminalSettings": "Ρυθμίσεις τερματικού",
+          "rdpPort": "Θύρα RDP",
+          "username": "Όνομα χρήστη",
+          "password": "Κωδικός πρόσβασης",
+          "passwordSaved": "Ο κωδικός πρόσβασης αποθηκεύτηκε, πληκτρολογήστε για αλλαγή",
+          "domain": "Δομή",
+          "securityMode": "Λειτουργία ασφαλείας",
+          "width": "Πλάτος",
+          "height": "Ύψος",
+          "dpi": "DPI",
+          "clientName": "Όνομα πελάτη",
+          "initialProgram": "Αρχικό πρόγραμμα",
+          "serverLayout": "Διάταξη διακομιστή",
+          "timezone": "Ζώνη ώρας",
+          "loadBalanceInfo": "Πληροφορίες ισορροπίας φόρτου / Cookie",
+          "kdcUrl": "Διεύθυνση KDC Kerberos",
+          "kdcUrlDesc": "Ελεγκτής τομέα για σύνδεση Kerberos, για λογαριασμούς στους Προστατευόμενους Χρήστες. Απαιτείται η ενσωματωμένη μηχανή, η συσκευή που εισάγεται με το όνομα DNS της και ο τομέας να συμπληρώνεται. Αφήστε κενό για NTLM.",
+          "loadBalanceInfoDesc": "Cookie του RD Connection Broker για ισορροπία φόρτου σε φάρμα RDS (π.χ. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "Proxy guacd (προαιρετικό)",
+          "guacdHostname": "Διακομιστής guacd",
+          "guacdHostnamePlaceholder": "Καθολική προεπιλογή",
+          "guacdPort": "Θύρα guacd",
+          "guacdProxyDesc": "Το Termix συνδέεται απευθείας με αυτόν τον υπολογιστή. Ορίστε έναν διακομιστή guacd μόνο αν θέλετε αυτή η σύνδεση να περνά μέσω του δικού σας guacd. Αφήστε κενό για να χρησιμοποιηθεί η παγκόσμια ρύθμιση.",
+          "guacdAdminOnly": "Μόνο οι διαχειριστές μπορούν να αλλάξουν τον διακομιστή guacd για έναν υπολογιστή.",
+          "guacdSaveHostFirst": "Αποθηκεύστε πρώτα τον υπολογιστή, στη συνέχεια ορίστε τον διακομιστή guacd εδώ.",
+          "guacdSave": "Αποθήκευση διακομιστή guacd",
+          "guacdSaved": "Ο διακομιστής guacd αποθηκεύτηκε",
+          "guacdSaveFailed": "Αποτυχία αποθήκευσης του διακομιστή guacd",
+          "gatewayHostname": "Όνομα διακομιστή πύλης",
+          "gatewayPort": "Θύρα πύλης",
+          "gatewayUsername": "Όνομα χρήστη πύλης",
+          "gatewayPassword": "Κωδικός Πύλης",
+          "gatewayDomain": "Δομή Πύλης",
+          "gatewayNote": "Το RD Gateway απαιτεί εξωτερικό guacd. Οι hosts με gateway συνδέονται σε αυτό όταν έχει οριστεί, στις ρυθμίσεις Remote Desktop ή κάτω από guacd Proxy.",
+          "remoteAppProgram": "Πρόγραμμα RemoteApp",
+          "workingDirectory": "Ενεργός Κατάλογος",
+          "arguments": "Ορίσματα",
+          "normalizeLineEndings": "Ομογενοποίηση Τελειωμάτων Γραμμής",
+          "macAddress": "Διεύθυνση MAC",
+          "broadcastAddress": "Διεύθυνση Broadcast",
+          "udpPort": "Θύρα UDP",
+          "waitTimeS": "Χρόνος Αναμονής (δλ.)",
+          "driveName": "Όνομα Μονάδας",
+          "ignoreCertificate": "Αγνόηση Πιστοποιητικού",
+          "ignoreCertificateDesc": "Επιτρέψτε συνδέσεις σε hosts με αυτουπογεγραμμένα πιστοποιητικά",
+          "forceLossless": "Αναγκαστική Απώλεια",
+          "forceLosslessDesc": "Εξαναγκάστε κωδικοποίηση εικόνας χωρίς απώλεια (υψηλότερη ποιότητα, περισσότερη ζώνη)",
+          "disableAudio": "Απενεργοποίηση Ήχου",
+          "disableAudioDesc": "Σίγαση όλου του ήχου από την απομακρυσμένη συνεδρία",
+          "enableAudioInput": "Ενεργοποίηση Εισόδου Ήχου (Μικρόφωνο)",
+          "enableAudioInputDesc": "Μεταβίβαση τοπικού μικροφώνου στην απομακρυσμένη συνεδρία | Μόνο με εξωτερικό guacd",
+          "wallpaper": "Ταπετάρια",
+          "wallpaperDesc": "Εμφάνιση ταπετσαρίας επιφάνειας εργασίας (η απενεργοποίηση βελτιώνει την απόδοση)",
+          "theming": "Θέματα",
+          "themingDesc": "Ενεργοποίηση οπτικών θεμάτων και στυλ",
+          "fontSmoothing": "Ομαλοποίηση Γραμματοσειρών",
+          "fontSmoothingDesc": "Ενεργοποίηση αποτύπωσης γραμματοσειρών ClearType",
+          "fullWindowDrag": "Σύρσιμο Ολόκληρου Παραθύρου",
+          "fullWindowDragDesc": "Εμφάνιση περιεχομένου παραθύρου κατά το σύρσιμο",
+          "desktopComposition": "Σύνθεση Επιφάνειας Εργασίας",
+          "desktopCompositionDesc": "Ενεργοποίηση εφέ γυαλιού Aero",
+          "menuAnimations": "Κινούμενα Γραφικά Μενού",
+          "menuAnimationsDesc": "Ενεργοποίηση κινούμενων γραφικών αχνίσματος και ολίσθησης μενού",
+          "disableBitmapCaching": "Απενεργοποίηση Μεταφόρτωσης Bitmap",
+          "disableBitmapCachingDesc": "Απενεργοποίηση cache bitmap (μπορεί να βοηθήσει σε προβλήματα) | Μόνο με εξωτερικό guacd",
+          "disableOffscreenCaching": "Απενεργοποίηση Μεταφόρτωσης Εκτός Οθόνης",
+          "disableOffscreenCachingDesc": "Απενεργοποίηση αποθήκευσης εκτός οθόνης | Μόνο με εξωτερικό guacd",
+          "disableGlyphCaching": "Απενεργοποίηση Μεταφόρτωσης Γλυφών",
+          "disableGlyphCachingDesc": "Απενεργοποίηση μετρητή glyph | Μόνο με εξωτερικό guacd",
+          "enableGfx": "Ενεργοποίηση GFX",
+          "enableGfxDesc": "Χρήση γραφικών σωλήνα RemoteFX | Μόνο με εξωτερικό guacd",
+          "enablePrinting": "Ενεργοποίηση Εκτύπωσης",
+          "enablePrintingDesc": "Ανακατεύθυνση τοπικών εκτυπωτών στην απομακρυσμένη συνεδρία",
+          "enableDriveRedirection": "Ενεργοποίηση Ανακατεύθυνσης Μονάδας",
+          "enableDriveRedirectionDesc": "Χαρτογράφηση τοπικού φακέλου ως μονάδα στην απομακρυσμένη συνεδρία",
+          "disableDownload": "Απενεργοποίηση Λήψης",
+          "disableDownloadDesc": "Αποτροπή λήψης αρχείων από την απομακρυσμένη συνεδρία",
+          "disableUpload": "Απενεργοποίηση Αποστολής",
+          "disableUploadDesc": "Αποτροπή αποστολής αρχείων στην απομακρυσμένη συνεδρία",
+          "enableTouch": "Ενεργοποίηση Αφής",
+          "enableTouchDesc": "Ενεργοποίηση προώθησης αφής | Μόνο με εξωτερικό guacd",
+          "consoleSession": "Συνεδρία Κονσόλας",
+          "consoleSessionDesc": "Σύνδεση στην κονσόλα (συνεδρία 0) αντί για νέα συνεδρία",
+          "sendWolPacket": "Αποστολή Πακέτου WOL",
+          "sendWolPacketDesc": "Αποστολή μαγικού πακέτου για αφύπνιση αυτού του host πριν τη σύνδεση",
+          "disableCopy": "Απενεργοποίηση Αντιγραφής",
+          "disableCopyDesc": "Αποτροπή αντιγραφής κειμένου από την απομακρυσμένη συνεδρία",
+          "disablePaste": "Απενεργοποίηση Επικόλλησης",
+          "disablePasteDesc": "Αποτροπή επικόλλησης κειμένου στην απομακρυσμένη συνεδρία",
+          "excludeOutput": "Αποκλειση Εξόδου",
+          "excludeOutputDesc": "Μην καταγράφετε έξοδο οθόνης (μόνο μεταδεδομένα)",
+          "excludeMouse": "Αποκλειση Ποντικιού",
+          "excludeMouseDesc": "Μην καταγράφεις τις κινήσεις του ποντικιού",
+          "includeKeystrokes": "Συμπερίλαβε πλήκτρα",
+          "includeKeystrokesDesc": "Καταγραφή των ακατέργαστων πλήκτρων εκτός από την έξοδο της οθόνης",
+          "vncPort": "Θύρα VNC",
+          "vncPassword": "Κωδικός VNC",
+          "vncUsernameOptional": "Όνομα χρήστη (προαιρετικό)",
+          "vncLeaveBlank": "Αφήστε κενό αν δεν απαιτείται",
+          "cursorMode": "Λειτουργία δρομέα",
+          "swapRedBlue": "Αντιστοίχιση Κόκκινου/Μπλε",
+          "swapRedBlueDesc": "Αντιστοίχιση των καναλιών χρωμάτων κόκκινου και μπλε (διορθώνει ορισμένα προβλήματα χρωμάτων)",
+          "readOnly": "Μόνο για ανάγνωση",
+          "readOnlyDesc": "Προβολή της απομακρυσμένης οθόνης χωρίς αποστολή οποιασδήποτε εισόδου",
+          "telnetPort": "Θύρα Telnet",
+          "terminalType": "Τύπος τερματικού",
+          "fontName": "Όνομα γραμματοσειράς",
+          "fontNameDesc": "Μόνο με εξωτερικό guacd. Η ενσωματωμένη μηχανή χρησιμοποιεί τη δική της γραμματοσειρά μονού πλάτους.",
+          "fontSize": "Μέγεθος γραμματοσειράς",
+          "colorScheme": "Σχήμα χρωμάτων",
+          "backspaceKey": "Πλήκτρο Backspace",
+          "colorDepth": "Βάθος χρώματος",
+          "resizeMethod": "Μέθοδος αλλαγής μεγέθους",
+          "driveNamePlaceholder": "Termix Drive",
+          "options": {
+            "any": "Οποιοδήποτε",
+            "auto": "Αυτόματο",
+            "nlaExtended": "Επεκταμένο NLA",
+            "color8": "8-bit",
+            "color16": "16-bit",
+            "color24": "24-bit",
+            "color32": "32-bit",
+            "displayUpdate": "Ενημέρωση οθόνης",
+            "reconnect": "Επανασύνδεση",
+            "preserve": "Διατήρηση",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Τοπικό",
+            "remote": "Απομακρυσμένο",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Μαύρο σε λευκό",
+            "whiteOnBlack": "Λευκό σε μαύρο",
+            "grayOnBlack": "Γκρι σε μαύρο",
+            "greenOnBlack": "Πράσινο σε μαύρο"
+          },
+          "ardSettings": "Ρυθμίσεις Apple Remote Desktop",
+          "ardPort": "Θύρα ARD",
+          "ardPassword": "Κωδικός πρόσβασης macOS",
+          "ardUsername": "Όνομα χρήστη macOS",
+          "ardLeaveBlank": "Αφήστε κενό για κωδικό πρόσβασης μόνο VNC"
+        },
+        "remoteDesktop": "Απομακρυσμένη οθόνη",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Εικονικό δίκτυο",
+        "unencryptedShell": "Μη κρυπτογραφημένο shell",
+        "remoteDesktopNotes": "Σημειώσεις",
+        "userDefaultsNote": "Οι ρυθμίσεις που αφήνετε αμετάβλητες ακολουθούν τις προεπιλογές του host σας.",
+        "connectionOriginNote": "Στην εφαρμογή επιφάνειας εργασίας, τα RDP, VNC και Telnet εκτελούνται σε αυτή τη συσκευή όταν ο υπολογιστής είναι ρυθμισμένος στην Προεπιλογή, όπως το SSH. Επιλέξτε Απομακρυσμένος διακομιστής για να τα εκτελέσετε στον διακομιστή αντί για αυτό.",
+        "docsLink": "Προβολή εγγράφων",
+        "connectionOriginGuacamoleNote": "Τα RDP, VNC και Telnet εκτελούνται σε αυτή τη συσκευή από προεπιλογή, όπως το SSH. Επιλέξτε Remote server για να τα εκτελέσετε στον εξυπηρετητή αντί για τη συσκευή.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Κοινοποίηση οθόνης Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Ρύθμιση απομακρυσμένης οθόνης",
+        "guacdBuiltin": "Η απομακρυσμένη επιφάνεια εργασίας εκτελείται ενσωματωμένη στο Termix, οπότε δεν χρειάζεται να ρυθμίσετε κάτι εδώ.",
+        "guacdIntro": "Το απομακρυσμένο γραφείο είναι ρυθμισμένο να χρησιμοποιεί το δικό σας guacd. Βεβαιωθείτε ότι ανταποκρίνεται ή κατευθύνετε το Termix προς αυτό.",
+        "guacdChecking": "Αναζήτηση για guacd",
+        "guacdConnected": "Το guacd τρέχει στη διεύθυνση {{address}}",
+        "guacdMissing": "Το guacd δεν απαντά στη διεύθυνση {{address}}",
+        "guacdMissingDesc": "Μπορείτε να συνεχίσετε και να το ρυθμίσετε αργότερα. Οι συνεδρίες απομακρυσμένης οθόνης δεν θα συνδεθούν μέχρι να απαντήσει.",
+        "guacdCheckFailed": "Αδυναμία ελέγχου του guacd",
+        "guacdComposeTitle": "Προσθήκη στο αρχείο docker compose σας",
+        "guacdSaveAndCheck": "Αποθήκευση και έλεγχος",
+        "guacdEnvNote": "Αν ορίζονται οι μεταβλητές περιβάλλοντος GUACD_URL, GUACD_HOST ή GUACD_PORT στον διακομιστή, αυτές έχουν προτεραιότητα έναντι αυτής της ρύθμισης."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Βάθος χρώματος",
+            "description": "Χρησιμοποιείται για διακομιστές RDP που αφήνουν την προεπιλογή τους."
+          },
+          "resizeMethod": {
+            "label": "Μέθοδος αλλαγής μεγέθους",
+            "description": "Πώς η απομακρυσμένη οθόνη ακολουθεί το μέγεθος του παραθύρου."
+          },
+          "resizeDisplayUpdate": "Ενημέρωση οθόνης",
+          "resizeReconnect": "Επανασύνδεση",
+          "inherit": "Κληρονομιά",
+          "on": "Ενεργό",
+          "off": "Ανενεργό",
+          "forceLossless": {
+            "label": "Αναγκαστική χωρίς απώλειες",
+            "description": "Αναγκαστική κωδικοποίηση εικόνας χωρίς απώλειες (υψηλότερη ποιότητα, περισσότερη ζώνη)"
+          },
+          "enableWallpaper": {
+            "label": "Ταπετσαρία",
+            "description": "Εμφάνιση ταπετσαρίας επιφάνειας εργασίας (η απενεργοποίηση βελτιώνει την απόδοση)"
+          },
+          "enableFontSmoothing": {
+            "label": "Ομαλοποίηση γραμματοσειρών",
+            "description": "Ενεργοποίηση αποτύπωσης γραμματοσειρών ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "Σύνθεση επιφάνειας εργασίας",
+            "description": "Ενεργοποίηση εφέ γυαλιού Aero"
+          },
+          "disableAudio": {
+            "label": "Απενεργοποίηση ήχου",
+            "description": "Σίγαση όλου του ήχου από την απομακρυσμένη συνεδρία"
+          },
+          "enablePrinting": {
+            "label": "Ενεργοποίηση εκτύπωσης",
+            "description": "Ανακατεύθυνση τοπικών εκτυπωτών στην απομακρυσμένη συνεδρία"
+          },
+          "enableDrive": {
+            "label": "Ενεργοποίηση ανακατεύθυνσης μονάδας",
+            "description": "Χαρτογράφηση τοπικού φακέλου ως μονάδα στην απομακρυσμένη συνεδρία"
+          },
+          "disableCopy": {
+            "label": "Απενεργοποίηση αντιγραφής",
+            "description": "Αποτροπή αντιγραφής κειμένου από την απομακρυσμένη συνεδρία"
+          },
+          "disablePaste": {
+            "label": "Απενεργοποίηση επικόλλησης",
+            "description": "Αποτροπή επικόλλησης κειμένου στην απομακρυσμένη συνεδρία"
+          },
+          "colorDepth16": "16-bit",
+          "colorDepth24": "24-bit",
+          "colorDepth32": "32-bit",
+          "quickConnectViewOnly": {
+            "label": "Έναρξη συνεδριών Γρήγορης Σύνδεσης σε λειτουργία μόνο προβολής",
+            "description": "Οι συνεδρίες RDP, VNC και ARD της Γρήγορης Σύνδεσης ανοίγουν χωρίς να στέλνουν εντολές ποντικιού και πληκτρολογίου. Ενεργοποιήστε την είσοδο από τη γραμμή εργαλείων όταν θέλετε να αλληλεπιδράσετε."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Ενεργοποίηση απομακρυσμένης επιφάνειας εργασίας",
+            "description": "Επιτρέψτε συνδέσεις RDP, VNC και Telnet."
+          },
+          "useGuacd": {
+            "label": "Χρήση εξωτερικού guacd",
+            "description": "Το Termix εκτελεί μόνο του τις συνδέσεις RDP, VNC και Telnet. Ενεργοποιήστε αυτή την επιλογή για να τις κατευθύνετε στο δικό σας guacd. Η μεταβλητή REMOTE_DESKTOP_ENGINE υπεργράφει αυτή τη ρύθμιση."
+          },
+          "guacdUrl": {
+            "label": "URL guacd",
+            "description": "Πού ακούει το guacd, ως host:port. Οι μεταβλητές περιβάλλοντος GUACD_URL, GUACD_HOST και GUACD_PORT υπεργράφουν αυτή τη ρύθμιση.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Διευθύνσεις guacd ανά διακομιστή"
+          },
+          "hostGuacdMigrated": {
+            "label": "Οι διευθύνσεις guacd ανά διακομιστή μετακινήθηκαν"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "Θύρα RDP"
+          },
+          "vncPort": {
+            "label": "Θύρα VNC"
+          },
+          "telnetPort": {
+            "label": "Θύρα Telnet"
+          },
+          "rdpSecurity": {
+            "label": "Λειτουργία ασφαλείας RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "Αγνόηση σφαλμάτων πιστοποιητικού"
+          },
+          "guacamoleConfig": {
+            "label": "Ρυθμίσεις σύνδεσης"
+          },
+          "enableToolbar": {
+            "label": "Γραμμή εργαλείων απομακρυσμένης επιφάνειας εργασίας",
+            "description": "Εμφάνιση της γραμμής εργαλείων στις συνεδρίες RDP, VNC, ARD και Telnet."
+          },
+          "displayGroup": "Οθόνη",
+          "displayDefaultsTab": "Απομακρυσμένη επιφάνεια εργασίας",
+          "toolbarPosition": {
+            "label": "Θέση γραμμής εργαλείων",
+            "description": "Εμφάνιση της γραμμής εργαλείων πάνω ή κάτω από τη συνεδρία.",
+            "top": "Επάνω",
+            "bottom": "Κάτω"
+          },
+          "toolbarLabels": {
+            "label": "Ετικέτες γραμμής εργαλείων",
+            "description": "Εμφάνιση ονομάτων δίπλα στα εικονίδια ή μόνο εικονίδια. Τα ονόματα κρύβονται αυτόματα όταν δεν υπάρχει αρκετός χώρος.",
+            "labeled": "Εικονίδια και ονόματα",
+            "icons": "Μόνο εικονίδια"
+          },
+          "toolbarButtons": {
+            "label": "Κουμπιά γραμμής εργαλείων",
+            "description": "Επιλέξτε ποια κουμπιά εμφανίζονται και με ποια σειρά. Τα κουμπιά που δεν χωράνε πάνε στο μενού Περισσότερα.",
+            "reset": "Επαναφορά",
+            "moveUp": "Μετακίνηση επάνω",
+            "moveDown": "Μετακίνηση κάτω"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "Θύρα ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Θύρα άμεσης IP πρόσβασης RustDesk"
+          },
+          "rustdeskId": {
+            "label": "Αναγνωριστικό RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "Άμεση πρόσβαση IP RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Μη κρυπτογραφημένες συνεδρίες άμεσης IP πρόσβασης RustDesk"
+          },
+          "rustdeskIdServer": {
+            "label": "Διακομιστής αναγνωριστικών RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "Διακομιστής μεσολάβησης RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "Κλειδί διακομιστή RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Θύρα Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Εφαρμογή Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "Ρυθμός μετάδοσης Moonlight"
+          },
+          "moonlightFps": {
+            "label": "Ρυθμός καρέ Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "Μεταφορά Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "Αυτόματη επανασύνδεση RDP",
+            "description": "Επανασύνδεση όταν χαθεί μια συνεδρία RDP. Απενεργοποιήστε για χειροκίνητη επανασύνδεση και αποφυγή διακοπής συνεδριών που άνοιξαν από άλλο πελάτη."
+          },
+          "rdpAutoResize": {
+            "label": "Αυτόματη αλλαγή μεγέθους RDP",
+            "description": "Προσαρμογή της απομακρυσμένης ανάλυσης όταν αλλάζει το μέγεθος του παραθύρου. Απενεργοποιήστε για να διατηρηθεί το μέγεθος που επιλέχθηκε κατά τη σύνδεση μέχρι την επανασύνδεση."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Σύνδεση με RDP",
+        "connectVnc": "Σύνδεση με VNC",
+        "connectTelnet": "Σύνδεση με Telnet",
+        "connectArd": "Σύνδεση με Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Κοινοποίηση συνεδριών απομακρυσμένης επιφάνειας εργασίας",
+          "description": "Επιτρέψτε στη κοινοποίηση συνεδριών και στα δωμάτια συνεργασίας να εμφανίζουν τις συνεδρίες RDP, VNC και Telnet αυτού του χρήστη σε άλλους."
+        },
+        "monitor": {
+          "title": "Παρακολούθηση των απομακρυσμένων συνεδριών οθόνης όλων",
+          "description": "Επιτρέπει σε άλλες λειτουργίες, όπως η Εγγραφή Συνεδρίας, να εμφανίζει, παρακολουθεί και τερματίζει τις συνεδρίες RDP, VNC και Telnet όλων των χρηστών."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Απαιτείται απομακρυσμένος διακομιστής. Συνδέστε έναν απομακρυσμένο διακομιστή στις Ρυθμίσεις για να χρησιμοποιήσετε αυτόν τον τύπο σύνδεσης."
+      },
+      "plugin": {
+        "name": "Απομακρυσμένη επιφάνεια εργασίας",
+        "description": "Συνεδρίες RDP, VNC και Telnet στον περιηγητή σας, με πρόχειρο, μεταφορά αρχείων, κοινή χρήση και εγγραφή."
+      },
+      "operations": {
+        "check": {
+          "title": "Έλεγχος θυρών απομακρυσμένης οθόνης"
+        },
+        "ports": {
+          "title": "Απομακρυσμένη οθόνη"
+        },
+        "sessions": {
+          "title": "Άνοιγμα απομακρυσμένων συνεδριών"
+        },
+        "session": {
+          "title": "Απομακρυσμένες συνεδρίες",
+          "protocol": "Τύπος",
+          "started": "Έναρξη"
+        }
+      },
+      "card": {
+        "title": "Απομακρυσμένες συνεδρίες",
+        "loading": "Φόρτωση...",
+        "empty": "Δεν υπάρχουν ανοιχτές απομακρυσμένες συνεδρίες"
+      }
     }
   }
 }

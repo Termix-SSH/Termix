@@ -3865,6 +3865,558 @@
         "limits": "Utilitza SMB 2 amb NTLMv2. Els recursos compartits que requereixen SMB 3, xifratge o signatura, com ara Windows 11 24H2 de manera predeterminada, encara no són compatibles.",
         "guestNote": "Es connecta com a convidat sense contrasenya."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Connectant a la sessió {{type}}...",
+        "checkingGuacd": "Comprovant el servei d'escriptori remot...",
+        "requestingToken": "Sol·licitant testimoni de connexió {{type}}...",
+        "openingSession": "Obrint sessió {{type}}...",
+        "negotiating": "Negociant el protocol d'acord {{type}}...",
+        "reconnectingAfterLost": "La connexió s'ha tallat mentre la pestanya estava oculta. S'està tornant a connectar...",
+        "connectionLost": "La connexió s'ha tallat i no s'ha pogut restablir. Torna a connectar-hi per tornar-ho a provar.",
+        "sessionReady": "Sessió {{type}} llesta",
+        "connectionError": "Error de connexió",
+        "clipboardWaiting": "Text copiat a la sessió. Feu clic o premeu una tecla aquí per col·locar-lo al portapapers. Obriu Termix a través d'HTTPS per copiar-lo immediatament.",
+        "failedToConnect": "No s'ha pogut obtenir el testimoni de connexió",
+        "requestAccess": "Sol·licitar accés",
+        "verifyAccess": "Verificar",
+        "hostNotFound": "Amfitrió no trobat",
+        "noHostSelected": "Cap amfitrió seleccionat",
+        "guacdUnavailable": "El guacd extern no respon. Comproveu que s'està executant o desactiveu l'opció «Utilitza un guacd extern» a la configuració d'Escriptori remot.",
+        "credentialPromptTitle": "Introduïu les credencials d'RDP",
+        "credentialPromptDescription": "Aquest amfitrió està configurat per demanar credencials en connectar. S'utilitzen només per a aquesta sessió i no es desaven.",
+        "connect": "Connecta",
+        "files": {
+          "title": "Fitxers de la unitat",
+          "parent": "Directori pare",
+          "refresh": "Actualitza",
+          "empty": "Aquesta carpeta és buida",
+          "listFailed": "No s'ha pogut llegir aquesta carpeta",
+          "download": "Descarrega",
+          "downloadFailed": "No s'ha pogut descarregar {{name}}",
+          "upload": "Pujar fitxers",
+          "uploading": "Pujant {{name}}...",
+          "uploaded": "S'ha pujat {{name}}",
+          "uploadFailed": "No s'ha pogut pujar {{name}}",
+          "uploadDisabled": "Les pujades estan desactivades per a aquesta connexió",
+          "driveUnavailable": "Habiliteu la redirecció de la unitat d'RDP abans de pujar fitxers",
+          "driveNotWritable": "Termix no pot escriure a la carpeta de la unitat. Comproveu RDP_DRIVE_PATH, o GUACD_DRIVE_PATH amb un guacd extern, i els seus permisos.",
+          "dropToUpload": "Deixeu anar els fitxers per pujar-los"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Bloqueja la pantalla)",
+          "winKey": "Tecla Windows",
+          "superL": "Super+L (Bloqueja la pantalla)",
+          "superKey": "Tecla Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (Bloqueja la pantalla)",
+          "cmdKey": "Tecla Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (enganxat - feu clic per alliberar)",
+          "stickyInactive": "{{key}} (feu clic per enganxar)",
+          "esc": "Escape",
+          "tab": "Tabulador",
+          "home": "Inici",
+          "end": "Fi",
+          "pageUp": "Pàg. amunt",
+          "pageDown": "Pàg. avall",
+          "arrowUp": "Fletxa amunt",
+          "arrowDown": "Fletxa avall",
+          "arrowLeft": "Fletxa esquerra",
+          "arrowRight": "Fletxa dreta",
+          "fnToggle": "Teques de funció",
+          "zoomIn": "Amplia",
+          "zoomOut": "Allunya",
+          "resetZoom": "Restableix el zoom",
+          "fitToScreen": "Ajusta a la pantalla",
+          "switchToTrackpad": "Canvia al mode de trackpad (arrossega per moure el cursor, fes clic per fer clic)",
+          "switchToTouch": "Canvia al mode tàctil (toca directament on vulguis fer clic)",
+          "label": "Barra d'eines d'escriptori remot",
+          "more": "Més",
+          "items": {
+            "files": "Fitxers",
+            "touchMode": "Mode tàctil",
+            "zoom": "Zoom",
+            "lock": "Bloqueja la pantalla",
+            "metaKey": "Tecla del sistema",
+            "modifiers": "Teclas modificadores enganxoses",
+            "arrows": "Teclas de fletxa",
+            "forceQuit": "Força la sortida",
+            "macLock": "Bloqueja la pantalla",
+            "spotlight": "Spotlight",
+            "logoff": "Tanca la sessió",
+            "record": "Enregistra",
+            "softKeyboard": "Teclat",
+            "paste": "Enganxa",
+            "viewOnly": "Només visualització"
+          },
+          "hints": {
+            "files": "Es mostra un cop s'activa la unitat RDP",
+            "touchMode": "Només en pantalles tàctils",
+            "modifiers": "Ctrl, Alt, Shift i la tecla del sistema es mantenen premudes fins a la següent tecla",
+            "logoff": "Tanca la sessió de Windows executant logoff des de la caixa Executa. La sessió ha d'estar oberta i mostrar l'escriptori.",
+            "record": "Inicia o atura l'enregistrament d'aquesta sessió. Requereix el complement d'Enregistrament de sessions i el motor integrat.",
+            "softKeyboard": "Mostra el teclat a la pantalla en un telèfon o tauleta",
+            "viewOnly": "Deixa d'enviar les accions del ratolí i el teclat, de manera que puguis observar sense modificar res."
+          },
+          "option": "Opció",
+          "logoffConfirm": "Voleu tancar la sessió d'aquesta sessió de Windows? Es perdrà la feina no desada.",
+          "recordStart": "Inicia l'enregistrament",
+          "recordStop": "Atura l'enregistrament",
+          "recordStarted": "Enregistrament iniciat",
+          "recordStopped": "Enregistrament desat a Enregistrament de sessions",
+          "recordFailed": "No s'ha pogut modificar l'enregistrament",
+          "recordRequired": "Un administrador ha fet que la gravació sigui obligatòria en aquest host",
+          "recordRequiredLabel": "Gravació (obligatòria)",
+          "showKeyboard": "Mostra el teclat",
+          "pasteUnavailable": "No s'ha pogut llegir el porta-retalls. Fes clic a la sessió i prem la drecera per enganxar.",
+          "viewOnlyOn": "La visualització només està activada. Feu clic per tornar a enviar les accions.",
+          "viewOnlyOff": "Activa la visualització només"
+        },
+        "disabled": "L'escriptori remot està desactivat. Un administrador el pot activar a Configuració.",
+        "viewOnlyStarted": "Visualització només: les accions del ratolí i el teclat no s'envien"
+      },
+      "hosts": {
+        "nativeRdpOpened": "S'ha obert a l'Escriptori remot de Windows",
+        "nativeRdpFailed": "No s'ha pogut obrir l'Escriptori remot de Windows",
+        "openNativeRdp": "Obre a l'Escriptori remot de Windows",
+        "guac": {
+          "toolbar": "Barra d'eines",
+          "connection": "Connexió",
+          "authentication": "Autenticació",
+          "storedCredential": "Credencial emmagatzemada",
+          "authMethod": "Mètode d'autenticació",
+          "authTypeDirect": "Directe",
+          "authTypeCredential": "Credencial",
+          "authTypeNone": "Cap",
+          "authTypeNoneDesc": "No s'emmagatzemen credencials. Se us demanarà un nom d'usuari i una contrasenya cada vegada que us connecteu; no es desaran.",
+          "selectCredential": "Selecciona una credencial...",
+          "connectionSettings": "Configuració de connexió",
+          "displaySettings": "Configuració de pantalla",
+          "audioSettings": "Configuració d'àudio",
+          "rdpPerformance": "Rendiment RDP",
+          "deviceRedirection": "Redirecció de dispositius",
+          "session": "Sessió",
+          "gateway": "Passarel·la",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Portapapers",
+          "sessionRecording": "Enregistrament de sessió",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "Configuració VNC",
+          "terminalSettings": "Configuració del terminal",
+          "rdpPort": "Port RDP",
+          "username": "Nom d'usuari",
+          "password": "Contrasenya",
+          "passwordSaved": "Contrasenya desada, escriu per canviar-la",
+          "domain": "Domini",
+          "securityMode": "Mode de seguretat",
+          "width": "Amplada",
+          "height": "Alçada",
+          "dpi": "DPI",
+          "clientName": "Nom del client",
+          "initialProgram": "Programa inicial",
+          "serverLayout": "Distribució del servidor",
+          "timezone": "Zona horària",
+          "loadBalanceInfo": "Informació d'equilibratge de càrrega / Cookie",
+          "kdcUrl": "Adreça del KDC de Kerberos",
+          "kdcUrlDesc": "Controlador de domini per a l'inici de sessió de Kerberos, per a comptes d'Usuaris protegits. Requereix el motor integrat, l'host introduït pel seu nom DNS i el domini omplert. Deixa-ho buit per a NTLM.",
+          "loadBalanceInfoDesc": "Cookie del Connection Broker RD per a l'equilibratge de càrrega de la granja RDS (p. ex., tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "Proxy de guacd (opcional)",
+          "guacdHostname": "Amfitrió guacd",
+          "guacdHostnamePlaceholder": "Valor predeterminat global",
+          "guacdPort": "Port guacd",
+          "guacdProxyDesc": "Termix es connecta directament a aquest host. Només estableix un servidor guacd si aquest host ha de passar pel teu propi guacd. Deixa-ho en blanc per utilitzar la configuració global.",
+          "guacdAdminOnly": "Només els administradors poden canviar el servidor guacd d'un amfitrió.",
+          "guacdSaveHostFirst": "Desa l'amfitrió primer i després configura el seu servidor guacd aquí.",
+          "guacdSave": "Desa el servidor guacd",
+          "guacdSaved": "Servidor guacd desat",
+          "guacdSaveFailed": "No s'ha pogut desar el servidor guacd",
+          "gatewayHostname": "Nom d'amfitrió de la passarel·la",
+          "gatewayPort": "Port de la passarel·la",
+          "gatewayUsername": "Nom d'usuari de la passarel·la",
+          "gatewayPassword": "Contrasenya de la passarel·la",
+          "gatewayDomain": "Domini de la passarel·la",
+          "gatewayNote": "RD Gateway necessita un guacd extern. Els hosts amb un gateway s'hi connecten quan està configurat, a la configuració d'Escriptori remot o sota Proxy de guacd.",
+          "remoteAppProgram": "Programa de RemoteApp",
+          "workingDirectory": "Directori de treball",
+          "arguments": "Arguments",
+          "normalizeLineEndings": "Normalitzar els final de línia",
+          "macAddress": "Adreça MAC",
+          "broadcastAddress": "Adreça de difusió",
+          "udpPort": "Port UDP",
+          "waitTimeS": "Temps d'espera (s)",
+          "driveName": "Nom de la unitat",
+          "ignoreCertificate": "Ignorar el certificat",
+          "ignoreCertificateDesc": "Permet connexions a amfitrions amb certificats autofirmats",
+          "forceLossless": "Forçar sense pèrdues",
+          "forceLosslessDesc": "Forçar la codificació d'imatges sense pèrdues (qualitat més alta, més ample de banda)",
+          "disableAudio": "Desactivar l'àudio",
+          "disableAudioDesc": "Silenciar tot l'àudio de la sessió remota",
+          "enableAudioInput": "Activar l'entrada d'àudio (micròfon)",
+          "enableAudioInputDesc": "Encamina el micròfon local a la sessió remota | Només amb un guacd extern",
+          "wallpaper": "Fons de pantalla",
+          "wallpaperDesc": "Mostrar el fons de pantalla de l'escriptori (desactivar-ho millora el rendiment)",
+          "theming": "Temes",
+          "themingDesc": "Activar temes i estils visuals",
+          "fontSmoothing": "Suavitzat de tipus de lletra",
+          "fontSmoothingDesc": "Activar el renderitzat de tipus de lletra ClearType",
+          "fullWindowDrag": "Arrossegament complet de finestres",
+          "fullWindowDragDesc": "Mostrar el contingut de la finestra mentre s'arrossega",
+          "desktopComposition": "Composició de l'escriptori",
+          "desktopCompositionDesc": "Activar els efectes de vidre Aero",
+          "menuAnimations": "Animacions de menús",
+          "menuAnimationsDesc": "Activar les animacions de desvaneciment i desplaçament dels menús",
+          "disableBitmapCaching": "Desactivar la memòria cau de mapes de bits",
+          "disableBitmapCachingDesc": "Desactiva la memòria cau de mapes de bits (pot ajudar amb errors gràfics) | Només amb un guacd extern",
+          "disableOffscreenCaching": "Desactivar la memòria cau fora de pantalla",
+          "disableOffscreenCachingDesc": "Desactiva la memòria cau fora de pantalla | Només amb un guacd extern",
+          "disableGlyphCaching": "Desactivar la memòria cau de glifs",
+          "disableGlyphCachingDesc": "Desactiva la memòria cau de glifs | Només amb un guacd extern",
+          "enableGfx": "Activar GFX",
+          "enableGfxDesc": "Utilitza el canal gràfic RemoteFX | Només amb un guacd extern",
+          "enablePrinting": "Activar la impressió",
+          "enablePrintingDesc": "Redirigir les impressores locals a la sessió remota",
+          "enableDriveRedirection": "Activar la redirecció de unitats",
+          "enableDriveRedirectionDesc": "Mapejar una carpeta local com a unitat a la sessió remota",
+          "disableDownload": "Desactivar la descàrrega",
+          "disableDownloadDesc": "Impedir la descàrrega de fitxers des de la sessió remota",
+          "disableUpload": "Desactivar la pujada",
+          "disableUploadDesc": "Impedir la pujada de fitxers a la sessió remota",
+          "enableTouch": "Activar el tàctil",
+          "enableTouchDesc": "Activa l'encaminament d'entrada tàctil | Només amb un guacd extern",
+          "consoleSession": "Sessió de consola",
+          "consoleSessionDesc": "Connectar-se a la consola (sessió 0) en lloc d'una sessió nova",
+          "sendWolPacket": "Enviar paquet WOL",
+          "sendWolPacketDesc": "Enviar un paquet màgic per despertar aquest amfitrió abans de connectar-se",
+          "disableCopy": "Desactivar la còpia",
+          "disableCopyDesc": "Impedir copiar text des de la sessió remota",
+          "disablePaste": "Desactivar l'enganxat",
+          "disablePasteDesc": "Impedir enganxar text a la sessió remota",
+          "excludeOutput": "Excloure la sortida",
+          "excludeOutputDesc": "No gravar la sortida de la pantalla (només metadades)",
+          "excludeMouse": "Excloure el ratolí",
+          "excludeMouseDesc": "No registrar els moviments del ratolí",
+          "includeKeystrokes": "Incloure pulsacions de tecles",
+          "includeKeystrokesDesc": "Registrar les pulsacions de tecles crudes a més de la sortida de la pantalla",
+          "vncPort": "Port VNC",
+          "vncPassword": "Contrasenya VNC",
+          "vncUsernameOptional": "Nom d'usuari (opcional)",
+          "vncLeaveBlank": "Deixeu-ho en blanc si no és necessari",
+          "cursorMode": "Mode del cursor",
+          "swapRedBlue": "Intercanviar vermell/blau",
+          "swapRedBlueDesc": "Intercanvia els canals de color vermell i blau (corregix alguns problemes de color)",
+          "readOnly": "Només lectura",
+          "readOnlyDesc": "Visualitza la pantalla remota sense enviar cap entrada",
+          "telnetPort": "Port Telnet",
+          "terminalType": "Tipus de terminal",
+          "fontName": "Nom de la font",
+          "fontNameDesc": "Només amb un guacd extern. El motor integrat utilitza la seva pròpia font monoespaiada.",
+          "fontSize": "Mida de la font",
+          "colorScheme": "Esquema de colors",
+          "backspaceKey": "Tecla Retroces",
+          "colorDepth": "Profunditat de color",
+          "resizeMethod": "Mètode de redimensionament",
+          "driveNamePlaceholder": "Unitat Termix",
+          "options": {
+            "any": "Qualsevol",
+            "auto": "Automàtic",
+            "nlaExtended": "NLA estès",
+            "color8": "8 bits",
+            "color16": "16 bits",
+            "color24": "24 bits",
+            "color32": "32 bits",
+            "displayUpdate": "Actualització de la pantalla",
+            "reconnect": "Tornar a connectar",
+            "preserve": "Preservar",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Local",
+            "remote": "Remot",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Negre sobre blanc",
+            "whiteOnBlack": "Blanc sobre negre",
+            "grayOnBlack": "Gris sobre negre",
+            "greenOnBlack": "Verd sobre negre"
+          },
+          "ardSettings": "Configuració d'Apple Remote Desktop",
+          "ardPort": "Port ARD",
+          "ardPassword": "Contrasenya de macOS",
+          "ardUsername": "Nom d'usuari de macOS",
+          "ardLeaveBlank": "Deixa-ho en blanc per utilitzar només una contrasenya VNC"
+        },
+        "remoteDesktop": "Escriptori remot",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Xarxa virtual",
+        "unencryptedShell": "Intèrpret d'ordres no xifrat",
+        "remoteDesktopNotes": "Notes",
+        "userDefaultsNote": "La configuració que deixeu sense canviar segueix els valors predeterminats del servidor.",
+        "connectionOriginNote": "A l'aplicació d'escriptori, RDP, VNC i Telnet s'executen en aquest dispositiu quan l'host es deixa a Predeterminat, com SSH. Tria Servidor remot per executar-los al servidor en canvi.",
+        "docsLink": "Veure la documentació",
+        "connectionOriginGuacamoleNote": "RDP, VNC i Telnet s'executen en aquest dispositiu per defecte, com SSH. Tria Servidor remot per executar-los al servidor en canvi.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Compartició de pantalla de Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Configurar l'escriptori remot",
+        "guacdBuiltin": "L'escriptori remot s'executa integrat a Termix, per la qual cosa no cal configurar res aquí.",
+        "guacdIntro": "L'escriptori remot està configurat per utilitzar el teu propi guacd. Comproveu que respon o indiqueu-lo a Termix.",
+        "guacdChecking": "Cercant guacd",
+        "guacdConnected": "guacd s'està executant a {{address}}",
+        "guacdMissing": "guacd no respon a {{address}}",
+        "guacdMissingDesc": "Podeu continuar i configurar-ho més tard. Les sessions d'escriptori remot no es connectaran fins que respongui.",
+        "guacdCheckFailed": "No s'ha pogut comprovar guacd",
+        "guacdComposeTitle": "Afegiu-lo al vostre fitxer docker compose",
+        "guacdSaveAndCheck": "Desar i comprovar",
+        "guacdEnvNote": "Si s'estableix GUACD_URL, GUACD_HOST o GUACD_PORT al servidor, aquest té prioritat sobre aquesta configuració."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Profunditat de color",
+            "description": "S'utilitza per als amfitrions RDP que mantenen el valor predeterminat."
+          },
+          "resizeMethod": {
+            "label": "Mètode de redimensionament",
+            "description": "Com la pantalla remota s'adapta a la mida de la finestra."
+          },
+          "resizeDisplayUpdate": "Actualització de la pantalla",
+          "resizeReconnect": "Torna a connectar",
+          "inherit": "Heretar",
+          "on": "Activat",
+          "off": "Desactivat",
+          "forceLossless": {
+            "label": "Forçar sense pèrdues",
+            "description": "Força la codificació d'imatges sense pèrdues (qualitat més alta, més ample de banda)"
+          },
+          "enableWallpaper": {
+            "label": "Fons de pantalla",
+            "description": "Mostra el fons de pantalla de l'escriptori (desactivar-ho millora el rendiment)"
+          },
+          "enableFontSmoothing": {
+            "label": "Suavitzat de tipus de lletra",
+            "description": "Activa el renderitzat de tipus de lletra ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "Composició d'escriptori",
+            "description": "Activa els efectes de vidre Aero"
+          },
+          "disableAudio": {
+            "label": "Desactiva l'àudio",
+            "description": "Silencia tot l'àudio de la sessió remota"
+          },
+          "enablePrinting": {
+            "label": "Activa la impressió",
+            "description": "Redirigeix les impressores locals a la sessió remota"
+          },
+          "enableDrive": {
+            "label": "Activa la redirecció de unitats",
+            "description": "Mapeja una carpeta local com a unitat a la sessió remota"
+          },
+          "disableCopy": {
+            "label": "Desactiva la còpia",
+            "description": "Impedeix copiar text des de la sessió remota"
+          },
+          "disablePaste": {
+            "label": "Desactiva l'enganxat",
+            "description": "Impedeix enganxar text a la sessió remota"
+          },
+          "colorDepth16": "16 bits",
+          "colorDepth24": "24 bits",
+          "colorDepth32": "32 bits",
+          "quickConnectViewOnly": {
+            "label": "Inicia les sessions de connexió ràpida en mode només visualització",
+            "description": "Les sessions RDP, VNC i ARD de connexió ràpida s'obren sense enviar les accions del ratolí i el teclat. Activeu la interacció des de la barra d'eines quan vulgueu actuar."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Activa l'escriptori remot",
+            "description": "Permet connexions RDP, VNC i Telnet."
+          },
+          "useGuacd": {
+            "label": "Utilitza un guacd extern",
+            "description": "Termix executa RDP, VNC i Telnet per si mateix. Activeu aquesta opció per enviar-los al vostre propi guacd en canvi. REMOTE_DESKTOP_ENGINE anul·la aquesta opció."
+          },
+          "guacdUrl": {
+            "label": "URL de guacd",
+            "description": "On escolta guacd, com a amfitrió:port. Les variables d'entorn GUACD_URL, GUACD_HOST i GUACD_PORT anul·len aquesta configuració.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Adreces de guacd per amfitrió"
+          },
+          "hostGuacdMigrated": {
+            "label": "S'han mogut les adreces de guacd per amfitrió"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "Port RDP"
+          },
+          "vncPort": {
+            "label": "Port VNC"
+          },
+          "telnetPort": {
+            "label": "Port Telnet"
+          },
+          "rdpSecurity": {
+            "label": "Mode de seguretat RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "Ignora els errors de certificat"
+          },
+          "guacamoleConfig": {
+            "label": "Configuració de connexió"
+          },
+          "enableToolbar": {
+            "label": "Barra d'eines d'escriptori remot",
+            "description": "Mostra la barra d'eines a les sessions RDP, VNC, ARD i Telnet."
+          },
+          "displayGroup": "Pantalla",
+          "displayDefaultsTab": "Escriptori remot",
+          "toolbarPosition": {
+            "label": "Posició de la barra d'eines",
+            "description": "Mostra la barra d'eines per sobre o per sota de la sessió.",
+            "top": "Superior",
+            "bottom": "Inferior"
+          },
+          "toolbarLabels": {
+            "label": "Etiquetes de la barra d'eines",
+            "description": "Mostra noms al costat dels icones, o només icones. Els noms s'amaguen automàticament quan falta espai.",
+            "labeled": "Icones i noms",
+            "icons": "Només icones"
+          },
+          "toolbarButtons": {
+            "label": "Botons de la barra d'eines",
+            "description": "Tria quins botons es mostren i en quin ordre. Els botons que no caben van al menú Més.",
+            "reset": "Restableix",
+            "moveUp": "Mou amunt",
+            "moveDown": "Mou avall"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "Port ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Port IP directe de RustDesk"
+          },
+          "rustdeskId": {
+            "label": "ID de RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "Accés IP directe de RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Sessions directes per IP sense xifrar de RustDesk"
+          },
+          "rustdeskIdServer": {
+            "label": "Servidor d'ID de RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "Servidor de retransmissió de RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "Clau del servidor de RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Port de Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "PC Moonlight Web"
+          },
+          "moonlightAppId": {
+            "label": "Aplicació Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "Taxa de bits de Moonlight"
+          },
+          "moonlightFps": {
+            "label": "Freqüència d'images de Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "Transport de Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "Tornar a connectar RDP automàticament",
+            "description": "Torna a connectar quan es perdi una sessió RDP. Desactiva-ho per tornar a connectar manualment i evitar interrompre sessions obertes des d'un altre client."
+          },
+          "rdpAutoResize": {
+            "label": "Redimensionar RDP automàticament",
+            "description": "Ajusta la resolució remota quan la finestra canviï de mida. Desactiva-ho per mantenir la mida triada en connectar fins que es torni a connectar."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Connecta amb RDP",
+        "connectVnc": "Connecta amb VNC",
+        "connectTelnet": "Connecta amb Telnet",
+        "connectArd": "Connecta amb Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Comparteix sessions d'escriptori remot",
+          "description": "Permet que el compartiment de sessions i les sales de col·laboració mostrin les sessions RDP, VNC i Telnet d'aquest usuari a altres."
+        },
+        "monitor": {
+          "title": "Visualitza les sessions d'escriptori remot de tothom",
+          "description": "Permet que altres funcions, com ara l'enregistrament de sessions, llistin, visualitzin i tanquin les sessions RDP, VNC i Telnet de tots els usuaris."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Cal un servidor remot. Connecta un servidor remot a Configuració per utilitzar aquest tipus de connexió."
+      },
+      "plugin": {
+        "name": "Escriptori remot",
+        "description": "Sessions RDP, VNC i Telnet al vostre navegador, amb retallador, transferència de fitxers, compartició i gravació."
+      },
+      "operations": {
+        "check": {
+          "title": "Comprova els ports d'escriptori remot"
+        },
+        "ports": {
+          "title": "Escriptori remot"
+        },
+        "sessions": {
+          "title": "Obre sessions remotes"
+        },
+        "session": {
+          "title": "Sessions remotes",
+          "protocol": "Tipus",
+          "started": "Iniciada"
+        }
+      },
+      "card": {
+        "title": "Sessions remotes",
+        "loading": "S'està carregant...",
+        "empty": "No hi ha sessions remotes obertes"
+      }
     }
   }
 }

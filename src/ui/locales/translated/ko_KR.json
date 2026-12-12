@@ -3655,6 +3655,558 @@
         "limits": "NTLMv2를 사용하는 SMB 2를 사용합니다. Windows 11 24H2 기본 설정처럼 SMB 3, 암호화 또는 서명이 필요한 공유는 아직 지원되지 않습니다.",
         "guestNote": "비밀번호 없이 게스트로 연결합니다."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "{{type}} 세션에 연결하는 중...",
+        "checkingGuacd": "원격 데스크톱 서비스 확인 중...",
+        "requestingToken": "{{type}} 연결 토큰 요청 중...",
+        "openingSession": "{{type}} 세션 열기...",
+        "negotiating": "{{type}} 핸드셰이크 협상 중...",
+        "reconnectingAfterLost": "탭이 숨겨진 동안 연결이 끊겼습니다. 다시 연결하는 중...",
+        "connectionLost": "연결이 끊겨 복원할 수 없습니다. 다시 연결하여 시도하세요.",
+        "sessionReady": "{{type}} 세션 준비 완료",
+        "connectionError": "연결 오류",
+        "clipboardWaiting": "세션에서 텍스트가 복사되었습니다. 클립보드에 붙여넣으려면 여기를 클릭하거나 키를 누르세요. 즉시 복사하려면 HTTPS로 Termix를 열어주세요.",
+        "failedToConnect": "연결 토큰을 가져오지 못했습니다",
+        "requestAccess": "접근 요청",
+        "verifyAccess": "확인",
+        "hostNotFound": "호스트를 찾을 수 없습니다",
+        "noHostSelected": "선택된 호스트가 없습니다",
+        "guacdUnavailable": "외부 guacd가 응답하지 않습니다. guacd가 실행 중인지 확인하거나 원격 데스크톱 설정에서 '외부 guacd 사용'을 끄세요.",
+        "credentialPromptTitle": "RDP 자격 증명 입력",
+        "credentialPromptDescription": "이 호스트는 연결 시 자격 증명을 요청하도록 설정되어 있습니다. 자격 증명은 현재 세션에서만 사용되며 저장되지 않습니다.",
+        "connect": "연결",
+        "files": {
+          "title": "드라이브 파일",
+          "parent": "상위 디렉토리",
+          "refresh": "새로고침",
+          "empty": "이 폴더는 비어 있습니다",
+          "listFailed": "이 폴더를 읽지 못했습니다",
+          "download": "다운로드",
+          "downloadFailed": "{{name}} 다운로드 실패",
+          "upload": "파일 업로드",
+          "uploading": "{{name}} 업로드 중...",
+          "uploaded": "{{name}} 업로드 완료",
+          "uploadFailed": "{{name}} 업로드 실패",
+          "uploadDisabled": "이 연결에서는 업로드가 비활성화되어 있습니다",
+          "driveUnavailable": "파일을 업로드하려면 RDP 드라이브 리디렉션을 활성화하세요",
+          "driveNotWritable": "Termix가 드라이브 폴더에 쓸 수 없습니다. RDP_DRIVE_PATH 또는 외부 guacd 사용 시 GUACD_DRIVE_PATH와 해당 권한을 확인하세요.",
+          "dropToUpload": "업로드할 파일을 여기에 놓으세요"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (잠금 화면)",
+          "winKey": "Windows 키",
+          "superL": "Super+L (잠금 화면)",
+          "superKey": "Super 키",
+          "super": "Super",
+          "cmdL": "Cmd+L (잠금 화면)",
+          "cmdKey": "Command 키",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (잠김 - 클릭하여 해제)",
+          "stickyInactive": "{{key}} (클릭하여 잠금)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "위쪽 화살표",
+          "arrowDown": "아래쪽 화살표",
+          "arrowLeft": "왼쪽 화살표",
+          "arrowRight": "오른쪽 화살표",
+          "fnToggle": "기능 키",
+          "zoomIn": "확대",
+          "zoomOut": "축소",
+          "resetZoom": "확대/축소 초기화",
+          "fitToScreen": "화면 맞춤",
+          "switchToTrackpad": "트랙패드 모드로 전환 (드래그하여 커서 이동, 탭하여 클릭)",
+          "switchToTouch": "터치 모드로 전환 (클릭할 위치를 직접 탭)",
+          "label": "원격 데스크톱 도구 모음",
+          "more": "더보기",
+          "items": {
+            "files": "파일",
+            "touchMode": "터치 모드",
+            "zoom": "확대/축소",
+            "lock": "화면 잠금",
+            "metaKey": "시스템 키",
+            "modifiers": "점착 수정 키",
+            "arrows": "방향 키",
+            "forceQuit": "강제 종료",
+            "macLock": "화면 잠금",
+            "spotlight": "스포트라이트",
+            "logoff": "로그아웃",
+            "record": "녹화",
+            "softKeyboard": "키보드",
+            "paste": "붙여넣기",
+            "viewOnly": "읽기 전용"
+          },
+          "hints": {
+            "files": "RDP 드라이브가 켜지면 표시됩니다",
+            "touchMode": "터치스크린에서만 사용 가능",
+            "modifiers": "Ctrl, Alt, Shift 및 시스템 키는 다음 키가 입력될 때까지 누른 상태로 유지됩니다",
+            "logoff": "실행 상자에서 logoff를 실행하여 Windows에서 로그아웃합니다. 세션이 열려 있고 데스크톱이 표시되어야 합니다.",
+            "record": "이 세션의 녹화를 시작하거나 중지합니다. 세션 녹화 플러그인과 기본 엔진이 필요합니다.",
+            "softKeyboard": "전화기나 태블릿에서 화면 키보드를 표시합니다",
+            "viewOnly": "마우스와 키보드 입력을 전송하지 않아서 변경 없이 화면만 시청할 수 있습니다."
+          },
+          "option": "Option",
+          "logoffConfirm": "이 Windows 세션에서 로그아웃하시겠습니까? 저장되지 않은 작업은 손실됩니다.",
+          "recordStart": "녹화 시작",
+          "recordStop": "녹화 중지",
+          "recordStarted": "녹화가 시작되었습니다",
+          "recordStopped": "녹화가 세션 녹화에 저장되었습니다",
+          "recordFailed": "녹화를 변경할 수 없습니다",
+          "recordRequired": "관리자가 이 호스트에서 녹화를 필수로 설정했습니다",
+          "recordRequiredLabel": "녹화 (필수)",
+          "showKeyboard": "키보드 표시",
+          "pasteUnavailable": "클립보드를 읽을 수 없습니다. 세션에 포커스를 맞추고 붙여넣기 단축키를 누르세요.",
+          "viewOnlyOn": "읽기 전용이 활성화되었습니다. 다시 입력하려면 클릭하세요.",
+          "viewOnlyOff": "읽기 전용 활성화"
+        },
+        "disabled": "원격 데스크톱이 꺼져 있습니다. 관리자가 설정에서 켤 수 있습니다.",
+        "viewOnlyStarted": "읽기 전용: 마우스와 키보드 입력이 전송되지 않습니다"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Windows 원격 데스크톱에서 열렸습니다",
+        "nativeRdpFailed": "Windows 원격 데스크톱을 열지 못했습니다",
+        "openNativeRdp": "Windows 원격 데스크톱에서 열기",
+        "guac": {
+          "toolbar": "도구 모음",
+          "connection": "연결",
+          "authentication": "인증",
+          "storedCredential": "저장된 자격 증명",
+          "authMethod": "인증 방법",
+          "authTypeDirect": "직접",
+          "authTypeCredential": "자격 증명",
+          "authTypeNone": "없음",
+          "authTypeNoneDesc": "자격 증명이 저장되지 않습니다. 연결할 때마다 사용자 이름과 비밀번호를 입력해야 하며, 이는 저장되지 않습니다.",
+          "selectCredential": "자격 증명 선택...",
+          "connectionSettings": "연결 설정",
+          "displaySettings": "디스플레이 설정",
+          "audioSettings": "오디오 설정",
+          "rdpPerformance": "RDP 성능",
+          "deviceRedirection": "장치 리디렉션",
+          "session": "세션",
+          "gateway": "게이트웨이",
+          "remoteApp": "RemoteApp",
+          "clipboard": "클립보드",
+          "sessionRecording": "세션 녹화",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC 설정",
+          "terminalSettings": "터미널 설정",
+          "rdpPort": "RDP 포트",
+          "username": "사용자 이름",
+          "password": "비밀번호",
+          "passwordSaved": "비밀번호가 저장되었습니다. 변경하려면 입력하세요.",
+          "domain": "도메인",
+          "securityMode": "보안 모드",
+          "width": "너비",
+          "height": "높이",
+          "dpi": "DPI",
+          "clientName": "클라이언트 이름",
+          "initialProgram": "초기 프로그램",
+          "serverLayout": "서버 레이아웃",
+          "timezone": "시간대",
+          "loadBalanceInfo": "로드 밸런싱 정보 / 쿠키",
+          "kdcUrl": "Kerberos KDC 주소",
+          "kdcUrlDesc": "보호된 사용자 계정의 Kerberos 로그인을 위한 도메인 컨트롤러입니다. 내장 엔진, DNS 이름으로 입력된 호스트, 도메인 정보가 필요합니다. NTLM의 경우 비워두세요.",
+          "loadBalanceInfoDesc": "RDS 팜 로드 밸런싱을 위한 RD 연결 브로커 쿠키 (예: tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd 프록시 (선택 사항)",
+          "guacdHostname": "guacd 호스트",
+          "guacdHostnamePlaceholder": "전역 기본값",
+          "guacdPort": "guacd 포트",
+          "guacdProxyDesc": "Termix가 이 호스트에 직접 연결됩니다. 이 호스트가 자체 guacd를 통해 연결되도록 하려면 guacd 서버만 설정하세요. 전역 설정을 사용하려면 비워두세요.",
+          "guacdAdminOnly": "호스트의 guacd 서버는 관리자만 변경할 수 있습니다.",
+          "guacdSaveHostFirst": "먼저 호스트를 저장한 다음 여기서 guacd 서버를 설정하세요.",
+          "guacdSave": "guacd 서버 저장",
+          "guacdSaved": "guacd 서버가 저장되었습니다",
+          "guacdSaveFailed": "guacd 서버를 저장하지 못했습니다",
+          "gatewayHostname": "게이트웨이 호스트 이름",
+          "gatewayPort": "게이트웨이 포트",
+          "gatewayUsername": "게이트웨이 사용자 이름",
+          "gatewayPassword": "게이트웨이 비밀번호",
+          "gatewayDomain": "게이트웨이 도메인",
+          "gatewayNote": "RD 게이트웨이는 외부 guacd가 필요합니다. 게이트웨이가 설정된 호스트는 원격 데스크톱 설정 또는 guacd 프록시에서 설정된 경우 해당 게이트웨이를 통해 연결됩니다.",
+          "remoteAppProgram": "RemoteApp 프로그램",
+          "workingDirectory": "작업 디렉토리",
+          "arguments": "인수",
+          "normalizeLineEndings": "줄 바꿈 정규화",
+          "macAddress": "MAC 주소",
+          "broadcastAddress": "브로드캐스트 주소",
+          "udpPort": "UDP 포트",
+          "waitTimeS": "대기 시간(초)",
+          "driveName": "드라이브 이름",
+          "ignoreCertificate": "인증서 무시",
+          "ignoreCertificateDesc": "자체 서명 인증서를 사용하는 호스트에 연결 허용",
+          "forceLossless": "무손실 강제 적용",
+          "forceLosslessDesc": "무손실 이미지 인코딩 강제 적용(높은 품질, 더 많은 대역폭 사용)",
+          "disableAudio": "오디오 비활성화",
+          "disableAudioDesc": "원격 세션의 모든 오디오 음소거",
+          "enableAudioInput": "오디오 입력 활성화(마이크)",
+          "enableAudioInputDesc": "로컬 마이크를 원격 세션으로 포워딩합니다 | 외부 guacd 사용 시에만 가능",
+          "wallpaper": "배경 화면",
+          "wallpaperDesc": "데스크톱 배경 화면 표시(비활성화 시 성능 향상)",
+          "theming": "테마",
+          "themingDesc": "시각적 테마 및 스타일 활성화",
+          "fontSmoothing": "글꼴 부드럽게 하기",
+          "fontSmoothingDesc": "ClearType 글꼴 렌더링 활성화",
+          "fullWindowDrag": "전체 창 드래그",
+          "fullWindowDragDesc": "드래그 중 창 내용 표시",
+          "desktopComposition": "데스크톱 컴포지션",
+          "desktopCompositionDesc": "Aero 글래스 효과 활성화",
+          "menuAnimations": "메뉴 애니메이션",
+          "menuAnimationsDesc": "메뉴 페이드 및 슬라이드 애니메이션 활성화",
+          "disableBitmapCaching": "비트맵 캐싱 비활성화",
+          "disableBitmapCachingDesc": "비트맵 캐시를 끕니다 (글리치 해결에 도움이 될 수 있음) | 외부 guacd 사용 시에만 가능",
+          "disableOffscreenCaching": "오프스크린 캐싱 비활성화",
+          "disableOffscreenCachingDesc": "오프스크린 캐시를 끕니다 | 외부 guacd 사용 시에만 가능",
+          "disableGlyphCaching": "글리프 캐싱 비활성화",
+          "disableGlyphCachingDesc": "글리프 캐시를 끕니다 | 외부 guacd 사용 시에만 가능",
+          "enableGfx": "GFX 활성화",
+          "enableGfxDesc": "RemoteFX 그래픽 파이프라인을 사용합니다 | 외부 guacd 사용 시에만 가능",
+          "enablePrinting": "인쇄 활성화",
+          "enablePrintingDesc": "로컬 프린터를 원격 세션으로 리디렉션",
+          "enableDriveRedirection": "드라이브 리디렉션 활성화",
+          "enableDriveRedirectionDesc": "로컬 폴더를 원격 세션의 드라이브로 매핑",
+          "disableDownload": "다운로드 비활성화",
+          "disableDownloadDesc": "원격 세션에서 파일 다운로드 방지",
+          "disableUpload": "업로드 비활성화",
+          "disableUploadDesc": "원격 세션으로 파일 업로드 방지",
+          "enableTouch": "터치 활성화",
+          "enableTouchDesc": "터치 입력 포워딩을 활성화합니다 | 외부 guacd 사용 시에만 가능",
+          "consoleSession": "콘솔 세션",
+          "consoleSessionDesc": "새 세션 대신 콘솔(세션 0)에 연결",
+          "sendWolPacket": "WOL 패킷 전송",
+          "sendWolPacketDesc": "연결 전에 이 호스트를 깨우기 위해 매직 패킷 전송",
+          "disableCopy": "복사 비활성화",
+          "disableCopyDesc": "원격 세션에서 텍스트 복사 방지",
+          "disablePaste": "붙여넣기 비활성화",
+          "disablePasteDesc": "원격 세션에 텍스트 붙여넣기 방지",
+          "excludeOutput": "출력 제외",
+          "excludeOutputDesc": "화면 출력 기록 안 함(메타데이터만 기록)",
+          "excludeMouse": "마우스 제외",
+          "excludeMouseDesc": "마우스 이동 기록 안 함",
+          "includeKeystrokes": "키 입력 포함",
+          "includeKeystrokesDesc": "화면 출력 외에도 원시 키 입력을 기록합니다",
+          "vncPort": "VNC 포트",
+          "vncPassword": "VNC 비밀번호",
+          "vncUsernameOptional": "사용자 이름 (선택사항)",
+          "vncLeaveBlank": "필요하지 않으면 비워두세요",
+          "cursorMode": "커서 모드",
+          "swapRedBlue": "빨강/파랑 교환",
+          "swapRedBlueDesc": "빨강과 파랑 색상 채널을 교환합니다 (일부 색상 문제 해결)",
+          "readOnly": "읽기 전용",
+          "readOnlyDesc": "입력을 보내지 않고 원격 화면만 봅니다",
+          "telnetPort": "Telnet 포트",
+          "terminalType": "터미널 유형",
+          "fontName": "글꼴 이름",
+          "fontNameDesc": "외부 guacd 사용 시에만 적용됩니다. 내장 엔진은 자체 모노스페이스 글꼴을 사용합니다.",
+          "fontSize": "글꼴 크기",
+          "colorScheme": "색상 스키마",
+          "backspaceKey": "Backspace 키",
+          "colorDepth": "색상 깊이",
+          "resizeMethod": "크기 조정 방법",
+          "driveNamePlaceholder": "Termix 드라이브",
+          "options": {
+            "any": "모두",
+            "auto": "자동",
+            "nlaExtended": "NLA 확장",
+            "color8": "8비트",
+            "color16": "16비트",
+            "color24": "24비트",
+            "color32": "32비트",
+            "displayUpdate": "디스플레이 업데이트",
+            "reconnect": "재연결",
+            "preserve": "유지",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "로컬",
+            "remote": "원격",
+            "failsafe": "failsafe",
+            "blackOnWhite": "흰색 배경에 검은색",
+            "whiteOnBlack": "검은색 배경에 흰색",
+            "grayOnBlack": "검은색 배경에 회색",
+            "greenOnBlack": "검은색 배경에 녹색"
+          },
+          "ardSettings": "Apple Remote Desktop 설정",
+          "ardPort": "ARD 포트",
+          "ardPassword": "macOS 비밀번호",
+          "ardUsername": "macOS 사용자 이름",
+          "ardLeaveBlank": "VNC 전용 비밀번호를 사용하려면 비워두세요"
+        },
+        "remoteDesktop": "원격 데스크톱",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "가상 네트워크",
+        "unencryptedShell": "비암호화 셸",
+        "remoteDesktopNotes": "참고",
+        "userDefaultsNote": "변경하지 않은 설정은 호스트 기본값을 따릅니다.",
+        "connectionOriginNote": "데스크톱 앱에서는 호스트가 기본값으로 설정된 경우 SSH와 마찬가지로 RDP, VNC 및 Telnet이 이 장치에서 실행됩니다. 대신 서버에서 실행하려면 원격 서버를 선택하세요.",
+        "docsLink": "문서 보기",
+        "connectionOriginGuacamoleNote": "SSH와 마찬가지로 RDP, VNC 및 Telnet은 기본적으로 이 장치에서 실행됩니다. 대신 서버에서 실행하려면 원격 서버를 선택하세요.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac 화면 공유",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "원격 데스크톱 설정",
+        "guacdBuiltin": "원격 데스크톱은 Termix에 내장되어 있으므로 여기서 설정할 필요가 없습니다.",
+        "guacdIntro": "원격 데스크톱이 자체 guacd를 사용하도록 설정되었습니다. guacd가 응답하는지 확인하거나 Termix에서 해당 guacd를 지정하세요.",
+        "guacdChecking": "guacd 찾는 중",
+        "guacdConnected": "guacd가 {{address}}에서 실행 중입니다",
+        "guacdMissing": "guacd가 {{address}}에서 응답하지 않습니다",
+        "guacdMissingDesc": "계속 진행하여 나중에 설정할 수 있습니다. 응답할 때까지 원격 데스크톱 세션이 연결되지 않습니다.",
+        "guacdCheckFailed": "guacd를 확인할 수 없습니다",
+        "guacdComposeTitle": "Docker Compose 파일에 추가하세요",
+        "guacdSaveAndCheck": "저장 및 확인",
+        "guacdEnvNote": "서버에서 GUACD_URL, GUACD_HOST 또는 GUACD_PORT가 설정되어 있으면 해당 설정이 우선 적용됩니다."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "색상 깊이",
+            "description": "기본값을 사용하는 RDP 호스트에 사용됩니다."
+          },
+          "resizeMethod": {
+            "label": "크기 조정 방법",
+            "description": "원격 화면이 창 크기를 따르는 방식입니다."
+          },
+          "resizeDisplayUpdate": "디스플레이 업데이트",
+          "resizeReconnect": "재연결",
+          "inherit": "상속",
+          "on": "켜짐",
+          "off": "꺼짐",
+          "forceLossless": {
+            "label": "무손실 강제 적용",
+            "description": "무손실 이미지 인코딩 강제 적용 (높은 품질, 더 많은 대역폭 사용)"
+          },
+          "enableWallpaper": {
+            "label": "배경화면",
+            "description": "데스크톱 배경화면 표시 (비활성화 시 성능 향상)"
+          },
+          "enableFontSmoothing": {
+            "label": "글꼴 스무딩",
+            "description": "ClearType 글꼴 렌더링 활성화"
+          },
+          "enableDesktopComposition": {
+            "label": "데스크톱 컴포지션",
+            "description": "Aero 글래스 효과 활성화"
+          },
+          "disableAudio": {
+            "label": "오디오 비활성화",
+            "description": "원격 세션의 모든 오디오 음소거"
+          },
+          "enablePrinting": {
+            "label": "인쇄 활성화",
+            "description": "로컬 프린터를 원격 세션으로 리디렉션"
+          },
+          "enableDrive": {
+            "label": "드라이브 리디렉션 활성화",
+            "description": "로컬 폴더를 원격 세션의 드라이브로 매핑"
+          },
+          "disableCopy": {
+            "label": "복사 비활성화",
+            "description": "원격 세션에서 텍스트 복사 방지"
+          },
+          "disablePaste": {
+            "label": "붙여넣기 비활성화",
+            "description": "원격 세션에 텍스트 붙여넣기 방지"
+          },
+          "colorDepth16": "16비트",
+          "colorDepth24": "24비트",
+          "colorDepth32": "32비트",
+          "quickConnectViewOnly": {
+            "label": "빠른 연결 세션 읽기 전용으로 시작",
+            "description": "빠른 연결 RDP, VNC 및 ARD 세션은 마우스와 키보드 입력 없이 열립니다. 작업을 하려면 도구 모음에서 입력을 활성화하세요."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "원격 데스크톱 활성화",
+            "description": "RDP, VNC 및 Telnet 연결을 허용합니다."
+          },
+          "useGuacd": {
+            "label": "외부 guacd 사용",
+            "description": "Termix가 자체적으로 RDP, VNC 및 Telnet을 실행합니다. 대신 자체 guacd를 사용하려면 이 옵션을 켜세요. REMOTE_DESKTOP_ENGINE은 이를 덮어씁니다."
+          },
+          "guacdUrl": {
+            "label": "guacd URL",
+            "description": "guacd가 수신 대기하는 위치입니다. host:port 형식으로 입력하세요. GUACD_URL, GUACD_HOST 및 GUACD_PORT 환경 변수가 이 설정보다 우선합니다.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "호스트별 guacd 주소"
+          },
+          "hostGuacdMigrated": {
+            "label": "호스트별 guacd 주소 이동됨"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP 포트"
+          },
+          "vncPort": {
+            "label": "VNC 포트"
+          },
+          "telnetPort": {
+            "label": "Telnet 포트"
+          },
+          "rdpSecurity": {
+            "label": "RDP 보안 모드"
+          },
+          "rdpIgnoreCert": {
+            "label": "인증서 오류 무시"
+          },
+          "guacamoleConfig": {
+            "label": "연결 설정"
+          },
+          "enableToolbar": {
+            "label": "원격 데스크톱 도구 모음",
+            "description": "RDP, VNC, ARD 및 Telnet 세션에서 도구 모음을 표시합니다."
+          },
+          "displayGroup": "디스플레이",
+          "displayDefaultsTab": "원격 데스크톱",
+          "toolbarPosition": {
+            "label": "도구 모음 위치",
+            "description": "세션 위 또는 아래에 도구 모음을 표시합니다.",
+            "top": "상단",
+            "bottom": "하단"
+          },
+          "toolbarLabels": {
+            "label": "도구 모음 레이블",
+            "description": "아이콘 옆에 이름을 표시하거나 아이콘만 표시합니다. 공간이 부족하면 이름이 자동으로 숨겨집니다.",
+            "labeled": "아이콘 및 이름",
+            "icons": "아이콘만"
+          },
+          "toolbarButtons": {
+            "label": "도구 모음 버튼",
+            "description": "표시할 버튼과 순서를 선택하세요. 공간에 맞지 않는 버튼은 더보기 메뉴로 이동합니다.",
+            "reset": "초기화",
+            "moveUp": "위로 이동",
+            "moveDown": "아래로 이동"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD 포트"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk 직접 IP 포트"
+          },
+          "rustdeskId": {
+            "label": "RustDesk ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk 직접 IP 액세스"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk 암호화되지 않은 직접 IP 세션"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID 서버"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk 중계 서버"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk 서버 키"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine 포트"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight 앱"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight 비트레이트"
+          },
+          "moonlightFps": {
+            "label": "Moonlight 프레임률"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight 전송 방식"
+          },
+          "rdpAutoReconnect": {
+            "label": "RDP 자동 재연결",
+            "description": "RDP 세션이 끊겼을 때 자동으로 재연결합니다. 다른 클라이언트에서 열린 세션이 방해받지 않도록 수동으로 재연결하려면 이 옵션을 끄세요."
+          },
+          "rdpAutoResize": {
+            "label": "RDP 자동 크기 조정",
+            "description": "창 크기가 변경될 때 원격 해상도를 조정합니다. 재연결할 때까지 연결 시 선택한 크기를 유지하려면 이 옵션을 끄세요."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "RDP로 연결",
+        "connectVnc": "VNC로 연결",
+        "connectTelnet": "Telnet으로 연결",
+        "connectArd": "Apple Remote Desktop으로 연결"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "원격 데스크톱 세션 공유",
+          "description": "세션 공유 및 협업 방에서 이 사용자의 RDP, VNC 및 Telnet 세션을 다른 사용자에게 표시할 수 있도록 합니다."
+        },
+        "monitor": {
+          "title": "모든 사용자의 원격 데스크톱 세션 보기",
+          "description": "세션 녹화 등 다른 기능이 모든 사용자의 RDP, VNC 및 Telnet 세션을 목록으로 표시하고 모니터링하며 종료할 수 있습니다."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "원격 서버가 필요합니다. 이 연결 유형을 사용하려면 설정에서 원격 서버를 연결하세요."
+      },
+      "plugin": {
+        "name": "원격 데스크톱",
+        "description": "클립보드, 파일 전송, 공유 및 녹화가 가능한 브라우저 기반 RDP, VNC 및 Telnet 세션."
+      },
+      "operations": {
+        "check": {
+          "title": "원격 데스크톱 포트 확인"
+        },
+        "ports": {
+          "title": "원격 데스크톱"
+        },
+        "sessions": {
+          "title": "원격 세션 열기"
+        },
+        "session": {
+          "title": "원격 세션",
+          "protocol": "유형",
+          "started": "시작 시간"
+        }
+      },
+      "card": {
+        "title": "원격 세션",
+        "loading": "로딩 중...",
+        "empty": "열린 원격 세션이 없습니다"
+      }
     }
   }
 }

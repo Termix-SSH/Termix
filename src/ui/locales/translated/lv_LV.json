@@ -3865,6 +3865,558 @@
         "limits": "Izmanto SMB 2 ar NTLMv2. Koplietojumi, kuriem nepieciešams SMB 3, šifrēšana vai parakstīšana, piemēram, Windows 11 24H2 pēc noklusējuma, vēl netiek atbalstīti.",
         "guestNote": "Pieslēdzas kā viesis bez paroles."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Savienojas ar {{type}} sesiju...",
+        "checkingGuacd": "Pārbauda attālinātā darbvirsmas pakalpojumu...",
+        "requestingToken": "Pieprasa {{type}} savienojuma marķieri...",
+        "openingSession": "Atver {{type}} sesiju...",
+        "negotiating": "Saskaņo {{type}} rokasspiedienu...",
+        "reconnectingAfterLost": "Savienojums tika pārtraukts, kamēr cilne bija slēpta. Notiek atkārtots savienojums...",
+        "connectionLost": "Savienojums tika pārtraukts un nevarēja atjaunoties. Atkārtoti pieslēdzieties, lai mēģinātu vēlreiz.",
+        "sessionReady": "{{type}} sesija ir gatava",
+        "connectionError": "Savienojuma kļūda",
+        "clipboardWaiting": "Teksts nokopēts sesijā. Noklikšķiniet vai nospiediet taustiņu šeit, lai ievietotu to starpliktuvē. Atveriet Termix pār HTTPS, lai nekavējoties nokopētu.",
+        "failedToConnect": "Neizdevās iegūt savienojuma marķieri",
+        "requestAccess": "Pieprasīt piekļuvi",
+        "verifyAccess": "Apstiprināt",
+        "hostNotFound": "Resursdators nav atrasts",
+        "noHostSelected": "Nav izvēlēts resursdators",
+        "guacdUnavailable": "Ārējais guacd neatbild. Pārbaudiet, vai tas darbojas, vai arī izslēdziet opciju \"Izmantot ārēju guacd\" attālinātā darbvirsmas iestatījumos.",
+        "credentialPromptTitle": "Ievadiet RDP pieteikšanās datus",
+        "credentialPromptDescription": "Šim resursdatoram ir iestatīts pieteikšanās datu pieprasījums savienojoties. Tie tiek izmantoti tikai šai sesijai un netiek saglabāti.",
+        "connect": "Savienot",
+        "files": {
+          "title": "Diska faili",
+          "parent": "Vecāka direktorija",
+          "refresh": "Atsvaidzināt",
+          "empty": "Šī mape ir tukša",
+          "listFailed": "Neizdevās izlasīt šo mapi",
+          "download": "Lejupielādēt",
+          "downloadFailed": "Neizdevās lejupielādēt {{name}}",
+          "upload": "Augšupielādēt failus",
+          "uploading": "Augšupielādē {{name}}...",
+          "uploaded": "Augšupielādēts {{name}}",
+          "uploadFailed": "Neizdevās augšupielādēt {{name}}",
+          "uploadDisabled": "Šim savienojumam augšupielādes ir atspējotas",
+          "driveUnavailable": "Pirms failu augšupielādes iespējiet RDP diska pāradresāciju",
+          "driveNotWritable": "Termix nevar rakstīt diska mapē. Pārbaudiet RDP_DRIVE_PATH vai GUACD_DRIVE_PATH (ja tiek izmantots ārējs guacd) un tā piekļuves tiesības.",
+          "dropToUpload": "Nometiet failus, lai augšupielādētu"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Ekrāna bloķēšana)",
+          "winKey": "Windows taustiņš",
+          "superL": "Super+L (Ekrāna bloķēšana)",
+          "superKey": "Super taustiņš",
+          "super": "Super",
+          "cmdL": "Cmd+L (Ekrāna bloķēšana)",
+          "cmdKey": "Command taustiņš",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (ieslēgts – noklikšķiniet, lai atbrīvotu)",
+          "stickyInactive": "{{key}} (noklikšķiniet, lai ieslēgtu)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Pulkstenis uz augšu",
+          "arrowDown": "Pulkstenis uz leju",
+          "arrowLeft": "Pulkstenis pa kreisi",
+          "arrowRight": "Pulkstenis pa labi",
+          "fnToggle": "Funkcijas taustiņi",
+          "zoomIn": "Pietuvināt",
+          "zoomOut": "Samazināt",
+          "resetZoom": "Atiestatīt tālummaiņu",
+          "fitToScreen": "Pielāgot ekrānam",
+          "switchToTrackpad": "Pārslēgties uz skārienpaliktni (velciet, lai pārvietotu kursoru, pieskarieties, lai noklikšķinātu)",
+          "switchToTouch": "Pārslēgties uz skāriena režīmu (pieskarieties tieši tur, kur vēlaties noklikšķināt)",
+          "label": "Attālinātās darbvirsmas rīkjosla",
+          "more": "Vairāk",
+          "items": {
+            "files": "Faili",
+            "touchMode": "Skārienrežīms",
+            "zoom": "Pietuvināt",
+            "lock": "Aizslēgt ekrānu",
+            "metaKey": "Sistēmas taustiņš",
+            "modifiers": "Līpošie modificējošie taustiņi",
+            "arrows": "Piltuvju taustiņi",
+            "forceQuit": "Piespiedu iziešana",
+            "macLock": "Bloķēt ekrānu",
+            "spotlight": "Spotlight",
+            "logoff": "Izrakstīties",
+            "record": "Ierakstīt",
+            "softKeyboard": "Tastatūra",
+            "paste": "Ielīmēt",
+            "viewOnly": "Tikai skatīties"
+          },
+          "hints": {
+            "files": "Parādās, kad RDP diskzīme ir ieslēgta",
+            "touchMode": "Tikai skārienekrāniem",
+            "modifiers": "Ctrl, Alt, Shift un sistēmas taustiņi tiek turēti nospiežami līdz nākamajam taustiņam",
+            "logoff": "Izrakstās no Windows, izpildot logoff no Run lodziņa. Sesijai ir jābūt atvērtai un jāparāda darbvirsma.",
+            "record": "Sāk vai aptur šīs sesijas ierakstīšanu. Nepieciešama Session Recording spraudprogramma un iebūvētais dzinējs.",
+            "softKeyboard": "Rāda ekrāntastatūru telefonā vai planšetdatorā",
+            "viewOnly": "Pārtrauc peli un tastatūru nosūtīt, lai varētu vērot, neko nemainot."
+          },
+          "option": "Opcija",
+          "logoffConfirm": "Vai vēlaties izrakstīties no šīs Windows sesijas? Nesaglabātais darbs tajā tiks zaudēts.",
+          "recordStart": "Sākt ierakstīšanu",
+          "recordStop": "Apturēt ierakstīšanu",
+          "recordStarted": "Ierakstīšana uzsākta",
+          "recordStopped": "Ieraksts saglabāts Session Recording",
+          "recordFailed": "Neizdevās mainīt ierakstīšanu",
+          "recordRequired": "Šī hosta administrators ir noteicis, ka ierakstīšana ir obligāta",
+          "recordRequiredLabel": "Ierakstīšana (obligāti)",
+          "showKeyboard": "Rādīt tastatūru",
+          "pasteUnavailable": "Neizdevās izlasīt starpliktuvi. Fokussējieties uz sesiju un nospiediet savu ielīmēšanas saīsnes taustiņu.",
+          "viewOnlyOn": "Režīms „Tikai skatīties” ir ieslēgts. Noklikšķiniet, lai atkal nosūtītu ievadi",
+          "viewOnlyOff": "Ieslēgt režīmu „Tikai skatīties”"
+        },
+        "disabled": "Tālvadības darbvirsma ir izslēgta. Administrators to var ieslēgt Iestatījumos.",
+        "viewOnlyStarted": "Režīms „Tikai skatīties”: jūsu pele un tastatūra netiek nosūtītas"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Atvērts Windows tālvadības darbvirsmā",
+        "nativeRdpFailed": "Neizdevās atvērt Windows tālvadības darbvirsmu",
+        "openNativeRdp": "Atvērt Windows tālvadības darbvirsmā",
+        "guac": {
+          "toolbar": "Rīkjosla",
+          "connection": "Savienojums",
+          "authentication": "Autentifikācija",
+          "storedCredential": "Saglabātie pieteikšanās dati",
+          "authMethod": "Autentifikācijas metode",
+          "authTypeDirect": "Tieša",
+          "authTypeCredential": "Pieteikšanās dati",
+          "authTypeNone": "Nav",
+          "authTypeNoneDesc": "Pieteikšanās dati netiek saglabāti. Katru reizi, kad izveidojat savienojumu, tiks prasīts lietotājvārds un parole; tie netiek saglabāti.",
+          "selectCredential": "Izvēlieties pieteikšanās datus...",
+          "connectionSettings": "Savienojuma iestatījumi",
+          "displaySettings": "Displeja iestatījumi",
+          "audioSettings": "Audio iestatījumi",
+          "rdpPerformance": "RDP veiktspēja",
+          "deviceRedirection": "Ierīces novirzīšana",
+          "session": "Sesija",
+          "gateway": "Vārti",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Starpliktuve",
+          "sessionRecording": "Sesijas ierakstīšana",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC iestatījumi",
+          "terminalSettings": "Termināļa iestatījumi",
+          "rdpPort": "RDP ports",
+          "username": "Lietotājvārds",
+          "password": "Parole",
+          "passwordSaved": "Parole saglabāta, ierakstiet, lai mainītu",
+          "domain": "Domaīns",
+          "securityMode": "Drošības režīms",
+          "width": "Platums",
+          "height": "Augstums",
+          "dpi": "DPI",
+          "clientName": "Klienta nosaukums",
+          "initialProgram": "Sākotnējā programma",
+          "serverLayout": "Servera izkārtojums",
+          "timezone": "Laika josla",
+          "loadBalanceInfo": "Aplādes izlīdzināšanas informācija / sīkdatne",
+          "kdcUrl": "Kerberos KDC adrese",
+          "kdcUrlDesc": "Kerberos pieteikšanās domēna kontrolieris kontiem, kas atrodas aizsargāto lietotāju grupā. Nepieciešams iebūvētais dzinējs, rādītājs, kas ievadīts ar DNS nosaukumu, un aizpildīts domēns. Atstājiet tukšu NTLM gadījumā.",
+          "loadBalanceInfoDesc": "RD savienojuma brokeris sīkdatne RDS ferma aplādes izlīdzināšanai (piem., tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd starpniekserveris (neobligāts)",
+          "guacdHostname": "guacd hosts",
+          "guacdHostnamePlaceholder": "Globāli noklusējums",
+          "guacdPort": "guacd ports",
+          "guacdProxyDesc": "Termix pats savienojas ar šo mezglu. Iestatiet guacd serveri tikai tad, ja šim mezglam vajadzētu izmantot jūsu paša guacd. Atstājiet tukšu, lai izmantotu globālo iestatījumu.",
+          "guacdAdminOnly": "Tikai administratori var mainīt guacd serveri hostam.",
+          "guacdSaveHostFirst": "Vispirms saglabājiet hostu, pēc tam šeit iestatiet tā guacd serveri.",
+          "guacdSave": "Saglabāt guacd serveri",
+          "guacdSaved": "guacd servers saglabāts",
+          "guacdSaveFailed": "Neizdevās saglabāt guacd serveri",
+          "gatewayHostname": "Vārtu hosta nosaukums",
+          "gatewayPort": "Vārtu ports",
+          "gatewayUsername": "Vārtu lietotājvārds",
+          "gatewayPassword": "Vārtu parole",
+          "gatewayDomain": "Vārtu domēns",
+          "gatewayNote": "RD Gateway prasa ārēju guacd. Ja ir iestatīts vārtu mezgls, rāmjotāji ar vārtiem tiek novirzīti uz to, kas ir iestatīts Tālvadības darbvietas iestatījumos vai zem guacd Proxy.",
+          "remoteAppProgram": "RemoteApp programma",
+          "workingDirectory": "Darba direktorijs",
+          "arguments": "Argumenti",
+          "normalizeLineEndings": "Normalizēt rindu beigas",
+          "macAddress": "MAC adrese",
+          "broadcastAddress": "Plašsāra adrese",
+          "udpPort": "UDP ports",
+          "waitTimeS": "Gaidīšanas laiks (s)",
+          "driveName": "Diska nosaukums",
+          "ignoreCertificate": "Ignorēt sertifikātu",
+          "ignoreCertificateDesc": "Atļaut savienojumus ar hostiem, kuriem ir pašparakstīti sertifikāti",
+          "forceLossless": "Piespēzt bez zudumiem",
+          "forceLosslessDesc": "Piespēzt attēlu kodēšanu bez zudumiem (augstāka kvalitāte, lielāks joslas platums)",
+          "disableAudio": "Atspējot audio",
+          "disableAudioDesc": "Noklusināt visu audio no attālinātās sesijas",
+          "enableAudioInput": "Iespējot audio ievadi (mikrofons)",
+          "enableAudioInputDesc": "Novirzīt lokālo mikrofonu uz tālvadības sesiju | Tikai ar ārēju guacd",
+          "wallpaper": "Darbvirsmas fons",
+          "wallpaperDesc": "Rādīt darbvirsmas fonu (atspējojot uzlabojas veiktspēja)",
+          "theming": "Tematizācija",
+          "themingDesc": "Iespējot vizuālos temas un stilus",
+          "fontSmoothing": "Fontu gludināšana",
+          "fontSmoothingDesc": "Iespējot ClearType fontu renderēšanu",
+          "fullWindowDrag": "Pilna loga vilkšana",
+          "fullWindowDragDesc": "Rādīt loga saturu, kamēr tas tiek vilkts",
+          "desktopComposition": "Darbvirsmas kompozīcija",
+          "desktopCompositionDesc": "Iespējot Aero stikla efektus",
+          "menuAnimations": "Izvēlnes animācijas",
+          "menuAnimationsDesc": "Iespējot izvēlnes izgaismošanas un slīdēšanas animācijas",
+          "disableBitmapCaching": "Atspējot bitmap kešatmiņu",
+          "disableBitmapCachingDesc": "Izslēgt bitmap kešatmiņu (var palīdzēt ar kļūdām) | Tikai ar ārēju guacd",
+          "disableOffscreenCaching": "Atspējot ārpus ekrāna kešatmiņu",
+          "disableOffscreenCachingDesc": "Izslēgt ekrāna ārpuskešatmiņu | Tikai ar ārēju guacd",
+          "disableGlyphCaching": "Atspējot glifu kešatmiņu",
+          "disableGlyphCachingDesc": "Izslēgt glifu kešatmiņu | Tikai ar ārēju guacd",
+          "enableGfx": "Iespējot GFX",
+          "enableGfxDesc": "Izmantot RemoteFX grafikas cauruļvadu | Tikai ar ārēju guacd",
+          "enablePrinting": "Iespējot drukāšanu",
+          "enablePrintingDesc": "Pārvirzīt lokālos printerus uz attālināto sesiju",
+          "enableDriveRedirection": "Iespējot diska pārvirzīšanu",
+          "enableDriveRedirectionDesc": "Kartēt lokālo mapi kā disku attālinātajā sesijā",
+          "disableDownload": "Atspējot lejupielādi",
+          "disableDownloadDesc": "Novērst failu lejupielādi no attālinātās sesijas",
+          "disableUpload": "Atspējot augšupielādi",
+          "disableUploadDesc": "Novērst failu augšupielādi uz attālināto sesiju",
+          "enableTouch": "Iespējot pieskārienu",
+          "enableTouchDesc": "Iespējot pieskāriena ievades novirzīšanu | Tikai ar ārēju guacd",
+          "consoleSession": "Konsoles sesija",
+          "consoleSessionDesc": "Savienoties ar konsoli (sesija 0) nevis ar jaunu sesiju",
+          "sendWolPacket": "Sūtīt WOL paketi",
+          "sendWolPacketDesc": "Pirms savienošanas nosūtīt maģisko paketi, lai pamodinātu šo hostu",
+          "disableCopy": "Atspējot kopēšanu",
+          "disableCopyDesc": "Novērst teksta kopēšanu no attālinātās sesijas",
+          "disablePaste": "Atspējot ielīmēšanu",
+          "disablePasteDesc": "Novērst teksta ielīmēšanu attālinātajā sesijā",
+          "excludeOutput": "Izslēgt izvadi",
+          "excludeOutputDesc": "Nereģistrēt ekrāna izvadi (tikai metadatus)",
+          "excludeMouse": "Izslēgt peli",
+          "excludeMouseDesc": "Nereģistrēt peles kustības",
+          "includeKeystrokes": "Iekļaut taustiņu nospiešanas",
+          "includeKeystrokesDesc": "Reģistrēt neapstrādātus taustiņu nospiešanas papildus ekrāna izvadei",
+          "vncPort": "VNC ports",
+          "vncPassword": "VNC parole",
+          "vncUsernameOptional": "Lietotājvārds (neobligāts)",
+          "vncLeaveBlank": "Atstājiet tukšu, ja nav nepieciešams",
+          "cursorMode": "Kursora režīms",
+          "swapRedBlue": "Apmainīt sarkano/zilo",
+          "swapRedBlueDesc": "Apmainīt sarkanās un zilās krāsas kanālus (novērš dažas krāsu problēmas)",
+          "readOnly": "Tikai lasīšanai",
+          "readOnlyDesc": "Skatīt attālo ekrānu, nesūtot nevienu ievadi",
+          "telnetPort": "Telnet ports",
+          "terminalType": "Termināļa tips",
+          "fontName": "Fonta nosaukums",
+          "fontNameDesc": "Tikai ar ārēju guacd. Iebūvētais dzinējs izmanto savu monospaces fontu.",
+          "fontSize": "Fonta izmērs",
+          "colorScheme": "Krāsu shēma",
+          "backspaceKey": "Backspace taustiņš",
+          "colorDepth": "Krāsu dziļums",
+          "resizeMethod": "Izmēra maiņas metode",
+          "driveNamePlaceholder": "Termix disks",
+          "options": {
+            "any": "Jebkurš",
+            "auto": "Automātiski",
+            "nlaExtended": "NLA Extended",
+            "color8": "8-bitu",
+            "color16": "16-bitu",
+            "color24": "24-bitu",
+            "color32": "32-bitu",
+            "displayUpdate": "Displeja atjaunināšana",
+            "reconnect": "Atkārtoti savienot",
+            "preserve": "Saglabāt",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Lokāli",
+            "remote": "Attāli",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Melns uz balta",
+            "whiteOnBlack": "Balts uz melna",
+            "grayOnBlack": "Pelēks uz melna",
+            "greenOnBlack": "Zaļš uz melna"
+          },
+          "ardSettings": "Apple Remote Desktop iestatījumi",
+          "ardPort": "ARD ports",
+          "ardPassword": "macOS parole",
+          "ardUsername": "macOS lietotājvārds",
+          "ardLeaveBlank": "Atstājiet tukšu, ja vēlaties izmantot tikai VNC paroli"
+        },
+        "remoteDesktop": "Attālais darbvirsma",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Virtuālais tīkls",
+        "unencryptedShell": "Nešifrēts čaula",
+        "remoteDesktopNotes": "Piezīmes",
+        "userDefaultsNote": "Iestatījumi, kurus neatstājat nemainītus, seko jūsu hosta noklusējuma vērtībām.",
+        "connectionOriginNote": "Darbvirsmas lietotnē RDP, VNC un Telnet darbojas šajā ierīcē, ja mezgls ir atstāts uz noklusējuma (Default), tāpat kā SSH. Izvēlieties Attālais serveris, lai palaistu tos uz servera.",
+        "docsLink": "Apskatīt dokumentāciju",
+        "connectionOriginGuacamoleNote": "RDP, VNC un Telnet pēc noklusējuma darbojas šajā ierīcē, tāpat kā SSH. Izvēlieties Attālais serveris, lai palaistu tos uz servera.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac ekrāna koplietošana",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Iestatīt attālo darbvirsma",
+        "guacdBuiltin": "Tālvadības darbvirsma ir iebūvēta Termix, tāpēc šeit nav ko iestatīt.",
+        "guacdIntro": "Attālā darbvirsmas savienojums ir iestatīts izmantot jūsu paša guacd. Pārbaudiet, vai tas reaģē, vai norādiet Termix uz tā atrašanās vietu.",
+        "guacdChecking": "Meklē guacd",
+        "guacdConnected": "guacd darbojas adresē {{address}}",
+        "guacdMissing": "guacd neatbild adresē {{address}}",
+        "guacdMissingDesc": "Varat turpināt un iestatīt to vēlāk. Attālās darbvirsma sesijas nesavienosies, līdz tas atbildēs.",
+        "guacdCheckFailed": "Neizdevās pārbaudīt guacd",
+        "guacdComposeTitle": "Pievienojiet to savam docker compose failam",
+        "guacdSaveAndCheck": "Saglabāt un pārbaudīt",
+        "guacdEnvNote": "Ja serverī ir iestatīta GUACD_URL, GUACD_HOST vai GUACD_PORT, tā pārspēj šo iestatījumu."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Krūtu dziļums",
+            "description": "Izmanto RDP hostiem, kas atstāj noklusējuma vērtību."
+          },
+          "resizeMethod": {
+            "label": "Izmēra maiņas metode",
+            "description": "Kā attālais ekrāns pielāgojas loga izmēram."
+          },
+          "resizeDisplayUpdate": "Ekrāna atjaunināšana",
+          "resizeReconnect": "Atkārtoti savienoties",
+          "inherit": "Mantot",
+          "on": "Ieslēgts",
+          "off": "Izslēgts",
+          "forceLossless": {
+            "label": "Piespiedu bezzaudējumu režīms",
+            "description": "Piespiedu attēlu kodēšana bez zaudējumiem (augstāka kvalitāte, lielāks joslas platums)"
+          },
+          "enableWallpaper": {
+            "label": "Fona attēls",
+            "description": "Rādīt darbvirsmas fona attēlu (izslēgšana uzlabo veiktspēju)"
+          },
+          "enableFontSmoothing": {
+            "label": "Fontu gludināšana",
+            "description": "Ieslēgt ClearType fontu renderēšanu"
+          },
+          "enableDesktopComposition": {
+            "label": "Darbvirsmas kompozīcija",
+            "description": "Ieslēgt Aero stikla efektus"
+          },
+          "disableAudio": {
+            "label": "Izslēgt audio",
+            "description": "Noklusināt visu audio no attālās sesijas"
+          },
+          "enablePrinting": {
+            "label": "Ieslēgt drukāšanu",
+            "description": "Pārvirzīt vietējos printerus uz attālo sesiju"
+          },
+          "enableDrive": {
+            "label": "Ieslēgt diska pārvirzīšanu",
+            "description": "Kartēt vietējo mapi kā disku attālajā sesijā"
+          },
+          "disableCopy": {
+            "label": "Izslēgt kopēšanu",
+            "description": "Novērst teksta kopēšanu no attālās sesijas"
+          },
+          "disablePaste": {
+            "label": "Izslēgt ielīmēšanu",
+            "description": "Novērst teksta ielīmēšanu attālajā sesijā"
+          },
+          "colorDepth16": "16-bitu",
+          "colorDepth24": "24-bitu",
+          "colorDepth32": "32-bitu",
+          "quickConnectViewOnly": {
+            "label": "Ātrā savienojuma sesijas sākt režīmā „Tikai skatīties”",
+            "description": "Ātrā savienojuma RDP, VNC un ARD sesijas tiek atvērtas, nenosūtot peli un tastatūru. Ieslēdziet ievadi no rīkjoslas, kad vēlaties veikt darbības."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Ieslēgt attālo darbvirsmu",
+            "description": "Atļaut RDP, VNC un Telnet savienojumus."
+          },
+          "useGuacd": {
+            "label": "Izmantot ārēju guacd",
+            "description": "Termix pats izpilda RDP, VNC un Telnet savienojumus. Ieslēdziet šo opciju, lai tos novirzītu uz savu guacd. Iestatījums REMOTE_DESKTOP_ENGINE šo pārslēdz."
+          },
+          "guacdUrl": {
+            "label": "guacd URL",
+            "description": "Kur guacd klausās, formātā host:port. Vides mainīgie GUACD_URL, GUACD_HOST un GUACD_PORT pārspēj šo iestatījumu.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "guacd adreses katram hostam"
+          },
+          "hostGuacdMigrated": {
+            "label": "guacd adreses katram hostam ir pārvietotas"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP ports"
+          },
+          "vncPort": {
+            "label": "VNC ports"
+          },
+          "telnetPort": {
+            "label": "Telnet ports"
+          },
+          "rdpSecurity": {
+            "label": "RDP drošības režīms"
+          },
+          "rdpIgnoreCert": {
+            "label": "Ignorēt sertifikāta kļūdas"
+          },
+          "guacamoleConfig": {
+            "label": "Savienojuma iestatījumi"
+          },
+          "enableToolbar": {
+            "label": "Attālās darbvirsmas rīkjosla",
+            "description": "Rādīt rīkjoslu RDP, VNC, ARD un Telnet sesijās."
+          },
+          "displayGroup": "Ekrāns",
+          "displayDefaultsTab": "Attālā darbvirsmas",
+          "toolbarPosition": {
+            "label": "Rīkjoslas pozīcija",
+            "description": "Rādīt rīkjoslu virs vai zem sesijas.",
+            "top": "Augšā",
+            "bottom": "Apakšā"
+          },
+          "toolbarLabels": {
+            "label": "Rīkjoslas etiķetes",
+            "description": "Rādīt nosaukumus blakus ikonām vai tikai ikonas. Nosaukumi automātiski slēpjas, ja vietas pietiek maz.",
+            "labeled": "Ikonas un nosaukumi",
+            "icons": "Tikai ikonas"
+          },
+          "toolbarButtons": {
+            "label": "Rīkjoslas pogas",
+            "description": "Izvēlieties, kuras pogas tiek parādītas un kādā secībā. Pogas, kas neietilpst, tiek pārvietotas izvēlnē Vairāk.",
+            "reset": "Atiestatīt",
+            "moveUp": "Pārvietot uz augšu",
+            "moveDown": "Pārvietot uz leju"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD ports"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk tiešā IP ports"
+          },
+          "rustdeskId": {
+            "label": "RustDesk ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk tiešā IP piekļuve"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk nesakodētas tiešās IP sesijas"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID serveris"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay serveris"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk servera atslēga"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine ports"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight lietotne"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight bitu ātrums"
+          },
+          "moonlightFps": {
+            "label": "Moonlight kadru ātrums"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight pārraides protokols"
+          },
+          "rdpAutoReconnect": {
+            "label": "Automātiski atkārtoti izveidot RDP savienojumu",
+            "description": "Atkārtoti izveidot savienojumu, ja RDP sesija tiek pārtraukta. Izslēdziet, lai savienojumu izveidotu manuāli un izvairītos no sesiju pārtraukšanas, kuras tika atvērtas no cita klienta."
+          },
+          "rdpAutoResize": {
+            "label": "Automātiski mainīt RDP izmēru",
+            "description": "Pielāgot attālo izšķirtspēju, kad loga izmērs mainās. Izslēdziet, lai saglabātu savienojuma izveides brīdī izvēlēto izmēru līdz nākamajam savienojumam."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Savienoties ar RDP",
+        "connectVnc": "Savienoties ar VNC",
+        "connectTelnet": "Savienoties ar Telnet",
+        "connectArd": "Savienot ar Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Koplietot attālās darbvirsmas sesijas",
+          "description": "Ļaut sesiju koplietošanai un sadarbības telpām parādīt šī lietotāja RDP, VNC un Telnet sesijas citiem."
+        },
+        "monitor": {
+          "title": "Apskatīt visu attālināto darbvietu sesijas",
+          "description": "Ļauj citām funkcijām, piemēram, Sesijas ierakstīšanai, uzskaitīt, apskatīt un izbeigt visu lietotāju RDP, VNC un Telnet sesijas."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Nepieciešams attālais serveris. Iestatījumos pieslēdziet attālo serveri, lai izmantotu šo savienojuma veidu."
+      },
+      "plugin": {
+        "name": "Attālā darbvirsmas",
+        "description": "RDP, VNC un Telnet sesijas pārlūkprogrammā, ar starpliku, failu pārsūtīšanu, koplietošanu un ierakstīšanu."
+      },
+      "operations": {
+        "check": {
+          "title": "Pārbaudīt attālināto darbvietu portus"
+        },
+        "ports": {
+          "title": "Attālinātā darbviete"
+        },
+        "sessions": {
+          "title": "Atvērt attālinātās sesijas"
+        },
+        "session": {
+          "title": "Attālinātās sesijas",
+          "protocol": "Tips",
+          "started": "Sākta"
+        }
+      },
+      "card": {
+        "title": "Attālinātās sesijas",
+        "loading": "Ielādē...",
+        "empty": "Nav atvērtu attālināto sesiju"
+      }
     }
   }
 }

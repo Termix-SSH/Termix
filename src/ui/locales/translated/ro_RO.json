@@ -3865,6 +3865,558 @@
         "limits": "Folosește SMB 2 cu NTLMv2. Resursele partajate care necesită SMB 3, criptare sau semnare, precum Windows 11 24H2 implicit, nu sunt încă suportate.",
         "guestNote": "Se conectează ca oaspete, fără parolă."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Se conectează la sesiunea {{type}}...",
+        "checkingGuacd": "Se verifică serviciul de desktop la distanță...",
+        "requestingToken": "Se solicită tokenul de conexiune {{type}}...",
+        "openingSession": "Se deschide sesiunea {{type}}...",
+        "negotiating": "Se negociază handshake-ul {{type}}...",
+        "reconnectingAfterLost": "Conexiunea s-a întrerupt în timp ce fila era ascunsă. Se reconectează...",
+        "connectionLost": "Conexiunea s-a întrerupt și nu a putut fi restabilită. Reconectați pentru a încerca din nou.",
+        "sessionReady": "Sesiunea {{type}} este gata",
+        "connectionError": "Eroare de conexiune",
+        "clipboardWaiting": "Text copiat în sesiune. Faceți clic sau apăsați o tastă aici pentru a-l pune în clipboard. Deschideți Termix prin HTTPS pentru a copia imediat.",
+        "failedToConnect": "Nu s-a putut obține tokenul de conexiune",
+        "requestAccess": "Solicită acces",
+        "verifyAccess": "Verifică",
+        "hostNotFound": "Gazda nu a fost găsită",
+        "noHostSelected": "Nicio gazdă selectată",
+        "guacdUnavailable": "Serviciul extern guacd nu răspunde. Verificați dacă este în funcțiune sau dezactivați opțiunea „Folosește un guacd extern” în setările Remote Desktop.",
+        "credentialPromptTitle": "Introduceți datele de autentificare RDP",
+        "credentialPromptDescription": "Această gazdă este configurată să solicite date de autentificare la conectare. Acestea sunt folosite doar pentru această sesiune și nu sunt salvate.",
+        "connect": "Conectare",
+        "files": {
+          "title": "Fișiere de pe unitate",
+          "parent": "Directorul părinte",
+          "refresh": "Reîmprospătare",
+          "empty": "Acest dosar este gol",
+          "listFailed": "Nu s-a putut citi acest dosar",
+          "download": "Descărcare",
+          "downloadFailed": "Nu s-a putut descărca {{name}}",
+          "upload": "Încărcare fișiere",
+          "uploading": "Se încarcă {{name}}...",
+          "uploaded": "{{name}} încărcat",
+          "uploadFailed": "Nu s-a putut încărca {{name}}",
+          "uploadDisabled": "Încărcările sunt dezactivate pentru această conexiune",
+          "driveUnavailable": "Activați redirecționarea unității RDP înainte de a încărca fișiere",
+          "driveNotWritable": "Termix nu poate scrie în folderul drive. Verificați RDP_DRIVE_PATH sau GUACD_DRIVE_PATH (dacă folosiți un guacd extern) și permisiunile acestora.",
+          "dropToUpload": "Trageți fișierele pentru a le încărca"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Blocare ecran)",
+          "winKey": "Tasta Windows",
+          "superL": "Super+L (Blocare ecran)",
+          "superKey": "Tasta Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (Blocare ecran)",
+          "cmdKey": "Tasta Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (blocat - faceți clic pentru a debloca)",
+          "stickyInactive": "{{key}} (faceți clic pentru a bloca)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Săgeată sus",
+          "arrowDown": "Săgeată jos",
+          "arrowLeft": "Săgeată stânga",
+          "arrowRight": "Săgeată dreapta",
+          "fnToggle": "Tastele de funcție",
+          "zoomIn": "Mărire",
+          "zoomOut": "Mărește zoomul",
+          "resetZoom": "Resetează zoomul",
+          "fitToScreen": "Potrivește la ecran",
+          "switchToTrackpad": "Comută la modul trackpad (trage pentru a muta cursorul, atinge pentru a da clic)",
+          "switchToTouch": "Comută la modul touch (atinge direct unde vrei să dai clic)",
+          "label": "Bara de instrumente Remote Desktop",
+          "more": "Mai multe",
+          "items": {
+            "files": "Fișiere",
+            "touchMode": "Mod touch",
+            "zoom": "Zoom",
+            "lock": "Blochează ecranul",
+            "metaKey": "Tasta de sistem",
+            "modifiers": "Taste modificate lipicioase",
+            "arrows": "Tastele săgeți",
+            "forceQuit": "Închidere forțată",
+            "macLock": "Blocare ecran",
+            "spotlight": "Spotlight",
+            "logoff": "Deconectare",
+            "record": "Înregistrare",
+            "softKeyboard": "Tastatură",
+            "paste": "Lipește",
+            "viewOnly": "Doar vizualizare"
+          },
+          "hints": {
+            "files": "Se afișează doar după activarea unității RDP",
+            "touchMode": "Doar pe ecrane tactile",
+            "modifiers": "Ctrl, Alt, Shift și tasta de sistem rămân apăsate până la următoarea tastă",
+            "logoff": "Se deconectează de la Windows rulând comanda logoff din caseta Run. Sesiunea trebuie să fie deschisă și să afișeze desktopul.",
+            "record": "Începe sau oprește înregistrarea acestei sesiuni. Necesită pluginul Session Recording și motorul integrat.",
+            "softKeyboard": "Afișează tastatura pe ecran pe un telefon sau tabletă",
+            "viewOnly": "Oprește trimiterea intrărilor de la mouse și tastatură, astfel încât să poți urmări fără a face modificări."
+          },
+          "option": "Opțiune",
+          "logoffConfirm": "Doriți să vă deconectați de la această sesiune Windows? Lucrul nesalvat va fi pierdut.",
+          "recordStart": "Începe înregistrarea",
+          "recordStop": "Oprește înregistrarea",
+          "recordStarted": "Înregistrarea a început",
+          "recordStopped": "Înregistrarea a fost salvată în Session Recording",
+          "recordFailed": "Nu s-a putut modifica înregistrarea",
+          "recordRequired": "Un administrator a impus înregistrarea pe acest gazdă",
+          "recordRequiredLabel": "Înregistrare (obligatorie)",
+          "showKeyboard": "Afișează tastatura",
+          "pasteUnavailable": "Nu s-a putut citi clipboard-ul. Focalizează sesiunea și apasă combinația de taste pentru lipire.",
+          "viewOnlyOn": "Modul doar vizualizare este activat. Faceți clic pentru a trimite din nou intrări.",
+          "viewOnlyOff": "Activează modul doar vizualizare"
+        },
+        "disabled": "Remote Desktop este dezactivat. Un administrator îl poate activa în Setări.",
+        "viewOnlyStarted": "Doar vizualizare: mouse-ul și tastatura nu sunt transmise"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Deschis în Windows Remote Desktop",
+        "nativeRdpFailed": "Nu s-a putut deschide Windows Remote Desktop",
+        "openNativeRdp": "Deschide în Windows Remote Desktop",
+        "guac": {
+          "toolbar": "Bara de instrumente",
+          "connection": "Conexiune",
+          "authentication": "Autentificare",
+          "storedCredential": "Date de autentificare stocate",
+          "authMethod": "Metoda de autentificare",
+          "authTypeDirect": "Directă",
+          "authTypeCredential": "Date de autentificare",
+          "authTypeNone": "Niciuna",
+          "authTypeNoneDesc": "Nu sunt stocate date de autentificare. Vei fi solicitat să introduci numele de utilizator și parola de fiecare dată când te conectezi; acestea nu sunt salvate.",
+          "selectCredential": "Selectează o metodă de autentificare...",
+          "connectionSettings": "Setări conexiune",
+          "displaySettings": "Setări afișaj",
+          "audioSettings": "Setări audio",
+          "rdpPerformance": "Performanță RDP",
+          "deviceRedirection": "Redirecționare dispozitive",
+          "session": "Sesiune",
+          "gateway": "Gateway",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Clipboard",
+          "sessionRecording": "Înregistrare sesiune",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "Setări VNC",
+          "terminalSettings": "Setări terminal",
+          "rdpPort": "Port RDP",
+          "username": "Nume utilizator",
+          "password": "Parolă",
+          "passwordSaved": "Parola a fost salvată, tastează pentru a o modifica",
+          "domain": "Domeniu",
+          "securityMode": "Mod de securitate",
+          "width": "Lățime",
+          "height": "Înălțime",
+          "dpi": "DPI",
+          "clientName": "Nume client",
+          "initialProgram": "Program inițial",
+          "serverLayout": "Aranjament server",
+          "timezone": "Fus orar",
+          "loadBalanceInfo": "Informații echilibrare sarcină / Cookie",
+          "kdcUrl": "Adresa KDC Kerberos",
+          "kdcUrlDesc": "Controller de domeniu pentru autentificarea Kerberos, pentru conturile din Protected Users. Necesită motorul integrat, gazda introdusă prin numele DNS și domeniul completat. Lasă gol pentru NTLM.",
+          "loadBalanceInfoDesc": "Cookie pentru brokerul de conexiuni RD pentru echilibrarea sarcinii în ferma RDS (de ex. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "Proxy guacd (opțional)",
+          "guacdHostname": "Gazdă guacd",
+          "guacdHostnamePlaceholder": "Implicit global",
+          "guacdPort": "Port guacd",
+          "guacdProxyDesc": "Termix se conectează direct la acest gazdă. Setează un server guacd doar dacă această gazdă trebuie să treacă prin propriul tău guacd. Lasă necompletat pentru a folosi setarea globală.",
+          "guacdAdminOnly": "Doar administratorii pot modifica serverul guacd pentru o gazdă.",
+          "guacdSaveHostFirst": "Salvează mai întâi gazda, apoi setează serverul său guacd aici.",
+          "guacdSave": "Salvează serverul guacd",
+          "guacdSaved": "Serverul guacd a fost salvat",
+          "guacdSaveFailed": "Nu s-a putut salva serverul guacd",
+          "gatewayHostname": "Nume gazdă gateway",
+          "gatewayPort": "Port gateway",
+          "gatewayUsername": "Nume utilizator gateway",
+          "gatewayPassword": "Parola Gateway",
+          "gatewayDomain": "Domeniu Gateway",
+          "gatewayNote": "RD Gateway necesită un guacd extern. Gazdele cu un gateway se conectează la acesta când este configurat, în setările Remote Desktop sau sub Proxy guacd.",
+          "remoteAppProgram": "Program RemoteApp",
+          "workingDirectory": "Director de lucru",
+          "arguments": "Argumente",
+          "normalizeLineEndings": "Normalizare terminări de linie",
+          "macAddress": "Adresă MAC",
+          "broadcastAddress": "Adresă de broadcast",
+          "udpPort": "Port UDP",
+          "waitTimeS": "Timp de așteptare (s)",
+          "driveName": "Nume unitate",
+          "ignoreCertificate": "Ignoră certificatul",
+          "ignoreCertificateDesc": "Permite conexiuni la gazde cu certificate auto-semnate",
+          "forceLossless": "Forțează fără pierderi",
+          "forceLosslessDesc": "Forțează codarea imaginii fără pierderi (calitate mai mare, lățime de bandă mai mare)",
+          "disableAudio": "Dezactivează audio",
+          "disableAudioDesc": "Oprește tot audio din sesiunea remote",
+          "enableAudioInput": "Activează intrare audio (microfon)",
+          "enableAudioInputDesc": "Redirecționează microfonul local către sesiunea remote | Doar cu un guacd extern",
+          "wallpaper": "Imagine de fundal",
+          "wallpaperDesc": "Afișează imaginea de fundal a desktopului (dezactivarea îmbunătățește performanța)",
+          "theming": "Teme vizuale",
+          "themingDesc": "Activează temele și stilurile vizuale",
+          "fontSmoothing": "Netezire fonturi",
+          "fontSmoothingDesc": "Activează randarea fonturilor ClearType",
+          "fullWindowDrag": "Tragere fereastră completă",
+          "fullWindowDragDesc": "Afișează conținutul ferestrei în timpul tragerii",
+          "desktopComposition": "Compoziție desktop",
+          "desktopCompositionDesc": "Activează efectele de sticlă Aero",
+          "menuAnimations": "Animații meniu",
+          "menuAnimationsDesc": "Activează animațiile de estompare și alunecare ale meniului",
+          "disableBitmapCaching": "Dezactivează cache-ul bitmap",
+          "disableBitmapCachingDesc": "Dezactivează cache-ul bitmap (poate ajuta la probleme de afișare) | Doar cu un guacd extern",
+          "disableOffscreenCaching": "Dezactivează cache-ul offscreen",
+          "disableOffscreenCachingDesc": "Dezactivează cache-ul offscreen | Doar cu un guacd extern",
+          "disableGlyphCaching": "Dezactivează cache-ul glyph",
+          "disableGlyphCachingDesc": "Dezactivează cache-ul glyph | Doar cu un guacd extern",
+          "enableGfx": "Activează GFX",
+          "enableGfxDesc": "Folosește pipeline-ul grafic RemoteFX | Doar cu un guacd extern",
+          "enablePrinting": "Activează imprimarea",
+          "enablePrintingDesc": "Redirecționează imprimantele locale către sesiunea remote",
+          "enableDriveRedirection": "Activează redirecționarea unităților",
+          "enableDriveRedirectionDesc": "Mapare un folder local ca unitate în sesiunea remote",
+          "disableDownload": "Dezactivează descărcarea",
+          "disableDownloadDesc": "Previne descărcarea fișierelor din sesiunea remote",
+          "disableUpload": "Dezactivează încărcarea",
+          "disableUploadDesc": "Previne încărcarea fișierelor în sesiunea remote",
+          "enableTouch": "Activează atingerea",
+          "enableTouchDesc": "Activează redirecționarea inputului tactil | Doar cu un guacd extern",
+          "consoleSession": "Sesiune consolă",
+          "consoleSessionDesc": "Conectează-te la consolă (sesiunea 0) în loc de o sesiune nouă",
+          "sendWolPacket": "Trimite pachet WOL",
+          "sendWolPacketDesc": "Trimite un pachet magic pentru a trezi această gazdă înainte de conectare",
+          "disableCopy": "Dezactivează copierea",
+          "disableCopyDesc": "Previne copierea textului din sesiunea remote",
+          "disablePaste": "Dezactivează lipirea",
+          "disablePasteDesc": "Previne lipirea textului în sesiunea remote",
+          "excludeOutput": "Exclude ieșirea",
+          "excludeOutputDesc": "Nu înregistra ieșirea ecranului (doar metadate)",
+          "excludeMouse": "Exclude mouse-ul",
+          "excludeMouseDesc": "Nu înregistra mișcările mouse-ului",
+          "includeKeystrokes": "Include tastele apăsate",
+          "includeKeystrokesDesc": "Înregistrează tastele apăsate brute în plus față de ieșirea ecranului",
+          "vncPort": "Port VNC",
+          "vncPassword": "Parolă VNC",
+          "vncUsernameOptional": "Nume utilizator (opțional)",
+          "vncLeaveBlank": "Lasă necompletat dacă nu este necesar",
+          "cursorMode": "Mod cursor",
+          "swapRedBlue": "Inversează Roșu/Albastru",
+          "swapRedBlueDesc": "Inversează canalele de culoare roșu și albastru (rezolvă unele probleme de culoare)",
+          "readOnly": "Doar citire",
+          "readOnlyDesc": "Vizualizează ecranul remote fără a trimite nicio intrare",
+          "telnetPort": "Port Telnet",
+          "terminalType": "Tip terminal",
+          "fontName": "Nume font",
+          "fontNameDesc": "Doar cu un guacd extern. Motorul integrat folosește propriul font monospace.",
+          "fontSize": "Dimensiune font",
+          "colorScheme": "Schema de culori",
+          "backspaceKey": "Tasta Backspace",
+          "colorDepth": "Adâncime culoare",
+          "resizeMethod": "Metodă redimensionare",
+          "driveNamePlaceholder": "Unitate Termix",
+          "options": {
+            "any": "Oricare",
+            "auto": "Automat",
+            "nlaExtended": "NLA Extins",
+            "color8": "8 biți",
+            "color16": "16 biți",
+            "color24": "24 biți",
+            "color32": "32 biți",
+            "displayUpdate": "Actualizare afișaj",
+            "reconnect": "Reconectare",
+            "preserve": "Păstrează",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Local",
+            "remote": "Remote",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Negru pe Alb",
+            "whiteOnBlack": "Alb pe Negru",
+            "grayOnBlack": "Gri pe Negru",
+            "greenOnBlack": "Verde pe Negru"
+          },
+          "ardSettings": "Setări Apple Remote Desktop",
+          "ardPort": "Port ARD",
+          "ardPassword": "Parola macOS",
+          "ardUsername": "Numele de utilizator macOS",
+          "ardLeaveBlank": "Lăsați necompletat pentru o parolă doar VNC"
+        },
+        "remoteDesktop": "Desktop Remote",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Rețea Virtuală",
+        "unencryptedShell": "Shell necriptat",
+        "remoteDesktopNotes": "Note",
+        "userDefaultsNote": "Setările pe care le lași nemodificate urmează valorile implicite ale gazdei.",
+        "connectionOriginNote": "În aplicația desktop, RDP, VNC și Telnet rulează pe acest dispozitiv când gazda este lăsată pe Implicit, la fel ca SSH. Alegeți Server remote pentru a le rula pe server.",
+        "docsLink": "Vezi documentația",
+        "connectionOriginGuacamoleNote": "RDP, VNC și Telnet rulează implicit pe acest dispozitiv, la fel ca SSH. Alegeți Server remote pentru a le rula pe server.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Partajarea ecranului Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Configurează desktopul remote",
+        "guacdBuiltin": "Desktopul remote rulează integrat în Termix, deci nu este nimic de configurat aici.",
+        "guacdIntro": "Desktopul remote este configurat să folosească propriul dvs. guacd. Verificați dacă răspunde sau indicați-i Termix unde se află.",
+        "guacdChecking": "Se caută guacd",
+        "guacdConnected": "guacd rulează la {{address}}",
+        "guacdMissing": "guacd nu răspunde la {{address}}",
+        "guacdMissingDesc": "Poți continua și să îl configurezi mai târziu. Sesiunile de desktop remote nu se vor conecta până când acesta răspunde.",
+        "guacdCheckFailed": "Nu s-a putut verifica guacd",
+        "guacdComposeTitle": "Adaugă-l în fișierul docker compose",
+        "guacdSaveAndCheck": "Salvează și verifică",
+        "guacdEnvNote": "Dacă GUACD_URL, GUACD_HOST sau GUACD_PORT sunt setate pe server, acestea au prioritate față de această setare."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Adâncime de culoare",
+            "description": "Folosit pentru host-urile RDP care lasă această setare pe valoarea implicită."
+          },
+          "resizeMethod": {
+            "label": "Metoda de redimensionare",
+            "description": "Cum ecranul remote urmărește dimensiunea ferestrei."
+          },
+          "resizeDisplayUpdate": "Actualizare afișaj",
+          "resizeReconnect": "Reconectare",
+          "inherit": "Moștenește",
+          "on": "Activat",
+          "off": "Dezactivat",
+          "forceLossless": {
+            "label": "Forțează fără pierderi",
+            "description": "Forțează codarea imaginii fără pierderi (calitate mai mare, mai multă lățime de bandă)"
+          },
+          "enableWallpaper": {
+            "label": "Imagine de fundal",
+            "description": "Afișează imaginea de fundal a desktopului (dezactivarea îmbunătățește performanța)"
+          },
+          "enableFontSmoothing": {
+            "label": "Netezirea fonturilor",
+            "description": "Activează randarea fonturilor ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "Compoziția desktopului",
+            "description": "Activează efectele de sticlă Aero"
+          },
+          "disableAudio": {
+            "label": "Dezactivează audio",
+            "description": "Oprește tot audio-ul din sesiunea remote"
+          },
+          "enablePrinting": {
+            "label": "Activează imprimarea",
+            "description": "Redirecționează imprimantele locale către sesiunea remote"
+          },
+          "enableDrive": {
+            "label": "Activează redirecționarea unităților",
+            "description": "Mapare un folder local ca unitate în sesiunea remote"
+          },
+          "disableCopy": {
+            "label": "Dezactivează copierea",
+            "description": "Previne copierea textului din sesiunea remote"
+          },
+          "disablePaste": {
+            "label": "Dezactivează lipirea",
+            "description": "Previne lipirea textului în sesiunea remote"
+          },
+          "colorDepth16": "16 biți",
+          "colorDepth24": "24 biți",
+          "colorDepth32": "32 biți",
+          "quickConnectViewOnly": {
+            "label": "Începe sesiunile Quick Connect în modul doar vizualizare",
+            "description": "Sesiunile Quick Connect RDP, VNC și ARD se deschid fără a trimite intrările de la mouse și tastatură. Activați intrările din bara de instrumente când doriți să interacționați."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Activează Desktop Remote",
+            "description": "Permiteți conexiunile RDP, VNC și Telnet."
+          },
+          "useGuacd": {
+            "label": "Folosește un guacd extern",
+            "description": "Termix rulează singur RDP, VNC și Telnet. Activează această opțiune pentru a le redirecționa către propriul tău serviciu guacd. Variabila REMOTE_DESKTOP_ENGINE anulează această setare."
+          },
+          "guacdUrl": {
+            "label": "URL-ul guacd",
+            "description": "Unde ascultă guacd, sub forma host:port. Variabilele de mediu GUACD_URL, GUACD_HOST și GUACD_PORT suprascriu această setare.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Adrese guacd per host"
+          },
+          "hostGuacdMigrated": {
+            "label": "Adresele guacd per host au fost mutate"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "Port RDP"
+          },
+          "vncPort": {
+            "label": "Port VNC"
+          },
+          "telnetPort": {
+            "label": "Port Telnet"
+          },
+          "rdpSecurity": {
+            "label": "Modul de securitate RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "Ignoră erorile de certificat"
+          },
+          "guacamoleConfig": {
+            "label": "Setări de conexiune"
+          },
+          "enableToolbar": {
+            "label": "Bara de instrumente pentru desktop remote",
+            "description": "Afișează bara de instrumente în sesiunile RDP, VNC, ARD și Telnet."
+          },
+          "displayGroup": "Afișaj",
+          "displayDefaultsTab": "Desktop Remote",
+          "toolbarPosition": {
+            "label": "Poziția barei de instrumente",
+            "description": "Afișează bara de instrumente deasupra sau sub sesiune.",
+            "top": "Sus",
+            "bottom": "Jos"
+          },
+          "toolbarLabels": {
+            "label": "Etichetele barei de instrumente",
+            "description": "Afișează numele lângă pictograme sau doar pictograme. Numele se ascund automat când spațiul este insuficient.",
+            "labeled": "Pictograme și nume",
+            "icons": "Doar pictograme"
+          },
+          "toolbarButtons": {
+            "label": "Butoane din bara de instrumente",
+            "description": "Alege care butoane să fie afișate și în ce ordine. Butoanele care nu încap vor apărea în meniul Mai mult.",
+            "reset": "Resetează",
+            "moveUp": "Mută în sus",
+            "moveDown": "Mută în jos"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "Port ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Port IP direct RustDesk"
+          },
+          "rustdeskId": {
+            "label": "ID RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "Acces IP direct RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Sesiuni directe IP necriptate RustDesk"
+          },
+          "rustdeskIdServer": {
+            "label": "Server RustDesk ID"
+          },
+          "rustdeskRelayServer": {
+            "label": "Server de retransmisie RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "Cheia serverului RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Port Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "PC Moonlight Web"
+          },
+          "moonlightAppId": {
+            "label": "Aplicație Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "Rata de biți Moonlight"
+          },
+          "moonlightFps": {
+            "label": "Rata de cadre Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "Transport Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "Reconectare automată RDP",
+            "description": "Reconectează când o sesiune RDP este pierdută. Dezactivați pentru a reconecta manual și a evita întreruperea sesiunilor deschise din alt client."
+          },
+          "rdpAutoResize": {
+            "label": "Redimensionare automată RDP",
+            "description": "Ajustează rezoluția remote când fereastra își schimbă dimensiunea. Dezactivați pentru a păstra dimensiunea aleasă la conectare până la reconectare."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Conectează-te cu RDP",
+        "connectVnc": "Conectează-te cu VNC",
+        "connectTelnet": "Conectează-te cu Telnet",
+        "connectArd": "Conectează-te cu Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Partajează sesiuni de desktop remote",
+          "description": "Permite ca partajarea sesiunilor și camerele de colaborare să afișeze sesiunile RDP, VNC și Telnet ale acestui utilizator altora."
+        },
+        "monitor": {
+          "title": "Supravegherea sesiunilor de desktop remote ale tuturor utilizatorilor",
+          "description": "Permite altor funcții, cum ar fi Înregistrarea sesiunilor, să listeze, să supravegheze și să încheie sesiunile RDP, VNC și Telnet ale fiecărui utilizator."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Server remote necesar. Conectează un server remote în Setări pentru a folosi acest tip de conexiune."
+      },
+      "plugin": {
+        "name": "Desktop Remote",
+        "description": "Sesiuni RDP, VNC și Telnet în browser, cu clipboard, transfer de fișiere, partajare și înregistrare."
+      },
+      "operations": {
+        "check": {
+          "title": "Verificarea porturilor de desktop remote"
+        },
+        "ports": {
+          "title": "Desktop remote"
+        },
+        "sessions": {
+          "title": "Deschiderea sesiunilor remote"
+        },
+        "session": {
+          "title": "Sesiuni remote",
+          "protocol": "Tip",
+          "started": "Început"
+        }
+      },
+      "card": {
+        "title": "Sesiuni remote",
+        "loading": "Se încarcă...",
+        "empty": "Nicio sesiune remote deschisă"
+      }
     }
   }
 }

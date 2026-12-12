@@ -3655,6 +3655,558 @@
         "limits": "Sử dụng SMB 2 với NTLMv2. Các thư mục chia sẻ yêu cầu SMB 3, mã hóa hoặc ký, như Windows 11 24H2 theo mặc định, hiện chưa được hỗ trợ.",
         "guestNote": "Kết nối với tư cách khách mà không cần mật khẩu."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Đang kết nối đến phiên {{type}}...",
+        "checkingGuacd": "Đang kiểm tra dịch vụ máy tính từ xa...",
+        "requestingToken": "Đang yêu cầu mã thông báo kết nối {{type}}...",
+        "openingSession": "Đang mở phiên {{type}}...",
+        "negotiating": "Đang thương lượng bắt tay {{type}}...",
+        "reconnectingAfterLost": "Kết nối bị ngắt khi tab đang ẩn. Đang kết nối lại...",
+        "connectionLost": "Kết nối bị ngắt và không thể khôi phục. Hãy kết nối lại để thử một lần nữa.",
+        "sessionReady": "Phiên {{type}} đã sẵn sàng",
+        "connectionError": "Lỗi kết nối",
+        "clipboardWaiting": "Đã sao chép văn bản trong phiên làm việc. Nhấp chuột hoặc nhấn phím ở đây để dán vào bộ nhớ tạm của bạn. Mở Termix qua HTTPS để sao chép ngay lập tức.",
+        "failedToConnect": "Không thể lấy mã thông báo kết nối",
+        "requestAccess": "Yêu cầu quyền truy cập",
+        "verifyAccess": "Xác minh",
+        "hostNotFound": "Không tìm thấy máy chủ",
+        "noHostSelected": "Chưa chọn máy chủ",
+        "guacdUnavailable": "Dịch vụ guacd bên ngoài không phản hồi. Vui lòng kiểm tra xem nó có đang chạy không, hoặc tắt tùy chọn \"Sử dụng guacd bên ngoài\" trong cài đặt Màn hình từ xa.",
+        "credentialPromptTitle": "Nhập thông tin đăng nhập RDP",
+        "credentialPromptDescription": "Máy chủ này được đặt để yêu cầu thông tin đăng nhập khi kết nối. Chúng chỉ được dùng cho phiên này và không được lưu lại.",
+        "connect": "Kết nối",
+        "files": {
+          "title": "Tệp ổ đĩa",
+          "parent": "Thư mục cha",
+          "refresh": "Làm mới",
+          "empty": "Thư mục này trống",
+          "listFailed": "Không thể đọc thư mục này",
+          "download": "Tải xuống",
+          "downloadFailed": "Không thể tải xuống {{name}}",
+          "upload": "Tải lên tệp",
+          "uploading": "Đang tải lên {{name}}...",
+          "uploaded": "Đã tải lên {{name}}",
+          "uploadFailed": "Không thể tải lên {{name}}",
+          "uploadDisabled": "Chức năng tải lên bị vô hiệu hóa cho kết nối này",
+          "driveUnavailable": "Bật chuyển hướng ổ đĩa RDP trước khi tải lên tệp",
+          "driveNotWritable": "Termix không thể ghi vào thư mục ổ đĩa. Vui lòng kiểm tra biến RDP_DRIVE_PATH (hoặc GUACD_DRIVE_PATH nếu dùng guacd bên ngoài) và các quyền truy cập liên quan.",
+          "dropToUpload": "Thả tệp để tải lên"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Khóa màn hình)",
+          "winKey": "Phím Windows",
+          "superL": "Super+L (Khóa màn hình)",
+          "superKey": "Phím Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (Khóa màn hình)",
+          "cmdKey": "Phím Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (giữ - nhấp để thả)",
+          "stickyInactive": "{{key}} (nhấp để giữ)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Mũi tên lên",
+          "arrowDown": "Mũi tên xuống",
+          "arrowLeft": "Mũi tên trái",
+          "arrowRight": "Mũi tên phải",
+          "fnToggle": "Phím chức năng",
+          "zoomIn": "Phóng to",
+          "zoomOut": "Thu nhỏ",
+          "resetZoom": "Đặt lại mức phóng to/thu nhỏ",
+          "fitToScreen": "Vừa màn hình",
+          "switchToTrackpad": "Chuyển sang chế độ touchpad (kéo để di chuyển con trỏ, chạm để nhấp)",
+          "switchToTouch": "Chuyển sang chế độ cảm ứng (chạm trực tiếp vào nơi bạn muốn nhấp)",
+          "label": "Thanh công cụ màn hình từ xa",
+          "more": "Thêm",
+          "items": {
+            "files": "Tệp tin",
+            "touchMode": "Chế độ cảm ứng",
+            "zoom": "Thu phóng",
+            "lock": "Khóa màn hình",
+            "metaKey": "Phím hệ thống",
+            "modifiers": "Phím sửa đổi dính",
+            "arrows": "Phím mũi tên",
+            "forceQuit": "Buộc thoát",
+            "macLock": "Khóa màn hình",
+            "spotlight": "Spotlight",
+            "logoff": "Đăng xuất",
+            "record": "Ghi lại",
+            "softKeyboard": "Bàn phím",
+            "paste": "Dán",
+            "viewOnly": "Chỉ xem"
+          },
+          "hints": {
+            "files": "Hiển thị khi ổ RDP đã bật",
+            "touchMode": "Chỉ trên màn hình cảm ứng",
+            "modifiers": "Ctrl, Alt, Shift và phím hệ thống sẽ được giữ nguyên cho đến khi nhấn phím tiếp theo",
+            "logoff": "Đăng xuất khỏi Windows bằng cách chạy lệnh logoff từ hộp Run. Phiên làm việc phải đang mở và hiển thị màn hình desktop.",
+            "record": "Bắt đầu hoặc dừng ghi lại phiên làm việc này. Cần có plugin Session Recording và công cụ ghi tích hợp.",
+            "softKeyboard": "Hiển thị bàn phím trên màn hình trên điện thoại hoặc máy tính bảng",
+            "viewOnly": "Ngừng gửi thao tác chuột và bàn phím, cho phép bạn quan sát mà không thay đổi bất kỳ điều gì."
+          },
+          "option": "Tùy chọn",
+          "logoffConfirm": "Đăng xuất khỏi phiên Windows này? Các công việc chưa lưu sẽ bị mất.",
+          "recordStart": "Bắt đầu ghi lại",
+          "recordStop": "Dừng ghi lại",
+          "recordStarted": "Đã bắt đầu ghi lại",
+          "recordStopped": "Đã lưu bản ghi vào Session Recording",
+          "recordFailed": "Không thể thay đổi bản ghi",
+          "recordRequired": "Quản trị viên đã yêu cầu ghi lại phiên trên máy chủ này",
+          "recordRequiredLabel": "Đang ghi (bắt buộc)",
+          "showKeyboard": "Hiển thị bàn phím",
+          "pasteUnavailable": "Không thể đọc khay nhớ tạm. Hãy tập trung vào phiên làm việc và nhấn phím tắt dán.",
+          "viewOnlyOn": "Chế độ chỉ xem đang bật. Nhấp để gửi đầu vào trở lại",
+          "viewOnlyOff": "Bật chế độ chỉ xem"
+        },
+        "disabled": "Màn hình từ xa đang bị tắt. Quản trị viên có thể bật tính năng này trong Cài đặt.",
+        "viewOnlyStarted": "Chỉ xem: thao tác chuột và bàn phím của bạn không được gửi"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Đã mở trong Windows Remote Desktop",
+        "nativeRdpFailed": "Không thể mở Windows Remote Desktop",
+        "openNativeRdp": "Mở trong Windows Remote Desktop",
+        "guac": {
+          "toolbar": "Thanh công cụ",
+          "connection": "Kết nối",
+          "authentication": "Xác thực",
+          "storedCredential": "Thông tin đăng nhập đã lưu",
+          "authMethod": "Phương thức xác thực",
+          "authTypeDirect": "Trực tiếp",
+          "authTypeCredential": "Thông tin đăng nhập",
+          "authTypeNone": "Không có",
+          "authTypeNoneDesc": "Không lưu thông tin đăng nhập. Bạn sẽ được yêu cầu nhập tên người dùng và mật khẩu mỗi khi kết nối; chúng sẽ không được lưu lại.",
+          "selectCredential": "Chọn thông tin đăng nhập...",
+          "connectionSettings": "Cài đặt kết nối",
+          "displaySettings": "Cài đặt hiển thị",
+          "audioSettings": "Cài đặt âm thanh",
+          "rdpPerformance": "Hiệu suất RDP",
+          "deviceRedirection": "Chuyển hướng thiết bị",
+          "session": "Phiên làm việc",
+          "gateway": "Cổng kết nối",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Bảng tạm",
+          "sessionRecording": "Ghi lại phiên làm việc",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "Cài đặt VNC",
+          "terminalSettings": "Cài đặt terminal",
+          "rdpPort": "Cổng RDP",
+          "username": "Tên người dùng",
+          "password": "Mật khẩu",
+          "passwordSaved": "Mật khẩu đã lưu, nhập để thay đổi",
+          "domain": "Tên miền",
+          "securityMode": "Chế độ bảo mật",
+          "width": "Chiều rộng",
+          "height": "Chiều cao",
+          "dpi": "DPI",
+          "clientName": "Tên máy khách",
+          "initialProgram": "Chương trình khởi chạy",
+          "serverLayout": "Bố cục máy chủ",
+          "timezone": "Múi giờ",
+          "loadBalanceInfo": "Thông tin cân bằng tải / Cookie",
+          "kdcUrl": "Địa chỉ KDC Kerberos",
+          "kdcUrlDesc": "Máy chủ kiểm soát miền để đăng nhập Kerberos, dành cho tài khoản trong nhóm Protected Users. Cần sử dụng công cụ tích hợp, nhập máy chủ bằng tên DNS và điền đầy đủ tên miền. Để trống nếu dùng NTLM.",
+          "loadBalanceInfoDesc": "Cookie của RD Connection Broker để cân bằng tải cho cụm RDS (ví dụ: tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "Máy chủ trung gian guacd (tùy chọn)",
+          "guacdHostname": "Máy chủ guacd",
+          "guacdHostnamePlaceholder": "Mặc định toàn cục",
+          "guacdPort": "Cổng guacd",
+          "guacdProxyDesc": "Termix sẽ tự kết nối đến máy chủ này. Chỉ đặt máy chủ guacd nếu bạn muốn máy chủ này đi qua guacd riêng của bạn. Để trống để sử dụng cài đặt toàn cục.",
+          "guacdAdminOnly": "Chỉ quản trị viên mới có thể thay đổi máy chủ guacd cho một host.",
+          "guacdSaveHostFirst": "Hãy lưu host trước, sau đó thiết lập máy chủ guacd của nó ở đây.",
+          "guacdSave": "Lưu máy chủ guacd",
+          "guacdSaved": "Đã lưu máy chủ guacd",
+          "guacdSaveFailed": "Không thể lưu máy chủ guacd",
+          "gatewayHostname": "Tên máy chủ cổng kết nối",
+          "gatewayPort": "Cổng kết nối",
+          "gatewayUsername": "Tên người dùng cổng kết nối",
+          "gatewayPassword": "Mật khẩu Gateway",
+          "gatewayDomain": "Tên miền Gateway",
+          "gatewayNote": "RD Gateway yêu cầu một guacd bên ngoài. Các host có gateway sẽ kết nối đến nó khi được cấu hình, trong cài đặt Remote Desktop hoặc dưới mục guacd Proxy.",
+          "remoteAppProgram": "Chương trình RemoteApp",
+          "workingDirectory": "Thư mục làm việc",
+          "arguments": "Tham số",
+          "normalizeLineEndings": "Chuẩn hóa ký tự xuống dòng",
+          "macAddress": "Địa chỉ MAC",
+          "broadcastAddress": "Địa chỉ Broadcast",
+          "udpPort": "Cổng UDP",
+          "waitTimeS": "Thời gian chờ (giây)",
+          "driveName": "Tên ổ đĩa",
+          "ignoreCertificate": "Bỏ qua chứng chỉ",
+          "ignoreCertificateDesc": "Cho phép kết nối đến các host có chứng chỉ tự ký",
+          "forceLossless": "Buộc dùng mã hóa không mất dữ liệu",
+          "forceLosslessDesc": "Buộc dùng mã hóa hình ảnh không mất dữ liệu (chất lượng cao hơn, tốn băng thông hơn)",
+          "disableAudio": "Tắt âm thanh",
+          "disableAudioDesc": "Tắt tất cả âm thanh từ phiên làm việc từ xa",
+          "enableAudioInput": "Bật đầu vào âm thanh (Micro)",
+          "enableAudioInputDesc": "Chuyển tiếp micro cục bộ đến phiên làm việc từ xa | Chỉ hoạt động với guacd bên ngoài",
+          "wallpaper": "Hình nền",
+          "wallpaperDesc": "Hiển thị hình nền máy tính (tắt để cải thiện hiệu năng)",
+          "theming": "Giao diện chủ đề",
+          "themingDesc": "Bật các chủ đề và kiểu dáng trực quan",
+          "fontSmoothing": "Làm mượt phông chữ",
+          "fontSmoothingDesc": "Bật tính năng hiển thị phông chữ ClearType",
+          "fullWindowDrag": "Kéo thả toàn bộ cửa sổ",
+          "fullWindowDragDesc": "Hiển thị nội dung cửa sổ khi đang kéo thả",
+          "desktopComposition": "Kết hợp màn hình",
+          "desktopCompositionDesc": "Bật hiệu ứng kính Aero",
+          "menuAnimations": "Hoạt ảnh menu",
+          "menuAnimationsDesc": "Bật hoạt ảnh mờ và trượt của menu",
+          "disableBitmapCaching": "Tắt bộ nhớ đệm Bitmap",
+          "disableBitmapCachingDesc": "Tắt bộ nhớ đệm bitmap (có thể giúp giảm lỗi hiển thị) | Chỉ hoạt động với guacd bên ngoài",
+          "disableOffscreenCaching": "Tắt bộ nhớ đệm ngoài màn hình",
+          "disableOffscreenCachingDesc": "Tắt bộ nhớ đệm ngoài màn hình | Chỉ hoạt động với guacd bên ngoài",
+          "disableGlyphCaching": "Tắt bộ nhớ đệm Glyph",
+          "disableGlyphCachingDesc": "Tắt bộ nhớ đệm glyph | Chỉ hoạt động với guacd bên ngoài",
+          "enableGfx": "Bật GFX",
+          "enableGfxDesc": "Sử dụng đường ống đồ họa RemoteFX | Chỉ hoạt động với guacd bên ngoài",
+          "enablePrinting": "Bật in ấn",
+          "enablePrintingDesc": "Chuyển tiếp máy in cục bộ đến phiên làm việc từ xa",
+          "enableDriveRedirection": "Bật chuyển tiếp ổ đĩa",
+          "enableDriveRedirectionDesc": "Ánh xạ một thư mục cục bộ thành ổ đĩa trong phiên làm việc từ xa",
+          "disableDownload": "Tắt tải xuống",
+          "disableDownloadDesc": "Ngăn chặn tải tệp từ phiên làm việc từ xa",
+          "disableUpload": "Tắt tải lên",
+          "disableUploadDesc": "Ngăn chặn tải tệp lên phiên làm việc từ xa",
+          "enableTouch": "Bật cảm ứng",
+          "enableTouchDesc": "Bật chuyển tiếp đầu vào cảm ứng | Chỉ hoạt động với guacd bên ngoài",
+          "consoleSession": "Phiên Console",
+          "consoleSessionDesc": "Kết nối đến console (phiên 0) thay vì tạo phiên mới",
+          "sendWolPacket": "Gửi gói WOL",
+          "sendWolPacketDesc": "Gửi gói tin magic để đánh thức host này trước khi kết nối",
+          "disableCopy": "Tắt sao chép",
+          "disableCopyDesc": "Ngăn chặn sao chép văn bản từ phiên làm việc từ xa",
+          "disablePaste": "Tắt dán",
+          "disablePasteDesc": "Ngăn chặn dán văn bản vào phiên làm việc từ xa",
+          "excludeOutput": "Loại trừ đầu ra",
+          "excludeOutputDesc": "Không ghi lại đầu ra màn hình (chỉ ghi metadata)",
+          "excludeMouse": "Loại trừ chuột",
+          "excludeMouseDesc": "Không ghi lại chuyển động chuột",
+          "includeKeystrokes": "Bao gồm phím nhấn",
+          "includeKeystrokesDesc": "Ghi lại các phím nhấn thô cùng với đầu ra màn hình",
+          "vncPort": "Cổng VNC",
+          "vncPassword": "Mật khẩu VNC",
+          "vncUsernameOptional": "Tên người dùng (tùy chọn)",
+          "vncLeaveBlank": "Để trống nếu không bắt buộc",
+          "cursorMode": "Chế độ con trỏ",
+          "swapRedBlue": "Đổi chỗ Đỏ/Xanh dương",
+          "swapRedBlueDesc": "Đổi chỗ kênh màu đỏ và xanh dương (sửa một số vấn đề về màu sắc)",
+          "readOnly": "Chỉ đọc",
+          "readOnlyDesc": "Xem màn hình từ xa mà không gửi bất kỳ đầu vào nào",
+          "telnetPort": "Cổng Telnet",
+          "terminalType": "Loại thiết bị đầu cuối",
+          "fontName": "Tên phông chữ",
+          "fontNameDesc": "Chỉ hoạt động với guacd bên ngoài. Engine tích hợp sử dụng phông chữ monospace riêng của nó.",
+          "fontSize": "Cỡ chữ",
+          "colorScheme": "Bảng màu",
+          "backspaceKey": "Phím Backspace",
+          "colorDepth": "Độ sâu màu",
+          "resizeMethod": "Phương pháp thay đổi kích thước",
+          "driveNamePlaceholder": "Ổ đĩa Termix",
+          "options": {
+            "any": "Bất kỳ",
+            "auto": "Tự động",
+            "nlaExtended": "NLA Mở rộng",
+            "color8": "8-bit",
+            "color16": "16-bit",
+            "color24": "24-bit",
+            "color32": "32-bit",
+            "displayUpdate": "Cập nhật hiển thị",
+            "reconnect": "Kết nối lại",
+            "preserve": "Giữ nguyên",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Cục bộ",
+            "remote": "Từ xa",
+            "failsafe": "an toàn",
+            "blackOnWhite": "Đen trên Trắng",
+            "whiteOnBlack": "Trắng trên Đen",
+            "grayOnBlack": "Xám trên Đen",
+            "greenOnBlack": "Xanh lá trên Đen"
+          },
+          "ardSettings": "Cài đặt Apple Remote Desktop",
+          "ardPort": "Cổng ARD",
+          "ardPassword": "Mật khẩu macOS",
+          "ardUsername": "Tên người dùng macOS",
+          "ardLeaveBlank": "Để trống nếu chỉ dùng mật khẩu VNC"
+        },
+        "remoteDesktop": "Màn hình từ xa",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Mạng ảo",
+        "unencryptedShell": "Shell không mã hóa",
+        "remoteDesktopNotes": "Ghi chú",
+        "userDefaultsNote": "Các cài đặt bạn để nguyên sẽ theo mặc định của máy chủ.",
+        "connectionOriginNote": "Trên ứng dụng máy tính để bàn, RDP, VNC và Telnet sẽ chạy trên thiết bị này khi máy chủ để ở chế độ Mặc định, giống như SSH. Chọn Máy chủ từ xa để chạy chúng trên máy chủ thay thế.",
+        "docsLink": "Xem tài liệu",
+        "connectionOriginGuacamoleNote": "RDP, VNC và Telnet mặc định chạy trên thiết bị này, giống như SSH. Chọn Máy chủ từ xa để chạy chúng trên máy chủ thay thế.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Chia sẻ màn hình Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Cài đặt màn hình từ xa",
+        "guacdBuiltin": "Màn hình từ xa được tích hợp sẵn trong Termix, nên không cần thiết lập gì thêm ở đây.",
+        "guacdIntro": "Màn hình từ xa được cấu hình để sử dụng guacd của riêng bạn. Hãy kiểm tra xem nó có phản hồi không, hoặc chỉ Termix đến nó.",
+        "guacdChecking": "Đang tìm guacd",
+        "guacdConnected": "guacd đang chạy tại {{address}}",
+        "guacdMissing": "guacd không phản hồi tại {{address}}",
+        "guacdMissingDesc": "Bạn có thể tiếp tục và cài đặt sau. Các phiên màn hình từ xa sẽ không kết nối cho đến khi nó phản hồi.",
+        "guacdCheckFailed": "Không thể kiểm tra guacd",
+        "guacdComposeTitle": "Thêm nó vào tệp docker compose của bạn",
+        "guacdSaveAndCheck": "Lưu và kiểm tra",
+        "guacdEnvNote": "Nếu GUACD_URL, GUACD_HOST hoặc GUACD_PORT được đặt trên máy chủ, chúng sẽ ưu tiên hơn cài đặt này."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Độ sâu màu",
+            "description": "Dùng cho các máy chủ RDP giữ nguyên cài đặt mặc định."
+          },
+          "resizeMethod": {
+            "label": "Phương thức thay đổi kích thước",
+            "description": "Cách màn hình từ xa điều chỉnh theo kích thước cửa sổ."
+          },
+          "resizeDisplayUpdate": "Cập nhật hiển thị",
+          "resizeReconnect": "Kết nối lại",
+          "inherit": "Kế thừa",
+          "on": "Bật",
+          "off": "Tắt",
+          "forceLossless": {
+            "label": "Buộc không mất dữ liệu",
+            "description": "Buộc mã hóa hình ảnh không mất dữ liệu (chất lượng cao hơn, tốn nhiều băng thông hơn)"
+          },
+          "enableWallpaper": {
+            "label": "Hình nền",
+            "description": "Hiển thị hình nền máy tính (tắt để cải thiện hiệu năng)"
+          },
+          "enableFontSmoothing": {
+            "label": "Làm mịn phông chữ",
+            "description": "Bật hiển thị phông chữ ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "Kết hợp màn hình",
+            "description": "Bật hiệu ứng kính Aero"
+          },
+          "disableAudio": {
+            "label": "Tắt âm thanh",
+            "description": "Tắt tất cả âm thanh từ phiên làm việc từ xa"
+          },
+          "enablePrinting": {
+            "label": "Bật in ấn",
+            "description": "Chuyển hướng máy in cục bộ đến phiên làm việc từ xa"
+          },
+          "enableDrive": {
+            "label": "Bật chuyển hướng ổ đĩa",
+            "description": "Ánh xạ một thư mục cục bộ thành ổ đĩa trong phiên làm việc từ xa"
+          },
+          "disableCopy": {
+            "label": "Tắt sao chép",
+            "description": "Ngăn sao chép văn bản từ phiên làm việc từ xa"
+          },
+          "disablePaste": {
+            "label": "Tắt dán",
+            "description": "Ngăn dán văn bản vào phiên làm việc từ xa"
+          },
+          "colorDepth16": "16-bit",
+          "colorDepth24": "24-bit",
+          "colorDepth32": "32-bit",
+          "quickConnectViewOnly": {
+            "label": "Bắt đầu phiên Kết nối nhanh ở chế độ chỉ xem",
+            "description": "Các phiên RDP, VNC và ARD của Kết nối nhanh sẽ mở mà không gửi thao tác chuột và bàn phím. Bật đầu vào từ thanh công cụ khi bạn muốn tương tác."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Bật máy tính từ xa",
+            "description": "Cho phép kết nối RDP, VNC và Telnet."
+          },
+          "useGuacd": {
+            "label": "Sử dụng guacd bên ngoài",
+            "description": "Termix tự chạy RDP, VNC và Telnet. Bật tùy chọn này để chuyển chúng đến guacd của bạn. REMOTE_DESKTOP_ENGINE sẽ ghi đè cài đặt này."
+          },
+          "guacdUrl": {
+            "label": "URL của guacd",
+            "description": "Nơi guacd lắng nghe, dưới dạng host:port. Các biến môi trường GUACD_URL, GUACD_HOST và GUACD_PORT sẽ ghi đè lên cài đặt này.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Địa chỉ guacd cho từng máy chủ"
+          },
+          "hostGuacdMigrated": {
+            "label": "Địa chỉ guacd cho từng máy chủ đã được di chuyển"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "Cổng RDP"
+          },
+          "vncPort": {
+            "label": "Cổng VNC"
+          },
+          "telnetPort": {
+            "label": "Cổng Telnet"
+          },
+          "rdpSecurity": {
+            "label": "Chế độ bảo mật RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "Bỏ qua lỗi chứng chỉ"
+          },
+          "guacamoleConfig": {
+            "label": "Cài đặt kết nối"
+          },
+          "enableToolbar": {
+            "label": "Thanh công cụ máy tính từ xa",
+            "description": "Hiển thị thanh công cụ trong các phiên RDP, VNC, ARD và Telnet."
+          },
+          "displayGroup": "Hiển thị",
+          "displayDefaultsTab": "Máy tính từ xa",
+          "toolbarPosition": {
+            "label": "Vị trí thanh công cụ",
+            "description": "Hiển thị thanh công cụ phía trên hoặc phía dưới phiên làm việc.",
+            "top": "Trên cùng",
+            "bottom": "Dưới cùng"
+          },
+          "toolbarLabels": {
+            "label": "Nhãn thanh công cụ",
+            "description": "Hiển thị tên bên cạnh biểu tượng, hoặc chỉ hiển thị biểu tượng. Tên sẽ tự động ẩn khi không còn đủ không gian.",
+            "labeled": "Biểu tượng và tên",
+            "icons": "Chỉ biểu tượng"
+          },
+          "toolbarButtons": {
+            "label": "Nút thanh công cụ",
+            "description": "Chọn nút hiển thị và thứ tự của chúng. Các nút không vừa sẽ nằm trong menu Thêm.",
+            "reset": "Đặt lại",
+            "moveUp": "Di chuyển lên",
+            "moveDown": "Di chuyển xuống"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "Cổng ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Cổng IP trực tiếp RustDesk"
+          },
+          "rustdeskId": {
+            "label": "ID RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "Truy cập IP trực tiếp RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Phiên RustDesk trực tiếp qua IP không mã hóa"
+          },
+          "rustdeskIdServer": {
+            "label": "Máy chủ ID RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "Máy chủ trung chuyển RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "Khóa máy chủ RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Cổng Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "PC Moonlight Web"
+          },
+          "moonlightAppId": {
+            "label": "Ứng dụng Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "Tốc độ bit Moonlight"
+          },
+          "moonlightFps": {
+            "label": "Tốc độ khung hình Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "Giao thức truyền tải Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "Tự động kết nối lại RDP",
+            "description": "Kết nối lại khi phiên RDP bị mất. Tắt để kết nối lại thủ công và tránh làm gián đoạn các phiên được mở từ máy khách khác."
+          },
+          "rdpAutoResize": {
+            "label": "Tự động thay đổi kích thước RDP",
+            "description": "Điều chỉnh độ phân giải từ xa khi cửa sổ thay đổi kích thước. Tắt để giữ nguyên kích thước đã chọn khi kết nối cho đến khi kết nối lại."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Kết nối với RDP",
+        "connectVnc": "Kết nối với VNC",
+        "connectTelnet": "Kết nối với Telnet",
+        "connectArd": "Kết nối với Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Chia sẻ phiên máy tính từ xa",
+          "description": "Cho phép chia sẻ phiên và phòng cộng tác hiển thị các phiên RDP, VNC và Telnet của người dùng này cho người khác."
+        },
+        "monitor": {
+          "title": "Giám sát các phiên máy tính từ xa của mọi người",
+          "description": "Cho phép các tính năng khác, chẳng hạn như Ghi lại phiên, liệt kê, xem và kết thúc các phiên RDP, VNC và Telnet của tất cả người dùng."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Yêu cầu máy chủ từ xa. Kết nối máy chủ từ xa trong Cài đặt để sử dụng loại kết nối này."
+      },
+      "plugin": {
+        "name": "Máy tính từ xa",
+        "description": "Phiên RDP, VNC và Telnet trong trình duyệt của bạn, hỗ trợ clipboard, chuyển tệp, chia sẻ và ghi lại."
+      },
+      "operations": {
+        "check": {
+          "title": "Kiểm tra cổng máy tính từ xa"
+        },
+        "ports": {
+          "title": "Máy tính từ xa"
+        },
+        "sessions": {
+          "title": "Mở phiên từ xa"
+        },
+        "session": {
+          "title": "Phiên từ xa",
+          "protocol": "Loại",
+          "started": "Bắt đầu"
+        }
+      },
+      "card": {
+        "title": "Phiên từ xa",
+        "loading": "Đang tải...",
+        "empty": "Không có phiên từ xa đang mở"
+      }
     }
   }
 }

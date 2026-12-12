@@ -3760,6 +3760,558 @@
         "limits": "Kasutab SMB 2 koos NTLMv2-ga. Jagamised, mis nõuavad SMB 3, krüpteerimist või allkirjastamist, nagu Windows 11 24H2 vaikimisi, ei ole veel toetatud.",
         "guestNote": "Ühendub külalisena ilma paroolita."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Ühendamine {{type}} sessiooniga...",
+        "checkingGuacd": "Kaugjuhtimise teenuse kontrollimine...",
+        "requestingToken": "{{type}} ühendustokeni taotlemine...",
+        "openingSession": "{{type}} sessiooni avamine...",
+        "negotiating": "{{type}} käepigemise läbirääkimine...",
+        "reconnectingAfterLost": "Ühendus katkes, kui vaheleht oli peidetud. Ühenduse taastamine...",
+        "connectionLost": "Ühendus katkes ja seda ei õnnestunud taastada. Proovi uuesti ühenduse taastamisega.",
+        "sessionReady": "{{type}} sessioon on valmis",
+        "connectionError": "Ühendusviga",
+        "clipboardWaiting": "Tekst on sessioonis kopeeritud. Klõpsa siin või vajuta klahvi, et see lõikelauale kanda. Kohe kopeerimiseks ava Termix HTTPS-i kaudu.",
+        "failedToConnect": "Ühendustokeni hankimine ebaõnnestus",
+        "requestAccess": "Taotle ligipääsu",
+        "verifyAccess": "Kinnita",
+        "hostNotFound": "Peremeesmasinat ei leitud",
+        "noHostSelected": "Ühtegi peremeesmasinat ei ole valitud",
+        "guacdUnavailable": "Väline guacd ei vasta. Veendu, et see töötab, või lülita Kaugtöölaua seadetes välja kasutusvalik \"Kasuta välist guacd\".",
+        "credentialPromptTitle": "Sisestage RDP-teenindusandmed",
+        "credentialPromptDescription": "Selle peremeesmasina puhul küsitakse teenindusandmeid ühendumisel. Neid kasutatakse ainult selle sessiooni jaoks ja neid ei salvestata.",
+        "connect": "Ühendu",
+        "files": {
+          "title": "Ketta failid",
+          "parent": "Ülemine kaust",
+          "refresh": "Värskenda",
+          "empty": "See kaust on tühi",
+          "listFailed": "Selle kausta lugemine ebaõnnestus",
+          "download": "Laadi alla",
+          "downloadFailed": "{{name}} allalaadimine ebaõnnestus",
+          "upload": "Laadi failid üles",
+          "uploading": "{{name}} üleslaadimine...",
+          "uploaded": "{{name}} on üles laaditud",
+          "uploadFailed": "{{name}} üleslaadimine ebaõnnestus",
+          "uploadDisabled": "Üleslaadimine on sellel ühendusel keelatud",
+          "driveUnavailable": "Luba RDP-ketta ümbersuunamine enne failide üleslaadimist",
+          "driveNotWritable": "Termix ei saa kirjutada draivi kausta. Kontrolli RDP_DRIVE_PATH või väliste guacd puhul GUACD_DRIVE_PATH ning selle õigusi.",
+          "dropToUpload": "Lohistage failid üleslaadimiseks"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Ekraanilukustus)",
+          "winKey": "Windowsi klahv",
+          "superL": "Super+L (Ekraanilukustus)",
+          "superKey": "Super klahv",
+          "super": "Super",
+          "cmdL": "Cmd+L (Ekraanilukustus)",
+          "cmdKey": "Command klahv",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (lukustatud – klõpsake vabastamiseks)",
+          "stickyInactive": "{{key}} (klõpsake lukustamiseks)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Nool üles",
+          "arrowDown": "Nool alla",
+          "arrowLeft": "Nool vasakule",
+          "arrowRight": "Nool paremale",
+          "fnToggle": "Funktsiooniklahvid",
+          "zoomIn": "Suurenda",
+          "zoomOut": "Vähenda",
+          "resetZoom": "Lähtesta suurus",
+          "fitToScreen": "Mahuta ekraanile",
+          "switchToTrackpad": "Lülita puuteplaadi režiimile (lohi kursori liigutamiseks, koputa klõpsamiseks)",
+          "switchToTouch": "Lülita puuterežiimile (koputa otse kohale, kuhu soovid klõpsata)",
+          "label": "Kaugtöölaua tööriistariba",
+          "more": "Rohkem",
+          "items": {
+            "files": "Failid",
+            "touchMode": "Puute režiim",
+            "zoom": "Suumi",
+            "lock": "Lukusta ekraan",
+            "metaKey": "Süsteemiklahv",
+            "modifiers": "Kleepuvad modifikaatoriklahvid",
+            "arrows": "Noolklahvid",
+            "forceQuit": "Sunnitud väljumine",
+            "macLock": "Kuvakee lukustamine",
+            "spotlight": "Spotlight",
+            "logoff": "Logi välja",
+            "record": "Salvesta",
+            "softKeyboard": "Klaviatuur",
+            "paste": "Kleebi",
+            "viewOnly": "Ainult vaatamine"
+          },
+          "hints": {
+            "files": "Näidatakse, kui RDP draiv on sisse lülitatud",
+            "touchMode": "Ainult puuteekraanidel",
+            "modifiers": "Ctrl, Alt, Shift ja süsteemiklahv hoitakse all kuni järgmise klahvinõusuni",
+            "logoff": "Logib Windowsist välja, käivitades käsu logoff käivitusaknast. Sessioon peab olema avatud ja töölaud nähtav.",
+            "record": "Alustab või peatab selle sessiooni salvestamist. Vajab Session Recording pluginat ja sisseehitatud mootorit.",
+            "softKeyboard": "Kuvab ekraaniklaviatuuri telefonis või tahvelarvutis",
+            "viewOnly": "Lõpetab hiire ja klaviatuuri sisendi saatmise, nii et saate vaadata ilma midagi muutmata."
+          },
+          "option": "Option",
+          "logoffConfirm": "Kas soovid sellest Windowsi sessioonist välja logida? Salvestamata töö kaob.",
+          "recordStart": "Alusta salvestamist",
+          "recordStop": "Peata salvestamine",
+          "recordStarted": "Salvestamine alustatud",
+          "recordStopped": "Salvestus salvestatud Session Recordingusse",
+          "recordFailed": "Salvestamist ei õnnestunud muuta",
+          "recordRequired": "Haldur on sellel hostil salvestamise kohustuslikuks määranud",
+          "recordRequiredLabel": "Salvestamine (kohustuslik)",
+          "showKeyboard": "Kuva klaviatuur",
+          "pasteUnavailable": "Lõikelaua lugemine ei õnnestunud. Fookuse sessioonile ja vajuta oma kleepimise kiirklahvi.",
+          "viewOnlyOn": "Ainult vaatamine on sisse lülitatud. Klõpsake, et sisendit uuesti saata",
+          "viewOnlyOff": "Lülita sisse ainult vaatamine"
+        },
+        "disabled": "Kaugtöölaud on väljas lülitatud. Haldaja saab selle Sätted menüüst sisse lülitada.",
+        "viewOnlyStarted": "Ainult vaatamine: teie hiire ja klaviatuuri sisendit ei saadeta"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Avatud Windowsi Kaugtöölaual",
+        "nativeRdpFailed": "Windowsi Kaugtöölaua avamine ebaõnnestus",
+        "openNativeRdp": "Ava Windowsi Kaugtöölaual",
+        "guac": {
+          "toolbar": "Tööriistariba",
+          "connection": "Ühendus",
+          "authentication": "Autentimine",
+          "storedCredential": "Salvestatud usaldusandmed",
+          "authMethod": "Autentimismeetod",
+          "authTypeDirect": "Otsene",
+          "authTypeCredential": "Usaldusandmed",
+          "authTypeNone": "Puudub",
+          "authTypeNoneDesc": "Usaldusandmeid ei salvestata. Iga kord, kui ühendust loote, küsitakse kasutajatunnust ja parooli; neid ei salvestata.",
+          "selectCredential": "Valige usaldusandmed...",
+          "connectionSettings": "Ühenduse sätted",
+          "displaySettings": "Kuvamise sätted",
+          "audioSettings": "Heli sätted",
+          "rdpPerformance": "RDP jõudlus",
+          "deviceRedirection": "Seadme ümbersuunamine",
+          "session": "Seanss",
+          "gateway": "Läbivärav",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Lõikelaud",
+          "sessionRecording": "Seansi salvestamine",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC sätted",
+          "terminalSettings": "Terminali sätted",
+          "rdpPort": "RDP port",
+          "username": "Kasutajatunnus",
+          "password": "Parool",
+          "passwordSaved": "Parool on salvestatud, muutmiseks trükkige",
+          "domain": "Domeen",
+          "securityMode": "Turvarežiim",
+          "width": "Laius",
+          "height": "Kõrgus",
+          "dpi": "DPI",
+          "clientName": "Kliendi nimi",
+          "initialProgram": "Algprogramm",
+          "serverLayout": "Serveri paigutus",
+          "timezone": "Ajalonts",
+          "loadBalanceInfo": "Koormuse tasakaalustamise info / küpsis",
+          "kdcUrl": "Kerberos KDC aadress",
+          "kdcUrlDesc": "Kerberosi sisselogimise domeenikontroller Protected Users kontode jaoks. Vajab sisseehitatud mootorit, hosti sisestamist DNS nimega ja domeeni täitmist. Jäta NTLM jaoks tühjaks.",
+          "loadBalanceInfoDesc": "RD Connection Brokeri küpsis RDS-farmi koormuse tasakaalustamiseks (nt tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd proksi (valikuline)",
+          "guacdHostname": "guacd peremeesmasin",
+          "guacdHostnamePlaceholder": "Globaalne vaikeväärtus",
+          "guacdPort": "guacd port",
+          "guacdProxyDesc": "Termix ühendub selle hostiga otse. Määra guacd server ainult siis, kui see host peaks läbima sinu enda guacd'i. Jäta tühjaks, et kasutada globaalset seadet.",
+          "guacdAdminOnly": "Ainult haldajad saavad muuta peremeesmasina guacd-serverit.",
+          "guacdSaveHostFirst": "Salvestage peremeesmasin esmalt ja määrake seejärel selle guacd-server siin.",
+          "guacdSave": "Salvesta guacd-server",
+          "guacdSaved": "guacd-server on salvestatud",
+          "guacdSaveFailed": "guacd-serveri salvestamine ebaõnnestus",
+          "gatewayHostname": "Läbivärava peremeesmasina nimi",
+          "gatewayPort": "Läbivärava port",
+          "gatewayUsername": "Läbivärava kasutajatunnus",
+          "gatewayPassword": "Lähte parool",
+          "gatewayDomain": "Lähte domeen",
+          "gatewayNote": "RD Gateway vajab välist guacd-d. Kui värav on seadistatud (Kaugtöölaua seadetes või guacd Proxy all), suunatakse väravaga hostid sinna.",
+          "remoteAppProgram": "RemoteAppi programm",
+          "workingDirectory": "Töökaust",
+          "arguments": "Argumendid",
+          "normalizeLineEndings": "Normaliseeri reavahetused",
+          "macAddress": "MAC-aadress",
+          "broadcastAddress": "Laialeviiaadress",
+          "udpPort": "UDP-port",
+          "waitTimeS": "Ooteaeg (s)",
+          "driveName": "Ketta nimi",
+          "ignoreCertificate": "Eira sertifikaati",
+          "ignoreCertificateDesc": "Luba ühendused hostidega, millel on isesertifitseeritud sertifikaadid",
+          "forceLossless": "Sünge kaotusteta kodeerimine",
+          "forceLosslessDesc": "Sünge kaotusteta pildikodeerimine (kõrgem kvaliteet, rohkem andmemahtu)",
+          "disableAudio": "Keela heli",
+          "disableAudioDesc": "Vaigista kogu heli kaugseansi käigus",
+          "enableAudioInput": "Luba helisisend (mikrofon)",
+          "enableAudioInputDesc": "Suuna kohalik mikrofon kaugseansile | Ainult väliste guacd-serveritega",
+          "wallpaper": "Taustapilt",
+          "wallpaperDesc": "Kuva töölaua taustapilt (keelamine parandab jõudlust)",
+          "theming": "Teemad",
+          "themingDesc": "Luba visuaalsed teemad ja stiilid",
+          "fontSmoothing": "Fondi siledus",
+          "fontSmoothingDesc": "Luba ClearType'i fondi renderdus",
+          "fullWindowDrag": "Akna täielik lohistamine",
+          "fullWindowDragDesc": "Kuva akna sisu lohistamise ajal",
+          "desktopComposition": "Töölaua kompositsioon",
+          "desktopCompositionDesc": "Luba Aero klaasiefektid",
+          "menuAnimations": "Menüü animatsioonid",
+          "menuAnimationsDesc": "Luba menüü hajumise ja libisemise animatsioonid",
+          "disableBitmapCaching": "Keela bitkaardi vahemälu",
+          "disableBitmapCachingDesc": "Lülita välja bitkaardi vahemälu (võib aidata vigade korral) | Ainult väliste guacd-dega",
+          "disableOffscreenCaching": "Keela ekraanivälise vahemälu",
+          "disableOffscreenCachingDesc": "Lülita välja ekraaniväline vahemälu | Ainult välise guacd-ga",
+          "disableGlyphCaching": "Keela glüüfide vahemälu",
+          "disableGlyphCachingDesc": "Lülita sümboolide vahemälu välja | Ainult välise guacd-ga",
+          "enableGfx": "Luba GFX",
+          "enableGfxDesc": "Kasuta RemoteFX-i graafikavoo | Ainult välise guacd-ga",
+          "enablePrinting": "Luba trükkimine",
+          "enablePrintingDesc": "Suuna kohalikud printerid kaugseansile",
+          "enableDriveRedirection": "Luba ketta ümbersuunamine",
+          "enableDriveRedirectionDesc": "Kaardi kohalik kaust ketana kaugseansis",
+          "disableDownload": "Keela allalaadimine",
+          "disableDownloadDesc": "Ära luba failide allalaadimist kaugseansist",
+          "disableUpload": "Keela üleslaadimine",
+          "disableUploadDesc": "Ära luba failide üleslaadimist kaugseansile",
+          "enableTouch": "Luba puuteekraan",
+          "enableTouchDesc": "Luba puutetundliku sisendi edastamine | Ainult väliste guacd-serveritega",
+          "consoleSession": "Konsoolseanss",
+          "consoleSessionDesc": "Ühendu konsooliga (seanss 0) asemel uue seansiga",
+          "sendWolPacket": "Saada WOL-pakett",
+          "sendWolPacketDesc": "Saada maagipakett selle hosti ärkamiseks enne ühendumist",
+          "disableCopy": "Keela kopeerimine",
+          "disableCopyDesc": "Ära luba teksti kopeerimist kaugseansist",
+          "disablePaste": "Keela kleebimine",
+          "disablePasteDesc": "Ära luba teksti kleebimist kaugseansile",
+          "excludeOutput": "Jäta väljund välja",
+          "excludeOutputDesc": "Ära salvesta ekraaniväljundit (ainult metaandmed)",
+          "excludeMouse": "Jäta hiir välja",
+          "excludeMouseDesc": "Ära salvesta hiire liikumisi",
+          "includeKeystrokes": "Kaasa klahvivajutused",
+          "includeKeystrokesDesc": "Salvesta klahvivajutused lisaks ekraaniväljundile",
+          "vncPort": "VNC port",
+          "vncPassword": "VNC parool",
+          "vncUsernameOptional": "Kasutajanimi (valikuline)",
+          "vncLeaveBlank": "Jäta tühjaks, kui pole nõutud",
+          "cursorMode": "Kursori režiim",
+          "swapRedBlue": "Vaheta punane/sinine",
+          "swapRedBlueDesc": "Vaheta punase ja sinise värvikanali omavahel (parandab mõningaid värviprobleeme)",
+          "readOnly": "Kirjutuskaitsega",
+          "readOnlyDesc": "Vaata kaugkuva ilma sisendit saatmata",
+          "telnetPort": "Telneti port",
+          "terminalType": "Terminali tüüp",
+          "fontName": "Fondi nimi",
+          "fontNameDesc": "Ainult väliste guacd-serveritega. Sisseehitatud mootor kasutab oma monospace-kirjatüüpi.",
+          "fontSize": "Fondi suurus",
+          "colorScheme": "Värvipalett",
+          "backspaceKey": "Tagasikustutusklahv",
+          "colorDepth": "Värvide sügavus",
+          "resizeMethod": "Suuruse muutmise meetod",
+          "driveNamePlaceholder": "Termixi draiv",
+          "options": {
+            "any": "Suvaline",
+            "auto": "Automaatne",
+            "nlaExtended": "NLA Extended",
+            "color8": "8-bitine",
+            "color16": "16-bitine",
+            "color24": "24-bitine",
+            "color32": "32-bitine",
+            "displayUpdate": "Kuva värskendamine",
+            "reconnect": "Ühenda uuesti",
+            "preserve": "Säilita",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Lokaalne",
+            "remote": "Kaug",
+            "failsafe": "turvaline",
+            "blackOnWhite": "Must valgel",
+            "whiteOnBlack": "Valge mustal",
+            "grayOnBlack": "Hall mustal",
+            "greenOnBlack": "Roheline mustal"
+          },
+          "ardSettings": "Apple Remote Desktopi seaded",
+          "ardPort": "ARD-port",
+          "ardPassword": "macOS-i parool",
+          "ardUsername": "macOS kasutajanimi",
+          "ardLeaveBlank": "Jäta tühjaks, kui kasutad ainult VNC-parooli"
+        },
+        "remoteDesktop": "Kaugtöölaud",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Virtuaalne võrk",
+        "unencryptedShell": "Krüpteerimata shell",
+        "remoteDesktopNotes": "Märkused",
+        "userDefaultsNote": "Muutmata seaded järgivad hosti vaikeväärtusi.",
+        "connectionOriginNote": "Töölauarakenduses käivitatakse RDP, VNC ja Telnet sellel seadmel, kui hosti seade on vaikimisi (nagu SSH). Kui soovid, et need käivituksid serveris, vali Kaugserver.",
+        "docsLink": "Vaata dokumentatsiooni",
+        "connectionOriginGuacamoleNote": "RDP, VNC ja Telnet töötavad vaikimisi sellel seadmel, nagu ka SSH. Kui soovid, et need töötaksid serveris, vali Kaugserver.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Maci ekraanijagamine",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Kaugtöölaua seadistamine",
+        "guacdBuiltin": "Kauglaupakett töötab Termixi sees, seega pole siin midagi seadistada.",
+        "guacdIntro": "Kaugtöölauda seadistuses on määratud kasutama oma guacd-teenust. Veendu, et see vastab, või määra Termixile selle asukoht.",
+        "guacdChecking": "guacd-i otsimine",
+        "guacdConnected": "guacd töötab aadressil {{address}}",
+        "guacdMissing": "guacd ei vasta aadressil {{address}}",
+        "guacdMissingDesc": "Võite jätkata ja seadistada hiljem. Kaugtöölaua sessioonid ei ühendu enne, kui see vastab.",
+        "guacdCheckFailed": "guacd-i kontrollimine ebaõnnestus",
+        "guacdComposeTitle": "Lisage see oma docker compose faili",
+        "guacdSaveAndCheck": "Salvesta ja kontrolli",
+        "guacdEnvNote": "Kui serveris on määratud GUACD_URL, GUACD_HOST või GUACD_PORT, siis need eelistatakse seda seadet."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Värvusüldis",
+            "description": "Kasutatakse RDP-hostide puhul, mis jätavad selle vaikeväärtusele."
+          },
+          "resizeMethod": {
+            "label": "Suuruse muutmise meetod",
+            "description": "Kuidas kaugkuvas akna suurusega kaasa liigub."
+          },
+          "resizeDisplayUpdate": "Kuva uuendamine",
+          "resizeReconnect": "Ühenduse taastamine",
+          "inherit": "Pärandamine",
+          "on": "Sees",
+          "off": "Väljas",
+          "forceLossless": {
+            "label": "Sunnitud kadudeta",
+            "description": "Sunnib kadudeta pildikodeerimist (kõrgem kvaliteet, rohkem ribalaiust)"
+          },
+          "enableWallpaper": {
+            "label": "Taustapilt",
+            "description": "Kuva töölaua taustapilt (väljalülitamine parandab jõudlust)"
+          },
+          "enableFontSmoothing": {
+            "label": "Fondi siledus",
+            "description": "Luba ClearType'i fondi renderdus"
+          },
+          "enableDesktopComposition": {
+            "label": "Töölaua kompositsioon",
+            "description": "Luba Aero klaasiefektid"
+          },
+          "disableAudio": {
+            "label": "Hääl väljas",
+            "description": "Vaigista kogu hääl kaugsessioonist"
+          },
+          "enablePrinting": {
+            "label": "Luba trükkimine",
+            "description": "Suuna kohalikud printerid kaugsessiooni"
+          },
+          "enableDrive": {
+            "label": "Luba draivi ümbersuunamine",
+            "description": "Kaardi kohalikust kaustast draivina kaugsessioonis"
+          },
+          "disableCopy": {
+            "label": "Kopeerimine väljas",
+            "description": "Takista teksti kopeerimist kaugsessioonist"
+          },
+          "disablePaste": {
+            "label": "Asetamine väljas",
+            "description": "Takista teksti asetamist kaugsessiooni"
+          },
+          "colorDepth16": "16-bitine",
+          "colorDepth24": "24-bitine",
+          "colorDepth32": "32-bitine",
+          "quickConnectViewOnly": {
+            "label": "Alusta kiirühenduse sessioone ainult vaatamise režiimis",
+            "description": "Kiirühenduse RDP, VNC ja ARD sessioonid avanevad ilma hiire ja klaviatuuri sisendita. Lülitage sisend tööriistaribal sisse, kui soovite tegutseda."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Luba kaugtöölaud",
+            "description": "Luba RDP-, VNC- ja Telnet-i ühendused."
+          },
+          "useGuacd": {
+            "label": "Kasuta välist guacd-d",
+            "description": "Termix käivitab RDP, VNC ja Telnet ise. Lülita see sisse, et saata need oma guacd-ile. REMOTE_DESKTOP_ENGINE asendab selle seadistuse."
+          },
+          "guacdUrl": {
+            "label": "guacd URL",
+            "description": "Kus guacd kuulab, vormingus host:port. Keskkonnamuutujad GUACD_URL, GUACD_HOST ja GUACD_PORT eelistavad seda.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Iga hosti jaoks eraldi guacd aadressid"
+          },
+          "hostGuacdMigrated": {
+            "label": "Iga hosti jaoks eraldi guacd aadressid on liigutatud"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP port"
+          },
+          "vncPort": {
+            "label": "VNC port"
+          },
+          "telnetPort": {
+            "label": "Telnet port"
+          },
+          "rdpSecurity": {
+            "label": "RDP turvarežiim"
+          },
+          "rdpIgnoreCert": {
+            "label": "Eira sertifikaadi vigu"
+          },
+          "guacamoleConfig": {
+            "label": "Ühenduse seaded"
+          },
+          "enableToolbar": {
+            "label": "Kaugtöölaua tööriistariba",
+            "description": "Kuva tööriistariba RDP, VNC, ARD ja Telnet sessioonides."
+          },
+          "displayGroup": "Kuva",
+          "displayDefaultsTab": "Kaugtöölaud",
+          "toolbarPosition": {
+            "label": "Tööriistariba asukoht",
+            "description": "Kuva tööriistariba sessiooni kohal või all.",
+            "top": "Ülemine",
+            "bottom": "Alumine"
+          },
+          "toolbarLabels": {
+            "label": "Tööriistariba sildid",
+            "description": "Kuva nimed ikoonide kõrval või ainult ikoonid. Nimed peituvad automaatselt, kui ruumi napib.",
+            "labeled": "Ikoonid ja nimed",
+            "icons": "Ainult ikoonid"
+          },
+          "toolbarButtons": {
+            "label": "Tööriistariba nupud",
+            "description": "Valige, millised nupud kuvatakse ja millises järjekorras. Nupud, mis ei mahu, liigutatakse menüüsse Rohkem.",
+            "reset": "Lähtesta",
+            "moveUp": "Liiguta üles",
+            "moveDown": "Liiguta alla"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD port"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDeski otseühenduse IP-port"
+          },
+          "rustdeskId": {
+            "label": "RustDeski ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDeski otse IP-ühendus"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk'i krüpteerimata otse IP-seansid"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDeski ID-server"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDeski edastusserver"
+          },
+          "rustdeskKey": {
+            "label": "RustDeski serveri võti"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine'i port"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlighti rakendus"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlighti bitikiirus"
+          },
+          "moonlightFps": {
+            "label": "Moonlighti kaadrisagedus"
+          },
+          "moonlightTransport": {
+            "label": "Moonlighti transport"
+          },
+          "rdpAutoReconnect": {
+            "label": "RDP automaatne ühenduse taastamine",
+            "description": "Taasta ühendus, kui RDP-sessioon katkeb. Lülita välja, et taastada ühendus käsitsi ja vältida teise klientrakendusega avatud sessioonide katkestamist."
+          },
+          "rdpAutoResize": {
+            "label": "RDP automaatne suuruse muutmine",
+            "description": "Kohanda kauglahutust, kui akna suurus muutub. Lülita välja, et säilitada ühenduse loomisel valitud suurus kuni järgmiseni ühenduse taastamiseni."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Ühendu RDP-ga",
+        "connectVnc": "Ühendu VNC-ga",
+        "connectTelnet": "Ühendu Telnetiga",
+        "connectArd": "Ühendu Apple Remote Desktopiga"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Jaga kaugtöölaua sessioone",
+          "description": "Luba sessioonide jagamisel ja koostööruumides näidata selle kasutaja RDP, VNC ja Telnet sessioone teistele."
+        },
+        "monitor": {
+          "title": "Jälgi kõigi kasutajate kauglaua sessioone",
+          "description": "Võimaldab muudel funktsioonidel, näiteks sessiooni salvestamisel, kuvada, jälgida ja lõpetada kõigi kasutajate RDP-, VNC- ja Telneti-sessioone."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Nõutud on kaugserver. Ühenda kaugserver seadetes, et kasutada seda ühendustüüpi."
+      },
+      "plugin": {
+        "name": "Kaugtöölaud",
+        "description": "RDP, VNC ja Telneti sessioonid brauseris, koos lõikelaua, failide ülekande, jagamise ja salvestamise võimalustega."
+      },
+      "operations": {
+        "check": {
+          "title": "Kontrolli kauglaua porte"
+        },
+        "ports": {
+          "title": "Kauglaud"
+        },
+        "sessions": {
+          "title": "Ava kaugsessioonid"
+        },
+        "session": {
+          "title": "Kaugsessioonid",
+          "protocol": "Tüüp",
+          "started": "Käivitatud"
+        }
+      },
+      "card": {
+        "title": "Kaugsessioonid",
+        "loading": "Laadimine...",
+        "empty": "Avatud kaugsessioone pole"
+      }
     }
   }
 }

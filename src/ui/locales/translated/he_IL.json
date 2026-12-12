@@ -3865,6 +3865,558 @@
         "limits": "משתמש ב-SMB 2 עם NTLMv2. שיתופים הדורשים SMB 3, הצפנה או חתימה, כמו Windows 11 24H2 כברירת מחדל, אינם נתמכים עדיין.",
         "guestNote": "מתחבר כאורח ללא סיסמה."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "מתחבר ל-{{type}}...",
+        "checkingGuacd": "בודק שירות שולחן עבודה מרוחק...",
+        "requestingToken": "מבקש אסימון חיבור {{type}}...",
+        "openingSession": "פותח {{type}}...",
+        "negotiating": "מתאם לחיצת יד {{type}}...",
+        "reconnectingAfterLost": "החיבור נותק כשהלשונית הייתה מוסתרת. מחבר מחדש...",
+        "connectionLost": "החיבור נותק ולא ניתן היה לשחזר אותו. לחץ על 'חבר מחדש' כדי לנסות שוב.",
+        "sessionReady": "ה-{{type}} מוכן",
+        "connectionError": "שגיאת חיבור",
+        "clipboardWaiting": "הטקסט הועתק בתוך הפעולה. לחץ או הקש מקש כאן כדי להעתיק אותו ללוח. פתח את Termix דרך HTTPS כדי להעתיק מיד.",
+        "failedToConnect": "השגת אסימון החיבור נכשלה",
+        "requestAccess": "בקש גישה",
+        "verifyAccess": "אמת",
+        "hostNotFound": "המארח לא נמצא",
+        "noHostSelected": "לא נבחר מארח",
+        "guacdUnavailable": "השירות החיצוני guacd לא מגיב. ודא שהוא פועל, או כבה את האפשרות \"השתמש ב-guacd חיצוני\" בהגדרות שולחן העבודה המרוחק.",
+        "credentialPromptTitle": "הזן פרטי כניסה ל-RDP",
+        "credentialPromptDescription": "מארח זה מוגדר לבקש פרטי כניסה בעת החיבור. הם משמשים להפעלה זו בלבד ואינם נשמרים.",
+        "connect": "חיבור",
+        "files": {
+          "title": "קבצי כונן",
+          "parent": "תיקיית אב",
+          "refresh": "רענון",
+          "empty": "תיקייה זו ריקה",
+          "listFailed": "קריאת התיקייה נכשלה",
+          "download": "הורדה",
+          "downloadFailed": "הורדת {{name}} נכשלה",
+          "upload": "העלאת קבצים",
+          "uploading": "מעלה את {{name}}...",
+          "uploaded": "הועלה {{name}}",
+          "uploadFailed": "העלאת {{name}} נכשלה",
+          "uploadDisabled": "העלאות מושבתות לחיבור זה",
+          "driveUnavailable": "הפעל הפניית כונן RDP לפני העלאת קבצים",
+          "driveNotWritable": "ל-Termix אין הרשאות כתיבה לתיקיית הכונן. בדוק את RDP_DRIVE_PATH, או GUACD_DRIVE_PATH אם משתמשים ב-guacd חיצוני, ואת הרשאות התיקייה.",
+          "dropToUpload": "גרור קבצים לכאן להעלאה"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (נעילת מסך)",
+          "winKey": "מקש Windows",
+          "superL": "Super+L (נעילת מסך)",
+          "superKey": "מקש Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (נעילת מסך)",
+          "cmdKey": "מקש Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (נעול - לחץ לשחרור)",
+          "stickyInactive": "{{key}} (לחץ לנעילה)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "חץ למעלה",
+          "arrowDown": "חץ למטה",
+          "arrowLeft": "חץ לשמאל",
+          "arrowRight": "חץ לימין",
+          "fnToggle": "מקשי פונקציה",
+          "zoomIn": "התקרב",
+          "zoomOut": "התקרב",
+          "resetZoom": "אפס התקשרות",
+          "fitToScreen": "התאם למסך",
+          "switchToTrackpad": "עבור למצב מגש (גרור להזזת הסמן, הקש ללחיצה)",
+          "switchToTouch": "עבור למצב מגע (הקש ישירות במקום שבו ברצונך ללחוץ)",
+          "label": "סרגל הכלים של שולחן העבודה המרוחק",
+          "more": "עוד",
+          "items": {
+            "files": "קבצים",
+            "touchMode": "מצב מגע",
+            "zoom": "התקרבות",
+            "lock": "נעילת מסך",
+            "metaKey": "מקש מערכת",
+            "modifiers": "מקשי שינוי דביקים",
+            "arrows": "מקשי חיצים",
+            "forceQuit": "סגירה כפויה",
+            "macLock": "נעילת מסך",
+            "spotlight": "Spotlight",
+            "logoff": "התנתק",
+            "record": "הקלט",
+            "softKeyboard": "מקלדת",
+            "paste": "הדבק",
+            "viewOnly": "צפייה בלבד"
+          },
+          "hints": {
+            "files": "מוצג לאחר הפעלת כונן RDP",
+            "touchMode": "רק במסכי מגע",
+            "modifiers": "מקשי Ctrl, Alt, Shift ומקש המערכת נשארים לחוצים עד להקשת המקש הבא",
+            "logoff": "מתנתק מ-Windows על ידי הפעלת הפקודה logoff מתוך תיבת הרצה. הפעלה חייבת להיות פתוחה ולהציג את שולחן העבודה.",
+            "record": "מתחיל או עוצר הקלטה של הפעלה זו. דורש את התוסף Session Recording ואת המנוע המובנה.",
+            "softKeyboard": "מציג את המקלדת על המסך בטלפון או בטאבלט",
+            "viewOnly": "עוצר שליחת פעולות של העכבר והמקלדת, כך שתוכל לצפות ללא ביצוע שינויים."
+          },
+          "option": "Option",
+          "logoffConfirm": "להתנתק מהפעלה זו של Windows? עבודה שלא נשמרה בה תאבד.",
+          "recordStart": "התחל הקלטה",
+          "recordStop": "עצור הקלטה",
+          "recordStarted": "ההקלטה התחילה",
+          "recordStopped": "ההקלטה נשמרה ב-Session Recording",
+          "recordFailed": "לא ניתן היה לשנות את ההקלטה",
+          "recordRequired": "מנהל הגדיר הקלטת חובה במארח זה",
+          "recordRequiredLabel": "הקלטה (חובה)",
+          "showKeyboard": "הצג מקלדת",
+          "pasteUnavailable": "לא ניתן לקרוא את הלוח. ממוקם בחלון ההפעלה ולחץ על קיצור המקשים להדבקה.",
+          "viewOnlyOn": "מצב צפייה בלבד פעיל. לחץ כדי לשלוח קלט שוב",
+          "viewOnlyOff": "הפעל צפייה בלבד"
+        },
+        "disabled": "שולחן עבודה מרוחק כבוי. מנהל מערכת יכול להפעיל אותו בהגדרות.",
+        "viewOnlyStarted": "צפייה בלבד: העכבר והמקלדת שלך אינם נשלחים"
+      },
+      "hosts": {
+        "nativeRdpOpened": "נפתח בשולחן עבודה מרוחק של Windows",
+        "nativeRdpFailed": "נכשל בפתיחת שולחן עבודה מרוחק של Windows",
+        "openNativeRdp": "פתח בשולחן עבודה מרוחק של Windows",
+        "guac": {
+          "toolbar": "סרגל כלים",
+          "connection": "חיבור",
+          "authentication": "אימות",
+          "storedCredential": "אישור זהות שמור",
+          "authMethod": "שיטת אימות",
+          "authTypeDirect": "ישיר",
+          "authTypeCredential": "אישור זהות",
+          "authTypeNone": "ללא",
+          "authTypeNoneDesc": "לא נשמרו אישורי זהות. תתבקש להזין שם משתמש וסיסמה בכל פעם שתתחבר; הם לא יישמרו.",
+          "selectCredential": "בחר אישור זהות...",
+          "connectionSettings": "הגדרות חיבור",
+          "displaySettings": "הגדרות תצוגה",
+          "audioSettings": "הגדרות אודיו",
+          "rdpPerformance": "ביצועי RDP",
+          "deviceRedirection": "הפניית התקן",
+          "session": "מפגש",
+          "gateway": "שער",
+          "remoteApp": "RemoteApp",
+          "clipboard": "לוח",
+          "sessionRecording": "הקלטת מפגש",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "הגדרות VNC",
+          "terminalSettings": "הגדרות מסוף",
+          "rdpPort": "פורט RDP",
+          "username": "שם משתמש",
+          "password": "סיסמה",
+          "passwordSaved": "הסיסמה נשמרה, הקלד כדי לשנות",
+          "domain": "דומיין",
+          "securityMode": "מצב אבטחה",
+          "width": "רוחב",
+          "height": "גובה",
+          "dpi": "DPI",
+          "clientName": "שם לקוח",
+          "initialProgram": "תוכנית התחלתית",
+          "serverLayout": "פריסת שרת",
+          "timezone": "אזור זמן",
+          "loadBalanceInfo": "מידע איזון עומסים / עוגיה",
+          "kdcUrl": "כתובת KDC של Kerberos",
+          "kdcUrlDesc": "בקר דומיין לכניסה עם Kerberos, עבור חשבונות ב-Protected Users. דורש את המנוע המובנה, הזנת המארח לפי שם ה-DNS שלו ומילוי הדומיין. השאר ריק עבור NTLM.",
+          "loadBalanceInfoDesc": "עוגיית RD Connection Broker לאיזון עומסים בחוות RDS (למשל tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "פרוקסי guacd (אופציונלי)",
+          "guacdHostname": "מארח guacd",
+          "guacdHostnamePlaceholder": "ברירת מחדל גלובלית",
+          "guacdPort": "פורט guacd",
+          "guacdProxyDesc": "Termix מתחבר לארח זה ישירות. הגדר שרת guacd רק אם ברצונך שהארח יעבור דרך שרת guacd שלך. השאר ריק כדי להשתמש בהגלובלית.",
+          "guacdAdminOnly": "רק למנהלי מערכת מותר לשנות את שרת guacd עבור מארח.",
+          "guacdSaveHostFirst": "שמור את המארח תחילה, ואז הגדר את שרת guacd שלו כאן.",
+          "guacdSave": "שמור שרת guacd",
+          "guacdSaved": "שרת guacd נשמר",
+          "guacdSaveFailed": "נכשל בשמירת שרת guacd",
+          "gatewayHostname": "שם מארח שער",
+          "gatewayPort": "פורט שער",
+          "gatewayUsername": "שם משתמש שער",
+          "gatewayPassword": "סיסמת שער",
+          "gatewayDomain": "דומיין שער",
+          "gatewayNote": "RD Gateway דורש guacd חיצוני. מארחים עם שער יפנו אליו כאשר הוא מוגדר, בהגדרות שולחן העבודה המרוחק או תחת guacd Proxy.",
+          "remoteAppProgram": "תוכנית RemoteApp",
+          "workingDirectory": "ספריית עבודה",
+          "arguments": "ארגומנטים",
+          "normalizeLineEndings": "נרמול סיומי שורות",
+          "macAddress": "כתובת MAC",
+          "broadcastAddress": "כתובת שידור",
+          "udpPort": "פורט UDP",
+          "waitTimeS": "זמן המתנה (שניות)",
+          "driveName": "שם כונן",
+          "ignoreCertificate": "התעלם מאישור",
+          "ignoreCertificateDesc": "אפשר חיבורים למארחים עם אישורים עצמאיים",
+          "forceLossless": "אילוץ איכות מלאה",
+          "forceLosslessDesc": "אילוץ קידוד תמונה ללא אובדן נתונים (איכות גבוהה יותר, צריכת רוחב פס גבוהה יותר)",
+          "disableAudio": "השבתת שמע",
+          "disableAudioDesc": "השתקת כל השמע מההפעלה המרוחקת",
+          "enableAudioInput": "הפעלת קלט שמע (מיקרופון)",
+          "enableAudioInputDesc": "העברת מיקרופון מקומי לשיחה המרוחקת | רק עם guacd חיצוני",
+          "wallpaper": "רקע שולחן עבודה",
+          "wallpaperDesc": "הצגת רקע שולחן העבודה (השבתה משפרת ביצועים)",
+          "theming": "עיצוב",
+          "themingDesc": "הפעלת ערכות נושא וסגנונות ויזואליים",
+          "fontSmoothing": "החלקת גופנים",
+          "fontSmoothingDesc": "הפעלת עיבוד גופני ClearType",
+          "fullWindowDrag": "גרירת חלון מלאה",
+          "fullWindowDragDesc": "הצגת תוכן החלון בזמן גרירה",
+          "desktopComposition": "הרכבת שולחן עבודה",
+          "desktopCompositionDesc": "הפעלת אפקטי זכוכית Aero",
+          "menuAnimations": "אנימציות תפריט",
+          "menuAnimationsDesc": "הפעלת אנימציות דהייה והחלקה לתפריטים",
+          "disableBitmapCaching": "השבתת מטמון מפות סיביות",
+          "disableBitmapCachingDesc": "כיבוי מטמון בייטמפ (עשוי לעזור עם תקלות) | רק עם guacd חיצוני",
+          "disableOffscreenCaching": "השבתת מטמון מחוץ למסך",
+          "disableOffscreenCachingDesc": "כיבוי מטמון מחוץ למסך | רק עם guacd חיצוני",
+          "disableGlyphCaching": "השבתת מטמון גליפים",
+          "disableGlyphCachingDesc": "כיבוי מטמון גליפים | רק עם guacd חיצוני",
+          "enableGfx": "הפעלת GFX",
+          "enableGfxDesc": "שימוש בצינור גרפיקה RemoteFX | רק עם guacd חיצוני",
+          "enablePrinting": "הפעלת הדפסה",
+          "enablePrintingDesc": "הפניית מדפסות מקומיות להפעלה המרוחקת",
+          "enableDriveRedirection": "הפעלת הפניית כוננים",
+          "enableDriveRedirectionDesc": "מיפוי תיקייה מקומית ככונן בהפעלה המרוחקת",
+          "disableDownload": "השבתת הורדה",
+          "disableDownloadDesc": "מניעת הורדת קבצים מההפעלה המרוחקת",
+          "disableUpload": "השבתת העלאה",
+          "disableUploadDesc": "מניעת העלאת קבצים להפעלה המרוחקת",
+          "enableTouch": "הפעלת מגע",
+          "enableTouchDesc": "הפעלת העברת קלט מגע | רק עם guacd חיצוני",
+          "consoleSession": "הפעלת קונסולה",
+          "consoleSessionDesc": "חיבור לקונסולה (הפעלה 0) במקום הפעלה חדשה",
+          "sendWolPacket": "שליחת חבילת WOL",
+          "sendWolPacketDesc": "שליחת חבילה קסומה להערתת המארח לפני חיבור",
+          "disableCopy": "השבתת העתקה",
+          "disableCopyDesc": "מניעת העתקת טקסט מההפעלה המרוחקת",
+          "disablePaste": "השבתת הדבקה",
+          "disablePasteDesc": "מניעת הדבקת טקסט להפעלה המרוחקת",
+          "excludeOutput": "החרגת פלט",
+          "excludeOutputDesc": "לא לרשום פלט מסך (מטה-נתונים בלבד)",
+          "excludeMouse": "החרגת עכבר",
+          "excludeMouseDesc": "אל תרשום תנועות עכבר",
+          "includeKeystrokes": "הכלל הקשות מקלדת",
+          "includeKeystrokesDesc": "הקלט הקשות מקלדת גולמיות בנוסף לפלט המסך",
+          "vncPort": "פורט VNC",
+          "vncPassword": "סיסמת VNC",
+          "vncUsernameOptional": "שם משתמש (אופציונלי)",
+          "vncLeaveBlank": "השאר ריק אם לא נדרש",
+          "cursorMode": "מצב סמן",
+          "swapRedBlue": "החלף אדום/כחול",
+          "swapRedBlueDesc": "החלף את ערוצי הצבע האדום והכחול (מתקן בעיות צבע מסוימות)",
+          "readOnly": "לקריאה בלבד",
+          "readOnlyDesc": "צפה במסך הרחוק ללא שליחת קלט",
+          "telnetPort": "פורט Telnet",
+          "terminalType": "סוג מסוף",
+          "fontName": "שם גופן",
+          "fontNameDesc": "רק עם guacd חיצוני. המנוע המובנה משתמש בפונט מונוספייס משלו.",
+          "fontSize": "גודל גופן",
+          "colorScheme": "סכמת צבעים",
+          "backspaceKey": "מקש מחיקה",
+          "colorDepth": "עומק צבע",
+          "resizeMethod": "שיטת שינוי גודל",
+          "driveNamePlaceholder": "כונן Termix",
+          "options": {
+            "any": "כל",
+            "auto": "אוטומטי",
+            "nlaExtended": "NLA מורחב",
+            "color8": "8-ביט",
+            "color16": "16-ביט",
+            "color24": "24-ביט",
+            "color32": "32-ביט",
+            "displayUpdate": "עדכון תצוגה",
+            "reconnect": "חבר מחדש",
+            "preserve": "שמור",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "מקומי",
+            "remote": "רחוק",
+            "failsafe": "מצב בטוח",
+            "blackOnWhite": "שחור על לבן",
+            "whiteOnBlack": "לבן על שחור",
+            "grayOnBlack": "אפור על שחור",
+            "greenOnBlack": "ירוק על שחור"
+          },
+          "ardSettings": "הגדרות Apple Remote Desktop",
+          "ardPort": "פורט ARD",
+          "ardPassword": "סיסמת macOS",
+          "ardUsername": "שם משתמש ב-macOS",
+          "ardLeaveBlank": "השאר ריק אם תרצה להשתמש רק בסיסמת VNC"
+        },
+        "remoteDesktop": "שולחן עבודה מרוחק",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "רשת וירטואלית",
+        "unencryptedShell": "מעטפת לא מוצפנת",
+        "remoteDesktopNotes": "הערות",
+        "userDefaultsNote": "הגדרות שאתה משאיר ללא שינוי עוקבות אחר ברירות המחדל של המארח.",
+        "connectionOriginNote": "באפליקציה לשולחן העבודה, חיבורי RDP, VNC ו-Telnet מופעלים על המכשיר הזה כאשר מוגדר ברירת מחדל, כמו SSH. בחר שרת מרוחק כדי להפעיל אותם על השרת במקום.",
+        "docsLink": "צפה בתיעוד",
+        "connectionOriginGuacamoleNote": "חיבורי RDP, VNC ו-Telnet מופעלים על המכשיר הזה כברירת מחדל, כמו SSH. בחר שרת מרוחק כדי להפעיל אותם על השרת במקום.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "שיתוף מסך ב-Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "הגדר שולחן עבודה מרוחק",
+        "guacdBuiltin": "שולחן עבודה מרוחק מובנה ב-Termix, כך שאין צורך בהגדרות כאן.",
+        "guacdIntro": "שולחן העבודה המרוחק מוגדר להשתמש ב-guacd שלך. וודא שהוא מגיב, או ציין ל-Termix היכן הוא ממוקם.",
+        "guacdChecking": "מחפש guacd",
+        "guacdConnected": "guacd פועל ב-{{address}}",
+        "guacdMissing": "guacd לא מגיב ב-{{address}}",
+        "guacdMissingDesc": "אתה יכול להמשיך ולהגדיר זאת מאוחר יותר. פגישות שולחן עבודה מרוחק לא יתחברו עד שיגיב.",
+        "guacdCheckFailed": "לא ניתן לבדוק guacd",
+        "guacdComposeTitle": "הוסף אותו לקובץ docker compose שלך",
+        "guacdSaveAndCheck": "שמור ובדוק",
+        "guacdEnvNote": "אם GUACD_URL, GUACD_HOST או GUACD_PORT מוגדרים בשרת, הם יעדיפו על הגדרה זו."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "עומק צבעים",
+            "description": "משמש לשרתי RDP השארים את הערך המוגדר כברירת מחדל."
+          },
+          "resizeMethod": {
+            "label": "שיטת שינוי גודל",
+            "description": "כיצד מסך הרחוק מתאים את עצמו לגודל החלון."
+          },
+          "resizeDisplayUpdate": "עדכון תצוגה",
+          "resizeReconnect": "חיבור מחדש",
+          "inherit": "ירש",
+          "on": "מופעל",
+          "off": "כבוי",
+          "forceLossless": {
+            "label": "אילוץ ללא אובדן",
+            "description": "אלץ קידוד תמונה ללא אובדן (איכות גבוהה יותר, צריכת רוחב פס גבוהה יותר)"
+          },
+          "enableWallpaper": {
+            "label": "טפט",
+            "description": "הצג טפט שולחן העבודה (השבתה משפרת ביצועים)"
+          },
+          "enableFontSmoothing": {
+            "label": "החלקת פונטים",
+            "description": "הפעל עיבוד פונטים ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "הרכבת שולחן עבודה",
+            "description": "הפעל אפקטי זכוכית Aero"
+          },
+          "disableAudio": {
+            "label": "השבת שמע",
+            "description": "השתק את כל השמע מההפעלה הרחוקה"
+          },
+          "enablePrinting": {
+            "label": "הפעל הדפסה",
+            "description": "הפנה מדפסות מקומיות להפעלה הרחוקה"
+          },
+          "enableDrive": {
+            "label": "הפעל הפניית כונן",
+            "description": "מפה תיקייה מקומית ככונן בהפעלה הרחוקה"
+          },
+          "disableCopy": {
+            "label": "השבת העתקה",
+            "description": "מנע העתקת טקסט מההפעלה הרחוקה"
+          },
+          "disablePaste": {
+            "label": "השבת הדבקה",
+            "description": "מנע הדבקת טקסט לתוך ההפעלה הרחוקה"
+          },
+          "colorDepth16": "16-ביט",
+          "colorDepth24": "24-ביט",
+          "colorDepth32": "32-ביט",
+          "quickConnectViewOnly": {
+            "label": "התחל חיבורים מהירים במצב צפייה בלבד",
+            "description": "חיבורים מהירים ל-RDP, VNC ו-ARD נפתחים ללא שליחת פעולות של העכבר והמקלדת. הפעל קלט מהסרגל העליון כאשר תרצה לבצע פעולות."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "הפעל שולחן עבודה רחוק",
+            "description": "אפשר חיבורי RDP, VNC ו-Telnet."
+          },
+          "useGuacd": {
+            "label": "השתמש ב-guacd חיצוני",
+            "description": "Termix מפעיל RDP, VNC ו-Telnet בעצמו. הפעל אפשרות זו כדי להעביר אותם ל-guacd שלך במקום. הגדרת REMOTE_DESKTOP_ENGINE עוקפת הגדרה זו."
+          },
+          "guacdUrl": {
+            "label": "כתובת URL של guacd",
+            "description": "המיקום שבו guacd מקשיב, ככתובת:פורט. משתני הסביבה GUACD_URL, GUACD_HOST ו-GUACD_PORT יעדיפו על הגדרה זו.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "כתובות guacd לכל שרת"
+          },
+          "hostGuacdMigrated": {
+            "label": "כתובות guacd לכל שרת הועברו"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "פורט RDP"
+          },
+          "vncPort": {
+            "label": "פורט VNC"
+          },
+          "telnetPort": {
+            "label": "פורט Telnet"
+          },
+          "rdpSecurity": {
+            "label": "מצב אבטחת RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "התעלם משגיאות תעודה"
+          },
+          "guacamoleConfig": {
+            "label": "הגדרות חיבור"
+          },
+          "enableToolbar": {
+            "label": "סרגל כלים של שולחן עבודה רחוק",
+            "description": "הצג את סרגל הכלים בהפעלות RDP, VNC, ARD ו-Telnet."
+          },
+          "displayGroup": "תצוגה",
+          "displayDefaultsTab": "שולחן עבודה רחוק",
+          "toolbarPosition": {
+            "label": "מיקום סרגל הכלים",
+            "description": "הצג את סרגל הכלים מעל או מתחת להפעלה.",
+            "top": "למעלה",
+            "bottom": "למטה"
+          },
+          "toolbarLabels": {
+            "label": "תוויות סרגל הכלים",
+            "description": "הצג שמות ליד הסמלים, או סמלים בלבד. השמות נסתרים אוטומטית כאשר אין מספיק מקום.",
+            "labeled": "סמלים ושמות",
+            "icons": "סמלים בלבד"
+          },
+          "toolbarButtons": {
+            "label": "כפתורי סרגל הכלים",
+            "description": "בחר אילו כפתורים יוצגו ובאיזה סדר. כפתורים שאינם מתאימים יופיעו בתפריט עוד.",
+            "reset": "אפס",
+            "moveUp": "הזז למעלה",
+            "moveDown": "הזז למטה"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "פורט ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "פורט IP ישיר של RustDesk"
+          },
+          "rustdeskId": {
+            "label": "מזהה RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "גישה ישירה ל-IP של RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "הפעלות ישירות דרך IP ללא הצפנה ב-RustDesk"
+          },
+          "rustdeskIdServer": {
+            "label": "שרת מזהה של RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "שרת ממסר של RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "מפתח שרת של RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "פורט של Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "מחשב Moonlight Web"
+          },
+          "moonlightAppId": {
+            "label": "אפליקציית Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "קצב סיביות של Moonlight"
+          },
+          "moonlightFps": {
+            "label": "קצב פריימים של Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "פרוטוקול העברה של Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "חיבור מחדש אוטומטי ל-RDP",
+            "description": "מתחבר מחדש כאשר הפעלת RDP נופלת. כבה כדי להתחבר מחדש ידנית ולהימנע מהפסקת הפעלות שנפתחו מלקוח אחר."
+          },
+          "rdpAutoResize": {
+            "label": "שינוי גודל אוטומטי של RDP",
+            "description": "מתאים את הרזולוציה המרוחקת כאשר גודל החלון משתנה. כבה כדי לשמור על הגודל שנבחר בעת החיבור עד לחיבור מחדש."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "התחבר באמצעות RDP",
+        "connectVnc": "התחבר באמצעות VNC",
+        "connectTelnet": "התחבר באמצעות Telnet",
+        "connectArd": "התחבר באמצעות Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "שתף הפעלות שולחן עבודה רחוק",
+          "description": "אפשר לשתף הפעלות וחדרי שיתוף פעולה להציג את הפעלות ה-RDP, VNC ו-Telnet של המשתמש הזה לאחרים."
+        },
+        "monitor": {
+          "title": "צפה בהפעלות שולחן עבודה מרוחק של כל המשתמשים",
+          "description": "מאפשר לתכונות אחרות, כמו הקלטת הפעלה, להציג, לצפות ולסגור הפעלות RDP, VNC ו-Telnet של כל המשתמשים."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "נדרש שרת רחוק. חבר שרת רחוק בהגדרות כדי להשתמש בסוג חיבור זה."
+      },
+      "plugin": {
+        "name": "שולחן עבודה רחוק",
+        "description": "הפעלות RDP, VNC ו-Telnet בדפדפן שלך, עם לוח גזירים, העברת קבצים, שיתוף והקלטה."
+      },
+      "operations": {
+        "check": {
+          "title": "בדיקת פורטי שולחן עבודה מרוחק"
+        },
+        "ports": {
+          "title": "שולחן עבודה מרוחק"
+        },
+        "sessions": {
+          "title": "הפעלות מרוחקות פתוחות"
+        },
+        "session": {
+          "title": "הפעלות מרוחקות",
+          "protocol": "סוג",
+          "started": "התחיל"
+        }
+      },
+      "card": {
+        "title": "הפעלות מרוחקות",
+        "loading": "טוען...",
+        "empty": "אין הפעלות מרוחקות פתוחות"
+      }
     }
   }
 }

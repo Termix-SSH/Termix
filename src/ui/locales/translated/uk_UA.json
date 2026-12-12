@@ -3970,6 +3970,558 @@
         "limits": "Використовує SMB 2 з NTLMv2. Ресурси, які вимагають SMB 3, шифрування або підпису, наприклад Windows 11 24H2 за замовчуванням, поки що не підтримуються.",
         "guestNote": "Підключення як гість без пароля."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Підключення до сесії {{type}}...",
+        "checkingGuacd": "Перевірка служби віддаленого робочого столу...",
+        "requestingToken": "Запит токена підключення {{type}}...",
+        "openingSession": "Відкриття сесії {{type}}...",
+        "negotiating": "Узгодження рукостискання {{type}}...",
+        "reconnectingAfterLost": "З'єднання розірвано, поки вкладка була прихована. Повторне підключення...",
+        "connectionLost": "З'єднання розірвано і не вдалося відновити. Підключіться знову, щоб спробувати ще раз.",
+        "sessionReady": "Сесію {{type}} підготовлено",
+        "connectionError": "Помилка підключення",
+        "clipboardWaiting": "Текст скопійовано в сесії. Натисніть тут або натисніть клавішу, щоб помістити його в буфер обміну. Відкрийте Termix через HTTPS, щоб копіювати миттєво.",
+        "failedToConnect": "Не вдалося отримати токен підключення",
+        "requestAccess": "Запитати доступ",
+        "verifyAccess": "Підтвердити",
+        "hostNotFound": "Хост не знайдено",
+        "noHostSelected": "Хост не вибрано",
+        "guacdUnavailable": "Зовнішній guacd не відповідає. Переконайтеся, що він запущений, або вимкніть опцію «Використовувати зовнішній guacd» у налаштуваннях віддаленого робочого столу.",
+        "credentialPromptTitle": "Введіть облікові дані RDP",
+        "credentialPromptDescription": "Для цього хоста налаштовано запит облікових даних під час підключення. Вони використовуються лише для цієї сесії і не зберігаються.",
+        "connect": "Підключитися",
+        "files": {
+          "title": "Файли диска",
+          "parent": "Батьківська директорія",
+          "refresh": "Оновити",
+          "empty": "Ця папка порожня",
+          "listFailed": "Не вдалося прочитати цю папку",
+          "download": "Завантажити",
+          "downloadFailed": "Не вдалося завантажити {{name}}",
+          "upload": "Завантажити файли",
+          "uploading": "Завантаження {{name}}...",
+          "uploaded": "Завантажено {{name}}",
+          "uploadFailed": "Не вдалося завантажити {{name}}",
+          "uploadDisabled": "Завантаження вимкнено для цього підключення",
+          "driveUnavailable": "Увімкніть перенаправлення диска RDP перед завантаженням файлів",
+          "driveNotWritable": "Termix не може записувати в папку диска. Перевірте RDP_DRIVE_PATH або GUACD_DRIVE_PATH (якщо використовується зовнішній guacd), а також права доступу до них.",
+          "dropToUpload": "Перетягніть файли для завантаження"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Блокування екрана)",
+          "winKey": "Клавіша Windows",
+          "superL": "Super+L (Блокування екрана)",
+          "superKey": "Клавіша Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (Блокування екрана)",
+          "cmdKey": "Клавіша Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (зафіксовано — натисніть, щоб відпустити)",
+          "stickyInactive": "{{key}} (натисніть, щоб зафіксувати)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Стрілка вгору",
+          "arrowDown": "Стрілка вниз",
+          "arrowLeft": "Стрілка вліво",
+          "arrowRight": "Стрілка вправо",
+          "fnToggle": "Функціональні клавіші",
+          "zoomIn": "Збільшити масштаб",
+          "zoomOut": "Зменшити масштаб",
+          "resetZoom": "Скинути масштаб",
+          "fitToScreen": "Підігнати до екрана",
+          "switchToTrackpad": "Перемкнути на режим тачпада (перетягуйте для переміщення курсора, торкайтеся для кліку)",
+          "switchToTouch": "Перемкнути на режим дотику (торкайтеся безпосередньо там, де хочете клікнути)",
+          "label": "Панель інструментів віддаленого робочого столу",
+          "more": "Більше",
+          "items": {
+            "files": "Файли",
+            "touchMode": "Режим дотику",
+            "zoom": "Масштаб",
+            "lock": "Заблокувати екран",
+            "metaKey": "Системна клавіша",
+            "modifiers": "Липкі клавіші-модифікатори",
+            "arrows": "Клавіші зі стрілками",
+            "forceQuit": "Примусове вихід",
+            "macLock": "Заблокувати екран",
+            "spotlight": "Spotlight",
+            "logoff": "Вийти",
+            "record": "Запис",
+            "softKeyboard": "Клавіатура",
+            "paste": "Вставити",
+            "viewOnly": "Тільки перегляд"
+          },
+          "hints": {
+            "files": "З'являється, коли увімкнено диск RDP",
+            "touchMode": "Тільки на сенсорних екранах",
+            "modifiers": "Ctrl, Alt, Shift та системна клавіша залишаються натиснутими до наступної клавіші",
+            "logoff": "Виходить з Windows, запускаючи logoff з вікна «Виконати». Сесія має бути відкрита і показувати робочий стіл.",
+            "record": "Запускає або зупиняє запис цієї сесії. Потрібен плагін Session Recording і вбудований рушій.",
+            "softKeyboard": "Відображає екранну клавіатуру на телефоні або планшеті",
+            "viewOnly": "Припиняє надсилання дій миші та клавіатури, щоб ви могли спостерігати, не вносячи змін."
+          },
+          "option": "Option",
+          "logoffConfirm": "Вийти з цієї сесії Windows? Незбережені зміни будуть втрачені.",
+          "recordStart": "Почати запис",
+          "recordStop": "Зупинити запис",
+          "recordStarted": "Запис розпочато",
+          "recordStopped": "Запис збережено в Session Recording",
+          "recordFailed": "Не вдалося змінити запис",
+          "recordRequired": "Адміністратор встановив обов'язкове записування для цього хоста",
+          "recordRequiredLabel": "Запис (обов'язково)",
+          "showKeyboard": "Показати клавіатуру",
+          "pasteUnavailable": "Не вдалося прочитати буфер обміну. Активуйте сеанс і натисніть клавішу вставки.",
+          "viewOnlyOn": "Увімкнено режим «Тільки перегляд». Натисніть, щоб знову надсилати ввід",
+          "viewOnlyOff": "Увімкнути режим «Тільки перегляд»"
+        },
+        "disabled": "Віддалений робочий стіл вимкнено. Адміністратор може увімкнути його в Налаштуваннях.",
+        "viewOnlyStarted": "Режим «Тільки перегляд»: ваші дії миші та клавіатури не надсилаються"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Відкрито у Windows Remote Desktop",
+        "nativeRdpFailed": "Не вдалося відкрити Windows Remote Desktop",
+        "openNativeRdp": "Відкрити у Windows Remote Desktop",
+        "guac": {
+          "toolbar": "Панель інструментів",
+          "connection": "З'єднання",
+          "authentication": "Автентифікація",
+          "storedCredential": "Збережені облікові дані",
+          "authMethod": "Метод автентифікації",
+          "authTypeDirect": "Прямий",
+          "authTypeCredential": "Облікові дані",
+          "authTypeNone": "Немає",
+          "authTypeNoneDesc": "Облікові дані не зберігаються. Щоразу при підключенні вам буде запропоновано ввести ім'я користувача та пароль; вони не зберігаються.",
+          "selectCredential": "Оберіть облікові дані...",
+          "connectionSettings": "Налаштування з'єднання",
+          "displaySettings": "Налаштування дисплея",
+          "audioSettings": "Налаштування звуку",
+          "rdpPerformance": "Продуктивність RDP",
+          "deviceRedirection": "Переадресація пристроїв",
+          "session": "Сесія",
+          "gateway": "Шлюз",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Буфер обміну",
+          "sessionRecording": "Запис сесії",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "Налаштування VNC",
+          "terminalSettings": "Налаштування терміналу",
+          "rdpPort": "Порт RDP",
+          "username": "Ім'я користувача",
+          "password": "Пароль",
+          "passwordSaved": "Пароль збережено, введіть для зміни",
+          "domain": "Домен",
+          "securityMode": "Режим безпеки",
+          "width": "Ширина",
+          "height": "Висота",
+          "dpi": "DPI",
+          "clientName": "Назва клієнта",
+          "initialProgram": "Початкова програма",
+          "serverLayout": "Розкладка сервера",
+          "timezone": "Часовий пояс",
+          "loadBalanceInfo": "Інформація про балансування навантаження / Cookie",
+          "kdcUrl": "Адреса KDC Kerberos",
+          "kdcUrlDesc": "Контролер домену для входу через Kerberos для облікових записів у групі Protected Users. Потребує вбудованого рушія, хоста, введеного за його DNS-именем, та заповненого домену. Залиште порожнім для NTLM.",
+          "loadBalanceInfoDesc": "Cookie RD Connection Broker для балансування навантаження ферми RDS (наприклад, tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "Проксі guacd (необов'язково)",
+          "guacdHostname": "Хост guacd",
+          "guacdHostnamePlaceholder": "Загальне значення за замовчуванням",
+          "guacdPort": "Порт guacd",
+          "guacdProxyDesc": "Termix підключається до цього хоста напряму. Вказуйте сервер guacd лише якщо цей хост має проходити через ваш власний guacd. Залиште порожнім, щоб використовувати глобальне налаштування.",
+          "guacdAdminOnly": "Тільки адміністратори можуть змінити сервер guacd для хоста.",
+          "guacdSaveHostFirst": "Спочатку збережіть хост, а потім встановіть його сервер guacd тут.",
+          "guacdSave": "Зберегти сервер guacd",
+          "guacdSaved": "Сервер guacd збережено",
+          "guacdSaveFailed": "Не вдалося зберегти сервер guacd",
+          "gatewayHostname": "Ім'я хоста шлюзу",
+          "gatewayPort": "Порт шлюзу",
+          "gatewayUsername": "Ім'я користувача шлюзу",
+          "gatewayPassword": "Пароль шлюзу",
+          "gatewayDomain": "Домен шлюзу",
+          "gatewayNote": "RD Gateway потребує зовнішнього guacd. Хости з шлюзом підключаються до нього, коли він налаштований у параметрах віддаленого робочого столу або в розділі guacd Proxy.",
+          "remoteAppProgram": "Програма RemoteApp",
+          "workingDirectory": "Робоча директорія",
+          "arguments": "Аргументи",
+          "normalizeLineEndings": "Нормалізувати розриви рядків",
+          "macAddress": "MAC-адреса",
+          "broadcastAddress": "Адреса широкого мовлення",
+          "udpPort": "UDP-порт",
+          "waitTimeS": "Час очікування (с)",
+          "driveName": "Назва диска",
+          "ignoreCertificate": "Ігнорувати сертифікат",
+          "ignoreCertificateDesc": "Дозволити підключення до хостів із самопідписаними сертифікатами",
+          "forceLossless": "Примусово без втрат",
+          "forceLosslessDesc": "Використовувати кодування зображень без втрат (вища якість, більше трафіку)",
+          "disableAudio": "Вимкнути звук",
+          "disableAudioDesc": "Вимкнути весь звук із віддаленої сесії",
+          "enableAudioInput": "Увімкнути вхідний звук (мікрофон)",
+          "enableAudioInputDesc": "Передавати локальний мікрофон у віддалений сеанс | Тільки зі зовнішнім guacd",
+          "wallpaper": "Шпалери",
+          "wallpaperDesc": "Показувати шпалери робочого столу (вимкнення покращує продуктивність)",
+          "theming": "Тематизація",
+          "themingDesc": "Увімкнути візуальні теми та стилі",
+          "fontSmoothing": "Згладжування шрифтів",
+          "fontSmoothingDesc": "Увімкнути рендеринг шрифтів ClearType",
+          "fullWindowDrag": "Перетягування всього вікна",
+          "fullWindowDragDesc": "Показувати вміст вікна під час перетягування",
+          "desktopComposition": "Композиція робочого столу",
+          "desktopCompositionDesc": "Увімкнути ефекти Aero Glass",
+          "menuAnimations": "Анімація меню",
+          "menuAnimationsDesc": "Увімкнути анімації зникнення та ковзання меню",
+          "disableBitmapCaching": "Вимкнути кешування бітових образів",
+          "disableBitmapCachingDesc": "Вимкнути кешування бітових карт (може допомогти усунути артефакти) | Тільки зі зовнішнім guacd",
+          "disableOffscreenCaching": "Вимкнути кешування поза екраном",
+          "disableOffscreenCachingDesc": "Вимкнути кешування поза екраном | Тільки зі зовнішнім guacd",
+          "disableGlyphCaching": "Вимкнути кешування гліфів",
+          "disableGlyphCachingDesc": "Вимкнути кешування гліфів | Тільки зі зовнішнім guacd",
+          "enableGfx": "Увімкнути GFX",
+          "enableGfxDesc": "Використовувати графічний конвеєр RemoteFX | Тільки зі зовнішнім guacd",
+          "enablePrinting": "Увімкнути друк",
+          "enablePrintingDesc": "Перенаправляти локальні принтери у віддалену сесію",
+          "enableDriveRedirection": "Увімкнути перенаправлення дисків",
+          "enableDriveRedirectionDesc": "Відобразити локальну папку як диск у віддаленій сесії",
+          "disableDownload": "Вимкнути завантаження",
+          "disableDownloadDesc": "Заборонити завантаження файлів із віддаленої сесії",
+          "disableUpload": "Вимкнути вивантаження",
+          "disableUploadDesc": "Заборонити вивантаження файлів у віддалену сесію",
+          "enableTouch": "Увімкнути сенсорне введення",
+          "enableTouchDesc": "Увімкнути передачу сенсорного введення | Тільки зі зовнішнім guacd",
+          "consoleSession": "Консольна сесія",
+          "consoleSessionDesc": "Підключатися до консолі (сесія 0) замість нової сесії",
+          "sendWolPacket": "Надіслати пакет WOL",
+          "sendWolPacketDesc": "Надіслати магічний пакет для пробудження цього хоста перед підключенням",
+          "disableCopy": "Вимкнути копіювання",
+          "disableCopyDesc": "Заборонити копіювання тексту з віддаленої сесії",
+          "disablePaste": "Вимкнути вставку",
+          "disablePasteDesc": "Заборонити вставку тексту у віддалену сесію",
+          "excludeOutput": "Виключити вивід",
+          "excludeOutputDesc": "Не записувати вивід екрана (лише метадані)",
+          "excludeMouse": "Виключити мишу",
+          "excludeMouseDesc": "Не записувати рухи миші",
+          "includeKeystrokes": "Включати натискання клавіш",
+          "includeKeystrokesDesc": "Записувати натискання клавіш окрім виводу на екран",
+          "vncPort": "Порт VNC",
+          "vncPassword": "Пароль VNC",
+          "vncUsernameOptional": "Ім'я користувача (необов'язково)",
+          "vncLeaveBlank": "Залиште порожнім, якщо не потрібно",
+          "cursorMode": "Режим курсора",
+          "swapRedBlue": "Поміняти червоний/синій",
+          "swapRedBlueDesc": "Поміняти місцями червоний і синій канали кольору (виправляє деякі проблеми з кольором)",
+          "readOnly": "Тільки для читання",
+          "readOnlyDesc": "Переглядати віддалений екран без надсилання вводу",
+          "telnetPort": "Порт Telnet",
+          "terminalType": "Тип терміналу",
+          "fontName": "Назва шрифту",
+          "fontNameDesc": "Тільки зі зовнішнім guacd. Вбудований рушій використовує власний моноширинний шрифт.",
+          "fontSize": "Розмір шрифту",
+          "colorScheme": "Кольорова схема",
+          "backspaceKey": "Клавіша Backspace",
+          "colorDepth": "Глибина кольору",
+          "resizeMethod": "Метод зміни розміру",
+          "driveNamePlaceholder": "Диск Termix",
+          "options": {
+            "any": "Будь-який",
+            "auto": "Авто",
+            "nlaExtended": "NLA Extended",
+            "color8": "8-біт",
+            "color16": "16-біт",
+            "color24": "24-біт",
+            "color32": "32-біт",
+            "displayUpdate": "Оновлення дисплея",
+            "reconnect": "Підключити знову",
+            "preserve": "Зберегти",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Локальний",
+            "remote": "Віддалений",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Чорний на білому",
+            "whiteOnBlack": "Білий на чорному",
+            "grayOnBlack": "Сірий на чорному",
+            "greenOnBlack": "Зелений на чорному"
+          },
+          "ardSettings": "Параметри Apple Remote Desktop",
+          "ardPort": "Порт ARD",
+          "ardPassword": "Пароль macOS",
+          "ardUsername": "Ім'я користувача macOS",
+          "ardLeaveBlank": "Залиште порожнім, якщо використовується лише пароль VNC"
+        },
+        "remoteDesktop": "Віддалений робочий стіл",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Віртуальна мережа",
+        "unencryptedShell": "Нешифрований оболонка",
+        "remoteDesktopNotes": "Нотатки",
+        "userDefaultsNote": "Налаштування, які ви не змінили, використовують значення за замовчуванням вашого хоста.",
+        "connectionOriginNote": "У десктопній версії RDP, VNC та Telnet працюють на цьому пристрої, якщо для хоста залишено значення «За замовчуванням», як у випадку з SSH. Виберіть «Віддалений сервер», щоб запускати їх на сервері.",
+        "docsLink": "Переглянути документацію",
+        "connectionOriginGuacamoleNote": "RDP, VNC та Telnet за замовчуванням працюють на цьому пристрої, як і SSH. Виберіть «Віддалений сервер», щоб запускати їх на сервері.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Спільний доступ до екрана Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Налаштувати віддалений робочий стіл",
+        "guacdBuiltin": "Віддалений робочий стіл вбудований у Termix, тому нічого налаштовувати не потрібно.",
+        "guacdIntro": "Для віддаленого доступу до робочого столу налаштовано використання вашого власного guacd. Переконайтеся, що він відповідає на запити, або вкажіть Termix його адресу.",
+        "guacdChecking": "Шукаємо guacd",
+        "guacdConnected": "guacd працює за адресою {{address}}",
+        "guacdMissing": "guacd не відповідає за адресою {{address}}",
+        "guacdMissingDesc": "Ви можете продовжити і налаштувати його пізніше. Сесії віддаленого робочого столу не підключаться, доки він не почне відповідати.",
+        "guacdCheckFailed": "Не вдалося перевірити guacd",
+        "guacdComposeTitle": "Додайте його до вашого docker compose файлу",
+        "guacdSaveAndCheck": "Зберегти та перевірити",
+        "guacdEnvNote": "Якщо на сервері встановлено змінні середовища GUACD_URL, GUACD_HOST або GUACD_PORT, вони мають пріоритет над цим значенням."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Глибина кольору",
+            "description": "Використовується для RDP-хостів, які залишають значення за замовчуванням."
+          },
+          "resizeMethod": {
+            "label": "Метод зміни розміру",
+            "description": "Як віддалений екран адаптується до розміру вікна."
+          },
+          "resizeDisplayUpdate": "Оновлення дисплея",
+          "resizeReconnect": "Перепідключення",
+          "inherit": "Спадковість",
+          "on": "Увімкнено",
+          "off": "Вимкнено",
+          "forceLossless": {
+            "label": "Примусово без втрат",
+            "description": "Примусове кодування зображень без втрат (вища якість, більше трафіку)"
+          },
+          "enableWallpaper": {
+            "label": "Шпалери",
+            "description": "Показувати шпалери робочого столу (вимкнення покращує продуктивність)"
+          },
+          "enableFontSmoothing": {
+            "label": "Згладжування шрифтів",
+            "description": "Увімкнути рендеринг шрифтів ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "Композиція робочого столу",
+            "description": "Увімкнути ефекти скла Aero"
+          },
+          "disableAudio": {
+            "label": "Вимкнути звук",
+            "description": "Вимкнути весь звук із віддаленої сесії"
+          },
+          "enablePrinting": {
+            "label": "Увімкнути друк",
+            "description": "Перенаправляти локальні принтери у віддалену сесію"
+          },
+          "enableDrive": {
+            "label": "Увімкнути перенаправлення дисків",
+            "description": "Відобразити локальну папку як диск у віддаленій сесії"
+          },
+          "disableCopy": {
+            "label": "Вимкнути копіювання",
+            "description": "Заборонити копіювання тексту з віддаленої сесії"
+          },
+          "disablePaste": {
+            "label": "Вимкнути вставку",
+            "description": "Заборонити вставку тексту у віддалену сесію"
+          },
+          "colorDepth16": "16-біт",
+          "colorDepth24": "24-біт",
+          "colorDepth32": "32-біт",
+          "quickConnectViewOnly": {
+            "label": "Запускати сесії швидкого підключення в режимі «Тільки перегляд»",
+            "description": "Сесії RDP, VNC та ARD у швидкому підключенні відкриваються без надсилання дій миші та клавіатури. Увімкніть ввід із панелі інструментів, коли захочете взаємодіяти."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Увімкнути віддалений робочий стіл",
+            "description": "Дозволити підключення RDP, VNC та Telnet."
+          },
+          "useGuacd": {
+            "label": "Використовувати зовнішній guacd",
+            "description": "Termix сам обробляє з'єднання RDP, VNC та Telnet. Увімкніть це, щоб перенаправляти їх на ваш власний guacd. Змінна REMOTE_DESKTOP_ENGINE перебиває цей параметр."
+          },
+          "guacdUrl": {
+            "label": "URL guacd",
+            "description": "Адреса, за якою слухає guacd, у форматі хост:порт. Змінні середовища GUACD_URL, GUACD_HOST та GUACD_PORT мають пріоритет над цим значенням.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Адреси guacd для кожного хоста"
+          },
+          "hostGuacdMigrated": {
+            "label": "Адреси guacd для кожного хоста переміщено"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "Порт RDP"
+          },
+          "vncPort": {
+            "label": "Порт VNC"
+          },
+          "telnetPort": {
+            "label": "Порт Telnet"
+          },
+          "rdpSecurity": {
+            "label": "Режим безпеки RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "Ігнорувати помилки сертифіката"
+          },
+          "guacamoleConfig": {
+            "label": "Налаштування з'єднання"
+          },
+          "enableToolbar": {
+            "label": "Панель інструментів віддаленого робочого столу",
+            "description": "Показувати панель інструментів у сесіях RDP, VNC, ARD та Telnet."
+          },
+          "displayGroup": "Дисплей",
+          "displayDefaultsTab": "Віддалений робочий стіл",
+          "toolbarPosition": {
+            "label": "Розташування панелі інструментів",
+            "description": "Показувати панель інструментів над сесією або під нею.",
+            "top": "Зверху",
+            "bottom": "Знизу"
+          },
+          "toolbarLabels": {
+            "label": "Мітки на панелі інструментів",
+            "description": "Показувати назви поруч із іконками або лише іконки. Назви автоматично ховаються, коли не вистачає місця.",
+            "labeled": "Іконки та назви",
+            "icons": "Тільки іконки"
+          },
+          "toolbarButtons": {
+            "label": "Кнопки панелі інструментів",
+            "description": "Оберіть, які кнопки відображати і в якому порядку. Кнопки, які не вміщаються, потрапляють у меню «Ще».",
+            "reset": "Скинути",
+            "moveUp": "Перемістити вгору",
+            "moveDown": "Перемістити вниз"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "Порт ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Порт прямого підключення RustDesk"
+          },
+          "rustdeskId": {
+            "label": "Ідентифікатор RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "Прямий доступ RustDesk за IP"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Незашифровані прямі сесії RustDesk за IP-адресою"
+          },
+          "rustdeskIdServer": {
+            "label": "Сервер ідентифікаторів RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "Релейний сервер RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "Ключ сервера RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Порт Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "ПК Moonlight Web"
+          },
+          "moonlightAppId": {
+            "label": "Додаток Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "Бітрейт Moonlight"
+          },
+          "moonlightFps": {
+            "label": "Частота кадрів Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "Протокол передачі Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "Автоматичне перепідключення RDP",
+            "description": "Перепідключатися при втраті сесії RDP. Вимкніть, щоб перепідключатися вручну й уникати переривання сесій, відкритих з іншого клієнта."
+          },
+          "rdpAutoResize": {
+            "label": "Автоматична зміна розміру RDP",
+            "description": "Змінювати віддалений роздільний здатність при зміні розміру вікна. Вимкніть, щоб зберегти вибраний розмір до наступного підключення."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Підключитися через RDP",
+        "connectVnc": "Підключитися через VNC",
+        "connectTelnet": "Підключитися через Telnet",
+        "connectArd": "Підключитися через Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Спільний доступ до сесій віддаленого робочого столу",
+          "description": "Дозволити спільний доступ до сесій та кімнат співпраці показувати сесії RDP, VNC та Telnet цього користувача іншим."
+        },
+        "monitor": {
+          "title": "Перегляд віддалених сесій усіх користувачів",
+          "description": "Дозволяє іншим функціям, таким як запис сесій, переглядати список, відстежувати та завершувати сесії RDP, VNC і Telnet усіх користувачів."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Потрібен віддалений сервер. Підключіть віддалений сервер у Налаштуваннях, щоб використовувати цей тип підключення."
+      },
+      "plugin": {
+        "name": "Віддалений робочий стіл",
+        "description": "Сесії RDP, VNC та Telnet у вашому браузері з підтримкою буфера обміну, передачі файлів, спільного доступу та запису."
+      },
+      "operations": {
+        "check": {
+          "title": "Перевірка портів віддаленого робочого столу"
+        },
+        "ports": {
+          "title": "Віддалений робочий стіл"
+        },
+        "sessions": {
+          "title": "Відкриття віддалених сесій"
+        },
+        "session": {
+          "title": "Віддалені сесії",
+          "protocol": "Тип",
+          "started": "Початок"
+        }
+      },
+      "card": {
+        "title": "Віддалені сесії",
+        "loading": "Завантаження...",
+        "empty": "Немає відкритих віддалених сесій"
+      }
     }
   }
 }

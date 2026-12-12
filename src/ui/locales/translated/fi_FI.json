@@ -3760,6 +3760,558 @@
         "limits": "Käyttää SMB 2 -protokollaa NTLMv2:lla. SMB 3:ta, salauksia tai allekirjoituksia vaativat jakoresurssit, kuten Windows 11 24H2 oletuksena, eivät vielä tueta.",
         "guestNote": "Yhdistää vieraskäyttäjänä ilman salasanaa."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Yhdistetään {{type}}-istuntoon...",
+        "checkingGuacd": "Tarkistetaan etätyöpöytäpalvelua...",
+        "requestingToken": "Pyydetään {{type}}-yhteysavainta...",
+        "openingSession": "Avataan {{type}}-istuntoa...",
+        "negotiating": "Neuvotellaan {{type}}-käsilennot...",
+        "reconnectingAfterLost": "Yhteys katkesi, kun välilehti oli piilossa. Yhdistetään uudelleen...",
+        "connectionLost": "Yhteys katkesi eikä sitä voitu palauttaa. Yhdistä uudelleen kokeillaksesi uudelleen.",
+        "sessionReady": "{{type}}-istunto on valmis",
+        "connectionError": "Yhteysvirhe",
+        "clipboardWaiting": "Teksti kopioitiin istunnossa. Napsauta tai paina näppäintä täällä lisätäksesi sen leikepöydällesi. Avaa Termix HTTPS-yhteydellä kopioidaksesi heti.",
+        "failedToConnect": "Yhteysavaimen haku epäonnistui",
+        "requestAccess": "Pyydä pääsyä",
+        "verifyAccess": "Vahvista",
+        "hostNotFound": "Isäntää ei löydy",
+        "noHostSelected": "Isäntää ei ole valittu",
+        "guacdUnavailable": "Ulkoinen guacd ei vastaa. Varmista, että se on käynnissä, tai poista käytöstä vaihtoehto \"Käytä ulkoista guacd:ta\" Etätyöpöytä-asetuksissa.",
+        "credentialPromptTitle": "Syötä RDP-tunnukset",
+        "credentialPromptDescription": "Tämä isäntä on määritetty pyytämään tunnukset yhteyden muodostamisen yhteydessä. Niitä käytetään vain tämän istunnon aikana, eikä niitä tallenneta.",
+        "connect": "Yhdistä",
+        "files": {
+          "title": "Aseman tiedostot",
+          "parent": "Ylätason hakemisto",
+          "refresh": "Päivitä",
+          "empty": "Tämä kansio on tyhjä",
+          "listFailed": "Kansion lukeminen epäonnistui",
+          "download": "Lataa",
+          "downloadFailed": "Tiedoston {{name}} lataaminen epäonnistui",
+          "upload": "Lataa tiedostoja",
+          "uploading": "Ladataan tiedostoa {{name}}...",
+          "uploaded": "Tiedosto {{name}} ladattu",
+          "uploadFailed": "Tiedoston {{name}} lataaminen epäonnistui",
+          "uploadDisabled": "Tiedostojen lataus on poistettu käytöstä tässä yhteydessä",
+          "driveUnavailable": "Ota RDP-asetunnin uudelleenohjaus käyttöön ennen tiedostojen lataamista",
+          "driveNotWritable": "Termix ei voi kirjoittaa levykansioon. Tarkista RDP_DRIVE_PATH tai GUACD_DRIVE_PATH (kun käytetään ulkoista guacd:ta) sekä niiden käyttöoikeudet.",
+          "dropToUpload": "Pudota tiedostot ladattavaksi"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Lukitusnäyttö)",
+          "winKey": "Windows-näppäin",
+          "superL": "Super+L (Lukitusnäyttö)",
+          "superKey": "Super-näppäin",
+          "super": "Super",
+          "cmdL": "Cmd+L (Lukitusnäyttö)",
+          "cmdKey": "Command-näppäin",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (lukittu – vapauta napsauttamalla)",
+          "stickyInactive": "{{key}} (lukitse napsauttamalla)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Nuoli ylös",
+          "arrowDown": "Nuoli alas",
+          "arrowLeft": "Nuoli vasemmalle",
+          "arrowRight": "Nuoli oikealle",
+          "fnToggle": "Toimintonäppäimet",
+          "zoomIn": "Zoomaa lähemmäs",
+          "zoomOut": "Piennä",
+          "resetZoom": "Palauta zoomaus",
+          "fitToScreen": "Sovita näytölle",
+          "switchToTrackpad": "Vaihda kosketuslevymoodiin (raahaa siirtääksesi kursoria, napauta klikataksesi)",
+          "switchToTouch": "Vaihda kosketusmoodiin (napauta suoraan kohtaan, johon haluat klikata)",
+          "label": "Etätyöpöydän työkalurivi",
+          "more": "Lisää",
+          "items": {
+            "files": "Tiedostot",
+            "touchMode": "Kosketustila",
+            "zoom": "Zoomaa",
+            "lock": "Lukitse näyttö",
+            "metaKey": "Järjestelmänäppäin",
+            "modifiers": "Tahmeat muokkausnäppäimet",
+            "arrows": "Nuolinäppäimet",
+            "forceQuit": "Pakota lopetus",
+            "macLock": "Lukitse näyttö",
+            "spotlight": "Spotlight",
+            "logoff": "Kirjaudu ulos",
+            "record": "Nauhoita",
+            "softKeyboard": "Näppäimistö",
+            "paste": "Liitä",
+            "viewOnly": "Vain katselu"
+          },
+          "hints": {
+            "files": "Näytetään, kun RDP-levy on käytössä",
+            "touchMode": "Vain kosketusnäytöissä",
+            "modifiers": "Ctrl, Alt, Shift ja järjestelmänäppäin pysyvät painettuina seuraavaan näppäimeen asti",
+            "logoff": "Kirjautuu Windowsista ulos suorittamalla logoff-käskyn Suorita-ruudusta. Istunnon on oltava auki ja työpöydän näkyvissä.",
+            "record": "Aloittaa tai lopettaa tämän istunnon nauhoituksen. Vaatii Session Recording -liitännäisen ja sisäänrakennetun moottorin.",
+            "softKeyboard": "Näyttää ruutunäppäimistön puhelimessa tai tabletissa",
+            "viewOnly": "Lopettaa hiiren ja näppäimistön syötteiden lähettämisen, jotta voit seurata etätyöpöytää muuttamatta mitään."
+          },
+          "option": "Option",
+          "logoffConfirm": "Kirjaudu ulos tästä Windows-istunnosta? Tallentamaton työ istunnossa menetetään.",
+          "recordStart": "Aloita nauhoitus",
+          "recordStop": "Lopeta nauhoitus",
+          "recordStarted": "Nauhoitus aloitettu",
+          "recordStopped": "Nauhoitus tallennettu Session Recordingiin",
+          "recordFailed": "Nauhoituksen muuttaminen epäonnistui",
+          "recordRequired": "Ylläpitäjä on vaatinut tallennuksen tälle palvelimelle",
+          "recordRequiredLabel": "Tallennus (pakollinen)",
+          "showKeyboard": "Näytä näppäimistö",
+          "pasteUnavailable": "Leikepöydän lukeminen epäonnistui. Anna istunnolle fokus ja paina liittämisen pikanäppäintä.",
+          "viewOnlyOn": "Vain katselu on päällä. Napsauta lähettääksesi syötteet uudelleen.",
+          "viewOnlyOff": "Ota vain katselu käyttöön"
+        },
+        "disabled": "Etätyöpöytä on poissa käytöstä. Ylläpitäjä voi ottaa sen käyttöön Asetuksista.",
+        "viewOnlyStarted": "Vain katselu: hiirtäsi ja näppäimistöäsi ei lähetetä"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Avattu Windowsin etätyöpöydässä",
+        "nativeRdpFailed": "Windowsin etätyöpöydän avaaminen epäonnistui",
+        "openNativeRdp": "Avaa Windowsin etätyöpöydässä",
+        "guac": {
+          "toolbar": "Työkalurivi",
+          "connection": "Yhteys",
+          "authentication": "Todennus",
+          "storedCredential": "Tallennettu tunnus",
+          "authMethod": "Todennustapa",
+          "authTypeDirect": "Suora",
+          "authTypeCredential": "Tunnus",
+          "authTypeNone": "Ei mitään",
+          "authTypeNoneDesc": "Tunnuksia ei tallenneta. Käyttäjätunnusta ja salasanaa kysytään joka kerta, kun muodostat yhteyden; niitä ei tallenneta.",
+          "selectCredential": "Valitse tunnus...",
+          "connectionSettings": "Yhteysasetukset",
+          "displaySettings": "Näyttöasetukset",
+          "audioSettings": "Ääniasetukset",
+          "rdpPerformance": "RDP-suorituskyky",
+          "deviceRedirection": "Laitteiden uudelleenohjaus",
+          "session": "Istunto",
+          "gateway": "Yhdyskäytävä",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Leikepöytä",
+          "sessionRecording": "Istunnon tallennus",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC-asetukset",
+          "terminalSettings": "Pääteasetukset",
+          "rdpPort": "RDP-portti",
+          "username": "Käyttäjätunnus",
+          "password": "Salasana",
+          "passwordSaved": "Salasana tallennettu, kirjoita muuttaaksesi",
+          "domain": "Domain",
+          "securityMode": "Turvamoodi",
+          "width": "Leveys",
+          "height": "Korkeus",
+          "dpi": "DPI",
+          "clientName": "Asiakkaan nimi",
+          "initialProgram": "Alkuohjelma",
+          "serverLayout": "Palvelimen asettelu",
+          "timezone": "Aikavyöhyke",
+          "loadBalanceInfo": "Kuormantasainformaatio / Eväste",
+          "kdcUrl": "Kerberos KDC -osoite",
+          "kdcUrlDesc": "Kerberos-merkinnän domain-ohjain Protected Users -tilien käyttäjiä varten. Vaatii sisäänrakennetun moottorin, isäntänimen DNS-nimellä ja täytetyn domainin. Jätä tyhjäksi NTLM:n käytössä.",
+          "loadBalanceInfoDesc": "RD Connection Broker -eväste RDS-farmin kuormantasapalvelua varten (esim. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd-välityspalvelin (valinnainen)",
+          "guacdHostname": "guacd-palvelin",
+          "guacdHostnamePlaceholder": "Globaali oletus",
+          "guacdPort": "guacd-portti",
+          "guacdProxyDesc": "Termix yhdistyy tähän isäntään suoraan. Määritä guacd-palvelin vain, jos tämän isännän tulee käyttää omaa guacd-palvelinta. Jätä tyhjäksi käyttääksesi globaalia asetusta.",
+          "guacdAdminOnly": "Vain ylläpitäjät voivat muuttaa isäntäpalvelimen guacd-palvelinta.",
+          "guacdSaveHostFirst": "Tallenna isäntäpalvelin ensin, määritä sitten sen guacd-palvelin tässä.",
+          "guacdSave": "Tallenna guacd-palvelin",
+          "guacdSaved": "guacd-palvelin tallennettu",
+          "guacdSaveFailed": "guacd-palvelimen tallentaminen epäonnistui",
+          "gatewayHostname": "Yhdyskäytävän isäntänimi",
+          "gatewayPort": "Yhdyskäytävän portti",
+          "gatewayUsername": "Yhdyskäytävän käyttäjätunnus",
+          "gatewayPassword": "Yhdyskäytävän salasana",
+          "gatewayDomain": "Yhdyskäytävän verkkotunnus",
+          "gatewayNote": "RD Gateway vaatii ulkoisen guacd-palvelimen. Isäntien, joilla on gateway, käytetään sitä, kun se on määritetty Etätyöpöytä-asetuksissa tai guacd Proxy -osiossa.",
+          "remoteAppProgram": "RemoteApp-ohjelma",
+          "workingDirectory": "Työhakemisto",
+          "arguments": "Argumentit",
+          "normalizeLineEndings": "Normalisoi rivinvaihdot",
+          "macAddress": "MAC-osoite",
+          "broadcastAddress": "Lähetysohite",
+          "udpPort": "UDP-portti",
+          "waitTimeS": "Odotusaika (s)",
+          "driveName": "Aseman nimi",
+          "ignoreCertificate": "Ohita varmenne",
+          "ignoreCertificateDesc": "Salli yhteydet itse allekirjoitetuilla varmennella varustettuihin isäntiin",
+          "forceLossless": "Pakota häviötön",
+          "forceLosslessDesc": "Pakota häviötön kuvakoodaus (korkeampi laatu, enemmän kaistanleveyttä)",
+          "disableAudio": "Poista ääni käytöstä",
+          "disableAudioDesc": "Mykistä kaikki äänet etäistunnosta",
+          "enableAudioInput": "Ota äänitulo käyttöön (mikrofoni)",
+          "enableAudioInputDesc": "Ohjaa paikallinen mikrofoni etäistuntoon | Vain ulkoisen guacd:n kanssa",
+          "wallpaper": "Työpöytätapetti",
+          "wallpaperDesc": "Näytä työpöytätapetti (poistaminen käytöstä parantaa suorituskykyä)",
+          "theming": "Teemat",
+          "themingDesc": "Ota visuaaliset teemat ja tyylit käyttöön",
+          "fontSmoothing": "Fonttien pehmentäminen",
+          "fontSmoothingDesc": "Ota ClearType-fonttitoisto käyttöön",
+          "fullWindowDrag": "Koko ikkunan vetäminen",
+          "fullWindowDragDesc": "Näytä ikkunan sisältö vetämisen aikana",
+          "desktopComposition": "Työpöydän koostaminen",
+          "desktopCompositionDesc": "Ota Aero-lasiefektit käyttöön",
+          "menuAnimations": "Valikkoliikkeet",
+          "menuAnimationsDesc": "Ota valikon haalistumis- ja liukumisliikkeet käyttöön",
+          "disableBitmapCaching": "Poista bittikarttavälimuisti käytöstä",
+          "disableBitmapCachingDesc": "Poista bittikarttavälimuisti käytöstä (voi auttaa häiriöiden kanssa) | Vain ulkoisen guacd:n kanssa",
+          "disableOffscreenCaching": "Poista näytön ulkopuolinen välimuisti käytöstä",
+          "disableOffscreenCachingDesc": "Poista näytön ulkopuolinen välimuisti käytöstä | Vain ulkoisen guacd:n kanssa",
+          "disableGlyphCaching": "Poista merkkivälimuisti käytöstä",
+          "disableGlyphCachingDesc": "Poista merkkivälimuisti käytöstä | Vain ulkoisen guacd:n kanssa",
+          "enableGfx": "Ota GFX käyttöön",
+          "enableGfxDesc": "Käytä RemoteFX-grafiikkaputkea | Vain ulkoisen guacd:n kanssa",
+          "enablePrinting": "Ota tulostus käyttöön",
+          "enablePrintingDesc": "Ohjaa paikalliset tulostimet etäistuntoon",
+          "enableDriveRedirection": "Ota aseman uudelleenohjaus käyttöön",
+          "enableDriveRedirectionDesc": "Kytke paikallinen kansio asemaksi etäistunnossa",
+          "disableDownload": "Poista lataus käytöstä",
+          "disableDownloadDesc": "Estä tiedostojen lataaminen etäistunnosta",
+          "disableUpload": "Poista lataus käytöstä",
+          "disableUploadDesc": "Estä tiedostojen lataaminen etäistuntoon",
+          "enableTouch": "Ota kosketus käyttöön",
+          "enableTouchDesc": "Ota kosketustulon ohjaus käyttöön | Vain ulkoisen guacd:n kanssa",
+          "consoleSession": "Konsoliistunto",
+          "consoleSessionDesc": "Yhdistä konsoliin (istunto 0) uuden istunnon sijaan",
+          "sendWolPacket": "Lähetä WOL-paketti",
+          "sendWolPacketDesc": "Lähetä taikapaketti herättämään tämä isäntä ennen yhteyden muodostamista",
+          "disableCopy": "Poista kopiointi käytöstä",
+          "disableCopyDesc": "Estä tekstin kopiointi etäistunnosta",
+          "disablePaste": "Poista liimaus käytöstä",
+          "disablePasteDesc": "Estä tekstin liimaaminen etäistuntoon",
+          "excludeOutput": "Jätä ulostulo pois",
+          "excludeOutputDesc": "Älä tallenna näytön ulostuloa (vain metatiedot)",
+          "excludeMouse": "Jätä hiiri pois",
+          "excludeMouseDesc": "Älä tallenna hiiren liikkeitä",
+          "includeKeystrokes": "Sisällytä näppäimenpainallukset",
+          "includeKeystrokesDesc": "Tallenna raakatason näppäimenpainallukset näytön tulosteen lisäksi",
+          "vncPort": "VNC-portti",
+          "vncPassword": "VNC-salasana",
+          "vncUsernameOptional": "Käyttäjänimi (valinnainen)",
+          "vncLeaveBlank": "Jätä tyhjäksi, jos ei vaadita",
+          "cursorMode": "Kursorin tila",
+          "swapRedBlue": "Vaihda punainen/sininen",
+          "swapRedBlueDesc": "Vaihda punaisen ja sinisen värikanaalit (korjaa joitakin väriongelmia)",
+          "readOnly": "Vain luku",
+          "readOnlyDesc": "Katso etätyöpöytää lähettämättä syötteitä",
+          "telnetPort": "Telnet-portti",
+          "terminalType": "Päätyypp",
+          "fontName": "Fontin nimi",
+          "fontNameDesc": "Vain ulkoisen guacd:n kanssa. Sisäänrakennettu moottori käyttää omaa monospaced-fonttiaan.",
+          "fontSize": "Fontin koko",
+          "colorScheme": "Väriteema",
+          "backspaceKey": "Backspace-näppäin",
+          "colorDepth": "Värisyvyys",
+          "resizeMethod": "Koon muutosmenetelmä",
+          "driveNamePlaceholder": "Termix-levy",
+          "options": {
+            "any": "Mikä tahansa",
+            "auto": "Automaattinen",
+            "nlaExtended": "NLA Extended",
+            "color8": "8-bittinen",
+            "color16": "16-bittinen",
+            "color24": "24-bittinen",
+            "color32": "32-bittinen",
+            "displayUpdate": "Näytön päivitys",
+            "reconnect": "Yhdistä uudelleen",
+            "preserve": "Säilytä",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Paikallinen",
+            "remote": "Etä",
+            "failsafe": "turvatila",
+            "blackOnWhite": "Musta valkoisella",
+            "whiteOnBlack": "Valkoinen mustalla",
+            "grayOnBlack": "Harmaa mustalla",
+            "greenOnBlack": "Vihreä mustalla"
+          },
+          "ardSettings": "Apple Remote Desktop -asetukset",
+          "ardPort": "ARD-portti",
+          "ardPassword": "macOS-salasana",
+          "ardUsername": "macOS-käyttäjätunnus",
+          "ardLeaveBlank": "Jätä tyhjäksi, jos käytät vain VNC-salasanaa"
+        },
+        "remoteDesktop": "Etätyöpöytä",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Virtuaaliverkko",
+        "unencryptedShell": "Salaaamaton shell",
+        "remoteDesktopNotes": "Muistiinpanot",
+        "userDefaultsNote": "Muuttamattomat asetukset seuraavat isäntälaitteen oletusarvoja.",
+        "connectionOriginNote": "Työpöytäsovelluksessa RDP-, VNC- ja Telnet-yhteydet suoritetaan tällä laitteella, kun isäntä on asetettu oletusarvoon kuten SSH. Valitse Etäpalvelin, jos haluat suorittaa ne palvelimella.",
+        "docsLink": "Näytä dokumentaatio",
+        "connectionOriginGuacamoleNote": "RDP-, VNC- ja Telnet-yhteydet suoritetaan oletuksena tällä laitteella kuten SSH. Valitse Etäpalvelin, jos haluat suorittaa ne palvelimella.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Macin näytön jakaminen",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Määritä etätyöpöytä",
+        "guacdBuiltin": "Kaukokatselu on Termixissä sisäänrakennettu, joten täällä ei tarvitse tehdä asetuksia.",
+        "guacdIntro": "Etätyöpöytä on asetettu käyttämään omaa guacd-palvelinta. Varmista, että se vastaa, tai osoita Termix palvelimeen.",
+        "guacdChecking": "Etsitään guacd-palvelinta",
+        "guacdConnected": "guacd on käynnissä osoitteessa {{address}}",
+        "guacdMissing": "guacd ei vastaa osoitteessa {{address}}",
+        "guacdMissingDesc": "Voit jatkaa ja määrittää myöhemmin. Etätyöpöytäistunnot eivät yhdisty, ennen kuin se vastaa.",
+        "guacdCheckFailed": "guacd-palvelimen tarkistus epäonnistui",
+        "guacdComposeTitle": "Lisää se docker compose -tiedostoon",
+        "guacdSaveAndCheck": "Tallenna ja tarkista",
+        "guacdEnvNote": "Jos palvelimella on määritetty GUACD_URL, GUACD_HOST tai GUACD_PORT, ne ohittavat tämän asetuksen."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Värisyvyys",
+            "description": "Käytetään RDP-palvelimille, jotka käyttävät oletusarvoa."
+          },
+          "resizeMethod": {
+            "label": "Koon muutosmenetelmä",
+            "description": "Miten etäruutu seuraa ikkunan kokoa."
+          },
+          "resizeDisplayUpdate": "Näytön päivitys",
+          "resizeReconnect": "Yhdistä uudelleen",
+          "inherit": "Peri",
+          "on": "Päällä",
+          "off": "Pois päältä",
+          "forceLossless": {
+            "label": "Pakota häviötön",
+            "description": "Pakota häviötön kuvakoodaus (korkeampi laatu, enemmän kaistanleveyttä)"
+          },
+          "enableWallpaper": {
+            "label": "Työpöytätapetti",
+            "description": "Näytä työpöytätapetti (poiskytkentä parantaa suorituskykyä)"
+          },
+          "enableFontSmoothing": {
+            "label": "Fonttien sileytys",
+            "description": "Ota ClearType-fonttien renderöinti käyttöön"
+          },
+          "enableDesktopComposition": {
+            "label": "Työpöydän koostaminen",
+            "description": "Ota Aero-lasiefektit käyttöön"
+          },
+          "disableAudio": {
+            "label": "Poista ääni käytöstä",
+            "description": "Mykistä kaikki äänet etäistunnosta"
+          },
+          "enablePrinting": {
+            "label": "Ota tulostus käyttöön",
+            "description": "Ohjaa paikalliset tulostimet etäistuntoon"
+          },
+          "enableDrive": {
+            "label": "Ota aseman uudelleenohjaus käyttöön",
+            "description": "Kytke paikallinen kansio asemaksi etäistunnossa"
+          },
+          "disableCopy": {
+            "label": "Poista kopiointi käytöstä",
+            "description": "Estä tekstin kopioiminen etäistunnosta"
+          },
+          "disablePaste": {
+            "label": "Poista liimaus käytöstä",
+            "description": "Estä tekstin liimaaminen etäistuntoon"
+          },
+          "colorDepth16": "16-bittinen",
+          "colorDepth24": "24-bittinen",
+          "colorDepth32": "32-bittinen",
+          "quickConnectViewOnly": {
+            "label": "Aloita Pikayhteys-sessiot vain katselutilassa",
+            "description": "Pikayhteys RDP-, VNC- ja ARD-sessiot avataan ilman hiiren ja näppäimistön syötteiden lähettämistä. Ota syötteet käyttöön työkaluriviltä, kun haluat toimia."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Ota etätyöpöytä käyttöön",
+            "description": "Salli RDP-, VNC- ja Telnet-yhteydet."
+          },
+          "useGuacd": {
+            "label": "Käytä ulkoista guacd-palvelinta",
+            "description": "Termix käsittelee RDP-, VNC- ja Telnet-yhteydet itse. Ota tämä käyttöön, jos haluat ohjata ne omaan guacd-palvelimeesi. REMOTE_DESKTOP_ENGINE-asetus ohittaa tämän."
+          },
+          "guacdUrl": {
+            "label": "guacd-osoite",
+            "description": "Missä guacd kuuntelee muodossa isäntä:portti. GUACD_URL-, GUACD_HOST- ja GUACD_PORT-ympäristömuuttujat ohittavat tämän.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Palvelinakohtaiset guacd-osoitteet"
+          },
+          "hostGuacdMigrated": {
+            "label": "Palvelinakohtaiset guacd-osoitteet siirretty"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP-portti"
+          },
+          "vncPort": {
+            "label": "VNC-portti"
+          },
+          "telnetPort": {
+            "label": "Telnet-portti"
+          },
+          "rdpSecurity": {
+            "label": "RDP-turvamoodi"
+          },
+          "rdpIgnoreCert": {
+            "label": "Ohita varmennepäätteet"
+          },
+          "guacamoleConfig": {
+            "label": "Yhteysasetukset"
+          },
+          "enableToolbar": {
+            "label": "Etätyöpöydän työkalurivi",
+            "description": "Näytä työkalurivi RDP-, VNC-, ARD- ja Telnet-istunnoissa."
+          },
+          "displayGroup": "Näyttö",
+          "displayDefaultsTab": "Etätyöpöytä",
+          "toolbarPosition": {
+            "label": "Työkalurivin sijainti",
+            "description": "Näytä työkalurivi istunnon ylä- tai alapuolella.",
+            "top": "Yläreuna",
+            "bottom": "Alareuna"
+          },
+          "toolbarLabels": {
+            "label": "Työkalurivin nimet",
+            "description": "Näytä nimet kuvakkeiden vieressä tai vain kuvakkeet. Nimet piiloutuvat automaattisesti, kun tila loppuu.",
+            "labeled": "Kuvakkeet ja nimet",
+            "icons": "Vain kuvakkeet"
+          },
+          "toolbarButtons": {
+            "label": "Työkalurivin painikkeet",
+            "description": "Valitse, mitkä painikkeet näytetään ja missä järjestyksessä. Mahtumattomat painikkeet siirtyvät Lisää-valikkoon.",
+            "reset": "Palauta",
+            "moveUp": "Siirrä ylös",
+            "moveDown": "Siirrä alas"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD-portti"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDeskin suora IP-portti"
+          },
+          "rustdeskId": {
+            "label": "RustDesk-tunnus"
+          },
+          "rustdeskDirect": {
+            "label": "RustDeskin suora IP-yhteys"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDeskin salaamattomat suorat IP-istunnot"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk-tunnuspalvelin"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk-välityspalvelin"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk-palvelimen avain"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshinen portti"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight-sovellus"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlightin bittinopeus"
+          },
+          "moonlightFps": {
+            "label": "Moonlightin kuvataajuus"
+          },
+          "moonlightTransport": {
+            "label": "Moonlightin siirtotapa"
+          },
+          "rdpAutoReconnect": {
+            "label": "Yhdistä RDP uudelleen automaattisesti",
+            "description": "Yhdistä uudelleen, kun RDP-istunto katkeaa. Ota pois käytöstä, jos haluat yhdistää manuaalisesti ja välttää keskeyttämään toisesta asiakasohjelmasta avatut istunnot."
+          },
+          "rdpAutoResize": {
+            "label": "Muuta RDP:n kokoa automaattisesti",
+            "description": "Säädä etäresoluutiota, kun ikkunan koko muuttuu. Ota pois käytöstä, jos haluat säilyttää yhteyden muodostamisen yhteydessä valitun koon seuraavaan uudelleenyhdistämiseen asti."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Yhdistä RDP:llä",
+        "connectVnc": "Yhdistä VNC:llä",
+        "connectTelnet": "Yhdistä Telnetillä",
+        "connectArd": "Yhdistä Apple Remote Desktopilla"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Jaa etätyöpöytäistuntoja",
+          "description": "Salli istuntojen jakaminen ja yhteistyöhuoneet näyttää tämän käyttäjän RDP-, VNC- ja Telnet-istunnot muille."
+        },
+        "monitor": {
+          "title": "Valvo kaikkien etätyöpöytäistuntoja",
+          "description": "Mahdollistaa muiden ominaisuuksien, kuten istuntotallenteen, listata, valvoa ja lopettaa kaikkien käyttäjien RDP-, VNC- ja Telnet-istunnot."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Etäpalvelin vaaditaan. Yhdistä etäpalvelin Asetukset-valikosta käyttääksesi tätä yhteystyyppiä."
+      },
+      "plugin": {
+        "name": "Etätyöpöytä",
+        "description": "RDP-, VNC- ja Telnet-istunnot selaimessasi leikepöydän, tiedostonsiirron, jakamisen ja tallennuksen tuella."
+      },
+      "operations": {
+        "check": {
+          "title": "Tarkista etätyöpöytäportit"
+        },
+        "ports": {
+          "title": "Etätyöpöytä"
+        },
+        "sessions": {
+          "title": "Avoinna olevat etäistunnot"
+        },
+        "session": {
+          "title": "Etäistunnot",
+          "protocol": "Tyyppi",
+          "started": "Aloitettu"
+        }
+      },
+      "card": {
+        "title": "Etäistunnot",
+        "loading": "Ladataan...",
+        "empty": "Ei avoimia etäistuntoja"
+      }
     }
   }
 }

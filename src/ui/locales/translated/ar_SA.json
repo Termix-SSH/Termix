@@ -4180,6 +4180,558 @@
         "limits": "يستخدم SMB 2 مع NTLMv2. لا تدعم الإصدارات الحالية بعد المشاركات التي تتطلب SMB 3 أو التشفير أو التوقيع، مثل إعدادات Windows 11 24H2 الافتراضية.",
         "guestNote": "يتصل كضيف بدون كلمة مرور."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "جاري الاتصال بجلسة {{type}}...",
+        "checkingGuacd": "جاري التحقق من خدمة سطح المكتب عن بُعد...",
+        "requestingToken": "جاري طلب رمز اتصال {{type}}...",
+        "openingSession": "جاري فتح جلسة {{type}}...",
+        "negotiating": "جاري تفاوض مصافحة {{type}}...",
+        "reconnectingAfterLost": "انقطع الاتصال بينما كانت علامة التبويب مخفية. جارٍ إعادة الاتصال...",
+        "connectionLost": "انقطع الاتصال ولم يستطع العودة. أعد الاتصال للمحاولة مرة أخرى.",
+        "sessionReady": "جلسة {{type}} جاهزة",
+        "connectionError": "خطأ في الاتصال",
+        "clipboardWaiting": "تم نسخ النص في الجلسة. انقر أو اضغط على مفتاح هنا لوضعه في الحافظة. افتح Termix عبر HTTPS للنسخ فوراً.",
+        "failedToConnect": "فشل في الحصول على رمز الاتصال",
+        "requestAccess": "طلب الوصول",
+        "verifyAccess": "التحقق",
+        "hostNotFound": "لم يتم العثور على المضيف",
+        "noHostSelected": "لم يتم تحديد مضيف",
+        "guacdUnavailable": "الخادم الخارجي guacd لا يستجيب. تأكد من أنه قيد التشغيل، أو عطّل خيار \"استخدام guacd خارجي\" في إعدادات سطح المكتب عن بُعد.",
+        "credentialPromptTitle": "أدخل بيانات اعتماد RDP",
+        "credentialPromptDescription": "هذا المضيف مضبوط على طلب بيانات الاعتماد عند الاتصال. تُستخدم لهذه الجلسة فقط ولا يتم حفظها.",
+        "connect": "اتصال",
+        "files": {
+          "title": "ملفات محرك الأقراص",
+          "parent": "المجلد الرئيسي",
+          "refresh": "تحديث",
+          "empty": "هذا المجلد فارغ",
+          "listFailed": "فشل في قراءة هذا المجلد",
+          "download": "تحميل",
+          "downloadFailed": "فشل في تحميل {{name}}",
+          "upload": "رفع الملفات",
+          "uploading": "جاري رفع {{name}}...",
+          "uploaded": "تم رفع {{name}}",
+          "uploadFailed": "فشل في رفع {{name}}",
+          "uploadDisabled": "تم تعطيل الرفع لهذا الاتصال",
+          "driveUnavailable": "فعّل إعادة توجيه محرك أقراص RDP قبل رفع الملفات",
+          "driveNotWritable": "لا يمكن لـ Termix الكتابة في مجلد محرك الأقراص. تحقق من RDP_DRIVE_PATH، أو GUACD_DRIVE_PATH مع guacd خارجي، والصلاحيات الخاصة به.",
+          "dropToUpload": "أفلت الملفات للرفع"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (قفل الشاشة)",
+          "winKey": "مفتاح Windows",
+          "superL": "Super+L (قفل الشاشة)",
+          "superKey": "مفتاح Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (قفل الشاشة)",
+          "cmdKey": "مفتاح Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (مقفل - انقر للإفلات)",
+          "stickyInactive": "{{key}} (انقر للقفل)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "السهم لأعلى",
+          "arrowDown": "السهم لأسفل",
+          "arrowLeft": "السهم لليسار",
+          "arrowRight": "السهم لليمين",
+          "fnToggle": "مفاتيح الوظائف",
+          "zoomIn": "تكبير",
+          "zoomOut": "تصغير",
+          "resetZoom": "إعادة تعيين التكبير",
+          "fitToScreen": "ملاءمة للشاشة",
+          "switchToTrackpad": "التبديل إلى وضع لوحة المسح (اسحب لتحريك المؤشر، انقر للنقر)",
+          "switchToTouch": "التبديل إلى وضع اللمس (انقر مباشرة حيث تريد النقر)",
+          "label": "شريط أدوات سطح المكتب عن بُعد",
+          "more": "المزيد",
+          "items": {
+            "files": "الملفات",
+            "touchMode": "وضع اللمس",
+            "zoom": "تكبير",
+            "lock": "قفل الشاشة",
+            "metaKey": "مفتاح النظام",
+            "modifiers": "مفاتيح التعديل اللاصقة",
+            "arrows": "مفاتيح الأسهم",
+            "forceQuit": "إنهاء إجباري",
+            "macLock": "قفل الشاشة",
+            "spotlight": "Spotlight",
+            "logoff": "تسجيل الخروج",
+            "record": "تسجيل",
+            "softKeyboard": "لوحة المفاتيح",
+            "paste": "لصق",
+            "viewOnly": "عرض فقط"
+          },
+          "hints": {
+            "files": "يظهر بمجرد تفعيل محرك أقراص RDP",
+            "touchMode": "على شاشات اللمس فقط",
+            "modifiers": "تبقى مفاتيح Ctrl و Alt و Shift ومفتاح النظام مضغوطة حتى الضغط على المفتاح التالي",
+            "logoff": "يسجل الخروج من Windows بتشغيل logoff من مربع التشغيل. يجب أن تكون الجلسة مفتوحة وتعرض سطح المكتب.",
+            "record": "يبدأ أو يوقف تسجيل هذه الجلسة. يتطلب إضافة تسجيل الجلسة والمحرك المدمج.",
+            "softKeyboard": "يعرض لوحة المفاتيح على الشاشة في الهاتف أو الجهاز اللوحي",
+            "viewOnly": "يوقف إرسال مدخلات الماوس ولوحة المفاتيح، مما يتيح لك المشاهدة دون إجراء أي تغييرات."
+          },
+          "option": "Option",
+          "logoffConfirm": "هل تريد تسجيل الخروج من جلسة Windows هذه؟ سيتم فقدان العمل غير المحفوظ فيها.",
+          "recordStart": "بدء التسجيل",
+          "recordStop": "إيقاف التسجيل",
+          "recordStarted": "بدأ التسجيل",
+          "recordStopped": "تم حفظ التسجيل في تسجيل الجلسة",
+          "recordFailed": "تعذر تغيير التسجيل",
+          "recordRequired": "قام المسؤول بجعل التسجيل إلزاميًا على هذا الجهاز",
+          "recordRequiredLabel": "التسجيل (إلزامي)",
+          "showKeyboard": "إظهار لوحة المفاتيح",
+          "pasteUnavailable": "تعذر قراءة الحافظة. قم بتركيز الجلسة واضغط على اختصار اللصق الخاص بك.",
+          "viewOnlyOn": "وضع العرض فقط مفعّل. انقر لإعادة إرسال المدخلات",
+          "viewOnlyOff": "تفعيل وضع العرض فقط"
+        },
+        "disabled": "سطح المكتب البعيد معطل. يمكن للمسؤول تفعيله في الإعدادات.",
+        "viewOnlyStarted": "وضع العرض فقط: لا يتم إرسال مدخلات الماوس ولوحة المفاتيح"
+      },
+      "hosts": {
+        "nativeRdpOpened": "تم الفتح في سطح المكتب البعيد لـ Windows",
+        "nativeRdpFailed": "فشل فتح سطح المكتب البعيد لـ Windows",
+        "openNativeRdp": "فتح في سطح المكتب البعيد لـ Windows",
+        "guac": {
+          "toolbar": "شريط الأدوات",
+          "connection": "الاتصال",
+          "authentication": "المصادقة",
+          "storedCredential": "بيانات الاعتماد المخزنة",
+          "authMethod": "طريقة المصادقة",
+          "authTypeDirect": "مباشر",
+          "authTypeCredential": "بيانات الاعتماد",
+          "authTypeNone": "لا شيء",
+          "authTypeNoneDesc": "لا توجد بيانات اعتماد مخزنة. سيُطلب منك اسم المستخدم وكلمة المرور في كل مرة تتصل فيها؛ لن يتم حفظها.",
+          "selectCredential": "اختر بيانات اعتماد...",
+          "connectionSettings": "إعدادات الاتصال",
+          "displaySettings": "إعدادات العرض",
+          "audioSettings": "إعدادات الصوت",
+          "rdpPerformance": "أداء RDP",
+          "deviceRedirection": "إعادة توجيه الأجهزة",
+          "session": "الجلسة",
+          "gateway": "البوابة",
+          "remoteApp": "RemoteApp",
+          "clipboard": "الحافظة",
+          "sessionRecording": "تسجيل الجلسة",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "إعدادات VNC",
+          "terminalSettings": "إعدادات المحطة الطرفية",
+          "rdpPort": "منفذ RDP",
+          "username": "اسم المستخدم",
+          "password": "كلمة المرور",
+          "passwordSaved": "تم حفظ كلمة المرور، اكتب لتغييرها",
+          "domain": "النطاق",
+          "securityMode": "وضع الأمان",
+          "width": "العرض",
+          "height": "الارتفاع",
+          "dpi": "DPI",
+          "clientName": "اسم العميل",
+          "initialProgram": "البرنامج الأولي",
+          "serverLayout": "تخطيط الخادم",
+          "timezone": "المنطقة الزمنية",
+          "loadBalanceInfo": "معلومات موازنة الحمل / الكوكي",
+          "kdcUrl": "عنوان خادم Kerberos KDC",
+          "kdcUrlDesc": "وحدة تحكم المجال لتسجيل الدخول عبر Kerberos، للحسابات الموجودة في \"المستخدمين المحميين\". يتطلب المحرك المدمج، إدخال الجهاز باسم DNS الخاص به، وملء اسم المجال. اتركه فارغًا لاستخدام NTLM.",
+          "loadBalanceInfoDesc": "كوكي وسيط اتصال RD لموازنة تحميل مزرعة RDS (مثال: tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "وكيل guacd (اختياري)",
+          "guacdHostname": "مضيف guacd",
+          "guacdHostnamePlaceholder": "الافتراضي العام",
+          "guacdPort": "منفذ guacd",
+          "guacdProxyDesc": "يتصل Termix بهذا المضيف مباشرة. اضبط خادم guacd فقط إذا كان يجب على هذا المضيف المرور عبر خادم guacd الخاص بك بدلاً من ذلك. اتركه فارغًا لاستخدام الإعداد العام.",
+          "guacdAdminOnly": "يمكن للمسؤولين فقط تغيير خادم guacd للمضيف.",
+          "guacdSaveHostFirst": "احفظ المضيف أولاً، ثم اضبط خادم guacd الخاص به هنا.",
+          "guacdSave": "حفظ خادم guacd",
+          "guacdSaved": "تم حفظ خادم guacd",
+          "guacdSaveFailed": "فشل حفظ خادم guacd",
+          "gatewayHostname": "اسم مضيف البوابة",
+          "gatewayPort": "منفذ البوابة",
+          "gatewayUsername": "اسم مستخدم البوابة",
+          "gatewayPassword": "كلمة مرور البوابة",
+          "gatewayDomain": "نطاق البوابة",
+          "gatewayNote": "يتطلب بوابة RD خادم guacd خارجي. تنتقل المضيفات التي تحتوي على بوابة إلى هذه البوابة عند إعدادها، إما في إعدادات سطح المكتب عن بُعد أو تحت وكيل guacd.",
+          "remoteAppProgram": "برنامج RemoteApp",
+          "workingDirectory": "المجلد الحالي",
+          "arguments": "الوسائط",
+          "normalizeLineEndings": "توحيد نهايات الأسطر",
+          "macAddress": "عنوان MAC",
+          "broadcastAddress": "عنوان البث",
+          "udpPort": "منفذ UDP",
+          "waitTimeS": "وقت الانتظار (ث)",
+          "driveName": "اسم القرص",
+          "ignoreCertificate": "تجاهل الشهادة",
+          "ignoreCertificateDesc": "السماح بالاتصال بالمضيفين الذين يستخدمون شهادات موقعة ذاتياً",
+          "forceLossless": "فرض الجودة الكاملة",
+          "forceLosslessDesc": "فرض تشفير الصور بدون فقدان بيانات (جودة أعلى، استهلاك أكبر للنطاق الترددي)",
+          "disableAudio": "تعطيل الصوت",
+          "disableAudioDesc": "كتم جميع الأصوات من الجلسة البعيدة",
+          "enableAudioInput": "تفعيل إدخال الصوت (الميكروفون)",
+          "enableAudioInputDesc": "توجيه الميكروفون المحلي إلى الجلسة عن بُعد | مع guacd خارجي فقط",
+          "wallpaper": "خلفية سطح المكتب",
+          "wallpaperDesc": "إظهار خلفية سطح المكتب (تعطيلها يحسن الأداء)",
+          "theming": "المظاهر",
+          "themingDesc": "تفعيل المظاهر والأنماط البصرية",
+          "fontSmoothing": "تنعيم الخطوط",
+          "fontSmoothingDesc": "تفعيل عرض الخطوط بتقنية ClearType",
+          "fullWindowDrag": "سحب النافذة بالكامل",
+          "fullWindowDragDesc": "إظهار محتوى النافذة أثناء سحبها",
+          "desktopComposition": "تكوين سطح المكتب",
+          "desktopCompositionDesc": "تفعيل تأثيرات الزجاج Aero",
+          "menuAnimations": "حركات القوائم",
+          "menuAnimationsDesc": "تفعيل حركات التلاشي والانزلاق للقوائم",
+          "disableBitmapCaching": "تعطيل تخزين الصور المؤقت",
+          "disableBitmapCachingDesc": "تعطيل ذاكرة التخزين المؤقت للصور النقطية (قد يساعد في حل المشكلات البصرية) | مع guacd خارجي فقط",
+          "disableOffscreenCaching": "تعطيل التخزين المؤقت خارج الشاشة",
+          "disableOffscreenCachingDesc": "تعطيل ذاكرة التخزين المؤقت خارج الشاشة | مع guacd خارجي فقط",
+          "disableGlyphCaching": "تعطيل تخزين الرموز المؤقت",
+          "disableGlyphCachingDesc": "تعطيل ذاكرة التخزين المؤقت للرموز | مع guacd خارجي فقط",
+          "enableGfx": "تفعيل GFX",
+          "enableGfxDesc": "استخدام خط أنابيب الرسومات RemoteFX | مع guacd خارجي فقط",
+          "enablePrinting": "تفعيل الطباعة",
+          "enablePrintingDesc": "توجيه الطابعات المحلية إلى الجلسة البعيدة",
+          "enableDriveRedirection": "تفعيل إعادة توجيه الأقراص",
+          "enableDriveRedirectionDesc": "ربط مجلد محلي كقرص في الجلسة البعيدة",
+          "disableDownload": "تعطيل التنزيل",
+          "disableDownloadDesc": "منع تنزيل الملفات من الجلسة البعيدة",
+          "disableUpload": "تعطيل الرفع",
+          "disableUploadDesc": "منع رفع الملفات إلى الجلسة البعيدة",
+          "enableTouch": "تفعيل اللمس",
+          "enableTouchDesc": "تفعيل توجيه مدخلات اللمس | مع guacd خارجي فقط",
+          "consoleSession": "جلسة وحدة التحكم",
+          "consoleSessionDesc": "الاتصال بوحددة التحكم (الجلسة 0) بدلاً من إنشاء جلسة جديدة",
+          "sendWolPacket": "إرسال حزمة WOL",
+          "sendWolPacketDesc": "إرسال حزمة سحرية لإيقاظ هذا المضيف قبل الاتصال",
+          "disableCopy": "تعطيل النسخ",
+          "disableCopyDesc": "منع نسخ النص من الجلسة البعيدة",
+          "disablePaste": "تعطيل اللصق",
+          "disablePasteDesc": "منع لصق النص في الجلسة البعيدة",
+          "excludeOutput": "استبعاد المخرجات",
+          "excludeOutputDesc": "عدم تسجيل مخرجات الشاشة (بيانات وصفية فقط)",
+          "excludeMouse": "استبعاد الماوس",
+          "excludeMouseDesc": "لا تسجل حركات الماوس",
+          "includeKeystrokes": "تضمين ضغطات المفاتيح",
+          "includeKeystrokesDesc": "سجل ضغطات المفاتيح الخام بالإضافة إلى مخرجات الشاشة",
+          "vncPort": "منفذ VNC",
+          "vncPassword": "كلمة مرور VNC",
+          "vncUsernameOptional": "اسم المستخدم (اختياري)",
+          "vncLeaveBlank": "اتركه فارغاً إذا لم يكن مطلوباً",
+          "cursorMode": "وضع المؤشر",
+          "swapRedBlue": "تبديل الأحمر/الأزرق",
+          "swapRedBlueDesc": "تبديل قنوات الألوان الأحمر والأزرق (يُحل بعض مشكلات الألوان)",
+          "readOnly": "للقراءة فقط",
+          "readOnlyDesc": "عرض الشاشة البعيدة دون إرسال أي مدخلات",
+          "telnetPort": "منفذ Telnet",
+          "terminalType": "نوع الطرفية",
+          "fontName": "اسم الخط",
+          "fontNameDesc": "مع guacd خارجي فقط. يستخدم المحرك المدمج خطه الخاص غير المتناسب.",
+          "fontSize": "حجم الخط",
+          "colorScheme": "مخطط الألوان",
+          "backspaceKey": "مفتاح المسح الخلفي",
+          "colorDepth": "عمق اللون",
+          "resizeMethod": "طريقة تغيير الحجم",
+          "driveNamePlaceholder": "محرك Termix",
+          "options": {
+            "any": "أي",
+            "auto": "تلقائي",
+            "nlaExtended": "NLA ممتد",
+            "color8": "8-بت",
+            "color16": "16-بت",
+            "color24": "24-بت",
+            "color32": "32-بت",
+            "displayUpdate": "تحديث العرض",
+            "reconnect": "إعادة الاتصال",
+            "preserve": "الحفاظ",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "محلي",
+            "remote": "بعيد",
+            "failsafe": "وضع الأمان",
+            "blackOnWhite": "أسود على أبيض",
+            "whiteOnBlack": "أبيض على أسود",
+            "grayOnBlack": "رمادي على أسود",
+            "greenOnBlack": "أخضر على أسود"
+          },
+          "ardSettings": "إعدادات Apple Remote Desktop",
+          "ardPort": "منفذ ARD",
+          "ardPassword": "كلمة مرور macOS",
+          "ardUsername": "اسم مستخدم macOS",
+          "ardLeaveBlank": "اتركه فارغًا لاستخدام كلمة مرور VNC فقط"
+        },
+        "remoteDesktop": "سطح المكتب البعيد",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "شبكة افتراضية",
+        "unencryptedShell": "غلاف غير مشفر",
+        "remoteDesktopNotes": "ملاحظات",
+        "userDefaultsNote": "الإعدادات التي تتركها دون تغيير تتبع الإعدادات الافتراضية للمضيف.",
+        "connectionOriginNote": "في تطبيق سطح المكتب، تعمل اتصالات RDP و VNC و Telnet على هذا الجهاز عندما يكون المضيف مضبوطًا على \"افتراضي\"، مثل SSH. اختر \"خادم عن بُعد\" لتشغيلها على الخادم بدلاً من ذلك.",
+        "docsLink": "عرض الوثائق",
+        "connectionOriginGuacamoleNote": "تعمل اتصالات RDP و VNC و Telnet على هذا الجهاز افتراضيًا، مثل SSH. اختر \"خادم عن بُعد\" لتشغيلها على الخادم بدلاً من ذلك.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "مشاركة شاشة Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "إعداد سطح المكتب البعيد",
+        "guacdBuiltin": "يعمل سطح المكتب عن بُعد مدمجًا داخل Termix، لذا لا يوجد شيء لإعداده هنا.",
+        "guacdIntro": "تم ضبط سطح المكتب عن بُعد لاستخدام guacd الخاص بك. تأكد من أنه يستجيب، أو وجه Termix إليه.",
+        "guacdChecking": "البحث عن guacd",
+        "guacdConnected": "guacd يعمل على {{address}}",
+        "guacdMissing": "guacd لا يستجيب على {{address}}",
+        "guacdMissingDesc": "يمكنك المتابعة وإعداده لاحقاً. لن تتصل جلسات سطح المكتب البعيد حتى يستجيب.",
+        "guacdCheckFailed": "تعذر التحقق من guacd",
+        "guacdComposeTitle": "أضفه إلى ملف docker compose الخاص بك",
+        "guacdSaveAndCheck": "حفظ والتحقق",
+        "guacdEnvNote": "إذا تم تعيين GUACD_URL أو GUACD_HOST أو GUACD_PORT على الخادم، فإنها تتفوق على هذا الإعداد."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "عمق الألوان",
+            "description": "يُستخدم لأجهزة RDP التي تتركه على الإعداد الافتراضي."
+          },
+          "resizeMethod": {
+            "label": "طريقة تغيير الحجم",
+            "description": "كيف يتبع الشاشة البعيدة حجم النافذة."
+          },
+          "resizeDisplayUpdate": "تحديث العرض",
+          "resizeReconnect": "إعادة الاتصال",
+          "inherit": "وراثة",
+          "on": "مفعّل",
+          "off": "معطّل",
+          "forceLossless": {
+            "label": "فرض عدم فقدان البيانات",
+            "description": "فرض تشفير الصور بدون فقدان بيانات (جودة أعلى، استهلاك أكبر للنطاق الترددي)"
+          },
+          "enableWallpaper": {
+            "label": "خلفية سطح المكتب",
+            "description": "إظهار خلفية سطح المكتب (تعطيلها يحسن الأداء)"
+          },
+          "enableFontSmoothing": {
+            "label": "تنعيم الخطوط",
+            "description": "تفعيل عرض الخطوط بتقنية ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "تكوين سطح المكتب",
+            "description": "تفعيل تأثيرات Aero الزجاجية"
+          },
+          "disableAudio": {
+            "label": "تعطيل الصوت",
+            "description": "كتم جميع الأصوات من الجلسة البعيدة"
+          },
+          "enablePrinting": {
+            "label": "تفعيل الطباعة",
+            "description": "إعادة توجيه الطابعات المحلية إلى الجلسة البعيدة"
+          },
+          "enableDrive": {
+            "label": "تفعيل إعادة توجيه الأقراص",
+            "description": "ربط مجلد محلي كقرص في الجلسة البعيدة"
+          },
+          "disableCopy": {
+            "label": "تعطيل النسخ",
+            "description": "منع نسخ النص من الجلسة البعيدة"
+          },
+          "disablePaste": {
+            "label": "تعطيل اللصق",
+            "description": "منع لصق النص في الجلسة البعيدة"
+          },
+          "colorDepth16": "16-بت",
+          "colorDepth24": "24-بت",
+          "colorDepth32": "32-بت",
+          "quickConnectViewOnly": {
+            "label": "بدء جلسات الاتصال السريع في وضع العرض فقط",
+            "description": "تفتح جلسات الاتصال السريع لـ RDP و VNC و ARD دون إرسال مدخلات الماوس ولوحة المفاتيح. فعّل المدخلات من شريط الأدوات عندما تريد التفاعل."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "تفعيل سطح المكتب البعيد",
+            "description": "السماح باتصالات RDP و VNC و Telnet."
+          },
+          "useGuacd": {
+            "label": "استخدام guacd خارجي",
+            "description": "يقوم Termix بتشغيل اتصالات RDP و VNC و Telnet بنفسه. فعّل هذا الخيار لإرسالها إلى guacd الخاص بك بدلاً من ذلك. يتجاوز REMOTE_DESKTOP_ENGINE هذا الإعداد."
+          },
+          "guacdUrl": {
+            "label": "رابط guacd",
+            "description": "أين يستمع guacd، بصيغة host:port. متغيرات البيئة GUACD_URL وGUACD_HOST وGUACD_PORT تتجاوز هذا الإعداد.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "عناوين guacd لكل جهاز"
+          },
+          "hostGuacdMigrated": {
+            "label": "تم نقل عناوين guacd لكل جهاز"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "منفذ RDP"
+          },
+          "vncPort": {
+            "label": "منفذ VNC"
+          },
+          "telnetPort": {
+            "label": "منفذ Telnet"
+          },
+          "rdpSecurity": {
+            "label": "وضع أمان RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "تجاهل أخطاء الشهادات"
+          },
+          "guacamoleConfig": {
+            "label": "إعدادات الاتصال"
+          },
+          "enableToolbar": {
+            "label": "شريط أدوات سطح المكتب البعيد",
+            "description": "إظهار شريط الأدوات في جلسات RDP و VNC و ARD و Telnet."
+          },
+          "displayGroup": "العرض",
+          "displayDefaultsTab": "سطح المكتب البعيد",
+          "toolbarPosition": {
+            "label": "موقع شريط الأدوات",
+            "description": "إظهار شريط الأدوات فوق أو أسفل الجلسة.",
+            "top": "أعلى",
+            "bottom": "أسفل"
+          },
+          "toolbarLabels": {
+            "label": "تسميات شريط الأدوات",
+            "description": "إظهار الأسماء بجانب الأيقونات، أو الأيقونات فقط. تختفي الأسماء تلقائيًا عند نفاد المساحة.",
+            "labeled": "أيقونات وأسماء",
+            "icons": "أيقونات فقط"
+          },
+          "toolbarButtons": {
+            "label": "أزرار شريط الأدوات",
+            "description": "اختر الأزرار المراد إظهارها وترتيبها. تذهب الأزرار التي لا تتسع إلى قائمة \"المزيد\".",
+            "reset": "إعادة تعيين",
+            "moveUp": "تحريك لأعلى",
+            "moveDown": "تحريك لأسفل"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "منفذ ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "منفذ IP المباشر لـ RustDesk"
+          },
+          "rustdeskId": {
+            "label": "معرف RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "الوصول المباشر عبر IP لـ RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "جلسات RustDesk المباشرة غير المشفرة عبر عنوان IP"
+          },
+          "rustdeskIdServer": {
+            "label": "خادم معرف RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "خادم إعادة توجيه RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "مفتاح خادم RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "منفذ Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "جهاز كمبيوتر Moonlight Web"
+          },
+          "moonlightAppId": {
+            "label": "تطبيق Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "معدل البت في Moonlight"
+          },
+          "moonlightFps": {
+            "label": "معدل الإطارات في Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "بروتوكول النقل في Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "إعادة الاتصال بـ RDP تلقائيًا",
+            "description": "إعادة الاتصال عند فقدان جلسة RDP. عطّل هذا الخيار لإعادة الاتصال يدويًا وتجنب مقاطعة الجلسات المفتوحة من عميل آخر."
+          },
+          "rdpAutoResize": {
+            "label": "تغيير حجم RDP تلقائيًا",
+            "description": "تعديل الدقة عن بُعد عند تغيير حجم النافذة. عطّل هذا الخيار للحفاظ على الحجم المختار عند الاتصال حتى إعادة الاتصال."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "الاتصال عبر RDP",
+        "connectVnc": "الاتصال عبر VNC",
+        "connectTelnet": "الاتصال عبر Telnet",
+        "connectArd": "الاتصال عبر Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "مشاركة جلسات سطح المكتب البعيد",
+          "description": "السماح لمشاركة الجلسات وغرف التعاون بإظهار جلسات RDP وVNC وTelnet لهذا المستخدم للآخرين."
+        },
+        "monitor": {
+          "title": "مراقبة جلسات سطح المكتب البعيد لجميع المستخدمين",
+          "description": "يسمح للميزات الأخرى، مثل تسجيل الجلسة، بإدراج ومراقبة وإنهاء جلسات RDP وVNC وTelnet لجميع المستخدمين."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "الخادم البعيد مطلوب. قم بتوصيل خادم بعيد في الإعدادات لاستخدام هذا النوع من الاتصال."
+      },
+      "plugin": {
+        "name": "سطح المكتب البعيد",
+        "description": "جلسات RDP و VNC و Telnet في متصفحك، مع دعم الحافظة، ونقل الملفات، والمشاركة، والتسجيل."
+      },
+      "operations": {
+        "check": {
+          "title": "فحص منافذ سطح المكتب البعيد"
+        },
+        "ports": {
+          "title": "سطح المكتب البعيد"
+        },
+        "sessions": {
+          "title": "فتح جلسات عن بُعد"
+        },
+        "session": {
+          "title": "الجلسات عن بُعد",
+          "protocol": "النوع",
+          "started": "بدأت"
+        }
+      },
+      "card": {
+        "title": "الجلسات عن بُعد",
+        "loading": "جارٍ التحميل...",
+        "empty": "لا توجد جلسات عن بُعد مفتوحة"
+      }
     }
   }
 }

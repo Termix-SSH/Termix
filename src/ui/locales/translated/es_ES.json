@@ -3865,6 +3865,558 @@
         "limits": "Usa SMB 2 con NTLMv2. Los recursos compartidos que requieren SMB 3, cifrado o firma, como Windows 11 24H2 de forma predeterminada, aún no son compatibles.",
         "guestNote": "Se conecta como invitado sin contraseña."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Conectando a la sesión de {{type}}...",
+        "checkingGuacd": "Comprobando el servicio de escritorio remoto...",
+        "requestingToken": "Solicitando token de conexión de {{type}}...",
+        "openingSession": "Abriendo sesión de {{type}}...",
+        "negotiating": "Negociando el protocolo de {{type}}...",
+        "reconnectingAfterLost": "La conexión se perdió mientras la pestaña estaba oculta. Reconectando...",
+        "connectionLost": "La conexión se perdió y no se pudo restablecer. Vuelve a conectarte para intentarlo de nuevo.",
+        "sessionReady": "Sesión de {{type}} lista",
+        "connectionError": "Error de conexión",
+        "clipboardWaiting": "Texto copiado en la sesión. Haz clic o pulsa una tecla aquí para pegarlo en tu portapapeles. Abre Termix a través de HTTPS para copiarlo al instante.",
+        "failedToConnect": "No se ha podido obtener el token de conexión",
+        "requestAccess": "Solicitar acceso",
+        "verifyAccess": "Verificar",
+        "hostNotFound": "Host no encontrado",
+        "noHostSelected": "Ningún host seleccionado",
+        "guacdUnavailable": "El servicio guacd externo no responde. Comprueba que esté en ejecución o desactiva la opción «Usar un guacd externo» en la configuración de Escritorio remoto.",
+        "credentialPromptTitle": "Introduce las credenciales de RDP",
+        "credentialPromptDescription": "Este host está configurado para solicitar credenciales al conectar. Se usarán solo para esta sesión y no se guardarán.",
+        "connect": "Conectar",
+        "files": {
+          "title": "Archivos de unidad",
+          "parent": "Directorio principal",
+          "refresh": "Actualizar",
+          "empty": "Esta carpeta está vacía",
+          "listFailed": "No se ha podido leer esta carpeta",
+          "download": "Descargar",
+          "downloadFailed": "No se ha podido descargar {{name}}",
+          "upload": "Subir archivos",
+          "uploading": "Subiendo {{name}}...",
+          "uploaded": "Se ha subido {{name}}",
+          "uploadFailed": "No se ha podido subir {{name}}",
+          "uploadDisabled": "Las cargas están desactivadas para esta conexión",
+          "driveUnavailable": "Activa la redirección de unidad de RDP antes de subir archivos",
+          "driveNotWritable": "Termix no puede escribir en la carpeta de la unidad. Comprueba RDP_DRIVE_PATH, o GUACD_DRIVE_PATH si usas un guacd externo, y sus permisos.",
+          "dropToUpload": "Suelta los archivos para subirlos"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Supr",
+          "winL": "Win+L (Bloquear pantalla)",
+          "winKey": "Tecla Windows",
+          "superL": "Super+L (Bloquear pantalla)",
+          "superKey": "Tecla Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (Bloquear pantalla)",
+          "cmdKey": "Tecla Comando",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Mayús",
+          "win": "Win",
+          "stickyActive": "{{key}} (activado - haz clic para desactivar)",
+          "stickyInactive": "{{key}} (haz clic para activar)",
+          "esc": "Escape",
+          "tab": "Tabulador",
+          "home": "Inicio",
+          "end": "Fin",
+          "pageUp": "Re Pág",
+          "pageDown": "Av Pág",
+          "arrowUp": "Flecha arriba",
+          "arrowDown": "Flecha abajo",
+          "arrowLeft": "Flecha izquierda",
+          "arrowRight": "Flecha derecha",
+          "fnToggle": "Teclas de función",
+          "zoomIn": "Ampliar",
+          "zoomOut": "Alejar",
+          "resetZoom": "Restablecer zoom",
+          "fitToScreen": "Ajustar a la pantalla",
+          "switchToTrackpad": "Cambiar al modo de trackpad (arrastrar para mover el cursor, tocar para hacer clic)",
+          "switchToTouch": "Cambiar al modo táctil (tocar directamente donde quieras hacer clic)",
+          "label": "Barra de herramientas de escritorio remoto",
+          "more": "Más",
+          "items": {
+            "files": "Archivos",
+            "touchMode": "Modo táctil",
+            "zoom": "Zoom",
+            "lock": "Bloquear pantalla",
+            "metaKey": "Tecla de sistema",
+            "modifiers": "Teclas modificadoras persistentes",
+            "arrows": "Teclas de flecha",
+            "forceQuit": "Forzar salida",
+            "macLock": "Bloquear pantalla",
+            "spotlight": "Spotlight",
+            "logoff": "Cerrar sesión",
+            "record": "Grabar",
+            "softKeyboard": "Teclado",
+            "paste": "Pegar",
+            "viewOnly": "Solo lectura"
+          },
+          "hints": {
+            "files": "Se muestra una vez que la unidad RDP está activa",
+            "touchMode": "Solo en pantallas táctiles",
+            "modifiers": "Ctrl, Alt, Shift y la tecla del sistema se mantienen pulsadas hasta la siguiente tecla",
+            "logoff": "Cierra la sesión de Windows ejecutando logoff desde el cuadro Ejecutar. La sesión debe estar abierta y mostrando el escritorio.",
+            "record": "Inicia o detiene la grabación de esta sesión. Requiere el complemento Session Recording y el motor integrado.",
+            "softKeyboard": "Muestra el teclado en pantalla en un teléfono o tableta",
+            "viewOnly": "Deja de enviar el ratón y el teclado, para que puedas observar sin realizar cambios."
+          },
+          "option": "Opción",
+          "logoffConfirm": "¿Quieres cerrar la sesión de Windows? Se perderá el trabajo no guardado.",
+          "recordStart": "Iniciar grabación",
+          "recordStop": "Detener grabación",
+          "recordStarted": "Grabación iniciada",
+          "recordStopped": "Grabación guardada en Session Recording",
+          "recordFailed": "No se ha podido modificar la grabación",
+          "recordRequired": "Un administrador ha establecido la grabación como obligatoria en este host",
+          "recordRequiredLabel": "Grabación (obligatoria)",
+          "showKeyboard": "Mostrar teclado",
+          "pasteUnavailable": "No se ha podido leer el portapapeles. Pon el foco en la sesión y pulsa el atajo de teclado para pegar.",
+          "viewOnlyOn": "La vista de solo lectura está activada. Haz clic para volver a enviar la entrada",
+          "viewOnlyOff": "Activar solo lectura"
+        },
+        "disabled": "El escritorio remoto está desactivado. Un administrador puede activarlo en Configuración.",
+        "viewOnlyStarted": "Solo lectura: no se envían el ratón ni el teclado"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Abierto en Escritorio remoto de Windows",
+        "nativeRdpFailed": "Error al abrir Escritorio remoto de Windows",
+        "openNativeRdp": "Abrir en Escritorio remoto de Windows",
+        "guac": {
+          "toolbar": "Barra de herramientas",
+          "connection": "Conexión",
+          "authentication": "Autenticación",
+          "storedCredential": "Credencial guardada",
+          "authMethod": "Método de autenticación",
+          "authTypeDirect": "Directo",
+          "authTypeCredential": "Credencial",
+          "authTypeNone": "Ninguno",
+          "authTypeNoneDesc": "No se guardan credenciales. Se te pedirá un nombre de usuario y contraseña cada vez que te conectes; no se guardarán.",
+          "selectCredential": "Selecciona una credencial...",
+          "connectionSettings": "Configuración de conexión",
+          "displaySettings": "Configuración de pantalla",
+          "audioSettings": "Configuración de audio",
+          "rdpPerformance": "Rendimiento de RDP",
+          "deviceRedirection": "Redirección de dispositivos",
+          "session": "Sesión",
+          "gateway": "Puerta de enlace",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Portapapeles",
+          "sessionRecording": "Grabación de sesión",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "Configuración de VNC",
+          "terminalSettings": "Configuración de terminal",
+          "rdpPort": "Puerto RDP",
+          "username": "Nombre de usuario",
+          "password": "Contraseña",
+          "passwordSaved": "Contraseña guardada, escribe para cambiarla",
+          "domain": "Dominio",
+          "securityMode": "Modo de seguridad",
+          "width": "Ancho",
+          "height": "Alto",
+          "dpi": "PPP",
+          "clientName": "Nombre del cliente",
+          "initialProgram": "Programa inicial",
+          "serverLayout": "Distribución del servidor",
+          "timezone": "Zona horaria",
+          "loadBalanceInfo": "Información de equilibrio de carga / Cookie",
+          "kdcUrl": "Dirección KDC de Kerberos",
+          "kdcUrlDesc": "Controlador de dominio para el inicio de sesión con Kerberos, para cuentas en Usuarios protegidos. Requiere el motor integrado, el host introducido por su nombre DNS y el dominio relleno. Déjalo vacío para NTLM.",
+          "loadBalanceInfoDesc": "Cookie del Connection Broker de RD para el equilibrio de carga de granjas RDS (p. ej., tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "Proxy de guacd (opcional)",
+          "guacdHostname": "Host de guacd",
+          "guacdHostnamePlaceholder": "Predeterminado global",
+          "guacdPort": "Puerto de guacd",
+          "guacdProxyDesc": "Termix se conecta directamente a este host. Solo configura un servidor guacd si este host debe pasar por tu propio guacd. Déjalo en blanco para usar la configuración global.",
+          "guacdAdminOnly": "Solo los administradores pueden cambiar el servidor guacd de un host.",
+          "guacdSaveHostFirst": "Guarda el host primero y luego configura su servidor guacd aquí.",
+          "guacdSave": "Guardar servidor guacd",
+          "guacdSaved": "Servidor guacd guardado",
+          "guacdSaveFailed": "Error al guardar el servidor guacd",
+          "gatewayHostname": "Nombre de host de la puerta de enlace",
+          "gatewayPort": "Puerto de la puerta de enlace",
+          "gatewayUsername": "Nombre de usuario de la puerta de enlace",
+          "gatewayPassword": "Contraseña de la puerta de enlace",
+          "gatewayDomain": "Dominio de la puerta de enlace",
+          "gatewayNote": "La puerta de enlace RD necesita un guacd externo. Los hosts con una puerta de enlace se conectan a ella cuando está configurada, en la configuración de Escritorio remoto o en el proxy de guacd.",
+          "remoteAppProgram": "Programa de RemoteApp",
+          "workingDirectory": "Directorio de trabajo",
+          "arguments": "Argumentos",
+          "normalizeLineEndings": "Normalizar saltos de línea",
+          "macAddress": "Dirección MAC",
+          "broadcastAddress": "Dirección de difusión",
+          "udpPort": "Puerto UDP",
+          "waitTimeS": "Tiempo de espera (s)",
+          "driveName": "Nombre de la unidad",
+          "ignoreCertificate": "Ignorar certificado",
+          "ignoreCertificateDesc": "Permitir conexiones a hosts con certificados autofirmados",
+          "forceLossless": "Forzar sin pérdida",
+          "forceLosslessDesc": "Forzar codificación de imagen sin pérdida (mayor calidad, más ancho de banda)",
+          "disableAudio": "Desactivar audio",
+          "disableAudioDesc": "Silenciar todo el audio de la sesión remota",
+          "enableAudioInput": "Activar entrada de audio (micrófono)",
+          "enableAudioInputDesc": "Reenviar el micrófono local a la sesión remota | Solo con un guacd externo",
+          "wallpaper": "Fondo de pantalla",
+          "wallpaperDesc": "Mostrar el fondo de pantalla del escritorio (desactivarlo mejora el rendimiento)",
+          "theming": "Temas",
+          "themingDesc": "Activar temas y estilos visuales",
+          "fontSmoothing": "Suavizado de fuentes",
+          "fontSmoothingDesc": "Activar la representación de fuentes ClearType",
+          "fullWindowDrag": "Arrastre completo de ventanas",
+          "fullWindowDragDesc": "Mostrar el contenido de la ventana mientras se arrastra",
+          "desktopComposition": "Composición del escritorio",
+          "desktopCompositionDesc": "Activar efectos de cristal Aero",
+          "menuAnimations": "Animaciones de menú",
+          "menuAnimationsDesc": "Activar animaciones de desvanecimiento y deslizamiento de menús",
+          "disableBitmapCaching": "Desactivar caché de mapas de bits",
+          "disableBitmapCachingDesc": "Desactivar la caché de mapas de bits (puede ayudar con errores visuales) | Solo con un guacd externo",
+          "disableOffscreenCaching": "Desactivar caché fuera de pantalla",
+          "disableOffscreenCachingDesc": "Desactivar la caché fuera de pantalla | Solo con un guacd externo",
+          "disableGlyphCaching": "Desactivar caché de glifos",
+          "disableGlyphCachingDesc": "Desactivar la caché de glifos | Solo con un guacd externo",
+          "enableGfx": "Activar GFX",
+          "enableGfxDesc": "Usar la canalización gráfica RemoteFX | Solo con un guacd externo",
+          "enablePrinting": "Activar impresión",
+          "enablePrintingDesc": "Redirigir las impresoras locales a la sesión remota",
+          "enableDriveRedirection": "Activar redirección de unidades",
+          "enableDriveRedirectionDesc": "Asignar una carpeta local como unidad en la sesión remota",
+          "disableDownload": "Desactivar descarga",
+          "disableDownloadDesc": "Evitar la descarga de archivos desde la sesión remota",
+          "disableUpload": "Desactivar carga",
+          "disableUploadDesc": "Evitar la carga de archivos a la sesión remota",
+          "enableTouch": "Activar táctil",
+          "enableTouchDesc": "Habilitar el reenvío de entrada táctil | Solo con un guacd externo",
+          "consoleSession": "Sesión de consola",
+          "consoleSessionDesc": "Conectarse a la consola (sesión 0) en lugar de a una nueva sesión",
+          "sendWolPacket": "Enviar paquete WOL",
+          "sendWolPacketDesc": "Enviar un paquete mágico para encender este host antes de conectarse",
+          "disableCopy": "Desactivar copiar",
+          "disableCopyDesc": "Evitar copiar texto desde la sesión remota",
+          "disablePaste": "Desactivar pegar",
+          "disablePasteDesc": "Evitar pegar texto en la sesión remota",
+          "excludeOutput": "Excluir salida",
+          "excludeOutputDesc": "No grabar la salida de pantalla (solo metadatos)",
+          "excludeMouse": "Excluir ratón",
+          "excludeMouseDesc": "No registrar los movimientos del ratón",
+          "includeKeystrokes": "Incluir pulsaciones de teclas",
+          "includeKeystrokesDesc": "Registrar las pulsaciones de teclas en bruto además de la salida de pantalla",
+          "vncPort": "Puerto VNC",
+          "vncPassword": "Contraseña VNC",
+          "vncUsernameOptional": "Nombre de usuario (opcional)",
+          "vncLeaveBlank": "Déjalo en blanco si no es necesario",
+          "cursorMode": "Modo del cursor",
+          "swapRedBlue": "Intercambiar rojo/azul",
+          "swapRedBlueDesc": "Intercambiar los canales de color rojo y azul (corrige algunos problemas de color)",
+          "readOnly": "Solo lectura",
+          "readOnlyDesc": "Ver la pantalla remota sin enviar ninguna entrada",
+          "telnetPort": "Puerto Telnet",
+          "terminalType": "Tipo de terminal",
+          "fontName": "Nombre de la fuente",
+          "fontNameDesc": "Solo con un guacd externo. El motor integrado usa su propia fuente monoespaciada.",
+          "fontSize": "Tamaño de la fuente",
+          "colorScheme": "Esquema de colores",
+          "backspaceKey": "Tecla Retroceso",
+          "colorDepth": "Profundidad de color",
+          "resizeMethod": "Método de cambio de tamaño",
+          "driveNamePlaceholder": "Unidad Termix",
+          "options": {
+            "any": "Cualquiera",
+            "auto": "Automático",
+            "nlaExtended": "NLA extendido",
+            "color8": "8 bits",
+            "color16": "16 bits",
+            "color24": "24 bits",
+            "color32": "32 bits",
+            "displayUpdate": "Actualización de pantalla",
+            "reconnect": "Reconectar",
+            "preserve": "Preservar",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Local",
+            "remote": "Remoto",
+            "failsafe": "seguro",
+            "blackOnWhite": "Negro sobre blanco",
+            "whiteOnBlack": "Blanco sobre negro",
+            "grayOnBlack": "Gris sobre negro",
+            "greenOnBlack": "Verde sobre negro"
+          },
+          "ardSettings": "Configuración de Apple Remote Desktop",
+          "ardPort": "Puerto ARD",
+          "ardPassword": "Contraseña de macOS",
+          "ardUsername": "Nombre de usuario de macOS",
+          "ardLeaveBlank": "Déjalo en blanco para usar solo una contraseña VNC"
+        },
+        "remoteDesktop": "Escritorio remoto",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Red virtual",
+        "unencryptedShell": "Shell sin cifrar",
+        "remoteDesktopNotes": "Notas",
+        "userDefaultsNote": "Los ajustes que no modifiques seguirán los valores predeterminados de tu host.",
+        "connectionOriginNote": "En la aplicación de escritorio, RDP, VNC y Telnet se ejecutan en este dispositivo cuando el host está configurado en Predeterminado, al igual que SSH. Selecciona Servidor remoto para ejecutarlos en el servidor en su lugar.",
+        "docsLink": "Ver documentación",
+        "connectionOriginGuacamoleNote": "RDP, VNC y Telnet se ejecutan en este dispositivo de forma predeterminada, al igual que SSH. Selecciona Servidor remoto para ejecutarlos en el servidor en su lugar.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Compartir pantalla de Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Configurar escritorio remoto",
+        "guacdBuiltin": "El escritorio remoto se ejecuta integrado en Termix, por lo que no hay nada que configurar aquí.",
+        "guacdIntro": "El escritorio remoto está configurado para usar tu propio guacd. Comprueba que responde o indica a Termix dónde está.",
+        "guacdChecking": "Buscando guacd",
+        "guacdConnected": "guacd está ejecutándose en {{address}}",
+        "guacdMissing": "guacd no responde en {{address}}",
+        "guacdMissingDesc": "Puedes continuar y configurarlo más tarde. Las sesiones de escritorio remoto no se conectarán hasta que responda.",
+        "guacdCheckFailed": "No se ha podido comprobar guacd",
+        "guacdComposeTitle": "Añádelo a tu archivo docker compose",
+        "guacdSaveAndCheck": "Guardar y comprobar",
+        "guacdEnvNote": "Si se establece GUACD_URL, GUACD_HOST o GUACD_PORT en el servidor, estos tendrán prioridad sobre esta configuración."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Profundidad de color",
+            "description": "Se utiliza para hosts RDP que mantienen el valor predeterminado."
+          },
+          "resizeMethod": {
+            "label": "Método de redimensionamiento",
+            "description": "Cómo la pantalla remota se adapta al tamaño de la ventana."
+          },
+          "resizeDisplayUpdate": "Actualización de pantalla",
+          "resizeReconnect": "Reconectar",
+          "inherit": "Heredar",
+          "on": "Activado",
+          "off": "Desactivado",
+          "forceLossless": {
+            "label": "Forzar sin pérdida",
+            "description": "Forzar codificación de imagen sin pérdida (mayor calidad, más ancho de banda)"
+          },
+          "enableWallpaper": {
+            "label": "Fondo de escritorio",
+            "description": "Mostrar el fondo de escritorio (desactivarlo mejora el rendimiento)"
+          },
+          "enableFontSmoothing": {
+            "label": "Suavizado de fuentes",
+            "description": "Activar la representación de fuentes ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "Composición de escritorio",
+            "description": "Activar los efectos de cristal Aero"
+          },
+          "disableAudio": {
+            "label": "Desactivar audio",
+            "description": "Silenciar todo el audio de la sesión remota"
+          },
+          "enablePrinting": {
+            "label": "Activar impresión",
+            "description": "Redirigir las impresoras locales a la sesión remota"
+          },
+          "enableDrive": {
+            "label": "Activar redirección de unidades",
+            "description": "Asignar una carpeta local como unidad en la sesión remota"
+          },
+          "disableCopy": {
+            "label": "Desactivar copiar",
+            "description": "Evitar copiar texto desde la sesión remota"
+          },
+          "disablePaste": {
+            "label": "Desactivar pegar",
+            "description": "Evitar pegar texto en la sesión remota"
+          },
+          "colorDepth16": "16 bits",
+          "colorDepth24": "24 bits",
+          "colorDepth32": "32 bits",
+          "quickConnectViewOnly": {
+            "label": "Iniciar sesiones de Conexión rápida en modo solo lectura",
+            "description": "Las sesiones de Conexión rápida de RDP, VNC y ARD se abren sin enviar el ratón ni el teclado. Activa la entrada desde la barra de herramientas cuando quieras interactuar."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Activar escritorio remoto",
+            "description": "Permitir conexiones RDP, VNC y Telnet."
+          },
+          "useGuacd": {
+            "label": "Usar un guacd externo",
+            "description": "Termix ejecuta RDP, VNC y Telnet por sí mismo. Activa esta opción para enviarlos a tu propio guacd. REMOTE_DESKTOP_ENGINE anula esta configuración."
+          },
+          "guacdUrl": {
+            "label": "URL de guacd",
+            "description": "Dónde escucha guacd, como host:puerto. Las variables de entorno GUACD_URL, GUACD_HOST y GUACD_PORT anulan esta configuración.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Direcciones de guacd por host"
+          },
+          "hostGuacdMigrated": {
+            "label": "Direcciones de guacd por host movidas"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "Puerto RDP"
+          },
+          "vncPort": {
+            "label": "Puerto VNC"
+          },
+          "telnetPort": {
+            "label": "Puerto Telnet"
+          },
+          "rdpSecurity": {
+            "label": "Modo de seguridad RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "Ignorar errores de certificado"
+          },
+          "guacamoleConfig": {
+            "label": "Configuración de conexión"
+          },
+          "enableToolbar": {
+            "label": "Barra de herramientas de escritorio remoto",
+            "description": "Mostrar la barra de herramientas en sesiones de RDP, VNC, ARD y Telnet."
+          },
+          "displayGroup": "Pantalla",
+          "displayDefaultsTab": "Escritorio remoto",
+          "toolbarPosition": {
+            "label": "Posición de la barra de herramientas",
+            "description": "Mostrar la barra de herramientas por encima o por debajo de la sesión.",
+            "top": "Superior",
+            "bottom": "Inferior"
+          },
+          "toolbarLabels": {
+            "label": "Etiquetas de la barra de herramientas",
+            "description": "Mostrar nombres junto a los iconos o solo iconos. Los nombres se ocultan automáticamente cuando falta espacio.",
+            "labeled": "Iconos y nombres",
+            "icons": "Solo iconos"
+          },
+          "toolbarButtons": {
+            "label": "Botones de la barra de herramientas",
+            "description": "Elige qué botones se muestran y en qué orden. Los botones que no caben se muestran en el menú Más.",
+            "reset": "Restablecer",
+            "moveUp": "Mover arriba",
+            "moveDown": "Mover abajo"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "Puerto de ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Puerto de IP directa de RustDesk"
+          },
+          "rustdeskId": {
+            "label": "ID de RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "Acceso a IP directa de RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Sesiones directas por IP sin cifrar en RustDesk"
+          },
+          "rustdeskIdServer": {
+            "label": "Servidor ID de RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "Servidor de retransmisión de RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "Clave del servidor de RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Puerto de Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "PC de Moonlight Web"
+          },
+          "moonlightAppId": {
+            "label": "Aplicación de Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "Tasa de bits de Moonlight"
+          },
+          "moonlightFps": {
+            "label": "Frecuencia de fotogramas de Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "Protocolo de transporte de Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "Reconectar RDP automáticamente",
+            "description": "Reconectar cuando se pierda una sesión RDP. Desactívalo para reconectar manualmente y evitar interrumpir sesiones abiertas desde otro cliente."
+          },
+          "rdpAutoResize": {
+            "label": "Redimensionar RDP automáticamente",
+            "description": "Ajusta la resolución remota cuando cambie el tamaño de la ventana. Desactívalo para mantener el tamaño elegido al conectar hasta que se vuelva a conectar."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Conectar con RDP",
+        "connectVnc": "Conectar con VNC",
+        "connectTelnet": "Conectar con Telnet",
+        "connectArd": "Conectar con Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Compartir sesiones de escritorio remoto",
+          "description": "Permitir que el intercambio de sesiones y las salas de colaboración muestren las sesiones RDP, VNC y Telnet de este usuario a otros."
+        },
+        "monitor": {
+          "title": "Supervisar las sesiones de escritorio remoto de todos los usuarios",
+          "description": "Permite que otras funciones, como la grabación de sesiones, enumeren, supervisen y finalicen las sesiones RDP, VNC y Telnet de todos los usuarios."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Se requiere un servidor remoto. Conecta un servidor remoto en Configuración para usar este tipo de conexión."
+      },
+      "plugin": {
+        "name": "Escritorio remoto",
+        "description": "Sesiones RDP, VNC y Telnet en tu navegador, con portapapeles, transferencia de archivos, compartición y grabación."
+      },
+      "operations": {
+        "check": {
+          "title": "Comprobar los puertos de escritorio remoto"
+        },
+        "ports": {
+          "title": "Escritorio remoto"
+        },
+        "sessions": {
+          "title": "Abrir sesiones remotas"
+        },
+        "session": {
+          "title": "Sesiones remotas",
+          "protocol": "Tipo",
+          "started": "Inicio"
+        }
+      },
+      "card": {
+        "title": "Sesiones remotas",
+        "loading": "Cargando...",
+        "empty": "No hay sesiones remotas abiertas"
+      }
     }
   }
 }

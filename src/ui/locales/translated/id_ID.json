@@ -3655,6 +3655,558 @@
         "limits": "Menggunakan SMB 2 dengan NTLMv2. Share yang memerlukan SMB 3, enkripsi, atau penandatanganan, seperti Windows 11 24H2 secara default, belum didukung.",
         "guestNote": "Terhubung sebagai tamu tanpa kata sandi."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Menghubungkan ke sesi {{type}}...",
+        "checkingGuacd": "Memeriksa layanan desktop jarak jauh...",
+        "requestingToken": "Meminta token koneksi {{type}}...",
+        "openingSession": "Membuka sesi {{type}}...",
+        "negotiating": "Menegosiasikan jabat tangan {{type}}...",
+        "reconnectingAfterLost": "Koneksi terputus saat tab tersembunyi. Menghubungkan kembali...",
+        "connectionLost": "Koneksi terputus dan tidak dapat pulih. Hubungkan kembali untuk mencoba lagi.",
+        "sessionReady": "Sesi {{type}} siap",
+        "connectionError": "Kesalahan koneksi",
+        "clipboardWaiting": "Teks disalin dalam sesi. Klik atau tekan tombol di sini untuk menempatkannya di papan klip. Buka Termix melalui HTTPS untuk menyalin langsung.",
+        "failedToConnect": "Gagal mendapatkan token koneksi",
+        "requestAccess": "Minta akses",
+        "verifyAccess": "Verifikasi",
+        "hostNotFound": "Host tidak ditemukan",
+        "noHostSelected": "Tidak ada host yang dipilih",
+        "guacdUnavailable": "guacd eksternal tidak merespons. Pastikan ia sedang berjalan, atau matikan Gunakan guacd eksternal di Pengaturan Desktop Jarak Jauh.",
+        "credentialPromptTitle": "Masukkan Kredensial RDP",
+        "credentialPromptDescription": "Host ini diatur untuk meminta kredensial saat terhubung. Kredensial ini hanya digunakan untuk sesi ini dan tidak disimpan.",
+        "connect": "Hubungkan",
+        "files": {
+          "title": "File Drive",
+          "parent": "Direktori induk",
+          "refresh": "Segarkan",
+          "empty": "Folder ini kosong",
+          "listFailed": "Gagal membaca folder ini",
+          "download": "Unduh",
+          "downloadFailed": "Gagal mengunduh {{name}}",
+          "upload": "Unggah file",
+          "uploading": "Mengunggah {{name}}...",
+          "uploaded": "Berhasil mengunggah {{name}}",
+          "uploadFailed": "Gagal mengunggah {{name}}",
+          "uploadDisabled": "Unggahan dinonaktifkan untuk koneksi ini",
+          "driveUnavailable": "Aktifkan pengalihan drive RDP sebelum mengunggah file",
+          "driveNotWritable": "Termix tidak dapat menulis ke folder drive. Periksa RDP_DRIVE_PATH, atau GUACD_DRIVE_PATH dengan guacd eksternal, serta izin aksesnya.",
+          "dropToUpload": "Lepaskan file untuk mengunggah"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Kunci Layar)",
+          "winKey": "Tombol Windows",
+          "superL": "Super+L (Kunci Layar)",
+          "superKey": "Tombol Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (Kunci Layar)",
+          "cmdKey": "Tombol Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (terkunci - klik untuk melepaskan)",
+          "stickyInactive": "{{key}} (klik untuk mengunci)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Panah Atas",
+          "arrowDown": "Panah Bawah",
+          "arrowLeft": "Panah Kiri",
+          "arrowRight": "Panah Kanan",
+          "fnToggle": "Tombol Fungsi",
+          "zoomIn": "Perbesar",
+          "zoomOut": "Perkecil",
+          "resetZoom": "Atur ulang zoom",
+          "fitToScreen": "Sesuaikan dengan layar",
+          "switchToTrackpad": "Beralih ke mode trackpad (seret untuk menggerakkan kursor, ketuk untuk mengklik)",
+          "switchToTouch": "Beralih ke mode sentuh (ketuk langsung di tempat yang ingin Anda klik)",
+          "label": "Bilah alat desktop jarak jauh",
+          "more": "Lainnya",
+          "items": {
+            "files": "File",
+            "touchMode": "Mode sentuh",
+            "zoom": "Zoom",
+            "lock": "Kunci layar",
+            "metaKey": "Tombol sistem",
+            "modifiers": "Tombol modifikasi lengket",
+            "arrows": "Tombol panah",
+            "forceQuit": "Paksa Keluar",
+            "macLock": "Kunci layar",
+            "spotlight": "Spotlight",
+            "logoff": "Keluar",
+            "record": "Rekam",
+            "softKeyboard": "Papan Ketik",
+            "paste": "Tempel",
+            "viewOnly": "Hanya lihat"
+          },
+          "hints": {
+            "files": "Muncul setelah drive RDP diaktifkan",
+            "touchMode": "Hanya di layar sentuh",
+            "modifiers": "Ctrl, Alt, Shift, dan tombol sistem tetap tertahan hingga tombol berikutnya ditekan",
+            "logoff": "Keluar dari Windows dengan menjalankan logoff dari kotak Run. Sesi harus terbuka dan menampilkan desktop.",
+            "record": "Memulai atau menghentikan rekaman sesi ini. Membutuhkan plugin Session Recording dan mesin bawaan.",
+            "softKeyboard": "Menampilkan papan ketik layar pada ponsel atau tablet",
+            "viewOnly": "Berhenti mengirim input mouse dan keyboard, sehingga Anda bisa menonton tanpa mengubah apa pun."
+          },
+          "option": "Opsi",
+          "logoffConfirm": "Keluar dari sesi Windows ini? Pekerjaan yang belum disimpan akan hilang.",
+          "recordStart": "Mulai rekaman",
+          "recordStop": "Hentikan rekaman",
+          "recordStarted": "Rekaman dimulai",
+          "recordStopped": "Rekaman disimpan ke Session Recording",
+          "recordFailed": "Tidak dapat mengubah rekaman",
+          "recordRequired": "Admin telah mewajibkan perekaman pada host ini",
+          "recordRequiredLabel": "Perekaman (wajib)",
+          "showKeyboard": "Tampilkan papan ketik",
+          "pasteUnavailable": "Tidak dapat membaca papan klip. Fokuskan sesi dan tekan pintasan tempel Anda.",
+          "viewOnlyOn": "Hanya lihat aktif. Klik untuk mengirim input lagi",
+          "viewOnlyOff": "Aktifkan hanya lihat"
+        },
+        "disabled": "Remote Desktop dimatikan. Admin dapat mengaktifkannya di Pengaturan.",
+        "viewOnlyStarted": "Hanya lihat: mouse dan keyboard Anda tidak dikirim"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Dibuka di Windows Remote Desktop",
+        "nativeRdpFailed": "Gagal membuka Windows Remote Desktop",
+        "openNativeRdp": "Buka di Windows Remote Desktop",
+        "guac": {
+          "toolbar": "Bilah Alat",
+          "connection": "Koneksi",
+          "authentication": "Autentikasi",
+          "storedCredential": "Kredensial Tersimpan",
+          "authMethod": "Metode Autentikasi",
+          "authTypeDirect": "Langsung",
+          "authTypeCredential": "Kredensial",
+          "authTypeNone": "Tidak Ada",
+          "authTypeNoneDesc": "Tidak ada kredensial yang disimpan. Anda akan diminta memasukkan nama pengguna dan kata sandi setiap kali terhubung; data ini tidak disimpan.",
+          "selectCredential": "Pilih kredensial...",
+          "connectionSettings": "Pengaturan Koneksi",
+          "displaySettings": "Pengaturan Tampilan",
+          "audioSettings": "Pengaturan Audio",
+          "rdpPerformance": "Performa RDP",
+          "deviceRedirection": "Redireksi Perangkat",
+          "session": "Sesi",
+          "gateway": "Gateway",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Papan Klip",
+          "sessionRecording": "Perekaman Sesi",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "Pengaturan VNC",
+          "terminalSettings": "Pengaturan Terminal",
+          "rdpPort": "Port RDP",
+          "username": "Nama Pengguna",
+          "password": "Kata Sandi",
+          "passwordSaved": "Kata sandi disimpan, ketik untuk mengubah",
+          "domain": "Domain",
+          "securityMode": "Mode Keamanan",
+          "width": "Lebar",
+          "height": "Tinggi",
+          "dpi": "DPI",
+          "clientName": "Nama Klien",
+          "initialProgram": "Program Awal",
+          "serverLayout": "Tata Letak Server",
+          "timezone": "Zona Waktu",
+          "loadBalanceInfo": "Info Penyeimbangan Beban / Cookie",
+          "kdcUrl": "Alamat KDC Kerberos",
+          "kdcUrlDesc": "Kontroler domain untuk masuk menggunakan Kerberos, untuk akun di Pengguna Terlindungi. Memerlukan mesin bawaan, host yang dimasukkan dengan nama DNS-nya, dan domain yang diisi. Kosongkan untuk NTLM.",
+          "loadBalanceInfoDesc": "Cookie RD Connection Broker untuk penyeimbangan beban peternakan RDS (mis. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "Proxy guacd (opsional)",
+          "guacdHostname": "Host guacd",
+          "guacdHostnamePlaceholder": "Default global",
+          "guacdPort": "Port guacd",
+          "guacdProxyDesc": "Termix terhubung ke host ini secara langsung. Hanya atur server guacd jika host ini harus melalui guacd Anda sendiri. Kosongkan untuk menggunakan pengaturan global.",
+          "guacdAdminOnly": "Hanya admin yang dapat mengubah server guacd untuk host.",
+          "guacdSaveHostFirst": "Simpan host terlebih dahulu, lalu atur server guacd-nya di sini.",
+          "guacdSave": "Simpan server guacd",
+          "guacdSaved": "Server guacd disimpan",
+          "guacdSaveFailed": "Gagal menyimpan server guacd",
+          "gatewayHostname": "Nama Host Gateway",
+          "gatewayPort": "Port Gateway",
+          "gatewayUsername": "Nama Pengguna Gateway",
+          "gatewayPassword": "Kata Sandi Gateway",
+          "gatewayDomain": "Domain Gateway",
+          "gatewayNote": "RD Gateway memerlukan guacd eksternal. Host dengan gateway akan mengarah ke sana jika telah diatur, baik di Pengaturan Desktop Jarak Jauh maupun di bawah Proxy guacd.",
+          "remoteAppProgram": "Program RemoteApp",
+          "workingDirectory": "Direktori Kerja",
+          "arguments": "Argumen",
+          "normalizeLineEndings": "Normalisasi Akhir Baris",
+          "macAddress": "Alamat MAC",
+          "broadcastAddress": "Alamat Broadcast",
+          "udpPort": "Port UDP",
+          "waitTimeS": "Waktu Tunggu (dtk)",
+          "driveName": "Nama Drive",
+          "ignoreCertificate": "Abaikan Sertifikat",
+          "ignoreCertificateDesc": "Izinkan koneksi ke host dengan sertifikat yang ditandatangani sendiri",
+          "forceLossless": "Paksa Tanpa Kehilangan Data",
+          "forceLosslessDesc": "Paksa pengkodean gambar tanpa kehilangan data (kualitas lebih tinggi, bandwidth lebih besar)",
+          "disableAudio": "Nonaktifkan Audio",
+          "disableAudioDesc": "Bisukan semua audio dari sesi jarak jauh",
+          "enableAudioInput": "Aktifkan Input Audio (Mikrofon)",
+          "enableAudioInputDesc": "Teruskan mikrofon lokal ke sesi jarak jauh | Hanya dengan guacd eksternal",
+          "wallpaper": "Wallpaper",
+          "wallpaperDesc": "Tampilkan wallpaper desktop (menonaktifkan meningkatkan kinerja)",
+          "theming": "Tema",
+          "themingDesc": "Aktifkan tema dan gaya visual",
+          "fontSmoothing": "Perhalusan Font",
+          "fontSmoothingDesc": "Aktifkan rendering font ClearType",
+          "fullWindowDrag": "Seret Jendela Penuh",
+          "fullWindowDragDesc": "Tampilkan isi jendela saat menyeret",
+          "desktopComposition": "Komposisi Desktop",
+          "desktopCompositionDesc": "Aktifkan efek kaca Aero",
+          "menuAnimations": "Animasi Menu",
+          "menuAnimationsDesc": "Aktifkan animasi pudar dan geser menu",
+          "disableBitmapCaching": "Nonaktifkan Penyanggaan Bitmap",
+          "disableBitmapCachingDesc": "Matikan cache bitmap (dapat membantu mengatasi gangguan) | Hanya dengan guacd eksternal",
+          "disableOffscreenCaching": "Nonaktifkan Penyanggaan Luar Layar",
+          "disableOffscreenCachingDesc": "Matikan cache offscreen | Hanya dengan guacd eksternal",
+          "disableGlyphCaching": "Nonaktifkan Penyanggaan Glyph",
+          "disableGlyphCachingDesc": "Matikan cache glyph | Hanya dengan guacd eksternal",
+          "enableGfx": "Aktifkan GFX",
+          "enableGfxDesc": "Gunakan pipeline grafis RemoteFX | Hanya dengan guacd eksternal",
+          "enablePrinting": "Aktifkan Pencetakan",
+          "enablePrintingDesc": "Alihkan printer lokal ke sesi jarak jauh",
+          "enableDriveRedirection": "Aktifkan Pengalihan Drive",
+          "enableDriveRedirectionDesc": "Petakan folder lokal sebagai drive di sesi jarak jauh",
+          "disableDownload": "Nonaktifkan Unduhan",
+          "disableDownloadDesc": "Cegah pengunduhan file dari sesi jarak jauh",
+          "disableUpload": "Nonaktifkan Unggahan",
+          "disableUploadDesc": "Cegah pengunggahan file ke sesi jarak jauh",
+          "enableTouch": "Aktifkan Sentuhan",
+          "enableTouchDesc": "Aktifkan penerusan input sentuh | Hanya dengan guacd eksternal",
+          "consoleSession": "Sesi Konsol",
+          "consoleSessionDesc": "Sambungkan ke konsol (sesi 0) alih-alih sesi baru",
+          "sendWolPacket": "Kirim Paket WOL",
+          "sendWolPacketDesc": "Kirim paket ajaib untuk menyalakan host ini sebelum terhubung",
+          "disableCopy": "Nonaktifkan Salin",
+          "disableCopyDesc": "Cegah penyalinan teks dari sesi jarak jauh",
+          "disablePaste": "Nonaktifkan Tempel",
+          "disablePasteDesc": "Cegah penempelan teks ke sesi jarak jauh",
+          "excludeOutput": "Kecualikan Output",
+          "excludeOutputDesc": "Jangan rekam output layar (hanya metadata)",
+          "excludeMouse": "Kecualikan Mouse",
+          "excludeMouseDesc": "Jangan catat gerakan mouse",
+          "includeKeystrokes": "Sertakan Pencetanan Tombol",
+          "includeKeystrokesDesc": "Catat pencetanan tombol mentah selain output layar",
+          "vncPort": "Port VNC",
+          "vncPassword": "Kata Sandi VNC",
+          "vncUsernameOptional": "Nama Pengguna (opsional)",
+          "vncLeaveBlank": "Kosongkan jika tidak diperlukan",
+          "cursorMode": "Mode Kursor",
+          "swapRedBlue": "Tukar Merah/Biru",
+          "swapRedBlueDesc": "Tukar saluran warna merah dan biru (memperbaiki beberapa masalah warna)",
+          "readOnly": "Saja-baca",
+          "readOnlyDesc": "Lihat layar jarak jauh tanpa mengirim input apa pun",
+          "telnetPort": "Port Telnet",
+          "terminalType": "Jenis Terminal",
+          "fontName": "Nama Font",
+          "fontNameDesc": "Hanya dengan guacd eksternal. Mesin bawaan menggunakan font monospace miliknya sendiri.",
+          "fontSize": "Ukuran Font",
+          "colorScheme": "Skema Warna",
+          "backspaceKey": "Tombol Backspace",
+          "colorDepth": "Kedalaman Warna",
+          "resizeMethod": "Metode Pengubahan Ukuran",
+          "driveNamePlaceholder": "Drive Termix",
+          "options": {
+            "any": "Semua",
+            "auto": "Otomatis",
+            "nlaExtended": "NLA Diperluas",
+            "color8": "8-bit",
+            "color16": "16-bit",
+            "color24": "24-bit",
+            "color32": "32-bit",
+            "displayUpdate": "Pembaruan Tampilan",
+            "reconnect": "Sambungkan Ulang",
+            "preserve": "Pertahankan",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Lokal",
+            "remote": "Jarak Jauh",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Hitam di Atas Putih",
+            "whiteOnBlack": "Putih di Atas Hitam",
+            "grayOnBlack": "Abu-abu di Atas Hitam",
+            "greenOnBlack": "Hijau di Atas Hitam"
+          },
+          "ardSettings": "Pengaturan Apple Remote Desktop",
+          "ardPort": "Port ARD",
+          "ardPassword": "Kata Sandi macOS",
+          "ardUsername": "Nama Pengguna macOS",
+          "ardLeaveBlank": "Kosongkan untuk kata sandi VNC saja"
+        },
+        "remoteDesktop": "Desktop Jarak Jauh",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Jaringan Virtual",
+        "unencryptedShell": "Shell tidak terenkripsi",
+        "remoteDesktopNotes": "Catatan",
+        "userDefaultsNote": "Pengaturan yang Anda biarkan tidak berubah mengikuti pengaturan default host Anda.",
+        "connectionOriginNote": "Di aplikasi desktop, RDP, VNC, dan Telnet berjalan di perangkat ini saat host dibiarkan pada Default, seperti SSH. Pilih Server jarak jauh untuk menjalankannya di server sebagai gantinya.",
+        "docsLink": "Lihat dokumentasi",
+        "connectionOriginGuacamoleNote": "RDP, VNC, dan Telnet berjalan di perangkat ini secara default, seperti SSH. Pilih Server jarak jauh untuk menjalankannya di server sebagai gantinya.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Berbagi Layar Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Siapkan desktop jarak jauh",
+        "guacdBuiltin": "Remote desktop berjalan bawaan di Termix, jadi tidak ada yang perlu diatur di sini.",
+        "guacdIntro": "Desktop jarak jauh diatur untuk menggunakan guacd Anda sendiri. Pastikan ia merespons, atau arahkan Termix ke sana.",
+        "guacdChecking": "Mencari guacd",
+        "guacdConnected": "guacd sedang berjalan di {{address}}",
+        "guacdMissing": "guacd tidak merespons di {{address}}",
+        "guacdMissingDesc": "Anda dapat melanjutkan dan mengaturnya nanti. Sesi desktop jarak jauh tidak akan terhubung sampai itu merespons.",
+        "guacdCheckFailed": "Tidak dapat memeriksa guacd",
+        "guacdComposeTitle": "Tambahkan ke file docker compose Anda",
+        "guacdSaveAndCheck": "Simpan dan periksa",
+        "guacdEnvNote": "Jika GUACD_URL, GUACD_HOST, atau GUACD_PORT diatur di server, pengaturan tersebut akan mengungguli ini."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Kedalaman Warna",
+            "description": "Digunakan untuk host RDP yang menggunakan pengaturan bawaan mereka."
+          },
+          "resizeMethod": {
+            "label": "Metode Pengubahan Ukuran",
+            "description": "Bagaimana layar jarak jauh mengikuti ukuran jendela."
+          },
+          "resizeDisplayUpdate": "Pembaruan Tampilan",
+          "resizeReconnect": "Sambungkan Ulang",
+          "inherit": "Turunkan",
+          "on": "Aktif",
+          "off": "Nonaktif",
+          "forceLossless": {
+            "label": "Paksa Tanpa Kehilangan Data",
+            "description": "Paksa pengkodean gambar tanpa kehilangan data (kualitas lebih tinggi, bandwidth lebih besar)"
+          },
+          "enableWallpaper": {
+            "label": "Wallpaper",
+            "description": "Tampilkan wallpaper desktop (menonaktifkan akan meningkatkan kinerja)"
+          },
+          "enableFontSmoothing": {
+            "label": "Perhalusan Font",
+            "description": "Aktifkan rendering font ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "Komposisi Desktop",
+            "description": "Aktifkan efek kaca Aero"
+          },
+          "disableAudio": {
+            "label": "Nonaktifkan Audio",
+            "description": "Bisukan semua audio dari sesi jarak jauh"
+          },
+          "enablePrinting": {
+            "label": "Aktifkan Pencetakan",
+            "description": "Arahkan printer lokal ke sesi jarak jauh"
+          },
+          "enableDrive": {
+            "label": "Aktifkan Pengalihan Drive",
+            "description": "Petakan folder lokal sebagai drive di sesi jarak jauh"
+          },
+          "disableCopy": {
+            "label": "Nonaktifkan Salin",
+            "description": "Cegah penyalinan teks dari sesi jarak jauh"
+          },
+          "disablePaste": {
+            "label": "Nonaktifkan Tempel",
+            "description": "Cegah penempelan teks ke sesi jarak jauh"
+          },
+          "colorDepth16": "16-bit",
+          "colorDepth24": "24-bit",
+          "colorDepth32": "32-bit",
+          "quickConnectViewOnly": {
+            "label": "Mulai sesi Quick Connect dalam mode hanya lihat",
+            "description": "Sesi RDP, VNC, dan ARD Quick Connect terbuka tanpa mengirim input mouse dan keyboard. Aktifkan input dari toolbar saat Anda ingin berinteraksi."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Aktifkan Remote Desktop",
+            "description": "Izinkan koneksi RDP, VNC, dan Telnet."
+          },
+          "useGuacd": {
+            "label": "Gunakan guacd eksternal",
+            "description": "Termix menjalankan RDP, VNC, dan Telnet secara mandiri. Aktifkan ini untuk mengirimkannya ke guacd Anda sendiri sebagai gantinya. REMOTE_DESKTOP_ENGINE menimpa pengaturan ini."
+          },
+          "guacdUrl": {
+            "label": "URL guacd",
+            "description": "Di mana guacd mendengarkan, sebagai host:port. Variabel lingkungan GUACD_URL, GUACD_HOST, dan GUACD_PORT akan mengungguli ini.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Alamat guacd per-host"
+          },
+          "hostGuacdMigrated": {
+            "label": "Alamat guacd per-host dipindahkan"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "Port RDP"
+          },
+          "vncPort": {
+            "label": "Port VNC"
+          },
+          "telnetPort": {
+            "label": "Port Telnet"
+          },
+          "rdpSecurity": {
+            "label": "Mode keamanan RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "Abaikan kesalahan sertifikat"
+          },
+          "guacamoleConfig": {
+            "label": "Pengaturan koneksi"
+          },
+          "enableToolbar": {
+            "label": "Bilah alat remote desktop",
+            "description": "Tampilkan bilah alat di sesi RDP, VNC, ARD, dan Telnet."
+          },
+          "displayGroup": "Tampilan",
+          "displayDefaultsTab": "Remote Desktop",
+          "toolbarPosition": {
+            "label": "Posisi bilah alat",
+            "description": "Tampilkan bilah alat di atas atau di bawah sesi.",
+            "top": "Atas",
+            "bottom": "Bawah"
+          },
+          "toolbarLabels": {
+            "label": "Label bilah alat",
+            "description": "Tampilkan nama di samping ikon, atau hanya ikon. Nama akan tersembunyi secara otomatis saat ruang habis.",
+            "labeled": "Ikon dan nama",
+            "icons": "Hanya ikon"
+          },
+          "toolbarButtons": {
+            "label": "Tombol bilah alat",
+            "description": "Pilih tombol mana yang ditampilkan dan urutannya. Tombol yang tidak muat akan masuk ke menu Lainnya.",
+            "reset": "Atur ulang",
+            "moveUp": "Pindah ke atas",
+            "moveDown": "Pindah ke bawah"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "Port ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Port IP langsung RustDesk"
+          },
+          "rustdeskId": {
+            "label": "ID RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "Akses IP langsung RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Sesi IP langsung RustDesk tanpa enkripsi"
+          },
+          "rustdeskIdServer": {
+            "label": "Server ID RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "Server relay RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "Kunci server RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Port Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Aplikasi Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "Bitrate Moonlight"
+          },
+          "moonlightFps": {
+            "label": "Frame rate Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "Transport Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "Sambungkan ulang RDP secara otomatis",
+            "description": "Sambungkan ulang saat sesi RDP terputus. Matikan untuk menyambungkan ulang secara manual dan menghindari gangguan pada sesi yang dibuka dari klien lain."
+          },
+          "rdpAutoResize": {
+            "label": "Ubah ukuran RDP secara otomatis",
+            "description": "Sesuaikan resolusi jarak jauh saat ukuran jendela berubah. Matikan untuk mempertahankan ukuran yang dipilih saat koneksi hingga sambungan ulang."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Sambungkan dengan RDP",
+        "connectVnc": "Sambungkan dengan VNC",
+        "connectTelnet": "Sambungkan dengan Telnet",
+        "connectArd": "Hubungkan dengan Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Bagikan sesi remote desktop",
+          "description": "Izinkan berbagi sesi dan ruang kolaborasi menampilkan sesi RDP, VNC, dan Telnet pengguna ini kepada orang lain."
+        },
+        "monitor": {
+          "title": "Pantau sesi desktop jarak jauh semua orang",
+          "description": "Memungkinkan fitur lain, seperti Perekaman Sesi, untuk mendaftar, memantau, dan mengakhiri sesi RDP, VNC, dan Telnet dari setiap pengguna."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Server jarak jauh diperlukan. Sambungkan server jarak jauh di Pengaturan untuk menggunakan jenis koneksi ini."
+      },
+      "plugin": {
+        "name": "Remote Desktop",
+        "description": "Sesi RDP, VNC, dan Telnet di browser Anda, dengan papan klip, transfer file, berbagi, dan perekaman."
+      },
+      "operations": {
+        "check": {
+          "title": "Periksa port desktop jarak jauh"
+        },
+        "ports": {
+          "title": "Desktop jarak jauh"
+        },
+        "sessions": {
+          "title": "Buka sesi jarak jauh"
+        },
+        "session": {
+          "title": "Sesi jarak jauh",
+          "protocol": "Tipe",
+          "started": "Dimulai"
+        }
+      },
+      "card": {
+        "title": "Sesi jarak jauh",
+        "loading": "Memuat...",
+        "empty": "Tidak ada sesi jarak jauh yang terbuka"
+      }
     }
   }
 }

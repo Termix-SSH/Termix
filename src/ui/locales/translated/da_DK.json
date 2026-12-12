@@ -3760,6 +3760,558 @@
         "limits": "Bruger SMB 2 med NTLMv2. Dele, der kræver SMB 3, kryptering eller signering, som Windows 11 24H2 som standard, understøttes endnu ikke.",
         "guestNote": "Forbindes som gæst uden adgangskode."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Forbinder til {{type}}-session...",
+        "checkingGuacd": "Tjekker fjernskrivebordservice...",
+        "requestingToken": "Anmoder om {{type}}-forbindelsestoken...",
+        "openingSession": "Åbner {{type}}-session...",
+        "negotiating": "Forhandler {{type}}-håndtryk...",
+        "reconnectingAfterLost": "Forbindelsen gik tabet, mens fanen var skjult. Genopretter forbindelsen...",
+        "connectionLost": "Forbindelsen gik tabet og kunne ikke genoprettes. Genopret forbindelsen for at prøve igen.",
+        "sessionReady": "{{type}}-session klar",
+        "connectionError": "Forbindelsesfejl",
+        "clipboardWaiting": "Tekst kopieret i sessionen. Klik eller tryk på en tast her for at indsætte den i din udklipsholder. Åbn Termix over HTTPS for at kopiere med det samme.",
+        "failedToConnect": "Kunne ikke hente forbindelsestoken",
+        "requestAccess": "Anmod om adgang",
+        "verifyAccess": "Bekræft",
+        "hostNotFound": "Vært ikke fundet",
+        "noHostSelected": "Ingen vært valgt",
+        "guacdUnavailable": "Den eksterne guacd svarer ikke. Tjek, at den kører, eller slå Brug en ekstern guacd fra i indstillingerne for fjernskrivebord.",
+        "credentialPromptTitle": "Indtast RDP-legitimationsoplysninger",
+        "credentialPromptDescription": "Denne vært er indstillet til at bede om legitimationsoplysninger ved forbindelse. De bruges kun for denne session og gemmes ikke.",
+        "connect": "Forbind",
+        "files": {
+          "title": "Drevfiler",
+          "parent": "Overordnet mappe",
+          "refresh": "Opdater",
+          "empty": "Denne mappe er tom",
+          "listFailed": "Kunne ikke læse denne mappe",
+          "download": "Download",
+          "downloadFailed": "Kunne ikke downloade {{name}}",
+          "upload": "Upload filer",
+          "uploading": "Uploader {{name}}...",
+          "uploaded": "Uploadet {{name}}",
+          "uploadFailed": "Kunne ikke uploade {{name}}",
+          "uploadDisabled": "Upload er deaktiveret for denne forbindelse",
+          "driveUnavailable": "Aktivér RDP-drevomdirigering, før du uploader filer",
+          "driveNotWritable": "Termix kan ikke skrive til drevmappen. Tjek RDP_DRIVE_PATH, eller GUACD_DRIVE_PATH med en ekstern guacd, og dens tilladelser.",
+          "dropToUpload": "Slip filer for at uploade"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Lås skærm)",
+          "winKey": "Windows-tast",
+          "superL": "Super+L (Lås skærm)",
+          "superKey": "Super-tast",
+          "super": "Super",
+          "cmdL": "Cmd+L (Lås skærm)",
+          "cmdKey": "Command-tast",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (låst - klik for at frigive)",
+          "stickyInactive": "{{key}} (klik for at låse)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Pil op",
+          "arrowDown": "Pil ned",
+          "arrowLeft": "Pil venstre",
+          "arrowRight": "Pil højre",
+          "fnToggle": "Funktionstaster",
+          "zoomIn": "Zoom ind",
+          "zoomOut": "Zoom ud",
+          "resetZoom": "Nulstil zoom",
+          "fitToScreen": "Tilpas til skærm",
+          "switchToTrackpad": "Skift til touchpad-tilstand (træk for at flytte markøren, tryk for at klikke)",
+          "switchToTouch": "Skift til touch-tilstand (tryk direkte, hvor du vil klikke)",
+          "label": "Værktøjslinje til fjernskrivebord",
+          "more": "Mere",
+          "items": {
+            "files": "Filer",
+            "touchMode": "Touch-tilstand",
+            "zoom": "Zoom",
+            "lock": "Lås skærmen",
+            "metaKey": "Systemtast",
+            "modifiers": "Klæbrige modificeringstaster",
+            "arrows": "Piltasterne",
+            "forceQuit": "Tvungen afslutning",
+            "macLock": "Lås skærm",
+            "spotlight": "Spotlight",
+            "logoff": "Log ud",
+            "record": "Optag",
+            "softKeyboard": "Tastatur",
+            "paste": "Indsæt",
+            "viewOnly": "Kun visning"
+          },
+          "hints": {
+            "files": "Vises, når RDP-drevet er aktiveret",
+            "touchMode": "Kun på skærme med touch",
+            "modifiers": "Ctrl, Alt, Shift og systemtasten holdes nede, indtil næste tast trykkes",
+            "logoff": "Logger ud af Windows ved at køre logoff fra Kør-boksen. Sessionen skal være åben og vise skrivebordet.",
+            "record": "Starter eller stopper optagelse af denne session. Kræver Session Recording-pluginet og den indbyggede motor.",
+            "softKeyboard": "Viser skærmtastaturet på en telefon eller tablet",
+            "viewOnly": "Stopper sending af din mus og tastatur, så du kan se uden at ændre noget."
+          },
+          "option": "Option",
+          "logoffConfirm": "Vil du logge ud af denne Windows-session? Ugemte ændringer i den går tabt.",
+          "recordStart": "Start optagelse",
+          "recordStop": "Stop optagelse",
+          "recordStarted": "Optagelse startet",
+          "recordStopped": "Optagelse gemt i Session Recording",
+          "recordFailed": "Kunne ikke ændre optagelsen",
+          "recordRequired": "En administrator har gjort optagelse påkrævet på denne vært",
+          "recordRequiredLabel": "Optagelse (påkrævet)",
+          "showKeyboard": "Vis tastatur",
+          "pasteUnavailable": "Kunne ikke læse udklipsholderen. Fokuser på sessionen og tryk på din genvejstast til indsæt.",
+          "viewOnlyOn": "Kun visning er slået til. Klik for at sende input igen",
+          "viewOnlyOff": "Slå kun visning til"
+        },
+        "disabled": "Remote Desktop er slået fra. En administrator kan slå det til i Indstillinger.",
+        "viewOnlyStarted": "Kun visning: din mus og dit tastatur sendes ikke"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Åbnet i Windows Remote Desktop",
+        "nativeRdpFailed": "Kunne ikke åbne Windows Remote Desktop",
+        "openNativeRdp": "Åbn i Windows Remote Desktop",
+        "guac": {
+          "toolbar": "Værktøjslinje",
+          "connection": "Forbindelse",
+          "authentication": "Godkendelse",
+          "storedCredential": "Gemt legitimationsoplysning",
+          "authMethod": "Godkendelsesmetode",
+          "authTypeDirect": "Direkte",
+          "authTypeCredential": "Legitimationsoplysning",
+          "authTypeNone": "Ingen",
+          "authTypeNoneDesc": "Der er ikke gemt nogen legitimationsoplysninger. Du bliver bedt om brugernavn og adgangskode hver gang, du opretter forbindelse; de gemmes ikke.",
+          "selectCredential": "Vælg en legitimationsoplysning...",
+          "connectionSettings": "Forbindelsesindstillinger",
+          "displaySettings": "Skærmindstillinger",
+          "audioSettings": "Lydindstillinger",
+          "rdpPerformance": "RDP-ydeevne",
+          "deviceRedirection": "Enhedsvideresendelse",
+          "session": "Session",
+          "gateway": "Gateway",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Udklipsholder",
+          "sessionRecording": "Sessionsoptagelse",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC-indstillinger",
+          "terminalSettings": "Terminalindstillinger",
+          "rdpPort": "RDP-port",
+          "username": "Brugernavn",
+          "password": "Adgangskode",
+          "passwordSaved": "Adgangskode gemt, skriv for at ændre",
+          "domain": "Domæne",
+          "securityMode": "Sikkerhedstilstand",
+          "width": "Bredde",
+          "height": "Højde",
+          "dpi": "DPI",
+          "clientName": "Klientnavn",
+          "initialProgram": "Startprogram",
+          "serverLayout": "Serverlayout",
+          "timezone": "Tidszone",
+          "loadBalanceInfo": "Load Balance Info / Cookie",
+          "kdcUrl": "Kerberos KDC-adresse",
+          "kdcUrlDesc": "Domænecontroller til Kerberos-login, til konti i Beskyttede brugere. Kræver den indbyggede motor, at værten er indtastet med sit DNS-navn, og at domænet er udfyldt. Lad være tomt til NTLM.",
+          "loadBalanceInfoDesc": "RD Connection Broker-cookie til load balancing af RDS-farm (f.eks. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd-proxy (valgfrit)",
+          "guacdHostname": "guacd-vært",
+          "guacdHostnamePlaceholder": "Global standard",
+          "guacdPort": "guacd-port",
+          "guacdProxyDesc": "Termix forbinder sig selv til denne vært. Angiv kun en guacd-server, hvis denne vært skal gå gennem din egen guacd. Lad feltet være tomt for at bruge den globale indstilling.",
+          "guacdAdminOnly": "Kun administratorer kan ændre guacd-serveren for en vært.",
+          "guacdSaveHostFirst": "Gem værten først, og indstil derefter dens guacd-server her.",
+          "guacdSave": "Gem guacd-server",
+          "guacdSaved": "guacd-server gemt",
+          "guacdSaveFailed": "Kunne ikke gemme guacd-serveren",
+          "gatewayHostname": "Gateway-værtsnavn",
+          "gatewayPort": "Gateway-port",
+          "gatewayUsername": "Gateway-brugernavn",
+          "gatewayPassword": "Gateway-adgangskode",
+          "gatewayDomain": "Gateway-domæne",
+          "gatewayNote": "RD Gateway kræver en ekstern guacd. Værter med et gateway sendes til det, når det er opsat, i indstillingerne for Remote Desktop eller under guacd Proxy.",
+          "remoteAppProgram": "RemoteApp-program",
+          "workingDirectory": "Arbejdsmappe",
+          "arguments": "Argumenter",
+          "normalizeLineEndings": "Normaliser linjeskift",
+          "macAddress": "MAC-adresse",
+          "broadcastAddress": "Broadcast-adresse",
+          "udpPort": "UDP-port",
+          "waitTimeS": "Ventetid (s)",
+          "driveName": "Drevnavn",
+          "ignoreCertificate": "Ignorer certifikat",
+          "ignoreCertificateDesc": "Tillad forbindelser til værter med selvsignerede certifikater",
+          "forceLossless": "Tving tabfri komprimering",
+          "forceLosslessDesc": "Tving tabfri billedkodning (højere kvalitet, mere båndbredde)",
+          "disableAudio": "Deaktiver lyd",
+          "disableAudioDesc": "Slå lyd fra i den fjernsession",
+          "enableAudioInput": "Aktivér lydingang (mikrofon)",
+          "enableAudioInputDesc": "Videresend lokal mikrofon til den fjernsession | Kun med en ekstern guacd",
+          "wallpaper": "Baggrundsbillede",
+          "wallpaperDesc": "Vis skrivebordsbaggrund (deaktivering forbedrer ydeevnen)",
+          "theming": "Temaer",
+          "themingDesc": "Aktivér visuelle temaer og stilarter",
+          "fontSmoothing": "Skriftglathed",
+          "fontSmoothingDesc": "Aktivér ClearType-skriftafbildning",
+          "fullWindowDrag": "Træk hele vinduet",
+          "fullWindowDragDesc": "Vis vinduets indhold under trækning",
+          "desktopComposition": "Skrivebordskomposition",
+          "desktopCompositionDesc": "Aktivér Aero-glas-effekter",
+          "menuAnimations": "Menu-animationer",
+          "menuAnimationsDesc": "Aktivér udtonings- og glideanimationer i menuer",
+          "disableBitmapCaching": "Deaktiver bitmap-caching",
+          "disableBitmapCachingDesc": "Slå bitmap-cache fra (kan hjælpe med visuelle fejl) | Kun med en ekstern guacd",
+          "disableOffscreenCaching": "Deaktiver offscreen-caching",
+          "disableOffscreenCachingDesc": "Slå offscreen-cache fra | Kun med en ekstern guacd",
+          "disableGlyphCaching": "Deaktiver glyph-caching",
+          "disableGlyphCachingDesc": "Slå glyph-cache fra | Kun med en ekstern guacd",
+          "enableGfx": "Aktivér GFX",
+          "enableGfxDesc": "Brug RemoteFX-grafikpipeline | Kun med en ekstern guacd",
+          "enablePrinting": "Aktivér udskrivning",
+          "enablePrintingDesc": "Omdiriger lokale skrivere til den fjernsession",
+          "enableDriveRedirection": "Aktivér drevomdirigering",
+          "enableDriveRedirectionDesc": "Kortlæg en lokal mappe som et drev i den fjernsession",
+          "disableDownload": "Deaktiver download",
+          "disableDownloadDesc": "Forhindre download af filer fra den fjernsession",
+          "disableUpload": "Deaktiver upload",
+          "disableUploadDesc": "Forhindre upload af filer til den fjernsession",
+          "enableTouch": "Aktivér touch",
+          "enableTouchDesc": "Aktivér videresendelse af touch-input | Kun med en ekstern guacd",
+          "consoleSession": "Konsol-session",
+          "consoleSessionDesc": "Forbind til konsollen (session 0) i stedet for en ny session",
+          "sendWolPacket": "Send WOL-pakke",
+          "sendWolPacketDesc": "Send en magic packet for at vække denne vært, før der oprettes forbindelse",
+          "disableCopy": "Deaktiver kopiering",
+          "disableCopyDesc": "Forhindre kopiering af tekst fra den fjernsession",
+          "disablePaste": "Deaktiver indsætning",
+          "disablePasteDesc": "Forhindre indsætning af tekst i den fjernsession",
+          "excludeOutput": "Udelad output",
+          "excludeOutputDesc": "Optag ikke skærmbillede-output (kun metadata)",
+          "excludeMouse": "Udelad mus",
+          "excludeMouseDesc": "Optag ikke musbevægelser",
+          "includeKeystrokes": "Inkluder tastetryk",
+          "includeKeystrokesDesc": "Optag rå tastetryk udover skærmbilledet",
+          "vncPort": "VNC-port",
+          "vncPassword": "VNC-adgangskode",
+          "vncUsernameOptional": "Brugernavn (valgfrit)",
+          "vncLeaveBlank": "Lad være tomt, hvis det ikke er påkrævet",
+          "cursorMode": "Markørtilstand",
+          "swapRedBlue": "Byt rød/blå",
+          "swapRedBlueDesc": "Byt de røde og blå farvekanaler (retter nogle farveproblemer)",
+          "readOnly": "Skrivebeskyttet",
+          "readOnlyDesc": "Se det fjerne skærmbillede uden at sende nogen input",
+          "telnetPort": "Telnet-port",
+          "terminalType": "Terminaltype",
+          "fontName": "Skrifttype",
+          "fontNameDesc": "Kun med en ekstern guacd. Den indbyggede motor bruger sin egen monospace-skrifttype.",
+          "fontSize": "Skriftstørrelse",
+          "colorScheme": "Farveschema",
+          "backspaceKey": "Backspace-tast",
+          "colorDepth": "Farvedybde",
+          "resizeMethod": "Størrelsesændringsmetode",
+          "driveNamePlaceholder": "Termix-drev",
+          "options": {
+            "any": "Alle",
+            "auto": "Auto",
+            "nlaExtended": "NLA Extended",
+            "color8": "8-bit",
+            "color16": "16-bit",
+            "color24": "24-bit",
+            "color32": "32-bit",
+            "displayUpdate": "Skærmopdatering",
+            "reconnect": "Genopret forbindelse",
+            "preserve": "Bevar",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Lokal",
+            "remote": "Fjern",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Sort på hvid",
+            "whiteOnBlack": "Hvid på sort",
+            "grayOnBlack": "Grå på sort",
+            "greenOnBlack": "Grøn på sort"
+          },
+          "ardSettings": "Apple Remote Desktop-indstillinger",
+          "ardPort": "ARD-port",
+          "ardPassword": "macOS-adgangskode",
+          "ardUsername": "macOS-brugernavn",
+          "ardLeaveBlank": "Lad være udfyldt for kun at bruge en VNC-adgangskode"
+        },
+        "remoteDesktop": "Fjernskrivebord",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Virtuelt netværk",
+        "unencryptedShell": "Ukrypteret shell",
+        "remoteDesktopNotes": "Noter",
+        "userDefaultsNote": "Indstillinger, du ikke ændrer, følger dine standardindstillinger for værten.",
+        "connectionOriginNote": "I desktop-appen kører RDP, VNC og Telnet på denne enhed, når værten er sat til Standard, ligesom SSH. Vælg Fjernserver for i stedet at køre dem på serveren.",
+        "docsLink": "Se dokumentation",
+        "connectionOriginGuacamoleNote": "RDP, VNC og Telnet kører som standard på denne enhed, ligesom SSH. Vælg Fjernserver for i stedet at køre dem på serveren.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac-skærmdeling",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Opsæt fjernskrivebord",
+        "guacdBuiltin": "Fjernskrivebord kører indbygget i Termix, så der er intet at konfigurere her.",
+        "guacdIntro": "Fjernskrivebord er indstillet til at bruge din egen guacd. Tjek, at den svarer, eller peg Termix på den.",
+        "guacdChecking": "Søger efter guacd",
+        "guacdConnected": "guacd kører på {{address}}",
+        "guacdMissing": "guacd svarer ikke på {{address}}",
+        "guacdMissingDesc": "Du kan fortsætte og opsætte det senere. Fjernskrivebordssessioner kan ikke oprette forbindelse, før den svarer.",
+        "guacdCheckFailed": "Kunne ikke tjekke guacd",
+        "guacdComposeTitle": "Tilføj den til din docker compose-fil",
+        "guacdSaveAndCheck": "Gem og tjek",
+        "guacdEnvNote": "Hvis GUACD_URL, GUACD_HOST eller GUACD_PORT er indstillet på serveren, har disse forrang."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Farvedybde",
+            "description": "Bruges til RDP-værter, der bruger standardindstillingen."
+          },
+          "resizeMethod": {
+            "label": "Skaleringsmetode",
+            "description": "Hvordan den fjernskærm følger vinduets størrelse."
+          },
+          "resizeDisplayUpdate": "Skærmapdatering",
+          "resizeReconnect": "Genopret forbindelse",
+          "inherit": "Arv",
+          "on": "Tændt",
+          "off": "Slukket",
+          "forceLossless": {
+            "label": "Tving tabfri komprimering",
+            "description": "Tving tabfri billedkomprimering (højere kvalitet, mere båndbredde)"
+          },
+          "enableWallpaper": {
+            "label": "Baggrundsbillede",
+            "description": "Vis skrivebordsbaggrund (deaktivering forbedrer ydeevnen)"
+          },
+          "enableFontSmoothing": {
+            "label": "Skrifttypeudjævning",
+            "description": "Aktivér ClearType-skrifttypeafbildning"
+          },
+          "enableDesktopComposition": {
+            "label": "Skrivebordskomposition",
+            "description": "Aktivér Aero-glas-effekter"
+          },
+          "disableAudio": {
+            "label": "Deaktiver lyd",
+            "description": "Lyd fra den fjernsession"
+          },
+          "enablePrinting": {
+            "label": "Aktivér udskrivning",
+            "description": "Omdiriger lokale skrivere til den fjernsession"
+          },
+          "enableDrive": {
+            "label": "Aktivér drevomdirigering",
+            "description": "Kortlæg en lokal mappe som et drev i den fjernsession"
+          },
+          "disableCopy": {
+            "label": "Deaktiver kopiering",
+            "description": "Forhindre kopiering af tekst fra den fjernsession"
+          },
+          "disablePaste": {
+            "label": "Deaktiver indsætning",
+            "description": "Forhindre indsætning af tekst i den fjernsession"
+          },
+          "colorDepth16": "16-bit",
+          "colorDepth24": "24-bit",
+          "colorDepth32": "32-bit",
+          "quickConnectViewOnly": {
+            "label": "Start Quick Connect-sessioner i kun visning",
+            "description": "Quick Connect RDP-, VNC- og ARD-sessioner åbnes uden at sende din mus og dit tastatur. Slå input til fra værktøjslinjen, når du vil handle."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Aktivér fjernskrivebord",
+            "description": "Tillad RDP-, VNC- og Telnet-forbindelser."
+          },
+          "useGuacd": {
+            "label": "Brug en ekstern guacd",
+            "description": "Termix håndterer RDP, VNC og Telnet selv. Slå dette til for at sende dem til din egen guacd i stedet. REMOTE_DESKTOP_ENGINE tilsidesætter dette."
+          },
+          "guacdUrl": {
+            "label": "guacd-URL",
+            "description": "Hvor guacd lytter, som host:port. Miljøvariablerne GUACD_URL, GUACD_HOST og GUACD_PORT tilsidesætter dette.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "guacd-adresser pr. vært"
+          },
+          "hostGuacdMigrated": {
+            "label": "guacd-adresser pr. vært flyttet"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP-port"
+          },
+          "vncPort": {
+            "label": "VNC-port"
+          },
+          "telnetPort": {
+            "label": "Telnet-port"
+          },
+          "rdpSecurity": {
+            "label": "RDP-sikkerhedsmodus"
+          },
+          "rdpIgnoreCert": {
+            "label": "Ignorer certifikatfejl"
+          },
+          "guacamoleConfig": {
+            "label": "Forbindelsesindstillinger"
+          },
+          "enableToolbar": {
+            "label": "Værktøjslinje til fjernskrivebord",
+            "description": "Vis værktøjslinjen i RDP-, VNC-, ARD- og Telnet-sessioner."
+          },
+          "displayGroup": "Skærm",
+          "displayDefaultsTab": "Fjernskrivebord",
+          "toolbarPosition": {
+            "label": "Værktøjslinjens placering",
+            "description": "Vis værktøjslinjen over eller under sessionen.",
+            "top": "Top",
+            "bottom": "Bund"
+          },
+          "toolbarLabels": {
+            "label": "Værktøjslinjeetiketter",
+            "description": "Vis navne ved siden af ikonerne, eller kun ikoner. Navne skjules automatisk, når pladsen løber ud.",
+            "labeled": "Ikoner og navne",
+            "icons": "Kun ikoner"
+          },
+          "toolbarButtons": {
+            "label": "Værktøjslinjeknapper",
+            "description": "Vælg, hvilke knapper der vises, og i hvilken rækkefølge. Knapper, der ikke får plads, placeres i menuen Mere.",
+            "reset": "Nulstil",
+            "moveUp": "Flyt op",
+            "moveDown": "Flyt ned"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD-port"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk direkte IP-port"
+          },
+          "rustdeskId": {
+            "label": "RustDesk-ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk direkte IP-adgang"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Ukrypterede direkte IP-sessioner til RustDesk"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID-server"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay-server"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk servernøgle"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine-port"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight-app"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight-bitrate"
+          },
+          "moonlightFps": {
+            "label": "Moonlight-billedrate"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight-transport"
+          },
+          "rdpAutoReconnect": {
+            "label": "Genopret RDP-forbindelse automatisk",
+            "description": "Genopret forbindelsen, når en RDP-session afbrydes. Slå fra for at genoprette manuelt og undgå at afbryde sessioner åbnet fra en anden klient."
+          },
+          "rdpAutoResize": {
+            "label": "Juster RDP-størrelse automatisk",
+            "description": "Juster den fjerne opløsning, når vinduet ændrer størrelse. Slå fra for at beholde den valgte størrelse fra forbindelsen, indtil du genopretter forbindelsen."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Forbind med RDP",
+        "connectVnc": "Forbind med VNC",
+        "connectTelnet": "Forbind med Telnet",
+        "connectArd": "Forbind med Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Del fjernskrivebordssessioner",
+          "description": "Lad deling af sessioner og samarbejdsværelser vise denne brugers RDP-, VNC- og Telnet-sessioner til andre."
+        },
+        "monitor": {
+          "title": "Overvåg alle brugeres fjernskrivebords-sessioner",
+          "description": "Gør det muligt for andre funktioner, såsom Sessionsoptagelse, at liste, overvåge og afslutte RDP-, VNC- og Telnet-sessioner for alle brugere."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Fjernserver påkrævet. Forbind en fjernserver i Indstillinger for at bruge denne type forbindelse."
+      },
+      "plugin": {
+        "name": "Fjernskrivebord",
+        "description": "RDP-, VNC- og Telnet-sessioner i din browser med udklipsholder, filoverførsel, deling og optagelse."
+      },
+      "operations": {
+        "check": {
+          "title": "Tjek fjernskrivebordsporte"
+        },
+        "ports": {
+          "title": "Fjernskrivebord"
+        },
+        "sessions": {
+          "title": "Åbn fjernsessioner"
+        },
+        "session": {
+          "title": "Fjernsessioner",
+          "protocol": "Type",
+          "started": "Startet"
+        }
+      },
+      "card": {
+        "title": "Fjernsessioner",
+        "loading": "Indlæser...",
+        "empty": "Ingen åbne fjernsessioner"
+      }
     }
   }
 }

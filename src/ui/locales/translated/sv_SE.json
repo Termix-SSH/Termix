@@ -3760,6 +3760,558 @@
         "limits": "Använder SMB 2 med NTLMv2. Delningar som kräver SMB 3, kryptering eller signering, som Windows 11 24H2 som standard, stöds inte ännu.",
         "guestNote": "Ansluter som gäst utan lösenord."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Ansluter till {{type}}-session...",
+        "checkingGuacd": "Kontrollerar fjärrskrivbords-tjänsten...",
+        "requestingToken": "Begär {{type}}-anslutningstoken...",
+        "openingSession": "Öppnar {{type}}-session...",
+        "negotiating": "Förhandlar {{type}}-handshake...",
+        "reconnectingAfterLost": "Anslutningen droppade medan fliken var dold. Återansluter...",
+        "connectionLost": "Anslutningen droppade och kunde inte återställas. Anslut igen för att försöka på nytt.",
+        "sessionReady": "{{type}}-sessionen är klar",
+        "connectionError": "Anslutningsfel",
+        "clipboardWaiting": "Text kopierad i sessionen. Klicka eller tryck på en tangent här för att placera den i urklipp. Öppna Termix över HTTPS för att kopiera direkt.",
+        "failedToConnect": "Misslyckades med att hämta anslutningstoken",
+        "requestAccess": "Begär åtkomst",
+        "verifyAccess": "Verifiera",
+        "hostNotFound": "Värd hittades inte",
+        "noHostSelected": "Ingen värd vald",
+        "guacdUnavailable": "Den externa guacd svarar inte. Kontrollera att den är igång, eller stäng av Använd extern guacd i inställningarna för fjärrskrivbord.",
+        "credentialPromptTitle": "Ange RDP-inloggningsuppgifter",
+        "credentialPromptDescription": "Denna värd är inställd att be om inloggningsuppgifter vid anslutning. De används endast för denna session och sparas inte.",
+        "connect": "Anslut",
+        "files": {
+          "title": "Enhetsfiler",
+          "parent": "Överordnad katalog",
+          "refresh": "Uppdatera",
+          "empty": "Den här mappen är tom",
+          "listFailed": "Misslyckades med att läsa den här mappen",
+          "download": "Ladda ner",
+          "downloadFailed": "Misslyckades med att ladda ner {{name}}",
+          "upload": "Ladda upp filer",
+          "uploading": "Laddar upp {{name}}...",
+          "uploaded": "Uppladdade {{name}}",
+          "uploadFailed": "Misslyckades med att ladda upp {{name}}",
+          "uploadDisabled": "Uppladdningar är inaktiverade för denna anslutning",
+          "driveUnavailable": "Aktivera RDP-enhetsomdirigering innan du laddar upp filer",
+          "driveNotWritable": "Termix kan inte skriva till enhetsmappen. Kontrollera RDP_DRIVE_PATH, eller GUACD_DRIVE_PATH med en extern guacd, samt behörigheterna.",
+          "dropToUpload": "Släpp filer för att ladda upp"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Lås skärmen)",
+          "winKey": "Windows-tangent",
+          "superL": "Super+L (Lås skärmen)",
+          "superKey": "Super-tangent",
+          "super": "Super",
+          "cmdL": "Cmd+L (Lås skärmen)",
+          "cmdKey": "Command-tangent",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (låst – klicka för att släppa)",
+          "stickyInactive": "{{key}} (klicka för att låsa)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Pil upp",
+          "arrowDown": "Pil ner",
+          "arrowLeft": "Pil vänster",
+          "arrowRight": "Pil höger",
+          "fnToggle": "Funktionstangenter",
+          "zoomIn": "Zooma in",
+          "zoomOut": "Zooma ut",
+          "resetZoom": "Återställ zoom",
+          "fitToScreen": "Anpassa till skärm",
+          "switchToTrackpad": "Byt till pekplattsläge (dra för att flytta markören, tryck för att klicka)",
+          "switchToTouch": "Byt till pekläge (tryck direkt där du vill klicka)",
+          "label": "Verktygsfält för fjärrskrivbord",
+          "more": "Mer",
+          "items": {
+            "files": "Filer",
+            "touchMode": "Pekläge",
+            "zoom": "Zooma",
+            "lock": "Lås skärmen",
+            "metaKey": "Systemtangent",
+            "modifiers": "Klistriga modifieringstangenter",
+            "arrows": "Piltangenter",
+            "forceQuit": "Tvinga avslut",
+            "macLock": "Lås skärmen",
+            "spotlight": "Spotlight",
+            "logoff": "Logga ut",
+            "record": "Spela in",
+            "softKeyboard": "Tangentbord",
+            "paste": "Klistra in",
+            "viewOnly": "Endast visning"
+          },
+          "hints": {
+            "files": "Visas när RDP-enheten är aktiverad",
+            "touchMode": "Endast på pekskärmar",
+            "modifiers": "Ctrl, Alt, Shift och systemtangenten hålls intryckta tills nästa tangent trycks",
+            "logoff": "Loggar ut från Windows genom att köra logoff från Kör-rutan. Sessionen måste vara öppen och visa skrivbordet.",
+            "record": "Startar eller stoppar inspelning av denna session. Kräver tillägget Session Recording och den inbyggda motorn.",
+            "softKeyboard": "Visar skärmtangentbordet på en telefon eller surfplatta",
+            "viewOnly": "Slutar skicka din mus och tangentbord, så att du kan titta utan att ändra något."
+          },
+          "option": "Alternativ",
+          "logoffConfirm": "Vill du logga ut från denna Windows-session? Osparat arbete i den går förlorat.",
+          "recordStart": "Starta inspelning",
+          "recordStop": "Stoppa inspelning",
+          "recordStarted": "Inspelning startad",
+          "recordStopped": "Inspelning sparad till Session Recording",
+          "recordFailed": "Kunde inte ändra inspelningen",
+          "recordRequired": "En administratör har gjort inspelning obligatorisk på denna värd",
+          "recordRequiredLabel": "Inspelning (obligatoriskt)",
+          "showKeyboard": "Visa tangentbord",
+          "pasteUnavailable": "Kunde inte läsa ur urklipp. Fokusera sessionen och tryck på din genväg för att klistra in.",
+          "viewOnlyOn": "Endast visning är på. Klicka för att skicka indata igen",
+          "viewOnlyOff": "Aktivera endast visning"
+        },
+        "disabled": "Fjärrskrivbord är inaktiverat. En administratör kan aktivera det i Inställningar.",
+        "viewOnlyStarted": "Endast visning: din mus och ditt tangentbord skickas inte"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Öppnat i Windows Fjärrskrivbord",
+        "nativeRdpFailed": "Kunde inte öppna Windows Fjärrskrivbord",
+        "openNativeRdp": "Öppna i Windows Fjärrskrivbord",
+        "guac": {
+          "toolbar": "Verktygsfält",
+          "connection": "Anslutning",
+          "authentication": "Autentisering",
+          "storedCredential": "Sparad inloggningsuppgift",
+          "authMethod": "Autentiseringsmetod",
+          "authTypeDirect": "Direkt",
+          "authTypeCredential": "Inloggningsuppgift",
+          "authTypeNone": "Ingen",
+          "authTypeNoneDesc": "Inga inloggningsuppgifter sparas. Du kommer att bli ombedd att ange användarnamn och lösenord varje gång du ansluter; de sparas inte.",
+          "selectCredential": "Välj en inloggningsuppgift...",
+          "connectionSettings": "Anslutningsinställningar",
+          "displaySettings": "Skärminställningar",
+          "audioSettings": "Ljudinställningar",
+          "rdpPerformance": "RDP-prestanda",
+          "deviceRedirection": "Enhetsomdirigering",
+          "session": "Session",
+          "gateway": "Gateway",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Urklipp",
+          "sessionRecording": "Sessionsinspelning",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC-inställningar",
+          "terminalSettings": "Terminalinställningar",
+          "rdpPort": "RDP-port",
+          "username": "Användarnamn",
+          "password": "Lösenord",
+          "passwordSaved": "Lösenordet är sparat, skriv för att ändra",
+          "domain": "Domän",
+          "securityMode": "Säkerhetsläge",
+          "width": "Bredd",
+          "height": "Höjd",
+          "dpi": "DPI",
+          "clientName": "Klientnamn",
+          "initialProgram": "Startprogram",
+          "serverLayout": "Serverlayout",
+          "timezone": "Tidszon",
+          "loadBalanceInfo": "Lastbalanseringsinfo / Cookie",
+          "kdcUrl": "Kerberos KDC-adress",
+          "kdcUrlDesc": "Domänkontrollant för Kerberos-inloggning, för konton i Skyddade användare. Kräver den inbyggda motorn, värdens DNS-namn och fältet domän ifyllt. Lämna tomt för NTLM.",
+          "loadBalanceInfoDesc": "RD Connection Broker-cookie för lastbalansering av RDS-farm (t.ex. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd-proxy (valfritt)",
+          "guacdHostname": "guacd-värd",
+          "guacdHostnamePlaceholder": "Global standard",
+          "guacdPort": "guacd-port",
+          "guacdProxyDesc": "Termix ansluter direkt till denna värd. Ange en guacd-server endast om denna värd ska gå via din egen guacd. Lämna tomt för att använda den globala inställningen.",
+          "guacdAdminOnly": "Endast administratörer kan ändra guacd-servern för en värd.",
+          "guacdSaveHostFirst": "Spara värden först, ställ sedan in dess guacd-server här.",
+          "guacdSave": "Spara guacd-server",
+          "guacdSaved": "guacd-servern sparad",
+          "guacdSaveFailed": "Kunde inte spara guacd-servern",
+          "gatewayHostname": "Gateway-värdnamn",
+          "gatewayPort": "Gateway-port",
+          "gatewayUsername": "Gateway-användarnamn",
+          "gatewayPassword": "Gateway-lösenord",
+          "gatewayDomain": "Gateway-domän",
+          "gatewayNote": "RD Gateway kräver en extern guacd. Värdar med en gateway ansluter till den när den är konfigurerad, antingen i inställningarna för fjärrskrivbord eller under guacd-proxy.",
+          "remoteAppProgram": "RemoteApp-program",
+          "workingDirectory": "Arbetskatalog",
+          "arguments": "Argument",
+          "normalizeLineEndings": "Normalisera radändelser",
+          "macAddress": "MAC-adress",
+          "broadcastAddress": "Broadcast-adress",
+          "udpPort": "UDP-port",
+          "waitTimeS": "Väntetid (s)",
+          "driveName": "Enhetsnamn",
+          "ignoreCertificate": "Ignorera certifikat",
+          "ignoreCertificateDesc": "Tillåt anslutningar till värdar med självsignerade certifikat",
+          "forceLossless": "Tvinga förlustfri komprimering",
+          "forceLosslessDesc": "Tvinga förlustfri bildkodning (högre kvalitet, mer bandbredd)",
+          "disableAudio": "Inaktivera ljud",
+          "disableAudioDesc": "Stäng av allt ljud från den fjärranslutna sessionen",
+          "enableAudioInput": "Aktivera ljudinspelning (mikrofon)",
+          "enableAudioInputDesc": "Vidarebefordra lokal mikrofon till fjärrsessionen | Endast med extern guacd",
+          "wallpaper": "Bakgrundsbild",
+          "wallpaperDesc": "Visa skrivbordets bakgrundsbild (inaktivering förbättrar prestandan)",
+          "theming": "Teman",
+          "themingDesc": "Aktivera visuella teman och stilar",
+          "fontSmoothing": "Teckensnittsjustering",
+          "fontSmoothingDesc": "Aktivera ClearType-teckensnittsrendering",
+          "fullWindowDrag": "Dra hela fönstret",
+          "fullWindowDragDesc": "Visa fönsterinnehåll under dra-åtgärder",
+          "desktopComposition": "Skrivbordskomposition",
+          "desktopCompositionDesc": "Aktivera Aero-glas-effekter",
+          "menuAnimations": "Menyanimationer",
+          "menuAnimationsDesc": "Aktivera bleknings- och glidanimationer för menyer",
+          "disableBitmapCaching": "Inaktivera bitmappscachelagring",
+          "disableBitmapCachingDesc": "Stäng av bitmappscache (kan hjälpa mot visuella fel) | Endast med extern guacd",
+          "disableOffscreenCaching": "Inaktivera cachelagring utanför skärmen",
+          "disableOffscreenCachingDesc": "Stäng av cache för avskärmad rendering | Endast med extern guacd",
+          "disableGlyphCaching": "Inaktivera glyphcachelagring",
+          "disableGlyphCachingDesc": "Stäng av teckencache | Endast med extern guacd",
+          "enableGfx": "Aktivera GFX",
+          "enableGfxDesc": "Använd RemoteFX-grafikpipeline | Endast med extern guacd",
+          "enablePrinting": "Aktivera utskrift",
+          "enablePrintingDesc": "Omdirigera lokala skrivare till den fjärranslutna sessionen",
+          "enableDriveRedirection": "Aktivera enhetsomdirigering",
+          "enableDriveRedirectionDesc": "Koppla en lokal mapp som en enhet i den fjärranslutna sessionen",
+          "disableDownload": "Inaktivera nedladdning",
+          "disableDownloadDesc": "Förhindra nedladdning av filer från den fjärranslutna sessionen",
+          "disableUpload": "Inaktivera uppladdning",
+          "disableUploadDesc": "Förhindra uppladdning av filer till den fjärranslutna sessionen",
+          "enableTouch": "Aktivera pekinspelning",
+          "enableTouchDesc": "Aktivera vidarebefordring av pekinsmatning | Endast med extern guacd",
+          "consoleSession": "Konsolsession",
+          "consoleSessionDesc": "Anslut till konsolen (session 0) istället för en ny session",
+          "sendWolPacket": "Skicka WOL-paket",
+          "sendWolPacketDesc": "Skicka ett magiskt paket för att starta denna värd innan anslutning",
+          "disableCopy": "Inaktivera kopiera",
+          "disableCopyDesc": "Förhindra kopiering av text från den fjärranslutna sessionen",
+          "disablePaste": "Inaktivera klistra in",
+          "disablePasteDesc": "Förhindra klistra in text i den fjärranslutna sessionen",
+          "excludeOutput": "Exkludera utdata",
+          "excludeOutputDesc": "Spela inte in skärmutdata (endast metadata)",
+          "excludeMouse": "Exkludera mus",
+          "excludeMouseDesc": "Spela inte in musrörelser",
+          "includeKeystrokes": "Inkludera tangenttryckningar",
+          "includeKeystrokesDesc": "Spela in råa tangenttryckningar utöver skärmutdata",
+          "vncPort": "VNC-port",
+          "vncPassword": "VNC-lösenord",
+          "vncUsernameOptional": "Användarnamn (valfritt)",
+          "vncLeaveBlank": "Lämna tomt om det inte krävs",
+          "cursorMode": "Markörläge",
+          "swapRedBlue": "Byt röd/blå",
+          "swapRedBlueDesc": "Byt plats på röda och blå färgkanaler (åtgärdar vissa färgproblem)",
+          "readOnly": "Skrivskyddad",
+          "readOnlyDesc": "Visa den fjärrskärm utan att skicka någon indata",
+          "telnetPort": "Telnet-port",
+          "terminalType": "Terminaltyp",
+          "fontName": "Typsnitt",
+          "fontNameDesc": "Endast med extern guacd. Den inbyggda motorerna använder sin egen monospaced typsnitt.",
+          "fontSize": "Teckenstorlek",
+          "colorScheme": "Färgschema",
+          "backspaceKey": "Backstegstangent",
+          "colorDepth": "Färgdjup",
+          "resizeMethod": "Storleksändringsmetod",
+          "driveNamePlaceholder": "Termix-enhet",
+          "options": {
+            "any": "Valfri",
+            "auto": "Automatiskt",
+            "nlaExtended": "NLA Extended",
+            "color8": "8-bitars",
+            "color16": "16-bitars",
+            "color24": "24-bitars",
+            "color32": "32-bitars",
+            "displayUpdate": "Skärmuppdatering",
+            "reconnect": "Återanslut",
+            "preserve": "Behåll",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Lokal",
+            "remote": "Fjärr",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Svart på vitt",
+            "whiteOnBlack": "Vitt på svart",
+            "grayOnBlack": "Grått på svart",
+            "greenOnBlack": "Grönt på svart"
+          },
+          "ardSettings": "Inställningar för Apple Remote Desktop",
+          "ardPort": "ARD-port",
+          "ardPassword": "macOS-lösenord",
+          "ardUsername": "macOS-användarnamn",
+          "ardLeaveBlank": "Lämna tomt för ett enbart VNC-lösenord"
+        },
+        "remoteDesktop": "Fjärrskrivbord",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Virtuellt nätverk",
+        "unencryptedShell": "Okrypterad skal",
+        "remoteDesktopNotes": "Anteckningar",
+        "userDefaultsNote": "Inställningar du inte ändrar följer värdens standardvärden.",
+        "connectionOriginNote": "I skrivbordsappen körs RDP, VNC och Telnet på den här enheten när värdet är inställt på Standard, precis som SSH. Välj Extern server för att istället köra dem på servern.",
+        "docsLink": "Visa dokumentation",
+        "connectionOriginGuacamoleNote": "RDP, VNC och Telnet körs som standard på den här enheten, precis som SSH. Välj Extern server för att istället köra dem på servern.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Skärmdelning för Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Ställ in fjärrskrivbord",
+        "guacdBuiltin": "Fjärrskrivbordet är inbyggt i Termix, så det finns inget att konfigurera här.",
+        "guacdIntro": "Fjärrskrivbord är inställt på att använda din egen guacd. Kontrollera att den svarar, eller peka ut den för Termix.",
+        "guacdChecking": "Söker efter guacd",
+        "guacdConnected": "guacd körs på {{address}}",
+        "guacdMissing": "guacd svarar inte på {{address}}",
+        "guacdMissingDesc": "Du kan fortsätta och ställa in det senare. Fjärrskrivbordssessioner kommer inte att ansluta förrän den svarar.",
+        "guacdCheckFailed": "Kunde inte kontrollera guacd",
+        "guacdComposeTitle": "Lägg till den i din docker-compose-fil",
+        "guacdSaveAndCheck": "Spara och kontrollera",
+        "guacdEnvNote": "Om GUACD_URL, GUACD_HOST eller GUACD_PORT är inställda på servern har dessa företräde framför detta."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Färgdjup",
+            "description": "Används för RDP-värdar som lämnar det på standardvärdet."
+          },
+          "resizeMethod": {
+            "label": "Storleksändringsmetod",
+            "description": "Hur den fjärrskärmen följer fönsterstorleken."
+          },
+          "resizeDisplayUpdate": "Uppdatera visning",
+          "resizeReconnect": "Återanslut",
+          "inherit": "Ärv",
+          "on": "På",
+          "off": "Av",
+          "forceLossless": {
+            "label": "Tvinga förlustfri komprimering",
+            "description": "Tvinga förlustfri bildkomprimering (högre kvalitet, mer bandbredd)"
+          },
+          "enableWallpaper": {
+            "label": "Bakgrundsbild",
+            "description": "Visa skrivbordsbakgrund (inaktivering förbättrar prestandan)"
+          },
+          "enableFontSmoothing": {
+            "label": "Teckensnittsglättning",
+            "description": "Aktivera ClearType-teckensnittsrendering"
+          },
+          "enableDesktopComposition": {
+            "label": "Skrivbordskomposition",
+            "description": "Aktivera Aero-glas-effekter"
+          },
+          "disableAudio": {
+            "label": "Inaktivera ljud",
+            "description": "Stäng av allt ljud från den fjärrsessionen"
+          },
+          "enablePrinting": {
+            "label": "Aktivera utskrift",
+            "description": "Omdirigera lokala skrivare till den fjärrsessionen"
+          },
+          "enableDrive": {
+            "label": "Aktivera enhetsomdirigering",
+            "description": "Koppla en lokal mapp som en enhet i den fjärrsessionen"
+          },
+          "disableCopy": {
+            "label": "Inaktivera kopiera",
+            "description": "Förhindra kopiering av text från den fjärrsessionen"
+          },
+          "disablePaste": {
+            "label": "Inaktivera klistra in",
+            "description": "Förhindra klistra in text i den fjärrsessionen"
+          },
+          "colorDepth16": "16-bit",
+          "colorDepth24": "24-bit",
+          "colorDepth32": "32-bit",
+          "quickConnectViewOnly": {
+            "label": "Starta Snabbanslutning-sessioner i endast visning",
+            "description": "Snabbanslutning för RDP, VNC och ARD öppnas utan att skicka din mus och ditt tangentbord. Aktivera indata från verktygsfältet när du vill interagera."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Aktivera fjärrskrivbord",
+            "description": "Tillåt RDP-, VNC- och Telnet-anslutningar."
+          },
+          "useGuacd": {
+            "label": "Använd en extern guacd",
+            "description": "Termix hanterar RDP, VNC och Telnet själv. Aktivera detta för att skicka dem till din egen guacd istället. REMOTE_DESKTOP_ENGINE åsidosätter detta."
+          },
+          "guacdUrl": {
+            "label": "guacd-adress",
+            "description": "Var guacd lyssnar, som värd:port. Miljövariablerna GUACD_URL, GUACD_HOST och GUACD_PORT åsidosätter detta.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "guacd-adresser per värd"
+          },
+          "hostGuacdMigrated": {
+            "label": "guacd-adresser per värd har flyttats"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP-port"
+          },
+          "vncPort": {
+            "label": "VNC-port"
+          },
+          "telnetPort": {
+            "label": "Telnet-port"
+          },
+          "rdpSecurity": {
+            "label": "RDP-säkerhetsläge"
+          },
+          "rdpIgnoreCert": {
+            "label": "Ignorera certifikatfel"
+          },
+          "guacamoleConfig": {
+            "label": "Anslutningsinställningar"
+          },
+          "enableToolbar": {
+            "label": "Verktygsfält för fjärrskrivbord",
+            "description": "Visa verktygsfältet i RDP-, VNC-, ARD- och Telnet-sessioner."
+          },
+          "displayGroup": "Visning",
+          "displayDefaultsTab": "Fjärrskrivbord",
+          "toolbarPosition": {
+            "label": "Verktygsfältsposition",
+            "description": "Visa verktygsfältet ovanför eller under sessionen.",
+            "top": "Överst",
+            "bottom": "Nederst"
+          },
+          "toolbarLabels": {
+            "label": "Verktygsfältsetiketter",
+            "description": "Visa namn bredvid ikoner, eller bara ikoner. Namn döljs automatiskt när utrymmet tar slut.",
+            "labeled": "Ikoner och namn",
+            "icons": "Endast ikoner"
+          },
+          "toolbarButtons": {
+            "label": "Verktygsfältets knappar",
+            "description": "Välj vilka knappar som visas och i vilken ordning. Knappar som inte får plats hamnar i menyn Mer.",
+            "reset": "Återställ",
+            "moveUp": "Flytta upp",
+            "moveDown": "Flytta ner"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD-port"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk direkt IP-port"
+          },
+          "rustdeskId": {
+            "label": "RustDesk ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk direkt IP-åtkomst"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Okrypterade direkta IP-sessioner för RustDesk"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID-server"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay-server"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk servernyckel"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine-port"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight-app"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight bitrate"
+          },
+          "moonlightFps": {
+            "label": "Moonlight bildfrekvens"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight transport"
+          },
+          "rdpAutoReconnect": {
+            "label": "Återanslut RDP automatiskt",
+            "description": "Återanslut när en RDP-session förloras. Stäng av för att återansluta manuellt och undvika att avbryta sessioner öppnade från en annan klient."
+          },
+          "rdpAutoResize": {
+            "label": "Ändra RDP-storlek automatiskt",
+            "description": "Justera den fjärrupplösningen när fönstret ändrar storlek. Stäng av för att behålla storleken som valdes vid anslutning tills nästa återanslutning."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Anslut med RDP",
+        "connectVnc": "Anslut med VNC",
+        "connectTelnet": "Anslut med Telnet",
+        "connectArd": "Anslut med Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Dela fjärrskrivbordssessioner",
+          "description": "Låt delning av sessioner och samarbetsrum visa denna användares RDP-, VNC- och Telnet-sessioner för andra."
+        },
+        "monitor": {
+          "title": "Övervaka alla användares fjärrskrivbordsessioner",
+          "description": "Tillåter andra funktioner, som sessionsinspelning, att lista, övervaka och avsluta RDP-, VNC- och Telnet-sessioner för alla användare."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Fjärrserver krävs. Anslut en fjärrserver i Inställningar för att använda denna anslutningstyp."
+      },
+      "plugin": {
+        "name": "Fjärrskrivbord",
+        "description": "RDP-, VNC- och Telnet-sessioner i din webbläsare, med urklipp, filöverföring, delning och inspelning."
+      },
+      "operations": {
+        "check": {
+          "title": "Kontrollera fjärrskrivbordsportar"
+        },
+        "ports": {
+          "title": "Fjärrskrivbord"
+        },
+        "sessions": {
+          "title": "Öppna fjärrsessioner"
+        },
+        "session": {
+          "title": "Fjärrsessioner",
+          "protocol": "Typ",
+          "started": "Startad"
+        }
+      },
+      "card": {
+        "title": "Fjärrsessioner",
+        "loading": "Laddar...",
+        "empty": "Inga öppna fjärrsessioner"
+      }
     }
   }
 }

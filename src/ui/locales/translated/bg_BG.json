@@ -3760,6 +3760,558 @@
         "limits": "Използва SMB 2 с NTLMv2. Споделянията, които изискват SMB 3, криптиране или подписване, като тези във Windows 11 24H2 по подразбиране, все още не се поддържат.",
         "guestNote": "Връзката се извършва като гост без парола."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Свързване към {{type}} сесия...",
+        "checkingGuacd": "Проверка на услугата за отдалечен работен плот...",
+        "requestingToken": "Заявка за {{type}} токен за връзка...",
+        "openingSession": "Отваряне на {{type}} сесия...",
+        "negotiating": "Преговори за {{type}} ръкостискане...",
+        "reconnectingAfterLost": "Връзката прекъсна, докато разделът беше скрит. Повторно свързване...",
+        "connectionLost": "Връзката прекъсна и не може да бъде възстановена. Свържете се отново, за да опитате пак.",
+        "sessionReady": "{{type}} сесията е готова",
+        "connectionError": "Грешка при свързване",
+        "clipboardWaiting": "Текстът е копиран в сесията. Кликнете или натиснете клавиш тук, за да го поставите в клипборда. Отворете Termix през HTTPS, за да копирате веднага.",
+        "failedToConnect": "Неуспешно получаване на токен за връзка",
+        "requestAccess": "Заявяване на достъп",
+        "verifyAccess": "Потвърждаване",
+        "hostNotFound": "Хостът не е намерен",
+        "noHostSelected": "Не е избран хост",
+        "guacdUnavailable": "Външният guacd не отговаря. Проверете дали работи или изключете опцията \"Използване на външен guacd\" в настройките за Remote Desktop.",
+        "credentialPromptTitle": "Въведете RDP идентификационни данни",
+        "credentialPromptDescription": "Този хост е настроен да иска идентификационни данни при свързване. Те се използват само за тази сесия и не се запазват.",
+        "connect": "Свързване",
+        "files": {
+          "title": "Файлове от диск",
+          "parent": "Родна директория",
+          "refresh": "Опресняване",
+          "empty": "Тази папка е празна",
+          "listFailed": "Неуспешно четене на тази папка",
+          "download": "Изтегляне",
+          "downloadFailed": "Неуспешно изтегляне на {{name}}",
+          "upload": "Качване на файлове",
+          "uploading": "Качване на {{name}}...",
+          "uploaded": "Качено е {{name}}",
+          "uploadFailed": "Неуспешно качване на {{name}}",
+          "uploadDisabled": "Качването е деактивирано за тази връзка",
+          "driveUnavailable": "Активирайте пренасочването на RDP диск преди качване на файлове",
+          "driveNotWritable": "Termix не може да записва в папката на диска. Проверете RDP_DRIVE_PATH или GUACD_DRIVE_PATH при външен guacd, както и правата за достъп.",
+          "dropToUpload": "Пуснете файлове за качване"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Заключване на екрана)",
+          "winKey": "Windows клавиш",
+          "superL": "Super+L (Заключване на екрана)",
+          "superKey": "Super клавиш",
+          "super": "Super",
+          "cmdL": "Cmd+L (Заключване на екрана)",
+          "cmdKey": "Command клавиш",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (заключен - кликнете за освобождаване)",
+          "stickyInactive": "{{key}} (кликнете за заключване)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Стрелка нагоре",
+          "arrowDown": "Стрелка надолу",
+          "arrowLeft": "Стрелка наляво",
+          "arrowRight": "Стрелка надясно",
+          "fnToggle": "Функционални клавиши",
+          "zoomIn": "Увеличаване",
+          "zoomOut": "Намали мащаба",
+          "resetZoom": "Нулирай мащаба",
+          "fitToScreen": "Подреди по екрана",
+          "switchToTrackpad": "Превключи на режим на тъчпад (плъзни за преместване на курсора, докосни за клик)",
+          "switchToTouch": "Превключи на тъч режим (докосни директно там, където искате да кликнете)",
+          "label": "Лента с инструменти за Remote Desktop",
+          "more": "Още",
+          "items": {
+            "files": "Файлове",
+            "touchMode": "Режим за докосване",
+            "zoom": "Мащабиране",
+            "lock": "Заключване на екрана",
+            "metaKey": "Системен клавиш",
+            "modifiers": "Лепкави модификаторни клавиши",
+            "arrows": "Клавиши със стрелки",
+            "forceQuit": "Принудително прекратяване",
+            "macLock": "Заключване на екрана",
+            "spotlight": "Spotlight",
+            "logoff": "Изход",
+            "record": "Запис",
+            "softKeyboard": "Клавиатура",
+            "paste": "Поставяне",
+            "viewOnly": "Само за преглед"
+          },
+          "hints": {
+            "files": "Показва се, когато RDP дискът е включен",
+            "touchMode": "Само на екрани с тъчскрийн",
+            "modifiers": "Ctrl, Alt, Shift и системният клавиш остават натиснати до следващия клавиш",
+            "logoff": "Извършва изход от Windows чрез изпълнение на logoff от полето Run. Сесията трябва да е отворена и да показва работния плот.",
+            "record": "Стартира или спира запис на тази сесия. Изисква плъгина Session Recording и вградения двигател.",
+            "softKeyboard": "Показва екранната клавиатура на телефон или таблет",
+            "viewOnly": "Спира изпращането на действията на мишката и клавиатурата, за да можете да наблюдавате, без да променяте нищо."
+          },
+          "option": "Option",
+          "logoffConfirm": "Да излезете от тази Windows сесия? Несохранената работа в нея ще се загуби.",
+          "recordStart": "Стартиране на запис",
+          "recordStop": "Спиране на запис",
+          "recordStarted": "Записът започна",
+          "recordStopped": "Записът е запазен в Session Recording",
+          "recordFailed": "Неуспешна промяна на записа",
+          "recordRequired": "Администраторът е наложил задължително записване на този хост",
+          "recordRequiredLabel": "Записване (задължително)",
+          "showKeyboard": "Покажи клавиатура",
+          "pasteUnavailable": "Не може да се прочете клипборда. Фокусирайте сесията и натиснете клавишната комбинация за поставяне.",
+          "viewOnlyOn": "Режимът само за преглед е активен. Кликнете, за да изпращате входни данни отново.",
+          "viewOnlyOff": "Включи само за преглед"
+        },
+        "disabled": "Remote Desktop е изключен. Администратор може да го включи в Настройките.",
+        "viewOnlyStarted": "Само за преглед: действията на мишката и клавиатурата не се изпращат"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Отворено в Windows Remote Desktop",
+        "nativeRdpFailed": "Грешка при отваряне на Windows Remote Desktop",
+        "openNativeRdp": "Отвори в Windows Remote Desktop",
+        "guac": {
+          "toolbar": "Лента с инструменти",
+          "connection": "Връзка",
+          "authentication": "Удостоверяване",
+          "storedCredential": "Запазено удостоверение",
+          "authMethod": "Метод за удостоверяване",
+          "authTypeDirect": "Директен",
+          "authTypeCredential": "Удостоверение",
+          "authTypeNone": "Няма",
+          "authTypeNoneDesc": "Няма запазени удостоверения. Ще бъдете попитани за потребителско име и парола при всяко свързване; те не се запазват.",
+          "selectCredential": "Изберете удостоверение...",
+          "connectionSettings": "Настройки на връзката",
+          "displaySettings": "Настройки на дисплея",
+          "audioSettings": "Настройки на звука",
+          "rdpPerformance": "Производителност на RDP",
+          "deviceRedirection": "Пренасочване на устройства",
+          "session": "Сесия",
+          "gateway": "Гейтуей",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Буфер за обмен",
+          "sessionRecording": "Запис на сесия",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "Настройки на VNC",
+          "terminalSettings": "Настройки на терминала",
+          "rdpPort": "Порт за RDP",
+          "username": "Потребителско име",
+          "password": "Парола",
+          "passwordSaved": "Паролата е запазена, въведете нова за промяна",
+          "domain": "Домейн",
+          "securityMode": "Режим на сигурност",
+          "width": "Ширина",
+          "height": "Височина",
+          "dpi": "DPI",
+          "clientName": "Име на клиента",
+          "initialProgram": "Начална програма",
+          "serverLayout": "Подредба на сървъра",
+          "timezone": "Часова зона",
+          "loadBalanceInfo": "Информация за балансиране на натоварването / Бисквитка",
+          "kdcUrl": "Адрес на Kerberos KDC",
+          "kdcUrlDesc": "Контролер на домейна за влизане с Kerberos, за акаунти в Protected Users. Изисква вградения двигател, хостът да бъде въведен чрез DNS името си и домейнът да бъде попълнен. Оставете празно за NTLM.",
+          "loadBalanceInfoDesc": "Бисквитка на RD Connection Broker за балансиране на натоварването в RDS ферма (напр. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd прокси (по избор)",
+          "guacdHostname": "guacd хост",
+          "guacdHostnamePlaceholder": "Глобално по подразбиране",
+          "guacdPort": "guacd порт",
+          "guacdProxyDesc": "Termix се свързва директно с този хост. Задайте guacd сървър само ако този хост трябва да минава през вашия собствен guacd. Оставете празно, за да използвате глобалната настройка.",
+          "guacdAdminOnly": "Само администраторите могат да променят guacd сървъра за хост.",
+          "guacdSaveHostFirst": "Първо запазете хоста, след което задайте неговия guacd сървър тук.",
+          "guacdSave": "Запази guacd сървър",
+          "guacdSaved": "guacd сървърът е запазен",
+          "guacdSaveFailed": "Грешка при запазване на guacd сървъра",
+          "gatewayHostname": "Име на гейтуей хоста",
+          "gatewayPort": "Порт на гейтуея",
+          "gatewayUsername": "Потребителско име на гейтуея",
+          "gatewayPassword": "Парола на шлюза",
+          "gatewayDomain": "Домейн на шлюза",
+          "gatewayNote": "RD Gateway изисква външен guacd. Хостовете с гейтуей се свързват към него, когато е конфигуриран, в настройките за Remote Desktop или под guacd Proxy.",
+          "remoteAppProgram": "Програма за RemoteApp",
+          "workingDirectory": "Работна директория",
+          "arguments": "Аргументи",
+          "normalizeLineEndings": "Нормализиране на край на ред",
+          "macAddress": "MAC адрес",
+          "broadcastAddress": "Бродкаст адрес",
+          "udpPort": "UDP порт",
+          "waitTimeS": "Време за изчакване (с)",
+          "driveName": "Име на диска",
+          "ignoreCertificate": "Игнориране на сертификат",
+          "ignoreCertificateDesc": "Позволяване на връзки към хостове със самоподписани сертификати",
+          "forceLossless": "Принудително без загуба",
+          "forceLosslessDesc": "Принудително кодиране на изображения без загуба (по-високо качество, повече пропускателна способност)",
+          "disableAudio": "Деактивиране на звука",
+          "disableAudioDesc": "Заглушаване на целия звук от отдалечената сесия",
+          "enableAudioInput": "Активиране на аудио вход (микрофон)",
+          "enableAudioInputDesc": "Пренасочване на локалния микрофон към отдалечената сесия | Само с външен guacd",
+          "wallpaper": "Тапет",
+          "wallpaperDesc": "Показване на тапета на работния плот (деактивирането подобрява производителността)",
+          "theming": "Тематизация",
+          "themingDesc": "Активиране на визуални теми и стилове",
+          "fontSmoothing": "Изглаждане на шрифтове",
+          "fontSmoothingDesc": "Активиране на рендиране на шрифтове ClearType",
+          "fullWindowDrag": "Пълно влачене на прозорец",
+          "fullWindowDragDesc": "Показване на съдържанието на прозореца по време на влачене",
+          "desktopComposition": "Композиция на работния плот",
+          "desktopCompositionDesc": "Активиране на ефектите Aero Glass",
+          "menuAnimations": "Анимации на менюто",
+          "menuAnimationsDesc": "Активиране на анимации за избледняване и плъзгане на менюто",
+          "disableBitmapCaching": "Деактивиране на кеширането на битмапи",
+          "disableBitmapCachingDesc": "Изключване на кеша на битови карти (може да помогне при визуални грешки) | Само с външен guacd",
+          "disableOffscreenCaching": "Деактивиране на кеширането извън екрана",
+          "disableOffscreenCachingDesc": "Изключване на кеширането извън екрана | Само с външен guacd",
+          "disableGlyphCaching": "Деактивиране на кеширането на глифи",
+          "disableGlyphCachingDesc": "Изключване на кеша на глифове | Само с външен guacd",
+          "enableGfx": "Активиране на GFX",
+          "enableGfxDesc": "Използвайте графичния канал RemoteFX | Само с външен guacd",
+          "enablePrinting": "Активиране на отпечатване",
+          "enablePrintingDesc": "Пренасочване на локалните принтери към отдалечената сесия",
+          "enableDriveRedirection": "Активиране на пренасочване на дискове",
+          "enableDriveRedirectionDesc": "Мапиране на локална папка като диск в отдалечената сесия",
+          "disableDownload": "Деактивиране на изтегляне",
+          "disableDownloadDesc": "Предотвратяване на изтегляне на файлове от отдалечената сесия",
+          "disableUpload": "Деактивиране на качване",
+          "disableUploadDesc": "Предотвратяване на качване на файлове към отдалечената сесия",
+          "enableTouch": "Активиране на докосване",
+          "enableTouchDesc": "Включване на пренасочване на докосване | Само с външен guacd",
+          "consoleSession": "Конзолна сесия",
+          "consoleSessionDesc": "Връзка с конзолата (сесия 0) вместо нова сесия",
+          "sendWolPacket": "Изпращане на WOL пакет",
+          "sendWolPacketDesc": "Изпращане на магически пакет за събуждане на този хост преди свързване",
+          "disableCopy": "Деактивиране на копиране",
+          "disableCopyDesc": "Предотвратяване на копиране на текст от отдалечената сесия",
+          "disablePaste": "Деактивиране на поставяне",
+          "disablePasteDesc": "Предотвратяване на поставяне на текст в отдалечената сесия",
+          "excludeOutput": "Изключване на изхода",
+          "excludeOutputDesc": "Не записвайте видеоизхода (само метаданни)",
+          "excludeMouse": "Изключване на мишката",
+          "excludeMouseDesc": "Не записвай движения на мишката",
+          "includeKeystrokes": "Включи натисканията на клавиши",
+          "includeKeystrokesDesc": "Записвай суровите натискания на клавиши в допълнение към изхода на екрана",
+          "vncPort": "VNC порт",
+          "vncPassword": "VNC парола",
+          "vncUsernameOptional": "Потребителско име (по избор)",
+          "vncLeaveBlank": "Остави празно, ако не е задължително",
+          "cursorMode": "Режим на курсора",
+          "swapRedBlue": "Размени червено/синьо",
+          "swapRedBlueDesc": "Размени червения и синия цветови канал (поправя някои цветови проблеми)",
+          "readOnly": "Само за четене",
+          "readOnlyDesc": "Прегледай отдалечения екран без изпращане на входни данни",
+          "telnetPort": "Telnet порт",
+          "terminalType": "Тип терминал",
+          "fontName": "Име на шрифта",
+          "fontNameDesc": "Само с външен guacd. Вграденият двигател използва собствен си моноширинен шрифт.",
+          "fontSize": "Размер на шрифта",
+          "colorScheme": "Цветова схема",
+          "backspaceKey": "Клавиш Backspace",
+          "colorDepth": "Цветна дълбочина",
+          "resizeMethod": "Метод за промяна на размера",
+          "driveNamePlaceholder": "Диск на Termix",
+          "options": {
+            "any": "Всеки",
+            "auto": "Автоматично",
+            "nlaExtended": "NLA Extended",
+            "color8": "8-битов",
+            "color16": "16-битов",
+            "color24": "24-битов",
+            "color32": "32-битов",
+            "displayUpdate": "Обновяване на дисплея",
+            "reconnect": "Повторно свързване",
+            "preserve": "Запази",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Локален",
+            "remote": "Отдалечен",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Черно върху бяло",
+            "whiteOnBlack": "Бяло върху черно",
+            "grayOnBlack": "Сиво върху черно",
+            "greenOnBlack": "Зелено върху черно"
+          },
+          "ardSettings": "Настройки на Apple Remote Desktop",
+          "ardPort": "ARD порт",
+          "ardPassword": "macOS парола",
+          "ardUsername": "macOS потребителско име",
+          "ardLeaveBlank": "Оставете празно за парола само за VNC"
+        },
+        "remoteDesktop": "Отдалечен работен плот",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Виртуална мрежа",
+        "unencryptedShell": "Нешифрован shell",
+        "remoteDesktopNotes": "Бележки",
+        "userDefaultsNote": "Настройките, които оставиш непроменени, следват стандартните настройки на хоста.",
+        "connectionOriginNote": "В десктоп приложението RDP, VNC и Telnet се изпълняват на това устройство, когато хостът е зададен на По подразбиране, както при SSH. Изберете Отдалечен сървър, за да се изпълняват на сървъра.",
+        "docsLink": "Преглед на документацията",
+        "connectionOriginGuacamoleNote": "RDP, VNC и Telnet се изпълняват на това устройство по подразбиране, както при SSH. Изберете Отдалечен сървър, за да се изпълняват на сървъра.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Споделяне на екран на Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Настройка на отдалечен работен плот",
+        "guacdBuiltin": "Дистанционният работен плот е вграден в Termix, така че тук няма какво да настройвате.",
+        "guacdIntro": "Отдалеченият работен плот е настроен да използва вашия собствен guacd. Проверете дали отговаря или насочете Termix към него.",
+        "guacdChecking": "Търсене на guacd",
+        "guacdConnected": "guacd работи на {{address}}",
+        "guacdMissing": "guacd не отговаря на {{address}}",
+        "guacdMissingDesc": "Можеш да продължиш и да го настроиш по-късно. Сесиите за отдалечен работен плот няма да се свържат, докато не отговори.",
+        "guacdCheckFailed": "Не можа да се провери guacd",
+        "guacdComposeTitle": "Добави го към твоя docker compose файл",
+        "guacdSaveAndCheck": "Запази и провери",
+        "guacdEnvNote": "Ако GUACD_URL, GUACD_HOST или GUACD_PORT са зададени на сървъра, те имат предимство пред тази настройка."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Дълбочина на цветовете",
+            "description": "Използва се за RDP хостове, които оставят стойността по подразбиране."
+          },
+          "resizeMethod": {
+            "label": "Метод за промяна на размера",
+            "description": "Как екранът отдалечено следва размера на прозореца."
+          },
+          "resizeDisplayUpdate": "Обновяване на дисплея",
+          "resizeReconnect": "Повторно свързване",
+          "inherit": "Наследяване",
+          "on": "Включено",
+          "off": "Изключено",
+          "forceLossless": {
+            "label": "Принудително без загуба",
+            "description": "Принудително кодиране на изображения без загуба (по-високо качество, повече пропускателна способност)"
+          },
+          "enableWallpaper": {
+            "label": "Тапет",
+            "description": "Показване на тапет на работния плот (изключването подобрява производителността)"
+          },
+          "enableFontSmoothing": {
+            "label": "Изглаждане на шрифтове",
+            "description": "Включване на рендиране на шрифтове ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "Композиция на работния плот",
+            "description": "Включване на ефектите Aero glass"
+          },
+          "disableAudio": {
+            "label": "Изключване на звука",
+            "description": "Заглушаване на целия звук от отдалечената сесия"
+          },
+          "enablePrinting": {
+            "label": "Включване на отпечатване",
+            "description": "Пренасочване на локалните принтери към отдалечената сесия"
+          },
+          "enableDrive": {
+            "label": "Включване на пренасочване на дискове",
+            "description": "Мапиране на локална папка като диск в отдалечената сесия"
+          },
+          "disableCopy": {
+            "label": "Изключване на копиране",
+            "description": "Предотвратяване на копиране на текст от отдалечената сесия"
+          },
+          "disablePaste": {
+            "label": "Изключване на поставяне",
+            "description": "Предотвратяване на поставяне на текст в отдалечената сесия"
+          },
+          "colorDepth16": "16-битови",
+          "colorDepth24": "24-битови",
+          "colorDepth32": "32-битови",
+          "quickConnectViewOnly": {
+            "label": "Стартирай сесии на Бързо свързване само за преглед",
+            "description": "Сесиите на Бързо свързване за RDP, VNC и ARD се отварят без изпращане на действията на мишката и клавиатурата. Включете входните данни от лентата с инструменти, когато искате да взаимодействате."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Включване на отдалечен работен плот",
+            "description": "Позволява връзки чрез RDP, VNC и Telnet."
+          },
+          "useGuacd": {
+            "label": "Използване на външен guacd",
+            "description": "Termix изпълнява RDP, VNC и Telnet сам. Включете тази опция, за да ги изпращате към вашия собствен guacd. REMOTE_DESKTOP_ENGINE презаписва тази настройка."
+          },
+          "guacdUrl": {
+            "label": "URL адрес на guacd",
+            "description": "Къде guacd слуша, като host:port. Променливите на околната среда GUACD_URL, GUACD_HOST и GUACD_PORT заменят това.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Адреси на guacd за всеки хост"
+          },
+          "hostGuacdMigrated": {
+            "label": "Адресите на guacd за всеки хост са преместени"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "Порт за RDP"
+          },
+          "vncPort": {
+            "label": "Порт за VNC"
+          },
+          "telnetPort": {
+            "label": "Порт за Telnet"
+          },
+          "rdpSecurity": {
+            "label": "Режим на сигурност за RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "Игнориране на грешки със сертификати"
+          },
+          "guacamoleConfig": {
+            "label": "Настройки на връзката"
+          },
+          "enableToolbar": {
+            "label": "Лента с инструменти за отдалечен работен плот",
+            "description": "Показване на лентата с инструменти в сесиите RDP, VNC, ARD и Telnet."
+          },
+          "displayGroup": "Дисплей",
+          "displayDefaultsTab": "Отдалечен работен плот",
+          "toolbarPosition": {
+            "label": "Позиция на лентата с инструменти",
+            "description": "Показване на лентата с инструменти над или под сесията.",
+            "top": "Горе",
+            "bottom": "Долу"
+          },
+          "toolbarLabels": {
+            "label": "Етикети на лентата с инструменти",
+            "description": "Показване на имена до иконите или само икони. Имената се скриват автоматично, когато няма достатъчно място.",
+            "labeled": "Икони и имена",
+            "icons": "Само икони"
+          },
+          "toolbarButtons": {
+            "label": "Бутони в лентата с инструменти",
+            "description": "Изберете кои бутони да се показват и в какъв ред. Бутоните, които не се поберат, отиват в менюто „Още“.",
+            "reset": "Нулиране",
+            "moveUp": "Премести нагоре",
+            "moveDown": "Премести надолу"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "Порт за ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Порт за директен IP достъп на RustDesk"
+          },
+          "rustdeskId": {
+            "label": "RustDesk ID"
+          },
+          "rustdeskDirect": {
+            "label": "Директен IP достъп на RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Незашифрани директни IP сесии на RustDesk"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID сървър"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk релей сървър"
+          },
+          "rustdeskKey": {
+            "label": "Ключ на RustDesk сървъра"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine порт"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight приложение"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight битрейт"
+          },
+          "moonlightFps": {
+            "label": "Moonlight честота на кадрите"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight транспорт"
+          },
+          "rdpAutoReconnect": {
+            "label": "Автоматично повторно свързване на RDP",
+            "description": "Повторно свързване при загуба на RDP сесия. Изключете, за да се свързвате ръчно и да избягвате прекъсване на сесии, отворени от друг клиент."
+          },
+          "rdpAutoResize": {
+            "label": "Автоматично променяне на размера на RDP",
+            "description": "Настройте отдалеченото разделително състояние при промяна на размера на прозореца. Изключете, за да запазите размера, избран при свързване, докато не се свържете отново."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Свързване чрез RDP",
+        "connectVnc": "Свързване чрез VNC",
+        "connectTelnet": "Свързване чрез Telnet",
+        "connectArd": "Свързване чрез Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Споделяне на сесии за отдалечен работен плот",
+          "description": "Позволете на споделянето на сесии и стаите за сътрудничество да показват сесиите RDP, VNC и Telnet на този потребител на други."
+        },
+        "monitor": {
+          "title": "Наблюдение на сесиите за отдалечен работен плот на всички потребители",
+          "description": "Позволява на други функции, като запис на сесии, да изброяват, наблюдават и приключват RDP, VNC и Telnet сесиите на всеки потребител."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Изисква се отдалечен сървър. Свържете отдалечен сървър в Настройки, за да използвате този тип връзка."
+      },
+      "plugin": {
+        "name": "Отдалечен работен плот",
+        "description": "Сесии RDP, VNC и Telnet в браузъра ви, с поддръжка на клипборд, прехвърляне на файлове, споделяне и запис."
+      },
+      "operations": {
+        "check": {
+          "title": "Проверка на портовете за отдалечен работен плот"
+        },
+        "ports": {
+          "title": "Отдалечен работен плот"
+        },
+        "sessions": {
+          "title": "Отваряне на отдалечени сесии"
+        },
+        "session": {
+          "title": "Отдалечени сесии",
+          "protocol": "Тип",
+          "started": "Стартирана"
+        }
+      },
+      "card": {
+        "title": "Отдалечени сесии",
+        "loading": "Зареждане...",
+        "empty": "Няма отворени отдалечени сесии"
+      }
     }
   }
 }

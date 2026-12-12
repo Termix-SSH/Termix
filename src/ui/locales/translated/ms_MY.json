@@ -3655,6 +3655,558 @@
         "limits": "Menggunakan SMB 2 dengan NTLMv2. Kongsi yang memerlukan SMB 3, penyulitan atau tandatangan, seperti Windows 11 24H2 secara lalai, belum disokong.",
         "guestNote": "Bersambung sebagai tetamu tanpa kata laluan."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Menyambung ke sesi {{type}}...",
+        "checkingGuacd": "Menyemak perkhidmatan desktop jauh...",
+        "requestingToken": "Meminta token sambungan {{type}}...",
+        "openingSession": "Membuka sesi {{type}}...",
+        "negotiating": "Menegosiasikan jabat tangan {{type}}...",
+        "reconnectingAfterLost": "Sambungan terputus semasa tab tersembunyi. Menyambung semula...",
+        "connectionLost": "Sambungan terputus dan tidak dapat dipulihkan. Sambung semula untuk mencuba lagi.",
+        "sessionReady": "Sesi {{type}} sedia",
+        "connectionError": "Ralat sambungan",
+        "clipboardWaiting": "Teks disalin dalam sesi. Klik atau tekan kekunci di sini untuk meletakkannya pada papan klip anda. Buka Termix melalui HTTPS untuk menyalin serta-merta.",
+        "failedToConnect": "Gagal mendapatkan token sambungan",
+        "requestAccess": "Minta akses",
+        "verifyAccess": "Pengesahan",
+        "hostNotFound": "Hos tidak dijumpai",
+        "noHostSelected": "Tiada hos dipilih",
+        "guacdUnavailable": "guacd luaran tidak menjawab. Pastikan ia sedang berjalan, atau matikan Gunakan guacd luaran dalam tetapan Meja Riba Jauh.",
+        "credentialPromptTitle": "Masukkan Kelayakan RDP",
+        "credentialPromptDescription": "Hos ini ditetapkan untuk meminta kelayakan semasa sambungan. Ia hanya digunakan untuk sesi ini dan tidak disimpan.",
+        "connect": "Sambung",
+        "files": {
+          "title": "Fail Pemacu",
+          "parent": "Direktori induk",
+          "refresh": "Muat semula",
+          "empty": "Folder ini kosong",
+          "listFailed": "Gagal membaca folder ini",
+          "download": "Muat turun",
+          "downloadFailed": "Gagal memuat turun {{name}}",
+          "upload": "Muat naik fail",
+          "uploading": "Memuat naik {{name}}...",
+          "uploaded": "Telah dimuat naik {{name}}",
+          "uploadFailed": "Gagal memuat naik {{name}}",
+          "uploadDisabled": "Muat naik dilumpuhkan untuk sambungan ini",
+          "driveUnavailable": "Dayakan pengalihan pemacu RDP sebelum memuat naik fail",
+          "driveNotWritable": "Termix tidak dapat menulis ke folder pemacu. Periksa RDP_DRIVE_PATH, atau GUACD_DRIVE_PATH dengan guacd luaran, dan keizinan aksesnya.",
+          "dropToUpload": "Lepaskan fail untuk memuat naik"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Skrin Kunci)",
+          "winKey": "Kunci Windows",
+          "superL": "Super+L (Skrin Kunci)",
+          "superKey": "Kunci Super",
+          "super": "Super",
+          "cmdL": "Cmd+L (Skrin Kunci)",
+          "cmdKey": "Kunci Command",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (terkunci - klik untuk lepaskan)",
+          "stickyInactive": "{{key}} (klik untuk kunci)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "Anak panah atas",
+          "arrowDown": "Anak panah bawah",
+          "arrowLeft": "Anak panah kiri",
+          "arrowRight": "Anak panah kanan",
+          "fnToggle": "Kunci Fungsi",
+          "zoomIn": "Zum masuk",
+          "zoomOut": "Zum keluar",
+          "resetZoom": "Set semula zum",
+          "fitToScreen": "Muat ke skrin",
+          "switchToTrackpad": "Tukar ke mod trackpad (seret untuk menggerakkan kursor, ketuk untuk klik)",
+          "switchToTouch": "Tukar ke mod sentuh (ketuk terus di tempat yang ingin diklik)",
+          "label": "Bar alat meja riba jauh",
+          "more": "Lagi",
+          "items": {
+            "files": "Fail",
+            "touchMode": "Mod sentuh",
+            "zoom": "Zum",
+            "lock": "Kunci skrin",
+            "metaKey": "Kunci sistem",
+            "modifiers": "Kunci pengubah sukat melekit",
+            "arrows": "Kunci anak panah",
+            "forceQuit": "Paksa Tutup",
+            "macLock": "Kunci skrin",
+            "spotlight": "Spotlight",
+            "logoff": "Log keluar",
+            "record": "Rakam",
+            "softKeyboard": "Papan Kekunci",
+            "paste": "Tampal",
+            "viewOnly": "Lihat sahaja"
+          },
+          "hints": {
+            "files": "Muncul sekali pemacu RDP dihidupkan",
+            "touchMode": "Hanya pada skrin sentuh",
+            "modifiers": "Ctrl, Alt, Shift dan kunci sistem kekal ditekan sehingga kekunci seterusnya",
+            "logoff": "Log keluar dari Windows dengan menjalankan logoff dari kotak Run. Sesi mesti dibuka dan menunjukkan desktop.",
+            "record": "Memulakan atau menghentikan rakaman sesi ini. Memerlukan plugin Rakaman Sesi dan enjin terbina dalam.",
+            "softKeyboard": "Memaparkan papan kekunci pada skrin di telefon atau tablet",
+            "viewOnly": "Berhantar tetikus dan papan kekunci anda, supaya anda boleh menonton tanpa mengubah apa-apa."
+          },
+          "option": "Pilihan",
+          "logoffConfirm": "Log keluar dari sesi Windows ini? Kerja yang belum disimpan akan hilang.",
+          "recordStart": "Mula merakam",
+          "recordStop": "Hentikan rakaman",
+          "recordStarted": "Rakaman dimulakan",
+          "recordStopped": "Rakaman disimpan ke Rakaman Sesi",
+          "recordFailed": "Tidak dapat mengubah rakaman",
+          "recordRequired": "Pentadbir telah menetapkan rakaman sebagai wajib pada hos ini",
+          "recordRequiredLabel": "Rakaman (wajib)",
+          "showKeyboard": "Paparkan papan kekunci",
+          "pasteUnavailable": "Tidak dapat membaca papan klip. Fokuskan sesi dan tekan pintasan tampal anda.",
+          "viewOnlyOn": "Lihat sahaja dihidupkan. Klik untuk menghantar input semula",
+          "viewOnlyOff": "Hidupkan lihat sahaja"
+        },
+        "disabled": "Remote Desktop dimatikan. Admin boleh menghidupkannya dalam Tetapan.",
+        "viewOnlyStarted": "Lihat sahaja: tetikus dan papan kekunci anda tidak dihantar"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Dibuka dalam Windows Remote Desktop",
+        "nativeRdpFailed": "Gagal membuka Windows Remote Desktop",
+        "openNativeRdp": "Buka dalam Windows Remote Desktop",
+        "guac": {
+          "toolbar": "Bar alat",
+          "connection": "Sambungan",
+          "authentication": "Pengesahan",
+          "storedCredential": "Kelayakan Tersimpan",
+          "authMethod": "Kaedah Pengesahan",
+          "authTypeDirect": "Langsung",
+          "authTypeCredential": "Kelayakan",
+          "authTypeNone": "Tiada",
+          "authTypeNoneDesc": "Tiada kelayakan disimpan. Anda akan diminta nama pengguna dan kata laluan setiap kali menyambung; ia tidak disimpan.",
+          "selectCredential": "Pilih kelayakan...",
+          "connectionSettings": "Tetapan Sambungan",
+          "displaySettings": "Tetapan Paparan",
+          "audioSettings": "Tetapan Audio",
+          "rdpPerformance": "Prestasi RDP",
+          "deviceRedirection": "Pengalihan Arah Peranti",
+          "session": "Sesi",
+          "gateway": "Gerbang",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Papan klip",
+          "sessionRecording": "Rakaman Sesi",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "Tetapan VNC",
+          "terminalSettings": "Tetapan Terminal",
+          "rdpPort": "Port RDP",
+          "username": "Nama pengguna",
+          "password": "Kata laluan",
+          "passwordSaved": "Kata laluan disimpan, taip untuk mengubah",
+          "domain": "Domain",
+          "securityMode": "Mod Keselamatan",
+          "width": "Lebar",
+          "height": "Tinggi",
+          "dpi": "DPI",
+          "clientName": "Nama Pelanggan",
+          "initialProgram": "Program Awal",
+          "serverLayout": "Susun Atur Pelayan",
+          "timezone": "Zon masa",
+          "loadBalanceInfo": "Maklumat Imbangan Beban / Kuki",
+          "kdcUrl": "Alamat KDC Kerberos",
+          "kdcUrlDesc": "Pelayan domain untuk log masuk Kerberos, untuk akaun dalam Pengguna Dilindungi. Memerlukan enjin terbina dalam, hos dimasukkan menggunakan nama DNS, dan domain diisi. Kosongkan untuk NTLM.",
+          "loadBalanceInfoDesc": "Kuki RD Connection Broker untuk imbangan beban ladang RDS (cth. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "Proksi guacd (pilihan)",
+          "guacdHostname": "Hos guacd",
+          "guacdHostnamePlaceholder": "Lalai global",
+          "guacdPort": "Port guacd",
+          "guacdProxyDesc": "Termix menyambung ke hos ini secara langsung. Hanya tetapkan pelayan guacd jika hos ini perlu melalui guacd anda sendiri. Biarkan kosong untuk menggunakan tetapan global.",
+          "guacdAdminOnly": "Hanya admin boleh mengubah pelayan guacd untuk hos.",
+          "guacdSaveHostFirst": "Simpan hos terlebih dahulu, kemudian tetapkan pelayan guacdnya di sini.",
+          "guacdSave": "Simpan pelayan guacd",
+          "guacdSaved": "pelayan guacd disimpan",
+          "guacdSaveFailed": "Gagal menyimpan pelayan guacd",
+          "gatewayHostname": "Nama Hos Gerbang",
+          "gatewayPort": "Port Gerbang",
+          "gatewayUsername": "Nama Pengguna Gerbang",
+          "gatewayPassword": "Kata Laluan Gerbang",
+          "gatewayDomain": "Domain Gerbang",
+          "gatewayNote": "RD Gateway memerlukan guacd luaran. Hos dengan gateway akan menyambung ke gateway tersebut apabila ia ditetapkan, sama ada dalam tetapan Meja Riba Jauh atau di bawah Proksi guacd.",
+          "remoteAppProgram": "Program RemoteApp",
+          "workingDirectory": "Direktori Kerja",
+          "arguments": "Argumen",
+          "normalizeLineEndings": "Normalisasi Hujung Baris",
+          "macAddress": "Alamat MAC",
+          "broadcastAddress": "Alamat Siaran",
+          "udpPort": "Port UDP",
+          "waitTimeS": "Masa Tunggu (s)",
+          "driveName": "Nama Pemacu",
+          "ignoreCertificate": "Abaikan Sijil",
+          "ignoreCertificateDesc": "Benarkan sambungan ke hos dengan sijil tandatangan sendiri",
+          "forceLossless": "Paksa Tanpa Kehilangan",
+          "forceLosslessDesc": "Paksa pengekodan imej tanpa kehilangan (kualiti lebih tinggi, lebih banyak jalur lebar)",
+          "disableAudio": "Lumpuhkan Audio",
+          "disableAudioDesc": "Bisukan semua audio dari sesi jauh",
+          "enableAudioInput": "Dayakan Input Audio (Mikrofon)",
+          "enableAudioInputDesc": "Hantar mikrofon tempatan ke sesi jauh | Hanya dengan guacd luaran",
+          "wallpaper": "Tapak Meja",
+          "wallpaperDesc": "Paparkan tapak meja desktop (melumpuhkan meningkatkan prestasi)",
+          "theming": "Tema",
+          "themingDesc": "Dayakan tema dan gaya visual",
+          "fontSmoothing": "Pelancian Fon",
+          "fontSmoothingDesc": "Dayakan rendering fon ClearType",
+          "fullWindowDrag": "Seret Tetingkap Penuh",
+          "fullWindowDragDesc": "Paparkan kandungan tetingkap semasa menyeret",
+          "desktopComposition": "Komposisi Meja Kerja",
+          "desktopCompositionDesc": "Dayakan kesan kaca Aero",
+          "menuAnimations": "Animasi Menu",
+          "menuAnimationsDesc": "Dayakan animasi pudar dan gelongsor menu",
+          "disableBitmapCaching": "Lumpuhkan Penimbulan Bitmap",
+          "disableBitmapCachingDesc": "Matikan cache bitmap (mungkin membantu dengan masalah visual) | Hanya dengan guacd luaran",
+          "disableOffscreenCaching": "Lumpuhkan Penimbulan Luar Skrin",
+          "disableOffscreenCachingDesc": "Matikan cache luar skrin | Hanya dengan guacd luaran",
+          "disableGlyphCaching": "Lumpuhkan Penimbulan Glif",
+          "disableGlyphCachingDesc": "Matikan cache glif | Hanya dengan guacd luaran",
+          "enableGfx": "Dayakan GFX",
+          "enableGfxDesc": "Gunakan paip grafik RemoteFX | Hanya dengan guacd luaran",
+          "enablePrinting": "Dayakan Pencetakan",
+          "enablePrintingDesc": "Arahkan semula pencetak tempatan ke sesi jauh",
+          "enableDriveRedirection": "Dayakan Pengalihan Pemacu",
+          "enableDriveRedirectionDesc": "Peta folder tempatan sebagai pemacu dalam sesi jauh",
+          "disableDownload": "Lumpuhkan Muat Turun",
+          "disableDownloadDesc": "Cegah muat turun fail dari sesi jauh",
+          "disableUpload": "Lumpuhkan Muat Naik",
+          "disableUploadDesc": "Cegah muat naik fail ke sesi jauh",
+          "enableTouch": "Dayakan Sentuhan",
+          "enableTouchDesc": "Dayakan penghantaran input sentuh | Hanya dengan guacd luaran",
+          "consoleSession": "Sesi Konsol",
+          "consoleSessionDesc": "Sambung ke konsol (sesi 0) bukannya sesi baru",
+          "sendWolPacket": "Hantar Pakej WOL",
+          "sendWolPacketDesc": "Hantar pakej ajaib untuk menghidupkan hos ini sebelum menyambung",
+          "disableCopy": "Lumpuhkan Salin",
+          "disableCopyDesc": "Cegah menyalin teks dari sesi jauh",
+          "disablePaste": "Lumpuhkan Tampal",
+          "disablePasteDesc": "Cegah menampal teks ke dalam sesi jauh",
+          "excludeOutput": "Eksklusi Output",
+          "excludeOutputDesc": "Jangan rekod output skrin (metadata sahaja)",
+          "excludeMouse": "Eksklusi Tetikus",
+          "excludeMouseDesc": "Jangan rekod pergerakan tetikus",
+          "includeKeystrokes": "Sertakan Pengecaman Kekunci",
+          "includeKeystrokesDesc": "Rekod pengecaman kekunci mentah selain output skrin",
+          "vncPort": "Port VNC",
+          "vncPassword": "Kata Laluan VNC",
+          "vncUsernameOptional": "Nama Pengguna (pilihan)",
+          "vncLeaveBlank": "Biarkan kosong jika tidak diperlukan",
+          "cursorMode": "Mod Kursor",
+          "swapRedBlue": "Tukar Merah/Biru",
+          "swapRedBlueDesc": "Tukar saluran warna merah dan biru (membetulkan beberapa isu warna)",
+          "readOnly": "Baca sahaja",
+          "readOnlyDesc": "Lihat skrin jauh tanpa menghantar sebarang input",
+          "telnetPort": "Port Telnet",
+          "terminalType": "Jenis Terminal",
+          "fontName": "Nama Fon",
+          "fontNameDesc": "Hanya dengan guacd luaran. Enjin terbina dalam menggunakan fon monospace sendiri.",
+          "fontSize": "Saiz Fon",
+          "colorScheme": "Skema Warna",
+          "backspaceKey": "Kekunci Backspace",
+          "colorDepth": "Kedalaman Warna",
+          "resizeMethod": "Kaedah Saiz Semula",
+          "driveNamePlaceholder": "Pemacu Termix",
+          "options": {
+            "any": "Mana-mana",
+            "auto": "Auto",
+            "nlaExtended": "NLA Diperluaskan",
+            "color8": "8-bit",
+            "color16": "16-bit",
+            "color24": "24-bit",
+            "color32": "32-bit",
+            "displayUpdate": "Kemas Kini Paparan",
+            "reconnect": "Sambung Semula",
+            "preserve": "Kekalkan",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Tempatan",
+            "remote": "Jauh",
+            "failsafe": "failsafe",
+            "blackOnWhite": "Hitam pada Putih",
+            "whiteOnBlack": "Putih pada Hitam",
+            "grayOnBlack": "Kelabu pada Hitam",
+            "greenOnBlack": "Hijau pada Hitam"
+          },
+          "ardSettings": "Tetapan Apple Remote Desktop",
+          "ardPort": "Port ARD",
+          "ardPassword": "Kata Laluan macOS",
+          "ardUsername": "Nama Pengguna macOS",
+          "ardLeaveBlank": "Biarkan kosong untuk kata laluan VNC sahaja"
+        },
+        "remoteDesktop": "Meja Kerja Jauh",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Rangkaian Maya",
+        "unencryptedShell": "Shell tidak disulitkan",
+        "remoteDesktopNotes": "Nota",
+        "userDefaultsNote": "Tetapan yang anda biarkan tidak berubah mengikuti lalai hos anda.",
+        "connectionOriginNote": "Pada aplikasi desktop, RDP, VNC dan Telnet berjalan pada peranti ini apabila hos diletakkan pada Lalai, seperti SSH. Pilih Pelayan Jauh untuk menjalankannya pada pelayan sebaliknya.",
+        "docsLink": "Lihat dokumen",
+        "connectionOriginGuacamoleNote": "RDP, VNC dan Telnet berjalan pada peranti ini secara lalai, seperti SSH. Pilih Pelayan Jauh untuk menjalankannya pada pelayan sebaliknya.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Kongsi Skrin Mac",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Sediakan meja kerja jauh",
+        "guacdBuiltin": "Meja jauh berjalan terbina dalam Termix, jadi tiada apa yang perlu ditetapkan di sini.",
+        "guacdIntro": "Meja riba jauh ditetapkan untuk menggunakan guacd anda sendiri. Pastikan ia menjawab, atau tunjuk Termix ke arah guacd tersebut.",
+        "guacdChecking": "Mencari guacd",
+        "guacdConnected": "guacd sedang berjalan di {{address}}",
+        "guacdMissing": "guacd tidak menjawab di {{address}}",
+        "guacdMissingDesc": "Anda boleh meneruskan dan menyediakannya kemudian. Sesi meja kerja jauh tidak akan bersambung sehingga ia menjawab.",
+        "guacdCheckFailed": "Tidak dapat menyemak guacd",
+        "guacdComposeTitle": "Tambahkannya ke fail docker compose anda",
+        "guacdSaveAndCheck": "Simpan dan semak",
+        "guacdEnvNote": "Jika GUACD_URL, GUACD_HOST atau GUACD_PORT ditetapkan pada pelayan, ia akan mengatasi tetapan ini."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Kedalaman Warna",
+            "description": "Digunakan untuk hos RDP yang mengekalkan tetapan lalai mereka."
+          },
+          "resizeMethod": {
+            "label": "Kaedah Saiz Semula",
+            "description": "Bagaimana skrin jauh mengikuti saiz tetingkap."
+          },
+          "resizeDisplayUpdate": "Kemas Kini Paparan",
+          "resizeReconnect": "Sambung Semula",
+          "inherit": "Warisi",
+          "on": "Hidup",
+          "off": "Mati",
+          "forceLossless": {
+            "label": "Paksa Tanpa Kehilangan",
+            "description": "Paksa pengekodan imej tanpa kehilangan (kualiti lebih tinggi, lebih banyak jalur lebar)"
+          },
+          "enableWallpaper": {
+            "label": "Tapak Meja",
+            "description": "Paparkan tapak meja desktop (mematikkannya meningkatkan prestasi)"
+          },
+          "enableFontSmoothing": {
+            "label": "Pelancasan Fon",
+            "description": "Dayakan rendering fon ClearType"
+          },
+          "enableDesktopComposition": {
+            "label": "Komposisi Meja Kerja",
+            "description": "Dayakan kesan kaca Aero"
+          },
+          "disableAudio": {
+            "label": "Lumpuhkan Audio",
+            "description": "Bisukan semua audio dari sesi jauh"
+          },
+          "enablePrinting": {
+            "label": "Dayakan Pencetakan",
+            "description": "Arahkan semula pencetak tempatan ke sesi jauh"
+          },
+          "enableDrive": {
+            "label": "Dayakan Pengalihan Pemacu",
+            "description": "Petakan folder tempatan sebagai pemacu dalam sesi jauh"
+          },
+          "disableCopy": {
+            "label": "Lumpuhkan Salin",
+            "description": "Cegah menyalin teks dari sesi jauh"
+          },
+          "disablePaste": {
+            "label": "Lumpuhkan Tampal",
+            "description": "Cegah menampal teks ke dalam sesi jauh"
+          },
+          "colorDepth16": "16-bit",
+          "colorDepth24": "24-bit",
+          "colorDepth32": "32-bit",
+          "quickConnectViewOnly": {
+            "label": "Mulakan sesi Sambungan Pantas dalam mod lihat sahaja",
+            "description": "Sesi RDP, VNC dan ARD Sambungan Pantas dibuka tanpa menghantar tetikus dan papan kekunci anda. Hidupkan input dari bar alat apabila anda ingin bertindak."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Dayakan Meja Kerja Jauh",
+            "description": "Benarkan sambungan RDP, VNC dan Telnet."
+          },
+          "useGuacd": {
+            "label": "Gunakan guacd luaran",
+            "description": "Termix menjalankan RDP, VNC dan Telnet secara langsung. Hidupkan ini untuk menghantar mereka ke guacd anda sendiri sebaliknya. REMOTE_DESKTOP_ENGINE mengatasi ini."
+          },
+          "guacdUrl": {
+            "label": "URL guacd",
+            "description": "Di mana guacd mendengar, sebagai hos:port. Pembolehubah persekitaran GUACD_URL, GUACD_HOST dan GUACD_PORT mengatasi ini.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Alamat guacd setiap hos"
+          },
+          "hostGuacdMigrated": {
+            "label": "Alamat guacd setiap hos telah dipindahkan"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "Port RDP"
+          },
+          "vncPort": {
+            "label": "Port VNC"
+          },
+          "telnetPort": {
+            "label": "Port Telnet"
+          },
+          "rdpSecurity": {
+            "label": "Mod keselamatan RDP"
+          },
+          "rdpIgnoreCert": {
+            "label": "Abaikan ralat sijil"
+          },
+          "guacamoleConfig": {
+            "label": "Tetapan sambungan"
+          },
+          "enableToolbar": {
+            "label": "Bar alat meja kerja jauh",
+            "description": "Paparkan bar alat dalam sesi RDP, VNC, ARD dan Telnet."
+          },
+          "displayGroup": "Paparan",
+          "displayDefaultsTab": "Meja Kerja Jauh",
+          "toolbarPosition": {
+            "label": "Kedudukan bar alat",
+            "description": "Paparkan bar alat di atas atau di bawah sesi.",
+            "top": "Atas",
+            "bottom": "Bawah"
+          },
+          "toolbarLabels": {
+            "label": "Label bar alat",
+            "description": "Paparkan nama di sebelah ikon, atau ikon sahaja. Nama akan disembunyikan secara automatik apabila ruang tidak mencukupi.",
+            "labeled": "Ikon dan nama",
+            "icons": "Ikon sahaja"
+          },
+          "toolbarButtons": {
+            "label": "Butang bar alat",
+            "description": "Pilih butang mana yang dipaparkan dan dalam susunan apa. Butang yang tidak muat akan masuk ke menu Lagi.",
+            "reset": "Set Semula",
+            "moveUp": "Gerak ke atas",
+            "moveDown": "Gerak ke bawah"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "Port ARD"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "Port IP terus RustDesk"
+          },
+          "rustdeskId": {
+            "label": "ID RustDesk"
+          },
+          "rustdeskDirect": {
+            "label": "Akses IP terus RustDesk"
+          },
+          "rustdeskAllowPlain": {
+            "label": "Sesi IP terus RustDesk tanpa penyulitan"
+          },
+          "rustdeskIdServer": {
+            "label": "Pelayan ID RustDesk"
+          },
+          "rustdeskRelayServer": {
+            "label": "Pelayan relay RustDesk"
+          },
+          "rustdeskKey": {
+            "label": "Kunci pelayan RustDesk"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Port Sunshine"
+          },
+          "moonlightHostId": {
+            "label": "PC Moonlight Web"
+          },
+          "moonlightAppId": {
+            "label": "Aplikasi Moonlight"
+          },
+          "moonlightBitrate": {
+            "label": "Kadar bit Moonlight"
+          },
+          "moonlightFps": {
+            "label": "Kadar bingkai Moonlight"
+          },
+          "moonlightTransport": {
+            "label": "Pengangkutan Moonlight"
+          },
+          "rdpAutoReconnect": {
+            "label": "Sambung semula RDP secara automatik",
+            "description": "Sambung semula apabila sesi RDP hilang. Matikan untuk menyambung semula secara manual dan mengelakkan gangguan sesi yang dibuka dari klien lain."
+          },
+          "rdpAutoResize": {
+            "label": "Saiz semula RDP secara automatik",
+            "description": "Laraskan resolusi jauh apabila saiz tetingkap berubah. Matikan untuk mengekalkan saiz yang dipilih semasa sambungan sehingga menyambung semula."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Sambung dengan RDP",
+        "connectVnc": "Sambung dengan VNC",
+        "connectTelnet": "Sambung dengan Telnet",
+        "connectArd": "Sambung dengan Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Kongsi sesi meja kerja jauh",
+          "description": "Benarkan perkongsian sesi dan bilik kolaborasi memaparkan sesi RDP, VNC dan Telnet pengguna ini kepada orang lain."
+        },
+        "monitor": {
+          "title": "Pantau sesi desktop jauh semua orang",
+          "description": "Membolehkan ciri lain, seperti Rakaman Sesi, menyenaraikan, memantau dan menghentikan sesi RDP, VNC dan Telnet setiap pengguna."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Pelayan jauh diperlukan. Sambungkan pelayan jauh dalam Tetapan untuk menggunakan jenis sambungan ini."
+      },
+      "plugin": {
+        "name": "Meja Kerja Jauh",
+        "description": "Sesi RDP, VNC dan Telnet dalam pelayar anda, dengan papan klip, pemindahan fail, perkongsian dan rakaman."
+      },
+      "operations": {
+        "check": {
+          "title": "Semak port desktop jauh"
+        },
+        "ports": {
+          "title": "Desktop jauh"
+        },
+        "sessions": {
+          "title": "Buka sesi jauh"
+        },
+        "session": {
+          "title": "Sesi jauh",
+          "protocol": "Jenis",
+          "started": "Dimulakan"
+        }
+      },
+      "card": {
+        "title": "Sesi jauh",
+        "loading": "Memuatkan...",
+        "empty": "Tiada sesi jauh yang dibuka"
+      }
     }
   }
 }

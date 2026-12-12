@@ -3655,6 +3655,558 @@
         "limits": "NTLMv2 を使用した SMB 2 を使用します。Windows 11 24H2 のデフォルト設定など、SMB 3、暗号化、または署名を必要とするシェアは、まだサポートされていません。",
         "guestNote": "パスワードなしでゲストとして接続します。"
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "{{type}} セッションに接続中...",
+        "checkingGuacd": "リモートデスクトップサービスを確認中...",
+        "requestingToken": "{{type}} 接続トークンを要求中...",
+        "openingSession": "{{type}} セッションを開いています...",
+        "negotiating": "{{type}} ハンドシェイクをネゴシエート中...",
+        "reconnectingAfterLost": "タブが非表示の間に接続が切断されました。再接続中...",
+        "connectionLost": "接続が切断され、復旧できませんでした。再試行するには再接続してください。",
+        "sessionReady": "{{type}} セッションの準備ができました",
+        "connectionError": "接続エラー",
+        "clipboardWaiting": "セッション内でテキストがコピーされました。ここをクリックするかキーを押してクリップボードに貼り付けてください。Termix を HTTPS で開くと、すぐにコピーできます。",
+        "failedToConnect": "接続トークンの取得に失敗しました",
+        "requestAccess": "アクセスをリクエスト",
+        "verifyAccess": "確認",
+        "hostNotFound": "ホストが見つかりません",
+        "noHostSelected": "ホストが選択されていません",
+        "guacdUnavailable": "外部 guacd に応答がありません。実行中であることを確認するか、[リモートデスクトップ] 設定で「外部 guacd を使用する」をオフにしてください。",
+        "credentialPromptTitle": "RDP 認証情報を入力",
+        "credentialPromptDescription": "このホストは接続時に認証情報の入力を求めるように設定されています。これらはこのセッションでのみ使用され、保存されません。",
+        "connect": "接続",
+        "files": {
+          "title": "ドライブ ファイル",
+          "parent": "親ディレクトリ",
+          "refresh": "更新",
+          "empty": "このフォルダは空です",
+          "listFailed": "このフォルダの読み取りに失敗しました",
+          "download": "ダウンロード",
+          "downloadFailed": "{{name}} のダウンロードに失敗しました",
+          "upload": "ファイルをアップロード",
+          "uploading": "{{name}} をアップロード中...",
+          "uploaded": "{{name}} をアップロードしました",
+          "uploadFailed": "{{name}} のアップロードに失敗しました",
+          "uploadDisabled": "この接続ではアップロードが無効になっています",
+          "driveUnavailable": "ファイルをアップロードする前に RDP ドライブリダイレクトを有効にしてください",
+          "driveNotWritable": "Termix はドライブフォルダに書き込めません。RDP_DRIVE_PATH、または外部 guacd を使用している場合は GUACD_DRIVE_PATH とその権限を確認してください。",
+          "dropToUpload": "アップロードするにはファイルをドロップ"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (画面ロック)",
+          "winKey": "Windows キー",
+          "superL": "Super+L (画面ロック)",
+          "superKey": "Super キー",
+          "super": "Super",
+          "cmdL": "Cmd+L (画面ロック)",
+          "cmdKey": "Command キー",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (ラッチ済み - クリックして解除)",
+          "stickyInactive": "{{key}} (クリックしてラッチ)",
+          "esc": "Escape",
+          "tab": "Tab",
+          "home": "Home",
+          "end": "End",
+          "pageUp": "Page Up",
+          "pageDown": "Page Down",
+          "arrowUp": "上矢印",
+          "arrowDown": "下矢印",
+          "arrowLeft": "左矢印",
+          "arrowRight": "右矢印",
+          "fnToggle": "ファンクションキー",
+          "zoomIn": "拡大",
+          "zoomOut": "ズームアウト",
+          "resetZoom": "ズームをリセット",
+          "fitToScreen": "画面に合わせる",
+          "switchToTrackpad": "トラックパッドモードに切り替え（ドラッグでカーソル移動、タップでクリック）",
+          "switchToTouch": "タッチモードに切り替え（クリックしたい場所を直接タップ）",
+          "label": "リモートデスクトップツールバー",
+          "more": "もっと",
+          "items": {
+            "files": "ファイル",
+            "touchMode": "タッチモード",
+            "zoom": "ズーム",
+            "lock": "画面ロック",
+            "metaKey": "システムキー",
+            "modifiers": "スティッキー修飾キー",
+            "arrows": "矢印キー",
+            "forceQuit": "強制終了",
+            "macLock": "画面ロック",
+            "spotlight": "Spotlight",
+            "logoff": "サインアウト",
+            "record": "録画",
+            "softKeyboard": "キーボード",
+            "paste": "貼り付け",
+            "viewOnly": "閲覧のみ"
+          },
+          "hints": {
+            "files": "RDP ドライブが有効になると表示されます",
+            "touchMode": "タッチスクリーンでのみ利用可能",
+            "modifiers": "Ctrl、Alt、Shift、システムキーは、次のキーが押されるまで押し下げられた状態を維持します",
+            "logoff": "実行ダイアログから logoff を実行して Windows からサインアウトします。セッションが開いていてデスクトップが表示されている必要があります。",
+            "record": "このセッションの録画を開始または停止します。Session Recording プラグインと組み込みエンジンが必要です。",
+            "softKeyboard": "スマートフォンやタブレットで画面キーボードを表示します",
+            "viewOnly": "マウスとキーボードの入力を送信しなくなるため、変更を加えずに監視できます。"
+          },
+          "option": "Option",
+          "logoffConfirm": "この Windows セッションからサインアウトしますか？保存されていない作業は失われます。",
+          "recordStart": "録画を開始",
+          "recordStop": "録画を停止",
+          "recordStarted": "録画を開始しました",
+          "recordStopped": "録画が Session Recording に保存されました",
+          "recordFailed": "録画を変更できませんでした",
+          "recordRequired": "管理者がこのホストで録画を必須に設定しています",
+          "recordRequiredLabel": "録画（必須）",
+          "showKeyboard": "キーボードを表示",
+          "pasteUnavailable": "クリップボードを読み取れませんでした。セッションにフォーカスを当てて、貼り付けのショートカットキーを押してください。",
+          "viewOnlyOn": "閲覧のみが有効です。クリックして入力を再開します",
+          "viewOnlyOff": "閲覧のみを有効にする"
+        },
+        "disabled": "リモートデスクトップは無効化されています。管理者が設定で有効化できます。",
+        "viewOnlyStarted": "閲覧のみ：マウスとキーボードの入力は送信されません"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Windows リモートデスクトップで開きました",
+        "nativeRdpFailed": "Windows リモートデスクトップを開けませんでした",
+        "openNativeRdp": "Windows リモートデスクトップで開く",
+        "guac": {
+          "toolbar": "ツールバー",
+          "connection": "接続",
+          "authentication": "認証",
+          "storedCredential": "保存された認証情報",
+          "authMethod": "認証方法",
+          "authTypeDirect": "直接",
+          "authTypeCredential": "認証情報",
+          "authTypeNone": "なし",
+          "authTypeNoneDesc": "認証情報は保存されません。接続するたびにユーザー名とパスワードの入力が求められ、それらは保存されません。",
+          "selectCredential": "認証情報を選択...",
+          "connectionSettings": "接続設定",
+          "displaySettings": "表示設定",
+          "audioSettings": "オーディオ設定",
+          "rdpPerformance": "RDP パフォーマンス",
+          "deviceRedirection": "デバイスリダイレクト",
+          "session": "セッション",
+          "gateway": "ゲートウェイ",
+          "remoteApp": "RemoteApp",
+          "clipboard": "クリップボード",
+          "sessionRecording": "セッション録画",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC 設定",
+          "terminalSettings": "ターミナル設定",
+          "rdpPort": "RDP ポート",
+          "username": "ユーザー名",
+          "password": "パスワード",
+          "passwordSaved": "パスワードが保存されました。変更するには入力してください",
+          "domain": "ドメイン",
+          "securityMode": "セキュリティモード",
+          "width": "幅",
+          "height": "高さ",
+          "dpi": "DPI",
+          "clientName": "クライアント名",
+          "initialProgram": "初期プログラム",
+          "serverLayout": "サーバーレイアウト",
+          "timezone": "タイムゾーン",
+          "loadBalanceInfo": "ロードバランシング情報 / クッキー",
+          "kdcUrl": "Kerberos KDC アドレス",
+          "kdcUrlDesc": "Protected Users 内のアカウント用 Kerberos サインインのドメインコントローラー。組み込みエンジン、DNS 名で入力されたホスト、および入力済みのドメインが必要です。NTLM の場合は空のままにしてください。",
+          "loadBalanceInfoDesc": "RDS ファームのロードバランシング用 RD 接続ブローカークッキー（例：tsv://MS Terminal Services Plugin.1.CollectionName）",
+          "guacdProxy": "guacd プロキシ（オプション）",
+          "guacdHostname": "guacd ホスト",
+          "guacdHostnamePlaceholder": "グローバルデフォルト",
+          "guacdPort": "guacd ポート",
+          "guacdProxyDesc": "Termix はこのホストに直接接続します。このホストを独自の guacd 経由で接続する必要がある場合のみ、guacd サーバーを設定してください。グローバル設定を使用する場合は空白のままにしてください。",
+          "guacdAdminOnly": "ホストの guacd サーバーを変更できるのは管理者のみです。",
+          "guacdSaveHostFirst": "まずホストを保存し、その後ここで guacd サーバーを設定してください。",
+          "guacdSave": "guacd サーバーを保存",
+          "guacdSaved": "guacd サーバーが保存されました",
+          "guacdSaveFailed": "guacd サーバーの保存に失敗しました",
+          "gatewayHostname": "ゲートウェイホスト名",
+          "gatewayPort": "ゲートウェイポート",
+          "gatewayUsername": "ゲートウェイユーザー名",
+          "gatewayPassword": "ゲートウェイパスワード",
+          "gatewayDomain": "ゲートウェイドメイン",
+          "gatewayNote": "RD ゲートウェイには外部 guacd が必要です。ゲートウェイが設定されている場合、ゲートウェイ付きのホストは、[リモートデスクトップ] 設定または [guacd プロキシ] で設定されたゲートウェイに接続します。",
+          "remoteAppProgram": "RemoteApp プログラム",
+          "workingDirectory": "作業ディレクトリ",
+          "arguments": "引数",
+          "normalizeLineEndings": "改行コードの正規化",
+          "macAddress": "MAC アドレス",
+          "broadcastAddress": "ブロードキャストアドレス",
+          "udpPort": "UDP ポート",
+          "waitTimeS": "待機時間 (秒)",
+          "driveName": "ドライブ名",
+          "ignoreCertificate": "証明書を無視する",
+          "ignoreCertificateDesc": "自己署名証明書を持つホストへの接続を許可する",
+          "forceLossless": "ロスレスを強制する",
+          "forceLosslessDesc": "ロスレス画像エンコーディングを強制する（高品質、帯域幅増加）",
+          "disableAudio": "オーディオを無効にする",
+          "disableAudioDesc": "リモートセッションからのすべてのオーディオをミュートする",
+          "enableAudioInput": "オーディオ入力（マイク）を有効にする",
+          "enableAudioInputDesc": "ローカルのマイクをリモートセッションにフォワードします | 外部 guacd のみ",
+          "wallpaper": "壁紙",
+          "wallpaperDesc": "デスクトップの壁紙を表示する（無効にするとパフォーマンスが向上します）",
+          "theming": "テーマ",
+          "themingDesc": "ビジュアルテーマとスタイルを有効にする",
+          "fontSmoothing": "フォントスムージング",
+          "fontSmoothingDesc": "ClearType フォントレンダリングを有効にする",
+          "fullWindowDrag": "ウィンドル全体ドラッグ",
+          "fullWindowDragDesc": "ドラッグ中にウィンドウの内容を表示する",
+          "desktopComposition": "デスクトップコンポジション",
+          "desktopCompositionDesc": "Aero ガラス効果を有効にする",
+          "menuAnimations": "メニューアニメーション",
+          "menuAnimationsDesc": "メニューのフェードとスライドアニメーションを有効にする",
+          "disableBitmapCaching": "ビットマップキャッシュを無効にする",
+          "disableBitmapCachingDesc": "ビットマップキャッシュをオフにします（グリッチの解消に役立つ場合があります） | 外部 guacd のみ",
+          "disableOffscreenCaching": "オフスクリーンキャッシュを無効にする",
+          "disableOffscreenCachingDesc": "オフスクリーンキャッシュをオフにします | 外部 guacd のみ",
+          "disableGlyphCaching": "グリフキャッシュを無効にする",
+          "disableGlyphCachingDesc": "グリフキャッシュをオフにします | 外部 guacd のみ",
+          "enableGfx": "GFX を有効にする",
+          "enableGfxDesc": "RemoteFX グラフィックスパイプラインを使用します | 外部 guacd のみ",
+          "enablePrinting": "印刷を有効にする",
+          "enablePrintingDesc": "ローカルプリンタをリモートセッションにリダイレクトする",
+          "enableDriveRedirection": "ドライブリダイレクトを有効にする",
+          "enableDriveRedirectionDesc": "ローカルフォルダをリモートセッション内のドライブとしてマッピングする",
+          "disableDownload": "ダウンロードを無効にする",
+          "disableDownloadDesc": "リモートセッションからのファイルダウンロードを防止する",
+          "disableUpload": "アップロードを無効にする",
+          "disableUploadDesc": "リモートセッションへのファイルアップロードを防止する",
+          "enableTouch": "タッチを有効にする",
+          "enableTouchDesc": "タッチ入力フォワーディングを有効にします | 外部 guacd のみ",
+          "consoleSession": "コンソールセッション",
+          "consoleSessionDesc": "新しいセッションではなく、コンソール（セッション 0）に接続する",
+          "sendWolPacket": "WOL パケットを送信する",
+          "sendWolPacketDesc": "接続前にこのホストを起動するためのマジックパケットを送信する",
+          "disableCopy": "コピーを無効にする",
+          "disableCopyDesc": "リモートセッションからのテキストコピーを防止する",
+          "disablePaste": "貼り付けを無効にする",
+          "disablePasteDesc": "リモートセッションへのテキスト貼り付けを防止する",
+          "excludeOutput": "出力を除外する",
+          "excludeOutputDesc": "画面出力を記録しない（メタデータのみ）",
+          "excludeMouse": "マウスを除外する",
+          "excludeMouseDesc": "マウスの移動を記録しない",
+          "includeKeystrokes": "キー入力を記録する",
+          "includeKeystrokesDesc": "画面出力に加えて、生のキー入力を記録します",
+          "vncPort": "VNC ポート",
+          "vncPassword": "VNC パスワード",
+          "vncUsernameOptional": "ユーザー名（任意）",
+          "vncLeaveBlank": "不要な場合は空白のままにしてください",
+          "cursorMode": "カーソルモード",
+          "swapRedBlue": "赤と青を反転",
+          "swapRedBlueDesc": "赤と青のカラーチャンネルを反転します（一部のカラー問題を修正）",
+          "readOnly": "読み取り専用",
+          "readOnlyDesc": "入力を送信せずにリモート画面を表示します",
+          "telnetPort": "Telnet ポート",
+          "terminalType": "ターミナルタイプ",
+          "fontName": "フォント名",
+          "fontNameDesc": "外部 guacd のみ。組み込みエンジンは独自の等幅フォントを使用します。",
+          "fontSize": "フォントサイズ",
+          "colorScheme": "カラーテーマ",
+          "backspaceKey": "Backspace キー",
+          "colorDepth": "カラー深度",
+          "resizeMethod": "リサイズ方法",
+          "driveNamePlaceholder": "Termix Drive",
+          "options": {
+            "any": "すべて",
+            "auto": "自動",
+            "nlaExtended": "NLA 拡張",
+            "color8": "8 ビット",
+            "color16": "16 ビット",
+            "color24": "24 ビット",
+            "color32": "32 ビット",
+            "displayUpdate": "ディスプレイ更新",
+            "reconnect": "再接続",
+            "preserve": "保持",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "ローカル",
+            "remote": "リモート",
+            "failsafe": "フェイルセーフ",
+            "blackOnWhite": "白背景黒文字",
+            "whiteOnBlack": "黒背景白文字",
+            "grayOnBlack": "黒背景グレー文字",
+            "greenOnBlack": "黒背景緑文字"
+          },
+          "ardSettings": "Apple Remote Desktop 設定",
+          "ardPort": "ARD ポート",
+          "ardPassword": "macOS パスワード",
+          "ardUsername": "macOS ユーザー名",
+          "ardLeaveBlank": "VNC 専用パスワードの場合は空白のままにしてください"
+        },
+        "remoteDesktop": "リモートデスクトップ",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "仮想ネットワーク",
+        "unencryptedShell": "暗号化されていないシェル",
+        "remoteDesktopNotes": "メモ",
+        "userDefaultsNote": "変更しない設定は、ホストのデフォルトに従います。",
+        "connectionOriginNote": "デスクトップアプリでは、ホストが [デフォルト] の場合、RDP、VNC、Telnet は SSH と同様にこのデバイス上で実行されます。代わりにサーバー上で実行するには [リモートサーバー] を選択してください。",
+        "docsLink": "ドキュメントを表示",
+        "connectionOriginGuacamoleNote": "RDP、VNC、Telnet はデフォルトで SSH と同様にこのデバイス上で実行されます。代わりにサーバー上で実行するには [リモートサーバー] を選択してください。",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac スクリーン共有",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "リモートデスクトップの設定",
+        "guacdBuiltin": "リモートデスクトップは Termix に組み込まれているため、ここで設定する必要はありません。",
+        "guacdIntro": "リモートデスクトップは独自の guacd を使用するよう設定されています。応答があることを確認するか、Termix で guacd を指定してください。",
+        "guacdChecking": "guacd を検索中",
+        "guacdConnected": "guacd は {{address}} で実行されています",
+        "guacdMissing": "guacd は {{address}} で応答していません",
+        "guacdMissingDesc": "続行して後で設定することもできます。guacd が応答するまで、リモートデスクトップセッションは接続されません。",
+        "guacdCheckFailed": "guacd の確認に失敗しました",
+        "guacdComposeTitle": "Docker Compose ファイルに追加",
+        "guacdSaveAndCheck": "保存して確認",
+        "guacdEnvNote": "サーバーで GUACD_URL、GUACD_HOST、または GUACD_PORT が設定されている場合、それらが優先されます。"
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "カラー深度",
+            "description": "デフォルト設定のままの RDP ホストで使用されます。"
+          },
+          "resizeMethod": {
+            "label": "リサイズ方法",
+            "description": "リモート画面がウィンドウサイズに追従する方法です。"
+          },
+          "resizeDisplayUpdate": "ディスプレイ更新",
+          "resizeReconnect": "再接続",
+          "inherit": "継承",
+          "on": "オン",
+          "off": "オフ",
+          "forceLossless": {
+            "label": "ロスレス強制",
+            "description": "ロスレス画像エンコーディングを強制します（高品質、帯域幅増加）"
+          },
+          "enableWallpaper": {
+            "label": "壁紙",
+            "description": "デスクトップの壁紙を表示します（無効にするとパフォーマンスが向上します）"
+          },
+          "enableFontSmoothing": {
+            "label": "フォントスムージング",
+            "description": "ClearType フォントレンダリングを有効にします"
+          },
+          "enableDesktopComposition": {
+            "label": "デスクトップコンポジション",
+            "description": "Aero ガラス効果を有効にします"
+          },
+          "disableAudio": {
+            "label": "オーディオ無効化",
+            "description": "リモートセッションからのすべてのオーディオをミュートします"
+          },
+          "enablePrinting": {
+            "label": "印刷を有効化",
+            "description": "ローカルプリンターをリモートセッションにリダイレクトします"
+          },
+          "enableDrive": {
+            "label": "ドライブリダイレクトを有効化",
+            "description": "ローカルフォルダーをリモートセッション内のドライブとしてマッピングします"
+          },
+          "disableCopy": {
+            "label": "コピー無効化",
+            "description": "リモートセッションからのテキストコピーを防止します"
+          },
+          "disablePaste": {
+            "label": "貼り付け無効化",
+            "description": "リモートセッションへのテキスト貼り付けを防止します"
+          },
+          "colorDepth16": "16ビット",
+          "colorDepth24": "24ビット",
+          "colorDepth32": "32ビット",
+          "quickConnectViewOnly": {
+            "label": "クイック接続セッションを閲覧のみで開始",
+            "description": "クイック接続の RDP、VNC、および ARD セッションは、マウスとキーボードの入力を送信せずに開きます。操作したい場合は、ツールバーから入力を有効にしてください。"
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "リモートデスクトップを有効化",
+            "description": "RDP、VNC、Telnet 接続を許可します。"
+          },
+          "useGuacd": {
+            "label": "外部 guacd を使用する",
+            "description": "Termix は RDP、VNC、Telnet を自身で実行します。これをオンにすると、代わりに独自の guacd に送信されます。REMOTE_DESKTOP_ENGINE はこれを上書きします。"
+          },
+          "guacdUrl": {
+            "label": "guacd URL",
+            "description": "guacd がリッスンするホスト:ポートです。GUACD_URL、GUACD_HOST、GUACD_PORT 環境変数がこれを上書きします。",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "ホストごとの guacd アドレス"
+          },
+          "hostGuacdMigrated": {
+            "label": "ホストごとの guacd アドレスが移動されました"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP ポート"
+          },
+          "vncPort": {
+            "label": "VNC ポート"
+          },
+          "telnetPort": {
+            "label": "Telnet ポート"
+          },
+          "rdpSecurity": {
+            "label": "RDP セキュリティモード"
+          },
+          "rdpIgnoreCert": {
+            "label": "証明書エラーを無視"
+          },
+          "guacamoleConfig": {
+            "label": "接続設定"
+          },
+          "enableToolbar": {
+            "label": "リモートデスクトップツールバー",
+            "description": "RDP、VNC、ARD、Telnet セッションでツールバーを表示します。"
+          },
+          "displayGroup": "ディスプレイ",
+          "displayDefaultsTab": "リモートデスクトップ",
+          "toolbarPosition": {
+            "label": "ツールバーの位置",
+            "description": "ツールバーをセッションの上部または下部に表示します。",
+            "top": "上部",
+            "bottom": "下部"
+          },
+          "toolbarLabels": {
+            "label": "ツールバーラベル",
+            "description": "アイコンの横に名前を表示するか、アイコンのみを表示します。スペースが不足すると名前は自動的に非表示になります。",
+            "labeled": "アイコンと名前",
+            "icons": "アイコンのみ"
+          },
+          "toolbarButtons": {
+            "label": "ツールバーボタン",
+            "description": "表示するボタンとその順序を選択します。収まらないボタンは [もっと] メニューに移動します。",
+            "reset": "リセット",
+            "moveUp": "上に移動",
+            "moveDown": "下に移動"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD ポート"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk 直接 IP ポート"
+          },
+          "rustdeskId": {
+            "label": "RustDesk ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk 直接 IP アクセス"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk の暗号化されていない直接 IP セッション"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID サーバー"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk リレーサーバー"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk サーバーキー"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine ポート"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight アプリ"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight ビットレート"
+          },
+          "moonlightFps": {
+            "label": "Moonlight フレームレート"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight トランスポート"
+          },
+          "rdpAutoReconnect": {
+            "label": "RDP を自動的に再接続する",
+            "description": "RDP セッションが切断された場合に再接続します。手動で再接続し、他のクライアントから開かれたセッションを中断しないようにするには、オフにしてください。"
+          },
+          "rdpAutoResize": {
+            "label": "RDP のサイズを自動的に調整する",
+            "description": "ウィンドウのサイズ変更時にリモート解像度を調整します。再接続するまで接続時に選択したサイズを維持するには、オフにしてください。"
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "RDP で接続",
+        "connectVnc": "VNC で接続",
+        "connectTelnet": "Telnet で接続",
+        "connectArd": "Apple Remote Desktop で接続"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "リモートデスクトップセッションの共有",
+          "description": "セッション共有とコラボレーションルームで、このユーザーの RDP、VNC、Telnet セッションを他のユーザーに表示できるようにします。"
+        },
+        "monitor": {
+          "title": "すべてのユーザーのリモートデスクトップセッションを監視",
+          "description": "セッション録画などの他の機能で、すべてのユーザーの RDP、VNC、Telnet セッションを一覧表示、監視、終了できるようにします。"
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "リモートサーバーが必要です。この接続タイプを使用するには、設定でリモートサーバーを接続してください。"
+      },
+      "plugin": {
+        "name": "リモートデスクトップ",
+        "description": "クリップボード、ファイル転送、共有、録画機能を備えたブラウザ上の RDP、VNC、Telnet セッション。"
+      },
+      "operations": {
+        "check": {
+          "title": "リモートデスクトップポートの確認"
+        },
+        "ports": {
+          "title": "リモートデスクトップ"
+        },
+        "sessions": {
+          "title": "リモートセッションを開く"
+        },
+        "session": {
+          "title": "リモートセッション",
+          "protocol": "種類",
+          "started": "開始時刻"
+        }
+      },
+      "card": {
+        "title": "リモートセッション",
+        "loading": "読み込み中...",
+        "empty": "開いているリモートセッションはありません"
+      }
     }
   }
 }

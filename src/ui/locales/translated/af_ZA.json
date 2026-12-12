@@ -3760,6 +3760,558 @@
         "limits": "Gebruik SMB 2 met NTLMv2. Dele wat SMB 3, versleuteling of ondertekening vereis, soos Windows 11 24H2 by verstek, word nog nie ondersteun nie.",
         "guestNote": "Maak verbinding as gas sonder wagwoord."
       }
+    },
+    "remote-desktop": {
+      "remoteDesktop": {
+        "connecting": "Verbind met {{type}}-sessie...",
+        "checkingGuacd": "Kontroleer die afstandsbureaublankdiens...",
+        "requestingToken": "Vra {{type}}-verbindingskenmerk aan...",
+        "openingSession": "Maak {{type}}-sessie oop...",
+        "negotiating": "Onderhandel {{type}}-handdruk...",
+        "reconnectingAfterLost": "Die verbinding is verloor terwyl die oortjie verborge was. Herkoppel...",
+        "connectionLost": "Die verbinding is verloor en kon nie herstel nie. Koppel weer aan om dit weer te probeer.",
+        "sessionReady": "{{type}}-sessie gereed",
+        "connectionError": "Verbindingsfout",
+        "clipboardWaiting": "Teks is in die sessie gekopieer. Klik of druk 'n sleutel hier om dit op jou knipbord te plaas. Open Termix oor HTTPS om dadelik te kopieer.",
+        "failedToConnect": "Kon nie verbindingskenmerk kry nie",
+        "requestAccess": "Vra toegang aan",
+        "verifyAccess": "Verifieer",
+        "hostNotFound": "Gasheer nie gevind nie",
+        "noHostSelected": "Geen gasheer gekies nie",
+        "guacdUnavailable": "Die eksterne guacd reageer nie. Kontroleer of dit loop, of skakel Gebruik 'n eksterne guacd af in die Afgeleerde Skerm-instellings.",
+        "credentialPromptTitle": "Voer RDP-gelaastrug in",
+        "credentialPromptDescription": "Hierdie gasheer is ingestel om vir gelaastrug te vra by verbinding. Hulle word slegs vir hierdie sessie gebruik en word nie gestoor nie.",
+        "connect": "Verbind",
+        "files": {
+          "title": "Stasjoenlêers",
+          "parent": "Ouer-gids",
+          "refresh": "Verfris",
+          "empty": "Hierdie vouer is leeg",
+          "listFailed": "Kon nie hierdie vouer lees nie",
+          "download": "Laai af",
+          "downloadFailed": "Kon nie {{name}} aflaai nie",
+          "upload": "Laai lêers op",
+          "uploading": "Laai {{name}} op...",
+          "uploaded": "Het {{name}} opgelaai",
+          "uploadFailed": "Kon nie {{name}} oplaa nie",
+          "uploadDisabled": "Oploadings is gedeaktiveer vir hierdie verbinding",
+          "driveUnavailable": "Aktiveer RDP-stasjoenherleiding voordat jy lêers oplaa",
+          "driveNotWritable": "Termix kan nie na die skyf gids skryf nie. Kontroleer RDP_DRIVE_PATH, of GUACD_DRIVE_PATH met 'n eksterne guacd, en sy toestemmings.",
+          "dropToUpload": "Sleep lêers om op te laai"
+        },
+        "toolbar": {
+          "ctrlAltDel": "Ctrl+Alt+Del",
+          "winL": "Win+L (Vergrendel skerm)",
+          "winKey": "Windows-toets",
+          "superL": "Super+L (Vergrendel skerm)",
+          "superKey": "Super-toets",
+          "super": "Super",
+          "cmdL": "Cmd+L (Vergrendel skerm)",
+          "cmdKey": "Opdrag-toets",
+          "cmd": "Cmd",
+          "ctrl": "Ctrl",
+          "alt": "Alt",
+          "shift": "Shift",
+          "win": "Win",
+          "stickyActive": "{{key}} (vasgekeer - klik om vry te stel)",
+          "stickyInactive": "{{key}} (klik om vas te keer)",
+          "esc": "Ontsnap",
+          "tab": "Tab",
+          "home": "Tuis",
+          "end": "Einde",
+          "pageUp": "Bladsy op",
+          "pageDown": "Bladsy af",
+          "arrowUp": "Pyl op",
+          "arrowDown": "Pyl af",
+          "arrowLeft": "Pyl links",
+          "arrowRight": "Pyl regs",
+          "fnToggle": "Funksietoetse",
+          "zoomIn": "Zoom in",
+          "zoomOut": "Zoom uit",
+          "resetZoom": "Zoom herstel",
+          "fitToScreen": "Pas aan skerm aan",
+          "switchToTrackpad": "Skakel oor na trackpad-modus (sleep om aanwyser te beweeg, tik om te klik)",
+          "switchToTouch": "Skakel oor na aanraakmodus (tik direk waar jy wil klik)",
+          "label": "Afgeleerde skerm werkbalk",
+          "more": "Meer",
+          "items": {
+            "files": "Lêers",
+            "touchMode": "Aanraakmodus",
+            "zoom": "Zoem",
+            "lock": "Vergrendel skerm",
+            "metaKey": "Stelsel sleutel",
+            "modifiers": "Klewerige wysigingsleutels",
+            "arrows": "Pyltjies",
+            "forceQuit": "Gedwonge afsluiting",
+            "macLock": "Vergrendel skerm",
+            "spotlight": "Spotlight",
+            "logoff": "Teken uit",
+            "record": "Neem op",
+            "softKeyboard": "Sleutelbord",
+            "paste": "Plak",
+            "viewOnly": "Slegs lees"
+          },
+          "hints": {
+            "files": "Verskyn eers wanneer die RDP-stoor is aangeskakel",
+            "touchMode": "Slegs op aanraakskerm",
+            "modifiers": "Ctrl, Alt, Shift en die stelselsleutel bly ingedruk tot die volgende sleutel",
+            "logoff": "Teken uit van Windows deur logoff uit die Run-boks te hardloop. Die sessie moet oop wees en die bureblad wys.",
+            "record": "Begin of stop 'n opname van hierdie sessie. Vereis die Session Recording-plug-in en die ingeboude enjin.",
+            "softKeyboard": "Wys die skerm-sleutelbord op 'n foon of tablet",
+            "viewOnly": "Stop die stuur van jou muis en toetsbord, sodat jy kan kyk sonder om iets te verander."
+          },
+          "option": "Opsie",
+          "logoffConfirm": "Teken uit van hierdie Windows-sessie? Ongespaarde werk daarin gaan verlore.",
+          "recordStart": "Begin opname",
+          "recordStop": "Stop opname",
+          "recordStarted": "Opname begin",
+          "recordStopped": "Opname gestoor na Session Recording",
+          "recordFailed": "Kon nie die opname verander nie",
+          "recordRequired": "'n Admin het opname verpligtend gemaak op hierdie gasheer",
+          "recordRequiredLabel": "Opname (verpligtend)",
+          "showKeyboard": "Wys sleutelbord",
+          "pasteUnavailable": "Kon nie die knipbord lees nie. Fokus op die sessie en druk jou plak-sneltoets.",
+          "viewOnlyOn": "Slegs lees is aan. Klik om invoer weer te stuur",
+          "viewOnlyOff": "Skakel slegs lees aan"
+        },
+        "disabled": "Afgeleë Bureaublad is afgeskakel. 'n Admin kan dit in Instellings aanskakel.",
+        "viewOnlyStarted": "Slegs lees: jou muis en toetsbord word nie gestuur nie"
+      },
+      "hosts": {
+        "nativeRdpOpened": "Oopgemaak in Windows Afgeleë Bureaublad",
+        "nativeRdpFailed": "Kon nie Windows Afgeleë Bureaublad oopmaak nie",
+        "openNativeRdp": "Maak oop in Windows Afgeleë Bureaublad",
+        "guac": {
+          "toolbar": "Werkbalk",
+          "connection": "Verbinding",
+          "authentication": "Verifikasie",
+          "storedCredential": "Opgestoorde Magtigings",
+          "authMethod": "Verifikasiemetaode",
+          "authTypeDirect": "Direk",
+          "authTypeCredential": "Magtigings",
+          "authTypeNone": "Geen",
+          "authTypeNoneDesc": "Geen magtigings word gestoor nie. Jy sal elke keer wat jy verbind vir 'n gebruikersnaam en wagwoord gevra word; hulle word nie gestoor nie.",
+          "selectCredential": "Kies 'n magtiging...",
+          "connectionSettings": "Verbindingsinstellings",
+          "displaySettings": "Vertoningsinstellings",
+          "audioSettings": "Audio-instellings",
+          "rdpPerformance": "RDP-prestasie",
+          "deviceRedirection": "Toestel-omleiding",
+          "session": "Sessie",
+          "gateway": "Heuwel",
+          "remoteApp": "RemoteApp",
+          "clipboard": "Knipbord",
+          "sessionRecording": "Sessie-opname",
+          "wakeOnLan": "Wake-on-LAN",
+          "vncSettings": "VNC-instellings",
+          "terminalSettings": "Terminaal-instellings",
+          "rdpPort": "RDP-poort",
+          "username": "Gebruikersnaam",
+          "password": "Wagwoord",
+          "passwordSaved": "Wagwoord gestoor, tik om te verander",
+          "domain": "Domein",
+          "securityMode": "Beveiligingsmodus",
+          "width": "Wydte",
+          "height": "Hoogte",
+          "dpi": "DPI",
+          "clientName": "Kliëntnaam",
+          "initialProgram": "Aanvanklike program",
+          "serverLayout": "Bediener-lêer",
+          "timezone": "Tydsone",
+          "loadBalanceInfo": "Laaibalanseer-inligting / Koekie",
+          "kdcUrl": "Kerberos KDC-adres",
+          "kdcUrlDesc": "Domeinbeheerder vir Kerberos-aanmelding, vir rekeninge in Protected Users. Vereis die ingeboude enjin, die gasheer ingevul met sy DNS-naam en die domein ingevul. Laat leeg vir NTLM.",
+          "loadBalanceInfoDesc": "RD-Verbindingsmakelaar-koekie vir RDS-boerdery laaibalanseering (bv. tsv://MS Terminal Services Plugin.1.CollectionName)",
+          "guacdProxy": "guacd-deurvoerder (opsioneel)",
+          "guacdHostname": "guacd-bedienaar",
+          "guacdHostnamePlaceholder": "Globale verstek",
+          "guacdPort": "guacd-poort",
+          "guacdProxyDesc": "Termix sluit self aan by hierdie gasheer. Stel slegs 'n guacd-bedienaar in as hierdie gasheer deur jou eie guacd moet gaan. Laat leeg om die globale instelling te gebruik.",
+          "guacdAdminOnly": "Slegs admins kan die guacd-bedienaar vir 'n gasheer verander.",
+          "guacdSaveHostFirst": "Stoor eers die gasheer, stel dan sy guacd-bedienaar hier.",
+          "guacdSave": "Stoor guacd-bedienaar",
+          "guacdSaved": "guacd-bedienaar gestoor",
+          "guacdSaveFailed": "Kon nie die guacd-bedienaar stoor nie",
+          "gatewayHostname": "Heuwel-gasheernaam",
+          "gatewayPort": "Heuwel-poort",
+          "gatewayUsername": "Heuwel-gebruikersnaam",
+          "gatewayPassword": "Heuwelwagwoord",
+          "gatewayDomain": "Heuweldomein",
+          "gatewayNote": "RD Gateway benodig 'n eksterne guacd. Hosts met 'n gateway gaan na dit wanneer een opgestel is, in die Remote Desktop-instellings of onder guacd Proxy.",
+          "remoteAppProgram": "RemoteApp-programma",
+          "workingDirectory": "Werkdirectory",
+          "arguments": "Argumente",
+          "normalizeLineEndings": "Normaliseer Regeleindes",
+          "macAddress": "MAC-adres",
+          "broadcastAddress": "Uitsaaiadres",
+          "udpPort": "UDP-poort",
+          "waitTimeS": "Wagtyd (s)",
+          "driveName": "Stasie-naam",
+          "ignoreCertificate": "Negeer Sertifikaat",
+          "ignoreCertificateDesc": "Laat verbindinge toe met gasheërs wat selfondertekende sertifikate het",
+          "forceLossless": "Dwing Verliesvry",
+          "forceLosslessDesc": "Dwing verliesvrye beeldenkodering (hoër gehalte, meer bandwydte)",
+          "disableAudio": "Deaktiveer Klank",
+          "disableAudioDesc": "Demp alle klank van die afgeleë sessie",
+          "enableAudioInput": "Aktiveer Klankinvoer (Mikrofoon)",
+          "enableAudioInputDesc": "Stuur plaaslike mikrofoon na die afgeleë sessie | Slegs met 'n eksterne guacd",
+          "wallpaper": "Agtergrondbeeld",
+          "wallpaperDesc": "Wys bureblad-agtergrondbeeld (deaktivering verbeter prestasie)",
+          "theming": "Tema's",
+          "themingDesc": "Aktiveer visuele temas en style",
+          "fontSmoothing": "Lettertjiesgladstelling",
+          "fontSmoothingDesc": "Aktiveer ClearType-lettertjiesweergawe",
+          "fullWindowDrag": "Volledige Venster Sleep",
+          "fullWindowDragDesc": "Wys vensterinhoud terwyl jy sleep",
+          "desktopComposition": "Burebladkomposisie",
+          "desktopCompositionDesc": "Aktiveer Aero-glas-effekte",
+          "menuAnimations": "Kieslysanimasies",
+          "menuAnimationsDesc": "Aktiveer kieslysvervaging en gly-animasies",
+          "disableBitmapCaching": "Deaktiveer Bitmapkas",
+          "disableBitmapCachingDesc": "Skakel bitmap-cache af (kan help met foute) | Slegs met 'n eksterne guacd",
+          "disableOffscreenCaching": "Deaktiveer Buite-skermkas",
+          "disableOffscreenCachingDesc": "Skakel offscreen-cache af | Slegs met 'n eksterne guacd",
+          "disableGlyphCaching": "Deaktiveer Glyfkas",
+          "disableGlyphCachingDesc": "Skakel glyph-cache af | Slegs met 'n eksterne guacd",
+          "enableGfx": "Aktiveer GFX",
+          "enableGfxDesc": "Gebruik RemoteFX-afbeeldingspyplyn | Slegs met 'n eksterne guacd",
+          "enablePrinting": "Aktiveer Druk",
+          "enablePrintingDesc": "Stuur plaaslike drukkers na die afgeleë sessie",
+          "enableDriveRedirection": "Aktiveer Stasie-omleiding",
+          "enableDriveRedirectionDesc": "Kaart 'n plaaslike gids as 'n stasie in die afgeleë sessie",
+          "disableDownload": "Deaktiveer Aflaai",
+          "disableDownloadDesc": "Voorkom die aflaai van lêers van die afgeleë sessie",
+          "disableUpload": "Deaktiveer Oplaai",
+          "disableUploadDesc": "Voorkom die oplaai van lêers na die afgeleë sessie",
+          "enableTouch": "Aktiveer Aanraak",
+          "enableTouchDesc": "Aktiveer aanraakinput-doorgif | Slegs met 'n eksterne guacd",
+          "consoleSession": "Konsolesessie",
+          "consoleSessionDesc": "Maak verbinding met die konsol (sessie 0) in plaas van 'n nuwe sessie",
+          "sendWolPacket": "Stuur WOL-pakket",
+          "sendWolPacketDesc": "Stuur 'n magiese pakket om hierdie gasheer wakker te maak voordat jy verbind",
+          "disableCopy": "Deaktiveer Kopieer",
+          "disableCopyDesc": "Voorkom die kopiëring van teks van die afgeleë sessie",
+          "disablePaste": "Deaktiveer Plak",
+          "disablePasteDesc": "Voorkom die plakking van teks in die afgeleë sessie",
+          "excludeOutput": "Sluit Uitset uit",
+          "excludeOutputDesc": "Neem nie skermuitset op nie (slegs metadata)",
+          "excludeMouse": "Sluit Muis uit",
+          "excludeMouseDesc": "Moen nie muisbewegings opneem nie",
+          "includeKeystrokes": "Sluit sleuteltoetsaanslae in",
+          "includeKeystrokesDesc": "Neem rou sleuteltoetsaanslae op in addisionele skermuitset",
+          "vncPort": "VNC-poort",
+          "vncPassword": "VNC-wagwoord",
+          "vncUsernameOptional": "Gebruikersnaam (opsioneel)",
+          "vncLeaveBlank": "Laat leeg as dit nie vereis word nie",
+          "cursorMode": "Vlakmodus",
+          "swapRedBlue": "Wissel Rood/Blou",
+          "swapRedBlueDesc": "Wissel die rooi en blou kleurkanale (herstel sommige kleurprobleme)",
+          "readOnly": "Slegs-lees",
+          "readOnlyDesc": "Beskou die afgeleë skerm sonder om enige invoer te stuur",
+          "telnetPort": "Telnet-poort",
+          "terminalType": "Terminaal-tipe",
+          "fontName": "Lettertipe-naam",
+          "fontNameDesc": "Slegs met 'n eksterne guacd. Die ingeboude enjin gebruik sy eie monospace-lettertipe.",
+          "fontSize": "Lettertipe-grootte",
+          "colorScheme": "Kleurskema",
+          "backspaceKey": "Backspace-toets",
+          "colorDepth": "Kleur-diepte",
+          "resizeMethod": "Hergroot-metode",
+          "driveNamePlaceholder": "Termix-aandrywer",
+          "options": {
+            "any": "Enige",
+            "auto": "Outo",
+            "nlaExtended": "NLA uitgebrei",
+            "color8": "8-bit",
+            "color16": "16-bit",
+            "color24": "24-bit",
+            "color32": "32-bit",
+            "displayUpdate": "Vertoon-opdatering",
+            "reconnect": "Herkoppel",
+            "preserve": "Behou",
+            "unix": "Unix (LF)",
+            "windows": "Windows (CRLF)",
+            "local": "Plaaslik",
+            "remote": "Afgeleë",
+            "failsafe": "veiligsmodus",
+            "blackOnWhite": "Swart op Wit",
+            "whiteOnBlack": "Wit op Swart",
+            "grayOnBlack": "Grys op Swart",
+            "greenOnBlack": "Groen op Swart"
+          },
+          "ardSettings": "Apple Remote Desktop-instellings",
+          "ardPort": "ARD-poort",
+          "ardPassword": "macOS-wagwoord",
+          "ardUsername": "macOS-gebruikersnaam",
+          "ardLeaveBlank": "Laat leeg vir 'n VNC-slegs wagwoord"
+        },
+        "remoteDesktop": "Afgeleë Bureaublad",
+        "tabRdp": "RDP",
+        "tabVnc": "VNC",
+        "tabTelnet": "Telnet",
+        "virtualNetwork": "Virtuele Netwerk",
+        "unencryptedShell": "Onversleutelde shell",
+        "remoteDesktopNotes": "Notas",
+        "userDefaultsNote": "Instellings wat jy onveranderd laat, volg jou gasheer se verstekke.",
+        "connectionOriginNote": "In die lessenaarprogram word RDP, VNC en Telnet op hierdie toestel uitgevoer wanneer die gasheer op Verstek gelaat word, soos SSH. Kies Verre bediener om dit op die bediener uit te voer.",
+        "docsLink": "Beskou dokumentasie",
+        "connectionOriginGuacamoleNote": "RDP, VNC en Telnet word by verstek op hierdie toestel uitgevoer, soos SSH. Kies Verre bediener om dit op die bediener uit te voer.",
+        "tabArd": "Apple Remote Desktop",
+        "appleScreenSharing": "Mac-skermdeeling",
+        "tabRustdesk": "RustDesk",
+        "tabMoonlight": "Moonlight"
+      },
+      "onboarding": {
+        "guacdTitle": "Stel afgeleë bureaublad op",
+        "guacdBuiltin": "Afstandsonderhoud word ingebou in Termix, so daar is niks hier om op te stel nie.",
+        "guacdIntro": "Verre lessenaar is ingestel om jou eie guacd te gebruik. Kontroleer dat dit antwoord, of wys Termix daarheen.",
+        "guacdChecking": "Soek na guacd",
+        "guacdConnected": "guacd loop by {{address}}",
+        "guacdMissing": "guacd antwoord nie by {{address}} nie",
+        "guacdMissingDesc": "Jy kan voortgaan en dit later opstel. Afgeleë bureaublad-sessies sal nie koppel totdat dit antwoord nie.",
+        "guacdCheckFailed": "Kon nie guacd kontroleer nie",
+        "guacdComposeTitle": "Voeg dit by jou docker compose-lêer",
+        "guacdSaveAndCheck": "Stoor en kontroleer",
+        "guacdEnvNote": "As GUACD_URL, GUACD_HOST of GUACD_PORT op die bediener gestel is, het dit voorrang hieroor."
+      },
+      "settings": {
+        "user": {
+          "colorDepth": {
+            "label": "Kleurdiepte",
+            "description": "Word gebruik vir RDP-gasheerbedieners wat dit op hul verstek instelling laat."
+          },
+          "resizeMethod": {
+            "label": "Herskaalmetode",
+            "description": "Hoe die afstandsskerm die venstermaat volg."
+          },
+          "resizeDisplayUpdate": "Skermopdatering",
+          "resizeReconnect": "Herverbind",
+          "inherit": "Erf",
+          "on": "Aan",
+          "off": "Af",
+          "forceLossless": {
+            "label": "Dwing verliesvry",
+            "description": "Dwing verliesvrye beeldenkodering (hoër kwaliteit, meer bandwydte)"
+          },
+          "enableWallpaper": {
+            "label": "Agtergrondprent",
+            "description": "Wys bureblad-agtergrondprent (deur dit af te skakel word prestasie verbeter)"
+          },
+          "enableFontSmoothing": {
+            "label": "Lettertjiesgladding",
+            "description": "Aktiveer ClearType-lettertjiesweergawe"
+          },
+          "enableDesktopComposition": {
+            "label": "Burebladsamestelling",
+            "description": "Aktiveer Aero-glas-effekte"
+          },
+          "disableAudio": {
+            "label": "Skakel klank af",
+            "description": "Demp alle klank van die afstandssessie"
+          },
+          "enablePrinting": {
+            "label": "Aktiveer druk",
+            "description": "Rig plaaslike drukkers na die afstandssessie"
+          },
+          "enableDrive": {
+            "label": "Aktiveer skyf-omleiding",
+            "description": "Kaart 'n plaaslike gids as 'n skyf in die afstandssessie"
+          },
+          "disableCopy": {
+            "label": "Skakel kopieer af",
+            "description": "Voorkom dat teks uit die afstandssessie gekopieer word"
+          },
+          "disablePaste": {
+            "label": "Skakel plak af",
+            "description": "Voorkom dat teks in die afstandssessie geplak word"
+          },
+          "colorDepth16": "16-bit",
+          "colorDepth24": "24-bit",
+          "colorDepth32": "32-bit",
+          "quickConnectViewOnly": {
+            "label": "Begin Vinnige Verbindingsessies slegs lees",
+            "description": "Vinnige Verbindings RDP, VNC en ARD-sessies open sonder om jou muis en toetsbord te stuur. Skakel invoer aan vanaf die werkbalk wanneer jy wil optree."
+          }
+        },
+        "admin": {
+          "enabled": {
+            "label": "Aktiveer afstandsbureblad",
+            "description": "Laat RDP-, VNC- en Telnet-verbindings toe."
+          },
+          "useGuacd": {
+            "label": "Gebruik 'n eksterne guacd",
+            "description": "Termix voer RDP, VNC en Telnet self uit. Skakel dit aan om dit na jou eie guacd te stuur. REMOTE_DESKTOP_ENGINE oorskryf dit."
+          },
+          "guacdUrl": {
+            "label": "guacd-URL",
+            "description": "Waar guacd luister, as gasheer:poort. Die GUACD_URL, GUACD_HOST en GUACD_PORT-omgewingsveranderlikes oorheers dit.",
+            "placeholder": "guacd:4822"
+          },
+          "hostGuacd": {
+            "label": "Per-gasheer guacd-adresse"
+          },
+          "hostGuacdMigrated": {
+            "label": "Per-gasheer guacd-adresse verskuif"
+          }
+        },
+        "host": {
+          "enableRdp": {
+            "label": "RDP"
+          },
+          "enableVnc": {
+            "label": "VNC"
+          },
+          "enableTelnet": {
+            "label": "Telnet"
+          },
+          "rdpPort": {
+            "label": "RDP-poort"
+          },
+          "vncPort": {
+            "label": "VNC-poort"
+          },
+          "telnetPort": {
+            "label": "Telnet-poort"
+          },
+          "rdpSecurity": {
+            "label": "RDP-beveiligingsmodus"
+          },
+          "rdpIgnoreCert": {
+            "label": "Negeer sertifikaatfoute"
+          },
+          "guacamoleConfig": {
+            "label": "Verbindingsinstellings"
+          },
+          "enableToolbar": {
+            "label": "Afstandsbureblad-balk",
+            "description": "Wys die werkbalk in RDP, VNC, ARD en Telnet-sessies."
+          },
+          "displayGroup": "Skerm",
+          "displayDefaultsTab": "Afstandsbureblad",
+          "toolbarPosition": {
+            "label": "Werkbalkposisie",
+            "description": "Wys die werkbalk bo of onder die sessie.",
+            "top": "Bo",
+            "bottom": "Onder"
+          },
+          "toolbarLabels": {
+            "label": "Werkbalketikette",
+            "description": "Wys name langs die ikone, of slegs ikone. Name versteek outomaties wanneer daar nie genoeg ruimte is nie.",
+            "labeled": "Ikone en name",
+            "icons": "Slegs ikone"
+          },
+          "toolbarButtons": {
+            "label": "Werkbalkknoppies",
+            "description": "Kies watter knoppies sigbaar is en in watter volgorde. Knoppies wat nie pas nie, verskyn in die Meer-menu.",
+            "reset": "Stel terug",
+            "moveUp": "Skuif op",
+            "moveDown": "Skuif af"
+          },
+          "enableArd": {
+            "label": "Apple Remote Desktop"
+          },
+          "ardPort": {
+            "label": "ARD-poort"
+          },
+          "enableRustdesk": {
+            "label": "RustDesk"
+          },
+          "rustdeskPort": {
+            "label": "RustDesk direkte IP-poort"
+          },
+          "rustdeskId": {
+            "label": "RustDesk-ID"
+          },
+          "rustdeskDirect": {
+            "label": "RustDesk direkte IP-toegang"
+          },
+          "rustdeskAllowPlain": {
+            "label": "RustDesk onversleutelde direkte IP-sessies"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk-ID-bedienaar"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk-relaisbedienaar"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk-bedienaar sleutel"
+          },
+          "enableMoonlight": {
+            "label": "Moonlight"
+          },
+          "moonlightPort": {
+            "label": "Sunshine-poort"
+          },
+          "moonlightHostId": {
+            "label": "Moonlight Web PC"
+          },
+          "moonlightAppId": {
+            "label": "Moonlight-toepassing"
+          },
+          "moonlightBitrate": {
+            "label": "Moonlight-bitkoers"
+          },
+          "moonlightFps": {
+            "label": "Moonlight-beeldkoers"
+          },
+          "moonlightTransport": {
+            "label": "Moonlight-oordrag"
+          },
+          "rdpAutoReconnect": {
+            "label": "Skakel outomaties weer aan met RDP",
+            "description": "Skakel weer aan wanneer 'n RDP-sessie verlore gaan. Skakel dit af om handmatig weer aan te skakel en om te verhoed dat sessies wat vanaf 'n ander kliënt oopgemaak is, onderbreek word."
+          },
+          "rdpAutoResize": {
+            "label": "Pas RDP outomaties aan",
+            "description": "Pas die afgeleë resolusie aan wanneer die venster se grootte verander. Skakel dit af om die grootte wat by die verbinding gekies is, te behou tot daar weer aan geskakel word."
+          }
+        }
+      },
+      "palette": {
+        "connectRdp": "Verbind met RDP",
+        "connectVnc": "Verbind met VNC",
+        "connectTelnet": "Verbind met Telnet",
+        "connectArd": "Maak verbinding met Apple Remote Desktop"
+      },
+      "permissions": {
+        "sessions": {
+          "title": "Deel afstandsburebladsessies",
+          "description": "Laat sessiedeling en samewerkingskamers hierdie gebruiker se RDP-, VNC- en Telnet-sessies vir ander sien."
+        },
+        "monitor": {
+          "title": "Besig almal se afgeleë bureaussessies",
+          "description": "Laat ander funksies, soos Sessie-opname, die RDP-, VNC- en Telnet-sessies van elke gebruiker lys, besigtig en beëindig."
+        }
+      },
+      "errors": {
+        "remoteServerRequired": "Afstandbediener vereis. Skakel 'n afstandbediener in Instellings aan om hierdie verbindings tipe te gebruik."
+      },
+      "plugin": {
+        "name": "Afstandsbureblad",
+        "description": "RDP-, VNC- en Telnet-sessies in jou blaaier, met knipbord, lêeroordrag, deel en opname."
+      },
+      "operations": {
+        "check": {
+          "title": "Kontroleer afgeleë bureaupoorte"
+        },
+        "ports": {
+          "title": "Afgeleë bureaublad"
+        },
+        "sessions": {
+          "title": "Maak afgeleë sessies oop"
+        },
+        "session": {
+          "title": "Afgeleë sessies",
+          "protocol": "Tipe",
+          "started": "Begin"
+        }
+      },
+      "card": {
+        "title": "Afgeleë sessies",
+        "loading": "Laai tans...",
+        "empty": "Geen oop afgeleë sessies nie"
+      }
     }
   }
 }
