@@ -279,6 +279,7 @@ export async function startFeature(
     },
     ws: {
       route: () => undefined,
+      upgrade: () => undefined,
     },
     settings: {
       get: async (key) => settings.get(key) as never,

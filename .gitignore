@@ -43,6 +43,7 @@ electron/build-info.cjs
 /.plugin-runtime/
 electron/plugin-runtime.lock.json
 native/plugin-jail/target/
+native/remote-desktop-engine/target/
 /.mcp.json
 /CLAUDE.md
 /old_db/

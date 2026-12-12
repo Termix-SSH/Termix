@@ -1,0 +1,57 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  isRefusedAddress,
+  typedAddressAllowed,
+} from "../../../features/remote-desktop/typed-address.js";
+
+describe("typed quick connect addresses", () => {
+  it("refuses loopback, unspecified and link-local addresses", () => {
+    for (const address of [
+      "127.0.0.1",
+      "127.5.0.1",
+      "0.0.0.0",
+      "169.254.169.254",
+      "::1",
+      "::",
+      "fe80::1",
+      "::ffff:127.0.0.1",
+      "::ffff:169.254.169.254",
+      "not-an-ip",
+    ]) {
+      expect(isRefusedAddress(address), address).toBe(true);
+    }
+  });
+
+  it("allows LAN and public addresses", () => {
+    for (const address of [
+      "10.0.0.9",
+      "192.168.1.20",
+      "100.78.68.100",
+      "8.8.8.8",
+      "fd00::5",
+    ]) {
+      expect(isRefusedAddress(address), address).toBe(false);
+    }
+  });
+
+  it("checks every address a name resolves to", async () => {
+    const lookup = vi.fn(async () => [
+      { address: "10.0.0.9" },
+      { address: "127.0.0.1" },
+    ]);
+    expect(await typedAddressAllowed("rebind.example", lookup)).toBe(false);
+    lookup.mockResolvedValueOnce([{ address: "10.0.0.9" }]);
+    expect(await typedAddressAllowed("pc.lan", lookup)).toBe(true);
+  });
+
+  it("refuses localhost names, empty input and names that do not resolve", async () => {
+    const lookup = vi.fn(async () => {
+      throw new Error("ENOTFOUND");
+    });
+    expect(await typedAddressAllowed("localhost", lookup)).toBe(false);
+    expect(await typedAddressAllowed("app.localhost", lookup)).toBe(false);
+    expect(await typedAddressAllowed("  ", lookup)).toBe(false);
+    expect(await typedAddressAllowed("missing.example", lookup)).toBe(false);
+    expect(await typedAddressAllowed("[::1]", lookup)).toBe(false);
+  });
+});

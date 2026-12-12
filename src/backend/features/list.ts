@@ -9,6 +9,7 @@ import type { BuiltInFeature } from "./types.js";
 import { manifest as fileManager } from "./file-manager/manifest.js";
 import { migrations as fileManagerMigrations } from "./file-manager/migrations.js";
 import { manifest as hostStatus } from "./host-status/manifest.js";
+import { manifest as remoteDesktop } from "./remote-desktop/manifest.js";
 import { manifest as sshTerminal } from "./ssh-terminal/manifest.js";
 import { migrations as sshTerminalMigrations } from "./ssh-terminal/migrations.js";
 import { manifest as totp } from "./totp/manifest.js";
@@ -25,6 +26,10 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
     manifest: hostStatus,
     load: () => import("./host-status/index.js"),
+  },
+  {
+    manifest: remoteDesktop,
+    load: () => import("./remote-desktop/index.js"),
   },
   {
     manifest: sshTerminal,

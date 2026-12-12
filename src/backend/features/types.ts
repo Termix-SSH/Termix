@@ -16,6 +16,7 @@ import type {
 } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginTableDefinition } from "@termix-ssh/plugin-sdk/db";
 import type { PluginManifest } from "../plugins/manifest.js";
+import type { RawUpgradeHandler } from "../plugins/ws.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";
 
 /** Migration SQL per dialect, the same text the plugin shipped as files. */
@@ -64,6 +65,12 @@ export interface FeatureContext {
     route(
       path: string,
       handler: PluginWebSocketHandler,
+      options?: PluginWebSocketOptions,
+    ): void;
+    /** A raw upgrade at /plugin-ws/<id>/<path>, for code that owns its own WebSocketServer. */
+    upgrade(
+      path: string,
+      handler: RawUpgradeHandler,
       options?: PluginWebSocketOptions,
     ): void;
   };

@@ -2261,6 +2261,72 @@
     "POST /plugin-api/file-manager/smb/writeFile": {
       "access": "user",
       "permission": "file-manager.use"
+    },
+    "POST /plugin-api/remote-desktop/connect-host/:hostId": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
+    "GET /plugin-api/remote-desktop/connection/:connectId": {
+      "access": "user",
+      "note": "Keyed by a live connectId looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/remote-desktop/guacd-host/:hostId": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "resource": {
+        "kind": "host",
+        "min": "view"
+      }
+    },
+    "PUT /plugin-api/remote-desktop/guacd-host/:hostId": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
+    "GET /plugin-api/remote-desktop/live-sessions": {
+      "access": "user",
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "GET /plugin-api/remote-desktop/native-rdp": {
+      "access": "user"
+    },
+    "POST /plugin-api/remote-desktop/native-rdp": {
+      "access": "user",
+      "permission": "remote-desktop.sessions"
+    },
+    "GET /plugin-api/remote-desktop/sessions/:sessionId/recording": {
+      "access": "user",
+      "note": "Keyed by a live sessionId looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/remote-desktop/sessions/:sessionId/recording": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "note": "Keyed by a live sessionId looked up with the caller; none exists in the test data",
+      "body": {
+        "on": true
+      }
+    },
+    "GET /plugin-api/remote-desktop/status": {
+      "access": "user"
+    },
+    "POST /plugin-api/remote-desktop/token": {
+      "access": "user",
+      "permission": "remote-desktop.sessions"
+    },
+    "WS /plugin-ws/remote-desktop/display": {
+      "access": "public",
+      "note": "Public socket that checks its own one time token",
+      "expect": {
+        "anon": "any"
+      }
     }
   }
 }

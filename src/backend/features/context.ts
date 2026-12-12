@@ -12,7 +12,10 @@ import {
 } from "../database/db/dialect.js";
 import { registerTable } from "../plugins/data.js";
 import { createPluginRouter, unregisterPluginHttp } from "../plugins/http.js";
-import { registerPluginWsRoute } from "../plugins/ws.js";
+import {
+  registerPluginWsRoute,
+  registerPluginWsUpgrade,
+} from "../plugins/ws.js";
 import * as pluginSettings from "../plugins/settings.js";
 import * as serviceRegistry from "../plugins/service-registry.js";
 import { resolvePermission } from "../plugins/rbac.js";
@@ -87,6 +90,17 @@ export function createFeatureContext(
           "builtin",
         );
         bag.add(dispose, `WebSocket route "${path}"`);
+      },
+      upgrade: (path, handler, options) => {
+        const dispose = registerPluginWsUpgrade(
+          id,
+          path,
+          handler,
+          manifest.capabilities,
+          options,
+          "builtin",
+        );
+        bag.add(dispose, `WebSocket upgrade "${path}"`);
       },
     },
 

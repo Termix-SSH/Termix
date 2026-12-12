@@ -277,6 +277,7 @@ async function restartBackend(reason) {
     path.join(root, "src", "backend", "package.json"),
     path.join(root, "dist", "backend", "package.json"),
   );
+  require("./copy-feature-assets.cjs").run();
   const state = startBackend();
   try {
     await state.readyPromise;

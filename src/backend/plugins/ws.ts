@@ -41,7 +41,7 @@ import { embeddedHostRefused } from "../utils/embedded-host.js";
 
 const PLUGIN_WS_PREFIX = "/plugin-ws/";
 
-type RawUpgradeHandler = (
+export type RawUpgradeHandler = (
   request: IncomingMessage,
   socket: Duplex,
   head: Buffer,
@@ -421,6 +421,7 @@ export function registerPluginWsUpgrade(
   handler: RawUpgradeHandler,
   declared: readonly string[],
   options: PluginWebSocketOptions = {},
+  source: "plugin" | "builtin" = "plugin",
 ): () => void {
   const routeKey = key(pluginId, path);
   const normalized = normalizePath(path);
@@ -436,6 +437,7 @@ export function registerPluginWsUpgrade(
     path: normalized,
     options,
     declared,
+    builtIn: source === "builtin",
     rawHandler: handler,
     rawSockets: new Set(),
   });

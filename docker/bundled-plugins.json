@@ -314,17 +314,6 @@
       "tier": "full"
     },
     {
-      "id": "remote-desktop",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Remote-Desktop/releases/download/v1.4.5/remote-desktop-1.4.5.tmxplug",
-      "sha256": "ffe21b548c45912b15a37edb334cca88927fc8745417c3d3f7be37d872544773",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
-    },
-    {
       "id": "reverse-proxy",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Reverse-Proxy/releases/download/v1.2.2/reverse-proxy-1.2.2.tmxplug",

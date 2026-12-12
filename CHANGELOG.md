@@ -13,6 +13,7 @@
 - Authenticator codes, backup codes and passkeys are available on every install. Existing enrollments keep working
 - The host list includes online status on every install
 - Files open directly in the app: browse, edit and move files on SSH, FTP, WebDAV and SMB hosts. Saved bookmarks, recent files and transfer history are kept
+- Remote desktop opens directly in the app: RDP, VNC and Telnet with clipboard, audio, drives and resize. Saved connections, recording settings and guest links are kept
 - A plugin package that uses the id of a feature built into Termix is ignored, and its saved data is kept
 - Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work
 - Plugin screens take the app's colors from one list of theme colors
@@ -21,6 +22,7 @@
 
 - The terminal toolbar and its Files, Docker, Stats and Tunnels panels. Image upload and tmux detach are in the terminal menu
 - The Community layouts and themes setting. Layouts and themes from other authors always stay in their sandbox
+- RustDesk and Moonlight connections. Hosts that had one keep their other connections and show a note instead
 
 ## 26.12.1
 
