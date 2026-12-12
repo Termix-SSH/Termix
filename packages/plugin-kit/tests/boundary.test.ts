@@ -126,6 +126,25 @@ describe("plugin kit boundary", () => {
   });
 });
 
+describe("core and the kit", () => {
+  it("core's app code never imports the kit", () => {
+    const problems: string[] = [];
+    for (const file of walk(path.join(REPO, "src"))) {
+      if (!CODE.test(file)) continue;
+      // Core's tests may load the kit to check the bridge from both sides.
+      if (file.includes(`${path.sep}tests${path.sep}`)) continue;
+      const text = fs.readFileSync(file, "utf8");
+      for (const spec of specifiers(file, text)) {
+        const reaches = spec.startsWith(".")
+          ? inside(path.resolve(path.dirname(file), spec), KIT)
+          : spec.startsWith("@termix-ssh/plugin-kit");
+        if (reaches) problems.push(`${path.relative(REPO, file)}: ${spec}`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
 describe("SDK copies in the kit", () => {
   const SDK_SRC = path.join(REPO, "packages", "plugin-sdk", "src");
 
