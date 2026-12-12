@@ -41,6 +41,7 @@ import { setUiPreferenceSetter } from "./frame-ui-preferences";
 import { DataWatchHost } from "./data-watches";
 import { ForeignViewHost } from "./foreign-views";
 import { webSerialAvailable } from "./serial-bridge";
+import { frameThemeStyle } from "./frame-theme-tokens";
 
 const themeCssCache = new Map<string, string>();
 
@@ -109,7 +110,8 @@ export function FrameStateSync() {
       setSharedState({
         theme: {
           className: look.className,
-          style: look.style,
+          // Read once the theme sheet is in, which the class change waits for.
+          style: frameThemeStyle(look.style),
           mode: themeMode(applied),
           themeId: applied,
           css,
