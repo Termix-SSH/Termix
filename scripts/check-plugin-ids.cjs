@@ -1,38 +1,32 @@
 #!/usr/bin/env node
 /**
- * Core knows no plugin by name.
+ * Core names only the features built into it.
  *
- * Fails when anything under src/ spells a plugin id: a bare literal
- * ("docker"), a plugin route ("/plugin-api/docker/..."), or an action, slot
- * or permission id that starts with one ("docker.open"). What core needs from
- * a plugin comes through the registries instead. Regex literals are read too,
- * so /^\/plugin-api\/docker/ counts the same as "/plugin-api/docker".
+ * A built-in feature is a folder under src/backend/features/ with a
+ * manifest.ts. Core may spell those ids anywhere. Any other plugin id fails:
+ * a bare literal ("docker"), a plugin route ("/plugin-api/docker/..."), or an
+ * action, slot or permission id that starts with one ("docker.open"). What
+ * core needs from a plugin comes through the registries instead. Regex
+ * literals are read too, so /^\/plugin-api\/docker/ counts the same as
+ * "/plugin-api/docker".
  *
- * Plugins live in their own repos, so the ids are the official ones below
- * plus anything in docker/bundled-plugins.json and docker/plugin-tiers.json. electron/ and vite.config.ts
- * are read as well.
+ * Plugin ids are the official ones below plus anything in
+ * docker/bundled-plugins.json and docker/plugin-tiers.json. electron/ and
+ * vite.config.ts are read as well.
  *
  * src/backend/tests, src/ui/tests and src/ui/locales are exempt, and so is
- * src/backend/upgrade/: the one-time
- * 2.8 to 2.9 data moves have to name the plugin each piece of data moves to,
- * the same way LEGACY_TABLE_OWNERS in the SDK names the plugin that adopts
- * each legacy table.
- *
- * One plugin id is also an SSH term: "totp" is the one-time-code prompt kind
- * in keyboard-interactive auth, which the connect pipeline in
- * src/backend/hosts/connect/ classifies. It is not the login plugin.
+ * src/backend/upgrade/: data moves have to name the plugin each piece of data
+ * moves to.
  *
  * A few ids are also plain core words: the host "notes" column, the data
- * "backups" folder, the node "dns" module and "webauthn", the web standard
- * a passkey login method's kind is named after. On their own they are not
+ * "backups" folder and the node "dns" module. On their own they are not
  * counted, but their routes and dotted ids ("notes.list") still are.
  */
 
 const fs = require("node:fs");
 const path = require("node:path");
 
-const SSH_TERMS = new Set(["totp"]);
-const CORE_WORDS = new Set(["notes", "backups", "dns", "webauthn"]);
+const CORE_WORDS = new Set(["notes", "backups", "dns"]);
 
 const OFFICIAL_IDS = [
   "acme-ssl",
@@ -85,17 +79,32 @@ function paths(root) {
     bundled: path.join(root, "docker", "bundled-plugins.json"),
     tiers: path.join(root, "docker", "plugin-tiers.json"),
     extra: [path.join(root, "electron"), path.join(root, "vite.config.ts")],
+    features: path.join(src, "backend", "features"),
     exempt: [
       path.join(src, "backend", "upgrade"),
       path.join(src, "backend", "tests"),
       path.join(src, "ui", "tests"),
       path.join(src, "ui", "locales"),
     ],
-    sshConnect: path.join(src, "backend", "hosts", "connect"),
   };
 }
 
-function pluginIds(bundledFile, tiersFile) {
+/** Ids of the features built into core: folders with a manifest.ts. */
+function builtInIds(featuresDir) {
+  if (!fs.existsSync(featuresDir)) return new Set();
+  return new Set(
+    fs
+      .readdirSync(featuresDir, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() &&
+          fs.existsSync(path.join(featuresDir, entry.name, "manifest.ts")),
+      )
+      .map((entry) => entry.name),
+  );
+}
+
+function pluginIds(bundledFile, tiersFile, builtIn) {
   const ids = new Set(OFFICIAL_IDS);
   if (tiersFile && fs.existsSync(tiersFile)) {
     for (const id of Object.keys(
@@ -110,6 +119,7 @@ function pluginIds(bundledFile, tiersFile) {
       if (typeof entry?.id === "string") ids.add(entry.id);
     }
   }
+  for (const id of builtIn) ids.delete(id);
   return ids;
 }
 
@@ -160,8 +170,8 @@ function regexLiterals(source) {
 }
 
 function scan(root = path.resolve(__dirname, "..")) {
-  const { src, bundled, tiers, extra, exempt, sshConnect } = paths(root);
-  const ids = pluginIds(bundled, tiers);
+  const { src, bundled, tiers, features, extra, exempt } = paths(root);
+  const ids = pluginIds(bundled, tiers, builtInIds(features));
   const found = {};
   const add = (file, what) => {
     const key = path.relative(root, file).replaceAll("\\", "/");
@@ -178,10 +188,8 @@ function scan(root = path.resolve(__dirname, "..")) {
       .split("\n")
       .filter((line) => !/plugin-id-ok: \S/.test(line))
       .join("\n");
-    const inConnect = file.startsWith(sshConnect + path.sep);
     for (const text of literals(source)) {
-      const sshTerm = inConnect && SSH_TERMS.has(text);
-      if (ids.has(text) && !sshTerm && !CORE_WORDS.has(text)) add(file, text);
+      if (ids.has(text) && !CORE_WORDS.has(text)) add(file, text);
       for (const route of text.matchAll(
         /\/plugin-(?:api|ws|assets)\/([a-z0-9-]+)/g,
       )) {
@@ -196,8 +204,7 @@ function scan(root = path.resolve(__dirname, "..")) {
       )) {
         if (ids.has(route[1])) add(file, `/${pattern}/`);
       }
-      const sshTerm = inConnect && SSH_TERMS.has(pattern);
-      if (ids.has(pattern.replace(/^\^|\$$/g, "")) && !sshTerm) {
+      if (ids.has(pattern.replace(/^\^|\$$/g, ""))) {
         add(file, `/${pattern}/`);
       }
     }
@@ -215,7 +222,9 @@ function main() {
     return;
   }
   if (entries.length > 0) {
-    console.error("Core names plugins it should reach through a registry:");
+    console.error(
+      "Core names plugins that are not built in; reach them through a registry:",
+    );
     for (const [file, list] of entries) {
       console.error(`  ${file}: ${list.join(", ")}`);
     }
@@ -225,4 +234,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { scan, regexLiterals };
+module.exports = { scan, regexLiterals, builtInIds };

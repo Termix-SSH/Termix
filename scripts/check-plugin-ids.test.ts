@@ -5,10 +5,12 @@ import os from "node:os";
 import path from "node:path";
 
 const require = createRequire(import.meta.url);
-const { scan, regexLiterals } = require("./check-core-plugin-ids.cjs") as {
-  scan: (root: string) => Record<string, string[]>;
-  regexLiterals: (source: string) => string[];
-};
+const { scan, regexLiterals, builtInIds } =
+  require("./check-plugin-ids.cjs") as {
+    scan: (root: string) => Record<string, string[]>;
+    regexLiterals: (source: string) => string[];
+    builtInIds: (dir: string) => Set<string>;
+  };
 
 let root: string | null = null;
 
@@ -18,7 +20,7 @@ afterEach(() => {
 });
 
 function fixture(files: Record<string, string>): string {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), "core-plugin-ids-"));
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "plugin-ids-"));
   for (const [file, content] of Object.entries(files)) {
     const full = path.join(root, file);
     fs.mkdirSync(path.dirname(full), { recursive: true });
@@ -110,6 +112,55 @@ describe("scan beyond src", () => {
   it("skips a line marked plugin-id-ok with a reason", () => {
     const dir = fixture({
       "src/types/a.ts": 'const legacy = "docker"; // plugin-id-ok: 2.8 key\n',
+    });
+    expect(scan(dir)).toEqual({});
+  });
+});
+
+describe("built-in features", () => {
+  const feature = {
+    "src/backend/features/docker/manifest.ts": "export const manifest = {};\n",
+  };
+
+  it("reads built-in ids from feature folders with a manifest", () => {
+    const dir = fixture({
+      ...feature,
+      "src/backend/features/helpers/notes.md": "not a feature\n",
+    });
+    expect([...builtInIds(path.join(dir, "src/backend/features"))]).toEqual([
+      "docker",
+    ]);
+  });
+
+  it("lets core name a built-in feature anywhere", () => {
+    const dir = fixture({
+      ...feature,
+      "src/backend/features/docker/index.ts": 'const id = "docker";\n',
+      "src/backend/plugins/x.ts":
+        'open("/plugin-api/docker/list"); run("docker.open");\n',
+      "src/ui/features/docker/index.tsx": 'const id = "docker";\n',
+    });
+    expect(scan(dir)).toEqual({});
+  });
+
+  it("still fails other plugin ids, even inside a feature", () => {
+    const dir = fixture({
+      ...feature,
+      "src/backend/features/docker/index.ts":
+        'call("/plugin-api/tunnels/list");\n',
+    });
+    expect(scan(dir)).toEqual({
+      "src/backend/features/docker/index.ts": ["/plugin-api/tunnels"],
+    });
+  });
+
+  it("counts a built-in id from bundled-plugins.json as built in", () => {
+    const dir = fixture({
+      ...feature,
+      "docker/bundled-plugins.json": JSON.stringify({
+        plugins: [{ id: "docker", source: "tmxplug" }],
+      }),
+      "src/ui/x.ts": 'const a = "docker";\n',
     });
     expect(scan(dir)).toEqual({});
   });
