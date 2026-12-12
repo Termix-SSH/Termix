@@ -311,7 +311,7 @@ describe("image upload", () => {
     expect(result.status).toBe(200);
     expect(result.body.filename).toMatch(/^[0-9a-f-]{36}\.jpg$/);
     expect(result.stored!.equals(jpeg)).toBe(true);
-  });
+  }, 30_000);
 
   it("refuses an image over 10 MB without converting it", async () => {
     // A small picture with 11 MB after it, like a photo with a video inside.

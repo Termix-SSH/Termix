@@ -109,6 +109,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // Let the tap release timer run while the DOM still exists.
+  if (vi.isFakeTimers()) act(() => vi.runOnlyPendingTimers());
   vi.useRealTimers();
   cleanup();
   vi.restoreAllMocks();
@@ -200,6 +202,7 @@ describe("GuacamoleDisplay two-finger gesture ownership", () => {
       dispatchTouches(display, "touchend", [a], [bMoved]);
       dispatchTouches(toolbar, "touchend", [], [a]);
 
+      vi.useFakeTimers();
       client.sendMouseState.mockClear();
       tap(display);
 
@@ -224,6 +227,7 @@ describe("GuacamoleDisplay two-finger gesture ownership", () => {
     dispatchTouches(display, "touchend", [aMoved], [bMoved]);
     dispatchTouches(display, "touchend", [], [aMoved]);
 
+    vi.useFakeTimers();
     client.sendMouseState.mockClear();
     tap(display);
 
