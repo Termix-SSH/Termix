@@ -29,6 +29,7 @@
 - Plugin screens take the app's colors from one list of theme colors
 - The app has one built-in layout: the sidebar, tabs, settings and dashboard. People who picked the Original, Host, Terminal, Simple or Wall Display layout get it on their next login
 - The 13 themes are built in. Saved theme choices and the admin default theme keep working
+- The Homepage is part of the dashboard: one page and one grid with the dashboard cards and the Homepage widgets. Saved Homepage widgets show under the saved dashboard cards, and plugin widgets and cards keep working
 
 ### Fixed
 

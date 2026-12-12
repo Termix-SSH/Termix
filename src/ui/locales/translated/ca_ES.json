@@ -7849,6 +7849,334 @@
         "colorblindDark": "Fosc per a daltonisme",
         "colorblindLight": "Clar per a daltonisme"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Inici"
+      },
+      "dashboard": {
+        "serviceLinks": "Enllaços de serveis",
+        "homepagePreview": "Vista prèvia de la pàgina d'inici"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Enllaços de serveis",
+        "serviceLinksEmpty": "Encara no hi ha enllaços de serveis",
+        "serviceLinksAdd": "Afegeix",
+        "serviceLinksLabelPlaceholder": "El meu servei",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Introdueix una adreça web vàlida",
+        "serviceLinksAddFailed": "No s'ha pogut afegir l'enllaç del servei",
+        "serviceLinksDeleteConfirm": "Vols suprimir l'enllaç {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Afegeix un giny",
+        "noWidgetsInCategory": "No hi ha ginys en aquesta categoria",
+        "editWidget": "Edita el giny",
+        "zoomIn": "Amplia",
+        "zoomOut": "Redueix",
+        "resetView": "Restableix la vista",
+        "lockLayout": "Bloqueja la disposició",
+        "unlockLayout": "Desbloqueja la disposició",
+        "noWidgets": "Obre Personalitza per afegir el teu primer giny",
+        "openFullView": "Obre la vista completa",
+        "previewTitle": "Vista prèvia de la pàgina d'inici",
+        "cancel": "Cancel·la",
+        "save": "Desa",
+        "title_label": "Títol",
+        "widgetTitlePlaceholder": "Títol del giny (opcional)",
+        "url": "URL",
+        "imageUrl": "URL d'imatge personalitzada",
+        "imageUrlHint": "Deixa-ho en blanc per utilitzar automàticament el favicon del lloc",
+        "showImage": "Mostra la imatge",
+        "description": "Descripció",
+        "color": "Color",
+        "timezone": "Zona horària",
+        "invalidTimezone": "Zona horària no vàlida. Utilitza un nom IANA com America/New_York",
+        "showSeconds": "Mostra els segons",
+        "format12h": "12 hores",
+        "content": "Contingut",
+        "backgroundColor": "Color de fons",
+        "addLink": "Afegeix un enllaç",
+        "linkLabel": "Etiqueta",
+        "categoryLinks": "Enllaços",
+        "categoryInfo": "Informació",
+        "categorySystem": "Sistema",
+        "copyLink": "Copia l'enllaç",
+        "linkCopied": "Enllaç copiat!",
+        "location": "Ubicació",
+        "temperatureUnit": "Unitat de temperatura",
+        "showForecast": "Mostra la previsió de 3 dies",
+        "scrolling": "Permet el desplaçament",
+        "feedUrl": "URL del canal",
+        "maxItems": "Elements màxims",
+        "showDescription": "Mostra la descripció",
+        "widgetRssName": "Canal RSS",
+        "rssNoFeedUrl": "Configura una URL de canal a la configuració del giny",
+        "rssLoadError": "No s'ha pogut carregar el canal",
+        "rssNoItems": "No hi ha elements",
+        "noHostSelected": "No s'ha seleccionat cap amfitrió",
+        "displayedMetrics": "Mètriques mostrades",
+        "metricCpu": "CPU",
+        "metricMemory": "Memòria",
+        "metricDisk": "Disc",
+        "metricUptime": "Temps de funcionament",
+        "metricSystem": "Sistema",
+        "metricNetwork": "Xarxa",
+        "metricProcesses": "Processos",
+        "categoryMonitoring": "Monitoratge",
+        "noPingUrls": "No hi ha URL configurades",
+        "pingLabel": "Etiqueta",
+        "addPingUrl": "Afegeix URL",
+        "showLatency": "Mostra la latència",
+        "refreshInterval": "Interval d'actualització",
+        "seconds": "segons",
+        "filterActivityTypes": "Filtra tipus",
+        "filterTypesHint": "Deixa-ho buit per mostrar-ho tot",
+        "showTimestamp": "Mostra la marca de temps",
+        "uptimeUnavailable": "Temps de funcionament no disponible",
+        "uptimeLabel": "Temps de funcionament",
+        "overviewVersion": "Versió",
+        "overviewUpdateLabel": "Actualització",
+        "overviewUpdateAvailable": "Actualització disponible",
+        "overviewDatabase": "Base de dades",
+        "overviewUptime": "Temps de funcionament",
+        "noHosts": "No hi ha amfitrions configurats",
+        "hostGridHosts": "Amfitrions",
+        "hostGridAllHint": "Deixa-ho buit per mostrar tots els amfitrions",
+        "columns": "Columnes",
+        "showIp": "Mostra l'adreça IP",
+        "layout": "Disposició",
+        "showStatus": "Mostra l'estat",
+        "noActivity": "No hi ha activitat",
+        "widgetPingStatusName": "Estat del ping",
+        "widgetRecentActivityName": "Activitat recent",
+        "sshTerminalNoHost": "No hi ha amfitrió configurat",
+        "sshTerminalConnect": "Connecta",
+        "sshTerminalAutoConnect": "Connexió automàtica en carregar",
+        "connectionTypes": "Tipus de connexió",
+        "calMon": "dl",
+        "calTue": "dm",
+        "calWed": "dc",
+        "calThu": "dj",
+        "calFri": "dv",
+        "calSat": "ds",
+        "calSun": "dg",
+        "startOnMonday": "Comença la setmana el dilluns",
+        "countdownNoDate": "No s'ha establert cap data objectiu",
+        "countdownPast": "L'esdeveniment ja ha passat",
+        "countdownDays": "dies",
+        "countdownHours": "h",
+        "countdownMinutes": "min",
+        "countdownSeconds": "s",
+        "countdownLabel": "Etiqueta",
+        "countdownLabelPlaceholder": "p. ex. Dia del llançament",
+        "countdownShowDays": "Mostra els dies",
+        "countdownShowHours": "Mostra les hores",
+        "targetDate": "Data objectiu",
+        "searchEngine": "Motor de cerca",
+        "customSearchUrl": "URL de cerca personalitzada",
+        "searchPlaceholder": "Cerca...",
+        "searchGo": "Ves",
+        "searchPlaceholderLabel": "Text de lloc reservat",
+        "searchPlaceholderHint": "Text mostrat dins del camp de cerca",
+        "openInNewTab": "Obre en una nova pestanya",
+        "searchQueryPlaceholder": "Introdueix la consulta...",
+        "noSearchShortcuts": "No hi ha dreceres configurades",
+        "addSearchShortcut": "Afegeix una drecera",
+        "fontSize": "Mida de la font",
+        "textAlign": "Alineació del text",
+        "fontWeight": "Pes de la font",
+        "clearColor": "Esborra el color",
+        "imageFit": "Ajust de la imatge",
+        "imageLinkUrl": "URL de l'enllaç",
+        "noImage": "No s'ha establert cap URL d'imatge",
+        "altText": "Text alternatiu",
+        "altTextPlaceholder": "Descriu la imatge",
+        "renderMarkdown": "Renderitza Markdown",
+        "displayMode": "Mode de visualització",
+        "displayField": "Camp de visualització",
+        "jsonPath": "Camí JSON",
+        "customApiLabel": "Etiqueta",
+        "customApiLabelPlaceholder": "p. ex. Temperatura",
+        "customApiUnit": "Unitat",
+        "customApiNoUrl": "No hi ha cap URL d'API configurada",
+        "customApiError": "No s'ha pogut obtenir",
+        "customApiNotArray": "La resposta no és una matriu",
+        "addService": "Afegeix un servei",
+        "showLabels": "Mostra les etiquetes",
+        "iconSize": "Mida de la icona",
+        "noDashboardLinks": "No hi ha enllaços de tauler de control configurats",
+        "noLimit": "Sense límit",
+        "sectionHeading": "Títol de la secció",
+        "addSection": "Afegeix una secció",
+        "compactMode": "Mode compacte",
+        "selectHosts": "Selecciona amfitrions",
+        "listLayout": "Llista",
+        "gridLayout": "Graella",
+        "configureUrl": "Estableix una URL a la configuració del giny",
+        "embedFailed": "No s'ha pogut obrir aquesta pàgina",
+        "embeddedContent": "Contingut incrustat",
+        "noBookmarks": "No hi ha marcadors",
+        "noSections": "No hi ha cap secció configurada",
+        "noServices": "No hi ha cap servei configurat",
+        "configureLocation": "Estableix una ubicació a la configuració del giny",
+        "bannerTextPlaceholder": "Text del banner",
+        "serviceNamePlaceholder": "El meu servei",
+        "emptyNote": "Nota buida...",
+        "weatherLoadFailed": "No s'ha pogut carregar el temps per a «{{location}}»",
+        "feelsLike": "Sensació tèrmica de {{temperature}}",
+        "timezonePlaceholder": "America/New_York (deixa-ho buit per a l'horari local)",
+        "notesPlaceholder": "Escriu les teves notes aquí...",
+        "locationPlaceholder": "Nova York, Londres, Tòquio...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Marcadors",
+            "description": "Una llista d'enllaços ràpids"
+          },
+          "calendar": {
+            "name": "Calendari",
+            "description": "Un calendari mensual amb avui ressaltat"
+          },
+          "clock": {
+            "name": "Rellotge",
+            "description": "Un rellotge en directe amb zona horària configurable"
+          },
+          "countdown": {
+            "name": "Comptador enrere",
+            "description": "Compta enrere fins a una data i hora objectiu"
+          },
+          "custom_api": {
+            "name": "API personalitzada",
+            "description": "Obté i mostra dades de qualsevol API JSON"
+          },
+          "dashboard_links": {
+            "name": "Enllaços del tauler de control",
+            "description": "Mostra els enllaços de serveis del tauler de control desats"
+          },
+          "folder": {
+            "name": "Carpeta",
+            "description": "Un títol per a un grup de ginys"
+          },
+          "host_grid": {
+            "name": "Graella d'amfitrions",
+            "description": "Graella de visió general de l'estat en directe de tots els vostres amfitrions SSH"
+          },
+          "host_status": {
+            "name": "Estat de l'amfitrió",
+            "description": "Mostra l'estat en directe i les mètriques d'un amfitrió SSH"
+          },
+          "iframe_embed": {
+            "name": "Incrustació iFrame",
+            "description": "Incrusta qualsevol URL en un iframe"
+          },
+          "image_widget": {
+            "name": "Imatge",
+            "description": "Mostra qualsevol imatge des d'una URL"
+          },
+          "link_tree": {
+            "name": "Arbre d'enllaços",
+            "description": "Enllaços agrupats organitzats en seccions amb etiquetes"
+          },
+          "markdown_notes": {
+            "name": "Notes Markdown",
+            "description": "Notes amb renderitzat Markdown opcional i edició en línia"
+          },
+          "notes": {
+            "name": "Notes",
+            "description": "Un giny de notes de text"
+          },
+          "ping_status": {
+            "name": "Estat del ping",
+            "description": "Comprova si les URL o els serveis són accessibles"
+          },
+          "quick_connect": {
+            "name": "Connexió ràpida",
+            "description": "Inicia el terminal, fitxers, Docker, túnels i més per als vostres amfitrions"
+          },
+          "recent_activity": {
+            "name": "Activitat recent",
+            "description": "Mostra l'activitat recent del terminal, Docker, fitxers i túnels"
+          },
+          "rss_feed": {
+            "name": "Flux RSS",
+            "description": "Mostra elements d'un flux RSS o Atom"
+          },
+          "search_bar": {
+            "name": "Barra de cerca",
+            "description": "Cerca ràpida amb Google, DuckDuckGo, Bing o un motor personalitzat"
+          },
+          "search_links": {
+            "name": "Dreceres de cerca",
+            "description": "Botons ràpids per cercar en diferents motors"
+          },
+          "service_grid": {
+            "name": "Graella de serveis",
+            "description": "Una graella de mosaics de serveis amb icones i enllaços"
+          },
+          "service_link": {
+            "name": "Enllaç de servei",
+            "description": "Un mosaic clicable que enllaça a una URL de servei"
+          },
+          "ssh_terminal": {
+            "name": "Terminal SSH",
+            "description": "Un terminal SSH en línia connectat a un amfitrió configurat"
+          },
+          "system_overview": {
+            "name": "Visió general del sistema",
+            "description": "Versió de Termix, salut de la base de dades i temps de funcionament d'un cop d'ull"
+          },
+          "termix_uptime": {
+            "name": "Temps de funcionament de Termix",
+            "description": "Mostra fa quant de temps que el servidor Termix està en funcionament"
+          },
+          "text_banner": {
+            "name": "Banderola de text",
+            "description": "Una etiqueta de text estilitzada per a seccions i capçaleres"
+          },
+          "weather": {
+            "name": "Meteo",
+            "description": "Meteo en directe per a qualsevol ubicació"
+          },
+          "docker_widget": {
+            "name": "Gestor de Docker",
+            "description": "Gestor de contenidors Docker incrustat per a un amfitrió configurat"
+          },
+          "file_manager_widget": {
+            "name": "Gestor de fitxers",
+            "description": "Gestor de fitxers SFTP incrustat per a un amfitrió configurat"
+          },
+          "tunnel_widget": {
+            "name": "Gestor de túnels",
+            "description": "Gestor de túnels SSH incrustat per a un amfitrió configurat"
+          },
+          "metrics_chart": {
+            "name": "Gràfic de mètriques",
+            "description": "Gràfic històric de CPU, memòria, disc o xarxa per a un amfitrió"
+          }
+        },
+        "deleteWidgetConfirm": "Voleu suprimir aquest giny?",
+        "customize": "Personalitza"
+      },
+      "permissions": {
+        "use": {
+          "title": "Utilitzar la pàgina d'inici",
+          "description": "Visualitza i edita els enllaços del tauler de control i de la pàgina d'inici."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Amfitrions privats permesos",
+          "description": "Noms d'amfitrió o adreces IP privades o de bucle exactes per als ginyos d'Estat del ping i API personalitzada. Separeu les entrades amb comes o salts de línia; ometeu els esquemes, ports i camins. Deixar-ho buit bloqueja els destinataris privats."
+        },
+        "privateCertificateAuthority": {
+          "label": "Autoritat de certificació privada (PEM)",
+          "description": "Paquet de CA de confiança opcional per als amfitrions de la llista permesa. La verificació de certificats roman activada. Deixeu-ho buit per utilitzar el magatzem de confiança del sistema."
+        }
+      },
+      "plugin": {
+        "name": "Pàgina d'inici",
+        "description": "Una pàgina de widgets arrossega i deixa anar per als teus servidors i serveis, juntament amb enllaços de serveis per al tauler de control."
+      }
     }
   }
 }

@@ -105,7 +105,7 @@ export function activate(app: TermixApp): void {
       canUse && (!context?.host || dockerEnabled(context.host as object)),
   });
 
-  const homepageWidgets = "homepage.widgets"; // plugin-id-ok: Homepage widget extension
+  const homepageWidgets = "homepage.widgets";
   app.registerExtension(homepageWidgets, dockerWidget);
 
   registerTreeChildren(

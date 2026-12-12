@@ -110,13 +110,6 @@
       "tier": "full"
     },
     {
-      "id": "homepage",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Homepage/releases/download/v1.2.4/homepage-1.2.4.tmxplug",
-      "sha256": "58a326200b30aafc8bd2bea723b8cd7fa2eebb94289be3a1461143124e26221d",
-      "tier": "full"
-    },
-    {
       "id": "hosts-config",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Hosts-Config/releases/download/v1.2.1/hosts-config-1.2.1.tmxplug",

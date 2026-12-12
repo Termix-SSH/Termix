@@ -7988,6 +7988,334 @@
         "colorblindDark": "Temna za barvno slepoto",
         "colorblindLight": "Svetla za barvno slepoto"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Domovna stran"
+      },
+      "dashboard": {
+        "serviceLinks": "Povezave do storitev",
+        "homepagePreview": "Predogled domovne strani"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Povezave do storitev",
+        "serviceLinksEmpty": "Še ni povezav do storitev",
+        "serviceLinksAdd": "Dodaj",
+        "serviceLinksLabelPlaceholder": "Moja storitev",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Vnesite veljaven spletni naslov",
+        "serviceLinksAddFailed": "Dodajanje povezave do storitve ni uspelo",
+        "serviceLinksDeleteConfirm": "Izbrišete povezavo {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Dodaj vtičnik",
+        "noWidgetsInCategory": "V tej kategoriji ni vtičnikov",
+        "editWidget": "Uredi vtičnik",
+        "zoomIn": "Povečaj",
+        "zoomOut": "Pomanjšaj",
+        "resetView": "Ponastavi pogled",
+        "lockLayout": "Zakleni razporeditev",
+        "unlockLayout": "Odkleni razporeditev",
+        "noWidgets": "Odprite Prilagodi, da dodate svoj prvi vtičnik",
+        "openFullView": "Odpri celoten pogled",
+        "previewTitle": "Predogled domovne strani",
+        "cancel": "Prekliči",
+        "save": "Shrani",
+        "title_label": "Naslov",
+        "widgetTitlePlaceholder": "Naslov vtičnika (izbirno)",
+        "url": "URL",
+        "imageUrl": "URL prilagojene slike",
+        "imageUrlHint": "Pustite prazno za samodejno uporabo ikone spletnega mesta",
+        "showImage": "Prikaži sliko",
+        "description": "Opis",
+        "color": "Barva",
+        "timezone": "Časovni pas",
+        "invalidTimezone": "Neveljaven časovni pas. Uporabite IANA ime, na primer America/New_York",
+        "showSeconds": "Prikaži sekunde",
+        "format12h": "12-urna",
+        "content": "Vsebina",
+        "backgroundColor": "Barva ozadja",
+        "addLink": "Dodaj povezavo",
+        "linkLabel": "Oznaka",
+        "categoryLinks": "Povezave",
+        "categoryInfo": "Informacije",
+        "categorySystem": "Sistem",
+        "copyLink": "Kopiraj povezavo",
+        "linkCopied": "Povezava kopirana!",
+        "location": "Lokacija",
+        "temperatureUnit": "Enota za temperaturo",
+        "showForecast": "Prikaži 3-dnevno napoved",
+        "scrolling": "Dovoli pomikanje",
+        "feedUrl": "URL vira",
+        "maxItems": "Največje število elementov",
+        "showDescription": "Prikaži opis",
+        "widgetRssName": "RSS vir",
+        "rssNoFeedUrl": "V nastavitvah vtičnika konfigurirajte URL vira",
+        "rssLoadError": "Nalaganje vira ni uspelo",
+        "rssNoItems": "Ni elementov",
+        "noHostSelected": "Ni izbranega gostitelja",
+        "displayedMetrics": "Prikazane metrike",
+        "metricCpu": "CPU",
+        "metricMemory": "Pomnilnik",
+        "metricDisk": "Disk",
+        "metricUptime": "Čas delovanja",
+        "metricSystem": "Sistem",
+        "metricNetwork": "Omrežje",
+        "metricProcesses": "Postopki",
+        "categoryMonitoring": "Nadzor",
+        "noPingUrls": "Ni konfiguriranih URL-jev",
+        "pingLabel": "Oznaka",
+        "addPingUrl": "Dodaj URL",
+        "showLatency": "Prikaži zamudo",
+        "refreshInterval": "Interval osveževanja",
+        "seconds": "sekund",
+        "filterActivityTypes": "Filtriraj vrste",
+        "filterTypesHint": "Pustite prazno za prikaz vseh",
+        "showTimestamp": "Prikaži časovni žig",
+        "uptimeUnavailable": "Čas delovanja ni na voljo",
+        "uptimeLabel": "Čas delovanja",
+        "overviewVersion": "Različica",
+        "overviewUpdateLabel": "Posodobitev",
+        "overviewUpdateAvailable": "Na voljo je posodobitev",
+        "overviewDatabase": "Baza podatkov",
+        "overviewUptime": "Čas delovanja",
+        "noHosts": "Ni konfiguriranih gostiteljev",
+        "hostGridHosts": "Gostitelji",
+        "hostGridAllHint": "Pustite prazno za prikaz vseh gostiteljev",
+        "columns": "Stolpci",
+        "showIp": "Prikaži IP naslov",
+        "layout": "Razporeditev",
+        "showStatus": "Prikaži stanje",
+        "noActivity": "Ni aktivnosti",
+        "widgetPingStatusName": "Stanje pinga",
+        "widgetRecentActivityName": "Nedavna aktivnost",
+        "sshTerminalNoHost": "Ni konfiguriranega gostitelja",
+        "sshTerminalConnect": "Poveži",
+        "sshTerminalAutoConnect": "Samodejno povezovanje ob nalaganju",
+        "connectionTypes": "Vrste povezav",
+        "calMon": "Po",
+        "calTue": "To",
+        "calWed": "Sr",
+        "calThu": "Če",
+        "calFri": "Pe",
+        "calSat": "So",
+        "calSun": "Ne",
+        "startOnMonday": "Teden začne se s ponedeljkom",
+        "countdownNoDate": "Ni nastavljene ciljne datume",
+        "countdownPast": "Dogodek je minil",
+        "countdownDays": "dni",
+        "countdownHours": "ur",
+        "countdownMinutes": "min",
+        "countdownSeconds": "sek",
+        "countdownLabel": "Oznaka",
+        "countdownLabelPlaceholder": "npr. Dan lansiranja",
+        "countdownShowDays": "Prikaži dni",
+        "countdownShowHours": "Prikaži ure",
+        "targetDate": "Ciljni datum",
+        "searchEngine": "Iskalnik",
+        "customSearchUrl": "URL po meri za iskanje",
+        "searchPlaceholder": "Išči...",
+        "searchGo": "Pošlji",
+        "searchPlaceholderLabel": "Besedilo na začetku",
+        "searchPlaceholderHint": "Besedilo, prikazano v iskalnem polju",
+        "openInNewTab": "Odpri v novem zavihku",
+        "searchQueryPlaceholder": "Vnesite poizvedbo...",
+        "noSearchShortcuts": "Ni nastavljenih bližnjic",
+        "addSearchShortcut": "Dodaj bližnjico",
+        "fontSize": "Velikost pisave",
+        "textAlign": "Poravnava besedila",
+        "fontWeight": "Debelina pisave",
+        "clearColor": "Počisti barvo",
+        "imageFit": "Prilagajanje slike",
+        "imageLinkUrl": "URL povezave",
+        "noImage": "URL slike ni nastavljen",
+        "altText": "Alternativno besedilo",
+        "altTextPlaceholder": "Opišite sliko",
+        "renderMarkdown": "Uporabi Markdown",
+        "displayMode": "Način prikaza",
+        "displayField": "Prikazano polje",
+        "jsonPath": "JSON pot",
+        "customApiLabel": "Oznaka",
+        "customApiLabelPlaceholder": "npr. Temperatura",
+        "customApiUnit": "Enota",
+        "customApiNoUrl": "URL API-ja ni nastavljen",
+        "customApiError": "Pridobivanje ni uspelo",
+        "customApiNotArray": "Odgovor ni seznam",
+        "addService": "Dodaj storitev",
+        "showLabels": "Prikaži oznake",
+        "iconSize": "Velikost ikone",
+        "noDashboardLinks": "Ni nastavljenih povezav do nadzorne plošče",
+        "noLimit": "Brez omejitve",
+        "sectionHeading": "Naslov razdelka",
+        "addSection": "Dodaj razdelek",
+        "compactMode": "Kompaktni način",
+        "selectHosts": "Izberi gostitelje",
+        "listLayout": "Seznam",
+        "gridLayout": "Mreža",
+        "configureUrl": "Nastavite URL v nastavitvah pripomočka",
+        "embedFailed": "Te strani ni bilo mogoče odpreti",
+        "embeddedContent": "Vdelana vsebina",
+        "noBookmarks": "Ni zaznamkov",
+        "noSections": "Ni nastavljenih razdelkov",
+        "noServices": "Ni nastavljenih storitev",
+        "configureLocation": "Nastavite lokacijo v nastavitvah pripomočka",
+        "bannerTextPlaceholder": "Besedilo pasice",
+        "serviceNamePlaceholder": "Moja storitev",
+        "emptyNote": "Prazna opomba...",
+        "weatherLoadFailed": "Ni bilo mogoče naložiti vremena za \"{{location}}\"",
+        "feelsLike": "Zdi se kot {{temperature}}",
+        "timezonePlaceholder": "America/New_York (pustite prazno za lokalno)",
+        "notesPlaceholder": "Tukaj zapišite svoje opombe...",
+        "locationPlaceholder": "New York, London, Tokyo...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Zaznamki",
+            "description": "Seznam hitrih povezav"
+          },
+          "calendar": {
+            "name": "Koledar",
+            "description": "Mesečni koledar s poudarkom na današnjem dnevu"
+          },
+          "clock": {
+            "name": "Ura",
+            "description": "Živa ura z nastavljivim časovnim pasom"
+          },
+          "countdown": {
+            "name": "Obratno štetje",
+            "description": "Šteje nazaj do ciljnega datuma in časa"
+          },
+          "custom_api": {
+            "name": "Lastni API",
+            "description": "Pridobi in prikaži podatke iz poljubnega JSON API-ja"
+          },
+          "dashboard_links": {
+            "name": "Povezave do nadzorne plošče",
+            "description": "Prikaže vaše shranjene povezave do storitev na nadzorni plošči"
+          },
+          "folder": {
+            "name": "Mapa",
+            "description": "Naslov za skupino vtičnikov"
+          },
+          "host_grid": {
+            "name": "Mreža gostiteljev",
+            "description": "Mreža za pregled stanja v živo za vse vaše SSH gostitelje"
+          },
+          "host_status": {
+            "name": "Stanje gostitelja",
+            "description": "Prikaže stanje v živo in metrike za SSH gostitelja"
+          },
+          "iframe_embed": {
+            "name": "Vdelava iFrame",
+            "description": "Vdelajte poljubno URL v iFrame"
+          },
+          "image_widget": {
+            "name": "Slika",
+            "description": "Prikažite poljubno sliko iz URL-ja"
+          },
+          "link_tree": {
+            "name": "Drevo povezav",
+            "description": "Združene povezave, organizirane v označene razdele"
+          },
+          "markdown_notes": {
+            "name": "Markdown opombe",
+            "description": "Opombe z izbirnim prikazom Markdown in urejanjem v vrstici"
+          },
+          "notes": {
+            "name": "Opombe",
+            "description": "Besedilni pripomoček za opombe"
+          },
+          "ping_status": {
+            "name": "Stanje pinga",
+            "description": "Preverite, ali so URL-ji ali storitve dosegljive"
+          },
+          "quick_connect": {
+            "name": "Hitra povezava",
+            "description": "Zaženite terminal, datoteke, Docker, tunele in več za vaše gostitelje"
+          },
+          "recent_activity": {
+            "name": "Nedavna aktivnost",
+            "description": "Prikaže nedavno aktivnost terminala, Dockerja, datotek in tunelov"
+          },
+          "rss_feed": {
+            "name": "RSS vir",
+            "description": "Prikažite elemente iz RSS ali Atom vira"
+          },
+          "search_bar": {
+            "name": "Iskalna vrstica",
+            "description": "Hitro iskanje z Google, DuckDuckGo, Bing ali prilagojenim iskalnikom"
+          },
+          "search_links": {
+            "name": "Iskalne bližnjice",
+            "description": "Hitri gumbi za iskanje z različnimi iskalniki"
+          },
+          "service_grid": {
+            "name": "Mreža storitev",
+            "description": "Mreža ploščic storitev z ikonami in povezavami"
+          },
+          "service_link": {
+            "name": "Povezava do storitve",
+            "description": "Klikljiva ploščica, ki vodi do URL-ja storitve"
+          },
+          "ssh_terminal": {
+            "name": "SSH terminal",
+            "description": "Vdelani SSH terminal, povezan s konfiguriranim gostiteljem"
+          },
+          "system_overview": {
+            "name": "Pregled sistema",
+            "description": "Različica Termixa, zdravje baze podatkov in čas delovanja na hitro"
+          },
+          "termix_uptime": {
+            "name": "Čas delovanja Termixa",
+            "description": "Prikaže, kako dolgo je strežnik Termix v delovanju"
+          },
+          "text_banner": {
+            "name": "Besedilni baner",
+            "description": "Oblikovana besedilna oznaka za razdele in naslove"
+          },
+          "weather": {
+            "name": "Vreme",
+            "description": "Vreme v živo za poljubno lokacijo"
+          },
+          "docker_widget": {
+            "name": "Upravitelj Dockerja",
+            "description": "Vdelani upravitelj Docker kontejnerjev za konfiguriranega gostitelja"
+          },
+          "file_manager_widget": {
+            "name": "Upravitelj datotek",
+            "description": "Vdelani SFTP upravitelj datotek za konfiguriranega gostitelja"
+          },
+          "tunnel_widget": {
+            "name": "Upravitelj tunelov",
+            "description": "Vdelani SSH upravitelj tunelov za konfiguriranega gostitelja"
+          },
+          "metrics_chart": {
+            "name": "Grafikon metrik",
+            "description": "Zgodovinski grafikon CPU, pomnilnika, diska ali omrežja za gostitelja"
+          }
+        },
+        "deleteWidgetConfirm": "Izbrišete ta pripomoček?",
+        "customize": "Prilagodi"
+      },
+      "permissions": {
+        "use": {
+          "title": "Uporaba domače strani",
+          "description": "Ogled in urejanje povezav do storitev na domači strani in nadzorni plošči."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Dovoljeni zasebni gostitelji",
+          "description": "Natančna zasebna ali zanka gostiteljska imena/IP-ji za pripomočka Stanje pinga in Prilagojeni API. Vnos ločite z vejicami ali novimi vrsticami; izpustite sheme, porte in poti. Prazno polje onemogoči zasebne cilje."
+        },
+        "privateCertificateAuthority": {
+          "label": "Zasebna certifikatna oblast (PEM)",
+          "description": "Izbirni zaupani paket CA za gostitelje na seznamu dovoljenih. Preverjanje certifikatov ostaja omogočeno. Pustite prazno za uporabo sistemskega sklada zaupanja."
+        }
+      },
+      "plugin": {
+        "name": "Domača stran",
+        "description": "Vleknite in spustite stran z vidžeti za vaše strežnike in storitve ter povezave do storitev za nadzorno ploščo."
+      }
     }
   }
 }

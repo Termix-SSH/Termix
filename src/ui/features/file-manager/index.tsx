@@ -233,7 +233,7 @@ export function activate(app: TermixApp): void {
   });
 
   // The Homepage plugin reads this extension.
-  const homepageWidgets = "homepage.widgets"; // plugin-id-ok: Homepage widget extension
+  const homepageWidgets = "homepage.widgets";
   app.registerExtension(homepageWidgets, {
     id: "file_manager_widget",
     name: "File Manager",

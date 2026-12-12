@@ -112,7 +112,7 @@ export async function activate(app: TermixApp): Promise<void> {
     component: MetricsHostSection,
   });
 
-  const homepageWidgets = "homepage.widgets"; // plugin-id-ok: Homepage widget extension
+  const homepageWidgets = "homepage.widgets";
   app.registerExtension(homepageWidgets, metricsChartWidget);
 
   // Live CPU, memory and disk bars in the terminal toolbar's expanded view.
@@ -151,7 +151,7 @@ export async function activate(app: TermixApp): Promise<void> {
   });
 
   // The numbers in the homepage's host status widget.
-  const homepageHost = "homepage.hostMetrics"; // plugin-id-ok: Homepage slot
+  const homepageHost = "homepage.hostMetrics";
   app.registerSlotContribution(homepageHost, {
     actionId: "host-metrics.homepageHost",
     titleKey: "nav.hostMetrics",

@@ -7710,6 +7710,334 @@
         "colorblindDark": "Σκούρο για χρωματική τυφλότητα",
         "colorblindLight": "Ανοιχτό για χρωματική τυφλότητα"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Αρχική σελίδα"
+      },
+      "dashboard": {
+        "serviceLinks": "Σύνδεσμοι υπηρεσιών",
+        "homepagePreview": "Προεπισκόπηση αρχικής σελίδας"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Σύνδεσμοι υπηρεσιών",
+        "serviceLinksEmpty": "Δεν υπάρχουν ακόμη σύνδεσμοι υπηρεσιών",
+        "serviceLinksAdd": "Προσθήκη",
+        "serviceLinksLabelPlaceholder": "Η υπηρεσία μου",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Εισάγετε μια έγκυρη διεύθυνση ιστού",
+        "serviceLinksAddFailed": "Αποτυχία προσθήκης συνδέσμου υπηρεσίας",
+        "serviceLinksDeleteConfirm": "Διαγραφή του συνδέσμου {{name}};"
+      },
+      "homepage": {
+        "addWidget": "Προσθήκη widget",
+        "noWidgetsInCategory": "Δεν υπάρχουν widgets σε αυτή την κατηγορία",
+        "editWidget": "Επεξεργασία widget",
+        "zoomIn": "Μεγέθυνση",
+        "zoomOut": "Σμίκρυνση",
+        "resetView": "Επαναφορά προβολής",
+        "lockLayout": "Κλείδωμα διάταξης",
+        "unlockLayout": "Ξεκλείδωμα διάταξης",
+        "noWidgets": "Ανοίξτε την επιλογή Προσαρμογή για να προσθέσετε το πρώτο σας widget",
+        "openFullView": "Άνοιγμα πλήρους προβολής",
+        "previewTitle": "Προεπισκόπηση αρχικής σελίδας",
+        "cancel": "Ακύρωση",
+        "save": "Αποθήκευση",
+        "title_label": "Τίτλος",
+        "widgetTitlePlaceholder": "Τίτλος widget (προαιρετικό)",
+        "url": "URL",
+        "imageUrl": "Προσαρμοσμένο URL εικόνας",
+        "imageUrlHint": "Αφήστε κενό για αυτόματη χρήση του favicon του ιστότοπου",
+        "showImage": "Εμφάνιση εικόνας",
+        "description": "Περιγραφή",
+        "color": "Χρώμα",
+        "timezone": "Ζώνη ώρας",
+        "invalidTimezone": "Μη έγκυρη ζώνη ώρας. Χρησιμοποιήστε ένα όνομα IANA όπως America/New_York",
+        "showSeconds": "Εμφάνιση δευτερολέπτων",
+        "format12h": "12ωρο",
+        "content": "Περιεχόμενο",
+        "backgroundColor": "Χρώμα φόντου",
+        "addLink": "Προσθήκη συνδέσμου",
+        "linkLabel": "Ετικέτα",
+        "categoryLinks": "Σύνδεσμοι",
+        "categoryInfo": "Πληροφορίες",
+        "categorySystem": "Σύστημα",
+        "copyLink": "Αντιγραφή συνδέσμου",
+        "linkCopied": "Ο σύνδεσμος αντιγράφηκε!",
+        "location": "Τοποθεσία",
+        "temperatureUnit": "Μονάδα θερμοκρασίας",
+        "showForecast": "Εμφάνιση πρόβλεψης 3 ημερών",
+        "scrolling": "Επιτρέψτε κύλιση",
+        "feedUrl": "URL ροής",
+        "maxItems": "Μέγιστο αριθμό στοιχείων",
+        "showDescription": "Εμφάνιση περιγραφής",
+        "widgetRssName": "Ροή RSS",
+        "rssNoFeedUrl": "Διαμορφώστε ένα URL ροής στις ρυθμίσεις του widget",
+        "rssLoadError": "Αδυναμία φόρτωσης ροής",
+        "rssNoItems": "Δεν υπάρχουν στοιχεία",
+        "noHostSelected": "Δεν έχει επιλεγεί host",
+        "displayedMetrics": "Εμφανιζόμενες μετρήσεις",
+        "metricCpu": "CPU",
+        "metricMemory": "Μνήμη",
+        "metricDisk": "Δίσκος",
+        "metricUptime": "Χρόνος Λειτουργίας",
+        "metricSystem": "Σύστημα",
+        "metricNetwork": "Δίκτυο",
+        "metricProcesses": "Διεργασίες",
+        "categoryMonitoring": "Παρακολούθηση",
+        "noPingUrls": "Δεν έχουν οριστεί URLs",
+        "pingLabel": "Ετικέτα",
+        "addPingUrl": "Προσθήκη URL",
+        "showLatency": "Εμφάνιση Καθυστέρησης",
+        "refreshInterval": "Διάστημα Ανανέωσης",
+        "seconds": "δευτερόλεπτα",
+        "filterActivityTypes": "Φίλτρο Τύπων",
+        "filterTypesHint": "Αφήστε κενό για εμφάνιση όλων",
+        "showTimestamp": "Εμφάνιση Χρονικής Σφραγίδας",
+        "uptimeUnavailable": "Ο χρόνος λειτουργίας δεν είναι διαθέσιμος",
+        "uptimeLabel": "Χρόνος Λειτουργίας",
+        "overviewVersion": "Έκδοση",
+        "overviewUpdateLabel": "Ενημέρωση",
+        "overviewUpdateAvailable": "Διαθέσιμη ενημέρωση",
+        "overviewDatabase": "Βάση Δεδομένων",
+        "overviewUptime": "Χρόνος Λειτουργίας",
+        "noHosts": "Δεν έχουν οριστεί hosts",
+        "hostGridHosts": "Hosts",
+        "hostGridAllHint": "Αφήστε κενό για εμφάνιση όλων των hosts",
+        "columns": "Στήλες",
+        "showIp": "Εμφάνιση Διεύθυνσης IP",
+        "layout": "Διάταξη",
+        "showStatus": "Εμφάνιση Κατάστασης",
+        "noActivity": "Καμία δραστηριότητα",
+        "widgetPingStatusName": "Κατάσταση Ping",
+        "widgetRecentActivityName": "Πρόσφατη Δραστηριότητα",
+        "sshTerminalNoHost": "Δεν έχει οριστεί host",
+        "sshTerminalConnect": "Σύνδεση",
+        "sshTerminalAutoConnect": "Αυτόματη σύνδεση κατά το άνοιγμα",
+        "connectionTypes": "Τύποι Σύνδεσης",
+        "calMon": "Δε",
+        "calTue": "Τρ",
+        "calWed": "Τε",
+        "calThu": "Πέ",
+        "calFri": "Πα",
+        "calSat": "Σα",
+        "calSun": "Κυ",
+        "startOnMonday": "Έναρξη εβδομάδας τη Δευτέρα",
+        "countdownNoDate": "Δεν έχει οριστεί ημερομηνία στόχος",
+        "countdownPast": "Το γεγονός έχει περάσει",
+        "countdownDays": "ημέρες",
+        "countdownHours": "ώρες",
+        "countdownMinutes": "λεπτά",
+        "countdownSeconds": "δευτ.",
+        "countdownLabel": "Ετικέτα",
+        "countdownLabelPlaceholder": "π.χ. Ημέρα Εκτόξευσης",
+        "countdownShowDays": "Εμφάνιση Ημερών",
+        "countdownShowHours": "Εμφάνιση Ωρών",
+        "targetDate": "Ημερομηνία Στόχος",
+        "searchEngine": "Μηχανή Αναζήτησης",
+        "customSearchUrl": "Προσαρμοσμένο URL Αναζήτησης",
+        "searchPlaceholder": "Αναζήτηση...",
+        "searchGo": "Πήγαινε",
+        "searchPlaceholderLabel": "Κείμενο Υποκατάστατο",
+        "searchPlaceholderHint": "Κείμενο που εμφανίζεται μέσα στο πεδίο αναζήτησης",
+        "openInNewTab": "Άνοιγμα σε νέα καρτέλα",
+        "searchQueryPlaceholder": "Εισαγωγή ερώτησης...",
+        "noSearchShortcuts": "Δεν έχουν οριστεί συντομεύσεις",
+        "addSearchShortcut": "Προσθήκη συντόμευσης",
+        "fontSize": "Μέγεθος γραμματοσειράς",
+        "textAlign": "Ευθυγράμμιση κειμένου",
+        "fontWeight": "Έμφαση γραμματοσειράς",
+        "clearColor": "Εκκαθάριση χρώματος",
+        "imageFit": "Προσαρμογή εικόνας",
+        "imageLinkUrl": "URL συνδέσμου",
+        "noImage": "Δεν έχει οριστεί URL εικόνας",
+        "altText": "Εναλλακτικό κείμενο",
+        "altTextPlaceholder": "Περιγράψτε την εικόνα",
+        "renderMarkdown": "Επεξεργασία Markdown",
+        "displayMode": "Λειτουργία εμφάνισης",
+        "displayField": "Πεδίο εμφάνισης",
+        "jsonPath": "Διαδρομή JSON",
+        "customApiLabel": "Ετικέτα",
+        "customApiLabelPlaceholder": "π.χ. Θερμοκρασία",
+        "customApiUnit": "Μονάδα",
+        "customApiNoUrl": "Δεν έχει οριστεί URL API",
+        "customApiError": "Αποτυχία ανάκτησης",
+        "customApiNotArray": "Η απάντηση δεν είναι πίνακας",
+        "addService": "Προσθήκη υπηρεσίας",
+        "showLabels": "Εμφάνιση ετικετών",
+        "iconSize": "Μέγεθος εικονιδίου",
+        "noDashboardLinks": "Δεν έχουν οριστεί σύνδεσμοι πίνακα ελέγχου",
+        "noLimit": "Χωρίς όριο",
+        "sectionHeading": "Κεφαλίδα ενότητας",
+        "addSection": "Προσθήκη ενότητας",
+        "compactMode": "Συμπαγής λειτουργία",
+        "selectHosts": "Επιλογή υπολογιστών",
+        "listLayout": "Λίστα",
+        "gridLayout": "Πλέγμα",
+        "configureUrl": "Ορίστε ένα URL στις ρυθμίσεις του widget",
+        "embedFailed": "Αυτή η σελίδα δεν μπόρεσε να ανοίξει",
+        "embeddedContent": "Ενσωματωμένο περιεχόμενο",
+        "noBookmarks": "Χωρίς σελιδοδείκτες",
+        "noSections": "Δεν έχουν οριστεί ενότητες",
+        "noServices": "Δεν έχουν οριστεί υπηρεσίες",
+        "configureLocation": "Ορίστε μια τοποθεσία στις ρυθμίσεις του widget",
+        "bannerTextPlaceholder": "Κείμενο μπάνερ",
+        "serviceNamePlaceholder": "Η υπηρεσία μου",
+        "emptyNote": "Άδειο σημείωμα...",
+        "weatherLoadFailed": "Αδυναμία φόρτωσης καιρού για την «{{location}}»",
+        "feelsLike": "Αίσθηση {{temperature}}",
+        "timezonePlaceholder": "America/New_York (αφήστε κενό για τοπική)",
+        "notesPlaceholder": "Γράψτε τα σημειώματά σας εδώ...",
+        "locationPlaceholder": "Νέα Υόρκη, Λονδίνο, Τόκιο...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Σελιδοδείκτες",
+            "description": "Μια λίστα με γρήγορους συνδέσμους"
+          },
+          "calendar": {
+            "name": "Ημερολόγιο",
+            "description": "Μηνιαίο ημερολόγιο με τον σημερινή ημέρα επισημασμένη"
+          },
+          "clock": {
+            "name": "Ρολόι",
+            "description": "Ζωντανό ρολόι με ρυθμιζόμενη ζώνη ώρας"
+          },
+          "countdown": {
+            "name": "Αντίστροφη μέτρηση",
+            "description": "Μετράει αντίστροφα μέχρι μια συγκεκριμένη ημερομηνία και ώρα"
+          },
+          "custom_api": {
+            "name": "Προσαρμοσμένο API",
+            "description": "Ανάκτηση και εμφάνιση δεδομένων από οποιοδήποτε JSON API"
+          },
+          "dashboard_links": {
+            "name": "Σύνδεσμοι πίνακα ελέγχου",
+            "description": "Εμφανίζει τους αποθηκευμένους συνδέσμους υπηρεσιών του πίνακα ελέγχου"
+          },
+          "folder": {
+            "name": "Φάκελος",
+            "description": "Μια επικεφαλίδα για μια ομάδα widgets"
+          },
+          "host_grid": {
+            "name": "Πλέγμα Κεντρικών Υπολογιστών",
+            "description": "Πλέγμα επισκόπησης ζωντανής κατάστασης για όλους τους κεντρικούς υπολογιστές SSH"
+          },
+          "host_status": {
+            "name": "Κατάσταση Κεντρικού Υπολογιστή",
+            "description": "Εμφανίζει τη ζωντανή κατάσταση και τα μετρήσεις για έναν κεντρικό υπολογιστή SSH"
+          },
+          "iframe_embed": {
+            "name": "Ενσωμάτωση iFrame",
+            "description": "Ενσωματώστε οποιοδήποτε URL σε ένα iframe"
+          },
+          "image_widget": {
+            "name": "Εικόνα",
+            "description": "Εμφάνιση οποιασδήποτε εικόνας από ένα URL"
+          },
+          "link_tree": {
+            "name": "Link Tree",
+            "description": "Ομαδοποιημένοι σύνδεσμοι οργανωμένοι σε ετικεταρισμένες ενότητες"
+          },
+          "markdown_notes": {
+            "name": "Σημειώσεις Markdown",
+            "description": "Σημειώσεις με προαιρετική απεικόνιση Markdown και επεξεργασία inline"
+          },
+          "notes": {
+            "name": "Σημειώσεις",
+            "description": "Ένα widget σημειώσεων κειμένου"
+          },
+          "ping_status": {
+            "name": "Κατάσταση Ping",
+            "description": "Έλεγχος αν τα URL ή οι υπηρεσίες είναι προσβάσιμες"
+          },
+          "quick_connect": {
+            "name": "Γρήγορη Σύνδεση",
+            "description": "Εκκίνηση τερματικού, αρχείων, Docker, διαδρόμων και περισσότερων για τους hosts σας"
+          },
+          "recent_activity": {
+            "name": "Πρόσφατη Δραστηριότητα",
+            "description": "Εμφάνιση πρόσφατης δραστηριότητας τερματικού, Docker, αρχείων και διαδρόμων"
+          },
+          "rss_feed": {
+            "name": "Ροή RSS",
+            "description": "Εμφάνιση στοιχείων από μια ροή RSS ή Atom"
+          },
+          "search_bar": {
+            "name": "Γραμμή Αναζήτησης",
+            "description": "Γρήγορη αναζήτηση με Google, DuckDuckGo, Bing ή προσαρμοσμένο μηχανισμό"
+          },
+          "search_links": {
+            "name": "Συντομεύσεις Αναζήτησης",
+            "description": "Γρήγορα κουμπιά για αναζήτηση σε διαφορετικούς μηχανισμούς"
+          },
+          "service_grid": {
+            "name": "Πλέγμα Υπηρεσιών",
+            "description": "Ένα πλέγμα πλακιδίων υπηρεσιών με εικονίδια και συνδέσμους"
+          },
+          "service_link": {
+            "name": "Σύνδεσμος Υπηρεσίας",
+            "description": "Ένα κλικάρσιμο πλακίδιο που συνδέεται με τη διεύθυνση URL μιας υπηρεσίας"
+          },
+          "ssh_terminal": {
+            "name": "Τερματικό SSH",
+            "description": "Ένα ενσωματωμένο τερματικό SSH συνδεδεμένο σε μια διαμορφωμένη συσκευή"
+          },
+          "system_overview": {
+            "name": "Επισκόπηση Συστήματος",
+            "description": "Έκδοση Termix, κατάσταση βάσης δεδομένων και χρόνος λειτουργίας με μια ματιά"
+          },
+          "termix_uptime": {
+            "name": "Χρόνος Λειτουργίας Termix",
+            "description": "Εμφανίζει πόσο καιρό έχει εκτελεστεί ο διακομιστής Termix"
+          },
+          "text_banner": {
+            "name": "Κειμενική Σαρώς",
+            "description": "Μια μορφοποιημένη ετικέτα κειμένου για ενότητες και επικεφαλίδες"
+          },
+          "weather": {
+            "name": "Καιρός",
+            "description": "Ζωντανός καιρός για οποιαδήποτε τοποθεσία"
+          },
+          "docker_widget": {
+            "name": "Διαχειριστής Docker",
+            "description": "Ενσωματωμένος διαχειριστής περιεκτικών Docker για μια διαμορφωμένη υποδοχή"
+          },
+          "file_manager_widget": {
+            "name": "Διαχειριστής Αρχείων",
+            "description": "Ενσωματωμένος διαχειριστής αρχείων SFTP για μια διαμορφωμένη υποδοχή"
+          },
+          "tunnel_widget": {
+            "name": "Διαχειριστής Σήραγγας",
+            "description": "Ενσωματωμένος διαχειριστής σήραγγας SSH για μια διαμορφωμένη υποδοχή"
+          },
+          "metrics_chart": {
+            "name": "Γράφημα Μετρήσεων",
+            "description": "Ιστορικό διάγραμμα CPU, μνήμης, δίσκου ή δικτύου για έναν υπολογιστή"
+          }
+        },
+        "deleteWidgetConfirm": "Διαγραφή αυτού του widget;",
+        "customize": "Προσαρμογή"
+      },
+      "permissions": {
+        "use": {
+          "title": "Χρήση της αρχικής σελίδας",
+          "description": "Προβολή και επεξεργασία των συνδέσμων υπηρεσιών στην αρχική σελίδα και στο πίνακα ελέγχου."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Επιτρεπόμενοι ιδιωτικοί υπολογιστές",
+          "description": "Ακριβείς ιδιωτικές ή loopback ονομασίες/διευθύνσεις IP για widgets Ping Status και Custom API. Διαχωρίστε τις καταχωρίσεις με κόμματα ή νέες γραμμές· παραλείψτε σχήματα, θύρες και διαδρομές. Τα κενά πεδία αποκλείουν ιδιωτικούς προορισμούς."
+        },
+        "privateCertificateAuthority": {
+          "label": "Ιδιωτική αρχή πιστοποίησης (PEM)",
+          "description": "Προαιρετική δεσμευμένη αρχή πιστοποίησης για επιτρεπόμενους υπολογιστές. Η επαλήθευση πιστοποιητικών παραμένει ενεργοποιημένη. Αφήστε κενό για να χρησιμοποιήσετε την αποθήκη εμπιστοσύνης του συστήματος."
+        }
+      },
+      "plugin": {
+        "name": "Αρχική σελίδα",
+        "description": "Μια σελίδα widgets με σύρσιμο και απόθεση για τους διακομιστές και τις υπηρεσίες σας, καθώς και συνδέσμους υπηρεσιών για το πίνακα ελέγχου."
+      }
     }
   }
 }

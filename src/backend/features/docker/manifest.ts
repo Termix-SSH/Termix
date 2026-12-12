@@ -195,10 +195,7 @@ export const manifest: PluginManifest = {
         containerLayout: "table",
       },
     },
-    uses: [
-      "homepage.widgets", // plugin-id-ok: widget extension the Homepage plugin reads
-      "terminal.resolveTheme",
-    ],
+    uses: ["homepage.widgets", "terminal.resolveTheme"],
     dashboardCards: [
       {
         id: "docker-hosts",

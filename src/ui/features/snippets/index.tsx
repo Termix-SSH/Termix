@@ -89,7 +89,7 @@ export function activate(app: TermixApp): void {
     component: SnippetsCard,
   });
 
-  app.registerExtension("homepage.widgets", snippetsWidget); // plugin-id-ok: shared extension point
+  app.registerExtension("homepage.widgets", snippetsWidget);
   app.registerSettingsComponent("secrets", SnippetSecretsSection);
 
   // Cores before 26.10.3 have no panels beside tabs.

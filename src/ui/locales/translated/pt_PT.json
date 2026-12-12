@@ -7849,6 +7849,334 @@
         "colorblindDark": "Daltónico Escuro",
         "colorblindLight": "Daltónico Claro"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Página Inicial"
+      },
+      "dashboard": {
+        "serviceLinks": "Links de Serviços",
+        "homepagePreview": "Pré-visualização da Página Inicial"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Links de Serviços",
+        "serviceLinksEmpty": "Ainda não há links de serviços",
+        "serviceLinksAdd": "Adicionar",
+        "serviceLinksLabelPlaceholder": "O Meu Serviço",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Introduza um endereço web válido",
+        "serviceLinksAddFailed": "Falha ao adicionar link de serviço",
+        "serviceLinksDeleteConfirm": "Eliminar o link {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Adicionar Widget",
+        "noWidgetsInCategory": "Não há widgets nesta categoria",
+        "editWidget": "Editar Widget",
+        "zoomIn": "Aumentar Zoom",
+        "zoomOut": "Diminuir Zoom",
+        "resetView": "Repor Vista",
+        "lockLayout": "Bloquear Layout",
+        "unlockLayout": "Desbloquear Layout",
+        "noWidgets": "Abra Personalizar para adicionar o seu primeiro widget",
+        "openFullView": "Abrir Vista Completa",
+        "previewTitle": "Pré-visualização da Página Inicial",
+        "cancel": "Cancelar",
+        "save": "Guardar",
+        "title_label": "Título",
+        "widgetTitlePlaceholder": "Título do widget (opcional)",
+        "url": "URL",
+        "imageUrl": "URL de Imagem Personalizada",
+        "imageUrlHint": "Deixe em branco para usar automaticamente o favicon do site",
+        "showImage": "Mostrar Imagem",
+        "description": "Descrição",
+        "color": "Cor",
+        "timezone": "Fuso Horário",
+        "invalidTimezone": "Fuso horário inválido. Use um nome IANA como America/New_York",
+        "showSeconds": "Mostrar segundos",
+        "format12h": "12 horas",
+        "content": "Conteúdo",
+        "backgroundColor": "Cor de Fundo",
+        "addLink": "Adicionar Link",
+        "linkLabel": "Rótulo",
+        "categoryLinks": "Links",
+        "categoryInfo": "Informação",
+        "categorySystem": "Sistema",
+        "copyLink": "Copiar Link",
+        "linkCopied": "Link copiado!",
+        "location": "Localização",
+        "temperatureUnit": "Unidade de Temperatura",
+        "showForecast": "Mostrar previsão de 3 dias",
+        "scrolling": "Permitir Deslocamento",
+        "feedUrl": "URL do Feed",
+        "maxItems": "Itens Máximos",
+        "showDescription": "Mostrar Descrição",
+        "widgetRssName": "Feed RSS",
+        "rssNoFeedUrl": "Configure um URL de feed nas definições do widget",
+        "rssLoadError": "Não foi possível carregar o feed",
+        "rssNoItems": "Sem itens",
+        "noHostSelected": "Nenhum host selecionado",
+        "displayedMetrics": "Métricas Exibidas",
+        "metricCpu": "CPU",
+        "metricMemory": "Memória",
+        "metricDisk": "Disco",
+        "metricUptime": "Tempo de atividade",
+        "metricSystem": "Sistema",
+        "metricNetwork": "Rede",
+        "metricProcesses": "Processos",
+        "categoryMonitoring": "Monitorização",
+        "noPingUrls": "Nenhuma URL configurada",
+        "pingLabel": "Etiqueta",
+        "addPingUrl": "Adicionar URL",
+        "showLatency": "Mostrar latência",
+        "refreshInterval": "Intervalo de atualização",
+        "seconds": "segundos",
+        "filterActivityTypes": "Filtrar tipos",
+        "filterTypesHint": "Deixe vazio para mostrar todos",
+        "showTimestamp": "Mostrar carimbo de data/hora",
+        "uptimeUnavailable": "Tempo de atividade indisponível",
+        "uptimeLabel": "Tempo de atividade",
+        "overviewVersion": "Versão",
+        "overviewUpdateLabel": "Atualização",
+        "overviewUpdateAvailable": "Atualização disponível",
+        "overviewDatabase": "Base de dados",
+        "overviewUptime": "Tempo de atividade",
+        "noHosts": "Nenhum host configurado",
+        "hostGridHosts": "Hosts",
+        "hostGridAllHint": "Deixe vazio para mostrar todos os hosts",
+        "columns": "Colunas",
+        "showIp": "Mostrar endereço IP",
+        "layout": "Layout",
+        "showStatus": "Mostrar estado",
+        "noActivity": "Sem atividade",
+        "widgetPingStatusName": "Estado do Ping",
+        "widgetRecentActivityName": "Atividade recente",
+        "sshTerminalNoHost": "Nenhum host configurado",
+        "sshTerminalConnect": "Ligar",
+        "sshTerminalAutoConnect": "Ligação automática ao carregar",
+        "connectionTypes": "Tipos de ligação",
+        "calMon": "Seg",
+        "calTue": "Ter",
+        "calWed": "Qua",
+        "calThu": "Qui",
+        "calFri": "Sex",
+        "calSat": "Sáb",
+        "calSun": "Dom",
+        "startOnMonday": "Iniciar semana na segunda-feira",
+        "countdownNoDate": "Nenhuma data-alvo definida",
+        "countdownPast": "O evento já passou",
+        "countdownDays": "dias",
+        "countdownHours": "h",
+        "countdownMinutes": "min",
+        "countdownSeconds": "s",
+        "countdownLabel": "Etiqueta",
+        "countdownLabelPlaceholder": "ex. Dia do Lançamento",
+        "countdownShowDays": "Mostrar dias",
+        "countdownShowHours": "Mostrar horas",
+        "targetDate": "Data-alvo",
+        "searchEngine": "Motor de pesquisa",
+        "customSearchUrl": "URL de pesquisa personalizada",
+        "searchPlaceholder": "Pesquisar...",
+        "searchGo": "Ir",
+        "searchPlaceholderLabel": "Texto de substituição",
+        "searchPlaceholderHint": "Texto mostrado dentro do campo de pesquisa",
+        "openInNewTab": "Abrir em Nova Aba",
+        "searchQueryPlaceholder": "Introduzir pesquisa...",
+        "noSearchShortcuts": "Nenhum atalho configurado",
+        "addSearchShortcut": "Adicionar Atalho",
+        "fontSize": "Tamanho da Fonte",
+        "textAlign": "Alinhamento do Texto",
+        "fontWeight": "Espessura da Fonte",
+        "clearColor": "Limpar Cor",
+        "imageFit": "Ajuste da Imagem",
+        "imageLinkUrl": "URL do Link",
+        "noImage": "Nenhuma URL de imagem definida",
+        "altText": "Texto Alternativo",
+        "altTextPlaceholder": "Descreva a imagem",
+        "renderMarkdown": "Renderizar Markdown",
+        "displayMode": "Modo de Exibição",
+        "displayField": "Campo de Exibição",
+        "jsonPath": "Caminho JSON",
+        "customApiLabel": "Rótulo",
+        "customApiLabelPlaceholder": "ex. Temperatura",
+        "customApiUnit": "Unidade",
+        "customApiNoUrl": "Nenhuma URL de API configurada",
+        "customApiError": "Falha ao obter dados",
+        "customApiNotArray": "A resposta não é um array",
+        "addService": "Adicionar Serviço",
+        "showLabels": "Mostrar Rótulos",
+        "iconSize": "Tamanho do Ícone",
+        "noDashboardLinks": "Nenhum link de painel configurado",
+        "noLimit": "Sem limite",
+        "sectionHeading": "Título da Secção",
+        "addSection": "Adicionar Secção",
+        "compactMode": "Modo Compacto",
+        "selectHosts": "Selecionar Hosts",
+        "listLayout": "Lista",
+        "gridLayout": "Grelha",
+        "configureUrl": "Defina uma URL nas definições do widget",
+        "embedFailed": "Não foi possível abrir esta página",
+        "embeddedContent": "Conteúdo incorporado",
+        "noBookmarks": "Sem favoritos",
+        "noSections": "Nenhuma secção configurada",
+        "noServices": "Nenhum serviço configurado",
+        "configureLocation": "Defina uma localização nas definições do widget",
+        "bannerTextPlaceholder": "Texto do banner",
+        "serviceNamePlaceholder": "O meu serviço",
+        "emptyNote": "Nota vazia...",
+        "weatherLoadFailed": "Não foi possível carregar o tempo para \"{{location}}\"",
+        "feelsLike": "Sensação térmica de {{temperature}}",
+        "timezonePlaceholder": "America/New_York (deixe em branco para local)",
+        "notesPlaceholder": "Escreva as suas notas aqui...",
+        "locationPlaceholder": "Nova Iorque, Londres, Tóquio...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Favoritos",
+            "description": "Uma lista de links rápidos"
+          },
+          "calendar": {
+            "name": "Calendário",
+            "description": "Um calendário mensal com o dia de hoje destacado"
+          },
+          "clock": {
+            "name": "Relógio",
+            "description": "Um relógio em tempo real com fuso horário configurável"
+          },
+          "countdown": {
+            "name": "Contagem Regressiva",
+            "description": "Conta o tempo restante até uma data e hora alvo"
+          },
+          "custom_api": {
+            "name": "API Personalizada",
+            "description": "Obter e exibir dados de qualquer API JSON"
+          },
+          "dashboard_links": {
+            "name": "Links do Painel",
+            "description": "Mostra os links de serviços do painel guardados"
+          },
+          "folder": {
+            "name": "Pasta",
+            "description": "Um cabeçalho para um grupo de widgets"
+          },
+          "host_grid": {
+            "name": "Grelha de Hosts",
+            "description": "Grelha de visão geral do estado em tempo real de todos os seus hosts SSH"
+          },
+          "host_status": {
+            "name": "Estado do Host",
+            "description": "Mostra o estado e as métricas em tempo real de um host SSH"
+          },
+          "iframe_embed": {
+            "name": "Incorporação iFrame",
+            "description": "Incorpore qualquer URL num iframe"
+          },
+          "image_widget": {
+            "name": "Imagem",
+            "description": "Exiba qualquer imagem a partir de um URL"
+          },
+          "link_tree": {
+            "name": "Árvore de Links",
+            "description": "Links agrupados organizados em secções com rótulos"
+          },
+          "markdown_notes": {
+            "name": "Notas Markdown",
+            "description": "Notas com renderização Markdown opcional e edição inline"
+          },
+          "notes": {
+            "name": "Notas",
+            "description": "Um widget de notas de texto"
+          },
+          "ping_status": {
+            "name": "Estado do Ping",
+            "description": "Verifique se URLs ou serviços estão acessíveis"
+          },
+          "quick_connect": {
+            "name": "Conexão Rápida",
+            "description": "Inicie terminal, ficheiros, Docker, túneis e mais para os seus hosts"
+          },
+          "recent_activity": {
+            "name": "Atividade Recente",
+            "description": "Mostra atividade recente de terminal, Docker, ficheiros e túneis"
+          },
+          "rss_feed": {
+            "name": "Feed RSS",
+            "description": "Exiba itens de um feed RSS ou Atom"
+          },
+          "search_bar": {
+            "name": "Barra de Pesquisa",
+            "description": "Pesquisa rápida com Google, DuckDuckGo, Bing ou um motor personalizado"
+          },
+          "search_links": {
+            "name": "Atalhos de Pesquisa",
+            "description": "Botões rápidos para pesquisar em diferentes motores"
+          },
+          "service_grid": {
+            "name": "Grelha de Serviços",
+            "description": "Uma grelha de blocos de serviço com ícones e links"
+          },
+          "service_link": {
+            "name": "Link de Serviço",
+            "description": "Um bloco clicável que liga a um URL de serviço"
+          },
+          "ssh_terminal": {
+            "name": "Terminal SSH",
+            "description": "Um terminal SSH inline conectado a um host configurado"
+          },
+          "system_overview": {
+            "name": "Visão Geral do Sistema",
+            "description": "Versão do Termix, saúde da base de dados e tempo de atividade de relance"
+          },
+          "termix_uptime": {
+            "name": "Tempo de Atividade do Termix",
+            "description": "Mostra há quanto tempo o servidor Termix está em execução"
+          },
+          "text_banner": {
+            "name": "Banner de Texto",
+            "description": "Um rótulo de texto estilizado para secções e títulos"
+          },
+          "weather": {
+            "name": "Tempo",
+            "description": "Previsão do tempo em tempo real para qualquer localização"
+          },
+          "docker_widget": {
+            "name": "Gestor de Docker",
+            "description": "Gestor de contentores Docker incorporado para um host configurado"
+          },
+          "file_manager_widget": {
+            "name": "Gestor de Ficheiros",
+            "description": "Gestor de ficheiros SFTP incorporado para um host configurado"
+          },
+          "tunnel_widget": {
+            "name": "Gestor de Túneis",
+            "description": "Gestor de túneis SSH incorporado para um host configurado"
+          },
+          "metrics_chart": {
+            "name": "Gráfico de Métricas",
+            "description": "Gráfico histórico de CPU, memória, disco ou rede para um host"
+          }
+        },
+        "deleteWidgetConfirm": "Eliminar este widget?",
+        "customize": "Personalizar"
+      },
+      "permissions": {
+        "use": {
+          "title": "Usar a página inicial",
+          "description": "Ver e editar os links de serviços da página inicial e do painel."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Hosts privados permitidos",
+          "description": "Nomes de host ou IPs privados/loopback exatos para widgets de Estado do Ping e API Personalizada. Separe as entradas com vírgulas ou quebras de linha; omita esquemas, portas e caminhos. Bloco vazio bloqueia destinos privados."
+        },
+        "privateCertificateAuthority": {
+          "label": "Autoridade de certificação privada (PEM)",
+          "description": "Pacote de CA de confiança opcional para hosts na lista de permissão. A verificação de certificados permanece ativada. Deixe vazio para usar o repositório de confiança do sistema."
+        }
+      },
+      "plugin": {
+        "name": "Página Inicial",
+        "description": "Uma página de widgets com arrastar e largar para os seus servidores e serviços, além de links de serviços para o painel."
+      }
     }
   }
 }

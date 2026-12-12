@@ -275,7 +275,7 @@ export const manifest: PluginManifest = {
       },
     },
     uses: [
-      "homepage.widgets", // plugin-id-ok: widget extension the Homepage plugin reads
+      "homepage.widgets",
       "host-metrics.disk", // plugin-id-ok: disk usage action from Host Metrics
       "terminal.open",
       "terminal.sendToActive",

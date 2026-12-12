@@ -121,7 +121,7 @@ export function activate(app: TermixApp): void {
     component: Toaster as ComponentType<Record<string, unknown>>,
   });
 
-  const homepageWidgets = "homepage.widgets"; // plugin-id-ok: Homepage widget extension
+  const homepageWidgets = "homepage.widgets";
   app.registerExtension(homepageWidgets, {
     id: "alert_feed",
     name: "Alert Feed",

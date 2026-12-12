@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "Почетна страница"
+  },
+  "dashboard": {
+    "serviceLinks": "Везе до услуга",
+    "homepagePreview": "Преглед почетне странице"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "Везе до услуга",
+    "serviceLinksEmpty": "Још нема веза до услуга",
+    "serviceLinksAdd": "Додај",
+    "serviceLinksLabelPlaceholder": "Моја услуга",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "Унесите исправну веб адресу",
+    "serviceLinksAddFailed": "Неуспешно додавање везе до услуге",
+    "serviceLinksDeleteConfirm": "Избрисати везу {{name}}?"
+  },
+  "homepage": {
+    "addWidget": "Додај виџет",
+    "noWidgetsInCategory": "Нема виџета у овој категорији",
+    "editWidget": "Уреди виџет",
+    "zoomIn": "Увећај",
+    "zoomOut": "Умањи",
+    "resetView": "Ресетуј приказ",
+    "lockLayout": "Закључај распоред",
+    "unlockLayout": "Откључај распоред",
+    "noWidgets": "Отворите Прилагоди да додате свој први виџет",
+    "openFullView": "Отвори цео приказ",
+    "previewTitle": "Преглед почетне странице",
+    "cancel": "Откажи",
+    "save": "Сачувај",
+    "title_label": "Наслов",
+    "widgetTitlePlaceholder": "Наслов виџета (опционо)",
+    "url": "URL",
+    "imageUrl": "Прилагођена URL слике",
+    "imageUrlHint": "Оставите празно да се аутоматски користи favicon сајта",
+    "showImage": "Прикажи слику",
+    "description": "Опис",
+    "color": "Боја",
+    "timezone": "Временска зона",
+    "invalidTimezone": "Неисправна временска зона. Користите IANA назив као што је America/New_York",
+    "showSeconds": "Прикажи секунде",
+    "format12h": "12-часовни формат",
+    "content": "Садржај",
+    "backgroundColor": "Боја позадине",
+    "addLink": "Додај везу",
+    "linkLabel": "Ознака",
+    "categoryLinks": "Везе",
+    "categoryInfo": "Информације",
+    "categorySystem": "Систем",
+    "copyLink": "Копирај везу",
+    "linkCopied": "Веза копирана!",
+    "location": "Локација",
+    "temperatureUnit": "Јединица за температуру",
+    "showForecast": "Прикажи тродневну прогнозу",
+    "scrolling": "Дозволи скроловање",
+    "feedUrl": "URL фида",
+    "maxItems": "Максималан број ставки",
+    "showDescription": "Прикажи опис",
+    "widgetRssName": "RSS фид",
+    "rssNoFeedUrl": "Конфигуришите URL фида у подешавањима виџета",
+    "rssLoadError": "Није могуће учитати фид",
+    "rssNoItems": "Нема ставки",
+    "noHostSelected": "Није изабран хост",
+    "displayedMetrics": "Приказане метрике",
+    "metricCpu": "CPU",
+    "metricMemory": "Меморија",
+    "metricDisk": "Диск",
+    "metricUptime": "Време рада",
+    "metricSystem": "Систем",
+    "metricNetwork": "Мрежа",
+    "metricProcesses": "Процеси",
+    "categoryMonitoring": "Мониторинг",
+    "noPingUrls": "Ниједан URL није конфигурисан",
+    "pingLabel": "Ознака",
+    "addPingUrl": "Додај URL",
+    "showLatency": "Прикажи латенцију",
+    "refreshInterval": "Интервал освежавања",
+    "seconds": "секунди",
+    "filterActivityTypes": "Филтрирај типове",
+    "filterTypesHint": "Оставите празно да бисте приказали све",
+    "showTimestamp": "Прикажи временски печат",
+    "uptimeUnavailable": "Време рада није доступно",
+    "uptimeLabel": "Време рада",
+    "overviewVersion": "Верзија",
+    "overviewUpdateLabel": "Ажурирање",
+    "overviewUpdateAvailable": "Ажурирање је доступно",
+    "overviewDatabase": "База података",
+    "overviewUptime": "Време рада",
+    "noHosts": "Ниједан хост није конфигурисан",
+    "hostGridHosts": "Хостови",
+    "hostGridAllHint": "Оставите празно да бисте приказали све хостове",
+    "columns": "Колона",
+    "showIp": "Прикажи IP адресу",
+    "layout": "Распоред",
+    "showStatus": "Прикажи статус",
+    "noActivity": "Нема активности",
+    "widgetPingStatusName": "Статус пинга",
+    "widgetRecentActivityName": "Скорашња активност",
+    "sshTerminalNoHost": "Ниједан хост није конфигурисан",
+    "sshTerminalConnect": "Повези се",
+    "sshTerminalAutoConnect": "Аутоматско повезивање при учитавању",
+    "connectionTypes": "Типови везе",
+    "calMon": "По",
+    "calTue": "Ут",
+    "calWed": "Ср",
+    "calThu": "Че",
+    "calFri": "Пе",
+    "calSat": "Суб",
+    "calSun": "Не",
+    "startOnMonday": "Почетак недеље понедељком",
+    "countdownNoDate": "Није постављен циљни датум",
+    "countdownPast": "Догађај је прошао",
+    "countdownDays": "дана",
+    "countdownHours": "сати",
+    "countdownMinutes": "мин",
+    "countdownSeconds": "сек",
+    "countdownLabel": "Ознака",
+    "countdownLabelPlaceholder": "нпр. Дан лансирања",
+    "countdownShowDays": "Прикажи дане",
+    "countdownShowHours": "Прикажи сате",
+    "targetDate": "Циљни датум",
+    "searchEngine": "Претраживач",
+    "customSearchUrl": "Прилагођени URL за претрагу",
+    "searchPlaceholder": "Претрага...",
+    "searchGo": "Иди",
+    "searchPlaceholderLabel": "Текст места",
+    "searchPlaceholderHint": "Текст приказан у пољу за претрагу",
+    "openInNewTab": "Отвори у новој картици",
+    "searchQueryPlaceholder": "Унесите упит...",
+    "noSearchShortcuts": "Није конфигурисано ниједно скраћенице",
+    "addSearchShortcut": "Додај скраћеницу",
+    "fontSize": "Величина фонта",
+    "textAlign": "Поравнање текста",
+    "fontWeight": "Дебљина фонта",
+    "clearColor": "Обриши боју",
+    "imageFit": "Прилагођавање слике",
+    "imageLinkUrl": "URL везе",
+    "noImage": "Није постављен URL слике",
+    "altText": "Алтернативни текст",
+    "altTextPlaceholder": "Опишите слику",
+    "renderMarkdown": "Прикажи Markdown",
+    "displayMode": "Режим приказа",
+    "displayField": "Поље за приказ",
+    "jsonPath": "JSON путања",
+    "customApiLabel": "Ознака",
+    "customApiLabelPlaceholder": "нпр. Температура",
+    "customApiUnit": "Јединица",
+    "customApiNoUrl": "Није конфигурисан URL API-ја",
+    "customApiError": "Неуспешно преузимање",
+    "customApiNotArray": "Одговор није низ",
+    "addService": "Додај сервис",
+    "showLabels": "Прикажи ознаке",
+    "iconSize": "Величина иконе",
+    "noDashboardLinks": "Није конфигурисана ниједна веза за контролну таблу",
+    "noLimit": "Без ограничења",
+    "sectionHeading": "Наслов секције",
+    "addSection": "Додај секцију",
+    "compactMode": "Компактан режим",
+    "selectHosts": "Изабери хостове",
+    "listLayout": "Листа",
+    "gridLayout": "Мрежа",
+    "configureUrl": "Поставите URL у подешавањима виџета",
+    "embedFailed": "Ова страница се није могла отворити",
+    "embeddedContent": "Уграђени садржај",
+    "noBookmarks": "Нема обележивача",
+    "noSections": "Није постављена ниједна секција",
+    "noServices": "Није постављен ниједан сервис",
+    "configureLocation": "Поставите локацију у подешавањима виџета",
+    "bannerTextPlaceholder": "Текст банера",
+    "serviceNamePlaceholder": "Мој сервис",
+    "emptyNote": "Празна белешка...",
+    "weatherLoadFailed": "Није могуће учитати време за „{{location}}“",
+    "feelsLike": "Осећа се као {{temperature}}",
+    "timezonePlaceholder": "America/New_York (оставите празно за локално)",
+    "notesPlaceholder": "Напишите своје белешке овде...",
+    "locationPlaceholder": "Њујорк, Лондон, Токио...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "Обележивачи",
+        "description": "Листа брзих веза"
+      },
+      "calendar": {
+        "name": "Календар",
+        "description": "Месечни календар са истакнутим данашњим датумом"
+      },
+      "clock": {
+        "name": "Сат",
+        "description": "Живи сат са конфигурисаним временским појасом"
+      },
+      "countdown": {
+        "name": "Обрнут бројач",
+        "description": "Броји уназад до циљног датума и времена"
+      },
+      "custom_api": {
+        "name": "Прилагођени API",
+        "description": "Преузмите и прикажите податке са било ког JSON API-ја"
+      },
+      "dashboard_links": {
+        "name": "Везе за контролну таблу",
+        "description": "Приказује ваше сачуване везе за услуге на табла"
+      },
+      "folder": {
+        "name": "Фасцикла",
+        "description": "Наслов за групу виџета"
+      },
+      "host_grid": {
+        "name": "Мрежа хостова",
+        "description": "Мрежа за преглед статуса уживо за све ваше SSH хостове"
+      },
+      "host_status": {
+        "name": "Статус хоста",
+        "description": "Приказује статус уживо и метрике за SSH хост"
+      },
+      "iframe_embed": {
+        "name": "Уградња iFrame-а",
+        "description": "Угради било који URL у iframe"
+      },
+      "image_widget": {
+        "name": "Слика",
+        "description": "Прикажи било коју слику са URL-а"
+      },
+      "link_tree": {
+        "name": "Дрво веза",
+        "description": "Груписане везе организоване у означене секције"
+      },
+      "markdown_notes": {
+        "name": "Markdown белешке",
+        "description": "Белешке са опционим Markdown рендеровањем и уређивањем у тексту"
+      },
+      "notes": {
+        "name": "Белешке",
+        "description": "Виџет за текстуалне белешке"
+      },
+      "ping_status": {
+        "name": "Статус пинга",
+        "description": "Проверите да ли су URL-ови или услуге доступни"
+      },
+      "quick_connect": {
+        "name": "Брзо повезивање",
+        "description": "Покрени терминал, датотеке, Docker, тунеле и више за ваше хостове"
+      },
+      "recent_activity": {
+        "name": "Скорашња активност",
+        "description": "Приказује скорашњу активност терминала, Dockera, датотека и тунела"
+      },
+      "rss_feed": {
+        "name": "RSS фид",
+        "description": "Прикажи ставке из RSS или Atom фида"
+      },
+      "search_bar": {
+        "name": "Трака за претрагу",
+        "description": "Брза претрага са Google, DuckDuckGo, Bing или прилагођеним мотором"
+      },
+      "search_links": {
+        "name": "Пречице за претрагу",
+        "description": "Брзи дугмад за претрагу различитих мотора"
+      },
+      "service_grid": {
+        "name": "Мрежа услуга",
+        "description": "Мрежа плочица услуга са иконама и везама"
+      },
+      "service_link": {
+        "name": "Веза за услугу",
+        "description": "Кликнућа плочица која води на URL услуге"
+      },
+      "ssh_terminal": {
+        "name": "SSH терминал",
+        "description": "Уграђени SSH терминал повезан са конфигурисаним хостом"
+      },
+      "system_overview": {
+        "name": "Преглед система",
+        "description": "Верзија Termix-а, здравље базе података и време рада на први поглед"
+      },
+      "termix_uptime": {
+        "name": "Време рада Termix-а",
+        "description": "Приказује колико дуго Termix сервер ради"
+      },
+      "text_banner": {
+        "name": "Текстуални банер",
+        "description": "Стилизована текстуална ознака за секције и наслове"
+      },
+      "weather": {
+        "name": "Време",
+        "description": "Време уживо за било коју локацију"
+      },
+      "docker_widget": {
+        "name": "Docker менаџер",
+        "description": "Уграђени менаџер Docker контејнера за конфигурисани хост"
+      },
+      "file_manager_widget": {
+        "name": "Менаџер датотека",
+        "description": "Уграђени SFTP менаџер датотека за конфигурисани хост"
+      },
+      "tunnel_widget": {
+        "name": "Менаџер тунела",
+        "description": "Уграђени SSH менаџер тунела за конфигурисани хост"
+      },
+      "metrics_chart": {
+        "name": "Графикон метрика",
+        "description": "Историјски графикон CPU, меморије, диска или мреже за хост"
+      }
+    },
+    "deleteWidgetConfirm": "Обрисати овај виџет?",
+    "customize": "Прилагоди"
+  },
+  "permissions": {
+    "use": {
+      "title": "Користи почетну страницу",
+      "description": "Прегледајте и уређујте везе за почетну страницу и сервисе на таблу."
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "Дозвољени приватни хостови",
+      "description": "Тачни приватни или loopback називи хостова/IP адресе за виџете Ping Status и Custom API. Раздвојите ставке зарезима или новим редовима; изоставите шеме, портове и путање. Празно блокира приватне одредишне адресе."
+    },
+    "privateCertificateAuthority": {
+      "label": "Приватна сертификатска ауторитет (PEM)",
+      "description": "Опциони веровани CA пакет за дозвољене хостове. Верификација сертификата остаје укључена. Оставите празно да бисте користили системски складиште поверења."
+    }
+  },
+  "plugin": {
+    "name": "Почетна страница",
+    "description": "Видџет страница за сервере и услуге са превлачењем, као и везе за услуге на табла."
+  }
+}

@@ -37,11 +37,6 @@ export function activate(app: TermixApp): void {
   });
   // A view next to the dashboard (the homepage) takes the whole page.
   app.declareActionSlot({
-    id: "dashboard.secondaryView",
-    accepts: ["component"],
-    fit: "fill",
-  });
-  app.declareActionSlot({
     id: "credentials.badges",
     accepts: ["data"],
     shapes: ["badge", "text"],

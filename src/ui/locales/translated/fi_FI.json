@@ -7710,6 +7710,334 @@
         "colorblindDark": "Värien erottelua vaikeuttava, tumma",
         "colorblindLight": "Värien erottelua vaikeuttava, vaalea"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Kotisivu"
+      },
+      "dashboard": {
+        "serviceLinks": "Palvelulinkit",
+        "homepagePreview": "Kotisivun esikatselu"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Palvelulinkit",
+        "serviceLinksEmpty": "Palvelulinkkejä ei ole vielä lisätty",
+        "serviceLinksAdd": "Lisää",
+        "serviceLinksLabelPlaceholder": "Palveluni",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Syötä kelvollinen verkkosoite",
+        "serviceLinksAddFailed": "Palvelulinkin lisääminen epäonnistui",
+        "serviceLinksDeleteConfirm": "Haluatko poistaa linkin {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Lisää widget",
+        "noWidgetsInCategory": "Tässä kategoriassa ei ole widgettejä",
+        "editWidget": "Muokkaa widgettiä",
+        "zoomIn": "Lähennä",
+        "zoomOut": "Loitonna",
+        "resetView": "Palauta näkymä",
+        "lockLayout": "Lukitse asettelu",
+        "unlockLayout": "Avaa asetelun lukitus",
+        "noWidgets": "Avaa Mukauta lisätäksesi ensimmäisen widgetin",
+        "openFullView": "Avaa kokonäyttö",
+        "previewTitle": "Kotisivun esikatselu",
+        "cancel": "Peruuta",
+        "save": "Tallenna",
+        "title_label": "Otsikko",
+        "widgetTitlePlaceholder": "Widgetin otsikko (valinnainen)",
+        "url": "URL",
+        "imageUrl": "Mukautettu kuvan URL",
+        "imageUrlHint": "Jätä tyhjäksi käyttääksesi sivuston faviconia automaattisesti",
+        "showImage": "Näytä kuva",
+        "description": "Kuvaus",
+        "color": "Väri",
+        "timezone": "Aikavyöhyke",
+        "invalidTimezone": "Virheellinen aikavyöhyke. Käytä IANA-nimeä, kuten America/New_York",
+        "showSeconds": "Näytä sekunnit",
+        "format12h": "12 tuntia",
+        "content": "Sisältö",
+        "backgroundColor": "Taustaväri",
+        "addLink": "Lisää linkki",
+        "linkLabel": "Nimi",
+        "categoryLinks": "Linkit",
+        "categoryInfo": "Tiedot",
+        "categorySystem": "Järjestelmä",
+        "copyLink": "Kopioi linkki",
+        "linkCopied": "Linkki kopioitu!",
+        "location": "Sijainti",
+        "temperatureUnit": "Lämpötilayksikkö",
+        "showForecast": "Näytä 3 päivän ennuste",
+        "scrolling": "Salli vieritys",
+        "feedUrl": "Syötteen URL",
+        "maxItems": "Maksimimäärä",
+        "showDescription": "Näytä kuvaus",
+        "widgetRssName": "RSS-syöte",
+        "rssNoFeedUrl": "Määritä syötteen URL widgetin asetuksissa",
+        "rssLoadError": "Syötettä ei voitu ladata",
+        "rssNoItems": "Ei kohteita",
+        "noHostSelected": "Isäntää ei ole valittu",
+        "displayedMetrics": "Näytettävät mittarit",
+        "metricCpu": "CPU",
+        "metricMemory": "Muisti",
+        "metricDisk": "Levy",
+        "metricUptime": "Käyttöaika",
+        "metricSystem": "Järjestelmä",
+        "metricNetwork": "Verkko",
+        "metricProcesses": "Prosessit",
+        "categoryMonitoring": "Valvonta",
+        "noPingUrls": "URL-osoitteita ei ole määritetty",
+        "pingLabel": "Nimi",
+        "addPingUrl": "Lisää URL-osoite",
+        "showLatency": "Näytä viive",
+        "refreshInterval": "Päivitysväli",
+        "seconds": "sekuntia",
+        "filterActivityTypes": "Suodata tyypit",
+        "filterTypesHint": "Jätä tyhjäksi nähdäksesi kaikki",
+        "showTimestamp": "Näytä aikaleima",
+        "uptimeUnavailable": "Käyttöaika ei saatavilla",
+        "uptimeLabel": "Käyttöaika",
+        "overviewVersion": "Versio",
+        "overviewUpdateLabel": "Päivitys",
+        "overviewUpdateAvailable": "Päivitys saatavilla",
+        "overviewDatabase": "Tietokanta",
+        "overviewUptime": "Käyttöaika",
+        "noHosts": "Isäntiä ei ole määritetty",
+        "hostGridHosts": "Isännät",
+        "hostGridAllHint": "Jätä tyhjäksi nähdäksesi kaikki isännät",
+        "columns": "Sarakkeet",
+        "showIp": "Näytä IP-osoite",
+        "layout": "Asettelu",
+        "showStatus": "Näytä tila",
+        "noActivity": "Aktiviteettia ei ole",
+        "widgetPingStatusName": "Ping-tila",
+        "widgetRecentActivityName": "Viimeisin aktiviteetti",
+        "sshTerminalNoHost": "Isäntää ei ole määritetty",
+        "sshTerminalConnect": "Yhdistä",
+        "sshTerminalAutoConnect": "Automaattinen yhdistäminen latauksen yhteydessä",
+        "connectionTypes": "Yhteyden tyypit",
+        "calMon": "Ma",
+        "calTue": "Ti",
+        "calWed": "Ke",
+        "calThu": "To",
+        "calFri": "Pe",
+        "calSat": "La",
+        "calSun": "Su",
+        "startOnMonday": "Viikko alkaa maanantaista",
+        "countdownNoDate": "Kohdepäivämäärää ei ole asetettu",
+        "countdownPast": "Tapahtuma on ohitettu",
+        "countdownDays": "päivää",
+        "countdownHours": "t",
+        "countdownMinutes": "min",
+        "countdownSeconds": "s",
+        "countdownLabel": "Nimi",
+        "countdownLabelPlaceholder": "esim. Julkaisupäivä",
+        "countdownShowDays": "Näytä päivät",
+        "countdownShowHours": "Näytä tunnit",
+        "targetDate": "Kohdepäivämäärä",
+        "searchEngine": "Hakukone",
+        "customSearchUrl": "Mukautettu hakulauseke",
+        "searchPlaceholder": "Hae...",
+        "searchGo": "Mene",
+        "searchPlaceholderLabel": "Autotäydennysteksti",
+        "searchPlaceholderHint": "Teksti, joka näytetään hakukentässä",
+        "openInNewTab": "Avaa uudessa välilehdessä",
+        "searchQueryPlaceholder": "Syötä hakusana...",
+        "noSearchShortcuts": "Pikanäppäimiä ei ole määritetty",
+        "addSearchShortcut": "Lisää pikanäppäin",
+        "fontSize": "Fonttikoko",
+        "textAlign": "Tekstin kohdistus",
+        "fontWeight": "Fontin paksuus",
+        "clearColor": "Tyhjennä väri",
+        "imageFit": "Kuvan sovitus",
+        "imageLinkUrl": "Linkin URL-osoite",
+        "noImage": "Kuvan URL-osoitetta ei ole määritetty",
+        "altText": "Vaihtoehtoinen teksti",
+        "altTextPlaceholder": "Kuvaile kuvaa",
+        "renderMarkdown": "Muokkaa Markdownia",
+        "displayMode": "Näyttötila",
+        "displayField": "Näytettävä kenttä",
+        "jsonPath": "JSON-polku",
+        "customApiLabel": "Nimi",
+        "customApiLabelPlaceholder": "esim. Lämpötila",
+        "customApiUnit": "Yksikkö",
+        "customApiNoUrl": "API:n URL-osoitetta ei ole määritetty",
+        "customApiError": "Haku epäonnistui",
+        "customApiNotArray": "Vastaus ei ole taulukko",
+        "addService": "Lisää palvelu",
+        "showLabels": "Näytä nimet",
+        "iconSize": "Kuvakkeen koko",
+        "noDashboardLinks": "Ohjauspaneelin linkkejä ei ole määritetty",
+        "noLimit": "Ei rajaa",
+        "sectionHeading": "Osion otsikko",
+        "addSection": "Lisää osio",
+        "compactMode": "Kompakti tila",
+        "selectHosts": "Valitse isäntäpalvelimet",
+        "listLayout": "Lista",
+        "gridLayout": "Ruudukko",
+        "configureUrl": "Aseta URL-osoite widgetin asetuksissa",
+        "embedFailed": "Tätä sivua ei voitu avata",
+        "embeddedContent": "Upotettu sisältö",
+        "noBookmarks": "Kirjanmerkkejä ei ole",
+        "noSections": "Osioita ei ole määritetty",
+        "noServices": "Palveluita ei ole määritetty",
+        "configureLocation": "Aseta sijainti widgetin asetuksissa",
+        "bannerTextPlaceholder": "Banneriteksti",
+        "serviceNamePlaceholder": "Palveluni",
+        "emptyNote": "Tyhjä muistiinpano...",
+        "weatherLoadFailed": "Säätilannetta ei voitu ladata kohteelle \"{{location}}\"",
+        "feelsLike": "Tuntuu kuin {{temperature}}",
+        "timezonePlaceholder": "America/New_York (jätä tyhjäksi paikallista aikavyöhykettä varten)",
+        "notesPlaceholder": "Kirjoita muistiinpanosi tähän...",
+        "locationPlaceholder": "New York, Lontoo, Tokio...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Kirjanmerkit",
+            "description": "Lista pikalinkkeihin"
+          },
+          "calendar": {
+            "name": "Kalenteri",
+            "description": "Kuukausikalenteri, jossa tänään on korostettu"
+          },
+          "clock": {
+            "name": "Kello",
+            "description": "Reaaliaikainen kello, jossa on määritettävissä aikavyöhyke"
+          },
+          "countdown": {
+            "name": "Laskuri",
+            "description": "Laskee ajaa kohti kohdepäivämäärää ja -aikaa"
+          },
+          "custom_api": {
+            "name": "Mukautettu API",
+            "description": "Hae ja näytä tietoja mille tahansa JSON-API:lle"
+          },
+          "dashboard_links": {
+            "name": "Ohjauspaneelin linkit",
+            "description": "Näyttää tallennetut kojetaulun palvelulinkit"
+          },
+          "folder": {
+            "name": "Kansio",
+            "description": "Otsikko widget-ryhmälle"
+          },
+          "host_grid": {
+            "name": "Isäntäruudukko",
+            "description": "Reaaliaikainen tilayleiskatsaus kaikille SSH-isännillesi"
+          },
+          "host_status": {
+            "name": "Isännän tila",
+            "description": "Näyttää SSH-isännän reaaliaikaisen tilan ja mittarointitiedot"
+          },
+          "iframe_embed": {
+            "name": "iFrame-upote",
+            "description": "Upota mikä tahansa URL-osoite iframe-elementtiin"
+          },
+          "image_widget": {
+            "name": "Kuva",
+            "description": "Näytä mikä tahansa kuva URL-osoitteesta"
+          },
+          "link_tree": {
+            "name": "Linkkipuu",
+            "description": "Ryhmitellyt linkit nimettyihin osioihin järjestettynä"
+          },
+          "markdown_notes": {
+            "name": "Markdown-muistiinpanot",
+            "description": "Muistiinpanot, joissa on valinnainen Markdown-renderöinti ja paikan päällä tapahtuva muokkaus"
+          },
+          "notes": {
+            "name": "Muistiinpanot",
+            "description": "Tekstimuistiinpanowidget"
+          },
+          "ping_status": {
+            "name": "Ping-tila",
+            "description": "Tarkista, ovatko URL-osoitteet tai palvelut tavoitettavissa"
+          },
+          "quick_connect": {
+            "name": "Pikayhteys",
+            "description": "Avaa terminaali, tiedostot, Docker, tunnelit ja muuta isännillesi"
+          },
+          "recent_activity": {
+            "name": "Viimeisin toiminta",
+            "description": "Näyttää viimeisimmän terminaali-, Docker-, tiedosto- ja tunnelitoiminnan"
+          },
+          "rss_feed": {
+            "name": "RSS-syöte",
+            "description": "Näytä kohteita RSS- tai Atom-syötteestä"
+          },
+          "search_bar": {
+            "name": "Hakupalkki",
+            "description": "Pikahaku Googlen, DuckDuckGon, Bingin tai mukautetun hakukoneen avulla"
+          },
+          "search_links": {
+            "name": "Hakulyhentymät",
+            "description": "Pikapainikkeet eri hakukoneiden käyttöön"
+          },
+          "service_grid": {
+            "name": "Palveluruudukko",
+            "description": "Palvelulaattojen ruudukko, jossa on kuvakkeita ja linkkejä"
+          },
+          "service_link": {
+            "name": "Palvelulinkki",
+            "description": "Klikattava laatta, joka ohjaa palvelun URL-osoitteeseen"
+          },
+          "ssh_terminal": {
+            "name": "SSH-terminaali",
+            "description": "Sisäänrakennettu SSH-terminaali, joka on yhdistetty määritettyyn isäntään"
+          },
+          "system_overview": {
+            "name": "Järjestelmäkatsaus",
+            "description": "Termixin versio, tietokannan kunto ja käyttöaika yhdellä silmäyksellä"
+          },
+          "termix_uptime": {
+            "name": "Termixin käyttöaika",
+            "description": "Näyttää, kuinka kauan Termix-palvelin on ollut käynnissä"
+          },
+          "text_banner": {
+            "name": "Tekstibanneri",
+            "description": "Tyylitelty tekstileima osioille ja otsikoille"
+          },
+          "weather": {
+            "name": "Sää",
+            "description": "Reaaliaikainen sää mille tahansa sijainnille"
+          },
+          "docker_widget": {
+            "name": "Docker-hallinta",
+            "description": "Sisäänrakennettu Docker-konttien hallinta määritetylle isännälle"
+          },
+          "file_manager_widget": {
+            "name": "Tiedostonhallinta",
+            "description": "Sisäänrakennettu SFTP-tiedostonhallinta määritetylle isännälle"
+          },
+          "tunnel_widget": {
+            "name": "Tunnelihallinta",
+            "description": "Sisäänrakennettu SSH-tunnelien hallinta määritetylle isännälle"
+          },
+          "metrics_chart": {
+            "name": "Mittarointikaavio",
+            "description": "Isännän historiallinen CPU-, muisti-, levy- tai verkkokaavio"
+          }
+        },
+        "deleteWidgetConfirm": "Haluatko poistaa tämän widgetin?",
+        "customize": "Mukauta"
+      },
+      "permissions": {
+        "use": {
+          "title": "Käytä etusivua",
+          "description": "Näytä ja muokkaa etusivun ja kojelaudan palvelulinkkejä."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Sallitut yksityiset isännät",
+          "description": "Tarkat yksityiset tai silmukointi-isäntien nimet/IP-osoitteet Ping-tila- ja mukautetun API-widgettien käyttöön. Erota merkinnät pilkuilla tai rivinvaihdoin; jätä protokollat, portit ja polut pois. Tyhjä estää yksityiset kohteet."
+        },
+        "privateCertificateAuthority": {
+          "label": "Yksityinen varmennekeskus (PEM)",
+          "description": "Valinnainen luotettu CA-paketti sallituille isännille. Varmennevarmennus pysyy käytössä. Jätä tyhjäksi käyttääksesi järjestelmän luottamusvarastoa."
+        }
+      },
+      "plugin": {
+        "name": "Etusivu",
+        "description": "Vedä ja pudota -widget-sivu palvelimillesi ja palveluihisi sekä palvelulinkit kojelaudalle."
+      }
     }
   }
 }

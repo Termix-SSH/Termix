@@ -7988,6 +7988,334 @@
         "colorblindDark": "Spalvų aklumo tamsus",
         "colorblindLight": "Spalvų aklumo šviesus"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Pagrindinis puslapis"
+      },
+      "dashboard": {
+        "serviceLinks": "Paslaugų nuorodos",
+        "homepagePreview": "Pagrindinio puslapio peržiūra"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Paslaugų nuorodos",
+        "serviceLinksEmpty": "Dar nėra paslaugų nuorodų",
+        "serviceLinksAdd": "Pridėti",
+        "serviceLinksLabelPlaceholder": "Mano paslauga",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Įveskite galiojantį svetainės adresą",
+        "serviceLinksAddFailed": "Nepavyko pridėti paslaugos nuorodos",
+        "serviceLinksDeleteConfirm": "Ar ištrinti nuorodą {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Pridėti valdiklį",
+        "noWidgetsInCategory": "Šioje kategorijoje nėra valdiklių",
+        "editWidget": "Redaguoti valdiklį",
+        "zoomIn": "Priartinti",
+        "zoomOut": "Atitolinti",
+        "resetView": "Atstatyti vaizdą",
+        "lockLayout": "Užrakinti išdėstymą",
+        "unlockLayout": "Atrakinti išdėstymą",
+        "noWidgets": "Atidarykite „Pritaikyti“, kad pridėtumėte pirmąjį valdiklį",
+        "openFullView": "Atidaryti pilną rodinį",
+        "previewTitle": "Pradinio puslapio peržiūra",
+        "cancel": "Atšaukti",
+        "save": "Išsaugoti",
+        "title_label": "Pavadinimas",
+        "widgetTitlePlaceholder": "Valdiklio pavadinimas (nebūtina)",
+        "url": "URL",
+        "imageUrl": "Pritaikytas paveikslėlio URL",
+        "imageUrlHint": "Palikite tuščią, kad automatiškai būtų naudojama svetainės favicon",
+        "showImage": "Rodyti paveikslėlį",
+        "description": "Aprašymas",
+        "color": "Spalva",
+        "timezone": "Laiko juosta",
+        "invalidTimezone": "Neteisinga laiko juosta. Naudokite IANA pavadinimą, pvz., America/New_York",
+        "showSeconds": "Rodyti sekundes",
+        "format12h": "12 valandų",
+        "content": "Turinys",
+        "backgroundColor": "Fono spalva",
+        "addLink": "Pridėti nuorodą",
+        "linkLabel": "Etiketė",
+        "categoryLinks": "Nuorodos",
+        "categoryInfo": "Informacija",
+        "categorySystem": "Sistema",
+        "copyLink": "Kopijuoti nuorodą",
+        "linkCopied": "Nuoroda nukopijuota!",
+        "location": "Vieta",
+        "temperatureUnit": "Temperatūros vienetas",
+        "showForecast": "Rodyti 3 dienų prognozę",
+        "scrolling": "Leisti slinkimą",
+        "feedUrl": "Šaltinio URL",
+        "maxItems": "Maks. elementų sk.",
+        "showDescription": "Rodyti aprašymą",
+        "widgetRssName": "RSS srautas",
+        "rssNoFeedUrl": "Nustatykite srauto URL widgeto nustatymuose",
+        "rssLoadError": "Nepavyko įkelti srauto",
+        "rssNoItems": "Elementų nėra",
+        "noHostSelected": "Nepasirinktas joks serveris",
+        "displayedMetrics": "Rodomi metrikos",
+        "metricCpu": "CPU",
+        "metricMemory": "Atmintis",
+        "metricDisk": "Diskas",
+        "metricUptime": "Veikimo laikas",
+        "metricSystem": "Sistema",
+        "metricNetwork": "Tinklas",
+        "metricProcesses": "Procesai",
+        "categoryMonitoring": "Stebėjimas",
+        "noPingUrls": "Nėra sukonfigūruotų URL",
+        "pingLabel": "Pavadinimas",
+        "addPingUrl": "Pridėti URL",
+        "showLatency": "Rodyti vėlavimą",
+        "refreshInterval": "Atnaujinimo intervalas",
+        "seconds": "sekundės",
+        "filterActivityTypes": "Filtruoti tipus",
+        "filterTypesHint": "Palikite tuščią, kad būtų rodomi visi",
+        "showTimestamp": "Rodyti laiko žymą",
+        "uptimeUnavailable": "Veikimo laikas nepasiekiamas",
+        "uptimeLabel": "Veikimo laikas",
+        "overviewVersion": "Versija",
+        "overviewUpdateLabel": "Atnaujinimas",
+        "overviewUpdateAvailable": "Yra naujas atnaujinimas",
+        "overviewDatabase": "Duomenų bazė",
+        "overviewUptime": "Veikimo laikas",
+        "noHosts": "Nėra sukonfigūruotų serverių",
+        "hostGridHosts": "Serveriai",
+        "hostGridAllHint": "Palikite tuščią, kad būtų rodomi visi serveriai",
+        "columns": "Stulpeliai",
+        "showIp": "Rodyti IP adresą",
+        "layout": "Išdėstymas",
+        "showStatus": "Rodyti būseną",
+        "noActivity": "Nėra veiklos",
+        "widgetPingStatusName": "Ping būsena",
+        "widgetRecentActivityName": "Naujausia veikla",
+        "sshTerminalNoHost": "Nėra sukonfigūruoto serverio",
+        "sshTerminalConnect": "Prisijungti",
+        "sshTerminalAutoConnect": "Automatiškai prisijungti įkėlus",
+        "connectionTypes": "Jungties tipai",
+        "calMon": "Pr",
+        "calTue": "An",
+        "calWed": "Tr",
+        "calThu": "Kt",
+        "calFri": "Pr",
+        "calSat": "Št",
+        "calSun": "Sk",
+        "startOnMonday": "Savaitė prasideda pirmadienį",
+        "countdownNoDate": "Tikslinė data nenustatyta",
+        "countdownPast": "Renginys jau baigėsi",
+        "countdownDays": "dienos",
+        "countdownHours": "val.",
+        "countdownMinutes": "min.",
+        "countdownSeconds": "sek.",
+        "countdownLabel": "Etiketė",
+        "countdownLabelPlaceholder": "pvz., Paleidimo diena",
+        "countdownShowDays": "Rodyti dienas",
+        "countdownShowHours": "Rodyti valandas",
+        "targetDate": "Tikslinė data",
+        "searchEngine": "Paieškos variklis",
+        "customSearchUrl": "Nepaprastojo paieškos URL",
+        "searchPlaceholder": "Ieškoti...",
+        "searchGo": "Eiti",
+        "searchPlaceholderLabel": "Vietos užėmimo tekstas",
+        "searchPlaceholderHint": "Tekstas, rodomas paieškos laukelyje",
+        "openInNewTab": "Atidaryti naujame skirtuke",
+        "searchQueryPlaceholder": "Įveskite užklausą...",
+        "noSearchShortcuts": "Nėra sukonfigūruotų nuorodų",
+        "addSearchShortcut": "Pridėti nuorodą",
+        "fontSize": "Šrifto dydis",
+        "textAlign": "Teksto išlyginimas",
+        "fontWeight": "Šrifto storis",
+        "clearColor": "Išvalyti spalvą",
+        "imageFit": "Vaizdo pritaikymas",
+        "imageLinkUrl": "Nuorodos URL",
+        "noImage": "Nenurodytas vaizdo URL",
+        "altText": "Alternatyvus tekstas",
+        "altTextPlaceholder": "Aprašykite vaizdą",
+        "renderMarkdown": "Rodyti Markdown formatu",
+        "displayMode": "Rodinio režimas",
+        "displayField": "Rodomas laukas",
+        "jsonPath": "JSON kelias",
+        "customApiLabel": "Etiketė",
+        "customApiLabelPlaceholder": "pvz., Temperatūra",
+        "customApiUnit": "Vienetas",
+        "customApiNoUrl": "Nėra sukonfigūruoto API URL",
+        "customApiError": "Nepavyko gauti duomenų",
+        "customApiNotArray": "Atsakymas nėra masyvas",
+        "addService": "Pridėti paslaugą",
+        "showLabels": "Rodyti etiketes",
+        "iconSize": "Piktogramos dydis",
+        "noDashboardLinks": "Nėra sukonfigūruotų skydelio nuorodų",
+        "noLimit": "Be apribojimo",
+        "sectionHeading": "Skyriaus antraštė",
+        "addSection": "Pridėti skyrių",
+        "compactMode": "Kompaktiškas režimas",
+        "selectHosts": "Pasirinkti serverius",
+        "listLayout": "Sąrašas",
+        "gridLayout": "Tinklelis",
+        "configureUrl": "Nustatykite URL valdiklio nustatymuose",
+        "embedFailed": "Šios puslapio atidaryti nepavyko",
+        "embeddedContent": "Įterptas turinys",
+        "noBookmarks": "Nėra žymių",
+        "noSections": "Nėra sukonfigūruotų skyrių",
+        "noServices": "Nėra sukonfigūruotų paslaugų",
+        "configureLocation": "Nustatykite vietą valdiklio nustatymuose",
+        "bannerTextPlaceholder": "Banerio tekstas",
+        "serviceNamePlaceholder": "Mano paslauga",
+        "emptyNote": "Tuščia pastaba...",
+        "weatherLoadFailed": "Nepavyko įkelti oro sąlygų vietovėje „{{location}}“",
+        "feelsLike": "Jaučiama kaip {{temperature}}",
+        "timezonePlaceholder": "America/New_York (palikite tuščią vietiniam)",
+        "notesPlaceholder": "Čia rašykite savo pastabas...",
+        "locationPlaceholder": "Niujorkas, Londonas, Tokijas...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Žymės",
+            "description": "Greitųjų nuorodų sąrašas"
+          },
+          "calendar": {
+            "name": "Kalendorius",
+            "description": "Mėnesio kalendorius su pabrėžta šiandienos data"
+          },
+          "clock": {
+            "name": "Laikrodis",
+            "description": "Tiesioginis laikrodis su konfigūruojamu laiko juosta"
+          },
+          "countdown": {
+            "name": "Atskaita",
+            "description": "Skaičiuoja atgal iki nustatytos datos ir laiko"
+          },
+          "custom_api": {
+            "name": "Nepriklausomas API",
+            "description": "Gaukite ir rodykite duomenis iš bet kurio JSON API"
+          },
+          "dashboard_links": {
+            "name": "Skydelio nuorodos",
+            "description": "Rodo jūsų išsaugotas valdymo skydelio paslaugų nuorodas"
+          },
+          "folder": {
+            "name": "Aplankas",
+            "description": "Antraštė valdiklių grupei"
+          },
+          "host_grid": {
+            "name": "Serverių tinklelis",
+            "description": "Visų jūsų SSH serverių būsenos apžvalgos tinklelis realiuoju laiku"
+          },
+          "host_status": {
+            "name": "Serverio būsena",
+            "description": "Rodo SSH serverio būseną ir metrikas realiuoju laiku"
+          },
+          "iframe_embed": {
+            "name": "iFrame įterpimas",
+            "description": "Įterpkite bet kurią URL nuorodą į iFrame"
+          },
+          "image_widget": {
+            "name": "Vaizdas",
+            "description": "Rodykite bet kurį vaizdą iš URL nuorodos"
+          },
+          "link_tree": {
+            "name": "Nuorodų medis",
+            "description": "Grupės nuorodos, suskirstytos į pavadintas sekcijas"
+          },
+          "markdown_notes": {
+            "name": "Markdown pastabos",
+            "description": "Pastabos su pasirinktiniu Markdown renderinimu ir redagavimu vietoje"
+          },
+          "notes": {
+            "name": "Pastabos",
+            "description": "Teksto pastabų valdiklis"
+          },
+          "ping_status": {
+            "name": "Ping būsenos tikrinimas",
+            "description": "Patikrinkite, ar URL nuorodos ar paslaugos yra pasiekiamos"
+          },
+          "quick_connect": {
+            "name": "Greitas prisijungimas",
+            "description": "Paleiskite terminalą, failus, Docker, tunelius ir daugiau savo serveriams"
+          },
+          "recent_activity": {
+            "name": "Naujausia veikla",
+            "description": "Rodo naujausią terminalo, Docker, failų ir tunelių veiklą"
+          },
+          "rss_feed": {
+            "name": "RSS srautas",
+            "description": "Rodykite elementus iš RSS arba Atom srauto"
+          },
+          "search_bar": {
+            "name": "Paieškos juosta",
+            "description": "Greita paieška su Google, DuckDuckGo, Bing arba pasirinktine varikliu"
+          },
+          "search_links": {
+            "name": "Paieškos nuorodos",
+            "description": "Greitos mygtukai paieškai skirtingais varikliais"
+          },
+          "service_grid": {
+            "name": "Paslaugų tinklelis",
+            "description": "Paslaugų plytelės tinklelis su piktogramomis ir nuorodomis"
+          },
+          "service_link": {
+            "name": "Paslaugos nuoroda",
+            "description": "Spustelėjama plytelė, nukreipianti į paslaugos URL nuorodą"
+          },
+          "ssh_terminal": {
+            "name": "SSH terminalas",
+            "description": "Vidinis SSH terminalas, prijungtas prie sukonfigūruoto serverio"
+          },
+          "system_overview": {
+            "name": "Sistemos apžvalga",
+            "description": "Termix versija, duomenų bazės būklė ir veikimo laikas viename vaizde"
+          },
+          "termix_uptime": {
+            "name": "Termix veikimo laikas",
+            "description": "Rodo, kaip ilgai veikia Termix serveris"
+          },
+          "text_banner": {
+            "name": "Teksto baneris",
+            "description": "Stiliuotas teksto etiketė sekcijoms ir antraštėms"
+          },
+          "weather": {
+            "name": "Oras",
+            "description": "Oras realiuoju laiku bet kurioje vietoje"
+          },
+          "docker_widget": {
+            "name": "Docker valdymas",
+            "description": "Įterptas Docker konteinerių valdiklis sukonfigūruotam serveriui"
+          },
+          "file_manager_widget": {
+            "name": "Failų valdymas",
+            "description": "Įterptas SFTP failų valdiklis sukonfigūruotam serveriui"
+          },
+          "tunnel_widget": {
+            "name": "Tunelių valdymas",
+            "description": "Įterptas SSH tunelių valdiklis sukonfigūruotam serveriui"
+          },
+          "metrics_chart": {
+            "name": "Metrikų diagrama",
+            "description": "Istorinė CPU, atminties, disko arba tinklo diagrama serveriui"
+          }
+        },
+        "deleteWidgetConfirm": "Pašalinti šį valdiklį?",
+        "customize": "Pritaikyti"
+      },
+      "permissions": {
+        "use": {
+          "title": "Naudoti pradinį puslapį",
+          "description": "Peržiūrėti ir redaguoti pagrindinio puslapio bei prietaisų skydelio tarnybų nuorodas."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Leisti privačius serverius",
+          "description": "Tikslūs privatus arba kilpos serverio vardai/IP Ping būsenos tikrinimui ir pasirinktiniams API valdikliams. Įrašus atskirkite kableliais arba naujomis eilutėmis; palikite tuščius protokolus, prievadus ir kelius. Tuščia reikšmė blokuoja privačius tikslus."
+        },
+        "privateCertificateAuthority": {
+          "label": "Privatus sertifikato autoritetas (PEM)",
+          "description": "Pasirinktinis patikimas CA paketas leidžiamiems serveriams. Sertifikato patikrinimas lieka įjungtas. Palikite tuščią, kad naudotumėte sistemos pasitikėjimo saugyklą."
+        }
+      },
+      "plugin": {
+        "name": "Pradinis puslapis",
+        "description": "Įtraukimo ir paleidimo valdymo skydelis jūsų serveriams ir paslaugoms, taip pat paslaugų nuorodos pagrindiniam skydeliui."
+      }
     }
   }
 }

@@ -41,6 +41,8 @@ export const featureCoreMocks = {
   disabledUsers: new Set<string>(),
   audits: [] as Array<{ action: string; details?: string }>,
   failures: new Map<string, number>(),
+  /** Capabilities granted per feature; core grants a built-in all it declares. */
+  grants: new Map<string, string[]>(),
   reset(): void {
     this.enrollments.clear();
     this.refuseEnrollment = null;
@@ -49,6 +51,7 @@ export const featureCoreMocks = {
     this.disabledUsers.clear();
     this.audits = [];
     this.failures.clear();
+    this.grants.clear();
   },
 };
 
@@ -82,6 +85,12 @@ export const mockRepositoryFactory = {
   }),
   createCurrentSettingsRepository: () => ({
     get: async (key: string) => featureCoreMocks.coreSettings[key] ?? null,
+  }),
+  createCurrentPluginPermissionGrantRepository: () => ({
+    listByPlugin: async (pluginId: string) =>
+      (featureCoreMocks.grants.get(pluginId) ?? []).map((capability) => ({
+        capability,
+      })),
   }),
   createCurrentUserRepository: () => ({
     findById: async (id: string) => ({
@@ -226,6 +235,10 @@ export async function startFeature(
   options: StartFeatureOptions,
 ): Promise<FeatureServer> {
   featureCoreMocks.reset();
+  featureCoreMocks.grants.set(
+    options.manifest.id,
+    options.manifest.capabilities,
+  );
   resetAuthRegistryForTests();
 
   const sqlite = new Database(":memory:");

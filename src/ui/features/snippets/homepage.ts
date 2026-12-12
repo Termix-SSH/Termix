@@ -18,7 +18,7 @@ export interface WidgetEditFormProps<C> {
   onChange: (config: C) => void;
 }
 
-/** What app.registerExtension("homepage.widgets", ...) takes. */ // plugin-id-ok: shared extension point
+/** What app.registerExtension("homepage.widgets", ...) takes. */
 export interface WidgetDefinition<C> extends ExtensionContribution {
   id: string;
   name: string;

@@ -7988,6 +7988,334 @@
         "colorblindDark": "Tmavá pre farebne slabozrakých",
         "colorblindLight": "Svetlá pre farebne slabozrakých"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Domovská stránka"
+      },
+      "dashboard": {
+        "serviceLinks": "Odkazy na služby",
+        "homepagePreview": "Náhľad domovskej stránky"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Odkazy na služby",
+        "serviceLinksEmpty": "Zatiaľ žiadne odkazy na služby",
+        "serviceLinksAdd": "Pridať",
+        "serviceLinksLabelPlaceholder": "Moja služba",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Zadajte platnú webovú adresu",
+        "serviceLinksAddFailed": "Pridanie odkazu na službu zlyhalo",
+        "serviceLinksDeleteConfirm": "Odstrániť odkaz {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Pridať widget",
+        "noWidgetsInCategory": "V tejto kategórii nie sú žiadne widgety",
+        "editWidget": "Upraviť widget",
+        "zoomIn": "Priblížiť",
+        "zoomOut": "Oddialiť",
+        "resetView": "Obnoviť zobrazenie",
+        "lockLayout": "Uzamknúť rozloženie",
+        "unlockLayout": "Odomknúť rozloženie",
+        "noWidgets": "Otvorte možnosť Prispôsobiť a pridajte svoj prvý widget",
+        "openFullView": "Otvoriť plné zobrazenie",
+        "previewTitle": "Náhľad domovskej stránky",
+        "cancel": "Zrušiť",
+        "save": "Uložiť",
+        "title_label": "Názov",
+        "widgetTitlePlaceholder": "Názov widgetu (voliteľné)",
+        "url": "URL",
+        "imageUrl": "Vlastná URL obrázku",
+        "imageUrlHint": "Nechajte prázdne pre automatické použitie faviconu stránky",
+        "showImage": "Zobraziť obrázok",
+        "description": "Popis",
+        "color": "Farba",
+        "timezone": "Časové pásmo",
+        "invalidTimezone": "Neplatné časové pásmo. Použite IANA názov, napríklad America/New_York",
+        "showSeconds": "Zobraziť sekundy",
+        "format12h": "12-hodinový formát",
+        "content": "Obsah",
+        "backgroundColor": "Farba pozadia",
+        "addLink": "Pridať odkaz",
+        "linkLabel": "Štítok",
+        "categoryLinks": "Odkazy",
+        "categoryInfo": "Informácie",
+        "categorySystem": "Systém",
+        "copyLink": "Kopírovať odkaz",
+        "linkCopied": "Odkaz skopírovaný!",
+        "location": "Lokalita",
+        "temperatureUnit": "Jednotka teploty",
+        "showForecast": "Zobraziť 3-dňovú predpoveď",
+        "scrolling": "Povoliť posúvanie",
+        "feedUrl": "URL kanála",
+        "maxItems": "Max. počet položiek",
+        "showDescription": "Zobraziť popis",
+        "widgetRssName": "RSS kanál",
+        "rssNoFeedUrl": "Nastavte URL kanála v nastaveniach widgetu",
+        "rssLoadError": "Kanál sa nepodarilo načítať",
+        "rssNoItems": "Žiadne položky",
+        "noHostSelected": "Nie je vybraný žiadny hostiteľ",
+        "displayedMetrics": "Zobrazované metriky",
+        "metricCpu": "CPU",
+        "metricMemory": "Pamäť",
+        "metricDisk": "Disk",
+        "metricUptime": "Doba prevádzky",
+        "metricSystem": "Systém",
+        "metricNetwork": "Sieť",
+        "metricProcesses": "Procesy",
+        "categoryMonitoring": "Monitorovanie",
+        "noPingUrls": "Nie sú nastavené žiadne URL adresy",
+        "pingLabel": "Štítok",
+        "addPingUrl": "Pridať URL adresu",
+        "showLatency": "Zobraziť odozvu",
+        "refreshInterval": "Interval obnovenia",
+        "seconds": "sekúnd",
+        "filterActivityTypes": "Filtrovať typy",
+        "filterTypesHint": "Nechajte prázdne pre zobrazenie všetkých",
+        "showTimestamp": "Zobraziť časové pečiatky",
+        "uptimeUnavailable": "Doba prevádzky nie je dostupná",
+        "uptimeLabel": "Doba prevádzky",
+        "overviewVersion": "Verzia",
+        "overviewUpdateLabel": "Aktualizácia",
+        "overviewUpdateAvailable": "Je dostupná aktualizácia",
+        "overviewDatabase": "Databáza",
+        "overviewUptime": "Doba prevádzky",
+        "noHosts": "Nie sú nastavené žiadne hosty",
+        "hostGridHosts": "Hosty",
+        "hostGridAllHint": "Nechajte prázdne pre zobrazenie všetkých hostov",
+        "columns": "Stĺpce",
+        "showIp": "Zobraziť IP adresu",
+        "layout": "Rozloženie",
+        "showStatus": "Zobraziť stav",
+        "noActivity": "Žiadna aktivita",
+        "widgetPingStatusName": "Stav pingu",
+        "widgetRecentActivityName": "Nedávna aktivita",
+        "sshTerminalNoHost": "Nie je nastavený žiadny host",
+        "sshTerminalConnect": "Pripojiť",
+        "sshTerminalAutoConnect": "Automatické pripojenie pri načítaní",
+        "connectionTypes": "Typy pripojení",
+        "calMon": "Po",
+        "calTue": "Ut",
+        "calWed": "St",
+        "calThu": "Št",
+        "calFri": "Pi",
+        "calSat": "So",
+        "calSun": "Ne",
+        "startOnMonday": "Týždeň začína v pondelok",
+        "countdownNoDate": "Nie je nastavený cieľový dátum",
+        "countdownPast": "Udalosť už prebehla",
+        "countdownDays": "dní",
+        "countdownHours": "hod",
+        "countdownMinutes": "min",
+        "countdownSeconds": "sek",
+        "countdownLabel": "Štítok",
+        "countdownLabelPlaceholder": "napr. Deň spustenia",
+        "countdownShowDays": "Zobraziť dni",
+        "countdownShowHours": "Zobraziť hodiny",
+        "targetDate": "Cieľový dátum",
+        "searchEngine": "Vyhľadávací engine",
+        "customSearchUrl": "Vlastná URL adresa vyhľadávania",
+        "searchPlaceholder": "Hľadať...",
+        "searchGo": "Hľadať",
+        "searchPlaceholderLabel": "Text na pozícii",
+        "searchPlaceholderHint": "Text zobrazený vo vyhľadávacom poli",
+        "openInNewTab": "Otvoriť v novej karte",
+        "searchQueryPlaceholder": "Zadajte dopyt...",
+        "noSearchShortcuts": "Nie sú nastavené žiadne skratky",
+        "addSearchShortcut": "Pridať skratku",
+        "fontSize": "Veľkosť písma",
+        "textAlign": "Zarovnanie textu",
+        "fontWeight": "Tučnosť písma",
+        "clearColor": "Vymazať farbu",
+        "imageFit": "Prispôsobenie obrázku",
+        "imageLinkUrl": "URL odkazu",
+        "noImage": "Nie je nastavená URL adresa obrázku",
+        "altText": "Alternatívny text",
+        "altTextPlaceholder": "Popíšte obrázok",
+        "renderMarkdown": "Zobraziť Markdown",
+        "displayMode": "Režim zobrazenia",
+        "displayField": "Zobrazované pole",
+        "jsonPath": "JSON cesta",
+        "customApiLabel": "Popisok",
+        "customApiLabelPlaceholder": "napr. Teplota",
+        "customApiUnit": "Jednotka",
+        "customApiNoUrl": "Nie je nastavená URL adresa API",
+        "customApiError": "Nepodarilo sa načítať",
+        "customApiNotArray": "Odpoveď nie je pole",
+        "addService": "Pridať službu",
+        "showLabels": "Zobraziť popisok",
+        "iconSize": "Veľkosť ikony",
+        "noDashboardLinks": "Nie sú nastavené žiadne odkazy na dashboard",
+        "noLimit": "Bez obmedzenia",
+        "sectionHeading": "Nadpis sekcie",
+        "addSection": "Pridať sekciu",
+        "compactMode": "Kompaktný režim",
+        "selectHosts": "Vybrať hostiteľov",
+        "listLayout": "Zoznam",
+        "gridLayout": "Mriežka",
+        "configureUrl": "Nastavte URL adresu v nastaveniach widgetu",
+        "embedFailed": "Túto stránku sa nepodarilo otvoriť",
+        "embeddedContent": "Vložený obsah",
+        "noBookmarks": "Žiadne záložky",
+        "noSections": "Nie sú nastavené žiadne sekcie",
+        "noServices": "Nie sú nastavené žiadne služby",
+        "configureLocation": "Nastavte polohu v nastaveniach widgetu",
+        "bannerTextPlaceholder": "Text bannera",
+        "serviceNamePlaceholder": "Moja služba",
+        "emptyNote": "Prázdna poznámka...",
+        "weatherLoadFailed": "Nepodarilo sa načítať počasie pre \"{{location}}\"",
+        "feelsLike": "Pocitová teplota {{temperature}}",
+        "timezonePlaceholder": "America/New_York (nechajte prázdne pre miestny)",
+        "notesPlaceholder": "Sem napíšte svoje poznámky...",
+        "locationPlaceholder": "New York, Londýn, Tokyó...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Záložky",
+            "description": "Zoznam rýchlych odkazov"
+          },
+          "calendar": {
+            "name": "Kalendár",
+            "description": "Mesačný kalendár s zvýrazneným dnešným dňom"
+          },
+          "clock": {
+            "name": "Hodiny",
+            "description": "Živé hodiny s nastaviteľným časovým pásom"
+          },
+          "countdown": {
+            "name": "Odpočítavanie",
+            "description": "Odpočítava čas do cieľového dátumu a času"
+          },
+          "custom_api": {
+            "name": "Vlastné API",
+            "description": "Načítať a zobraziť údaje z ľubovoľného JSON API"
+          },
+          "dashboard_links": {
+            "name": "Odkazy na dashboard",
+            "description": "Zobrazuje vaše uložené odkazy na služby na paneli"
+          },
+          "folder": {
+            "name": "Priečinok",
+            "description": "Nadpis pre skupinu widgetov"
+          },
+          "host_grid": {
+            "name": "Mriežka hostiteľov",
+            "description": "Mriežka s prehľadom aktuálneho stavu všetkých vašich SSH hostiteľov"
+          },
+          "host_status": {
+            "name": "Stav hostiteľa",
+            "description": "Zobrazuje aktuálny stav a metriky pre SSH hostiteľa"
+          },
+          "iframe_embed": {
+            "name": "Vloženie iFrame",
+            "description": "Vloženie ľubovoľnej URL do iFrame"
+          },
+          "image_widget": {
+            "name": "Obrázok",
+            "description": "Zobrazenie ľubovoľného obrázka z URL"
+          },
+          "link_tree": {
+            "name": "Strom odkazov",
+            "description": "Zoskupené odkazy organizované do označených sekcií"
+          },
+          "markdown_notes": {
+            "name": "Poznámky Markdown",
+            "description": "Poznámky s voliteľným renderovaním Markdown a úpravou priamo v texte"
+          },
+          "notes": {
+            "name": "Poznámky",
+            "description": "Widget pre textové poznámky"
+          },
+          "ping_status": {
+            "name": "Stav pingovania",
+            "description": "Skontrolujte, či sú URL alebo služby dostupné"
+          },
+          "quick_connect": {
+            "name": "Rýchle pripojenie",
+            "description": "Spustenie terminálu, súborov, Dockeru, tunelov a ďalšieho pre vašich hostiteľov"
+          },
+          "recent_activity": {
+            "name": "Nedávna aktivita",
+            "description": "Zobrazuje nedávnu aktivitu v termináli, Dockery, súboroch a tuneloch"
+          },
+          "rss_feed": {
+            "name": "RSS kanál",
+            "description": "Zobrazenie položiek z RSS alebo Atom kanála"
+          },
+          "search_bar": {
+            "name": "Vyhľadávací panel",
+            "description": "Rýchle vyhľadávanie cez Google, DuckDuckGo, Bing alebo vlastný vyhľadávač"
+          },
+          "search_links": {
+            "name": "Vyhľadávacie skratky",
+            "description": "Rýchle tlačidlá na vyhľadávanie v rôznych vyhľadávačoch"
+          },
+          "service_grid": {
+            "name": "Mriežka služieb",
+            "description": "Mriežka dlaždíc služieb s ikonami a odkazmi"
+          },
+          "service_link": {
+            "name": "Odkaz na službu",
+            "description": "Klikateľná dlaždica s odkazom na URL služby"
+          },
+          "ssh_terminal": {
+            "name": "SSH terminál",
+            "description": "Vložený SSH terminál pripojený k nakonfigurovanému hostiteľovi"
+          },
+          "system_overview": {
+            "name": "Prehľad systému",
+            "description": "Verzia Termix, zdravie databázy a dostupnosť na prvý pohľad"
+          },
+          "termix_uptime": {
+            "name": "Dostupnosť Termix",
+            "description": "Zobrazuje, ako dlho je server Termix spustený"
+          },
+          "text_banner": {
+            "name": "Textový banner",
+            "description": "Štylizovaný textový štítok pre sekcie a nadpisy"
+          },
+          "weather": {
+            "name": "Počasie",
+            "description": "Aktuálne počasie pre ľubovoľnú lokalitu"
+          },
+          "docker_widget": {
+            "name": "Správca Dockeru",
+            "description": "Vložený správca kontajnerov Dockeru pre nakonfigurovaného hostiteľa"
+          },
+          "file_manager_widget": {
+            "name": "Správca súborov",
+            "description": "Vložený správca súborov SFTP pre nakonfigurovaného hostiteľa"
+          },
+          "tunnel_widget": {
+            "name": "Správca tunelov",
+            "description": "Vložený správca SSH tunelov pre nakonfigurovaného hostiteľa"
+          },
+          "metrics_chart": {
+            "name": "Graf metrík",
+            "description": "Historický graf CPU, pamäte, disku alebo siete pre hostiteľa"
+          }
+        },
+        "deleteWidgetConfirm": "Odstrániť tento widget?",
+        "customize": "Prispôsobiť"
+      },
+      "permissions": {
+        "use": {
+          "title": "Používanie úvodnej stránky",
+          "description": "Zobrazenie a úprava odkazov na služby na domovskej stránke a v ovládacom paneli."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Povolené súkromné hostiteľské mená",
+          "description": "Presné súkromné alebo loopback hostiteľské mená/IP pre widget Stav pingovania a Vlastné API. Oddelte položky čiarkami alebo novými riadkami; vynechajte schémy, porty a cesty. Prázdne pole zakáže súkromné destinácie."
+        },
+        "privateCertificateAuthority": {
+          "label": "Súkromná certifikačná autorita (PEM)",
+          "description": "Voliteľný dôveryhodný zväzok CA pre povolené hostiteľské mená. Overovanie certifikátov zostáva povolené. Nechajte prázdne pre použitie systémového úložiska dôvery."
+        }
+      },
+      "plugin": {
+        "name": "Úvodná stránka",
+        "description": "Stránka s widgetmi pre vaše servery a služby, ktorú si môžete rozmiestniť ťahaním a vypúšťaním, vrátane odkazov na služby pre panel."
+      }
     }
   }
 }

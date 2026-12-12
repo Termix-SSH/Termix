@@ -7710,6 +7710,334 @@
         "colorblindDark": "За цветослепи, тъмна",
         "colorblindLight": "За цветослепи, светла"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Начална страница"
+      },
+      "dashboard": {
+        "serviceLinks": "Връзки към услуги",
+        "homepagePreview": "Преглед на началната страница"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Връзки към услуги",
+        "serviceLinksEmpty": "Все още няма връзки към услуги",
+        "serviceLinksAdd": "Добавяне",
+        "serviceLinksLabelPlaceholder": "Моята услуга",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Въведете валиден уеб адрес",
+        "serviceLinksAddFailed": "Грешка при добавяне на връзка към услуга",
+        "serviceLinksDeleteConfirm": "Да се изтрие ли връзката {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Добавяне на уиджет",
+        "noWidgetsInCategory": "Няма уиджети в тази категория",
+        "editWidget": "Редактиране на уиджет",
+        "zoomIn": "Увеличаване",
+        "zoomOut": "Намаляване",
+        "resetView": "Нулиране на изгледа",
+        "lockLayout": "Заключване на подредбата",
+        "unlockLayout": "Отключване на подредбата",
+        "noWidgets": "Отворете Персонализиране, за да добавите първия си уиджет",
+        "openFullView": "Отваряне на пълен изглед",
+        "previewTitle": "Преглед на началната страница",
+        "cancel": "Отказ",
+        "save": "Запазване",
+        "title_label": "Заглавие",
+        "widgetTitlePlaceholder": "Заглавие на уиджета (по избор)",
+        "url": "URL",
+        "imageUrl": "Персонализиран URL на изображение",
+        "imageUrlHint": "Оставете празно, за да се използва автоматично favicon на сайта",
+        "showImage": "Показване на изображение",
+        "description": "Описание",
+        "color": "Цвят",
+        "timezone": "Часова зона",
+        "invalidTimezone": "Невалидна часова зона. Използвайте име от IANA, например America/New_York",
+        "showSeconds": "Показване на секунди",
+        "format12h": "12-часов формат",
+        "content": "Съдържание",
+        "backgroundColor": "Цвят на фона",
+        "addLink": "Добавяне на връзка",
+        "linkLabel": "Етикет",
+        "categoryLinks": "Връзки",
+        "categoryInfo": "Информация",
+        "categorySystem": "Система",
+        "copyLink": "Копиране на връзка",
+        "linkCopied": "Връзката е копирана!",
+        "location": "Местоположение",
+        "temperatureUnit": "Единица за температура",
+        "showForecast": "Показване на 3-дневно прогноза",
+        "scrolling": "Разрешаване на превъртане",
+        "feedUrl": "URL на лентата",
+        "maxItems": "Макс. брой елементи",
+        "showDescription": "Показване на описание",
+        "widgetRssName": "RSS лента",
+        "rssNoFeedUrl": "Конфигурирайте URL на лента в настройките на уиджета",
+        "rssLoadError": "Лентата не може да бъде заредена",
+        "rssNoItems": "Няма елементи",
+        "noHostSelected": "Не е избран хост",
+        "displayedMetrics": "Показани метрики",
+        "metricCpu": "CPU",
+        "metricMemory": "Памет",
+        "metricDisk": "Диск",
+        "metricUptime": "Време на работа",
+        "metricSystem": "Система",
+        "metricNetwork": "Мрежа",
+        "metricProcesses": "Процеси",
+        "categoryMonitoring": "Мониторинг",
+        "noPingUrls": "Няма конфигурирани URL адреси",
+        "pingLabel": "Етикет",
+        "addPingUrl": "Добави URL адрес",
+        "showLatency": "Покажи латентност",
+        "refreshInterval": "Интервал за обновяване",
+        "seconds": "секунди",
+        "filterActivityTypes": "Филтрирай типове",
+        "filterTypesHint": "Оставете празно, за да покажете всички",
+        "showTimestamp": "Покажи времева отметка",
+        "uptimeUnavailable": "Времето на работа е недостъпно",
+        "uptimeLabel": "Време на работа",
+        "overviewVersion": "Версия",
+        "overviewUpdateLabel": "Обновление",
+        "overviewUpdateAvailable": "Налично е обновление",
+        "overviewDatabase": "База данни",
+        "overviewUptime": "Време на работа",
+        "noHosts": "Няма конфигурирани хостове",
+        "hostGridHosts": "Хостове",
+        "hostGridAllHint": "Оставете празно, за да покажете всички хостове",
+        "columns": "Колони",
+        "showIp": "Покажи IP адрес",
+        "layout": "Подредба",
+        "showStatus": "Покажи статус",
+        "noActivity": "Няма активност",
+        "widgetPingStatusName": "Статус на пинг",
+        "widgetRecentActivityName": "Скорошна активност",
+        "sshTerminalNoHost": "Няма конфигуриран хост",
+        "sshTerminalConnect": "Свържи",
+        "sshTerminalAutoConnect": "Автоматично свързване при зареждане",
+        "connectionTypes": "Видове връзки",
+        "calMon": "Пн",
+        "calTue": "Вт",
+        "calWed": "Ср",
+        "calThu": "Чт",
+        "calFri": "Пт",
+        "calSat": "Сб",
+        "calSun": "Нд",
+        "startOnMonday": "Започни седмицата от понеделник",
+        "countdownNoDate": "Няма зададена целева дата",
+        "countdownPast": "Събитието е изминало",
+        "countdownDays": "дни",
+        "countdownHours": "часа",
+        "countdownMinutes": "мин",
+        "countdownSeconds": "сек",
+        "countdownLabel": "Етикет",
+        "countdownLabelPlaceholder": "напр. Ден на старта",
+        "countdownShowDays": "Покажи дни",
+        "countdownShowHours": "Покажи часове",
+        "targetDate": "Целева дата",
+        "searchEngine": "Търсачка",
+        "customSearchUrl": "Персонализиран URL за търсене",
+        "searchPlaceholder": "Търсене...",
+        "searchGo": "Отиди",
+        "searchPlaceholderLabel": "Текст на плейсхолдъра",
+        "searchPlaceholderHint": "Текст, показан в полето за търсене",
+        "openInNewTab": "Отвори в нов раздел",
+        "searchQueryPlaceholder": "Въведете заявка...",
+        "noSearchShortcuts": "Няма конфигурирани бързи клавиши",
+        "addSearchShortcut": "Добави бърз клавиш",
+        "fontSize": "Размер на шрифта",
+        "textAlign": "Подравняване на текста",
+        "fontWeight": "Дебелина на шрифта",
+        "clearColor": "Изчисти цвят",
+        "imageFit": "Припасване на изображението",
+        "imageLinkUrl": "URL на връзката",
+        "noImage": "Не е зададен URL на изображение",
+        "altText": "Алтернативен текст",
+        "altTextPlaceholder": "Опишете изображението",
+        "renderMarkdown": "Използвай Markdown",
+        "displayMode": "Режим на показване",
+        "displayField": "Показвано поле",
+        "jsonPath": "JSON път",
+        "customApiLabel": "Етикет",
+        "customApiLabelPlaceholder": "напр. Температура",
+        "customApiUnit": "Мярка",
+        "customApiNoUrl": "Не е конфигуриран URL на API",
+        "customApiError": "Неуспешно зареждане",
+        "customApiNotArray": "Отговорът не е масив",
+        "addService": "Добави услуга",
+        "showLabels": "Покажи етикети",
+        "iconSize": "Размер на иконата",
+        "noDashboardLinks": "Няма конфигурирани връзки към таблото",
+        "noLimit": "Без ограничение",
+        "sectionHeading": "Заглавие на секция",
+        "addSection": "Добави секция",
+        "compactMode": "Компактен режим",
+        "selectHosts": "Избери хостове",
+        "listLayout": "Списък",
+        "gridLayout": "Мрежа",
+        "configureUrl": "Задайте URL в настройките на виджета",
+        "embedFailed": "Тази страница не може да бъде отворена",
+        "embeddedContent": "Вградено съдържание",
+        "noBookmarks": "Няма отметки",
+        "noSections": "Няма зададени секции",
+        "noServices": "Няма зададени услуги",
+        "configureLocation": "Задайте местоположение в настройките на виджета",
+        "bannerTextPlaceholder": "Текст на банера",
+        "serviceNamePlaceholder": "Моята услуга",
+        "emptyNote": "Празна бележка...",
+        "weatherLoadFailed": "Не можа да се зареди времето за \"{{location}}\"",
+        "feelsLike": "Усеща се като {{temperature}}",
+        "timezonePlaceholder": "America/New_York (оставете празно за местно)",
+        "notesPlaceholder": "Напишете бележките си тук...",
+        "locationPlaceholder": "Ню Йорк, Лондон, Токио...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Отметки",
+            "description": "Списък с бързи връзки"
+          },
+          "calendar": {
+            "name": "Календар",
+            "description": "Месечен календар с подчертан днешен ден"
+          },
+          "clock": {
+            "name": "Часовник",
+            "description": "Часовник в реално време с конфигурируема часова зона"
+          },
+          "countdown": {
+            "name": "Обратен отброй",
+            "description": "Отброява назад до целева дата и час"
+          },
+          "custom_api": {
+            "name": "Персонализирано API",
+            "description": "Зарежда и показва данни от всяко JSON API"
+          },
+          "dashboard_links": {
+            "name": "Връзки към таблото",
+            "description": "Показва запазените връзки към услугите на таблото"
+          },
+          "folder": {
+            "name": "Папка",
+            "description": "Заглавие за група уиджети"
+          },
+          "host_grid": {
+            "name": "Мрежа от хостове",
+            "description": "Мрежа с преглед на статуса в реално време за всички SSH хостове"
+          },
+          "host_status": {
+            "name": "Статус на хоста",
+            "description": "Показва статуса и метриките в реално време за SSH хост"
+          },
+          "iframe_embed": {
+            "name": "Вграждане на iFrame",
+            "description": "Вграждане на произволен URL адрес в iframe"
+          },
+          "image_widget": {
+            "name": "Изображение",
+            "description": "Показване на произволно изображение от URL адрес"
+          },
+          "link_tree": {
+            "name": "Дърво от връзки",
+            "description": "Групирано дърво от връзки, организирани в озаглавени секции"
+          },
+          "markdown_notes": {
+            "name": "Markdown бележки",
+            "description": "Бележки с опционално Markdown форматиране и редактиране на място"
+          },
+          "notes": {
+            "name": "Бележки",
+            "description": "Уиджет за текстови бележки"
+          },
+          "ping_status": {
+            "name": "Статус на Ping",
+            "description": "Проверка дали URL адреси или услуги са достъпни"
+          },
+          "quick_connect": {
+            "name": "Бързо свързване",
+            "description": "Стартиране на терминал, файлове, Docker, тунели и други за вашите хостове"
+          },
+          "recent_activity": {
+            "name": "Последна активност",
+            "description": "Показва последната активност в терминала, Docker, файловете и тунелите"
+          },
+          "rss_feed": {
+            "name": "RSS лента",
+            "description": "Показване на елементи от RSS или Atom лента"
+          },
+          "search_bar": {
+            "name": "Лента за търсене",
+            "description": "Бързо търсене с Google, DuckDuckGo, Bing или персонализиран двигател"
+          },
+          "search_links": {
+            "name": "Преки пътища за търсене",
+            "description": "Бързи бутони за търсене в различни двигатели"
+          },
+          "service_grid": {
+            "name": "Мрежа от услуги",
+            "description": "Мрежа от плочки за услуги с икони и връзки"
+          },
+          "service_link": {
+            "name": "Връзка към услуга",
+            "description": "Кликваема плочка, свързваща към URL адрес на услуга"
+          },
+          "ssh_terminal": {
+            "name": "SSH терминал",
+            "description": "Вграден SSH терминал, свързан с конфигуриран хост"
+          },
+          "system_overview": {
+            "name": "Преглед на системата",
+            "description": "Версия на Termix, здравословно състояние на базата данни и време на работа на поглед"
+          },
+          "termix_uptime": {
+            "name": "Време на работа на Termix",
+            "description": "Показва колко време Termix сървърът е бил стартиран"
+          },
+          "text_banner": {
+            "name": "Текстов банер",
+            "description": "Стилизирана текстовая етикетка за секции и заглавия"
+          },
+          "weather": {
+            "name": "Време",
+            "description": "Времето в реално време за всяко местоположение"
+          },
+          "docker_widget": {
+            "name": "Docker мениджър",
+            "description": "Вграден мениджър на Docker контейнери за конфигуриран хост"
+          },
+          "file_manager_widget": {
+            "name": "Файлов мениджър",
+            "description": "Вграден SFTP файлов мениджър за конфигуриран хост"
+          },
+          "tunnel_widget": {
+            "name": "Мениджър на тунели",
+            "description": "Вграден мениджър на SSH тунели за конфигуриран хост"
+          },
+          "metrics_chart": {
+            "name": "Графика на метриките",
+            "description": "Историческа графика на CPU, памет, диск или мрежа за хост"
+          }
+        },
+        "deleteWidgetConfirm": "Изтриване на този уиджет?",
+        "customize": "Персонализиране"
+      },
+      "permissions": {
+        "use": {
+          "title": "Използване на началната страница",
+          "description": "Преглед и редактиране на връзките към услугите на началната страница и таблото за управление."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Разрешени частни хостове",
+          "description": "Точни частни или loopback имена/IP адреси за уиджетите Ping Status и Custom API. Разделете записите със запетаи или нови редове; изоставете схеми, портове и пътища. Празните полета блокират частните дестинации."
+        },
+        "privateCertificateAuthority": {
+          "label": "Частен сертификатен орган (PEM)",
+          "description": "Опционален доверен CA пакет за разрешените хостове. Проверката на сертификата остава активна. Оставете празно, за да използвате системния магазин за доверие."
+        }
+      },
+      "plugin": {
+        "name": "Начална страница",
+        "description": "Страница с виджети, които можете да влачите и пускате, за вашите сървъри и услуги, както и връзки към услугите за таблото."
+      }
     }
   }
 }

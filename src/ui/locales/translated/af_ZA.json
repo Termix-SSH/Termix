@@ -7710,6 +7710,334 @@
         "colorblindDark": "Kleurblind Donker",
         "colorblindLight": "Kleurblind Lig"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Tuisblad"
+      },
+      "dashboard": {
+        "serviceLinks": "Diensskakels",
+        "homepagePreview": "Tuisbladvoorskou"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Diensskakels",
+        "serviceLinksEmpty": "Nog geen diensskakels nie",
+        "serviceLinksAdd": "Voeg by",
+        "serviceLinksLabelPlaceholder": "My Diens",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Voer 'n geldige webadres in",
+        "serviceLinksAddFailed": "Kon nie diensskakel byvoeg nie",
+        "serviceLinksDeleteConfirm": "Verwyder die skakel {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Voeg Widget by",
+        "noWidgetsInCategory": "Geen widgets in hierdie kategorie nie",
+        "editWidget": "Wysig Widget",
+        "zoomIn": "Zoom In",
+        "zoomOut": "Zoom Uit",
+        "resetView": "Herstel Aansig",
+        "lockLayout": "Vergrendel Uitleg",
+        "unlockLayout": "Ontgrendel Uitleg",
+        "noWidgets": "Open Aanpas om jou eerste widget by te voeg",
+        "openFullView": "Open Volle Aansig",
+        "previewTitle": "Tuisbladvoorskou",
+        "cancel": "Kanselleer",
+        "save": "Stoor",
+        "title_label": "Titel",
+        "widgetTitlePlaceholder": "Widgettitel (opsioneel)",
+        "url": "URL",
+        "imageUrl": "Aangepaste Beeld-URL",
+        "imageUrlHint": "Laat leeg om die webwerf se favicon outomaties te gebruik",
+        "showImage": "Wys Beeld",
+        "description": "Beskrywing",
+        "color": "Kleur",
+        "timezone": "Tydsone",
+        "invalidTimezone": "Ongeldige tydsone. Gebruik 'n IANA-naam soos America/New_York",
+        "showSeconds": "Wys sekondes",
+        "format12h": "12-uur",
+        "content": "Inhoud",
+        "backgroundColor": "Agtergrondkleur",
+        "addLink": "Voeg Skakel by",
+        "linkLabel": "Etiket",
+        "categoryLinks": "Skakels",
+        "categoryInfo": "Inligting",
+        "categorySystem": "Stelsel",
+        "copyLink": "Kopieer Skakel",
+        "linkCopied": "Skakel gekopieer!",
+        "location": "Ligging",
+        "temperatureUnit": "Temperatuureenheid",
+        "showForecast": "Wys 3-dae voorspelling",
+        "scrolling": "Laat Rol toe",
+        "feedUrl": "Feed-URL",
+        "maxItems": "Maksimum Items",
+        "showDescription": "Wys Beskrywing",
+        "widgetRssName": "RSS-Feed",
+        "rssNoFeedUrl": "Stel 'n feed-URL in die widget-instellings in",
+        "rssLoadError": "Kon nie feed laai nie",
+        "rssNoItems": "Geen items nie",
+        "noHostSelected": "Geen gasheer gekies nie",
+        "displayedMetrics": "Vertoonde Metrieke",
+        "metricCpu": "CPU",
+        "metricMemory": "Geheue",
+        "metricDisk": "Skyf",
+        "metricUptime": "Bedryfstyd",
+        "metricSystem": "Stelsel",
+        "metricNetwork": "Netwerk",
+        "metricProcesses": "Prosesse",
+        "categoryMonitoring": "Monitering",
+        "noPingUrls": "Geen URL's geconfigureer nie",
+        "pingLabel": "Etiket",
+        "addPingUrl": "Voeg URL by",
+        "showLatency": "Wys Latensie",
+        "refreshInterval": "Verfrisinterval",
+        "seconds": "sekondes",
+        "filterActivityTypes": "Filtreer Tipes",
+        "filterTypesHint": "Laat leeg om almal te wys",
+        "showTimestamp": "Wys Tydstempel",
+        "uptimeUnavailable": "Bedryfstyd nie beskikbaar nie",
+        "uptimeLabel": "Bedryfstyd",
+        "overviewVersion": "Weergawe",
+        "overviewUpdateLabel": "Opdateer",
+        "overviewUpdateAvailable": "Opdatering beskikbaar",
+        "overviewDatabase": "Databasis",
+        "overviewUptime": "Bedryfstyd",
+        "noHosts": "Geen gasheer geconfigureer nie",
+        "hostGridHosts": "Gasheer",
+        "hostGridAllHint": "Laat leeg om alle gasheer te wys",
+        "columns": "Kolomme",
+        "showIp": "Wys IP-adres",
+        "layout": "Uitleg",
+        "showStatus": "Wys Status",
+        "noActivity": "Geen aktiviteit nie",
+        "widgetPingStatusName": "Ping Status",
+        "widgetRecentActivityName": "Onlangse Aktiviteit",
+        "sshTerminalNoHost": "Geen gasheer geconfigureer nie",
+        "sshTerminalConnect": "Koppel",
+        "sshTerminalAutoConnect": "Outo-koppel by laai",
+        "connectionTypes": "Verbindingstipes",
+        "calMon": "Ma",
+        "calTue": "Di",
+        "calWed": "Wo",
+        "calThu": "Do",
+        "calFri": "Vr",
+        "calSat": "Sa",
+        "calSun": "So",
+        "startOnMonday": "Begin week op Maandag",
+        "countdownNoDate": "Geen teikendatum gestel nie",
+        "countdownPast": "Gebeurtenis het verbygegaan",
+        "countdownDays": "dae",
+        "countdownHours": "ure",
+        "countdownMinutes": "min",
+        "countdownSeconds": "sek",
+        "countdownLabel": "Etiket",
+        "countdownLabelPlaceholder": "bv. Lanceringdag",
+        "countdownShowDays": "Wys Dae",
+        "countdownShowHours": "Wys Ure",
+        "targetDate": "Teikendatum",
+        "searchEngine": "Soekenjin",
+        "customSearchUrl": "Aangepaste Soek-URL",
+        "searchPlaceholder": "Soek...",
+        "searchGo": "Gaan",
+        "searchPlaceholderLabel": "Plashouder-tekst",
+        "searchPlaceholderHint": "Teks wat binne die soekveld vertoon word",
+        "openInNewTab": "Maak in nuwe oortjie oop",
+        "searchQueryPlaceholder": "Voer navraag in...",
+        "noSearchShortcuts": "Geen kortpaaie geconfigureer nie",
+        "addSearchShortcut": "Voeg kortpad by",
+        "fontSize": "Lettergrootte",
+        "textAlign": "Teksuitlyning",
+        "fontWeight": "Letterdikte",
+        "clearColor": "Vee kleur uit",
+        "imageFit": "Beeldpasvorm",
+        "imageLinkUrl": "Skakel-URL",
+        "noImage": "Geen beeld-URL gestel nie",
+        "altText": "Alternatiewe teks",
+        "altTextPlaceholder": "Beskryf die beeld",
+        "renderMarkdown": "Weergawe van Markdown",
+        "displayMode": "Vertoonmodus",
+        "displayField": "Vertoonveld",
+        "jsonPath": "JSON-pad",
+        "customApiLabel": "Etiket",
+        "customApiLabelPlaceholder": "bv. Temperatuur",
+        "customApiUnit": "Eenheid",
+        "customApiNoUrl": "Geen API-URL geconfigureer nie",
+        "customApiError": "Kon nie haal nie",
+        "customApiNotArray": "Antwoord is nie 'n reeks nie",
+        "addService": "Voeg diens by",
+        "showLabels": "Wys etikette",
+        "iconSize": "Ikongrootte",
+        "noDashboardLinks": "Geen dashboard-skakels geconfigureer nie",
+        "noLimit": "Geen limiet nie",
+        "sectionHeading": "Seksieopskrif",
+        "addSection": "Voeg seksie by",
+        "compactMode": "Kompakmodus",
+        "selectHosts": "Kies gasheer",
+        "listLayout": "Lys",
+        "gridLayout": "Rooster",
+        "configureUrl": "Stel 'n URL in die widget-instellings",
+        "embedFailed": "Hierdie bladsy kon nie oopgemaak word nie",
+        "embeddedContent": "Ingebedde inhoud",
+        "noBookmarks": "Geen boeke nie",
+        "noSections": "Geen seksies opgestel nie",
+        "noServices": "Geen dienste opgestel nie",
+        "configureLocation": "Stel 'n ligging in die widget-instellings",
+        "bannerTextPlaceholder": "Banier teks",
+        "serviceNamePlaceholder": "My diens",
+        "emptyNote": "Leë nota...",
+        "weatherLoadFailed": "Kon nie weer vir \"{{location}}\" laai nie",
+        "feelsLike": "Voel soos {{temperature}}",
+        "timezonePlaceholder": "America/New_York (laat leeg vir plaaslik)",
+        "notesPlaceholder": "Skryf jou notas hier...",
+        "locationPlaceholder": "New York, Londen, Tokio...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Boeke",
+            "description": "'n Lys van vinnige skakels"
+          },
+          "calendar": {
+            "name": "Kalender",
+            "description": "'n Maandkalender met vandag gemerk"
+          },
+          "clock": {
+            "name": "Klok",
+            "description": "'n Lewende klok met konfigureerbare tydsone"
+          },
+          "countdown": {
+            "name": "Aftelling",
+            "description": "Tel af na 'n teikendatum en -tyd"
+          },
+          "custom_api": {
+            "name": "Aangepaste API",
+            "description": "Haal en vertoon data van enige JSON-API"
+          },
+          "dashboard_links": {
+            "name": "Dashboard-skakels",
+            "description": "Wys jou gestoorde dashboarddiensskakels"
+          },
+          "folder": {
+            "name": "Gids",
+            "description": "n Opskrif vir ’n groep widgets"
+          },
+          "host_grid": {
+            "name": "Gasheer-rooster",
+            "description": "Lewendige statusoorsigrooster vir al jou SSH-gasheerders"
+          },
+          "host_status": {
+            "name": "Gasheerstatus",
+            "description": "Wys lewendige status en metrieke vir ’n SSH-gasheerder"
+          },
+          "iframe_embed": {
+            "name": "iFrame-insluiting",
+            "description": "Sluit enige URL in ’n iframe in"
+          },
+          "image_widget": {
+            "name": "Prent",
+            "description": "Wys enige prent vanaf ’n URL"
+          },
+          "link_tree": {
+            "name": "Skakelboom",
+            "description": "Gegroepeerde skakels, georganiseer in gemerkde afdelings"
+          },
+          "markdown_notes": {
+            "name": "Markdown-notas",
+            "description": "Notas met opsionele Markdown-weergawe en inline-redigering"
+          },
+          "notes": {
+            "name": "Notas",
+            "description": "’n Tekstnotas-widget"
+          },
+          "ping_status": {
+            "name": "Ping-status",
+            "description": "Kontroleer of URL’s of dienste bereikbaar is"
+          },
+          "quick_connect": {
+            "name": "Vinnige Verbinding",
+            "description": "Begin terminaal, lêers, Docker, tonnels en meer vir jou gasheerders"
+          },
+          "recent_activity": {
+            "name": "Onlangse Aktiviteit",
+            "description": "Wys onlangse terminaal-, Docker-, lêer- en tonnelaktiwiteit"
+          },
+          "rss_feed": {
+            "name": "RSS-stroom",
+            "description": "Wys items uit ’n RSS- of Atom-stroom"
+          },
+          "search_bar": {
+            "name": "Soekbalk",
+            "description": "Vinnige soek met Google, DuckDuckGo, Bing of ’n aangepaste enjin"
+          },
+          "search_links": {
+            "name": "Soekskakels",
+            "description": "Vinnige knoppies om verskillende enjins te soek"
+          },
+          "service_grid": {
+            "name": "Diensrooster",
+            "description": "’n Rooster van dienskakels met ikone en skakels"
+          },
+          "service_link": {
+            "name": "Diensskakel",
+            "description": "’n Klikbare teël wat na ’n diens-URL skakel"
+          },
+          "ssh_terminal": {
+            "name": "SSH-terminaal",
+            "description": "’n Inline SSH-terminaal wat aan ’n geconfigureerde gasheerder gekoppel is"
+          },
+          "system_overview": {
+            "name": "Stelseloorsig",
+            "description": "Termix-weergawe, databasisgesondheid en opkomsyduur op ’n oogopslag"
+          },
+          "termix_uptime": {
+            "name": "Termix-opkomsyduur",
+            "description": "Wys hoe lank die Termix-bedrukker loop"
+          },
+          "text_banner": {
+            "name": "Tekstbanier",
+            "description": "’n Gestileerde tekstetiket vir afdelings en koptekste"
+          },
+          "weather": {
+            "name": "Weer",
+            "description": "Lewendige weer vir enige ligging"
+          },
+          "docker_widget": {
+            "name": "Docker-bestuurder",
+            "description": "Ingeslote Docker-houerbestuurder vir ’n geconfigureerde gasheerder"
+          },
+          "file_manager_widget": {
+            "name": "Lêerbestuurder",
+            "description": "Ingeslote SFTP-lêerbestuurder vir ’n geconfigureerde gasheerder"
+          },
+          "tunnel_widget": {
+            "name": "Tunnelbestuurder",
+            "description": "Ingeslote SSH-tunnelbestuurder vir ’n geconfigureerde gasheerder"
+          },
+          "metrics_chart": {
+            "name": "Metriekgrafiek",
+            "description": "Historiese CPU-, geheue-, skyf- of netwerkgrafiek vir ’n gasheerder"
+          }
+        },
+        "deleteWidgetConfirm": "Vee hierdie widget uit?",
+        "customize": "Aanpas"
+      },
+      "permissions": {
+        "use": {
+          "title": "Gebruik die tuisblad",
+          "description": "Beskou en redigeer die tuisblad en die skakels na die dashboarddiens."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Toegestane privaat gasheerders",
+          "description": "Presiese privaat of loopback-gasheernamme/IP’s vir Ping-status en Aangepaste API-widgets. Skei inskrywings met kommas of nuwe reëls; laat skemas, poorte en paaie weg. Leeg blokkeer privaat bestemmings."
+        },
+        "privateCertificateAuthority": {
+          "label": "Privaat sertifikaatowerheid (PEM)",
+          "description": "Opsionele vertroude CA-bundel vir toegelyste gasheerders. Sertifikaatverifikasie bly ingeskakel. Laat leeg om die stelselvertroue-opberging te gebruik."
+        }
+      },
+      "plugin": {
+        "name": "Tuisblad",
+        "description": "’n Sleep-en-dal-widgetbladsy vir jou bedieners en dienste, plus diensskakels vir die dashboard."
+      }
     }
   }
 }

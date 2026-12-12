@@ -7710,6 +7710,334 @@
         "colorblindDark": "Värvipimedusele sobiv tumed",
         "colorblindLight": "Värvipimedusele sobiv hele"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Avaleht"
+      },
+      "dashboard": {
+        "serviceLinks": "Teenuse lingid",
+        "homepagePreview": "Avalehe eelvaade"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Teenuse lingid",
+        "serviceLinksEmpty": "Teenuse linke pole veel lisatud",
+        "serviceLinksAdd": "Lisa",
+        "serviceLinksLabelPlaceholder": "Minu teenus",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Sisesta kehtiv veebiaadress",
+        "serviceLinksAddFailed": "Teenuse lingi lisamine ebaõnnestus",
+        "serviceLinksDeleteConfirm": "Kas kustutada link {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Lisa vidin",
+        "noWidgetsInCategory": "Selles kategoorias pole vidinaid",
+        "editWidget": "Muuda vidinat",
+        "zoomIn": "Suurenda",
+        "zoomOut": "Vähenda",
+        "resetView": "Lähtesta vaade",
+        "lockLayout": "Lukusta paigutus",
+        "unlockLayout": "Ava paigutuse lukk",
+        "noWidgets": "Ava kohandamine, et lisada esimene vidin",
+        "openFullView": "Ava täisvaade",
+        "previewTitle": "Avalehe eelvaade",
+        "cancel": "Tühista",
+        "save": "Salvesta",
+        "title_label": "Pealkiri",
+        "widgetTitlePlaceholder": "Vidina pealkiri (valikuline)",
+        "url": "URL",
+        "imageUrl": "Kohandatud pildi URL",
+        "imageUrlHint": "Jäta tühjaks, et kasutada automaatselt saidi faviconit",
+        "showImage": "Kuva pilt",
+        "description": "Kirjeldus",
+        "color": "Värv",
+        "timezone": "Ajavöönd",
+        "invalidTimezone": "Kehtetu ajavöönd. Kasuta IANA nime, näiteks America/New_York",
+        "showSeconds": "Kuva sekundid",
+        "format12h": "12-tunnine",
+        "content": "Sisu",
+        "backgroundColor": "Taustavärv",
+        "addLink": "Lisa link",
+        "linkLabel": "Silt",
+        "categoryLinks": "Lingid",
+        "categoryInfo": "Info",
+        "categorySystem": "Süsteem",
+        "copyLink": "Kopeeri link",
+        "linkCopied": "Link kopeeritud!",
+        "location": "Asukoht",
+        "temperatureUnit": "Temperatuuriühik",
+        "showForecast": "Kuva 3-päevane prognoos",
+        "scrolling": "Luba kerimine",
+        "feedUrl": "Feedi URL",
+        "maxItems": "Maksimaalne arv kirjeid",
+        "showDescription": "Kuva kirjeldus",
+        "widgetRssName": "RSS-voo",
+        "rssNoFeedUrl": "Seadista feedi URL vidina seadistustes",
+        "rssLoadError": "Feedi laadimine ebaõnnestus",
+        "rssNoItems": "Kirjeid pole",
+        "noHostSelected": "Hosti ei ole valitud",
+        "displayedMetrics": "Kuvatud meetrikad",
+        "metricCpu": "CPU",
+        "metricMemory": "Mälu",
+        "metricDisk": "Ketas",
+        "metricUptime": "Tööaeg",
+        "metricSystem": "Süsteem",
+        "metricNetwork": "Võrk",
+        "metricProcesses": "Protsessid",
+        "categoryMonitoring": "Jälgimine",
+        "noPingUrls": "Ühtegi URL-i pole seadistatud",
+        "pingLabel": "Silt",
+        "addPingUrl": "Lisa URL",
+        "showLatency": "Kuva viivitus",
+        "refreshInterval": "Värskenduse sagedus",
+        "seconds": "sekundit",
+        "filterActivityTypes": "Filtreeri tüübid",
+        "filterTypesHint": "Jäta tühjaks, et kuvada kõik",
+        "showTimestamp": "Kuva ajatempel",
+        "uptimeUnavailable": "Tööaeg pole saadaval",
+        "uptimeLabel": "Tööaeg",
+        "overviewVersion": "Versioon",
+        "overviewUpdateLabel": "Uuendus",
+        "overviewUpdateAvailable": "Uuendus on saadaval",
+        "overviewDatabase": "Andmebaas",
+        "overviewUptime": "Tööaeg",
+        "noHosts": "Ühtegi hosti pole seadistatud",
+        "hostGridHosts": "Hostid",
+        "hostGridAllHint": "Jäta tühjaks, et kuvada kõik hostid",
+        "columns": "Veerud",
+        "showIp": "Kuva IP-aadress",
+        "layout": "Paigutus",
+        "showStatus": "Kuva olek",
+        "noActivity": "Tegevust ei ole",
+        "widgetPingStatusName": "Pingi olek",
+        "widgetRecentActivityName": "Viimased tegevused",
+        "sshTerminalNoHost": "Hosti pole seadistatud",
+        "sshTerminalConnect": "Ühendu",
+        "sshTerminalAutoConnect": "Laadimisel automaatne ühendamine",
+        "connectionTypes": "Ühenduse tüübid",
+        "calMon": "E",
+        "calTue": "T",
+        "calWed": "K",
+        "calThu": "N",
+        "calFri": "R",
+        "calSat": "L",
+        "calSun": "P",
+        "startOnMonday": "Alusta nädalat esmaspäevast",
+        "countdownNoDate": "Sihtkuupäeva pole määratud",
+        "countdownPast": "Sündmus on möödas",
+        "countdownDays": "päeva",
+        "countdownHours": "tundi",
+        "countdownMinutes": "minutit",
+        "countdownSeconds": "sekundit",
+        "countdownLabel": "Silt",
+        "countdownLabelPlaceholder": "nt. Käivitumispäev",
+        "countdownShowDays": "Kuva päevad",
+        "countdownShowHours": "Kuva tunnid",
+        "targetDate": "Sihtkuupäev",
+        "searchEngine": "Otsingumootor",
+        "customSearchUrl": "Kohandatud otsingu URL",
+        "searchPlaceholder": "Otsi...",
+        "searchGo": "Mine",
+        "searchPlaceholderLabel": "Hoiupaiga tekst",
+        "searchPlaceholderHint": "Tekst, mis kuvatakse otsinguväljas",
+        "openInNewTab": "Ava uuel vahelehel",
+        "searchQueryPlaceholder": "Sisestage päring...",
+        "noSearchShortcuts": "Kiirjuurdepääseid pole seadistatud",
+        "addSearchShortcut": "Lisa kiirjuurdepääs",
+        "fontSize": "Fondi suurus",
+        "textAlign": "Teksti joondus",
+        "fontWeight": "Fondi paksus",
+        "clearColor": "Kustuta värv",
+        "imageFit": "Pildi mahutamine",
+        "imageLinkUrl": "Lingi URL",
+        "noImage": "Pildi URL-i ei ole määratud",
+        "altText": "Alternatiivne tekst",
+        "altTextPlaceholder": "Kirjeldage pilti",
+        "renderMarkdown": "Renderda Markdown",
+        "displayMode": "Kuvamisrežiim",
+        "displayField": "Kuvamisväli",
+        "jsonPath": "JSON Path",
+        "customApiLabel": "Silt",
+        "customApiLabelPlaceholder": "nt Temperatuur",
+        "customApiUnit": "Ühik",
+        "customApiNoUrl": "API URL-i ei ole seadistatud",
+        "customApiError": "Andmete hankimine ebaõnnestus",
+        "customApiNotArray": "Vastus ei ole massiiv",
+        "addService": "Lisa teenus",
+        "showLabels": "Kuva sildid",
+        "iconSize": "Ikooni suurus",
+        "noDashboardLinks": "Juhtpaneeli linke ei ole seadistatud",
+        "noLimit": "Piirangut pole",
+        "sectionHeading": "Sektsiooni pealkiri",
+        "addSection": "Lisa sektsioon",
+        "compactMode": "Kompaktne režiim",
+        "selectHosts": "Vali pered",
+        "listLayout": "Loend",
+        "gridLayout": "Võre",
+        "configureUrl": "Määrake URL vidina seadistustes",
+        "embedFailed": "Selle lehte ei õnnestunud avada",
+        "embeddedContent": "Manustatud sisu",
+        "noBookmarks": "Järjehoidjaid pole",
+        "noSections": "Sektsioone ei ole seadistatud",
+        "noServices": "Teenuseid ei ole seadistatud",
+        "configureLocation": "Määrake asukoht vidina seadistustes",
+        "bannerTextPlaceholder": "Bänneri tekst",
+        "serviceNamePlaceholder": "Minu teenus",
+        "emptyNote": "Tühi märge...",
+        "weatherLoadFailed": "Ilmaandmeid asukohale \"{{location}}\" ei õnnestunud laadida",
+        "feelsLike": "Tundub nagu {{temperature}}",
+        "timezonePlaceholder": "America/New_York (jätke tühjaks kohaliku aja jaoks)",
+        "notesPlaceholder": "Kirjutage oma märkmed siia...",
+        "locationPlaceholder": "New York, London, Tokyo...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Järjehoidjad",
+            "description": "Kiirlingide loend"
+          },
+          "calendar": {
+            "name": "Kalender",
+            "description": "Kuu kalender, kus täna on esile tõstetud"
+          },
+          "clock": {
+            "name": "Kell",
+            "description": "Reaalajas kell seadistatava ajavööndiga"
+          },
+          "countdown": {
+            "name": "Tagasiloendus",
+            "description": "Loeb tagasi sihtkuupäevani ja -ajani"
+          },
+          "custom_api": {
+            "name": "Kohandatud API",
+            "description": "Hankige ja kuvage andmeid mis tahes JSON API-st"
+          },
+          "dashboard_links": {
+            "name": "Juhtpaneeli lingid",
+            "description": "Kuvab salvestatud juhtpaneeli teenuse lingid"
+          },
+          "folder": {
+            "name": "Kaust",
+            "description": "Pealkiri vidinate grupile"
+          },
+          "host_grid": {
+            "name": "Peremeesmasinate võre",
+            "description": "Kõigi SSH peremeesmasinate reaalajas olekute ülevaatevõre"
+          },
+          "host_status": {
+            "name": "Peremeesmasina olek",
+            "description": "Kuvab SSH peremeesmasina reaalajas oleku ja meetrikad"
+          },
+          "iframe_embed": {
+            "name": "iFramei manustamine",
+            "description": "Manusta iFrame'ina suvaline URL"
+          },
+          "image_widget": {
+            "name": "Pilt",
+            "description": "Kuva suvaline URL-ilt pärit pilt"
+          },
+          "link_tree": {
+            "name": "Linkide puu",
+            "description": "Sildistatud jaotistesse organiseeritud lingid"
+          },
+          "markdown_notes": {
+            "name": "Markdowni märkmed",
+            "description": "Märkmed valikulise Markdowni renderdamise ja paigal redigeerimisega"
+          },
+          "notes": {
+            "name": "Märkmed",
+            "description": "Tekstlike märkmete vidin"
+          },
+          "ping_status": {
+            "name": "Pingi olek",
+            "description": "Kontrolli, kas URL-id või teenused on saadaval"
+          },
+          "quick_connect": {
+            "name": "Kiirühendus",
+            "description": "Käivita peremeesmasinate jaoks terminal, failid, Docker, tunnelid ja muud"
+          },
+          "recent_activity": {
+            "name": "Viimane tegevus",
+            "description": "Kuvab viimast terminali, Docker, faili ja tunneli tegevust"
+          },
+          "rss_feed": {
+            "name": "RSS-voo",
+            "description": "Kuva RSS- või Atom-voo kirjed"
+          },
+          "search_bar": {
+            "name": "Otsinguriba",
+            "description": "Kiire otsing Google'iga, DuckDuckGo'ga, Binguga või kohandatud mootoriga"
+          },
+          "search_links": {
+            "name": "Otsingulinkid",
+            "description": "Kiirnupud erinevate otsingumootorite kasutamiseks"
+          },
+          "service_grid": {
+            "name": "Teenuste võre",
+            "description": "Teenuste plaatide võre koos ikoonide ja linkidega"
+          },
+          "service_link": {
+            "name": "Teenuse link",
+            "description": "Klõpsatav plaat, mis viib teenuse URL-ile"
+          },
+          "ssh_terminal": {
+            "name": "SSH terminal",
+            "description": "Konfigureeritud peremeesmasinaga ühendatud sisseehitatud SSH terminal"
+          },
+          "system_overview": {
+            "name": "Süsteemi ülevaade",
+            "description": "Termixi versioon, andmebaasi tervis ja tööaeg ühe pilguga"
+          },
+          "termix_uptime": {
+            "name": "Termixi tööaeg",
+            "description": "Kuvab, kui kaua Termixi server on töötanud"
+          },
+          "text_banner": {
+            "name": "Tekstibänner",
+            "description": "Stiiliga tekstisilt jaotiste ja pealkirjade jaoks"
+          },
+          "weather": {
+            "name": "Ilma",
+            "description": "Reaalajas ilmaprognoos suvalisele asukohale"
+          },
+          "docker_widget": {
+            "name": "Dockeri haldur",
+            "description": "Konfigureeritud peremeesmasina sisseehitatud Dockeri konteinerite haldur"
+          },
+          "file_manager_widget": {
+            "name": "Failihaldur",
+            "description": "Konfigureeritud peremeesmasina sisseehitatud SFTP failihaldur"
+          },
+          "tunnel_widget": {
+            "name": "Tunnelite haldur",
+            "description": "Konfigureeritud peremeesmasina sisseehitatud SSH tunnelite haldur"
+          },
+          "metrics_chart": {
+            "name": "Meetrikate diagramm",
+            "description": "Peremeesmasina ajalooline CPU, mälu, ketta või võrgu diagramm"
+          }
+        },
+        "deleteWidgetConfirm": "Kas kustutada see vidin?",
+        "customize": "Kohanda"
+      },
+      "permissions": {
+        "use": {
+          "title": "Avalehe kasutamine",
+          "description": "Vaata ja muuda avalehe ning juhtpaneeli teenuse linke."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Lubatud privaatperemeesmasinad",
+          "description": "Täpsed privaat- või loopbacki peremeesmasinanimed/IP-d Pingi oleku ja kohandatud API vidinate jaoks. Eralda kirjed koolonite või reavahetustega; ära sisalda skeeme, porte ega teekondi. Tühi väärtus blokeerib privaatseid sihte."
+        },
+        "privateCertificateAuthority": {
+          "label": "Privaatne sertifikaadi väljastaja (PEM)",
+          "description": "Valikuline usaldusväärne CA-pakett lubatud peremeesmasinate jaoks. Sertifikaadi kontroll jääb sisse lülitatuks. Jäta tühjaks, et kasutada süsteemi usaldusandmeid."
+        }
+      },
+      "plugin": {
+        "name": "Avaleht",
+        "description": "Lohista ja lase minna vidinatega leht teie serverite ja teenuste jaoks, koos teenuse linkidega juhtpaneelile."
+      }
     }
   }
 }

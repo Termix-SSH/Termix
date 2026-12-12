@@ -150,7 +150,7 @@ export function activate(app: TermixApp): void {
     permission: "use",
   });
 
-  const widgets = "homepage.widgets"; // plugin-id-ok: shared widget extension
+  const widgets = "homepage.widgets";
   app.registerExtension(widgets, {
     id: "tunnel_widget",
     name: "Tunnel Manager",

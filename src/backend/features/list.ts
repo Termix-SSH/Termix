@@ -13,6 +13,8 @@ import { manifest as classicLayout } from "./classic-layout/manifest.js";
 import { manifest as classicThemes } from "./classic-themes/manifest.js";
 import { manifest as fileManager } from "./file-manager/manifest.js";
 import { migrations as fileManagerMigrations } from "./file-manager/migrations.js";
+import { manifest as homepage } from "./homepage/manifest.js";
+import { migrations as homepageMigrations } from "./homepage/migrations.js";
 import { manifest as hostMetrics } from "./host-metrics/manifest.js";
 import { migrations as hostMetricsMigrations } from "./host-metrics/migrations.js";
 import { manifest as hostStatus } from "./host-status/manifest.js";
@@ -57,6 +59,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: fileManager,
     migrations: fileManagerMigrations,
     load: () => import("./file-manager/index.js"),
+  },
+  {
+    manifest: homepage,
+    migrations: homepageMigrations,
+    load: () => import("./homepage/index.js"),
   },
   {
     manifest: hostMetrics,

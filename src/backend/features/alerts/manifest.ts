@@ -179,9 +179,7 @@ export const manifest: PluginManifest = {
         },
       ],
     },
-    uses: [
-      "homepage.widgets", // plugin-id-ok: Homepage widget extension
-    ],
+    uses: ["homepage.widgets"],
     dashboardCards: [
       {
         id: "alerts-inbox",

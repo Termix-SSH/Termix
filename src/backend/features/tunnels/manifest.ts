@@ -132,9 +132,7 @@ export const manifest: PluginManifest = {
         density: "compact",
       },
     },
-    uses: [
-      "homepage.widgets", // plugin-id-ok: shared widget extension
-    ],
+    uses: ["homepage.widgets"],
     dashboardCards: [
       {
         id: "tunnels",

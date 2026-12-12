@@ -7710,6 +7710,334 @@
         "colorblindDark": "Farbschwach Dunkel",
         "colorblindLight": "Farbschwach Hell"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Startseite"
+      },
+      "dashboard": {
+        "serviceLinks": "Service-Links",
+        "homepagePreview": "Vorschau der Startseite"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Service-Links",
+        "serviceLinksEmpty": "Noch keine Service-Links",
+        "serviceLinksAdd": "Hinzufügen",
+        "serviceLinksLabelPlaceholder": "Mein Service",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Gib eine gültige Webadresse ein",
+        "serviceLinksAddFailed": "Service-Link konnte nicht hinzugefügt werden",
+        "serviceLinksDeleteConfirm": "Link {{name}} löschen?"
+      },
+      "homepage": {
+        "addWidget": "Widget hinzufügen",
+        "noWidgetsInCategory": "Keine Widgets in dieser Kategorie",
+        "editWidget": "Widget bearbeiten",
+        "zoomIn": "Vergrößern",
+        "zoomOut": "Verkleinern",
+        "resetView": "Ansicht zurücksetzen",
+        "lockLayout": "Layout sperren",
+        "unlockLayout": "Layout entsperren",
+        "noWidgets": "Öffne Anpassen, um dein erstes Widget hinzuzufügen",
+        "openFullView": "Vollbild öffnen",
+        "previewTitle": "Vorschau der Startseite",
+        "cancel": "Abbrechen",
+        "save": "Speichern",
+        "title_label": "Titel",
+        "widgetTitlePlaceholder": "Widget-Titel (optional)",
+        "url": "URL",
+        "imageUrl": "Benutzerdefinierte Bild-URL",
+        "imageUrlHint": "Leer lassen, um automatisch das Favicon der Seite zu verwenden",
+        "showImage": "Bild anzeigen",
+        "description": "Beschreibung",
+        "color": "Farbe",
+        "timezone": "Zeitzone",
+        "invalidTimezone": "Ungültige Zeitzone. Verwende einen IANA-Namen wie America/New_York",
+        "showSeconds": "Sekunden anzeigen",
+        "format12h": "12-Stunden-Format",
+        "content": "Inhalt",
+        "backgroundColor": "Hintergrundfarbe",
+        "addLink": "Link hinzufügen",
+        "linkLabel": "Beschriftung",
+        "categoryLinks": "Links",
+        "categoryInfo": "Info",
+        "categorySystem": "System",
+        "copyLink": "Link kopieren",
+        "linkCopied": "Link kopiert!",
+        "location": "Standort",
+        "temperatureUnit": "Temperatureinheit",
+        "showForecast": "3-Tage-Vorhersage anzeigen",
+        "scrolling": "Scrollen erlauben",
+        "feedUrl": "Feed-URL",
+        "maxItems": "Max. Elemente",
+        "showDescription": "Beschreibung anzeigen",
+        "widgetRssName": "RSS-Feed",
+        "rssNoFeedUrl": "Konfiguriere eine Feed-URL in den Widget-Einstellungen",
+        "rssLoadError": "Feed konnte nicht geladen werden",
+        "rssNoItems": "Keine Elemente",
+        "noHostSelected": "Kein Host ausgewählt",
+        "displayedMetrics": "Angezeigte Metriken",
+        "metricCpu": "CPU",
+        "metricMemory": "Speicher",
+        "metricDisk": "Festplatte",
+        "metricUptime": "Betriebszeit",
+        "metricSystem": "System",
+        "metricNetwork": "Netzwerk",
+        "metricProcesses": "Prozesse",
+        "categoryMonitoring": "Überwachung",
+        "noPingUrls": "Keine URLs konfiguriert",
+        "pingLabel": "Bezeichnung",
+        "addPingUrl": "URL hinzufügen",
+        "showLatency": "Latenz anzeigen",
+        "refreshInterval": "Aktualisierungsintervall",
+        "seconds": "Sekunden",
+        "filterActivityTypes": "Typen filtern",
+        "filterTypesHint": "Leer lassen, um alle anzuzeigen",
+        "showTimestamp": "Zeitstempel anzeigen",
+        "uptimeUnavailable": "Betriebszeit nicht verfügbar",
+        "uptimeLabel": "Betriebszeit",
+        "overviewVersion": "Version",
+        "overviewUpdateLabel": "Aktualisierung",
+        "overviewUpdateAvailable": "Aktualisierung verfügbar",
+        "overviewDatabase": "Datenbank",
+        "overviewUptime": "Betriebszeit",
+        "noHosts": "Keine Hosts konfiguriert",
+        "hostGridHosts": "Hosts",
+        "hostGridAllHint": "Leer lassen, um alle Hosts anzuzeigen",
+        "columns": "Spalten",
+        "showIp": "IP-Adresse anzeigen",
+        "layout": "Layout",
+        "showStatus": "Status anzeigen",
+        "noActivity": "Keine Aktivitäten",
+        "widgetPingStatusName": "Ping-Status",
+        "widgetRecentActivityName": "Letzte Aktivitäten",
+        "sshTerminalNoHost": "Kein Host konfiguriert",
+        "sshTerminalConnect": "Verbinden",
+        "sshTerminalAutoConnect": "Automatisch beim Laden verbinden",
+        "connectionTypes": "Verbindungstypen",
+        "calMon": "Mo",
+        "calTue": "Di",
+        "calWed": "Mi",
+        "calThu": "Do",
+        "calFri": "Fr",
+        "calSat": "Sa",
+        "calSun": "So",
+        "startOnMonday": "Woche beginnt am Montag",
+        "countdownNoDate": "Kein Zieltermin festgelegt",
+        "countdownPast": "Das Ereignis ist vorbei",
+        "countdownDays": "Tage",
+        "countdownHours": "Std.",
+        "countdownMinutes": "Min.",
+        "countdownSeconds": "Sek.",
+        "countdownLabel": "Bezeichnung",
+        "countdownLabelPlaceholder": "z. B. Starttag",
+        "countdownShowDays": "Tage anzeigen",
+        "countdownShowHours": "Stunden anzeigen",
+        "targetDate": "Zieltermin",
+        "searchEngine": "Suchmaschine",
+        "customSearchUrl": "Benutzerdefinierte Such-URL",
+        "searchPlaceholder": "Suchen...",
+        "searchGo": "Los",
+        "searchPlaceholderLabel": "Platzhaltertext",
+        "searchPlaceholderHint": "Text, der im Suchfeld angezeigt wird",
+        "openInNewTab": "In neuem Tab öffnen",
+        "searchQueryPlaceholder": "Suchbegriff eingeben...",
+        "noSearchShortcuts": "Keine Shortcuts konfiguriert",
+        "addSearchShortcut": "Shortcut hinzufügen",
+        "fontSize": "Schriftgröße",
+        "textAlign": "Textausrichtung",
+        "fontWeight": "Schriftstärke",
+        "clearColor": "Farbe zurücksetzen",
+        "imageFit": "Bildanpassung",
+        "imageLinkUrl": "Link-URL",
+        "noImage": "Keine Bild-URL festgelegt",
+        "altText": "Alternativer Text",
+        "altTextPlaceholder": "Beschreibe das Bild",
+        "renderMarkdown": "Markdown rendern",
+        "displayMode": "Anzeigemodus",
+        "displayField": "Anzeigefeld",
+        "jsonPath": "JSON-Pfad",
+        "customApiLabel": "Bezeichnung",
+        "customApiLabelPlaceholder": "z. B. Temperatur",
+        "customApiUnit": "Einheit",
+        "customApiNoUrl": "Keine API-URL konfiguriert",
+        "customApiError": "Abruf fehlgeschlagen",
+        "customApiNotArray": "Antwort ist kein Array",
+        "addService": "Dienst hinzufügen",
+        "showLabels": "Labels anzeigen",
+        "iconSize": "Symbolgröße",
+        "noDashboardLinks": "Keine Dashboard-Links konfiguriert",
+        "noLimit": "Kein Limit",
+        "sectionHeading": "Sektionsüberschrift",
+        "addSection": "Sektion hinzufügen",
+        "compactMode": "Kompaktmodus",
+        "selectHosts": "Hosts auswählen",
+        "listLayout": "Liste",
+        "gridLayout": "Raster",
+        "configureUrl": "Legen Sie eine URL in den Widget-Einstellungen fest",
+        "embedFailed": "Diese Seite konnte nicht geöffnet werden",
+        "embeddedContent": "Eingebetteter Inhalt",
+        "noBookmarks": "Keine Lesezeichen",
+        "noSections": "Keine Sektionen eingerichtet",
+        "noServices": "Keine Dienste eingerichtet",
+        "configureLocation": "Legen Sie einen Ort in den Widget-Einstellungen fest",
+        "bannerTextPlaceholder": "Bannertext",
+        "serviceNamePlaceholder": "Mein Dienst",
+        "emptyNote": "Leere Notiz...",
+        "weatherLoadFailed": "Wetter für \"{{location}}\" konnte nicht geladen werden",
+        "feelsLike": "Gefühlt {{temperature}}",
+        "timezonePlaceholder": "America/New_York (leer lassen für lokale Zeit)",
+        "notesPlaceholder": "Schreibe hier deine Notizen...",
+        "locationPlaceholder": "New York, London, Tokio...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Lesezeichen",
+            "description": "Eine Liste mit Schnelllinks"
+          },
+          "calendar": {
+            "name": "Kalender",
+            "description": "Ein Monatskalender mit hervorgehobenem heutigen Tag"
+          },
+          "clock": {
+            "name": "Uhr",
+            "description": "Eine Live-Uhr mit konfigurierbarer Zeitzone"
+          },
+          "countdown": {
+            "name": "Countdown",
+            "description": "Zählt bis zu einem Ziel-Datum und einer Ziel-Zeit herunter"
+          },
+          "custom_api": {
+            "name": "Benutzerdefinierte API",
+            "description": "Daten von jeder JSON-API abrufen und anzeigen"
+          },
+          "dashboard_links": {
+            "name": "Dashboard-Links",
+            "description": "Zeigt Ihre gespeicherten Dashboard-Service-Links an"
+          },
+          "folder": {
+            "name": "Ordner",
+            "description": "Eine Überschrift für eine Gruppe von Widgets"
+          },
+          "host_grid": {
+            "name": "Host-Raster",
+            "description": "Live-Statusübersicht für alle Ihre SSH-Hosts"
+          },
+          "host_status": {
+            "name": "Host-Status",
+            "description": "Zeigt Live-Status und Metriken für einen SSH-Host an"
+          },
+          "iframe_embed": {
+            "name": "iFrame-Einbettung",
+            "description": "Bettete jede URL in einem iFrame ein"
+          },
+          "image_widget": {
+            "name": "Bild",
+            "description": "Zeige jedes Bild von einer URL an"
+          },
+          "link_tree": {
+            "name": "Link-Baum",
+            "description": "Gruppierte Links, organisiert in beschrifteten Abschnitten"
+          },
+          "markdown_notes": {
+            "name": "Markdown-Notizen",
+            "description": "Notizen mit optionaler Markdown-Darstellung und Inline-Bearbeitung"
+          },
+          "notes": {
+            "name": "Notizen",
+            "description": "Ein Textnotiz-Widget"
+          },
+          "ping_status": {
+            "name": "Ping-Status",
+            "description": "Prüft, ob URLs oder Dienste erreichbar sind"
+          },
+          "quick_connect": {
+            "name": "Schnellverbindung",
+            "description": "Startet Terminal, Dateien, Docker, Tunnel und mehr für Ihre Hosts"
+          },
+          "recent_activity": {
+            "name": "Letzte Aktivitäten",
+            "description": "Zeigt letzte Aktivitäten im Terminal, Docker, Dateien und Tunnel an"
+          },
+          "rss_feed": {
+            "name": "RSS-Feed",
+            "description": "Zeigt Elemente aus einem RSS- oder Atom-Feed an"
+          },
+          "search_bar": {
+            "name": "Suchleiste",
+            "description": "Schnellsuche mit Google, DuckDuckGo, Bing oder einer benutzerdefinierten Suchmaschine"
+          },
+          "search_links": {
+            "name": "Suchverknüpfungen",
+            "description": "Schnellbuttons zum Durchsuchen verschiedener Suchmaschinen"
+          },
+          "service_grid": {
+            "name": "Service-Raster",
+            "description": "Ein Raster von Service-Kacheln mit Symbolen und Links"
+          },
+          "service_link": {
+            "name": "Service-Link",
+            "description": "Eine klickbare Kachel, die zu einer Service-URL verweist"
+          },
+          "ssh_terminal": {
+            "name": "SSH-Terminal",
+            "description": "Ein Inline-SSH-Terminal, das mit einem konfigurierten Host verbunden ist"
+          },
+          "system_overview": {
+            "name": "Systemübersicht",
+            "description": "Termix-Version, Datenbankstatus und Laufzeit auf einen Blick"
+          },
+          "termix_uptime": {
+            "name": "Termix-Laufzeit",
+            "description": "Zeigt, wie lange der Termix-Server läuft"
+          },
+          "text_banner": {
+            "name": "Text-Banner",
+            "description": "Ein gestaltetes Textlabel für Abschnitte und Überschriften"
+          },
+          "weather": {
+            "name": "Wetter",
+            "description": "Live-Wetter für jeden Ort"
+          },
+          "docker_widget": {
+            "name": "Docker-Manager",
+            "description": "Eingebetteter Docker-Container-Manager für einen konfigurierten Host"
+          },
+          "file_manager_widget": {
+            "name": "Dateimanager",
+            "description": "Eingebetteter SFTP-Dateimanager für einen konfigurierten Host"
+          },
+          "tunnel_widget": {
+            "name": "Tunnel-Manager",
+            "description": "Eingebetteter SSH-Tunnel-Manager für einen konfigurierten Host"
+          },
+          "metrics_chart": {
+            "name": "Metriken-Diagramm",
+            "description": "Historisches Diagramm für CPU, Speicher, Festplatte oder Netzwerk eines Hosts"
+          }
+        },
+        "deleteWidgetConfirm": "Dieses Widget löschen?",
+        "customize": "Anpassen"
+      },
+      "permissions": {
+        "use": {
+          "title": "Startseite verwenden",
+          "description": "Homepage und Dashboard-Service-Links anzeigen und bearbeiten."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Erlaubte private Hosts",
+          "description": "Exakte private oder Loopback-Hostnamen/IPs für Ping-Status und benutzerdefinierte API-Widgets. Trennen Sie Einträge durch Kommas oder Zeilenumbrüche; lassen Sie Schemata, Ports und Pfade weg. Leer lassen, um private Ziele zu blockieren."
+        },
+        "privateCertificateAuthority": {
+          "label": "Private Zertifizierungsstelle (PEM)",
+          "description": "Optionales vertrauenswürdiges CA-Bundle für erlaubte Hosts. Die Zertifikatsprüfung bleibt aktiviert. Leer lassen, um den System-Truststore zu verwenden."
+        }
+      },
+      "plugin": {
+        "name": "Startseite",
+        "description": "Eine Drag-and-Drop-Widget-Seite für Ihre Server und Dienste sowie Dienstschnelllinks für das Dashboard."
+      }
     }
   }
 }

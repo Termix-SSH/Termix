@@ -292,8 +292,8 @@ export const manifest: PluginManifest = {
     uses: [
       "dashboard.hostRow",
       "dashboard.hostRowBadge",
-      "homepage.hostMetrics", // plugin-id-ok: Homepage slot until Homepage is built in
-      "homepage.widgets", // plugin-id-ok: Homepage widget extension
+      "homepage.hostMetrics",
+      "homepage.widgets",
       "terminal.toolbarStatus",
     ],
     dashboardCards: [

@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "Startpagina"
+  },
+  "dashboard": {
+    "serviceLinks": "Servicelinks",
+    "homepagePreview": "Startpagina-voorbeeld"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "Servicelinks",
+    "serviceLinksEmpty": "Nog geen servicelinks",
+    "serviceLinksAdd": "Toevoegen",
+    "serviceLinksLabelPlaceholder": "Mijn service",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "Voer een geldig webadres in",
+    "serviceLinksAddFailed": "Servicelink toevoegen mislukt",
+    "serviceLinksDeleteConfirm": "Link {{name}} verwijderen?"
+  },
+  "homepage": {
+    "addWidget": "Widget toevoegen",
+    "noWidgetsInCategory": "Geen widgets in deze categorie",
+    "editWidget": "Widget bewerken",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "resetView": "Weergave resetten",
+    "lockLayout": "Indeling vergrendelen",
+    "unlockLayout": "Indeling ontgrendelen",
+    "noWidgets": "Open Aanpassen om je eerste widget toe te voegen",
+    "openFullView": "Volledige weergave openen",
+    "previewTitle": "Startpagina-voorbeeld",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "title_label": "Titel",
+    "widgetTitlePlaceholder": "Widgettitel (optioneel)",
+    "url": "URL",
+    "imageUrl": "Aangepaste afbeeldings-URL",
+    "imageUrlHint": "Laat leeg om automatisch de favicon van de site te gebruiken",
+    "showImage": "Afbeelding tonen",
+    "description": "Beschrijving",
+    "color": "Kleur",
+    "timezone": "Tijdzone",
+    "invalidTimezone": "Ongeldige tijdzone. Gebruik een IANA-naam zoals America/New_York",
+    "showSeconds": "Seconden tonen",
+    "format12h": "12 uur",
+    "content": "Inhoud",
+    "backgroundColor": "Achtergrondkleur",
+    "addLink": "Link toevoegen",
+    "linkLabel": "Label",
+    "categoryLinks": "Links",
+    "categoryInfo": "Info",
+    "categorySystem": "Systeem",
+    "copyLink": "Link kopiëren",
+    "linkCopied": "Link gekopieerd!",
+    "location": "Locatie",
+    "temperatureUnit": "Temperatuureenheid",
+    "showForecast": "3-daagse voorspelling tonen",
+    "scrolling": "Scrollen toestaan",
+    "feedUrl": "Feed-URL",
+    "maxItems": "Max. items",
+    "showDescription": "Beschrijving tonen",
+    "widgetRssName": "RSS-feed",
+    "rssNoFeedUrl": "Stel een feed-URL in in de widgetinstellingen",
+    "rssLoadError": "Feed kon niet worden geladen",
+    "rssNoItems": "Geen items",
+    "noHostSelected": "Geen host geselecteerd",
+    "displayedMetrics": "Weergegeven metingen",
+    "metricCpu": "CPU",
+    "metricMemory": "Geheugen",
+    "metricDisk": "Schijf",
+    "metricUptime": "Uptime",
+    "metricSystem": "Systeem",
+    "metricNetwork": "Netwerk",
+    "metricProcesses": "Processen",
+    "categoryMonitoring": "Monitoring",
+    "noPingUrls": "Geen URL's geconfigureerd",
+    "pingLabel": "Label",
+    "addPingUrl": "URL toevoegen",
+    "showLatency": "Latentie tonen",
+    "refreshInterval": "Verversingsinterval",
+    "seconds": "seconden",
+    "filterActivityTypes": "Typen filteren",
+    "filterTypesHint": "Laat leeg om alles te tonen",
+    "showTimestamp": "Tijdstip tonen",
+    "uptimeUnavailable": "Uptime niet beschikbaar",
+    "uptimeLabel": "Uptime",
+    "overviewVersion": "Versie",
+    "overviewUpdateLabel": "Update",
+    "overviewUpdateAvailable": "Update beschikbaar",
+    "overviewDatabase": "Database",
+    "overviewUptime": "Uptime",
+    "noHosts": "Geen hosts geconfigureerd",
+    "hostGridHosts": "Hosts",
+    "hostGridAllHint": "Laat leeg om alle hosts te tonen",
+    "columns": "Kolommen",
+    "showIp": "IP-adres tonen",
+    "layout": "Indeling",
+    "showStatus": "Status tonen",
+    "noActivity": "Geen activiteit",
+    "widgetPingStatusName": "Pingstatus",
+    "widgetRecentActivityName": "Recente activiteit",
+    "sshTerminalNoHost": "Geen host geconfigureerd",
+    "sshTerminalConnect": "Verbinden",
+    "sshTerminalAutoConnect": "Automatisch verbinden bij laden",
+    "connectionTypes": "Verbindingstypen",
+    "calMon": "Ma",
+    "calTue": "Di",
+    "calWed": "Wo",
+    "calThu": "Do",
+    "calFri": "Vr",
+    "calSat": "Za",
+    "calSun": "Zo",
+    "startOnMonday": "Week starten op maandag",
+    "countdownNoDate": "Geen einddatum ingesteld",
+    "countdownPast": "Gebeurtenis is voorbij",
+    "countdownDays": "dagen",
+    "countdownHours": "u",
+    "countdownMinutes": "min",
+    "countdownSeconds": "sec",
+    "countdownLabel": "Label",
+    "countdownLabelPlaceholder": "bijv. Lanceringsdag",
+    "countdownShowDays": "Dagen tonen",
+    "countdownShowHours": "Uren tonen",
+    "targetDate": "Einddatum",
+    "searchEngine": "Zoekmachine",
+    "customSearchUrl": "Aangepaste zoek-URL",
+    "searchPlaceholder": "Zoeken...",
+    "searchGo": "Ga",
+    "searchPlaceholderLabel": "Plaatshoudertekst",
+    "searchPlaceholderHint": "Tekst weergegeven in het zoekvak",
+    "openInNewTab": "Openen in nieuw tabblad",
+    "searchQueryPlaceholder": "Zoekopdracht invoeren...",
+    "noSearchShortcuts": "Geen snelkoppelingen geconfigureerd",
+    "addSearchShortcut": "Snelkoppeling toevoegen",
+    "fontSize": "Lettergrootte",
+    "textAlign": "Tekstuitlijning",
+    "fontWeight": "Letterdikte",
+    "clearColor": "Kleur wissen",
+    "imageFit": "Afbeelding aanpassen",
+    "imageLinkUrl": "Link-URL",
+    "noImage": "Geen afbeeldings-URL ingesteld",
+    "altText": "Alt-tekst",
+    "altTextPlaceholder": "Beschrijf de afbeelding",
+    "renderMarkdown": "Markdown weergeven",
+    "displayMode": "Weergavemodus",
+    "displayField": "Weergaveveld",
+    "jsonPath": "JSON-pad",
+    "customApiLabel": "Label",
+    "customApiLabelPlaceholder": "bijv. Temperatuur",
+    "customApiUnit": "Eenheid",
+    "customApiNoUrl": "Geen API-URL geconfigureerd",
+    "customApiError": "Ophalen mislukt",
+    "customApiNotArray": "Reactie is geen array",
+    "addService": "Service toevoegen",
+    "showLabels": "Labels tonen",
+    "iconSize": "Pictogramgrootte",
+    "noDashboardLinks": "Geen dashboardlinks geconfigureerd",
+    "noLimit": "Geen limiet",
+    "sectionHeading": "Sectiekop",
+    "addSection": "Sectie toevoegen",
+    "compactMode": "Compacte modus",
+    "selectHosts": "Hosts selecteren",
+    "listLayout": "Lijst",
+    "gridLayout": "Rooster",
+    "configureUrl": "Stel een URL in in de widgetinstellingen",
+    "embedFailed": "Deze pagina kon niet worden geopend",
+    "embeddedContent": "Ingebedde inhoud",
+    "noBookmarks": "Geen bladwijzers",
+    "noSections": "Geen secties ingesteld",
+    "noServices": "Geen services ingesteld",
+    "configureLocation": "Stel een locatie in in de widgetinstellingen",
+    "bannerTextPlaceholder": "Bannertekst",
+    "serviceNamePlaceholder": "Mijn service",
+    "emptyNote": "Lege notitie...",
+    "weatherLoadFailed": "Kon weer voor \"{{location}}\" niet laden",
+    "feelsLike": "Voelt aan als {{temperature}}",
+    "timezonePlaceholder": "America/New_York (leeg laten voor lokaal)",
+    "notesPlaceholder": "Schrijf hier je notities...",
+    "locationPlaceholder": "New York, Londen, Tokio...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "Bladwijzers",
+        "description": "Een lijst met snelkoppelingen"
+      },
+      "calendar": {
+        "name": "Kalender",
+        "description": "Een maandkalender met vandaag gemarkeerd"
+      },
+      "clock": {
+        "name": "Klok",
+        "description": "Een live klok met instelbare tijdzone"
+      },
+      "countdown": {
+        "name": "Aftellen",
+        "description": "Telt af tot een specifieke datum en tijd"
+      },
+      "custom_api": {
+        "name": "Aangepaste API",
+        "description": "Haal en toon gegevens van elke JSON-API"
+      },
+      "dashboard_links": {
+        "name": "Dashboardlinks",
+        "description": "Toont uw opgeslagen dashboardservicelinks"
+      },
+      "folder": {
+        "name": "Map",
+        "description": "Een koptekst voor een groep widgets"
+      },
+      "host_grid": {
+        "name": "Hostrooster",
+        "description": "Live statusoverzicht voor al uw SSH-hosts"
+      },
+      "host_status": {
+        "name": "Hoststatus",
+        "description": "Toont live status en metingen voor een SSH-host"
+      },
+      "iframe_embed": {
+        "name": "iFrame-inbedding",
+        "description": "Bedrijf elke URL in een iframe"
+      },
+      "image_widget": {
+        "name": "Afbeelding",
+        "description": "Toon elke afbeelding vanaf een URL"
+      },
+      "link_tree": {
+        "name": "Linkboom",
+        "description": "Gegroepeerde links, georganiseerd in gelabelde secties"
+      },
+      "markdown_notes": {
+        "name": "Markdown-notities",
+        "description": "Notities met optionele Markdown-weergave en inline-bewerking"
+      },
+      "notes": {
+        "name": "Notities",
+        "description": "Een tekstnotitiewidget"
+      },
+      "ping_status": {
+        "name": "Pingstatus",
+        "description": "Controleer of URLs of services bereikbaar zijn"
+      },
+      "quick_connect": {
+        "name": "Snel verbinden",
+        "description": "Start terminal, bestanden, Docker, tunnels en meer voor uw hosts"
+      },
+      "recent_activity": {
+        "name": "Recente activiteit",
+        "description": "Toont recente terminal-, Docker-, bestand- en tunnelactiviteit"
+      },
+      "rss_feed": {
+        "name": "RSS-feed",
+        "description": "Toon items uit een RSS- of Atom-feed"
+      },
+      "search_bar": {
+        "name": "Zoekbalk",
+        "description": "Snelle zoekopdracht met Google, DuckDuckGo, Bing of een aangepaste zoekmachine"
+      },
+      "search_links": {
+        "name": "Zoekkorteknoppen",
+        "description": "Snelle knoppen om verschillende zoekmachines te doorzoeken"
+      },
+      "service_grid": {
+        "name": "Serviceraster",
+        "description": "Een raster van servicetegels met pictogrammen en links"
+      },
+      "service_link": {
+        "name": "Servicelink",
+        "description": "Een klikbare tegel die linkt naar een service-URL"
+      },
+      "ssh_terminal": {
+        "name": "SSH-terminal",
+        "description": "Een ingesloten SSH-terminal verbonden met een geconfigureerde host"
+      },
+      "system_overview": {
+        "name": "Systeemoverzicht",
+        "description": "Termix-versie, databasegezondheid en uptime in één oogopslag"
+      },
+      "termix_uptime": {
+        "name": "Termix-uptime",
+        "description": "Toont hoe lang de Termix-server al draait"
+      },
+      "text_banner": {
+        "name": "Tekstbanner",
+        "description": "Een gestileerd tekstlabel voor secties en kopteksten"
+      },
+      "weather": {
+        "name": "Weer",
+        "description": "Live weer voor elke locatie"
+      },
+      "docker_widget": {
+        "name": "Docker-beheer",
+        "description": "Ingesloten Docker-containerbeheer voor een geconfigureerde host"
+      },
+      "file_manager_widget": {
+        "name": "Bestandsbeheer",
+        "description": "Ingesloten SFTP-bestandsbeheer voor een geconfigureerde host"
+      },
+      "tunnel_widget": {
+        "name": "Tunnelbeheer",
+        "description": "Ingesloten SSH-tunnelbeheer voor een geconfigureerde host"
+      },
+      "metrics_chart": {
+        "name": "Metingendiagram",
+        "description": "Historisch CPU-, geheugen-, schijf- of netwerkdiagram voor een host"
+      }
+    },
+    "deleteWidgetConfirm": "Deze widget verwijderen?",
+    "customize": "Aanpassen"
+  },
+  "permissions": {
+    "use": {
+      "title": "De startpagina gebruiken",
+      "description": "Bekijk en bewerk de koppelingen naar de homepage en dashboardservices."
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "Toegestane privé-hosts",
+      "description": "Exacte privé- of loopback-hostnamen/IP-adressen voor Pingstatus en aangepaste API-widgets. Scheid invoer met komma's of nieuwe regels; laat schema's, poorten en paden weg. Leeg blokkeert privé-bestemmingen."
+    },
+    "privateCertificateAuthority": {
+      "label": "Privé-certificaatautoriteit (PEM)",
+      "description": "Optioneel vertrouwde CA-bundel voor toegestane hosts. Certificaatverificatie blijft ingeschakeld. Laat leeg om de systeemvertrouwensopslag te gebruiken."
+    }
+  },
+  "plugin": {
+    "name": "Startpagina",
+    "description": "Een widgetpagina met drag-and-drop voor uw servers en services, plus servicelinks voor het dashboard."
+  }
+}

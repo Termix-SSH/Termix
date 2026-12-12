@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "Pagina principală"
+  },
+  "dashboard": {
+    "serviceLinks": "Legături servicii",
+    "homepagePreview": "Previzualizare pagină principală"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "Legături servicii",
+    "serviceLinksEmpty": "Nicio legătură de serviciu încă",
+    "serviceLinksAdd": "Adaugă",
+    "serviceLinksLabelPlaceholder": "Serviciul meu",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "Introduceți o adresă web validă",
+    "serviceLinksAddFailed": "Eșec la adăugarea legăturii de serviciu",
+    "serviceLinksDeleteConfirm": "Ștergeți legătura {{name}}?"
+  },
+  "homepage": {
+    "addWidget": "Adaugă widget",
+    "noWidgetsInCategory": "Niciun widget în această categorie",
+    "editWidget": "Editează widget",
+    "zoomIn": "Mărește",
+    "zoomOut": "Micșorează",
+    "resetView": "Resetează vizualizarea",
+    "lockLayout": "Blochează aspectul",
+    "unlockLayout": "Deblochează aspectul",
+    "noWidgets": "Deschideți Personalizare pentru a adăuga primul widget",
+    "openFullView": "Deschide vizualizarea completă",
+    "previewTitle": "Previzualizare pagină principală",
+    "cancel": "Anulează",
+    "save": "Salvează",
+    "title_label": "Titlu",
+    "widgetTitlePlaceholder": "Titlul widgetului (opțional)",
+    "url": "URL",
+    "imageUrl": "URL imagine personalizată",
+    "imageUrlHint": "Lăsați gol pentru a folosi automat favicon-ul site-ului",
+    "showImage": "Afișează imaginea",
+    "description": "Descriere",
+    "color": "Culoare",
+    "timezone": "Fus orar",
+    "invalidTimezone": "Fus orar nevalid. Folosiți un nume IANA, cum ar fi America/New_York",
+    "showSeconds": "Afișează secunde",
+    "format12h": "12 ore",
+    "content": "Conținut",
+    "backgroundColor": "Culoare fundal",
+    "addLink": "Adaugă legătură",
+    "linkLabel": "Etichetă",
+    "categoryLinks": "Legături",
+    "categoryInfo": "Informații",
+    "categorySystem": "Sistem",
+    "copyLink": "Copiază legătura",
+    "linkCopied": "Legătura a fost copiată!",
+    "location": "Locație",
+    "temperatureUnit": "Unitate de temperatură",
+    "showForecast": "Afișează prognoza pe 3 zile",
+    "scrolling": "Permite derularea",
+    "feedUrl": "URL flux",
+    "maxItems": "Număr maxim de elemente",
+    "showDescription": "Afișează descrierea",
+    "widgetRssName": "Flux RSS",
+    "rssNoFeedUrl": "Configurați un URL de flux în setările widgetului",
+    "rssLoadError": "Nu s-a putut încărca fluxul",
+    "rssNoItems": "Niciun element",
+    "noHostSelected": "Niciun gazdă selectată",
+    "displayedMetrics": "Metrici afișate",
+    "metricCpu": "CPU",
+    "metricMemory": "Memorie",
+    "metricDisk": "Stocare",
+    "metricUptime": "Timp de funcționare",
+    "metricSystem": "Sistem",
+    "metricNetwork": "Rețea",
+    "metricProcesses": "Procese",
+    "categoryMonitoring": "Monitorizare",
+    "noPingUrls": "Nicio adresă URL configurată",
+    "pingLabel": "Etichetă",
+    "addPingUrl": "Adaugă adresă URL",
+    "showLatency": "Afișează latența",
+    "refreshInterval": "Interval de reîmprospătare",
+    "seconds": "secunde",
+    "filterActivityTypes": "Filtrează tipuri",
+    "filterTypesHint": "Lasă gol pentru a afișa toate",
+    "showTimestamp": "Afișează marcajul temporal",
+    "uptimeUnavailable": "Timpul de funcționare nu este disponibil",
+    "uptimeLabel": "Timp de funcționare",
+    "overviewVersion": "Versiune",
+    "overviewUpdateLabel": "Actualizare",
+    "overviewUpdateAvailable": "Actualizare disponibilă",
+    "overviewDatabase": "Bază de date",
+    "overviewUptime": "Timp de funcționare",
+    "noHosts": "Niciun gazdă configurată",
+    "hostGridHosts": "Gazde",
+    "hostGridAllHint": "Lasă gol pentru a afișa toate gazdele",
+    "columns": "Coloane",
+    "showIp": "Afișează adresa IP",
+    "layout": "Aspect",
+    "showStatus": "Afișează starea",
+    "noActivity": "Nicio activitate",
+    "widgetPingStatusName": "Stare ping",
+    "widgetRecentActivityName": "Activitate recentă",
+    "sshTerminalNoHost": "Nicio gazdă configurată",
+    "sshTerminalConnect": "Conectează-te",
+    "sshTerminalAutoConnect": "Conectare automată la încărcare",
+    "connectionTypes": "Tipuri de conexiune",
+    "calMon": "Lu",
+    "calTue": "Ma",
+    "calWed": "Mi",
+    "calThu": "Jo",
+    "calFri": "Vi",
+    "calSat": "Sâ",
+    "calSun": "Du",
+    "startOnMonday": "Începe săptămâna de luni",
+    "countdownNoDate": "Nicio dată țintă setată",
+    "countdownPast": "Evenimentul a trecut",
+    "countdownDays": "zile",
+    "countdownHours": "ore",
+    "countdownMinutes": "min",
+    "countdownSeconds": "sec",
+    "countdownLabel": "Etichetă",
+    "countdownLabelPlaceholder": "ex. Ziua lansării",
+    "countdownShowDays": "Afișează zilele",
+    "countdownShowHours": "Afișează orele",
+    "targetDate": "Dată țintă",
+    "searchEngine": "Motor de căutare",
+    "customSearchUrl": "Adresă URL personalizată pentru căutare",
+    "searchPlaceholder": "Caută...",
+    "searchGo": "Mergi",
+    "searchPlaceholderLabel": "Text de completare",
+    "searchPlaceholderHint": "Text afișat în câmpul de căutare",
+    "openInNewTab": "Deschide în filă nouă",
+    "searchQueryPlaceholder": "Introduceți interogarea...",
+    "noSearchShortcuts": "Nicio scurtătură configurată",
+    "addSearchShortcut": "Adaugă scurtătură",
+    "fontSize": "Dimensiune font",
+    "textAlign": "Aliniere text",
+    "fontWeight": "Grosime font",
+    "clearColor": "Șterge culoare",
+    "imageFit": "Potrivire imagine",
+    "imageLinkUrl": "URL link",
+    "noImage": "Niciun URL de imagine setat",
+    "altText": "Text alternativ",
+    "altTextPlaceholder": "Descrieți imaginea",
+    "renderMarkdown": "Redare Markdown",
+    "displayMode": "Mod afișare",
+    "displayField": "Câmp afișare",
+    "jsonPath": "Cale JSON",
+    "customApiLabel": "Etichetă",
+    "customApiLabelPlaceholder": "ex. Temperatură",
+    "customApiUnit": "Unitate",
+    "customApiNoUrl": "Niciun URL API configurat",
+    "customApiError": "Eșec la preluare",
+    "customApiNotArray": "Răspunsul nu este un tablou",
+    "addService": "Adaugă serviciu",
+    "showLabels": "Afișează etichete",
+    "iconSize": "Dimensiune iconiță",
+    "noDashboardLinks": "Niciun link de panou configurat",
+    "noLimit": "Fără limită",
+    "sectionHeading": "Titlu secțiune",
+    "addSection": "Adaugă secțiune",
+    "compactMode": "Mod compact",
+    "selectHosts": "Selectează gazde",
+    "listLayout": "Listă",
+    "gridLayout": "Grilă",
+    "configureUrl": "Setați un URL în setările widget-ului",
+    "embedFailed": "Această pagină nu a putut fi deschisă",
+    "embeddedContent": "Conținut încorporat",
+    "noBookmarks": "Nicio marcă",
+    "noSections": "Nicio secțiune configurată",
+    "noServices": "Niciun serviciu configurat",
+    "configureLocation": "Setați o locație în setările widget-ului",
+    "bannerTextPlaceholder": "Text banner",
+    "serviceNamePlaceholder": "Serviciul meu",
+    "emptyNote": "Notă goală...",
+    "weatherLoadFailed": "Nu s-a putut încărca vremea pentru „{{location}}”",
+    "feelsLike": "Se simte ca {{temperature}}",
+    "timezonePlaceholder": "America/New_York (lăsați gol pentru local)",
+    "notesPlaceholder": "Scrieți-ți notele aici...",
+    "locationPlaceholder": "New York, London, Tokyo...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "Mărci",
+        "description": "O listă de link-uri rapide"
+      },
+      "calendar": {
+        "name": "Calendar",
+        "description": "Un calendar lunar cu ziua curentă evidențiată"
+      },
+      "clock": {
+        "name": "Ceas",
+        "description": "Un ceas în timp real cu fus orar configurabil"
+      },
+      "countdown": {
+        "name": "Numărătoare inversă",
+        "description": "Numără invers până la o dată și oră țintă"
+      },
+      "custom_api": {
+        "name": "API personalizat",
+        "description": "Preluare și afișare date din orice API JSON"
+      },
+      "dashboard_links": {
+        "name": "Link-uri panou",
+        "description": "Afișează link-urile salvate către serviciile din panoul de control"
+      },
+      "folder": {
+        "name": "Dosar",
+        "description": "Un titlu pentru un grup de widget-uri"
+      },
+      "host_grid": {
+        "name": "Grilă de gazde",
+        "description": "Grilă cu statusul în timp real pentru toate gazdele SSH"
+      },
+      "host_status": {
+        "name": "Status gazdă",
+        "description": "Afișează statusul și metricile în timp real pentru o gazdă SSH"
+      },
+      "iframe_embed": {
+        "name": "Încorporare iFrame",
+        "description": "Încorporează orice URL într-un iframe"
+      },
+      "image_widget": {
+        "name": "Imagine",
+        "description": "Afișează orice imagine de la un URL"
+      },
+      "link_tree": {
+        "name": "Arbore de link-uri",
+        "description": "Link-uri grupate, organizate în secțiuni etichetate"
+      },
+      "markdown_notes": {
+        "name": "Note Markdown",
+        "description": "Note cu randare Markdown opțională și editare inline"
+      },
+      "notes": {
+        "name": "Note",
+        "description": "Un widget pentru note de text"
+      },
+      "ping_status": {
+        "name": "Status Ping",
+        "description": "Verifică dacă URL-urile sau serviciile sunt accesibile"
+      },
+      "quick_connect": {
+        "name": "Conectare rapidă",
+        "description": "Lansează terminalul, fișierele, Docker, tunelurile și altele pentru gazdele tale"
+      },
+      "recent_activity": {
+        "name": "Activitate recentă",
+        "description": "Afișează activitatea recentă din terminal, Docker, fișiere și tuneluri"
+      },
+      "rss_feed": {
+        "name": "Flux RSS",
+        "description": "Afișează elemente dintr-un flux RSS sau Atom"
+      },
+      "search_bar": {
+        "name": "Bară de căutare",
+        "description": "Căutare rapidă cu Google, DuckDuckGo, Bing sau un motor personalizat"
+      },
+      "search_links": {
+        "name": "Scurtături de căutare",
+        "description": "Butoane rapide pentru căutare în motoare diferite"
+      },
+      "service_grid": {
+        "name": "Grilă de servicii",
+        "description": "O grilă de tile-uri de servicii cu iconițe și link-uri"
+      },
+      "service_link": {
+        "name": "Link de serviciu",
+        "description": "Un tile clicabil care duce la un URL de serviciu"
+      },
+      "ssh_terminal": {
+        "name": "Terminal SSH",
+        "description": "Un terminal SSH inline conectat la o gazdă configurată"
+      },
+      "system_overview": {
+        "name": "Prezentare generală sistem",
+        "description": "Versiunea Termix, sănătatea bazei de date și uptime-ul, la o privire"
+      },
+      "termix_uptime": {
+        "name": "Uptime Termix",
+        "description": "Afișează cât timp a rulat serverul Termix"
+      },
+      "text_banner": {
+        "name": "Banner text",
+        "description": "O etichetă de text stilizată pentru secțiuni și antete"
+      },
+      "weather": {
+        "name": "Vreme",
+        "description": "Vremea în timp real pentru orice locație"
+      },
+      "docker_widget": {
+        "name": "Manager Docker",
+        "description": "Manager de containere Docker încorporat pentru o gazdă configurată"
+      },
+      "file_manager_widget": {
+        "name": "Manager de fișiere",
+        "description": "Manager de fișiere SFTP încorporat pentru o gazdă configurată"
+      },
+      "tunnel_widget": {
+        "name": "Manager de tuneluri",
+        "description": "Manager de tuneluri SSH încorporat pentru o gazdă configurată"
+      },
+      "metrics_chart": {
+        "name": "Grafic de metrici",
+        "description": "Grafic istoric pentru CPU, memorie, disc sau rețea pentru o gazdă"
+      }
+    },
+    "deleteWidgetConfirm": "Ștergi acest widget?",
+    "customize": "Personalizare"
+  },
+  "permissions": {
+    "use": {
+      "title": "Folosește pagina principală",
+      "description": "Vizualizați și editați legăturile de servicii de la pagina principală și panoul de control."
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "Gazde private permise",
+      "description": "Nume de gazdă/IP-uri private sau de loopback exacte pentru widget-urile Ping Status și Custom API. Separă intrările cu virgule sau linii noi; omite schemele, porturile și căile. Lasă gol pentru a bloca destinațiile private."
+    },
+    "privateCertificateAuthority": {
+      "label": "Autoritate de certificare privată (PEM)",
+      "description": "Pachet opțional de CA de încredere pentru gazdele din lista albă. Verificarea certificatelor rămâne activată. Lasă gol pentru a folosi stocul de încredere al sistemului."
+    }
+  },
+  "plugin": {
+    "name": "Pagina principală",
+    "description": "O pagină de widget-uri cu funcție de drag and drop pentru serverele și serviciile tale, plus link-uri către servicii pentru dashboard."
+  }
+}

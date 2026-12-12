@@ -7710,6 +7710,334 @@
         "colorblindDark": "Farveblind mørk",
         "colorblindLight": "Farveblind lys"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Hjemmeside"
+      },
+      "dashboard": {
+        "serviceLinks": "Tjenestelinks",
+        "homepagePreview": "Forhåndsvisning af hjemmeside"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Tjenestelinks",
+        "serviceLinksEmpty": "Ingen tjenestelinks endnu",
+        "serviceLinksAdd": "Tilføj",
+        "serviceLinksLabelPlaceholder": "Min tjeneste",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Indtast en gyldig webadresse",
+        "serviceLinksAddFailed": "Kunne ikke tilføje tjenestelink",
+        "serviceLinksDeleteConfirm": "Slet linket {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Tilføj widget",
+        "noWidgetsInCategory": "Ingen widgets i denne kategori",
+        "editWidget": "Rediger widget",
+        "zoomIn": "Zoom ind",
+        "zoomOut": "Zoom ud",
+        "resetView": "Nulstil visning",
+        "lockLayout": "Lås layout",
+        "unlockLayout": "Lås layout op",
+        "noWidgets": "Åbn Tilpas for at tilføje din første widget",
+        "openFullView": "Åbn fuld visning",
+        "previewTitle": "Forhåndsvisning af hjemmeside",
+        "cancel": "Annuller",
+        "save": "Gem",
+        "title_label": "Titel",
+        "widgetTitlePlaceholder": "Widgettitel (valgfrit)",
+        "url": "URL",
+        "imageUrl": "Brugerdefineret billed-URL",
+        "imageUrlHint": "Lad være tomt for automatisk at bruge webstedets favicon",
+        "showImage": "Vis billede",
+        "description": "Beskrivelse",
+        "color": "Farve",
+        "timezone": "Tidszone",
+        "invalidTimezone": "Ugyldig tidszone. Brug et IANA-navn som America/New_York",
+        "showSeconds": "Vis sekunder",
+        "format12h": "12-timers",
+        "content": "Indhold",
+        "backgroundColor": "Baggrundsfarve",
+        "addLink": "Tilføj link",
+        "linkLabel": "Etiket",
+        "categoryLinks": "Links",
+        "categoryInfo": "Info",
+        "categorySystem": "System",
+        "copyLink": "Kopiér link",
+        "linkCopied": "Link kopieret!",
+        "location": "Placering",
+        "temperatureUnit": "Temperaturenhed",
+        "showForecast": "Vis 3-dages prognose",
+        "scrolling": "Tillad rulning",
+        "feedUrl": "Feed-URL",
+        "maxItems": "Maks. antal elementer",
+        "showDescription": "Vis beskrivelse",
+        "widgetRssName": "RSS-feed",
+        "rssNoFeedUrl": "Konfigurer en feed-URL i widgetindstillingerne",
+        "rssLoadError": "Kunne ikke indlæse feed",
+        "rssNoItems": "Ingen elementer",
+        "noHostSelected": "Ingen vært valgt",
+        "displayedMetrics": "Viste metrikker",
+        "metricCpu": "CPU",
+        "metricMemory": "Hukommelse",
+        "metricDisk": "Disk",
+        "metricUptime": "Oppetid",
+        "metricSystem": "System",
+        "metricNetwork": "Netværk",
+        "metricProcesses": "Processer",
+        "categoryMonitoring": "Overvågning",
+        "noPingUrls": "Ingen URL'er konfigureret",
+        "pingLabel": "Etiket",
+        "addPingUrl": "Tilføj URL",
+        "showLatency": "Vis forsinkelse",
+        "refreshInterval": "Opdateringsinterval",
+        "seconds": "sekunder",
+        "filterActivityTypes": "Filtrer typer",
+        "filterTypesHint": "Lad være tom for at vise alle",
+        "showTimestamp": "Vis tidsstempel",
+        "uptimeUnavailable": "Oppetid utilgængelig",
+        "uptimeLabel": "Oppetid",
+        "overviewVersion": "Version",
+        "overviewUpdateLabel": "Opdatering",
+        "overviewUpdateAvailable": "Opdatering tilgængelig",
+        "overviewDatabase": "Database",
+        "overviewUptime": "Oppetid",
+        "noHosts": "Ingen værter konfigureret",
+        "hostGridHosts": "Værter",
+        "hostGridAllHint": "Lad være tom for at vise alle værter",
+        "columns": "Kolonner",
+        "showIp": "Vis IP-adresse",
+        "layout": "Layout",
+        "showStatus": "Vis status",
+        "noActivity": "Ingen aktivitet",
+        "widgetPingStatusName": "Ping-status",
+        "widgetRecentActivityName": "Seneste aktivitet",
+        "sshTerminalNoHost": "Ingen vært konfigureret",
+        "sshTerminalConnect": "Forbind",
+        "sshTerminalAutoConnect": "Auto-forbind ved indlæsning",
+        "connectionTypes": "Forbindungstyper",
+        "calMon": "Ma",
+        "calTue": "Ti",
+        "calWed": "On",
+        "calThu": "To",
+        "calFri": "Fr",
+        "calSat": "Lø",
+        "calSun": "Sø",
+        "startOnMonday": "Start ugen på mandag",
+        "countdownNoDate": "Ingen mål-dato angivet",
+        "countdownPast": "Hændelsen er forbi",
+        "countdownDays": "dage",
+        "countdownHours": "timer",
+        "countdownMinutes": "min",
+        "countdownSeconds": "sek",
+        "countdownLabel": "Etiket",
+        "countdownLabelPlaceholder": "f.eks. Lanseringsdag",
+        "countdownShowDays": "Vis dage",
+        "countdownShowHours": "Vis timer",
+        "targetDate": "Mål-dato",
+        "searchEngine": "Søgemaskine",
+        "customSearchUrl": "Brugerdefineret søge-URL",
+        "searchPlaceholder": "Søg...",
+        "searchGo": "Gå",
+        "searchPlaceholderLabel": "Pladsholder-tekst",
+        "searchPlaceholderHint": "Tekst vist inde i søgefeltet",
+        "openInNewTab": "Åbn i ny fane",
+        "searchQueryPlaceholder": "Indtast forespørgsel...",
+        "noSearchShortcuts": "Ingen genveje konfigureret",
+        "addSearchShortcut": "Tilføj genvej",
+        "fontSize": "Skriftstørrelse",
+        "textAlign": "Tekstjustering",
+        "fontWeight": "Skrifttykkelse",
+        "clearColor": "Ryd farve",
+        "imageFit": "Billedtilpasning",
+        "imageLinkUrl": "Link-URL",
+        "noImage": "Ingen billed-URL indstillet",
+        "altText": "Alternativ tekst",
+        "altTextPlaceholder": "Beskriv billedet",
+        "renderMarkdown": "Vis Markdown",
+        "displayMode": "Visningstilstand",
+        "displayField": "Visningsfelt",
+        "jsonPath": "JSON-sti",
+        "customApiLabel": "Etiket",
+        "customApiLabelPlaceholder": "f.eks. Temperatur",
+        "customApiUnit": "Enhed",
+        "customApiNoUrl": "Ingen API-URL konfigureret",
+        "customApiError": "Kunne ikke hente data",
+        "customApiNotArray": "Svaret er ikke et array",
+        "addService": "Tilføj tjeneste",
+        "showLabels": "Vis etiketter",
+        "iconSize": "Ikonstørrelse",
+        "noDashboardLinks": "Ingen dashboard-links konfigureret",
+        "noLimit": "Ingen grænse",
+        "sectionHeading": "Sektionsoverskrift",
+        "addSection": "Tilføj sektion",
+        "compactMode": "Kompakt tilstand",
+        "selectHosts": "Vælg værter",
+        "listLayout": "Liste",
+        "gridLayout": "Gitter",
+        "configureUrl": "Indstil en URL i widget-indstillingerne",
+        "embedFailed": "Denne side kunne ikke åbnes",
+        "embeddedContent": "Indlejret indhold",
+        "noBookmarks": "Ingen bogmærker",
+        "noSections": "Ingen sektioner opsat",
+        "noServices": "Ingen tjenester opsat",
+        "configureLocation": "Indstil en placering i widget-indstillingerne",
+        "bannerTextPlaceholder": "Bannertekst",
+        "serviceNamePlaceholder": "Min tjeneste",
+        "emptyNote": "Tom note...",
+        "weatherLoadFailed": "Kunne ikke indlæse vejr for \"{{location}}\"",
+        "feelsLike": "Føles som {{temperature}}",
+        "timezonePlaceholder": "America/New_York (lad være tomt for lokal)",
+        "notesPlaceholder": "Skriv dine noter her...",
+        "locationPlaceholder": "New York, London, Tokyo...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Bogmærker",
+            "description": "En liste over hurtige links"
+          },
+          "calendar": {
+            "name": "Kalender",
+            "description": "En månedskalender med i dag fremhævet"
+          },
+          "clock": {
+            "name": "Ur",
+            "description": "Et live-ur med konfigurerbar tidszone"
+          },
+          "countdown": {
+            "name": "Tælling ned",
+            "description": "Tæller ned til en mål-dato og -tid"
+          },
+          "custom_api": {
+            "name": "Brugerdefineret API",
+            "description": "Hent og vis data fra ethvert JSON API"
+          },
+          "dashboard_links": {
+            "name": "Dashboard-links",
+            "description": "Viser dine gemte dashboard-service-links"
+          },
+          "folder": {
+            "name": "Mappe",
+            "description": "En overskrift for en gruppe af widgets"
+          },
+          "host_grid": {
+            "name": "Værtgitter",
+            "description": "Live statusoversigtsgitter for alle dine SSH-værter"
+          },
+          "host_status": {
+            "name": "Værtstatus",
+            "description": "Viser live status og metrikker for en SSH-vært"
+          },
+          "iframe_embed": {
+            "name": "iFrame-embed",
+            "description": "Indlejrer enhver URL i en iframe"
+          },
+          "image_widget": {
+            "name": "Billede",
+            "description": "Viser ethvert billede fra en URL"
+          },
+          "link_tree": {
+            "name": "Linktræ",
+            "description": "Grupperede links organiseret i mærkede sektioner"
+          },
+          "markdown_notes": {
+            "name": "Markdown-noter",
+            "description": "Noter med valgfri Markdown-rendering og inline-redigering"
+          },
+          "notes": {
+            "name": "Noter",
+            "description": "En tekstnotewidget"
+          },
+          "ping_status": {
+            "name": "Ping-status",
+            "description": "Tjekker om URLs eller tjenester er tilgængelige"
+          },
+          "quick_connect": {
+            "name": "Hurtig forbindelse",
+            "description": "Åbn terminal, filer, Docker, tunneler og mere for dine værter"
+          },
+          "recent_activity": {
+            "name": "Seneste aktivitet",
+            "description": "Viser seneste terminal-, Docker-, fil- og tunnelaktivitet"
+          },
+          "rss_feed": {
+            "name": "RSS-feed",
+            "description": "Viser elementer fra en RSS- eller Atom-feed"
+          },
+          "search_bar": {
+            "name": "Søgefelt",
+            "description": "Hurtig søgning med Google, DuckDuckGo, Bing eller en brugerdefineret søgemaskine"
+          },
+          "search_links": {
+            "name": "Søgenavigering",
+            "description": "Hurtige knapper til at søge i forskellige søgemaskiner"
+          },
+          "service_grid": {
+            "name": "Tjenestegitter",
+            "description": "Et gitter af tjenestefelter med ikoner og links"
+          },
+          "service_link": {
+            "name": "Tjenestelink",
+            "description": "Et klikbart felt, der linker til en tjeneste-URL"
+          },
+          "ssh_terminal": {
+            "name": "SSH-terminal",
+            "description": "En inline SSH-terminal forbundet til en konfigureret vært"
+          },
+          "system_overview": {
+            "name": "Systemoversigt",
+            "description": "Termix-version, database-sundhed og driftstid på et øjeblik"
+          },
+          "termix_uptime": {
+            "name": "Termix driftstid",
+            "description": "Viser, hvor længe Termix-serveren har kørt"
+          },
+          "text_banner": {
+            "name": "Tekstbanner",
+            "description": "Et stileret tekstetiket til sektioner og overskrifter"
+          },
+          "weather": {
+            "name": "Vejr",
+            "description": "Live vejr for enhver placering"
+          },
+          "docker_widget": {
+            "name": "Docker-manager",
+            "description": "Indlejret Docker-containermanager for en konfigureret vært"
+          },
+          "file_manager_widget": {
+            "name": "Filmanager",
+            "description": "Indlejret SFTP-filmanager for en konfigureret vært"
+          },
+          "tunnel_widget": {
+            "name": "Tunnelmanager",
+            "description": "Indlejret SSH-tunnelmanager for en konfigureret vært"
+          },
+          "metrics_chart": {
+            "name": "Metrikkdiagram",
+            "description": "Historisk CPU-, hukommelses-, disk- eller netværksdiagram for en vært"
+          }
+        },
+        "deleteWidgetConfirm": "Slet denne widget?",
+        "customize": "Tilpas"
+      },
+      "permissions": {
+        "use": {
+          "title": "Brug startsiden",
+          "description": "Vis og rediger links til hjemmesiden og dashboard-tjenesterne."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Tilladte private værter",
+          "description": "Præcise private eller loopback-værtnavne/IP'er til Ping-status og brugerdefinerede API-widgets. Adskil poster med kommaer eller linjeskift; udelad skemaer, porte og stier. Tomme blokke private destinationer."
+        },
+        "privateCertificateAuthority": {
+          "label": "Privat certifikatautoritet (PEM)",
+          "description": "Valgfri betroet CA-bundle for tilladte værter. Certifikatverifikation forbliver aktiveret. Lad være tomt for at bruge systemets tillidslager."
+        }
+      },
+      "plugin": {
+        "name": "Startside",
+        "description": "En side med træk-og-slip-widgets til dine servere og tjenester samt servicelinks til dashboardet."
+      }
     }
   }
 }

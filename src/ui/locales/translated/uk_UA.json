@@ -7988,6 +7988,334 @@
         "colorblindDark": "Для дальтоніків (темна)",
         "colorblindLight": "Для дальтоніків (світла)"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "Головна"
+      },
+      "dashboard": {
+        "serviceLinks": "Посилання на сервіси",
+        "homepagePreview": "Попередній перегляд головної"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "Посилання на сервіси",
+        "serviceLinksEmpty": "Ще немає посилань на сервіси",
+        "serviceLinksAdd": "Додати",
+        "serviceLinksLabelPlaceholder": "Мій сервіс",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "Введіть коректну веб-адресу",
+        "serviceLinksAddFailed": "Не вдалося додати посилання на сервіс",
+        "serviceLinksDeleteConfirm": "Видалити посилання {{name}}?"
+      },
+      "homepage": {
+        "addWidget": "Додати віджет",
+        "noWidgetsInCategory": "У цій категорії немає віджетів",
+        "editWidget": "Редагувати віджет",
+        "zoomIn": "Збільшити",
+        "zoomOut": "Зменшити",
+        "resetView": "Скинути вигляд",
+        "lockLayout": "Заблокувати розташування",
+        "unlockLayout": "Розблокувати розташування",
+        "noWidgets": "Відкрийте «Налаштувати», щоб додати свій перший віджет",
+        "openFullView": "Відкрити повний вигляд",
+        "previewTitle": "Попередній перегляд головної",
+        "cancel": "Скасувати",
+        "save": "Зберегти",
+        "title_label": "Заголовок",
+        "widgetTitlePlaceholder": "Заголовок віджета (необов’язково)",
+        "url": "URL",
+        "imageUrl": "URL власного зображення",
+        "imageUrlHint": "Залиште порожнім, щоб автоматично використовувати favicon сайту",
+        "showImage": "Показувати зображення",
+        "description": "Опис",
+        "color": "Колір",
+        "timezone": "Часовий пояс",
+        "invalidTimezone": "Некоректний часовий пояс. Використовуйте назву IANA, наприклад America/New_York",
+        "showSeconds": "Показувати секунди",
+        "format12h": "12-годинний",
+        "content": "Вміст",
+        "backgroundColor": "Колір фону",
+        "addLink": "Додати посилання",
+        "linkLabel": "Мітка",
+        "categoryLinks": "Посилання",
+        "categoryInfo": "Інформація",
+        "categorySystem": "Система",
+        "copyLink": "Копіювати посилання",
+        "linkCopied": "Посилання скопійовано!",
+        "location": "Місцезнаходження",
+        "temperatureUnit": "Одиниця вимірювання температури",
+        "showForecast": "Показувати прогноз на 3 дні",
+        "scrolling": "Дозволити прокрутку",
+        "feedUrl": "URL стрічки",
+        "maxItems": "Макс. кількість елементів",
+        "showDescription": "Показувати опис",
+        "widgetRssName": "RSS-стрічка",
+        "rssNoFeedUrl": "Налаштуйте URL стрічки в параметрах віджета",
+        "rssLoadError": "Не вдалося завантажити стрічку",
+        "rssNoItems": "Немає елементів",
+        "noHostSelected": "Хост не вибрано",
+        "displayedMetrics": "Відображувані метрики",
+        "metricCpu": "CPU",
+        "metricMemory": "Пам’ять",
+        "metricDisk": "Диск",
+        "metricUptime": "Час роботи",
+        "metricSystem": "Система",
+        "metricNetwork": "Мережа",
+        "metricProcesses": "Процеси",
+        "categoryMonitoring": "Моніторинг",
+        "noPingUrls": "URL-адреси не налаштовано",
+        "pingLabel": "Мітка",
+        "addPingUrl": "Додати URL",
+        "showLatency": "Показати затримку",
+        "refreshInterval": "Інтервал оновлення",
+        "seconds": "секунд",
+        "filterActivityTypes": "Фільтр типів",
+        "filterTypesHint": "Залиште порожнім, щоб показати всі",
+        "showTimestamp": "Показати мітку часу",
+        "uptimeUnavailable": "Час роботи недоступний",
+        "uptimeLabel": "Час роботи",
+        "overviewVersion": "Версія",
+        "overviewUpdateLabel": "Оновлення",
+        "overviewUpdateAvailable": "Доступне оновлення",
+        "overviewDatabase": "База даних",
+        "overviewUptime": "Час роботи",
+        "noHosts": "Хости не налаштовано",
+        "hostGridHosts": "Хости",
+        "hostGridAllHint": "Залиште порожнім, щоб показати всі хости",
+        "columns": "Стовпці",
+        "showIp": "Показати IP-адресу",
+        "layout": "Макет",
+        "showStatus": "Показати статус",
+        "noActivity": "Активності немає",
+        "widgetPingStatusName": "Статус пінгу",
+        "widgetRecentActivityName": "Остання активність",
+        "sshTerminalNoHost": "Хост не налаштовано",
+        "sshTerminalConnect": "Підключитися",
+        "sshTerminalAutoConnect": "Автопідключення при завантаженні",
+        "connectionTypes": "Типи підключення",
+        "calMon": "Пн",
+        "calTue": "Вт",
+        "calWed": "Ср",
+        "calThu": "Чт",
+        "calFri": "Пт",
+        "calSat": "Сб",
+        "calSun": "Нд",
+        "startOnMonday": "Тиждень починається з понеділка",
+        "countdownNoDate": "Цільову дату не вказано",
+        "countdownPast": "Подія вже минула",
+        "countdownDays": "днів",
+        "countdownHours": "год",
+        "countdownMinutes": "хв",
+        "countdownSeconds": "сек",
+        "countdownLabel": "Мітка",
+        "countdownLabelPlaceholder": "напр. День запуску",
+        "countdownShowDays": "Показати дні",
+        "countdownShowHours": "Показати години",
+        "targetDate": "Цільова дата",
+        "searchEngine": "Пошукова система",
+        "customSearchUrl": "Власна URL-адреса пошуку",
+        "searchPlaceholder": "Пошук...",
+        "searchGo": "Перейти",
+        "searchPlaceholderLabel": "Текст підказки",
+        "searchPlaceholderHint": "Текст, що відображається в полі пошуку",
+        "openInNewTab": "Відкрити в новій вкладці",
+        "searchQueryPlaceholder": "Введіть запит...",
+        "noSearchShortcuts": "Шорткати не налаштовано",
+        "addSearchShortcut": "Додати шорткат",
+        "fontSize": "Розмір шрифту",
+        "textAlign": "Вирівнювання тексту",
+        "fontWeight": "Жирність шрифту",
+        "clearColor": "Очистити колір",
+        "imageFit": "Підгонка зображення",
+        "imageLinkUrl": "URL посилання",
+        "noImage": "URL зображення не вказано",
+        "altText": "Альтернативний текст",
+        "altTextPlaceholder": "Опишіть зображення",
+        "renderMarkdown": "Рендерити Markdown",
+        "displayMode": "Режим відображення",
+        "displayField": "Поле відображення",
+        "jsonPath": "Шлях JSON",
+        "customApiLabel": "Мітка",
+        "customApiLabelPlaceholder": "напр. Температура",
+        "customApiUnit": "Одиниця виміру",
+        "customApiNoUrl": "URL API не налаштовано",
+        "customApiError": "Не вдалося отримати дані",
+        "customApiNotArray": "Відповідь не є масивом",
+        "addService": "Додати службу",
+        "showLabels": "Показувати мітки",
+        "iconSize": "Розмір іконки",
+        "noDashboardLinks": "Посилання на панель керування не налаштовано",
+        "noLimit": "Без обмежень",
+        "sectionHeading": "Заголовок розділу",
+        "addSection": "Додати розділ",
+        "compactMode": "Компактний режим",
+        "selectHosts": "Обрати хости",
+        "listLayout": "Список",
+        "gridLayout": "Сітка",
+        "configureUrl": "Вкажіть URL у налаштуваннях віджета",
+        "embedFailed": "Не вдалося відкрити цю сторінку",
+        "embeddedContent": "Вбудований контент",
+        "noBookmarks": "Закладок немає",
+        "noSections": "Розділи не налаштовано",
+        "noServices": "Служби не налаштовано",
+        "configureLocation": "Вкажіть локацію у налаштуваннях віджета",
+        "bannerTextPlaceholder": "Текст банера",
+        "serviceNamePlaceholder": "Моя служба",
+        "emptyNote": "Порожня нотатка...",
+        "weatherLoadFailed": "Не вдалося завантажити погоду для «{{location}}»",
+        "feelsLike": "Відчувається як {{temperature}}",
+        "timezonePlaceholder": "America/New_York (залиште порожнім для локального)",
+        "notesPlaceholder": "Пишіть нотатки тут...",
+        "locationPlaceholder": "Нью-Йорк, Лондон, Токіо...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "Закладки",
+            "description": "Список швидких посилань"
+          },
+          "calendar": {
+            "name": "Календар",
+            "description": "Календар на місяць із виділенням сьогоднішнього дня"
+          },
+          "clock": {
+            "name": "Годинник",
+            "description": "Живий годинник із налаштовуваним часовим поясом"
+          },
+          "countdown": {
+            "name": "Зворотний відлік",
+            "description": "Відлік часу до цілісної дати та часу"
+          },
+          "custom_api": {
+            "name": "Власний API",
+            "description": "Отримання та відображення даних з будь-якого JSON API"
+          },
+          "dashboard_links": {
+            "name": "Посилання на панель керування",
+            "description": "Показує ваші збережені посилання на сервіси панелі керування"
+          },
+          "folder": {
+            "name": "Тека",
+            "description": "Заголовок для групи віджетів"
+          },
+          "host_grid": {
+            "name": "Сітка хостів",
+            "description": "Сітка з оглядом поточного стану всіх ваших SSH-хостів"
+          },
+          "host_status": {
+            "name": "Стан хоста",
+            "description": "Показує поточний стан та метрики для SSH-хоста"
+          },
+          "iframe_embed": {
+            "name": "Вбудовування iFrame",
+            "description": "Вбудовування будь-якої URL-адреси в iframe"
+          },
+          "image_widget": {
+            "name": "Зображення",
+            "description": "Відображення будь-якого зображення за URL-адресою"
+          },
+          "link_tree": {
+            "name": "Дерево посилань",
+            "description": "Групування посилань, організоване у позначені розділи"
+          },
+          "markdown_notes": {
+            "name": "Нотатки Markdown",
+            "description": "Нотатки з опціональним рендерингом Markdown та редагуванням безпосередньо на місці"
+          },
+          "notes": {
+            "name": "Нотатки",
+            "description": "Віджет текстових нотаток"
+          },
+          "ping_status": {
+            "name": "Стан пінгу",
+            "description": "Перевірка доступності URL-адрес або сервісів"
+          },
+          "quick_connect": {
+            "name": "Швидке підключення",
+            "description": "Запуск терміналу, файлів, Docker, тунелів та іншого для ваших хостів"
+          },
+          "recent_activity": {
+            "name": "Остання активність",
+            "description": "Показує останню активність у терміналі, Docker, файлах та тунелях"
+          },
+          "rss_feed": {
+            "name": "RSS-стрічка",
+            "description": "Відображення елементів з RSS або Atom стрічки"
+          },
+          "search_bar": {
+            "name": "Рядок пошуку",
+            "description": "Швидкий пошук через Google, DuckDuckGo, Bing або власний пошуковик"
+          },
+          "search_links": {
+            "name": "Якорі пошуку",
+            "description": "Швидкі кнопки для пошуку в різних пошукових системах"
+          },
+          "service_grid": {
+            "name": "Сітка сервісів",
+            "description": "Сітка плиток сервісів з іконками та посиланнями"
+          },
+          "service_link": {
+            "name": "Посилання на сервіс",
+            "description": "Клікабельна плитка з посиланням на URL-адресу сервісу"
+          },
+          "ssh_terminal": {
+            "name": "SSH-термінал",
+            "description": "Вбудований SSH-термінал, підключений до налаштованого хоста"
+          },
+          "system_overview": {
+            "name": "Огляд системи",
+            "description": "Версія Termix, стан бази даних та час безперебійної роботи одним поглядом"
+          },
+          "termix_uptime": {
+            "name": "Час роботи Termix",
+            "description": "Показує, як довго працює сервер Termix"
+          },
+          "text_banner": {
+            "name": "Текстовий банер",
+            "description": "Стилізований текстовий ярлик для розділів та заголовків"
+          },
+          "weather": {
+            "name": "Погода",
+            "description": "Поточна погода для будь-якого місця"
+          },
+          "docker_widget": {
+            "name": "Менеджер Docker",
+            "description": "Вбудований менеджер контейнерів Docker для налаштованого хоста"
+          },
+          "file_manager_widget": {
+            "name": "Файловий менеджер",
+            "description": "Вбудований SFTP-файловий менеджер для налаштованого хоста"
+          },
+          "tunnel_widget": {
+            "name": "Менеджер тунелів",
+            "description": "Вбудований менеджер SSH-тунелів для налаштованого хоста"
+          },
+          "metrics_chart": {
+            "name": "Графік метрик",
+            "description": "Історичний графік використання CPU, пам'яті, диска або мережі для хоста"
+          }
+        },
+        "deleteWidgetConfirm": "Видалити цей віджет?",
+        "customize": "Налаштувати"
+      },
+      "permissions": {
+        "use": {
+          "title": "Використовувати головну сторінку",
+          "description": "Перегляд та редагування головної сторінки та посилань на служби панелі керування."
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "Дозволені приватні хости",
+          "description": "Точні приватні або локальні імена хостів/IP для віджетів «Стан пінгу» та «Власний API». Розділяйте записи комами або новими рядками; опускайте схеми, порти та шляхи. Порожнє поле блокує приватні адресати."
+        },
+        "privateCertificateAuthority": {
+          "label": "Приватний центр сертифікації (PEM)",
+          "description": "Необов'язковий довірений пакет CA для хостів із дозволеним списком. Перевірка сертифікатів залишається увімкненою. Залиште порожнім, щоб використовувати системне сховище довіри."
+        }
+      },
+      "plugin": {
+        "name": "Головна сторінка",
+        "description": "Сторінка віджетів із перетягуванням для ваших серверів та сервісів, а також посилання на сервіси для панелі керування."
+      }
     }
   }
 }

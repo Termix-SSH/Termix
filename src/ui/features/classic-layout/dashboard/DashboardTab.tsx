@@ -1,20 +1,16 @@
-import { useState, useEffect, useLayoutEffect, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { openBugReport } from "../report-bug";
 import {
   APP_VERSION,
-  useActionSlot,
   useIsMobile,
-  usePluginStore,
   Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
   pluginKey,
-  Skeleton,
   Kbd,
   PanelShell,
-  Segmented,
   useConfirm,
   DASHBOARD_CARDS,
   type DashboardCardId,
@@ -44,8 +40,6 @@ import {
   useUiPreferencesContext,
   TileFrame,
   TileEditBar,
-  TileGrid,
-  TilePicker,
   appendTile,
   type TilePickerEntry,
   type TileSlot,
@@ -88,6 +82,17 @@ import {
   type VersionStatus,
 } from "./dashboard-core-cards";
 import { pluginIcon } from "../plugin-icon";
+import { CardGrid } from "@/components/card-grid";
+import {
+  useHomepageWidgets,
+  widgetSize,
+} from "@/features/homepage/dashboard-widgets";
+import {
+  HOMEPAGE_CARD,
+  homepageCardKey,
+  homepageItemId,
+  placeHomepageItems,
+} from "@/features/homepage/dashboard-merge";
 
 export { HostStatusList as HostStatusCard } from "./dashboard-core-cards";
 
@@ -315,9 +320,22 @@ export function DashboardTab({
   const [arranged, setArranged] = useState(
     () => !!readCachedGrid() || !!readOldSlots(),
   );
-  const shown = arranged ? cards : auto;
+  // Homepage widgets share the grid. Ones the saved layout does not hold
+  // yet go under the dashboard's cards, and that layout is saved once.
+  const homepage = useHomepageWidgets();
+  const base = arranged ? cards : auto;
+  const shown = useMemo(
+    () =>
+      homepage.ready
+        ? placeHomepageItems(base, homepage.items, homepage.layout, widgetSize)
+        : base,
+    [base, homepage.ready, homepage.items, homepage.layout],
+  );
+  const merged = shown !== base;
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
   const change = (next: (current: GridCard[]) => GridCard[]) => {
-    setCards(next(shown));
+    setCards(next(shownRef.current));
     setArranged(true);
   };
 
@@ -334,36 +352,7 @@ export function DashboardTab({
     return () => window.removeEventListener("dashboardSlotsChanged", handler);
   }, []);
 
-  // A plugin's own view next to the dashboard, e.g. the homepage canvas.
-  const secondaryViews = useActionSlot("dashboard.secondaryView");
-  const secondaryView = secondaryViews[0];
-  const { settled: pluginsSettled } = usePluginStore();
-
-  const [dashboardView, setDashboardView] = useState<string>(() => {
-    try {
-      return localStorage.getItem("dashboardView") ?? "dashboard";
-    } catch {
-      return "dashboard";
-    }
-  });
-  // Until plugins settle, a plugin view saved last session has not had a
-  // chance to register, so its absence does not mean it is gone.
-  const viewPending = !pluginsSettled && dashboardView !== "dashboard";
-  const isDashboardView =
-    dashboardView === "dashboard" ||
-    (!viewPending && !secondaryView) ||
-    (!!secondaryView && dashboardView !== secondaryView.actionId);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("dashboardView", dashboardView);
-    } catch {
-      /* ignore */
-    }
-  }, [dashboardView]);
-
   const [editMode, setEditMode] = useState(false);
-  const [pickerOpen, setPickerOpen] = useState(true);
 
   // The saved layout follows the user. An old two column layout, saved in
   // preferences or only in this browser, moves over once, and a dashboard
@@ -395,8 +384,8 @@ export function DashboardTab({
 
   useEffect(() => {
     if (!prefsLoaded) return;
-    const isAuto = !arranged;
-    const lines = isAuto ? null : encodeGrid(cards);
+    const isAuto = !arranged && !merged;
+    const lines = isAuto ? null : encodeGrid(shown);
     if (JSON.stringify(lines) !== JSON.stringify(savedGrid ?? null)) {
       layoutPrefs.set("dashboardGrid", lines);
     }
@@ -404,14 +393,20 @@ export function DashboardTab({
     if (lines && savedLines) layoutPrefs.set("dashboardSlots", null);
     try {
       if (isAuto) localStorage.removeItem(GRID_KEY);
-      else localStorage.setItem(GRID_KEY, JSON.stringify(cards));
+      else localStorage.setItem(GRID_KEY, JSON.stringify(shown));
       localStorage.removeItem(OLD_KEY);
     } catch {
       /* ignore */
     }
     // layoutPrefs is a new object each render; savedKey covers what it holds.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cards, arranged, savedKey, prefsLoaded]);
+  }, [shown, arranged, merged, savedKey, prefsLoaded]);
+
+  // The phone app still reads the Homepage's own layout.
+  const syncHomepage = homepage.syncLayout;
+  useEffect(() => {
+    if (prefsLoaded) syncHomepage(shown);
+  }, [shown, prefsLoaded, syncHomepage]);
 
   const [configHosts, setHosts] = useState<Host[]>([]);
   const { statuses, getStatus } = useServerStatus();
@@ -701,7 +696,7 @@ export function DashboardTab({
     w: card.w,
     h: card.h,
   }));
-  const onGridChange = (next: TileSlot[]) =>
+  const applyGrid = (next: TileSlot[]) =>
     change((prev) => {
       const old = new Map(prev.map((card) => [card.key, card]));
       return next
@@ -713,6 +708,25 @@ export function DashboardTab({
         })
         .filter((card): card is GridCard => !!card);
     });
+  // Removing a Homepage widget deletes it, so it asks first.
+  const onGridChange = async (next: TileSlot[]) => {
+    const ids = new Set(next.map((slot) => slot.id));
+    const removed = shown
+      .filter((card) => !ids.has(card.key))
+      .map(homepageItemId)
+      .filter((id): id is number => id !== null);
+    if (removed.length > 0) {
+      const ok = await confirm({
+        title: homepage.deleteQuestion,
+        confirmLabel: t("common.delete"),
+      });
+      if (!ok) return;
+      applyGrid(next);
+      await homepage.remove(removed);
+      return;
+    }
+    applyGrid(next);
+  };
 
   const pickerEntries = useMemo((): TilePickerEntry[] => {
     const placedIds = new Set(shown.map((card) => card.id));
@@ -757,13 +771,52 @@ export function DashboardTab({
         placed: placedIds.has(card.id),
       });
     }
+    out.push(
+      ...homepage.pickerEntries(
+        (typeId) => `${HOMEPAGE_CARD}${ENTRY_SEP}${typeId}`,
+      ),
+    );
     return out;
     // labels is rebuilt each render from the same inputs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, entries, registeredCards, t]);
+  }, [shown, entries, registeredCards, t, homepage.pickerEntries]);
+
+  const addWidget = async (typeId: string) => {
+    const added = await homepage.add(typeId).catch(() => null);
+    if (!added) return;
+    const key = homepageCardKey(added.itemId);
+    change((prev) => {
+      const next = appendTile(
+        prev.map((card) => ({
+          id: card.key,
+          x: card.x,
+          y: card.y,
+          w: card.w,
+          h: card.h,
+        })),
+        { id: key, w: added.w, h: added.h },
+      );
+      const placed = next[next.length - 1];
+      return [
+        ...prev,
+        {
+          key,
+          id: HOMEPAGE_CARD,
+          x: placed.x,
+          y: placed.y,
+          w: placed.w,
+          h: placed.h ?? null,
+        },
+      ];
+    });
+  };
 
   const handleAdd = (picked: TilePickerEntry) => {
     const [cardId, entryKey] = picked.id.split(ENTRY_SEP);
+    if (cardId === HOMEPAGE_CARD) {
+      void addWidget(entryKey);
+      return;
+    }
     const registered = getRegisteredDashboardCard(cardId);
     const entry = entryKey
       ? entries[cardId]?.find((item) => item.key === entryKey)
@@ -813,11 +866,15 @@ export function DashboardTab({
   const tileLabel = (key: string) => {
     const card = byKey.get(key);
     if (!card) return key;
+    const itemId = homepageItemId(card);
+    if (itemId !== null) return homepage.label(itemId);
     return card.title ?? labels[card.id] ?? card.id;
   };
   const renderTile = (key: string) => {
     const card = byKey.get(key);
     if (!card) return null;
+    const itemId = homepageItemId(card);
+    if (itemId !== null) return homepage.render(itemId, editMode);
     const meta = metaFor(card.id);
     const Icon = pluginIcon(meta.icon);
     return (
@@ -854,25 +911,11 @@ export function DashboardTab({
     { href: "https://donate.termix.site/", label: t("dashboard.donate") },
   ];
 
-  const title =
-    secondaryView && !viewPending ? (
-      <Segmented
-        value={isDashboardView ? "dashboard" : secondaryView.actionId}
-        onChange={setDashboardView}
-        options={[
-          { value: "dashboard", label: t("dashboard.title") },
-          { value: secondaryView.actionId, label: t(secondaryView.titleKey) },
-        ]}
-      />
-    ) : (
-      t("dashboard.title")
-    );
-
   return (
     <PanelShell
       icon={<LayoutGrid className="size-4" />}
-      title={title}
-      status={isDashboardView ? todayLabel : undefined}
+      title={t("dashboard.title")}
+      status={todayLabel}
       scroll={false}
       docs={docsUrl("dashboard")}
       actions={
@@ -907,80 +950,53 @@ export function DashboardTab({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          {isDashboardView && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              title={
-                editMode
-                  ? t("dashboardTab.done")
-                  : t("dashboard.customizeLayout")
-              }
-              aria-label={
-                editMode
-                  ? t("dashboardTab.done")
-                  : t("dashboard.customizeLayout")
-              }
-              className={editMode ? "text-accent-brand" : ""}
-              onClick={() => setEditMode((v) => !v)}
-            >
-              {editMode ? (
-                <Check className="size-4" />
-              ) : (
-                <Pencil className="size-4" />
-              )}
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            title={
+              editMode ? t("dashboardTab.done") : t("dashboard.customizeLayout")
+            }
+            aria-label={
+              editMode ? t("dashboardTab.done") : t("dashboard.customizeLayout")
+            }
+            className={editMode ? "text-accent-brand" : ""}
+            onClick={() => setEditMode((v) => !v)}
+          >
+            {editMode ? (
+              <Check className="size-4" />
+            ) : (
+              <Pencil className="size-4" />
+            )}
+          </Button>
         </>
       }
     >
-      {viewPending ? (
-        <div className="flex flex-1 flex-col gap-2 p-2.5">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="w-full flex-1" />
-        </div>
-      ) : !isDashboardView && secondaryView?.component ? (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <secondaryView.component onOpenSingletonTab={onOpenSingletonTab} />
-        </div>
-      ) : (
-        <>
-          {editMode && (
-            <TileEditBar
-              onReset={() => void handleReset()}
-              onAdd={pickerOpen ? undefined : () => setPickerOpen(true)}
-              onDone={() => setEditMode(false)}
-            >
-              <span className="hidden lg:inline">
-                {t("dashboardTab.dragToReorder")}
-              </span>
-            </TileEditBar>
-          )}
-          <div className="flex min-h-0 flex-1">
-            <div
-              ref={viewRef}
-              className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto thin-scrollbar"
-            >
-              <TileGrid
-                slots={slots}
-                editMode={editMode}
-                renderTile={renderTile}
-                tileLabel={tileLabel}
-                onChange={onGridChange}
-                empty={t("dashboardTab.dropHere")}
-              />
-            </div>
-            {editMode && pickerOpen && !isMobile && (
-              <TilePicker
-                entries={pickerEntries}
-                onAdd={handleAdd}
-                onClose={() => setPickerOpen(false)}
-              />
-            )}
-          </div>
-        </>
+      {editMode && (
+        <TileEditBar
+          onReset={() => void handleReset()}
+          onDone={() => setEditMode(false)}
+        >
+          <span className="hidden lg:inline">
+            {t("dashboardTab.dragToReorder")}
+          </span>
+        </TileEditBar>
       )}
+      <div
+        ref={viewRef}
+        className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto thin-scrollbar"
+      >
+        <CardGrid
+          slots={slots}
+          editMode={editMode}
+          renderCard={renderTile}
+          cardLabel={tileLabel}
+          onChange={(next) => void onGridChange(next)}
+          pickerEntries={isMobile ? undefined : pickerEntries}
+          onAdd={handleAdd}
+          empty={t("dashboardTab.dropHere")}
+        />
+      </div>
+      {homepage.dialog}
     </PanelShell>
   );
 }

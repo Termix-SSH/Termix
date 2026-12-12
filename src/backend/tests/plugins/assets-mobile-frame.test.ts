@@ -84,13 +84,14 @@ describe("built-in features with a phone frame", () => {
     expect(resolvePluginAsset(plain, "frontend.js")).toBeNull();
   });
 
-  it("ships the Alerts frame with core", () => {
+  it.each(["alerts", "homepage"])("ships the %s frame with core", (id) => {
     const dir = path.join(
-      path.dirname(builtInFeatureDir("alerts")),
-      "alerts",
+      path.dirname(builtInFeatureDir(id)),
+      id,
       MOBILE_FRAME_DIR,
     );
     expect(fs.existsSync(path.join(dir, "frontend.js"))).toBe(true);
+    expect(fs.existsSync(path.join(dir, "frontend.css"))).toBe(true);
     expect(fs.existsSync(path.join(dir, "locales", "en.json"))).toBe(true);
   });
 });

@@ -250,7 +250,7 @@ export const manifest: PluginManifest = {
       adminImpersonation: true,
     },
     uses: [
-      "homepage.widgets", // plugin-id-ok: shared extension point
+      "homepage.widgets",
       "host-metrics.toolbar", // plugin-id-ok: shared extension point
       "terminal.sendToActive",
       "terminal.sendToSession",

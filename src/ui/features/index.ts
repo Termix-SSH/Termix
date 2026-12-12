@@ -11,6 +11,7 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   docker: () => import("./docker"),
   "host-metrics": () => import("./host-metrics"),
   "file-manager": () => import("./file-manager"),
+  homepage: () => import("./homepage"),
   snippets: () => import("./snippets"),
   "ssh-terminal": () => import("./ssh-terminal"),
   sso: () => import("./sso"),

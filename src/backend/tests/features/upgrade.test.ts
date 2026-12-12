@@ -38,12 +38,17 @@ import {
   type MigrationRunner,
 } from "../../plugins/migrations.js";
 import { sealForPlugin } from "../../plugins/plugin-seal.js";
+import { runAsActor } from "../../plugins/actor.js";
+import { getDb } from "../../database/db/index.js";
+import { drizzle } from "drizzle-orm/better-sqlite3";
 import { BUILT_IN_FEATURES } from "../../features/list.js";
 import type { FeatureMigrations } from "../../features/types.js";
 import { manifest as totpManifest } from "../../features/totp/manifest.js";
 import { migrations as totpMigrations } from "../../features/totp/migrations.js";
 import { manifest as webauthnManifest } from "../../features/webauthn/manifest.js";
 import { migrations as webauthnMigrations } from "../../features/webauthn/migrations.js";
+import { manifest as homepageManifest } from "../../features/homepage/manifest.js";
+import { migrations as homepageMigrations } from "../../features/homepage/migrations.js";
 
 type Dialect = "sqlite" | "postgres" | "mysql";
 const DIALECTS: Dialect[] = ["sqlite", "postgres", "mysql"];
@@ -100,6 +105,32 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "f2bf62b5c6b2d33acda1d69c8544a6f002b95cf3b9e4875136db9cab9c401075",
       "0005_swap_usage":
         "1001b127681212efc99ac73ffbac5876c3c640d489b6d233371592715d8bc9a8",
+    },
+  },
+  homepage: {
+    sqlite: {
+      "0001_adopt_homepage_tables":
+        "a6656b11bbd2ffb7afa1de3cba85d38fa89408cfc16507fcc1f9caf3e1df3473",
+      "0002_mysql_long_text":
+        "739aa6d616ce4390f13098f5a1595d2b3ac12b41ee28a0d0ae4d38f330ab2431",
+      "0003_adopt_recent_activity":
+        "59ae4dbefa107a46d7895f3c04f08f3fc879fe421d2efbcef82b3c1b3c36cc5b",
+    },
+    postgres: {
+      "0001_adopt_homepage_tables":
+        "01687082c38240ad331313134dfd1b8e48e4a13574f8b098e0b0507631ab419c",
+      "0002_mysql_long_text":
+        "739aa6d616ce4390f13098f5a1595d2b3ac12b41ee28a0d0ae4d38f330ab2431",
+      "0003_adopt_recent_activity":
+        "e99ae318b05a1d38a5c4e11f505a939e3da84c417ff3f4291d5cc0216fc622de",
+    },
+    mysql: {
+      "0001_adopt_homepage_tables":
+        "9895a5172f116136b981c3ea897a2fbc6793ae70e3c85f6843264d7a8cff361f",
+      "0002_mysql_long_text":
+        "efe8ea791d9779e14dae16e718f59f8fcda28672cf64f752b5bd7b9d7d60118b",
+      "0003_adopt_recent_activity":
+        "2ce560cad46d712d9e9fdc301e9b597264547ccb1676fcb388385fc0b7e3aa1a",
     },
   },
   "file-manager": {
@@ -430,5 +461,50 @@ describe("data the plugins wrote", () => {
     expect(JSON.stringify(listed.body)).toContain("Laptop");
     const factor = getSecondFactor("webauthn", "security-key")!;
     expect(await factor.isEnrolled("user-1")).toBe(true);
+  });
+
+  it("keeps the Homepage widgets and layout saved under the plugin", async () => {
+    const layout = JSON.stringify({
+      version: 2,
+      entries: [{ itemId: 4, x: 0, y: 0, w: 6, h: 120 }],
+    });
+    server = await startFeature({
+      manifest: homepageManifest,
+      migrations: homepageMigrations,
+      load: () => import("../../features/homepage/index.js"),
+      before: (sqlite) => {
+        // The plugin ctx reads core's database for the feature's tables.
+        vi.mocked(getDb).mockReturnValue(drizzle(sqlite) as never);
+        asThePluginLeftIt(sqlite, "homepage", homepageMigrations);
+        sqlite
+          .prepare(
+            "INSERT INTO p_homepage_homepage_items (id, user_id, type_id, title, config) VALUES (?, ?, ?, ?, ?)",
+          )
+          .run(4, "user-1", "clock", "Office", '{"format":"24h"}');
+        sqlite
+          .prepare(
+            "INSERT INTO p_homepage_homepage_layouts (user_id, layout) VALUES (?, ?)",
+          )
+          .run("user-1", layout);
+      },
+    });
+    expect(server.applied).toEqual([]);
+    const service = server.services.find(
+      (entry) => entry.service === "homepage.items",
+    )!.implementation as {
+      list: () => Promise<Array<Record<string, unknown>>>;
+    };
+    const items = await runAsActor("user-1", "request", () => service.list());
+    expect(items).toEqual([{ id: 4, typeId: "clock", title: "Office" }]);
+    expect(
+      server.sqlite
+        .prepare("SELECT config FROM p_homepage_homepage_items WHERE id = 4")
+        .get(),
+    ).toEqual({ config: '{"format":"24h"}' });
+    expect(
+      server.sqlite
+        .prepare("SELECT layout FROM p_homepage_homepage_layouts")
+        .get(),
+    ).toEqual({ layout });
   });
 });

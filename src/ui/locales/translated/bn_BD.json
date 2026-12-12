@@ -7710,6 +7710,334 @@
         "colorblindDark": "রঙান্ধ ডার্ক",
         "colorblindLight": "রঙান্ধ লাইট"
       }
+    },
+    "homepage": {
+      "nav": {
+        "homepage": "হোমপেজ"
+      },
+      "dashboard": {
+        "serviceLinks": "সার্ভিস লিংক",
+        "homepagePreview": "হোমপেজ প্রিভিউ"
+      },
+      "dashboardTab": {
+        "serviceLinksTitle": "সার্ভিস লিংক",
+        "serviceLinksEmpty": "এখনো কোনো সার্ভিস লিংক নেই",
+        "serviceLinksAdd": "যোগ করুন",
+        "serviceLinksLabelPlaceholder": "আমার সার্ভিস",
+        "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+        "serviceLinksInvalidUrl": "একটি বৈধ ওয়েব ঠিকানা লিখুন",
+        "serviceLinksAddFailed": "সার্ভিস লিংক যোগ করা যায়নি",
+        "serviceLinksDeleteConfirm": "{{name}} লিংকটি মুছে ফেলবেন?"
+      },
+      "homepage": {
+        "addWidget": "উইজেট যোগ করুন",
+        "noWidgetsInCategory": "এই ক্যাটাগরিতে কোনো উইজেট নেই",
+        "editWidget": "উইজেট সম্পাদনা করুন",
+        "zoomIn": "জুম ইন",
+        "zoomOut": "জুম আউট",
+        "resetView": "ভিউ রিসেট করুন",
+        "lockLayout": "লেআউট লক করুন",
+        "unlockLayout": "লেআউট আনলক করুন",
+        "noWidgets": "আপনার প্রথম উইজেট যোগ করতে কাস্টমাইজ খুলুন",
+        "openFullView": "ফুল ভিউ খুলুন",
+        "previewTitle": "হোমপেজ প্রিভিউ",
+        "cancel": "বাতিল",
+        "save": "সংরক্ষণ",
+        "title_label": "শিরোনাম",
+        "widgetTitlePlaceholder": "উইজেট শিরোনাম (ঐচ্ছিক)",
+        "url": "URL",
+        "imageUrl": "কাস্টম ইমেজ URL",
+        "imageUrlHint": "সাইটের ফেভিকন স্বয়ংক্রিয়ভাবে ব্যবহার করতে খালি রাখুন",
+        "showImage": "ইমেজ দেখান",
+        "description": "বিবরণ",
+        "color": "রং",
+        "timezone": "সময় অঞ্চল",
+        "invalidTimezone": "অবৈধ সময় অঞ্চল। America/New_York এর মতো একটি IANA নাম ব্যবহার করুন",
+        "showSeconds": "সেকেন্ড দেখান",
+        "format12h": "১২-ঘণ্টা",
+        "content": "বিষয়বস্তু",
+        "backgroundColor": "ব্যাকগ্রাউন্ড রং",
+        "addLink": "লিংক যোগ করুন",
+        "linkLabel": "লেবেল",
+        "categoryLinks": "লিংক",
+        "categoryInfo": "তথ্য",
+        "categorySystem": "সিস্টেম",
+        "copyLink": "লিংক কপি করুন",
+        "linkCopied": "লিংক কপি হয়েছে!",
+        "location": "অবস্থান",
+        "temperatureUnit": "তাপমাত্রার একক",
+        "showForecast": "৩ দিনের পূর্বাভাস দেখান",
+        "scrolling": "স্ক্রলিং অনুমতি দিন",
+        "feedUrl": "ফিড URL",
+        "maxItems": "সর্বোচ্চ আইটেম",
+        "showDescription": "বিবরণ দেখান",
+        "widgetRssName": "RSS ফিড",
+        "rssNoFeedUrl": "উইজেট সেটিংসে একটি ফিড URL কনফিগার করুন",
+        "rssLoadError": "ফিড লোড করা যায়নি",
+        "rssNoItems": "কোনো আইটেম নেই",
+        "noHostSelected": "কোনো হোস্ট নির্বাচন করা হয়নি",
+        "displayedMetrics": "প্রদর্শিত মেট্রিক্স",
+        "metricCpu": "CPU",
+        "metricMemory": "মেমোরি",
+        "metricDisk": "ডিস্ক",
+        "metricUptime": "আপটাইম",
+        "metricSystem": "সিস্টেম",
+        "metricNetwork": "নেটওয়ার্ক",
+        "metricProcesses": "প্রসেস",
+        "categoryMonitoring": "মনিটরিং",
+        "noPingUrls": "কোনো URL কনফিগার করা নেই",
+        "pingLabel": "লেবেল",
+        "addPingUrl": "URL যোগ করুন",
+        "showLatency": "লেটেন্সি দেখান",
+        "refreshInterval": "রিফ্রেশ ইন্টারভাল",
+        "seconds": "সেকেন্ড",
+        "filterActivityTypes": "টাইপ ফিল্টার করুন",
+        "filterTypesHint": "সব দেখাতে খালি রাখুন",
+        "showTimestamp": "টাইমস্ট্যাম্প দেখান",
+        "uptimeUnavailable": "আপটাইম পাওয়া যাচ্ছে না",
+        "uptimeLabel": "আপটাইম",
+        "overviewVersion": "ভার্সন",
+        "overviewUpdateLabel": "আপডেট",
+        "overviewUpdateAvailable": "আপডেট পাওয়া যাচ্ছে",
+        "overviewDatabase": "ডেটাবেস",
+        "overviewUptime": "আপটাইম",
+        "noHosts": "কোনো হোস্ট কনফিগার করা নেই",
+        "hostGridHosts": "হোস্ট",
+        "hostGridAllHint": "সব হোস্ট দেখাতে খালি রাখুন",
+        "columns": "কলাম",
+        "showIp": "IP ঠিকানা দেখান",
+        "layout": "লেআউট",
+        "showStatus": "স্ট্যাটাস দেখান",
+        "noActivity": "কোনো কার্যকলাপ নেই",
+        "widgetPingStatusName": "পিং স্ট্যাটাস",
+        "widgetRecentActivityName": "সাম্প্রতিক কার্যকলাপ",
+        "sshTerminalNoHost": "কোনো হোস্ট কনফিগার করা নেই",
+        "sshTerminalConnect": "কানেক্ট করুন",
+        "sshTerminalAutoConnect": "লোড হলে অটো-কানেক্ট করুন",
+        "connectionTypes": "কানেকশন টাইপ",
+        "calMon": "সো",
+        "calTue": "মঙ্গ",
+        "calWed": "বুধ",
+        "calThu": "বৃহ",
+        "calFri": "শুক্র",
+        "calSat": "শনি",
+        "calSun": "রবি",
+        "startOnMonday": "সপ্তাহ শুরু করুন সোমবার থেকে",
+        "countdownNoDate": "কোনো টার্গেট তারিখ সেট করা নেই",
+        "countdownPast": "ইভেন্টটি শেষ হয়ে গেছে",
+        "countdownDays": "দিন",
+        "countdownHours": "ঘণ্টা",
+        "countdownMinutes": "মিনিট",
+        "countdownSeconds": "সেকেন্ড",
+        "countdownLabel": "লেবেল",
+        "countdownLabelPlaceholder": "যেমন: লঞ্চ ডে",
+        "countdownShowDays": "দিন দেখান",
+        "countdownShowHours": "ঘণ্টা দেখান",
+        "targetDate": "টার্গেট তারিখ",
+        "searchEngine": "সার্চ ইঞ্জিন",
+        "customSearchUrl": "কাস্টম সার্চ URL",
+        "searchPlaceholder": "সার্চ করুন...",
+        "searchGo": "যান",
+        "searchPlaceholderLabel": "প্লেসহোল্ডার টেক্সট",
+        "searchPlaceholderHint": "সার্চ ইনপুটের ভেতরে প্রদর্শিত টেক্সট",
+        "openInNewTab": "নতুন ট্যাবে খুলুন",
+        "searchQueryPlaceholder": "কোয়েরি লিখুন...",
+        "noSearchShortcuts": "কোনো শর্টকাট কনফিগার করা নেই",
+        "addSearchShortcut": "শর্টকাট যোগ করুন",
+        "fontSize": "ফন্টের আকার",
+        "textAlign": "টেক্সট অ্যালাইনমেন্ট",
+        "fontWeight": "ফন্ট ওয়েট",
+        "clearColor": "রং মুছুন",
+        "imageFit": "ইমেজ ফিট",
+        "imageLinkUrl": "লিংক URL",
+        "noImage": "কোনো ইমেজ URL সেট করা নেই",
+        "altText": "অল্ট টেক্সট",
+        "altTextPlaceholder": "ইমেজটি বর্ণনা করুন",
+        "renderMarkdown": "মার্কডাউন রেন্ডার করুন",
+        "displayMode": "ডিসপ্লে মোড",
+        "displayField": "ডিসপ্লে ফিল্ড",
+        "jsonPath": "JSON পথ",
+        "customApiLabel": "লেবেল",
+        "customApiLabelPlaceholder": "যেমন: তাপমাত্রা",
+        "customApiUnit": "একক",
+        "customApiNoUrl": "কোনো API URL কনফিগার করা নেই",
+        "customApiError": "ডেটা ফেচ করতে ব্যর্থ হয়েছে",
+        "customApiNotArray": "রেসপন্স একটি অ্যারে নয়",
+        "addService": "সার্ভিস যোগ করুন",
+        "showLabels": "লেবেল দেখান",
+        "iconSize": "আইকনের আকার",
+        "noDashboardLinks": "কোনো ড্যাশবোর্ড লিংক কনফিগার করা নেই",
+        "noLimit": "কোনো সীমা নেই",
+        "sectionHeading": "সেকশন হেডিং",
+        "addSection": "সেকশন যোগ করুন",
+        "compactMode": "কমপ্যাক্ট মোড",
+        "selectHosts": "হোস্ট নির্বাচন করুন",
+        "listLayout": "তালিকা",
+        "gridLayout": "গ্রিড",
+        "configureUrl": "উইজেট সেটিংসে একটি URL সেট করুন",
+        "embedFailed": "এই পৃষ্ঠাটি খোলা যায়নি",
+        "embeddedContent": "এমবেডেড কন্টেন্ট",
+        "noBookmarks": "কোনো বুকমার্ক নেই",
+        "noSections": "কোনো সেকশন সেটআপ করা নেই",
+        "noServices": "কোনো সার্ভিস সেটআপ করা নেই",
+        "configureLocation": "উইজেট সেটিংসে একটি লোকেশন সেট করুন",
+        "bannerTextPlaceholder": "ব্যানার টেক্সট",
+        "serviceNamePlaceholder": "আমার সার্ভিস",
+        "emptyNote": "খালি নোট...",
+        "weatherLoadFailed": "\"{{location}}\" এর জন্য আবহাওয়া লোড করা যায়নি",
+        "feelsLike": "{{temperature}} মনে হচ্ছে",
+        "timezonePlaceholder": "America/New_York (স্থানীয় সময়ের জন্য খালি রাখুন)",
+        "notesPlaceholder": "এখানে আপনার নোট লিখুন...",
+        "locationPlaceholder": "নিউ ইয়র্ক, লন্ডন, টোকিও...",
+        "widgets": {
+          "bookmark_list": {
+            "name": "বুকমার্ক",
+            "description": "দ্রুত লিংকের একটি তালিকা"
+          },
+          "calendar": {
+            "name": "ক্যালেন্ডার",
+            "description": "আজকের তারিখ হাইলাইট করা একটি মাসিক ক্যালেন্ডার"
+          },
+          "clock": {
+            "name": "ঘড়ি",
+            "description": "কনফিগারযোগ্য টাইমজোন সহ একটি লাইভ ঘড়ি"
+          },
+          "countdown": {
+            "name": "কাউন্টডাউন",
+            "description": "একটি নির্দিষ্ট তারিখ ও সময়ে গণনা কমায়"
+          },
+          "custom_api": {
+            "name": "কাস্টম API",
+            "description": "যেকোনো JSON API থেকে ডেটা ফেচ এবং প্রদর্শন করুন"
+          },
+          "dashboard_links": {
+            "name": "ড্যাশবোর্ড লিংক",
+            "description": "আপনার সংরক্ষিত ড্যাশবোর্ড সার্ভিস লিংকগুলো দেখায়"
+          },
+          "folder": {
+            "name": "ফোল্ডার",
+            "description": "উইজেটের একটি গ্রুপের জন্য শিরোনাম"
+          },
+          "host_grid": {
+            "name": "হোস্ট গ্রিড",
+            "description": "আপনার সমস্ত SSH হোস্টের জন্য লাইভ স্ট্যাটাস ওভারভিউ গ্রিড"
+          },
+          "host_status": {
+            "name": "হোস্ট স্ট্যাটাস",
+            "description": "একটি SSH হোস্টের জন্য লাইভ স্ট্যাটাস এবং মেট্রিক্স দেখায়"
+          },
+          "iframe_embed": {
+            "name": "iFrame এমবেড",
+            "description": "যেকোনো URL কে iframe-এ এমবেড করুন"
+          },
+          "image_widget": {
+            "name": "ছবি",
+            "description": "URL থেকে যেকোনো ছবি প্রদর্শন করুন"
+          },
+          "link_tree": {
+            "name": "লিংক ট্রি",
+            "description": "লেবেলযুক্ত বিভাগে সংগঠিত গোষ্ঠীবদ্ধ লিংক"
+          },
+          "markdown_notes": {
+            "name": "মার্কডাউন নোট",
+            "description": "ঐচ্ছিক মার্কডাউন রেন্ডারিং এবং ইনলাইন সম্পাদনার সাথে নোট"
+          },
+          "notes": {
+            "name": "নোট",
+            "description": "একটি টেক্সট নোট উইজেট"
+          },
+          "ping_status": {
+            "name": "পিং স্ট্যাটাস",
+            "description": "যাচাই করুন যে URL বা সার্ভিসগুলো পৌঁছানো যায় কিনা"
+          },
+          "quick_connect": {
+            "name": "কুইক কানেক্ট",
+            "description": "আপনার হোস্টগুলোর জন্য টার্মিনাল, ফাইল, ডকার, টানেল এবং আরও অনেক কিছু চালু করুন"
+          },
+          "recent_activity": {
+            "name": "সাম্প্রতিক কার্যকলাপ",
+            "description": "সাম্প্রতিক টার্মিনাল, ডকার, ফাইল এবং টানেল কার্যকলাপ দেখায়"
+          },
+          "rss_feed": {
+            "name": "RSS ফিড",
+            "description": "RSS বা Atom ফিড থেকে আইটেম প্রদর্শন করুন"
+          },
+          "search_bar": {
+            "name": "সার্চ বার",
+            "description": "Google, DuckDuckGo, Bing বা একটি কাস্টম ইঞ্জিন দিয়ে দ্রুত অনুসন্ধান"
+          },
+          "search_links": {
+            "name": "সার্চ শর্টকাট",
+            "description": "বিভিন্ন ইঞ্জিনে অনুসন্ধান করার জন্য দ্রুত বাটন"
+          },
+          "service_grid": {
+            "name": "সার্ভিস গ্রিড",
+            "description": "আইকন এবং লিংকের সাথে সার্ভিস টাইলের একটি গ্রিড"
+          },
+          "service_link": {
+            "name": "সার্ভিস লিংক",
+            "description": "একটি সার্ভিস URL-এর সাথে লিংক করা ক্লিকযোগ্য টাইল"
+          },
+          "ssh_terminal": {
+            "name": "SSH টার্মিনাল",
+            "description": "একটি কনফিগার করা হোস্টের সাথে সংযুক্ত একটি ইনলাইন SSH টার্মিনাল"
+          },
+          "system_overview": {
+            "name": "সিস্টেম ওভারভিউ",
+            "description": "Termix ভার্সন, ডেটাবেস স্বাস্থ্য এবং আপটাইম এক নজরে"
+          },
+          "termix_uptime": {
+            "name": "Termix আপটাইম",
+            "description": "Termix সার্ভারটি কতক্ষণ ধরে চলছে তা দেখায়"
+          },
+          "text_banner": {
+            "name": "টেক্সট ব্যানার",
+            "description": "বিভাগ এবং শিরোনামের জন্য একটি স্টাইলযুক্ত টেক্সট লেবেল"
+          },
+          "weather": {
+            "name": "আবহাওয়া",
+            "description": "যেকোনো অবস্থানের জন্য লাইভ আবহাওয়া"
+          },
+          "docker_widget": {
+            "name": "ডকার ম্যানেজার",
+            "description": "একটি কনফিগার করা হোস্টের জন্য এমবেডেড ডকার কন্টেইনার ম্যানেজার"
+          },
+          "file_manager_widget": {
+            "name": "ফাইল ম্যানেজার",
+            "description": "একটি কনফিগার করা হোস্টের জন্য এমবেডেড SFTP ফাইল ম্যানেজার"
+          },
+          "tunnel_widget": {
+            "name": "টানেল ম্যানেজার",
+            "description": "একটি কনফিগার করা হোস্টের জন্য এমবেডেড SSH টানেল ম্যানেজার"
+          },
+          "metrics_chart": {
+            "name": "মেট্রিক্স চার্ট",
+            "description": "একটি হোস্টের জন্য ঐতিহাসিক CPU, মেমোরি, ডিস্ক বা নেটওয়ার্ক চার্ট"
+          }
+        },
+        "deleteWidgetConfirm": "এই উইজেটটি মুছে ফেলবেন?",
+        "customize": "কাস্টমাইজ"
+      },
+      "permissions": {
+        "use": {
+          "title": "হোমপেজ ব্যবহার করুন",
+          "description": "হোমপেজ এবং ড্যাশবোর্ড সার্ভিস লিঙ্কগুলো দেখুন এবং সম্পাদনা করুন।"
+        }
+      },
+      "settings": {
+        "privateEndpoints": {
+          "label": "অনুমোদিত প্রাইভেট হোস্ট",
+          "description": "Ping Status এবং Custom API উইজেটের জন্য সঠিক প্রাইভেট বা লুপব্যাক হোস্টনেম/IP। কমা বা নতুন লাইন দিয়ে এন্ট্রি আলাদা করুন; স্কিম, পোর্ট এবং পাথ বাদ দিন। খালি রাখলে প্রাইভেট গন্তব্য ব্লক হয়ে যাবে।"
+        },
+        "privateCertificateAuthority": {
+          "label": "প্রাইভেট সার্টিফিকেট অথরিটি (PEM)",
+          "description": "অনুমোদিত হোস্টগুলোর জন্য ঐচ্ছিক বিশ্বস্ত CA বান্ডল। সার্টিফিকেট যাচাইকরণ সক্রিয় থাকবে। সিস্টেম ট্রাস্ট স্টোর ব্যবহার করতে খালি রাখুন।"
+        }
+      },
+      "plugin": {
+        "name": "হোমপেজ",
+        "description": "আপনার সার্ভার এবং সার্ভিসগুলোর জন্য একটি ড্র্যাগ অ্যান্ড ড্রপ উইজেট পেজ, এবং ড্যাশবোর্ডের জন্য সার্ভিস লিংক।"
+      }
     }
   }
 }
