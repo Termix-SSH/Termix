@@ -4,7 +4,7 @@
 # that moment, so a rebuild of the same commit gets the same packages.
 # The builders only produce JS, so they run on the build machine's own arch
 # once instead of under QEMU per target. Rolldown hangs under arm64 emulation.
-FROM --platform=$BUILDPLATFORM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS deps
+FROM --platform=$BUILDPLATFORM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS deps
 WORKDIR /app
 
 ARG SOURCE_DATE_EPOCH
@@ -61,11 +61,11 @@ RUN --mount=type=cache,target=/app/node_modules/.cache/termix-bundled-plugins \
     node scripts/build-plugins.cjs --profile "$PLUGIN_PROFILE"
 
 # Stage 4: Download OPKSSH binary for the target platform so the image works offline
-FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS opkssh-downloader
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS opkssh-downloader
 ARG TARGETARCH
-ARG OPKSSH_VERSION=v0.19.2
-ARG OPKSSH_SHA256_AMD64=e799b780d5477e8d986a2e6784773ebb2451d860dd842d23e271baf88aee2da3
-ARG OPKSSH_SHA256_ARM64=4f31e47addec3b0beebef7d5d99d11e2d459b9a8e5298077879b2df34d13aedf
+ARG OPKSSH_VERSION=v0.20.0
+ARG OPKSSH_SHA256_AMD64=1744460367ec1c79f78bde7398737b44556d167957134666107133d6ccadc846
+ARG OPKSSH_SHA256_ARM64=554031d65fd10cf4469de00619811c7526a1f1e9d6e1671496ea3d0d8de43e84
 WORKDIR /opkssh
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
@@ -82,7 +82,7 @@ RUN case "$TARGETARCH" in \
     echo -n "$OPKSSH_VERSION" > version.txt
 
 # Stage 5: Production dependencies only
-FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS production-deps
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS production-deps
 WORKDIR /app
 
 ARG SOURCE_DATE_EPOCH
@@ -114,14 +114,14 @@ RUN npm ci --omit=dev --ignore-scripts && \
 
 # Stage 6: Final optimized image
 # The runtime never calls npm, so the copy the base image ships is removed.
-FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 WORKDIR /app
 
 # The release the opkssh-downloader stage baked in, so the plugin trusts that
 # binary when the build picks a version other than its pinned one.
-ARG OPKSSH_VERSION=v0.19.2
-ARG OPKSSH_SHA256_AMD64=e799b780d5477e8d986a2e6784773ebb2451d860dd842d23e271baf88aee2da3
-ARG OPKSSH_SHA256_ARM64=4f31e47addec3b0beebef7d5d99d11e2d459b9a8e5298077879b2df34d13aedf
+ARG OPKSSH_VERSION=v0.20.0
+ARG OPKSSH_SHA256_AMD64=1744460367ec1c79f78bde7398737b44556d167957134666107133d6ccadc846
+ARG OPKSSH_SHA256_ARM64=554031d65fd10cf4469de00619811c7526a1f1e9d6e1671496ea3d0d8de43e84
 
 # TERMIX_FRAME_DIR: the page plugin views run in, served by Node from the UI
 # build nginx also serves, so it is not copied twice.
@@ -137,7 +137,9 @@ ENV DATA_DIR=/app/data \
 # nftables: plugin firewall rules when the admin adds NET_ADMIN.
 ARG SOURCE_DATE_EPOCH
 RUN if [ -n "$SOURCE_DATE_EPOCH" ]; then cp /etc/apt/sources.list.d/debian.sources /tmp/debian.sources && snap=$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%dT%H%M%SZ) && sed -i -e "s|http://deb.debian.org/debian-security|http://snapshot.debian.org/archive/debian-security/$snap|" -e "s|http://deb.debian.org/debian|http://snapshot.debian.org/archive/debian/$snap|" /etc/apt/sources.list.d/debian.sources; fi && \
-    apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 update && apt-get install -y --no-install-recommends nginx gettext-base openssl ca-certificates gosu iputils-ping nftables && \
+    apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 update && \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends && \
+    apt-get install -y --no-install-recommends nginx gettext-base openssl ca-certificates iputils-ping nftables && \
     update-ca-certificates && \
     rm -rf /var/lib/apt/lists/* && \
     if [ -f /tmp/debian.sources ]; then mv /tmp/debian.sources /etc/apt/sources.list.d/debian.sources; fi && \
