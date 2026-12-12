@@ -1928,5 +1928,134 @@
       "dom": "Az oldal elrendezése szöveg nélkül",
       "desktop": "Frissítési állapot és az alkalmazás saját naplója"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Hitelesítő alkalmazás",
+      "factor": "Hitelesítő kód",
+      "challenge": {
+        "enterCode": "Írd be az ellenőrző kódot",
+        "verify": "Kód ellenőrzése",
+        "backupCodeHint": "Beírhatod az egyik biztonsági mentési kódodat is."
+      },
+      "enrollment": {
+        "title": "TOTP hitelesítő",
+        "docs": "Dokumentáció",
+        "on": "A 2FA be van kapcsolva",
+        "off": "Extra bejelentkezési biztonság",
+        "enable": "Engedélyezés",
+        "disable": "Letiltás",
+        "addDevice": "Eszköz hozzáadása",
+        "addTitle": "Hitelesítő eszköz hozzáadása",
+        "addDescription": "Erősítsd meg egy hitelesítő alkalmazásból származó kóddal vagy biztonsági mentési kóddal, hogy ugyanazzal a kulccsal regisztrálj egy másik eszközt.",
+        "addScanInstructions": "Olvassd be ezt a QR-kódot a további hitelesítő alkalmazással. A meglévő hitelesítők továbbra is működni fognak.",
+        "addSuccess": "További hitelesítő regisztrálva",
+        "addFailed": "A hitelesítő hozzáadása sikertelen",
+        "codeRequired": "Írd be a TOTP kódot vagy a biztonsági mentési kódot",
+        "codePlaceholder": "TOTP kód vagy biztonsági mentési kód",
+        "setupTitle": "TOTP beállítása",
+        "setupFailed": "A TOTP beállítás indítása sikertelen",
+        "qrCode": "QR-kód",
+        "secretCopied": "Titok másolva a vágólapra",
+        "instructions": "Olvassd be a QR-kódot, vagy írd be a titkot a hitelesítő alkalmazásodba, majd add meg a 6 jegyű kódot",
+        "continueVerify": "Folytatás az ellenőrzéshez",
+        "verifyTitle": "Kód ellenőrzése",
+        "verify": "Ellenőrzés",
+        "enter6Digits": "Írd be a 6 jegyű kódot",
+        "enabledSuccess": "Kétfaktoros hitelesítés engedélyezve",
+        "invalidCode": "Érvénytelen kód, kérlek próbáld újra",
+        "disableTitle": "2FA letiltása",
+        "disabledSuccess": "Kétfaktoros hitelesítés letiltva",
+        "disableFailed": "A 2FA letiltása sikertelen",
+        "backupTitle": "Biztonsági mentési kódok",
+        "downloadBackup": "Biztonsági mentési kódok letöltése",
+        "done": "Kész"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Kétfaktoros bejelentkezés egy hitelesítő alkalmazásból származó kóddal, biztonsági másolati kódokkal."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeyek",
+      "signIn": "Bejelentkezés passkeyvel",
+      "description": "Jelszó nélküli bejelentkezés WebAuthn/FIDO2 hitelesítő adatokkal",
+      "namePlaceholder": "Passkey neve",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Preferált",
+        "required": "Kötelező",
+        "discouraged": "Nem ajánlott"
+      },
+      "add": "Passkey hozzáadása",
+      "none": "Nincs regisztrált passkey.",
+      "added": "Passkey hozzáadva",
+      "addFailed": "A passkey hozzáadása sikertelen",
+      "delete": "Passkey törlése",
+      "deleted": "Passkey törölve",
+      "deleteFailed": "A passkey törlése sikertelen",
+      "unknownDevice": "Ismeretlen eszköz",
+      "synced": "Szinkronizálva",
+      "singleDevice": "Csak ezen az eszközön",
+      "multiDevice": "Szinkronizálható",
+      "deleteConfirm": "Törli a(z) {{name}} passkeyt?",
+      "plugin": {
+        "name": "Passkeyek",
+        "description": "Jelentkezzen be passkey vagy biztonsági kulcs segítségével jelszó helyett."
+      },
+      "securityKey": {
+        "title": "Biztonsági kulcs",
+        "description": "Kérjen biztonsági kulcsot vagy passkey-t a jelszó után.",
+        "on": "Be: a kulcsot a jelszó után kérdezi.",
+        "off": "Ki",
+        "turnOn": "Bekapcsolás",
+        "turnOff": "Kikapcsolás",
+        "addKey": "Biztonsági kulcs hozzáadása",
+        "keyName": "Biztonsági kulcs",
+        "turnedOn": "A biztonsági kulcs lépés be van kapcsolva",
+        "turnedOff": "A biztonsági kulcs lépés ki van kapcsolva",
+        "saveFailed": "Nem sikerült módosítani a biztonsági kulcs lépést"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Passkey bejelentkezés",
+            "description": "A Passkeys gomb megjelenítése a bejelentkezési oldalon, hogy a felhasználók csak passkey-gel tudjanak bejelentkezni. Kapcsold ki, ha a hitelesítési szolgáltató már kezeli a passkey-eket. A biztonsági kulcsok második tényezőként továbbra is működnek."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Passkeys megjelenítése az egyszeres bejelentkezési oldalon",
+            "description": "Kapcsold ki, ha elrejtetted a Passkeys gombot az egyszeres bejelentkezési oldalon, és a jelszó oldalon szeretnéd tartani. Hasznos, ha a hitelesítési szolgáltató már kezeli a passkeyeket. Termix 26.11.1 szükséges."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Ellenőrzési időköz (másodperc)",
+            "description": "Mennyire gyakran legyenek ellenőrizve a hostok. Egy host saját időközt is beállíthat a státuszbeállításaiban. 5 és 3600 között."
+          },
+          "alertOnOffline": {
+            "label": "Értesítés, amikor egy host offline állapotba kerül",
+            "description": "Küldjön értesítést a host tulajdonosának, amikor egy kiválasztott host nem válaszol, és amikor újra elérhetővé válik."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Host állapotának ellenőrzése",
+          "description": "Ellenőrizze, hogy a látható hostok online vannak-e."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Host állapotának ellenőrzése"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

@@ -2028,5 +2028,134 @@
       "dom": "Układ strony bez tekstu",
       "desktop": "Status aktualizacji i własny dziennik aplikacji"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Aplikacja uwierzytelniająca",
+      "factor": "Kod z aplikacji uwierzytelniającej",
+      "challenge": {
+        "enterCode": "Wprowadź kod weryfikacyjny",
+        "verify": "Zweryfikuj kod",
+        "backupCodeHint": "Możesz również wprowadzić jeden z kodów awaryjnych."
+      },
+      "enrollment": {
+        "title": "Uwierzytelnianie TOTP",
+        "docs": "Dokumentacja",
+        "on": "2FA jest włączone",
+        "off": "Dodaj dodatkową ochronę logowania",
+        "enable": "Włącz",
+        "disable": "Wyłącz",
+        "addDevice": "Dodaj urządzenie",
+        "addTitle": "Dodaj urządzenie uwierzytelniające",
+        "addDescription": "Potwierdź kodem z aplikacji uwierzytelniającej lub kodem awaryjnym, aby dodać kolejne urządzenie z tym samym kluczem.",
+        "addScanInstructions": "Zeskanuj ten kod QR za pomocą dodatkowej aplikacji uwierzytelniającej. Istniejące aplikacje będą nadal działać.",
+        "addSuccess": "Dodatkowa aplikacja uwierzytelniająca została dodana",
+        "addFailed": "Nie udało się dodać aplikacji uwierzytelniającej",
+        "codeRequired": "Wprowadź kod TOTP lub kod awaryjny",
+        "codePlaceholder": "Kod TOTP lub awaryjny",
+        "setupTitle": "Konfiguracja TOTP",
+        "setupFailed": "Nie udało się rozpocząć konfiguracji TOTP",
+        "qrCode": "Kod QR",
+        "secretCopied": "Tajny klucz skopiowany do schowka",
+        "instructions": "Zeskanuj kod QR lub wprowadź tajny klucz w aplikacji uwierzytelniającej, a następnie wpisz 6-cyfrowy kod",
+        "continueVerify": "Przejdź do weryfikacji",
+        "verifyTitle": "Zweryfikuj kod",
+        "verify": "Zweryfikuj",
+        "enter6Digits": "Wprowadź 6-cyfrowy kod",
+        "enabledSuccess": "Uwierzytelnianie dwuskładnikowe zostało włączone",
+        "invalidCode": "Nieprawidłowy kod, spróbuj ponownie",
+        "disableTitle": "Wyłącz 2FA",
+        "disabledSuccess": "Uwierzytelnianie dwuskładnikowe zostało wyłączone",
+        "disableFailed": "Nie udało się wyłączyć 2FA",
+        "backupTitle": "Kody awaryjne",
+        "downloadBackup": "Pobierz kody awaryjne",
+        "done": "Gotowe"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Logowanie dwuetapowe za pomocą kodu z aplikacji uwierzytelniającej, z kodami awaryjnymi."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeys",
+      "signIn": "Zaloguj się za pomocą passkey",
+      "description": "Użyj poświadczeń WebAuthn/FIDO2, aby zalogować się bez hasła",
+      "namePlaceholder": "Nazwa passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Preferowane",
+        "required": "Wymagane",
+        "discouraged": "Niewskazywane"
+      },
+      "add": "Dodaj passkey",
+      "none": "Brak zarejestrowanych passkeys.",
+      "added": "Passkey dodany",
+      "addFailed": "Nie udało się dodać passkey",
+      "delete": "Usuń passkey",
+      "deleted": "Passkey usunięty",
+      "deleteFailed": "Nie udało się usunąć passkey",
+      "unknownDevice": "Nieznane urządzenie",
+      "synced": "Synchronizowane",
+      "singleDevice": "Tylko to urządzenie",
+      "multiDevice": "Możliwa synchronizacja",
+      "deleteConfirm": "Usunąć passkey {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Zaloguj się za pomocą klucza dostępu lub klucza bezpieczeństwa zamiast hasła."
+      },
+      "securityKey": {
+        "title": "Klucz bezpieczeństwa",
+        "description": "Poproś o klucz bezpieczeństwa lub klucz dostępu po hasle.",
+        "on": "Włączone: klucz jest wymagany po hasle.",
+        "off": "Wyłączone",
+        "turnOn": "Włącz",
+        "turnOff": "Wyłącz",
+        "addKey": "Dodaj klucz bezpieczeństwa",
+        "keyName": "Klucz bezpieczeństwa",
+        "turnedOn": "Krok klucza bezpieczeństwa włączony",
+        "turnedOff": "Krok klucza bezpieczeństwa wyłączony",
+        "saveFailed": "Nie udało się zmienić kroku klucza bezpieczeństwa"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Logowanie za pomocą klucza dostępu",
+            "description": "Wyświetl przycisk Klucze dostępu na stronie logowania, aby użytkownicy mogli logować się wyłącznie za pomocą klucza dostępu. Wyłącz tę opcję, jeśli Twój dostawca tożsamości obsługuje już klucze dostępu. Klucze bezpieczeństwa jako drugi czynnik uwierzytelniania nadal będą działać."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Pokaż klucze dostępu na stronie logowania jednokrotnego",
+            "description": "Wyłącz tę opcję, aby ukryć przycisk Klucze dostępu na stronie logowania jednokrotnego i zachować go na stronie hasła. Przydatne, gdy Twój dostawca tożsamości już obsługuje klucze dostępu. Wymaga Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Interwał sprawdzania (sekundy)",
+            "description": "Jak często sprawdzany jest każdy host. Host może ustawić własny interwał w ustawieniach statusu. Od 5 do 3600."
+          },
+          "alertOnOffline": {
+            "label": "Powiadom, gdy host stanie się niedostępny",
+            "description": "Wyślij właścicielowi hosta powiadomienie, gdy zaznaczony host przestanie odpowiadać oraz gdy znów będzie dostępny."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Sprawdzanie statusu hosta",
+          "description": "Sprawdzanie, czy widoczne hosty są online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Sprawdź status hosta"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

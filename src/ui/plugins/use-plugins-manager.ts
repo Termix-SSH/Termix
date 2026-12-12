@@ -85,7 +85,10 @@ export function usePluginsManager() {
       getDeveloperMode(),
     ]);
     if (!mounted.current) return;
-    if (plugins.status === "fulfilled") setInstalled(plugins.value);
+    // Built-in features are part of the app, not plugins to manage here.
+    if (plugins.status === "fulfilled") {
+      setInstalled(plugins.value.filter((plugin) => !plugin.builtIn));
+    }
     if (devMode.status === "fulfilled") setDeveloper(devMode.value);
     if (listing.status === "fulfilled") {
       setRegistry(listing.value);

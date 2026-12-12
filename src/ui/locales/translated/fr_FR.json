@@ -1978,5 +1978,134 @@
       "dom": "Structure de la page, sans le texte",
       "desktop": "État de la mise à jour et le journal de l'application"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Application d'authentification",
+      "factor": "Code d'authentification",
+      "challenge": {
+        "enterCode": "Entrez le code de vérification",
+        "verify": "Vérifier le code",
+        "backupCodeHint": "Vous pouvez également entrer l'un de vos codes de secours."
+      },
+      "enrollment": {
+        "title": "Authentificateur TOTP",
+        "docs": "Documentation",
+        "on": "La 2FA est activée",
+        "off": "Ajouter une sécurité supplémentaire à la connexion",
+        "enable": "Activer",
+        "disable": "Désactiver",
+        "addDevice": "Ajouter un appareil",
+        "addTitle": "Ajouter un appareil d'authentification",
+        "addDescription": "Confirmez avec un code de votre authentificateur ou un code de secours pour inscrire un autre appareil avec la même clé.",
+        "addScanInstructions": "Scannez ce code QR avec l'authentificateur supplémentaire. Les authentificateurs existants continueront de fonctionner.",
+        "addSuccess": "Authentificateur supplémentaire inscrit",
+        "addFailed": "Échec de l'ajout de l'authentificateur",
+        "codeRequired": "Entrez un code TOTP ou un code de secours",
+        "codePlaceholder": "Code TOTP ou code de secours",
+        "setupTitle": "Configurer le TOTP",
+        "setupFailed": "Échec du démarrage de la configuration TOTP",
+        "qrCode": "Code QR",
+        "secretCopied": "Secret copié dans le presse-papiers",
+        "instructions": "Scannez le code QR ou entrez le secret dans votre application d'authentification, puis entrez le code à 6 chiffres",
+        "continueVerify": "Continuer vers la vérification",
+        "verifyTitle": "Vérifier le code",
+        "verify": "Vérifier",
+        "enter6Digits": "Entrez un code à 6 chiffres",
+        "enabledSuccess": "Authentification à deux facteurs activée",
+        "invalidCode": "Code invalide, veuillez réessayer",
+        "disableTitle": "Désactiver la 2FA",
+        "disabledSuccess": "Authentification à deux facteurs désactivée",
+        "disableFailed": "Échec de la désactivation de la 2FA",
+        "backupTitle": "Codes de secours",
+        "downloadBackup": "Télécharger les codes de secours",
+        "done": "Terminé"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Connexion à deux facteurs avec un code depuis une application d'authentification, avec des codes de secours."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeys",
+      "signIn": "Se connecter avec un passkey",
+      "description": "Utilisez des identifiants WebAuthn/FIDO2 pour vous connecter sans mot de passe",
+      "namePlaceholder": "Nom du passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Préféré",
+        "required": "Requis",
+        "discouraged": "Déconseillé"
+      },
+      "add": "Ajouter un passkey",
+      "none": "Aucun passkey enregistré.",
+      "added": "Passkey ajouté",
+      "addFailed": "Échec de l'ajout du passkey",
+      "delete": "Supprimer le passkey",
+      "deleted": "Passkey supprimé",
+      "deleteFailed": "Échec de la suppression du passkey",
+      "unknownDevice": "Appareil inconnu",
+      "synced": "Synchronisé",
+      "singleDevice": "Cet appareil uniquement",
+      "multiDevice": "Peut synchroniser",
+      "deleteConfirm": "Supprimer le passkey {{name}} ?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Connectez-vous avec une clé d’identification ou une clé de sécurité plutôt qu’avec un mot de passe."
+      },
+      "securityKey": {
+        "title": "Clé de sécurité",
+        "description": "Demander une clé de sécurité ou une passkey après votre mot de passe.",
+        "on": "Activé : votre clé est demandée après votre mot de passe.",
+        "off": "Désactivé",
+        "turnOn": "Activer",
+        "turnOff": "Désactiver",
+        "addKey": "Ajouter une clé de sécurité",
+        "keyName": "Clé de sécurité",
+        "turnedOn": "Étape de clé de sécurité activée",
+        "turnedOff": "Étape de clé de sécurité désactivée",
+        "saveFailed": "Impossible de modifier l'étape de la clé de sécurité"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Connexion avec une clé d'identification",
+            "description": "Affiche le bouton Clés d'identification sur la page de connexion pour permettre aux utilisateurs de se connecter uniquement avec une clé d'identification. Désactivez cette option si votre fournisseur d'identité gère déjà les clés d'identification. Les clés de sécurité en tant que deuxième facteur continuent de fonctionner."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Afficher les clés d'identification sur la page de connexion unique",
+            "description": "Désactivez cette option pour masquer le bouton Clés d'identification sur la page de connexion unique et le conserver sur la page de mot de passe. Utile lorsque votre fournisseur d'identité gère déjà les clés d'identification. Nécessite Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Intervalle de vérification (secondes)",
+            "description": "Fréquence de vérification de chaque hôte. Un hôte peut définir son propre intervalle dans ses paramètres de statut. De 5 à 3600."
+          },
+          "alertOnOffline": {
+            "label": "Alerter lorsqu'un hôte passe hors ligne",
+            "description": "Envoyer une alerte au propriétaire de l'hôte lorsqu'un hôte coché cesse de répondre et lorsqu'il redevient disponible."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Vérifier l'état des hôtes",
+          "description": "Vérifier si les hôtes visibles sont en ligne."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Vérifier l'état des hôtes"
+        },
+        "online": {
+          "title": "En ligne"
+        }
+      }
+    }
   }
 }

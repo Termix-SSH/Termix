@@ -1978,5 +1978,134 @@
       "dom": "Aspectul paginii, fără text",
       "desktop": "Starea actualizării și jurnalul propriu al aplicației"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Aplicație de autentificare",
+      "factor": "Cod de autentificare",
+      "challenge": {
+        "enterCode": "Introduceți codul de verificare",
+        "verify": "Verifică codul",
+        "backupCodeHint": "Puteți introduce și unul dintre codurile de rezervă."
+      },
+      "enrollment": {
+        "title": "Autentificator TOTP",
+        "docs": "Documentație",
+        "on": "Autentificarea în doi pași este activată",
+        "off": "Adăugați un nivel suplimentar de securitate la autentificare",
+        "enable": "Activează",
+        "disable": "Dezactivează",
+        "addDevice": "Adaugă dispozitiv",
+        "addTitle": "Adăugați dispozitiv de autentificare",
+        "addDescription": "Confirmați cu un cod de la autentificatorul dvs. sau un cod de rezervă pentru a înregistra un alt dispozitiv cu aceeași cheie.",
+        "addScanInstructions": "Scanați acest cod QR cu autentificatorul suplimentar. Autentificatoarele existente vor continua să funcționeze.",
+        "addSuccess": "Autentificatorul suplimentar a fost înregistrat",
+        "addFailed": "Adăugarea autentificatorului a eșuat",
+        "codeRequired": "Introduceți un cod TOTP sau un cod de rezervă",
+        "codePlaceholder": "Cod TOTP sau cod de rezervă",
+        "setupTitle": "Configurare TOTP",
+        "setupFailed": "Pornirea configurării TOTP a eșuat",
+        "qrCode": "Cod QR",
+        "secretCopied": "Secretul a fost copiat în clipboard",
+        "instructions": "Scanați codul QR sau introduceți secretul în aplicația dvs. de autentificare, apoi introduceți codul cu 6 cifre",
+        "continueVerify": "Continuă la verificare",
+        "verifyTitle": "Verifică codul",
+        "verify": "Verifică",
+        "enter6Digits": "Introduceți un cod cu 6 cifre",
+        "enabledSuccess": "Autentificarea în doi pași a fost activată",
+        "invalidCode": "Cod nevalid, încercați din nou",
+        "disableTitle": "Dezactivează autentificarea în doi pași",
+        "disabledSuccess": "Autentificarea în doi pași a fost dezactivată",
+        "disableFailed": "Dezactivarea autentificării în doi pași a eșuat",
+        "backupTitle": "Coduri de rezervă",
+        "downloadBackup": "Descarcă codurile de rezervă",
+        "done": "Terminat"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Autentificare cu doi factori folosind un cod dintr-o aplicație de autentificare, cu coduri de rezervă."
+      }
+    },
+    "webauthn": {
+      "title": "Passkey-uri",
+      "signIn": "Autentificare cu passkey",
+      "description": "Folosiți credențiale WebAuthn/FIDO2 pentru a vă autentifica fără parolă",
+      "namePlaceholder": "Numele passkey-ului",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Preferat",
+        "required": "Obligatoriu",
+        "discouraged": "Nerecomandat"
+      },
+      "add": "Adaugă passkey",
+      "none": "Nu există passkey-uri înregistrate.",
+      "added": "Passkey adăugat",
+      "addFailed": "Adăugarea passkey-ului a eșuat",
+      "delete": "Șterge passkey",
+      "deleted": "Passkey șters",
+      "deleteFailed": "Ștergerea passkey-ului a eșuat",
+      "unknownDevice": "Dispozitiv necunoscut",
+      "synced": "Sincronizat",
+      "singleDevice": "Doar pe acest dispozitiv",
+      "multiDevice": "Poate fi sincronizat",
+      "deleteConfirm": "Ștergeți passkey-ul {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Autentifică-te cu un passkey sau o cheie de securitate în loc de o parolă."
+      },
+      "securityKey": {
+        "title": "Cheie de securitate",
+        "description": "Solicită o cheie de securitate sau un passkey după parolă.",
+        "on": "Activat: cheia este solicitată după parolă.",
+        "off": "Dezactivat",
+        "turnOn": "Activează",
+        "turnOff": "Dezactivează",
+        "addKey": "Adaugă o cheie de securitate",
+        "keyName": "Cheie de securitate",
+        "turnedOn": "Pasul de cheie de securitate este activat",
+        "turnedOff": "Pasul de cheie de securitate este dezactivat",
+        "saveFailed": "Nu s-a putut modifica pasul de cheie de securitate"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Autentificare cu Passkey",
+            "description": "Afișează butonul Passkeys pe pagina de autentificare, astfel încât utilizatorii să se poată conecta doar cu un passkey. Dezactivează-l dacă furnizorul tău de identitate gestionează deja passkey-urile. Cheile de securitate ca al doilea factor de autentificare continuă să funcționeze."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Afișează cheile de acces pe pagina de autentificare unică",
+            "description": "Dezactivează această opțiune pentru a ascunde butonul Chei de acces de pe pagina de autentificare unică și a-l păstra pe pagina de parolă. Util când furnizorul tău de identitate gestionează deja cheile de acces. Necesită Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Interval de verificare (secunde)",
+            "description": "Frecvența cu care fiecare gazdă este verificată. O gazdă își poate seta propriul interval în setările de stare. De la 5 la 3600."
+          },
+          "alertOnOffline": {
+            "label": "Alertează când un gazdă devine indisponibilă",
+            "description": "Trimite proprietarului gazdei o alertă când o gazdă selectată încetează să răspundă și când revine online."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Verifică starea gazdei",
+          "description": "Verifică dacă gazdele pe care le poți vedea sunt online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Verifică starea gazdei"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

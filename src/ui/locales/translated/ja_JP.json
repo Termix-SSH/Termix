@@ -1878,5 +1878,134 @@
       "dom": "テキストを除いたページのレイアウト",
       "desktop": "更新ステータスとアプリ自身のログ"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "認証アプリ",
+      "factor": "認証コード",
+      "challenge": {
+        "enterCode": "確認コードを入力してください",
+        "verify": "コードを確認",
+        "backupCodeHint": "バックアップコードのいずれかを入力することもできます。"
+      },
+      "enrollment": {
+        "title": "TOTP 認証",
+        "docs": "ドキュメント",
+        "on": "2FA が有効です",
+        "off": "ログインのセキュリティを強化",
+        "enable": "有効化",
+        "disable": "無効化",
+        "addDevice": "デバイスを追加",
+        "addTitle": "認証デバイスを追加",
+        "addDescription": "認証アプリのコードまたはバックアップコードで確認し、同じキーで別のデバイスを登録します。",
+        "addScanInstructions": "追加の認証アプリでこの QR コードをスキャンしてください。既存の認証アプリは引き続き使用できます。",
+        "addSuccess": "追加の認証アプリが登録されました",
+        "addFailed": "認証アプリの追加に失敗しました",
+        "codeRequired": "TOTP コードまたはバックアップコードを入力してください",
+        "codePlaceholder": "TOTP コードまたはバックアップコード",
+        "setupTitle": "TOTP の設定",
+        "setupFailed": "TOTP の設定開始に失敗しました",
+        "qrCode": "QR コード",
+        "secretCopied": "シークレットをクリップボードにコピーしました",
+        "instructions": "認証アプリで QR コードをスキャンするかシークレットを入力し、6桁のコードを入力してください",
+        "continueVerify": "確認に進む",
+        "verifyTitle": "コードを確認",
+        "verify": "確認",
+        "enter6Digits": "6桁のコードを入力してください",
+        "enabledSuccess": "二段階認証が有効になりました",
+        "invalidCode": "無効なコードです。もう一度お試しください",
+        "disableTitle": "2FA を無効化",
+        "disabledSuccess": "二段階認証が無効になりました",
+        "disableFailed": "2FA の無効化に失敗しました",
+        "backupTitle": "バックアップコード",
+        "downloadBackup": "バックアップコードをダウンロード",
+        "done": "完了"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "認証アプリのコードを使用した2要素認証サインイン。バックアップコードも利用可能。"
+      }
+    },
+    "webauthn": {
+      "title": "Passkey",
+      "signIn": "Passkeyでサインイン",
+      "description": "パスワードなしでサインインするためにWebAuthn/FIDO2認証情報を使用します",
+      "namePlaceholder": "Passkeyの名前",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "推奨",
+        "required": "必須",
+        "discouraged": "非推奨"
+      },
+      "add": "Passkeyを追加",
+      "none": "登録されているPasskeyはありません。",
+      "added": "Passkeyを追加しました",
+      "addFailed": "Passkeyの追加に失敗しました",
+      "delete": "Passkeyを削除",
+      "deleted": "Passkeyを削除しました",
+      "deleteFailed": "Passkeyの削除に失敗しました",
+      "unknownDevice": "不明なデバイス",
+      "synced": "同期済み",
+      "singleDevice": "このデバイスのみ",
+      "multiDevice": "同期可能",
+      "deleteConfirm": "Passkey「{{name}}」を削除しますか？",
+      "plugin": {
+        "name": "Passkey",
+        "description": "パスワードの代わりに、パスキーまたはセキュリティキーでサインインします。"
+      },
+      "securityKey": {
+        "title": "セキュリティキー",
+        "description": "パスワード入力の後にセキュリティキーまたはパスキーを要求します。",
+        "on": "オン: パスワード入力の後にキーが要求されます。",
+        "off": "オフ",
+        "turnOn": "オンにする",
+        "turnOff": "オフにする",
+        "addKey": "セキュリティキーを追加",
+        "keyName": "セキュリティキー",
+        "turnedOn": "セキュリティキーのステップが有効になりました",
+        "turnedOff": "セキュリティキーのステップが無効になりました",
+        "saveFailed": "セキュリティキーのステップを変更できませんでした"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Passkey でのサインイン",
+            "description": "サインインページに Passkey ボタンを表示し、Passkey のみでサインインできるようにします。アイデンティティプロバイダーですでに Passkey を処理している場合は、これをオフにしてください。セキュリティキーは2要素認証として引き続き機能します。"
+          },
+          "passkeysOnSsoPage": {
+            "label": "シングルサインオンページにパスキーを表示する",
+            "description": "このオプションをオフにすると、シングルサインオンページのパスキーボタンを非表示にし、パスワードページに表示されます。アイデンティティプロバイダーですでにパスキーを処理している場合に便利です。Termix 26.11.1 が必要です。"
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "チェック間隔（秒）",
+            "description": "各ホストのチェック頻度です。ホストごとにステータス設定で独自の間隔を設定できます。5〜3600の範囲で指定してください。"
+          },
+          "alertOnOffline": {
+            "label": "ホストがオフラインになったときに通知する",
+            "description": "チェックしたホストが応答しなくなったときと、再び応答するようになったときに、ホストの所有者に通知を送信します。"
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "ホストのステータスを確認",
+          "description": "表示できるホストがオンラインかどうかを確認します。"
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "ホストのステータスを確認"
+        },
+        "online": {
+          "title": "オンライン"
+        }
+      }
+    }
   }
 }

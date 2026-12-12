@@ -1928,5 +1928,134 @@
       "dom": "The layout of the page, without text",
       "desktop": "Update status and the app's own log"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Authenticator App",
+      "factor": "Authenticator code",
+      "challenge": {
+        "enterCode": "Enter verification code",
+        "verify": "Verify Code",
+        "backupCodeHint": "You can also enter one of your backup codes."
+      },
+      "enrollment": {
+        "title": "TOTP Authenticator",
+        "docs": "Docs",
+        "on": "2FA is enabled",
+        "off": "Add extra login security",
+        "enable": "Enable",
+        "disable": "Disable",
+        "addDevice": "Add device",
+        "addTitle": "Add authenticator device",
+        "addDescription": "Confirm with a code from your authenticator or a backup code to enroll another device with the same key.",
+        "addScanInstructions": "Scan this QR code with the additional authenticator. Existing authenticators will continue to work.",
+        "addSuccess": "Additional authenticator enrolled",
+        "addFailed": "Failed to add authenticator",
+        "codeRequired": "Enter a TOTP code or backup code",
+        "codePlaceholder": "TOTP code or backup code",
+        "setupTitle": "Setup TOTP",
+        "setupFailed": "Failed to start TOTP setup",
+        "qrCode": "QR Code",
+        "secretCopied": "Secret copied to clipboard",
+        "instructions": "Scan the QR code or enter the secret in your authenticator app, then enter the 6-digit code",
+        "continueVerify": "Continue to Verify",
+        "verifyTitle": "Verify Code",
+        "verify": "Verify",
+        "enter6Digits": "Enter a 6-digit code",
+        "enabledSuccess": "Two-factor authentication enabled",
+        "invalidCode": "Invalid code, please try again",
+        "disableTitle": "Disable 2FA",
+        "disabledSuccess": "Two-factor authentication disabled",
+        "disableFailed": "Failed to disable 2FA",
+        "backupTitle": "Backup Codes",
+        "downloadBackup": "Download Backup Codes",
+        "done": "Done"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Two-factor sign in with a code from an authenticator app, with backup codes."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeys",
+      "signIn": "Sign in with passkey",
+      "description": "Use WebAuthn/FIDO2 credentials to sign in without a password",
+      "namePlaceholder": "Passkey name",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Preferred",
+        "required": "Required",
+        "discouraged": "Discouraged"
+      },
+      "add": "Add Passkey",
+      "none": "No passkeys registered.",
+      "added": "Passkey added",
+      "addFailed": "Failed to add passkey",
+      "delete": "Delete passkey",
+      "deleted": "Passkey deleted",
+      "deleteFailed": "Failed to delete passkey",
+      "unknownDevice": "Unknown device",
+      "synced": "Synced",
+      "singleDevice": "This device only",
+      "multiDevice": "Can sync",
+      "deleteConfirm": "Remove the passkey {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Sign in with a passkey or security key instead of a password."
+      },
+      "securityKey": {
+        "title": "Security key",
+        "description": "Ask for a security key or passkey after your password.",
+        "on": "On: your key is asked for after your password.",
+        "off": "Off",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "addKey": "Add a security key",
+        "keyName": "Security key",
+        "turnedOn": "Security key step turned on",
+        "turnedOff": "Security key step turned off",
+        "saveFailed": "Could not change the security key step"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Passkey sign in",
+            "description": "Show the Passkeys button on the sign in page so users can sign in with a passkey alone. Turn it off when your identity provider already handles passkeys. Security keys as a second factor keep working."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Show passkeys on the single sign-on page",
+            "description": "Turn this off to hide the Passkeys button on the single sign-on page and keep it on the password page. Useful when your identity provider already handles passkeys. Needs Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Check interval (seconds)",
+            "description": "How often each host is checked. A host can set its own interval in its status settings. From 5 to 3600."
+          },
+          "alertOnOffline": {
+            "label": "Alert when a host goes offline",
+            "description": "Send the host's owner an alert when a checked host stops answering and when it is back."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Check host status",
+          "description": "Check whether hosts you can see are online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Check host status"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

@@ -1928,5 +1928,134 @@
       "dom": "Sivun asettelu ilman tekstiä",
       "desktop": "Päivitystila ja sovelluksen oma lokitiedosto"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Todentussovellus",
+      "factor": "Todennuskoodi",
+      "challenge": {
+        "enterCode": "Syötä vahvistuskoodi",
+        "verify": "Vahvista koodi",
+        "backupCodeHint": "Voit myös syötää yhden varakoodisi."
+      },
+      "enrollment": {
+        "title": "TOTP-todentaja",
+        "docs": "Dokumentaatio",
+        "on": "Kaksivaiheinen tunnistautuminen on käytössä",
+        "off": "Lisää kirjautumisturvallisuutta",
+        "enable": "Ota käyttöön",
+        "disable": "Poista käytöstä",
+        "addDevice": "Lisää laite",
+        "addTitle": "Lisää todentajalaite",
+        "addDescription": "Vahvista todentajasi koodilla tai varakoodilla rekisteroidaksesi toisen laitteen samalla avaimella.",
+        "addScanInstructions": "Skannaa tämä QR-koodi lisätodentajaan. Olemassa olevat todentajat jatkavat toimintaansa.",
+        "addSuccess": "Lisätodentaja rekisteröity",
+        "addFailed": "Todentajan lisääminen epäonnistui",
+        "codeRequired": "Syötä TOTP-koodi tai varakoodi",
+        "codePlaceholder": "TOTP-koodi tai varakoodi",
+        "setupTitle": "TOTP:n määritys",
+        "setupFailed": "TOTP-määrityksen käynnistäminen epäonnistui",
+        "qrCode": "QR-koodi",
+        "secretCopied": "Salasana kopioitu leikepöydälle",
+        "instructions": "Skannaa QR-koodi tai syötä salainen koodi todentussovellukseen ja syötä sitten 6-numeroinen koodi",
+        "continueVerify": "Siirry vahvistukseen",
+        "verifyTitle": "Vahvista koodi",
+        "verify": "Vahvista",
+        "enter6Digits": "Syötä 6-numeroinen koodi",
+        "enabledSuccess": "Kaksivaiheinen tunnistautuminen otettu käyttöön",
+        "invalidCode": "Virheellinen koodi, yritä uudelleen",
+        "disableTitle": "Poista kaksivaiheinen tunnistautuminen käytöstä",
+        "disabledSuccess": "Kaksivaiheinen tunnistautuminen poistettu käytöstä",
+        "disableFailed": "Kaksivaiheisen tunnistautumisen poistaminen käytöstä epäonnistui",
+        "backupTitle": "Varakoodit",
+        "downloadBackup": "Lataa varakoodit",
+        "done": "Valmis"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Kaksivaiheinen kirjautuminen todennussovelluksen koodilla ja varakoodien avulla."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeyt",
+      "signIn": "Kirjaudu sisään passkeyllä",
+      "description": "Kirjaudu ilman salasanaa käyttämällä WebAuthn/FIDO2-tunnuksia",
+      "namePlaceholder": "Passkeyn nimi",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Suositeltu",
+        "required": "Vaadittu",
+        "discouraged": "Ei suositella"
+      },
+      "add": "Lisää passkey",
+      "none": "Passkeyjä ei ole rekisteröity.",
+      "added": "Passkey lisätty",
+      "addFailed": "Passkeyn lisääminen epäonnistui",
+      "delete": "Poista passkey",
+      "deleted": "Passkey poistettu",
+      "deleteFailed": "Passkeyn poistaminen epäonnistui",
+      "unknownDevice": "Tuntematon laite",
+      "synced": "Synkronoitu",
+      "singleDevice": "Vain tämä laite",
+      "multiDevice": "Synkronoitavissa",
+      "deleteConfirm": "Haluatko poistaa passkeyn {{name}}?",
+      "plugin": {
+        "name": "Passkeyt",
+        "description": "Kirjaudu sisään passkeyllä tai turvallaiteella salasanan sijaan."
+      },
+      "securityKey": {
+        "title": "Turvaväline",
+        "description": "Pyydä turvavälinettä tai passkeytä salasanan jälkeen.",
+        "on": "Päällä: turvavälinettä pyydetään salasanan jälkeen.",
+        "off": "Pois päältä",
+        "turnOn": "Ota käyttöön",
+        "turnOff": "Ota pois käytöstä",
+        "addKey": "Lisää turvaväline",
+        "keyName": "Turvallisuusavain",
+        "turnedOn": "Turvallisuusavainvaihe otettu käyttöön",
+        "turnedOff": "Turvallisuusavainvaihe poistettu käytöstä",
+        "saveFailed": "Turvallisuusavainvaiheen muuttaminen epäonnistui"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Passkey-merkintä",
+            "description": "Näytä Passkeys-painike kirjautumisessa, jotta käyttäjät voivat kirjautua pelkällä passkeyllä. Poista se käytöstä, jos identiteettipalveluntarjoajasi jo käsittelee passkeyt. Turvallisuusavaimet toisena tekijänä toimivat edelleen."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Näytä passkeys-yksinkertaisen kirjautumisen sivulla",
+            "description": "Poista tämä käytöstä piilottaaksesi Passkeys-painikkeen yksinkertaisen kirjautumisen sivulta ja jätä se salasanasivulle. Hyödyllistä, jos identiteettitoimittajasi jo hoitaa passkeysit. Vaatii Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Tarkistusväli (sekuntia)",
+            "description": "Kuinka usein jokainen isäntä tarkistetaan. Isäntä voi määrittää oman tarkistusvälin tilasetinguksissaan. Arvot 5–3600."
+          },
+          "alertOnOffline": {
+            "label": "Ilmoita, kun isäntä menee offline-tilaan",
+            "description": "Lähetä isännän omistajalle ilmoitus, kun valittu isäntä lakkaa vastaamasta ja kun se on taas saatavilla."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Tarkista isännän tila",
+          "description": "Tarkista, ovatko näkyvissä olevat isännät online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Tarkista isännän tila"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

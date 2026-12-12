@@ -1978,5 +1978,134 @@
       "dom": "Lapas izkārtojums bez teksta",
       "desktop": "Atjauninājumu statuss un pašas lietotnes žurnāls"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Autentifikatora lietotne",
+      "factor": "Autentifikatora kods",
+      "challenge": {
+        "enterCode": "Ievadiet verifikācijas kodu",
+        "verify": "Verificēt kodu",
+        "backupCodeHint": "Varat arī ievadīt vienu no saviem rezerves kodiem."
+      },
+      "enrollment": {
+        "title": "TOTP autentifikators",
+        "docs": "Dokumentācija",
+        "on": "2FA ir iespējots",
+        "off": "Pievienot papildu pieteikšanās drošību",
+        "enable": "Iespējot",
+        "disable": "Atspējot",
+        "addDevice": "Pievienot ierīci",
+        "addTitle": "Pievienot autentifikatora ierīci",
+        "addDescription": "Apstipriniet ar kodu no sava autentifikatora vai rezerves kodu, lai reģistrētu citu ierīci ar to pašu atslēgu.",
+        "addScanInstructions": "Skenējiet šo QR kodu ar papildu autentifikatoru. Esošie autentifikatori turpinās strādāt.",
+        "addSuccess": "Papildu autentifikators reģistrēts",
+        "addFailed": "Neizdevās pievienot autentifikatoru",
+        "codeRequired": "Ievadiet TOTP kodu vai rezerves kodu",
+        "codePlaceholder": "TOTP kods vai rezerves kods",
+        "setupTitle": "TOTP iestatīšana",
+        "setupFailed": "Neizdevās sākt TOTP iestatīšanu",
+        "qrCode": "QR kods",
+        "secretCopied": "Noslēpums nokopēts starpliktuvē",
+        "instructions": "Skenējiet QR kodu vai ievadiet noslēpumu savā autentifikatora lietotnē, pēc tam ievadiet 6 ciparu kodu",
+        "continueVerify": "Turpināt uz Verifikāciju",
+        "verifyTitle": "Verificēt kodu",
+        "verify": "Verificēt",
+        "enter6Digits": "Ievadiet 6 ciparu kodu",
+        "enabledSuccess": "Divu faktoru autentifikācija iespējota",
+        "invalidCode": "Nederīgs kods, lūdzu, mēģiniet vēlreiz",
+        "disableTitle": "Atspējot 2FA",
+        "disabledSuccess": "Divu faktoru autentifikācija atspējota",
+        "disableFailed": "Neizdevās atspējot 2FA",
+        "backupTitle": "Rezerves kodi",
+        "downloadBackup": "Lejupielādēt rezerves kodus",
+        "done": "Gatavs"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Divu faktoru pieteikšanās ar kodu no autentifikatora lietotnes, ar rezerves kodiem."
+      }
+    },
+    "webauthn": {
+      "title": "Passkey",
+      "signIn": "Pieslēgties ar passkey",
+      "description": "Izmantojiet WebAuthn/FIDO2 akreditācijas datus, lai pieslēgtos bez paroles",
+      "namePlaceholder": "Passkey nosaukums",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Ieteicams",
+        "required": "Obligāts",
+        "discouraged": "Neieteicams"
+      },
+      "add": "Pievienot passkey",
+      "none": "Nav reģistrētu passkey.",
+      "added": "Passkey pievienots",
+      "addFailed": "Neizdevās pievienot passkey",
+      "delete": "Dzēst passkey",
+      "deleted": "Passkey dzēsts",
+      "deleteFailed": "Neizdevās dzēst passkey",
+      "unknownDevice": "Nezināma ierīce",
+      "synced": "Sinhronizēts",
+      "singleDevice": "Tikai šī ierīce",
+      "multiDevice": "Var sinhronizēt",
+      "deleteConfirm": "Vai noņemt passkey {{name}}?",
+      "plugin": {
+        "name": "Passkey",
+        "description": "Piesakieties, izmantojot passkey vai drošības atslēgu, nevis paroli."
+      },
+      "securityKey": {
+        "title": "Drošības atslēga",
+        "description": "Pēc paroles pieprasīt drošības atslēgu vai pieteikšanās atslēgu.",
+        "on": "Ieslēgts: jūsu atslēga tiek pieprasīta pēc paroles.",
+        "off": "Izslēgts",
+        "turnOn": "Ieslēgt",
+        "turnOff": "Izslēgt",
+        "addKey": "Pievienot drošības atslēgu",
+        "keyName": "Drošības atslēga",
+        "turnedOn": "Drošības atslēgas solis ir ieslēgts",
+        "turnedOff": "Drošības atslēgas solis ir izslēgts",
+        "saveFailed": "Neizdevās mainīt drošības atslēgas soli"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Pieteikšanās ar atslēgu",
+            "description": "Rādīt pogu „Atslēgas” pieteikšanās lapā, lai lietotāji varētu pieteikties, izmantojot tikai atslēgu. Izslēdziet to, ja jūsu identitātes pakalpojumu sniedzējs jau apstrādā atslēgas. Drošības atslēgas kā otrais autentifikācijas faktors turpina darboties."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Rādīt pieteikšanās atslēgas vienotās pieteikšanās lapā",
+            "description": "Izslēdziet šo opciju, lai paslēptu pogu „Pieteikšanās atslēgas” vienotās pieteikšanās lapā un atstātu to paroles lapā. Noderīgi, ja jūsu identitātes pakalpojumu sniedzējs jau apstrādā pieteikšanās atslēgas. Nepieciešama Termix versija 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Pārbaudes intervāls (sekundes)",
+            "description": "Cik bieži tiek pārbaudīts katrs resursdators. Resursdators var iestatīt savu intervālu tā statusa iestatījumos. No 5 līdz 3600."
+          },
+          "alertOnOffline": {
+            "label": "Brīdināt, kad resursdators kļūst nepieejams",
+            "description": "Nosūtīt resursdatora īpašniekam brīdinājumu, kad atzīmētais resursdators vairs neatbild un kad tas atkal kļūst pieejams."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Pārbaudīt resursdatora statusu",
+          "description": "Pārbaudīt, vai redzamie resursdatori ir tiešsaistē."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Pārbaudīt resursdatora statusu"
+        },
+        "online": {
+          "title": "Tiešsaistē"
+        }
+      }
+    }
   }
 }

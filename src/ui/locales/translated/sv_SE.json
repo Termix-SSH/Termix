@@ -1928,5 +1928,134 @@
       "dom": "Sidans layout, utan text",
       "desktop": "Uppdateringsstatus och appens egen logg"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Autentiseringsapp",
+      "factor": "Autentiseringskod",
+      "challenge": {
+        "enterCode": "Ange verifieringskod",
+        "verify": "Verifiera kod",
+        "backupCodeHint": "Du kan också ange en av dina reservkoder."
+      },
+      "enrollment": {
+        "title": "TOTP-autentiserare",
+        "docs": "Dokumentation",
+        "on": "2FA är aktiverat",
+        "off": "Lägg till extra inloggnings säkerhet",
+        "enable": "Aktivera",
+        "disable": "Inaktivera",
+        "addDevice": "Lägg till enhet",
+        "addTitle": "Lägg till autentiseringsenhet",
+        "addDescription": "Bekräfta med en kod från din autentiserare eller en reservkod för att registrera en annan enhet med samma nyckel.",
+        "addScanInstructions": "Skanna denna QR-kod med den ytterligare autentiseraren. Befintliga autentiserare fortsätter att fungera.",
+        "addSuccess": "Ytterligare autentiserare registrerad",
+        "addFailed": "Misslyckades att lägga till autentiserare",
+        "codeRequired": "Ange en TOTP-kod eller reservkod",
+        "codePlaceholder": "TOTP-kod eller reservkod",
+        "setupTitle": "Konfigurera TOTP",
+        "setupFailed": "Misslyckades att starta TOTP-konfigurationen",
+        "qrCode": "QR-kod",
+        "secretCopied": "Hemlighet kopierad till urklipp",
+        "instructions": "Skanna QR-koden eller ange hemligheten i din autentiseringsapp och ange sedan den 6-siffriga koden",
+        "continueVerify": "Fortsätt till verifiering",
+        "verifyTitle": "Verifiera kod",
+        "verify": "Verifiera",
+        "enter6Digits": "Ange en 6-siffrig kod",
+        "enabledSuccess": "Tvåfaktorsautentisering aktiverad",
+        "invalidCode": "Ogiltig kod, försök igen",
+        "disableTitle": "Inaktivera 2FA",
+        "disabledSuccess": "Tvåfaktorsautentisering inaktiverad",
+        "disableFailed": "Misslyckades att inaktivera 2FA",
+        "backupTitle": "Reservkoder",
+        "downloadBackup": "Ladda ner reservkoder",
+        "done": "Klar"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Tvåfaktorsinloggning med en kod från en autentiseringsapp, med säkerhetskoder."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeys",
+      "signIn": "Logga in med passkey",
+      "description": "Använd WebAuthn/FIDO2-uppgifter för att logga in utan lösenord",
+      "namePlaceholder": "Namn på passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Föredragen",
+        "required": "Obligatorisk",
+        "discouraged": "Avrådd"
+      },
+      "add": "Lägg till passkey",
+      "none": "Inga passkeys registrerade.",
+      "added": "Passkey tillagd",
+      "addFailed": "Misslyckades med att lägga till passkey",
+      "delete": "Ta bort passkey",
+      "deleted": "Passkey borttagen",
+      "deleteFailed": "Misslyckades med att ta bort passkey",
+      "unknownDevice": "Okänd enhet",
+      "synced": "Synkroniserad",
+      "singleDevice": "Endast denna enhet",
+      "multiDevice": "Kan synkroniseras",
+      "deleteConfirm": "Ta bort passkeyn {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Logga in med en passkey eller säkerhetsnyckel istället för ett lösenord."
+      },
+      "securityKey": {
+        "title": "Säkerhetsnyckel",
+        "description": "Be om en säkerhetsnyckel eller passkey efter lösenordet.",
+        "on": "På: din nyckel efterfrågas efter lösenordet.",
+        "off": "Av",
+        "turnOn": "Aktivera",
+        "turnOff": "Inaktivera",
+        "addKey": "Lägg till en säkerhetsnyckel",
+        "keyName": "Säkerhetsnyckel",
+        "turnedOn": "Säkerhetsnyckelsteg aktiverat",
+        "turnedOff": "Säkerhetsnyckelsteg inaktiverat",
+        "saveFailed": "Kunde inte ändra säkerhetsnyckelsteget"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Inloggning med passkey",
+            "description": "Visa knappen för passkeys på inloggningsidan så att användare kan logga in enbart med ett passkey. Stäng av det om din identitetsleverantör redan hanterar passkeys. Säkerhetsnycklar som en andra faktor fortsätter att fungera."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Visa passkeys på sidan för enkel inloggning",
+            "description": "Stäng av detta för att dölja knappen Passkeys på sidan för enkel inloggning och behålla den på lösenordssidan. Användbart när din identitetsleverantör redan hanterar passkeys. Kräver Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Kontrollintervall (sekunder)",
+            "description": "Hur ofta varje värd kontrolleras. En värd kan ställa in sitt eget intervall i sina statusinställningar. Mellan 5 och 3600."
+          },
+          "alertOnOffline": {
+            "label": "Varna när en värd blir offline",
+            "description": "Skicka en varning till värdens ägare när en markerad värd slutar svara och när den är tillbaka."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Kontrollera värdstatus",
+          "description": "Kontrollera om de värdar du kan se är online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Kontrollera värdstatus"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

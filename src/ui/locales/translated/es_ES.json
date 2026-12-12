@@ -1978,5 +1978,134 @@
       "dom": "El diseño de la página, sin texto",
       "desktop": "Estado de actualización y registro propio de la aplicación"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "App de autenticación",
+      "factor": "Código de autenticación",
+      "challenge": {
+        "enterCode": "Introduce el código de verificación",
+        "verify": "Verificar código",
+        "backupCodeHint": "También puedes introducir uno de tus códigos de respaldo."
+      },
+      "enrollment": {
+        "title": "Autenticador TOTP",
+        "docs": "Documentación",
+        "on": "La autenticación de dos factores está activada",
+        "off": "Añade seguridad extra al inicio de sesión",
+        "enable": "Activar",
+        "disable": "Desactivar",
+        "addDevice": "Añadir dispositivo",
+        "addTitle": "Añadir dispositivo de autenticación",
+        "addDescription": "Confirma con un código de tu autenticador o un código de respaldo para registrar otro dispositivo con la misma clave.",
+        "addScanInstructions": "Escanea este código QR con el autenticador adicional. Los autenticadores existentes seguirán funcionando.",
+        "addSuccess": "Autenticador adicional registrado",
+        "addFailed": "Error al añadir el autenticador",
+        "codeRequired": "Introduce un código TOTP o un código de respaldo",
+        "codePlaceholder": "Código TOTP o código de respaldo",
+        "setupTitle": "Configurar TOTP",
+        "setupFailed": "Error al iniciar la configuración de TOTP",
+        "qrCode": "Código QR",
+        "secretCopied": "Secreto copiado al portapapeles",
+        "instructions": "Escanea el código QR o introduce el secreto en tu app de autenticación y, a continuación, introduce el código de 6 dígitos",
+        "continueVerify": "Continuar a Verificar",
+        "verifyTitle": "Verificar código",
+        "verify": "Verificar",
+        "enter6Digits": "Introduce un código de 6 dígitos",
+        "enabledSuccess": "Autenticación de dos factores activada",
+        "invalidCode": "Código no válido, inténtalo de nuevo",
+        "disableTitle": "Desactivar la autenticación de dos factores",
+        "disabledSuccess": "Autenticación de dos factores desactivada",
+        "disableFailed": "Error al desactivar la autenticación de dos factores",
+        "backupTitle": "Códigos de respaldo",
+        "downloadBackup": "Descargar códigos de respaldo",
+        "done": "Hecho"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Inicio de sesión con dos factores mediante un código de una aplicación de autenticación, con códigos de respaldo."
+      }
+    },
+    "webauthn": {
+      "title": "Claves de acceso",
+      "signIn": "Iniciar sesión con clave de acceso",
+      "description": "Usa credenciales WebAuthn/FIDO2 para iniciar sesión sin contraseña",
+      "namePlaceholder": "Nombre de la clave de acceso",
+      "defaultName": "Clave de acceso",
+      "uv": {
+        "preferred": "Preferida",
+        "required": "Obligatoria",
+        "discouraged": "Desaconsejada"
+      },
+      "add": "Añadir clave de acceso",
+      "none": "No hay claves de acceso registradas.",
+      "added": "Clave de acceso añadida",
+      "addFailed": "Error al añadir la clave de acceso",
+      "delete": "Eliminar clave de acceso",
+      "deleted": "Clave de acceso eliminada",
+      "deleteFailed": "Error al eliminar la clave de acceso",
+      "unknownDevice": "Dispositivo desconocido",
+      "synced": "Sincronizada",
+      "singleDevice": "Solo este dispositivo",
+      "multiDevice": "Se puede sincronizar",
+      "deleteConfirm": "¿Eliminar la clave de acceso {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Inicia sesión con una passkey o una clave de seguridad en lugar de una contraseña."
+      },
+      "securityKey": {
+        "title": "Llave de seguridad",
+        "description": "Solicitar una llave de seguridad o passkey después de la contraseña.",
+        "on": "Activado: se te pedirá la llave después de la contraseña.",
+        "off": "Desactivado",
+        "turnOn": "Activar",
+        "turnOff": "Desactivar",
+        "addKey": "Añadir una llave de seguridad",
+        "keyName": "Clave de seguridad",
+        "turnedOn": "Paso de clave de seguridad activado",
+        "turnedOff": "Paso de clave de seguridad desactivado",
+        "saveFailed": "No se ha podido modificar el paso de clave de seguridad"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Iniciar sesión con clave de acceso",
+            "description": "Muestra el botón de claves de acceso en la página de inicio de sesión para que los usuarios puedan iniciar sesión solo con una clave de acceso. Desactívalo si tu proveedor de identidad ya gestiona las claves de acceso. Las claves de seguridad como segundo factor siguen funcionando."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Mostrar claves de acceso en la página de inicio de sesión único",
+            "description": "Desactiva esta opción para ocultar el botón de claves de acceso en la página de inicio de sesión único y mantenerlo en la página de contraseña. Útil cuando tu proveedor de identidad ya gestiona las claves de acceso. Requiere Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Intervalo de comprobación (segundos)",
+            "description": "Frecuencia con la que se comprueba cada host. Un host puede establecer su propio intervalo en la configuración de su estado. De 5 a 3600."
+          },
+          "alertOnOffline": {
+            "label": "Alertar cuando un host se desconecte",
+            "description": "Enviar una alerta al propietario del host cuando un host seleccionado deje de responder y cuando vuelva a estar disponible."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Consultar el estado del host",
+          "description": "Consultar si los hosts visibles están en línea."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Consultar el estado del host"
+        },
+        "online": {
+          "title": "En línea"
+        }
+      }
+    }
   }
 }

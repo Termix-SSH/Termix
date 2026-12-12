@@ -1878,5 +1878,134 @@
       "dom": "텍스트 없이 페이지 레이아웃 표시",
       "desktop": "업데이트 상태 및 앱 자체 로그"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "인증 앱",
+      "factor": "인증 코드",
+      "challenge": {
+        "enterCode": "인증 코드를 입력하세요",
+        "verify": "코드 확인",
+        "backupCodeHint": "백업 코드 중 하나를 입력할 수도 있습니다."
+      },
+      "enrollment": {
+        "title": "TOTP 인증기",
+        "docs": "문서",
+        "on": "2FA가 활성화되었습니다",
+        "off": "추가 로그인 보안 추가",
+        "enable": "활성화",
+        "disable": "비활성화",
+        "addDevice": "기기 추가",
+        "addTitle": "인증기 기기 추가",
+        "addDescription": "인증기 코드 또는 백업 코드로 확인하여 동일한 키로 다른 기기를 등록하세요.",
+        "addScanInstructions": "추가 인증기로 이 QR 코드를 스캔하세요. 기존 인증기는 계속 작동합니다.",
+        "addSuccess": "추가 인증기 등록 완료",
+        "addFailed": "인증기 추가 실패",
+        "codeRequired": "TOTP 코드 또는 백업 코드를 입력하세요",
+        "codePlaceholder": "TOTP 코드 또는 백업 코드",
+        "setupTitle": "TOTP 설정",
+        "setupFailed": "TOTP 설정 시작 실패",
+        "qrCode": "QR 코드",
+        "secretCopied": "비밀번호가 클립보드에 복사되었습니다",
+        "instructions": "인증 앱에서 QR 코드를 스캔하거나 비밀 번호를 입력한 후 6자리 코드를 입력하세요",
+        "continueVerify": "확인 계속",
+        "verifyTitle": "코드 확인",
+        "verify": "확인",
+        "enter6Digits": "6자리 코드를 입력하세요",
+        "enabledSuccess": "이중 인증 활성화됨",
+        "invalidCode": "잘못된 코드입니다. 다시 시도하세요",
+        "disableTitle": "2FA 비활성화",
+        "disabledSuccess": "이중 인증 비활성화됨",
+        "disableFailed": "2FA 비활성화 실패",
+        "backupTitle": "백업 코드",
+        "downloadBackup": "백업 코드 다운로드",
+        "done": "완료"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "인증 앱의 코드와 백업 코드를 사용한 2단계 인증 로그인."
+      }
+    },
+    "webauthn": {
+      "title": "패스키",
+      "signIn": "패스키로 로그인",
+      "description": "비밀번호 없이 WebAuthn/FIDO2 자격 증명으로 로그인하세요",
+      "namePlaceholder": "패스키 이름",
+      "defaultName": "패스키",
+      "uv": {
+        "preferred": "권장",
+        "required": "필수",
+        "discouraged": "비권장"
+      },
+      "add": "패스키 추가",
+      "none": "등록된 패스키가 없습니다.",
+      "added": "패스키가 추가되었습니다",
+      "addFailed": "패스키 추가 실패",
+      "delete": "패스키 삭제",
+      "deleted": "패스키가 삭제되었습니다",
+      "deleteFailed": "패스키 삭제 실패",
+      "unknownDevice": "알 수 없는 기기",
+      "synced": "동기화됨",
+      "singleDevice": "이 기기만",
+      "multiDevice": "동기화 가능",
+      "deleteConfirm": "패스키 {{name}}을(를) 제거하시겠습니까?",
+      "plugin": {
+        "name": "패스키",
+        "description": "비밀번호 대신 패스키 또는 보안 키로 로그인합니다."
+      },
+      "securityKey": {
+        "title": "보안 키",
+        "description": "비밀번호 입력 후 보안 키 또는 패스키를 요청합니다.",
+        "on": "켜짐: 비밀번호 입력 후 보안 키를 요청합니다.",
+        "off": "꺼짐",
+        "turnOn": "켜기",
+        "turnOff": "끄기",
+        "addKey": "보안 키 추가",
+        "keyName": "보안 키",
+        "turnedOn": "보안 키 단계가 켜졌습니다",
+        "turnedOff": "보안 키 단계가 꺼졌습니다",
+        "saveFailed": "보안 키 단계를 변경할 수 없습니다"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "패스키 로그인",
+            "description": "로그인 페이지에 패스키 버튼을 표시하여 사용자가 패스키만으로 로그인할 수 있습니다. IdP(신원 공급자)에서 이미 패스키를 처리하는 경우 이 기능을 끄세요. 보안 키는 여전히 2차 인증 수단으로 작동합니다."
+          },
+          "passkeysOnSsoPage": {
+            "label": "단일 로그인 페이지에 패스키 표시",
+            "description": "이 옵션을 끄면 단일 로그인 페이지에서 패스키 버튼을 숨기고 비밀번호 페이지에만 표시합니다. 아이덴티티 제공자가 이미 패스키를 처리하는 경우에 유용합니다. Termix 26.11.1 이상이 필요합니다."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "확인 간격 (초)",
+            "description": "각 호스트의 상태를 확인하는 빈도입니다. 호스트는 상태 설정에서 자체 간격을 설정할 수 있습니다. 5에서 3600 사이로 설정하세요."
+          },
+          "alertOnOffline": {
+            "label": "호스트가 오프라인 상태가 되면 알림",
+            "description": "선택한 호스트가 응답을 멈추거나 다시 연결될 때 소유자에게 알림을 보냅니다."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "호스트 상태 확인",
+          "description": "보이는 호스트가 온라인 상태인지 확인합니다."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "호스트 상태 확인"
+        },
+        "online": {
+          "title": "온라인"
+        }
+      }
+    }
   }
 }

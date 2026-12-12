@@ -1928,5 +1928,134 @@
       "dom": "Das Layout der Seite, ohne Text",
       "desktop": "Aktualisierungsstatus und das eigene Protokoll der App"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Authenticator-App",
+      "factor": "Authenticator-Code",
+      "challenge": {
+        "enterCode": "Geben Sie den Bestätigungscode ein",
+        "verify": "Code bestätigen",
+        "backupCodeHint": "Sie können auch einen Ihrer Wiederherstellungscodes eingeben."
+      },
+      "enrollment": {
+        "title": "TOTP-Authenticator",
+        "docs": "Dokumentation",
+        "on": "2FA ist aktiviert",
+        "off": "Zusätzliche Anmelde-Sicherheit hinzufügen",
+        "enable": "Aktivieren",
+        "disable": "Deaktivieren",
+        "addDevice": "Gerät hinzufügen",
+        "addTitle": "Authenticator-Gerät hinzufügen",
+        "addDescription": "Bestätigen Sie mit einem Code von Ihrem Authenticator oder einem Wiederherstellungscode, um ein weiteres Gerät mit demselben Schlüssel zu registrieren.",
+        "addScanInstructions": "Scannen Sie diesen QR-Code mit dem zusätzlichen Authenticator. Bestehende Authenticators funktionieren weiterhin.",
+        "addSuccess": "Zusätzlicher Authenticator registriert",
+        "addFailed": "Authenticator konnte nicht hinzugefügt werden",
+        "codeRequired": "Geben Sie einen TOTP-Code oder Wiederherstellungscode ein",
+        "codePlaceholder": "TOTP-Code oder Wiederherstellungscode",
+        "setupTitle": "TOTP einrichten",
+        "setupFailed": "TOTP-Einrichtung konnte nicht gestartet werden",
+        "qrCode": "QR-Code",
+        "secretCopied": "Geheimnis in die Zwischenablage kopiert",
+        "instructions": "Scannen Sie den QR-Code oder geben Sie das Geheimnis in Ihre Authenticator-App ein und geben Sie dann den 6-stelligen Code ein",
+        "continueVerify": "Weiter zur Bestätigung",
+        "verifyTitle": "Code bestätigen",
+        "verify": "Bestätigen",
+        "enter6Digits": "Geben Sie einen 6-stelligen Code ein",
+        "enabledSuccess": "Zwei-Faktor-Authentifizierung aktiviert",
+        "invalidCode": "Ungültiger Code, bitte versuchen Sie es erneut",
+        "disableTitle": "2FA deaktivieren",
+        "disabledSuccess": "Zwei-Faktor-Authentifizierung deaktiviert",
+        "disableFailed": "2FA konnte nicht deaktiviert werden",
+        "backupTitle": "Wiederherstellungscodes",
+        "downloadBackup": "Wiederherstellungscodes herunterladen",
+        "done": "Fertig"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Zwei-Faktor-Anmeldung mit einem Code aus einer Authenticator-App, inklusive Backup-Codes."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeys",
+      "signIn": "Mit Passkey anmelden",
+      "description": "Verwenden Sie WebAuthn/FIDO2-Anmeldeinformationen, um sich ohne Passwort anzumelden",
+      "namePlaceholder": "Name des Passkeys",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Bevorzugt",
+        "required": "Erforderlich",
+        "discouraged": "Abgeraten"
+      },
+      "add": "Passkey hinzufügen",
+      "none": "Keine Passkeys registriert.",
+      "added": "Passkey hinzugefügt",
+      "addFailed": "Passkey konnte nicht hinzugefügt werden",
+      "delete": "Passkey löschen",
+      "deleted": "Passkey gelöscht",
+      "deleteFailed": "Passkey konnte nicht gelöscht werden",
+      "unknownDevice": "Unbekanntes Gerät",
+      "synced": "Synchronisiert",
+      "singleDevice": "Nur dieses Gerät",
+      "multiDevice": "Kann synchronisiert werden",
+      "deleteConfirm": "Passkey {{name}} entfernen?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Melden Sie sich mit einem Passkey oder einem Sicherheitsschlüssel anstelle eines Passworts an."
+      },
+      "securityKey": {
+        "title": "Sicherheits-Schlüssel",
+        "description": "Fordern Sie nach dem Passwort einen Sicherheits-Schlüssel oder Passkey an.",
+        "on": "Aktiviert: Ihr Schlüssel wird nach dem Passwort abgefragt.",
+        "off": "Deaktiviert",
+        "turnOn": "Aktivieren",
+        "turnOff": "Deaktivieren",
+        "addKey": "Sicherheits-Schlüssel hinzufügen",
+        "keyName": "Sicherheits-Schlüssel",
+        "turnedOn": "Schritt für Sicherheits-Schlüssel aktiviert",
+        "turnedOff": "Schritt für Sicherheits-Schlüssel deaktiviert",
+        "saveFailed": "Schritt für Sicherheits-Schlüssel konnte nicht geändert werden"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Anmeldung mit Passkey",
+            "description": "Zeigt die Passkeys-Schaltfläche auf der Anmeldeseite an, sodass sich Benutzer ausschließlich mit einem Passkey anmelden können. Deaktivieren Sie diese Option, wenn Ihr Identitätsanbieter Passkeys bereits unterstützt. Sicherheitsschlüssel als zweiter Faktor funktionieren weiterhin."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Passkeys auf der Single-Sign-On-Seite anzeigen",
+            "description": "Deaktivieren Sie diese Option, um die Passkeys-Schaltfläche auf der Single-Sign-On-Seite auszublenden und sie auf der Passwortseite zu belassen. Nützlich, wenn Ihr Identitätsanbieter bereits Passkeys unterstützt. Erfordert Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Prüfintervall (Sekunden)",
+            "description": "Wie oft jeder Host überprüft wird. Ein Host kann sein eigenes Intervall in seinen Status-Einstellungen festlegen. Von 5 bis 3600."
+          },
+          "alertOnOffline": {
+            "label": "Benachrichtigung, wenn ein Host offline geht",
+            "description": "Sendet dem Besitzer des Hosts eine Benachrichtigung, wenn ein ausgewählter Host nicht mehr antwortet und wenn er wieder erreichbar ist."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Host-Status prüfen",
+          "description": "Prüfen, ob sichtbare Hosts online sind."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Host-Status prüfen"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

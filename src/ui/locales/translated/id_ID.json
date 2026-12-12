@@ -1878,5 +1878,134 @@
       "dom": "Tata letak halaman, tanpa teks",
       "desktop": "Status pembaruan dan log aplikasi itu sendiri"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Aplikasi Authenticator",
+      "factor": "Kode authenticator",
+      "challenge": {
+        "enterCode": "Masukkan kode verifikasi",
+        "verify": "Verifikasi Kode",
+        "backupCodeHint": "Anda juga dapat memasukkan salah satu kode cadangan Anda."
+      },
+      "enrollment": {
+        "title": "Authenticator TOTP",
+        "docs": "Dokumentasi",
+        "on": "2FA diaktifkan",
+        "off": "Tambahkan keamanan login ekstra",
+        "enable": "Aktifkan",
+        "disable": "Nonaktifkan",
+        "addDevice": "Tambah perangkat",
+        "addTitle": "Tambah perangkat authenticator",
+        "addDescription": "Konfirmasi dengan kode dari authenticator Anda atau kode cadangan untuk mendaftarkan perangkat lain dengan kunci yang sama.",
+        "addScanInstructions": "Pindai kode QR ini dengan authenticator tambahan. Authenticator yang ada akan tetap berfungsi.",
+        "addSuccess": "Authenticator tambahan berhasil didaftarkan",
+        "addFailed": "Gagal menambahkan authenticator",
+        "codeRequired": "Masukkan kode TOTP atau kode cadangan",
+        "codePlaceholder": "Kode TOTP atau kode cadangan",
+        "setupTitle": "Konfigurasi TOTP",
+        "setupFailed": "Gagal memulai konfigurasi TOTP",
+        "qrCode": "Kode QR",
+        "secretCopied": "Rahasia disalin ke papan klip",
+        "instructions": "Pindai kode QR atau masukkan rahasia di aplikasi authenticator Anda, lalu masukkan kode 6 digit",
+        "continueVerify": "Lanjutkan ke Verifikasi",
+        "verifyTitle": "Verifikasi Kode",
+        "verify": "Verifikasi",
+        "enter6Digits": "Masukkan kode 6 digit",
+        "enabledSuccess": "Autentikasi dua faktor diaktifkan",
+        "invalidCode": "Kode tidak valid, silakan coba lagi",
+        "disableTitle": "Nonaktifkan 2FA",
+        "disabledSuccess": "Autentikasi dua faktor dinonaktifkan",
+        "disableFailed": "Gagal menonaktifkan 2FA",
+        "backupTitle": "Kode Cadangan",
+        "downloadBackup": "Unduh Kode Cadangan",
+        "done": "Selesai"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Masuk dua faktor dengan kode dari aplikasi autentikator, beserta kode cadangan."
+      }
+    },
+    "webauthn": {
+      "title": "Passkey",
+      "signIn": "Masuk dengan passkey",
+      "description": "Gunakan kredensial WebAuthn/FIDO2 untuk masuk tanpa kata sandi",
+      "namePlaceholder": "Nama passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Disukai",
+        "required": "Wajib",
+        "discouraged": "Tidak disarankan"
+      },
+      "add": "Tambahkan Passkey",
+      "none": "Tidak ada passkey yang terdaftar.",
+      "added": "Passkey ditambahkan",
+      "addFailed": "Gagal menambahkan passkey",
+      "delete": "Hapus passkey",
+      "deleted": "Passkey dihapus",
+      "deleteFailed": "Gagal menghapus passkey",
+      "unknownDevice": "Perangkat tidak dikenal",
+      "synced": "Tersinkronisasi",
+      "singleDevice": "Hanya perangkat ini",
+      "multiDevice": "Dapat disinkronisasi",
+      "deleteConfirm": "Hapus passkey {{name}}?",
+      "plugin": {
+        "name": "Passkey",
+        "description": "Masuk menggunakan passkey atau kunci keamanan alih-alih kata sandi."
+      },
+      "securityKey": {
+        "title": "Kunci keamanan",
+        "description": "Minta kunci keamanan atau passkey setelah kata sandi.",
+        "on": "Aktif: kunci Anda diminta setelah kata sandi.",
+        "off": "Nonaktif",
+        "turnOn": "Aktifkan",
+        "turnOff": "Nonaktifkan",
+        "addKey": "Tambahkan kunci keamanan",
+        "keyName": "Kunci keamanan",
+        "turnedOn": "Langkah kunci keamanan diaktifkan",
+        "turnedOff": "Langkah kunci keamanan dinonaktifkan",
+        "saveFailed": "Gagal mengubah langkah kunci keamanan"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Masuk dengan Passkey",
+            "description": "Tampilkan tombol Passkey di halaman masuk agar pengguna dapat masuk hanya dengan passkey. Matikan jika penyedia identitas Anda sudah menangani passkey. Kunci keamanan sebagai faktor kedua tetap berfungsi."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Tampilkan passkey di halaman single sign-on",
+            "description": "Matikan ini untuk menyembunyikan tombol Passkey di halaman single sign-on dan membiarkannya di halaman kata sandi. Berguna ketika penyedia identitas Anda sudah menangani passkey. Memerlukan Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Interval pengecekan (detik)",
+            "description": "Seberapa sering setiap host diperiksa. Host dapat mengatur intervalnya sendiri di pengaturan statusnya. Dari 5 hingga 3600."
+          },
+          "alertOnOffline": {
+            "label": "Peringatan saat host tidak tersedia",
+            "description": "Kirim peringatan kepada pemilik host saat host yang ditandai berhenti merespons dan saat kembali tersedia."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Periksa status host",
+          "description": "Periksa apakah host yang dapat Anda lihat sedang tersedia."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Periksa status host"
+        },
+        "online": {
+          "title": "Tersedia"
+        }
+      }
+    }
   }
 }

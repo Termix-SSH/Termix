@@ -1978,5 +1978,134 @@
       "dom": "Layout da página, sem texto",
       "desktop": "Estado da atualização e registo próprio da aplicação"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Aplicação Autenticador",
+      "factor": "Código do autenticador",
+      "challenge": {
+        "enterCode": "Introduza o código de verificação",
+        "verify": "Verificar Código",
+        "backupCodeHint": "Também pode introduzir um dos seus códigos de backup."
+      },
+      "enrollment": {
+        "title": "Autenticador TOTP",
+        "docs": "Documentação",
+        "on": "A 2FA está ativada",
+        "off": "Adicionar segurança extra ao login",
+        "enable": "Ativar",
+        "disable": "Desativar",
+        "addDevice": "Adicionar dispositivo",
+        "addTitle": "Adicionar dispositivo autenticador",
+        "addDescription": "Confirme com um código do seu autenticador ou um código de backup para registar outro dispositivo com a mesma chave.",
+        "addScanInstructions": "Digitalize este código QR com o autenticador adicional. Os autenticadores existentes continuarão a funcionar.",
+        "addSuccess": "Autenticador adicional registado",
+        "addFailed": "Falha ao adicionar autenticador",
+        "codeRequired": "Introduza um código TOTP ou código de backup",
+        "codePlaceholder": "Código TOTP ou código de backup",
+        "setupTitle": "Configurar TOTP",
+        "setupFailed": "Falha ao iniciar a configuração do TOTP",
+        "qrCode": "Código QR",
+        "secretCopied": "Segredo copiado para a área de transferência",
+        "instructions": "Digitalize o código QR ou introduza o segredo na sua aplicação autenticador e, em seguida, introduza o código de 6 dígitos",
+        "continueVerify": "Continuar para Verificar",
+        "verifyTitle": "Verificar Código",
+        "verify": "Verificar",
+        "enter6Digits": "Introduza um código de 6 dígitos",
+        "enabledSuccess": "Autenticação de dois fatores ativada",
+        "invalidCode": "Código inválido, tente novamente",
+        "disableTitle": "Desativar 2FA",
+        "disabledSuccess": "Autenticação de dois fatores desativada",
+        "disableFailed": "Falha ao desativar a 2FA",
+        "backupTitle": "Códigos de Backup",
+        "downloadBackup": "Transferir Códigos de Backup",
+        "done": "Concluído"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Início de sessão com dois fatores usando um código de uma aplicação de autenticação, com códigos de backup."
+      }
+    },
+    "webauthn": {
+      "title": "Chaves de acesso",
+      "signIn": "Iniciar sessão com chave de acesso",
+      "description": "Utilize credenciais WebAuthn/FIDO2 para iniciar sessão sem palavra-passe",
+      "namePlaceholder": "Nome da chave de acesso",
+      "defaultName": "Chave de acesso",
+      "uv": {
+        "preferred": "Preferida",
+        "required": "Obrigatória",
+        "discouraged": "Desencorajada"
+      },
+      "add": "Adicionar chave de acesso",
+      "none": "Nenhuma chave de acesso registada.",
+      "added": "Chave de acesso adicionada",
+      "addFailed": "Falha ao adicionar chave de acesso",
+      "delete": "Eliminar chave de acesso",
+      "deleted": "Chave de acesso eliminada",
+      "deleteFailed": "Falha ao eliminar chave de acesso",
+      "unknownDevice": "Dispositivo desconhecido",
+      "synced": "Sincronizada",
+      "singleDevice": "Apenas neste dispositivo",
+      "multiDevice": "Pode sincronizar",
+      "deleteConfirm": "Remover a chave de acesso {{name}}?",
+      "plugin": {
+        "name": "Chaves de acesso",
+        "description": "Inicie sessão com uma passkey ou chave de segurança em vez de uma palavra-passe."
+      },
+      "securityKey": {
+        "title": "Chave de segurança",
+        "description": "Pedir uma chave de segurança ou passkey após a palavra-passe.",
+        "on": "Ativado: a sua chave é solicitada após a palavra-passe.",
+        "off": "Desativado",
+        "turnOn": "Ativar",
+        "turnOff": "Desativar",
+        "addKey": "Adicionar uma chave de segurança",
+        "keyName": "Chave de segurança",
+        "turnedOn": "Etapa da chave de segurança ativada",
+        "turnedOff": "Etapa da chave de segurança desativada",
+        "saveFailed": "Não foi possível alterar a etapa da chave de segurança"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Iniciar sessão com passkey",
+            "description": "Mostrar o botão de passkeys na página de início de sessão para que os utilizadores possam entrar apenas com uma passkey. Desative esta opção se o seu provedor de identidade já gerir passkeys. As chaves de segurança como segundo fator continuam a funcionar."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Mostrar passkeys na página de início de sessão único",
+            "description": "Desative esta opção para ocultar o botão Passkeys na página de início de sessão único e mantê-lo na página de palavra-passe. Útil quando o seu fornecedor de identidade já gere passkeys. Requer Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Intervalo de verificação (segundos)",
+            "description": "Com que frequência cada host é verificado. Um host pode definir o seu próprio intervalo nas definições de estado. De 5 a 3600."
+          },
+          "alertOnOffline": {
+            "label": "Avisar quando um host ficar offline",
+            "description": "Enviar um alerta ao proprietário do host quando um host selecionado deixar de responder e quando voltar a estar disponível."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Verificar o estado do host",
+          "description": "Verificar se os hosts que pode ver estão online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Verificar o estado do host"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

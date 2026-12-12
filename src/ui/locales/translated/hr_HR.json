@@ -1978,5 +1978,134 @@
       "dom": "Raspored stranice, bez teksta",
       "desktop": "Status ažuriranja i vlastiti zapisnik aplikacije"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Aplikacija za autentifikaciju",
+      "factor": "Kod za autentifikaciju",
+      "challenge": {
+        "enterCode": "Unesite kod za provjeru",
+        "verify": "Potvrdi kod",
+        "backupCodeHint": "Možete unijeti i jedan od sigurnosnih kodova."
+      },
+      "enrollment": {
+        "title": "TOTP autentifikator",
+        "docs": "Dokumentacija",
+        "on": "Dvofaktorska autentifikacija je uključena",
+        "off": "Dodajte dodatnu sigurnost pri prijavi",
+        "enable": "Uključi",
+        "disable": "Isključi",
+        "addDevice": "Dodaj uređaj",
+        "addTitle": "Dodaj uređaj za autentifikaciju",
+        "addDescription": "Potvrdite kodom iz autentifikatora ili sigurnosnim kodom kako biste registrirali još jedan uređaj s istim ključem.",
+        "addScanInstructions": "Skenirajte ovaj QR kod dodatnim autentifikatorom. Postojeći autentifikatori će i dalje raditi.",
+        "addSuccess": "Dodatni autentifikator je registriran",
+        "addFailed": "Neuspjelo dodavanje autentifikatora",
+        "codeRequired": "Unesite TOTP kod ili sigurnosni kod",
+        "codePlaceholder": "TOTP kod ili sigurnosni kod",
+        "setupTitle": "Postavi TOTP",
+        "setupFailed": "Neuspjelo pokretanje postavljanja TOTP-a",
+        "qrCode": "QR kod",
+        "secretCopied": "Tajna je kopirana u međuspremnik",
+        "instructions": "Skenirajte QR kod ili unesite tajnu u aplikaciju za autentifikaciju, zatim unesite 6-znamenkasti kod",
+        "continueVerify": "Nastavi na potvrdu",
+        "verifyTitle": "Potvrdi kod",
+        "verify": "Potvrdi",
+        "enter6Digits": "Unesite 6-znamenkasti kod",
+        "enabledSuccess": "Dvofaktorska autentifikacija je uključena",
+        "invalidCode": "Nevažeći kod, pokušajte ponovno",
+        "disableTitle": "Isključi dvofaktorsku autentifikaciju",
+        "disabledSuccess": "Dvofaktorska autentifikacija je isključena",
+        "disableFailed": "Neuspjelo isključivanje dvofaktorske autentifikacije",
+        "backupTitle": "Sigurnosni kodovi",
+        "downloadBackup": "Preuzmi sigurnosne kodove",
+        "done": "Gotovo"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Dvofaktorska prijava s kodom iz aplikacije za autentifikaciju, uz rezervne kodove."
+      }
+    },
+    "webauthn": {
+      "title": "Passkey",
+      "signIn": "Prijava s passkeyem",
+      "description": "Koristite WebAuthn/FIDO2 vjerodajnice za prijavu bez lozinke",
+      "namePlaceholder": "Naziv passkeya",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Preporučeno",
+        "required": "Obavezno",
+        "discouraged": "Nepreporučeno"
+      },
+      "add": "Dodaj passkey",
+      "none": "Nema registriranih passkeya.",
+      "added": "Passkey dodan",
+      "addFailed": "Dodavanje passkeya nije uspjelo",
+      "delete": "Izbriši passkey",
+      "deleted": "Passkey izbrisan",
+      "deleteFailed": "Brisanje passkeya nije uspjelo",
+      "unknownDevice": "Nepoznati uređaj",
+      "synced": "Sinkronizirano",
+      "singleDevice": "Samo na ovom uređaju",
+      "multiDevice": "Može se sinkronizirati",
+      "deleteConfirm": "Želite li ukloniti passkey {{name}}?",
+      "plugin": {
+        "name": "Passkey",
+        "description": "Prijava pomoću passkeya ili sigurnosnog ključa umjesto lozinke."
+      },
+      "securityKey": {
+        "title": "Sigurnosni ključ",
+        "description": "Zatraži sigurnosni ključ ili passkey nakon unosa lozinke.",
+        "on": "Uključeno: vaš ključ se traži nakon lozinke.",
+        "off": "Isključeno",
+        "turnOn": "Uključi",
+        "turnOff": "Isključi",
+        "addKey": "Dodaj sigurnosni ključ",
+        "keyName": "Sigurnosni ključ",
+        "turnedOn": "Korak sigurnosnog ključa je uključen",
+        "turnedOff": "Korak sigurnosnog ključa je isključen",
+        "saveFailed": "Nije moguće promijeniti korak sigurnosnog ključa"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Prijava putem ključa za prijavu",
+            "description": "Prikaži gumb za ključeve za prijavu na stranici za prijavu kako bi se korisnici mogli prijaviti isključivo pomoću ključa za prijavu. Isključite ovu opciju ako vaš pružatelj identiteta već upravlja ključevima za prijavu. Sigurnosni ključevi i dalje funkcioniraju kao drugi faktor autentifikacije."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Prikaži passkeye na stranici za jedinstvenu prijavu",
+            "description": "Isključite ovo kako biste sakrili gumb za passkeye na stranici za jedinstvenu prijavu i zadržali ga na stranici za lozinku. Korisno kada vaš pružatelj identiteta već upravlja passkeyima. Zahtijeva Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Interval provjere (sekunde)",
+            "description": "Koliko često se svaki host provjerava. Host može postaviti vlastiti interval u postavkama statusa. Od 5 do 3600."
+          },
+          "alertOnOffline": {
+            "label": "Upozori kada host postane nedostupan",
+            "description": "Pošalji vlasniku hosta obavijest kada označeni host prestane odgovarati i kada ponovno postane dostupan."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Provjeri status hosta",
+          "description": "Provjeri jesu li hostovi koje vidiš dostupni."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Provjeri status hosta"
+        },
+        "online": {
+          "title": "Dostupan"
+        }
+      }
+    }
   }
 }

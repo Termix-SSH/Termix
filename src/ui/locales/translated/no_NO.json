@@ -1928,5 +1928,134 @@
       "dom": "Sides oppsett, uten tekst",
       "desktop": "Oppdateringsstatus og appens egen logg"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Autentiseringsapp",
+      "factor": "Autentiseringskode",
+      "challenge": {
+        "enterCode": "Skriv inn verifiseringskode",
+        "verify": "Bekreft kode",
+        "backupCodeHint": "Du kan også skrive inn en av sikkerhetskodene dine."
+      },
+      "enrollment": {
+        "title": "TOTP-autentiserer",
+        "docs": "Dokumentasjon",
+        "on": "2FA er aktivert",
+        "off": "Legg til ekstra innloggingsikkerhet",
+        "enable": "Aktiver",
+        "disable": "Deaktiver",
+        "addDevice": "Legg til enhet",
+        "addTitle": "Legg til autentiseringsenhet",
+        "addDescription": "Bekreft med en kode fra autentisereren din eller en sikkerhetskod for å registrere en annen enhet med samme nøkkel.",
+        "addScanInstructions": "Skann denne QR-koden med den ekstra autentisereren. Eksisterende autentiserere vil fortsette å fungere.",
+        "addSuccess": "Ekstra autentiserer registrert",
+        "addFailed": "Kunne ikke legge til autentiserer",
+        "codeRequired": "Skriv inn en TOTP-kode eller sikkerhetskod",
+        "codePlaceholder": "TOTP-kode eller sikkerhetskod",
+        "setupTitle": "Sett opp TOTP",
+        "setupFailed": "Kunne ikke starte TOTP-oppsett",
+        "qrCode": "QR-kode",
+        "secretCopied": "Hemmelighet kopiert til utklippstavlen",
+        "instructions": "Skann QR-koden eller skriv inn hemmeligheten i autentiseringsappen din, og skriv deretter inn den 6-sifrede koden",
+        "continueVerify": "Fortsett til bekreftelse",
+        "verifyTitle": "Bekreft kode",
+        "verify": "Bekreft",
+        "enter6Digits": "Skriv inn en 6-sifret kode",
+        "enabledSuccess": "To-faktor-autentisering aktivert",
+        "invalidCode": "Ugyldig kode, vennligst prøv igjen",
+        "disableTitle": "Deaktiver 2FA",
+        "disabledSuccess": "To-faktor-autentisering deaktivert",
+        "disableFailed": "Kunne ikke deaktivere 2FA",
+        "backupTitle": "Sikkerhetskoder",
+        "downloadBackup": "Last ned sikkerhetskoder",
+        "done": "Ferdig"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "To-faktor-innlogging med en kode fra en autentiseringsapp, med sikkerhetskoder."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeys",
+      "signIn": "Logg inn med passkey",
+      "description": "Bruk WebAuthn/FIDO2-identiteter for å logge inn uten passord",
+      "namePlaceholder": "Navn på passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Foretrukket",
+        "required": "Påkrevd",
+        "discouraged": "Avrådt"
+      },
+      "add": "Legg til passkey",
+      "none": "Ingen passkeys er registrert.",
+      "added": "Passkey lagt til",
+      "addFailed": "Kunne ikke legge til passkey",
+      "delete": "Slett passkey",
+      "deleted": "Passkey slettet",
+      "deleteFailed": "Kunne ikke slette passkey",
+      "unknownDevice": "Ukjent enhet",
+      "synced": "Synkronisert",
+      "singleDevice": "Kun denne enheten",
+      "multiDevice": "Kan synkroniseres",
+      "deleteConfirm": "Vil du fjerne passkeyen {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Logg inn med en passnøkkel eller sikkerhetsnøkkel i stedet for passord."
+      },
+      "securityKey": {
+        "title": "Sikkerhetsnøkkel",
+        "description": "Be om en sikkerhetsnøkkel eller passnøkkel etter passordet.",
+        "on": "På: nøkkelen din blir bedt om etter passordet.",
+        "off": "Av",
+        "turnOn": "Slå på",
+        "turnOff": "Slå av",
+        "addKey": "Legg til en sikkerhetsnøkkel",
+        "keyName": "Sikkerhetsnøkkel",
+        "turnedOn": "Sikkerhetsnøkkeltrinn er slått på",
+        "turnedOff": "Sikkerhetsnøkkeltrinn er slått av",
+        "saveFailed": "Kunne ikke endre sikkerhetsnøkkeltrinn"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Passkey-innlogging",
+            "description": "Vis Passkeys-knappen på innloggingssiden slik at brukere kan logge inn med bare en passkey. Slå den av når identitetsleverandøren din allerede håndterer passkeys. Sikkerhetsnøkler som en andre faktor fungerer fortsatt."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Vis passkeys på siden for enkel pålogging",
+            "description": "Slå av for å skjule Passkeys-knappen på siden for enkel pålogging og beholde den på sidesiden for passord. Nyttig når identitetsleverandøren din allerede håndterer passkeys. Krever Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Sjekkeintervall (sekunder)",
+            "description": "Hvor ofte hver vert sjekkes. En vert kan angi sitt eget intervall i statusinnstillingene. Fra 5 til 3600."
+          },
+          "alertOnOffline": {
+            "label": "Varsle når en vert går offline",
+            "description": "Send en varsel til vertens eier når en avkrysset vert slutter å svare og når den er tilbake."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Sjekk vertstatus",
+          "description": "Sjekk om vertene du kan se er online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Sjekk vertstatus"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

@@ -3,7 +3,8 @@ import type {
   FrontendModule,
   PluginManifest,
 } from "@termix-ssh/plugin-sdk/frontend";
-import i18n, { setPluginLocaleResolver } from "@/i18n/i18n";
+import i18n, { featureStrings, setPluginLocaleResolver } from "@/i18n/i18n";
+import { importFeatureFrontend } from "@/features";
 import { setGuestRuntime } from "./guest-runtime";
 import { getPlugins, type PluginSummary } from "@/api/plugins-api";
 import { getBackendUrl } from "@/main-axios";
@@ -128,6 +129,7 @@ const defaultDeps: PluginLoaderDeps = {
   fetchPlugins: getPlugins,
 
   async importFrontend(summary) {
+    if (summary.builtIn) return importFeatureFrontend(summary.id);
     return importWithRetry(
       absolute(assetUrl(summary, "frontend.js")),
       (url) => import(/* @vite-ignore */ url) as Promise<FrontendModule>,
@@ -135,6 +137,7 @@ const defaultDeps: PluginLoaderDeps = {
   },
 
   async loadLocale(summary, file) {
+    if (summary.builtIn) return featureStrings(summary.id, file);
     const hasFile = summary.locales?.includes(file);
     if (!hasFile) return null;
     const path = file === "en" ? "en.json" : `translated/${file}.json`;
@@ -146,7 +149,8 @@ const defaultDeps: PluginLoaderDeps = {
   },
 
   injectCss(summary) {
-    if (!summary.css || typeof document === "undefined") return null;
+    if (summary.builtIn || !summary.css || typeof document === "undefined")
+      return null;
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = absolute(assetUrl(summary, "frontend.css"));

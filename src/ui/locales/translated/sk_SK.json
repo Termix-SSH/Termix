@@ -2028,5 +2028,134 @@
       "dom": "Rozloženie stránky bez textu",
       "desktop": "Stav aktualizácie a vlastný denník aplikácie"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Aplikácia Authenticator",
+      "factor": "Kód z aplikácie Authenticator",
+      "challenge": {
+        "enterCode": "Zadajte overovací kód",
+        "verify": "Overiť kód",
+        "backupCodeHint": "Môžete zadať aj jeden zo svojich záložných kódov."
+      },
+      "enrollment": {
+        "title": "TOTP Authenticator",
+        "docs": "Dokumentácia",
+        "on": "2FA je povolená",
+        "off": "Pridať ďalšiu úroveň bezpečnosti pri prihlásení",
+        "enable": "Povoliť",
+        "disable": "Zakázať",
+        "addDevice": "Pridať zariadenie",
+        "addTitle": "Pridať zariadenie authenticator",
+        "addDescription": "Potvrďte pomocou kódu z vášho authenticatoru alebo záložného kódu, aby ste zaregistrovali ďalšie zariadenie s rovnakým kľúčom.",
+        "addScanInstructions": "Naskenujte tento QR kód pomocou ďalšieho authenticatoru. Existujúce authenticatory budú naďalej fungovať.",
+        "addSuccess": "Ďalší authenticator bol zaregistrovaný",
+        "addFailed": "Nepodarilo sa pridať authenticator",
+        "codeRequired": "Zadajte TOTP kód alebo záložný kód",
+        "codePlaceholder": "TOTP kód alebo záložný kód",
+        "setupTitle": "Nastavenie TOTP",
+        "setupFailed": "Nepodarilo sa spustiť nastavenie TOTP",
+        "qrCode": "QR kód",
+        "secretCopied": "Tajný kľúč bol skopírovaný do schránky",
+        "instructions": "Naskenujte QR kód alebo zadajte tajný kľúč do vašej aplikácie authenticator a potom zadajte 6-miestny kód",
+        "continueVerify": "Pokračovať k overeniu",
+        "verifyTitle": "Overiť kód",
+        "verify": "Overiť",
+        "enter6Digits": "Zadajte 6-miestny kód",
+        "enabledSuccess": "Dvojfaktorové overenie bolo povolené",
+        "invalidCode": "Neplatný kód, skúste to znova",
+        "disableTitle": "Zakázať 2FA",
+        "disabledSuccess": "Dvojfaktorové overenie bolo zakázané",
+        "disableFailed": "Nepodarilo sa zakázať 2FA",
+        "backupTitle": "Záložné kódy",
+        "downloadBackup": "Stiahnuť záložné kódy",
+        "done": "Hotovo"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Dvojfaktorové prihlásenie pomocou kódu z aplikácie pre overovanie, vrátane záložných kódov."
+      }
+    },
+    "webauthn": {
+      "title": "Passkey",
+      "signIn": "Prihlásiť sa pomocou passkey",
+      "description": "Použite poverenia WebAuthn/FIDO2 na prihlásenie bez hesla",
+      "namePlaceholder": "Názov passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Uprednostňované",
+        "required": "Povinné",
+        "discouraged": "Nedoporučené"
+      },
+      "add": "Pridať passkey",
+      "none": "Nie sú zaregistrované žiadne passkey.",
+      "added": "Passkey bol pridaný",
+      "addFailed": "Pridanie passkey zlyhalo",
+      "delete": "Odstrániť passkey",
+      "deleted": "Passkey bol odstránený",
+      "deleteFailed": "Odstránenie passkey zlyhalo",
+      "unknownDevice": "Neznáme zariadenie",
+      "synced": "Synchronizované",
+      "singleDevice": "Len toto zariadenie",
+      "multiDevice": "Možná synchronizácia",
+      "deleteConfirm": "Odstrániť passkey {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Prihláste sa pomocou passkeyu alebo bezpečnostného kľúča namiesto hesla."
+      },
+      "securityKey": {
+        "title": "Bezpečnostný kľúč",
+        "description": "Po zadaní hesla vyžadovať bezpečnostný kľúč alebo passkey.",
+        "on": "Zapnuté: bezpečnostný kľúč sa vyžaduje po zadaní hesla.",
+        "off": "Vypnuté",
+        "turnOn": "Zapnúť",
+        "turnOff": "Vypnúť",
+        "addKey": "Pridať bezpečnostný kľúč",
+        "keyName": "Kľúč bezpečnosti",
+        "turnedOn": "Krok s kľúčom bezpečnosti je zapnutý",
+        "turnedOff": "Krok s kľúčom bezpečnosti je vypnutý",
+        "saveFailed": "Nepodarilo sa zmeniť krok s kľúčom bezpečnosti"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Prihlásenie pomocou Passkey",
+            "description": "Zobrazí tlačidlo Passkeys na prihlasovacej stránke, aby sa používatelia mohli prihlásiť výlučne pomocou Passkey. Vypnite túto možnosť, ak váš poskytovateľ identít už Passkey podporuje. Bezpečnostné kľúče ako druhý faktor overenia budú naďalej fungovať."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Zobraziť passkeys na stránke jednotného prihlásenia",
+            "description": "Túto možnosť vypnite, ak chcete skryť tlačidlo Passkeys na stránke jednotného prihlásenia a ponechať ho na stránke s heslom. Užitočné, ak váš poskytovateľ identity už passkeys podporuje. Vyžaduje Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Interval kontroly (sekundy)",
+            "description": "Ako často sa bude každý hostiteľ kontrolovať. Hostiteľ si môže nastaviť vlastný interval v nastaveniach stavu. Hodnota od 5 do 3600."
+          },
+          "alertOnOffline": {
+            "label": "Upozornenie, keď hostiteľ prestane byť dostupný",
+            "description": "Pošlite majiteľovi hostiteľa upozornenie, keď skontrolovaný hostiteľ prestane odpovedať a keď sa znova stane dostupným."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Kontrola stavu hostiteľa",
+          "description": "Skontrolujte, či sú hostitelia, ktoré vidíte, online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Kontrola stavu hostiteľa"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

@@ -1928,5 +1928,134 @@
       "dom": "Lehe paigutus ilma tekstita",
       "desktop": "Uuenduse olek ja rakenduse enda logi"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Autentifitseerimise rakendus",
+      "factor": "Autentifitseerimiskood",
+      "challenge": {
+        "enterCode": "Sisestage kinnituskood",
+        "verify": "Kinnita kood",
+        "backupCodeHint": "Saate sisestada ka ühe oma varukoodidest."
+      },
+      "enrollment": {
+        "title": "TOTP autentifitseerija",
+        "docs": "Dokumentatsioon",
+        "on": "2FA on lubatud",
+        "off": "Lisage sisselogimisele täiendavat turvalisust",
+        "enable": "Luba",
+        "disable": "Keela",
+        "addDevice": "Lisa seade",
+        "addTitle": "Lisa autentifitseerimisseade",
+        "addDescription": "Kinnitage autentifitseerijast saadud või varukoodiga, et registreerida sama võtmega uus seade.",
+        "addScanInstructions": "Skaneerige see QR-kood lisautentifitseerijaga. Olemasolevad autentifitseerijad jätkavad tööd.",
+        "addSuccess": "Lisautentifitseerija on registreeritud",
+        "addFailed": "Autentifitseerija lisamine ebaõnnestus",
+        "codeRequired": "Sisestage TOTP- või varukood",
+        "codePlaceholder": "TOTP- või varukood",
+        "setupTitle": "TOTP seadistamine",
+        "setupFailed": "TOTP seadistamise käivitamine ebaõnnestus",
+        "qrCode": "QR-kood",
+        "secretCopied": "Salajane kood on kopeeritud lõikelauale",
+        "instructions": "Skaneerige QR-kood või sisestage salajane kood autentifitseerimise rakendusse ja seejärel sisestage 6-kohaline kood",
+        "continueVerify": "Jätka kinnituse juurde",
+        "verifyTitle": "Kinnita kood",
+        "verify": "Kinnita",
+        "enter6Digits": "Sisestage 6-kohaline kood",
+        "enabledSuccess": "Kaheastmeline autentimine on lubatud",
+        "invalidCode": "Vigane kood, proovige uuesti",
+        "disableTitle": "Keela 2FA",
+        "disabledSuccess": "Kaheastmeline autentimine on keelatud",
+        "disableFailed": "2FA keelamine ebaõnnestus",
+        "backupTitle": "Varukoodid",
+        "downloadBackup": "Laadi alla varukoodid",
+        "done": "Valmis"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Kaheastmeline sisselogimine autentimusrakenduse koodiga koos varukoodidega."
+      }
+    },
+    "webauthn": {
+      "title": "Passkey",
+      "signIn": "Logi sisse passkeyga",
+      "description": "Kasuta paroolita sisselogimiseks WebAuthn/FIDO2-credentialsid",
+      "namePlaceholder": "Passkey nimi",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Eelistatud",
+        "required": "Nõutud",
+        "discouraged": "Soovimatu"
+      },
+      "add": "Lisa passkey",
+      "none": "Ühtegi passkeyt pole registreeritud.",
+      "added": "Passkey lisatud",
+      "addFailed": "Passkey lisamine ebaõnnestus",
+      "delete": "Kustuta passkey",
+      "deleted": "Passkey kustutatud",
+      "deleteFailed": "Passkey kustutamine ebaõnnestus",
+      "unknownDevice": "Tundmatu seade",
+      "synced": "Sünkroonitud",
+      "singleDevice": "Ainult sellel seadmel",
+      "multiDevice": "Sünkroonitav",
+      "deleteConfirm": "Kas kustutada passkey {{name}}?",
+      "plugin": {
+        "name": "Passkey",
+        "description": "Logi sisse Passkey või turvavõtmega, mitte parooliga."
+      },
+      "securityKey": {
+        "title": "Turvavõti",
+        "description": "Küsi turvavõtit või passkeyt pärast parooli sisestamist.",
+        "on": "Sees: turvavõtit küsitakse pärast parooli sisestamist.",
+        "off": "Väljas",
+        "turnOn": "Lülita sisse",
+        "turnOff": "Lülita välja",
+        "addKey": "Lisa turvavõti",
+        "keyName": "Turvavõti",
+        "turnedOn": "Turvavõtme samm on sisse lülitatud",
+        "turnedOff": "Turvavõtme samm on välja lülitatud",
+        "saveFailed": "Turvavõtme sammu muutmiseks ei õnnestunud"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Passkey-sisselogimine",
+            "description": "Kuva sisselogimislehel nupp Passkeys, et kasutajad saaksid sisse logida ainult passkey abil. Lülita see välja, kui teie identiteedihaldur toetab passkeysid juba ise. Turvavõtmed teise autentimisetapina jätkavad tööd."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Näita passkeysid ühe sisselogimise lehel",
+            "description": "Lülitage see välja, et peita Passkeys nupp ühe sisselogimise lehelt ja jätta see parooli lehele. Kasulik, kui teie identiteedipakkujal on passkeys juba käsitletud. Vajab Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Kontrolli sagedus (sekundites)",
+            "description": "Kui tihti iga hosti kontrollitakse. Host saab oma sageduse määrata oma oleku seadetes. Väärtus peab olema vahemikus 5–3600."
+          },
+          "alertOnOffline": {
+            "label": "Teavita, kui host läheb offline'i",
+            "description": "Saada hosti omanikule teavitus, kui valitud host lakkab vastamast ja kui ta on taas saadaval."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Hosti oleku kontrollimine",
+          "description": "Kontrolli, kas nähtavad hostid on online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Hosti oleku kontrollimine"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

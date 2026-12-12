@@ -28,6 +28,29 @@ const localeLoaders: Record<string, () => Promise<LocaleModule>> =
   );
 
 /**
+ * A built-in feature's strings: the features.<id> part of core's own
+ * locale file, so its old plugin namespace keeps working.
+ */
+export async function featureStrings(
+  id: string,
+  file: string,
+): Promise<ResourceKey | null> {
+  const pick = (data: unknown): ResourceKey | null => {
+    const value = (data as { features?: Record<string, unknown> } | null)
+      ?.features?.[id];
+    return value && typeof value === "object" ? (value as ResourceKey) : null;
+  };
+  if (file === "en") return pick(enTranslation);
+  const load = translatedFiles[`../locales/translated/${file}.json`];
+  if (!load) return null;
+  try {
+    return pick((await load()).default);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Loads a plugin namespace. Set by the plugin loader; until then a plugin
  * namespace resolves to nothing and keys fall back to core.
  */

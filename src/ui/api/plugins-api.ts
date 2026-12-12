@@ -258,6 +258,8 @@ export interface PluginSummary {
   themeVersion?: string | null;
   /** "frame": the UI runs in sandboxed frames. "page": inside the shell. */
   frontendIsolation?: "frame" | "page";
+  /** Built into core: its UI ships with the app, not as a plugin bundle. */
+  builtIn?: boolean;
   /** The app is drawn with this plugin by default; it cannot be uninstalled. */
   defaultLook?: boolean;
 

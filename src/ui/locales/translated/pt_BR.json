@@ -1978,5 +1978,134 @@
       "dom": "O layout da página, sem o texto",
       "desktop": "Status da atualização e o log próprio do aplicativo"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "App de Autenticação",
+      "factor": "Código de autenticação",
+      "challenge": {
+        "enterCode": "Digite o código de verificação",
+        "verify": "Verificar Código",
+        "backupCodeHint": "Você também pode digitar um de seus códigos de backup."
+      },
+      "enrollment": {
+        "title": "Autenticador TOTP",
+        "docs": "Documentação",
+        "on": "A 2FA está ativada",
+        "off": "Adicione segurança extra ao login",
+        "enable": "Ativar",
+        "disable": "Desativar",
+        "addDevice": "Adicionar dispositivo",
+        "addTitle": "Adicionar dispositivo de autenticação",
+        "addDescription": "Confirme com um código do seu autenticador ou um código de backup para registrar outro dispositivo com a mesma chave.",
+        "addScanInstructions": "Escaneie este código QR com o autenticador adicional. Os autenticadores existentes continuarão funcionando.",
+        "addSuccess": "Autenticador adicional registrado",
+        "addFailed": "Falha ao adicionar autenticador",
+        "codeRequired": "Digite um código TOTP ou código de backup",
+        "codePlaceholder": "Código TOTP ou código de backup",
+        "setupTitle": "Configurar TOTP",
+        "setupFailed": "Falha ao iniciar a configuração do TOTP",
+        "qrCode": "Código QR",
+        "secretCopied": "Segredo copiado para a área de transferência",
+        "instructions": "Escaneie o código QR ou insira o segredo no seu app de autenticação e, em seguida, digite o código de 6 dígitos",
+        "continueVerify": "Continuar para Verificar",
+        "verifyTitle": "Verificar Código",
+        "verify": "Verificar",
+        "enter6Digits": "Digite um código de 6 dígitos",
+        "enabledSuccess": "Autenticação de dois fatores ativada",
+        "invalidCode": "Código inválido, tente novamente",
+        "disableTitle": "Desativar 2FA",
+        "disabledSuccess": "Autenticação de dois fatores desativada",
+        "disableFailed": "Falha ao desativar a 2FA",
+        "backupTitle": "Códigos de Backup",
+        "downloadBackup": "Baixar Códigos de Backup",
+        "done": "Concluído"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Login com dois fatores usando um código de um aplicativo autenticador, com códigos de backup."
+      }
+    },
+    "webauthn": {
+      "title": "Chaves de acesso",
+      "signIn": "Entrar com chave de acesso",
+      "description": "Use credenciais WebAuthn/FIDO2 para entrar sem senha",
+      "namePlaceholder": "Nome da chave de acesso",
+      "defaultName": "Chave de acesso",
+      "uv": {
+        "preferred": "Preferencial",
+        "required": "Obrigatório",
+        "discouraged": "Desencorajado"
+      },
+      "add": "Adicionar chave de acesso",
+      "none": "Nenhuma chave de acesso registrada.",
+      "added": "Chave de acesso adicionada",
+      "addFailed": "Falha ao adicionar chave de acesso",
+      "delete": "Excluir chave de acesso",
+      "deleted": "Chave de acesso excluída",
+      "deleteFailed": "Falha ao excluir chave de acesso",
+      "unknownDevice": "Dispositivo desconhecido",
+      "synced": "Sincronizado",
+      "singleDevice": "Apenas neste dispositivo",
+      "multiDevice": "Pode sincronizar",
+      "deleteConfirm": "Remover a chave de acesso {{name}}?",
+      "plugin": {
+        "name": "Chaves de acesso",
+        "description": "Faça login com uma chave de acesso ou chave de segurança em vez de uma senha."
+      },
+      "securityKey": {
+        "title": "Chave de segurança",
+        "description": "Solicitar uma chave de segurança ou passkey após a senha.",
+        "on": "Ativado: sua chave é solicitada após a senha.",
+        "off": "Desativado",
+        "turnOn": "Ativar",
+        "turnOff": "Desativar",
+        "addKey": "Adicionar uma chave de segurança",
+        "keyName": "Chave de segurança",
+        "turnedOn": "Etapa de chave de segurança ativada",
+        "turnedOff": "Etapa de chave de segurança desativada",
+        "saveFailed": "Não foi possível alterar a etapa de chave de segurança"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Entrada com passkey",
+            "description": "Exibe o botão de passkeys na página de login para que os usuários possam entrar usando apenas uma passkey. Desative se seu provedor de identidade já gerencia passkeys. Chaves de segurança como segundo fator continuam funcionando."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Mostrar passkeys na página de login único",
+            "description": "Desative para ocultar o botão de Passkeys na página de login único e mantê-lo na página de senha. Útil quando seu provedor de identidade já gerencia passkeys. Requer Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Intervalo de verificação (segundos)",
+            "description": "Com que frequência cada host é verificado. Um host pode definir seu próprio intervalo nas configurações de status. De 5 a 3600."
+          },
+          "alertOnOffline": {
+            "label": "Alertar quando um host ficar offline",
+            "description": "Enviar um alerta ao proprietário do host quando um host selecionado parar de responder e quando voltar a estar disponível."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Verificar o status do host",
+          "description": "Verificar se os hosts que você pode ver estão online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Verificar o status do host"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

@@ -1878,5 +1878,134 @@
       "dom": "เลย์เอาต์ของหน้าเว็บ โดยไม่รวมข้อความ",
       "desktop": "สถานะการอัปเดตและบันทึกการทำงานของแอป"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "แอป Authenticator",
+      "factor": "รหัส Authenticator",
+      "challenge": {
+        "enterCode": "กรอกรหัสยืนยัน",
+        "verify": "ยืนยันรหัส",
+        "backupCodeHint": "คุณสามารถกรอกรหัสสำรองของคุณได้เช่นกัน"
+      },
+      "enrollment": {
+        "title": "TOTP Authenticator",
+        "docs": "เอกสาร",
+        "on": "เปิดใช้งาน 2FA แล้ว",
+        "off": "เพิ่มความปลอดภัยในการเข้าสู่ระบบ",
+        "enable": "เปิดใช้งาน",
+        "disable": "ปิดใช้งาน",
+        "addDevice": "เพิ่มอุปกรณ์",
+        "addTitle": "เพิ่มอุปกรณ์ Authenticator",
+        "addDescription": "ยืนยันด้วยรหัสจาก Authenticator ของคุณหรือรหัสสำรองเพื่อลงทะเบียนอุปกรณ์อื่นด้วยคีย์เดียวกัน",
+        "addScanInstructions": "สแกน QR โค้ดนี้ด้วย Authenticator เพิ่มเติม Authenticator ที่มีอยู่จะยังคงใช้งานได้",
+        "addSuccess": "ลงทะเบียน Authenticator เพิ่มเติมเรียบร้อยแล้ว",
+        "addFailed": "เพิ่ม Authenticator ไม่สำเร็จ",
+        "codeRequired": "กรอกรหัส TOTP หรือรหัสสำรอง",
+        "codePlaceholder": "รหัส TOTP หรือรหัสสำรอง",
+        "setupTitle": "ตั้งค่า TOTP",
+        "setupFailed": "เริ่มการตั้งค่า TOTP ไม่สำเร็จ",
+        "qrCode": "QR โค้ด",
+        "secretCopied": "คัดลอกคีย์ลับไปยังคลิปบอร์ดแล้ว",
+        "instructions": "สแกน QR โค้ดหรือป้อนคีย์ลับในแอป Authenticator ของคุณ จากนั้นกรอกรหัส 6 หลัก",
+        "continueVerify": "ดำเนินการต่อเพื่อยืนยัน",
+        "verifyTitle": "ยืนยันรหัส",
+        "verify": "ยืนยัน",
+        "enter6Digits": "กรอกรหัส 6 หลัก",
+        "enabledSuccess": "เปิดใช้งานการตรวจสอบสิทธิ์สองปัจจัยแล้ว",
+        "invalidCode": "รหัสไม่ถูกต้อง กรุณาลองอีกครั้ง",
+        "disableTitle": "ปิดใช้งาน 2FA",
+        "disabledSuccess": "ปิดใช้งานการตรวจสอบสิทธิ์สองปัจจัยแล้ว",
+        "disableFailed": "ปิดใช้งาน 2FA ไม่สำเร็จ",
+        "backupTitle": "รหัสสำรอง",
+        "downloadBackup": "ดาวน์โหลดรหัสสำรอง",
+        "done": "เสร็จสิ้น"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "การเข้าสู่ระบบสองขั้นตอนด้วยรหัสจากแอป Authenticator พร้อมรหัสสำรอง"
+      }
+    },
+    "webauthn": {
+      "title": "Passkey",
+      "signIn": "เข้าสู่ระบบด้วย Passkey",
+      "description": "ใช้ข้อมูลประจำตัว WebAuthn/FIDO2 เพื่อเข้าสู่ระบบโดยไม่ต้องใช้รหัสผ่าน",
+      "namePlaceholder": "ชื่อ Passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "แนะนำ",
+        "required": "จำเป็น",
+        "discouraged": "ไม่แนะนำ"
+      },
+      "add": "เพิ่ม Passkey",
+      "none": "ยังไม่ได้ลงทะเบียน Passkey",
+      "added": "เพิ่ม Passkey เรียบร้อย",
+      "addFailed": "เพิ่ม Passkey ล้มเหลว",
+      "delete": "ลบ Passkey",
+      "deleted": "ลบ Passkey เรียบร้อย",
+      "deleteFailed": "ลบ Passkey ล้มเหลว",
+      "unknownDevice": "อุปกรณ์ที่ไม่รู้จัก",
+      "synced": "ซิงค์แล้ว",
+      "singleDevice": "เฉพาะอุปกรณ์นี้",
+      "multiDevice": "สามารถซิงค์ได้",
+      "deleteConfirm": "ต้องการลบ Passkey {{name}} หรือไม่?",
+      "plugin": {
+        "name": "Passkey",
+        "description": "ลงชื่อเข้าใช้ด้วย Passkey หรือคีย์ความปลอดภัยแทนรหัสผ่าน"
+      },
+      "securityKey": {
+        "title": "คีย์ความปลอดภัย",
+        "description": "ขอคีย์ความปลอดภัยหรือพาสคีย์หลังจากใส่รหัสผ่าน",
+        "on": "เปิด: จะขอคีย์ของคุณหลังจากใส่รหัสผ่าน",
+        "off": "ปิด",
+        "turnOn": "เปิดใช้งาน",
+        "turnOff": "ปิดใช้งาน",
+        "addKey": "เพิ่มคีย์ความปลอดภัย",
+        "keyName": "คีย์ความปลอดภัย",
+        "turnedOn": "เปิดขั้นตอนคีย์ความปลอดภัยแล้ว",
+        "turnedOff": "ปิดขั้นตอนคีย์ความปลอดภัยแล้ว",
+        "saveFailed": "ไม่สามารถเปลี่ยนขั้นตอนคีย์ความปลอดภัยได้"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "ลงชื่อเข้าใช้ด้วย Passkey",
+            "description": "แสดงปุ่ม Passkeys ในหน้าลงชื่อเข้าใช้ เพื่อให้ผู้ใช้สามารถลงชื่อเข้าใช้ด้วย Passkey เพียงอย่างเดียว ปิดใช้งานเมื่อผู้ให้บริการข้อมูลประจำตัวของคุณรองรับ Passkey อยู่แล้ว Security keys ที่ใช้เป็นการยืนยันตัวตนแบบสองปัจจัยยังคงใช้งานได้"
+          },
+          "passkeysOnSsoPage": {
+            "label": "แสดง Passkeys บนหน้า Single Sign-On",
+            "description": "ปิดการตั้งค่านี้เพื่อซ่อนปุ่ม Passkeys บนหน้า Single Sign-On และคงไว้ที่หน้ารหัสผ่าน มีประโยชน์เมื่อผู้ให้บริการข้อมูลประจำตัวของคุณรองรับ Passkeys อยู่แล้ว ต้องใช้ Termix เวอร์ชัน 26.11.1 ขึ้นไป"
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "ช่วงเวลาการตรวจสอบ (วินาที)",
+            "description": "ความถี่ในการตรวจสอบแต่ละโฮสต์ โฮสต์สามารถตั้งค่าช่วงเวลาของตัวเองได้ในส่วนการตั้งค่าสถานะ ค่าอยู่ระหว่าง 5 ถึง 3600"
+          },
+          "alertOnOffline": {
+            "label": "แจ้งเตือนเมื่อโฮสต์ออฟไลน์",
+            "description": "ส่งการแจ้งเตือนไปยังเจ้าของโฮสต์เมื่อโฮสต์ที่เลือกหยุดตอบสนอง และเมื่อกลับมาออนไลน์อีกครั้ง"
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "ตรวจสอบสถานะโฮสต์",
+          "description": "ตรวจสอบว่าโฮสต์ที่คุณมองเห็นอยู่ออนไลน์หรือไม่"
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "ตรวจสอบสถานะโฮสต์"
+        },
+        "online": {
+          "title": "ออนไลน์"
+        }
+      }
+    }
   }
 }

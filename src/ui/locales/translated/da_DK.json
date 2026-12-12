@@ -1928,5 +1928,134 @@
       "dom": "Sidenes opbygning uden tekst",
       "desktop": "Opdateringsstatus og appens egen log"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Autentifikator-app",
+      "factor": "Autentifikator-kode",
+      "challenge": {
+        "enterCode": "Indtast bekræftelseskoden",
+        "verify": "Bekræft kode",
+        "backupCodeHint": "Du kan også indtaste en af dine backup-koder."
+      },
+      "enrollment": {
+        "title": "TOTP-autentifikator",
+        "docs": "Dokumentation",
+        "on": "2FA er aktiveret",
+        "off": "Tilføj ekstra login-sikkerhed",
+        "enable": "Aktivér",
+        "disable": "Deaktiver",
+        "addDevice": "Tilføj enhed",
+        "addTitle": "Tilføj autentifikator-enhed",
+        "addDescription": "Bekræft med en kode fra din autentifikator eller en backup-kode for at tilmelde en anden enhed med den samme nøgle.",
+        "addScanInstructions": "Scan denne QR-kode med den ekstra autentifikator. Eksisterende autentifikatorer fortsætter med at virke.",
+        "addSuccess": "Ekstra autentifikator tilmeldt",
+        "addFailed": "Kunne ikke tilføje autentifikator",
+        "codeRequired": "Indtast en TOTP-kode eller backup-kode",
+        "codePlaceholder": "TOTP-kode eller backup-kode",
+        "setupTitle": "Opsæt TOTP",
+        "setupFailed": "Kunne ikke starte TOTP-opstilling",
+        "qrCode": "QR-kode",
+        "secretCopied": "Hemmelighed kopieret til udklipsholderen",
+        "instructions": "Scan QR-koden eller indtast hemmeligheden i din autentifikator-app, og indtast derefter den 6-cifrede kode",
+        "continueVerify": "Fortsæt til bekræftelse",
+        "verifyTitle": "Bekræft kode",
+        "verify": "Bekræft",
+        "enter6Digits": "Indtast en 6-cifret kode",
+        "enabledSuccess": "To-faktor-autentificering aktiveret",
+        "invalidCode": "Ugyldig kode, prøv venligst igen",
+        "disableTitle": "Deaktiver 2FA",
+        "disabledSuccess": "To-faktor-autentificering deaktiveret",
+        "disableFailed": "Kunne ikke deaktivere 2FA",
+        "backupTitle": "Backup-koder",
+        "downloadBackup": "Download backup-koder",
+        "done": "Færdig"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "To-faktor-login med en kode fra en autentifikator-app, med backup-koder."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeys",
+      "signIn": "Log ind med passkey",
+      "description": "Brug WebAuthn/FIDO2-legitimationsoplysninger til at logge ind uden adgangskode",
+      "namePlaceholder": "Navn på passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Foretrukket",
+        "required": "Påkrævet",
+        "discouraged": "Frarådet"
+      },
+      "add": "Tilføj passkey",
+      "none": "Ingen passkeys er registreret.",
+      "added": "Passkey tilføjet",
+      "addFailed": "Kunne ikke tilføje passkey",
+      "delete": "Slet passkey",
+      "deleted": "Passkey slettet",
+      "deleteFailed": "Kunne ikke slette passkey",
+      "unknownDevice": "Ukendt enhed",
+      "synced": "Synkroniseret",
+      "singleDevice": "Kun denne enhed",
+      "multiDevice": "Kan synkroniseres",
+      "deleteConfirm": "Fjern passkeyen {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Log ind med en passkey eller sikkerhedsnøgle i stedet for et adgangskode."
+      },
+      "securityKey": {
+        "title": "Sikkerhedsnøgle",
+        "description": "Bed om en sikkerhedsnøgle eller adgangsnøgle efter din adgangskode.",
+        "on": "Tændt: din nøgle bliver bedt om efter dit adgangskode.",
+        "off": "Fra",
+        "turnOn": "Tænd",
+        "turnOff": "Sluk",
+        "addKey": "Tilføj en sikkerhedsnøgle",
+        "keyName": "Sikkerhedsnøgle",
+        "turnedOn": "Sikkerhedsnøgletrin aktiveret",
+        "turnedOff": "Sikkerhedsnøgletrin deaktiveret",
+        "saveFailed": "Kunne ikke ændre trin for sikkerhedsnøgle"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Log ind med passkey",
+            "description": "Vis Passkeys-knappen på login-siden, så brugere kan logge ind udelukkende med en passkey. Slå den fra, hvis din identitetsudbyder allerede håndterer passkeys. Sikkerhedsnøgler som en anden faktor fortsætter med at virke."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Vis passkeys på single sign-on-siden",
+            "description": "Slå dette fra for at skjule Passkeys-knappen på single sign-on-siden og beholde den på adgangskode-siden. Brugbart, når din identitetsudbyder allerede håndterer passkeys. Kræver Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Tjekinterval (sekunder)",
+            "description": "Hvor ofte hver vært tjekkes. En vært kan indstille sit eget interval i statusindstillingerne. Fra 5 til 3600."
+          },
+          "alertOnOffline": {
+            "label": "Advar, når en vært går offline",
+            "description": "Send en advarsel til værtens ejer, når en markeret vært holder op med at svare, og når den er tilbage."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Tjek værtstatus",
+          "description": "Tjek, om værter, du kan se, er online."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Tjek værtstatus"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

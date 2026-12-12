@@ -1928,5 +1928,134 @@
       "dom": "Die opmaak van die bladsy, sonder teks",
       "desktop": "Opdateringsstatus en die toepassing se eie logboek"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Authentikator-toepassing",
+      "factor": "Authentikatorkode",
+      "challenge": {
+        "enterCode": "Voer verifikasiekode in",
+        "verify": "Verifieer kode",
+        "backupCodeHint": "Jy kan ook een van jou rugsteunkodes invoer."
+      },
+      "enrollment": {
+        "title": "TOTP-authentikator",
+        "docs": "Dokumentasie",
+        "on": "2FA is geaktiveer",
+        "off": "Voeg ekstra aanmeldveiligheid by",
+        "enable": "Aktiveer",
+        "disable": "Deaktiveer",
+        "addDevice": "Voeg toestel by",
+        "addTitle": "Voeg autentikator-toestel by",
+        "addDescription": "Bevestig met 'n kode van jou autentikator of 'n rugsteunkode om 'n ander toestel met dieselfde sleutel te registreer.",
+        "addScanInstructions": "Skandeer hierdie QR-kode met die bykomende autentikator. Bestaande autentikators sal voortgaan om te werk.",
+        "addSuccess": "Bykomende autentikator geregistreer",
+        "addFailed": "Kon nie autentikator byvoeg nie",
+        "codeRequired": "Voer 'n TOTP-kode of rugsteunkode in",
+        "codePlaceholder": "TOTP-kode of rugsteunkode",
+        "setupTitle": "Stel TOTP op",
+        "setupFailed": "Kon nie TOTP-opstelling begin nie",
+        "qrCode": "QR-kode",
+        "secretCopied": "Geheim na knipbord gekopieer",
+        "instructions": "Skandeer die QR-kode of voer die geheim in jou autentikator-toepassing in, en voer dan die 6-syfer kode in",
+        "continueVerify": "Gaan voort na verifikasie",
+        "verifyTitle": "Verifieer kode",
+        "verify": "Verifieer",
+        "enter6Digits": "Voer 'n 6-syfer kode in",
+        "enabledSuccess": "Tweefaktor-authentikasie geaktiveer",
+        "invalidCode": "Ongeldige kode, probeer asseblief weer",
+        "disableTitle": "Deaktiveer 2FA",
+        "disabledSuccess": "Tweefaktor-authentikasie gedeaktiveer",
+        "disableFailed": "Kon nie 2FA deaktiveer nie",
+        "backupTitle": "Rugsteunkodes",
+        "downloadBackup": "Laai rugsteunkodes af",
+        "done": "Klaar"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Tweefaktor-aanmelding met 'n kode van 'n autentikator-toepassing, met rugsteunkodes."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeys",
+      "signIn": "Meld aan met passkey",
+      "description": "Gebruik WebAuthn/FIDO2-aggewenne om aan te meld sonder 'n wagwoord",
+      "namePlaceholder": "Passkey-naam",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Voorkeurs",
+        "required": "Verpligt",
+        "discouraged": "Ontmoedig"
+      },
+      "add": "Voeg passkey by",
+      "none": "Geen passkeys geregistreer nie.",
+      "added": "Passkey bygevoeg",
+      "addFailed": "Kon nie passkey byvoeg nie",
+      "delete": "Verwyder passkey",
+      "deleted": "Passkey verwyder",
+      "deleteFailed": "Kon nie passkey verwyder nie",
+      "unknownDevice": "Onbekende toestel",
+      "synced": "Geskik",
+      "singleDevice": "Slegs hierdie toestel",
+      "multiDevice": "Kan sinkroniseer",
+      "deleteConfirm": "Verwyder die passkey {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Meld aan met ’n passkey of sekuriteitsleutel in plaas van ’n wagwoord."
+      },
+      "securityKey": {
+        "title": "Veiligheidssleutel",
+        "description": "Vra vir 'n veiligheidssleutel of passkey na jou wagwoord.",
+        "on": "Aan: jou sleutel word gevra na jou wagwoord.",
+        "off": "Af",
+        "turnOn": "Skakel aan",
+        "turnOff": "Skakel af",
+        "addKey": "Voeg 'n veiligheidssleutel by",
+        "keyName": "Veiligheidssleutel",
+        "turnedOn": "Veiligheidssleutelstap is ingeskakel",
+        "turnedOff": "Veiligheidssleutelstap is uitgeskakel",
+        "saveFailed": "Kon nie die veiligheidssleutelstap verander nie"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Passkey-aanmelding",
+            "description": "Wys die Passkeys-knoppie op die aanmeldblad sodat gebruikers slegs met ’n passkey kan aanmeld. Skakel dit af as jou identiteitsverskaffer reeds passkeys hanteer. Sekuriteitsleëls as tweede faktor gaan steeds werk."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Wys passkeys op die enkel-aanmeldbladsy",
+            "description": "Skakel dit af om die Passkeys-knoppie op die enkel-aanmeldbladsy te versteek en dit op die wagwoordbladsy te hou. Nuttig wanneer jou identiteitsverskaffer reeds passkeys hanteer. Vereis Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Kontroleinterval (sekondes)",
+            "description": "Hoe gereeld elke gasheer gecontroleer word. 'n Gasheer kan sy eie interval in sy statusinstellings stel. Van 5 tot 3600."
+          },
+          "alertOnOffline": {
+            "label": "Waarskuwing wanneer 'n gasheer aflyn gaan",
+            "description": "Stuur die gasheer se eienaar 'n waarskuwing wanneer 'n gemerkte gasheer ophou antwoord en wanneer dit terug is."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Gasheerstatus kontroleer",
+          "description": "Kontroleer of gasheer wat jy kan sien, aanlyn is."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Gasheerstatus kontroleer"
+        },
+        "online": {
+          "title": "Aanlyn"
+        }
+      }
+    }
   }
 }

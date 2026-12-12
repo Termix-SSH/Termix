@@ -1928,5 +1928,134 @@
       "dom": "Metin içermeyen sayfa düzeni",
       "desktop": "Güncelleme durumu ve uygulamanın kendi günlüğü"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Kimlik Doğrulayıcı Uygulaması",
+      "factor": "Kimlik doğrulayıcı kodu",
+      "challenge": {
+        "enterCode": "Doğrulama kodunu girin",
+        "verify": "Kodu Doğrula",
+        "backupCodeHint": "Yedek kodlarınızdan birini de girebilirsiniz."
+      },
+      "enrollment": {
+        "title": "TOTP Kimlik Doğrulayıcı",
+        "docs": "Dokümanlar",
+        "on": "2FA etkin",
+        "off": "Giriş güvenliğine ekstra katman ekleyin",
+        "enable": "Etkinleştir",
+        "disable": "Devre Dışı Bırak",
+        "addDevice": "Cihaz ekle",
+        "addTitle": "Kimlik doğrulayıcı cihaz ekle",
+        "addDescription": "Aynı anahtarla başka bir cihazı kaydetmek için kimlik doğrulayıcınızdan gelen bir kodla veya yedek kodla onaylayın.",
+        "addScanInstructions": "Bu QR kodunu ek kimlik doğrulayıcı ile tarayın. Mevcut kimlik doğrulayıcılar çalışmaya devam edecek.",
+        "addSuccess": "Ek kimlik doğrulayıcı kaydedildi",
+        "addFailed": "Kimlik doğrulayıcı eklenemedi",
+        "codeRequired": "Bir TOTP kodu veya yedek kod girin",
+        "codePlaceholder": "TOTP kodu veya yedek kod",
+        "setupTitle": "TOTP Kurulumu",
+        "setupFailed": "TOTP kurulumu başlatılamadı",
+        "qrCode": "QR Kodu",
+        "secretCopied": "Gizli anahtar panoya kopyalandı",
+        "instructions": "QR kodunu tarayın veya gizli anahtarı kimlik doğrulayıcı uygulamanıza girin, ardından 6 haneli kodu girin",
+        "continueVerify": "Doğrulamaya Devam Et",
+        "verifyTitle": "Kodu Doğrula",
+        "verify": "Doğrula",
+        "enter6Digits": "6 haneli bir kod girin",
+        "enabledSuccess": "İki faktörlü kimlik doğrulama etkinleştirildi",
+        "invalidCode": "Geçersiz kod, lütfen tekrar deneyin",
+        "disableTitle": "2FA'yı Devre Dışı Bırak",
+        "disabledSuccess": "İki faktörlü kimlik doğrulama devre dışı bırakıldı",
+        "disableFailed": "2FA devre dışı bırakılamadı",
+        "backupTitle": "Yedek Kodlar",
+        "downloadBackup": "Yedek Kodları İndir",
+        "done": "Tamam"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Kimlik doğrulayıcı uygulamasından gelen bir kodla iki faktörlü giriş, yedek kodlarla."
+      }
+    },
+    "webauthn": {
+      "title": "Passkey'ler",
+      "signIn": "Passkey ile giriş yap",
+      "description": "Şifresiz giriş yapmak için WebAuthn/FIDO2 kimlik bilgilerini kullanın",
+      "namePlaceholder": "Passkey adı",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Tercih edilen",
+        "required": "Zorunlu",
+        "discouraged": "Tavsiye edilmez"
+      },
+      "add": "Passkey Ekle",
+      "none": "Kayıtlı passkey yok.",
+      "added": "Passkey eklendi",
+      "addFailed": "Passkey eklenemedi",
+      "delete": "Passkey'i sil",
+      "deleted": "Passkey silindi",
+      "deleteFailed": "Passkey silinemedi",
+      "unknownDevice": "Bilinmeyen cihaz",
+      "synced": "Senkronize edildi",
+      "singleDevice": "Sadece bu cihaz",
+      "multiDevice": "Senkronize edilebilir",
+      "deleteConfirm": "{{name}} passkey'i kaldırılsın mı?",
+      "plugin": {
+        "name": "Passkey'ler",
+        "description": "Şifre yerine bir passkey veya güvenlik anahtarı ile oturum açın."
+      },
+      "securityKey": {
+        "title": "Güvenlik anahtarı",
+        "description": "Şifrenizden sonra güvenlik anahtarı veya geçiş anahtarı isteyin.",
+        "on": "Açık: Anahtarınız şifrenizden sonra isteniyor.",
+        "off": "Kapalı",
+        "turnOn": "Aç",
+        "turnOff": "Kapat",
+        "addKey": "Güvenlik anahtarı ekle",
+        "keyName": "Güvenlik anahtarı",
+        "turnedOn": "Güvenlik anahtarı adımı açıldı",
+        "turnedOff": "Güvenlik anahtarı adımı kapatıldı",
+        "saveFailed": "Güvenlik anahtarı adımı değiştirilemedi"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Passkey ile giriş",
+            "description": "Giriş sayfasında Passkeys düğmesini gösterin, böylece kullanıcılar yalnızca bir passkey ile giriş yapabilir. Kimlik sağlayıcınız zaten passkey'leri yönetiyorsa bunu kapatın. İkinci bir doğrulama yöntemi olarak güvenlik anahtarları çalışmaya devam eder."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Tek oturum açma sayfasında geçit anahtarlarını göster",
+            "description": "Kimlik sağlayıcınız zaten geçit anahtarlarını yönetiyorsa, tek oturum açma sayfasındaki Geçit Anahtarları düğmesini gizlemek ve bunu şifre sayfasında tutmak için bu seçeneği kapatın. Termix 26.11.1 gerektirir."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Kontrol aralığı (saniye)",
+            "description": "Her bir ana bilgisayarın ne sıklıkla kontrol edileceği. Bir ana bilgisayar, durum ayarlarında kendi aralığını belirleyebilir. 5 ile 3600 arasında."
+          },
+          "alertOnOffline": {
+            "label": "Bir sunucu çevrimdışı olduğunda uyar",
+            "description": "Seçili bir sunucu yanıt vermediğinde ve tekrar bağlandığında, sunucunun sahibine bir uyarı gönder."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Sunucu durumunu kontrol et",
+          "description": "Gördüğünüz sunucuların çevrimiçi olup olmadığını kontrol edin."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Sunucu durumunu kontrol et"
+        },
+        "online": {
+          "title": "Çevrimiçi"
+        }
+      }
+    }
   }
 }

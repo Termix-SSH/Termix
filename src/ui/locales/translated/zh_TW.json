@@ -1878,5 +1878,134 @@
       "dom": "頁面的版面配置，不含文字",
       "desktop": "更新狀態與應用程式自身的記錄檔"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "驗證器應用程式",
+      "factor": "驗證器代碼",
+      "challenge": {
+        "enterCode": "輸入驗證碼",
+        "verify": "驗證代碼",
+        "backupCodeHint": "您也可以輸入其中一個備用代碼。"
+      },
+      "enrollment": {
+        "title": "TOTP 驗證器",
+        "docs": "說明文件",
+        "on": "已啟用雙重驗證",
+        "off": "增加登入安全性",
+        "enable": "啟用",
+        "disable": "停用",
+        "addDevice": "新增裝置",
+        "addTitle": "新增驗證器裝置",
+        "addDescription": "請輸入驗證器產生的代碼或備用代碼以確認，即可使用相同的金鑰註冊另一台裝置。",
+        "addScanInstructions": "使用額外的驗證器掃描此 QR Code。現有的驗證器將繼續正常運作。",
+        "addSuccess": "已成功註冊額外驗證器",
+        "addFailed": "新增驗證器失敗",
+        "codeRequired": "請輸入 TOTP 代碼或備用代碼",
+        "codePlaceholder": "TOTP 代碼或備用代碼",
+        "setupTitle": "設定 TOTP",
+        "setupFailed": "無法啟動 TOTP 設定",
+        "qrCode": "QR Code",
+        "secretCopied": "金鑰已複製到剪貼簿",
+        "instructions": "請使用驗證器應用程式掃描 QR Code 或手動輸入金鑰，然後輸入 6 位數代碼",
+        "continueVerify": "繼續驗證",
+        "verifyTitle": "驗證代碼",
+        "verify": "驗證",
+        "enter6Digits": "請輸入 6 位數代碼",
+        "enabledSuccess": "已啟用雙重驗證",
+        "invalidCode": "代碼無效，請重試",
+        "disableTitle": "停用雙重驗證",
+        "disabledSuccess": "已停用雙重驗證",
+        "disableFailed": "無法停用雙重驗證",
+        "backupTitle": "備用代碼",
+        "downloadBackup": "下載備用代碼",
+        "done": "完成"
+      },
+      "plugin": {
+        "name": "TOTP 兩步驟驗證",
+        "description": "使用驗證器應用程式中的驗證碼進行兩步驟驗證登入，並提供備用碼。"
+      }
+    },
+    "webauthn": {
+      "title": "通行金鑰",
+      "signIn": "使用通行金鑰登入",
+      "description": "使用 WebAuthn/FIDO2 憑證，無需密碼即可登入",
+      "namePlaceholder": "通行金鑰名稱",
+      "defaultName": "通行金鑰",
+      "uv": {
+        "preferred": "偏好",
+        "required": "必要",
+        "discouraged": "不建議"
+      },
+      "add": "新增通行金鑰",
+      "none": "尚未註冊任何通行金鑰。",
+      "added": "通行金鑰已新增",
+      "addFailed": "新增通行金鑰失敗",
+      "delete": "刪除通行金鑰",
+      "deleted": "通行金鑰已刪除",
+      "deleteFailed": "刪除通行金鑰失敗",
+      "unknownDevice": "未知裝置",
+      "synced": "已同步",
+      "singleDevice": "僅限此裝置",
+      "multiDevice": "可同步",
+      "deleteConfirm": "確定要移除通行金鑰 {{name}} 嗎？",
+      "plugin": {
+        "name": "通行金鑰",
+        "description": "使用通行金鑰或安全金鑰取代密碼登入。"
+      },
+      "securityKey": {
+        "title": "安全金鑰",
+        "description": "在輸入密碼後，要求使用安全金鑰或通行金鑰。",
+        "on": "已開啟：輸入密碼後會要求使用您的金鑰。",
+        "off": "已關閉",
+        "turnOn": "開啟",
+        "turnOff": "關閉",
+        "addKey": "新增安全金鑰",
+        "keyName": "安全金鑰",
+        "turnedOn": "已開啟安全金鑰步驟",
+        "turnedOff": "已關閉安全金鑰步驟",
+        "saveFailed": "無法變更安全金鑰步驟"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "使用通行金鑰登入",
+            "description": "在登入頁面顯示「通行金鑰」按鈕，讓使用者可以僅憑通行金鑰登入。如果您的身分提供者已支援通行金鑰，請關閉此功能。作為第二重驗證的安全金鑰仍會正常運作。"
+          },
+          "passkeysOnSsoPage": {
+            "label": "在單一登入頁面上顯示通行金鑰",
+            "description": "關閉此選項可隱藏單一登入頁面上的「通行金鑰」按鈕，並將其保留在密碼頁面上。當您的身分提供者已支援通行金鑰時，此設定相當實用。需要 Termix 26.11.1 以上版本。"
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "檢查間隔（秒）",
+            "description": "檢查每個主機的時間間隔。主機可以在其狀態設定中設定自己的間隔。範圍為 5 到 3600。"
+          },
+          "alertOnOffline": {
+            "label": "主機離線時發出警示",
+            "description": "當已勾選的主機停止回應，以及重新連線時，向其擁有者發送警示。"
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "查看主機狀態",
+          "description": "查看您有權限查看的主機是否線上。"
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "檢查主機狀態"
+        },
+        "online": {
+          "title": "線上"
+        }
+      }
+    }
   }
 }

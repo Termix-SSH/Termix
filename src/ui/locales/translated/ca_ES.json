@@ -1978,5 +1978,134 @@
       "dom": "La disposició de la pàgina, sense text",
       "desktop": "Estat de l'actualització i el registre propi de l'aplicació"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Aplicació autenticadora",
+      "factor": "Codi autenticador",
+      "challenge": {
+        "enterCode": "Introdueix el codi de verificació",
+        "verify": "Verifica el codi",
+        "backupCodeHint": "També pots introduir un dels teus codis de còpia de seguretat."
+      },
+      "enrollment": {
+        "title": "Autenticador TOTP",
+        "docs": "Documentació",
+        "on": "L'autenticació de dos factors està activada",
+        "off": "Afegeix seguretat addicional a l'inici de sessió",
+        "enable": "Activa",
+        "disable": "Desactiva",
+        "addDevice": "Afegeix dispositiu",
+        "addTitle": "Afegeix dispositiu autenticador",
+        "addDescription": "Confirma amb un codi del teu autenticador o un codi de còpia de seguretat per registrar un altre dispositiu amb la mateixa clau.",
+        "addScanInstructions": "Escaneja aquest codi QR amb l'autenticador addicional. Els autenticadors existents continuaran funcionant.",
+        "addSuccess": "Autenticador addicional registrat",
+        "addFailed": "No s'ha pogut afegir l'autenticador",
+        "codeRequired": "Introdueix un codi TOTP o un codi de còpia de seguretat",
+        "codePlaceholder": "Codi TOTP o codi de còpia de seguretat",
+        "setupTitle": "Configura TOTP",
+        "setupFailed": "No s'ha pogut iniciar la configuració de TOTP",
+        "qrCode": "Codi QR",
+        "secretCopied": "Secret copiat al porta-retalls",
+        "instructions": "Escaneja el codi QR o introdueix el secret a la teva aplicació autenticadora i, a continuació, introdueix el codi de 6 dígits",
+        "continueVerify": "Continua per verificar",
+        "verifyTitle": "Verifica el codi",
+        "verify": "Verifica",
+        "enter6Digits": "Introdueix un codi de 6 dígits",
+        "enabledSuccess": "Autenticació de dos factors activada",
+        "invalidCode": "Codi no vàlid, si us plau, torna-ho a provar",
+        "disableTitle": "Desactiva l'autenticació de dos factors",
+        "disabledSuccess": "Autenticació de dos factors desactivada",
+        "disableFailed": "No s'ha pogut desactivar l'autenticació de dos factors",
+        "backupTitle": "Còdigs de còpia de seguretat",
+        "downloadBackup": "Descarrega els codis de còpia de seguretat",
+        "done": "Fet"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Inici de sessió amb autenticació de dos factors mitjançant un codi d'una aplicació d'autenticació, amb còdigs de reserva."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeys",
+      "signIn": "Inicia sessió amb passkey",
+      "description": "Utilitza credencials WebAuthn/FIDO2 per iniciar sessió sense contrasenya",
+      "namePlaceholder": "Nom del passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Preferit",
+        "required": "Obligatori",
+        "discouraged": "Desaconsellat"
+      },
+      "add": "Afegeix un passkey",
+      "none": "No hi ha passkeys registrats.",
+      "added": "Passkey afegit",
+      "addFailed": "No s'ha pogut afegir el passkey",
+      "delete": "Suprimeix el passkey",
+      "deleted": "Passkey suprimit",
+      "deleteFailed": "No s'ha pogut suprimir el passkey",
+      "unknownDevice": "Dispositiu desconegut",
+      "synced": "Sincronitzat",
+      "singleDevice": "Només aquest dispositiu",
+      "multiDevice": "Es pot sincronitzar",
+      "deleteConfirm": "Vols suprimir el passkey {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Inicieu sessió amb un passkey o una clau de seguretat en lloc d'una contrasenya."
+      },
+      "securityKey": {
+        "title": "Clau de seguretat",
+        "description": "Demana una clau de seguretat o passkey després de la contrasenya.",
+        "on": "Activat: es demana la clau després de la contrasenya.",
+        "off": "Desactivat",
+        "turnOn": "Activa",
+        "turnOff": "Desactiva",
+        "addKey": "Afegeix una clau de seguretat",
+        "keyName": "Clau de seguretat",
+        "turnedOn": "Pas de clau de seguretat activat",
+        "turnedOff": "Pas de clau de seguretat desactivat",
+        "saveFailed": "No s'ha pogut modificar el pas de clau de seguretat"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Inici de sessió amb passkey",
+            "description": "Mostra el botó de passkeys a la pàgina d'inici de sessió perquè els usuaris puguin iniciar sessió només amb una passkey. Desactiva-ho si el teu proveïdor d'identitat ja gestiona les passkeys. Les claus de seguretat com a segon factor continuen funcionant."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Mostra les passkeys a la pàgina d'inici de sessió únic",
+            "description": "Desactiva aquesta opció per amagar el botó de Passkeys a la pàgina d'inici de sessió únic i mantenir-lo a la pàgina de contrasenya. Útil quan el teu proveïdor d'identitat ja gestiona les passkeys. Requereix Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Interval de comprovació (segons)",
+            "description": "Freqüència amb què es comprova cada host. Un host pot definir el seu propi interval a la configuració d'estat. De 5 a 3600."
+          },
+          "alertOnOffline": {
+            "label": "Notifica quan un host es desconnecta",
+            "description": "Envia una notificació al propietari de l'host quan un host seleccionat deixi de respondre i quan torni a estar disponible."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Comprovar l'estat de l'host",
+          "description": "Comprova si els hosts que pots veure estan en línia."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Comprovar l'estat de l'host"
+        },
+        "online": {
+          "title": "En línia"
+        }
+      }
+    }
   }
 }

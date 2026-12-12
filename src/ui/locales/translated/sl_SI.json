@@ -2028,5 +2028,134 @@
       "dom": "Postavitev strani, brez besedila",
       "desktop": "Stanje posodobitve in dnevnik aplikacije"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Aplikacija za preverjanje identitete",
+      "factor": "Koda za preverjanje identitete",
+      "challenge": {
+        "enterCode": "Vnesite preverilno kodo",
+        "verify": "Preveri kodo",
+        "backupCodeHint": "Lahko vnesete tudi eno od svojih rezervnih kod."
+      },
+      "enrollment": {
+        "title": "TOTP preverjanje identitete",
+        "docs": "Dokumentacija",
+        "on": "Dvofaktorsko preverjanje je omogočeno",
+        "off": "Dodajte dodatno varnost pri prijavi",
+        "enable": "Omogoči",
+        "disable": "Onemogoči",
+        "addDevice": "Dodaj napravo",
+        "addTitle": "Dodaj napravo za preverjanje identitete",
+        "addDescription": "Potrdite s kodo iz svoje aplikacije za preverjanje identitete ali z rezervno kodo, da registrirate drugo napravo z istim ključem.",
+        "addScanInstructions": "Skenirajte to QR kodo z dodatno aplikacijo za preverjanje identitete. Obstoječe aplikacije bodo še naprej delovale.",
+        "addSuccess": "Dodatna aplikacija za preverjanje identitete je registrirana",
+        "addFailed": "Dodajanje aplikacije za preverjanje identitete ni uspelo",
+        "codeRequired": "Vnesite TOTP kodo ali rezervno kodo",
+        "codePlaceholder": "TOTP koda ali rezervna koda",
+        "setupTitle": "Nastavitev TOTP",
+        "setupFailed": "Zagon nastavitve TOTP ni uspel",
+        "qrCode": "QR koda",
+        "secretCopied": "Skrivni ključ je kopiran v odložišče",
+        "instructions": "Skenirajte QR kodo ali vnesite skrivni ključ v svojo aplikacijo za preverjanje identitete, nato vnesite 6-mestno kodo",
+        "continueVerify": "Nadaljuj na preverjanje",
+        "verifyTitle": "Preveri kodo",
+        "verify": "Preveri",
+        "enter6Digits": "Vnesite 6-mestno kodo",
+        "enabledSuccess": "Dvofaktorsko preverjanje je omogočeno",
+        "invalidCode": "Neveljavna koda, poskusite znova",
+        "disableTitle": "Onemogoči dvofaktorsko preverjanje",
+        "disabledSuccess": "Dvofaktorsko preverjanje je onemogočeno",
+        "disableFailed": "Onemogočanje dvofaktorskega preverjanja ni uspelo",
+        "backupTitle": "Rezervne kode",
+        "downloadBackup": "Prenesi rezervne kode",
+        "done": "Končano"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Dvofaktorska overitev s kodo iz aplikacije za preverjanje pristnosti, z rezervnimi kodami."
+      }
+    },
+    "webauthn": {
+      "title": "Passkey",
+      "signIn": "Prijava s passkey",
+      "description": "Uporabite poverilnice WebAuthn/FIDO2 za prijavo brez gesla",
+      "namePlaceholder": "Ime passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Prednostno",
+        "required": "Obvezno",
+        "discouraged": "Odsvetovano"
+      },
+      "add": "Dodaj passkey",
+      "none": "Ni registriranih passkey.",
+      "added": "Passkey dodan",
+      "addFailed": "Dodajanje passkey ni uspelo",
+      "delete": "Izbriši passkey",
+      "deleted": "Passkey izbrisan",
+      "deleteFailed": "Brisanje passkey ni uspelo",
+      "unknownDevice": "Neznana naprava",
+      "synced": "Usklajeno",
+      "singleDevice": "Samo ta naprava",
+      "multiDevice": "Omogoča usklajevanje",
+      "deleteConfirm": "Ali želite odstraniti passkey {{name}}?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Prijava s passkeyjem ali varnostnim ključum namesto gesla."
+      },
+      "securityKey": {
+        "title": "Varnostni ključ",
+        "description": "Po geslu zahtevajte varnostni ključ ali potrdilno ključno besedo (passkey).",
+        "on": "Vklopljeno: vaš ključ se zahteva po vnosu gesla.",
+        "off": "Izklopljeno",
+        "turnOn": "Vklopi",
+        "turnOff": "Izklopi",
+        "addKey": "Dodaj varnostni ključ",
+        "keyName": "Varnostni ključ",
+        "turnedOn": "Korak varnostnega ključa je vklopljen",
+        "turnedOff": "Korak varnostnega ključa je izklopljen",
+        "saveFailed": "Koraka varnostnega ključa ni bilo mogoče spremeniti"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Prijava s ključem za dostop",
+            "description": "Prikažite gumb za ključe za dostop na strani za prijavo, da se lahko uporabniki prijavijo samo s ključem za dostop. Izklopite ga, če vaš ponudnik identitete že upravlja ključe za dostop. Varnostni ključi kot drugi dejavnik še naprej delujejo."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Prikaži ključe za prijavo na strani za enotno prijavo",
+            "description": "Izklopite to možnost, da skrijete gumb za ključe za prijavo na strani za enotno prijavo in ga obdržite na strani za geslo. Koristno, če vaš ponudnik identitete že upravlja ključe za prijavo. Zahteva Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Interval preverjanja (sekunde)",
+            "description": "Kako pogosto se vsak gostitelj preveri. Gostitelj lahko v nastavitvah stanja določi svoj lasten interval. Od 5 do 3600."
+          },
+          "alertOnOffline": {
+            "label": "Obvesti, ko strežnik postane nedosegljiv",
+            "description": "Pošljite lastniku strežnika obvestilo, ko označen strežnik preneha odgovarjati in ko spet postane dosegljiv."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Preveri stanje strežnika",
+          "description": "Preveri, ali so strežniki, ki jih lahko vidiš, dosegljivi."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Preveri stanje strežnika"
+        },
+        "online": {
+          "title": "Dosegljiv"
+        }
+      }
+    }
   }
 }

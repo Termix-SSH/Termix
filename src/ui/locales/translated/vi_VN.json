@@ -1878,5 +1878,134 @@
       "dom": "Bố cục của trang, không bao gồm văn bản",
       "desktop": "Trạng thái cập nhật và nhật ký của ứng dụng"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Ứng dụng xác thực",
+      "factor": "Mã xác thực",
+      "challenge": {
+        "enterCode": "Nhập mã xác minh",
+        "verify": "Xác minh mã",
+        "backupCodeHint": "Bạn cũng có thể nhập một trong các mã dự phòng của mình."
+      },
+      "enrollment": {
+        "title": "Xác thực TOTP",
+        "docs": "Tài liệu",
+        "on": "2FA đã được bật",
+        "off": "Thêm lớp bảo mật đăng nhập",
+        "enable": "Bật",
+        "disable": "Tắt",
+        "addDevice": "Thêm thiết bị",
+        "addTitle": "Thêm thiết bị xác thực",
+        "addDescription": "Xác nhận bằng mã từ ứng dụng xác thực hoặc mã dự phòng để đăng ký thêm thiết bị khác với cùng khóa.",
+        "addScanInstructions": "Quét mã QR này bằng ứng dụng xác thực bổ sung. Các ứng dụng xác thực hiện có sẽ tiếp tục hoạt động.",
+        "addSuccess": "Đã đăng ký ứng dụng xác thực bổ sung",
+        "addFailed": "Không thể thêm ứng dụng xác thực",
+        "codeRequired": "Nhập mã TOTP hoặc mã dự phòng",
+        "codePlaceholder": "Mã TOTP hoặc mã dự phòng",
+        "setupTitle": "Thiết lập TOTP",
+        "setupFailed": "Không thể bắt đầu thiết lập TOTP",
+        "qrCode": "Mã QR",
+        "secretCopied": "Đã sao chép khóa bí mật vào bộ nhớ tạm",
+        "instructions": "Quét mã QR hoặc nhập khóa bí mật vào ứng dụng xác thực của bạn, sau đó nhập mã 6 chữ số",
+        "continueVerify": "Tiếp tục xác minh",
+        "verifyTitle": "Xác minh mã",
+        "verify": "Xác minh",
+        "enter6Digits": "Nhập mã 6 chữ số",
+        "enabledSuccess": "Đã bật xác thực hai yếu tố",
+        "invalidCode": "Mã không hợp lệ, vui lòng thử lại",
+        "disableTitle": "Tắt 2FA",
+        "disabledSuccess": "Đã tắt xác thực hai yếu tố",
+        "disableFailed": "Không thể tắt 2FA",
+        "backupTitle": "Mã dự phòng",
+        "downloadBackup": "Tải xuống mã dự phòng",
+        "done": "Xong"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Đăng nhập xác thực hai yếu tố bằng mã từ ứng dụng xác thực, kèm theo mã dự phòng."
+      }
+    },
+    "webauthn": {
+      "title": "Passkey",
+      "signIn": "Đăng nhập bằng passkey",
+      "description": "Sử dụng thông tin đăng nhập WebAuthn/FIDO2 để đăng nhập mà không cần mật khẩu",
+      "namePlaceholder": "Tên passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Ưu tiên",
+        "required": "Bắt buộc",
+        "discouraged": "Không khuyến nghị"
+      },
+      "add": "Thêm passkey",
+      "none": "Chưa đăng ký passkey nào.",
+      "added": "Đã thêm passkey",
+      "addFailed": "Không thể thêm passkey",
+      "delete": "Xóa passkey",
+      "deleted": "Đã xóa passkey",
+      "deleteFailed": "Không thể xóa passkey",
+      "unknownDevice": "Thiết bị không xác định",
+      "synced": "Đã đồng bộ",
+      "singleDevice": "Chỉ thiết bị này",
+      "multiDevice": "Có thể đồng bộ",
+      "deleteConfirm": "Xóa passkey {{name}}?",
+      "plugin": {
+        "name": "Passkey",
+        "description": "Đăng nhập bằng passkey hoặc khóa bảo mật thay vì mật khẩu."
+      },
+      "securityKey": {
+        "title": "Khóa bảo mật",
+        "description": "Yêu cầu khóa bảo mật hoặc Passkey sau khi nhập mật khẩu.",
+        "on": "Bật: khóa của bạn sẽ được yêu cầu sau mật khẩu.",
+        "off": "Tắt",
+        "turnOn": "Bật",
+        "turnOff": "Tắt",
+        "addKey": "Thêm khóa bảo mật",
+        "keyName": "Khóa bảo mật",
+        "turnedOn": "Bước khóa bảo mật đã bật",
+        "turnedOff": "Bước khóa bảo mật đã tắt",
+        "saveFailed": "Không thể thay đổi bước khóa bảo mật"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Đăng nhập bằng Passkey",
+            "description": "Hiển thị nút Passkeys trên trang đăng nhập để người dùng có thể đăng nhập chỉ bằng passkey. Tắt tính năng này nếu nhà cung cấp danh tính của bạn đã xử lý passkey. Khóa bảo mật vẫn hoạt động như yếu tố xác thực thứ hai."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Hiển thị khóa thông tin đăng nhập trên trang đăng nhập đơn",
+            "description": "Tắt tùy chọn này để ẩn nút Khóa thông tin đăng nhập trên trang đăng nhập đơn và giữ nó trên trang mật khẩu. Hữu ích khi nhà cung cấp danh tính của bạn đã xử lý khóa thông tin đăng nhập. Yêu cầu Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Khoảng thời gian kiểm tra (giây)",
+            "description": "Tần suất kiểm tra mỗi host. Một host có thể đặt riêng khoảng thời gian của nó trong cài đặt trạng thái. Từ 5 đến 3600."
+          },
+          "alertOnOffline": {
+            "label": "Cảnh báo khi máy chủ ngoại tuyến",
+            "description": "Gửi cảnh báo cho chủ sở hữu máy chủ khi máy chủ được chọn ngừng phản hồi và khi nó hoạt động trở lại."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Kiểm tra trạng thái máy chủ",
+          "description": "Kiểm tra xem các máy chủ bạn có thể xem có đang trực tuyến hay không."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Kiểm tra trạng thái máy chủ"
+        },
+        "online": {
+          "title": "Trực tuyến"
+        }
+      }
+    }
   }
 }

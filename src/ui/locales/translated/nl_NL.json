@@ -1928,5 +1928,134 @@
       "dom": "De layout van de pagina, zonder tekst",
       "desktop": "Updatestatus en het eigen logboek van de app"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Authenticator-app",
+      "factor": "Authenticatorcode",
+      "challenge": {
+        "enterCode": "Voer verificatiecode in",
+        "verify": "Code verifiëren",
+        "backupCodeHint": "Je kunt ook een van je back-upcodes invoeren."
+      },
+      "enrollment": {
+        "title": "TOTP Authenticator",
+        "docs": "Documentatie",
+        "on": "2FA is ingeschakeld",
+        "off": "Voeg extra inlogbeveiliging toe",
+        "enable": "Inschakelen",
+        "disable": "Uitschakelen",
+        "addDevice": "Apparaat toevoegen",
+        "addTitle": "Authenticatorapparaat toevoegen",
+        "addDescription": "Bevestig met een code van je authenticator of een back-upcode om een ander apparaat met dezelfde sleutel te registreren.",
+        "addScanInstructions": "Scan deze QR-code met de extra authenticator. Bestaande authenticators blijven werken.",
+        "addSuccess": "Extra authenticator geregistreerd",
+        "addFailed": "Authenticator toevoegen mislukt",
+        "codeRequired": "Voer een TOTP-code of back-upcode in",
+        "codePlaceholder": "TOTP-code of back-upcode",
+        "setupTitle": "TOTP instellen",
+        "setupFailed": "TOTP-instelling starten mislukt",
+        "qrCode": "QR-code",
+        "secretCopied": "Geheim gekopieerd naar klembord",
+        "instructions": "Scan de QR-code of voer het geheim in je authenticator-app in en voer vervolgens de 6-cijferige code in",
+        "continueVerify": "Doorgaan naar Verifiëren",
+        "verifyTitle": "Code verifiëren",
+        "verify": "Verifiëren",
+        "enter6Digits": "Voer een 6-cijferige code in",
+        "enabledSuccess": "Tweefactorauthenticatie ingeschakeld",
+        "invalidCode": "Ongeldige code, probeer het opnieuw",
+        "disableTitle": "2FA uitschakelen",
+        "disabledSuccess": "Tweefactorauthenticatie uitgeschakeld",
+        "disableFailed": "2FA uitschakelen mislukt",
+        "backupTitle": "Back-upcodes",
+        "downloadBackup": "Back-upcodes downloaden",
+        "done": "Klaar"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Tweestapsverificatie met een code uit een authenticator-app, inclusief back-upcodes."
+      }
+    },
+    "webauthn": {
+      "title": "Passkeys",
+      "signIn": "Inloggen met passkey",
+      "description": "Gebruik WebAuthn/FIDO2-gegevens om in te loggen zonder wachtwoord",
+      "namePlaceholder": "Naam van passkey",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Voorkeurs",
+        "required": "Verplicht",
+        "discouraged": "Afgeraden"
+      },
+      "add": "Passkey toevoegen",
+      "none": "Geen passkeys geregistreerd.",
+      "added": "Passkey toegevoegd",
+      "addFailed": "Passkey toevoegen mislukt",
+      "delete": "Passkey verwijderen",
+      "deleted": "Passkey verwijderd",
+      "deleteFailed": "Passkey verwijderen mislukt",
+      "unknownDevice": "Onbekend apparaat",
+      "synced": "Gesynchroniseerd",
+      "singleDevice": "Alleen dit apparaat",
+      "multiDevice": "Kan synchroniseren",
+      "deleteConfirm": "Passkey {{name}} verwijderen?",
+      "plugin": {
+        "name": "Passkeys",
+        "description": "Meld u aan met een passkey of beveiligingssleutel in plaats van een wachtwoord."
+      },
+      "securityKey": {
+        "title": "Beveiligingssleutel",
+        "description": "Vraag om een beveiligingssleutel of passkey na je wachtwoord.",
+        "on": "Aan: je sleutel wordt gevraagd na je wachtwoord.",
+        "off": "Uit",
+        "turnOn": "Inschakelen",
+        "turnOff": "Uitschakelen",
+        "addKey": "Beveiligingssleutel toevoegen",
+        "keyName": "Beveiligingssleutel",
+        "turnedOn": "Beveiligingssleutelstap ingeschakeld",
+        "turnedOff": "Beveiligingssleutelstap uitgeschakeld",
+        "saveFailed": "Kan de beveiligingssleutelstap niet wijzigen"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Inloggen met passkey",
+            "description": "Toon de knop voor passkeys op de inlogpagina, zodat gebruikers zich alleen met een passkey kunnen aanmelden. Schakel dit uit als je identiteitsprovider al passkeys ondersteunt. Security keys als tweede factor blijven werken."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Toon passkeys op de single sign-on-pagina",
+            "description": "Schakel dit uit om de Passkeys-knop op de single sign-on-pagina te verbergen en deze op het wachtwoordscherm te houden. Handig als je identiteitsprovider al passkeys ondersteunt. Vereist Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Controle-interval (seconden)",
+            "description": "Hoe vaak elke host wordt gecontroleerd. Een host kan zijn eigen interval instellen in de statusinstellingen. Van 5 tot 3600."
+          },
+          "alertOnOffline": {
+            "label": "Waarschuwing wanneer een host offline gaat",
+            "description": "Stuur de eigenaar van de host een waarschuwing wanneer een geselecteerde host niet meer reageert en wanneer deze weer beschikbaar is."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Hoststatus controleren",
+          "description": "Controleren of hosts die je kunt zien online zijn."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Hoststatus controleren"
+        },
+        "online": {
+          "title": "Online"
+        }
+      }
+    }
   }
 }

@@ -2028,5 +2028,134 @@
       "dom": "Puslapio išdėstymas, be teksto",
       "desktop": "Atnaujinimo būsena ir pačios programėlės žurnalas"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Autentifikatoriaus programėlė",
+      "factor": "Autentifikatoriaus kodas",
+      "challenge": {
+        "enterCode": "Įveskite patvirtinimo kodą",
+        "verify": "Patvirtinti kodą",
+        "backupCodeHint": "Taip pat galite įvesti vieną iš savo atsarginių kodų."
+      },
+      "enrollment": {
+        "title": "TOTP autentifikatorius",
+        "docs": "Dokumentacija",
+        "on": "2FA įjungta",
+        "off": "Pridėkite papildomą prisijungimo saugumą",
+        "enable": "Įjungti",
+        "disable": "Išjungti",
+        "addDevice": "Pridėti įrenginį",
+        "addTitle": "Pridėti autentifikatoriaus įrenginį",
+        "addDescription": "Patvirtinkite kodu iš savo autentifikatoriaus arba atsarginiu kodu, kad užregistruotumėte kitą įrenginį su tuo pačiu raktu.",
+        "addScanInstructions": "Nuskenuokite šį QR kodą su papildomu autentifikatoriumi. Esami autentifikatoriai ir toliau veiks.",
+        "addSuccess": "Papildomas autentifikatorius sėkmingai užregistruotas",
+        "addFailed": "Nepavyko pridėti autentifikatoriaus",
+        "codeRequired": "Įveskite TOTP kodą arba atsarginį kodą",
+        "codePlaceholder": "TOTP kodas arba atsarginis kodas",
+        "setupTitle": "TOTP nustatymas",
+        "setupFailed": "Nepavyko pradėti TOTP nustatymo",
+        "qrCode": "QR kodas",
+        "secretCopied": "Slaptas raktas nukopijuotas į iškarpinę",
+        "instructions": "Nuskenuokite QR kodą arba įveskite slaptą raktą į savo autentifikatoriaus programėlę, tada įveskite 6 skaitmenų kodą",
+        "continueVerify": "Tęsti prie patvirtinimo",
+        "verifyTitle": "Patvirtinti kodą",
+        "verify": "Patvirtinti",
+        "enter6Digits": "Įveskite 6 skaitmenų kodą",
+        "enabledSuccess": "Dvejetainė autentifikacija įjungta",
+        "invalidCode": "Neteisingas kodas, bandykite dar kartą",
+        "disableTitle": "Išjungti 2FA",
+        "disabledSuccess": "Dvejetainė autentifikacija išjungta",
+        "disableFailed": "Nepavyko išjungti 2FA",
+        "backupTitle": "Atsarginiai kodai",
+        "downloadBackup": "Atsisiųsti atsarginius kodus",
+        "done": "Atlikta"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Dvejų faktorių prisijungimas su autentifikatoriaus programėlės kodu ir atsarginiais kodais."
+      }
+    },
+    "webauthn": {
+      "title": "Passkey",
+      "signIn": "Prisijungti su passkey",
+      "description": "Naudokite WebAuthn/FIDO2 prisijungimo duomenis, kad galėtumėte prisijungti be slaptažodžio",
+      "namePlaceholder": "Passkey pavadinimas",
+      "defaultName": "Passkey",
+      "uv": {
+        "preferred": "Pageidaujamas",
+        "required": "Būtinas",
+        "discouraged": "Nepageidaujamas"
+      },
+      "add": "Pridėti passkey",
+      "none": "Nėra užregistruotų passkey.",
+      "added": "Passkey pridėtas",
+      "addFailed": "Nepavyko pridėti passkey",
+      "delete": "Ištrinti passkey",
+      "deleted": "Passkey ištrintas",
+      "deleteFailed": "Nepavyko ištrinti passkey",
+      "unknownDevice": "Nežinomas įrenginys",
+      "synced": "Sinchronizuota",
+      "singleDevice": "Tik šis įrenginys",
+      "multiDevice": "Galima sinchronizuoti",
+      "deleteConfirm": "Pašalinti passkey „{{name}}“?",
+      "plugin": {
+        "name": "Passkey",
+        "description": "Prisijunkite naudodami „Passkey“ arba saugos raktą vietoj slaptažodžio."
+      },
+      "securityKey": {
+        "title": "Saugos raktas",
+        "description": "Prašyti saugos rakto arba prisijungimo rakto po slaptažodžio.",
+        "on": "Įjungta: po slaptažodžio bus prašoma pateikti raktą.",
+        "off": "Išjungta",
+        "turnOn": "Įjungti",
+        "turnOff": "Išjungti",
+        "addKey": "Pridėti saugos raktą",
+        "keyName": "Saugos raktas",
+        "turnedOn": "Saugos rakto žingsnis įjungtas",
+        "turnedOff": "Saugos rakto žingsnis išjungtas",
+        "saveFailed": "Nepavyko pakeisti saugos rakto žingsnio"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Prisijungimas su prisijungimo raktu",
+            "description": "Rodyti mygtuką „Prisijungimo raktai“ prisijungimo puslapyje, kad naudotojai galėtų prisijungti naudodami tik prisijungimo raktą. Išjunkite šią parinktį, jei jūsų tapatybės teikėjas jau tvarko prisijungimo raktus. Saugumo raktai kaip antrasis patvirtinimo veiksnys veikia toliau."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Rodyti prisijungimo raktus vieno prisijungimo puslapyje",
+            "description": "Išjunkite, norėdami paslėpti „Prisijungimo raktų“ mygtuką vieno prisijungimo puslapyje ir palikti jį slaptažodžio puslapyje. Naudinga, kai jūsų tapatybės teikėjas jau tvarko prisijungimo raktus. Reikalinga Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Tikrinimo intervalas (sekundės)",
+            "description": "Kaip dažnai tikrinamas kiekvienas serveris. Serveris gali nustatyti savo intervalą jo būsenos nustatymuose. Nuo 5 iki 3600."
+          },
+          "alertOnOffline": {
+            "label": "Įspėti, kai serveris tampa nepasiekiamas",
+            "description": "Siųsti serverio savininkui pranešimą, kai pažymėtas serveris nustoja atsakyti ir kai vėl tampa pasiekiamas."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Tikrinti serverio būseną",
+          "description": "Tikrinti, ar matomi serveriai yra pasiekiami."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Tikrinti serverio būseną"
+        },
+        "online": {
+          "title": "Pasiekiamas"
+        }
+      }
+    }
   }
 }

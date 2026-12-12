@@ -1878,5 +1878,134 @@
       "dom": "Susun atur halaman, tanpa teks",
       "desktop": "Status kemas kini dan log aplikasi itu sendiri"
     }
+  },
+  "features": {
+    "totp": {
+      "title": "Aplikasi Pengesah",
+      "factor": "Kod pengesah",
+      "challenge": {
+        "enterCode": "Masukkan kod pengesahan",
+        "verify": "Sahkan Kod",
+        "backupCodeHint": "Anda juga boleh memasukkan salah satu kod sandaran anda."
+      },
+      "enrollment": {
+        "title": "Pengesah TOTP",
+        "docs": "Dokumen",
+        "on": "2FA telah diaktifkan",
+        "off": "Tambahkan keselamatan log masuk tambahan",
+        "enable": "Aktifkan",
+        "disable": "Nyahaktif",
+        "addDevice": "Tambah peranti",
+        "addTitle": "Tambah peranti pengesah",
+        "addDescription": "Sahkan dengan kod daripada pengesah anda atau kod sandaran untuk mendaftar peranti lain dengan kunci yang sama.",
+        "addScanInstructions": "Imbas kod QR ini dengan pengesah tambahan. Pengesah sedia ada akan terus berfungsi.",
+        "addSuccess": "Pengesah tambahan telah didaftarkan",
+        "addFailed": "Gagal menambah pengesah",
+        "codeRequired": "Masukkan kod TOTP atau kod sandaran",
+        "codePlaceholder": "Kod TOTP atau kod sandaran",
+        "setupTitle": "Sediakan TOTP",
+        "setupFailed": "Gagal memulakan persediaan TOTP",
+        "qrCode": "Kod QR",
+        "secretCopied": "Rahsia disalin ke papan klip",
+        "instructions": "Imbas kod QR atau masukkan rahsia dalam aplikasi pengesah anda, kemudian masukkan kod 6 digit",
+        "continueVerify": "Teruskan ke Pengesahan",
+        "verifyTitle": "Sahkan Kod",
+        "verify": "Sahkan",
+        "enter6Digits": "Masukkan kod 6 digit",
+        "enabledSuccess": "Pengesahan dua faktor telah diaktifkan",
+        "invalidCode": "Kod tidak sah, sila cuba lagi",
+        "disableTitle": "Nyahaktif 2FA",
+        "disabledSuccess": "Pengesahan dua faktor telah dinyahaktifkan",
+        "disableFailed": "Gagal menyahaktifkan 2FA",
+        "backupTitle": "Kod Sandaran",
+        "downloadBackup": "Muat Turun Kod Sandaran",
+        "done": "Selesai"
+      },
+      "plugin": {
+        "name": "TOTP",
+        "description": "Log masuk dua faktor dengan kod daripada aplikasi pengesah, beserta kod sandaran."
+      }
+    },
+    "webauthn": {
+      "title": "Kunci Laluan",
+      "signIn": "Log masuk dengan kunci laluan",
+      "description": "Gunakan kelayakan WebAuthn/FIDO2 untuk log masuk tanpa kata laluan",
+      "namePlaceholder": "Nama kunci laluan",
+      "defaultName": "Kunci Laluan",
+      "uv": {
+        "preferred": "Diutamakan",
+        "required": "Wajib",
+        "discouraged": "Tidak digalakkan"
+      },
+      "add": "Tambah Kunci Laluan",
+      "none": "Tiada kunci laluan didaftarkan.",
+      "added": "Kunci laluan ditambah",
+      "addFailed": "Gagal menambah kunci laluan",
+      "delete": "Padam kunci laluan",
+      "deleted": "Kunci laluan dipadam",
+      "deleteFailed": "Gagal memadam kunci laluan",
+      "unknownDevice": "Peranti tidak dikenali",
+      "synced": "Disegerakkan",
+      "singleDevice": "Peranti ini sahaja",
+      "multiDevice": "Boleh disegerakkan",
+      "deleteConfirm": "Buang kunci laluan {{name}}?",
+      "plugin": {
+        "name": "Kunci Lintas",
+        "description": "Log masuk menggunakan kunci lintas atau kunci keselamatan sebagai ganti kata laluan."
+      },
+      "securityKey": {
+        "title": "Kunci keselamatan",
+        "description": "Minta kunci keselamatan atau passkey selepas kata laluan anda.",
+        "on": "Hidup: kunci anda diminta selepas kata laluan anda.",
+        "off": "Mati",
+        "turnOn": "Hidupkan",
+        "turnOff": "Matikan",
+        "addKey": "Tambah kunci keselamatan",
+        "keyName": "Kunci keselamatan",
+        "turnedOn": "Langkah kunci keselamatan dihidupkan",
+        "turnedOff": "Langkah kunci keselamatan dimatikan",
+        "saveFailed": "Tidak dapat mengubah langkah kunci keselamatan"
+      },
+      "settings": {
+        "admin": {
+          "passwordlessLogin": {
+            "label": "Log masuk Passkey",
+            "description": "Paparkan butang Passkeys pada halaman log masuk supaya pengguna boleh log masuk hanya dengan passkey. Matikannya jika penyedia identiti anda sudah mengendalikan passkeys. Kunci keselamatan sebagai faktor kedua masih berfungsi."
+          },
+          "passkeysOnSsoPage": {
+            "label": "Paparkan passkey pada halaman log masuk tunggal",
+            "description": "Matikan ini untuk menyembunyikan butang Passkey pada halaman log masuk tunggal dan mengekalkannya pada halaman kata laluan. Berguna apabila penyedia identiti anda sudah mengendalikan passkey. Memerlukan Termix 26.11.1."
+          }
+        }
+      }
+    },
+    "host-status": {
+      "settings": {
+        "admin": {
+          "intervalSeconds": {
+            "label": "Selang semakan (saat)",
+            "description": "Seberapa kerap setiap hos diperiksa. Hos boleh menetapkan selangnya sendiri dalam tetapan statusnya. Dari 5 hingga 3600."
+          },
+          "alertOnOffline": {
+            "label": "Amaran apabila hos menjadi luar talian",
+            "description": "Hantar amaran kepada pemilik hos apabila hos yang ditandai berhenti menjawab dan apabila ia kembali."
+          }
+        }
+      },
+      "permissions": {
+        "view": {
+          "title": "Semak status hos",
+          "description": "Semak sama ada hos yang boleh anda lihat berada dalam talian."
+        }
+      },
+      "operations": {
+        "check": {
+          "title": "Semak status hos"
+        },
+        "online": {
+          "title": "Dalam talian"
+        }
+      }
+    }
   }
 }
