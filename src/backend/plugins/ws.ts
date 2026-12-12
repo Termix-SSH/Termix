@@ -60,6 +60,7 @@ interface Route {
   rawSockets?: Set<Duplex>;
   /** Core's own socket: served under /plugin-ws/core/, no plugin grant. */
   core?: boolean;
+  builtIn?: boolean;
 }
 
 /** Largest frame a plugin socket accepts. ws defaults to 100MB. */
@@ -191,6 +192,7 @@ async function handlePluginUpgrade(
   const { hasCapability } = await import("./permissions.js");
   if (
     !route.core &&
+    !route.builtIn &&
     !(await hasCapability(route.pluginId, "network:serve", route.declared))
   ) {
     reject(socket, 403, "Forbidden");
@@ -355,6 +357,7 @@ export function registerPluginWsRoute(
   handler: PluginWebSocketHandler,
   declared: readonly string[],
   options: PluginWebSocketOptions = {},
+  source: "plugin" | "builtin" = "plugin",
 ): () => void {
   const routeKey = key(pluginId, path);
   const normalized = normalizePath(path);
@@ -370,6 +373,7 @@ export function registerPluginWsRoute(
     path: normalized,
     options,
     declared,
+    builtIn: source === "builtin",
     handler,
   });
   if (options.public) auditPublicSocket(pluginId, normalized);

@@ -13,6 +13,7 @@
  */
 
 import crypto from "node:crypto";
+import { isBuiltInFeatureId } from "../features/list.js";
 import fs from "node:fs";
 import path from "node:path";
 import semver from "semver";
@@ -100,6 +101,17 @@ export class PluginManageError extends Error {
     readonly details?: Record<string, unknown>,
   ) {
     super(message);
+  }
+}
+
+/** Built-in features are part of core: never installed, updated or removed. */
+export function assertNotBuiltIn(pluginId: string): void {
+  if (isBuiltInFeatureId(pluginId)) {
+    throw new PluginManageError(
+      `${pluginId} is built into Termix`,
+      409,
+      "BUILT_IN",
+    );
   }
 }
 
@@ -384,6 +396,7 @@ export async function listRegistry(
       } else {
         for (const plugin of result.value.plugins) {
           if (source.tier !== "official" && reserved.has(plugin.id)) continue;
+          if (isBuiltInFeatureId(plugin.id)) continue;
           const list = offers.get(plugin.id) ?? [];
           list.push({ source, plugin });
           offers.set(plugin.id, list);
@@ -570,6 +583,7 @@ async function swapIn(
   pluginId: string,
   source: SwapSource,
 ): Promise<LoadedPlugin> {
+  assertNotBuiltIn(pluginId);
   const { loader } = getPluginRuntime();
   const previous = loader.get(pluginId);
   const bundledVersion = loader.bundledVersion(pluginId);
@@ -893,6 +907,7 @@ export async function setPluginStateUnlocked(
   if (!loader.get(pluginId)) {
     throw new PluginManageError("Plugin not found", 404, "NOT_FOUND");
   }
+  assertNotBuiltIn(pluginId);
   if (enabled && !mayRunInSafeMode(pluginId, loader.list())) {
     throw new PluginManageError(
       "Safe mode is on, so only layout and theme plugins can start",
@@ -1001,6 +1016,7 @@ async function requireRelease(
   release: RegistryVersion;
   latest: RegistryVersion | null;
 }> {
+  assertNotBuiltIn(pluginId);
   const source = await findSource(registryId);
   if (!source) {
     throw new PluginManageError(
@@ -1069,6 +1085,7 @@ export async function loadOfficialMirror(
   pluginId: string,
   version: string,
 ): Promise<LoadedPlugin> {
+  assertNotBuiltIn(pluginId);
   if (!semver.valid(version)) throw new Error("Invalid bundled version");
   const { source, release } = await requireRelease(pluginId, version, "stable");
   return swapIn(pluginId, { source, release });
@@ -1105,6 +1122,7 @@ export function installPlugin(
   options: InstallOptions,
 ): Promise<{ id: string; version: string; state: string }> {
   return serialized(async () => {
+    assertNotBuiltIn(pluginId);
     const { createCurrentPluginRepository } = await repos();
     const repository = createCurrentPluginRepository();
     // A record with no code is a plugin an older image shipped: install fills it in.
@@ -1310,6 +1328,7 @@ async function updateUnlocked(
   pluginId: string,
   options: InstallOptions,
 ): Promise<{ id: string; version: string; state: string }> {
+  assertNotBuiltIn(pluginId);
   const { createCurrentPluginRepository } = await repos();
   const repository = createCurrentPluginRepository();
   const record = await repository.findById(pluginId);
@@ -1517,6 +1536,7 @@ export async function uninstallPluginUnlocked(
   if (!ID_PATTERN.test(pluginId)) {
     throw new PluginManageError("Invalid plugin id", 400, "INVALID_ID");
   }
+  assertNotBuiltIn(pluginId);
   const { createCurrentPluginRepository } = await repos();
   const repository = createCurrentPluginRepository();
   const record = await repository.findById(pluginId);
@@ -1597,6 +1617,7 @@ export function setPluginOptions(
   channel: PluginChannel;
 }> {
   return serialized(async () => {
+    assertNotBuiltIn(pluginId);
     const { createCurrentPluginRepository } = await repos();
     const repository = createCurrentPluginRepository();
     const record = await repository.findById(pluginId);
@@ -1627,6 +1648,7 @@ export function setPluginOptions(
 /**
  * Moves every installed plugin to one channel. Going back to stable never
  * downgrades: a plugin on a beta stays there until a stable release passes it.
+ * Built-in features ship with core and follow no channel.
  */
 export function setAllPluginChannels(
   channel: PluginChannel,
@@ -1636,7 +1658,9 @@ export function setAllPluginChannels(
     const repository = createCurrentPluginRepository();
     const changed: string[] = [];
     for (const record of await repository.listAll()) {
-      if (channelOf(record) === channel) continue;
+      if (isBuiltInFeatureId(record.id) || channelOf(record) === channel) {
+        continue;
+      }
       await repository.update(record.id, { channel });
       changed.push(record.id);
     }
@@ -1760,6 +1784,7 @@ export function deletePluginData(
   userId: string | null,
 ): Promise<{ tables: string[]; kvKeys: number; migrations: number }> {
   return serialized(async () => {
+    assertNotBuiltIn(pluginId);
     const { loader } = getPluginRuntime();
     const live = loader.get(pluginId);
     if (live) {
@@ -1896,6 +1921,7 @@ function validateUpload(buffer: Buffer): PluginManifest {
       "INVALID_MANIFEST",
     );
   }
+  assertNotBuiltIn(manifest.id);
   if (!isApiCompatible(String(manifest.engine.api))) {
     throw new PluginManageError(
       `${manifest.id} ${manifest.version} does not run on this version of Termix`,
@@ -2081,6 +2107,7 @@ async function reloadBundledUnlocked(
   pluginId: string,
   prepare?: (previous: LoadedPlugin | undefined) => Promise<void>,
 ): Promise<{ id: string; version: string; state: string }> {
+  assertNotBuiltIn(pluginId);
   const { loader } = getPluginRuntime();
   const previous = loader.get(pluginId);
   if (previous && previous.source !== "bundled" && !prepare) {
@@ -2134,6 +2161,7 @@ export function restoreBundledPlugin(
     if (!ID_PATTERN.test(pluginId)) {
       throw new PluginManageError("Invalid plugin id", 400, "INVALID_ID");
     }
+    assertNotBuiltIn(pluginId);
     const { loader } = getPluginRuntime();
     if (!loader.bundledIds().has(pluginId) || !isBundledOnDisk(pluginId)) {
       throw new PluginManageError(

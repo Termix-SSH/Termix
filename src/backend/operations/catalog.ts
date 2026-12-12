@@ -9,6 +9,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { featureLocale } from "../features/strings.js";
+import { isOfficialPlugin } from "../plugins/isolation.js";
 import {
   matchesWhen,
   onSurface,
@@ -31,6 +33,7 @@ interface CatalogPlugin {
   manifest: PluginManifest;
   state: string;
   official: boolean;
+  builtIn?: boolean;
 }
 
 export interface CatalogField extends OperationField {
@@ -120,6 +123,14 @@ function stringsFor(plugin: CatalogPlugin, lang: string): Strings {
   const cached = localeCache.get(cacheKey);
   if (cached) return cached;
 
+  if (plugin.builtIn) {
+    const strings: Strings = {};
+    flatten(featureLocale(plugin.id, "en"), "", strings);
+    if (lang !== "en") flatten(featureLocale(plugin.id, lang), "", strings);
+    localeCache.set(cacheKey, strings);
+    return strings;
+  }
+
   const dir = path.resolve(plugin.dir, plugin.manifest.locales ?? "locales");
   const strings = readLocale(path.join(dir, "en.json"));
   if (lang !== "en") {
@@ -158,7 +169,8 @@ async function runningPlugins(): Promise<CatalogPlugin[]> {
       dir: plugin.dir,
       manifest: plugin.manifest,
       state: plugin.state,
-      official: plugin.source === "bundled" || plugin.signedTier === "official",
+      official: isOfficialPlugin(plugin),
+      builtIn: plugin.source === "builtin",
     }));
 }
 

@@ -37,7 +37,7 @@ export interface OnboardingPluginInfo {
   icon: string | null;
   category: string;
   version: string;
-  source: "bundled" | "user";
+  source: "bundled" | "user" | "builtin";
   state: string;
   dependencies: string[];
   recommended: boolean;
@@ -100,7 +100,9 @@ export async function offerPluginSetup(fresh: boolean): Promise<void> {
 }
 
 // The shipped default look always stays on, so the picker never offers it.
+// Built-in features are part of core and are never offered either.
 function inPicker(plugin: { id: string; source: string }): boolean {
+  if (plugin.source === "builtin") return false;
   return !(plugin.source === "bundled" && isDefaultLookPlugin(plugin.id));
 }
 

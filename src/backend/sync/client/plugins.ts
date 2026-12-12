@@ -9,6 +9,7 @@
  */
 
 import fs from "fs";
+import { isBuiltInFeatureId } from "../../features/list.js";
 import path from "path";
 import semver from "semver";
 import {
@@ -43,7 +44,7 @@ export interface RemotePlugin {
   id: string;
   name: string;
   version: string;
-  source: "bundled" | "user";
+  source: "bundled" | "user" | "builtin";
   /** The server can send a signed .tmxplug for it. */
   artifact?: boolean;
   enabled: boolean;
@@ -241,6 +242,8 @@ async function mirrorOne(link: SyncLink, plugin: RemotePlugin): Promise<void> {
   if (typeof plugin.id !== "string" || !PLUGIN_ID_PATTERN.test(plugin.id)) {
     throw new Error("The server sent a plugin with an invalid id");
   }
+  // Built into this app as well: nothing to copy or switch.
+  if (isBuiltInFeatureId(plugin.id)) return;
   const { loader } = getPluginRuntime();
   let local = loader.get(plugin.id);
   const mode = local

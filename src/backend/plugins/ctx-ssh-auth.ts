@@ -26,7 +26,12 @@ import {
   warmPluginGrants,
 } from "./permissions.js";
 import { randomBytes } from "node:crypto";
-import { getActor, getActorSessionId } from "./actor.js";
+import { getActor } from "./actor.js";
+import {
+  ownedRateLimitKey,
+  recordFactorEnrollment,
+  removeFactorEnrollment,
+} from "../auth/factor-enrollment.js";
 import type { DisposableBag } from "./disposables.js";
 import { redactHostSecrets } from "./ctx-hosts.js";
 import { issueUserToken } from "./ctx-users.js";
@@ -855,9 +860,7 @@ export function toCoreIdentity(
   };
 }
 
-function rateLimitKeyFor(pluginId: string, key: string): string {
-  return `plugin:${pluginId}:${key}`;
-}
+const rateLimitKeyFor = ownedRateLimitKey;
 
 export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
   const pluginId = manifest.id;
@@ -1109,28 +1112,7 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
     recordEnrollment: async (userId, factorId) => {
       requireDeclared(contributes.secondFactors, factorId, "secondFactors");
       await granted();
-      const { assertSecondFactorEnrollmentAllowed } =
-        await import("../auth/core-auth.js");
-      assertSecondFactorEnrollmentAllowed();
-      const {
-        createCurrentSessionRepository,
-        createCurrentTrustedDeviceRepository,
-        createCurrentUserAuthRepository,
-      } = await import("../database/repositories/factory.js");
-      await createCurrentUserAuthRepository().recordSecondFactor(
-        userId,
-        pluginId,
-        factorId,
-      );
-      // A new factor signs the user out everywhere else and forgets trusted
-      // devices, so nothing that skipped it before keeps skipping it.
-      await createCurrentSessionRepository().revokeAllForUser(
-        userId,
-        getActor() === userId ? getActorSessionId() : undefined,
-      );
-      await createCurrentTrustedDeviceRepository().deleteByUserId(userId);
-      // The session that set it up may have been a setup only one.
-      await createCurrentSessionRepository().clearRestrictionForUser(userId);
+      await recordFactorEnrollment(pluginId, factorId, userId);
       await audit("auth_factor_enrolled", `${factorId} for ${userId}`, {
         success: true,
       });
@@ -1139,13 +1121,7 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
     removeEnrollment: async (userId, factorId) => {
       requireDeclared(contributes.secondFactors, factorId, "secondFactors");
       await granted();
-      const { createCurrentUserAuthRepository } =
-        await import("../database/repositories/factory.js");
-      await createCurrentUserAuthRepository().removeSecondFactor(
-        userId,
-        pluginId,
-        factorId,
-      );
+      await removeFactorEnrollment(pluginId, factorId, userId);
       await audit("auth_factor_removed", `${factorId} for ${userId}`, {
         success: true,
       });

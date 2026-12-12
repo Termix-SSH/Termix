@@ -1,0 +1,50 @@
+/**
+ * The one list of features built into core. Core may name these ids; any
+ * other plugin id stays out of core code (scripts/check-plugin-ids.cjs).
+ */
+
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { BuiltInFeature } from "./types.js";
+import { manifest as hostStatus } from "./host-status/manifest.js";
+import { manifest as totp } from "./totp/manifest.js";
+import { migrations as totpMigrations } from "./totp/migrations.js";
+import { manifest as webauthn } from "./webauthn/manifest.js";
+import { migrations as webauthnMigrations } from "./webauthn/migrations.js";
+
+export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
+  {
+    manifest: hostStatus,
+    load: () => import("./host-status/index.js"),
+  },
+  {
+    manifest: totp,
+    migrations: totpMigrations,
+    load: () => import("./totp/index.js"),
+  },
+  {
+    manifest: webauthn,
+    migrations: webauthnMigrations,
+    load: () => import("./webauthn/index.js"),
+  },
+];
+
+export const BUILT_IN_FEATURE_IDS: ReadonlySet<string> = new Set(
+  BUILT_IN_FEATURES.map((feature) => feature.manifest.id),
+);
+
+export function isBuiltInFeatureId(id: string | null | undefined): boolean {
+  return !!id && BUILT_IN_FEATURE_IDS.has(id);
+}
+
+export function getBuiltInFeature(id: string): BuiltInFeature | undefined {
+  return BUILT_IN_FEATURES.find((feature) => feature.manifest.id === id);
+}
+
+/**
+ * Where a feature's code sits. Nothing is ever served from here: built-in
+ * features have no plugin assets.
+ */
+export function builtInFeatureDir(id: string): string {
+  return path.join(path.dirname(fileURLToPath(import.meta.url)), id);
+}

@@ -11,6 +11,7 @@
  */
 
 import { randomUUID } from "node:crypto";
+import { isOfficialPlugin } from "../plugins/isolation.js";
 import {
   capText,
   matchesWhen,
@@ -270,8 +271,7 @@ async function prepare(request: OperationRequest): Promise<Prepared> {
 
   // A claim by the plugin, so only signed official plugins are taken at
   // their word when rules decide what needs a person.
-  const official =
-    plugin.source === "bundled" || plugin.signedTier === "official";
+  const official = isOfficialPlugin(plugin);
   const effectiveRisk: OperationRisk =
     !official && action.risk === "read" ? "change" : action.risk;
 

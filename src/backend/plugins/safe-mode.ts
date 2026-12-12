@@ -13,10 +13,13 @@ function isLookPlugin(manifest: PluginManifest): boolean {
   );
 }
 
-/** Layout and theme plugins, plus the plugins they need to start. */
-export function safeModePluginIds(
-  plugins: { id: string; manifest: PluginManifest }[],
-): Set<string> {
+type SafeModePlugin = { id: string; manifest: PluginManifest; source?: string };
+
+/**
+ * Layout and theme plugins, plus the plugins they need to start. Features
+ * built into core are part of core and always start.
+ */
+export function safeModePluginIds(plugins: SafeModePlugin[]): Set<string> {
   const byId = new Map(plugins.map((plugin) => [plugin.id, plugin]));
   const allowed = new Set<string>();
   const add = (id: string) => {
@@ -28,7 +31,9 @@ export function safeModePluginIds(
     }
   };
   for (const plugin of plugins) {
-    if (isLookPlugin(plugin.manifest)) add(plugin.id);
+    if (plugin.source === "builtin" || isLookPlugin(plugin.manifest)) {
+      add(plugin.id);
+    }
   }
   return allowed;
 }
@@ -36,7 +41,7 @@ export function safeModePluginIds(
 /** Whether a plugin may run now. Always true outside safe mode. */
 export function mayRunInSafeMode(
   pluginId: string,
-  plugins: { id: string; manifest: PluginManifest }[],
+  plugins: SafeModePlugin[],
 ): boolean {
   return !safeModeOn() || safeModePluginIds(plugins).has(pluginId);
 }

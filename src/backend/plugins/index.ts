@@ -194,6 +194,11 @@ async function seedPlugins(
         version: plugin.manifest.version,
         source: plugin.source,
         manifestJson,
+        // A built-in feature is part of core and always on, whatever its
+        // plugin was before.
+        ...(plugin.source === "builtin" && existing.state !== "enabled"
+          ? { state: "enabled", lastError: null }
+          : {}),
       });
       continue;
     }
@@ -202,7 +207,7 @@ async function seedPlugins(
       id: plugin.id,
       name: plugin.manifest.name,
       version: plugin.manifest.version,
-      tier: plugin.source === "bundled" ? "bundled" : "community",
+      tier: plugin.source === "user" ? "community" : "bundled",
       source: plugin.source,
       state: initialPluginState(plugin.id, plugin.source, fresh),
       manifestJson,
@@ -242,7 +247,7 @@ async function syncCapabilityGrants(loaded: LoadedPlugin[]): Promise<void> {
       );
     }
 
-    if (plugin.source !== "bundled") continue;
+    if (plugin.source === "user") continue;
 
     const granted = new Set(existing.map((grant) => grant.capability));
     for (const capability of declared) {

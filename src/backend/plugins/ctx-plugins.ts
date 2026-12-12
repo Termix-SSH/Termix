@@ -21,7 +21,8 @@ export function createPluginPlugins(manifest: PluginManifest): PluginPlugins {
         .map((plugin) => ({
           id: plugin.id,
           version: plugin.manifest.version,
-          source: plugin.source,
+          // A built-in feature reads as shipped, which plugins already know.
+          source: plugin.source === "builtin" ? "bundled" : plugin.source,
           state: plugin.state,
         }));
     },

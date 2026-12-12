@@ -39,6 +39,8 @@ export interface PluginFrontendInfo {
   themeVersion: string | null;
   /** "frame": the UI runs in sandboxed frames. "page": inside the shell. */
   frontendIsolation: FrontendIsolation;
+  /** Built into core: its UI ships in core's bundle, nothing is served. */
+  builtIn?: boolean;
 }
 
 /** Where a theme's CSS is served: /plugin-assets/<id>/_themes/<theme>.css. */
@@ -120,6 +122,9 @@ export function describePluginFrontend(
     frontendIsolation: "page",
   };
   if (!plugin) return none;
+  if (plugin.source === "builtin") {
+    return { ...none, frontend: true, builtIn: true };
+  }
   none.frontendIsolation = frontendIsolation(plugin);
 
   const themes = [...themeFiles(plugin).values()].filter(fileExists);
@@ -208,6 +213,7 @@ export function resolvePluginAsset(
   plugin: AssetPlugin,
   requestPath: string,
 ): string | null {
+  if (plugin.source === "builtin") return null;
   const clean = requestPath.replace(/^\/+/, "");
   if (!clean || clean.includes("\0") || clean.includes("\\")) return null;
   if (!/\.(js|css|json|map)$/.test(clean)) return null;

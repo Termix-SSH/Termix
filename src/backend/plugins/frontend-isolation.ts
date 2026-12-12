@@ -32,6 +32,8 @@ export function frontendIsolation(plugin: {
   source?: string;
   signedTier?: string;
 }): FrontendIsolation {
+  // A built-in feature's UI is part of core's own bundle.
+  if (plugin.source === "builtin") return "page";
   if (isLegacyPluginApi(String(plugin.manifest.engine?.api ?? ""))) {
     return "page";
   }

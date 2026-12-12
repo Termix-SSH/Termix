@@ -52,6 +52,11 @@ import {
 } from "./ctx.js";
 import { waitForRequirements } from "./service-registry.js";
 import { recordConflict } from "./conflicts.js";
+import {
+  BUILT_IN_FEATURES,
+  builtInFeatureDir,
+  isBuiltInFeatureId,
+} from "../features/list.js";
 import { makeTreeReadable } from "./readable-tree.js";
 import { tablePrefix } from "@termix-ssh/plugin-sdk/db";
 
@@ -64,7 +69,8 @@ export type PluginState =
   | "blocked"
   | "failed";
 
-export type PluginSource = "bundled" | "user";
+/** "builtin" is a feature that is part of core and runs in its process. */
+export type PluginSource = "bundled" | "user" | "builtin";
 
 /** Defaults for the runtime error budget. Both are configurable. */
 const DEFAULT_ERROR_THRESHOLD = 5;
@@ -245,6 +251,7 @@ export class PluginLoader {
     if (!PLUGIN_ID_PATTERN.test(pluginId)) {
       throw new Error(`invalid plugin id "${pluginId}"`);
     }
+    if (isBuiltInFeatureId(pluginId)) throw new BuiltInFeatureIdError(pluginId);
     const plugin = await this.load(
       path.join(getBundledPluginsDir(), pluginId),
       "bundled",
@@ -288,6 +295,10 @@ export class PluginLoader {
       throw new Error(
         `Plugin ${manifest.id} needs Termix ${manifest.engine.termix}, but this is ${getLocalVersion()}`,
       );
+    }
+
+    if (source !== "builtin" && isBuiltInFeatureId(manifest.id)) {
+      throw new BuiltInFeatureIdError(manifest.id);
     }
 
     if (path.basename(dir) !== manifest.id) {
@@ -361,7 +372,7 @@ export class PluginLoader {
     this.bundledVersions.clear();
     this.skippedPlugins = [];
     await removeStaleStaging();
-    const loaded: LoadedPlugin[] = [];
+    const loaded: LoadedPlugin[] = this.registerBuiltIns();
     // Every bundled folder name, loaded or not: a bundled plugin that fails
     // to load must not leave its id free for a user plugin to take.
     const bundledIds = new Set<string>();
@@ -377,7 +388,11 @@ export class PluginLoader {
       const entries = await fs.promises.readdir(root, { withFileTypes: true });
       if (source === "bundled") {
         for (const entry of entries) {
-          if (!entry.isDirectory() || this.uninstalled.has(entry.name)) {
+          if (
+            !entry.isDirectory() ||
+            this.uninstalled.has(entry.name) ||
+            isBuiltInFeatureId(entry.name)
+          ) {
             continue;
           }
           bundledIds.add(entry.name);
@@ -394,6 +409,10 @@ export class PluginLoader {
 
         const dir = path.join(root, entry.name);
         if (source === "bundled" && this.uninstalled.has(entry.name)) continue;
+        if (entry.isDirectory() && isBuiltInFeatureId(entry.name)) {
+          ignoreBuiltInCopy(entry.name, root);
+          continue;
+        }
         try {
           if (isArtifact) {
             const plugin = await this.loadArtifact(dir, bundledIds);
@@ -425,6 +444,10 @@ export class PluginLoader {
           loaded.push(plugin);
         } catch (error) {
           // A newer image ships a newer copy, so the old update can go.
+          if (error instanceof BuiltInFeatureIdError) {
+            ignoreBuiltInCopy(error.pluginId, root);
+            continue;
+          }
           if (isArtifact && error instanceof SupersededUpdateError) {
             await fs.promises.rm(dir, { force: true }).catch(() => {});
             await fs.promises.rm(`${dir}.sig`, { force: true }).catch(() => {});
@@ -446,6 +469,24 @@ export class PluginLoader {
     }
 
     return loaded;
+  }
+
+  /** The features built into core, listed like plugins. Starts nothing. */
+  private registerBuiltIns(): LoadedPlugin[] {
+    return BUILT_IN_FEATURES.map(({ manifest }) => {
+      const plugin: LoadedPlugin = {
+        id: manifest.id,
+        dir: builtInFeatureDir(manifest.id),
+        source: "builtin",
+        manifest,
+        state: "loaded",
+        handle: null,
+        lastError: null,
+        errorTimestamps: [],
+      };
+      this.plugins.set(manifest.id, plugin);
+      return plugin;
+    });
   }
 
   /**
@@ -526,6 +567,7 @@ export class PluginLoader {
       if (!PLUGIN_ID_PATTERN.test(id)) {
         throw new Error(`${path.basename(file)} has no valid manifest id`);
       }
+      if (isBuiltInFeatureId(id)) throw new BuiltInFeatureIdError(id);
 
       const isUpdate = bundledIds.has(id);
       const replaced = isUpdate ? this.plugins.get(id) : undefined;
@@ -690,6 +732,11 @@ export class PluginLoader {
 
     if (plugin.state === "active" || plugin.state === "activating") return;
 
+    if (plugin.source === "builtin") {
+      await this.activateBuiltIn(plugin);
+      return;
+    }
+
     if (
       plugin.manifest.runtime === "desktop" &&
       process.env.ELECTRON_EMBEDDED !== "true"
@@ -729,6 +776,32 @@ export class PluginLoader {
 
     const entryPath = getPluginBackendEntry(plugin.dir, plugin.manifest);
     await this.activateSandboxed(plugin, entryPath);
+  }
+
+  /**
+   * Starts a feature built into core in this process. A failure marks it
+   * failed and is logged, the same as a plugin that would not start.
+   */
+  private async activateBuiltIn(plugin: LoadedPlugin): Promise<void> {
+    plugin.state = "activating";
+    plugin.lastError = null;
+    try {
+      const { startBuiltInFeature } = await import("../features/runtime.js");
+      plugin.handle = await startBuiltInFeature(plugin.manifest);
+      plugin.state = "active";
+      plugin.errorTimestamps = [];
+      if (!this.activationOrder.includes(plugin.id)) {
+        this.activationOrder.push(plugin.id);
+      }
+      pluginLogger.success(`Started built-in feature ${plugin.id}`, {
+        operation: "plugin_activate",
+      });
+    } catch (error) {
+      plugin.lastError = error instanceof Error ? error.message : String(error);
+      plugin.state = "failed";
+      plugin.handle = null;
+      throw error instanceof Error ? error : new Error(plugin.lastError);
+    }
   }
 
   /**
@@ -1009,6 +1082,16 @@ function withTimeout<T>(
 
 const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
+/** A plugin package that uses the id of a feature built into core. */
+export class BuiltInFeatureIdError extends Error {
+  constructor(readonly pluginId: string) {
+    super(
+      `"${pluginId}" is built into Termix, so a plugin with this id is ignored`,
+    );
+    this.name = "BuiltInFeatureIdError";
+  }
+}
+
 /** An installed update that the bundled copy has caught up with. */
 export class SupersededUpdateError extends Error {
   constructor(id: string, version: string, bundledVersion: string) {
@@ -1110,4 +1193,12 @@ export async function removeStaleStaging(): Promise<void> {
       .rm(path.join(root, entry.name), { recursive: true, force: true })
       .catch(() => {});
   }
+}
+
+/** A plugin copy of a built-in feature: its files and data stay as they are. */
+function ignoreBuiltInCopy(pluginId: string, root: string): void {
+  pluginLogger.info(
+    `Ignoring the plugin copy of ${pluginId} in ${root}: it is built into Termix now`,
+    { operation: "plugin_load" },
+  );
 }

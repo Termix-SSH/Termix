@@ -278,13 +278,16 @@ export interface CreatePluginRouterArgs {
   manifest: PluginManifest;
   options?: PluginRouterOptions;
   /** Records a runtime error against the plugin's error budget. */
-  reportError: (error: unknown) => void;
+  reportError?: (error: unknown) => void;
+  /** A feature built into core: no grant to check. */
+  builtIn?: boolean;
 }
 
 export function createPluginRouter({
   manifest,
   options,
   reportError,
+  builtIn = false,
 }: CreatePluginRouterArgs): Router {
   const pluginId = manifest.id;
   if (routers.has(pluginId)) {
@@ -332,6 +335,10 @@ export function createPluginRouter({
   // point and refuses every request through it, which is the same outcome a
   // revoke should have and takes effect without a restart.
   outer.use((req: Request, res: Response, next: NextFunction) => {
+    if (builtIn) {
+      next();
+      return;
+    }
     void (async () => {
       try {
         const granted = await hasCapability(
@@ -445,7 +452,7 @@ export function createPluginRouter({
       // A bad body or a 4xx is the caller's fault, and an anonymous caller
       // must never be able to spend the plugin's error budget: five junk
       // requests to a public route would otherwise switch the plugin off.
-      if (status === null && authenticated) reportError(error);
+      if (status === null && authenticated) reportError?.(error);
       if (status !== null) {
         if (!res.headersSent) {
           res.status(status).json({ error: "Invalid request" });

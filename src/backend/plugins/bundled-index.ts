@@ -151,9 +151,10 @@ export function startsEnabled(pluginId: string): boolean {
  */
 export function initialPluginState(
   pluginId: string,
-  source: "bundled" | "user",
+  source: "bundled" | "user" | "builtin",
   _freshInstall: boolean,
 ): "enabled" | "disabled" {
+  if (source === "builtin") return "enabled";
   if (source !== "bundled") return "disabled";
   return startsEnabled(pluginId) ? "enabled" : "disabled";
 }
