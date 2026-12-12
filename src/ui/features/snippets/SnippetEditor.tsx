@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useHosts, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import { Code2, FileText, Server, Zap } from "lucide-react";
+import { rowPress } from "./row-press";
 import {
   Checkbox,
   FormFooter,
@@ -250,11 +251,10 @@ export function SnippetEditor({
                     const id = Number(host.id);
                     const selected = values.hostIds.includes(id);
                     return (
-                      <button
+                      <div
                         key={host.id}
-                        type="button"
-                        onClick={() => toggleHost(id)}
-                        className={`flex items-center gap-2 px-2.5 py-1.5 text-left border-b border-border/40 last:border-b-0 transition-colors ${
+                        {...rowPress(() => toggleHost(id))}
+                        className={`flex cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left border-b border-border/40 last:border-b-0 transition-colors ${
                           selected
                             ? "bg-accent-brand/[0.07]"
                             : "hover:bg-muted/40"
@@ -263,6 +263,7 @@ export function SnippetEditor({
                         <Checkbox
                           checked={selected}
                           tabIndex={-1}
+                          aria-hidden
                           className="pointer-events-none"
                         />
                         <Server className="size-3 shrink-0 text-muted-foreground/60" />
@@ -272,7 +273,7 @@ export function SnippetEditor({
                         <span className="text-[11px] text-muted-foreground/60 font-mono truncate shrink-0 max-w-[45%]">
                           {host.ip}
                         </span>
-                      </button>
+                      </div>
                     );
                   })}
                 </div>

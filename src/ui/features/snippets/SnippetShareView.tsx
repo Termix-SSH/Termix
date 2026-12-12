@@ -31,6 +31,7 @@ import type {
 } from "./snippets-api";
 import { errorMessage, type Snippet, type SnippetAccessEntry } from "./types";
 import { docsUrl } from "./docs";
+import { rowPress } from "./row-press";
 
 export type ShareTarget =
   { kind: "snippet"; snippet: Snippet } | { kind: "folder"; name: string };
@@ -172,12 +173,13 @@ export function SnippetShareView({
   }
 
   const rowClass = (selected: boolean) =>
-    `flex items-center gap-2 px-2.5 py-1.5 text-xs text-left border-b border-border/50 last:border-0 transition-colors shrink-0 ${selected ? "bg-accent-brand/10 text-accent-brand" : "hover:bg-muted/40"}`;
+    `flex cursor-pointer items-center gap-2 px-2.5 py-1.5 text-xs text-left border-b border-border/50 last:border-0 transition-colors shrink-0 ${selected ? "bg-accent-brand/10 text-accent-brand" : "hover:bg-muted/40"}`;
 
   const checkbox = (selected: boolean) => (
     <Checkbox
       checked={selected}
       tabIndex={-1}
+      aria-hidden
       className="pointer-events-none"
     />
   );
@@ -257,17 +259,17 @@ export function SnippetShareView({
               filteredUsers.map((user) => {
                 const selected = selectedUsers.has(user.id);
                 return (
-                  <button
+                  <div
                     key={user.id}
-                    onClick={() =>
-                      setSelectedUsers((prev) => toggle(prev, user.id))
-                    }
+                    {...rowPress(() =>
+                      setSelectedUsers((prev) => toggle(prev, user.id)),
+                    )}
                     className={rowClass(selected)}
                   >
                     {checkbox(selected)}
                     <User className="size-3 text-muted-foreground shrink-0" />
                     <span className="truncate">{user.username}</span>
-                  </button>
+                  </div>
                 );
               })
             ))}
@@ -280,11 +282,11 @@ export function SnippetShareView({
               filteredRoles.map((role) => {
                 const selected = selectedRoles.has(role.id);
                 return (
-                  <button
+                  <div
                     key={role.id}
-                    onClick={() =>
-                      setSelectedRoles((prev) => toggle(prev, role.id))
-                    }
+                    {...rowPress(() =>
+                      setSelectedRoles((prev) => toggle(prev, role.id)),
+                    )}
                     className={rowClass(selected)}
                   >
                     {checkbox(selected)}
@@ -292,7 +294,7 @@ export function SnippetShareView({
                     <span className="truncate">
                       {role.displayName || role.name}
                     </span>
-                  </button>
+                  </div>
                 );
               })
             ))}
