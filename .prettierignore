@@ -11,3 +11,5 @@ db
 *.min.css
 openapi.json
 drizzle/
+src/backend/features/*/mobile-frame
+src/backend/features/remote-desktop/engine/wasm
