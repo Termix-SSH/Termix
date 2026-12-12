@@ -1,8 +1,8 @@
 /**
- * The onboarding defaults and the default look of the bundled plugins, from
- * dist/plugins/bundled-index.json (written by scripts/build-plugins.cjs from
- * docker/bundled-plugins.json). Core never names plugins, so which ones a
- * fresh install keeps lives in that file and not here.
+ * The onboarding defaults and the default look of plugins staged in
+ * dist/plugins, from an optional dist/plugins/bundled-index.json. Termix ships
+ * no plugins, so only development and test runs stage any, and without the
+ * file every staged plugin counts as recommended.
  */
 
 import fs from "node:fs";
@@ -18,14 +18,7 @@ export interface OnboardingDefaults {
 
 type Recommended = boolean | "desktop";
 
-export interface BundledCatalogEntry {
-  tier: string;
-  version?: string;
-}
-
 interface BundledIndex {
-  profile?: string;
-  catalog?: Record<string, BundledCatalogEntry>;
   plugins: Record<
     string,
     {
@@ -52,14 +45,7 @@ export function readBundledIndex(): BundledIndex | null {
     );
     cached =
       raw && typeof raw.plugins === "object" && raw.plugins
-        ? {
-            plugins: raw.plugins,
-            profile: typeof raw.profile === "string" ? raw.profile : undefined,
-            catalog:
-              raw.catalog && typeof raw.catalog === "object"
-                ? raw.catalog
-                : undefined,
-          }
+        ? { plugins: raw.plugins }
         : null;
   } catch {
     cached = null;
@@ -113,26 +99,6 @@ export function onboardingDefaults(pluginId: string): OnboardingDefaults {
       configured,
     consent: entry?.consent === true,
   };
-}
-
-const PROFILES = ["minimal", "standard", "full"];
-
-/**
- * Plugins the image's profile ships (its tier and every smaller one), with
- * the version it pins. Read from the bundled index, so core never names them.
- */
-export function shippedCatalog(): Map<string, BundledCatalogEntry> {
-  const index = readBundledIndex();
-  const out = new Map<string, BundledCatalogEntry>();
-  if (!index?.catalog) return out;
-  const rank = PROFILES.indexOf(index.profile ?? "standard");
-  for (const [id, entry] of Object.entries(index.catalog)) {
-    if (!entry || typeof entry !== "object") continue;
-    const tier = PROFILES.indexOf(entry.tier);
-    if (tier === -1 || rank === -1 || tier > rank) continue;
-    out.set(id, entry);
-  }
-  return out;
 }
 
 /** Whether a shipped plugin should be on when an install first sees it. */

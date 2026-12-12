@@ -204,70 +204,25 @@ const ready = await check("local-account", async () => {
   assert.equal(await page.locator("input[type=password]:visible").count(), 0);
 });
 if (ready) {
-  await check("bundled-plugins", async () => {
-    let states = await page.evaluate(async () => {
-      async function call(route, body) {
-        const jwt = localStorage.getItem("jwt");
-        const response = await fetch(
-          "http://localhost:" + window.electronAPI.backendPort + route,
-          {
-            method: body ? "POST" : "GET",
-            credentials: "include",
-            headers: {
-              "content-type": "application/json",
-              ...(jwt ? { Authorization: "Bearer " + jwt } : {}),
-            },
-            body: body && JSON.stringify(body),
-          },
-        );
-        if (!response.ok) throw Error(route + " returned " + response.status);
-        return response.json();
-      }
-      const bundled = (await call("/plugins")).filter(
-        (p) => p.source === "bundled",
+  await check("no-shipped-plugins", async () => {
+    const plugins = await page.evaluate(async () => {
+      const jwt = localStorage.getItem("jwt");
+      const response = await fetch(
+        "http://localhost:" + window.electronAPI.backendPort + "/plugins",
+        {
+          credentials: "include",
+          headers: jwt ? { Authorization: "Bearer " + jwt } : {},
+        },
       );
-      if (bundled.some((p) => p.state !== "active"))
-        await call("/plugins/onboarding/apply", {
-          choices: Object.fromEntries(bundled.map((p) => [p.id, "enabled"])),
-        });
-      return (await call("/plugins")).filter((p) => p.source === "bundled");
+      if (!response.ok) throw Error("/plugins returned " + response.status);
+      return response.json();
     });
-    const expected = JSON.parse(
-      fs.readFileSync("docker/bundled-plugins.json"),
-    ).plugins.filter((p) => p.tier !== "full");
-    assert(expected.length);
-    // Plugins still starting on a slow runner are not failures yet.
-    const settled = () =>
-      expected.every(
-        (plugin) =>
-          !["loaded", "activating"].includes(
-            states.find((p) => p.id === plugin.id)?.state,
-          ),
-      );
-    await until(async () => {
-      if (settled()) return true;
-      states = await page.evaluate(async () => {
-        const jwt = localStorage.getItem("jwt");
-        const response = await fetch(
-          "http://localhost:" + window.electronAPI.backendPort + "/plugins",
-          {
-            credentials: "include",
-            headers: jwt ? { Authorization: "Bearer " + jwt } : {},
-          },
-        );
-        if (!response.ok) return [];
-        return (await response.json()).filter((p) => p.source === "bundled");
-      });
-      return settled();
-    }, 60000).catch(() => {});
-    for (const plugin of expected)
-      assert.equal(
-        states.find((p) => p.id === plugin.id)?.state,
-        "active",
-        plugin.id,
-      );
-    await page.reload();
-    await toShell();
+    // The app ships its built-in features and no plugin.
+    assert.deepEqual(
+      plugins.filter((p) => p.source === "bundled").map((p) => p.id),
+      [],
+    );
+    assert(plugins.some((p) => p.source === "builtin"));
   });
   await check("palette", async () => {
     await page.keyboard.press(

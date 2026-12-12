@@ -55,8 +55,7 @@
     "build:sdk": "npm run build --workspace @termix-ssh/plugin-sdk && node scripts/build-sdk-host.mjs",
     "build:plugins": "node scripts/build-plugins.cjs",
     "build:frame": "vite build -c packages/plugin-kit/vite.config.ts",
-    "build:engine": "node scripts/remote-desktop-engine/build-engine.mjs",
-    "plugins:pin": "node scripts/pin-bundled-plugins.cjs"
+    "build:engine": "node scripts/remote-desktop-engine/build-engine.mjs"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",

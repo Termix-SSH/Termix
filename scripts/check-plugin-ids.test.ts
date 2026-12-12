@@ -78,26 +78,13 @@ describe("scan", () => {
 });
 
 describe("scan beyond src", () => {
-  it("knows ids from bundled-plugins.json", () => {
+  it("knows every official id, but not core words alone", () => {
     const dir = fixture({
-      "docker/bundled-plugins.json": JSON.stringify({
-        plugins: [{ id: "extra-thing", source: "tmxplug" }],
-      }),
-      "src/ui/x.ts": 'const route = "/plugin-ws/extra-thing/c2s";\n',
-    });
-    expect(scan(dir)["src/ui/x.ts"]).toContain("/plugin-ws/extra-thing");
-  });
-
-  it("knows ids from plugin-tiers.json, but not core words alone", () => {
-    const dir = fixture({
-      "docker/plugin-tiers.json": JSON.stringify({
-        plugins: { "next-thing": { tier: "full" }, notes: { tier: "full" } },
-      }),
-      "src/ui/x.ts": 'const a = "next-thing";\nconst b = "notes";\n',
+      "src/ui/x.ts": 'const a = "ups-manager";\nconst b = "notes";\n',
       "src/ui/y.ts": 'const route = "/plugin-api/notes/list";\n',
     });
     expect(scan(dir)).toEqual({
-      "src/ui/x.ts": ["next-thing"],
+      "src/ui/x.ts": ["ups-manager"],
       "src/ui/y.ts": ["/plugin-api/notes"],
     });
   });
@@ -154,12 +141,9 @@ describe("built-in features", () => {
     });
   });
 
-  it("counts a built-in id from bundled-plugins.json as built in", () => {
+  it("counts an official id with a feature folder as built in", () => {
     const dir = fixture({
       ...feature,
-      "docker/bundled-plugins.json": JSON.stringify({
-        plugins: [{ id: "docker", source: "tmxplug" }],
-      }),
       "src/ui/x.ts": 'const a = "docker";\n',
     });
     expect(scan(dir)).toEqual({});

@@ -108,13 +108,6 @@ function stageLocal(parents, repos, workDir, pinnedDir) {
       ids.push(entry.name);
     }
   }
-  const pinned = lib.loadBundledPlugins(coreDir);
-  const index = lib.buildBundledIndex(pinned, ids, "full");
-  fs.writeFileSync(
-    path.join(target, "bundled-index.json"),
-    `${JSON.stringify(index, null, 2)}
-`,
-  );
   log(`staged ${builds.size} local plugin build(s)`);
   return target;
 }

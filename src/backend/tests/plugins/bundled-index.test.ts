@@ -8,7 +8,6 @@ import {
   isDefaultLookPlugin,
   onboardingDefaults,
   resetBundledIndexCache,
-  shippedCatalog,
 } from "../../plugins/bundled-index.js";
 
 let dir: string;
@@ -108,40 +107,6 @@ describe("initialPluginState", () => {
   it("never enables a plugin dropped into the data directory", () => {
     expect(initialPluginState("kept", "user", true)).toBe("disabled");
     expect(initialPluginState("kept", "user", false)).toBe("disabled");
-  });
-});
-
-describe("shippedCatalog", () => {
-  it("is empty for an index without a catalog", () => {
-    writeIndex({});
-    expect(shippedCatalog().size).toBe(0);
-  });
-
-  it("keeps the pins of the image's tier and smaller ones", () => {
-    writeIndex(
-      {},
-      {
-        profile: "standard",
-        catalog: {
-          look: { tier: "minimal", version: "1.0.0" },
-          ops: { tier: "standard", version: "1.0.0" },
-          big: { tier: "full", version: "2.0.0" },
-          odd: { tier: "huge" },
-        },
-      },
-    );
-    expect([...shippedCatalog().keys()].sort()).toEqual(["look", "ops"]);
-  });
-
-  it("follows a minimal image", () => {
-    writeIndex(
-      {},
-      {
-        profile: "minimal",
-        catalog: { look: { tier: "minimal" }, ops: { tier: "standard" } },
-      },
-    );
-    expect([...shippedCatalog().keys()]).toEqual(["look"]);
   });
 });
 

@@ -10,8 +10,7 @@
  * literals are read too, so /^\/plugin-api\/docker/ counts the same as
  * "/plugin-api/docker".
  *
- * Plugin ids are the official ones below plus anything in
- * docker/bundled-plugins.json and docker/plugin-tiers.json. electron/ and
+ * Plugin ids are every official one, listed below. electron/ and
  * vite.config.ts are read as well.
  *
  * src/backend/tests, src/ui/tests and src/ui/locales are exempt, and so is
@@ -33,42 +32,82 @@ const OFFICIAL_IDS = [
   "acme-ssl",
   "ai",
   "alerts",
+  "ansible",
   "audit-tools",
   "automations",
+  "backups",
+  "certificates",
   "classic-layout",
   "classic-themes",
+  "cloud-providers",
   "credential-tools",
+  "cron",
+  "databases",
+  "dns",
   "docker",
   "file-manager",
+  "firewall",
   "fleets",
+  "git",
   "homepage",
+  "host-layout",
   "host-metrics",
   "host-status",
+  "hosts-config",
   "import-export",
+  "ip-kvm",
+  "kubernetes",
   "ldap",
+  "log-search",
+  "login-security",
+  "network-devices",
   "network-topology",
+  "notes",
+  "object-storage",
+  "operations-center",
   "opkssh",
+  "original-layout",
+  "out-of-band",
+  "package-manager",
+  "privileged-access",
+  "process-manager",
   "proxmox",
   "remote-desktop",
+  "reverse-proxy",
+  "samba",
+  "scim",
   "secret-sources",
+  "security-center",
   "serial",
+  "service-manager",
   "session-recording",
   "session-sharing",
+  "simple-layout",
   "snippets",
   "ssh-terminal",
   "sso",
   "step-ca",
+  "storage-health",
+  "sync",
   "tailscale",
   "telemetry",
+  "terminal-layout",
   "termix-identity",
   "tmux-monitor",
   "totp",
   "tunnels",
+  "ups-manager",
+  "uptime",
+  "user-manager",
   "vault",
+  "virtual-machines",
   "wake-on-lan",
+  "wall-display",
   "warpgate",
   "web-endpoint",
+  "web-servers",
   "webauthn",
+  "wireguard",
   "workspaces",
 ];
 
@@ -77,8 +116,6 @@ function paths(root) {
   return {
     root,
     src,
-    bundled: path.join(root, "docker", "bundled-plugins.json"),
-    tiers: path.join(root, "docker", "plugin-tiers.json"),
     extra: [path.join(root, "electron"), path.join(root, "vite.config.ts")],
     features: path.join(src, "backend", "features"),
     exempt: [
@@ -105,21 +142,8 @@ function builtInIds(featuresDir) {
   );
 }
 
-function pluginIds(bundledFile, tiersFile, builtIn) {
+function pluginIds(builtIn) {
   const ids = new Set(OFFICIAL_IDS);
-  if (tiersFile && fs.existsSync(tiersFile)) {
-    for (const id of Object.keys(
-      JSON.parse(fs.readFileSync(tiersFile, "utf8")).plugins ?? {},
-    )) {
-      ids.add(id);
-    }
-  }
-  if (bundledFile && fs.existsSync(bundledFile)) {
-    for (const entry of JSON.parse(fs.readFileSync(bundledFile, "utf8"))
-      .plugins ?? []) {
-      if (typeof entry?.id === "string") ids.add(entry.id);
-    }
-  }
   for (const id of builtIn) ids.delete(id);
   return ids;
 }
@@ -173,8 +197,8 @@ function regexLiterals(source) {
 }
 
 function scan(root = path.resolve(__dirname, "..")) {
-  const { src, bundled, tiers, features, extra, exempt } = paths(root);
-  const ids = pluginIds(bundled, tiers, builtInIds(features));
+  const { src, features, extra, exempt } = paths(root);
+  const ids = pluginIds(builtInIds(features));
   const found = {};
   const add = (file, what) => {
     const key = path.relative(root, file).replaceAll("\\", "/");

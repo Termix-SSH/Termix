@@ -166,9 +166,9 @@ describe("parseDevArgs", () => {
       target: "docker",
       port: 9000,
       noCache: true,
-      plugins: "pinned",
+      plugins: "none",
     });
-    expect(parseDevArgs(["--pinned"]).plugins).toBe("pinned");
+    expect(() => parseDevArgs(["--pinned"])).toThrow(/Unknown option/);
     expect(parseDevArgs(["--local"]).plugins).toBe("local");
     expect(parseDevArgs(["--plugins", "../x"])).toMatchObject({
       pluginsDir: "../x",

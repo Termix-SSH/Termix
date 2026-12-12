@@ -300,16 +300,6 @@ export async function initializePlugins(
   }
 
   const fresh = await seedPlugins(loaded, options.freshInstall === true);
-  if (!fresh) {
-    const { installNewShippedPlugins, restoreMissingPlugins } =
-      await import("./manage.js");
-    for (const plugin of [
-      ...(await restoreMissingPlugins()),
-      ...(await installNewShippedPlugins()),
-    ]) {
-      loaded.push(plugin);
-    }
-  }
   await syncCapabilityGrants(loaded);
   const { noteSignerChanges } = await import("./signers.js");
   await noteSignerChanges(loaded);

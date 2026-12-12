@@ -123,9 +123,8 @@ Targets
 
 Options
   (no plugin option) Start with no plugins, only what is built into core
-  --local          Build and watch the plugin repos in ../Plugins, pinned ones fill the rest
+  --local          Build and watch the plugin repos in ../Plugins
   --plugins <dir>  Like --local with another folder of plugin repos
-  --pinned         Use only the plugins pinned in docker/bundled-plugins.json
   --db <engine>    sqlite (default), postgres or mysql. Postgres and MySQL run in Docker
   --guacd          Run guacd in Docker and use it instead of the built-in remote desktop
   --fresh          Start from empty data (first run, onboarding)
@@ -146,7 +145,7 @@ export function parseDevArgs(argv) {
   const options = {
     target: "web",
     pluginsDir: null,
-    // none, pinned or local
+    // none or local
     plugins: "none",
     db: "sqlite",
     guacd: false,
@@ -167,8 +166,7 @@ export function parseDevArgs(argv) {
     if (TARGETS.includes(arg)) options.target = arg;
     else if (arg === "-h" || arg === "--help") options.help = true;
     else if (arg === "--local") options.plugins = "local";
-    else if (arg === "--pinned" || arg === "--no-local")
-      options.plugins = "pinned";
+    else if (arg === "--no-local") options.plugins = "none";
     else if (arg === "--guacd") options.guacd = true;
     else if (arg === "--fresh") options.fresh = true;
     else if (arg === "--no-cache") options.noCache = true;

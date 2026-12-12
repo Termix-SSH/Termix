@@ -29,7 +29,6 @@
 /scripts/install-windows-sharp.cjs @LukeGus
 /scripts/latest-dev-branch.cjs @LukeGus
 /scripts/parse-dev-branch.cjs @LukeGus
-/scripts/pin-bundled-plugins.cjs @LukeGus
 /scripts/sync-version.cjs @LukeGus
 /scripts/verify-macos-sharp.cjs @LukeGus
 /scripts/check-workflow-secrets.cjs @LukeGus

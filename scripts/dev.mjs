@@ -3,7 +3,7 @@
  * and options.
  *
  * Every target builds the SDK and stages plugins (none by default, local
- * builds from ../Plugins with --local, the pinned list with --pinned), then:
+ * builds from ../Plugins with --local), then:
  *
  * - web: compiles the backend in watch mode, starts it, then starts Vite. A
  *   backend or SDK change restarts the backend. A plugin change rebuilds that
@@ -699,7 +699,7 @@ async function main() {
   const localPlugins =
     pluginsDir && fs.existsSync(pluginsDir) ? pluginsDir : null;
   if (pluginsDir && !localPlugins)
-    warn(`${pluginsDir} not found, using pinned plugins`);
+    warn(`${pluginsDir} not found, starting with no plugins`);
 
   if (needsDocker(options)) {
     assertDocker();
@@ -708,18 +708,14 @@ async function main() {
 
   log("building the SDK");
   await run("npm", ["run", "build:sdk"]);
-  const noPlugins = options.plugins === "none";
   log(
     localPlugins
       ? `staging plugins with local builds from ${localPlugins}`
-      : noPlugins
-        ? "starting with no plugins (--local loads ../Plugins)"
-        : "staging pinned plugins",
+      : "starting with no plugins (--local loads ../Plugins)",
   );
   await run(process.execPath, [
     "scripts/build-plugins.cjs",
     ...(localPlugins ? ["--local", localPlugins] : []),
-    ...(noPlugins ? ["--profile", "none"] : []),
   ]);
 
   listenForKeys();

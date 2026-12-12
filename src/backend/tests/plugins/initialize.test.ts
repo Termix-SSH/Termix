@@ -21,8 +21,6 @@ vi.mock("../../database/repositories/factory.js", () => ({
 }));
 vi.mock("../../plugins/manage.js", () => ({
   applyStoredPluginChoices: async () => {},
-  restoreMissingPlugins: async () => [],
-  installNewShippedPlugins: async () => [],
   updateStuckSyncProvider: async () => {},
 }));
 vi.mock("../../plugins/revocations.js", () => ({

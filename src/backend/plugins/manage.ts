@@ -4,12 +4,10 @@
  * Plugins come from the official registry, plus the community and custom
  * registries an admin turned on (see registries.ts). With developer mode on,
  * an admin can also install a .tmxplug from a file; that skips the download,
- * sha256 and signature checks and stays marked unverified. Bundled plugins ship in the
- * image and can still be uninstalled: their files are deleted and the id is
- * recorded in the settings table, so the shipped copy is ignored from then
- * on and a reinstall downloads the plugin like any other. The one exception
- * is a default-look plugin (bundled-index.ts): the app is drawn with it, so
- * it can be disabled or swapped but never uninstalled.
+ * sha256 and signature checks and stays marked unverified. Termix ships no
+ * plugins; ones staged in dist/plugins (development and test runs) can still
+ * be uninstalled: their files are deleted and the id is recorded in the
+ * settings table, so the staged copy is ignored from then on.
  */
 
 import crypto from "node:crypto";
@@ -19,11 +17,7 @@ import path from "node:path";
 import semver from "semver";
 import { pluginLogger } from "../utils/logger.js";
 import { isLegacyPlugin, isOfficialPlugin } from "./isolation.js";
-import {
-  isDefaultLookPlugin,
-  shippedCatalog,
-  startsEnabled,
-} from "./bundled-index.js";
+import { isDefaultLookPlugin } from "./bundled-index.js";
 import { mayRunInSafeMode } from "./safe-mode.js";
 import {
   activatePlugin,
@@ -32,7 +26,6 @@ import {
   registerLoadedPlugins,
   unloadPlugin,
 } from "./index.js";
-import { missingShippedPluginIds, newShippedPluginIds } from "./boot-state.js";
 import type { LoadedPlugin, PluginLoader } from "./loader.js";
 import {
   getBundledPluginsDir,
@@ -1185,135 +1178,6 @@ export function installPlugin(
       operation: "plugin_install",
     });
     return { id: pluginId, version: release.version, state };
-  });
-}
-
-/**
- * Called at boot before plugins start. A plugin the database has on but the
- * image no longer ships (an update to a smaller image tag) is fetched from the
- * official registry, so nothing an install used goes missing. One that cannot
- * be fetched stays as it was and is tried again on the next start.
- */
-export function restoreMissingPlugins(): Promise<LoadedPlugin[]> {
-  return serialized(async () => {
-    const { createCurrentPluginRepository } = await repos();
-    const repository = createCurrentPluginRepository();
-    const { loader } = getPluginRuntime();
-    const ids = missingShippedPluginIds(
-      await repository.listAll(),
-      new Set(loader.list().map((plugin) => plugin.id)),
-      await readUninstalled(),
-    );
-    const restored: LoadedPlugin[] = [];
-    // Shown on the Plugins tab, so a plugin that could not be fetched is not
-    // listed as working. It stays on and is tried again on the next start.
-    const markMissing = (id: string, message: string) =>
-      recordState(
-        id,
-        "failed",
-        `Not in this image and could not be downloaded: ${message}`,
-      ).catch(() => {});
-    for (const [index, id] of ids.entries()) {
-      try {
-        const record = await repository.findById(id);
-        const { source, release } = await requireRelease(
-          id,
-          record?.pinnedVersion ?? undefined,
-          channelOf(record),
-          OFFICIAL_REGISTRY_ID,
-        );
-        const plugin = await swapIn(id, { release, source });
-        await repository.update(id, {
-          registryId: source.id,
-          tier: tierFor(plugin, source),
-        });
-        await grantDeclared(plugin, null);
-        restored.push(plugin);
-        pluginLogger.info(
-          `Restored ${id}@${release.version} from the registry`,
-          {
-            operation: "plugin_restore_missing",
-          },
-        );
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        pluginLogger.warn(`Could not restore ${id}: ${message}`, {
-          operation: "plugin_restore_missing",
-        });
-        await markMissing(id, message);
-        // The registry is down or offline, so the rest would fail the same way.
-        if (
-          error instanceof PluginManageError &&
-          error.code === "REGISTRY_UNREACHABLE"
-        ) {
-          for (const rest of ids.slice(index + 1))
-            await markMissing(rest, message);
-          break;
-        }
-      }
-    }
-    return restored;
-  });
-}
-
-/**
- * Called at boot on an existing install. A plugin this image's profile ships
- * that the install never had and that is not on disk is fetched from the
- * official registry and starts on only if it is recommended. Offline, nothing
- * is recorded, so the next start tries again.
- */
-export function installNewShippedPlugins(): Promise<LoadedPlugin[]> {
-  return serialized(async () => {
-    if (await isLinkedDesktop()) return [];
-    const catalog = shippedCatalog();
-    if (catalog.size === 0) return [];
-    const { createCurrentPluginRepository } = await repos();
-    const repository = createCurrentPluginRepository();
-    const { loader } = getPluginRuntime();
-    const ids = newShippedPluginIds(
-      catalog.keys(),
-      await repository.listAll(),
-      new Set(loader.list().map((plugin) => plugin.id)),
-      await readUninstalled(),
-    );
-    const added: LoadedPlugin[] = [];
-    for (const id of ids) {
-      try {
-        const { source, release } = await requireRelease(
-          id,
-          catalog.get(id)?.version,
-          "stable",
-          OFFICIAL_REGISTRY_ID,
-        );
-        const plugin = await swapIn(id, { release, source });
-        const enabled = startsEnabled(id);
-        await repository.update(id, {
-          registryId: source.id,
-          tier: "bundled",
-          state: enabled ? "enabled" : "disabled",
-          lastError: null,
-        });
-        await grantDeclared(plugin, null);
-        added.push(plugin);
-        pluginLogger.info(
-          `Added ${id}@${release.version} from the registry (${enabled ? "on" : "off"})`,
-          { operation: "plugin_install_shipped" },
-        );
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        pluginLogger.warn(`Could not add ${id}: ${message}`, {
-          operation: "plugin_install_shipped",
-        });
-        // A half made row would hide the plugin from the next try.
-        if (!loader.get(id)) await repository.delete(id).catch(() => false);
-        if (
-          error instanceof PluginManageError &&
-          error.code === "REGISTRY_UNREACHABLE"
-        )
-          break;
-      }
-    }
-    return added;
   });
 }
 
