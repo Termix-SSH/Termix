@@ -5228,6 +5228,707 @@
         "running": "Đang chạy",
         "exited": "Đã thoát ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Cảnh báo"
+      },
+      "permissions": {
+        "use": {
+          "title": "Sử dụng cảnh báo",
+          "description": "Nhận cảnh báo trong hộp thư đến và gửi chúng đến các kênh của riêng bạn."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Chung",
+          "email": "Email",
+          "mobile": "Ứng dụng di động"
+        },
+        "mobileHint": "Một điện thoại được liên kết từ ứng dụng Termix. Tắt hoặc thay đổi các cảnh báo mà nó nhận được trong cài đặt của ứng dụng.",
+        "admin": {
+          "announcements": {
+            "label": "Thông báo từ Termix",
+            "description": "Hiển thị tin tức từ đội ngũ Termix, như các thông báo bảo mật và bản phát hành, trong hộp thư đến của mọi người."
+          },
+          "retentionDays": {
+            "label": "Giữ cảnh báo trong (ngày)",
+            "description": "Các cảnh báo cũ sẽ bị xóa khỏi mọi hộp thư đến."
+          },
+          "smtpHost": {
+            "label": "Máy chủ SMTP",
+            "description": "Cần thiết cho các kênh email. Để trống để tắt email.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "Cổng SMTP",
+            "description": "Thường là 587 với STARTTLS hoặc 465 với TLS."
+          },
+          "smtpSecure": {
+            "label": "Sử dụng TLS ngay từ đầu",
+            "description": "Bật cho cổng 465. Tắt cho 587, cổng này sẽ tự nâng cấp lên TLS."
+          },
+          "smtpUser": {
+            "label": "Tên người dùng SMTP",
+            "description": "Để trống nếu máy chủ không yêu cầu đăng nhập."
+          },
+          "smtpPassword": {
+            "label": "Mật khẩu SMTP",
+            "description": "Được lưu trữ dưới dạng mã hóa."
+          },
+          "smtpFrom": {
+            "label": "Địa chỉ gửi",
+            "description": "Người gửi mà các cảnh báo xuất phát từ đó.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Cảnh báo dạng popup",
+            "description": "Những cảnh báo mới nào sẽ hiện lên dạng popup khi bạn sử dụng Termix. Chúng luôn được đưa vào hộp thư đến.",
+            "all": "Tất cả cảnh báo",
+            "warning": "Cảnh báo và nghiêm trọng",
+            "critical": "Chỉ nghiêm trọng",
+            "off": "Không có"
+          },
+          "alwaysShowActions": {
+            "label": "Luôn hiển thị nút",
+            "description": "Giữ các nút dưới mỗi cảnh báo, kênh và quy tắc luôn hiển thị. Tắt để chỉ hiển thị chúng khi di chuột qua."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Hộp thư đến",
+        "channels": "Kênh",
+        "rules": "Quy tắc phân phối"
+      },
+      "severity": {
+        "info": "Thông tin",
+        "success": "Thành công",
+        "warning": "Cảnh báo",
+        "critical": "Nghiêm trọng"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Mở",
+        "view": "Xem",
+        "viewInInbox": "Xem trong hộp thư đến",
+        "close": "Đóng",
+        "unread": "Chưa đọc",
+        "deliveryFailed_other": "{{count}} kênh thất bại",
+        "markRead": "Đánh dấu là đã đọc",
+        "markUnread": "Đánh dấu là chưa đọc",
+        "markAllRead": "Đánh dấu tất cả là đã đọc",
+        "delete": "Xóa",
+        "clearRead": "Xóa cảnh báo đã đọc",
+        "cleared_other": "Đã xóa {{count}} cảnh báo",
+        "filterAll": "Tất cả",
+        "filterUnread": "Chưa đọc",
+        "anySeverity": "Mọi mức độ nghiêm trọng",
+        "anySource": "Mọi nguồn",
+        "openAll": "Mở trong tab",
+        "empty": "Chưa có cảnh báo nào.",
+        "emptyUnread": "Bạn đã cập nhật hết rồi.",
+        "loadMore": "Tải thêm",
+        "deleteConfirm": "Xóa cảnh báo {{title}}?",
+        "clearReadConfirm": "Xóa tất cả cảnh báo đã đọc?",
+        "search": "Tìm kiếm cảnh báo",
+        "noMatches": "Không có cảnh báo nào khớp với tìm kiếm của bạn."
+      },
+      "channels": {
+        "intro": "Kênh là nơi gửi cảnh báo ra ngoài Termix. Quy tắc phân phối sẽ quyết định kênh nào được sử dụng cho từng cảnh báo.",
+        "add": "Thêm kênh",
+        "edit": "Chỉnh sửa kênh",
+        "test": "Gửi thử nghiệm",
+        "testSent": "Đã gửi cảnh báo thử nghiệm",
+        "testFailed": "Thử nghiệm thất bại: {{error}}",
+        "deleteConfirm": "Xóa kênh \"{{name}}\"?",
+        "deleted": "Đã xóa kênh",
+        "empty": "Chưa có kênh nào.",
+        "enabled": "Đã bật",
+        "needsSave": "Kênh này cần được mở và lưu lại trước khi có thể gửi cảnh báo.",
+        "name": "Tên",
+        "nameRequired": "Tên là bắt buộc",
+        "type": "Loại",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "Email"
+        },
+        "emailUnavailable": "Email cần máy chủ SMTP, do quản trị viên thiết lập trong cài đặt Cảnh báo.",
+        "webhookUrl": "URL",
+        "webhookHint": "Nhận nội dung JSON cho mỗi cảnh báo.",
+        "method": "Phương thức",
+        "headers": "Headers",
+        "headersHint": "Mỗi dòng một mục, theo định dạng Tên: giá trị. Giá trị đã lưu sẽ bị ẩn, hãy để trống để giữ nguyên.",
+        "savedKeep": "Đã lưu. Để trống để giữ nguyên",
+        "savedUrl": "Đã lưu cho {{origin}}. Để trống để giữ nguyên",
+        "bodyTemplate": "Mẫu nội dung (tùy chọn)",
+        "bodyTemplateHint": "Nội dung JSON tùy chỉnh, dành cho các dịch vụ như Mattermost. Đặt giá trị trong dấu ngoặc kép: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Để trống sẽ gửi nội dung mặc định.",
+        "telegramToken": "Mã token bot",
+        "telegramTokenHint": "Tạo bot với BotFather trên Telegram và dán mã token mà nó cung cấp.",
+        "telegramChat": "ID cuộc trò chuyện",
+        "telegramChatHint": "Cuộc trò chuyện, nhóm hoặc kênh để đăng tin, ví dụ: -1001234567890 hoặc @mychannel. Hãy thêm bot vào đó trước.",
+        "ntfyServer": "URL máy chủ",
+        "ntfyTopic": "Chủ đề",
+        "ntfyToken": "Access token (tùy chọn)",
+        "slackUrl": "URL webhook Slack",
+        "slackHint": "Thêm ứng dụng Incoming Webhooks vào không gian làm việc Slack của bạn và chọn một kênh.",
+        "teamsUrl": "URL quy trình làm việc Teams",
+        "teamsHint": "Trong kênh Teams, thêm quy trình làm việc \"Post to a channel when a webhook request is received\" và dán URL của nó.",
+        "gotifyServer": "URL máy chủ",
+        "gotifyToken": "Mã thông báo ứng dụng",
+        "gotifyTokenHint": "Tạo một ứng dụng trong Gotify ở mục Apps và dán mã thông báo của nó.",
+        "pushoverToken": "Mã thông báo ứng dụng",
+        "pushoverTokenHint": "Tạo một ứng dụng trên pushover.net và dán mã thông báo API của nó.",
+        "pushoverUser": "Khóa người dùng hoặc nhóm",
+        "pushoverUserHint": "Hiển thị trên bảng điều khiển pushover.net của bạn.",
+        "matrixServer": "URL Homeserver",
+        "matrixRoom": "ID phòng",
+        "matrixRoomHint": "Cài đặt phòng, Nâng cao, dạng !abcdef:matrix.org. Mời tài khoản bot vào phòng trước.",
+        "matrixToken": "Mã thông báo truy cập",
+        "matrixTokenHint": "Mã thông báo truy cập của tài khoản đăng bài. Hãy sử dụng một tài khoản bot riêng biệt.",
+        "discordUrl": "URL webhook Discord",
+        "discordHint": "Từ cài đặt của kênh trong Discord, mục Integrations.",
+        "discordUsername": "Tên hiển thị (tùy chọn)",
+        "discordAvatar": "URL avatar (tùy chọn)",
+        "emailTo": "Gửi đến",
+        "emailHint": "Tách nhiều địa chỉ bằng dấu phẩy.",
+        "privateNetwork": "Cho phép địa chỉ mạng riêng",
+        "privateNetworkHint": "Chỉ hoạt động với các host được quản trị viên cho phép trong danh sách endpoint riêng."
+      },
+      "rules": {
+        "intro": "Quy tắc phân phối sẽ gửi các cảnh báo khớp đến kênh của bạn. Cảnh báo vẫn luôn hiển thị trong hộp thư đến.",
+        "add": "Thêm quy tắc",
+        "edit": "Chỉnh sửa quy tắc",
+        "empty": "Chưa có quy tắc nào, nên cảnh báo chỉ hiển thị trong hộp thư đến.",
+        "needChannel": "Hãy thêm kênh trước.",
+        "enabled": "Đã bật",
+        "name": "Tên",
+        "nameRequired": "Tên là bắt buộc",
+        "match": "Cảnh báo cần gửi",
+        "matchHint": "* cho tất cả, automations.* cho tất cả từ tự động hóa, hoặc một loại cụ thể.",
+        "minSeverity": "Ít nhất",
+        "channels": "Gửi đến",
+        "channelRequired": "Chọn ít nhất một kênh",
+        "deleteConfirm": "Xóa quy tắc \"{{name}}\"?",
+        "everything": "Tất cả",
+        "summary": "{{match}}, {{severity}} trở lên, gửi đến {{channels}}"
+      },
+      "actions": {
+        "cancel": "Hủy",
+        "save": "Lưu",
+        "delete": "Xóa"
+      },
+      "widget": {
+        "name": "Dòng cảnh báo",
+        "description": "Các cảnh báo mới nhất của bạn, với cách nhanh để đánh dấu đã đọc",
+        "maxItems": "Số mục tối đa",
+        "showRead": "Hiển thị cảnh báo đã đọc",
+        "allClear": "Tất cả đã ổn",
+        "loading": "Đang tải..."
+      },
+      "plugin": {
+        "name": "Cảnh báo",
+        "description": "Một hộp thư chung cho mọi cảnh báo trong Termix, với khả năng gửi đến webhooks, ntfy, Discord và email."
+      },
+      "alertSettings": {
+        "title": "Cài đặt cảnh báo",
+        "display": "Hiển thị"
+      },
+      "card": {
+        "title": "Cảnh báo",
+        "denied": "Bạn không thể xem cảnh báo."
+      },
+      "operations": {
+        "unread": {
+          "title": "Cảnh báo chưa đọc"
+        },
+        "send": {
+          "title": "Gửi cảnh báo cho tôi",
+          "alertTitle": "Tiêu đề",
+          "body": "Nội dung",
+          "severity": "Mức độ nghiêm trọng",
+          "info": "Thông tin",
+          "success": "Thành công",
+          "warning": "Cảnh báo",
+          "critical": "Nghiêm trọng"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Chỉ số máy chủ"
+      },
+      "hostMetrics": {
+        "collecting": "Đang thu thập dữ liệu...",
+        "cpu": "CPU",
+        "memory": "Bộ nhớ",
+        "disk": "Đĩa",
+        "uptime": "Thời gian hoạt động",
+        "processes": "Quá trình",
+        "available": "Khả dụng",
+        "free": "Trống",
+        "connecting": "Đang kết nối...",
+        "connectionFailed": "Không thể kết nối đến máy chủ",
+        "cpuCores_other": "{{count}} nhân",
+        "cpuUsage": "Sử dụng CPU",
+        "memoryUsage": "Sử dụng bộ nhớ",
+        "swapUsage": "Đã dùng Swap",
+        "swapUsed": "Đã dùng",
+        "swapTotal": "Tổng",
+        "swapNone": "Chưa cấu hình swap",
+        "swapUnavailable": "Không có số liệu swap (chỉ dành cho máy chủ Linux)",
+        "swapHistoryFailed": "Không thể tải lịch sử sử dụng swap",
+        "diskUsage": "Sử dụng đĩa",
+        "selectFilesystem": "Chọn hệ thống tệp",
+        "temperature": "Nhiệt độ",
+        "highestTemperature": "Nhiệt độ cao nhất",
+        "primaryTemperatureSensor": "Cảm biến chính",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "Không phát hiện GPU. Thẻ NVIDIA cần trình điều khiển NVIDIA (cung cấp nvidia-smi), thẻ AMD cần trình điều khiển amdgpu.",
+          "driver": "Trình điều khiển {{version}}",
+          "utilization": "Tỷ lệ sử dụng",
+          "memory": "VRAM",
+          "temperature": "Nhiệt độ",
+          "power": "Công suất",
+          "fan": "Quạt",
+          "processes": "Quá trình GPU",
+          "noProcesses": "Không có quá trình nào đang sử dụng GPU"
+        },
+        "totpFailed": "Xác minh TOTP thất bại",
+        "incorrectPassphrase": "Mật khẩu không đúng. Vui lòng thử lại.",
+        "noneAuthNotSupported": "Chỉ số máy chủ không hỗ trợ loại xác thực 'none'.",
+        "noHostSelected": "Chưa chọn máy chủ",
+        "systemInfo": "Thông tin hệ thống",
+        "hostname": "Tên máy chủ",
+        "operatingSystem": "Hệ điều hành",
+        "kernel": "Nhân",
+        "seconds": "giây",
+        "networkInterfaces": "Giao diện mạng",
+        "noInterfacesFound": "Không tìm thấy giao diện mạng",
+        "noProcessesFound": "Không tìm thấy quá trình",
+        "processesTotal": "tổng cộng",
+        "processesRunning": "đang chạy",
+        "processesLoad": "tải",
+        "processesSearch": "Tìm kiếm tiến trình",
+        "processesTree": "Cây",
+        "processesCommand": "Lệnh",
+        "processesNoMatch": "Không có tiến trình phù hợp",
+        "cpuMix": "người dùng {{user}}% hệ thống {{system}}% io {{iowait}}% chiếm {{steal}}%",
+        "memoryMix": "bộ nhớ đệm {{cache}}G",
+        "loginStats": "Thống kê đăng nhập SSH",
+        "noRecentLoginData": "Không có dữ liệu đăng nhập gần đây",
+        "ports": {
+          "title": "Cổng đang lắng nghe",
+          "protocol": "Giao thức",
+          "port": "Cổng",
+          "address": "Địa chỉ",
+          "process": "Quá trình",
+          "search": "Tìm kiếm cổng...",
+          "allProtocols": "Tất cả",
+          "noData": "Không có dữ liệu cổng đang lắng nghe"
+        },
+        "firewall": {
+          "title": "Tường lửa",
+          "inactive": "Không hoạt động",
+          "rules": "quy tắc",
+          "noData": "Không có dữ liệu tường lửa",
+          "chains": "chuỗi"
+        },
+        "architecture": "Kiến trúc",
+        "refresh": "Làm mới",
+        "discardChanges": "Hủy tất cả thay đổi",
+        "cardSettings": {
+          "title": "Cài đặt {{card}}",
+          "chartSize": "Kích thước biểu đồ",
+          "compact": "Gọn",
+          "regular": "Bình thường",
+          "large": "Lớn",
+          "showCores": "Hiển thị nhân CPU",
+          "showCoreGraphs": "Hiển thị biểu đồ lịch sử theo từng nhân",
+          "showLoopback": "Hiển thị giao diện loopback",
+          "showLoad": "Hiển thị trung bình tải",
+          "showBreakdown": "Hiển thị chi tiết sử dụng",
+          "showDetails": "Hiển thị chi tiết",
+          "showProcesses": "Hiển thị tiến trình GPU",
+          "showSensors": "Hiển thị giá trị cảm biến",
+          "showFailedLogins": "Hiển thị đăng nhập thất bại",
+          "defaults": "Đặt lại cài đặt hiển thị",
+          "sizeHint": "Chiều rộng tính bằng cột lưới, tối đa 12. Để trống chiều cao để tự động vừa với nội dung.",
+          "widthColumns": "Chiều rộng theo cột",
+          "height": "Chiều cao theo px",
+          "auto": "Tự động",
+          "autoSize": "Tự động chiều cao theo nội dung",
+          "narrower": "Giảm chiều rộng thẻ",
+          "wider": "Tăng chiều rộng thẻ",
+          "shorter": "Giảm chiều cao thẻ",
+          "taller": "Tăng chiều cao thẻ",
+          "showHardware": "Hiển thị chi tiết phần cứng",
+          "showSystemCounts": "Hiển thị số lượng tiến trình, luồng, handle và thời gian hoạt động",
+          "showComposition": "Hiển thị thành phần bộ nhớ và bộ đếm commit",
+          "showActivity": "Hiển thị tốc độ thiết bị và biểu đồ lịch sử",
+          "showAddresses": "Hiển thị địa chỉ IP và DNS giao diện",
+          "showLink": "Hiển thị chi tiết adapter và kết nối"
+        },
+        "customize": "Tùy chỉnh bố cục",
+        "reset": "Đặt lại",
+        "tabLive": "Thời gian thực",
+        "editModeInstructions": "Kéo thẻ để di chuyển. Kéo cạnh hoặc góc dưới bên phải để thay đổi kích thước. Các thẻ phía dưới sẽ tự động dịch chuyển. Ctrl+Z để hoàn tác, Ctrl+Y để làm lại.",
+        "health": {
+          "warning": "Cảnh báo",
+          "failing": "Lỗi"
+        },
+        "grid": {
+          "addCard": "Thêm thẻ",
+          "empty": "Chưa có thẻ nào. Thêm một thẻ từ danh sách.",
+          "cards": "Chỉ số máy chủ"
+        },
+        "undoLayout": "Hoàn tác thay đổi bố cục (Ctrl+Z)",
+        "redoLayout": "Làm lại thay đổi bố cục (Ctrl+Y)",
+        "transfer": {
+          "open": "Xuất / Nhập",
+          "title": "Xuất và nhập",
+          "exportTitle": "Xuất",
+          "exportHint": "Lưu bố cục, kiểm tra sức khỏe và mẫu bảng điều khiển của bạn dưới dạng tệp. Khi nhập, các máy chủ sẽ được khớp theo địa chỉ và người dùng.",
+          "includeHistory": "Bao gồm lịch sử",
+          "export": "Tải xuống tệp",
+          "importTitle": "Nhập",
+          "importHint": "Chọn một tệp được tạo bởi chức năng Xuất. Các máy chủ không tìm thấy ở đây sẽ bị bỏ qua.",
+          "overwrite": "Thay thế các bố cục, kiểm tra và mẫu hiện có",
+          "choose": "Chọn tệp",
+          "invalidFile": "Đây không phải là tệp xuất của Chỉ số máy chủ.",
+          "failed": "Chuyển đổi thất bại.",
+          "result": "Đã nhập {{imported}}, cập nhật {{updated}}, bỏ qua {{skipped}}, thất bại {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Mẫu Bảng điều khiển",
+          "emptyHint": "Lưu bố cục bảng điều khiển hiện tại ở trên, sau đó chọn các host để áp dụng.",
+          "title": "Mẫu bố cục bảng điều khiển",
+          "name": "Tên mẫu",
+          "create": "Lưu bố cục hiện tại làm mẫu",
+          "createHint": "Sao chép các thẻ của bảng điều khiển này ({{count}}), thứ tự, kích thước, cột và cài đặt hiển thị.",
+          "template": "Mẫu",
+          "choose": "Chọn một mẫu",
+          "empty": "Chưa có mẫu nào",
+          "loading": "Đang tải mẫu và host...",
+          "retry": "Tải lại mẫu và host",
+          "delete": "Xóa",
+          "deleteTitle": "Xóa mẫu",
+          "deleteDescription": "Xóa {{name}}? Các bố cục đã áp dụng cho host sẽ không thay đổi.",
+          "preview": "Xem trước mẫu",
+          "previewHint": "Thẻ: {{count}}. Vị trí, kích thước thẻ và cài đặt hiển thị sẽ được sao chép.",
+          "search": "Tìm máy chủ theo tên hoặc thư mục",
+          "noHosts": "Không có máy chủ phù hợp nào có quyền truy cập bố cục",
+          "selectHost": "Chọn {{name}}",
+          "selectShown": "Chọn các máy chủ đang hiển thị",
+          "clear": "Xóa lựa chọn",
+          "selected": "Đã chọn {{count}} (tối đa {{max}})",
+          "apply": "Áp dụng cho các máy chủ đã chọn",
+          "applyTitle": "Áp dụng mẫu (đã chọn {{count}})?",
+          "applyDescription": "Thay thế bố cục bảng điều khiển trên các máy chủ này bằng {{name}} (thẻ: {{count}}). Người dùng khác, kiểm tra sức khỏe và cài đặt lấy mẫu máy chủ sẽ không thay đổi.",
+          "behavior": "Áp dụng một lần cho bố cục máy chủ đã chọn của bạn, thay thế thẻ, thứ tự, kích thước, cột và cài đặt hiển thị. Không thay đổi cài đặt kế thừa hoặc lấy mẫu máy chủ.",
+          "results": "Kết quả áp dụng",
+          "summary": "Hoàn tất: {{success}}; thất bại: {{failed}}. Các máy chủ thất bại vẫn được chọn để thử lại.",
+          "result": "Bố cục bảng điều khiển đã được thay thế",
+          "failed": "Không thể áp dụng bố cục cho máy chủ này. Hãy thử lại.",
+          "errors": {
+            "invalid_id": "ID mẫu không hợp lệ. Hãy tải lại mẫu và thử lại.",
+            "invalid_template": "Kiểm tra tên mẫu và bố cục bảng điều khiển, sau đó thử lại.",
+            "invalid_hosts": "Chọn từ 1 đến 100 máy chủ.",
+            "template_not_found": "Mẫu này không còn tồn tại. Hãy tải lại mẫu và thử lại.",
+            "access_denied": "Bạn không còn quyền truy cập vào máy chủ này.",
+            "save_failed": "Không thể lưu bố cục bảng điều khiển. Hãy thử lại."
+          },
+          "dimensions": "Chiều rộng: {{width}}; chiều cao: {{height}}",
+          "span": "{{count}} trong số 12 cột",
+          "legacySpan": "Chiều rộng {{count}} cột",
+          "auto": "Tự động",
+          "on": "Bật",
+          "off": "Tắt"
+        },
+        "managers": {
+          "healthCheck": "Kiểm tra sức khỏe",
+          "diskBreakdown": "Chi tiết ổ đĩa",
+          "topMemory": "Top theo bộ nhớ",
+          "actionDone": "{{name}} đã cập nhật",
+          "actionFailed": "Hành động thất bại",
+          "editRequired": "Bạn cần quyền chỉnh sửa host này để thay đổi nó",
+          "working": "Đang xử lý...",
+          "noHealthChecks": "Chưa cấu hình kiểm tra sức khỏe nào.",
+          "healthRun": "Chạy",
+          "healthName": "Tên",
+          "healthTarget": "Máy chủ / địa chỉ",
+          "healthAddCheck": "Thêm kiểm tra",
+          "healthInterval": "Kiểm tra mỗi (phút)",
+          "healthSaved": "Đã lưu các kiểm tra sức khỏe",
+          "healthMissingFields": "Mỗi kiểm tra cần có tên và mục tiêu hoặc lệnh",
+          "healthScript": "Kịch bản",
+          "healthCommand": "Lệnh để chạy trên máy chủ",
+          "healthKindStatus": "Thành công khi mã thoát là 0",
+          "healthKindNumber": "Số",
+          "healthKindText": "Hiển thị đầu ra",
+          "healthUnit": "Đơn vị",
+          "healthWarn": "Cảnh báo khi",
+          "healthCrit": "Thất bại khi",
+          "healthBelow": "Thấp là xấu",
+          "healthDashboard": "Hiển thị trên bảng điều khiển",
+          "healthKindHint": {
+            "status": "Thành công khi lệnh thoát với mã 0, ví dụ systemctl is-active nginx",
+            "number": "Đọc số cuối cùng mà lệnh in ra, ví dụ df --output=pcent /var/log | tail -1",
+            "text": "Hiển thị dòng đầu tiên mà lệnh in ra. Thất bại nếu mã thoát khác 0."
+          }
+        },
+        "companion": {
+          "off": "Chỉ số đã tắt cho máy chủ này."
+        },
+        "performance": {
+          "unavailable": "Không khả dụng",
+          "yes": "Có",
+          "no": "Không",
+          "enabled": "Đã bật",
+          "disabled": "Đã tắt",
+          "model": "Mẫu",
+          "currentGHz": "Tần số hiện tại",
+          "baseGHz": "Tần số cơ bản",
+          "maxGHz": "Tần số tối đa được báo cáo",
+          "sockets": "Socket",
+          "physicalCores": "Nhân vật lý",
+          "logicalCores": "Bộ xử lý logic",
+          "virtualization": "Ảo hóa",
+          "l1Bytes": "Bộ nhớ đệm L1",
+          "l2Bytes": "Bộ nhớ đệm L2",
+          "l3Bytes": "Bộ nhớ đệm L3",
+          "processes": "Quy trình",
+          "threads": "Luồng",
+          "handles": "Tay cầm",
+          "linuxFileHandles": "Tay cầm tệp mở (toàn hệ thống Linux)",
+          "uptimeSeconds": "Thời gian hoạt động",
+          "logicalProcessor": "Bộ xử lý logic {{id}}",
+          "sectionHardware": "Phần cứng",
+          "sectionCounters": "Bộ đếm hệ thống",
+          "sectionCores": "Bộ xử lý logic",
+          "sectionMemory": "Chi tiết bộ nhớ",
+          "sectionLink": "Thẻ mạng",
+          "sectionAddresses": "Địa chỉ",
+          "sectionActivity": "Hoạt động",
+          "coreHistoryUnavailable": "Lịch sử bộ xử lý logic không khả dụng trên máy chủ này.",
+          "availableBytes": "Khả dụng",
+          "compressedBytes": "Bộ nhớ vật lý bị nén",
+          "committedBytes": "Đã cam kết",
+          "commitLimitBytes": "Giới hạn cam kết",
+          "cachedBytes": "Đã lưu vào bộ nhớ đệm",
+          "pagedPoolBytes": "Vùng nhớ phân trang (Windows)",
+          "nonpagedPoolBytes": "Vùng nhớ không phân trang (Windows)",
+          "reclaimableSlabBytes": "Slab có thể thu hồi (Linux)",
+          "unreclaimableSlabBytes": "Slab không thể thu hồi (Linux)",
+          "wiredBytes": "Bộ nhớ cố định (macOS)",
+          "installedBytes": "Bộ nhớ đã cài đặt",
+          "hardwareReservedBytes": "Dành riêng cho phần cứng",
+          "speedMHz": "Tốc độ bộ nhớ đã cấu hình",
+          "slotsUsed": "Số khe đã lắp",
+          "slotsTotal": "Số khe khả dụng trên phần cứng",
+          "memoryType": "Loại bộ nhớ",
+          "formFactor": "Hình thức",
+          "linuxCommitted": "Bộ nhớ ảo đã cam kết (Linux)",
+          "linuxCached": "Bộ nhớ đệm trang + bộ đệm (Linux)",
+          "darwinCached": "Trang dựa trên tệp (macOS)",
+          "capacityBytes": "Dung lượng thiết bị",
+          "formattedBytes": "Dung lượng ổ đĩa đã định dạng",
+          "system": "Ổ đĩa hệ thống",
+          "pagefile": "Ổ đĩa tệp phân trang",
+          "media": "Phương tiện",
+          "bus": "Bus",
+          "activePercent": "Thời gian hoạt động",
+          "readBps": "Băng thông đọc",
+          "writeBps": "Băng thông ghi",
+          "latencyMs": "Độ trễ truyền trung bình",
+          "physicalDisks": "Thiết bị vật lý",
+          "diskDistinction": "Sử dụng dung lượng hệ thống tệp ở trên không phải là thời gian hoạt động của thiết bị. Các biểu đồ hoạt động bên dưới sử dụng bộ đếm của thiết bị vật lý.",
+          "adapterDetails": "chi tiết thẻ mạng",
+          "type": "Loại giao diện",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Máy chủ DNS của giao diện",
+          "linkMbps": "Tốc độ kết nối báo cáo",
+          "mac": "Địa chỉ MAC",
+          "duplex": "Song công",
+          "receive": "Nhận",
+          "send": "Gửi",
+          "compositionLabel": "Thành phần bộ nhớ: {{used}} đang sử dụng, {{available}} khả dụng",
+          "compositionHint": "Đang sử dụng / khả dụng. Bộ nhớ bị nén, nếu được báo cáo, là một phần của bộ nhớ đang sử dụng; các bộ đếm bộ nhớ đệm chồng chéo và được liệt kê riêng biệt."
+        },
+        "hostPage": {
+          "totp": "Mở Chỉ số máy chủ một lần để đăng nhập vào máy chủ này.",
+          "failed": "Không thể đọc chỉ số từ máy chủ này."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Không có dữ liệu lịch sử cho khoảng thời gian này."
+      },
+      "hosts": {
+        "tabHostMetrics": "Chỉ số máy chủ",
+        "metricsCollectionLabel": "Thu thập chỉ số",
+        "enableMetricsLabel": "Bật chỉ số",
+        "enableMetricsDesc": "Thu thập CPU, RAM, ổ đĩa và các chỉ số khác từ máy chủ này",
+        "useGlobalMetrics": "Sử dụng khoảng thời gian toàn cục",
+        "useGlobalMetricsDesc": "Ghi đè bằng khoảng thời gian chỉ số của toàn máy chủ",
+        "metricsIntervalS": "Khoảng thời gian chỉ số (giây)",
+        "metricsIntervalDesc2": "Số giây giữa các bản chụp chỉ số",
+        "excludedMountsLabel": "Điểm gắn bị loại trừ",
+        "defaultMountLabel": "Điểm gắn chính",
+        "defaultMountDesc": "Điểm gắn được hiển thị đầu tiên trên thẻ ổ đĩa và bảng điều khiển. Để trống để sử dụng / hoặc điểm gắn có nhiều dung lượng trống nhất.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Đường dẫn được giám sát tùy chỉnh",
+        "monitoredMountsDesc": "Thêm các đường dẫn không được hiển thị dưới dạng điểm gắn riêng biệt, bao gồm các đường dẫn Home Assistant được gắn liên kết như /config.",
+        "monitoredMountPathPlaceholder": "Đường dẫn (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Nhãn (tùy chọn)",
+        "addMonitoredMount": "Thêm đường dẫn",
+        "excludedMountsDesc": "Ẩn các điểm gắn hoặc loại hệ thống tệp cụ thể (ví dụ: nfs, cifs) khỏi việc sử dụng ổ đĩa và cảnh báo cho máy chủ này.",
+        "excludedMountsPlaceholder": "Đường dẫn gắn (/mnt/nas) hoặc loại hệ thống tệp (nfs, cifs)",
+        "excludedMountsEmpty": "Không có điểm gắn nào bị loại trừ. Tất cả các hệ thống tệp được phát hiện đều được hiển thị.",
+        "addExcludedMount": "Thêm",
+        "visibleWidgets": "Widget hiển thị",
+        "widgetsMovedToHostMetrics": "Các thẻ giờ được thêm, sắp xếp và thay đổi kích thước trực tiếp trong tab Chỉ số máy chủ. Mở Chỉ số máy chủ cho máy chủ này và sử dụng Tùy chỉnh để chọn thẻ nào được hiển thị.",
+        "hostNotFound": "Không tìm thấy máy chủ",
+        "loadingHost": "Đang tải máy chủ..."
+      },
+      "homeWidgets": {
+        "noData": "Không có dữ liệu",
+        "showCurrentValue": "Hiển thị giá trị hiện tại",
+        "chartMetric": "Chỉ số",
+        "metricRange": "Khoảng giá trị",
+        "host": "Máy chủ",
+        "loading": "Đang tải...",
+        "metricCpu": "CPU",
+        "metricDisk": "Đĩa",
+        "metricHostname": "Tên máy chủ",
+        "metricKernel": "Nhân hệ điều hành",
+        "metricMemory": "Bộ nhớ",
+        "metricNetwork": "Mạng",
+        "metricOs": "Hệ điều hành",
+        "metricProcesses": "Quá trình",
+        "metricProcessesRunning": "đang chạy",
+        "metricProcessesTotal": "tổng số",
+        "metricUptime": "Thời gian hoạt động",
+        "metricsNotAvailable": "Không có dữ liệu chỉ số",
+        "noHostSelected": "Chưa chọn máy chủ",
+        "selectHost": "Chọn một máy chủ..."
+      },
+      "terminalStatus": {
+        "unavailable": "Thống kê trực tiếp không khả dụng"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Đĩa"
+      },
+      "terminal": {
+        "connected": "Đã kết nối"
+      },
+      "permissions": {
+        "use": {
+          "title": "Sử dụng Chỉ số máy chủ",
+          "description": "Xem chỉ số máy chủ và sử dụng các trình quản lý máy chủ (quá trình, kiểm tra sức khỏe và hơn thế nữa) trên các máy chủ bạn có thể truy cập."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Khoảng thời gian lấy mẫu lịch sử (giây)",
+            "description": "Tần suất lưu trữ các mẫu dữ liệu cho biểu đồ lịch sử, trừ khi máy chủ tự đặt khoảng thời gian riêng. Các chế độ xem trực tiếp được điều khiển bởi cài đặt trực tiếp bên dưới."
+          },
+          "historyRetentionDays": {
+            "label": "Thời gian lưu trữ lịch sử (ngày)",
+            "description": "Thời gian lưu giữ các mẫu chỉ số cho biểu đồ lịch sử."
+          },
+          "liveEnabled": {
+            "label": "Cập nhật trực tiếp",
+            "description": "Cho phép người dùng mở chế độ xem trực tiếp nhẹ nhàng cho CPU, bộ nhớ, mạng và tiến trình. Tách biệt với khoảng thời gian lấy mẫu lịch sử."
+          },
+          "liveMinInterval": {
+            "label": "Khoảng thời gian tối thiểu cập nhật trực tiếp (giây)",
+            "description": "Tốc độ nhanh nhất mà một máy chủ được lấy mẫu cho các cập nhật trực tiếp, bất kể có bao nhiêu người dùng hoặc tab đang theo dõi. Người dùng có thể chọn tốc độ chậm hơn; tùy chọn nhanh hơn sẽ được điều chỉnh lên mức tối thiểu này."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Định dạng giờ",
+            "h24": "24 giờ",
+            "h12": "12 giờ"
+          },
+          "temperatureUnit": {
+            "label": "Đơn vị nhiệt độ",
+            "description": "Cách hiển thị nhiệt độ trong Chỉ số máy chủ.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Tốc độ cập nhật trực tiếp",
+            "description": "Tần suất làm mới CPU, bộ nhớ, mạng và tiến trình trong tab Chỉ số Máy chủ, thanh công cụ terminal, và các widget trên bảng điều khiển và trang chủ (không bao giờ nhanh hơn mỗi 5 giây). Mỗi lần cập nhật đọc /proc trên máy chủ. Không bao giờ nhanh hơn khoảng thời gian tối thiểu cập nhật trực tiếp của máy chủ. Tắt giữ nguyên việc lấy mẫu thông thường chậm hơn.",
+            "off": "Tắt",
+            "s05": "Mỗi 0,5 giây",
+            "s1": "Mỗi giây",
+            "s2": "Mỗi 2 giây",
+            "s5": "Mỗi 5 giây"
+          },
+          "backgroundGraceS": {
+            "label": "Thời gian chờ nền",
+            "description": "Thời gian trang có thể bị ẩn (ví dụ: khi bạn chuyển đổi tab) trước khi Host Metrics ngắt kết nối với máy chủ. Quay lại trong khoảng thời gian này sẽ giữ kết nối.",
+            "s0": "Ngắt kết nối ngay lập tức",
+            "s5": "5 giây",
+            "s10": "10 giây",
+            "s30": "30 giây",
+            "s60": "60 giây"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Thu thập chỉ số"
+          },
+          "metricsInterval": {
+            "label": "Khoảng thời gian lấy mẫu lịch sử (giây)"
+          },
+          "enabledWidgets": {
+            "label": "Widget đã bật"
+          },
+          "excludedMounts": {
+            "label": "Điểm gắn kết bị loại trừ"
+          },
+          "monitoredMounts": {
+            "label": "Đường dẫn được giám sát"
+          },
+          "defaultMount": {
+            "label": "Điểm gắn chính"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Chỉ số máy chủ",
+        "description": "Thống kê CPU, bộ nhớ, ổ đĩa, mạng và GPU theo thời gian thực, cùng các công cụ để quản lý máy chủ của bạn."
+      },
+      "card": {
+        "title": "Các host bận nhất",
+        "loading": "Đang tải...",
+        "empty": "Chưa có dữ liệu mẫu gần đây. Các host sẽ hiển thị ở đây sau khi thông số hiệu năng được thu thập, ví dụ khi thẻ trạng thái host đang mở."
+      },
+      "operations": {
+        "health": {
+          "title": "Kiểm tra sức khỏe"
+        }
+      }
     }
   }
 }

@@ -15,17 +15,6 @@
       "tier": "full"
     },
     {
-      "id": "alerts",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Alerts/releases/download/v1.4.1/alerts-1.4.1.tmxplug",
-      "sha256": "07c51a83033931677a1414a06a04e760ffb36a71f7219ec06405ca914c6c2b6f",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
-    },
-    {
       "id": "ansible",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Ansible/releases/download/v1.1.1/ansible-1.1.1.tmxplug",
@@ -149,17 +138,6 @@
       "url": "https://github.com/Termix-SSH/Plugin-Host-Layout/releases/download/v1.0.2/host-layout-1.0.2.tmxplug",
       "sha256": "28d4f3dfc8603c1d2501f3723790ddf919ba55a4a4f45c8979a32d412ce54262",
       "tier": "standard"
-    },
-    {
-      "id": "host-metrics",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Host-Metrics/releases/download/v1.6.1/host-metrics-1.6.1.tmxplug",
-      "sha256": "d39911ceffb941e337c32ea953ae32c6c5ea262a049f4006bf4d9b44f7c7cd3c",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": false
-      }
     },
     {
       "id": "hosts-config",

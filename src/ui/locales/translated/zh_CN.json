@@ -5228,6 +5228,707 @@
         "running": "运行中",
         "exited": "已退出 ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "警报"
+      },
+      "permissions": {
+        "use": {
+          "title": "使用警报",
+          "description": "在收件箱中接收警报，并将其发送到您自己的频道。"
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "常规",
+          "email": "电子邮件",
+          "mobile": "移动应用"
+        },
+        "mobileHint": "从 Termix 应用绑定的手机。您可以在应用设置中关闭它或更改其接收的警报类型。",
+        "admin": {
+          "announcements": {
+            "label": "Termix 公告",
+            "description": "在所有人的收件箱中显示来自 Termix 团队的新闻，例如安全通知和版本发布。"
+          },
+          "retentionDays": {
+            "label": "保留警报（天数）",
+            "description": "较旧的警报将从所有收件箱中移除。"
+          },
+          "smtpHost": {
+            "label": "SMTP 服务器",
+            "description": "电子邮件频道所需。留空以关闭电子邮件功能。",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP 端口",
+            "description": "通常为 587（配合 STARTTLS）或 465（配合 TLS）。"
+          },
+          "smtpSecure": {
+            "label": "立即使用 TLS",
+            "description": "端口 465 请开启。端口 587 请关闭，它会自动升级为 TLS。"
+          },
+          "smtpUser": {
+            "label": "SMTP 用户名",
+            "description": "如果服务器不需要登录，请留空。"
+          },
+          "smtpPassword": {
+            "label": "SMTP 密码",
+            "description": "已加密存储。"
+          },
+          "smtpFrom": {
+            "label": "发件人地址",
+            "description": "警报的发件人地址。",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "警报弹窗",
+            "description": "在使用 Termix 时，哪些新警报会弹出。它们始终会进入收件箱。",
+            "all": "所有警报",
+            "warning": "警告和严重",
+            "critical": "仅严重",
+            "off": "无"
+          },
+          "alwaysShowActions": {
+            "label": "始终显示按钮",
+            "description": "保持每个警报、频道和规则下方的按钮可见。关闭后，仅在悬停时显示。"
+          }
+        }
+      },
+      "sections": {
+        "inbox": "收件箱",
+        "channels": "频道",
+        "rules": "投递规则"
+      },
+      "severity": {
+        "info": "信息",
+        "success": "成功",
+        "warning": "警告",
+        "critical": "严重"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "打开",
+        "view": "查看",
+        "viewInInbox": "在收件箱中查看",
+        "close": "关闭",
+        "unread": "未读",
+        "deliveryFailed_other": "{{count}} 个频道失败",
+        "markRead": "标记为已读",
+        "markUnread": "标记为未读",
+        "markAllRead": "全部标记为已读",
+        "delete": "删除",
+        "clearRead": "删除已读警报",
+        "cleared_other": "已删除 {{count}} 条警报",
+        "filterAll": "全部",
+        "filterUnread": "未读",
+        "anySeverity": "任意严重级别",
+        "anySource": "任意来源",
+        "openAll": "在新标签页中打开",
+        "empty": "暂无警报。",
+        "emptyUnread": "您已全部赶上。",
+        "loadMore": "加载更多",
+        "deleteConfirm": "删除警报 {{title}}？",
+        "clearReadConfirm": "删除所有已读警报？",
+        "search": "搜索警报",
+        "noMatches": "没有警报符合您的搜索条件。"
+      },
+      "channels": {
+        "intro": "通道是将警报发送到 Termix 之外的地方。投递规则决定哪些警报使用这些通道。",
+        "add": "添加通道",
+        "edit": "编辑通道",
+        "test": "发送测试",
+        "testSent": "测试警报已发送",
+        "testFailed": "测试失败：{{error}}",
+        "deleteConfirm": "删除通道“{{name}}”？",
+        "deleted": "通道已删除",
+        "empty": "暂无通道。",
+        "enabled": "已启用",
+        "needsSave": "此通道需要重新打开并保存后才能发送。",
+        "name": "名称",
+        "nameRequired": "名称为必填项",
+        "type": "类型",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "电子邮件"
+        },
+        "emailUnavailable": "电子邮件需要 SMTP 服务器，由管理员在警报设置中配置。",
+        "webhookUrl": "URL",
+        "webhookHint": "每次警报都会收到一个 JSON 请求体。",
+        "method": "方法",
+        "headers": "请求头",
+        "headersHint": "每行一个，格式为 Name: value。已保存的值会被隐藏，留空即可保留原值。",
+        "savedKeep": "已保存。留空即可保留。",
+        "savedUrl": "已为 {{origin}} 保存。留空即可保留。",
+        "bodyTemplate": "正文模板（可选）",
+        "bodyTemplateHint": "自定义 JSON 正文，适用于 Mattermost 等服务。请将变量用引号括起来：{{title}}、{{message}}、{{severity}}、{{category}}、{{source}}、{{link}}、{{hostName}}、{{hostId}}、{{ruleName}}、{{value}}、{{threshold}}、{{timestamp}}。留空则发送标准正文。",
+        "telegramToken": "Bot 令牌",
+        "telegramTokenHint": "在 Telegram 中通过 BotFather 创建一个 Bot，并粘贴它提供的令牌。",
+        "telegramChat": "聊天 ID",
+        "telegramChatHint": "要发布消息的聊天、群组或频道，例如 -1001234567890 或 @mychannel。请先将 Bot 添加到其中。",
+        "ntfyServer": "服务器 URL",
+        "ntfyTopic": "主题",
+        "ntfyToken": "访问令牌（可选）",
+        "slackUrl": "Slack Webhook URL",
+        "slackHint": "在您的 Slack 工作区中添加 Incoming Webhooks 应用，并选择一个频道。",
+        "teamsUrl": "Teams 工作流 URL",
+        "teamsHint": "在 Teams 频道中，添加“收到 Webhook 请求时发布到频道”的工作流，并粘贴其 URL。",
+        "gotifyServer": "服务器 URL",
+        "gotifyToken": "应用令牌",
+        "gotifyTokenHint": "在 Gotify 的 Apps 下创建一个应用，并粘贴其令牌。",
+        "pushoverToken": "应用令牌",
+        "pushoverTokenHint": "在 pushover.net 上创建一个应用，并粘贴其 API 令牌。",
+        "pushoverUser": "用户或群组密钥",
+        "pushoverUserHint": "显示在您的 pushover.net 仪表板上。",
+        "matrixServer": "Homeserver URL",
+        "matrixRoom": "房间 ID",
+        "matrixRoomHint": "房间设置，高级选项，例如 !abcdef:matrix.org。请先将机器人账号邀请到房间。",
+        "matrixToken": "访问令牌",
+        "matrixTokenHint": "用于发布消息的账号的访问令牌。建议使用单独的机器人账号。",
+        "discordUrl": "Discord Webhook URL",
+        "discordHint": "来自 Discord 中该通道的设置，位于“集成”下。",
+        "discordUsername": "显示名称（可选）",
+        "discordAvatar": "头像 URL（可选）",
+        "emailTo": "发送至",
+        "emailHint": "多个地址请用逗号分隔。",
+        "privateNetwork": "允许使用私有网络地址",
+        "privateNetworkHint": "仅对管理员在私有端点列表中允许的宿主机有效。"
+      },
+      "rules": {
+        "intro": "投递规则会将匹配的警报发送到您的通道。警报也会始终保留在收件箱中。",
+        "add": "添加规则",
+        "edit": "编辑规则",
+        "empty": "暂无规则，因此警报仅显示在收件箱中。",
+        "needChannel": "请先添加一个通道。",
+        "enabled": "已启用",
+        "name": "名称",
+        "nameRequired": "名称为必填项",
+        "match": "要发送的警报",
+        "matchHint": "* 表示所有，automations.* 表示所有自动化警报，或指定一种确切类型。",
+        "minSeverity": "至少",
+        "channels": "发送至",
+        "channelRequired": "请至少选择一个通道",
+        "deleteConfirm": "删除规则“{{name}}”？",
+        "everything": "所有",
+        "summary": "{{match}}，{{severity}} 及以上，发送至 {{channels}}"
+      },
+      "actions": {
+        "cancel": "取消",
+        "save": "保存",
+        "delete": "删除"
+      },
+      "widget": {
+        "name": "警报动态",
+        "description": "您最新的警报，并提供快速标记为已读的方式",
+        "maxItems": "最大条目数",
+        "showRead": "显示已读警报",
+        "allClear": "全部清除",
+        "loading": "加载中..."
+      },
+      "plugin": {
+        "name": "警报",
+        "description": "Termix 中所有告警的统一收件箱，可推送到 Webhook、ntfy、Discord 和邮件。"
+      },
+      "alertSettings": {
+        "title": "警报设置",
+        "display": "显示"
+      },
+      "card": {
+        "title": "警报",
+        "denied": "您无法查看警报。"
+      },
+      "operations": {
+        "unread": {
+          "title": "未读警报"
+        },
+        "send": {
+          "title": "向我发送警报",
+          "alertTitle": "标题",
+          "body": "消息",
+          "severity": "严重级别",
+          "info": "信息",
+          "success": "成功",
+          "warning": "警告",
+          "critical": "严重"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "主机指标"
+      },
+      "hostMetrics": {
+        "collecting": "正在收集数据...",
+        "cpu": "CPU",
+        "memory": "内存",
+        "disk": "磁盘",
+        "uptime": "运行时间",
+        "processes": "进程",
+        "available": "可用",
+        "free": "空闲",
+        "connecting": "正在连接...",
+        "connectionFailed": "无法连接到服务器",
+        "cpuCores_other": "{{count}} 核",
+        "cpuUsage": "CPU 使用率",
+        "memoryUsage": "内存使用率",
+        "swapUsage": "交换空间使用量",
+        "swapUsed": "已用",
+        "swapTotal": "总计",
+        "swapNone": "未配置交换空间",
+        "swapUnavailable": "交换空间指标不可用（仅限 Linux 主机）",
+        "swapHistoryFailed": "无法加载交换空间使用历史记录",
+        "diskUsage": "磁盘使用率",
+        "selectFilesystem": "选择文件系统",
+        "temperature": "温度",
+        "highestTemperature": "最高温度",
+        "primaryTemperatureSensor": "主传感器",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "未检测到 GPU。NVIDIA 显卡需要安装 NVIDIA 驱动（提供 nvidia-smi），AMD 显卡需要安装 amdgpu 驱动。",
+          "driver": "驱动 {{version}}",
+          "utilization": "利用率",
+          "memory": "显存",
+          "temperature": "温度",
+          "power": "功耗",
+          "fan": "风扇",
+          "processes": "GPU 进程",
+          "noProcesses": "没有进程正在使用 GPU"
+        },
+        "totpFailed": "TOTP 验证失败",
+        "incorrectPassphrase": "密码短语不正确。请重试。",
+        "noneAuthNotSupported": "主机指标不支持“无”身份验证类型。",
+        "noHostSelected": "未选择主机",
+        "systemInfo": "系统信息",
+        "hostname": "主机名",
+        "operatingSystem": "操作系统",
+        "kernel": "内核",
+        "seconds": "秒",
+        "networkInterfaces": "网络接口",
+        "noInterfacesFound": "未找到网络接口",
+        "noProcessesFound": "未找到进程",
+        "processesTotal": "总计",
+        "processesRunning": "运行中",
+        "processesLoad": "负载",
+        "processesSearch": "搜索进程",
+        "processesTree": "树状视图",
+        "processesCommand": "命令",
+        "processesNoMatch": "未找到匹配的进程",
+        "cpuMix": "用户 {{user}}% 系统 {{system}}% IO 等待 {{iowait}}% 窃取 {{steal}}%",
+        "memoryMix": "缓存 {{cache}}G",
+        "loginStats": "SSH 登录统计",
+        "noRecentLoginData": "无近期登录数据",
+        "ports": {
+          "title": "监听端口",
+          "protocol": "协议",
+          "port": "端口",
+          "address": "地址",
+          "process": "进程",
+          "search": "搜索端口...",
+          "allProtocols": "全部",
+          "noData": "无监听端口数据"
+        },
+        "firewall": {
+          "title": "防火墙",
+          "inactive": "未激活",
+          "rules": "规则",
+          "noData": "无可用防火墙数据",
+          "chains": "链"
+        },
+        "architecture": "架构",
+        "refresh": "刷新",
+        "discardChanges": "放弃所有更改",
+        "cardSettings": {
+          "title": "{{card}} 设置",
+          "chartSize": "图表大小",
+          "compact": "紧凑",
+          "regular": "常规",
+          "large": "大",
+          "showCores": "显示 CPU 核心",
+          "showCoreGraphs": "显示每核心历史图表",
+          "showLoopback": "显示回环接口",
+          "showLoad": "显示负载平均值",
+          "showBreakdown": "显示使用情况细分",
+          "showDetails": "显示详细信息",
+          "showProcesses": "显示 GPU 进程",
+          "showSensors": "显示传感器读数",
+          "showFailedLogins": "显示登录失败记录",
+          "defaults": "重置显示设置",
+          "sizeHint": "宽度以网格列数表示，共 12 列。留空高度以自动适应内容。",
+          "widthColumns": "宽度（列数）",
+          "height": "高度（像素）",
+          "auto": "自动",
+          "autoSize": "高度适应内容",
+          "narrower": "减小卡片宽度",
+          "wider": "增加卡片宽度",
+          "shorter": "减小卡片高度",
+          "taller": "增加卡片高度",
+          "showHardware": "显示硬件详细信息",
+          "showSystemCounts": "显示进程、线程、句柄计数和运行时间",
+          "showComposition": "显示内存构成和提交计数器",
+          "showActivity": "显示设备速率和历史图表",
+          "showAddresses": "显示 IP 地址和接口 DNS",
+          "showLink": "显示适配器和链路详细信息"
+        },
+        "customize": "自定义布局",
+        "reset": "重置",
+        "tabLive": "实时",
+        "editModeInstructions": "拖动卡片以移动。拖动边缘或右下角以调整大小。下方的卡片会自动移开。Ctrl+Z 撤销，Ctrl+Y 重做。",
+        "health": {
+          "warning": "警告",
+          "failing": "故障"
+        },
+        "grid": {
+          "addCard": "添加卡片",
+          "empty": "暂无卡片。请从列表中添加。",
+          "cards": "主机指标"
+        },
+        "undoLayout": "撤销布局更改 (Ctrl+Z)",
+        "redoLayout": "重做布局更改 (Ctrl+Y)",
+        "transfer": {
+          "open": "导出 / 导入",
+          "title": "导出与导入",
+          "exportTitle": "导出",
+          "exportHint": "将您的布局、健康检查和仪表板模板保存为文件。导入时，主机将通过地址和用户进行匹配。",
+          "includeHistory": "包含历史记录",
+          "export": "下载文件",
+          "importTitle": "导入",
+          "importHint": "选择由导出功能生成的文件。在此处未找到的主机将被跳过。",
+          "overwrite": "替换现有的布局、检查项和模板",
+          "choose": "选择文件",
+          "invalidFile": "这不是主机指标导出文件。",
+          "failed": "传输失败。",
+          "result": "已导入 {{imported}} 项，已更新 {{updated}} 项，已跳过 {{skipped}} 项，失败 {{failed}} 项。"
+        },
+        "layoutTemplates": {
+          "open": "仪表板模板",
+          "emptyHint": "在上方保存当前仪表板布局，然后选择要应用的主机。",
+          "title": "仪表板布局模板",
+          "name": "模板名称",
+          "create": "将当前布局保存为模板",
+          "createHint": "复制此仪表板的卡片（{{count}}）、顺序、尺寸、列数和显示设置。",
+          "template": "模板",
+          "choose": "选择模板",
+          "empty": "暂无模板",
+          "loading": "正在加载模板和主机...",
+          "retry": "重新加载模板和主机",
+          "delete": "删除",
+          "deleteTitle": "删除模板",
+          "deleteDescription": "删除 {{name}}？已应用到主机的布局不会更改。",
+          "preview": "模板预览",
+          "previewHint": "卡片：{{count}}。将复制卡片位置、大小和显示设置。",
+          "search": "按名称或文件夹查找主机",
+          "noHosts": "没有具有布局访问权限的匹配主机",
+          "selectHost": "选择 {{name}}",
+          "selectShown": "选择显示的主机",
+          "clear": "清除选择",
+          "selected": "已选择 {{count}} 项（最多 {{max}} 项）",
+          "apply": "应用到所选主机",
+          "applyTitle": "应用模板（已选择 {{count}} 项）？",
+          "applyDescription": "将 {{name}}（卡片数：{{count}}）替换为这些主机上的仪表板布局。其他用户、健康检查和主机采样设置不会更改。",
+          "behavior": "一次性应用于所选主机的布局，替换其卡片、顺序、尺寸、列和显示设置。不会更改继承或主机采样设置。",
+          "results": "应用结果",
+          "summary": "完成：{{success}}；失败：{{failed}}。失败的主机将保持选中状态以便重试。",
+          "result": "仪表板布局已替换",
+          "failed": "无法将此布局应用到该主机。请重试。",
+          "errors": {
+            "invalid_id": "模板 ID 无效。请重新加载模板并重试。",
+            "invalid_template": "请检查模板名称和仪表板布局，然后重试。",
+            "invalid_hosts": "请选择 1 到 100 个主机。",
+            "template_not_found": "此模板已不存在。请重新加载模板并重试。",
+            "access_denied": "您不再有权访问此主机。",
+            "save_failed": "无法保存仪表板布局。请重试。"
+          },
+          "dimensions": "宽度：{{width}}；高度：{{height}}",
+          "span": "{{count}} / 12 列",
+          "legacySpan": "{{count}} 列跨度",
+          "auto": "自动",
+          "on": "开启",
+          "off": "关闭"
+        },
+        "managers": {
+          "healthCheck": "健康检查",
+          "diskBreakdown": "磁盘详情",
+          "topMemory": "按内存排序",
+          "actionDone": "{{name}} 已更新",
+          "actionFailed": "操作失败",
+          "editRequired": "您需要对此主机拥有编辑权限才能进行修改",
+          "working": "处理中...",
+          "noHealthChecks": "尚未配置健康检查。",
+          "healthRun": "运行",
+          "healthName": "名称",
+          "healthTarget": "主机/地址",
+          "healthAddCheck": "添加检查项",
+          "healthInterval": "检查间隔（分钟）",
+          "healthSaved": "健康检查已保存",
+          "healthMissingFields": "每个检查都需要一个名称以及目标或命令",
+          "healthScript": "脚本",
+          "healthCommand": "在主机上运行的命令",
+          "healthKindStatus": "退出代码为 0 时通过",
+          "healthKindNumber": "数值",
+          "healthKindText": "显示输出",
+          "healthUnit": "单位",
+          "healthWarn": "警告阈值",
+          "healthCrit": "失败阈值",
+          "healthBelow": "低值表示异常",
+          "healthDashboard": "在仪表板上显示",
+          "healthKindHint": {
+            "status": "当命令以代码 0 退出时通过，例如 systemctl is-active nginx",
+            "number": "读取命令打印的最后一个数字，例如 df --output=pcent /var/log | tail -1",
+            "text": "显示命令打印的第一行。非零退出代码时失败。"
+          }
+        },
+        "companion": {
+          "off": "此主机的指标已关闭。"
+        },
+        "performance": {
+          "unavailable": "不可用",
+          "yes": "是",
+          "no": "否",
+          "enabled": "已启用",
+          "disabled": "已禁用",
+          "model": "型号",
+          "currentGHz": "当前频率",
+          "baseGHz": "基础频率",
+          "maxGHz": "最大报告频率",
+          "sockets": "插槽",
+          "physicalCores": "物理核心",
+          "logicalCores": "逻辑处理器",
+          "virtualization": "虚拟化",
+          "l1Bytes": "L1 缓存",
+          "l2Bytes": "L2 缓存",
+          "l3Bytes": "L3 缓存",
+          "processes": "进程",
+          "threads": "线程",
+          "handles": "句柄",
+          "linuxFileHandles": "打开的文件句柄（Linux 系统范围）",
+          "uptimeSeconds": "正常运行时间",
+          "logicalProcessor": "逻辑处理器 {{id}}",
+          "sectionHardware": "硬件",
+          "sectionCounters": "系统计数器",
+          "sectionCores": "逻辑处理器",
+          "sectionMemory": "内存详情",
+          "sectionLink": "适配器",
+          "sectionAddresses": "地址",
+          "sectionActivity": "活动",
+          "coreHistoryUnavailable": "此主机上不可用逻辑处理器历史记录。",
+          "availableBytes": "可用",
+          "compressedBytes": "压缩物理内存",
+          "committedBytes": "已提交",
+          "commitLimitBytes": "提交限制",
+          "cachedBytes": "已缓存",
+          "pagedPoolBytes": "分页池 (Windows)",
+          "nonpagedPoolBytes": "非分页池 (Windows)",
+          "reclaimableSlabBytes": "可回收 slab (Linux)",
+          "unreclaimableSlabBytes": "不可回收 slab (Linux)",
+          "wiredBytes": "有线内存 (macOS)",
+          "installedBytes": "已安装内存",
+          "hardwareReservedBytes": "硬件保留",
+          "speedMHz": "配置内存速度",
+          "slotsUsed": "已占用插槽",
+          "slotsTotal": "硬件可用插槽",
+          "memoryType": "内存类型",
+          "formFactor": "外形规格",
+          "linuxCommitted": "已提交虚拟内存 (Linux)",
+          "linuxCached": "页面缓存 + 缓冲区 (Linux)",
+          "darwinCached": "文件支持页面 (macOS)",
+          "capacityBytes": "设备容量",
+          "formattedBytes": "格式化卷容量",
+          "system": "系统磁盘",
+          "pagefile": "页面文件磁盘",
+          "media": "介质",
+          "bus": "总线",
+          "activePercent": "活动时间",
+          "readBps": "读取吞吐量",
+          "writeBps": "写入吞吐量",
+          "latencyMs": "平均传输延迟",
+          "physicalDisks": "物理设备",
+          "diskDistinction": "上方的文件系统空间使用情况并非设备活动时间。下方的活动图表使用物理设备计数器。",
+          "adapterDetails": "适配器详情",
+          "type": "接口类型",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "接口 DNS 服务器",
+          "linkMbps": "报告链路速度",
+          "mac": "MAC 地址",
+          "duplex": "双工",
+          "receive": "接收",
+          "send": "发送",
+          "compositionLabel": "内存构成：{{used}} 使用中，{{available}} 可用",
+          "compositionHint": "使用中 / 可用。压缩内存（如有报告）属于使用中内存的一部分；缓存计数器存在重叠，单独列出。"
+        },
+        "hostPage": {
+          "totp": "打开一次主机指标以登录此主机。",
+          "failed": "无法从此主机读取指标。"
+        }
+      },
+      "metricsHistory": {
+        "download": "接收",
+        "upload": "发送",
+        "noData": "此时间范围内无历史数据。"
+      },
+      "hosts": {
+        "tabHostMetrics": "主机指标",
+        "metricsCollectionLabel": "指标收集",
+        "enableMetricsLabel": "启用指标",
+        "enableMetricsDesc": "从此主机收集 CPU、内存、磁盘及其他指标",
+        "useGlobalMetrics": "使用全局间隔",
+        "useGlobalMetricsDesc": "使用服务器范围的指标间隔覆盖",
+        "metricsIntervalS": "指标间隔（秒）",
+        "metricsIntervalDesc2": "指标快照之间的秒数",
+        "excludedMountsLabel": "排除的挂载点",
+        "defaultMountLabel": "主挂载点",
+        "defaultMountDesc": "磁盘卡片和仪表板首先显示的挂载点。留空则使用 / 或空间最充足的挂载点。",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "自定义监控路径",
+        "monitoredMountsDesc": "添加未作为独立挂载点暴露的路径，包括 Home Assistant 的绑定挂载路径（如 /config）。",
+        "monitoredMountPathPlaceholder": "路径（/config, /mnt/data）",
+        "monitoredMountLabelPlaceholder": "标签（可选）",
+        "addMonitoredMount": "添加路径",
+        "excludedMountsDesc": "从此主机的磁盘使用情况和警报中隐藏特定的挂载点或文件系统类型（例如 nfs, cifs）。",
+        "excludedMountsPlaceholder": "挂载路径（/mnt/nas）或文件系统类型（nfs, cifs）",
+        "excludedMountsEmpty": "未排除任何挂载点。显示所有检测到的文件系统。",
+        "addExcludedMount": "添加",
+        "visibleWidgets": "可见的小部件",
+        "widgetsMovedToHostMetrics": "卡片现在直接在“主机指标”选项卡中添加、排列和调整大小。打开此主机的“主机指标”，使用“自定义”来选择显示哪些卡片。",
+        "hostNotFound": "未找到主机",
+        "loadingHost": "正在加载主机..."
+      },
+      "homeWidgets": {
+        "noData": "无可用数据",
+        "showCurrentValue": "显示当前值",
+        "chartMetric": "指标",
+        "metricRange": "范围",
+        "host": "主机",
+        "loading": "加载中...",
+        "metricCpu": "CPU",
+        "metricDisk": "磁盘",
+        "metricHostname": "主机名",
+        "metricKernel": "内核",
+        "metricMemory": "内存",
+        "metricNetwork": "网络",
+        "metricOs": "操作系统",
+        "metricProcesses": "进程",
+        "metricProcessesRunning": "运行中",
+        "metricProcessesTotal": "总计",
+        "metricUptime": "运行时间",
+        "metricsNotAvailable": "指标不可用",
+        "noHostSelected": "未选择主机",
+        "selectHost": "选择主机..."
+      },
+      "terminalStatus": {
+        "unavailable": "实时统计不可用"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "磁盘"
+      },
+      "terminal": {
+        "connected": "已连接"
+      },
+      "permissions": {
+        "use": {
+          "title": "使用主机指标",
+          "description": "查看主机指标，并在可访问的主机上使用主机管理功能（进程、健康检查等）。"
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "历史记录采样间隔（秒）",
+            "description": "历史记录图表存储采样的频率，除非主机设置了其自身的间隔。实时视图由下方的实时设置控制。"
+          },
+          "historyRetentionDays": {
+            "label": "历史记录保留时间（天）",
+            "description": "历史记录图表中保留指标采样的时长。"
+          },
+          "liveEnabled": {
+            "label": "实时更新",
+            "description": "允许用户打开 CPU、内存、网络和进程的轻量级实时视图。与历史记录采样间隔分开。"
+          },
+          "liveMinInterval": {
+            "label": "实时更新最小间隔（秒）",
+            "description": "主机进行实时更新采样的最快频率，无论有多少用户或标签页在观看。用户可以选择较慢的频率；更快的选择将提升至此最小值。"
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "时间格式",
+            "h24": "24 小时制",
+            "h12": "12 小时制"
+          },
+          "temperatureUnit": {
+            "label": "温度单位",
+            "description": "在主机指标中显示温度的方式。",
+            "celsius": "摄氏度",
+            "fahrenheit": "华氏度"
+          },
+          "liveInterval": {
+            "label": "实时更新频率",
+            "description": "主机指标选项卡、终端工具栏以及仪表板和主页小部件中 CPU、内存、网络和进程刷新的频率（这些永远不会快于每 5 秒一次）。每次更新都会读取主机上的 /proc。永远不会快于服务器的实时更新最小值。关闭则保持较慢的常规采样。",
+            "off": "关闭",
+            "s05": "每 0.5 秒",
+            "s1": "每秒",
+            "s2": "每 2 秒",
+            "s5": "每 5 秒"
+          },
+          "backgroundGraceS": {
+            "label": "后台宽限期",
+            "description": "页面隐藏（例如切换窗口时）多久后，主机指标会与主机断开连接。在此时间内返回可保持连接。",
+            "s0": "立即断开",
+            "s5": "5 秒",
+            "s10": "10 秒",
+            "s30": "30 秒",
+            "s60": "60 秒"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "收集指标"
+          },
+          "metricsInterval": {
+            "label": "历史记录采样间隔（秒）"
+          },
+          "enabledWidgets": {
+            "label": "启用的组件"
+          },
+          "excludedMounts": {
+            "label": "排除的挂载点"
+          },
+          "monitoredMounts": {
+            "label": "监控路径"
+          },
+          "defaultMount": {
+            "label": "主挂载点"
+          }
+        }
+      },
+      "plugin": {
+        "name": "主机指标",
+        "description": "实时 CPU、内存、磁盘、网络和 GPU 统计，以及管理主机的工具。"
+      },
+      "card": {
+        "title": "最繁忙的主机",
+        "loading": "加载中...",
+        "empty": "暂无近期采样数据。一旦收集到主机的指标（例如在主机状态卡片打开时），主机将显示在此处。"
+      },
+      "operations": {
+        "health": {
+          "title": "健康检查"
+        }
+      }
     }
   }
 }

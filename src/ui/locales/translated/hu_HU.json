@@ -5341,6 +5341,710 @@
         "running": "Fut",
         "exited": "Kilépett ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Riasztások"
+      },
+      "permissions": {
+        "use": {
+          "title": "Riasztások használata",
+          "description": "Riasztások fogadása a bejövő mappában és továbbítása saját csatornáira."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Általános",
+          "email": "E-mail",
+          "mobile": "Mobilalkalmazás"
+        },
+        "mobileHint": "Egy a Termix alkalmazásból összekapcsolt telefon. Kapcsold ki, vagy módosítsd az értesítéseket az alkalmazás beállításaiban.",
+        "admin": {
+          "announcements": {
+            "label": "Termix bejelentések",
+            "description": "A Termix csapat híreinek, például biztonsági értesítéseknek és kiadásoknak a megjelenítése mindenki bejövő mappájában."
+          },
+          "retentionDays": {
+            "label": "Riasztások megtartása (napok)",
+            "description": "A régebbi riasztások eltávolítása minden bejövő mappából."
+          },
+          "smtpHost": {
+            "label": "SMTP szerver",
+            "description": "Az e-mail csatornákhoz szükséges. Hagyja üresen az e-mail kikapcsolásához.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP port",
+            "description": "Általában 587 STARTTLS-szel vagy 465 TLS-szel."
+          },
+          "smtpSecure": {
+            "label": "TLS használata az elejétől",
+            "description": "Kapcsolja be a 465-ös porthoz. Hagyja ki a 587-eshez, amely automatikusan TLS-re vált."
+          },
+          "smtpUser": {
+            "label": "SMTP felhasználónév",
+            "description": "Hagyja üresen, ha a szerver nem igényel bejelentkezést."
+          },
+          "smtpPassword": {
+            "label": "SMTP jelszó",
+            "description": "Titkosítva tárolva."
+          },
+          "smtpFrom": {
+            "label": "Feladó cím",
+            "description": "A riasztások feladója.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Riasztás felugró ablakok",
+            "description": "Mely új riasztások jelenjenek meg felugró ablakban a Termix használata közben. Mindig a bejövő mappában landolnak.",
+            "all": "Minden riasztás",
+            "warning": "Figyelmeztetések és kritikus",
+            "critical": "Csak kritikus",
+            "off": "Egyik sem"
+          },
+          "alwaysShowActions": {
+            "label": "Gombok mindig láthatóak",
+            "description": "A riasztások, csatornák és szabályok alatti gombok állandó megjelenítése. Kapcsolja ki, ha csak rámutatáskor jelenjenek meg."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Bejövő mappa",
+        "channels": "Csatornák",
+        "rules": "Kiszállítási szabályok"
+      },
+      "severity": {
+        "info": "Információ",
+        "success": "Sikeres",
+        "warning": "Figyelmeztetés",
+        "critical": "Kritikus"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Megnyitás",
+        "view": "Megtekintés",
+        "viewInInbox": "Megtekintés a bejövő mappában",
+        "close": "Bezárás",
+        "unread": "Olvasatlan",
+        "deliveryFailed_one": "{{count}} csatorna sikertelen",
+        "deliveryFailed_other": "{{count}} csatorna sikertelen",
+        "markRead": "Megjelölés olvasottként",
+        "markUnread": "Megjelölés olvasatlanként",
+        "markAllRead": "Összes megjelölése olvasottként",
+        "delete": "Törlés",
+        "clearRead": "Olvasott riasztások törlése",
+        "cleared_one": "{{count}} riasztás törölve",
+        "cleared_other": "{{count}} riasztás törölve",
+        "filterAll": "Összes",
+        "filterUnread": "Olvasatlan",
+        "anySeverity": "Bármely súlyosság",
+        "anySource": "Bármely forrás",
+        "openAll": "Megnyitás egy fülön",
+        "empty": "Még nincsenek riasztások.",
+        "emptyUnread": "Minden naprakész.",
+        "loadMore": "Továbbiak betöltése",
+        "deleteConfirm": "Törli a(z) {{title}} riasztást?",
+        "clearReadConfirm": "Törli az összes olvasott értesítést?",
+        "search": "Értesítések keresése",
+        "noMatches": "Nincs találat a keresésre."
+      },
+      "channels": {
+        "intro": "A csatornák azok a helyek, ahol az értesítések elhagyhatják a Termixet. A kézbesítési szabályok határozzák meg, mely értesítések használják őket.",
+        "add": "Csatorna hozzáadása",
+        "edit": "Csatorna szerkesztése",
+        "test": "Teszt küldése",
+        "testSent": "Tesztértesítés elküldve",
+        "testFailed": "A teszt sikertelen: {{error}}",
+        "deleteConfirm": "Törli a(z) \"{{name}}\" csatornát?",
+        "deleted": "Csatorna törölve",
+        "empty": "Még nincsenek csatornák.",
+        "enabled": "Engedélyezve",
+        "needsSave": "Ezt a csatornát újra meg kell nyitni és menteni, mielőtt küldeni tudna.",
+        "name": "Név",
+        "nameRequired": "A név megadása kötelező",
+        "type": "Típus",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "E-mail"
+        },
+        "emailUnavailable": "Az e-mailhöz SMTP-szerver szükséges, amelyet egy rendszergazda állít be az Értesítések beállításaiban.",
+        "webhookUrl": "URL",
+        "webhookHint": "Minden értesítéshez JSON-testet kap.",
+        "method": "Módszer",
+        "headers": "Fejlécek",
+        "headersHint": "Sorokba rendezve, például Név: érték. A mentett érték rejtve van, hagyja üresen, ha meg szeretné tartani.",
+        "savedKeep": "Mentve. Hagyja üresen, ha meg szeretné tartani.",
+        "savedUrl": "Mentve a(z) {{origin}} számára. Hagyja üresen, ha meg szeretné tartani.",
+        "bodyTemplate": "Üzenettörzs sablon (opcionális)",
+        "bodyTemplateHint": "Saját JSON törzs, olyan szolgáltatásokhoz, mint a Mattermost. A helyőrzőket idézőjelek közé kell tenni: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Üresen hagyva a szabványos törzs kerül elküldésre.",
+        "telegramToken": "Bot token",
+        "telegramTokenHint": "Hozzon létre egy botot a Telegram BotFather segítségével, majd illessze be a kapott tokent.",
+        "telegramChat": "Chat azonosító",
+        "telegramChatHint": "A chat, csoport vagy csatorna, ahová az üzenetet küldeni szeretné, például -1001234567890 vagy @mychannel. Először adja hozzá a botot ehhez.",
+        "ntfyServer": "Szerver URL-je",
+        "ntfyTopic": "Téma",
+        "ntfyToken": "Hozzáférési token (opcionális)",
+        "slackUrl": "Slack webhook URL",
+        "slackHint": "Adjon hozzá egy Incoming Webhooks alkalmazást a Slack munkaterületéhez, és válasszon ki egy csatornát.",
+        "teamsUrl": "Teams workflow URL",
+        "teamsHint": "A Teams csatornában adja hozzá a „Post to a channel when a webhook request is received” munkafolyamatot, és illessze be annak URL-jét.",
+        "gotifyServer": "Szerver URL",
+        "gotifyToken": "Alkalmazás token",
+        "gotifyTokenHint": "Hozzon létre egy alkalmazást a Gotify-ban az Apps menüpont alatt, és illessze be annak tokenjét.",
+        "pushoverToken": "Alkalmazás token",
+        "pushoverTokenHint": "Hozzon létre egy alkalmazást a pushover.net oldalon, és illessze be annak API tokenjét.",
+        "pushoverUser": "Felhasználó vagy csoport kulcs",
+        "pushoverUserHint": "Megjelenik a pushover.net irányítópultján.",
+        "matrixServer": "Homeserver URL",
+        "matrixRoom": "Szobaazonosító",
+        "matrixRoomHint": "Szoba beállításai, Haladó, például !abcdef:matrix.org. Először hívja meg a bot fiókot a szobába.",
+        "matrixToken": "Hozzáférési token",
+        "matrixTokenHint": "A bejegyzést közzétevő fiók hozzáférési tokenje. Használjon külön bot fiókot.",
+        "discordUrl": "Discord webhook URL-je",
+        "discordHint": "A Discord csatornabeállításaiból, az Integrációk alatt.",
+        "discordUsername": "Megjelenítési név (opcionális)",
+        "discordAvatar": "Avatar URL-je (opcionális)",
+        "emailTo": "Küldés ide",
+        "emailHint": "Több címet vesszővel válasszon el.",
+        "privateNetwork": "Privát hálózati cím engedélyezése",
+        "privateNetworkHint": "Csak azoknál a hosztoknál működik, amelyeket egy rendszergazda engedélyezett a privát végpontok listájában."
+      },
+      "rules": {
+        "intro": "Egy kézbesítési szabály a megfelelő értesítéseket elküldi a csatornáidra. Az értesítések mindig megmaradnak a bejövő mappában is.",
+        "add": "Szabály hozzáadása",
+        "edit": "Szabály szerkesztése",
+        "empty": "Még nincsenek szabályok, így az értesítések csak a bejövő mappában jelennek meg.",
+        "needChannel": "Először adjon hozzá egy csatornát.",
+        "enabled": "Engedélyezve",
+        "name": "Név",
+        "nameRequired": "A név megadása kötelező",
+        "match": "Küldendő értesítések",
+        "matchHint": "* az összeshez, automations.* az automatizálásból származó összeshez, vagy egy pontos típus.",
+        "minSeverity": "Legalább",
+        "channels": "Küldés ide",
+        "channelRequired": "Válasszon ki legalább egy csatornát",
+        "deleteConfirm": "Törli a(z) \"{{name}}\" szabályt?",
+        "everything": "Összes",
+        "summary": "{{match}}, {{severity}} vagy magasabb, ide: {{channels}}"
+      },
+      "actions": {
+        "cancel": "Mégse",
+        "save": "Mentés",
+        "delete": "Törlés"
+      },
+      "widget": {
+        "name": "Értesítési hírfolyam",
+        "description": "Legfrissebb értesítéseid, gyors lehetőséggel az olvasottá jelöléshez",
+        "maxItems": "Maximális elemek száma",
+        "showRead": "Mutasd az olvasott értesítéseket",
+        "allClear": "Minden rendben",
+        "loading": "Betöltés..."
+      },
+      "plugin": {
+        "name": "Értesítések",
+        "description": "Egyetlen fiók minden Termix-riasztáshoz, kézbesítéssel webhookokba, ntfy-ba, Discordba és e-mailbe."
+      },
+      "alertSettings": {
+        "title": "Értesítési beállítások",
+        "display": "Megjelenítés"
+      },
+      "card": {
+        "title": "Riasztások",
+        "denied": "Nem láthatod a riasztásokat."
+      },
+      "operations": {
+        "unread": {
+          "title": "Olvasatlan értesítések"
+        },
+        "send": {
+          "title": "Küldj egy értesítést nekem",
+          "alertTitle": "Cím",
+          "body": "Üzenet",
+          "severity": "Súlyosság",
+          "info": "Információ",
+          "success": "Sikeres",
+          "warning": "Figyelmeztetés",
+          "critical": "Kritikus"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Host metrikák"
+      },
+      "hostMetrics": {
+        "collecting": "Adatok gyűjtése...",
+        "cpu": "CPU",
+        "memory": "Memória",
+        "disk": "Lemez",
+        "uptime": "Üzemidő",
+        "processes": "Folyamatok",
+        "available": "Elérhető",
+        "free": "Szabad",
+        "connecting": "Csatlakozás...",
+        "connectionFailed": "Nem sikerült csatlakozni a szerverhez",
+        "cpuCores_one": "{{count}} mag",
+        "cpuCores_other": "{{count}} mag",
+        "cpuUsage": "CPU-használat",
+        "memoryUsage": "Memóriahasználat",
+        "swapUsage": "Swap használat",
+        "swapUsed": "Használt",
+        "swapTotal": "Összesen",
+        "swapNone": "Nincs swap konfigurálva",
+        "swapUnavailable": "Swap metrikák nem elérhetők (csak Linux hosztek esetén)",
+        "swapHistoryFailed": "Nem sikerült betölteni a swap használat előzményeit",
+        "diskUsage": "Lemezhasználat",
+        "selectFilesystem": "Fájlrendszer kiválasztása",
+        "temperature": "Hőmérséklet",
+        "highestTemperature": "Legmagasabb hőmérséklet",
+        "primaryTemperatureSensor": "Elsődleges érzékelő",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "Nem érzékelhető GPU. Az NVIDIA kártyákhoz NVIDIA illesztőprogram szükséges (ez biztosítja az nvidia-smi eszközt), az AMD kártyákhoz pedig amdgpu illesztőprogram.",
+          "driver": "Illesztőprogram {{version}}",
+          "utilization": "Hasznosítás",
+          "memory": "VRAM",
+          "temperature": "Hőm.",
+          "power": "Teljesítmény",
+          "fan": "Ventilátor",
+          "processes": "GPU-folyamatok",
+          "noProcesses": "Nincsenek GPU-t használó folyamatok"
+        },
+        "totpFailed": "A TOTP-hitelesítés sikertelen",
+        "incorrectPassphrase": "Helytelen jelszófráza. Kérjük, próbálja újra.",
+        "noneAuthNotSupported": "A Host metrikák nem támogatja a „none” hitelesítési típust.",
+        "noHostSelected": "Nincs kiválasztott host",
+        "systemInfo": "Rendszerinformációk",
+        "hostname": "Gépnév",
+        "operatingSystem": "Operációs rendszer",
+        "kernel": "Mag",
+        "seconds": "másodperc",
+        "networkInterfaces": "Hálózati felületek",
+        "noInterfacesFound": "Nem található hálózati felület",
+        "noProcessesFound": "Nem található folyamat",
+        "processesTotal": "összesen",
+        "processesRunning": "fut",
+        "processesLoad": "terhelés",
+        "processesSearch": "Folyamatok keresése",
+        "processesTree": "Fa",
+        "processesCommand": "Parancs",
+        "processesNoMatch": "Nincs találat a folyamatok között",
+        "cpuMix": "felhasználó {{user}}% rendszer {{system}}% IO {{iowait}}% ellopott {{steal}}%",
+        "memoryMix": "gyorsítótár {{cache}}G",
+        "loginStats": "SSH-bejelentkezési statisztikák",
+        "noRecentLoginData": "Nincsenek legutóbbi bejelentkezési adatok",
+        "ports": {
+          "title": "Figyelő portok",
+          "protocol": "Protokoll",
+          "port": "Port",
+          "address": "Cím",
+          "process": "Folyamat",
+          "search": "Portok keresése...",
+          "allProtocols": "Összes",
+          "noData": "Nincsenek figyelő portok adatai"
+        },
+        "firewall": {
+          "title": "Tűzfal",
+          "inactive": "Inaktív",
+          "rules": "szabályok",
+          "noData": "Nincsenek tűzfal-adatok elérhetők",
+          "chains": "láncok"
+        },
+        "architecture": "Architektúra",
+        "refresh": "Frissítés",
+        "discardChanges": "Minden módosítás elvetése",
+        "cardSettings": {
+          "title": "{{card}} beállításai",
+          "chartSize": "Grafikon mérete",
+          "compact": "Kompakt",
+          "regular": "Normál",
+          "large": "Nagy",
+          "showCores": "CPU-magok megjelenítése",
+          "showCoreGraphs": "Magonkénti előzménygrafikonok megjelenítése",
+          "showLoopback": "Loopback-felületek megjelenítése",
+          "showLoad": "Terhelési átlagok megjelenítése",
+          "showBreakdown": "Használati bontás megjelenítése",
+          "showDetails": "Részletek megjelenítése",
+          "showProcesses": "GPU-folyamatok megjelenítése",
+          "showSensors": "Érzékelőértékek megjelenítése",
+          "showFailedLogins": "Sikertelen bejelentkezések megjelenítése",
+          "defaults": "Megjelenítési beállítások visszaállítása",
+          "sizeHint": "A szélesség rácsoszlopokban van megadva, 12-ből. Hagyja üresen a magasságot, hogy illeszkedjen a tartalomhoz.",
+          "widthColumns": "Szélesség oszlopokban",
+          "height": "Magasság px-ben",
+          "auto": "Automatikus",
+          "autoSize": "Magasság illesztése a tartalomhoz",
+          "narrower": "Kártya szélességének csökkentése",
+          "wider": "Kártya szélességének növelése",
+          "shorter": "Kártya magasságának csökkentése",
+          "taller": "Kártya magasságának növelése",
+          "showHardware": "Hardveres részletek megjelenítése",
+          "showSystemCounts": "Folyamat-, szál- és kezelőszámok, valamint üzemidő megjelenítése",
+          "showComposition": "Memóriakompozíció és kötelező ellenőrzők megjelenítése",
+          "showActivity": "Eszközsebességek és előzménygrafikonok megjelenítése",
+          "showAddresses": "IP-címek és felület-DNS megjelenítése",
+          "showLink": "Adapter- és kapcsolatrészletek megjelenítése"
+        },
+        "customize": "Elrendezés testreszabása",
+        "reset": "Visszaállítás",
+        "tabLive": "Élő",
+        "editModeInstructions": "Húzza a kártyát a mozgatáshoz. Húzza az élt vagy a jobb alsó sarkot az átméretezéshez. Az alatta lévő kártyák útkre lépnek. A Ctrl+Z visszavonja, a Ctrl+Y újra végrehajtja.",
+        "health": {
+          "warning": "Figyelmeztetés",
+          "failing": "Hibás"
+        },
+        "grid": {
+          "addCard": "Kártya hozzáadása",
+          "empty": "Még nincsenek kártyák. Adj hozzá egyet a listából.",
+          "cards": "Szervermetrikák"
+        },
+        "undoLayout": "Elrendezési módosítás visszavonása (Ctrl+Z)",
+        "redoLayout": "Elrendezési módosítás újravégrehajtása (Ctrl+Y)",
+        "transfer": {
+          "open": "Exportálás / Importálás",
+          "title": "Exportálás és importálás",
+          "exportTitle": "Exportálás",
+          "exportHint": "Elmenti a elrendezéseket, egészségügyi ellenőrzéseket és a vezérlőpult-sablonokat egy fájlba. Az importálás során a szerverek a cím és a felhasználó alapján kerülnek párosításra.",
+          "includeHistory": "Előzmények belefoglalása",
+          "export": "Fájl letöltése",
+          "importTitle": "Importálás",
+          "importHint": "Válassz egy az Exportálás által létrehozott fájlt. Az itt nem található szerverek kihagyásra kerülnek.",
+          "overwrite": "Meglévő elrendezések, ellenőrzések és sablonok felülírása",
+          "choose": "Fájl kiválasztása",
+          "invalidFile": "Ez nem egy Szervermetrikák exportfájl.",
+          "failed": "Az átvitel sikertelen volt.",
+          "result": "Importálva: {{imported}}, frissítve: {{updated}}, kihagyva: {{skipped}}, sikertelen: {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Műszerfal-sablonok",
+          "emptyHint": "Mentse el a jelenlegi műszerfal-elrendezést fent, majd válassza ki azokat a hosztokat, amelyekre alkalmazni szeretné.",
+          "title": "Műszerfal-elrendezési sablonok",
+          "name": "Sablon neve",
+          "create": "Jelenlegi elrendezés mentése sablonként",
+          "createHint": "Ez a műszerfal kártyáit ({{count}}), sorrendjét, méreteit, oszlopait és megjelenítési beállításait másolja.",
+          "template": "Sablon",
+          "choose": "Válasszon egy sablont",
+          "empty": "Még nincsenek sablonok",
+          "loading": "Sablonok és hosztok betöltése...",
+          "retry": "Sablonok és hosztok újratöltése",
+          "delete": "Törlés",
+          "deleteTitle": "Sablon törlése",
+          "deleteDescription": "Törli a(z) {{name}} sablont? A hosztokra már alkalmazott elrendezések nem változnak.",
+          "preview": "Sablon előnézete",
+          "previewHint": "Kártyák: {{count}}. A kártyák pozíciói, méretei és megjelenítési beállításai átmásolódnak.",
+          "search": "Keresés név vagy mappa alapján",
+          "noHosts": "Nincs találat a megadott elrendezéshez hozzáférő hostok között",
+          "selectHost": "{{name}} kiválasztása",
+          "selectShown": "A megjelenített hostok kiválasztása",
+          "clear": "Kijelölés törlése",
+          "selected": "{{count}} kiválasztva (maximum {{max}})",
+          "apply": "Alkalmazás a kiválasztott hostokra",
+          "applyTitle": "Sablon alkalmazása ({{count}} kiválasztva)?",
+          "applyDescription": "A kiválasztott hostokon lévő irányítópult-elrendezések lecserélése erre: {{name}} (kártyák: {{count}}). A többi felhasználó, az egészségügyi ellenőrzések és a host mintavételi beállítások nem változnak.",
+          "behavior": "Egyszeri alkalmazás a kiválasztott hostok elrendezéseire, kártyák, sorrend, méretek, oszlopok és megjelenítési beállítások felülírásával. Nem érinti az öröklést vagy a host mintavételi beállításokat.",
+          "results": "Alkalmazás eredményei",
+          "summary": "Befejezve: {{success}}; sikertelen: {{failed}}. A sikertelen hostok kiválasztva maradnak az újrapróbáláshoz.",
+          "result": "Irányítópult-elrendezés felülírva",
+          "failed": "Az elrendezés nem alkalmazható erre a hostra. Próbálja újra.",
+          "errors": {
+            "invalid_id": "A sablon azonosítója érvénytelen. Töltse be újra a sablonokat, és próbálja újra.",
+            "invalid_template": "Ellenőrizze a sablon nevét és az irányítópult-elrendezést, majd próbálja újra.",
+            "invalid_hosts": "Válasszon 1 és 100 host között.",
+            "template_not_found": "Ez a sablon már nem létezik. Töltse be újra a sablonokat, és próbálja újra.",
+            "access_denied": "Már nincs hozzáférése ehhez a hosthoz.",
+            "save_failed": "Az irányítópult-elrendezés mentése sikertelen. Próbálja újra."
+          },
+          "dimensions": "Szélesség: {{width}}; magasság: {{height}}",
+          "span": "{{count}} / 12 oszlop",
+          "legacySpan": "{{count}} oszlopméret",
+          "auto": "Automatikus",
+          "on": "Be",
+          "off": "Ki"
+        },
+        "managers": {
+          "healthCheck": "Épségellenőrzések",
+          "diskBreakdown": "Lemezfelosztás",
+          "topMemory": "Legtöbb memóriát használó",
+          "actionDone": "{{name}} frissítve",
+          "actionFailed": "A művelet sikertelen",
+          "editRequired": "Szerkesztési jogosultságra van szüksége ehhez a hosthoz a módosításhoz",
+          "working": "Folyamatban...",
+          "noHealthChecks": "Még nincs konfigurált épségellenőrzés.",
+          "healthRun": "Futtatás",
+          "healthName": "Név",
+          "healthTarget": "Hoszt / cím",
+          "healthAddCheck": "Ellenőrzés hozzáadása",
+          "healthInterval": "Ellenőrzés gyakorisága (perc)",
+          "healthSaved": "Az egészségügyi ellenőrzések mentve",
+          "healthMissingFields": "Minden ellenőrzéshez szükséges egy név és egy célpont vagy parancs",
+          "healthScript": "Parancsfájl",
+          "healthCommand": "A hoston futtatandó parancs",
+          "healthKindStatus": "Sikeres, ha a kilépési kód 0",
+          "healthKindNumber": "Szám",
+          "healthKindText": "Kimenet megjelenítése",
+          "healthUnit": "Mértékegység",
+          "healthWarn": "Figyelmeztetés, ha",
+          "healthCrit": "Hiba, ha",
+          "healthBelow": "Alacsony érték rossz",
+          "healthDashboard": "Megjelenítés az irányítópulton",
+          "healthKindHint": {
+            "status": "Sikeres, ha a parancs 0-val lép ki, például: systemctl is-active nginx",
+            "number": "A parancs által kiírt utolsó számot olvassa, például: df --output=pcent /var/log | tail -1",
+            "text": "A parancs által kiírt első sort jeleníti meg. Hiba esetén nem nulla kilépési kódot ad vissza."
+          }
+        },
+        "companion": {
+          "off": "A metrikák kikapcsolva vannak ezen a hoszton."
+        },
+        "performance": {
+          "unavailable": "Nem elérhető",
+          "yes": "Igen",
+          "no": "Nem",
+          "enabled": "Engedélyezve",
+          "disabled": "Letiltva",
+          "model": "Modell",
+          "currentGHz": "Jelenlegi frekvencia",
+          "baseGHz": "Alapfrekvencia",
+          "maxGHz": "Maximális jelentett frekvencia",
+          "sockets": "Foglalatok",
+          "physicalCores": "Fizikai magok",
+          "logicalCores": "Logikai processzorok",
+          "virtualization": "Virtualizáció",
+          "l1Bytes": "L1 gyorsítótár",
+          "l2Bytes": "L2 gyorsítótár",
+          "l3Bytes": "L3 gyorsítótár",
+          "processes": "Folyamatok",
+          "threads": "Szálak",
+          "handles": "Fájlfogantyúk",
+          "linuxFileHandles": "Nyitott fájlfogantyúk (Linux rendszer szintjén)",
+          "uptimeSeconds": "Üzemidő",
+          "logicalProcessor": "Logikai processzor {{id}}",
+          "sectionHardware": "Hardver",
+          "sectionCounters": "Rendszer számlálók",
+          "sectionCores": "Logikai processzorok",
+          "sectionMemory": "Memória részletei",
+          "sectionLink": "Adaptőr",
+          "sectionAddresses": "Címek",
+          "sectionActivity": "Aktivitás",
+          "coreHistoryUnavailable": "A logikai processzor előzményei nem érhetők el ezen a hoszton.",
+          "availableBytes": "Elérhető",
+          "compressedBytes": "Tömörített fizikai memória",
+          "committedBytes": "Foglalt",
+          "commitLimitBytes": "Foglalási korlát",
+          "cachedBytes": "Gyorsítótárazott",
+          "pagedPoolBytes": "Oldalazható pool (Windows)",
+          "nonpagedPoolBytes": "Nem oldalazható pool (Windows)",
+          "reclaimableSlabBytes": "Visszanyerhető slab (Linux)",
+          "unreclaimableSlabBytes": "Nem visszanyerhető slab (Linux)",
+          "wiredBytes": "Rögzített memória (macOS)",
+          "installedBytes": "Telepített memória",
+          "hardwareReservedBytes": "Hardveresen fenntartott",
+          "speedMHz": "Beállított memória sebesség",
+          "slotsUsed": "Használt foglalatok",
+          "slotsTotal": "Hardverben elérhető foglalatok",
+          "memoryType": "Memória típusa",
+          "formFactor": "Formátum",
+          "linuxCommitted": "Foglalt virtuális memória (Linux)",
+          "linuxCached": "Oldal gyorsítótár + puffer (Linux)",
+          "darwinCached": "Fájl-alapú oldalak (macOS)",
+          "capacityBytes": "Eszköz kapacitás",
+          "formattedBytes": "Formázott kötet kapacitás",
+          "system": "Rendszerlemez",
+          "pagefile": "Oldalazó fájl lemez",
+          "media": "Médium",
+          "bus": "Busz",
+          "activePercent": "Aktív idő",
+          "readBps": "Olvasási átviteli sebesség",
+          "writeBps": "Írási átviteli sebesség",
+          "latencyMs": "Átlagos átviteli késleltetés",
+          "physicalDisks": "Fizikai eszközök",
+          "diskDistinction": "A fenti fájlrendszer helyhasználat nem az eszköz aktív idejét jelenti. Az alábbi aktivitás grafikonok fizikai eszköz számlálókat használnak.",
+          "adapterDetails": "adaptőr részletei",
+          "type": "Interfész típusa",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Interfész DNS szerverek",
+          "linkMbps": "Jelentett kapcsolati sebesség",
+          "mac": "MAC cím",
+          "duplex": "Duplex",
+          "receive": "Fogadás",
+          "send": "Küldés",
+          "compositionLabel": "Memória összetétel: {{used}} használatban, {{available}} elérhető",
+          "compositionHint": "Használatban / elérhető. A tömörített memória, ha jelentik, a használatban lévő memória része; a gyorsítótár számlálók átfednek, és külön vannak felsorolva."
+        },
+        "hostPage": {
+          "totp": "Nyisd meg a Szervermetrikákat egyszer, hogy bejelentkezz erre a szerverre.",
+          "failed": "Nem sikerült beolvasni a metrikákat erről a szerverről."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Nincs elérhető előzményadat erre az időtartományra."
+      },
+      "hosts": {
+        "tabHostMetrics": "Hoszt metrikák",
+        "metricsCollectionLabel": "Metrika-gyűjtés",
+        "enableMetricsLabel": "Metrikák engedélyezése",
+        "enableMetricsDesc": "CPU, RAM, lemez és egyéb metrikák gyűjtése erről a hosztról",
+        "useGlobalMetrics": "Globális intervallum használata",
+        "useGlobalMetricsDesc": "Felülírás a szerver-szintű metrika-intervallummal",
+        "metricsIntervalS": "Metrika-intervallum (mp)",
+        "metricsIntervalDesc2": "Másodpercek a metrika-snapshotelemek között",
+        "excludedMountsLabel": "Kizárt csatolási pontok",
+        "defaultMountLabel": "Fő csatolási pont",
+        "defaultMountDesc": "A csatolási pont, amelyet a lemez kártya és a vezérlőpultok először megjelenítenek. Hagyja üresen, ha a / vagy a legteljesebb csatolási pontot szeretné használni.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Egyéni monitorozott elérési utak",
+        "monitoredMountsDesc": "Adjon hozzá olyan elérési utakat, amelyek nem külön csatolásként jelennek meg, beleértve a Home Assistant bind-csatolt elérési utait, például a /config-ot.",
+        "monitoredMountPathPlaceholder": "Elérési út (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Címke (opcionális)",
+        "addMonitoredMount": "Elérési út hozzáadása",
+        "excludedMountsDesc": "Specifikus csatolási pontok vagy fájlrendszer-típusok (pl. nfs, cifs) elrejtése a lemezhasználat és az értesítések közül erről a hosztról.",
+        "excludedMountsPlaceholder": "Csatolási elérési út (/mnt/nas) vagy fájlrendszer-típus (nfs, cifs)",
+        "excludedMountsEmpty": "Nincsenek kizárt csatolási pontok. Minden észlelt fájlrendszer megjelenik.",
+        "addExcludedMount": "Hozzáadás",
+        "visibleWidgets": "Látható widgetek",
+        "widgetsMovedToHostMetrics": "A kártyák mostantól közvetlenül a Hoszt metrikák fülön adhatók hozzá, rendezhetők és méretezhetők. Nyissa meg a Hoszt metrikákat ehhez a hoszthoz, és használja a Testreszabás lehetőséget a megjelenítendő kártyák kiválasztásához.",
+        "hostNotFound": "A hoszt nem található",
+        "loadingHost": "Hoszt betöltése..."
+      },
+      "homeWidgets": {
+        "noData": "Nincs elérhető adat",
+        "showCurrentValue": "Jelenlegi érték megjelenítése",
+        "chartMetric": "Mérőszám",
+        "metricRange": "Tartomány",
+        "host": "Host",
+        "loading": "Betöltés...",
+        "metricCpu": "CPU",
+        "metricDisk": "Lemez",
+        "metricHostname": "Gépnév",
+        "metricKernel": "Mag",
+        "metricMemory": "Memória",
+        "metricNetwork": "Hálózat",
+        "metricOs": "Operációs rendszer",
+        "metricProcesses": "Folyamatok",
+        "metricProcessesRunning": "fut",
+        "metricProcessesTotal": "összesen",
+        "metricUptime": "Futtatási idő",
+        "metricsNotAvailable": "A mérőszámok nem elérhetők",
+        "noHostSelected": "Nincs kiválasztva host",
+        "selectHost": "Válasszon egy hostot..."
+      },
+      "terminalStatus": {
+        "unavailable": "Az élő statisztikák nem elérhetők"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Lemez"
+      },
+      "terminal": {
+        "connected": "Csatlakozva"
+      },
+      "permissions": {
+        "use": {
+          "title": "Host mérőszámok használata",
+          "description": "Szervermetrikák megtekintése és a szerverkezelők (folyamatok, egészségügyi ellenőrzések és többi) használata az elérhető szervereken."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Történet mintavételi intervallum (másodperc)",
+            "description": "Hogyan gyakran tárolódnak minták a történelmi ábrákhoz, hacsak a gazdagép nem állít be saját intervallumot. Az élő nézeteket az alábbi élő beállítások irányítják."
+          },
+          "historyRetentionDays": {
+            "label": "Előzmények megtartása (nap)",
+            "description": "Annak az időtartama, amíg a mérőszámok mintái megmaradnak az előzmény diagramokhoz."
+          },
+          "liveEnabled": {
+            "label": "Élő frissítések",
+            "description": "Lehetővé teszi a felhasználók számára, hogy megnyissák a CPU, memória, hálózat és folyamatok könnyűsúlyú élő nézetét. Külön a történelmi mintavételi intervallumtól."
+          },
+          "liveMinInterval": {
+            "label": "Élő frissítés minimuma (másodperc)",
+            "description": "A leggyorsabb, amivel egy gazdagépet mintavételeznek élő frissítésekhez, függetlenül attól, hogy hány felhasználó vagy lap figyeli. A felhasználók lassabb arányokat választhatnak; egy gyorsabb választást erre a minimumra emelnek."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Időformátum",
+            "h24": "24 órás",
+            "h12": "12 órás"
+          },
+          "temperatureUnit": {
+            "label": "Hőmérséklet egység",
+            "description": "Hogyan jelennek meg a hőmérsékletek a Host mérőszámokban.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Élő frissítési arány",
+            "description": "Hogyan gyakran frissül a CPU, memória, hálózat és folyamatok a Gazdagép Metrikák fülön, a terminál eszköztáron, valamint a vezérlőpulton és a kezdőoldalon található widgetekben (ezek soha nem gyorsabbak, mint 5 másodpercenként). Minden frissítés olvassa a /proc fájlt a gazdagépen. Soha nem gyorsabb, mint a szerver élő frissítési minimuma. A kikapcsolás a lassabb rendszeres mintavételt tartja fenn.",
+            "off": "Ki",
+            "s05": "Minden 0,5 másodpercben",
+            "s1": "Minden másodpercben",
+            "s2": "Minden 2 másodpercben",
+            "s5": "Minden 5 másodpercben"
+          },
+          "backgroundGraceS": {
+            "label": "Háttérben lévő türelmi idő",
+            "description": "Meddig maradhat rejtve az oldal (például alt-tab közben), mielőtt a Host Metrics megszakítja a kapcsolatot a hoszttal. Ha ezen az időn belül tér vissza, a kapcsolat fennmarad.",
+            "s0": "Azonnali leválás",
+            "s5": "5 másodperc",
+            "s10": "10 másodperc",
+            "s30": "30 másodperc",
+            "s60": "60 másodperc"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Mérőszámok gyűjtése"
+          },
+          "metricsInterval": {
+            "label": "Történeti mintavételi intervallum (másodperc)"
+          },
+          "enabledWidgets": {
+            "label": "Engedélyezett widgetek"
+          },
+          "excludedMounts": {
+            "label": "Kizárt csatolási pontok"
+          },
+          "monitoredMounts": {
+            "label": "Figyelt elérési utak"
+          },
+          "defaultMount": {
+            "label": "Fő csatolási pont"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Host mérőszámok",
+        "description": "Élő CPU, memória, lemez, hálózati és GPU statisztikák, valamint eszközök a hosztok kezeléséhez."
+      },
+      "card": {
+        "title": "Legforgalmasabb hosztok",
+        "loading": "Betöltés...",
+        "empty": "Még nincsenek friss minták. A hosztok itt jelennek meg, amint összegyűjtöttük a metrikáikat, például amikor a hoszt állapotkártya nyitva van."
+      },
+      "operations": {
+        "health": {
+          "title": "Egészségügyi ellenőrzések"
+        }
+      }
     }
   }
 }

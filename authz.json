@@ -2946,6 +2946,417 @@
     "POST /plugin-api/tunnels/gateway-notice": {
       "access": "user",
       "permission": "tunnels.use"
+    },
+    "GET /plugin-api/alerts/categories": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/channels": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "POST /plugin-api/alerts/channels": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "DELETE /plugin-api/alerts/channels/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.channels"
+      },
+      "params": {
+        "id": "alerts.channels"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/alerts/channels/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.channels"
+      },
+      "params": {
+        "id": "alerts.channels"
+      }
+    },
+    "PUT /plugin-api/alerts/channels/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.channels"
+      },
+      "params": {
+        "id": "alerts.channels"
+      }
+    },
+    "POST /plugin-api/alerts/channels/:id/test": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.channels"
+      },
+      "params": {
+        "id": "alerts.channels"
+      }
+    },
+    "DELETE /plugin-api/alerts/items": {
+      "access": "user",
+      "permission": "alerts.use",
+      "destructive": true
+    },
+    "GET /plugin-api/alerts/devices": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "PUT /plugin-api/alerts/devices/:installId": {
+      "access": "user",
+      "permission": "alerts.use",
+      "params": {
+        "installId": "=authz-phone-1"
+      },
+      "body": {
+        "token": "ExponentPushToken[authz]",
+        "platform": "android",
+        "name": "authz-phone"
+      },
+      "note": "Each user links phones under their own account, so a matching install id from another user makes a separate channel"
+    },
+    "DELETE /plugin-api/alerts/devices/:installId": {
+      "access": "user",
+      "permission": "alerts.use",
+      "params": {
+        "installId": "=authz-none-1"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "Unlinking a phone that is not linked answers 200, so only session and permission refusals are checked"
+    },
+    "GET /plugin-api/alerts/items": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "DELETE /plugin-api/alerts/items/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.items"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "No items in the test data (alerts arrive from other plugins); only session, permission and unknown id refusals are checked"
+    },
+    "POST /plugin-api/alerts/items/read": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/meta": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/rules": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "POST /plugin-api/alerts/rules": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "DELETE /plugin-api/alerts/rules/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.rules"
+      },
+      "params": {
+        "id": "alerts.rules"
+      },
+      "destructive": true
+    },
+    "PUT /plugin-api/alerts/rules/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.rules"
+      },
+      "params": {
+        "id": "alerts.rules"
+      },
+      "body": {
+        "name": "authz-x",
+        "match": "*",
+        "minSeverity": "info",
+        "channelIds": ["{{alerts.channels}}"]
+      },
+      "refuse400": "The rule names the owner channel, which other users cannot use"
+    },
+    "GET /plugin-api/alerts/stream": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/unread": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/host-metrics/export": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "GET /plugin-api/host-metrics/health/summary": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "GET /plugin-api/host-metrics/host-metrics/layout-templates": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "POST /plugin-api/host-metrics/host-metrics/layout-templates": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "DELETE /plugin-api/host-metrics/host-metrics/layout-templates/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host-metrics.layout-templates"
+      },
+      "params": {
+        "id": "host-metrics.layout-templates"
+      },
+      "destructive": true
+    },
+    "POST /plugin-api/host-metrics/host-metrics/layout-templates/:id/apply": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host-metrics.layout-templates"
+      },
+      "params": {
+        "id": "host-metrics.layout-templates"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/host-metrics/host-metrics/layout-templates/hosts": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "GET /plugin-api/host-metrics/host-metrics/managers/disk-breakdown/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-metrics/host-metrics/managers/health/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/host-metrics/managers/health/:id/config": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/host-metrics/managers/health/:id/run": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/host-metrics/host-metrics/managers/live/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-metrics/host-metrics/managers/top-memory/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-metrics/host-metrics/platform/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-metrics/host-metrics/preferences/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/host-metrics/preferences/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/import": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "refuse400": "Needs a full export file"
+    },
+    "GET /plugin-api/host-metrics/metrics/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/metrics/connect-totp": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "POST /plugin-api/host-metrics/metrics/heartbeat": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "GET /plugin-api/host-metrics/metrics/history/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/metrics/register-viewer": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "POST /plugin-api/host-metrics/metrics/start/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      },
+      "destructive": true
+    },
+    "POST /plugin-api/host-metrics/metrics/stop/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      },
+      "destructive": true,
+      "filtered": true,
+      "note": "Stops only the caller own viewer; pausing needs connect access"
+    },
+    "GET /plugin-api/host-metrics/metrics/summary": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "POST /plugin-api/host-metrics/metrics/unregister-viewer": {
+      "access": "user",
+      "permission": "host-metrics.use"
     }
   },
   "seed": [
@@ -3006,6 +3417,58 @@
       },
       "capture": {
         "tunnels.presets": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/alerts/channels",
+      "body": {
+        "name": "authz-own-channel",
+        "type": "webhook",
+        "config": {
+          "url": "http://127.0.0.1:9/authz"
+        }
+      },
+      "capture": {
+        "alerts.channels": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/alerts/rules",
+      "body": {
+        "name": "authz-own-rule",
+        "match": "*",
+        "minSeverity": "info",
+        "channelIds": ["{{alerts.channels}}"]
+      },
+      "capture": {
+        "alerts.rules": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/host-metrics/host-metrics/layout-templates",
+      "body": {
+        "name": "authz-own-layout",
+        "layout": {
+          "columns": 2,
+          "slots": [
+            {
+              "id": "cpu",
+              "order": 0,
+              "colSpan": 1,
+              "height": null,
+              "settings": {}
+            }
+          ]
+        }
+      },
+      "capture": {
+        "host-metrics.layout-templates": "id"
       }
     }
   ]

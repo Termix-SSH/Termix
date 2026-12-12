@@ -5341,6 +5341,710 @@
         "running": "Käynnissä",
         "exited": "Lopetettu ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Hälytykset"
+      },
+      "permissions": {
+        "use": {
+          "title": "Hälytysten käyttö",
+          "description": "Vastaanota hälytyksiä postilaatikkoon ja lähetä ne omiin kanaviin."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Yleiset",
+          "email": "Sähköposti",
+          "mobile": "Mobiilisovellus"
+        },
+        "mobileHint": "Termix-sovelluksesta linkitetty puhelin. Voit sammuttaa sen tai muuttaa, mitä ilmoituksia se saa, sovelluksen asetuksista.",
+        "admin": {
+          "announcements": {
+            "label": "Termix-ilmoitukset",
+            "description": "Näytä Termix-tiimin uutisia, kuten tietoturva-ilmoituksia ja julkaisuja, kaikkien postilaatikoissa."
+          },
+          "retentionDays": {
+            "label": "Hälytysten säilytysaika (päivää)",
+            "description": "Vanhat hälytykset poistetaan kaikilta postilaatikoilta."
+          },
+          "smtpHost": {
+            "label": "SMTP-palvelin",
+            "description": "Tarvitaan sähköpostikanaville. Jätä tyhjäksi, jos sähköposti ei ole käytössä.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP-portti",
+            "description": "Yleensä 587 (STARTTLS) tai 465 (TLS)."
+          },
+          "smtpSecure": {
+            "label": "Käytä TLS-yhteyttä alusta alkaen",
+            "description": "Ota käyttöön portille 465. Jätä pois päältä portille 587, joka päivittää yhteyden TLS:ksi automaattisesti."
+          },
+          "smtpUser": {
+            "label": "SMTP-käyttäjätunnus",
+            "description": "Jätä tyhjäksi, jos palvelin ei vaadi kirjautumista."
+          },
+          "smtpPassword": {
+            "label": "SMTP-salasana",
+            "description": "Tallennetaan salattuna."
+          },
+          "smtpFrom": {
+            "label": "Lähettäjän osoite",
+            "description": "Osoite, josta hälytykset lähetetään.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Hälytysilmoitukset",
+            "description": "Mitkä uudet hälytykset näytetään ponnahduksena Termixin käytön aikana. Ne tallennuvat aina postilaatikkoon.",
+            "all": "Kaikki hälytykset",
+            "warning": "Varoitukset ja kriittiset",
+            "critical": "Vain kriittiset",
+            "off": "Ei mitään"
+          },
+          "alwaysShowActions": {
+            "label": "Näytä painikkeet aina",
+            "description": "Pidä hälytysten, kanavien ja sääntöjen alla olevat painikkeet näkyvissä. Poista käytöstä näkyäkseen vain hiiren vierityksellä."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Postilaatikko",
+        "channels": "Kanavat",
+        "rules": "Toimitussäännöt"
+      },
+      "severity": {
+        "info": "Tieto",
+        "success": "Onnistui",
+        "warning": "Varoitus",
+        "critical": "Kriittinen"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Avaa",
+        "view": "Näytä",
+        "viewInInbox": "Näytä postilaatikossa",
+        "close": "Sulje",
+        "unread": "Lukematon",
+        "deliveryFailed_one": "{{count}} kanava epäonnistui",
+        "deliveryFailed_other": "{{count}} kanavaa epäonnistui",
+        "markRead": "Merkitse luetuksi",
+        "markUnread": "Merkitse lukemattomaksi",
+        "markAllRead": "Merkitse kaikki luetuiksi",
+        "delete": "Poista",
+        "clearRead": "Poista luetut hälytykset",
+        "cleared_one": "Poistettu {{count}} hälytys",
+        "cleared_other": "Poistettu {{count}} hälytystä",
+        "filterAll": "Kaikki",
+        "filterUnread": "Lukemattomat",
+        "anySeverity": "Mikä tahansa vakavuus",
+        "anySource": "Mikä tahansa lähde",
+        "openAll": "Avaa välilehdellä",
+        "empty": "Hälytyksiä ei vielä ole.",
+        "emptyUnread": "Kaikki on luettu.",
+        "loadMore": "Lataa lisää",
+        "deleteConfirm": "Haluatko poistaa hälytyksen {{title}}?",
+        "clearReadConfirm": "Haluatko poistaa kaikki luetut hälytykset?",
+        "search": "Hae hälytyksiä",
+        "noMatches": "Hakuun ei löytynyt hälytyksiä."
+      },
+      "channels": {
+        "intro": "Kanavat ovat paikkoja, joihin hälytykset voidaan lähettää Termixin ulkopuolelle. Toimitussäännöt valitsevat, mitkä hälytykset käyttävät niitä.",
+        "add": "Lisää kanava",
+        "edit": "Muokkaa kanavaa",
+        "test": "Lähetä testi",
+        "testSent": "Testihälytys lähetetty",
+        "testFailed": "Testi epäonnistui: {{error}}",
+        "deleteConfirm": "Haluatko poistaa kanavan \"{{name}}\"?",
+        "deleted": "Kanava poistettu",
+        "empty": "Kanavia ei vielä ole.",
+        "enabled": "Käytössä",
+        "needsSave": "Tämä kanava on avattava ja tallennettava uudelleen, ennen kuin se voi lähettää viestejä.",
+        "name": "Nimi",
+        "nameRequired": "Nimi on pakollinen",
+        "type": "Tyyppi",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "Sähköposti"
+        },
+        "emailUnavailable": "Sähköposti vaatii SMTP-palvelimen, jonka ylläpitäjän on määritettävä hälytysasetuksissa.",
+        "webhookUrl": "URL",
+        "webhookHint": "Vastaanottaa JSON-runkon jokaisesta hälytyksestä.",
+        "method": "Menetelmä",
+        "headers": "Otsikot",
+        "headersHint": "Yksi per rivi, muotoa Nimi: arvo. Tallennettu arvo on piilotettu; jätä tyhjäksi, jos haluat säilyttää sen.",
+        "savedKeep": "Tallennettu. Jätä tyhjäksi säilyttääksesi sen.",
+        "savedUrl": "Tallennettu kohteelle {{origin}}. Jätä tyhjäksi säilyttääksesi sen.",
+        "bodyTemplate": "Viestipohja (valinnainen)",
+        "bodyTemplateHint": "Oma JSON-runko, esimerkiksi Mattermost-palvelimille. Aseta arvot lainausmerkkeihin: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Tyhjä arvo lähettää oletusrungon.",
+        "telegramToken": "Botin tunnus",
+        "telegramTokenHint": "Luo boti Telegramissa BotFatherin avulla ja liitä se antama tunnus tähän.",
+        "telegramChat": "Keskustelun tunniste",
+        "telegramChatHint": "Keskustelu, ryhmä tai kanava, johon viesti lähetetään, esimerkiksi -1001234567890 tai @mychannel. Lisää boti keskusteluun ensin.",
+        "ntfyServer": "Palvelimen URL",
+        "ntfyTopic": "Aihe",
+        "ntfyToken": "Pääsytunniste (valinnainen)",
+        "slackUrl": "Slackin webhook-URL",
+        "slackHint": "Lisää Slack-työtilaasi Incoming Webhooks -sovellus ja valitse kanava.",
+        "teamsUrl": "Teamsin workflow-URL",
+        "teamsHint": "Lisää Teams-kanavaan workflow \"Post to a channel when a webhook request is received\" ja liitä sen URL.",
+        "gotifyServer": "Palvelimen URL",
+        "gotifyToken": "Sovelluksen token",
+        "gotifyTokenHint": "Luo sovellus Gotifyssä kohdassa Apps ja liitä sen token.",
+        "pushoverToken": "Sovelluksen token",
+        "pushoverTokenHint": "Luo sovellus osoitteessa pushover.net ja liitä sen API-token.",
+        "pushoverUser": "Käyttäjän tai ryhmän avain",
+        "pushoverUserHint": "Näytetään pushover.net-ohjauspaneelissasi.",
+        "matrixServer": "Homeserverin URL",
+        "matrixRoom": "Huoneen ID",
+        "matrixRoomHint": "Huoneen asetukset, Advanced, muodossa !abcdef:matrix.org. Kutsu bot-tili huoneeseen ensin.",
+        "matrixToken": "Pääsytunniste",
+        "matrixTokenHint": "Viestin lähettävän tilin pääsytunniste. Käytä erillistä bot-tiliä.",
+        "discordUrl": "Discordin webhook-URL",
+        "discordHint": "Löytyy Discordin kanavan asetuksista Integroinnit-osiossa.",
+        "discordUsername": "Näyttönimi (valinnainen)",
+        "discordAvatar": "Avatarin URL (valinnainen)",
+        "emailTo": "Lähetä osoitteeseen",
+        "emailHint": "Erota useampi osoite pilkuilla.",
+        "privateNetwork": "Salli yksityisen verkon osoite",
+        "privateNetworkHint": "Toimii vain isäntien kohdalla, jotka ylläpitäjä on sallinut yksityisen päätepisteen listalla."
+      },
+      "rules": {
+        "intro": "Toimitussääntö lähettää vastaavat hälytykset kanavillesi. Hälytykset pysyvät myös saapuneissa.",
+        "add": "Lisää sääntö",
+        "edit": "Muokkaa sääntöä",
+        "empty": "Sääntöjä ei vielä ole, joten hälytykset näkyvät vain saapuneissa.",
+        "needChannel": "Lisää ensin kanava.",
+        "enabled": "Käytössä",
+        "name": "Nimi",
+        "nameRequired": "Nimi on pakollinen",
+        "match": "Lähettävät hälytykset",
+        "matchHint": "* kaikelle, automations.* kaikille automaatioille tai yksi tarkka tyyppi.",
+        "minSeverity": "Vähintään",
+        "channels": "Lähetä osoitteeseen",
+        "channelRequired": "Valitse vähintään yksi kanava",
+        "deleteConfirm": "Haluatko poistaa säännön \"{{name}}\"?",
+        "everything": "Kaikki",
+        "summary": "{{match}}, {{severity}} tai korkeampi, kohteeseen {{channels}}"
+      },
+      "actions": {
+        "cancel": "Peruuta",
+        "save": "Tallenna",
+        "delete": "Poista"
+      },
+      "widget": {
+        "name": "Hälytysvirta",
+        "description": "Viimeisimmät hälytyksesi, joissa on nopea tapa merkitä ne luetuiksi",
+        "maxItems": "Enimmäismäärä",
+        "showRead": "Näytä luettu hälytykset",
+        "allClear": "Kaikki kunnossa",
+        "loading": "Ladataan..."
+      },
+      "plugin": {
+        "name": "Hälytykset",
+        "description": "Yksi postilaatikko kaikille Termixin hälytyksille, ja toimitus webhookeihin, ntfyyn, Discordiin ja sähköpostiin."
+      },
+      "alertSettings": {
+        "title": "Hälytysasetukset",
+        "display": "Näyttö"
+      },
+      "card": {
+        "title": "Hälytykset",
+        "denied": "Et voi nähdä hälytyksiä."
+      },
+      "operations": {
+        "unread": {
+          "title": "Lukemattomat hälytykset"
+        },
+        "send": {
+          "title": "Lähetä minulle hälytys",
+          "alertTitle": "Otsikko",
+          "body": "Viesti",
+          "severity": "Tärkeys",
+          "info": "Tiedote",
+          "success": "Onnistui",
+          "warning": "Varoitus",
+          "critical": "Kriittinen"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Isäntämittarit"
+      },
+      "hostMetrics": {
+        "collecting": "Kerätään tietoja...",
+        "cpu": "CPU",
+        "memory": "Muisti",
+        "disk": "Levy",
+        "uptime": "Käyttöaika",
+        "processes": "Prosessit",
+        "available": "Saatavilla",
+        "free": "Vapaana",
+        "connecting": "Yhdistetään...",
+        "connectionFailed": "Yhteys palvelimeen epäonnistui",
+        "cpuCores_one": "{{count}} ydin",
+        "cpuCores_other": "{{count}} ydintä",
+        "cpuUsage": "Käyttöteho",
+        "memoryUsage": "Muistin käyttö",
+        "swapUsage": "Vaihtomuistin käyttö",
+        "swapUsed": "Käytetty",
+        "swapTotal": "Yhteensä",
+        "swapNone": "Vaihtomuistia ei ole määritetty",
+        "swapUnavailable": "Vaihtomuistin tilastot eivät ole saatavilla (vain Linux-isäntätietokoneet)",
+        "swapHistoryFailed": "Vaihtomuistin käytön historiaa ei voitu ladata",
+        "diskUsage": "Levyn käyttö",
+        "selectFilesystem": "Valitse tiedostojärjestelmä",
+        "temperature": "Lämpötila",
+        "highestTemperature": "Korkein lämpötila",
+        "primaryTemperatureSensor": "Pääanturi",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "GPU:ta ei havaittu. NVIDIA-korteille tarvitaan NVIDIA-ajuri (se tarjoaa nvidia-smi), AMD-korteille amdgpu-ajuri.",
+          "driver": "Ajuri {{version}}",
+          "utilization": "Käyttöaste",
+          "memory": "VRAM",
+          "temperature": "Lämp.",
+          "power": "Teho",
+          "fan": "Tuuletin",
+          "processes": "GPU-prosessit",
+          "noProcesses": "GPU:ta ei käytetä"
+        },
+        "totpFailed": "TOTP-vahvistus epäonnistui",
+        "incorrectPassphrase": "Virheellinen avainsana. Yritä uudelleen.",
+        "noneAuthNotSupported": "Isäntämittarit eivät tue 'none'-tunnistautumistyyppiä.",
+        "noHostSelected": "Isäntää ei valittu",
+        "systemInfo": "Järjestelmätiedot",
+        "hostname": "Isäntänimi",
+        "operatingSystem": "Käyttöjärjestelmä",
+        "kernel": "Ydin",
+        "seconds": "sekuntia",
+        "networkInterfaces": "Verkkoliitännät",
+        "noInterfacesFound": "Verkkoliitäntöjä ei löydy",
+        "noProcessesFound": "Prosesseja ei löydy",
+        "processesTotal": "yhteensä",
+        "processesRunning": "kävymässä",
+        "processesLoad": "kuorma",
+        "processesSearch": "Hae prosesseja",
+        "processesTree": "Puu",
+        "processesCommand": "Komento",
+        "processesNoMatch": "Ei vastaavia prosesseja",
+        "cpuMix": "käyttäjä {{user}}% järjestelmä {{system}}% io {{iowait}}% varastettu {{steal}}%",
+        "memoryMix": "välimuisti {{cache}}G",
+        "loginStats": "SSH-kirjautumisstatistiikka",
+        "noRecentLoginData": "Viimeaikaisia kirjautumistietoja ei ole",
+        "ports": {
+          "title": "Kuuntelevat portit",
+          "protocol": "Protokolla",
+          "port": "Portti",
+          "address": "Osoite",
+          "process": "Prosessi",
+          "search": "Hae portteja...",
+          "allProtocols": "Kaikki",
+          "noData": "Kuuntelevien porttien tietoja ei ole"
+        },
+        "firewall": {
+          "title": "Palomuuri",
+          "inactive": "Ei aktiivinen",
+          "rules": "sääntöä",
+          "noData": "Palomuuritietoja ei saatavilla",
+          "chains": "ketjut"
+        },
+        "architecture": "Arkkitehtuuri",
+        "refresh": "Päivitä",
+        "discardChanges": "Hylkää kaikki muutokset",
+        "cardSettings": {
+          "title": "{{card}}-asetukset",
+          "chartSize": "Kaavion koko",
+          "compact": "Kompakti",
+          "regular": "Normaali",
+          "large": "Suuri",
+          "showCores": "Näytä CPU-ytimet",
+          "showCoreGraphs": "Näytä ytimittäin historiat",
+          "showLoopback": "Näytä silmukointiliitännät",
+          "showLoad": "Näytä kuormituserot",
+          "showBreakdown": "Näytä käytön jakautuminen",
+          "showDetails": "Näytä tiedot",
+          "showProcesses": "Näytä GPU-prosessit",
+          "showSensors": "Näytä anturilukemat",
+          "showFailedLogins": "Näytä epäonnistuneet kirjautumiset",
+          "defaults": "Palauta esitysasetaukset",
+          "sizeHint": "Leveys on ruudukon sarakkeina, yhteensä 12. Jätä korkeus tyhjäksi, jotta se sopii sisällön mukaan.",
+          "widthColumns": "Leveys sarakkeina",
+          "height": "Korkeus pikseleinä",
+          "auto": "Automaattinen",
+          "autoSize": "Sovita korkeus sisältöön",
+          "narrower": "Vähennä kortin leveyttä",
+          "wider": "Lisää kortin leveyttä",
+          "shorter": "Vähennä kortin korkeutta",
+          "taller": "Lisää kortin korkeutta",
+          "showHardware": "Näytä laitetiedot",
+          "showSystemCounts": "Näytä prosessien, säikeiden ja kahvojen määrät sekä käyttöaika",
+          "showComposition": "Näytä muistin koostumus ja varauslaskurit",
+          "showActivity": "Näytä laitteen nopeudet ja historiat",
+          "showAddresses": "Näytä IP-osoitteet ja liitännän DNS",
+          "showLink": "Näytä sovitin- ja linkkitiedot"
+        },
+        "customize": "Mukauta asettelua",
+        "reset": "Palauta",
+        "tabLive": "Live",
+        "editModeInstructions": "Vedä korttia siirtääksesi. Vedä reuna tai oikea alakulma muuttaaksesi kokoa. Alapuoliset kortit siirtyvät välistä. Ctrl+Z kumoo, Ctrl+Y toistaa.",
+        "health": {
+          "warning": "Varoitus",
+          "failing": "Virheellinen"
+        },
+        "grid": {
+          "addCard": "Lisää kortti",
+          "empty": "Ei kortteja vielä. Lisää yksi listalta.",
+          "cards": "Isäntien mittarointi"
+        },
+        "undoLayout": "Kumoa asettelumuutos (Ctrl+Z)",
+        "redoLayout": "Toista asettelumuutos (Ctrl+Y)",
+        "transfer": {
+          "open": "Vie / tuo",
+          "title": "Vienti ja tuonti",
+          "exportTitle": "Vie",
+          "exportHint": "Tallentaa asettelusi, kunnostarkistukset ja kojelautapohjat tiedostona. Isännät yhdistetään osoitteen ja käyttäjän perusteella tuonnin yhteydessä.",
+          "includeHistory": "Sisällytä historia",
+          "export": "Lataa tiedosto",
+          "importTitle": "Tuo",
+          "importHint": "Valitse Vienti-toiminnolla luotu tiedosto. Isännät, joita ei löydy täältä, ohitetaan.",
+          "overwrite": "Korvaa olemassa olevat asetelmat, tarkistukset ja pohjat",
+          "choose": "Valitse tiedosto",
+          "invalidFile": "Tämä ei ole Isäntien mittaroinnin vientitiedosto.",
+          "failed": "Siirto epäonnistui.",
+          "result": "Tuotu {{imported}}, päivitetty {{updated}}, ohitettu {{skipped}}, epäonnistunut {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Kojelaudan pohjat",
+          "emptyHint": "Tallenna nykyinen kojelaudan asettelu yllä, ja valitse sitten isännät, joihin se sovelletaan.",
+          "title": "Kojelaudan asettelupohjat",
+          "name": "Pohjan nimi",
+          "create": "Tallenna nykyinen asettelu pohjana",
+          "createHint": "Kopioi tämän kojelaudan kortit ({{count}}), järjestys, mitat, sarakkeet ja esitysasetaukset.",
+          "template": "Pohja",
+          "choose": "Valitse pohja",
+          "empty": "Ei vielä pohjia",
+          "loading": "Ladataan pohjia ja isäntiä...",
+          "retry": "Lataa pohjat ja isännät uudelleen",
+          "delete": "Poista",
+          "deleteTitle": "Poista pohja",
+          "deleteDescription": "Poistetaanko {{name}}? Isännille jo sovelletut asettelut eivät muutu.",
+          "preview": "Pohjan esikatselu",
+          "previewHint": "Kortteja: {{count}}. Korttien sijainnit, koot ja esitysasetaukset kopioidaan.",
+          "search": "Etsi isäntiä nimellä tai kansiossa",
+          "noHosts": "Ei vastaavia isäntiä, joilla on asettelun käyttöoikeus",
+          "selectHost": "Valitse {{name}}",
+          "selectShown": "Valitse näkyvät isännät",
+          "clear": "Tyhjennä valinta",
+          "selected": "Valittu {{count}} (enintään {{max}})",
+          "apply": "Käytä valittuihin isäntiin",
+          "applyTitle": "Käytä mallia ({{count}} valittu)?",
+          "applyDescription": "Korvaa näiden isäntien kojelaudan asetelmat mallilla {{name}} (kortteja: {{count}}). Muiden käyttäjien asetukset, kunnostarkistukset ja isännän näytteenottotarkastelut eivät muutu.",
+          "behavior": "Käytetään kerran valittujen isäntien asetelmiin, korvaten niiden kortit, järjestyksen, mitat, sarakkeet ja esitysasennukset. Ei periytymistä tai isännän näytteenottotarkastelujen muutoksia.",
+          "results": "Käyttötulokset",
+          "summary": "Valmis: {{success}}; epäonnistui: {{failed}}. Epäonnistuneet isännät pysyvät valittuna uudelleenkokeilua varten.",
+          "result": "Kojelaudan asetelma korvattu",
+          "failed": "Asetelmaa ei voitu soveltaa tähän isäntään. Yritä uudelleen.",
+          "errors": {
+            "invalid_id": "Mallin tunniste on virheellinen. Lataa mallit uudelleen ja yritä uudelleen.",
+            "invalid_template": "Tarkista mallin nimi ja kojelaudan asetelma, sitten yritä uudelleen.",
+            "invalid_hosts": "Valitse 1–100 isäntää.",
+            "template_not_found": "Tätä mallia ei enää ole olemassa. Lataa mallit uudelleen ja yritä uudelleen.",
+            "access_denied": "Sinulla ei enää ole pääsyä tähän isäntään.",
+            "save_failed": "Kojelaudan asetelmaa ei voitu tallentaa. Yritä uudelleen."
+          },
+          "dimensions": "Leveys: {{width}}; korkeus: {{height}}",
+          "span": "{{count}} / 12 saraketta",
+          "legacySpan": "{{count}} sarakkeen leveys",
+          "auto": "Automaattinen",
+          "on": "Päällä",
+          "off": "Pois päältä"
+        },
+        "managers": {
+          "healthCheck": "Kunto tarkistukset",
+          "diskBreakdown": "Levyn käyttö",
+          "topMemory": "Eniten muistia käyttävät",
+          "actionDone": "{{name}} päivitetty",
+          "actionFailed": "Toiminto epäonnistui",
+          "editRequired": "Sinulla on oltava muokkausoikeudet tähän isäntään voidaksesi muuttaa sitä",
+          "working": "Työskentelee...",
+          "noHealthChecks": "Kuntotarkistuksia ei ole vielä määritetty.",
+          "healthRun": "Suorita",
+          "healthName": "Nimi",
+          "healthTarget": "Palvelin / osoite",
+          "healthAddCheck": "Lisää tarkistus",
+          "healthInterval": "Tarkistusväli (minuutteja)",
+          "healthSaved": "Kunto tarkistukset tallennettu",
+          "healthMissingFields": "Jokaiselle tarkistukselle tarvitaan nimi ja kohde tai komento",
+          "healthScript": "Skripti",
+          "healthCommand": "Isännällä suoritettava komento",
+          "healthKindStatus": "Onnistuu poistumiskoodilla 0",
+          "healthKindNumber": "Luku",
+          "healthKindText": "Näytä tuloste",
+          "healthUnit": "Yksikkö",
+          "healthWarn": "Varoitusarvo",
+          "healthCrit": "Virhearvo",
+          "healthBelow": "Matala on huono",
+          "healthDashboard": "Näytä kojelaudalla",
+          "healthKindHint": {
+            "status": "Onnistuu, kun komento päättyy koodilla 0, esimerkiksi systemctl is-active nginx",
+            "number": "Lukuu komennon tulostaman viimeisen luvun, esimerkiksi df --output=pcent /var/log | tail -1",
+            "text": "Näyttää komennon tulostaman ensimmäisen rivin. Epäonnistuu nollasta poikkeavalla poistumiskoodilla."
+          }
+        },
+        "companion": {
+          "off": "Tämän isäntäpalvelimen mittarit ovat pois päältä."
+        },
+        "performance": {
+          "unavailable": "Ei saatavilla",
+          "yes": "Kyllä",
+          "no": "Ei",
+          "enabled": "Käytössä",
+          "disabled": "Pois käytöstä",
+          "model": "Malli",
+          "currentGHz": "Nykyinen taajuus",
+          "baseGHz": "Perustaajuus",
+          "maxGHz": "Maksimikohteen taajuus",
+          "sockets": "Liitännät",
+          "physicalCores": "Fyysiset ytimet",
+          "logicalCores": "Loogiset prosessorit",
+          "virtualization": "Virtuaalistus",
+          "l1Bytes": "L1-välimuisti",
+          "l2Bytes": "L2-välimuisti",
+          "l3Bytes": "L3-välimuisti",
+          "processes": "Prosessit",
+          "threads": "Säikeet",
+          "handles": "Käsittelyt",
+          "linuxFileHandles": "Avoinna olevat tiedostokäsittelyt (Linux-järjestelmän laajuinen)",
+          "uptimeSeconds": "Käyttöaika",
+          "logicalProcessor": "Looginen prosessori {{id}}",
+          "sectionHardware": "Laitteisto",
+          "sectionCounters": "Järjestelmän laskurit",
+          "sectionCores": "Loogiset prosessorit",
+          "sectionMemory": "Muistin tiedot",
+          "sectionLink": "Adapteri",
+          "sectionAddresses": "Osoitteet",
+          "sectionActivity": "Aktiviteetti",
+          "coreHistoryUnavailable": "Loogisen prosessorin historia ei ole saatavilla tässä isäntäpalvelimessa.",
+          "availableBytes": "Saatavilla",
+          "compressedBytes": "Puristettu fyysinen muisti",
+          "committedBytes": "Varattu",
+          "commitLimitBytes": "Varausraja",
+          "cachedBytes": "Välimuistissa",
+          "pagedPoolBytes": "Sivutettu pooli (Windows)",
+          "nonpagedPoolBytes": "Ei-sivutettu pooli (Windows)",
+          "reclaimableSlabBytes": "Palautettava slab (Linux)",
+          "unreclaimableSlabBytes": "Ei-palautettava slab (Linux)",
+          "wiredBytes": "Kiinnitetty muisti (macOS)",
+          "installedBytes": "Asennettu muisti",
+          "hardwareReservedBytes": "Laitteistovarattu",
+          "speedMHz": "Määritetty muistin nopeus",
+          "slotsUsed": "Täytetyt paikat",
+          "slotsTotal": "Laitteistossa saatavilla olevat paikat",
+          "memoryType": "Muistityyppi",
+          "formFactor": "Muototekijä",
+          "linuxCommitted": "Varattu virtuaalimuisti (Linux)",
+          "linuxCached": "Sivuvälimuisti + puskurit (Linux)",
+          "darwinCached": "Tiedostopohjaiset sivut (macOS)",
+          "capacityBytes": "Laitteen kapasiteetti",
+          "formattedBytes": "Muodostetun tilavueen kapasiteetti",
+          "system": "Järjestelmälevy",
+          "pagefile": "Sivuustiedoston levy",
+          "media": "Media",
+          "bus": "Väylä",
+          "activePercent": "Aktiivinen aika",
+          "readBps": "Lukukapasiteetti",
+          "writeBps": "Kirjoituskapasiteetti",
+          "latencyMs": "Keskimääräinen siirtoviive",
+          "physicalDisks": "Fyysiset laitteet",
+          "diskDistinction": "Yllä oleva tiedostojärjestelmän tilankäyttö ei ole laitteen aktiivista aikaa. Alla olevat aktiviteettikaaviot käyttävät fyysisten laitteiden laskureita.",
+          "adapterDetails": "adapterin tiedot",
+          "type": "Liitännän tyyppi",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Liitännän DNS-palvelimet",
+          "linkMbps": "Ilmoitettu linkkinopeus",
+          "mac": "MAC-osoite",
+          "duplex": "Duplex",
+          "receive": "Vastaanotto",
+          "send": "Lähetys",
+          "compositionLabel": "Muistin koostumus: {{used}} käytössä, {{available}} saatavilla",
+          "compositionHint": "Käytössä / saatavilla. Puristettu muisti, jos sitä raportoidaan, on osa käytössä olevaa muistia; välimuistin laskurit päällekkäin ja ne on lueteltu erikseen."
+        },
+        "hostPage": {
+          "totp": "Avaa Isäntien mittarointi kerran kirjautuaksesi tähän isäntään.",
+          "failed": "Mittarointitietoja ei voitu lukea tästä isännästä."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Aikajaksolle ei ole saatavilla historiaa."
+      },
+      "hosts": {
+        "tabHostMetrics": "Palvelinmetriikat",
+        "metricsCollectionLabel": "Metriikkakeruu",
+        "enableMetricsLabel": "Ota metriikat käyttöön",
+        "enableMetricsDesc": "Kerää CPU-, RAM-, levy- ja muita metriikoita tältä palvelimelta",
+        "useGlobalMetrics": "Käytä globaalia väliä",
+        "useGlobalMetricsDesc": "Korvaa palvelimen laajuisella metriikkavälillä",
+        "metricsIntervalS": "Metriikkaväli (s)",
+        "metricsIntervalDesc2": "Sekunteja metriikkakuvien välillä",
+        "excludedMountsLabel": "Poissuljetut liitospisteet",
+        "defaultMountLabel": "Pääasiallinen liitoskohta",
+        "defaultMountDesc": "Liitoskohta, jonka levykortti ja kojelaudat näyttävät ensimmäisenä. Jätä tyhjäksi käyttääksesi / tai täydetöntä liitoskohtaa.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Mukautetut seurattavat polut",
+        "monitoredMountsDesc": "Lisää polkuja, jotka eivät ole erillisiä liitospisteitä, mukaan lukien Home Assistantin bind-mount-polkuja kuten /config.",
+        "monitoredMountPathPlaceholder": "Polku (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Nimi (valinnainen)",
+        "addMonitoredMount": "Lisää polku",
+        "excludedMountsDesc": "Piilota tietyt liitospisteet tai tiedostojärjestelmät (esim. nfs, cifs) tämän palvelimen levytilan ja hälytysten näkymästä.",
+        "excludedMountsPlaceholder": "Liitospisteen polku (/mnt/nas) tai tiedostojärjestelmätyyppi (nfs, cifs)",
+        "excludedMountsEmpty": "Ei poissuljettuja liitospisteitä. Kaikki havaitut tiedostojärjestelmät näytetään.",
+        "addExcludedMount": "Lisää",
+        "visibleWidgets": "Näkyvät widgetit",
+        "widgetsMovedToHostMetrics": "Kortit lisätään, järjestetään ja kooltaan muutetaan nyt suoraan Palvelinmetriikat-välilehdellä. Avaa tämän palvelimen Palvelinmetriikat ja käytä Mukauta-toimintoa valitaksesi näytettävät kortit.",
+        "hostNotFound": "Palvelinta ei löydy",
+        "loadingHost": "Ladataan palvelinta..."
+      },
+      "homeWidgets": {
+        "noData": "Tietoja ei saatavilla",
+        "showCurrentValue": "Näytä nykyinen arvo",
+        "chartMetric": "Mittari",
+        "metricRange": "Alue",
+        "host": "Isäntä",
+        "loading": "Ladataan...",
+        "metricCpu": "CPU",
+        "metricDisk": "Levy",
+        "metricHostname": "Isäntänimi",
+        "metricKernel": "Ydin",
+        "metricMemory": "Muisti",
+        "metricNetwork": "Verkko",
+        "metricOs": "Käyttöjärjestelmä",
+        "metricProcesses": "Prosessit",
+        "metricProcessesRunning": "kävymässä",
+        "metricProcessesTotal": "yhteensä",
+        "metricUptime": "Käyttöaika",
+        "metricsNotAvailable": "Mittarit eivät ole saatavilla",
+        "noHostSelected": "Isäntää ei ole valittu",
+        "selectHost": "Valitse isäntä..."
+      },
+      "terminalStatus": {
+        "unavailable": "Reaaliaikaiset tilastot eivät ole saatavilla"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Levy"
+      },
+      "terminal": {
+        "connected": "Yhdistetty"
+      },
+      "permissions": {
+        "use": {
+          "title": "Käytä isäntämittareita",
+          "description": "Näytä isäntien mittarointitiedot ja käytä isäntien hallintatyökaluja (prosessit, kunnostarkistukset jne.) isännissä, joihin pääset käsiksi."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Historian näytteenottoväli (sekuntia)",
+            "description": "Kuinka usein näytteet tallennetaan historian kaavioita varten, ellei isäntä aseta omaa väliään. Reaaliaikaisia näkymiä hallitaan alla olevilla asetuksilla."
+          },
+          "historyRetentionDays": {
+            "label": "Historian säilytys (päiviä)",
+            "description": "Kuinka kauan mittarinäytteitä säilytetään historian kaavioita varten."
+          },
+          "liveEnabled": {
+            "label": "Reaaliaikaiset päivitykset",
+            "description": "Mahdollistaa käyttäjille kevyen reaaliaikaisen näkymän CPU:lle, muistille, verkkoon ja prosesseille. Erottuu historian näytteenottovälistä."
+          },
+          "liveMinInterval": {
+            "label": "Reaaliaikaisten päivitysten minimi (sekuntia)",
+            "description": "Nopein isännän näytteenottotaajuus reaaliaikaisiin päivityksiin, riippumatta siitä, kuinka monta käyttäjää tai välilehteä seuraa sitä. Käyttäjät voivat valita hitaampia taajuuksia; nopeampi valinta nostetaan tähän minimiin."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Aikamuoto",
+            "h24": "24 tuntia",
+            "h12": "12 tuntia"
+          },
+          "temperatureUnit": {
+            "label": "Lämpötilayksikkö",
+            "description": "Kuinka lämpötilat näytetään isäntämittareissa.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Reaaliaikaisten päivitysten taajuus",
+            "description": "Kuinka usein CPU, muisti, verkko ja prosessit päivittyvät Isännän mittarointi -välilehdellä, terminin työkalurivillä sekä koontinäkymän ja etusivun widgeteissä (nämä eivät koskaan päivity nopeammin kuin 5 sekunnin välein). Jokainen päivitys lukee /proc-tiedoston isännältä. Ei koskaan nopeampi kuin palvelimen reaaliaikaisten päivitysten minimi. Pois päältä säilyttää hitaamman säännöllisen näytteenoton.",
+            "off": "Pois päältä",
+            "s05": "Jokaisen 0,5 sekunnin välein",
+            "s1": "Joka sekunti",
+            "s2": "Joka 2. sekunti",
+            "s5": "Jokainen 5 sekuntia"
+          },
+          "backgroundGraceS": {
+            "label": "Taustan armahdusaika",
+            "description": "Kuinka kauan sivu voi olla piilossa (esimerkiksi alt-tabin aikana), ennen kuin Host Metrics katkaisee yhteyden isäntäpalvelimeen. Paluu tämän ajan kuluessa pitää yhteyden yllä.",
+            "s0": "Katkaise yhteys välittömästi",
+            "s5": "5 sekuntia",
+            "s10": "10 sekuntia",
+            "s30": "30 sekuntia",
+            "s60": "60 sekuntia"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Kerää mittarit"
+          },
+          "metricsInterval": {
+            "label": "Historian näytteenottoväli (sekunteina)"
+          },
+          "enabledWidgets": {
+            "label": "Oheiset widgetit"
+          },
+          "excludedMounts": {
+            "label": "Poissuljetut asennukset"
+          },
+          "monitoredMounts": {
+            "label": "Valvotut polut"
+          },
+          "defaultMount": {
+            "label": "Pääasiallinen liitoskohta"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Isäntämittarit",
+        "description": "Reaaliaikaiset CPU-, muisti-, levy-, verkko- ja GPU-tiedot sekä työkalut isäntien hallintaan."
+      },
+      "card": {
+        "title": "Kiireisimmät isäntäpalvelimet",
+        "loading": "Ladataan...",
+        "empty": "Ei viimeaikaisia näytteitä vielä. Isäntäpalvelimet näkyvät täällä, kun niiden mittareita kerätään, esimerkiksi kun isäntäpalvelimen tilakortti on auki."
+      },
+      "operations": {
+        "health": {
+          "title": "Kunnostarkistukset"
+        }
+      }
     }
   }
 }

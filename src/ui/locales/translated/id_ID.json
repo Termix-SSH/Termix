@@ -5228,6 +5228,707 @@
         "running": "Berjalan",
         "exited": "Berakhir ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Peringatan"
+      },
+      "permissions": {
+        "use": {
+          "title": "Gunakan peringatan",
+          "description": "Terima peringatan di kotak masuk dan kirimkan ke saluran Anda sendiri."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Umum",
+          "email": "Email",
+          "mobile": "Aplikasi seluler"
+        },
+        "mobileHint": "Ponsel yang terhubung dari aplikasi Termix. Matikan atau ubah jenis notifikasi yang diterimanya di pengaturan aplikasi.",
+        "admin": {
+          "announcements": {
+            "label": "Pengumuman Termix",
+            "description": "Tampilkan berita dari tim Termix, seperti pemberitahuan keamanan dan rilis, di kotak masuk semua orang."
+          },
+          "retentionDays": {
+            "label": "Simpan peringatan selama (hari)",
+            "description": "Peringatan lama dihapus dari setiap kotak masuk."
+          },
+          "smtpHost": {
+            "label": "Server SMTP",
+            "description": "Diperlukan untuk saluran email. Kosongkan untuk menonaktifkan email.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "Port SMTP",
+            "description": "Biasanya 587 dengan STARTTLS atau 465 dengan TLS."
+          },
+          "smtpSecure": {
+            "label": "Gunakan TLS sejak awal",
+            "description": "Aktifkan untuk port 465. Nonaktifkan untuk 587, yang akan meningkatkan ke TLS secara otomatis."
+          },
+          "smtpUser": {
+            "label": "Nama pengguna SMTP",
+            "description": "Kosongkan jika server tidak memerlukan login."
+          },
+          "smtpPassword": {
+            "label": "Kata sandi SMTP",
+            "description": "Disimpan terenkripsi."
+          },
+          "smtpFrom": {
+            "label": "Alamat pengirim",
+            "description": "Pengirim dari mana peringatan berasal.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Pop-up peringatan",
+            "description": "Peringatan baru mana yang muncul saat Anda menggunakan Termix. Mereka selalu masuk ke kotak masuk.",
+            "all": "Semua peringatan",
+            "warning": "Peringatan dan kritis",
+            "critical": "Kritis saja",
+            "off": "Tidak ada"
+          },
+          "alwaysShowActions": {
+            "label": "Selalu tampilkan tombol",
+            "description": "Jaga tombol di bawah setiap peringatan, saluran, dan aturan tetap terlihat. Nonaktifkan untuk menampilkannya hanya saat kursor diarahkan."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Kotak masuk",
+        "channels": "Saluran",
+        "rules": "Aturan pengiriman"
+      },
+      "severity": {
+        "info": "Info",
+        "success": "Berhasil",
+        "warning": "Peringatan",
+        "critical": "Kritis"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Buka",
+        "view": "Lihat",
+        "viewInInbox": "Lihat di kotak masuk",
+        "close": "Tutup",
+        "unread": "Belum dibaca",
+        "deliveryFailed_other": "{{count}} saluran gagal",
+        "markRead": "Tandai sebagai dibaca",
+        "markUnread": "Tandai sebagai belum dibaca",
+        "markAllRead": "Tandai semua sebagai dibaca",
+        "delete": "Hapus",
+        "clearRead": "Hapus peringatan yang sudah dibaca",
+        "cleared_other": "Menghapus {{count}} peringatan",
+        "filterAll": "Semua",
+        "filterUnread": "Belum dibaca",
+        "anySeverity": "Semua tingkat keparahan",
+        "anySource": "Semua sumber",
+        "openAll": "Buka di tab",
+        "empty": "Belum ada peringatan.",
+        "emptyUnread": "Anda sudah membaca semua.",
+        "loadMore": "Muat lebih banyak",
+        "deleteConfirm": "Hapus peringatan {{title}}?",
+        "clearReadConfirm": "Hapus semua peringatan yang sudah dibaca?",
+        "search": "Cari peringatan",
+        "noMatches": "Tidak ada peringatan yang cocok dengan pencarian Anda."
+      },
+      "channels": {
+        "intro": "Saluran adalah tempat peringatan dikirim keluar dari Termix. Aturan pengiriman menentukan peringatan mana yang menggunakan saluran ini.",
+        "add": "Tambah saluran",
+        "edit": "Edit saluran",
+        "test": "Kirim tes",
+        "testSent": "Peringatan tes terkirim",
+        "testFailed": "Tes gagal: {{error}}",
+        "deleteConfirm": "Hapus saluran \"{{name}}\"?",
+        "deleted": "Saluran dihapus",
+        "empty": "Belum ada saluran.",
+        "enabled": "Diaktifkan",
+        "needsSave": "Saluran ini harus dibuka dan disimpan kembali sebelum dapat mengirim.",
+        "name": "Nama",
+        "nameRequired": "Nama wajib diisi",
+        "type": "Tipe",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "Email"
+        },
+        "emailUnavailable": "Email memerlukan server SMTP, yang diatur oleh admin di pengaturan Peringatan.",
+        "webhookUrl": "URL",
+        "webhookHint": "Menerima body JSON untuk setiap peringatan.",
+        "method": "Metode",
+        "headers": "Header",
+        "headersHint": "Satu per baris, seperti Nama: nilai. Nilai yang disimpan disembunyikan, biarkan kosong untuk mempertahankannya.",
+        "savedKeep": "Disimpan. Biarkan kosong untuk mempertahankannya",
+        "savedUrl": "Disimpan untuk {{origin}}. Biarkan kosong untuk mempertahankannya",
+        "bodyTemplate": "Template isi (opsional)",
+        "bodyTemplateHint": "Template JSON kustom, untuk layanan seperti Mattermost. Masukkan nilai dalam tanda kutip: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Kosongkan untuk mengirim template standar.",
+        "telegramToken": "Token bot",
+        "telegramTokenHint": "Buat bot menggunakan BotFather di Telegram, lalu tempelkan token yang diberikan.",
+        "telegramChat": "ID obrolan",
+        "telegramChatHint": "Obrolan, grup, atau saluran tujuan, seperti -1001234567890 atau @mychannel. Tambahkan bot ke dalamnya terlebih dahulu.",
+        "ntfyServer": "URL Server",
+        "ntfyTopic": "Topik",
+        "ntfyToken": "Token akses (opsional)",
+        "slackUrl": "URL webhook Slack",
+        "slackHint": "Tambahkan aplikasi Incoming Webhooks ke workspace Slack Anda dan pilih saluran.",
+        "teamsUrl": "URL alur kerja Teams",
+        "teamsHint": "Di saluran Teams, tambahkan alur kerja 'Post to a channel when a webhook request is received' dan tempelkan URL-nya.",
+        "gotifyServer": "URL server",
+        "gotifyToken": "Token aplikasi",
+        "gotifyTokenHint": "Buat aplikasi di Gotify di bawah bagian Apps dan tempelkan tokennya.",
+        "pushoverToken": "Token aplikasi",
+        "pushoverTokenHint": "Buat aplikasi di pushover.net dan tempelkan token API-nya.",
+        "pushoverUser": "Kunci pengguna atau grup",
+        "pushoverUserHint": "Ditampilkan di dasbor pushover.net Anda.",
+        "matrixServer": "URL homeserver",
+        "matrixRoom": "ID ruang",
+        "matrixRoomHint": "Pengaturan ruang, Lanjutan, seperti !abcdef:matrix.org. Unduh akun bot ke ruang terlebih dahulu.",
+        "matrixToken": "Token akses",
+        "matrixTokenHint": "Token akses dari akun yang memposting. Gunakan akun bot terpisah.",
+        "discordUrl": "URL webhook Discord",
+        "discordHint": "Dari pengaturan saluran di Discord, di bawah Integrasi.",
+        "discordUsername": "Nama tampilan (opsional)",
+        "discordAvatar": "URL Avatar (opsional)",
+        "emailTo": "Kirim ke",
+        "emailHint": "Pisahkan lebih dari satu alamat dengan koma.",
+        "privateNetwork": "Izinkan alamat jaringan privat",
+        "privateNetworkHint": "Hanya berfungsi untuk host yang diizinkan admin dalam daftar titik akhir privat."
+      },
+      "rules": {
+        "intro": "Aturan pengiriman mengirim peringatan yang cocok ke saluran Anda. Peringatan tetap ada di kotak masuk juga.",
+        "add": "Tambah aturan",
+        "edit": "Edit aturan",
+        "empty": "Belum ada aturan, jadi peringatan hanya muncul di kotak masuk.",
+        "needChannel": "Tambah saluran terlebih dahulu.",
+        "enabled": "Diaktifkan",
+        "name": "Nama",
+        "nameRequired": "Nama wajib diisi",
+        "match": "Peringatan untuk dikirim",
+        "matchHint": "* untuk semua, automations.* untuk semua dari otomatisasi, atau satu jenis tertentu.",
+        "minSeverity": "Setidaknya",
+        "channels": "Kirim ke",
+        "channelRequired": "Pilih setidaknya satu saluran",
+        "deleteConfirm": "Hapus aturan \"{{name}}\"?",
+        "everything": "Semua",
+        "summary": "{{match}}, {{severity}} atau lebih tinggi, ke {{channels}}"
+      },
+      "actions": {
+        "cancel": "Batal",
+        "save": "Simpan",
+        "delete": "Hapus"
+      },
+      "widget": {
+        "name": "Feed Peringatan",
+        "description": "Peringatan terbaru Anda, dengan cara cepat untuk menandainya sebagai sudah dibaca",
+        "maxItems": "Item maksimum",
+        "showRead": "Tampilkan peringatan yang telah dibaca",
+        "allClear": "Semua aman",
+        "loading": "Memuat..."
+      },
+      "plugin": {
+        "name": "Peringatan",
+        "description": "Satu kotak masuk untuk setiap peringatan di Termix, dengan pengiriman ke webhook, ntfy, Discord, dan email."
+      },
+      "alertSettings": {
+        "title": "Pengaturan peringatan",
+        "display": "Tampilan"
+      },
+      "card": {
+        "title": "Peringatan",
+        "denied": "Anda tidak dapat melihat peringatan."
+      },
+      "operations": {
+        "unread": {
+          "title": "Peringatan belum dibaca"
+        },
+        "send": {
+          "title": "Kirimkan peringatan kepada saya",
+          "alertTitle": "Judul",
+          "body": "Pesan",
+          "severity": "Tingkat keparahan",
+          "info": "Info",
+          "success": "Berhasil",
+          "warning": "Peringatan",
+          "critical": "Kritis"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Metrik Host"
+      },
+      "hostMetrics": {
+        "collecting": "Mengumpulkan data...",
+        "cpu": "CPU",
+        "memory": "Memori",
+        "disk": "Disk",
+        "uptime": "Waktu Aktif",
+        "processes": "Proses",
+        "available": "Tersedia",
+        "free": "Bebas",
+        "connecting": "Menghubungkan...",
+        "connectionFailed": "Gagal terhubung ke server",
+        "cpuCores_other": "{{count}} Inti",
+        "cpuUsage": "Penggunaan CPU",
+        "memoryUsage": "Penggunaan Memori",
+        "swapUsage": "Penggunaan Swap",
+        "swapUsed": "Digunakan",
+        "swapTotal": "Total",
+        "swapNone": "Tidak ada swap yang dikonfigurasi",
+        "swapUnavailable": "Metrik swap tidak tersedia (hanya host Linux)",
+        "swapHistoryFailed": "Gagal memuat riwayat penggunaan swap",
+        "diskUsage": "Penggunaan Disk",
+        "selectFilesystem": "Pilih sistem file",
+        "temperature": "Suhu",
+        "highestTemperature": "Suhu tertinggi",
+        "primaryTemperatureSensor": "Sensor utama",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "Tidak ada GPU terdeteksi. Kartu NVIDIA memerlukan driver NVIDIA (menyediakan nvidia-smi), kartu AMD memerlukan driver amdgpu.",
+          "driver": "Driver {{version}}",
+          "utilization": "Utilisasi",
+          "memory": "VRAM",
+          "temperature": "Suhu",
+          "power": "Daya",
+          "fan": "Kipas",
+          "processes": "Proses GPU",
+          "noProcesses": "Tidak ada proses yang menggunakan GPU"
+        },
+        "totpFailed": "Verifikasi TOTP gagal",
+        "incorrectPassphrase": "Passphrase salah. Silakan coba lagi.",
+        "noneAuthNotSupported": "Metrik Host tidak mendukung jenis autentikasi 'none'.",
+        "noHostSelected": "Tidak ada host yang dipilih",
+        "systemInfo": "Informasi Sistem",
+        "hostname": "Nama Host",
+        "operatingSystem": "Sistem Operasi",
+        "kernel": "Kernel",
+        "seconds": "detik",
+        "networkInterfaces": "Antarmuka Jaringan",
+        "noInterfacesFound": "Tidak ada antarmuka jaringan ditemukan",
+        "noProcessesFound": "Tidak ada proses ditemukan",
+        "processesTotal": "total",
+        "processesRunning": "berjalan",
+        "processesLoad": "beban",
+        "processesSearch": "Cari proses",
+        "processesTree": "Pohon",
+        "processesCommand": "Perintah",
+        "processesNoMatch": "Tidak ada proses yang cocok",
+        "cpuMix": "pengguna {{user}}% sistem {{system}}% io {{iowait}}% curi {{steal}}%",
+        "memoryMix": "cache {{cache}}G",
+        "loginStats": "Statistik Login SSH",
+        "noRecentLoginData": "Tidak ada data login terbaru",
+        "ports": {
+          "title": "Port Mendengarkan",
+          "protocol": "Protokol",
+          "port": "Port",
+          "address": "Alamat",
+          "process": "Proses",
+          "search": "Cari port...",
+          "allProtocols": "Semua",
+          "noData": "Tidak ada data port mendengarkan"
+        },
+        "firewall": {
+          "title": "Firewall",
+          "inactive": "Tidak Aktif",
+          "rules": "aturan",
+          "noData": "Tidak ada data firewall tersedia",
+          "chains": "rantai"
+        },
+        "architecture": "Arsitektur",
+        "refresh": "Segarkan",
+        "discardChanges": "Buang semua perubahan",
+        "cardSettings": {
+          "title": "Pengaturan {{card}}",
+          "chartSize": "Ukuran grafik",
+          "compact": "Kompak",
+          "regular": "Reguler",
+          "large": "Besar",
+          "showCores": "Tampilkan inti CPU",
+          "showCoreGraphs": "Tampilkan grafik riwayat per-inti",
+          "showLoopback": "Tampilkan antarmuka loopback",
+          "showLoad": "Tampilkan rata-rata beban",
+          "showBreakdown": "Tampilkan rincian penggunaan",
+          "showDetails": "Tampilkan detail",
+          "showProcesses": "Tampilkan proses GPU",
+          "showSensors": "Tampilkan pembacaan sensor",
+          "showFailedLogins": "Tampilkan login gagal",
+          "defaults": "Atur ulang pengaturan tampilan",
+          "sizeHint": "Lebar dalam kolom grid, dari 12. Kosongkan tinggi agar menyesuaikan konten.",
+          "widthColumns": "Lebar dalam kolom",
+          "height": "Tinggi dalam px",
+          "auto": "Otomatis",
+          "autoSize": "Sesuaikan tinggi dengan konten",
+          "narrower": "Kurangi lebar kartu",
+          "wider": "Tambahkan lebar kartu",
+          "shorter": "Kurangi tinggi kartu",
+          "taller": "Tambahkan tinggi kartu",
+          "showHardware": "Tampilkan detail perangkat keras",
+          "showSystemCounts": "Tampilkan jumlah proses, utas, handle, dan waktu aktif",
+          "showComposition": "Tampilkan komposisi memori dan penghitung komitmen",
+          "showActivity": "Tampilkan laju perangkat dan grafik riwayat",
+          "showAddresses": "Tampilkan alamat IP dan DNS antarmuka",
+          "showLink": "Tampilkan detail adaptor dan tautan"
+        },
+        "customize": "Sesuaikan tata letak",
+        "reset": "Atur ulang",
+        "tabLive": "Langsung",
+        "editModeInstructions": "Seret kartu untuk memindahkannya. Seret tepi atau sudut kanan bawah untuk mengubah ukurannya. Kartu di bawah akan bergeser. Ctrl+Z untuk membatalkan, Ctrl+Y untuk mengulangi.",
+        "health": {
+          "warning": "Peringatan",
+          "failing": "Gagal"
+        },
+        "grid": {
+          "addCard": "Tambahkan kartu",
+          "empty": "Belum ada kartu. Tambahkan satu dari daftar.",
+          "cards": "Metrik Host"
+        },
+        "undoLayout": "Batalkan perubahan tata letak (Ctrl+Z)",
+        "redoLayout": "Ulangi perubahan tata letak (Ctrl+Y)",
+        "transfer": {
+          "open": "Ekspor / Impor",
+          "title": "Ekspor dan impor",
+          "exportTitle": "Ekspor",
+          "exportHint": "Menyimpan tata letak, pemeriksaan kesehatan, dan template dasbor Anda sebagai file. Host dicocokkan berdasarkan alamat dan pengguna saat impor.",
+          "includeHistory": "Sertakan riwayat",
+          "export": "Unduh file",
+          "importTitle": "Impor",
+          "importHint": "Pilih file yang dibuat oleh Ekspor. Host yang tidak ditemukan di sini akan dilewati.",
+          "overwrite": "Ganti tata letak, pemeriksaan, dan template yang ada",
+          "choose": "Pilih file",
+          "invalidFile": "Ini bukan file ekspor Metrik Host.",
+          "failed": "Transfer gagal.",
+          "result": "Diimpor {{imported}}, diperbarui {{updated}}, dilewati {{skipped}}, gagal {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Templat Dasbor",
+          "emptyHint": "Simpan tata letak dasbor saat ini di atas, lalu pilih host untuk menerapkannya.",
+          "title": "Templat tata letak dasbor",
+          "name": "Nama templat",
+          "create": "Simpan tata letak saat ini sebagai templat",
+          "createHint": "Menyalin kartu dasbor ini ({{count}}), urutan, dimensi, kolom, dan pengaturan tampilan.",
+          "template": "Templat",
+          "choose": "Pilih templat",
+          "empty": "Belum ada templat",
+          "loading": "Memuat templat dan host...",
+          "retry": "Muat ulang templat dan host",
+          "delete": "Hapus",
+          "deleteTitle": "Hapus templat",
+          "deleteDescription": "Hapus {{name}}? Tata letak yang sudah diterapkan pada host tidak akan berubah.",
+          "preview": "Pratinjau templat",
+          "previewHint": "Kartu: {{count}}. Posisi, ukuran, dan pengaturan tampilan kartu disalin.",
+          "search": "Cari host berdasarkan nama atau folder",
+          "noHosts": "Tidak ada host yang cocok dengan akses tata letak",
+          "selectHost": "Pilih {{name}}",
+          "selectShown": "Pilih host yang ditampilkan",
+          "clear": "Hapus pilihan",
+          "selected": "{{count}} dipilih (maksimum {{max}})",
+          "apply": "Terapkan ke host yang dipilih",
+          "applyTitle": "Terapkan template ({{count}} dipilih)?",
+          "applyDescription": "Ganti tata letak dasbor Anda pada host ini dengan {{name}} (kartu: {{count}}). Pengguna lain, pemeriksaan kesehatan, dan pengaturan sampling host tidak akan berubah.",
+          "behavior": "Diterapkan sekali ke tata letak host pilihan Anda, mengganti kartu, urutan, dimensi, kolom, dan pengaturan presentasinya. Tidak ada warisan atau perubahan pengaturan sampling host.",
+          "results": "Hasil penerapan",
+          "summary": "Selesai: {{success}}; gagal: {{failed}}. Host yang gagal tetap dipilih untuk dicoba lagi.",
+          "result": "Tata letak dasbor diganti",
+          "failed": "Tidak dapat menerapkan tata letak ke host ini. Coba lagi.",
+          "errors": {
+            "invalid_id": "ID template tidak valid. Muat ulang template dan coba lagi.",
+            "invalid_template": "Periksa nama template dan tata letak dasbor, lalu coba lagi.",
+            "invalid_hosts": "Pilih antara 1 dan 100 host.",
+            "template_not_found": "Template ini tidak lagi ada. Muat ulang template dan coba lagi.",
+            "access_denied": "Anda tidak lagi memiliki akses ke host ini.",
+            "save_failed": "Tidak dapat menyimpan tata letak dasbor. Coba lagi."
+          },
+          "dimensions": "Lebar: {{width}}; tinggi: {{height}}",
+          "span": "{{count}} dari 12 kolom",
+          "legacySpan": "Rentang {{count}} kolom",
+          "auto": "Otomatis",
+          "on": "Aktif",
+          "off": "Nonaktif"
+        },
+        "managers": {
+          "healthCheck": "Pemeriksaan Kesehatan",
+          "diskBreakdown": "Rincian Disk",
+          "topMemory": "Teratas berdasarkan Memori",
+          "actionDone": "{{name}} diperbarui",
+          "actionFailed": "Tindakan gagal",
+          "editRequired": "Anda memerlukan akses edit ke host ini untuk mengubahnya",
+          "working": "Sedang bekerja...",
+          "noHealthChecks": "Belum ada pemeriksaan kesehatan yang dikonfigurasi.",
+          "healthRun": "Jalankan",
+          "healthName": "Nama",
+          "healthTarget": "Host / alamat",
+          "healthAddCheck": "Tambahkan pemeriksaan",
+          "healthInterval": "Periksa setiap (menit)",
+          "healthSaved": "Pemeriksaan kesehatan disimpan",
+          "healthMissingFields": "Setiap pemeriksaan memerlukan nama dan target atau perintah",
+          "healthScript": "Skrip",
+          "healthCommand": "Perintah untuk dijalankan di host",
+          "healthKindStatus": "Lolos pada kode keluar 0",
+          "healthKindNumber": "Angka",
+          "healthKindText": "Tampilkan output",
+          "healthUnit": "Satuan",
+          "healthWarn": "Peringatan pada",
+          "healthCrit": "Gagal pada",
+          "healthBelow": "Rendah itu buruk",
+          "healthDashboard": "Tampilkan di dasbor",
+          "healthKindHint": {
+            "status": "Lolos ketika perintah keluar dengan kode 0, misalnya systemctl is-active nginx",
+            "number": "Membaca angka terakhir yang dicetak oleh perintah, misalnya df --output=pcent /var/log | tail -1",
+            "text": "Menampilkan baris pertama yang dicetak oleh perintah. Gagal pada kode keluar bukan nol."
+          }
+        },
+        "companion": {
+          "off": "Metrik dinonaktifkan untuk host ini."
+        },
+        "performance": {
+          "unavailable": "Tidak tersedia",
+          "yes": "Ya",
+          "no": "Tidak",
+          "enabled": "Diaktifkan",
+          "disabled": "Dinonaktifkan",
+          "model": "Model",
+          "currentGHz": "Frekuensi saat ini",
+          "baseGHz": "Frekuensi dasar",
+          "maxGHz": "Frekuensi maksimum yang dilaporkan",
+          "sockets": "Socket",
+          "physicalCores": "Inti fisik",
+          "logicalCores": "Prosesor logis",
+          "virtualization": "Virtualisasi",
+          "l1Bytes": "Cache L1",
+          "l2Bytes": "Cache L2",
+          "l3Bytes": "Cache L3",
+          "processes": "Proses",
+          "threads": "Benang",
+          "handles": "Penanganan",
+          "linuxFileHandles": "Penanganan file terbuka (seluruh sistem Linux)",
+          "uptimeSeconds": "Waktu aktif",
+          "logicalProcessor": "Prosesor logis {{id}}",
+          "sectionHardware": "Perangkat keras",
+          "sectionCounters": "Penghitung sistem",
+          "sectionCores": "Prosesor logis",
+          "sectionMemory": "Detail memori",
+          "sectionLink": "Adaptor",
+          "sectionAddresses": "Alamat",
+          "sectionActivity": "Aktivitas",
+          "coreHistoryUnavailable": "Riwayat prosesor logis tidak tersedia pada host ini.",
+          "availableBytes": "Tersedia",
+          "compressedBytes": "Memori fisik terkompresi",
+          "committedBytes": "Dikomit",
+          "commitLimitBytes": "Batas komit",
+          "cachedBytes": "Disimpan di cache",
+          "pagedPoolBytes": "Kolam berhalaman (Windows)",
+          "nonpagedPoolBytes": "Kolam tanpa halaman (Windows)",
+          "reclaimableSlabBytes": "Slab yang dapat diklaim kembali (Linux)",
+          "unreclaimableSlabBytes": "Slab yang tidak dapat diklaim kembali (Linux)",
+          "wiredBytes": "Memori terikat (macOS)",
+          "installedBytes": "Memori terpasang",
+          "hardwareReservedBytes": "Direservasi perangkat keras",
+          "speedMHz": "Kecepatan memori yang dikonfigurasi",
+          "slotsUsed": "Slot terisi",
+          "slotsTotal": "Slot tersedia pada perangkat keras",
+          "memoryType": "Tipe memori",
+          "formFactor": "Faktor bentuk",
+          "linuxCommitted": "Memori virtual yang dikomit (Linux)",
+          "linuxCached": "Cache halaman + buffer (Linux)",
+          "darwinCached": "Halaman yang didukung file (macOS)",
+          "capacityBytes": "Kapasitas perangkat",
+          "formattedBytes": "Kapasitas volume terformat",
+          "system": "Disk sistem",
+          "pagefile": "Disk file halaman",
+          "media": "Media",
+          "bus": "Bus",
+          "activePercent": "Waktu aktif",
+          "readBps": "Laju baca",
+          "writeBps": "Laju tulis",
+          "latencyMs": "Latensi transfer rata-rata",
+          "physicalDisks": "Perangkat fisik",
+          "diskDistinction": "Penggunaan ruang sistem file di atas bukan waktu aktif perangkat. Grafik aktivitas di bawah menggunakan penghitung perangkat fisik.",
+          "adapterDetails": "detail adaptor",
+          "type": "Tipe antarmuka",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Server DNS antarmuka",
+          "linkMbps": "Kecepatan tautan yang dilaporkan",
+          "mac": "Alamat MAC",
+          "duplex": "Duplex",
+          "receive": "Terima",
+          "send": "Kirim",
+          "compositionLabel": "Komposisi memori: {{used}} digunakan, {{available}} tersedia",
+          "compositionHint": "Digunakan / tersedia. Memori terkompresi, jika dilaporkan, merupakan bagian dari memori yang digunakan; penghitung cache tumpang tindih dan dicantumkan secara terpisah."
+        },
+        "hostPage": {
+          "totp": "Buka Metrik Host sekali untuk masuk ke host ini.",
+          "failed": "Tidak dapat membaca metrik dari host ini."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Tidak ada data riwayat yang tersedia untuk rentang waktu ini."
+      },
+      "hosts": {
+        "tabHostMetrics": "Metrik Host",
+        "metricsCollectionLabel": "Pengumpulan Metrik",
+        "enableMetricsLabel": "Aktifkan Metrik",
+        "enableMetricsDesc": "Kumpulkan metrik CPU, RAM, disk, dan lainnya dari host ini",
+        "useGlobalMetrics": "Gunakan Interval Global",
+        "useGlobalMetricsDesc": "Timpa dengan interval metrik seluruh server",
+        "metricsIntervalS": "Interval Metrik (dtk)",
+        "metricsIntervalDesc2": "Detik antara setiap snapshot metrik",
+        "excludedMountsLabel": "Mount yang Dikecualikan",
+        "defaultMountLabel": "Mount utama",
+        "defaultMountDesc": "Mount yang ditampilkan pertama kali pada kartu disk dan dasbor. Kosongkan untuk menggunakan / atau mount dengan ruang tersisa terbanyak.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Path yang dipantau secara kustom",
+        "monitoredMountsDesc": "Tambahkan path yang tidak terpapar sebagai mount terpisah, termasuk path Home Assistant yang di-bind-mount seperti /config.",
+        "monitoredMountPathPlaceholder": "Path (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Label (opsional)",
+        "addMonitoredMount": "Tambahkan path",
+        "excludedMountsDesc": "Sembunyikan titik mount atau jenis sistem file tertentu (mis. nfs, cifs) dari penggunaan disk dan peringatan untuk host ini.",
+        "excludedMountsPlaceholder": "Path mount (/mnt/nas) atau jenis sistem file (nfs, cifs)",
+        "excludedMountsEmpty": "Tidak ada mount yang dikecualikan. Semua sistem file yang terdeteksi ditampilkan.",
+        "addExcludedMount": "Tambahkan",
+        "visibleWidgets": "Widget yang Tampil",
+        "widgetsMovedToHostMetrics": "Kartu sekarang ditambahkan, diatur, dan diubah ukurannya langsung di tab Metrik Host. Buka Metrik Host untuk host ini dan gunakan Sesuaikan untuk memilih kartu mana yang ditampilkan.",
+        "hostNotFound": "Host tidak ditemukan",
+        "loadingHost": "Memuat host..."
+      },
+      "homeWidgets": {
+        "noData": "Tidak ada data yang tersedia",
+        "showCurrentValue": "Tampilkan Nilai Saat Ini",
+        "chartMetric": "Metrik",
+        "metricRange": "Rentang",
+        "host": "Host",
+        "loading": "Memuat...",
+        "metricCpu": "CPU",
+        "metricDisk": "Disk",
+        "metricHostname": "Nama Host",
+        "metricKernel": "Kernel",
+        "metricMemory": "Memori",
+        "metricNetwork": "Jaringan",
+        "metricOs": "OS",
+        "metricProcesses": "Proses",
+        "metricProcessesRunning": "berjalan",
+        "metricProcessesTotal": "total",
+        "metricUptime": "Waktu Aktif",
+        "metricsNotAvailable": "Metrik tidak tersedia",
+        "noHostSelected": "Tidak ada host yang dipilih",
+        "selectHost": "Pilih host..."
+      },
+      "terminalStatus": {
+        "unavailable": "Statistik langsung tidak tersedia"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Disk"
+      },
+      "terminal": {
+        "connected": "Terhubung"
+      },
+      "permissions": {
+        "use": {
+          "title": "Gunakan Metrik Host",
+          "description": "Lihat metrik host dan gunakan manajer host (proses, pemeriksaan kesehatan, dan lainnya) pada host yang dapat Anda jangkau."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Interval pengambilan sampel riwayat (detik)",
+            "description": "Seberapa sering sampel disimpan untuk grafik riwayat, kecuali host mengatur intervalnya sendiri. Tampilan langsung dikontrol oleh pengaturan langsung di bawah."
+          },
+          "historyRetentionDays": {
+            "label": "Retensi riwayat (hari)",
+            "description": "Seberapa lama sampel metrik disimpan untuk grafik riwayat."
+          },
+          "liveEnabled": {
+            "label": "Pembaruan langsung",
+            "description": "Memungkinkan pengguna membuka tampilan langsung ringan untuk CPU, memori, jaringan, dan proses. Terpisah dari interval pengambilan sampel riwayat."
+          },
+          "liveMinInterval": {
+            "label": "Minimum pembaruan langsung (detik)",
+            "description": "Kecepatan maksimum host disampling untuk pembaruan langsung, berapa pun jumlah pengguna atau tab yang menonton. Pengguna dapat memilih laju yang lebih lambat; pilihan yang lebih cepat dinaikkan ke minimum ini."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Format waktu",
+            "h24": "24 jam",
+            "h12": "12 jam"
+          },
+          "temperatureUnit": {
+            "label": "Satuan suhu",
+            "description": "Bagaimana suhu ditampilkan di Metrik Host.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Laju pembaruan langsung",
+            "description": "Seberapa sering CPU, memori, jaringan, dan proses diperbarui di tab Metrik Host, bilah alat terminal, dan widget dasbor serta beranda (yang tidak pernah lebih cepat dari setiap 5 detik). Setiap pembaruan membaca /proc pada host. Tidak pernah lebih cepat dari minimum pembaruan langsung server. Nonaktif mempertahankan pengambilan sampel reguler yang lebih lambat.",
+            "off": "Nonaktif",
+            "s05": "Setiap 0,5 detik",
+            "s1": "Setiap detik",
+            "s2": "Setiap 2 detik",
+            "s5": "Setiap 5 detik"
+          },
+          "backgroundGraceS": {
+            "label": "Masa tenggang latar belakang",
+            "description": "Seberapa lama halaman dapat disembunyikan (misalnya saat Anda alt-tab) sebelum Host Metrics memutuskan koneksi dari host. Kembali dalam waktu ini akan menjaga koneksi tetap hidup.",
+            "s0": "Putuskan koneksi segera",
+            "s5": "5 detik",
+            "s10": "10 detik",
+            "s30": "30 detik",
+            "s60": "60 detik"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Kumpulkan metrik"
+          },
+          "metricsInterval": {
+            "label": "Interval pengambilan sampel riwayat (detik)"
+          },
+          "enabledWidgets": {
+            "label": "Widget yang diaktifkan"
+          },
+          "excludedMounts": {
+            "label": "Mount yang dikecualikan"
+          },
+          "monitoredMounts": {
+            "label": "Path yang dipantau"
+          },
+          "defaultMount": {
+            "label": "Mount utama"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Metrik Host",
+        "description": "Statistik CPU, memori, disk, jaringan, dan GPU secara langsung, plus alat untuk mengelola host Anda."
+      },
+      "card": {
+        "title": "Host tersibuk",
+        "loading": "Memuat...",
+        "empty": "Belum ada sampel terbaru. Host muncul di sini setelah metriknya dikumpulkan, seperti saat kartu status host terbuka."
+      },
+      "operations": {
+        "health": {
+          "title": "Pemeriksaan kesehatan"
+        }
+      }
     }
   }
 }

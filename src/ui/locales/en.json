@@ -5340,6 +5340,710 @@
         "message": "Tunnel gateways were removed in this version.",
         "dismiss": "Dismiss"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Alerts"
+      },
+      "permissions": {
+        "use": {
+          "title": "Use alerts",
+          "description": "Get alerts in the inbox and send them to your own channels."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "General",
+          "email": "Email",
+          "mobile": "Mobile app"
+        },
+        "mobileHint": "A phone linked from the Termix app. Turn it off or change which alerts it gets in the app's settings.",
+        "admin": {
+          "announcements": {
+            "label": "Termix announcements",
+            "description": "Show news from the Termix team, like security notices and releases, in everyone's inbox."
+          },
+          "retentionDays": {
+            "label": "Keep alerts for (days)",
+            "description": "Older alerts are removed from every inbox."
+          },
+          "smtpHost": {
+            "label": "SMTP server",
+            "description": "Needed for email channels. Leave empty to turn email off.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP port",
+            "description": "Usually 587 with STARTTLS or 465 with TLS."
+          },
+          "smtpSecure": {
+            "label": "Use TLS from the start",
+            "description": "Turn on for port 465. Leave off for 587, which upgrades to TLS on its own."
+          },
+          "smtpUser": {
+            "label": "SMTP username",
+            "description": "Leave empty if the server does not need a login."
+          },
+          "smtpPassword": {
+            "label": "SMTP password",
+            "description": "Stored encrypted."
+          },
+          "smtpFrom": {
+            "label": "From address",
+            "description": "The sender alerts come from.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Alert popups",
+            "description": "Which new alerts pop up while you use Termix. They always land in the inbox.",
+            "all": "All alerts",
+            "warning": "Warnings and critical",
+            "critical": "Critical only",
+            "off": "None"
+          },
+          "alwaysShowActions": {
+            "label": "Always show buttons",
+            "description": "Keep the buttons under each alert, channel and rule visible. Turn off to show them only on hover."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Inbox",
+        "channels": "Channels",
+        "rules": "Delivery rules"
+      },
+      "severity": {
+        "info": "Info",
+        "success": "Success",
+        "warning": "Warning",
+        "critical": "Critical"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Open",
+        "view": "View",
+        "viewInInbox": "View in inbox",
+        "close": "Close",
+        "unread": "Unread",
+        "deliveryFailed_one": "{{count}} channel failed",
+        "deliveryFailed_other": "{{count}} channels failed",
+        "markRead": "Mark as read",
+        "markUnread": "Mark as unread",
+        "markAllRead": "Mark all as read",
+        "delete": "Delete",
+        "clearRead": "Delete read alerts",
+        "cleared_one": "Deleted {{count}} alert",
+        "cleared_other": "Deleted {{count}} alerts",
+        "filterAll": "All",
+        "filterUnread": "Unread",
+        "anySeverity": "Any severity",
+        "anySource": "Any source",
+        "openAll": "Open in a tab",
+        "empty": "No alerts yet.",
+        "emptyUnread": "You are all caught up.",
+        "loadMore": "Load more",
+        "deleteConfirm": "Delete the alert {{title}}?",
+        "clearReadConfirm": "Delete every read alert?",
+        "search": "Search alerts",
+        "noMatches": "No alerts match your search."
+      },
+      "channels": {
+        "intro": "Channels are where alerts can go outside Termix. Delivery rules pick which alerts use them.",
+        "add": "Add channel",
+        "edit": "Edit channel",
+        "test": "Send a test",
+        "testSent": "Test alert sent",
+        "testFailed": "Test failed: {{error}}",
+        "deleteConfirm": "Delete the channel \"{{name}}\"?",
+        "deleted": "Channel deleted",
+        "empty": "No channels yet.",
+        "enabled": "Enabled",
+        "needsSave": "This channel needs to be opened and saved again before it can send.",
+        "name": "Name",
+        "nameRequired": "Name is required",
+        "type": "Type",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "Email"
+        },
+        "emailUnavailable": "Email needs an SMTP server, which an admin sets up in the Alerts settings.",
+        "webhookUrl": "URL",
+        "webhookHint": "Gets a JSON body for every alert.",
+        "method": "Method",
+        "headers": "Headers",
+        "headersHint": "One per line, like Name: value. A saved value is hidden, leave it empty to keep it.",
+        "savedKeep": "Saved. Leave empty to keep it",
+        "savedUrl": "Saved for {{origin}}. Leave empty to keep it",
+        "bodyTemplate": "Body template (optional)",
+        "bodyTemplateHint": "Your own JSON body, for services like Mattermost. Put values in quotes: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Empty sends the standard body.",
+        "telegramToken": "Bot token",
+        "telegramTokenHint": "Make a bot with BotFather in Telegram and paste the token it gives you.",
+        "telegramChat": "Chat ID",
+        "telegramChatHint": "The chat, group or channel to post in, like -1001234567890 or @mychannel. Add the bot to it first.",
+        "ntfyServer": "Server URL",
+        "ntfyTopic": "Topic",
+        "ntfyToken": "Access token (optional)",
+        "slackUrl": "Slack webhook URL",
+        "slackHint": "Add an Incoming Webhooks app to your Slack workspace and pick a channel.",
+        "teamsUrl": "Teams workflow URL",
+        "teamsHint": "In the Teams channel, add the workflow Post to a channel when a webhook request is received and paste its URL.",
+        "gotifyServer": "Server URL",
+        "gotifyToken": "App token",
+        "gotifyTokenHint": "Make an app in Gotify under Apps and paste its token.",
+        "pushoverToken": "Application token",
+        "pushoverTokenHint": "Make an application on pushover.net and paste its API token.",
+        "pushoverUser": "User or group key",
+        "pushoverUserHint": "Shown on your pushover.net dashboard.",
+        "matrixServer": "Homeserver URL",
+        "matrixRoom": "Room ID",
+        "matrixRoomHint": "Room settings, Advanced, like !abcdef:matrix.org. Invite the bot account to the room first.",
+        "matrixToken": "Access token",
+        "matrixTokenHint": "The access token of the account that posts. Use a separate bot account.",
+        "discordUrl": "Discord webhook URL",
+        "discordHint": "From the channel's settings in Discord, under Integrations.",
+        "discordUsername": "Display name (optional)",
+        "discordAvatar": "Avatar URL (optional)",
+        "emailTo": "Send to",
+        "emailHint": "Separate more than one address with commas.",
+        "privateNetwork": "Allow a private network address",
+        "privateNetworkHint": "Only works for hosts an admin allows in the private endpoint list."
+      },
+      "rules": {
+        "intro": "A delivery rule sends matching alerts to your channels. Alerts always stay in the inbox too.",
+        "add": "Add rule",
+        "edit": "Edit rule",
+        "empty": "No rules yet, so alerts only show up in the inbox.",
+        "needChannel": "Add a channel first.",
+        "enabled": "Enabled",
+        "name": "Name",
+        "nameRequired": "Name is required",
+        "match": "Alerts to send",
+        "matchHint": "* for everything, automations.* for everything from automations, or one exact kind.",
+        "minSeverity": "At least",
+        "channels": "Send to",
+        "channelRequired": "Pick at least one channel",
+        "deleteConfirm": "Delete the rule \"{{name}}\"?",
+        "everything": "Everything",
+        "summary": "{{match}}, {{severity}} or higher, to {{channels}}"
+      },
+      "actions": {
+        "cancel": "Cancel",
+        "save": "Save",
+        "delete": "Delete"
+      },
+      "widget": {
+        "name": "Alert Feed",
+        "description": "Your latest alerts, with a quick way to mark them read",
+        "maxItems": "Max items",
+        "showRead": "Show read alerts",
+        "allClear": "All clear",
+        "loading": "Loading..."
+      },
+      "plugin": {
+        "name": "Alerts",
+        "description": "One inbox for every alert in Termix, with delivery to webhooks, ntfy, Discord and email."
+      },
+      "alertSettings": {
+        "title": "Alert settings",
+        "display": "Display"
+      },
+      "card": {
+        "title": "Alerts",
+        "denied": "You cannot see alerts."
+      },
+      "operations": {
+        "unread": {
+          "title": "Unread alerts"
+        },
+        "send": {
+          "title": "Send me an alert",
+          "alertTitle": "Title",
+          "body": "Message",
+          "severity": "Severity",
+          "info": "Info",
+          "success": "Success",
+          "warning": "Warning",
+          "critical": "Critical"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Host Metrics"
+      },
+      "hostMetrics": {
+        "collecting": "Collecting data...",
+        "cpu": "CPU",
+        "memory": "Memory",
+        "disk": "Disk",
+        "uptime": "Uptime",
+        "processes": "Processes",
+        "available": "Available",
+        "free": "Free",
+        "connecting": "Connecting...",
+        "connectionFailed": "Failed to connect to server",
+        "cpuCores_one": "{{count}} Core",
+        "cpuCores_other": "{{count}} Cores",
+        "cpuUsage": "CPU Usage",
+        "memoryUsage": "Memory Usage",
+        "swapUsage": "Swap Usage",
+        "swapUsed": "Used",
+        "swapTotal": "Total",
+        "swapNone": "No swap configured",
+        "swapUnavailable": "Swap metrics unavailable (Linux hosts only)",
+        "swapHistoryFailed": "Could not load swap usage history",
+        "diskUsage": "Disk Usage",
+        "selectFilesystem": "Select filesystem",
+        "temperature": "Temperature",
+        "highestTemperature": "Highest temperature",
+        "primaryTemperatureSensor": "Primary sensor",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "No GPU detected. NVIDIA cards need the NVIDIA driver (it provides nvidia-smi), AMD cards need the amdgpu driver.",
+          "driver": "Driver {{version}}",
+          "utilization": "Utilization",
+          "memory": "VRAM",
+          "temperature": "Temp",
+          "power": "Power",
+          "fan": "Fan",
+          "processes": "GPU processes",
+          "noProcesses": "No processes are using the GPU"
+        },
+        "totpFailed": "TOTP verification failed",
+        "incorrectPassphrase": "Incorrect passphrase. Please try again.",
+        "noneAuthNotSupported": "Host Metrics does not support 'none' authentication type.",
+        "noHostSelected": "No host selected",
+        "systemInfo": "System Information",
+        "hostname": "Hostname",
+        "operatingSystem": "Operating System",
+        "kernel": "Kernel",
+        "seconds": "seconds",
+        "networkInterfaces": "Network Interfaces",
+        "noInterfacesFound": "No network interfaces found",
+        "noProcessesFound": "No processes found",
+        "processesTotal": "total",
+        "processesRunning": "running",
+        "processesLoad": "load",
+        "processesSearch": "Search processes",
+        "processesTree": "Tree",
+        "processesCommand": "Command",
+        "processesNoMatch": "No matching processes",
+        "cpuMix": "user {{user}}% sys {{system}}% io {{iowait}}% steal {{steal}}%",
+        "memoryMix": "cache {{cache}}G",
+        "loginStats": "SSH Login Statistics",
+        "noRecentLoginData": "No recent login data",
+        "ports": {
+          "title": "Listening Ports",
+          "protocol": "Protocol",
+          "port": "Port",
+          "address": "Address",
+          "process": "Process",
+          "search": "Search ports...",
+          "allProtocols": "All",
+          "noData": "No listening ports data"
+        },
+        "firewall": {
+          "title": "Firewall",
+          "inactive": "Inactive",
+          "rules": "rules",
+          "noData": "No firewall data available",
+          "chains": "chains"
+        },
+        "architecture": "Architecture",
+        "refresh": "Refresh",
+        "discardChanges": "Discard all changes",
+        "cardSettings": {
+          "title": "{{card}} settings",
+          "chartSize": "Graph size",
+          "compact": "Compact",
+          "regular": "Regular",
+          "large": "Large",
+          "showCores": "Show CPU cores",
+          "showCoreGraphs": "Show per-core history graphs",
+          "showLoopback": "Show loopback interfaces",
+          "showLoad": "Show load averages",
+          "showBreakdown": "Show usage breakdown",
+          "showDetails": "Show details",
+          "showProcesses": "Show GPU processes",
+          "showSensors": "Show sensor readings",
+          "showFailedLogins": "Show failed logins",
+          "defaults": "Reset presentation settings",
+          "sizeHint": "Width is in grid columns, out of 12. Leave the height empty to fit the content.",
+          "widthColumns": "Width in columns",
+          "height": "Height in px",
+          "auto": "Automatic",
+          "autoSize": "Fit height to content",
+          "narrower": "Decrease card width",
+          "wider": "Increase card width",
+          "shorter": "Decrease card height",
+          "taller": "Increase card height",
+          "showHardware": "Show hardware details",
+          "showSystemCounts": "Show process, thread, handle counts and uptime",
+          "showComposition": "Show memory composition and commit counters",
+          "showActivity": "Show device rates and history graphs",
+          "showAddresses": "Show IP addresses and interface DNS",
+          "showLink": "Show adapter and link details"
+        },
+        "customize": "Customize layout",
+        "reset": "Reset",
+        "tabLive": "Live",
+        "editModeInstructions": "Drag a card to move it. Drag an edge or the bottom right corner to resize it. Cards below move out of the way. Ctrl+Z undoes, Ctrl+Y redoes.",
+        "health": {
+          "warning": "Warning",
+          "failing": "Failing"
+        },
+        "grid": {
+          "addCard": "Add card",
+          "empty": "No cards yet. Add one from the list.",
+          "cards": "Host Metrics"
+        },
+        "undoLayout": "Undo layout change (Ctrl+Z)",
+        "redoLayout": "Redo layout change (Ctrl+Y)",
+        "transfer": {
+          "open": "Export / Import",
+          "title": "Export and import",
+          "exportTitle": "Export",
+          "exportHint": "Saves your layouts, health checks and dashboard templates as a file. Hosts are matched by address and user on import.",
+          "includeHistory": "Include history",
+          "export": "Download file",
+          "importTitle": "Import",
+          "importHint": "Choose a file made by Export. Hosts that are not found here are skipped.",
+          "overwrite": "Replace existing layouts, checks and templates",
+          "choose": "Choose file",
+          "invalidFile": "This is not a Host Metrics export file.",
+          "failed": "The transfer failed.",
+          "result": "Imported {{imported}}, updated {{updated}}, skipped {{skipped}}, failed {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Dashboard Templates",
+          "emptyHint": "Save the current dashboard layout above, then choose hosts to apply it to.",
+          "title": "Dashboard layout templates",
+          "name": "Template name",
+          "create": "Save current layout as template",
+          "createHint": "Copies this dashboard's cards ({{count}}), order, dimensions, columns and presentation settings.",
+          "template": "Template",
+          "choose": "Choose a template",
+          "empty": "No templates yet",
+          "loading": "Loading templates and hosts...",
+          "retry": "Reload templates and hosts",
+          "delete": "Delete",
+          "deleteTitle": "Delete template",
+          "deleteDescription": "Delete {{name}}? Layouts already applied to hosts will not change.",
+          "preview": "Template preview",
+          "previewHint": "Cards: {{count}}. Card positions, sizes and presentation settings are copied.",
+          "search": "Find hosts by name or folder",
+          "noHosts": "No matching hosts with layout access",
+          "selectHost": "Select {{name}}",
+          "selectShown": "Select shown hosts",
+          "clear": "Clear selection",
+          "selected": "{{count}} selected (maximum {{max}})",
+          "apply": "Apply to selected hosts",
+          "applyTitle": "Apply template ({{count}} selected)?",
+          "applyDescription": "Replace your dashboard layouts on these hosts with {{name}} (cards: {{count}}). Other users, health checks and host sampling settings will not change.",
+          "behavior": "Applies once to your selected-host layouts, replacing their cards, order, dimensions, columns and presentation settings. No inheritance or host sampling settings change.",
+          "results": "Application results",
+          "summary": "Completed: {{success}}; failed: {{failed}}. Failed hosts remain selected for retry.",
+          "result": "Dashboard layout replaced",
+          "failed": "Could not apply the layout to this host. Try again.",
+          "errors": {
+            "invalid_id": "The template ID is invalid. Reload templates and try again.",
+            "invalid_template": "Check the template name and dashboard layout, then try again.",
+            "invalid_hosts": "Select between 1 and 100 hosts.",
+            "template_not_found": "This template no longer exists. Reload templates and try again.",
+            "access_denied": "You no longer have access to this host.",
+            "save_failed": "Could not save the dashboard layout. Try again."
+          },
+          "dimensions": "Width: {{width}}; height: {{height}}",
+          "span": "{{count}} of 12 columns",
+          "legacySpan": "{{count}} column span",
+          "auto": "Automatic",
+          "on": "On",
+          "off": "Off"
+        },
+        "managers": {
+          "healthCheck": "Health Checks",
+          "diskBreakdown": "Disk Breakdown",
+          "topMemory": "Top by Memory",
+          "actionDone": "{{name}} updated",
+          "actionFailed": "Action failed",
+          "editRequired": "You need edit access to this host to change it",
+          "working": "Working...",
+          "noHealthChecks": "No health checks configured yet.",
+          "healthRun": "Run",
+          "healthName": "Name",
+          "healthTarget": "Host / address",
+          "healthAddCheck": "Add check",
+          "healthInterval": "Check every (minutes)",
+          "healthSaved": "Health checks saved",
+          "healthMissingFields": "Each check needs a name and a target or command",
+          "healthScript": "Script",
+          "healthCommand": "Command to run on the host",
+          "healthKindStatus": "Pass on exit code 0",
+          "healthKindNumber": "Number",
+          "healthKindText": "Show output",
+          "healthUnit": "Unit",
+          "healthWarn": "Warn at",
+          "healthCrit": "Fail at",
+          "healthBelow": "Low is bad",
+          "healthDashboard": "Show on dashboard",
+          "healthKindHint": {
+            "status": "Passes when the command exits with code 0, for example systemctl is-active nginx",
+            "number": "Reads the last number the command prints, for example df --output=pcent /var/log | tail -1",
+            "text": "Shows the first line the command prints. Fails on a non zero exit code."
+          }
+        },
+        "companion": {
+          "off": "Metrics are off for this host."
+        },
+        "performance": {
+          "unavailable": "Unavailable",
+          "yes": "Yes",
+          "no": "No",
+          "enabled": "Enabled",
+          "disabled": "Disabled",
+          "model": "Model",
+          "currentGHz": "Current frequency",
+          "baseGHz": "Base frequency",
+          "maxGHz": "Maximum reported frequency",
+          "sockets": "Sockets",
+          "physicalCores": "Physical cores",
+          "logicalCores": "Logical processors",
+          "virtualization": "Virtualization",
+          "l1Bytes": "L1 cache",
+          "l2Bytes": "L2 cache",
+          "l3Bytes": "L3 cache",
+          "processes": "Processes",
+          "threads": "Threads",
+          "handles": "Handles",
+          "linuxFileHandles": "Open file handles (Linux system-wide)",
+          "uptimeSeconds": "Uptime",
+          "logicalProcessor": "Logical processor {{id}}",
+          "sectionHardware": "Hardware",
+          "sectionCounters": "System counters",
+          "sectionCores": "Logical processors",
+          "sectionMemory": "Memory details",
+          "sectionLink": "Adapter",
+          "sectionAddresses": "Addresses",
+          "sectionActivity": "Activity",
+          "coreHistoryUnavailable": "Logical-processor history unavailable on this host.",
+          "availableBytes": "Available",
+          "compressedBytes": "Compressed physical memory",
+          "committedBytes": "Committed",
+          "commitLimitBytes": "Commit limit",
+          "cachedBytes": "Cached",
+          "pagedPoolBytes": "Paged pool (Windows)",
+          "nonpagedPoolBytes": "Nonpaged pool (Windows)",
+          "reclaimableSlabBytes": "Reclaimable slab (Linux)",
+          "unreclaimableSlabBytes": "Unreclaimable slab (Linux)",
+          "wiredBytes": "Wired memory (macOS)",
+          "installedBytes": "Installed memory",
+          "hardwareReservedBytes": "Hardware reserved",
+          "speedMHz": "Configured memory speed",
+          "slotsUsed": "Slots populated",
+          "slotsTotal": "Slots available in hardware",
+          "memoryType": "Memory type",
+          "formFactor": "Form factor",
+          "linuxCommitted": "Committed virtual memory (Linux)",
+          "linuxCached": "Page cache + buffers (Linux)",
+          "darwinCached": "File-backed pages (macOS)",
+          "capacityBytes": "Device capacity",
+          "formattedBytes": "Formatted volume capacity",
+          "system": "System disk",
+          "pagefile": "Pagefile disk",
+          "media": "Media",
+          "bus": "Bus",
+          "activePercent": "Active time",
+          "readBps": "Read throughput",
+          "writeBps": "Write throughput",
+          "latencyMs": "Average transfer latency",
+          "physicalDisks": "Physical devices",
+          "diskDistinction": "Filesystem space usage above is not device active time. Activity graphs below use physical-device counters.",
+          "adapterDetails": "adapter details",
+          "type": "Interface type",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Interface DNS servers",
+          "linkMbps": "Reported link speed",
+          "mac": "MAC address",
+          "duplex": "Duplex",
+          "receive": "Receive",
+          "send": "Send",
+          "compositionLabel": "Memory composition: {{used}} in use, {{available}} available",
+          "compositionHint": "In use / available. Compressed memory, where reported, is part of in-use memory; cached counters overlap and are listed separately."
+        },
+        "hostPage": {
+          "totp": "Open Host Metrics once to sign in to this host.",
+          "failed": "Could not read metrics from this host."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "No history data available for this time range."
+      },
+      "hosts": {
+        "tabHostMetrics": "Host Metrics",
+        "metricsCollectionLabel": "Metrics Collection",
+        "enableMetricsLabel": "Enable Metrics",
+        "enableMetricsDesc": "Collect CPU, RAM, disk, and other metrics from this host",
+        "useGlobalMetrics": "Use Global Interval",
+        "useGlobalMetricsDesc": "Override with the server-wide metrics interval",
+        "metricsIntervalS": "Metrics Interval (s)",
+        "metricsIntervalDesc2": "Seconds between metric snapshots",
+        "excludedMountsLabel": "Excluded Mounts",
+        "defaultMountLabel": "Main mount",
+        "defaultMountDesc": "The mount the disk card and dashboards show first. Leave empty to use / or the fullest mount.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Custom monitored paths",
+        "monitoredMountsDesc": "Add paths that are not exposed as separate mounts, including bind-mounted Home Assistant paths such as /config.",
+        "monitoredMountPathPlaceholder": "Path (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Label (optional)",
+        "addMonitoredMount": "Add path",
+        "excludedMountsDesc": "Hide specific mount points or filesystem types (e.g. nfs, cifs) from disk usage and alerts for this host.",
+        "excludedMountsPlaceholder": "Mount path (/mnt/nas) or filesystem type (nfs, cifs)",
+        "excludedMountsEmpty": "No mounts excluded. All detected filesystems are shown.",
+        "addExcludedMount": "Add",
+        "visibleWidgets": "Visible Widgets",
+        "widgetsMovedToHostMetrics": "Cards are now added, arranged, and resized directly in the Host Metrics tab. Open Host Metrics for this host and use Customize to choose which cards are shown.",
+        "hostNotFound": "Host not found",
+        "loadingHost": "Loading host..."
+      },
+      "homeWidgets": {
+        "noData": "No data available",
+        "showCurrentValue": "Show Current Value",
+        "chartMetric": "Metric",
+        "metricRange": "Range",
+        "host": "Host",
+        "loading": "Loading...",
+        "metricCpu": "CPU",
+        "metricDisk": "Disk",
+        "metricHostname": "Hostname",
+        "metricKernel": "Kernel",
+        "metricMemory": "Memory",
+        "metricNetwork": "Network",
+        "metricOs": "OS",
+        "metricProcesses": "Processes",
+        "metricProcessesRunning": "running",
+        "metricProcessesTotal": "total",
+        "metricUptime": "Uptime",
+        "metricsNotAvailable": "Metrics not available",
+        "noHostSelected": "No host selected",
+        "selectHost": "Select a host..."
+      },
+      "terminalStatus": {
+        "unavailable": "Live stats unavailable"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Disk"
+      },
+      "terminal": {
+        "connected": "Connected"
+      },
+      "permissions": {
+        "use": {
+          "title": "Use Host Metrics",
+          "description": "View host metrics and use the host managers (processes, health checks and more) on hosts you can reach."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "History sampling interval (seconds)",
+            "description": "How often samples are stored for the history charts, unless the host sets its own interval. Live views are controlled by the live settings below."
+          },
+          "historyRetentionDays": {
+            "label": "History retention (days)",
+            "description": "How long metrics samples are kept for the history charts."
+          },
+          "liveEnabled": {
+            "label": "Live updates",
+            "description": "Lets users open the lightweight live view of CPU, memory, network and processes. Separate from the history sampling interval."
+          },
+          "liveMinInterval": {
+            "label": "Live update minimum (seconds)",
+            "description": "The fastest a host is sampled for live updates, however many users or tabs are watching. Users can pick slower rates; a faster choice is raised to this minimum."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Time format",
+            "h24": "24-hour",
+            "h12": "12-hour"
+          },
+          "temperatureUnit": {
+            "label": "Temperature unit",
+            "description": "How temperatures are shown in Host Metrics.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Live update rate",
+            "description": "How often CPU, memory, network and processes refresh in the Host Metrics tab, the terminal toolbar, and dashboard and homepage widgets (those never go faster than every 5 seconds). Each update reads /proc on the host. Never faster than the server's live update minimum. Off keeps the slower regular sampling.",
+            "off": "Off",
+            "s05": "Every 0.5 seconds",
+            "s1": "Every second",
+            "s2": "Every 2 seconds",
+            "s5": "Every 5 seconds"
+          },
+          "backgroundGraceS": {
+            "label": "Background grace period",
+            "description": "How long the page can be hidden (for example while you alt-tab) before Host Metrics disconnects from the host. Coming back within this time keeps the connection.",
+            "s0": "Disconnect immediately",
+            "s5": "5 seconds",
+            "s10": "10 seconds",
+            "s30": "30 seconds",
+            "s60": "60 seconds"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Collect metrics"
+          },
+          "metricsInterval": {
+            "label": "History sampling interval (seconds)"
+          },
+          "enabledWidgets": {
+            "label": "Enabled widgets"
+          },
+          "excludedMounts": {
+            "label": "Excluded mounts"
+          },
+          "monitoredMounts": {
+            "label": "Monitored paths"
+          },
+          "defaultMount": {
+            "label": "Main mount"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Host Metrics",
+        "description": "Live CPU, memory, disk, network and GPU stats, plus tools to manage your hosts."
+      },
+      "card": {
+        "title": "Busiest hosts",
+        "loading": "Loading...",
+        "empty": "No recent samples yet. Hosts show here once their metrics are collected, like while the host status card is open."
+      },
+      "operations": {
+        "health": {
+          "title": "Health checks"
+        }
+      }
     }
   }
 }

@@ -5454,6 +5454,713 @@
         "running": "In esecuzione",
         "exited": "Terminato ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Avvisi"
+      },
+      "permissions": {
+        "use": {
+          "title": "Usa gli avvisi",
+          "description": "Ricevi avvisi nella casella di posta e inviali ai tuoi canali."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Generali",
+          "email": "Email",
+          "mobile": "App mobile"
+        },
+        "mobileHint": "Un telefono collegato dall'app Termix. Disattivalo o modifica le notifiche che riceve nelle impostazioni dell'app.",
+        "admin": {
+          "announcements": {
+            "label": "Annunci di Termix",
+            "description": "Mostra notizie dal team di Termix, come avvisi di sicurezza e nuove versioni, nella casella di posta di tutti."
+          },
+          "retentionDays": {
+            "label": "Conserva gli avvisi per (giorni)",
+            "description": "Gli avvisi più vecchi vengono rimossi da tutte le caselle di posta."
+          },
+          "smtpHost": {
+            "label": "Server SMTP",
+            "description": "Necessario per i canali email. Lascia vuoto per disattivare le email.",
+            "placeholder": "smtp.esempio.com"
+          },
+          "smtpPort": {
+            "label": "Porta SMTP",
+            "description": "Di solito 587 con STARTTLS o 465 con TLS."
+          },
+          "smtpSecure": {
+            "label": "Usa TLS fin dall'inizio",
+            "description": "Attiva per la porta 465. Disattiva per la 587, che passa automaticamente a TLS."
+          },
+          "smtpUser": {
+            "label": "Nome utente SMTP",
+            "description": "Lascia vuoto se il server non richiede l'accesso."
+          },
+          "smtpPassword": {
+            "label": "Password SMTP",
+            "description": "Archiviata in modo crittografato."
+          },
+          "smtpFrom": {
+            "label": "Indirizzo mittente",
+            "description": "L'indirizzo da cui vengono inviati gli avvisi.",
+            "placeholder": "Termix <avvisi@esempio.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Popup degli avvisi",
+            "description": "Quali nuovi avvisi appaiono come popup mentre usi Termix. Finiscono sempre nella casella di posta.",
+            "all": "Tutti gli avvisi",
+            "warning": "Avvertenze e critici",
+            "critical": "Solo critici",
+            "off": "Nessuno"
+          },
+          "alwaysShowActions": {
+            "label": "Mostra sempre i pulsanti",
+            "description": "Mantieni visibili i pulsanti sotto ogni avviso, canale e regola. Disattiva per mostrarli solo al passaggio del mouse."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Casella di posta",
+        "channels": "Canali",
+        "rules": "Regole di consegna"
+      },
+      "severity": {
+        "info": "Info",
+        "success": "Successo",
+        "warning": "Avvertenza",
+        "critical": "Critico"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Apri",
+        "view": "Visualizza",
+        "viewInInbox": "Visualizza nella casella di posta",
+        "close": "Chiudi",
+        "unread": "Non letti",
+        "deliveryFailed_one": "{{count}} canale non riuscito",
+        "deliveryFailed_many": "{{count}} canali non riusciti",
+        "deliveryFailed_other": "{{count}} canali non riusciti",
+        "markRead": "Segna come letto",
+        "markUnread": "Segna come non letto",
+        "markAllRead": "Segna tutti come letti",
+        "delete": "Elimina",
+        "clearRead": "Elimina gli avvisi letti",
+        "cleared_one": "Eliminato {{count}} avviso",
+        "cleared_many": "Eliminati {{count}} avvisi",
+        "cleared_other": "Eliminati {{count}} avvisi",
+        "filterAll": "Tutti",
+        "filterUnread": "Non letti",
+        "anySeverity": "Qualsiasi gravità",
+        "anySource": "Qualsiasi origine",
+        "openAll": "Apri in una scheda",
+        "empty": "Nessun avviso per ora.",
+        "emptyUnread": "Sei aggiornato.",
+        "loadMore": "Carica altro",
+        "deleteConfirm": "Eliminare l'avviso {{title}}?",
+        "clearReadConfirm": "Eliminare tutti gli avvisi letti?",
+        "search": "Cerca avvisi",
+        "noMatches": "Nessun avviso corrisponde alla tua ricerca."
+      },
+      "channels": {
+        "intro": "I canali sono dove gli avvisi possono essere inviati al di fuori di Termix. Le regole di invio selezionano quali avvisi li utilizzano.",
+        "add": "Aggiungi canale",
+        "edit": "Modifica canale",
+        "test": "Invia un test",
+        "testSent": "Avviso di test inviato",
+        "testFailed": "Test fallito: {{error}}",
+        "deleteConfirm": "Eliminare il canale \"{{name}}\"?",
+        "deleted": "Canale eliminato",
+        "empty": "Nessun canale ancora.",
+        "enabled": "Abilitato",
+        "needsSave": "Questo canale deve essere aperto e salvato di nuovo prima di poter inviare.",
+        "name": "Nome",
+        "nameRequired": "Il nome è obbligatorio",
+        "type": "Tipo",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "Email"
+        },
+        "emailUnavailable": "L'email richiede un server SMTP, che un amministratore configura nelle impostazioni degli Avvisi.",
+        "webhookUrl": "URL",
+        "webhookHint": "Riceve un corpo JSON per ogni avviso.",
+        "method": "Metodo",
+        "headers": "Intestazioni",
+        "headersHint": "Uno per riga, come Nome: valore. Un valore salvato è nascosto; lascialo vuoto per mantenerlo.",
+        "savedKeep": "Salvato. Lascia vuoto per mantenerlo",
+        "savedUrl": "Salvato per {{origin}}. Lascia vuoto per mantenerlo",
+        "bodyTemplate": "Modello del corpo (opzionale)",
+        "bodyTemplateHint": "Il tuo corpo JSON personalizzato, per servizi come Mattermost. Inserisci i valori tra virgolette: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Se lasciato vuoto, verrà inviato il corpo standard.",
+        "telegramToken": "Token del bot",
+        "telegramTokenHint": "Crea un bot con BotFather su Telegram e incolla il token che ti viene fornito.",
+        "telegramChat": "ID della chat",
+        "telegramChatHint": "La chat, il gruppo o il canale in cui pubblicare, ad esempio -1001234567890 o @mychannel. Aggiungi prima il bot a questa chat.",
+        "ntfyServer": "URL del server",
+        "ntfyTopic": "Argomento",
+        "ntfyToken": "Token di accesso (opzionale)",
+        "slackUrl": "URL webhook di Slack",
+        "slackHint": "Aggiungi un'app Incoming Webhooks al tuo workspace di Slack e seleziona un canale.",
+        "teamsUrl": "URL del flusso di lavoro di Teams",
+        "teamsHint": "Nel canale di Teams, aggiungi il flusso di lavoro \"Posta in un canale quando viene ricevuta una richiesta webhook\" e incolla il relativo URL.",
+        "gotifyServer": "URL del server",
+        "gotifyToken": "Token dell'app",
+        "gotifyTokenHint": "Crea un'app in Gotify nella sezione Apps e incolla il relativo token.",
+        "pushoverToken": "Token dell'applicazione",
+        "pushoverTokenHint": "Crea un'applicazione su pushover.net e incolla il relativo token API.",
+        "pushoverUser": "Chiave utente o gruppo",
+        "pushoverUserHint": "Visualizzata nella dashboard di pushover.net.",
+        "matrixServer": "URL dell'homeserver",
+        "matrixRoom": "ID stanza",
+        "matrixRoomHint": "Impostazioni stanza, Avanzate, ad esempio !abcdef:matrix.org. Invita prima l'account del bot alla stanza.",
+        "matrixToken": "Token di accesso",
+        "matrixTokenHint": "Il token di accesso dell'account che pubblica. Usa un account bot separato.",
+        "discordUrl": "URL webhook di Discord",
+        "discordHint": "Dalle impostazioni del canale in Discord, sotto Integrazioni.",
+        "discordUsername": "Nome visualizzato (opzionale)",
+        "discordAvatar": "URL dell'avatar (opzionale)",
+        "emailTo": "Invia a",
+        "emailHint": "Separa più indirizzi con le virgole.",
+        "privateNetwork": "Consenti un indirizzo di rete privata",
+        "privateNetworkHint": "Funziona solo per gli host consentiti da un amministratore nell'elenco degli endpoint privati."
+      },
+      "rules": {
+        "intro": "Una regola di invio invia gli avvisi corrispondenti ai tuoi canali. Gli avvisi rimangono comunque nella casella di posta.",
+        "add": "Aggiungi regola",
+        "edit": "Modifica regola",
+        "empty": "Nessuna regola ancora, quindi gli avvisi appaiono solo nella casella di posta.",
+        "needChannel": "Aggiungi prima un canale.",
+        "enabled": "Abilitato",
+        "name": "Nome",
+        "nameRequired": "Il nome è obbligatorio",
+        "match": "Avvisi da inviare",
+        "matchHint": "* per tutto, automazioni.* per tutto dalle automazioni, o un tipo esatto.",
+        "minSeverity": "Almeno",
+        "channels": "Invia a",
+        "channelRequired": "Seleziona almeno un canale",
+        "deleteConfirm": "Eliminare la regola \"{{name}}\"?",
+        "everything": "Tutto",
+        "summary": "{{match}}, {{severity}} o superiore, a {{channels}}"
+      },
+      "actions": {
+        "cancel": "Annulla",
+        "save": "Salva",
+        "delete": "Elimina"
+      },
+      "widget": {
+        "name": "Feed avvisi",
+        "description": "I tuoi ultimi avvisi, con un modo rapido per segnalarli come letti",
+        "maxItems": "Elementi massimi",
+        "showRead": "Mostra gli avvisi letti",
+        "allClear": "Tutto a posto",
+        "loading": "Caricamento..."
+      },
+      "plugin": {
+        "name": "Avvisi",
+        "description": "Una casella di posta in arrivo per ogni avviso in Termix, con invio a webhook, ntfy, Discord ed email."
+      },
+      "alertSettings": {
+        "title": "Impostazioni avvisi",
+        "display": "Visualizzazione"
+      },
+      "card": {
+        "title": "Avvisi",
+        "denied": "Non puoi visualizzare gli avvisi."
+      },
+      "operations": {
+        "unread": {
+          "title": "Avvisi non letti"
+        },
+        "send": {
+          "title": "Inviami un avviso",
+          "alertTitle": "Titolo",
+          "body": "Messaggio",
+          "severity": "Gravità",
+          "info": "Info",
+          "success": "Successo",
+          "warning": "Avvertenza",
+          "critical": "Critico"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Metriche Host"
+      },
+      "hostMetrics": {
+        "collecting": "Raccolta dati in corso...",
+        "cpu": "CPU",
+        "memory": "Memoria",
+        "disk": "Disco",
+        "uptime": "Tempo di attività",
+        "processes": "Processi",
+        "available": "Disponibile",
+        "free": "Libero",
+        "connecting": "Connessione in corso...",
+        "connectionFailed": "Impossibile connettersi al server",
+        "cpuCores_one": "{{count}} Core",
+        "cpuCores_many": "{{count}} Core",
+        "cpuCores_other": "{{count}} Core",
+        "cpuUsage": "Utilizzo CPU",
+        "memoryUsage": "Utilizzo memoria",
+        "swapUsage": "Utilizzo swap",
+        "swapUsed": "Usato",
+        "swapTotal": "Totale",
+        "swapNone": "Nessuno swap configurato",
+        "swapUnavailable": "Metriche swap non disponibili (solo host Linux)",
+        "swapHistoryFailed": "Impossibile caricare la cronologia dell'utilizzo dello swap",
+        "diskUsage": "Utilizzo disco",
+        "selectFilesystem": "Seleziona filesystem",
+        "temperature": "Temperatura",
+        "highestTemperature": "Temperatura massima",
+        "primaryTemperatureSensor": "Sensore principale",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "Nessuna GPU rilevata. Le schede NVIDIA richiedono il driver NVIDIA (che fornisce nvidia-smi), le schede AMD richiedono il driver amdgpu.",
+          "driver": "Driver {{version}}",
+          "utilization": "Utilizzo",
+          "memory": "VRAM",
+          "temperature": "Temp",
+          "power": "Potenza",
+          "fan": "Ventola",
+          "processes": "Processi GPU",
+          "noProcesses": "Nessun processo sta utilizzando la GPU"
+        },
+        "totpFailed": "Verifica TOTP non riuscita",
+        "incorrectPassphrase": "Passphrase non corretta. Riprova.",
+        "noneAuthNotSupported": "Le metriche host non supportano il tipo di autenticazione 'none'.",
+        "noHostSelected": "Nessun host selezionato",
+        "systemInfo": "Informazioni di sistema",
+        "hostname": "Nome host",
+        "operatingSystem": "Sistema operativo",
+        "kernel": "Kernel",
+        "seconds": "secondi",
+        "networkInterfaces": "Interfacce di rete",
+        "noInterfacesFound": "Nessuna interfaccia di rete trovata",
+        "noProcessesFound": "Nessun processo trovato",
+        "processesTotal": "totale",
+        "processesRunning": "in esecuzione",
+        "processesLoad": "carico",
+        "processesSearch": "Cerca processi",
+        "processesTree": "Albero",
+        "processesCommand": "Comando",
+        "processesNoMatch": "Nessun processo corrispondente",
+        "cpuMix": "utente {{user}}% sys {{system}}% io {{iowait}}% steal {{steal}}%",
+        "memoryMix": "cache {{cache}}G",
+        "loginStats": "Statistiche accessi SSH",
+        "noRecentLoginData": "Nessun dato di accesso recente",
+        "ports": {
+          "title": "Porte in ascolto",
+          "protocol": "Protocollo",
+          "port": "Porta",
+          "address": "Indirizzo",
+          "process": "Processo",
+          "search": "Cerca porte...",
+          "allProtocols": "Tutti",
+          "noData": "Nessun dato sulle porte in ascolto"
+        },
+        "firewall": {
+          "title": "Firewall",
+          "inactive": "Inattivo",
+          "rules": "regole",
+          "noData": "Nessun dato sul firewall disponibile",
+          "chains": "catene"
+        },
+        "architecture": "Architettura",
+        "refresh": "Aggiorna",
+        "discardChanges": "Scarta tutte le modifiche",
+        "cardSettings": {
+          "title": "Impostazioni di {{card}}",
+          "chartSize": "Dimensione grafico",
+          "compact": "Compatto",
+          "regular": "Normale",
+          "large": "Grande",
+          "showCores": "Mostra core CPU",
+          "showCoreGraphs": "Mostra grafici storici per core",
+          "showLoopback": "Mostra interfacce loopback",
+          "showLoad": "Mostra medie di carico",
+          "showBreakdown": "Mostra dettaglio utilizzo",
+          "showDetails": "Mostra dettagli",
+          "showProcesses": "Mostra processi GPU",
+          "showSensors": "Mostra letture sensori",
+          "showFailedLogins": "Mostra accessi falliti",
+          "defaults": "Reimposta impostazioni di visualizzazione",
+          "sizeHint": "La larghezza è in colonne della griglia, su un totale di 12. Lascia l'altezza vuota per adattarla al contenuto.",
+          "widthColumns": "Larghezza in colonne",
+          "height": "Altezza in px",
+          "auto": "Automatico",
+          "autoSize": "Adatta altezza al contenuto",
+          "narrower": "Riduci larghezza scheda",
+          "wider": "Aumenta larghezza scheda",
+          "shorter": "Riduci altezza scheda",
+          "taller": "Aumenta altezza scheda",
+          "showHardware": "Mostra dettagli hardware",
+          "showSystemCounts": "Mostra conteggi processi, thread, handle e tempo di attività",
+          "showComposition": "Mostra composizione memoria e contatori di commit",
+          "showActivity": "Mostra tassi dispositivo e grafici storici",
+          "showAddresses": "Mostra indirizzi IP e DNS interfaccia",
+          "showLink": "Mostra dettagli adattatore e collegamento"
+        },
+        "customize": "Personalizza layout",
+        "reset": "Reimposta",
+        "tabLive": "Live",
+        "editModeInstructions": "Trascina una scheda per spostarla. Trascina un bordo o l'angolo in basso a destra per ridimensionarla. Le schede sottostanti si spostano di conseguenza. Ctrl+Z annulla, Ctrl+Y ripristina.",
+        "health": {
+          "warning": "Avviso",
+          "failing": "Errore"
+        },
+        "grid": {
+          "addCard": "Aggiungi scheda",
+          "empty": "Nessuna scheda ancora. Aggiungine una dall'elenco.",
+          "cards": "Metriche host"
+        },
+        "undoLayout": "Annulla modifica layout (Ctrl+Z)",
+        "redoLayout": "Ripristina modifica layout (Ctrl+Y)",
+        "transfer": {
+          "open": "Esporta / Importa",
+          "title": "Esporta e importa",
+          "exportTitle": "Esporta",
+          "exportHint": "Salva i tuoi layout, controlli di integrità e modelli di dashboard come file. Gli host vengono abbinati per indirizzo e utente durante l'importazione.",
+          "includeHistory": "Includi cronologia",
+          "export": "Scarica file",
+          "importTitle": "Importa",
+          "importHint": "Scegli un file creato da Esporta. Gli host non trovati qui vengono ignorati.",
+          "overwrite": "Sostituisci layout, controlli e modelli esistenti",
+          "choose": "Scegli file",
+          "invalidFile": "Questo non è un file di esportazione delle metriche host.",
+          "failed": "Il trasferimento non è riuscito.",
+          "result": "Importati {{imported}}, aggiornati {{updated}}, ignorati {{skipped}}, non riusciti {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Modelli dashboard",
+          "emptyHint": "Salva il layout della dashboard corrente qui sopra, poi scegli gli host a cui applicarlo.",
+          "title": "Modelli di layout dashboard",
+          "name": "Nome modello",
+          "create": "Salva layout corrente come modello",
+          "createHint": "Copia le schede di questa dashboard ({{count}}), l'ordine, le dimensioni, le colonne e le impostazioni di visualizzazione.",
+          "template": "Modello",
+          "choose": "Scegli un modello",
+          "empty": "Nessun modello ancora",
+          "loading": "Caricamento modelli e host...",
+          "retry": "Ricarica modelli e host",
+          "delete": "Elimina",
+          "deleteTitle": "Elimina modello",
+          "deleteDescription": "Eliminare {{name}}? I layout già applicati agli host non verranno modificati.",
+          "preview": "Anteprima modello",
+          "previewHint": "Schede: {{count}}. Posizioni, dimensioni e impostazioni di visualizzazione delle schede vengono copiate.",
+          "search": "Trova host per nome o cartella",
+          "noHosts": "Nessuna host corrispondente con accesso al layout",
+          "selectHost": "Seleziona {{name}}",
+          "selectShown": "Seleziona le host visualizzate",
+          "clear": "Cancella selezione",
+          "selected": "{{count}} selezionati (massimo {{max}})",
+          "apply": "Applica alle host selezionate",
+          "applyTitle": "Applicare il modello ({{count}} selezionati)?",
+          "applyDescription": "Sostituisci i layout della dashboard su queste host con {{name}} (schede: {{count}}). Le impostazioni di altri utenti, dei controlli di integrità e del campionamento delle host non verranno modificate.",
+          "behavior": "Viene applicato una sola volta ai layout delle host selezionate, sostituendone le schede, l'ordine, le dimensioni, le colonne e le impostazioni di presentazione. Non vengono modificati l'ereditarietà o le impostazioni di campionamento delle host.",
+          "results": "Risultati dell'applicazione",
+          "summary": "Completati: {{success}}; falliti: {{failed}}. Le host fallite rimangono selezionate per il nuovo tentativo.",
+          "result": "Layout della dashboard sostituito",
+          "failed": "Impossibile applicare il layout a questa host. Riprova.",
+          "errors": {
+            "invalid_id": "L'ID del modello non è valido. Ricarica i modelli e riprova.",
+            "invalid_template": "Controlla il nome del modello e il layout della dashboard, poi riprova.",
+            "invalid_hosts": "Seleziona tra 1 e 100 host.",
+            "template_not_found": "Questo modello non esiste più. Ricarica i modelli e riprova.",
+            "access_denied": "Non hai più accesso a questa host.",
+            "save_failed": "Impossibile salvare il layout della dashboard. Riprova."
+          },
+          "dimensions": "Larghezza: {{width}}; altezza: {{height}}",
+          "span": "{{count}} di 12 colonne",
+          "legacySpan": "Larghezza di {{count}} colonne",
+          "auto": "Automatico",
+          "on": "Attivo",
+          "off": "Disattivato"
+        },
+        "managers": {
+          "healthCheck": "Controlli salute",
+          "diskBreakdown": "Dettaglio disco",
+          "topMemory": "Top per memoria",
+          "actionDone": "{{name}} aggiornato",
+          "actionFailed": "Azione non riuscita",
+          "editRequired": "È necessario l'accesso in modifica a questo host per apportare modifiche",
+          "working": "In corso...",
+          "noHealthChecks": "Nessun controllo salute configurato.",
+          "healthRun": "Esegui",
+          "healthName": "Nome",
+          "healthTarget": "Host / indirizzo",
+          "healthAddCheck": "Aggiungi controllo",
+          "healthInterval": "Controlla ogni (minuti)",
+          "healthSaved": "Controlli di salute salvati",
+          "healthMissingFields": "Ogni controllo richiede un nome e un obiettivo o un comando",
+          "healthScript": "Script",
+          "healthCommand": "Comando da eseguire sull'host",
+          "healthKindStatus": "Passa con codice di uscita 0",
+          "healthKindNumber": "Numero",
+          "healthKindText": "Mostra output",
+          "healthUnit": "Unità",
+          "healthWarn": "Avvisa a",
+          "healthCrit": "Fallisce a",
+          "healthBelow": "Basso è negativo",
+          "healthDashboard": "Mostra sulla dashboard",
+          "healthKindHint": {
+            "status": "Passa quando il comando esce con codice 0, ad esempio systemctl is-active nginx",
+            "number": "Legge l'ultimo numero stampato dal comando, ad esempio df --output=pcent /var/log | tail -1",
+            "text": "Mostra la prima riga stampata dal comando. Fallisce con un codice di uscita diverso da zero."
+          }
+        },
+        "companion": {
+          "off": "Le metriche sono disattivate per questo host."
+        },
+        "performance": {
+          "unavailable": "Non disponibile",
+          "yes": "Sì",
+          "no": "No",
+          "enabled": "Abilitato",
+          "disabled": "Disabilitato",
+          "model": "Modello",
+          "currentGHz": "Frequenza attuale",
+          "baseGHz": "Frequenza base",
+          "maxGHz": "Frequenza massima riportata",
+          "sockets": "Socket",
+          "physicalCores": "Core fisici",
+          "logicalCores": "Processori logici",
+          "virtualization": "Virtualizzazione",
+          "l1Bytes": "Cache L1",
+          "l2Bytes": "Cache L2",
+          "l3Bytes": "Cache L3",
+          "processes": "Processi",
+          "threads": "Thread",
+          "handles": "Handle",
+          "linuxFileHandles": "Handle file aperti (sistema Linux)",
+          "uptimeSeconds": "Tempo di attività",
+          "logicalProcessor": "Processore logico {{id}}",
+          "sectionHardware": "Hardware",
+          "sectionCounters": "Contatori di sistema",
+          "sectionCores": "Processori logici",
+          "sectionMemory": "Dettagli memoria",
+          "sectionLink": "Adattatore",
+          "sectionAddresses": "Indirizzi",
+          "sectionActivity": "Attività",
+          "coreHistoryUnavailable": "Cronologia dei processori logici non disponibile su questo host.",
+          "availableBytes": "Disponibile",
+          "compressedBytes": "Memoria fisica compressa",
+          "committedBytes": "Impegnata",
+          "commitLimitBytes": "Limite impegno",
+          "cachedBytes": "In cache",
+          "pagedPoolBytes": "Pool paginato (Windows)",
+          "nonpagedPoolBytes": "Pool non paginato (Windows)",
+          "reclaimableSlabBytes": "Slab recuperabile (Linux)",
+          "unreclaimableSlabBytes": "Slab non recuperabile (Linux)",
+          "wiredBytes": "Memoria cablata (macOS)",
+          "installedBytes": "Memoria installata",
+          "hardwareReservedBytes": "Riservata all'hardware",
+          "speedMHz": "Velocità memoria configurata",
+          "slotsUsed": "Slot occupati",
+          "slotsTotal": "Slot disponibili nell'hardware",
+          "memoryType": "Tipo di memoria",
+          "formFactor": "Formato",
+          "linuxCommitted": "Memoria virtuale impegnata (Linux)",
+          "linuxCached": "Cache pagine + buffer (Linux)",
+          "darwinCached": "Pagine supportate da file (macOS)",
+          "capacityBytes": "Capacità dispositivo",
+          "formattedBytes": "Capacità volume formattato",
+          "system": "Disco di sistema",
+          "pagefile": "Disco file di paging",
+          "media": "Supporto",
+          "bus": "Bus",
+          "activePercent": "Tempo attivo",
+          "readBps": "Velocità di lettura",
+          "writeBps": "Velocità di scrittura",
+          "latencyMs": "Latenza media di trasferimento",
+          "physicalDisks": "Dispositivi fisici",
+          "diskDistinction": "L'utilizzo dello spazio del filesystem sopra non è il tempo di attività del dispositivo. I grafici di attività qui sotto utilizzano i contatori dei dispositivi fisici.",
+          "adapterDetails": "dettagli adattatore",
+          "type": "Tipo di interfaccia",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Server DNS dell'interfaccia",
+          "linkMbps": "Velocità link riportata",
+          "mac": "Indirizzo MAC",
+          "duplex": "Duplex",
+          "receive": "Ricezione",
+          "send": "Invio",
+          "compositionLabel": "Composizione memoria: {{used}} in uso, {{available}} disponibile",
+          "compositionHint": "In uso / disponibile. La memoria compressa, se riportata, fa parte della memoria in uso; i contatori in cache si sovrappongono e sono elencati separatamente."
+        },
+        "hostPage": {
+          "totp": "Apri Metriche host una volta per accedere a questo host.",
+          "failed": "Impossibile leggere le metriche da questo host."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Nessun dato storico disponibile per questo intervallo di tempo."
+      },
+      "hosts": {
+        "tabHostMetrics": "Metriche Host",
+        "metricsCollectionLabel": "Raccolta Metriche",
+        "enableMetricsLabel": "Abilita Metriche",
+        "enableMetricsDesc": "Raccogli metriche CPU, RAM, disco e altre da questo host",
+        "useGlobalMetrics": "Usa Intervallo Globale",
+        "useGlobalMetricsDesc": "Sovrascrivi con l'intervallo delle metriche a livello di server",
+        "metricsIntervalS": "Intervallo Metriche (s)",
+        "metricsIntervalDesc2": "Secondi tra gli snapshot delle metriche",
+        "excludedMountsLabel": "Mount Esclusi",
+        "defaultMountLabel": "Mount principale",
+        "defaultMountDesc": "Il mount che la scheda disco e le dashboard mostrano per primo. Lascia vuoto per usare / o il mount con più spazio disponibile.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Percorsi monitorati personalizzati",
+        "monitoredMountsDesc": "Aggiungi percorsi non esposti come mount separati, inclusi i percorsi di Home Assistant montati via bind come /config.",
+        "monitoredMountPathPlaceholder": "Percorso (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Etichetta (opzionale)",
+        "addMonitoredMount": "Aggiungi percorso",
+        "excludedMountsDesc": "Nascondi punti di mount o tipi di filesystem specifici (es. nfs, cifs) dall'utilizzo del disco e dagli avvisi per questo host.",
+        "excludedMountsPlaceholder": "Percorso di mount (/mnt/nas) o tipo di filesystem (nfs, cifs)",
+        "excludedMountsEmpty": "Nessun mount escluso. Tutti i filesystem rilevati sono visualizzati.",
+        "addExcludedMount": "Aggiungi",
+        "visibleWidgets": "Widget Visibili",
+        "widgetsMovedToHostMetrics": "Le card vengono ora aggiunte, disposte e ridimensionate direttamente nella scheda Metriche Host. Apri Metriche Host per questo host e usa Personalizza per scegliere quali card mostrare.",
+        "hostNotFound": "Host non trovato",
+        "loadingHost": "Caricamento host..."
+      },
+      "homeWidgets": {
+        "noData": "Nessun dato disponibile",
+        "showCurrentValue": "Mostra valore corrente",
+        "chartMetric": "Metrica",
+        "metricRange": "Intervallo",
+        "host": "Host",
+        "loading": "Caricamento...",
+        "metricCpu": "CPU",
+        "metricDisk": "Disco",
+        "metricHostname": "Nome host",
+        "metricKernel": "Kernel",
+        "metricMemory": "Memoria",
+        "metricNetwork": "Rete",
+        "metricOs": "Sistema operativo",
+        "metricProcesses": "Processi",
+        "metricProcessesRunning": "in esecuzione",
+        "metricProcessesTotal": "totale",
+        "metricUptime": "Tempo di attività",
+        "metricsNotAvailable": "Metriche non disponibili",
+        "noHostSelected": "Nessun host selezionato",
+        "selectHost": "Seleziona un host..."
+      },
+      "terminalStatus": {
+        "unavailable": "Statistiche in tempo reale non disponibili"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Disco"
+      },
+      "terminal": {
+        "connected": "Connesso"
+      },
+      "permissions": {
+        "use": {
+          "title": "Usa metriche host",
+          "description": "Visualizza le metriche host e usa i gestori host (processi, controlli di integrità e altro) sugli host a cui puoi accedere."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Intervallo di campionamento storico (secondi)",
+            "description": "Con quale frequenza i campioni vengono memorizzati per i grafici storici, a meno che l'host non imposti il proprio intervallo. Le viste live sono controllate dalle impostazioni live qui sotto."
+          },
+          "historyRetentionDays": {
+            "label": "Conservazione storico (giorni)",
+            "description": "Per quanto tempo i campioni delle metriche vengono conservati per i grafici storici."
+          },
+          "liveEnabled": {
+            "label": "Aggiornamenti live",
+            "description": "Consente agli utenti di aprire la vista live leggera di CPU, memoria, rete e processi. Separato dall'intervallo di campionamento storico."
+          },
+          "liveMinInterval": {
+            "label": "Aggiornamento live minimo (secondi)",
+            "description": "La frequenza massima con cui un host viene campionato per gli aggiornamenti live, indipendentemente dal numero di utenti o schede che stanno guardando. Gli utenti possono scegliere frequenze più lente; una scelta più veloce viene aumentata a questo minimo."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Formato dell'ora",
+            "h24": "24 ore",
+            "h12": "12 ore"
+          },
+          "temperatureUnit": {
+            "label": "Unità di temperatura",
+            "description": "Come vengono visualizzate le temperature nelle metriche dell'host.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Frequenza aggiornamento live",
+            "description": "Con quale frequenza CPU, memoria, rete e processi si aggiornano nella scheda Host Metrics, nella barra degli strumenti del terminale e nei widget della dashboard e della homepage (questi non vanno mai più veloci di ogni 5 secondi). Ogni aggiornamento legge /proc sull'host. Mai più veloce del minimo di aggiornamento live del server. Disattivato mantiene il campionamento regolare più lento.",
+            "off": "Disattivato",
+            "s05": "Ogni 0,5 secondi",
+            "s1": "Ogni secondo",
+            "s2": "Ogni 2 secondi",
+            "s5": "Ogni 5 secondi"
+          },
+          "backgroundGraceS": {
+            "label": "Periodo di grazia in background",
+            "description": "Quanto tempo la pagina può rimanere nascosta (ad esempio durante l'uso di Alt+Tab) prima che Host Metrics si disconnetta dall'host. Tornare entro questo intervallo mantiene la connessione.",
+            "s0": "Disconnetti immediatamente",
+            "s5": "5 secondi",
+            "s10": "10 secondi",
+            "s30": "30 secondi",
+            "s60": "60 secondi"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Raccogli metriche"
+          },
+          "metricsInterval": {
+            "label": "Intervallo di campionamento storico (secondi)"
+          },
+          "enabledWidgets": {
+            "label": "Widget abilitati"
+          },
+          "excludedMounts": {
+            "label": "Mount esclusi"
+          },
+          "monitoredMounts": {
+            "label": "Percorsi monitorati"
+          },
+          "defaultMount": {
+            "label": "Mount principale"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Metriche host",
+        "description": "Statistiche in tempo reale su CPU, memoria, disco, rete e GPU, oltre a strumenti per gestire i tuoi host."
+      },
+      "card": {
+        "title": "Host più impegnati",
+        "loading": "Caricamento...",
+        "empty": "Nessun campione recente ancora. Gli host appaiono qui una volta raccolti i loro metrici, ad esempio mentre la scheda dello stato dell'host è aperta."
+      },
+      "operations": {
+        "health": {
+          "title": "Controlli di integrità"
+        }
+      }
     }
   }
 }

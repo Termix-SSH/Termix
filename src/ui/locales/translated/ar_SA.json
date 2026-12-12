@@ -5793,6 +5793,722 @@
         "running": "قيد التشغيل",
         "exited": "انتهى ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "التنبيهات"
+      },
+      "permissions": {
+        "use": {
+          "title": "استخدام التنبيهات",
+          "description": "استلام التنبيهات في صندوق الوارد وإرسالها إلى قنواتك الخاصة."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "عام",
+          "email": "البريد الإلكتروني",
+          "mobile": "تطبيق الهاتف المحمول"
+        },
+        "mobileHint": "هاتف مرتبط من تطبيق Termix. يمكنك تعطيله أو تغيير الإشعارات التي يتلقاها من خلال إعدادات التطبيق.",
+        "admin": {
+          "announcements": {
+            "label": "إعلانات Termix",
+            "description": "عرض الأخبار من فريق Termix، مثل إشعارات الأمان والإصدارات، في صندوق وارد الجميع."
+          },
+          "retentionDays": {
+            "label": "احتفاظ التنبيهات (بالأيام)",
+            "description": "يتم إزالة التنبيهات القديمة من جميع صناديق الوارد."
+          },
+          "smtpHost": {
+            "label": "خادم SMTP",
+            "description": "مطلوب لقنوات البريد الإلكتروني. اتركه فارغًا لإيقاف البريد الإلكتروني.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "منفذ SMTP",
+            "description": "عادةً 587 مع STARTTLS أو 465 مع TLS."
+          },
+          "smtpSecure": {
+            "label": "استخدام TLS منذ البداية",
+            "description": "قم بالتفعيل للمنفذ 465. اتركه معطلاً للمنفذ 587، الذي يترقى إلى TLS تلقائيًا."
+          },
+          "smtpUser": {
+            "label": "اسم مستخدم SMTP",
+            "description": "اتركه فارغًا إذا لم يتطلب الخادم تسجيل الدخول."
+          },
+          "smtpPassword": {
+            "label": "كلمة مرور SMTP",
+            "description": "يتم تخزينها مشفرة."
+          },
+          "smtpFrom": {
+            "label": "عنوان المرسل",
+            "description": "العنوان الذي تأتي منه التنبيهات.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "نوافذ منبثقة للتنبيهات",
+            "description": "أي التنبيهات الجديدة تظهر كنافذة منبثقة أثناء استخدامك لـ Termix. تصل دائمًا إلى صندوق الوارد.",
+            "all": "جميع التنبيهات",
+            "warning": "تحذيرات وحرجة",
+            "critical": "حرجة فقط",
+            "off": "لا شيء"
+          },
+          "alwaysShowActions": {
+            "label": "إظهار الأزرار دائمًا",
+            "description": "إبقاء الأزرار تحت كل تنبيه وقناة وقاعدة مرئية. قم بالتعطيل لإظهارها فقط عند التمرير فوقها."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "صندوق الوارد",
+        "channels": "القنوات",
+        "rules": "قواعد التسليم"
+      },
+      "severity": {
+        "info": "معلومات",
+        "success": "نجاح",
+        "warning": "تحذير",
+        "critical": "حرج"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "فتح",
+        "view": "عرض",
+        "viewInInbox": "عرض في صندوق الوارد",
+        "close": "إغلاق",
+        "unread": "غير مقروء",
+        "deliveryFailed_zero": "فشل {{count}} قناة",
+        "deliveryFailed_one": "فشل قناة واحدة",
+        "deliveryFailed_two": "فشلت قناتان",
+        "deliveryFailed_few": "فشلت {{count}} قنوات",
+        "deliveryFailed_many": "فشلت {{count}} قناة",
+        "deliveryFailed_other": "فشل {{count}} قناة",
+        "markRead": "تحديد كمقروء",
+        "markUnread": "تحديد كغير مقروء",
+        "markAllRead": "تحديد الكل كمقروء",
+        "delete": "حذف",
+        "clearRead": "حذف التنبيهات المقروءة",
+        "cleared_zero": "تم حذف {{count}} تنبيه",
+        "cleared_one": "تم حذف تنبيه واحد",
+        "cleared_two": "تم حذف تنبيهين",
+        "cleared_few": "تم حذف {{count}} تنبيهات",
+        "cleared_many": "تم حذف {{count}} تنبيهًا",
+        "cleared_other": "تم حذف {{count}} تنبيه",
+        "filterAll": "الكل",
+        "filterUnread": "غير مقروء",
+        "anySeverity": "أي مستوى خطورة",
+        "anySource": "أي مصدر",
+        "openAll": "فتح في علامة تبويب",
+        "empty": "لا توجد تنبيهات بعد.",
+        "emptyUnread": "لقد أتممت مراجعة كل شيء.",
+        "loadMore": "تحميل المزيد",
+        "deleteConfirm": "حذف التنبيه {{title}}؟",
+        "clearReadConfirm": "حذف كل التنبيهات التي تمت قراءتها؟",
+        "search": "البحث في التنبيهات",
+        "noMatches": "لا توجد تنبيهات تطابق بحثك."
+      },
+      "channels": {
+        "intro": "القنوات هي الوجهات التي يمكن إرسال التنبيهات إليها خارج Termix. تحدد قواعد التسليم أي التنبيهات تستخدمها.",
+        "add": "إضافة قناة",
+        "edit": "تعديل القناة",
+        "test": "إرسال اختبار",
+        "testSent": "تم إرسال تنبيه الاختبار",
+        "testFailed": "فشل الاختبار: {{error}}",
+        "deleteConfirm": "حذف القناة \"{{name}}\"؟",
+        "deleted": "تم حذف القناة",
+        "empty": "لا توجد قنوات بعد.",
+        "enabled": "مفعّلة",
+        "needsSave": "يجب فتح هذه القناة وحفظها مرة أخرى قبل أن تتمكن من الإرسال.",
+        "name": "الاسم",
+        "nameRequired": "الاسم مطلوب",
+        "type": "النوع",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "البريد الإلكتروني"
+        },
+        "emailUnavailable": "يتطلب البريد الإلكتروني خادم SMTP، يقوم المسؤول بإعداده في إعدادات التنبيهات.",
+        "webhookUrl": "URL",
+        "webhookHint": "يتلقى جسم JSON لكل تنبيه.",
+        "method": "الطريقة",
+        "headers": "الترويسات",
+        "headersHint": "واحد في كل سطر، مثل Name: value. القيمة المحفوظة مخفية، اتركها فارغة للحفاظ عليها.",
+        "savedKeep": "تم الحفظ. اتركها فارغة لإبقائها كما هي",
+        "savedUrl": "تم الحفظ لـ {{origin}}. اتركها فارغة لإبقائها كما هي",
+        "bodyTemplate": "قالب النص (اختياري)",
+        "bodyTemplateHint": "نص JSON مخصص، لخدمات مثل Mattermost. ضع القيم بين علامات اقتباس: {{title}}، {{message}}، {{severity}}، {{category}}، {{source}}، {{link}}، {{hostName}}، {{hostId}}، {{ruleName}}، {{value}}، {{threshold}}، {{timestamp}}. إذا تركته فارغاً، سيتم إرسال النص الافتراضي.",
+        "telegramToken": "رمز البوت",
+        "telegramTokenHint": "أنشئ بوتاً باستخدام BotFather في Telegram والصق الرمز الذي يمنحك إياه.",
+        "telegramChat": "معرف الدردشة",
+        "telegramChatHint": "الدردشة أو المجموعة أو القناة التي تريد النشر فيها، مثل -1001234567890 أو @mychannel. أضف البوت إليها أولاً.",
+        "ntfyServer": "عنوان URL للخادم",
+        "ntfyTopic": "الموضوع",
+        "ntfyToken": "رمز الوصول (اختياري)",
+        "slackUrl": "رابط Webhook الخاص بـ Slack",
+        "slackHint": "أضف تطبيق Incoming Webhooks إلى مساحة عمل Slack وحدد قناة.",
+        "teamsUrl": "رابط سير عمل Teams",
+        "teamsHint": "في قناة Teams، أضف سير العمل \"Post to a channel when a webhook request is received\" والصق رابطه.",
+        "gotifyServer": "رابط الخادم",
+        "gotifyToken": "رمز التطبيق",
+        "gotifyTokenHint": "أنشئ تطبيقًا في Gotify تحت قسم Apps والصق رمزه.",
+        "pushoverToken": "رمز التطبيق",
+        "pushoverTokenHint": "أنشئ تطبيقًا على pushover.net والصق رمز API الخاص به.",
+        "pushoverUser": "مفتاح المستخدم أو المجموعة",
+        "pushoverUserHint": "يظهر في لوحة تحكم pushover.net الخاصة بك.",
+        "matrixServer": "رابط خادم المنزل (Homeserver)",
+        "matrixRoom": "معرف الغرفة",
+        "matrixRoomHint": "إعدادات الغرفة، متقدم، مثل !abcdef:matrix.org. قم بدعوة حساب البوت إلى الغرفة أولاً.",
+        "matrixToken": "رمز الوصول",
+        "matrixTokenHint": "رمز الوصول للحساب الذي ينشر. استخدم حساب بوت منفصل.",
+        "discordUrl": "عنوان URL لـ Webhook في Discord",
+        "discordHint": "من إعدادات القناة في Discord، تحت قسم التكاملات.",
+        "discordUsername": "اسم العرض (اختياري)",
+        "discordAvatar": "عنوان URL للصورة الرمزية (اختياري)",
+        "emailTo": "الإرسال إلى",
+        "emailHint": "افصل بين أكثر من عنوان بفاصلة.",
+        "privateNetwork": "السماح بعنوان شبكة خاصة",
+        "privateNetworkHint": "يعمل فقط مع الأجهزة المسموح بها من قبل المسؤول في قائمة نقاط النهاية الخاصة."
+      },
+      "rules": {
+        "intro": "تقوم قاعدة التسليم بإرسال التنبيهات المطابقة إلى قنواتك. تظل التنبيهات موجودة في صندوق الوارد أيضًا.",
+        "add": "إضافة قاعدة",
+        "edit": "تعديل القاعدة",
+        "empty": "لا توجد قواعد بعد، لذا تظهر التنبيهات فقط في صندوق الوارد.",
+        "needChannel": "أضف قناة أولاً.",
+        "enabled": "مفعّلة",
+        "name": "الاسم",
+        "nameRequired": "الاسم مطلوب",
+        "match": "التنبيهات المراد إرسالها",
+        "matchHint": "* لكل شيء، automations.* لكل شيء من الأتمتة، أو نوع واحد محدد.",
+        "minSeverity": "على الأقل",
+        "channels": "الإرسال إلى",
+        "channelRequired": "اختر قناة واحدة على الأقل",
+        "deleteConfirm": "حذف القاعدة \"{{name}}\"؟",
+        "everything": "الكل",
+        "summary": "{{match}}، {{severity}} أو أعلى، إلى {{channels}}"
+      },
+      "actions": {
+        "cancel": "إلغاء",
+        "save": "حفظ",
+        "delete": "حذف"
+      },
+      "widget": {
+        "name": "تغذية التنبيهات",
+        "description": "أحدث تنبيهاتك، مع طريقة سريعة لوضع علامة على أنها تمت قراءتها",
+        "maxItems": "الحد الأقصى للعناصر",
+        "showRead": "إظهار التنبيهات المقروءة",
+        "allClear": "لا توجد تنبيهات",
+        "loading": "جارٍ التحميل..."
+      },
+      "plugin": {
+        "name": "التنبيهات",
+        "description": "صندوق وارد واحد لكل تنبيه في Termix، مع الإرسال إلى webhooks و ntfy و Discord والبريد الإلكتروني."
+      },
+      "alertSettings": {
+        "title": "إعدادات التنبيهات",
+        "display": "العرض"
+      },
+      "card": {
+        "title": "التنبيهات",
+        "denied": "لا يمكنك عرض التنبيهات."
+      },
+      "operations": {
+        "unread": {
+          "title": "تنبيهات غير مقروءة"
+        },
+        "send": {
+          "title": "أرسل لي تنبيهاً",
+          "alertTitle": "العنوان",
+          "body": "الرسالة",
+          "severity": "مستوى الخطورة",
+          "info": "معلومات",
+          "success": "نجاح",
+          "warning": "تحذير",
+          "critical": "حرج"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "مقاييس المضيف"
+      },
+      "hostMetrics": {
+        "collecting": "جاري جمع البيانات...",
+        "cpu": "وحدة المعالجة المركزية (CPU)",
+        "memory": "الذاكرة",
+        "disk": "القرص",
+        "uptime": "وقت التشغيل",
+        "processes": "العمليات",
+        "available": "متاح",
+        "free": "حر",
+        "connecting": "جارٍ الاتصال...",
+        "connectionFailed": "فشل الاتصال بالخادم",
+        "cpuCores_zero": "لا توجد نواة",
+        "cpuCores_one": "نواة واحدة",
+        "cpuCores_two": "نواتان",
+        "cpuCores_few": "{{count}} نواة",
+        "cpuCores_many": "{{count}} نواة",
+        "cpuCores_other": "{{count}} نواة",
+        "cpuUsage": "استخدام وحدة المعالجة المركزية",
+        "memoryUsage": "استخدام الذاكرة",
+        "swapUsage": "استخدام الذاكرة المؤقتة",
+        "swapUsed": "المستخدم",
+        "swapTotal": "الإجمالي",
+        "swapNone": "لم يتم تكوين ذاكرة مؤقتة",
+        "swapUnavailable": "مقاييس الذاكرة المؤقتة غير متوفرة (لخوادم Linux فقط)",
+        "swapHistoryFailed": "تعذر تحميل سجل استخدام الذاكرة المؤقتة",
+        "diskUsage": "استخدام القرص",
+        "selectFilesystem": "اختر نظام الملفات",
+        "temperature": "درجة الحرارة",
+        "highestTemperature": "أعلى درجة حرارة",
+        "primaryTemperatureSensor": "المستشعر الأساسي",
+        "gpu": {
+          "title": "وحدة معالجة الرسومات (GPU)",
+          "noDevice": "لم يتم اكتشاف وحدة معالجة رسومات. تتطلب بطاقات NVIDIA برنامج تشغيل NVIDIA (الذي يوفر nvidia-smi)، وتتطلب بطاقات AMD برنامج تشغيل amdgpu.",
+          "driver": "برنامج التشغيل {{version}}",
+          "utilization": "معدل الاستخدام",
+          "memory": "ذاكرة الفيديو (VRAM)",
+          "temperature": "الحرارة",
+          "power": "الطاقة",
+          "fan": "المروحة",
+          "processes": "عمليات وحدة معالجة الرسومات",
+          "noProcesses": "لا توجد عمليات تستخدم وحدة معالجة الرسومات"
+        },
+        "totpFailed": "فشل التحقق من TOTP",
+        "incorrectPassphrase": "عبارة المرور غير صحيحة. يرجى المحاولة مرة أخرى.",
+        "noneAuthNotSupported": "لا يدعم مقاييس المضيف نوع المصادقة 'none'.",
+        "noHostSelected": "لم يتم تحديد مضيف",
+        "systemInfo": "معلومات النظام",
+        "hostname": "اسم المضيف",
+        "operatingSystem": "نظام التشغيل",
+        "kernel": "النواة",
+        "seconds": "ثانية",
+        "networkInterfaces": "واجهات الشبكة",
+        "noInterfacesFound": "لم يتم العثور على واجهات شبكة",
+        "noProcessesFound": "لم يتم العثور على عمليات",
+        "processesTotal": "المجموع",
+        "processesRunning": "جارٍ التشغيل",
+        "processesLoad": "الحمل",
+        "processesSearch": "البحث في العمليات",
+        "processesTree": "شجرة",
+        "processesCommand": "الأمر",
+        "processesNoMatch": "لا توجد عمليات مطابقة",
+        "cpuMix": "المستخدم {{user}}% النظام {{system}}% الإدخال/الإخراج {{iowait}}% المسروق {{steal}}%",
+        "memoryMix": "الذاكرة المؤقتة {{cache}}G",
+        "loginStats": "إحصائيات تسجيل الدخول عبر SSH",
+        "noRecentLoginData": "لا توجد بيانات تسجيل دخول حديثة",
+        "ports": {
+          "title": "المنافذ المستمعة",
+          "protocol": "البروتوكول",
+          "port": "المنفذ",
+          "address": "العنوان",
+          "process": "العملية",
+          "search": "البحث في المنافذ...",
+          "allProtocols": "الكل",
+          "noData": "لا توجد بيانات منافذ مستمعة"
+        },
+        "firewall": {
+          "title": "جدار الحماية",
+          "inactive": "غير نشط",
+          "rules": "قواعد",
+          "noData": "لا توجد بيانات جدار حماية متاحة",
+          "chains": "السلاسل"
+        },
+        "architecture": "البنية",
+        "refresh": "تحديث",
+        "discardChanges": "تجاهل كافة التغييرات",
+        "cardSettings": {
+          "title": "إعدادات {{card}}",
+          "chartSize": "حجم الرسم البياني",
+          "compact": "مضغوط",
+          "regular": "عادي",
+          "large": "كبير",
+          "showCores": "إظهار نوى وحدة المعالجة المركزية",
+          "showCoreGraphs": "إظهار رسوم بيانية لتاريخ كل نواة",
+          "showLoopback": "إظهار واجهات الحلقة الخلفية",
+          "showLoad": "إظهار متوسطات الحمل",
+          "showBreakdown": "إظهار تفصيل الاستخدام",
+          "showDetails": "إظهار التفاصيل",
+          "showProcesses": "إظهار عمليات وحدة معالجة الرسومات",
+          "showSensors": "إظهار قراءات المستشعرات",
+          "showFailedLogins": "إظهار عمليات تسجيل الدخول الفاشلة",
+          "defaults": "إعادة تعيين إعدادات العرض",
+          "sizeHint": "العرض بالأعمدة في الشبكة، من أصل 12. اترك الارتفاع فارغاً ليتناسب مع المحتوى.",
+          "widthColumns": "العرض بالأعمدة",
+          "height": "الارتفاع بالبكسل",
+          "auto": "تلقائي",
+          "autoSize": "تطابق الارتفاع مع المحتوى",
+          "narrower": "تقليل عرض البطاقة",
+          "wider": "زيادة عرض البطاقة",
+          "shorter": "تقليل ارتفاع البطاقة",
+          "taller": "زيادة ارتفاع البطاقة",
+          "showHardware": "إظهار تفاصيل العتاد",
+          "showSystemCounts": "إظهار عدد العمليات والخيوط والمقابض ووقت التشغيل",
+          "showComposition": "إظهار تكوين الذاكرة وعدّادات الالتزام",
+          "showActivity": "إظهار معدلات الجهاز والرسوم البيانية التاريخية",
+          "showAddresses": "إظهار عناوين IP و DNS الواجهة",
+          "showLink": "إظهار تفاصيل المحول والاتصال"
+        },
+        "customize": "تخصيص التخطيط",
+        "reset": "إعادة تعيين",
+        "tabLive": "مباشر",
+        "editModeInstructions": "اسحب البطاقة لتحريكها. اسحب حافة أو الزاوية اليمنى السفلية لتغيير حجمها. تتحرك البطاقات أدناه لتفسح المجال. Ctrl+Z للتراجع، Ctrl+Y لإعادة التنفيذ.",
+        "health": {
+          "warning": "تحذير",
+          "failing": "فشل"
+        },
+        "grid": {
+          "addCard": "إضافة بطاقة",
+          "empty": "لا توجد بطاقات بعد. أضف واحدة من القائمة.",
+          "cards": "مقاييس المضيف"
+        },
+        "undoLayout": "تراجع عن تغيير التخطيط (Ctrl+Z)",
+        "redoLayout": "إعادة تنفيذ تغيير التخطيط (Ctrl+Y)",
+        "transfer": {
+          "open": "تصدير / استيراد",
+          "title": "التصدير والاستيراد",
+          "exportTitle": "تصدير",
+          "exportHint": "يحفظ تخطيطاتك وفحوصات الصحة وقوالب لوحة المعلومات كملف. يتم مطابقة المضيفات حسب العنوان والمستخدم عند الاستيراد.",
+          "includeHistory": "تضمين السجل",
+          "export": "تحميل الملف",
+          "importTitle": "استيراد",
+          "importHint": "اختر ملفًا تم إنشاؤه بواسطة التصدير. يتم تخطي المضيفات التي لا يتم العثور عليها هنا.",
+          "overwrite": "استبدال التخطيطات وفحوصات وقوالب الموجودة",
+          "choose": "اختر ملفًا",
+          "invalidFile": "هذا ليس ملف تصدير لمقاييس المضيف.",
+          "failed": "فشل النقل.",
+          "result": "تم استيراد {{imported}}، وتحديث {{updated}}، وتخطي {{skipped}}، وفشل {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "قوالب لوحة المعلومات",
+          "emptyHint": "احفظ تخطيط لوحة المعلومات الحالي أعلاه، ثم اختر الأجهزة لتطبيقه عليها.",
+          "title": "قوالب تخطيط لوحة المعلومات",
+          "name": "اسم القالب",
+          "create": "حفظ التخطيط الحالي كقالب",
+          "createHint": "ينسخ بطاقات هذه اللوحة ({{count}})، والترتيب، والأبعاد، والأعمدة، وإعدادات العرض.",
+          "template": "قالب",
+          "choose": "اختر قالباً",
+          "empty": "لا توجد قوالب بعد",
+          "loading": "جارٍ تحميل القوالب والأجهزة...",
+          "retry": "إعادة تحميل القوالب والأجهزة",
+          "delete": "حذف",
+          "deleteTitle": "حذف القالب",
+          "deleteDescription": "هل تريد حذف {{name}}؟ لن تتغير التخطيطات التي تم تطبيقها بالفعل على الأجهزة.",
+          "preview": "معاينة القالب",
+          "previewHint": "البطاقات: {{count}}. يتم نسخ مواقع البطاقات وأحجامها وإعدادات العرض.",
+          "search": "البحث عن الأجهزة بالاسم أو المجلد",
+          "noHosts": "لا توجد أجهزة مطابقة لها صلاحية الوصول إلى التخطيط",
+          "selectHost": "تحديد {{name}}",
+          "selectShown": "تحديد الأجهزة المعروضة",
+          "clear": "مسح التحديد",
+          "selected": "تم تحديد {{count}} (الحد الأقصى {{max}})",
+          "apply": "تطبيق على الأجهزة المحددة",
+          "applyTitle": "تطبيق القالب (تم تحديد {{count}})؟",
+          "applyDescription": "استبدال تخطيطات لوحة التحكم على هذه الأجهزة بـ {{name}} (البطاقات: {{count}}). لن تتغير إعدادات المستخدمين الآخرين وفحوصات الصحة وعينات الأجهزة.",
+          "behavior": "يُطبق مرة واحدة على تخطيطات الأجهزة المحددة، مستبدلاً بطاقاتها وترتيبها وأبعادها وأعمدتها وإعدادات العرض. لا يوجد توريث أو تغيير في إعدادات عينات الأجهزة.",
+          "results": "نتائج التطبيق",
+          "summary": "مكتمل: {{success}}؛ فاشل: {{failed}}. تظل الأجهزة الفاشلة محددة لإعادة المحاولة.",
+          "result": "تم استبدال تخطيط لوحة التحكم",
+          "failed": "تعذر تطبيق التخطيط على هذا الجهاز. حاول مرة أخرى.",
+          "errors": {
+            "invalid_id": "معرف القالب غير صالح. أعد تحميل القوالب وحاول مرة أخرى.",
+            "invalid_template": "تحقق من اسم القالب وتخطيط لوحة التحكم، ثم حاول مرة أخرى.",
+            "invalid_hosts": "حدد ما بين 1 و 100 جهاز.",
+            "template_not_found": "هذا القالب لم يعد موجوداً. أعد تحميل القوالب وحاول مرة أخرى.",
+            "access_denied": "لم تعد لديك صلاحية الوصول إلى هذا الجهاز.",
+            "save_failed": "تعذر حفظ تخطيط لوحة التحكم. حاول مرة أخرى."
+          },
+          "dimensions": "العرض: {{width}}؛ الارتفاع: {{height}}",
+          "span": "{{count}} من 12 عموداً",
+          "legacySpan": "امتداد {{count}} عمود",
+          "auto": "تلقائي",
+          "on": "مفعّل",
+          "off": "معطّل"
+        },
+        "managers": {
+          "healthCheck": "فحوصات الصحة",
+          "diskBreakdown": "تفصيل القرص",
+          "topMemory": "الأعلى استهلاكاً للذاكرة",
+          "actionDone": "تم تحديث {{name}}",
+          "actionFailed": "فشل الإجراء",
+          "editRequired": "تحتاج إلى صلاحية التعديل على هذا المضيف لتغييره",
+          "working": "جارٍ العمل...",
+          "noHealthChecks": "لم يتم تكوين فحوصات الصحة بعد.",
+          "healthRun": "تشغيل",
+          "healthName": "الاسم",
+          "healthTarget": "المضيف / العنوان",
+          "healthAddCheck": "إضافة فحص",
+          "healthInterval": "فحص كل (دقائق)",
+          "healthSaved": "تم حفظ فحوصات الصحة",
+          "healthMissingFields": "يحتاج كل فحص إلى اسم وهدف أو أمر",
+          "healthScript": "نص برمجي",
+          "healthCommand": "الأمر المراد تشغيله على الجهاز",
+          "healthKindStatus": "نجاح عند رمز الخروج 0",
+          "healthKindNumber": "رقم",
+          "healthKindText": "عرض الإخراج",
+          "healthUnit": "الوحدة",
+          "healthWarn": "تحذير عند",
+          "healthCrit": "فشل عند",
+          "healthBelow": "المنخفض سيء",
+          "healthDashboard": "عرض على لوحة التحكم",
+          "healthKindHint": {
+            "status": "ينجح عندما يخرج الأمر برمز 0، على سبيل المثال systemctl is-active nginx",
+            "number": "يقرأ آخر رقم يطبعه الأمر، على سبيل المثال df --output=pcent /var/log | tail -1",
+            "text": "يعرض السطر الأول الذي يطبعه الأمر. يفشل عند رمز خروج غير صفري."
+          }
+        },
+        "companion": {
+          "off": "المقاييس معطلة لهذا المضيف."
+        },
+        "performance": {
+          "unavailable": "غير متاح",
+          "yes": "نعم",
+          "no": "لا",
+          "enabled": "مفعّل",
+          "disabled": "معطّل",
+          "model": "الموديل",
+          "currentGHz": "التردد الحالي",
+          "baseGHz": "التردد الأساسي",
+          "maxGHz": "أقصى تردد مُبلغ عنه",
+          "sockets": "المقابس",
+          "physicalCores": "النوى الفعلية",
+          "logicalCores": "المعالجات المنطقية",
+          "virtualization": "الافتراضية",
+          "l1Bytes": "ذاكرة التخزين المؤقت L1",
+          "l2Bytes": "ذاكرة التخزين المؤقت L2",
+          "l3Bytes": "ذاكرة التخزين المؤقت L3",
+          "processes": "العمليات",
+          "threads": "الخيوط",
+          "handles": "المقابض",
+          "linuxFileHandles": "مقابض الملفات المفتوحة (على مستوى نظام Linux)",
+          "uptimeSeconds": "وقت التشغيل",
+          "logicalProcessor": "المعالج المنطقي {{id}}",
+          "sectionHardware": "الأجهزة",
+          "sectionCounters": "عدادات النظام",
+          "sectionCores": "المعالجات المنطقية",
+          "sectionMemory": "تفاصيل الذاكرة",
+          "sectionLink": "المُكيّف",
+          "sectionAddresses": "العناوين",
+          "sectionActivity": "النشاط",
+          "coreHistoryUnavailable": "سجل المعالج المنطقي غير متاح على هذا المضيف.",
+          "availableBytes": "المتاح",
+          "compressedBytes": "الذاكرة الفعلية المضغوطة",
+          "committedBytes": "المُلتزم",
+          "commitLimitBytes": "حد الالتزام",
+          "cachedBytes": "المُخزّن مؤقتاً",
+          "pagedPoolBytes": "مجمع الصفحات (Windows)",
+          "nonpagedPoolBytes": "المجمع غير الصفحي (Windows)",
+          "reclaimableSlabBytes": "الطبقة القابلة للاسترداد (Linux)",
+          "unreclaimableSlabBytes": "الطبقة غير القابلة للاسترداد (Linux)",
+          "wiredBytes": "الذاكرة السلكية (macOS)",
+          "installedBytes": "الذاكرة المثبتة",
+          "hardwareReservedBytes": "محجوز للأجهزة",
+          "speedMHz": "سرعة الذاكرة المُعدّة",
+          "slotsUsed": "المواضع المشغولة",
+          "slotsTotal": "المواضع المتاحة في الأجهزة",
+          "memoryType": "نوع الذاكرة",
+          "formFactor": "عامل الشكل",
+          "linuxCommitted": "الذاكرة الافتراضية المُلتزم بها (Linux)",
+          "linuxCached": "ذاكرة التخزين المؤقت للصفحات + المخازن المؤقتة (Linux)",
+          "darwinCached": "الصفحات المدعومة بالملفات (macOS)",
+          "capacityBytes": "سعة الجهاز",
+          "formattedBytes": "سعة المجلد المنسق",
+          "system": "قرص النظام",
+          "pagefile": "قرص ملف الصفحة",
+          "media": "الوسائط",
+          "bus": "النظام الحافلي",
+          "activePercent": "وقت النشاط",
+          "readBps": "معدل القراءة",
+          "writeBps": "معدل الكتابة",
+          "latencyMs": "متوسط زمن انتقال النقل",
+          "physicalDisks": "الأجهزة الفعلية",
+          "diskDistinction": "استخدام مساحة نظام الملفات أعلاه ليس وقت نشاط الجهاز. تستخدم رسوم النشاط أدناه عدادات الجهاز الفعلي.",
+          "adapterDetails": "تفاصيل المُكيّف",
+          "type": "نوع الواجهة",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "خوادم DNS للواجهة",
+          "linkMbps": "سرعة الرابط المبلغ عنها",
+          "mac": "عنوان MAC",
+          "duplex": "الثنائي",
+          "receive": "استقبال",
+          "send": "إرسال",
+          "compositionLabel": "تكوين الذاكرة: {{used}} قيد الاستخدام، {{available}} متاح",
+          "compositionHint": "قيد الاستخدام / متاح. الذاكرة المضغوطة، عند الإبلاغ عنها، هي جزء من الذاكرة قيد الاستخدام؛ تتداخل عدادات التخزين المؤقت وتُدرج بشكل منفصل."
+        },
+        "hostPage": {
+          "totp": "افتح مقاييس المضيف مرة واحدة لتسجيل الدخول إلى هذا المضيف.",
+          "failed": "تعذر قراءة المقاييس من هذا المضيف."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "لا توجد بيانات تاريخية متاحة لهذا النطاق الزمني."
+      },
+      "hosts": {
+        "tabHostMetrics": "مقاييس المضيف",
+        "metricsCollectionLabel": "جمع المقاييس",
+        "enableMetricsLabel": "تفعيل المقاييس",
+        "enableMetricsDesc": "جمع مقاييس وحدة المعالجة المركزية، والذاكرة العشوائية، والقرص، وغيرها من هذا المضيف",
+        "useGlobalMetrics": "استخدام الفاصل الزمني العالمي",
+        "useGlobalMetricsDesc": "التجاوز باستخدام الفاصل الزمني للمقاييس على مستوى الخادم",
+        "metricsIntervalS": "الفاصل الزمني للمقاييس (ثانية)",
+        "metricsIntervalDesc2": "الثواني بين لقطات المقاييس",
+        "excludedMountsLabel": "النقاط المرفقة المستبعدة",
+        "defaultMountLabel": "نقطة التركيب الرئيسية",
+        "defaultMountDesc": "نقطة التركيب التي تظهر أولاً في بطاقة القرص ولوحات المعلومات. اتركها فارغة لاستخدام / أو نقطة التركيب الأكثر سعة.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "المسارات المراقبة المخصصة",
+        "monitoredMountsDesc": "أضف مسارات غير معرّضة كنقاط ربط منفصلة، بما في ذلك مسارات Home Assistant المرتبطة مثل /config.",
+        "monitoredMountPathPlaceholder": "المسار (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "التسمية (اختياري)",
+        "addMonitoredMount": "إضافة مسار",
+        "excludedMountsDesc": "إخفاء نقاط ربط أو أنواع أنظمة ملفات محددة (مثل nfs, cifs) من استخدام القرص والتنبيهات لهذا المضيف.",
+        "excludedMountsPlaceholder": "مسار الربط (/mnt/nas) أو نوع نظام الملفات (nfs, cifs)",
+        "excludedMountsEmpty": "لم يتم استبعاد أي نقاط ربط. يتم عرض جميع أنظمة الملفات المكتشفة.",
+        "addExcludedMount": "إضافة",
+        "visibleWidgets": "الويدجتات الظاهرة",
+        "widgetsMovedToHostMetrics": "تمت إضافة البطاقات وترتيبها وتغيير حجمها مباشرة في علامة تبويب مقاييس المضيف. افتح مقاييس المضيف لهذا المضيف واستخدم تخصيص لاختيار البطاقات المعروضة.",
+        "hostNotFound": "المضيف غير موجود",
+        "loadingHost": "جاري تحميل المضيف..."
+      },
+      "homeWidgets": {
+        "noData": "لا توجد بيانات متاحة",
+        "showCurrentValue": "إظهار القيمة الحالية",
+        "chartMetric": "المقياس",
+        "metricRange": "النطاق",
+        "host": "المضيف",
+        "loading": "جارٍ التحميل...",
+        "metricCpu": "وحدة المعالجة المركزية",
+        "metricDisk": "القرص",
+        "metricHostname": "اسم المضيف",
+        "metricKernel": "النواة",
+        "metricMemory": "الذاكرة",
+        "metricNetwork": "الشبكة",
+        "metricOs": "نظام التشغيل",
+        "metricProcesses": "العمليات",
+        "metricProcessesRunning": "جارٍ التشغيل",
+        "metricProcessesTotal": "الإجمالي",
+        "metricUptime": "وقت التشغيل",
+        "metricsNotAvailable": "المقاييس غير متاحة",
+        "noHostSelected": "لم يتم تحديد مضيف",
+        "selectHost": "حدد مضيفًا..."
+      },
+      "terminalStatus": {
+        "unavailable": "الإحصائيات المباشرة غير متاحة"
+      },
+      "dashboard": {
+        "cpu": "وحدة المعالجة المركزية",
+        "ram": "الذاكرة العشوائية"
+      },
+      "dashboardTab": {
+        "disk": "القرص"
+      },
+      "terminal": {
+        "connected": "متصل"
+      },
+      "permissions": {
+        "use": {
+          "title": "استخدام مقاييس المضيف",
+          "description": "عرض مقاييس المضيف واستخدام مديري المضيف (العمليات، فحوصات الصحة والمزيد) على المضيفات التي يمكنك الوصول إليها."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "فترة أخذ العينات التاريخية (بالثواني)",
+            "description": "كم مرة يتم تخزين العينات لمخططات التاريخ، ما لم يحدد المضيف فترته الخاصة. يتم التحكم في العروض الحية من خلال الإعدادات الحية أدناه."
+          },
+          "historyRetentionDays": {
+            "label": "مدة الاحتفاظ بالسجل (بالأيام)",
+            "description": "مدى الاحتفاظ بعينات المقاييس للرسوم البيانية التاريخية."
+          },
+          "liveEnabled": {
+            "label": "التحديثات الحية",
+            "description": "يسمح للمستخدمين بفتح العرض الحي الخفيف لـ CPU، الذاكرة، الشبكة والعمليات. منفصل عن فترة أخذ العينات التاريخية."
+          },
+          "liveMinInterval": {
+            "label": "حد أدنى للتحديث الحي (بالثواني)",
+            "description": "أسرع معدل لأخذ العينات من المضيف للتحديثات الحية، بغض النظر عن عدد المستخدمين أو علامات التبويب التي تراقب. يمكن للمستخدمين اختيار معدلات أبطأ؛ يتم رفع الخيار الأسرع إلى هذا الحد الأدنى."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "تنسيق الوقت",
+            "h24": "24 ساعة",
+            "h12": "12 ساعة"
+          },
+          "temperatureUnit": {
+            "label": "وحدة درجة الحرارة",
+            "description": "كيفية عرض درجات الحرارة في مقاييس المضيف.",
+            "celsius": "مئوية",
+            "fahrenheit": "فهرنهايت"
+          },
+          "liveInterval": {
+            "label": "معدل التحديث الحي",
+            "description": "كم مرة يتم تحديث CPU، الذاكرة، الشبكة والعمليات في علامة تبويب مقاييس المضيف، شريط أدوات المحطة الطرفية، وأدوات لوحة التحكم والصفحة الرئيسية (لا تتجاوز هذه التحديثات كل 5 ثوانٍ). كل تحديث يقرأ /proc على المضيف. لا يمكن أن يكون أسرع من الحد الأدنى للتحديث الحي على الخادم. إيقاف يحافظ على أخذ العينات المنتظم الأبطأ.",
+            "off": "إيقاف",
+            "s05": "كل 0.5 ثانية",
+            "s1": "كل ثانية",
+            "s2": "كل ثانيتين",
+            "s5": "كل 5 ثوانٍ"
+          },
+          "backgroundGraceS": {
+            "label": "فترة سماح للخلفية",
+            "description": "مدى بقاء الصفحة مخفية (على سبيل المثال أثناء التبديل باستخدام Alt-Tab) قبل أن يفصل Host Metrics الاتصال بالمضيف. العودة خلال هذا الوقت يحافظ على الاتصال.",
+            "s0": "فصل الاتصال فوراً",
+            "s5": "5 ثوانٍ",
+            "s10": "10 ثوانٍ",
+            "s30": "30 ثانية",
+            "s60": "60 ثانية"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "جمع المقاييس"
+          },
+          "metricsInterval": {
+            "label": "فترة أخذ العينات التاريخية (بالثواني)"
+          },
+          "enabledWidgets": {
+            "label": "الوحدات المفعّلة"
+          },
+          "excludedMounts": {
+            "label": "التركيبات المستبعدة"
+          },
+          "monitoredMounts": {
+            "label": "المسارات المراقبة"
+          },
+          "defaultMount": {
+            "label": "نقطة التركيب الرئيسية"
+          }
+        }
+      },
+      "plugin": {
+        "name": "مقاييس المضيف",
+        "description": "إحصائيات حية لوحدة المعالجة المركزية والذاكرة القرص والشبكة ووحدة معالجة الرسومات، بالإضافة إلى أدوات لإدارة مضيفيك."
+      },
+      "card": {
+        "title": "المضيفين الأكثر نشاطًا",
+        "loading": "جارٍ التحميل...",
+        "empty": "لا توجد عينات حديثة بعد. تظهر المضيفين هنا بمجرد جمع مقاييسهم، مثل عندما تكون بطاقة حالة المضيف مفتوحة."
+      },
+      "operations": {
+        "health": {
+          "title": "فحوصات الصحة"
+        }
+      }
     }
   }
 }

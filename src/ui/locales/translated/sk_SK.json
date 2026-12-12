@@ -5567,6 +5567,716 @@
         "running": "Beží",
         "exited": "Ukončený ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Upozornenia"
+      },
+      "permissions": {
+        "use": {
+          "title": "Používať upozornenia",
+          "description": "Získavajte upozornenia v schránke a odosielajte ich do vlastných kanálov."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Všeobecné",
+          "email": "E-mail",
+          "mobile": "Mobilná aplikácia"
+        },
+        "mobileHint": "Telefón prepojený z aplikácie Termix. V nastaveniach aplikácie ho môžete vypnúť alebo zmeniť, ktoré upozornenia dostáva.",
+        "admin": {
+          "announcements": {
+            "label": "Oznámenia Termix",
+            "description": "Zobrazovať správy od tímu Termix, ako sú bezpečnostné upozornenia a nové verzie, v schránke všetkých používateľov."
+          },
+          "retentionDays": {
+            "label": "Uchovávať upozornenia (dni)",
+            "description": "Staršie upozornenia sa odstránia zo všetkých schránok."
+          },
+          "smtpHost": {
+            "label": "SMTP server",
+            "description": "Potrebné pre e-mailové kanály. Nechajte prázdne, ak chcete vypnúť e-maily.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP port",
+            "description": "Zvyčajne 587 so STARTTLS alebo 465 s TLS."
+          },
+          "smtpSecure": {
+            "label": "Použiť TLS od začiatku",
+            "description": "Zapnite pre port 465. Vypnite pre port 587, ktorý TLS aktivuje automaticky."
+          },
+          "smtpUser": {
+            "label": "SMTP používateľské meno",
+            "description": "Nechajte prázdne, ak server nevyžaduje prihlásenie."
+          },
+          "smtpPassword": {
+            "label": "SMTP heslo",
+            "description": "Uložené šifrované."
+          },
+          "smtpFrom": {
+            "label": "Adresa odosielateľa",
+            "description": "Adresa, z ktorej prichádzajú upozornenia.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Vyskakovacie okná upozornení",
+            "description": "Ktoré nové upozornenia sa zobrazia ako vyskakovacie okná pri používaní Termix. Vždy sa tiež uložia do schránky.",
+            "all": "Všetky upozornenia",
+            "warning": "Varovania a kritické",
+            "critical": "Len kritické",
+            "off": "Žiadne"
+          },
+          "alwaysShowActions": {
+            "label": "Vždy zobrazovať tlačidlá",
+            "description": "Udržať tlačidlá pod každým upozornením, kanálom a pravidlom viditeľné. Vypnutím sa zobrazia len pri najetí myšou."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Schránka",
+        "channels": "Kanály",
+        "rules": "Pravidlá doručovania"
+      },
+      "severity": {
+        "info": "Informácia",
+        "success": "Úspech",
+        "warning": "Varovanie",
+        "critical": "Kritické"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Otvoriť",
+        "view": "Zobraziť",
+        "viewInInbox": "Zobraziť v schránke",
+        "close": "Zavrieť",
+        "unread": "Neprečítané",
+        "deliveryFailed_one": "{{count}} kanál zlyhal",
+        "deliveryFailed_few": "{{count}} kanály zlyhali",
+        "deliveryFailed_many": "{{count}} kanálov zlyhalo",
+        "deliveryFailed_other": "{{count}} kanálov zlyhalo",
+        "markRead": "Označiť ako prečítané",
+        "markUnread": "Označiť ako neprečítané",
+        "markAllRead": "Označiť všetky ako prečítané",
+        "delete": "Odstrániť",
+        "clearRead": "Odstrániť prečítané upozornenia",
+        "cleared_one": "Odstránené {{count}} upozornenie",
+        "cleared_few": "Odstránené {{count}} upozornenia",
+        "cleared_many": "Odstránených {{count}} upozornení",
+        "cleared_other": "Odstránených {{count}} upozornení",
+        "filterAll": "Všetky",
+        "filterUnread": "Neprečítané",
+        "anySeverity": "Akákoľvek závažnosť",
+        "anySource": "Akýkoľvek zdroj",
+        "openAll": "Otvoriť v karte",
+        "empty": "Zatiaľ žiadne upozornenia.",
+        "emptyUnread": "Ste v poriadku, všetko ste prečítali.",
+        "loadMore": "Načítať viac",
+        "deleteConfirm": "Odstrániť upozornenie {{title}}?",
+        "clearReadConfirm": "Vymazať všetky prečítané upozornenia?",
+        "search": "Hľadať upozornenia",
+        "noMatches": "Žiadne upozornenia nevyhovujú vášmu vyhľadávaniu."
+      },
+      "channels": {
+        "intro": "Kanály sú miestom, kam môžu upozornenia smerovať mimo Termix. Pravidlá doručenia určujú, ktoré upozornenia ich používajú.",
+        "add": "Pridať kanál",
+        "edit": "Upraviť kanál",
+        "test": "Odoslať test",
+        "testSent": "Testovacie upozornenie odoslané",
+        "testFailed": "Test zlyhal: {{error}}",
+        "deleteConfirm": "Vymazať kanál „{{name}}“?",
+        "deleted": "Kanál vymazaný",
+        "empty": "Zatiaľ žiadne kanály.",
+        "enabled": "Povolené",
+        "needsSave": "Tento kanál je potrebné otvoriť a uložiť znova, než bude môcť odosielať.",
+        "name": "Názov",
+        "nameRequired": "Názov je povinný",
+        "type": "Typ",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "E-mail"
+        },
+        "emailUnavailable": "E-mail vyžaduje SMTP server, ktorý nastaví správca v nastaveniach upozornení.",
+        "webhookUrl": "URL",
+        "webhookHint": "Získa JSON telo pre každé upozornenie.",
+        "method": "Metóda",
+        "headers": "Hlavičky",
+        "headersHint": "Jeden na riadok, napríklad Názov: hodnota. Uložená hodnota je skrytá, ak ju chcete zachovať, nechajte pole prázdne.",
+        "savedKeep": "Uložené. Nechajte prázdne, aby ste to zachovali.",
+        "savedUrl": "Uložené pre {{origin}}. Nechajte prázdne, aby ste to zachovali.",
+        "bodyTemplate": "Šablóna tela (voliteľné)",
+        "bodyTemplateHint": "Vlastné telo JSON, pre služby ako Mattermost. Hodnoty umiestnite do úvodzoviek: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Ak je pole prázdne, odošle sa štandardné telo.",
+        "telegramToken": "Token bota",
+        "telegramTokenHint": "Vytvorte bota pomocou BotFather v Telegrame a vložte token, ktorý vám poskytne.",
+        "telegramChat": "ID chatu",
+        "telegramChatHint": "Chat, skupina alebo kanál, do ktorého sa má príspevok odoslať, napr. -1001234567890 alebo @mychannel. Najprv pridajte bota do tohto chatu.",
+        "ntfyServer": "URL servera",
+        "ntfyTopic": "Téma",
+        "ntfyToken": "Prístupový token (voliteľné)",
+        "slackUrl": "URL Slack webhooku",
+        "slackHint": "Pridajte aplikáciu Incoming Webhooks do pracovného priestoru Slack a vyberte kanál.",
+        "teamsUrl": "URL pracovného postupu Teams",
+        "teamsHint": "V kanáli Teams pridajte pracovný postup \"Post to a channel when a webhook request is received\" a vložte jeho URL.",
+        "gotifyServer": "URL servera",
+        "gotifyToken": "Token aplikácie",
+        "gotifyTokenHint": "Vytvorte aplikáciu v Gotify v sekcii Apps a vložte jej token.",
+        "pushoverToken": "Token aplikácie",
+        "pushoverTokenHint": "Vytvorte aplikáciu na pushover.net a vložte jej API token.",
+        "pushoverUser": "Kľúč používateľa alebo skupiny",
+        "pushoverUserHint": "Zobrazené na vašom dashboardi pushover.net.",
+        "matrixServer": "URL domáceho servera",
+        "matrixRoom": "ID miestnosti",
+        "matrixRoomHint": "Nastavenia miestnosti, Pokročilé, napr. !abcdef:matrix.org. Najprv pozvite účet bota do miestnosti.",
+        "matrixToken": "Prístupový token",
+        "matrixTokenHint": "Prístupový token účtu, ktorý prispieva. Použite samostatný účet bota.",
+        "discordUrl": "URL webhooku Discord",
+        "discordHint": "Z nastavení kanála v Discord, pod Integrácie.",
+        "discordUsername": "Zobrazované meno (voliteľné)",
+        "discordAvatar": "URL avatara (voliteľné)",
+        "emailTo": "Odoslať na",
+        "emailHint": "Viacero adries oddelte čiarkami.",
+        "privateNetwork": "Povoliť adresu súkromnej siete",
+        "privateNetworkHint": "Funguje len pre hostiteľov, ktorých správca povolil v zozname súkromných koncových bodov."
+      },
+      "rules": {
+        "intro": "Pravidlo doručenia posiela zhodujúce sa upozornenia do vašich kanálov. Upozornenia zostávajú vždy aj v schránke.",
+        "add": "Pridať pravidlo",
+        "edit": "Upraviť pravidlo",
+        "empty": "Zatiaľ žiadne pravidlá, preto sa upozornenia zobrazujú len v schránke.",
+        "needChannel": "Najprv pridajte kanál.",
+        "enabled": "Povolené",
+        "name": "Názov",
+        "nameRequired": "Názov je povinný",
+        "match": "Upozornenia na odoslanie",
+        "matchHint": "* pre všetko, automations.* pre všetko z automatizácií, alebo jeden presný typ.",
+        "minSeverity": "Aspoň",
+        "channels": "Odoslať na",
+        "channelRequired": "Vyberte aspoň jeden kanál",
+        "deleteConfirm": "Vymazať pravidlo „{{name}}“?",
+        "everything": "Všetko",
+        "summary": "{{match}}, {{severity}} alebo vyššie, do {{channels}}"
+      },
+      "actions": {
+        "cancel": "Zrušiť",
+        "save": "Uložiť",
+        "delete": "Vymazať"
+      },
+      "widget": {
+        "name": "Priebeh upozornení",
+        "description": "Vaše najnovšie upozornenia s rýchlym spôsobom, ako ich označiť ako prečítané",
+        "maxItems": "Max. počet položiek",
+        "showRead": "Zobraziť prečítané upozornenia",
+        "allClear": "Všetko v poriadku",
+        "loading": "Načítava sa..."
+      },
+      "plugin": {
+        "name": "Upozornenia",
+        "description": "Jedna schránka pre všetky upozornenia v Termixe s doručovaním do webhookov, ntfy, Discordu a e-mailu."
+      },
+      "alertSettings": {
+        "title": "Nastavenia upozornení",
+        "display": "Zobrazenie"
+      },
+      "card": {
+        "title": "Upozornenia",
+        "denied": "Nemôžete zobraziť upozornenia."
+      },
+      "operations": {
+        "unread": {
+          "title": "Neprečítané upozornenia"
+        },
+        "send": {
+          "title": "Poslať mi upozornenie",
+          "alertTitle": "Názov",
+          "body": "Správa",
+          "severity": "Vážnosť",
+          "info": "Informácia",
+          "success": "Úspech",
+          "warning": "Varovanie",
+          "critical": "Kritické"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Metriky hostiteľa"
+      },
+      "hostMetrics": {
+        "collecting": "Zber údajov...",
+        "cpu": "CPU",
+        "memory": "Pamäť",
+        "disk": "Disk",
+        "uptime": "Doba prevádzky",
+        "processes": "Procesy",
+        "available": "Dostupné",
+        "free": "Voľné",
+        "connecting": "Pripájanie...",
+        "connectionFailed": "Nepodarilo sa pripojiť k serveru",
+        "cpuCores_one": "{{count}} jadro",
+        "cpuCores_few": "{{count}} jadrá",
+        "cpuCores_many": "{{count}} jadier",
+        "cpuCores_other": "{{count}} jadier",
+        "cpuUsage": "Využitie CPU",
+        "memoryUsage": "Využitie pamäte",
+        "swapUsage": "Využitie swapu",
+        "swapUsed": "Použité",
+        "swapTotal": "Celkom",
+        "swapNone": "Swap nie je nakonfigurovaný",
+        "swapUnavailable": "Metriky swapu nie sú dostupné (iba pre hostov Linux)",
+        "swapHistoryFailed": "Nepodarilo sa načítať históriu využitia swapu",
+        "diskUsage": "Využitie disku",
+        "selectFilesystem": "Vybrať súborový systém",
+        "temperature": "Teplota",
+        "highestTemperature": "Najvyššia teplota",
+        "primaryTemperatureSensor": "Primárny senzor",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "Nebola zistená žiadna GPU. Karty NVIDIA vyžadujú ovládač NVIDIA (poskytuje nvidia-smi), karty AMD vyžadujú ovládač amdgpu.",
+          "driver": "Ovládač {{version}}",
+          "utilization": "Využitie",
+          "memory": "VRAM",
+          "temperature": "Teplota",
+          "power": "Výkon",
+          "fan": "Ventilátor",
+          "processes": "Procesy GPU",
+          "noProcesses": "Žiadny proces nepoužíva GPU"
+        },
+        "totpFailed": "Overenie TOTP zlyhalo",
+        "incorrectPassphrase": "Nesprávne heslo. Skúste to znova.",
+        "noneAuthNotSupported": "Metriky hostiteľa nepodporujú typ overovania 'none'.",
+        "noHostSelected": "Nie je vybraný žiadny hostiteľ",
+        "systemInfo": "Informácie o systéme",
+        "hostname": "Meno hostiteľa",
+        "operatingSystem": "Operačný systém",
+        "kernel": "Jadro",
+        "seconds": "sekúnd",
+        "networkInterfaces": "Sieťové rozhrania",
+        "noInterfacesFound": "Neboli nájdené žiadne sieťové rozhrania",
+        "noProcessesFound": "Neboli nájdené žiadne procesy",
+        "processesTotal": "celkom",
+        "processesRunning": "bežiacich",
+        "processesLoad": "zaťaženie",
+        "processesSearch": "Vyhľadať procesy",
+        "processesTree": "Strom",
+        "processesCommand": "Príkaz",
+        "processesNoMatch": "Žiadne zhodné procesy",
+        "cpuMix": "užívateľ {{user}}% systém {{system}}% vst./vyst. {{iowait}}% odcudzené {{steal}}%",
+        "memoryMix": "keš {{cache}}G",
+        "loginStats": "Štatistiky prihlásení SSH",
+        "noRecentLoginData": "Žiadne nedávne údaje o prihláseniach",
+        "ports": {
+          "title": "Počúvajúce porty",
+          "protocol": "Protokol",
+          "port": "Port",
+          "address": "Adresa",
+          "process": "Proces",
+          "search": "Hľadať porty...",
+          "allProtocols": "Všetky",
+          "noData": "Žiadne údaje o počúvajúcich portoch"
+        },
+        "firewall": {
+          "title": "Firewall",
+          "inactive": "Neaktívny",
+          "rules": "pravidiel",
+          "noData": "Nie sú dostupné žiadne údaje o firewalle",
+          "chains": "reťazce"
+        },
+        "architecture": "Architektúra",
+        "refresh": "Obnoviť",
+        "discardChanges": "Zahodiť všetky zmeny",
+        "cardSettings": {
+          "title": "Nastavenia karty {{card}}",
+          "chartSize": "Veľkosť grafu",
+          "compact": "Kompaktný",
+          "regular": "Bežný",
+          "large": "Veľký",
+          "showCores": "Zobraziť jadrá CPU",
+          "showCoreGraphs": "Zobraziť historické grafy pre jednotlivé jadrá",
+          "showLoopback": "Zobraziť loopback rozhrania",
+          "showLoad": "Zobraziť priemerné zaťaženie",
+          "showBreakdown": "Zobraziť rozloženie využitia",
+          "showDetails": "Zobraziť podrobnosti",
+          "showProcesses": "Zobraziť procesy GPU",
+          "showSensors": "Zobraziť hodnoty senzorov",
+          "showFailedLogins": "Zobraziť neúspešné prihlásenia",
+          "defaults": "Obnoviť nastavenia zobrazenia",
+          "sizeHint": "Šírka je v stĺpcoch mriežky z celkových 12. Výšku nechajte prázdnu, aby sa prispôsobila obsahu.",
+          "widthColumns": "Šírka v stĺpcoch",
+          "height": "Výška v px",
+          "auto": "Automaticky",
+          "autoSize": "Prispôsobiť výšku obsahu",
+          "narrower": "Zmenšiť šírku karty",
+          "wider": "Zväčšiť šírku karty",
+          "shorter": "Zmenšiť výšku karty",
+          "taller": "Zväčšiť výšku karty",
+          "showHardware": "Zobraziť hardvérové podrobnosti",
+          "showSystemCounts": "Zobraziť počet procesov, vlákien, handlerov a dobu prevádzky",
+          "showComposition": "Zobraziť zloženie pamäte a počítadlá commitov",
+          "showActivity": "Zobraziť rýchlosti zariadení a historické grafy",
+          "showAddresses": "Zobraziť IP adresy a DNS rozhraní",
+          "showLink": "Zobraziť podrobnosti adaptéra a pripojenia"
+        },
+        "customize": "Prispôsobiť rozloženie",
+        "reset": "Obnoviť predvolené",
+        "tabLive": "Živo",
+        "editModeInstructions": "Ťahaním presuňte kartu. Ťahaním okraja alebo pravého dolného rohu ju zmenšite alebo zväčšíte. Karty pod ňou sa posunú. Ctrl+Z vráti späť, Ctrl+Y vráti dopredu.",
+        "health": {
+          "warning": "Varovanie",
+          "failing": "Porucha"
+        },
+        "grid": {
+          "addCard": "Pridať kartu",
+          "empty": "Zatiaľ žiadne karty. Pridajte jednu zo zoznamu.",
+          "cards": "Metriky hostiteľa"
+        },
+        "undoLayout": "Vrátiť späť zmenu rozloženia (Ctrl+Z)",
+        "redoLayout": "Vrátiť dopredu zmenu rozloženia (Ctrl+Y)",
+        "transfer": {
+          "open": "Export / Import",
+          "title": "Export a import",
+          "exportTitle": "Export",
+          "exportHint": "Uloží vaše rozloženia, kontroly stavu a šablóny panela nástrojov do súboru. Pri importe sa hostitelia spárujú podľa adresy a používateľa.",
+          "includeHistory": "Zahrnúť históriu",
+          "export": "Stiahnuť súbor",
+          "importTitle": "Import",
+          "importHint": "Vyberte súbor vytvorený exportom. Hostitelia, ktorí sa tu nenašli, sa preskočia.",
+          "overwrite": "Nahradiť existujúce rozloženia, kontroly a šablóny",
+          "choose": "Vybrať súbor",
+          "invalidFile": "Toto nie je exportný súbor metrík hostiteľa.",
+          "failed": "Prenos zlyhal.",
+          "result": "Importovaných {{imported}}, aktualizovaných {{updated}}, preskočených {{skipped}}, zlyhaných {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Šablóny dashboardu",
+          "emptyHint": "Uložte aktuálne rozloženie dashboardu vyššie a potom vyberte hosty, na ktoré ho chcete aplikovať.",
+          "title": "Šablóny rozloženia dashboardu",
+          "name": "Názov šablóny",
+          "create": "Uložiť aktuálne rozloženie ako šablónu",
+          "createHint": "Skopíruje karty tohto dashboardu ({{count}}), ich poradie, rozmery, stĺpce a nastavenia zobrazenia.",
+          "template": "Šablóna",
+          "choose": "Vybrať šablónu",
+          "empty": "Zatiaľ žiadne šablóny",
+          "loading": "Načítavajú sa šablóny a hosty...",
+          "retry": "Obnoviť šablóny a hosty",
+          "delete": "Odstrániť",
+          "deleteTitle": "Odstrániť šablónu",
+          "deleteDescription": "Odstrániť {{name}}? Rozloženia už aplikované na hosty sa nezmenia.",
+          "preview": "Náhľad šablóny",
+          "previewHint": "Karty: {{count}}. Pozície, veľkosti a nastavenia zobrazenia kariet sa skopírujú.",
+          "search": "Nájsť hosty podľa mena alebo priečinka",
+          "noHosts": "Žiadne zhodné hosty s prístupom k rozloženiu",
+          "selectHost": "Vybrať {{name}}",
+          "selectShown": "Vybrať zobrazené hosty",
+          "clear": "Zrušiť výber",
+          "selected": "Vybraných: {{count}} (maximálne {{max}})",
+          "apply": "Použiť na vybrané hosty",
+          "applyTitle": "Použiť šablónu (vybraných: {{count}})?",
+          "applyDescription": "Nahradiť rozloženia dashboardu na týchto hostoch šablónou {{name}} (karty: {{count}}). Nastavenia iných používateľov, kontroly stavu a vzorkovania hostov sa nezmenia.",
+          "behavior": "Použije sa raz na rozloženia vybraných hostov, čím sa nahradia ich karty, poradie, rozmery, stĺpce a nastavenia zobrazenia. Nedochádza k dedeniu ani k zmene nastavení vzorkovania hostov.",
+          "results": "Výsledky aplikovania",
+          "summary": "Dokončené: {{success}}; zlyhané: {{failed}}. Hosty, ktoré zlyhali, zostávajú vybrané na opakovanie.",
+          "result": "Rozloženie dashboardu bolo nahradené",
+          "failed": "Rozloženie sa nepodarilo aplikovať na tento host. Skúste to znova.",
+          "errors": {
+            "invalid_id": "ID šablóny je neplatné. Obnovte šablóny a skúste to znova.",
+            "invalid_template": "Skontrolujte názov šablóny a rozloženie dashboardu a potom to skúste znova.",
+            "invalid_hosts": "Vyberte medzi 1 a 100 hostmi.",
+            "template_not_found": "Táto šablóna už neexistuje. Obnovte šablóny a skúste to znova.",
+            "access_denied": "Už nemáte prístup k tomuto hostovi.",
+            "save_failed": "Rozloženie dashboardu sa nepodarilo uložiť. Skúste to znova."
+          },
+          "dimensions": "Šírka: {{width}}; výška: {{height}}",
+          "span": "{{count}} z 12 stĺpcov",
+          "legacySpan": "Rozsah {{count}} stĺpca",
+          "auto": "Automaticky",
+          "on": "Zapnuté",
+          "off": "Vypnuté"
+        },
+        "managers": {
+          "healthCheck": "Kontroly stavu",
+          "diskBreakdown": "Rozdelenie disku",
+          "topMemory": "Top podľa pamäte",
+          "actionDone": "{{name}} aktualizované",
+          "actionFailed": "Akcia zlyhala",
+          "editRequired": "Na zmenu je potrebný prístup na úpravu tohto hostiteľa",
+          "working": "Spracováva sa...",
+          "noHealthChecks": "Zatiaľ nie sú nastavené žiadne kontroly stavu.",
+          "healthRun": "Spustiť",
+          "healthName": "Názov",
+          "healthTarget": "Hostiteľ / adresa",
+          "healthAddCheck": "Pridať kontrolu",
+          "healthInterval": "Kontrolovať každých (minút)",
+          "healthSaved": "Kontroly stavu boli uložené",
+          "healthMissingFields": "Každá kontrola potrebuje názov a cieľ alebo príkaz",
+          "healthScript": "Skript",
+          "healthCommand": "Príkaz na spustenie na hostovi",
+          "healthKindStatus": "Úspech pri ukončovacom kóde 0",
+          "healthKindNumber": "Číslo",
+          "healthKindText": "Zobraziť výstup",
+          "healthUnit": "Jednotka",
+          "healthWarn": "Varovať pri",
+          "healthCrit": "Zlyhať pri",
+          "healthBelow": "Nízka hodnota je zlá",
+          "healthDashboard": "Zobraziť na dashboardi",
+          "healthKindHint": {
+            "status": "Úspešné, ak príkaz skončí s kódom 0, napríklad systemctl is-active nginx",
+            "number": "Číta posledné číslo, ktoré príkaz vytlačí, napríklad df --output=pcent /var/log | tail -1",
+            "text": "Zobrazí prvý riadok, ktorý príkaz vytlačí. Zlyhá pri inom ako nulovom ukončovacom kóde."
+          }
+        },
+        "companion": {
+          "off": "Metriky pre tento hostiteľ sú vypnuté."
+        },
+        "performance": {
+          "unavailable": "Nedostupné",
+          "yes": "Áno",
+          "no": "Nie",
+          "enabled": "Povolené",
+          "disabled": "Zakázané",
+          "model": "Model",
+          "currentGHz": "Aktuálna frekvencia",
+          "baseGHz": "Základná frekvencia",
+          "maxGHz": "Maximálna hlásená frekvencia",
+          "sockets": "Zásuvky",
+          "physicalCores": "Fyzické jadrá",
+          "logicalCores": "Logické procesory",
+          "virtualization": "Virtualizácia",
+          "l1Bytes": "L1 cache",
+          "l2Bytes": "L2 cache",
+          "l3Bytes": "L3 cache",
+          "processes": "Procesy",
+          "threads": "Vlákna",
+          "handles": "Handles",
+          "linuxFileHandles": "Otvorené file handles (celosystémovo v Linuxe)",
+          "uptimeSeconds": "Doba prevádzky",
+          "logicalProcessor": "Logický procesor {{id}}",
+          "sectionHardware": "Hardvér",
+          "sectionCounters": "Systémové počítadlá",
+          "sectionCores": "Logické procesory",
+          "sectionMemory": "Podrobnosti o pamäti",
+          "sectionLink": "Adaptér",
+          "sectionAddresses": "Adresy",
+          "sectionActivity": "Aktivita",
+          "coreHistoryUnavailable": "História logického procesora nie je na tomto hostiteľovi dostupná.",
+          "availableBytes": "Dostupné",
+          "compressedBytes": "Komprimovaná fyzická pamäť",
+          "committedBytes": "Zarezerfované",
+          "commitLimitBytes": "Limit rezervácie",
+          "cachedBytes": "V cache",
+          "pagedPoolBytes": "Stránkovacia pamäť (Windows)",
+          "nonpagedPoolBytes": "Nestránkovacia pamäť (Windows)",
+          "reclaimableSlabBytes": "Obnoviteľný slab (Linux)",
+          "unreclaimableSlabBytes": "Neobnoviteľný slab (Linux)",
+          "wiredBytes": "Zamknutá pamäť (macOS)",
+          "installedBytes": "Nainštalovaná pamäť",
+          "hardwareReservedBytes": "Rezervované hardvérom",
+          "speedMHz": "Konfigurovaná rýchlosť pamäte",
+          "slotsUsed": "Obsadené sloty",
+          "slotsTotal": "Sloty dostupné v hardvéri",
+          "memoryType": "Typ pamäte",
+          "formFactor": "Formát",
+          "linuxCommitted": "Zarezerfovaná virtuálna pamäť (Linux)",
+          "linuxCached": "Cache stránok + buffery (Linux)",
+          "darwinCached": "Stránky podložené súborom (macOS)",
+          "capacityBytes": "Kapacita zariadenia",
+          "formattedBytes": "Formátovaná kapacita zväzku",
+          "system": "Systémový disk",
+          "pagefile": "Disk pre stránkovací súbor",
+          "media": "Médium",
+          "bus": "Zbernica",
+          "activePercent": "Aktívny čas",
+          "readBps": "Rýchlosť čítania",
+          "writeBps": "Rýchlosť zápisu",
+          "latencyMs": "Priemerná latencia prenosu",
+          "physicalDisks": "Fyzické zariadenia",
+          "diskDistinction": "Vyššie uvedené využitie priestoru súborového systému nie je aktívny čas zariadenia. Grafy aktivity nižšie používajú počítadlá fyzických zariadení.",
+          "adapterDetails": "podrobnosti o adaptéri",
+          "type": "Typ rozhrania",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "DNS servery rozhrania",
+          "linkMbps": "Hlásená rýchlosť pripojenia",
+          "mac": "MAC adresa",
+          "duplex": "Duplex",
+          "receive": "Prijímanie",
+          "send": "Odosielanie",
+          "compositionLabel": "Zloženie pamäte: {{used}} používaná, {{available}} dostupná",
+          "compositionHint": "Používaná / dostupná. Komprimovaná pamäť, ak je hlásená, je súčasťou používanej pamäte; počítadlá cache sa prekrývajú a sú uvedené samostatne."
+        },
+        "hostPage": {
+          "totp": "Otvorte Metriky hostiteľa raz, aby ste sa prihlásili na tento hostiteľ.",
+          "failed": "Nepodarilo sa čítať metriky z tohto hostiteľa."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Pre toto časové obdobie nie sú k dispozícii žiadne historické údaje."
+      },
+      "hosts": {
+        "tabHostMetrics": "Metriky hostiteľa",
+        "metricsCollectionLabel": "Zber metrík",
+        "enableMetricsLabel": "Povoliť metriky",
+        "enableMetricsDesc": "Zbierať metriky CPU, RAM, disku a iné z tohto hostiteľa",
+        "useGlobalMetrics": "Použiť globálny interval",
+        "useGlobalMetricsDesc": "Prekryť intervalom metrík pre celý server",
+        "metricsIntervalS": "Interval metrík (s)",
+        "metricsIntervalDesc2": "Sekundy medzi snímkami metrík",
+        "excludedMountsLabel": "Vylúčené pripojenia",
+        "defaultMountLabel": "Hlavný mount",
+        "defaultMountDesc": "Mount, ktorý sa zobrazí ako prvý na karte disku a v paneloch. Nechajte prázdne, aby sa použil / alebo najväčší dostupný mount.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Vlastné monitorované cesty",
+        "monitoredMountsDesc": "Pridajte cesty, ktoré nie sú vystavené ako samostatné pripojenia, vrátane ciest Home Assistant pripojených cez bind, ako napr. /config.",
+        "monitoredMountPathPlaceholder": "Cesta (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Štítok (voliteľné)",
+        "addMonitoredMount": "Pridať cestu",
+        "excludedMountsDesc": "Skryť konkrétne body pripojenia alebo typy súborových systémov (napr. nfs, cifs) z využitia disku a upozornení pre tohto hostiteľa.",
+        "excludedMountsPlaceholder": "Cesta pripojenia (/mnt/nas) alebo typ súborového systému (nfs, cifs)",
+        "excludedMountsEmpty": "Žiadne pripojenia nie sú vylúčené. Zobrazené sú všetky zistené súborové systémy.",
+        "addExcludedMount": "Pridať",
+        "visibleWidgets": "Zobrazené widgety",
+        "widgetsMovedToHostMetrics": "Karty sa teraz pridávajú, usporiadavajú a menia ich veľkosť priamo v karte Metriky hostiteľa. Otvorte Metriky hostiteľa pre tohto hostiteľa a použite Prispôsobiť na výber zobrazených kariet.",
+        "hostNotFound": "Hostiteľ nebol nájdený",
+        "loadingHost": "Načítavam hostiteľa..."
+      },
+      "homeWidgets": {
+        "noData": "Žiadne údaje nie sú k dispozícii",
+        "showCurrentValue": "Zobraziť aktuálnu hodnotu",
+        "chartMetric": "Metrika",
+        "metricRange": "Rozsah",
+        "host": "Hostiteľ",
+        "loading": "Načítava sa...",
+        "metricCpu": "CPU",
+        "metricDisk": "Disk",
+        "metricHostname": "Meno hostiteľa",
+        "metricKernel": "Jadro",
+        "metricMemory": "Pamäť",
+        "metricNetwork": "Sieť",
+        "metricOs": "OS",
+        "metricProcesses": "Procesy",
+        "metricProcessesRunning": "bežiacich",
+        "metricProcessesTotal": "celkom",
+        "metricUptime": "Doba prevádzky",
+        "metricsNotAvailable": "Metriky nie sú dostupné",
+        "noHostSelected": "Nevybraný žiadny hostiteľ",
+        "selectHost": "Vyberte hostiteľa..."
+      },
+      "terminalStatus": {
+        "unavailable": "Živé štatistiky nie sú dostupné"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Disk"
+      },
+      "terminal": {
+        "connected": "Pripojené"
+      },
+      "permissions": {
+        "use": {
+          "title": "Používať metriky hostiteľa",
+          "description": "Zobraziť metriky hostiteľa a používať manažéry hostiteľov (procesy, kontroly stavu a ďalšie) na hostiteľoch, ku ktorým máte prístup."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Interval vzorkovania histórie (sekundy)",
+            "description": "Ako často sa ukladajú vzorky pre historické grafy, pokiaľ hostiteľ nenastaví vlastný interval. Živé zobrazenia riadia nižšie uvedené nastavenia."
+          },
+          "historyRetentionDays": {
+            "label": "Ukladanie histórie (dni)",
+            "description": "Ako dlho sa ukladajú vzorky metrík pre grafy histórie."
+          },
+          "liveEnabled": {
+            "label": "Živé aktualizácie",
+            "description": "Umožňuje používateľom otvoriť ľahké živé zobrazenie CPU, pamäte, siete a procesov. Nezávislé od intervalu vzorkovania histórie."
+          },
+          "liveMinInterval": {
+            "label": "Minimálna hodnota živých aktualizácií (sekundy)",
+            "description": "Najrýchlejšia frekvencia vzorkovania hostiteľa pre živé aktualizácie, bez ohľadu na to, koľko používateľov alebo kariet sleduje. Používatelia si môžu vybrať pomalšie frekvencie; rýchlejšia voľba sa zvýši na toto minimum."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Formát času",
+            "h24": "24-hodinový",
+            "h12": "12-hodinový"
+          },
+          "temperatureUnit": {
+            "label": "Jednotka teploty",
+            "description": "Ako sa zobrazujú teploty v Metrikách hostiteľa.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Frekvencia živých aktualizácií",
+            "description": "Ako často sa obnovujú CPU, pamäť, sieť a procesy v karte Metriky hostiteľa, paneli nástrojov terminálu a widgetoch na dashboardi a domovskej stránke (tieto nikdy nesledujú rýchlejšie ako každých 5 sekúnd). Každá aktualizácia číta /proc na hostiteľovi. Nikdy nie rýchlejšie ako minimálna hodnota živých aktualizácií servera. Vypnuté ponecháva pomalšie bežné vzorkovanie.",
+            "off": "Vypnuté",
+            "s05": "Každých 0,5 sekundy",
+            "s1": "Každú sekundu",
+            "s2": "Každé 2 sekundy",
+            "s5": "Každých 5 sekúnd"
+          },
+          "backgroundGraceS": {
+            "label": "Lehota na pozadí",
+            "description": "Ako dlho môže byť stránka skrytá (napríklad pri prepínaní okien), kým Host Metrics preruší pripojenie k hostiteľovi. Návrat do tohto času udrží pripojenie.",
+            "s0": "Okamžité odpojenie",
+            "s5": "5 sekúnd",
+            "s10": "10 sekúnd",
+            "s30": "30 sekúnd",
+            "s60": "60 sekúnd"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Zbierať metriky"
+          },
+          "metricsInterval": {
+            "label": "Interval vzorkovania histórie (sekundy)"
+          },
+          "enabledWidgets": {
+            "label": "Povolené widgety"
+          },
+          "excludedMounts": {
+            "label": "Vylúčené pripojenia"
+          },
+          "monitoredMounts": {
+            "label": "Monitorované cesty"
+          },
+          "defaultMount": {
+            "label": "Hlavný mount"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Metriky hostiteľa",
+        "description": "Živé štatistiky CPU, pamäte, disku, siete a GPU, plus nástroje na správu vašich hostiteľov."
+      },
+      "card": {
+        "title": "Najvyťaženejšie hosty",
+        "loading": "Načítava sa...",
+        "empty": "Zatiaľ žiadne nedávne vzorky. Hosty sa zobrazia po zbere metrík, napríklad keď je otvorená karta stavu hosta."
+      },
+      "operations": {
+        "health": {
+          "title": "Kontroly stavu"
+        }
+      }
     }
   }
 }

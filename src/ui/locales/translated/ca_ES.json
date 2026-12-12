@@ -5454,6 +5454,713 @@
         "running": "S'està executant",
         "exited": "S'ha sortit ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Alertes"
+      },
+      "permissions": {
+        "use": {
+          "title": "Utilitzar alertes",
+          "description": "Rebre alertes a la bústia i enviar-les als teus canals."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "General",
+          "email": "Correu electrònic",
+          "mobile": "Aplicació mòbil"
+        },
+        "mobileHint": "Un telèfon enllaçat des de l'aplicació Termix. Desactiveu-lo o canvieu quines alertes rep a la configuració de l'aplicació.",
+        "admin": {
+          "announcements": {
+            "label": "Anuncis de Termix",
+            "description": "Mostra les notícies de l'equip de Termix, com ara avisos de seguretat i noves versions, a la bústia de tothom."
+          },
+          "retentionDays": {
+            "label": "Conservar alertes durant (dies)",
+            "description": "Les alertes antigues s'eliminen de totes les bústies."
+          },
+          "smtpHost": {
+            "label": "Servidor SMTP",
+            "description": "Necessari per als canals de correu electrònic. Deixa-ho buit per desactivar el correu.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "Port SMTP",
+            "description": "Normalment 587 amb STARTTLS o 465 amb TLS."
+          },
+          "smtpSecure": {
+            "label": "Utilitzar TLS des del principi",
+            "description": "Activa-ho per al port 465. Deixa-ho desactivat per al 587, que passa a TLS automàticament."
+          },
+          "smtpUser": {
+            "label": "Nom d'usuari SMTP",
+            "description": "Deixa-ho buit si el servidor no requereix inici de sessió."
+          },
+          "smtpPassword": {
+            "label": "Contrasenya SMTP",
+            "description": "S'emmagatzema xifrat."
+          },
+          "smtpFrom": {
+            "label": "Adreça d'origen",
+            "description": "L'adreça d'on provenen les alertes.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Finestres emergents d'alertes",
+            "description": "Quines alertes noves apareixen en finestres emergents mentre utilitzes Termix. Totes acaben a la bústia.",
+            "all": "Totes les alertes",
+            "warning": "Advertències i crítiques",
+            "critical": "Només crítiques",
+            "off": "Cap"
+          },
+          "alwaysShowActions": {
+            "label": "Mostrar sempre els botons",
+            "description": "Mantén visibles els botons sota cada alerta, canal i regla. Desactiva-ho per mostrar-los només en passar el cursor per sobre."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Bústia",
+        "channels": "Canals",
+        "rules": "Regles d'enviament"
+      },
+      "severity": {
+        "info": "Informació",
+        "success": "Èxit",
+        "warning": "Advertència",
+        "critical": "Crític"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Obrir",
+        "view": "Veure",
+        "viewInInbox": "Veure a la bústia",
+        "close": "Tancar",
+        "unread": "No llegit",
+        "deliveryFailed_one": "{{count}} canal ha fallat",
+        "deliveryFailed_many": "{{count}} canals han fallat",
+        "deliveryFailed_other": "{{count}} canals han fallat",
+        "markRead": "Marcar com a llegit",
+        "markUnread": "Marcar com a no llegit",
+        "markAllRead": "Marcar tot com a llegit",
+        "delete": "Eliminar",
+        "clearRead": "Eliminar alertes llegides",
+        "cleared_one": "S'ha eliminat {{count}} alerta",
+        "cleared_many": "S'han eliminat {{count}} alertes",
+        "cleared_other": "S'han eliminat {{count}} alertes",
+        "filterAll": "Totes",
+        "filterUnread": "No llegides",
+        "anySeverity": "Qualsevol severitat",
+        "anySource": "Qualsevol origen",
+        "openAll": "Obrir en una pestanya",
+        "empty": "Encara no hi ha alertes.",
+        "emptyUnread": "Ho tens tot al dia.",
+        "loadMore": "Carregar-ne més",
+        "deleteConfirm": "Vols eliminar l'alerta {{title}}?",
+        "clearReadConfirm": "Vols suprimir totes les alertes llegides?",
+        "search": "Cerca alertes",
+        "noMatches": "Cap alerta no coincideix amb la teva cerca."
+      },
+      "channels": {
+        "intro": "Els canals són on van les alertes fora de Termix. Les regles d'enviament decideixen quines alertes els utilitzen.",
+        "add": "Afegeix un canal",
+        "edit": "Edita el canal",
+        "test": "Envia una prova",
+        "testSent": "Alerta de prova enviada",
+        "testFailed": "La prova ha fallat: {{error}}",
+        "deleteConfirm": "Vols suprimir el canal «{{name}}»?",
+        "deleted": "Canal suprimit",
+        "empty": "Encara no hi ha canals.",
+        "enabled": "Habilitat",
+        "needsSave": "Aquest canal s'ha d'obrir i desar de nou abans de poder enviar.",
+        "name": "Nom",
+        "nameRequired": "El nom és obligatori",
+        "type": "Tipus",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "Correu electrònic"
+        },
+        "emailUnavailable": "El correu electrònic necessita un servidor SMTP, que un administrador configura a la configuració d'Alertes.",
+        "webhookUrl": "URL",
+        "webhookHint": "Rep un cos JSON per a cada alerta.",
+        "method": "Mètode",
+        "headers": "Capçaleres",
+        "headersHint": "Un per línia, com a Nom: valor. Un valor desat s'amaga; deixa'l buit per mantenir-lo.",
+        "savedKeep": "Desat. Deixa'l buit per mantenir-lo",
+        "savedUrl": "Desat per a {{origin}}. Deixa'l buit per mantenir-lo",
+        "bodyTemplate": "Plantilla del cos (opcional)",
+        "bodyTemplateHint": "El teu propi cos en JSON, per a serveis com Mattermost. Posa els valors entre cometes: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Si està buit, s'envia el cos estàndard.",
+        "telegramToken": "Token del bot",
+        "telegramTokenHint": "Crea un bot amb BotFather a Telegram i enganxa el token que et proporciona.",
+        "telegramChat": "ID del xat",
+        "telegramChatHint": "El xat, grup o canal on publicar, com ara -1001234567890 o @mychannel. Afegeix-hi el bot primer.",
+        "ntfyServer": "URL del servidor",
+        "ntfyTopic": "Tema",
+        "ntfyToken": "Token d'accés (opcional)",
+        "slackUrl": "URL del webhook de Slack",
+        "slackHint": "Afegeix una aplicació Incoming Webhooks al teu espai de treball de Slack i selecciona un canal.",
+        "teamsUrl": "URL del flux de treball de Teams",
+        "teamsHint": "Al canal de Teams, afegeix el flux de treball «Post to a channel when a webhook request is received» i enganxa la seva URL.",
+        "gotifyServer": "URL del servidor",
+        "gotifyToken": "Token de l'aplicació",
+        "gotifyTokenHint": "Crea una aplicació a Gotify a la secció Apps i enganxa el seu token.",
+        "pushoverToken": "Token de l'aplicació",
+        "pushoverTokenHint": "Crea una aplicació a pushover.net i enganxa el seu token API.",
+        "pushoverUser": "Clau d'usuari o grup",
+        "pushoverUserHint": "Es mostra al tauler de pushover.net.",
+        "matrixServer": "URL del homeserver",
+        "matrixRoom": "ID de la sala",
+        "matrixRoomHint": "Configuració de la sala, Avançat, com !abcdef:matrix.org. Convida primer el compte del bot a la sala.",
+        "matrixToken": "Token d'accés",
+        "matrixTokenHint": "El token d'accés del compte que publica. Utilitza un compte de bot separat.",
+        "discordUrl": "URL del webhook de Discord",
+        "discordHint": "Des de la configuració del canal a Discord, sota Integracions.",
+        "discordUsername": "Nom per mostrar (opcional)",
+        "discordAvatar": "URL de l'avatar (opcional)",
+        "emailTo": "Envia a",
+        "emailHint": "Separa més d'una adreça amb comes.",
+        "privateNetwork": "Permet una adreça de xarxa privada",
+        "privateNetworkHint": "Només funciona per a amfitrions que un administrador permeti a la llista de punts finals privats."
+      },
+      "rules": {
+        "intro": "Una regla d'enviament envia les alertes coincidents als teus canals. Les alertes sempre es queden també a la safata d'entrada.",
+        "add": "Afegeix una regla",
+        "edit": "Edita la regla",
+        "empty": "Encara no hi ha regles, per tant les alertes només apareixen a la safata d'entrada.",
+        "needChannel": "Afegeix primer un canal.",
+        "enabled": "Habilitat",
+        "name": "Nom",
+        "nameRequired": "El nom és obligatori",
+        "match": "Alertes a enviar",
+        "matchHint": "* per a tot, automations.* per a tot el que vingui d'automatitzacions, o un tipus exacte.",
+        "minSeverity": "Com a mínim",
+        "channels": "Envia a",
+        "channelRequired": "Tria almenys un canal",
+        "deleteConfirm": "Vols suprimir la regla «{{name}}»?",
+        "everything": "Tot",
+        "summary": "{{match}}, {{severity}} o superior, a {{channels}}"
+      },
+      "actions": {
+        "cancel": "Cancel·la",
+        "save": "Desa",
+        "delete": "Suprimeix"
+      },
+      "widget": {
+        "name": "Flux d'alertes",
+        "description": "Les teves últimes alertes, amb una manera ràpida de marcar-les com a llegides",
+        "maxItems": "Elements màxims",
+        "showRead": "Mostra les alertes llegides",
+        "allClear": "Tot correcte",
+        "loading": "S'està carregant..."
+      },
+      "plugin": {
+        "name": "Alertes",
+        "description": "Una única bústia per a totes les alertes de Termix, amb enviaments a webhooks, ntfy, Discord i correu electrònic."
+      },
+      "alertSettings": {
+        "title": "Configuració d'alertes",
+        "display": "Visualització"
+      },
+      "card": {
+        "title": "Alertes",
+        "denied": "No pots veure les alertes."
+      },
+      "operations": {
+        "unread": {
+          "title": "Alertes no llegides"
+        },
+        "send": {
+          "title": "Envia'm una alerta",
+          "alertTitle": "Títol",
+          "body": "Missatge",
+          "severity": "Severitat",
+          "info": "Informació",
+          "success": "Èxit",
+          "warning": "Avís",
+          "critical": "Crític"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Mètriques de l'amfitrió"
+      },
+      "hostMetrics": {
+        "collecting": "Recollint dades...",
+        "cpu": "CPU",
+        "memory": "Memòria",
+        "disk": "Disc",
+        "uptime": "Temps actiu",
+        "processes": "Processos",
+        "available": "Disponible",
+        "free": "Lliure",
+        "connecting": "Connectant...",
+        "connectionFailed": "No s'ha pogut connectar al servidor",
+        "cpuCores_one": "{{count}} nucli",
+        "cpuCores_many": "{{count}} nuclis",
+        "cpuCores_other": "{{count}} nuclis",
+        "cpuUsage": "Ús de la CPU",
+        "memoryUsage": "Ús de la memòria",
+        "swapUsage": "Ús de la memòria intercanvi",
+        "swapUsed": "Utilitzat",
+        "swapTotal": "Total",
+        "swapNone": "No hi ha memòria intercanvi configurada",
+        "swapUnavailable": "Les mètriques de la memòria intercanvi no estan disponibles (només per a amfitrions Linux)",
+        "swapHistoryFailed": "No s'ha pogut carregar l'historial d'ús de la memòria intercanvi",
+        "diskUsage": "Ús del disc",
+        "selectFilesystem": "Selecciona el sistema de fitxers",
+        "temperature": "Temperatura",
+        "highestTemperature": "Temperatura màxima",
+        "primaryTemperatureSensor": "Sensor principal",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "No s'ha detectat cap GPU. Les targetes NVIDIA necessiten el controlador NVIDIA (que proporciona nvidia-smi), les targetes AMD necessiten el controlador amdgpu.",
+          "driver": "Controlador {{version}}",
+          "utilization": "Ús",
+          "memory": "VRAM",
+          "temperature": "Temp",
+          "power": "Potència",
+          "fan": "Ventilador",
+          "processes": "Processos de la GPU",
+          "noProcesses": "Cap procés està utilitzant la GPU"
+        },
+        "totpFailed": "La verificació TOTP ha fallat",
+        "incorrectPassphrase": "La frase de pas és incorrecta. Si us plau, torneu-ho a provar.",
+        "noneAuthNotSupported": "Les mètriques de l'amfitrió no admeten el tipus d'autenticació 'none'.",
+        "noHostSelected": "No s'ha seleccionat cap amfitrió",
+        "systemInfo": "Informació del sistema",
+        "hostname": "Nom d'amfitrió",
+        "operatingSystem": "Sistema operatiu",
+        "kernel": "Nucli",
+        "seconds": "segons",
+        "networkInterfaces": "Interfícies de xarxa",
+        "noInterfacesFound": "No s'han trobat interfícies de xarxa",
+        "noProcessesFound": "No s'han trobat processos",
+        "processesTotal": "total",
+        "processesRunning": "en execució",
+        "processesLoad": "càrrega",
+        "processesSearch": "Cerca processos",
+        "processesTree": "Arbre",
+        "processesCommand": "Comanda",
+        "processesNoMatch": "Cap procés coincideix",
+        "cpuMix": "usuari {{user}}% sist {{system}}% e/s {{iowait}}% robat {{steal}}%",
+        "memoryMix": "mem. cau {{cache}}G",
+        "loginStats": "Estadístiques d'inici de sessió SSH",
+        "noRecentLoginData": "No hi ha dades recents d'inici de sessió",
+        "ports": {
+          "title": "Ports escoltant",
+          "protocol": "Protocol",
+          "port": "Port",
+          "address": "Adreça",
+          "process": "Procés",
+          "search": "Cerca ports...",
+          "allProtocols": "Tots",
+          "noData": "No hi ha dades de ports escoltant"
+        },
+        "firewall": {
+          "title": "Tallafocs",
+          "inactive": "Inactiu",
+          "rules": "regles",
+          "noData": "No hi ha dades del tallafocs disponibles",
+          "chains": "cadenes"
+        },
+        "architecture": "Arquitectura",
+        "refresh": "Actualitza",
+        "discardChanges": "Descarta tots els canvis",
+        "cardSettings": {
+          "title": "Configuració de {{card}}",
+          "chartSize": "Mida del gràfic",
+          "compact": "Compacte",
+          "regular": "Normal",
+          "large": "Gran",
+          "showCores": "Mostra els nuclis de la CPU",
+          "showCoreGraphs": "Mostra els gràfics d'historial per nucli",
+          "showLoopback": "Mostra les interfícies de bucle local",
+          "showLoad": "Mostra les mitjanes de càrrega",
+          "showBreakdown": "Mostra el desglossament d'ús",
+          "showDetails": "Mostra els detalls",
+          "showProcesses": "Mostra els processos de la GPU",
+          "showSensors": "Mostra les lectures dels sensors",
+          "showFailedLogins": "Mostra els inicis de sessió fallits",
+          "defaults": "Restableix la configuració de presentació",
+          "sizeHint": "L'amplada es mesura en columnes de la graella, d'un total de 12. Deixa l'alçada buida per ajustar-se al contingut.",
+          "widthColumns": "Amplada en columnes",
+          "height": "Alçada en px",
+          "auto": "Automàtic",
+          "autoSize": "Ajusta l'alçada al contingut",
+          "narrower": "Redueix l'amplada de la targeta",
+          "wider": "Augmenta l'amplada de la targeta",
+          "shorter": "Redueix l'alçada de la targeta",
+          "taller": "Augmenta l'alçada de la targeta",
+          "showHardware": "Mostra els detalls del maquinari",
+          "showSystemCounts": "Mostra el recompte de processos, fils, identificadors i temps d'activitat",
+          "showComposition": "Mostra la composició de la memòria i els comptadors de compromís",
+          "showActivity": "Mostra les taxes del dispositiu i els gràfics d'historial",
+          "showAddresses": "Mostra les adreces IP i el DNS de la interfície",
+          "showLink": "Mostra els detalls de l'adaptador i la connexió"
+        },
+        "customize": "Personalitza la disposició",
+        "reset": "Restableix",
+        "tabLive": "En directe",
+        "editModeInstructions": "Arrossega una targeta per moure-la. Arrossega un vora o la cantonada inferior dreta per canviar-ne la mida. Les targetes de sota es mouen per fer espai. Ctrl+Z desfer, Ctrl+Y refer.",
+        "health": {
+          "warning": "Avís",
+          "failing": "Fallant"
+        },
+        "grid": {
+          "addCard": "Afegeix targeta",
+          "empty": "Encara no hi ha targetes. Afege'n una de la llista.",
+          "cards": "Mètriques de l'amfitrió"
+        },
+        "undoLayout": "Desfer el canvi de disseny (Ctrl+Z)",
+        "redoLayout": "Refer el canvi de disseny (Ctrl+Y)",
+        "transfer": {
+          "open": "Exportar / Importar",
+          "title": "Exportar i importar",
+          "exportTitle": "Exportar",
+          "exportHint": "Desa els teus dissenys, comprovacions d'estat i plantilles de tauler de control com a fitxer. En importar, els amfitrions s'associen per adreça i usuari.",
+          "includeHistory": "Incloure l'historial",
+          "export": "Descarregar fitxer",
+          "importTitle": "Importar",
+          "importHint": "Tria un fitxer creat amb l'opció Exportar. S'ometran els amfitrions que no es trobin aquí.",
+          "overwrite": "Substituir els dissenys, comprovacions i plantilles existents",
+          "choose": "Tria fitxer",
+          "invalidFile": "Aquest no és un fitxer d'exportació de Mètriques de l'amfitrió.",
+          "failed": "La transferència ha fallat.",
+          "result": "S'han importat {{imported}}, s'han actualitzat {{updated}}, s'han omès {{skipped}} i n'han fallat {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Plantilles de tauler de control",
+          "emptyHint": "Desa el disseny actual del tauler de control a dalt i, a continuació, tria els amfitrions als quals aplicar-lo.",
+          "title": "Plantilles de disseny del tauler de control",
+          "name": "Nom de la plantilla",
+          "create": "Desa el disseny actual com a plantilla",
+          "createHint": "Copia les targetes d'aquest tauler de control ({{count}}), l'ordre, les dimensions, les columnes i la configuració de presentació.",
+          "template": "Plantilla",
+          "choose": "Tria una plantilla",
+          "empty": "Encara no hi ha plantilles",
+          "loading": "S'estan carregant les plantilles i els amfitrions...",
+          "retry": "Torna a carregar les plantilles i els amfitrions",
+          "delete": "Elimina",
+          "deleteTitle": "Elimina la plantilla",
+          "deleteDescription": "Vols eliminar {{name}}? Els dissenys ja aplicats als amfitrions no canviaran.",
+          "preview": "Vista prèvia de la plantilla",
+          "previewHint": "Targetes: {{count}}. Es copien les posicions, mides i configuració de presentació de les targetes.",
+          "search": "Cerca amfitrions per nom o carpeta",
+          "noHosts": "No s'han trobat amfitrions coincidents amb accés a l'estructura",
+          "selectHost": "Selecciona {{name}}",
+          "selectShown": "Selecciona els amfitrions mostrats",
+          "clear": "Esborra la selecció",
+          "selected": "{{count}} seleccionats (màxim {{max}})",
+          "apply": "Aplica als amfitrions seleccionats",
+          "applyTitle": "Vols aplicar la plantilla ({{count}} seleccionats)?",
+          "applyDescription": "Substitueix les estructures del tauler d'aquests amfitrions per {{name}} (targetes: {{count}}). La configuració d'altres usuaris, comprovacions d'estat i mostreig d'amfitrions no canviarà.",
+          "behavior": "S'aplica una sola vegada a les estructures dels amfitrions seleccionats, substituint-ne les targetes, l'ordre, les dimensions, les columnes i la configuració de presentació. No hi ha herència ni canvis en la configuració de mostreig d'amfitrions.",
+          "results": "Resultats de l'aplicació",
+          "summary": "Completat: {{success}}; fallit: {{failed}}. Els amfitrions fallits es mantenen seleccionats per a un nou intent.",
+          "result": "Estructura del tauler substituïda",
+          "failed": "No s'ha pogut aplicar l'estructura a aquest amfitrió. Torna-ho a intentar.",
+          "errors": {
+            "invalid_id": "L'ID de la plantilla no és vàlid. Recarrega les plantilles i torna-ho a intentar.",
+            "invalid_template": "Comprova el nom de la plantilla i l'estructura del tauler, i torna-ho a intentar.",
+            "invalid_hosts": "Selecciona entre 1 i 100 amfitrions.",
+            "template_not_found": "Aquesta plantilla ja no existeix. Recarrega les plantilles i torna-ho a intentar.",
+            "access_denied": "Ja no tens accés a aquest amfitrió.",
+            "save_failed": "No s'ha pogut desar l'estructura del tauler. Torna-ho a intentar."
+          },
+          "dimensions": "Amplada: {{width}}; alçada: {{height}}",
+          "span": "{{count}} de 12 columnes",
+          "legacySpan": "Amplada de {{count}} columnes",
+          "auto": "Automàtic",
+          "on": "Activat",
+          "off": "Desactivat"
+        },
+        "managers": {
+          "healthCheck": "Comprovacions d'estat",
+          "diskBreakdown": "Distribució del disc",
+          "topMemory": "Top per memòria",
+          "actionDone": "{{name}} actualitzat",
+          "actionFailed": "L'acció ha fallat",
+          "editRequired": "Necessiteu accés d'edició a aquest host per modificar-lo",
+          "working": "Treballant...",
+          "noHealthChecks": "Encara no hi ha comprovacions d'estat configurades.",
+          "healthRun": "Executar",
+          "healthName": "Nom",
+          "healthTarget": "Amfitrió / adreça",
+          "healthAddCheck": "Afegir comprovació",
+          "healthInterval": "Comprovar cada (minuts)",
+          "healthSaved": "Comprovacions d'estat desades",
+          "healthMissingFields": "Cada comprovació necessita un nom i un objectiu o una ordre",
+          "healthScript": "Script",
+          "healthCommand": "Ordre a executar a l'amfitrió",
+          "healthKindStatus": "Correcte amb codi de sortida 0",
+          "healthKindNumber": "Nombre",
+          "healthKindText": "Mostra la sortida",
+          "healthUnit": "Unitat",
+          "healthWarn": "Avís a",
+          "healthCrit": "Error a",
+          "healthBelow": "Baix és dolent",
+          "healthDashboard": "Mostra al tauler",
+          "healthKindHint": {
+            "status": "Correcte quan l'ordre acaba amb el codi 0, per exemple systemctl is-active nginx",
+            "number": "Llegeix l'últim nombre que imprimeix l'ordre, per exemple df --output=pcent /var/log | tail -1",
+            "text": "Mostra la primera línia que imprimeix l'ordre. Error amb un codi de sortida diferent de zero."
+          }
+        },
+        "companion": {
+          "off": "Les mètriques estan desactivades per a aquest host."
+        },
+        "performance": {
+          "unavailable": "No disponible",
+          "yes": "Sí",
+          "no": "No",
+          "enabled": "Habilitat",
+          "disabled": "Deshabilitat",
+          "model": "Model",
+          "currentGHz": "Freqüència actual",
+          "baseGHz": "Freqüència base",
+          "maxGHz": "Freqüència màxima informada",
+          "sockets": "Connectors",
+          "physicalCores": "Nuclis físics",
+          "logicalCores": "Processadors lògics",
+          "virtualization": "Virtualització",
+          "l1Bytes": "Memòria cau L1",
+          "l2Bytes": "Memòria cau L2",
+          "l3Bytes": "Memòria cau L3",
+          "processes": "Processos",
+          "threads": "Fils d'execució",
+          "handles": "Mànegues",
+          "linuxFileHandles": "Mànegues de fitxers obertes (a tot el sistema Linux)",
+          "uptimeSeconds": "Temps de funcionament",
+          "logicalProcessor": "Processador lògic {{id}}",
+          "sectionHardware": "Hardware",
+          "sectionCounters": "Comptadors del sistema",
+          "sectionCores": "Processadors lògics",
+          "sectionMemory": "Detalls de la memòria",
+          "sectionLink": "Adaptador",
+          "sectionAddresses": "Adreces",
+          "sectionActivity": "Activitat",
+          "coreHistoryUnavailable": "L'historial del processador lògic no està disponible en aquest host.",
+          "availableBytes": "Disponible",
+          "compressedBytes": "Memòria física comprimida",
+          "committedBytes": "Assignada",
+          "commitLimitBytes": "Límit d'assignació",
+          "cachedBytes": "En memòria cau",
+          "pagedPoolBytes": "Piscina paginada (Windows)",
+          "nonpagedPoolBytes": "Piscina no paginada (Windows)",
+          "reclaimableSlabBytes": "Slab recuperable (Linux)",
+          "unreclaimableSlabBytes": "Slab no recuperable (Linux)",
+          "wiredBytes": "Memòria fixa (macOS)",
+          "installedBytes": "Memòria instal·lada",
+          "hardwareReservedBytes": "Reservada per hardware",
+          "speedMHz": "Velocitat de memòria configurada",
+          "slotsUsed": "Ranures ocupades",
+          "slotsTotal": "Ranures disponibles al hardware",
+          "memoryType": "Tipus de memòria",
+          "formFactor": "Factor de forma",
+          "linuxCommitted": "Memòria virtual assignada (Linux)",
+          "linuxCached": "Memòria cau de pàgines + buffers (Linux)",
+          "darwinCached": "Pàgines recolzades en fitxers (macOS)",
+          "capacityBytes": "Capacitat del dispositiu",
+          "formattedBytes": "Capacitat del volum formatat",
+          "system": "Disc del sistema",
+          "pagefile": "Disc de fitxer d'intercanvi",
+          "media": "Mitjà",
+          "bus": "Bus",
+          "activePercent": "Temps actiu",
+          "readBps": "Ample de banda de lectura",
+          "writeBps": "Ample de banda d'escriptura",
+          "latencyMs": "Latència mitjana de transferència",
+          "physicalDisks": "Dispositius físics",
+          "diskDistinction": "L'ús de l'espai del sistema de fitxers anterior no és el temps actiu del dispositiu. Els gràfics d'activitat de sota utilitzen comptadors de dispositius físics.",
+          "adapterDetails": "detalls de l'adaptador",
+          "type": "Tipus d'interfície",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Servidors DNS de la interfície",
+          "linkMbps": "Velocitat de connexió informada",
+          "mac": "Adreça MAC",
+          "duplex": "Dúplex",
+          "receive": "Recepció",
+          "send": "Enviament",
+          "compositionLabel": "Composició de la memòria: {{used}} en ús, {{available}} disponible",
+          "compositionHint": "En ús / disponible. La memòria comprimida, quan s'informa, forma part de la memòria en ús; els comptadors de memòria cau se superposen i es llisten per separat."
+        },
+        "hostPage": {
+          "totp": "Obre Mètriques de l'amfitrió una vegada per iniciar sessió en aquest amfitrió.",
+          "failed": "No s'han pogut llegir les mètriques d'aquest amfitrió."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "No hi ha dades històriques disponibles per a aquest rang de temps."
+      },
+      "hosts": {
+        "tabHostMetrics": "Mètriques de l'amfitrió",
+        "metricsCollectionLabel": "Recollida de mètriques",
+        "enableMetricsLabel": "Activar mètriques",
+        "enableMetricsDesc": "Recollir mètriques de CPU, RAM, disc i altres d'aquest amfitrió",
+        "useGlobalMetrics": "Utilitzar l'interval global",
+        "useGlobalMetricsDesc": "Substituir per l'interval de mètriques de tot el servidor",
+        "metricsIntervalS": "Interval de mètriques (s)",
+        "metricsIntervalDesc2": "Segons entre instantànies de mètriques",
+        "excludedMountsLabel": "Muntatges exclosos",
+        "defaultMountLabel": "Muntatge principal",
+        "defaultMountDesc": "El muntatge que es mostra primer a la targeta de disc i als panells de control. Deixeu-lo buit per utilitzar / o el muntatge amb més espai lliure.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Camins monitoritzats personalitzats",
+        "monitoredMountsDesc": "Afegeix camins que no s'exposen com a muntatges separats, inclosos els camins de Home Assistant muntats per vinculació, com ara /config.",
+        "monitoredMountPathPlaceholder": "Camí (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Etiqueta (opcional)",
+        "addMonitoredMount": "Afegir camí",
+        "excludedMountsDesc": "Amaga punts de muntatge específics o tipus de sistema de fitxers (p. ex., nfs, cifs) de l'ús del disc i les alertes d'aquest amfitrió.",
+        "excludedMountsPlaceholder": "Camí de muntatge (/mnt/nas) o tipus de sistema de fitxers (nfs, cifs)",
+        "excludedMountsEmpty": "Cap muntatge exclòs. Es mostren tots els sistemes de fitxers detectats.",
+        "addExcludedMount": "Afegir",
+        "visibleWidgets": "Gadgets visibles",
+        "widgetsMovedToHostMetrics": "Les targetes ara s'afegeixen, s'ordenen i es redimensionen directament a la pestanya Mètriques de l'amfitrió. Obriu Mètriques de l'amfitrió per a aquest amfitrió i utilitzeu Personalitza per triar quines targetes es mostren.",
+        "hostNotFound": "Amfitrió no trobat",
+        "loadingHost": "Carregant amfitrió..."
+      },
+      "homeWidgets": {
+        "noData": "No hi ha dades disponibles",
+        "showCurrentValue": "Mostra el valor actual",
+        "chartMetric": "Mètrica",
+        "metricRange": "Interval",
+        "host": "Amfitrió",
+        "loading": "S'està carregant...",
+        "metricCpu": "CPU",
+        "metricDisk": "Disc",
+        "metricHostname": "Nom d'amfitrió",
+        "metricKernel": "Nucli",
+        "metricMemory": "Memòria",
+        "metricNetwork": "Xarxa",
+        "metricOs": "SO",
+        "metricProcesses": "Processos",
+        "metricProcessesRunning": "en execució",
+        "metricProcessesTotal": "total",
+        "metricUptime": "Temps d'activitat",
+        "metricsNotAvailable": "Les mètriques no estan disponibles",
+        "noHostSelected": "No s'ha seleccionat cap amfitrió",
+        "selectHost": "Selecciona un amfitrió..."
+      },
+      "terminalStatus": {
+        "unavailable": "Les estadístiques en directe no estan disponibles"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Disc"
+      },
+      "terminal": {
+        "connected": "Connectat"
+      },
+      "permissions": {
+        "use": {
+          "title": "Utilitzar les mètriques de l'amfitrió",
+          "description": "Visualitza les mètriques de l'amfitrió i utilitza els gestors d'amfitrions (processos, comprovacions d'estat i més) en els amfitrions a què puguis accedir."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Interval de mostreig de l'historial (segons)",
+            "description": "Amb quina freqüència s'emmagatzemen mostres per als gràfics d'historial, llevat que l'amfitrió estableixi el seu propi interval. Les vistes en directe es controlen amb la configuració en directe que es mostra a continuació."
+          },
+          "historyRetentionDays": {
+            "label": "Retenció de l'historial (dies)",
+            "description": "El temps durant el qual es conserven les mostres de mètriques per als gràfics d'historial."
+          },
+          "liveEnabled": {
+            "label": "Actualitzacions en directe",
+            "description": "Permet als usuaris obrir la vista en directe lleugera de la CPU, la memòria, la xarxa i els processos. Independent de l'interval de mostreig de l'historial."
+          },
+          "liveMinInterval": {
+            "label": "Actualització en directe mínima (segons)",
+            "description": "La velocitat màxima amb què es mostra un amfitrió per a actualitzacions en directe, independentment del nombre d'usuaris o pestanyes que l'estiguin observant. Els usuaris poden triar velocitats més lentes; una opció més ràpida s'ajusta a aquest mínim."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Format de l'hora",
+            "h24": "24 hores",
+            "h12": "12 hores"
+          },
+          "temperatureUnit": {
+            "label": "Unitat de temperatura",
+            "description": "Com es mostren les temperatures a les Mètriques de l'amfitrió.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Velocitat d'actualització en directe",
+            "description": "Amb quina freqüència es refresquen la CPU, la memòria, la xarxa i els processos a la pestanya Mètriques de l'amfitrió, la barra d'eines del terminal i els ginyos del tauler de control i la pàgina d'inici (aquests mai van més ràpid que cada 5 segons). Cada actualització llegeix /proc a l'amfitrió. Mai més ràpid que el mínim d'actualització en directe del servidor. Desactivat manté el mostreig regular més lent.",
+            "off": "Desactivat",
+            "s05": "Cada 0,5 segons",
+            "s1": "Cada segon",
+            "s2": "Cada 2 segons",
+            "s5": "Cada 5 segons"
+          },
+          "backgroundGraceS": {
+            "label": "Període de gràcia en segon pla",
+            "description": "Quant de temps pot romandre amagada la pàgina (per exemple, mentre canvieu de finestra) abans que Host Metrics es desconnecti de l'host. Si torneu dins d'aquest temps, la connexió es manté.",
+            "s0": "Desconnecta immediatament",
+            "s5": "5 segons",
+            "s10": "10 segons",
+            "s30": "30 segons",
+            "s60": "60 segons"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Recollir mètriques"
+          },
+          "metricsInterval": {
+            "label": "Interval de mostreig de l'historial (segons)"
+          },
+          "enabledWidgets": {
+            "label": "Gadgets habilitats"
+          },
+          "excludedMounts": {
+            "label": "Muntatges exclosos"
+          },
+          "monitoredMounts": {
+            "label": "Rutes supervisades"
+          },
+          "defaultMount": {
+            "label": "Muntatge principal"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Mètriques de l'amfitrió",
+        "description": "Estadístiques en temps real de CPU, memòria, disc, xarxa i GPU, a més d'eines per gestionar els teus hosts."
+      },
+      "card": {
+        "title": "Amfitrions més ocupats",
+        "loading": "S'està carregant...",
+        "empty": "Encara no hi ha mostres recents. Els amfitrions s'hi mostren un cop recollides les seves mètriques, com ara quan la targeta d'estat de l'amfitrió està oberta."
+      },
+      "operations": {
+        "health": {
+          "title": "Comprovacions d'estat"
+        }
+      }
     }
   }
 }

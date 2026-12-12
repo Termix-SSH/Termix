@@ -5341,6 +5341,710 @@
         "running": "Besig om uit te voer",
         "exited": "Beëindig ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Waarskuwings"
+      },
+      "permissions": {
+        "use": {
+          "title": "Gebruik waarskuwings",
+          "description": "Ontvang waarskuwings in die inkassie en stuur dit na jou eie kanale."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Algemeen",
+          "email": "E-pos",
+          "mobile": "Mobiele app"
+        },
+        "mobileHint": "'n Foon wat gekoppel is vanaf die Termix-app. Skakel dit af of verander watter waarskuwings dit in die app se instellings kry.",
+        "admin": {
+          "announcements": {
+            "label": "Termix-kundigings",
+            "description": "Wys nuus van die Termix-span, soos sekuriteitskennisgewings en vrystellings, in die inkassie van almal."
+          },
+          "retentionDays": {
+            "label": "Bewaar waarskuwings vir (dae)",
+            "description": "Ouer waarskuwings word uit elke inkassie verwyder."
+          },
+          "smtpHost": {
+            "label": "SMTP-bediener",
+            "description": "Nodig vir e-poskanale. Laat leeg om e-pos af te skakel.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP-poort",
+            "description": "Gewoonlik 587 met STARTTLS of 465 met TLS."
+          },
+          "smtpSecure": {
+            "label": "Gebruik TLS van die begin af",
+            "description": "Skakel aan vir poort 465. Laat af vir 587, wat self na TLS opgradeer."
+          },
+          "smtpUser": {
+            "label": "SMTP-gebruikersnaam",
+            "description": "Laat leeg as die bediener nie 'n aanmelding benodig nie."
+          },
+          "smtpPassword": {
+            "label": "SMTP-wagwoord",
+            "description": "Versleutel gestoor."
+          },
+          "smtpFrom": {
+            "label": "Van-adres",
+            "description": "Die afsender waar waarskuwings vandaan kom.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Waarskuwing-opskudvensters",
+            "description": "Watter nuwe waarskuwings verskyn terwyl jy Termix gebruik. Hulle beland altyd in die inkassie.",
+            "all": "Alle waarskuwings",
+            "warning": "Waarskuwings en kritiek",
+            "critical": "Slegs kritiek",
+            "off": "Geen"
+          },
+          "alwaysShowActions": {
+            "label": "Wys altyd knoppies",
+            "description": "Hou die knoppies onder elke waarskuwing, kanaal en reël sigbaar. Skakel af om dit slegs by oorvleuel te wys."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Inkassie",
+        "channels": "Kanale",
+        "rules": "Leweringsreëls"
+      },
+      "severity": {
+        "info": "Inligting",
+        "success": "Sukses",
+        "warning": "Waarskuwing",
+        "critical": "Kritiek"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Maak oop",
+        "view": "Besigtig",
+        "viewInInbox": "Besigtig in inkassie",
+        "close": "Maak toe",
+        "unread": "Ongelees",
+        "deliveryFailed_one": "{{count}} kanaal het misluk",
+        "deliveryFailed_other": "{{count}} kanale het misluk",
+        "markRead": "Merk as gelees",
+        "markUnread": "Merk as ongelees",
+        "markAllRead": "Merk alles as gelees",
+        "delete": "Vee uit",
+        "clearRead": "Vee gelees waarskuwings uit",
+        "cleared_one": "Het {{count}} waarskuwing uitgevee",
+        "cleared_other": "Het {{count}} waarskuwings uitgevee",
+        "filterAll": "Alles",
+        "filterUnread": "Ongelees",
+        "anySeverity": "Enige erns",
+        "anySource": "Enige bron",
+        "openAll": "Maak oop in 'n tab",
+        "empty": "Nog geen waarskuwings nie.",
+        "emptyUnread": "Jy is op datum.",
+        "loadMore": "Laai meer",
+        "deleteConfirm": "Vee die waarskuwing {{title}} uit?",
+        "clearReadConfirm": "Verwyder elke gelees waarskuwing?",
+        "search": "Soek waarskuwings",
+        "noMatches": "Geen waarskuwings pas by jou soektog nie."
+      },
+      "channels": {
+        "intro": "Kanale is waar waarskuwings na buite Termix gestuur kan word. Leweringsreëls kies watter waarskuwings hulle gebruik.",
+        "add": "Voeg kanaal by",
+        "edit": "Wysig kanaal",
+        "test": "Stuur 'n toets",
+        "testSent": "Toetswaarskuwing gestuur",
+        "testFailed": "Toets misluk: {{error}}",
+        "deleteConfirm": "Verwyder die kanaal \"{{name}}\"?",
+        "deleted": "Kanaal verwyder",
+        "empty": "Nog geen kanale nie.",
+        "enabled": "Geaktiveer",
+        "needsSave": "Hierdie kanaal moet weer oopgemaak en gestoor word voordat dit kan stuur.",
+        "name": "Naam",
+        "nameRequired": "Naam is verpligtend",
+        "type": "Tipe",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "E-pos"
+        },
+        "emailUnavailable": "E-pos benodig 'n SMTP-bedienaar, wat 'n admin in die Waarskuwing-instellings opstel.",
+        "webhookUrl": "URL",
+        "webhookHint": "Ontvang 'n JSON-liggaam vir elke waarskuwing.",
+        "method": "Metode",
+        "headers": "Koppe",
+        "headersHint": "Een per lyn, soos Naam: waarde. 'n Opgewardeerde waarde word verborge, laat dit leeg om dit te behou.",
+        "savedKeep": "Opgewardeer. Laat leeg om dit te behou",
+        "savedUrl": "Opgewardeer vir {{origin}}. Laat leeg om dit te behou",
+        "bodyTemplate": "Liggaamssjabloon (opsioneel)",
+        "bodyTemplateHint": "Jou eie JSON-liggaam, vir dienste soos Mattermost. Plaas waardes in aanhalingstekens: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Leeg stuur die standaardliggaam.",
+        "telegramToken": "Bot-teken",
+        "telegramTokenHint": "Maak 'n bot met BotFather in Telegram en plak die teken wat dit aan jou gee.",
+        "telegramChat": "Klets-ID",
+        "telegramChatHint": "Die klets, groep of kanaal om daarin te plaas, soos -1001234567890 of @mykanaal. Voeg eers die bot daaraan toe.",
+        "ntfyServer": "Bedienaar-URL",
+        "ntfyTopic": "Onderwerp",
+        "ntfyToken": "Toegangsteken (opsioneel)",
+        "slackUrl": "Slack webhook-URL",
+        "slackHint": "Voeg 'n Incoming Webhooks-toepassing by jou Slack-werkruimte en kies 'n kanaal.",
+        "teamsUrl": "Teams-workflow-URL",
+        "teamsHint": "In die Teams-kanaal, voeg die workflow \"Post to a channel when a webhook request is received\" by en plak die URL.",
+        "gotifyServer": "Bediener-URL",
+        "gotifyToken": "Toepassingstoken",
+        "gotifyTokenHint": "Maak 'n toepassing in Gotify onder Apps en plak die token.",
+        "pushoverToken": "Toepassingstoken",
+        "pushoverTokenHint": "Maak 'n toepassing op pushover.net en plak die API-token.",
+        "pushoverUser": "Gebruiker- of groep sleutel",
+        "pushoverUserHint": "Getoon op jou pushover.net-dashboard.",
+        "matrixServer": "Homeserver-URL",
+        "matrixRoom": "Kamer-ID",
+        "matrixRoomHint": "Kamerinstellings, Gevorderd, soos !abcdef:matrix.org. Nodig eers die bot-rekening uit na die kamer.",
+        "matrixToken": "Toegangstoken",
+        "matrixTokenHint": "Die toegangstoken van die rekening wat poste. Gebruik 'n aparte bot-rekening.",
+        "discordUrl": "Discord-webhook-URL",
+        "discordHint": "Van die kanaal se instellings in Discord, onder Integrations.",
+        "discordUsername": "Vertoonnaam (opsioneel)",
+        "discordAvatar": "Avatar-URL (opsioneel)",
+        "emailTo": "Stuur na",
+        "emailHint": "Skei meer as een adres met kommas.",
+        "privateNetwork": "Laat 'n privaat netwerkadres toe",
+        "privateNetworkHint": "Werk slegs vir bedienaars wat 'n admin in die privaat eindpuntlys toelaat."
+      },
+      "rules": {
+        "intro": "'n Leweringsreël stuur ooreenstemmende waarskuwings na jou kanale. Waarskuwings bly ook altyd in die inkassie.",
+        "add": "Voeg reël by",
+        "edit": "Wysig reël",
+        "empty": "Nog geen reëls nie, dus verskyn waarskuwings slegs in die inkassie.",
+        "needChannel": "Voeg eers 'n kanaal by.",
+        "enabled": "Geaktiveer",
+        "name": "Naam",
+        "nameRequired": "Naam is verpligtend",
+        "match": "Waarskuwings om te stuur",
+        "matchHint": "* vir alles, automations.* vir alles van outomasies, of een presiese tipe.",
+        "minSeverity": "Ten minste",
+        "channels": "Stuur na",
+        "channelRequired": "Kies ten minste een kanaal",
+        "deleteConfirm": "Verwyder die reël \"{{name}}\"?",
+        "everything": "Alles",
+        "summary": "{{match}}, {{severity}} of hoër, na {{channels}}"
+      },
+      "actions": {
+        "cancel": "Kanselleer",
+        "save": "Stoor",
+        "delete": "Verwyder"
+      },
+      "widget": {
+        "name": "Waarskuwingvoorraad",
+        "description": "Jy se nuutste waarskuwings, met 'n vinnige manier om hulle as gelees te merk",
+        "maxItems": "Maksimum items",
+        "showRead": "Wys gelees waarskuwings",
+        "allClear": "Alles skoon",
+        "loading": "Laai tans..."
+      },
+      "plugin": {
+        "name": "Waarskuwings",
+        "description": "Één boks vir elke waarskuwing in Termix, met aflewering na webhake, ntfy, Discord en e-pos."
+      },
+      "alertSettings": {
+        "title": "Waarskuwinginstellings",
+        "display": "Vertoon"
+      },
+      "card": {
+        "title": "Waarskuwings",
+        "denied": "Jy kan nie waarskuwings sien nie."
+      },
+      "operations": {
+        "unread": {
+          "title": "Ongelese waarskuwings"
+        },
+        "send": {
+          "title": "Stuur my 'n waarskuwing",
+          "alertTitle": "Titel",
+          "body": "Boodskap",
+          "severity": "Ernstigheid",
+          "info": "Inligting",
+          "success": "Sukses",
+          "warning": "Waarskuwing",
+          "critical": "Krities"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Gasheermetrieke"
+      },
+      "hostMetrics": {
+        "collecting": "Data word versamel...",
+        "cpu": "CPU",
+        "memory": "Geheue",
+        "disk": "Skyf",
+        "uptime": "Bedryfstyd",
+        "processes": "Prosesse",
+        "available": "Beskikbaar",
+        "free": "Vry",
+        "connecting": "Koppel tans...",
+        "connectionFailed": "Kon nie aan die bediener koppel nie",
+        "cpuCores_one": "{{count}} Kern",
+        "cpuCores_other": "{{count}} Kerne",
+        "cpuUsage": "CPU-gebruik",
+        "memoryUsage": "Geheuegebruik",
+        "swapUsage": "Swappgebruik",
+        "swapUsed": "Gebruik",
+        "swapTotal": "Totaal",
+        "swapNone": "Geen swap geïmplementeer nie",
+        "swapUnavailable": "Swap-metriek beskikbaar nie (slegs Linux-gasheer)",
+        "swapHistoryFailed": "Kon nie swapgebruiksgeskiedenis laai nie",
+        "diskUsage": "Skyfgebruik",
+        "selectFilesystem": "Kies lêerstelsel",
+        "temperature": "Temperatuur",
+        "highestTemperature": "Hoogste temperatuur",
+        "primaryTemperatureSensor": "Primêre sensor",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "Geen GPU opgespoor nie. NVIDIA-kaarte benodig die NVIDIA-stuurprogram (dit verskaf nvidia-smi), AMD-kaarte benodig die amdgpu-stuurprogram.",
+          "driver": "Stuurprogram {{version}}",
+          "utilization": "Benutting",
+          "memory": "VRAM",
+          "temperature": "Temp",
+          "power": "Krag",
+          "fan": "Waaiers",
+          "processes": "GPU-prosesse",
+          "noProcesses": "Geen prosesse gebruik die GPU nie"
+        },
+        "totpFailed": "TOTP-verifikasie het misluk",
+        "incorrectPassphrase": "Onkorrekte wagwoordfrase. Probeer asseblief weer.",
+        "noneAuthNotSupported": "Gasheermetrieke ondersteun nie die 'none'-verifikasietipe nie.",
+        "noHostSelected": "Geen gasheer gekies nie",
+        "systemInfo": "Stelselinligting",
+        "hostname": "Gasheernaam",
+        "operatingSystem": "Bedryfstelsel",
+        "kernel": "Kern",
+        "seconds": "sekondes",
+        "networkInterfaces": "Netwerkkaarte",
+        "noInterfacesFound": "Geen netwerkkaarte gevind nie",
+        "noProcessesFound": "Geen prosesse gevind nie",
+        "processesTotal": "totaal",
+        "processesRunning": "aktief",
+        "processesLoad": "las",
+        "processesSearch": "Soek prosesse",
+        "processesTree": "Boom",
+        "processesCommand": "Opdrag",
+        "processesNoMatch": "Geen ooreenstemmende prosesse nie",
+        "cpuMix": "gebruiker {{user}}% stelsel {{system}}% io {{iowait}}% steel {{steal}}%",
+        "memoryMix": "kas {{cache}}G",
+        "loginStats": "SSH-aanmeldstatistieke",
+        "noRecentLoginData": "Geen onlangse aanmelddata nie",
+        "ports": {
+          "title": "Luisterende poorte",
+          "protocol": "Protokol",
+          "port": "Poort",
+          "address": "Adres",
+          "process": "Proses",
+          "search": "Soek poorte...",
+          "allProtocols": "Almal",
+          "noData": "Geen data vir luisterende poorte nie"
+        },
+        "firewall": {
+          "title": "Vuurmuur",
+          "inactive": "Onaktief",
+          "rules": "reëls",
+          "noData": "Geen vuurmuurdata beskikbaar nie",
+          "chains": "kettings"
+        },
+        "architecture": "Argitektuur",
+        "refresh": "Verfris",
+        "discardChanges": "Verwerp alle veranderinge",
+        "cardSettings": {
+          "title": "{{card}}-instellings",
+          "chartSize": "Grafiek-grootte",
+          "compact": "Kompak",
+          "regular": "Gereeld",
+          "large": "Groot",
+          "showCores": "Wys CPU-kerne",
+          "showCoreGraphs": "Wys per-kern geskiedenisgrafieke",
+          "showLoopback": "Wys loopback-interfaces",
+          "showLoad": "Wys lae-gemiddeldes",
+          "showBreakdown": "Wys gebruiksafbreking",
+          "showDetails": "Wys besonderhede",
+          "showProcesses": "Wys GPU-prosesse",
+          "showSensors": "Wys sensorlesings",
+          "showFailedLogins": "Wys mislukte aanmeldings",
+          "defaults": "Stel aanbiedingsinstellings terug",
+          "sizeHint": "Wydte is in roosterkolomme, uit 12. Laat die hoogte leeg om by die inhoud te pas.",
+          "widthColumns": "Wydte in kolomme",
+          "height": "Hoogte in px",
+          "auto": "Outomaties",
+          "autoSize": "Pas hoogte aan inhoud aan",
+          "narrower": "Verklein kaartwydte",
+          "wider": "Vergroot kaartwydte",
+          "shorter": "Verklein kaarthoogte",
+          "taller": "Vergroot kaarthoogte",
+          "showHardware": "Wys hardewarebesonderhede",
+          "showSystemCounts": "Wys proses-, draad- en handvatseltellings en opkoms",
+          "showComposition": "Wys geheue-samestelling en toewysings-tellings",
+          "showActivity": "Wys toestempo's en geskiedenisgrafieke",
+          "showAddresses": "Wys IP-adresse en interface DNS",
+          "showLink": "Wys adapter- en skakelbesonderhede"
+        },
+        "customize": "Pas uitleg aan",
+        "reset": "Stel terug",
+        "tabLive": "Lewend",
+        "editModeInstructions": "Sleep 'n kaart om dit te verskuif. Sleep 'n rand of die regter onderhoek om dit te herskaal. Kaarte onder skuif uit die weg. Ctrl+Z ontdoen, Ctrl+Y herstel.",
+        "health": {
+          "warning": "Waarskuwing",
+          "failing": "Misluk"
+        },
+        "grid": {
+          "addCard": "Voeg kaart by",
+          "empty": "Nog geen kaarte nie. Voeg een by vanaf die lys.",
+          "cards": "Gasheer-metriek"
+        },
+        "undoLayout": "Ontdoen uitlegverandering (Ctrl+Z)",
+        "redoLayout": "Herstel uitlegverandering (Ctrl+Y)",
+        "transfer": {
+          "open": "Voer uit / Voer in",
+          "title": "Voer uit en voer in",
+          "exportTitle": "Voer uit",
+          "exportHint": "Stoor jou uitlegte, gesondheidskontroles en dashboard-sjablone as 'n lêer. Gasheer word by adres en gebruiker op invoer ooreengestem.",
+          "includeHistory": "Sluit geskiedenis in",
+          "export": "Laai lêer af",
+          "importTitle": "Voer in",
+          "importHint": "Kies 'n lêer gemaak deur Voer uit. Gasheer wat nie hier gevind word nie, word oorgeslaan.",
+          "overwrite": "Vervang bestaande uitlegte, kontroles en sjablone",
+          "choose": "Kies lêer",
+          "invalidFile": "Dit is nie 'n Gasheer-metriek uitvoerlêer nie.",
+          "failed": "Die oordrag het misluk.",
+          "result": "Ingevoer {{imported}}, opgedateer {{updated}}, oorgeslaan {{skipped}}, misluk {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Dashboard-sjablone",
+          "emptyHint": "Stoor die huidige dashboard-uitleg hierbo, en kies dan gasheer om dit toe te pas.",
+          "title": "Dashboard-uitlegsjablone",
+          "name": "Sjabloonnaam",
+          "create": "Stoor huidige uitleg as sjabloon",
+          "createHint": "Kopieer hierdie dashboard se kaarte ({{count}}), volgorde, afmetings, kolomme en aanbiedingsinstellings.",
+          "template": "Sjabloon",
+          "choose": "Kies 'n sjabloon",
+          "empty": "Nog geen sjablone nie",
+          "loading": "Laai sjablone en gasheer...",
+          "retry": "Herlaai sjablone en gasheer",
+          "delete": "Vee uit",
+          "deleteTitle": "Vee sjabloon uit",
+          "deleteDescription": "Vee {{name}} uit? Uitlegs wat reeds aan gasheer toegepas is, sal nie verander nie.",
+          "preview": "Sjabloonvoorskou",
+          "previewHint": "Kaarte: {{count}}. Kaartposisies, groottes en aanbiedingsinstellings word gekopieer.",
+          "search": "Vind gasheerders volgens naam of gids",
+          "noHosts": "Geen ooreenstemmende gasheerders met lêer-toegang nie",
+          "selectHost": "Kies {{name}}",
+          "selectShown": "Kies getoonde gasheerders",
+          "clear": "Vee seleksie uit",
+          "selected": "{{count}} gekies (maksimum {{max}})",
+          "apply": "Pas toe op gekose gasheerders",
+          "applyTitle": "Pas sjabloon toe ({{count}} gekies)?",
+          "applyDescription": "Vervang jou dashboard-lêers op hierdie gasheerders met {{name}} (kaarte: {{count}}). Ander gebruikers, gesondheidskontroles en gasheerder-monsterstellings sal nie verander nie.",
+          "behavior": "Pas een keer toe op jou gekose gasheerder-lêers, vervang hul kaarte, volgorde, afmetings, kolomme en aanbiedingsstellings. Geen erfenis of gasheerder-monsterstellings verander nie.",
+          "results": "Toepassingsresultate",
+          "summary": "Voltooi: {{success}}; misluk: {{failed}}. Mislukte gasheerders bly gekies vir hernieuwing.",
+          "result": "Dashboard-lêer vervang",
+          "failed": "Kon nie die lêer op hierdie gasheerder toepas nie. Probeer weer.",
+          "errors": {
+            "invalid_id": "Die sjabloon-ID is ongeldig. Laai sjablone herlaai en probeer weer.",
+            "invalid_template": "Kontroleer die sjabloonnaam en dashboard-lêer, en probeer dan weer.",
+            "invalid_hosts": "Kies tussen 1 en 100 gasheerders.",
+            "template_not_found": "Hierdie sjabloon bestaan nie meer nie. Laai sjablone herlaai en probeer weer.",
+            "access_denied": "Jy het nie meer toegang tot hierdie gasheerder nie.",
+            "save_failed": "Kon nie die dashboard-lêer stoor nie. Probeer weer."
+          },
+          "dimensions": "Wydte: {{width}}; hoogte: {{height}}",
+          "span": "{{count}} van 12 kolomme",
+          "legacySpan": "{{count}} kolomspan",
+          "auto": "Outomaties",
+          "on": "Aan",
+          "off": "Af"
+        },
+        "managers": {
+          "healthCheck": "Gesondheidskontroles",
+          "diskBreakdown": "Skyf-ontleding",
+          "topMemory": "Top volgens geheue",
+          "actionDone": "{{name}} opgedateer",
+          "actionFailed": "Aksie het misluk",
+          "editRequired": "Jy het redigeringstoegang tot hierdie gasheer nodig om dit te verander",
+          "working": "Besig...",
+          "noHealthChecks": "Nog geen gesondheidskontroles geïmplementeer nie.",
+          "healthRun": "Voer uit",
+          "healthName": "Naam",
+          "healthTarget": "Gasheer / adres",
+          "healthAddCheck": "Voeg kontrole by",
+          "healthInterval": "Kontroleer elke (minute)",
+          "healthSaved": "Gesondheidskontroles gestoor",
+          "healthMissingFields": "Elke kontrole benodig 'n naam en 'n teiken of opdrag",
+          "healthScript": "Script",
+          "healthCommand": "Opdrag om op die gasheerder uit te voer",
+          "healthKindStatus": "Slaag by uitkood 0",
+          "healthKindNumber": "Nommer",
+          "healthKindText": "Wys uitvoer",
+          "healthUnit": "Eenheid",
+          "healthWarn": "Waarsku by",
+          "healthCrit": "Misluk by",
+          "healthBelow": "Laag is sleg",
+          "healthDashboard": "Wys op dashboard",
+          "healthKindHint": {
+            "status": "Slaag wanneer die opdrag uitgaan met kood 0, byvoorbeeld systemctl is-active nginx",
+            "number": "Lees die laaste nommer wat die opdrag druk, byvoorbeeld df --output=pcent /var/log | tail -1",
+            "text": "Wys die eerste lyn wat die opdrag druk. Misluk by 'n nie-nul uitkood."
+          }
+        },
+        "companion": {
+          "off": "Metrieke is afgeskakel vir hierdie gasheer."
+        },
+        "performance": {
+          "unavailable": "Onbeskikbaar",
+          "yes": "Ja",
+          "no": "Nee",
+          "enabled": "Geaktiveer",
+          "disabled": "Gedeaktiveer",
+          "model": "Model",
+          "currentGHz": "Huidige frekwensie",
+          "baseGHz": "Basisfrekwensie",
+          "maxGHz": "Maksimum gerapporteerde frekwensie",
+          "sockets": "Sokkels",
+          "physicalCores": "Fisiese kerne",
+          "logicalCores": "Logiese verwerkers",
+          "virtualization": "Virtualisering",
+          "l1Bytes": "L1-cache",
+          "l2Bytes": "L2-cache",
+          "l3Bytes": "L3-cache",
+          "processes": "Prosesse",
+          "threads": "Drade",
+          "handles": "Handvatsels",
+          "linuxFileHandles": "Oop lêerhandvatsels (Linux-stelselwyd)",
+          "uptimeSeconds": "Bedryfstyd",
+          "logicalProcessor": "Logiese prosessor {{id}}",
+          "sectionHardware": "Hardeware",
+          "sectionCounters": "Stelseltellers",
+          "sectionCores": "Logiese prosessors",
+          "sectionMemory": "Geheuebesonderhede",
+          "sectionLink": "Aanpasser",
+          "sectionAddresses": "Adresse",
+          "sectionActivity": "Aktiwiteit",
+          "coreHistoryUnavailable": "Logiese-prosessor geskiedenis is nie op hierdie gasheer beskikbaar nie.",
+          "availableBytes": "Beskikbaar",
+          "compressedBytes": "Gekomprimeerde fisiese geheue",
+          "committedBytes": "Toegewys",
+          "commitLimitBytes": "Toewysingslimiet",
+          "cachedBytes": "Geska",
+          "pagedPoolBytes": "Gepagineerde poel (Windows)",
+          "nonpagedPoolBytes": "Nie-gepagineerde poel (Windows)",
+          "reclaimableSlabBytes": "Herstelbare slab (Linux)",
+          "unreclaimableSlabBytes": "Onherstelbare slab (Linux)",
+          "wiredBytes": "Gedraaide geheue (macOS)",
+          "installedBytes": "Geïnstalleerde geheue",
+          "hardwareReservedBytes": "Hardeware gereserveer",
+          "speedMHz": "Konfigureerde geheuespoed",
+          "slotsUsed": "Sleuvels gevul",
+          "slotsTotal": "Sleuvels beskikbaar in hardeware",
+          "memoryType": "Geheutetipe",
+          "formFactor": "Vormfaktor",
+          "linuxCommitted": "Toegewysde virtuele geheue (Linux)",
+          "linuxCached": "Bladsykas + buffers (Linux)",
+          "darwinCached": "Lêer-ondersteunde bladsye (macOS)",
+          "capacityBytes": "Toestelkapasiteit",
+          "formattedBytes": "Geformateerde volume kapasiteit",
+          "system": "Stelselskyf",
+          "pagefile": "Bladsybestandskyf",
+          "media": "Media",
+          "bus": "Bus",
+          "activePercent": "Aktiewe tyd",
+          "readBps": "Leesdeurbraak",
+          "writeBps": "Skryfdeurbraak",
+          "latencyMs": "Gemiddelde oordraglatensie",
+          "physicalDisks": "Fisiese toestelle",
+          "diskDistinction": "Lêerstelsel-ruimtegebruik hierbo is nie toestelaktiewe tyd nie. Aktiwiteitsgrafieke hieronder gebruik fisiese-toesteltellers.",
+          "adapterDetails": "aanpasser besonderhede",
+          "type": "Koppelvlak tipe",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Koppelvlak DNS-bedieners",
+          "linkMbps": "Gerapporteerde koppelvlakspoed",
+          "mac": "MAC-adres",
+          "duplex": "Duplex",
+          "receive": "Ontvang",
+          "send": "Stuur",
+          "compositionLabel": "Geheuesamestelling: {{used}} in gebruik, {{available}} beskikbaar",
+          "compositionHint": "In gebruik / beskikbaar. Gekomprimeerde geheue, waar gerapporteer, is deel van geheue in gebruik; geska-tellers oorvleuel en word afsonderlik gelys."
+        },
+        "hostPage": {
+          "totp": "Maak Gasheer-metriek een keer oop om by hierdie gasheer aan te meld.",
+          "failed": "Kon nie metrieke van hierdie gasheer lees nie."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Geen geskiedenisdata beskikbaar vir hierdie tydperk nie."
+      },
+      "hosts": {
+        "tabHostMetrics": "Gasheermetrieke",
+        "metricsCollectionLabel": "Metriekversameling",
+        "enableMetricsLabel": "Aktiveer metrieke",
+        "enableMetricsDesc": "Versamel CPU, RAM, skyf en ander metrieke van hierdie gasheer",
+        "useGlobalMetrics": "Gebruik globale interval",
+        "useGlobalMetricsDesc": "Oorskryf met die serverwye metriekinterval",
+        "metricsIntervalS": "Metriekinterval (s)",
+        "metricsIntervalDesc2": "Sekondes tussen metriekskoppe",
+        "excludedMountsLabel": "Uitgesluitte monteringpunte",
+        "defaultMountLabel": "Hoofmont",
+        "defaultMountDesc": "Die montpunt wat die skyfkaart en dashboards eerste wys. Laat leeg om / of die volste montpunt te gebruik.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Aangepaste gemonitorde paaie",
+        "monitoredMountsDesc": "Voeg paaie by wat nie as aparte monteringpunte blootgestel word nie, insluitend bind-gemonteerde Home Assistant-paaie soos /config.",
+        "monitoredMountPathPlaceholder": "Pad (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Etiket (opsioneel)",
+        "addMonitoredMount": "Voeg pad by",
+        "excludedMountsDesc": "Versteek spesifieke monteringpunte of lêerstelseltipes (bv. nfs, cifs) van skyfgebruik en waarskuwings vir hierdie gasheer.",
+        "excludedMountsPlaceholder": "Monteringpad (/mnt/nas) of lêerstelseltipe (nfs, cifs)",
+        "excludedMountsEmpty": "Geen monteringpunte uitgesluit nie. Alle opgespoorde lêerstelsels word vertoon.",
+        "addExcludedMount": "Voeg by",
+        "visibleWidgets": "Sigbare widgets",
+        "widgetsMovedToHostMetrics": "Kaarte word nou direk in die Gasheermetrieke-oortjie bygevoeg, gerangskik en herskaal. Open Gasheermetrieke vir hierdie gasheer en gebruik Aanpas om te kies watter kaarte vertoon word.",
+        "hostNotFound": "Gasheer nie gevind nie",
+        "loadingHost": "Laai gasheer..."
+      },
+      "homeWidgets": {
+        "noData": "Geen data beskikbaar nie",
+        "showCurrentValue": "Wys huidige waarde",
+        "chartMetric": "Metriek",
+        "metricRange": "Reeks",
+        "host": "Gasheer",
+        "loading": "Laai tans...",
+        "metricCpu": "CPU",
+        "metricDisk": "Skyf",
+        "metricHostname": "Gasheernaam",
+        "metricKernel": "Kern",
+        "metricMemory": "Geheue",
+        "metricNetwork": "Netwerk",
+        "metricOs": "BS",
+        "metricProcesses": "Prosesse",
+        "metricProcessesRunning": "aktief",
+        "metricProcessesTotal": "totaal",
+        "metricUptime": "Bedryfstyd",
+        "metricsNotAvailable": "Metrieke nie beskikbaar nie",
+        "noHostSelected": "Geen gasheer gekies nie",
+        "selectHost": "Kies 'n gasheer..."
+      },
+      "terminalStatus": {
+        "unavailable": "Lewende statistieke nie beskikbaar nie"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Skyf"
+      },
+      "terminal": {
+        "connected": "Verbind"
+      },
+      "permissions": {
+        "use": {
+          "title": "Gebruik gasheermetrieke",
+          "description": "Beskou gasheer-metriek en gebruik die gasheerbestuurders (prosesse, gesondheidskontroles en meer) op gasheer wat jy kan bereik."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Geskiedenismonsterneemtydperk (sekondes)",
+            "description": "Hoe gereeld monsters gestoor word vir die geskiedenisgrafieke, tensy die gasheer sy eie tydperk stel. Lewe-aansigte word beheer deur die lewe-instellings hieronder."
+          },
+          "historyRetentionDays": {
+            "label": "Geskiedenisbehoud (dae)",
+            "description": "Hoe lank metriekmonsters vir die geskiedenisgrafieke gehou word."
+          },
+          "liveEnabled": {
+            "label": "Lewe-opdaterings",
+            "description": "Laat gebruikers die ligte lewe-aansig van CPU, geheue, netwerk en prosesse oopmaak. Afsonderlik van die geskiedenismonsterneemtydperk."
+          },
+          "liveMinInterval": {
+            "label": "Lewe-opdatering minimum (sekondes)",
+            "description": "Die vinnigste 'n gasheer vir lewe-opdaterings monsterneem, ongeag hoeveel gebruikers of tabblae kyk. Gebruikers kan stadiger tempo's kies; 'n vinniger keuse word tot hierdie minimum verhoog."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Tydformaat",
+            "h24": "24-uur",
+            "h12": "12-uur"
+          },
+          "temperatureUnit": {
+            "label": "Temperatuureenheid",
+            "description": "Hoe temperature in Gasheermetrieke getoon word.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Lewe-opdateringstempo",
+            "description": "Hoe gereeld CPU, geheue, netwerk en prosesse ververs in die Gasheer Metrieke-tab, die terminaalwerkbalk, en dashboard en tuisblad-widgette (daardie gaan nooit vinniger as elke 5 sekondes nie). Elke opdatering lees /proc op die gasheer. Nooit vinniger as die bediener se lewe-opdatering minimum nie. Af hou die stadiger gereelde monsterneem.",
+            "off": "Af",
+            "s05": "Elke 0,5 sekondes",
+            "s1": "Elke sekonde",
+            "s2": "Elke 2 sekondes",
+            "s5": "Elke 5 sekondes"
+          },
+          "backgroundGraceS": {
+            "label": "Agtergrond genadeperiode",
+            "description": "Hoe lank die bladsy versteek kan wees (byvoorbeeld terwyl jy alt-tab) voordat Host Metrics van die gasheer skei. Terugkeer binne hierdie tyd behou die verbinding.",
+            "s0": "Skei onmiddellik",
+            "s5": "5 sekondes",
+            "s10": "10 sekondes",
+            "s30": "30 sekondes",
+            "s60": "60 sekondes"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Versamel metrieke"
+          },
+          "metricsInterval": {
+            "label": "Geskiendemonsterneemtydperk (sekondes)"
+          },
+          "enabledWidgets": {
+            "label": "Geaktiveerde widgets"
+          },
+          "excludedMounts": {
+            "label": "Uitgesluitte monspunte"
+          },
+          "monitoredMounts": {
+            "label": "Gemonitorde paaie"
+          },
+          "defaultMount": {
+            "label": "Hoofmont"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Gasheermetrieke",
+        "description": "Lewendige CPU-, geheue-, skyf-, netwerk- en GPU-statistieke, plus hulpmiddels om jou gasheerbedieners te bestuur."
+      },
+      "card": {
+        "title": "Besigste gasheer",
+        "loading": "Laai...",
+        "empty": "Nog geen onlangse monsters nie. Gasheer verskyn hier sodra hul metrieke ingesamel is, soos terwyl die gasheer-statuskaart oop is."
+      },
+      "operations": {
+        "health": {
+          "title": "Gesondheidskontroles"
+        }
+      }
     }
   }
 }

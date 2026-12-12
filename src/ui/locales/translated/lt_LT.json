@@ -5567,6 +5567,716 @@
         "running": "Veikia",
         "exited": "Baigė darbą ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Įspėjimai"
+      },
+      "permissions": {
+        "use": {
+          "title": "Naudoti įspėjimus",
+          "description": "Gaukite įspėjimus pašto dėžutėje ir siųskite juos į savo kanalus."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Bendra",
+          "email": "El. paštas",
+          "mobile": "Mobilioji programėlė"
+        },
+        "mobileHint": "Telefonas, susietas per „Termix“ programėlę. Išjunkite jį arba pakeiskite, kokius pranešimus jis gauna, programėlės nustatymuose.",
+        "admin": {
+          "announcements": {
+            "label": "Termix pranešimai",
+            "description": "Rodykite Termix komandos naujienas, pvz., saugumo pranešimus ir naujas versijas, visiems vartotojams pašto dėžutėje."
+          },
+          "retentionDays": {
+            "label": "Laikyti įspėjimus (dienomis)",
+            "description": "Senesni įspėjimai yra šalinami iš visų pašto dėžučių."
+          },
+          "smtpHost": {
+            "label": "SMTP serveris",
+            "description": "Reikalinga el. pašto kanalams. Palikite tuščią, kad išjungtumėte el. paštą.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP prievadas",
+            "description": "Paprastai 587 su STARTTLS arba 465 su TLS."
+          },
+          "smtpSecure": {
+            "label": "Naudoti TLS nuo pat pradžių",
+            "description": "Įjunkite prievadui 465. Palikite išjungtą prievadui 587, kuris pats pereina prie TLS."
+          },
+          "smtpUser": {
+            "label": "SMTP vartotojo vardas",
+            "description": "Palikite tuščią, jei serveriui nereikia prisijungimo."
+          },
+          "smtpPassword": {
+            "label": "SMTP slaptažodis",
+            "description": "Saugoma su šifravimu."
+          },
+          "smtpFrom": {
+            "label": "Siuntėjo adresas",
+            "description": "Adresas, iš kurio siunčiami įspėjimai.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Įspėjimų iššokantys langai",
+            "description": "Kokie nauji įspėjimai rodomi iššokančiuose languose naudojant Termix. Visi įspėjimai vis tiek patenka į pašto dėžutę.",
+            "all": "Visi įspėjimai",
+            "warning": "Įspėjimai ir kritiniai",
+            "critical": "Tik kritiniai",
+            "off": "Niekas"
+          },
+          "alwaysShowActions": {
+            "label": "Visada rodyti mygtukus",
+            "description": "Palikite mygtukus po kiekvienu įspėjimu, kanalu ir taisykle matomus. Išjunkite, kad jie būtų rodomi tik užvedus pelę."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Pašto dėžutė",
+        "channels": "Kanalai",
+        "rules": "Pristatymo taisyklės"
+      },
+      "severity": {
+        "info": "Informacija",
+        "success": "Sėkmė",
+        "warning": "Įspėjimas",
+        "critical": "Kritinis"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Atidaryti",
+        "view": "Peržiūrėti",
+        "viewInInbox": "Peržiūrėti pašto dėžutėje",
+        "close": "Uždaryti",
+        "unread": "Neskaityti",
+        "deliveryFailed_one": "{{count}} kanalas nepavyko",
+        "deliveryFailed_few": "{{count}} kanalai nepavyko",
+        "deliveryFailed_many": "{{count}} kanalų nepavyko",
+        "deliveryFailed_other": "{{count}} kanalų nepavyko",
+        "markRead": "Pažymėti kaip perskaitytą",
+        "markUnread": "Pažymėti kaip neskaitytą",
+        "markAllRead": "Pažymėti visus kaip perskaitytus",
+        "delete": "Ištrinti",
+        "clearRead": "Ištrinti perskaitytus įspėjimus",
+        "cleared_one": "Ištrintas {{count}} įspėjimas",
+        "cleared_few": "Ištrinta {{count}} įspėjimai",
+        "cleared_many": "Ištrinta {{count}} įspėjimų",
+        "cleared_other": "Ištrinta {{count}} įspėjimų",
+        "filterAll": "Visi",
+        "filterUnread": "Neskaityti",
+        "anySeverity": "Bet koks sunkumas",
+        "anySource": "Bet koks šaltinis",
+        "openAll": "Atidaryti skirtuke",
+        "empty": "Dar nėra įspėjimų.",
+        "emptyUnread": "Viskas perskaityta.",
+        "loadMore": "Įkelti daugiau",
+        "deleteConfirm": "Ištrinti įspėjimą „{{title}}“?",
+        "clearReadConfirm": "Ištrinti visus perskaitytus pranešimus?",
+        "search": "Ieškoti pranešimų",
+        "noMatches": "Jokie pranešimai neatitinka jūsų paieškos."
+      },
+      "channels": {
+        "intro": "Kanalai yra vietos, kur pranešimai gali būti siunčiami už Termix ribų. Tiekimo taisyklės nustato, kurie pranešimai naudoja šiuos kanalus.",
+        "add": "Pridėti kanalą",
+        "edit": "Redaguoti kanalą",
+        "test": "Siųsti testą",
+        "testSent": "Testinis pranešimas išsiųstas",
+        "testFailed": "Testas nepavyko: {{error}}",
+        "deleteConfirm": "Ištrinti kanalą „{{name}}“?",
+        "deleted": "Kanalas ištrintas",
+        "empty": "Kol kas nėra kanalų.",
+        "enabled": "Įjungta",
+        "needsSave": "Šis kanalas turi būti atidarytas ir išsaugotas dar kartą, kad galėtų siųsti pranešimus.",
+        "name": "Pavadinimas",
+        "nameRequired": "Pavadinimas yra privalomas",
+        "type": "Tipas",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "El. paštas"
+        },
+        "emailUnavailable": "El. pašto siuntimui reikia SMTP serverio, kurį administratorius sukonfigūruoja „Pranešimų“ nustatymuose.",
+        "webhookUrl": "URL",
+        "webhookHint": "Gaus JSON kūną kiekvienam pranešimui.",
+        "method": "Metodas",
+        "headers": "Antraštės",
+        "headersHint": "Po vieną eilutėje, pvz., Pavadinimas: reikšmė. Išsaugota reikšmė yra paslėpta, palikite tuščią, kad ją išlaikytumėte.",
+        "savedKeep": "Išsaugota. Palikite tuščią, kad išlaikytumėte",
+        "savedUrl": "Išsaugota „{{origin}}“. Palikite tuščią, kad išlaikytumėte",
+        "bodyTemplate": "Turinio šablonas (nebūtinas)",
+        "bodyTemplateHint": "Jūsų JSON turinys, skirtas tokioms paslaugoms kaip Mattermost. Reikšmes įdėkite į kabutes: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Jei paliksite tuščią, bus nusiųstas standartinis turinys.",
+        "telegramToken": "Roboto raktas",
+        "telegramTokenHint": "Sukurkite robotą per Telegram BotFather ir įklijuokite jam suteiktą raktą.",
+        "telegramChat": "Pokalbio ID",
+        "telegramChatHint": "Pokalbis, grupė arba kanalas, kuriame bus skelbiami pranešimai, pvz., -1001234567890 arba @mychannel. Pirmiausia pridėkite robotą į jį.",
+        "ntfyServer": "Serverio URL",
+        "ntfyTopic": "Tema",
+        "ntfyToken": "Prieigos raktas (nebūtina)",
+        "slackUrl": "Slack webhook URL",
+        "slackHint": "Pridėkite „Incoming Webhooks“ programą į savo Slack darbo aplinką ir pasirinkite kanalą.",
+        "teamsUrl": "Teams workflow URL",
+        "teamsHint": "Teams kanale pridėkite workflow „Post to a channel when a webhook request is received“ ir įklijuokite jo URL.",
+        "gotifyServer": "Serverio URL",
+        "gotifyToken": "Programos žetonas",
+        "gotifyTokenHint": "Sukurkite programą Gotify skiltyje „Apps“ ir įklijuokite jos žetoną.",
+        "pushoverToken": "Programos žetonas",
+        "pushoverTokenHint": "Sukurkite programą pushover.net ir įklijuokite jos API žetoną.",
+        "pushoverUser": "Naudotojo arba grupės raktas",
+        "pushoverUserHint": "Rodoma jūsų pushover.net valdymo skydelyje.",
+        "matrixServer": "Homeserver URL",
+        "matrixRoom": "Kambario ID",
+        "matrixRoomHint": "Kambario nustatymai, Išplėstiniai, pvz., !abcdef:matrix.org. Pirmiausia pakvieskite bot paskyrą į kambarį.",
+        "matrixToken": "Prieigos žetonas",
+        "matrixTokenHint": "Paskyros, kuri skelbia, prieigos žetonas. Naudokite atskirą bot paskyrą.",
+        "discordUrl": "Discord webhook URL",
+        "discordHint": "Iš kanalo nustatymų Discord programoje, skiltyje „Integracijos“.",
+        "discordUsername": "Rodomas vardas (nebūtina)",
+        "discordAvatar": "Avataro URL (nebūtina)",
+        "emailTo": "Siųsti į",
+        "emailHint": "Atskirkite kelis adresus kableliais.",
+        "privateNetwork": "Leisti privačiojo tinklo adresą",
+        "privateNetworkHint": "Veikia tik su tais hostais, kuriuos administratorius leidė privačių galinių taškų sąraše."
+      },
+      "rules": {
+        "intro": "Tiekimo taisyklė siunčia atitinkančius pranešimus į jūsų kanalus. Pranešimai vis tiek lieka ir įėjimo dėžutėje.",
+        "add": "Pridėti taisyklę",
+        "edit": "Redaguoti taisyklę",
+        "empty": "Kol kas nėra taisyklių, todėl pranešimai rodomi tik įėjimo dėžutėje.",
+        "needChannel": "Pirmiausia pridėkite kanalą.",
+        "enabled": "Įjungta",
+        "name": "Pavadinimas",
+        "nameRequired": "Pavadinimas yra privalomas",
+        "match": "Siųstini pranešimai",
+        "matchHint": "* viskam, automations.* viskam iš automatizacijų arba vieną tikslų tipą.",
+        "minSeverity": "Bent jau",
+        "channels": "Siųsti į",
+        "channelRequired": "Pasirinkite bent vieną kanalą",
+        "deleteConfirm": "Ištrinti taisyklę „{{name}}“?",
+        "everything": "Viskas",
+        "summary": "{{match}}, {{severity}} arba aukštesnio lygio, į {{channels}}"
+      },
+      "actions": {
+        "cancel": "Atšaukti",
+        "save": "Išsaugoti",
+        "delete": "Ištrinti"
+      },
+      "widget": {
+        "name": "Pranešimų srautas",
+        "description": "Jūsų naujausi pranešimai su greitu būdu pažymėti juos kaip perskaitytus",
+        "maxItems": "Maksimalus elementų skaičius",
+        "showRead": "Rodyti perskaitytus pranešimus",
+        "allClear": "Viskas tvarkoje",
+        "loading": "Įkeliamas..."
+      },
+      "plugin": {
+        "name": "Pranešimai",
+        "description": "Vienas pašto dėžutės langas visiems Termix įspėjimams, su pristatymu per webhookus, ntfy, Discord ir el. laišką."
+      },
+      "alertSettings": {
+        "title": "Pranešimų nustatymai",
+        "display": "Rodinys"
+      },
+      "card": {
+        "title": "Įspėjimai",
+        "denied": "Jūs nematote įspėjimų."
+      },
+      "operations": {
+        "unread": {
+          "title": "Neskaityti įspėjimai"
+        },
+        "send": {
+          "title": "Siųsti man įspėjimą",
+          "alertTitle": "Pavadinimas",
+          "body": "Žinutė",
+          "severity": "Svarba",
+          "info": "Informacija",
+          "success": "Sėkmė",
+          "warning": "Įspėjimas",
+          "critical": "Kritinė"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Serverio metrikos"
+      },
+      "hostMetrics": {
+        "collecting": "Rinkiami duomenys...",
+        "cpu": "CPU",
+        "memory": "Atmintis",
+        "disk": "Diskas",
+        "uptime": "Veikimo laikas",
+        "processes": "Procesai",
+        "available": "Laisva",
+        "free": "Laisva",
+        "connecting": "Jungiama...",
+        "connectionFailed": "Nepavyko prisijungti prie serverio",
+        "cpuCores_one": "{{count}} branduolys",
+        "cpuCores_few": "{{count}} branduoliai",
+        "cpuCores_many": "{{count}} branduolių",
+        "cpuCores_other": "{{count}} branduolių",
+        "cpuUsage": "CPU nauda",
+        "memoryUsage": "Atminties nauda",
+        "swapUsage": "Swap naudojimas",
+        "swapUsed": "Naudojama",
+        "swapTotal": "Iš viso",
+        "swapNone": "Swap nekonfigūruotas",
+        "swapUnavailable": "Swap metrikos nepasiekiamos (tik Linux serveriams)",
+        "swapHistoryFailed": "Nepavyko įkelti swap naudojimo istorijos",
+        "diskUsage": "Disco nauda",
+        "selectFilesystem": "Pasirinkite failų sistemą",
+        "temperature": "Temperatūra",
+        "highestTemperature": "Aukščiausia temperatūra",
+        "primaryTemperatureSensor": "Pagrindinis jutiklis",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "GPU neaptikta. NVIDIA plokštėms reikia NVIDIA tvarkyklės (ji teikia nvidia-smi), AMD plokštėms – amdgpu tvarkyklės.",
+          "driver": "Tvarkyklė {{version}}",
+          "utilization": "Naudojimas",
+          "memory": "VRAM",
+          "temperature": "Temp.",
+          "power": "Galia",
+          "fan": "Ventiliatorius",
+          "processes": "GPU procesai",
+          "noProcesses": "Nėra procesų, naudojančių GPU"
+        },
+        "totpFailed": "TOTP patikrinimas nepavyko",
+        "incorrectPassphrase": "Neteisinga slaptažodžio frazė. Bandykite dar kartą.",
+        "noneAuthNotSupported": "Serverio metrikos nepalaiko „none“ autentifikacijos tipo.",
+        "noHostSelected": "Nepasirinktas serveris",
+        "systemInfo": "Sistemos informacija",
+        "hostname": "Serverio vardas",
+        "operatingSystem": "Operacinė sistema",
+        "kernel": "Branduolys",
+        "seconds": "sekundės",
+        "networkInterfaces": "Tinklo sąsajos",
+        "noInterfacesFound": "Tinklo sąsajų nerasta",
+        "noProcessesFound": "Procesų nerasta",
+        "processesTotal": "iš viso",
+        "processesRunning": "vykstantys",
+        "processesLoad": "naša",
+        "processesSearch": "Ieškoti procesų",
+        "processesTree": "Medis",
+        "processesCommand": "Komanda",
+        "processesNoMatch": "Atitinkančių procesų nerasta",
+        "cpuMix": "vartotojas {{user}}% sistema {{system}}% į/i {{iowait}}% pavogta {{steal}}%",
+        "memoryMix": "talpykla {{cache}}G",
+        "loginStats": "SSH prisijungimų statistika",
+        "noRecentLoginData": "Nėra naujausių prisijungimų duomenų",
+        "ports": {
+          "title": "Klausomos prievados",
+          "protocol": "Protokolas",
+          "port": "Prievada",
+          "address": "Adresas",
+          "process": "Procesas",
+          "search": "Ieškoti prievadų...",
+          "allProtocols": "Visi",
+          "noData": "Nėra klausomų prievadų duomenų"
+        },
+        "firewall": {
+          "title": "Ugniasienė",
+          "inactive": "Neaktyvi",
+          "rules": "taisyklės",
+          "noData": "Ugniasienės duomenų nėra",
+          "chains": "grandinės"
+        },
+        "architecture": "Architektūra",
+        "refresh": "Atnaujinti",
+        "discardChanges": "Atmesti visus pakeitimus",
+        "cardSettings": {
+          "title": "{{card}} nustatymai",
+          "chartSize": "Grafiko dydis",
+          "compact": "Kompaktiškas",
+          "regular": "Standartinis",
+          "large": "Didelis",
+          "showCores": "Rodyti CPU brandžius",
+          "showCoreGraphs": "Rodyti istorijos grafikus pagal brandžius",
+          "showLoopback": "Rodyti kilpos sąsajas",
+          "showLoad": "Rodyti apkrovos vidurkius",
+          "showBreakdown": "Rodyti naudojimo suskirstymą",
+          "showDetails": "Rodyti detales",
+          "showProcesses": "Rodyti GPU procesus",
+          "showSensors": "Rodyti jutiklių rodmenis",
+          "showFailedLogins": "Rodyti nepavykusius prisijungimus",
+          "defaults": "Atstatyti pateikimo nustatymus",
+          "sizeHint": "Plotis nurodomas tinklelio stulpeliais iš 12. Palikite aukštį tuščią, kad pritaikytumėte prie turinio.",
+          "widthColumns": "Plotis stulpeliais",
+          "height": "Aukštis pikseliais",
+          "auto": "Automatinis",
+          "autoSize": "Pritaikyti aukštį prie turinio",
+          "narrower": "Sumažinti kortelės plotį",
+          "wider": "Padidinti kortelės plotį",
+          "shorter": "Sumažinti kortelės aukštį",
+          "taller": "Padidinti kortelės aukštį",
+          "showHardware": "Rodyti aparatinės įrangos detales",
+          "showSystemCounts": "Rodyti procesų, gijų, rankenų skaičių ir veikimo laiką",
+          "showComposition": "Rodyti atminties sudėtį ir įsipareigojimų skaitliukus",
+          "showActivity": "Rodyti įrenginių dažnius ir istorijos grafikus",
+          "showAddresses": "Rodyti IP adresus ir sąsajų DNS",
+          "showLink": "Rodyti adapterio ir ryšio detales"
+        },
+        "customize": "Pritaikyti išdėstymą",
+        "reset": "Atstatyti",
+        "tabLive": "Tiesiogiai",
+        "editModeInstructions": "Vilkite kortelę, kad perkeltumėte. Vilkite kraštą arba apatinį dešinįjį kampą, kad pakeistumėte dydį. Kortelės žemiau pasislenka iš kelio. Ctrl+Z atšaukia, Ctrl+Y atkuria.",
+        "health": {
+          "warning": "Įspėjimas",
+          "failing": "Nesėkminga"
+        },
+        "grid": {
+          "addCard": "Pridėti kortelę",
+          "empty": "Dar nėra kortelių. Pridėkite vieną iš sąrašo.",
+          "cards": "Serverio metrikos"
+        },
+        "undoLayout": "Atšaukti išdėstymo pakeitimą (Ctrl+Z)",
+        "redoLayout": "Atkurti išdėstymo pakeitimą (Ctrl+Y)",
+        "transfer": {
+          "open": "Eksportuoti / Importuoti",
+          "title": "Eksportas ir importas",
+          "exportTitle": "Eksportuoti",
+          "exportHint": "Išsaugo jūsų išdėstymus, sveikatos tikrinimus ir valdymo skydelio šablonus kaip failą. Importuojant serveriai yra suderinami pagal adresą ir vartotoją.",
+          "includeHistory": "Įtraukti istoriją",
+          "export": "Atsisiųsti failą",
+          "importTitle": "Importuoti",
+          "importHint": "Pasirinkite failą, sukurtą naudojant Eksportuoti. Serveriai, kurių čia nerandama, yra praleidžiami.",
+          "overwrite": "Pakeisti esamus išdėstymus, tikrinimus ir šablonus",
+          "choose": "Pasirinkti failą",
+          "invalidFile": "Tai nėra serverio metrikų eksporto failas.",
+          "failed": "Perdavimas nepavyko.",
+          "result": "Importuota {{imported}}, atnaujinta {{updated}}, praleista {{skipped}}, nepavyko {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Valdymo skydelio šablonai",
+          "emptyHint": "Išsaugokite dabartinį valdymo skydelio išdėstymą aukščiau, tada pasirinkite serverius, kuriems taikyti.",
+          "title": "Valdymo skydelio išdėstymo šablonai",
+          "name": "Šablono pavadinimas",
+          "create": "Išsaugoti dabartinį išdėstymą kaip šabloną",
+          "createHint": "Kopijuoja šio valdymo skydelio korteles ({{count}}), tvarką, matmenis, stulpelius ir pateikimo nustatymus.",
+          "template": "Šablonas",
+          "choose": "Pasirinkite šabloną",
+          "empty": "Dar nėra šablonų",
+          "loading": "Kraunami šablonai ir serveriai...",
+          "retry": "Perkrauti šablonus ir serverius",
+          "delete": "Ištrinti",
+          "deleteTitle": "Ištrinti šabloną",
+          "deleteDescription": "Ištrinti {{name}}? Išdėstymai, jau pritaikyti serveriams, nepasikeis.",
+          "preview": "Šablono peržiūra",
+          "previewHint": "Kortelės: {{count}}. Kortelių pozicijos, dydžiai ir pateikimo nustatymai yra kopijuojami.",
+          "search": "Ieškoti serverių pagal pavadinimą arba aplanką",
+          "noHosts": "Nerasta atitinkamų serverių, kuriems būtų prieinama išdėstymo funkcija",
+          "selectHost": "Pasirinkti „{{name}}“",
+          "selectShown": "Pasirinkti rodomus serverius",
+          "clear": "Išvalyti pasirinkimą",
+          "selected": "Pasirinkta: {{count}} (maksimumas: {{max}})",
+          "apply": "Taikyti pasirinktiems serveriams",
+          "applyTitle": "Taikyti šabloną (pasirinkta: {{count}})?",
+          "applyDescription": "Pakeisti šių serverių valdymo skydelio išdėstymus šablonu „{{name}}“ (kortelės: {{count}}). Kiti vartotojai, sveikatos tikrinimai ir serverių imčių nustatymai nepasikeis.",
+          "behavior": "Taikoma vieną kartą pasirinktų serverių išdėstymams, pakeičiant jų kortelės, tvarką, matmenis, stulpelius ir pateikimo nustatymus. Nėra paveldimumo ar serverių imčių nustatymų pokyčių.",
+          "results": "Taikymo rezultatai",
+          "summary": "Užbaigta: {{success}}; nepavyko: {{failed}}. Nepavykusiuose serveriuose išlieka pasirinkti pakartotiniam bandymui.",
+          "result": "Valdymo skydelio išdėstymas pakeistas",
+          "failed": "Nepavyko taikyti išdėstymo šiam serveriui. Bandykite dar kartą.",
+          "errors": {
+            "invalid_id": "Šablono ID neteisingas. Perkraukite šablonus ir bandykite dar kartą.",
+            "invalid_template": "Patikrinkite šablono pavadinimą ir valdymo skydelio išdėstymą, tada bandykite dar kartą.",
+            "invalid_hosts": "Pasirinkite nuo 1 iki 100 serverių.",
+            "template_not_found": "Šio šablono nebėra. Perkraukite šablonus ir bandykite dar kartą.",
+            "access_denied": "Jūs neturite prieigos prie šio serverio.",
+            "save_failed": "Nepavyko išsaugoti valdymo skydelio išdėstymo. Bandykite dar kartą."
+          },
+          "dimensions": "Plotis: {{width}}; aukštis: {{height}}",
+          "span": "{{count}} iš 12 stulpelių",
+          "legacySpan": "{{count}} stulpelių plotis",
+          "auto": "Automatiškai",
+          "on": "Įjungta",
+          "off": "Išjungta"
+        },
+        "managers": {
+          "healthCheck": "Būklės tikrinimai",
+          "diskBreakdown": "Disko naudojimo analizė",
+          "topMemory": "Daugiausia atminties",
+          "actionDone": "{{name}} atnaujinta",
+          "actionFailed": "Veiksmas nepavyko",
+          "editRequired": "Norint tai pakeisti, reikia turėti redagavimo prieigą prie šio serverio",
+          "working": "Vykdoma...",
+          "noHealthChecks": "Būklės tikrinimai dar nesukonfigūruoti.",
+          "healthRun": "Vykdyti",
+          "healthName": "Pavadinimas",
+          "healthTarget": "Serverio mašina / adresas",
+          "healthAddCheck": "Pridėti tikrinimą",
+          "healthInterval": "Tikrinti kas (min.)",
+          "healthSaved": "Sveikatos tikrinimai išsaugoti",
+          "healthMissingFields": "Kiekvienam tikrinimui reikia pavadinimo ir tikslo arba komandos",
+          "healthScript": "Skriptas",
+          "healthCommand": "Komanda, kurią vykdyti serveryje",
+          "healthKindStatus": "Sėkminga, jei baigimo kodas 0",
+          "healthKindNumber": "Skaičius",
+          "healthKindText": "Rodyti išvestį",
+          "healthUnit": "Vienetas",
+          "healthWarn": "Įspėti, kai",
+          "healthCrit": "Nepavyksta, kai",
+          "healthBelow": "Mažas yra blogai",
+          "healthDashboard": "Rodyti valdymo skydelyje",
+          "healthKindHint": {
+            "status": "Sėkminga, kai komanda baigiasi su kodu 0, pavyzdžiui, systemctl is-active nginx",
+            "number": "Skaityti paskutinį skaičių, kurį komanda išveda, pavyzdžiui, df --output=pcent /var/log | tail -1",
+            "text": "Rodyti pirmąją komandos išvesties eilutę. Nepavyksta, jei baigimo kodas nėra nulis."
+          }
+        },
+        "companion": {
+          "off": "Šiam hostui metrikos išjungtos."
+        },
+        "performance": {
+          "unavailable": "Nepasiekiamas",
+          "yes": "Taip",
+          "no": "Ne",
+          "enabled": "Įjungta",
+          "disabled": "Išjungta",
+          "model": "Modelis",
+          "currentGHz": "Dabartinis dažnis",
+          "baseGHz": "Bazinis dažnis",
+          "maxGHz": "Maksimalus pranešamas dažnis",
+          "sockets": "Lizdai",
+          "physicalCores": "Fiziniai branduoliai",
+          "logicalCores": "Loginiai procesoriai",
+          "virtualization": "Virtualizacija",
+          "l1Bytes": "L1 talpykla",
+          "l2Bytes": "L2 talpykla",
+          "l3Bytes": "L3 talpykla",
+          "processes": "Procesai",
+          "threads": "Gijos",
+          "handles": "Rankenos",
+          "linuxFileHandles": "Atidarytos failo rankenos (viso Linux sistemos mastu)",
+          "uptimeSeconds": "Veikimo laikas",
+          "logicalProcessor": "Loginis procesorius {{id}}",
+          "sectionHardware": "Aparatinė įranga",
+          "sectionCounters": "Sistemos skaitikliai",
+          "sectionCores": "Loginiai procesoriai",
+          "sectionMemory": "Atminties detalės",
+          "sectionLink": "Adapteris",
+          "sectionAddresses": "Adresai",
+          "sectionActivity": "Veikla",
+          "coreHistoryUnavailable": "Loginio procesoriaus istorija šiame serveryje nepasiekiama.",
+          "availableBytes": "Laisva",
+          "compressedBytes": "Suspausta fizinė atmintis",
+          "committedBytes": "Paskirta",
+          "commitLimitBytes": "Paskyrimo limitas",
+          "cachedBytes": "Kešinėje",
+          "pagedPoolBytes": "Puslapinis krantas (Windows)",
+          "nonpagedPoolBytes": "Nepuslapinis krantas (Windows)",
+          "reclaimableSlabBytes": "Atkuriamas slab (Linux)",
+          "unreclaimableSlabBytes": "Neatkuriamas slab (Linux)",
+          "wiredBytes": "Prijungta atmintis (macOS)",
+          "installedBytes": "Įdiegta atmintis",
+          "hardwareReservedBytes": "Aparatinė rezervacija",
+          "speedMHz": "Konfigūruotas atminties greitis",
+          "slotsUsed": "Užpildytos lizdos",
+          "slotsTotal": "Aparatinėje įrangoje esančios lizdos",
+          "memoryType": "Atminties tipas",
+          "formFactor": "Formos faktorius",
+          "linuxCommitted": "Paskirta virtuali atmintis (Linux)",
+          "linuxCached": "Puslapio kešas + buferiai (Linux)",
+          "darwinCached": "Failais paremti puslapiai (macOS)",
+          "capacityBytes": "Įrenginio talpa",
+          "formattedBytes": "Suformatuoto tomo talpa",
+          "system": "Sistemos diskas",
+          "pagefile": "Puslapio failo diskas",
+          "media": "Medija",
+          "bus": "Magistralė",
+          "activePercent": "Aktyvus laikas",
+          "readBps": "Skaitymo pralaidumas",
+          "writeBps": "Rašymo pralaidumas",
+          "latencyMs": "Vidutinis perdavimo vėlavimas",
+          "physicalDisks": "Fiziniai įrenginiai",
+          "diskDistinction": "Viršuje rodomas failų sistemos vietos naudojimas nėra įrenginio aktyvus laikas. Žemiau esančiuose veiklos grafikuose naudojami fizinio įrenginio skaitikliai.",
+          "adapterDetails": "adapterio detalės",
+          "type": "Sąsajos tipas",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Sąsajos DNS serveriai",
+          "linkMbps": "Pranešamas ryšio greitis",
+          "mac": "MAC adresas",
+          "duplex": "Dupleksas",
+          "receive": "Gauti",
+          "send": "Siųsti",
+          "compositionLabel": "Atminties sudėtis: {{used}} naudojama, {{available}} laisva",
+          "compositionHint": "Naudojama / laisva. Jei rodoma, suspausta atmintis yra naudojamos atminties dalis; kešavimo skaitikliai persidengia ir yra išvardijami atskirai."
+        },
+        "hostPage": {
+          "totp": "Atidarykite serverio metrikas vieną kartą, kad prisijungtumėte prie šio serverio.",
+          "failed": "Nepavyko perskaityti metrikų iš šio serverio."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Šiam laikotarpiui istorijos duomenų nėra."
+      },
+      "hosts": {
+        "tabHostMetrics": "Serverio mašinos metrikos",
+        "metricsCollectionLabel": "Metrikų rinkimas",
+        "enableMetricsLabel": "Įjungti metrikas",
+        "enableMetricsDesc": "Rinkti CPU, RAM, disko ir kitas metrikas iš šios serverio mašinos",
+        "useGlobalMetrics": "Naudoti globalų intervalą",
+        "useGlobalMetricsDesc": "Perrašyti naudojant serverio masto metrikų intervalą",
+        "metricsIntervalS": "Metrikų intervalas (s)",
+        "metricsIntervalDesc2": "Sekundės tarp metrikų momentinių vaizdų",
+        "excludedMountsLabel": "Išimtos montavimo vietos",
+        "defaultMountLabel": "Pagrindinis prijungimas",
+        "defaultMountDesc": "Prijungimas, kuris pirmiausia rodomas disko kortelėje ir skydeliuose. Palikite tuščią, kad būtų naudojama / arba pilniausias prijungimas.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Pritaikytos stebimos vietos",
+        "monitoredMountsDesc": "Pridėkite kelius, kurie nėra rodomi kaip atskiros montavimo vietos, įskaitant Home Assistant kelius, tokius kaip /config.",
+        "monitoredMountPathPlaceholder": "Kelias (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Etiketė (nebūtina)",
+        "addMonitoredMount": "Pridėti kelią",
+        "excludedMountsDesc": "Paslėpti konkrečias montavimo vietas arba failų sistemų tipus (pvz., nfs, cifs) nuo disko naudojimo ir įspėjimų šiai serverio mašinai.",
+        "excludedMountsPlaceholder": "Montavimo kelias (/mnt/nas) arba failų sistemos tipas (nfs, cifs)",
+        "excludedMountsEmpty": "Nėra išimtų montavimo vietų. Rodymos visos aptiktos failų sistemos.",
+        "addExcludedMount": "Pridėti",
+        "visibleWidgets": "Matomi valdikliai",
+        "widgetsMovedToHostMetrics": "Kortelės dabar pridedamos, išdėstomos ir keičiamos dydžio tiesiogiai skirtuke „Serverio mašinos metrikos“. Atidarykite šios serverio mašinos „Serverio mašinos metrikas“ ir naudokite „Pritaikyti“, kad pasirinktumėte, kurios kortelės rodomos.",
+        "hostNotFound": "Serverio mašina nerasta",
+        "loadingHost": "Kraunama serverio mašina..."
+      },
+      "homeWidgets": {
+        "noData": "Duomenų nėra",
+        "showCurrentValue": "Rodyti dabartinę reikšmę",
+        "chartMetric": "Metrika",
+        "metricRange": "Diapazonas",
+        "host": "Svečias",
+        "loading": "Įkeliama...",
+        "metricCpu": "CPU",
+        "metricDisk": "Diskas",
+        "metricHostname": "Svečio pavadinimas",
+        "metricKernel": "Branduolys",
+        "metricMemory": "Atmintis",
+        "metricNetwork": "Tinklas",
+        "metricOs": "OS",
+        "metricProcesses": "Procesai",
+        "metricProcessesRunning": "veikia",
+        "metricProcessesTotal": "iš viso",
+        "metricUptime": "Veikimo laikas",
+        "metricsNotAvailable": "Metrikos nepasiekiamos",
+        "noHostSelected": "Svečias nepasirinktas",
+        "selectHost": "Pasirinkite svečią..."
+      },
+      "terminalStatus": {
+        "unavailable": "Tiesioginės statistikos nepasiekiamos"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Diskas"
+      },
+      "terminal": {
+        "connected": "Prijungta"
+      },
+      "permissions": {
+        "use": {
+          "title": "Naudoti svečių metrikas",
+          "description": "Peržiūrėti serverio metrikas ir naudoti serverio valdymo įrankius (procesus, sveikatos tikrinimus ir kt.) pasiekiamuose serveriuose."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Istorijos imčių intervalas (sekundėmis)",
+            "description": "Kaip dažnai įrašomi duomenys istorijos diagramoms, nebent serveris nustato savo intervalą. Tiesioginiai vaizdai valdomi žemiau esančiais tiesioginio atnaujinimo nustatymais."
+          },
+          "historyRetentionDays": {
+            "label": "Istorijos išsaugojimas (dienomis)",
+            "description": "Kaip ilgai metrikų duomenys išsaugomi istorijos diagramoms."
+          },
+          "liveEnabled": {
+            "label": "Tiesioginiai atnaujinimai",
+            "description": "Leidžia vartotojams atidaryti lengvą CPU, atminties, tinklo ir procesų tiesioginį vaizdą. Nepriklauso nuo istorijos duomenų rinkimo intervalo."
+          },
+          "liveMinInterval": {
+            "label": "Minimalus tiesioginio atnaujinimo intervalas (sekundės)",
+            "description": "Didžiausias dažnis, kuriuo serveris tikrinamas tiesioginiams atnaujinimams, nepriklausomai nuo to, kiek vartotojų ar skirtukų stebi. Vartotojai gali pasirinkti lėtesnį dažnį; jei pasirinktas dažnis yra greitesnis, jis pakeliamas iki šio minimumo."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Laiko formatas",
+            "h24": "24 valandų",
+            "h12": "12 valandų"
+          },
+          "temperatureUnit": {
+            "label": "Temperatūros vienetas",
+            "description": "Kaip temperatūros rodomos svečių metrikose.",
+            "celsius": "Celsijus",
+            "fahrenheit": "Farenheitas"
+          },
+          "liveInterval": {
+            "label": "Tiesioginio atnaujinimo dažnis",
+            "description": "Kaip dažnai CPU, atmintis, tinklas ir procesai atnaujinami „Host Metrics“ skirtuke, terminalo įrankių juostoje bei skydelio ir pagrindinio puslapio valdikliuose (jie niekada neatnaujinami dažniau nei kas 5 sekundes). Kiekvienas atnaujinimas skaito /proc failus serveryje. Niekada negali būti greitesnis nei serverio minimalus tiesioginio atnaujinimo intervalas. Išjungus išlieka lėtesnis reguliarus duomenų rinkimas.",
+            "off": "Išjungta",
+            "s05": "Kas 0,5 sekundės",
+            "s1": "Kas sekundę",
+            "s2": "Kas 2 sekundes",
+            "s5": "Kas 5 sekundes"
+          },
+          "backgroundGraceS": {
+            "label": "Fono malonės laikotarpis",
+            "description": "Kiek laiko puslapis gali būti paslėptas (pvz., perjungiant langus), kol „Host Metrics“ atjungia ryšį su serveriu. Grįžus per šį laiką, ryšys išlieka.",
+            "s0": "Atjungti iškart",
+            "s5": "5 sekundės",
+            "s10": "10 sekundžių",
+            "s30": "30 sekundžių",
+            "s60": "60 sekundžių"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Rinkti metrikas"
+          },
+          "metricsInterval": {
+            "label": "Istorijos imčių intervalas (sekundėmis)"
+          },
+          "enabledWidgets": {
+            "label": "Įgalinti valdikliai"
+          },
+          "excludedMounts": {
+            "label": "Išimti prijungimai"
+          },
+          "monitoredMounts": {
+            "label": "Stebimi keliai"
+          },
+          "defaultMount": {
+            "label": "Pagrindinis prijungimas"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Svečių metrikos",
+        "description": "Realiojo laiko CPU, atminties, disko, tinklo ir GPU statistika, taip pat įrankiai hostams valdyti."
+      },
+      "card": {
+        "title": "Labiausiai apkrauti serveriai",
+        "loading": "Įkeliama...",
+        "empty": "Dar nėra naujausių imčių. Serveriai čia rodomi, kai surenkami jų metrikos duomenys, pavyzdžiui, kai atidaryta serverio būsenos kortelė."
+      },
+      "operations": {
+        "health": {
+          "title": "Sveikatos tikrinimai"
+        }
+      }
     }
   }
 }

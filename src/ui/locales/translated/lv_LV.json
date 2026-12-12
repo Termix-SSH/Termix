@@ -5454,6 +5454,713 @@
         "running": "Darbojas",
         "exited": "Izbeigts ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Brīdinājumi"
+      },
+      "permissions": {
+        "use": {
+          "title": "Izmantot brīdinājumus",
+          "description": "Saņemiet brīdinājumus iesūtnē un nosūtiet tos uz saviem kanāliem."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Vispārīgi",
+          "email": "E-pasts",
+          "mobile": "Mobilā lietotne"
+        },
+        "mobileHint": "Tālrunis, kas saistīts no Termix lietotnes. Izslēdziet to vai mainiet, kādus paziņojumus tas saņem, lietotnes iestatījumos.",
+        "admin": {
+          "announcements": {
+            "label": "Termix paziņojumi",
+            "description": "Rādīt Termix komandas jaunumus, piemēram, drošības paziņojumus un jaunās versijas, visiem lietotājiem iesūtnē."
+          },
+          "retentionDays": {
+            "label": "Saglabāt brīdinājumus (dienas)",
+            "description": "Vecāki brīdinājumi tiek noņemti no visiem iesūtņu."
+          },
+          "smtpHost": {
+            "label": "SMTP serveris",
+            "description": "Nepieciešams e-pasta kanāliem. Atstājiet tukšu, lai atspējotu e-pastu.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP ports",
+            "description": "Parasti 587 ar STARTTLS vai 465 ar TLS."
+          },
+          "smtpSecure": {
+            "label": "Izmantot TLS no sākuma",
+            "description": "Ieslēdziet portam 465. Atstājiet izslēgtu portam 587, kas pats pāriet uz TLS."
+          },
+          "smtpUser": {
+            "label": "SMTP lietotājvārds",
+            "description": "Atstājiet tukšu, ja serverim nav nepieciešama pieteikšanās."
+          },
+          "smtpPassword": {
+            "label": "SMTP parole",
+            "description": "Glabāts šifrētā veidā."
+          },
+          "smtpFrom": {
+            "label": "Sūtītāja adrese",
+            "description": "Adrese, no kuras tiek nosūtīti brīdinājumi.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Brīdinājumu uznirstošie logi",
+            "description": "Kādi jauni brīdinājumi parādās uznirstošajos logos, kamēr izmantojat Termix. Tie vienmēr nonāk iesūtnē.",
+            "all": "Visi brīdinājumi",
+            "warning": "Brīdinājumi un kritiski",
+            "critical": "Tikai kritiski",
+            "off": "Nav"
+          },
+          "alwaysShowActions": {
+            "label": "Vienmēr rādīt pogas",
+            "description": "Turiet pogas zem katras brīdinājuma, kanāla un noteikuma redzamas. Atspējojiet, lai tās rādītu tikai, novietojot peli virs tām."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Iesūtne",
+        "channels": "Kanāli",
+        "rules": "Piegādes noteikumi"
+      },
+      "severity": {
+        "info": "Informācija",
+        "success": "Veiksmīgi",
+        "warning": "Brīdinājums",
+        "critical": "Kritiski"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Atvērt",
+        "view": "Apskatīt",
+        "viewInInbox": "Apskatīt iesūtnē",
+        "close": "Aizvērt",
+        "unread": "Nelasīts",
+        "deliveryFailed_zero": "0 kanāli neizdevās",
+        "deliveryFailed_one": "{{count}} kanāls neizdevās",
+        "deliveryFailed_other": "{{count}} kanāli neizdevās",
+        "markRead": "Atzīmēt kā izlasītu",
+        "markUnread": "Atzīmēt kā nelasītu",
+        "markAllRead": "Atzīmēt visus kā izlasītus",
+        "delete": "Dzēst",
+        "clearRead": "Dzēst izlasītos brīdinājumus",
+        "cleared_zero": "Dzēsti 0 brīdinājumi",
+        "cleared_one": "Dzēsts {{count}} brīdinājums",
+        "cleared_other": "Dzēsti {{count}} brīdinājumi",
+        "filterAll": "Visi",
+        "filterUnread": "Nelasīti",
+        "anySeverity": "Jebkura smaguma pakāpe",
+        "anySource": "Jebkura avota",
+        "openAll": "Atvērt cilnē",
+        "empty": "Vēl nav brīdinājumu.",
+        "emptyUnread": "Jūs esat atjaunināts.",
+        "loadMore": "Ielādēt vairāk",
+        "deleteConfirm": "Dzēst brīdinājumu {{title}}?",
+        "clearReadConfirm": "Dzēst visus izlasītos paziņojumus?",
+        "search": "Meklēt paziņojumus",
+        "noMatches": "Nav paziņojumu, kas atbilstu jūsu meklējumam."
+      },
+      "channels": {
+        "intro": "Kanāli ir vieta, kur paziņojumi var tikt nosūtīti ārpus Termix. Piegādes noteikumi nosaka, kuri paziņojumi tos izmanto.",
+        "add": "Pievienot kanālu",
+        "edit": "Rediģēt kanālu",
+        "test": "Nosūtīt testu",
+        "testSent": "Testa paziņojums nosūtīts",
+        "testFailed": "Tests neizdevās: {{error}}",
+        "deleteConfirm": "Dzēst kanālu \"{{name}}\"?",
+        "deleted": "Kanāls dzēsts",
+        "empty": "Vēl nav kanālu.",
+        "enabled": "Iespējots",
+        "needsSave": "Pirms šis kanāls var nosūtīt, to ir jāatver un jāglabā vēlreiz.",
+        "name": "Nosaukums",
+        "nameRequired": "Nosaukums ir obligāts",
+        "type": "Tips",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "E-pasts"
+        },
+        "emailUnavailable": "E-pastam nepieciešams SMTP serveris, ko administrators iestatīja Paziņojumu iestatījumos.",
+        "webhookUrl": "URL",
+        "webhookHint": "Katram paziņojumam saņem JSON ķermeni.",
+        "method": "Metode",
+        "headers": "Galvenes",
+        "headersHint": "Viens rindā, piemēram, Nosaukums: vērtība. Saglabāta vērtība ir paslēpta, atstājiet tukšu, lai to saglabātu.",
+        "savedKeep": "Saglabāts. Atstājiet tukšu, lai to saglabātu",
+        "savedUrl": "Saglabāts priekš {{origin}}. Atstājiet tukšu, lai to saglabātu",
+        "bodyTemplate": "Pamata veidne (neobligāts)",
+        "bodyTemplateHint": "Jūsu paša JSON pamats, pakalpojumiem, piemēram, Mattermost. Ievietojiet vērtības iekavās: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Tukšs sūta standarta pamatu.",
+        "telegramToken": "Robota tokens",
+        "telegramTokenHint": "Izveidojiet robota ar BotFather Telegram un ielīmējiet tam doto token.",
+        "telegramChat": "Čata ID",
+        "telegramChatHint": "Čats, grupa vai kanāls, kurā publicēt, piemēram, -1001234567890 vai @mychannel. Vispirms pievienojiet robotu šim čatam.",
+        "ntfyServer": "Servera URL",
+        "ntfyTopic": "Tēma",
+        "ntfyToken": "Piekļuves tokens (neobligāts)",
+        "slackUrl": "Slack webhook URL",
+        "slackHint": "Pievienojiet savam Slack darbvietai Incoming Webhooks lietotni un izvēlieties kanālu.",
+        "teamsUrl": "Teams workflow URL",
+        "teamsHint": "Teams kanālā pievienojiet darbplūsmu \"Post to a channel when a webhook request is received\" un ielīmējiet tās URL.",
+        "gotifyServer": "Servera URL",
+        "gotifyToken": "Lietotnes žetons",
+        "gotifyTokenHint": "Izveidojiet lietotni Gotify sadaļā Apps un ielīmējiet tās žetonu.",
+        "pushoverToken": "Lietotnes žetons",
+        "pushoverTokenHint": "Izveidojiet lietotni vietnē pushover.net un ielīmējiet tās API žetonu.",
+        "pushoverUser": "Lietotāja vai grupas atslēga",
+        "pushoverUserHint": "Rādīts jūsu pushover.net panelī.",
+        "matrixServer": "Homeserver URL",
+        "matrixRoom": "Istabas ID",
+        "matrixRoomHint": "Istabas iestatījumi, Papildu, piemēram, !abcdef:matrix.org. Vispirms uzaiciniet botu kontu istabā.",
+        "matrixToken": "Piekļuves žetons",
+        "matrixTokenHint": "Konta, kas publicē ziņojumus, piekļuves žetons. Izmantojiet atsevišķu botu kontu.",
+        "discordUrl": "Discord webhook URL",
+        "discordHint": "No kanāla iestatījumiem Discord, sadaļā Integrācijas.",
+        "discordUsername": "Attāmajā vārdā (neobligāts)",
+        "discordAvatar": "Avatar URL (neobligāts)",
+        "emailTo": "Nosūtīt uz",
+        "emailHint": "Atdaliet vairākas adreses ar komatiem.",
+        "privateNetwork": "Atļaut privāta tīkla adresi",
+        "privateNetworkHint": "Strādā tikai ar hostiem, kurus administrators ir atļāvis privāto galapunktu sarakstā."
+      },
+      "rules": {
+        "intro": "Piegādes noteikums nosūta atbilstošos paziņojumus uz jūsu kanāliem. Paziņojumi vienmēr paliek arī ienākošajā pastā.",
+        "add": "Pievienot noteikumu",
+        "edit": "Rediģēt noteikumu",
+        "empty": "Vēl nav noteikumu, tāpēc paziņojumi parādās tikai ienākošajā pastā.",
+        "needChannel": "Vispirms pievienojiet kanālu.",
+        "enabled": "Iespējots",
+        "name": "Nosaukums",
+        "nameRequired": "Nosaukums ir obligāts",
+        "match": "Paziņojumi, kas jānosūta",
+        "matchHint": "* visam, automations.* visam no automatizācijas, vai vienu precīzu veidu.",
+        "minSeverity": "Vismaz",
+        "channels": "Nosūtīt uz",
+        "channelRequired": "Izvēlieties vismaz vienu kanālu",
+        "deleteConfirm": "Dzēst noteikumu \"{{name}}\"?",
+        "everything": "Viss",
+        "summary": "{{match}}, {{severity}} vai augstāks, uz {{channels}}"
+      },
+      "actions": {
+        "cancel": "Atcelt",
+        "save": "Saglabāt",
+        "delete": "Dzēst"
+      },
+      "widget": {
+        "name": "Paziņojumu plūsma",
+        "description": "Jūsu jaunākie paziņojumi, ar ātru veidu, kā atzīmēt tos kā izlasītus",
+        "maxItems": "Maksimālais elementu skaits",
+        "showRead": "Rādīt izlasītos paziņojumus",
+        "allClear": "Viss kārtībā",
+        "loading": "Ielādē..."
+      },
+      "plugin": {
+        "name": "Paziņojumi",
+        "description": "Viena ienākošā pasta kaste visiem Termix brīdinājumiem ar piegādi uz webhookiem, ntfy, Discord un e-pastu."
+      },
+      "alertSettings": {
+        "title": "Paziņojumu iestatījumi",
+        "display": "Attēlojums"
+      },
+      "card": {
+        "title": "Brīdinājumi",
+        "denied": "Jums nav atļauts skatīties brīdinājumus."
+      },
+      "operations": {
+        "unread": {
+          "title": "Nelasītas brīdinājuma ziņas"
+        },
+        "send": {
+          "title": "Sūtīt man brīdinājumu",
+          "alertTitle": "Virsraksts",
+          "body": "Ziņojums",
+          "severity": "Smaguma pakāpe",
+          "info": "Informācija",
+          "success": "Veiksmīgi",
+          "warning": "Brīdinājums",
+          "critical": "Kritiski"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Servera rādītāji"
+      },
+      "hostMetrics": {
+        "collecting": "Notiek datu vākšana...",
+        "cpu": "CPU",
+        "memory": "Atmiņa",
+        "disk": "Diska",
+        "uptime": "Darba laiks",
+        "processes": "Procesi",
+        "available": "Pieejams",
+        "free": "Brīvs",
+        "connecting": "Notiek savienojums...",
+        "connectionFailed": "Neizdevās izveidot savienojumu ar serveri",
+        "cpuCores_zero": "{{count}} kodoli",
+        "cpuCores_one": "{{count}} kodols",
+        "cpuCores_other": "{{count}} kodoli",
+        "cpuUsage": "CPU izmantošana",
+        "memoryUsage": "Atmiņas izmantošana",
+        "swapUsage": "Swap atmiņas izmantošana",
+        "swapUsed": "Izmantots",
+        "swapTotal": "Kopā",
+        "swapNone": "Swap atmiņa nav konfigurēta",
+        "swapUnavailable": "Swap atmiņas metrikas nav pieejamas (tikai Linux hostiem)",
+        "swapHistoryFailed": "Neizdevās ielādēt swap atmiņas izmantošanas vēsturi",
+        "diskUsage": "Diska izmantošana",
+        "selectFilesystem": "Izvēlieties failu sistēmu",
+        "temperature": "Temperatūra",
+        "highestTemperature": "Augstākā temperatūra",
+        "primaryTemperatureSensor": "Galvenais sensors",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "GPU nav noteikta. NVIDIA kartēm ir nepieciešams NVIDIA draiveris (kas nodrošina nvidia-smi), AMD kartēm ir nepieciešams amdgpu draiveris.",
+          "driver": "Draiveris {{version}}",
+          "utilization": "Izmantošana",
+          "memory": "VRAM",
+          "temperature": "Temperatūra",
+          "power": "Jauda",
+          "fan": "Ventilators",
+          "processes": "GPU procesi",
+          "noProcesses": "Nav procesu, kas izmanto GPU"
+        },
+        "totpFailed": "TOTP verifikācija neizdevās",
+        "incorrectPassphrase": "Nepareiza parolfrāze. Lūdzu, mēģiniet vēlreiz.",
+        "noneAuthNotSupported": "Servera rādītāji neatbalsta autentifikācijas veidu 'none'.",
+        "noHostSelected": "Nav izvēlēts serveris",
+        "systemInfo": "Sistēmas informācija",
+        "hostname": "Servera nosaukums",
+        "operatingSystem": "Operētājsistēma",
+        "kernel": "Kodols",
+        "seconds": "sekundes",
+        "networkInterfaces": "Tīkla saskarnes",
+        "noInterfacesFound": "Nav atrasta tīkla saskarne",
+        "noProcessesFound": "Nav atrasts process",
+        "processesTotal": "kopā",
+        "processesRunning": "palošo",
+        "processesLoad": "slodze",
+        "processesSearch": "Meklēt procesus",
+        "processesTree": "Koks",
+        "processesCommand": "Komanda",
+        "processesNoMatch": "Nav atbilstošu procesu",
+        "cpuMix": "lietotājs {{user}}% sist. {{system}}% i/o {{iowait}}% nozagts {{steal}}%",
+        "memoryMix": "kešatmiņa {{cache}}G",
+        "loginStats": "SSH pieteikšanās statistika",
+        "noRecentLoginData": "Nav nesenās pieteikšanās datu",
+        "ports": {
+          "title": "Klausīšanās porti",
+          "protocol": "Protokols",
+          "port": "Ports",
+          "address": "Adrese",
+          "process": "Process",
+          "search": "Meklēt portus...",
+          "allProtocols": "Visi",
+          "noData": "Nav klausīšanās portu datu"
+        },
+        "firewall": {
+          "title": "Ugunsmūris",
+          "inactive": "Neaktīvs",
+          "rules": "noteikumi",
+          "noData": "Nav pieejamu ugunsmūra datu",
+          "chains": "sētas"
+        },
+        "architecture": "Arhitektūra",
+        "refresh": "Atsvaidzināt",
+        "discardChanges": "Atmest visas izmaiņas",
+        "cardSettings": {
+          "title": "{{card}} iestatījumi",
+          "chartSize": "Grafika izmērs",
+          "compact": "Kompakts",
+          "regular": "Parasts",
+          "large": "Liels",
+          "showCores": "Rādīt CPU kodolus",
+          "showCoreGraphs": "Rādīt katra kodola vēstures grafikus",
+          "showLoopback": "Rādīt loopback saskarnes",
+          "showLoad": "Rādīt slodzes vidējos rādītājus",
+          "showBreakdown": "Rādīt lietojuma sadalījumu",
+          "showDetails": "Rādīt detaļas",
+          "showProcesses": "Rādīt GPU procesus",
+          "showSensors": "Rādīt sensoru nolasījumus",
+          "showFailedLogins": "Rādīt neizdevušos pieteikumus",
+          "defaults": "Atiestatīt prezentācijas iestatījumus",
+          "sizeHint": "Platums ir režģa kolonnās no 12. Atstājiet augstumu tukšu, lai tas pielāgotos saturam.",
+          "widthColumns": "Platums kolonnās",
+          "height": "Augstums px",
+          "auto": "Automātiski",
+          "autoSize": "Pielāgot augstumu saturam",
+          "narrower": "Samazināt kartes platumu",
+          "wider": "Palielināt kartes platumu",
+          "shorter": "Samazināt kartes augstumu",
+          "taller": "Palielināt kartes augstumu",
+          "showHardware": "Rādīt aparatūras detaļas",
+          "showSystemCounts": "Rādīt procesu, pavedienu, rokturu skaitu un darbības laiku",
+          "showComposition": "Rādīt atmiņas sastāvu un piešķiršanas skaitītājus",
+          "showActivity": "Rādīt ierīču ātrumus un vēstures grafikus",
+          "showAddresses": "Rādīt IP adreses un saskarnes DNS",
+          "showLink": "Rādīt adaptera un savienojuma detaļas"
+        },
+        "customize": "Pielāgot izkārtojumu",
+        "reset": "Atiestatīt",
+        "tabLive": "Tiešraide",
+        "editModeInstructions": "Velciet karti, lai to pārvietotu. Velciet malu vai apakšējo labo stūri, lai mainītu izmēru. Kartes zemāk pārvietojas, lai atbrīvotu vietu. Ctrl+Z atsauk, Ctrl+Y atjauno.",
+        "health": {
+          "warning": "Brīdinājums",
+          "failing": "Kļūda"
+        },
+        "grid": {
+          "addCard": "Pievienot karti",
+          "empty": "Vēl nav karšu. Pievienojiet vienu no saraksta.",
+          "cards": "Resursu rādītāji"
+        },
+        "undoLayout": "Atsaukt izkārtojuma izmaiņas (Ctrl+Z)",
+        "redoLayout": "Atjaunot izkārtojuma izmaiņas (Ctrl+Y)",
+        "transfer": {
+          "open": "Eksports / Imports",
+          "title": "Eksports un imports",
+          "exportTitle": "Eksports",
+          "exportHint": "Saglabā jūsu izkārtojumus, veselības pārbaudes un panela šablonus kā failu. Importējot resursi tiek saskaņoti pēc adreses un lietotāja.",
+          "includeHistory": "Iekļaut vēsturi",
+          "export": "Lejupielādēt failu",
+          "importTitle": "Imports",
+          "importHint": "Izvēlieties failu, kas izveidots ar Eksportu. Resursi, kurus šeit nevar atrast, tiek izlaisti.",
+          "overwrite": "Aizstāt esošos izkārtojumus, pārbaudes un šablonus",
+          "choose": "Izvēlieties failu",
+          "invalidFile": "Šis nav resursu rādītāju eksporta fails.",
+          "failed": "Pārnesē neizdevās.",
+          "result": "Importēti {{imported}}, atjaunināti {{updated}}, izlaisti {{skipped}}, neizdevās {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Informācijas panela šabloni",
+          "emptyHint": "Saglabājiet pašreizējo informācijas panela izkārtojumu augstāk, pēc tam izvēlieties saimniekdatorus, kuriem to piemērot.",
+          "title": "Informācijas panela izkārtojuma šabloni",
+          "name": "Šablona nosaukums",
+          "create": "Saglabāt pašreizējo izkārtojumu kā šablonu",
+          "createHint": "Kopē šī informācijas panela kartes ({{count}}), secību, izmērus, kolonnas un prezentācijas iestatījumus.",
+          "template": "Šablons",
+          "choose": "Izvēlieties šablonu",
+          "empty": "Vēl nav šablonu",
+          "loading": "Ielādē šablonus un saimniekdatorus...",
+          "retry": "Pārlādēt šablonus un saimniekdatorus",
+          "delete": "Dzēst",
+          "deleteTitle": "Dzēst šablonu",
+          "deleteDescription": "Dzēst {{name}}? Izkārtojumi, kas jau piemēroti saimniekdatoriem, nemainīsies.",
+          "preview": "Šablona priekšskatījums",
+          "previewHint": "Kartes: {{count}}. Kartes pozīcijas, izmēri un prezentācijas iestatījumi tiek kopēti.",
+          "search": "Atrast mezglus pēc nosaukuma vai mapes",
+          "noHosts": "Nav atbilstošu mezglu ar izkārtojuma piekļuvi",
+          "selectHost": "Atlasīt {{name}}",
+          "selectShown": "Atlasīt rādītos mezglus",
+          "clear": "Notīrīt atlasi",
+          "selected": "Atlasīti {{count}} (maksimums {{max}})",
+          "apply": "Piemērot atlasītajiem mezgliem",
+          "applyTitle": "Piemērot veidni (atlasīti {{count}})?",
+          "applyDescription": "Aizvietot šo mezglu panela izkārtojumus ar {{name}} (kartes: {{count}}). Citu lietotāju, veselības pārbaudes un mezgla paraugu ņemšanas iestatījumi nemainīsies.",
+          "behavior": "Piemēro vienreiz jūsu atlasīto mezglu izkārtojumiem, aizvietojot to kartes, secību, izmērus, kolonnas un prezentācijas iestatījumus. Neietekmē mantošanu vai mezgla paraugu ņemšanas iestatījumus.",
+          "results": "Piemērošanas rezultāti",
+          "summary": "Pabeigts: {{success}}; neizdevās: {{failed}}. Neveiksmīgie mezgli paliek atlasīti mēģināšanai vēlreiz.",
+          "result": "Panela izkārtojums aizvietots",
+          "failed": "Neizdevās piemērot izkārtojumu šim mezglam. Mēģiniet vēlreiz.",
+          "errors": {
+            "invalid_id": "Veidnes ID ir nederīgs. Pielādējiet veidnes vēlreiz un mēģiniet vēlreiz.",
+            "invalid_template": "Pārbaudiet veidnes nosaukumu un panela izkārtojumu, pēc tam mēģiniet vēlreiz.",
+            "invalid_hosts": "Atlasiet no 1 līdz 100 mezgliem.",
+            "template_not_found": "Šī veidne vairs neeksistē. Pielādējiet veidnes vēlreiz un mēģiniet vēlreiz.",
+            "access_denied": "Jums vairs nav piekļuve šim mezglam.",
+            "save_failed": "Neizdevās saglabāt panela izkārtojumu. Mēģiniet vēlreiz."
+          },
+          "dimensions": "Platums: {{width}}; augstums: {{height}}",
+          "span": "{{count}} no 12 kolonnām",
+          "legacySpan": "{{count}} kolonnu platums",
+          "auto": "Automātiski",
+          "on": "Ieslēgts",
+          "off": "Izslēgts"
+        },
+        "managers": {
+          "healthCheck": "Darbības pārbaudes",
+          "diskBreakdown": "Diska sadalījums",
+          "topMemory": "Vairāk pēc atmiņas",
+          "actionDone": "{{name}} atjaunināts",
+          "actionFailed": "Darbība neizdevās",
+          "editRequired": "Lai to mainītu, jums ir nepieciešama rediģēšanas piekļuve šim resursam",
+          "working": "Strādā...",
+          "noHealthChecks": "Darbības pārbaudes vēl nav konfigurētas.",
+          "healthRun": "Palaist",
+          "healthName": "Nosaukums",
+          "healthTarget": "Serveris / adrese",
+          "healthAddCheck": "Pievienot pārbaudi",
+          "healthInterval": "Pārbaudīt ik (minūtes)",
+          "healthSaved": "Veselības pārbaudes saglabātas",
+          "healthMissingFields": "Katram pārbaudījumam ir nepieciešams nosaukums un mērķis vai komanda",
+          "healthScript": "Skripts",
+          "healthCommand": "Komanda, kas jāizpilda mezglā",
+          "healthKindStatus": "Iziet ar koda 0 gadījumā",
+          "healthKindNumber": "Skaitlis",
+          "healthKindText": "Rādīt izvadi",
+          "healthUnit": "Mērvienība",
+          "healthWarn": "Brīdināt pie",
+          "healthCrit": "Neizdodas pie",
+          "healthBelow": "Zems ir slikti",
+          "healthDashboard": "Rādīt panelī",
+          "healthKindHint": {
+            "status": "Iziet ar koda 0 gadījumā, piemēram, systemctl is-active nginx",
+            "number": "Nolasīt pēdējo skaitli, ko komanda izdrukā, piemēram, df --output=pcent /var/log | tail -1",
+            "text": "Rāda pirmo rindu, ko komanda izdrukā. Neizdodas, ja iziešanas kods nav nulle."
+          }
+        },
+        "companion": {
+          "off": "Šī hosta metriku vākšana ir izslēgta."
+        },
+        "performance": {
+          "unavailable": "Nav pieejams",
+          "yes": "Jā",
+          "no": "Nē",
+          "enabled": "Iespējots",
+          "disabled": "Atspējots",
+          "model": "Modelis",
+          "currentGHz": "Pašreizējā frekvence",
+          "baseGHz": "Bāzes frekvence",
+          "maxGHz": "Maksimālā ziņotā frekvence",
+          "sockets": "Ligzdas",
+          "physicalCores": "Fiziskie kodoli",
+          "logicalCores": "Loģiskie procesori",
+          "virtualization": "Virtualizācija",
+          "l1Bytes": "L1 kešatmiņa",
+          "l2Bytes": "L2 kešatmiņa",
+          "l3Bytes": "L3 kešatmiņa",
+          "processes": "Procesi",
+          "threads": "Pavedieni",
+          "handles": "Rokturis",
+          "linuxFileHandles": "Atvērti failu rokturi (Linux sistēmas līmenī)",
+          "uptimeSeconds": "Darba laiks",
+          "logicalProcessor": "Loģiskais procesors {{id}}",
+          "sectionHardware": "Aparatūra",
+          "sectionCounters": "Sistēmas skaitītāji",
+          "sectionCores": "Loģiskie procesori",
+          "sectionMemory": "Atmiņas detaļas",
+          "sectionLink": "Adapteris",
+          "sectionAddresses": "Adreses",
+          "sectionActivity": "Aktivitāte",
+          "coreHistoryUnavailable": "Šajā hostā nav pieejama loģisko procesoru vēsture.",
+          "availableBytes": "Pieejams",
+          "compressedBytes": "Saspiestā fiziskā atmiņa",
+          "committedBytes": "Piešķirts",
+          "commitLimitBytes": "Piešķiršanas limits",
+          "cachedBytes": "Kešatmiņā",
+          "pagedPoolBytes": "Lappušu pools (Windows)",
+          "nonpagedPoolBytes": "Nepārveidojamais pools (Windows)",
+          "reclaimableSlabBytes": "Atgūstamais slānis (Linux)",
+          "unreclaimableSlabBytes": "Neatgūstamais slānis (Linux)",
+          "wiredBytes": "Fiksētā atmiņa (macOS)",
+          "installedBytes": "Uzstādītā atmiņa",
+          "hardwareReservedBytes": "Rezervēts aparatūrai",
+          "speedMHz": "Konfigurētais atmiņas ātrums",
+          "slotsUsed": "Aizpildītās vietas",
+          "slotsTotal": "Aparatūrā pieejamās vietas",
+          "memoryType": "Atmiņas tips",
+          "formFactor": "Formas faktors",
+          "linuxCommitted": "Piešķirtā virtuālā atmiņa (Linux)",
+          "linuxCached": "Lappušu kešatmiņa + buferi (Linux)",
+          "darwinCached": "Failu atbalstītās lappuses (macOS)",
+          "capacityBytes": "Ierīces ietilpība",
+          "formattedBytes": "Formatētā datu nesēja ietilpība",
+          "system": "Sistēmas disks",
+          "pagefile": "Lappušu faila disks",
+          "media": "Nesējs",
+          "bus": "Buss",
+          "activePercent": "Aktīvais laiks",
+          "readBps": "Lasīšanas caurlaidspēja",
+          "writeBps": "Rakstīšanas caurlaidspēja",
+          "latencyMs": "Vidējā pārraides latentums",
+          "physicalDisks": "Fiziskās ierīces",
+          "diskDistinction": "Augstāk redzamā failu sistēmas vietas izmantošana nav ierīces aktīvais laiks. Zemāk esošajos aktivitātes graficos tiek izmantoti fizisko ierīču skaitītāji.",
+          "adapterDetails": "adaptera detaļas",
+          "type": "Saskarnes tips",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Saskarnes DNS serveri",
+          "linkMbps": "Paziņotais savienojuma ātrums",
+          "mac": "MAC adrese",
+          "duplex": "Duplekss",
+          "receive": "Saņemšana",
+          "send": "Sūtīšana",
+          "compositionLabel": "Atmiņas sastāvs: {{used}} lietots, {{available}} pieejams",
+          "compositionHint": "Lietots / pieejams. Saspiestā atmiņa, ja tā tiek ziņota, ir daļa no lietotās atmiņas; kešatmiņas skaitītāji pārklājas un ir uzskaitīti atsevišķi."
+        },
+        "hostPage": {
+          "totp": "Atveriet resursu rādītājus vienu reizi, lai pieteiktos šajā resursā.",
+          "failed": "Neizdevās izlasīt rādītājus no šī resursa."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Šim laika posmam nav pieejamu vēsturisko datu."
+      },
+      "hosts": {
+        "tabHostMetrics": "Servera metriķes",
+        "metricsCollectionLabel": "Metriķu vākšana",
+        "enableMetricsLabel": "Iespējot metriķes",
+        "enableMetricsDesc": "Vākt CPU, RAM, diska un citas metriķes no šī servera",
+        "useGlobalMetrics": "Izmantot globālo intervālu",
+        "useGlobalMetricsDesc": "Pārslēgt ar servera līmeņa metriķu intervālu",
+        "metricsIntervalS": "Metriķu intervāls (s)",
+        "metricsIntervalDesc2": "Sekundes starp metriķu uzņēmumiem",
+        "excludedMountsLabel": "Izslēgtās pievienošanas",
+        "defaultMountLabel": "Galvenais pievienojums",
+        "defaultMountDesc": "Pievienojums, ko disku karšu un panelu skats rāda pirmais. Atstājiet tukšu, lai izmantotu / vai pilnāk pievienoto disku.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Pielāgoti uzraudzītie ceļi",
+        "monitoredMountsDesc": "Pievienojiet ceļus, kas nav izveidoti kā atsevišķas pievienošanas, tostarp Home Assistant ceļi, piemēram, /config.",
+        "monitoredMountPathPlaceholder": "Ceļš (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Etiķete (neobligāts)",
+        "addMonitoredMount": "Pievienot ceļu",
+        "excludedMountsDesc": "Paslēpiet konkrētus pievienošanas punktus vai failu sistēmu tipus (piem., nfs, cifs) no šī servera diska lietošanas un brīdinājumiem.",
+        "excludedMountsPlaceholder": "Pievienošanas ceļš (/mnt/nas) vai failu sistēmas tips (nfs, cifs)",
+        "excludedMountsEmpty": "Nav izslēgtu pievienošanu. Rādītas visas atklātās failu sistēmas.",
+        "addExcludedMount": "Pievienot",
+        "visibleWidgets": "Redzamie logrīki",
+        "widgetsMovedToHostMetrics": "Kartes tagad tiek pievienotas, sakārtotas un izmēra mainītas tieši cilnē Servera metriķes. Atveriet šī servera Servera metriķes un izmantojiet pielāgošanu, lai izvēlētos, kuras kartes tiek rādītas.",
+        "hostNotFound": "Serveris nav atrasts",
+        "loadingHost": "Ielādē serveri..."
+      },
+      "homeWidgets": {
+        "noData": "Nav pieejamu datu",
+        "showCurrentValue": "Rādīt pašreizējo vērtību",
+        "chartMetric": "Mērvienība",
+        "metricRange": "Diapazons",
+        "host": "Resursdators",
+        "loading": "Ielādē...",
+        "metricCpu": "CPU",
+        "metricDisk": "Diska",
+        "metricHostname": "Resursdatora nosaukums",
+        "metricKernel": "Pamatkodols",
+        "metricMemory": "Atmiņa",
+        "metricNetwork": "Tīkls",
+        "metricOs": "OS",
+        "metricProcesses": "Procesi",
+        "metricProcessesRunning": "paloši",
+        "metricProcessesTotal": "kopā",
+        "metricUptime": "Darbības laiks",
+        "metricsNotAvailable": "Mērījumu dati nav pieejami",
+        "noHostSelected": "Nav izvēlēts resursdators",
+        "selectHost": "Izvēlieties resursdatoru..."
+      },
+      "terminalStatus": {
+        "unavailable": "Tiešraides statistika nav pieejama"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Diska"
+      },
+      "terminal": {
+        "connected": "Savienots"
+      },
+      "permissions": {
+        "use": {
+          "title": "Izmantot resursdatora mērījumus",
+          "description": "Skatīt resursu rādītājus un izmantot resursu pārvaldniekus (procesus, veselības pārbaudes un citus) resursos, kurus varat sasniegt."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Vēstures paraugu ņemšanas intervāls (sekundēs)",
+            "description": "Cik bieži paraugi tiek saglabāti vēstures diagrammām, ja vien hosts nepiešķir savu intervālu. Tiešraides skati pārvalda zemāk esošie tiešraides iestatījumi."
+          },
+          "historyRetentionDays": {
+            "label": "Vēstures saglabāšana (dienas)",
+            "description": "Cik ilgi mērījumu dati tiek saglabāti vēstures diagrammām."
+          },
+          "liveEnabled": {
+            "label": "Atjauninājumi tiešraidē",
+            "description": "Ļauj lietotājiem atvērt vieglo CPU, atmiņas, tīkla un procesu tiešraides skatu. Atšķiras no vēstures paraugu ņemšanas intervāla."
+          },
+          "liveMinInterval": {
+            "label": "Minimālais atjauninājumu biežums (sekundes)",
+            "description": "Ātrākais temps, ar kādu hosts tiek paraugāts tiešraides atjauninājumiem, neatkarīgi no tā, cik lietotāju vai cilņu skatās. Lietotāji var izvēlēties lēnākus tempus; ātrāka izvēle tiek paaugstināta līdz šim minimumam."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Laika formāts",
+            "h24": "24 stundas",
+            "h12": "12 stundas"
+          },
+          "temperatureUnit": {
+            "label": "Temperatūras mērvienība",
+            "description": "Kā temperatūra tiek rādīta resursdatora mērījumos.",
+            "celsius": "Celsija",
+            "fahrenheit": "Farenheita"
+          },
+          "liveInterval": {
+            "label": "Atjauninājumu biežums",
+            "description": "Cik bieži CPU, atmiņa, tīkls un procesi atjauninās Host Metrics cilnē, termināļa rīkjoslā, kā arī instrumentu panelī un sākumlapas logrīkos (tie nekad neatjauninās ātrāk kā ik pēc 5 sekundēm). Katrs atjauninājums lasa /proc hostā. Nekad nav ātrāk par servera minimālo tiešraides atjauninājumu biežumu. Izslēgts saglabā lēnāko regulāro paraugu ņemšanu.",
+            "off": "Izslēgts",
+            "s05": "Katras 0,5 sekundes",
+            "s1": "Katru sekundi",
+            "s2": "Ik pēc 2 sekundēm",
+            "s5": "Katru 5 sekundi"
+          },
+          "backgroundGraceS": {
+            "label": "Fona grācijas periods",
+            "description": "Cik ilgi lapa var būt slēpta (piemēram, pārslēdzoties ar alt-tab), pirms Host Metrics atvienojas no hosta. Atgriešanās šajā laikā saglabā savienojumu.",
+            "s0": "Atvienot tūlīt",
+            "s5": "5 sekundes",
+            "s10": "10 sekundes",
+            "s30": "30 sekundes",
+            "s60": "60 sekundes"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Vākt mērījumus"
+          },
+          "metricsInterval": {
+            "label": "Vēstures paraugu ņemšanas intervāls (sekundes)"
+          },
+          "enabledWidgets": {
+            "label": "Iespējotie logrīki"
+          },
+          "excludedMounts": {
+            "label": "Izslēgtie pievienojumi"
+          },
+          "monitoredMounts": {
+            "label": "Pārraugāmie ceļi"
+          },
+          "defaultMount": {
+            "label": "Galvenais pievienojums"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Resursdatora mērījumi",
+        "description": "Reāllaika CPU, atmiņas, diska, tīkla un GPU statistika, kā arī rīki hostu pārvaldībai."
+      },
+      "card": {
+        "title": "Aizņemātākie mezgli",
+        "loading": "Ielādē...",
+        "empty": "Vēl nav svaigu paraugu. Mezgli parādās šeit, tiklīdz tiek savākti to metriku dati, piemēram, kamēr ir atvērta mezgla statusa kartīte."
+      },
+      "operations": {
+        "health": {
+          "title": "Veselības pārbaudes"
+        }
+      }
     }
   }
 }

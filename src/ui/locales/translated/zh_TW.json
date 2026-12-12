@@ -5228,6 +5228,707 @@
         "running": "執行中",
         "exited": "已退出 ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "警示"
+      },
+      "permissions": {
+        "use": {
+          "title": "使用警示",
+          "description": "在收件匣中接收警示，並將其發送到您自己的頻道。"
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "一般",
+          "email": "電子郵件",
+          "mobile": "行動裝置應用程式"
+        },
+        "mobileHint": "已從 Termix 應用程式連結的手機。您可以在該應用程式的設定中關閉它，或調整其接收的通知類型。",
+        "admin": {
+          "announcements": {
+            "label": "Termix 公告",
+            "description": "在所有人的收件匣中顯示來自 Termix 團隊的新聞，例如安全通知和版本發布。"
+          },
+          "retentionDays": {
+            "label": "保留警示天數",
+            "description": "較舊的警示將從所有收件匣中移除。"
+          },
+          "smtpHost": {
+            "label": "SMTP 伺服器",
+            "description": "電子郵件頻道所需。留空以關閉電子郵件功能。",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP 連接埠",
+            "description": "通常為搭配 STARTTLS 的 587 或搭配 TLS 的 465。"
+          },
+          "smtpSecure": {
+            "label": "一開始就使用 TLS",
+            "description": "連接埠 465 請開啟。連接埠 587 請關閉，它會自動升級為 TLS。"
+          },
+          "smtpUser": {
+            "label": "SMTP 使用者名稱",
+            "description": "如果伺服器不需要登入，請留空。"
+          },
+          "smtpPassword": {
+            "label": "SMTP 密碼",
+            "description": "已加密儲存。"
+          },
+          "smtpFrom": {
+            "label": "寄件者地址",
+            "description": "警示發送的來源地址。",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "警示彈出視窗",
+            "description": "在使用 Termix 時，哪些新警示會彈出。它們一律會進入收件匣。",
+            "all": "所有警示",
+            "warning": "警告與嚴重",
+            "critical": "僅嚴重",
+            "off": "無"
+          },
+          "alwaysShowActions": {
+            "label": "始終顯示按鈕",
+            "description": "保持每個警示、頻道和規則下方的按鈕可見。關閉後僅在滑鼠懸停時顯示。"
+          }
+        }
+      },
+      "sections": {
+        "inbox": "收件匣",
+        "channels": "頻道",
+        "rules": "傳遞規則"
+      },
+      "severity": {
+        "info": "資訊",
+        "success": "成功",
+        "warning": "警告",
+        "critical": "嚴重"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "開啟",
+        "view": "檢視",
+        "viewInInbox": "在收件匣中檢視",
+        "close": "關閉",
+        "unread": "未讀",
+        "deliveryFailed_other": "{{count}} 個頻道失敗",
+        "markRead": "標記為已讀",
+        "markUnread": "標記為未讀",
+        "markAllRead": "全部標記為已讀",
+        "delete": "刪除",
+        "clearRead": "刪除已讀警示",
+        "cleared_other": "已刪除 {{count}} 則警示",
+        "filterAll": "全部",
+        "filterUnread": "未讀",
+        "anySeverity": "任何嚴重程度",
+        "anySource": "任何來源",
+        "openAll": "在新分頁中開啟",
+        "empty": "尚無警示。",
+        "emptyUnread": "您已讀完所有內容。",
+        "loadMore": "載入更多",
+        "deleteConfirm": "要刪除警示「{{title}}」嗎？",
+        "clearReadConfirm": "刪除所有已讀通知？",
+        "search": "搜尋通知",
+        "noMatches": "沒有符合搜尋條件的通知。"
+      },
+      "channels": {
+        "intro": "頻道是用來將通知送出 Termix 的管道。傳送規則會決定哪些通知使用這些頻道。",
+        "add": "新增頻道",
+        "edit": "編輯頻道",
+        "test": "傳送測試",
+        "testSent": "測試通知已傳送",
+        "testFailed": "測試失敗：{{error}}",
+        "deleteConfirm": "刪除頻道「{{name}}」？",
+        "deleted": "頻道已刪除",
+        "empty": "尚無頻道。",
+        "enabled": "已啟用",
+        "needsSave": "此頻道需要重新開啟並儲存後才能傳送。",
+        "name": "名稱",
+        "nameRequired": "名稱為必填",
+        "type": "類型",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "Email"
+        },
+        "emailUnavailable": "Email 需要 SMTP 伺服器，這需要管理員在通知設定中設定。",
+        "webhookUrl": "URL",
+        "webhookHint": "每次通知都會收到 JSON 格式的內容。",
+        "method": "方法",
+        "headers": "標頭",
+        "headersHint": "每行一筆，格式為 Name: value。已儲存的值會隱藏，留空即可保留。",
+        "savedKeep": "已儲存。留空即可保留。",
+        "savedUrl": "已為 {{origin}} 儲存。留空即可保留。",
+        "bodyTemplate": "訊息主體範本（選填）",
+        "bodyTemplateHint": "自訂 JSON 訊息主體，適用於 Mattermost 等服務。請將變數加上引號：{{title}}、{{message}}、{{severity}}、{{category}}、{{source}}、{{link}}、{{hostName}}、{{hostId}}、{{ruleName}}、{{value}}、{{threshold}}、{{timestamp}}。留空則傳送標準訊息主體。",
+        "telegramToken": "Bot 權杖",
+        "telegramTokenHint": "在 Telegram 中透過 BotFather 建立 Bot，並貼上它提供的權杖。",
+        "telegramChat": "聊天室 ID",
+        "telegramChatHint": "要發布訊息的聊天室、群組或頻道，例如 -1001234567890 或 @mychannel。請先將 Bot 加入該聊天室。",
+        "ntfyServer": "伺服器 URL",
+        "ntfyTopic": "主題",
+        "ntfyToken": "存取權杖（選填）",
+        "slackUrl": "Slack webhook URL",
+        "slackHint": "在您的 Slack 工作區新增 Incoming Webhooks 應用程式，並選擇一個頻道。",
+        "teamsUrl": "Teams 工作流程 URL",
+        "teamsHint": "在 Teams 頻道中，新增「收到 webhook 要求時發布至頻道」的工作流程，並貼上其 URL。",
+        "gotifyServer": "伺服器 URL",
+        "gotifyToken": "應用程式權杖",
+        "gotifyTokenHint": "在 Gotify 的應用程式中建立一個應用程式，並貼上其權杖。",
+        "pushoverToken": "應用程式權杖",
+        "pushoverTokenHint": "在 pushover.net 建立一個應用程式，並貼上其 API 權杖。",
+        "pushoverUser": "使用者或群組金鑰",
+        "pushoverUserHint": "顯示在您的 pushover.net 儀表板上。",
+        "matrixServer": "Homeserver URL",
+        "matrixRoom": "房間 ID",
+        "matrixRoomHint": "房間設定、進階，例如 !abcdef:matrix.org。請先邀請機器人帳號加入房間。",
+        "matrixToken": "存取權杖",
+        "matrixTokenHint": "用於發布訊息的帳號存取權杖。請使用獨立的機器人帳號。",
+        "discordUrl": "Discord webhook URL",
+        "discordHint": "來自 Discord 頻道設定中的整合功能。",
+        "discordUsername": "顯示名稱（選填）",
+        "discordAvatar": "頭像 URL（選填）",
+        "emailTo": "傳送至",
+        "emailHint": "多個地址請以逗號分隔。",
+        "privateNetwork": "允許私人網路位址",
+        "privateNetworkHint": "僅適用於管理員在私人端點清單中允許的主機。"
+      },
+      "rules": {
+        "intro": "傳送規則會將符合條件的通知傳送至您的頻道。通知也會保留在收件匣中。",
+        "add": "新增規則",
+        "edit": "編輯規則",
+        "empty": "尚無規則，因此通知只會顯示在收件匣中。",
+        "needChannel": "請先新增頻道。",
+        "enabled": "已啟用",
+        "name": "名稱",
+        "nameRequired": "名稱為必填",
+        "match": "要傳送的通知",
+        "matchHint": "* 代表所有，automations.* 代表所有來自自動化的通知，或指定一種類型。",
+        "minSeverity": "至少",
+        "channels": "傳送至",
+        "channelRequired": "請至少選擇一個頻道",
+        "deleteConfirm": "刪除規則「{{name}}」？",
+        "everything": "所有",
+        "summary": "{{match}}，{{severity}} 或更高，傳送至 {{channels}}"
+      },
+      "actions": {
+        "cancel": "取消",
+        "save": "儲存",
+        "delete": "刪除"
+      },
+      "widget": {
+        "name": "通知動態",
+        "description": "您最新的通知，並提供快速標記為已讀的方式",
+        "maxItems": "最大項目數",
+        "showRead": "顯示已讀警示",
+        "allClear": "全部清除",
+        "loading": "載入中..."
+      },
+      "plugin": {
+        "name": "警示",
+        "description": "Termix 中所有警示的統一收件匣，可推送到 Webhook、ntfy、Discord 和電子郵件。"
+      },
+      "alertSettings": {
+        "title": "警示設定",
+        "display": "顯示"
+      },
+      "card": {
+        "title": "警示",
+        "denied": "您無法查看警示。"
+      },
+      "operations": {
+        "unread": {
+          "title": "未讀警示"
+        },
+        "send": {
+          "title": "傳送警示給我",
+          "alertTitle": "標題",
+          "body": "訊息",
+          "severity": "嚴重程度",
+          "info": "資訊",
+          "success": "成功",
+          "warning": "警告",
+          "critical": "嚴重"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "主機指標"
+      },
+      "hostMetrics": {
+        "collecting": "正在收集資料...",
+        "cpu": "CPU",
+        "memory": "記憶體",
+        "disk": "磁碟",
+        "uptime": "運行時間",
+        "processes": "程序",
+        "available": "可用",
+        "free": "剩餘",
+        "connecting": "連線中...",
+        "connectionFailed": "無法連線至伺服器",
+        "cpuCores_other": "{{count}} 核心",
+        "cpuUsage": "CPU 使用率",
+        "memoryUsage": "記憶體使用率",
+        "swapUsage": "Swap 使用量",
+        "swapUsed": "已使用",
+        "swapTotal": "總計",
+        "swapNone": "未設定 Swap",
+        "swapUnavailable": "Swap 指標不可用（僅限 Linux 主機）",
+        "swapHistoryFailed": "無法載入 Swap 使用歷史記錄",
+        "diskUsage": "磁碟使用率",
+        "selectFilesystem": "選擇檔案系統",
+        "temperature": "溫度",
+        "highestTemperature": "最高溫度",
+        "primaryTemperatureSensor": "主要感測器",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "未偵測到 GPU。NVIDIA 顯示卡需要安裝 NVIDIA 驅動程式（提供 nvidia-smi），AMD 顯示卡需要安裝 amdgpu 驅動程式。",
+          "driver": "驅動程式 {{version}}",
+          "utilization": "使用率",
+          "memory": "VRAM",
+          "temperature": "溫度",
+          "power": "功耗",
+          "fan": "風扇",
+          "processes": "GPU 程序",
+          "noProcesses": "沒有程序正在使用 GPU"
+        },
+        "totpFailed": "TOTP 驗證失敗",
+        "incorrectPassphrase": "金鑰密碼不正確，請再試一次。",
+        "noneAuthNotSupported": "主機指標不支援「none」驗證類型。",
+        "noHostSelected": "未選擇主機",
+        "systemInfo": "系統資訊",
+        "hostname": "主機名稱",
+        "operatingSystem": "作業系統",
+        "kernel": "核心",
+        "seconds": "秒",
+        "networkInterfaces": "網路介面",
+        "noInterfacesFound": "未找到網路介面",
+        "noProcessesFound": "未找到程序",
+        "processesTotal": "總計",
+        "processesRunning": "執行中",
+        "processesLoad": "負載",
+        "processesSearch": "搜尋程序",
+        "processesTree": "樹狀圖",
+        "processesCommand": "指令",
+        "processesNoMatch": "沒有符合的程序",
+        "cpuMix": "使用者 {{user}}% 系統 {{system}}% I/O {{iowait}}% 搶佔 {{steal}}%",
+        "memoryMix": "快取 {{cache}}G",
+        "loginStats": "SSH 登入統計",
+        "noRecentLoginData": "沒有近期的登入資料",
+        "ports": {
+          "title": "監聽埠",
+          "protocol": "通訊協定",
+          "port": "埠",
+          "address": "位址",
+          "process": "程序",
+          "search": "搜尋埠...",
+          "allProtocols": "全部",
+          "noData": "沒有監聽埠資料"
+        },
+        "firewall": {
+          "title": "防火牆",
+          "inactive": "非活躍",
+          "rules": "規則",
+          "noData": "沒有可用的防火牆資料",
+          "chains": "鏈"
+        },
+        "architecture": "架構",
+        "refresh": "重新整理",
+        "discardChanges": "捨棄所有變更",
+        "cardSettings": {
+          "title": "{{card}} 設定",
+          "chartSize": "圖表大小",
+          "compact": "精簡",
+          "regular": "一般",
+          "large": "大型",
+          "showCores": "顯示 CPU 核心",
+          "showCoreGraphs": "顯示各核心歷史圖表",
+          "showLoopback": "顯示回環介面",
+          "showLoad": "顯示負載平均值",
+          "showBreakdown": "顯示使用量明細",
+          "showDetails": "顯示詳細資訊",
+          "showProcesses": "顯示 GPU 程序",
+          "showSensors": "顯示感測器讀數",
+          "showFailedLogins": "顯示登入失敗記錄",
+          "defaults": "重設顯示設定",
+          "sizeHint": "寬度以網格欄位計，共 12 欄。留空高度即可自動適應內容。",
+          "widthColumns": "寬度（欄位數）",
+          "height": "高度（px）",
+          "auto": "自動",
+          "autoSize": "高度適應內容",
+          "narrower": "縮小卡片寬度",
+          "wider": "增加卡片寬度",
+          "shorter": "縮小卡片高度",
+          "taller": "增加卡片高度",
+          "showHardware": "顯示硬體詳細資訊",
+          "showSystemCounts": "顯示程序、執行緒、控制代碼數量與系統運行時間",
+          "showComposition": "顯示記憶體組成與提交計數器",
+          "showActivity": "顯示裝置速率與歷史圖表",
+          "showAddresses": "顯示 IP 位址與介面 DNS",
+          "showLink": "顯示適配器與連線詳細資訊"
+        },
+        "customize": "自訂版面配置",
+        "reset": "重設",
+        "tabLive": "即時",
+        "editModeInstructions": "拖曳卡片以移動。拖曳邊緣或右下角以調整大小。下方的卡片會自動移開。Ctrl+Z 復原，Ctrl+Y 重做。",
+        "health": {
+          "warning": "警告",
+          "failing": "失敗"
+        },
+        "grid": {
+          "addCard": "新增卡片",
+          "empty": "目前沒有卡片。請從清單中新增一個。",
+          "cards": "主機指標"
+        },
+        "undoLayout": "復原版面配置變更 (Ctrl+Z)",
+        "redoLayout": "重做版面配置變更 (Ctrl+Y)",
+        "transfer": {
+          "open": "匯出 / 匯入",
+          "title": "匯出與匯入",
+          "exportTitle": "匯出",
+          "exportHint": "將您的版面配置、健康檢查和儀表板範本儲存為檔案。匯入時會根據位址和使用者比對主機。",
+          "includeHistory": "包含歷史記錄",
+          "export": "下載檔案",
+          "importTitle": "匯入",
+          "importHint": "選擇由匯出功能建立的檔案。找不到對應的主機將被跳過。",
+          "overwrite": "取代現有的版面配置、檢查項目和範本",
+          "choose": "選擇檔案",
+          "invalidFile": "這不是主機指標的匯出檔案。",
+          "failed": "傳輸失敗。",
+          "result": "已匯入 {{imported}} 項，已更新 {{updated}} 項，已跳過 {{skipped}} 項，失敗 {{failed}} 項。"
+        },
+        "layoutTemplates": {
+          "open": "儀表板範本",
+          "emptyHint": "先儲存上方的目前儀表板版面配置，然後選擇要套用此配置的伺服器。",
+          "title": "儀表板版面配置範本",
+          "name": "範本名稱",
+          "create": "將目前版面配置儲存為範本",
+          "createHint": "複製此儀表板的卡片（{{count}} 個）、順序、尺寸、欄位與顯示設定。",
+          "template": "範本",
+          "choose": "選擇範本",
+          "empty": "尚無範本",
+          "loading": "正在載入範本與伺服器...",
+          "retry": "重新載入範本與伺服器",
+          "delete": "刪除",
+          "deleteTitle": "刪除範本",
+          "deleteDescription": "確定要刪除 {{name}} 嗎？已套用至伺服器的版面配置不會變更。",
+          "preview": "範本預覽",
+          "previewHint": "卡片：{{count}} 個。卡片位置、大小與顯示設定將被複製。",
+          "search": "依名稱或資料夾搜尋主機",
+          "noHosts": "沒有符合條件且擁有版面存取權的主機",
+          "selectHost": "選取 {{name}}",
+          "selectShown": "選取顯示的主機",
+          "clear": "清除選取",
+          "selected": "已選取 {{count}} 項（上限 {{max}}）",
+          "apply": "套用至已選取的主機",
+          "applyTitle": "套用範本（已選取 {{count}} 項）？",
+          "applyDescription": "將這些主機的儀表板版面替換為 {{name}}（卡片數：{{count}}）。其他使用者、健康檢查與主機採樣設定將保持不變。",
+          "behavior": "僅對您選取的主機版面套用一次，會替換其卡片、順序、尺寸、欄位與呈現設定。不會影響繼承關係或主機採樣設定。",
+          "results": "套用結果",
+          "summary": "完成：{{success}}；失敗：{{failed}}。失敗的主機將保留選取狀態以便重試。",
+          "result": "儀表板版面已替換",
+          "failed": "無法將版面套用至此主機。請再試一次。",
+          "errors": {
+            "invalid_id": "範本 ID 無效。請重新載入範本後再試一次。",
+            "invalid_template": "請檢查範本名稱與儀表板版面，然後再試一次。",
+            "invalid_hosts": "請選取 1 到 100 台主機。",
+            "template_not_found": "此範本已不存在。請重新載入範本後再試一次。",
+            "access_denied": "您已無法存取此主機。",
+            "save_failed": "無法儲存儀表板版面。請再試一次。"
+          },
+          "dimensions": "寬度：{{width}}；高度：{{height}}",
+          "span": "佔 12 欄中的 {{count}} 欄",
+          "legacySpan": "跨 {{count}} 欄",
+          "auto": "自動",
+          "on": "開啟",
+          "off": "關閉"
+        },
+        "managers": {
+          "healthCheck": "健康檢查",
+          "diskBreakdown": "磁碟分析",
+          "topMemory": "依記憶體排序",
+          "actionDone": "{{name}} 已更新",
+          "actionFailed": "動作失敗",
+          "editRequired": "您需要對此主機擁有編輯權限才能進行變更",
+          "working": "處理中...",
+          "noHealthChecks": "尚未設定任何健康檢查。",
+          "healthRun": "執行",
+          "healthName": "名稱",
+          "healthTarget": "主機／位址",
+          "healthAddCheck": "新增檢查項目",
+          "healthInterval": "檢查間隔（分鐘）",
+          "healthSaved": "健康檢查已儲存",
+          "healthMissingFields": "每個檢查項目都需要名稱以及目標或命令",
+          "healthScript": "腳本",
+          "healthCommand": "要在主機上執行的命令",
+          "healthKindStatus": "退出碼為 0 時視為通過",
+          "healthKindNumber": "數值",
+          "healthKindText": "顯示輸出內容",
+          "healthUnit": "單位",
+          "healthWarn": "警告閾值",
+          "healthCrit": "失敗閾值",
+          "healthBelow": "數值過低為異常",
+          "healthDashboard": "在儀表板上顯示",
+          "healthKindHint": {
+            "status": "當命令以退出碼 0 結束時視為通過，例如 systemctl is-active nginx",
+            "number": "讀取命令輸出的最後一個數字，例如 df --output=pcent /var/log | tail -1",
+            "text": "顯示命令輸出的第一行。若退出碼非零則視為失敗。"
+          }
+        },
+        "companion": {
+          "off": "此主機的效能指標已關閉。"
+        },
+        "performance": {
+          "unavailable": "不可用",
+          "yes": "是",
+          "no": "否",
+          "enabled": "已啟用",
+          "disabled": "已停用",
+          "model": "型號",
+          "currentGHz": "目前頻率",
+          "baseGHz": "基礎頻率",
+          "maxGHz": "最高回報頻率",
+          "sockets": "插槽",
+          "physicalCores": "實體核心",
+          "logicalCores": "邏輯處理器",
+          "virtualization": "虛擬化",
+          "l1Bytes": "L1 快取",
+          "l2Bytes": "L2 快取",
+          "l3Bytes": "L3 快取",
+          "processes": "程序",
+          "threads": "執行緒",
+          "handles": "控制代碼",
+          "linuxFileHandles": "開啟的檔案控制代碼（Linux 系統全域）",
+          "uptimeSeconds": "運行時間",
+          "logicalProcessor": "邏輯處理器 {{id}}",
+          "sectionHardware": "硬體",
+          "sectionCounters": "系統計數器",
+          "sectionCores": "邏輯處理器",
+          "sectionMemory": "記憶體詳細資訊",
+          "sectionLink": "網路介面卡",
+          "sectionAddresses": "位址",
+          "sectionActivity": "活動",
+          "coreHistoryUnavailable": "此主機無法取得邏輯處理器歷史記錄。",
+          "availableBytes": "可用",
+          "compressedBytes": "壓縮實體記憶體",
+          "committedBytes": "已承諾",
+          "commitLimitBytes": "承諾上限",
+          "cachedBytes": "已快取",
+          "pagedPoolBytes": "分頁記憶體池 (Windows)",
+          "nonpagedPoolBytes": "非分頁記憶體池 (Windows)",
+          "reclaimableSlabBytes": "可回收 slab (Linux)",
+          "unreclaimableSlabBytes": "不可回收 slab (Linux)",
+          "wiredBytes": "固定記憶體 (macOS)",
+          "installedBytes": "已安裝記憶體",
+          "hardwareReservedBytes": "硬體保留",
+          "speedMHz": "設定記憶體速度",
+          "slotsUsed": "已使用插槽數",
+          "slotsTotal": "硬體可用插槽數",
+          "memoryType": "記憶體類型",
+          "formFactor": "外形規格",
+          "linuxCommitted": "已承諾虛擬記憶體 (Linux)",
+          "linuxCached": "頁面快取 + 緩衝區 (Linux)",
+          "darwinCached": "檔案支援頁面 (macOS)",
+          "capacityBytes": "裝置容量",
+          "formattedBytes": "格式化卷容量",
+          "system": "系統磁碟",
+          "pagefile": "頁面檔磁碟",
+          "media": "媒體類型",
+          "bus": "匯流排",
+          "activePercent": "活動時間",
+          "readBps": "讀取吞吐量",
+          "writeBps": "寫入吞吐量",
+          "latencyMs": "平均傳輸延遲",
+          "physicalDisks": "實體裝置",
+          "diskDistinction": "上方的檔案系統空間使用率並非裝置活動時間。下方的活動圖表使用實體裝置計數器。",
+          "adapterDetails": "介面卡詳細資訊",
+          "type": "介面類型",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "介面 DNS 伺服器",
+          "linkMbps": "回報的連線速度",
+          "mac": "MAC 位址",
+          "duplex": "雙工模式",
+          "receive": "接收",
+          "send": "傳送",
+          "compositionLabel": "記憶體組成：已使用 {{used}}，可用 {{available}}",
+          "compositionHint": "已使用 / 可用。若報告壓縮記憶體，則屬於已使用記憶體的一部分；快取計數器有重疊，因此單獨列出。"
+        },
+        "hostPage": {
+          "totp": "開啟一次主機指標以登入此主機。",
+          "failed": "無法從此主機讀取指標。"
+        }
+      },
+      "metricsHistory": {
+        "download": "接收",
+        "upload": "傳送",
+        "noData": "此時間範圍內無歷史資料。"
+      },
+      "hosts": {
+        "tabHostMetrics": "主機指標",
+        "metricsCollectionLabel": "指標收集",
+        "enableMetricsLabel": "啟用指標",
+        "enableMetricsDesc": "從此主機收集 CPU、RAM、磁碟及其他指標",
+        "useGlobalMetrics": "使用全域間隔",
+        "useGlobalMetricsDesc": "使用伺服器全域的指標間隔覆蓋設定",
+        "metricsIntervalS": "指標間隔（秒）",
+        "metricsIntervalDesc2": "指標快照之間的秒數",
+        "excludedMountsLabel": "排除的掛載點",
+        "defaultMountLabel": "主要掛載點",
+        "defaultMountDesc": "磁碟卡片與儀表板會優先顯示的掛載點。留空則使用 / 或空間最充足的掛載點。",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "自訂監控路徑",
+        "monitoredMountsDesc": "新增未顯示為獨立掛載點的路徑，包括 Home Assistant 的綁定掛載路徑（例如 /config）。",
+        "monitoredMountPathPlaceholder": "路徑（/config、/mnt/data）",
+        "monitoredMountLabelPlaceholder": "標籤（選填）",
+        "addMonitoredMount": "新增路徑",
+        "excludedMountsDesc": "在此主機的磁碟使用量與警示中，隱藏特定的掛載點或檔案系統類型（例如 nfs、cifs）。",
+        "excludedMountsPlaceholder": "掛載路徑（/mnt/nas）或檔案系統類型（nfs、cifs）",
+        "excludedMountsEmpty": "未排除任何掛載點。所有偵測到的檔案系統都會顯示。",
+        "addExcludedMount": "新增",
+        "visibleWidgets": "顯示的小工具",
+        "widgetsMovedToHostMetrics": "卡片現在可直接在「主機指標」分頁中新增、排列與調整大小。請開啟此主機的「主機指標」，並使用「自訂」功能選擇要顯示的卡片。",
+        "hostNotFound": "找不到主機",
+        "loadingHost": "正在載入主機..."
+      },
+      "homeWidgets": {
+        "noData": "無可用資料",
+        "showCurrentValue": "顯示目前數值",
+        "chartMetric": "指標",
+        "metricRange": "範圍",
+        "host": "主機",
+        "loading": "載入中...",
+        "metricCpu": "CPU",
+        "metricDisk": "磁碟",
+        "metricHostname": "主機名稱",
+        "metricKernel": "核心",
+        "metricMemory": "記憶體",
+        "metricNetwork": "網路",
+        "metricOs": "作業系統",
+        "metricProcesses": "程序",
+        "metricProcessesRunning": "執行中",
+        "metricProcessesTotal": "總計",
+        "metricUptime": "運作時間",
+        "metricsNotAvailable": "指標不可用",
+        "noHostSelected": "未選取主機",
+        "selectHost": "選取一台主機..."
+      },
+      "terminalStatus": {
+        "unavailable": "即時統計資料不可用"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "磁碟"
+      },
+      "terminal": {
+        "connected": "已連線"
+      },
+      "permissions": {
+        "use": {
+          "title": "使用主機指標",
+          "description": "查看主機指標，並對可連線的主機使用主機管理功能（程序、健康檢查等）。"
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "歷史採樣間隔（秒）",
+            "description": "歷史圖表儲存樣本的頻率，除非主機設定了自己的間隔。即時檢視由下方的即時設定控制。"
+          },
+          "historyRetentionDays": {
+            "label": "歷史記錄保留天數",
+            "description": "歷史圖表保留指標採樣資料的時間長度。"
+          },
+          "liveEnabled": {
+            "label": "即時更新",
+            "description": "允許使用者開啟 CPU、記憶體、網路與程序的輕量級即時檢視。與歷史採樣間隔分開。"
+          },
+          "liveMinInterval": {
+            "label": "即時更新最小間隔（秒）",
+            "description": "無論有多少使用者或分頁正在觀看，主機進行即時更新採樣的最快速度。使用者可以選擇較慢的頻率；較快的選擇會提高至此最小值。"
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "時間格式",
+            "h24": "24 小時制",
+            "h12": "12 小時制"
+          },
+          "temperatureUnit": {
+            "label": "溫度單位",
+            "description": "主機指標中溫度的顯示方式。",
+            "celsius": "攝氏",
+            "fahrenheit": "華氏"
+          },
+          "liveInterval": {
+            "label": "即時更新頻率",
+            "description": "主機指標分頁、終端機工具列、儀表板與首頁小工具中 CPU、記憶體、網路與程序更新的頻率（這些永遠不會快於每 5 秒一次）。每次更新都會讀取主機上的 /proc。永遠不會快於伺服器的即時更新最小值。關閉則保持較慢的常規採樣。",
+            "off": "關閉",
+            "s05": "每 0.5 秒",
+            "s1": "每秒",
+            "s2": "每 2 秒",
+            "s5": "每 5 秒"
+          },
+          "backgroundGraceS": {
+            "label": "背景寬限期",
+            "description": "頁面隱藏（例如切換視窗時）多久後，主機指標會與主機斷開連線。在此時間內返回可保持連線。",
+            "s0": "立即斷開連線",
+            "s5": "5 秒",
+            "s10": "10 秒",
+            "s30": "30 秒",
+            "s60": "60 秒"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "收集指標"
+          },
+          "metricsInterval": {
+            "label": "歷史採樣間隔（秒）"
+          },
+          "enabledWidgets": {
+            "label": "已啟用的小工具"
+          },
+          "excludedMounts": {
+            "label": "排除的掛載點"
+          },
+          "monitoredMounts": {
+            "label": "監控路徑"
+          },
+          "defaultMount": {
+            "label": "主要掛載點"
+          }
+        }
+      },
+      "plugin": {
+        "name": "主機指標",
+        "description": "即時 CPU、記憶體、磁碟、網路和 GPU 統計，以及管理主機的工具。"
+      },
+      "card": {
+        "title": "最忙碌的主機",
+        "loading": "載入中...",
+        "empty": "尚無近期樣本。主機在收集指標後會顯示在此處，例如當主機狀態卡片開啟時。"
+      },
+      "operations": {
+        "health": {
+          "title": "健康檢查"
+        }
+      }
     }
   }
 }

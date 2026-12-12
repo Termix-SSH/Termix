@@ -5341,6 +5341,710 @@
         "running": "Kører",
         "exited": "Afsluttet ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Advarsler"
+      },
+      "permissions": {
+        "use": {
+          "title": "Brug advarsler",
+          "description": "Modtag advarsler i indbakken og send dem til dine egne kanaler."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Generelt",
+          "email": "E-mail",
+          "mobile": "Mobilapp"
+        },
+        "mobileHint": "En telefon, der er koblet til fra Termix-appen. Slå den fra eller ændr, hvilke advarsler den modtager, i appens indstillinger.",
+        "admin": {
+          "announcements": {
+            "label": "Termix-meddelelser",
+            "description": "Vis nyheder fra Termix-teamet, såsom sikkerhedsmeddelelser og udgivelser, i alle brugeres indbakker."
+          },
+          "retentionDays": {
+            "label": "Gem advarsler i (dage)",
+            "description": "Ældre advarsler fjernes fra alle indbakker."
+          },
+          "smtpHost": {
+            "label": "SMTP-server",
+            "description": "Påkrævet for e-mail-kanaler. Lad være tomt for at slå e-mail fra.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP-port",
+            "description": "Normalt 587 med STARTTLS eller 465 med TLS."
+          },
+          "smtpSecure": {
+            "label": "Brug TLS fra start",
+            "description": "Slå til for port 465. Slå fra for 587, som opgraderer til TLS automatisk."
+          },
+          "smtpUser": {
+            "label": "SMTP-brugernavn",
+            "description": "Lad være tomt, hvis serveren ikke kræver login."
+          },
+          "smtpPassword": {
+            "label": "SMTP-adgangskode",
+            "description": "Gemt krypteret."
+          },
+          "smtpFrom": {
+            "label": "Afsenderadresse",
+            "description": "Den adresse, advarslerne sendes fra.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Advarselspopups",
+            "description": "Hvilke nye advarsler der vises som popups, mens du bruger Termix. De lander altid i indbakken.",
+            "all": "Alle advarsler",
+            "warning": "Advarsler og kritiske",
+            "critical": "Kun kritiske",
+            "off": "Ingen"
+          },
+          "alwaysShowActions": {
+            "label": "Vis altid knapper",
+            "description": "Hold knapperne under hver advarsel, kanal og regel synlige. Slå fra for kun at vise dem ved hover."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Indbakke",
+        "channels": "Kanaler",
+        "rules": "Leveringsregler"
+      },
+      "severity": {
+        "info": "Info",
+        "success": "Success",
+        "warning": "Advarsel",
+        "critical": "Kritisk"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Åbn",
+        "view": "Vis",
+        "viewInInbox": "Vis i indbakke",
+        "close": "Luk",
+        "unread": "Ulæst",
+        "deliveryFailed_one": "{{count}} kanal fejlede",
+        "deliveryFailed_other": "{{count}} kanaler fejlede",
+        "markRead": "Marker som læst",
+        "markUnread": "Marker som ulæst",
+        "markAllRead": "Marker alle som læst",
+        "delete": "Slet",
+        "clearRead": "Slet læste advarsler",
+        "cleared_one": "Slettede {{count}} advarsel",
+        "cleared_other": "Slettede {{count}} advarsler",
+        "filterAll": "Alle",
+        "filterUnread": "Ulæste",
+        "anySeverity": "Alle alvorlighedsgrader",
+        "anySource": "Alle kilder",
+        "openAll": "Åbn i en fane",
+        "empty": "Ingen advarsler endnu.",
+        "emptyUnread": "Du er helt opdateret.",
+        "loadMore": "Indlæs mere",
+        "deleteConfirm": "Slet advarslen {{title}}?",
+        "clearReadConfirm": "Slet alle læste advarsler?",
+        "search": "Søg i advarsler",
+        "noMatches": "Ingen advarsler matcher din søgning."
+      },
+      "channels": {
+        "intro": "Kanaler er, hvor advarsler kan sendes uden for Termix. Leveringsregler vælger, hvilke advarsler der bruger dem.",
+        "add": "Tilføj kanal",
+        "edit": "Rediger kanal",
+        "test": "Send en test",
+        "testSent": "Testadvarsel sendt",
+        "testFailed": "Test mislykkedes: {{error}}",
+        "deleteConfirm": "Slet kanalen \"{{name}}\"?",
+        "deleted": "Kanal slettet",
+        "empty": "Ingen kanaler endnu.",
+        "enabled": "Aktiveret",
+        "needsSave": "Denne kanal skal åbnes og gemmes igen, før den kan sende.",
+        "name": "Navn",
+        "nameRequired": "Navn er påkrævet",
+        "type": "Type",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "Email"
+        },
+        "emailUnavailable": "Email kræver en SMTP-server, som en administrator opsætter i Advarsels-indstillingerne.",
+        "webhookUrl": "URL",
+        "webhookHint": "Modtager en JSON-krop for hver advarsel.",
+        "method": "Metode",
+        "headers": "Headers",
+        "headersHint": "Én pr. linje, f.eks. Navn: værdi. En gemt værdi er skjult; lad den være tom for at beholde den.",
+        "savedKeep": "Gemt. Lad være tom for at beholde den",
+        "savedUrl": "Gemt for {{origin}}. Lad være tom for at beholde den",
+        "bodyTemplate": "Kropsskabelon (valgfrit)",
+        "bodyTemplateHint": "Din egen JSON-krop, til tjenester som Mattermost. Sæt værdier i anførselstegn: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Tom sender den standard krop.",
+        "telegramToken": "Bot-token",
+        "telegramTokenHint": "Opret en bot med BotFather i Telegram og indsæt tokenet, den giver dig.",
+        "telegramChat": "Chat-ID",
+        "telegramChatHint": "Chatten, gruppen eller kanalen, du vil poste i, f.eks. -1001234567890 eller @mychannel. Tilføj boten til den først.",
+        "ntfyServer": "Server-URL",
+        "ntfyTopic": "Emne",
+        "ntfyToken": "Adgangstoken (valgfrit)",
+        "slackUrl": "Slack webhook-URL",
+        "slackHint": "Tilføj en Incoming Webhooks-app til dit Slack-arbejdsområde og vælg en kanal.",
+        "teamsUrl": "Teams workflow-URL",
+        "teamsHint": "I Teams-kanalen skal du tilføje workflow'en \"Post to a channel when a webhook request is received\" og indsætte dens URL.",
+        "gotifyServer": "Server-URL",
+        "gotifyToken": "App-token",
+        "gotifyTokenHint": "Opret en app i Gotify under Apps og indsæt dens token.",
+        "pushoverToken": "Application token",
+        "pushoverTokenHint": "Opret en application på pushover.net og indsæt dens API-token.",
+        "pushoverUser": "Bruger- eller gruppenøgle",
+        "pushoverUserHint": "Vises på dit pushover.net-dashboard.",
+        "matrixServer": "Homeserver-URL",
+        "matrixRoom": "Rum-ID",
+        "matrixRoomHint": "Rumindstillinger, Avanceret, f.eks. !abcdef:matrix.org. Invitér bot-kontoen til rummet først.",
+        "matrixToken": "Adgangstoken",
+        "matrixTokenHint": "Adgangstoken for den konto, der poster. Brug en separat bot-konto.",
+        "discordUrl": "Discord webhook-URL",
+        "discordHint": "Fra kanalens indstillinger i Discord under Integrationer.",
+        "discordUsername": "Visningsnavn (valgfrit)",
+        "discordAvatar": "Avatar-URL (valgfrit)",
+        "emailTo": "Send til",
+        "emailHint": "Adskil flere adresser med kommaer.",
+        "privateNetwork": "Tillad en privat netværksadresse",
+        "privateNetworkHint": "Fungerer kun for værter, som en administrator tillader i listen over private endpoints."
+      },
+      "rules": {
+        "intro": "En leveringsregel sender matchende advarsler til dine kanaler. Advarsler forbliver også i indbakken.",
+        "add": "Tilføj regel",
+        "edit": "Rediger regel",
+        "empty": "Ingen regler endnu, så advarsler vises kun i indbakken.",
+        "needChannel": "Tilføj en kanal først.",
+        "enabled": "Aktiveret",
+        "name": "Navn",
+        "nameRequired": "Navn er påkrævet",
+        "match": "Advarsler der skal sendes",
+        "matchHint": "* for alt, automations.* for alt fra automationer, eller én præcis type.",
+        "minSeverity": "Mindst",
+        "channels": "Send til",
+        "channelRequired": "Vælg mindst én kanal",
+        "deleteConfirm": "Slet reglen \"{{name}}\"?",
+        "everything": "Alt",
+        "summary": "{{match}}, {{severity}} eller højere, til {{channels}}"
+      },
+      "actions": {
+        "cancel": "Annuller",
+        "save": "Gem",
+        "delete": "Slet"
+      },
+      "widget": {
+        "name": "Advarselsfeed",
+        "description": "Dine seneste advarsler med en hurtig måde at markere dem som læst på",
+        "maxItems": "Maks. antal elementer",
+        "showRead": "Vis læste advarsler",
+        "allClear": "Alt er klart",
+        "loading": "Indlæser..."
+      },
+      "plugin": {
+        "name": "Advarsler",
+        "description": "Én indbakke til alle advarsler i Termix, med levering til webhooks, ntfy, Discord og e-mail."
+      },
+      "alertSettings": {
+        "title": "Advarselsindstillinger",
+        "display": "Visning"
+      },
+      "card": {
+        "title": "Advarsler",
+        "denied": "Du kan ikke se advarsler."
+      },
+      "operations": {
+        "unread": {
+          "title": "Uleste advarsler"
+        },
+        "send": {
+          "title": "Send mig en advarsel",
+          "alertTitle": "Titel",
+          "body": "Besked",
+          "severity": "Alvorlighedsgrad",
+          "info": "Info",
+          "success": "Succes",
+          "warning": "Advarsel",
+          "critical": "Kritisk"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Værtmetrik"
+      },
+      "hostMetrics": {
+        "collecting": "Indsamler data...",
+        "cpu": "CPU",
+        "memory": "Hukommelse",
+        "disk": "Disk",
+        "uptime": "Oppetid",
+        "processes": "Processer",
+        "available": "Tilgængelig",
+        "free": "Fri",
+        "connecting": "Forbinder...",
+        "connectionFailed": "Kunne ikke oprette forbindelse til serveren",
+        "cpuCores_one": "{{count}} kerne",
+        "cpuCores_other": "{{count}} kerner",
+        "cpuUsage": "CPU-forbrug",
+        "memoryUsage": "Hukommelsesforbrug",
+        "swapUsage": "Swap-forbrug",
+        "swapUsed": "Brugt",
+        "swapTotal": "I alt",
+        "swapNone": "Ingen swap konfigureret",
+        "swapUnavailable": "Swap-metrics utilgængelige (kun Linux-værter)",
+        "swapHistoryFailed": "Kunne ikke indlæse historik for swap-forbrug",
+        "diskUsage": "Diskforbrug",
+        "selectFilesystem": "Vælg filsystem",
+        "temperature": "Temperatur",
+        "highestTemperature": "Højeste temperatur",
+        "primaryTemperatureSensor": "Primær sensor",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "Ingen GPU registreret. NVIDIA-kort kræver NVIDIA-driversoftwaren (den leverer nvidia-smi), AMD-kort kræver amdgpu-driversoftwaren.",
+          "driver": "Driver {{version}}",
+          "utilization": "Udnyttelse",
+          "memory": "VRAM",
+          "temperature": "Temp",
+          "power": "Strøm",
+          "fan": "Køler",
+          "processes": "GPU-processer",
+          "noProcesses": "Ingen processer bruger GPU'en"
+        },
+        "totpFailed": "TOTP-verificeringen mislykkedes",
+        "incorrectPassphrase": "Forkert adgangskode. Prøv venligst igen.",
+        "noneAuthNotSupported": "Værtmetrik understøtter ikke autentificeringstypen 'none'.",
+        "noHostSelected": "Ingen vært valgt",
+        "systemInfo": "Systeminformation",
+        "hostname": "Værtsnavn",
+        "operatingSystem": "Operativsystem",
+        "kernel": "Kernel",
+        "seconds": "sekunder",
+        "networkInterfaces": "Netværksgrænseflader",
+        "noInterfacesFound": "Ingen netværksgrænseflader fundet",
+        "noProcessesFound": "Ingen processer fundet",
+        "processesTotal": "i alt",
+        "processesRunning": "kører",
+        "processesLoad": "belastning",
+        "processesSearch": "Søg efter processer",
+        "processesTree": "Træ",
+        "processesCommand": "Kommando",
+        "processesNoMatch": "Ingen matchende processer",
+        "cpuMix": "bruger {{user}}% sys {{system}}% io {{iowait}}% steal {{steal}}%",
+        "memoryMix": "cache {{cache}}G",
+        "loginStats": "SSH-loginstatistik",
+        "noRecentLoginData": "Ingen seneste logindata",
+        "ports": {
+          "title": "Lytteporte",
+          "protocol": "Protokol",
+          "port": "Port",
+          "address": "Adresse",
+          "process": "Proces",
+          "search": "Søg efter porte...",
+          "allProtocols": "Alle",
+          "noData": "Ingen data om lytteporte"
+        },
+        "firewall": {
+          "title": "Brandvæg",
+          "inactive": "Inaktiv",
+          "rules": "regler",
+          "noData": "Ingen brandvægsdata tilgængelige",
+          "chains": "kæder"
+        },
+        "architecture": "Arkitektur",
+        "refresh": "Opdater",
+        "discardChanges": "Forkast alle ændringer",
+        "cardSettings": {
+          "title": "Indstillinger for {{card}}",
+          "chartSize": "Grafstørrelse",
+          "compact": "Kompakt",
+          "regular": "Normal",
+          "large": "Stor",
+          "showCores": "Vis CPU-kerner",
+          "showCoreGraphs": "Vis historikgrafer pr. kerne",
+          "showLoopback": "Vis loopback-grænseflader",
+          "showLoad": "Vis belastningsgennemsnit",
+          "showBreakdown": "Vis forbrugsoversigt",
+          "showDetails": "Vis detaljer",
+          "showProcesses": "Vis GPU-processer",
+          "showSensors": "Vis sensormålinger",
+          "showFailedLogins": "Vis mislykkede logins",
+          "defaults": "Nulstil visningsindstillinger",
+          "sizeHint": "Bredde angives i gitterkolonner ud af 12. Lad højden være tom for at tilpasse indholdet.",
+          "widthColumns": "Bredde i kolonner",
+          "height": "Højde i px",
+          "auto": "Automatisk",
+          "autoSize": "Tilpas højde til indhold",
+          "narrower": "Formindsk kortets bredde",
+          "wider": "Forøg kortets bredde",
+          "shorter": "Formindsk kortets højde",
+          "taller": "Forøg kortets højde",
+          "showHardware": "Vis hardwaredetaljer",
+          "showSystemCounts": "Vis antal processer, tråde, håndtag og driftstid",
+          "showComposition": "Vis hukommelsesopbygning og commit-tællere",
+          "showActivity": "Vis enhedsrater og historikgrafer",
+          "showAddresses": "Vis IP-adresser og grænseflade-DNS",
+          "showLink": "Vis adapter- og linkdetaljer"
+        },
+        "customize": "Tilpas layout",
+        "reset": "Nulstil",
+        "tabLive": "Live",
+        "editModeInstructions": "Træk i et kort for at flytte det. Træk i en kant eller det nederste højre hjørne for at ændre størrelse. Kort nedenfor flyttes ud af vejen. Ctrl+Z fortryder, Ctrl+Y gentager.",
+        "health": {
+          "warning": "Advarsel",
+          "failing": "Fejl"
+        },
+        "grid": {
+          "addCard": "Tilføj kort",
+          "empty": "Ingen kort endnu. Tilføj et fra listen.",
+          "cards": "Værtmetrik"
+        },
+        "undoLayout": "Fortryd layoutændring (Ctrl+Z)",
+        "redoLayout": "Gentag layoutændring (Ctrl+Y)",
+        "transfer": {
+          "open": "Eksport / Import",
+          "title": "Eksport og import",
+          "exportTitle": "Eksport",
+          "exportHint": "Gemmer dine layouts, sundhedstjek og dashboard-skabeloner som en fil. Værter matches efter adresse og bruger ved import.",
+          "includeHistory": "Inkluder historik",
+          "export": "Download fil",
+          "importTitle": "Import",
+          "importHint": "Vælg en fil lavet af Eksport. Værter, der ikke findes her, springes over.",
+          "overwrite": "Erstat eksisterende layouts, tjek og skabeloner",
+          "choose": "Vælg fil",
+          "invalidFile": "Dette er ikke en eksportfil til Værtmetrik.",
+          "failed": "Overførslen mislykkedes.",
+          "result": "Importeret {{imported}}, opdateret {{updated}}, sprunget over {{skipped}}, mislykket {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Dashboard-skabeloner",
+          "emptyHint": "Gem det aktuelle dashboard-layout ovenfor, og vælg derefter værter, det skal anvendes på.",
+          "title": "Dashboard-layoutskabeloner",
+          "name": "Skabelonnavn",
+          "create": "Gem aktuelt layout som skabelon",
+          "createHint": "Kopierer dette dashboards kort ({{count}}), rækkefølge, dimensioner, kolonner og visningsindstillinger.",
+          "template": "Skabelon",
+          "choose": "Vælg en skabelon",
+          "empty": "Ingen skabeloner endnu",
+          "loading": "Indlæser skabeloner og værter...",
+          "retry": "Genindlæs skabeloner og værter",
+          "delete": "Slet",
+          "deleteTitle": "Slet skabelon",
+          "deleteDescription": "Vil du slette {{name}}? Layouts, der allerede er anvendt på værter, ændres ikke.",
+          "preview": "Skabelonforhåndsvisning",
+          "previewHint": "Kort: {{count}}. Kortpositioner, størrelser og visningsindstillinger kopieres.",
+          "search": "Find værter efter navn eller mappe",
+          "noHosts": "Ingen matchende værter med layoutadgang",
+          "selectHost": "Vælg {{name}}",
+          "selectShown": "Vælg viste værter",
+          "clear": "Ryd valg",
+          "selected": "{{count}} valgt (maksimum {{max}})",
+          "apply": "Anvend på valgte værter",
+          "applyTitle": "Anvend skabelon ({{count}} valgt)?",
+          "applyDescription": "Erstat dine dashboard-layouts på disse værter med {{name}} (kort: {{count}}). Andre brugere, sundhedstjek og indstillinger for værtsprøvetagning ændres ikke.",
+          "behavior": "Anvendes én gang på dine layout for valgte værter og erstatter deres kort, rækkefølge, dimensioner, søjler og præsentationsindstillinger. Ingen ændring af arv eller indstillinger for værtsprøvetagning.",
+          "results": "Resultater af anvendelse",
+          "summary": "Fuldført: {{success}}; mislykket: {{failed}}. Mislykkede værter forbliver valgt til gentagelse.",
+          "result": "Dashboard-layout erstattet",
+          "failed": "Kunne ikke anvende layoutet på denne vært. Prøv igen.",
+          "errors": {
+            "invalid_id": "Skabelon-ID'et er ugyldigt. Genindlæs skabeloner og prøv igen.",
+            "invalid_template": "Tjek skabelonnavnet og dashboard-layoutet, og prøv derefter igen.",
+            "invalid_hosts": "Vælg mellem 1 og 100 værter.",
+            "template_not_found": "Denne skabelon findes ikke længere. Genindlæs skabeloner og prøv igen.",
+            "access_denied": "Du har ikke længere adgang til denne vært.",
+            "save_failed": "Kunne ikke gemme dashboard-layoutet. Prøv igen."
+          },
+          "dimensions": "Bredde: {{width}}; højde: {{height}}",
+          "span": "{{count}} af 12 søjler",
+          "legacySpan": "{{count}} søjlespænd",
+          "auto": "Automatisk",
+          "on": "Tændt",
+          "off": "Slukket"
+        },
+        "managers": {
+          "healthCheck": "Sundhedstjek",
+          "diskBreakdown": "Diskopdeling",
+          "topMemory": "Top efter hukommelse",
+          "actionDone": "{{name}} opdateret",
+          "actionFailed": "Handling mislykkedes",
+          "editRequired": "Du skal have redigeradgang til denne vært for at ændre den",
+          "working": "Arbejder...",
+          "noHealthChecks": "Ingen sundhedstjek er konfigureret endnu.",
+          "healthRun": "Kør",
+          "healthName": "Navn",
+          "healthTarget": "Vært / adresse",
+          "healthAddCheck": "Tilføj kontrol",
+          "healthInterval": "Kontroller hver (minutter)",
+          "healthSaved": "Sundhedskontroller gemt",
+          "healthMissingFields": "Hvert tjek skal bruge et navn og et mål eller en kommando",
+          "healthScript": "Script",
+          "healthCommand": "Kommando, der skal køres på værten",
+          "healthKindStatus": "Bestå ved afslutningskode 0",
+          "healthKindNumber": "Tal",
+          "healthKindText": "Vis output",
+          "healthUnit": "Enhed",
+          "healthWarn": "Advar ved",
+          "healthCrit": "Mislykkes ved",
+          "healthBelow": "Lavt er dårligt",
+          "healthDashboard": "Vis på dashboard",
+          "healthKindHint": {
+            "status": "Består, når kommandoen afslutter med kode 0, f.eks. systemctl is-active nginx",
+            "number": "Læser det sidste tal, som kommandoen skriver ud, f.eks. df --output=pcent /var/log | tail -1",
+            "text": "Viser den første linje, som kommandoen skriver ud. Mislykkes ved en ikke-nul afslutningskode."
+          }
+        },
+        "companion": {
+          "off": "Målinger er deaktiveret for denne vært."
+        },
+        "performance": {
+          "unavailable": "Utilgængelig",
+          "yes": "Ja",
+          "no": "Nej",
+          "enabled": "Aktiveret",
+          "disabled": "Deaktiveret",
+          "model": "Model",
+          "currentGHz": "Nuværende frekvens",
+          "baseGHz": "Basisfrekvens",
+          "maxGHz": "Maksimal rapporteret frekvens",
+          "sockets": "Stik",
+          "physicalCores": "Fysiske kerner",
+          "logicalCores": "Logiske processorer",
+          "virtualization": "Virtualisering",
+          "l1Bytes": "L1-cache",
+          "l2Bytes": "L2-cache",
+          "l3Bytes": "L3-cache",
+          "processes": "Processer",
+          "threads": "Tråde",
+          "handles": "Håndtag",
+          "linuxFileHandles": "Åbne filhåndtag (Linux systemvidt)",
+          "uptimeSeconds": "Oppetidstid",
+          "logicalProcessor": "Logisk processor {{id}}",
+          "sectionHardware": "Maskinvare",
+          "sectionCounters": "Systemtellere",
+          "sectionCores": "Logiske processorer",
+          "sectionMemory": "Minnedetaljer",
+          "sectionLink": "Adapter",
+          "sectionAddresses": "Adresser",
+          "sectionActivity": "Aktivitet",
+          "coreHistoryUnavailable": "Historikk for logiske processorer er ikke tilgjengelig på denne verten.",
+          "availableBytes": "Tilgjengelig",
+          "compressedBytes": "Komprimert fysisk minne",
+          "committedBytes": "Reservert",
+          "commitLimitBytes": "Reserveringsgrense",
+          "cachedBytes": "Hurtigbuffer",
+          "pagedPoolBytes": "Paget pool (Windows)",
+          "nonpagedPoolBytes": "Ikkje-paget pool (Windows)",
+          "reclaimableSlabBytes": "Gjenopprettelig slab (Linux)",
+          "unreclaimableSlabBytes": "Ikkje-gjenopprettelig slab (Linux)",
+          "wiredBytes": "Fastlåst minne (macOS)",
+          "installedBytes": "Installert minne",
+          "hardwareReservedBytes": "Reservert av maskinvare",
+          "speedMHz": "Konfigurert minnehastighet",
+          "slotsUsed": "Benyttede spor",
+          "slotsTotal": "Tilgjengelige spor i maskinvaren",
+          "memoryType": "Minnetype",
+          "formFactor": "Formfaktor",
+          "linuxCommitted": "Reservert virtuell minne (Linux)",
+          "linuxCached": "Sidehurtigbuffer + buffere (Linux)",
+          "darwinCached": "Filbaserte sider (macOS)",
+          "capacityBytes": "Enhetens kapasitet",
+          "formattedBytes": "Formatert volumkapasitet",
+          "system": "Systemdisk",
+          "pagefile": "Sidefil-disk",
+          "media": "Medie",
+          "bus": "Bus",
+          "activePercent": "Aktiv tid",
+          "readBps": "Lesegjennomstrømning",
+          "writeBps": "Skrivegjennomstrømning",
+          "latencyMs": "Gjennomsnittlig overføringsforsinkelse",
+          "physicalDisks": "Fysiske enheter",
+          "diskDistinction": "Filsystemets bruken av plass ovenfor er ikke enhetens aktive tid. Aktivitetsdiagrammene nedenfor bruker tellere for fysiske enheter.",
+          "adapterDetails": "adapterdetaljer",
+          "type": "Grensesnitttype",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "DNS-tjenere for grensesnittet",
+          "linkMbps": "Rapportert linkhastighet",
+          "mac": "MAC-adresse",
+          "duplex": "Duplex",
+          "receive": "Motta",
+          "send": "Send",
+          "compositionLabel": "Minnesammensetning: {{used}} i bruk, {{available}} tilgjengelig",
+          "compositionHint": "I bruk / tilgjengelig. Komprimert minne, der rapportert, er en del av minnet i bruk; hurtigbuffertellere overlapper og er oppført separat."
+        },
+        "hostPage": {
+          "totp": "Åbn Værtmetrik én gang for at logge ind på denne vært.",
+          "failed": "Kunne ikke læse metrik fra denne vært."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Ingen historikdata tilgængelige for dette tidsrum."
+      },
+      "hosts": {
+        "tabHostMetrics": "Værtmetrik",
+        "metricsCollectionLabel": "Indsamling af metrik",
+        "enableMetricsLabel": "Aktivér metrik",
+        "enableMetricsDesc": "Indsaml CPU, RAM, disk og andre metrikker fra denne vært",
+        "useGlobalMetrics": "Brug global interval",
+        "useGlobalMetricsDesc": "Overskriv med den serveromspændende metrikinterval",
+        "metricsIntervalS": "Metrikinterval (s)",
+        "metricsIntervalDesc2": "Sekunder mellem metrik-snapshots",
+        "excludedMountsLabel": "Udelukkede mountpunkter",
+        "defaultMountLabel": "Hovedmontering",
+        "defaultMountDesc": "Den montering, som diskkortet og dashboards viser først. Lad være tom for at bruge / eller den fyldigste montering.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Brugerdefinerede overvågede stier",
+        "monitoredMountsDesc": "Tilføj stier, der ikke vises som separate mountpunkter, herunder bind-mounted Home Assistant-stier som /config.",
+        "monitoredMountPathPlaceholder": "Sti (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Etiket (valgfrit)",
+        "addMonitoredMount": "Tilføj sti",
+        "excludedMountsDesc": "Skjul specifikke mountpunkter eller filsystemtyper (f.eks. nfs, cifs) fra diskforbrug og advarsler for denne vært.",
+        "excludedMountsPlaceholder": "Mountsti (/mnt/nas) eller filsystemtype (nfs, cifs)",
+        "excludedMountsEmpty": "Ingen mountpunkter udelukket. Alle detekterede filsystemer vises.",
+        "addExcludedMount": "Tilføj",
+        "visibleWidgets": "Synlige widgets",
+        "widgetsMovedToHostMetrics": "Kort tilføjes, arrangeres og ændres nu i størrelse direkte i fanen Værtmetrik. Åbn Værtmetrik for denne vært og brug Tilpas for at vælge, hvilke kort der skal vises.",
+        "hostNotFound": "Vært ikke fundet",
+        "loadingHost": "Indlæser vært..."
+      },
+      "homeWidgets": {
+        "noData": "Ingen data tilgængelige",
+        "showCurrentValue": "Vis nuværende værdi",
+        "chartMetric": "Måling",
+        "metricRange": "Interval",
+        "host": "Vært",
+        "loading": "Indlæser...",
+        "metricCpu": "CPU",
+        "metricDisk": "Disk",
+        "metricHostname": "Værtsnavn",
+        "metricKernel": "Kerne",
+        "metricMemory": "Hukommelse",
+        "metricNetwork": "Netværk",
+        "metricOs": "OS",
+        "metricProcesses": "Processer",
+        "metricProcessesRunning": "kører",
+        "metricProcessesTotal": "i alt",
+        "metricUptime": "Oppetid",
+        "metricsNotAvailable": "Målinger er ikke tilgængelige",
+        "noHostSelected": "Ingen vært valgt",
+        "selectHost": "Vælg en vært..."
+      },
+      "terminalStatus": {
+        "unavailable": "Live-statistik er ikke tilgængelig"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Disk"
+      },
+      "terminal": {
+        "connected": "Forbundet"
+      },
+      "permissions": {
+        "use": {
+          "title": "Brug værtmålinger",
+          "description": "Se værtmetrik og brug værthåndteringerne (processer, sundhedstjek og mere) på værter, du kan nå."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Historikprøveinterval (sekunder)",
+            "description": "Hvor ofte prøver gemmes til historikdiagrammerne, medmindre værten indstiller sit eget interval. Live-visninger styres af live-indstillingerne nedenfor."
+          },
+          "historyRetentionDays": {
+            "label": "Historikbevaring (dage)",
+            "description": "Hvor længe måledata gemmes til historikdiagrammerne."
+          },
+          "liveEnabled": {
+            "label": "Live-opdateringer",
+            "description": "Gør det muligt for brugere at åbne den letvægts live-visning af CPU, hukommelse, netværk og processer. Adskilt fra historikprøveintervallet."
+          },
+          "liveMinInterval": {
+            "label": "Live-opdatering minimum (sekunder)",
+            "description": "Den hurtigste hastighed, hvormed en værte prøves for live-opdateringer, uanset hvor mange brugere eller faner der kigger. Brugere kan vælge langsommere hastigheder; en hurtigere valgmulighed hæves til dette minimum."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Tidsformat",
+            "h24": "24-timers",
+            "h12": "12-timers"
+          },
+          "temperatureUnit": {
+            "label": "Temperaturenhed",
+            "description": "Hvordan temperaturer vises i Værtmålinger.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Live-opdateringshastighed",
+            "description": "Hvor ofte CPU, hukommelse, netværk og processer opdateres i fanen Værtmetrikker, terminalværktøjslinjen og widgets på dashboardet og startside (disse går aldrig hurtigere end hvert 5. sekund). Hver opdatering læser /proc på værten. Aldrig hurtigere end serverens minimum for live-opdateringer. Slukket beholder den langsommere regelmæssige prøvetagning.",
+            "off": "Slukket",
+            "s05": "Hvert 0,5 sekund",
+            "s1": "Hvert sekund",
+            "s2": "Hvert 2. sekund",
+            "s5": "Hvert 5. sekund"
+          },
+          "backgroundGraceS": {
+            "label": "Nådeperiode i bakgrunnen",
+            "description": "Hvor lenge siden kan være skjult (for eksempel mens du alt-tabber) før Host Metrics kobler fra verten. Å komme tilbake innen denne tiden beholder tilkoblingen.",
+            "s0": "Koble fra umiddelbart",
+            "s5": "5 sekunder",
+            "s10": "10 sekunder",
+            "s30": "30 sekunder",
+            "s60": "60 sekunder"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Indsamle målinger"
+          },
+          "metricsInterval": {
+            "label": "Historikprøveinterval (sekunder)"
+          },
+          "enabledWidgets": {
+            "label": "Aktiverede widgets"
+          },
+          "excludedMounts": {
+            "label": "Udelukkede monteringspunkter"
+          },
+          "monitoredMounts": {
+            "label": "Overvågede stier"
+          },
+          "defaultMount": {
+            "label": "Hovedmontering"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Værtmålinger",
+        "description": "Live CPU-, hukommelses-, disk-, netværks- og GPU-statistik samt værktøjer til at administrere dine værter."
+      },
+      "card": {
+        "title": "Mest travle værter",
+        "loading": "Indlæser...",
+        "empty": "Ingen recente prøver endnu. Værter vises her, når deres metrikker er indsamlet, f.eks. mens statuskortet for værten er åbent."
+      },
+      "operations": {
+        "health": {
+          "title": "Sundhedstjek"
+        }
+      }
     }
   }
 }

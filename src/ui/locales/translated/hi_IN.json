@@ -5341,6 +5341,710 @@
         "running": "चल रहा है",
         "exited": "बाहर निकला ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "अलर्ट"
+      },
+      "permissions": {
+        "use": {
+          "title": "अलर्ट का उपयोग करें",
+          "description": "इनबॉक्स में अलर्ट प्राप्त करें और उन्हें अपने चैनलों पर भेजें।"
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "सामान्य",
+          "email": "ईमेल",
+          "mobile": "मोबाइल ऐप"
+        },
+        "mobileHint": "Termix ऐप से लिंक किया गया फ़ोन। ऐप की सेटिंग्स में जाकर इसे बंद करें या यह बदलें कि इस पर कौन-सी अलर्ट आती हैं।",
+        "admin": {
+          "announcements": {
+            "label": "Termix घोषणाएं",
+            "description": "सभी के इनबॉक्स में Termix टीम की ओर से समाचार, जैसे सुरक्षा सूचनाएं और रिलीज, दिखाएं।"
+          },
+          "retentionDays": {
+            "label": "अलर्ट रखें (दिन)",
+            "description": "पुराने अलर्ट सभी इनबॉक्स से हटा दिए जाएंगे।"
+          },
+          "smtpHost": {
+            "label": "SMTP सर्वर",
+            "description": "ईमेल चैनलों के लिए आवश्यक। ईमेल बंद करने के लिए खाली छोड़ दें।",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP पोर्ट",
+            "description": "आमतौर पर STARTTLS के साथ 587 या TLS के साथ 465।"
+          },
+          "smtpSecure": {
+            "label": "शुरुआत से ही TLS का उपयोग करें",
+            "description": "पोर्ट 465 के लिए इसे चालू करें। 587 के लिए इसे बंद रखें, जो स्वचालित रूप से TLS पर अपग्रेड होता है।"
+          },
+          "smtpUser": {
+            "label": "SMTP उपयोगकर्ता नाम",
+            "description": "यदि सर्वर को लॉगिन की आवश्यकता नहीं है तो खाली छोड़ दें।"
+          },
+          "smtpPassword": {
+            "label": "SMTP पासवर्ड",
+            "description": "एन्क्रिप्टेड रूप में संग्रहीत।"
+          },
+          "smtpFrom": {
+            "label": "प्रेषक पता",
+            "description": "अलर्ट किस पते से आते हैं।",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "अलर्ट पॉपअप",
+            "description": "Termix का उपयोग करते समय कौन से नए अलर्ट पॉपअप होते हैं। वे हमेशा इनबॉक्स में आते हैं।",
+            "all": "सभी अलर्ट",
+            "warning": "चेतावनी और महत्वपूर्ण",
+            "critical": "केवल महत्वपूर्ण",
+            "off": "कोई नहीं"
+          },
+          "alwaysShowActions": {
+            "label": "हमेशा बटन दिखाएं",
+            "description": "प्रत्येक अलर्ट, चैनल और नियम के नीचे बटन दृश्यमान रखें। केवल होवर पर दिखाने के लिए इसे बंद करें।"
+          }
+        }
+      },
+      "sections": {
+        "inbox": "इनबॉक्स",
+        "channels": "चैनल",
+        "rules": "डिलीवरी नियम"
+      },
+      "severity": {
+        "info": "सूचना",
+        "success": "सफलता",
+        "warning": "चेतावनी",
+        "critical": "महत्वपूर्ण"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "खोलें",
+        "view": "देखें",
+        "viewInInbox": "इनबॉक्स में देखें",
+        "close": "बंद करें",
+        "unread": "अपठित",
+        "deliveryFailed_one": "{{count}} चैनल विफल",
+        "deliveryFailed_other": "{{count}} चैनल विफल",
+        "markRead": "पढ़ा हुआ चिह्नित करें",
+        "markUnread": "अपठित चिह्नित करें",
+        "markAllRead": "सभी को पढ़ा हुआ चिह्नित करें",
+        "delete": "हटाएं",
+        "clearRead": "पढ़े गए अलर्ट हटाएं",
+        "cleared_one": "{{count}} अलर्ट हटाया गया",
+        "cleared_other": "{{count}} अलर्ट हटाए गए",
+        "filterAll": "सभी",
+        "filterUnread": "अपठित",
+        "anySeverity": "कोई भी गंभीरता",
+        "anySource": "कोई भी स्रोत",
+        "openAll": "टैब में खोलें",
+        "empty": "अभी तक कोई अलर्ट नहीं।",
+        "emptyUnread": "आप सब कुछ पढ़ चुके हैं।",
+        "loadMore": "और लोड करें",
+        "deleteConfirm": "क्या आप अलर्ट {{title}} को हटाना चाहते हैं?",
+        "clearReadConfirm": "क्या सभी पढ़े गए अलर्ट हटाए जाएं?",
+        "search": "अलर्ट खोजें",
+        "noMatches": "आपकी खोज से मेल खाने वाला कोई अलर्ट नहीं मिला।"
+      },
+      "channels": {
+        "intro": "चैनल वे स्थान हैं जहां अलर्ट Termix के बाहर जा सकते हैं। डिलीवरी नियम तय करते हैं कि कौन से अलर्ट उनका उपयोग करते हैं।",
+        "add": "चैनल जोड़ें",
+        "edit": "चैनल संपादित करें",
+        "test": "टेस्ट भेजें",
+        "testSent": "टेस्ट अलर्ट भेजा गया",
+        "testFailed": "टेस्ट विफल: {{error}}",
+        "deleteConfirm": "क्या चैनल \"{{name}}\" हटाया जाए?",
+        "deleted": "चैनल हटाया गया",
+        "empty": "अभी तक कोई चैनल नहीं।",
+        "enabled": "सक्रिय",
+        "needsSave": "भेजने से पहले इस चैनल को फिर से खोलना और सहेजना होगा।",
+        "name": "नाम",
+        "nameRequired": "नाम आवश्यक है",
+        "type": "प्रकार",
+        "types": {
+          "webhook": "वेबहुक",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "ईमेल"
+        },
+        "emailUnavailable": "ईमेल के लिए एक SMTP सर्वर की आवश्यकता होती है, जिसे एक प्रशासक अलर्ट सेटिंग्स में सेटअप करता है।",
+        "webhookUrl": "URL",
+        "webhookHint": "हर अलर्ट के लिए एक JSON बॉडी प्राप्त करता है।",
+        "method": "विधि",
+        "headers": "हेडर",
+        "headersHint": "प्रत्येक पंक्ति में एक, जैसे नाम: मान। एक सहेजा गया मान छिपा रहता है, इसे बनाए रखने के लिए इसे खाली छोड़ दें।",
+        "savedKeep": "सहेजा गया। इसे बनाए रखने के लिए खाली छोड़ दें",
+        "savedUrl": "{{origin}} के लिए सहेजा गया। इसे बनाए रखने के लिए खाली छोड़ दें",
+        "bodyTemplate": "बॉडी टेम्पलेट (वैकल्पिक)",
+        "bodyTemplateHint": "अपना JSON बॉडी, Mattermost जैसे सेवाओं के लिए। मानों को उद्धरण चिह्नों में रखें: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}। खाली छोड़ने पर मानक बॉडी भेजी जाती है।",
+        "telegramToken": "बॉट टोकन",
+        "telegramTokenHint": "Telegram में BotFather के साथ एक बॉट बनाएं और जो टोकन वह आपको देता है उसे पेस्ट करें।",
+        "telegramChat": "चैट ID",
+        "telegramChatHint": "वह चैट, ग्रुप या चैनल जहाँ पोस्ट करना है, जैसे -1001234567890 या @mychannel। पहले उसमें बॉट को जोड़ें।",
+        "ntfyServer": "सर्वर URL",
+        "ntfyTopic": "विषय",
+        "ntfyToken": "एक्सेस टोकन (वैकल्पिक)",
+        "slackUrl": "Slack webhook URL",
+        "slackHint": "अपने Slack वर्कस्पेस में Incoming Webhooks ऐप जोड़ें और एक चैनल चुनें।",
+        "teamsUrl": "Teams workflow URL",
+        "teamsHint": "Teams चैनल में, वर्कफ़्लो 'Post to a channel when a webhook request is received' जोड़ें और उसका URL पेस्ट करें।",
+        "gotifyServer": "सर्वर URL",
+        "gotifyToken": "ऐप टोकन",
+        "gotifyTokenHint": "Gotify में Apps के तहत एक ऐप बनाएं और उसका टोकन पेस्ट करें।",
+        "pushoverToken": "एप्लिकेशन टोकन",
+        "pushoverTokenHint": "pushover.net पर एक एप्लिकेशन बनाएं और उसका API टोकन पेस्ट करें।",
+        "pushoverUser": "उपयोगकर्ता या समूह कुंजी",
+        "pushoverUserHint": "आपके pushover.net डैशबोर्ड पर दिखाया गया।",
+        "matrixServer": "होमसर्वर URL",
+        "matrixRoom": "रूम ID",
+        "matrixRoomHint": "रूम सेटिंग्स, एडवांस्ड, जैसे !abcdef:matrix.org। पहले बॉट खाते को रूम में आमंत्रित करें।",
+        "matrixToken": "एक्सेस टोकन",
+        "matrixTokenHint": "पोस्ट करने वाले खाते का एक्सेस टोकन। एक अलग बॉट खाता का उपयोग करें।",
+        "discordUrl": "Discord वेबहुक URL",
+        "discordHint": "Discord में चैनल की सेटिंग्स से, इंटीग्रेशन के तहत।",
+        "discordUsername": "प्रदर्शन नाम (वैकल्पिक)",
+        "discordAvatar": "अवतार URL (वैकल्पिक)",
+        "emailTo": "भेजें",
+        "emailHint": "एक से अधिक पते को कॉमा से अलग करें।",
+        "privateNetwork": "निजी नेटवर्क पते की अनुमति दें",
+        "privateNetworkHint": "केवल उन होस्ट के लिए काम करता है जिन्हें एक प्रशासक निजी एंडपॉइंट सूची में अनुमति देता है।"
+      },
+      "rules": {
+        "intro": "एक डिलीवरी नियम मिलान वाले अलर्ट को आपके चैनलों पर भेजता है। अलर्ट हमेशा इनबॉक्स में भी रहते हैं।",
+        "add": "नियम जोड़ें",
+        "edit": "नियम संपादित करें",
+        "empty": "अभी तक कोई नियम नहीं, इसलिए अलर्ट केवल इनबॉक्स में दिखाई देते हैं।",
+        "needChannel": "पहले एक चैनल जोड़ें।",
+        "enabled": "सक्रिय",
+        "name": "नाम",
+        "nameRequired": "नाम आवश्यक है",
+        "match": "भेजने के लिए अलर्ट",
+        "matchHint": "सभी के लिए *, ऑटोमेशन से सभी के लिए automations.*, या एक सटीक प्रकार।",
+        "minSeverity": "कम से कम",
+        "channels": "भेजें",
+        "channelRequired": "कम से कम एक चैनल चुनें",
+        "deleteConfirm": "क्या नियम \"{{name}}\" हटाया जाए?",
+        "everything": "सब कुछ",
+        "summary": "{{match}}, {{severity}} या उससे ऊपर, {{channels}} पर"
+      },
+      "actions": {
+        "cancel": "रद्द करें",
+        "save": "सहेजें",
+        "delete": "हटाएं"
+      },
+      "widget": {
+        "name": "अलर्ट फ़ीड",
+        "description": "आपके नवीनतम अलर्ट, उन्हें पढ़ा हुआ चिह्नित करने का एक तेज़ तरीके के साथ",
+        "maxItems": "अधिकतम आइटम",
+        "showRead": "पढ़े गए अलर्ट दिखाएं",
+        "allClear": "सब ठीक है",
+        "loading": "लोड हो रहा है..."
+      },
+      "plugin": {
+        "name": "अलर्ट",
+        "description": "Termix में हर अलर्ट के लिए एक इनबॉक्स, जिसमें वेबहुक, ntfy, Discord और ईमेल पर डिलीवरी शामिल है।"
+      },
+      "alertSettings": {
+        "title": "अलर्ट सेटिंग्स",
+        "display": "डिस्प्ले"
+      },
+      "card": {
+        "title": "अलर्ट",
+        "denied": "आप अलर्ट नहीं देख सकते।"
+      },
+      "operations": {
+        "unread": {
+          "title": "अनपढ़ अलर्ट"
+        },
+        "send": {
+          "title": "मुझे एक अलर्ट भेजें",
+          "alertTitle": "शीर्षक",
+          "body": "संदेश",
+          "severity": "गंभीरता",
+          "info": "जानकारी",
+          "success": "सफलता",
+          "warning": "चेतावनी",
+          "critical": "गंभीर"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "होस्ट मेट्रिक्स"
+      },
+      "hostMetrics": {
+        "collecting": "डेटा एकत्र किया जा रहा है...",
+        "cpu": "CPU",
+        "memory": "मेमोरी",
+        "disk": "डिस्क",
+        "uptime": "अपटाइम",
+        "processes": "प्रक्रियाएं",
+        "available": "उपलब्ध",
+        "free": "खाली",
+        "connecting": "कनेक्ट हो रहा है...",
+        "connectionFailed": "सर्वर से कनेक्ट करने में विफल",
+        "cpuCores_one": "{{count}} कोर",
+        "cpuCores_other": "{{count}} कोर",
+        "cpuUsage": "CPU उपयोग",
+        "memoryUsage": "मेमोरी उपयोग",
+        "swapUsage": "स्वैप उपयोग",
+        "swapUsed": "उपयोग किया गया",
+        "swapTotal": "कुल",
+        "swapNone": "कोई स्वैप कॉन्फ़िगर नहीं है",
+        "swapUnavailable": "स्वैप मेट्रिक्स अनुपलब्ध (केवल Linux होस्ट)",
+        "swapHistoryFailed": "स्वैप उपयोग का इतिहास लोड नहीं हो सका",
+        "diskUsage": "डिस्क उपयोग",
+        "selectFilesystem": "फ़ाइल सिस्टम चुनें",
+        "temperature": "तापमान",
+        "highestTemperature": "सबसे अधिक तापमान",
+        "primaryTemperatureSensor": "प्राथमिक सेंसर",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "कोई GPU नहीं मिला। NVIDIA कार्डों के लिए NVIDIA ड्राइवर (जो nvidia-smi प्रदान करता है) और AMD कार्डों के लिए amdgpu ड्राइवर की आवश्यकता होती है।",
+          "driver": "ड्राइवर {{version}}",
+          "utilization": "उपयोग",
+          "memory": "VRAM",
+          "temperature": "तापमान",
+          "power": "पावर",
+          "fan": "फैन",
+          "processes": "GPU प्रक्रियाएं",
+          "noProcesses": "कोई प्रक्रिया GPU का उपयोग नहीं कर रही है"
+        },
+        "totpFailed": "TOTP सत्यापन विफल",
+        "incorrectPassphrase": "गलत पासफ्रेज़। कृपया पुनः प्रयास करें।",
+        "noneAuthNotSupported": "होस्ट मेट्रिक्स 'none' प्रमाणीकरण प्रकार का समर्थन नहीं करता है।",
+        "noHostSelected": "कोई होस्ट नहीं चुना गया",
+        "systemInfo": "सिस्टम जानकारी",
+        "hostname": "होस्टनेम",
+        "operatingSystem": "ऑपरेटिंग सिस्टम",
+        "kernel": "कर्नेल",
+        "seconds": "सेकंड",
+        "networkInterfaces": "नेटवर्क इंटरफ़ेस",
+        "noInterfacesFound": "कोई नेटवर्क इंटरफ़ेस नहीं मिला",
+        "noProcessesFound": "कोई प्रक्रिया नहीं मिली",
+        "processesTotal": "कुल",
+        "processesRunning": "चल रहा है",
+        "processesLoad": "लोड",
+        "processesSearch": "प्रक्रियाएँ खोजें",
+        "processesTree": "वृक्ष",
+        "processesCommand": "कमांड",
+        "processesNoMatch": "कोई मिलती-जुलती प्रक्रिया नहीं",
+        "cpuMix": "उपयोगकर्ता {{user}}% सिस्टम {{system}}% I/O {{iowait}}% स्टील {{steal}}%",
+        "memoryMix": "कैश {{cache}}G",
+        "loginStats": "SSH लॉगिन सांख्यिकी",
+        "noRecentLoginData": "कोई हालिया लॉगिन डेटा नहीं",
+        "ports": {
+          "title": "लिस्टनिंग पोर्ट",
+          "protocol": "प्रोटोकॉल",
+          "port": "पोर्ट",
+          "address": "पता",
+          "process": "प्रक्रिया",
+          "search": "पोर्ट खोजें...",
+          "allProtocols": "सभी",
+          "noData": "कोई लिस्टनिंग पोर्ट डेटा नहीं"
+        },
+        "firewall": {
+          "title": "फ़ायरवॉल",
+          "inactive": "निष्क्रिय",
+          "rules": "नियम",
+          "noData": "कोई फ़ायरवॉल डेटा उपलब्ध नहीं",
+          "chains": "चेन"
+        },
+        "architecture": "आर्किटेक्चर",
+        "refresh": "रिफ्रेश",
+        "discardChanges": "सभी परिवर्तन रद्द करें",
+        "cardSettings": {
+          "title": "{{card}} सेटिंग्स",
+          "chartSize": "ग्राफ़ का आकार",
+          "compact": "संक्षिप्त",
+          "regular": "नियमित",
+          "large": "बड़ा",
+          "showCores": "CPU कोर दिखाएं",
+          "showCoreGraphs": "प्रति-कोर इतिहास ग्राफ़ दिखाएं",
+          "showLoopback": "लूपबैक इंटरफ़ेस दिखाएं",
+          "showLoad": "लोड औसत दिखाएं",
+          "showBreakdown": "उपयोग विवरण दिखाएं",
+          "showDetails": "विवरण दिखाएं",
+          "showProcesses": "GPU प्रक्रियाएं दिखाएं",
+          "showSensors": "सेंसर पठन दिखाएं",
+          "showFailedLogins": "असफल लॉगिन दिखाएं",
+          "defaults": "प्रस्तुति सेटिंग्स रीसेट करें",
+          "sizeHint": "चौड़ाई ग्रिड कॉलम में है, कुल 12 में से। सामग्री को फिट करने के लिए ऊंचाई खाली छोड़ दें।",
+          "widthColumns": "कॉलमों में चौड़ाई",
+          "height": "px में ऊंचाई",
+          "auto": "स्वचालित",
+          "autoSize": "सामग्री के अनुसार ऊंचाई फिट करें",
+          "narrower": "कार्ड की चौड़ाई कम करें",
+          "wider": "कार्ड की चौड़ाई बढ़ाएं",
+          "shorter": "कार्ड की ऊंचाई कम करें",
+          "taller": "कार्ड की ऊंचाई बढ़ाएं",
+          "showHardware": "हार्डवेयर विवरण दिखाएं",
+          "showSystemCounts": "प्रक्रिया, थ्रेड, हैंडल की संख्या और अपटाइम दिखाएं",
+          "showComposition": "मेमोरी संरचना और कमीट काउंटर दिखाएं",
+          "showActivity": "डिवाइस दरें और इतिहास ग्राफ़ दिखाएं",
+          "showAddresses": "IP पते और इंटरफ़ेस DNS दिखाएं",
+          "showLink": "एडाप्टर और लिंक विवरण दिखाएं"
+        },
+        "customize": "लेआउट कस्टमाइज़ करें",
+        "reset": "रीसेट",
+        "tabLive": "लाइव",
+        "editModeInstructions": "स्थानांतरित करने के लिए कार्ड को खींचें। आकार बदलने के लिए किनारे या निचले दाएं कोने को खींचें। नीचे के कार्ड रास्ता हटा देंगे। Ctrl+Z पूर्ववत करता है, Ctrl+Y पुनः करता है।",
+        "health": {
+          "warning": "चेतावनी",
+          "failing": "विफल"
+        },
+        "grid": {
+          "addCard": "कार्ड जोड़ें",
+          "empty": "अभी तक कोई कार्ड नहीं। सूची से एक जोड़ें।",
+          "cards": "होस्ट मेट्रिक्स"
+        },
+        "undoLayout": "लेआउट परिवर्तन पूर्ववत करें (Ctrl+Z)",
+        "redoLayout": "लेआउट परिवर्तन पुनः करें (Ctrl+Y)",
+        "transfer": {
+          "open": "निर्यात / आयात",
+          "title": "निर्यात और आयात",
+          "exportTitle": "निर्यात",
+          "exportHint": "अपने लेआउट, हेल्थ चेक और डैशबोर्ड टेम्पलेट को एक फ़ाइल के रूप में सेव करता है। आयात के दौरान होस्ट को पता और उपयोगकर्ता से मिलाया जाता है।",
+          "includeHistory": "इतिहास शामिल करें",
+          "export": "फ़ाइल डाउनलोड करें",
+          "importTitle": "आयात",
+          "importHint": "निर्यात द्वारा बनाई गई फ़ाइल चुनें। यहाँ न मिलने वाले होस्ट को छोड़ दिया जाएगा।",
+          "overwrite": "मौजूदा लेआउट, चेक और टेम्पलेट को बदलें",
+          "choose": "फ़ाइल चुनें",
+          "invalidFile": "यह एक होस्ट मेट्रिक्स निर्यात फ़ाइल नहीं है।",
+          "failed": "ट्रांसफ़र विफल रहा।",
+          "result": "{{imported}} आयातित, {{updated}} अपडेट किए गए, {{skipped}} छोड़े गए, {{failed}} विफल।"
+        },
+        "layoutTemplates": {
+          "open": "डैशबोर्ड टेम्पलेट",
+          "emptyHint": "ऊपर वर्तमान डैशबोर्ड लेआउट सेव करें, फिर इसे लागू करने के लिए होस्ट चुनें।",
+          "title": "डैशबोर्ड लेआउट टेम्पलेट",
+          "name": "टेम्पलेट का नाम",
+          "create": "वर्तमान लेआउट को टेम्पलेट के रूप में सेव करें",
+          "createHint": "इस डैशबोर्ड के कार्ड ({{count}}), क्रम, आयाम, कॉलम और प्रस्तुति सेटिंग्स की प्रतिलिपि बनाता है।",
+          "template": "टेम्पलेट",
+          "choose": "एक टेम्पलेट चुनें",
+          "empty": "अभी तक कोई टेम्पलेट नहीं",
+          "loading": "टेम्पलेट और होस्ट लोड हो रहे हैं...",
+          "retry": "टेम्पलेट और होस्ट रीलोड करें",
+          "delete": "हटाएं",
+          "deleteTitle": "टेम्पलेट हटाएं",
+          "deleteDescription": "{{name}} हटाएं? होस्ट पर पहले से लागू किए गए लेआउट नहीं बदलेंगे।",
+          "preview": "टेम्पलेट पूर्वावलोकन",
+          "previewHint": "कार्ड: {{count}}। कार्ड की स्थिति, आकार और प्रस्तुति सेटिंग्स की प्रतिलिपि की जाती है।",
+          "search": "नाम या फ़ोल्डर से होस्ट खोजें",
+          "noHosts": "लेआउट एक्सेस के साथ कोई मिलता-जुलता होस्ट नहीं",
+          "selectHost": "{{name}} चुनें",
+          "selectShown": "दिखाए गए होस्ट चुनें",
+          "clear": "चयन हटाएं",
+          "selected": "{{count}} चयनित (अधिकतम {{max}})",
+          "apply": "चयनित होस्ट पर लागू करें",
+          "applyTitle": "टेम्पलेट लागू करें ({{count}} चयनित)?",
+          "applyDescription": "इन होस्ट पर अपने डैशबोर्ड लेआउट को {{name}} (कार्ड: {{count}}) से बदलें। अन्य उपयोगकर्ता, हेल्थ चेक और होस्ट सैंपलिंग सेटिंग्स नहीं बदलेंगी।",
+          "behavior": "आपके चयनित-होस्ट लेआउट पर एक बार लागू होता है, उनके कार्ड, क्रम, आयाम, कॉलम और प्रस्तुति सेटिंग्स को बदल देता है। कोई विरासत या होस्ट सैंपलिंग सेटिंग्स नहीं बदलती।",
+          "results": "लागू करने के परिणाम",
+          "summary": "पूर्ण: {{success}}; विफल: {{failed}}। विफल होस्ट पुनः प्रयास के लिए चयनित रहते हैं।",
+          "result": "डैशबोर्ड लेआउट बदल दिया गया",
+          "failed": "इस होस्ट पर लेआउट लागू नहीं किया जा सका। पुनः प्रयास करें।",
+          "errors": {
+            "invalid_id": "टेम्पलेट ID अमान्य है। टेम्पलेट रीलोड करें और पुनः प्रयास करें।",
+            "invalid_template": "टेम्पलेट नाम और डैशबोर्ड लेआउट की जांच करें, फिर पुनः प्रयास करें।",
+            "invalid_hosts": "1 से 100 होस्ट चुनें।",
+            "template_not_found": "यह टेम्पलेट अब मौजूद नहीं है। टेम्पलेट रीलोड करें और पुनः प्रयास करें।",
+            "access_denied": "आपके पास अब इस होस्ट तक एक्सेस नहीं है।",
+            "save_failed": "डैशबोर्ड लेआउट सहेजा नहीं जा सका। पुनः प्रयास करें।"
+          },
+          "dimensions": "चौड़ाई: {{width}}; ऊंचाई: {{height}}",
+          "span": "12 कॉलम में से {{count}}",
+          "legacySpan": "{{count}} कॉलम स्पैन",
+          "auto": "स्वचालित",
+          "on": "चालू",
+          "off": "बंद"
+        },
+        "managers": {
+          "healthCheck": "हेल्थ चेक",
+          "diskBreakdown": "डिस्क विवरण",
+          "topMemory": "मेमोरी के अनुसार शीर्ष",
+          "actionDone": "{{name}} अपडेट किया गया",
+          "actionFailed": "कार्रवाई विफल",
+          "editRequired": "इसे बदलने के लिए आपको इस होस्ट पर संपादन पहुंच की आवश्यकता है",
+          "working": "काम कर रहा है...",
+          "noHealthChecks": "अभी तक कोई हेल्थ चेक कॉन्फ़िगर नहीं किया गया है।",
+          "healthRun": "चलाएं",
+          "healthName": "नाम",
+          "healthTarget": "होस्ट / पता",
+          "healthAddCheck": "चेक जोड़ें",
+          "healthInterval": "प्रत्येक (मिनट) में चेक करें",
+          "healthSaved": "हेल्थ चेक सेव किए गए",
+          "healthMissingFields": "प्रत्येक चेक के लिए एक नाम और एक लक्ष्य या कमांड की आवश्यकता होती है",
+          "healthScript": "स्क्रिप्ट",
+          "healthCommand": "होस्ट पर चलाने के लिए कमांड",
+          "healthKindStatus": "एग्जिट कोड 0 पर पास",
+          "healthKindNumber": "संख्या",
+          "healthKindText": "आउटपुट दिखाएं",
+          "healthUnit": "इकाई",
+          "healthWarn": "चेतावनी दें जब",
+          "healthCrit": "विफल जब",
+          "healthBelow": "कम बुरा है",
+          "healthDashboard": "डैशबोर्ड पर दिखाएं",
+          "healthKindHint": {
+            "status": "जब कमांड कोड 0 के साथ बाहर निकलता है तो पास हो जाता है, उदाहरण के लिए systemctl is-active nginx",
+            "number": "कमांड द्वारा प्रिंट की गई अंतिम संख्या पढ़ता है, उदाहरण के लिए df --output=pcent /var/log | tail -1",
+            "text": "कमांड द्वारा प्रिंट की गई पहली पंक्ति दिखाता है। शून्य से भिन्न एग्जिट कोड पर विफल हो जाता है।"
+          }
+        },
+        "companion": {
+          "off": "इस होस्ट के लिए मेट्रिक्स बंद हैं।"
+        },
+        "performance": {
+          "unavailable": "अनुपलब्ध",
+          "yes": "हाँ",
+          "no": "नहीं",
+          "enabled": "सक्षम",
+          "disabled": "अक्षम",
+          "model": "मॉडल",
+          "currentGHz": "वर्तमान आवृत्ति",
+          "baseGHz": "बेस आवृत्ति",
+          "maxGHz": "अधिकतम रिपोर्ट की गई आवृत्ति",
+          "sockets": "सॉकेट",
+          "physicalCores": "भौतिक कोर",
+          "logicalCores": "तार्किक प्रोसेसर",
+          "virtualization": "वर्चुअलाइजेशन",
+          "l1Bytes": "L1 कैश",
+          "l2Bytes": "L2 कैश",
+          "l3Bytes": "L3 कैश",
+          "processes": "प्रक्रियाएं",
+          "threads": "थ्रेड",
+          "handles": "हैंडल",
+          "linuxFileHandles": "खुले फ़ाइल हैंडल (Linux सिस्टम-वाइड)",
+          "uptimeSeconds": "अपटाइम",
+          "logicalProcessor": "लॉजिकल प्रोसेसर {{id}}",
+          "sectionHardware": "हार्डवेयर",
+          "sectionCounters": "सिस्टम काउंटर",
+          "sectionCores": "लॉजिकल प्रोसेसर",
+          "sectionMemory": "मेमोरी विवरण",
+          "sectionLink": "एडाप्टर",
+          "sectionAddresses": "पते",
+          "sectionActivity": "गतिविधि",
+          "coreHistoryUnavailable": "इस होस्ट पर लॉजिकल-प्रोसेसर इतिहास उपलब्ध नहीं है।",
+          "availableBytes": "उपलब्ध",
+          "compressedBytes": "संपीड़ित भौतिक मेमोरी",
+          "committedBytes": "कमिट किया गया",
+          "commitLimitBytes": "कमिट सीमा",
+          "cachedBytes": "कैश किया गया",
+          "pagedPoolBytes": "पेज्ड पूल (Windows)",
+          "nonpagedPoolBytes": "नॉन-पेज्ड पूल (Windows)",
+          "reclaimableSlabBytes": "रिक्लेमेबल स्लेब (Linux)",
+          "unreclaimableSlabBytes": "अनरिक्लेमेबल स्लेब (Linux)",
+          "wiredBytes": "वायर्ड मेमोरी (macOS)",
+          "installedBytes": "इंस्टॉल की गई मेमोरी",
+          "hardwareReservedBytes": "हार्डवेयर आरक्षित",
+          "speedMHz": "कॉन्फ़िगर की गई मेमोरी गति",
+          "slotsUsed": "भरे गए स्लॉट",
+          "slotsTotal": "हार्डवेयर में उपलब्ध स्लॉट",
+          "memoryType": "मेमोरी प्रकार",
+          "formFactor": "फॉर्म फैक्टर",
+          "linuxCommitted": "कमिट की गई वर्चुअल मेमोरी (Linux)",
+          "linuxCached": "पेज कैश + बफ़र (Linux)",
+          "darwinCached": "फ़ाइल-बैक्ड पेज (macOS)",
+          "capacityBytes": "डिवाइस क्षमता",
+          "formattedBytes": "फॉर्मेटेड वॉल्यूम क्षमता",
+          "system": "सिस्टम डिस्क",
+          "pagefile": "पेजफ़ाइल डिस्क",
+          "media": "मीडिया",
+          "bus": "बस",
+          "activePercent": "सक्रिय समय",
+          "readBps": "रीड थ्रूपुट",
+          "writeBps": "राइट थ्रूपुट",
+          "latencyMs": "औसत ट्रांसफ़र लेटेंसी",
+          "physicalDisks": "भौतिक डिवाइस",
+          "diskDistinction": "ऊपर फ़ाइलसिस्टम स्पेस उपयोग डिवाइस सक्रिय समय नहीं है। नीचे दी गई गतिविधि ग्राफ़ भौतिक-डिवाइस काउंटर का उपयोग करती हैं।",
+          "adapterDetails": "एडाप्टर विवरण",
+          "type": "इंटरफ़ेस प्रकार",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "इंटरफ़ेस DNS सर्वर",
+          "linkMbps": "रिपोर्ट की गई लिंक गति",
+          "mac": "MAC पता",
+          "duplex": "डुप्लेक्स",
+          "receive": "प्राप्त करें",
+          "send": "भेजें",
+          "compositionLabel": "मेमोरी संरचना: {{used}} उपयोग में, {{available}} उपलब्ध",
+          "compositionHint": "उपयोग में / उपलब्ध। जहाँ रिपोर्ट किया जाता है, संपीड़ित मेमोरी उपयोग की गई मेमोरी का हिस्सा होती है; कैश काउंटर ओवरलैप करते हैं और अलग से सूचीबद्ध हैं।"
+        },
+        "hostPage": {
+          "totp": "इस होस्ट में साइन इन करने के लिए होस्ट मेट्रिक्स एक बार खोलें।",
+          "failed": "इस होस्ट से मेट्रिक्स पढ़ने में असमर्थ।"
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "इस समय सीमा के लिए कोई इतिहास डेटा उपलब्ध नहीं है।"
+      },
+      "hosts": {
+        "tabHostMetrics": "होस्ट मेट्रिक्स",
+        "metricsCollectionLabel": "मेट्रिक्स संग्रह",
+        "enableMetricsLabel": "मेट्रिक्स सक्षम करें",
+        "enableMetricsDesc": "इस होस्ट से CPU, RAM, डिस्क और अन्य मेट्रिक्स एकत्र करें",
+        "useGlobalMetrics": "वैश्विक अंतराल का उपयोग करें",
+        "useGlobalMetricsDesc": "सर्वर-व्यापी मेट्रिक्स अंतराल से अधिलेखित करें",
+        "metricsIntervalS": "मेट्रिक्स अंतराल (सेकंड)",
+        "metricsIntervalDesc2": "मेट्रिक्स स्नैपशॉट के बीच सेकंड",
+        "excludedMountsLabel": "बहिष्कृत माउंट",
+        "defaultMountLabel": "मुख्य माउंट",
+        "defaultMountDesc": "वह माउंट जो डिस्क कार्ड और डैशबोर्ड सबसे पहले दिखाते हैं। / या सबसे अधिक खाली जगह वाला माउंट उपयोग करने के लिए इसे खाली छोड़ दें।",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "कस्टम निगरानी वाले पथ",
+        "monitoredMountsDesc": "उन पथों को जोड़ें जो अलग-अलग माउंट के रूप में प्रदर्शित नहीं होते हैं, जिसमें बाइंड-माउंटेड Home Assistant पथ जैसे /config शामिल हैं।",
+        "monitoredMountPathPlaceholder": "पथ (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "लेबल (वैकल्पिक)",
+        "addMonitoredMount": "पथ जोड़ें",
+        "excludedMountsDesc": "इस होस्ट के लिए डिस्क उपयोग और अलर्ट से विशिष्ट माउंट पॉइंट या फ़ाइल सिस्टम प्रकार (जैसे nfs, cifs) को छिपाएं।",
+        "excludedMountsPlaceholder": "माउंट पथ (/mnt/nas) या फ़ाइल सिस्टम प्रकार (nfs, cifs)",
+        "excludedMountsEmpty": "कोई माउंट बहिष्कृत नहीं। सभी पहचाने गए फ़ाइल सिस्टम दिखाए जा रहे हैं।",
+        "addExcludedMount": "जोड़ें",
+        "visibleWidgets": "दृश्यमान विजेट",
+        "widgetsMovedToHostMetrics": "कार्ड अब सीधे होस्ट मेट्रिक्स टैब में जोड़े, व्यवस्थित और आकार बदले जाते हैं। इस होस्ट के लिए होस्ट मेट्रिक्स खोलें और कस्टमाइज़ का उपयोग करके चुनें कि कौन से कार्ड दिखाए जाएं।",
+        "hostNotFound": "होस्ट नहीं मिला",
+        "loadingHost": "होस्ट लोड हो रहा है..."
+      },
+      "homeWidgets": {
+        "noData": "कोई डेटा उपलब्ध नहीं",
+        "showCurrentValue": "वर्तमान मान दिखाएं",
+        "chartMetric": "मेट्रिक",
+        "metricRange": "सीमा",
+        "host": "होस्ट",
+        "loading": "लोड हो रहा है...",
+        "metricCpu": "CPU",
+        "metricDisk": "डिस्क",
+        "metricHostname": "होस्टनेम",
+        "metricKernel": "कर्नेल",
+        "metricMemory": "मेमोरी",
+        "metricNetwork": "नेटवर्क",
+        "metricOs": "OS",
+        "metricProcesses": "प्रक्रियाएं",
+        "metricProcessesRunning": "चल रही हैं",
+        "metricProcessesTotal": "कुल",
+        "metricUptime": "अपटाइम",
+        "metricsNotAvailable": "मेट्रिक्स उपलब्ध नहीं हैं",
+        "noHostSelected": "कोई होस्ट चयनित नहीं है",
+        "selectHost": "एक होस्ट चुनें..."
+      },
+      "terminalStatus": {
+        "unavailable": "लाइव सांख्यिकी उपलब्ध नहीं है"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "डिस्क"
+      },
+      "terminal": {
+        "connected": "कनेक्ट किया गया"
+      },
+      "permissions": {
+        "use": {
+          "title": "होस्ट मेट्रिक्स का उपयोग करें",
+          "description": "होस्ट मेट्रिक्स देखें और उन होस्ट पर होस्ट मैनेजर (प्रक्रियाएं, हेल्थ चेक और अधिक) का उपयोग करें जिन तक आप पहुंच सकते हैं।"
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "इतिहास सैंपलिंग अंतराल (सेकंड)",
+            "description": "इतिहास चार्ट्स के लिए नमूने कितनी बार संग्रहीत किए जाते हैं, जब तक कि होस्ट अपना अंतराल सेट न करे। लाइव दृश्य नीचे दिए गए लाइव सेटिंग्स द्वारा नियंत्रित होते हैं।"
+          },
+          "historyRetentionDays": {
+            "label": "इतिहास संरक्षण (दिन)",
+            "description": "इतिहास चार्ट के लिए मेट्रिक्स नमूने कितनी देर तक रखे जाते हैं।"
+          },
+          "liveEnabled": {
+            "label": "लाइव अपडेट",
+            "description": "यह उपयोगकर्ताओं को CPU, मेमोरी, नेटवर्क और प्रक्रियाओं का हल्का लाइव दृश्य खोलने की अनुमति देता है। इतिहास सैंपलिंग अंतराल से अलग।"
+          },
+          "liveMinInterval": {
+            "label": "लाइव अपडेट न्यूनतम (सेकंड)",
+            "description": "चाहे कितने भी उपयोगकर्ता या टैब देख रहे हों, लाइव अपडेट के लिए होस्ट का नमूना लेने की अधिकतम गति। उपयोगकर्ता धीमी दरें चुन सकते हैं; तेज विकल्प को इस न्यूनतम तक बढ़ा दिया जाता है।"
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "समय प्रारूप",
+            "h24": "24-घंटे",
+            "h12": "12-घंटे"
+          },
+          "temperatureUnit": {
+            "label": "तापमान इकाई",
+            "description": "होस्ट मेट्रिक्स में तापमान कैसे दिखाए जाते हैं।",
+            "celsius": "सेल्सियस",
+            "fahrenheit": "फारेनहाइट"
+          },
+          "liveInterval": {
+            "label": "लाइव अपडेट दर",
+            "description": "Host Metrics टैब, टर्मिनल टूलबार, और डैशबोर्ड और होमपेज विजेट में CPU, मेमोरी, नेटवर्क और प्रक्रियाएं कितनी बार रिफ्रेश होती हैं (वे कभी भी 5 सेकंड से तेज नहीं जाते)। प्रत्येक अपडेट होस्ट पर /proc पढ़ता है। सर्वर के लाइव अपडेट न्यूनतम से कभी तेज नहीं। बंद रखने से धीमी नियमित सैंपलिंग बनी रहती है।",
+            "off": "बंद",
+            "s05": "हर 0.5 सेकंड में",
+            "s1": "हर सेकंड",
+            "s2": "हर 2 सेकंड",
+            "s5": "हर 5 सेकंड"
+          },
+          "backgroundGraceS": {
+            "label": "बैकग्राउंड ग्रेस पीरियड",
+            "description": "होस्ट मेट्रिक्स होस्ट से डिस्कनेक्ट होने से पहले पेज छिपा रह सकता है (जैसे जब आप अल्ट-टैब करते हैं)। इस समय के भीतर वापस आने से कनेक्शन बना रहता है।",
+            "s0": "तुरंत डिस्कनेक्ट करें",
+            "s5": "5 सेकंड",
+            "s10": "10 सेकंड",
+            "s30": "30 सेकंड",
+            "s60": "60 सेकंड"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "मेट्रिक्स एकत्र करें"
+          },
+          "metricsInterval": {
+            "label": "इतिहास सैंपलिंग अंतराल (सेकंड)"
+          },
+          "enabledWidgets": {
+            "label": "सक्षम विजेट"
+          },
+          "excludedMounts": {
+            "label": "बहिष्कृत माउंट"
+          },
+          "monitoredMounts": {
+            "label": "निगरानी वाले पथ"
+          },
+          "defaultMount": {
+            "label": "मुख्य माउंट"
+          }
+        }
+      },
+      "plugin": {
+        "name": "होस्ट मेट्रिक्स",
+        "description": "लाइव CPU, मेमोरी, डिस्क, नेटवर्क और GPU सांख्यिकी, साथ ही अपने होस्ट्स को प्रबंधित करने के लिए उपकरण।"
+      },
+      "card": {
+        "title": "सबसे व्यस्त होस्ट",
+        "loading": "लोड हो रहा है...",
+        "empty": "अभी तक कोई हालिया सैंपल नहीं। होस्ट तब दिखाई देते हैं जब उनके मेट्रिक्स एकत्र किए जाते हैं, जैसे कि जब होस्ट स्टेटस कार्ड खुला होता है।"
+      },
+      "operations": {
+        "health": {
+          "title": "हेल्थ चेक"
+        }
+      }
     }
   }
 }

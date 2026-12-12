@@ -5341,6 +5341,710 @@
         "running": "Töötamas",
         "exited": "Lõpetatud ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Hoiatused"
+      },
+      "permissions": {
+        "use": {
+          "title": "Hoiatuste kasutamine",
+          "description": "Saada hoiatusi postkasti ja edasta need oma kanalitele."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Üldine",
+          "email": "E-post",
+          "mobile": "Mobiilirakendus"
+        },
+        "mobileHint": "Telefon, mis on seotud Termixi rakendusega. Lülita see välja või muuda selle teavituste seadeid rakenduse seadetes.",
+        "admin": {
+          "announcements": {
+            "label": "Termixi teated",
+            "description": "Kuva kõigi kasutajate postkastis Termixi meeskonna uudiseid, nagu turvahoiatused ja uued versioonid."
+          },
+          "retentionDays": {
+            "label": "Hoiatuste säilitamine (päevi)",
+            "description": "Vananenud hoiatused eemaldatakse kõigi kasutajate postkastist."
+          },
+          "smtpHost": {
+            "label": "SMTP-server",
+            "description": "Nõutav e-posti kanalite jaoks. Jäta tühjaks, et e-post välja lülitada.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP-port",
+            "description": "Tavaliselt 587 koos STARTTLS-iga või 465 koos TLS-iga."
+          },
+          "smtpSecure": {
+            "label": "Kasuta TLS-i algselt",
+            "description": "Lülita sisse portaali 465 jaoks. Jäta välja portaali 587 jaoks, mis uuendab TLS-i automaatselt."
+          },
+          "smtpUser": {
+            "label": "SMTP-kasutajanimi",
+            "description": "Jäta tühjaks, kui server ei vaja sisselogimist."
+          },
+          "smtpPassword": {
+            "label": "SMTP-parool",
+            "description": "Salvestatud krüpteerituna."
+          },
+          "smtpFrom": {
+            "label": "Saaja aadress",
+            "description": "Aadress, kust hoiatused tulevad.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Hoiatuste hüpikud",
+            "description": "Millised uued hoiatused kuvatakse hüpikena Termixi kasutamise ajal. Need satuvad alati postkasti.",
+            "all": "Kõik hoiatused",
+            "warning": "Hoiatused ja kriitilised",
+            "critical": "Ainult kriitilised",
+            "off": "Ükski"
+          },
+          "alwaysShowActions": {
+            "label": "Kuva alati nupud",
+            "description": "Hoia nupud iga hoiatuse, kanali ja reegli all nähtaval. Lülita välja, et kuvada need ainult hiirega hõljutamisel."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Postkasti",
+        "channels": "Kanalid",
+        "rules": "Kohaletoimetamise reeglid"
+      },
+      "severity": {
+        "info": "Info",
+        "success": "Edukas",
+        "warning": "Hoiatus",
+        "critical": "Kriitiline"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Ava",
+        "view": "Vaata",
+        "viewInInbox": "Vaata postkastis",
+        "close": "Sulge",
+        "unread": "Lugemata",
+        "deliveryFailed_one": "{{count}} kanal ebaõnnestus",
+        "deliveryFailed_other": "{{count}} kanalit ebaõnnestus",
+        "markRead": "Märgi loetuks",
+        "markUnread": "Märgi lugematuks",
+        "markAllRead": "Märgi kõik loetuks",
+        "delete": "Kustuta",
+        "clearRead": "Kustuta loetud hoiatused",
+        "cleared_one": "Kustutatud {{count}} hoiatus",
+        "cleared_other": "Kustutatud {{count}} hoiatust",
+        "filterAll": "Kõik",
+        "filterUnread": "Lugemata",
+        "anySeverity": "Iga raskusaste",
+        "anySource": "Iga allikas",
+        "openAll": "Ava uuel vahelehel",
+        "empty": "Hoiatusi veel pole.",
+        "emptyUnread": "Oled kõige peal.",
+        "loadMore": "Laadi rohkem",
+        "deleteConfirm": "Kas kustutada hoiatus {{title}}?",
+        "clearReadConfirm": "Kustutada kõik loetud hoiatused?",
+        "search": "Otsi hoiatusi",
+        "noMatches": "Ükski hoiatus ei vasta teie otsingule."
+      },
+      "channels": {
+        "intro": "Kanaleid kasutatakse hoiatuste edastamiseks väljaspool Termixi. Edastusreeglid määravad, millised hoiatused neid kanaleid kasutavad.",
+        "add": "Lisa kanal",
+        "edit": "Muuda kanalit",
+        "test": "Saada test",
+        "testSent": "Testhoiatus saadetud",
+        "testFailed": "Test ebaõnnestus: {{error}}",
+        "deleteConfirm": "Kustutada kanal \"{{name}}\"?",
+        "deleted": "Kanal kustutatud",
+        "empty": "Kanaleid pole veel.",
+        "enabled": "Lubatud",
+        "needsSave": "Enne saatmist tuleb see kanal uuesti avada ja salvestada.",
+        "name": "Nimi",
+        "nameRequired": "Nimi on kohustuslik",
+        "type": "Tüüp",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "E-post"
+        },
+        "emailUnavailable": "E-posti saatmiseks on vaja SMTP-serverit, mille haldaja seadistab hoiatuste seadetes.",
+        "webhookUrl": "URL",
+        "webhookHint": "Saab iga hoiatuse kohta JSON-keha.",
+        "method": "Meetod",
+        "headers": "Päised",
+        "headersHint": "Üks rida, näiteks Nimi: väärtus. Salvestatud väärtus on peidetud, jäta see tühjaks, et seda säilitada.",
+        "savedKeep": "Salvestatud. Jäta tühjaks, et seda säilitada",
+        "savedUrl": "Salvestatud allikale {{origin}}. Jäta tühjaks, et seda säilitada",
+        "bodyTemplate": "Sisemall (valikuline)",
+        "bodyTemplateHint": "Oma JSON-sisemall, näiteks Mattermosti jaoks. Pane väärtused jutumärkidesse: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Tühi saadab standardse sisu.",
+        "telegramToken": "Boti token",
+        "telegramTokenHint": "Loo Telegramis BotFatheriga bot ja kleepi sinna antud token.",
+        "telegramChat": "Vestluse ID",
+        "telegramChatHint": "Vestlus, rühm või kanal, kuhu postitada, näiteks -1001234567890 või @mychannel. Lisa bot sinna enne.",
+        "ntfyServer": "Serveri URL",
+        "ntfyTopic": "Teema",
+        "ntfyToken": "Juurdepääsutoken (valikuline)",
+        "slackUrl": "Slacki webhooki URL",
+        "slackHint": "Lisa oma Slacki tööruumile Incoming Webhooks rakendus ja vali kanal.",
+        "teamsUrl": "Teamsi töövoogu URL",
+        "teamsHint": "Lisa Teamsi kanalis töövoog „Post to a channel when a webhook request is received” ja kopeeri selle URL.",
+        "gotifyServer": "Serveri URL",
+        "gotifyToken": "Rakenduse token",
+        "gotifyTokenHint": "Loo Gotify rakenduses Apps uus rakendus ja kopeeri selle token.",
+        "pushoverToken": "Rakenduse token",
+        "pushoverTokenHint": "Loo pushover.net aadressil rakendus ja kopeeri selle API token.",
+        "pushoverUser": "Kasutaja või grupi võti",
+        "pushoverUserHint": "Näidatakse sinu pushover.net juhtpaneelil.",
+        "matrixServer": "Koduserveri URL",
+        "matrixRoom": "Toa ID",
+        "matrixRoomHint": "Toa seaded, Täpsemad, näiteks !abcdef:matrix.org. Kutsu bota konto toa sisse enne.",
+        "matrixToken": "Juurdepääsutoken",
+        "matrixTokenHint": "Selle konto juurdepääsutoken, mis postitab. Kasuta eraldi bota kontot.",
+        "discordUrl": "Discordi webhooki URL",
+        "discordHint": "Leiate Discordi kanali seadetest, jaotistest Integratsioonid.",
+        "discordUsername": "Kuvamine nimi (valikuline)",
+        "discordAvatar": "Avaatari URL (valikuline)",
+        "emailTo": "Saada aadressile",
+        "emailHint": "Eraldage mitu aadressit koma abil.",
+        "privateNetwork": "Luba privaatse võrgu aadress",
+        "privateNetworkHint": "Töötab ainult hostidega, mille haldaja on lubanud privaatse lõpp-punkti nimekirjas."
+      },
+      "rules": {
+        "intro": "Edastusreegel saadab sobivad hoiatused teie kanalitele. Hoiatused jäävad alati ka postkasti.",
+        "add": "Lisa reegel",
+        "edit": "Muuda reeglit",
+        "empty": "Reegleid pole veel, seega kuvatakse hoiatused ainult postkasti.",
+        "needChannel": "Lisage esmalt kanal.",
+        "enabled": "Lubatud",
+        "name": "Nimi",
+        "nameRequired": "Nimi on kohustuslik",
+        "match": "Saadetavad hoiatused",
+        "matchHint": "* kõikidele, automations.* kõikidele automatiseerimistest pärit hoiatustele või üks täpne liik.",
+        "minSeverity": "Vähemalt",
+        "channels": "Saada aadressile",
+        "channelRequired": "Valige vähemalt üks kanal",
+        "deleteConfirm": "Kustutada reegel \"{{name}}\"?",
+        "everything": "Kõik",
+        "summary": "{{match}}, {{severity}} või kõrgem, aadressile {{channels}}"
+      },
+      "actions": {
+        "cancel": "Tühista",
+        "save": "Salvesta",
+        "delete": "Kustuta"
+      },
+      "widget": {
+        "name": "Hoiatuste voog",
+        "description": "Teie viimased hoiatused koos kiire viisiga märkida need loetuks",
+        "maxItems": "Maksimaalne arv",
+        "showRead": "Kuva loetud hoiatused",
+        "allClear": "Kõik korras",
+        "loading": "Laadimine..."
+      },
+      "plugin": {
+        "name": "Hoiatused",
+        "description": "Üks kirjavahetus igale Termixi hoiatusele, koos edastamisega webhookidele, ntfy-le, Discordile ja e-postile."
+      },
+      "alertSettings": {
+        "title": "Hoiatuste seaded",
+        "display": "Kuvamine"
+      },
+      "card": {
+        "title": "Hoiatused",
+        "denied": "Hoiatusi ei saa kuvada."
+      },
+      "operations": {
+        "unread": {
+          "title": "Lugemata hoiatused"
+        },
+        "send": {
+          "title": "Saada mulle hoiatus",
+          "alertTitle": "Pealkiri",
+          "body": "Sõnum",
+          "severity": "Tõsidusaste",
+          "info": "Teave",
+          "success": "Õnnestus",
+          "warning": "Hoiatus",
+          "critical": "Kriitiline"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Mõõdikud"
+      },
+      "hostMetrics": {
+        "collecting": "Andmete kogumine...",
+        "cpu": "CPU",
+        "memory": "Mälu",
+        "disk": "Ketas",
+        "uptime": "Ühendusaja pikkus",
+        "processes": "Protsessid",
+        "available": "Saadaval",
+        "free": "Vaba",
+        "connecting": "Ühenduse loomine...",
+        "connectionFailed": "Serveriga ühendumine ebaõnnestus",
+        "cpuCores_one": "{{count}} tuum",
+        "cpuCores_other": "{{count}} tuuma",
+        "cpuUsage": "CPU kasutus",
+        "memoryUsage": "Mälu kasutus",
+        "swapUsage": "Vahetusmälu kasutus",
+        "swapUsed": "Kasutatud",
+        "swapTotal": "Kokku",
+        "swapNone": "Vahetusmälu pole konfigureeritud",
+        "swapUnavailable": "Vahetusmälu meetrikad pole saadaval (ainult Linuxi hostidel)",
+        "swapHistoryFailed": "Vahetusmälu kasutuse ajalugu ei õnnestunud laadida",
+        "diskUsage": "Ketta kasutus",
+        "selectFilesystem": "Vali failisüsteem",
+        "temperature": "Temperatuur",
+        "highestTemperature": "Kõrgeim temperatuur",
+        "primaryTemperatureSensor": "Põhisensor",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "GPU-d ei tuvastatud. NVIDIA kaardid vajavad NVIDIA draiverit (mis pakub nvidia-smi), AMD kaardid vajavad amdgpu draiverit.",
+          "driver": "Draiver {{version}}",
+          "utilization": "Kasutusaste",
+          "memory": "VRAM",
+          "temperature": "Temp",
+          "power": "Võimsus",
+          "fan": "Ventilaator",
+          "processes": "GPU protsessid",
+          "noProcesses": "Ükski protsess ei kasuta GPU-d"
+        },
+        "totpFailed": "TOTP kinnitamine ebaõnnestus",
+        "incorrectPassphrase": "Vale paroolfraas. Proovi uuesti.",
+        "noneAuthNotSupported": "Mõõdikud ei toeta autentimistüüpi 'none'.",
+        "noHostSelected": "Ühtegi peremeesmasinat ei ole valitud",
+        "systemInfo": "Süsteemi teave",
+        "hostname": "Peremeesmasin",
+        "operatingSystem": "Operatsioonisüsteem",
+        "kernel": "Tuum",
+        "seconds": "sekundit",
+        "networkInterfaces": "Võrguliidesed",
+        "noInterfacesFound": "Ühtegi võrguliidest ei leitud",
+        "noProcessesFound": "Ühtegi protsessi ei leitud",
+        "processesTotal": "kokku",
+        "processesRunning": "töötav",
+        "processesLoad": "koormus",
+        "processesSearch": "Otsi protsesse",
+        "processesTree": "Puuvaade",
+        "processesCommand": "Käsk",
+        "processesNoMatch": "Ühtegi sobivat protsessi ei leitud",
+        "cpuMix": "kasutaja {{user}}% süsteem {{system}}% io {{iowait}}% varastatud {{steal}}%",
+        "memoryMix": "vahemälu {{cache}}G",
+        "loginStats": "SSH sisselogimise statistika",
+        "noRecentLoginData": "Viimaseid sisselogimise andmeid pole",
+        "ports": {
+          "title": "Kuulavad pordid",
+          "protocol": "Protokoll",
+          "port": "Port",
+          "address": "Aadress",
+          "process": "Protsess",
+          "search": "Otsi porte...",
+          "allProtocols": "Kõik",
+          "noData": "Kuulavate portide andmed puuduvad"
+        },
+        "firewall": {
+          "title": "Tulemüür",
+          "inactive": "Mitteaktiivne",
+          "rules": "reeglit",
+          "noData": "Tulemüüri andmed pole saadaval",
+          "chains": "ahelad"
+        },
+        "architecture": "Arhitektuur",
+        "refresh": "Värskenda",
+        "discardChanges": "Loobu kõikidest muudatustest",
+        "cardSettings": {
+          "title": "{{card}} seaded",
+          "chartSize": "Graafiku suurus",
+          "compact": "Kompaktne",
+          "regular": "Tavaline",
+          "large": "Suur",
+          "showCores": "Kuva protsessori tuumad",
+          "showCoreGraphs": "Kuva iga tuuma ajaloograafikud",
+          "showLoopback": "Kuva loopback-liidesed",
+          "showLoad": "Kuva koormuse keskmised",
+          "showBreakdown": "Kuva kasutuse jaotus",
+          "showDetails": "Kuva üksikasjad",
+          "showProcesses": "Kuva GPU protsessid",
+          "showSensors": "Kuva andurite lugemised",
+          "showFailedLogins": "Kuva ebaõnnestunud sisselogimised",
+          "defaults": "Lähtesta esituse seaded",
+          "sizeHint": "Laius on võrgustiku veergudes, kokku 12. Jäta kõrgus tühjaks, et mahutaks sisu.",
+          "widthColumns": "Laius veergudes",
+          "height": "Kõrgus px",
+          "auto": "Automaatne",
+          "autoSize": "Kohanda kõrgust sisu järgi",
+          "narrower": "Vähenda kaardi laius",
+          "wider": "Suurenda kaardi laius",
+          "shorter": "Vähenda kaardi kõrgus",
+          "taller": "Suurenda kaardi kõrgus",
+          "showHardware": "Kuva riistvara üksikasjad",
+          "showSystemCounts": "Kuva protsesside, lõimede, käepidemetega seotud arvud ja tööaeg",
+          "showComposition": "Kuva mälu koostis ja kinnituse loendurid",
+          "showActivity": "Kuva seadme kiirused ja ajaloograafikud",
+          "showAddresses": "Kuva IP-aadressid ja liidese DNS",
+          "showLink": "Kuva adapteri ja ühenduse üksikasjad"
+        },
+        "customize": "Kohanda paigutust",
+        "reset": "Lähtesta",
+        "tabLive": "Reaalajas",
+        "editModeInstructions": "Lohista kaarti selle liigutamiseks. Lohista serva või alumist paremat nurka selle suuruse muutmiseks. Kaardid allpool liiguvad teelt välja. Ctrl+Z võtab tagasi, Ctrl+Y taastab.",
+        "health": {
+          "warning": "Hoiatus",
+          "failing": "Rike"
+        },
+        "grid": {
+          "addCard": "Lisa kaart",
+          "empty": "Kaarte pole veel. Lisa üks nimekirjast.",
+          "cards": "Serveri meetrikad"
+        },
+        "undoLayout": "Võta paigutuse muudatus tagasi (Ctrl+Z)",
+        "redoLayout": "Taasta paigutuse muudatus (Ctrl+Y)",
+        "transfer": {
+          "open": "Ekspordi / Impordi",
+          "title": "Ekspordi ja impordi",
+          "exportTitle": "Ekspordi",
+          "exportHint": "Salvestab sinu paigutused, tervisekontrollid ja armatuurlaua mallid failina. Impordi käigus sobitatakse serverid aadressi ja kasutaja järgi.",
+          "includeHistory": "Kaasa ajalugu",
+          "export": "Laadi fail alla",
+          "importTitle": "Impordi",
+          "importHint": "Vali fail, mis on loodud Ekspordi funktsiooniga. Siit leitud serverid, mida ei leita, jäetakse vahele.",
+          "overwrite": "Asenda olemasolevad paigutused, kontrollid ja mallid",
+          "choose": "Vali fail",
+          "invalidFile": "See ei ole Serveri meetrikate ekspordifail.",
+          "failed": "Ülekande käigus tekkis viga.",
+          "result": "Imporditud {{imported}}, uuendatud {{updated}}, vahele jäetud {{skipped}}, ebaõnnestunud {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Juhtpaneeli mallid",
+          "emptyHint": "Salvesta ülaltoodud juhtpaneeli paigutus ja vali seejärel hostid, kellele seda rakendada.",
+          "title": "Juhtpaneeli paigutuse mallid",
+          "name": "Malli nimi",
+          "create": "Salvesta praegune paigutus mallina",
+          "createHint": "Kopeerib selle juhtpaneeli kaardid ({{count}}), järjekorra, mõõtmed, veerud ja esituse seaded.",
+          "template": "Mall",
+          "choose": "Vali mall",
+          "empty": "Malle pole veel",
+          "loading": "Laadin malle ja hoste...",
+          "retry": "Laadi malle ja hoste uuesti",
+          "delete": "Kustuta",
+          "deleteTitle": "Kustuta mall",
+          "deleteDescription": "Kustutada {{name}}? Hostidele juba rakendatud paigutused ei muutu.",
+          "preview": "Malli eelvaade",
+          "previewHint": "Kaardid: {{count}}. Kaartide asukohad, suurused ja esituse seaded kopeeritakse.",
+          "search": "Otsi peremeesmasinaid nime või kausta järgi",
+          "noHosts": "Ühtegi sobivat peremeesmasinat, millel on juurdepääs paigutusele, ei leitud",
+          "selectHost": "Vali {{name}}",
+          "selectShown": "Vali kuvatud peremeesmasinad",
+          "clear": "Tühjenda valik",
+          "selected": "{{count}} valitud (maksimaalselt {{max}})",
+          "apply": "Rakenda valitud peremeesmasinatele",
+          "applyTitle": "Kas rakendada malli (valitud {{count}})?",
+          "applyDescription": "Asenda nende peremeesmasinate juhtpaneeli paigutused malliga {{name}} (kaardid: {{count}}). Teiste kasutajate, tervisekontrollide ja peremeesmasina proovivõtu seaded ei muutu.",
+          "behavior": "Rakendatakse üks kord valitud peremeesmasinate paigutustele, asendades nende kaardid, järjekorra, mõõtmed, veerud ja esituse seaded. Pärilikkuse ega peremeesmasina proovivõtu seaded ei muutu.",
+          "results": "Rakendamise tulemused",
+          "summary": "Lõpetatud: {{success}}; ebaõnnestunud: {{failed}}. Ebaõnnestunud peremeesmasinad jäävad uuesti proovimiseks valituks.",
+          "result": "Juhtpaneeli paigutus asendatud",
+          "failed": "Paigutust ei õnnestunud sellele peremeesmasinale rakendada. Proovi uuesti.",
+          "errors": {
+            "invalid_id": "Malli ID on vigane. Laadi mallid uuesti ja proovi uuesti.",
+            "invalid_template": "Kontrolli malli nime ja juhtpaneeli paigutust ning proovi uuesti.",
+            "invalid_hosts": "Vali 1–100 peremeesmasinat.",
+            "template_not_found": "Seda malli ei eksisteeri enam. Laadi mallid uuesti ja proovi uuesti.",
+            "access_denied": "Sul pole enam juurdepääsu sellele peremeesmasinale.",
+            "save_failed": "Juhtpaneeli paigutust ei õnnestunud salvestada. Proovi uuesti."
+          },
+          "dimensions": "Laius: {{width}}; kõrgus: {{height}}",
+          "span": "{{count}} 12 veerust",
+          "legacySpan": "{{count}} veeru laius",
+          "auto": "Automaatne",
+          "on": "Sees",
+          "off": "Väljas"
+        },
+        "managers": {
+          "healthCheck": "Tervisekontrollid",
+          "diskBreakdown": "Ketta jaotus",
+          "topMemory": "Suurimad mälu kasutajad",
+          "actionDone": "{{name}} uuendatud",
+          "actionFailed": "Tegevus ebaõnnestus",
+          "editRequired": "Muutmiseks on vaja sellele hostile kirjutamisõigust",
+          "working": "Töötlemine...",
+          "noHealthChecks": "Tervisekontrollid pole veel seadistatud.",
+          "healthRun": "Käivita",
+          "healthName": "Nimi",
+          "healthTarget": "Host / aadress",
+          "healthAddCheck": "Lisa kontroll",
+          "healthInterval": "Kontrolli iga (minut)",
+          "healthSaved": "Tervisekontrollid on salvestatud",
+          "healthMissingFields": "Iga kontroll vajab nime ja sihtmärki või käsku",
+          "healthScript": "Skript",
+          "healthCommand": "Peremeesmasinal käivitatav käsk",
+          "healthKindStatus": "Läbib väljumiskoodiga 0",
+          "healthKindNumber": "Number",
+          "healthKindText": "Kuva väljund",
+          "healthUnit": "Ühik",
+          "healthWarn": "Hoiata, kui",
+          "healthCrit": "Ebaõnnestu, kui",
+          "healthBelow": "Madal on halb",
+          "healthDashboard": "Kuva juhtpaneelil",
+          "healthKindHint": {
+            "status": "Läbib, kui käsk lõpeb väljumiskoodiga 0, näiteks systemctl is-active nginx",
+            "number": "Loeb käsu trükitud viimase numbri, näiteks df --output=pcent /var/log | tail -1",
+            "text": "Kuvab käsu trükitud esimese rea. Ebaõnnestub nullist erineva väljumiskoodi korral."
+          }
+        },
+        "companion": {
+          "off": "Mõõdikud on selle hosti jaoks väljas lülitatud."
+        },
+        "performance": {
+          "unavailable": "Saadamatud",
+          "yes": "Jah",
+          "no": "Ei",
+          "enabled": "Lubatud",
+          "disabled": "Keelatud",
+          "model": "Mudel",
+          "currentGHz": "Hetksagedus",
+          "baseGHz": "Baassagedus",
+          "maxGHz": "Maksimaalne teatatud sagedus",
+          "sockets": "Pesad",
+          "physicalCores": "Füüsilised tuumad",
+          "logicalCores": "Loogilised protsessorid",
+          "virtualization": "Virtualiseerimine",
+          "l1Bytes": "L1 vahemälu",
+          "l2Bytes": "L2 vahemälu",
+          "l3Bytes": "L3 vahemälu",
+          "processes": "Protsessid",
+          "threads": "Lõimed",
+          "handles": "Käepidemed",
+          "linuxFileHandles": "Avald failikäepidemed (Linux, süsteemne)",
+          "uptimeSeconds": "Tööaeg",
+          "logicalProcessor": "Loogiline protsessor {{id}}",
+          "sectionHardware": "Riistvara",
+          "sectionCounters": "Süsteemi loendurid",
+          "sectionCores": "Loogilised protsessorid",
+          "sectionMemory": "Mälu üksikasjad",
+          "sectionLink": "Adapter",
+          "sectionAddresses": "Aadressid",
+          "sectionActivity": "Aktiivsus",
+          "coreHistoryUnavailable": "Loogilise protsessori ajalugu pole sellel hostil saadaval.",
+          "availableBytes": "Saadaval",
+          "compressedBytes": "Tihendatud füüsiline mälu",
+          "committedBytes": "Kinnitatud",
+          "commitLimitBytes": "Kinnituse piir",
+          "cachedBytes": "Vahemällu pandud",
+          "pagedPoolBytes": "Leheküljendatud pool (Windows)",
+          "nonpagedPoolBytes": "Mitteleheküljendatud pool (Windows)",
+          "reclaimableSlabBytes": "Taastatav slab (Linux)",
+          "unreclaimableSlabBytes": "Mitteaastatav slab (Linux)",
+          "wiredBytes": "Jäigalt kinnitatud mälu (macOS)",
+          "installedBytes": "Paigaldatud mälu",
+          "hardwareReservedBytes": "Riistvaraliselt reserveeritud",
+          "speedMHz": "Seadistatud mälu kiirus",
+          "slotsUsed": "Kasutatud pesasid",
+          "slotsTotal": "Riistvaras saadaval olevaid pesasid",
+          "memoryType": "Mälu tüüp",
+          "formFactor": "Korpuse tüüp",
+          "linuxCommitted": "Kinnitatud virtuaalmälu (Linux)",
+          "linuxCached": "Lehekülje vahemälu + puhvrid (Linux)",
+          "darwinCached": "Failipõhised leheküljed (macOS)",
+          "capacityBytes": "Seadme maht",
+          "formattedBytes": "Vormindatud mahutise maht",
+          "system": "Süsteemiketas",
+          "pagefile": "Leheküljefaili ketas",
+          "media": "Kandja",
+          "bus": "Bus",
+          "activePercent": "Aktiivne aeg",
+          "readBps": "Loe läbivool",
+          "writeBps": "Kirjuta läbivool",
+          "latencyMs": "Keskmine ülekande latentsus",
+          "physicalDisks": "Füüsilised seadmed",
+          "diskDistinction": "Ülaltoodud failisüsteemi ruumi kasutus ei ole seadme aktiivne aeg. Allpool olevad aktiivsuse graafikud kasutavad füüsilise seadme loendureid.",
+          "adapterDetails": "adapteri üksikasjad",
+          "type": "Liidese tüüp",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Liidese DNS-i serverid",
+          "linkMbps": "Teatatud liidesekiirus",
+          "mac": "MAC-aadress",
+          "duplex": "Duplex",
+          "receive": "Vastuvõtt",
+          "send": "Saatmine",
+          "compositionLabel": "Mälu koostis: {{used}} kasutusel, {{available}} saadaval",
+          "compositionHint": "Kasutusel / saadaval. Tihendatud mälu, kui seda aruannetatakse, on kasutatava mälu osa; vahemälu loendurid kattuvad ja on loetletud eraldi."
+        },
+        "hostPage": {
+          "totp": "Ava Serveri meetrikad üks kord, et sellele serverile sisse logida.",
+          "failed": "Ei õnnestunud lugeda meetrikaid sellelt serverilt."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Selle ajavahemiku kohta pole ajalooandmeid saadaval."
+      },
+      "hosts": {
+        "tabHostMetrics": "Hosti meetrikad",
+        "metricsCollectionLabel": "Meetrikate kogumine",
+        "enableMetricsLabel": "Luba meetrikad",
+        "enableMetricsDesc": "Kogu sellelt hostilt CPU, RAM, ketta ja teisi meetrikaid",
+        "useGlobalMetrics": "Kasuta globaalset intervalli",
+        "useGlobalMetricsDesc": "Asenda serveriüldise meetrikate intervalliga",
+        "metricsIntervalS": "Meetrikate intervall (s)",
+        "metricsIntervalDesc2": "Sekundeid meetrikate hetktahvlite vahel",
+        "excludedMountsLabel": "Välistatud mnt-punktid",
+        "defaultMountLabel": "Põhimonteerimiskoha",
+        "defaultMountDesc": "Monteerimiskoht, mida kettakaart ja armatuurlaud näitavad esimesena. Jäta tühjaks, et kasutada / või kõige rohkem vaba ruumi omavat monteerimiskohta.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Kohandatud jälgitavad teed",
+        "monitoredMountsDesc": "Lisa teed, mida ei kuvata eraldi mnt-punktidega, sealhulgas Home Assistanti sidumismnt-punktid nagu /config.",
+        "monitoredMountPathPlaceholder": "Tee (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Silt (valikuline)",
+        "addMonitoredMount": "Lisa tee",
+        "excludedMountsDesc": "Peida konkreetseid mnt-punkte või failisüsteemi tüüpe (nt nfs, cifs) selle hosti ketta kasutuse ja hoiatuste hulgast.",
+        "excludedMountsPlaceholder": "Mnt-tee (/mnt/nas) või failisüsteemi tüüp (nfs, cifs)",
+        "excludedMountsEmpty": "Ühtegi mnt-punkti ei ole välistatud. Kõik tuvastatud failisüsteemid on nähtavad.",
+        "addExcludedMount": "Lisa",
+        "visibleWidgets": "Nähtavad vidinad",
+        "widgetsMovedToHostMetrics": "Kaardid lisatakse, paigutatakse ja suurustatakse nüüd otse hosti meetrikate vahelehel. Ava selle hosti hosti meetrikad ja kasuta kohandamist, et valida, millised kaardid kuvatakse.",
+        "hostNotFound": "Hosti ei leitud",
+        "loadingHost": "Laadin hosti..."
+      },
+      "homeWidgets": {
+        "noData": "Andmeid pole saadaval",
+        "showCurrentValue": "Näita praegust väärtust",
+        "chartMetric": "Mõõdik",
+        "metricRange": "Vahemik",
+        "host": "Peremeesmasin",
+        "loading": "Laadimine...",
+        "metricCpu": "CPU",
+        "metricDisk": "Ketas",
+        "metricHostname": "Peremeesmasina nimi",
+        "metricKernel": "Tuum",
+        "metricMemory": "Mälu",
+        "metricNetwork": "Võrk",
+        "metricOs": "OS",
+        "metricProcesses": "Protsessid",
+        "metricProcessesRunning": "töötamas",
+        "metricProcessesTotal": "kokku",
+        "metricUptime": "Ülesoleku aeg",
+        "metricsNotAvailable": "Mõõdikud pole saadaval",
+        "noHostSelected": "Peremeesmasinat ei ole valitud",
+        "selectHost": "Valige peremeesmasin..."
+      },
+      "terminalStatus": {
+        "unavailable": "Reaalajas statistika pole saadaval"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Ketas"
+      },
+      "terminal": {
+        "connected": "Ühendatud"
+      },
+      "permissions": {
+        "use": {
+          "title": "Kasuta peremeesmasina mõõdikuid",
+          "description": "Vaata serveri meetrikaid ja kasuta serverihaldusvahendeid (protsessid, tervisekontrollid jne) serveritel, millele saad ligi pääseda."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Ajaloo proovivõtu intervall (sekundites)",
+            "description": "Kui sageli salvestatakse proove ajaloo graafikute jaoks, kui peremeesmasin ei määra oma intervalli. Otsevaateid haldavad allolevad otsevaate seaded."
+          },
+          "historyRetentionDays": {
+            "label": "Ajaloo säilitamine (päevi)",
+            "description": "Kui kaua hoitakse ajaloo graafikute jaoks mõõdikute näidiseid."
+          },
+          "liveEnabled": {
+            "label": "Otseuuendused",
+            "description": "Võimaldab kasutajatel avada kerge otsevaade protsessori, mälu, võrgu ja protsesside kohta. Erineb ajaloo proovivõtust."
+          },
+          "liveMinInterval": {
+            "label": "Otseuuenduse miinimum (sekundites)",
+            "description": "Kiireim sagedus, millega peremeesmasinat proovitakse otseuuenduste jaoks, sõltumata sellest, kui palju kasutajaid või kahte jälgib. Kasutajad saavad valida aeglasemad sagedused; kiirem valik tõstetakse selle miinimumini."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Kellaaja formaat",
+            "h24": "24-tunnine",
+            "h12": "12-tunnine"
+          },
+          "temperatureUnit": {
+            "label": "Temperatuuriühik",
+            "description": "Kuidas temperatuure Peremeesmasina mõõdikutes kuvatakse.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Otseuuenduse sagedus",
+            "description": "Kui sageli uuendatakse protsessori, mälu, võrgu ja protsesside andmeid peremeesmasina meetrikate kaardil, terminali tööriistaribal ning juhtpaneeli ja avalehe vidinates (need ei uuendu kunagi sagedamini kui iga 5 sekundi tagant). Iga uuendus loeb peremeesmasinas /proc-i. Ei saa olla kiirem kui serveri otseuuenduse miinimum. Välja lülitamisel jätkub aeglasem tavaline proovivõtt.",
+            "off": "Välja",
+            "s05": "Iga 0,5 sekundi tagant",
+            "s1": "Iga sekund",
+            "s2": "Iga 2 sekundi tagant",
+            "s5": "Iga 5 sekundi tagant"
+          },
+          "backgroundGraceS": {
+            "label": "Taustal olemise armuajaline",
+            "description": "Kui kaua võib leht olla peidetud (näiteks alt-tabimise ajal), enne kui Host Metrics ühenduse hostiga katkestab. Selle aja jooksul tagasitulek hoiab ühenduse elus.",
+            "s0": "Katkesta kohe",
+            "s5": "5 sekundit",
+            "s10": "10 sekundit",
+            "s30": "30 sekundit",
+            "s60": "60 sekundit"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Kogu mõõdikuid"
+          },
+          "metricsInterval": {
+            "label": "Ajaloo proovivõtu sagedus (sekundites)"
+          },
+          "enabledWidgets": {
+            "label": "Lubatud vidinad"
+          },
+          "excludedMounts": {
+            "label": "Välistatud muntimispunktid"
+          },
+          "monitoredMounts": {
+            "label": "Monitooritavad asukohad"
+          },
+          "defaultMount": {
+            "label": "Põhimonteerimiskoht"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Peremeesmasina mõõdikud",
+        "description": "Reaalajas CPU, mälu, ketta, võrgu ja GPU statistika ning tööriistad oma hostide haldamiseks."
+      },
+      "card": {
+        "title": "Kõige koormatumad hostid",
+        "loading": "Laadimine...",
+        "empty": "Viimaseid proove veel ei ole. Hostid ilmuvad siia, kui nende meetrikaid kogutakse, näiteks kui hosti olekukaart on avatud."
+      },
+      "operations": {
+        "health": {
+          "title": "Tervisekontrollid"
+        }
+      }
     }
   }
 }

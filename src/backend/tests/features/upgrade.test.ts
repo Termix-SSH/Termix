@@ -50,6 +50,58 @@ const DIALECTS: Dialect[] = ["sqlite", "postgres", "mysql"];
 
 /** What servers recorded for the released plugins: TOTP 1.1.0, Passkeys 1.4.0. */
 const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
+  alerts: {
+    sqlite: {
+      "0001_create_alerts":
+        "0d9682715a72bb913cf2332b27cc9c6b5eead1b9e9faa417bf0b3b316be539d6",
+    },
+    postgres: {
+      "0001_create_alerts":
+        "69c0e6562d60bdc11d2dce99809d02e38d3a622710397064aa83dc49d6f23b33",
+    },
+    mysql: {
+      "0001_create_alerts":
+        "2d6d63e9266c9e1ee4197f2899f6a09c51fd668fd7f3a83af9340bc09b8f8736",
+    },
+  },
+  "host-metrics": {
+    sqlite: {
+      "0001_adopt_host_metrics_tables":
+        "a6e93ea8af9671bc1034e4860c3551d54386f09b1be347096b4104b751b8eab6",
+      "0002_bigint_network_bytes":
+        "03b57ef4a4a3e387f70f87def69eeb0767ac3d28542a31f330bba3a910284ae4",
+      "0003_layout_templates":
+        "1cd12426de6ce2d71492d780ba80974c7773d82bd92eb2f89aaf6028123bb145",
+      "0004_sync_ids":
+        "8cc4807d8d9874a4b50a7dd66e6f3032f7f35af7d7da638bd1227636ebed741a",
+      "0005_swap_usage":
+        "a79863af20506eb2831f4cbb2903426b1ffc5153b93b8d9f794830e1a25c0e1d",
+    },
+    postgres: {
+      "0001_adopt_host_metrics_tables":
+        "b6f2cc4ba0b33054c76d258b04981197502358f263857b4fb1e8bad1d0bc91bb",
+      "0002_bigint_network_bytes":
+        "ac5440047754cda79088ecb477a6e8a7b15f9dfad9fbaaedefda303f0f033087",
+      "0003_layout_templates":
+        "1dda6476d6b2746252cc3177ed8183a1edfbc018e7f9679cf5d5a1d3b3b76b22",
+      "0004_sync_ids":
+        "a167a006a652afae8fafbe599cc7da1202ee03c3dd1ed5a2ffbee5d7df2de84e",
+      "0005_swap_usage":
+        "306411ab2c3725366beb784dc52889f516223a39fb72906d14c347e4f2f5779b",
+    },
+    mysql: {
+      "0001_adopt_host_metrics_tables":
+        "545d56a710f37cf14ae6248b96efaea121a8fcbc0ffe04811b26fb30e92e25e3",
+      "0002_bigint_network_bytes":
+        "3e624f91cefaedca7b0bdb013ee9d9a356acba11d04cfa72d9f5ea21a52a7cce",
+      "0003_layout_templates":
+        "c951dea0a7614ab994d7d1421399f9f63a2f670dd2b937417bacca2952ae181b",
+      "0004_sync_ids":
+        "f2bf62b5c6b2d33acda1d69c8544a6f002b95cf3b9e4875136db9cab9c401075",
+      "0005_swap_usage":
+        "1001b127681212efc99ac73ffbac5876c3c640d489b6d233371592715d8bc9a8",
+    },
+  },
   "file-manager": {
     sqlite: {
       "0001_adopt_file_manager_tables":

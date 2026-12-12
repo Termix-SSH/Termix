@@ -5341,6 +5341,710 @@
         "running": "Kör",
         "exited": "Avslutat ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Varningar"
+      },
+      "permissions": {
+        "use": {
+          "title": "Använd varningar",
+          "description": "Få varningar i inkorgen och skicka dem till dina egna kanaler."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Allmänt",
+          "email": "E-post",
+          "mobile": "Mobilapp"
+        },
+        "mobileHint": "En telefon som är länkad från Termix-appen. Stäng av den eller ändra vilka aviseringar den får i appens inställningar.",
+        "admin": {
+          "announcements": {
+            "label": "Termix-nyheter",
+            "description": "Visa nyheter från Termix-teamet, som säkerhetsmeddelanden och nya versioner, i allas inkorg."
+          },
+          "retentionDays": {
+            "label": "Behåll varningar i (dagar)",
+            "description": "Äldre varningar tas bort från alla inkorgar."
+          },
+          "smtpHost": {
+            "label": "SMTP-server",
+            "description": "Krävs för e-postkanaler. Lämna tomt för att stänga av e-post.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP-port",
+            "description": "Vanligtvis 587 med STARTTLS eller 465 med TLS."
+          },
+          "smtpSecure": {
+            "label": "Använd TLS från start",
+            "description": "Aktivera för port 465. Lämna inaktiverat för 587, som uppgraderar till TLS automatiskt."
+          },
+          "smtpUser": {
+            "label": "SMTP-användarnamn",
+            "description": "Lämna tomt om servern inte kräver inloggning."
+          },
+          "smtpPassword": {
+            "label": "SMTP-lösenord",
+            "description": "Lagras krypterat."
+          },
+          "smtpFrom": {
+            "label": "Avsändaradress",
+            "description": "Den adress varningar skickas från.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Varningspopupar",
+            "description": "Vilka nya varningar som visas som popup när du använder Termix. De hamnar alltid i inkorgen.",
+            "all": "Alla varningar",
+            "warning": "Varningar och kritiska",
+            "critical": "Endast kritiska",
+            "off": "Inga"
+          },
+          "alwaysShowActions": {
+            "label": "Visa alltid knappar",
+            "description": "Håll knapparna under varje varning, kanal och regel synliga. Stäng av för att bara visa dem vid hovring."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Inkorg",
+        "channels": "Kanaler",
+        "rules": "Leveransregler"
+      },
+      "severity": {
+        "info": "Info",
+        "success": "Lyckades",
+        "warning": "Varning",
+        "critical": "Kritisk"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Öppna",
+        "view": "Visa",
+        "viewInInbox": "Visa i inkorgen",
+        "close": "Stäng",
+        "unread": "Oläst",
+        "deliveryFailed_one": "{{count}} kanal misslyckades",
+        "deliveryFailed_other": "{{count}} kanaler misslyckades",
+        "markRead": "Markera som läst",
+        "markUnread": "Markera som oläst",
+        "markAllRead": "Markera alla som lästa",
+        "delete": "Ta bort",
+        "clearRead": "Ta bort lästa varningar",
+        "cleared_one": "Tog bort {{count}} varning",
+        "cleared_other": "Tog bort {{count}} varningar",
+        "filterAll": "Alla",
+        "filterUnread": "Olästa",
+        "anySeverity": "Alla allvarlighetsgrader",
+        "anySource": "Alla källor",
+        "openAll": "Öppna i en flik",
+        "empty": "Inga varningar än.",
+        "emptyUnread": "Du har läst allt.",
+        "loadMore": "Ladda mer",
+        "deleteConfirm": "Ta bort varningen {{title}}?",
+        "clearReadConfirm": "Ta bort alla lästa aviseringar?",
+        "search": "Sök aviseringar",
+        "noMatches": "Inga aviseringar matchar din sökning."
+      },
+      "channels": {
+        "intro": "Kanaler är var aviseringar kan skickas utanför Termix. Leveransregler väljer vilka aviseringar som använder dem.",
+        "add": "Lägg till kanal",
+        "edit": "Redigera kanal",
+        "test": "Skicka ett test",
+        "testSent": "Testavisering skickad",
+        "testFailed": "Testet misslyckades: {{error}}",
+        "deleteConfirm": "Ta bort kanalen \"{{name}}\"?",
+        "deleted": "Kanalen har tagits bort",
+        "empty": "Inga kanaler ännu.",
+        "enabled": "Aktiverad",
+        "needsSave": "Denna kanal måste öppnas och sparas igen innan den kan skicka.",
+        "name": "Namn",
+        "nameRequired": "Namn krävs",
+        "type": "Typ",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "E-post"
+        },
+        "emailUnavailable": "E-post kräver en SMTP-server, som en administratör konfigurerar i inställningarna för aviseringar.",
+        "webhookUrl": "URL",
+        "webhookHint": "Får en JSON-kropp för varje avisering.",
+        "method": "Metod",
+        "headers": "Rubriker",
+        "headersHint": "En per rad, som Namn: värde. Ett sparade värde är dolt, lämna det tomt för att behålla det.",
+        "savedKeep": "Sparat. Lämna tomt för att behålla det",
+        "savedUrl": "Sparat för {{origin}}. Lämna tomt för att behålla det",
+        "bodyTemplate": "Kroppsmall (valfritt)",
+        "bodyTemplateHint": "Din egen JSON-kropp, för tjänster som Mattermost. Sätt värden i citattecken: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Tomt skickar standardkroppen.",
+        "telegramToken": "Bot-token",
+        "telegramTokenHint": "Skapa en bot med BotFather i Telegram och klistra in token den ger dig.",
+        "telegramChat": "Chatt-ID",
+        "telegramChatHint": "Chatten, gruppen eller kanalen du vill posta i, t.ex. -1001234567890 eller @mychannel. Lägg till boten i den först.",
+        "ntfyServer": "Server-URL",
+        "ntfyTopic": "Ämne",
+        "ntfyToken": "Åtkomsttoken (valfritt)",
+        "slackUrl": "Slack webhook-URL",
+        "slackHint": "Lägg till en Incoming Webhooks-app i ditt Slack-arbetsområde och välj en kanal.",
+        "teamsUrl": "Teams-arbetsflödes-URL",
+        "teamsHint": "I Teams-kanalen, lägg till arbetsflödet \"Posta till en kanal när en webhook-begäran tas emot\" och klistra in dess URL.",
+        "gotifyServer": "Server-URL",
+        "gotifyToken": "App-token",
+        "gotifyTokenHint": "Skapa en app i Gotify under Appar och klistra in dess token.",
+        "pushoverToken": "Applikationstoken",
+        "pushoverTokenHint": "Skapa en applikation på pushover.net och klistra in dess API-token.",
+        "pushoverUser": "Användar- eller gruppnyckel",
+        "pushoverUserHint": "Visas på ditt pushover.net-dashboard.",
+        "matrixServer": "Homeserver-URL",
+        "matrixRoom": "Rums-ID",
+        "matrixRoomHint": "Rumsinställningar, Avancerat, som !abcdef:matrix.org. Bjud in bot-kontot till rummet först.",
+        "matrixToken": "Åtkomsttoken",
+        "matrixTokenHint": "Åtkomsttoken för kontot som postar. Använd ett separat bot-konto.",
+        "discordUrl": "Discord webhook-URL",
+        "discordHint": "Från kanalens inställningar i Discord, under Integrationer.",
+        "discordUsername": "Visningsnamn (valfritt)",
+        "discordAvatar": "Avatar-URL (valfritt)",
+        "emailTo": "Skicka till",
+        "emailHint": "Separera flera adresser med kommatecken.",
+        "privateNetwork": "Tillåt en privat nätverksadress",
+        "privateNetworkHint": "Fungerar bara för värdar som en administratör tillåter i listan över privata ändpunkter."
+      },
+      "rules": {
+        "intro": "En leveransregel skickar matchande aviseringar till dina kanaler. Aviseringar finns alltid kvar i inkorgen också.",
+        "add": "Lägg till regel",
+        "edit": "Redigera regel",
+        "empty": "Inga regler ännu, så aviseringar visas bara i inkorgen.",
+        "needChannel": "Lägg till en kanal först.",
+        "enabled": "Aktiverad",
+        "name": "Namn",
+        "nameRequired": "Namn krävs",
+        "match": "Aviseringar att skicka",
+        "matchHint": "* för allt, automations.* för allt från automationer, eller en exakt typ.",
+        "minSeverity": "Minst",
+        "channels": "Skicka till",
+        "channelRequired": "Välj minst en kanal",
+        "deleteConfirm": "Ta bort regeln \"{{name}}\"?",
+        "everything": "Allt",
+        "summary": "{{match}}, {{severity}} eller högre, till {{channels}}"
+      },
+      "actions": {
+        "cancel": "Avbryt",
+        "save": "Spara",
+        "delete": "Ta bort"
+      },
+      "widget": {
+        "name": "Aviseringsflöde",
+        "description": "Dina senaste aviseringar, med ett snabbt sätt att markera dem som lästa",
+        "maxItems": "Max antal objekt",
+        "showRead": "Visa lästa aviseringar",
+        "allClear": "Allt klart",
+        "loading": "Laddar..."
+      },
+      "plugin": {
+        "name": "Aviseringar",
+        "description": "En inkorg för alla varningar i Termix, med leverans till webbhookar, ntfy, Discord och e-post."
+      },
+      "alertSettings": {
+        "title": "Aviseringsinställningar",
+        "display": "Visning"
+      },
+      "card": {
+        "title": "Varningar",
+        "denied": "Du kan inte se varningar."
+      },
+      "operations": {
+        "unread": {
+          "title": "Olästa aviseringar"
+        },
+        "send": {
+          "title": "Skicka en avisering till mig",
+          "alertTitle": "Rubrik",
+          "body": "Meddelande",
+          "severity": "Allvarlighetsgrad",
+          "info": "Info",
+          "success": "Lyckades",
+          "warning": "Varning",
+          "critical": "Kritisk"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Värdmätningar"
+      },
+      "hostMetrics": {
+        "collecting": "Samlar in data...",
+        "cpu": "CPU",
+        "memory": "Minne",
+        "disk": "Disk",
+        "uptime": "Upptid",
+        "processes": "Processer",
+        "available": "Tillgängligt",
+        "free": "Ledigt",
+        "connecting": "Ansluter...",
+        "connectionFailed": "Kunde inte ansluta till servern",
+        "cpuCores_one": "{{count}} kärna",
+        "cpuCores_other": "{{count}} kärnor",
+        "cpuUsage": "CPU-användning",
+        "memoryUsage": "Minnesanvändning",
+        "swapUsage": "Swap-användning",
+        "swapUsed": "Använt",
+        "swapTotal": "Totalt",
+        "swapNone": "Ingen swap konfigurerad",
+        "swapUnavailable": "Swap-mätvärdena är inte tillgängliga (endast Linux-värdar)",
+        "swapHistoryFailed": "Kunde inte läsa in historik för swap-användning",
+        "diskUsage": "Diskanvändning",
+        "selectFilesystem": "Välj filsystem",
+        "temperature": "Temperatur",
+        "highestTemperature": "Högsta temperatur",
+        "primaryTemperatureSensor": "Primär sensor",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "Ingen GPU upptäckt. NVIDIA-kort kräver NVIDIA-drivrutinen (som tillhandahåller nvidia-smi), AMD-kort kräver amdgpu-drivrutinen.",
+          "driver": "Drivrutin {{version}}",
+          "utilization": "Utnyttjande",
+          "memory": "VRAM",
+          "temperature": "Temp",
+          "power": "Effekt",
+          "fan": "Fläkt",
+          "processes": "GPU-processer",
+          "noProcesses": "Inga processer använder GPU:n"
+        },
+        "totpFailed": "TOTP-verifieringen misslyckades",
+        "incorrectPassphrase": "Fel lösenfras. Försök igen.",
+        "noneAuthNotSupported": "Värdmätningar stöder inte autentiseringstypen 'none'.",
+        "noHostSelected": "Ingen värd vald",
+        "systemInfo": "Systeminformation",
+        "hostname": "Värdnamn",
+        "operatingSystem": "Operativsystem",
+        "kernel": "Kärna",
+        "seconds": "sekunder",
+        "networkInterfaces": "Nätverksgränssnitt",
+        "noInterfacesFound": "Inga nätverksgränssnitt hittades",
+        "noProcessesFound": "Inga processer hittades",
+        "processesTotal": "totalt",
+        "processesRunning": "körande",
+        "processesLoad": "last",
+        "processesSearch": "Sök processer",
+        "processesTree": "Träd",
+        "processesCommand": "Kommando",
+        "processesNoMatch": "Inga matchande processer",
+        "cpuMix": "användare {{user}}% sys {{system}}% io {{iowait}}% stjälnad {{steal}}%",
+        "memoryMix": "cache {{cache}}G",
+        "loginStats": "SSH-inloggningsstatistik",
+        "noRecentLoginData": "Ingen nylig inloggningsdata",
+        "ports": {
+          "title": "Lyssnande portar",
+          "protocol": "Protokoll",
+          "port": "Port",
+          "address": "Adress",
+          "process": "Process",
+          "search": "Sök bland portar...",
+          "allProtocols": "Alla",
+          "noData": "Ingen data för lyssnande portar"
+        },
+        "firewall": {
+          "title": "Brandvägg",
+          "inactive": "Inaktiv",
+          "rules": "regler",
+          "noData": "Ingen brandväggsdata tillgänglig",
+          "chains": "kedjor"
+        },
+        "architecture": "Arkitektur",
+        "refresh": "Uppdatera",
+        "discardChanges": "Avvisa alla ändringar",
+        "cardSettings": {
+          "title": "Inställningar för {{card}}",
+          "chartSize": "Grafstorlek",
+          "compact": "Kompakt",
+          "regular": "Normal",
+          "large": "Stor",
+          "showCores": "Visa CPU-kärnor",
+          "showCoreGraphs": "Visa historikdiagram per kärna",
+          "showLoopback": "Visa loopback-gränssnitt",
+          "showLoad": "Visa belastningsmedelvärden",
+          "showBreakdown": "Visa användningsuppdelning",
+          "showDetails": "Visa detaljer",
+          "showProcesses": "Visa GPU-processer",
+          "showSensors": "Visa sensoravläsningar",
+          "showFailedLogins": "Visa misslyckade inloggningar",
+          "defaults": "Återställ visningsinställningar",
+          "sizeHint": "Bredd anges i rutnätskolumner, av 12. Lämna höjden tom för att anpassa efter innehåll.",
+          "widthColumns": "Bredd i kolumner",
+          "height": "Höjd i px",
+          "auto": "Automatisk",
+          "autoSize": "Anpassa höjd efter innehåll",
+          "narrower": "Minska kortets bredd",
+          "wider": "Öka kortets bredd",
+          "shorter": "Minska kortets höjd",
+          "taller": "Öka kortets höjd",
+          "showHardware": "Visa hårdvarudetaljer",
+          "showSystemCounts": "Visa antal processer, trådar, handtag och drifttid",
+          "showComposition": "Visa minnesuppbyggnad och commit-räknare",
+          "showActivity": "Visa enhetshastigheter och historikdiagram",
+          "showAddresses": "Visa IP-adresser och gränssnitts-DNS",
+          "showLink": "Visa adapter- och länkdetaljer"
+        },
+        "customize": "Anpassa layout",
+        "reset": "Återställ",
+        "tabLive": "Live",
+        "editModeInstructions": "Dra i ett kort för att flytta det. Dra i en kant eller det nedre högra hörnet för att ändra storlek. Kort nedanför flyter ur vägen. Ctrl+Z ångrar, Ctrl+Y gör om.",
+        "health": {
+          "warning": "Varning",
+          "failing": "Misslyckas"
+        },
+        "grid": {
+          "addCard": "Lägg till kort",
+          "empty": "Inga kort ännu. Lägg till ett från listan.",
+          "cards": "Värdmetriker"
+        },
+        "undoLayout": "Ångra layoutändring (Ctrl+Z)",
+        "redoLayout": "Gör om layoutändring (Ctrl+Y)",
+        "transfer": {
+          "open": "Exportera / Importera",
+          "title": "Exportera och importera",
+          "exportTitle": "Exportera",
+          "exportHint": "Sparar dina layouter, hälsokontroller och mallar för instrumentpaneler som en fil. Värdar matchas efter adress och användare vid import.",
+          "includeHistory": "Inkludera historik",
+          "export": "Ladda ner fil",
+          "importTitle": "Importera",
+          "importHint": "Välj en fil skapad av Exportera. Värdar som inte hittas här hoppas över.",
+          "overwrite": "Ersätt befintliga layouter, kontroller och mallar",
+          "choose": "Välj fil",
+          "invalidFile": "Detta är inte en exportfil för värdmetriker.",
+          "failed": "Överföringen misslyckades.",
+          "result": "Importerade {{imported}}, uppdaterade {{updated}}, hoppade över {{skipped}}, misslyckade {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Dashboardmallar",
+          "emptyHint": "Spara nuvarande dashboardlayout ovan, välj sedan vilka värdar den ska tillämpas på.",
+          "title": "Dashboardlayoutmallar",
+          "name": "Mallnamn",
+          "create": "Spara nuvarande layout som mall",
+          "createHint": "Kopierar korten på detta dashboard ({{count}}), ordning, dimensioner, kolumner och visningsinställningar.",
+          "template": "Mall",
+          "choose": "Välj en mall",
+          "empty": "Inga mallar ännu",
+          "loading": "Laddar mallar och värdar...",
+          "retry": "Ladda om mallar och värdar",
+          "delete": "Ta bort",
+          "deleteTitle": "Ta bort mall",
+          "deleteDescription": "Vill du ta bort {{name}}? Layouter som redan tillämpats på värdar påverkas inte.",
+          "preview": "Förhandsgranskning av mall",
+          "previewHint": "Kort: {{count}}. Kortens positioner, storlekar och visningsinställningar kopieras.",
+          "search": "Hitta värdar efter namn eller mapp",
+          "noHosts": "Inga matchande värdar med layoutåtkomst",
+          "selectHost": "Välj {{name}}",
+          "selectShown": "Välj visade värdar",
+          "clear": "Rensa markering",
+          "selected": "{{count}} valda (max {{max}})",
+          "apply": "Tillämpa på valda värdar",
+          "applyTitle": "Tillämpa mall ({{count}} valda)?",
+          "applyDescription": "Ersätt dina dashboard-layouter på dessa värdar med {{name}} (kort: {{count}}). Andra användare, hälsokontroller och inställningar för värdprovtagning ändras inte.",
+          "behavior": "Tillämpas en gång på dina layouter för valda värdar och ersätter deras kort, ordning, dimensioner, kolumner och presentationsinställningar. Ingen arv eller ändring av inställningar för värdprovtagning.",
+          "results": "Resultat av tillämpning",
+          "summary": "Slutfört: {{success}}; misslyckat: {{failed}}. Värdar som misslyckades förblir markerade för försök igen.",
+          "result": "Dashboard-layout ersatt",
+          "failed": "Kunde inte tillämpa layouten på denna värd. Försök igen.",
+          "errors": {
+            "invalid_id": "Mall-ID:t är ogiltigt. Ladda om mallarna och försök igen.",
+            "invalid_template": "Kontrollera mallnamnet och dashboard-layouten, och försök sedan igen.",
+            "invalid_hosts": "Välj mellan 1 och 100 värdar.",
+            "template_not_found": "Denna mall finns inte längre. Ladda om mallarna och försök igen.",
+            "access_denied": "Du har inte längre åtkomst till denna värd.",
+            "save_failed": "Kunde inte spara dashboard-layouten. Försök igen."
+          },
+          "dimensions": "Bredd: {{width}}; höjd: {{height}}",
+          "span": "{{count}} av 12 kolumner",
+          "legacySpan": "{{count}} kolumnspann",
+          "auto": "Automatisk",
+          "on": "På",
+          "off": "Av"
+        },
+        "managers": {
+          "healthCheck": "Hälsokontroller",
+          "diskBreakdown": "Diskfördelning",
+          "topMemory": "Topp efter minne",
+          "actionDone": "{{name}} uppdaterad",
+          "actionFailed": "Åtgärden misslyckades",
+          "editRequired": "Du behöver redigeringsåtkomst till denna värd för att ändra den",
+          "working": "Arbetar...",
+          "noHealthChecks": "Inga hälsokontroller konfigurerade ännu.",
+          "healthRun": "Kör",
+          "healthName": "Namn",
+          "healthTarget": "Värd / adress",
+          "healthAddCheck": "Lägg till kontroll",
+          "healthInterval": "Kontrollera var (minuter)",
+          "healthSaved": "Hälsokontroller sparade",
+          "healthMissingFields": "Varje kontroll behöver ett namn och ett mål eller ett kommando",
+          "healthScript": "Skript",
+          "healthCommand": "Kommando att köra på värden",
+          "healthKindStatus": "Godkänn vid avslutningskod 0",
+          "healthKindNumber": "Nummer",
+          "healthKindText": "Visa utdata",
+          "healthUnit": "Enhet",
+          "healthWarn": "Varna vid",
+          "healthCrit": "Misslyckas vid",
+          "healthBelow": "Lågt är dåligt",
+          "healthDashboard": "Visa på dashboard",
+          "healthKindHint": {
+            "status": "Godkänns när kommandot avslutas med kod 0, till exempel systemctl is-active nginx",
+            "number": "Läser det sista talet som kommandot skriver ut, till exempel df --output=pcent /var/log | tail -1",
+            "text": "Visar den första raden som kommandot skriver ut. Misslyckas vid en icke-noll avslutningskod."
+          }
+        },
+        "companion": {
+          "off": "Mätvärden är inaktiverade för denna värd."
+        },
+        "performance": {
+          "unavailable": "Otillgänglig",
+          "yes": "Ja",
+          "no": "Nej",
+          "enabled": "Aktiverad",
+          "disabled": "Inaktiverad",
+          "model": "Modell",
+          "currentGHz": "Nuvarande frekvens",
+          "baseGHz": "Basfrekvens",
+          "maxGHz": "Maximal rapporterad frekvens",
+          "sockets": "Socketar",
+          "physicalCores": "Fysiska kärnor",
+          "logicalCores": "Logiska processorer",
+          "virtualization": "Virtualisering",
+          "l1Bytes": "L1-cache",
+          "l2Bytes": "L2-cache",
+          "l3Bytes": "L3-cache",
+          "processes": "Processer",
+          "threads": "Trådar",
+          "handles": "Handtag",
+          "linuxFileHandles": "Öppna filhandtag (Linux systemomfattande)",
+          "uptimeSeconds": "Drifttid",
+          "logicalProcessor": "Logisk processor {{id}}",
+          "sectionHardware": "Hårdvara",
+          "sectionCounters": "Systemräknare",
+          "sectionCores": "Logiska processorer",
+          "sectionMemory": "Minnesdetaljer",
+          "sectionLink": "Adapter",
+          "sectionAddresses": "Adresser",
+          "sectionActivity": "Aktivitet",
+          "coreHistoryUnavailable": "Historik för logiska processorer är inte tillgänglig på denna värd.",
+          "availableBytes": "Tillgängligt",
+          "compressedBytes": "Komprimerat fysiskt minne",
+          "committedBytes": "Reserverat",
+          "commitLimitBytes": "Reservationsgräns",
+          "cachedBytes": "Cachat",
+          "pagedPoolBytes": "Paged pool (Windows)",
+          "nonpagedPoolBytes": "Nonpaged pool (Windows)",
+          "reclaimableSlabBytes": "Återvinningsbar slab (Linux)",
+          "unreclaimableSlabBytes": "Icke-återvinningsbar slab (Linux)",
+          "wiredBytes": "Wired memory (macOS)",
+          "installedBytes": "Installerat minne",
+          "hardwareReservedBytes": "Hårdvarureserverat",
+          "speedMHz": "Konfigurerad minnesfrekvens",
+          "slotsUsed": "Fyllda platser",
+          "slotsTotal": "Tillgängliga platser i hårdvaran",
+          "memoryType": "Minnestyp",
+          "formFactor": "Formfaktor",
+          "linuxCommitted": "Reserverat virtuellt minne (Linux)",
+          "linuxCached": "Sidcache + buffrar (Linux)",
+          "darwinCached": "Filbackade sidor (macOS)",
+          "capacityBytes": "Enhetens kapacitet",
+          "formattedBytes": "Formaterad volymkapacitet",
+          "system": "Systemdisk",
+          "pagefile": "Pagefile-disk",
+          "media": "Media",
+          "bus": "Bus",
+          "activePercent": "Aktiv tid",
+          "readBps": "Läshastighet",
+          "writeBps": "Skrivhastighet",
+          "latencyMs": "Genomsnittlig överföringslatens",
+          "physicalDisks": "Fysiska enheter",
+          "diskDistinction": "Filsystemets utrymmesanvändning ovan är inte enhetens aktiva tid. Aktivitetsgraferna nedan använder räknare för fysiska enheter.",
+          "adapterDetails": "adapterdetaljer",
+          "type": "Gränssnittstyp",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Gränssnittets DNS-servrar",
+          "linkMbps": "Rapporterad länkhastighet",
+          "mac": "MAC-adress",
+          "duplex": "Duplex",
+          "receive": "Mottagning",
+          "send": "Sändning",
+          "compositionLabel": "Minnesfördelning: {{used}} i användning, {{available}} tillgängligt",
+          "compositionHint": "I användning / tillgängligt. Komprimerat minne, där det rapporteras, är en del av minnet i användning; cachar räknare överlappar och listas separat."
+        },
+        "hostPage": {
+          "totp": "Öppna Värdmetriker en gång för att logga in på denna värd.",
+          "failed": "Kunde inte läsa metrik från denna värd."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Ingen historikdata tillgänglig för detta tidsintervall."
+      },
+      "hosts": {
+        "tabHostMetrics": "Värdmetriker",
+        "metricsCollectionLabel": "Insamling av metriker",
+        "enableMetricsLabel": "Aktivera metriker",
+        "enableMetricsDesc": "Samla in CPU-, RAM-, disk- och andra metriker från detta värd",
+        "useGlobalMetrics": "Använd globalt intervall",
+        "useGlobalMetricsDesc": "Ersätt med serverns globala metrikintervall",
+        "metricsIntervalS": "Metrikintervall (s)",
+        "metricsIntervalDesc2": "Sekunder mellan metrikfoton",
+        "excludedMountsLabel": "Exkluderade monteringar",
+        "defaultMountLabel": "Huvudmontering",
+        "defaultMountDesc": "Den montering som diskkortet och instrumentpanelerna visar först. Lämna tomt för att använda / eller den montering med mest ledigt utrymme.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Anpassade övervakade sökvägar",
+        "monitoredMountsDesc": "Lägg till sökvägar som inte exponeras som separata monteringar, inklusive bind-monterade sökvägar för Home Assistant som /config.",
+        "monitoredMountPathPlaceholder": "Sökväg (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Etikett (valfritt)",
+        "addMonitoredMount": "Lägg till sökväg",
+        "excludedMountsDesc": "Dölj specifika monteringspunkter eller filsystemstyper (t.ex. nfs, cifs) från diskanvändning och varningar för detta värd.",
+        "excludedMountsPlaceholder": "Monteringssökväg (/mnt/nas) eller filsystemstyp (nfs, cifs)",
+        "excludedMountsEmpty": "Inga monteringar exkluderade. Alla upptäckta filsystem visas.",
+        "addExcludedMount": "Lägg till",
+        "visibleWidgets": "Synliga widgets",
+        "widgetsMovedToHostMetrics": "Kort läggs nu till, arrangeras och ändras i storlek direkt i fliken Värdmetriker. Öppna Värdmetriker för detta värd och använd Anpassa för att välja vilka kort som visas.",
+        "hostNotFound": "Värdet hittades inte",
+        "loadingHost": "Laddar värd..."
+      },
+      "homeWidgets": {
+        "noData": "Ingen data tillgänglig",
+        "showCurrentValue": "Visa nuvarande värde",
+        "chartMetric": "Mätvärde",
+        "metricRange": "Intervall",
+        "host": "Värd",
+        "loading": "Laddar...",
+        "metricCpu": "CPU",
+        "metricDisk": "Disk",
+        "metricHostname": "Värdnamn",
+        "metricKernel": "Kärna",
+        "metricMemory": "Minne",
+        "metricNetwork": "Nätverk",
+        "metricOs": "OS",
+        "metricProcesses": "Processer",
+        "metricProcessesRunning": "körande",
+        "metricProcessesTotal": "totalt",
+        "metricUptime": "Upptid",
+        "metricsNotAvailable": "Mätvärden är inte tillgängliga",
+        "noHostSelected": "Ingen värd vald",
+        "selectHost": "Välj en värd..."
+      },
+      "terminalStatus": {
+        "unavailable": "Live-statistik är inte tillgänglig"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Disk"
+      },
+      "terminal": {
+        "connected": "Ansluten"
+      },
+      "permissions": {
+        "use": {
+          "title": "Använd värdmätvärden",
+          "description": "Visa värdmetriker och använd värdhanterarna (processer, hälsokontroller och mer) på värdar du kan nå."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Intervall för historikprovtagning (sekunder)",
+            "description": "Hur ofta prover lagras för historikdiagrammen, om inte värdens egna intervall är inställt. Livevyer styrs av liveinställningarna nedan."
+          },
+          "historyRetentionDays": {
+            "label": "Historiklagring (dagar)",
+            "description": "Hur länge mätdata sparas för historikdiagrammen."
+          },
+          "liveEnabled": {
+            "label": "Liveuppdateringar",
+            "description": "Tillåter användare att öppna den lätta livevyen för CPU, minne, nätverk och processer. Separat från historikprovtagningens intervall."
+          },
+          "liveMinInterval": {
+            "label": "Minsta liveuppdateringsintervall (sekunder)",
+            "description": "Det snabbaste intervall en värd provtas för liveuppdateringar, oavsett hur många användare eller flikar som tittar. Användare kan välja långsammare intervall; ett snabbare val höjs till detta minimum."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Tidsformat",
+            "h24": "24-timmars",
+            "h12": "12-timmars"
+          },
+          "temperatureUnit": {
+            "label": "Temperatur-enhet",
+            "description": "Hur temperaturer visas i värdmätvärden.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Liveuppdateringsfrekvens",
+            "description": "Hur ofta CPU, minne, nätverk och processer uppdateras i fliken Värdmetriker, terminalverktygsfältet samt widgetar på instrumentpanelen och startsidan (dessa uppdateras aldrig snabbare än var 5:e sekund). Varje uppdatering läser /proc på värden. Aldrig snabbare än serverns minsta liveuppdateringsintervall. Avstängt behåller den långsammare regelbundna provtagningen.",
+            "off": "Av",
+            "s05": "Var 0,5 sekund",
+            "s1": "Varje sekund",
+            "s2": "Var 2:a sekund",
+            "s5": "Varje 5:e sekund"
+          },
+          "backgroundGraceS": {
+            "label": "Nådig period i bakgrunden",
+            "description": "Hur länge sidan kan vara dold (t.ex. när du alt-tabbar) innan Host Metrics kopplar bort sig från värden. Att komma tillbaka inom denna tid behåller anslutningen.",
+            "s0": "Koppla bort omedelbart",
+            "s5": "5 sekunder",
+            "s10": "10 sekunder",
+            "s30": "30 sekunder",
+            "s60": "60 sekunder"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Samla in mätvärden"
+          },
+          "metricsInterval": {
+            "label": "Historikprovtagning (sekunder)"
+          },
+          "enabledWidgets": {
+            "label": "Aktiverade widgets"
+          },
+          "excludedMounts": {
+            "label": "Exkluderade monteringspunkter"
+          },
+          "monitoredMounts": {
+            "label": "Övervakade sökvägar"
+          },
+          "defaultMount": {
+            "label": "Huvudmontering"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Värdmätvärden",
+        "description": "Live-statistik för CPU, minne, disk, nätverk och GPU, samt verktyg för att hantera dina värdar."
+      },
+      "card": {
+        "title": "Bastigaste värdarna",
+        "loading": "Laddar...",
+        "empty": "Inga senaste prover ännu. Värdar visas här när deras metrik har samlats in, till exempel medan värdstatuskortet är öppet."
+      },
+      "operations": {
+        "health": {
+          "title": "Hälsokontroller"
+        }
+      }
     }
   }
 }

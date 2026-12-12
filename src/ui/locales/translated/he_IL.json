@@ -5453,6 +5453,713 @@
         "running": "פעיל",
         "exited": "יצא ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "התראות"
+      },
+      "permissions": {
+        "use": {
+          "title": "השתמש בהתראות",
+          "description": "קבל התראות בתא המיילים ושלח אותן לערוצים שלך."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "כללי",
+          "email": "דוא״ל",
+          "mobile": "אפליקציה ניידת"
+        },
+        "mobileHint": "טלפון מקושר מאפליקציית Termix. ניתן לכבות אותו או לשנות אילו התראות הוא מקבל בהגדרות האפליקציה.",
+        "admin": {
+          "announcements": {
+            "label": "הודעות Termix",
+            "description": "הצג חדשות מצוות Termix, כמו הודעות אבטחה ומהדורות, בתא המיילים של כולם."
+          },
+          "retentionDays": {
+            "label": "שמור התראות למשך (ימים)",
+            "description": "התראות ישנות יותר מוסרות מתא המיילים של כולם."
+          },
+          "smtpHost": {
+            "label": "שרת SMTP",
+            "description": "נדרש לערוצי דוא״ל. השאר ריק כדי לכבות דוא״ל.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "פורט SMTP",
+            "description": "בדרך כלל 587 עם STARTTLS או 465 עם TLS."
+          },
+          "smtpSecure": {
+            "label": "השתמש ב-TLS מההתחלה",
+            "description": "הפעל עבור פורט 465. השאר כבוי עבור 587, שעובר ל-TLS באופן אוטומטי."
+          },
+          "smtpUser": {
+            "label": "שם משתמש SMTP",
+            "description": "השאר ריק אם השרת לא דורש התחברות."
+          },
+          "smtpPassword": {
+            "label": "סיסמת SMTP",
+            "description": "מושמר בצופן."
+          },
+          "smtpFrom": {
+            "label": "כתובת שולח",
+            "description": "השולח שההתראות מגיעות ממנו.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "חלונות קופצים להתראות",
+            "description": "אילו התראות חדשות יופיעו בחלונות קופצים בזמן השימוש ב-Termix. הן תמיד יגיעו לתא המיילים.",
+            "all": "כל ההתראות",
+            "warning": "אזהרות וקריטיות",
+            "critical": "קריטיות בלבד",
+            "off": "ללא"
+          },
+          "alwaysShowActions": {
+            "label": "הצג כפתורים תמיד",
+            "description": "השאר את הכפתורים מתחת לכל התראה, ערוץ וכלל גלויים. כבה כדי להציג אותם רק בעת מעבר עכבר."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "תא מיילים",
+        "channels": "ערוצים",
+        "rules": "כללי מסירה"
+      },
+      "severity": {
+        "info": "מידע",
+        "success": "הצלחה",
+        "warning": "אזהרה",
+        "critical": "קריטי"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "פתח",
+        "view": "צפה",
+        "viewInInbox": "צפה בתא המיילים",
+        "close": "סגור",
+        "unread": "לא נקרא",
+        "deliveryFailed_one": "ערוץ אחד נכשל",
+        "deliveryFailed_two": "שני ערוצים נכשלו",
+        "deliveryFailed_other": "{{count}} ערוצים נכשלו",
+        "markRead": "סמן כנקרא",
+        "markUnread": "סמן כלא נקרא",
+        "markAllRead": "סמן הכל כנקרא",
+        "delete": "מחק",
+        "clearRead": "מחק התראות שנקראו",
+        "cleared_one": "נמחקו {{count}} התראה",
+        "cleared_two": "נמחקו {{count}} התראות",
+        "cleared_other": "נמחקו {{count}} התראות",
+        "filterAll": "הכל",
+        "filterUnread": "לא נקרא",
+        "anySeverity": "כל רמת חומרה",
+        "anySource": "כל מקור",
+        "openAll": "פתח בלשונית",
+        "empty": "אין התראות עדיין.",
+        "emptyUnread": "הכל מעודכן.",
+        "loadMore": "טען עוד",
+        "deleteConfirm": "למחוק את ההתראה {{title}}?",
+        "clearReadConfirm": "למחוק את כל ההתראות שנצפו?",
+        "search": "חיפוש התראות",
+        "noMatches": "אין התראות התואמות את החיפוש שלך."
+      },
+      "channels": {
+        "intro": "ערוצים הם היעד להעברת התראות מחוץ ל-Termix. כללי העברה קובעים אילו התראות יישלחו דרכם.",
+        "add": "הוספת ערוץ",
+        "edit": "עריכת ערוץ",
+        "test": "שליחת בדיקה",
+        "testSent": "התראת הבדיקה נשלחה",
+        "testFailed": "הבדיקה נכשלה: {{error}}",
+        "deleteConfirm": "למחוק את הערוץ \"{{name}}\"?",
+        "deleted": "הערוץ נמחק",
+        "empty": "אין ערוצים עדיין.",
+        "enabled": "מופעל",
+        "needsSave": "יש לפתוח ולשמור מחדש את הערוץ הזה לפני שיכול לשלוח.",
+        "name": "שם",
+        "nameRequired": "שם הוא שדה חובה",
+        "type": "סוג",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "דוא״ל"
+        },
+        "emailUnavailable": "דוא״ל דורש שרת SMTP, שמגדיר מנהל המערכת בהגדרות ההתראות.",
+        "webhookUrl": "כתובת URL",
+        "webhookHint": "מקבל גוף מסוג JSON עבור כל התראה.",
+        "method": "שיטה",
+        "headers": "כותרות",
+        "headersHint": "שורה אחת לכל כניסה, כמו שם: ערך. ערך שנוצר נשמר מוסתר, השאר אותו ריק כדי לשמור עליו.",
+        "savedKeep": "נשמר. השאר ריק כדי לשמור אותו",
+        "savedUrl": "נשמר עבור {{origin}}. השאר ריק כדי לשמור אותו",
+        "bodyTemplate": "תבנית גוף ההודעה (אופציונלי)",
+        "bodyTemplateHint": "גוף JSON מותאם אישית, לשירותים כמו Mattermost. הוסף ערכים בתוך גרשיים: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. השארה ריקה תשלח את גוף ההודעה הסטנדרטי.",
+        "telegramToken": "אסימון בוט",
+        "telegramTokenHint": "צור בוט באמצעות BotFather ב-Telegram והדבק כאן את האסימון שקיבלת.",
+        "telegramChat": "מזהה צ'אט",
+        "telegramChatHint": "הצ'אט, הקבוצה או הערוץ שבהם תפורסם ההודעה, למשל -1001234567890 או @mychannel. הוסף קודם את הבוט לצ'אט.",
+        "ntfyServer": "כתובת URL של השרת",
+        "ntfyTopic": "נושא",
+        "ntfyToken": "אסימון גישה (אופציונלי)",
+        "slackUrl": "כתובת ה-Webhook של Slack",
+        "slackHint": "הוסף אפליקציית Incoming Webhooks למרחב העבודה שלך ב-Slack ובחר ערוץ.",
+        "teamsUrl": "כתובת זרימת העבודה של Teams",
+        "teamsHint": "בערוץ ב-Teams, הוסף את זרימת העבודה 'Post to a channel when a webhook request is received' והדבק את הכתובת שלה.",
+        "gotifyServer": "כתובת השרת",
+        "gotifyToken": "אסימון אפליקציה",
+        "gotifyTokenHint": "צור אפליקציה ב-Gotify תחת Apps והדבק את האסימון שלה.",
+        "pushoverToken": "אסימון אפליקציה",
+        "pushoverTokenHint": "צור אפליקציה ב-pushover.net והדבק את אסימון ה-API שלה.",
+        "pushoverUser": "מפתח משתמש או קבוצה",
+        "pushoverUserHint": "מוצג בלוח הבקרה שלך ב-pushover.net.",
+        "matrixServer": "כתובת ה-Homeserver",
+        "matrixRoom": "מזהה החדר",
+        "matrixRoomHint": "הגדרות החדר, מתקדם, כמו !abcdef:matrix.org. הזמן את חשבון הבוט לחדר תחילה.",
+        "matrixToken": "אסימון גישה",
+        "matrixTokenHint": "אסימון הגישה של החשבון שמפרסם. השתמש בחשבון בוט נפרד.",
+        "discordUrl": "כתובת URL של Webhook ב-Discord",
+        "discordHint": "מההגדרות של הערוץ ב-Discord, תחת אינטגרציות.",
+        "discordUsername": "שם לתצוגה (אופציונלי)",
+        "discordAvatar": "כתובת URL של תמונת פרופיל (אופציונלי)",
+        "emailTo": "שליחה אל",
+        "emailHint": "הפרד בין מספר כתובות באמצעות פסיקים.",
+        "privateNetwork": "לאפשר כתובת ברשת פרטית",
+        "privateNetworkHint": "עובד רק עבור מארחים שמנהל המערכת אישר ברשימת נקודות הקצה הפרטיות."
+      },
+      "rules": {
+        "intro": "כלל העברה שולח התראות תואמות לערוצים שלך. ההתראות נשארות גם בקופסה הנכנסת.",
+        "add": "הוספת כלל",
+        "edit": "עריכת כלל",
+        "empty": "אין כללים עדיין, ולכן ההתראות מופיעות רק בקופסה הנכנסת.",
+        "needChannel": "הוסף ערוץ קודם.",
+        "enabled": "מופעל",
+        "name": "שם",
+        "nameRequired": "שם הוא שדה חובה",
+        "match": "התראות לשליחה",
+        "matchHint": "* לכל ההתראות, automations.* לכל ההתראות מאוטומציות, או סוג אחד מדויק.",
+        "minSeverity": "לפחות",
+        "channels": "שליחה אל",
+        "channelRequired": "בחר לפחות ערוץ אחד",
+        "deleteConfirm": "למחוק את הכלל \"{{name}}\"?",
+        "everything": "הכל",
+        "summary": "{{match}}, {{severity}} ומעלה, אל {{channels}}"
+      },
+      "actions": {
+        "cancel": "ביטול",
+        "save": "שמירה",
+        "delete": "מחיקה"
+      },
+      "widget": {
+        "name": "פיד התראות",
+        "description": "ההתראות האחרונות שלך, עם דרך מהירה לסמן אותן כנצפו",
+        "maxItems": "מספר פריטים מרבי",
+        "showRead": "הצג התראות שנצפו",
+        "allClear": "הכל תקין",
+        "loading": "טוען..."
+      },
+      "plugin": {
+        "name": "התראות",
+        "description": "תיבת נכנס אחת לכל התראות ב-Termix, עם שליחה ל-webhooks, ntfy, Discord ודוא״ל."
+      },
+      "alertSettings": {
+        "title": "הגדרות התראות",
+        "display": "תצוגה"
+      },
+      "card": {
+        "title": "התראות",
+        "denied": "אין לך גישה לצפייה בהתראות."
+      },
+      "operations": {
+        "unread": {
+          "title": "התראות שלא נקראו"
+        },
+        "send": {
+          "title": "שלח לי התראה",
+          "alertTitle": "כותרת",
+          "body": "הודעה",
+          "severity": "חומרה",
+          "info": "מידע",
+          "success": "הצלחה",
+          "warning": "אזהרה",
+          "critical": "קריטי"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "מדדי מארח"
+      },
+      "hostMetrics": {
+        "collecting": "אוסף נתונים...",
+        "cpu": "מעבד",
+        "memory": "זיכרון",
+        "disk": "דיסק",
+        "uptime": "זמן פעולה",
+        "processes": "תהליכים",
+        "available": "זמין",
+        "free": "פנוי",
+        "connecting": "מתחבר...",
+        "connectionFailed": "החיבור לשרת נכשל",
+        "cpuCores_one": "{{count}} ליבה",
+        "cpuCores_two": "{{count}} ליבות",
+        "cpuCores_other": "{{count}} ליבות",
+        "cpuUsage": "ניצולת מעבד",
+        "memoryUsage": "ניצולת זיכרון",
+        "swapUsage": "שימוש ב-Swap",
+        "swapUsed": "בשימוש",
+        "swapTotal": "סה״כ",
+        "swapNone": "לא מוגדר Swap",
+        "swapUnavailable": "מדדי Swap לא זמינים (מארחי Linux בלבד)",
+        "swapHistoryFailed": "לא ניתן לטעון את היסטוריית השימוש ב-Swap",
+        "diskUsage": "ניצולת דיסק",
+        "selectFilesystem": "בחר מערכת קבצים",
+        "temperature": "טמפרטורה",
+        "highestTemperature": "טמפרטורה מקסימלית",
+        "primaryTemperatureSensor": "חיישן ראשי",
+        "gpu": {
+          "title": "כרטיס מסך",
+          "noDevice": "לא זוהה כרטיס מסך. כרטיסי NVIDIA דורשים את דרייבר NVIDIA (המספק את nvidia-smi), וכרטיסי AMD דורשים את דרייבר amdgpu.",
+          "driver": "דרייבר {{version}}",
+          "utilization": "ניצולת",
+          "memory": "VRAM",
+          "temperature": "טמפ'",
+          "power": "הספק",
+          "fan": "מאוורר",
+          "processes": "תהליכי כרטיס מסך",
+          "noProcesses": "אין תהליכים המשתמשים בכרטיס המסך"
+        },
+        "totpFailed": "אימות TOTP נכשל",
+        "incorrectPassphrase": "מילת הססמה שגויה. אנא נסה שוב.",
+        "noneAuthNotSupported": "מדדי מארח אינם תומכים בסוג אימות 'none'.",
+        "noHostSelected": "לא נבחר מארח",
+        "systemInfo": "מידע על המערכת",
+        "hostname": "שם מארח",
+        "operatingSystem": "מערכת הפעלה",
+        "kernel": "ליבה",
+        "seconds": "שניות",
+        "networkInterfaces": "ממשקי רשת",
+        "noInterfacesFound": "לא נמצאו ממשקי רשת",
+        "noProcessesFound": "לא נמצאו תהליכים",
+        "processesTotal": "סה״כ",
+        "processesRunning": "פעילים",
+        "processesLoad": "עומס",
+        "processesSearch": "חיפוש תהליכים",
+        "processesTree": "עץ",
+        "processesCommand": "פקודה",
+        "processesNoMatch": "לא נמצאו תהליכים תואמים",
+        "cpuMix": "משתמש {{user}}% מערכת {{system}}% I/O {{iowait}}% גניבה {{steal}}%",
+        "memoryMix": "מטמון {{cache}}G",
+        "loginStats": "סטטיסטיקות התחברות SSH",
+        "noRecentLoginData": "אין נתוני התחברות עדכניים",
+        "ports": {
+          "title": "יציאות מקשיבות",
+          "protocol": "פרוטוקול",
+          "port": "יציאה",
+          "address": "כתובת",
+          "process": "תהליך",
+          "search": "חיפוש יציאות...",
+          "allProtocols": "הכל",
+          "noData": "אין נתוני יציאות מקשיבות"
+        },
+        "firewall": {
+          "title": "חומת אש",
+          "inactive": "לא פעיל",
+          "rules": "כללים",
+          "noData": "אין נתוני חומת אש זמינים",
+          "chains": "שרשראות"
+        },
+        "architecture": "ארכיטקטורה",
+        "refresh": "רענון",
+        "discardChanges": "בטל את כל השינויים",
+        "cardSettings": {
+          "title": "הגדרות של {{card}}",
+          "chartSize": "גודל גרף",
+          "compact": "קומפקטי",
+          "regular": "רגיל",
+          "large": "גדול",
+          "showCores": "הצג ליבות מעבד",
+          "showCoreGraphs": "הצג גרפי היסטוריה לכל ליבה",
+          "showLoopback": "הצג ממשקי loopback",
+          "showLoad": "הצג ממוצעי עומס",
+          "showBreakdown": "הצג פירוט שימוש",
+          "showDetails": "הצג פרטים",
+          "showProcesses": "הצג תהליכי GPU",
+          "showSensors": "הצג קריאות חיישנים",
+          "showFailedLogins": "הצג ניסיוני כניסה כושלים",
+          "defaults": "אפס הגדרות הצגה",
+          "sizeHint": "הרוחב מוגדר בעמודות רשת, מתוך 12. השאר את הגובה ריק כדי להתאים לתוכן.",
+          "widthColumns": "רוחב בעמודות",
+          "height": "גובה ב-px",
+          "auto": "אוטומטי",
+          "autoSize": "התאם גובה לתוכן",
+          "narrower": "הקטן רוחב כרטיס",
+          "wider": "הגדל רוחב כרטיס",
+          "shorter": "הקטן גובה כרטיס",
+          "taller": "הגדל גובה כרטיס",
+          "showHardware": "הצג פרטי חומרה",
+          "showSystemCounts": "הצג ספירות תהליכים, חוטים, ידיות וזמן פעולה",
+          "showComposition": "הצג הרכב זיכרון ומספרי התחייבות",
+          "showActivity": "הצג קצבי התקן וגרפי היסטוריה",
+          "showAddresses": "הצג כתובות IP ו-DNS של ממשק",
+          "showLink": "הצג פרטי מתאם וחיבור"
+        },
+        "customize": "התאמת פריסה",
+        "reset": "איפוס",
+        "tabLive": "חי",
+        "editModeInstructions": "גרור כרטיס כדי להזיז אותו. גרור שפה או פינה תחתונה-ימנית כדי לשנות גודל. כרטיסים למטה יזוזו כדי לפנות מקום. Ctrl+Z מבטל פעולה, Ctrl+Y מבצע מחדש.",
+        "health": {
+          "warning": "אזהרה",
+          "failing": "כשל"
+        },
+        "grid": {
+          "addCard": "הוסף כרטיס",
+          "empty": "אין כרטיסיות עדיין. הוסף אחת מהרשימה.",
+          "cards": "מדדי מארח"
+        },
+        "undoLayout": "בטל שינוי פריסה (Ctrl+Z)",
+        "redoLayout": "בצע מחדש שינוי פריסה (Ctrl+Y)",
+        "transfer": {
+          "open": "ייצוא / ייבוא",
+          "title": "ייצוא וייבוא",
+          "exportTitle": "ייצוא",
+          "exportHint": "שומר את הפריסות, בדיקות הבריאות ותבניות הלוח שלך כקובץ. בעת הייבוא, המארחים מתואמים לפי כתובת ומשתמש.",
+          "includeHistory": "כלול היסטוריה",
+          "export": "הורד קובץ",
+          "importTitle": "ייבוא",
+          "importHint": "בחר קובץ שנוצר באמצעות ייצוא. מארחים שלא נמצאים כאן ידולגו.",
+          "overwrite": "החלף פריסות, בדיקות ותבניות קיימות",
+          "choose": "בחר קובץ",
+          "invalidFile": "זהו לא קובץ ייצוא של מדדי מארח.",
+          "failed": "ההעברה נכשלה.",
+          "result": "יויבאו {{imported}}, עודכנו {{updated}}, דולגו {{skipped}}, נכשלו {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "תבניות לוח בקרה",
+          "emptyHint": "שמור את פריסת לוח הבקרה הנוכחית למעלה, ואז בחר מארחים להחיל עליהם.",
+          "title": "תבניות פריסת לוח בקרה",
+          "name": "שם תבנית",
+          "create": "שמור את הפריסה הנוכחית כתבנית",
+          "createHint": "מעתיק את כרטיסי לוח הבקרה הזה ({{count}}), סדר, מידות, עמודות והגדרות הצגה.",
+          "template": "תבנית",
+          "choose": "בחר תבנית",
+          "empty": "אין תבניות עדיין",
+          "loading": "טוען תבניות ומארחים...",
+          "retry": "טען מחדש תבניות ומארחים",
+          "delete": "מחק",
+          "deleteTitle": "מחק תבנית",
+          "deleteDescription": "למחוק את {{name}}? פריסות שכבר הוחלו על מארחים לא ישתנו.",
+          "preview": "תצוגה מקדימה של תבנית",
+          "previewHint": "כרטיסים: {{count}}. מיקומי כרטיסים, גדלים והגדרות הצגה מועתקים.",
+          "search": "חפש מארחים לפי שם או תיקייה",
+          "noHosts": "לא נמצאו מארחים תואמים עם גישה לפריסה",
+          "selectHost": "בחר את {{name}}",
+          "selectShown": "בחר את המארחים המוצגים",
+          "clear": "נקה בחירה",
+          "selected": "{{count}} נבחר (מקסימום {{max}})",
+          "apply": "החל על המארחים הנבחרים",
+          "applyTitle": "להחיל תבנית ({{count}} נבחרו)?",
+          "applyDescription": "החלף את פריסות הלוח שלך במארחים אלה עם {{name}} (כרטיסיות: {{count}}). הגדרות של משתמשים אחרים, בדיקות בריאות ודגימת מארחים לא ישתנו.",
+          "behavior": "מופעל פעם אחת על פריסות המארחים הנבחרים שלך, ומחליף את הכרטיסיות, הסדר, המידות, העמודות והגדרות ההצגה שלהן. אין שינוי בהגדרות ירושה או דגימת מארחים.",
+          "results": "תוצאות ההחלה",
+          "summary": "הושלם: {{success}}; נכשל: {{failed}}. מארחים שנכשלו נשארים נבחרים לניסיון חוזר.",
+          "result": "פריסת הלוח הוחלפה",
+          "failed": "לא ניתן היה להחיל את הפריסה על מארח זה. נסה שוב.",
+          "errors": {
+            "invalid_id": "מזהה התבנית לא תקין. טען מחדש את התבניות ונסה שוב.",
+            "invalid_template": "בדוק את שם התבנית ופריסת הלוח, ואז נסה שוב.",
+            "invalid_hosts": "בחר בין 1 ל-100 מארחים.",
+            "template_not_found": "תבנית זו אינה קיימת עוד. טען מחדש את התבניות ונסה שוב.",
+            "access_denied": "אין לך עוד גישה למארח זה.",
+            "save_failed": "לא ניתן היה לשמור את פריסת הלוח. נסה שוב."
+          },
+          "dimensions": "רוחב: {{width}}; גובה: {{height}}",
+          "span": "{{count}} מתוך 12 עמודות",
+          "legacySpan": "הרחבה של {{count}} עמודות",
+          "auto": "אוטומטי",
+          "on": "מופעל",
+          "off": "כבוי"
+        },
+        "managers": {
+          "healthCheck": "בדיקות בריאות",
+          "diskBreakdown": "פירוט דיסק",
+          "topMemory": "על פי זיכרון",
+          "actionDone": "{{name}} עודכן",
+          "actionFailed": "הפעולה נכשלה",
+          "editRequired": "נדרשת הרשאת עריכה למארח זה כדי לשנות אותו",
+          "working": "מעבד...",
+          "noHealthChecks": "לא הוגדרו עדיין בדיקות בריאות.",
+          "healthRun": "הפעל",
+          "healthName": "שם",
+          "healthTarget": "מארח / כתובת",
+          "healthAddCheck": "הוסף בדיקה",
+          "healthInterval": "בדוק כל (דקות)",
+          "healthSaved": "בדיקות בריאות נשמרו",
+          "healthMissingFields": "כל בדיקה צריכה שם ויעד או פקודה",
+          "healthScript": "סクリפט",
+          "healthCommand": "פקודה להפעלה במארח",
+          "healthKindStatus": "עובר עם קוד יציאה 0",
+          "healthKindNumber": "מספר",
+          "healthKindText": "הצג פלט",
+          "healthUnit": "יחידה",
+          "healthWarn": "אזהרה ב-",
+          "healthCrit": "כשל ב-",
+          "healthBelow": "נמוך זה רע",
+          "healthDashboard": "הצג בלוח",
+          "healthKindHint": {
+            "status": "עובר כאשר הפקודה יוצאת עם קוד 0, למשל systemctl is-active nginx",
+            "number": "קורא את המספר האחרון שהפקודה מדפיסה, למשל df --output=pcent /var/log | tail -1",
+            "text": "מציג את השורה הראשונה שהפקודה מדפיסה. נכשל בקוד יציאה שאינו אפס."
+          }
+        },
+        "companion": {
+          "off": "המדדים כבוים עבור מארח זה."
+        },
+        "performance": {
+          "unavailable": "לא זמין",
+          "yes": "כן",
+          "no": "לא",
+          "enabled": "מופעל",
+          "disabled": "מושבת",
+          "model": "דגם",
+          "currentGHz": "תדר נוכחי",
+          "baseGHz": "תדר בסיסי",
+          "maxGHz": "תדר מקסימלי מדווח",
+          "sockets": "שקעים",
+          "physicalCores": "ליבות פיזיות",
+          "logicalCores": "מעבדים לוגיים",
+          "virtualization": "וירטואליזציה",
+          "l1Bytes": "מטמון L1",
+          "l2Bytes": "מטמון L2",
+          "l3Bytes": "מטמון L3",
+          "processes": "תהליכים",
+          "threads": "חוטיות",
+          "handles": "ידיות",
+          "linuxFileHandles": "ידיות קובץ פתוחות (מערכת לינוקס)",
+          "uptimeSeconds": "זמן פעולה",
+          "logicalProcessor": "מעבד לוגי {{id}}",
+          "sectionHardware": "חומרה",
+          "sectionCounters": "מונים מערכת",
+          "sectionCores": "מעבדים לוגיים",
+          "sectionMemory": "פרטי זיכרון",
+          "sectionLink": "מתאם",
+          "sectionAddresses": "כתובות",
+          "sectionActivity": "פעילות",
+          "coreHistoryUnavailable": "היסטוריית מעבדים לוגיים אינה זמינה במארח זה.",
+          "availableBytes": "זמין",
+          "compressedBytes": "זיכרון פיזי דחוס",
+          "committedBytes": "מחויב",
+          "commitLimitBytes": "מגבלת התחייבות",
+          "cachedBytes": "מטמון",
+          "pagedPoolBytes": "בריכת עמודות (Windows)",
+          "nonpagedPoolBytes": "בריכה ללא עמודות (Windows)",
+          "reclaimableSlabBytes": "Slab ניתן להשבה (Linux)",
+          "unreclaimableSlabBytes": "Slab בלתי ניתן להשבה (Linux)",
+          "wiredBytes": "זיכרון מחובר (macOS)",
+          "installedBytes": "זיכרון מותקן",
+          "hardwareReservedBytes": "שמור לחומרה",
+          "speedMHz": "מהירות זיכרון מוגדרת",
+          "slotsUsed": "חריצים מאוכלסים",
+          "slotsTotal": "חריצים זמינים בחומרה",
+          "memoryType": "סוג זיכרון",
+          "formFactor": "גורם צורה",
+          "linuxCommitted": "זיכרון וירטואלי מחויב (Linux)",
+          "linuxCached": "מטמון עמודות + מאגרים (Linux)",
+          "darwinCached": "עמודות מבוססות קובץ (macOS)",
+          "capacityBytes": "קיבולת התקן",
+          "formattedBytes": "קיבולת כרך מפורמט",
+          "system": "דיסק מערכת",
+          "pagefile": "דיסק קובץ עמודות",
+          "media": "מדיה",
+          "bus": "בוס",
+          "activePercent": "זמן פעיל",
+          "readBps": "תפוקת קריאה",
+          "writeBps": "תפוקת כתיבה",
+          "latencyMs": "זמן תגובה ממוצע להעברה",
+          "physicalDisks": "התקנים פיזיים",
+          "diskDistinction": "שימוש במקום מערכת הקבצים למעלה אינו זמן פעילות של התקן. גרפי הפעילות להלן משתמשים במונים של התקנים פיזיים.",
+          "adapterDetails": "פרטי מתאם",
+          "type": "סוג ממשק",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "שרתי DNS של הממשק",
+          "linkMbps": "מהירות קישור מדווחת",
+          "mac": "כתובת MAC",
+          "duplex": "דופלקס",
+          "receive": "קבלה",
+          "send": "שליחה",
+          "compositionLabel": "הרכב זיכרון: {{used}} בשימוש, {{available}} זמין",
+          "compositionHint": "בשימוש / זמין. זיכרון דחוס, כאשר מדווח, הוא חלק מזיכרון בשימוש; מוני מטמון חופפים ומפורטים בנפרד."
+        },
+        "hostPage": {
+          "totp": "פתח את מדדי המארח פעם אחת כדי להתחבר למארח זה.",
+          "failed": "לא ניתן לקרוא מדדים ממארח זה."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "אין נתוני היסטוריה זמינים לטווח זמן זה."
+      },
+      "hosts": {
+        "tabHostMetrics": "מדדי מארח",
+        "metricsCollectionLabel": "איסוף מדדים",
+        "enableMetricsLabel": "הפעל מדדים",
+        "enableMetricsDesc": "אסוף מדדי CPU, RAM, דיסק ועוד ממארח זה",
+        "useGlobalMetrics": "השתמש ברווח גלובלי",
+        "useGlobalMetricsDesc": "עקוף עם רווח המדדים ברמת השרת",
+        "metricsIntervalS": "רווח מדדים (שניות)",
+        "metricsIntervalDesc2": "שניות בין צילומי מצב של מדדים",
+        "excludedMountsLabel": "חיבורים מופרים",
+        "defaultMountLabel": "התקנה ראשית",
+        "defaultMountDesc": "ההתקנה שמוצגת ראשונה בכרטיס הדיסק ובלוחות המחוונים. השאר ריק כדי להשתמש ב-/ או בהתקנה עם הכי הרבה מקום פנוי.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "נתיבי ניטור מותאמים אישית",
+        "monitoredMountsDesc": "הוסף נתיבים שאינם חשופים כחיבורים נפרדים, כולל נתיבי Home Assistant מחוברים כמו /config.",
+        "monitoredMountPathPlaceholder": "נתיב (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "תווית (אופציונלי)",
+        "addMonitoredMount": "הוסף נתיב",
+        "excludedMountsDesc": "הסתר נקודות חיבור או סוגי מערכות קבצים ספציפיים (למשל nfs, cifs) משימוש בדיסק והתראות עבור מארח זה.",
+        "excludedMountsPlaceholder": "נתיב חיבור (/mnt/nas) או סוג מערכת קבצים (nfs, cifs)",
+        "excludedMountsEmpty": "אין חיבורים מופרים. כל מערכות הקבצים שזוהו מוצגות.",
+        "addExcludedMount": "הוסף",
+        "visibleWidgets": "ווידג'טים גלויים",
+        "widgetsMovedToHostMetrics": "כרטיסים נוספים, מסודרים ומשויירים כעת ישירות בלשונית מדדי מארח. פתח את מדדי המארח עבור מארח זה והשתמש בהתאמה אישית כדי לבחור אילו כרטיסים יוצגו.",
+        "hostNotFound": "המארח לא נמצא",
+        "loadingHost": "טוען מארח..."
+      },
+      "homeWidgets": {
+        "noData": "אין נתונים זמינים",
+        "showCurrentValue": "הצג ערך נוכחי",
+        "chartMetric": "מדד",
+        "metricRange": "טווח",
+        "host": "מארח",
+        "loading": "טוען...",
+        "metricCpu": "מעבד",
+        "metricDisk": "דיסק",
+        "metricHostname": "שם מארח",
+        "metricKernel": "ליבה",
+        "metricMemory": "זיכרון",
+        "metricNetwork": "רשת",
+        "metricOs": "מערכת הפעלה",
+        "metricProcesses": "תהליכים",
+        "metricProcessesRunning": "פעילים",
+        "metricProcessesTotal": "סה\"כ",
+        "metricUptime": "זמן פעולה",
+        "metricsNotAvailable": "המדדים אינם זמינים",
+        "noHostSelected": "לא נבחר מארח",
+        "selectHost": "בחר מארח..."
+      },
+      "terminalStatus": {
+        "unavailable": "סטטיסטיקות בזמן אמת אינן זמינות"
+      },
+      "dashboard": {
+        "cpu": "מעבד",
+        "ram": "זיכרון"
+      },
+      "dashboardTab": {
+        "disk": "דיסק"
+      },
+      "terminal": {
+        "connected": "מחובר"
+      },
+      "permissions": {
+        "use": {
+          "title": "השתמש במדדי מארח",
+          "description": "צפה במדדי מארח והשתמש במנהלי המארח (תהליכים, בדיקות בריאות ועוד) במארחים שאתה יכול להגיע אליהם."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "מרווח דגימת היסטוריה (שניות)",
+            "description": "כמה לעיתים נשמרים דגימות עבור גרפי ההיסטוריה, אלא אם המארח מגדיר אתרווח הזמן שלו. תצוגות חיות נשלטות על ידי הגדרות החייה למטה."
+          },
+          "historyRetentionDays": {
+            "label": "שמירת היסטוריה (ימים)",
+            "description": "כמה זמן נשמרים דגימות המדדים עבור גרפי ההיסטוריה."
+          },
+          "liveEnabled": {
+            "label": "עדכוני חיים",
+            "description": "מאפשר למשתמשים לפתוח את תצוגת החיים הקלה של מעבד, זיכרון, רשת ותהליכים. נפרד מרווח הדגימה של ההיסטוריה."
+          },
+          "liveMinInterval": {
+            "label": "עדכון חי מינימלי (שניות)",
+            "description": "המהירות המרבית שבה מארח מדגים עדכוני חיים, לא משנה כמה משתמשים או לשוניות צופים. משתמשים יכולים לבחור קצבים איטיים יותר; בחירה מהירה יותר מועלת למינימום זה."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "פורמט שעה",
+            "h24": "24 שעות",
+            "h12": "12 שעות"
+          },
+          "temperatureUnit": {
+            "label": "יחידת טמפרטורה",
+            "description": "כיצד מוצגות טמפרטורות במדדי מארח.",
+            "celsius": "צלזיוס",
+            "fahrenheit": "פרנהייט"
+          },
+          "liveInterval": {
+            "label": "קצב עדכון חי",
+            "description": "כמה לעיתים מעבד, זיכרון, רשת ותהליכים מתעדכנים בלשונית מדדי מארח, בסרגל הכלים של המסוף, ובווידג'טים של הלוח והדף הראשי (אלה לעולם לא מהירים יותר מכל 5 שניות). כל עדכון קורא את /proc במארח. לעולם לא מהיר יותר מהמינימום לעדכון חי של השרת. כיבוי שומר על הדגימה הרגילה האיטית יותר.",
+            "off": "כבוי",
+            "s05": "כל 0.5 שניות",
+            "s1": "כל שנייה",
+            "s2": "כל 2 שניות",
+            "s5": "כל 5 שניות"
+          },
+          "backgroundGraceS": {
+            "label": "תקופת חסד ברקע",
+            "description": "כמה זמן הדף יכול להיות מוסתר (למשל בעת alt-tab) לפני ש-Host Metrics מתנתק מהמארח. חזרה בתוך זמן זה שומרת על החיבור.",
+            "s0": "ניתוק מיידי",
+            "s5": "5 שניות",
+            "s10": "10 שניות",
+            "s30": "30 שניות",
+            "s60": "60 שניות"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "אסוף מדדים"
+          },
+          "metricsInterval": {
+            "label": "מרווח דגימת היסטוריה (שניות)"
+          },
+          "enabledWidgets": {
+            "label": "ווידג'טים פעילים"
+          },
+          "excludedMounts": {
+            "label": "הצמדות מופרדות"
+          },
+          "monitoredMounts": {
+            "label": "נתיבים מנטרים"
+          },
+          "defaultMount": {
+            "label": "התקנה ראשית"
+          }
+        }
+      },
+      "plugin": {
+        "name": "מדדי מארח",
+        "description": "סטטיסטיקות בזמן אמת של מעבד, זיכרון, דיסק, רשת וגרפיקה, יחד עם כלים לניהול המארחים שלך."
+      },
+      "card": {
+        "title": "המארחים העמוסים ביותר",
+        "loading": "טוען...",
+        "empty": "אין דגימות עדכניות עדיין. מארחים יופיעו כאן לאחר איסוף המטריקות שלהם, למשל כאשר כרטיס סטטוס המארח פתוח."
+      },
+      "operations": {
+        "health": {
+          "title": "בדיקות בריאות"
+        }
+      }
     }
   }
 }

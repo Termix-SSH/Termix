@@ -19,14 +19,15 @@
  * moves to.
  *
  * A few ids are also plain core words: the host "notes" column, the data
- * "backups" folder and the node "dns" module. On their own they are not
+ * "backups" folder, the node "dns" module and the host's "uptime" and
+ * "firewall" cards in Host Metrics. On their own they are not
  * counted, but their routes and dotted ids ("notes.list") still are.
  */
 
 const fs = require("node:fs");
 const path = require("node:path");
 
-const CORE_WORDS = new Set(["notes", "backups", "dns"]);
+const CORE_WORDS = new Set(["notes", "backups", "dns", "uptime", "firewall"]);
 
 const OFFICIAL_IDS = [
   "acme-ssl",
@@ -132,7 +133,9 @@ function walk(dir, exempt, out) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name === "node_modules") continue;
+      // A frozen copy of an old plugin bundle that phones still load.
+      if (entry.name === "node_modules" || entry.name === "mobile-frame")
+        continue;
       walk(full, exempt, out);
     } else if (/\.(tsx?|mjs|cjs|jsx?)$/.test(entry.name)) {
       out.push(full);

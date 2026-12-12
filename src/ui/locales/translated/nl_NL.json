@@ -5341,6 +5341,710 @@
         "running": "Actief",
         "exited": "Afgesloten ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Meldingen"
+      },
+      "permissions": {
+        "use": {
+          "title": "Meldingen gebruiken",
+          "description": "Ontvang meldingen in de inbox en stuur ze naar je eigen kanalen."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Algemeen",
+          "email": "E-mail",
+          "mobile": "Mobiele app"
+        },
+        "mobileHint": "Een telefoon gekoppeld vanuit de Termix-app. Schakel deze uit of wijzig welke meldingen deze ontvangt in de instellingen van de app.",
+        "admin": {
+          "announcements": {
+            "label": "Termix-berichten",
+            "description": "Toon nieuws van het Termix-team, zoals beveiligingsadviezen en releases, in de inbox van iedereen."
+          },
+          "retentionDays": {
+            "label": "Meldingen bewaren (dagen)",
+            "description": "Oudere meldingen worden uit elke inbox verwijderd."
+          },
+          "smtpHost": {
+            "label": "SMTP-server",
+            "description": "Vereist voor e-mailkanalen. Laat leeg om e-mail uit te schakelen.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP-poort",
+            "description": "Meestal 587 met STARTTLS of 465 met TLS."
+          },
+          "smtpSecure": {
+            "label": "TLS vanaf het begin gebruiken",
+            "description": "Zet aan voor poort 465. Zet uit voor 587, die automatisch naar TLS upgradet."
+          },
+          "smtpUser": {
+            "label": "SMTP-gebruikersnaam",
+            "description": "Laat leeg als de server geen inloggegevens vereist."
+          },
+          "smtpPassword": {
+            "label": "SMTP-wachtwoord",
+            "description": "Versleuteld opgeslagen."
+          },
+          "smtpFrom": {
+            "label": "Afzenderadres",
+            "description": "Het adres waar de meldingen vandaan komen.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Meldingspop-ups",
+            "description": "Welke nieuwe meldingen er als pop-up verschijnen terwijl je Termix gebruikt. Ze komen altijd in de inbox terecht.",
+            "all": "Alle meldingen",
+            "warning": "Waarschuwingen en kritiek",
+            "critical": "Alleen kritiek",
+            "off": "Geen"
+          },
+          "alwaysShowActions": {
+            "label": "Knoppen altijd tonen",
+            "description": "Houd de knoppen onder elke melding, kanaal en regel zichtbaar. Zet uit om ze alleen bij hover te tonen."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Inbox",
+        "channels": "Kanalen",
+        "rules": "Verzendregels"
+      },
+      "severity": {
+        "info": "Info",
+        "success": "Succes",
+        "warning": "Waarschuwing",
+        "critical": "Kritiek"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Openen",
+        "view": "Bekijken",
+        "viewInInbox": "Bekijken in inbox",
+        "close": "Sluiten",
+        "unread": "Ongelezen",
+        "deliveryFailed_one": "{{count}} kanaal mislukt",
+        "deliveryFailed_other": "{{count}} kanalen mislukt",
+        "markRead": "Markeren als gelezen",
+        "markUnread": "Markeren als ongelezen",
+        "markAllRead": "Alles markeren als gelezen",
+        "delete": "Verwijderen",
+        "clearRead": "Gelezen meldingen verwijderen",
+        "cleared_one": "{{count}} melding verwijderd",
+        "cleared_other": "{{count}} meldingen verwijderd",
+        "filterAll": "Alles",
+        "filterUnread": "Ongelezen",
+        "anySeverity": "Elke ernst",
+        "anySource": "Elke bron",
+        "openAll": "Openen in een tabblad",
+        "empty": "Nog geen meldingen.",
+        "emptyUnread": "Je bent helemaal bij.",
+        "loadMore": "Meer laden",
+        "deleteConfirm": "Melding {{title}} verwijderen?",
+        "clearReadConfirm": "Alle gelezen meldingen verwijderen?",
+        "search": "Meldingen zoeken",
+        "noMatches": "Geen meldingen gevonden die overeenkomen met je zoekopdracht."
+      },
+      "channels": {
+        "intro": "Kanalen zijn bestemmingen voor meldingen buiten Termix. Bezorgingsregels bepalen welke meldingen via deze kanalen worden verstuurd.",
+        "add": "Kanaal toevoegen",
+        "edit": "Kanaal bewerken",
+        "test": "Test versturen",
+        "testSent": "Testmelding verstuurd",
+        "testFailed": "Test mislukt: {{error}}",
+        "deleteConfirm": "Kanaal \"{{name}}\" verwijderen?",
+        "deleted": "Kanaal verwijderd",
+        "empty": "Nog geen kanalen.",
+        "enabled": "Ingeschakeld",
+        "needsSave": "Dit kanaal moet opnieuw worden geopend en opgeslagen voordat het meldingen kan versturen.",
+        "name": "Naam",
+        "nameRequired": "Naam is verplicht",
+        "type": "Type",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "E-mail"
+        },
+        "emailUnavailable": "E-mail vereist een SMTP-server, die een beheerder instelt in de instellingen voor Meldingen.",
+        "webhookUrl": "URL",
+        "webhookHint": "Ontvangt een JSON-body voor elke melding.",
+        "method": "Methode",
+        "headers": "Headers",
+        "headersHint": "Eén per regel, zoals Naam: waarde. Een opgeslagen waarde is verborgen; laat het leeg om het te behouden.",
+        "savedKeep": "Opgeslagen. Laat leeg om het te behouden",
+        "savedUrl": "Opgeslagen voor {{origin}}. Laat leeg om het te behouden",
+        "bodyTemplate": "Lichaamssjabloon (optioneel)",
+        "bodyTemplateHint": "Je eigen JSON-lichaam, voor diensten zoals Mattermost. Plaats waarden tussen aanhalingstekens: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Als dit leeg is, wordt het standaardlichaam verzonden.",
+        "telegramToken": "Bot-token",
+        "telegramTokenHint": "Maak een bot aan met BotFather in Telegram en plak de token die je ontvangt.",
+        "telegramChat": "Chat-ID",
+        "telegramChatHint": "De chat, groep of kanaal waarin je wilt posten, zoals -1001234567890 of @mijnkanaal. Voeg eerst de bot toe aan deze chat.",
+        "ntfyServer": "Server-URL",
+        "ntfyTopic": "Onderwerp",
+        "ntfyToken": "Toegangstoken (optioneel)",
+        "slackUrl": "Slack webhook-URL",
+        "slackHint": "Voeg een Incoming Webhooks-app toe aan je Slack-werkruimte en kies een kanaal.",
+        "teamsUrl": "Teams-workflow-URL",
+        "teamsHint": "Voeg in het Teams-kanaal de workflow 'Post naar een kanaal wanneer een webhook-verzoek wordt ontvangen' toe en plak de URL.",
+        "gotifyServer": "Server-URL",
+        "gotifyToken": "App-token",
+        "gotifyTokenHint": "Maak een app aan in Gotify onder Apps en plak het token.",
+        "pushoverToken": "Applicatietoken",
+        "pushoverTokenHint": "Maak een applicatie aan op pushover.net en plak het API-token.",
+        "pushoverUser": "Gebruikers- of groepssleutel",
+        "pushoverUserHint": "Getoond op je pushover.net-dashboard.",
+        "matrixServer": "Homeserver-URL",
+        "matrixRoom": "Kamer-ID",
+        "matrixRoomHint": "Kamerinstellingen, Geavanceerd, zoals !abcdef:matrix.org. Nodig eerst het bot-account uit in de kamer.",
+        "matrixToken": "Toegangstoken",
+        "matrixTokenHint": "Het toegangstoken van het account dat berichten plaatst. Gebruik een apart bot-account.",
+        "discordUrl": "Discord webhook-URL",
+        "discordHint": "Te vinden in de kanaalinstellingen van Discord, onder Integraties.",
+        "discordUsername": "Weergavenaam (optioneel)",
+        "discordAvatar": "Avatar-URL (optioneel)",
+        "emailTo": "Versturen naar",
+        "emailHint": "Scheid meerdere adressen met komma's.",
+        "privateNetwork": "Privé-netwerkadres toestaan",
+        "privateNetworkHint": "Werkt alleen voor hosts die een beheerder heeft toegestaan in de lijst met privé-eindpunten."
+      },
+      "rules": {
+        "intro": "Een bezorgingsregel stuurt overeenkomende meldingen naar je kanalen. Meldingen blijven ook altijd in de inbox staan.",
+        "add": "Regel toevoegen",
+        "edit": "Regel bewerken",
+        "empty": "Nog geen regels, dus meldingen verschijnen alleen in de inbox.",
+        "needChannel": "Voeg eerst een kanaal toe.",
+        "enabled": "Ingeschakeld",
+        "name": "Naam",
+        "nameRequired": "Naam is verplicht",
+        "match": "Meldingen om te versturen",
+        "matchHint": "* voor alles, automations.* voor alles van automatiseringen, of één exact type.",
+        "minSeverity": "Minimaal",
+        "channels": "Versturen naar",
+        "channelRequired": "Selecteer minimaal één kanaal",
+        "deleteConfirm": "Regel \"{{name}}\" verwijderen?",
+        "everything": "Alles",
+        "summary": "{{match}}, {{severity}} of hoger, naar {{channels}}"
+      },
+      "actions": {
+        "cancel": "Annuleren",
+        "save": "Opslaan",
+        "delete": "Verwijderen"
+      },
+      "widget": {
+        "name": "Meldingenfeed",
+        "description": "Je nieuwste meldingen, met een snelle manier om ze als gelezen te markeren",
+        "maxItems": "Max. items",
+        "showRead": "Toon gelezen meldingen",
+        "allClear": "Alles helder",
+        "loading": "Laden..."
+      },
+      "plugin": {
+        "name": "Meldingen",
+        "description": "Één inbox voor alle meldingen in Termix, met verzending naar webhooks, ntfy, Discord en e-mail."
+      },
+      "alertSettings": {
+        "title": "Meldingsinstellingen",
+        "display": "Weergave"
+      },
+      "card": {
+        "title": "Waarschuwingen",
+        "denied": "Je kunt geen waarschuwingen bekijken."
+      },
+      "operations": {
+        "unread": {
+          "title": "Ongelezen waarschuwingen"
+        },
+        "send": {
+          "title": "Stuur mij een waarschuwing",
+          "alertTitle": "Titel",
+          "body": "Bericht",
+          "severity": "Ernst",
+          "info": "Informatie",
+          "success": "Succes",
+          "warning": "Waarschuwing",
+          "critical": "Kritiek"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Hostmetrieken"
+      },
+      "hostMetrics": {
+        "collecting": "Gegevens verzamelen...",
+        "cpu": "CPU",
+        "memory": "Geheugen",
+        "disk": "Schijf",
+        "uptime": "Uptime",
+        "processes": "Processen",
+        "available": "Beschikbaar",
+        "free": "Vrij",
+        "connecting": "Verbinden...",
+        "connectionFailed": "Kan geen verbinding maken met de server",
+        "cpuCores_one": "{{count}} Core",
+        "cpuCores_other": "{{count}} Cores",
+        "cpuUsage": "CPU-gebruik",
+        "memoryUsage": "Geheugengebruik",
+        "swapUsage": "Swappgebruik",
+        "swapUsed": "Gebruikt",
+        "swapTotal": "Totaal",
+        "swapNone": "Geen swap geconfigureerd",
+        "swapUnavailable": "Swapmetrieken niet beschikbaar (alleen voor Linux-hosts)",
+        "swapHistoryFailed": "Kon geschiedenis van swappgebruik niet laden",
+        "diskUsage": "Schijfgebruik",
+        "selectFilesystem": "Selecteer bestandssysteem",
+        "temperature": "Temperatuur",
+        "highestTemperature": "Hoogste temperatuur",
+        "primaryTemperatureSensor": "Primaire sensor",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "Geen GPU gedetecteerd. NVIDIA-kaarten hebben de NVIDIA-driver nodig (die nvidia-smi biedt), AMD-kaarten hebben de amdgpu-driver nodig.",
+          "driver": "Driver {{version}}",
+          "utilization": "Gebruik",
+          "memory": "VRAM",
+          "temperature": "Temp",
+          "power": "Vermogen",
+          "fan": "Ventilator",
+          "processes": "GPU-processen",
+          "noProcesses": "Geen processen gebruiken de GPU"
+        },
+        "totpFailed": "TOTP-verificatie mislukt",
+        "incorrectPassphrase": "Onjuiste wachtzin. Probeer het opnieuw.",
+        "noneAuthNotSupported": "Hostmetrieken ondersteunt geen 'none'-autenticatietype.",
+        "noHostSelected": "Geen host geselecteerd",
+        "systemInfo": "Systeemgegevens",
+        "hostname": "Hostnaam",
+        "operatingSystem": "Besturingssysteem",
+        "kernel": "Kernel",
+        "seconds": "seconden",
+        "networkInterfaces": "Netwerkinterfaces",
+        "noInterfacesFound": "Geen netwerkinterfaces gevonden",
+        "noProcessesFound": "Geen processen gevonden",
+        "processesTotal": "totaal",
+        "processesRunning": "actief",
+        "processesLoad": "belasting",
+        "processesSearch": "Zoek processen",
+        "processesTree": "Boomstructuur",
+        "processesCommand": "Opdracht",
+        "processesNoMatch": "Geen overeenkomende processen",
+        "cpuMix": "gebruiker {{user}}% sys {{system}}% io {{iowait}}% steal {{steal}}%",
+        "memoryMix": "cache {{cache}}G",
+        "loginStats": "SSH-aanmeldstatistieken",
+        "noRecentLoginData": "Geen recente aanmeldgegevens",
+        "ports": {
+          "title": "Luisterende poorten",
+          "protocol": "Protocol",
+          "port": "Poort",
+          "address": "Adres",
+          "process": "Proces",
+          "search": "Zoek poorten...",
+          "allProtocols": "Allemaal",
+          "noData": "Geen gegevens over luisterende poorten"
+        },
+        "firewall": {
+          "title": "Firewall",
+          "inactive": "Inactief",
+          "rules": "regels",
+          "noData": "Geen firewallgegevens beschikbaar",
+          "chains": "ketens"
+        },
+        "architecture": "Architectuur",
+        "refresh": "Vernieuwen",
+        "discardChanges": "Alle wijzigingen verwerpen",
+        "cardSettings": {
+          "title": "Instellingen voor {{card}}",
+          "chartSize": "Grafiekformaat",
+          "compact": "Compact",
+          "regular": "Standaard",
+          "large": "Groot",
+          "showCores": "CPU-kernen tonen",
+          "showCoreGraphs": "Geschiedenisgrafieken per kern tonen",
+          "showLoopback": "Loopback-interfaces tonen",
+          "showLoad": "Belastinggemiddelden tonen",
+          "showBreakdown": "Gebruiksoverzicht tonen",
+          "showDetails": "Details tonen",
+          "showProcesses": "GPU-processen tonen",
+          "showSensors": "Sensormetingen tonen",
+          "showFailedLogins": "Mislukte inlogpogingen tonen",
+          "defaults": "Weergave-instellingen resetten",
+          "sizeHint": "De breedte is in rasterkolommen, uit 12. Laat de hoogte leeg om deze aan de inhoud aan te passen.",
+          "widthColumns": "Breedte in kolommen",
+          "height": "Hoogte in px",
+          "auto": "Automatisch",
+          "autoSize": "Hoogte aanpassen aan inhoud",
+          "narrower": "Kaartbreedte verkleinen",
+          "wider": "Kaartbreedte vergroten",
+          "shorter": "Kaarthoogte verkleinen",
+          "taller": "Kaarthoogte vergroten",
+          "showHardware": "Hardwaregegevens tonen",
+          "showSystemCounts": "Aantal processen, threads en handlers en uptime tonen",
+          "showComposition": "Geheugenopbouw en commit-tellers tonen",
+          "showActivity": "Apparaatsnelheden en geschiedenisgrafieken tonen",
+          "showAddresses": "IP-adressen en interface-DNS tonen",
+          "showLink": "Adapter- en verbindingsgegevens tonen"
+        },
+        "customize": "Indeling aanpassen",
+        "reset": "Resetten",
+        "tabLive": "Live",
+        "editModeInstructions": "Sleep een kaart om deze te verplaatsen. Sleep een rand of de rechteronderhoek om het formaat aan te passen. Kaarten eronder maken ruimte vrij. Ctrl+Z ongedaan maken, Ctrl+Y opnieuw uitvoeren.",
+        "health": {
+          "warning": "Waarschuwing",
+          "failing": "Fout"
+        },
+        "grid": {
+          "addCard": "Kaart toevoegen",
+          "empty": "Nog geen kaarten. Voeg er een toe uit de lijst.",
+          "cards": "Hostmetrieken"
+        },
+        "undoLayout": "Indeling wijzigen ongedaan maken (Ctrl+Z)",
+        "redoLayout": "Indeling wijzigen opnieuw uitvoeren (Ctrl+Y)",
+        "transfer": {
+          "open": "Exporteren / Importeren",
+          "title": "Exporteren en importeren",
+          "exportTitle": "Exporteren",
+          "exportHint": "Slaat uw lay-outs, health checks en dashboardsjablonen op als bestand. Bij het importeren worden hosts gekoppeld op basis van adres en gebruiker.",
+          "includeHistory": "Geschiedenis opnemen",
+          "export": "Bestand downloaden",
+          "importTitle": "Importeren",
+          "importHint": "Kies een bestand dat is gemaakt via Exporteren. Hosts die hier niet worden gevonden, worden overgeslagen.",
+          "overwrite": "Bestaande lay-outs, checks en sjablonen vervangen",
+          "choose": "Bestand kiezen",
+          "invalidFile": "Dit is geen exportbestand voor Hostmetrieken.",
+          "failed": "De overdracht is mislukt.",
+          "result": "{{imported}} geïmporteerd, {{updated}} bijgewerkt, {{skipped}} overgeslagen, {{failed}} mislukt."
+        },
+        "layoutTemplates": {
+          "open": "Dashboardsjablonen",
+          "emptyHint": "Sla de huidige dashboardindeling hierboven op en kies vervolgens hosts waarop deze moet worden toegepast.",
+          "title": "Dashboardindelingssjablonen",
+          "name": "Sjabloonnaam",
+          "create": "Huidige indeling opslaan als sjabloon",
+          "createHint": "Kopieert de kaarten ({{count}}), volgorde, afmetingen, kolommen en weergave-instellingen van dit dashboard.",
+          "template": "Sjabloon",
+          "choose": "Kies een sjabloon",
+          "empty": "Nog geen sjablonen",
+          "loading": "Sjablonen en hosts laden...",
+          "retry": "Sjablonen en hosts opnieuw laden",
+          "delete": "Verwijderen",
+          "deleteTitle": "Sjabloon verwijderen",
+          "deleteDescription": "Wil je {{name}} verwijderen? Indelingen die al aan hosts zijn toegepast, blijven ongewijzigd.",
+          "preview": "Sjabloonvoorschouw",
+          "previewHint": "Kaarten: {{count}}. Kaartposities, -groottes en weergave-instellingen worden gekopieerd.",
+          "search": "Zoek hosts op naam of map",
+          "noHosts": "Geen overeenkomende hosts met layout-toegang",
+          "selectHost": "Selecteer {{name}}",
+          "selectShown": "Selecteer weergegeven hosts",
+          "clear": "Selectie wissen",
+          "selected": "{{count}} geselecteerd (maximaal {{max}})",
+          "apply": "Toepassen op geselecteerde hosts",
+          "applyTitle": "Sjabloon toepassen ({{count}} geselecteerd)?",
+          "applyDescription": "Vervang de dashboard-layouts op deze hosts door {{name}} (kaarten: {{count}}). Instellingen voor andere gebruikers, health checks en host-sampling blijven ongewijzigd.",
+          "behavior": "Wordt één keer toegepast op de layouts van uw geselecteerde hosts, waarbij hun kaarten, volgorde, afmetingen, kolommen en presentatie-instellingen worden vervangen. Geen erfelijkheid of wijzigingen in host-sampling-instellingen.",
+          "results": "Resultaten van toepassing",
+          "summary": "Voltooid: {{success}}; mislukt: {{failed}}. Mislukte hosts blijven geselecteerd voor opnieuw proberen.",
+          "result": "Dashboard-layout vervangen",
+          "failed": "De layout kon niet worden toegepast op deze host. Probeer het opnieuw.",
+          "errors": {
+            "invalid_id": "Het sjabloon-ID is ongeldig. Laad de sjablonen opnieuw en probeer het opnieuw.",
+            "invalid_template": "Controleer de sjabloonnaam en de dashboard-layout en probeer het opnieuw.",
+            "invalid_hosts": "Selecteer tussen 1 en 100 hosts.",
+            "template_not_found": "Dit sjabloon bestaat niet meer. Laad de sjablonen opnieuw en probeer het opnieuw.",
+            "access_denied": "U heeft geen toegang meer tot deze host.",
+            "save_failed": "De dashboard-layout kon niet worden opgeslagen. Probeer het opnieuw."
+          },
+          "dimensions": "Breedte: {{width}}; hoogte: {{height}}",
+          "span": "{{count}} van de 12 kolommen",
+          "legacySpan": "{{count}} kolommen breed",
+          "auto": "Automatisch",
+          "on": "Aan",
+          "off": "Uit"
+        },
+        "managers": {
+          "healthCheck": "Gezondheidscontroles",
+          "diskBreakdown": "Schijfopbouw",
+          "topMemory": "Hoogste geheugengebruik",
+          "actionDone": "{{name}} bijgewerkt",
+          "actionFailed": "Actie mislukt",
+          "editRequired": "Je hebt schrijftoegang tot deze host nodig om wijzigingen aan te brengen",
+          "working": "Bezig...",
+          "noHealthChecks": "Er zijn nog geen gezondheidscontroles geconfigureerd.",
+          "healthRun": "Uitvoeren",
+          "healthName": "Naam",
+          "healthTarget": "Host / adres",
+          "healthAddCheck": "Controle toevoegen",
+          "healthInterval": "Controleer elke (minuten)",
+          "healthSaved": "Gezondheidscontroles opgeslagen",
+          "healthMissingFields": "Elke check heeft een naam en een doel of opdracht nodig",
+          "healthScript": "Script",
+          "healthCommand": "Opdracht om op de host uit te voeren",
+          "healthKindStatus": "Slag bij exitcode 0",
+          "healthKindNumber": "Getal",
+          "healthKindText": "Toon uitvoer",
+          "healthUnit": "Eenheid",
+          "healthWarn": "Waarschuwen bij",
+          "healthCrit": "Mislukken bij",
+          "healthBelow": "Laag is slecht",
+          "healthDashboard": "Toon op dashboard",
+          "healthKindHint": {
+            "status": "Slagt wanneer de opdracht afsluit met code 0, bijvoorbeeld systemctl is-active nginx",
+            "number": "Leest het laatste getal dat de opdracht afdrukt, bijvoorbeeld df --output=pcent /var/log | tail -1",
+            "text": "Toont de eerste regel die de opdracht afdrukt. Mislukt bij een niet-nul exitcode."
+          }
+        },
+        "companion": {
+          "off": "Metrieken zijn uitgeschakeld voor deze host."
+        },
+        "performance": {
+          "unavailable": "Niet beschikbaar",
+          "yes": "Ja",
+          "no": "Nee",
+          "enabled": "Ingeschakeld",
+          "disabled": "Uitgeschakeld",
+          "model": "Model",
+          "currentGHz": "Huidige frequentie",
+          "baseGHz": "Basisfrequentie",
+          "maxGHz": "Maximale gemelde frequentie",
+          "sockets": "Sockets",
+          "physicalCores": "Fysieke cores",
+          "logicalCores": "Logische processors",
+          "virtualization": "Virtualisatie",
+          "l1Bytes": "L1-cache",
+          "l2Bytes": "L2-cache",
+          "l3Bytes": "L3-cache",
+          "processes": "Processen",
+          "threads": "Threads",
+          "handles": "Handles",
+          "linuxFileHandles": "Open bestandshandles (systeemwijd op Linux)",
+          "uptimeSeconds": "Uptime",
+          "logicalProcessor": "Logische processor {{id}}",
+          "sectionHardware": "Hardware",
+          "sectionCounters": "Systeemtellers",
+          "sectionCores": "Logische processors",
+          "sectionMemory": "Geheugendetails",
+          "sectionLink": "Adapter",
+          "sectionAddresses": "Adressen",
+          "sectionActivity": "Activiteit",
+          "coreHistoryUnavailable": "Geschiedenis van logische processors is niet beschikbaar op deze host.",
+          "availableBytes": "Beschikbaar",
+          "compressedBytes": "Gecomprimeerd fysiek geheugen",
+          "committedBytes": "Toegewezen",
+          "commitLimitBytes": "Toewijzingslimiet",
+          "cachedBytes": "Gecached",
+          "pagedPoolBytes": "Gepaginieerde pool (Windows)",
+          "nonpagedPoolBytes": "Niet-gepaginieerde pool (Windows)",
+          "reclaimableSlabBytes": "Terugvorderbare slab (Linux)",
+          "unreclaimableSlabBytes": "Niet-terugvorderbare slab (Linux)",
+          "wiredBytes": "Gekoppeld geheugen (macOS)",
+          "installedBytes": "Geïnstalleerd geheugen",
+          "hardwareReservedBytes": "Voorbehouden voor hardware",
+          "speedMHz": "Geconfigureerde geheugensnelheid",
+          "slotsUsed": "Bezette slots",
+          "slotsTotal": "In hardware beschikbare slots",
+          "memoryType": "Geheugentype",
+          "formFactor": "Formaatfactor",
+          "linuxCommitted": "Toegewezen virtueel geheugen (Linux)",
+          "linuxCached": "Paginacache + buffers (Linux)",
+          "darwinCached": "Bestandsgesupporteerd pagina's (macOS)",
+          "capacityBytes": "Apparaatcapaciteit",
+          "formattedBytes": "Capaciteit van geformatteerde volume",
+          "system": "Systeemschijf",
+          "pagefile": "Paginabestandschijf",
+          "media": "Media",
+          "bus": "Bus",
+          "activePercent": "Actieve tijd",
+          "readBps": "Leessnelheid",
+          "writeBps": "Schrijfsnelheid",
+          "latencyMs": "Gemiddelde overdrachtslatentie",
+          "physicalDisks": "Fysieke apparaten",
+          "diskDistinction": "Het hierboven weergegeven bestandssysteemgebruik is geen actieve tijd van het apparaat. De activiteitsgrafieken hieronder gebruiken tellers van fysieke apparaten.",
+          "adapterDetails": "adapterdetails",
+          "type": "Interfacetype",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "DNS-servers van interface",
+          "linkMbps": "Gerapporteerde linksnelheid",
+          "mac": "MAC-adres",
+          "duplex": "Duplex",
+          "receive": "Ontvangen",
+          "send": "Verzonden",
+          "compositionLabel": "Geheugenopbouw: {{used}} in gebruik, {{available}} beschikbaar",
+          "compositionHint": "In gebruik / beschikbaar. Gecomprimeerd geheugen, indien gerapporteerd, maakt deel uit van het geheugen in gebruik; gecachte tellers overlappen en worden apart vermeld."
+        },
+        "hostPage": {
+          "totp": "Open Hostmetrieken één keer om in te loggen op deze host.",
+          "failed": "Kon geen metrieken lezen van deze host."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Geen geschiedenisgegevens beschikbaar voor dit tijdsbereik."
+      },
+      "hosts": {
+        "tabHostMetrics": "Hostmetrieken",
+        "metricsCollectionLabel": "Metriekverzameling",
+        "enableMetricsLabel": "Metrieken inschakelen",
+        "enableMetricsDesc": "Verzamel CPU-, RAM-, schijf- en andere metrieken van deze host",
+        "useGlobalMetrics": "Globaal interval gebruiken",
+        "useGlobalMetricsDesc": "Overschrijven met het serverbrede metriekinterval",
+        "metricsIntervalS": "Metriekinterval (s)",
+        "metricsIntervalDesc2": "Seconden tussen metriekmomentopnames",
+        "excludedMountsLabel": "Uitgesloten mountpunten",
+        "defaultMountLabel": "Hoofdmount",
+        "defaultMountDesc": "De mount die als eerste wordt getoond op de schijfkaart en dashboards. Laat leeg om / of de mount met de meeste vrije ruimte te gebruiken.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Aangepaste gemonitorde paden",
+        "monitoredMountsDesc": "Voeg paden toe die niet als aparte mountpunten worden weergegeven, inclusief bind-mounted Home Assistant-paden zoals /config.",
+        "monitoredMountPathPlaceholder": "Pad (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Label (optioneel)",
+        "addMonitoredMount": "Pad toevoegen",
+        "excludedMountsDesc": "Verberg specifieke mountpunten of bestandssysteemtypes (bijv. nfs, cifs) van schijfgebruik en waarschuwingen voor deze host.",
+        "excludedMountsPlaceholder": "Mountpad (/mnt/nas) of bestandssysteemtype (nfs, cifs)",
+        "excludedMountsEmpty": "Geen mountpunten uitgesloten. Alle gedetecteerde bestandssystemen worden weergegeven.",
+        "addExcludedMount": "Toevoegen",
+        "visibleWidgets": "Zichtbare widgets",
+        "widgetsMovedToHostMetrics": "Kaarten worden nu direct in het tabblad Hostmetrieken toegevoegd, gerangschikt en van formaat veranderd. Open Hostmetrieken voor deze host en gebruik Aanpassen om te kiezen welke kaarten worden weergegeven.",
+        "hostNotFound": "Host niet gevonden",
+        "loadingHost": "Host laden..."
+      },
+      "homeWidgets": {
+        "noData": "Geen gegevens beschikbaar",
+        "showCurrentValue": "Toon huidige waarde",
+        "chartMetric": "Metriek",
+        "metricRange": "Bereik",
+        "host": "Host",
+        "loading": "Laden...",
+        "metricCpu": "CPU",
+        "metricDisk": "Schijf",
+        "metricHostname": "Hostnaam",
+        "metricKernel": "Kernel",
+        "metricMemory": "Geheugen",
+        "metricNetwork": "Netwerk",
+        "metricOs": "Besturingssysteem",
+        "metricProcesses": "Processen",
+        "metricProcessesRunning": "actief",
+        "metricProcessesTotal": "totaal",
+        "metricUptime": "Uptime",
+        "metricsNotAvailable": "Metrieken niet beschikbaar",
+        "noHostSelected": "Geen host geselecteerd",
+        "selectHost": "Selecteer een host..."
+      },
+      "terminalStatus": {
+        "unavailable": "Live-statistieken niet beschikbaar"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Schijf"
+      },
+      "terminal": {
+        "connected": "Verbonden"
+      },
+      "permissions": {
+        "use": {
+          "title": "Hostmetrieken gebruiken",
+          "description": "Bekijk hostmetrieken en gebruik de hostbeheerders (processen, health checks en meer) op hosts die u kunt bereiken."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Interval voor geschiedenisbemonstering (seconden)",
+            "description": "Hoe vaak monsters worden opgeslagen voor de geschiedenisgrafieken, tenzij de host zijn eigen interval instelt. Live-weergaven worden beheerd door de live-instellingen hieronder."
+          },
+          "historyRetentionDays": {
+            "label": "Geschiedenisbehoud (dagen)",
+            "description": "Hoe lang metriekenmonsters worden bewaard voor de geschiedenisgrafieken."
+          },
+          "liveEnabled": {
+            "label": "Live-updates",
+            "description": "Staat gebruikers toe om de lichtgewicht live-weergave van CPU, geheugen, netwerk en processen te openen. Afzonderlijk van het interval voor geschiedenisbemonstering."
+          },
+          "liveMinInterval": {
+            "label": "Minimale live-update (seconden)",
+            "description": "De snelste frequentie waarmee een host wordt bemonsterd voor live-updates, ongeacht het aantal gebruikers of tabbladen. Gebruikers kunnen langzamere frequenties kiezen; een snellere keuze wordt verhoogd naar dit minimum."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Tijdformaat",
+            "h24": "24 uur",
+            "h12": "12 uur"
+          },
+          "temperatureUnit": {
+            "label": "Temperatuureenheid",
+            "description": "Hoe temperaturen worden weergegeven in Hostmetrieken.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Live-updatefrequentie",
+            "description": "Hoe vaak CPU, geheugen, netwerk en processen worden vernieuwd in het tabblad Host Metrics, de terminalwerkbalk en widgets op het dashboard en de startpagina (die nooit sneller dan elke 5 seconden gaan). Elke update leest /proc op de host. Nooit sneller dan het minimum voor live-updates van de server. Uit houdt de langzamere reguliere bemonstering aan.",
+            "off": "Uit",
+            "s05": "Elke 0,5 seconden",
+            "s1": "Elke seconde",
+            "s2": "Elke 2 seconden",
+            "s5": "Elke 5 seconden"
+          },
+          "backgroundGraceS": {
+            "label": "Genadeperiode op de achtergrond",
+            "description": "Hoe lang de pagina verborgen kan zijn (bijvoorbeeld tijdens het wisselen van vensters) voordat Host Metrics de verbinding met de host verbroken. Als je binnen deze tijd terugkeert, blijft de verbinding behouden.",
+            "s0": "Direct verbinding verbreken",
+            "s5": "5 seconden",
+            "s10": "10 seconden",
+            "s30": "30 seconden",
+            "s60": "60 seconden"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Metrieken verzamelen"
+          },
+          "metricsInterval": {
+            "label": "Interval voor geschiedenisbemonstering (seconden)"
+          },
+          "enabledWidgets": {
+            "label": "Ingeschakelde widgets"
+          },
+          "excludedMounts": {
+            "label": "Uitgesloten mountpunten"
+          },
+          "monitoredMounts": {
+            "label": "Gemonitorde paden"
+          },
+          "defaultMount": {
+            "label": "Hoofdmount"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Hostmetrieken",
+        "description": "Live CPU-, geheugen-, schijf-, netwerk- en GPU-statistieken, plus hulpmiddelen om uw hosts te beheren."
+      },
+      "card": {
+        "title": "Drukste hosts",
+        "loading": "Laden...",
+        "empty": "Nog geen recente monsters. Hosts worden hier getoond zodra hun metingen zijn verzameld, bijvoorbeeld terwijl de hoststatuskaart open staat."
+      },
+      "operations": {
+        "health": {
+          "title": "Health checks"
+        }
+      }
     }
   }
 }

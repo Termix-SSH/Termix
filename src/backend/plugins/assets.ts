@@ -110,6 +110,25 @@ function fileExists(file: string): boolean {
   }
 }
 
+/** Phones still draw a few built-in features as frames from these files. */
+export const MOBILE_FRAME_DIR = "mobile-frame";
+
+function mobileFrame(plugin: AssetPlugin): AssetPlugin | null {
+  const dir = path.join(plugin.dir, MOBILE_FRAME_DIR);
+  if (!fileExists(path.join(dir, "frontend.js"))) return null;
+  return {
+    id: plugin.id,
+    dir: plugin.dir,
+    state: plugin.state,
+    manifest: {
+      ...(plugin.manifest as PluginManifest),
+      frontend: `${MOBILE_FRAME_DIR}/frontend.js`,
+      locales: `${MOBILE_FRAME_DIR}/locales`,
+      contributes: {},
+    },
+  };
+}
+
 export function describePluginFrontend(
   plugin: AssetPlugin | undefined,
 ): PluginFrontendInfo {
@@ -123,7 +142,14 @@ export function describePluginFrontend(
   };
   if (!plugin) return none;
   if (plugin.source === "builtin") {
-    return { ...none, frontend: true, builtIn: true };
+    const frame = mobileFrame(plugin);
+    if (!frame) return { ...none, frontend: true, builtIn: true };
+    // The web shell still loads core's bundle; only phones use these files.
+    return {
+      ...describePluginFrontend(frame),
+      frontendIsolation: "page",
+      builtIn: true,
+    };
   }
   none.frontendIsolation = frontendIsolation(plugin);
 
@@ -213,7 +239,15 @@ export function resolvePluginAsset(
   plugin: AssetPlugin,
   requestPath: string,
 ): string | null {
-  if (plugin.source === "builtin") return null;
+  if (plugin.source === "builtin") {
+    const frame = mobileFrame(plugin);
+    if (
+      !frame ||
+      requestPath.replace(/^\/+/, "").startsWith(THEME_ASSET_PREFIX)
+    )
+      return null;
+    return resolvePluginAsset(frame, requestPath);
+  }
   const clean = requestPath.replace(/^\/+/, "");
   if (!clean || clean.includes("\0") || clean.includes("\\")) return null;
   if (!/\.(js|css|json|map)$/.test(clean)) return null;

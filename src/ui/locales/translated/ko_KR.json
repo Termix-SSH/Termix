@@ -5228,6 +5228,707 @@
         "running": "실행 중",
         "exited": "종료됨 ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "알림"
+      },
+      "permissions": {
+        "use": {
+          "title": "알림 사용",
+          "description": "收件함에서 알림을 받고 자체 채널로 전송합니다."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "일반",
+          "email": "이메일",
+          "mobile": "모바일 앱"
+        },
+        "mobileHint": "Termix 앱에서 연결된 휴대폰입니다. 앱 설정에서 알림을 끄거나 수신할 알림을 변경할 수 있습니다.",
+        "admin": {
+          "announcements": {
+            "label": "Termix 공지사항",
+            "description": "보안 공지 및 릴리스와 같은 Termix 팀의 뉴스를 모든 사용자의收件함에 표시합니다."
+          },
+          "retentionDays": {
+            "label": "알림 보관 기간(일)",
+            "description": "오래된 알림은 모든收件함에서 제거됩니다."
+          },
+          "smtpHost": {
+            "label": "SMTP 서버",
+            "description": "이메일 채널에 필요합니다. 비워두면 이메일이 꺼집니다.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP 포트",
+            "description": "일반적으로 STARTTLS와 함께 587 또는 TLS와 함께 465입니다."
+          },
+          "smtpSecure": {
+            "label": "TLS 즉시 사용",
+            "description": "포트 465에 대해 켜세요. 자체적으로 TLS로 업그레이드하는 587은 꺼두세요."
+          },
+          "smtpUser": {
+            "label": "SMTP 사용자 이름",
+            "description": "서버에서 로그인이 필요하지 않으면 비워두세요."
+          },
+          "smtpPassword": {
+            "label": "SMTP 비밀번호",
+            "description": "암호화되어 저장됩니다."
+          },
+          "smtpFrom": {
+            "label": "보내는 사람 주소",
+            "description": "알림이 발송되는 주소입니다.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "알림 팝업",
+            "description": "Termix 사용 중 어떤 새 알림이 팝업될지 설정합니다. 항상收件함에 도착합니다.",
+            "all": "모든 알림",
+            "warning": "경고 및 중요",
+            "critical": "중요만",
+            "off": "없음"
+          },
+          "alwaysShowActions": {
+            "label": "버튼 항상 표시",
+            "description": "각 알림, 채널 및 규칙 아래의 버튼을 항상 표시합니다. 꺼두면 마우스를 올렸을 때만 표시됩니다."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "收件함",
+        "channels": "채널",
+        "rules": "전송 규칙"
+      },
+      "severity": {
+        "info": "정보",
+        "success": "성공",
+        "warning": "경고",
+        "critical": "중요"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "열기",
+        "view": "보기",
+        "viewInInbox": "收件함에서 보기",
+        "close": "닫기",
+        "unread": "읽지 않음",
+        "deliveryFailed_other": "{{count}}개 채널 실패",
+        "markRead": "읽음으로 표시",
+        "markUnread": "읽지 않음으로 표시",
+        "markAllRead": "모두 읽음으로 표시",
+        "delete": "삭제",
+        "clearRead": "읽은 알림 삭제",
+        "cleared_other": "{{count}}개 알림 삭제됨",
+        "filterAll": "모두",
+        "filterUnread": "읽지 않음",
+        "anySeverity": "모든 심각도",
+        "anySource": "모든 소스",
+        "openAll": "탭에서 열기",
+        "empty": "아직 알림이 없습니다.",
+        "emptyUnread": "모두 확인했습니다.",
+        "loadMore": "더 보기",
+        "deleteConfirm": "알림 {{title}}을(를) 삭제하시겠습니까?",
+        "clearReadConfirm": "읽은 모든 알림을 삭제하시겠습니까?",
+        "search": "알림 검색",
+        "noMatches": "검색어와 일치하는 알림이 없습니다."
+      },
+      "channels": {
+        "intro": "채널은 Termix 외부로 알림을 전송하는 곳입니다. 전송 규칙은 어떤 알림이 해당 채널을 사용하는지 결정합니다.",
+        "add": "채널 추가",
+        "edit": "채널 수정",
+        "test": "테스트 전송",
+        "testSent": "테스트 알림 전송 완료",
+        "testFailed": "테스트 실패: {{error}}",
+        "deleteConfirm": "채널 \"{{name}}\"을(를) 삭제하시겠습니까?",
+        "deleted": "채널 삭제됨",
+        "empty": "아직 채널이 없습니다.",
+        "enabled": "활성화됨",
+        "needsSave": "이 채널은 전송할 수 있도록 다시 열어서 저장해야 합니다.",
+        "name": "이름",
+        "nameRequired": "이름은 필수입니다",
+        "type": "유형",
+        "types": {
+          "webhook": "웹훅",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "이메일"
+        },
+        "emailUnavailable": "이메일은 SMTP 서버가 필요하며, 관리자가 알림 설정에서 구성합니다.",
+        "webhookUrl": "URL",
+        "webhookHint": "모든 알림에 대해 JSON 본문이 전송됩니다.",
+        "method": "메서드",
+        "headers": "헤더",
+        "headersHint": "한 줄에 하나씩, Name: value 형식으로 입력하세요. 저장된 값은 숨겨지며, 그대로 유지하려면 비워두세요.",
+        "savedKeep": "저장되었습니다. 유지하려면 비워두세요.",
+        "savedUrl": "{{origin}}에 대해 저장되었습니다. 유지하려면 비워두세요.",
+        "bodyTemplate": "본문 템플릿 (선택 사항)",
+        "bodyTemplateHint": "Mattermost와 같은 서비스를 위한 사용자 정의 JSON 본문입니다. 값은 따옴표로 감싸세요: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. 비워두면 표준 본문이 전송됩니다.",
+        "telegramToken": "봇 토큰",
+        "telegramTokenHint": "Telegram에서 BotFather를 사용하여 봇을 생성하고, 제공된 토큰을 붙여넣으세요.",
+        "telegramChat": "채팅 ID",
+        "telegramChatHint": "게시할 채팅, 그룹 또는 채널입니다. 예: -1001234567890 또는 @mychannel. 먼저 봇을 해당 채팅에 추가해야 합니다.",
+        "ntfyServer": "서버 URL",
+        "ntfyTopic": "토픽",
+        "ntfyToken": "액세스 토큰 (선택사항)",
+        "slackUrl": "Slack 웹훅 URL",
+        "slackHint": "Slack 워크스페이스에 Incoming Webhooks 앱을 추가하고 채널을 선택하세요.",
+        "teamsUrl": "Teams 워크플로우 URL",
+        "teamsHint": "Teams 채널에서 '웹훅 요청 수신 시 채널에 게시' 워크플로우를 추가하고 해당 URL을 붙여넣으세요.",
+        "gotifyServer": "서버 URL",
+        "gotifyToken": "앱 토큰",
+        "gotifyTokenHint": "Gotify의 Apps 메뉴에서 앱을 생성하고 토큰을 붙여넣으세요.",
+        "pushoverToken": "애플리케이션 토큰",
+        "pushoverTokenHint": "pushover.net에서 애플리케이션을 생성하고 API 토큰을 붙여넣으세요.",
+        "pushoverUser": "사용자 또는 그룹 키",
+        "pushoverUserHint": "pushover.net 대시보드에서 확인할 수 있습니다.",
+        "matrixServer": "홈서버 URL",
+        "matrixRoom": "방 ID",
+        "matrixRoomHint": "방 설정 > 고급에서 확인할 수 있습니다 (예: !abcdef:matrix.org). 먼저 봇 계정을 방에 초대하세요.",
+        "matrixToken": "액세스 토큰",
+        "matrixTokenHint": "게시하는 계정의 액세스 토큰입니다. 별도의 봇 계정을 사용하세요.",
+        "discordUrl": "Discord 웹훅 URL",
+        "discordHint": "Discord의 채널 설정에서 통합 기능 아래에 있습니다.",
+        "discordUsername": "표시 이름 (선택사항)",
+        "discordAvatar": "아바타 URL (선택사항)",
+        "emailTo": "수신자",
+        "emailHint": "여러 주소는 쉼표로 구분합니다.",
+        "privateNetwork": "사설 네트워크 주소 허용",
+        "privateNetworkHint": "관리자가 사설 엔드포인트 목록에서 허용한 호스트에서만 작동합니다."
+      },
+      "rules": {
+        "intro": "전송 규칙은 일치하는 알림을 채널로 전송합니다. 알림은 항상 받은편지함에도 남아 있습니다.",
+        "add": "규칙 추가",
+        "edit": "규칙 수정",
+        "empty": "아직 규칙이 없으므로 알림은 받은편지함에만 표시됩니다.",
+        "needChannel": "먼저 채널을 추가하세요.",
+        "enabled": "활성화됨",
+        "name": "이름",
+        "nameRequired": "이름은 필수입니다",
+        "match": "전송할 알림",
+        "matchHint": "모든 알림은 *, 자동화 관련 모든 알림은 automations.*, 또는 정확한 유형 하나를 입력합니다.",
+        "minSeverity": "최소 심각도",
+        "channels": "수신 채널",
+        "channelRequired": "최소 하나의 채널을 선택하세요",
+        "deleteConfirm": "규칙 \"{{name}}\"을(를) 삭제하시겠습니까?",
+        "everything": "모두",
+        "summary": "{{match}}, {{severity}} 이상, {{channels}}로 전송"
+      },
+      "actions": {
+        "cancel": "취소",
+        "save": "저장",
+        "delete": "삭제"
+      },
+      "widget": {
+        "name": "알림 피드",
+        "description": "최신 알림과 빠른 읽음 처리 기능",
+        "maxItems": "최대 항목 수",
+        "showRead": "읽은 알림 표시",
+        "allClear": "모두 정상",
+        "loading": "로딩 중..."
+      },
+      "plugin": {
+        "name": "알림",
+        "description": "Termix의 모든 알림을 위한 단일收件함으로, 웹훅, ntfy, Discord 및 이메일로 전달됩니다."
+      },
+      "alertSettings": {
+        "title": "알림 설정",
+        "display": "표시"
+      },
+      "card": {
+        "title": "알림",
+        "denied": "알림을 볼 수 없습니다."
+      },
+      "operations": {
+        "unread": {
+          "title": "읽지 않은 알림"
+        },
+        "send": {
+          "title": "나에게 알림 보내기",
+          "alertTitle": "제목",
+          "body": "메시지",
+          "severity": "심각도",
+          "info": "정보",
+          "success": "성공",
+          "warning": "경고",
+          "critical": "심각"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "호스트 메트릭스"
+      },
+      "hostMetrics": {
+        "collecting": "데이터 수집 중...",
+        "cpu": "CPU",
+        "memory": "메모리",
+        "disk": "디스크",
+        "uptime": "가동 시간",
+        "processes": "프로세스",
+        "available": "사용 가능",
+        "free": "사용량",
+        "connecting": "연결 중...",
+        "connectionFailed": "서버 연결 실패",
+        "cpuCores_other": "{{count}}개 코어",
+        "cpuUsage": "CPU 사용량",
+        "memoryUsage": "메모리 사용량",
+        "swapUsage": "스왑 사용량",
+        "swapUsed": "사용 중",
+        "swapTotal": "전체",
+        "swapNone": "스왑이 구성되지 않았습니다",
+        "swapUnavailable": "스왑 메트릭을 사용할 수 없습니다(Linux 호스트만 지원)",
+        "swapHistoryFailed": "스왑 사용량 기록을 로드할 수 없습니다",
+        "diskUsage": "디스크 사용량",
+        "selectFilesystem": "파일시스템 선택",
+        "temperature": "온도",
+        "highestTemperature": "최고 온도",
+        "primaryTemperatureSensor": "주 센서",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "GPU를 감지하지 못했습니다. NVIDIA 카드는 NVIDIA 드라이버(nvidia-smi 제공)가 필요하며, AMD 카드는 amdgpu 드라이버가 필요합니다.",
+          "driver": "드라이버 {{version}}",
+          "utilization": "사용률",
+          "memory": "VRAM",
+          "temperature": "온도",
+          "power": "전력",
+          "fan": "팬",
+          "processes": "GPU 프로세스",
+          "noProcesses": "GPU를 사용하는 프로세스가 없습니다"
+        },
+        "totpFailed": "TOTP 인증 실패",
+        "incorrectPassphrase": "잘못된 암호입니다. 다시 시도해 주세요.",
+        "noneAuthNotSupported": "호스트 메트릭스는 'none' 인증 유형을 지원하지 않습니다.",
+        "noHostSelected": "선택된 호스트가 없습니다",
+        "systemInfo": "시스템 정보",
+        "hostname": "호스트명",
+        "operatingSystem": "운영 체제",
+        "kernel": "커널",
+        "seconds": "초",
+        "networkInterfaces": "네트워크 인터페이스",
+        "noInterfacesFound": "네트워크 인터페이스를 찾을 수 없습니다",
+        "noProcessesFound": "프로세스를 찾을 수 없습니다",
+        "processesTotal": "전체",
+        "processesRunning": "실행 중",
+        "processesLoad": "로드",
+        "processesSearch": "프로세스 검색",
+        "processesTree": "트리",
+        "processesCommand": "명령어",
+        "processesNoMatch": "일치하는 프로세스가 없습니다",
+        "cpuMix": "사용자 {{user}}% 시스템 {{system}}% IO {{iowait}}% 스틸 {{steal}}%",
+        "memoryMix": "캐시 {{cache}}G",
+        "loginStats": "SSH 로그인 통계",
+        "noRecentLoginData": "최근 로그인 데이터가 없습니다",
+        "ports": {
+          "title": "리스닝 포트",
+          "protocol": "프로토콜",
+          "port": "포트",
+          "address": "주소",
+          "process": "프로세스",
+          "search": "포트 검색...",
+          "allProtocols": "전체",
+          "noData": "리스닝 포트 데이터가 없습니다"
+        },
+        "firewall": {
+          "title": "방화벽",
+          "inactive": "비활성",
+          "rules": "규칙",
+          "noData": "사용 가능한 방화벽 데이터가 없습니다",
+          "chains": "체인"
+        },
+        "architecture": "아키텍처",
+        "refresh": "새로고침",
+        "discardChanges": "모든 변경 사항 취소",
+        "cardSettings": {
+          "title": "{{card}} 설정",
+          "chartSize": "그래프 크기",
+          "compact": "컴팩트",
+          "regular": "일반",
+          "large": "대형",
+          "showCores": "CPU 코어 표시",
+          "showCoreGraphs": "코어별 히스토리 그래프 표시",
+          "showLoopback": "루프백 인터페이스 표시",
+          "showLoad": "로드 평균 표시",
+          "showBreakdown": "사용량 세부 정보 표시",
+          "showDetails": "세부 정보 표시",
+          "showProcesses": "GPU 프로세스 표시",
+          "showSensors": "센서 측정값 표시",
+          "showFailedLogins": "로그인 실패 기록 표시",
+          "defaults": "표현 설정 초기화",
+          "sizeHint": "너비는 12칸 그리드 중 몇 칸을 차지할지 지정합니다. 높이는 비워두면 콘텐츠에 맞게 자동 조정됩니다.",
+          "widthColumns": "너비 (칸 수)",
+          "height": "높이 (px)",
+          "auto": "자동",
+          "autoSize": "콘텐츠에 맞게 높이 조정",
+          "narrower": "카드 너비 줄이기",
+          "wider": "카드 너비 늘리기",
+          "shorter": "카드 높이 줄이기",
+          "taller": "카드 높이 늘리기",
+          "showHardware": "하드웨어 세부 정보 표시",
+          "showSystemCounts": "프로세스, 스레드, 핸들 수 및 가동 시간 표시",
+          "showComposition": "메모리 구성 및 커밋 카운터 표시",
+          "showActivity": "장치 속도 및 히스토리 그래프 표시",
+          "showAddresses": "IP 주소 및 인터페이스 DNS 표시",
+          "showLink": "어댑터 및 링크 세부 정보 표시"
+        },
+        "customize": "레이아웃 사용자 정의",
+        "reset": "초기화",
+        "tabLive": "실시간",
+        "editModeInstructions": "카드를 드래그하여 이동하세요. 가장자리나 오른쪽 아래 모서리를 드래그하여 크기를 조정하세요. 아래쪽 카드들은 자동으로 밀려납니다. Ctrl+Z로 되돌리고, Ctrl+Y로 다시 실행할 수 있습니다.",
+        "health": {
+          "warning": "경고",
+          "failing": "오류 발생"
+        },
+        "grid": {
+          "addCard": "카드 추가",
+          "empty": "아직 카드가 없습니다. 목록에서 추가하세요.",
+          "cards": "호스트 메트릭스"
+        },
+        "undoLayout": "레이아웃 변경 되돌리기 (Ctrl+Z)",
+        "redoLayout": "레이아웃 변경 다시 실행 (Ctrl+Y)",
+        "transfer": {
+          "open": "내보내기 / 가져오기",
+          "title": "내보내기 및 가져오기",
+          "exportTitle": "내보내기",
+          "exportHint": "레이아웃, 상태 확인 및 대시보드 템플릿을 파일로 저장합니다. 가져올 때 호스트는 주소와 사용자로 매핑됩니다.",
+          "includeHistory": "기록 포함",
+          "export": "파일 다운로드",
+          "importTitle": "가져오기",
+          "importHint": "내보내기에서 생성한 파일을 선택하세요. 여기에서 찾지 못한 호스트는 건너뜁니다.",
+          "overwrite": "기존 레이아웃, 확인 항목 및 템플릿 교체",
+          "choose": "파일 선택",
+          "invalidFile": "이 파일은 호스트 메트릭스 내보내기 파일이 아닙니다.",
+          "failed": "전송에 실패했습니다.",
+          "result": "가져온 항목: {{imported}}, 업데이트된 항목: {{updated}}, 건너뛴 항목: {{skipped}}, 실패한 항목: {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "대시보드 템플릿",
+          "emptyHint": "현재 대시보드 레이아웃을 위에 저장한 후, 적용할 호스트를 선택하세요.",
+          "title": "대시보드 레이아웃 템플릿",
+          "name": "템플릿 이름",
+          "create": "현재 레이아웃을 템플릿으로 저장",
+          "createHint": "이 대시보드의 카드({{count}}개), 순서, 크기, 열 수 및 표현 설정을 복사합니다.",
+          "template": "템플릿",
+          "choose": "템플릿 선택",
+          "empty": "아직 템플릿이 없습니다",
+          "loading": "템플릿 및 호스트 로딩 중...",
+          "retry": "템플릿 및 호스트 다시 로드",
+          "delete": "삭제",
+          "deleteTitle": "템플릿 삭제",
+          "deleteDescription": "{{name}}을(를) 삭제하시겠습니까? 이미 호스트에 적용된 레이아웃은 변경되지 않습니다.",
+          "preview": "템플릿 미리보기",
+          "previewHint": "카드: {{count}}개. 카드 위치, 크기 및 표현 설정이 복사됩니다.",
+          "search": "이름 또는 폴더로 호스트 찾기",
+          "noHosts": "레이아웃 접근 권한이 있는 일치하는 호스트가 없습니다",
+          "selectHost": "{{name}} 선택",
+          "selectShown": "표시된 호스트 선택",
+          "clear": "선택 지우기",
+          "selected": "{{count}}개 선택됨 (최대 {{max}}개)",
+          "apply": "선택한 호스트에 적용",
+          "applyTitle": "템플릿 적용 ({{count}}개 선택됨)?",
+          "applyDescription": "이 호스트들의 대시보드 레이아웃을 {{name}}(카드: {{count}}개)으로 교체합니다. 다른 사용자, 헬스 체크 및 호스트 샘플링 설정은 변경되지 않습니다.",
+          "behavior": "선택한 호스트의 레이아웃에 한 번 적용하여 카드, 순서, 크기, 열 및 표시 설정을 교체합니다. 상속 또는 호스트 샘플링 설정은 변경되지 않습니다.",
+          "results": "적용 결과",
+          "summary": "완료: {{success}}개; 실패: {{failed}}개. 실패한 호스트는 재시도를 위해 선택된 상태로 유지됩니다.",
+          "result": "대시보드 레이아웃이 교체되었습니다",
+          "failed": "이 호스트에 레이아웃을 적용할 수 없습니다. 다시 시도하세요.",
+          "errors": {
+            "invalid_id": "템플릿 ID가 유효하지 않습니다. 템플릿을 새로고침하고 다시 시도하세요.",
+            "invalid_template": "템플릿 이름과 대시보드 레이아웃을 확인한 후 다시 시도하세요.",
+            "invalid_hosts": "1개에서 100개 사이의 호스트를 선택하세요.",
+            "template_not_found": "이 템플릿은 더 이상 존재하지 않습니다. 템플릿을 새로고침하고 다시 시도하세요.",
+            "access_denied": "이 호스트에 대한 접근 권한이 더 이상 없습니다.",
+            "save_failed": "대시보드 레이아웃을 저장할 수 없습니다. 다시 시도하세요."
+          },
+          "dimensions": "너비: {{width}}; 높이: {{height}}",
+          "span": "12열 중 {{count}}열",
+          "legacySpan": "{{count}}열 너비",
+          "auto": "자동",
+          "on": "켜짐",
+          "off": "꺼짐"
+        },
+        "managers": {
+          "healthCheck": "건강 상태 확인",
+          "diskBreakdown": "디스크 세부 정보",
+          "topMemory": "메모리 사용량 상위",
+          "actionDone": "{{name}} 업데이트됨",
+          "actionFailed": "작업 실패",
+          "editRequired": "변경하려면 이 호스트에 대한 편집 권한이 필요합니다",
+          "working": "작업 중...",
+          "noHealthChecks": "아직 건강 상태 확인이 구성되지 않았습니다.",
+          "healthRun": "실행",
+          "healthName": "이름",
+          "healthTarget": "호스트/주소",
+          "healthAddCheck": "체크 추가",
+          "healthInterval": "체크 주기 (분)",
+          "healthSaved": "건강 상태 체크가 저장되었습니다",
+          "healthMissingFields": "각 체크에는 이름과 대상 또는 명령어가 필요합니다",
+          "healthScript": "스크립트",
+          "healthCommand": "호스트에서 실행할 명령어",
+          "healthKindStatus": "종료 코드 0일 때 성공",
+          "healthKindNumber": "숫자",
+          "healthKindText": "출력 표시",
+          "healthUnit": "단위",
+          "healthWarn": "경고 기준",
+          "healthCrit": "실패 기준",
+          "healthBelow": "낮은 값이 나쁨",
+          "healthDashboard": "대시보드에 표시",
+          "healthKindHint": {
+            "status": "명령어가 코드 0으로 종료되면 성공합니다. 예: systemctl is-active nginx",
+            "number": "명령어가 출력한 마지막 숫자를 읽습니다. 예: df --output=pcent /var/log | tail -1",
+            "text": "명령어가 출력한 첫 번째 줄을 표시합니다. 0이 아닌 종료 코드일 경우 실패합니다."
+          }
+        },
+        "companion": {
+          "off": "이 호스트의 메트릭이 꺼져 있습니다."
+        },
+        "performance": {
+          "unavailable": "사용 불가",
+          "yes": "예",
+          "no": "아니요",
+          "enabled": "활성화됨",
+          "disabled": "비활성화됨",
+          "model": "모델",
+          "currentGHz": "현재 주파수",
+          "baseGHz": "기본 주파수",
+          "maxGHz": "최대 보고 주파수",
+          "sockets": "소켓",
+          "physicalCores": "물리적 코어",
+          "logicalCores": "논리적 프로세서",
+          "virtualization": "가상화",
+          "l1Bytes": "L1 캐시",
+          "l2Bytes": "L2 캐시",
+          "l3Bytes": "L3 캐시",
+          "processes": "프로세스",
+          "threads": "스레드",
+          "handles": "핸들",
+          "linuxFileHandles": "열린 파일 핸들 (Linux 전체 시스템)",
+          "uptimeSeconds": "가동 시간",
+          "logicalProcessor": "논리적 프로세서 {{id}}",
+          "sectionHardware": "하드웨어",
+          "sectionCounters": "시스템 카운터",
+          "sectionCores": "논리적 프로세서",
+          "sectionMemory": "메모리 세부 정보",
+          "sectionLink": "어댑터",
+          "sectionAddresses": "주소",
+          "sectionActivity": "활성 상태",
+          "coreHistoryUnavailable": "이 호스트에서는 논리적 프로세서 기록을 사용할 수 없습니다.",
+          "availableBytes": "사용 가능",
+          "compressedBytes": "압축된 물리 메모리",
+          "committedBytes": "예약됨",
+          "commitLimitBytes": "예약 한도",
+          "cachedBytes": "캐시됨",
+          "pagedPoolBytes": "페이징 풀(Windows)",
+          "nonpagedPoolBytes": "비페이징 풀(Windows)",
+          "reclaimableSlabBytes": "회수 가능한 슬랩(Linux)",
+          "unreclaimableSlabBytes": "회수 불가능한 슬랩(Linux)",
+          "wiredBytes": "와이어드 메모리(macOS)",
+          "installedBytes": "설치된 메모리",
+          "hardwareReservedBytes": "하드웨어 예약",
+          "speedMHz": "설정된 메모리 속도",
+          "slotsUsed": "사용 중인 슬롯",
+          "slotsTotal": "하드웨어에서 사용 가능한 슬롯",
+          "memoryType": "메모리 유형",
+          "formFactor": "폼 팩터",
+          "linuxCommitted": "예약된 가상 메모리(Linux)",
+          "linuxCached": "페이지 캐시 + 버퍼(Linux)",
+          "darwinCached": "파일 기반 페이지(macOS)",
+          "capacityBytes": "장치 용량",
+          "formattedBytes": "포맷된 볼륨 용량",
+          "system": "시스템 디스크",
+          "pagefile": "페이지 파일 디스크",
+          "media": "미디어",
+          "bus": "버스",
+          "activePercent": "활성 시간",
+          "readBps": "읽기 처리량",
+          "writeBps": "쓰기 처리량",
+          "latencyMs": "평균 전송 대기 시간",
+          "physicalDisks": "물리 장치",
+          "diskDistinction": "위 파일 시스템 공간 사용량은 장치 활성 시간이 아닙니다. 아래 활성 상태 그래프는 물리 장치 카운터를 사용합니다.",
+          "adapterDetails": "어댑터 세부 정보",
+          "type": "인터페이스 유형",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "인터페이스 DNS 서버",
+          "linkMbps": "보고된 링크 속도",
+          "mac": "MAC 주소",
+          "duplex": "듀플렉스",
+          "receive": "수신",
+          "send": "송신",
+          "compositionLabel": "메모리 구성: 사용 중 {{used}}, 사용 가능 {{available}}",
+          "compositionHint": "사용 중 / 사용 가능. 보고되는 압축 메모리는 사용 중인 메모리의 일부이며, 캐시 카운터는 겹치므로 별도로 나열됩니다."
+        },
+        "hostPage": {
+          "totp": "이 호스트에 로그인하려면 호스트 메트릭스를 한 번 열어주세요.",
+          "failed": "이 호스트에서 메트릭스를 읽을 수 없습니다."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "이 시간 범위에 사용할 수 있는 기록 데이터가 없습니다."
+      },
+      "hosts": {
+        "tabHostMetrics": "호스트 메트릭스",
+        "metricsCollectionLabel": "메트릭스 수집",
+        "enableMetricsLabel": "메트릭스 활성화",
+        "enableMetricsDesc": "이 호스트에서 CPU, RAM, 디스크 및 기타 메트릭스를 수집합니다",
+        "useGlobalMetrics": "전역 간격 사용",
+        "useGlobalMetricsDesc": "서버 전체 메트릭스 간격으로 재정의",
+        "metricsIntervalS": "메트릭스 간격 (초)",
+        "metricsIntervalDesc2": "메트릭스 스냅샷 간 초 단위",
+        "excludedMountsLabel": "제외된 마운트",
+        "defaultMountLabel": "기본 마운트",
+        "defaultMountDesc": "디스크 카드와 대시보드에서 먼저 표시되는 마운트입니다. 비워두면 / 또는 가장 여유 공간이 많은 마운트를 사용합니다.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "사용자 정의 모니터링 경로",
+        "monitoredMountsDesc": "별도 마운트로 표시되지 않는 경로를 추가합니다. /config와 같은 바인드 마운트된 Home Assistant 경로도 포함됩니다.",
+        "monitoredMountPathPlaceholder": "경로 (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "라벨 (선택 사항)",
+        "addMonitoredMount": "경로 추가",
+        "excludedMountsDesc": "이 호스트의 디스크 사용량 및 알림에서 특정 마운트 포인트 또는 파일 시스템 유형(예: nfs, cifs)을 숨깁니다.",
+        "excludedMountsPlaceholder": "마운트 경로 (/mnt/nas) 또는 파일 시스템 유형 (nfs, cifs)",
+        "excludedMountsEmpty": "제외된 마운트가 없습니다. 감지된 모든 파일 시스템이 표시됩니다.",
+        "addExcludedMount": "추가",
+        "visibleWidgets": "표시되는 위젯",
+        "widgetsMovedToHostMetrics": "이제 호스트 메트릭스 탭에서 직접 카드를 추가하고 배치하며 크기를 조정할 수 있습니다. 이 호스트의 호스트 메트릭스를 열고 사용자 정의하여 표시할 카드를 선택하세요.",
+        "hostNotFound": "호스트를 찾을 수 없습니다",
+        "loadingHost": "호스트 로드 중..."
+      },
+      "homeWidgets": {
+        "noData": "사용 가능한 데이터가 없습니다",
+        "showCurrentValue": "현재 값 표시",
+        "chartMetric": "지표",
+        "metricRange": "범위",
+        "host": "호스트",
+        "loading": "로딩 중...",
+        "metricCpu": "CPU",
+        "metricDisk": "디스크",
+        "metricHostname": "호스트명",
+        "metricKernel": "커널",
+        "metricMemory": "메모리",
+        "metricNetwork": "네트워크",
+        "metricOs": "OS",
+        "metricProcesses": "프로세스",
+        "metricProcessesRunning": "실행 중",
+        "metricProcessesTotal": "전체",
+        "metricUptime": "가동 시간",
+        "metricsNotAvailable": "지표 사용 불가",
+        "noHostSelected": "선택된 호스트 없음",
+        "selectHost": "호스트 선택..."
+      },
+      "terminalStatus": {
+        "unavailable": "실시간 통계 사용 불가"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "디스크"
+      },
+      "terminal": {
+        "connected": "연결됨"
+      },
+      "permissions": {
+        "use": {
+          "title": "호스트 지표 사용",
+          "description": "접근 가능한 호스트의 호스트 메트릭스를 확인하고 호스트 관리자(프로세스, 상태 확인 등)를 사용합니다."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "이력 샘플링 간격 (초)",
+            "description": "호스트가 자체 간격을 설정하지 않는 한, 이력 차트에 샘플이 저장되는 빈도입니다. 실시간 뷰는 아래 실시간 설정으로 제어됩니다."
+          },
+          "historyRetentionDays": {
+            "label": "기록 보관 기간(일)",
+            "description": "이력 차트를 위해 지표 샘플을 보관하는 기간입니다."
+          },
+          "liveEnabled": {
+            "label": "실시간 업데이트",
+            "description": "사용자가 CPU, 메모리, 네트워크 및 프로세스의 경량 실시간 뷰를 열 수 있게 합니다. 이력 샘플링 간격과는 별개입니다."
+          },
+          "liveMinInterval": {
+            "label": "실시간 업데이트 최소 간격 (초)",
+            "description": "사용자나 탭의 수와 관계없이 호스트가 실시간 업데이트를 위해 샘플링되는 최대 속도입니다. 사용자는 더 느린 속도를 선택할 수 있으며, 더 빠른 선택은 이 최소값으로 조정됩니다."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "시간 형식",
+            "h24": "24시간",
+            "h12": "12시간"
+          },
+          "temperatureUnit": {
+            "label": "온도 단위",
+            "description": "호스트 지표에서 온도를 표시하는 방식입니다.",
+            "celsius": "섭씨",
+            "fahrenheit": "화씨"
+          },
+          "liveInterval": {
+            "label": "실시간 업데이트 속도",
+            "description": "호스트 메트릭 탭, 터미널 도구 모음, 대시보드 및 홈페이지 위젯에서 CPU, 메모리, 네트워크 및 프로세스가 새로고침되는 빈도입니다 (위젯은 5초보다 빠르게 업데이트되지 않음). 각 업데이트는 호스트의 /proc을 읽습니다. 서버의 실시간 업데이트 최소 간격보다 빠를 수 없습니다. 꺼짐 상태에서는 더 느린 일반 샘플링이 유지됩니다.",
+            "off": "꺼짐",
+            "s05": "0.5초마다",
+            "s1": "매초",
+            "s2": "2초마다",
+            "s5": "5초마다"
+          },
+          "backgroundGraceS": {
+            "label": "백그라운드 유예 기간",
+            "description": "호스트 메트릭스가 호스트와 연결을 끊기 전에 페이지가 숨겨질 수 있는 시간(예: Alt+Tab 사용 중)입니다. 이 시간 내에 다시 돌아오면 연결이 유지됩니다.",
+            "s0": "즉시 연결 끊기",
+            "s5": "5초",
+            "s10": "10초",
+            "s30": "30초",
+            "s60": "60초"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "지표 수집"
+          },
+          "metricsInterval": {
+            "label": "이력 샘플링 간격 (초)"
+          },
+          "enabledWidgets": {
+            "label": "활성화된 위젯"
+          },
+          "excludedMounts": {
+            "label": "제외된 마운트"
+          },
+          "monitoredMounts": {
+            "label": "모니터링 경로"
+          },
+          "defaultMount": {
+            "label": "기본 마운트"
+          }
+        }
+      },
+      "plugin": {
+        "name": "호스트 지표",
+        "description": "실시간 CPU, 메모리, 디스크, 네트워크 및 GPU 통계와 호스트 관리 도구를 제공합니다."
+      },
+      "card": {
+        "title": "가장 바쁜 호스트",
+        "loading": "로딩 중...",
+        "empty": "최근 샘플이 아직 없습니다. 호스트 상태 카드가 열려 있는 동안과 같이 메트릭이 수집되면 여기에 호스트가 표시됩니다."
+      },
+      "operations": {
+        "health": {
+          "title": "상태 확인"
+        }
+      }
     }
   }
 }

@@ -5228,6 +5228,707 @@
         "running": "実行中",
         "exited": "終了済み（{{code}}）"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "アラート"
+      },
+      "permissions": {
+        "use": {
+          "title": "アラートの使用",
+          "description": "受信トレイでアラートを受け取り、独自のチャンネルに送信します。"
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "一般",
+          "email": "メール",
+          "mobile": "モバイルアプリ"
+        },
+        "mobileHint": "Termix アプリからリンクされたスマートフォン。アプリの設定で、通知をオフにしたり、受信するアラートの種類を変更したりできます。",
+        "admin": {
+          "announcements": {
+            "label": "Termix のお知らせ",
+            "description": "セキュリティ通知やリリース情報など、Termix チームからのニュースをすべてのユーザーの受信トレイに表示します。"
+          },
+          "retentionDays": {
+            "label": "アラートの保持期間（日数）",
+            "description": "古いアラートはすべての受信トレイから削除されます。"
+          },
+          "smtpHost": {
+            "label": "SMTP サーバー",
+            "description": "メールチャンネルに必要です。メールを無効にするには空のままにしてください。",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP ポート",
+            "description": "通常は STARTTLS の場合 587、TLS の場合 465 です。"
+          },
+          "smtpSecure": {
+            "label": "接続開始時に TLS を使用する",
+            "description": "ポート 465 の場合はオンにします。587 の場合はオフのままにしてください（自動的に TLS にアップグレードされます）。"
+          },
+          "smtpUser": {
+            "label": "SMTP ユーザー名",
+            "description": "サーバーがログインを必要としない場合は空のままにしてください。"
+          },
+          "smtpPassword": {
+            "label": "SMTP パスワード",
+            "description": "暗号化して保存されます。"
+          },
+          "smtpFrom": {
+            "label": "送信元アドレス",
+            "description": "アラートが送信されるアドレスです。",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "アラートポップアップ",
+            "description": "Termix を使用中にポップアップ表示する新しいアラートを選択します。すべてのアラートは受信トレイにも保存されます。",
+            "all": "すべてのアラート",
+            "warning": "警告と重大",
+            "critical": "重大のみ",
+            "off": "なし"
+          },
+          "alwaysShowActions": {
+            "label": "ボタンを常に表示",
+            "description": "各アラート、チャンネル、ルール下のボタンを常に表示します。オフにすると、ホバー時のみ表示されます。"
+          }
+        }
+      },
+      "sections": {
+        "inbox": "受信トレイ",
+        "channels": "チャンネル",
+        "rules": "配信ルール"
+      },
+      "severity": {
+        "info": "情報",
+        "success": "成功",
+        "warning": "警告",
+        "critical": "重大"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "開く",
+        "view": "表示",
+        "viewInInbox": "受信トレイで表示",
+        "close": "閉じる",
+        "unread": "未読",
+        "deliveryFailed_other": "{{count}} チャンネルで失敗",
+        "markRead": "既読にする",
+        "markUnread": "未読にする",
+        "markAllRead": "すべてを既読にする",
+        "delete": "削除",
+        "clearRead": "既読のアラートを削除",
+        "cleared_other": "{{count}} 件のアラートを削除しました",
+        "filterAll": "すべて",
+        "filterUnread": "未読",
+        "anySeverity": "すべての重要度",
+        "anySource": "すべてのソース",
+        "openAll": "タブで開く",
+        "empty": "まだアラートはありません。",
+        "emptyUnread": "すべて確認済みです。",
+        "loadMore": "もっと表示",
+        "deleteConfirm": "アラート「{{title}}」を削除しますか？",
+        "clearReadConfirm": "既読のすべてのアラートを削除しますか？",
+        "search": "アラートを検索",
+        "noMatches": "検索条件に一致するアラートがありません。"
+      },
+      "channels": {
+        "intro": "チャンネルは、Termix 外へアラートを送信する宛先です。配信ルールで、どのアラートをどのチャンネルに送るかを指定します。",
+        "add": "チャンネルを追加",
+        "edit": "チャンネルを編集",
+        "test": "テスト送信",
+        "testSent": "テストアラートを送信しました",
+        "testFailed": "テストに失敗しました: {{error}}",
+        "deleteConfirm": "チャンネル「{{name}}」を削除しますか？",
+        "deleted": "チャンネルを削除しました",
+        "empty": "チャンネルがまだありません。",
+        "enabled": "有効",
+        "needsSave": "送信するには、このチャンネルを再度開いて保存する必要があります。",
+        "name": "名前",
+        "nameRequired": "名前は必須です",
+        "type": "種類",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "メール"
+        },
+        "emailUnavailable": "メールには SMTP サーバーが必要です。管理者がアラート設定で設定します。",
+        "webhookUrl": "URL",
+        "webhookHint": "各アラートに対して JSON 本文を受信します。",
+        "method": "メソッド",
+        "headers": "ヘッダー",
+        "headersHint": "1行に1つ、Name: value の形式で入力します。保存済みの値は非表示になります。そのまま維持する場合は空欄のままにしてください。",
+        "savedKeep": "保存しました。そのまま維持する場合は空欄にしてください",
+        "savedUrl": "{{origin}} 用に保存しました。そのまま維持する場合は空欄にしてください",
+        "bodyTemplate": "本文テンプレート（オプション）",
+        "bodyTemplateHint": "Mattermost などのサービス用、独自の JSON 本文。値は引用符で囲んでください: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}。空欄の場合、標準の本文が送信されます。",
+        "telegramToken": "Bot トークン",
+        "telegramTokenHint": "Telegram で BotFather を使って Bot を作成し、発行されたトークンを貼り付けてください。",
+        "telegramChat": "チャット ID",
+        "telegramChatHint": "投稿先のチャット、グループ、またはチャンネル（例: -1001234567890 または @mychannel）。事前に Bot を追加してください。",
+        "ntfyServer": "サーバー URL",
+        "ntfyTopic": "トピック",
+        "ntfyToken": "アクセストークン（オプション）",
+        "slackUrl": "Slack ウェブフック URL",
+        "slackHint": "Slack ワークスペースに「Incoming Webhooks」アプリを追加し、チャンネルを選択してください。",
+        "teamsUrl": "Teams ワークフロー URL",
+        "teamsHint": "Teams チャンネルで「Webhook リクエスト受信時にチャンネルに投稿する」ワークフローを追加し、その URL を貼り付けてください。",
+        "gotifyServer": "サーバー URL",
+        "gotifyToken": "アプリトークン",
+        "gotifyTokenHint": "Gotify の「Apps」でアプリを作成し、そのトークンを貼り付けてください。",
+        "pushoverToken": "アプリケーショントークン",
+        "pushoverTokenHint": "pushover.net でアプリケーションを作成し、その API トークンを貼り付けてください。",
+        "pushoverUser": "ユーザーまたはグループキー",
+        "pushoverUserHint": "pushover.net のダッシュボードに表示されます。",
+        "matrixServer": "ホームサーバー URL",
+        "matrixRoom": "ルーム ID",
+        "matrixRoomHint": "ルーム設定の「詳細」にある形式（例: !abcdef:matrix.org）です。事前にボットアカウントをルームに招待してください。",
+        "matrixToken": "アクセストークン",
+        "matrixTokenHint": "投稿を行うアカウントのアクセストークンです。別のボットアカウントを使用してください。",
+        "discordUrl": "Discord Webhook URL",
+        "discordHint": "Discord のチャンネル設定から、統合（Integrations）の下にあるものです。",
+        "discordUsername": "表示名（オプション）",
+        "discordAvatar": "アバター URL（オプション）",
+        "emailTo": "送信先",
+        "emailHint": "複数のアドレスはカンマで区切ります。",
+        "privateNetwork": "プライベートネットワークアドレスを許可する",
+        "privateNetworkHint": "管理者がプライベートエンドポイントリストで許可したホストでのみ機能します。"
+      },
+      "rules": {
+        "intro": "配信ルールは、一致するアラートをチャンネルに送信します。アラートは受信トレイにも常に残ります。",
+        "add": "ルールを追加",
+        "edit": "ルールを編集",
+        "empty": "ルールがまだないため、アラートは受信トレイにのみ表示されます。",
+        "needChannel": "まずチャンネルを追加してください。",
+        "enabled": "有効",
+        "name": "名前",
+        "nameRequired": "名前は必須です",
+        "match": "送信するアラート",
+        "matchHint": "すべては *、オートメーションからのすべては automations.*、または特定の1種類を指定します。",
+        "minSeverity": "少なくとも",
+        "channels": "送信先",
+        "channelRequired": "少なくとも1つのチャンネルを選択してください",
+        "deleteConfirm": "ルール「{{name}}」を削除しますか？",
+        "everything": "すべて",
+        "summary": "{{match}}、{{severity}} 以上、{{channels}} へ"
+      },
+      "actions": {
+        "cancel": "キャンセル",
+        "save": "保存",
+        "delete": "削除"
+      },
+      "widget": {
+        "name": "アラートフィード",
+        "description": "最新のアラートを表示し、すばやく既読にマークできます",
+        "maxItems": "最大アイテム数",
+        "showRead": "既読のアラートを表示",
+        "allClear": "すべて正常",
+        "loading": "読み込み中..."
+      },
+      "plugin": {
+        "name": "アラート",
+        "description": "Termix 内のすべてのアラートを一元管理するインボックス。Webhook、ntfy、Discord、メールへの配信に対応しています。"
+      },
+      "alertSettings": {
+        "title": "アラート設定",
+        "display": "表示"
+      },
+      "card": {
+        "title": "アラート",
+        "denied": "アラートを表示できません。"
+      },
+      "operations": {
+        "unread": {
+          "title": "未読アラート"
+        },
+        "send": {
+          "title": "アラートを送信",
+          "alertTitle": "タイトル",
+          "body": "メッセージ",
+          "severity": "重大度",
+          "info": "情報",
+          "success": "成功",
+          "warning": "警告",
+          "critical": "重大"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "ホストメトリクス"
+      },
+      "hostMetrics": {
+        "collecting": "データを収集しています...",
+        "cpu": "CPU",
+        "memory": "メモリ",
+        "disk": "ディスク",
+        "uptime": "稼働時間",
+        "processes": "プロセス",
+        "available": "使用可能",
+        "free": "空き容量",
+        "connecting": "接続中...",
+        "connectionFailed": "サーバーへの接続に失敗しました",
+        "cpuCores_other": "{{count}} コア",
+        "cpuUsage": "CPU 使用率",
+        "memoryUsage": "メモリ使用率",
+        "swapUsage": "スワップ使用量",
+        "swapUsed": "使用中",
+        "swapTotal": "合計",
+        "swapNone": "スワップが設定されていません",
+        "swapUnavailable": "スワップメトリクスは利用できません（Linux ホストのみ）",
+        "swapHistoryFailed": "スワップ使用量の履歴を読み込めませんでした",
+        "diskUsage": "ディスク使用率",
+        "selectFilesystem": "ファイルシステムを選択",
+        "temperature": "温度",
+        "highestTemperature": "最高温度",
+        "primaryTemperatureSensor": "メインセンサー",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "GPU が検出されませんでした。NVIDIA カードには NVIDIA ドライバー（nvidia-smi を提供）が必要で、AMD カードには amdgpu ドライバーが必要です。",
+          "driver": "ドライバー {{version}}",
+          "utilization": "使用率",
+          "memory": "VRAM",
+          "temperature": "温度",
+          "power": "電力",
+          "fan": "ファン",
+          "processes": "GPU プロセス",
+          "noProcesses": "GPU を使用しているプロセスはありません"
+        },
+        "totpFailed": "TOTP 認証に失敗しました",
+        "incorrectPassphrase": "パスフレーズが正しくありません。もう一度お試しください。",
+        "noneAuthNotSupported": "ホストメトリクスは「none」認証タイプをサポートしていません。",
+        "noHostSelected": "ホストが選択されていません",
+        "systemInfo": "システム情報",
+        "hostname": "ホスト名",
+        "operatingSystem": "オペレーティングシステム",
+        "kernel": "カーネル",
+        "seconds": "秒",
+        "networkInterfaces": "ネットワークインターフェース",
+        "noInterfacesFound": "ネットワークインターフェースが見つかりません",
+        "noProcessesFound": "プロセスが見つかりません",
+        "processesTotal": "合計",
+        "processesRunning": "実行中",
+        "processesLoad": "ロード",
+        "processesSearch": "プロセスを検索",
+        "processesTree": "ツリー",
+        "processesCommand": "コマンド",
+        "processesNoMatch": "一致するプロセスがありません",
+        "cpuMix": "ユーザー {{user}}% システム {{system}}% I/O {{iowait}}% スティール {{steal}}%",
+        "memoryMix": "キャッシュ {{cache}}G",
+        "loginStats": "SSH ログイン統計",
+        "noRecentLoginData": "最近のログインデータはありません",
+        "ports": {
+          "title": "リスニングポート",
+          "protocol": "プロトコル",
+          "port": "ポート",
+          "address": "アドレス",
+          "process": "プロセス",
+          "search": "ポートを検索...",
+          "allProtocols": "すべて",
+          "noData": "リスニングポートのデータがありません"
+        },
+        "firewall": {
+          "title": "ファイアウォール",
+          "inactive": "無効",
+          "rules": "ルール",
+          "noData": "ファイアウォールのデータがありません",
+          "chains": "チェーン"
+        },
+        "architecture": "アーキテクチャ",
+        "refresh": "更新",
+        "discardChanges": "すべての変更を破棄",
+        "cardSettings": {
+          "title": "{{card}} の設定",
+          "chartSize": "グラフのサイズ",
+          "compact": "コンパクト",
+          "regular": "標準",
+          "large": "大",
+          "showCores": "CPU コアを表示",
+          "showCoreGraphs": "コアごとの履歴グラフを表示",
+          "showLoopback": "ループバックインターフェースを表示",
+          "showLoad": "ロードアベレージを表示",
+          "showBreakdown": "使用量の内訳を表示",
+          "showDetails": "詳細を表示",
+          "showProcesses": "GPU プロセスを表示",
+          "showSensors": "センサーの値を表示",
+          "showFailedLogins": "ログイン失敗を表示",
+          "defaults": "表示設定をリセット",
+          "sizeHint": "幅は12カラム中のグリッドカラム数で指定します。高さは空白のままにすると内容に自動調整されます。",
+          "widthColumns": "幅（カラム数）",
+          "height": "高さ（px）",
+          "auto": "自動",
+          "autoSize": "内容に合わせて高さを調整",
+          "narrower": "カードの幅を狭くする",
+          "wider": "カードの幅を広くする",
+          "shorter": "カードの高さを低くする",
+          "taller": "カードの高さを高くする",
+          "showHardware": "ハードウェアの詳細を表示",
+          "showSystemCounts": "プロセス、スレッド、ハンドル数と稼働時間を表示",
+          "showComposition": "メモリの構成とコミットカウンターを表示",
+          "showActivity": "デバイスのレートと履歴グラフを表示",
+          "showAddresses": "IP アドレスとインターフェースの DNS を表示",
+          "showLink": "アダプターとリンクの詳細を表示"
+        },
+        "customize": "レイアウトのカスタマイズ",
+        "reset": "リセット",
+        "tabLive": "ライブ",
+        "editModeInstructions": "カードをドラッグして移動します。端または右下隅をドラッグしてサイズを変更します。下のカードは自動的に移動します。Ctrl+Z で元に戻し、Ctrl+Y でやり直します。",
+        "health": {
+          "warning": "警告",
+          "failing": "障害"
+        },
+        "grid": {
+          "addCard": "カードを追加",
+          "empty": "カードがありません。リストから追加してください。",
+          "cards": "ホストメトリクス"
+        },
+        "undoLayout": "レイアウトの変更を元に戻す (Ctrl+Z)",
+        "redoLayout": "レイアウトの変更をやり直す (Ctrl+Y)",
+        "transfer": {
+          "open": "エクスポート / インポート",
+          "title": "エクスポートとインポート",
+          "exportTitle": "エクスポート",
+          "exportHint": "レイアウト、ヘルスチェック、ダッシュボードテンプレートをファイルとして保存します。インポート時は、アドレスとユーザーでホストを一致させます。",
+          "includeHistory": "履歴を含める",
+          "export": "ファイルをダウンロード",
+          "importTitle": "インポート",
+          "importHint": "エクスポートで作成したファイルを選択してください。ここで見つからないホストはスキップされます。",
+          "overwrite": "既存のレイアウト、チェック、テンプレートを上書きする",
+          "choose": "ファイルを選択",
+          "invalidFile": "これはホストメトリクスのエクスポートファイルではありません。",
+          "failed": "転送に失敗しました。",
+          "result": "インポート: {{imported}}、更新: {{updated}}、スキップ: {{skipped}}、失敗: {{failed}}。"
+        },
+        "layoutTemplates": {
+          "open": "ダッシュボードのテンプレート",
+          "emptyHint": "現在のダッシュボードのレイアウトを上に保存し、適用するホストを選択してください。",
+          "title": "ダッシュボードのレイアウトテンプレート",
+          "name": "テンプレート名",
+          "create": "現在のレイアウトをテンプレートとして保存",
+          "createHint": "このダッシュボードのカード（{{count}}）、順序、寸法、カラム、表示設定をコピーします。",
+          "template": "テンプレート",
+          "choose": "テンプレートを選択",
+          "empty": "まだテンプレートがありません",
+          "loading": "テンプレートとホストを読み込んでいます...",
+          "retry": "テンプレートとホストを再読み込み",
+          "delete": "削除",
+          "deleteTitle": "テンプレートを削除",
+          "deleteDescription": "{{name}} を削除しますか？すでにホストに適用されたレイアウトは変更されません。",
+          "preview": "テンプレートのプレビュー",
+          "previewHint": "カード数：{{count}}。カードの位置、サイズ、表示設定がコピーされます。",
+          "search": "名前またはフォルダでホストを検索",
+          "noHosts": "レイアウトアクセス権を持つ一致するホストがありません",
+          "selectHost": "{{name}} を選択",
+          "selectShown": "表示中のホストを選択",
+          "clear": "選択を解除",
+          "selected": "{{count}} 件選択済み（最大 {{max}} 件）",
+          "apply": "選択したホストに適用",
+          "applyTitle": "テンプレートを適用しますか（{{count}} 件選択済み）？",
+          "applyDescription": "これらのホストのダッシュボードレイアウトを {{name}}（カード数：{{count}}）に置き換えます。他のユーザー、ヘルスチェック、およびホストサンプリング設定は変更されません。",
+          "behavior": "選択したホストのレイアウトに一度適用され、カード、順序、サイズ、列、および表示設定が置き換えられます。継承やホストサンプリング設定は変更されません。",
+          "results": "適用結果",
+          "summary": "完了：{{success}} 件、失敗：{{failed}} 件。失敗したホストは再試行のために選択されたままになります。",
+          "result": "ダッシュボードレイアウトが置き換えられました",
+          "failed": "このホストにレイアウトを適用できませんでした。もう一度お試しください。",
+          "errors": {
+            "invalid_id": "テンプレートIDが無効です。テンプレートを再読み込みしてもう一度お試しください。",
+            "invalid_template": "テンプレート名とダッシュボードレイアウトを確認し、もう一度お試しください。",
+            "invalid_hosts": "1〜100のホストを選択してください。",
+            "template_not_found": "このテンプレートは存在しなくなりました。テンプレートを再読み込みしてもう一度お試しください。",
+            "access_denied": "このホストへのアクセス権がなくなりました。",
+            "save_failed": "ダッシュボードレイアウトを保存できませんでした。もう一度お試しください。"
+          },
+          "dimensions": "幅：{{width}}、高さ：{{height}}",
+          "span": "12列中 {{count}} 列",
+          "legacySpan": "{{count}} 列スパン",
+          "auto": "自動",
+          "on": "オン",
+          "off": "オフ"
+        },
+        "managers": {
+          "healthCheck": "ヘルスチェック",
+          "diskBreakdown": "ディスク構成",
+          "topMemory": "メモリ使用量順",
+          "actionDone": "{{name}} が更新されました",
+          "actionFailed": "操作に失敗しました",
+          "editRequired": "変更するには、このホストへの編集権限が必要です",
+          "working": "処理中...",
+          "noHealthChecks": "ヘルスチェックがまだ設定されていません。",
+          "healthRun": "実行",
+          "healthName": "名前",
+          "healthTarget": "ホスト / アドレス",
+          "healthAddCheck": "チェックを追加",
+          "healthInterval": "チェック間隔 (分)",
+          "healthSaved": "ヘルスチェックが保存されました",
+          "healthMissingFields": "各チェックには名前とターゲットまたはコマンドが必要です",
+          "healthScript": "スクリプト",
+          "healthCommand": "ホストで実行するコマンド",
+          "healthKindStatus": "終了コード0で成功",
+          "healthKindNumber": "数値",
+          "healthKindText": "出力を表示",
+          "healthUnit": "単位",
+          "healthWarn": "警告閾値",
+          "healthCrit": "失敗閾値",
+          "healthBelow": "低い値が不良",
+          "healthDashboard": "ダッシュボードに表示",
+          "healthKindHint": {
+            "status": "コマンドが終了コード0で終了すると成功します。例：systemctl is-active nginx",
+            "number": "コマンドが出力する最後の数値を読み取ります。例：df --output=pcent /var/log | tail -1",
+            "text": "コマンドが出力する最初の行を表示します。終了コードが0以外の場合に失敗します。"
+          }
+        },
+        "companion": {
+          "off": "このホストではメトリクスが無効です。"
+        },
+        "performance": {
+          "unavailable": "利用不可",
+          "yes": "はい",
+          "no": "いいえ",
+          "enabled": "有効",
+          "disabled": "無効",
+          "model": "モデル",
+          "currentGHz": "現在の周波数",
+          "baseGHz": "ベース周波数",
+          "maxGHz": "報告された最大周波数",
+          "sockets": "ソケット",
+          "physicalCores": "物理コア",
+          "logicalCores": "論理プロセッサ",
+          "virtualization": "仮想化",
+          "l1Bytes": "L1キャッシュ",
+          "l2Bytes": "L2キャッシュ",
+          "l3Bytes": "L3キャッシュ",
+          "processes": "プロセス",
+          "threads": "スレッド",
+          "handles": "ハンドル",
+          "linuxFileHandles": "オープンファイルハンドル（Linuxシステム全体）",
+          "uptimeSeconds": "稼働時間",
+          "logicalProcessor": "論理プロセッサ {{id}}",
+          "sectionHardware": "ハードウェア",
+          "sectionCounters": "システムカウンター",
+          "sectionCores": "論理プロセッサ",
+          "sectionMemory": "メモリ詳細",
+          "sectionLink": "アダプター",
+          "sectionAddresses": "アドレス",
+          "sectionActivity": "アクティビティ",
+          "coreHistoryUnavailable": "このホストでは論理プロセッサの履歴は利用できません。",
+          "availableBytes": "使用可能",
+          "compressedBytes": "圧縮物理メモリ",
+          "committedBytes": "コミット済み",
+          "commitLimitBytes": "コミット制限",
+          "cachedBytes": "キャッシュ済み",
+          "pagedPoolBytes": "ページプール (Windows)",
+          "nonpagedPoolBytes": "非ページプール (Windows)",
+          "reclaimableSlabBytes": "回収可能スラブ (Linux)",
+          "unreclaimableSlabBytes": "回収不能スラブ (Linux)",
+          "wiredBytes": "ワイヤードメモリ (macOS)",
+          "installedBytes": "インストール済みメモリ",
+          "hardwareReservedBytes": "ハードウェア予約済み",
+          "speedMHz": "設定メモリ速度",
+          "slotsUsed": "使用済みスロット",
+          "slotsTotal": "ハードウェアで利用可能なスロット",
+          "memoryType": "メモリタイプ",
+          "formFactor": "フォームファクター",
+          "linuxCommitted": "コミット済み仮想メモリ (Linux)",
+          "linuxCached": "ページキャッシュ + バッファ (Linux)",
+          "darwinCached": "ファイルバックページ (macOS)",
+          "capacityBytes": "デバイス容量",
+          "formattedBytes": "フォーマット済みボリューム容量",
+          "system": "システムディスク",
+          "pagefile": "ページファイルディスク",
+          "media": "メディア",
+          "bus": "バス",
+          "activePercent": "アクティブ時間",
+          "readBps": "読み取りスループット",
+          "writeBps": "書き込みスループット",
+          "latencyMs": "平均転送レイテンシ",
+          "physicalDisks": "物理デバイス",
+          "diskDistinction": "上記のファイルシステム使用量はデバイスのアクティブ時間ではありません。以下のアクティビティグラフは物理デバイスのカウンターを使用しています。",
+          "adapterDetails": "アダプター詳細",
+          "type": "インターフェースタイプ",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "インターフェース DNS サーバー",
+          "linkMbps": "報告されたリンク速度",
+          "mac": "MAC アドレス",
+          "duplex": "デュプレックス",
+          "receive": "受信",
+          "send": "送信",
+          "compositionLabel": "メモリ構成: {{used}} 使用中、{{available}} 使用可能",
+          "compositionHint": "使用中 / 使用可能。圧縮メモリは報告されている場合、使用中メモリの一部です。キャッシュカウンターは重複しており、別々にリストされています。"
+        },
+        "hostPage": {
+          "totp": "このホストにサインインするには、ホストメトリクスを一度開いてください。",
+          "failed": "このホストからメトリクスを読み取れませんでした。"
+        }
+      },
+      "metricsHistory": {
+        "download": "受信",
+        "upload": "送信",
+        "noData": "この時間範囲の履歴データはありません。"
+      },
+      "hosts": {
+        "tabHostMetrics": "ホストメトリクス",
+        "metricsCollectionLabel": "メトリクス収集",
+        "enableMetricsLabel": "メトリクスを有効にする",
+        "enableMetricsDesc": "このホストから CPU、RAM、ディスクなどのメトリクスを収集します",
+        "useGlobalMetrics": "グローバル間隔を使用する",
+        "useGlobalMetricsDesc": "サーバー全体のメトリクス間隔で上書きします",
+        "metricsIntervalS": "メトリクス間隔 (秒)",
+        "metricsIntervalDesc2": "メトリクススナップショット間の秒数",
+        "excludedMountsLabel": "除外するマウント",
+        "defaultMountLabel": "メインマウント",
+        "defaultMountDesc": "ディスクカードとダッシュボードで最初に表示されるマウントです。空欄のままにすると、/ または最も空き容量が多いマウントが使用されます。",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "監視対象のカスタムパス",
+        "monitoredMountsDesc": "個別のマウントとして公開されていないパス、または /config などの Home Assistant のバインドマウントパスを追加します。",
+        "monitoredMountPathPlaceholder": "パス (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "ラベル (オプション)",
+        "addMonitoredMount": "パスを追加",
+        "excludedMountsDesc": "特定のマウントポイントやファイルシステムの種類 (例: nfs, cifs) を、このホストのディスク使用量とアラートから非表示にします。",
+        "excludedMountsPlaceholder": "マウントパス (/mnt/nas) またはファイルシステムの種類 (nfs, cifs)",
+        "excludedMountsEmpty": "除外されたマウントはありません。検出されたすべてのファイルシステムが表示されます。",
+        "addExcludedMount": "追加",
+        "visibleWidgets": "表示するウィジェット",
+        "widgetsMovedToHostMetrics": "カードは、ホストメトリクスタブで直接追加、配置、サイズ変更できるようになりました。このホストのホストメトリクスを開き、カスタマイズを使用して表示するカードを選択してください。",
+        "hostNotFound": "ホストが見つかりません",
+        "loadingHost": "ホストを読み込んでいます..."
+      },
+      "homeWidgets": {
+        "noData": "データがありません",
+        "showCurrentValue": "現在値を表示",
+        "chartMetric": "メトリック",
+        "metricRange": "範囲",
+        "host": "ホスト",
+        "loading": "読み込み中...",
+        "metricCpu": "CPU",
+        "metricDisk": "ディスク",
+        "metricHostname": "ホスト名",
+        "metricKernel": "カーネル",
+        "metricMemory": "メモリ",
+        "metricNetwork": "ネットワーク",
+        "metricOs": "OS",
+        "metricProcesses": "プロセス",
+        "metricProcessesRunning": "実行中",
+        "metricProcessesTotal": "合計",
+        "metricUptime": "稼働時間",
+        "metricsNotAvailable": "メトリックは利用できません",
+        "noHostSelected": "ホストが選択されていません",
+        "selectHost": "ホストを選択..."
+      },
+      "terminalStatus": {
+        "unavailable": "ライブ統計は利用できません"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "ディスク"
+      },
+      "terminal": {
+        "connected": "接続済み"
+      },
+      "permissions": {
+        "use": {
+          "title": "ホストメトリックの使用",
+          "description": "アクセス可能なホストのホストメトリクスを表示し、ホストマネージャー（プロセス、ヘルスチェックなど）を使用します。"
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "履歴サンプリング間隔（秒）",
+            "description": "ホストが独自のインターバルを設定していない限り、履歴チャート用にサンプルが保存される頻度です。ライブビューは以下のライブ設定で制御されます。"
+          },
+          "historyRetentionDays": {
+            "label": "履歴保持期間（日）",
+            "description": "履歴チャート用にメトリックのサンプリングデータを保持する期間です。"
+          },
+          "liveEnabled": {
+            "label": "ライブ更新",
+            "description": "CPU、メモリ、ネットワーク、プロセスの軽量なライブビューを開くことをユーザーに許可します。履歴サンプリングインターバルとは独立しています。"
+          },
+          "liveMinInterval": {
+            "label": "ライブ更新の最小値（秒）",
+            "description": "何人のユーザーやタブが監視しているかに関係なく、ライブ更新のためにホストがサンプリングされる最速の頻度です。ユーザーはより遅いレートを選択できますが、より速い選択はこの最小値に引き上げられます。"
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "時刻の形式",
+            "h24": "24時間制",
+            "h12": "12時間制"
+          },
+          "temperatureUnit": {
+            "label": "温度単位",
+            "description": "ホストメトリックで温度を表示する方法です。",
+            "celsius": "摂氏",
+            "fahrenheit": "華氏"
+          },
+          "liveInterval": {
+            "label": "ライブ更新レート",
+            "description": "ホストメトリクスタブ、ターミナルツールバー、およびダッシュボードとホームページウィジェットでCPU、メモリ、ネットワーク、プロセスが更新される頻度です（これらは5秒より速く更新されることはありません）。各更新はホスト上の/procを読み取ります。サーバーのライブ更新最小値より速くはなりません。オフにすると、より遅い通常のサンプリングが維持されます。",
+            "off": "オフ",
+            "s05": "0.5秒ごと",
+            "s1": "毎秒",
+            "s2": "2秒ごと",
+            "s5": "5秒ごと"
+          },
+          "backgroundGraceS": {
+            "label": "バックグラウンド猶予期間",
+            "description": "ページが非表示（Alt+Tab など）になった後、Host Metrics がホストから切断されるまでの時間。この時間内に戻ると接続が維持されます。",
+            "s0": "即座に切断",
+            "s5": "5秒",
+            "s10": "10秒",
+            "s30": "30 秒",
+            "s60": "60 秒"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "メトリックの収集"
+          },
+          "metricsInterval": {
+            "label": "履歴のサンプリング間隔（秒）"
+          },
+          "enabledWidgets": {
+            "label": "有効なウィジェット"
+          },
+          "excludedMounts": {
+            "label": "除外するマウント"
+          },
+          "monitoredMounts": {
+            "label": "監視対象パス"
+          },
+          "defaultMount": {
+            "label": "メインマウント"
+          }
+        }
+      },
+      "plugin": {
+        "name": "ホストメトリック",
+        "description": "CPU、メモリ、ディスク、ネットワーク、GPUのリアルタイム統計情報と、ホスト管理ツールを提供します。"
+      },
+      "card": {
+        "title": "最もアクティブなホスト",
+        "loading": "読み込み中...",
+        "empty": "まだ最近のサンプルはありません。ホストのメトリクスが収集されるとここに表示されます（例：ホストステータスカードが開いている間）。"
+      },
+      "operations": {
+        "health": {
+          "title": "ヘルスチェック"
+        }
+      }
     }
   }
 }

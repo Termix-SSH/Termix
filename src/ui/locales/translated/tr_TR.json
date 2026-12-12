@@ -5341,6 +5341,710 @@
         "running": "Çalışıyor",
         "exited": "Çıktı ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Uyarılar"
+      },
+      "permissions": {
+        "use": {
+          "title": "Uyarıları kullan",
+          "description": "Gelen kutusuna uyarı alın ve bunları kendi kanallarınıza gönderin."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Genel",
+          "email": "E-posta",
+          "mobile": "Mobil uygulama"
+        },
+        "mobileHint": "Termix uygulamasından bağlanmış bir telefon. Uygulamanın ayarlarından bildirimleri kapatın veya hangi bildirimleri alacağını değiştirin.",
+        "admin": {
+          "announcements": {
+            "label": "Termix duyuruları",
+            "description": "Güvenlik uyarıları ve sürüm duyuruları gibi Termix ekibinden haberleri herkesin gelen kutusunda göster."
+          },
+          "retentionDays": {
+            "label": "Uyarıları saklama süresi (gün)",
+            "description": "Eski uyarılar tüm gelen kutularından kaldırılır."
+          },
+          "smtpHost": {
+            "label": "SMTP sunucusu",
+            "description": "E-posta kanalları için gereklidir. E-postayı kapatmak için boş bırakın.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP bağlantı noktası",
+            "description": "Genellikle STARTTLS ile 587 veya TLS ile 465."
+          },
+          "smtpSecure": {
+            "label": "Başlangıçtan itibaren TLS kullan",
+            "description": "465 bağlantı noktası için açın. Kendiliğinden TLS'ye yükselten 587 için kapalı bırakın."
+          },
+          "smtpUser": {
+            "label": "SMTP kullanıcı adı",
+            "description": "Sunucu giriş gerektirmiyorsa boş bırakın."
+          },
+          "smtpPassword": {
+            "label": "SMTP şifresi",
+            "description": "Şifreli olarak saklanır."
+          },
+          "smtpFrom": {
+            "label": "Gönderen adresi",
+            "description": "Uyarıların geldiği gönderen adresi.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Uyarı açılır pencereleri",
+            "description": "Termix'i kullanırken hangi yeni uyarıların açılır pencere olarak gösterileceği. Hepsi her zaman gelen kutusuna düşer.",
+            "all": "Tüm uyarılar",
+            "warning": "Uyarılar ve kritik",
+            "critical": "Sadece kritik",
+            "off": "Hiçbiri"
+          },
+          "alwaysShowActions": {
+            "label": "Düğmeleri her zaman göster",
+            "description": "Her uyarı, kanal ve kuralın altındaki düğmeleri görünür tutun. Sadece üzerine gelindiğinde göstermek için kapatın."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Gelen Kutusu",
+        "channels": "Kanallar",
+        "rules": "Teslim kuralları"
+      },
+      "severity": {
+        "info": "Bilgi",
+        "success": "Başarılı",
+        "warning": "Uyarı",
+        "critical": "Kritik"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Aç",
+        "view": "Görüntüle",
+        "viewInInbox": "Gelen kutusunda görüntüle",
+        "close": "Kapat",
+        "unread": "Okunmamış",
+        "deliveryFailed_one": "{{count}} kanal başarısız oldu",
+        "deliveryFailed_other": "{{count}} kanal başarısız oldu",
+        "markRead": "Okundu olarak işaretle",
+        "markUnread": "Okunmamış olarak işaretle",
+        "markAllRead": "Tümünü okundu olarak işaretle",
+        "delete": "Sil",
+        "clearRead": "Okunan uyarıları sil",
+        "cleared_one": "{{count}} uyarı silindi",
+        "cleared_other": "{{count}} uyarı silindi",
+        "filterAll": "Tümü",
+        "filterUnread": "Okunmamış",
+        "anySeverity": "Herhangi bir önem derecesi",
+        "anySource": "Herhangi bir kaynak",
+        "openAll": "Yeni sekmede aç",
+        "empty": "Henüz uyarı yok.",
+        "emptyUnread": "Her şey güncel.",
+        "loadMore": "Daha fazla yükle",
+        "deleteConfirm": "{{title}} uyarısı silinsin mi?",
+        "clearReadConfirm": "Okunmuş tüm uyarılar silinsin mi?",
+        "search": "Uyarılarda ara",
+        "noMatches": "Aramanızla eşleşen uyarı yok."
+      },
+      "channels": {
+        "intro": "Kanallar, uyarıların Termix dışında gidebileceği yerlerdir. Dağıtım kuralları hangi uyarıların bunları kullanacağını belirler.",
+        "add": "Kanal ekle",
+        "edit": "Kanalı düzenle",
+        "test": "Test gönder",
+        "testSent": "Test uyarısı gönderildi",
+        "testFailed": "Test başarısız: {{error}}",
+        "deleteConfirm": "\"{{name}}\" kanalı silinsin mi?",
+        "deleted": "Kanal silindi",
+        "empty": "Henüz kanal yok.",
+        "enabled": "Etkin",
+        "needsSave": "Bu kanalın gönderebilmesi için açılıp tekrar kaydedilmesi gerekiyor.",
+        "name": "Ad",
+        "nameRequired": "Ad gerekli",
+        "type": "Tür",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "E-posta"
+        },
+        "emailUnavailable": "E-posta, yöneticinin Uyarılar ayarlarında kurduğu bir SMTP sunucusu gerektirir.",
+        "webhookUrl": "URL",
+        "webhookHint": "Her uyarı için bir JSON gövdesi alır.",
+        "method": "Yöntem",
+        "headers": "Başlıklar",
+        "headersHint": "Her satırda bir tane, ad: değer şeklinde. Kaydedilmiş bir değer gizlenir, korumak için boş bırakın.",
+        "savedKeep": "Kaydedildi. Korumak için boş bırakın",
+        "savedUrl": "{{origin}} için kaydedildi. Korumak için boş bırakın",
+        "bodyTemplate": "İçerik şablonu (isteğe bağlı)",
+        "bodyTemplateHint": "Kendi JSON içeriğiniz, Mattermost gibi hizmetler için. Değerleri tırnak içinde yazın: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Boş bırakılırsa standart içerik gönderilir.",
+        "telegramToken": "Bot belirteci",
+        "telegramTokenHint": "Telegram'da BotFather ile bir bot oluşturun ve size verdiği belirteci buraya yapıştırın.",
+        "telegramChat": "Sohbet kimliği",
+        "telegramChatHint": "Gönderi yapılacak sohbet, grup veya kanal, örneğin -1001234567890 veya @mychannel. Önce botu bu kanala ekleyin.",
+        "ntfyServer": "Sunucu URL'si",
+        "ntfyTopic": "Konu",
+        "ntfyToken": "Erişim belirteci (isteğe bağlı)",
+        "slackUrl": "Slack webhook URL'si",
+        "slackHint": "Slack çalışma alanınıza Gelen Webhooks uygulamasını ekleyin ve bir kanal seçin.",
+        "teamsUrl": "Teams iş akışı URL'si",
+        "teamsHint": "Teams kanalında, webhook isteği alındığında bir kanala gönder iş akışını ekleyin ve URL'sini yapıştırın.",
+        "gotifyServer": "Sunucu URL'si",
+        "gotifyToken": "Uygulama belirteci",
+        "gotifyTokenHint": "Gotify'de Uygulamalar altında bir uygulama oluşturun ve belirtecini yapıştırın.",
+        "pushoverToken": "Uygulama belirteci",
+        "pushoverTokenHint": "pushover.net üzerinde bir uygulama oluşturun ve API belirtecini yapıştırın.",
+        "pushoverUser": "Kullanıcı veya grup anahtarı",
+        "pushoverUserHint": "pushover.net kontrol panelinizde gösterilir.",
+        "matrixServer": "Homeserver URL'si",
+        "matrixRoom": "Oda kimliği",
+        "matrixRoomHint": "Oda ayarları, Gelişmiş, örneğin !abcdef:matrix.org. Önce bot hesabını odaya davet edin.",
+        "matrixToken": "Erişim belirteci",
+        "matrixTokenHint": "Gönderi yapan hesabın erişim belirteci. Ayrı bir bot hesabı kullanın.",
+        "discordUrl": "Discord webhook URL'si",
+        "discordHint": "Discord'da kanal ayarlarından, Entegrasyonlar altında alınır.",
+        "discordUsername": "Görünen ad (isteğe bağlı)",
+        "discordAvatar": "Avatar URL'si (isteğe bağlı)",
+        "emailTo": "Gönderilecek",
+        "emailHint": "Birden fazla adresi virgülle ayırın.",
+        "privateNetwork": "Özel ağ adresine izin ver",
+        "privateNetworkHint": "Sadece yöneticinin özel uç nokta listesinde izin verdiği ana bilgisayarlar için çalışır."
+      },
+      "rules": {
+        "intro": "Bir dağıtım kuralı, eşleşen uyarıları kanallarınıza gönderir. Uyarılar aynı zamanda gelen kutusunda da kalır.",
+        "add": "Kural ekle",
+        "edit": "Kuralı düzenle",
+        "empty": "Henüz kural yok, bu yüzden uyarılar sadece gelen kutusunda görünür.",
+        "needChannel": "Önce bir kanal ekleyin.",
+        "enabled": "Etkin",
+        "name": "Ad",
+        "nameRequired": "Ad gerekli",
+        "match": "Gönderilecek uyarılar",
+        "matchHint": "Her şey için *, otomasyonlardan gelen her şey için otomasyonlar.* veya tam bir tür.",
+        "minSeverity": "En az",
+        "channels": "Gönderilecek",
+        "channelRequired": "En az bir kanal seçin",
+        "deleteConfirm": "\"{{name}}\" kuralı silinsin mi?",
+        "everything": "Her şey",
+        "summary": "{{match}}, {{severity}} veya daha yüksek, {{channels}} adresine"
+      },
+      "actions": {
+        "cancel": "İptal",
+        "save": "Kaydet",
+        "delete": "Sil"
+      },
+      "widget": {
+        "name": "Uyarı Akışı",
+        "description": "En son uyarılarınız, okundu olarak işaretlemek için hızlı bir yol ile",
+        "maxItems": "Maksimum öğe",
+        "showRead": "Okunan uyarıları göster",
+        "allClear": "Her şey yolunda",
+        "loading": "Yükleniyor..."
+      },
+      "plugin": {
+        "name": "Uyarılar",
+        "description": "Termix'teki tüm uyarılar için tek bir gelen kutusu; web kancaları, ntfy, Discord ve e-posta ile teslimat."
+      },
+      "alertSettings": {
+        "title": "Uyarı ayarları",
+        "display": "Görünüm"
+      },
+      "card": {
+        "title": "Uyarılar",
+        "denied": "Uyarıları görüntüleyemezsiniz."
+      },
+      "operations": {
+        "unread": {
+          "title": "Okunmamış uyarılar"
+        },
+        "send": {
+          "title": "Bana bir uyarı gönder",
+          "alertTitle": "Başlık",
+          "body": "Mesaj",
+          "severity": "Önem Derecesi",
+          "info": "Bilgi",
+          "success": "Başarılı",
+          "warning": "Uyarı",
+          "critical": "Kritik"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Ana Bilgisayar Metrikleri"
+      },
+      "hostMetrics": {
+        "collecting": "Veriler toplanıyor...",
+        "cpu": "CPU",
+        "memory": "Bellek",
+        "disk": "Disk",
+        "uptime": "Çalışma Süresi",
+        "processes": "İşlemler",
+        "available": "Kullanılabilir",
+        "free": "Boş",
+        "connecting": "Bağlanıyor...",
+        "connectionFailed": "Sunucuya bağlanılamadı",
+        "cpuCores_one": "{{count}} Çekirdek",
+        "cpuCores_other": "{{count}} Çekirdek",
+        "cpuUsage": "CPU Kullanımı",
+        "memoryUsage": "Bellek Kullanımı",
+        "swapUsage": "Takas Kullanımı",
+        "swapUsed": "Kullanılan",
+        "swapTotal": "Toplam",
+        "swapNone": "Takas yapılandırılmamış",
+        "swapUnavailable": "Takas metrikleri kullanılamıyor (sadece Linux sunucuları)",
+        "swapHistoryFailed": "Takas kullanım geçmişi yüklenemedi",
+        "diskUsage": "Disk Kullanımı",
+        "selectFilesystem": "Dosya sistemini seçin",
+        "temperature": "Sıcaklık",
+        "highestTemperature": "En yüksek sıcaklık",
+        "primaryTemperatureSensor": "Birincil sensör",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "GPU algılanamadı. NVIDIA kartlar için NVIDIA sürücüsü (nvidia-smi sağlar), AMD kartlar için amdgpu sürücüsü gereklidir.",
+          "driver": "Sürücü {{version}}",
+          "utilization": "Kullanım Oranı",
+          "memory": "VRAM",
+          "temperature": "Sıcaklık",
+          "power": "Güç",
+          "fan": "Fan",
+          "processes": "GPU işlemleri",
+          "noProcesses": "GPU kullanan işlem yok"
+        },
+        "totpFailed": "TOTP doğrulaması başarısız oldu",
+        "incorrectPassphrase": "Geçersiz parola. Lütfen tekrar deneyin.",
+        "noneAuthNotSupported": "Ana Bilgisayar Metrikleri, 'none' kimlik doğrulama türünü desteklemez.",
+        "noHostSelected": "Hiçbir ana bilgisayar seçilmedi",
+        "systemInfo": "Sistem Bilgileri",
+        "hostname": "Bilgisayar Adı",
+        "operatingSystem": "İşletim Sistemi",
+        "kernel": "Çekirdek",
+        "seconds": "saniye",
+        "networkInterfaces": "Ağ Arayüzleri",
+        "noInterfacesFound": "Ağ arayüzü bulunamadı",
+        "noProcessesFound": "İşlem bulunamadı",
+        "processesTotal": "toplam",
+        "processesRunning": "çalışıyor",
+        "processesLoad": "yük",
+        "processesSearch": "İşlemleri ara",
+        "processesTree": "Ağaç",
+        "processesCommand": "Komut",
+        "processesNoMatch": "Eşleşen işlem yok",
+        "cpuMix": "kullanıcı {{user}}% sistem {{system}}% g/ç {{iowait}}% çalınan {{steal}}%",
+        "memoryMix": "önbellek {{cache}}G",
+        "loginStats": "SSH Giriş İstatistikleri",
+        "noRecentLoginData": "Son giriş verisi yok",
+        "ports": {
+          "title": "Dinleyen Portlar",
+          "protocol": "Protokol",
+          "port": "Port",
+          "address": "Adres",
+          "process": "İşlem",
+          "search": "Portları ara...",
+          "allProtocols": "Tümü",
+          "noData": "Dinleyen port verisi yok"
+        },
+        "firewall": {
+          "title": "Güvenlik Duvarı",
+          "inactive": "Etkin Değil",
+          "rules": "kural",
+          "noData": "Güvenlik duvarı verisi mevcut değil",
+          "chains": "zincirler"
+        },
+        "architecture": "Mimari",
+        "refresh": "Yenile",
+        "discardChanges": "Tüm değişiklikleri iptal et",
+        "cardSettings": {
+          "title": "{{card}} ayarları",
+          "chartSize": "Grafik boyutu",
+          "compact": "Kompakt",
+          "regular": "Normal",
+          "large": "Büyük",
+          "showCores": "CPU çekirdeklerini göster",
+          "showCoreGraphs": "Çekirdek başına geçmiş grafiklerini göster",
+          "showLoopback": "Loopback arayüzlerini göster",
+          "showLoad": "Yük ortalamalarını göster",
+          "showBreakdown": "Kullanım dağılımını göster",
+          "showDetails": "Detayları göster",
+          "showProcesses": "GPU işlemlerini göster",
+          "showSensors": "Sensör okumalarını göster",
+          "showFailedLogins": "Başarısız girişleri göster",
+          "defaults": "Sunum ayarlarını sıfırla",
+          "sizeHint": "Genişlik 12 sütunluk ızgara içinde sütun cinsindendir. İçeriğe sığması için yüksekliği boş bırakın.",
+          "widthColumns": "Sütun cinsinden genişlik",
+          "height": "px cinsinden yükseklik",
+          "auto": "Otomatik",
+          "autoSize": "Yüksekliği içeriğe uydur",
+          "narrower": "Kart genişliğini azalt",
+          "wider": "Kart genişliğini artır",
+          "shorter": "Kart yüksekliğini azalt",
+          "taller": "Kart yüksekliğini artır",
+          "showHardware": "Donanım detaylarını göster",
+          "showSystemCounts": "İşlem, iş parçacığı, tutamaç sayılarını ve çalışma süresini göster",
+          "showComposition": "Bellek bileşimini ve taahhüt sayaçlarını göster",
+          "showActivity": "Cihaz hızlarını ve geçmiş grafiklerini göster",
+          "showAddresses": "IP adreslerini ve arayüz DNS'ini göster",
+          "showLink": "Adaptör ve bağlantı detaylarını göster"
+        },
+        "customize": "Düzeni özelleştir",
+        "reset": "Sıfırla",
+        "tabLive": "Canlı",
+        "editModeInstructions": "Taşımak için bir kartı sürükleyin. Yeniden boylandırmak için bir kenarı veya sağ alt köşeyi sürükleyin. Altındaki kartlar yoldan çıkar. Ctrl+Z geri alır, Ctrl+Y ileri alır.",
+        "health": {
+          "warning": "Uyarı",
+          "failing": "Başarısız"
+        },
+        "grid": {
+          "addCard": "Kart ekle",
+          "empty": "Henüz kart yok. Listeden bir tane ekleyin.",
+          "cards": "Sunucu Metrikleri"
+        },
+        "undoLayout": "Düzen değişikliğini geri al (Ctrl+Z)",
+        "redoLayout": "Düzen değişikliğini tekrar et (Ctrl+Y)",
+        "transfer": {
+          "open": "Dışa Aktar / İçe Aktar",
+          "title": "Dışa ve içe aktarma",
+          "exportTitle": "Dışa Aktar",
+          "exportHint": "Düzenlerinizi, sağlık kontrollerini ve gösterge paneli şablonlarınızı bir dosya olarak kaydeder. İçe aktarma sırasında sunucular adres ve kullanıcıya göre eşleştirilir.",
+          "includeHistory": "Geçmişi dahil et",
+          "export": "Dosyayı indir",
+          "importTitle": "İçe Aktar",
+          "importHint": "Dışa Aktar ile oluşturulmuş bir dosya seçin. Burada bulunamayan sunucular atlanır.",
+          "overwrite": "Mevcut düzenleri, kontrolleri ve şablonları değiştir",
+          "choose": "Dosya seç",
+          "invalidFile": "Bu bir Sunucu Metrikleri dışa aktarma dosyası değil.",
+          "failed": "İşlem başarısız oldu.",
+          "result": "{{imported}} içe aktarıldı, {{updated}} güncellendi, {{skipped}} atlandı, {{failed}} başarısız oldu."
+        },
+        "layoutTemplates": {
+          "open": "Panel Şablonları",
+          "emptyHint": "Mevcut panel düzenini yukarıda kaydedin, ardından uygulayacak sunucuları seçin.",
+          "title": "Panel düzen şablonları",
+          "name": "Şablon adı",
+          "create": "Mevcut düzeni şablon olarak kaydet",
+          "createHint": "Bu panelin kartlarını ({{count}}), sırasını, boyutlarını, sütunlarını ve sunum ayarlarını kopyalar.",
+          "template": "Şablon",
+          "choose": "Bir şablon seçin",
+          "empty": "Henüz şablon yok",
+          "loading": "Şablonlar ve sunucular yükleniyor...",
+          "retry": "Şablonları ve sunucuları yeniden yükle",
+          "delete": "Sil",
+          "deleteTitle": "Şablonu sil",
+          "deleteDescription": "{{name}} silinsin mi? Sunuculara zaten uygulanmış düzenler değişmeyecek.",
+          "preview": "Şablon önizlemesi",
+          "previewHint": "Kartlar: {{count}}. Kart konumları, boyutları ve sunum ayarları kopyalanır.",
+          "search": "İsim veya klasöre göre sunucuları bul",
+          "noHosts": "Düzen erişimi olan eşleşen sunucu yok",
+          "selectHost": "{{name}} seç",
+          "selectShown": "Görünen sunucuları seç",
+          "clear": "Seçimi temizle",
+          "selected": "{{count}} seçildi (maksimum {{max}})",
+          "apply": "Seçili sunuculara uygula",
+          "applyTitle": "Şablonu uygula ({{count}} seçili)?",
+          "applyDescription": "Bu sunuculardaki kontrol paneli düzenlerinizi {{name}} ile değiştirin (kartlar: {{count}}). Diğer kullanıcılar, sağlık kontrolleri ve sunucu örnekleme ayarları değişmeyecek.",
+          "behavior": "Seçtiğiniz sunucu düzenlerine bir kez uygulanır; kartları, sıralamayı, boyutları, sütunları ve sunum ayarlarını değiştirir. Kalıtım veya sunucu örnekleme ayarlarında değişiklik yapmaz.",
+          "results": "Uygulama sonuçları",
+          "summary": "Tamamlanan: {{success}}; başarısız: {{failed}}. Başarısız sunucular yeniden deneme için seçili kalır.",
+          "result": "Kontrol paneli düzeni değiştirildi",
+          "failed": "Bu sunucuya düzen uygulanamadı. Tekrar deneyin.",
+          "errors": {
+            "invalid_id": "Şablon kimliği geçersiz. Şablonları yeniden yükleyin ve tekrar deneyin.",
+            "invalid_template": "Şablon adını ve kontrol paneli düzenini kontrol edin, ardından tekrar deneyin.",
+            "invalid_hosts": "1 ile 100 arasında sunucu seçin.",
+            "template_not_found": "Bu şablon artık mevcut değil. Şablonları yeniden yükleyin ve tekrar deneyin.",
+            "access_denied": "Bu sunucuya erişiminiz artık yok.",
+            "save_failed": "Kontrol paneli düzeni kaydedilemedi. Tekrar deneyin."
+          },
+          "dimensions": "Genişlik: {{width}}; yükseklik: {{height}}",
+          "span": "12 sütundan {{count}}",
+          "legacySpan": "{{count}} sütun genişliği",
+          "auto": "Otomatik",
+          "on": "Açık",
+          "off": "Kapalı"
+        },
+        "managers": {
+          "healthCheck": "Sağlık Kontrolleri",
+          "diskBreakdown": "Disk Dağılımı",
+          "topMemory": "Belleğe Göre En Yüksek",
+          "actionDone": "{{name}} güncellendi",
+          "actionFailed": "İşlem başarısız oldu",
+          "editRequired": "Değiştirmek için bu ana bilgisayara düzen erişiminiz gerekir",
+          "working": "Çalışıyor...",
+          "noHealthChecks": "Henüz yapılandırılmış sağlık kontrolü yok.",
+          "healthRun": "Çalıştır",
+          "healthName": "Ad",
+          "healthTarget": "Ana makine / adres",
+          "healthAddCheck": "Kontrol ekle",
+          "healthInterval": "Kontrol sıklığı (dakika)",
+          "healthSaved": "Sağlık kontrolleri kaydedildi",
+          "healthMissingFields": "Her kontrol için bir ad ve hedef veya komut gerekir",
+          "healthScript": "Betik",
+          "healthCommand": "Sunucuda çalıştırılacak komut",
+          "healthKindStatus": "Çıkış kodu 0 ise başarılı",
+          "healthKindNumber": "Sayı",
+          "healthKindText": "Çıktıyı göster",
+          "healthUnit": "Birim",
+          "healthWarn": "Uyarı eşiği",
+          "healthCrit": "Başarısızlık eşiği",
+          "healthBelow": "Düşük kötüdür",
+          "healthDashboard": "Kontrol panelinde göster",
+          "healthKindHint": {
+            "status": "Komut 0 çıkış koduyla çıktığında başarılı olur, örneğin systemctl is-active nginx",
+            "number": "Komutun yazdığı son sayıyı okur, örneğin df --output=pcent /var/log | tail -1",
+            "text": "Komutun yazdığı ilk satırı gösterir. Sıfır dışı bir çıkış kodunda başarısız olur."
+          }
+        },
+        "companion": {
+          "off": "Bu ana bilgisayar için metrikler kapalı."
+        },
+        "performance": {
+          "unavailable": "Mevcut değil",
+          "yes": "Evet",
+          "no": "Hayır",
+          "enabled": "Etkin",
+          "disabled": "Devre dışı",
+          "model": "Model",
+          "currentGHz": "Mevcut frekans",
+          "baseGHz": "Temel frekans",
+          "maxGHz": "Maksimum bildirilen frekans",
+          "sockets": "Yuvalar",
+          "physicalCores": "Fiziksel çekirdekler",
+          "logicalCores": "Mantıksal işlemciler",
+          "virtualization": "Sanallaştırma",
+          "l1Bytes": "L1 önbellek",
+          "l2Bytes": "L2 önbellek",
+          "l3Bytes": "L3 önbellek",
+          "processes": "İşlemler",
+          "threads": "İplikler",
+          "handles": "Kollar",
+          "linuxFileHandles": "Açık dosya kolları (Linux sistem genelinde)",
+          "uptimeSeconds": "Çalışma süresi",
+          "logicalProcessor": "Mantıksal işlemci {{id}}",
+          "sectionHardware": "Donanım",
+          "sectionCounters": "Sistem sayaçları",
+          "sectionCores": "Mantıksal işlemciler",
+          "sectionMemory": "Bellek ayrıntıları",
+          "sectionLink": "Adaptör",
+          "sectionAddresses": "Adresler",
+          "sectionActivity": "Aktivite",
+          "coreHistoryUnavailable": "Bu ana bilgisayarda mantıksal işlemci geçmişi kullanılamıyor.",
+          "availableBytes": "Kullanılabilir",
+          "compressedBytes": "Sıkıştırılmış fiziksel bellek",
+          "committedBytes": "Taahhüt edilmiş",
+          "commitLimitBytes": "Taahhüt sınırı",
+          "cachedBytes": "Önbelleğe alınmış",
+          "pagedPoolBytes": "Sayfalı havuz (Windows)",
+          "nonpagedPoolBytes": "Sayfasız havuz (Windows)",
+          "reclaimableSlabBytes": "Geri alınabilir slab (Linux)",
+          "unreclaimableSlabBytes": "Geri alınamaz slab (Linux)",
+          "wiredBytes": "Sabit bellek (macOS)",
+          "installedBytes": "Yüklü bellek",
+          "hardwareReservedBytes": "Donanım tarafından ayrılmış",
+          "speedMHz": "Yapılandırılmış bellek hızı",
+          "slotsUsed": "Dolu yuvalar",
+          "slotsTotal": "Donanımdaki mevcut yuvalar",
+          "memoryType": "Bellek türü",
+          "formFactor": "Form faktörü",
+          "linuxCommitted": "Taahhüt edilmiş sanal bellek (Linux)",
+          "linuxCached": "Sayfa önbelleği + tamponlar (Linux)",
+          "darwinCached": "Dosya destekli sayfalar (macOS)",
+          "capacityBytes": "Cihaz kapasitesi",
+          "formattedBytes": "Biçimlendirilmiş birim kapasitesi",
+          "system": "Sistem diski",
+          "pagefile": "Sayfa dosyası diski",
+          "media": "Medya",
+          "bus": "Yol",
+          "activePercent": "Aktif süre",
+          "readBps": "Okuma aktarım hızı",
+          "writeBps": "Yazma aktarım hızı",
+          "latencyMs": "Ortalama aktarım gecikmesi",
+          "physicalDisks": "Fiziksel cihazlar",
+          "diskDistinction": "Yukarıdaki dosya sistemi alanı kullanımı, cihaz aktif süresi değildir. Aşağıdaki aktivite grafikleri fiziksel cihaz sayaçlarını kullanır.",
+          "adapterDetails": "adaptör ayrıntıları",
+          "type": "Arayüz türü",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Arayüz DNS sunucuları",
+          "linkMbps": "Bildirimde bulunan bağlantı hızı",
+          "mac": "MAC adresi",
+          "duplex": "Çift yönlü",
+          "receive": "Alım",
+          "send": "Gönderim",
+          "compositionLabel": "Bellek bileşimi: {{used}} kullanımda, {{available}} kullanılabilir",
+          "compositionHint": "Kullanımda / kullanılabilir. Bildirildiğinde sıkıştırılmış bellek, kullanımdaki belleğin bir parçasıdır; önbellek sayaçları örtüşür ve ayrı olarak listelenir."
+        },
+        "hostPage": {
+          "totp": "Bu sunucuya giriş yapmak için Sunucu Metrikleri'ni bir kez açın.",
+          "failed": "Bu sunucudan metrikler okunamadı."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Bu zaman aralığı için geçmiş verisi mevcut değil."
+      },
+      "hosts": {
+        "tabHostMetrics": "Ana Makine Metrikleri",
+        "metricsCollectionLabel": "Metrik Toplama",
+        "enableMetricsLabel": "Metrikleri Etkinleştir",
+        "enableMetricsDesc": "Bu ana makineden CPU, RAM, disk ve diğer metrikleri topla",
+        "useGlobalMetrics": "Global Aralığı Kullan",
+        "useGlobalMetricsDesc": "Sunucu genelindeki metrik aralığıyla geçersiz kıl",
+        "metricsIntervalS": "Metrik Aralığı (s)",
+        "metricsIntervalDesc2": "Metrik anlık görüntüleri arasındaki saniye sayısı",
+        "excludedMountsLabel": "Hariç Tutulan Bağlantı Noktaları",
+        "defaultMountLabel": "Ana birim",
+        "defaultMountDesc": "Disk kartı ve panellerin ilk gösterdiği birim. / veya en dolu birimi kullanmak için boş bırakın.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Özel izlenen yollar",
+        "monitoredMountsDesc": "/config gibi ayrı bağlantı noktaları olarak gösterilmeyen yolları, bağlanmış Home Assistant yollarını da içerecek şekilde ekleyin.",
+        "monitoredMountPathPlaceholder": "Yol (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Etiket (isteğe bağlı)",
+        "addMonitoredMount": "Yol ekle",
+        "excludedMountsDesc": "Bu ana makine için disk kullanımı ve uyarılardan belirli bağlantı noktalarını veya dosya sistemi türlerini (örn. nfs, cifs) gizle.",
+        "excludedMountsPlaceholder": "Bağlantı yolu (/mnt/nas) veya dosya sistemi türü (nfs, cifs)",
+        "excludedMountsEmpty": "Hariç tutulan bağlantı noktası yok. Tüm algılanan dosya sistemleri gösteriliyor.",
+        "addExcludedMount": "Ekle",
+        "visibleWidgets": "Görünür Widget'lar",
+        "widgetsMovedToHostMetrics": "Kartlar artık doğrudan Ana Makine Metrikleri sekmesinde ekleniyor, düzenleniyor ve yeniden boyutlandırılıyor. Hangi kartların gösterileceğini seçmek için bu ana makinenin Ana Makine Metrikleri sekmesini açın ve Özelleştir'i kullanın.",
+        "hostNotFound": "Ana makine bulunamadı",
+        "loadingHost": "Ana makine yükleniyor..."
+      },
+      "homeWidgets": {
+        "noData": "Veri mevcut değil",
+        "showCurrentValue": "Mevcut Değeri Göster",
+        "chartMetric": "Metrik",
+        "metricRange": "Aralık",
+        "host": "Ana Bilgisayar",
+        "loading": "Yükleniyor...",
+        "metricCpu": "CPU",
+        "metricDisk": "Disk",
+        "metricHostname": "Bilgisayar Adı",
+        "metricKernel": "Çekirdek",
+        "metricMemory": "Bellek",
+        "metricNetwork": "Ağ",
+        "metricOs": "İşletim Sistemi",
+        "metricProcesses": "İşlemler",
+        "metricProcessesRunning": "çalışıyor",
+        "metricProcessesTotal": "toplam",
+        "metricUptime": "Çalışma Süresi",
+        "metricsNotAvailable": "Metrikler mevcut değil",
+        "noHostSelected": "Hiçbir ana bilgisayar seçilmedi",
+        "selectHost": "Bir ana bilgisayar seçin..."
+      },
+      "terminalStatus": {
+        "unavailable": "Canlı istatistikler mevcut değil"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Disk"
+      },
+      "terminal": {
+        "connected": "Bağlı"
+      },
+      "permissions": {
+        "use": {
+          "title": "Ana Bilgisayar Metriklerini Kullan",
+          "description": "Erişebildiğiniz sunucularda sunucu metriklerini görüntüleyin ve sunucu yöneticilerini (süreçler, sağlık kontrolleri ve daha fazlası) kullanın."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Geçmiş örnekleme aralığı (saniye)",
+            "description": "Sunucu kendi aralığını ayarlamadıkça, geçmiş grafikleri için örneklerin ne sıklıkla kaydedileceğini belirler. Canlı görünümler aşağıdaki canlı ayarlar tarafından kontrol edilir."
+          },
+          "historyRetentionDays": {
+            "label": "Geçmiş saklama süresi (gün)",
+            "description": "Geçmiş grafikleri için metrik örneklerinin ne kadar süreyle tutulacağı."
+          },
+          "liveEnabled": {
+            "label": "Canlı güncellemeler",
+            "description": "Kullanıcıların CPU, bellek, ağ ve işlemlerin hafif canlı görünümünü açmasına olanak tanır. Geçmiş örnek alma aralığından bağımsızdır."
+          },
+          "liveMinInterval": {
+            "label": "Canlı güncelleme minimumu (saniye)",
+            "description": "Kaç kullanıcı veya sekme izlerse izlesin, canlı güncellemeler için bir sunucudan örnek alınabilen en hızlı hız. Kullanıcılar daha yavaş hızlar seçebilir; daha hızlı bir seçim bu minimuma yükseltilir."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Saat formatı",
+            "h24": "24 saat",
+            "h12": "12 saat"
+          },
+          "temperatureUnit": {
+            "label": "Sıcaklık birimi",
+            "description": "Sıcaklıkların Ana Bilgisayar Metriklerinde nasıl gösterileceği.",
+            "celsius": "Santigrat",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Canlı güncelleme hızı",
+            "description": "Sunucu Metrikleri sekmesinde, terminal araç çubuğunda ve gösterge paneli ile ana sayfa widget'larında CPU, bellek, ağ ve işlemlerin ne sıklıkla yenileneceğini belirler (bu widget'lar asla 5 saniyeden daha hızlı yenilenmez). Her güncelleme sunucudaki /proc dosyasını okur. Sunucunun canlı güncelleme minimumundan asla daha hızlı olmaz. Kapalı, daha yavaş düzenli örneklemeyi korur.",
+            "off": "Kapalı",
+            "s05": "Her 0,5 saniyede bir",
+            "s1": "Her saniye",
+            "s2": "Her 2 saniyede bir",
+            "s5": "Her 5 saniyede bir"
+          },
+          "backgroundGraceS": {
+            "label": "Arka plan tolerans süresi",
+            "description": "Host Metrics'in ana bilgisayardan bağlantısını kesmeden önce sayfanın ne kadar süre gizli kalabileceği (örneğin alt-tab yaparken). Bu süre içinde geri dönmek bağlantıyı korur.",
+            "s0": "Hemen bağlantıyı kes",
+            "s5": "5 saniye",
+            "s10": "10 saniye",
+            "s30": "30 saniye",
+            "s60": "60 saniye"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Metrikleri topla"
+          },
+          "metricsInterval": {
+            "label": "Geçmiş örnekleme aralığı (saniye)"
+          },
+          "enabledWidgets": {
+            "label": "Etkinleştirilmiş widget'lar"
+          },
+          "excludedMounts": {
+            "label": "Hariç tutulan birimler"
+          },
+          "monitoredMounts": {
+            "label": "İzlenen yollar"
+          },
+          "defaultMount": {
+            "label": "Ana birim"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Ana Bilgisayar Metrikleri",
+        "description": "Canlı CPU, bellek, disk, ağ ve GPU istatistikleri ve ana bilgisayarlarınızı yönetmek için araçlar."
+      },
+      "card": {
+        "title": "En yoğun sunucular",
+        "loading": "Yükleniyor...",
+        "empty": "Henüz yakın geçmişte örnek yok. Sunucu durumu kartı açıkken gibi, metrikleri toplandıktan sonra sunucular burada görünür."
+      },
+      "operations": {
+        "health": {
+          "title": "Sağlık kontrolleri"
+        }
+      }
     }
   }
 }

@@ -5454,6 +5454,713 @@
         "running": "Pokrenuto",
         "exited": "Završeno ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Upozorenja"
+      },
+      "permissions": {
+        "use": {
+          "title": "Koristi upozorenja",
+          "description": "Primajte upozorenja u sandučiću i šalite ih na vlastite kanale."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Općenito",
+          "email": "E-pošta",
+          "mobile": "Mobilna aplikacija"
+        },
+        "mobileHint": "Telefon povezan iz Termix aplikacije. Isključite ga ili promijenite koje obavijesti prima u postavkama aplikacije.",
+        "admin": {
+          "announcements": {
+            "label": "Termix obavijesti",
+            "description": "Prikaži vijesti od Termix tima, poput sigurnosnih obavijesti i novih izdanja, u sandučiću svih korisnika."
+          },
+          "retentionDays": {
+            "label": "Zadrži upozorenja (dana)",
+            "description": "Starija upozorenja uklanjaju se iz svih sandučića."
+          },
+          "smtpHost": {
+            "label": "SMTP poslužitelj",
+            "description": "Potrebno za kanale e-pošte. Ostavite prazno za isključivanje e-pošte.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "SMTP port",
+            "description": "Obično 587 sa STARTTLS-om ili 465 s TLS-om."
+          },
+          "smtpSecure": {
+            "label": "Koristi TLS od početka",
+            "description": "Uključite za port 465. Isključite za 587, koji samostalno nadograđuje na TLS."
+          },
+          "smtpUser": {
+            "label": "SMTP korisničko ime",
+            "description": "Ostavite prazno ako poslužitelj ne zahtijeva prijavu."
+          },
+          "smtpPassword": {
+            "label": "SMTP lozinka",
+            "description": "Spremljeno šifrirano."
+          },
+          "smtpFrom": {
+            "label": "Adresa pošiljatelja",
+            "description": "Adresa s koje dolaze upozorenja.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Skočne prozore upozorenja",
+            "description": "Koja nova upozorenja se pojavljuju kao skočni prozori dok koristite Termix. Uvijek završavaju u sandučiću.",
+            "all": "Sva upozorenja",
+            "warning": "Upozorenja i kritična",
+            "critical": "Samo kritična",
+            "off": "Nijedno"
+          },
+          "alwaysShowActions": {
+            "label": "Uvijek prikaži gumbe",
+            "description": "Održite gumbe ispod svakog upozorenja, kanala i pravila vidljivima. Isključite za prikaz samo pri prelasku mišem."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Sandučić",
+        "channels": "Kanali",
+        "rules": "Pravila dostave"
+      },
+      "severity": {
+        "info": "Info",
+        "success": "Uspjeh",
+        "warning": "Upozorenje",
+        "critical": "Kritično"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Otvori",
+        "view": "Prikaži",
+        "viewInInbox": "Prikaži u sandučiću",
+        "close": "Zatvori",
+        "unread": "Nepročitano",
+        "deliveryFailed_one": "{{count}} kanal nije uspio",
+        "deliveryFailed_few": "{{count}} kanala nisu uspjela",
+        "deliveryFailed_other": "{{count}} kanala nije uspjelo",
+        "markRead": "Označi kao pročitano",
+        "markUnread": "Označi kao nepročitano",
+        "markAllRead": "Označi sve kao pročitano",
+        "delete": "Izbriši",
+        "clearRead": "Izbriši pročitana upozorenja",
+        "cleared_one": "Izbrisano {{count}} upozorenje",
+        "cleared_few": "Izbrisano {{count}} upozorenja",
+        "cleared_other": "Izbrisano {{count}} upozorenja",
+        "filterAll": "Sve",
+        "filterUnread": "Nepročitano",
+        "anySeverity": "Bilo koja težina",
+        "anySource": "Bilo koji izvor",
+        "openAll": "Otvori u kartici",
+        "empty": "Još nema upozorenja.",
+        "emptyUnread": "Sve ste pročitali.",
+        "loadMore": "Učitaj više",
+        "deleteConfirm": "Izbrisati upozorenje {{title}}?",
+        "clearReadConfirm": "Izbrisati sve pročitane obavijesti?",
+        "search": "Pretraži obavijesti",
+        "noMatches": "Nema obavijesti koje odgovaraju pretrazi."
+      },
+      "channels": {
+        "intro": "Kanali su odredišta za obavijesti izvan Termixa. Pravila dostave određuju koje obavijesti koriste kanale.",
+        "add": "Dodaj kanal",
+        "edit": "Uredi kanal",
+        "test": "Pošalji test",
+        "testSent": "Testna obavijest poslana",
+        "testFailed": "Test nije uspio: {{error}}",
+        "deleteConfirm": "Izbrisati kanal „{{name}}”?",
+        "deleted": "Kanal izbrisan",
+        "empty": "Još nema kanala.",
+        "enabled": "Omogućeno",
+        "needsSave": "Ovaj kanal treba ponovno otvoriti i spremiti prije slanja.",
+        "name": "Naziv",
+        "nameRequired": "Naziv je obavezan",
+        "type": "Vrsta",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "E-pošta"
+        },
+        "emailUnavailable": "E-pošta zahtijeva SMTP poslužitelj koji administrator postavlja u postavkama obavijesti.",
+        "webhookUrl": "URL",
+        "webhookHint": "Prima JSON tijelo za svaku obavijest.",
+        "method": "Metoda",
+        "headers": "Zaglavlja",
+        "headersHint": "Po jedan po retku, poput Ime: vrijednost. Spremljena vrijednost je skrivena; ostavite prazno da je zadržite.",
+        "savedKeep": "Spremljeno. Ostavite prazno da ga zadržite",
+        "savedUrl": "Spremljeno za {{origin}}. Ostavite prazno da ga zadržite",
+        "bodyTemplate": "Predložak tijela (opcionalno)",
+        "bodyTemplateHint": "Vlastiti JSON tijelo, za usluge poput Mattermosta. Stavite vrijednosti u navodnike: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Prazno šalje standardno tijelo.",
+        "telegramToken": "Bot žeton",
+        "telegramTokenHint": "Napravite bota s BotFatherom u Telegramu i zalijepite žeton koji vam da.",
+        "telegramChat": "ID razgovora",
+        "telegramChatHint": "Razgovor, grupa ili kanal u koji će se objavljivati, poput -1001234567890 ili @mychannel. Prvo dodajte bota u njega.",
+        "ntfyServer": "URL poslužitelja",
+        "ntfyTopic": "Tema",
+        "ntfyToken": "Token za pristup (opcionalno)",
+        "slackUrl": "Slack webhook URL",
+        "slackHint": "Dodajte aplikaciju za dolazne webhooks u svoj Slack radni prostor i odaberite kanal.",
+        "teamsUrl": "Teams workflow URL",
+        "teamsHint": "U Teams kanalu dodajte tijek rada 'Objavi u kanalu kada se primi webhook zahtjev' i zalijepite njegov URL.",
+        "gotifyServer": "URL poslužitelja",
+        "gotifyToken": "Token aplikacije",
+        "gotifyTokenHint": "Izradite aplikaciju u Gotifyju pod Aplikacije i zalijepite njezin token.",
+        "pushoverToken": "Token aplikacije",
+        "pushoverTokenHint": "Izradite aplikaciju na pushover.net i zalijepite njezin API token.",
+        "pushoverUser": "Korisnički ili skupni ključ",
+        "pushoverUserHint": "Prikazano na vašoj pushover.net nadzornoj ploči.",
+        "matrixServer": "URL domaćeg poslužitelja",
+        "matrixRoom": "ID sobe",
+        "matrixRoomHint": "Postavke sobe, Napredno, poput !abcdef:matrix.org. Prvo pozovite bot račun u sobu.",
+        "matrixToken": "Token za pristup",
+        "matrixTokenHint": "Token za pristup računa koji objavljuje. Koristite zaseban bot račun.",
+        "discordUrl": "URL Discord webhoooka",
+        "discordHint": "Iz postavki kanala u Discordu, pod Integracijama.",
+        "discordUsername": "Prikazani naziv (opcionalno)",
+        "discordAvatar": "URL avatara (opcionalno)",
+        "emailTo": "Pošalji na",
+        "emailHint": "Razdvojite više adresa zarezima.",
+        "privateNetwork": "Dopusti adresu privatne mreže",
+        "privateNetworkHint": "Radi samo za hostove koje administrator dopusti na popisu privatnih krajnjih točaka."
+      },
+      "rules": {
+        "intro": "Pravilo dostave šalje odgovarajuće obavijesti na vaše kanale. Obavijesti se uvijek zadržavaju i u sandučiću.",
+        "add": "Dodaj pravilo",
+        "edit": "Uredi pravilo",
+        "empty": "Još nema pravila, pa se obavijesti prikazuju samo u sandučiću.",
+        "needChannel": "Prvo dodajte kanal.",
+        "enabled": "Omogućeno",
+        "name": "Naziv",
+        "nameRequired": "Naziv je obavezan",
+        "match": "Obavijesti za slanje",
+        "matchHint": "* za sve, automations.* za sve iz automatizacija ili točan naziv vrste.",
+        "minSeverity": "Minimalno",
+        "channels": "Pošalji na",
+        "channelRequired": "Odaberite barem jedan kanal",
+        "deleteConfirm": "Izbrisati pravilo „{{name}}”?",
+        "everything": "Sve",
+        "summary": "{{match}}, {{severity}} ili više, na {{channels}}"
+      },
+      "actions": {
+        "cancel": "Otkaži",
+        "save": "Spremi",
+        "delete": "Izbriši"
+      },
+      "widget": {
+        "name": "Feed obavijesti",
+        "description": "Vaše najnovije obavijesti s brzim načinom označavanja kao pročitanih",
+        "maxItems": "Maksimalan broj stavki",
+        "showRead": "Prikaži pročitane obavijesti",
+        "allClear": "Sve je u redu",
+        "loading": "Učitavanje..."
+      },
+      "plugin": {
+        "name": "Obavijesti",
+        "description": "Jedna sandučica za svaku obavijest u Termixu, s dostavom putem webhookova, ntfyja, Discorda i e-pošte."
+      },
+      "alertSettings": {
+        "title": "Postavke obavijesti",
+        "display": "Prikaz"
+      },
+      "card": {
+        "title": "Upozorenja",
+        "denied": "Nemate pristup upozorenjima."
+      },
+      "operations": {
+        "unread": {
+          "title": "Nepročitana upozorenja"
+        },
+        "send": {
+          "title": "Pošalji mi upozorenje",
+          "alertTitle": "Naslov",
+          "body": "Poruka",
+          "severity": "Razina ozbiljnosti",
+          "info": "Informacija",
+          "success": "Uspjeh",
+          "warning": "Upozorenje",
+          "critical": "Kritično"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Metrike poslužitelja"
+      },
+      "hostMetrics": {
+        "collecting": "Prikupljanje podataka...",
+        "cpu": "CPU",
+        "memory": "Memorija",
+        "disk": "Disk",
+        "uptime": "Vrijeme rada",
+        "processes": "Procesi",
+        "available": "Dostupno",
+        "free": "Slobodno",
+        "connecting": "Povezivanje...",
+        "connectionFailed": "Povezivanje s poslužiteljem nije uspjelo",
+        "cpuCores_one": "{{count}} jezgra",
+        "cpuCores_few": "{{count}} jezgre",
+        "cpuCores_other": "{{count}} jezgri",
+        "cpuUsage": "Korištenje CPU-a",
+        "memoryUsage": "Korištenje memorije",
+        "swapUsage": "Korištenje swapa",
+        "swapUsed": "Korišteno",
+        "swapTotal": "Ukupno",
+        "swapNone": "Swap nije konfiguriran",
+        "swapUnavailable": "Metrike swapa nisu dostupne (samo za Linux hostove)",
+        "swapHistoryFailed": "Nije moguće učitati povijest korištenja swapa",
+        "diskUsage": "Korištenje diska",
+        "selectFilesystem": "Odaberi datotečni sustav",
+        "temperature": "Temperatura",
+        "highestTemperature": "Najviša temperatura",
+        "primaryTemperatureSensor": "Primarni senzor",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "GPU nije pronađen. NVIDIA kartice zahtijevaju NVIDIA upravljački program (koji pruža nvidia-smi), AMD kartice zahtijevaju amdgpu upravljački program.",
+          "driver": "Upravljački program {{version}}",
+          "utilization": "Iskorištenost",
+          "memory": "VRAM",
+          "temperature": "Temp",
+          "power": "Snaga",
+          "fan": "Ventilator",
+          "processes": "GPU procesi",
+          "noProcesses": "Nijedan proces ne koristi GPU"
+        },
+        "totpFailed": "TOTP provjera nije uspjela",
+        "incorrectPassphrase": "Netočan šifarski izraz. Pokušajte ponovno.",
+        "noneAuthNotSupported": "Metrike poslužitelja ne podržavaju vrstu autentifikacije 'none'.",
+        "noHostSelected": "Nije odabran poslužitelj",
+        "systemInfo": "Informacije o sustavu",
+        "hostname": "Ime poslužitelja",
+        "operatingSystem": "Operativni sustav",
+        "kernel": "Jezgra",
+        "seconds": "sekundi",
+        "networkInterfaces": "Mrežni sučelja",
+        "noInterfacesFound": "Nisu pronađena mrežna sučelja",
+        "noProcessesFound": "Nisu pronađeni procesi",
+        "processesTotal": "ukupno",
+        "processesRunning": "u izvršavanju",
+        "processesLoad": "opterećenje",
+        "processesSearch": "Pretraži procese",
+        "processesTree": "Stablo",
+        "processesCommand": "Naredba",
+        "processesNoMatch": "Nema odgovarajućih procesa",
+        "cpuMix": "korisnik {{user}}% sustav {{system}}% ul/iz {{iowait}}% oduzeto {{steal}}%",
+        "memoryMix": "predmemorija {{cache}}G",
+        "loginStats": "Statistika SSH prijave",
+        "noRecentLoginData": "Nema nedavnih podataka o prijavama",
+        "ports": {
+          "title": "Portovi koji slušaju",
+          "protocol": "Protokol",
+          "port": "Port",
+          "address": "Adresa",
+          "process": "Proces",
+          "search": "Pretraži portove...",
+          "allProtocols": "Svi",
+          "noData": "Nema podataka o portovima koji slušaju"
+        },
+        "firewall": {
+          "title": "Zaštitni zid",
+          "inactive": "Neaktivan",
+          "rules": "pravila",
+          "noData": "Nema dostupnih podataka o zaštitnom zidu",
+          "chains": "lanac"
+        },
+        "architecture": "Arhitektura",
+        "refresh": "Osvježi",
+        "discardChanges": "Odbaci sve promjene",
+        "cardSettings": {
+          "title": "Postavke za {{card}}",
+          "chartSize": "Veličina grafa",
+          "compact": "Kompaktno",
+          "regular": "Standardno",
+          "large": "Veliko",
+          "showCores": "Prikaži jezgre CPU-a",
+          "showCoreGraphs": "Prikaži povijesne grafove po jezgri",
+          "showLoopback": "Prikaži loopback sučelja",
+          "showLoad": "Prikaži prosjeke opterećenja",
+          "showBreakdown": "Prikaži raspodjelu korištenja",
+          "showDetails": "Prikaži detalje",
+          "showProcesses": "Prikaži GPU procese",
+          "showSensors": "Prikaži očitanja senzora",
+          "showFailedLogins": "Prikaži neuspjele prijave",
+          "defaults": "Poništi postavke prikaza",
+          "sizeHint": "Širina je u stupcima mreže, od 12. Ostavite visinu praznom da se prilagodi sadržaju.",
+          "widthColumns": "Širina u stupcima",
+          "height": "Visina u px",
+          "auto": "Automatski",
+          "autoSize": "Prilagodi visinu sadržaju",
+          "narrower": "Smanji širinu kartice",
+          "wider": "Povećaj širinu kartice",
+          "shorter": "Smanji visinu kartice",
+          "taller": "Povećaj visinu kartice",
+          "showHardware": "Prikaži detalje hardvera",
+          "showSystemCounts": "Prikaži broj procesa, niti, ručki i vrijeme rada",
+          "showComposition": "Prikaži sastav memorije i brojače rezervacije",
+          "showActivity": "Prikaži stope uređaja i povijesne grafove",
+          "showAddresses": "Prikaži IP adrese i DNS sučelja",
+          "showLink": "Prikaži detalje adaptera i veze"
+        },
+        "customize": "Prilagodi raspored",
+        "reset": "Poništi",
+        "tabLive": "Uživo",
+        "editModeInstructions": "Povucite karticu za pomicanje. Povucite rub ili donji desni kut za promjenu veličine. Kartice ispod se pomiču kako bi napravile prostor. Ctrl+Z poništava, Ctrl+Y ponavlja.",
+        "health": {
+          "warning": "Upozorenje",
+          "failing": "Neuspjelo"
+        },
+        "grid": {
+          "addCard": "Dodaj karticu",
+          "empty": "Još nema kartica. Dodajte jednu s popisa.",
+          "cards": "Metrike hosta"
+        },
+        "undoLayout": "Poništi promjenu rasporeda (Ctrl+Z)",
+        "redoLayout": "Ponovi promjenu rasporeda (Ctrl+Y)",
+        "transfer": {
+          "open": "Izvoz / Uvoz",
+          "title": "Izvoz i uvoz",
+          "exportTitle": "Izvoz",
+          "exportHint": "Sprema vaše rasporede, provjere stanja i predloške nadzorne ploče u datoteku. Hostovi se prilikom uvoza podudaraju prema adresi i korisniku.",
+          "includeHistory": "Uključi povijest",
+          "export": "Preuzmi datoteku",
+          "importTitle": "Uvoz",
+          "importHint": "Odaberite datoteku stvorenu putem Izvoza. Hostovi koji se ne pronađu ovdje preskočit će se.",
+          "overwrite": "Zamijeni postojeće rasporede, provjere i predloške",
+          "choose": "Odaberi datoteku",
+          "invalidFile": "Ovo nije datoteka za izvoz metrika hosta.",
+          "failed": "Prijenos nije uspio.",
+          "result": "Uvezeno {{imported}}, ažurirano {{updated}}, preskočeno {{skipped}}, neuspješno {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Predlošci nadzorne ploče",
+          "emptyHint": "Spremite trenutni raspored nadzorne ploče iznad, a zatim odaberite hostove na koje će se primijeniti.",
+          "title": "Predlošci rasporeda nadzorne ploče",
+          "name": "Naziv predloška",
+          "create": "Spremi trenutni raspored kao predložak",
+          "createHint": "Kopira kartice ove nadzorne ploče ({{count}}), redoslijed, dimenzije, stupce i postavke prikaza.",
+          "template": "Predložak",
+          "choose": "Odaberite predložak",
+          "empty": "Još nema predložaka",
+          "loading": "Učitavanje predložaka i hostova...",
+          "retry": "Ponovno učitaj predloške i hostove",
+          "delete": "Izbriši",
+          "deleteTitle": "Izbriši predložak",
+          "deleteDescription": "Izbrisati {{name}}? Rasporedi već primijenjeni na hostove se neće promijeniti.",
+          "preview": "Pregled predloška",
+          "previewHint": "Kartice: {{count}}. Pozicije, veličine i postavke prikaza kartica se kopiraju.",
+          "search": "Pronađite hostove po imenu ili mapi",
+          "noHosts": "Nema odgovarajućih hostova s pristupom rasporedu",
+          "selectHost": "Odaberi {{name}}",
+          "selectShown": "Odaberi prikazane hostove",
+          "clear": "Očisti odabir",
+          "selected": "Odabrano: {{count}} (maksimum {{max}})",
+          "apply": "Primijeni na odabrane hostove",
+          "applyTitle": "Primijeniti predložak (odabrano: {{count}})?",
+          "applyDescription": "Zamijeni rasporede nadzorne ploče na ovim hostovima s {{name}} (kartice: {{count}}). Postavke drugih korisnika, provjera stanja i uzorkovanja hostova ostat će nepromijenjene.",
+          "behavior": "Jednokratno se primjenjuje na rasporede odabranih hostova, zamjenjujući njihove kartice, redoslijed, dimenzije, stupce i postavke prikaza. Ne mijenja se nasljeđivanje niti postavke uzorkovanja hostova.",
+          "results": "Rezultati primjene",
+          "summary": "Završeno: {{success}}; neuspješno: {{failed}}. Neuspješni hostovi ostaju odabrani za ponovni pokušaj.",
+          "result": "Raspored nadzorne ploče zamijenjen",
+          "failed": "Nije moguće primijeniti raspored na ovaj host. Pokušajte ponovo.",
+          "errors": {
+            "invalid_id": "ID predloška je nevažeći. Osvežite predloške i pokušajte ponovo.",
+            "invalid_template": "Provjerite naziv predloška i raspored nadzorne ploče, zatim pokušajte ponovo.",
+            "invalid_hosts": "Odaberite između 1 i 100 hostova.",
+            "template_not_found": "Ovaj predložak više ne postoji. Osvežite predloške i pokušajte ponovo.",
+            "access_denied": "Više nemate pristup ovom hostu.",
+            "save_failed": "Nije moguće spremiti raspored nadzorne ploče. Pokušajte ponovo."
+          },
+          "dimensions": "Širina: {{width}}; visina: {{height}}",
+          "span": "{{count}} od 12 stupaca",
+          "legacySpan": "Širina od {{count}} stupaca",
+          "auto": "Automatski",
+          "on": "Uključeno",
+          "off": "Isključeno"
+        },
+        "managers": {
+          "healthCheck": "Provjere stanja",
+          "diskBreakdown": "Pregled diska",
+          "topMemory": "Najveća potrošnja memorije",
+          "actionDone": "{{name}} ažurirano",
+          "actionFailed": "Akcija nije uspjela",
+          "editRequired": "Za promjenu je potreban pristup za uređivanje na ovom hostu",
+          "working": "Radi se...",
+          "noHealthChecks": "Još nema konfiguriranih provjera stanja.",
+          "healthRun": "Pokreni",
+          "healthName": "Naziv",
+          "healthTarget": "Host / adresa",
+          "healthAddCheck": "Dodaj provjeru",
+          "healthInterval": "Provjeri svakih (minuta)",
+          "healthSaved": "Provjeri zdravlja su spremljene",
+          "healthMissingFields": "Svaka provjera zahtijeva naziv i cilj ili naredbu",
+          "healthScript": "Skripta",
+          "healthCommand": "Naredba za izvršavanje na hostu",
+          "healthKindStatus": "Uspjeh kod izlaznog koda 0",
+          "healthKindNumber": "Broj",
+          "healthKindText": "Prikaži izlaz",
+          "healthUnit": "Jedinica",
+          "healthWarn": "Upozori pri",
+          "healthCrit": "Neuspjeh pri",
+          "healthBelow": "Nisko je loše",
+          "healthDashboard": "Prikaži na nadzornoj ploči",
+          "healthKindHint": {
+            "status": "Uspijeva kada naredba završi s kodom 0, na primjer systemctl is-active nginx",
+            "number": "Čita posljednji broj koji naredba ispiše, na primjer df --output=pcent /var/log | tail -1",
+            "text": "Prikazuje prvi redak koji naredba ispiše. Neuspjeh pri izlaznom kodu različitom od nule."
+          }
+        },
+        "companion": {
+          "off": "Metrike su isključene za ovog hosta."
+        },
+        "performance": {
+          "unavailable": "Nedostupno",
+          "yes": "Da",
+          "no": "Ne",
+          "enabled": "Omogućeno",
+          "disabled": "Onemogućeno",
+          "model": "Model",
+          "currentGHz": "Trenutna frekvencija",
+          "baseGHz": "Osnovna frekvencija",
+          "maxGHz": "Maksimalna prijavljena frekvencija",
+          "sockets": "Priključci",
+          "physicalCores": "Fizičke jezgre",
+          "logicalCores": "Logički procesori",
+          "virtualization": "Virtualizacija",
+          "l1Bytes": "L1 predmemorija",
+          "l2Bytes": "L2 predmemorija",
+          "l3Bytes": "L3 predmemorija",
+          "processes": "Procesi",
+          "threads": "Nitovi",
+          "handles": "Ručke",
+          "linuxFileHandles": "Otvorene datotečne ručke (sustav Linux)",
+          "uptimeSeconds": "Vrijeme rada",
+          "logicalProcessor": "Logički procesor {{id}}",
+          "sectionHardware": "Hardver",
+          "sectionCounters": "Sustavni brojači",
+          "sectionCores": "Logički procesori",
+          "sectionMemory": "Detalji memorije",
+          "sectionLink": "Adapter",
+          "sectionAddresses": "Adrese",
+          "sectionActivity": "Aktivnost",
+          "coreHistoryUnavailable": "Povijest logičkog procesora nije dostupna na ovom hostu.",
+          "availableBytes": "Dostupno",
+          "compressedBytes": "Komprimirana fizička memorija",
+          "committedBytes": "Rezervirano",
+          "commitLimitBytes": "Granica rezervacije",
+          "cachedBytes": "Predmemorirano",
+          "pagedPoolBytes": "Stranirani pool (Windows)",
+          "nonpagedPoolBytes": "Nestranirani pool (Windows)",
+          "reclaimableSlabBytes": "Povratni slab (Linux)",
+          "unreclaimableSlabBytes": "Nepovratni slab (Linux)",
+          "wiredBytes": "Fiksna memorija (macOS)",
+          "installedBytes": "Instalirana memorija",
+          "hardwareReservedBytes": "Rezervirano za hardver",
+          "speedMHz": "Konfigurirana brzina memorije",
+          "slotsUsed": "Popunjena utora",
+          "slotsTotal": "Dostupna utora u hardveru",
+          "memoryType": "Vrsta memorije",
+          "formFactor": "Oblik",
+          "linuxCommitted": "Rezervirana virtualna memorija (Linux)",
+          "linuxCached": "Predmemorija stranica + međuspremnici (Linux)",
+          "darwinCached": "Stranice podržane datotekama (macOS)",
+          "capacityBytes": "Kapacitet uređaja",
+          "formattedBytes": "Formatirani kapacitet volumena",
+          "system": "Sustavni disk",
+          "pagefile": "Disk za datoteku stranica",
+          "media": "Medij",
+          "bus": "Magistrala",
+          "activePercent": "Aktivno vrijeme",
+          "readBps": "Propusnost čitanja",
+          "writeBps": "Propusnost pisanja",
+          "latencyMs": "Prosječna latencija prijenosa",
+          "physicalDisks": "Fizički uređaji",
+          "diskDistinction": "Gornja upotreba prostora datotečnog sustava nije aktivno vrijeme uređaja. Grafikon aktivnosti ispod koristi brojače fizičkih uređaja.",
+          "adapterDetails": "detalji adaptera",
+          "type": "Vrsta sučelja",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "DNS poslužitelji sučelja",
+          "linkMbps": "Prijavljena brzina veze",
+          "mac": "MAC adresa",
+          "duplex": "Dupleks",
+          "receive": "Primanje",
+          "send": "Slanje",
+          "compositionLabel": "Sastav memorije: {{used}} u upotrebi, {{available}} dostupno",
+          "compositionHint": "U upotrebi / dostupno. Komprimirana memorija, ako je prijavljena, dio je memorije u upotrebi; brojači predmemorije se preklapaju i navedeni su zasebno."
+        },
+        "hostPage": {
+          "totp": "Otvorite Metrike hosta jednom kako biste se prijavili na ovaj host.",
+          "failed": "Nije moguće pročitati metrike s ovog hosta."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Nema dostupnih povijesnih podataka za ovaj vremenski raspon."
+      },
+      "hosts": {
+        "tabHostMetrics": "Metrike hosta",
+        "metricsCollectionLabel": "Prikupljanje metrika",
+        "enableMetricsLabel": "Omogući metrike",
+        "enableMetricsDesc": "Prikupljaj CPU, RAM, disk i druge metrike s ovog hosta",
+        "useGlobalMetrics": "Koristi globalni interval",
+        "useGlobalMetricsDesc": "Prepiši s intervalom metrika za cijeli poslužitelj",
+        "metricsIntervalS": "Interval metrika (s)",
+        "metricsIntervalDesc2": "Sekunde između snimki metrika",
+        "excludedMountsLabel": "Isključene točke montiranja",
+        "defaultMountLabel": "Glavna točka montiranja",
+        "defaultMountDesc": "Točka montiranja koju kartica diska i nadzorne ploče prikazuju prvu. Ostavite prazno za korištenje / ili najpraznije točke montiranja.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Prilagođene praćene putanje",
+        "monitoredMountsDesc": "Dodajte putanje koje nisu izložene kao zasebne točke montiranja, uključujući putanje Home Assistanta montirane putem bind-a, poput /config.",
+        "monitoredMountPathPlaceholder": "Putanja (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Oznaka (opcionalno)",
+        "addMonitoredMount": "Dodaj putanju",
+        "excludedMountsDesc": "Sakrij specifične točke montiranja ili vrste datotečnih sustava (npr. nfs, cifs) iz korištenja diska i upozorenja za ovaj host.",
+        "excludedMountsPlaceholder": "Putanja montiranja (/mnt/nas) ili vrsta datotečnog sustava (nfs, cifs)",
+        "excludedMountsEmpty": "Nema isključenih točaka montiranja. Prikazuju se svi otkriveni datotečni sustavi.",
+        "addExcludedMount": "Dodaj",
+        "visibleWidgets": "Vidžeti",
+        "widgetsMovedToHostMetrics": "Kartice se sada dodaju, raspoređuju i mijenjaju veličine izravno na kartici Metrike hosta. Otvorite Metrike hosta za ovaj host i koristite Prilagodi za odabir kartica koje se prikazuju.",
+        "hostNotFound": "Host nije pronađen",
+        "loadingHost": "Učitavanje hosta..."
+      },
+      "homeWidgets": {
+        "noData": "Nema dostupnih podataka",
+        "showCurrentValue": "Prikaži trenutnu vrijednost",
+        "chartMetric": "Metrika",
+        "metricRange": "Raspon",
+        "host": "Poslužitelj",
+        "loading": "Učitavanje...",
+        "metricCpu": "CPU",
+        "metricDisk": "Disk",
+        "metricHostname": "Naziv poslužitelja",
+        "metricKernel": "Jezgra",
+        "metricMemory": "Memorija",
+        "metricNetwork": "Mreža",
+        "metricOs": "OS",
+        "metricProcesses": "Procesi",
+        "metricProcessesRunning": "pokrenuto",
+        "metricProcessesTotal": "ukupno",
+        "metricUptime": "Vrijeme rada",
+        "metricsNotAvailable": "Metrike nisu dostupne",
+        "noHostSelected": "Nije odabran poslužitelj",
+        "selectHost": "Odaberite poslužitelj..."
+      },
+      "terminalStatus": {
+        "unavailable": "Živi statistički podaci nisu dostupni"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Disk"
+      },
+      "terminal": {
+        "connected": "Povezano"
+      },
+      "permissions": {
+        "use": {
+          "title": "Koristi metrike poslužitelja",
+          "description": "Pregled metrika hosta i korištenje upravitelja hosta (procesima, provjerama stanja i drugima) na hostovima na koje možete pristupiti."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Interval uzorkovanja povijesti (sekunde)",
+            "description": "Koliko često se uzorci spremaju za grafikone povijesti, osim ako domaćin ne postavi vlastiti interval. Živi prikazi kontroliraju se postavkama uživo ispod."
+          },
+          "historyRetentionDays": {
+            "label": "Zadržavanje povijesti (dani)",
+            "description": "Koliko dugo se uzorci metrika zadržavaju za grafikone povijesti."
+          },
+          "liveEnabled": {
+            "label": "Ažuriranja uživo",
+            "description": "Omogućuje korisnicima otvaranje lagane živog prikaza CPU-a, memorije, mreže i procesa. Odvojeno od intervala uzorkovanja povijesti."
+          },
+          "liveMinInterval": {
+            "label": "Minimum ažuriranja uživo (sekunde)",
+            "description": "Najbrže što se domaćin uzorkuje za ažuriranja uživo, bez obzira na broj korisnika ili kartica. Korisnici mogu odabrati sporije stope; brži izbor se podiže na ovaj minimum."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Format vremena",
+            "h24": "24 sata",
+            "h12": "12 sati"
+          },
+          "temperatureUnit": {
+            "label": "Jedinica temperature",
+            "description": "Kako se temperature prikazuju u metrikama poslužitelja.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Stopa ažuriranja uživo",
+            "description": "Koliko često se CPU, memorija, mreža i procesi osvježavaju u kartici Metrike domaćina, alatnoj traci terminala i widgetima na nadzornoj ploči i početnoj stranici (oni nikada ne idu brže od svakih 5 sekundi). Svako ažuriranje čita /proc na domaćinu. Nikada brže od minimuma ažuriranja uživo poslužitelja. Isključeno zadržava sporije redovito uzorkovanje.",
+            "off": "Isključeno",
+            "s05": "Svaka 0,5 sekunde",
+            "s1": "Svake sekunde",
+            "s2": "Svake 2 sekunde",
+            "s5": "Svake 5 sekundi"
+          },
+          "backgroundGraceS": {
+            "label": "Razdoblje tolerancije u pozadini",
+            "description": "Koliko dugo stranica može biti skrivena (npr. dok prebacujete aplikacije) prije nego što se Host Metrics odspoji od hosta. Povratak unutar ovog vremena održava vezu.",
+            "s0": "Odmah odspoji",
+            "s5": "5 sekundi",
+            "s10": "10 sekundi",
+            "s30": "30 sekundi",
+            "s60": "60 sekundi"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Prikupljaj metrike"
+          },
+          "metricsInterval": {
+            "label": "Interval uzorkovanja povijesti (sekunde)"
+          },
+          "enabledWidgets": {
+            "label": "Omogućeni widgeti"
+          },
+          "excludedMounts": {
+            "label": "Isključene točke montiranja"
+          },
+          "monitoredMounts": {
+            "label": "Praćene putanje"
+          },
+          "defaultMount": {
+            "label": "Glavna točka montiranja"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Metrike poslužitelja",
+        "description": "Prikaz statistike CPU-a, memorije, diska, mreže i GPU-a u stvarnom vremenu, uz alate za upravljanje vašim hostovima."
+      },
+      "card": {
+        "title": "Najopterećeniji domaćini",
+        "loading": "Učitavanje...",
+        "empty": "Još nema nedavnih uzoraka. Domaćini se prikazuju ovdje čim se njihove metrike prikupljaju, poput kada je kartica statusa domaćina otvorena."
+      },
+      "operations": {
+        "health": {
+          "title": "Provjeri stanja"
+        }
+      }
     }
   }
 }

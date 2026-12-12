@@ -6,9 +6,13 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { BuiltInFeature } from "./types.js";
+import { manifest as alerts } from "./alerts/manifest.js";
+import { migrations as alertsMigrations } from "./alerts/migrations.js";
 import { manifest as docker } from "./docker/manifest.js";
 import { manifest as fileManager } from "./file-manager/manifest.js";
 import { migrations as fileManagerMigrations } from "./file-manager/migrations.js";
+import { manifest as hostMetrics } from "./host-metrics/manifest.js";
+import { migrations as hostMetricsMigrations } from "./host-metrics/migrations.js";
 import { manifest as hostStatus } from "./host-status/manifest.js";
 import { manifest as remoteDesktop } from "./remote-desktop/manifest.js";
 import { manifest as snippets } from "./snippets/manifest.js";
@@ -25,6 +29,11 @@ import { migrations as tunnelsMigrations } from "./tunnels/migrations.js";
 
 export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
+    manifest: alerts,
+    migrations: alertsMigrations,
+    load: () => import("./alerts/index.js"),
+  },
+  {
     manifest: docker,
     load: () => import("./docker/index.js"),
   },
@@ -32,6 +41,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: fileManager,
     migrations: fileManagerMigrations,
     load: () => import("./file-manager/index.js"),
+  },
+  {
+    manifest: hostMetrics,
+    migrations: hostMetricsMigrations,
+    load: () => import("./host-metrics/index.js"),
   },
   {
     manifest: hostStatus,

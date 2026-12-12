@@ -5228,6 +5228,707 @@
         "running": "Berjalan",
         "exited": "Keluar ({{code}})"
       }
+    },
+    "alerts": {
+      "nav": {
+        "alerts": "Amaran"
+      },
+      "permissions": {
+        "use": {
+          "title": "Gunakan amaran",
+          "description": "Terima amaran dalam peti masuk dan hantar ke saluran anda sendiri."
+        }
+      },
+      "settings": {
+        "group": {
+          "general": "Umum",
+          "email": "E-mel",
+          "mobile": "Aplikasi mudah alih"
+        },
+        "mobileHint": "Telefon yang disambungkan dari aplikasi Termix. Matikannya atau ubah amaran yang diterimanya dalam tetapan aplikasi.",
+        "admin": {
+          "announcements": {
+            "label": "Pengumuman Termix",
+            "description": "Paparkan berita daripada pasukan Termix, seperti notis keselamatan dan keluaran, dalam peti masuk semua orang."
+          },
+          "retentionDays": {
+            "label": "Simpan amaran selama (hari)",
+            "description": "Amaran lama akan dibuang daripada setiap peti masuk."
+          },
+          "smtpHost": {
+            "label": "Pelayan SMTP",
+            "description": "Diperlukan untuk saluran e-mel. Kosongkan untuk mematikan e-mel.",
+            "placeholder": "smtp.example.com"
+          },
+          "smtpPort": {
+            "label": "Port SMTP",
+            "description": "Biasanya 587 dengan STARTTLS atau 465 dengan TLS."
+          },
+          "smtpSecure": {
+            "label": "Gunakan TLS dari awal",
+            "description": "Hidupkan untuk port 465. Biarkan mati untuk 587, yang akan menaik taraf ke TLS secara automatik."
+          },
+          "smtpUser": {
+            "label": "Nama pengguna SMTP",
+            "description": "Kosongkan jika pelayan tidak memerlukan log masuk."
+          },
+          "smtpPassword": {
+            "label": "Kata laluan SMTP",
+            "description": "Disimpan dalam bentuk terenkripsi."
+          },
+          "smtpFrom": {
+            "label": "Alamat dari",
+            "description": "Penghantar bagi amaran yang dihantar.",
+            "placeholder": "Termix <alerts@example.com>"
+          }
+        },
+        "user": {
+          "popups": {
+            "label": "Tetingkap timbul amaran",
+            "description": "Amaran baharu mana yang akan muncul semasa anda menggunakan Termix. Ia sentiasa masuk ke peti masuk.",
+            "all": "Semua amaran",
+            "warning": "Amaran dan kritikal",
+            "critical": "Kritikal sahaja",
+            "off": "Tiada"
+          },
+          "alwaysShowActions": {
+            "label": "Sentiasa papar butang",
+            "description": "Pastikan butang di bawah setiap amaran, saluran dan peraturan kelihatan. Matikan untuk memaparkannya hanya semasa kursor di atas."
+          }
+        }
+      },
+      "sections": {
+        "inbox": "Peti masuk",
+        "channels": "Saluran",
+        "rules": "Peraturan penghantaran"
+      },
+      "severity": {
+        "info": "Maklumat",
+        "success": "Berjaya",
+        "warning": "Amaran",
+        "critical": "Kritikal"
+      },
+      "inbox": {
+        "sourceTermix": "Termix",
+        "openLink": "Buka",
+        "view": "Lihat",
+        "viewInInbox": "Lihat dalam peti masuk",
+        "close": "Tutup",
+        "unread": "Belum dibaca",
+        "deliveryFailed_other": "{{count}} saluran gagal",
+        "markRead": "Tanda sebagai dibaca",
+        "markUnread": "Tanda sebagai belum dibaca",
+        "markAllRead": "Tanda semua sebagai dibaca",
+        "delete": "Padam",
+        "clearRead": "Padam amaran yang dibaca",
+        "cleared_other": "Memadam {{count}} amaran",
+        "filterAll": "Semua",
+        "filterUnread": "Belum dibaca",
+        "anySeverity": "Sebarang tahap keparahan",
+        "anySource": "Sebarang sumber",
+        "openAll": "Buka dalam tab",
+        "empty": "Tiada amaran lagi.",
+        "emptyUnread": "Anda telah kemas.",
+        "loadMore": "Muat lebih banyak",
+        "deleteConfirm": "Padam amaran {{title}}?",
+        "clearReadConfirm": "Padamkan setiap amaran yang telah dibaca?",
+        "search": "Cari amaran",
+        "noMatches": "Tiada amaran sepadan dengan carian anda."
+      },
+      "channels": {
+        "intro": "Saluran adalah tempat amaran dihantar ke luar Termix. Peraturan penghantaran memilih amaran mana yang menggunakannya.",
+        "add": "Tambah saluran",
+        "edit": "Sunting saluran",
+        "test": "Hantar ujian",
+        "testSent": "Amaran ujian dihantar",
+        "testFailed": "Ujian gagal: {{error}}",
+        "deleteConfirm": "Padamkan saluran \"{{name}}\"?",
+        "deleted": "Saluran dipadam",
+        "empty": "Belum ada saluran.",
+        "enabled": "Difahami",
+        "needsSave": "Saluran ini perlu dibuka dan disimpan semula sebelum ia boleh menghantar.",
+        "name": "Nama",
+        "nameRequired": "Nama diperlukan",
+        "type": "Jenis",
+        "types": {
+          "webhook": "Webhook",
+          "ntfy": "ntfy",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "slack": "Slack",
+          "teams": "Teams",
+          "gotify": "Gotify",
+          "pushover": "Pushover",
+          "matrix": "Matrix",
+          "email": "E-mel"
+        },
+        "emailUnavailable": "E-mel memerlukan pelayan SMTP, yang ditetapkan oleh pentadbir dalam tetapan Amaran.",
+        "webhookUrl": "URL",
+        "webhookHint": "Menerima badan JSON untuk setiap amaran.",
+        "method": "Kaedah",
+        "headers": "Pengepala",
+        "headersHint": "Satu setiap baris, seperti Nama: nilai. Nilai yang disimpan adalah tersembunyi, biarkan kosong untuk mengekalkannya.",
+        "savedKeep": "Disimpan. Biarkan kosong untuk mengekalkannya",
+        "savedUrl": "Disimpan untuk {{origin}}. Biarkan kosong untuk mengekalkannya",
+        "bodyTemplate": "Templat badan (pilihan)",
+        "bodyTemplateHint": "Badan JSON anda sendiri, untuk perkhidmatan seperti Mattermost. Letakkan nilai dalam tanda petik: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Kosong menghantar badan piawai.",
+        "telegramToken": "Token bot",
+        "telegramTokenHint": "Buat bot dengan BotFather di Telegram dan tampal token yang diberikan.",
+        "telegramChat": "ID Sembang",
+        "telegramChatHint": "Sembang, kumpulan atau saluran untuk disiarkan, seperti -1001234567890 atau @mychannel. Tambahkan bot ke dalamnya terlebih dahulu.",
+        "ntfyServer": "URL Pelayan",
+        "ntfyTopic": "Topik",
+        "ntfyToken": "Token akses (pilihan)",
+        "slackUrl": "URL webhook Slack",
+        "slackHint": "Tambahkan aplikasi Incoming Webhooks ke ruang kerja Slack anda dan pilih saluran.",
+        "teamsUrl": "URL aliran kerja Teams",
+        "teamsHint": "Dalam saluran Teams, tambah aliran kerja 'Post to a channel when a webhook request is received' dan tampal URLnya.",
+        "gotifyServer": "URL pelayan",
+        "gotifyToken": "Token aplikasi",
+        "gotifyTokenHint": "Buat aplikasi dalam Gotify di bawah Aplikasi dan tampal tokennya.",
+        "pushoverToken": "Token aplikasi",
+        "pushoverTokenHint": "Buat aplikasi di pushover.net dan tampal token API-nya.",
+        "pushoverUser": "Kunci pengguna atau kumpulan",
+        "pushoverUserHint": "Dipaparkan pada papan pemuka pushover.net anda.",
+        "matrixServer": "URL pelayan rumah",
+        "matrixRoom": "ID bilik",
+        "matrixRoomHint": "Tetapan bilik, Lanjutan, seperti !abcdef:matrix.org. Jemput akaun bot ke bilik terlebih dahulu.",
+        "matrixToken": "Token akses",
+        "matrixTokenHint": "Token akses untuk akaun yang menghantar. Gunakan akaun bot yang berasingan.",
+        "discordUrl": "URL webhook Discord",
+        "discordHint": "Dari tetapan saluran dalam Discord, di bawah Integrasi.",
+        "discordUsername": "Nama paparan (pilihan)",
+        "discordAvatar": "URL avatar (pilihan)",
+        "emailTo": "Hantar ke",
+        "emailHint": "Pisahkan lebih daripada satu alamat dengan koma.",
+        "privateNetwork": "Benarkan alamat rangkaian peribadi",
+        "privateNetworkHint": "Hanya berfungsi untuk hos yang dibenarkan oleh pentadbir dalam senarai titik akhir peribadi."
+      },
+      "rules": {
+        "intro": "Peraturan penghantaran menghantar amaran yang sepadan ke saluran anda. Amaran sentiasa kekal dalam peti masuk juga.",
+        "add": "Tambah peraturan",
+        "edit": "Sunting peraturan",
+        "empty": "Belum ada peraturan, jadi amaran hanya muncul dalam peti masuk.",
+        "needChannel": "Tambah saluran terlebih dahulu.",
+        "enabled": "Difahami",
+        "name": "Nama",
+        "nameRequired": "Nama diperlukan",
+        "match": "Amaran untuk dihantar",
+        "matchHint": "* untuk semua, automations.* untuk semua daripada automasi, atau satu jenis tepat.",
+        "minSeverity": "Sekurang-kurangnya",
+        "channels": "Hantar ke",
+        "channelRequired": "Pilih sekurang-kurangnya satu saluran",
+        "deleteConfirm": "Padamkan peraturan \"{{name}}\"?",
+        "everything": "Semua",
+        "summary": "{{match}}, {{severity}} atau lebih tinggi, ke {{channels}}"
+      },
+      "actions": {
+        "cancel": "Batal",
+        "save": "Simpan",
+        "delete": "Padam"
+      },
+      "widget": {
+        "name": "Suapan Amaran",
+        "description": "Amaran terkini anda, dengan cara pantas untuk menandainya sebagai dibaca",
+        "maxItems": "Item maksimum",
+        "showRead": "Paparkan amaran yang dibaca",
+        "allClear": "Semua jelas",
+        "loading": "Memuatkan..."
+      },
+      "plugin": {
+        "name": "Amaran",
+        "description": "Satu peti masuk untuk setiap amaran dalam Termix, dengan penghantaran ke webhooks, ntfy, Discord dan e-mel."
+      },
+      "alertSettings": {
+        "title": "Tetapan amaran",
+        "display": "Paparan"
+      },
+      "card": {
+        "title": "Amaran",
+        "denied": "Anda tidak dapat melihat amaran."
+      },
+      "operations": {
+        "unread": {
+          "title": "Amaran belum dibaca"
+        },
+        "send": {
+          "title": "Hantar amaran kepada saya",
+          "alertTitle": "Tajuk",
+          "body": "Mesej",
+          "severity": "Parah",
+          "info": "Maklumat",
+          "success": "Berjaya",
+          "warning": "Amaran",
+          "critical": "Kritikal"
+        }
+      }
+    },
+    "host-metrics": {
+      "nav": {
+        "hostMetrics": "Metrik Host"
+      },
+      "hostMetrics": {
+        "collecting": "Mengumpul data...",
+        "cpu": "CPU",
+        "memory": "Memori",
+        "disk": "Cakera",
+        "uptime": "Masa Aktif",
+        "processes": "Proses",
+        "available": "Boleh Didapati",
+        "free": "Perlu",
+        "connecting": "Menyambung...",
+        "connectionFailed": "Gagal menyambung ke pelayan",
+        "cpuCores_other": "{{count}} Teras",
+        "cpuUsage": "Penggunaan CPU",
+        "memoryUsage": "Penggunaan Memori",
+        "swapUsage": "Penggunaan Swap",
+        "swapUsed": "Digunakan",
+        "swapTotal": "Jumlah",
+        "swapNone": "Tiada swap dikonfigurasi",
+        "swapUnavailable": "Metrik swap tidak tersedia (hanya hos Linux)",
+        "swapHistoryFailed": "Gagal memuatkan sejarah penggunaan swap",
+        "diskUsage": "Penggunaan Cakera",
+        "selectFilesystem": "Pilih sistem fail",
+        "temperature": "Suhu",
+        "highestTemperature": "Suhu tertinggi",
+        "primaryTemperatureSensor": "Sensor utama",
+        "gpu": {
+          "title": "GPU",
+          "noDevice": "Tiada GPU dikesan. Kad NVIDIA memerlukan pemacu NVIDIA (ia menyediakan nvidia-smi), kad AMD memerlukan pemacu amdgpu.",
+          "driver": "Pemacu {{version}}",
+          "utilization": "Penggunaan",
+          "memory": "VRAM",
+          "temperature": "Suhu",
+          "power": "Kuasa",
+          "fan": "Kipas",
+          "processes": "Proses GPU",
+          "noProcesses": "Tiada proses menggunakan GPU"
+        },
+        "totpFailed": "Pengesahan TOTP gagal",
+        "incorrectPassphrase": "Frasa laluan salah. Sila cuba lagi.",
+        "noneAuthNotSupported": "Metrik Host tidak menyokong jenis pengesahan 'none'.",
+        "noHostSelected": "Tiada host dipilih",
+        "systemInfo": "Maklumat Sistem",
+        "hostname": "Nama Host",
+        "operatingSystem": "Sistem Operasi",
+        "kernel": "Teras",
+        "seconds": "saat",
+        "networkInterfaces": "Antara Muka Rangkaian",
+        "noInterfacesFound": "Tiada antara muka rangkaian ditemui",
+        "noProcessesFound": "Tiada proses ditemui",
+        "processesTotal": "jumlah",
+        "processesRunning": "berjalan",
+        "processesLoad": "beban",
+        "processesSearch": "Cari proses",
+        "processesTree": "Pohon",
+        "processesCommand": "Arahan",
+        "processesNoMatch": "Tiada proses yang sepadan",
+        "cpuMix": "pengguna {{user}}% sistem {{system}}% io {{iowait}}% curi {{steal}}%",
+        "memoryMix": "cache {{cache}}G",
+        "loginStats": "Statistik Log Masuk SSH",
+        "noRecentLoginData": "Tiada data log masuk terkini",
+        "ports": {
+          "title": "Port Pendengar",
+          "protocol": "Protokol",
+          "port": "Port",
+          "address": "Alamat",
+          "process": "Proses",
+          "search": "Cari port...",
+          "allProtocols": "Semua",
+          "noData": "Tiada data port pendengar"
+        },
+        "firewall": {
+          "title": "Tembok Api",
+          "inactive": "Tidak Aktif",
+          "rules": "peraturan",
+          "noData": "Tiada data tembok api tersedia",
+          "chains": "rantaian"
+        },
+        "architecture": "Seni bina",
+        "refresh": "Muat semula",
+        "discardChanges": "Buang semua perubahan",
+        "cardSettings": {
+          "title": "Tetapan {{card}}",
+          "chartSize": "Saiz graf",
+          "compact": "Padat",
+          "regular": "Biasa",
+          "large": "Besar",
+          "showCores": "Paparkan teras CPU",
+          "showCoreGraphs": "Paparkan graf sejarah setiap teras",
+          "showLoopback": "Paparkan antara muka loopback",
+          "showLoad": "Paparkan purata beban",
+          "showBreakdown": "Paparkan perincian penggunaan",
+          "showDetails": "Paparkan butiran",
+          "showProcesses": "Paparkan proses GPU",
+          "showSensors": "Paparkan bacaan sensor",
+          "showFailedLogins": "Paparkan log masuk gagal",
+          "defaults": "Set semula tetapan paparan",
+          "sizeHint": "Lebar adalah dalam lajur grid, daripada 12. Biarkan tinggi kosong untuk menyesuaikan kandungan.",
+          "widthColumns": "Lebar dalam lajur",
+          "height": "Tinggi dalam px",
+          "auto": "Automatik",
+          "autoSize": "Sesuaikan tinggi dengan kandungan",
+          "narrower": "Kurangkan lebar kad",
+          "wider": "Tambahkan lebar kad",
+          "shorter": "Kurangkan tinggi kad",
+          "taller": "Tambahkan tinggi kad",
+          "showHardware": "Paparkan butiran perkakasan",
+          "showSystemCounts": "Paparkan bilangan proses, benang, pemegang dan masa aktif",
+          "showComposition": "Paparkan komposisi memori dan pengiraan komitmen",
+          "showActivity": "Paparkan kadar peranti dan graf sejarah",
+          "showAddresses": "Paparkan alamat IP dan DNS antara muka",
+          "showLink": "Paparkan butiran penyesuai dan pautan"
+        },
+        "customize": "Sesuaikan susun atur",
+        "reset": "Set semula",
+        "tabLive": "Langsung",
+        "editModeInstructions": "Seret kad untuk memindahkannya. Seret tepi atau sudut kanan bawah untuk mengubah saiznya. Kad di bawah akan bergerak untuk memberi ruang. Ctrl+Z untuk batalkan, Ctrl+Y untuk buat semula.",
+        "health": {
+          "warning": "Amaran",
+          "failing": "Gagal"
+        },
+        "grid": {
+          "addCard": "Tambah kad",
+          "empty": "Tiada kad lagi. Tambah satu daripada senarai.",
+          "cards": "Metrik Hosten"
+        },
+        "undoLayout": "Batalkan perubahan susun atur (Ctrl+Z)",
+        "redoLayout": "Buat semula perubahan susun atur (Ctrl+Y)",
+        "transfer": {
+          "open": "Eksport / Import",
+          "title": "Eksport dan import",
+          "exportTitle": "Eksport",
+          "exportHint": "Menyimpan susun atur, pemeriksaan kesihatan dan templat papan pemuka anda sebagai fail. Hosten dipadankan mengikut alamat dan pengguna semasa import.",
+          "includeHistory": "Sertakan sejarah",
+          "export": "Muat turun fail",
+          "importTitle": "Import",
+          "importHint": "Pilih fail yang dibuat oleh Eksport. Hosten yang tidak ditemui di sini akan dilangkau.",
+          "overwrite": "Gantikan susun atur, pemeriksaan dan templat sedia ada",
+          "choose": "Pilih fail",
+          "invalidFile": "Ini bukan fail eksport Metrik Hosten.",
+          "failed": "Pemindahan gagal.",
+          "result": "Diimport {{imported}}, dikemas kini {{updated}}, dilangkau {{skipped}}, gagal {{failed}}."
+        },
+        "layoutTemplates": {
+          "open": "Templat Papan Pemuka",
+          "emptyHint": "Simpan susun atur papan pemuka semasa di atas, kemudian pilih hos untuk menggunakannya.",
+          "title": "Templat susun atur papan pemuka",
+          "name": "Nama templat",
+          "create": "Simpan susun atur semasa sebagai templat",
+          "createHint": "Menyalin kad papan pemuka ini ({{count}}), susunan, dimensi, lajur dan tetapan paparan.",
+          "template": "Templat",
+          "choose": "Pilih templat",
+          "empty": "Tiada templat lagi",
+          "loading": "Memuatkan templat dan hos...",
+          "retry": "Muat semula templat dan hos",
+          "delete": "Padam",
+          "deleteTitle": "Padam templat",
+          "deleteDescription": "Padam {{name}}? Susun atur yang telah digunakan pada hos tidak akan berubah.",
+          "preview": "Pratonton templat",
+          "previewHint": "Kad: {{count}}. Kedudukan, saiz dan tetapan paparan kad disalin.",
+          "search": "Cari hos mengikut nama atau folder",
+          "noHosts": "Tiada hos yang sepadan dengan akses susun atur",
+          "selectHost": "Pilih {{name}}",
+          "selectShown": "Pilih hos yang dipaparkan",
+          "clear": "Kosongkan pemilihan",
+          "selected": "{{count}} dipilih (maksimum {{max}})",
+          "apply": "Terapkan pada hos yang dipilih",
+          "applyTitle": "Terapkan templat ({{count}} dipilih)?",
+          "applyDescription": "Gantikan susun atur papan pemuka anda pada hos ini dengan {{name}} (kad: {{count}}). Pengguna lain, pemeriksaan kesihatan dan tetapan pensampelan hos tidak akan berubah.",
+          "behavior": "Diterapkan sekali pada susun atur hos terpilih anda, menggantikan kad, susunan, dimensi, lajur dan tetapan pembentangan mereka. Tiada pewarisan atau perubahan tetapan pensampelan hos.",
+          "results": "Keputusan permohonan",
+          "summary": "Selesai: {{success}}; gagal: {{failed}}. Hos yang gagal kekal dipilih untuk cuba lagi.",
+          "result": "Susun atur papan pemuka digantikan",
+          "failed": "Tidak dapat menerapkan susun atur pada hos ini. Cuba lagi.",
+          "errors": {
+            "invalid_id": "ID templat tidak sah. Muat semula templat dan cuba lagi.",
+            "invalid_template": "Semak nama templat dan susun atur papan pemuka, kemudian cuba lagi.",
+            "invalid_hosts": "Pilih antara 1 hingga 100 hos.",
+            "template_not_found": "Templat ini tidak lagi wujud. Muat semula templat dan cuba lagi.",
+            "access_denied": "Anda tidak lagi mempunyai akses ke hos ini.",
+            "save_failed": "Tidak dapat menyimpan susun atur papan pemuka. Cuba lagi."
+          },
+          "dimensions": "Lebar: {{width}}; tinggi: {{height}}",
+          "span": "{{count}} daripada 12 lajur",
+          "legacySpan": "Rentang {{count}} lajur",
+          "auto": "Automatik",
+          "on": "Hidup",
+          "off": "Mati"
+        },
+        "managers": {
+          "healthCheck": "Semakan Kesihatan",
+          "diskBreakdown": "Perincian Cakera",
+          "topMemory": "Teratas mengikut Memori",
+          "actionDone": "{{name}} dikemas kini",
+          "actionFailed": "Tindakan gagal",
+          "editRequired": "Anda memerlukan akses sunting ke hos ini untuk mengubahnya",
+          "working": "Sedang bekerja...",
+          "noHealthChecks": "Tiada semakan kesihatan dikonfigurasi lagi.",
+          "healthRun": "Jalankan",
+          "healthName": "Nama",
+          "healthTarget": "Hos / alamat",
+          "healthAddCheck": "Tambah semakan",
+          "healthInterval": "Semak setiap (minit)",
+          "healthSaved": "Semakan kesihatan disimpan",
+          "healthMissingFields": "Setiap pemeriksaan memerlukan nama dan sasaran atau arahan",
+          "healthScript": "Skrip",
+          "healthCommand": "Arahan untuk dijalankan pada hos",
+          "healthKindStatus": "Lulus pada kod keluar 0",
+          "healthKindNumber": "Nombor",
+          "healthKindText": "Paparkan output",
+          "healthUnit": "Unit",
+          "healthWarn": "Amaran pada",
+          "healthCrit": "Gagal pada",
+          "healthBelow": "Rendah adalah buruk",
+          "healthDashboard": "Paparkan pada papan pemuka",
+          "healthKindHint": {
+            "status": "Lulus apabila arahan keluar dengan kod 0, contohnya systemctl is-active nginx",
+            "number": "Membaca nombor terakhir yang dicetak oleh arahan, contohnya df --output=pcent /var/log | tail -1",
+            "text": "Memaparkan baris pertama yang dicetak oleh arahan. Gagal pada kod keluar bukan sifar."
+          }
+        },
+        "companion": {
+          "off": "Metrik dimatikan untuk hos ini."
+        },
+        "performance": {
+          "unavailable": "Tidak tersedia",
+          "yes": "Ya",
+          "no": "Tidak",
+          "enabled": "Dilumpuhkan",
+          "disabled": "Dilumpuhkan",
+          "model": "Model",
+          "currentGHz": "Kekerapan semasa",
+          "baseGHz": "Kekerapan asas",
+          "maxGHz": "Kekerapan maksimum yang dilaporkan",
+          "sockets": "Soket",
+          "physicalCores": "Teras fizikal",
+          "logicalCores": "Pemproses logik",
+          "virtualization": "Pemaya",
+          "l1Bytes": "Cache L1",
+          "l2Bytes": "Cache L2",
+          "l3Bytes": "Cache L3",
+          "processes": "Proses",
+          "threads": "Benang",
+          "handles": "Pemegang",
+          "linuxFileHandles": "Pemegang fail terbuka (seluruh sistem Linux)",
+          "uptimeSeconds": "Masa beroperasi",
+          "logicalProcessor": "Pemproses logik {{id}}",
+          "sectionHardware": "Perkakasan",
+          "sectionCounters": "Pengiraan sistem",
+          "sectionCores": "Pemproses logik",
+          "sectionMemory": "Butiran memori",
+          "sectionLink": "Penyesuai",
+          "sectionAddresses": "Alamat",
+          "sectionActivity": "Aktiviti",
+          "coreHistoryUnavailable": "Sejarah pemproses logik tidak tersedia pada hos ini.",
+          "availableBytes": "Tersedia",
+          "compressedBytes": "Memori fizikal termampat",
+          "committedBytes": "Dikomit",
+          "commitLimitBytes": "Had komitmen",
+          "cachedBytes": "Disimpan dalam cache",
+          "pagedPoolBytes": "Kolam berhalaman (Windows)",
+          "nonpagedPoolBytes": "Kolam tidak berhalaman (Windows)",
+          "reclaimableSlabBytes": "Slab boleh dituntut semula (Linux)",
+          "unreclaimableSlabBytes": "Slab tidak boleh dituntut semula (Linux)",
+          "wiredBytes": "Memori berwayar (macOS)",
+          "installedBytes": "Memori dipasang",
+          "hardwareReservedBytes": "Disediakan oleh perkakasan",
+          "speedMHz": "Kelajuan memori yang dikonfigurasi",
+          "slotsUsed": "Slot yang diisi",
+          "slotsTotal": "Slot yang tersedia dalam perkakasan",
+          "memoryType": "Jenis memori",
+          "formFactor": "Faktor bentuk",
+          "linuxCommitted": "Memori maya yang dikomit (Linux)",
+          "linuxCached": "Cache halaman + penimbal (Linux)",
+          "darwinCached": "Halaman berasaskan fail (macOS)",
+          "capacityBytes": "Kapasiti peranti",
+          "formattedBytes": "Kapasiti jilid yang diformat",
+          "system": "Cakera sistem",
+          "pagefile": "Cakera fail halaman",
+          "media": "Media",
+          "bus": "Bas",
+          "activePercent": "Masa aktif",
+          "readBps": "Kelajuan baca",
+          "writeBps": "Kelajuan tulis",
+          "latencyMs": "Latensi purata pemindahan",
+          "physicalDisks": "Peranti fizikal",
+          "diskDistinction": "Penggunaan ruang sistem fail di atas bukanlah masa aktif peranti. Graf aktiviti di bawah menggunakan pengiraan peranti fizikal.",
+          "adapterDetails": "butiran penyesuai",
+          "type": "Jenis antara muka",
+          "ipv4": "IPv4",
+          "ipv6": "IPv6",
+          "dns": "Pelayan DNS antara muka",
+          "linkMbps": "Kelajuan pautan yang dilaporkan",
+          "mac": "Alamat MAC",
+          "duplex": "Dupleks",
+          "receive": "Terima",
+          "send": "Hantar",
+          "compositionLabel": "Komposisi memori: {{used}} digunakan, {{available}} tersedia",
+          "compositionHint": "Digunakan / tersedia. Memori termampat, jika dilaporkan, adalah sebahagian daripada memori yang digunakan; pengiraan cache bertindih dan disenaraikan secara berasingan."
+        },
+        "hostPage": {
+          "totp": "Buka Metrik Hosten sekali untuk log masuk ke hos ini.",
+          "failed": "Tidak dapat membaca metrik dari hos ini."
+        }
+      },
+      "metricsHistory": {
+        "download": "RX",
+        "upload": "TX",
+        "noData": "Tiada data sejarah tersedia untuk julat masa ini."
+      },
+      "hosts": {
+        "tabHostMetrics": "Metrik Hos",
+        "metricsCollectionLabel": "Pengumpulan Metrik",
+        "enableMetricsLabel": "Dayakan Metrik",
+        "enableMetricsDesc": "Kumpulkan metrik CPU, RAM, cakera, dan lain-lain dari hos ini",
+        "useGlobalMetrics": "Gunakan Selang Global",
+        "useGlobalMetricsDesc": "Tindih dengan selang metrik seluruh pelayan",
+        "metricsIntervalS": "Selang Metrik (s)",
+        "metricsIntervalDesc2": "Saat antara tangkapan metrik",
+        "excludedMountsLabel": "Pemasangan Dikecualikan",
+        "defaultMountLabel": "Pemasangan utama",
+        "defaultMountDesc": "Pemasangan yang dipaparkan pertama oleh kad cakera dan papan pemuka. Biarkan kosong untuk menggunakan / atau pemasangan dengan ruang paling banyak.",
+        "defaultMountPlaceholder": "/share/ZFS25_DATA",
+        "monitoredMountsLabel": "Laluan dipantau tersuai",
+        "monitoredMountsDesc": "Tambah laluan yang tidak terdedah sebagai pemasangan berasingan, termasuk laluan Home Assistant yang dipasang ikatan seperti /config.",
+        "monitoredMountPathPlaceholder": "Laluan (/config, /mnt/data)",
+        "monitoredMountLabelPlaceholder": "Label (pilihan)",
+        "addMonitoredMount": "Tambah laluan",
+        "excludedMountsDesc": "Sembunyikan titik pemasangan atau jenis sistem fail tertentu (cth. nfs, cifs) daripada penggunaan cakera dan amaran untuk hos ini.",
+        "excludedMountsPlaceholder": "Laluan pemasangan (/mnt/nas) atau jenis sistem fail (nfs, cifs)",
+        "excludedMountsEmpty": "Tiada pemasangan dikecualikan. Semua sistem fail yang dikesan dipaparkan.",
+        "addExcludedMount": "Tambah",
+        "visibleWidgets": "Widget Terlihat",
+        "widgetsMovedToHostMetrics": "Kad kini ditambah, disusun, dan diubah saiz terus dalam tab Metrik Hos. Buka Metrik Hos untuk hos ini dan gunakan Sesuaikan untuk memilih kad mana yang dipaparkan.",
+        "hostNotFound": "Hos tidak dijumpai",
+        "loadingHost": "Memuatkan hos..."
+      },
+      "homeWidgets": {
+        "noData": "Tiada data tersedia",
+        "showCurrentValue": "Paparkan Nilai Semasa",
+        "chartMetric": "Metrik",
+        "metricRange": "Julat",
+        "host": "Hos",
+        "loading": "Memuatkan...",
+        "metricCpu": "CPU",
+        "metricDisk": "Cakera",
+        "metricHostname": "Nama Hos",
+        "metricKernel": "Teras",
+        "metricMemory": "Memori",
+        "metricNetwork": "Rangkaian",
+        "metricOs": "OS",
+        "metricProcesses": "Proses",
+        "metricProcessesRunning": "berjalan",
+        "metricProcessesTotal": "jumlah",
+        "metricUptime": "Masa Aktif",
+        "metricsNotAvailable": "Metrik tidak tersedia",
+        "noHostSelected": "Tiada hos dipilih",
+        "selectHost": "Pilih hos..."
+      },
+      "terminalStatus": {
+        "unavailable": "Statistik langsung tidak tersedia"
+      },
+      "dashboard": {
+        "cpu": "CPU",
+        "ram": "RAM"
+      },
+      "dashboardTab": {
+        "disk": "Cakera"
+      },
+      "terminal": {
+        "connected": "Disambung"
+      },
+      "permissions": {
+        "use": {
+          "title": "Gunakan Metrik Hos",
+          "description": "Lihat metrik hos dan gunakan pengurus hos (proses, pemeriksaan kesihatan dan lain-lain) pada hos yang boleh anda capai."
+        }
+      },
+      "settings": {
+        "admin": {
+          "metricsInterval": {
+            "label": "Selang pensampelan sejarah (saat)",
+            "description": "Seberapa kerap sampel disimpan untuk carta sejarah, melainkan hos menetapkan selangnya sendiri. Paparan langsung dikawal oleh tetapan langsung di bawah."
+          },
+          "historyRetentionDays": {
+            "label": "Penyimpanan sejarah (hari)",
+            "description": "Seberapa lama sampel metrik disimpan untuk carta sejarah."
+          },
+          "liveEnabled": {
+            "label": "Kemas kini langsung",
+            "description": "Membolehkan pengguna membuka paparan langsung ringan untuk CPU, memori, rangkaian dan proses. Berasingan daripada selang pensampelan sejarah."
+          },
+          "liveMinInterval": {
+            "label": "Minimum kemas kini langsung (saat)",
+            "description": "Kelajuan terpantas hos disampel untuk kemas kini langsung, berapa ramai pengguna atau tab yang menonton. Pengguna boleh memilih kadar yang lebih perlahan; pilihan yang lebih pantas dinaikkan ke minimum ini."
+          }
+        },
+        "user": {
+          "clockFormat": {
+            "label": "Format masa",
+            "h24": "24 jam",
+            "h12": "12 jam"
+          },
+          "temperatureUnit": {
+            "label": "Unit suhu",
+            "description": "Bagaimana suhu dipaparkan dalam Metrik Hos.",
+            "celsius": "Celsius",
+            "fahrenheit": "Fahrenheit"
+          },
+          "liveInterval": {
+            "label": "Kadar kemas kini langsung",
+            "description": "Seberapa kerap CPU, memori, rangkaian dan proses disegarkan dalam tab Metrik Hos, bar alat terminal, dan widget papan pemuka dan halaman utama (yang tidak pernah lebih pantas daripada setiap 5 saat). Setiap kemas kini membaca /proc pada hos. Tidak pernah lebih pantas daripada minimum kemas kini langsung pelayan. Mati mengekalkan pensampelan biasa yang lebih perlahan.",
+            "off": "Mati",
+            "s05": "Setiap 0.5 saat",
+            "s1": "Setiap saat",
+            "s2": "Setiap 2 saat",
+            "s5": "Setiap 5 saat"
+          },
+          "backgroundGraceS": {
+            "label": "Tempoh toleransi latar belakang",
+            "description": "Lama mana halaman boleh disembunyikan (contohnya semasa anda alt-tab) sebelum Host Metrics memutuskan sambungan dari hos. Kembali dalam tempoh ini mengekalkan sambungan.",
+            "s0": "Putuskan sambungan serta-merta",
+            "s5": "5 saat",
+            "s10": "10 saat",
+            "s30": "30 saat",
+            "s60": "60 saat"
+          }
+        },
+        "host": {
+          "metricsEnabled": {
+            "label": "Kumpul metrik"
+          },
+          "metricsInterval": {
+            "label": "Selang pensampelan sejarah (saat)"
+          },
+          "enabledWidgets": {
+            "label": "Widget yang didayakan"
+          },
+          "excludedMounts": {
+            "label": "Pemasangan yang dikecualikan"
+          },
+          "monitoredMounts": {
+            "label": "Laluan yang dipantau"
+          },
+          "defaultMount": {
+            "label": "Pemasangan utama"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Metrik Hos",
+        "description": "Statistik CPU, memori, cakera, rangkaian dan GPU secara langsung, serta alat untuk menguruskan hos anda."
+      },
+      "card": {
+        "title": "Hos tersibuk",
+        "loading": "Memuatkan...",
+        "empty": "Tiada sampel terkini lagi. Hos akan dipaparkan di sini sekali metriknya dikumpulkan, seperti ketika kad status hos dibuka."
+      },
+      "operations": {
+        "health": {
+          "title": "Pemeriksaan kesihatan"
+        }
+      }
     }
   }
 }
