@@ -302,11 +302,10 @@ async function startVite() {
   });
   await vite.listen();
   vite.printUrls();
-  // Plugins with sandboxed views load this page from the backend, so it is
-  // built (and rebuilt on change) into dist/frame rather than served by Vite.
+  // Plugins with sandboxed views load this page from the backend, so the kit
+  // is built (and rebuilt on change) into dist/frame rather than served by Vite.
   void build({
-    root,
-    configFile: path.join(root, "vite.frame.config.ts"),
+    configFile: path.join(root, "packages", "plugin-kit", "vite.config.ts"),
     logLevel: "warn",
     build: { watch: {} },
   }).catch((error) => warn(`frame page build failed: ${error.message}`));

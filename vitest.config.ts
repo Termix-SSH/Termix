@@ -82,6 +82,13 @@ export default defineConfig({
         "src/backend/tests/**",
         "src/ui/tests/**",
         "src/ui/locales/**",
+        // The kit's frame runtime counts. The rest of the kit is a frozen
+        // copy of core UI code that core's own suite covers.
+        "packages/plugin-kit/scripts/**",
+        "packages/plugin-kit/tests/**",
+        "packages/plugin-kit/src/{sdk,types}/**",
+        "packages/plugin-kit/src/ui/{api,auth,components,contexts,dashboard,diagnostics,features,hooks,i18n,lib,locales,look,manage,onboarding,plugins,settings,shell,sidebar,ssh}/**",
+        "packages/plugin-kit/src/ui/main-axios.ts",
       ],
     },
     projects: [
@@ -122,6 +129,7 @@ export default defineConfig({
           include: ["scripts/**/*.test.ts"],
         },
       },
+      "packages/plugin-kit/vitest.config.ts",
     ],
   },
 });

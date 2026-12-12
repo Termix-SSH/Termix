@@ -1,6 +1,6 @@
 // What the frame CSP must allow for each feature a plugin page needs, and
 // nothing past it. The frame side of the list is in
-// src/ui/tests/plugin-frame/conformance.test.tsx.
+// packages/plugin-kit/tests/plugin-frame/conformance.test.tsx.
 import { describe, expect, it } from "vitest";
 import { pluginFrameCsp } from "../../http/security-headers.js";
 

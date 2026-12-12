@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * @termix-ssh/plugin-sdk/ui is public API, implemented by
- * src/ui/plugin-host/sdk-ui.ts. Adding to it is a contract change and
- * removing from it is a breaking one, so neither should happen by accident.
+ * @termix-ssh/plugin-sdk/ui is public API, implemented by the plugin kit's
+ * packages/plugin-kit/src/ui/plugin-host/sdk-ui.ts (what frames and the npm
+ * SDK run). Core's own src/ui/plugin-host/sdk-ui.ts serves in-page plugins and
+ * must export the same names. Adding to it is a contract change and removing
+ * from it is a breaking one, so neither should happen by accident.
  *
  * Resolves every name the module exports (through its `export *` lines too)
  * and fails when that differs from ALLOWED. A new export goes on the list in
@@ -15,8 +17,11 @@
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
-const SDK_UI = path.join(ROOT, "src", "ui", "plugin-host", "sdk-ui.ts");
-const TSCONFIG = path.join(ROOT, "tsconfig.app.json");
+const KIT = path.join(ROOT, "packages", "plugin-kit");
+const SDK_UI = path.join(KIT, "src", "ui", "plugin-host", "sdk-ui.ts");
+const TSCONFIG = path.join(KIT, "tsconfig.json");
+const CORE_SDK_UI = path.join(ROOT, "src", "ui", "plugin-host", "sdk-ui.ts");
+const CORE_TSCONFIG = path.join(ROOT, "tsconfig.app.json");
 
 const ALLOWED = [
   "DataSlot",
@@ -861,11 +866,22 @@ function compare(names, allowed = ALLOWED) {
 
 function main() {
   const fs = require("node:fs");
-  if (/^export (type )?\*/m.test(fs.readFileSync(SDK_UI, "utf8"))) {
+  for (const file of [SDK_UI, CORE_SDK_UI]) {
+    if (/^export (type )?\*/m.test(fs.readFileSync(file, "utf8"))) {
+      console.error(
+        `${path.relative(ROOT, file)} uses export *; name each export so nothing becomes public API by accident.`,
+      );
+      process.exit(1);
+    }
+  }
+  const core = compare(exportedNames(CORE_SDK_UI, CORE_TSCONFIG));
+  if (core.added.length > 0 || core.removed.length > 0) {
     console.error(
-      "sdk-ui.ts uses export *; name each export so nothing becomes public API by accident.",
+      "src/ui/plugin-host/sdk-ui.ts must export the same names as the kit's sdk-ui.ts:",
     );
-    process.exit(1);
+    for (const name of core.added) console.error(`  + ${name}`);
+    for (const name of core.removed) console.error(`  - ${name}`);
+    process.exitCode = 1;
   }
   if (process.argv.includes("--update-snapshot")) {
     fs.writeFileSync(SNAPSHOT, exportSignatures());

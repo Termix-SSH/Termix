@@ -18,13 +18,15 @@ import { fileURLToPath } from "node:url";
  * Walks up from a plugin directory to a Termix checkout, if it is in one.
  *
  * Inside the repo the SDK's browser entries and the test host resolve to
- * core's source, so a test exercises the real registries. Outside it they
+ * the plugin kit's source, so a test exercises the real registries. Outside it they
  * resolve to the builds the SDK ships in dist/host.
  */
 function findRepoRoot(startDir: string): string | null {
   let dir = startDir;
   for (;;) {
-    if (fs.existsSync(path.join(dir, "src", "ui"))) return dir;
+    if (fs.existsSync(path.join(dir, "packages", "plugin-kit", "src", "ui"))) {
+      return dir;
+    }
     const parent = path.dirname(dir);
     if (parent === dir) return null;
     dir = parent;
@@ -70,37 +72,34 @@ export function pluginVitestConfig(
   );
 
   const repoRoot = findRepoRoot(pluginDir);
-  // Inside a Termix checkout the SDK's browser entries resolve to source and
-  // the test host is core's, so renderWithApp exercises the real registries
-  // and the plugin shares one SDK instance with them.
+  const kit = repoRoot && path.join(repoRoot, "packages", "plugin-kit", "src");
+  // Inside a Termix checkout the SDK's browser entries resolve to the kit's
+  // source and the test host is the kit's, so renderWithApp exercises the
+  // real registries and the plugin shares one SDK instance with them.
   const alias: Record<string, string> = {
-    ...(repoRoot
+    ...(kit
       ? {
           "@termix-ssh/plugin-sdk/frontend": path.join(
-            repoRoot,
-            "packages",
-            "plugin-sdk",
-            "src",
+            kit,
+            "sdk",
             "frontend.ts",
           ),
           "@termix-ssh/plugin-sdk/ui": path.join(
-            repoRoot,
-            "src",
+            kit,
             "ui",
             "plugin-host",
             "sdk-ui.ts",
           ),
           "@termix-ssh/plugin-host/testing": path.join(
-            repoRoot,
-            "src",
+            kit,
             "ui",
             "plugin-host",
             "testing-host.tsx",
           ),
-          // Core's own modules behind sdk-ui and the test host import each
+          // The kit's own modules behind sdk-ui and the test host import each
           // other this way. Plugin code may not (eslint refuses it).
-          "@/types": path.join(repoRoot, "src", "types"),
-          "@": path.join(repoRoot, "src", "ui"),
+          "@/types": path.join(kit, "types"),
+          "@": path.join(kit, "ui"),
         }
       : {
           // Outside a Termix checkout: the UI kit resolves through the

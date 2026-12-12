@@ -14,6 +14,7 @@ RUN if [ -n "$SOURCE_DATE_EPOCH" ]; then cp /etc/apt/sources.list.d/debian.sourc
 
 COPY package*.json ./
 COPY packages/plugin-sdk/package.json ./packages/plugin-sdk/package.json
+COPY packages/plugin-kit/package.json ./packages/plugin-kit/package.json
 COPY .npmrc ./
 COPY vendor ./vendor
 
@@ -92,8 +93,10 @@ RUN if [ -n "$SOURCE_DATE_EPOCH" ]; then cp /etc/apt/sources.list.d/debian.sourc
 
 COPY package*.json ./
 # The plugin SDK is a workspace package core imports at runtime, so npm ci
-# has to see it to link it and install its dependencies.
+# has to see it to link it and install its dependencies. The kit only has
+# build tools, which --omit=dev leaves out, but npm ci still checks it.
 COPY packages/plugin-sdk/package.json ./packages/plugin-sdk/package.json
+COPY packages/plugin-kit/package.json ./packages/plugin-kit/package.json
 COPY .npmrc ./
 COPY vendor ./vendor
 
