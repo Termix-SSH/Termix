@@ -17,6 +17,7 @@ import {
   unregisterPluginHttp,
 } from "./http.js";
 import { PluginLoader, type LoadedPlugin } from "./loader.js";
+import { getBuiltInFeature } from "../features/list.js";
 import type { PluginPermissionContribution } from "./manifest.js";
 import { invalidatePluginPermissionCache } from "./permissions.js";
 import { setSshAuthTypeOwnerSource } from "../hosts/connect/auth-provider-registry.js";
@@ -184,6 +185,17 @@ async function seedPlugins(
   for (const plugin of loaded) {
     const manifestJson = JSON.stringify(plugin.manifest);
     const existing = await repository.findById(plugin.id);
+
+    if (
+      plugin.source === "builtin" &&
+      (existing
+        ? existing.source !== "builtin" && existing.state !== "enabled"
+        : !fresh) &&
+      getBuiltInFeature(plugin.id)?.keepsPluginOff
+    ) {
+      const { markPluginWasOff } = await import("../features/prior-state.js");
+      await markPluginWasOff(plugin.id);
+    }
 
     if (existing) {
       // Unconditionally, not just on a version change: a manifest edited

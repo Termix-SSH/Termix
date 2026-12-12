@@ -14,9 +14,12 @@ import { migrations as fileManagerMigrations } from "./file-manager/migrations.j
 import { manifest as hostMetrics } from "./host-metrics/manifest.js";
 import { migrations as hostMetricsMigrations } from "./host-metrics/migrations.js";
 import { manifest as hostStatus } from "./host-status/manifest.js";
+import { manifest as importExport } from "./import-export/manifest.js";
 import { manifest as remoteDesktop } from "./remote-desktop/manifest.js";
 import { manifest as snippets } from "./snippets/manifest.js";
 import { migrations as snippetsMigrations } from "./snippets/migrations.js";
+import { manifest as sso } from "./sso/manifest.js";
+import { migrations as ssoMigrations } from "./sso/migrations.js";
 import { manifest as sshTerminal } from "./ssh-terminal/manifest.js";
 import { migrations as sshTerminalMigrations } from "./ssh-terminal/migrations.js";
 import { manifest as totp } from "./totp/manifest.js";
@@ -52,6 +55,10 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     load: () => import("./host-status/index.js"),
   },
   {
+    manifest: importExport,
+    load: () => import("./import-export/index.js"),
+  },
+  {
     manifest: remoteDesktop,
     load: () => import("./remote-desktop/index.js"),
   },
@@ -59,6 +66,12 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: snippets,
     migrations: snippetsMigrations,
     load: () => import("./snippets/index.js"),
+  },
+  {
+    manifest: sso,
+    migrations: ssoMigrations,
+    load: () => import("./sso/index.js"),
+    keepsPluginOff: true,
   },
   {
     manifest: sshTerminal,

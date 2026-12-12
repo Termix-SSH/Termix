@@ -19,6 +19,8 @@
 - Snippets are available on every install, including saved commands, notes and secrets
 - Host stats open directly in the app: live CPU, memory, disk, network and GPU cards, history, health checks and the card grid. Saved layouts and templates are kept
 - Alerts are available on every install: email, webhook, Discord, Telegram, ntfy and mobile push channels, rules and history. Saved channels and paired phones are kept
+- Host import and export is available on every install: files from Termix, SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, exports and scheduled S3 backups. Backup settings are kept
+- Single sign-on is available on every install: OpenID Connect and SAML providers, GitHub, Google, group to role mapping and linked accounts. Existing providers keep working, and SSO that was turned off stays off
 - A plugin package that uses the id of a feature built into Termix is ignored, and its saved data is kept
 - Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work
 - Plugin screens take the app's colors from one list of theme colors

@@ -3357,6 +3357,153 @@
     "POST /plugin-api/host-metrics/metrics/unregister-viewer": {
       "access": "user",
       "permission": "host-metrics.use"
+    },
+    "DELETE /plugin-api/import-export/backup": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "GET /plugin-api/import-export/backup": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "GET /plugin-api/import-export/backup/buckets": {
+      "access": "user",
+      "permission": "import-export.use",
+      "allowed": "any",
+      "note": "Needs the Object Storage plugin and a bucket"
+    },
+    "GET /plugin-api/import-export/backup/files": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "GET /plugin-api/import-export/db/host/:id/export": {
+      "access": "user",
+      "permission": "import-export.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      },
+      "note": "Exports carry secrets, so only the owner may export"
+    },
+    "GET /plugin-api/import-export/export": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "GET /plugin-api/import-export/export/:id": {
+      "access": "user",
+      "permission": "import-export.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      },
+      "note": "Exports carry secrets, so only the owner may export"
+    },
+    "POST /plugin-api/import-export/backup/restore": {
+      "access": "user",
+      "permission": "import-export.use",
+      "allowed": "any",
+      "note": "Needs the Object Storage plugin and a bucket",
+      "destructive": true
+    },
+    "POST /plugin-api/import-export/backup/run": {
+      "access": "user",
+      "permission": "import-export.use",
+      "allowed": "any",
+      "note": "Needs the Object Storage plugin and a bucket"
+    },
+    "POST /plugin-api/import-export/bulk-import": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "POST /plugin-api/import-export/app-import": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "POST /plugin-api/import-export/ssh-config-import": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "PUT /plugin-api/import-export/backup": {
+      "access": "user",
+      "permission": "import-export.use",
+      "allowed": "any",
+      "note": "Needs the Object Storage plugin and a bucket"
+    },
+    "POST /plugin-api/sso/backchannel-logout": {
+      "access": "public",
+      "destructive": true
+    },
+    "GET /plugin-api/sso/callback": {
+      "access": "public"
+    },
+    "POST /plugin-api/sso/callback": {
+      "access": "public"
+    },
+    "GET /plugin-api/sso/config": {
+      "access": "public"
+    },
+    "GET /plugin-api/sso/links": {
+      "access": "user"
+    },
+    "DELETE /plugin-api/sso/links/:provider": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "sso.links"
+      },
+      "params": {
+        "provider": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "Removes only the caller own link",
+      "filtered": true
+    },
+    "POST /plugin-api/sso/links/start": {
+      "access": "user",
+      "destructive": true
+    },
+    "GET /plugin-api/sso/links/go/:token": {
+      "access": "user",
+      "params": {
+        "token": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "A one time address for the person who asked; with no such token every caller gets 404."
+    },
+    "GET /plugin-api/sso/providers": {
+      "access": "user",
+      "permission": "sso.manage"
+    },
+    "POST /plugin-api/sso/providers": {
+      "access": "user"
+    },
+    "DELETE /plugin-api/sso/providers/:id": {
+      "access": "user",
+      "destructive": true
+    },
+    "PUT /plugin-api/sso/providers/:id": {
+      "access": "user"
+    },
+    "GET /plugin-api/sso/start": {
+      "access": "public"
+    },
+    "POST /plugin-api/sso/saml/acs": {
+      "access": "public",
+      "note": "Only keeps an answer for a login that is waiting; anything else gets 400."
+    },
+    "GET /plugin-api/sso/saml/metadata": {
+      "access": "public"
+    },
+    "POST /plugin-api/sso/providers/saml-metadata": {
+      "access": "user",
+      "permission": "sso.manage"
     }
   },
   "seed": [

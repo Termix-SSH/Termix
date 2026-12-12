@@ -179,5 +179,11 @@ export function createFeatureContext(
         bag.add(dispose, label ?? `${id} resource`);
       },
     },
+
+    pluginWasOff: {
+      get: async () => (await import("./prior-state.js")).pluginWasOff(id),
+      clear: async () =>
+        (await import("./prior-state.js")).clearPluginWasOff(id),
+    },
   };
 }

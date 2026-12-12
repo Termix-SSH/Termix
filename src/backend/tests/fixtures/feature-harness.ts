@@ -163,6 +163,8 @@ export interface StartFeatureOptions {
   /** Short permission names the acting user holds. */
   permissions?: string[];
   headers?: Record<string, string>;
+  /** The plugin was off or missing before it became built in. */
+  pluginWasOff?: boolean;
 }
 
 function stubCoreTables(sqlite: Sqlite): void {
@@ -252,6 +254,7 @@ export async function startFeature(
   const permissions = new Set(options.permissions ?? []);
   let router: Router | null = null;
   let persisted = 0;
+  let wasOff = options.pluginWasOff === true;
 
   const log = (level: string) => (message: string) => {
     logs.push({ level, message });
@@ -312,6 +315,12 @@ export async function startFeature(
     disposables: {
       add: (dispose) => {
         disposers.push(dispose);
+      },
+    },
+    pluginWasOff: {
+      get: async () => wasOff,
+      clear: async () => {
+        wasOff = false;
       },
     },
   };

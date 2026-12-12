@@ -35,6 +35,8 @@ export interface BuiltInFeature {
   migrations?: FeatureMigrations;
   /** Imported only when the feature starts. */
   load: () => Promise<BuiltInFeatureModule>;
+  /** Turns itself off when its plugin was off or missing before the upgrade. */
+  keepsPluginOff?: boolean;
 }
 
 export interface FeatureLog {
@@ -98,6 +100,11 @@ export interface FeatureContext {
   };
   readonly disposables: {
     add(dispose: () => void | Promise<void>, label?: string): void;
+  };
+  /** Set once when the plugin was off or missing before it became built in. */
+  readonly pluginWasOff: {
+    get(): Promise<boolean>;
+    clear(): Promise<void>;
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

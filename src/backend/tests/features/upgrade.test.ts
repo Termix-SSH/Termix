@@ -116,6 +116,38 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "0e783ebbc1a2e82f6a3d8a60be32a2b83b5fb2039ae781c7d60a2967a29d4ae8",
     },
   },
+  sso: {
+    sqlite: {
+      "0001_adopt_sso_providers":
+        "0260e43e8b0fb4f75e41b7680046814ce4ae78f83fd9867e6911d78f77880ea1",
+      "0002_legacy_callback":
+        "d7f2fb32ca6e5bfd19001c399595e91abf956da71c2ad3482b93b15513eafea6",
+      "0003_drop_legacy_callback":
+        "532ef7243a163807482aa2fa818c6995fe88583d08e7361ec9337250419b4743",
+      "0004_restore_legacy_callback":
+        "b616e105d8dd7011e16950db2dd876deabb977ffaf36c1dafecbdc4de2a9f76b",
+    },
+    postgres: {
+      "0001_adopt_sso_providers":
+        "d50f9abde898298df78b1f411901e13a4345c79f809d0f994e0e06f0401fd73e",
+      "0002_legacy_callback":
+        "f27ece50d5826d5ed2d2949594ea67578c40d630f0d9fcef9fa7e30359a01b9f",
+      "0003_drop_legacy_callback":
+        "532ef7243a163807482aa2fa818c6995fe88583d08e7361ec9337250419b4743",
+      "0004_restore_legacy_callback":
+        "30cfda73bb1bc1ad1a54fb2a70129732b6eaa86dca90302eeb12b1d674daf84e",
+    },
+    mysql: {
+      "0001_adopt_sso_providers":
+        "05f645ef5d01fb7f89be017476faf8893c72a1b5a8ec8eb532f5166cc1381a1e",
+      "0002_legacy_callback":
+        "172eb1718804c8545da03c8bd248bfa212c0740820e8e49d96196a07283f55ac",
+      "0003_drop_legacy_callback":
+        "11d5f01acc7389f6ab9b5a724de98e2144b2097312c04c0653995089b29c8c6e",
+      "0004_restore_legacy_callback":
+        "f0fe3a072215f6bbf63e6dd01f843391a069a43152a6d3b12a6ffbf0f03c28cb",
+    },
+  },
   tunnels: {
     sqlite: {
       "0001_adopt_c2s_tunnel_presets":
