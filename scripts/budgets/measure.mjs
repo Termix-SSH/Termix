@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 import {
+  SETUP_BUTTONS,
   backendRssMb,
   countRequests,
   lowestSample,
@@ -123,16 +124,18 @@ async function jsHeapMb(page) {
  * button pressed until none shows for a few seconds.
  */
 async function finishSetup(page) {
-  const button = page.getByRole("button", {
-    name: /^(Skip setup|Not now|Done)$/,
-  });
+  const buttons = SETUP_BUTTONS.map((name) =>
+    page.getByRole("button", { name }),
+  );
   const stage = page.locator('[data-slot="tab-stage"]');
   const end = Date.now() + maxWaitMs;
   let pressed = false;
   let stageAt = 0;
   let quietSince = Date.now();
   while (Date.now() < end) {
-    if (await button.count()) {
+    let button = null;
+    for (const b of buttons) if (!button && (await b.count())) button = b;
+    if (button) {
       pressed = true;
       await button
         .first()

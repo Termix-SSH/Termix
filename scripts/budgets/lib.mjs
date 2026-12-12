@@ -53,6 +53,12 @@ export function backendRssMb(processes) {
   return Math.round(total);
 }
 
+/**
+ * Setup buttons the budget run presses, in order. Skipping comes first; the
+ * plugin choice step has only Next, which keeps the recommended plugins.
+ */
+export const SETUP_BUTTONS = [/^(Skip setup|Not now|Done)$/, /^Next$/];
+
 export const BUDGET_FIELDS = [
   "framesAfterLogin",
   "jsHeapMb",

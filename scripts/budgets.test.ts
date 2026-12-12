@@ -7,9 +7,18 @@ import {
   overBudget,
   parseArgs,
   requestKey,
+  SETUP_BUTTONS,
 } from "./budgets/lib.mjs";
 
 describe("budget scripts", () => {
+  it("skips setup before pressing Next on the plugin choice", () => {
+    const pick = (labels: string[]) =>
+      SETUP_BUTTONS.map((re) => labels.find((l) => re.test(l))).find(Boolean);
+    expect(pick(["Next", "Skip setup"])).toBe("Skip setup");
+    expect(pick(["Back", "Next"])).toBe("Next");
+    expect(pick(["Next step"])).toBeUndefined();
+  });
+
   it("reads flags", () => {
     expect(
       parseArgs(["--url", "http://x", "--warm", "--out", "r.json"]),
