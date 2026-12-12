@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
 import { envOverride, posthogConfig } from "./config.js";
 import { buildPayload, isEnabled, readSettings } from "./collect.js";
@@ -46,13 +47,15 @@ export function createReporter(
     return new Date(Date.parse(lastSentAt) + REPORT_INTERVAL_MS).toISOString();
   }
 
-  async function send(): Promise<SendResult> {
+  async function send(options: { force?: boolean } = {}): Promise<SendResult> {
     if (!isEnabled(await readSettings(ctx), env)) {
       return { sent: false, reason: "disabled" };
     }
-    const due = await nextDueAt();
-    if (due && Date.parse(due) > now()) {
-      return { sent: false, reason: "not-due" };
+    if (!options.force) {
+      const due = await nextDueAt();
+      if (due && Date.parse(due) > now()) {
+        return { sent: false, reason: "not-due" };
+      }
     }
 
     const attemptAt = new Date(now()).toISOString();
@@ -101,6 +104,12 @@ export function createReporter(
 
     async preview() {
       return (await buildPayload(ctx, usage, env)).payload;
+    },
+
+    async resetInstanceId(): Promise<string> {
+      const id = randomUUID();
+      await ctx.settings.set("instanceId", id);
+      return id;
     },
   };
 }

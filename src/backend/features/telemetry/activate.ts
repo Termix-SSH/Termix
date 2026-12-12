@@ -14,6 +14,7 @@ type Env = Record<string, string | undefined>;
 export interface ActivateOptions {
   /** The plugin was off or missing before the upgrade, so stats stay off. */
   pluginWasOff?: boolean;
+  pluginTabs?: () => string[];
   env?: Env;
 }
 
@@ -24,7 +25,7 @@ export async function activate(
   const env = options.env ?? process.env;
   if (options.pluginWasOff) await ctx.settings.set("enabled", false);
 
-  const usage = createUsageStore(ctx.kv);
+  const usage = createUsageStore(ctx.kv, options.pluginTabs);
   const reporter = createReporter(ctx, usage, env);
 
   const check = async () => {

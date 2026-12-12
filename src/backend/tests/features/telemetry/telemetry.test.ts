@@ -185,6 +185,20 @@ describe("usage counts", () => {
 });
 
 describe("reporting", () => {
+  it("excludes unknown counter names retained from an earlier install", async () => {
+    const { mock, reporter } = await setup();
+    await mock.ctx.kv.set("usage", {
+      "tab.terminal": 1,
+      "feature.alice": 3,
+      "host.example.org": 1,
+    });
+    const { properties } = await reporter.preview();
+    expect(properties.features_opened).toEqual([]);
+    expect(properties.used_tab_terminal).toBe(1);
+    expect(properties).not.toHaveProperty("used_feature_alice");
+    expect(properties).not.toHaveProperty("used_host_example_org");
+  });
+
   it("sends a full report with every section on", async () => {
     const { mock, usage, sent } = await setup();
     await usage.add({ "tab.terminal": 3 });
@@ -354,7 +368,7 @@ describe("reporting", () => {
 });
 
 describe("routes", () => {
-  it("serves status and preview to a manager", async () => {
+  it("serves status, preview, send and reset to a manager", async () => {
     const { call, sent } = await setup();
 
     const preview = await call("GET", "/preview");
@@ -363,13 +377,26 @@ describe("routes", () => {
     expect(preview.body).not.toHaveProperty("api_key");
     expect(sent).toEqual([]);
 
+    expect((await call("POST", "/send")).body).toEqual({ sent: true });
     const status = await call("GET", "/status");
     expect(status.body).toMatchObject({
       enabled: true,
       locked: false,
       lastError: null,
-      lastSentAt: null,
     });
+    expect(status.body.lastSentAt).toBeTruthy();
+    expect(status.body.nextDueAt).toBeTruthy();
+
+    const before = status.body.instanceId;
+    const reset = await call("POST", "/reset-id");
+    expect(reset.body.instanceId).not.toBe(before);
+  });
+
+  it("answers 502 when the report cannot be delivered", async () => {
+    const { call } = await setup({ status: 503 });
+    const response = await call("POST", "/send");
+    expect(response.status).toBe(502);
+    expect(response.body.error).toBe("Could not deliver usage statistics");
   });
 
   it("keeps the admin routes from users without manage", async () => {
@@ -377,6 +404,8 @@ describe("routes", () => {
     for (const [method, path] of [
       ["GET", "/status"],
       ["GET", "/preview"],
+      ["POST", "/send"],
+      ["POST", "/reset-id"],
     ]) {
       expect((await call(method, path)).status).toBe(403);
     }
@@ -388,7 +417,12 @@ describe("routes", () => {
     expect((await call("GET", "/usage/config")).body).toEqual({ track: true });
 
     await call("POST", "/usage", {
-      features: { "tab.terminal": 2, "BAD!": 5 },
+      features: {
+        "tab.terminal": 2,
+        "BAD!": 5,
+        "tab.my-server": 4,
+        "feature.alice": 1,
+      },
     });
     expect(await usage.read()).toEqual({ "tab.terminal": 2 });
 

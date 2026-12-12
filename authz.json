@@ -3762,6 +3762,16 @@
       "access": "user",
       "permission": "telemetry.manage"
     },
+    "POST /plugin-api/telemetry/reset-id": {
+      "access": "user",
+      "permission": "telemetry.manage",
+      "destructive": true
+    },
+    "POST /plugin-api/telemetry/send": {
+      "access": "user",
+      "permission": "telemetry.manage",
+      "destructive": true
+    },
     "GET /plugin-api/telemetry/status": {
       "access": "user",
       "permission": "telemetry.manage"
