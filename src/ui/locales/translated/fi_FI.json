@@ -6347,6 +6347,40 @@
         "name": "Yksittäinen kirjautuminen",
         "description": "Kirjaudu sisään mille tahansa OpenID Connect- tai SAML-tarjoajalle, GitHubille tai Googlelle."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Hallinnoi käyttötilastoja"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Jaa anonyymejä käyttötilastoja",
+          "description": "Lähettää kerran päivässä pienen anonyymin yhteenviiton Termixin parantamiseksi. Se ei koskaan sisällä käyttäjänimiä, isäntänimiä tai kirjautumistietoja."
+        },
+        "shareFeatureUsage": {
+          "label": "Sisällytä ominaisuuksieni käyttö",
+          "description": "Laskee, millaisia välilehtiä avaat anonyymeissä käyttötilastoissa. Sinusta tai isäntistäsi ei lähetetä mitään tietoja."
+        }
+      },
+      "status": {
+        "title": "Tila",
+        "on": "Käyttötilastojen jakaminen kerran päivässä",
+        "off": "Käyttötilastoja ei jaeta",
+        "lockedOn": "Ote ENABLE_TELEMETRY-ympäristömuuttujalla. Muuta sitä siellä.",
+        "lockedOff": "Poistettu käytöstä ENABLE_TELEMETRY-ympäristömuuttujalla. Muuta sitä siellä.",
+        "lastSent": "Viimeksi lähetetty {{date}}",
+        "neverSent": "Ei vielä lähetetty",
+        "lastError": "Viimeisin yritys epäonnistui: {{error}}",
+        "preview": "Esikatsele raporttia",
+        "previewDescription": "Tämä on täsmälleen se, mitä lähetettäisiin nyt.",
+        "loadFailed": "Käyttötilastojen tilaa ei voitu ladata"
+      },
+      "plugin": {
+        "name": "Käyttötilastot",
+        "description": "Lähettää pienen anonyymin päivittäisen raportin, jotta voimme nähdä, miten Termixiä käytetään."
+      }
     }
   }
 }

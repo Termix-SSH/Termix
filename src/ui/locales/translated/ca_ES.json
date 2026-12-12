@@ -6472,6 +6472,40 @@
         "name": "Inici de sessió únic",
         "description": "Inicieu sessió amb qualsevol proveïdor d'OpenID Connect o SAML, GitHub o Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Gestionar les estadístiques d'ús"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Compartir estadístiques d'ús anònimes",
+          "description": "Envia un petit resum anònim un cop al dia per ajudar a millorar Termix. Mai inclou noms d'usuari, noms d'amfitrió ni credencials."
+        },
+        "shareFeatureUsage": {
+          "label": "Incloure el meu ús de les funcions",
+          "description": "Compta quins tipus de pestanyes obres a les estadístiques d'ús anònimes. No s'envia res sobre tu o els teus amfitrions."
+        }
+      },
+      "status": {
+        "title": "Estat",
+        "on": "Compartint estadístiques d'ús un cop al dia",
+        "off": "No es comparteixen estadístiques d'ús",
+        "lockedOn": "Activat per la variable d'entorn ENABLE_TELEMETRY. Canvia-ho allà.",
+        "lockedOff": "Desactivat per la variable d'entorn ENABLE_TELEMETRY. Canvia-ho allà.",
+        "lastSent": "Últim enviament {{date}}",
+        "neverSent": "Encara no s'ha enviat",
+        "lastError": "L'últim intent ha fallat: {{error}}",
+        "preview": "Vista prèvia de l'informe",
+        "previewDescription": "Això és exactament el que s'enviaria ara mateix.",
+        "loadFailed": "No s'ha pogut carregar l'estat de les estadístiques d'ús"
+      },
+      "plugin": {
+        "name": "Estadístiques d'ús",
+        "description": "Envia un petit informe diari anònim perquè puguem veure com s'utilitza Termix."
+      }
     }
   }
 }

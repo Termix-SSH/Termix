@@ -6347,6 +6347,40 @@
         "name": "Single sign-on",
         "description": "Log ind med enhver OpenID Connect- eller SAML-udbyder, GitHub eller Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Administrer brugsstatistik"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Del anonym brugsstatistik",
+          "description": "Sender en lille anonym opsummering en gang om dagen for at hjælpe med at forbedre Termix. Den indeholder aldrig brugernavne, værtsnavne eller loginoplysninger."
+        },
+        "shareFeatureUsage": {
+          "label": "Inkluder min funktionsbrug",
+          "description": "Tæller, hvilke typer faner du åbner, i den anonyme brugsstatistik. Der sendes intet om dig eller dine værter."
+        }
+      },
+      "status": {
+        "title": "Status",
+        "on": "Del brugsstatistik en gang om dagen",
+        "off": "Deler ikke brugsstatistik",
+        "lockedOn": "Slået til af miljøvariablen ENABLE_TELEMETRY. Ændr den der.",
+        "lockedOff": "Slået fra af miljøvariablen ENABLE_TELEMETRY. Ændr den der.",
+        "lastSent": "Sidst sendt {{date}}",
+        "neverSent": "Ikke sendt endnu",
+        "lastError": "Sidste forsøg mislykkedes: {{error}}",
+        "preview": "Forhåndsvis rapport",
+        "previewDescription": "Dette er præcis, hvad der ville blive sendt lige nu.",
+        "loadFailed": "Kunne ikke indlæse status for brugsstatistik"
+      },
+      "plugin": {
+        "name": "Brugsstatistik",
+        "description": "Sender en lille anonym daglig rapport, så vi kan se, hvordan Termix bruges."
+      }
     }
   }
 }

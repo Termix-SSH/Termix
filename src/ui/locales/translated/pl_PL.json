@@ -6597,6 +6597,40 @@
         "name": "Logowanie jednokrotne",
         "description": "Loguj się za pomocą dowolnego dostawcy OpenID Connect lub SAML, GitHub lub Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Zarządzaj statystykami użycia"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Udostępniaj anonimowe statystyki użycia",
+          "description": "Raz dziennie wysyła krótkie, anonimowe podsumowanie, aby pomóc w ulepszaniu Termix. Nigdy nie zawiera nazw użytkowników, nazw hostów ani danych logowania."
+        },
+        "shareFeatureUsage": {
+          "label": "Dołącz moje statystyki użycia funkcji",
+          "description": "Zlicza, jakie rodzaje kart otwierasz, w ramach anonimowych statystyk użycia. Nie wysyłamy żadnych danych dotyczących Ciebie ani Twoich hostów."
+        }
+      },
+      "status": {
+        "title": "Status",
+        "on": "Udostępnianie statystyk użycia raz dziennie",
+        "off": "Nie udostępniaj statystyk użycia",
+        "lockedOn": "Włączone przez zmienną środowiskową ENABLE_TELEMETRY. Zmień ją tam.",
+        "lockedOff": "Wyłączone przez zmienną środowiskową ENABLE_TELEMETRY. Zmień ją tam.",
+        "lastSent": "Ostatnio wysłano {{date}}",
+        "neverSent": "Nie wysłano jeszcze",
+        "lastError": "Ostatnia próba nie powiodła się: {{error}}",
+        "preview": "Podgląd raportu",
+        "previewDescription": "To jest dokładnie to, co zostanie wysłane teraz.",
+        "loadFailed": "Nie udało się załadować statusu statystyk użycia"
+      },
+      "plugin": {
+        "name": "Statystyki użycia",
+        "description": "Wysyła krótką, anonimową codzienną raport, abyśmy mogli zobaczyć, jak Termix jest używany."
+      }
     }
   }
 }

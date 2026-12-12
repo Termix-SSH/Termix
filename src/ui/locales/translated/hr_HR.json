@@ -6472,6 +6472,40 @@
         "name": "Jedinstvena prijava",
         "description": "Prijavite se s bilo kojim OpenID Connect ili SAML pružateljem, GitHubom ili Googleom."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Upravljaj statistikom korištenja"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Dijeli anonimne statistike korištenja",
+          "description": "Jednom dnevno šalje mali anoniman sažetak kako bi se poboljšao Termix. Nikada ne uključuje korisnička imena, imena hostova ili vjerodajnice."
+        },
+        "shareFeatureUsage": {
+          "label": "Uključi moje korištenje značajki",
+          "description": "Broji koje vrste kartica otvarate u anonimnim statistikama korištenja. Ništa o vama ili vašim hostovima se ne šalje."
+        }
+      },
+      "status": {
+        "title": "Status",
+        "on": "Dijeljenje statistika korištenja jednom dnevno",
+        "off": "Ne dijeli statistike korištenja",
+        "lockedOn": "Uključeno putem varijable okoline ENABLE_TELEMETRY. Promijenite je tamo.",
+        "lockedOff": "Isključeno putem varijable okoline ENABLE_TELEMETRY. Promijenite je tamo.",
+        "lastSent": "Posljednje slanje {{date}}",
+        "neverSent": "Još nije poslano",
+        "lastError": "Posljednji pokušaj nije uspio: {{error}}",
+        "preview": "Pregled izvješća",
+        "previewDescription": "Ovo je točno ono što bi se sada poslalo.",
+        "loadFailed": "Nije moguće učitati status statistika korištenja"
+      },
+      "plugin": {
+        "name": "Statistike korištenja",
+        "description": "Šalje kratki anonimni dnevni izvještaj kako bismo vidjeli kako se Termix koristi."
+      }
     }
   }
 }

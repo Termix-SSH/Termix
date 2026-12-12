@@ -6597,6 +6597,40 @@
         "name": "Jednorazové prihlásenie",
         "description": "Prihláste sa pomocou akéhokoľvek poskytovateľa OpenID Connect alebo SAML, GitHubu alebo Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Spravovať štatistiky používania"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Zdieľať anonymné štatistiky používania",
+          "description": "Raz denne odosiela malú anonymnú súhrnnú správu, ktorá pomáha zlepšovať Termix. Nikdy neobsahuje používateľské mená, názvy hostiteľov ani prihlasovacie údaje."
+        },
+        "shareFeatureUsage": {
+          "label": "Zahrnúť moje používanie funkcií",
+          "description": "Počíta, aké typy kariet otvárate, v anonymných štatistikách používania. Neodosielajú sa žiadne informácie o vás ani o vašich hostiteľoch."
+        }
+      },
+      "status": {
+        "title": "Stav",
+        "on": "Zdieľanie štatistík používania raz denne",
+        "off": "Štatistiky používania sa nezdieľajú",
+        "lockedOn": "Zapnuté prostrednou premennou ENABLE_TELEMETRY. Zmeňte ju tam.",
+        "lockedOff": "Vypnuté prostrednou premennou ENABLE_TELEMETRY. Zmeňte ju tam.",
+        "lastSent": "Naposledy odoslané {{date}}",
+        "neverSent": "Zatiaľ neodoslané",
+        "lastError": "Posledný pokus zlyhal: {{error}}",
+        "preview": "Náhľad správy",
+        "previewDescription": "Presne toto by sa odoslalo práve teraz.",
+        "loadFailed": "Nepodarilo sa načítať stav štatistík používania"
+      },
+      "plugin": {
+        "name": "Štatistiky používania",
+        "description": "Odošle malú anonymnú dennú správu, aby sme videli, ako sa Termix používa."
+      }
     }
   }
 }

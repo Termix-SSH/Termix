@@ -6347,6 +6347,40 @@
         "name": "Egyszerű bejelentkezés",
         "description": "Bejelentkezés bármely OpenID Connect vagy SAML szolgáltatóval, GitHubbal vagy Google-lal."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Használati statisztikák kezelése"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Névtelen használati statisztikák megosztása",
+          "description": "Naponta egyszer küld egy kis, névtelen összefoglalót a Termix fejlesztése érdekében. Soha nem tartalmaz felhasználóneveket, hosztneveket vagy hitelesítő adatokat."
+        },
+        "shareFeatureUsage": {
+          "label": "Saját funkcióhasználat belefoglalása",
+          "description": "Nyomon követi, milyen típusú lapokat nyit meg a névtelen használati statisztikákban. Semmi sem kerül elküldésről rólad vagy a hosztjaidról."
+        }
+      },
+      "status": {
+        "title": "Állapot",
+        "on": "Használati statisztikák naponta egyszeri megosztása",
+        "off": "Használati statisztikák nem kerülnek megosztásra",
+        "lockedOn": "Az ENABLE_TELEMETRY környezeti változó kapcsolta be. Ott módosítsa.",
+        "lockedOff": "Az ENABLE_TELEMETRY környezeti változó kapcsolta ki. Ott módosítsa.",
+        "lastSent": "Utolsó küldés: {{date}}",
+        "neverSent": "Még nem került elküldésre",
+        "lastError": "Az utolsó kísérlet sikertelen: {{error}}",
+        "preview": "Jelentés előnézete",
+        "previewDescription": "Pontosan ez kerülne elküldésre most.",
+        "loadFailed": "Nem sikerült betölteni a használati statisztikák állapotát"
+      },
+      "plugin": {
+        "name": "Használati statisztikák",
+        "description": "Küld egy kis, névtelen napi jelentést, hogy lássuk, hogyan használják a Termixet."
+      }
     }
   }
 }

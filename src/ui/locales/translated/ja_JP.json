@@ -6222,6 +6222,40 @@
         "name": "シングルサインオン",
         "description": "任意の OpenID Connect または SAML プロバイダー、GitHub、Google でサインインできます。"
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "使用統計の管理"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "匿名の使用統計を共有する",
+          "description": "Termix の改善を目的に、1日1回小さな匿名のサマリーを送信します。ユーザー名、ホスト名、認証情報は一切含まれません。"
+        },
+        "shareFeatureUsage": {
+          "label": "自分の機能使用状況を含める",
+          "description": "匿名の使用統計で、どの種類のタブを開いたかをカウントします。あなたやあなたのホストに関する情報は一切送信されません。"
+        }
+      },
+      "status": {
+        "title": "ステータス",
+        "on": "1日1回使用統計を共有しています",
+        "off": "使用統計を共有していません",
+        "lockedOn": "ENABLE_TELEMETRY 環境変数によってオンになっています。そこで変更してください。",
+        "lockedOff": "ENABLE_TELEMETRY 環境変数によってオフになっています。そこで変更してください。",
+        "lastSent": "最終送信日: {{date}}",
+        "neverSent": "まだ送信されていません",
+        "lastError": "最終試行が失敗しました: {{error}}",
+        "preview": "レポートのプレビュー",
+        "previewDescription": "これは今すぐ送信される内容そのものです。",
+        "loadFailed": "使用統計のステータスを読み込めませんでした"
+      },
+      "plugin": {
+        "name": "使用統計",
+        "description": "Termix の利用状況を確認するために、小さな匿名のデイリーレポートを送信します。"
+      }
     }
   }
 }

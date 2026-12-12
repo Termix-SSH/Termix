@@ -6472,6 +6472,40 @@
         "name": "Autentificare unică",
         "description": "Autentificare cu orice furnizor OpenID Connect sau SAML, GitHub sau Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Gestionează statisticile de utilizare"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Partajează statisticile anonime de utilizare",
+          "description": "Trimite o scurtă sinteză anonimă o dată pe zi pentru a îmbunătăți Termix. Nu include niciodată nume de utilizator, nume de gazdă sau date de autentificare."
+        },
+        "shareFeatureUsage": {
+          "label": "Include utilizarea mea a funcțiilor",
+          "description": "Numără ce tipuri de file deschideți în statisticile anonime de utilizare. Nimic despre dumneavoastră sau despre gazdele dumneavoastră nu este trimis."
+        }
+      },
+      "status": {
+        "title": "Stare",
+        "on": "Se partajează statisticile de utilizare o dată pe zi",
+        "off": "Nu se partajează statisticile de utilizare",
+        "lockedOn": "Activat prin variabila de mediu ENABLE_TELEMETRY. Modificați-o acolo.",
+        "lockedOff": "Dezactivat prin variabila de mediu ENABLE_TELEMETRY. Modificați-o acolo.",
+        "lastSent": "Ultima trimitere: {{date}}",
+        "neverSent": "Încă nu a fost trimis",
+        "lastError": "Ultima încercare a eșuat: {{error}}",
+        "preview": "Previzualizează raportul",
+        "previewDescription": "Acesta este exact ceea ce ar fi trimis chiar acum.",
+        "loadFailed": "Nu s-a putut încărca starea statisticilor de utilizare"
+      },
+      "plugin": {
+        "name": "Statistici de utilizare",
+        "description": "Trimite un raport zilnic mic și anonim, astfel încât să putem vedea cum este utilizat Termix."
+      }
     }
   }
 }

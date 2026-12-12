@@ -6222,6 +6222,40 @@
         "name": "Single sign-on",
         "description": "Masuk dengan penyedia OpenID Connect atau SAML apa pun, GitHub, atau Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Kelola statistik penggunaan"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Bagikan statistik penggunaan anonim",
+          "description": "Mengirim ringkasan anonim kecil sekali sehari untuk membantu meningkatkan Termix. Tidak pernah menyertakan nama pengguna, nama host, atau kredensial."
+        },
+        "shareFeatureUsage": {
+          "label": "Sertakan penggunaan fitur saya",
+          "description": "Menghitung jenis tab apa yang Anda buka dalam statistik penggunaan anonim. Tidak ada informasi tentang Anda atau host Anda yang dikirim."
+        }
+      },
+      "status": {
+        "title": "Status",
+        "on": "Membagikan statistik penggunaan sekali sehari",
+        "off": "Tidak membagikan statistik penggunaan",
+        "lockedOn": "Diaktifkan oleh variabel lingkungan ENABLE_TELEMETRY. Ubah di sana.",
+        "lockedOff": "Dimatikan oleh variabel lingkungan ENABLE_TELEMETRY. Ubah di sana.",
+        "lastSent": "Terakhir dikirim {{date}}",
+        "neverSent": "Belum dikirim",
+        "lastError": "Percobaan terakhir gagal: {{error}}",
+        "preview": "Pratinjau laporan",
+        "previewDescription": "Ini adalah persis apa yang akan dikirim sekarang.",
+        "loadFailed": "Tidak dapat memuat status statistik penggunaan"
+      },
+      "plugin": {
+        "name": "Statistik Penggunaan",
+        "description": "Mengirim laporan harian anonim kecil agar kami dapat melihat bagaimana Termix digunakan."
+      }
     }
   }
 }

@@ -21,6 +21,7 @@ import {
 } from "../plugin-choices";
 import { DocsLink } from "@/components/docs-link";
 import { pluginDescription, pluginName } from "@/lib/plugin-i18n";
+import { FirstRunLine } from "@/features/telemetry/FirstRunLine";
 
 const CATEGORY_ORDER = [
   "Terminal",
@@ -351,6 +352,8 @@ export function PluginsStep({
           })}
         </div>
       )}
+
+      <FirstRunLine />
 
       {applying && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground">

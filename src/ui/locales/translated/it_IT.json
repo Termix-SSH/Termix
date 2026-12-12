@@ -6472,6 +6472,40 @@
         "name": "Single sign-on",
         "description": "Accedi con qualsiasi provider OpenID Connect o SAML, GitHub o Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Gestisci le statistiche di utilizzo"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Condividi statistiche di utilizzo anonime",
+          "description": "Invia un breve riepilogo anonimo una volta al giorno per aiutare a migliorare Termix. Non include mai nomi utente, nomi host o credenziali."
+        },
+        "shareFeatureUsage": {
+          "label": "Includi il mio utilizzo delle funzionalità",
+          "description": "Conta quali tipi di scheda apri nelle statistiche di utilizzo anonime. Non vengono inviati dati su di te o sui tuoi host."
+        }
+      },
+      "status": {
+        "title": "Stato",
+        "on": "Condivisione delle statistiche di utilizzo una volta al giorno",
+        "off": "Statistiche di utilizzo non condivise",
+        "lockedOn": "Attivato dalla variabile di ambiente ENABLE_TELEMETRY. Modificala lì.",
+        "lockedOff": "Disattivato dalla variabile di ambiente ENABLE_TELEMETRY. Modificala lì.",
+        "lastSent": "Ultimo invio {{date}}",
+        "neverSent": "Non ancora inviato",
+        "lastError": "Ultimo tentativo fallito: {{error}}",
+        "preview": "Anteprima report",
+        "previewDescription": "Questo è esattamente ciò che verrebbe inviato in questo momento.",
+        "loadFailed": "Impossibile caricare lo stato delle statistiche di utilizzo"
+      },
+      "plugin": {
+        "name": "Statistiche di utilizzo",
+        "description": "Invia un breve report giornaliero anonimo in modo che possiamo vedere come viene utilizzato Termix."
+      }
     }
   }
 }

@@ -376,17 +376,6 @@
       "tier": "full"
     },
     {
-      "id": "telemetry",
-      "source": "tmxplug",
-      "url": "https://github.com/Termix-SSH/Plugin-Telemetry/releases/download/v1.1.0/telemetry-1.1.0.tmxplug",
-      "sha256": "5643a9ae5100f6551faf9c1a4d62043ecd9006325d21b6ea4081f0aa84586a9b",
-      "tier": "standard",
-      "onboarding": {
-        "recommended": true,
-        "consent": true
-      }
-    },
-    {
       "id": "terminal-layout",
       "source": "tmxplug",
       "url": "https://github.com/Termix-SSH/Plugin-Terminal-Layout/releases/download/v1.0.2/terminal-layout-1.0.2.tmxplug",

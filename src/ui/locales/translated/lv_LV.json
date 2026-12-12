@@ -6472,6 +6472,40 @@
         "name": "Vienreizēja pieteikšanās",
         "description": "Pieslēdzieties ar jebkuru OpenID Connect vai SAML pakalpojumu sniedzēju, GitHub vai Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Pārvaldīt lietošanas statistiku"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Kopīgot anonīmu lietošanas statistiku",
+          "description": "Reizi dienā nosūta nelielu anonīmu kopsavilkumu, lai palīdzētu uzlabot Termix. Tajā nekad netiek iekļauti lietotājvārdi, resursdatoru nosaukumi vai pieteikšanās dati."
+        },
+        "shareFeatureUsage": {
+          "label": "Iekļaut manu funkciju lietošanu",
+          "description": "Saskaita, kāda veida cilnes atverat anonīmajā lietošanas statistikā. Par jums vai jūsu resursdatoriem nekas netiek nosūtīts."
+        }
+      },
+      "status": {
+        "title": "Statuss",
+        "on": "Lietošanas statistika tiek kopīgota reizi dienā",
+        "off": "Lietošanas statistika netiek kopīgota",
+        "lockedOn": "Ieslēgts ar vides mainīgo ENABLE_TELEMETRY. Mainiet to tur.",
+        "lockedOff": "Izslēgts ar vides mainīgo ENABLE_TELEMETRY. Mainiet to tur.",
+        "lastSent": "Pēdējoreiz nosūtīts {{date}}",
+        "neverSent": "Vēl nav nosūtīts",
+        "lastError": "Pēdējais mēģinājums neizdevās: {{error}}",
+        "preview": "Priekšskatīt ziņojumu",
+        "previewDescription": "Tieši šis būtu nosūtīts šobrīd.",
+        "loadFailed": "Neizdevās ielādēt lietošanas statistikas statusu"
+      },
+      "plugin": {
+        "name": "Lietošanas statistika",
+        "description": "Nosūta nelielu anonīmu ikdienas ziņojumu, lai mēs varētu redzēt, kā tiek izmantots Termix."
+      }
     }
   }
 }

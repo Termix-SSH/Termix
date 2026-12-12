@@ -6472,6 +6472,40 @@
         "name": "Login único",
         "description": "Faça login com qualquer provedor OpenID Connect ou SAML, GitHub ou Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Gerenciar estatísticas de uso"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Compartilhar estatísticas de uso anônimas",
+          "description": "Envia um pequeno resumo anônimo uma vez por dia para ajudar a melhorar o Termix. Nunca inclui nomes de usuário, nomes de host ou credenciais."
+        },
+        "shareFeatureUsage": {
+          "label": "Incluir meu uso de recursos",
+          "description": "Conta quais tipos de guias você abre nas estatísticas de uso anônimas. Nada sobre você ou seus hosts é enviado."
+        }
+      },
+      "status": {
+        "title": "Status",
+        "on": "Compartilhando estatísticas de uso uma vez por dia",
+        "off": "Não compartilhando estatísticas de uso",
+        "lockedOn": "Ativado pela variável de ambiente ENABLE_TELEMETRY. Altere lá.",
+        "lockedOff": "Desativado pela variável de ambiente ENABLE_TELEMETRY. Altere lá.",
+        "lastSent": "Último envio em {{date}}",
+        "neverSent": "Ainda não enviado",
+        "lastError": "Última tentativa falhou: {{error}}",
+        "preview": "Visualizar relatório",
+        "previewDescription": "Isso é exatamente o que seria enviado agora.",
+        "loadFailed": "Não foi possível carregar o status das estatísticas de uso"
+      },
+      "plugin": {
+        "name": "Estatísticas de Uso",
+        "description": "Envia um pequeno relatório diário anônimo para que possamos ver como o Termix está sendo usado."
+      }
     }
   }
 }

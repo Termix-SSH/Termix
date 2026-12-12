@@ -6222,6 +6222,40 @@
         "name": "Đăng nhập đơn",
         "description": "Đăng nhập bằng bất kỳ nhà cung cấp OpenID Connect hoặc SAML nào, GitHub hoặc Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Quản lý thống kê sử dụng"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Chia sẻ thống kê sử dụng ẩn danh",
+          "description": "Gửi một bản tóm tắt ẩn danh nhỏ mỗi ngày để giúp cải thiện Termix. Dữ liệu này không bao giờ bao gồm tên người dùng, tên máy chủ hoặc thông tin đăng nhập."
+        },
+        "shareFeatureUsage": {
+          "label": "Bao gồm việc sử dụng tính năng của tôi",
+          "description": "Đếm các loại tab bạn mở trong thống kê sử dụng ẩn danh. Không có thông tin gì về bạn hoặc máy chủ của bạn được gửi đi."
+        }
+      },
+      "status": {
+        "title": "Trạng thái",
+        "on": "Đang chia sẻ thống kê sử dụng mỗi ngày",
+        "off": "Không chia sẻ thống kê sử dụng",
+        "lockedOn": "Được bật bởi biến môi trường ENABLE_TELEMETRY. Hãy thay đổi nó ở đó.",
+        "lockedOff": "Được tắt bởi biến môi trường ENABLE_TELEMETRY. Hãy thay đổi nó ở đó.",
+        "lastSent": "Lần gửi cuối cùng {{date}}",
+        "neverSent": "Chưa gửi",
+        "lastError": "Lần thử gần nhất thất bại: {{error}}",
+        "preview": "Xem trước báo cáo",
+        "previewDescription": "Đây chính xác là dữ liệu sẽ được gửi ngay bây giờ.",
+        "loadFailed": "Không thể tải trạng thái thống kê sử dụng"
+      },
+      "plugin": {
+        "name": "Thống kê sử dụng",
+        "description": "Gửi báo cáo hàng ngày ẩn danh nhỏ gọn để chúng tôi có thể theo dõi cách Termix được sử dụng."
+      }
     }
   }
 }

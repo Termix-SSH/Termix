@@ -6347,6 +6347,40 @@
         "name": "Enkele aanmelding",
         "description": "Meld aan met enige OpenID Connect- of SAML-lewerder, GitHub of Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Bestuur gebruiksstatistieke"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Deel anonieme gebruiksstatistieke",
+          "description": "Stuur 'n klein anonieme opsomming een keer per dag om Termix te verbeter. Dit sluit nooit gebruikersname, gasheername of inlogbesonderhede in nie."
+        },
+        "shareFeatureUsage": {
+          "label": "Sluit my funksiegebruik in",
+          "description": "Tel watter tipes oortjies jy in die anonieme gebruiksstatistieke oopmaak. Niks oor jou of jou gasheer word gestuur nie."
+        }
+      },
+      "status": {
+        "title": "Status",
+        "on": "Deel gebruiksstatistieke een keer per dag",
+        "off": "Deel nie gebruiksstatistieke nie",
+        "lockedOn": "Aangeskakel deur die ENABLE_TELEMETRY-omgewingsveranderlike. Verander dit daar.",
+        "lockedOff": "Afgeskakel deur die ENABLE_TELEMETRY-omgewingsveranderlike. Verander dit daar.",
+        "lastSent": "Laas gestuur {{date}}",
+        "neverSent": "Nog nie gestuur nie",
+        "lastError": "Laaste poging het misluk: {{error}}",
+        "preview": "Voorskou verslag",
+        "previewDescription": "Dit is presies wat nou gestuur sou word.",
+        "loadFailed": "Kon nie die gebruiksstatistieke-status laai nie"
+      },
+      "plugin": {
+        "name": "Gebruiksstatistieke",
+        "description": "Stuur 'n klein anonieme daglike verslag sodat ons kan sien hoe Termix gebruik word."
+      }
     }
   }
 }

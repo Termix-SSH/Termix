@@ -6472,6 +6472,40 @@
         "name": "Connexion unique",
         "description": "Connectez-vous avec n’importe quel fournisseur OpenID Connect ou SAML, GitHub ou Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Gérer les statistiques d'utilisation"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Partager les statistiques d'utilisation anonymes",
+          "description": "Envoie un petit résumé anonyme une fois par jour pour aider à améliorer Termix. Il n'inclut jamais de noms d'utilisateur, de noms d'hôte ou d'identifiants."
+        },
+        "shareFeatureUsage": {
+          "label": "Inclure mon utilisation des fonctionnalités",
+          "description": "Compte les types d'onglets que vous ouvrez dans les statistiques d'utilisation anonymes. Aucune information vous concernant ou concernant vos hôtes n'est envoyée."
+        }
+      },
+      "status": {
+        "title": "État",
+        "on": "Partage des statistiques d'utilisation une fois par jour",
+        "off": "Ne partage pas les statistiques d'utilisation",
+        "lockedOn": "Activé par la variable d'environnement ENABLE_TELEMETRY. Modifiez-la là-bas.",
+        "lockedOff": "Désactivé par la variable d'environnement ENABLE_TELEMETRY. Modifiez-la là-bas.",
+        "lastSent": "Dernier envoi le {{date}}",
+        "neverSent": "Pas encore envoyé",
+        "lastError": "Dernière tentative échouée : {{error}}",
+        "preview": "Aperçu du rapport",
+        "previewDescription": "Voici exactement ce qui serait envoyé en ce moment.",
+        "loadFailed": "Impossible de charger l'état des statistiques d'utilisation"
+      },
+      "plugin": {
+        "name": "Statistiques d'utilisation",
+        "description": "Envoie un petit rapport quotidien anonyme pour que nous puissions voir comment Termix est utilisé."
+      }
     }
   }
 }

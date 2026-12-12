@@ -22,6 +22,7 @@ import { manifest as sso } from "./sso/manifest.js";
 import { migrations as ssoMigrations } from "./sso/migrations.js";
 import { manifest as sshTerminal } from "./ssh-terminal/manifest.js";
 import { migrations as sshTerminalMigrations } from "./ssh-terminal/migrations.js";
+import { manifest as telemetry } from "./telemetry/manifest.js";
 import { manifest as totp } from "./totp/manifest.js";
 import { migrations as totpMigrations } from "./totp/migrations.js";
 import { manifest as webauthn } from "./webauthn/manifest.js";
@@ -77,6 +78,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: sshTerminal,
     migrations: sshTerminalMigrations,
     load: () => import("./ssh-terminal/index.js"),
+  },
+  {
+    manifest: telemetry,
+    load: () => import("./telemetry/index.js"),
+    keepsPluginOff: true,
   },
   {
     manifest: totp,

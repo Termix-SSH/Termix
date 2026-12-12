@@ -21,6 +21,7 @@
 - Alerts are available on every install: email, webhook, Discord, Telegram, ntfy and mobile push channels, rules and history. Saved channels and paired phones are kept
 - Host import and export is available on every install: files from Termix, SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, exports and scheduled S3 backups. Backup settings are kept
 - Single sign-on is available on every install: OpenID Connect and SAML providers, GitHub, Google, group to role mapping and linked accounts. Existing providers keep working, and SSO that was turned off stays off
+- Usage statistics are built in with one switch in Settings and a preview of the exact report. Installs that had them off, or never had them, stay off. The report also says which built-in features were opened
 - A plugin package that uses the id of a feature built into Termix is ignored, and its saved data is kept
 - Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work
 - Plugin screens take the app's colors from one list of theme colors
@@ -31,6 +32,7 @@
 - The terminal toolbar and its Files, Docker, Stats and Tunnels panels. Image upload and tmux detach are in the terminal menu
 - The Community layouts and themes setting. Layouts and themes from other authors always stay in their sandbox
 - RustDesk and Moonlight connections. Hosts that had one keep their other connections and show a note instead
+- The Send now and New instance id buttons for usage statistics
 
 ## 26.12.1
 

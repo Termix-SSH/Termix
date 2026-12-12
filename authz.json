@@ -3504,6 +3504,20 @@
     "POST /plugin-api/sso/providers/saml-metadata": {
       "access": "user",
       "permission": "sso.manage"
+    },
+    "GET /plugin-api/telemetry/preview": {
+      "access": "user",
+      "permission": "telemetry.manage"
+    },
+    "GET /plugin-api/telemetry/status": {
+      "access": "user",
+      "permission": "telemetry.manage"
+    },
+    "POST /plugin-api/telemetry/usage": {
+      "access": "user"
+    },
+    "GET /plugin-api/telemetry/usage/config": {
+      "access": "user"
     }
   },
   "seed": [

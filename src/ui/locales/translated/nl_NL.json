@@ -6347,6 +6347,40 @@
         "name": "Single sign-on",
         "description": "Log in met elke OpenID Connect- of SAML-provider, GitHub of Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Gebruiksstatistieken beheren"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Anonieme gebruiksstatistieken delen",
+          "description": "Verzendt dagelijks een klein anoniem overzicht om Termix te verbeteren. Het bevat nooit gebruikersnamen, hostnamen of inloggegevens."
+        },
+        "shareFeatureUsage": {
+          "label": "Mijn gebruik van functies opnemen",
+          "description": "Telt welke soorten tabbladen u opent in de anonieme gebruiksstatistieken. Er wordt niets over u of uw hosts verzonden."
+        }
+      },
+      "status": {
+        "title": "Status",
+        "on": "Gebruiksstatistieken worden dagelijks gedeeld",
+        "off": "Gebruiksstatistieken worden niet gedeeld",
+        "lockedOn": "Ingeschakeld door de omgevingsvariabele ENABLE_TELEMETRY. Wijzig dit daar.",
+        "lockedOff": "Uitgeschakeld door de omgevingsvariabele ENABLE_TELEMETRY. Wijzig dit daar.",
+        "lastSent": "Laatst verzonden op {{date}}",
+        "neverSent": "Nog niet verzonden",
+        "lastError": "Laatste poging mislukt: {{error}}",
+        "preview": "Voorbeeldrapport",
+        "previewDescription": "Dit is precies wat er nu zou worden verzonden.",
+        "loadFailed": "Kon de status van de gebruiksstatistieken niet laden"
+      },
+      "plugin": {
+        "name": "Gebruiksstatistieken",
+        "description": "Verzendt een klein anoniem dagelijks rapport, zodat we kunnen zien hoe Termix wordt gebruikt."
+      }
     }
   }
 }

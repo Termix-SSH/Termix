@@ -6347,6 +6347,40 @@
         "name": "Single Sign-On",
         "description": "Anmeldung mit jedem OpenID Connect- oder SAML-Anbieter, GitHub oder Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Nutzungsstatistiken verwalten"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Anonyme Nutzungsstatistiken teilen",
+          "description": "Sendet einmal täglich eine kleine anonyme Zusammenfassung, um Termix zu verbessern. Es werden niemals Benutzernamen, Hostnamen oder Anmeldeinformationen übermittelt."
+        },
+        "shareFeatureUsage": {
+          "label": "Meine Feature-Nutzung einschließen",
+          "description": "Zählt, welche Arten von Tabs Sie in den anonymen Nutzungsstatistiken öffnen. Es werden keine Informationen über Sie oder Ihre Hosts gesendet."
+        }
+      },
+      "status": {
+        "title": "Status",
+        "on": "Nutzungsstatistiken werden einmal täglich geteilt",
+        "off": "Nutzungsstatistiken werden nicht geteilt",
+        "lockedOn": "Durch die Umgebungsvariable ENABLE_TELEMETRY aktiviert. Ändern Sie dies dort.",
+        "lockedOff": "Durch die Umgebungsvariable ENABLE_TELEMETRY deaktiviert. Ändern Sie dies dort.",
+        "lastSent": "Zuletzt gesendet am {{date}}",
+        "neverSent": "Noch nicht gesendet",
+        "lastError": "Letzter Versuch fehlgeschlagen: {{error}}",
+        "preview": "Berichtsvorschau",
+        "previewDescription": "Dies ist genau das, was jetzt gesendet würde.",
+        "loadFailed": "Status der Nutzungsstatistiken konnte nicht geladen werden"
+      },
+      "plugin": {
+        "name": "Nutzungsstatistiken",
+        "description": "Sendet einen kleinen anonymen täglichen Bericht, damit wir sehen können, wie Termix genutzt wird."
+      }
     }
   }
 }

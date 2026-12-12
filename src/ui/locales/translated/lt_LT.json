@@ -6597,6 +6597,40 @@
         "name": "Vienkartinis prisijungimas",
         "description": "Prisijunkite naudodami bet kurį OpenID Connect arba SAML teikėją, „GitHub“ arba „Google“."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Valdyti naudojimo statistiką"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Dalintis anonimine naudojimo statistika",
+          "description": "Kartą per dieną siunčiama nedidelė anoniminė apžvalga, padedanti tobulinti Termix. Joje niekada nėra vartotojo vardų, serverio vardų ar prisijungimo duomenų."
+        },
+        "shareFeatureUsage": {
+          "label": "Įtraukti mano funkcijų naudojimą",
+          "description": "Skaičiuoja, kokius skirtukų tipus atidarote, anoniminėje naudojimo statistikoje. Jokių duomenų apie jus ar jūsų serverius nėra siunčiama."
+        }
+      },
+      "status": {
+        "title": "Būsena",
+        "on": "Kartą per dieną dalinamasi naudojimo statistika",
+        "off": "Nedalinamasi naudojimo statistika",
+        "lockedOn": "Įjungta per aplinkos kintamąjį ENABLE_TELEMETRY. Pakeiskite jį ten.",
+        "lockedOff": "Išjungta per aplinkos kintamąjį ENABLE_TELEMETRY. Pakeiskite jį ten.",
+        "lastSent": "Paskutinį kartą išsiųsta {{date}}",
+        "neverSent": "Dar nebuvo išsiųsta",
+        "lastError": "Paskutinis bandymas nepavyko: {{error}}",
+        "preview": "Peržiūrėti ataskaitą",
+        "previewDescription": "Tai būtent tai, kas būtų išsiųsta dabar.",
+        "loadFailed": "Nepavyko įkelti naudojimo statistikos būsenos"
+      },
+      "plugin": {
+        "name": "Naudojimo statistika",
+        "description": "Siunčia trumpą anoniminį kasdienį ataskaitą, kad galėtume stebėti, kaip naudojama „Termix“."
+      }
     }
   }
 }

@@ -6347,6 +6347,40 @@
         "name": "Enkel inloggning",
         "description": "Logga in med valfri OpenID Connect- eller SAML-leverantör, GitHub eller Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Hantera användarstatistik"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Dela anonym användarstatistik",
+          "description": "Skickar en liten anonym sammanfattning en gång om dagen för att hjälpa till att förbättra Termix. Den innehåller aldrig användarnamn, värdnamn eller inloggningsuppgifter."
+        },
+        "shareFeatureUsage": {
+          "label": "Inkludera min funktionsanvändning",
+          "description": "Räknar vilka typer av flikar du öppnar i den anonyma användarstatistiken. Inget om dig eller dina värdar skickas."
+        }
+      },
+      "status": {
+        "title": "Status",
+        "on": "Delar användarstatistik en gång om dagen",
+        "off": "Delar inte användarstatistik",
+        "lockedOn": "Aktiverat av miljövariabeln ENABLE_TELEMETRY. Ändra den där.",
+        "lockedOff": "Inaktiverat av miljövariabeln ENABLE_TELEMETRY. Ändra den där.",
+        "lastSent": "Senast skickad {{date}}",
+        "neverSent": "Inte skickad ännu",
+        "lastError": "Senaste försöket misslyckades: {{error}}",
+        "preview": "Förhandsgranska rapport",
+        "previewDescription": "Detta är exakt vad som skulle skickas just nu.",
+        "loadFailed": "Kunde inte läsa in status för användarstatistik"
+      },
+      "plugin": {
+        "name": "Användarstatistik",
+        "description": "Skickar en liten anonym daglig rapport så att vi kan se hur Termix används."
+      }
     }
   }
 }

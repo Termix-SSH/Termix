@@ -6347,6 +6347,40 @@
         "name": "Üksik sisselogimine",
         "description": "Logi sisse mis tahes OpenID Connecti või SAML pakkujaga, GitHubiga või Google'iga."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Kasutusstatistika haldamine"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Jaga anonüümsed kasutusstatistikad",
+          "description": "Saadab iga päev väikese anonüümse kokkuvõtte, et aidata Termixit parandada. See ei sisalda kunagi kasutajanime, perenime ega sisselogimistandeid."
+        },
+        "shareFeatureUsage": {
+          "label": "Kaasa minu funktsioonide kasutamine",
+          "description": "Loeb, milliseid vahekaarte anonüümsetes kasutusstatistikates avad. Sinu ega sinu pereminate kohta midagi ei saadeta."
+        }
+      },
+      "status": {
+        "title": "Olek",
+        "on": "Jagab kasutusstatistikat üks kord päevas",
+        "off": "Kasutusstatistikat ei jagata",
+        "lockedOn": "Sisse lülitatud keskkonnamuutuja ENABLE_TELEMETRY kaudu. Muuda seda seal.",
+        "lockedOff": "Välja lülitatud keskkonnamuutuja ENABLE_TELEMETRY kaudu. Muuda seda seal.",
+        "lastSent": "Viimati saadetud {{date}}",
+        "neverSent": "Pole veel saadetud",
+        "lastError": "Viimane katse ebaõnnestus: {{error}}",
+        "preview": "Aruande eelvaade",
+        "previewDescription": "See on täpselt see, mis hetkel saadetaks.",
+        "loadFailed": "Kasutusstatistika olekut ei õnnestunud laadida"
+      },
+      "plugin": {
+        "name": "Kasutusstatistika",
+        "description": "Saadab väikese anonüümse igapäevase aruande, et saaksime näha, kuidas Termixit kasutatakse."
+      }
     }
   }
 }

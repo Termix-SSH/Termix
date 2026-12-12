@@ -6597,6 +6597,40 @@
         "name": "Jednotné přihlášení",
         "description": "Přihlášení pomocí libovolného poskytovatele OpenID Connect nebo SAML, GitHubu nebo Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Spravovat statistiky používání"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Sdílet anonymní statistiky používání",
+          "description": "Jednou denně odesílá malou anonymní souhrnnou zprávu, která pomáhá zlepšovat Termix. Nikdy neobsahuje uživatelská jména, názvy hostitelů ani přihlašovací údaje."
+        },
+        "shareFeatureUsage": {
+          "label": "Zahrnout mé používání funkcí",
+          "description": "Počítá, jaké typy záložek otevíráte v anonymních statistikách používání. Nic o vás ani o vašich hostitelích není odesíláno."
+        }
+      },
+      "status": {
+        "title": "Stav",
+        "on": "Sdílení statistik používání jednou denně",
+        "off": "Statistiky používání se nesdílejí",
+        "lockedOn": "Zapnuto prostřednictvím proměnné prostředí ENABLE_TELEMETRY. Změňte ji tam.",
+        "lockedOff": "Vypnuto prostřednictvím proměnné prostředí ENABLE_TELEMETRY. Změňte ji tam.",
+        "lastSent": "Poslední odeslání {{date}}",
+        "neverSent": "Zatím neodesláno",
+        "lastError": "Poslední pokus selhal: {{error}}",
+        "preview": "Náhled reportu",
+        "previewDescription": "Toto je přesně to, co by bylo právě teď odesláno.",
+        "loadFailed": "Nelze načíst stav statistik používání"
+      },
+      "plugin": {
+        "name": "Statistiky používání",
+        "description": "Odesílá krátkou anonymní denní zprávu, abychom viděli, jak je Termix používán."
+      }
     }
   }
 }

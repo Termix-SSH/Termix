@@ -6347,6 +6347,40 @@
         "name": "Tek oturum açma",
         "description": "Herhangi bir OpenID Connect veya SAML sağlayıcısı, GitHub veya Google ile giriş yapın."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Kullanım istatistiklerini yönet"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Anonim kullanım istatistiklerini paylaş",
+          "description": "Termix'i geliştirmeye yardımcı olmak için günde bir kez küçük bir anonim özet gönderir. Asla kullanıcı adları, ana bilgisayar adları veya kimlik bilgileri içermez."
+        },
+        "shareFeatureUsage": {
+          "label": "Özellik kullanımımı dahil et",
+          "description": "Anonim kullanım istatistiklerinde hangi tür sekmeler açtığınızı sayar. Sizin veya ana bilgisayarlarınız hakkında hiçbir şey gönderilmez."
+        }
+      },
+      "status": {
+        "title": "Durum",
+        "on": "Günde bir kez kullanım istatistikleri paylaşılıyor",
+        "off": "Kullanım istatistikleri paylaşılmıyor",
+        "lockedOn": "ENABLE_TELEMETRY ortam değişkeni tarafından açıldı. Değiştirmek için oraya gidin.",
+        "lockedOff": "ENABLE_TELEMETRY ortam değişkeni tarafından kapatıldı. Değiştirmek için oraya gidin.",
+        "lastSent": "Son gönderim: {{date}}",
+        "neverSent": "Henüz gönderilmedi",
+        "lastError": "Son deneme başarısız oldu: {{error}}",
+        "preview": "Rapor önizlemesi",
+        "previewDescription": "Bu, şu anda gönderilecek olanın tam aynısıdır.",
+        "loadFailed": "Kullanım istatistikleri durumu yüklenemedi"
+      },
+      "plugin": {
+        "name": "Kullanım İstatistikleri",
+        "description": "Termix'in nasıl kullanıldığını görebilmemiz için küçük, anonim bir günlük rapor gönderir."
+      }
     }
   }
 }

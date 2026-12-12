@@ -6350,6 +6350,46 @@
         "name": "Single sign-on",
         "description": "Sign in with any OpenID Connect or SAML provider, GitHub or Google."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "Manage usage statistics",
+          "description": "See whether usage statistics are sent and preview the next report."
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "Share anonymous usage statistics",
+          "description": "Sends a small anonymous summary once a day to help improve Termix. It never includes usernames, hostnames or credentials."
+        },
+        "shareFeatureUsage": {
+          "label": "Include my feature usage",
+          "description": "Counts which kinds of tabs you open in the anonymous usage statistics. Nothing about you or your hosts is sent."
+        }
+      },
+      "status": {
+        "title": "Status",
+        "on": "Sharing usage statistics once a day",
+        "off": "Not sharing usage statistics",
+        "lockedOn": "Turned on by the ENABLE_TELEMETRY environment variable. Change it there.",
+        "lockedOff": "Turned off by the ENABLE_TELEMETRY environment variable. Change it there.",
+        "lastSent": "Last sent {{date}}",
+        "neverSent": "Not sent yet",
+        "lastError": "Last attempt failed: {{error}}",
+        "preview": "Preview report",
+        "previewDescription": "This is exactly what would be sent right now.",
+        "loadFailed": "Could not load the usage statistics status",
+        "hidePreview": "Hide report"
+      },
+      "plugin": {
+        "name": "Usage Statistics",
+        "description": "Sends a small anonymous daily report so we can see how Termix is used."
+      },
+      "firstRun": {
+        "text": "Termix sends a small anonymous report once a day so we can see which features are used. It never includes host names, user names, commands or addresses.",
+        "saveFailed": "Could not save your usage statistics choice"
+      }
     }
   }
 }

@@ -6222,6 +6222,40 @@
         "name": "單一登入",
         "description": "使用任何 OpenID Connect 或 SAML 提供者、GitHub 或 Google 登入。"
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "管理使用統計資料"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "分享匿名使用統計資料",
+          "description": "每天傳送一份小型匿名摘要，以協助改善 Termix。絕不會包含使用者名稱、主機名稱或憑證。"
+        },
+        "shareFeatureUsage": {
+          "label": "包含我的功能使用情況",
+          "description": "在匿名使用統計資料中計算您開啟的標籤頁類型。不會傳送任何關於您或您主機的資訊。"
+        }
+      },
+      "status": {
+        "title": "狀態",
+        "on": "每天分享一次使用統計資料",
+        "off": "未分享使用統計資料",
+        "lockedOn": "已由 ENABLE_TELEMETRY 環境變數開啟。請在該處進行變更。",
+        "lockedOff": "已由 ENABLE_TELEMETRY 環境變數關閉。請在該處進行變更。",
+        "lastSent": "上次傳送時間：{{date}}",
+        "neverSent": "尚未傳送",
+        "lastError": "上次嘗試失敗：{{error}}",
+        "preview": "預覽報告",
+        "previewDescription": "這正是現在會傳送的內容。",
+        "loadFailed": "無法載入使用統計資料狀態"
+      },
+      "plugin": {
+        "name": "使用統計資料",
+        "description": "每天傳送一份簡短的匿名報告，協助我們了解 Termix 的使用情況。"
+      }
     }
   }
 }

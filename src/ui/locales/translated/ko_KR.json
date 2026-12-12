@@ -6222,6 +6222,40 @@
         "name": "단일 로그인",
         "description": "모든 OpenID Connect 또는 SAML 제공자, GitHub 또는 Google로 로그인하세요."
       }
+    },
+    "telemetry": {
+      "permissions": {
+        "manage": {
+          "title": "사용량 통계 관리"
+        }
+      },
+      "settings": {
+        "enabled": {
+          "label": "익명 사용량 통계 공유",
+          "description": "Termix 개선을 돕기 위해 하루 한 번 작은 익명 요약을 전송합니다. 사용자 이름, 호스트 이름 또는 자격 증명은 절대 포함되지 않습니다."
+        },
+        "shareFeatureUsage": {
+          "label": "내 기능 사용량 포함",
+          "description": "익명 사용량 통계에 어떤 유형의 탭을 열었는지 카운트합니다. 사용자나 호스트에 대한 정보는 전송되지 않습니다."
+        }
+      },
+      "status": {
+        "title": "상태",
+        "on": "하루 한 번 사용량 통계 공유 중",
+        "off": "사용량 통계 공유 안 함",
+        "lockedOn": "ENABLE_TELEMETRY 환경 변수로 켜져 있습니다. 해당 환경 변수를 변경하세요.",
+        "lockedOff": "ENABLE_TELEMETRY 환경 변수로 꺼져 있습니다. 해당 환경 변수를 변경하세요.",
+        "lastSent": "마지막 전송: {{date}}",
+        "neverSent": "아직 전송되지 않음",
+        "lastError": "마지막 시도 실패: {{error}}",
+        "preview": "보고서 미리보기",
+        "previewDescription": "지금 바로 전송될 내용입니다.",
+        "loadFailed": "사용량 통계 상태를 로드할 수 없습니다"
+      },
+      "plugin": {
+        "name": "사용량 통계",
+        "description": "Termix 사용 방법을 파악할 수 있도록 작은 익명 일일 보고서를 전송합니다."
+      }
     }
   }
 }
