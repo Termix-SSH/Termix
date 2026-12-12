@@ -38,6 +38,8 @@ export interface SideOptions {
   embedded: boolean;
   /** For a desktop: the base url of the server to talk to. */
   serverUrl?: () => string;
+  /** The one entity type this side keeps; "things" unless set. */
+  entityType?: string;
 }
 
 export class Side {
@@ -72,7 +74,11 @@ export class Side {
   refuse = new Set<string>();
   offline = false;
 
-  constructor(readonly options: SideOptions) {}
+  readonly type: string;
+
+  constructor(readonly options: SideOptions) {
+    this.type = options.entityType ?? "things";
+  }
 
   rowsOf(userId: string) {
     let map = this.rows.get(userId);
@@ -107,12 +113,12 @@ export class Side {
   reconcile(userId: string) {
     const records = this.recordsOf(userId);
     for (const wire of this.rowsOf(userId).values()) {
-      const k = key("things", String(wire.syncId));
+      const k = key(this.type, String(wire.syncId));
       const record = records.get(k);
       const hash = hashOf(wire);
       if (!record || record.deleted || record.hash !== hash) {
         records.set(k, {
-          entityType: "things",
+          entityType: this.type,
           syncId: String(wire.syncId),
           revision: (record?.revision ?? 0) + 1,
           hash,
@@ -126,7 +132,7 @@ export class Side {
     for (const record of records.values()) {
       if (record.deleted) continue;
       if (!this.rowsOf(userId).has(record.syncId)) {
-        records.set(key("things", record.syncId), {
+        records.set(key(this.type, record.syncId), {
           ...record,
           revision: record.revision + 1,
           hash: null,
@@ -157,7 +163,7 @@ export class Side {
       hasMore: all.length > limit,
       nextCursor: page.length ? page[page.length - 1].seq : cursor,
       entityTypes: [
-        { type: "things", owner: "core", order: 1, readOnly: false },
+        { type: this.type, owner: "core", order: 1, readOnly: false },
       ],
     };
   }
@@ -166,6 +172,9 @@ export class Side {
     this.reconcile(userId);
     return ops.map((op): SyncPushResult => {
       const base = { syncId: op.syncId, entityType: op.entityType };
+      if (op.entityType !== this.type) {
+        return { ...base, status: "rejected", reason: "unknown_type" };
+      }
       if (this.refuse.has(op.syncId)) {
         return { ...base, status: "rejected", reason: "invalid" };
       }
@@ -281,10 +290,10 @@ export function createHost(
     info: { appName: async () => "Test", version: () => "26.10.3" },
     entities: {
       list: () => [
-        { type: "things", owner: "core", order: 1, readOnly: false },
+        { type: side.type, owner: "core", order: 1, readOnly: false },
       ],
       get: (type) =>
-        type === "things"
+        type === side.type
           ? { type, owner: "core", order: 1, readOnly: false }
           : undefined,
       ensureCore: async () => {},
@@ -319,7 +328,7 @@ export function createHost(
         side.remove(userId, syncId);
       },
       orderSelfReferences: (_type, rows) => rows,
-      counts: async (userId) => ({ things: side.rowsOf(userId).size }),
+      counts: async (userId) => ({ [side.type]: side.rowsOf(userId).size }),
       wipe: async (userId) => {
         side.rowsOf(userId).clear();
       },
