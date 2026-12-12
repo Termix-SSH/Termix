@@ -1,0 +1,521 @@
+{
+  "$comment": "Messages between the shell and a plugin frame. Core and the plugin kit are both tested against this file. Shapes: string, number, boolean, null, undefined, object, array, function, blob, arraybuffer, any, never, a union with | (or a list of shapes), a trailing ? for an optional argument, ...any for the rest, an object of key shapes (key? is optional), or a name from types. afterClick calls are refused unless the person just used the frame. capability calls are refused without it, or answer withoutCapability.",
+  "channel": "termix-frame",
+  "version": 1,
+  "envelopes": {
+    "hello": {
+      "ch": "string",
+      "t": "string",
+      "role": "string",
+      "key?": "string"
+    },
+    "call": {
+      "ch": "string",
+      "t": "string",
+      "id": "number",
+      "method": "string",
+      "args": "array"
+    },
+    "reply": {
+      "ch": "string",
+      "t": "string",
+      "id": "number",
+      "ok": "boolean",
+      "value?": "any",
+      "error?": "string"
+    },
+    "event": {
+      "ch": "string",
+      "t": "string",
+      "name": "string",
+      "data?": "any"
+    }
+  },
+  "roles": ["background", "view"],
+  "limits": {
+    "helloKey": 300,
+    "callMethod": 100,
+    "eventName": 100
+  },
+  "types": {
+    "FrameInit": [
+      "pluginId",
+      "role",
+      "key?",
+      "baseUrl",
+      "assetVersion",
+      "css",
+      "manifest",
+      "token",
+      "language",
+      "locales",
+      "pluginIds",
+      "state",
+      "storage",
+      "guest",
+      "props?",
+      "devReads?"
+    ],
+    "FrameState": [
+      "theme",
+      "hosts",
+      "hostsLoaded",
+      "user",
+      "permissions",
+      "permissionsLoaded",
+      "hostStatus",
+      "statusColorScheme",
+      "tabs",
+      "tabsReady",
+      "activeTabId?",
+      "splits?",
+      "layout",
+      "uiPreferences",
+      "sshAuthTypes",
+      "activityTypes",
+      "activityTargets",
+      "companions",
+      "hostActions",
+      "desktop",
+      "webSerial?",
+      "isMobile",
+      "dataRows?"
+    ],
+    "FrameTheme": ["className", "style", "mode", "themeId", "css"]
+  },
+  "frameCalls": {
+    "init": {
+      "in": [],
+      "out": "FrameInit"
+    },
+    "devRead": {
+      "in": ["any?", "any?"],
+      "out": "undefined",
+      "dev": true
+    },
+    "token": {
+      "in": [],
+      "out": [
+        {
+          "value": "string",
+          "expiresAt": "number"
+        },
+        "null"
+      ]
+    },
+    "ws.remote": {
+      "in": ["string"],
+      "out": [
+        {
+          "url": "string",
+          "protocols": "array"
+        },
+        "null"
+      ]
+    },
+    "api.remote": {
+      "in": [
+        {
+          "method": "string",
+          "url": "string",
+          "params?": "object",
+          "headers?": "object",
+          "data?": "any",
+          "responseType?": "string"
+        }
+      ],
+      "out": {
+        "status": "number",
+        "statusText": "string",
+        "headers": "object",
+        "data": "string|arraybuffer"
+      }
+    },
+    "desktop.connectionOrigin": {
+      "in": [],
+      "out": "string"
+    },
+    "desktop.remoteServerUrl": {
+      "in": [],
+      "out": "string|null"
+    },
+    "desktop.remoteHostId": {
+      "in": ["string"],
+      "out": "number|null",
+      "capability": "hosts:read",
+      "withoutCapability": "null"
+    },
+    "dataSlot.watch": {
+      "in": ["string", "object"],
+      "out": "boolean"
+    },
+    "dataSlot.unwatch": {
+      "in": ["string"],
+      "out": "undefined"
+    },
+    "dataSlot.action": {
+      "in": ["string", "any"],
+      "out": "undefined"
+    },
+    "foreign.list": {
+      "in": ["string", "string", "string", "object?"],
+      "out": "boolean"
+    },
+    "foreign.unlist": {
+      "in": ["string"],
+      "out": "undefined"
+    },
+    "foreign.mount": {
+      "in": ["object"],
+      "out": "boolean"
+    },
+    "foreign.focus": {
+      "in": ["string", "string"],
+      "out": "undefined"
+    },
+    "http": {
+      "in": [
+        {
+          "method": "string",
+          "path": "string",
+          "headers?": "object",
+          "body?": "arraybuffer"
+        }
+      ],
+      "out": {
+        "status": "number",
+        "headers": "object",
+        "body": "arraybuffer"
+      }
+    },
+    "toast": {
+      "in": ["string", "string"],
+      "out": "undefined"
+    },
+    "confirm": {
+      "in": [
+        {
+          "title": "string",
+          "description?": "string",
+          "confirmLabel?": "string",
+          "cancelLabel?": "string",
+          "destructive?": "boolean"
+        }
+      ],
+      "out": "boolean"
+    },
+    "stepUp": {
+      "in": [],
+      "out": "boolean",
+      "afterClick": true
+    },
+    "openUrl": {
+      "in": ["string"],
+      "out": "undefined",
+      "afterClick": true
+    },
+    "download": {
+      "in": ["blob", "string?"],
+      "out": "undefined",
+      "afterClick": true
+    },
+    "download.url": {
+      "in": ["string", "string?"],
+      "out": "undefined",
+      "afterClick": true
+    },
+    "clipboard.write": {
+      "in": ["string"],
+      "out": "undefined",
+      "afterClick": true
+    },
+    "session.signOut": {
+      "in": [],
+      "out": "undefined",
+      "capability": "auth:policy"
+    },
+    "session.reload": {
+      "in": [],
+      "out": "boolean",
+      "capability": "auth:policy"
+    },
+    "passkey.run": {
+      "in": ["string", "object?"],
+      "out": "object",
+      "capability": "auth:provide",
+      "afterClick": true
+    },
+    "port.request": {
+      "in": ["object", "function", "function"],
+      "out": "string|null",
+      "capability": "device:serial",
+      "afterClick": true
+    },
+    "diagnostics.open": {
+      "in": [
+        {
+          "pluginId?": "string|null"
+        }
+      ],
+      "out": "undefined",
+      "afterClick": true
+    },
+    "deepLinks.listen": {
+      "in": ["function"],
+      "out": "undefined"
+    },
+    "port.write": {
+      "in": ["string", "any"],
+      "out": "undefined"
+    },
+    "port.close": {
+      "in": ["string"],
+      "out": "undefined"
+    },
+    "clipboard.read": {
+      "in": [],
+      "out": "string",
+      "afterClick": true
+    },
+    "clipboard.readItems": {
+      "in": [],
+      "out": "array",
+      "afterClick": true
+    },
+    "tabs.openTab": {
+      "in": ["string|number|null", "string", "object?"],
+      "out": "undefined"
+    },
+    "tabs.openSingletonTab": {
+      "in": ["string", "object?"],
+      "out": "undefined"
+    },
+    "tabs.connectHost": {
+      "in": ["string|number", "string?"],
+      "out": "undefined"
+    },
+    "tabs.closeTab": {
+      "in": ["string"],
+      "out": "undefined"
+    },
+    "tabs.show": {
+      "in": ["string"],
+      "out": "undefined",
+      "afterClick": true
+    },
+    "tabs.openRailView": {
+      "in": ["string"],
+      "out": "undefined"
+    },
+    "tabs.applyLayout": {
+      "in": ["object", "object?"],
+      "out": "object"
+    },
+    "tabs.patch": {
+      "in": ["string", "object"],
+      "out": "undefined"
+    },
+    "hostActions.when": {
+      "in": ["string|number"],
+      "out": {
+        "pairs": "array",
+        "pending": "boolean"
+      }
+    },
+    "hostActions.run": {
+      "in": ["string", "string", "string|number"],
+      "out": "undefined",
+      "afterClick": true
+    },
+    "companion.toggle": {
+      "in": ["object", "string?"],
+      "out": "undefined"
+    },
+    "invokeAction": {
+      "in": ["string", "...any"],
+      "out": "any"
+    },
+    "hosts.list": {
+      "in": [],
+      "out": "array"
+    },
+    "hosts.changed": {
+      "in": [],
+      "out": "undefined"
+    },
+    "hostPassword": {
+      "in": ["...any"],
+      "out": "never"
+    },
+    "keybinding.run": {
+      "in": ["object", "object?"],
+      "out": "boolean"
+    },
+    "uiPreferences.set": {
+      "in": ["string", "any"],
+      "out": "undefined"
+    }
+  },
+  "frameEvents": {
+    "storage": {
+      "data": {
+        "key": "string",
+        "value": "string|null"
+      }
+    },
+    "pointer": {
+      "data": "any"
+    },
+    "focus": {
+      "data": "any"
+    },
+    "key": {
+      "data": "object"
+    },
+    "focusRequest": {
+      "data": "undefined"
+    },
+    "ready": {
+      "data": "undefined"
+    },
+    "diag": {
+      "data": "object"
+    },
+    "failed": {
+      "data": "string"
+    },
+    "settingsChanged": {
+      "data": {
+        "scope": "string",
+        "hostId?": "number"
+      }
+    },
+    "foreign.place": {
+      "data": "object"
+    },
+    "foreign.props": {
+      "data": {
+        "id": "string",
+        "props": "object"
+      }
+    },
+    "foreign.dispose": {
+      "data": {
+        "id": "string"
+      }
+    },
+    "register": {
+      "data": {
+        "rid": "string",
+        "kind": "string",
+        "data": "any"
+      }
+    },
+    "unregister": {
+      "data": {
+        "rid": "string"
+      }
+    },
+    "value": {
+      "data": {
+        "key": "string",
+        "value": "any"
+      }
+    },
+    "live": {
+      "data": {
+        "reasons": "array"
+      }
+    },
+    "overlay": {
+      "data": {
+        "active": "boolean"
+      }
+    },
+    "size": {
+      "data": "object"
+    },
+    "fieldLabels": {
+      "data": "string"
+    },
+    "drawn": {
+      "data": {
+        "drawn": "boolean"
+      }
+    },
+    "shellScroll": {
+      "data": {
+        "on": "boolean"
+      }
+    },
+    "cover": {
+      "data": {
+        "width": "number"
+      }
+    },
+    "shown": {
+      "data": "undefined"
+    },
+    "focusOut": {
+      "data": {
+        "dir": "string"
+      }
+    },
+    "wheel": {
+      "data": {
+        "dx": "number",
+        "dy": "number"
+      }
+    }
+  },
+  "shellEvents": {
+    "state": {
+      "data": "FrameState"
+    },
+    "dataSlot": {
+      "data": {
+        "id": "string",
+        "values": "any"
+      }
+    },
+    "focusGranted": {
+      "data": "undefined"
+    },
+    "focusEdge": {
+      "data": "string"
+    },
+    "props": {
+      "data": "object"
+    },
+    "viewport": {
+      "data": "object"
+    },
+    "settingsChanged": {
+      "data": "object"
+    },
+    "language": {
+      "data": "string"
+    },
+    "foreign.items": {
+      "data": "object"
+    },
+    "foreign.size": {
+      "data": "object"
+    },
+    "foreign.shown": {
+      "data": "object"
+    },
+    "foreign.focusOut": {
+      "data": "object"
+    },
+    "foreign.wheel": {
+      "data": "object"
+    }
+  },
+  "shellCalls": {
+    "fn": {
+      "in": ["string", "...any"],
+      "out": "any"
+    }
+  }
+}
