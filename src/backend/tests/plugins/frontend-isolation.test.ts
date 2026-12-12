@@ -87,4 +87,31 @@ describe("frontendIsolation", () => {
       }),
     ).toBe("frame");
   });
+
+  it.each([
+    [["ui:layout"]],
+    [["ui:theme"]],
+    [["sync:provide"]],
+    [["ui:layout", "sync:provide"]],
+  ])(
+    "never puts a layout, theme or sync provider from others in the page (%j)",
+    (caps) => {
+      for (const source of ["registry", "user"]) {
+        expect(
+          frontendIsolation({
+            manifest: manifest("^2.0.0", caps),
+            source,
+            signedTier: "community",
+          }),
+        ).toBe("frame");
+      }
+      expect(
+        frontendIsolation({
+          manifest: manifest("^2.0.0", caps),
+          source: "registry",
+          signedTier: "official",
+        }),
+      ).toBe("page");
+    },
+  );
 });

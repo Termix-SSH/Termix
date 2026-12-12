@@ -28,9 +28,6 @@ vi.mock("../../plugins/manage.js", () => ({
 vi.mock("../../plugins/revocations.js", () => ({
   loadStoredRevocations: async () => {},
 }));
-vi.mock("../../plugins/community-looks.js", () => ({
-  loadCommunityLooks: async () => {},
-}));
 vi.mock("../../plugins/signers.js", () => ({
   noteSignerChanges: async () => {},
 }));
