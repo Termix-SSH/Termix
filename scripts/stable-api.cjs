@@ -20,7 +20,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { exportSignatures } = require("./check-sdk-ui-exports.cjs");
+const { exportSignatures } = require("./lib/sdk-ui-signatures.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const SDK = path.join(ROOT, "packages", "plugin-sdk");

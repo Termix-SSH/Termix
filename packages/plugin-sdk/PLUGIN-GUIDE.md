@@ -1308,8 +1308,8 @@ with `<HostLeadingIcon host={host} size="compact" | "large" fallback={...} />` f
 ## Looking native
 
 Build UI from `@termix-ssh/plugin-sdk/ui` so it matches Termix and follows the theme. The full list of
-exports with props is `ui.api.txt` in the Termix repo
-(https://github.com/Termix-SSH/Termix/blob/main/packages/plugin-sdk/ui.api.txt).
+exports with props is the `ui` section of `stable-api.json` in the Termix repo
+(https://github.com/Termix-SSH/Termix/blob/main/packages/plugin-sdk/stable-api.json).
 
 - Web pages: your backend calls `ctx.desktop.grantView({ url, ignoreCert })` (needs `desktop:window`, inside a
   person's request) and hands the frame the `grant`. `<NativeView grant={grant} />` then shows the page: a native
