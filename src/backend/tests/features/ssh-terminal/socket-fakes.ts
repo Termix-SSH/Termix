@@ -36,6 +36,7 @@ export class FakeSshClient extends EventEmitter {
 
 /** A ws socket that records what the server sends and lets a test send back. */
 export class FakeSocket extends EventEmitter {
+  readonly OPEN = 1;
   readyState = 1;
   sent: string[] = [];
   closedWith: number | null = null;
