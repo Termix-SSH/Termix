@@ -92,7 +92,7 @@ jobs:
         run: node scripts/budgets/stage-plugins.mjs "$RUNNER_TEMP/plugins" --jobs 6
 
       - name: Build every plugin
-        run: node scripts/build-plugins.cjs --profile none --local "$RUNNER_TEMP/plugins"
+        run: node scripts/build-plugins.cjs --local "$RUNNER_TEMP/plugins"
 
       - name: Stage them with the hostile fixtures
         run: node scripts/hostile/run.mjs --stage dist/plugins --local-plugins "$RUNNER_TEMP/plugins"
@@ -125,7 +125,6 @@ jobs:
             --load \
             --provenance=false \
             --sbom=false \
-            --build-arg PLUGIN_PROFILE=none \
             -t termix-hostile \
             -f docker/Dockerfile .
 

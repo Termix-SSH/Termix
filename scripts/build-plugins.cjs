@@ -10,8 +10,7 @@
  * repos like ../Plugins. A plugin there whose sources changed since its last
  * build is rebuilt first with this checkout's SDK, so SDK edits apply without
  * publishing, then every built one (has dist/) is copied in. Repos of
- * features built into core are skipped. --profile is still accepted and
- * ignored, for old workflow lines.
+ * features built into core are skipped.
  */
 
 const { execFileSync } = require("node:child_process");

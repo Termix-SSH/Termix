@@ -30,15 +30,6 @@ jobs:
       - name: Install dependencies
         run: npm run ci:install
 
-      # Bundled plugins are counted as downloads in the plugin store, so a
-      # build only fetches them when the pins change.
-      - name: Cache bundled plugins
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/termix-bundled-plugins
-          key: bundled-plugins-${{ hashFiles('docker/bundled-plugins.json') }}
-          enableCrossOsArchive: true
-
       - name: Build plugin SDK
         run: npm run build:sdk
 
@@ -71,7 +62,6 @@ jobs:
 
     env:
       NODE_OPTIONS: "--max-old-space-size=4096"
-      TERMIX_PLUGIN_PROFILE: full
 
     steps:
       - name: Checkout code
@@ -88,23 +78,15 @@ jobs:
       - name: Install dependencies
         run: npm run ci:install
 
-      - name: Cache bundled plugins
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/termix-bundled-plugins
-          key: bundled-plugins-full-${{ hashFiles('docker/bundled-plugins.json') }}
-          enableCrossOsArchive: true
-
-      - name: Build backend with every plugin
+      - name: Build backend
         run: npm run build:backend
 
-      # The seed needs totp, login-security, alerts and host-status running. Pinned releases can
-      # still be builds for an older plugin API, so build them from source.
+      # The seed needs the login-security plugin running, built from source.
       - name: Build the seed plugins
         run: node scripts/authz/stage-deps.mjs --seed node_modules/.cache/authz-seed
 
       - name: Authorization matrix
-        run: npm run test:authz -- --with-pinned --local-plugins node_modules/.cache/authz-seed
+        run: npm run test:authz -- --local-plugins node_modules/.cache/authz-seed
 
   database-dialects:
     name: Postgres and MySQL
