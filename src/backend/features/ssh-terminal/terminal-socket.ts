@@ -1,7 +1,7 @@
 import { isAskUsername, isValidLoginName } from "../shared/ask-username.js";
 import { AsyncResource } from "async_hooks";
 import { StringDecoder } from "string_decoder";
-import { decodeZmodemInput, ZmodemGate } from "./zmodem.js";
+import { ZmodemGate } from "./zmodem.js";
 import { WebSocket, type RawData } from "ws";
 import ssh2Pkg, {
   type Client as SSHClientType,
@@ -14,8 +14,6 @@ import {
   type PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
 import {
-  asObject,
-  asString,
   getErrorMessage,
   hostAddressMismatch,
   HOST_ADDRESS_MISMATCH_MESSAGE,
@@ -45,7 +43,6 @@ import {
 } from "./tmux-attach-plan.js";
 import { stripTerminalQueries } from "./terminal-queries.js";
 
-import { SHELL_CWD_COMMAND } from "./shell-cwd.js";
 import {
   createCloudflareTunnelStream,
   normalizeCloudflareEndpoint,
@@ -65,7 +62,6 @@ import type {
 } from "./terminal-connection.js";
 
 export type { TerminalSocketDeps } from "./terminal-connection.js";
-import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 import {
   onTmuxAttach,
   onTmuxDetach,
@@ -74,6 +70,21 @@ import {
   tmuxCreatedAt,
   tmuxSessionOf,
 } from "./socket-tmux.js";
+import {
+  onInput,
+  onZmodemInput,
+  onGetCwd,
+  onOpenFileInEditor,
+} from "./socket-io.js";
+import {
+  onAttachSession,
+  onListSessions,
+  onDisconnect,
+  onJoinSharedSession,
+  onCollabSubscribe,
+  onCollabUnsubscribe,
+} from "./socket-session.js";
+import { cleanupAuthState, resetConnectionState } from "./socket-auth.js";
 
 const { Client, utils: ssh2Utils } = ssh2Pkg;
 
@@ -468,18 +479,9 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             c.currentSessionId = null;
           }
         }
-        cleanupAuthState();
+        cleanupAuthState(c);
       }),
     );
-
-    function resetConnectionState() {
-      c.isConnecting = false;
-      c.isConnected = false;
-      c.isKeyboardInteractive = false;
-      c.keyboardInteractiveFinish = null;
-      c.totpPromptSent = false;
-      c.browserSignInId = null;
-    }
 
     c.ws.on(
       "message",
@@ -583,123 +585,13 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               break;
             }
 
-            case "attachSession": {
-              const attachData = data as {
-                sessionId: string;
-                cols: number;
-                rows: number;
-                tabInstanceId?: string;
-                zmodem?: boolean;
-              };
-              c.sshLogger.info("Attempting to attach session", {
-                operation: "terminal_attach_session",
-                sessionId: attachData.sessionId,
-                tabInstanceId: attachData.tabInstanceId,
-                userId: c.userId,
-                requestedCols: attachData.cols,
-                requestedRows: attachData.rows,
-              });
-              const session = c.sessionManager.attachWs(
-                attachData.sessionId,
-                c.userId,
-                c.ws,
-                attachData.tabInstanceId,
-              );
-              if (session) {
-                c.sshLogger.success("Session attached successfully", {
-                  operation: "terminal_attach_success",
-                  sessionId: attachData.sessionId,
-                  sessionCreatedAt: session.createdAt,
-                  wasDetached: !!session.lastDetachedAt,
-                  detachedDuration: session.lastDetachedAt
-                    ? Date.now() - session.lastDetachedAt
-                    : 0,
-                });
-                c.currentSessionId = attachData.sessionId;
-                c.zmodemGates
-                  .get(attachData.sessionId)
-                  ?.enable(attachData.zmodem === true);
-                c.sshStream = session.sshStream;
-                c.sshConn = session.sshConn;
-                c.isConnecting = false;
-                c.isConnected = true;
-                const buffered = stripTerminalQueries(
-                  c.sessionManager.getBuffer(session),
-                );
-                if (buffered) {
-                  c.ws.send(JSON.stringify({ type: "data", data: buffered }));
-                }
-                const attachCols = toTerminalDimension(attachData.cols);
-                const attachRows = toTerminalDimension(attachData.rows);
-                if (
-                  attachCols &&
-                  attachRows &&
-                  (attachCols !== session.cols || attachRows !== session.rows)
-                ) {
-                  session.sshStream?.setWindow(
-                    attachRows,
-                    attachCols,
-                    attachRows,
-                    attachCols,
-                  );
-                  c.sessionManager.resizeSession(
-                    session.id,
-                    attachCols,
-                    attachRows,
-                  );
-                }
-
-                c.ws.send(
-                  JSON.stringify({
-                    type: "sessionAttached",
-                    sessionId: attachData.sessionId,
-                    tmuxSession: tmuxSessionOf(session),
-                  }),
-                );
-                c.ws.send(
-                  JSON.stringify({
-                    type: "connected",
-                    message: "Session reattached",
-                  }),
-                );
-              } else {
-                c.sshLogger.warn(
-                  "Session attachment failed - will create new connection",
-                  {
-                    operation: "terminal_attach_failed",
-                    sessionId: attachData.sessionId,
-                    tabInstanceId: attachData.tabInstanceId,
-                    userId: c.userId,
-                    reason: "session_not_found_or_invalid",
-                  },
-                );
-                c.ws.send(
-                  JSON.stringify({
-                    type: "sessionExpired",
-                    sessionId: attachData.sessionId,
-                  }),
-                );
-              }
+            case "attachSession":
+              onAttachSession(c, data);
               break;
-            }
 
-            case "listSessions": {
-              const sessions = c.sessionManager.getUserSessions(c.userId);
-              c.ws.send(
-                JSON.stringify({
-                  type: "sessionList",
-                  sessions: sessions.map((s) => ({
-                    id: s.id,
-                    hostId: s.hostId,
-                    hostName: s.hostName,
-                    createdAt: s.createdAt,
-                    lastDetachedAt: s.lastDetachedAt,
-                    tmuxSessionName: s.tmuxSessionName,
-                  })),
-                }),
-              );
+            case "listSessions":
+              onListSessions(c);
               break;
-            }
 
             case "resize": {
               const resizeData = data as ResizeData;
@@ -707,150 +599,21 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               break;
             }
 
-            case "disconnect": {
-              const disconnectSession = c.currentSessionId
-                ? c.sessionManager.getSession(c.currentSessionId)
-                : null;
-              const disconnectParticipant = disconnectSession
-                ? c.sessionManager.getParticipantForWs(disconnectSession, c.ws)
-                : null;
-              if (
-                c.isJoiner ||
-                (disconnectParticipant && !disconnectParticipant.isOwner)
-              ) {
-                if (c.currentSessionId) {
-                  c.sessionManager.removeParticipant(c.currentSessionId, c.ws);
-                  c.currentSessionId = null;
-                }
-                // Drop the owner's channel too, or the old references would
-                // still reach their shell.
-                c.sshStream = null;
-                c.sshConn = null;
-                c.isConnected = false;
-                break;
-              }
-              if (c.currentSessionId) {
-                c.sessionManager.destroySession(c.currentSessionId);
-                c.currentSessionId = null;
-              }
-              cleanupAuthState();
-              c.sshConn = null;
-              c.sshStream = null;
+            case "disconnect":
+              onDisconnect(c);
               break;
-            }
 
-            case "get_cwd": {
-              const activeConn =
-                c.sessionManager.getSession(c.currentSessionId)?.sshConn ??
-                c.sshConn;
-              if (!activeConn) {
-                c.ws.send(JSON.stringify({ type: "cwd", path: "/" }));
-                break;
-              }
-              activeConn.exec(SHELL_CWD_COMMAND, (err, execStream) => {
-                if (err) {
-                  c.ws.send(JSON.stringify({ type: "cwd", path: "/" }));
-                  return;
-                }
-                let stdout = "";
-                execStream.on("data", (chunk: Buffer) => {
-                  stdout += chunk.toString("utf-8");
-                });
-                execStream.stderr.on("data", () => {});
-                execStream.on("close", () => {
-                  const cwd = stdout.trim() || "/";
-                  if (c.ws.readyState === WebSocket.OPEN) {
-                    c.ws.send(JSON.stringify({ type: "cwd", path: cwd }));
-                  }
-                });
-              });
+            case "get_cwd":
+              onGetCwd(c, data);
               break;
-            }
 
-            case "open_file_in_editor": {
-              const requestedPath = asString(asObject(data).path);
-              const activeConn =
-                c.sessionManager.getSession(c.currentSessionId)?.sshConn ??
-                c.sshConn;
-              if (!activeConn || !requestedPath) {
-                c.ws.send(
-                  JSON.stringify({
-                    type: "open_file_in_editor",
-                    path: requestedPath || "/",
-                  }),
-                );
-                break;
-              }
-              const escapedPath = escapeSingleQuoted(requestedPath);
-              activeConn.exec(
-                `realpath '${escapedPath}' 2>/dev/null || echo '${escapedPath}'`,
-                (err, execStream) => {
-                  if (err) {
-                    c.ws.send(
-                      JSON.stringify({
-                        type: "open_file_in_editor",
-                        path: requestedPath,
-                      }),
-                    );
-                    return;
-                  }
-                  let stdout = "";
-                  execStream.on("data", (chunk: Buffer) => {
-                    stdout += chunk.toString("utf-8");
-                  });
-                  execStream.stderr.on("data", () => {});
-                  execStream.on("close", () => {
-                    const resolvedPath = stdout.trim() || requestedPath;
-                    if (c.ws.readyState === WebSocket.OPEN) {
-                      c.ws.send(
-                        JSON.stringify({
-                          type: "open_file_in_editor",
-                          path: resolvedPath,
-                        }),
-                      );
-                    }
-                  });
-                },
-              );
+            case "open_file_in_editor":
+              onOpenFileInEditor(c, data);
               break;
-            }
 
-            case "input": {
-              if (typeof data !== "string") break;
-              const inputData = data;
-              if (c.currentSessionId) {
-                c.sessionManager.bufferInput(c.currentSessionId, inputData);
-              }
-              const inputStream =
-                c.sessionManager.getSession(c.currentSessionId)?.sshStream ??
-                c.sshStream;
-              if (inputStream) {
-                if (inputData === "\t") {
-                  inputStream.write(inputData);
-                } else if (
-                  typeof inputData === "string" &&
-                  inputData.startsWith("\x1b")
-                ) {
-                  inputStream.write(inputData);
-                } else {
-                  try {
-                    inputStream.write(Buffer.from(inputData, "utf8"));
-                  } catch (error) {
-                    c.sshLogger.error(
-                      "Error writing input to SSH stream",
-                      error,
-                      {
-                        operation: "ssh_input_encoding",
-                        userId: c.userId,
-                        dataLength: inputData.length,
-                      },
-                    );
-                    inputStream.write(Buffer.from(inputData, "latin1"));
-                  }
-                }
-              }
+            case "input":
+              onInput(c, data);
               break;
-            }
 
             case "ping":
               c.ws.send(JSON.stringify({ type: "pong" }));
@@ -867,14 +630,9 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               break;
             }
 
-            case "zinput": {
-              const bytes = decodeZmodemInput(data);
-              const zStream =
-                c.sessionManager.getSession(c.currentSessionId)?.sshStream ??
-                c.sshStream;
-              if (bytes && zStream) zStream.write(bytes);
+            case "zinput":
+              onZmodemInput(c, data);
               break;
-            }
 
             case "zend":
               if (c.currentSessionId)
@@ -1006,7 +764,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 c.sessionManager.destroySession(c.currentSessionId);
                 c.currentSessionId = null;
               }
-              cleanupAuthState();
+              cleanupAuthState(c);
               c.sshConn = null;
               c.sshStream = null;
 
@@ -1054,129 +812,17 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               break;
             }
 
-            case "collab_subscribe": {
-              const { roomId } = (data ?? {}) as { roomId?: string };
-              if (typeof roomId !== "string" || !roomId) break;
-              try {
-                const sharing = await c.deps.getSharing();
-                const joined = sharing
-                  ? await sharing.subscribeRoom(roomId, c.roomSocket)
-                  : false;
-                if (!joined) {
-                  c.ws.send(
-                    JSON.stringify({
-                      type: "error",
-                      message: "Room not found",
-                    }),
-                  );
-                }
-              } catch (error) {
-                c.sshLogger.error("Failed to subscribe to collab room", error, {
-                  operation: "collab_subscribe_error",
-                  userId: c.userId,
-                });
-              }
+            case "collab_subscribe":
+              await onCollabSubscribe(c, data);
               break;
-            }
 
-            case "collab_unsubscribe": {
-              const { roomId } = (data ?? {}) as { roomId?: string };
-              void c.deps
-                .getSharing()
-                .then((sharing) =>
-                  sharing?.unsubscribeRoom(
-                    c.roomSocket,
-                    typeof roomId === "string" ? roomId : undefined,
-                  ),
-                )
-                .catch(() => {});
+            case "collab_unsubscribe":
+              onCollabUnsubscribe(c, data);
               break;
-            }
 
-            case "joinSharedSession": {
-              const joinData = data as {
-                shareId: string;
-                tabInstanceId?: string;
-              };
-              try {
-                const sharing = await c.deps.getSharing();
-                const authorized = sharing
-                  ? await sharing.authorizeJoin(joinData.shareId)
-                  : null;
-                if (!sharing || !authorized) {
-                  c.ws.send(
-                    JSON.stringify({
-                      type: "error",
-                      message: "Share not found or not accessible",
-                    }),
-                  );
-                  break;
-                }
-                const { share, displayName } = authorized;
-
-                const joinedSession = c.sessionManager.joinAsParticipant(
-                  share.sessionId,
-                  c.ws,
-                  {
-                    userId: c.userId,
-                    permissionLevel: share.permissionLevel,
-                    displayName,
-                    tabInstanceId: joinData.tabInstanceId,
-                    shareId: share.id,
-                  },
-                );
-                if (!joinedSession) {
-                  c.ws.send(
-                    JSON.stringify({
-                      type: "error",
-                      message: "Shared session is no longer active",
-                    }),
-                  );
-                  break;
-                }
-
-                c.currentSessionId = share.sessionId;
-                c.isJoiner = true;
-                c.sshStream = joinedSession.sshStream;
-                c.sshConn = joinedSession.sshConn;
-                c.isConnecting = false;
-                c.isConnected = true;
-
-                sharing.recordJoin(share.id).catch(() => {});
-
-                const buffered = stripTerminalQueries(
-                  c.sessionManager.getBuffer(joinedSession),
-                );
-                if (buffered) {
-                  c.ws.send(JSON.stringify({ type: "data", data: buffered }));
-                }
-                c.ws.send(
-                  JSON.stringify({
-                    type: "sessionAttached",
-                    sessionId: share.sessionId,
-                  }),
-                );
-                c.ws.send(
-                  JSON.stringify({
-                    type: "connected",
-                    message: "Joined session",
-                  }),
-                );
-              } catch (error) {
-                c.sshLogger.error("Failed to join shared session", error, {
-                  operation: "terminal_join_shared_session_error",
-                  userId: c.userId,
-                  shareId: joinData.shareId,
-                });
-                c.ws.send(
-                  JSON.stringify({
-                    type: "error",
-                    message: "Failed to join shared session",
-                  }),
-                );
-              }
+            case "joinSharedSession":
+              await onJoinSharedSession(c, data);
               break;
-            }
 
             // Answered by core's host key check, which listens on this socket.
             case "host_key_verification_response":
@@ -1281,7 +927,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 : undefined,
             hostId: Number.isInteger(hostId) ? hostId : undefined,
           });
-          resetConnectionState();
+          resetConnectionState(c);
         } catch (error) {
           c.sshLogger.error("Failed to cancel sign-in", error, {
             operation: "sign_in_cancel_error",
@@ -1311,7 +957,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         rows?: number;
         hostConfig?: ConnectToHostData["hostConfig"];
       };
-      resetConnectionState();
+      resetConnectionState(c);
       const reconnectConfig: ConnectToHostData = {
         cols: completed.cols || 80,
         rows: completed.rows || 24,
@@ -1507,7 +1153,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             c.sessionManager.destroySession(c.currentSessionId);
             c.currentSessionId = null;
           }
-          cleanupAuthState(a.connectionTimeout);
+          cleanupAuthState(c, a.connectionTimeout);
         }
       };
 
@@ -1547,7 +1193,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 message: HOST_LOGIN_REQUIRED_MESSAGE,
               }),
             );
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             return;
           }
 
@@ -1567,7 +1213,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 message: HOST_NOT_ON_THIS_SERVER_MESSAGE,
               }),
             );
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             return;
           }
 
@@ -1596,7 +1242,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 message: HOST_ADDRESS_MISMATCH_MESSAGE,
               }),
             );
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             return;
           }
 
@@ -1658,7 +1304,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           ) {
             const message = getErrorMessage(error);
             a.sendLog("auth", "error", message);
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             c.ws.send(
               JSON.stringify({
                 type: "access_required",
@@ -1756,7 +1402,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               message: "Type the username to log in as",
             }),
           );
-          cleanupAuthState(a.connectionTimeout);
+          cleanupAuthState(c, a.connectionTimeout);
           return;
         }
         a.resolvedHostData = { ...a.resolvedHostData, username: typed };
@@ -2173,7 +1819,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               c.sessionManager.destroySession(c.currentSessionId);
               c.currentSessionId = null;
             }
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             return;
           }
 
@@ -2200,7 +1846,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               c.sessionManager.destroySession(c.currentSessionId);
               c.currentSessionId = null;
             }
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             return;
           }
 
@@ -2237,7 +1883,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 c.sessionManager.destroySession(c.currentSessionId);
                 c.currentSessionId = null;
               }
-              cleanupAuthState(a.connectionTimeout);
+              cleanupAuthState(c, a.connectionTimeout);
             }
           }, 15000);
 
@@ -2284,7 +1930,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   c.sessionManager.destroySession(c.currentSessionId);
                   c.currentSessionId = null;
                 }
-                cleanupAuthState(a.connectionTimeout);
+                cleanupAuthState(c, a.connectionTimeout);
                 return;
               }
 
@@ -2703,7 +2349,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               c.sessionManager.destroySession(c.currentSessionId);
               c.currentSessionId = null;
             }
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             a.sendLog("auth", "error", followUp.message);
             c.ws.send(
               JSON.stringify({
@@ -2729,7 +2375,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               c.sessionManager.destroySession(c.currentSessionId);
               c.currentSessionId = null;
             }
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             c.ws.send(
               JSON.stringify({
                 type: "passphrase_required",
@@ -2770,7 +2416,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               c.sessionManager.destroySession(c.currentSessionId);
               c.currentSessionId = null;
             }
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             c.ws.send(
               JSON.stringify({ type: "error", message: followUp.message }),
             );
@@ -2792,7 +2438,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               c.sessionManager.destroySession(c.currentSessionId);
               c.currentSessionId = null;
             }
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             c.ws.send(
               JSON.stringify({
                 type: "auth_method_not_available",
@@ -2815,7 +2461,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               c.sessionManager.destroySession(c.currentSessionId);
               c.currentSessionId = null;
             }
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             c.ws.send(
               JSON.stringify({
                 type: "auth_method_not_available",
@@ -2839,7 +2485,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 error: err.message,
               },
             );
-            resetConnectionState();
+            resetConnectionState(c);
             return;
           }
 
@@ -2911,7 +2557,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             c.sessionManager.destroySession(c.currentSessionId);
             c.currentSessionId = null;
           }
-          cleanupAuthState(a.connectionTimeout);
+          cleanupAuthState(c, a.connectionTimeout);
         }),
       );
 
@@ -2936,7 +2582,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           });
 
           if (c.isDuplicateConnDiscarded) {
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             return;
           }
 
@@ -2945,7 +2591,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               c.sessionManager.destroySession(c.currentSessionId);
               c.currentSessionId = null;
             }
-            cleanupAuthState(a.connectionTimeout);
+            cleanupAuthState(c, a.connectionTimeout);
             return;
           }
 
@@ -2985,7 +2631,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             c.sessionManager.destroySession(c.currentSessionId);
             c.currentSessionId = null;
           }
-          cleanupAuthState(a.connectionTimeout);
+          cleanupAuthState(c, a.connectionTimeout);
         }),
       );
 
@@ -3127,7 +2773,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             "SSH key is encrypted but no passphrase was provided",
           );
           c.isAwaitingAuthCredentials = true;
-          cleanupAuthState(a.connectionTimeout);
+          cleanupAuthState(c, a.connectionTimeout);
           c.ws.send(
             JSON.stringify({
               type: "passphrase_required",
@@ -3144,7 +2790,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         ) {
           a.sendLog("auth", "error", outcome.message);
           c.isAwaitingAuthCredentials = true;
-          cleanupAuthState(a.connectionTimeout);
+          cleanupAuthState(c, a.connectionTimeout);
           c.ws.send(
             JSON.stringify({
               type: "auth_method_not_available",
@@ -3165,7 +2811,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           (access.code === "access-required" || access.code === "access-denied")
         ) {
           a.sendLog("auth", "error", outcome.message);
-          cleanupAuthState(a.connectionTimeout);
+          cleanupAuthState(c, a.connectionTimeout);
           c.ws.send(
             JSON.stringify({
               type: "access_required",
@@ -3328,7 +2974,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           c.sessionManager.destroySession(c.currentSessionId);
           c.currentSessionId = null;
         }
-        cleanupAuthState(a.connectionTimeout);
+        cleanupAuthState(c, a.connectionTimeout);
         return;
       }
       // Core may have opened a stream that ssh2 never gets. Close it and
@@ -3371,7 +3017,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           c.sessionManager.destroySession(c.currentSessionId);
           c.currentSessionId = null;
         }
-        cleanupAuthState(a.connectionTimeout);
+        cleanupAuthState(c, a.connectionTimeout);
         return;
       }
       if (c.ws.readyState !== WebSocket.OPEN) {
@@ -3427,30 +3073,6 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           c.sessionManager.resizeSession(session.id, cols, rows);
         }
       }
-    }
-
-    function cleanupAuthState(timeoutId?: NodeJS.Timeout) {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-
-      if (c.totpTimeout) {
-        clearTimeout(c.totpTimeout);
-        c.totpTimeout = null;
-      }
-
-      if (c.browserSignInTimeout) {
-        clearTimeout(c.browserSignInTimeout);
-        c.browserSignInTimeout = null;
-      }
-
-      c.sshStream = null;
-      c.sshConn = null;
-      c.lastJumpClient = null;
-
-      resetConnectionState();
-      c.isCleaningUp = false;
-      c.isAwaitingAuthCredentials = false;
     }
 
     // Note: PTY-level keepalive (writing \x00 to the stream) was removed.
