@@ -115,8 +115,6 @@ const KEEP_ON_CAPABILITIES = new Set([
   "notify:hub",
   "operations:approve",
   "system:tls",
-  "ui:layout",
-  "ui:theme",
 ]);
 
 export type ProcessState =
@@ -160,12 +158,6 @@ function readSandboxConfig(
 function staticKeepOnReason(manifest: PluginManifest): string | null {
   if (manifest.sandbox?.alwaysOn) return "sandbox.alwaysOn";
   if (manifest.providesSecret?.length) return "providesSecret";
-  if (
-    manifest.contributes?.layouts?.length ||
-    manifest.contributes?.themes?.length
-  ) {
-    return "look";
-  }
   return manifest.capabilities.find((c) => KEEP_ON_CAPABILITIES.has(c)) ?? null;
 }
 
@@ -801,12 +793,7 @@ class PluginProcess {
     ];
     // A brief successful activation between exits is still a restart loop.
     if (this.crashes.length === 1) this.backoffMs = 0;
-    // A layout can be active for any signed-in user. Keep its normal restart
-    // backoff without persisting a failure that takes its UI away.
-    const layout =
-      this.spec.manifest.contributes?.layouts?.length ||
-      this.spec.manifest.capabilities.includes("ui:layout");
-    if (this.crashes.length >= CRASH_LIMIT && !layout) {
+    if (this.crashes.length >= CRASH_LIMIT) {
       this.state = "failed";
       this.spec.onFailed(
         `The plugin process stopped ${this.crashes.length} times in 10 minutes: ${why}`,
