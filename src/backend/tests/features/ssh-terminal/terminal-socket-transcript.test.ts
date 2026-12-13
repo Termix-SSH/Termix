@@ -270,6 +270,149 @@ describe("terminal socket transcript", () => {
     terminal.closeAll();
   });
 
+  it.each([
+    ["No matching key exchange algorithm", /key exchange algorithm/],
+    ["No matching cipher", /No compatible cipher/],
+    ["No matching MAC", /MAC algorithm/],
+    ["getaddrinfo ENOTFOUND box", /resolve hostname/],
+    ["connect ECONNREFUSED 10.0.0.7:22", /Connection refused/],
+    ["connect ENETUNREACH 10.0.0.7:22", /Check your network configuration/],
+    ["connect ETIMEDOUT", /timed out/],
+    ["write EPIPE", /Connection was reset/],
+    ["Permission denied (publickey)", /Authentication failed/],
+    ["something odd", /^SSH error: something odd$/],
+  ])("explains the ssh error %s", async (raw, expected) => {
+    const { terminal } = await setup();
+    const ws = await open(terminal);
+    ws.message("connectToHost", {
+      hostConfig: { ...HOST, authType: "password", password: "pw" },
+      cols: 80,
+      rows: 24,
+    });
+    await vi.waitFor(() =>
+      expect(FakeSshClient.instances.at(-1)?.connectConfig).toBeTruthy(),
+    );
+    FakeSshClient.instances.at(-1)!.emit("error", new Error(raw));
+    await vi.waitFor(() =>
+      expect(ws.messages().some((m) => m.type === "error")).toBe(true),
+    );
+    const error = ws.messages().find((m) => m.type === "error");
+    expect(String(error?.message)).toMatch(expected);
+    terminal.closeAll();
+  });
+
+  it("asks for credentials when a no-auth host refuses every method", async () => {
+    const { terminal } = await setup();
+    const ws = await open(terminal);
+    ws.message("connectToHost", { hostConfig: HOST, cols: 80, rows: 24 });
+    await vi.waitFor(() =>
+      expect(FakeSshClient.instances.at(-1)?.connectConfig).toBeTruthy(),
+    );
+    FakeSshClient.instances
+      .at(-1)!
+      .emit("error", new Error("All configured authentication methods failed"));
+    await vi.waitFor(() =>
+      expect(
+        ws.messages().some((m) => m.type === "auth_method_not_available"),
+      ).toBe(true),
+    );
+    terminal.closeAll();
+  });
+
+  it("asks for a passphrase when the key needs one", async () => {
+    const { terminal } = await setup();
+    const ws = await open(terminal);
+    ws.message("connectToHost", {
+      hostConfig: { ...HOST, authType: "key", key: "k" },
+      cols: 80,
+      rows: 24,
+    });
+    await vi.waitFor(() =>
+      expect(FakeSshClient.instances.at(-1)?.connectConfig).toBeTruthy(),
+    );
+    FakeSshClient.instances
+      .at(-1)!
+      .emit(
+        "error",
+        new Error(
+          "Cannot parse privateKey: Encrypted private OpenSSH key detected, but no passphrase given",
+        ),
+      );
+    await vi.waitFor(() =>
+      expect(ws.messages().some((m) => m.type === "passphrase_required")).toBe(
+        true,
+      ),
+    );
+    terminal.closeAll();
+  });
+
+  it("reuses the live session when the same tab connects again", async () => {
+    const log: Log = [];
+    const { terminal } = await setup();
+    const host = { ...HOST, instanceId: "tab-1" };
+    const ws = await open(terminal);
+    ws.message("connectToHost", { hostConfig: host, cols: 80, rows: 24 });
+    await vi.waitFor(() =>
+      expect(FakeSshClient.instances.at(-1)?.connectConfig).toBeTruthy(),
+    );
+    const first = equip(FakeSshClient.instances.at(-1)!, log, {});
+    first.emit("ready");
+    await vi.waitFor(() => expect(first.shellStream).toBeTruthy());
+    await vi.waitFor(() =>
+      expect(ws.messages().some((m) => m.type === "connected")).toBe(true),
+    );
+    first.shellStream!.emit("data", Buffer.from("kept output\r\n"));
+    const sessionId = ws
+      .messages()
+      .find((m) => m.type === "sessionCreated")?.sessionId;
+
+    const again = await open(terminal);
+    again.message("connectToHost", { hostConfig: host, cols: 80, rows: 24 });
+    await vi.waitFor(() => {
+      expect(FakeSshClient.instances).toHaveLength(2);
+      expect(FakeSshClient.instances[1].connectConfig).toBeTruthy();
+    });
+    const second = equip(FakeSshClient.instances.at(-1)!, log, {});
+    second.emit("ready");
+    await vi.waitFor(() =>
+      expect(again.messages().some((m) => m.type === "connected")).toBe(true),
+    );
+    expect(again.messages().map((m) => m.type)).toEqual(
+      expect.arrayContaining(["data", "sessionCreated", "sessionAttached"]),
+    );
+    expect(
+      again.messages().find((m) => m.type === "sessionCreated")?.sessionId,
+    ).toBe(sessionId);
+    expect(
+      again
+        .messages()
+        .filter((m) => m.type === "data")
+        .map((m) => m.data)
+        .join(""),
+    ).toContain("kept output");
+    expect(second.shellStream).toBeFalsy();
+    terminal.closeAll();
+  });
+
+  it("drops the handshake when the tab closed before it finished", async () => {
+    const log: Log = [];
+    const { terminal } = await setup();
+    const ws = await open(terminal);
+    ws.message("connectToHost", { hostConfig: HOST, cols: 80, rows: 24 });
+    await vi.waitFor(() =>
+      expect(FakeSshClient.instances.at(-1)?.connectConfig).toBeTruthy(),
+    );
+    const client = equip(FakeSshClient.instances.at(-1)!, log, {});
+    const end = vi.spyOn(client, "end");
+    ws.close(1001);
+    await tick();
+    client.emit("ready");
+    await tick();
+    expect(end).toHaveBeenCalled();
+    expect(client.shellStream).toBeFalsy();
+    terminal.closeAll();
+  });
+
   it("reports the shell ending and an ssh error", async () => {
     const log: Log = [];
     const { terminal } = await setup();
