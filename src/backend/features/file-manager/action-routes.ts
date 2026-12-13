@@ -10,6 +10,7 @@ import {
 import { buildTransferCommand } from "./operation-commands.js";
 import { trimEnd } from "./trim.js";
 import { sendRemoteFailure } from "./error-message.js";
+import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 type FileActionRoutesDeps = {
   ctx: PluginContext;
@@ -245,7 +246,7 @@ export function registerFileActionRoutes(
       return res.status(400).json({ error: "File path is required" });
     }
 
-    const escapedPath = filePath.replace(/'/g, "'\"'\"'");
+    const escapedPath = escapeSingleQuoted(filePath);
 
     const checkCommand = `test -x '${escapedPath}' && echo "EXECUTABLE" || echo "NOT_EXECUTABLE"`;
 
@@ -395,7 +396,7 @@ export function registerFileActionRoutes(
         });
       }
     }
-    const escapedPath = path.replace(/'/g, "'\"'\"'");
+    const escapedPath = escapeSingleQuoted(path);
     const command = `chmod ${octalPerms} -- '${escapedPath}' && echo "SUCCESS"`;
 
     ctx.log.info(

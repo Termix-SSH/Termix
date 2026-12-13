@@ -2,8 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Express } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { execChannel, type SSHSession } from "./session.js";
-
-const quote = (value: string) => value.replace(/'/g, "'\"'\"'");
+import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 const isTar = (name: string) =>
   /\.(tar|tar\.gz|tgz|tar\.bz2|tbz2|tar\.xz|txz)$/.test(name);
@@ -30,8 +29,8 @@ export function buildExtractCommand(
   const fileExt = (archivePath.split("/").pop() || "").toLowerCase();
   const targetPath =
     extractPath || archivePath.substring(0, archivePath.lastIndexOf("/"));
-  const archive = quote(archivePath);
-  const target = quote(targetPath);
+  const archive = escapeSingleQuoted(archivePath);
+  const target = escapeSingleQuoted(targetPath);
   const v = verbose ? "v" : "";
   const result = (command: string, extra: Partial<ExtractCommand> = {}) => ({
     command,
@@ -57,7 +56,7 @@ export function buildExtractCommand(
     });
   }
   if (fileExt.endsWith(".gz")) {
-    const decompressed = quote(archivePath.replace(/\.gz$/i, ""));
+    const decompressed = escapeSingleQuoted(archivePath.replace(/\.gz$/i, ""));
     return result(`gunzip -c '${archive}' > '${decompressed}'`);
   }
   if (fileExt.endsWith(".bz2")) return result(`bunzip2 -k '${archive}'`);

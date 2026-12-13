@@ -1,5 +1,5 @@
-import { quotePosixPath } from "./operation-commands.js";
 import { trimEnd } from "./trim.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 
 type SFTPWrapper = import("ssh2").SFTPWrapper;
 
@@ -78,7 +78,7 @@ export function buildLinkGuardCommand(
   if (!parts) return `echo '${OUTSIDE}' >&2; exit 1; `;
   return prefixes(root, parts)
     .map((path, i) => {
-      const quoted = quotePosixPath(path);
+      const quoted = shellQuote(path);
       const wantsDirectory = i < parts.length - 1 || finalKind === "directory";
       const mismatch = wantsDirectory
         ? `[ -e ${quoted} ] && [ ! -d ${quoted} ]`

@@ -1,3 +1,4 @@
+import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 /** Most text a pane history copy sends back. */
 export const TMUX_CAPTURE_MAX_BYTES = 8 * 1024 * 1024;
 
@@ -10,7 +11,7 @@ export const TMUX_CAPTURE_MAX_BYTES = 8 * 1024 * 1024;
 export function tmuxCaptureScript(sessionName?: string | null): string {
   const name =
     sessionName && sessionName !== "(active)"
-      ? `'=${sessionName.replace(/'/g, "'\\''")}:'`
+      ? `'=${escapeSingleQuoted(sessionName)}:'`
       : "";
   const pick = name
     ? `pane=${name}`

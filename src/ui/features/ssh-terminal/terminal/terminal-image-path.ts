@@ -1,3 +1,4 @@
+import { shellQuote } from "@/types/shell-quote";
 /**
  * Return an absolute POSIX path as one safe shell argument for terminal input.
  *
@@ -6,7 +7,7 @@
  * boundary so configured paths cannot become shell syntax.
  */
 export function quoteTerminalImagePath(value: string): string {
-  return `'${value.replace(/'/g, `'\\''`)}'`;
+  return shellQuote(value);
 }
 
 const BRACKETED_PASTE = /^\x1b\[200~([\s\S]*)\x1b\[201~$/;

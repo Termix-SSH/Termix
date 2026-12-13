@@ -1,4 +1,3 @@
-import { shellSingleQuote } from "../../../hosts/commands.js";
 import { liveCmd, parseLive, type LivePrev } from "./live-swap.js";
 import type { LiveSample } from "../../../../types/host-metrics/metrics.js";
 import type { GpuMetrics } from "../../../../types/host-metrics/stats-widgets.js";
@@ -9,6 +8,7 @@ import {
   parseLiveGpuOutput,
 } from "../widgets/gpu-collector.js";
 import type { RunOnHost } from "./types.js";
+import { shellQuote } from "../../../../types/shell-quote.js";
 
 // The SDK's awk program, so the stream always matches its parser. It holds no single quote.
 const AWK = liveCmd(1).split("'")[1];
@@ -27,7 +27,7 @@ export const liveStreamCmd = (
   gpuEvery = procEvery,
 ) =>
   "sh -c " +
-  shellSingleQuote(
+  shellQuote(
     "pg=$(getconf PAGESIZE); n=0; " +
       LIVE_GPU_PROBE +
       " while :; do if [ $((n % " +

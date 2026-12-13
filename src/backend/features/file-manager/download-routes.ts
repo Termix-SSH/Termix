@@ -11,6 +11,7 @@ import {
   type SSHSession,
 } from "./session.js";
 import { sendRemoteFailure } from "./error-message.js";
+import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 /**
  * How long a cancelled download waits for the server to confirm the file
@@ -103,16 +104,12 @@ function parseRangeStart(
   return start < size ? start : "invalid";
 }
 
-function escapeSingleQuotes(path: string): string {
-  return path.replace(/'/g, "'\"'\"'");
-}
-
 function downloadViaExec(
   session: SSHSession,
   filePath: string,
 ): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const escaped = escapeSingleQuotes(filePath);
+    const escaped = escapeSingleQuoted(filePath);
     execChannel(session, `cat '${escaped}'`, (err, stream) => {
       if (err) return reject(err);
       const chunks: Buffer[] = [];
@@ -375,7 +372,7 @@ export function registerFileDownloadRoutes(
         `Streaming file via legacy exec/cat (SCP legacy mode): ${sessionId} (${filePath})`,
       );
 
-      const escaped = escapeSingleQuotes(filePath);
+      const escaped = escapeSingleQuoted(filePath);
       execChannel(sshConn, `cat -- '${escaped}'`, (err, stream) => {
         if (err) {
           if (!res.headersSent) {
@@ -399,7 +396,7 @@ export function registerFileDownloadRoutes(
         res.status(403).json({ error: "Permission denied", needsSudo: true });
         return;
       }
-      const escaped = escapeSingleQuotes(filePath);
+      const escaped = escapeSingleQuoted(filePath);
       execChannel(
         sshConn,
         `sudo -S -p '' cat -- '${escaped}'`,

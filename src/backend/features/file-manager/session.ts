@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { quotePosixPath } from "./operation-commands.js";
+
 import {
   promisifySftpClose,
   promisifySftpOpen,
@@ -9,6 +9,7 @@ import {
 } from "./sftp-promisify.js";
 import type { Client as SSHClient, SFTPWrapper } from "ssh2";
 import { isWindowsSftpPath } from "./transfer-paths.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 
 const CHANNEL_OPEN_TIMEOUT_MS = 20_000;
 const SESSION_PROBE_TIMEOUT_MS = 5_000;
@@ -444,7 +445,7 @@ async function checkLoginDirectories(
     await promisifySftpClose(sftp, handle);
     const command = windows
       ? `cmd.exe /d /c if exist ${markerName} echo matched`
-      : `test -f ${quotePosixPath(markerPath)} && printf matched`;
+      : `test -f ${shellQuote(markerPath)} && printf matched`;
     return (await probeShell(session, command)) === "matched";
   } finally {
     await promisifySftpUnlink(sftp, markerPath);

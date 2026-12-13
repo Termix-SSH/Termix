@@ -21,6 +21,7 @@ import {
   UploadGuardError,
 } from "./upload-guard.js";
 import { sendRemoteFailure } from "./error-message.js";
+import { escapeSingleQuoted, shellQuote } from "../../../types/shell-quote.js";
 
 type FileContentRoutesDeps = {
   ctx: PluginContext;
@@ -80,10 +81,6 @@ export function decodeWriteContent(
 /** Above this a sudo save goes through a temp file; argv caps out near 128 KB. */
 export const SUDO_INLINE_MAX_BYTES = 64 * 1024;
 
-function quoteShell(value: string): string {
-  return `'${value.replace(/'/g, "'\"'\"'")}'`;
-}
-
 /**
  * Saves a file the user cannot write by uploading it to a private temp file
  * and copying it over the target with sudo. cat into the existing file keeps
@@ -103,10 +100,10 @@ export async function sudoWriteViaTempFile(
     ),
   );
   try {
-    const script = `cat ${quoteShell(tempPath)} > ${quoteShell(targetPath)} && echo SUCCESS`;
+    const script = `cat ${shellQuote(tempPath)} > ${shellQuote(targetPath)} && echo SUCCESS`;
     const result = await execWithSudo(
       session,
-      `sh -c ${quoteShell(script)}`,
+      `sh -c ${shellQuote(script)}`,
       sudoPassword,
     );
     return result.code === 0 && result.stdout.includes("SUCCESS");
@@ -172,7 +169,7 @@ export function registerFileContentRoutes(
 
     sshConn.lastActive = Date.now();
 
-    const escapedPath = linkPath.replace(/'/g, "'\"'\"'");
+    const escapedPath = escapeSingleQuoted(linkPath);
     const command = `stat -L -c "%F" '${escapedPath}' && readlink -f '${escapedPath}'`;
 
     execChannel(sshConn, command, (err, stream) => {
@@ -275,10 +272,10 @@ export function registerFileContentRoutes(
 
     let command: string;
     if (rawPath.startsWith("~")) {
-      const rest = rawPath.substring(1).replace(/'/g, "'\"'\"'");
+      const rest = escapeSingleQuoted(rawPath.substring(1));
       command = `echo ~'${rest}'`;
     } else {
-      const escapedPath = rawPath.replace(/'/g, "'\"'\"'");
+      const escapedPath = escapeSingleQuoted(rawPath);
       command = `echo '${escapedPath}'`;
     }
 
@@ -375,7 +372,7 @@ export function registerFileContentRoutes(
     sshConn.lastActive = Date.now();
 
     const MAX_READ_SIZE = 500 * 1024 * 1024;
-    const escapedPath = filePath.replace(/'/g, "'\"'\"'");
+    const escapedPath = escapeSingleQuoted(filePath);
 
     const isPermissionDenied = (message: string) =>
       message.toLowerCase().includes("permission denied");
@@ -636,7 +633,7 @@ export function registerFileContentRoutes(
         return;
       }
 
-      const escapedPath = filePath.replace(/'/g, "'\"'\"'");
+      const escapedPath = escapeSingleQuoted(filePath);
       const chmodCommand = `chmod ${permissions} -- '${escapedPath}' && echo "SUCCESS"`;
 
       execChannel(sshConn, chmodCommand, (err, stream) => {
@@ -803,7 +800,7 @@ export function registerFileContentRoutes(
       try {
         const contentBuffer = decodeWriteContent(content, encoding);
         const base64Content = contentBuffer.toString("base64");
-        const escapedPath = filePath.replace(/'/g, "'\"'\"'");
+        const escapedPath = escapeSingleQuoted(filePath);
 
         // Content goes through stdin; a command line argument caps it at 128 KB.
         const writeCommand = `cat > '${escapedPath}' && echo "SUCCESS"`;
@@ -863,7 +860,7 @@ export function registerFileContentRoutes(
                   contentBuffer.length <= SUDO_INLINE_MAX_BYTES
                     ? execWithSudo(
                         sshConn,
-                        `sh -c ${quoteShell(`echo '${base64Content}' | base64 -d > '${escapedPath}' && echo SUCCESS`)}`,
+                        `sh -c ${shellQuote(`echo '${base64Content}' | base64 -d > '${escapedPath}' && echo SUCCESS`)}`,
                         sudoPassword,
                       ).then(
                         ({ stdout, code: sudoCode }) =>
@@ -1147,7 +1144,7 @@ export function registerFileContentRoutes(
         }
 
         if (chunks.length === 1) {
-          const escapedPath = fullPath.replace(/'/g, "'\"'\"'");
+          const escapedPath = escapeSingleQuoted(fullPath);
 
           const writeCommand = `echo '${chunks[0]}' | base64 -d > '${escapedPath}' && echo "SUCCESS"`;
 
@@ -1211,7 +1208,7 @@ export function registerFileContentRoutes(
             });
           });
         } else {
-          const escapedPath = fullPath.replace(/'/g, "'\"'\"'");
+          const escapedPath = escapeSingleQuoted(fullPath);
 
           let writeCommand = `> '${escapedPath}'`;
 
@@ -1448,7 +1445,7 @@ export function registerFileContentRoutes(
         // Hosts without an SFTP server (Dropbear on routers, or SCP legacy
         // mode): write the file with cat over a plain exec channel.
         const uploadWithCat = () => {
-          const escaped = fullPath.replace(/'/g, "'\"'\"'");
+          const escaped = escapeSingleQuoted(fullPath);
           execChannel(
             sshConn,
             `${uploadRoot ? buildLinkGuardCommand(uploadRoot, fullPath, "file") : ""}${overwrite ? "" : "set -C; "}cat > '${escaped}'`,

@@ -1,6 +1,7 @@
-import { execCommand, shellSingleQuote } from "../../../hosts/commands.js";
+import { execCommand } from "../../../hosts/commands.js";
 import { toFixedNum } from "../util.js";
 import type { Client } from "ssh2";
+import { shellQuote } from "../../../../types/shell-quote.js";
 
 export interface GpuDevice {
   index: number;
@@ -293,7 +294,7 @@ export const LIVE_GPU_PROBE =
  * Each runs in its own shell so its `exit` and `continue` stay inside it,
  * and a hung nvidia-smi is stopped instead of stalling CPU and network.
  */
-export const LIVE_GPU_COMMAND = `echo '${LIVE_GPU_MARK}'; $t sh -c ${shellSingleQuote(NVIDIA_SMI_COMMAND)}; echo '${LIVE_AMD_MARK}'; ( ${AMDGPU_COMMAND} );`;
+export const LIVE_GPU_COMMAND = `echo '${LIVE_GPU_MARK}'; $t sh -c ${shellQuote(NVIDIA_SMI_COMMAND)}; echo '${LIVE_AMD_MARK}'; ( ${AMDGPU_COMMAND} );`;
 
 /** Parses what `LIVE_GPU_COMMAND` printed after its `LIVE_GPU_MARK` line. */
 export function parseLiveGpuOutput(stdout: string): GpuMetrics {

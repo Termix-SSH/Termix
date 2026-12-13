@@ -3,6 +3,7 @@ import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { pipeCommandDownload } from "./command-download.js";
 import { contentDisposition } from "./download-routes.js";
 import { execChannel, type SSHSession } from "./session.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 
 type FolderArchiveFormat = "zip" | "tar.gz";
 
@@ -11,8 +12,6 @@ interface FolderDownloadDeps {
   sshSessions: Record<string, SSHSession>;
   verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
 }
-
-const quote = (value: string) => `'${value.replace(/'/g, "'\"'\"'")}'`;
 
 function splitPath(folderPath: string): { parent: string; name: string } {
   const trimmed = folderPath.replace(/\/+$/, "") || "/";
@@ -36,7 +35,7 @@ export function folderArchiveName(
  * Nothing is written on the server; the archive goes to stdout.
  */
 export function folderProbeCommand(folderPath: string): string {
-  const dir = quote(folderPath);
+  const dir = shellQuote(folderPath);
   return [
     `if [ ! -d ${dir} ]; then echo missing`,
     `elif [ ! -r ${dir} ] || [ ! -x ${dir} ]; then echo denied`,
@@ -52,9 +51,9 @@ export function folderArchiveCommand(
 ): string {
   const { parent, name } = splitPath(folderPath);
   if (format === "zip") {
-    return `cd ${quote(parent)} && zip -qr - -- ${quote(`./${name}`)}`;
+    return `cd ${shellQuote(parent)} && zip -qr - -- ${shellQuote(`./${name}`)}`;
   }
-  return `tar -czf - -C ${quote(parent)} -- ${quote(name)}`;
+  return `tar -czf - -C ${shellQuote(parent)} -- ${shellQuote(name)}`;
 }
 
 function runProbe(session: SSHSession, command: string): Promise<string> {

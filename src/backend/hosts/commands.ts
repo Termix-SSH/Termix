@@ -1,6 +1,7 @@
 import type { Client, ClientChannel } from "ssh2";
 // Homebrew and OrbStack paths a non-interactive shell misses.
 import { EXTRA_PATH_DIRS } from "./scripts/docker.js";
+import { shellQuote } from "../../types/shell-quote.js";
 
 export interface ExecResult {
   stdout: string;
@@ -405,11 +406,6 @@ const SUDO_NOT_SUDOER = [
 const SUDO_OK_MARKER = "__TX_SUDO_OK__";
 const SUDO_OK_LINE_RE = new RegExp(`^${SUDO_OK_MARKER}\\r?\\n?`);
 
-/** Escape a value for single-quoted shell context. */
-export function shellSingleQuote(value: string): string {
-  return `'${value.replace(/'/g, "'\"'\"'")}'`;
-}
-
 /**
  * Build the elevated command. The password is never in it: the command reads
  * one line from stdin with a shell builtin and pipes it to sudo, so send
@@ -424,9 +420,9 @@ export function shellSingleQuote(value: string): string {
  * words.
  */
 export function buildSudoCommand(command: string): string {
-  const inner = shellSingleQuote(`echo ${SUDO_OK_MARKER}; ${command}`);
+  const inner = shellQuote(`echo ${SUDO_OK_MARKER}; ${command}`);
   const script = `IFS= read -r P; printf '%s\\n' "$P" | sudo -k -S -p '' sh -c ${inner}`;
-  return `sh -c ${shellSingleQuote(script)}`;
+  return `sh -c ${shellQuote(script)}`;
 }
 
 /** The stdin for a buildSudoCommand command. */

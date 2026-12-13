@@ -74,6 +74,7 @@ import type {
 } from "./services.js";
 import { tmuxHandle } from "./tmux-handle.js";
 import { randomUUID } from "node:crypto";
+import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 const { Client, utils: ssh2Utils } = ssh2Pkg;
 
@@ -860,7 +861,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 );
                 break;
               }
-              const escapedPath = requestedPath.replace(/'/g, "'\\''");
+              const escapedPath = escapeSingleQuoted(requestedPath);
               activeConn.exec(
                 `realpath '${escapedPath}' 2>/dev/null || echo '${escapedPath}'`,
                 (err, execStream) => {

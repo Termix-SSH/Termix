@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   buildSudoCommand,
-  shellSingleQuote,
   sudoStdin,
   parsePlatformProbe,
 } from "../../../../hosts/commands.js";
@@ -14,11 +13,12 @@ import {
   buildHealthCheckCommand,
   parseHealthResult,
 } from "../../../../features/host-metrics/managers/health.js";
+import { shellQuote } from "../../../../../types/shell-quote.js";
 
 describe("exec-elevated", () => {
   it("single-quotes and escapes for the shell", () => {
-    expect(shellSingleQuote("abc")).toBe("'abc'");
-    expect(shellSingleQuote("a'b")).toBe(`'a'"'"'b'`);
+    expect(shellQuote("abc")).toBe("'abc'");
+    expect(shellQuote("a'b")).toBe(`'a'\\''b'`);
   });
   it("builds a sudo -S pipeline that reads the password from stdin", () => {
     const command = buildSudoCommand("systemctl restart nginx");

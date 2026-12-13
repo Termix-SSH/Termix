@@ -9,6 +9,7 @@ import {
   sanitizeUploadFilename,
 } from "./image-utils.js";
 import type { TerminalImageStorageSettings } from "./image-storage-settings.js";
+import { shellQuote } from "../../../../types/shell-quote.js";
 
 /**
  * Stable error codes for image storage failures. These are part of the upload
@@ -258,10 +259,6 @@ interface ImageExecStream {
   resume(): void;
 }
 
-function quoteRemotePath(value: string): string {
-  return `'${value.replace(/'/g, `'"'"'`)}'`;
-}
-
 function execBounded(
   sshConn: ImageSshExecClient,
   command: string,
@@ -325,13 +322,10 @@ export async function probeLocalImageVisibility(
   await fs.mkdir(settings.localDir, { recursive: true });
   await fs.writeFile(localProbe, "termix-image-probe", { flag: "wx" });
   try {
-    return await execBounded(
-      sshConn,
-      `test -f -- ${quoteRemotePath(remoteProbe)}`,
-    );
+    return await execBounded(sshConn, `test -f -- ${shellQuote(remoteProbe)}`);
   } finally {
     await fs.unlink(localProbe).catch(() => undefined);
-    await execBounded(sshConn, `rm -f -- ${quoteRemotePath(remoteProbe)}`);
+    await execBounded(sshConn, `rm -f -- ${shellQuote(remoteProbe)}`);
   }
 }
 

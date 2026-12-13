@@ -1,4 +1,5 @@
 import { trimEnd } from "./trim.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 export interface DirectTransferEndpoint {
   host: string;
   port: number;
@@ -35,10 +36,6 @@ export function shouldBenchmarkDirectTransfer(totalBytes: number): boolean {
   return totalBytes >= DIRECT_TRANSFER_MIN_BYTES;
 }
 
-export function quoteShell(value: string): string {
-  return `'${value.replace(/'/g, `'"'"'`)}'`;
-}
-
 function formatHost(host: string): string {
   return host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
 }
@@ -51,14 +48,14 @@ function buildDirectSshCommand(endpoint: DirectTransferEndpoint): string {
     "-o ConnectTimeout=5",
     "-o StrictHostKeyChecking=yes",
     `-p ${endpoint.port}`,
-    quoteShell(target),
+    shellQuote(target),
   ].join(" ");
 }
 
 export function buildDirectProbeCommand(
   endpoint: DirectTransferEndpoint,
 ): string {
-  return `${buildDirectSshCommand(endpoint)} ${quoteShell("command -v rsync >/dev/null")}`;
+  return `${buildDirectSshCommand(endpoint)} ${shellQuote("command -v rsync >/dev/null")}`;
 }
 
 export function buildDirectRsyncCommand(
@@ -72,12 +69,12 @@ export function buildDirectRsyncCommand(
   const targetPath = destIsDirectory
     ? `${trimEnd(destPath) || "/"}/`
     : destPath;
-  const sources = sourcePaths.map(quoteShell).join(" ");
-  const target = quoteShell(`${targetHost}:${targetPath}`);
+  const sources = sourcePaths.map(shellQuote).join(" ");
+  const target = shellQuote(`${targetHost}:${targetPath}`);
 
   return [
     "rsync -a --partial --append-verify --protect-args --info=progress2",
-    `-e ${quoteShell(sshTransport)}`,
+    `-e ${shellQuote(sshTransport)}`,
     "--",
     sources,
     target,

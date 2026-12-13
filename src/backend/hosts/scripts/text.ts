@@ -16,10 +16,7 @@ export class HostScriptError extends Error {
   }
 }
 
-/** Wraps a value in single quotes for a POSIX shell. */
-export function shellQuote(value: string): string {
-  return `'${value.replace(/'/g, `'\\''`)}'`;
-}
+export { shellQuote } from "../../../types/shell-quote.js";
 
 // Written by hand because some JS engines (Hermes) have no TextDecoder.
 

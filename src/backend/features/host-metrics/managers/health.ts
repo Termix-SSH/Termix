@@ -1,10 +1,11 @@
-import { execCommand, shellSingleQuote } from "../../../hosts/commands.js";
+import { execCommand } from "../../../hosts/commands.js";
 import { isValidPort } from "./validation.js";
 import type { Router } from "express";
 import type { Client } from "ssh2";
 import { managerHandler, ManagerInputError } from "./route-helpers.js";
 import type { HealthCheckEvent, ManagerRoutesDeps } from "./types.js";
 import type { HealthHistoryRow, HostMetricsRepository } from "../repository.js";
+import { shellQuote } from "../../../../types/shell-quote.js";
 
 export interface HealthCheck {
   id: string;
@@ -96,14 +97,14 @@ function isValidHealthCheck(c: unknown): c is HealthCheck {
 /** Build a command that runs the check from the host and prints "ok latency". */
 export function buildHealthCheckCommand(check: HealthCheck): string {
   if (check.type === "tcp") {
-    const host = shellSingleQuote(check.target);
+    const host = shellQuote(check.target);
     const port = check.port;
     // Prefer bash /dev/tcp; time it with date in ms.
     return `start=$(date +%s%3N); if timeout 3 bash -c '</dev/tcp/'${host}'/'${port} 2>/dev/null; then echo "ok $(( $(date +%s%3N) - start ))"; else echo "fail $(( $(date +%s%3N) - start ))"; fi`;
   }
   // http
   const scheme = check.target.includes("://") ? "" : "http://";
-  const url = shellSingleQuote(`${scheme}${check.target}${check.path ?? ""}`);
+  const url = shellQuote(`${scheme}${check.target}${check.path ?? ""}`);
   return `curl -s -o /dev/null -m 5 -w '%{http_code} %{time_total}' ${url} || echo '000 0'`;
 }
 

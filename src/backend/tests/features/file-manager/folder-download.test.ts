@@ -98,7 +98,7 @@ describe("folder download commands", () => {
 
   it("writes the archive to stdout and quotes names", () => {
     expect(folderArchiveCommand("/srv/it's", "zip")).toBe(
-      `cd '/srv' && zip -qr - -- './it'"'"'s'`,
+      `cd '/srv' && zip -qr - -- './it'\\''s'`,
     );
     expect(folderArchiveCommand("/srv/data", "tar.gz")).toBe(
       `tar -czf - -C '/srv' -- 'data'`,

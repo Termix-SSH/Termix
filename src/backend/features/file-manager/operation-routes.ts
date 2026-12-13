@@ -30,6 +30,7 @@ import {
   restoreTrashItem,
 } from "./trash-service.js";
 import { sendRemoteFailure } from "./error-message.js";
+import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 type FileOperationRoutesDeps = {
   ctx: PluginContext;
@@ -372,7 +373,7 @@ export function registerFileOperationRoutes(
         });
       }
     }
-    const escapedPath = fullPath.replace(/'/g, "'\"'\"'");
+    const escapedPath = escapeSingleQuoted(fullPath);
 
     const createCommand = `touch -- '${escapedPath}' && echo "SUCCESS" && exit 0`;
 
@@ -836,8 +837,8 @@ export function registerFileOperationRoutes(
         });
       }
     }
-    const escapedOldPath = oldPath.replace(/'/g, "'\"'\"'");
-    const escapedNewPath = newPath.replace(/'/g, "'\"'\"'");
+    const escapedOldPath = escapeSingleQuoted(oldPath);
+    const escapedNewPath = escapeSingleQuoted(newPath);
 
     const renameCommand = `mv '${escapedOldPath}' '${escapedNewPath}' && echo "SUCCESS" && exit 0`;
 

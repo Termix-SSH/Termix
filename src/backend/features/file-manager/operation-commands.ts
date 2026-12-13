@@ -1,12 +1,9 @@
 import { isWindowsSftpPath, sftpPathToLocalPath } from "./transfer-paths.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 
 interface DeleteCommand {
   command: string;
   commandWithSuccess: string;
-}
-
-export function quotePosixPath(path: string): string {
-  return `'${path.replace(/'/g, "'\"'\"'")}'`;
 }
 
 /** Never let cp/mv interpret an existing destination as a containing folder. */
@@ -16,8 +13,8 @@ export function buildTransferCommand(
   targetPath: string,
   overwrite: boolean,
 ): string {
-  const source = quotePosixPath(sourcePath);
-  const target = quotePosixPath(targetPath);
+  const source = shellQuote(sourcePath);
+  const target = shellQuote(targetPath);
   const refuse = (message: string) => `echo '${message}' >&2; exit 1;`;
   const differentTypes = `{ [ -d ${source} ] && [ ! -d ${target} ]; } || { [ ! -d ${source} ] && [ -d ${target} ]; }`;
   const unsafeOverwrite = [
@@ -30,7 +27,7 @@ export function buildTransferCommand(
     ? `if ${unsafeOverwrite}; then ${refuse("Cannot overwrite this item type, a link, the source itself, or an existing move directory; choose Keep both")} fi;`
     : refuse("Destination already exists; choose Overwrite or Keep both");
   const slash = targetPath.lastIndexOf("/");
-  const parent = quotePosixPath(slash > 0 ? targetPath.slice(0, slash) : "/");
+  const parent = shellQuote(slash > 0 ? targetPath.slice(0, slash) : "/");
   // Refuse overlapping trees in either direction, including through aliases.
   const intoSelf = `if [ -d ${source} ]; then sd=$(cd -P -- ${source} && pwd -P) && td=$(cd -P -- ${parent} && pwd -P) || { echo 'Cannot resolve the source or destination folder' >&2; exit 1; }; case "$td/" in "$sd"/*) echo 'Cannot copy or move a folder into itself' >&2; exit 1;; esac; if [ -d ${target} ]; then tt=$(cd -P -- ${target} && pwd -P) || exit 1; case "$sd/" in "$tt"/*) echo 'Cannot copy a folder onto a folder that contains it' >&2; exit 1;; esac; fi; fi; `;
   const prefix = `if [ -e ${target} ] || [ -L ${target} ]; then ${guard} fi; ${intoSelf}`;
@@ -68,7 +65,7 @@ export function buildDeleteCommand(
     };
   }
 
-  const path = quotePosixPath(itemPath);
+  const path = shellQuote(itemPath);
   const command = isDirectory ? `rm -rf -- ${path}` : `rm -f -- ${path}`;
 
   return {

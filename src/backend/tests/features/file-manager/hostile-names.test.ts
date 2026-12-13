@@ -12,11 +12,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   buildDeleteCommand,
   buildTransferCommand,
-  quotePosixPath,
 } from "../../../features/file-manager/operation-commands.js";
 import { folderArchiveCommand } from "../../../features/file-manager/folder-download.js";
 import { buildLinkGuardCommand } from "../../../features/file-manager/upload-guard.js";
 import { isUsableDirectEndpoint } from "../../../features/file-manager/direct-transfer-routing.js";
+import { shellQuote } from "../../../../types/shell-quote.js";
 
 const HOSTILE = [
   "it's",
@@ -56,7 +56,7 @@ afterEach(() => {
 
 describe.skipIf(!hasSh())("hostile file names", () => {
   it.each(HOSTILE)("quotes %j as one argument", (name) => {
-    const out = sh(`printf '%s' ${quotePosixPath(name)}`, dir);
+    const out = sh(`printf '%s' ${shellQuote(name)}`, dir);
     expect(out).toBe(name);
   });
 

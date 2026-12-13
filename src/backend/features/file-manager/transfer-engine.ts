@@ -50,11 +50,7 @@ import {
   TransferStalledError,
   isRecoverableTransferError,
 } from "./transfer-errors.js";
-import {
-  escapeShell,
-  isPermissionError,
-  isRootOnlyPath,
-} from "./transfer-host-utils.js";
+import { isPermissionError, isRootOnlyPath } from "./transfer-host-utils.js";
 import {
   SFTP_OPEN_READ,
   SFTP_OPEN_WRITE,
@@ -80,7 +76,6 @@ import {
   buildDirectProbeCommand,
   buildDirectRsyncCommand,
   isUsableDirectEndpoint,
-  quoteShell,
   shouldBenchmarkDirectTransfer,
   shouldUseDirectTransfer,
   type DirectTransferEndpoint,
@@ -94,6 +89,7 @@ import {
   recordTransferProfile,
   selectTransferTuning,
 } from "./transfer-tuning.js";
+import { escapeSingleQuoted, shellQuote } from "../../../types/shell-quote.js";
 
 interface TransferMethodPreview {
   methodPreference: TransferMethodPreference;
@@ -2025,11 +2021,11 @@ async function benchmarkTransferRoutes(
   const relayProbe = `/tmp/termix-route-${probeId}.relay`;
   const cleanup = async () => {
     await Promise.allSettled([
-      execCommand(deps, sourceSession, `rm -f ${quoteShell(sourceProbe)}`),
+      execCommand(deps, sourceSession, `rm -f ${shellQuote(sourceProbe)}`),
       execCommand(
         deps,
         destSession,
-        `rm -f ${quoteShell(directProbe)} ${quoteShell(relayProbe)}`,
+        `rm -f ${shellQuote(directProbe)} ${shellQuote(relayProbe)}`,
       ),
     ]);
   };
@@ -2038,7 +2034,7 @@ async function benchmarkTransferRoutes(
     const created = await execCommand(
       deps,
       sourceSession,
-      `dd if=/dev/zero of=${quoteShell(sourceProbe)} bs=1048576 count=8 status=none`,
+      `dd if=/dev/zero of=${shellQuote(sourceProbe)} bs=1048576 count=8 status=none`,
       { timeoutMs: 8000 },
     );
     if (created.code !== 0) throw new Error("Failed to create route probe");
@@ -2429,10 +2425,10 @@ async function transferViaTar(
   trackDestArtifact(transferId, tempArchive);
   const workingDir = getWorkingDir(sourcePaths);
   const basenames = sourcePaths.map((p) => basename(p));
-  const escapedNames = basenames.map((n) => `'${escapeShell(n)}'`).join(" ");
-  const escapedDir = escapeShell(workingDir);
-  const escapedArchive = escapeShell(tempArchive);
-  const escapedDest = escapeShell(destPath);
+  const escapedNames = basenames.map((n) => shellQuote(n)).join(" ");
+  const escapedDir = escapeSingleQuoted(workingDir);
+  const escapedArchive = escapeSingleQuoted(tempArchive);
+  const escapedDest = escapeSingleQuoted(destPath);
 
   await ensureDestDirectory(deps, destSession, destPath);
 

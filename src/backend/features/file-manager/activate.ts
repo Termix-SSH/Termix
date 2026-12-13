@@ -72,6 +72,7 @@ import {
   hostKeyRefusalText,
   isHostKeyRefusal,
 } from "./host-key-refusal.js";
+import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 const TRANSFER_PROFILES_KEY = "transfer-profiles";
 
@@ -1945,11 +1946,10 @@ export async function activate(ctx: PluginContext) {
     const firstPath = paths[0];
     const workingDir =
       firstPath.substring(0, firstPath.lastIndexOf("/")) || "/";
-    const escapeShell = (s: string) => s.replace(/'/g, "'\"'\"'");
     const fileNames = paths
       .map((p) => {
         const name = p.split("/").pop();
-        return `'./${escapeShell(name || "")}'`;
+        return `'./${escapeSingleQuoted(name || "")}'`;
       })
       .join(" ");
 
@@ -1962,8 +1962,8 @@ export async function activate(ctx: PluginContext) {
         : `${workingDir}/${archiveName}`;
     }
 
-    const escapedDir = escapeShell(workingDir);
-    const escapedArchive = escapeShell(archivePath);
+    const escapedDir = escapeSingleQuoted(workingDir);
+    const escapedArchive = escapeSingleQuoted(archivePath);
 
     if (compressionFormat === "zip") {
       compressCommand = `cd '${escapedDir}' && zip -r '${escapedArchive}' -- ${fileNames}`;

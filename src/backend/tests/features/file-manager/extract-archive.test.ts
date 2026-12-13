@@ -112,7 +112,7 @@ describe("buildExtractCommand", () => {
 
   it("quotes paths so a quote in a name cannot end the argument", () => {
     expect(buildExtractCommand("/d/it's.tar")?.command).toBe(
-      "tar -xf '/d/it'\"'\"'s.tar' -C '/d'",
+      "tar -xf '/d/it'\\''s.tar' -C '/d'",
     );
   });
 });

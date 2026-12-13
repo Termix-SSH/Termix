@@ -10,8 +10,9 @@ import {
 } from "./session.js";
 import { promisifySftpUnlink } from "./sftp-promisify.js";
 import { removeTree } from "./trash-service.js";
-import { buildDeleteCommand, quotePosixPath } from "./operation-commands.js";
+import { buildDeleteCommand } from "./operation-commands.js";
 import { isWindowsSftpPath } from "./transfer-paths.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 
 type RemoveItem = { path: string; isDirectory: boolean };
 type RemoveResult = {
@@ -47,10 +48,10 @@ async function runPosixGroup(
   const script = group
     .map((item, i) => {
       const rm = item.isDirectory ? "rm -rf --" : "rm -f --";
-      return `e=$(LC_ALL=C ${rm} ${quotePosixPath(item.path)} 2>&1) && echo "${nonce} OK ${i}" || { if printf %s "$e" | grep -q ": Permission denied$"; then echo "${nonce} DENIED ${i}"; else echo "${nonce} FAIL ${i}"; fi; }`;
+      return `e=$(LC_ALL=C ${rm} ${shellQuote(item.path)} 2>&1) && echo "${nonce} OK ${i}" || { if printf %s "$e" | grep -q ": Permission denied$"; then echo "${nonce} DENIED ${i}"; else echo "${nonce} FAIL ${i}"; fi; }`;
     })
     .join("; ");
-  const command = `sh -c ${quotePosixPath(script)}`;
+  const command = `sh -c ${shellQuote(script)}`;
   const result = useSudo
     ? await execWithSudo(session, command, session.sudoPassword!)
     : await execBuffer(session, command);

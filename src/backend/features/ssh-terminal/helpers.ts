@@ -9,6 +9,7 @@ import ssh2Pkg, {
   type SigningRequestOptions,
 } from "ssh2";
 import type { HostIpFamily, PluginLogger } from "../../plugins/sdk/backend.js";
+import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 const { AgentProtocol, BaseAgent } = ssh2Pkg;
 
@@ -157,7 +158,7 @@ export function cdCommandFor(initialPath: string): string | null {
     if (/["$`%\u2018-\u201f]/.test(winPath)) return null;
     return `cd "${winPath}"\r`;
   }
-  return `cd '${initialPath.replace(/'/g, "'\\''")}'\r`;
+  return `cd '${escapeSingleQuoted(initialPath)}'\r`;
 }
 
 const SSH_DNS_RETRY_DELAYS_MS = [250, 750, 1500];

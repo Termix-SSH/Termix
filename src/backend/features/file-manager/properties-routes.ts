@@ -3,6 +3,7 @@ import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { execBuffer, getLiveSessionSftp, type SSHSession } from "./session.js";
 import { modeToPermissions } from "./utils.js";
 import { sendRemoteFailure } from "./error-message.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 
 type PropertiesRoutesDeps = {
   ctx: PluginContext;
@@ -13,8 +14,6 @@ type PropertiesRoutesDeps = {
 const MAX_PATHS = 50;
 // shortcut: one wall-clock cap per batch, partial results kept; upgrade to a cancellable job if huge trees matter.
 const DU_TIMEOUT_MS = 60_000;
-
-const quote = (s: string) => `'${s.replace(/'/g, "'\"'\"'")}'`;
 
 /** Sizes in bytes. GNU du first (apparent size), then POSIX -k (disk blocks). */
 async function folderSizes(
@@ -33,7 +32,7 @@ async function folderSizes(
     const result = await Promise.race([
       execBuffer(
         session,
-        `du ${flag} -- ${todo.map(quote).join(" ")} 2>/dev/null`,
+        `du ${flag} -- ${todo.map(shellQuote).join(" ")} 2>/dev/null`,
         1 << 20,
       ),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), left)),
@@ -172,7 +171,7 @@ export function registerPropertiesRoutes(
       let created: number | undefined;
       const named = await execBuffer(
         found.session,
-        `stat -c '%U\t%G\t%W' -- ${quote(path)} 2>/dev/null`,
+        `stat -c '%U\t%G\t%W' -- ${shellQuote(path)} 2>/dev/null`,
         4096,
       );
       const parts = named.stdout.toString("utf8").trim().split("\t");

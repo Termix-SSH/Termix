@@ -11,6 +11,7 @@ import {
   modeToPermissions,
   parseLsDateToTimestamp,
 } from "./utils.js";
+import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 type FileListingRoutesDeps = {
   ctx: PluginContext;
@@ -334,7 +335,7 @@ export function registerFileListingRoutes(
         });
       }
       try {
-        const escapedPath = sshPath.replace(/'/g, "'\"'\"'");
+        const escapedPath = escapeSingleQuoted(sshPath);
         execChannel(
           sshConn,
           // BusyBox ls (routers) may not know --color, so try without it.
@@ -488,7 +489,7 @@ export function registerFileListingRoutes(
 
     const tryWithSudo = () => {
       try {
-        const escapedPath = sshPath.replace(/'/g, "'\"'\"'");
+        const escapedPath = escapeSingleQuoted(sshPath);
         const sudoCommand = `sudo -S -p '' /bin/ls -la --color=never '${escapedPath}' 2>&1`;
 
         execChannel(sshConn, sudoCommand, (err, stream) => {
