@@ -59,6 +59,7 @@ import {
 } from "@/shell/tab-registry";
 import { holdAppViewLink } from "@/shell/controller/use-app-view-link";
 import { LoadingState } from "@/components/loading-state";
+import { Spinner } from "@/components/spinner";
 import { BootProgress } from "@/shell/ColdBootStage";
 import { DiagnosticsHost } from "@/diagnostics/DiagnosticsHost";
 import { ReportLink } from "@/diagnostics/ReportLink";
@@ -77,6 +78,11 @@ import {
   resolveStartupOnboarding,
   type StartupOnboarding,
 } from "@/onboarding/startup";
+
+// Dev only: every part of the kit in each state (/?gallery).
+const Gallery = import.meta.env.DEV
+  ? lazy(() => import("@/gallery/Gallery"))
+  : null;
 
 const AppShell = lazy(() =>
   import("@/AppShell").then((m) => ({ default: m.AppShell })),
@@ -290,7 +296,7 @@ function FullscreenAppGate() {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          <Spinner decorative />
           <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
           <ReportLink label={t("diagnostics.slowBoot")} afterMs={20_000} />
         </div>
@@ -553,7 +559,7 @@ function App() {
       >
         <TitleBar />
         <div className="flex flex-col items-center gap-4">
-          <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          <Spinner decorative />
           <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
           {phase === "loading-app" && <BootProgress />}
           <ReportLink label={t("diagnostics.slowBoot")} afterMs={20_000} />
@@ -572,7 +578,7 @@ function App() {
           style={{ paddingTop: titleBarOffset }}
         >
           <div className="flex flex-col items-center gap-4">
-            <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            <Spinner decorative />
             <p className="text-sm text-muted-foreground">
               {t("common.loading")}
             </p>
@@ -605,7 +611,7 @@ function App() {
           )}
           {showApp && (
             <div
-              className="fixed inset-0 z-10 transition-opacity duration-[450ms] ease-in-out"
+              className="fixed inset-0 z-10"
               style={{
                 opacity: appOpacity,
                 pointerEvents: phase === "idle-app" ? "auto" : "none",
@@ -622,7 +628,7 @@ function App() {
 
       {showAuth && (
         <div
-          className="fixed inset-0 z-20 transition-opacity duration-[450ms] ease-in-out"
+          className="fixed inset-0 z-20"
           style={{
             opacity: authOpacity,
             pointerEvents: phase === "idle-auth" ? "auto" : "none",
@@ -705,6 +711,17 @@ function RootApp() {
 
   const searchParams = new URLSearchParams(window.location.search);
   const view = searchParams.get("view");
+
+  if (Gallery && searchParams.has("gallery")) {
+    return (
+      <>
+        <Suspense fallback={null}>
+          <Gallery />
+        </Suspense>
+        <Toaster position="bottom-right" />
+      </>
+    );
+  }
 
   // Only the report: nothing else starts, so a broken plugin cannot get in
   // the way.
