@@ -32,6 +32,7 @@ import { SYSTEM_ROLE_DEFAULTS } from "../../utils/permission-catalog.js";
 import { connectRemoteDatabase } from "./connect.js";
 import { runRemoteMigrations } from "./migrate.js";
 import { assertNotPre29Database } from "./upgrade-guard.js";
+import type { VersionProbe } from "../../upgrade/before-upgrade.js";
 import { isEmbeddedBackend } from "../../utils/embedded-host.js";
 import { syncIdIndexStatements } from "./sync-id-index.js";
 import {
@@ -217,6 +218,67 @@ function readPlainDatabaseFile(): Buffer | null {
   }
 }
 
+function sqliteVersionProbe(database: Database.Database): VersionProbe {
+  return {
+    hasTable: (name) =>
+      !!database
+        .prepare(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        )
+        .get(name),
+    hasColumn: (table, column) =>
+      (
+        database.prepare(`PRAGMA table_info("${table}")`).all() as Array<{
+          name: string;
+        }>
+      ).some((row) => row.name === column),
+    setting: (key) => {
+      try {
+        const row = database
+          .prepare("SELECT value FROM settings WHERE key = ?")
+          .get(key) as { value?: string | null } | undefined;
+        return row?.value ?? null;
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
+function remoteVersionProbe(remote: {
+  execute: (query: SQL) => Promise<unknown>;
+}): VersionProbe {
+  const works = (query: SQL) =>
+    remote.execute(query).then(
+      () => true,
+      () => false,
+    );
+  return {
+    hasTable: (name) =>
+      works(sql`SELECT 1 FROM ${sql.identifier(name)} WHERE 1 = 0`),
+    hasColumn: (table, column) =>
+      works(
+        sql`SELECT ${sql.identifier(column)} FROM ${sql.identifier(table)} WHERE 1 = 0`,
+      ),
+    setting: async (key) => {
+      try {
+        const result = await remote.execute(
+          sql`SELECT value FROM settings WHERE ${sql.identifier("key")} = ${key}`,
+        );
+        // node-postgres answers { rows }, mysql2 answers [rows, fields].
+        const rows = (
+          Array.isArray(result)
+            ? result[0]
+            : (result as { rows?: unknown[] }).rows
+        ) as Array<{ value?: string | null }> | undefined;
+        return rows?.[0]?.value ?? null;
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
 async function initializeCompleteDatabase(): Promise<void> {
   await initializeDatabaseAsync();
 
@@ -244,6 +306,16 @@ async function initializeCompleteDatabase(): Promise<void> {
         )
         .get(name),
   );
+
+  if (!isNewDatabase) {
+    const { copyBeforeUpgrade } =
+      await import("../../upgrade/before-upgrade.js");
+    await copyBeforeUpgrade({
+      dataDir,
+      file: enableFileEncryption ? encryptedDbPath : dbPath,
+      probe: sqliteVersionProbe(sqlite),
+    });
+  }
 
   // A dev build of 26.11.2 made this cache table keyed by user alone. It
   // only holds what the next page load sends again, so it is rebuilt.
@@ -2218,6 +2290,8 @@ async function initializeRemoteDatabase(
       return false;
     }
   });
+  const { noteRemoteUpgrade } = await import("../../upgrade/before-upgrade.js");
+  await noteRemoteUpgrade(dialect, remoteVersionProbe(remote));
   await moveRemoteLegacySudoPasswords(remote);
   try {
     await remote.execute(sql`SELECT oidc_identifier FROM users WHERE 1 = 0`);
