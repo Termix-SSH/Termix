@@ -1,3 +1,4 @@
+import { reportTransferJob, startTransferJob } from "./transfer-jobs.js";
 import { getErrorMessage } from "./error-message.js";
 import { randomUUID } from "crypto";
 import { performance } from "node:perf_hooks";
@@ -113,6 +114,7 @@ interface SSHSessionLike {
   sftpPending?: Promise<SFTPWrapper>;
   channelOpener: { run: <T>(fn: () => Promise<T>) => Promise<T> };
   userId?: string;
+  hostId?: number;
   ip?: string;
   port?: number;
   username?: string;
@@ -669,6 +671,7 @@ function updateTransfer(
       next.lastActivityAt = Date.now();
     }
     activeTransfers.set(transferId, next);
+    reportTransferJob(next);
   }
 }
 
@@ -884,6 +887,7 @@ function finalizeTransfer(
     ...patch,
   };
   activeTransfers.set(transferId, result);
+  reportTransferJob(result);
   return result;
 }
 
@@ -3281,6 +3285,23 @@ export function startHostTransfer(
       methodPreference: request.methodPreference,
       parallelSegmentCount: request.parallelSegmentCount,
     },
+  });
+
+  startTransferJob({
+    transferId,
+    userId: request.userId,
+    sourcePaths: request.sourcePaths,
+    destPath: request.destPath,
+    move: request.move ?? false,
+    sourceHostId: deps.sshSessions[request.sourceSessionId]?.hostId,
+    destHostId: deps.sshSessions[request.destSessionId]?.hostId,
+    stop: () => {
+      requestTransferCancel(transferId, request.userId);
+    },
+    retry: () => retryHostTransfer(deps, transferId, request.userId),
+    cleanup: async () =>
+      (await cleanupCancelledTransfer(deps, transferId, request.userId))
+        .failedPaths.length === 0,
   });
 
   const isSingleSmallFile = request.sourcePaths.length === 1 && !request.move;

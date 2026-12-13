@@ -7,7 +7,8 @@ import { createAlertsRepository } from "./repository.js";
 import { registerRoutes } from "./routes.js";
 import { registerOperations } from "./operations.js";
 import type { SenderDeps } from "./senders.js";
-import { createAlertStream } from "./stream.js";
+import { ALERTS_TOPIC, createAlertStream } from "./stream.js";
+import { userEvents } from "../../http/user-events.js";
 
 /** The admin allowlist of private hosts a channel may reach. */
 const PRIVATE_ALLOWLIST_KEY = "notification_private_endpoint_allowlist";
@@ -49,6 +50,17 @@ export async function activate(ctx: PluginContext) {
       });
     },
   });
+
+  // What core's shared stream (/events) sends first on the alerts topic.
+  ctx.disposables.add(
+    userEvents.setHello(ALERTS_TOPIC, async (userId) => {
+      const count = await repository.unreadCount(userId);
+      setImmediate(() => {
+        void announcements.sync(userId).catch(() => {});
+      });
+      return [{ event: "unread", data: { count } }];
+    }),
+  );
 
   ctx.notify.serve(
     createHub({

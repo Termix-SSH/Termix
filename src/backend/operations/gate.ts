@@ -401,6 +401,14 @@ async function execute(
       done: stopped,
     });
   }
+  // Handled below; this stops a fast failure counting as unhandled meanwhile.
+  running.catch(() => {});
+  const job =
+    runId && action.risk !== "read" && !dryRun
+      ? await startJobFor(runId, request, registration.pluginId, action, () =>
+          controller.abort(),
+        )
+      : null;
 
   let outcome: OperationOutcome;
   try {
@@ -452,6 +460,11 @@ async function execute(
     clearTimeout(timer);
     if (runId && !draining.has(registration.pluginId)) active.delete(runId);
   }
+  if (job) {
+    if (outcome.status === "success") job.done();
+    else if (outcome.status === "interrupted") job.stopped();
+    else job.fail();
+  }
 
   if (action.risk !== "read" && !dryRun) {
     if (outcome.status === "success") {
@@ -485,6 +498,30 @@ async function execute(
     });
   }
   return outcome;
+}
+
+async function startJobFor(
+  runId: string,
+  request: OperationRequest,
+  pluginId: string,
+  action: OperationAction,
+  stop: () => void,
+) {
+  try {
+    const { startOperationJob } = await import("../jobs/operation-jobs.js");
+    const { actionTitleText } = await import("./catalog.js");
+    return startOperationJob({
+      runId,
+      userId: request.userId,
+      pluginId,
+      actionId: action.id,
+      title: await actionTitleText(pluginId, action.titleKey),
+      hostId: request.hostId,
+      stop,
+    });
+  } catch {
+    return null;
+  }
 }
 
 function outcomeOf(

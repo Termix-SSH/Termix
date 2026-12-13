@@ -419,6 +419,35 @@
     "GET /open-tabs/session-timeout": {
       "access": "user"
     },
+    "GET /jobs": {
+      "access": "user",
+      "note": "Lists only the caller's own jobs"
+    },
+    "POST /jobs/:id/stop": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/retry": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/cleanup": {
+      "access": "user",
+      "allowed": "any",
+      "destructive": true,
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/seen": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "GET /events": {
+      "access": "user",
+      "note": "Event stream of the caller's own jobs, and alerts only with alerts.use"
+    },
     "POST /operations/:id/run": {
       "access": "user"
     },

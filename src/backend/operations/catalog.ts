@@ -171,6 +171,15 @@ async function runningPlugins(): Promise<CatalogPlugin[]> {
     }));
 }
 
+/** An action's English title, for the job its run becomes. */
+export async function actionTitleText(
+  pluginId: string,
+  titleKey: string,
+): Promise<string> {
+  const plugin = (await runningPlugins()).find((item) => item.id === pluginId);
+  return (plugin && stringsFor(plugin, "en")[titleKey]) || titleKey;
+}
+
 export async function buildCatalog(options: {
   userId: string;
   lang?: string;
