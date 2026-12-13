@@ -24,6 +24,17 @@ afterEach(() => {
 });
 
 describe("local plugin builds", () => {
+  it("keeps staged local plugins out of desktop packages", () => {
+    const config = JSON.parse(
+      fs.readFileSync(
+        path.resolve(__dirname, "../electron-builder.json"),
+        "utf8",
+      ),
+    );
+    expect(config.files).toContain("!dist/plugins/**/*");
+    expect(config.asarUnpack).not.toContain("dist/plugins/**/*");
+  });
+
   it("finds built repos by manifest id and skips unbuilt ones", () => {
     const dir = tempDir();
     const built = path.join(dir, "Plugin-Files");

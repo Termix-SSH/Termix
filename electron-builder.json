@@ -17,7 +17,6 @@
   "asar": true,
   "asarUnpack": [
     "dist/backend/**/*",
-    "dist/plugins/**/*",
     "dist/frame/**/*",
     "dist/fonts/**/*",
     "node_modules/**/*",
@@ -26,6 +25,7 @@
   ],
   "files": [
     "dist/**/*",
+    "!dist/plugins/**/*",
     "electron/**/*",
     "public/**/*",
     "!src/**/*",
