@@ -16,14 +16,6 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/main-axios", () => api);
 
-vi.mock("@/api/plugins-api", () => ({
-  getOnboardingPlugins: vi.fn(async () => ({
-    pending: false,
-    managedByLinkedServer: false,
-    plugins: [],
-  })),
-}));
-
 const gate = vi.hoisted(() => ({ allow: true }));
 
 function Plain({ label }: { label: string }) {

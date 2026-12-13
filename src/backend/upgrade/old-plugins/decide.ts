@@ -249,10 +249,8 @@ export async function decideOldPlugins(
     return record;
   }
   // The old plugin picker has nothing to offer any more.
-  const { PLUGIN_SETUP_PENDING_KEY } =
-    await import("../../plugins/onboarding.js");
   await createCurrentSettingsRepository()
-    .delete(PLUGIN_SETUP_PENDING_KEY)
+    .delete("onboarding_plugin_setup_pending")
     .catch(() => {});
   if (await isLinkedDesktop()) {
     record.linked = true;

@@ -24,8 +24,6 @@ function ctx(overrides: Partial<OnboardingCtx> = {}): OnboardingCtx {
     isAdmin: false,
     isDesktop: false,
     has: () => false,
-    pluginSetupPending: false,
-    pluginsManagedElsewhere: false,
     canEnrollSecondFactor: false,
     ...overrides,
   };
@@ -51,40 +49,12 @@ describe("CORE_STEPS", () => {
     expect(ids(ctx())).toEqual([]);
   });
 
-  it("opens on the plugin picker for an admin on a fresh install", () => {
-    expect(ids(ctx({ isAdmin: true, pluginSetupPending: true }))).toEqual([
-      "plugins",
-    ]);
-  });
-
-  it("never shows the plugin picker to someone who is not an admin", () => {
-    expect(ids(ctx({ pluginSetupPending: true }))).not.toContain("plugins");
-    expect(ids(ctx({ mode: "rerun" }))).not.toContain("plugins");
-  });
-
-  it("leaves the picker out once it was applied, even on a rerun", () => {
-    expect(ids(ctx({ isAdmin: true, mode: "rerun" }))).not.toContain("plugins");
-    expect(ids(ctx({ isAdmin: true }))).not.toContain("plugins");
-  });
-
-  it("never shows the picker on a linked desktop", () => {
-    expect(
-      ids(
-        ctx({
-          isAdmin: true,
-          pluginSetupPending: true,
-          pluginsManagedElsewhere: true,
-        }),
-      ),
-    ).not.toContain("plugins");
+  it("shows admins the usage stats line with its off switch", () => {
+    expect(ids(ctx({ isAdmin: true }))).toEqual(["usage-stats"]);
   });
 
   it("never offers a layout step, even to an admin", () => {
     expect(ids(ctx({ isAdmin: true }))).not.toContain("layout");
-  });
-
-  it("makes the plugin picker required", () => {
-    expect(CORE_STEPS.find((s) => s.id === "plugins")?.required).toBe(true);
   });
 
   it("asks how the desktop app updates when it has an updater", () => {
@@ -113,12 +83,6 @@ describe("onboarding translations", () => {
   it("has the copy the stage and the steps show", () => {
     for (const key of [
       "securityIntro",
-      "pluginsIntro",
-      "pluginsRemoveNote",
-      "pluginsChoice_enabled",
-      "pluginsChoice_disabled",
-      "pluginsChoice_remove",
-      "pluginsConsentTitle",
       "partialHeading",
       "setupHeading",
       "skipPartial",

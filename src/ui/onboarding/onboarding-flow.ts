@@ -35,12 +35,7 @@ export function isStepPending(
   seen: Record<string, number>,
   ctx: OnboardingCtx,
 ): boolean {
-  if (effectiveSeen(step, seen) < step.version) return true;
-  try {
-    return step.forcePending?.(ctx) === true;
-  } catch {
-    return false;
-  }
+  return effectiveSeen(step, seen) < step.version;
 }
 
 /**

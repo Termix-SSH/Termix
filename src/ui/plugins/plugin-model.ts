@@ -84,8 +84,6 @@ export interface PluginEntry {
   offOnThisDevice: boolean;
   /** A linked desktop may switch it for itself, though the server manages it. */
   deviceToggle: boolean;
-  /** The app is drawn with it by default, so it can be swapped but not uninstalled. */
-  defaultLook: boolean;
   /** Contribution keys from the manifest or the registry, like layouts. */
   kinds: string[];
   /** Listed, but no release runs on this build. */
@@ -213,7 +211,6 @@ export function mergePlugins(
         (summary.offOnThisDevice
           ? true
           : !(summary.capabilities ?? []).includes("sync:provide")),
-      defaultLook: summary.defaultLook ?? false,
       kinds: [
         ...new Set([
           ...Object.keys(summary.contributes ?? {}),
@@ -273,7 +270,6 @@ export function mergePlugins(
       managedByServer: false,
       offOnThisDevice: false,
       deviceToggle: false,
-      defaultLook: false,
       kinds: entry.contributes ?? [],
       unsupported: entry.latestVersion === null,
       needsTermix:
@@ -328,7 +324,6 @@ export function uploadEntry(preview: PluginUploadPreview): PluginEntry {
     managedByServer: false,
     offOnThisDevice: false,
     deviceToggle: false,
-    defaultLook: false,
     kinds: [],
     unsupported: false,
     needsTermix: null,

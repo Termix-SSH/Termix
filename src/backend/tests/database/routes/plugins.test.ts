@@ -143,14 +143,13 @@ vi.mock("../../../plugins/index.js", () => ({
           ? {
               id,
               state: "active",
+              // Only a built-in feature runs in the page.
+              source: state.framed.has(id) ? "user" : "builtin",
               dir: "/nonexistent/plugin",
               manifest: {
                 id,
                 locales: "locales",
-                engine: {
-                  termix: ">=26.11.2-0",
-                  api: state.framed.has(id) ? "^2.0.0" : "^1.15.0",
-                },
+                engine: { termix: ">=26.11.2-0", api: "^2.0.0" },
                 capabilities: [],
               },
             }
@@ -282,13 +281,6 @@ vi.mock("../../../plugins/registries.js", async (importOriginal) => ({
   ...registriesMock,
 }));
 
-const onboardingMock = vi.hoisted(() => ({
-  describeOnboardingPlugins: vi.fn(),
-  applyOnboardingChoices: vi.fn(),
-}));
-
-vi.mock("../../../plugins/onboarding.js", () => onboardingMock);
-
 const syncPluginsMock = vi.hoisted(() => ({
   isServerManaged: vi.fn((_id: string) => true),
 }));
@@ -405,8 +397,8 @@ describe("plugins route", () => {
 
     it("has no token for a plugin that is stopped, missing or in the page", async () => {
       state.framed.add("stopped");
-      state.active.add("legacy");
-      for (const id of ["stopped", "legacy", "nobody"]) {
+      state.active.add("feature");
+      for (const id of ["stopped", "feature", "nobody"]) {
         const res = await mint(id, {
           "x-test-user-id": "user-1",
           "x-test-session-id": "s-1",
@@ -831,6 +823,7 @@ describe("plugins route", () => {
         "disabled-login",
         "sample-plugin",
       ]);
+      state.framed = new Set(state.active);
 
       const res = await fetch(`${baseUrl}/plugins/public-manifest`);
       const body = await res.json();
@@ -861,7 +854,6 @@ describe("plugins route", () => {
             "name",
             "optionalDependencies",
             "state",
-            "themeVersion",
             "version",
           ].sort(),
         );
@@ -1173,12 +1165,10 @@ describe("plugins route", () => {
         optionalDependencies: {},
         videoId: undefined,
         repository: undefined,
-        defaultLook: false,
         frontend: false,
         css: false,
         assetVersion: null,
         locales: [],
-        themeVersion: null,
         frontendIsolation: "page",
       });
     });
@@ -1362,86 +1352,6 @@ describe("plugins route", () => {
 
       expect(res.status).toBe(403);
       expect(state.grants).toHaveLength(1);
-    });
-  });
-  describe("onboarding plugin picker", () => {
-    const post = (body: unknown, user = "admin-1") =>
-      fetch(`${baseUrl}/plugins/onboarding/apply`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-test-user-id": user },
-        body: JSON.stringify(body),
-      });
-
-    beforeEach(() => {
-      onboardingMock.describeOnboardingPlugins.mockReset();
-      onboardingMock.applyOnboardingChoices.mockReset();
-      manageMock.isLinkedDesktop.mockResolvedValue(false);
-      auditMock.logAudit.mockClear();
-    });
-
-    it("lists plugins for a manager only", async () => {
-      onboardingMock.describeOnboardingPlugins.mockResolvedValue({
-        pending: true,
-        managedByLinkedServer: false,
-        plugins: [],
-      });
-      const ok = await fetch(`${baseUrl}/plugins/onboarding`, {
-        headers: { "x-test-user-id": "admin-1" },
-      });
-      expect(ok.status).toBe(200);
-      expect(await ok.json()).toMatchObject({ pending: true });
-
-      const denied = await fetch(`${baseUrl}/plugins/onboarding`, {
-        headers: { "x-test-user-id": "user-2" },
-      });
-      expect(denied.status).toBe(403);
-    });
-
-    it("applies choices and audits each change", async () => {
-      onboardingMock.applyOnboardingChoices.mockResolvedValue({
-        resolved: {},
-        adjustments: [],
-        enabled: ["a"],
-        disabled: ["b"],
-        removed: ["c"],
-        failed: [],
-      });
-      const res = await post({
-        choices: { a: "enabled", b: "disabled", c: "remove" },
-      });
-      expect(res.status).toBe(200);
-      expect(onboardingMock.applyOnboardingChoices).toHaveBeenCalledWith(
-        { a: "enabled", b: "disabled", c: "remove" },
-        { dryRun: false },
-      );
-      const actions = auditMock.logAudit.mock.calls.map(
-        (call) => (call as unknown as [{ action: string }])[0].action,
-      );
-      expect(actions).toEqual([
-        "enable_plugin",
-        "disable_plugin",
-        "uninstall_plugin",
-      ]);
-    });
-
-    it("rejects bad choices", async () => {
-      expect((await post({})).status).toBe(400);
-      expect((await post({ choices: ["a"] })).status).toBe(400);
-      expect((await post({ choices: { a: "delete" } })).status).toBe(400);
-      expect(
-        (await post({ choices: { a: "enabled" }, dryRun: "yes" })).status,
-      ).toBe(400);
-      expect(onboardingMock.applyOnboardingChoices).not.toHaveBeenCalled();
-    });
-
-    it("refuses on a linked desktop and for non-managers", async () => {
-      manageMock.isLinkedDesktop.mockResolvedValue(true);
-      expect((await post({ choices: { a: "enabled" } })).status).toBe(409);
-      manageMock.isLinkedDesktop.mockResolvedValue(false);
-      expect((await post({ choices: { a: "enabled" } }, "user-2")).status).toBe(
-        403,
-      );
-      expect(onboardingMock.applyOnboardingChoices).not.toHaveBeenCalled();
     });
   });
 

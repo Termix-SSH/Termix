@@ -3,16 +3,12 @@ import { defaultUiPreferences } from "@/types/ui-preferences";
 
 const mocks = vi.hoisted(() => ({
   getUiPreferences: vi.fn(),
-  getOnboardingPlugins: vi.fn(),
   has: vi.fn((_p: string) => false),
   embedded: false,
 }));
 
 vi.mock("@/api/ui-preferences-api", () => ({
   getUiPreferences: mocks.getUiPreferences,
-}));
-vi.mock("@/api/plugins-api", () => ({
-  getOnboardingPlugins: mocks.getOnboardingPlugins,
 }));
 vi.mock("@/hooks/use-permissions", () => ({
   loadPermissionChecker: async () => mocks.has,
@@ -29,18 +25,6 @@ vi.mock("@/onboarding/onboarding-steps", () => ({
       Component: () => null,
       audience: "all",
       position: 0,
-    },
-    {
-      id: "plugins",
-      version: 1,
-      titleKey: "p",
-      Component: () => null,
-      audience: "admin",
-      position: 10,
-      isRelevant: (ctx: { pluginSetupPending: boolean }) =>
-        ctx.pluginSetupPending,
-      forcePending: (ctx: { pluginSetupPending: boolean }) =>
-        ctx.pluginSetupPending,
     },
     {
       id: "appearance",
@@ -74,12 +58,6 @@ beforeEach(() => {
   mocks.has.mockReset();
   mocks.has.mockReturnValue(false);
   mocks.getUiPreferences.mockReset();
-  mocks.getOnboardingPlugins.mockReset();
-  mocks.getOnboardingPlugins.mockResolvedValue({
-    pending: false,
-    managedByLinkedServer: false,
-    plugins: [],
-  });
   onboardingSteps.reset();
 });
 
@@ -97,12 +75,6 @@ describe("resolveStartupOnboarding", () => {
     expect(plan.preferences).toBeTruthy();
   });
 
-  it("does not ask for the plugin list as a non-admin", async () => {
-    mocks.getUiPreferences.mockResolvedValue(defaultUiPreferences());
-    await resolveStartupOnboarding();
-    expect(mocks.getOnboardingPlugins).not.toHaveBeenCalled();
-  });
-
   it("shows nothing to someone who has seen everything", async () => {
     mocks.getUiPreferences.mockResolvedValue(
       prefs({ welcome: 1, plugins: 1, appearance: 2 }),
@@ -115,30 +87,6 @@ describe("resolveStartupOnboarding", () => {
       prefs({ welcome: 1, appearance: 1 }),
     );
     expect((await resolveStartupOnboarding()).mode).toBe("partial");
-  });
-
-  it("brings an admin back to the picker while it is still pending", async () => {
-    mocks.has.mockReturnValue(true);
-    mocks.getOnboardingPlugins.mockResolvedValue({
-      pending: true,
-      managedByLinkedServer: false,
-      plugins: [],
-    });
-    mocks.getUiPreferences.mockResolvedValue(
-      prefs({ welcome: 1, plugins: 1, appearance: 2 }),
-    );
-    const plan = await resolveStartupOnboarding();
-    expect(plan.mode).toBe("partial");
-    expect(plan.plugins?.pending).toBe(true);
-  });
-
-  it("treats a failed plugin list as not pending", async () => {
-    mocks.has.mockReturnValue(true);
-    mocks.getOnboardingPlugins.mockRejectedValue(new Error("403"));
-    mocks.getUiPreferences.mockResolvedValue(
-      prefs({ welcome: 1, plugins: 1, appearance: 2 }),
-    );
-    expect((await resolveStartupOnboarding()).mode).toBeNull();
   });
 
   it("runs a partial flow for a new plugin step", async () => {
@@ -178,7 +126,6 @@ describe("resolveStartupOnboarding", () => {
     expect(await resolveStartupOnboarding()).toEqual({
       preferences: null,
       mode: null,
-      plugins: null,
     });
   });
 });

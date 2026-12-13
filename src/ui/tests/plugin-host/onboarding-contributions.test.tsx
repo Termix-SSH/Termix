@@ -99,8 +99,6 @@ describe("app.registerOnboardingStep", () => {
       isAdmin: true,
       isDesktop: true,
       has: () => true,
-      pluginSetupPending: true,
-      pluginsManagedElsewhere: false,
     };
     const [a, b] = onboardingSteps.list();
     expect(a.isRelevant?.(ctx)).toBe(true);

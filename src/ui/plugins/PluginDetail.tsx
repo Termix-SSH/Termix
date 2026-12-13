@@ -216,20 +216,18 @@ export function PluginDetail({
                   {t("plugins.manager.offOnThisDevice")}
                 </span>
               )}
-              {!plugin.defaultLook && (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="gap-1.5"
-                  disabled={busy || locked}
-                  onClick={async () => {
-                    if (await manager.uninstall(plugin)) onUninstalled();
-                  }}
-                >
-                  <Trash2 className="size-3.5" />
-                  {t("plugins.manager.uninstall")}
-                </Button>
-              )}
+              <Button
+                variant="destructive"
+                size="sm"
+                className="gap-1.5"
+                disabled={busy || locked}
+                onClick={async () => {
+                  if (await manager.uninstall(plugin)) onUninstalled();
+                }}
+              >
+                <Trash2 className="size-3.5" />
+                {t("plugins.manager.uninstall")}
+              </Button>
             </>
           ) : plugin.unsupported ? (
             <span

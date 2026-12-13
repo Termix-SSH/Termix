@@ -146,7 +146,6 @@ describe("turning plugins off and on", () => {
     const { result } = await ready();
     for (const [code, key] of [
       ["MANAGED_BY_SERVER", "plugins.manager.errors.managedByServer"],
-      ["DEFAULT_LOOK", "plugins.manager.errors.defaultLook"],
       ["HAS_DEPENDENTS", "plugins.manager.errors.hasDependents"],
       ["OTHER", "plugins.manager.errors.state"],
     ]) {

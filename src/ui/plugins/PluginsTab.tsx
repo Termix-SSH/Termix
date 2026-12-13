@@ -1265,19 +1265,17 @@ function InstalledCard({
           </Button>
         )}
         <DocsLink href={plugin.docs} variant="icon" className="size-6" />
-        {!plugin.defaultLook && (
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            disabled={busy || locked}
-            title={t("plugins.manager.uninstall")}
-            aria-label={t("plugins.manager.uninstall")}
-            className="text-muted-foreground hover:text-destructive"
-            onClick={() => void manager.uninstall(plugin)}
-          >
-            <Trash2 className="size-3" />
-          </Button>
-        )}
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          disabled={busy || locked}
+          title={t("plugins.manager.uninstall")}
+          aria-label={t("plugins.manager.uninstall")}
+          className="text-muted-foreground hover:text-destructive"
+          onClick={() => void manager.uninstall(plugin)}
+        >
+          <Trash2 className="size-3" />
+        </Button>
       </div>
     </Card>
   );
@@ -1388,19 +1386,17 @@ function InstalledRowActions({
         </Button>
       )}
       <DocsLink href={plugin.docs} variant="icon" className="size-6" />
-      {!plugin.defaultLook && (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          disabled={busy || locked}
-          title={t("plugins.manager.uninstall")}
-          aria-label={t("plugins.manager.uninstall")}
-          className="text-muted-foreground hover:text-destructive"
-          onClick={() => void manager.uninstall(plugin)}
-        >
-          <Trash2 className="size-3" />
-        </Button>
-      )}
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        disabled={busy || locked}
+        title={t("plugins.manager.uninstall")}
+        aria-label={t("plugins.manager.uninstall")}
+        className="text-muted-foreground hover:text-destructive"
+        onClick={() => void manager.uninstall(plugin)}
+      >
+        <Trash2 className="size-3" />
+      </Button>
     </div>
   );
 }

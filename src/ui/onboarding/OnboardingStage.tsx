@@ -9,10 +9,6 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { isElectron } from "@/lib/electron";
 import { TITLE_BAR_OFFSET } from "@/shell/TitleBar";
 import {
-  getOnboardingPlugins,
-  type OnboardingPluginList,
-} from "@/api/plugins-api";
-import {
   sortSteps,
   type OnboardingCtx,
   type OnboardingMode,
@@ -24,7 +20,6 @@ import {
   ONBOARDING_ADMIN_PERMISSION,
   seenFor,
 } from "./onboarding-flow";
-import { OnboardingStageContext } from "./onboarding-stage-context";
 import {
   useCanEnrollSecondFactor,
   useOnboardingStepDefs,
@@ -34,8 +29,6 @@ type BeforeNext = () => boolean | Promise<boolean>;
 
 export interface OnboardingStageProps {
   mode: OnboardingMode;
-  /** The picker's plugin list, when the boot gate already fetched it. */
-  initialPlugins?: OnboardingPluginList | null;
   /** False on a first run, which shows before the app shell exists. */
   shellReady: boolean;
   onDone: () => void;
@@ -50,7 +43,6 @@ export interface OnboardingStageProps {
  */
 export function OnboardingStage({
   mode,
-  initialPlugins = null,
   shellReady,
   onDone,
   onLogout,
@@ -62,23 +54,6 @@ export function OnboardingStage({
   const isDesktop = isElectron();
   const canEnroll = useCanEnrollSecondFactor();
 
-  const [plugins, setPlugins] = useState<OnboardingPluginList | null>(
-    initialPlugins,
-  );
-
-  // A rerun or a partial run opened inside the app has no list yet, and
-  // whether the picker applies depends on it.
-  useEffect(() => {
-    if (plugins || !isAdmin) return;
-    let cancelled = false;
-    getOnboardingPlugins()
-      .then((list) => !cancelled && setPlugins(list))
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [plugins, isAdmin]);
-
   const allSteps = useOnboardingStepDefs();
 
   const ctx = useMemo<OnboardingCtx>(
@@ -87,11 +62,9 @@ export function OnboardingStage({
       isAdmin,
       isDesktop,
       has,
-      pluginSetupPending: !!plugins?.pending,
-      pluginsManagedElsewhere: !!plugins?.managedByLinkedServer,
       canEnrollSecondFactor: canEnroll,
     }),
-    [mode, isAdmin, isDesktop, has, plugins, canEnroll],
+    [mode, isAdmin, isDesktop, has, canEnroll],
   );
 
   // What was seen when the run started. Marking steps as seen happens at the
@@ -110,14 +83,14 @@ export function OnboardingStage({
       : allSteps;
     const live = computeFlow(candidates, seenAtStart.current, ctx);
     for (const step of live) sticky.current.add(step.id);
-    // A step that was in the run stays in it (the picker stops being
-    // pending once applied), unless its plugin went away or it no longer
-    // applies, like Security once no sign in plugin offers anything.
+    // A step that was in the run stays in it, unless its plugin went away or
+    // it no longer applies, like Security once no sign in plugin offers
+    // anything.
     const kept = allSteps.filter(
       (step) =>
         sticky.current.has(step.id) &&
         !live.some((s) => s.id === step.id) &&
-        (!!step.forcePending || isStepRelevant(step, ctx)),
+        isStepRelevant(step, ctx),
     );
     return sortSteps([...live, ...kept]);
   }, [allSteps, ctx]);
@@ -228,8 +201,6 @@ export function OnboardingStage({
     [stepId],
   );
 
-  const stageValue = useMemo(() => ({ plugins, setPlugins }), [plugins]);
-
   if (!permissionsLoaded || !step) {
     return <LoadingState className="fixed inset-0 z-[60] bg-background" />;
   }
@@ -238,7 +209,7 @@ export function OnboardingStage({
   const Icon = step.icon;
 
   return (
-    <OnboardingStageContext.Provider value={stageValue}>
+    <>
       <div
         className="fixed inset-0 z-[60] overflow-y-auto bg-background text-foreground"
         style={{ paddingTop: TITLE_BAR_OFFSET }}
@@ -359,6 +330,6 @@ export function OnboardingStage({
           </div>
         </div>
       </div>
-    </OnboardingStageContext.Provider>
+    </>
   );
 }

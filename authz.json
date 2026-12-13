@@ -865,12 +865,6 @@
     "PUT /plugins/developer-mode": {
       "access": "admin"
     },
-    "GET /plugins/onboarding": {
-      "access": "admin"
-    },
-    "POST /plugins/onboarding/apply": {
-      "access": "admin"
-    },
     "GET /plugins/processes": {
       "access": "admin"
     },

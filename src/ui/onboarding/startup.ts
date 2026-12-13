@@ -1,8 +1,4 @@
 import { getUiPreferences } from "@/api/ui-preferences-api";
-import {
-  getOnboardingPlugins,
-  type OnboardingPluginList,
-} from "@/api/plugins-api";
 import { loadPermissionChecker } from "@/hooks/use-permissions";
 import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame } from "@/lib/embedded-frame";
@@ -19,7 +15,6 @@ export interface StartupOnboarding {
   preferences: UiPreferences | null;
   /** Null when there is nothing to show. */
   mode: Exclude<OnboardingMode, "rerun"> | null;
-  plugins: OnboardingPluginList | null;
 }
 
 /**
@@ -32,7 +27,6 @@ export async function resolveStartupOnboarding(): Promise<StartupOnboarding> {
   const none: StartupOnboarding = {
     preferences: null,
     mode: null,
-    plugins: null,
   };
   if (isEmbeddedAuthFrame()) return none;
   if (new URLSearchParams(window.location.search).has("view")) return none;
@@ -46,11 +40,8 @@ export async function resolveStartupOnboarding(): Promise<StartupOnboarding> {
 
   const has = await loadPermissionChecker();
   const isAdmin = has(ONBOARDING_ADMIN_PERMISSION);
-  const plugins = isAdmin
-    ? await getOnboardingPlugins().catch(() => null)
-    : null;
 
-  const result: StartupOnboarding = { preferences, mode: null, plugins };
+  const result: StartupOnboarding = { preferences, mode: null };
   const { onboarding } = preferences;
 
   if (needsFullFlow(onboarding)) return { ...result, mode: "full" };
@@ -60,8 +51,6 @@ export async function resolveStartupOnboarding(): Promise<StartupOnboarding> {
     isAdmin,
     isDesktop: isElectron(),
     has,
-    pluginSetupPending: !!plugins?.pending,
-    pluginsManagedElsewhere: !!plugins?.managedByLinkedServer,
     canEnrollSecondFactor: canEnrollSecondFactor(),
   };
   const steps = currentStepDefs(has);

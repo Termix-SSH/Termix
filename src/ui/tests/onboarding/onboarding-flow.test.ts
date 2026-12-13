@@ -37,8 +37,6 @@ function ctx(overrides: Partial<OnboardingCtx> = {}): OnboardingCtx {
     isAdmin: false,
     isDesktop: false,
     has: () => false,
-    pluginSetupPending: false,
-    pluginsManagedElsewhere: false,
     ...overrides,
   };
 }
@@ -100,22 +98,6 @@ describe("computeFlow", () => {
         ctx({ isAdmin: true }),
       ),
     ).toEqual([]);
-  });
-
-  it("includes a seen step that forces itself pending", () => {
-    const picker = step("plugins", 10, {
-      forcePending: (c) => c.pluginSetupPending,
-    });
-    expect(
-      ids(
-        computeFlow(
-          [picker],
-          { plugins: 1 },
-          ctx({ pluginSetupPending: true }),
-        ),
-      ),
-    ).toEqual(["plugins"]);
-    expect(computeFlow([picker], { plugins: 1 }, ctx())).toEqual([]);
   });
 
   it("drops a step whose relevance check throws", () => {

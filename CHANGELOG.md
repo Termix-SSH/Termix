@@ -40,6 +40,8 @@
 - The app has one built-in layout: the sidebar, tabs, settings and dashboard. People who picked the Original, Host, Terminal, Simple or Wall Display layout get it on their next login. Their saved dashboard, host row settings, open folders and sidebar width come with them
 - The 13 themes are built in. Saved theme choices and the admin default theme keep working
 - The Homepage is part of the dashboard: one page and one grid with the dashboard cards and the Homepage widgets. Saved Homepage widgets show under the saved dashboard cards, and plugin widgets and cards keep working
+- Every plugin screen now runs in its own sandboxed frame. Only the built-in features run in the page
+- Admins see usage statistics with their off switch as the first onboarding step
 
 ### Fixed
 
@@ -55,6 +57,7 @@
 - Layout and theme plugins. They are ignored when installed and show as off on the Plugins page, and the layout step is gone from onboarding
 - RustDesk and Moonlight connections. Hosts that had one keep their other connections and show a note instead
 - The Send now and New instance id buttons for usage statistics
+- The plugin picker in onboarding and the bundled plugin tiers. Plugins are added on the Plugins page
 
 ## 26.12.1
 

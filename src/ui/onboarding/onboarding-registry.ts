@@ -16,10 +16,6 @@ export interface OnboardingCtx {
   isAdmin: boolean;
   isDesktop: boolean;
   has: (permission: string) => boolean;
-  /** True on a fresh install until an admin confirms the plugin picker. */
-  pluginSetupPending: boolean;
-  /** A linked desktop runs what its server runs. */
-  pluginsManagedElsewhere: boolean;
   /** Whether a sign in plugin offers a passkey or authenticator to set up. */
   canEnrollSecondFactor?: boolean;
 }
@@ -38,8 +34,6 @@ export interface OnboardingStepDef {
   /** Position in the flow; plugin steps get theirs from their section. */
   position: number;
   isRelevant?: (ctx: OnboardingCtx) => boolean;
-  /** Shown in a partial run even when already seen. */
-  forcePending?: (ctx: OnboardingCtx) => boolean;
   /** Skip stays hidden until this step has been confirmed. */
   required?: boolean;
   /** Older step keys this one took over; seeing one counts as seeing this. */

@@ -1,12 +1,9 @@
 import { rbacApi } from "@/main-axios";
-import type { ChoiceAdjustment, PluginChoice } from "@/types/plugin-onboarding";
 import type {
   ChangelogRelease,
   ReleaseNotes,
 } from "../../backend/plugins/sdk/changelog";
 import type { PluginEnvVar } from "../../backend/plugins/sdk/docs";
-
-export type { PluginChoice };
 
 export interface PluginTabContribution {
   id: string;
@@ -255,13 +252,11 @@ export interface PluginSummary {
   /** "en" plus the xx_YY names of shipped translations. */
   locales?: string[];
   /** Cache key for the theme CSS files; null without themes. */
-  themeVersion?: string | null;
   /** "frame": the UI runs in sandboxed frames. "page": inside the shell. */
   frontendIsolation?: "frame" | "page";
   /** Built into core: its UI ships with the app, not as a plugin bundle. */
   builtIn?: boolean;
   /** The app is drawn with this plugin by default; it cannot be uninstalled. */
-  defaultLook?: boolean;
 
   tier?: string;
   source?: string;
@@ -782,55 +777,6 @@ export async function installUploadedPlugin(
       `/plugins/upload/${encodeURIComponent(token)}/install`,
       { capabilities },
     );
-    return response.data;
-  } finally {
-    announcePluginsChanged();
-  }
-}
-
-export interface OnboardingPluginInfo {
-  id: string;
-  name: string;
-  description: string;
-  icon: string | null;
-  category: string;
-  version: string;
-  source: "bundled" | "user";
-  state: string;
-  dependencies: string[];
-  recommended: boolean;
-  consent: boolean;
-}
-
-export interface OnboardingPluginList {
-  pending: boolean;
-  /** On an upgrade the picker starts from what is on, not the defaults. */
-  reason: "fresh" | "upgrade" | null;
-  managedByLinkedServer: boolean;
-  plugins: OnboardingPluginInfo[];
-}
-
-export interface OnboardingApplyResult {
-  resolved: Record<string, PluginChoice>;
-  adjustments: ChoiceAdjustment[];
-  enabled: string[];
-  disabled: string[];
-  removed: string[];
-  failed: { id: string; error: string; code?: string }[];
-}
-
-export async function getOnboardingPlugins(): Promise<OnboardingPluginList> {
-  const response = await rbacApi.get("/plugins/onboarding");
-  return response.data;
-}
-
-export async function applyOnboardingPlugins(
-  choices: Record<string, PluginChoice>,
-): Promise<OnboardingApplyResult> {
-  try {
-    const response = await rbacApi.post("/plugins/onboarding/apply", {
-      choices,
-    });
     return response.data;
   } finally {
     announcePluginsChanged();

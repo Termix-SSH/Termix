@@ -598,7 +598,6 @@ function App() {
             <Suspense fallback={null}>
               <OnboardingStage
                 mode={startup.mode}
-                initialPlugins={startup.plugins}
                 shellReady={false}
                 onDone={fadeIntoApp}
                 onLogout={() => handleLogout({ manual: true })}

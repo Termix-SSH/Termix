@@ -9,7 +9,7 @@
  */
 
 export const CORE_ONBOARDING_STEPS = {
-  plugins: 1,
+  "usage-stats": 1,
   "desktop-updates": 1,
   security: 1,
 } as const;

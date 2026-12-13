@@ -1,9 +1,9 @@
-import { MonitorDown, Puzzle, Shield } from "lucide-react";
+import { BarChart3, MonitorDown, Shield } from "lucide-react";
 import { CORE_ONBOARDING_STEPS } from "@/types/onboarding";
-import { PluginsStep } from "./steps/PluginsStep";
 import { SecurityStep } from "./steps/SecurityStep";
 import { DesktopUpdatesStep } from "./steps/DesktopUpdatesStep";
 import { desktopUpdates } from "@/lib/desktop-updates";
+import { FirstRunLine } from "@/features/telemetry/FirstRunLine";
 import type { OnboardingStepDef } from "./onboarding-registry";
 
 /**
@@ -14,18 +14,13 @@ import type { OnboardingStepDef } from "./onboarding-registry";
  */
 export const CORE_STEPS: OnboardingStepDef[] = [
   {
-    id: "plugins",
-    version: CORE_ONBOARDING_STEPS.plugins,
-    titleKey: "onboarding.pluginsTitle",
-    icon: Puzzle,
-    Component: PluginsStep,
+    id: "usage-stats",
+    version: CORE_ONBOARDING_STEPS["usage-stats"],
+    titleKey: "features.telemetry.plugin.name",
+    icon: BarChart3,
+    Component: FirstRunLine,
     audience: "admin",
     position: 10,
-    required: true,
-    // Once applied there is nothing to redo here; the Plugins tab is where
-    // plugins change after that, so a rerun leaves it out.
-    isRelevant: (ctx) => !ctx.pluginsManagedElsewhere && ctx.pluginSetupPending,
-    forcePending: (ctx) => ctx.pluginSetupPending,
   },
   {
     id: "desktop-updates",
