@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "STABIEL",
-    "onlineCount_one": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} host",
     "hostCount_other": "{{count}} hosts"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Er is geen release van deze plugin die op deze versie van Termix werkt. Werk Termix bij om deze te installeren.",
       "needsTermix": "Vereist Termix {{range}}",
       "showUnsupported": "Ongestuurde weergeven ({{count}})",
-      "showMore": "{{count}} meer weergeven ({{total}} over)",
       "memory": {
         "summary": "Geheugen: {{total}} van {{limit}} | plugins {{plugins}} | {{running}} actief",
         "summaryContainer": "Geheugen: {{total}} van {{limit}} | plugin RSS {{plugins}}, gedeeld geheugen geteld in elk | {{running}} actief",
@@ -1863,8 +1860,7 @@
       "factor": "Authenticatorcode",
       "challenge": {
         "enterCode": "Voer verificatiecode in",
-        "verify": "Code verifiëren",
-        "backupCodeHint": "Je kunt ook een van je back-upcodes invoeren."
+        "verify": "Code verifiëren"
       },
       "enrollment": {
         "title": "TOTP Authenticator",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Verbind met hosts achter een Cloudflare Tunnel met behulp van native WebSocket-transport, zonder poort 22 open te stellen voor het openbare internet.",
         "enableCloudflareTunnel": "Cloudflare Tunnel inschakelen",
         "enableCloudflareTunnelDesc": "Routeer SSH-verkeer via Cloudflare Zero Trust (WSS) met behulp van het hoofdadres van de host, in plaats van directe TCP-sockets.",
         "cloudflareTunnelHostname": "Tunnel-hostnaam",
-        "cloudflareTunnelHostnameDesc": "Openbaar domein dat wordt doorgestuurd naar uw SSH-origindienst in Cloudflare Tunnel (laat leeg om het hoofdadres van de host te gebruiken).",
         "cloudflareTunnelPort": "Tunnelpoort",
         "cloudflareTunnelPortDesc": "Edge HTTPS/WSS-poort op Cloudflare (standaard is 443).",
         "cloudflareTunnelClientId": "Service Token Client ID",
@@ -2138,7 +2132,6 @@
         "paste": "Afbeelding plakken",
         "settingsTitle": "Werkbalk",
         "upload": "Afbeelding uploaden",
-        "uploadingImage": "Uploaden...",
         "tools": "Tools"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Schakel knoppen in of uit en wijzig de volgorde.",
             "reset": "Resetten",
             "moveUp": "Omhoog verplaatsen",
-            "moveDown": "Omlaag verplaatsen",
-            "tmuxHint": "Wordt alleen weergegeven terwijl tmux is aangesloten"
+            "moveDown": "Omlaag verplaatsen"
           },
           "keepOpenOnExit": {
             "label": "Tabblad openhouden bij afsluiten"
@@ -2451,7 +2443,6 @@
             "label": "Altijd geschiedenis-knoppen tonen",
             "description": "Houd de knoppen voor kopiëren en verwijderen onder elke opdracht zichtbaar. Zet uit om ze alleen bij hover te tonen."
           },
-          "displayTitle": "Weergave",
           "zmodem": {
             "label": "rz- en sz-bestandsoverdrachten",
             "description": "Bestanden uploaden en downloaden met rz en sz (lrzsz) direct in de terminal."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Toepassen op alle resterende conflicten",
         "conflictTypeMismatch": "Kan geen ander itemtype of symbolische link overschrijven. Kies in plaats daarvan Beide behouden.",
         "noHostSelected": "Geen host geselecteerd",
-        "initializingEditor": "Editor initialiseren...",
         "file": "Bestand",
         "folder": "Map",
         "uploadFile": "Bestand uploaden",
@@ -3072,8 +3062,6 @@
         "rename": "Hernoemen",
         "uploading": "Uploaden...",
         "uploadFilesDone": "{{done}} / {{total}} bestanden",
-        "uploadingFile": "{{name}} uploaden...",
-        "uploadingChunk": "{{name}} uploaden: {{percent}}% (deel {{chunk}} van {{total}})",
         "fileName": "Bestandsnaam",
         "folderName": "Mapnaam",
         "fileUploadedSuccessfully": "Bestand \"{{name}}\" succesvol geüpload",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Link naar map kopiëren mislukt",
         "movedItems_one": "{{count}} item verplaatst",
         "movedItems_other": "{{count}} items verplaatst",
-        "failedToDeleteItem": "Item verwijderen mislukt",
         "itemRenamedSuccessfully": "{{type}} succesvol hernoemd",
         "failedToRenameItem": "Item hernoemen mislukt",
         "download": "Downloaden",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "Bestand \"{{name}}\" niet gevonden en verwijderd uit recente/vastgemaakte bestanden",
         "failedToLoadFile": "Bestand laden mislukt: {{error}}",
         "serverErrorOccurred": "Er is een serverfout opgetreden. Probeer het later opnieuw.",
-        "autoSaveFailed": "Automatisch opslaan mislukt",
         "fileAutoSaved": "Bestand automatisch opgeslagen",
-        "moveFileFailed": "Verplaatsen van {{name}} mislukt",
         "moveOperationFailed": "Verplaatsbewerking mislukt",
         "canOnlyCompareFiles": "Alleen twee bestanden kunnen worden vergeleken",
         "comparingFiles": "Bestanden vergelijken: {{file1}} en {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Bestand losmaken mislukt",
         "shortcutAddedSuccessfully": "Mapkoppeling \"{{name}}\" succesvol toegevoegd",
         "addShortcutFailed": "Koppeling toevoegen mislukt",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} item succesvol",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} items succesvol",
         "operationCompleted_one": "{{operation}} {{count}} item",
         "operationCompleted_other": "{{operation}} {{count}} items",
         "downloadFileSuccess": "Bestand {{name}} succesvol gedownload",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Sleep buiten het venster om te downloaden ({{count}} bestanden)",
         "newFolderDefault": "NieuweMap",
         "newFileDefault": "NieuwBestand.txt",
-        "successfullyMovedItems_one": "{{count}} item succesvol verplaatst naar {{target}}",
-        "successfullyMovedItems_other": "{{count}} items succesvol verplaatst naar {{target}}",
         "move": "Verplaatsen",
         "searchInFile": "Zoeken in bestand (Ctrl+F)",
         "showKeyboardShortcuts": "Sneltoetsen tonen",
@@ -3383,7 +3364,6 @@
         "calculating": "Berekenen...",
         "dragOutDownloading": "Opslaan in uw Downloadmap...",
         "sizeUnavailable": "Niet beschikbaar",
-        "propertiesTitle": "Eigenschappen - {{name}}",
         "currentPermissions": "Huidige machtigingen",
         "owner": "Eigenaar",
         "group": "Groep",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "{{count}} item gekopieerd",
         "copiedItems_other": "{{count}} items gekopieerd",
         "deleteCopiedFileFailed": "Kan kopie van {{name}} niet verwijderen: {{error}}",
-        "dragMovedItems_one": "{{count}} item verplaatst naar {{target}}",
-        "dragMovedItems_other": "{{count}} items verplaatst naar {{target}}",
         "moveBackFileFailed": "Kan {{name}} niet terugplaatsen: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "{{name}} naar bureaublad slepen",
@@ -4845,8 +4823,6 @@
         "save": "Opslaan"
       },
       "settingsTitle": "Instellingen codefragmenten",
-      "settingsDisplayTitle": "Weergave",
-      "settingsBehaviorTitle": "Gedrag",
       "typeCommandHint": "Wordt uitgevoerd in de actieve terminal.",
       "typeNoteHint": "Wordt geplakt in de actieve terminal zonder uit te voeren.",
       "variablesHint": "Variabelen: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} voor een opgeslagen geheim",
@@ -5192,7 +5168,6 @@
         "editTitle": "Tunnel bewerken op {{name}}",
         "saved": "Tunnels opgeslagen",
         "saveFailed": "Kon tunnels niet opslaan",
-        "addToHost": "Tunnel toevoegen aan host",
         "addTitle": "Nieuwe tunnel op {{name}}",
         "deleteTitle": "Deze tunnel verwijderen?",
         "deleteHint": "De tunnel wordt gestopt en van de host verwijderd.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "Optioneel. Antwoorden van andere issuers worden geweigerd.",
         "samlIdpCert": "IdP Ondertekeningscertificaat",
         "samlIdpCertDesc": "PEM. Plak er meer dan één tijdens een certificaatwisseling.",
-        "samlSpEntityId": "Entiteits-ID",
         "samlNameIdFormat": "NameID-formaat",
         "samlNameIdFormatDesc": "Optioneel. Laat leeg zodat de identiteitsprovider het kan kiezen.",
         "samlIdentifierAttr": "Attribuut voor gebruikersidentifier",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Widget toevoegen",
-        "noWidgetsInCategory": "Geen widgets in deze categorie",
         "editWidget": "Widget bewerken",
         "zoomIn": "Inzoomen",
         "zoomOut": "Uitzoomen",
-        "resetView": "Weergave resetten",
-        "lockLayout": "Indeling vergrendelen",
-        "unlockLayout": "Indeling ontgrendelen",
         "noWidgets": "Open Aanpassen om je eerste widget toe te voegen",
         "openFullView": "Volledige weergave openen",
         "previewTitle": "Startpagina-voorbeeld",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Rooster",
         "configureUrl": "Stel een URL in in de widgetinstellingen",
         "embedFailed": "Deze pagina kon niet worden geopend",
-        "embeddedContent": "Ingebedde inhoud",
         "noBookmarks": "Geen bladwijzers",
         "noSections": "Geen secties ingesteld",
         "noServices": "Geen services ingesteld",

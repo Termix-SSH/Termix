@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "STABIILNE",
-    "onlineCount_one": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} host",
     "hostCount_other": "{{count}} hosti"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Sellel Termixi versioonil ei tööta selle plugina ühtegi väljaannet. Uuenda Termixit, et see installida.",
       "needsTermix": "Nõuab Termixit {{range}}",
       "showUnsupported": "Kuva mittetoetatud ({{count}})",
-      "showMore": "Kuva {{count}} rohkem (jäänud {{total}})",
       "memory": {
         "summary": "Mälu: {{total}} / {{limit}} | pluginad {{plugins}} | {{running}} töötab",
         "summaryContainer": "Mälu: {{total}} / {{limit}} | plugin RSS {{plugins}}, jagatud mälu arvestatud igas | {{running}} käimas",
@@ -1863,8 +1860,7 @@
       "factor": "Autentifitseerimiskood",
       "challenge": {
         "enterCode": "Sisestage kinnituskood",
-        "verify": "Kinnita kood",
-        "backupCodeHint": "Saate sisestada ka ühe oma varukoodidest."
+        "verify": "Kinnita kood"
       },
       "enrollment": {
         "title": "TOTP autentifitseerija",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Ühendu hostidega, mis asuvad Cloudflare Tunneli taga, kasutades sisseehitatud WebSocket-i transportkihti ilma, et peaksid avanema port 22 avalikku interneti.",
         "enableCloudflareTunnel": "Luba Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Suuna SSH-liiklus läbi Cloudflare Zero Trusti (WSS) kasutades hosti peaaadressi asemel otse TCP-pesasid.",
         "cloudflareTunnelHostname": "Tunneli hostinimi",
-        "cloudflareTunnelHostnameDesc": "Avalik domeen, mis on suunatud sinu SSH päritoluteenusele Cloudflare Tunnelis (jätta tühjaks, kui soovid kasutada hosti peaaadressi).",
         "cloudflareTunnelPort": "Tunneli port",
         "cloudflareTunnelPortDesc": "Edge HTTPS/WSS port Cloudflare'is (vaikimisi on 443).",
         "cloudflareTunnelClientId": "Teenuse tokeni kliendi ID",
@@ -2138,7 +2132,6 @@
         "paste": "Kleebi pilt",
         "settingsTitle": "Tööriistariba",
         "upload": "Laadi pilt üles",
-        "uploadingImage": "Üleslaadimine...",
         "tools": "Tööriistad"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Lülita nupud sisse või välja ja muuda nende järjekorda.",
             "reset": "Lähtesta",
             "moveUp": "Liiguta üles",
-            "moveDown": "Liiguta alla",
-            "tmuxHint": "Näitab ainult siis, kui tmux on ühendatud"
+            "moveDown": "Liiguta alla"
           },
           "keepOpenOnExit": {
             "label": "Hoia vaheleht avatuna väljumisel"
@@ -2451,7 +2443,6 @@
             "label": "Kuva ajaloo nupud alati",
             "description": "Hoia iga käsu all olevad kopeerimise ja kustutamise nupud nähtaval. Lülita välja, et kuvada need ainult hiirega hõljutamisel."
           },
-          "displayTitle": "Kuvamine",
           "zmodem": {
             "label": "rz ja sz failide ülekanded",
             "description": "Laadi faile üles ja alla rz ja sz (lrzsz) abil otse terminalis."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Rakenda kõikidele ülejäänud konfliktidele",
         "conflictTypeMismatch": "Eri tüüpi elementi või sümbolilinki ei saa üle kirjutada. Vali selle asemel Hoidke mõlemad.",
         "noHostSelected": "Hosti ei ole valitud",
-        "initializingEditor": "Redaktori alustamine...",
         "file": "Fail",
         "folder": "Kaust",
         "uploadFile": "Laadi fail üles",
@@ -3072,8 +3062,6 @@
         "rename": "Nimeta ümber",
         "uploading": "Üleslaadimine...",
         "uploadFilesDone": "{{done}} / {{total}} faili",
-        "uploadingFile": "Laaditakse üles faili {{name}}...",
-        "uploadingChunk": "Laaditakse üles faili {{name}}: {{percent}}% (osa {{chunk}} / {{total}})",
         "fileName": "Faili nimi",
         "folderName": "Kausta nimi",
         "fileUploadedSuccessfully": "Fail \"{{name}}\" laaditi edukalt üles",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Kausta lingi kopeerimine ebaõnnestus",
         "movedItems_one": "{{count}} üksus liigutatud",
         "movedItems_other": "{{count}} üksust liigutatud",
-        "failedToDeleteItem": "Elemendi kustutamine ebaõnnestus",
         "itemRenamedSuccessfully": "{{type}} ümbernimetamine õnnestus",
         "failedToRenameItem": "Elemendi ümbernimetamine ebaõnnestus",
         "download": "Laadi alla",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "Faili \"{{name}}\" ei leitud ja see on eemaldatud hiljutiste/kinnitatud failide nimekirjast",
         "failedToLoadFile": "Faili laadimine ebaõnnestus: {{error}}",
         "serverErrorOccurred": "Tekkis serveriviga. Palun proovi hiljem uuesti.",
-        "autoSaveFailed": "Automaatne salvestamine ebaõnnestus",
         "fileAutoSaved": "Fail automaatselt salvestatud",
-        "moveFileFailed": "{{name}} liigutamine ebaõnnestus",
         "moveOperationFailed": "Liigutamise toiming ebaõnnestus",
         "canOnlyCompareFiles": "Võrrelda saab ainult kahte faili",
         "comparingFiles": "Failide võrdlemine: {{file1}} ja {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Faili kinnituse eemaldamine ebaõnnestus",
         "shortcutAddedSuccessfully": "Kausta otsetee \"{{name}}\" lisatud edukalt",
         "addShortcutFailed": "Otsetee lisamine ebaõnnestus",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} üksus edukalt",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} üksust edukalt",
         "operationCompleted_one": "{{operation}} {{count}} üksus",
         "operationCompleted_other": "{{operation}} {{count}} üksust",
         "downloadFileSuccess": "Fail {{name}} alla laaditud edukalt",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Lohista aknast välja, et alla laadida ({{count}} faili)",
         "newFolderDefault": "UusKaust",
         "newFileDefault": "UusFail.txt",
-        "successfullyMovedItems_one": "{{count}} üksus edukalt sihtkohta {{target}} liigutatud",
-        "successfullyMovedItems_other": "{{count}} üksust edukalt sihtkohta {{target}} liigutatud",
         "move": "Liiguta",
         "searchInFile": "Otsi failist (Ctrl+F)",
         "showKeyboardShortcuts": "Kuva klaviatuuri otseteed",
@@ -3383,7 +3364,6 @@
         "calculating": "Arvutamine...",
         "dragOutDownloading": "Salvestamine alla laadimiste kausta...",
         "sizeUnavailable": "Saadamatud",
-        "propertiesTitle": "Omadused - {{name}}",
         "currentPermissions": "Praegused õigused",
         "owner": "Omanik",
         "group": "Grupp",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "{{count}} ese kopeeritud",
         "copiedItems_other": "{{count}} eset kopeeritud",
         "deleteCopiedFileFailed": "{{name}} koopia kustutamist ei õnnestunud: {{error}}",
-        "dragMovedItems_one": "{{count}} ese liigutatud kausta {{target}}",
-        "dragMovedItems_other": "{{count}} eset liigutatud kausta {{target}}",
         "moveBackFileFailed": "{{name}} tagasiliigutamine ebaõnnestus: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "{{name}} lohistamine töölauale",
@@ -4845,8 +4823,6 @@
         "save": "Salvesta"
       },
       "settingsTitle": "Käskluste seaded",
-      "settingsDisplayTitle": "Kuvamine",
-      "settingsBehaviorTitle": "Käitumine",
       "typeCommandHint": "Käivitub aktiivses terminalis.",
       "typeNoteHint": "Kleepitakse aktiivsesse terminali ilma käivitamata.",
       "variablesHint": "Muutujad: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Silt}, {{secret}} salvestatud saladuse jaoks",
@@ -5192,7 +5168,6 @@
         "editTitle": "Muuda tunnelit hostil {{name}}",
         "saved": "Tunnelid salvestatud",
         "saveFailed": "Tunnelite salvestamine ebaõnnestus",
-        "addToHost": "Lisa tunnel hostile",
         "addTitle": "Uus tunnel hostil {{name}}",
         "deleteTitle": "Kas kustutada see tunnel?",
         "deleteHint": "See peatatakse ja eemaldatakse hostilt.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "Valikuline. Teiste väljastajate vastused lükatakse tagasi.",
         "samlIdpCert": "IdP allkirjastamise sertifikaat",
         "samlIdpCertDesc": "PEM. Sertifikaadi vahetamisel kleepige siia mitu sertifikaati.",
-        "samlSpEntityId": "Üksuse ID",
         "samlNameIdFormat": "NameID vorming",
         "samlNameIdFormatDesc": "Valikuline. Jätke tühjaks, et identiteedipakkuja saaks vormingu valida.",
         "samlIdentifierAttr": "Kasutaja identifikaatori atribuut",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Lisa vidin",
-        "noWidgetsInCategory": "Selles kategoorias pole vidinaid",
         "editWidget": "Muuda vidinat",
         "zoomIn": "Suurenda",
         "zoomOut": "Vähenda",
-        "resetView": "Lähtesta vaade",
-        "lockLayout": "Lukusta paigutus",
-        "unlockLayout": "Ava paigutuse lukk",
         "noWidgets": "Ava kohandamine, et lisada esimene vidin",
         "openFullView": "Ava täisvaade",
         "previewTitle": "Avalehe eelvaade",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Võre",
         "configureUrl": "Määrake URL vidina seadistustes",
         "embedFailed": "Selle lehte ei õnnestunud avada",
-        "embeddedContent": "Manustatud sisu",
         "noBookmarks": "Järjehoidjaid pole",
         "noSections": "Sektsioone ei ole seadistatud",
         "noServices": "Teenuseid ei ole seadistatud",

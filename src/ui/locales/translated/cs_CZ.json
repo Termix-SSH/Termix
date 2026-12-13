@@ -1073,10 +1073,8 @@
   },
   "dashboardTab": {
     "stable": "STABILNÍ",
-    "onlineCount_one": "{{count}} online",
     "onlineCount_few": "{{count}} online",
     "onlineCount_many": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} host",
     "hostCount_few": "{{count}} hosty",
     "hostCount_many": "{{count}} hostů",
@@ -1743,7 +1741,6 @@
       "unsupportedHint": "Žádná verze tohoto pluginu neběží na této verzi Termix. Aktualizujte Termix pro jeho instalaci.",
       "needsTermix": "Vyžaduje Termix {{range}}",
       "showUnsupported": "Zobrazit nepodporované ({{count}})",
-      "showMore": "Zobrazit {{count}} dalších (zbývá {{total}})",
       "memory": {
         "summary": "Paměť: {{total}} z {{limit}} | pluginy {{plugins}} | {{running}} běžících",
         "summaryContainer": "Paměť: {{total}} z {{limit}} | RSS pluginů {{plugins}}, sdílená paměť započítána u každého | {{running}} spuštěných",
@@ -1963,8 +1960,7 @@
       "factor": "Kód z ověřovací aplikace",
       "challenge": {
         "enterCode": "Zadejte ověřovací kód",
-        "verify": "Ověřit kód",
-        "backupCodeHint": "Můžete také zadat jeden ze svých záložních kódů."
+        "verify": "Ověřit kód"
       },
       "enrollment": {
         "title": "TOTP ověřovací aplikace",
@@ -2123,11 +2119,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Připojte se k hostitelům za Cloudflare Tunnel pomocí nativní WebSocket transportní vrstvy, aniž byste museli otevírat port 22 veřejnému internetu.",
         "enableCloudflareTunnel": "Povolit Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Směrovat SSH provoz přes Cloudflare Zero Trust (WSS) pomocí hlavní adresy hostitele místo přímých TCP socketů.",
         "cloudflareTunnelHostname": "Název hostitele tunelu",
-        "cloudflareTunnelHostnameDesc": "Veřejná doména směrovaná k vaší SSH původní službě v Cloudflare Tunnel (nechte prázdné pro použití hlavní adresy hostitele).",
         "cloudflareTunnelPort": "Port tunelu",
         "cloudflareTunnelPortDesc": "Port HTTPS/WSS na Cloudflare (výchozí je 443).",
         "cloudflareTunnelClientId": "ID klienta Service Token",
@@ -2242,7 +2236,6 @@
         "paste": "Vložit obrázek",
         "settingsTitle": "Panel nástrojů",
         "upload": "Nahrát obrázek",
-        "uploadingImage": "Nahrávání...",
         "tools": "Nástroje"
       },
       "history": {
@@ -2530,8 +2523,7 @@
             "description": "Zapněte nebo vypněte tlačítka a změňte jejich pořadí.",
             "reset": "Obnovit",
             "moveUp": "Posunout nahoru",
-            "moveDown": "Posunout dolů",
-            "tmuxHint": "Zobrazuje se pouze při připojení k tmux"
+            "moveDown": "Posunout dolů"
           },
           "keepOpenOnExit": {
             "label": "Ponechat kartu otevřenou po ukončení"
@@ -2557,7 +2549,6 @@
             "label": "Vždy zobrazovat tlačítka historie",
             "description": "Udržet tlačítka kopírovat a smazat pod každým příkazem viditelná. Vypněte, aby se zobrazovala pouze při najetí myší."
           },
-          "displayTitle": "Zobrazení",
           "zmodem": {
             "label": "Přenosy souborů rz a sz",
             "description": "Nahrávání a stahování souborů pomocí rz a sz (lrzsz) přímo v terminálu."
@@ -3155,7 +3146,6 @@
         "conflictApplyToAll": "Použít na všechny zbývající konflikty",
         "conflictTypeMismatch": "Nelze přepsat jiný typ položky ani symbolický odkaz. Místo toho zvolte Zachovat obě.",
         "noHostSelected": "Nebyl vybrán žádný hostitel",
-        "initializingEditor": "Inicializace editoru...",
         "file": "Soubor",
         "folder": "Složka",
         "uploadFile": "Nahrát soubor",
@@ -3202,8 +3192,6 @@
         "rename": "Přejmenovat",
         "uploading": "Nahrávání...",
         "uploadFilesDone": "{{done}} / {{total}} souborů",
-        "uploadingFile": "Nahrávání {{name}}...",
-        "uploadingChunk": "Nahrávání {{name}}: {{percent}}% (část {{chunk}} z {{total}})",
         "fileName": "Název souboru",
         "folderName": "Název složky",
         "fileUploadedSuccessfully": "Soubor „{{name}}“ byl úspěšně nahrán",
@@ -3375,7 +3363,6 @@
         "movedItems_few": "Přesunuty {{count}} položky",
         "movedItems_many": "Přesunuto {{count}} položek",
         "movedItems_other": "Přesunuto {{count}} položek",
-        "failedToDeleteItem": "Nepodařilo se smazat položku",
         "itemRenamedSuccessfully": "{{type}} úspěšně přejmenováno",
         "failedToRenameItem": "Nepodařilo se přejmenovat položku",
         "download": "Stáhnout",
@@ -3500,9 +3487,7 @@
         "fileNotFoundAndRemoved": "Soubor „{{name}}“ nebyl nalezen a byl odstraněn z nedávných/připnutých souborů",
         "failedToLoadFile": "Nepodařilo se načíst soubor: {{error}}",
         "serverErrorOccurred": "Došlo k chybě serveru. Zkuste to prosím později.",
-        "autoSaveFailed": "Automatické ukládání selhalo",
         "fileAutoSaved": "Soubor byl automaticky uložen",
-        "moveFileFailed": "Nepodařilo se přesunout {{name}}",
         "moveOperationFailed": "Operace přesunu selhala",
         "canOnlyCompareFiles": "Je možné porovnávat pouze dva soubory",
         "comparingFiles": "Porovnávání souborů: {{file1}} a {{file2}}",
@@ -3513,10 +3498,8 @@
         "unpinFileFailed": "Nepodařilo se odpojit soubor",
         "shortcutAddedSuccessfully": "Zkratka složky „{{name}}“ byla úspěšně přidána",
         "addShortcutFailed": "Nepodařilo se přidat zkratku",
-        "operationCompletedSuccessfully_one": "Úspěšně {{operation}} {{count}} položka",
         "operationCompletedSuccessfully_few": "Úspěšně {{operation}} {{count}} položky",
         "operationCompletedSuccessfully_many": "Úspěšně {{operation}} {{count}} položek",
-        "operationCompletedSuccessfully_other": "Úspěšně {{operation}} {{count}} položek",
         "operationCompleted_one": "{{operation}} {{count}} položka",
         "operationCompleted_few": "{{operation}} {{count}} položky",
         "operationCompleted_many": "{{operation}} {{count}} položek",
@@ -3533,10 +3516,8 @@
         "dragOutsideToDownload_other": "Přetáhněte mimo okno pro stažení ({{count}} souborů)",
         "newFolderDefault": "NovaSlozka",
         "newFileDefault": "NovySoubor.txt",
-        "successfullyMovedItems_one": "Úspěšně přesunuta {{count}} položka do {{target}}",
         "successfullyMovedItems_few": "Úspěšně přesunuty {{count}} položky do {{target}}",
         "successfullyMovedItems_many": "Úspěšně přesunuto {{count}} položek do {{target}}",
-        "successfullyMovedItems_other": "Úspěšně přesunuto {{count}} položek do {{target}}",
         "move": "Přesunout",
         "searchInFile": "Hledat v souboru (Ctrl+F)",
         "showKeyboardShortcuts": "Zobrazit klávesové zkratky",
@@ -3571,7 +3552,6 @@
         "calculating": "Vypočítává se...",
         "dragOutDownloading": "Ukládá se do složky Stahování...",
         "sizeUnavailable": "Nedostupné",
-        "propertiesTitle": "Vlastnosti – {{name}}",
         "currentPermissions": "Aktuální oprávnění",
         "owner": "Vlastník",
         "group": "Skupina",
@@ -3610,10 +3590,8 @@
         "copiedItems_many": "Zkopírováno {{count}} položek",
         "copiedItems_other": "Zkopírováno {{count}} položek",
         "deleteCopiedFileFailed": "Nelze smazat kopii souboru {{name}}: {{error}}",
-        "dragMovedItems_one": "Přesunuta {{count}} položka do {{target}}",
         "dragMovedItems_few": "Přesunuty {{count}} položky do {{target}}",
         "dragMovedItems_many": "Přesunuto {{count}} položek do {{target}}",
-        "dragMovedItems_other": "Přesunuto {{count}} položek do {{target}}",
         "moveBackFileFailed": "Nelze přesunout soubor {{name}} zpět: {{error}}",
         "terminal": "Terminál: {{host}} ({{path}})",
         "dragToDesktop": "Tažení souboru {{name}} na plochu",
@@ -5065,8 +5043,6 @@
         "save": "Uložit"
       },
       "settingsTitle": "Nastavení úryvků",
-      "settingsDisplayTitle": "Zobrazení",
-      "settingsBehaviorTitle": "Chování",
       "typeCommandHint": "Spustí se v aktivním terminálu.",
       "typeNoteHint": "Vloží se do aktivního terminálu bez spuštění.",
       "variablesHint": "Proměnné: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Štítek}, {{secret}} pro uložené tajemství",
@@ -5418,7 +5394,6 @@
         "editTitle": "Upravit tunel na {{name}}",
         "saved": "Tunely uloženy",
         "saveFailed": "Nelze uložit tunely",
-        "addToHost": "Přidat tunel k hostiteli",
         "addTitle": "Nový tunel na {{name}}",
         "deleteTitle": "Smazat tento tunel?",
         "deleteHint": "Bude zastaven a odstraněn z hostitele.",
@@ -6490,7 +6465,6 @@
         "samlIdpIssuerDesc": "Volitelné. Odpovědi od jiného vydavatele jsou odmítnuty.",
         "samlIdpCert": "Certifikát pro podpis IdP",
         "samlIdpCertDesc": "PEM. Při výměně certifikátu vložte více než jeden.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "Formát NameID",
         "samlNameIdFormatDesc": "Volitelné. Ponechte prázdné, aby si poskytovatel identity vybral.",
         "samlIdentifierAttr": "Atribut identifikátoru uživatele",
@@ -7988,13 +7962,9 @@
       },
       "homepage": {
         "addWidget": "Přidat widget",
-        "noWidgetsInCategory": "V této kategorii nejsou žádné widgety",
         "editWidget": "Upravit widget",
         "zoomIn": "Přiblížit",
         "zoomOut": "Oddálit",
-        "resetView": "Obnovit zobrazení",
-        "lockLayout": "Uzamknout rozložení",
-        "unlockLayout": "Odemknout rozložení",
         "noWidgets": "Otevřete Přizpůsobit a přidejte svůj první widget",
         "openFullView": "Otevřít celé zobrazení",
         "previewTitle": "Náhled domovské stránky",
@@ -8133,7 +8103,6 @@
         "gridLayout": "Mřížka",
         "configureUrl": "Nastavte adresu URL v nastavení widgetu",
         "embedFailed": "Tuto stránku se nepodařilo otevřít",
-        "embeddedContent": "Vložený obsah",
         "noBookmarks": "Žádné záložky",
         "noSections": "Nejsou nastaveny žádné sekce",
         "noServices": "Nejsou nastaveny žádné služby",

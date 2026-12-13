@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "स्थिर",
-    "onlineCount_one": "{{count}} ऑनलाइन",
-    "onlineCount_other": "{{count}} ऑनलाइन",
     "hostCount_one": "{{count}} होस्ट",
     "hostCount_other": "{{count}} होस्ट"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "इस प्लगइन की कोई रिलीज़ इस Termix संस्करण पर नहीं चलती। इसे इंस्टॉल करने के लिए Termix अपडेट करें।",
       "needsTermix": "Termix {{range}} की आवश्यकता है",
       "showUnsupported": "असमर्थित दिखाएँ ({{count}})",
-      "showMore": "{{count}} और दिखाएँ ({{total}} शेष)",
       "memory": {
         "summary": "मेमोरी: {{total}} of {{limit}} | प्लगइन {{plugins}} | {{running}} चल रहे हैं",
         "summaryContainer": "मेमोरी: {{limit}} में से {{total}} | प्लगइन RSS {{plugins}}, प्रत्येक में साझा मेमोरी गिनी गई | {{running}} चल रहे हैं",
@@ -1863,8 +1860,7 @@
       "factor": "ऑथेंटिकेटर कोड",
       "challenge": {
         "enterCode": "सत्यापन कोड दर्ज करें",
-        "verify": "कोड सत्यापित करें",
-        "backupCodeHint": "आप अपने बैकअप कोडों में से एक भी दर्ज कर सकते हैं।"
+        "verify": "कोड सत्यापित करें"
       },
       "enrollment": {
         "title": "TOTP ऑथेंटिकेटर",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "बिना सार्वजनिक इंटरनेट पर कच्चा पोर्ट 22 खोले, नेटिव WebSocket ट्रांसपोर्ट का उपयोग करके Cloudflare Tunnel के पीछे मौजूद होस्ट से कनेक्ट करें।",
         "enableCloudflareTunnel": "Cloudflare Tunnel सक्षम करें",
         "enableCloudflareTunnelDesc": "सीधे TCP सॉकेट के बजाय होस्ट के मुख्य पते का उपयोग करके Cloudflare Zero Trust (WSS) के माध्यम से SSH ट्रैफ़िक राउट करें।",
         "cloudflareTunnelHostname": "टनल होस्टनेम",
-        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel में आपके SSH ओरिजिन सर्विस के लिए राउट किया गया सार्वजनिक डोमेन (होस्ट के मुख्य पते का उपयोग करने के लिए खाली छोड़ दें)।",
         "cloudflareTunnelPort": "टनल पोर्ट",
         "cloudflareTunnelPortDesc": "Cloudflare पर एज HTTPS/WSS पोर्ट (डिफ़ॉल्ट 443 है)।",
         "cloudflareTunnelClientId": "सर्विस टोकन क्लाइंट ID",
@@ -2138,7 +2132,6 @@
         "paste": "इमेज पेस्ट करें",
         "settingsTitle": "टूलबार",
         "upload": "इमेज अपलोड करें",
-        "uploadingImage": "अपलोड हो रहा है...",
         "tools": "उपकरण"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "बटन चालू या बंद करें और उनकी क्रम बदलें।",
             "reset": "रीसेट",
             "moveUp": "ऊपर ले जाएं",
-            "moveDown": "नीचे ले जाएं",
-            "tmuxHint": "केवल तभी दिखाई देता है जब tmux जुड़ा हो"
+            "moveDown": "नीचे ले जाएं"
           },
           "keepOpenOnExit": {
             "label": "बाहर निकलने पर टैब खुला रखें"
@@ -2451,7 +2443,6 @@
             "label": "हमेशा इतिहास बटन दिखाएं",
             "description": "प्रत्येक कमांड के नीचे कॉपी और हटाएं बटन दृश्यमान रखें। उन्हें केवल होवर पर दिखाने के लिए बंद करें।"
           },
-          "displayTitle": "डिस्प्ले",
           "zmodem": {
             "label": "rz और sz फ़ाइल स्थानांतरण",
             "description": "rz और sz (lrzsz) के साथ फ़ाइलों को सीधे टर्मिनल में अपलोड और डाउनलोड करें।"
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "शेष सभी संघर्षों पर लागू करें",
         "conflictTypeMismatch": "अलग आइटम टाइप या सिंबोलिक लिंक को ओवरराइट नहीं किया जा सकता। इसके बजाय 'दोनों रखें' चुनें।",
         "noHostSelected": "कोई होस्ट चयनित नहीं",
-        "initializingEditor": "एडिटर प्रारंभ हो रहा है...",
         "file": "फ़ाइल",
         "folder": "फ़ोल्डर",
         "uploadFile": "फ़ाइल अपलोड करें",
@@ -3072,8 +3062,6 @@
         "rename": "नाम बदलें",
         "uploading": "अपलोड हो रहा है...",
         "uploadFilesDone": "{{done}} / {{total}} फ़ाइलें",
-        "uploadingFile": "{{name}} अपलोड हो रहा है...",
-        "uploadingChunk": "{{name}} अपलोड हो रहा है: {{percent}}% (भाग {{chunk}} / {{total}})",
         "fileName": "फ़ाइल का नाम",
         "folderName": "फ़ोल्डर का नाम",
         "fileUploadedSuccessfully": "फ़ाइल \"{{name}}\" सफलतापूर्वक अपलोड की गई",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "फ़ोल्डर लिंक कॉपी करने में विफल",
         "movedItems_one": "{{count}} आइटम को स्थानांतरित किया गया",
         "movedItems_other": "{{count}} आइटमों को स्थानांतरित किया गया",
-        "failedToDeleteItem": "आइटम हटाने में विफल",
         "itemRenamedSuccessfully": "{{type}} सफलतापूर्वक पुनर्नामित",
         "failedToRenameItem": "आइटम पुनर्नामित करने में विफल",
         "download": "डाउनलोड",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "फ़ाइल \"{{name}}\" नहीं मिली और इसे हालिया/पिन की गई फ़ाइलों से हटा दिया गया है",
         "failedToLoadFile": "फ़ाइल लोड करने में विफल: {{error}}",
         "serverErrorOccurred": "सर्वर त्रुटि हुई। कृपया बाद में पुनः प्रयास करें।",
-        "autoSaveFailed": "स्वतः-सहेजने में विफल",
         "fileAutoSaved": "फ़ाइल स्वतः सहेजी गई",
-        "moveFileFailed": "{{name}} को स्थानांतरित करने में विफल",
         "moveOperationFailed": "स्थानांतरण संचालन विफल",
         "canOnlyCompareFiles": "केवल दो फ़ाइलों की तुलना की जा सकती है",
         "comparingFiles": "फ़ाइलों की तुलना: {{file1}} और {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "फ़ाइल अनपिन करने में विफल",
         "shortcutAddedSuccessfully": "फ़ोल्डर शॉर्टकट \"{{name}}\" सफलतापूर्वक जोड़ा गया",
         "addShortcutFailed": "शॉर्टकट जोड़ने में विफल",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} आइटम सफलतापूर्वक",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} आइटम सफलतापूर्वक",
         "operationCompleted_one": "{{operation}} {{count}} आइटम",
         "operationCompleted_other": "{{operation}} {{count}} आइटम",
         "downloadFileSuccess": "फ़ाइल {{name}} सफलतापूर्वक डाउनलोड की गई",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "डाउनलोड करने के लिए विंडो के बाहर खींचें ({{count}} फ़ाइलें)",
         "newFolderDefault": "NewFolder",
         "newFileDefault": "NewFile.txt",
-        "successfullyMovedItems_one": "{{count}} आइटम को {{target}} में सफलतापूर्वक स्थानांतरित किया गया",
-        "successfullyMovedItems_other": "{{count}} आइटमों को {{target}} में सफलतापूर्वक स्थानांतरित किया गया",
         "move": "स्थानांतरित करें",
         "searchInFile": "फ़ाइल में खोजें (Ctrl+F)",
         "showKeyboardShortcuts": "कीबोर्ड शॉर्टकट दिखाएं",
@@ -3383,7 +3364,6 @@
         "calculating": "गणना हो रही है...",
         "dragOutDownloading": "आपके डाउनलोड फ़ोल्डर में सहेजा जा रहा है...",
         "sizeUnavailable": "अनुपलब्ध",
-        "propertiesTitle": "गुण - {{name}}",
         "currentPermissions": "वर्तमान अनुमतियाँ",
         "owner": "मालिक",
         "group": "समूह",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "{{count}} आइटम कॉपी किया गया",
         "copiedItems_other": "{{count}} आइटम कॉपी किए गए",
         "deleteCopiedFileFailed": "{{name}} की कॉपी हटाने में असमर्थ: {{error}}",
-        "dragMovedItems_one": "{{count}} आइटम को {{target}} में स्थानांतरित किया गया",
-        "dragMovedItems_other": "{{count}} आइटम को {{target}} में स्थानांतरित किए गए",
         "moveBackFileFailed": "{{name}} को वापस स्थानांतरित करने में असमर्थ: {{error}}",
         "terminal": "टर्मिनल: {{host}} ({{path}})",
         "dragToDesktop": "{{name}} को डेस्कटॉप पर खींच रहे हैं",
@@ -4845,8 +4823,6 @@
         "save": "सहेजें"
       },
       "settingsTitle": "स्निपेट सेटिंग्स",
-      "settingsDisplayTitle": "प्रदर्शन",
-      "settingsBehaviorTitle": "व्यवहार",
       "typeCommandHint": "सक्रिय टर्मिनल में चलता है।",
       "typeNoteHint": "बिना चलाए सक्रिय टर्मिनल में पेस्ट करता है।",
       "variablesHint": "चर: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, सहेजे गए गुप्तकलम के लिए {{secret}}",
@@ -5192,7 +5168,6 @@
         "editTitle": "{{name}} पर टनल संपादित करें",
         "saved": "टनल सहेजी गईं",
         "saveFailed": "टनल सहेजी नहीं जा सकीं",
-        "addToHost": "होस्ट में टनल जोड़ें",
         "addTitle": "{{name}} पर नई टनल",
         "deleteTitle": "क्या इस टनल को हटाना है?",
         "deleteHint": "यह रुक जाएगी और होस्ट से हटा दी जाएगी।",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "वैकल्पिक। किसी अन्य जारीकर्ता से उत्तरों को अस्वीकार कर दिया जाता है।",
         "samlIdpCert": "IdP साइनिंग प्रमाणपत्र",
         "samlIdpCertDesc": "PEM। प्रमाणपत्र परिवर्तन के दौरान एक से अधिक पेस्ट करें।",
-        "samlSpEntityId": "एंटिटी ID",
         "samlNameIdFormat": "NameID प्रारूप",
         "samlNameIdFormatDesc": "वैकल्पिक। पहचान प्रदाता को चुनने के लिए खाली छोड़ दें।",
         "samlIdentifierAttr": "उपयोगकर्ता पहचानकर्ता विशेषता",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "विजेट जोड़ें",
-        "noWidgetsInCategory": "इस श्रेणी में कोई विजेट नहीं है",
         "editWidget": "विजेट संपादित करें",
         "zoomIn": "ज़ूम इन",
         "zoomOut": "ज़ूम आउट",
-        "resetView": "व्यू रीसेट करें",
-        "lockLayout": "लेआउट लॉक करें",
-        "unlockLayout": "लेआउट अनलॉक करें",
         "noWidgets": "अपना पहला विजेट जोड़ने के लिए कस्टमाइज़ खोलें",
         "openFullView": "पूर्ण दृश्य खोलें",
         "previewTitle": "होमपेज पूर्वावलोकन",
@@ -7855,7 +7825,6 @@
         "gridLayout": "ग्रिड",
         "configureUrl": "विजेट सेटिंग्स में URL सेट करें",
         "embedFailed": "यह पेज खोला नहीं जा सका",
-        "embeddedContent": "एम्बेडेड कंटेंट",
         "noBookmarks": "कोई बुकमार्क नहीं",
         "noSections": "कोई सेक्शन सेटअप नहीं है",
         "noServices": "कोई सेवा सेटअप नहीं है",

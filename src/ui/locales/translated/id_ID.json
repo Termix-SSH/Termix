@@ -1034,7 +1034,6 @@
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "onlineCount_other": "{{count}} online",
     "hostCount_other": "{{count}} host"
   },
   "admin": {
@@ -1617,7 +1616,6 @@
       "unsupportedHint": "Tidak ada rilis plugin ini yang berjalan di versi Termix ini. Perbarui Termix untuk menginstalnya.",
       "needsTermix": "Membutuhkan Termix {{range}}",
       "showUnsupported": "Tampilkan yang tidak didukung ({{count}})",
-      "showMore": "Tampilkan {{count}} lagi ({{total}} tersisa)",
       "memory": {
         "summary": "Memori: {{total}} dari {{limit}} | plugin {{plugins}} | {{running}} berjalan",
         "summaryContainer": "Memori: {{total}} dari {{limit}} | RSS plugin {{plugins}}, memori bersama dihitung di masing-masing | {{running}} berjalan",
@@ -1813,8 +1811,7 @@
       "factor": "Kode authenticator",
       "challenge": {
         "enterCode": "Masukkan kode verifikasi",
-        "verify": "Verifikasi Kode",
-        "backupCodeHint": "Anda juga dapat memasukkan salah satu kode cadangan Anda."
+        "verify": "Verifikasi Kode"
       },
       "enrollment": {
         "title": "Authenticator TOTP",
@@ -1973,11 +1970,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Sambungkan ke host di balik Cloudflare Tunnel menggunakan transport WebSocket asli tanpa membuka port 22 mentah ke internet publik.",
         "enableCloudflareTunnel": "Aktifkan Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Arahkan lalu lintas SSH melalui Cloudflare Zero Trust (WSS) menggunakan alamat utama host alih-alih soket TCP langsung.",
         "cloudflareTunnelHostname": "Hostname Tunnel",
-        "cloudflareTunnelHostnameDesc": "Domain publik yang diarahkan ke layanan asal SSH Anda di Cloudflare Tunnel (kosongkan untuk menggunakan alamat utama host).",
         "cloudflareTunnelPort": "Port Tunnel",
         "cloudflareTunnelPortDesc": "Port HTTPS/WSS tepi di Cloudflare (standar adalah 443).",
         "cloudflareTunnelClientId": "ID Klien Token Layanan",
@@ -2086,7 +2081,6 @@
         "paste": "Tempel gambar",
         "settingsTitle": "Bilah alat",
         "upload": "Unggah gambar",
-        "uploadingImage": "Mengunggah...",
         "tools": "Alat"
       },
       "history": {
@@ -2371,8 +2365,7 @@
             "description": "Hidupkan atau matikan tombol dan ubah urutannya.",
             "reset": "Setel ulang",
             "moveUp": "Pindah ke atas",
-            "moveDown": "Pindah ke bawah",
-            "tmuxHint": "Hanya muncul saat tmux terhubung"
+            "moveDown": "Pindah ke bawah"
           },
           "keepOpenOnExit": {
             "label": "Biarkan tab tetap terbuka saat keluar"
@@ -2398,7 +2391,6 @@
             "label": "Selalu tampilkan tombol riwayat",
             "description": "Jaga tombol salin dan hapus di bawah setiap perintah agar tetap terlihat. Matikan untuk menampilkannya hanya saat kursor diarahkan."
           },
-          "displayTitle": "Tampilan",
           "zmodem": {
             "label": "Transfer file rz dan sz",
             "description": "Unggah dan unduh file dengan rz dan sz (lrzsz) langsung di terminal."
@@ -2969,7 +2961,6 @@
         "conflictApplyToAll": "Terapkan ke semua konflik yang tersisa",
         "conflictTypeMismatch": "Tidak dapat menimpa jenis item yang berbeda atau tautan simbolik. Pilih Simpan keduanya sebagai gantinya.",
         "noHostSelected": "Tidak ada host yang dipilih",
-        "initializingEditor": "Menginisialisasi editor...",
         "file": "File",
         "folder": "Folder",
         "uploadFile": "Unggah File",
@@ -3007,8 +2998,6 @@
         "rename": "Ubah Nama",
         "uploading": "Mengunggah...",
         "uploadFilesDone": "{{done}} / {{total}} file",
-        "uploadingFile": "Mengunggah {{name}}...",
-        "uploadingChunk": "Mengunggah {{name}}: {{percent}}% (bagian {{chunk}} dari {{total}})",
         "fileName": "Nama File",
         "folderName": "Nama Folder",
         "fileUploadedSuccessfully": "File \"{{name}}\" berhasil diunggah",
@@ -3120,7 +3109,6 @@
         "folderLinkCopied": "Tautan folder disalin ke clipboard",
         "failedToCopyFolderLink": "Gagal menyalin tautan folder",
         "movedItems_other": "{{count}} item dipindahkan",
-        "failedToDeleteItem": "Gagal menghapus item",
         "itemRenamedSuccessfully": "{{type}} berhasil diubah namanya",
         "failedToRenameItem": "Gagal mengubah nama item",
         "download": "Unduh",
@@ -3230,9 +3218,7 @@
         "fileNotFoundAndRemoved": "File \"{{name}}\" tidak ditemukan dan telah dihapus dari file terbaru/dijepit",
         "failedToLoadFile": "Gagal memuat file: {{error}}",
         "serverErrorOccurred": "Terjadi kesalahan server. Silakan coba lagi nanti.",
-        "autoSaveFailed": "Penyimpanan otomatis gagal",
         "fileAutoSaved": "File disimpan otomatis",
-        "moveFileFailed": "Gagal memindahkan {{name}}",
         "moveOperationFailed": "Operasi pindahan gagal",
         "canOnlyCompareFiles": "Hanya dapat membandingkan dua file",
         "comparingFiles": "Membandingkan file: {{file1}} dan {{file2}}",
@@ -3243,7 +3229,6 @@
         "unpinFileFailed": "Gagal melepas jepit file",
         "shortcutAddedSuccessfully": "Pintasan folder \"{{name}}\" berhasil ditambahkan",
         "addShortcutFailed": "Gagal menambahkan pintasan",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} item berhasil",
         "operationCompleted_other": "{{operation}} {{count}} item",
         "downloadFileSuccess": "File {{name}} berhasil diunduh",
         "downloadFileFailed": "Pengunduhan gagal",
@@ -3254,7 +3239,6 @@
         "dragOutsideToDownload_other": "Seret di luar jendela untuk mengunduh ({{count}} file)",
         "newFolderDefault": "FolderBaru",
         "newFileDefault": "FileBaru.txt",
-        "successfullyMovedItems_other": "Berhasil memindahkan {{count}} item ke {{target}}",
         "move": "Pindahkan",
         "searchInFile": "Cari dalam file (Ctrl+F)",
         "showKeyboardShortcuts": "Tampilkan pintasan keyboard",
@@ -3289,7 +3273,6 @@
         "calculating": "Menghitung...",
         "dragOutDownloading": "Menyimpan ke folder Unduhan Anda...",
         "sizeUnavailable": "Tidak tersedia",
-        "propertiesTitle": "Properti - {{name}}",
         "currentPermissions": "Izin Saat Ini",
         "owner": "Pemilik",
         "group": "Grup",
@@ -3325,7 +3308,6 @@
         "cancel": "Batal",
         "copiedItems_other": "{{count}} item disalin",
         "deleteCopiedFileFailed": "Tidak dapat menghapus salinan {{name}}: {{error}}",
-        "dragMovedItems_other": "{{count}} item dipindahkan ke {{target}}",
         "moveBackFileFailed": "Tidak dapat memindahkan {{name}} kembali: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Menyeret {{name}} ke desktop",
@@ -4735,8 +4717,6 @@
         "save": "Simpan"
       },
       "settingsTitle": "Pengaturan potongan kode",
-      "settingsDisplayTitle": "Tampilan",
-      "settingsBehaviorTitle": "Perilaku",
       "typeCommandHint": "Dijalankan di terminal aktif.",
       "typeNoteHint": "Ditempelkan ke terminal aktif tanpa dijalankan.",
       "variablesHint": "Variabel: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} untuk rahasia yang disimpan",
@@ -5079,7 +5059,6 @@
         "editTitle": "Edit terowongan di {{name}}",
         "saved": "Terowongan disimpan",
         "saveFailed": "Gagal menyimpan terowongan",
-        "addToHost": "Tambahkan terowongan ke host",
         "addTitle": "Terowongan baru di {{name}}",
         "deleteTitle": "Hapus terowongan ini?",
         "deleteHint": "Terowongan akan dihentikan dan dihapus dari host.",
@@ -6115,7 +6094,6 @@
         "samlIdpIssuerDesc": "Opsional. Jawaban dari penerbit lain akan ditolak.",
         "samlIdpCert": "Sertifikat Penandatanganan IdP",
         "samlIdpCertDesc": "PEM. Tempel lebih dari satu selama perubahan sertifikat.",
-        "samlSpEntityId": "ID Entitas",
         "samlNameIdFormat": "Format NameID",
         "samlNameIdFormatDesc": "Opsional. Biarkan kosong agar penyedia identitas memilih.",
         "samlIdentifierAttr": "Atribut Pengidentifikasi Pengguna",
@@ -7569,13 +7547,9 @@
       },
       "homepage": {
         "addWidget": "Tambahkan Widget",
-        "noWidgetsInCategory": "Tidak ada widget di kategori ini",
         "editWidget": "Edit Widget",
         "zoomIn": "Perbesar",
         "zoomOut": "Perkecil",
-        "resetView": "Atur Ulang Tampilan",
-        "lockLayout": "Kunci Tata Letak",
-        "unlockLayout": "Buka Kunci Tata Letak",
         "noWidgets": "Buka Sesuaikan untuk menambahkan widget pertama Anda",
         "openFullView": "Buka Tampilan Penuh",
         "previewTitle": "Pratinjau Beranda",
@@ -7714,7 +7688,6 @@
         "gridLayout": "Grid",
         "configureUrl": "Atur URL di pengaturan widget",
         "embedFailed": "Halaman ini tidak dapat dibuka",
-        "embeddedContent": "Konten tertanam",
         "noBookmarks": "Tidak ada bookmark",
         "noSections": "Belum ada bagian yang diatur",
         "noServices": "Belum ada layanan yang diatur",

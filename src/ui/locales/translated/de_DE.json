@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "onlineCount_one": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} Host",
     "hostCount_other": "{{count}} Hosts"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Keine Version dieses Plugins läuft mit dieser Version von Termix. Aktualisieren Sie Termix, um es zu installieren.",
       "needsTermix": "Benötigt Termix {{range}}",
       "showUnsupported": "Nicht unterstützte anzeigen ({{count}})",
-      "showMore": "{{count}} weitere anzeigen ({{total}} übrig)",
       "memory": {
         "summary": "Speicher: {{total}} von {{limit}} | Plugins {{plugins}} | {{running}} aktiv",
         "summaryContainer": "Speicher: {{total}} von {{limit}} | Plugin-RSS {{plugins}}, freigegebener Speicher in jedem enthalten | {{running}} aktiv",
@@ -1863,8 +1860,7 @@
       "factor": "Authenticator-Code",
       "challenge": {
         "enterCode": "Geben Sie den Bestätigungscode ein",
-        "verify": "Code bestätigen",
-        "backupCodeHint": "Sie können auch einen Ihrer Wiederherstellungscodes eingeben."
+        "verify": "Code bestätigen"
       },
       "enrollment": {
         "title": "TOTP-Authenticator",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Verbinden Sie sich mit Hosts hinter einem Cloudflare Tunnel über den nativen WebSocket-Transport, ohne den Port 22 direkt ins öffentliche Internet zu öffnen.",
         "enableCloudflareTunnel": "Cloudflare Tunnel aktivieren",
         "enableCloudflareTunnelDesc": "Leiten Sie SSH-Verkehr über Cloudflare Zero Trust (WSS) unter Verwendung der Hauptadresse des Hosts statt direkter TCP-Sockets.",
         "cloudflareTunnelHostname": "Tunnel-Hostname",
-        "cloudflareTunnelHostnameDesc": "Öffentliche Domain, die in Cloudflare Tunnel an Ihren SSH-Ursprungsdienst weitergeleitet wird (leer lassen, um die Hauptadresse des Hosts zu verwenden).",
         "cloudflareTunnelPort": "Tunnel-Port",
         "cloudflareTunnelPortDesc": "HTTPS/WSS-Port am Cloudflare-Edge (Standard ist 443).",
         "cloudflareTunnelClientId": "Service-Token-Client-ID",
@@ -2138,7 +2132,6 @@
         "paste": "Bild einfügen",
         "settingsTitle": "Symbolleiste",
         "upload": "Bild hochladen",
-        "uploadingImage": "Wird hochgeladen...",
         "tools": "Werkzeuge"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Schaltflächen ein- oder ausschalten und ihre Reihenfolge ändern.",
             "reset": "Zurücksetzen",
             "moveUp": "Nach oben",
-            "moveDown": "Nach unten",
-            "tmuxHint": "Wird nur angezeigt, wenn tmux verbunden ist"
+            "moveDown": "Nach unten"
           },
           "keepOpenOnExit": {
             "label": "Tab beim Beenden offen halten"
@@ -2451,7 +2443,6 @@
             "label": "Verlaufsschaltflächen immer anzeigen",
             "description": "Die Schaltflächen „Kopieren“ und „Löschen“ unter jedem Befehl sichtbar lassen. Deaktivieren, um sie nur beim Hovern anzuzeigen."
           },
-          "displayTitle": "Anzeige",
           "zmodem": {
             "label": "rz- und sz-Dateitransfers",
             "description": "Dateien mit rz und sz (lrzsz) direkt im Terminal hoch- und herunterladen."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Auf alle verbleibenden Konflikte anwenden",
         "conflictTypeMismatch": "Ein anderer Elementtyp oder ein symbolischer Link kann nicht überschrieben werden. Wählen Sie stattdessen Beide behalten.",
         "noHostSelected": "Kein Host ausgewählt",
-        "initializingEditor": "Editor wird initialisiert...",
         "file": "Datei",
         "folder": "Ordner",
         "uploadFile": "Datei hochladen",
@@ -3072,8 +3062,6 @@
         "rename": "Umbenennen",
         "uploading": "Wird hochgeladen...",
         "uploadFilesDone": "{{done}} / {{total}} Dateien",
-        "uploadingFile": "{{name}} wird hochgeladen...",
-        "uploadingChunk": "{{name}} wird hochgeladen: {{percent}}% (Teil {{chunk}} von {{total}})",
         "fileName": "Dateiname",
         "folderName": "Ordnername",
         "fileUploadedSuccessfully": "Datei \"{{name}}\" wurde erfolgreich hochgeladen",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Ordnerlink konnte nicht kopiert werden",
         "movedItems_one": "{{count}} Element verschoben",
         "movedItems_other": "{{count}} Elemente verschoben",
-        "failedToDeleteItem": "Element konnte nicht gelöscht werden",
         "itemRenamedSuccessfully": "{{type}} erfolgreich umbenannt",
         "failedToRenameItem": "Element konnte nicht umbenannt werden",
         "download": "Herunterladen",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "Datei „{{name}}“ wurde nicht gefunden und aus den letzten/angehefteten Dateien entfernt",
         "failedToLoadFile": "Datei konnte nicht geladen werden: {{error}}",
         "serverErrorOccurred": "Ein Serverfehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
-        "autoSaveFailed": "Automatisches Speichern fehlgeschlagen",
         "fileAutoSaved": "Datei automatisch gespeichert",
-        "moveFileFailed": "Verschieben von {{name}} fehlgeschlagen",
         "moveOperationFailed": "Verschiebeoperation fehlgeschlagen",
         "canOnlyCompareFiles": "Es können nur zwei Dateien verglichen werden",
         "comparingFiles": "Dateien vergleichen: {{file1}} und {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Datei konnte nicht losgelöst werden",
         "shortcutAddedSuccessfully": "Ordnerverknüpfung „{{name}}“ erfolgreich hinzugefügt",
         "addShortcutFailed": "Verknüpfung konnte nicht hinzugefügt werden",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} Element erfolgreich",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} Elemente erfolgreich",
         "operationCompleted_one": "{{operation}} {{count}} Element",
         "operationCompleted_other": "{{operation}} {{count}} Elemente",
         "downloadFileSuccess": "Datei {{name}} erfolgreich heruntergeladen",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Außerhalb des Fensters ziehen, um herunterzuladen ({{count}} Dateien)",
         "newFolderDefault": "NeuerOrdner",
         "newFileDefault": "NeueDatei.txt",
-        "successfullyMovedItems_one": "{{count}} Element erfolgreich nach {{target}} verschoben",
-        "successfullyMovedItems_other": "{{count}} Elemente erfolgreich nach {{target}} verschoben",
         "move": "Verschieben",
         "searchInFile": "In Datei suchen (Strg+F)",
         "showKeyboardShortcuts": "Tastenkürzel anzeigen",
@@ -3383,7 +3364,6 @@
         "calculating": "Wird berechnet...",
         "dragOutDownloading": "Wird im Download-Ordner gespeichert...",
         "sizeUnavailable": "Nicht verfügbar",
-        "propertiesTitle": "Eigenschaften – {{name}}",
         "currentPermissions": "Aktuelle Berechtigungen",
         "owner": "Besitzer",
         "group": "Gruppe",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "{{count}} Element kopiert",
         "copiedItems_other": "{{count}} Elemente kopiert",
         "deleteCopiedFileFailed": "Kopie von {{name}} konnte nicht gelöscht werden: {{error}}",
-        "dragMovedItems_one": "{{count}} Element nach {{target}} verschoben",
-        "dragMovedItems_other": "{{count}} Elemente nach {{target}} verschoben",
         "moveBackFileFailed": "{{name}} konnte nicht zurückverschoben werden: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "{{name}} wird auf den Desktop gezogen",
@@ -4845,8 +4823,6 @@
         "save": "Speichern"
       },
       "settingsTitle": "Einstellungen für Code-Schnipsel",
-      "settingsDisplayTitle": "Darstellung",
-      "settingsBehaviorTitle": "Verhalten",
       "typeCommandHint": "Wird im aktiven Terminal ausgeführt.",
       "typeNoteHint": "Wird in das aktive Terminal eingefügt, ohne ausgeführt zu werden.",
       "variablesHint": "Variablen: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} für ein gespeichertes Geheimnis",
@@ -5192,7 +5168,6 @@
         "editTitle": "Tunnel auf {{name}} bearbeiten",
         "saved": "Tunnel gespeichert",
         "saveFailed": "Tunnel konnten nicht gespeichert werden",
-        "addToHost": "Tunnel zu Host hinzufügen",
         "addTitle": "Neuer Tunnel auf {{name}}",
         "deleteTitle": "Diesen Tunnel löschen?",
         "deleteHint": "Er wird gestoppt und vom Host entfernt.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "Optional. Antworten von anderen Ausstellern werden abgelehnt.",
         "samlIdpCert": "IdP-Signaturzertifikat",
         "samlIdpCertDesc": "PEM. Fügen Sie während eines Zertifikatswechsels mehrere ein.",
-        "samlSpEntityId": "Entity-ID",
         "samlNameIdFormat": "NameID-Format",
         "samlNameIdFormatDesc": "Optional. Leer lassen, damit der Identitätsanbieter die Wahl trifft.",
         "samlIdentifierAttr": "Attribut für Benutzerkennung",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Widget hinzufügen",
-        "noWidgetsInCategory": "Keine Widgets in dieser Kategorie",
         "editWidget": "Widget bearbeiten",
         "zoomIn": "Vergrößern",
         "zoomOut": "Verkleinern",
-        "resetView": "Ansicht zurücksetzen",
-        "lockLayout": "Layout sperren",
-        "unlockLayout": "Layout entsperren",
         "noWidgets": "Öffne Anpassen, um dein erstes Widget hinzuzufügen",
         "openFullView": "Vollbild öffnen",
         "previewTitle": "Vorschau der Startseite",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Raster",
         "configureUrl": "Legen Sie eine URL in den Widget-Einstellungen fest",
         "embedFailed": "Diese Seite konnte nicht geöffnet werden",
-        "embeddedContent": "Eingebetteter Inhalt",
         "noBookmarks": "Keine Lesezeichen",
         "noSections": "Keine Sektionen eingerichtet",
         "noServices": "Keine Dienste eingerichtet",

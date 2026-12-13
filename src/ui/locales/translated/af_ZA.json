@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "onlineCount_one": "{{count}} aanlyn",
-    "onlineCount_other": "{{count}} aanlyn",
     "hostCount_one": "{{count}} host",
     "hostCount_other": "{{count}} hosts"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Geen vrylasing van hierdie invoegprogram loop op hierdie weergawe van Termix nie. Werk Termix op om dit te installeer.",
       "needsTermix": "Benodig Termix {{range}}",
       "showUnsupported": "Wys nie-ondersteunde ({{count}})",
-      "showMore": "Wys {{count}} meer ({{total}} oor)",
       "memory": {
         "summary": "Geheue: {{total}} van {{limit}} | invoegprogramme {{plugins}} | {{running}} loop",
         "summaryContainer": "Geheue: {{total}} van {{limit}} | plugin RSS {{plugins}}, gedeelde geheue tel in elk | {{running}} aan die gang",
@@ -1863,8 +1860,7 @@
       "factor": "Authentikatorkode",
       "challenge": {
         "enterCode": "Voer verifikasiekode in",
-        "verify": "Verifieer kode",
-        "backupCodeHint": "Jy kan ook een van jou rugsteunkodes invoer."
+        "verify": "Verifieer kode"
       },
       "enrollment": {
         "title": "TOTP-authentikator",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare-tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Konnekteer aan gasheer agter ’n Cloudflare-tunnel met behulp van inheemse WebSocket-oordrag sonder om rou poort 22 na die openbare internet oop te maak.",
         "enableCloudflareTunnel": "Aktiveer Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Rig SSH-verkeer deur Cloudflare Zero Trust (WSS) met behulp van die gasheer se hoofadres in plaas van direkte TCP-sokkels.",
         "cloudflareTunnelHostname": "Tunnel-hostnaam",
-        "cloudflareTunnelHostnameDesc": "Openbare domein wat na jou SSH-herkomsdiens in Cloudflare Tunnel gerouteer word (laat leeg om die gasheer se hoofadres te gebruik).",
         "cloudflareTunnelPort": "Tunnelpoort",
         "cloudflareTunnelPortDesc": "Edge HTTPS/WSS-poort op Cloudflare (verstek is 443).",
         "cloudflareTunnelClientId": "Diensprogramtoken-kliënt-ID",
@@ -2138,7 +2132,6 @@
         "paste": "Plak beeld",
         "settingsTitle": "Balk",
         "upload": "Laai beeld op",
-        "uploadingImage": "Laai op...",
         "tools": "Gereedskap"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Skakel knoppies aan of af en verander hul volgorde.",
             "reset": "Stel terug",
             "moveUp": "Beweeg op",
-            "moveDown": "Beweeg af",
-            "tmuxHint": "Wys slegs terwyl tmux gekoppel is"
+            "moveDown": "Beweeg af"
           },
           "keepOpenOnExit": {
             "label": "Hou oopblad oop by afsluiting"
@@ -2451,7 +2443,6 @@
             "label": "Wys altyd geskiedenis-knoppies",
             "description": "Hou die kopieer- en verwyderknoppies onder elke opdrag sigbaar. Skakel af om dit slegs by hover te wys."
           },
-          "displayTitle": "Vertoning",
           "zmodem": {
             "label": "rz en sz-lêeroordrae",
             "description": "Laai lêers op en af met rz en sz (lrzsz) reg in die terminaal."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Pas toe op alle oorblywende konflikte",
         "conflictTypeMismatch": "Kan nie 'n ander itemtipe of 'n simboliese skakel oorskryf nie. Kies Behou albei in plaas daarvan.",
         "noHostSelected": "Geen gasheer gekies nie",
-        "initializingEditor": "Redigeerder word geïnisialiseer...",
         "file": "Lêer",
         "folder": "Gids",
         "uploadFile": "Laai Lêer Op",
@@ -3072,8 +3062,6 @@
         "rename": "Hernoem",
         "uploading": "Laai op...",
         "uploadFilesDone": "{{done}} / {{total}} lêers",
-        "uploadingFile": "Laai {{name}} op...",
-        "uploadingChunk": "Laai {{name}} op: {{percent}}% (deel {{chunk}} van {{total}})",
         "fileName": "Lêernaam",
         "folderName": "Gidsnaam",
         "fileUploadedSuccessfully": "Lêer \"{{name}}\" suksesvol opgelaai",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Kon nie gids-skakel kopieer nie",
         "movedItems_one": "{{count}} item geskuif",
         "movedItems_other": "{{count}} items geskuif",
-        "failedToDeleteItem": "Kon nie item vee uit nie",
         "itemRenamedSuccessfully": "{{type}} suksesvol hernoem",
         "failedToRenameItem": "Kon nie item hernoem nie",
         "download": "Laai af",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "Lêer \"{{name}}\" nie gevind nie en is verwyder uit onlangse/vastgemaakte lêers",
         "failedToLoadFile": "Kon nie lêer laai nie: {{error}}",
         "serverErrorOccurred": "Bedienerfout het voorgekom. Probeer asseblief later weer.",
-        "autoSaveFailed": "Outo-stoor het misluk",
         "fileAutoSaved": "Lêer outomaties gestoor",
-        "moveFileFailed": "Kon nie {{name}} skuif nie",
         "moveOperationFailed": "Skuifoperasie het misluk",
         "canOnlyCompareFiles": "Kan slegs twee lêers vergelyk",
         "comparingFiles": "Vergelyk lêers: {{file1}} en {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Kon nie lêer losmaak nie",
         "shortcutAddedSuccessfully": "Vouersnelkoppeling \"{{name}}\" suksesvol bygevoeg",
         "addShortcutFailed": "Kon nie snelkoppeling byvoeg nie",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} item suksesvol",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} items suksesvol",
         "operationCompleted_one": "{{operation}} {{count}} item",
         "operationCompleted_other": "{{operation}} {{count}} items",
         "downloadFileSuccess": "Lêer {{name}} suksesvol afgelaai",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Sleep buite venster om af te laai ({{count}} lêers)",
         "newFolderDefault": "NuweVouers",
         "newFileDefault": "NuweLêer.txt",
-        "successfullyMovedItems_one": "{{count}} item suksesvol na {{target}} geskuif",
-        "successfullyMovedItems_other": "{{count}} items suksesvol na {{target}} geskuif",
         "move": "Skuif",
         "searchInFile": "Soek in lêer (Ctrl+F)",
         "showKeyboardShortcuts": "Wys toetsbordkortpaaie",
@@ -3383,7 +3364,6 @@
         "calculating": "Bereken...",
         "dragOutDownloading": "Stoor na jou Aflaai-gids...",
         "sizeUnavailable": "Nie beskikbaar nie",
-        "propertiesTitle": "Eienskappe - {{name}}",
         "currentPermissions": "Huidige Toegangsregte",
         "owner": "Eienaar",
         "group": "Groep",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "{{count}} item gekopieer",
         "copiedItems_other": "{{count}} items gekopieer",
         "deleteCopiedFileFailed": "Kon nie die kopie van {{name}} verwyder nie: {{error}}",
-        "dragMovedItems_one": "{{count}} item na {{target}} verskuif",
-        "dragMovedItems_other": "{{count}} items na {{target}} verskuif",
         "moveBackFileFailed": "Kon nie {{name}} terugverskuif nie: {{error}}",
         "terminal": "Terminaal: {{host}} ({{path}})",
         "dragToDesktop": "Sleep {{name}} na die werkskerm",
@@ -4845,8 +4823,6 @@
         "save": "Stoor"
       },
       "settingsTitle": "Kodesnit-instellings",
-      "settingsDisplayTitle": "Vertoning",
-      "settingsBehaviorTitle": "Gedrag",
       "typeCommandHint": "Word in die aktiewe terminaal uitgevoer.",
       "typeNoteHint": "Word in die aktiewe terminaal ingevoeg sonder om uit te voer.",
       "variablesHint": "Veranderlikes: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etiket}, {{secret}} vir 'n gestoorde geheim",
@@ -5192,7 +5168,6 @@
         "editTitle": "Redigeer tonnel op {{name}}",
         "saved": "Tonnels gestoor",
         "saveFailed": "Kon nie tonnels stoor nie",
-        "addToHost": "Voeg tonnel by aan gasheer",
         "addTitle": "Nuwe tonnel op {{name}}",
         "deleteTitle": "Verwyder hierdie tonnel?",
         "deleteHint": "Dit word gestop en van die gasheer verwyder.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "Opsioneel. Antwoorde van enige ander uitgewer word geweier.",
         "samlIdpCert": "IdP-handtekening-sertifikaat",
         "samlIdpCertDesc": "PEM. Plak meer as een tydens 'n sertifikaatwisseling.",
-        "samlSpEntityId": "Entiteit-ID",
         "samlNameIdFormat": "NameID-formaat",
         "samlNameIdFormatDesc": "Opsioneel. Laat leeg sodat die identiteitsverskaffer kan kies.",
         "samlIdentifierAttr": "Gebruiker-identifiseerder-attribuut",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Voeg Widget by",
-        "noWidgetsInCategory": "Geen widgets in hierdie kategorie nie",
         "editWidget": "Wysig Widget",
         "zoomIn": "Zoom In",
         "zoomOut": "Zoom Uit",
-        "resetView": "Herstel Aansig",
-        "lockLayout": "Vergrendel Uitleg",
-        "unlockLayout": "Ontgrendel Uitleg",
         "noWidgets": "Open Aanpas om jou eerste widget by te voeg",
         "openFullView": "Open Volle Aansig",
         "previewTitle": "Tuisbladvoorskou",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Rooster",
         "configureUrl": "Stel 'n URL in die widget-instellings",
         "embedFailed": "Hierdie bladsy kon nie oopgemaak word nie",
-        "embeddedContent": "Ingebedde inhoud",
         "noBookmarks": "Geen boeke nie",
         "noSections": "Geen seksies opgestel nie",
         "noServices": "Geen dienste opgestel nie",

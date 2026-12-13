@@ -1050,8 +1050,6 @@
   },
   "dashboardTab": {
     "stable": "STABLE",
-    "onlineCount_one": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} host",
     "hostCount_other": "{{count}} hosts"
   },
@@ -1670,7 +1668,6 @@
       "unsupportedHint": "No release of this plugin runs on this version of Termix. Update Termix to install it.",
       "needsTermix": "Needs Termix {{range}}",
       "showUnsupported": "Show unsupported ({{count}})",
-      "showMore": "Show {{count}} more ({{total}} left)",
       "memory": {
         "summary": "Memory: {{total}} of {{limit}} | plugins {{plugins}} | {{running}} running",
         "summaryContainer": "Memory: {{total}} of {{limit}} | plugin RSS {{plugins}}, shared memory counted in each | {{running}} running",
@@ -1916,8 +1913,7 @@
       "factor": "Authenticator code",
       "challenge": {
         "enterCode": "Enter verification code",
-        "verify": "Verify Code",
-        "backupCodeHint": "You can also enter one of your backup codes."
+        "verify": "Verify Code"
       },
       "enrollment": {
         "title": "TOTP Authenticator",
@@ -2077,11 +2073,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Connect to hosts behind a Cloudflare Tunnel using native WebSocket transport without opening raw port 22 to the public internet.",
         "enableCloudflareTunnel": "Enable Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Route SSH traffic through Cloudflare Zero Trust (WSS) using the host's main address instead of direct TCP sockets.",
         "cloudflareTunnelHostname": "Tunnel Hostname",
-        "cloudflareTunnelHostnameDesc": "Public domain routed to your SSH origin service in Cloudflare Tunnel (leave empty to use the host's main address).",
         "cloudflareTunnelPort": "Tunnel Port",
         "cloudflareTunnelPortDesc": "Edge HTTPS/WSS port on Cloudflare (default is 443).",
         "cloudflareTunnelClientId": "Service Token Client ID",
@@ -2192,7 +2186,6 @@
         "paste": "Paste image",
         "settingsTitle": "Toolbar",
         "upload": "Upload image",
-        "uploadingImage": "Uploading...",
         "tools": "Tools"
       },
       "history": {
@@ -2478,8 +2471,7 @@
             "description": "Turn buttons on or off and change their order.",
             "reset": "Reset",
             "moveUp": "Move up",
-            "moveDown": "Move down",
-            "tmuxHint": "Only shows while tmux is attached"
+            "moveDown": "Move down"
           },
           "keepOpenOnExit": {
             "label": "Keep tab open on exit"
@@ -2505,7 +2497,6 @@
             "label": "Always show history buttons",
             "description": "Keep the copy and delete buttons under each command visible. Turn off to show them only on hover."
           },
-          "displayTitle": "Display",
           "zmodem": {
             "label": "rz and sz file transfers",
             "description": "Upload and download files with rz and sz (lrzsz) right in the terminal."
@@ -3085,7 +3076,6 @@
         "conflictApplyToAll": "Apply to all remaining conflicts",
         "conflictTypeMismatch": "Cannot overwrite a different item type or a symbolic link. Choose Keep both instead.",
         "noHostSelected": "No host selected",
-        "initializingEditor": "Initializing editor...",
         "file": "File",
         "folder": "Folder",
         "uploadFile": "Upload File",
@@ -3126,8 +3116,6 @@
         "rename": "Rename",
         "uploading": "Uploading...",
         "uploadFilesDone": "{{done}} / {{total}} files",
-        "uploadingFile": "Uploading {{name}}...",
-        "uploadingChunk": "Uploading {{name}}: {{percent}}% (part {{chunk}} of {{total}})",
         "fileName": "File Name",
         "folderName": "Folder Name",
         "fileUploadedSuccessfully": "File \"{{name}}\" uploaded successfully",
@@ -3259,7 +3247,6 @@
         "failedToCopyFolderLink": "Failed to copy folder link",
         "movedItems_one": "Moved {{count}} item",
         "movedItems_other": "Moved {{count}} items",
-        "failedToDeleteItem": "Failed to delete item",
         "itemRenamedSuccessfully": "{{type}} renamed successfully",
         "failedToRenameItem": "Failed to rename item",
         "download": "Download",
@@ -3374,9 +3361,7 @@
         "fileNotFoundAndRemoved": "File \"{{name}}\" not found and has been removed from recent/pinned files",
         "failedToLoadFile": "Failed to load file: {{error}}",
         "serverErrorOccurred": "Server error occurred. Please try again later.",
-        "autoSaveFailed": "Auto-save failed",
         "fileAutoSaved": "File auto-saved",
-        "moveFileFailed": "Failed to move {{name}}",
         "moveOperationFailed": "Move operation failed",
         "canOnlyCompareFiles": "Can only compare two files",
         "comparingFiles": "Comparing files: {{file1}} and {{file2}}",
@@ -3387,8 +3372,6 @@
         "unpinFileFailed": "Failed to unpin file",
         "shortcutAddedSuccessfully": "Folder shortcut \"{{name}}\" added successfully",
         "addShortcutFailed": "Failed to add shortcut",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} item successfully",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} items successfully",
         "operationCompleted_one": "{{operation}} {{count}} item",
         "operationCompleted_other": "{{operation}} {{count}} items",
         "downloadFileSuccess": "File {{name}} downloaded successfully",
@@ -3401,8 +3384,6 @@
         "dragOutsideToDownload_other": "Drag outside window to download ({{count}} files)",
         "newFolderDefault": "NewFolder",
         "newFileDefault": "NewFile.txt",
-        "successfullyMovedItems_one": "Successfully moved {{count}} item to {{target}}",
-        "successfullyMovedItems_other": "Successfully moved {{count}} items to {{target}}",
         "move": "Move",
         "searchInFile": "Search in file (Ctrl+F)",
         "showKeyboardShortcuts": "Show keyboard shortcuts",
@@ -3437,7 +3418,6 @@
         "calculating": "Calculating...",
         "dragOutDownloading": "Saving to your Downloads folder...",
         "sizeUnavailable": "Unavailable",
-        "propertiesTitle": "Properties - {{name}}",
         "currentPermissions": "Current Permissions",
         "owner": "Owner",
         "group": "Group",
@@ -3474,8 +3454,6 @@
         "copiedItems_one": "Copied {{count}} item",
         "copiedItems_other": "Copied {{count}} items",
         "deleteCopiedFileFailed": "Could not delete the copy of {{name}}: {{error}}",
-        "dragMovedItems_one": "Moved {{count}} item to {{target}}",
-        "dragMovedItems_other": "Moved {{count}} items to {{target}}",
         "moveBackFileFailed": "Could not move {{name}} back: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Dragging {{name}} to the desktop",
@@ -4900,8 +4878,6 @@
         "save": "Save"
       },
       "settingsTitle": "Snippet settings",
-      "settingsDisplayTitle": "Display",
-      "settingsBehaviorTitle": "Behavior",
       "typeCommandHint": "Runs in the active terminal.",
       "typeNoteHint": "Pastes into the active terminal without running.",
       "variablesHint": "Variables: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} for a saved secret",
@@ -5247,7 +5223,6 @@
         "editTitle": "Edit tunnel on {{name}}",
         "saved": "Tunnels saved",
         "saveFailed": "Could not save tunnels",
-        "addToHost": "Add tunnel to host",
         "addTitle": "New tunnel on {{name}}",
         "deleteTitle": "Delete this tunnel?",
         "deleteHint": "It stops and is removed from the host.",
@@ -6299,7 +6274,6 @@
         "samlIdpIssuerDesc": "Optional. Answers from any other issuer are refused.",
         "samlIdpCert": "IdP Signing Certificate",
         "samlIdpCertDesc": "PEM. Paste more than one during a certificate change.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "NameID Format",
         "samlNameIdFormatDesc": "Optional. Leave empty to let the identity provider pick.",
         "samlIdentifierAttr": "User Identifier Attribute",
@@ -7777,13 +7751,9 @@
       },
       "homepage": {
         "addWidget": "Add Widget",
-        "noWidgetsInCategory": "No widgets in this category",
         "editWidget": "Edit Widget",
         "zoomIn": "Zoom In",
         "zoomOut": "Zoom Out",
-        "resetView": "Reset View",
-        "lockLayout": "Lock Layout",
-        "unlockLayout": "Unlock Layout",
         "noWidgets": "Open Customize to add your first widget",
         "openFullView": "Open Full View",
         "previewTitle": "Homepage Preview",
@@ -7922,7 +7892,6 @@
         "gridLayout": "Grid",
         "configureUrl": "Set a URL in the widget settings",
         "embedFailed": "This page could not be opened",
-        "embeddedContent": "Embedded content",
         "noBookmarks": "No bookmarks",
         "noSections": "No sections set up",
         "noServices": "No services set up",

@@ -1073,10 +1073,8 @@
   },
   "dashboardTab": {
     "stable": "STABILNO",
-    "onlineCount_one": "{{count}} na spletu",
     "onlineCount_two": "{{count}} na spletu",
     "onlineCount_few": "{{count}} na spletu",
-    "onlineCount_other": "{{count}} na spletu",
     "hostCount_one": "{{count}} gostitelj",
     "hostCount_two": "{{count}} gostitelja",
     "hostCount_few": "{{count}} gostitelji",
@@ -1743,7 +1741,6 @@
       "unsupportedHint": "Na tej različici Termix ne deluje nobena izdaja tega vtičnika. Posodobite Termix, da ga namestite.",
       "needsTermix": "Zahteva Termix {{range}}",
       "showUnsupported": "Prikaži nepodprte ({{count}})",
-      "showMore": "Prikaži še {{count}} (preostalo: {{total}})",
       "memory": {
         "summary": "Pomnilnik: {{total}} od {{limit}} | vtičniki {{plugins}} | {{running}} deluje",
         "summaryContainer": "Pomnilnik: {{total}} od {{limit}} | RSS vtičnika {{plugins}}, skupni pomnilnik je vštet v vsak | {{running}} delujočih",
@@ -1963,8 +1960,7 @@
       "factor": "Koda za preverjanje identitete",
       "challenge": {
         "enterCode": "Vnesite preverilno kodo",
-        "verify": "Preveri kodo",
-        "backupCodeHint": "Lahko vnesete tudi eno od svojih rezervnih kod."
+        "verify": "Preveri kodo"
       },
       "enrollment": {
         "title": "TOTP preverjanje identitete",
@@ -2123,11 +2119,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Povežite se z gostitelji za Cloudflare Tunnelom z uporabo domaćega WebSocket prenosa, ne da bi odprli surov port 22 za javni internet.",
         "enableCloudflareTunnel": "Omogoči Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Usmeri SSH promet skozi Cloudflare Zero Trust (WSS) z uporabo glavnega naslova gostitelja namesto neposrednih TCP vtičnic.",
         "cloudflareTunnelHostname": "Ime gostitelja tunela",
-        "cloudflareTunnelHostnameDesc": "Javno domeno, usmerjeno do vašega SSH izvornega storitve v Cloudflare Tunnelu (pustite prazno za uporabo glavnega naslova gostitelja).",
         "cloudflareTunnelPort": "Port tunela",
         "cloudflareTunnelPortDesc": "HTTPS/WSS port na robu Cloudflare (privzeto je 443).",
         "cloudflareTunnelClientId": "ID odjemalca storitvenega žetona",
@@ -2242,7 +2236,6 @@
         "paste": "Prilepi sliko",
         "settingsTitle": "Orodna vrstica",
         "upload": "Naloži sliko",
-        "uploadingImage": "Nalaganje...",
         "tools": "Orodja"
       },
       "history": {
@@ -2530,8 +2523,7 @@
             "description": "Vklopite ali izklopite gumbe in spremenite njihov vrstni red.",
             "reset": "Ponastavi",
             "moveUp": "Premakni gor",
-            "moveDown": "Premakni dol",
-            "tmuxHint": "Prikaže se le, ko je tmux povezan"
+            "moveDown": "Premakni dol"
           },
           "keepOpenOnExit": {
             "label": "Ohrani zavihek odprt po izhodu"
@@ -2557,7 +2549,6 @@
             "label": "Vedno prikaži gumbe za zgodovino",
             "description": "Vedno prikaži gumbe za kopiranje in brisanje pod vsakim ukazom. Izklopite, če želite, da se prikažejo le ob drsenju miške."
           },
-          "displayTitle": "Prikaz",
           "zmodem": {
             "label": "Prenosi datotek rz in sz",
             "description": "Nalaganje in prenos datotek z rz in sz (lrzsz) neposredno v terminalu."
@@ -3155,7 +3146,6 @@
         "conflictApplyToAll": "Uporabi za vse preostale konflikte",
         "conflictTypeMismatch": "Ni mogoče prepisati elementa drugega tipa ali simbolne povezave. Namesto tega izberite Ohrani oba.",
         "noHostSelected": "Ni izbranega gostitelja",
-        "initializingEditor": "Inicializacija urejevalnika...",
         "file": "Datoteka",
         "folder": "Mapa",
         "uploadFile": "Naloži datoteko",
@@ -3202,8 +3192,6 @@
         "rename": "Preimenuj",
         "uploading": "Nalaganje...",
         "uploadFilesDone": "{{done}} / {{total}} datotek",
-        "uploadingFile": "Nalaganje {{name}}...",
-        "uploadingChunk": "Nalaganje {{name}}: {{percent}}% (del {{chunk}} od {{total}})",
         "fileName": "Ime datoteke",
         "folderName": "Ime mape",
         "fileUploadedSuccessfully": "Datoteka \"{{name}}\" uspešno naložena",
@@ -3375,7 +3363,6 @@
         "movedItems_two": "Premaknjenih {{count}} elementov",
         "movedItems_few": "Premaknjenih {{count}} elementov",
         "movedItems_other": "Premaknjenih {{count}} elementov",
-        "failedToDeleteItem": "Brisanje elementa ni uspelo",
         "itemRenamedSuccessfully": "{{type}} uspešno preimenovan",
         "failedToRenameItem": "Preimenovanje elementa ni uspelo",
         "download": "Prenesi",
@@ -3500,9 +3487,7 @@
         "fileNotFoundAndRemoved": "Datoteke \"{{name}}\" ni mogoče najti in je bila odstranjena iz nedavnih/priklenjenih datotek",
         "failedToLoadFile": "Nalaganje datoteke ni uspelo: {{error}}",
         "serverErrorOccurred": "Prišlo je do napake na strežniku. Poskusite znova kasneje.",
-        "autoSaveFailed": "Samodejno shranjevanje ni uspelo",
         "fileAutoSaved": "Datoteka je samodejno shranjena",
-        "moveFileFailed": "Premikanje datoteke {{name}} ni uspelo",
         "moveOperationFailed": "Operacija premikanja ni uspela",
         "canOnlyCompareFiles": "Možno je primerjati le dve datoteki",
         "comparingFiles": "Primerjava datotek: {{file1}} in {{file2}}",
@@ -3513,10 +3498,8 @@
         "unpinFileFailed": "Odklepanje datoteke ni uspelo",
         "shortcutAddedSuccessfully": "Bližnjica do mape \"{{name}}\" je bila uspešno dodana",
         "addShortcutFailed": "Dodajanje bližnjice ni uspelo",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} element uspešno",
         "operationCompletedSuccessfully_two": "{{operation}} {{count}} elementa uspešno",
         "operationCompletedSuccessfully_few": "{{operation}} {{count}} elemente uspešno",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} elementov uspešno",
         "operationCompleted_one": "{{operation}} {{count}} element",
         "operationCompleted_two": "{{operation}} {{count}} elementa",
         "operationCompleted_few": "{{operation}} {{count}} elemente",
@@ -3533,10 +3516,8 @@
         "dragOutsideToDownload_other": "Povlecite izven okna za prenos ({{count}} datotek)",
         "newFolderDefault": "NovaMapa",
         "newFileDefault": "NovaDatoteka.txt",
-        "successfullyMovedItems_one": "Uspešno premaknjen {{count}} element v {{target}}",
         "successfullyMovedItems_two": "Uspešno premaknjenih {{count}} elementov v {{target}}",
         "successfullyMovedItems_few": "Uspešno premaknjenih {{count}} elementov v {{target}}",
-        "successfullyMovedItems_other": "Uspešno premaknjenih {{count}} elementov v {{target}}",
         "move": "Premakni",
         "searchInFile": "Iskanje v datoteki (Ctrl+F)",
         "showKeyboardShortcuts": "Prikaži tipkovne bližnjice",
@@ -3571,7 +3552,6 @@
         "calculating": "Izračunavanje...",
         "dragOutDownloading": "Shranjevanje v mapo Prenosi...",
         "sizeUnavailable": "Ni na voljo",
-        "propertiesTitle": "Lastnosti - {{name}}",
         "currentPermissions": "Trenutne pravice",
         "owner": "Lastnik",
         "group": "Skupina",
@@ -3610,10 +3590,8 @@
         "copiedItems_few": "Kopirani {{count}} predmeti",
         "copiedItems_other": "Kopiranih {{count}} predmetov",
         "deleteCopiedFileFailed": "Kopije datoteke {{name}} ni mogoče izbrisati: {{error}}",
-        "dragMovedItems_one": "Premaknjen {{count}} predmet v {{target}}",
         "dragMovedItems_two": "Premaknjenih {{count}} predmeta v {{target}}",
         "dragMovedItems_few": "Premaknjenih {{count}} predmetov v {{target}}",
-        "dragMovedItems_other": "Premaknjenih {{count}} predmetov v {{target}}",
         "moveBackFileFailed": "Datoteke {{name}} ni mogoče premakniti nazaj: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Pleženje datoteke {{name}} na namizje",
@@ -5065,8 +5043,6 @@
         "save": "Shrani"
       },
       "settingsTitle": "Nastavitve utripkov",
-      "settingsDisplayTitle": "Prikaz",
-      "settingsBehaviorTitle": "Obnašanje",
       "typeCommandHint": "Izvede se v aktivnem terminalu.",
       "typeNoteHint": "Prilepi v aktivni terminal brez izvajanja.",
       "variablesHint": "Spremenljivke: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} za shranjeno skrivnost",
@@ -5418,7 +5394,6 @@
         "editTitle": "Uredi tunel na {{name}}",
         "saved": "Tunli so shranjeni",
         "saveFailed": "Tunlov ni bilo mogoče shraniti",
-        "addToHost": "Dodaj tunel gostitelju",
         "addTitle": "Nov tunel na {{name}}",
         "deleteTitle": "Izbrišete ta tunel?",
         "deleteHint": "Bo ustavljen in odstranjen iz gostitelja.",
@@ -6490,7 +6465,6 @@
         "samlIdpIssuerDesc": "Neobvezno. Odgovori od katerega koli drugega izdajatelja bodo zavrnjeni.",
         "samlIdpCert": "Potrdilo za podpis IdP",
         "samlIdpCertDesc": "PEM. Med menjavo potrdila prilepite več kot eno.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "Oblika NameID",
         "samlNameIdFormatDesc": "Neobvezno. Pustite prazno, da ponudnik identitete izbere.",
         "samlIdentifierAttr": "Atribut identifikatorja uporabnika",
@@ -7988,13 +7962,9 @@
       },
       "homepage": {
         "addWidget": "Dodaj vtičnik",
-        "noWidgetsInCategory": "V tej kategoriji ni vtičnikov",
         "editWidget": "Uredi vtičnik",
         "zoomIn": "Povečaj",
         "zoomOut": "Pomanjšaj",
-        "resetView": "Ponastavi pogled",
-        "lockLayout": "Zakleni razporeditev",
-        "unlockLayout": "Odkleni razporeditev",
         "noWidgets": "Odprite Prilagodi, da dodate svoj prvi vtičnik",
         "openFullView": "Odpri celoten pogled",
         "previewTitle": "Predogled domovne strani",
@@ -8133,7 +8103,6 @@
         "gridLayout": "Mreža",
         "configureUrl": "Nastavite URL v nastavitvah pripomočka",
         "embedFailed": "Te strani ni bilo mogoče odpreti",
-        "embeddedContent": "Vdelana vsebina",
         "noBookmarks": "Ni zaznamkov",
         "noSections": "Ni nastavljenih razdelkov",
         "noServices": "Ni nastavljenih storitev",

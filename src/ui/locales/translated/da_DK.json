@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "onlineCount_one": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} vært",
     "hostCount_other": "{{count}} værter"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Der er ingen udgivelse af dette plugin, der kører på denne version af Termix. Opdater Termix for at installere det.",
       "needsTermix": "Kræver Termix {{range}}",
       "showUnsupported": "Vis understøttet ({{count}})",
-      "showMore": "Vis {{count}} mere ({{total}} tilbage)",
       "memory": {
         "summary": "Hukommelse: {{total}} af {{limit}} | plugins {{plugins}} | {{running}} kører",
         "summaryContainer": "Hukommelse: {{total}} af {{limit}} | plugin RSS {{plugins}}, delt hukommelse tælles i hver | {{running}} kører",
@@ -1863,8 +1860,7 @@
       "factor": "Autentifikator-kode",
       "challenge": {
         "enterCode": "Indtast bekræftelseskoden",
-        "verify": "Bekræft kode",
-        "backupCodeHint": "Du kan også indtaste en af dine backup-koder."
+        "verify": "Bekræft kode"
       },
       "enrollment": {
         "title": "TOTP-autentifikator",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Forbind til værter bag en Cloudflare Tunnel ved hjælp af indbygget WebSocket-transport uden at åbne rå port 22 mod det offentlige internet.",
         "enableCloudflareTunnel": "Aktivér Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Diriger SSH-trafik gennem Cloudflare Zero Trust (WSS) ved hjælp af værtens primære adresse i stedet for direkte TCP-sockets.",
         "cloudflareTunnelHostname": "Tunnel-værtsnavn",
-        "cloudflareTunnelHostnameDesc": "Offentligt domæne, der dirigeres til din SSH-oprindelsesservice i Cloudflare Tunnel (lad være tomt for at bruge værtens primære adresse).",
         "cloudflareTunnelPort": "Tunnel-port",
         "cloudflareTunnelPortDesc": "Edge HTTPS/WSS-port på Cloudflare (standard er 443).",
         "cloudflareTunnelClientId": "Service Token Client ID",
@@ -2138,7 +2132,6 @@
         "paste": "Indsæt billede",
         "settingsTitle": "Værktøjslinje",
         "upload": "Upload billede",
-        "uploadingImage": "Uploader...",
         "tools": "Værktøjer"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Slå knapper til eller fra og ændr deres rækkefølge.",
             "reset": "Nulstil",
             "moveUp": "Flyt op",
-            "moveDown": "Flyt ned",
-            "tmuxHint": "Vises kun, mens tmux er tilsluttet"
+            "moveDown": "Flyt ned"
           },
           "keepOpenOnExit": {
             "label": "Behold fanen åben ved afslutning"
@@ -2451,7 +2443,6 @@
             "label": "Vis altid historikknap",
             "description": "Hold knapperne Kopier og Slet under hver kommando synlige. Slå fra for kun at vise dem ved musens påhæng."
           },
-          "displayTitle": "Visning",
           "zmodem": {
             "label": "rz og sz filoverførsler",
             "description": "Upload og download filer med rz og sz (lrzsz) direkte i terminalen."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Anvend på alle resterende konflikter",
         "conflictTypeMismatch": "Kan ikke overskrive en anden elementtype eller et symbolisk link. Vælg Behold begge i stedet.",
         "noHostSelected": "Ingen vært valgt",
-        "initializingEditor": "Initialiserer editor...",
         "file": "Fil",
         "folder": "Mappe",
         "uploadFile": "Upload fil",
@@ -3072,8 +3062,6 @@
         "rename": "Omdøb",
         "uploading": "Uploader...",
         "uploadFilesDone": "{{done}} / {{total}} filer",
-        "uploadingFile": "Uploader {{name}}...",
-        "uploadingChunk": "Uploader {{name}}: {{percent}}% (del {{chunk}} af {{total}})",
         "fileName": "Filnavn",
         "folderName": "Mappenavn",
         "fileUploadedSuccessfully": "Fil \"{{name}}\" er uploadet",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Kunne ikke kopiere mappe-link",
         "movedItems_one": "Flyttede {{count}} element",
         "movedItems_other": "Flyttede {{count}} elementer",
-        "failedToDeleteItem": "Kunne ikke slette element",
         "itemRenamedSuccessfully": "{{type}} omdøbt med succes",
         "failedToRenameItem": "Kunne ikke omdøbe element",
         "download": "Download",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "Filen \"{{name}}\" blev ikke fundet og er blevet fjernet fra nylige/fæstede filer",
         "failedToLoadFile": "Kunne ikke indlæse fil: {{error}}",
         "serverErrorOccurred": "Der opstod en serverfejl. Prøv igen senere.",
-        "autoSaveFailed": "Automatisk gemning mislykkedes",
         "fileAutoSaved": "Filen er automatisk gemt",
-        "moveFileFailed": "Kunne ikke flytte {{name}}",
         "moveOperationFailed": "Flytteoperationen mislykkedes",
         "canOnlyCompareFiles": "Du kan kun sammenligne to filer",
         "comparingFiles": "Sammenligner filer: {{file1}} og {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Kunne ikke løsne fil",
         "shortcutAddedSuccessfully": "Mappegenvej \"{{name}}\" er tilføjet",
         "addShortcutFailed": "Kunne ikke tilføje genvej",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} element med succes",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} elementer med succes",
         "operationCompleted_one": "{{operation}} {{count}} element",
         "operationCompleted_other": "{{operation}} {{count}} elementer",
         "downloadFileSuccess": "Filen {{name}} er downloadet",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Træk uden for vinduet for at downloade ({{count}} filer)",
         "newFolderDefault": "NyMappe",
         "newFileDefault": "NyFil.txt",
-        "successfullyMovedItems_one": "Flyttede {{count}} element til {{target}} med succes",
-        "successfullyMovedItems_other": "Flyttede {{count}} elementer til {{target}} med succes",
         "move": "Flyt",
         "searchInFile": "Søg i fil (Ctrl+F)",
         "showKeyboardShortcuts": "Vis tastaturgenveje",
@@ -3383,7 +3364,6 @@
         "calculating": "Beregner...",
         "dragOutDownloading": "Gemmer i din downloadsmappe...",
         "sizeUnavailable": "Utilgængelig",
-        "propertiesTitle": "Egenskaber - {{name}}",
         "currentPermissions": "Nuværende tilladelser",
         "owner": "Ejer",
         "group": "Gruppe",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "Kopierede {{count}} element",
         "copiedItems_other": "Kopierede {{count}} elementer",
         "deleteCopiedFileFailed": "Kunne ikke slette kopien af {{name}}: {{error}}",
-        "dragMovedItems_one": "Flyttede {{count}} element til {{target}}",
-        "dragMovedItems_other": "Flyttede {{count}} elementer til {{target}}",
         "moveBackFileFailed": "Kunne ikke flytte {{name}} tilbage: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Trækker {{name}} til skrivebordet",
@@ -4845,8 +4823,6 @@
         "save": "Gem"
       },
       "settingsTitle": "Uddragsindstillinger",
-      "settingsDisplayTitle": "Visning",
-      "settingsBehaviorTitle": "Adfærd",
       "typeCommandHint": "Kører i den aktive terminal.",
       "typeNoteHint": "Indsætter i den aktive terminal uden at køre.",
       "variablesHint": "Variabler: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} for en gemt hemmelighed",
@@ -5192,7 +5168,6 @@
         "editTitle": "Redigér tunnel på {{name}}",
         "saved": "Tunneler gemt",
         "saveFailed": "Kunne ikke gemme tunneler",
-        "addToHost": "Tilføj tunnel til vært",
         "addTitle": "Ny tunnel på {{name}}",
         "deleteTitle": "Slet denne tunnel?",
         "deleteHint": "Den stoppes og fjernes fra værten.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "Valgfrit. Svar fra andre udstedere afvises.",
         "samlIdpCert": "IdP-signeringscertifikat",
         "samlIdpCertDesc": "PEM. Indsæt flere end ét under en certifikatudskiftning.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "NameID-format",
         "samlNameIdFormatDesc": "Valgfrit. Lad være tomt for at lade identitetsudbyderen vælge.",
         "samlIdentifierAttr": "Attribut for brugeridentifikator",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Tilføj widget",
-        "noWidgetsInCategory": "Ingen widgets i denne kategori",
         "editWidget": "Rediger widget",
         "zoomIn": "Zoom ind",
         "zoomOut": "Zoom ud",
-        "resetView": "Nulstil visning",
-        "lockLayout": "Lås layout",
-        "unlockLayout": "Lås layout op",
         "noWidgets": "Åbn Tilpas for at tilføje din første widget",
         "openFullView": "Åbn fuld visning",
         "previewTitle": "Forhåndsvisning af hjemmeside",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Gitter",
         "configureUrl": "Indstil en URL i widget-indstillingerne",
         "embedFailed": "Denne side kunne ikke åbnes",
-        "embeddedContent": "Indlejret indhold",
         "noBookmarks": "Ingen bogmærker",
         "noSections": "Ingen sektioner opsat",
         "noServices": "Ingen tjenester opsat",

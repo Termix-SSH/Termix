@@ -1073,10 +1073,8 @@
   },
   "dashboardTab": {
     "stable": "СТАБИЛЬНАЯ",
-    "onlineCount_one": "{{count}} онлайн",
     "onlineCount_few": "{{count}} онлайн",
     "onlineCount_many": "{{count}} онлайн",
-    "onlineCount_other": "{{count}} онлайн",
     "hostCount_one": "{{count}} хост",
     "hostCount_few": "{{count}} хоста",
     "hostCount_many": "{{count}} хостов",
@@ -1743,7 +1741,6 @@
       "unsupportedHint": "Для этой версии Termix нет релиза этого плагина. Обновите Termix, чтобы установить его.",
       "needsTermix": "Требуется Termix {{range}}",
       "showUnsupported": "Показать неподдерживаемые ({{count}})",
-      "showMore": "Показать ещё {{count}} (осталось {{total}})",
       "memory": {
         "summary": "Память: {{total}} из {{limit}} | плагины {{plugins}} | {{running}} запущено",
         "summaryContainer": "Память: {{total}} из {{limit}} | RSS плагинов {{plugins}}, общая память учитывается для каждого | запущено: {{running}}",
@@ -1963,8 +1960,7 @@
       "factor": "Код аутентификатора",
       "challenge": {
         "enterCode": "Введите код подтверждения",
-        "verify": "Подтвердить код",
-        "backupCodeHint": "Вы также можете ввести один из резервных кодов."
+        "verify": "Подтвердить код"
       },
       "enrollment": {
         "title": "Аутентификатор TOTP",
@@ -2123,11 +2119,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Подключение к хостам за Cloudflare Tunnel с использованием нативного транспорта WebSocket без открытия порта 22 для публичного интернета.",
         "enableCloudflareTunnel": "Включить Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Маршрутизация SSH-трафика через Cloudflare Zero Trust (WSS) с использованием основного адреса хоста вместо прямых TCP-соединений.",
         "cloudflareTunnelHostname": "Имя хоста туннеля",
-        "cloudflareTunnelHostnameDesc": "Публичный домен, маршрутизируемый к вашему SSH-сервису в Cloudflare Tunnel (оставьте пустым, чтобы использовать основной адрес хоста).",
         "cloudflareTunnelPort": "Порт туннеля",
         "cloudflareTunnelPortDesc": "Порт HTTPS/WSS на стороне Cloudflare (по умолчанию 443).",
         "cloudflareTunnelClientId": "ID клиента сервисного токена",
@@ -2242,7 +2236,6 @@
         "paste": "Вставить изображение",
         "settingsTitle": "Панель инструментов",
         "upload": "Загрузить изображение",
-        "uploadingImage": "Загрузка...",
         "tools": "Инструменты"
       },
       "history": {
@@ -2530,8 +2523,7 @@
             "description": "Включайте или отключайте кнопки и меняйте их порядок.",
             "reset": "Сбросить",
             "moveUp": "Переместить вверх",
-            "moveDown": "Переместить вниз",
-            "tmuxHint": "Отображается только при подключенном tmux"
+            "moveDown": "Переместить вниз"
           },
           "keepOpenOnExit": {
             "label": "Оставлять вкладку открытой при выходе"
@@ -2557,7 +2549,6 @@
             "label": "Всегда показывать кнопки истории",
             "description": "Всегда показывать кнопки копирования и удаления под каждой командой. Отключите, чтобы показывать их только при наведении."
           },
-          "displayTitle": "Отображение",
           "zmodem": {
             "label": "Передача файлов rz и sz",
             "description": "Загрузка и скачивание файлов с помощью rz и sz (lrzsz) прямо в терминале."
@@ -3155,7 +3146,6 @@
         "conflictApplyToAll": "Применить ко всем остальным конфликтам",
         "conflictTypeMismatch": "Нельзя заменить элемент другого типа или символическую ссылку. Выберите «Сохранить оба».",
         "noHostSelected": "Хост не выбран",
-        "initializingEditor": "Инициализация редактора...",
         "file": "Файл",
         "folder": "Папка",
         "uploadFile": "Загрузить файл",
@@ -3202,8 +3192,6 @@
         "rename": "Переименовать",
         "uploading": "Загрузка...",
         "uploadFilesDone": "{{done}} / {{total}} файлов",
-        "uploadingFile": "Загрузка {{name}}...",
-        "uploadingChunk": "Загрузка {{name}}: {{percent}}% (часть {{chunk}} из {{total}})",
         "fileName": "Имя файла",
         "folderName": "Имя папки",
         "fileUploadedSuccessfully": "Файл «{{name}}» успешно загружен",
@@ -3375,7 +3363,6 @@
         "movedItems_few": "Перемещены {{count}} элемента",
         "movedItems_many": "Перемещены {{count}} элементов",
         "movedItems_other": "Перемещены {{count}} элементов",
-        "failedToDeleteItem": "Не удалось удалить элемент",
         "itemRenamedSuccessfully": "{{type}} успешно переименован",
         "failedToRenameItem": "Не удалось переименовать элемент",
         "download": "Скачать",
@@ -3500,9 +3487,7 @@
         "fileNotFoundAndRemoved": "Файл «{{name}}» не найден и удалён из списка недавних/закреплённых файлов",
         "failedToLoadFile": "Не удалось загрузить файл: {{error}}",
         "serverErrorOccurred": "Произошла ошибка сервера. Пожалуйста, попробуйте позже.",
-        "autoSaveFailed": "Не удалось выполнить автосохранение",
         "fileAutoSaved": "Файл автоматически сохранён",
-        "moveFileFailed": "Не удалось переместить {{name}}",
         "moveOperationFailed": "Операция перемещения не выполнена",
         "canOnlyCompareFiles": "Можно сравнивать только два файла",
         "comparingFiles": "Сравнение файлов: {{file1}} и {{file2}}",
@@ -3513,10 +3498,8 @@
         "unpinFileFailed": "Не удалось открепить файл",
         "shortcutAddedSuccessfully": "Ярлык папки «{{name}}» успешно добавлен",
         "addShortcutFailed": "Не удалось добавить ярлык",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} элемент успешно",
         "operationCompletedSuccessfully_few": "{{operation}} {{count}} элемента успешно",
         "operationCompletedSuccessfully_many": "{{operation}} {{count}} элементов успешно",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} элементов успешно",
         "operationCompleted_one": "{{operation}} {{count}} элемент",
         "operationCompleted_few": "{{operation}} {{count}} элемента",
         "operationCompleted_many": "{{operation}} {{count}} элементов",
@@ -3533,10 +3516,8 @@
         "dragOutsideToDownload_other": "Перетащите за пределы окна для скачивания ({{count}} файлов)",
         "newFolderDefault": "НоваяПапка",
         "newFileDefault": "НовыйФайл.txt",
-        "successfullyMovedItems_one": "Успешно перемещен {{count}} элемент в {{target}}",
         "successfullyMovedItems_few": "Успешно перемещены {{count}} элемента в {{target}}",
         "successfullyMovedItems_many": "Успешно перемещены {{count}} элементов в {{target}}",
-        "successfullyMovedItems_other": "Успешно перемещены {{count}} элементов в {{target}}",
         "move": "Переместить",
         "searchInFile": "Поиск в файле (Ctrl+F)",
         "showKeyboardShortcuts": "Показать сочетания клавиш",
@@ -3571,7 +3552,6 @@
         "calculating": "Вычисление...",
         "dragOutDownloading": "Сохранение в папку «Загрузки»...",
         "sizeUnavailable": "Недоступно",
-        "propertiesTitle": "Свойства — {{name}}",
         "currentPermissions": "Текущие права доступа",
         "owner": "Владелец",
         "group": "Группа",
@@ -3610,10 +3590,8 @@
         "copiedItems_many": "Скопировано {{count}} элементов",
         "copiedItems_other": "Скопировано {{count}} элементов",
         "deleteCopiedFileFailed": "Не удалось удалить копию {{name}}: {{error}}",
-        "dragMovedItems_one": "Перемещён {{count}} элемент в {{target}}",
         "dragMovedItems_few": "Перемещено {{count}} элемента в {{target}}",
         "dragMovedItems_many": "Перемещено {{count}} элементов в {{target}}",
-        "dragMovedItems_other": "Перемещено {{count}} элементов в {{target}}",
         "moveBackFileFailed": "Не удалось вернуть {{name}} на место: {{error}}",
         "terminal": "Терминал: {{host}} ({{path}})",
         "dragToDesktop": "Перетаскивание {{name}} на рабочий стол",
@@ -5065,8 +5043,6 @@
         "save": "Сохранить"
       },
       "settingsTitle": "Настройки сниппетов",
-      "settingsDisplayTitle": "Отображение",
-      "settingsBehaviorTitle": "Поведение",
       "typeCommandHint": "Выполняется в активном терминале.",
       "typeNoteHint": "Вставляется в активный терминал без выполнения.",
       "variablesHint": "Переменные: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} для сохранённого секрета",
@@ -5418,7 +5394,6 @@
         "editTitle": "Редактировать туннель на {{name}}",
         "saved": "Туннели сохранены",
         "saveFailed": "Не удалось сохранить туннели",
-        "addToHost": "Добавить туннель к хосту",
         "addTitle": "Новый туннель на {{name}}",
         "deleteTitle": "Удалить этот туннель?",
         "deleteHint": "Он будет остановен и удалён с хоста.",
@@ -6490,7 +6465,6 @@
         "samlIdpIssuerDesc": "Необязательно. Ответы от любых других издателей будут отклонены.",
         "samlIdpCert": "Сертификат подписи IdP",
         "samlIdpCertDesc": "PEM. Вставьте несколько сертификатов во время замены.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "Формат NameID",
         "samlNameIdFormatDesc": "Необязательно. Оставьте пустым, чтобы провайдер идентификации выбрал формат сам.",
         "samlIdentifierAttr": "Атрибут идентификатора пользователя",
@@ -7988,13 +7962,9 @@
       },
       "homepage": {
         "addWidget": "Добавить виджет",
-        "noWidgetsInCategory": "В этой категории нет виджетов",
         "editWidget": "Редактировать виджет",
         "zoomIn": "Увеличить",
         "zoomOut": "Уменьшить",
-        "resetView": "Сбросить вид",
-        "lockLayout": "Заблокировать раскладку",
-        "unlockLayout": "Разблокировать раскладку",
         "noWidgets": "Откройте «Настроить», чтобы добавить первый виджет",
         "openFullView": "Открыть полный вид",
         "previewTitle": "Предпросмотр главной",
@@ -8133,7 +8103,6 @@
         "gridLayout": "Сетка",
         "configureUrl": "Укажите URL в настройках виджета",
         "embedFailed": "Не удалось открыть эту страницу",
-        "embeddedContent": "Встроенный контент",
         "noBookmarks": "Нет закладок",
         "noSections": "Разделы не настроены",
         "noServices": "Сервисы не настроены",

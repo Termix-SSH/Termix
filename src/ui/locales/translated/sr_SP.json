@@ -1060,9 +1060,7 @@
   },
   "dashboardTab": {
     "stable": "СТАБИЛНО",
-    "onlineCount_one": "{{count}} активан",
     "onlineCount_few": "{{count}} активна",
-    "onlineCount_other": "{{count}} активних",
     "hostCount_one": "{{count}} хост",
     "hostCount_few": "{{count}} хоста",
     "hostCount_other": "{{count}} хостова"
@@ -1701,7 +1699,6 @@
       "unsupportedHint": "Нема издања овог прикључка које ради на овој верзији Termix-а. Ажурирајте Termix да бисте га инсталирали.",
       "needsTermix": "Потребан Termix {{range}}",
       "showUnsupported": "Прикажи неподржане ({{count}})",
-      "showMore": "Прикажи још {{count}} (остало: {{total}})",
       "memory": {
         "summary": "Меморија: {{total}} од {{limit}} | плугини {{plugins}} | {{running}} активно",
         "summaryContainer": "Меморија: {{total}} од {{limit}} | RSS додатака {{plugins}}, заједничка меморија рачуната за сваког | {{running}} активно",
@@ -1913,8 +1910,7 @@
       "factor": "Код аутентификатора",
       "challenge": {
         "enterCode": "Унесите верификациони код",
-        "verify": "Верификујте код",
-        "backupCodeHint": "Можете унети и један од својих резервних кодова."
+        "verify": "Верификујте код"
       },
       "enrollment": {
         "title": "TOTP аутентификатор",
@@ -2073,11 +2069,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Повежите се са хостовима иза Cloudflare Tunnel користећи нативни WebSocket транспорт, без отварања сировог порта 22 ка јавном интернету.",
         "enableCloudflareTunnel": "Омогући Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Усмерите SSH саобраћај кроз Cloudflare Zero Trust (WSS) користећи главну адресу хоста уместо директних TCP сокета.",
         "cloudflareTunnelHostname": "Име хоста тунела",
-        "cloudflareTunnelHostnameDesc": "Јавни домусин усмерен ка вашем SSH пореклу у Cloudflare Tunnel (оставите празно да бисте користили главну адресу хоста).",
         "cloudflareTunnelPort": "Порт тунела",
         "cloudflareTunnelPortDesc": "HTTPS/WSS порт на Cloudflare ивици (подразумевано је 443).",
         "cloudflareTunnelClientId": "ID клијента сервисног токена",
@@ -2190,7 +2184,6 @@
         "paste": "Налепи слику",
         "settingsTitle": "Алатна трака",
         "upload": "Отпреми слику",
-        "uploadingImage": "Отпремање...",
         "tools": "Алати"
       },
       "history": {
@@ -2477,8 +2470,7 @@
             "description": "Укључите или искључите дугмад и промените њихов редослед.",
             "reset": "Ресетуј",
             "moveUp": "Помери горе",
-            "moveDown": "Помери доле",
-            "tmuxHint": "Приказује се само док је tmux повезан"
+            "moveDown": "Помери доле"
           },
           "keepOpenOnExit": {
             "label": "Задржи картицу отвореном при излазу"
@@ -2504,7 +2496,6 @@
             "label": "Увек прикажи дугмад за историју",
             "description": "Задржите дугмад за копирање и брисање испод сваке команде видљивим. Искључите да би се приказивала само при прелазу мишем."
           },
-          "displayTitle": "Приказ",
           "zmodem": {
             "label": "rz и sz преноси фајлова",
             "description": "Отпремајте и преузимајте фајлове помоћу rz и sz (lrzsz) директно у терминалу."
@@ -3093,7 +3084,6 @@
         "conflictApplyToAll": "Примени на све преостале сукобе",
         "conflictTypeMismatch": "Не може се преписати ставка другог типа или симболички линк. Изаберите Зadrжи обе уместо тога.",
         "noHostSelected": "Није изабран хост",
-        "initializingEditor": "Иницијализација уређивача...",
         "file": "Датотека",
         "folder": "Фолдер",
         "uploadFile": "Пошаљи датотеку",
@@ -3137,8 +3127,6 @@
         "rename": "Преименуј",
         "uploading": "Шаље се...",
         "uploadFilesDone": "{{done}} / {{total}} датотека",
-        "uploadingFile": "Шаље се {{name}}...",
-        "uploadingChunk": "Шаље се {{name}}: {{percent}}% (део {{chunk}} од {{total}})",
         "fileName": "Име датотеке",
         "folderName": "Име фолдера",
         "fileUploadedSuccessfully": "Датотека „{{name}}“ је успешно послата",
@@ -3290,7 +3278,6 @@
         "movedItems_one": "Премештена {{count}} ставка",
         "movedItems_few": "Премештене {{count}} ставке",
         "movedItems_other": "Премештено {{count}} ставки",
-        "failedToDeleteItem": "Брисање ставке није успело",
         "itemRenamedSuccessfully": "{{type}} успешно преименован",
         "failedToRenameItem": "Преименовање ставке није успело",
         "download": "Преузми",
@@ -3410,9 +3397,7 @@
         "fileNotFoundAndRemoved": "Фајл „{{name}}“ није пронађен и уклоњен је из недавних/закачених фајлова",
         "failedToLoadFile": "Неуспешно учитавање фајла: {{error}}",
         "serverErrorOccurred": "Дошло је до грешке на серверу. Покушајте поново касније.",
-        "autoSaveFailed": "Ауто-сачување није успело",
         "fileAutoSaved": "Фајл је аутоматски сачуван",
-        "moveFileFailed": "Неуспешно премештање {{name}}",
         "moveOperationFailed": "Операција премештања није успела",
         "canOnlyCompareFiles": "Може се упоредити само два фајла",
         "comparingFiles": "Упоредба фајлова: {{file1}} и {{file2}}",
@@ -3423,9 +3408,7 @@
         "unpinFileFailed": "Неуспешно одкачивање фајла",
         "shortcutAddedSuccessfully": "Пречица за фолдер „{{name}}“ је успешно додата",
         "addShortcutFailed": "Неуспешно додавање пречице",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} ставке успешно",
         "operationCompletedSuccessfully_few": "{{operation}} {{count}} ставки успешно",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} ставки успешно",
         "operationCompleted_one": "{{operation}} {{count}} ставке",
         "operationCompleted_few": "{{operation}} {{count}} ставки",
         "operationCompleted_other": "{{operation}} {{count}} ставки",
@@ -3440,9 +3423,7 @@
         "dragOutsideToDownload_other": "Превуците изван прозора за преузимање ({{count}} фајлова)",
         "newFolderDefault": "НовиФолдер",
         "newFileDefault": "НовиФајл.txt",
-        "successfullyMovedItems_one": "Успешно премештена {{count}} ставка у {{target}}",
         "successfullyMovedItems_few": "Успешно премештене {{count}} ставке у {{target}}",
-        "successfullyMovedItems_other": "Успешно премештено {{count}} ставки у {{target}}",
         "move": "Премести",
         "searchInFile": "Претрага у фајлу (Ctrl+F)",
         "showKeyboardShortcuts": "Прикажи тастатуре пречице",
@@ -3477,7 +3458,6 @@
         "calculating": "Прорачунавање...",
         "dragOutDownloading": "Снимање у фолдер Downloads...",
         "sizeUnavailable": "Није доступно",
-        "propertiesTitle": "Својства - {{name}}",
         "currentPermissions": "Тренутне дозволе",
         "owner": "Власник",
         "group": "Група",
@@ -3515,9 +3495,7 @@
         "copiedItems_few": "Копирано {{count}} ставке",
         "copiedItems_other": "Копирано {{count}} ставки",
         "deleteCopiedFileFailed": "Не могу да обришем копију од {{name}}: {{error}}",
-        "dragMovedItems_one": "Премештена {{count}} ставка у {{target}}",
         "dragMovedItems_few": "Премештено {{count}} ставке у {{target}}",
-        "dragMovedItems_other": "Премештено {{count}} ставки у {{target}}",
         "moveBackFileFailed": "Не могу да вратим {{name}} на место: {{error}}",
         "terminal": "Терминал: {{host}} ({{path}})",
         "dragToDesktop": "Превлачење {{name}} на радну површину",
@@ -4955,8 +4933,6 @@
         "save": "Сачувај"
       },
       "settingsTitle": "Подешавања исечака",
-      "settingsDisplayTitle": "Приказ",
-      "settingsBehaviorTitle": "Понашање",
       "typeCommandHint": "Извршава се у активном терминалу.",
       "typeNoteHint": "Налепљује се у активни терминал без извршавања.",
       "variablesHint": "Променљиве: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} за сачувану тајну",
@@ -5305,7 +5281,6 @@
         "editTitle": "Уреди тунел на {{name}}",
         "saved": "Тунели сачувани",
         "saveFailed": "Није могуће сачувати тунеле",
-        "addToHost": "Додај тунел хосту",
         "addTitle": "Нови тунел на {{name}}",
         "deleteTitle": "Избрисати овај тунел?",
         "deleteHint": "Биће заустављен и уклоњен са хоста.",
@@ -6365,7 +6340,6 @@
         "samlIdpIssuerDesc": "Опционо. Одговори од било ког другог издаваће бити одбијени.",
         "samlIdpCert": "IdP сертификат за потписивање",
         "samlIdpCertDesc": "PEM. Налепите више од једног током замене сертификата.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "Формат NameID",
         "samlNameIdFormatDesc": "Опционо. Оставите празно да би провајдер идентитета изabraо.",
         "samlIdentifierAttr": "Атрибут идентификатора корисника",
@@ -7849,13 +7823,9 @@
       },
       "homepage": {
         "addWidget": "Додај виџет",
-        "noWidgetsInCategory": "Нема виџета у овој категорији",
         "editWidget": "Уреди виџет",
         "zoomIn": "Увећај",
         "zoomOut": "Умањи",
-        "resetView": "Ресетуј приказ",
-        "lockLayout": "Закључај распоред",
-        "unlockLayout": "Откључај распоред",
         "noWidgets": "Отворите Прилагоди да додате свој први виџет",
         "openFullView": "Отвори цео приказ",
         "previewTitle": "Преглед почетне странице",
@@ -7994,7 +7964,6 @@
         "gridLayout": "Мрежа",
         "configureUrl": "Поставите URL у подешавањима виџета",
         "embedFailed": "Ова страница се није могла отворити",
-        "embeddedContent": "Уграђени садржај",
         "noBookmarks": "Нема обележивача",
         "noSections": "Није постављена ниједна секција",
         "noServices": "Није постављен ниједан сервис",

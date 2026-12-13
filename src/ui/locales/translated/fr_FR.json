@@ -1060,9 +1060,7 @@
   },
   "dashboardTab": {
     "stable": "STABLE",
-    "onlineCount_one": "{{count}} en ligne",
     "onlineCount_many": "{{count}} en ligne",
-    "onlineCount_other": "{{count}} en ligne",
     "hostCount_one": "{{count}} hôte",
     "hostCount_many": "{{count}} hôtes",
     "hostCount_other": "{{count}} hôtes"
@@ -1701,7 +1699,6 @@
       "unsupportedHint": "Aucune version de ce plugin n'est compatible avec cette version de Termix. Mettez à jour Termix pour l'installer.",
       "needsTermix": "Nécessite Termix {{range}}",
       "showUnsupported": "Afficher les non pris en charge ({{count}})",
-      "showMore": "Afficher {{count}} de plus ({{total}} restants)",
       "memory": {
         "summary": "Mémoire : {{total}} sur {{limit}} | plugins {{plugins}} | {{running}} en cours d'exécution",
         "summaryContainer": "Mémoire : {{total}} sur {{limit}} | RSS du plugin {{plugins}}, mémoire partagée comptée pour chacun | {{running}} en cours d'exécution",
@@ -1913,8 +1910,7 @@
       "factor": "Code d'authentification",
       "challenge": {
         "enterCode": "Entrez le code de vérification",
-        "verify": "Vérifier le code",
-        "backupCodeHint": "Vous pouvez également entrer l'un de vos codes de secours."
+        "verify": "Vérifier le code"
       },
       "enrollment": {
         "title": "Authentificateur TOTP",
@@ -2073,11 +2069,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Connectez-vous aux hôtes situés derrière un Cloudflare Tunnel en utilisant le transport WebSocket natif, sans ouvrir le port 22 brut à Internet public.",
         "enableCloudflareTunnel": "Activer Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Acheminez le trafic SSH via Cloudflare Zero Trust (WSS) en utilisant l'adresse principale de l'hôte au lieu de sockets TCP directs.",
         "cloudflareTunnelHostname": "Nom d'hôte du tunnel",
-        "cloudflareTunnelHostnameDesc": "Domaine public acheminé vers votre service d'origine SSH dans Cloudflare Tunnel (laissez vide pour utiliser l'adresse principale de l'hôte).",
         "cloudflareTunnelPort": "Port du tunnel",
         "cloudflareTunnelPortDesc": "Port HTTPS/WSS sur le bord de Cloudflare (la valeur par défaut est 443).",
         "cloudflareTunnelClientId": "ID client du jeton de service",
@@ -2190,7 +2184,6 @@
         "paste": "Coller une image",
         "settingsTitle": "Barre d'outils",
         "upload": "Télécharger une image",
-        "uploadingImage": "Téléchargement...",
         "tools": "Outils"
       },
       "history": {
@@ -2477,8 +2470,7 @@
             "description": "Activer ou désactiver les boutons et modifier leur ordre.",
             "reset": "Réinitialiser",
             "moveUp": "Déplacer vers le haut",
-            "moveDown": "Déplacer vers le bas",
-            "tmuxHint": "Affiché uniquement lorsque tmux est attaché"
+            "moveDown": "Déplacer vers le bas"
           },
           "keepOpenOnExit": {
             "label": "Garder l'onglet ouvert à la fermeture"
@@ -2504,7 +2496,6 @@
             "label": "Toujours afficher les boutons de l'historique",
             "description": "Garder les boutons Copier et Supprimer sous chaque commande visibles. Désactiver pour les afficher uniquement au survol."
           },
-          "displayTitle": "Affichage",
           "zmodem": {
             "label": "Transferts de fichiers rz et sz",
             "description": "Télécharger et télécharger des fichiers avec rz et sz (lrzsz) directement dans le terminal."
@@ -3093,7 +3084,6 @@
         "conflictApplyToAll": "Appliquer à tous les conflits restants",
         "conflictTypeMismatch": "Impossible d'écraser un type d'élément différent ou un lien symbolique. Choisissez « Conserver les deux » à la place.",
         "noHostSelected": "Aucun hôte sélectionné",
-        "initializingEditor": "Initialisation de l'éditeur...",
         "file": "Fichier",
         "folder": "Dossier",
         "uploadFile": "Téléverser un fichier",
@@ -3137,8 +3127,6 @@
         "rename": "Renommer",
         "uploading": "Téléversement...",
         "uploadFilesDone": "{{done}} / {{total}} fichiers",
-        "uploadingFile": "Téléversement de {{name}}...",
-        "uploadingChunk": "Téléversement de {{name}} : {{percent}}% (partie {{chunk}} sur {{total}})",
         "fileName": "Nom du fichier",
         "folderName": "Nom du dossier",
         "fileUploadedSuccessfully": "Fichier \"{{name}}\" téléversé avec succès",
@@ -3290,7 +3278,6 @@
         "movedItems_one": "{{count}} élément déplacé",
         "movedItems_many": "{{count}} éléments déplacés",
         "movedItems_other": "{{count}} éléments déplacés",
-        "failedToDeleteItem": "Échec de la suppression de l'élément",
         "itemRenamedSuccessfully": "{{type}} renommé avec succès",
         "failedToRenameItem": "Échec du renommage de l'élément",
         "download": "Télécharger",
@@ -3410,9 +3397,7 @@
         "fileNotFoundAndRemoved": "Le fichier « {{name}} » est introuvable et a été supprimé des fichiers récents/épinglés",
         "failedToLoadFile": "Échec du chargement du fichier : {{error}}",
         "serverErrorOccurred": "Une erreur serveur s'est produite. Veuillez réessayer plus tard.",
-        "autoSaveFailed": "Échec de l'enregistrement automatique",
         "fileAutoSaved": "Fichier enregistré automatiquement",
-        "moveFileFailed": "Échec du déplacement de {{name}}",
         "moveOperationFailed": "Échec de l'opération de déplacement",
         "canOnlyCompareFiles": "Impossible de comparer plus de deux fichiers",
         "comparingFiles": "Comparaison des fichiers : {{file1}} et {{file2}}",
@@ -3423,9 +3408,7 @@
         "unpinFileFailed": "Échec du désépinglage du fichier",
         "shortcutAddedSuccessfully": "Raccourci vers le dossier « {{name}} » ajouté avec succès",
         "addShortcutFailed": "Échec de l'ajout du raccourci",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} élément avec succès",
         "operationCompletedSuccessfully_many": "{{operation}} {{count}} éléments avec succès",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} éléments avec succès",
         "operationCompleted_one": "{{operation}} {{count}} élément",
         "operationCompleted_many": "{{operation}} {{count}} éléments",
         "operationCompleted_other": "{{operation}} {{count}} éléments",
@@ -3440,9 +3423,7 @@
         "dragOutsideToDownload_other": "Glisser hors de la fenêtre pour télécharger ({{count}} fichiers)",
         "newFolderDefault": "NouveauDossier",
         "newFileDefault": "NouveauFichier.txt",
-        "successfullyMovedItems_one": "{{count}} élément déplacé avec succès vers {{target}}",
         "successfullyMovedItems_many": "{{count}} éléments déplacés avec succès vers {{target}}",
-        "successfullyMovedItems_other": "{{count}} éléments déplacés avec succès vers {{target}}",
         "move": "Déplacer",
         "searchInFile": "Rechercher dans le fichier (Ctrl+F)",
         "showKeyboardShortcuts": "Afficher les raccourcis clavier",
@@ -3477,7 +3458,6 @@
         "calculating": "Calcul en cours...",
         "dragOutDownloading": "Enregistrement dans votre dossier Téléchargements...",
         "sizeUnavailable": "Indisponible",
-        "propertiesTitle": "Propriétés - {{name}}",
         "currentPermissions": "Permissions actuelles",
         "owner": "Propriétaire",
         "group": "Groupe",
@@ -3515,9 +3495,7 @@
         "copiedItems_many": "{{count}} éléments copiés",
         "copiedItems_other": "{{count}} éléments copiés",
         "deleteCopiedFileFailed": "Impossible de supprimer la copie de {{name}} : {{error}}",
-        "dragMovedItems_one": "{{count}} élément déplacé vers {{target}}",
         "dragMovedItems_many": "{{count}} éléments déplacés vers {{target}}",
-        "dragMovedItems_other": "{{count}} éléments déplacés vers {{target}}",
         "moveBackFileFailed": "Impossible de déplacer {{name}} : {{error}}",
         "terminal": "Terminal : {{host}} ({{path}})",
         "dragToDesktop": "Glissement de {{name}} vers le bureau",
@@ -4955,8 +4933,6 @@
         "save": "Enregistrer"
       },
       "settingsTitle": "Paramètres des extraits",
-      "settingsDisplayTitle": "Affichage",
-      "settingsBehaviorTitle": "Comportement",
       "typeCommandHint": "S'exécute dans le terminal actif.",
       "typeNoteHint": "Colle dans le terminal actif sans exécuter.",
       "variablesHint": "Variables : $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} pour un secret enregistré",
@@ -5305,7 +5281,6 @@
         "editTitle": "Modifier le tunnel sur {{name}}",
         "saved": "Tunnels enregistrés",
         "saveFailed": "Impossible d'enregistrer les tunnels",
-        "addToHost": "Ajouter un tunnel à l'hôte",
         "addTitle": "Nouveau tunnel sur {{name}}",
         "deleteTitle": "Supprimer ce tunnel ?",
         "deleteHint": "Il sera arrêté et supprimé de l'hôte.",
@@ -6365,7 +6340,6 @@
         "samlIdpIssuerDesc": "Facultatif. Les réponses provenant d’un autre émetteur sont refusées.",
         "samlIdpCert": "Certificat de signature de l’IdP",
         "samlIdpCertDesc": "PEM. Collez plusieurs certificats lors d’un renouvellement de certificat.",
-        "samlSpEntityId": "ID d’entité",
         "samlNameIdFormat": "Format NameID",
         "samlNameIdFormatDesc": "Facultatif. Laissez vide pour laisser le fournisseur d’identité choisir.",
         "samlIdentifierAttr": "Attribut d’identifiant utilisateur",
@@ -7849,13 +7823,9 @@
       },
       "homepage": {
         "addWidget": "Ajouter un widget",
-        "noWidgetsInCategory": "Aucun widget dans cette catégorie",
         "editWidget": "Modifier le widget",
         "zoomIn": "Zoom avant",
         "zoomOut": "Zoom arrière",
-        "resetView": "Réinitialiser la vue",
-        "lockLayout": "Verrouiller la mise en page",
-        "unlockLayout": "Déverrouiller la mise en page",
         "noWidgets": "Ouvrez Personnaliser pour ajouter votre premier widget",
         "openFullView": "Ouvrir la vue complète",
         "previewTitle": "Aperçu de la page d'accueil",
@@ -7994,7 +7964,6 @@
         "gridLayout": "Grille",
         "configureUrl": "Définir une URL dans les paramètres du widget",
         "embedFailed": "Cette page n’a pas pu être ouverte",
-        "embeddedContent": "Contenu intégré",
         "noBookmarks": "Aucun signet",
         "noSections": "Aucune section configurée",
         "noServices": "Aucun service configuré",

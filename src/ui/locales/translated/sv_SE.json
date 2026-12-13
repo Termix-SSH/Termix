@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "onlineCount_one": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} värd",
     "hostCount_other": "{{count}} värdar"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Ingen version av detta tillägg fungerar på denna version av Termix. Uppdatera Termix för att installera det.",
       "needsTermix": "Kräver Termix {{range}}",
       "showUnsupported": "Visa ej stödda ({{count}})",
-      "showMore": "Visa {{count}} till ({{total}} kvar)",
       "memory": {
         "summary": "Minne: {{total}} av {{limit}} | plugins {{plugins}} | {{running}} körs",
         "summaryContainer": "Minne: {{total}} av {{limit}} | plugin RSS {{plugins}}, delat minne räknas i varje | {{running}} körs",
@@ -1863,8 +1860,7 @@
       "factor": "Autentiseringskod",
       "challenge": {
         "enterCode": "Ange verifieringskod",
-        "verify": "Verifiera kod",
-        "backupCodeHint": "Du kan också ange en av dina reservkoder."
+        "verify": "Verifiera kod"
       },
       "enrollment": {
         "title": "TOTP-autentiserare",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Anslut till värdar bakom ett Cloudflare Tunnel med inbyggd WebSocket-transport utan att öppna port 22 mot det offentliga internet.",
         "enableCloudflareTunnel": "Aktivera Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Dirigera SSH-trafik genom Cloudflare Zero Trust (WSS) med värdens huvudadress istället för direkta TCP-anslutningar.",
         "cloudflareTunnelHostname": "Tunnelvärdnamn",
-        "cloudflareTunnelHostnameDesc": "Offentlig domän som dirigeras till din SSH-ursprungstjänst i Cloudflare Tunnel (lämna tomt för att använda värdens huvudadress).",
         "cloudflareTunnelPort": "Tunnelport",
         "cloudflareTunnelPortDesc": "Edge HTTPS/WSS-port på Cloudflare (standard är 443).",
         "cloudflareTunnelClientId": "Service Token Client ID",
@@ -2138,7 +2132,6 @@
         "paste": "Klistra in bild",
         "settingsTitle": "Verktygsfält",
         "upload": "Ladda upp bild",
-        "uploadingImage": "Laddar upp...",
         "tools": "Verktyg"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Aktivera eller inaktivera knappar och ändra deras ordning.",
             "reset": "Återställ",
             "moveUp": "Flytta upp",
-            "moveDown": "Flytta ner",
-            "tmuxHint": "Visas endast när tmux är ansluten"
+            "moveDown": "Flytta ner"
           },
           "keepOpenOnExit": {
             "label": "Behåll fliken öppen vid avslut"
@@ -2451,7 +2443,6 @@
             "label": "Visa alltid historikknapprar",
             "description": "Behåll knapparna för kopiering och borttagning under varje kommando synliga. Stäng av för att endast visa dem vid hovring."
           },
-          "displayTitle": "Skärm",
           "zmodem": {
             "label": "rz- och sz-filöverföringar",
             "description": "Ladda upp och ladda ner filer med rz och sz (lrzsz) direkt i terminalen."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Tillämpa på alla återstående krockar",
         "conflictTypeMismatch": "Kan inte ersätta en annan objekttyp eller en symbolisk länk. Välj Behåll båda istället.",
         "noHostSelected": "Ingen värd vald",
-        "initializingEditor": "Initierar redigerare...",
         "file": "Fil",
         "folder": "Mapp",
         "uploadFile": "Ladda upp fil",
@@ -3072,8 +3062,6 @@
         "rename": "Byt namn",
         "uploading": "Laddar upp...",
         "uploadFilesDone": "{{done}} / {{total}} filer",
-        "uploadingFile": "Laddar upp {{name}}...",
-        "uploadingChunk": "Laddar upp {{name}}: {{percent}}% (del {{chunk}} av {{total}})",
         "fileName": "Filnamn",
         "folderName": "Mappnamn",
         "fileUploadedSuccessfully": "Filen \"{{name}}\" laddades upp",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Misslyckades att kopiera mapp-länk",
         "movedItems_one": "Flyttade {{count}} objekt",
         "movedItems_other": "Flyttade {{count}} objekt",
-        "failedToDeleteItem": "Misslyckades att ta bort objekt",
         "itemRenamedSuccessfully": "{{type}} har bytt namn",
         "failedToRenameItem": "Misslyckades att byta namn på objekt",
         "download": "Ladda ner",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "Filen \"{{name}}\" hittades inte och har tagits bort från nyliga/fästade filer",
         "failedToLoadFile": "Kunde inte ladda filen: {{error}}",
         "serverErrorOccurred": "Ett serverfel inträffade. Försök igen senare.",
-        "autoSaveFailed": "Automatisk sparande misslyckades",
         "fileAutoSaved": "Filen sparades automatiskt",
-        "moveFileFailed": "Kunde inte flytta {{name}}",
         "moveOperationFailed": "Flyttningsoperationen misslyckades",
         "canOnlyCompareFiles": "Kan bara jämföra två filer",
         "comparingFiles": "Jämför filer: {{file1}} och {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Kunde inte häva fästningen av filen",
         "shortcutAddedSuccessfully": "Mappgenvägen \"{{name}}\" lades till",
         "addShortcutFailed": "Kunde inte lägga till genväg",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} objekt",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} objekt",
         "operationCompleted_one": "{{operation}} {{count}} objekt",
         "operationCompleted_other": "{{operation}} {{count}} objekt",
         "downloadFileSuccess": "Filen {{name}} laddades ner",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Dra utanför fönstret för att ladda ner ({{count}} filer)",
         "newFolderDefault": "NyMapp",
         "newFileDefault": "NyFil.txt",
-        "successfullyMovedItems_one": "Flyttade {{count}} objekt till {{target}}",
-        "successfullyMovedItems_other": "Flyttade {{count}} objekt till {{target}}",
         "move": "Flytta",
         "searchInFile": "Sök i fil (Ctrl+F)",
         "showKeyboardShortcuts": "Visa tangentbordsgenvägar",
@@ -3383,7 +3364,6 @@
         "calculating": "Beräknar...",
         "dragOutDownloading": "Sparar till din nedladdningsmapp...",
         "sizeUnavailable": "Otillgänglig",
-        "propertiesTitle": "Egenskaper - {{name}}",
         "currentPermissions": "Nuvarande behörigheter",
         "owner": "Ägare",
         "group": "Grupp",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "Kopierade {{count}} objekt",
         "copiedItems_other": "Kopierade {{count}} objekt",
         "deleteCopiedFileFailed": "Kunde inte ta bort kopian av {{name}}: {{error}}",
-        "dragMovedItems_one": "Flyttade {{count}} objekt till {{target}}",
-        "dragMovedItems_other": "Flyttade {{count}} objekt till {{target}}",
         "moveBackFileFailed": "Kunde inte flytta tillbaka {{name}}: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Drar {{name}} till skrivbordet",
@@ -4845,8 +4823,6 @@
         "save": "Spara"
       },
       "settingsTitle": "Inställningar för kodsnuttar",
-      "settingsDisplayTitle": "Visning",
-      "settingsBehaviorTitle": "Beteende",
       "typeCommandHint": "Körs i den aktiva terminalen.",
       "typeNoteHint": "Klistras in i den aktiva terminalen utan att köras.",
       "variablesHint": "Variabler: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etikett}, {{secret}} för ett sparade hemlighet",
@@ -5192,7 +5168,6 @@
         "editTitle": "Redigera tunnel på {{name}}",
         "saved": "Tunnlar sparade",
         "saveFailed": "Kunde inte spara tunnlar",
-        "addToHost": "Lägg till tunnel till värd",
         "addTitle": "Ny tunnel på {{name}}",
         "deleteTitle": "Ta bort denna tunnel?",
         "deleteHint": "Den stoppas och tas bort från värden.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "Valfritt. Svar från andra utfärdare avvisas.",
         "samlIdpCert": "IdP Signeringscertifikat",
         "samlIdpCertDesc": "PEM. Klistra in fler än ett under ett certifikatbyte.",
-        "samlSpEntityId": "Entitets-ID",
         "samlNameIdFormat": "NameID-format",
         "samlNameIdFormatDesc": "Valfritt. Lämna tomt för att låta identitetsleverantören välja.",
         "samlIdentifierAttr": "Attribut för användaridentifierare",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Lägg till widget",
-        "noWidgetsInCategory": "Inga widgetar i denna kategori",
         "editWidget": "Redigera widget",
         "zoomIn": "Zooma in",
         "zoomOut": "Zooma ut",
-        "resetView": "Återställ vy",
-        "lockLayout": "Lås layout",
-        "unlockLayout": "Lås upp layout",
         "noWidgets": "Öppna Anpassa för att lägga till din första widget",
         "openFullView": "Öppna fullskärmsvy",
         "previewTitle": "Förhandsgranskning av startsida",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Rutnät",
         "configureUrl": "Ange en URL i widgetinställningarna",
         "embedFailed": "Den här sidan kunde inte öppnas",
-        "embeddedContent": "Inbäddat innehåll",
         "noBookmarks": "Inga bokmärken",
         "noSections": "Inga sektioner har konfigurerats",
         "noServices": "Inga tjänster har konfigurerats",

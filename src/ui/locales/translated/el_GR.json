@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "ΣΤΑΘΕΡΗ",
-    "onlineCount_one": "{{count}} συνδεδεμένος",
-    "onlineCount_other": "{{count}} συνδεδεμένοι",
     "hostCount_one": "{{count}} ξενιστής",
     "hostCount_other": "{{count}} ξενιστές"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Κανένα release αυτού του plugin δεν εκτελείται σε αυτή την έκδοση του Termix. Ενημερώστε το Termix για να το εγκαταστήσετε.",
       "needsTermix": "Απαιτεί Termix {{range}}",
       "showUnsupported": "Εμφάνιση μη υποστηριζόμενων ({{count}})",
-      "showMore": "Εμφάνιση {{count}} περισσότερων ({{total}} απομένουν)",
       "memory": {
         "summary": "Μνήμη: {{total}} από {{limit}} | πρόσθετα {{plugins}} | {{running}} ενεργά",
         "summaryContainer": "Μνήμη: {{total}} από {{limit}} | RSS προτύπου {{plugins}}, κοινή μνήμη μετράται σε καθένα | {{running}} σε εκτέλεση",
@@ -1863,8 +1860,7 @@
       "factor": "Κωδικός επαλήθευσης",
       "challenge": {
         "enterCode": "Εισαγωγή κωδικού επαλήθευσης",
-        "verify": "Επαλήθευση Κωδικού",
-        "backupCodeHint": "Μπορείτε επίσης να εισάγετε έναν από τους κωδικούς επείγοντος."
+        "verify": "Επαλήθευση Κωδικού"
       },
       "enrollment": {
         "title": "Επαληθευτής TOTP",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Συνδεθείτε σε hosts πίσω από ένα Cloudflare Tunnel χρησιμοποιώντας το ενσωματωμένο WebSocket transport, χωρίς να ανοίξετε το raw port 22 στο δημόσιο διαδίκτυο.",
         "enableCloudflareTunnel": "Ενεργοποίηση Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Κατευθύνετε την κίνηση SSH μέσω του Cloudflare Zero Trust (WSS) χρησιμοποιώντας τη κύρια διεύθυνση του host αντί για άμεσες TCP sockets.",
         "cloudflareTunnelHostname": "Hostname Tunnel",
-        "cloudflareTunnelHostnameDesc": "Δημόσιο domain που κατευθύνεται στην υπηρεσία SSH origin σας στο Cloudflare Tunnel (αφήστε κενό για να χρησιμοποιηθεί η κύρια διεύθυνση του host).",
         "cloudflareTunnelPort": "Θύρα Tunnel",
         "cloudflareTunnelPortDesc": "Θύρα HTTPS/WSS στο Cloudflare edge (προεπιλογή είναι η 443).",
         "cloudflareTunnelClientId": "Service Token Client ID",
@@ -2138,7 +2132,6 @@
         "paste": "Επικόλληση εικόνας",
         "settingsTitle": "Γραμμή εργαλείων",
         "upload": "Ανέβασμα εικόνας",
-        "uploadingImage": "Ανέβασμα...",
         "tools": "Εργαλεία"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Ενεργοποίηση ή απενεργοποίηση κουμπιών και αλλαγή της σειράς τους.",
             "reset": "Επαναφορά",
             "moveUp": "Μετακίνηση πάνω",
-            "moveDown": "Μετακίνηση κάτω",
-            "tmuxHint": "Εμφανίζεται μόνο όταν το tmux είναι συνδεδεμένο"
+            "moveDown": "Μετακίνηση κάτω"
           },
           "keepOpenOnExit": {
             "label": "Διατήρηση ανοιχτής καρτέλας κατά την έξοδο"
@@ -2451,7 +2443,6 @@
             "label": "Πάντα εμφάνιση κουμπιών ιστορικού",
             "description": "Διατήρηση ορατών των κουμπιών αντιγραφής και διαγραφής κάτω από κάθε εντολή. Απενεργοποιήστε για να εμφανίζονται μόνο όταν περνάτε το ποντίκι από πάνω."
           },
-          "displayTitle": "Οθόνη",
           "zmodem": {
             "label": "Μεταφορές αρχείων rz και sz",
             "description": "Ανέβασμα και λήψη αρχείων με rz και sz (lrzsz) απευθείας στον terminal."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Εφαρμογή σε όλες τις υπόλοιπες συγκρούσεις",
         "conflictTypeMismatch": "Δεν είναι δυνατή η αντικατάσταση διαφορετικού τύπου στοιχείου ή συμβολικού συνδέσμου. Επιλέξτε τη διατήρηση και των δύο.",
         "noHostSelected": "Δεν έχει επιλεγεί υπολογιστής",
-        "initializingEditor": "Εκκίνηση επεξεργαστή...",
         "file": "Αρχείο",
         "folder": "Φάκελος",
         "uploadFile": "Ανέβασμα Αρχείου",
@@ -3072,8 +3062,6 @@
         "rename": "Μετονομασία",
         "uploading": "Ανέβασμα...",
         "uploadFilesDone": "{{done}} / {{total}} αρχεία",
-        "uploadingFile": "Ανέβασμα του {{name}}...",
-        "uploadingChunk": "Ανέβασμα του {{name}}: {{percent}}% (μέρος {{chunk}} από {{total}})",
         "fileName": "Όνομα Αρχείου",
         "folderName": "Όνομα Φακέλου",
         "fileUploadedSuccessfully": "Το αρχείο \"{{name}}\" ανεβήκε με επιτυχία",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Αποτυχία αντιγραφής συνδέσμου φακέλου",
         "movedItems_one": "Μετακινήθηκαν {{count}} στοιχείο",
         "movedItems_other": "Μετακινήθηκαν {{count}} στοιχεία",
-        "failedToDeleteItem": "Αποτυχία διαγραφής στοιχείου",
         "itemRenamedSuccessfully": "Το {{type}} μετονομάστηκε επιτυχώς",
         "failedToRenameItem": "Αποτυχία μετονομασίας στοιχείου",
         "download": "Λήψη",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "Το αρχείο \"{{name}}\" δεν βρέθηκε και έχει αφαιρεθεί από τα πρόσφατα/παραγεμισμένα αρχεία",
         "failedToLoadFile": "Αποτυχία φόρτωσης αρχείου: {{error}}",
         "serverErrorOccurred": "Παρουσιάστηκε σφάλμα διακομιστή. Παρακαλώ προσπαθήστε ξανά αργότερα.",
-        "autoSaveFailed": "Αποτυχία αυτόματης αποθήκευσης",
         "fileAutoSaved": "Το αρχείο αποθηκεύτηκε αυτόματα",
-        "moveFileFailed": "Αποτυχία μετακίνησης του {{name}}",
         "moveOperationFailed": "Αποτυχία λειτουργίας μετακίνησης",
         "canOnlyCompareFiles": "Μπορείτε να συγκρίνετε μόνο δύο αρχεία",
         "comparingFiles": "Σύγκριση αρχείων: {{file1}} και {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Αποτυχία απεπαραγέμισσης αρχείου",
         "shortcutAddedSuccessfully": "Η συντόμευση φακέλου \"{{name}}\" προστέθηκε επιτυχώς",
         "addShortcutFailed": "Αποτυχία προσθήκης συντόμευσης",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} στοιχείο με επιτυχία",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} στοιχεία με επιτυχία",
         "operationCompleted_one": "{{operation}} {{count}} στοιχείο",
         "operationCompleted_other": "{{operation}} {{count}} στοιχεία",
         "downloadFileSuccess": "Το αρχείο {{name}} κατεβάστηκε επιτυχώς",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Σύρετε έξω από το παράθυρο για λήψη ({{count}} αρχεία)",
         "newFolderDefault": "NewFolder",
         "newFileDefault": "NewFile.txt",
-        "successfullyMovedItems_one": "Μετακινήθηκαν με επιτυχία {{count}} στοιχείο στο {{target}}",
-        "successfullyMovedItems_other": "Μετακινήθηκαν με επιτυχία {{count}} στοιχεία στο {{target}}",
         "move": "Μετακίνηση",
         "searchInFile": "Αναζήτηση στο αρχείο (Ctrl+F)",
         "showKeyboardShortcuts": "Εμφάνιση συντομεύσεων πληκτρολογίου",
@@ -3383,7 +3364,6 @@
         "calculating": "Υπολογισμός...",
         "dragOutDownloading": "Αποθήκευση στον φάκελο Λήψεις...",
         "sizeUnavailable": "Μη διαθέσιμο",
-        "propertiesTitle": "Ιδιότητες - {{name}}",
         "currentPermissions": "Τρέχοντα δικαιώματα",
         "owner": "Ιδιοκτήτης",
         "group": "Ομάδα",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "Αντιγράφηκε {{count}} στοιχείο",
         "copiedItems_other": "Αντιγράφηκαν {{count}} στοιχεία",
         "deleteCopiedFileFailed": "Αδυναμία διαγραφής του αντιγράφου του {{name}}: {{error}}",
-        "dragMovedItems_one": "Μετακινήθηκε {{count}} στοιχείο στο {{target}}",
-        "dragMovedItems_other": "Μετακινήθηκαν {{count}} στοιχεία στο {{target}}",
         "moveBackFileFailed": "Αδυναμία επαναφοράς του {{name}}: {{error}}",
         "terminal": "Τερματικό: {{host}} ({{path}})",
         "dragToDesktop": "Σύρσιμο του {{name}} στην επιφάνεια εργασίας",
@@ -4845,8 +4823,6 @@
         "save": "Αποθήκευση"
       },
       "settingsTitle": "Ρυθμίσεις αποσπασμάτων",
-      "settingsDisplayTitle": "Εμφάνιση",
-      "settingsBehaviorTitle": "Συμπεριφορά",
       "typeCommandHint": "Εκτελείται στον ενεργό τερματικό.",
       "typeNoteHint": "Επικολλάται στον ενεργό τερματικό χωρίς εκτέλεση.",
       "variablesHint": "Μεταβλητές: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Ετικέτα}, {{secret}} για αποθηκευμένο μυστικό",
@@ -5192,7 +5168,6 @@
         "editTitle": "Επεξεργασία σήραγγας στο {{name}}",
         "saved": "Οι σήραγγες αποθηκεύτηκαν",
         "saveFailed": "Αδυναμία αποθήκευσης των σηράγγων",
-        "addToHost": "Προσθήκη σήραγγας στο host",
         "addTitle": "Νέα σήραγγα στο {{name}}",
         "deleteTitle": "Διαγραφή αυτής της σήραγγας;",
         "deleteHint": "Θα σταματήσει και θα αφαιρεθεί από το host.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "Προαιρετικό. Οι απαντήσεις από οποιονδήποτε άλλο εκδότη απορρίπτονται.",
         "samlIdpCert": "Πιστοποιητικό Υπογραφής IdP",
         "samlIdpCertDesc": "PEM. Επικολλήστε περισσότερα από ένα κατά τη διάρκεια αλλαγής πιστοποιητικού.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "Μορφή NameID",
         "samlNameIdFormatDesc": "Προαιρετικό. Αφήστε το κενό για να επιλέξει ο πάροχος ταυτότητας.",
         "samlIdentifierAttr": "Ιδιότητα Αναγνωριστικού Χρήστη",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Προσθήκη widget",
-        "noWidgetsInCategory": "Δεν υπάρχουν widgets σε αυτή την κατηγορία",
         "editWidget": "Επεξεργασία widget",
         "zoomIn": "Μεγέθυνση",
         "zoomOut": "Σμίκρυνση",
-        "resetView": "Επαναφορά προβολής",
-        "lockLayout": "Κλείδωμα διάταξης",
-        "unlockLayout": "Ξεκλείδωμα διάταξης",
         "noWidgets": "Ανοίξτε την επιλογή Προσαρμογή για να προσθέσετε το πρώτο σας widget",
         "openFullView": "Άνοιγμα πλήρους προβολής",
         "previewTitle": "Προεπισκόπηση αρχικής σελίδας",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Πλέγμα",
         "configureUrl": "Ορίστε ένα URL στις ρυθμίσεις του widget",
         "embedFailed": "Αυτή η σελίδα δεν μπόρεσε να ανοίξει",
-        "embeddedContent": "Ενσωματωμένο περιεχόμενο",
         "noBookmarks": "Χωρίς σελιδοδείκτες",
         "noSections": "Δεν έχουν οριστεί ενότητες",
         "noServices": "Δεν έχουν οριστεί υπηρεσίες",

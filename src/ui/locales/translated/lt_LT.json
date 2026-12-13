@@ -1073,10 +1073,8 @@
   },
   "dashboardTab": {
     "stable": "STABILUS",
-    "onlineCount_one": "{{count}} prisijungęs",
     "onlineCount_few": "{{count}} prisijungę",
     "onlineCount_many": "{{count}} prisijungusių",
-    "onlineCount_other": "{{count}} prisijungę",
     "hostCount_one": "{{count}} serveris",
     "hostCount_few": "{{count}} serveriai",
     "hostCount_many": "{{count}} serverių",
@@ -1743,7 +1741,6 @@
       "unsupportedHint": "Šio priedo nėra išleista šiai Termix versijai. Atnaujinkite Termix, kad galėtumėte jį įdiegti.",
       "needsTermix": "Reikia Termix {{range}}",
       "showUnsupported": "Rodyti nepalaikomus ({{count}})",
-      "showMore": "Rodyti dar {{count}} (liko {{total}})",
       "memory": {
         "summary": "Atmintis: {{total}} iš {{limit}} | papildiniai {{plugins}} | {{running}} veikia",
         "summaryContainer": "Atmintis: {{total}} iš {{limit}} | įskiepio RSS {{plugins}}, bendra atmintis skaičiuojama kiekvienoje | {{running}} vykdoma",
@@ -1963,8 +1960,7 @@
       "factor": "Autentifikatoriaus kodas",
       "challenge": {
         "enterCode": "Įveskite patvirtinimo kodą",
-        "verify": "Patvirtinti kodą",
-        "backupCodeHint": "Taip pat galite įvesti vieną iš savo atsarginių kodų."
+        "verify": "Patvirtinti kodą"
       },
       "enrollment": {
         "title": "TOTP autentifikatorius",
@@ -2123,11 +2119,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Prisijunkite prie serverių, esančių už Cloudflare Tunnel, naudodami natyvų WebSocket perdavimą, neatidarydami 22 prievado viešajam internetui.",
         "enableCloudflareTunnel": "Įjungti Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Maršrutizuokite SSH srautą per Cloudflare Zero Trust (WSS) naudodami pagrindinį serverio adresą, o ne tiesioginius TCP lizdus.",
         "cloudflareTunnelHostname": "Tunelio pavadinimas",
-        "cloudflareTunnelHostnameDesc": "Viešas domenas, nukreiptas į jūsų SSH kilmės tarnybą Cloudflare Tunnel (palikite tuščią, jei norite naudoti pagrindinį serverio adresą).",
         "cloudflareTunnelPort": "Tunelio prievadas",
         "cloudflareTunnelPortDesc": "Cloudflare HTTPS/WSS prievadas (numatytasis – 443).",
         "cloudflareTunnelClientId": "Tarnybos žetono kliento ID",
@@ -2242,7 +2236,6 @@
         "paste": "Įklijuoti paveikslėlį",
         "settingsTitle": "Įrankių juosta",
         "upload": "Įkelti paveikslėlį",
-        "uploadingImage": "Įkeliamas...",
         "tools": "Įrankiai"
       },
       "history": {
@@ -2530,8 +2523,7 @@
             "description": "Įjunkite arba išjunkite mygtukus ir pakeiskite jų tvarką.",
             "reset": "Atstatyti",
             "moveUp": "Perkelti aukštyn",
-            "moveDown": "Perkelti žemyn",
-            "tmuxHint": "Rodoma tik prijungus tmux"
+            "moveDown": "Perkelti žemyn"
           },
           "keepOpenOnExit": {
             "label": "Išėjus palikti skirtuką atidarytą"
@@ -2557,7 +2549,6 @@
             "label": "Visada rodyti istorijos mygtukus",
             "description": "Palikti kopijavimo ir šalinimo mygtukus po kiekviena komanda matomus. Išjungus, jie bus rodomi tik užvedus pelę."
           },
-          "displayTitle": "Ekrano nustatymai",
           "zmodem": {
             "label": "rz ir sz failų perdavimai",
             "description": "Įkelkite ir atsisiųskite failus naudodami rz ir sz (lrzsz) tiesiai terminale."
@@ -3155,7 +3146,6 @@
         "conflictApplyToAll": "Taikyti visiems likusiams konfliktams",
         "conflictTypeMismatch": "Negalima perrašyti skirtingo tipo elemento ar simbolinės nuorodos. Vietoj to pasirinkite „Išsaugoti abu“.",
         "noHostSelected": "Nepasirinktas serveris",
-        "initializingEditor": "Redaktorius inicializuojamas...",
         "file": "Failas",
         "folder": "Aplankas",
         "uploadFile": "Įkelti failą",
@@ -3202,8 +3192,6 @@
         "rename": "Pervadinti",
         "uploading": "Įkeliamas...",
         "uploadFilesDone": "{{done}} / {{total}} failų",
-        "uploadingFile": "Įkeliamas {{name}}...",
-        "uploadingChunk": "Įkeliamas {{name}}: {{percent}}% (dalys {{chunk}} iš {{total}})",
         "fileName": "Failo pavadinimas",
         "folderName": "Aplanko pavadinimas",
         "fileUploadedSuccessfully": "Failas „{{name}}“ sėkmingai įkeltas",
@@ -3375,7 +3363,6 @@
         "movedItems_few": "Perkelti {{count}} elementai",
         "movedItems_many": "Perkelti {{count}} elementų",
         "movedItems_other": "Perkelti {{count}} elementų",
-        "failedToDeleteItem": "Nepavyko ištrinti elemento",
         "itemRenamedSuccessfully": "{{type}} sėkmingai pervadintas",
         "failedToRenameItem": "Nepavyko pervadinti elemento",
         "download": "Atsisiųsti",
@@ -3500,9 +3487,7 @@
         "fileNotFoundAndRemoved": "Failas „{{name}}“ nerastas ir pašalintas iš naujausių / prisegti failų sąrašo",
         "failedToLoadFile": "Nepavyko įkelti failo: {{error}}",
         "serverErrorOccurred": "Įvyko serverio klaida. Bandykite vėliau.",
-        "autoSaveFailed": "Nepavyko automatiškai išsaugoti",
         "fileAutoSaved": "Failas automatiškai išsaugotas",
-        "moveFileFailed": "Nepavyko perkelti „{{name}}“",
         "moveOperationFailed": "Perkėlimo operacija nepavyko",
         "canOnlyCompareFiles": "Galima lyginti tik du failus",
         "comparingFiles": "Failų lyginimas: {{file1}} ir {{file2}}",
@@ -3513,10 +3498,8 @@
         "unpinFileFailed": "Nepavyko atsegti failo",
         "shortcutAddedSuccessfully": "Aplanko nuoroda „{{name}}“ sėkmingai pridėta",
         "addShortcutFailed": "Nepavyko pridėti nuorodos",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} elementas sėkmingai",
         "operationCompletedSuccessfully_few": "{{operation}} {{count}} elementai sėkmingai",
         "operationCompletedSuccessfully_many": "{{operation}} {{count}} elementų sėkmingai",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} elementų sėkmingai",
         "operationCompleted_one": "{{operation}} {{count}} elementas",
         "operationCompleted_few": "{{operation}} {{count}} elementai",
         "operationCompleted_many": "{{operation}} {{count}} elementų",
@@ -3533,10 +3516,8 @@
         "dragOutsideToDownload_other": "Vilkite už lango ribų, kad atsisiųstumėte ({{count}} failų)",
         "newFolderDefault": "NaujasAplankas",
         "newFileDefault": "NaujasFailas.txt",
-        "successfullyMovedItems_one": "Sėkmingai perkeltas {{count}} elementas į {{target}}",
         "successfullyMovedItems_few": "Sėkmingai perkelti {{count}} elementai į {{target}}",
         "successfullyMovedItems_many": "Sėkmingai perkelti {{count}} elementų į {{target}}",
-        "successfullyMovedItems_other": "Sėkmingai perkelti {{count}} elementų į {{target}}",
         "move": "Perkelti",
         "searchInFile": "Ieškoti faile (Ctrl+F)",
         "showKeyboardShortcuts": "Rodyti klaviatūros trumpinius",
@@ -3571,7 +3552,6 @@
         "calculating": "Skaičiuojama...",
         "dragOutDownloading": "Išsaugoma į „Downloads“ aplanką...",
         "sizeUnavailable": "Nepasiekiamas",
-        "propertiesTitle": "Savybės – {{name}}",
         "currentPermissions": "Dabartinės teisės",
         "owner": "Savininkas",
         "group": "Grupė",
@@ -3610,10 +3590,8 @@
         "copiedItems_many": "Nukopijuota {{count}} elementų",
         "copiedItems_other": "Nukopijuota {{count}} elementų",
         "deleteCopiedFileFailed": "Nepavyko ištrinti {{name}} kopijos: {{error}}",
-        "dragMovedItems_one": "{{count}} elementas perkeltas į {{target}}",
         "dragMovedItems_few": "{{count}} elementai perkelti į {{target}}",
         "dragMovedItems_many": "{{count}} elementų perkelta į {{target}}",
-        "dragMovedItems_other": "{{count}} elementų perkelta į {{target}}",
         "moveBackFileFailed": "Nepavyko grąžinti {{name}}: {{error}}",
         "terminal": "Terminalas: {{host}} ({{path}})",
         "dragToDesktop": "Vilamas {{name}} į darbalaukį",
@@ -5065,8 +5043,6 @@
         "save": "Išsaugoti"
       },
       "settingsTitle": "Užrašų nustatymai",
-      "settingsDisplayTitle": "Rodinys",
-      "settingsBehaviorTitle": "Elgsena",
       "typeCommandHint": "Vykdoma aktyvioje terminale.",
       "typeNoteHint": "Įklijuojama į aktyvią terminalą nevykdoma.",
       "variablesHint": "Kintamieji: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etiketė}, {{secret}} išsaugotam slaptažodžiui",
@@ -5418,7 +5394,6 @@
         "editTitle": "Redaguoti tunelį serveryje {{name}}",
         "saved": "Tuneliai išsaugoti",
         "saveFailed": "Nepavyko išsaugoti tunelių",
-        "addToHost": "Pridėti tunelį prie serverio",
         "addTitle": "Naujas tunelis serveryje {{name}}",
         "deleteTitle": "Pašalinti šį tunelį?",
         "deleteHint": "Jis bus sustabdytas ir pašalintas iš serverio.",
@@ -6490,7 +6465,6 @@
         "samlIdpIssuerDesc": "Pasirinktinai. Atsakymai iš bet kurio kito išdavėjo bus atmesti.",
         "samlIdpCert": "IdP parašymo sertifikatas",
         "samlIdpCertDesc": "PEM. Sertifikato keitimo metu įklijuokite daugiau nei vieną.",
-        "samlSpEntityId": "Entiteto ID",
         "samlNameIdFormat": "NameID formatas",
         "samlNameIdFormatDesc": "Pasirinktinai. Palikite tuščią, kad tapatybės teikėjas galėtų pasirinkti.",
         "samlIdentifierAttr": "Vartotojo identifikatoriaus atributas",
@@ -7988,13 +7962,9 @@
       },
       "homepage": {
         "addWidget": "Pridėti valdiklį",
-        "noWidgetsInCategory": "Šioje kategorijoje nėra valdiklių",
         "editWidget": "Redaguoti valdiklį",
         "zoomIn": "Priartinti",
         "zoomOut": "Atitolinti",
-        "resetView": "Atstatyti vaizdą",
-        "lockLayout": "Užrakinti išdėstymą",
-        "unlockLayout": "Atrakinti išdėstymą",
         "noWidgets": "Atidarykite „Pritaikyti“, kad pridėtumėte pirmąjį valdiklį",
         "openFullView": "Atidaryti pilną rodinį",
         "previewTitle": "Pradinio puslapio peržiūra",
@@ -8133,7 +8103,6 @@
         "gridLayout": "Tinklelis",
         "configureUrl": "Nustatykite URL valdiklio nustatymuose",
         "embedFailed": "Šios puslapio atidaryti nepavyko",
-        "embeddedContent": "Įterptas turinys",
         "noBookmarks": "Nėra žymių",
         "noSections": "Nėra sukonfigūruotų skyrių",
         "noServices": "Nėra sukonfigūruotų paslaugų",

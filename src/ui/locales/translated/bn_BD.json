@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "স্থিতিশীল",
-    "onlineCount_one": "{{count}} অনলাইন",
-    "onlineCount_other": "{{count}} অনলাইন",
     "hostCount_one": "{{count}} হোস্ট",
     "hostCount_other": "{{count}} হোস্ট"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "এই প্লাগইনের কোনো রিলিজ এই Termix ভার্সনে চলে না। এটি ইনস্টল করতে Termix আপডেট করুন।",
       "needsTermix": "Termix {{range}} প্রয়োজন",
       "showUnsupported": "অসমর্থিত দেখান ({{count}})",
-      "showMore": "{{count}} আরও দেখান ({{total}} বাকি)",
       "memory": {
         "summary": "মেমোরি: {{limit}} এর মধ্যে {{total}} | প্লাগইন {{plugins}} | {{running}} চলছে",
         "summaryContainer": "মেমোরি: {{limit}} এর মধ্যে {{total}} | প্লাগইন RSS {{plugins}}, শেয়ার্ড মেমোরি প্রতিটিতে গণনা করা হয়েছে | {{running}} চলমান",
@@ -1863,8 +1860,7 @@
       "factor": "অথেন্টিকেটর কোড",
       "challenge": {
         "enterCode": "ভেরিফিকেশন কোড লিখুন",
-        "verify": "কোড যাচাই করুন",
-        "backupCodeHint": "আপনি আপনার ব্যাকআপ কোডগুলোর যেকোনো একটিও লিখতে পারেন।"
+        "verify": "কোড যাচাই করুন"
       },
       "enrollment": {
         "title": "TOTP অথেন্টিকেটর",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "পাবলিক ইন্টারনেটে র‍aw পোর্ট 22 খোলা ছাড়াই নেটিভ WebSocket ট্রান্সপোর্ট ব্যবহার করে Cloudflare টানেলের পেছনের হোস্টগুলোর সাথে সংযোগ স্থাপন করুন।",
         "enableCloudflareTunnel": "Cloudflare টানেল সক্রিয় করুন",
         "enableCloudflareTunnelDesc": "ডাইরেক্ট TCP সকেটের পরিবর্তে হোস্টের প্রধান ঠিকানা ব্যবহার করে Cloudflare Zero Trust (WSS) এর মাধ্যমে SSH ট্রাফিক রাউট করুন।",
         "cloudflareTunnelHostname": "টানেল হোস্টনেম",
-        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel-এ আপনার SSH মূল সেবাতে রাউট করা পাবলিক ডোমেইন (হোস্টের প্রধান ঠিকানা ব্যবহার করতে খালি রাখুন)।",
         "cloudflareTunnelPort": "টানেল পোর্ট",
         "cloudflareTunnelPortDesc": "Cloudflare-এর এজ HTTPS/WSS পোর্ট (ডিফল্ট ৪৪৩)।",
         "cloudflareTunnelClientId": "সার্ভিস টোকেন ক্লায়েন্ট আইডি",
@@ -2138,7 +2132,6 @@
         "paste": "ইমেজ পেস্ট করুন",
         "settingsTitle": "টুলবার",
         "upload": "ইমেজ আপলোড করুন",
-        "uploadingImage": "আপলোড হচ্ছে...",
         "tools": "টুলস"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "বাটন চালু বা বন্ধ করুন এবং তাদের ক্রম পরিবর্তন করুন।",
             "reset": "রিসেট",
             "moveUp": "উপরে সরান",
-            "moveDown": "নিচে সরান",
-            "tmuxHint": "শুধুমাত্র tmux সংযুক্ত থাকাকালীন প্রদর্শিত হয়"
+            "moveDown": "নিচে সরান"
           },
           "keepOpenOnExit": {
             "label": "বের হওয়ার সময় ট্যাব খোলা রাখুন"
@@ -2451,7 +2443,6 @@
             "label": "সর্বদা ইতিহাস বাটন দেখান",
             "description": "প্রতিটি কমান্ডের নিচের কপি এবং মুছে ফেলার বাটন সর্বদা দৃশ্যমান রাখুন। শুধুমাত্র হোভার করলে দেখানোর জন্য বন্ধ করুন।"
           },
-          "displayTitle": "ডিসপ্লে",
           "zmodem": {
             "label": "rz এবং sz ফাইল স্থানান্তর",
             "description": "টার্মিনালে সরাসরি rz এবং sz (lrzsz) ব্যবহার করে ফাইল আপলোড এবং ডাউনলোড করুন।"
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "বাকি থাকা সমস্ত সংঘাতে প্রয়োগ করুন",
         "conflictTypeMismatch": "ভিন্ন আইটেম টাইপ বা সিম্বলিক লিংক ওভাররাইট করা যায় না। এর পরিবর্তে উভয়ই রাখুন নির্বাচন করুন।",
         "noHostSelected": "কোনো হোস্ট নির্বাচন করা হয়নি",
-        "initializingEditor": "এডিটর ইনিশিয়ালাইজ করা হচ্ছে...",
         "file": "ফাইল",
         "folder": "ফোল্ডার",
         "uploadFile": "ফাইল আপলোড করুন",
@@ -3072,8 +3062,6 @@
         "rename": "নাম পরিবর্তন",
         "uploading": "আপলোড করা হচ্ছে...",
         "uploadFilesDone": "{{done}} / {{total}} ফাইল",
-        "uploadingFile": "{{name}} আপলোড করা হচ্ছে...",
-        "uploadingChunk": "{{name}} আপলোড করা হচ্ছে: {{percent}}% ({{total}} এর মধ্যে {{chunk}} অংশ)",
         "fileName": "ফাইলের নাম",
         "folderName": "ফোল্ডারের নাম",
         "fileUploadedSuccessfully": "ফাইল \"{{name}}\" সফলভাবে আপলোড করা হয়েছে",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "ফোল্ডারের লিংক কপি করতে ব্যর্থ হয়েছে",
         "movedItems_one": "{{count}} আইটেম সরানো হয়েছে",
         "movedItems_other": "{{count}} আইটেম সরানো হয়েছে",
-        "failedToDeleteItem": "আইটেম মুছে ফেলতে ব্যর্থ হয়েছে",
         "itemRenamedSuccessfully": "{{type}} সফলভাবে পুনরায় নামকরণ করা হয়েছে",
         "failedToRenameItem": "আইটেম পুনরায় নামকরণ করতে ব্যর্থ হয়েছে",
         "download": "ডাউনলোড",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "ফাইল \"{{name}}\" পাওয়া যায়নি এবং সাম্প্রতিক/পিন করা ফাইল থেকে সরিয়ে নেওয়া হয়েছে",
         "failedToLoadFile": "ফাইল লোড করতে ব্যর্থ হয়েছে: {{error}}",
         "serverErrorOccurred": "সার্ভার ত্রুটি হয়েছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
-        "autoSaveFailed": "স্বয়ংক্রিয় সংরক্ষণ ব্যর্থ হয়েছে",
         "fileAutoSaved": "ফাইল স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে",
-        "moveFileFailed": "{{name}} সরানো ব্যর্থ হয়েছে",
         "moveOperationFailed": "সরানো অপারেশন ব্যর্থ হয়েছে",
         "canOnlyCompareFiles": "শুধুমাত্র দুটি ফাইল তুলনা করা যায়",
         "comparingFiles": "ফাইল তুলনা করা হচ্ছে: {{file1}} এবং {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "ফাইল আনপিন করতে ব্যর্থ হয়েছে",
         "shortcutAddedSuccessfully": "ফোল্ডার শর্টকাট \"{{name}}\" সফলভাবে যোগ করা হয়েছে",
         "addShortcutFailed": "শর্টকাট যোগ করতে ব্যর্থ হয়েছে",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} আইটেম সফলভাবে",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} আইটেম সফলভাবে",
         "operationCompleted_one": "{{operation}} {{count}} আইটেম",
         "operationCompleted_other": "{{operation}} {{count}} আইটেম",
         "downloadFileSuccess": "ফাইল {{name}} সফলভাবে ডাউনলোড হয়েছে",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "ডাউনলোড করতে উইন্ডোর বাইরে টেনে আনুন ({{count}} ফাইল)",
         "newFolderDefault": "নতুনফোল্ডার",
         "newFileDefault": "নতুনফাইল.txt",
-        "successfullyMovedItems_one": "{{target}}-এ {{count}} আইটেম সফলভাবে সরানো হয়েছে",
-        "successfullyMovedItems_other": "{{target}}-এ {{count}} আইটেম সফলভাবে সরানো হয়েছে",
         "move": "সরান",
         "searchInFile": "ফাইলে অনুসন্ধান করুন (Ctrl+F)",
         "showKeyboardShortcuts": "কীবোর্ড শর্টকাট দেখান",
@@ -3383,7 +3364,6 @@
         "calculating": "গণনা করা হচ্ছে...",
         "dragOutDownloading": "আপনার ডাউনলোড ফোল্ডারে সংরক্ষণ করা হচ্ছে...",
         "sizeUnavailable": "অনুপলব্ধ",
-        "propertiesTitle": "বৈশিষ্ট্য - {{name}}",
         "currentPermissions": "বর্তমান অনুমতি",
         "owner": "মালিক",
         "group": "গ্রুপ",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "{{count}}টি আইটেম কপি করা হয়েছে",
         "copiedItems_other": "{{count}}টি আইটেম কপি করা হয়েছে",
         "deleteCopiedFileFailed": "{{name}} এর কপি মুছে ফেলা যায়নি: {{error}}",
-        "dragMovedItems_one": "{{count}}টি আইটেম {{target}} এ সরানো হয়েছে",
-        "dragMovedItems_other": "{{count}}টি আইটেম {{target}} এ সরানো হয়েছে",
         "moveBackFileFailed": "{{name}} ফিরিয়ে আনা যায়নি: {{error}}",
         "terminal": "টার্মিনাল: {{host}} ({{path}})",
         "dragToDesktop": "{{name}} ডেস্কটপে টেনে আনা হচ্ছে",
@@ -4845,8 +4823,6 @@
         "save": "সংরক্ষণ করুন"
       },
       "settingsTitle": "স্নিপেট সেটিংস",
-      "settingsDisplayTitle": "ডিসপ্লে",
-      "settingsBehaviorTitle": "আচরণ",
       "typeCommandHint": "এটি সক্রিয় টার্মিনালে চলে।",
       "typeNoteHint": "এটি সক্রিয় টার্মিনালে পেস্ট করে, কিন্তু চালায় না।",
       "variablesHint": "ভেরিয়েবল: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, সংরক্ষিত গোপন তথ্যের জন্য {{secret}}",
@@ -5192,7 +5168,6 @@
         "editTitle": "{{name}}-এ টিউনেল সম্পাদন",
         "saved": "টিউনেল সংরক্ষিত হয়েছে",
         "saveFailed": "টিউনেল সংরক্ষণ করা যায়নি",
-        "addToHost": "হোস্টে টিউনেল যোগ করুন",
         "addTitle": "{{name}}-এ নতুন টিউনেল",
         "deleteTitle": "এই টিউনেলটি মুছে ফেলবেন?",
         "deleteHint": "এটি বন্ধ হয়ে যাবে এবং হোস্ট থেকে সরিয়ে নেওয়া হবে।",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "ঐচ্ছিক। অন্য কোনো ইস্যুয়ারের উত্তর প্রত্যাখ্যান করা হবে।",
         "samlIdpCert": "IdP সাইনিং সার্টিফিকেট",
         "samlIdpCertDesc": "PEM। সার্টিফিকেট পরিবর্তনের সময় একাধিক সার্টিফিকেট পেস্ট করুন।",
-        "samlSpEntityId": "এন্টিটি আইডি",
         "samlNameIdFormat": "NameID ফরম্যাট",
         "samlNameIdFormatDesc": "ঐচ্ছিক। আইডেন্টিটি প্রোভাইডারকে বেছে নিতে দিতে খালি রাখুন।",
         "samlIdentifierAttr": "ব্যবহারকারী শনাক্তকারী অ্যাট্রিবিউট",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "উইজেট যোগ করুন",
-        "noWidgetsInCategory": "এই ক্যাটাগরিতে কোনো উইজেট নেই",
         "editWidget": "উইজেট সম্পাদনা করুন",
         "zoomIn": "জুম ইন",
         "zoomOut": "জুম আউট",
-        "resetView": "ভিউ রিসেট করুন",
-        "lockLayout": "লেআউট লক করুন",
-        "unlockLayout": "লেআউট আনলক করুন",
         "noWidgets": "আপনার প্রথম উইজেট যোগ করতে কাস্টমাইজ খুলুন",
         "openFullView": "ফুল ভিউ খুলুন",
         "previewTitle": "হোমপেজ প্রিভিউ",
@@ -7855,7 +7825,6 @@
         "gridLayout": "গ্রিড",
         "configureUrl": "উইজেট সেটিংসে একটি URL সেট করুন",
         "embedFailed": "এই পৃষ্ঠাটি খোলা যায়নি",
-        "embeddedContent": "এমবেডেড কন্টেন্ট",
         "noBookmarks": "কোনো বুকমার্ক নেই",
         "noSections": "কোনো সেকশন সেটআপ করা নেই",
         "noServices": "কোনো সার্ভিস সেটআপ করা নেই",

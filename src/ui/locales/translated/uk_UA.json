@@ -1073,10 +1073,8 @@
   },
   "dashboardTab": {
     "stable": "СТАБІЛЬНА",
-    "onlineCount_one": "{{count}} онлайн",
     "onlineCount_few": "{{count}} онлайн",
     "onlineCount_many": "{{count}} онлайн",
-    "onlineCount_other": "{{count}} онлайн",
     "hostCount_one": "{{count}} хост",
     "hostCount_few": "{{count}} хости",
     "hostCount_many": "{{count}} хостів",
@@ -1743,7 +1741,6 @@
       "unsupportedHint": "На цій версії Termix немає випуску цього плагіна, який працює. Оновіть Termix, щоб встановити його.",
       "needsTermix": "Потрібна Termix {{range}}",
       "showUnsupported": "Показати несумісні ({{count}})",
-      "showMore": "Показати ще {{count}} (залишилося {{total}})",
       "memory": {
         "summary": "Пам'ять: {{total}} з {{limit}} | плагіни {{plugins}} | {{running}} працює",
         "summaryContainer": "Пам’ять: {{total}} з {{limit}} | RSS плагінів {{plugins}}, спільна пам’ять врахована для кожного | {{running}} працює",
@@ -1963,8 +1960,7 @@
       "factor": "Код автентифікатора",
       "challenge": {
         "enterCode": "Введіть код підтвердження",
-        "verify": "Перевірити код",
-        "backupCodeHint": "Ви також можете ввести один із ваших резервних кодів."
+        "verify": "Перевірити код"
       },
       "enrollment": {
         "title": "Автентифікатор TOTP",
@@ -2123,11 +2119,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Підключення до хостів за Cloudflare Tunnel за допомогою нативного транспорту WebSocket без відкриття порту 22 для публічного інтернету.",
         "enableCloudflareTunnel": "Увімкнути Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Маршрутизація SSH-трафіку через Cloudflare Zero Trust (WSS) за основною адресою хоста замість прямих TCP-з'єднань.",
         "cloudflareTunnelHostname": "Ім'я хоста тунелю",
-        "cloudflareTunnelHostnameDesc": "Публічний домен, маршрутизований до вашого SSH-сервісу в Cloudflare Tunnel (залиште порожнім, щоб використовувати основну адресу хоста).",
         "cloudflareTunnelPort": "Порт тунелю",
         "cloudflareTunnelPortDesc": "Порт HTTPS/WSS на Cloudflare (за замовчуванням 443).",
         "cloudflareTunnelClientId": "ID клієнта сервісного токена",
@@ -2242,7 +2236,6 @@
         "paste": "Вставити зображення",
         "settingsTitle": "Панель інструментів",
         "upload": "Завантажити зображення",
-        "uploadingImage": "Завантаження...",
         "tools": "Інструменти"
       },
       "history": {
@@ -2530,8 +2523,7 @@
             "description": "Увімкніть або вимкніть кнопки та змініть їхній порядок.",
             "reset": "Скинути",
             "moveUp": "Перемістити вгору",
-            "moveDown": "Перемістити вниз",
-            "tmuxHint": "Відображається лише під час підключення до tmux"
+            "moveDown": "Перемістити вниз"
           },
           "keepOpenOnExit": {
             "label": "Залишати вкладку відкритою після виходу"
@@ -2557,7 +2549,6 @@
             "label": "Завжди показувати кнопки історії",
             "description": "Залишати кнопки копіювання та видалення під кожною командою видимими. Вимкніть, щоб показувати їх лише при наведенні."
           },
-          "displayTitle": "Дисплей",
           "zmodem": {
             "label": "Передача файлів rz та sz",
             "description": "Завантажуйте та завантажуйте файли за допомогою rz та sz (lrzsz) прямо в терміналі."
@@ -3155,7 +3146,6 @@
         "conflictApplyToAll": "Застосувати до всіх решти конфліктів",
         "conflictTypeMismatch": "Неможливо перезаписати елемент іншого типу або символьне посилання. Натомість оберіть Зберегти обидва.",
         "noHostSelected": "Хост не вибрано",
-        "initializingEditor": "Ініціалізація редактора...",
         "file": "Файл",
         "folder": "Тека",
         "uploadFile": "Завантажити файл",
@@ -3202,8 +3192,6 @@
         "rename": "Перейменувати",
         "uploading": "Завантаження...",
         "uploadFilesDone": "{{done}} / {{total}} файлів",
-        "uploadingFile": "Завантаження {{name}}...",
-        "uploadingChunk": "Завантаження {{name}}: {{percent}}% (частина {{chunk}} з {{total}})",
         "fileName": "Назва файлу",
         "folderName": "Назва теки",
         "fileUploadedSuccessfully": "Файл \"{{name}}\" успішно завантажено",
@@ -3375,7 +3363,6 @@
         "movedItems_few": "Переміщено {{count}} елементи",
         "movedItems_many": "Переміщено {{count}} елементів",
         "movedItems_other": "Переміщено {{count}} елементів",
-        "failedToDeleteItem": "Не вдалося видалити елемент",
         "itemRenamedSuccessfully": "{{type}} успішно перейменовано",
         "failedToRenameItem": "Не вдалося перейменувати елемент",
         "download": "Завантажити",
@@ -3500,9 +3487,7 @@
         "fileNotFoundAndRemoved": "Файл «{{name}}» не знайдено та видалено зі списку недавніх/закріплених файлів",
         "failedToLoadFile": "Не вдалося завантажити файл: {{error}}",
         "serverErrorOccurred": "Сталася помилка сервера. Спробуйте пізніше.",
-        "autoSaveFailed": "Не вдалося виконати автозбереження",
         "fileAutoSaved": "Файл автоматично збережено",
-        "moveFileFailed": "Не вдалося перемістити «{{name}}»",
         "moveOperationFailed": "Не вдалося виконати операцію переміщення",
         "canOnlyCompareFiles": "Можна порівнювати лише два файли",
         "comparingFiles": "Порівняння файлів: {{file1}} та {{file2}}",
@@ -3513,10 +3498,8 @@
         "unpinFileFailed": "Не вдалося відкріпити файл",
         "shortcutAddedSuccessfully": "Ярлик до папки «{{name}}» успішно додано",
         "addShortcutFailed": "Не вдалося додати ярлик",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} елемент успішно",
         "operationCompletedSuccessfully_few": "{{operation}} {{count}} елементи успішно",
         "operationCompletedSuccessfully_many": "{{operation}} {{count}} елементів успішно",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} елементів успішно",
         "operationCompleted_one": "{{operation}} {{count}} елемент",
         "operationCompleted_few": "{{operation}} {{count}} елементи",
         "operationCompleted_many": "{{operation}} {{count}} елементів",
@@ -3533,10 +3516,8 @@
         "dragOutsideToDownload_other": "Перетягніть за межі вікна для завантаження ({{count}} файлів)",
         "newFolderDefault": "НоваПапка",
         "newFileDefault": "НовийФайл.txt",
-        "successfullyMovedItems_one": "Успішно переміщено {{count}} елемент у {{target}}",
         "successfullyMovedItems_few": "Успішно переміщено {{count}} елементи у {{target}}",
         "successfullyMovedItems_many": "Успішно переміщено {{count}} елементів у {{target}}",
-        "successfullyMovedItems_other": "Успішно переміщено {{count}} елементів у {{target}}",
         "move": "Перемістити",
         "searchInFile": "Пошук у файлі (Ctrl+F)",
         "showKeyboardShortcuts": "Показати клавіатурні скорочення",
@@ -3571,7 +3552,6 @@
         "calculating": "Обчислення...",
         "dragOutDownloading": "Збереження в папку «Завантаження»...",
         "sizeUnavailable": "Недоступно",
-        "propertiesTitle": "Властивості — {{name}}",
         "currentPermissions": "Поточні дозволи",
         "owner": "Власник",
         "group": "Група",
@@ -3610,10 +3590,8 @@
         "copiedItems_many": "Скопійовано {{count}} елементів",
         "copiedItems_other": "Скопійовано {{count}} елементів",
         "deleteCopiedFileFailed": "Не вдалося видалити копію {{name}}: {{error}}",
-        "dragMovedItems_one": "Переміщено {{count}} елемент до {{target}}",
         "dragMovedItems_few": "Переміщено {{count}} елементи до {{target}}",
         "dragMovedItems_many": "Переміщено {{count}} елементів до {{target}}",
-        "dragMovedItems_other": "Переміщено {{count}} елементів до {{target}}",
         "moveBackFileFailed": "Не вдалося повернути {{name}} назад: {{error}}",
         "terminal": "Термінал: {{host}} ({{path}})",
         "dragToDesktop": "Перетягування {{name}} на робочий стіл",
@@ -5065,8 +5043,6 @@
         "save": "Зберегти"
       },
       "settingsTitle": "Налаштування уривків",
-      "settingsDisplayTitle": "Відображення",
-      "settingsBehaviorTitle": "Поведінка",
       "typeCommandHint": "Виконується в активному терміналі.",
       "typeNoteHint": "Вставляється в активний термінал без виконання.",
       "variablesHint": "Змінні: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} для збереженого секрету",
@@ -5418,7 +5394,6 @@
         "editTitle": "Редагувати тунель на {{name}}",
         "saved": "Тунелі збережено",
         "saveFailed": "Не вдалося зберегти тунелі",
-        "addToHost": "Додати тунель до хоста",
         "addTitle": "Новий тунель на {{name}}",
         "deleteTitle": "Видалити цей тунель?",
         "deleteHint": "Він зупиниться та буде видалено з хоста.",
@@ -6490,7 +6465,6 @@
         "samlIdpIssuerDesc": "Необов’язково. Відповіді від будь-яких інших емітентів відхиляються.",
         "samlIdpCert": "Сертифікат підпису IdP",
         "samlIdpCertDesc": "PEM. Вставте кілька сертифікатів під час заміни сертифіката.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "Формат NameID",
         "samlNameIdFormatDesc": "Необов’язково. Залиште порожнім, щоб дозволити постачальнику ідентичності обрати формат.",
         "samlIdentifierAttr": "Атрибут ідентифікатора користувача",
@@ -7988,13 +7962,9 @@
       },
       "homepage": {
         "addWidget": "Додати віджет",
-        "noWidgetsInCategory": "У цій категорії немає віджетів",
         "editWidget": "Редагувати віджет",
         "zoomIn": "Збільшити",
         "zoomOut": "Зменшити",
-        "resetView": "Скинути вигляд",
-        "lockLayout": "Заблокувати розташування",
-        "unlockLayout": "Розблокувати розташування",
         "noWidgets": "Відкрийте «Налаштувати», щоб додати свій перший віджет",
         "openFullView": "Відкрити повний вигляд",
         "previewTitle": "Попередній перегляд головної",
@@ -8133,7 +8103,6 @@
         "gridLayout": "Сітка",
         "configureUrl": "Вкажіть URL у налаштуваннях віджета",
         "embedFailed": "Не вдалося відкрити цю сторінку",
-        "embeddedContent": "Вбудований контент",
         "noBookmarks": "Закладок немає",
         "noSections": "Розділи не налаштовано",
         "noServices": "Служби не налаштовано",

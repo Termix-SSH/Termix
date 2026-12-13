@@ -1034,7 +1034,6 @@
   },
   "dashboardTab": {
     "stable": "안정 버전",
-    "onlineCount_other": "{{count}}개 온라인",
     "hostCount_other": "{{count}}개 호스트"
   },
   "admin": {
@@ -1617,7 +1616,6 @@
       "unsupportedHint": "이 플러그인의 릴리스는 현재 Termix 버전에서 실행되지 않습니다. 설치하려면 Termix를 업데이트하세요.",
       "needsTermix": "Termix {{range}} 필요",
       "showUnsupported": "지원되지 않는 항목 표시 ({{count}})",
-      "showMore": "더 보기 {{count}}개 (남은 {{total}}개)",
       "memory": {
         "summary": "메모리: {{limit}} 중 {{total}} | 플러그인 {{plugins}} | 실행 중 {{running}}",
         "summaryContainer": "메모리: {{limit}} 중 {{total}} | 플러그인 RSS {{plugins}}, 각 항목에 공유 메모리 포함 | {{running}}개 실행 중",
@@ -1813,8 +1811,7 @@
       "factor": "인증 코드",
       "challenge": {
         "enterCode": "인증 코드를 입력하세요",
-        "verify": "코드 확인",
-        "backupCodeHint": "백업 코드 중 하나를 입력할 수도 있습니다."
+        "verify": "코드 확인"
       },
       "enrollment": {
         "title": "TOTP 인증기",
@@ -1973,11 +1970,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "원시 포트 22를 인터넷에 공개하지 않고 네이티브 WebSocket 전송을 사용하여 Cloudflare Tunnel 뒤에 있는 호스트에 연결합니다.",
         "enableCloudflareTunnel": "Cloudflare Tunnel 활성화",
         "enableCloudflareTunnelDesc": "직접 TCP 소켓 대신 호스트의 기본 주소를 사용하여 Cloudflare Zero Trust(WSS)를 통해 SSH 트래픽을 라우팅합니다.",
         "cloudflareTunnelHostname": "Tunnel 호스트명",
-        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel에서 SSH 원본 서비스로 라우팅되는 공개 도메인입니다(호스트의 기본 주소를 사용하려면 비워 두세요).",
         "cloudflareTunnelPort": "Tunnel 포트",
         "cloudflareTunnelPortDesc": "Cloudflare의 Edge HTTPS/WSS 포트입니다(기본값은 443).",
         "cloudflareTunnelClientId": "서비스 토큰 클라이언트 ID",
@@ -2086,7 +2081,6 @@
         "paste": "이미지 붙여넣기",
         "settingsTitle": "도구 모음",
         "upload": "이미지 업로드",
-        "uploadingImage": "업로드 중...",
         "tools": "도구"
       },
       "history": {
@@ -2371,8 +2365,7 @@
             "description": "버튼을 켜거나 끄고 순서를 변경합니다.",
             "reset": "초기화",
             "moveUp": "위로 이동",
-            "moveDown": "아래로 이동",
-            "tmuxHint": "tmux가 연결된 상태에서만 표시됨"
+            "moveDown": "아래로 이동"
           },
           "keepOpenOnExit": {
             "label": "종료 시 탭 유지"
@@ -2398,7 +2391,6 @@
             "label": "기록 버튼 항상 표시",
             "description": "각 명령어 아래 복사 및 삭제 버튼을 항상 표시합니다. 끄면 마우스를 올렸을 때만 표시됩니다."
           },
-          "displayTitle": "디스플레이",
           "zmodem": {
             "label": "rz 및 sz 파일 전송",
             "description": "터미널에서 직접 rz 및 sz (lrzsz)를 사용하여 파일을 업로드하고 다운로드합니다."
@@ -2969,7 +2961,6 @@
         "conflictApplyToAll": "나머지 모든 충돌에 적용",
         "conflictTypeMismatch": "다른 항목 유형이나 심볼릭 링크를 덮어쓸 수 없습니다. 대신 둘 다 유지하기를 선택하세요.",
         "noHostSelected": "선택된 호스트 없음",
-        "initializingEditor": "편집기 초기화 중...",
         "file": "파일",
         "folder": "폴더",
         "uploadFile": "파일 업로드",
@@ -3007,8 +2998,6 @@
         "rename": "이름 바꾸기",
         "uploading": "업로드 중...",
         "uploadFilesDone": "{{done}} / {{total}}개 파일",
-        "uploadingFile": "{{name}} 업로드 중...",
-        "uploadingChunk": "{{name}} 업로드 중: {{percent}}% ({{total}} 중 {{chunk}}번째 부분)",
         "fileName": "파일 이름",
         "folderName": "폴더 이름",
         "fileUploadedSuccessfully": "파일 \"{{name}}\"이(가) 성공적으로 업로드되었습니다",
@@ -3120,7 +3109,6 @@
         "folderLinkCopied": "폴더 링크가 클립보드에 복사되었습니다",
         "failedToCopyFolderLink": "폴더 링크 복사 실패",
         "movedItems_other": "항목 {{count}}개 이동 완료",
-        "failedToDeleteItem": "항목 삭제 실패",
         "itemRenamedSuccessfully": "{{type}} 이름 변경 성공",
         "failedToRenameItem": "항목 이름 변경 실패",
         "download": "다운로드",
@@ -3230,9 +3218,7 @@
         "fileNotFoundAndRemoved": "파일 \"{{name}}\"을(를) 찾을 수 없어 최근/고정 파일 목록에서 제거되었습니다",
         "failedToLoadFile": "파일 로드 실패: {{error}}",
         "serverErrorOccurred": "서버 오류가 발생했습니다. 나중에 다시 시도해 주세요.",
-        "autoSaveFailed": "자동 저장 실패",
         "fileAutoSaved": "파일이 자동으로 저장되었습니다",
-        "moveFileFailed": "{{name}} 이동 실패",
         "moveOperationFailed": "이동 작업 실패",
         "canOnlyCompareFiles": "두 파일만 비교할 수 있습니다",
         "comparingFiles": "파일 비교 중: {{file1}} 및 {{file2}}",
@@ -3243,7 +3229,6 @@
         "unpinFileFailed": "파일 고정 해제 실패",
         "shortcutAddedSuccessfully": "폴더 바로 가기 \"{{name}}\"이(가) 성공적으로 추가되었습니다",
         "addShortcutFailed": "바로 가기 추가 실패",
-        "operationCompletedSuccessfully_other": "{{operation}} 항목 {{count}}개 완료",
         "operationCompleted_other": "{{operation}} 항목 {{count}}개",
         "downloadFileSuccess": "파일 {{name}}이(가) 성공적으로 다운로드되었습니다",
         "downloadFileFailed": "다운로드 실패",
@@ -3254,7 +3239,6 @@
         "dragOutsideToDownload_other": "다운로드하려면 창 밖으로 드래그하세요 (파일 {{count}}개)",
         "newFolderDefault": "NewFolder",
         "newFileDefault": "NewFile.txt",
-        "successfullyMovedItems_other": "항목 {{count}}개를 {{target}}(으)로 성공적으로 이동함",
         "move": "이동",
         "searchInFile": "파일 내 검색 (Ctrl+F)",
         "showKeyboardShortcuts": "키보드 단축키 표시",
@@ -3289,7 +3273,6 @@
         "calculating": "계산 중...",
         "dragOutDownloading": "다운로드 폴더에 저장 중...",
         "sizeUnavailable": "사용 불가",
-        "propertiesTitle": "속성 - {{name}}",
         "currentPermissions": "현재 권한",
         "owner": "소유자",
         "group": "그룹",
@@ -3325,7 +3308,6 @@
         "cancel": "취소",
         "copiedItems_other": "{{count}}개 항목 복사됨",
         "deleteCopiedFileFailed": "{{name}}의 복사본을 삭제할 수 없습니다: {{error}}",
-        "dragMovedItems_other": "{{count}}개 항목을 {{target}}(으)로 이동함",
         "moveBackFileFailed": "{{name}}을(를) 원래 위치로 되돌릴 수 없습니다: {{error}}",
         "terminal": "터미널: {{host}} ({{path}})",
         "dragToDesktop": "{{name}}을(를) 데스크톱으로 드래그 중",
@@ -4735,8 +4717,6 @@
         "save": "저장"
       },
       "settingsTitle": "스니펫 설정",
-      "settingsDisplayTitle": "표시",
-      "settingsBehaviorTitle": "동작",
       "typeCommandHint": "활성 터미널에서 실행됩니다.",
       "typeNoteHint": "실행하지 않고 활성 터미널에 붙여넣습니다.",
       "variablesHint": "변수: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, 저장된 시크릿은 {{secret}}",
@@ -5079,7 +5059,6 @@
         "editTitle": "{{name}}에서 터널 수정",
         "saved": "터널이 저장되었습니다",
         "saveFailed": "터널을 저장할 수 없습니다",
-        "addToHost": "호스트에 터널 추가",
         "addTitle": "{{name}}에서 새 터널",
         "deleteTitle": "이 터널을 삭제하시겠습니까?",
         "deleteHint": "터널이 중지되고 호스트에서 제거됩니다.",
@@ -6115,7 +6094,6 @@
         "samlIdpIssuerDesc": "선택 사항입니다. 다른 발급자의 응답은 거부됩니다.",
         "samlIdpCert": "IdP 서명 인증서",
         "samlIdpCertDesc": "PEM 형식입니다. 인증서 변경 시 여러 개를 붙여넣을 수 있습니다.",
-        "samlSpEntityId": "엔티티 ID",
         "samlNameIdFormat": "NameID 형식",
         "samlNameIdFormatDesc": "선택 사항입니다. 인증 제공자가 선택하도록 하려면 비워두세요.",
         "samlIdentifierAttr": "사용자 식별자 속성",
@@ -7571,13 +7549,9 @@
       },
       "homepage": {
         "addWidget": "위젯 추가",
-        "noWidgetsInCategory": "이 카테고리에 위젯이 없습니다",
         "editWidget": "위젯 편집",
         "zoomIn": "확대",
         "zoomOut": "축소",
-        "resetView": "보기 초기화",
-        "lockLayout": "레이아웃 잠금",
-        "unlockLayout": "레이아웃 잠금 해제",
         "noWidgets": "위젯을 추가하려면 맞춤 설정을 여세요",
         "openFullView": "전체 보기 열기",
         "previewTitle": "홈페이지 미리보기",
@@ -7716,7 +7690,6 @@
         "gridLayout": "그리드",
         "configureUrl": "위젯 설정에서 URL을 설정하세요",
         "embedFailed": "이 페이지를 열 수 없습니다",
-        "embeddedContent": "임베디드 콘텐츠",
         "noBookmarks": "북마크 없음",
         "noSections": "설정된 섹션 없음",
         "noServices": "설정된 서비스 없음",

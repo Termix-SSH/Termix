@@ -1060,9 +1060,7 @@
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "onlineCount_one": "{{count}} online",
     "onlineCount_few": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} gazdă",
     "hostCount_few": "{{count}} gazde",
     "hostCount_other": "{{count}} gazde"
@@ -1701,7 +1699,6 @@
       "unsupportedHint": "Nicio versiune a acestui plugin nu rulează pe această versiune de Termix. Actualizează Termix pentru a-l instala.",
       "needsTermix": "Necesită Termix {{range}}",
       "showUnsupported": "Afișează nesuportate ({{count}})",
-      "showMore": "Afișează încă {{count}} (mai rămân {{total}})",
       "memory": {
         "summary": "Memorie: {{total}} din {{limit}} | pluginuri {{plugins}} | {{running}} active",
         "summaryContainer": "Memorie: {{total}} din {{limit}} | RSS plugin {{plugins}}, memoria partajată este calculată pentru fiecare | {{running}} în execuție",
@@ -1913,8 +1910,7 @@
       "factor": "Cod de autentificare",
       "challenge": {
         "enterCode": "Introduceți codul de verificare",
-        "verify": "Verifică codul",
-        "backupCodeHint": "Puteți introduce și unul dintre codurile de rezervă."
+        "verify": "Verifică codul"
       },
       "enrollment": {
         "title": "Autentificator TOTP",
@@ -2073,11 +2069,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Conectează-te la gazde aflate în spatele unui Cloudflare Tunnel folosind transportul nativ WebSocket, fără a deschide portul 22 brut către internetul public.",
         "enableCloudflareTunnel": "Activează Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Dirijează traficul SSH prin Cloudflare Zero Trust (WSS) folosind adresa principală a gazdei, în loc de socket-uri TCP directe.",
         "cloudflareTunnelHostname": "Numele gazdei pentru tunnel",
-        "cloudflareTunnelHostnameDesc": "Domeniul public dirijat către serviciul tău SSH de origine în Cloudflare Tunnel (lasă gol pentru a folosi adresa principală a gazdei).",
         "cloudflareTunnelPort": "Portul tunnel-ului",
         "cloudflareTunnelPortDesc": "Portul HTTPS/WSS la marginea rețelei Cloudflare (implicit este 443).",
         "cloudflareTunnelClientId": "ID-ul clientului pentru Service Token",
@@ -2190,7 +2184,6 @@
         "paste": "Lipire imagine",
         "settingsTitle": "Bara de instrumente",
         "upload": "Încărcare imagine",
-        "uploadingImage": "Se încarcă...",
         "tools": "Unelte"
       },
       "history": {
@@ -2477,8 +2470,7 @@
             "description": "Activați sau dezactivați butoanele și modificați ordinea lor.",
             "reset": "Resetează",
             "moveUp": "Mută în sus",
-            "moveDown": "Mută în jos",
-            "tmuxHint": "Se afișează doar când tmux este atașat"
+            "moveDown": "Mută în jos"
           },
           "keepOpenOnExit": {
             "label": "Păstrează fila deschisă la ieșire"
@@ -2504,7 +2496,6 @@
             "label": "Afișează mereu butoanele istoricului",
             "description": "Păstrează vizibile butoanele de copiere și ștergere sub fiecare comandă. Dezactivează pentru a le afișa doar la trecerea cu mouse-ul."
           },
-          "displayTitle": "Afișaj",
           "zmodem": {
             "label": "Transferuri de fișiere rz și sz",
             "description": "Încarcă și descarcă fișiere cu rz și sz (lrzsz) direct în terminal."
@@ -3093,7 +3084,6 @@
         "conflictApplyToAll": "Aplică la toate conflictele rămase",
         "conflictTypeMismatch": "Nu se poate suprascrie un tip diferit de element sau un link simbolic. Alegeți Păstrează ambele în schimb.",
         "noHostSelected": "Nicio gazdă selectată",
-        "initializingEditor": "Se inițializează editorul...",
         "file": "Fișier",
         "folder": "Dosar",
         "uploadFile": "Încarcă fișier",
@@ -3137,8 +3127,6 @@
         "rename": "Redenumește",
         "uploading": "Se încarcă...",
         "uploadFilesDone": "{{done}} / {{total}} fișiere",
-        "uploadingFile": "Se încarcă {{name}}...",
-        "uploadingChunk": "Se încarcă {{name}}: {{percent}}% (partea {{chunk}} din {{total}})",
         "fileName": "Nume fișier",
         "folderName": "Nume dosar",
         "fileUploadedSuccessfully": "Fișierul „{{name}}” a fost încărcat cu succes",
@@ -3290,7 +3278,6 @@
         "movedItems_one": "{{count}} element mutat",
         "movedItems_few": "{{count}} elemente mutate",
         "movedItems_other": "{{count}} elemente mutate",
-        "failedToDeleteItem": "Ștergerea elementului a eșuat",
         "itemRenamedSuccessfully": "{{type}} redenumit cu succes",
         "failedToRenameItem": "Redenumirea elementului a eșuat",
         "download": "Descărcare",
@@ -3410,9 +3397,7 @@
         "fileNotFoundAndRemoved": "Fișierul „{{name}}” nu a fost găsit și a fost eliminat din fișierele recente/fixate",
         "failedToLoadFile": "Nu s-a putut încărca fișierul: {{error}}",
         "serverErrorOccurred": "A apărut o eroare de server. Vă rugăm să încercați din nou mai târziu.",
-        "autoSaveFailed": "Salvarea automată a eșuat",
         "fileAutoSaved": "Fișier salvat automat",
-        "moveFileFailed": "Nu s-a putut muta {{name}}",
         "moveOperationFailed": "Operația de mutare a eșuat",
         "canOnlyCompareFiles": "Se pot compara doar două fișiere",
         "comparingFiles": "Compararea fișierelor: {{file1}} și {{file2}}",
@@ -3423,9 +3408,7 @@
         "unpinFileFailed": "Nu s-a putut debloca fișierul",
         "shortcutAddedSuccessfully": "Scurtătura de folder „{{name}}” a fost adăugată cu succes",
         "addShortcutFailed": "Nu s-a putut adăuga scurtătura",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} element cu succes",
         "operationCompletedSuccessfully_few": "{{operation}} {{count}} elemente cu succes",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} elemente cu succes",
         "operationCompleted_one": "{{operation}} {{count}} element",
         "operationCompleted_few": "{{operation}} {{count}} elemente",
         "operationCompleted_other": "{{operation}} {{count}} elemente",
@@ -3440,9 +3423,7 @@
         "dragOutsideToDownload_other": "Trage în afara ferestrei pentru a descărca ({{count}} fișiere)",
         "newFolderDefault": "FolderNou",
         "newFileDefault": "FișierNou.txt",
-        "successfullyMovedItems_one": "{{count}} element mutat cu succes în {{target}}",
         "successfullyMovedItems_few": "{{count}} elemente mutate cu succes în {{target}}",
-        "successfullyMovedItems_other": "{{count}} elemente mutate cu succes în {{target}}",
         "move": "Mută",
         "searchInFile": "Caută în fișier (Ctrl+F)",
         "showKeyboardShortcuts": "Afișează combinațiile de taste",
@@ -3477,7 +3458,6 @@
         "calculating": "Se calculează...",
         "dragOutDownloading": "Se salvează în folderul Downloads...",
         "sizeUnavailable": "Indisponibil",
-        "propertiesTitle": "Proprietăți - {{name}}",
         "currentPermissions": "Permisiunile actuale",
         "owner": "Proprietar",
         "group": "Grup",
@@ -3515,9 +3495,7 @@
         "copiedItems_few": "Copiate {{count}} elemente",
         "copiedItems_other": "Copiate {{count}} elemente",
         "deleteCopiedFileFailed": "Nu s-a putut șterge copia fișierului {{name}}: {{error}}",
-        "dragMovedItems_one": "Mutat {{count}} element în {{target}}",
         "dragMovedItems_few": "Mutate {{count}} elemente în {{target}}",
-        "dragMovedItems_other": "Mutate {{count}} elemente în {{target}}",
         "moveBackFileFailed": "Nu s-a putut muta {{name}} înapoi: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Se trage {{name}} pe desktop",
@@ -4955,8 +4933,6 @@
         "save": "Salvează"
       },
       "settingsTitle": "Setări fragmente",
-      "settingsDisplayTitle": "Afișare",
-      "settingsBehaviorTitle": "Comportament",
       "typeCommandHint": "Se execută în terminalul activ.",
       "typeNoteHint": "Se lipește în terminalul activ fără a fi executat.",
       "variablesHint": "Variabile: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etichetă}, {{secret}} pentru un secret salvat",
@@ -5305,7 +5281,6 @@
         "editTitle": "Editare tunel pe {{name}}",
         "saved": "Tuneluri salvate",
         "saveFailed": "Nu s-au putut salva tunelurile",
-        "addToHost": "Adăugare tunel la gazdă",
         "addTitle": "Tunel nou pe {{name}}",
         "deleteTitle": "Ștergeți acest tunel?",
         "deleteHint": "Se oprește și este eliminat de pe gazdă.",
@@ -6365,7 +6340,6 @@
         "samlIdpIssuerDesc": "Opțional. Răspunsurile de la orice alt emitent sunt refuzate.",
         "samlIdpCert": "Certificat de semnare IdP",
         "samlIdpCertDesc": "PEM. Lipiți mai multe în timpul unei schimbări de certificat.",
-        "samlSpEntityId": "ID Entitate",
         "samlNameIdFormat": "Format NameID",
         "samlNameIdFormatDesc": "Opțional. Lăsați gol pentru a lăsa furnizorul de identitate să aleagă.",
         "samlIdentifierAttr": "Atribut Identificator Utilizator",
@@ -7849,13 +7823,9 @@
       },
       "homepage": {
         "addWidget": "Adaugă widget",
-        "noWidgetsInCategory": "Niciun widget în această categorie",
         "editWidget": "Editează widget",
         "zoomIn": "Mărește",
         "zoomOut": "Micșorează",
-        "resetView": "Resetează vizualizarea",
-        "lockLayout": "Blochează aspectul",
-        "unlockLayout": "Deblochează aspectul",
         "noWidgets": "Deschideți Personalizare pentru a adăuga primul widget",
         "openFullView": "Deschide vizualizarea completă",
         "previewTitle": "Previzualizare pagină principală",
@@ -7994,7 +7964,6 @@
         "gridLayout": "Grilă",
         "configureUrl": "Setați un URL în setările widget-ului",
         "embedFailed": "Această pagină nu a putut fi deschisă",
-        "embeddedContent": "Conținut încorporat",
         "noBookmarks": "Nicio marcă",
         "noSections": "Nicio secțiune configurată",
         "noServices": "Niciun serviciu configurat",

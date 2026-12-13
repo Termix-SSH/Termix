@@ -1034,7 +1034,6 @@
   },
   "dashboardTab": {
     "stable": "稳定版",
-    "onlineCount_other": "{{count}} 在线",
     "hostCount_other": "{{count}} 台主机"
   },
   "admin": {
@@ -1617,7 +1616,6 @@
       "unsupportedHint": "此插件尚无适用于此版本 Termix 的发布版。请更新 Termix 以安装它。",
       "needsTermix": "需要 Termix {{range}}",
       "showUnsupported": "显示不兼容的插件 ({{count}})",
-      "showMore": "显示更多 {{count}} 项（剩余 {{total}} 项）",
       "memory": {
         "summary": "内存：{{total}} / {{limit}} | 插件 {{plugins}} | {{running}} 正在运行",
         "summaryContainer": "内存：{{total}} / {{limit}} | 插件 RSS {{plugins}}，共享内存计入每个插件 | {{running}} 个正在运行",
@@ -1813,8 +1811,7 @@
       "factor": "身份验证器代码",
       "challenge": {
         "enterCode": "输入验证码",
-        "verify": "验证代码",
-        "backupCodeHint": "您也可以输入其中一个备用代码。"
+        "verify": "验证代码"
       },
       "enrollment": {
         "title": "TOTP 身份验证器",
@@ -1973,11 +1970,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "使用原生 WebSocket 传输连接到 Cloudflare Tunnel 后的主机，无需将原始 22 端口暴露给公网。",
         "enableCloudflareTunnel": "启用 Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "使用主机的主地址，通过 Cloudflare Zero Trust (WSS) 路由 SSH 流量，而不是直接使用 TCP 套接字。",
         "cloudflareTunnelHostname": "隧道主机名",
-        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel 中路由到您 SSH 源服务的公共域名（留空则使用主机的主地址）。",
         "cloudflareTunnelPort": "隧道端口",
         "cloudflareTunnelPortDesc": "Cloudflare 上的边缘 HTTPS/WSS 端口（默认为 443）。",
         "cloudflareTunnelClientId": "服务令牌客户端 ID",
@@ -2086,7 +2081,6 @@
         "paste": "粘贴图像",
         "settingsTitle": "工具栏",
         "upload": "上传图像",
-        "uploadingImage": "上传中...",
         "tools": "工具"
       },
       "history": {
@@ -2371,8 +2365,7 @@
             "description": "开启或关闭按钮，并调整其顺序。",
             "reset": "重置",
             "moveUp": "上移",
-            "moveDown": "下移",
-            "tmuxHint": "仅在连接 tmux 时显示"
+            "moveDown": "下移"
           },
           "keepOpenOnExit": {
             "label": "退出时保持标签页打开"
@@ -2398,7 +2391,6 @@
             "label": "始终显示历史记录按钮",
             "description": "保持每个命令下方的复制和删除按钮可见。关闭后仅在悬停时显示。"
           },
-          "displayTitle": "显示",
           "zmodem": {
             "label": "rz 和 sz 文件传输",
             "description": "在终端中直接使用 rz 和 sz (lrzsz) 上传和下载文件。"
@@ -2969,7 +2961,6 @@
         "conflictApplyToAll": "应用于所有剩余冲突",
         "conflictTypeMismatch": "无法覆盖不同类型的项目或符号链接。请选择“保留两者”。",
         "noHostSelected": "未选择主机",
-        "initializingEditor": "正在初始化编辑器...",
         "file": "文件",
         "folder": "文件夹",
         "uploadFile": "上传文件",
@@ -3007,8 +2998,6 @@
         "rename": "重命名",
         "uploading": "正在上传...",
         "uploadFilesDone": "{{done}} / {{total}} 个文件",
-        "uploadingFile": "正在上传 {{name}}...",
-        "uploadingChunk": "正在上传 {{name}}：{{percent}}%（第 {{chunk}} 部分，共 {{total}} 部分）",
         "fileName": "文件名",
         "folderName": "文件夹名称",
         "fileUploadedSuccessfully": "文件“{{name}}”上传成功",
@@ -3120,7 +3109,6 @@
         "folderLinkCopied": "文件夹链接已复制到剪贴板",
         "failedToCopyFolderLink": "无法复制文件夹链接",
         "movedItems_other": "已移动 {{count}} 个项目",
-        "failedToDeleteItem": "无法删除项目",
         "itemRenamedSuccessfully": "{{type}} 重命名成功",
         "failedToRenameItem": "无法重命名项目",
         "download": "下载",
@@ -3230,9 +3218,7 @@
         "fileNotFoundAndRemoved": "未找到文件“{{name}}”，已从最近/固定文件中移除",
         "failedToLoadFile": "加载文件失败：{{error}}",
         "serverErrorOccurred": "发生服务器错误。请稍后重试。",
-        "autoSaveFailed": "自动保存失败",
         "fileAutoSaved": "文件已自动保存",
-        "moveFileFailed": "移动 {{name}} 失败",
         "moveOperationFailed": "移动操作失败",
         "canOnlyCompareFiles": "只能比较两个文件",
         "comparingFiles": "正在比较文件：{{file1}} 和 {{file2}}",
@@ -3243,7 +3229,6 @@
         "unpinFileFailed": "取消固定文件失败",
         "shortcutAddedSuccessfully": "文件夹快捷方式“{{name}}”添加成功",
         "addShortcutFailed": "添加快捷方式失败",
-        "operationCompletedSuccessfully_other": "成功 {{operation}} {{count}} 个项目",
         "operationCompleted_other": "{{operation}} {{count}} 个项目",
         "downloadFileSuccess": "文件 {{name}} 下载成功",
         "downloadFileFailed": "下载失败",
@@ -3254,7 +3239,6 @@
         "dragOutsideToDownload_other": "拖出窗口以下载（{{count}} 个文件）",
         "newFolderDefault": "新建文件夹",
         "newFileDefault": "新建文件.txt",
-        "successfullyMovedItems_other": "已成功将 {{count}} 个项目移动到 {{target}}",
         "move": "移动",
         "searchInFile": "在文件中搜索 (Ctrl+F)",
         "showKeyboardShortcuts": "显示键盘快捷键",
@@ -3289,7 +3273,6 @@
         "calculating": "计算中...",
         "dragOutDownloading": "正在保存到下载文件夹...",
         "sizeUnavailable": "不可用",
-        "propertiesTitle": "属性 - {{name}}",
         "currentPermissions": "当前权限",
         "owner": "所有者",
         "group": "用户组",
@@ -3325,7 +3308,6 @@
         "cancel": "取消",
         "copiedItems_other": "已复制 {{count}} 个项目",
         "deleteCopiedFileFailed": "无法删除 {{name}} 的副本：{{error}}",
-        "dragMovedItems_other": "已将 {{count}} 个项目移动到 {{target}}",
         "moveBackFileFailed": "无法将 {{name}} 移回原处：{{error}}",
         "terminal": "终端：{{host}} ({{path}})",
         "dragToDesktop": "正在将 {{name}} 拖到桌面",
@@ -4735,8 +4717,6 @@
         "save": "保存"
       },
       "settingsTitle": "代码片段设置",
-      "settingsDisplayTitle": "显示",
-      "settingsBehaviorTitle": "行为",
       "typeCommandHint": "在活动的终端中运行。",
       "typeNoteHint": "粘贴到活动的终端中，但不运行。",
       "variablesHint": "变量：$HOST、$USER、$PORT、$NAME、${INPUT_1:Label}，以及用于引用已保存密钥的 {{secret}}",
@@ -5079,7 +5059,6 @@
         "editTitle": "编辑 {{name}} 上的隧道",
         "saved": "隧道已保存",
         "saveFailed": "无法保存隧道",
-        "addToHost": "为主机添加隧道",
         "addTitle": "在 {{name}} 上创建新隧道",
         "deleteTitle": "删除此隧道？",
         "deleteHint": "它将停止并从主机中移除。",
@@ -6115,7 +6094,6 @@
         "samlIdpIssuerDesc": "可选。拒绝来自任何其他发行者的响应。",
         "samlIdpCert": "IdP 签名证书",
         "samlIdpCertDesc": "PEM 格式。在证书更换期间，可以粘贴多个证书。",
-        "samlSpEntityId": "实体 ID",
         "samlNameIdFormat": "NameID 格式",
         "samlNameIdFormatDesc": "可选。留空以让身份提供商选择。",
         "samlIdentifierAttr": "用户标识符属性",
@@ -7571,13 +7549,9 @@
       },
       "homepage": {
         "addWidget": "添加小组件",
-        "noWidgetsInCategory": "此分类下暂无小组件",
         "editWidget": "编辑小组件",
         "zoomIn": "放大",
         "zoomOut": "缩小",
-        "resetView": "重置视图",
-        "lockLayout": "锁定布局",
-        "unlockLayout": "解锁布局",
         "noWidgets": "打开“自定义”以添加您的第一个小组件",
         "openFullView": "打开完整视图",
         "previewTitle": "主页预览",
@@ -7716,7 +7690,6 @@
         "gridLayout": "网格",
         "configureUrl": "在小部件设置中设置 URL",
         "embedFailed": "无法打开此页面",
-        "embeddedContent": "嵌入内容",
         "noBookmarks": "无书签",
         "noSections": "未设置任何区块",
         "noServices": "未设置任何服务",

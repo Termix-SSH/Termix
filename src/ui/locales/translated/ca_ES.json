@@ -1060,9 +1060,7 @@
   },
   "dashboardTab": {
     "stable": "ESTABLE",
-    "onlineCount_one": "{{count}} en línia",
     "onlineCount_many": "{{count}} en línia",
-    "onlineCount_other": "{{count}} en línia",
     "hostCount_one": "{{count}} host",
     "hostCount_many": "{{count}} hosts",
     "hostCount_other": "{{count}} hosts"
@@ -1701,7 +1699,6 @@
       "unsupportedHint": "Cap versió d'aquest complement s'executa en aquesta versió de Termix. Actualitza Termix per instal·lar-lo.",
       "needsTermix": "Cal Termix {{range}}",
       "showUnsupported": "Mostrar els no compatibles ({{count}})",
-      "showMore": "Mostrar {{count}} més ({{total}} restants)",
       "memory": {
         "summary": "Memòria: {{total}} de {{limit}} | connectors {{plugins}} | {{running}} en execució",
         "summaryContainer": "Memòria: {{total}} de {{limit}} | RSS del complement {{plugins}}, memòria compartida comptada en cadascun | {{running}} en execució",
@@ -1913,8 +1910,7 @@
       "factor": "Codi autenticador",
       "challenge": {
         "enterCode": "Introdueix el codi de verificació",
-        "verify": "Verifica el codi",
-        "backupCodeHint": "També pots introduir un dels teus codis de còpia de seguretat."
+        "verify": "Verifica el codi"
       },
       "enrollment": {
         "title": "Autenticador TOTP",
@@ -2073,11 +2069,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Connecta't a amfitrions darrere d'un Cloudflare Tunnel mitjançant el transport WebSocket natiu sense obrir el port 22 en brut a Internet.",
         "enableCloudflareTunnel": "Activa Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Encamina el tràfic SSH a través de Cloudflare Zero Trust (WSS) utilitzant l'adreça principal de l'amfitrió en lloc de sockets TCP directes.",
         "cloudflareTunnelHostname": "Nom d'amfitrió del túnel",
-        "cloudflareTunnelHostnameDesc": "Domini públic encaminat al servei d'origen SSH al Cloudflare Tunnel (deixa-ho buit per utilitzar l'adreça principal de l'amfitrió).",
         "cloudflareTunnelPort": "Port del túnel",
         "cloudflareTunnelPortDesc": "Port HTTPS/WSS del vora a Cloudflare (per defecte és 443).",
         "cloudflareTunnelClientId": "ID de client del testimoni de servei",
@@ -2190,7 +2184,6 @@
         "paste": "Enganxar imatge",
         "settingsTitle": "Barra d'eines",
         "upload": "Pujar imatge",
-        "uploadingImage": "Pujant...",
         "tools": "Eines"
       },
       "history": {
@@ -2477,8 +2470,7 @@
             "description": "Activa o desactiva els botons i canvia la seva ordre.",
             "reset": "Restableix",
             "moveUp": "Mou amunt",
-            "moveDown": "Mou avall",
-            "tmuxHint": "Només es mostra quan tmux està connectat"
+            "moveDown": "Mou avall"
           },
           "keepOpenOnExit": {
             "label": "Mantenir la pestanya oberta en sortir"
@@ -2504,7 +2496,6 @@
             "label": "Mostra sempre els botons de l'historial",
             "description": "Mantén visibles els botons de copiar i suprimir sota cada comandament. Desactiva-ho per mostrar-los només en passar el cursor per sobre."
           },
-          "displayTitle": "Pantalla",
           "zmodem": {
             "label": "Transferències de fitxers rz i sz",
             "description": "Pujar i baixar fitxers amb rz i sz (lrzsz) directament al terminal."
@@ -3093,7 +3084,6 @@
         "conflictApplyToAll": "Aplica a tots els conflictes restants",
         "conflictTypeMismatch": "No es pot substituir un tipus d'element diferent ni un enllaç simbòlic. Tria «Conserva tots dos» en el seu lloc.",
         "noHostSelected": "Cap host seleccionat",
-        "initializingEditor": "Inicialitzant l'editor...",
         "file": "Fitxer",
         "folder": "Carpeta",
         "uploadFile": "Puja un fitxer",
@@ -3137,8 +3127,6 @@
         "rename": "Canvia el nom",
         "uploading": "Pujant...",
         "uploadFilesDone": "{{done}} / {{total}} fitxers",
-        "uploadingFile": "Pujant {{name}}...",
-        "uploadingChunk": "Pujant {{name}}: {{percent}}% (part {{chunk}} de {{total}})",
         "fileName": "Nom del fitxer",
         "folderName": "Nom de la carpeta",
         "fileUploadedSuccessfully": "Fitxer «{{name}}» pujat correctament",
@@ -3290,7 +3278,6 @@
         "movedItems_one": "S'ha mogut {{count}} element",
         "movedItems_many": "S'han mogut {{count}} elements",
         "movedItems_other": "S'han mogut {{count}} elements",
-        "failedToDeleteItem": "No s'ha pogut suprimir l'element",
         "itemRenamedSuccessfully": "{{type}} reanomenat correctament",
         "failedToRenameItem": "No s'ha pogut reanomenar l'element",
         "download": "Descarrega",
@@ -3410,9 +3397,7 @@
         "fileNotFoundAndRemoved": "El fitxer «{{name}}» no s'ha trobat i s'ha eliminat dels fitxers recents o fixats",
         "failedToLoadFile": "No s'ha pogut carregar el fitxer: {{error}}",
         "serverErrorOccurred": "S'ha produït un error del servidor. Torna-ho a provar més tard.",
-        "autoSaveFailed": "Ha fallat el desament automàtic",
         "fileAutoSaved": "Fitxer desat automàticament",
-        "moveFileFailed": "No s'ha pogut moure {{name}}",
         "moveOperationFailed": "Ha fallat l'operació de moviment",
         "canOnlyCompareFiles": "Només es poden comparar dos fitxers",
         "comparingFiles": "Comparant fitxers: {{file1}} i {{file2}}",
@@ -3423,9 +3408,7 @@
         "unpinFileFailed": "No s'ha pogut desfixar el fitxer",
         "shortcutAddedSuccessfully": "Drecera de carpeta «{{name}}» afegida correctament",
         "addShortcutFailed": "No s'ha pogut afegir la drecera",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} element correctament",
         "operationCompletedSuccessfully_many": "{{operation}} {{count}} elements correctament",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} elements correctament",
         "operationCompleted_one": "{{operation}} {{count}} element",
         "operationCompleted_many": "{{operation}} {{count}} elements",
         "operationCompleted_other": "{{operation}} {{count}} elements",
@@ -3440,9 +3423,7 @@
         "dragOutsideToDownload_other": "Arrossega fora de la finestra per descarregar ({{count}} fitxers)",
         "newFolderDefault": "NovaCarpeta",
         "newFileDefault": "NouFitxer.txt",
-        "successfullyMovedItems_one": "S'ha mogut correctament {{count}} element a {{target}}",
         "successfullyMovedItems_many": "S'han mogut correctament {{count}} elements a {{target}}",
-        "successfullyMovedItems_other": "S'han mogut correctament {{count}} elements a {{target}}",
         "move": "Mou",
         "searchInFile": "Cerca al fitxer (Ctrl+F)",
         "showKeyboardShortcuts": "Mostra les dreceres de teclat",
@@ -3477,7 +3458,6 @@
         "calculating": "S'està calculant...",
         "dragOutDownloading": "S'està desant a la carpeta de Descàrregues...",
         "sizeUnavailable": "No disponible",
-        "propertiesTitle": "Propietats - {{name}}",
         "currentPermissions": "Permisos actuals",
         "owner": "Propietari",
         "group": "Grup",
@@ -3515,9 +3495,7 @@
         "copiedItems_many": "S'han copiat {{count}} elements",
         "copiedItems_other": "S'han copiat {{count}} elements",
         "deleteCopiedFileFailed": "No s'ha pogut suprimir la còpia de {{name}}: {{error}}",
-        "dragMovedItems_one": "S'ha mogut {{count}} element a {{target}}",
         "dragMovedItems_many": "S'han mogut {{count}} elements a {{target}}",
-        "dragMovedItems_other": "S'han mogut {{count}} elements a {{target}}",
         "moveBackFileFailed": "No s'ha pogut tornar a moure {{name}}: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Arrossegant {{name}} a l'escriptori",
@@ -4955,8 +4933,6 @@
         "save": "Desa"
       },
       "settingsTitle": "Configuració dels fragments",
-      "settingsDisplayTitle": "Visualització",
-      "settingsBehaviorTitle": "Comportament",
       "typeCommandHint": "S'executa al terminal actiu.",
       "typeNoteHint": "S'enganxa al terminal actiu sense executar-lo.",
       "variablesHint": "Variables: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etiqueta}, {{secret}} per a un secret desat",
@@ -5305,7 +5281,6 @@
         "editTitle": "Edita el túnel a {{name}}",
         "saved": "Túnels desats",
         "saveFailed": "No s'han pogut desar els túnels",
-        "addToHost": "Afegeix un túnel a l'amfitrió",
         "addTitle": "Nou túnel a {{name}}",
         "deleteTitle": "Vols suprimir aquest túnel?",
         "deleteHint": "S'aturarà i s'eliminarà de l'amfitrió.",
@@ -6365,7 +6340,6 @@
         "samlIdpIssuerDesc": "Opcional. Es rebutgen les respostes de qualsevol altre emissor.",
         "samlIdpCert": "Certificat de signatura del IdP",
         "samlIdpCertDesc": "PEM. Enganxeu-ne més d'un durant un canvi de certificat.",
-        "samlSpEntityId": "ID d'entitat",
         "samlNameIdFormat": "Format de NameID",
         "samlNameIdFormatDesc": "Opcional. Deixeu-lo buit per deixar que el proveïdor d'identitat el triï.",
         "samlIdentifierAttr": "Atribut d'identificador d'usuari",
@@ -7849,13 +7823,9 @@
       },
       "homepage": {
         "addWidget": "Afegeix un giny",
-        "noWidgetsInCategory": "No hi ha ginys en aquesta categoria",
         "editWidget": "Edita el giny",
         "zoomIn": "Amplia",
         "zoomOut": "Redueix",
-        "resetView": "Restableix la vista",
-        "lockLayout": "Bloqueja la disposició",
-        "unlockLayout": "Desbloqueja la disposició",
         "noWidgets": "Obre Personalitza per afegir el teu primer giny",
         "openFullView": "Obre la vista completa",
         "previewTitle": "Vista prèvia de la pàgina d'inici",
@@ -7994,7 +7964,6 @@
         "gridLayout": "Graella",
         "configureUrl": "Estableix una URL a la configuració del giny",
         "embedFailed": "No s'ha pogut obrir aquesta pàgina",
-        "embeddedContent": "Contingut incrustat",
         "noBookmarks": "No hi ha marcadors",
         "noSections": "No hi ha cap secció configurada",
         "noServices": "No hi ha cap servei configurat",

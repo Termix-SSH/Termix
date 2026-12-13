@@ -1034,7 +1034,6 @@
   },
   "dashboardTab": {
     "stable": "穩定版",
-    "onlineCount_other": "{{count}} 個線上",
     "hostCount_other": "{{count}} 個主機"
   },
   "admin": {
@@ -1617,7 +1616,6 @@
       "unsupportedHint": "此外掛尚無版本可在此版本的 Termix 上執行。請更新 Termix 以安裝它。",
       "needsTermix": "需要 Termix {{range}}",
       "showUnsupported": "顯示不支援的項目 ({{count}})",
-      "showMore": "顯示更多 {{count}} 項（剩餘 {{total}} 項）",
       "memory": {
         "summary": "記憶體：{{total}} / {{limit}} | 外掛程式 {{plugins}} | {{running}} 個正在執行",
         "summaryContainer": "記憶體：{{total}} / {{limit}} | 外掛 RSS {{plugins}}，共用記憶體計入每個項目 | {{running}} 個正在執行",
@@ -1813,8 +1811,7 @@
       "factor": "驗證器代碼",
       "challenge": {
         "enterCode": "輸入驗證碼",
-        "verify": "驗證代碼",
-        "backupCodeHint": "您也可以輸入其中一個備用代碼。"
+        "verify": "驗證代碼"
       },
       "enrollment": {
         "title": "TOTP 驗證器",
@@ -1973,11 +1970,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "使用原生 WebSocket 傳輸連接位於 Cloudflare Tunnel 後方的主機，無需將原始 22 埠對公網開放。",
         "enableCloudflareTunnel": "啟用 Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "使用主機的主要位址，透過 Cloudflare Zero Trust (WSS) 路由 SSH 流量，而非直接使用 TCP 連線。",
         "cloudflareTunnelHostname": "Tunnel 主機名稱",
-        "cloudflareTunnelHostnameDesc": "路由至 Cloudflare Tunnel 中 SSH 來源服務的公開網域（留空則使用主機的主要位址）。",
         "cloudflareTunnelPort": "隧道連接埠",
         "cloudflareTunnelPortDesc": "Cloudflare 上的 Edge HTTPS/WSS 連接埠（預設為 443）。",
         "cloudflareTunnelClientId": "服務權杖用戶端 ID",
@@ -2086,7 +2081,6 @@
         "paste": "貼上影像",
         "settingsTitle": "工具列",
         "upload": "上傳影像",
-        "uploadingImage": "上傳中...",
         "tools": "工具"
       },
       "history": {
@@ -2371,8 +2365,7 @@
             "description": "開啟或關閉按鈕，並調整其順序。",
             "reset": "重設",
             "moveUp": "上移",
-            "moveDown": "下移",
-            "tmuxHint": "僅在連接 tmux 時顯示"
+            "moveDown": "下移"
           },
           "keepOpenOnExit": {
             "label": "退出時保持分頁開啟"
@@ -2398,7 +2391,6 @@
             "label": "始終顯示歷史記錄按鈕",
             "description": "保持每個指令下方的複製與刪除按鈕可見。關閉後僅在滑鼠懸停時顯示。"
           },
-          "displayTitle": "顯示",
           "zmodem": {
             "label": "rz 與 sz 檔案傳輸",
             "description": "在終端機中直接使用 rz 和 sz (lrzsz) 上傳與下載檔案。"
@@ -2969,7 +2961,6 @@
         "conflictApplyToAll": "套用至所有剩餘的衝突",
         "conflictTypeMismatch": "無法覆蓋不同類型的項目或符號連結。請改為選擇「保留兩者」。",
         "noHostSelected": "未選取主機",
-        "initializingEditor": "正在初始化編輯器...",
         "file": "檔案",
         "folder": "資料夾",
         "uploadFile": "上傳檔案",
@@ -3007,8 +2998,6 @@
         "rename": "重新命名",
         "uploading": "正在上傳...",
         "uploadFilesDone": "{{done}} / {{total}} 個檔案",
-        "uploadingFile": "正在上傳 {{name}}...",
-        "uploadingChunk": "正在上傳 {{name}}：{{percent}}%（第 {{chunk}} 部分，共 {{total}} 部分）",
         "fileName": "檔案名稱",
         "folderName": "資料夾名稱",
         "fileUploadedSuccessfully": "檔案「{{name}}」已成功上傳",
@@ -3120,7 +3109,6 @@
         "folderLinkCopied": "資料夾連結已複製到剪貼簿",
         "failedToCopyFolderLink": "無法複製資料夾連結",
         "movedItems_other": "已移動 {{count}} 個項目",
-        "failedToDeleteItem": "無法刪除項目",
         "itemRenamedSuccessfully": "{{type}} 重新命名成功",
         "failedToRenameItem": "無法重新命名項目",
         "download": "下載",
@@ -3230,9 +3218,7 @@
         "fileNotFoundAndRemoved": "找不到檔案「{{name}}」，已將其從最近/釘選檔案中移除",
         "failedToLoadFile": "無法載入檔案：{{error}}",
         "serverErrorOccurred": "發生伺服器錯誤。請稍後再試。",
-        "autoSaveFailed": "自動儲存失敗",
         "fileAutoSaved": "檔案已自動儲存",
-        "moveFileFailed": "無法移動 {{name}}",
         "moveOperationFailed": "移動操作失敗",
         "canOnlyCompareFiles": "只能比較兩個檔案",
         "comparingFiles": "正在比較檔案：{{file1}} 與 {{file2}}",
@@ -3243,7 +3229,6 @@
         "unpinFileFailed": "無法取消釘選檔案",
         "shortcutAddedSuccessfully": "資料夾捷徑「{{name}}」已成功新增",
         "addShortcutFailed": "無法新增捷徑",
-        "operationCompletedSuccessfully_other": "已成功 {{operation}} {{count}} 個項目",
         "operationCompleted_other": "{{operation}} {{count}} 個項目",
         "downloadFileSuccess": "檔案 {{name}} 已成功下載",
         "downloadFileFailed": "下載失敗",
@@ -3254,7 +3239,6 @@
         "dragOutsideToDownload_other": "拖曳至視窗外以下載（{{count}} 個檔案）",
         "newFolderDefault": "NewFolder",
         "newFileDefault": "NewFile.txt",
-        "successfullyMovedItems_other": "已成功將 {{count}} 個項目移至 {{target}}",
         "move": "移動",
         "searchInFile": "在檔案中搜尋 (Ctrl+F)",
         "showKeyboardShortcuts": "顯示鍵盤快捷鍵",
@@ -3289,7 +3273,6 @@
         "calculating": "計算中...",
         "dragOutDownloading": "正在儲存至您的下載資料夾...",
         "sizeUnavailable": "無法取得",
-        "propertiesTitle": "內容屬性 - {{name}}",
         "currentPermissions": "目前權限",
         "owner": "擁有者",
         "group": "群組",
@@ -3325,7 +3308,6 @@
         "cancel": "取消",
         "copiedItems_other": "已複製 {{count}} 個項目",
         "deleteCopiedFileFailed": "無法刪除 {{name}} 的副本：{{error}}",
-        "dragMovedItems_other": "已將 {{count}} 個項目移至 {{target}}",
         "moveBackFileFailed": "無法將 {{name}} 移回：{{error}}",
         "terminal": "終端機：{{host}} ({{path}})",
         "dragToDesktop": "正在將 {{name}} 拖曳至桌面",
@@ -4735,8 +4717,6 @@
         "save": "儲存"
       },
       "settingsTitle": "程式碼片段設定",
-      "settingsDisplayTitle": "顯示",
-      "settingsBehaviorTitle": "行為",
       "typeCommandHint": "在目前的終端機中執行。",
       "typeNoteHint": "貼上至目前的終端機但不執行。",
       "variablesHint": "變數：$HOST、$USER、$PORT、$NAME、${INPUT_1:Label}，以及用於已儲存機密資訊的 {{secret}}",
@@ -5079,7 +5059,6 @@
         "editTitle": "編輯 {{name}} 上的隧道",
         "saved": "隧道已儲存",
         "saveFailed": "無法儲存隧道",
-        "addToHost": "將隧道新增至主機",
         "addTitle": "在 {{name}} 上新增隧道",
         "deleteTitle": "刪除此隧道？",
         "deleteHint": "隧道將停止並從主機中移除。",
@@ -6115,7 +6094,6 @@
         "samlIdpIssuerDesc": "選填。拒絕來自任何其他發行者（issuer）的回應。",
         "samlIdpCert": "IdP 簽署憑證",
         "samlIdpCertDesc": "PEM 格式。在憑證更換期間，可貼上多個憑證。",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "NameID 格式",
         "samlNameIdFormatDesc": "選填。留空以讓身分提供者自行選擇。",
         "samlIdentifierAttr": "使用者識別碼屬性",
@@ -7571,13 +7549,9 @@
       },
       "homepage": {
         "addWidget": "新增小工具",
-        "noWidgetsInCategory": "此分類中沒有小工具",
         "editWidget": "編輯小工具",
         "zoomIn": "放大",
         "zoomOut": "縮小",
-        "resetView": "重設檢視",
-        "lockLayout": "鎖定版面",
-        "unlockLayout": "解除版面鎖定",
         "noWidgets": "開啟「自訂」以新增您的第一個小工具",
         "openFullView": "開啟完整檢視",
         "previewTitle": "首頁預覽",
@@ -7716,7 +7690,6 @@
         "gridLayout": "網格",
         "configureUrl": "在小工具設定中設定網址",
         "embedFailed": "無法開啟此頁面",
-        "embeddedContent": "嵌入內容",
         "noBookmarks": "沒有書籤",
         "noSections": "未設定任何區段",
         "noServices": "未設定任何服務",

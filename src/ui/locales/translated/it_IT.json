@@ -1060,9 +1060,7 @@
   },
   "dashboardTab": {
     "stable": "STABILE",
-    "onlineCount_one": "{{count}} online",
     "onlineCount_many": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} host",
     "hostCount_many": "{{count}} host",
     "hostCount_other": "{{count}} host"
@@ -1701,7 +1699,6 @@
       "unsupportedHint": "Nessuna versione di questo plugin è compatibile con questa versione di Termix. Aggiorna Termix per installarlo.",
       "needsTermix": "Richiede Termix {{range}}",
       "showUnsupported": "Mostra non supportati ({{count}})",
-      "showMore": "Mostra altri {{count}} ({{total}} rimanenti)",
       "memory": {
         "summary": "Memoria: {{total}} di {{limit}} | plugin {{plugins}} | {{running}} in esecuzione",
         "summaryContainer": "Memoria: {{total}} di {{limit}} | RSS plugin {{plugins}}, memoria condivisa conteggiata per ciascuno | {{running}} in esecuzione",
@@ -1913,8 +1910,7 @@
       "factor": "Codice di autenticazione",
       "challenge": {
         "enterCode": "Inserisci il codice di verifica",
-        "verify": "Verifica codice",
-        "backupCodeHint": "Puoi anche inserire uno dei tuoi codici di backup."
+        "verify": "Verifica codice"
       },
       "enrollment": {
         "title": "Autenticatore TOTP",
@@ -2073,11 +2069,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Connettiti agli host dietro un Cloudflare Tunnel utilizzando il trasporto WebSocket nativo senza esporre la porta 22 raw a Internet pubblico.",
         "enableCloudflareTunnel": "Abilita Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Instrada il traffico SSH attraverso Cloudflare Zero Trust (WSS) utilizzando l'indirizzo principale dell'host invece di socket TCP diretti.",
         "cloudflareTunnelHostname": "Nome host del tunnel",
-        "cloudflareTunnelHostnameDesc": "Dominio pubblico instradato verso il servizio di origine SSH in Cloudflare Tunnel (lascia vuoto per utilizzare l'indirizzo principale dell'host).",
         "cloudflareTunnelPort": "Porta del tunnel",
         "cloudflareTunnelPortDesc": "Porta HTTPS/WSS edge su Cloudflare (predefinito 443).",
         "cloudflareTunnelClientId": "ID client del token di servizio",
@@ -2190,7 +2184,6 @@
         "paste": "Incolla immagine",
         "settingsTitle": "Barra degli strumenti",
         "upload": "Carica immagine",
-        "uploadingImage": "Caricamento...",
         "tools": "Strumenti"
       },
       "history": {
@@ -2477,8 +2470,7 @@
             "description": "Attiva o disattiva i pulsanti e modifica il loro ordine.",
             "reset": "Reimposta",
             "moveUp": "Sposta su",
-            "moveDown": "Sposta giù",
-            "tmuxHint": "Visibile solo quando tmux è attivo"
+            "moveDown": "Sposta giù"
           },
           "keepOpenOnExit": {
             "label": "Mantieni la scheda aperta all'uscita"
@@ -2504,7 +2496,6 @@
             "label": "Mostra sempre i pulsanti della cronologia",
             "description": "Mantieni visibili i pulsanti Copia e Elimina sotto ogni comando. Disattiva per mostrarli solo al passaggio del mouse."
           },
-          "displayTitle": "Visualizzazione",
           "zmodem": {
             "label": "Trasferimenti file rz e sz",
             "description": "Carica e scarica file con rz e sz (lrzsz) direttamente nel terminale."
@@ -3093,7 +3084,6 @@
         "conflictApplyToAll": "Applica a tutti i conflitti rimanenti",
         "conflictTypeMismatch": "Impossibile sovrascrivere un tipo di elemento diverso o un collegamento simbolico. Scegli invece Mantieni entrambi.",
         "noHostSelected": "Nessun host selezionato",
-        "initializingEditor": "Inizializzazione editor...",
         "file": "File",
         "folder": "Cartella",
         "uploadFile": "Carica file",
@@ -3137,8 +3127,6 @@
         "rename": "Rinomina",
         "uploading": "Caricamento...",
         "uploadFilesDone": "{{done}} / {{total}} file",
-        "uploadingFile": "Caricamento di {{name}}...",
-        "uploadingChunk": "Caricamento di {{name}}: {{percent}}% (parte {{chunk}} di {{total}})",
         "fileName": "Nome file",
         "folderName": "Nome cartella",
         "fileUploadedSuccessfully": "File \"{{name}}\" caricato con successo",
@@ -3290,7 +3278,6 @@
         "movedItems_one": "{{count}} elemento spostato",
         "movedItems_many": "{{count}} elementi spostati",
         "movedItems_other": "{{count}} elementi spostati",
-        "failedToDeleteItem": "Impossibile eliminare l'elemento",
         "itemRenamedSuccessfully": "{{type}} rinominato con successo",
         "failedToRenameItem": "Impossibile rinominare l'elemento",
         "download": "Scarica",
@@ -3410,9 +3397,7 @@
         "fileNotFoundAndRemoved": "File \"{{name}}\" non trovato e rimosso dai file recenti/fissati",
         "failedToLoadFile": "Impossibile caricare il file: {{error}}",
         "serverErrorOccurred": "Si è verificato un errore del server. Riprova più tardi.",
-        "autoSaveFailed": "Salvataggio automatico non riuscito",
         "fileAutoSaved": "File salvato automaticamente",
-        "moveFileFailed": "Impossibile spostare {{name}}",
         "moveOperationFailed": "Operazione di spostamento non riuscita",
         "canOnlyCompareFiles": "È possibile confrontare solo due file",
         "comparingFiles": "Confronto file: {{file1}} e {{file2}}",
@@ -3423,9 +3408,7 @@
         "unpinFileFailed": "Impossibile sfissare il file",
         "shortcutAddedSuccessfully": "Scorciatoia alla cartella \"{{name}}\" aggiunta con successo",
         "addShortcutFailed": "Impossibile aggiungere la scorciatoia",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} elemento con successo",
         "operationCompletedSuccessfully_many": "{{operation}} {{count}} elementi con successo",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} elementi con successo",
         "operationCompleted_one": "{{operation}} {{count}} elemento",
         "operationCompleted_many": "{{operation}} {{count}} elementi",
         "operationCompleted_other": "{{operation}} {{count}} elementi",
@@ -3440,9 +3423,7 @@
         "dragOutsideToDownload_other": "Trascina fuori dalla finestra per scaricare ({{count}} file)",
         "newFolderDefault": "NuovaCartella",
         "newFileDefault": "NuovoFile.txt",
-        "successfullyMovedItems_one": "{{count}} elemento spostato con successo in {{target}}",
         "successfullyMovedItems_many": "{{count}} elementi spostati con successo in {{target}}",
-        "successfullyMovedItems_other": "{{count}} elementi spostati con successo in {{target}}",
         "move": "Sposta",
         "searchInFile": "Cerca nel file (Ctrl+F)",
         "showKeyboardShortcuts": "Mostra scorciatoie da tastiera",
@@ -3477,7 +3458,6 @@
         "calculating": "Calcolo in corso...",
         "dragOutDownloading": "Salvataggio nella cartella Download...",
         "sizeUnavailable": "Non disponibile",
-        "propertiesTitle": "Proprietà - {{name}}",
         "currentPermissions": "Permessi attuali",
         "owner": "Proprietario",
         "group": "Gruppo",
@@ -3515,9 +3495,7 @@
         "copiedItems_many": "Elementi copiati: {{count}}",
         "copiedItems_other": "Elementi copiati: {{count}}",
         "deleteCopiedFileFailed": "Impossibile eliminare la copia di {{name}}: {{error}}",
-        "dragMovedItems_one": "Elemento spostato in {{target}}",
         "dragMovedItems_many": "Elementi spostati in {{target}}: {{count}}",
-        "dragMovedItems_other": "Elementi spostati in {{target}}: {{count}}",
         "moveBackFileFailed": "Impossibile spostare {{name}} indietro: {{error}}",
         "terminal": "Terminale: {{host}} ({{path}})",
         "dragToDesktop": "Trascinamento di {{name}} sul desktop",
@@ -4955,8 +4933,6 @@
         "save": "Salva"
       },
       "settingsTitle": "Impostazioni frammenti",
-      "settingsDisplayTitle": "Visualizzazione",
-      "settingsBehaviorTitle": "Comportamento",
       "typeCommandHint": "Viene eseguito nel terminale attivo.",
       "typeNoteHint": "Viene incollato nel terminale attivo senza essere eseguito.",
       "variablesHint": "Variabili: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etichetta}, {{secret}} per un segreto salvato",
@@ -5305,7 +5281,6 @@
         "editTitle": "Modifica tunnel su {{name}}",
         "saved": "Tunnel salvati",
         "saveFailed": "Impossibile salvare i tunnel",
-        "addToHost": "Aggiungi tunnel all'host",
         "addTitle": "Nuovo tunnel su {{name}}",
         "deleteTitle": "Eliminare questo tunnel?",
         "deleteHint": "Verrà arrestato e rimosso dall'host.",
@@ -6365,7 +6340,6 @@
         "samlIdpIssuerDesc": "Opzionale. Le risposte da qualsiasi altro emittente vengono rifiutate.",
         "samlIdpCert": "Certificato di firma IdP",
         "samlIdpCertDesc": "PEM. Incollane più di uno durante il cambio di certificato.",
-        "samlSpEntityId": "ID Entità",
         "samlNameIdFormat": "Formato NameID",
         "samlNameIdFormatDesc": "Opzionale. Lascia vuoto per lasciare che il provider di identità scelga.",
         "samlIdentifierAttr": "Attributo identificativo utente",
@@ -7849,13 +7823,9 @@
       },
       "homepage": {
         "addWidget": "Aggiungi widget",
-        "noWidgetsInCategory": "Nessun widget in questa categoria",
         "editWidget": "Modifica widget",
         "zoomIn": "Ingrandisci",
         "zoomOut": "Riduci",
-        "resetView": "Reimposta visualizzazione",
-        "lockLayout": "Blocca layout",
-        "unlockLayout": "Sblocca layout",
         "noWidgets": "Apri Personalizza per aggiungere il tuo primo widget",
         "openFullView": "Apri vista completa",
         "previewTitle": "Anteprima homepage",
@@ -7994,7 +7964,6 @@
         "gridLayout": "Griglia",
         "configureUrl": "Imposta un URL nelle impostazioni del widget",
         "embedFailed": "Impossibile aprire questa pagina",
-        "embeddedContent": "Contenuto incorporato",
         "noBookmarks": "Nessun segnalibro",
         "noSections": "Nessuna sezione configurata",
         "noServices": "Nessun servizio configurato",

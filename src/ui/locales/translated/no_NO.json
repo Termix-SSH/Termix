@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "onlineCount_one": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} vertsmaskin",
     "hostCount_other": "{{count}} vertsmaskiner"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Ingen utgave av dette programtillegget kjører på denne versjonen av Termix. Oppdater Termix for å installere det.",
       "needsTermix": "Krever Termix {{range}}",
       "showUnsupported": "Vis ikke støttet ({{count}})",
-      "showMore": "Vis {{count}} til ({{total}} igjen)",
       "memory": {
         "summary": "Minne: {{total}} av {{limit}} | tillegg {{plugins}} | {{running}} kjører",
         "summaryContainer": "Minne: {{total}} av {{limit}} | plugin RSS {{plugins}}, delt minne tellt i hver | {{running}} kjørende",
@@ -1863,8 +1860,7 @@
       "factor": "Autentiseringskode",
       "challenge": {
         "enterCode": "Skriv inn verifiseringskode",
-        "verify": "Bekreft kode",
-        "backupCodeHint": "Du kan også skrive inn en av sikkerhetskodene dine."
+        "verify": "Bekreft kode"
       },
       "enrollment": {
         "title": "TOTP-autentiserer",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Koble til vertmaskiner bak en Cloudflare Tunnel ved hjelp av innebygd WebSocket-transport, uten å åpne port 22 direkte mot internett.",
         "enableCloudflareTunnel": "Aktiver Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Send SSH-trafikk gjennom Cloudflare Zero Trust (WSS) ved hjelp av vertens hovedadresse i stedet for direkte TCP-tilkoblinger.",
         "cloudflareTunnelHostname": "Tunnel-vertnavn",
-        "cloudflareTunnelHostnameDesc": "Offentlig domene som peker til din SSH-opprinnelsestjeneste i Cloudflare Tunnel (la stå tomt for å bruke vertens hovedadresse).",
         "cloudflareTunnelPort": "Tunnelport",
         "cloudflareTunnelPortDesc": "HTTPS/WSS-port på Cloudflare-kanten (standard er 443).",
         "cloudflareTunnelClientId": "Tjenestetoken-klient-ID",
@@ -2138,7 +2132,6 @@
         "paste": "Lim inn bilde",
         "settingsTitle": "Verktøylinje",
         "upload": "Last opp bilde",
-        "uploadingImage": "Laster opp...",
         "tools": "Verktøy"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Slå knapper av eller på og endre rekkefølgen.",
             "reset": "Tilbakestill",
             "moveUp": "Flytt opp",
-            "moveDown": "Flytt ned",
-            "tmuxHint": "Vises kun når tmux er koblet til"
+            "moveDown": "Flytt ned"
           },
           "keepOpenOnExit": {
             "label": "Hold fanen åpen ved avslutning"
@@ -2451,7 +2443,6 @@
             "label": "Vis alltid historikkknapper",
             "description": "Hold knappene for å kopiere og slette under hver kommando synlige. Slå av for å vise dem kun ved hover."
           },
-          "displayTitle": "Visning",
           "zmodem": {
             "label": "rz- og sz-filoverføringer",
             "description": "Last opp og ned filer med rz og sz (lrzsz) direkte i terminalen."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Bruk på alle gjenværende konflikter",
         "conflictTypeMismatch": "Kan ikke skrive over en annen elementtype eller et symbolsk lenke. Velg Behold begge i stedet.",
         "noHostSelected": "Ingen vert valgt",
-        "initializingEditor": "Initialiserer redigerer...",
         "file": "Fil",
         "folder": "Mappe",
         "uploadFile": "Last opp fil",
@@ -3072,8 +3062,6 @@
         "rename": "Gi nytt navn",
         "uploading": "Laster opp...",
         "uploadFilesDone": "{{done}} / {{total}} filer",
-        "uploadingFile": "Laster opp {{name}}...",
-        "uploadingChunk": "Laster opp {{name}}: {{percent}}% (del {{chunk}} av {{total}})",
         "fileName": "Filnavn",
         "folderName": "Mappenavn",
         "fileUploadedSuccessfully": "Filen «{{name}}» ble lastet opp",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Kunne ikke kopiere mappe-lenke",
         "movedItems_one": "Flyttet {{count}} element",
         "movedItems_other": "Flyttet {{count}} elementer",
-        "failedToDeleteItem": "Kunne ikke slette element",
         "itemRenamedSuccessfully": "{{type}} er navngitt på nytt",
         "failedToRenameItem": "Kunne ikke navngi element på nytt",
         "download": "Last ned",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "Filen «{{name}}» ble ikke funnet og er fjernet fra nylige/festede filer",
         "failedToLoadFile": "Kunne ikke laste inn fil: {{error}}",
         "serverErrorOccurred": "Det oppstod en serverfeil. Vennligst prøv igjen senere.",
-        "autoSaveFailed": "Automatisk lagring mislyktes",
         "fileAutoSaved": "Filen ble lagret automatisk",
-        "moveFileFailed": "Kunne ikke flytte {{name}}",
         "moveOperationFailed": "Flytteoperasjonen mislyktes",
         "canOnlyCompareFiles": "Kan bare sammenligne to filer",
         "comparingFiles": "Sammenligner filer: {{file1}} og {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Kunne ikke løsne fil",
         "shortcutAddedSuccessfully": "Mappenavn «{{name}}» ble lagt til",
         "addShortcutFailed": "Kunne ikke legge til snarvei",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} element vellykket",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} elementer vellykket",
         "operationCompleted_one": "{{operation}} {{count}} element",
         "operationCompleted_other": "{{operation}} {{count}} elementer",
         "downloadFileSuccess": "Filen {{name}} ble lastet ned",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Dra utenfor vinduet for å laste ned ({{count}} filer)",
         "newFolderDefault": "NyMappe",
         "newFileDefault": "NyFil.txt",
-        "successfullyMovedItems_one": "Flyttet {{count}} element til {{target}} vellykket",
-        "successfullyMovedItems_other": "Flyttet {{count}} elementer til {{target}} vellykket",
         "move": "Flytt",
         "searchInFile": "Søk i fil (Ctrl+F)",
         "showKeyboardShortcuts": "Vis tastatursnarveier",
@@ -3383,7 +3364,6 @@
         "calculating": "Beregner...",
         "dragOutDownloading": "Lagrer i nedlastingsmappen din...",
         "sizeUnavailable": "Utilgjengelig",
-        "propertiesTitle": "Egenskaper – {{name}}",
         "currentPermissions": "Nåværende tilganger",
         "owner": "Eier",
         "group": "Gruppe",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "Kopierte {{count}} element",
         "copiedItems_other": "Kopierte {{count}} elementer",
         "deleteCopiedFileFailed": "Kunne ikke slette kopien av {{name}}: {{error}}",
-        "dragMovedItems_one": "Flyttet {{count}} element til {{target}}",
-        "dragMovedItems_other": "Flyttet {{count}} elementer til {{target}}",
         "moveBackFileFailed": "Kunne ikke flytte {{name}} tilbake: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Draer {{name}} til skrivebordet",
@@ -4845,8 +4823,6 @@
         "save": "Lagre"
       },
       "settingsTitle": "Innstillinger for kommandofragmenter",
-      "settingsDisplayTitle": "Visning",
-      "settingsBehaviorTitle": "Oppførsel",
       "typeCommandHint": "Kjøres i den aktive terminalen.",
       "typeNoteHint": "Limmes inn i den aktive terminalen uten å kjøres.",
       "variablesHint": "Variabler: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} for en lagret hemmelighet",
@@ -5192,7 +5168,6 @@
         "editTitle": "Rediger tunnel på {{name}}",
         "saved": "Tunneler lagret",
         "saveFailed": "Kunne ikke lagre tunneler",
-        "addToHost": "Legg til tunnel på vert",
         "addTitle": "Ny tunnel på {{name}}",
         "deleteTitle": "Slett denne tunnelen?",
         "deleteHint": "Den stoppes og fjernes fra verten.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "Valgfritt. Svar fra andre utstedere avslås.",
         "samlIdpCert": "IdP-signeringssertifikat",
         "samlIdpCertDesc": "PEM. Lim inn flere enn ett under sertifikatbytte.",
-        "samlSpEntityId": "Entitets-ID",
         "samlNameIdFormat": "NameID-format",
         "samlNameIdFormatDesc": "Valgfritt. La stå tomt for å la identitetsleverandøren velge.",
         "samlIdentifierAttr": "Attributt for brukeridentifikator",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Legg til widget",
-        "noWidgetsInCategory": "Ingen widgeter i denne kategorien",
         "editWidget": "Rediger widget",
         "zoomIn": "Zoom inn",
         "zoomOut": "Zoom ut",
-        "resetView": "Tilbakestill visning",
-        "lockLayout": "Lås oppsett",
-        "unlockLayout": "Lås opp oppsett",
         "noWidgets": "Åpne Tilpass for å legge til den første widgeten",
         "openFullView": "Åpne full visning",
         "previewTitle": "Forhåndsvisning av hjemmesiden",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Rutenett",
         "configureUrl": "Angi en URL i widget-innstillingene",
         "embedFailed": "Denne siden kunne ikke åpnes",
-        "embeddedContent": "Innebygd innhold",
         "noBookmarks": "Ingen bokmerker",
         "noSections": "Ingen seksjoner er opprettet",
         "noServices": "Ingen tjenester er opprettet",

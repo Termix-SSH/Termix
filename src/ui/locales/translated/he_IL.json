@@ -1060,9 +1060,7 @@
   },
   "dashboardTab": {
     "stable": "יציב",
-    "onlineCount_one": "{{count}} מחובר",
     "onlineCount_two": "{{count}} מחוברים",
-    "onlineCount_other": "{{count}} מחוברים",
     "hostCount_one": "{{count}} מארח",
     "hostCount_two": "{{count}} מארחים",
     "hostCount_other": "{{count}} מארחים"
@@ -1701,7 +1699,6 @@
       "unsupportedHint": "אין גרסה של תוסף זה שרצה על גרסה זו של Termix. עדכן את Termix כדי להתקין אותו.",
       "needsTermix": "דורש Termix {{range}}",
       "showUnsupported": "הצג לא נתמך ({{count}})",
-      "showMore": "הצג עוד {{count}} (נשארו {{total}})",
       "memory": {
         "summary": "זיכרון: {{total}} מתוך {{limit}} | תוספים {{plugins}} | {{running}} פעילים",
         "summaryContainer": "זיכרון: {{total}} מתוך {{limit}} | RSS של תוספים {{plugins}}, זיכרון משותף נספר בכל אחד | {{running}} פעילים",
@@ -1913,8 +1910,7 @@
       "factor": "קוד אימות",
       "challenge": {
         "enterCode": "הזן קוד אימות",
-        "verify": "אמת קוד",
-        "backupCodeHint": "אתה יכול גם להזין אחד מקודי הגיבוי שלך."
+        "verify": "אמת קוד"
       },
       "enrollment": {
         "title": "מאמת TOTP",
@@ -2073,11 +2069,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "התחבר למארחים שמאחורי Cloudflare Tunnel באמצעות תעבורת WebSocket מקורית, ללא פתיחת פורט 22 גולמי לאינטרנט הציבורי.",
         "enableCloudflareTunnel": "הפעל Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "הפנה תעבורת SSH דרך Cloudflare Zero Trust (WSS) באמצעות הכתובת הראשית של המארח במקום שקעי TCP ישירים.",
         "cloudflareTunnelHostname": "שם מארח של ה-Tunnel",
-        "cloudflareTunnelHostnameDesc": "דומיין ציבורי המופנה לשירות המקור של SSH ב-Cloudflare Tunnel (השאר ריק כדי להשתמש בכתובת הראשית של המארח).",
         "cloudflareTunnelPort": "פורט ה-Tunnel",
         "cloudflareTunnelPortDesc": "פורט HTTPS/WSS בקצה ב-Cloudflare (ברירת מחדל היא 443).",
         "cloudflareTunnelClientId": "מזהה לקוח של אסימון שירות",
@@ -2190,7 +2184,6 @@
         "paste": "הדבקת תמונה",
         "settingsTitle": "סרגל כלים",
         "upload": "העלאת תמונה",
-        "uploadingImage": "מעלה...",
         "tools": "כלים"
       },
       "history": {
@@ -2477,8 +2470,7 @@
             "description": "הפעל או כבה כפתורים ושנה את סדרם.",
             "reset": "אפס",
             "moveUp": "הזז למעלה",
-            "moveDown": "הזז למטה",
-            "tmuxHint": "מוצג רק כאשר tmux מחובר"
+            "moveDown": "הזז למטה"
           },
           "keepOpenOnExit": {
             "label": "השאר את הלשונית פתוחה ביציאה"
@@ -2504,7 +2496,6 @@
             "label": "הצג תמיד את כפתורי ההיסטוריה",
             "description": "שמור על כפתורי ההעתקה והמחיקה מתחת לכל פקודה גלויים. כבה כדי להציג אותם רק בעת ריחוף."
           },
-          "displayTitle": "תצוגה",
           "zmodem": {
             "label": "העברות קבצים rz ו-sz",
             "description": "העלאה והורדה של קבצים עם rz ו-sz (lrzsz) ישירות בטרמינל."
@@ -3093,7 +3084,6 @@
         "conflictApplyToAll": "החל על כל שאר הסתבכויות",
         "conflictTypeMismatch": "לא ניתן להחליף סוג פריט אחר או קישור סמלי. בחר במקום זאת 'שמור את שניהם'.",
         "noHostSelected": "לא נבחר מארח",
-        "initializingEditor": "מאתחל עורך...",
         "file": "קובץ",
         "folder": "תיקייה",
         "uploadFile": "העלה קובץ",
@@ -3137,8 +3127,6 @@
         "rename": "שנה שם",
         "uploading": "מעלה...",
         "uploadFilesDone": "{{done}} / {{total}} קבצים",
-        "uploadingFile": "מעלה את {{name}}...",
-        "uploadingChunk": "מעלה את {{name}}: {{percent}}% (חלק {{chunk}} מתוך {{total}})",
         "fileName": "שם קובץ",
         "folderName": "שם תיקייה",
         "fileUploadedSuccessfully": "הקובץ \"{{name}}\" הועלה בהצלחה",
@@ -3290,7 +3278,6 @@
         "movedItems_one": "פריט אחד הועבר",
         "movedItems_two": "{{count}} פריטים הועברו",
         "movedItems_other": "{{count}} פריטים הועברו",
-        "failedToDeleteItem": "מחיקת הפריט נכשלה",
         "itemRenamedSuccessfully": "ה{{type}} שונה בהצלחה",
         "failedToRenameItem": "שינוי שם הפריט נכשל",
         "download": "הורדה",
@@ -3410,9 +3397,7 @@
         "fileNotFoundAndRemoved": "הקובץ \"{{name}}\" לא נמצא והוסר מהקבצים האחרונים/מוצמדים",
         "failedToLoadFile": "טעינת הקובץ נכשלה: {{error}}",
         "serverErrorOccurred": "אירעה שגיאת שרת. אנא נסה שוב מאוחר יותר.",
-        "autoSaveFailed": "השמירה האוטומטית נכשלה",
         "fileAutoSaved": "הקובץ נשמר אוטומטית",
-        "moveFileFailed": "הזזת {{name}} נכשלה",
         "moveOperationFailed": "פעולת ההזזה נכשלה",
         "canOnlyCompareFiles": "ניתן להשוות רק שני קבצים",
         "comparingFiles": "השוואת קבצים: {{file1}} ו-{{file2}}",
@@ -3423,9 +3408,7 @@
         "unpinFileFailed": "שחרור הקובץ מההצמדה נכשל",
         "shortcutAddedSuccessfully": "קיצור הדרך לתיקייה \"{{name}}\" נוסף בהצלחה",
         "addShortcutFailed": "הוספת קיצור הדרך נכשלה",
-        "operationCompletedSuccessfully_one": "{{operation}} פריט אחד בהצלחה",
         "operationCompletedSuccessfully_two": "{{operation}} {{count}} פריטים בהצלחה",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} פריטים בהצלחה",
         "operationCompleted_one": "{{operation}} פריט אחד",
         "operationCompleted_two": "{{operation}} {{count}} פריטים",
         "operationCompleted_other": "{{operation}} {{count}} פריטים",
@@ -3440,9 +3423,7 @@
         "dragOutsideToDownload_other": "גרור מחוץ לחלון כדי להוריד ({{count}} קבצים)",
         "newFolderDefault": "NewFolder",
         "newFileDefault": "NewFile.txt",
-        "successfullyMovedItems_one": "פריט אחד הועבר בהצלחה ל-{{target}}",
         "successfullyMovedItems_two": "{{count}} פריטים הועברו בהצלחה ל-{{target}}",
-        "successfullyMovedItems_other": "{{count}} פריטים הועברו בהצלחה ל-{{target}}",
         "move": "הזז",
         "searchInFile": "חפש בקובץ (Ctrl+F)",
         "showKeyboardShortcuts": "הצג קיצורי מקלדת",
@@ -3477,7 +3458,6 @@
         "calculating": "מחשב...",
         "dragOutDownloading": "שומר בתיקיית ההורדות שלך...",
         "sizeUnavailable": "לא זמין",
-        "propertiesTitle": "מאפיינים - {{name}}",
         "currentPermissions": "הרשאות נוכחיות",
         "owner": "בעלים",
         "group": "קבוצה",
@@ -3515,9 +3495,7 @@
         "copiedItems_two": "הועתקו {{count}} פריטים",
         "copiedItems_other": "הועתקו {{count}} פריטים",
         "deleteCopiedFileFailed": "לא ניתן למחוק את העותק של {{name}}: {{error}}",
-        "dragMovedItems_one": "הועבר פריט {{count}} ל-{{target}}",
         "dragMovedItems_two": "הועברו {{count}} פריטים ל-{{target}}",
-        "dragMovedItems_other": "הועברו {{count}} פריטים ל-{{target}}",
         "moveBackFileFailed": "לא ניתן להחזיר את {{name}}: {{error}}",
         "terminal": "טרמינל: {{host}} ({{path}})",
         "dragToDesktop": "גורר את {{name}} לשולחן העבודה",
@@ -4955,8 +4933,6 @@
         "save": "שמור"
       },
       "settingsTitle": "הגדרות קטעי קוד",
-      "settingsDisplayTitle": "תצוגה",
-      "settingsBehaviorTitle": "התנהגות",
       "typeCommandHint": "מורץ במסוף הפעיל.",
       "typeNoteHint": "מודבק למסוף הפעיל ללא הרצה.",
       "variablesHint": "משתנים: $HOST, $USER, $PORT, $NAME, ${INPUT_1:תווית}, {{secret}} לסוד ששמרת",
@@ -5305,7 +5281,6 @@
         "editTitle": "עריכת מנהרה ב-{{name}}",
         "saved": "המנהרות נשמרו",
         "saveFailed": "לא ניתן לשמור את המנהרות",
-        "addToHost": "הוסף מנהרה למארח",
         "addTitle": "מנהרה חדשה ב-{{name}}",
         "deleteTitle": "למחוק מנהרה זו?",
         "deleteHint": "היא תעצור ותוסר מהמארח.",
@@ -6364,7 +6339,6 @@
         "samlIdpIssuerDesc": "אופציונלי. תשובות מכל מנפיק אחר יידחו.",
         "samlIdpCert": "תעודת חתימה של IdP",
         "samlIdpCertDesc": "PEM. הדבק יותר מתעודה אחת במהלך החלפת תעודה.",
-        "samlSpEntityId": "מזהה ישות",
         "samlNameIdFormat": "פורמט NameID",
         "samlNameIdFormatDesc": "אופציונלי. השאר ריק כדי לאפשר לספק הזהות לבחור.",
         "samlIdentifierAttr": "תכונת מזהה משתמש",
@@ -7848,13 +7822,9 @@
       },
       "homepage": {
         "addWidget": "הוסף ווידג'ט",
-        "noWidgetsInCategory": "אין ווידג'טים בקטגוריה זו",
         "editWidget": "ערוך ווידג'ט",
         "zoomIn": "התקרב",
         "zoomOut": "התרחק",
-        "resetView": "אפס תצוגה",
-        "lockLayout": "נעל פריסה",
-        "unlockLayout": "בטל נעילת פריסה",
         "noWidgets": "פתח התאמה אישית כדי להוסיף את הווידג'ט הראשון שלך",
         "openFullView": "פתח תצוגה מלאה",
         "previewTitle": "תצוגה מקדימה של דף הבית",
@@ -7993,7 +7963,6 @@
         "gridLayout": "רשת",
         "configureUrl": "הגדר כתובת בהגדרות הווידג'ט",
         "embedFailed": "לא ניתן לפתוח את הדף הזה",
-        "embeddedContent": "תוכן מוטמע",
         "noBookmarks": "אין סימניות",
         "noSections": "לא הוגדרו קטעים",
         "noServices": "לא הוגדרו שירותים",

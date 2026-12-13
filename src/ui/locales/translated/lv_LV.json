@@ -1061,8 +1061,6 @@
   "dashboardTab": {
     "stable": "STABILA",
     "onlineCount_zero": "{{count}} tiešsaistē",
-    "onlineCount_one": "{{count}} tiešsaistē",
-    "onlineCount_other": "{{count}} tiešsaistē",
     "hostCount_zero": "{{count}} mezgli",
     "hostCount_one": "{{count}} mezgls",
     "hostCount_other": "{{count}} mezgli"
@@ -1701,7 +1699,6 @@
       "unsupportedHint": "Šī spraudņa izlaidums nestrādā šajā Termix versijā. Atjauniniet Termix, lai to instalētu.",
       "needsTermix": "Nepieciešams Termix {{range}}",
       "showUnsupported": "Rādīt neatbalstītos ({{count}})",
-      "showMore": "Rādīt vēl {{count}} (atlicis {{total}})",
       "memory": {
         "summary": "Atmiņa: {{total}} no {{limit}} | spraudņi {{plugins}} | {{running}} darbojas",
         "summaryContainer": "Atmiņa: {{total}} no {{limit}} | spraudņa RSS {{plugins}}, kopīgo atmiņu ieskaita katrā | {{running}} darbojas",
@@ -1913,8 +1910,7 @@
       "factor": "Autentifikatora kods",
       "challenge": {
         "enterCode": "Ievadiet verifikācijas kodu",
-        "verify": "Verificēt kodu",
-        "backupCodeHint": "Varat arī ievadīt vienu no saviem rezerves kodiem."
+        "verify": "Verificēt kodu"
       },
       "enrollment": {
         "title": "TOTP autentifikators",
@@ -2073,11 +2069,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Savienojieties ar mezgliem aiz Cloudflare Tunnel, izmantojot iebūvēto WebSocket transportu, neatverot 22. portu publiskajam internetam.",
         "enableCloudflareTunnel": "Iespējot Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Maršrutējiet SSH datplūsmu caur Cloudflare Zero Trust (WSS), izmantojot mezgla galveno adresi, nevis tiešos TCP savienojumus.",
         "cloudflareTunnelHostname": "Tunela resursdators",
-        "cloudflareTunnelHostnameDesc": "Publiskais domēns, kas maršrutēts uz jūsu SSH izcelsmes pakalpojumu Cloudflare Tunnel (atstājiet tukšu, lai izmantotu mezgla galveno adresi).",
         "cloudflareTunnelPort": "Tunela ports",
         "cloudflareTunnelPortDesc": "Cloudflare malas HTTPS/WSS ports (noklusējums ir 443).",
         "cloudflareTunnelClientId": "Pakalpojuma marķiera klienta ID",
@@ -2190,7 +2184,6 @@
         "paste": "Ielīmēt attēlu",
         "settingsTitle": "Rīkjosla",
         "upload": "Augšupielādēt attēlu",
-        "uploadingImage": "Augšupielāde...",
         "tools": "Rīki"
       },
       "history": {
@@ -2477,8 +2470,7 @@
             "description": "Ieslēdziet vai izslēdziet pogas un mainiet to secību.",
             "reset": "Atiestatīt",
             "moveUp": "Pārvietot uz augšu",
-            "moveDown": "Pārvietot uz leju",
-            "tmuxHint": "Rādīts tikai tad, kad ir pieslēgts tmux"
+            "moveDown": "Pārvietot uz leju"
           },
           "keepOpenOnExit": {
             "label": "Paturēt cilni atvērtu pēc iziešanas"
@@ -2504,7 +2496,6 @@
             "label": "Vienmēr rādīt vēstures pogas",
             "description": "Turēt redzamas kopēšanas un dzēšanas pogas zem katras komandas. Izslēdziet, lai tās rādītu tikai, novietojot peli virs tām."
           },
-          "displayTitle": "Attēlojums",
           "zmodem": {
             "label": "rz un sz failu pārsūtīšana",
             "description": "Augšupielādēt un lejupielādēt failus ar rz un sz (lrzsz) tieši terminālī."
@@ -3093,7 +3084,6 @@
         "conflictApplyToAll": "Piemērot visiem atlikušajiem konfliktiem",
         "conflictTypeMismatch": "Nevar pārrakstīt cita veida elementu vai simbolisko saiti. Izvēlieties opciju Saglabāt abus.",
         "noHostSelected": "Nav izvēlēts resursdators",
-        "initializingEditor": "Inicializē redaktoru...",
         "file": "Fails",
         "folder": "Mapes",
         "uploadFile": "Augšupielādēt failu",
@@ -3137,8 +3127,6 @@
         "rename": "Pārsaukt",
         "uploading": "Augšupielādē...",
         "uploadFilesDone": "{{done}} / {{total}} faili",
-        "uploadingFile": "Augšupielādē {{name}}...",
-        "uploadingChunk": "Augšupielādē {{name}}: {{percent}}% (daļa {{chunk}} no {{total}})",
         "fileName": "Faila nosaukums",
         "folderName": "Mapes nosaukums",
         "fileUploadedSuccessfully": "Fails \"{{name}}\" veiksmīgi augšupielādēts",
@@ -3290,7 +3278,6 @@
         "movedItems_zero": "Pārvietoti {{count}} elementi",
         "movedItems_one": "Pārvietots {{count}} elements",
         "movedItems_other": "Pārvietoti {{count}} elementi",
-        "failedToDeleteItem": "Neizdevās dzēst elementu",
         "itemRenamedSuccessfully": "{{type}} veiksmīgi pārsaukts",
         "failedToRenameItem": "Neizdevās pārsaukt elementu",
         "download": "Lejupielādēt",
@@ -3410,9 +3397,7 @@
         "fileNotFoundAndRemoved": "Fails \"{{name}}\" netika atrasts un ir noņemts no nesenajiem/piespraustajiem failiem",
         "failedToLoadFile": "Neizdevās ielādēt failu: {{error}}",
         "serverErrorOccurred": "Radās servera kļūda. Lūdzu, mēģiniet vēlāk.",
-        "autoSaveFailed": "Automātiskā saglabāšana neizdevās",
         "fileAutoSaved": "Fails automātiski saglabāts",
-        "moveFileFailed": "Neizdevās pārvietot {{name}}",
         "moveOperationFailed": "Pārvietošanas darbība neizdevās",
         "canOnlyCompareFiles": "Var salīdzināt tikai divus failus",
         "comparingFiles": "Failu salīdzināšana: {{file1}} un {{file2}}",
@@ -3424,8 +3409,6 @@
         "shortcutAddedSuccessfully": "Mapes saīsne \"{{name}}\" veiksmīgi pievienota",
         "addShortcutFailed": "Neizdevās pievienot saīsni",
         "operationCompletedSuccessfully_zero": "{{operation}} {{count}} elementi veiksmīgi",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} elements veiksmīgi",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} elementi veiksmīgi",
         "operationCompleted_zero": "{{operation}} {{count}} elementi",
         "operationCompleted_one": "{{operation}} {{count}} elements",
         "operationCompleted_other": "{{operation}} {{count}} elementi",
@@ -3441,8 +3424,6 @@
         "newFolderDefault": "JaunaMape",
         "newFileDefault": "JaunsFails.txt",
         "successfullyMovedItems_zero": "Veiksmīgi pārvietoti {{count}} elementi uz {{target}}",
-        "successfullyMovedItems_one": "Veiksmīgi pārvietots {{count}} elements uz {{target}}",
-        "successfullyMovedItems_other": "Veiksmīgi pārvietoti {{count}} elementi uz {{target}}",
         "move": "Pārvietot",
         "searchInFile": "Meklēt failā (Ctrl+F)",
         "showKeyboardShortcuts": "Rādīt tastatūras saīsinājumus",
@@ -3477,7 +3458,6 @@
         "calculating": "Aprēķina...",
         "dragOutDownloading": "Saglabā lejupielādes mapē...",
         "sizeUnavailable": "Nav pieejams",
-        "propertiesTitle": "Īpašības - {{name}}",
         "currentPermissions": "Pašreizējās atļaujas",
         "owner": "Īpašnieks",
         "group": "Grupa",
@@ -3516,8 +3496,6 @@
         "copiedItems_other": "Kopēti {{count}} elementi",
         "deleteCopiedFileFailed": "Neizdevās dzēst {{name}} kopiju: {{error}}",
         "dragMovedItems_zero": "Pārvietoti {{count}} elementi uz {{target}}",
-        "dragMovedItems_one": "Pārvietots {{count}} elements uz {{target}}",
-        "dragMovedItems_other": "Pārvietoti {{count}} elementi uz {{target}}",
         "moveBackFileFailed": "Neizdevās pārvietot {{name}} atpakaļ: {{error}}",
         "terminal": "Terminālis: {{host}} ({{path}})",
         "dragToDesktop": "Velk {{name}} uz darbvirsmu",
@@ -4955,8 +4933,6 @@
         "save": "Saglabāt"
       },
       "settingsTitle": "Koduma fragmenta iestatījumi",
-      "settingsDisplayTitle": "Attēlojums",
-      "settingsBehaviorTitle": "Uzvedība",
       "typeCommandHint": "Izpildās aktīvajā terminālī.",
       "typeNoteHint": "Ielīmē aktīvajā terminālī, neizpildot.",
       "variablesHint": "Mainīgie: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} glabātam noslēpumam",
@@ -5305,7 +5281,6 @@
         "editTitle": "Rediģēt tuneli uz {{name}}",
         "saved": "Tuneļi saglabāti",
         "saveFailed": "Neizdevās saglabāt tuneļus",
-        "addToHost": "Pievienot tuneli mezglam",
         "addTitle": "Jauns tunelis uz {{name}}",
         "deleteTitle": "Dzēst šo tuneli?",
         "deleteHint": "Tas tiks apturēts un noņemts no mezgla.",
@@ -6365,7 +6340,6 @@
         "samlIdpIssuerDesc": "Neobligāts. Atbildes no jebkura cita izdevēja tiek noraidītas.",
         "samlIdpCert": "IdP Parakstīšanas sertifikāts",
         "samlIdpCertDesc": "PEM. Ielīmējiet vairāk nekā vienu sertifikāta maiņas laikā.",
-        "samlSpEntityId": "Entitātes ID",
         "samlNameIdFormat": "NameID formāts",
         "samlNameIdFormatDesc": "Neobligāts. Atstājiet tukšu, lai ļautu identitātes pakalpojumu sniedzējam izvēlēties.",
         "samlIdentifierAttr": "Lietotāja identifikatora atribūts",
@@ -7849,13 +7823,9 @@
       },
       "homepage": {
         "addWidget": "Pievienot logrīku",
-        "noWidgetsInCategory": "Šajā kategorijā nav logrīku",
         "editWidget": "Rediģēt logrīku",
         "zoomIn": "Pietuvināt",
         "zoomOut": "Attālināt",
-        "resetView": "Atiestatīt skatu",
-        "lockLayout": "Bloķēt izkārtojumu",
-        "unlockLayout": "Atbloķēt izkārtojumu",
         "noWidgets": "Atveriet pielāgošanas opciju, lai pievienotu savu pirmo logrīku",
         "openFullView": "Atvērt pilnu skatu",
         "previewTitle": "Sākumlapas priekšskatījums",
@@ -7994,7 +7964,6 @@
         "gridLayout": "Režģis",
         "configureUrl": "Iestatiet URL widgeta iestatījumos",
         "embedFailed": "Šo lapu neizdevās atvērt",
-        "embeddedContent": "Iegults saturs",
         "noBookmarks": "Nav grāmatzīmju",
         "noSections": "Nav iestatītu sadaļu",
         "noServices": "Nav iestatītu pakalpojumu",

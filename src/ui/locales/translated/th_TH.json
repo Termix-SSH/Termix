@@ -1034,7 +1034,6 @@
   },
   "dashboardTab": {
     "stable": "เสถียร",
-    "onlineCount_other": "{{count}} ออนไลน์",
     "hostCount_other": "{{count}} โฮสต์"
   },
   "admin": {
@@ -1617,7 +1616,6 @@
       "unsupportedHint": "ไม่มีเวอร์ชันของปลั๊กอินนี้ที่ทำงานบน Termix เวอร์ชันนี้ โปรดอัปเดต Termix เพื่อติดตั้ง",
       "needsTermix": "ต้องการ Termix {{range}}",
       "showUnsupported": "แสดงที่ไม่รองรับ ({{count}})",
-      "showMore": "แสดงอีก {{count}} รายการ (เหลือ {{total}})",
       "memory": {
         "summary": "หน่วยความจำ: {{total}} จาก {{limit}} | ปลั๊กอิน {{plugins}} | กำลังทำงาน {{running}} ตัว",
         "summaryContainer": "หน่วยความจำ: {{total}} จาก {{limit}} | RSS ของปลั๊กอิน {{plugins}} นับหน่วยความจำร่วมกันในแต่ละปลั๊กอิน | กำลังทำงาน {{running}}",
@@ -1813,8 +1811,7 @@
       "factor": "รหัส Authenticator",
       "challenge": {
         "enterCode": "กรอกรหัสยืนยัน",
-        "verify": "ยืนยันรหัส",
-        "backupCodeHint": "คุณสามารถกรอกรหัสสำรองของคุณได้เช่นกัน"
+        "verify": "ยืนยันรหัส"
       },
       "enrollment": {
         "title": "TOTP Authenticator",
@@ -1973,11 +1970,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "เชื่อมต่อกับโฮสต์ที่อยู่หลัง Cloudflare Tunnel โดยใช้ WebSocket แบบเนทีฟ โดยไม่ต้องเปิดพอร์ต 22 ให้เข้าถึงได้จากอินเทอร์เน็ตสาธารณะ",
         "enableCloudflareTunnel": "เปิดใช้งาน Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "กำหนดเส้นทาง SSH ผ่าน Cloudflare Zero Trust (WSS) โดยใช้ที่อยู่หลักของโฮสต์ แทนการใช้ TCP socket โดยตรง",
         "cloudflareTunnelHostname": "ชื่อโฮสต์ของ Tunnel",
-        "cloudflareTunnelHostnameDesc": "โดเมนสาธารณะที่ชี้ไปยังบริการ SSH ต้นทางของคุณใน Cloudflare Tunnel (เว้นว่างไว้เพื่อใช้ที่อยู่หลักของโฮสต์)",
         "cloudflareTunnelPort": "พอร์ตของ Tunnel",
         "cloudflareTunnelPortDesc": "พอร์ต HTTPS/WSS ที่ขอบเครือข่ายของ Cloudflare (ค่าเริ่มต้นคือ 443)",
         "cloudflareTunnelClientId": "Client ID ของ Service Token",
@@ -2086,7 +2081,6 @@
         "paste": "วางรูปภาพ",
         "settingsTitle": "แถบเครื่องมือ",
         "upload": "อัปโหลดรูปภาพ",
-        "uploadingImage": "กำลังอัปโหลด...",
         "tools": "เครื่องมือ"
       },
       "history": {
@@ -2371,8 +2365,7 @@
             "description": "เปิดหรือปิดปุ่มและเปลี่ยนลำดับ",
             "reset": "รีเซ็ต",
             "moveUp": "เลื่อนขึ้น",
-            "moveDown": "เลื่อนลง",
-            "tmuxHint": "แสดงเฉพาะเมื่อเชื่อมต่อ tmux อยู่"
+            "moveDown": "เลื่อนลง"
           },
           "keepOpenOnExit": {
             "label": "คงแท็บไว้เมื่อออกจากระบบ"
@@ -2398,7 +2391,6 @@
             "label": "แสดงปุ่มประวัติเสมอ",
             "description": "คงปุ่มคัดลอกและลบไว้ใต้แต่ละคำสั่งให้มองเห็นได้ ปิดเพื่อแสดงเฉพาะเมื่อวางเมาส์เหนือ"
           },
-          "displayTitle": "การแสดงผล",
           "zmodem": {
             "label": "การถ่ายโอนไฟล์ rz และ sz",
             "description": "อัปโหลดและดาวน์โหลดไฟล์ด้วย rz และ sz (lrzsz) โดยตรงในเทอร์มินัล"
@@ -2969,7 +2961,6 @@
         "conflictApplyToAll": "นำไปใช้กับความขัดแย้งที่เหลือทั้งหมด",
         "conflictTypeMismatch": "ไม่สามารถเขียนทับประเภทรายการอื่นหรือลิงก์สัญลักษณ์ได้ ให้เลือกเก็บทั้งสองรายการแทน",
         "noHostSelected": "ไม่ได้เลือกโฮสต์",
-        "initializingEditor": "กำลังเริ่มต้นแก้ไข...",
         "file": "ไฟล์",
         "folder": "โฟลเดอร์",
         "uploadFile": "อัปโหลดไฟล์",
@@ -3007,8 +2998,6 @@
         "rename": "เปลี่ยนชื่อ",
         "uploading": "กำลังอัปโหลด...",
         "uploadFilesDone": "{{done}} / {{total}} ไฟล์",
-        "uploadingFile": "กำลังอัปโหลด {{name}}...",
-        "uploadingChunk": "กำลังอัปโหลด {{name}}: {{percent}}% (ส่วนที่ {{chunk}} จาก {{total}})",
         "fileName": "ชื่อไฟล์",
         "folderName": "ชื่อโฟลเดอร์",
         "fileUploadedSuccessfully": "อัปโหลดไฟล์ \"{{name}}\" สำเร็จ",
@@ -3120,7 +3109,6 @@
         "folderLinkCopied": "คัดลอกลิงก์โฟลเดอร์ไปยังคลิปบอร์ดแล้ว",
         "failedToCopyFolderLink": "ไม่สามารถคัดลอกลิงก์โฟลเดอร์ได้",
         "movedItems_other": "ย้าย {{count}} รายการแล้ว",
-        "failedToDeleteItem": "ไม่สามารถลบรายการได้",
         "itemRenamedSuccessfully": "เปลี่ยนชื่อ {{type}} สำเร็จ",
         "failedToRenameItem": "ไม่สามารถเปลี่ยนชื่อรายการได้",
         "download": "ดาวน์โหลด",
@@ -3230,9 +3218,7 @@
         "fileNotFoundAndRemoved": "ไม่พบไฟล์ \"{{name}}\" และถูกลบออกจากไฟล์ล่าสุด/ไฟล์ที่ปักหมุดแล้ว",
         "failedToLoadFile": "ไม่สามารถโหลดไฟล์ได้: {{error}}",
         "serverErrorOccurred": "เกิดข้อผิดพลาดที่เซิร์ฟเวอร์ โปรดลองอีกครั้งในภายหลัง",
-        "autoSaveFailed": "การบันทึกอัตโนมัติล้มเหลว",
         "fileAutoSaved": "บันทึกไฟล์อัตโนมัติแล้ว",
-        "moveFileFailed": "ไม่สามารถย้าย {{name}} ได้",
         "moveOperationFailed": "การดำเนินการย้ายล้มเหลว",
         "canOnlyCompareFiles": "สามารถเปรียบเทียบได้เฉพาะสองไฟล์เท่านั้น",
         "comparingFiles": "กำลังเปรียบเทียบไฟล์: {{file1}} และ {{file2}}",
@@ -3243,7 +3229,6 @@
         "unpinFileFailed": "ไม่สามารถยกเลิกการปักหมุดไฟล์ได้",
         "shortcutAddedSuccessfully": "เพิ่มทางลัดโฟลเดอร์ \"{{name}}\" สำเร็จ",
         "addShortcutFailed": "ไม่สามารถเพิ่มทางลัดได้",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} รายการสำเร็จ",
         "operationCompleted_other": "{{operation}} {{count}} รายการ",
         "downloadFileSuccess": "ดาวน์โหลดไฟล์ {{name}} สำเร็จ",
         "downloadFileFailed": "ดาวน์โหลดล้มเหลว",
@@ -3254,7 +3239,6 @@
         "dragOutsideToDownload_other": "ลากออกนอกหน้าต่างเพื่อดาวน์โหลด ({{count}} ไฟล์)",
         "newFolderDefault": "NewFolder",
         "newFileDefault": "NewFile.txt",
-        "successfullyMovedItems_other": "ย้าย {{count}} รายการไปยัง {{target}} สำเร็จ",
         "move": "ย้าย",
         "searchInFile": "ค้นหาในไฟล์ (Ctrl+F)",
         "showKeyboardShortcuts": "แสดงปุ่มลัดบนคีย์บอร์ด",
@@ -3289,7 +3273,6 @@
         "calculating": "กำลังคำนวณ...",
         "dragOutDownloading": "กำลังบันทึกไปยังโฟลเดอร์ Downloads ของคุณ...",
         "sizeUnavailable": "ไม่สามารถใช้งานได้",
-        "propertiesTitle": "คุณสมบัติ - {{name}}",
         "currentPermissions": "สิทธิ์ปัจจุบัน",
         "owner": "เจ้าของ",
         "group": "กลุ่ม",
@@ -3325,7 +3308,6 @@
         "cancel": "ยกเลิก",
         "copiedItems_other": "คัดลอก {{count}} รายการ",
         "deleteCopiedFileFailed": "ไม่สามารถลบสำเนาของ {{name}}: {{error}}",
-        "dragMovedItems_other": "ย้าย {{count}} รายการไปยัง {{target}}",
         "moveBackFileFailed": "ไม่สามารถย้าย {{name}} กลับ: {{error}}",
         "terminal": "เทอร์มินัล: {{host}} ({{path}})",
         "dragToDesktop": "กำลังลาก {{name}} ไปยังเดสก์ท็อป",
@@ -4735,8 +4717,6 @@
         "save": "บันทึก"
       },
       "settingsTitle": "การตั้งค่า Snippet",
-      "settingsDisplayTitle": "การแสดงผล",
-      "settingsBehaviorTitle": "การทำงาน",
       "typeCommandHint": "ทำงานในเทอร์มินัลที่ใช้งานอยู่",
       "typeNoteHint": "วางลงในเทอร์มินัลที่ใช้งานอยู่โดยไม่เรียกใช้",
       "variablesHint": "ตัวแปร: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} สำหรับค่าลับที่บันทึกไว้",
@@ -5079,7 +5059,6 @@
         "editTitle": "แก้ไขอุโมงค์บน {{name}}",
         "saved": "บันทึกอุโมงค์แล้ว",
         "saveFailed": "ไม่สามารถบันทึกอุโมงค์ได้",
-        "addToHost": "เพิ่มอุโมงค์ไปยังโฮสต์",
         "addTitle": "อุโมงค์ใหม่บน {{name}}",
         "deleteTitle": "ต้องการลบอุโมงค์นี้หรือไม่",
         "deleteHint": "อุโมงค์จะหยุดทำงานและถูกลบออกจากโฮสต์",
@@ -6115,7 +6094,6 @@
         "samlIdpIssuerDesc": "ไม่บังคับ คำตอบจาก issuer อื่นๆ จะถูกปฏิเสธ",
         "samlIdpCert": "ใบรับรองการลงนามของ IdP",
         "samlIdpCertDesc": "PEM วางมากกว่าหนึ่งใบในช่วงเปลี่ยนใบรับรอง",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "รูปแบบ NameID",
         "samlNameIdFormatDesc": "ไม่บังคับ เว้นว่างไว้เพื่อให้ผู้ให้บริการตัวตนเลือก",
         "samlIdentifierAttr": "แอตทริบิวต์ตัวระบุผู้ใช้",
@@ -7571,13 +7549,9 @@
       },
       "homepage": {
         "addWidget": "เพิ่มวิดเจ็ต",
-        "noWidgetsInCategory": "ไม่มีวิดเจ็ตในหมวดหมู่นี้",
         "editWidget": "แก้ไขวิดเจ็ต",
         "zoomIn": "ซูมเข้า",
         "zoomOut": "ซูมออก",
-        "resetView": "รีเซ็ตมุมมอง",
-        "lockLayout": "ล็อกเลย์เอาต์",
-        "unlockLayout": "ปลดล็อกเลย์เอาต์",
         "noWidgets": "เปิดปรับแต่งเพื่อเพิ่มวิดเจ็ตแรกของคุณ",
         "openFullView": "เปิดมุมมองเต็ม",
         "previewTitle": "ตัวอย่างหน้าแรก",
@@ -7716,7 +7690,6 @@
         "gridLayout": "ตาราง",
         "configureUrl": "ตั้งค่า URL ในการตั้งค่าวิดเจ็ต",
         "embedFailed": "ไม่สามารถเปิดหน้านี้ได้",
-        "embeddedContent": "เนื้อหาที่ฝังอยู่",
         "noBookmarks": "ไม่มีบุ๊กมาร์ก",
         "noSections": "ไม่ได้ตั้งค่าส่วนใดๆ",
         "noServices": "ไม่ได้ตั้งค่าบริการใดๆ",

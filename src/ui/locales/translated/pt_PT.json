@@ -1060,9 +1060,7 @@
   },
   "dashboardTab": {
     "stable": "ESTÁVEL",
-    "onlineCount_one": "{{count}} online",
     "onlineCount_many": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} host",
     "hostCount_many": "{{count}} hosts",
     "hostCount_other": "{{count}} hosts"
@@ -1701,7 +1699,6 @@
       "unsupportedHint": "Nenhuma versão deste plugin está disponível para esta versão do Termix. Atualize o Termix para o instalar.",
       "needsTermix": "Requer Termix {{range}}",
       "showUnsupported": "Mostrar incompatíveis ({{count}})",
-      "showMore": "Mostrar mais {{count}} ({{total}} restantes)",
       "memory": {
         "summary": "Memória: {{total}} de {{limit}} | plugins {{plugins}} | {{running}} em execução",
         "summaryContainer": "Memória: {{total}} de {{limit}} | RSS do plugin {{plugins}}, memória partilhada contada em cada um | {{running}} em execução",
@@ -1913,8 +1910,7 @@
       "factor": "Código do autenticador",
       "challenge": {
         "enterCode": "Introduza o código de verificação",
-        "verify": "Verificar Código",
-        "backupCodeHint": "Também pode introduzir um dos seus códigos de backup."
+        "verify": "Verificar Código"
       },
       "enrollment": {
         "title": "Autenticador TOTP",
@@ -2073,11 +2069,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Ligue-se a hosts atrás de um Cloudflare Tunnel usando transporte WebSocket nativo, sem abrir a porta 22 diretamente para a internet pública.",
         "enableCloudflareTunnel": "Ativar Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Encaminhar o tráfego SSH através do Cloudflare Zero Trust (WSS) usando o endereço principal do host, em vez de sockets TCP diretos.",
         "cloudflareTunnelHostname": "Nome de Host do Tunnel",
-        "cloudflareTunnelHostnameDesc": "Domínio público encaminhado para o seu serviço de origem SSH no Cloudflare Tunnel (deixe vazio para usar o endereço principal do host).",
         "cloudflareTunnelPort": "Porta do Tunnel",
         "cloudflareTunnelPortDesc": "Porta HTTPS/WSS na borda do Cloudflare (o padrão é 443).",
         "cloudflareTunnelClientId": "ID do Cliente do Token de Serviço",
@@ -2190,7 +2184,6 @@
         "paste": "Colar imagem",
         "settingsTitle": "Barra de ferramentas",
         "upload": "Carregar imagem",
-        "uploadingImage": "A carregar...",
         "tools": "Ferramentas"
       },
       "history": {
@@ -2477,8 +2470,7 @@
             "description": "Ativar ou desativar botões e alterar a sua ordem.",
             "reset": "Repor",
             "moveUp": "Mover para cima",
-            "moveDown": "Mover para baixo",
-            "tmuxHint": "Apenas visível quando o tmux está ligado"
+            "moveDown": "Mover para baixo"
           },
           "keepOpenOnExit": {
             "label": "Manter a aba aberta ao sair"
@@ -2504,7 +2496,6 @@
             "label": "Mostrar sempre os botões do histórico",
             "description": "Manter os botões de copiar e eliminar visíveis sob cada comando. Desative para os mostrar apenas ao passar o rato."
           },
-          "displayTitle": "Ecrã",
           "zmodem": {
             "label": "Transferências de ficheiros rz e sz",
             "description": "Carregar e transferir ficheiros com rz e sz (lrzsz) diretamente no terminal."
@@ -3093,7 +3084,6 @@
         "conflictApplyToAll": "Aplicar a todos os conflitos restantes",
         "conflictTypeMismatch": "Não é possível substituir um tipo de item diferente ou um link simbólico. Escolha Manter ambos em vez disso.",
         "noHostSelected": "Nenhum host selecionado",
-        "initializingEditor": "A inicializar editor...",
         "file": "Ficheiro",
         "folder": "Pasta",
         "uploadFile": "Carregar Ficheiro",
@@ -3137,8 +3127,6 @@
         "rename": "Renomear",
         "uploading": "A carregar...",
         "uploadFilesDone": "{{done}} / {{total}} ficheiros",
-        "uploadingFile": "A carregar {{name}}...",
-        "uploadingChunk": "A carregar {{name}}: {{percent}}% (parte {{chunk}} de {{total}})",
         "fileName": "Nome do Ficheiro",
         "folderName": "Nome da Pasta",
         "fileUploadedSuccessfully": "Ficheiro \"{{name}}\" carregado com sucesso",
@@ -3290,7 +3278,6 @@
         "movedItems_one": "Movido {{count}} item",
         "movedItems_many": "Movidos {{count}} itens",
         "movedItems_other": "Movidos {{count}} itens",
-        "failedToDeleteItem": "Falha ao eliminar o item",
         "itemRenamedSuccessfully": "{{type}} renomeado com sucesso",
         "failedToRenameItem": "Falha ao renomear o item",
         "download": "Transferir",
@@ -3410,9 +3397,7 @@
         "fileNotFoundAndRemoved": "Ficheiro \"{{name}}\" não encontrado e removido dos ficheiros recentes/fixados",
         "failedToLoadFile": "Falha ao carregar ficheiro: {{error}}",
         "serverErrorOccurred": "Ocorreu um erro no servidor. Tente novamente mais tarde.",
-        "autoSaveFailed": "Falha na gravação automática",
         "fileAutoSaved": "Ficheiro guardado automaticamente",
-        "moveFileFailed": "Falha ao mover {{name}}",
         "moveOperationFailed": "Falha na operação de mover",
         "canOnlyCompareFiles": "Só é possível comparar dois ficheiros",
         "comparingFiles": "A comparar ficheiros: {{file1}} e {{file2}}",
@@ -3423,9 +3408,7 @@
         "unpinFileFailed": "Falha ao desfixar ficheiro",
         "shortcutAddedSuccessfully": "Atalho de pasta \"{{name}}\" adicionado com sucesso",
         "addShortcutFailed": "Falha ao adicionar atalho",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} item com sucesso",
         "operationCompletedSuccessfully_many": "{{operation}} {{count}} itens com sucesso",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} itens com sucesso",
         "operationCompleted_one": "{{operation}} {{count}} item",
         "operationCompleted_many": "{{operation}} {{count}} itens",
         "operationCompleted_other": "{{operation}} {{count}} itens",
@@ -3440,9 +3423,7 @@
         "dragOutsideToDownload_other": "Arraste para fora da janela para transferir ({{count}} ficheiros)",
         "newFolderDefault": "NovaPasta",
         "newFileDefault": "NovoFicheiro.txt",
-        "successfullyMovedItems_one": "{{count}} item movido com sucesso para {{target}}",
         "successfullyMovedItems_many": "{{count}} itens movidos com sucesso para {{target}}",
-        "successfullyMovedItems_other": "{{count}} itens movidos com sucesso para {{target}}",
         "move": "Mover",
         "searchInFile": "Pesquisar no ficheiro (Ctrl+F)",
         "showKeyboardShortcuts": "Mostrar atalhos do teclado",
@@ -3477,7 +3458,6 @@
         "calculating": "A calcular...",
         "dragOutDownloading": "A guardar na pasta de Transferências...",
         "sizeUnavailable": "Indisponível",
-        "propertiesTitle": "Propriedades - {{name}}",
         "currentPermissions": "Permissões Atuais",
         "owner": "Proprietário",
         "group": "Grupo",
@@ -3515,9 +3495,7 @@
         "copiedItems_many": "{{count}} itens copiados",
         "copiedItems_other": "{{count}} itens copiados",
         "deleteCopiedFileFailed": "Não foi possível eliminar a cópia de {{name}}: {{error}}",
-        "dragMovedItems_one": "{{count}} item movido para {{target}}",
         "dragMovedItems_many": "{{count}} itens movidos para {{target}}",
-        "dragMovedItems_other": "{{count}} itens movidos para {{target}}",
         "moveBackFileFailed": "Não foi possível mover {{name}} de volta: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "A arrastar {{name}} para o ambiente de trabalho",
@@ -4955,8 +4933,6 @@
         "save": "Guardar"
       },
       "settingsTitle": "Definições de fragmentos",
-      "settingsDisplayTitle": "Exibição",
-      "settingsBehaviorTitle": "Comportamento",
       "typeCommandHint": "Executa no terminal ativo.",
       "typeNoteHint": "Cola no terminal ativo sem executar.",
       "variablesHint": "Variáveis: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etiqueta}, {{secret}} para um segredo guardado",
@@ -5305,7 +5281,6 @@
         "editTitle": "Editar túnel em {{name}}",
         "saved": "Túneis guardados",
         "saveFailed": "Não foi possível guardar os túneis",
-        "addToHost": "Adicionar túnel ao host",
         "addTitle": "Novo túnel em {{name}}",
         "deleteTitle": "Eliminar este túnel?",
         "deleteHint": "Ele será parado e removido do host.",
@@ -6365,7 +6340,6 @@
         "samlIdpIssuerDesc": "Opcional. Respostas de qualquer outro emissor são recusadas.",
         "samlIdpCert": "Certificado de Assinatura do IdP",
         "samlIdpCertDesc": "PEM. Cole mais de um durante uma troca de certificado.",
-        "samlSpEntityId": "ID da Entidade",
         "samlNameIdFormat": "Formato do NameID",
         "samlNameIdFormatDesc": "Opcional. Deixe em branco para deixar o fornecedor de identidade escolher.",
         "samlIdentifierAttr": "Atributo do Identificador do Utilizador",
@@ -7849,13 +7823,9 @@
       },
       "homepage": {
         "addWidget": "Adicionar Widget",
-        "noWidgetsInCategory": "Não há widgets nesta categoria",
         "editWidget": "Editar Widget",
         "zoomIn": "Aumentar Zoom",
         "zoomOut": "Diminuir Zoom",
-        "resetView": "Repor Vista",
-        "lockLayout": "Bloquear Layout",
-        "unlockLayout": "Desbloquear Layout",
         "noWidgets": "Abra Personalizar para adicionar o seu primeiro widget",
         "openFullView": "Abrir Vista Completa",
         "previewTitle": "Pré-visualização da Página Inicial",
@@ -7994,7 +7964,6 @@
         "gridLayout": "Grelha",
         "configureUrl": "Defina uma URL nas definições do widget",
         "embedFailed": "Não foi possível abrir esta página",
-        "embeddedContent": "Conteúdo incorporado",
         "noBookmarks": "Sem favoritos",
         "noSections": "Nenhuma secção configurada",
         "noServices": "Nenhum serviço configurado",

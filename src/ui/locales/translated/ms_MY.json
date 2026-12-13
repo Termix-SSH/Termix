@@ -1034,7 +1034,6 @@
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "onlineCount_other": "{{count}} dalam talian",
     "hostCount_other": "{{count}} hos"
   },
   "admin": {
@@ -1617,7 +1616,6 @@
       "unsupportedHint": "Tiada pelepasan plugin ini berjalan pada versi Termix ini. Kemas kini Termix untuk memasangnya.",
       "needsTermix": "Memerlukan Termix {{range}}",
       "showUnsupported": "Papar yang tidak disokong ({{count}})",
-      "showMore": "Papar {{count}} lagi ({{total}} baki)",
       "memory": {
         "summary": "Memori: {{total}} daripada {{limit}} | plugin {{plugins}} | {{running}} berjalan",
         "summaryContainer": "Memori: {{total}} daripada {{limit}} | RSS plugin {{plugins}}, memori dikira dalam setiap | {{running}} sedang berjalan",
@@ -1813,8 +1811,7 @@
       "factor": "Kod pengesah",
       "challenge": {
         "enterCode": "Masukkan kod pengesahan",
-        "verify": "Sahkan Kod",
-        "backupCodeHint": "Anda juga boleh memasukkan salah satu kod sandaran anda."
+        "verify": "Sahkan Kod"
       },
       "enrollment": {
         "title": "Pengesah TOTP",
@@ -1973,11 +1970,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Sambung ke hos di sebalik Cloudflare Tunnel menggunakan penghantaran WebSocket asli tanpa membuka port 22 mentah ke internet awam.",
         "enableCloudflareTunnel": "Dayakan Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Halakan trafik SSH melalui Cloudflare Zero Trust (WSS) menggunakan alamat utama hos berbanding soket TCP langsung.",
         "cloudflareTunnelHostname": "Nama Hos Terowong",
-        "cloudflareTunnelHostnameDesc": "Domain awam yang dihalakan ke perkhidmatan asal SSH anda dalam Cloudflare Tunnel (biarkan kosong untuk menggunakan alamat utama hos).",
         "cloudflareTunnelPort": "Port Terowong",
         "cloudflareTunnelPortDesc": "Port HTTPS/WSS tepi di Cloudflare (lalai ialah 443).",
         "cloudflareTunnelClientId": "ID Pelanggan Token Perkhidmatan",
@@ -2086,7 +2081,6 @@
         "paste": "Tampal imej",
         "settingsTitle": "Bar alat",
         "upload": "Muat naik imej",
-        "uploadingImage": "Sedang memuat naik...",
         "tools": "Alat"
       },
       "history": {
@@ -2371,8 +2365,7 @@
             "description": "Hidupkan atau matikan butang dan tukar susunannya.",
             "reset": "Set semula",
             "moveUp": "Gerakkan ke atas",
-            "moveDown": "Gerakkan ke bawah",
-            "tmuxHint": "Hanya dipaparkan semasa tmux disambungkan"
+            "moveDown": "Gerakkan ke bawah"
           },
           "keepOpenOnExit": {
             "label": "Kekalkan tab terbuka semasa keluar"
@@ -2398,7 +2391,6 @@
             "label": "Sentiasa papar butang sejarah",
             "description": "Kekalkan butang salin dan padam di bawah setiap arahan kelihatan. Matikan untuk memaparkannya hanya semasa kursor di atas."
           },
-          "displayTitle": "Paparan",
           "zmodem": {
             "label": "Pemindahan fail rz dan sz",
             "description": "Muat naik dan muat turun fail dengan rz dan sz (lrzsz) terus di terminal."
@@ -2969,7 +2961,6 @@
         "conflictApplyToAll": "Terapkan kepada semua konflik yang tinggal",
         "conflictTypeMismatch": "Tidak boleh menindih jenis item yang berbeza atau pautan simbolik. Pilih Kekalkan kedua-duanya sebagai gantinya.",
         "noHostSelected": "Tiada hos dipilih",
-        "initializingEditor": "Memulakan penyunting...",
         "file": "Fail",
         "folder": "Folder",
         "uploadFile": "Muat Naik Fail",
@@ -3007,8 +2998,6 @@
         "rename": "Namakan Semula",
         "uploading": "Memuat naik...",
         "uploadFilesDone": "{{done}} / {{total}} fail",
-        "uploadingFile": "Memuat naik {{name}}...",
-        "uploadingChunk": "Memuat naik {{name}}: {{percent}}% (bahagian {{chunk}} daripada {{total}})",
         "fileName": "Nama Fail",
         "folderName": "Nama Folder",
         "fileUploadedSuccessfully": "Fail \"{{name}}\" dimuat naik dengan berjaya",
@@ -3120,7 +3109,6 @@
         "folderLinkCopied": "Pautan folder disalin ke papan klip",
         "failedToCopyFolderLink": "Gagal menyalin pautan folder",
         "movedItems_other": "Memindahkan {{count}} item",
-        "failedToDeleteItem": "Gagal memadam item",
         "itemRenamedSuccessfully": "{{type}} dinamakan semula dengan berjaya",
         "failedToRenameItem": "Gagal menamakan semula item",
         "download": "Muat Turun",
@@ -3230,9 +3218,7 @@
         "fileNotFoundAndRemoved": "Fail \"{{name}}\" tidak dijumpai dan telah dialih keluar daripada fail terkini/disematkan",
         "failedToLoadFile": "Gagal memuatkan fail: {{error}}",
         "serverErrorOccurred": "Ralat pelayan berlaku. Sila cuba lagi nanti.",
-        "autoSaveFailed": "Simpan automatik gagal",
         "fileAutoSaved": "Fail disimpan secara automatik",
-        "moveFileFailed": "Gagal memindahkan {{name}}",
         "moveOperationFailed": "Operasi pindah gagal",
         "canOnlyCompareFiles": "Hanya boleh membandingkan dua fail",
         "comparingFiles": "Membandingkan fail: {{file1}} dan {{file2}}",
@@ -3243,7 +3229,6 @@
         "unpinFileFailed": "Gagal menyahsematkan fail",
         "shortcutAddedSuccessfully": "Pintasan folder \"{{name}}\" berjaya ditambah",
         "addShortcutFailed": "Gagal menambah pintasan",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} item berjaya",
         "operationCompleted_other": "{{operation}} {{count}} item",
         "downloadFileSuccess": "Fail {{name}} berjaya dimuat turun",
         "downloadFileFailed": "Muat turun gagal",
@@ -3254,7 +3239,6 @@
         "dragOutsideToDownload_other": "Seret di luar tetingkap untuk muat turun ({{count}} fail)",
         "newFolderDefault": "FolderBaharu",
         "newFileDefault": "FailBaharu.txt",
-        "successfullyMovedItems_other": "Berjaya memindahkan {{count}} item ke {{target}}",
         "move": "Pindah",
         "searchInFile": "Cari dalam fail (Ctrl+F)",
         "showKeyboardShortcuts": "Paparkan pintasan papan kekunci",
@@ -3289,7 +3273,6 @@
         "calculating": "Mengira...",
         "dragOutDownloading": "Menyimpan ke folder Muat Turun anda...",
         "sizeUnavailable": "Tidak tersedia",
-        "propertiesTitle": "Sifat - {{name}}",
         "currentPermissions": "Kebenaran Semasa",
         "owner": "Pemilik",
         "group": "Kumpulan",
@@ -3325,7 +3308,6 @@
         "cancel": "Batal",
         "copiedItems_other": "{{count}} item disalin",
         "deleteCopiedFileFailed": "Tidak dapat memadam salinan {{name}}: {{error}}",
-        "dragMovedItems_other": "{{count}} item dipindahkan ke {{target}}",
         "moveBackFileFailed": "Tidak dapat memindahkan {{name}} kembali: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Menyeret {{name}} ke desktop",
@@ -4735,8 +4717,6 @@
         "save": "Simpan"
       },
       "settingsTitle": "Tetapan potongan",
-      "settingsDisplayTitle": "Paparan",
-      "settingsBehaviorTitle": "Tingkah laku",
       "typeCommandHint": "Dijalankan dalam terminal aktif.",
       "typeNoteHint": "Dilekatkan ke dalam terminal aktif tanpa dijalankan.",
       "variablesHint": "Pembolehubah: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} untuk rahsia yang disimpan",
@@ -5079,7 +5059,6 @@
         "editTitle": "Sunting terowong pada {{name}}",
         "saved": "Terowong disimpan",
         "saveFailed": "Gagal menyimpan terowong",
-        "addToHost": "Tambah terowong ke hos",
         "addTitle": "Terowong baharu pada {{name}}",
         "deleteTitle": "Padam terowong ini?",
         "deleteHint": "Ia akan dihentikan dan dialih keluar dari hos.",
@@ -6115,7 +6094,6 @@
         "samlIdpIssuerDesc": "Pilihan. Jawapan daripada mana-mana penerbit lain akan ditolak.",
         "samlIdpCert": "Sijil Tandatangan IdP",
         "samlIdpCertDesc": "PEM. Tampal lebih daripada satu semasa pertukaran sijil.",
-        "samlSpEntityId": "ID Entiti",
         "samlNameIdFormat": "Format NameID",
         "samlNameIdFormatDesc": "Pilihan. Biarkan kosong untuk membiarkan penyedia identiti memilih.",
         "samlIdentifierAttr": "Atribut Pengecam Pengguna",
@@ -7569,13 +7547,9 @@
       },
       "homepage": {
         "addWidget": "Tambah Widget",
-        "noWidgetsInCategory": "Tiada widget dalam kategori ini",
         "editWidget": "Sunting Widget",
         "zoomIn": "Zum Masuk",
         "zoomOut": "Zum Keluar",
-        "resetView": "Set Semula Paparan",
-        "lockLayout": "Kunci Susun Atur",
-        "unlockLayout": "Buka Kunci Susun Atur",
         "noWidgets": "Buka Sesuaikan untuk menambah widget pertama anda",
         "openFullView": "Buka Paparan Penuh",
         "previewTitle": "Pratonton Laman Utama",
@@ -7714,7 +7688,6 @@
         "gridLayout": "Grid",
         "configureUrl": "Tetapkan URL dalam tetapan widget",
         "embedFailed": "Halaman ini tidak dapat dibuka",
-        "embeddedContent": "Kandungan tertanam",
         "noBookmarks": "Tiada penanda buku",
         "noSections": "Tiada bahagian ditetapkan",
         "noServices": "Tiada perkhidmatan ditetapkan",

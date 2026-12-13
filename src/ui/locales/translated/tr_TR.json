@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "KARARLI",
-    "onlineCount_one": "{{count}} çevrimiçi",
-    "onlineCount_other": "{{count}} çevrimiçi",
     "hostCount_one": "{{count}} sunucu",
     "hostCount_other": "{{count}} sunucu"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Bu eklentinin bu Termix sürümünde çalışan bir sürümü yok. Yüklemek için Termix'i güncelleyin.",
       "needsTermix": "Termix {{range}} gerekiyor",
       "showUnsupported": "Desteklenmeyenleri göster ({{count}})",
-      "showMore": "{{count}} tane daha göster ({{total}} kaldı)",
       "memory": {
         "summary": "Bellek: {{limit}}'den {{total}} | eklentiler {{plugins}} | {{running}} çalışıyor",
         "summaryContainer": "Bellek: {{limit}}'den {{total}} | eklenti RSS {{plugins}}, paylaşılan bellek her birine dahil | {{running}} çalışıyor",
@@ -1863,8 +1860,7 @@
       "factor": "Kimlik doğrulayıcı kodu",
       "challenge": {
         "enterCode": "Doğrulama kodunu girin",
-        "verify": "Kodu Doğrula",
-        "backupCodeHint": "Yedek kodlarınızdan birini de girebilirsiniz."
+        "verify": "Kodu Doğrula"
       },
       "enrollment": {
         "title": "TOTP Kimlik Doğrulayıcı",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Hamile port 22'yi herkese açık internete açmadan, yerel WebSocket taşıma katmanı kullanarak Cloudflare Tunnel arkasındaki sunuculara bağlanın.",
         "enableCloudflareTunnel": "Cloudflare Tunnel'ı Etkinleştir",
         "enableCloudflareTunnelDesc": "Doğrudan TCP soketleri yerine, sunucunun ana adresini kullanarak SSH trafiğini Cloudflare Zero Trust (WSS) üzerinden yönlendirin.",
         "cloudflareTunnelHostname": "Tunnel Ana Bilgisayar Adı",
-        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel'da SSH kaynak hizmetinize yönlendirilen genel alan adı (sunucunun ana adresini kullanmak için boş bırakın).",
         "cloudflareTunnelPort": "Tunnel Bağlantı Noktası",
         "cloudflareTunnelPortDesc": "Cloudflare'daki uç HTTPS/WSS bağlantı noktası (varsayılan 443'tür).",
         "cloudflareTunnelClientId": "Hizmet Belirteci İstemci Kimliği",
@@ -2138,7 +2132,6 @@
         "paste": "Görüntü yapıştır",
         "settingsTitle": "Araç çubuğu",
         "upload": "Görüntü yükle",
-        "uploadingImage": "Yükleniyor...",
         "tools": "Araçlar"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Düğmeleri aç veya kapat ve sıralarını değiştir.",
             "reset": "Sıfırla",
             "moveUp": "Yukarı taşı",
-            "moveDown": "Aşağı taşı",
-            "tmuxHint": "Sadece tmux bağlıyken gösterilir"
+            "moveDown": "Aşağı taşı"
           },
           "keepOpenOnExit": {
             "label": "Çıkışta sekme açık kalsın"
@@ -2451,7 +2443,6 @@
             "label": "Geçmiş düğmelerini her zaman göster",
             "description": "Her komutun altındaki kopyala ve sil düğmelerini görünür tut. Sadece üzerine gelindiğinde göstermek için kapatın."
           },
-          "displayTitle": "Görüntüleme",
           "zmodem": {
             "label": "rz ve sz dosya aktarımları",
             "description": "rz ve sz (lrzsz) kullanarak dosyaları doğrudan terminalde yükleyin ve indirin."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Kalan tüm çakışmalara uygula",
         "conflictTypeMismatch": "Farklı bir öğe türü veya sembolik bağlantı üzerine yazılamaz. Bunun yerine Her ikisini de tut seçeneğini kullanın.",
         "noHostSelected": "Ana bilgisayar seçilmedi",
-        "initializingEditor": "Düzenleyici başlatılıyor...",
         "file": "Dosya",
         "folder": "Klasör",
         "uploadFile": "Dosya Yükle",
@@ -3072,8 +3062,6 @@
         "rename": "Yeniden Adlandır",
         "uploading": "Yükleniyor...",
         "uploadFilesDone": "{{done}} / {{total}} dosya",
-        "uploadingFile": "{{name}} yükleniyor...",
-        "uploadingChunk": "{{name}} yükleniyor: {{percent}}% ({{total}} parçadan {{chunk}}. parça)",
         "fileName": "Dosya Adı",
         "folderName": "Klasör Adı",
         "fileUploadedSuccessfully": "\"{{name}}\" dosyası başarıyla yüklendi",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Klasör bağlantısı kopyalanamadı",
         "movedItems_one": "{{count}} öğe taşındı",
         "movedItems_other": "{{count}} öğe taşındı",
-        "failedToDeleteItem": "Öğe silinemedi",
         "itemRenamedSuccessfully": "{{type}} başarıyla yeniden adlandırıldı",
         "failedToRenameItem": "Öğe yeniden adlandırılamadı",
         "download": "İndir",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "\"{{name}}\" dosyası bulunamadı ve son/sabitlenmiş dosyalardan kaldırıldı",
         "failedToLoadFile": "Dosya yüklenemedi: {{error}}",
         "serverErrorOccurred": "Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.",
-        "autoSaveFailed": "Otomatik kaydetme başarısız oldu",
         "fileAutoSaved": "Dosya otomatik olarak kaydedildi",
-        "moveFileFailed": "{{name}} taşınamadı",
         "moveOperationFailed": "Taşıma işlemi başarısız oldu",
         "canOnlyCompareFiles": "Sadece iki dosya karşılaştırılabilir",
         "comparingFiles": "Dosyalar karşılaştırılıyor: {{file1}} ve {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Dosyanın sabitlemesi kaldırılamadı",
         "shortcutAddedSuccessfully": "\"{{name}}\" klasör kısayolu başarıyla eklendi",
         "addShortcutFailed": "Kısayol eklenemedi",
-        "operationCompletedSuccessfully_one": "{{count}} öğe {{operation}} başarıyla tamamlandı",
-        "operationCompletedSuccessfully_other": "{{count}} öğe {{operation}} başarıyla tamamlandı",
         "operationCompleted_one": "{{count}} öğe {{operation}}",
         "operationCompleted_other": "{{count}} öğe {{operation}}",
         "downloadFileSuccess": "{{name}} dosyası başarıyla indirildi",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "İndirmek için pencerenin dışına sürükle ({{count}} dosya)",
         "newFolderDefault": "YeniKlasör",
         "newFileDefault": "YeniDosya.txt",
-        "successfullyMovedItems_one": "{{count}} öğe {{target}} konumuna başarıyla taşındı",
-        "successfullyMovedItems_other": "{{count}} öğe {{target}} konumuna başarıyla taşındı",
         "move": "Taşı",
         "searchInFile": "Dosyada ara (Ctrl+F)",
         "showKeyboardShortcuts": "Klavye kısayollarını göster",
@@ -3383,7 +3364,6 @@
         "calculating": "Hesaplanıyor...",
         "dragOutDownloading": "İndirilenler klasörünüze kaydediliyor...",
         "sizeUnavailable": "Mevcut değil",
-        "propertiesTitle": "Özellikler - {{name}}",
         "currentPermissions": "Mevcut İzinler",
         "owner": "Sahip",
         "group": "Grup",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "{{count}} öğe kopyalandı",
         "copiedItems_other": "{{count}} öğe kopyalandı",
         "deleteCopiedFileFailed": "{{name}} kopyası silinemedi: {{error}}",
-        "dragMovedItems_one": "{{count}} öğe {{target}} konumuna taşındı",
-        "dragMovedItems_other": "{{count}} öğe {{target}} konumuna taşındı",
         "moveBackFileFailed": "{{name}} geri taşınamadı: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "{{name}} masaüstüne sürükleniyor",
@@ -4845,8 +4823,6 @@
         "save": "Kaydet"
       },
       "settingsTitle": "Komut parçası ayarları",
-      "settingsDisplayTitle": "Görünüm",
-      "settingsBehaviorTitle": "Davranış",
       "typeCommandHint": "Aktif uçbirimde çalıştırılır.",
       "typeNoteHint": "Çalıştırmadan aktif uçbirime yapıştırılır.",
       "variablesHint": "Değişkenler: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Etiket}, kaydedilmiş bir gizli değer için {{secret}}",
@@ -5192,7 +5168,6 @@
         "editTitle": "{{name}} üzerinde tüneli düzenle",
         "saved": "Tüneller kaydedildi",
         "saveFailed": "Tüneller kaydedilemedi",
-        "addToHost": "Ana bilgisayara tünel ekle",
         "addTitle": "{{name}} üzerinde yeni tünel",
         "deleteTitle": "Bu tünel silinsin mi?",
         "deleteHint": "Tünel durdurulur ve ana bilgisayardan kaldırılır.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "İsteğe bağlı. Başka bir yayıncıdan gelen yanıtlar reddedilir.",
         "samlIdpCert": "IdP İmzalama Sertifikası",
         "samlIdpCertDesc": "PEM. Sertifika değişikliği sırasında birden fazla yapıştırın.",
-        "samlSpEntityId": "Varlık Kimliği",
         "samlNameIdFormat": "NameID Biçimi",
         "samlNameIdFormatDesc": "İsteğe bağlı. Kimlik sağlayıcısının seçmesine izin vermek için boş bırakın.",
         "samlIdentifierAttr": "Kullanıcı Tanımlayıcı Özniteliği",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Widget Ekle",
-        "noWidgetsInCategory": "Bu kategoride widget yok",
         "editWidget": "Widget'ı Düzenle",
         "zoomIn": "Yakınlaştır",
         "zoomOut": "Uzaklaştır",
-        "resetView": "Görünümü Sıfırla",
-        "lockLayout": "Düzeni Kilitle",
-        "unlockLayout": "Düzenin Kilidini Kaldır",
         "noWidgets": "İlk widget'ınızı eklemek için Özelleştir'i açın",
         "openFullView": "Tam Görünümü Aç",
         "previewTitle": "Ana Sayfa Önizlemesi",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Izgara",
         "configureUrl": "Widget ayarlarında bir URL belirleyin",
         "embedFailed": "Bu sayfa açılamadı",
-        "embeddedContent": "Gömülü içerik",
         "noBookmarks": "Yer imi yok",
         "noSections": "Bölüm ayarlanmadı",
         "noServices": "Hizmet ayarlanmadı",

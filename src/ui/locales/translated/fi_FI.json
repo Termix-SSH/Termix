@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "VAKAA",
-    "onlineCount_one": "{{count}} paikalla",
-    "onlineCount_other": "{{count}} paikalla",
     "hostCount_one": "{{count}} isäntäpalvelin",
     "hostCount_other": "{{count}} isäntäpalvelinta"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Tämän lisäosan mikään julkaisu ei toimi tässä Termix-versiossa. Päivitä Termix asentamaan se.",
       "needsTermix": "Vaatii Termix {{range}}",
       "showUnsupported": "Näytä tukevat ({{count}})",
-      "showMore": "Näytä {{count}} lisää ({{total}} jäljellä)",
       "memory": {
         "summary": "Muisti: {{total}} / {{limit}} | lisäosat {{plugins}} | {{running}} käynnissä",
         "summaryContainer": "Muisti: {{total}} / {{limit}} | lisäosan RSS {{plugins}}, jaettu muisti laskettu jokaisessa | {{running}} käynnissä",
@@ -1863,8 +1860,7 @@
       "factor": "Todennuskoodi",
       "challenge": {
         "enterCode": "Syötä vahvistuskoodi",
-        "verify": "Vahvista koodi",
-        "backupCodeHint": "Voit myös syötää yhden varakoodisi."
+        "verify": "Vahvista koodi"
       },
       "enrollment": {
         "title": "TOTP-todentaja",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Yhdistä Cloudflare-tunnelin takana oleviin isäntiin käyttämällä natiivia WebSocket-kuljetusta ilman, että porttia 22 tarvitsee avata julkiseen internetiin.",
         "enableCloudflareTunnel": "Ota Cloudflare-tunneli käyttöön",
         "enableCloudflareTunnelDesc": "Reititä SSH-liikenne Cloudflare Zero Trustin (WSS) kautta käyttäen isäntälaitteen pääosoitetta suorien TCP-yhteyksien sijaan.",
         "cloudflareTunnelHostname": "Tunnelin isäntänimi",
-        "cloudflareTunnelHostnameDesc": "Julkinen verkkotunnus, joka ohjataan SSH-alkuperäispalveluusi Cloudflare-tunnelin kautta (jätä tyhjäksi käyttääksesi isäntälaitteen pääosoitetta).",
         "cloudflareTunnelPort": "Tunnelin portti",
         "cloudflareTunnelPortDesc": "Cloudflaren HTTPS/WSS-portti (oletus on 443).",
         "cloudflareTunnelClientId": "Palvelun asiakas-ID",
@@ -2138,7 +2132,6 @@
         "paste": "Liitä kuva",
         "settingsTitle": "Työkalurivi",
         "upload": "Lataa kuva",
-        "uploadingImage": "Ladataan...",
         "tools": "Työkalut"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Ota painikkeet käyttöön tai pois ja muuta niiden järjestystä.",
             "reset": "Palauta",
             "moveUp": "Siirrä ylös",
-            "moveDown": "Siirrä alas",
-            "tmuxHint": "Näytetään vain, kun tmux on liitetty"
+            "moveDown": "Siirrä alas"
           },
           "keepOpenOnExit": {
             "label": "Pidä välilehti auki poistumisen jälkeen"
@@ -2451,7 +2443,6 @@
             "label": "Näytä historian painikkeet aina",
             "description": "Pidä kopioi- ja poistopainikkeet näkyvissä jokaisen komennon alla. Ota pois käytöstä näkyäkseen vain hiiren vierityksellä."
           },
-          "displayTitle": "Näyttö",
           "zmodem": {
             "label": "rz- ja sz-tiedostonsiirrot",
             "description": "Lataa ja lataa tiedostoja rz- ja sz-komennoilla (lrzsz) suoraan terminaaliin."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Käytä kaikille jäljellä oleviin konflikteihin",
         "conflictTypeMismatch": "Eri tyyppistä kohdetta tai symbolista linkkiä ei voi korvata. Valitse sen sijaan Pidä molemmat.",
         "noHostSelected": "Isäntäpalvelinta ei ole valittu",
-        "initializingEditor": "Editorin alustaminen...",
         "file": "Tiedosto",
         "folder": "Kansio",
         "uploadFile": "Lataa tiedosto",
@@ -3072,8 +3062,6 @@
         "rename": "Nimeä uudelleen",
         "uploading": "Ladataan...",
         "uploadFilesDone": "{{done}} / {{total}} tiedostoa",
-        "uploadingFile": "Ladataan {{name}}...",
-        "uploadingChunk": "Ladataan {{name}}: {{percent}} % (osa {{chunk}} / {{total}})",
         "fileName": "Tiedostonimi",
         "folderName": "Kansion nimi",
         "fileUploadedSuccessfully": "Tiedosto \"{{name}}\" ladattu onnistuneesti",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Kansion linkin kopiointi epäonnistui",
         "movedItems_one": "Siirretty {{count}} kohde",
         "movedItems_other": "Siirretty {{count}} kohdetta",
-        "failedToDeleteItem": "Kohteen poisto epäonnistui",
         "itemRenamedSuccessfully": "{{type}} nimetty uudelleen onnistuneesti",
         "failedToRenameItem": "Kohteen uudelleennimeäminen epäonnistui",
         "download": "Lataa",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "Tiedostoa \"{{name}}\" ei löydy, ja se on poistettu viimeksi käytetyistä/piikitetystä tiedostoista",
         "failedToLoadFile": "Tiedoston lataus epäonnistui: {{error}}",
         "serverErrorOccurred": "Palvelinvirhe. Yritä myöhemmin uudelleen.",
-        "autoSaveFailed": "Automaattinen tallennus epäonnistui",
         "fileAutoSaved": "Tiedosto tallennettu automaattisesti",
-        "moveFileFailed": "Kohteen {{name}} siirto epäonnistui",
         "moveOperationFailed": "Siirtotoiminto epäonnistui",
         "canOnlyCompareFiles": "Vain kahden tiedoston vertailu on mahdollista",
         "comparingFiles": "Tiedostojen vertailu: {{file1}} ja {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Tiedoston piikityksen poistaminen epäonnistui",
         "shortcutAddedSuccessfully": "Kansiolinkki \"{{name}}\" lisätty onnistuneesti",
         "addShortcutFailed": "Linkin lisääminen epäonnistui",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} kohde onnistuneesti",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} kohdetta onnistuneesti",
         "operationCompleted_one": "{{operation}} {{count}} kohde",
         "operationCompleted_other": "{{operation}} {{count}} kohdetta",
         "downloadFileSuccess": "Tiedosto {{name}} ladattu onnistuneesti",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Vedä ikkunan ulkopuolelle lataaksesi ({{count}} tiedostoa)",
         "newFolderDefault": "UusiKansio",
         "newFileDefault": "UusiTiedosto.txt",
-        "successfullyMovedItems_one": "Siirretty {{count}} kohde kohteeseen {{target}} onnistuneesti",
-        "successfullyMovedItems_other": "Siirretty {{count}} kohdetta kohteeseen {{target}} onnistuneesti",
         "move": "Siirrä",
         "searchInFile": "Hae tiedostosta (Ctrl+F)",
         "showKeyboardShortcuts": "Näytä pikanäppäimet",
@@ -3383,7 +3364,6 @@
         "calculating": "Lasketaan...",
         "dragOutDownloading": "Tallennetaan Lataukset-kansioon...",
         "sizeUnavailable": "Ei saatavilla",
-        "propertiesTitle": "Ominaisuudet - {{name}}",
         "currentPermissions": "Nykyiset oikeudet",
         "owner": "Omistaja",
         "group": "Ryhmä",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "Kopioitu {{count}} kohde",
         "copiedItems_other": "Kopioitu {{count}} kohdetta",
         "deleteCopiedFileFailed": "Kopiota tiedostosta {{name}} ei voitu poistaa: {{error}}",
-        "dragMovedItems_one": "Siirretty {{count}} kohde kohteeseen {{target}}",
-        "dragMovedItems_other": "Siirretty {{count}} kohdetta kohteeseen {{target}}",
         "moveBackFileFailed": "Tiedostoa {{name}} ei voitu siirtää takaisin: {{error}}",
         "terminal": "Pääte: {{host}} ({{path}})",
         "dragToDesktop": "Vedetään tiedostoa {{name}} työpöydälle",
@@ -4845,8 +4823,6 @@
         "save": "Tallenna"
       },
       "settingsTitle": "Koodinpätkien asetukset",
-      "settingsDisplayTitle": "Näyttö",
-      "settingsBehaviorTitle": "Käyttäytyminen",
       "typeCommandHint": "Suoritetaan aktiivisessa pääteikkunassa.",
       "typeNoteHint": "Liitetään aktiiviseen pääteikkunaan ilman suorittamista.",
       "variablesHint": "Muuttujat: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} tallennetulle salaiselle",
@@ -5192,7 +5168,6 @@
         "editTitle": "Muokkaa tunnelia kohteessa {{name}}",
         "saved": "Tunnelit tallennettu",
         "saveFailed": "Tunneleita ei voitu tallentaa",
-        "addToHost": "Lisää tunneli isäntäkonemekan",
         "addTitle": "Uusi tunneli kohteessa {{name}}",
         "deleteTitle": "Haluatko poistaa tämän tunnelin?",
         "deleteHint": "Se pysäytetään ja poistetaan isäntäkonemekalta.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "Valinnainen. Muiden lähettäjien vastaukset hylätään.",
         "samlIdpCert": "IdP:n allekirjoitussertifikaatti",
         "samlIdpCertDesc": "PEM. Liitä useampi sertifikaatti vaihdon aikana.",
-        "samlSpEntityId": "Entiteetin tunniste",
         "samlNameIdFormat": "NameID-muoto",
         "samlNameIdFormatDesc": "Valinnainen. Jätä tyhjäksi, jotta tunnistetietojen tarjoaja voi valita.",
         "samlIdentifierAttr": "Käyttäjän tunnisteominaisuus",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Lisää widget",
-        "noWidgetsInCategory": "Tässä kategoriassa ei ole widgettejä",
         "editWidget": "Muokkaa widgettiä",
         "zoomIn": "Lähennä",
         "zoomOut": "Loitonna",
-        "resetView": "Palauta näkymä",
-        "lockLayout": "Lukitse asettelu",
-        "unlockLayout": "Avaa asetelun lukitus",
         "noWidgets": "Avaa Mukauta lisätäksesi ensimmäisen widgetin",
         "openFullView": "Avaa kokonäyttö",
         "previewTitle": "Kotisivun esikatselu",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Ruudukko",
         "configureUrl": "Aseta URL-osoite widgetin asetuksissa",
         "embedFailed": "Tätä sivua ei voitu avata",
-        "embeddedContent": "Upotettu sisältö",
         "noBookmarks": "Kirjanmerkkejä ei ole",
         "noSections": "Osioita ei ole määritetty",
         "noServices": "Palveluita ei ole määritetty",

@@ -1034,7 +1034,6 @@
   },
   "dashboardTab": {
     "stable": "ỔN ĐỊNH",
-    "onlineCount_other": "{{count}} đang trực tuyến",
     "hostCount_other": "{{count}} máy chủ"
   },
   "admin": {
@@ -1617,7 +1616,6 @@
       "unsupportedHint": "Không có bản phát hành nào của plugin này chạy trên phiên bản Termix hiện tại. Hãy cập nhật Termix để cài đặt nó.",
       "needsTermix": "Yêu cầu Termix {{range}}",
       "showUnsupported": "Hiển thị không hỗ trợ ({{count}})",
-      "showMore": "Hiển thị thêm {{count}} (còn {{total}})",
       "memory": {
         "summary": "Bộ nhớ: {{total}} trên {{limit}} | plugin {{plugins}} | {{running}} đang chạy",
         "summaryContainer": "Bộ nhớ: {{total}} trong {{limit}} | RSS plugin {{plugins}}, bộ nhớ chia sẻ được tính cho từng plugin | {{running}} đang chạy",
@@ -1813,8 +1811,7 @@
       "factor": "Mã xác thực",
       "challenge": {
         "enterCode": "Nhập mã xác minh",
-        "verify": "Xác minh mã",
-        "backupCodeHint": "Bạn cũng có thể nhập một trong các mã dự phòng của mình."
+        "verify": "Xác minh mã"
       },
       "enrollment": {
         "title": "Xác thực TOTP",
@@ -1973,11 +1970,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Kết nối đến các host phía sau Cloudflare Tunnel bằng giao thức WebSocket gốc mà không cần mở cổng 22 thô ra internet công cộng.",
         "enableCloudflareTunnel": "Bật Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Định tuyến lưu lượng SSH qua Cloudflare Zero Trust (WSS) bằng cách sử dụng địa chỉ chính của host thay vì các socket TCP trực tiếp.",
         "cloudflareTunnelHostname": "Tên máy chủ Tunnel",
-        "cloudflareTunnelHostnameDesc": "Tên miền công cộng được định tuyến đến dịch vụ nguồn SSH của bạn trong Cloudflare Tunnel (để trống để sử dụng địa chỉ chính của host).",
         "cloudflareTunnelPort": "Cổng Tunnel",
         "cloudflareTunnelPortDesc": "Cổng HTTPS/WSS cạnh trên Cloudflare (mặc định là 443).",
         "cloudflareTunnelClientId": "ID Client của Service Token",
@@ -2086,7 +2081,6 @@
         "paste": "Dán hình ảnh",
         "settingsTitle": "Thanh công cụ",
         "upload": "Tải lên hình ảnh",
-        "uploadingImage": "Đang tải lên...",
         "tools": "Công cụ"
       },
       "history": {
@@ -2371,8 +2365,7 @@
             "description": "Bật hoặc tắt nút và thay đổi thứ tự của chúng.",
             "reset": "Đặt lại",
             "moveUp": "Di chuyển lên",
-            "moveDown": "Di chuyển xuống",
-            "tmuxHint": "Chỉ hiển thị khi đang kết nối tmux"
+            "moveDown": "Di chuyển xuống"
           },
           "keepOpenOnExit": {
             "label": "Giữ tab mở khi thoát"
@@ -2398,7 +2391,6 @@
             "label": "Luôn hiển thị nút lịch sử",
             "description": "Giữ các nút sao chép và xóa dưới mỗi lệnh luôn hiển thị. Tắt để chỉ hiển thị chúng khi di chuột qua."
           },
-          "displayTitle": "Hiển thị",
           "zmodem": {
             "label": "Truyền tệp rz và sz",
             "description": "Tải lên và tải xuống tệp bằng rz và sz (lrzsz) trực tiếp trong terminal."
@@ -2969,7 +2961,6 @@
         "conflictApplyToAll": "Áp dụng cho tất cả các xung đột còn lại",
         "conflictTypeMismatch": "Không thể ghi đè lên một loại mục khác hoặc liên kết biểu tượng. Hãy chọn Giữ cả hai thay vào đó.",
         "noHostSelected": "Chưa chọn máy chủ",
-        "initializingEditor": "Đang khởi tạo trình soạn thảo...",
         "file": "Tệp",
         "folder": "Thư mục",
         "uploadFile": "Tải lên tệp",
@@ -3007,8 +2998,6 @@
         "rename": "Đổi tên",
         "uploading": "Đang tải lên...",
         "uploadFilesDone": "{{done}} / {{total}} tệp",
-        "uploadingFile": "Đang tải lên {{name}}...",
-        "uploadingChunk": "Đang tải lên {{name}}: {{percent}}% (phần {{chunk}} trong tổng số {{total}})",
         "fileName": "Tên tệp",
         "folderName": "Tên thư mục",
         "fileUploadedSuccessfully": "Tải lên tệp \"{{name}}\" thành công",
@@ -3120,7 +3109,6 @@
         "folderLinkCopied": "Đã sao chép liên kết thư mục vào clipboard",
         "failedToCopyFolderLink": "Không thể sao chép liên kết thư mục",
         "movedItems_other": "Đã di chuyển {{count}} mục",
-        "failedToDeleteItem": "Không thể xóa mục",
         "itemRenamedSuccessfully": "Đã đổi tên {{type}} thành công",
         "failedToRenameItem": "Không thể đổi tên mục",
         "download": "Tải xuống",
@@ -3230,9 +3218,7 @@
         "fileNotFoundAndRemoved": "Không tìm thấy tệp \"{{name}}\" và đã xóa khỏi danh sách tệp gần đây/đã ghim",
         "failedToLoadFile": "Không thể tải tệp: {{error}}",
         "serverErrorOccurred": "Đã xảy ra lỗi máy chủ. Vui lòng thử lại sau.",
-        "autoSaveFailed": "Lưu tự động thất bại",
         "fileAutoSaved": "Tệp đã được lưu tự động",
-        "moveFileFailed": "Không thể di chuyển {{name}}",
         "moveOperationFailed": "Thao tác di chuyển thất bại",
         "canOnlyCompareFiles": "Chỉ có thể so sánh hai tệp",
         "comparingFiles": "Đang so sánh tệp: {{file1}} và {{file2}}",
@@ -3243,7 +3229,6 @@
         "unpinFileFailed": "Không thể bỏ ghim tệp",
         "shortcutAddedSuccessfully": "Đã thêm lối tắt thư mục \"{{name}}\" thành công",
         "addShortcutFailed": "Không thể thêm lối tắt",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} mục thành công",
         "operationCompleted_other": "{{operation}} {{count}} mục",
         "downloadFileSuccess": "Tệp {{name}} đã được tải xuống thành công",
         "downloadFileFailed": "Tải xuống thất bại",
@@ -3254,7 +3239,6 @@
         "dragOutsideToDownload_other": "Kéo ra ngoài cửa sổ để tải xuống ({{count}} tệp)",
         "newFolderDefault": "ThưMụcMới",
         "newFileDefault": "TệpMới.txt",
-        "successfullyMovedItems_other": "Đã di chuyển thành công {{count}} mục vào {{target}}",
         "move": "Di chuyển",
         "searchInFile": "Tìm kiếm trong tệp (Ctrl+F)",
         "showKeyboardShortcuts": "Hiển thị phím tắt",
@@ -3289,7 +3273,6 @@
         "calculating": "Đang tính toán...",
         "dragOutDownloading": "Đang lưu vào thư mục Tải xuống của bạn...",
         "sizeUnavailable": "Không khả dụng",
-        "propertiesTitle": "Thuộc tính - {{name}}",
         "currentPermissions": "Quyền hiện tại",
         "owner": "Chủ sở hữu",
         "group": "Nhóm",
@@ -3325,7 +3308,6 @@
         "cancel": "Hủy",
         "copiedItems_other": "Đã sao chép {{count}} mục",
         "deleteCopiedFileFailed": "Không thể xóa bản sao của {{name}}: {{error}}",
-        "dragMovedItems_other": "Đã di chuyển {{count}} mục đến {{target}}",
         "moveBackFileFailed": "Không thể di chuyển {{name}} trở lại: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Đang kéo {{name}} ra màn hình nền",
@@ -4735,8 +4717,6 @@
         "save": "Lưu"
       },
       "settingsTitle": "Cài đặt đoạn lệnh",
-      "settingsDisplayTitle": "Hiển thị",
-      "settingsBehaviorTitle": "Hành vi",
       "typeCommandHint": "Chạy trong terminal đang hoạt động.",
       "typeNoteHint": "Dán vào terminal đang hoạt động mà không chạy.",
       "variablesHint": "Biến: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} cho một bí mật đã lưu",
@@ -5079,7 +5059,6 @@
         "editTitle": "Chỉnh sửa đường hầm trên {{name}}",
         "saved": "Đã lưu đường hầm",
         "saveFailed": "Không thể lưu đường hầm",
-        "addToHost": "Thêm đường hầm vào máy chủ",
         "addTitle": "Đường hầm mới trên {{name}}",
         "deleteTitle": "Xóa đường hầm này?",
         "deleteHint": "Nó sẽ bị dừng và xóa khỏi máy chủ.",
@@ -6115,7 +6094,6 @@
         "samlIdpIssuerDesc": "Tùy chọn. Các phản hồi từ bất kỳ issuer nào khác sẽ bị từ chối.",
         "samlIdpCert": "Chứng chỉ ký IdP",
         "samlIdpCertDesc": "PEM. Dán nhiều hơn một chứng chỉ trong quá trình thay đổi chứng chỉ.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "Định dạng NameID",
         "samlNameIdFormatDesc": "Tùy chọn. Để trống để nhà cung cấp danh tính tự chọn.",
         "samlIdentifierAttr": "Thuộc tính định danh người dùng",
@@ -7570,13 +7548,9 @@
       },
       "homepage": {
         "addWidget": "Thêm tiện ích",
-        "noWidgetsInCategory": "Không có tiện ích nào trong danh mục này",
         "editWidget": "Chỉnh sửa tiện ích",
         "zoomIn": "Phóng to",
         "zoomOut": "Thu nhỏ",
-        "resetView": "Đặt lại chế độ xem",
-        "lockLayout": "Khóa bố cục",
-        "unlockLayout": "Mở khóa bố cục",
         "noWidgets": "Mở Tùy chỉnh để thêm widget đầu tiên của bạn",
         "openFullView": "Mở chế độ xem toàn màn hình",
         "previewTitle": "Xem trước trang chủ",
@@ -7715,7 +7689,6 @@
         "gridLayout": "Lưới",
         "configureUrl": "Đặt URL trong cài đặt tiện ích",
         "embedFailed": "Không thể mở trang này",
-        "embeddedContent": "Nội dung nhúng",
         "noBookmarks": "Không có dấu trang",
         "noSections": "Chưa thiết lập phần nào",
         "noServices": "Chưa thiết lập dịch vụ nào",

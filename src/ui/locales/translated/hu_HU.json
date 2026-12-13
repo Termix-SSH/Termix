@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "onlineCount_one": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} gazdagép",
     "hostCount_other": "{{count}} gazdagép"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Nincs olyan kiadása ennek a bővítménynek, amely ezen a Termix verzión futna. Frissítse a Termixet a telepítéshez.",
       "needsTermix": "Termix {{range}} szükséges",
       "showUnsupported": "Nem támogatottak megjelenítése ({{count}})",
-      "showMore": "Még {{count}} megjelenítése ({{total}} hátralévő)",
       "memory": {
         "summary": "Memória: {{total}} / {{limit}} | bővítmények {{plugins}} | {{running}} fut",
         "summaryContainer": "Memória: {{total}} / {{limit}} | plugin RSS {{plugins}}, a megosztott memória mindegyikben szerepel | {{running}} fut",
@@ -1863,8 +1860,7 @@
       "factor": "Hitelesítő kód",
       "challenge": {
         "enterCode": "Írd be az ellenőrző kódot",
-        "verify": "Kód ellenőrzése",
-        "backupCodeHint": "Beírhatod az egyik biztonsági mentési kódodat is."
+        "verify": "Kód ellenőrzése"
       },
       "enrollment": {
         "title": "TOTP hitelesítő",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Csatlakozzon a Cloudflare Tunnel mögötti gazdagépekhez a natív WebSocket transzport használatával, anélkül, hogy a nyers 22-es portot nyilvánosan elérhetővé tenné az interneten.",
         "enableCloudflareTunnel": "Cloudflare Tunnel engedélyezése",
         "enableCloudflareTunnelDesc": "Az SSH-forgalom útvonaltervezése a Cloudflare Zero Trust (WSS) rendszerén keresztül a gazdagép fő címének használatával, közvetlen TCP-szoktok helyett.",
         "cloudflareTunnelHostname": "Tunnel gazdagépnév",
-        "cloudflareTunnelHostnameDesc": "A Cloudflare Tunnelben az SSH eredeti szolgáltatásához irányított nyilvános domain (hagyja üresen a gazdagép fő címének használatához).",
         "cloudflareTunnelPort": "Tunnel port",
         "cloudflareTunnelPortDesc": "A Cloudflare-en lévő HTTPS/WSS port (alapértelmezett: 443).",
         "cloudflareTunnelClientId": "Szolgáltatási token ügyfélazonosítója",
@@ -2138,7 +2132,6 @@
         "paste": "Kép beillesztése",
         "settingsTitle": "Eszköztár",
         "upload": "Kép feltöltése",
-        "uploadingImage": "Feltöltés...",
         "tools": "Eszközök"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Gombok be- és kikapcsolása, sorrendjük módosítása.",
             "reset": "Visszaállítás",
             "moveUp": "Mozgatás felfelé",
-            "moveDown": "Mozgatás lefelé",
-            "tmuxHint": "Csak akkor jelenik meg, ha csatlakoztatva van a tmux"
+            "moveDown": "Mozgatás lefelé"
           },
           "keepOpenOnExit": {
             "label": "Fül megnyitva tartása kilépéskor"
@@ -2451,7 +2443,6 @@
             "label": "Előzmények gombok mindig láthatók",
             "description": "A parancsok alatti másolás és törlés gombok mindig láthatók maradnak. Kapcsold ki, ha csak rámutatáskor jelenjenek meg."
           },
-          "displayTitle": "Megjelenítés",
           "zmodem": {
             "label": "rz és sz fájlküldések",
             "description": "Fájlok feltöltése és letöltése az rz és sz (lrzsz) segítségével közvetlenül a terminálban."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Alkalmazás a maradék ütközésekre",
         "conflictTypeMismatch": "Más típusú elem vagy szimbolikus hivatkozás nem írható felül. Válassza a Mindkettő megtartása lehetőséget.",
         "noHostSelected": "Nincs kiválasztott hoszt",
-        "initializingEditor": "Szerkesztő inicializálása...",
         "file": "Fájl",
         "folder": "Mappa",
         "uploadFile": "Fájl feltöltése",
@@ -3072,8 +3062,6 @@
         "rename": "Átnevezés",
         "uploading": "Feltöltés...",
         "uploadFilesDone": "{{done}} / {{total}} fájl",
-        "uploadingFile": "{{name}} feltöltése...",
-        "uploadingChunk": "{{name}} feltöltése: {{percent}}% ({{chunk}}/{{total}} rész)",
         "fileName": "Fájlnév",
         "folderName": "Mappanév",
         "fileUploadedSuccessfully": "A \"{{name}}\" fájl sikeresen feltöltve",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Nem sikerült a mappa hivatkozásának másolása",
         "movedItems_one": "{{count}} elem áthelyezve",
         "movedItems_other": "{{count}} elem áthelyezve",
-        "failedToDeleteItem": "Nem sikerült az elem törlése",
         "itemRenamedSuccessfully": "A(z) {{type}} sikeresen átnevezve",
         "failedToRenameItem": "Nem sikerült az elem átnevezése",
         "download": "Letöltés",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "A(z) \"{{name}}\" fájl nem található, és eltávolítva a legutóbbi/kitűzött fájlok közül",
         "failedToLoadFile": "A fájl betöltése sikertelen: {{error}}",
         "serverErrorOccurred": "Szerverhiba történt. Kérjük, próbálja újra később.",
-        "autoSaveFailed": "Az automatikus mentés sikertelen",
         "fileAutoSaved": "A fájl automatikusan mentve",
-        "moveFileFailed": "A(z) {{name}} áthelyezése sikertelen",
         "moveOperationFailed": "Az áthelyezés sikertelen",
         "canOnlyCompareFiles": "Csak két fájl összehasonlítása lehetséges",
         "comparingFiles": "Fájlok összehasonlítása: {{file1}} és {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "A fájl kitűzésének eltávolítása sikertelen",
         "shortcutAddedSuccessfully": "A(z) \"{{name}}\" mapparövidút sikeresen hozzáadva",
         "addShortcutFailed": "A rövidút hozzáadása sikertelen",
-        "operationCompletedSuccessfully_one": "{{count}} elem sikeresen {{operation}}",
-        "operationCompletedSuccessfully_other": "{{count}} elem sikeresen {{operation}}",
         "operationCompleted_one": "{{count}} elem {{operation}}",
         "operationCompleted_other": "{{count}} elem {{operation}}",
         "downloadFileSuccess": "A(z) {{name}} fájl sikeresen letöltve",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Húzza az ablakon kívülre a letöltéshez ({{count}} fájl)",
         "newFolderDefault": "ÚjMappa",
         "newFileDefault": "ÚjFájl.txt",
-        "successfullyMovedItems_one": "{{count}} elem sikeresen áthelyezve ide: {{target}}",
-        "successfullyMovedItems_other": "{{count}} elem sikeresen áthelyezve ide: {{target}}",
         "move": "Áthelyezés",
         "searchInFile": "Keresés a fájlban (Ctrl+F)",
         "showKeyboardShortcuts": "Billentyűparancsok megjelenítése",
@@ -3383,7 +3364,6 @@
         "calculating": "Számítás...",
         "dragOutDownloading": "Mentés a Letöltések mappába...",
         "sizeUnavailable": "Nem elérhető",
-        "propertiesTitle": "Tulajdonságok – {{name}}",
         "currentPermissions": "Jelenlegi jogosultságok",
         "owner": "Tulajdonos",
         "group": "Csoport",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "{{count}} elem másolva",
         "copiedItems_other": "{{count}} elem másolva",
         "deleteCopiedFileFailed": "Nem sikerült törölni a(z) {{name}} másolatát: {{error}}",
-        "dragMovedItems_one": "{{count}} elem áthelyezve ide: {{target}}",
-        "dragMovedItems_other": "{{count}} elem áthelyezve ide: {{target}}",
         "moveBackFileFailed": "Nem sikerült visszahelyezni a(z) {{name}} fájlt: {{error}}",
         "terminal": "Terminál: {{host}} ({{path}})",
         "dragToDesktop": "A(z) {{name}} asztalra húzása",
@@ -4845,8 +4823,6 @@
         "save": "Mentés"
       },
       "settingsTitle": "Parancsmentés beállítások",
-      "settingsDisplayTitle": "Megjelenítés",
-      "settingsBehaviorTitle": "Viselkedés",
       "typeCommandHint": "Az aktív terminálban fut.",
       "typeNoteHint": "Az aktív terminálba másolja, de nem futtatja.",
       "variablesHint": "Változók: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} egy mentett titokhoz",
@@ -5192,7 +5168,6 @@
         "editTitle": "Alagút szerkesztése a(z) {{name}} hoston",
         "saved": "Alagutak mentve",
         "saveFailed": "Az alagutak nem menthetők",
-        "addToHost": "Alagút hozzáadása a hosthoz",
         "addTitle": "Új alagút a(z) {{name}} hoston",
         "deleteTitle": "Törli ezt az alagutat?",
         "deleteHint": "Megáll, és eltávolításra kerül a hostról.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "Opcionális. Bármely más kibocsátótól érkező válaszokat elutasít.",
         "samlIdpCert": "IdP aláíró tanúsítvány",
         "samlIdpCertDesc": "PEM. Tanúsítványváltás során többet is illeszthet be.",
-        "samlSpEntityId": "Entitásazonosító",
         "samlNameIdFormat": "NameID formátum",
         "samlNameIdFormatDesc": "Opcionális. Hagyja üresen, hogy a hitelesítési szolgáltató válasszon.",
         "samlIdentifierAttr": "Felhasználó-azonosító attribútum",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Widget hozzáadása",
-        "noWidgetsInCategory": "Nincsenek widgetek ebben a kategóriában",
         "editWidget": "Widget szerkesztése",
         "zoomIn": "Nagyítás",
         "zoomOut": "Kicsinyítés",
-        "resetView": "Nézet visszaállítása",
-        "lockLayout": "Elrendezés rögzítése",
-        "unlockLayout": "Elrendezés feloldása",
         "noWidgets": "Nyisd meg a Testreszabás menüpontot az első widget hozzáadásához",
         "openFullView": "Teljes nézet megnyitása",
         "previewTitle": "Főoldal előnézete",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Rács",
         "configureUrl": "Állíts be egy URL-t a widget beállításaiban",
         "embedFailed": "Ez az oldal nem nyitható meg",
-        "embeddedContent": "Beágyazott tartalom",
         "noBookmarks": "Nincsenek könyvjelzők",
         "noSections": "Nincsenek szekciók beállítva",
         "noServices": "Nincsenek szolgáltatások beállítva",

@@ -1073,10 +1073,8 @@
   },
   "dashboardTab": {
     "stable": "STABILNÁ",
-    "onlineCount_one": "{{count}} online",
     "onlineCount_few": "{{count}} online",
     "onlineCount_many": "{{count}} online",
-    "onlineCount_other": "{{count}} online",
     "hostCount_one": "{{count}} host",
     "hostCount_few": "{{count}} hosty",
     "hostCount_many": "{{count}} hostov",
@@ -1743,7 +1741,6 @@
       "unsupportedHint": "Na tejto verzii Termixu nebeží žiadna verzia tohto pluginu. Aktualizujte Termix na jeho inštaláciu.",
       "needsTermix": "Vyžaduje Termix {{range}}",
       "showUnsupported": "Zobraziť nepodporované ({{count}})",
-      "showMore": "Zobraziť {{count}} ďalších (zostáva {{total}})",
       "memory": {
         "summary": "Pamäť: {{total}} z {{limit}} | pluginy {{plugins}} | {{running}} beží",
         "summaryContainer": "Pamäť: {{total}} z {{limit}} | RSS pluginov {{plugins}}, zdieľaná pamäť započítaná v každom | {{running}} bežiacich",
@@ -1963,8 +1960,7 @@
       "factor": "Kód z aplikácie Authenticator",
       "challenge": {
         "enterCode": "Zadajte overovací kód",
-        "verify": "Overiť kód",
-        "backupCodeHint": "Môžete zadať aj jeden zo svojich záložných kódov."
+        "verify": "Overiť kód"
       },
       "enrollment": {
         "title": "TOTP Authenticator",
@@ -2123,11 +2119,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Pripojte sa k hostiteľom za Cloudflare Tunnel pomocou natívneho WebSocket transportu bez otvárania portu 22 verejnému internetu.",
         "enableCloudflareTunnel": "Povoliť Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Presmerovať SSH prevádzku cez Cloudflare Zero Trust (WSS) pomocou hlavnej adresy hostiteľa namiesto priamych TCP soketov.",
         "cloudflareTunnelHostname": "Meno hostiteľa tunela",
-        "cloudflareTunnelHostnameDesc": "Verejná doména presmerovaná na váš SSH pôvodný servis v Cloudflare Tunnel (nechajte prázdne pre použitie hlavnej adresy hostiteľa).",
         "cloudflareTunnelPort": "Port tunela",
         "cloudflareTunnelPortDesc": "Port HTTPS/WSS na okraji Cloudflare (predvolená hodnota je 443).",
         "cloudflareTunnelClientId": "ID klienta Service Token",
@@ -2242,7 +2236,6 @@
         "paste": "Vložiť obrázok",
         "settingsTitle": "Panel nástrojov",
         "upload": "Nahrať obrázok",
-        "uploadingImage": "Nahrávanie...",
         "tools": "Nástroje"
       },
       "history": {
@@ -2530,8 +2523,7 @@
             "description": "Zapínanie a vypínanie tlačidiel a zmena ich poradia.",
             "reset": "Obnoviť",
             "moveUp": "Posunúť hore",
-            "moveDown": "Posunúť dole",
-            "tmuxHint": "Zobrazuje sa len pri pripojenom tmux"
+            "moveDown": "Posunúť dole"
           },
           "keepOpenOnExit": {
             "label": "Nezavrieť kartu po ukončení"
@@ -2557,7 +2549,6 @@
             "label": "Vždy zobrazovať tlačidlá histórie",
             "description": "Udržať tlačidlá kopírovania a odstránenia pod každým príkazom viditeľné. Vypnutím sa zobrazia len pri najetí myšou."
           },
-          "displayTitle": "Zobrazenie",
           "zmodem": {
             "label": "Prenos súborov rz a sz",
             "description": "Nahrávajte a sťahujte súbory pomocou rz a sz (lrzsz) priamo v termináli."
@@ -3155,7 +3146,6 @@
         "conflictApplyToAll": "Použiť na všetky zostávajúce konflikty",
         "conflictTypeMismatch": "Nemožno prepísať iný typ položky ani symbolický odkaz. Namiesto toho vyberte Zachovať obe.",
         "noHostSelected": "Nie je vybraný žiadny hostiteľ",
-        "initializingEditor": "Inicializácia editora...",
         "file": "Súbor",
         "folder": "Priečinok",
         "uploadFile": "Nahrať súbor",
@@ -3202,8 +3192,6 @@
         "rename": "Premenovať",
         "uploading": "Nahrávanie...",
         "uploadFilesDone": "{{done}} / {{total}} súborov",
-        "uploadingFile": "Nahrávanie {{name}}...",
-        "uploadingChunk": "Nahrávanie {{name}}: {{percent}}% (časť {{chunk}} z {{total}})",
         "fileName": "Názov súboru",
         "folderName": "Názov priečinka",
         "fileUploadedSuccessfully": "Súbor \"{{name}}\" úspešne nahraný",
@@ -3375,7 +3363,6 @@
         "movedItems_few": "Presunuté {{count}} položky",
         "movedItems_many": "Presunutých {{count}} položiek",
         "movedItems_other": "Presunutých {{count}} položiek",
-        "failedToDeleteItem": "Nepodarilo sa odstrániť položku",
         "itemRenamedSuccessfully": "{{type}} úspešne premenované",
         "failedToRenameItem": "Nepodarilo sa premenovať položku",
         "download": "Stiahnuť",
@@ -3500,9 +3487,7 @@
         "fileNotFoundAndRemoved": "Súbor „{{name}}“ sa nenašiel a bol odstránený z nedávnych/uzamknutých súborov",
         "failedToLoadFile": "Nepodarilo sa načítať súbor: {{error}}",
         "serverErrorOccurred": "Vyskytla sa chyba servera. Skúste to prosím neskôr.",
-        "autoSaveFailed": "Automatické ukladanie zlyhalo",
         "fileAutoSaved": "Súbor bol automaticky uložený",
-        "moveFileFailed": "Nepodarilo sa presunúť {{name}}",
         "moveOperationFailed": "Operácia presunu zlyhala",
         "canOnlyCompareFiles": "Je možné porovnať len dva súbory",
         "comparingFiles": "Porovnávanie súborov: {{file1}} a {{file2}}",
@@ -3513,10 +3498,8 @@
         "unpinFileFailed": "Nepodarilo sa odomknúť súbor",
         "shortcutAddedSuccessfully": "Skratka priečinka „{{name}}“ bola úspešne pridaná",
         "addShortcutFailed": "Nepodarilo sa pridať skratku",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} položka úspešne",
         "operationCompletedSuccessfully_few": "{{operation}} {{count}} položky úspešne",
         "operationCompletedSuccessfully_many": "{{operation}} {{count}} položiek úspešne",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} položiek úspešne",
         "operationCompleted_one": "{{operation}} {{count}} položka",
         "operationCompleted_few": "{{operation}} {{count}} položky",
         "operationCompleted_many": "{{operation}} {{count}} položiek",
@@ -3533,10 +3516,8 @@
         "dragOutsideToDownload_other": "Ťahajte mimo okno na stiahnutie ({{count}} súborov)",
         "newFolderDefault": "NovýPriečinok",
         "newFileDefault": "NovýSúbor.txt",
-        "successfullyMovedItems_one": "Úspešne presunutá {{count}} položka do {{target}}",
         "successfullyMovedItems_few": "Úspešne presunuté {{count}} položky do {{target}}",
         "successfullyMovedItems_many": "Úspešne presunutých {{count}} položiek do {{target}}",
-        "successfullyMovedItems_other": "Úspešne presunutých {{count}} položiek do {{target}}",
         "move": "Presunúť",
         "searchInFile": "Hľadať v súbore (Ctrl+F)",
         "showKeyboardShortcuts": "Zobraziť klávesové skratky",
@@ -3571,7 +3552,6 @@
         "calculating": "Vypočítava sa...",
         "dragOutDownloading": "Ukladá sa do priečinka Stiahnuté...",
         "sizeUnavailable": "Nedostupné",
-        "propertiesTitle": "Vlastnosti – {{name}}",
         "currentPermissions": "Aktuálne oprávnenia",
         "owner": "Vlastník",
         "group": "Skupina",
@@ -3610,10 +3590,8 @@
         "copiedItems_many": "Skopírovaných {{count}} položiek",
         "copiedItems_other": "Skopírovaných {{count}} položiek",
         "deleteCopiedFileFailed": "Nepodarilo sa vymazať kópiu {{name}}: {{error}}",
-        "dragMovedItems_one": "Presunutá {{count}} položka do {{target}}",
         "dragMovedItems_few": "Presunuté {{count}} položky do {{target}}",
         "dragMovedItems_many": "Presunutých {{count}} položiek do {{target}}",
-        "dragMovedItems_other": "Presunutých {{count}} položiek do {{target}}",
         "moveBackFileFailed": "Nepodarilo sa vrátiť {{name}} späť: {{error}}",
         "terminal": "Terminál: {{host}} ({{path}})",
         "dragToDesktop": "Ťahanie {{name}} na plochu",
@@ -5065,8 +5043,6 @@
         "save": "Uložiť"
       },
       "settingsTitle": "Nastavenia útržkov",
-      "settingsDisplayTitle": "Zobrazenie",
-      "settingsBehaviorTitle": "Správanie",
       "typeCommandHint": "Spustí sa v aktívnom termináli.",
       "typeNoteHint": "Vloží sa do aktívneho terminálu bez spustenia.",
       "variablesHint": "Premenné: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Label}, {{secret}} pre uložené tajomstvo",
@@ -5418,7 +5394,6 @@
         "editTitle": "Upraviť tunel na {{name}}",
         "saved": "Tunely uložené",
         "saveFailed": "Tunely sa nepodarilo uložiť",
-        "addToHost": "Pridať tunel k hostiteľovi",
         "addTitle": "Nový tunel na {{name}}",
         "deleteTitle": "Odstrániť tento tunel?",
         "deleteHint": "Tunel sa zastaví a odstráni z hostiteľa.",
@@ -6490,7 +6465,6 @@
         "samlIdpIssuerDesc": "Voliteľné. Odpovede od akéhokoľvek iného vydavateľa budú zamietnuté.",
         "samlIdpCert": "IdP podpisový certifikát",
         "samlIdpCertDesc": "PEM. Pri výmene certifikátu vložte viacero.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "Formát NameID",
         "samlNameIdFormatDesc": "Voliteľné. Nechajte prázdne, aby si to vybral poskytovateľ identity.",
         "samlIdentifierAttr": "Atribút identifikátora používateľa",
@@ -7988,13 +7962,9 @@
       },
       "homepage": {
         "addWidget": "Pridať widget",
-        "noWidgetsInCategory": "V tejto kategórii nie sú žiadne widgety",
         "editWidget": "Upraviť widget",
         "zoomIn": "Priblížiť",
         "zoomOut": "Oddialiť",
-        "resetView": "Obnoviť zobrazenie",
-        "lockLayout": "Uzamknúť rozloženie",
-        "unlockLayout": "Odomknúť rozloženie",
         "noWidgets": "Otvorte možnosť Prispôsobiť a pridajte svoj prvý widget",
         "openFullView": "Otvoriť plné zobrazenie",
         "previewTitle": "Náhľad domovskej stránky",
@@ -8133,7 +8103,6 @@
         "gridLayout": "Mriežka",
         "configureUrl": "Nastavte URL adresu v nastaveniach widgetu",
         "embedFailed": "Túto stránku sa nepodarilo otvoriť",
-        "embeddedContent": "Vložený obsah",
         "noBookmarks": "Žiadne záložky",
         "noSections": "Nie sú nastavené žiadne sekcie",
         "noServices": "Nie sú nastavené žiadne služby",

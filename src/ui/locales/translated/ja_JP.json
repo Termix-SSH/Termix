@@ -1034,7 +1034,6 @@
   },
   "dashboardTab": {
     "stable": "安定版",
-    "onlineCount_other": "{{count}} 台オンライン",
     "hostCount_other": "{{count}} 台のホスト"
   },
   "admin": {
@@ -1617,7 +1616,6 @@
       "unsupportedHint": "このプラグインのリリースは、このバージョンの Termix では実行されません。インストールするには Termix をアップデートしてください。",
       "needsTermix": "Termix {{range}} が必要です",
       "showUnsupported": "サポートされていないものを表示 ({{count}})",
-      "showMore": "さらに {{count}} 件を表示 (残り {{total}} 件)",
       "memory": {
         "summary": "メモリ: {{total}} / {{limit}} | プラグイン {{plugins}} | {{running}} 実行中",
         "summaryContainer": "メモリ: {{total}} / {{limit}} | プラグイン RSS {{plugins}}、共有メモリはそれぞれにカウント | {{running}} 実行中",
@@ -1813,8 +1811,7 @@
       "factor": "認証コード",
       "challenge": {
         "enterCode": "確認コードを入力してください",
-        "verify": "コードを確認",
-        "backupCodeHint": "バックアップコードのいずれかを入力することもできます。"
+        "verify": "コードを確認"
       },
       "enrollment": {
         "title": "TOTP 認証",
@@ -1973,11 +1970,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "生のポート 22 をインターネットに公開することなく、ネイティブな WebSocket トランスポートを使用して、Cloudflare Tunnel の背後にあるホストに接続します。",
         "enableCloudflareTunnel": "Cloudflare Tunnel を有効にする",
         "enableCloudflareTunnelDesc": "直接の TCP ソケットではなく、ホストのメインアドレスを使用して、SSH トラフィックを Cloudflare Zero Trust (WSS) 経由でルーティングします。",
         "cloudflareTunnelHostname": "Tunnel のホスト名",
-        "cloudflareTunnelHostnameDesc": "Cloudflare Tunnel で SSH 元サービスにルーティングされる公開ドメイン（ホストのメインアドレスを使用する場合は空のままにしてください）。",
         "cloudflareTunnelPort": "Tunnel ポート",
         "cloudflareTunnelPortDesc": "Cloudflare 上のエッジ HTTPS/WSS ポート（デフォルトは 443）。",
         "cloudflareTunnelClientId": "サービストークン クライアント ID",
@@ -2086,7 +2081,6 @@
         "paste": "画像を貼り付け",
         "settingsTitle": "ツールバー",
         "upload": "画像をアップロード",
-        "uploadingImage": "アップロード中...",
         "tools": "ツール"
       },
       "history": {
@@ -2371,8 +2365,7 @@
             "description": "ボタンのオン/オフと順序を変更します。",
             "reset": "リセット",
             "moveUp": "上に移動",
-            "moveDown": "下に移動",
-            "tmuxHint": "tmux に接続している間のみ表示されます"
+            "moveDown": "下に移動"
           },
           "keepOpenOnExit": {
             "label": "終了時にタブを開いたままにする"
@@ -2398,7 +2391,6 @@
             "label": "履歴ボタンを常に表示する",
             "description": "各コマンドの下にあるコピーと削除ボタンを常に表示します。オフにすると、ホバー時のみ表示されます。"
           },
-          "displayTitle": "表示",
           "zmodem": {
             "label": "rz および sz によるファイル転送",
             "description": "ターミナル内で rz および sz (lrzsz) を使用してファイルをアップロードおよびダウンロードします。"
@@ -2969,7 +2961,6 @@
         "conflictApplyToAll": "残りのすべての競合に適用",
         "conflictTypeMismatch": "異なるアイテムタイプやシンボリックリンクを上書きすることはできません。代わりに「両方保持」を選択してください。",
         "noHostSelected": "ホストが選択されていません",
-        "initializingEditor": "エディタを初期化中...",
         "file": "ファイル",
         "folder": "フォルダ",
         "uploadFile": "ファイルをアップロード",
@@ -3007,8 +2998,6 @@
         "rename": "名前を変更",
         "uploading": "アップロード中...",
         "uploadFilesDone": "{{done}} / {{total}} ファイル",
-        "uploadingFile": "{{name}} をアップロード中...",
-        "uploadingChunk": "{{name}} のアップロード中: {{percent}}% ({{total}} 件中 {{chunk}} 件目)",
         "fileName": "ファイル名",
         "folderName": "フォルダ名",
         "fileUploadedSuccessfully": "ファイル \"{{name}}\" のアップロードが完了しました",
@@ -3120,7 +3109,6 @@
         "folderLinkCopied": "フォルダのリンクをクリップボードにコピーしました",
         "failedToCopyFolderLink": "フォルダのリンクをコピーできませんでした",
         "movedItems_other": "{{count}} 個のアイテムを移動しました",
-        "failedToDeleteItem": "アイテムの削除に失敗しました",
         "itemRenamedSuccessfully": "{{type}}の名前を変更しました",
         "failedToRenameItem": "アイテムの名前変更に失敗しました",
         "download": "ダウンロード",
@@ -3230,9 +3218,7 @@
         "fileNotFoundAndRemoved": "ファイル「{{name}}」が見つからず、最近/ピン留めされたファイルから削除されました",
         "failedToLoadFile": "ファイルの読み込みに失敗しました: {{error}}",
         "serverErrorOccurred": "サーバーエラーが発生しました。後でもう一度お試しください。",
-        "autoSaveFailed": "自動保存に失敗しました",
         "fileAutoSaved": "ファイルが自動保存されました",
-        "moveFileFailed": "{{name}} の移動に失敗しました",
         "moveOperationFailed": "移動操作に失敗しました",
         "canOnlyCompareFiles": "2つのファイルのみを比較できます",
         "comparingFiles": "ファイルの比較中: {{file1}} と {{file2}}",
@@ -3243,7 +3229,6 @@
         "unpinFileFailed": "ファイルのピン留め解除に失敗しました",
         "shortcutAddedSuccessfully": "フォルダのショートカット「{{name}}」が正常に追加されました",
         "addShortcutFailed": "ショートカットの追加に失敗しました",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} 個のアイテムに成功しました",
         "operationCompleted_other": "{{operation}} {{count}} 個のアイテム",
         "downloadFileSuccess": "ファイル {{name}} が正常にダウンロードされました",
         "downloadFileFailed": "ダウンロードに失敗しました",
@@ -3254,7 +3239,6 @@
         "dragOutsideToDownload_other": "ウィンドウ外にドラッグしてダウンロード（{{count}} 個のファイル）",
         "newFolderDefault": "NewFolder",
         "newFileDefault": "NewFile.txt",
-        "successfullyMovedItems_other": "{{count}} 個のアイテムを {{target}} に正常に移動しました",
         "move": "移動",
         "searchInFile": "ファイル内を検索 (Ctrl+F)",
         "showKeyboardShortcuts": "キーボードショートカットを表示",
@@ -3289,7 +3273,6 @@
         "calculating": "計算中...",
         "dragOutDownloading": "ダウンロードフォルダに保存しています...",
         "sizeUnavailable": "利用不可",
-        "propertiesTitle": "プロパティ - {{name}}",
         "currentPermissions": "現在の権限",
         "owner": "所有者",
         "group": "グループ",
@@ -3325,7 +3308,6 @@
         "cancel": "キャンセル",
         "copiedItems_other": "{{count}} アイテムをコピーしました",
         "deleteCopiedFileFailed": "{{name}} のコピーを削除できませんでした: {{error}}",
-        "dragMovedItems_other": "{{count}} アイテムを {{target}} に移動しました",
         "moveBackFileFailed": "{{name}} を元に戻せませんでした: {{error}}",
         "terminal": "ターミナル: {{host}} ({{path}})",
         "dragToDesktop": "{{name}} をデスクトップにドラッグ中",
@@ -4735,8 +4717,6 @@
         "save": "保存"
       },
       "settingsTitle": "スニペットの設定",
-      "settingsDisplayTitle": "表示",
-      "settingsBehaviorTitle": "動作",
       "typeCommandHint": "アクティブなターミナルで実行されます。",
       "typeNoteHint": "実行せずにアクティブなターミナルに貼り付けられます。",
       "variablesHint": "変数: $HOST、$USER、$PORT、$NAME、${INPUT_1:Label}、保存されたシークレットには {{secret}}",
@@ -5079,7 +5059,6 @@
         "editTitle": "{{name}} 上のトンネルを編集",
         "saved": "トンネルが保存されました",
         "saveFailed": "トンネルを保存できませんでした",
-        "addToHost": "ホストにトンネルを追加",
         "addTitle": "{{name}} 上の新しいトンネル",
         "deleteTitle": "このトンネルを削除しますか？",
         "deleteHint": "トンネルは停止し、ホストから削除されます。",
@@ -6115,7 +6094,6 @@
         "samlIdpIssuerDesc": "任意。他の発行者からの応答は拒否されます。",
         "samlIdpCert": "IdP 署名証明書",
         "samlIdpCertDesc": "PEM 形式。証明書変更時は複数の証明書を貼り付けてください。",
-        "samlSpEntityId": "エンティティ ID",
         "samlNameIdFormat": "NameID 形式",
         "samlNameIdFormatDesc": "任意。アイデンティティプロバイダーに選択させる場合は空のままにしてください。",
         "samlIdentifierAttr": "ユーザー識別子属性",
@@ -7571,13 +7549,9 @@
       },
       "homepage": {
         "addWidget": "ウィジェットを追加",
-        "noWidgetsInCategory": "このカテゴリにはウィジェットがありません",
         "editWidget": "ウィジェットを編集",
         "zoomIn": "拡大",
         "zoomOut": "縮小",
-        "resetView": "表示をリセット",
-        "lockLayout": "レイアウトをロック",
-        "unlockLayout": "レイアウトのロックを解除",
         "noWidgets": "カスタマイズを開いて、最初のウィジェットを追加してください",
         "openFullView": "フルビューを開く",
         "previewTitle": "ホームページのプレビュー",
@@ -7716,7 +7690,6 @@
         "gridLayout": "グリッド",
         "configureUrl": "ウィジェット設定でURLを設定してください",
         "embedFailed": "このページを開くことができませんでした",
-        "embeddedContent": "埋め込みコンテンツ",
         "noBookmarks": "ブックマークがありません",
         "noSections": "セクションが設定されていません",
         "noServices": "サービスが設定されていません",

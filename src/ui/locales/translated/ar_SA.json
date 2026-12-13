@@ -1100,11 +1100,9 @@
   "dashboardTab": {
     "stable": "مستقر",
     "onlineCount_zero": "لا يوجد متصل",
-    "onlineCount_one": "متصل واحد",
     "onlineCount_two": "متصلان",
     "onlineCount_few": "{{count}} متصلون",
     "onlineCount_many": "{{count}} متصلاً",
-    "onlineCount_other": "{{count}} متصل",
     "hostCount_zero": "لا يوجد مضيف",
     "hostCount_one": "مضيف واحد",
     "hostCount_two": "مضيفان",
@@ -1827,7 +1825,6 @@
       "unsupportedHint": "لا يوجد إصدار من هذه الإضافة يعمل على هذا الإصدار من Termix. قم بتحديث Termix لتثبيتها.",
       "needsTermix": "يتطلب Termix {{range}}",
       "showUnsupported": "إظهار غير المدعوم ({{count}})",
-      "showMore": "إظهار {{count}} أخرى ({{total}} متبقية)",
       "memory": {
         "summary": "الذاكرة: {{total}} من {{limit}} | الإضافات {{plugins}} | {{running}} قيد التشغيل",
         "summaryContainer": "الذاكرة: {{total}} من {{limit}} | ذاكرة plugin RSS {{plugins}}، الذاكرة المشتركة محسوبة في كل منها | {{running}} قيد التشغيل",
@@ -2063,8 +2060,7 @@
       "factor": "رمز المصادقة",
       "challenge": {
         "enterCode": "أدخل رمز التحقق",
-        "verify": "تحقق من الرمز",
-        "backupCodeHint": "يمكنك أيضاً إدخال أحد رموز النسخ الاحتياطي الخاصة بك."
+        "verify": "تحقق من الرمز"
       },
       "enrollment": {
         "title": "مصادقة TOTP",
@@ -2223,11 +2219,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "نفق Cloudflare (Zero Trust)",
-        "cloudflareTunnelDesc": "الاتصال بالمضيفين الموجودين خلف نفق Cloudflare باستخدام نقل WebSocket الأصلي دون فتح المنفذ الخام 22 للإنترنت العام.",
         "enableCloudflareTunnel": "تفعيل نفق Cloudflare",
         "enableCloudflareTunnelDesc": "توجيه حركة مرور SSH عبر Cloudflare Zero Trust (WSS) باستخدام العنوان الرئيسي للمضيف بدلاً من مقابس TCP المباشرة.",
         "cloudflareTunnelHostname": "اسم مضيف النفق",
-        "cloudflareTunnelHostnameDesc": "نطاق عام موجه إلى خدمة SSH الأصلية الخاصة بك في نفق Cloudflare (اتركه فارغًا لاستخدام العنوان الرئيسي للمضيف).",
         "cloudflareTunnelPort": "منفذ النفق",
         "cloudflareTunnelPortDesc": "منفذ HTTPS/WSS على Cloudflare (الافتراضي هو 443).",
         "cloudflareTunnelClientId": "معرف عميل رمز الخدمة",
@@ -2346,7 +2340,6 @@
         "paste": "لصق صورة",
         "settingsTitle": "شريط الأدوات",
         "upload": "رفع صورة",
-        "uploadingImage": "جارٍ الرفع...",
         "tools": "الأدوات"
       },
       "history": {
@@ -2636,8 +2629,7 @@
             "description": "تفعيل أو تعطيل الأزرار وتغيير ترتيبها.",
             "reset": "إعادة تعيين",
             "moveUp": "تحريك لأعلى",
-            "moveDown": "تحريك لأسفل",
-            "tmuxHint": "يظهر فقط عند الاتصال بـ tmux"
+            "moveDown": "تحريك لأسفل"
           },
           "keepOpenOnExit": {
             "label": "إبقاء علامة التبويب مفتوحة عند الخروج"
@@ -2663,7 +2655,6 @@
             "label": "إظهار أزرار السجل دائماً",
             "description": "إبقاء أزرار النسخ والحذف أسفل كل أمر مرئية. عطّلها لإظهارها فقط عند التمرير فوقها."
           },
-          "displayTitle": "العرض",
           "zmodem": {
             "label": "نقل الملفات rz و sz",
             "description": "تحميل وتنزيل الملفات باستخدام rz و sz (lrzsz) مباشرة في الطرفية."
@@ -3279,7 +3270,6 @@
         "conflictApplyToAll": "تطبيق على جميع التعارضات المتبقية",
         "conflictTypeMismatch": "لا يمكن الكتابة فوق نوع عنصر مختلف أو رابط رمزي. اختر \"إبقاء كلاهما\" بدلاً من ذلك.",
         "noHostSelected": "لم يتم اختيار مضيف",
-        "initializingEditor": "جارٍ تهيئة المحرر...",
         "file": "ملف",
         "folder": "مجلد",
         "uploadFile": "رفع ملف",
@@ -3332,8 +3322,6 @@
         "rename": "إعادة تسمية",
         "uploading": "جارٍ الرفع...",
         "uploadFilesDone": "{{done}} / {{total}} ملفات",
-        "uploadingFile": "جارٍ رفع {{name}}...",
-        "uploadingChunk": "جارٍ رفع {{name}}: {{percent}}% (الجزء {{chunk}} من {{total}})",
         "fileName": "اسم الملف",
         "folderName": "اسم المجلد",
         "fileUploadedSuccessfully": "تم رفع الملف \"{{name}}\" بنجاح",
@@ -3545,7 +3533,6 @@
         "movedItems_few": "تم نقل {{count}} عناصر",
         "movedItems_many": "تم نقل {{count}} عنصرًا",
         "movedItems_other": "تم نقل {{count}} عنصر",
-        "failedToDeleteItem": "فشل حذف العنصر",
         "itemRenamedSuccessfully": "تم إعادة تسمية {{type}} بنجاح",
         "failedToRenameItem": "فشل إعادة تسمية العنصر",
         "download": "تحميل",
@@ -3680,9 +3667,7 @@
         "fileNotFoundAndRemoved": "لم يتم العثور على الملف \"{{name}}\" وتمت إزالته من الملفات الأخيرة/المثبتة",
         "failedToLoadFile": "فشل تحميل الملف: {{error}}",
         "serverErrorOccurred": "حدث خطأ في الخادم. يرجى المحاولة مرة أخرى لاحقاً.",
-        "autoSaveFailed": "فشل الحفظ التلقائي",
         "fileAutoSaved": "تم حفظ الملف تلقائياً",
-        "moveFileFailed": "فشل نقل {{name}}",
         "moveOperationFailed": "فشل عملية النقل",
         "canOnlyCompareFiles": "يمكن مقارنة ملفين فقط",
         "comparingFiles": "مقارنة الملفات: {{file1}} و {{file2}}",
@@ -3694,11 +3679,9 @@
         "shortcutAddedSuccessfully": "تمت إضافة اختصار المجلد \"{{name}}\" بنجاح",
         "addShortcutFailed": "فشل إضافة الاختصار",
         "operationCompletedSuccessfully_zero": "{{operation}} 0 عناصر بنجاح",
-        "operationCompletedSuccessfully_one": "{{operation}} عنصر واحد بنجاح",
         "operationCompletedSuccessfully_two": "{{operation}} عنصرين بنجاح",
         "operationCompletedSuccessfully_few": "{{operation}} {{count}} عناصر بنجاح",
         "operationCompletedSuccessfully_many": "{{operation}} {{count}} عنصرًا بنجاح",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} عنصر بنجاح",
         "operationCompleted_zero": "{{operation}} 0 عناصر",
         "operationCompleted_one": "{{operation}} عنصر واحد",
         "operationCompleted_two": "{{operation}} عنصرين",
@@ -3720,11 +3703,9 @@
         "newFolderDefault": "مجلد جديد",
         "newFileDefault": "ملف جديد.txt",
         "successfullyMovedItems_zero": "تم نقل 0 عناصر إلى {{target}} بنجاح",
-        "successfullyMovedItems_one": "تم نقل عنصر واحد إلى {{target}} بنجاح",
         "successfullyMovedItems_two": "تم نقل عنصرين إلى {{target}} بنجاح",
         "successfullyMovedItems_few": "تم نقل {{count}} عناصر إلى {{target}} بنجاح",
         "successfullyMovedItems_many": "تم نقل {{count}} عنصرًا إلى {{target}} بنجاح",
-        "successfullyMovedItems_other": "تم نقل {{count}} عنصر إلى {{target}} بنجاح",
         "move": "نقل",
         "searchInFile": "البحث في الملف (Ctrl+F)",
         "showKeyboardShortcuts": "إظهار اختصارات لوحة المفاتيح",
@@ -3759,7 +3740,6 @@
         "calculating": "جارٍ الحساب...",
         "dragOutDownloading": "جارٍ الحفظ في مجلد التنزيلات الخاص بك...",
         "sizeUnavailable": "غير متاح",
-        "propertiesTitle": "الخصائص - {{name}}",
         "currentPermissions": "الأذونات الحالية",
         "owner": "المالك",
         "group": "المجموعة",
@@ -3801,11 +3781,9 @@
         "copiedItems_other": "تم نسخ {{count}} عنصر",
         "deleteCopiedFileFailed": "تعذر حذف نسخة من {{name}}: {{error}}",
         "dragMovedItems_zero": "تم نقل {{count}} عنصر إلى {{target}}",
-        "dragMovedItems_one": "تم نقل عنصر واحد إلى {{target}}",
         "dragMovedItems_two": "تم نقل عنصرين إلى {{target}}",
         "dragMovedItems_few": "تم نقل {{count}} عناصر إلى {{target}}",
         "dragMovedItems_many": "تم نقل {{count}} عنصرًا إلى {{target}}",
-        "dragMovedItems_other": "تم نقل {{count}} عنصر إلى {{target}}",
         "moveBackFileFailed": "تعذر إعادة {{name}} إلى مكانه: {{error}}",
         "terminal": "الطرفية: {{host}} ({{path}})",
         "dragToDesktop": "جاري سحب {{name}} إلى سطح المكتب",
@@ -5285,8 +5263,6 @@
         "save": "حفظ"
       },
       "settingsTitle": "إعدادات المقتطفات",
-      "settingsDisplayTitle": "العرض",
-      "settingsBehaviorTitle": "السلوك",
       "typeCommandHint": "يتم تشغيله في الطرفية النشطة.",
       "typeNoteHint": "يتم لصقه في الطرفية النشطة دون تشغيله.",
       "variablesHint": "المتغيرات: $HOST، $USER، $PORT، $NAME، ${INPUT_1:Label}، {{secret}} لسر محفوظ",
@@ -5644,7 +5620,6 @@
         "editTitle": "تعديل النفق على {{name}}",
         "saved": "تم حفظ النفق",
         "saveFailed": "تعذر حفظ النفق",
-        "addToHost": "إضافة نفق إلى المضيف",
         "addTitle": "نفق جديد على {{name}}",
         "deleteTitle": "هل تريد حذف هذا النفق؟",
         "deleteHint": "سيتم إيقافه وإزالته من المضيف.",
@@ -6740,7 +6715,6 @@
         "samlIdpIssuerDesc": "اختياري. يتم رفض الإجابات من أي جهة إصدار أخرى.",
         "samlIdpCert": "شهادة توقيع IdP",
         "samlIdpCertDesc": "PEM. الصق أكثر من واحدة أثناء تغيير الشهادة.",
-        "samlSpEntityId": "معرف الكيان",
         "samlNameIdFormat": "تنسيق NameID",
         "samlNameIdFormatDesc": "اختياري. اتركه فارغاً للسماح لمزود الهوية باختياره.",
         "samlIdentifierAttr": "سمة معرف المستخدم",
@@ -8266,13 +8240,9 @@
       },
       "homepage": {
         "addWidget": "إضافة عنصر واجهة",
-        "noWidgetsInCategory": "لا توجد عناصر واجهة في هذه الفئة",
         "editWidget": "تعديل عنصر الواجهة",
         "zoomIn": "تكبير",
         "zoomOut": "تصغير",
-        "resetView": "إعادة تعيين العرض",
-        "lockLayout": "قفل التخطيط",
-        "unlockLayout": "فك قفل التخطيط",
         "noWidgets": "افتح تخصيص لإضافة أول أداة لك",
         "openFullView": "فتح العرض الكامل",
         "previewTitle": "معاينة الصفحة الرئيسية",
@@ -8411,7 +8381,6 @@
         "gridLayout": "شبكة",
         "configureUrl": "قم بتعيين عنوان URL في إعدادات الأداة",
         "embedFailed": "تعذر فتح هذه الصفحة",
-        "embeddedContent": "محتوى مضمن",
         "noBookmarks": "لا توجد إشارات مرجعية",
         "noSections": "لم يتم إعداد أقسام",
         "noServices": "لم يتم إعداد خدمات",

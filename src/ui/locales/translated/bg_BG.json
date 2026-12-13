@@ -1047,8 +1047,6 @@
   },
   "dashboardTab": {
     "stable": "СТАБИЛНА",
-    "onlineCount_one": "{{count}} онлайн",
-    "onlineCount_other": "{{count}} онлайн",
     "hostCount_one": "{{count}} хост",
     "hostCount_other": "{{count}} хоста"
   },
@@ -1659,7 +1657,6 @@
       "unsupportedHint": "Няма версия на този плъгин, която да работи с тази версия на Termix. Актуализирайте Termix, за да го инсталирате.",
       "needsTermix": "Изисква Termix {{range}}",
       "showUnsupported": "Показване на неподдържани ({{count}})",
-      "showMore": "Показване на още {{count}} (остава {{total}})",
       "memory": {
         "summary": "Памет: {{total}} от {{limit}} | плъгини {{plugins}} | {{running}} работещи",
         "summaryContainer": "Памет: {{total}} от {{limit}} | RSS на плъгина {{plugins}}, споделената памет се брои за всеки | {{running}} работещи",
@@ -1863,8 +1860,7 @@
       "factor": "Код за автентикация",
       "challenge": {
         "enterCode": "Въведете код за потвърждение",
-        "verify": "Потвърди кода",
-        "backupCodeHint": "Можете също да въведете един от вашите резервни кодове."
+        "verify": "Потвърди кода"
       },
       "enrollment": {
         "title": "TOTP автентикатор",
@@ -2023,11 +2019,9 @@
       },
       "terminal": {
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
-        "cloudflareTunnelDesc": "Свързване с хостове зад Cloudflare Tunnel чрез нативен WebSocket транспорт, без да отваряте порт 22 към публичния интернет.",
         "enableCloudflareTunnel": "Активиране на Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Посочете SSH трафика през Cloudflare Zero Trust (WSS), като използвате основния адрес на хоста, вместо директни TCP сокове.",
         "cloudflareTunnelHostname": "Име на хоста на тунела",
-        "cloudflareTunnelHostnameDesc": "Публично домейн име, насочено към вашия SSH произход в Cloudflare Tunnel (оставете празно, за да използвате основния адрес на хоста).",
         "cloudflareTunnelPort": "Порт на тунела",
         "cloudflareTunnelPortDesc": "Порт за HTTPS/WSS на Cloudflare (по подразбиране е 443).",
         "cloudflareTunnelClientId": "Идентификатор на клиент за служебен токен",
@@ -2138,7 +2132,6 @@
         "paste": "Поставяне на изображение",
         "settingsTitle": "Лента с инструменти",
         "upload": "Качване на изображение",
-        "uploadingImage": "Качване...",
         "tools": "Инструменти"
       },
       "history": {
@@ -2424,8 +2417,7 @@
             "description": "Включване или изключване на бутоните и промяна на реда им.",
             "reset": "Нулиране",
             "moveUp": "Преместване нагоре",
-            "moveDown": "Преместване надолу",
-            "tmuxHint": "Показва се само когато tmux е свързан"
+            "moveDown": "Преместване надолу"
           },
           "keepOpenOnExit": {
             "label": "Запази раздела отворен при изход"
@@ -2451,7 +2443,6 @@
             "label": "Винаги показване на бутоните за история",
             "description": "Бутоните за копиране и изтриване под всяка команда остават видими. Изключете, за да се показват само при посочване с мишката."
           },
-          "displayTitle": "Дисплей",
           "zmodem": {
             "label": "Прехвърляне на файлове с rz и sz",
             "description": "Качване и изтегляне на файлове с rz и sz (lrzsz) директно в терминала."
@@ -3031,7 +3022,6 @@
         "conflictApplyToAll": "Приложи към всички останали конфликти",
         "conflictTypeMismatch": "Не може да се замени елемент от различен тип или символичен линк. Изберете Запази и двете вместо това.",
         "noHostSelected": "Няма избран хост",
-        "initializingEditor": "Инициализиране на редактора...",
         "file": "Файл",
         "folder": "Папка",
         "uploadFile": "Качване на файл",
@@ -3072,8 +3062,6 @@
         "rename": "Преименуване",
         "uploading": "Качване...",
         "uploadFilesDone": "{{done}} / {{total}} файла",
-        "uploadingFile": "Качване на {{name}}...",
-        "uploadingChunk": "Качване на {{name}}: {{percent}}% (част {{chunk}} от {{total}})",
         "fileName": "Име на файла",
         "folderName": "Име на папката",
         "fileUploadedSuccessfully": "Файлът \"{{name}}\" е качен успешно",
@@ -3205,7 +3193,6 @@
         "failedToCopyFolderLink": "Неуспешно копиране на връзката към папката",
         "movedItems_one": "Преместени {{count}} елемент",
         "movedItems_other": "Преместени {{count}} елемента",
-        "failedToDeleteItem": "Неуспешно изтриване на елемента",
         "itemRenamedSuccessfully": "{{type}} е преименуван успешно",
         "failedToRenameItem": "Неуспешно преименуване на елемента",
         "download": "Изтегляне",
@@ -3320,9 +3307,7 @@
         "fileNotFoundAndRemoved": "Файлът \"{{name}}\" не е намерен и е премахнат от последните/закачените файлове",
         "failedToLoadFile": "Грешка при зареждане на файла: {{error}}",
         "serverErrorOccurred": "Възникна сървърна грешка. Моля, опитайте отново по-късно.",
-        "autoSaveFailed": "Автоматичното запазване не бе успешно",
         "fileAutoSaved": "Файлът е запазен автоматично",
-        "moveFileFailed": "Грешка при преместване на {{name}}",
         "moveOperationFailed": "Операцията за преместване не бе успешна",
         "canOnlyCompareFiles": "Може да сравнявате само два файла",
         "comparingFiles": "Сравняване на файлове: {{file1}} и {{file2}}",
@@ -3333,8 +3318,6 @@
         "unpinFileFailed": "Грешка при откачане на файла",
         "shortcutAddedSuccessfully": "Прекият път към папката \"{{name}}\" е добавен успешно",
         "addShortcutFailed": "Грешка при добавяне на прекият път",
-        "operationCompletedSuccessfully_one": "{{operation}} {{count}} елемент успешно",
-        "operationCompletedSuccessfully_other": "{{operation}} {{count}} елемента успешно",
         "operationCompleted_one": "{{operation}} {{count}} елемент",
         "operationCompleted_other": "{{operation}} {{count}} елемента",
         "downloadFileSuccess": "Файлът {{name}} е изтеглен успешно",
@@ -3347,8 +3330,6 @@
         "dragOutsideToDownload_other": "Плъзнете извън прозореца за изтегляне ({{count}} файла)",
         "newFolderDefault": "НоваПапка",
         "newFileDefault": "НовФайл.txt",
-        "successfullyMovedItems_one": "Успешно преместени {{count}} елемент в {{target}}",
-        "successfullyMovedItems_other": "Успешно преместени {{count}} елемента в {{target}}",
         "move": "Премести",
         "searchInFile": "Търсене във файла (Ctrl+F)",
         "showKeyboardShortcuts": "Покажи клавиатурни комбинации",
@@ -3383,7 +3364,6 @@
         "calculating": "Изчисляване...",
         "dragOutDownloading": "Запазване в папката Downloads...",
         "sizeUnavailable": "Неразположимо",
-        "propertiesTitle": "Свойства - {{name}}",
         "currentPermissions": "Текущи разрешения",
         "owner": "Собственик",
         "group": "Група",
@@ -3420,8 +3400,6 @@
         "copiedItems_one": "Копиран {{count}} елемент",
         "copiedItems_other": "Копирани {{count}} елемента",
         "deleteCopiedFileFailed": "Не може да се изтрие копие на {{name}}: {{error}}",
-        "dragMovedItems_one": "Преместен {{count}} елемент в {{target}}",
-        "dragMovedItems_other": "Преместени {{count}} елемента в {{target}}",
         "moveBackFileFailed": "Не може да се върне {{name}}: {{error}}",
         "terminal": "Терминал: {{host}} ({{path}})",
         "dragToDesktop": "Плъзгане на {{name}} към работния плот",
@@ -4845,8 +4823,6 @@
         "save": "Запази"
       },
       "settingsTitle": "Настройки на командите",
-      "settingsDisplayTitle": "Изглед",
-      "settingsBehaviorTitle": "Поведение",
       "typeCommandHint": "Изпълнява се в активния терминал.",
       "typeNoteHint": "Поставя се в активния терминал без изпълнение.",
       "variablesHint": "Променливи: $HOST, $USER, $PORT, $NAME, ${INPUT_1:Етикет}, {{secret}} за запазена тайна",
@@ -5192,7 +5168,6 @@
         "editTitle": "Редактиране на тунел в {{name}}",
         "saved": "Тунелите са запазени",
         "saveFailed": "Неуспешно запазване на тунелите",
-        "addToHost": "Добавяне на тунел към хост",
         "addTitle": "Нов тунел в {{name}}",
         "deleteTitle": "Изтриване на този тунел?",
         "deleteHint": "Той ще бъде спрян и премахнат от хоста.",
@@ -6240,7 +6215,6 @@
         "samlIdpIssuerDesc": "По желание. Отговорите от всеки друг издаващ орган се отхвърлят.",
         "samlIdpCert": "Сертификат за подписване на IdP",
         "samlIdpCertDesc": "PEM. Поставете повече от един по време на смяна на сертификат.",
-        "samlSpEntityId": "Entity ID",
         "samlNameIdFormat": "Формат на NameID",
         "samlNameIdFormatDesc": "По желание. Оставете празно, за да изберете доставчикът на идентичност.",
         "samlIdentifierAttr": "Атрибут за идентификатор на потребителя",
@@ -7710,13 +7684,9 @@
       },
       "homepage": {
         "addWidget": "Добавяне на уиджет",
-        "noWidgetsInCategory": "Няма уиджети в тази категория",
         "editWidget": "Редактиране на уиджет",
         "zoomIn": "Увеличаване",
         "zoomOut": "Намаляване",
-        "resetView": "Нулиране на изгледа",
-        "lockLayout": "Заключване на подредбата",
-        "unlockLayout": "Отключване на подредбата",
         "noWidgets": "Отворете Персонализиране, за да добавите първия си уиджет",
         "openFullView": "Отваряне на пълен изглед",
         "previewTitle": "Преглед на началната страница",
@@ -7855,7 +7825,6 @@
         "gridLayout": "Мрежа",
         "configureUrl": "Задайте URL в настройките на виджета",
         "embedFailed": "Тази страница не може да бъде отворена",
-        "embeddedContent": "Вградено съдържание",
         "noBookmarks": "Няма отметки",
         "noSections": "Няма зададени секции",
         "noServices": "Няма зададени услуги",
