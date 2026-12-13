@@ -31,6 +31,7 @@ const plugin = {
 };
 let linked = false;
 let extra: Array<typeof plugin> = [];
+let registries: Array<{ id: string }> = [];
 
 function listed(
   id: string,
@@ -55,7 +56,10 @@ vi.mock("@/api/plugins-api", async (importOriginal) => ({
   getPluginUpdateCheck: () => Promise.resolve(updateCheck.current),
 }));
 
-const manager = vi.hoisted(() => ({ updateMany: vi.fn() }));
+const manager = vi.hoisted(() => ({
+  updateMany: vi.fn(),
+  requestSwitch: vi.fn(),
+}));
 vi.mock("@/plugins/use-plugins-manager", () => ({
   usePluginsManager: () => ({
     plugins: [plugin, ...extra],
@@ -70,8 +74,9 @@ vi.mock("@/plugins/use-plugins-manager", () => ({
     confirmConsent: vi.fn(),
     developerMode: false,
     signedOnly: false,
-    registries: [],
+    registries,
     updateMany: manager.updateMany,
+    requestSwitch: manager.requestSwitch,
   }),
 }));
 
@@ -94,6 +99,7 @@ beforeEach(() => {
   localStorage.clear();
   linked = false;
   extra = [];
+  registries = [];
   plugin.managedByServer = false;
 });
 afterEach(cleanup);
@@ -202,6 +208,72 @@ describe("PluginsTab", () => {
     ).toBeTruthy();
     const link = screen.getByText(en.plugins.manager.communitySubmit);
     expect(link.getAttribute("href")).toBe(docsUrl("communityRegistry"));
+  });
+
+  it("puts plugins nobody maintains in their own group with one sentence", async () => {
+    extra = [
+      listed("kept", { name: "Kept Plugin" }),
+      listed("old", { name: "Old Plugin", maintained: false } as never),
+    ];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+
+    expect(
+      screen.getByText(en.plugins.manager.groups.unmaintained),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(en.plugins.manager.unmaintained.explain),
+    ).toBeTruthy();
+    const kept = screen.getByText("Kept Plugin");
+    const old = screen.getByText("Old Plugin");
+    expect(
+      kept.compareDocumentPosition(old) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("shows the new maintainer with one Switch button", async () => {
+    extra = [
+      listed("old", {
+        name: "Old Plugin",
+        maintained: false,
+        adoption: {
+          registryId: "community",
+          repository: "https://github.com/someone/Plugin-Old",
+          developer: "someone",
+          version: "2.0.0",
+          capabilities: [],
+          active: false,
+        },
+      } as never),
+    ];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+
+    expect(screen.getByText("New maintainer: someone")).toBeTruthy();
+    const buttons = screen.getAllByRole("button", {
+      name: en.plugins.manager.unmaintained.switch,
+    });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]);
+    expect(manager.requestSwitch).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "old" }),
+    );
+  });
+
+  it("offers to turn on community plugins right in Browse", async () => {
+    registries = [{ id: "official" }];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+    expect(screen.getByText(en.plugins.manager.communityOff)).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: en.plugins.manager.communityTurnOn }),
+    ).toBeTruthy();
+
+    cleanup();
+    registries = [{ id: "official" }, { id: "community" }];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+    expect(screen.queryByText(en.plugins.manager.communityOff)).toBeNull();
   });
 
   it("hides installed plugins in Browse until shown", async () => {

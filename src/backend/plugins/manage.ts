@@ -36,6 +36,7 @@ import {
 import {
   OFFICIAL_REGISTRY_ID,
   canRunRelease,
+  communitySource,
   downloadRelease,
   fetchRegistryIndex,
   channelReleases,
@@ -48,6 +49,7 @@ import {
   officialSource,
   parsePluginChannel,
   PROVENANCE_SUFFIX,
+  type AdoptionClaim,
   type PluginChannel,
   type RegistryIndex,
   type RegistryPlugin,
@@ -67,7 +69,20 @@ import {
   readDownloadCounts,
   refreshDownloadCounts,
 } from "./download-counts.js";
-import { readArtifactManifest, sameCapabilities } from "./artifact-manifest.js";
+import {
+  listArtifactMigrations,
+  readArtifactManifest,
+  sameCapabilities,
+} from "./artifact-manifest.js";
+import {
+  adoptedInto,
+  isMaintained,
+  isRetiredEntry,
+  verifiedAdoption,
+} from "./lifecycle.js";
+import { revocationReason } from "./revocation-state.js";
+import { checksum as migrationChecksum } from "./migrations.js";
+import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import {
   parseManifest,
   pluginFeatures,
@@ -317,7 +332,24 @@ export interface RegistryListing {
     bundled: boolean;
     /** See download-counts.ts for what this number does and does not mean. */
     downloads: number | null;
+    /** False for an official plugin that is no longer maintained. */
+    maintained: boolean;
+    /** A short message from the registry, like a known security problem. */
+    notice: string | null;
+    /** A community developer took this official plugin over (signed). */
+    adoption: ListedAdoption | null;
   }>;
+}
+
+export interface ListedAdoption {
+  registryId: string;
+  repository: string;
+  developer: string;
+  /** Newest release from them that runs here, when their index was read. */
+  version: string | null;
+  capabilities: string[];
+  /** This server runs their copy now; switching goes back to official. */
+  active: boolean;
 }
 
 /** A custom registry whose index now names another key than the pinned one. */
@@ -370,6 +402,9 @@ export async function listRegistry(
   const { loader } = getPluginRuntime();
   const shipped = loader.bundledIds();
   const reserved = reservedIds(official.value);
+  const officialById = new Map(
+    official.value.plugins.map((plugin) => [plugin.id, plugin]),
+  );
 
   const registries: RegistryListingSource[] = [];
   // Per id, every registry that lists it, in source order.
@@ -388,8 +423,14 @@ export async function listRegistry(
         error = KEY_CHANGED_MESSAGE;
       } else {
         for (const plugin of result.value.plugins) {
-          if (source.tier !== "official" && reserved.has(plugin.id)) continue;
-          if (isBuiltInFeatureId(plugin.id)) continue;
+          if (
+            source.tier !== "official" &&
+            reserved.has(plugin.id) &&
+            !adoptedInto(officialById.get(plugin.id), source.id, plugin)
+          ) {
+            continue;
+          }
+          if (isRetiredEntry(plugin, source.tier)) continue;
           const list = offers.get(plugin.id) ?? [];
           list.push({ source, plugin });
           offers.set(plugin.id, list);
@@ -422,6 +463,7 @@ export async function listRegistry(
     const from = records.get(id)?.registryId;
     chosen.push(list.find((offer) => offer.source.id === from) ?? list[0]);
   }
+  const adoptions = await listAdoptions(officialById, records);
 
   return {
     registry: { id: OFFICIAL_REGISTRY_ID, ...getRegistryStatus() },
@@ -485,9 +527,63 @@ export async function listRegistry(
         autoUpdate: Boolean(record?.autoUpdate),
         bundled: shipped.has(plugin.id),
         downloads: counts.get(source.id)?.get(plugin.id) ?? null,
+        // Another registry lists an official id only for whoever took it over.
+        maintained: isMaintained(plugin, source.tier),
+        notice: plugin.notice ?? null,
+        adoption: adoptions.get(plugin.id) ?? null,
       };
     }),
   };
+}
+
+/**
+ * The signed hand offs of official plugins, with the new maintainer's
+ * newest release. Their registry is read even when it is off in the list,
+ * since the admin only installs from it by pressing Switch.
+ */
+async function listAdoptions(
+  officialById: ReadonlyMap<string, RegistryPlugin>,
+  records: ReadonlyMap<string, { registryId?: string | null }>,
+): Promise<Map<string, ListedAdoption>> {
+  const out = new Map<string, ListedAdoption>();
+  const claims = [...officialById.values()]
+    .map((plugin) => ({ plugin, claim: verifiedAdoption(plugin) }))
+    .filter(
+      (item): item is { plugin: RegistryPlugin; claim: AdoptionClaim } =>
+        item.claim !== null,
+    );
+  if (claims.length === 0) return out;
+  let index: RegistryIndex | null = null;
+  try {
+    index = await fetchRegistryIndex(communitySource());
+  } catch {
+    // Shown without a version; Switch reports the error.
+  }
+  for (const { plugin, claim } of claims) {
+    const theirs = index?.plugins.find(
+      (entry) => entry.id === plugin.id && entry.repository === claim.repo,
+    );
+    const release = theirs ? latestOnChannel(theirs, "stable") : null;
+    const active = records.get(plugin.id)?.registryId === claim.registry;
+    const revoked =
+      release &&
+      revocationReason({
+        id: plugin.id,
+        version: release.version,
+        signedTier: "community",
+      });
+    // A revoked copy is not offered, but someone on it can still go back.
+    if (revoked && !active) continue;
+    out.set(plugin.id, {
+      registryId: claim.registry,
+      repository: claim.repo,
+      developer: claim.developer,
+      version: release?.version ?? null,
+      capabilities: release?.capabilities ?? [],
+      active,
+    });
+  }
+  return out;
 }
 
 async function removeArtifactFiles(
@@ -566,7 +662,13 @@ async function grantDeclared(
 }
 
 type SwapSource =
-  { release: RegistryVersion; source: RegistrySource } | { upload: string };
+  | {
+      release: RegistryVersion;
+      source: RegistrySource;
+      /** Runs on the downloaded file before anything stops; throw to refuse. */
+      check?: (file: string) => Promise<void>;
+    }
+  | { upload: string };
 
 /**
  * Puts a registry release, or an uploaded file, in place of whatever copy of
@@ -597,6 +699,17 @@ async function swapIn(
           signatureFile: `${source.upload}.sig`,
           provenanceFile: `${source.upload}${PROVENANCE_SUFFIX}`,
         };
+
+  if (staged && "check" in source && source.check) {
+    try {
+      await source.check(staged.file);
+    } catch (error) {
+      await fs.promises.rm(staged.file, { force: true });
+      await fs.promises.rm(staged.signatureFile, { force: true });
+      await fs.promises.rm(staged.provenanceFile, { force: true });
+      throw error;
+    }
+  }
 
   const finalFile = path.join(getPluginsDir(), `${pluginId}.tmxplug`);
   const backupDir = path.join(getDownloadsDir(), `${pluginId}.previous`);
@@ -1038,7 +1151,14 @@ async function requireRelease(
     } catch (error) {
       throw unreachable(error);
     }
-    if (reservedIds(official).has(pluginId)) {
+    const listed = index.plugins.find((entry) => entry.id === pluginId);
+    const officialEntry = official.plugins.find(
+      (entry) => entry.id === pluginId,
+    );
+    if (
+      reservedIds(official).has(pluginId) &&
+      !adoptedInto(officialEntry, source.id, listed)
+    ) {
       throw new PluginManageError(
         `${pluginId} is an official plugin and can only come from the official registry`,
         409,
@@ -1284,9 +1404,23 @@ export function updatePlugin(
   return serialized(() => updateUnlocked(pluginId, options));
 }
 
+/**
+ * Moves an old official plugin to the community developer who took it over,
+ * or back to the official copy. Nothing switches by itself: an admin asks
+ * for it. Data, settings and grants stay; added capabilities need consent
+ * like an update. See lifecycle.ts for the signed hand off.
+ */
+export function switchPluginRegistry(
+  pluginId: string,
+  options: InstallOptions & { registryId: string },
+): Promise<{ id: string; version: string; state: string }> {
+  return serialized(() => updateUnlocked(pluginId, options, true));
+}
+
 async function updateUnlocked(
   pluginId: string,
   options: InstallOptions,
+  switching = false,
 ): Promise<{ id: string; version: string; state: string }> {
   assertNotBuiltIn(pluginId);
   const { createCurrentPluginRepository } = await repos();
@@ -1298,13 +1432,17 @@ async function updateUnlocked(
     throw new PluginManageError("Plugin not found", 404, "NOT_FOUND");
   }
 
+  const from = record.registryId ?? OFFICIAL_REGISTRY_ID;
+  const to = switching ? options.registryId! : from;
+  if (switching) await assertSwitch(pluginId, from, to);
   const { source, release, latest } = await requireRelease(
     pluginId,
-    options.version,
+    switching ? undefined : options.version,
     channelOf(record),
-    record.registryId ?? OFFICIAL_REGISTRY_ID,
+    to,
   );
-  if (release.version === live.manifest.version) {
+  if (switching) assertNotRevoked(pluginId, release, source);
+  if (!switching && release.version === live.manifest.version) {
     throw new PluginManageError(
       `${pluginId} ${release.version} is already installed`,
       409,
@@ -1313,6 +1451,7 @@ async function updateUnlocked(
   }
   // Going back takes the admin naming the older version.
   if (
+    !switching &&
     !options.version &&
     semver.valid(release.version) &&
     semver.valid(live.manifest.version) &&
@@ -1347,10 +1486,17 @@ async function updateUnlocked(
 
   let plugin: LoadedPlugin;
   try {
-    plugin = await swapIn(pluginId, { release, source });
+    plugin = await swapIn(pluginId, {
+      release,
+      source,
+      ...(switching
+        ? { check: (file) => assertNoNewerData(pluginId, file) }
+        : {}),
+    });
   } catch (error) {
     await applyPin(pluginId, record.pinnedVersion ?? null);
     if (wasEnabled && loader.get(pluginId)) await startAndRecord(pluginId);
+    if (error instanceof PluginManageError) throw error;
     throw new PluginManageError(
       error instanceof Error ? error.message : String(error),
       500,
@@ -1367,10 +1513,95 @@ async function updateUnlocked(
 
   const state = wasEnabled ? await startAndRecord(pluginId) : "stopped";
   pluginLogger.info(
-    `Updated plugin ${pluginId} from ${live.manifest.version} to ${release.version}`,
-    { operation: "plugin_update" },
+    switching
+      ? `Switched plugin ${pluginId} from the ${from} registry ${live.manifest.version} to the ${source.id} registry ${release.version}`
+      : `Updated plugin ${pluginId} from ${live.manifest.version} to ${release.version}`,
+    { operation: switching ? "plugin_switch" : "plugin_update" },
   );
   return { id: pluginId, version: release.version, state };
+}
+
+/** A switch goes only along a signed hand off, one way or back. */
+async function assertSwitch(
+  pluginId: string,
+  from: string,
+  to: string,
+): Promise<void> {
+  if (from === to) {
+    throw new PluginManageError(
+      `${pluginId} already comes from that registry`,
+      409,
+      "SAME_REGISTRY",
+    );
+  }
+  let official: RegistryIndex;
+  try {
+    official = await fetchRegistryIndex(officialSource());
+  } catch (error) {
+    throw unreachable(error);
+  }
+  const entry = official.plugins.find((plugin) => plugin.id === pluginId);
+  const claim = entry ? verifiedAdoption(entry) : null;
+  const along =
+    claim &&
+    ((from === OFFICIAL_REGISTRY_ID && to === claim.registry) ||
+      (from === claim.registry && to === OFFICIAL_REGISTRY_ID));
+  // Going back to the official copy also works once the hand off is gone.
+  const back = entry && to === OFFICIAL_REGISTRY_ID;
+  if (!along && !back) {
+    throw new PluginManageError(
+      `${pluginId} has no signed hand off to that registry`,
+      409,
+      "NOT_ADOPTED",
+    );
+  }
+}
+
+/** A revoked release would only fail to start, so refuse it up front. */
+function assertNotRevoked(
+  pluginId: string,
+  release: RegistryVersion,
+  source: RegistrySource,
+): void {
+  const reason = revocationReason({
+    id: pluginId,
+    version: release.version,
+    signedTier: source.tier === "community" ? "community" : "official",
+  });
+  if (reason) throw new PluginManageError(reason, 409, "REVOKED");
+}
+
+/**
+ * Switching to another copy must not leave tables it does not know about:
+ * every migration this server applied must be in the new file.
+ */
+async function assertNoNewerData(
+  pluginId: string,
+  file: string,
+): Promise<void> {
+  const { createCurrentPluginMigrationRepository } = await repos();
+  const applied =
+    await createCurrentPluginMigrationRepository().listByPlugin(pluginId);
+  if (applied.length === 0) return;
+  const shipped = listArtifactMigrations(
+    await fs.promises.readFile(file),
+    resolveDatabaseDialect(),
+  );
+  // A changed copy of an applied migration would stop the plugin at start.
+  const extra = applied
+    .filter((row) => {
+      const sql = shipped.get(row.migrationId);
+      return sql === undefined || migrationChecksum(sql) !== row.checksum;
+    })
+    .map((row) => row.migrationId);
+  if (extra.length > 0) {
+    throw new PluginManageError(
+      `This copy of ${pluginId} does not know the data changes ${extra.join(", ")}, so switching would risk the data`,
+      409,
+      "NEWER_DATA",
+      { migrations: extra },
+    );
+  }
 }
 
 /**

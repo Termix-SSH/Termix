@@ -849,6 +849,12 @@
         "id": "=ssh-terminal"
       }
     },
+    "POST /plugins/:id/switch-registry": {
+      "access": "admin",
+      "params": {
+        "id": "=ssh-terminal"
+      }
+    },
     "POST /plugins/channel": {
       "access": "admin",
       "destructive": true

@@ -68,6 +68,8 @@ const DESCRIBE: Record<string, Describe> = {
   install_plugin_from_file: (e) =>
     `${e.username} installed the plugin ${target(e)} from a file`,
   update_plugin: (e) => `${e.username} updated the plugin ${target(e)}`,
+  switch_plugin_registry: (e) =>
+    `${e.username} moved the plugin ${target(e)} to the ${detail(e, "registryId")} registry`,
   restore_bundled_plugin: (e) =>
     `${e.username} restored the bundled plugin ${target(e)}`,
   enable_plugin: (e) => `${e.username} turned on the plugin ${target(e)}`,

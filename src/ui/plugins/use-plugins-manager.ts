@@ -29,6 +29,7 @@ import { isAdminHoldTicket } from "@/api/user-management-api";
 import { pluginDescription, pluginName } from "@/lib/plugin-i18n";
 import { mergePlugins, uploadEntry, type PluginEntry } from "./plugin-model";
 import type { ConsentRequest } from "./PluginConsentPrompt";
+import { usePluginSwitch } from "./use-plugin-switch";
 
 interface ApiError {
   message: string;
@@ -393,11 +394,20 @@ export function usePluginsManager() {
     [run, t, failToast],
   );
 
+  const { requestSwitch, doSwitch } = usePluginSwitch({
+    registries: registry?.registries ?? [],
+    run,
+    setConsent,
+    readError,
+  });
+
   const confirmConsent = useCallback(async () => {
     if (!consent) return;
     const request = consent;
     setConsent(null);
-    if (request.mode === "enable") {
+    if (request.mode === "switch") {
+      await doSwitch(request);
+    } else if (request.mode === "enable") {
       await doEnable(request);
     } else if (request.mode === "upload" && request.uploadToken) {
       await doInstallUpload(request);
@@ -406,7 +416,7 @@ export function usePluginsManager() {
     } else {
       await doUpdate(request.plugin, request.version, request.capabilities);
     }
-  }, [consent, doInstall, doUpdate, doInstallUpload, doEnable]);
+  }, [consent, doInstall, doUpdate, doInstallUpload, doEnable, doSwitch]);
 
   const nameOf = useCallback(
     (id: string) => plugins.find((p) => p.id === id)?.name ?? id,
@@ -700,6 +710,7 @@ export function usePluginsManager() {
     refresh: () => load(true),
     requestInstall,
     requestUpdate,
+    requestSwitch,
     confirmConsent,
     toggle,
     retry,

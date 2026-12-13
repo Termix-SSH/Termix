@@ -3061,6 +3061,101 @@ router.post(
 
 /**
  * @openapi
+ * /plugins/{id}/switch-registry:
+ *   post:
+ *     summary: Move a plugin to the developer who took it over, or back
+ *     description: >
+ *       Installs the newest stable copy of an old official plugin from the
+ *       registry named in its signed hand off (or the official copy again),
+ *       keeping its data, settings and grants, and makes that registry its
+ *       update source. Added capabilities need acceptCapabilities and the
+ *       exact list, like an update. Answers 409 with NOT_ADOPTED when there is
+ *       no signed hand off, REVOKED for a revoked release, and NEWER_DATA when
+ *       this server ran a migration that copy does not ship.
+ *     tags:
+ *       - Plugins
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - registryId
+ *             properties:
+ *               registryId:
+ *                 type: string
+ *               acceptCapabilities:
+ *                 type: boolean
+ *               capabilities:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *     responses:
+ *       200:
+ *         description: The new version and the plugin's state.
+ *       400:
+ *         description: Invalid id, registry or capabilities.
+ *       403:
+ *         description: The caller lacks admin.plugins.manage.
+ *       404:
+ *         description: Not installed, or the registry has no copy.
+ *       409:
+ *         description: No signed hand off, revoked, newer data, consent needed, or managed by a linked server.
+ */
+router.post(
+  "/:id/switch-registry",
+  authenticateJWT,
+  requireManagePlugins,
+  async (req: Request, res: Response) => {
+    const pluginId = String(req.params.id);
+    const registryId = req.body?.registryId;
+    const capabilities = readCapabilities(req.body);
+    if (
+      !ID_PATTERN.test(pluginId) ||
+      typeof registryId !== "string" ||
+      !ID_PATTERN.test(registryId) ||
+      capabilities === null
+    ) {
+      res
+        .status(400)
+        .json({ error: "Invalid plugin id, registry or capabilities" });
+      return;
+    }
+    if (await refuseOnLinkedDesktop(res)) return;
+    try {
+      const { switchPluginRegistry } = await import("../../plugins/manage.js");
+      const userId = (req as AuthenticatedRequest).userId as string;
+      const result = await switchPluginRegistry(pluginId, {
+        registryId,
+        userId,
+        acceptCapabilities: req.body?.acceptCapabilities === true,
+        capabilities,
+      });
+      await auditPluginAction(req, "switch_plugin_registry", pluginId, {
+        version: result.version,
+        registryId,
+      });
+      res.json(result);
+    } catch (error) {
+      sendManageError(
+        res,
+        error,
+        "Failed to switch the plugin",
+        "plugin_switch",
+      );
+    }
+  },
+);
+
+/**
+ * @openapi
  * /plugins/{id}/restore-bundled:
  *   post:
  *     summary: Restore the bundled copy of a plugin

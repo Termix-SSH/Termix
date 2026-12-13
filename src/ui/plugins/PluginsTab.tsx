@@ -55,6 +55,7 @@ import {
   UnverifiedBadge,
 } from "./plugin-bits";
 import { RegistriesSection } from "./RegistriesSection";
+import { AdoptionLine, CommunityOffLine } from "./adoption-bits";
 import { AfterUpdateSection, useAfterUpdate } from "./AfterUpdate";
 import { PluginMemoryCell, PluginMemorySummary } from "./PluginMemory";
 import { usePluginMemory, usePluginUpdateCheck } from "./plugin-memory";
@@ -427,10 +428,12 @@ function Toolbar({
 function Group({
   title,
   count,
+  hint,
   children,
 }: {
   title: string;
   count: number;
+  hint?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -441,6 +444,11 @@ function Group({
         count={count}
         className="border-b border-border px-3 py-1.5"
       />
+      {hint && (
+        <p className="border-b border-border px-3 py-1.5 text-[11px] leading-snug text-muted-foreground">
+          {hint}
+        </p>
+      )}
       {children}
     </section>
   );
@@ -1193,6 +1201,7 @@ function InstalledCard({
           </>
         }
       />
+      <AdoptionLine plugin={plugin} manager={manager} className="px-3 pb-2" />
 
       <div className="flex items-center gap-1.5 px-3 pb-2.5">
         {failed ? (
@@ -1339,6 +1348,22 @@ function InstalledRowActions({
           <Download className="size-3" />
         </Button>
       )}
+      {plugin.adoption &&
+        (plugin.adoption.active || plugin.adoption.version) && (
+          <Button
+            variant="outline"
+            size="xs"
+            disabled={busy || locked}
+            title={t("plugins.manager.unmaintained.newMaintainer", {
+              developer: plugin.adoption.developer,
+            })}
+            onClick={() => manager.requestSwitch(plugin)}
+          >
+            {plugin.adoption.active
+              ? t("plugins.manager.unmaintained.switchBack")
+              : t("plugins.manager.unmaintained.switch")}
+          </Button>
+        )}
       {failed ? (
         <Button
           variant="outline"
@@ -1429,11 +1454,30 @@ function BrowseSection({
       (showUnsupported || !p.unsupported || p.installed) &&
       matchesQuery(p, query),
   );
-  const rows = sortPlugins(applyFacets(searched, facets), sort);
+  // Old official plugins nobody looks after go last, in their own group.
+  const sorted = sortPlugins(applyFacets(searched, facets), sort);
+  const rows = [
+    ...sorted.filter((p) => p.maintained !== false),
+    ...sorted.filter((p) => p.maintained === false),
+  ];
+  const unmaintainedCount = rows.filter((p) => p.maintained === false).length;
   const [page, setPage] = usePage(
     JSON.stringify([query, facets, sort, showInstalled, showUnsupported]),
   );
   const paged = pageOf(rows, page, Number(pageSize));
+  const pagedMaintained = paged.items.filter((p) => p.maintained !== false);
+  const pagedUnmaintained = paged.items.filter((p) => p.maintained === false);
+  const collection = (items: PluginEntry[]) => (
+    <PluginCollection
+      plugins={items}
+      layout={layout}
+      renderCard={(p) => (
+        <BrowseCard plugin={p} manager={manager} onOpen={() => onOpen(p.id)} />
+      )}
+      listColumns={listColumns}
+      onOpen={onOpen}
+    />
+  );
   const goTo = (next: number) => {
     setPage(next);
     if (scroller.current) scroller.current.scrollTop = 0;
@@ -1545,6 +1589,8 @@ function BrowseSection({
             shown={rows.length}
           />
 
+          <CommunityOffLine manager={manager} />
+
           {rows.length === 0 ? (
             allInstalledHidden ? (
               <EmptyState
@@ -1564,19 +1610,18 @@ function BrowseSection({
               />
             )
           ) : (
-            <PluginCollection
-              plugins={paged.items}
-              layout={layout}
-              renderCard={(p) => (
-                <BrowseCard
-                  plugin={p}
-                  manager={manager}
-                  onOpen={() => onOpen(p.id)}
-                />
+            <>
+              {pagedMaintained.length > 0 && collection(pagedMaintained)}
+              {pagedUnmaintained.length > 0 && (
+                <Group
+                  title={t("plugins.manager.groups.unmaintained")}
+                  count={unmaintainedCount}
+                  hint={t("plugins.manager.unmaintained.explain")}
+                >
+                  {collection(pagedUnmaintained)}
+                </Group>
               )}
-              listColumns={listColumns}
-              onOpen={onOpen}
-            />
+            </>
           )}
 
           <Pager
@@ -1636,6 +1681,7 @@ function BrowseCard({
           </>
         }
       />
+      <AdoptionLine plugin={plugin} manager={manager} className="px-3 pb-2" />
       <div className="flex items-center gap-2 px-3 pb-2.5">
         <span className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground">
           {plugin.unsupported && !plugin.installed

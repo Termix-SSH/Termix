@@ -213,6 +213,7 @@ const manageMock = vi.hoisted(() => ({
   listRegistry: vi.fn(),
   installPlugin: vi.fn(),
   updatePlugin: vi.fn(),
+  switchPluginRegistry: vi.fn(),
   updateAllPlugins: vi.fn(),
   uninstallPlugin: vi.fn(),
   restoreBundledPlugin: vi.fn(),
@@ -1782,6 +1783,48 @@ describe("plugins route", () => {
       });
     });
 
+    it("switches the registry a plugin comes from", async () => {
+      manageMock.switchPluginRegistry.mockResolvedValue({
+        id: "docker",
+        version: "2.0.0",
+        state: "active",
+      });
+      const res = await post("/plugins/docker/switch-registry", {
+        registryId: "community",
+        acceptCapabilities: true,
+        capabilities: ["notify:send"],
+      });
+      expect(res.status).toBe(200);
+      expect(manageMock.switchPluginRegistry).toHaveBeenCalledWith("docker", {
+        registryId: "community",
+        userId: "admin-1",
+        acceptCapabilities: true,
+        capabilities: ["notify:send"],
+      });
+    });
+
+    it("refuses a switch with no or a bad registry", async () => {
+      expect((await post("/plugins/docker/switch-registry", {})).status).toBe(
+        400,
+      );
+      expect(
+        (await post("/plugins/docker/switch-registry", { registryId: "../x" }))
+          .status,
+      ).toBe(400);
+      expect(manageMock.switchPluginRegistry).not.toHaveBeenCalled();
+    });
+
+    it("passes a refused switch through with its code", async () => {
+      manageMock.switchPluginRegistry.mockRejectedValue(
+        new PluginManageError("no", 409, "NOT_ADOPTED"),
+      );
+      const res = await post("/plugins/docker/switch-registry", {
+        registryId: "community",
+      });
+      expect(res.status).toBe(409);
+      expect(await res.json()).toMatchObject({ code: "NOT_ADOPTED" });
+    });
+
     it("uninstalls", async () => {
       manageMock.uninstallPlugin.mockResolvedValue({
         id: "docker",
@@ -2036,6 +2079,11 @@ describe("plugins route", () => {
         fetch(`${baseUrl}/plugins/registry`, { headers }),
         post("/plugins/docker/install", {}, user),
         post("/plugins/docker/update", {}, user),
+        post(
+          "/plugins/docker/switch-registry",
+          { registryId: "community" },
+          user,
+        ),
         post("/plugins/update-all", {}, user),
         post("/plugins/channel", { channel: "beta" }, user),
         fetch(`${baseUrl}/plugins/docker`, { method: "DELETE", headers }),

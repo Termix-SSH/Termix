@@ -125,6 +125,36 @@ describe("mergePlugins", () => {
     });
   });
 
+  it("carries the maintained flag, notice and hand off, maintained by default", () => {
+    const adoption = {
+      registryId: "community",
+      repository: "https://github.com/someone/Plugin-Docker",
+      developer: "someone",
+      version: "2.0.0",
+      capabilities: ["kv:own"],
+      active: false,
+    };
+    const [installed, listed] = mergePlugins(
+      [summary()],
+      [
+        entry({ maintained: false, notice: "Known problem", adoption }),
+        entry({ id: "other", installed: false }),
+      ],
+    );
+    expect(installed).toMatchObject({
+      maintained: false,
+      notice: "Known problem",
+      adoption,
+    });
+    expect(listed).toMatchObject({
+      maintained: true,
+      notice: null,
+      adoption: null,
+    });
+    const [local] = mergePlugins([summary({ id: "local" })], []);
+    expect(local.maintained).toBe(true);
+  });
+
   it("uses the installed features and falls back to the registry", () => {
     const registry = entry({ features: ["From registry"] });
     expect(

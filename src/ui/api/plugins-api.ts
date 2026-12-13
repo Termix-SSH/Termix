@@ -375,6 +375,23 @@ export interface RegistryPluginEntry {
   bundled: boolean;
   /** How often the release files were downloaded, from the registry. */
   downloads: number | null;
+  /** False for old official plugins nobody looks after any more. */
+  maintained?: boolean;
+  /** A short message from the registry, like a known problem. */
+  notice?: string | null;
+  /** A community developer who took this plugin over, when signed. */
+  adoption?: PluginAdoption | null;
+}
+
+export interface PluginAdoption {
+  registryId: string;
+  repository: string;
+  developer: string;
+  /** Their newest stable version, when their registry answered. */
+  version: string | null;
+  capabilities: string[];
+  /** The plugin already comes from them. */
+  active: boolean;
 }
 
 export interface RegistryListingSource {
@@ -467,6 +484,26 @@ export async function updatePlugin(
   try {
     const response = await rbacApi.post(
       `${pluginPath(pluginId)}/update`,
+      options,
+    );
+    return response.data;
+  } finally {
+    announcePluginsChanged();
+  }
+}
+
+/** Moves a plugin to the developer who took it over, or back. */
+export async function switchPluginRegistry(
+  pluginId: string,
+  options: {
+    registryId: string;
+    acceptCapabilities?: boolean;
+    capabilities?: string[];
+  },
+): Promise<{ id: string; version: string; state: string }> {
+  try {
+    const response = await rbacApi.post(
+      `${pluginPath(pluginId)}/switch-registry`,
       options,
     );
     return response.data;

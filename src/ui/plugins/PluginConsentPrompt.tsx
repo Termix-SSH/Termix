@@ -8,12 +8,24 @@ import { capabilityRisk, orderByRisk, type PluginEntry } from "./plugin-model";
 
 export interface ConsentRequest {
   plugin: PluginEntry;
-  mode: "install" | "update" | "upload" | "enable";
+  mode: "install" | "update" | "upload" | "enable" | "switch";
   version: string;
   /** What the prompt lists: all of them to install, only the new ones to update. */
   capabilities: string[];
   /** Set for a file uploaded in developer mode. */
   uploadToken?: string;
+  /** Switch only: where it moves to. */
+  switchTo?: SwitchTarget;
+}
+
+export interface SwitchTarget {
+  registryId: string;
+  developer: string;
+  repository: string;
+  /** Going back to the official copy. */
+  back: boolean;
+  /** The community registry is off and gets turned on. */
+  turnsOnCommunity: boolean;
 }
 
 /**
@@ -33,7 +45,22 @@ export function PluginConsentPrompt({
 }) {
   const { t } = useTranslation();
   if (!request) return null;
-  const { plugin, mode, version } = request;
+  const { plugin, mode, version, switchTo } = request;
+  const switching = mode === "switch" && switchTo;
+  const title = switching
+    ? switchTo.back
+      ? t("plugins.manager.consent.switchBackTitle", { name: plugin.name })
+      : t("plugins.manager.consent.switchTitle", {
+          name: plugin.name,
+          developer: switchTo.developer,
+        })
+    : mode === "enable"
+      ? t("plugins.manager.consent.enableTitle", { name: plugin.name })
+      : mode === "update"
+        ? t("plugins.manager.consent.updateTitle", { name: plugin.name })
+        : mode === "upload"
+          ? t("plugins.manager.consent.uploadTitle", { name: plugin.name })
+          : t("plugins.manager.consent.installTitle", { name: plugin.name });
   const ordered = orderByRisk(request.capabilities);
   const notable = ordered.filter((c) => capabilityRisk(c) !== "low");
   const minor = ordered.filter((c) => capabilityRisk(c) === "low");
@@ -44,20 +71,25 @@ export function PluginConsentPrompt({
       className="max-w-md"
       onCancel={busy ? undefined : onCancel}
       icon={<PluginIconBox name={plugin.icon} size="sm" />}
-      title={
-        mode === "enable"
-          ? t("plugins.manager.consent.enableTitle", { name: plugin.name })
-          : mode === "update"
-            ? t("plugins.manager.consent.updateTitle", { name: plugin.name })
-            : mode === "upload"
-              ? t("plugins.manager.consent.uploadTitle", { name: plugin.name })
-              : t("plugins.manager.consent.installTitle", { name: plugin.name })
-      }
+      title={title}
       description={
         <Facts>
-          {plugin.author && <span className="truncate">{plugin.author}</span>}
+          {switching ? (
+            <a
+              href={switchTo.repository}
+              target="_blank"
+              rel="noreferrer"
+              className="truncate underline-offset-2 hover:underline"
+            >
+              {switchTo.back ? plugin.author : switchTo.developer}
+            </a>
+          ) : (
+            plugin.author && <span className="truncate">{plugin.author}</span>
+          )}
           <span className="shrink-0">
-            {(mode === "update" || mode === "upload") && plugin.version
+            {(mode === "update" || mode === "upload" || switching) &&
+            plugin.version &&
+            version
               ? t("plugins.manager.versionChange", {
                   from: plugin.version,
                   to: version,
@@ -77,11 +109,13 @@ export function PluginConsentPrompt({
             disabled={busy}
             className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
           >
-            {mode === "enable"
-              ? t("plugins.manager.enable")
-              : mode === "update"
-                ? t("plugins.manager.consent.agreeUpdate")
-                : t("plugins.manager.install")}
+            {switching
+              ? t("plugins.manager.consent.agreeSwitch")
+              : mode === "enable"
+                ? t("plugins.manager.enable")
+                : mode === "update"
+                  ? t("plugins.manager.consent.agreeUpdate")
+                  : t("plugins.manager.install")}
           </Button>
         </>
       }
@@ -100,9 +134,33 @@ export function PluginConsentPrompt({
             {t("plugins.manager.consent.updateExplain")}
           </p>
         )}
+        {switching && (
+          <p className="text-xs leading-relaxed text-foreground">
+            {switchTo.back
+              ? t("plugins.manager.consent.switchBackExplain")
+              : t("plugins.manager.consent.switchExplain", {
+                  developer: switchTo.developer,
+                })}
+          </p>
+        )}
+        {switching && !switchTo.back && (
+          <p className="break-all text-[11px] text-muted-foreground">
+            {switchTo.repository}
+          </p>
+        )}
+        {switching && switchTo.turnsOnCommunity && (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {t("plugins.manager.consent.switchCommunity")}
+          </p>
+        )}
+        {mode === "install" && !plugin.maintained && (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {t("plugins.manager.consent.unmaintained")}
+          </p>
+        )}
         <div className="flex flex-col">
           <span className="pb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            {mode === "update"
+            {mode === "update" || (switching && plugin.installed)
               ? t("plugins.manager.consent.newInVersion")
               : t("plugins.manager.whatItCanDo")}
           </span>

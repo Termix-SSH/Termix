@@ -25,6 +25,7 @@ import {
   type RegistryPreview,
 } from "@/api/plugins-api";
 import type { PluginsManager } from "./use-plugins-manager";
+import { useCommunityConsent } from "./use-plugin-switch";
 
 function errorOf(error: unknown): {
   message: string;
@@ -48,6 +49,7 @@ function errorOf(error: unknown): {
 export function RegistriesSection({ manager }: { manager: PluginsManager }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
+  const askCommunity = useCommunityConsent();
   const [state, setState] = useState<RegistriesState | null>(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -71,15 +73,7 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
     manager.registries.find((entry) => entry.id === id);
 
   const toggle = async (id: string, enabled: boolean) => {
-    if (enabled && id === "community") {
-      const ok = await confirm({
-        title: t("plugins.manager.registries.communityConfirmTitle"),
-        description: t("plugins.manager.registries.communityConfirmBody"),
-        confirmLabel: t("plugins.manager.registries.communityConfirm"),
-        destructive: false,
-      });
-      if (!ok) return;
-    }
+    if (enabled && id === "community" && !(await askCommunity())) return;
     setBusy(id);
     try {
       await setRegistryEnabled(id, enabled);

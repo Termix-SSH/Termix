@@ -12,6 +12,7 @@ import {
   type ChangelogRelease,
 } from "@termix-ssh/plugin-sdk/changelog";
 import type {
+  PluginAdoption,
   PluginChannel,
   PluginIsolation,
   PluginProvenance,
@@ -95,6 +96,12 @@ export interface PluginEntry {
   isolation: PluginIsolation | null;
   /** Build provenance checked when it was downloaded. */
   provenance: PluginProvenance | null;
+  /** False for an old official plugin nobody looks after any more. */
+  maintained: boolean;
+  /** A short message from the registry, like a known problem. */
+  notice: string | null;
+  /** The community developer who took it over, when signed. */
+  adoption: PluginAdoption | null;
 }
 
 export type PluginSource =
@@ -217,6 +224,9 @@ export function mergePlugins(
       needsTermix: null,
       isolation: summary.isolation ?? null,
       provenance: summary.provenance ?? null,
+      maintained: entry?.maintained ?? true,
+      notice: entry?.notice ?? null,
+      adoption: entry?.adoption ?? null,
     });
   }
 
@@ -272,6 +282,9 @@ export function mergePlugins(
           : null,
       isolation: null,
       provenance: null,
+      maintained: entry.maintained ?? true,
+      notice: entry.notice ?? null,
+      adoption: entry.adoption ?? null,
     });
   }
 
@@ -321,6 +334,9 @@ export function uploadEntry(preview: PluginUploadPreview): PluginEntry {
     needsTermix: null,
     isolation: null,
     provenance: null,
+    maintained: true,
+    notice: null,
+    adoption: null,
   };
 }
 

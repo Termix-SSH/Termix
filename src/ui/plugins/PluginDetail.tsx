@@ -54,6 +54,7 @@ import {
   safeExternalUrl,
   type PluginEntry,
 } from "./plugin-model";
+import { MaintenanceNotice } from "./adoption-bits";
 import { openPluginSettings } from "./open-plugins";
 import { openDiagnostics } from "@/diagnostics/open-diagnostics";
 import { hasSettingsPage } from "@/settings/settings-fields-util";
@@ -271,6 +272,8 @@ export function PluginDetail({
           </div>
         </div>
       )}
+
+      <MaintenanceNotice plugin={plugin} manager={manager} />
 
       {plugin.status === "server" && (
         <div className="flex items-start gap-2 bg-muted/30 px-3 py-2.5">

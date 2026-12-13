@@ -1363,7 +1363,8 @@
       "groups": {
         "running": "Running",
         "notRunning": "Not running",
-        "onServer": "On your server"
+        "onServer": "On your server",
+        "unmaintained": "No longer maintained"
       },
       "runsOnServerHint": "This plugin only runs on your server, so it stays off in the desktop app. It still works there.",
       "sortLabel": "Sort by {{value}}",
@@ -1422,7 +1423,14 @@
         "minor": "It also adds its own screens and stores its own data, kept separate from other plugins.",
         "none": "It asks for no special access.",
         "uploadTitle": "Install {{name}} from a file",
-        "uploadWarning": "This file was not checked or signed by the Termix registry. Only install it if you built it yourself or trust whoever did."
+        "uploadWarning": "This file was not checked or signed by the Termix registry. Only install it if you built it yourself or trust whoever did.",
+        "switchTitle": "Switch {{name}} to {{developer}}",
+        "switchBackTitle": "Switch {{name}} back to the official copy",
+        "switchExplain": "{{developer}} took this plugin over. This installs their version and keeps your data, settings and permissions. Updates then come from them.",
+        "switchBackExplain": "This installs the last official version and keeps your data, settings and permissions. It will get no new features.",
+        "switchCommunity": "This also turns on community plugins. They are made by other people, not the Termix team.",
+        "agreeSwitch": "Switch",
+        "unmaintained": "The Termix team no longer works on this plugin. It still installs and runs, but gets no new features."
       },
       "confirm": {
         "uninstallTitle": "Uninstall {{name}}?",
@@ -1448,7 +1456,8 @@
         "uninstalled": "{{name}} uninstalled",
         "dataDeleted": "Data for {{name}} deleted",
         "failedToStart": "{{name}} could not start. Open it to see why.",
-        "held": "{{name}} waits {{minutes}} minutes before the change applies, so the other admins can see it"
+        "held": "{{name}} waits {{minutes}} minutes before the change applies, so the other admins can see it",
+        "switched": "Switched {{name}}"
       },
       "errors": {
         "generic": "Something went wrong",
@@ -1465,7 +1474,10 @@
         "hasDependents": "{{name}} is needed by {{list}}. Turn those off or uninstall them first.",
         "missingDependencies": "{{name}} needs {{list}}, which is not installed.",
         "consentChanged": "What this plugin asks for changed since you looked. Check the list again.",
-        "upload": "Could not read {{name}}: {{error}}"
+        "upload": "Could not read {{name}}: {{error}}",
+        "switch": "Could not switch {{name}}: {{error}}",
+        "newerData": "The other copy of {{name}} does not know the data changes this one made ({{list}}), so switching could break your data.",
+        "notAdopted": "{{name}} has no signed hand off to that developer any more."
       },
       "data": {
         "title": "Stored data",
@@ -1719,7 +1731,19 @@
         "fileTaken_one": "The file has {{count}} plugin. Bringing back what is waiting.",
         "fileTaken_other": "The file has {{count}} plugins. Bringing back what is waiting.",
         "fileFailed": "Could not use the file: {{error}}"
-      }
+      },
+      "unmaintained": {
+        "explain": "The Termix team no longer works on these plugins. They still install and run, but get no new features. Someone from the community may take one over.",
+        "label": "No longer maintained",
+        "newMaintainer": "New maintainer: {{developer}}",
+        "switch": "Switch",
+        "switchBack": "Switch back",
+        "switchHint": "Installs the version from {{developer}} and keeps your data and settings.",
+        "switchBackHint": "Goes back to the last official version.",
+        "notice": "Note from the registry"
+      },
+      "communityOff": "Community plugins are off.",
+      "communityTurnOn": "Turn on"
     },
     "firstLoad": {
       "title": "Getting plugins ready",
