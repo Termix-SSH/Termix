@@ -1,3 +1,5 @@
+import type { ResizeData } from "./terminal-connection.js";
+import { toTerminalDimension } from "./helpers.js";
 import { decodeZmodemInput } from "./zmodem.js";
 import { WebSocket } from "ws";
 
@@ -114,4 +116,20 @@ export function onOpenFileInEditor(c: TerminalConnection, data: unknown) {
       });
     },
   );
+}
+
+export function handleResize(c: TerminalConnection, data: ResizeData) {
+  const cols = toTerminalDimension(data?.cols);
+  const rows = toTerminalDimension(data?.rows);
+  if (!cols || !rows) return;
+
+  const resizeStream =
+    c.sessionManager.getSession(c.currentSessionId)?.sshStream ?? c.sshStream;
+  if (resizeStream && resizeStream.setWindow) {
+    resizeStream.setWindow(rows, cols, rows, cols);
+    const session = c.sessionManager.getSession(c.currentSessionId);
+    if (session) {
+      c.sessionManager.resizeSession(session.id, cols, rows);
+    }
+  }
 }
