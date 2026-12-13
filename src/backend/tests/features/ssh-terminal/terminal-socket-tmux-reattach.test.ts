@@ -153,7 +153,7 @@ describe("terminal socket tmux reattach after a new login", () => {
   });
 
   it("shows the picker as before when the tab's session is gone", async () => {
-    const { ws, tmux } = await connect({
+    const { tmux } = await connect({
       sessions: SESSIONS,
       tmuxReattach: { name: "closed", created: 250 },
       until: (w) =>

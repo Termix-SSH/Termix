@@ -182,7 +182,7 @@ export function onReconnectWithCredentials(
   });
 }
 
-export function onHostKeyResponse(c: TerminalConnection) {}
+export function onHostKeyResponse(_c: TerminalConnection) {}
 
 export function onFillPassword(c: TerminalConnection, data: unknown) {
   const kind =

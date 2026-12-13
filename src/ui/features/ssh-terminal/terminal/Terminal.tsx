@@ -286,7 +286,7 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
       onSaveQuickConnect,
       onEditHost,
       host,
-      isFocusedPane = true,
+      isFocusedPane: _isFocusedPane = true,
       sessionTabId,
     },
     ref,
@@ -610,7 +610,7 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
     const [customKeyOpen, setCustomKeyOpen] = useState(false);
     const [customKey, setCustomKey] = useState("");
     const broadcast = useBroadcast();
-    const watchCount = useWatchCount(sessionTabId);
+    useWatchCount(sessionTabId);
     const inBroadcast =
       !!sessionTabId && broadcast.members.includes(sessionTabId);
 

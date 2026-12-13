@@ -71,7 +71,9 @@ const flush = async () => {
 
 function createManager() {
   const sent: Record<string, unknown>[] = [];
-  const ws = { send: (data: string) => sent.push(JSON.parse(data)) } as any;
+  const ws = {
+    send: (data: string) => sent.push(JSON.parse(data)),
+  } as never;
   const manager = new SSHAuthManager({
     ssh: { classifyKeyboardInteractive: async (...args) => classify(...args) },
     log,

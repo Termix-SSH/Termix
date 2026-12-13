@@ -133,6 +133,7 @@ export function useCommandTracker({
       }
     },
     [
+      api,
       enabled,
       hostId,
       onCommandExecuted,
