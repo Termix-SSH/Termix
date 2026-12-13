@@ -59,12 +59,17 @@ export function onConnectionClose(c: TerminalConnection, a: ConnectAttempt) {
       );
     }
   } else {
+    const closed = { type: "disconnected", message: "Connection closed" };
     if (c.ws.readyState === WebSocket.OPEN) {
-      c.ws.send(
-        JSON.stringify({
-          type: "disconnected",
-          message: "Connection closed",
-        }),
+      c.ws.send(JSON.stringify(closed));
+    }
+    // A tab that reattached after a reload is told too, before the session
+    // goes away with its participants.
+    if (c.currentSessionId) {
+      c.sessionManager.broadcast(
+        c.currentSessionId,
+        closed,
+        (participant) => participant.ws !== c.ws,
       );
     }
   }

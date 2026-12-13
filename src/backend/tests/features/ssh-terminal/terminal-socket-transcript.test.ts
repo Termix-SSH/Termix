@@ -235,6 +235,41 @@ describe("terminal socket transcript", () => {
     terminal.closeAll();
   });
 
+  it("tells a reattached tab when the ssh connection drops", async () => {
+    const log: Log = [];
+    const { terminal } = await setup();
+    const ws = await open(terminal);
+    ws.message("connectToHost", { hostConfig: HOST, cols: 80, rows: 24 });
+    await vi.waitFor(() =>
+      expect(FakeSshClient.instances.at(-1)?.connectConfig).toBeTruthy(),
+    );
+    const client = equip(FakeSshClient.instances.at(-1)!, log, {});
+    client.emit("ready");
+    await vi.waitFor(() =>
+      expect(ws.messages().some((m) => m.type === "connected")).toBe(true),
+    );
+    const sessionId = String(
+      ws.messages().find((m) => m.type === "sessionCreated")?.sessionId,
+    );
+    ws.close(1001);
+    await tick();
+
+    const second = await open(terminal);
+    second.message("attachSession", { sessionId, cols: 80, rows: 24 });
+    await vi.waitFor(() =>
+      expect(second.messages().some((m) => m.type === "sessionAttached")).toBe(
+        true,
+      ),
+    );
+    client.emit("close");
+    await tick();
+    expect(second.messages().at(-1)).toEqual({
+      type: "disconnected",
+      message: "Connection closed",
+    });
+    terminal.closeAll();
+  });
+
   it("reports the shell ending and an ssh error", async () => {
     const log: Log = [];
     const { terminal } = await setup();
