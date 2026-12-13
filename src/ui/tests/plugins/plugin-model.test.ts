@@ -196,6 +196,8 @@ describe("pluginStatus", () => {
     expect(pluginStatus(summary({ enabled: false, state: "disabled" }))).toBe(
       "disabled",
     );
+    for (const state of ["enabled", "loaded", "activating", "stopped"])
+      expect(pluginStatus(summary({ state }))).toBe("notRunning");
     expect(pluginStatus(summary())).toBe("running");
     expect(pluginStatus(summary({ state: "safe-mode" }))).toBe("safeMode");
     expect(pluginStatus(summary({ state: "failed", runsOnServer: true }))).toBe(

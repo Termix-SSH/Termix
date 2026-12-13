@@ -1211,17 +1211,7 @@ function InstalledCard({
           <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
             <StatusDot tone={running ? "ok" : "idle"} className="size-1.5" />
             <span className="truncate">
-              {!running
-                ? plugin.status === "server"
-                  ? t("plugins.manager.status.server")
-                  : plugin.status === "safeMode"
-                    ? t("plugins.manager.status.safeMode")
-                    : t("plugins.manager.status.disabled")
-                : plugin.pinnedVersion
-                  ? t("plugins.manager.pinnedTo", {
-                      version: plugin.pinnedVersion,
-                    })
-                  : t("plugins.manager.status.running")}
+              <PluginStatusLabel plugin={plugin} />
             </span>
           </span>
         )}
@@ -1284,26 +1274,18 @@ function InstalledCard({
   );
 }
 
-function StatusCell({ plugin }: { plugin: PluginEntry }) {
+function PluginStatusLabel({ plugin }: { plugin: PluginEntry }) {
   const { t } = useTranslation();
+  if (plugin.status === "notRunning")
+    return t("plugins.manager.groups.notRunning");
+  if (plugin.status === "running" && plugin.pinnedVersion)
+    return t("plugins.manager.pinnedTo", { version: plugin.pinnedVersion });
+  return t(`plugins.manager.status.${plugin.status ?? "disabled"}`);
+}
+
+function StatusCell({ plugin }: { plugin: PluginEntry }) {
   const running = plugin.status === "running";
   const failed = plugin.status === "failed" || plugin.status === "blocked";
-  const label =
-    plugin.status === "blocked"
-      ? t("plugins.manager.status.blocked")
-      : failed
-        ? t("plugins.manager.status.failed")
-        : plugin.status === "server"
-          ? t("plugins.manager.status.server")
-          : plugin.status === "safeMode"
-            ? t("plugins.manager.status.safeMode")
-            : !running
-              ? t("plugins.manager.status.disabled")
-              : plugin.pinnedVersion
-                ? t("plugins.manager.pinnedTo", {
-                    version: plugin.pinnedVersion,
-                  })
-                : t("plugins.manager.status.running");
   return (
     <span
       className="flex min-w-0 items-center gap-1.5 text-muted-foreground"
@@ -1319,7 +1301,9 @@ function StatusCell({ plugin }: { plugin: PluginEntry }) {
           )}
         />
       )}
-      <span className="truncate">{label}</span>
+      <span className="truncate">
+        <PluginStatusLabel plugin={plugin} />
+      </span>
     </span>
   );
 }

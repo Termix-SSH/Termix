@@ -27,7 +27,13 @@ import {
 } from "@/lib/issue-url";
 
 export type PluginStatus =
-  "running" | "disabled" | "failed" | "blocked" | "server" | "safeMode";
+  | "running"
+  | "disabled"
+  | "failed"
+  | "blocked"
+  | "server"
+  | "safeMode"
+  | "notRunning";
 
 /** One row of the Plugins tab: what is installed merged with the registry. */
 export interface PluginEntry {
@@ -132,7 +138,7 @@ export function pluginStatus(summary: PluginSummary): PluginStatus {
   if (summary.state === "blocked") return "blocked";
   if (!summary.enabled) return "disabled";
   if (summary.state === "safe-mode") return "safeMode";
-  return "running";
+  return summary.state === "active" ? "running" : "notRunning";
 }
 
 function wantsUpdate(summary: PluginSummary): boolean {

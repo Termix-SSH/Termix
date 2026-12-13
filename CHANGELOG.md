@@ -14,6 +14,8 @@
 
 ### Changed
 
+- The Plugins page counts a plugin as running once it loads
+
 - The Docker image and desktop app no longer ship plugins. Old plugins that held no data stay off, and nothing is deleted
 - SSH and local terminals open directly in the app. Snippets, macros and history can open beside the terminal
 - Authenticator codes, backup codes and passkeys are available on every install. Existing enrollments keep working
