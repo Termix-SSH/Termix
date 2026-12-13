@@ -20,6 +20,9 @@
 - The Plugins page counts a plugin as running once it loads
 
 - The Docker image and desktop app no longer ship plugins. Old plugins that held no data stay off, and nothing is deleted
+- There is one Docker image. The -full and -minimal tags (like latest-full) now point at it, so compose files need no change
+- The Docker image uses less disk space. OPKSSH downloads its verified helper on first use
+- There is one desktop installer per platform. Full installs update to it by themselves
 - SSH and local terminals open directly in the app. Snippets, macros and history can open beside the terminal
 - Authenticator codes, backup codes and passkeys are available on every install. Existing enrollments keep working
 - The host list includes online status on every install
