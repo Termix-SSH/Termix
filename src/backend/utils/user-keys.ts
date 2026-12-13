@@ -12,7 +12,7 @@ const WRAP_ALGORITHM = "aes-256-gcm";
 const WRAP_INFO_PREFIX = "termix:dek-wrap:v3:";
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
-export type UserKeyUnavailableReason = "pending_migration" | "missing";
+type UserKeyUnavailableReason = "pending_migration" | "missing";
 
 export class UserKeyUnavailableError extends Error {
   constructor(

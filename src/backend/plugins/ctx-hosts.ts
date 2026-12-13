@@ -155,7 +155,7 @@ function parseJumpHosts(value: unknown): PluginHostJumpHost[] {
  * column reaches plugins only once the SDK types it, and no secret column is
  * ever copied.
  */
-export function toRecord(
+function toRecord(
   host: Record<string, unknown>,
   pluginSettings: Record<string, unknown>,
 ): PluginHostRecord {
@@ -194,7 +194,7 @@ export function toRecord(
 }
 
 /** Thrown when a plugin's host write names a field the SDK does not take. */
-export class PluginHostInputError extends Error {
+class PluginHostInputError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "PluginHostInputError";
@@ -216,7 +216,7 @@ void inputKeysComplete;
  * write afterwards. Refuses any key PluginHostCreateInput does not list, so a
  * field that moved into a plugin cannot be written into nothing.
  */
-export function toHostWrite(input: PluginHostUpdateInput): {
+function toHostWrite(input: PluginHostUpdateInput): {
   row: Record<string, unknown>;
   settings: Record<string, Record<string, unknown>>;
   protocolAuth: Record<string, unknown> | null;

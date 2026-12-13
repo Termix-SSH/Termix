@@ -328,26 +328,6 @@ export function RefreshButton({
 }
 
 /**
- * The outer box of a plugin tab: fills the tab and clips, so the PanelShell
- * inside can scroll its own body.
- */
-export function PanelFrame({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={cn("h-full w-full overflow-hidden", className)}>
-      <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
-        {children}
-      </div>
-    </div>
-  );
-}
-
-/**
  * A sidebar panel's toolbar on one row: search, the panel's own icon
  * buttons, then an icon only add button. `below` holds anything that needs
  * its own line, like a target picker.

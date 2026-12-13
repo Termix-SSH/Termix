@@ -111,8 +111,3 @@ export function parseKeys(output: string): Record<string, string> {
   }
   return out;
 }
-
-/** Trims output and keeps it short enough to show. */
-export function scrub(text: string, max = 600): string {
-  return text.trim().slice(0, max);
-}

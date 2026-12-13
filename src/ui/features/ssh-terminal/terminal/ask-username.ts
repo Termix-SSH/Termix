@@ -1,5 +1,5 @@
 /** A host username of "$ask" means: ask who to log in as on every connect. */
-export const ASK_USERNAME = "$ask";
+const ASK_USERNAME = "$ask";
 
 const RECENT_MAX = 5;
 const key = (hostId: unknown) => `termix.askUsername.${String(hostId ?? "")}`;

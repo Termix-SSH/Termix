@@ -11,11 +11,7 @@ export interface Owner {
   gid: number;
 }
 
-export type KillAs = (
-  pid: number,
-  signal: NodeJS.Signals,
-  owner: Owner,
-) => void;
+type KillAs = (pid: number, signal: NodeJS.Signals, owner: Owner) => void;
 
 const killAsOwner: KillAs = (pid, signal, owner) => {
   spawnSync(

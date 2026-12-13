@@ -29,7 +29,7 @@ type Table = any;
 type Drizzle = any;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-export interface HealthResultInput {
+interface HealthResultInput {
   checkId: string;
   ok: boolean;
   latencyMs: number | null;
@@ -57,7 +57,7 @@ export interface LayoutTemplateRow {
   layout: string;
 }
 
-export interface MetricsHistoryInput {
+interface MetricsHistoryInput {
   hostId: number;
   cpuPercent: number | null;
   memPercent: number | null;

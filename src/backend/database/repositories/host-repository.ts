@@ -15,10 +15,10 @@ import {
   updateReturning,
 } from "./returning.js";
 
-export type HostRecord = typeof hosts.$inferSelect;
+type HostRecord = typeof hosts.$inferSelect;
 export type NewHostRecord = typeof hosts.$inferInsert;
 export type HostUpdate = Partial<Omit<NewHostRecord, "id" | "userId">>;
-export interface HostBulkUpdateState {
+interface HostBulkUpdateState {
   id: number;
   credentialId: number | null;
 }

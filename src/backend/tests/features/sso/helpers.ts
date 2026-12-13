@@ -161,7 +161,7 @@ export async function startServer(
 
 export const ISSUER = "https://idp.example";
 
-export interface FakeIdp {
+interface FakeIdp {
   /** Claims the next id_token carries. */
   claims: Record<string, unknown>;
   /** Form bodies the token endpoint received. */

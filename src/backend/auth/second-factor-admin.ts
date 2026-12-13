@@ -12,7 +12,7 @@ import { authLogger } from "../utils/logger.js";
 import { ensureCoreLoginProviders } from "./core-auth.js";
 import { getSecondFactor, listSecondFactors } from "./registry.js";
 
-export interface UserSecondFactorSummary {
+interface UserSecondFactorSummary {
   pluginId: string;
   factorId: string;
   labelKey: string | null;

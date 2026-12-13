@@ -30,7 +30,7 @@ export class FakeStream extends EventEmitter {
   }
 }
 
-export type ExecReply =
+type ExecReply =
   | { stdout?: string; stderr?: string; code?: number }
   | ((stream: FakeStream) => void);
 

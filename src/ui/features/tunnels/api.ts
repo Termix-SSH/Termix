@@ -13,7 +13,7 @@ let client: PluginApiClient | null = null;
 let remoteClient: PluginApiClient | null = null;
 let openStream: ((init: RequestInit) => Promise<Response>) | null = null;
 
-export interface TunnelsTransport {
+interface TunnelsTransport {
   /** app.fetch for the status stream, which carries core's auth. */
   stream?: (init: RequestInit) => Promise<Response>;
   /** The connected remote server's client, on the desktop app. */
@@ -69,7 +69,7 @@ export function mergeTunnelStatuses(
   return { ...remote, ...local };
 }
 
-export interface ServerSentEvent {
+interface ServerSentEvent {
   event: string;
   data: string;
 }
@@ -101,7 +101,7 @@ function streamUrl(): string | null {
   return `${base.replace(/\/$/, "")}/plugin-api/tunnels/status/stream`;
 }
 
-export interface SubscribeOptions {
+interface SubscribeOptions {
   /** Replaces the default fetch, for tests. */
   fetchImpl?: typeof fetch;
   /** Statuses from a connected remote server, polled and merged in. */

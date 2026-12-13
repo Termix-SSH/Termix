@@ -19,7 +19,7 @@ export const BRANDING_LOGO_MAX_BYTES = 750 * 1024;
 const BRANDING_LOGO_MAX_INPUT_PIXELS = 8_000_000;
 
 /** The keys a 26.10.2 and older server kept this under. */
-export const LEGACY_BRANDING_KEYS = {
+const LEGACY_BRANDING_KEYS = {
   appName: "branding_app_name",
   tagline: "branding_tagline",
   logo: "branding_logo",

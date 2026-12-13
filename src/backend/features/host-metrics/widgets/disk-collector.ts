@@ -16,19 +16,7 @@ import {
 import { toFixedNum } from "../util.js";
 import type { Client } from "ssh2";
 
-export {
-  buildFilesystemList,
-  filterExcludedFilesystems,
-  findWorstMountIndex,
-  mergeMonitoredFilesystems,
-  parseDfLines,
-  selectPrimaryFilesystem,
-} from "../../../hosts/scripts/index.js";
-export type {
-  DfRow,
-  DiskFilesystem,
-  MonitoredMount,
-} from "../../../hosts/scripts/index.js";
+export { selectPrimaryFilesystem } from "../../../hosts/scripts/index.js";
 
 function humanizeBytes(bytes: number): string {
   const units = ["B", "K", "M", "G", "T", "P"];

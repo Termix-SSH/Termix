@@ -53,10 +53,10 @@ import {
 } from "./provenance.js";
 
 export const OFFICIAL_REGISTRY_ID = "official";
-export const OFFICIAL_REGISTRY_URL =
+const OFFICIAL_REGISTRY_URL =
   "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/official/index.json";
 export const COMMUNITY_REGISTRY_ID = "community";
-export const COMMUNITY_REGISTRY_URL =
+const COMMUNITY_REGISTRY_URL =
   "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/community/index.json";
 
 export type RegistryTier = "official" | "community" | "custom";
@@ -553,7 +553,7 @@ function cacheKey(source: RegistrySource): string {
   return `${source.id} ${source.url}`;
 }
 
-export interface RegistryStatus {
+interface RegistryStatus {
   url: string;
   lastCheckedAt: string | null;
   error: string | null;
@@ -622,7 +622,7 @@ export async function fetchRegistryIndex(
   return request;
 }
 
-export interface RegistryStats {
+interface RegistryStats {
   /** Downloads per plugin id. */
   plugins: Map<string, number>;
 }
@@ -719,7 +719,7 @@ export function findRelease(
  * consent the admin gave (built from the index) must match what the packed
  * manifest asks for.
  */
-export function assertArtifactMatches(
+function assertArtifactMatches(
   pluginId: string,
   release: RegistryVersion,
   manifest: Record<string, unknown>,
@@ -748,7 +748,7 @@ export function assertArtifactMatches(
  * the chain envelope for official and community, the pinned key's plain
  * signature for a custom registry.
  */
-export function verifyRelease(
+function verifyRelease(
   buffer: Buffer,
   release: RegistryVersion,
   source: Pick<RegistrySource, "tier" | "keys">,

@@ -1,7 +1,7 @@
 import { fileManagerApi, handleApiError } from "./client";
 
 /** Row shape shared by the recent / pinned / shortcut list endpoints. */
-export interface FileManagerEntry {
+interface FileManagerEntry {
   id: number;
   name: string;
   path: string;

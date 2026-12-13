@@ -59,7 +59,7 @@ export interface InflateStream {
   reset(): void;
 }
 
-export interface Rect {
+interface Rect {
   x: number;
   y: number;
   w: number;

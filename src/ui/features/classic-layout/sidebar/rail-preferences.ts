@@ -1,6 +1,6 @@
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
 
-export type RailPreference =
+type RailPreference =
   | "pinAppRail"
   | "expandAppRailOnHover"
   | "showPinAppRailButton"

@@ -16,8 +16,6 @@ import { registerOperations } from "./operations.js";
 import { normalizeImportedHost } from "./host-settings.js";
 
 export type {
-  DockerContainerAction,
-  DockerContainerSummary,
   DockerEvent,
   DockerEventsV1,
   DockerServiceV1,
@@ -54,5 +52,3 @@ export async function activate(ctx: PluginContext) {
     "Docker mounted at /plugin-api/docker and /plugin-ws/docker/console",
   );
 }
-
-export async function deactivate() {}

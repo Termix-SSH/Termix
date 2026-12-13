@@ -1,4 +1,4 @@
-export type LocalEchoMode = "off" | "auto" | "on";
+type LocalEchoMode = "off" | "auto" | "on";
 
 const PASSWORD_PROMPT =
   /(?:password|passphrase|verification code|one[- ]time|otp|token)(?:[^\r\n:：]{0,160})?[:：]\s*$/i;

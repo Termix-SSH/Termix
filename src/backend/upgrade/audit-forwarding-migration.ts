@@ -21,7 +21,7 @@ const PLUGIN_ID = "audit-tools";
 const URL_SETTING = "audit_log_forward_url";
 const TOKEN_SETTING = "audit_log_forward_token";
 
-export interface AuditForwardingMigrationResult {
+interface AuditForwardingMigrationResult {
   url: boolean;
   token: boolean;
 }

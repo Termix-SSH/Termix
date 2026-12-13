@@ -21,13 +21,4 @@ export interface Host {
   [key: string]: any;
 }
 
-/** Enough of a snippet for the variables dialog. */
-interface Snippet {
-  id: number;
-  name: string;
-  content: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any;
-}
-
 export type TabType = string;

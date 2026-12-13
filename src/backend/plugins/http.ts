@@ -274,7 +274,7 @@ function publicRouteOf(
   return null;
 }
 
-export interface CreatePluginRouterArgs {
+interface CreatePluginRouterArgs {
   manifest: PluginManifest;
   options?: PluginRouterOptions;
   /** Records a runtime error against the plugin's error budget. */

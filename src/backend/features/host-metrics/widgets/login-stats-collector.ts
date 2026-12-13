@@ -8,7 +8,7 @@ interface LoginRecord {
   status: "success" | "failed";
 }
 
-export interface LoginStats {
+interface LoginStats {
   recentLogins: LoginRecord[];
   failedLogins: LoginRecord[];
   totalLogins: number;

@@ -38,9 +38,9 @@ const FILE_OPENED = 1;
 const FILE_OVERWRITTEN = 3;
 
 /** Files in this folder go to the browser as downloads, then leave the drive. */
-export const DOWNLOAD_FOLDER = "Download";
+const DOWNLOAD_FOLDER = "Download";
 /** Bigger files stay on the drive, for the file browser to fetch instead. */
-export const MAX_AUTO_DOWNLOAD = 512 * 1024 * 1024;
+const MAX_AUTO_DOWNLOAD = 512 * 1024 * 1024;
 
 interface Handle {
   /** Drive-relative path, with forward slashes. */
@@ -52,7 +52,7 @@ interface Handle {
   deleteOnClose: boolean;
 }
 
-export interface DriveFile {
+interface DriveFile {
   name: string;
   size: number;
   dir: boolean;

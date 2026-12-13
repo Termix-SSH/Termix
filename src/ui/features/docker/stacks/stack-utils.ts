@@ -1,5 +1,5 @@
 import { type StatusTone } from "@/components/status";
-export type EnvLine =
+type EnvLine =
   { kind: "kv"; key: string; value: string } | { kind: "raw"; text: string };
 
 const KV_RE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\s*=(.*)$/;

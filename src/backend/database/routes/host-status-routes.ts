@@ -16,7 +16,7 @@ interface HostStatusRoutesDeps {
 
 /** "1,2,3" to a set of ids; undefined means the caller asked for all. */
 /** Set on GET /host/status when no plugin provides host status. */
-export const STATUS_OFF_HEADER = "X-Termix-Host-Status";
+const STATUS_OFF_HEADER = "X-Termix-Host-Status";
 
 export function parseStatusHostIds(value: unknown): Set<number> | null {
   if (value === undefined) return null;

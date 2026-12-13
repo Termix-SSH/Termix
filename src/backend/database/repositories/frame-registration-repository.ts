@@ -3,7 +3,7 @@ import { frameRegistrations } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 
-export type FrameRegistrationRecord = typeof frameRegistrations.$inferSelect;
+type FrameRegistrationRecord = typeof frameRegistrations.$inferSelect;
 
 export class FrameRegistrationRepository {
   constructor(

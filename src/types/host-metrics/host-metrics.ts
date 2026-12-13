@@ -44,8 +44,8 @@ interface HostMetricsSlot {
   settings?: HostMetricsCardSettings;
 }
 
-export const MIN_CARD_WIDTH = 280;
-export const MAX_CARD_WIDTH = 8192;
+const MIN_CARD_WIDTH = 280;
+const MAX_CARD_WIDTH = 8192;
 export const GRID_COLUMNS = 12;
 export const MIN_CARD_COLUMNS = 2;
 

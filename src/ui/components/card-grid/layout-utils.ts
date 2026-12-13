@@ -1,8 +1,8 @@
 import type { GridSlot, GridColSpan, GridCardCatalogEntry } from "./types";
 
 export const MIN_TILE_HEIGHT = 80;
-export const MAX_COLUMNS = 4;
-export const MIN_COLUMNS = 1;
+const MAX_COLUMNS = 4;
+const MIN_COLUMNS = 1;
 
 export function clampColumns(n: number): number {
   if (!Number.isFinite(n)) return MIN_COLUMNS;

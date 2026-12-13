@@ -62,7 +62,7 @@ function setSnapshot(userId: string, snapshot: Snapshot): void {
   snapshots.set(userId, snapshot);
 }
 
-export interface ReconcileResult {
+interface ReconcileResult {
   changed: boolean;
   /** Every live row on the wire, by recordKey. */
   wire: Map<string, SyncRow>;

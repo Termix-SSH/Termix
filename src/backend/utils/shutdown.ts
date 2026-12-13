@@ -6,7 +6,7 @@
 
 import { spawnSync, type ChildProcess } from "node:child_process";
 
-export interface ShutdownStep {
+interface ShutdownStep {
   name: string;
   run: () => Promise<void> | void;
   /** Most this step may take, so later steps still get their turn. */

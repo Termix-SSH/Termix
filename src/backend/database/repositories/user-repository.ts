@@ -22,9 +22,9 @@ import { insertReturning, updateReturning } from "./returning.js";
 
 /** isExternal: the user has at least one external sign-in identity. */
 export type UserRecord = typeof users.$inferSelect & { isExternal: boolean };
-export type NewUserRecord = typeof users.$inferInsert;
-export type UserUpdate = Partial<Omit<NewUserRecord, "id">>;
-export type NewFirstLocalUserRecord = Omit<NewUserRecord, "isAdmin">;
+type NewUserRecord = typeof users.$inferInsert;
+type UserUpdate = Partial<Omit<NewUserRecord, "id">>;
+type NewFirstLocalUserRecord = Omit<NewUserRecord, "isAdmin">;
 
 // Qualified by hand: drizzle prints a column in a subquery without its table,
 // which would bind users.id to the identity row's own id.

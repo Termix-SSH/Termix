@@ -27,7 +27,7 @@ import {
 const LEGACY_OIDC_PROVIDER_ID = "legacy-oidc";
 const SOURCES = ["p_sso_providers", "sso_providers"];
 
-export interface SsoLegacyIdentityMigrationResult {
+interface SsoLegacyIdentityMigrationResult {
   moved: number;
   conflicts: number;
 }

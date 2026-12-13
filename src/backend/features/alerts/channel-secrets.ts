@@ -27,7 +27,7 @@ function origin(value: unknown): string {
   }
 }
 
-export interface MaskedConfig {
+interface MaskedConfig {
   config: Record<string, unknown>;
   /** Secret fields that have a saved value. Sending them empty keeps it. */
   saved: string[];

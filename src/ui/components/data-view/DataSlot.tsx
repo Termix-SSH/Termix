@@ -127,7 +127,7 @@ export function useDataSlotValues(
   return { reporters, shown, legacy, context: stableContext };
 }
 
-export interface DataSlotProps {
+interface DataSlotProps {
   slotId: string;
   /** The host id or tab id. */
   rowKey: string | number;

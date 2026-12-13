@@ -14,10 +14,10 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ComponentType, ReactNode, Ref } from "react";
+import type { ComponentType, Ref } from "react";
 import type { PluginManifest } from "../../backend/plugins/sdk/manifest.js";
 import type { HostSshOptions } from "../../types/ssh-options.js";
-export type { HostSshOptions, HostIpFamily } from "../../types/ssh-options.js";
+export type { HostSshOptions } from "../../types/ssh-options.js";
 
 export type Disposer = () => void;
 
@@ -182,7 +182,7 @@ export interface OpenTabOptions {
 }
 
 /** A saved arrangement of tabs, used by workspaces. Opaque to plugins. */
-export interface ShellLayout {
+interface ShellLayout {
   version: number;
   [key: string]: unknown;
 }
@@ -526,14 +526,6 @@ export interface StandaloneViewProps {
   params: URLSearchParams;
 }
 
-/** `tab.data.viewLink` of a tab a `?view=` link opened (TabOptions.appViews). */
-export interface ViewLinkTabData {
-  /** The link's `view`. */
-  view: string;
-  /** The link's other query parameters. */
-  params: Record<string, string>;
-}
-
 export interface TabOptions {
   icon?: IconComponent;
   /** Label for singleton tabs and anywhere the type is named. */
@@ -705,16 +697,8 @@ export interface HostProtocolContribution {
   quickConnect?: { showDomain?: boolean };
 }
 
-export interface HostRowContribution {
-  id: string;
-  when: (host: PluginHostRecord) => boolean;
-  component: ComponentType<{ host: PluginHostRecord }>;
-  /** Lower comes first. Ties sort by id. */
-  order?: number;
-}
-
 /** A problem shown as the host row's status dot. */
-export interface HostDot {
+interface HostDot {
   tone: "bad" | "warn";
   label: string;
 }
@@ -723,7 +707,7 @@ export interface HostDot {
 export type DataTone = "default" | "good" | "warn" | "bad" | "muted";
 
 /** The kinds of data value the shell can draw. */
-export type DataShape = "bars" | "stat" | "badge" | "dot" | "text" | "icon";
+type DataShape = "bars" | "stat" | "badge" | "dot" | "text" | "icon";
 
 /**
  * How a badge is drawn: "outline" (the default), "filled" in its color, or
@@ -837,7 +821,7 @@ export interface HostBadgeContribution {
  * value (Plugin API 2.6); `component` is for in-page plugins only and is
  * refused in a frame.
  */
-export interface HostDataContribution {
+interface HostDataContribution {
   id: string;
   when: (host: PluginHostRecord) => boolean;
   useValue?: (host: PluginHostRecord) => DataResult;
@@ -866,7 +850,7 @@ export interface HostIconContribution {
 export type HostEditorToolbarItemContribution = HostDataContribution;
 
 /** Something inside a host, like a container or a guest, listed under it in a host tree. */
-export interface HostTreeChild {
+interface HostTreeChild {
   /** Unique within this plugin's list for the host. */
   id: string;
   label: string;
@@ -880,7 +864,7 @@ export interface HostTreeChild {
   data?: Record<string, unknown>;
 }
 
-export interface HostTreeChildrenResult {
+interface HostTreeChildrenResult {
   items: HostTreeChild[];
   loading?: boolean;
   error?: string;
@@ -901,7 +885,7 @@ export interface HostTreeChildrenContribution {
   order?: number;
 }
 
-export interface HostSectionProps {
+interface HostSectionProps {
   host: PluginHostRecord;
   isVisible: boolean;
   shell: ShellApi;
@@ -1039,7 +1023,7 @@ export interface DashboardCardProps {
 }
 
 /** One tile a card with `entries` offers in the dashboard's add list. */
-export interface DashboardCardEntry {
+interface DashboardCardEntry {
   /** Stable within the card, used to mark entries already placed. */
   key: string;
   title: string;
@@ -1275,7 +1259,7 @@ export interface OnboardingStepContribution {
   }) => boolean;
 }
 
-export interface SshAuthEditorProps {
+interface SshAuthEditorProps {
   form: Record<string, unknown>;
   setField: (key: string, value: unknown) => void;
 }
@@ -1371,7 +1355,7 @@ export interface SecondFactorContribution {
 }
 
 /** How to open the serial port the person picks. */
-export interface SerialRequestOptions {
+interface SerialRequestOptions {
   baudRate: number;
   dataBits?: 7 | 8;
   stopBits?: 1 | 2;
@@ -1381,7 +1365,7 @@ export interface SerialRequestOptions {
 }
 
 /** An open serial port. Bytes only; nothing else about the port is shared. */
-export interface SerialPortHandle {
+interface SerialPortHandle {
   write: (data: Uint8Array) => Promise<void>;
   close: () => Promise<void>;
 }
@@ -1445,7 +1429,7 @@ export interface DocsApi {
   open: (page?: string, anchor?: string) => void;
 }
 
-export interface TermixAppInfo {
+interface TermixAppInfo {
   readonly pluginId: string;
   readonly manifest: PluginManifest;
 }
@@ -1743,10 +1727,6 @@ export interface FrontendModule {
   deactivate?: () => void | Promise<void>;
 }
 
-export function definePluginFrontend(plugin: FrontendModule): FrontendModule {
-  return plugin;
-}
-
 // ---------------------------------------------------------------------------
 // Hooks
 // ---------------------------------------------------------------------------
@@ -1871,7 +1851,7 @@ export interface KeybindingAction {
   [param: string]: unknown;
 }
 
-export interface CustomKeybinding {
+interface CustomKeybinding {
   id: string;
   combo: KeyCombo;
   action: KeybindingAction;
@@ -1938,7 +1918,7 @@ export interface PluginCoreApi {
 }
 
 /** A stored credential as a picker needs it. Secrets never leave core. */
-export interface PluginCredentialSummary {
+interface PluginCredentialSummary {
   id: number;
   name: string;
   username?: string;
@@ -2005,15 +1985,6 @@ export function usePluginId(): string {
 }
 
 /**
- * A page of this plugin's docs, or null when the manifest has no docs link.
- * Pass it to PanelShell's docs prop or use DocsLink. Needs plugin API 1.2.
- */
-export function useDocsUrl(page?: string, anchor?: string): string | null {
-  const bridge = requireHost();
-  return bridge.useDocsUrl(bridge.usePluginId(), page, anchor);
-}
-
-/**
  * Translation bound to this plugin's namespace. Keys the plugin does not
  * define fall back to core's shared strings (common.*, hosts.*).
  */
@@ -2065,10 +2036,6 @@ export function useCurrentUser(): CurrentUser | null {
   return requireHost().useCurrentUser();
 }
 
-export function useTheme(): { theme: "light" | "dark" } {
-  return requireHost().useTheme();
-}
-
 /**
  * The live shell, for a layout. Null outside the signed-in app. Needs plugin
  * API 1.4. In a plugin frame (API 2.7) it is read only: tabs, splits, the
@@ -2077,18 +2044,6 @@ export function useTheme(): { theme: "light" | "dark" } {
  */
 export function useShell(): ShellController | null {
   return requireHost().useShell();
-}
-
-/**
- * Lets Termix scroll this tab instead of the view's own scroll box, while
- * `on` is true. The view then lays out at its full height, and parts from
- * other plugins on it move with the page instead of trailing behind it.
- * Turn it off while something needs a fixed height (a full size session, a
- * drag). Only tab views in a frame use it; elsewhere it does nothing. Needs
- * plugin API 2.9.
- */
-export function useShellScroll(on: boolean): void {
-  requireHost().useShellScroll?.(on);
 }
 
 export function useToast(): ToastApi {
@@ -2106,16 +2061,6 @@ export function logActivity(
 /** Tells the shell hosts were added or changed, so its lists reload. */
 export function notifyHostsChanged(): void {
   requireHost().core.notifyHostsChanged();
-}
-
-/** How the user wants host status shown: the brand accent, or green/red. */
-export function getHostStatusColorScheme(): "accent" | "status" {
-  return requireHost().core.getHostStatusColorScheme();
-}
-
-/** The desktop app's local backend token, or null in a browser. */
-export function getLocalAuthToken(): string | null {
-  return requireHost().core.getLocalAuthToken();
 }
 
 export function getHostPassword(
@@ -2149,10 +2094,6 @@ export function getClientPreference(name: string): string | undefined {
 
 export function setClientPreference(name: string, value: string): void {
   requireHost().core.setClientPreference(name, value);
-}
-
-export function listCredentials(): Promise<PluginCredentialSummary[]> {
-  return requireHost().core.listCredentials();
 }
 
 export function usePluginApi(): PluginApiClient {
@@ -2232,34 +2173,6 @@ export function usePluginPanelView(prefix = ""): {
 
 export function useTabs(): TabsApi {
   return requireHost().useTabs();
-}
-
-/**
- * The SSH auth types this server can connect with, core's and every enabled
- * plugin's, for pickers such as a default auth type.
- */
-export function useSshAuthTypes(): {
-  types: SshAuthTypeInfo[];
-  loaded: boolean;
-} {
-  return requireHost().useSshAuthTypes();
-}
-
-/**
- * The visible contributions to a slot another plugin owns, with their
- * metadata (id, titleKey, component). For an owner that needs to build a
- * catalog from what was contributed rather than just render it in place, e.g.
- * host-metrics listing manager cards plugins added to "host-metrics.managers"
- * next to its own. Same permission and `when` filtering as ComponentSlot;
- * `context` is what each contribution's `when` sees.
- */
-/**
- * The connection protocols a host has switched on: "ssh" plus every protocol
- * a running plugin registered with registerHostProtocol. Lets a
- * plugin offer a protocol without knowing which plugin owns its settings.
- */
-export function hostProtocols(record: PluginHostRecord): string[] {
-  return requireHost().hostProtocols(record);
 }
 
 export function useSlotContributions(
@@ -2350,10 +2263,10 @@ export function invokeAction(id: string, ...args: unknown[]): Promise<unknown> {
 // Connection retry
 // ---------------------------------------------------------------------------
 
-export type ConnectionRetryStatus =
+type ConnectionRetryStatus =
   "connecting" | "connected" | "error" | "disconnected";
 
-export interface UseConnectionRetryOptions {
+interface UseConnectionRetryOptions {
   connect: () => void | Promise<void>;
   maxAttempts?: number;
   baseDelayMs?: number;
@@ -2362,7 +2275,7 @@ export interface UseConnectionRetryOptions {
   autoStart?: boolean;
 }
 
-export interface UseConnectionRetryResult {
+interface UseConnectionRetryResult {
   status: ConnectionRetryStatus;
   attempt: number;
   maxAttempts: number;
@@ -2376,7 +2289,7 @@ export interface UseConnectionRetryResult {
 const COUNTDOWN_TICK_MS = 250;
 const RETRY_JITTER_RATIO = 0.1;
 
-export function computeReconnectDelay(
+function computeReconnectDelay(
   attempt: number,
   baseDelayMs: number,
   maxDelayMs: number,
@@ -2547,7 +2460,5 @@ export function useConnectionRetry({
 }
 
 export type { PluginManifest } from "../../backend/plugins/sdk/manifest.js";
-export type { ReactNode };
-
 // The desktop bridge types, and the window.electronAPI global they declare.
 export type * from "../../backend/plugins/sdk/desktop.js";

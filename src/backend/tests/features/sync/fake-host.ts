@@ -21,7 +21,7 @@ import type {
 export const SERVER_USER = "srv-user";
 export const DESKTOP_USER = "desk-user";
 
-export class FakeRemoteError extends Error {
+class FakeRemoteError extends Error {
   constructor(
     readonly kind: "offline" | "signed_out" | "server" | "proxy",
     message: string,
@@ -34,7 +34,7 @@ export class FakeRemoteError extends Error {
 const hashOf = (wire: SyncRow) => JSON.stringify(wire);
 const key = (type: string, syncId: string) => `${type}\u0000${syncId}`;
 
-export interface SideOptions {
+interface SideOptions {
   embedded: boolean;
   /** For a desktop: the base url of the server to talk to. */
   serverUrl?: () => string;

@@ -75,7 +75,7 @@ function desktopSocketAlias(ws: string, desktop?: boolean): string[] {
 }
 
 /** Where a plugin frame may load from and talk to. */
-export interface PluginFrameCspInput {
+interface PluginFrameCspInput {
   /** Server root as the browser sees it, like https://host/base. */
   baseUrl: string;
   pluginId: string;
@@ -162,7 +162,7 @@ export const PLUGIN_FRAME_CSP = "object-src 'none'; base-uri 'none'";
 
 const PLUGIN_PREFIXES = ["/plugin-api/", "/plugin-assets/", "/plugin-ws/"];
 
-export function isPluginPath(urlPath: string): boolean {
+function isPluginPath(urlPath: string): boolean {
   return PLUGIN_PREFIXES.some((prefix) => urlPath.startsWith(prefix));
 }
 

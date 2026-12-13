@@ -12,13 +12,13 @@ import { toFixedNum } from "./util.js";
  * MikroTik RouterOS v7. Its shell is not POSIX, so none of the bash
  * collectors work; these scripts print key=value pairs the parsers read.
  */
-export const ROUTEROS_RESOURCE = ":put [/system resource get]";
-export const ROUTEROS_IDENTITY = ":put [/system identity get name]";
-export const ROUTEROS_HEALTH =
+const ROUTEROS_RESOURCE = ":put [/system resource get]";
+const ROUTEROS_IDENTITY = ":put [/system identity get name]";
+const ROUTEROS_HEALTH =
   ':foreach i in=[/system health find] do={:put ([/system health get $i name].";".[/system health get $i value].";".[/system health get $i type])}';
-export const ROUTEROS_INTERFACES =
+const ROUTEROS_INTERFACES =
   ':foreach i in=[/interface find] do={:put ([/interface get $i name].";".[/interface get $i rx-byte].";".[/interface get $i tx-byte].";".[/interface get $i running].";".[/interface get $i disabled])}';
-export const ROUTEROS_ADDRESSES =
+const ROUTEROS_ADDRESSES =
   ':foreach i in=[/ip address find] do={:put ([/ip address get $i interface].";".[/ip address get $i address])}';
 
 /** Hosts found to run RouterOS, so later samples skip the detection. */
@@ -112,7 +112,7 @@ function humanize(bytes: number): string {
   return `${value.toFixed(value >= 10 || unit === 0 ? 0 : 1)}${units[unit]}`;
 }
 
-export interface RouterOsHealthSensor {
+interface RouterOsHealthSensor {
   name: string;
   value: number;
   type: string;
@@ -127,7 +127,7 @@ export function parseRouterOsHealth(output: string): RouterOsHealthSensor[] {
     .filter((sensor) => Number.isFinite(sensor.value));
 }
 
-export interface RouterOsInterface {
+interface RouterOsInterface {
   name: string;
   rx: string;
   tx: string;
@@ -135,7 +135,7 @@ export interface RouterOsInterface {
   disabled: boolean;
 }
 
-export function parseRouterOsInterfaces(output: string): RouterOsInterface[] {
+function parseRouterOsInterfaces(output: string): RouterOsInterface[] {
   return output
     .split("\n")
     .map((line) => line.trim().split(";"))
@@ -150,7 +150,7 @@ export function parseRouterOsInterfaces(output: string): RouterOsInterface[] {
 }
 
 /** Interface name to its first address, without the prefix length. */
-export function parseRouterOsAddresses(output: string): Map<string, string> {
+function parseRouterOsAddresses(output: string): Map<string, string> {
   const map = new Map<string, string>();
   for (const line of output.split("\n")) {
     const [iface, address] = line.trim().split(";");

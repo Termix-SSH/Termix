@@ -40,7 +40,7 @@ export function isDefaultableField(field: PluginSettingsField): boolean {
 }
 
 /** A plugin's host fields that can have a default, enable switch included. */
-export function defaultableHostFields(
+function defaultableHostFields(
   manifest: PluginManifest,
 ): PluginSettingsField[] {
   return declaredFields(manifest, "host").filter(isDefaultableField);
@@ -50,7 +50,7 @@ function isUnset(value: unknown): boolean {
   return value === undefined || value === null || value === "";
 }
 
-export function normalizePluginValue(
+function normalizePluginValue(
   field: PluginSettingsField,
   value: unknown,
 ): unknown {

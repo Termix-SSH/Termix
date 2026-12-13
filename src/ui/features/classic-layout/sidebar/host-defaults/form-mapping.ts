@@ -19,7 +19,7 @@ import type { HostEditorForm } from "../HostEditorData";
 type Form = HostEditorForm;
 type PluginValues = Record<string, Record<string, unknown>>;
 
-export const CORE_DEFAULT_KEYS = CORE_HOST_DEFAULTS.map(
+const CORE_DEFAULT_KEYS = CORE_HOST_DEFAULTS.map(
   (entry) => `${CORE_NAMESPACE}.${entry.key}`,
 );
 

@@ -5,9 +5,6 @@ import type { RequestHandler, Router } from "express";
 import { createSamplers, LiveUnsupportedError } from "./live-stream.js";
 import { guardedHandler, managerHandler } from "./route-helpers.js";
 import type { ManagerRoutesDeps } from "./types.js";
-
-export { liveCmd, parseLive, type LivePrev };
-
 const STALE_MS = 60_000;
 
 export function registerLiveRoutes(app: Router, deps: ManagerRoutesDeps): void {

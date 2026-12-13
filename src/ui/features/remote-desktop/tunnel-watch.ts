@@ -3,7 +3,7 @@ const OPEN = 1;
 const CLOSED = 2;
 
 /** How long after a page comes back before the tunnel state is checked again. */
-export const ALIVE_CHECK_MS = 8000;
+const ALIVE_CHECK_MS = 8000;
 
 /** Reconnects in a row before the error shows instead. */
 export const MAX_AUTO_RECONNECTS = 3;

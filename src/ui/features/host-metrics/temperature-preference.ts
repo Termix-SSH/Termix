@@ -1,6 +1,6 @@
 import type { TemperatureSensor } from "../../../types/host-metrics/stats-widgets.js";
 
-export type TemperatureUnit = "celsius" | "fahrenheit";
+type TemperatureUnit = "celsius" | "fahrenheit";
 
 export function selectTemperatureSensor(
   sensors: TemperatureSensor[],

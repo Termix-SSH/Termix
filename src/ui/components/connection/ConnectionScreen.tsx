@@ -15,7 +15,7 @@ export interface ConnectionUnavailable {
   action?: React.ReactNode;
 }
 
-export interface ConnectionScreenProps {
+interface ConnectionScreenProps {
   status: ConnectionStatus;
   /** Headline while connecting. */
   message?: string;

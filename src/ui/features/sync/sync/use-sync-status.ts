@@ -21,7 +21,7 @@ export function useSyncAttentionCount(): number | null {
   return count || null;
 }
 
-export type SyncTone = "ok" | "warning" | "error";
+type SyncTone = "ok" | "warning" | "error";
 
 /** Connected, or not, for the dot on the rail icon. */
 export function syncTone(

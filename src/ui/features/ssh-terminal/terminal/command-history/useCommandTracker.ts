@@ -23,10 +23,7 @@ type EscapeState = "none" | "esc" | "csi" | "ss3";
  * Steps through an escape sequence: CSI (ESC [ ... final byte), SS3
  * (ESC O x, arrow keys in application mode) or ESC plus one key (Alt+key).
  */
-export function nextEscapeState(
-  state: EscapeState,
-  charCode: number,
-): EscapeState {
+function nextEscapeState(state: EscapeState, charCode: number): EscapeState {
   if (state === "esc") {
     if (charCode === 91) return "csi";
     if (charCode === 79) return "ss3";

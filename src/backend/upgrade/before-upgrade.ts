@@ -11,7 +11,7 @@ import { databaseLogger } from "../utils/logger.js";
 
 /** Written at the end of every good start. Older releases never wrote it. */
 export const LAST_VERSION_KEY = "termix_last_version";
-export const COPY_KEEP_DAYS = 30;
+const COPY_KEEP_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Room left over after the copy, so the database itself can still save.
 const SPARE_BYTES = 64 * 1024 * 1024;
@@ -117,7 +117,7 @@ function freeBytes(dir: string): number | null {
   }
 }
 
-export interface CopyResult {
+interface CopyResult {
   status: "copied" | "kept" | "not-older" | "no-room" | "failed";
   oldVersion: string | null;
   file?: string;

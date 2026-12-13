@@ -5,7 +5,7 @@ import { databaseLogger } from "./logger.js";
 import { DatabaseFileEncryption } from "./database-file-encryption.js";
 import { LegacySqliteDatabaseCopyStore } from "./legacy-sqlite-database-copy-store.js";
 
-export interface MigrationResult {
+interface MigrationResult {
   success: boolean;
   error?: string;
   migratedTables: number;
@@ -14,7 +14,7 @@ export interface MigrationResult {
   duration: number;
 }
 
-export interface MigrationStatus {
+interface MigrationStatus {
   needsMigration: boolean;
   hasUnencryptedDb: boolean;
   hasEncryptedDb: boolean;

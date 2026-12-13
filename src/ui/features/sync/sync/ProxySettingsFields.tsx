@@ -39,7 +39,7 @@ interface ProxySettingsFieldsProps {
  * Signs in to the login proxy in the desktop app and puts its cookie in the
  * headers. Resolves with the new headers, or null when nothing changed.
  */
-export async function signInToProxy(
+async function signInToProxy(
   serverUrl: string,
   headers: SyncProxyHeader[],
   t: (key: string) => string,

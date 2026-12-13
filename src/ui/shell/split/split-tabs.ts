@@ -18,7 +18,7 @@ import { fromLegacyConfig, type SplitPresetId } from "./split-presets";
  * so the tab bar hides it. These keep the two in step.
  */
 
-export const SPLIT_TAB_TYPE = "split-screen";
+const SPLIT_TAB_TYPE = "split-screen";
 
 export type SplitTab = Tab & { split: SplitState };
 
@@ -242,7 +242,7 @@ export function summarizeSplits(tabs: Tab[], maxPanes: number): SplitSummary[] {
 // ─── Persistence ──────────────────────────────────────────────────────────────
 
 /** Saved in localStorage; pane tab ids are tab instanceIds, which survive a reload. */
-export type PersistedSplitTab = {
+type PersistedSplitTab = {
   version: 2;
   instanceId: string;
   label: string;

@@ -10,7 +10,7 @@ export function isPermissionDenied(error: unknown): boolean {
   return /permission denied|access denied/i.test(message);
 }
 
-export function isSudoRejected(stderr: string): boolean {
+function isSudoRejected(stderr: string): boolean {
   return /sorry, try again|incorrect password|no password was provided/i.test(
     stderr,
   );

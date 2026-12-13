@@ -6,7 +6,7 @@ import { registerFoldersRoutes } from "./folders-routes.js";
 import { registerExecuteRoutes } from "./execute-routes.js";
 import { registerEntriesRoutes } from "./entries-routes.js";
 import { registerSharingRoutes } from "./sharing-routes.js";
-export { stringValues } from "./route-helpers.js";
+
 export function registerSnippetRoutes(
   router: Router,
   repo: SnippetRepository,

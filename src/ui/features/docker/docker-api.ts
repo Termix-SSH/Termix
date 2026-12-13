@@ -274,7 +274,7 @@ function createDockerApi(api: PluginApiClient) {
   };
 }
 
-export type DockerApi = ReturnType<typeof createDockerApi>;
+type DockerApi = ReturnType<typeof createDockerApi>;
 
 /** The Docker API on this plugin's own client. */
 export function useDockerApi(): DockerApi {

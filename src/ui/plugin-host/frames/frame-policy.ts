@@ -21,7 +21,7 @@ interface Rule {
 
 const esc = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-export interface CoreRuleEntry {
+interface CoreRuleEntry {
   methods: string[];
   path: string;
   why?: string;
@@ -46,7 +46,7 @@ const RULES: Rule[] = CORE_RULES.map((entry) => ({
   requiredCapabilities: normalizeCapabilities(entry.requiredCapability),
 }));
 
-export type PolicyResult =
+type PolicyResult =
   | { ok: true; path: string; query: string; userAction: boolean }
   | { ok: false; reason: string };
 

@@ -63,7 +63,7 @@ export function toTreeChildren(containers: TreeContainer[]): TreeChild[] {
 }
 
 /** The host's containers while a host tree shows the host open. */
-export function useDockerTreeChildren(host: PluginHostRecord): TreeResult {
+function useDockerTreeChildren(host: PluginHostRecord): TreeResult {
   const api = usePluginApi();
   const allowed = usePermission("use");
   const [result, setResult] = useState<TreeResult>({

@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-export type InterfacePreset = "simple" | "balanced" | "advanced";
+type InterfacePreset = "simple" | "balanced" | "advanced";
 
 /** What one group of people starts with. */
-export interface InterfaceTemplate {
+interface InterfaceTemplate {
   preset: InterfacePreset;
   /** Rail item ids shown on the rail. The rest sit in All apps. */
   pins: string[];
@@ -13,7 +13,7 @@ export interface InterfaceTemplate {
 }
 
 /** `everyone` applies to anyone whose roles have no template of their own. */
-export interface InterfaceDefaults {
+interface InterfaceDefaults {
   everyone: InterfaceTemplate | null;
   roles: Record<string, InterfaceTemplate>;
 }
@@ -23,7 +23,7 @@ const MAX_PINS = 100;
 const MAX_ROLES = 200;
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 
-export const EMPTY_DEFAULTS: InterfaceDefaults = { everyone: null, roles: {} };
+const EMPTY_DEFAULTS: InterfaceDefaults = { everyone: null, roles: {} };
 
 /** A valid template, or null for anything malformed. */
 export function parseTemplate(value: unknown): InterfaceTemplate | null {

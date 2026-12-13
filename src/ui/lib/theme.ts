@@ -65,7 +65,7 @@ export const FONT_SIZES: { id: FontSizeId; label: string }[] = [
 ];
 
 /** The root font size of each interface size, relative to Normal. */
-export const FONT_SIZE_SCALE: Record<FontSizeId, number> = {
+const FONT_SIZE_SCALE: Record<FontSizeId, number> = {
   xs: 12 / 14,
   sm: 13 / 14,
   md: 1,

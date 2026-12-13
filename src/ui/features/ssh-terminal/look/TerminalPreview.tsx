@@ -6,7 +6,7 @@ import type { TerminalThemeColors } from "../../../../types/ssh-terminal/termina
  * A few lines of sample output in a terminal look. Also registered as the
  * "terminal.preview" component for other plugins' pickers.
  */
-export interface TerminalPreviewProps {
+interface TerminalPreviewProps {
   theme: string;
   fontSize?: number;
   fontFamily?: string;

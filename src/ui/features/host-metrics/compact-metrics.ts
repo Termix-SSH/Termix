@@ -1,7 +1,7 @@
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import { formatTemperature } from "./temperature-preference";
 
-export interface CompactRow {
+interface CompactRow {
   id: string;
   labelKey: string;
   value: string;

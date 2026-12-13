@@ -29,7 +29,7 @@ export const NFT = `table inet filter {
 }
 `;
 
-export const NFT_INPUT = JSON.stringify({
+const NFT_INPUT = JSON.stringify({
   nftables: [
     {
       chain: {

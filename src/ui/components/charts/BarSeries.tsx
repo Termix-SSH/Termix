@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export interface BarSeriesItem {
+interface BarSeriesItem {
   label: string;
   /** 0..max value driving the bar width. */
   value: number;
@@ -8,7 +8,7 @@ export interface BarSeriesItem {
   valueLabel?: string;
 }
 
-export interface BarSeriesProps {
+interface BarSeriesProps {
   items: BarSeriesItem[];
   /** Domain max; defaults to the largest value (min 1). */
   max?: number;

@@ -192,5 +192,3 @@ export async function activate(ctx: PluginContext) {
     });
   }
 }
-
-export async function deactivate() {}

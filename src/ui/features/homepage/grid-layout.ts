@@ -15,7 +15,7 @@ export function columnsFor(pixels: number): number {
   return Math.max(2, Math.min(12, Math.round(pixels / COLUMN_PX)));
 }
 
-export function isGridLayout(layout: HomepageLayoutData | null | undefined) {
+function isGridLayout(layout: HomepageLayoutData | null | undefined) {
   return layout?.version === 2;
 }
 

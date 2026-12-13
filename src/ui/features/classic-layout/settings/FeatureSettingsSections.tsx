@@ -31,7 +31,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AccordionSection } from "../sidebar/AdminSettingsShared";
 
-export type FeatureSettingsScope = "admin" | "user";
+type FeatureSettingsScope = "admin" | "user";
 
 export type FeatureSectionId = `feature:${string}`;
 

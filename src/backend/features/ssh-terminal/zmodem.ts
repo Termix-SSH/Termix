@@ -5,9 +5,9 @@
  */
 
 /** The start of a ZMODEM hex header, which both sz and rz send first. */
-export const ZMODEM_START = Buffer.from("**\x18B0", "latin1");
+const ZMODEM_START = Buffer.from("**\x18B0", "latin1");
 
-export interface ZmodemSplit {
+interface ZmodemSplit {
   /** Bytes before the transfer, still shown as text. */
   text?: Buffer;
   /** Bytes for the browser's ZMODEM handler. */

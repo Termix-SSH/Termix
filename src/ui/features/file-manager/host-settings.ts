@@ -1,7 +1,7 @@
 import type { FileProtocol, RemoteProtocolId } from "./lib/file-protocol";
 
 /** One of this plugin's host settings, from the host payload. */
-export function fileManagerHostSetting<T>(
+function fileManagerHostSetting<T>(
   host: object | null | undefined,
   key:
     | "enableFileManager"
@@ -56,9 +56,7 @@ const ENABLE_KEY = {
 } as const;
 
 /** The protocols other than SFTP switched on for a host, in a fixed order. */
-export function remoteProtocols(
-  host: object | null | undefined,
-): RemoteProtocolId[] {
+function remoteProtocols(host: object | null | undefined): RemoteProtocolId[] {
   return (Object.keys(ENABLE_KEY) as RemoteProtocolId[]).filter(
     (id) =>
       fileManagerHostSetting<boolean>(host, ENABLE_KEY[id], false) === true,

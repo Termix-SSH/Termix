@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight, CornerDownRight } from "lucide-react";
 import { normalizePath, splitPath } from "./FolderPathPicker";
 
-export type FolderMetadataValue = {
+type FolderMetadataValue = {
   name: string;
   color: string;
   icon: string;

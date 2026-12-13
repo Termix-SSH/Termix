@@ -35,7 +35,7 @@ import { useStableProps } from "@/plugin-frame/stable-props";
 import { LoadingState } from "@/components/loading-state";
 
 /** A full size view still loading after this long shows a spinner. */
-export const LOADING_DELAY_MS = 300;
+const LOADING_DELAY_MS = 300;
 /** Longest the spinner stays up after the frame started. */
 const SHOWN_GRACE_MS = 2_000;
 
@@ -56,7 +56,7 @@ export interface FrameControl {
   focusEdge: (edge: "first" | "last") => void;
 }
 
-export interface PluginFrameViewProps {
+interface PluginFrameViewProps {
   pluginId: string;
   frameKey: string;
   fit: FrameFit;

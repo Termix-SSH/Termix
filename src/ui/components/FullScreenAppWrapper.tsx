@@ -15,7 +15,7 @@ import { getEmbeddedServerFailure } from "@/lib/embedded-server-status.ts";
 import { useTranslation } from "react-i18next";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen.tsx";
 
-export type FullScreenAppPhase = "loading" | "not-found" | "ready";
+type FullScreenAppPhase = "loading" | "not-found" | "ready";
 
 interface FullScreenAppWrapperProps {
   hostId?: string;

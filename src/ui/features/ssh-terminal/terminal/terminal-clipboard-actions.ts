@@ -1,7 +1,6 @@
 import type { RightClickAction } from "../../../../types/ssh-terminal/terminal-settings";
 
-export type TerminalContextMenuAction =
-  "native" | "copy" | "paste" | "app" | "menu";
+type TerminalContextMenuAction = "native" | "copy" | "paste" | "app" | "menu";
 
 export function resolveTerminalContextMenuAction({
   rightClickAction,

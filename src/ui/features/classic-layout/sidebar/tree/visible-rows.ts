@@ -41,7 +41,7 @@ export const ROOT_PARENT = "__root__";
 // views (e.g. group by tags) can list the same host under several synthetic
 // group folders, so the host id alone isn't a unique row identity -- the
 // virtualizer needs parentPath+id to tell those rows apart.
-export type VirtualRow = {
+type VirtualRow = {
   item: Host | HostFolder;
   depth: number;
   parentPath: string;

@@ -65,15 +65,15 @@ export interface HostBadgeDef {
 }
 
 /** The dot or stripe on a host row that shows its status. */
-export type HostStatusIndicatorDef = HostBadgeDef;
+type HostStatusIndicatorDef = HostBadgeDef;
 
 /** A host's leading icon from a plugin. Only `value` with the icon shape. */
-export type HostIconDef = HostBadgeDef;
+type HostIconDef = HostBadgeDef;
 
 /** A button in the host editor's toolbar. */
-export type HostEditorToolbarItemDef = HostBadgeDef;
+type HostEditorToolbarItemDef = HostBadgeDef;
 
-export interface HostContextMenuItemDef {
+interface HostContextMenuItemDef {
   id: string;
   pluginId?: string;
   titleKey: string;
@@ -118,7 +118,7 @@ export const useHostEditorToolbarItems = editorToolbarItems.useList;
 export const listHostEditorToolbarItems = editorToolbarItems.list;
 export const registerHostIcon = hostIcons.register;
 export const useHostIcons = hostIcons.useList;
-export const listHostIcons = hostIcons.list;
+const listHostIcons = hostIcons.list;
 export const registerHostContextMenuItem = menuItems.register;
 export const useHostContextMenuItems = menuItems.useList;
 

@@ -1332,7 +1332,7 @@ function requestMeta(request: unknown): {
  * plugin id and that label, so a plugin can never name the app's own session
  * or another plugin's.
  */
-export function isolatedPartition(
+function isolatedPartition(
   pluginId: string,
   request: PluginOpenIsolatedWindowRequest,
 ): string | undefined {

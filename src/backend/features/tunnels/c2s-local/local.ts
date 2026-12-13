@@ -13,7 +13,7 @@ import {
 import { failure, type C2STunnel } from "./addresses.js";
 
 /** The relay this plugin serves on the linked server. */
-export const C2S_RELAY_PATH = "/plugin-ws/tunnels/c2s/stream";
+const C2S_RELAY_PATH = "/plugin-ws/tunnels/c2s/stream";
 
 function presetDefaultName(): string {
   const date = new Date().toISOString().slice(0, 10);

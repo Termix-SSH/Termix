@@ -16,7 +16,7 @@ type HostKeyPolicyApi = {
  * Needs Termix 26.11.2. Read through the namespace so an older core, which
  * lacks it, just hides the switch.
  */
-export function hostKeyPolicyApi(): HostKeyPolicyApi | null {
+function hostKeyPolicyApi(): HostKeyPolicyApi | null {
   try {
     const api = sdkUi as unknown as Partial<HostKeyPolicyApi>;
     return typeof api.getHostKeyPolicy === "function" &&

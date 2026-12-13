@@ -2,12 +2,12 @@ import { execCommand } from "../../../hosts/commands.js";
 import { toFixedNum } from "../util.js";
 import type { Client } from "ssh2";
 
-export interface TemperatureSensor {
+interface TemperatureSensor {
   label: string;
   celsius: number;
 }
 
-export interface TemperatureMetrics {
+interface TemperatureMetrics {
   source: "sysfs" | "sensors" | "none";
   highestCelsius: number | null;
   sensors: TemperatureSensor[];

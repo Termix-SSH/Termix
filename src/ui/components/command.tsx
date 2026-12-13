@@ -119,13 +119,4 @@ const CommandShortcut = ({
 );
 CommandShortcut.displayName = "CommandShortcut";
 
-export {
-  Command,
-  CommandInput,
-  CommandList,
-  CommandGroup,
-  CommandItem,
-  CommandSeparator,
-  CommandEmpty,
-  CommandShortcut,
-};
+export { Command, CommandList, CommandGroup, CommandItem, CommandEmpty };

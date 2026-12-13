@@ -3,7 +3,7 @@ import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { ChartPlaceholder } from "./ChartPlaceholder";
 import { loadColor, loadTextColor } from "../process-view";
 
-export interface LiveStat {
+interface LiveStat {
   caption: string;
   value: string;
 }

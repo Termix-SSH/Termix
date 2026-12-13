@@ -64,7 +64,7 @@ import { isGuestRuntime } from "../guest-runtime";
 import { extensionFit } from "./slot-fit";
 import { hasUserActivation } from "./user-activation";
 
-export { resolveSlotFit, slotFit, splitFallback } from "./slot-fit";
+export { slotFit } from "./slot-fit";
 
 type UseNeed = () => void;
 
@@ -136,9 +136,9 @@ export const VALUE_GRACE_MS = 1_500;
  * Redraws per registration per second. A caller that builds new arguments
  * every render (a fresh host object) would otherwise redraw forever.
  */
-export const REFRESH_LIMIT = 20;
+const REFRESH_LIMIT = 20;
 
-export interface FramedPlugin {
+interface FramedPlugin {
   handle: PluginAppHandle;
   dispose: () => void;
   /**
@@ -200,7 +200,7 @@ const ASKING_KINDS = new Set([
   "slotContribution",
   "railItem",
 ]);
-export const OVERLAY_ASK_MS = 10_000;
+const OVERLAY_ASK_MS = 10_000;
 
 /**
  * Host fields that change all the time and would make every answer new, which

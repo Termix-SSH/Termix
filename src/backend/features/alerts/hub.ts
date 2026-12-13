@@ -26,7 +26,7 @@ const MAX_CONTEXT = 8000;
 const TAB_ID = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
 
 /** What other plugins hear when an alert is stored for someone. */
-export interface AlertFiredEvent {
+interface AlertFiredEvent {
   userId: string;
   itemId: number;
   source: string;
@@ -39,7 +39,7 @@ export interface AlertFiredEvent {
 /** Topic other plugins (Automations) listen on. */
 export const TOPIC_ALERT_FIRED = "plugin.alerts.fired";
 
-export interface HubDeps {
+interface HubDeps {
   repository: AlertsRepository;
   stream: AlertStream;
   senders: SenderDeps;

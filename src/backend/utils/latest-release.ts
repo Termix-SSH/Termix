@@ -127,7 +127,7 @@ export function publishedReleases(releases: GitHubRelease[]): GitHubRelease[] {
 
 export type UpdateChannel = "stable" | "beta";
 
-export interface LatestRelease {
+interface LatestRelease {
   version: string;
   tagName: string;
   name: string;
@@ -179,7 +179,7 @@ export async function fetchLatestRelease(
   return newest;
 }
 
-export type UpdateStatus = "up_to_date" | "beta" | "requires_update";
+type UpdateStatus = "up_to_date" | "beta" | "requires_update";
 
 /** How the running version compares with the newest release on its channel. */
 export function updateStatus(

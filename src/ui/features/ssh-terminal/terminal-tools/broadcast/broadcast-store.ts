@@ -15,19 +15,19 @@ import {
 } from "./broadcast-apply";
 import { isSignalKey, stripTerminalReplies } from "./translate-input";
 
-export interface BroadcastState {
+interface BroadcastState {
   members: readonly string[];
   paused: boolean;
   /** Members asking for a password right now. */
   atPrompt: readonly string[];
 }
 
-export interface BroadcastCounts {
+interface BroadcastCounts {
   sent: number;
   skipped: number;
 }
 
-export interface PasswordFillCounts {
+interface PasswordFillCounts {
   filled: number;
   notAsking: number;
   noPassword: number;

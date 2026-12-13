@@ -5,7 +5,7 @@ import type {
 } from "./session-manager.js";
 import type { LiveSessionInfo, LiveSessionsV1 } from "./services.js";
 
-export function toInfo(session: TerminalSession): LiveSessionInfo {
+function toInfo(session: TerminalSession): LiveSessionInfo {
   return {
     id: session.id,
     userId: session.userId,

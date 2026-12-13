@@ -14,7 +14,7 @@ import {
 } from "../../../types/snippets/variables.js";
 
 /** Enough of a snippet to fill in its inputs. */
-export interface VariablesDialogSnippet {
+interface VariablesDialogSnippet {
   name: string;
   content: string;
 }

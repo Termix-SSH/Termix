@@ -54,7 +54,7 @@ export async function featureStrings(
  * Loads a plugin namespace. Set by the plugin loader; until then a plugin
  * namespace resolves to nothing and keys fall back to core.
  */
-export type PluginLocaleResolver = (
+type PluginLocaleResolver = (
   namespace: string,
   language: string,
   file: string,
@@ -68,11 +68,11 @@ export function setPluginLocaleResolver(
   pluginLocaleResolver = resolver;
 }
 
-export const supportedLngs = ["en", ...Object.keys(localeLoaders)];
+const supportedLngs = ["en", ...Object.keys(localeLoaders)];
 const PENDING_LOGIN_LANGUAGE_KEY = "termix-pending-login-language";
 
 /** Core strings. Each plugin gets a namespace named after its id. */
-export const CORE_NAMESPACE = "translation";
+const CORE_NAMESPACE = "translation";
 
 export function normalizeLanguageCode(language?: string | null): string {
   if (!language) return "en";

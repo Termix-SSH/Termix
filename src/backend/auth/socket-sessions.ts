@@ -7,11 +7,11 @@
  * idle timeout and anything deleted another way.
  */
 
-export const SOCKET_SWEEP_MS = 5_000;
+const SOCKET_SWEEP_MS = 5_000;
 /** How long an API key's carrier session is kept ahead while its socket is open. */
-export const API_KEY_CARRIER_TTL_MS = 120_000;
+const API_KEY_CARRIER_TTL_MS = 120_000;
 
-export interface SocketBinding {
+interface SocketBinding {
   sessionId: string;
   userId: string;
   /** Set when an API key opened the socket through a carrier session. */
@@ -21,7 +21,7 @@ export interface SocketBinding {
   bytesRead?(): number;
 }
 
-export interface BoundSocket {
+interface BoundSocket {
   /** Counts as activity on the session, so an active socket does not idle out. */
   markActive(): void;
   unbind(): void;
@@ -33,7 +33,7 @@ interface Entry {
   lastBytes: number;
 }
 
-export interface SocketSessionRow {
+interface SocketSessionRow {
   id: string;
   userId: string;
   expiresAt: string;
@@ -42,7 +42,7 @@ export interface SocketSessionRow {
   restriction: string | null;
 }
 
-export interface SocketSessionStore {
+interface SocketSessionStore {
   findSessions(ids: string[]): Promise<SocketSessionRow[]>;
   touch(id: string): Promise<unknown>;
   extend(id: string, expiresAt: string): Promise<unknown>;
@@ -247,12 +247,6 @@ export function sweepSocketSessions(): Promise<void> {
 /** Test seams. */
 export function setSocketSessionStore(store: SocketSessionStore | null): void {
   storeOverride = store;
-}
-
-export function boundSocketCount(): number {
-  let count = 0;
-  for (const set of bySession.values()) count += set.size;
-  return count;
 }
 
 export function resetSocketSessions(): void {

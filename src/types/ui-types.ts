@@ -229,17 +229,6 @@ export type AdminSection =
   | "ssl"
   | "access";
 export type ThemeId = string;
-export type LegacyThemeId =
-  | "dark"
-  | "light"
-  | "system"
-  | "dracula"
-  | "catppuccin"
-  | "nord"
-  | "solarized"
-  | "tokyo-night"
-  | "one-dark"
-  | "gruvbox";
 export type FontSizeId = "xs" | "sm" | "md" | "lg" | "xl";
 export type UiFontId =
   | "jetbrains-mono"

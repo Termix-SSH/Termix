@@ -68,7 +68,7 @@ export function builtinSessionId(termixConnectId: string): string {
 let compiled: Promise<WebAssembly.Module> | null = null;
 
 /** The engine module, compiled once and shared with every worker. */
-export function engineModule(): Promise<WebAssembly.Module> {
+function engineModule(): Promise<WebAssembly.Module> {
   compiled ??= fs.promises
     .readFile(fileURLToPath(new URL("./wasm/engine_bg.wasm", import.meta.url)))
     .then((bytes) => WebAssembly.compile(bytes));
@@ -81,12 +81,12 @@ function spawnWorker(wasm: WebAssembly.Module): EngineWorker {
   }) as unknown as EngineWorker;
 }
 
-export interface FinishedRecording {
+interface FinishedRecording {
   recording: NonNullable<GuacamoleToken["recording"]>;
   file: string;
 }
 
-export interface BuiltinEngineDeps {
+interface BuiltinEngineDeps {
   log: RemoteDesktopLogger;
   sessions: RemoteSessions;
   /** Where .guac recordings are written. */
@@ -117,7 +117,7 @@ interface SessionInfo {
   settings: Record<string, string>;
 }
 
-export type RecordingControl =
+type RecordingControl =
   | { ok: true; recording: boolean; hostId?: number }
   | { ok: false; status: number; error: string };
 

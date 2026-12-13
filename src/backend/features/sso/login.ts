@@ -52,7 +52,7 @@ const STATE_PREFIX = "state:";
 const SAML_RESPONSE_PREFIX = "saml-resp:";
 const SAML_RESPONSE_TTL_MS = 2 * 60 * 1000;
 /** Ties a web login's state to the browser that started it. */
-export const BINDING_COOKIE = "tmxp_sso_binding";
+const BINDING_COOKIE = "tmxp_sso_binding";
 
 /** The express response behind a request, when core passed the real one. */
 interface CookieResponse {

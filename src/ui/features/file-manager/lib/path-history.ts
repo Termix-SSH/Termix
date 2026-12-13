@@ -45,7 +45,7 @@ export function recordPath(
   write(hostId, entries.slice(0, Math.max(1, limit)));
 }
 
-export interface PathHistory {
+interface PathHistory {
   frequent: string[];
   recent: string[];
 }

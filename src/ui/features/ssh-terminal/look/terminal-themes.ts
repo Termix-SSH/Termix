@@ -827,5 +827,3 @@ export const DEFAULT_TERMINAL_CONFIG = {
   ...DEFAULT_BEHAVIOR,
   moshCommand: DEFAULT_MOSH_COMMAND,
 };
-
-type TerminalConfigType = typeof DEFAULT_TERMINAL_CONFIG;

@@ -21,7 +21,7 @@ export type ZmodemState =
       total: number;
     };
 
-export interface ZmodemIo {
+interface ZmodemIo {
   /** Sends a socket message ({type: "zinput" | "zend", ...}). */
   send: (message: { type: string; data?: string }) => void;
   /** Writes bytes that are not part of a transfer to the terminal. */

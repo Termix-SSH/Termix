@@ -13,14 +13,6 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { StatusDot } from "@/components/status";
 import { LoadingState } from "@/components/loading-state";
 
-function getAccentColor(): string {
-  return (
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145"
-  );
-}
-
 function HostDot({ status }: { status: string }) {
   return <StatusDot state={status} className="size-1.5" />;
 }

@@ -28,5 +28,3 @@ export const providers = adoptLegacyTable(
     legacyCallback: boolean().notNull().default(false),
   }),
 );
-
-export const tables = [providers];

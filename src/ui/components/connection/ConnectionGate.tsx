@@ -1,12 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useMemo, useRef, useState } from "react";
 import type React from "react";
 import { useConnectionRetry } from "@/app-api";
 import {
@@ -46,7 +38,7 @@ export interface ConnectionGateController {
   reset: () => void;
 }
 
-export interface ConnectionGateProps {
+interface ConnectionGateProps {
   /** Opens the connection. Throwing or rejecting counts as a failure. */
   connect: (gate: ConnectionGateController) => void | Promise<void>;
   message: string;
@@ -69,15 +61,6 @@ export interface ConnectionGateProps {
 }
 
 const GateContext = createContext<ConnectionGateController | null>(null);
-
-/** The controller of the ConnectionGate this renders inside. */
-export function useConnectionGate(): ConnectionGateController {
-  const gate = useContext(GateContext);
-  if (!gate) {
-    throw new Error("useConnectionGate must be used inside a ConnectionGate");
-  }
-  return gate;
-}
 
 /**
  * One connection lifecycle for every tab: connecting, failed with retry and

@@ -41,11 +41,7 @@ import {
   type Placement,
   type Rect,
 } from "./foreign-placement";
-import {
-  PluginFrameView,
-  type FrameControl,
-  type FrameFit,
-} from "./PluginFrameView";
+import { PluginFrameView, type FrameControl } from "./PluginFrameView";
 import { frameMetaOf } from "./frame-meta";
 import {
   foreignAnchorOf,
@@ -64,13 +60,10 @@ import {
 } from "./foreign-items";
 
 /** Lists and views one consumer frame may hold at once. */
-export const MAX_LISTS = 100;
-export const MAX_VIEWS = 300;
+const MAX_LISTS = 100;
+const MAX_VIEWS = 300;
 const MAX_ID = 40;
 const MAX_OCCLUDERS = 20;
-
-export type ForeignFit = FrameFit;
-
 type ListItem = PartEntry;
 
 interface ForeignList {
@@ -162,7 +155,7 @@ const HOST_PROPS = ["host", "sshHost", "hostConfig"];
  * A host the consumer passes is its own copy, with its own settings. The
  * provider gets the shell's host as the provider may see it instead.
  */
-export function scopeHostProps(
+function scopeHostProps(
   props: Record<string, unknown>,
   providerId: string,
   hosts = getSharedState().shellHosts,

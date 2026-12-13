@@ -41,7 +41,7 @@ export const SUDO_PRELUDE =
   "IFS= read -r TERMIX_PW; printf '%s\\n' \"$TERMIX_PW\" | sudo -S -p '' -v; unset TERMIX_PW; ";
 const SUDO_RUN = "sudo -n env ";
 
-export function normalizeSudoMode(value: unknown): SudoMode {
+function normalizeSudoMode(value: unknown): SudoMode {
   return value === "password" || value === "passwordless" ? value : "none";
 }
 
@@ -54,7 +54,7 @@ export function normalizeCliPath(value: unknown): string | null {
   return path;
 }
 
-export function defaultCli(runtime: ContainerRuntime = "docker"): DockerCli {
+function defaultCli(runtime: ContainerRuntime = "docker"): DockerCli {
   return { runtime, path: null, sudo: "none" };
 }
 

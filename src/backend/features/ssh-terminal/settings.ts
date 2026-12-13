@@ -100,7 +100,7 @@ async function imageEnv(ctx: PluginContext): Promise<NodeJS.ProcessEnv> {
   }
 }
 
-export interface ClientSettings {
+interface ClientSettings {
   sessionTimeoutMinutes: number;
   sessionPersistence: boolean;
   commandHistoryEnabled: boolean;

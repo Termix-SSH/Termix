@@ -27,7 +27,7 @@ import type {
 export const FIELD_RESEAL_MARKER = "field_reseal_v1";
 const BATCH = 500;
 
-export interface FieldResealResult {
+interface FieldResealResult {
   resealed: number;
   /** Values whose owner's data key is not open yet. */
   pending: number;
@@ -36,7 +36,7 @@ export interface FieldResealResult {
   backupFile: string | null;
 }
 
-export interface FieldResealDeps {
+interface FieldResealDeps {
   tables: ResealTable[];
   dataKey(userId: string): Buffer | null;
   backupDir: string;

@@ -1,7 +1,7 @@
 import type { TerminalBufferLine } from "../terminal/terminal-types";
 
 /** The parts of an xterm buffer the tools read. */
-export interface ReadableBuffer {
+interface ReadableBuffer {
   length: number;
   getLine: (
     index: number,

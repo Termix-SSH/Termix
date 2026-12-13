@@ -17,7 +17,7 @@ import type {
 } from "@termix-ssh/plugin-sdk/backend";
 
 /** Extras core sets for its own entities. A plugin may set the first four. */
-export interface CoreSyncEntityOptions {
+interface CoreSyncEntityOptions {
   /** Server-to-desktop only. A desktop never pushes it. */
   readOnly?: boolean;
   /**

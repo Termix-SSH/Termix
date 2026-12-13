@@ -15,11 +15,9 @@ import {
   updateReturning,
 } from "./returning.js";
 
-export type CredentialRecord = typeof sshCredentials.$inferSelect;
+type CredentialRecord = typeof sshCredentials.$inferSelect;
 export type NewCredentialRecord = typeof sshCredentials.$inferInsert;
-export type CredentialUpdate = Partial<
-  Omit<NewCredentialRecord, "id" | "userId">
->;
+type CredentialUpdate = Partial<Omit<NewCredentialRecord, "id" | "userId">>;
 
 export class CredentialRepository {
   constructor(

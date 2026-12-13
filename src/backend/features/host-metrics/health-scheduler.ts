@@ -22,7 +22,7 @@ export const HEALTH_TICK_MS = 15_000;
 /** The first run after boot or a new save is spread over up to this long. */
 const FIRST_RUN_SPREAD_MS = 60_000;
 
-export interface HealthSchedulerDeps {
+interface HealthSchedulerDeps {
   ctx: Pick<PluginContext, "asUser" | "hosts" | "ssh" | "schedule">;
   repository: Pick<HostMetricsRepository, "listAllChecks" | "findChecks">;
   poller: {

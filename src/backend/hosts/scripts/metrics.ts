@@ -233,12 +233,7 @@ const DARWIN_DATA_MOUNT = "/System/Volumes/Data";
 const PSEUDO_FS_RE =
   /^(tmpfs|devtmpfs|overlay|udev|none|shm|squashfs|efivarfs)$/;
 
-/** GNU df sizes in KiB, without the header. */
-export const DF_BYTES_COMMAND = "df -TkP | tail -n +2";
-/** GNU df sizes as short human text, without the header. */
-export const DF_HUMAN_COMMAND = "df -hT -P | tail -n +2";
-
-export interface DfRow {
+interface DfRow {
   filesystem: string;
   type: string;
   mount: string;
@@ -431,6 +426,3 @@ export function mergeMonitoredFilesystems(
   });
   return result;
 }
-
-/** Host name, OS, kernel and arch in one exec, as key=value lines. */
-export const SYSTEM_INFO_COMMAND = `echo "hostname=$(hostname 2>/dev/null || cat /etc/hostname 2>/dev/null)"; echo "os=$( . /etc/os-release 2>/dev/null; echo "$PRETTY_NAME")"; echo "kernel=$(uname -r 2>/dev/null)"; echo "arch=$(uname -m 2>/dev/null)"`;

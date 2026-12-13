@@ -177,4 +177,4 @@ class FieldCrypto {
   }
 }
 
-export { FieldCrypto, FieldBindingError, type EncryptedData };
+export { FieldCrypto };

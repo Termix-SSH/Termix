@@ -14,7 +14,7 @@ import type {
 
 export type LoginMethod = PluginLoginMethod & { pluginId: string };
 export type SecondFactor = PluginSecondFactor & { pluginId: string };
-export type WebAuthnCeremony = PluginWebAuthnCeremony & { pluginId: string };
+type WebAuthnCeremony = PluginWebAuthnCeremony & { pluginId: string };
 
 const loginMethods = new Map<string, LoginMethod>();
 const secondFactors = new Map<string, SecondFactor>();

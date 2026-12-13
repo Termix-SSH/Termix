@@ -15,18 +15,6 @@ export function hostTunnelsEnabled(
   return settings?.enableTunnel === true;
 }
 
-export function parseConnections(value: unknown): TunnelConnection[] {
-  let parsed = value;
-  if (typeof parsed === "string") {
-    try {
-      parsed = JSON.parse(parsed);
-    } catch {
-      return [];
-    }
-  }
-  return Array.isArray(parsed) ? (parsed as TunnelConnection[]) : [];
-}
-
 export function tunnelMode(
   tunnel: Pick<TunnelConnection, "mode" | "tunnelType">,
 ): "local" | "remote" | "dynamic" {

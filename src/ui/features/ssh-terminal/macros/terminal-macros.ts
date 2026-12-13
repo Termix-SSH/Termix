@@ -30,12 +30,12 @@ export interface TerminalMacro {
   updatedAt: string;
 }
 
-export interface MacroTerminalAdapter {
+interface MacroTerminalAdapter {
   send(data: string): void;
   subscribe(listener: (data: string) => void): () => void;
 }
 
-export type MacroRunEvent =
+type MacroRunEvent =
   | { type: "step"; stepId: string }
   | { type: "matched"; stepId: string; match: string }
   | { type: "timeout"; stepId: string }

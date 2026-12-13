@@ -45,26 +45,6 @@ export interface TerminalSlotApi {
   } | null;
 }
 
-export interface TerminalToolbarStatusContext {
-  hostId: number;
-  host: Host;
-  isConnected: boolean;
-  /** Visible on a desktop viewport and connected: poll only while true. */
-  active: boolean;
-}
-
-interface TerminalSidePanelProps {
-  host: Host | undefined;
-  hostId: number | undefined;
-  hostLabel: string;
-  /** Whatever the opening action passed to openSidePanel. */
-  panelProps: Record<string, unknown>;
-  /** The terminal gives the panel its box, so the panel fills it. */
-  placed?: boolean;
-  onClose: () => void;
-  onRunInTerminal: (command: string) => void;
-}
-
 export interface TerminalSessionMessage {
   type: string;
   [key: string]: unknown;

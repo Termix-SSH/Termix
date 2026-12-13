@@ -39,7 +39,7 @@ export function computeTransferMbPerSec(
   return ((bytes / ms) * 1000) / (1024 * 1024);
 }
 
-export interface HopWallClock {
+interface HopWallClock {
   firstAt: number | null;
   lastAt: number | null;
 }

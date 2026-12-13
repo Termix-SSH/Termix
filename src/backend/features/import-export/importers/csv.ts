@@ -102,7 +102,7 @@ function normalize(header: string): string {
 }
 
 /** Which column holds what, from the header row. */
-export function mapHeader(header: string[]): Partial<Record<Column, number>> {
+function mapHeader(header: string[]): Partial<Record<Column, number>> {
   const map: Partial<Record<Column, number>> = {};
   const normalized = header.map(normalize);
   for (const column of Object.keys(ALIASES) as Column[]) {

@@ -126,7 +126,7 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   },
 ];
 
-export const BUILT_IN_FEATURE_IDS: ReadonlySet<string> = new Set(
+const BUILT_IN_FEATURE_IDS: ReadonlySet<string> = new Set(
   BUILT_IN_FEATURES.map((feature) => feature.manifest.id),
 );
 

@@ -97,7 +97,7 @@ export function mountPluginApi(app: express.Express): void {
   app.use("/plugin-api", router);
 }
 
-export interface ActiveLegacyRoutes {
+interface ActiveLegacyRoutes {
   id: string;
   legacyPaths: string[];
   legacyRedirects: PluginLegacyRedirect[];
@@ -151,5 +151,3 @@ export function mountPluginLegacyPaths(
     next();
   });
 }
-
-export default router;

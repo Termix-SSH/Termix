@@ -94,5 +94,3 @@ export async function activate(ctx: PluginContext) {
     { id: "announcements" },
   );
 }
-
-export async function deactivate() {}

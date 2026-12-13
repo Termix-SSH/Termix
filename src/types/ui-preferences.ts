@@ -32,11 +32,11 @@ export type UiAreaKey =
   | "dashboard"
   | "hostEditor";
 
-export type UiDensity = "comfortable" | "compact";
-export type UiTrayTrigger = "always" | "hover" | "click" | "actionsOnly";
-export type UiRowActions = "essential" | "full";
-export type UiEmptyStateVerbosity = "minimal" | "guided";
-export type UiHostEditorMode = "simple" | "full";
+type UiDensity = "comfortable" | "compact";
+type UiTrayTrigger = "always" | "hover" | "click" | "actionsOnly";
+type UiRowActions = "essential" | "full";
+type UiEmptyStateVerbosity = "minimal" | "guided";
+type UiHostEditorMode = "simple" | "full";
 
 export interface UiChromePreferences {
   showBreadcrumbs: boolean;

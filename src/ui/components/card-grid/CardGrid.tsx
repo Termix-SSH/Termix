@@ -7,7 +7,7 @@ import {
 } from "@/components/tile-grid/TilePicker";
 import type { TileSlot } from "@/components/tile-grid/layout";
 
-export interface CardGridProps {
+interface CardGridProps {
   slots: TileSlot[];
   editMode: boolean;
   renderCard: (id: string) => ReactNode;

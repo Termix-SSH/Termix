@@ -27,7 +27,7 @@ import {
 
 type BeforeNext = () => boolean | Promise<boolean>;
 
-export interface OnboardingStageProps {
+interface OnboardingStageProps {
   mode: OnboardingMode;
   /** False on a first run, which shows before the app shell exists. */
   shellReady: boolean;

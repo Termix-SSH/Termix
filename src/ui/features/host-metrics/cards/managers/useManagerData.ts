@@ -8,7 +8,7 @@ interface ManagerError {
 }
 
 /** Set when the server refuses a change because the user lacks edit access. */
-export const HOST_EDIT_REQUIRED = "HOST_EDIT_REQUIRED";
+const HOST_EDIT_REQUIRED = "HOST_EDIT_REQUIRED";
 
 function extractError(err: unknown, t?: TranslateFn): ManagerError {
   const e = err as {
@@ -75,4 +75,3 @@ export function useManagerData<T>(
 }
 
 export { extractError };
-export type { ManagerError };

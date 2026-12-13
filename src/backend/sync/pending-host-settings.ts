@@ -9,9 +9,9 @@ import { createCurrentRepositoryContext } from "../database/repositories/factory
 import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
 
 /** One host's values, by plugin id. */
-export type PendingHostSettings = Record<string, Record<string, unknown>>;
+type PendingHostSettings = Record<string, Record<string, unknown>>;
 
-export interface PendingHostSetting {
+interface PendingHostSetting {
   hostId: number;
   pluginId: string;
   settings: Record<string, unknown>;

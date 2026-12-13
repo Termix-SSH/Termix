@@ -36,7 +36,7 @@ export interface PushOp {
   row?: SyncRow;
 }
 
-export type PushResult =
+type PushResult =
   | { syncId: string; entityType: string; status: "ok"; revision: number }
   | {
       syncId: string;

@@ -17,7 +17,7 @@ export class AccessDeniedError extends Error {
 }
 
 /** Code for a user who can reach a host but may not change it. */
-export const HOST_EDIT_REQUIRED = "HOST_EDIT_REQUIRED";
+const HOST_EDIT_REQUIRED = "HOST_EDIT_REQUIRED";
 
 /** Denies a write action to someone with less than edit access. */
 export function editAccessDenied(): AccessDeniedError {

@@ -27,13 +27,13 @@ export const SEALED =
   /sysenc:v1:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]*/g;
 const MARKERS = ["%sysenc:v1:%", "%psenc:v1:%"];
 
-export interface RotationResult {
+interface RotationResult {
   rewrappedKeys: number;
   resealedValues: number;
   failedValues: number;
 }
 
-export interface RawDb {
+interface RawDb {
   all?: (query: SQL) => Promise<Array<Record<string, unknown>>>;
   run?: (query: SQL) => Promise<unknown>;
   execute?: (query: SQL) => Promise<unknown>;

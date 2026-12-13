@@ -1,7 +1,7 @@
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { keepAwake } from "./keep-awake.js";
 
-export interface HostProblem {
+interface HostProblem {
   /** Stable per problem, so a repeat is not sent twice. */
   key: string;
   title: string;
@@ -9,7 +9,7 @@ export interface HostProblem {
   severity?: "warning" | "critical";
 }
 
-export interface HostAlertsOptions {
+interface HostAlertsOptions {
   ctx: PluginContext;
   /** Host setting that turns the alerts on. Off unless the host sets it. */
   setting: string;

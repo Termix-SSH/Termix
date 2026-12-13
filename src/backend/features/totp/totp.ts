@@ -3,7 +3,7 @@ import speakeasy from "speakeasy";
 import { sealForPlugin, unsealForPlugin } from "../../plugins/plugin-seal.js";
 import type { EnrollmentRepository } from "./repository.js";
 
-export const FEATURE_ID = "totp";
+const FEATURE_ID = "totp";
 export const FACTOR_ID = "totp";
 
 const BACKUP_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

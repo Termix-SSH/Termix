@@ -25,7 +25,7 @@ export function canViewHostConfig(host: Host): boolean {
 }
 
 /** A plugin manages this host, so it is read only for everyone. */
-export function isLockedHost(host: Host): boolean {
+function isLockedHost(host: Host): boolean {
   return !!host.lock;
 }
 

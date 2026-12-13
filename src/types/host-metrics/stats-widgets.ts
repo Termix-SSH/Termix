@@ -57,12 +57,6 @@ export interface TemperatureSensor {
   celsius: number;
 }
 
-interface TemperatureMetrics {
-  source: "sysfs" | "sensors" | "none";
-  highestCelsius: number | null;
-  sensors: TemperatureSensor[];
-}
-
 export interface GpuDevice {
   index: number;
   uuid: string;
@@ -92,7 +86,7 @@ export interface GpuMetrics {
 }
 
 /** This plugin's host settings, as core stores them in plugin_settings. */
-export interface HostMetricsSettings {
+interface HostMetricsSettings {
   metricsEnabled: boolean;
   /** Seconds between samples; null follows the admin setting. */
   metricsInterval: number | null;
@@ -118,15 +112,6 @@ const DEFAULT_ENABLED_WIDGETS: WidgetType[] = [
   "firewall",
   "temperature",
 ];
-
-const DEFAULT_HOST_METRICS_SETTINGS: HostMetricsSettings = {
-  metricsEnabled: true,
-  metricsInterval: null,
-  enabledWidgets: DEFAULT_ENABLED_WIDGETS,
-  excludedMounts: [],
-  monitoredMounts: [],
-  defaultMount: null,
-};
 
 /** Host settings with defaults filled in and bad values dropped. */
 export function readHostMetricsSettings(

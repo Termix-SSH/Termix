@@ -214,14 +214,14 @@ export interface KeyInfo {
   error?: string;
 }
 
-export interface PublicKeyInfo {
+interface PublicKeyInfo {
   publicKey: string;
   keyType: string;
   success: boolean;
   error?: string;
 }
 
-export interface KeyPairValidationResult {
+interface KeyPairValidationResult {
   isValid: boolean;
   privateKeyType: string;
   publicKeyType: string;

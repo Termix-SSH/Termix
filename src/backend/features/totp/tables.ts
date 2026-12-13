@@ -20,5 +20,3 @@ export const enrollments = defineTable("enrollments", {
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp().notNull().defaultNow(),
 });
-
-export const tables = [enrollments];

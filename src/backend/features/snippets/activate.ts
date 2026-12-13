@@ -22,7 +22,7 @@ import {
 } from "./host-import.js";
 
 /** What other plugins get from ctx.services.get("snippets.access", {userId}). */
-export interface SnippetsService {
+interface SnippetsService {
   /** The calling user's own snippets (not shared ones), full content included. */
   list: () => Promise<
     Array<{
@@ -212,8 +212,4 @@ export async function activate(ctx: PluginContext) {
   });
 
   ctx.log.info("Snippets routes mounted at /plugin-api/snippets");
-}
-
-export async function deactivate() {
-  // Everything above was registered through ctx and is disposed by core.
 }

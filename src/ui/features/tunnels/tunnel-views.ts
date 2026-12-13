@@ -1,10 +1,10 @@
 import type { ComponentType } from "react";
 import type { ExtensionContribution, PluginHostRecord } from "@/app-api";
 
-export interface TunnelViewProps {
+interface TunnelViewProps {
   host?: PluginHostRecord | null;
 }
-export interface TunnelView extends ExtensionContribution {
+interface TunnelView extends ExtensionContribution {
   title: string;
   order?: number;
   components: { view: ComponentType<TunnelViewProps> };

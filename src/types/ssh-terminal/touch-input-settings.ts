@@ -1,5 +1,3 @@
-const TOUCH_INPUT_SETTING_KEY = "touch_input_settings";
-
 export interface TouchInputSettings {
   enabled: boolean;
   momentumEnabled: boolean;
@@ -84,42 +82,4 @@ export function normalizeTouchInputSettings(
     }
   }
   return normalized;
-}
-
-function validateTouchInputSettingsUpdate(value: unknown): string | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return "settings must be an object";
-  }
-  const input = value as Record<string, unknown>;
-  const validKeys = new Set(Object.keys(TOUCH_INPUT_DEFAULTS));
-  const unknownKey = Object.keys(input).find((key) => !validKeys.has(key));
-  if (unknownKey) return `Unknown touch input setting: ${unknownKey}`;
-  for (const key of ["enabled", "momentumEnabled"] as const) {
-    if (key in input && typeof input[key] !== "boolean") {
-      return `${key} must be a boolean`;
-    }
-  }
-  for (const [key, bounds] of Object.entries(TOUCH_INPUT_NUMERIC_BOUNDS) as [
-    TouchInputNumericKey,
-    { min: number; max: number },
-  ][]) {
-    if (!(key in input)) continue;
-    const candidate = input[key];
-    if (
-      typeof candidate !== "number" ||
-      !Number.isFinite(candidate) ||
-      candidate < bounds.min ||
-      candidate > bounds.max
-    ) {
-      return `${key} must be a number between ${bounds.min} and ${bounds.max}`;
-    }
-  }
-  if (
-    typeof input.minimumVelocityPxPerMs === "number" &&
-    typeof input.maximumVelocityPxPerMs === "number" &&
-    input.minimumVelocityPxPerMs > input.maximumVelocityPxPerMs
-  ) {
-    return "minimumVelocityPxPerMs must not exceed maximumVelocityPxPerMs";
-  }
-  return null;
 }

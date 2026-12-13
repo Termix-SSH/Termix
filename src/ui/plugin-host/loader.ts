@@ -38,7 +38,7 @@ interface ActivePlugin {
   module: FrontendModule;
 }
 
-export interface PluginLoaderDeps {
+interface PluginLoaderDeps {
   fetchPlugins: () => Promise<PluginSummary[]>;
   importFrontend: (summary: PluginSummary) => Promise<FrontendModule>;
   loadLocale: (
@@ -484,12 +484,6 @@ export async function pluginsBooted(): Promise<void> {
     if (!startingRetry) return;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-}
-
-/** Tries a plugin's frontend again even though this bundle failed before. */
-export function retryPluginFrontend(pluginId: string): Promise<void> {
-  failedVersions.delete(pluginId);
-  return syncPlugins();
 }
 
 /** Fired by anything that changes plugin state, e.g. the admin toggle. */

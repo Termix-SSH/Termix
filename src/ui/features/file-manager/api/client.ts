@@ -11,7 +11,7 @@ interface ClientResponse<T> {
 }
 
 /** The plugin client is axios underneath; these are the parts used here. */
-export interface FileManagerClient {
+interface FileManagerClient {
   get<T = Body>(url: string, config?: unknown): Promise<ClientResponse<T>>;
   delete<T = Body>(url: string, config?: unknown): Promise<ClientResponse<T>>;
   post<T = Body>(
@@ -71,11 +71,6 @@ export function setSessionOrigin(
   sessionOrigins.set(sessionId, origin);
 }
 
-export function clearSessionOrigin(sessionId: string): void {
-  sessionOrigins.delete(sessionId);
-  remoteSessions.delete(sessionId);
-}
-
 export function getSessionOrigin(sessionId: string): "local" | "remote" {
   return sessionOrigins.get(sessionId) === "remote" ? "remote" : "local";
 }
@@ -90,10 +85,6 @@ export function setSessionProtocol(
 ): void {
   if (protocol && protocol !== "sftp") remoteSessions.set(sessionId, protocol);
   else remoteSessions.delete(sessionId);
-}
-
-export function setSessionFtp(sessionId: string, ftp: boolean): void {
-  setSessionProtocol(sessionId, ftp ? "ftp" : null);
 }
 
 type StreamingApp = TermixApp & {
@@ -158,12 +149,6 @@ export function getFileManagerApiForSession(
   ) as unknown as FileManagerClient;
   const protocol = remoteSessions.get(sessionId);
   return protocol ? remoteClient(base, protocol) : base;
-}
-
-function fileManagerApiFor(
-  origin: "local" | "remote" | undefined,
-): FileManagerClient {
-  return app().apiFor(origin ?? "local") as unknown as FileManagerClient;
 }
 
 class ApiError extends Error {

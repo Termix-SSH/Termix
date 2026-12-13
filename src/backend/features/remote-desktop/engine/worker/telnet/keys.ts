@@ -1,6 +1,6 @@
 /** X11 keysyms to the bytes a VT100/xterm terminal sends. */
 
-export interface KeyModes {
+interface KeyModes {
   ctrl: boolean;
   alt: boolean;
   shift: boolean;
@@ -41,7 +41,7 @@ const SS3: Record<number, string> = {
 };
 
 /** The character a keysym types, if it is a printable one. */
-export function keysymChar(keysym: number): string | null {
+function keysymChar(keysym: number): string | null {
   if (keysym >= 0x20 && keysym <= 0x7e) return String.fromCharCode(keysym);
   if (keysym >= 0xa0 && keysym <= 0xff) return String.fromCharCode(keysym);
   if ((keysym & 0xff000000) === 0x01000000) {

@@ -4,7 +4,7 @@
 
 import { fileManagerApp } from "../api/client";
 
-export interface LocalEvent {
+interface LocalEvent {
   type: string;
   [key: string]: unknown;
 }

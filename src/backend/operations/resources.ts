@@ -10,11 +10,7 @@
  * login there and see different rows.
  */
 
-import type {
-  ResourceListResult,
-  SignalResult,
-  SignalStatus,
-} from "../plugins/sdk/operations.js";
+import type { ResourceListResult } from "../plugins/sdk/operations.js";
 import { RESOURCE_FRESH_MS } from "./constants.js";
 import { coalesce } from "./limits.js";
 import { getAction } from "./registry.js";
@@ -25,7 +21,7 @@ import { hostStatus } from "../plugins/host-status-provider.js";
 import { PermissionManager } from "../utils/permission-manager.js";
 import { loadProbeTargets } from "../plugins/ctx-probe.js";
 
-export type HostReadState =
+type HostReadState =
   "ok" | "loading" | "offline" | "error" | "no-access" | "not-applicable";
 
 interface CacheEntry {
@@ -34,7 +30,7 @@ interface CacheEntry {
   fetchedAt: number;
 }
 
-export interface HostRead<T> {
+interface HostRead<T> {
   hostId: number;
   state: HostReadState;
   value?: T;
@@ -113,7 +109,7 @@ type HostAccess = Awaited<ReturnType<PermissionManager["canAccessHost"]>>;
  * Host lookups for one request. A page reading many signals asks the same
  * questions about the same hosts for each one, so they are made once.
  */
-export interface ReadScope {
+interface ReadScope {
   targets: Map<string, ReturnType<typeof loadProbeTargets>>;
   access: Map<string, Promise<HostAccess>>;
   hosts: Map<string, ReturnType<typeof loadOperationHost>>;
@@ -316,7 +312,7 @@ export async function readServerSignal(options: {
   return cached.value;
 }
 
-export interface ResourceRow {
+interface ResourceRow {
   hostId: number;
   key: string;
   row: Record<string, unknown>;
@@ -337,18 +333,6 @@ export function flattenResourceRows(
     }
   }
   return { rows, hosts };
-}
-
-const WORST: SignalStatus[] = ["fail", "warn", "unknown", "ok"];
-
-/** The worst status across hosts, for a server level tile. */
-export function worstStatus(
-  results: (SignalResult | undefined)[],
-): SignalStatus {
-  for (const status of WORST) {
-    if (results.some((result) => result?.status === status)) return status;
-  }
-  return "unknown";
 }
 
 /** Test seam. */

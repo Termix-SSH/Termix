@@ -14,12 +14,12 @@ const PRE_CHAIN = new Set(
   [...TRUSTED_PLUGIN_KEYS, ...COMMUNITY_PLUGIN_KEYS].map((key) => key.id),
 );
 
-export interface Signer {
+interface Signer {
   key: string;
   tier: string;
 }
 
-export interface SignerChange {
+interface SignerChange {
   id: string;
   name: string;
   version: string;

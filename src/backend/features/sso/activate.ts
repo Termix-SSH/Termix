@@ -15,7 +15,7 @@ import { createLogout } from "./logout.js";
  * Whether the login page starts the first provider without a click. The
  * OIDC_SILENT_LOGIN_DEFAULT environment variable pins it either way.
  */
-export async function silentLoginDefault(ctx: PluginContext): Promise<boolean> {
+async function silentLoginDefault(ctx: PluginContext): Promise<boolean> {
   const pinned = process.env.OIDC_SILENT_LOGIN_DEFAULT;
   if (pinned !== undefined) return pinned.trim().toLowerCase() === "true";
   return (await ctx.settings.get("silentLoginDefault")) === true;
@@ -69,9 +69,4 @@ export async function activate(
     store,
     login,
   );
-}
-
-export async function deactivate() {
-  // Everything else was registered through ctx and is disposed by core.
-  setOidcFetch(null);
 }

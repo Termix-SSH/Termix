@@ -4,7 +4,7 @@ export type RemoteProtocol = "rdp" | "vnc" | "ard" | "telnet";
 
 const PLUGIN_ID = "remote-desktop";
 
-export interface RemoteDesktopHostSettings {
+interface RemoteDesktopHostSettings {
   enableRdp: boolean;
   enableVnc: boolean;
   enableArd: boolean;

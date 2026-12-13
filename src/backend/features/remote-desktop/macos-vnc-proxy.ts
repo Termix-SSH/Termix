@@ -5,7 +5,7 @@ const VNC_AUTH_SECURITY_TYPE = 2;
 const MACOS_RFB_BANNER = Buffer.from("RFB 003.889\n", "ascii");
 const STANDARD_RFB_BANNER = Buffer.from("RFB 003.008\n", "ascii");
 
-export interface VncCompatibilityProxy {
+interface VncCompatibilityProxy {
   port: number;
   close: () => void;
 }

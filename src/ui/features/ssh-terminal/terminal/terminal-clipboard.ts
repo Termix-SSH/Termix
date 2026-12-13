@@ -31,18 +31,18 @@ export function getRightClickAction(): RightClickAction {
 }
 
 /** Off sends Ctrl+V to the shell (vim block select, lnext); Ctrl+Shift+V still pastes. */
-export function getCtrlVPastes(): boolean {
+function getCtrlVPastes(): boolean {
   return (
     userSettings()?.ctrlVPaste ?? getClientPreference("ctrlVPaste") !== "false"
   );
 }
 
-export interface TerminalClipboardActions {
+interface TerminalClipboardActions {
   writeTextToClipboard: (text: string) => Promise<unknown>;
   readTextFromClipboard: () => Promise<string>;
 }
 
-export interface TerminalClipboardKeyOptions {
+interface TerminalClipboardKeyOptions {
   /**
    * How a plain Ctrl/Cmd+V with no other modifiers is handled.
    * "native" (default, matches the SSH terminal) leaves the key alone so the
@@ -145,7 +145,7 @@ export function handleTerminalClipboardKeyEvent(
   return true;
 }
 
-export interface TerminalContextMenuOptions {
+interface TerminalContextMenuOptions {
   /** Optional Ctrl+right-click passthrough, e.g. to open a file manager. */
   onCtrlClick?: () => void;
   /** Opens the terminal's own menu at the pointer. */

@@ -9,7 +9,7 @@ import { createRegistry } from "@/lib/registry";
 import type { SlotContribution } from "@/shell/action-registry";
 import { pluginStepKey } from "@/types/onboarding";
 
-export type { OnboardingMode, OnboardingSection, OnboardingStepProps };
+export type { OnboardingMode, OnboardingStepProps };
 
 export interface OnboardingCtx {
   mode: OnboardingMode;

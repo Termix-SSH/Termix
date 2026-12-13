@@ -21,12 +21,12 @@ const TUNNEL_NAME_PREFIX = "web:";
 /** A forward nothing is using closes itself after this long. */
 const FORWARD_IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 
-export interface JumpTunnel {
+interface JumpTunnel {
   port: number;
   close: () => void;
 }
 
-export interface JumpTunnelRequest {
+interface JumpTunnelRequest {
   jumpHosts: Array<{ hostId: number }>;
   targetHost: string;
   targetPort: number;

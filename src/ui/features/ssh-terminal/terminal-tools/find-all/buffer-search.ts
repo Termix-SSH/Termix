@@ -11,7 +11,7 @@ export interface FindOptions {
   regex: boolean;
 }
 
-export interface FindSource {
+interface FindSource {
   id: string;
   lines: () => TerminalBufferLine[];
 }

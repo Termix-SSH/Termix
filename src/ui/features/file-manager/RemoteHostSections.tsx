@@ -24,13 +24,13 @@ const EMPTY: HostProtocolAuthForm = {
   fields: {},
 };
 
-export const LABEL =
+const LABEL =
   "text-[10px] font-bold uppercase tracking-widest text-muted-foreground";
-export const SELECT =
+const SELECT =
   "flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring";
 
 /** This plugin's settings on the host form, and a setter for one key. */
-export function useHostSettings(props: HostEditorSectionProps) {
+function useHostSettings(props: HostEditorSectionProps) {
   const mine =
     (props.form?.pluginSettings as Bag | undefined)?.[PLUGIN_ID] ?? {};
   const setSetting = (key: string, value: unknown) =>
@@ -47,7 +47,7 @@ export function useHostSettings(props: HostEditorSectionProps) {
 }
 
 /** The login a protocol uses: typed in, a saved credential, or anonymous. */
-export function ProtocolLogin({
+function ProtocolLogin({
   protocol,
   props,
   anonymousNoteKey,

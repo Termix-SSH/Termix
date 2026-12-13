@@ -40,7 +40,7 @@ import {
 import { remoteFetch, remoteJson } from "./http.js";
 import type { SyncLink } from "./link-store.js";
 
-export interface RemotePlugin {
+interface RemotePlugin {
   id: string;
   name: string;
   version: string;

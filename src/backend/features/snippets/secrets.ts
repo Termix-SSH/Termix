@@ -8,7 +8,7 @@ type Table = any;
 type Drizzle = any;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-export interface SnippetSecretSummary {
+interface SnippetSecretSummary {
   id: number;
   name: string;
   description: string | null;

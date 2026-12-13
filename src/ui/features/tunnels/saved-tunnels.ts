@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { TunnelConnection } from "../../../types/tunnels/types";
 import { getSavedTunnels, saveHostTunnels } from "./api";
 
-export interface SavedTunnelsState {
+interface SavedTunnelsState {
   /** Saved tunnels by host id. Hosts without any are missing. */
   byHost: Map<number, TunnelConnection[]>;
   loaded: boolean;

@@ -2,7 +2,7 @@ import { adoptionClaimBytes } from "../../plugins/lifecycle.js";
 import { envelopeFor, type TestOnlineKey } from "./trust-chain.js";
 import type { KeyCertificate } from "../../plugins/trust-chain.js";
 
-export interface ClaimFields {
+interface ClaimFields {
   registry: string;
   repo: string;
   developer: string;

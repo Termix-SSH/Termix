@@ -25,13 +25,13 @@ export interface LinkInfo {
   allowInvalidCertificate: boolean;
 }
 
-export interface TunnelStatus {
+interface TunnelStatus {
   connected: boolean;
   status: string;
   reason?: string;
 }
 
-export interface C2SRuntimeDeps {
+interface C2SRuntimeDeps {
   getLink: () => Promise<LinkInfo | null>;
   linkJson: (pathname: string) => Promise<unknown>;
   /** The relay socket's path on the linked server. */
@@ -67,12 +67,12 @@ const STREAM_WRITE_LIMIT = 8 * 1024 * 1024;
 const PING_MS = 25_000;
 const TEST_TIMEOUT_MS = 180_000;
 
-export type StartResult =
+type StartResult =
   | { success: true; tunnelName: string }
   | C2SFailure
   | { success: false; error: string };
 
-export type TestResult =
+type TestResult =
   { success: true } | C2SFailure | { success: false; error: string };
 
 export function checkLocalPortAvailable(

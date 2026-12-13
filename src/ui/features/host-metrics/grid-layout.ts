@@ -17,9 +17,7 @@ export interface Box {
   h: number;
 }
 
-export const GRID_GAP = 12;
-export const MIN_CARD_HEIGHT = 80;
-export const MAX_CARD_HEIGHT = 10000;
+const GRID_GAP = 12;
 // Legacy pixel widths were saved against a grid this wide.
 const LEGACY_GRID_WIDTH = 1400;
 
@@ -105,10 +103,6 @@ export function boxesFor(
     w: slot.w,
     h: slot.height ?? heights[slot.id] ?? fallback,
   }));
-}
-
-export function gridBottom(boxes: Box[], gap = GRID_GAP) {
-  return boxes.reduce((max, box) => Math.max(max, box.y + box.h + gap), 0);
 }
 
 /** Writes settled boxes back into slots, keeping order and colSpan for older clients. */

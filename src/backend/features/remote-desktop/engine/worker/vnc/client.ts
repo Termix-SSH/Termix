@@ -53,7 +53,7 @@ const CLIP_PEEK = 1 << 26;
 const CLIP_NOTIFY = 1 << 27;
 const CLIP_PROVIDE = 1 << 28;
 
-export class VncError extends Error {
+class VncError extends Error {
   constructor(
     message: string,
     readonly status: number,
@@ -66,7 +66,7 @@ export class VncError extends Error {
  * The SetPixelFormat message for guacd's color-depth, and how to read what
  * comes back. 8 and 16 bit save bandwidth; anything else is 24 bit color.
  */
-export function pixelFormatFor(
+function pixelFormatFor(
   depth: number,
   swap: boolean,
 ): { format: PixelFormat; message: Buffer } {

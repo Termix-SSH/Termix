@@ -10,11 +10,11 @@ import {
 import type { Host } from "@/types/ui-types";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
 
-export type HostTreeChildKind = "container" | "vm" | "lxc" | "pod" | "other";
-export type HostTreeChildState = "running" | "stopped" | "paused" | "unknown";
+type HostTreeChildKind = "container" | "vm" | "lxc" | "pod" | "other";
+type HostTreeChildState = "running" | "stopped" | "paused" | "unknown";
 
 /** Something inside a host, like a container or a guest, shown under it. */
-export interface HostTreeChild {
+interface HostTreeChild {
   id: string;
   label: string;
   detail?: string;
@@ -32,12 +32,12 @@ export interface HostTreeChildrenResult {
 }
 
 /** Runs a plugin's useChildren hook for one host and reports the answer. */
-export type HostTreeChildrenReporter = ComponentType<{
+type HostTreeChildrenReporter = ComponentType<{
   host: Host;
   report: (value: HostTreeChildrenResult | null) => void;
 }>;
 
-export interface HostTreeChildrenDef {
+interface HostTreeChildrenDef {
   id: string;
   pluginId?: string;
   titleKey?: string;
@@ -49,7 +49,7 @@ export interface HostTreeChildrenDef {
 const providers = createRegistry<HostTreeChildrenDef>(byOrderThenId);
 
 export const registerHostTreeChildren = providers.register;
-export const useHostTreeChildrenProviders = providers.useList;
+const useHostTreeChildrenProviders = providers.useList;
 export const listHostTreeChildrenProviders = providers.list;
 export const resetHostTreeChildren = providers.reset;
 

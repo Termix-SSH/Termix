@@ -8,7 +8,7 @@ import { useBranding } from "@/contexts/BrandingContext";
  * Electron main process uses the same number for the window controls the
  * system draws, so both line up.
  */
-export const TITLE_BAR_HEIGHT = 40;
+const TITLE_BAR_HEIGHT = 40;
 
 /**
  * How far content starts below the top of the window. The bar sets the

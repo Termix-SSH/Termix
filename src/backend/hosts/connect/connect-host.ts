@@ -55,7 +55,7 @@ class SshHostNotFoundError extends Error {
   }
 }
 
-export interface ConnectHostOptions {
+interface ConnectHostOptions {
   /** Acting user. Access and credentials are resolved for them. */
   userId: string;
   purpose: SshConnectPurpose;
@@ -82,7 +82,7 @@ export interface ConnectHostOptions {
   origin?: string;
 }
 
-export interface SshConnection {
+interface SshConnection {
   client: Client;
   jumpClient: Client | null;
   host: SshConnectHost;

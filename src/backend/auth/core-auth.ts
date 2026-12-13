@@ -99,7 +99,7 @@ async function hasOtherEnabledLoginMethod(): Promise<boolean> {
   return false;
 }
 
-export interface PasswordLoginStatus {
+interface PasswordLoginStatus {
   allowed: boolean;
   /** Turned off by the admin but kept on so nobody is locked out. */
   forced: boolean;

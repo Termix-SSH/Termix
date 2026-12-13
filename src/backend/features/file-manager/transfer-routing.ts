@@ -133,7 +133,7 @@ export function resolveArchiveTransferMethod(
   return "item_sftp";
 }
 
-export type ArchiveTransferReasonKey =
+type ArchiveTransferReasonKey =
   | "user_item_sftp"
   | "user_tar"
   | "tar_unavailable"

@@ -13,7 +13,7 @@ import {
 } from "drizzle-orm";
 import type { PluginDatabase } from "../../plugins/sdk/backend.js";
 
-export interface SnippetRecord {
+interface SnippetRecord {
   id: number;
   userId: string;
   name: string;
@@ -28,7 +28,7 @@ export interface SnippetRecord {
   isNote: boolean;
 }
 
-export interface SnippetFolderRecord {
+interface SnippetFolderRecord {
   id: number;
   userId: string;
   name: string;
@@ -39,7 +39,7 @@ export interface SnippetFolderRecord {
   updatedAt: string;
 }
 
-export interface RenameSnippetFolderResult {
+interface RenameSnippetFolderResult {
   status: "renamed" | "missing" | "conflict";
 }
 
@@ -49,7 +49,7 @@ export interface SnippetReorderUpdate {
   folder?: string;
 }
 
-export interface NewSnippetInput {
+interface NewSnippetInput {
   name: string;
   content: string;
   description?: string | null;
@@ -59,7 +59,7 @@ export interface NewSnippetInput {
   isNote?: boolean;
 }
 
-export interface SnippetUpdateInput {
+interface SnippetUpdateInput {
   name?: string;
   content?: string;
   description?: string | null;
@@ -69,12 +69,12 @@ export interface SnippetUpdateInput {
   isNote?: boolean;
 }
 
-export interface UpdateSnippetResult {
+interface UpdateSnippetResult {
   existing: SnippetRecord;
   updated: SnippetRecord;
 }
 
-export interface SnippetBulkImportResult {
+interface SnippetBulkImportResult {
   snippetsImported: number;
   snippetsSkipped: number;
   snippetsUpdated: number;
@@ -99,7 +99,7 @@ interface BulkImportFolderInput {
   icon?: string | null;
 }
 
-export interface RbacAccessListItem {
+interface RbacAccessListItem {
   id: number;
   targetType: "user" | "role";
   userId: string | null;
@@ -114,17 +114,17 @@ export interface RbacAccessListItem {
   createdAt: string;
 }
 
-export type SnippetAccessTarget =
+type SnippetAccessTarget =
   | { targetType: "user"; targetUserId: string }
   | { targetType: "role"; targetRoleId: number };
 
-export type UpsertSnippetAccessInput = SnippetAccessTarget & {
+type UpsertSnippetAccessInput = SnippetAccessTarget & {
   snippetId: number;
   grantedBy: string;
   expiresAt: string | null;
 };
 
-export interface RbacSharedSnippet {
+interface RbacSharedSnippet {
   id: number;
   name: string;
   content: string;
@@ -135,7 +135,7 @@ export interface RbacSharedSnippet {
   expiresAt: string | null;
 }
 
-export interface RbacVisibleSharedSnippet extends RbacSharedSnippet {
+interface RbacVisibleSharedSnippet extends RbacSharedSnippet {
   userId: string;
   order: number;
   createdAt: string;
@@ -143,7 +143,7 @@ export interface RbacVisibleSharedSnippet extends RbacSharedSnippet {
   isNote: boolean;
 }
 
-export interface RbacAccessibleSnippet extends RbacVisibleSharedSnippet {
+interface RbacAccessibleSnippet extends RbacVisibleSharedSnippet {
   hostFilter: string | null;
 }
 

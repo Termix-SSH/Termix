@@ -49,14 +49,14 @@ export const useCompanionDefs = registry.useList;
 export const resetCompanions = registry.reset;
 
 /** How a host wants its panel bar: on or off, where, which buttons in what order. */
-export interface CompanionLayout {
+interface CompanionLayout {
   enabled?: boolean;
   side?: CompanionSide;
   order?: string[];
   hidden?: string[];
 }
 
-export interface CompanionLayoutDef {
+interface CompanionLayoutDef {
   id: string;
   tabTypes: string[];
   resolve: (host: Host | undefined) => CompanionLayout;
@@ -112,7 +112,7 @@ export function arrangeCompanions<T extends { id: string }>(
     .map(({ def }) => def);
 }
 
-export interface CompanionTabState {
+interface CompanionTabState {
   /** The companion shown, or null when closed. */
   openId: string | null;
   /** Set once the defaults ran, so closing it is not undone. */
@@ -170,15 +170,6 @@ export function patchCompanionState(
   states = new Map(states);
   states.delete(key);
   states.set(key, next);
-  version += 1;
-  save();
-  for (const listener of listeners) listener();
-}
-
-export function forgetCompanionState(key: string): void {
-  if (!states.has(key)) return;
-  states = new Map(states);
-  states.delete(key);
   version += 1;
   save();
   for (const listener of listeners) listener();

@@ -96,7 +96,7 @@ const SENSITIVE_COMMAND_PATTERNS = [
   /export\b.*(?:PASSWORD|SECRET|TOKEN|KEY)=/i,
 ];
 
-export interface TerminalRouteDeps {
+interface TerminalRouteDeps {
   ctx: PluginContext;
   log: TerminalLogger;
   sessionManager: TerminalSessionManager;

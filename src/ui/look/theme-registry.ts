@@ -10,7 +10,7 @@ export interface ThemeSwatch {
   text: string;
 }
 
-export interface ThemeDef {
+interface ThemeDef {
   /** Also the class put on <html> while the theme is active. */
   id: string;
   /** i18n key in core's strings. */

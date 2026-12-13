@@ -36,7 +36,7 @@ export interface TunnelRuntime {
 }
 
 /** A status snapshot as a user sees it, keyed by tunnel name. */
-export type TunnelStatusMap = Record<string, TunnelStatus>;
+type TunnelStatusMap = Record<string, TunnelStatus>;
 
 const CONNECT_TIMEOUT_MS = 60_000;
 const MANUAL_DISCONNECT_HOLD_MS = 5_000;

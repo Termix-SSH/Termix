@@ -8,7 +8,7 @@
 
 const GAP = 1000;
 
-export interface Orderable {
+interface Orderable {
   sortOrder?: number | null;
 }
 
@@ -48,8 +48,6 @@ export function renumberSiblings<T extends { id: string | number }>(
   }));
 }
 
-export type ReorderKind = "host" | "folder" | "cred";
-
 export interface ReorderRow {
   /** Stable key, e.g. "host:12" or "folder:Prod / Web". */
   key: string;
@@ -58,7 +56,7 @@ export interface ReorderRow {
   sortOrder?: number | null;
 }
 
-export interface ReorderPlan {
+interface ReorderPlan {
   /** Rows to write, already carrying their new sortOrder. */
   positions: { key: string; sortOrder: number }[];
   /** New parent for the dragged row, when the drop crossed groups. */

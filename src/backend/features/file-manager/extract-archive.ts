@@ -8,7 +8,7 @@ const quote = (value: string) => value.replace(/'/g, "'\"'\"'");
 const isTar = (name: string) =>
   /\.(tar|tar\.gz|tgz|tar\.bz2|tbz2|tar\.xz|txz)$/.test(name);
 
-export type ExtractCommand = {
+type ExtractCommand = {
   command: string;
   targetPath: string;
   /** Whether the command prints one line per extracted entry on stdout. */
@@ -110,7 +110,7 @@ export function friendlyExtractError(
 /** unzip prints a header and a summary; only these lines are entries. */
 const UNZIP_ENTRY = /^\s*(inflating|extracting|creating|linking):/;
 
-export type ExtractJob = {
+type ExtractJob = {
   id: string;
   userId: string;
   sessionId: string;

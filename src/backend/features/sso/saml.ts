@@ -64,7 +64,7 @@ export function samlEntityId(baseUrl: string, config: OidcConfig): string {
 }
 
 /** Request ids and seen assertion ids live in kv, so a restart keeps them. */
-export function kvCache(ctx: PluginContext): CacheProvider {
+function kvCache(ctx: PluginContext): CacheProvider {
   async function sweep() {
     const now = Date.now();
     for (const key of await ctx.kv.list()) {
@@ -237,7 +237,7 @@ export function samlUser(profile: Profile, config: OidcConfig): SamlUser {
   return { subject, email, name, groups };
 }
 
-export interface ParsedIdpMetadata {
+interface ParsedIdpMetadata {
   saml_idp_issuer: string;
   saml_entry_point: string;
   saml_idp_cert: string;

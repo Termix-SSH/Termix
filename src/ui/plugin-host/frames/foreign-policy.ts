@@ -11,7 +11,7 @@ import { getPluginStoreState } from "../plugin-store";
 
 export type ForeignKind = "slot" | "extension" | "component" | "tab";
 
-export function isForeignKind(value: unknown): value is ForeignKind {
+function isForeignKind(value: unknown): value is ForeignKind {
   return (
     value === "slot" ||
     value === "extension" ||

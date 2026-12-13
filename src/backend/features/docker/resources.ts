@@ -12,11 +12,11 @@ import {
 } from "./helpers.js";
 
 /** Volume and network names, and image ids. */
-export const NAME_RE = CONTAINER_ID_RE;
+const NAME_RE = CONTAINER_ID_RE;
 /** An image reference like nginx:1.27, ghcr.io/a/b@sha256:..., or an id. */
-export const IMAGE_REF_RE = /^[a-zA-Z0-9][a-zA-Z0-9._\-/:@]{0,254}$/;
+const IMAGE_REF_RE = /^[a-zA-Z0-9][a-zA-Z0-9._\-/:@]{0,254}$/;
 const SUBNET_RE = /^[0-9a-fA-F:.]+\/\d{1,3}$/;
-export const NETWORK_DRIVERS = ["bridge", "overlay", "macvlan", "ipvlan"];
+const NETWORK_DRIVERS = ["bridge", "overlay", "macvlan", "ipvlan"];
 
 // Tab separated so both Docker and Podman fill it the same way.
 const IMAGE_FORMAT =
@@ -25,7 +25,7 @@ const VOLUME_FORMAT = '"{{.Name}}\\t{{.Driver}}\\t{{.Mountpoint}}"';
 const NETWORK_FORMAT = '"{{.ID}}\\t{{.Name}}\\t{{.Driver}}"';
 const CONTAINER_IMAGE_FORMAT = '"{{.Image}}"';
 
-export interface ImageRow {
+interface ImageRow {
   id: string;
   repository: string;
   tag: string;
@@ -34,14 +34,14 @@ export interface ImageRow {
   inUse: boolean;
 }
 
-export interface VolumeRow {
+interface VolumeRow {
   name: string;
   driver: string;
   mountpoint: string;
   inUse: boolean;
 }
 
-export interface NetworkRow {
+interface NetworkRow {
   id: string;
   name: string;
   driver: string;

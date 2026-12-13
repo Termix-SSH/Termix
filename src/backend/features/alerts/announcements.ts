@@ -16,7 +16,7 @@ export const FEED_URL =
 export const REFRESH_MS = 30 * 60 * 1000;
 const ANNOUNCEMENT_CATEGORY = "termix.announcement";
 
-export function parseFeed(raw: unknown): Announcement[] {
+function parseFeed(raw: unknown): Announcement[] {
   if (!Array.isArray(raw)) return [];
   const feed: Announcement[] = [];
   for (const entry of raw) {

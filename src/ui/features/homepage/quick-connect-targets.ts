@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import type { HostActionContribution, PluginHostRecord } from "@/app-api";
 
-export interface QuickConnectTarget {
+interface QuickConnectTarget {
   /** Tab type, and the value stored in a widget's config. */
   type: string;
   icon: ComponentType<{ size?: number | string; className?: string }>;

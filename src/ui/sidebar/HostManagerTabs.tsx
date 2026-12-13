@@ -1,20 +1,12 @@
-/* eslint-disable react-refresh/only-export-components */
 import { type ComponentType, type ReactNode } from "react";
-import { KeyRound, Settings, Terminal } from "lucide-react";
+import { Settings, Terminal } from "lucide-react";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
 
 /** Core host editor tabs. Plugins add theirs through registerHostEditorSection. */
-export type CoreHostTabId = "general" | "ssh";
-export type HostTabId = CoreHostTabId | (string & {});
-export type CredentialTabId = "general" | "auth";
-
+type CoreHostTabId = "general" | "ssh";
+type HostTabId = CoreHostTabId | (string & {});
 type HostTab = {
   id: HostTabId;
-  label: string;
-  icon: ReactNode;
-};
-type CredentialTab = {
-  id: CredentialTabId;
   label: string;
   icon: ReactNode;
 };
@@ -170,22 +162,3 @@ export function makeHostSshSubTabs(
     defaultsMode,
   );
 }
-
-export function makeCredentialTabs(
-  t: (key: string, options?: { defaultValue?: string }) => string,
-): CredentialTab[] {
-  return [
-    {
-      id: "general",
-      label: t("hosts.tabGeneral"),
-      icon: <Settings className="size-3" />,
-    },
-    {
-      id: "auth",
-      label: t("hosts.tabAuthentication"),
-      icon: <KeyRound className="size-3" />,
-    },
-  ];
-}
-
-export { TabStrip } from "@/components/tab-strip";

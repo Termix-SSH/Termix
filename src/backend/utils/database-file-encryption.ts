@@ -745,4 +745,3 @@ class DatabaseFileEncryption {
 }
 
 export { DatabaseFileEncryption };
-export type { EncryptedFileMetadata };

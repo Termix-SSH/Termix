@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 
 /** The shape plugins passed when layouts could be swapped. Kept for them. */
-export interface RegisteredLayout {
+interface RegisteredLayout {
   id: string;
   pluginId?: string;
   component: ComponentType;

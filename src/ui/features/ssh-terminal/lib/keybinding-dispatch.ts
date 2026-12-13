@@ -37,7 +37,7 @@ export function isOwnKeybindingAction(type: string): boolean {
   return (OWN_KEYBINDING_ACTIONS as readonly string[]).includes(type);
 }
 
-export function sendRawToSocket(
+function sendRawToSocket(
   webSocketRef: React.MutableRefObject<WebSocket | null>,
   data: string,
 ): void {

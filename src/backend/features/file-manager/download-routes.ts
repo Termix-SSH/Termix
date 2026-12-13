@@ -90,7 +90,7 @@ type FileDownloadRoutesDeps = {
  * Reads an open ended `Range: bytes=N-` header. Null means no range (send it all),
  * "invalid" means the start is past the end.
  */
-export function parseRangeStart(
+function parseRangeStart(
   header: string | undefined,
   size: number,
 ): number | null | "invalid" {

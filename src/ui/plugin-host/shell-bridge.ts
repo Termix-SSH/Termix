@@ -12,7 +12,7 @@ import type { TabShellCallbacks } from "@/shell/tab-registry";
  */
 type Layout = { version: number; [key: string]: unknown };
 
-export interface ShellLayoutProvider {
+interface ShellLayoutProvider {
   getLayout: () => Layout | null;
   applyLayout: (
     layout: Layout,

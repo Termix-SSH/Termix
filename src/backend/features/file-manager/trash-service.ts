@@ -3,7 +3,7 @@ import path from "node:path";
 import type { SFTPWrapper, Stats } from "ssh2";
 import { withDeadline } from "./session.js";
 
-export interface TrashItem {
+interface TrashItem {
   id: string;
   name: string;
   originalPath: string;

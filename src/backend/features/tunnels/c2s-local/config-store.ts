@@ -131,5 +131,3 @@ export function createConfigStore(
 
   return { read, save, file };
 }
-
-export type ConfigStore = ReturnType<typeof createConfigStore>;

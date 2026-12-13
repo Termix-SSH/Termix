@@ -13,8 +13,6 @@ import { registerHomepageRoutes } from "./routes.js";
 import { registerOutboundRoutes } from "./outbound-routes.js";
 import { createHomepageItemsService } from "./services.js";
 
-export type { HomepageItemsV1 } from "./services.js";
-
 export async function activate(ctx: PluginContext) {
   const items = await ctx.db.define(homepageItems);
   const layouts = await ctx.db.define(homepageLayouts);

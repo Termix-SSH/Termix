@@ -9,7 +9,7 @@
 import type { PluginHostLockProvider } from "../plugins/sdk/backend.js";
 import { pluginLogger } from "../utils/logger.js";
 
-export interface HostLockInfo {
+interface HostLockInfo {
   pluginId: string;
   pluginName: string;
   note: string | null;

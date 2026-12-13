@@ -3,13 +3,13 @@ import { userOpenTabs } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 
-export type OpenTabRecord = typeof userOpenTabs.$inferSelect;
-export type NewOpenTabRecord = typeof userOpenTabs.$inferInsert;
-export type OpenTabUpdate = Partial<
+type OpenTabRecord = typeof userOpenTabs.$inferSelect;
+type NewOpenTabRecord = typeof userOpenTabs.$inferInsert;
+type OpenTabUpdate = Partial<
   Pick<NewOpenTabRecord, "hostId" | "label" | "tabOrder" | "backendSessionId">
 >;
 
-export type OpenTabUpsertInput = Pick<
+type OpenTabUpsertInput = Pick<
   NewOpenTabRecord,
   "id" | "tabType" | "label" | "tabOrder"
 > & {

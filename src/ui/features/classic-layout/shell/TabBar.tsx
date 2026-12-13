@@ -38,7 +38,7 @@ import { canOpenHostEditor } from "../sidebar/host-permissions";
 import { TabBarActions } from "./TabBarActions";
 
 /** Plugins add buttons to the right of the tab bar here, beside split view. */
-export const TAB_BAR_ACTIONS_SLOT = "tabbar.actions";
+const TAB_BAR_ACTIONS_SLOT = "tabbar.actions";
 const TAB_BAR_BUTTON = "h-full w-12.5 rounded-none";
 import { useReducedMotion } from "motion/react";
 import {

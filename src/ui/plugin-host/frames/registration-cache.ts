@@ -53,7 +53,7 @@ const memory = new Map<string, CachedPlugin>();
 const writes = new Map<string, ReturnType<typeof setTimeout>>();
 let dbPromise: Promise<IDBDatabase | null> | null = null;
 
-export function cacheKey(user: string, pluginId: string): string {
+function cacheKey(user: string, pluginId: string): string {
   return `${user}\u0000${pluginId}`;
 }
 
@@ -329,7 +329,7 @@ export function trimAnswers(
 }
 
 /** Answers may depend on grants, so a permission change drops them all. */
-export function dropCachedAnswers(): void {
+function dropCachedAnswers(): void {
   for (const [key, entry] of memory) {
     memory.set(key, { ...entry, answers: {} });
   }
@@ -349,7 +349,7 @@ function forgetServer(): void {
 }
 
 /** Logout: nothing of the last user stays behind. */
-export function clearRegistrationCache(): void {
+function clearRegistrationCache(): void {
   for (const timer of writes.values()) clearTimeout(timer);
   writes.clear();
   memory.clear();

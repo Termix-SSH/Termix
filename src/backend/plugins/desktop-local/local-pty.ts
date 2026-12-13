@@ -125,8 +125,8 @@ function loadNodePty(): NodePty {
   }
 }
 
-export const MAX_PTY_COLS = 500;
-export const MAX_PTY_ROWS = 300;
+const MAX_PTY_COLS = 500;
+const MAX_PTY_ROWS = 300;
 
 export function spawnLocalPty(options?: {
   cols?: number;

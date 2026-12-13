@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { SnippetHostContext } from "../../../types/snippets/variables.js";
 
-export interface PendingPrompt {
+interface PendingPrompt {
   snippet: { name: string; content: string };
   host: SnippetHostContext | null;
   settle: (values: Record<string, string> | null) => void;

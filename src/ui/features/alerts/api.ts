@@ -9,7 +9,7 @@ import type {
   Severity,
 } from "../../../types/alerts/types.js";
 
-export interface ItemQuery {
+interface ItemQuery {
   unread?: boolean;
   source?: string;
   severity?: Severity;
@@ -17,7 +17,7 @@ export interface ItemQuery {
   before?: number;
 }
 
-export interface ChannelInput {
+interface ChannelInput {
   name: string;
   type: ChannelType;
   config: Record<string, unknown>;

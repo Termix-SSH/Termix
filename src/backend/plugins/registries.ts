@@ -38,7 +38,7 @@ const MAX_ID_LENGTH = 40;
 const MAX_NAME_LENGTH = 80;
 const MAX_CUSTOM = 20;
 
-export interface CustomRegistry {
+interface CustomRegistry {
   id: string;
   name: string;
   url: string;
@@ -48,7 +48,7 @@ export interface CustomRegistry {
   addedAt: string;
 }
 
-export interface RegistriesConfig {
+interface RegistriesConfig {
   community: { enabled: boolean };
   custom: CustomRegistry[];
 }
@@ -191,7 +191,7 @@ export async function setSyncedRegistryKeys(
   await applyCustomKeys(await readRegistriesConfig());
 }
 
-export function customSource(entry: CustomRegistry): RegistrySource {
+function customSource(entry: CustomRegistry): RegistrySource {
   return {
     id: entry.id,
     name: entry.name,
@@ -222,7 +222,7 @@ export async function pinnedKeyOf(id: string): Promise<string | null> {
   return config.custom.find((entry) => entry.id === id)?.publicKey ?? null;
 }
 
-export interface RegistryPreview {
+interface RegistryPreview {
   id: string;
   name: string;
   url: string;

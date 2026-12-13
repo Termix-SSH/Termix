@@ -23,7 +23,7 @@ const JWT_PROTOCOL_PREFIX = "termix.jwt.";
 const LINKS_REFRESH_MS = 30_000;
 const SETTINGS_CACHE_MS = 5_000;
 
-export interface OriginHost {
+interface OriginHost {
   id: number;
   ip: string;
   port: number;

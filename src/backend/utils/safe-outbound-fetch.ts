@@ -225,7 +225,7 @@ export function createDnsLookupHook(
   };
 }
 
-export interface OutboundTlsOptions {
+interface OutboundTlsOptions {
   /** PEM bundle to trust instead of the system store (private CAs). */
   ca?: string;
   /**

@@ -8,7 +8,7 @@ import {
 import { keepAwake } from "../shared/keep-awake.js";
 
 /** What Object Storage's object-storage.files 1.x gives. */
-export interface ObjectStorageFiles {
+interface ObjectStorageFiles {
   accounts: () => Promise<Array<{ id: number; name: string }>>;
   buckets: (accountId: number) => Promise<string[]>;
   putText: (
@@ -27,9 +27,9 @@ export interface ObjectStorageFiles {
   remove: (accountId: number, bucket: string, key: string) => Promise<void>;
 }
 
-export type BackupSchedule = "off" | "daily" | "weekly";
+type BackupSchedule = "off" | "daily" | "weekly";
 
-export interface BackupConfig {
+interface BackupConfig {
   accountId: number;
   bucket: string;
   prefix: string;
@@ -44,7 +44,7 @@ export interface BackupConfig {
   nextRunAt: string | null;
 }
 
-export type BackupConfigView = Omit<BackupConfig, "passphraseSealed"> & {
+type BackupConfigView = Omit<BackupConfig, "passphraseSealed"> & {
   hasPassphrase: boolean;
 };
 
@@ -53,7 +53,7 @@ const FILE = /^termix-hosts-\d{8}-\d{6}\.json$/;
 const SERVICE = "object-storage.files"; // plugin-id-ok: optional service the Object Storage plugin provides
 const IMPORT_CHUNK = 100;
 
-export class BackupError extends Error {
+class BackupError extends Error {
   constructor(
     message: string,
     readonly status = 400,
@@ -87,7 +87,7 @@ export function nextBackupAt(
   return next.toISOString();
 }
 
-export function backupFileName(now = new Date()): string {
+function backupFileName(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
     `termix-hosts-${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}` +
@@ -370,7 +370,7 @@ export function createBackups(ctx: PluginContext) {
   };
 }
 
-export type Backups = ReturnType<typeof createBackups>;
+type Backups = ReturnType<typeof createBackups>;
 
 /** The routes for the bucket backup, under /backup. */
 export function registerBackupRoutes(

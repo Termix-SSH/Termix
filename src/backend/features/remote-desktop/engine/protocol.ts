@@ -28,7 +28,7 @@ export function encode(opcode: string, ...args: Arg[]): string {
   return `${out};`;
 }
 
-export interface Instruction {
+interface Instruction {
   opcode: string;
   args: string[];
 }

@@ -88,7 +88,7 @@ function propose(base: TileSlot[], id: string, proposal: Proposal) {
 const NO_DRAG =
   "button, a, input, select, textarea, label, [role=separator], [contenteditable=true], .tg-handle";
 
-export interface TileGridProps {
+interface TileGridProps {
   slots: TileSlot[];
   editMode: boolean;
   renderTile: (id: string) => ReactNode;

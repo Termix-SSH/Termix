@@ -34,7 +34,7 @@ export interface HostDefaultsContextValue {
 export const HostDefaultsContext =
   createContext<HostDefaultsContextValue | null>(null);
 
-export function useHostDefaults(): HostDefaultsContextValue | null {
+function useHostDefaults(): HostDefaultsContextValue | null {
   return useContext(HostDefaultsContext);
 }
 
@@ -47,16 +47,14 @@ export function useIsDefaultsEditor(): boolean {
  * A short key ("fontSize") is the calling plugin's own; core passes a full
  * one ("core.sshPort").
  */
-export function useDefaultKey(settingKey: string | undefined): string | null {
+function useDefaultKey(settingKey: string | undefined): string | null {
   const scope = usePluginScope();
   if (!settingKey) return null;
   if (settingKey.includes(".")) return settingKey;
   return scope ? `${scope}.${settingKey}` : null;
 }
 
-export function useSourceLabel(): (
-  source: HostDefaultSource | undefined,
-) => string {
+function useSourceLabel(): (source: HostDefaultSource | undefined) => string {
   const { t } = useTranslation();
   return (source) => {
     switch (source?.level) {

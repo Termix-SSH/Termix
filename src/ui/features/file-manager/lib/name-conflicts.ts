@@ -2,7 +2,7 @@ export type ConflictAction = "overwrite" | "skip" | "keep-both";
 export type ConflictChoice = { action: ConflictAction; applyToAll: boolean };
 export type NamedItem = { name: string; type: "file" | "directory" | "link" };
 export type NameConflict = { name: string; remaining: number };
-export type ConflictPrompt = (
+type ConflictPrompt = (
   conflict: NameConflict,
 ) => Promise<ConflictChoice | null>;
 

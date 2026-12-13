@@ -17,17 +17,6 @@ const IP_FAMILIES: readonly HostIpFamily[] = [
   "prefer-ipv6",
 ];
 
-export const SSH_OPTION_KEYS = [
-  "keepaliveInterval",
-  "keepaliveCountMax",
-  "allowLegacyAlgorithms",
-  "agentSocketPath",
-  "agentIdentity",
-  "agentForwarding",
-  "environmentVariables",
-  "ipFamily",
-] as const satisfies readonly (keyof HostSshOptions)[];
-
 function asObject(value: unknown): Record<string, unknown> | null {
   let parsed = value;
   if (typeof parsed === "string") {

@@ -99,7 +99,7 @@ export async function afterGoodStart(): Promise<void> {
   }
 }
 
-export interface AfterUpdateView {
+interface AfterUpdateView {
   fromVersion: string | null;
   decidedAt: string;
   builtIn: Array<{ id: string; name: string }>;

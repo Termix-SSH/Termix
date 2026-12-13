@@ -30,16 +30,16 @@ export const TOPIC_STATUS = "plugin.host-metrics.status";
 export const TOPIC_HEALTH_CHECK = "plugin.host-metrics.health-check";
 
 /** Where collection stands for a host, sent when it changes. */
-export type CollectionState =
+type CollectionState =
   "collecting" | "auth_failed" | "host_key_changed" | "unreachable";
 
-export interface SnapshotPayload {
+interface SnapshotPayload {
   hostId: number;
   ownerUserId: string;
   metrics: CollectedMetrics;
 }
 
-export interface CollectionStatusPayload {
+interface CollectionStatusPayload {
   hostId: number;
   ownerUserId: string;
   state: CollectionState;
@@ -52,7 +52,7 @@ interface Polled {
   stop: () => void;
 }
 
-export interface PollerDeps extends CollectDeps {
+interface PollerDeps extends CollectDeps {
   ctx: PluginContext;
   log: MetricsLogger;
   repository: HostMetricsRepository;
@@ -524,7 +524,7 @@ export class MetricsPoller {
 }
 
 /** Runs fn every ms, first after a random part of jitterMs. */
-export function everyWithJitter(
+function everyWithJitter(
   ms: number,
   jitterMs: number,
   fn: () => void,

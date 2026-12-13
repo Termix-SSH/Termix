@@ -12,7 +12,7 @@ import {
 
 const PLUGIN_ID = "docker";
 
-export interface DockerHostSettings {
+interface DockerHostSettings {
   enabled: boolean;
   runtime: ContainerRuntime;
   /** The CLI to call, without the sudo password. */
@@ -59,10 +59,10 @@ export async function withSudoPassword(
   return sudoPassword ? { ...cli, sudoPassword } : cli;
 }
 
-export const DEFAULT_STACKS_ROOT = "/opt/stacks";
+const DEFAULT_STACKS_ROOT = "/opt/stacks";
 const STACKS_ROOT_RE = /^\/[A-Za-z0-9_./-]*$/;
 
-export interface StacksHostSettings {
+interface StacksHostSettings {
   enabled: boolean;
   root: string;
 }

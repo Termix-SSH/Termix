@@ -1,6 +1,6 @@
 import { usePluginId, useTabs } from "@/app-api";
 
-export interface SnippetDisplaySettings {
+interface SnippetDisplaySettings {
   foldersCollapsed: boolean;
   showCommands: boolean;
   alwaysShowActions: boolean;

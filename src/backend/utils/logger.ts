@@ -7,7 +7,7 @@ import {
   type BufferedLevel,
 } from "./log-buffer.js";
 
-export type LogLevel = "debug" | "info" | "warn" | "error" | "success";
+type LogLevel = "debug" | "info" | "warn" | "error" | "success";
 
 const LOG_LEVEL_PRIORITY: Record<LogLevel, number> = {
   debug: 0,
@@ -36,7 +36,7 @@ if (envLogLevel && envLogLevel in LOG_LEVEL_PRIORITY) {
   globalLogLevel = envLogLevel as LogLevel;
 }
 
-export interface LogContext {
+interface LogContext {
   service?: string;
   /** Printed to the console only, never kept for the UI or a report. */
   private?: boolean;

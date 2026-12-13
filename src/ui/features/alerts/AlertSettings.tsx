@@ -21,10 +21,6 @@ export function useAlwaysShowActions() {
   return useSettings("user").values.alwaysShowActions === true;
 }
 
-export function readAlertSettings(values: Record<string, unknown>) {
-  return { alwaysShowActions: values.alwaysShowActions === true };
-}
-
 /** Opens this plugin's page in Settings. */
 export function useOpenSettingsPage() {
   const tabs = useTabs();

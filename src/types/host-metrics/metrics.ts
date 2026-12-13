@@ -159,8 +159,6 @@ export interface ListeningPort {
   process?: string;
 }
 
-export type { FirewallChain } from "./stats-widgets.js";
-
 /**
  * One 1s /proc sample from GET /host-metrics/managers/live/:id. Hosts with a
  * GPU also get its readings and when they were taken (ms since epoch).

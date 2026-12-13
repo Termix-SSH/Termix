@@ -19,13 +19,6 @@ import { registerOperations } from "./operations.js";
 import { startAutoStartTunnels } from "./autostart.js";
 import { registerC2SLocal } from "./c2s-local/local.js";
 import { createX11Apps, registerX11Routes } from "./x11-apps.js";
-
-export type {
-  TunnelsAccess,
-  TunnelForwardHandle,
-  TunnelForwardTarget,
-} from "./service.js";
-
 // Long enough for core's host settings migration, which runs right after
 // plugins activate, to have copied old saved tunnels into host settings, which
 // are then moved to the table here.
@@ -82,8 +75,4 @@ export async function activate(ctx: PluginContext) {
   ctx.disposables.add(() => clearTimeout(autostart));
 
   ctx.log.info("Tunnel routes mounted at /plugin-api/tunnels");
-}
-
-export async function deactivate() {
-  // Everything above was registered through ctx and is disposed by core.
 }

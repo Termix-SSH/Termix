@@ -4,17 +4,13 @@ import { useTranslation } from "react-i18next";
 import { Check } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { Input } from "@/components/input";
-import { Select2 } from "@/components/select2";
 import {
   ACCENT_PRESET_COLORS,
   applyAccentColor,
   applyFontSize,
   applyUiFont,
-  FONT_SIZES,
-  UI_FONTS,
 } from "@/lib/theme";
 import { changeAppLanguage, normalizeLanguageCode } from "@/i18n/i18n";
-import { LANGUAGES } from "@/i18n/languages";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
 import type { FontSizeId, ThemeId, UiFontId } from "@/types/ui-types";
 import {
@@ -26,7 +22,7 @@ import {
 } from "@/look/theme-registry";
 import { useChooseTheme } from "@/look/use-look-theme";
 
-export const DEFAULT_ACCENT = "#f59145";
+const DEFAULT_ACCENT = "#f59145";
 
 /** The built-in themes, with System first. Plugin themes come from useThemeOptions. */
 export const THEMES: { id: ThemeId; preview: string }[] = [
@@ -37,7 +33,7 @@ export const THEMES: { id: ThemeId; preview: string }[] = [
   })),
 ];
 
-export interface ThemeOption {
+interface ThemeOption {
   id: ThemeId;
   label: string;
   /** Null for System, which previews light and dark side by side. */
@@ -304,77 +300,5 @@ export function AccentPicker({
         <span className="shrink-0 text-[10px] text-muted-foreground">hex</span>
       </div>
     </div>
-  );
-}
-
-export function FontSizePicker({
-  value,
-  onChange,
-}: {
-  value: FontSizeId;
-  onChange: (id: FontSizeId) => void;
-}) {
-  return (
-    <div className="flex gap-1">
-      {FONT_SIZES.map((size) => (
-        <button
-          key={size.id}
-          type="button"
-          aria-pressed={value === size.id}
-          onClick={() => onChange(size.id)}
-          className={`flex-1 border py-1.5 text-[10px] font-bold transition-colors ${
-            value === size.id
-              ? "border-accent-brand/40 bg-accent-brand/10 text-accent-brand"
-              : "border-border text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          {size.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function UiFontSelect({
-  value,
-  onChange,
-}: {
-  value: UiFontId;
-  onChange: (id: UiFontId) => void;
-}) {
-  return (
-    <Select2
-      value={value}
-      onChange={(e) => onChange(e.target.value as UiFontId)}
-      className="w-full border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring"
-    >
-      {UI_FONTS.map((font) => (
-        <option key={font.id} value={font.id}>
-          {font.label}
-        </option>
-      ))}
-    </Select2>
-  );
-}
-
-export function LanguageSelect({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (code: string) => void;
-}) {
-  return (
-    <Select2
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="w-full border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring"
-    >
-      {LANGUAGES.map((lang) => (
-        <option key={lang.code} value={lang.code}>
-          {lang.label}
-        </option>
-      ))}
-    </Select2>
   );
 }

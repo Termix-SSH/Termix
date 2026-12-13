@@ -42,7 +42,7 @@ export interface LevelChangeInput {
   unset?: string[];
 }
 
-export interface ValidatedLevelChange {
+interface ValidatedLevelChange {
   set: Map<string, unknown>;
   unset: Set<string>;
   errors: Record<string, string>;

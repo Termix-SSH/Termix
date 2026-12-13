@@ -13,9 +13,6 @@ import { newSessionId, supportsMetrics } from "./helpers.js";
 import { createHealthRecorder } from "./managers/health.js";
 import { createHealthAlerts, HealthScheduler } from "./health-scheduler.js";
 
-export type { MetricsCollectorV1 } from "./collectors.js";
-export type { CollectionStatusPayload, SnapshotPayload } from "./poller.js";
-
 /** The "host-metrics.viewers" service, version 1. Runs as the caller's user. */
 export interface MetricsViewersV1 {
   register: (
@@ -145,5 +142,3 @@ export async function activate(ctx: PluginContext) {
 
   ctx.log.info("Host Metrics mounted at /plugin-api/host-metrics");
 }
-
-export async function deactivate() {}

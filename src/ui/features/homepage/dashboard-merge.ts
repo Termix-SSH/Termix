@@ -6,7 +6,7 @@ import { slotsForItems } from "./grid-layout";
 export const HOMEPAGE_CARD = "homepage_item";
 
 /** Dashboard cards that only showed the Homepage, now on the grid itself. */
-export const RETIRED_CARDS = new Set(["homepage_preview"]);
+const RETIRED_CARDS = new Set(["homepage_preview"]);
 
 /** Height counted for a card that sizes itself, when finding the bottom. */
 const MEASURED_HEIGHT = 360;
@@ -31,7 +31,7 @@ export function homepageItemId(card: { id: string; key: string }) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-export function homepageCard(slot: TileSlot): DashboardCard {
+function homepageCard(slot: TileSlot): DashboardCard {
   return {
     key: homepageCardKey(Number(slot.id)),
     id: HOMEPAGE_CARD,

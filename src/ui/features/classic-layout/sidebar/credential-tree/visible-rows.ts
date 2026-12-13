@@ -25,7 +25,7 @@ function credentialMatchesQuery(cred: Credential, query: string) {
   );
 }
 
-export type VirtualRow = {
+type VirtualRow = {
   item: Credential | CredentialFolder;
   depth: number;
 };

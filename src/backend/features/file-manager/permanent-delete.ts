@@ -13,8 +13,8 @@ import { removeTree } from "./trash-service.js";
 import { buildDeleteCommand, quotePosixPath } from "./operation-commands.js";
 import { isWindowsSftpPath } from "./transfer-paths.js";
 
-export type RemoveItem = { path: string; isDirectory: boolean };
-export type RemoveResult = {
+type RemoveItem = { path: string; isDirectory: boolean };
+type RemoveResult = {
   path: string;
   error?: string;
   needsSudo?: boolean;

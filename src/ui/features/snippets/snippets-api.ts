@@ -1,7 +1,7 @@
 import type { PluginApiClient } from "@/app-api";
 import type { Snippet, SnippetAccessEntry, SnippetFolder } from "./types";
 
-export interface NewSnippetInput {
+interface NewSnippetInput {
   name: string;
   content: string;
   description?: string | null;
@@ -11,7 +11,7 @@ export interface NewSnippetInput {
   isNote?: boolean;
 }
 
-export interface SnippetUpdateInput {
+interface SnippetUpdateInput {
   name?: string;
   content?: string;
   description?: string | null;
@@ -21,13 +21,13 @@ export interface SnippetUpdateInput {
   isNote?: boolean;
 }
 
-export interface SnippetReorderUpdate {
+interface SnippetReorderUpdate {
   id: number;
   order: number;
   folder?: string;
 }
 
-export interface SnippetExecutionResult {
+interface SnippetExecutionResult {
   success: boolean;
   exitCode?: number | null;
   output: string;

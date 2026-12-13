@@ -95,9 +95,3 @@ export function useInterfaceDefaults() {
     },
   };
 }
-
-/** For tests. */
-export function resetInterfaceDefaults() {
-  state = { defaults: null, roles: [], loaded: false };
-  loading = null;
-}

@@ -129,10 +129,6 @@ export interface LinkedAccountInfo {
   status: string;
 }
 
-interface UserCount {
-  count: number;
-}
-
 type ElectronApi = {
   isElectron?: boolean;
   getSetting?: (key: string) => Promise<string | null | undefined>;
@@ -294,36 +290,6 @@ function clearClientAuthState(): void {
       ? "jwt=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; Secure; SameSite=Lax"
       : "jwt=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax";
   }
-}
-
-export function isCurrentAuthInvalidationError(error: unknown): boolean {
-  const authError = error as {
-    __staleAuthInvalidation?: boolean;
-  };
-
-  if (authError.__staleAuthInvalidation) {
-    return false;
-  }
-
-  const axiosError = error as AxiosError;
-  const apiError = error as ApiError;
-  const responseData = axiosError.response?.data as
-    Record<string, unknown> | undefined;
-  const errorCode = responseData?.code || apiError.code;
-  const errorMessage = responseData?.error || apiError.message;
-  const status = axiosError.response?.status || apiError.status;
-  const isMissingAuthenticationToken =
-    errorMessage === "Missing authentication token";
-
-  return (
-    status === 401 &&
-    (errorCode === "SESSION_EXPIRED" ||
-      errorCode === "SESSION_NOT_FOUND" ||
-      (errorCode === "AUTH_REQUIRED" && userWasAuthenticated) ||
-      errorMessage === "Invalid token" ||
-      (errorMessage === "Authentication required" && userWasAuthenticated) ||
-      (isMissingAuthenticationToken && userWasAuthenticated))
-  );
 }
 
 function createApiInstance(
@@ -928,17 +894,11 @@ export {
   type DeviceLogin,
   type HostPolicy,
   deleteSSHHost,
-  getSSHHostById,
-  testProxyConnection,
 } from "@/api/ssh-host-management-api";
 
 export {
   getAllServerStatuses,
   hostStatusChecksOff,
-  getServerStatusById,
-  refreshServerPolling,
-  getStatusCheckSettings,
-  updateStatusCheckSettings,
 } from "@/api/host-status-api";
 
 export {
@@ -960,7 +920,6 @@ export {
   updateSessionTimeout,
   getHttpsSettings,
   updateHttpsSettings,
-  type HttpsSettings,
 } from "@/api/settings-api";
 
 // ============================================================================
@@ -1087,17 +1046,6 @@ export async function getCurrentToken(): Promise<string | null> {
   }
 }
 
-export async function unlockUserData(
-  password: string,
-): Promise<{ success: boolean; message: string }> {
-  try {
-    const response = await authApi.post("/users/unlock-data", { password });
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "unlock user data");
-  }
-}
-
 export async function getRegistrationAllowed(): Promise<{ allowed: boolean }> {
   try {
     const response = await authApi.get("/users/registration-allowed");
@@ -1146,7 +1094,7 @@ let desktopAutoSessionRequest: Promise<DesktopAutoSessionOutcome> | null = null;
 // (connection refused, timeout, 5xx) most likely means the embedded
 // backend process hasn't finished booting yet, which is routine on a cold
 // first launch, so it's worth retrying rather than treated as final.
-export type DesktopAutoSessionOutcome =
+type DesktopAutoSessionOutcome =
   | { kind: "success"; data: AuthResponse }
   | { kind: "declined" }
   | { kind: "retry" };
@@ -1187,15 +1135,6 @@ export async function requestDesktopAutoSession(): Promise<DesktopAutoSessionOut
     return await desktopAutoSessionRequest;
   } finally {
     desktopAutoSessionRequest = null;
-  }
-}
-
-export async function getUserCount(): Promise<UserCount> {
-  try {
-    const response = await authApi.get("/users/count");
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch user count");
   }
 }
 
@@ -1263,7 +1202,6 @@ export {
   revokeSession,
   revokeAllUserSessions,
   createApiKey,
-  createMyApiKey,
   getApiKeys,
   deleteApiKey,
   makeUserAdmin,
@@ -1274,10 +1212,8 @@ export {
   getExternalAutoProvision,
   updateExternalAutoProvision,
   getCredentialStorage,
-  getHostKeyPolicy,
   getSecondFactorAfterExternalLogin,
   updateCredentialStorage,
-  updateHostKeyPolicy,
   updateSecondFactorAfterExternalLogin,
   updatePasswordLoginAllowed,
   getPasswordResetAllowed,
@@ -1286,47 +1222,10 @@ export {
   adminExportUserData,
   type ApiKey,
   type CreatedApiKey,
-  getMyApiKeys,
-  revokeMyApiKey,
-  revokeAllMyApiKeys,
-  revokeEveryoneSessions,
   isAdminHoldTicket,
-  getAdminHoldSettings,
-  setAdminHoldMinutes,
-  getAdminHolds,
-  cancelAdminHold,
-  type AdminHoldTicket,
-  type AdminHoldSettings,
-  type AdminHold,
 } from "@/api/user-management-api";
 
-export {
-  disableUser,
-  enableUser,
-  updateMyProfile,
-  adminUpdateUserProfile,
-  getAdminHostBypass,
-  updateAdminHostBypass,
-  getExternalSignupApproval,
-  updateExternalSignupApproval,
-  listUserInvites,
-  createUserInvite,
-  revokeUserInvite,
-  checkUserInvite,
-  acceptUserInvite,
-  inviteLink,
-  getAccessReview,
-  downloadAccessReviewCsv,
-  type UserStatusFilter,
-  type UserProfile,
-  type UserProfileUpdate,
-  type UserInvite,
-  type NewUserInvite,
-  type CreatedUserInvite,
-  type AccessKind,
-  type AccessReviewRow,
-  type AccessReviewFilter,
-} from "@/api/user-lifecycle-api";
+export { checkUserInvite, acceptUserInvite } from "@/api/user-lifecycle-api";
 
 // ADMIN USER DATA MANAGEMENT
 // ============================================================================
@@ -1338,31 +1237,22 @@ export {
   adminDeleteUserHost,
   adminGetHostPassword,
   adminGetUserCredentials,
-  adminGetUserCredentialDetails,
   adminCreateUserCredential,
   adminUpdateUserCredential,
   adminDeleteUserCredential,
 } from "@/api/admin-user-data-api";
 
-export {
-  getReleasesRSS,
-  getVersionInfo,
-  releaseUrlFrom,
-  getDatabaseHealth,
-} from "@/api/system-status-api";
+export { releaseUrlFrom } from "@/api/system-status-api";
 
 // SSH CREDENTIALS MANAGEMENT
 // ============================================================================
 
 export {
-  getCredentials,
   getCredentialDetails,
   createCredential,
   updateCredential,
   duplicateCredential,
   deleteCredential,
-  getCredentialHosts,
-  getCredentialFolders,
   getHostPassword,
   renameFolder,
   getSSHFolders,
@@ -1374,13 +1264,7 @@ export {
 } from "@/api/credentials-api";
 
 // ============================================================================
-export type { UptimeInfo, RecentActivityItem } from "@/api/dashboard-api";
-export {
-  getUptime,
-  getRecentActivity,
-  logActivity,
-  resetRecentActivity,
-} from "@/api/dashboard-api";
+export { resetRecentActivity } from "@/api/dashboard-api";
 
 // ============================================================================
 export {
@@ -1393,7 +1277,6 @@ export {
 // ============================================================================
 
 export {
-  getRoles,
   createRole,
   updateRole,
   deleteRole,
@@ -1407,21 +1290,12 @@ export {
   revokeHostAccess,
   getHostAuthOverride,
   setHostAuthOverride,
-  getFolderAuthOverride,
-  setFolderAuthOverride,
   getPermissionsCatalog,
-  getSharedHosts,
 } from "@/api/rbac-api";
-export type {
-  SharePermissionLevel,
-  ShareTarget,
-  PermissionCatalogEntry,
-  PermissionCatalogItem,
-} from "@/api/rbac-api";
+export type { PermissionCatalogEntry } from "@/api/rbac-api";
 
 export {
   getOpenTabs,
-  syncOpenTabs,
   deleteOpenTab,
   patchOpenTab,
   addOpenTab,
@@ -1429,8 +1303,6 @@ export {
   getUserPreferences,
   saveUserPreferences,
   type OpenTabRecord,
-  type OpenTabSyncPayload,
-  type OpenTabUpsertPayload,
   type ActiveSessionInfo,
   type UserPreferences,
 } from "@/api/open-tabs-api";

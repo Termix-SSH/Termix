@@ -3,7 +3,7 @@ import {
   runAdaptiveBackgroundTask,
 } from "@/lib/adaptive-resource-budget";
 
-export type FilePreviewKind =
+type FilePreviewKind =
   | "image"
   | "video"
   | "audio"

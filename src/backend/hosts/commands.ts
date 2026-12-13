@@ -1,19 +1,6 @@
-/**
- * Generic host command helpers: platform detection, package manager actions
- * and the shell-argument validators that guard them.
- *
- * Pure functions and thin ssh2 wrappers, no core imports. fleets and
- * host-metrics both build their platform/package features on this instead of
- * duplicating it or reaching into core.
- *
- * A plugin passes the `Client` it got from ctx.ssh.connect/withConnection.
- */
-
-export type { Client, ClientChannel } from "ssh2";
 import type { Client, ClientChannel } from "ssh2";
 // Homebrew and OrbStack paths a non-interactive shell misses.
 import { EXTRA_PATH_DIRS } from "./scripts/docker.js";
-export { EXTRA_PATH_DIRS };
 
 export interface ExecResult {
   stdout: string;
@@ -142,9 +129,9 @@ export function execCommand(
   });
 }
 
-export type PackageManager = "apt" | "dnf" | "yum" | "pacman" | null;
+type PackageManager = "apt" | "dnf" | "yum" | "pacman" | null;
 
-export interface PlatformInfo {
+interface PlatformInfo {
   hasSystemd: boolean;
   pkg: PackageManager;
   hasCertbot: boolean;
@@ -162,7 +149,7 @@ const DOCKER_PROBE =
  * Single probe that reports which tooling is available. Each line is
  * "key=value" so the parser is trivial and order-independent.
  */
-export const PLATFORM_PROBE_COMMAND = [
+const PLATFORM_PROBE_COMMAND = [
   `PATH="${EXTRA_PATH_DIRS}:$PATH"`,
   "echo systemd=$(command -v systemctl >/dev/null 2>&1 && echo 1 || echo 0)",
   "echo apt=$(command -v apt-get >/dev/null 2>&1 && echo 1 || echo 0)",
@@ -213,7 +200,7 @@ export type HostPlatform = "darwin" | "linux" | "windows" | "other";
 // PowerShell), so scripts are sent base64-encoded via -EncodedCommand -
 // that avoids every cmd.exe quoting/escaping pitfall entirely, since the
 // argument ends up being plain alphanumeric text with no shell metacharacters.
-export function encodePowerShellCommand(script: string): string {
+function encodePowerShellCommand(script: string): string {
   return Buffer.from(script, "utf16le").toString("base64");
 }
 
@@ -253,7 +240,7 @@ export async function detectHostPlatform(
   return "other";
 }
 
-export interface UpgradablePackage {
+interface UpgradablePackage {
   name: string;
   currentVersion?: string;
   newVersion?: string;
@@ -306,7 +293,7 @@ export function parseUpgradable(
   return out;
 }
 
-export type PackageAction = "upgrade-all" | "install" | "upgrade";
+type PackageAction = "upgrade-all" | "install" | "upgrade";
 
 export function buildPackageActionCommand(
   pkg: PackageManager,
@@ -360,7 +347,7 @@ export function isValidPackageName(pkg: unknown): pkg is string {
   return typeof pkg === "string" && pkg.length <= 128 && PACKAGE_RE.test(pkg);
 }
 
-export type ElevationErrorCode = "SUDO_REQUIRED" | "SUDO_FAILED" | "NOT_SUDOER";
+type ElevationErrorCode = "SUDO_REQUIRED" | "SUDO_FAILED" | "NOT_SUDOER";
 
 export class ElevationError extends Error {
   code: ElevationErrorCode;
@@ -371,7 +358,7 @@ export class ElevationError extends Error {
   }
 }
 
-export interface ElevatedResult {
+interface ElevatedResult {
   stdout: string;
   stderr: string;
   code: number | null;

@@ -13,9 +13,6 @@ export const CORE_ONBOARDING_STEPS = {
   "desktop-updates": 1,
   security: 1,
 } as const;
-
-export type CoreOnboardingStepKey = keyof typeof CORE_ONBOARDING_STEPS;
-
 /**
  * What a user who finished the old single-version onboarding counts as
  * having seen. Frozen on purpose: a later bump in CORE_ONBOARDING_STEPS must
@@ -35,7 +32,7 @@ export function pluginStepKey(pluginId: string, id: string): string {
   return `${pluginId}:${id}`;
 }
 
-export function isValidSeenEntry(key: string, version: unknown): boolean {
+function isValidSeenEntry(key: string, version: unknown): boolean {
   return (
     typeof key === "string" &&
     key.length > 0 &&

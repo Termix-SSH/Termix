@@ -1,7 +1,7 @@
 import type { FileItem } from "../host-types";
 import { createKeyedRequestCache } from "./keyed-request-cache";
 
-export interface FileListResult {
+interface FileListResult {
   files: FileItem[];
   path: string;
 }

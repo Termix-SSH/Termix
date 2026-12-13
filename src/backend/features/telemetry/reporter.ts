@@ -10,13 +10,13 @@ export const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
 const STATE_KEY = "state";
 
-export interface ReporterState {
+interface ReporterState {
   lastSentAt: string | null;
   lastAttemptAt: string | null;
   lastError: string | null;
 }
 
-export type SendResult =
+type SendResult =
   { sent: true } | { sent: false; reason: "disabled" | "not-due" };
 
 type Env = Record<string, string | undefined>;

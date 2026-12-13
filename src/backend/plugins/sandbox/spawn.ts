@@ -29,7 +29,7 @@ import {
 
 export const SANDBOX_MESSAGE = "tmx-sandbox";
 
-export interface SpawnRequest {
+interface SpawnRequest {
   pluginId: string;
   /** The child runtime script. */
   runtimePath: string;
@@ -50,9 +50,9 @@ export interface SpawnedChild {
   kill(): void;
 }
 
-export type SpawnMode = "fork" | "launcher" | "electron";
+type SpawnMode = "fork" | "launcher" | "electron";
 
-export interface Spawner {
+interface Spawner {
   readonly mode: SpawnMode;
   spawn(request: SpawnRequest): Promise<SpawnedChild>;
 }
@@ -82,7 +82,7 @@ function splitLines(
 }
 
 /** core forks the child. */
-export const forkSpawner: Spawner = {
+const forkSpawner: Spawner = {
   mode: "fork",
   async spawn(request) {
     const fs = await import("node:fs");

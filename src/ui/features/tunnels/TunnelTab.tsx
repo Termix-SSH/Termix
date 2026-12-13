@@ -60,7 +60,7 @@ import { TunnelEditorView } from "./TunnelEditorView";
 import { docsUrl } from "./docs";
 
 // The orange add button with a light orange fill, used for every add action.
-export type StatusLabel =
+type StatusLabel =
   "CONNECTED" | "CONNECTING" | "ERROR" | "WAITING" | "DISCONNECTED";
 
 export function statusLabel(status: TunnelStatus | undefined): StatusLabel {

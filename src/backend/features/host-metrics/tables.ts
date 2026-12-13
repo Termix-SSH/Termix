@@ -131,11 +131,3 @@ export const layoutTemplates = defineTable(
     ],
   },
 );
-
-export const tables = [
-  hostMetricsPreferences,
-  hostHealthChecks,
-  hostHealthHistory,
-  hostMetricsHistory,
-  layoutTemplates,
-];

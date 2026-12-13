@@ -9,7 +9,7 @@ import type { RemoteDesktopLogger } from "./log.js";
 import type { RemoteSessions } from "./sessions.js";
 import type { GuacamoleTokenService } from "./token-service.js";
 
-export interface ConsoleRequest {
+interface ConsoleRequest {
   /** The SSH host the display is reached through. */
   hostId: number;
   /** The address as that host sees it, 127.0.0.1 by default. */
@@ -18,7 +18,7 @@ export interface ConsoleRequest {
   password?: string;
 }
 
-export interface ConsoleDeps {
+interface ConsoleDeps {
   ctx: PluginContext;
   log: RemoteDesktopLogger;
   tokens: GuacamoleTokenService;

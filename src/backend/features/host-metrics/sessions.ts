@@ -3,7 +3,7 @@ import type { PluginSchedule } from "../../plugins/sdk/backend.js";
 import type { MetricsLogger } from "./log.js";
 
 /** A connection a person opened from the tab, reused by polling. */
-export interface MetricsSession {
+interface MetricsSession {
   client: Client;
   isConnected: boolean;
   lastActive: number;
@@ -14,7 +14,7 @@ export interface MetricsSession {
 }
 
 /** A connection waiting for the TOTP code the person is typing. */
-export interface PendingTOTPSession {
+interface PendingTOTPSession {
   client: Client;
   finish: (responses: string[]) => void;
   config: ConnectConfig;

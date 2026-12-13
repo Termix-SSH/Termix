@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { useState, useCallback, useRef } from "react";
 
-export interface WindowInstance {
+interface WindowInstance {
   id: string;
   title: string;
   component: React.ReactNode | ((windowId: string) => React.ReactNode);

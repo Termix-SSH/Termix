@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
-export interface TabStripItem {
+interface TabStripItem {
   id: string;
   label: string;
   icon?: ReactNode;

@@ -8,8 +8,8 @@ import { syncConflicts, syncRecords } from "../database/db/schema.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
 import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
 
-export type SyncRecord = typeof syncRecords.$inferSelect;
-export type SyncConflict = typeof syncConflicts.$inferSelect;
+type SyncRecord = typeof syncRecords.$inferSelect;
+type SyncConflict = typeof syncConflicts.$inferSelect;
 
 export function recordKey(entityType: string, syncId: string): string {
   return `${entityType}\u0000${syncId}`;
@@ -58,7 +58,7 @@ export async function getRecord(
   return row ?? null;
 }
 
-export interface RecordValues {
+interface RecordValues {
   revision: number;
   seq?: number;
   hash: string | null;
@@ -186,11 +186,6 @@ export async function allocateSeq(): Promise<number> {
     nextSeq = (Number.isFinite(max) ? max : 0) + 1;
   }
   return nextSeq++;
-}
-
-/** Test seam. */
-export function resetSeqAllocator(): void {
-  nextSeq = null;
 }
 
 export async function saveConflict(

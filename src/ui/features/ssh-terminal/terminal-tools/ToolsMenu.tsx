@@ -40,7 +40,7 @@ export interface ToolEntry {
   run: () => void;
 }
 
-export interface ToolContext {
+interface ToolContext {
   /** Tab id. Embedded terminals have none, so they can't join a broadcast. */
   sessionId?: string;
   hostName: string;

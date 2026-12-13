@@ -179,7 +179,7 @@ const PanelAsTab = memo(function PanelAsTab({
 
 function noop() {}
 
-export interface TabRenderContext {
+interface TabRenderContext {
   shell: TabShellCallbacks;
   /** The terminal a panel shown as a tab sends commands to. */
   panelTargetTab?: Tab;

@@ -12,14 +12,14 @@ export interface PresetRecord {
   updatedAt: string;
 }
 
-export interface PresetCreateInput {
+interface PresetCreateInput {
   name: string;
   config: string;
   platform?: string | null;
   computerName?: string | null;
 }
 
-export type PresetUpdateInput = Partial<PresetCreateInput>;
+type PresetUpdateInput = Partial<PresetCreateInput>;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // The table comes from ctx.db.define, which the SDK hands back untyped, and

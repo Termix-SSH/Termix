@@ -33,7 +33,7 @@ const PUSH_PROMPT_PATTERN =
 const TOTP_PATTERN =
   /verification code|verification_code|token|otp|2fa|authenticator|google.*auth/i;
 
-export interface KeyboardInteractiveRound {
+interface KeyboardInteractiveRound {
   name: string;
   instructions: string;
   prompts: KeyboardInteractivePrompt[];

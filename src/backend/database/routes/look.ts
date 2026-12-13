@@ -12,8 +12,8 @@ import {
 import { safeModeOn } from "../../plugins/safe-mode.js";
 
 /** The admin's default theme, in the settings table. */
-export const THEME_SETTING = "ui.theme";
-export const THEME_ID_PATTERN = /^[a-z][a-z0-9-]{1,39}$/;
+const THEME_SETTING = "ui.theme";
+const THEME_ID_PATTERN = /^[a-z][a-z0-9-]{1,39}$/;
 
 const router = express.Router();
 const authManager = AuthManager.getInstance();

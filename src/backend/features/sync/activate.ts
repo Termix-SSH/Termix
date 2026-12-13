@@ -15,7 +15,7 @@ import { registerOriginTransport } from "./origin-transport.js";
 
 const SITE_REFRESH_MS = 60_000;
 
-export interface ActivateOptions {
+interface ActivateOptions {
   /** The plugin was off before core took it over, so device sync starts off. */
   pluginWasOff?: boolean;
 }

@@ -83,9 +83,9 @@ function useTerminalClientSettings(): TerminalClientSettings | null {
   return value;
 }
 
-export type ResolvedTerminalConfig = TerminalAppearance & TerminalBehavior;
+type ResolvedTerminalConfig = TerminalAppearance & TerminalBehavior;
 
-export interface TerminalSettingsForHost {
+interface TerminalSettingsForHost {
   config: ResolvedTerminalConfig;
   user: TerminalUserSettings;
 }

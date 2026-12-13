@@ -3,12 +3,12 @@ import {
   type TouchInputSettings,
 } from "../../../../types/ssh-terminal/touch-input-settings";
 
-export interface TouchWheelPoint {
+interface TouchWheelPoint {
   clientX: number;
   clientY: number;
 }
 
-export interface SyntheticWheelInput extends TouchWheelPoint {
+interface SyntheticWheelInput extends TouchWheelPoint {
   deltaY: number;
   deltaMode: number;
 }

@@ -4,7 +4,7 @@ import { pipeCommandDownload } from "./command-download.js";
 import { contentDisposition } from "./download-routes.js";
 import { execChannel, type SSHSession } from "./session.js";
 
-export type FolderArchiveFormat = "zip" | "tar.gz";
+type FolderArchiveFormat = "zip" | "tar.gz";
 
 interface FolderDownloadDeps {
   ctx: PluginContext;

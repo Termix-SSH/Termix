@@ -3,7 +3,7 @@ import WebSocket, { createWebSocketStream } from "ws";
 import { isRedactedSecret } from "../../plugins/sdk/settings.js";
 import { HOST_KEYS } from "./settings.js";
 
-export interface CloudflareTunnelOptions {
+interface CloudflareTunnelOptions {
   hostname: string;
   port?: number;
   protocol?: "ws" | "wss";
@@ -13,7 +13,7 @@ export interface CloudflareTunnelOptions {
   log?: (level: "info" | "warning" | "error", message: string) => void;
 }
 
-export interface NormalizedTunnelEndpoint {
+interface NormalizedTunnelEndpoint {
   hostname: string;
   port: number;
 }
@@ -240,7 +240,7 @@ function createWebSocketTunnelStream(options: {
   });
 }
 
-export interface TunnelSettings {
+interface TunnelSettings {
   enabled: boolean;
   hostname: string;
   port: number;

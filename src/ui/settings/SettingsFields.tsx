@@ -30,7 +30,7 @@ import {
   useSettingsComponents,
 } from "./settings-components";
 
-export interface SettingsFieldProps {
+interface SettingsFieldProps {
   pluginId: string;
   field: PluginSettingsField;
   values: Record<string, unknown>;

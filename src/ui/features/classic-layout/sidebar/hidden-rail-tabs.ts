@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
 
-export const HIDDEN_RAIL_TABS_EVENT = "hiddenRailTabsChanged";
+const HIDDEN_RAIL_TABS_EVENT = "hiddenRailTabsChanged";
 
 export function readHiddenRailTabs(): Set<string> {
   try {
@@ -19,9 +19,7 @@ export function readHiddenRailTabs(): Set<string> {
  * Navigation toggles in settings and presets all go through here, so they
  * never disagree. Saved to the account when settings sync to the cloud.
  */
-export async function writeHiddenRailTabs(
-  next: Iterable<string>,
-): Promise<void> {
+async function writeHiddenRailTabs(next: Iterable<string>): Promise<void> {
   const serialized = JSON.stringify([...next]);
   try {
     localStorage.setItem("hiddenRailTabs", serialized);

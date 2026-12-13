@@ -22,7 +22,7 @@ interface TabWatch {
   unsubscribe: () => void;
 }
 
-export type WatchAlertSender = (
+type WatchAlertSender = (
   sessionId: string,
   rule: WatchRule,
   hit: WatchHit,

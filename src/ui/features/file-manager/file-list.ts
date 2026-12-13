@@ -1,6 +1,6 @@
 import type { FileItem } from "./host-types";
 
-export type SortBy = "name" | "modified" | "size";
+type SortBy = "name" | "modified" | "size";
 
 /** A folder, or a link that points at one. */
 export function isFolderLike(file: {

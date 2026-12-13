@@ -10,7 +10,7 @@ const COLLECTORS_SERVICE = "host-metrics.collectors";
  * owner, and its result lands in the snapshot under `extra[<name>]`. A
  * collector that throws is skipped for that sample.
  */
-export interface MetricsCollectorV1 {
+interface MetricsCollectorV1 {
   /** Collectors run in their own process, so they connect to the host themselves. */
   collect: (hostId: number) => Promise<unknown>;
 }

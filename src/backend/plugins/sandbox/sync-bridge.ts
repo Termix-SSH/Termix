@@ -15,13 +15,13 @@ type AnyFn = (...args: unknown[]) => unknown;
 const HOST = "sync.host"; // plugin-id-ok: ctx.sync is a core namespace
 const PROVIDE = "sync.provide"; // plugin-id-ok: ctx.sync is a core namespace
 
-export interface LiveRequest {
+interface LiveRequest {
   req: Request;
   res: Response;
   handedOff: boolean;
 }
 
-export interface SyncBridgeDeps {
+interface SyncBridgeDeps {
   endpoint: Endpoint;
   host: () => PluginSyncHost;
   live: (token: string | undefined) => LiveRequest | undefined;
@@ -32,7 +32,7 @@ export interface SyncBridgeDeps {
   cookiePrefix: string;
 }
 
-export class SyncBridgeError extends Error {
+class SyncBridgeError extends Error {
   constructor(
     message: string,
     readonly code: string,
@@ -43,7 +43,7 @@ export class SyncBridgeError extends Error {
 }
 
 /** sync.host paths answered by the real host as they are. */
-export const SYNC_HOST_DATA_PATHS = [
+const SYNC_HOST_DATA_PATHS = [
   "info.appName",
   "entities.list",
   "entities.get",

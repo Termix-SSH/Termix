@@ -15,7 +15,7 @@ import { createCurrentPluginRepository } from "../database/repositories/factory.
 
 const PLUGIN_ID = "opkssh";
 
-export interface OpksshConfigMigrationResult {
+interface OpksshConfigMigrationResult {
   copied: boolean;
 }
 

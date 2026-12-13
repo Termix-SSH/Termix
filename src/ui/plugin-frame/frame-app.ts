@@ -27,12 +27,6 @@ import { isElectron } from "@/lib/electron";
 /** A plugin component, keyed for the shell to ask for it again. */
 const components = new Map<string, ComponentType<Record<string, unknown>>>();
 
-export function frameComponent(
-  key: string,
-): ComponentType<Record<string, unknown>> | undefined {
-  return components.get(key);
-}
-
 /**
  * A plugin may register a view a moment after activate returns, for example
  * once it has asked its backend whether the feature is on. Waits for it.
@@ -50,12 +44,7 @@ export async function whenFrameComponent(
   }
 }
 
-/** Keys of the plugin's components that start with a prefix, in order. */
-export function frameComponentKeys(prefix: string): string[] {
-  return [...components.keys()].filter((key) => key.startsWith(prefix));
-}
-
-export interface FrameAppHost {
+interface FrameAppHost {
   pluginId: string;
   role: FrameRole;
   manifest: PluginManifest;

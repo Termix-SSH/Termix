@@ -273,7 +273,7 @@ export function visibleSettingsPages(
   );
 }
 
-export interface SettingsSearchHit {
+interface SettingsSearchHit {
   page: SettingsPage;
   /** The first matching phrase, to show under the page name. */
   match: string;

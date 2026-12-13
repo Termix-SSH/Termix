@@ -4,7 +4,7 @@ import { RefreshCw, AlertTriangle, Search } from "lucide-react";
 import { Button } from "@/components/button";
 import { MetricCard } from "@/components/metric-card";
 
-export interface ManagerCardError {
+interface ManagerCardError {
   message: string;
   code?: string;
 }

@@ -69,7 +69,7 @@ const TUPLE_KEYS = ["name", "ip", "port", "username", "connectionType"];
  * Keys inside a plugin's JSON host settings that hold secrets, per plugin and
  * field, from each manifest's `secretKeys`.
  */
-export type PluginSecretKeys = Record<string, Record<string, string[]>>;
+type PluginSecretKeys = Record<string, Record<string, string[]>>;
 
 /** Reads the secret keys the plugins declare in their host settings. */
 export function pluginSecretKeys(

@@ -8,10 +8,10 @@ import {
 import type { DatabaseContext } from "./database-context.js";
 import { insertReturning } from "./returning.js";
 
-export type CredentialAccessRecord = typeof credentialAccess.$inferSelect;
-export type CredentialPermissionLevel = "use" | "manage";
+type CredentialAccessRecord = typeof credentialAccess.$inferSelect;
+type CredentialPermissionLevel = "use" | "manage";
 
-export interface CredentialAccessListItem extends CredentialAccessRecord {
+interface CredentialAccessListItem extends CredentialAccessRecord {
   targetType: "user" | "role";
   username: string | null;
   roleName: string | null;
@@ -19,11 +19,11 @@ export interface CredentialAccessListItem extends CredentialAccessRecord {
   grantedByUsername: string | null;
 }
 
-export type CredentialAccessTarget =
+type CredentialAccessTarget =
   | { targetType: "user"; targetUserId: string }
   | { targetType: "role"; targetRoleId: number };
 
-export interface UpsertCredentialAccessInput {
+interface UpsertCredentialAccessInput {
   credentialId: number;
   grantedBy: string;
   permissionLevel: CredentialPermissionLevel;
@@ -32,7 +32,7 @@ export interface UpsertCredentialAccessInput {
 }
 
 /** A credential shared with the caller, with the grant that admits them. */
-export interface SharedCredentialGrant {
+interface SharedCredentialGrant {
   accessId: number;
   credentialId: number;
   ownerId: string;

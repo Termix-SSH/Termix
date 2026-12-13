@@ -32,7 +32,7 @@ import {
  * Inside a sandboxed plugin frame there is no login cookie: the frame reaches
  * its own plugin with a short token instead. The frame runtime sets this.
  */
-export interface FrameTransport {
+interface FrameTransport {
   api: (pluginId: string) => AxiosInstance;
   fetch: (
     pluginId: string,
@@ -99,34 +99,6 @@ export function createPluginApi(pluginId: string): AxiosInstance {
           );
       }
 
-      return value.bind(target);
-    },
-  }) as AxiosInstance;
-}
-
-/**
- * An axios client rooted at core's /operations routes: the action catalog,
- * runs, approvals, events, signals and cross host resources.
- */
-export function createOperationsApi(): AxiosInstance {
-  return new Proxy(authApi, {
-    get(target, property, receiver) {
-      const value = Reflect.get(target, property, receiver);
-      if (typeof value !== "function") return value;
-      if (
-        property === "get" ||
-        property === "delete" ||
-        property === "post" ||
-        property === "put" ||
-        property === "patch"
-      ) {
-        return (url: string, ...rest: unknown[]) =>
-          (value as (...args: unknown[]) => unknown).call(
-            target,
-            `/operations${url.startsWith("/") ? url : `/${url}`}`,
-            ...rest,
-          );
-      }
       return value.bind(target);
     },
   }) as AxiosInstance;

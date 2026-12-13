@@ -59,7 +59,7 @@ import {
 } from "./settings-pages";
 import { pluginIcon } from "../plugin-icon";
 
-export interface SettingsTabProps {
+interface SettingsTabProps {
   /** The page to open, from the tab's data. */
   section?: string;
   /** Changes on every open request, so asking for the same page again still goes there. */

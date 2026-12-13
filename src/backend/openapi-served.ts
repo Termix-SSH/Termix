@@ -17,7 +17,7 @@ type Spec = {
   components?: Record<string, Record<string, unknown>>;
 };
 
-export interface SpecPlugin {
+interface SpecPlugin {
   id: string;
   dir: string;
   state: string;
@@ -38,7 +38,7 @@ function readSpec(file: string): Spec | null {
 }
 
 /** Core's spec next to the built backend, or null in a source checkout. */
-export function coreSpecPath(): string {
+function coreSpecPath(): string {
   const here = path.dirname(fileURLToPath(import.meta.url));
   return path.join(here, "openapi.json");
 }

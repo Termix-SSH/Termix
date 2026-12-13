@@ -13,7 +13,7 @@ import { pluginLogger } from "../utils/logger.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 
-export interface ApprovalPolicyInput {
+interface ApprovalPolicyInput {
   actionId: string;
   pluginId: string;
   /** What the plugin declared. */
@@ -35,7 +35,7 @@ export interface ApprovalDecision {
   expiresInMinutes?: number;
 }
 
-export type ApprovalPolicyProvider = (
+type ApprovalPolicyProvider = (
   input: ApprovalPolicyInput,
 ) =>
   | ApprovalDecision

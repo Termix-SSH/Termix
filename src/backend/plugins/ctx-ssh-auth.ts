@@ -125,7 +125,7 @@ function actingUser(resolvedFor?: string): string {
  * A host core handed out carries this opaque ref, so a copy that crossed a
  * process boundary (a sandboxed plugin) still maps back to its stored login.
  */
-export const HOST_REF_FIELD = "hostRef";
+const HOST_REF_FIELD = "hostRef";
 const MAX_HOST_REFS = 10_000;
 
 function describeHost(host: number | PluginSshHost): string {

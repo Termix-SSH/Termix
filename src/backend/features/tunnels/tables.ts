@@ -78,7 +78,7 @@ export const gateways = defineTable("gateways", {
   updatedAt: timestamp().notNull().defaultNow(),
 });
 
-export const gatewayPorts = defineTable(
+const gatewayPorts = defineTable(
   "gateway_ports",
   {
     id: id(),
@@ -102,5 +102,3 @@ export const gatewayPorts = defineTable(
     ],
   },
 );
-
-export const tables = [presets, sshTunnels, gateways, gatewayPorts];

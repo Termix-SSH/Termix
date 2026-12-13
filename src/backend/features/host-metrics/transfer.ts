@@ -22,7 +22,7 @@ import {
 } from "./repository.js";
 import type { RouteDeps } from "./routes.js";
 
-export const EXPORT_SCHEMA = 1;
+const EXPORT_SCHEMA = 1;
 const MAX_HISTORY_ROWS = 50_000;
 const MAX_HEALTH_ROWS = 5_000;
 
@@ -41,7 +41,7 @@ interface ExportHost {
   history?: { metrics?: unknown[]; health?: unknown[] };
 }
 
-export interface ImportResult {
+interface ImportResult {
   imported: number;
   updated: number;
   skipped: number;

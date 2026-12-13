@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { tabTypeForActivity } from "@/shell/tab-registry";
 
-export interface ActivityTarget {
+interface ActivityTarget {
   icon: ComponentType<{ className?: string }> | undefined;
   /** Tab type the entry reopens. */
   tab: string;

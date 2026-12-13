@@ -42,7 +42,7 @@ function NodeThumb({ node }: { node: LayoutNode }) {
 }
 
 /** A small drawing of a preset's panes. */
-export function PresetThumb({ id }: { id: SplitPresetId }) {
+function PresetThumb({ id }: { id: SplitPresetId }) {
   const node = useMemo(() => buildPreset(id), [id]);
   return <NodeThumb node={node} />;
 }

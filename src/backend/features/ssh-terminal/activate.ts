@@ -149,7 +149,3 @@ export async function activate(ctx: PluginContext) {
 
   ctx.log.info("SSH terminal mounted at /plugin-ws/ssh-terminal/terminal");
 }
-
-export async function deactivate() {
-  // Everything above was registered through ctx and is disposed by core.
-}

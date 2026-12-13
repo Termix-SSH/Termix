@@ -5,7 +5,7 @@ import {
   type GuacamolePointerState,
 } from "./guacamole-scroll.js";
 
-export type GuacamoleTouchMode = "touchscreen" | "touchpad";
+type GuacamoleTouchMode = "touchscreen" | "touchpad";
 
 export type PointerSource = "touch" | "mouse";
 

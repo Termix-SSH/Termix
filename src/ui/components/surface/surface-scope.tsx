@@ -30,7 +30,7 @@ import {
  */
 
 export type EditingWidth = boolean | "wide";
-export type SurfaceKind = "panel" | "tab" | "pane";
+type SurfaceKind = "panel" | "tab" | "pane";
 
 export interface ConfirmOptions {
   title: string;

@@ -2,7 +2,7 @@ import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 
 type Proc = NonNullable<NonNullable<ServerMetrics["processes"]>["top"]>[number];
 export type ProcSort = "cpu" | "mem" | "pid";
-export interface ProcRow {
+interface ProcRow {
   proc: Proc;
   depth: number;
 }

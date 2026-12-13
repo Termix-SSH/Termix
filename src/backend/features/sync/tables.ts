@@ -107,4 +107,3 @@ export const siteHosts = defineTable(
 );
 
 // termix-plugin migrations reads this list.
-export const tables = [devices, webAccounts, sites, siteHosts];

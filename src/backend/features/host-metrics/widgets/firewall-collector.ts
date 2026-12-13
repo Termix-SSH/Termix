@@ -256,7 +256,7 @@ const SBIN_PATH = 'PATH="/usr/sbin:/usr/bin:/sbin:/bin"';
 
 // Never try `sudo -n` blindly: a failed attempt is logged and mailed to the
 // admin on every poll. Elevate only with the host's saved sudo password.
-export async function readFirewall(
+async function readFirewall(
   client: Client,
   tool: string,
   args: string,

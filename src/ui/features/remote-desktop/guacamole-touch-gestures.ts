@@ -2,7 +2,7 @@ import { clampGuacamoleZoom } from "./guacamole-zoom.ts";
 
 /** Pure two-finger pinch/pan math for the VNC/ARD display. */
 
-export interface Point {
+interface Point {
   x: number;
   y: number;
 }
@@ -13,7 +13,7 @@ export interface Point {
  */
 export const PINCH_PX = 8;
 
-export type TwoFingerGesture = "undecided" | "pinch" | "pan";
+type TwoFingerGesture = "undecided" | "pinch" | "pan";
 
 /** The display's top-left in the scroll container's content coordinates. */
 export function displayOffsetInContainer({

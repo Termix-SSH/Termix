@@ -58,7 +58,7 @@ export function joinPath(base: string, ...parts: string[]): string {
   return normalizeSftpPath(result);
 }
 
-export interface PathSegments {
+interface PathSegments {
   /** Drive root prefix, e.g. `/C:` or `C:`; empty for Unix absolute paths. */
   root: string;
   /** Path segments below the root (may be empty). */

@@ -10,7 +10,7 @@ import { shellQuote, toBase64 } from "./text.js";
 const ENV = "SYSTEMD_COLORS=0 SYSTEMD_PAGER=cat LC_ALL=C TZ=UTC";
 
 /** Puts sbin on PATH and sets a plain, UTC environment. */
-export const SCRIPT_PRELUDE = `export PATH="$PATH:/usr/sbin:/sbin:/usr/local/sbin"; export ${ENV}; `;
+const SCRIPT_PRELUDE = `export PATH="$PATH:/usr/sbin:/sbin:/usr/local/sbin"; export ${ENV}; `;
 const SUDO = `sudo -n env PATH="$PATH" ${ENV}`;
 
 /**
@@ -19,7 +19,7 @@ const SUDO = `sudo -n env PATH="$PATH" ${ENV}`;
  * - `root`: root or passwordless sudo, fails on anything else.
  * - `root-only`: root logins only, for hosts where sudo is turned off.
  */
-export type ScriptShellMode = "plain" | "auto" | "root" | "root-only";
+type ScriptShellMode = "plain" | "auto" | "root" | "root-only";
 
 const ERR = "SCRIPT_ERR:";
 
@@ -76,9 +76,6 @@ export const SUDO_REFUSED_RE =
 /** sudo got a password and it was wrong. */
 export const SUDO_WRONG_RE =
   /incorrect password|sorry, try again|no password was provided/i;
-/** The user may not use sudo at all. */
-export const NOT_SUDOER_RE =
-  /is not in the sudoers file|not allowed to run sudo/i;
 
 /**
  * Scripts print `SCRIPT_ERR:` lines (or the older `SERVICES_ERR:`) before a
@@ -113,12 +110,4 @@ P=$!
 trap 'kill $P 2>/dev/null' EXIT
 cat >/dev/null
 `;
-}
-
-/** The wrapper a streamed command runs in, as one shell command line. */
-export function streamCommand(script: string, sudo: boolean): string {
-  const quoted = shellQuote(`${SCRIPT_PRELUDE}${script}`);
-  return sudo
-    ? `if [ "$(id -u)" = "0" ]; then exec bash -c ${quoted}; elif sudo -n true 2>/dev/null; then exec ${SUDO} bash -c ${quoted}; else exec bash -c ${quoted}; fi`
-    : `exec bash -c ${quoted}`;
 }

@@ -26,7 +26,7 @@ type EntitiesWithIds = {
     syncIds: string[],
   ) => Promise<Record<string, number>>;
 };
-export const REFRESH_GRACE_MS = 5 * 60 * 1000;
+const REFRESH_GRACE_MS = 5 * 60 * 1000;
 const refreshed = new Map<string, { token: string; until: number }>();
 const MAX_PAGE = 1000;
 

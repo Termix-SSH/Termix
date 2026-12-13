@@ -1,10 +1,10 @@
 /** The part of a drag event the drop handlers use, native or React. */
-export interface TerminalDragEvent {
+interface TerminalDragEvent {
   dataTransfer: DataTransfer | null;
   preventDefault: () => void;
 }
 
-export interface TerminalImageDropHandlers {
+interface TerminalImageDropHandlers {
   onDragEnter: (event: TerminalDragEvent) => void;
   onDragOver: (event: TerminalDragEvent) => void;
   onDragLeave: (event: TerminalDragEvent) => void;

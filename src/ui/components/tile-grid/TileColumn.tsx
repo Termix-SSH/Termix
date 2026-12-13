@@ -8,7 +8,7 @@ import { BottomEdge, EdgeOwned } from "./edge";
  * line under themselves. Use TileStack when the sections are direct children.
  */
 /** The line under each card in a column, drawn by the column. */
-export const TILE_CARD_LINES =
+const TILE_CARD_LINES =
   "[&_[data-tile-card]]:border-x-0 [&_[data-tile-card]]:border-t-0 [&_[data-tile-card]]:border-b [&_[data-tile-card]]:border-border [&_[data-tile-card]_[data-tile-card]]:border-b-0";
 
 export function TileColumn({

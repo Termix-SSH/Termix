@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import type React from "react";
 import { PANEL } from "@/components/panel-layout";
 import { type EditingWidth } from "@/components/surface/surface-scope";
@@ -12,15 +11,11 @@ import {
   RotateCcw,
   SquareArrowOutUpRight,
 } from "lucide-react";
-
-export const DOCK_DEFAULT_WIDTH = 291;
-export const DOCK_MIN_WIDTH = 160;
-export const DOCK_MAX_WIDTH = 480;
 const EDITING_WIDTH = 560;
 const WIDE_EDITING_WIDTH = 760;
 
 /** The width a dock renders at, in Normal-size pixels. */
-export function dockWidth(width: number, editing: EditingWidth): number {
+function dockWidth(width: number, editing: EditingWidth): number {
   if (editing === "wide") return WIDE_EDITING_WIDTH;
   if (editing) return Math.max(width, EDITING_WIDTH);
   return width;

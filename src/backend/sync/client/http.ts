@@ -13,7 +13,7 @@ import { resolveProxyUrl } from "../../utils/proxy-agent.js";
 import { createSocksAgent, isSocksProxyUrl } from "../../utils/socks-agent.js";
 import type { BasicAuth, ClientCert, ProxyHeader } from "./link-store.js";
 
-export interface RemoteTarget {
+interface RemoteTarget {
   serverUrl: string;
   sessionToken?: string | null;
   customHeaders?: ProxyHeader[];
@@ -22,7 +22,7 @@ export interface RemoteTarget {
   clientCert?: ClientCert | null;
 }
 
-export type RemoteErrorKind =
+type RemoteErrorKind =
   /** Could not reach the server at all. */
   | "offline"
   /** TLS failed and the certificate is not allowed. */
@@ -170,7 +170,7 @@ function describeNetworkError(
   );
 }
 
-export interface RemoteRequest {
+interface RemoteRequest {
   method?: string;
   body?: unknown;
   timeoutMs?: number;
@@ -214,7 +214,7 @@ export async function remoteFetch(
   return response;
 }
 
-export interface RemoteStreamRequest {
+interface RemoteStreamRequest {
   method?: string;
   headers?: Record<string, string>;
   /** A string, a buffer or a Node stream. */

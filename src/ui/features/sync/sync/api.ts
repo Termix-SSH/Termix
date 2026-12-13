@@ -83,7 +83,7 @@ export type ProbeProblem =
   | "version_mismatch"
   | "different_account";
 
-export interface ProbeResult {
+interface ProbeResult {
   ok: boolean;
   serverUrl?: string;
   name?: string;

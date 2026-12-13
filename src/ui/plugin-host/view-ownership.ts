@@ -9,7 +9,7 @@ import { getPluginStoreState, type PluginRecord } from "./plugin-store";
  */
 export type ViewKind = "tab" | "panel" | "card" | "layout";
 
-export type ViewStatus =
+type ViewStatus =
   /** Registered by a running plugin. */
   | "ready"
   /** Owner is enabled but its frontend has not finished loading. */

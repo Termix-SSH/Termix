@@ -15,7 +15,7 @@ export type BroadcastPayload =
     }
   | { kind: "text"; text: string; run?: boolean; raw?: boolean };
 
-export type BroadcastTarget = Pick<
+type BroadcastTarget = Pick<
   TerminalHandle,
   "isConnected" | "isAtPasswordPrompt" | "getInputModes" | "injectInput"
 >;

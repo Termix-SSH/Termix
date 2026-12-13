@@ -84,7 +84,7 @@ export function showsDownloadProgress(
 }
 
 /** 1536 reads as 1.5 KB. */
-export function formatUpdateBytes(bytes: number): string {
+function formatUpdateBytes(bytes: number): string {
   if (bytes < 1024) return `${Math.round(bytes)} B`;
   const units = ["KB", "MB", "GB"];
   let value = bytes / 1024;

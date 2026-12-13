@@ -10,7 +10,7 @@ import {
   type RemoteProtocol,
 } from "./remote-fs/types.js";
 
-export type FtpSecure = "none" | "explicit" | "implicit";
+type FtpSecure = "none" | "explicit" | "implicit";
 
 interface FtpSettings {
   port: number;
@@ -96,7 +96,7 @@ function ftpFs(client: FtpClient): RemoteFs {
   };
 }
 
-export const ftpProtocol: RemoteProtocol<FtpSettings> = {
+const ftpProtocol: RemoteProtocol<FtpSettings> = {
   id: "ftp",
   label: "FTP",
   async readSettings(ctx, hostId) {

@@ -10,7 +10,7 @@ const GRANT_TTL_MS = 10 * 60 * 1000;
 const MAX_GRANTS_PER_PLUGIN = 50;
 const MAX_URL_LENGTH = 8192;
 
-export interface ViewGrant {
+interface ViewGrant {
   grant: string;
   pluginId: string;
   userId: string;
@@ -25,9 +25,7 @@ export interface ViewGrant {
 const grants = new Map<string, ViewGrant>();
 
 /** The address a grant may hold, or an error saying why not. */
-export function checkGrantUrl(
-  value: unknown,
-): { url: URL } | { error: string } {
+function checkGrantUrl(value: unknown): { url: URL } | { error: string } {
   if (typeof value !== "string" || value.length > MAX_URL_LENGTH) {
     return { error: "A view needs an http or https address" };
   }
@@ -103,13 +101,6 @@ export function readViewGrant(
   if (entry.pluginId !== pluginId || entry.userId !== userId) return null;
   if (entry.sessionId && entry.sessionId !== sessionId) return null;
   return entry;
-}
-
-/** A plugin stopped: its pages go with it. */
-export function dropViewGrants(pluginId: string): void {
-  for (const [id, entry] of grants) {
-    if (entry.pluginId === pluginId) grants.delete(id);
-  }
 }
 
 /** Test seam. */

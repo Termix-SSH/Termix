@@ -128,7 +128,7 @@ export function isMessageAllowedForParticipant(
   return true;
 }
 
-export interface SessionManagerDeps {
+interface SessionManagerDeps {
   log: TerminalLogger;
   /** Minutes a detached session is kept; read on every detach. */
   getTimeoutMinutes: () => number;

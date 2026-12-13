@@ -69,7 +69,7 @@ export function parseAuto(
   return { format: picked, ...parseApp(picked, files, password) };
 }
 
-export const FOLDER_SEPARATOR = " / ";
+const FOLDER_SEPARATOR = " / ";
 
 /** A Termix bulk import row. */
 export function toTermixRow(

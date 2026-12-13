@@ -62,7 +62,7 @@ export function hostPayloadLegacy(
 }
 
 /** What hostSettingsSync needs from the repository. */
-export interface SnippetSyncLookup {
+interface SnippetSyncLookup {
   findSyncIdById: (id: number) => Promise<string | null>;
   findIdBySyncId: (syncId: string) => Promise<number | null>;
 }

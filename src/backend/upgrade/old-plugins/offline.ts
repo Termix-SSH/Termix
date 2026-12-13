@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as tar from "tar";
 
-export const OFFLINE_FILE_PATTERN = /^termix-old-plugins.*\.tar$/;
+const OFFLINE_FILE_PATTERN = /^termix-old-plugins.*\.tar$/;
 export const OFFLINE_FILE_NAME = "termix-old-plugins.tar";
 /** Far more than the 60 packages need, small enough to read in one go. */
 export const MAX_OFFLINE_BYTES = 256 * 1024 * 1024;

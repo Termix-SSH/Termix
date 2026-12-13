@@ -27,7 +27,7 @@ type Icon = ComponentType<{ className?: string }>;
 export type ToolbarProtocol = "rdp" | "vnc" | "ard" | "telnet";
 
 /** Keys a single press sends: pressed in order, released in reverse. */
-export interface KeyButton {
+interface KeyButton {
   id: string;
   /** Printed on the button, like a key cap. */
   cap: string;
@@ -117,7 +117,7 @@ const DESKTOP: ToolbarProtocol[] = ["rdp", "vnc", "ard"];
 const NOT_MAC: ToolbarProtocol[] = ["rdp", "vnc"];
 
 /** The toolbar's own buttons, in their default order. */
-export const BUILTIN_ITEMS: ToolbarItemInfo[] = [
+const BUILTIN_ITEMS: ToolbarItemInfo[] = [
   {
     id: "viewOnly",
     titleKey: "remoteDesktop.toolbar.items.viewOnly",

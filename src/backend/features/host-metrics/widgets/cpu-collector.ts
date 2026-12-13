@@ -18,9 +18,6 @@ export type CpuSamples = Map<
 >;
 
 import { parseCpuLine } from "../../../hosts/scripts/index.js";
-
-export { parseCpuLine };
-
 // Parses macOS `top -l 1 -n 0` output, e.g.
 // "CPU usage: 12.34% user, 5.67% sys, 81.99% idle"
 export function parseDarwinCpuUsageLine(

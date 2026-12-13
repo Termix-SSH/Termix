@@ -76,7 +76,7 @@ export interface RailItemDef {
 
 /** Things you keep, things you do, and the instance itself. */
 export type RailGroup = "objects" | "tools" | "system";
-export const RAIL_GROUP_ORDER: RailGroup[] = ["objects", "tools", "system"];
+const RAIL_GROUP_ORDER: RailGroup[] = ["objects", "tools", "system"];
 
 export const RAIL_ITEMS: RailItemDef[] = [
   {

@@ -26,7 +26,7 @@ export const PRIVATE_IPV4_RANGES: ReadonlyArray<readonly [string, number]> = [
   ["240.0.0.0", 4],
 ];
 
-export const PRIVATE_IPV6_RANGES: ReadonlyArray<readonly [string, number]> = [
+const PRIVATE_IPV6_RANGES: ReadonlyArray<readonly [string, number]> = [
   ["::", 128],
   ["::1", 128],
   ["fc00::", 7],
@@ -61,7 +61,7 @@ export class TargetRefusedError extends Error {
   }
 }
 
-export interface TargetGuardOptions {
+interface TargetGuardOptions {
   /**
    * Exact host names or addresses that may resolve to private addresses.
    * Fill it from an admin setting or a saved device address, never from the
@@ -72,7 +72,7 @@ export interface TargetGuardOptions {
   lookup?: typeof dnsLookup;
 }
 
-export interface ResolvedTarget {
+interface ResolvedTarget {
   address: string;
   family: 4 | 6;
 }

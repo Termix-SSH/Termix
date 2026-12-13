@@ -5,11 +5,11 @@
 
 import type { PluginSshExecOptions } from "@termix-ssh/plugin-sdk/backend";
 
-export const EXEC_DEFAULT_TIMEOUT_MS = 30_000;
-export const EXEC_MAX_TIMEOUT_MS = 10 * 60_000;
-export const EXEC_DEFAULT_MAX_OUTPUT = 256 * 1024;
-export const EXEC_HARD_MAX_OUTPUT = 4 * 1024 * 1024;
-export const EXEC_MAX_COMMAND_LENGTH = 64 * 1024;
+const EXEC_DEFAULT_TIMEOUT_MS = 30_000;
+const EXEC_MAX_TIMEOUT_MS = 10 * 60_000;
+const EXEC_DEFAULT_MAX_OUTPUT = 256 * 1024;
+const EXEC_HARD_MAX_OUTPUT = 4 * 1024 * 1024;
+const EXEC_MAX_COMMAND_LENGTH = 64 * 1024;
 
 interface ExecStream {
   on: (event: string, listener: (...args: never[]) => void) => unknown;
@@ -26,7 +26,7 @@ export interface ExecClient {
   ) => unknown;
 }
 
-export interface ExecResult {
+interface ExecResult {
   stdout: string;
   stderr: string;
   /** Null when the command was killed by a signal or hit the time limit. */

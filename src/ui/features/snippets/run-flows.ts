@@ -9,7 +9,7 @@ import { askForInputs, shouldConfirmExecution } from "./prompt-store";
 import { createSnippetsApi } from "./snippets-api";
 import { MissingSecretsError, secretValuesFor } from "./secret-values";
 
-export interface RunnableSnippet {
+interface RunnableSnippet {
   id: number;
   name: string;
   content: string;
@@ -17,7 +17,7 @@ export interface RunnableSnippet {
 }
 
 /** Where a run sends its text: a session by id, or a raw writer. */
-export interface RunTarget {
+interface RunTarget {
   sessionId?: string;
   send?: (data: string) => void;
 }

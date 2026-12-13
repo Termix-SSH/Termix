@@ -164,7 +164,7 @@ export interface FeatureServer {
   close: () => Promise<void>;
 }
 
-export interface StartFeatureOptions {
+interface StartFeatureOptions {
   manifest: PluginManifest;
   migrations?: FeatureMigrations;
   load: () => Promise<BuiltInFeatureModule>;
@@ -218,7 +218,7 @@ function sqliteRunner(sqlite: Sqlite): MigrationRunner {
  * Applies a feature's SQLite migrations the way core does at start: the
  * ones already recorded are skipped, a changed one throws.
  */
-export function applyFeatureMigrations(
+function applyFeatureMigrations(
   sqlite: Sqlite,
   pluginId: string,
   migrations: FeatureMigrations | undefined,

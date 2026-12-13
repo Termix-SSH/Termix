@@ -48,7 +48,6 @@ import {
   FUNCTION_KEYS,
   KEYSYM,
   NAV_KEYS,
-  REMOTE_DESKTOP_TOOLBAR_SLOT,
   useToolbarItems,
   type ToolbarItemInfo,
   type ToolbarProtocol,
@@ -59,8 +58,6 @@ import {
   visibleButtons,
   type ToolbarSettings,
 } from "./toolbar-settings.ts";
-
-export { REMOTE_DESKTOP_TOOLBAR_SLOT };
 
 interface GuacamoleToolbarProps {
   displayRef: React.RefObject<GuacamoleDisplayHandle>;

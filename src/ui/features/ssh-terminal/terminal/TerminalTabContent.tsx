@@ -34,7 +34,7 @@ const CommandHistoryProvider = lazy(() =>
     default: m.CommandHistoryProvider,
   })),
 );
-export const loadTerminal = () =>
+const loadTerminal = () =>
   import("./Terminal").then((m) => ({ default: m.Terminal }));
 const TerminalFeature = lazy(loadTerminal);
 const MobileTerminalKeyboard = lazy(() =>

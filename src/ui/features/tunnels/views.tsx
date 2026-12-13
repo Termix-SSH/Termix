@@ -57,7 +57,7 @@ export function PortForwardingPanel() {
   );
 }
 
-export interface TunnelWidgetConfig {
+interface TunnelWidgetConfig {
   hostId: number;
 }
 

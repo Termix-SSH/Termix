@@ -50,7 +50,7 @@ export function applyHostDraft(
 }
 
 /** A saved login as the editor form holds it; saved secrets stay behind a placeholder. */
-export function protocolAuthForm(
+function protocolAuthForm(
   summaries: Record<string, HostProtocolAuthSummary> | undefined,
 ): Record<string, HostProtocolAuthForm> {
   const form: Record<string, HostProtocolAuthForm> = {};
@@ -76,7 +76,7 @@ export function protocolAuthForm(
  * The logins a host save sends: one per plugin protocol the editor knows,
  * removed when its switch is off. A saved secret left alone is not sent.
  */
-export function protocolAuthPayload(
+function protocolAuthPayload(
   form: Record<string, HostProtocolAuthForm>,
   protocols: HostProtocols,
 ): Record<string, HostProtocolAuthInput | null> {

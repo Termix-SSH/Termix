@@ -39,7 +39,7 @@ export function findHostProtocol(
   return listHostProtocols().find((protocol) => protocol.id === id);
 }
 
-export function isHostProtocol(id: unknown): id is string {
+function isHostProtocol(id: unknown): id is string {
   return !!findHostProtocol(id);
 }
 

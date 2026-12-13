@@ -17,7 +17,7 @@ export interface SsoProvider {
   samlMetadataUrl?: string;
 }
 
-export interface SamlIdpFields {
+interface SamlIdpFields {
   saml_idp_issuer: string;
   saml_entry_point: string;
   saml_idp_cert: string;

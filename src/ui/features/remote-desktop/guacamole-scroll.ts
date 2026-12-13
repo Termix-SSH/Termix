@@ -12,7 +12,7 @@
 export const MAX_SCROLL_CLICKS_PER_FLUSH = 2;
 export const SCROLL_FLUSH_INTERVAL_MS = 32;
 
-export type ScrollClickDirection = 1 | -1;
+type ScrollClickDirection = 1 | -1;
 
 export interface GuacamolePointerState {
   x: number;

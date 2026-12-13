@@ -3,7 +3,7 @@
  * A `catch` binding is `unknown`, and every one of these sites was reaching
  * into it directly; this gives them one narrowing helper instead.
  */
-export interface HttpLikeError {
+interface HttpLikeError {
   message?: string;
   code?: string;
   response?: {

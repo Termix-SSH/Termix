@@ -52,7 +52,7 @@ function hostFieldDefaults(plugin: PluginSummary): Record<string, unknown> {
   return defaults;
 }
 
-export interface HostPluginSectionsProps {
+interface HostPluginSectionsProps {
   plugins: PluginSummary[];
   values: HostPluginSettings;
   setValue: (pluginId: string, key: string, value: unknown) => void;
@@ -79,7 +79,7 @@ export function HostPluginSections({
   );
 }
 
-export interface HostFeatureFieldsProps {
+interface HostFeatureFieldsProps {
   // The host editor form, as handed to a host editor section.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   form: any;

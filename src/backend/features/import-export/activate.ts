@@ -25,7 +25,3 @@ export async function activate(ctx: PluginContext) {
     { id: "backups", jitterMs: 5_000, runNow: true },
   );
 }
-
-export async function deactivate() {
-  // Everything registered through ctx is disposed by core.
-}

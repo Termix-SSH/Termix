@@ -89,10 +89,3 @@ export const recentActivity = adoptLegacyTable(
     },
   ),
 );
-
-export const tables = [
-  homepageItems,
-  homepageLayouts,
-  dashboardServiceLinks,
-  recentActivity,
-];

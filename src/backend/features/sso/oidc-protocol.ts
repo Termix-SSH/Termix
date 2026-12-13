@@ -29,7 +29,7 @@ export function normalizeIssuer(url: string): string {
     .replace(/\/\.well-known\/openid-configuration$/, "");
 }
 
-export interface OidcFetchOptions {
+interface OidcFetchOptions {
   /** A private CA the provider's certificate chains to. */
   ca?: string;
   /** Hosts from the admin's provider settings, which may be private. */
@@ -404,7 +404,7 @@ export function applyProviderDefaults(
   };
 }
 
-export type LogoutTokenClaims = {
+type LogoutTokenClaims = {
   sub: string | null;
   sid: string | null;
   jti: string;

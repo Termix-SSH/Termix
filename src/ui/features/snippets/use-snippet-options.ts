@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { usePluginApi } from "@/app-api";
 import { adminOptions } from "./AdminUserSnippets";
 
-export interface SnippetOption {
+interface SnippetOption {
   id: number;
   name: string;
 }

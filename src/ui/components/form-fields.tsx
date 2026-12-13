@@ -1,10 +1,7 @@
-/* eslint-disable react-refresh/only-export-components */
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, Trash2, X } from "lucide-react";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
-import { Button } from "@/components/button";
 import { SettingRow, FakeSwitch } from "@/components/section-card";
 import {
   Select,
@@ -139,7 +136,7 @@ export function NumberField({
 }
 
 /** Values the server sends in place of a stored secret. */
-export const SECRET_SENTINELS = [
+const SECRET_SENTINELS = [
   "existing_password",
   "existing_key",
   "existing_key_password",
@@ -149,7 +146,7 @@ export const SECRET_SENTINELS = [
   "existing_telnet_password",
 ];
 
-export function isSecretSentinel(value: string): boolean {
+function isSecretSentinel(value: string): boolean {
   return SECRET_SENTINELS.includes(value);
 }
 
@@ -325,160 +322,4 @@ export function SwitchRow({
       <FakeSwitch checked={checked} onChange={onChange} disabled={disabled} />
     </SettingRow>
   );
-}
-
-/** A list of rows you add to and remove from. */
-export function Repeater<T>({
-  label,
-  items,
-  onChange,
-  makeItem,
-  empty,
-  addLabel,
-  hint,
-  renderItem,
-}: {
-  label: string;
-  items: T[];
-  onChange: (items: T[]) => void;
-  makeItem: () => T;
-  empty: string;
-  addLabel: string;
-  hint?: ReactNode;
-  renderItem: (item: T, update: (next: T) => void, index: number) => ReactNode;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex flex-col gap-2 py-3">
-      <div className="flex items-center gap-2">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-          {label}
-        </span>
-        <Button
-          type="button"
-          variant="outline"
-          size="xs"
-          className="ml-auto"
-          onClick={() => onChange([...items, makeItem()])}
-        >
-          <Plus className="mr-1 size-3" />
-          {addLabel}
-        </Button>
-      </div>
-
-      {hint && (
-        <span className="text-[10px] text-muted-foreground">{hint}</span>
-      )}
-
-      {items.length === 0 ? (
-        <span className="border border-dashed border-border px-3 py-2 text-[10px] text-muted-foreground">
-          {empty}
-        </span>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {items.map((item, index) => (
-            <div
-              key={index}
-              className="flex items-start gap-2 border border-border bg-muted/10 p-2"
-            >
-              <div className="min-w-0 flex-1">
-                {renderItem(
-                  item,
-                  (next) =>
-                    onChange(items.map((x, i) => (i === index ? next : x))),
-                  index,
-                )}
-              </div>
-              <button
-                type="button"
-                title={t("common.remove")}
-                aria-label={t("common.remove")}
-                onClick={() => onChange(items.filter((_, i) => i !== index))}
-                className="mt-0.5 shrink-0 text-muted-foreground transition-colors hover:text-destructive focus-visible:ring-1 focus-visible:ring-ring"
-              >
-                <Trash2 className="size-3.5" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Chip input for tags. */
-export function TagInput({
-  tags,
-  input,
-  placeholder,
-  onTagsChange,
-  onInputChange,
-}: {
-  tags: string[];
-  input: string;
-  placeholder: string;
-  onTagsChange: (tags: string[]) => void;
-  onInputChange: (value: string) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex min-h-8 flex-wrap items-center gap-1 border border-border bg-(--field) px-2 py-1 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring/50">
-      {tags.map((tag) => (
-        <span
-          key={tag}
-          className="flex items-center gap-0.5 border border-border/60 bg-muted px-1.5 py-0.5 text-[10px] text-foreground"
-        >
-          {tag}
-          <button
-            type="button"
-            aria-label={t("common.remove")}
-            onClick={() => onTagsChange(tags.filter((tg) => tg !== tag))}
-            className="ml-0.5 text-muted-foreground hover:text-destructive"
-          >
-            <X className="size-2.5" />
-          </button>
-        </span>
-      ))}
-      <input
-        className="min-w-16 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground/50"
-        placeholder={tags.length === 0 ? placeholder : ""}
-        value={input}
-        onChange={(e) => onInputChange(e.target.value)}
-        onKeyDown={(e) => {
-          if ((e.key === " " || e.key === "Enter") && input.trim()) {
-            e.preventDefault();
-            const tag = input.trim();
-            if (!tags.includes(tag)) onTagsChange([...tags, tag]);
-            onInputChange("");
-          } else if (e.key === "Backspace" && !input && tags.length > 0) {
-            onTagsChange(tags.slice(0, -1));
-          }
-        }}
-      />
-    </div>
-  );
-}
-
-/** Two fields side by side above md, stacked below. */
-export function FieldPair({ children }: { children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{children}</div>
-  );
-}
-
-/** Reads a picked file's text, for keys and certificates. */
-export function useFileText(onText: (text: string) => void) {
-  const [reading, setReading] = useState(false);
-  return {
-    reading,
-    onFile: async (file: File | null | undefined) => {
-      if (!file) return;
-      setReading(true);
-      try {
-        onText((await file.text()).trim());
-      } finally {
-        setReading(false);
-      }
-    },
-  };
 }

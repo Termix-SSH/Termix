@@ -17,7 +17,7 @@ import type {
  * a terminal-like surface (a docker console, a serial console) should use to
  * look like the SSH terminal on the same host.
  */
-export interface ResolvedTerminalLook {
+interface ResolvedTerminalLook {
   themeId: string;
   colors: TerminalThemeColors;
   /** A CSS font stack, ready for xterm's fontFamily option. */

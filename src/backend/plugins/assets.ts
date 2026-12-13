@@ -22,7 +22,7 @@ import type { LoadedPlugin } from "./loader.js";
 type AssetPlugin = Pick<LoadedPlugin, "id" | "dir" | "manifest"> &
   Partial<Pick<LoadedPlugin, "state" | "source">>;
 
-export interface PluginFrontendInfo {
+interface PluginFrontendInfo {
   frontend: boolean;
   css: boolean;
   /** Changes whenever the built bundle does, for cache busting. */
@@ -264,7 +264,7 @@ const CONTENT_TYPES: Record<string, string> = {
 };
 
 /** Where every plugin's frame page is served: /plugin-assets/<id>/_frame/. */
-export const FRAME_ASSET_PREFIX = "_frame/";
+const FRAME_ASSET_PREFIX = "_frame/";
 
 const FRAME_FILE = /^[A-Za-z0-9._/-]+\.(html|js|css|woff2|woff|ttf|svg|png)$/;
 
@@ -299,7 +299,7 @@ export function resolveFrameAsset(
   return null;
 }
 
-export interface PluginAssetsOptions {
+interface PluginAssetsOptions {
   /** Where the built frame runtime (dist/frame) is, when there is one. */
   frameDir?: () => string | null;
   /** The frame page as served, with its runtime version. */

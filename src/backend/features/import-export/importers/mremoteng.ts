@@ -17,7 +17,7 @@ import {
 } from "./types.js";
 import { childElements, parseXml } from "./xml.js";
 
-export const DEFAULT_MASTER_PASSWORD = "mR3m";
+const DEFAULT_MASTER_PASSWORD = "mR3m";
 
 const PROTOCOLS: Record<string, ConnectionType> = {
   ssh1: "ssh",
@@ -37,7 +37,7 @@ export function looksLikeMremoteng(text: string): boolean {
 }
 
 /** Decrypts one value, or returns null when the password does not fit. */
-export function decryptValue(
+function decryptValue(
   value: string,
   password: string,
   cipher: Cipher,

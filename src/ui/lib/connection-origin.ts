@@ -64,7 +64,7 @@ export async function resolveConnectionOrigin(
   }
 }
 
-export interface RemoteConnectionTarget {
+interface RemoteConnectionTarget {
   serverUrl: string;
   jwt: string | null;
 }

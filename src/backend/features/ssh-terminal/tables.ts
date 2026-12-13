@@ -35,5 +35,3 @@ export const commandHistory = adoptLegacyTable(
     },
   ),
 );
-
-export const tables = [commandHistory];

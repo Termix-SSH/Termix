@@ -1,7 +1,7 @@
 /** Telnet (RFC 854) framing and option negotiation. */
 
 export const IAC = 255;
-export const DONT = 254;
+const DONT = 254;
 export const DO = 253;
 export const WONT = 252;
 export const WILL = 251;
@@ -17,7 +17,7 @@ export const OPT = {
   NEW_ENVIRON: 39,
 } as const;
 
-export interface TelnetOptions {
+interface TelnetOptions {
   terminalType: string;
   username: string;
   size: () => { cols: number; rows: number };

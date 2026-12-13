@@ -5,7 +5,7 @@ import { Button } from "@/components/button";
 import { getColdBoot, subscribeColdBoot } from "@/plugin-host/frames/cold-boot";
 
 /** Fewer cold plugins than this fill in quietly. */
-export const COLD_STAGE_MIN = 5;
+const COLD_STAGE_MIN = 5;
 
 /** Plugin start progress under the app's loading screen. */
 export function BootProgress() {

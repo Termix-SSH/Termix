@@ -1,4 +1,4 @@
-export interface KeyedRequestCache<T> {
+interface KeyedRequestCache<T> {
   get(
     key: string,
     loader: () => Promise<T>,

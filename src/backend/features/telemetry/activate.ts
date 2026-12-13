@@ -11,7 +11,7 @@ const FIRST_CHECK_DELAY_MS = 3 * 60 * 1000;
 
 type Env = Record<string, string | undefined>;
 
-export interface ActivateOptions {
+interface ActivateOptions {
   /** The plugin was off or missing before the upgrade, so stats stay off. */
   pluginWasOff?: boolean;
   pluginTabs?: () => string[];

@@ -43,7 +43,7 @@ import {
   writeGuacdHost,
 } from "./guacd-host.js";
 
-export interface RouteDeps {
+interface RouteDeps {
   ctx: PluginContext;
   log: RemoteDesktopLogger;
   tokens: GuacamoleTokenService;
@@ -59,7 +59,7 @@ export interface RouteDeps {
 }
 
 /** Whether a host's sessions run on guacd rather than the built-in engine. */
-export function hostUsesGuacd(
+function hostUsesGuacd(
   mode: EngineMode,
   overrides: { guacdHost?: string; guacdPort?: number },
 ): boolean {
@@ -111,7 +111,7 @@ function cleanGuacConfig(
  * The 403 body for a connect policy refusal (Termix 26.11.1+), so the client
  * can offer the access request tab. Null for any other error.
  */
-export function accessRefusal(error: unknown): Record<string, unknown> | null {
+function accessRefusal(error: unknown): Record<string, unknown> | null {
   const failure = error as {
     code?: unknown;
     message?: unknown;

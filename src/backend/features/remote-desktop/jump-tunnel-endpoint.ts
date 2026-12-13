@@ -5,7 +5,7 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 type Interfaces = ReturnType<typeof os.networkInterfaces>;
 
 /** This machine's first non-loopback IPv4 address. */
-export function ownAddress(
+function ownAddress(
   interfaces: Interfaces = os.networkInterfaces(),
 ): string | null {
   for (const list of Object.values(interfaces)) {

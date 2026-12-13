@@ -58,7 +58,7 @@ export interface HostRowFields {
   showBadges: boolean;
 }
 
-export const HOST_ROW_FIELD_KEYS: (keyof HostRowFields)[] = [
+const HOST_ROW_FIELD_KEYS: (keyof HostRowFields)[] = [
   "showAddress",
   "showUsername",
   "showPort",

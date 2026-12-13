@@ -19,9 +19,9 @@ import type {
 import { canonicalJson } from "./trust-chain.js";
 import { verifyChainSignature, type TrustOptions } from "./trust.js";
 
-export const ADOPTION_TYPE = "termix-adoption";
+const ADOPTION_TYPE = "termix-adoption";
 /** The only registry a hand off may point at. */
-export const ADOPTION_REGISTRY = "community";
+const ADOPTION_REGISTRY = "community";
 
 /** Looks the shell replaced: they are refused at load, so never offered. */
 const RETIRED_KINDS = new Set(["layouts", "themes"]);

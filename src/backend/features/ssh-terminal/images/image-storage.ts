@@ -33,7 +33,7 @@ export class TerminalImageStorageError extends Error {
   }
 }
 
-export interface StoredTerminalImage {
+interface StoredTerminalImage {
   id: string;
   filename: string;
   /** Agent-visible path; never a backend-internal path. */
@@ -245,7 +245,7 @@ interface ImageSftpEntry {
   attrs?: { mode?: number; mtime?: number; size?: number };
 }
 
-export interface ImageSshExecClient {
+interface ImageSshExecClient {
   exec(
     command: string,
     callback: (error: Error | undefined, stream?: ImageExecStream) => void,

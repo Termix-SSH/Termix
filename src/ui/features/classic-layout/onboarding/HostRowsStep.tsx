@@ -13,7 +13,7 @@ import { HOST_PAGE_TAB, hostToolsMode } from "../sidebar/tree/host-bar-actions";
 /** The host page's own row button, from Operations Center. */
 const HOST_PAGE_ACTION = "host-page";
 
-export type HostRowsChoice = "buttons" | "both" | "page";
+type HostRowsChoice = "buttons" | "both" | "page";
 
 const CHOICES: HostRowsChoice[] = ["buttons", "both", "page"];
 const ICONS = {

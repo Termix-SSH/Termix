@@ -15,7 +15,7 @@ import type { ShownValue } from "@/components/data-view/data-source";
 import { getActionSlot } from "@/shell/action-registry";
 import { frameRowContext } from "./data-rows";
 
-export interface DataWatch {
+interface DataWatch {
   key: string;
   /** The plugin whose frame asked. */
   pluginId: string;
@@ -31,7 +31,7 @@ const listeners = new Set<() => void>();
 let snapshot: DataWatch[] = [];
 
 /** Rows one frame may watch at once. */
-export const MAX_WATCHES = 500;
+const MAX_WATCHES = 500;
 
 function emit() {
   snapshot = [...watches.values()];

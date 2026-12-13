@@ -4,13 +4,13 @@ import type { Client, ClientChannel } from "ssh2";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { bridgeX11, parseDisplay, type X11Display } from "./x11.js";
 
-export const X11_DISPLAY_KEY = "x11Display";
+const X11_DISPLAY_KEY = "x11Display";
 const MAX_APPS_PER_USER = 10;
 const MAX_COMMAND = 1000;
 const OUTPUT_LIMIT = 4000;
 const CONNECT_TIMEOUT_MS = 30_000;
 
-export interface X11App {
+interface X11App {
   id: string;
   hostId: number;
   hostName: string;
@@ -197,7 +197,7 @@ export function createX11Apps(ctx: PluginContext) {
   return { start, list, stop, dispose, display };
 }
 
-export type X11Apps = ReturnType<typeof createX11Apps>;
+type X11Apps = ReturnType<typeof createX11Apps>;
 
 export function registerX11Routes(
   router: Router,

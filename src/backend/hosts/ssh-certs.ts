@@ -292,7 +292,7 @@ async function applyCertToConnection(
   };
 }
 
-export interface CertificateCredentials {
+interface CertificateCredentials {
   /** OpenSSH or PEM private key. */
   privateKey: Buffer | string;
   /** The certificate line, e.g. "ssh-ed25519-cert-v01@openssh.com AAAA...". */
@@ -304,10 +304,10 @@ export interface CertificateCredentials {
  * Config field a plugin process uses to hand its certificate to core, which
  * applies it to the real client.
  */
-export const SANDBOX_CERTIFICATE_FIELD = "termixCertificate";
+const SANDBOX_CERTIFICATE_FIELD = "termixCertificate";
 
 /** The stand-in env.client an auth provider gets in a plugin process. */
-export function isSandboxSshClient(client: unknown): boolean {
+function isSandboxSshClient(client: unknown): boolean {
   return (
     !!client &&
     typeof client === "object" &&

@@ -36,7 +36,7 @@ import { rememberDeviceAllowed } from "../../auth/policy.js";
 import { redeemAppHandoff } from "../../auth/app-handoff.js";
 import { AuthManager } from "../../utils/auth-manager.js";
 
-export interface PublicLoginMethod {
+interface PublicLoginMethod {
   id: string;
   pluginId: string;
   kind: "redirect" | "form" | "webauthn";
@@ -52,7 +52,7 @@ export interface PublicLoginMethod {
   }>;
 }
 
-export interface PublicSecondFactor {
+interface PublicSecondFactor {
   id: string;
   pluginId: string;
   labelKey: string;

@@ -5,14 +5,14 @@ import { consumeByName } from "../../plugins/registry.js";
  * on the login screen and the browser tab. Persisted in the generic
  * key/value `settings` table -- no schema migration needed.
  */
-export interface BrandingSettings {
+interface BrandingSettings {
   appName: string;
   tagline: string;
   /** PNG data URL, or null when no custom logo is configured. */
   logo: string | null;
 }
 
-export const BRANDING_KEYS = {
+const BRANDING_KEYS = {
   appName: "branding_app_name",
   tagline: "branding_tagline",
   logo: "branding_logo",
@@ -24,11 +24,10 @@ interface SettingSource {
   get(key: string): Promise<string | null>;
 }
 
-export const BRANDING_PROVIDER_NAME = "brandingProvider";
+const BRANDING_PROVIDER_NAME = "brandingProvider";
 
 /** A plugin supplies branding by providing "<its id>.brandingProvider". */
-export type BrandingProvider = () =>
-  Promise<BrandingSettings> | BrandingSettings;
+type BrandingProvider = () => Promise<BrandingSettings> | BrandingSettings;
 
 export async function resolveBrandingSettings(
   settings: SettingSource,

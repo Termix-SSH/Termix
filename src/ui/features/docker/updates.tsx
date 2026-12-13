@@ -20,7 +20,7 @@ const UpdatesContext = React.createContext<UpdatesValue>({
   update: () => {},
 });
 
-export const useUpdates = () => React.useContext(UpdatesContext);
+const useUpdates = () => React.useContext(UpdatesContext);
 export const UpdatesProvider = UpdatesContext.Provider;
 
 const RECHECK_MS = 30 * 60 * 1000;

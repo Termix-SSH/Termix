@@ -34,7 +34,7 @@ function hostOf(url: string): string {
   }
 }
 
-export interface AccountsDeps {
+interface AccountsDeps {
   ctx: PluginContext;
   host: PluginSyncHost;
   manager: EngineManager;

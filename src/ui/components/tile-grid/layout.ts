@@ -163,7 +163,7 @@ export function flowTiles(
 }
 
 /** A tile's box in whole screen px. */
-export interface PixelRect {
+interface PixelRect {
   l: number;
   t: number;
   r: number;
@@ -171,7 +171,7 @@ export interface PixelRect {
 }
 
 /** A 1 px line the grid draws, as a box. */
-export interface GridLine {
+interface GridLine {
   x: number;
   y: number;
   w: number;

@@ -14,9 +14,7 @@ function validPort(value: unknown): boolean {
 }
 
 /** Every item must be a server tunnel with a known mode and valid ports. */
-export function validateSavedTunnels(
-  value: unknown,
-): value is TunnelConnection[] {
+function validateSavedTunnels(value: unknown): value is TunnelConnection[] {
   if (!Array.isArray(value) || value.length > MAX_TUNNELS_PER_HOST) {
     return false;
   }

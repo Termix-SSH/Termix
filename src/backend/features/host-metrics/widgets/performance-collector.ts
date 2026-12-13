@@ -16,7 +16,7 @@ import { ARC_SCRIPT, parseArcReclaimableBytes } from "./zfs-arc.js";
 export type PerformanceGroup = "cpu" | "memory" | "disk" | "network";
 export const HARDWARE_REFRESH_MS = 5 * 60_000;
 type HardwareCache = Record<string, { at: number; rows: unknown[] }>;
-export const LINUX_PERFORMANCE_SCRIPTS: Record<PerformanceGroup, string> = {
+const LINUX_PERFORMANCE_SCRIPTS: Record<PerformanceGroup, string> = {
   cpu: `printf '\\n@@CPU\\n'; cat /proc/cpuinfo 2>/dev/null | sed -n '1,8192p'
 printf '\\n@@LSCPU\\n'; LC_ALL=C lscpu -J -B 2>/dev/null
 printf '\\n@@STAT\\n'; sed -n '1,1025p' /proc/stat 2>/dev/null
@@ -35,7 +35,7 @@ printf '\\n@@LINKS\\n'; for d in /sys/class/net/*; do [ -e "$d" ] || continue; p
 };
 
 /** Exact SSH PowerShell payload; buildPerformanceScript prefixes the admin widget gate. */
-export const WINDOWS_PERFORMANCE_SCRIPT = String.raw`
+const WINDOWS_PERFORMANCE_SCRIPT = String.raw`
 $ErrorActionPreference = 'SilentlyContinue'
 $ProgressPreference = 'SilentlyContinue'
 if ($null -eq $groups) { $groups = @('cpu','memory','disk','network') }
@@ -95,7 +95,7 @@ if ($groups -contains 'network') {
 ConvertTo-Json -InputObject $r -Depth 8 -Compress
 `;
 
-export const DARWIN_PERFORMANCE_SCRIPTS: Record<PerformanceGroup, string> = {
+const DARWIN_PERFORMANCE_SCRIPTS: Record<PerformanceGroup, string> = {
   cpu: `printf '\\n@@SYSCTL\\n'; sysctl machdep.cpu.brand_string hw.cpufrequency hw.cpufrequency_max hw.packages hw.physicalcpu hw.logicalcpu hw.l1icachesize hw.l1dcachesize hw.l2cachesize hw.l3cachesize kern.boottime 2>/dev/null
 printf '\\n@@COUNTS\\n'; ps -A -o thcount= 2>/dev/null | awk '{p++;t+=$1} END {if(p) print p,t}'
 printf '\\n@@NOW\\n'; date +%s`,
@@ -237,7 +237,7 @@ export interface PerformanceSample {
   hardware?: HardwareCache;
 }
 export type PerformanceSamples = Map<number, PerformanceSample>;
-export interface PerformanceResult {
+interface PerformanceResult {
   cpu?: CpuDetails;
   perCore?: Array<number | null>;
   coreIds?: string[];

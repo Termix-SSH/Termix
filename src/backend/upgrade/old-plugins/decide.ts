@@ -174,9 +174,7 @@ async function gatherFacts(
  * between and removed them) waits to come back again, unless someone turned
  * it off or removed it since. Returns the ids.
  */
-export async function recheckBroughtBack(
-  loaded: LoadedPlugin[],
-): Promise<string[]> {
+async function recheckBroughtBack(loaded: LoadedPlugin[]): Promise<string[]> {
   const { createCurrentPluginRepository } =
     await import("../../database/repositories/factory.js");
   const { readUninstalled } = await import("../../plugins/manage.js");

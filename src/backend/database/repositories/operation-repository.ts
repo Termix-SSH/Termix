@@ -8,13 +8,13 @@ import type { DatabaseContext } from "./database-context.js";
 import { countValue, rowsAffected } from "./mutation-result.js";
 
 export type OperationRunRecord = typeof operationRuns.$inferSelect;
-export type NewOperationRunRecord = typeof operationRuns.$inferInsert;
+type NewOperationRunRecord = typeof operationRuns.$inferInsert;
 export type OperationApprovalRecord = typeof operationApprovals.$inferSelect;
-export type NewOperationApprovalRecord = typeof operationApprovals.$inferInsert;
-export type OperationEventRecord = typeof operationEvents.$inferSelect;
-export type NewOperationEventRecord = typeof operationEvents.$inferInsert;
+type NewOperationApprovalRecord = typeof operationApprovals.$inferInsert;
+type OperationEventRecord = typeof operationEvents.$inferSelect;
+type NewOperationEventRecord = typeof operationEvents.$inferInsert;
 
-export interface OperationRunFilters {
+interface OperationRunFilters {
   userId?: string;
   /** Rows also visible because the viewer owns the host. */
   orHostIds?: number[];

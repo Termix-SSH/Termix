@@ -12,7 +12,7 @@ import {
  * type, so a file of a few hundred KB can decode to hundreds of MB. This is
  * 16 MP at 8 bits and 8 MP at 16.
  */
-export const MAX_PNG_DECODED_BYTES = 64_000_000;
+const MAX_PNG_DECODED_BYTES = 64_000_000;
 
 /**
  * Most pixels decoded from a JPEG; a larger one is stored as it came. jpeg-js
@@ -20,7 +20,7 @@ export const MAX_PNG_DECODED_BYTES = 64_000_000;
  * megapixel for a 4:4:4 JPEG, and running out of the plugin's heap (256 MB)
  * ends the process with every terminal in it.
  */
-export const MAX_JPEG_INPUT_PIXELS = 16_000_000;
+const MAX_JPEG_INPUT_PIXELS = 16_000_000;
 
 export class ImageNormalizeError extends Error {
   constructor(

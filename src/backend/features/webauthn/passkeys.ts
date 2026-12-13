@@ -12,7 +12,7 @@ import { readCoreSetting } from "../../plugins/settings.js";
 import type { FeatureContext } from "../types.js";
 import type { CredentialRecord, CredentialRepository } from "./repository.js";
 
-export type UserVerification = "discouraged" | "preferred" | "required";
+type UserVerification = "discouraged" | "preferred" | "required";
 
 interface ChallengeRecord {
   challenge: string;

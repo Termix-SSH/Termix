@@ -113,7 +113,7 @@ export class DeviceGoneError extends Error {
 }
 
 /** The values a webhook body template can use, as {{name}}. */
-export function templateValues(
+function templateValues(
   alert: OutgoingAlert,
   link: string | undefined,
 ): Record<string, unknown> {
@@ -141,7 +141,7 @@ export function templateValues(
  * string, so they go inside quotes: "text": "{{title}}". Unknown names are
  * left empty.
  */
-export function renderTemplate(
+function renderTemplate(
   template: string,
   values: Record<string, unknown>,
 ): string {
@@ -524,7 +524,7 @@ function htmlEscape(text: string): string {
 }
 
 /** An Adaptive Card, which Teams workflow webhooks take. */
-export function teamsCard(alert: OutgoingAlert): Record<string, unknown> {
+function teamsCard(alert: OutgoingAlert): Record<string, unknown> {
   const click = linkUrl(alert);
   const body: Record<string, unknown>[] = [
     {

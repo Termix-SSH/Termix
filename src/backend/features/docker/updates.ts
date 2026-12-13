@@ -10,9 +10,9 @@ const SERVICE_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,126}$/;
 const CACHE_MS = 30 * 60 * 1000;
 const PARALLEL = 4;
 
-export type UpdateStatus = "update" | "current" | "unknown" | "pinned";
+type UpdateStatus = "update" | "current" | "unknown" | "pinned";
 
-export interface ImageUpdate {
+interface ImageUpdate {
   status: UpdateStatus;
   /** Why the check could not tell, shown as a hint. */
   reason?: string;
@@ -46,7 +46,7 @@ export function compareDigests(local: string[], remote: string): ImageUpdate {
   return { status: local.includes(wanted) ? "current" : "update" };
 }
 
-export interface ComposeTarget {
+interface ComposeTarget {
   project: string;
   service: string;
   workingDir: string;

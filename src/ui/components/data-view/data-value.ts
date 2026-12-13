@@ -14,14 +14,6 @@ export type DataBadgeVariant = "outline" | "filled" | "icon";
 
 const VARIANTS = new Set<DataBadgeVariant>(["outline", "filled", "icon"]);
 
-export const DATA_SHAPES: readonly DataShape[] = [
-  "bars",
-  "stat",
-  "badge",
-  "dot",
-  "text",
-];
-
 export interface DataBar {
   label: string;
   /** 0 to 1, or null when not known. */
@@ -85,10 +77,6 @@ export type DataValue =
       tooltip?: string;
       corner?: DataIconCorner;
     };
-
-/** What a data hook may return. */
-export type DataResult = DataValue | DataValue[] | null | undefined;
-
 const TONES = new Set<DataTone>(["default", "good", "warn", "bad", "muted"]);
 const MAX_PARTS = 8;
 const MAX_ITEMS = 12;
@@ -157,7 +145,7 @@ function icon(value: unknown): string | undefined {
 }
 
 /** A hex color as lowercase #rrggbb, or undefined. */
-export function hexColor(value: unknown): string | undefined {
+function hexColor(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());
   if (!match) return undefined;

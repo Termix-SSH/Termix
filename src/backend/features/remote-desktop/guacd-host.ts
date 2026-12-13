@@ -6,12 +6,12 @@ import type { PluginContext } from "../../plugins/sdk/backend.js";
  * setting (hostId to address) that only the admin route below writes, not in
  * the host's guacamoleConfig, which anyone with edit access can change.
  */
-export interface GuacdHostAddress {
+interface GuacdHostAddress {
   hostname?: string;
   port?: number;
 }
 
-export const GUACD_HOSTS_KEY = "hostGuacd";
+const GUACD_HOSTS_KEY = "hostGuacd";
 const MIGRATED_KEY = "hostGuacdMigrated";
 export const ADMIN_PERMISSION = "admin.plugins.manage";
 
@@ -42,7 +42,7 @@ export function normalizeGuacdAddress(raw: unknown): GuacdHostAddress | null {
 }
 
 /** The address in a guacamoleConfig, as 2.9 and older stored it. */
-export function guacdFromConfig(
+function guacdFromConfig(
   config: Record<string, unknown>,
 ): GuacdHostAddress | null {
   return normalizeGuacdAddress({

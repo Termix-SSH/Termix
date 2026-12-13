@@ -1,4 +1,4 @@
-export type LogLevel = "debug" | "info" | "warn" | "error" | "success";
+type LogLevel = "debug" | "info" | "warn" | "error" | "success";
 
 export interface LogContext {
   operation?: string;

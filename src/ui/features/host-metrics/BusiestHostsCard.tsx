@@ -15,7 +15,7 @@ const LIMIT = 8;
 const POLL_MS = 30_000;
 
 /** The highest of CPU and memory, which decides the order. */
-export function loadOf(row: MetricsSummaryRow): number {
+function loadOf(row: MetricsSummaryRow): number {
   return Math.max(row.cpu ?? 0, row.memory ?? 0);
 }
 

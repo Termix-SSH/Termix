@@ -6,7 +6,7 @@
  */
 import fs from "node:fs";
 
-export interface CapturedExec {
+interface CapturedExec {
   plugin: string;
   hostId: number | null;
   command: string;

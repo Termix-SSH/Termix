@@ -1,6 +1,6 @@
 import { isMacPlatform } from "./tab-jump-hotkey";
 
-export type PaneNavDirection = "left" | "right" | "up" | "down";
+type PaneNavDirection = "left" | "right" | "up" | "down";
 
 const ARROWS: Record<string, PaneNavDirection> = {
   ArrowLeft: "left",

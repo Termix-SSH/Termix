@@ -148,7 +148,7 @@ function itemMatches(item: ManageItem, needle: string): boolean {
 }
 
 /** Total items in a folder and its subfolders, plus how many are online. */
-export function folderCounts(folder: ManageFolder): {
+function folderCounts(folder: ManageFolder): {
   count: number;
   online: number;
 } {

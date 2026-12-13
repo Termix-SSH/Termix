@@ -39,7 +39,7 @@ type Drizzle = any;
 type Row = Record<string, any>;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-export interface NewItem {
+interface NewItem {
   userId: string;
   source: string;
   category: string;
@@ -52,7 +52,7 @@ export interface NewItem {
   createdAt?: string;
 }
 
-export interface ItemFilter {
+interface ItemFilter {
   unread?: boolean;
   source?: string;
   severity?: Severity;

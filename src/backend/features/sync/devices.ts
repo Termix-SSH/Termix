@@ -1,6 +1,5 @@
 import { and, eq } from "drizzle-orm";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { devices } from "./tables.js";
 import type { ClientType } from "./protocol.js";
 
 export interface DeviceInfo {
@@ -69,5 +68,3 @@ export function createDeviceStore(ctx: PluginContext, table: any): DeviceStore {
     },
   };
 }
-
-export { devices };

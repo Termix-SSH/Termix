@@ -2,7 +2,7 @@ import type { IDisposable, Terminal } from "@xterm/xterm";
 import { ImageAddon } from "@xterm/addon-image";
 import { WebglAddon } from "@xterm/addon-webgl";
 
-export interface RendererOptions {
+interface RendererOptions {
   gpuRendering: boolean;
   inlineImages: boolean;
 }

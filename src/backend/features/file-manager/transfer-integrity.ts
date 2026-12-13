@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 type SFTPWrapper = import("ssh2").SFTPWrapper;
 
-export interface TransferIntegrityResult {
+interface TransferIntegrityResult {
   algorithm: "sha256";
   digest: string;
 }

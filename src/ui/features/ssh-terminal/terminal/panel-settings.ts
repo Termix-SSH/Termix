@@ -1,4 +1,4 @@
-export interface ToolbarButtonLayout {
+interface ToolbarButtonLayout {
   order: string[];
   hidden: string[];
 }
@@ -8,7 +8,7 @@ const stringList = (value: unknown): string[] =>
     ? value.filter((entry): entry is string => typeof entry === "string")
     : [];
 
-export function readButtonLayout(value: unknown): ToolbarButtonLayout {
+function readButtonLayout(value: unknown): ToolbarButtonLayout {
   let parsed = value;
   if (typeof parsed === "string") {
     try {
@@ -37,10 +37,10 @@ export function arrangeButtons<T extends { id: string }>(
     .map(({ item }) => item);
 }
 
-export type PanelSide = "right" | "left" | "bottom";
+type PanelSide = "right" | "left" | "bottom";
 
 /** How a host wants the panel bar beside its terminal. */
-export interface PanelSettings {
+interface PanelSettings {
   enabled: boolean;
   side: PanelSide;
   buttons: ToolbarButtonLayout;

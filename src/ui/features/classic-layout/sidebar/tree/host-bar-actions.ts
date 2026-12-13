@@ -35,13 +35,13 @@ export function useBarActions(): Record<string, boolean> {
 export const HOST_PAGE_TAB = "host";
 
 /** Action a host page plugin registers to open its page at one tool. */
-export const HOST_PAGE_OPEN_ACTION = "host-page.open";
+const HOST_PAGE_OPEN_ACTION = "host-page.open";
 
 /**
  * Where a host tool opens: its own tab, inside the host page, or only through
  * the host page (no connect buttons on the row, a click opens the page).
  */
-export type HostToolsMode = "tab" | "page" | "only";
+type HostToolsMode = "tab" | "page" | "only";
 
 export function hostToolsMode(value: unknown): HostToolsMode {
   return value === "page" || value === "only" ? value : "tab";
@@ -64,7 +64,7 @@ export function showsInBar(
 }
 
 /** One host's own row choices. Anything left out uses the defaults. */
-export interface HostRowPrefs {
+interface HostRowPrefs {
   /** Action id a click on the row runs. */
   click?: string;
   /** Row buttons shown or hidden on this host only. */

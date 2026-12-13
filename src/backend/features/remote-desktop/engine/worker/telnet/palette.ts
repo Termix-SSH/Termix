@@ -21,7 +21,7 @@ const BASE: Rgb[] = [
 ];
 
 /** The 256 color xterm palette, starting from guacd's first 16. */
-export function defaultPalette(): Rgb[] {
+function defaultPalette(): Rgb[] {
   const palette: Rgb[] = BASE.map((c) => [...c] as Rgb);
   const steps = [0, 95, 135, 175, 215, 255];
   for (let r = 0; r < 6; r++) {

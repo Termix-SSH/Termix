@@ -1,9 +1,5 @@
 import type { ReactNode } from "react";
 import { usePluginId, useTabs } from "@/app-api";
-
-export type ActionsSettingKey =
-  "macrosAlwaysShowActions" | "historyAlwaysShowActions";
-
 // Buttons go under the row when always shown, otherwise in the hover tray.
 export function rowActionProps(always: boolean, actions: ReactNode) {
   return always

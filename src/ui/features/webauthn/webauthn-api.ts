@@ -28,7 +28,7 @@ export function setKeySteps(next: KeySteps | null): void {
 }
 
 /** The person closed the browser prompt; nothing to report. */
-export class PromptClosed extends Error {
+class PromptClosed extends Error {
   readonly name = "AbortError";
 }
 

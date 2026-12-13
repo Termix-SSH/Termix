@@ -38,7 +38,7 @@ export interface RecordingOptions {
   includeKeys: boolean;
 }
 
-export interface SessionOptions {
+interface SessionOptions {
   /** guacd style connection id; random when not given. */
   id?: string;
   config: EngineConfig;
@@ -69,7 +69,7 @@ interface User {
 
 const OPEN = 1;
 /** The owner's own switch for view only, sent over the tunnel as "1" or "0". */
-export const VIEW_ONLY_OPCODE = "termix-view-only";
+const VIEW_ONLY_OPCODE = "termix-view-only";
 /** What a read-only viewer may still send: frame acks and goodbyes. */
 const READ_ONLY_OPCODES = new Set(["sync", "nop", "ack", "disconnect", ""]); // plugin-id-ok: Guacamole sync opcode, not the Sync plugin
 
@@ -77,7 +77,7 @@ const READ_ONLY_OPCODES = new Set(["sync", "nop", "ack", "disconnect", ""]); // 
  * Tees what the session draws into a .guac file, the format guacd records
  * and the Session Recording player reads.
  */
-export class RecordingTee {
+class RecordingTee {
   private fd: number | null;
 
   constructor(private readonly options: RecordingOptions) {

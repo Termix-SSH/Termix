@@ -27,7 +27,7 @@ function isNonEmptyString(val: unknown): val is string {
   return typeof val === "string" && val.trim().length > 0;
 }
 
-export type PasswordResetOutcome =
+type PasswordResetOutcome =
   | { status: "reset"; dataWiped: false }
   | { status: "reset"; dataWiped: true }
   | { status: "wipe_confirmation_required" };

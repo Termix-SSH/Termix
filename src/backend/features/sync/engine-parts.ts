@@ -29,8 +29,8 @@ export interface ChangesPage {
   }>;
 }
 
-export const MAX_BATCH_OPS = 200;
-export const MAX_BATCH_BYTES = 1_000_000;
+const MAX_BATCH_OPS = 200;
+const MAX_BATCH_BYTES = 1_000_000;
 export const MAX_PAGES = 500;
 export const SAFETY_INTERVAL_MS = 5 * 60_000;
 export const REFRESH_CHECK_MS = 24 * 60 * 60_000;

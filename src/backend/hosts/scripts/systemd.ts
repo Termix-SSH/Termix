@@ -4,7 +4,7 @@
  */
 import { HostScriptError, parseKeys, shellQuote as q } from "./text.js";
 
-export const UNIT_TYPES = [
+const UNIT_TYPES = [
   "service",
   "socket",
   "timer",
@@ -17,7 +17,7 @@ export const UNIT_TYPES = [
   "scope",
   "device",
 ] as const;
-export type UnitType = (typeof UNIT_TYPES)[number];
+type UnitType = (typeof UNIT_TYPES)[number];
 
 // Backslash is allowed for escaped names like dev-disk-by\x2duuid.
 const UNIT_RE = new RegExp(
@@ -29,41 +29,20 @@ export function isUnit(name: unknown): name is string {
   return typeof name === "string" && UNIT_RE.test(name);
 }
 
-export function unitType(name: string): UnitType {
+function unitType(name: string): UnitType {
   return name.slice(name.lastIndexOf(".") + 1) as UnitType;
-}
-
-/** Units a file may be written for. Templates and device style names are out. */
-export function isWritableUnitName(name: string): boolean {
-  return (
-    isUnit(name) &&
-    !name.includes("\\") &&
-    ["service", "socket", "timer", "target", "path", "mount"].includes(
-      unitType(name),
-    )
-  );
 }
 
 export function isOpenRcName(name: unknown): name is string {
   return typeof name === "string" && OPENRC_RE.test(name);
 }
 
-export function requireUnit(name: unknown): string {
+function requireUnit(name: unknown): string {
   if (!isUnit(name)) throw new HostScriptError("That is not a valid unit name");
   return name;
 }
 
-export type InitSystem = "systemd" | "openrc" | "none";
-
-/** A unit name or, on OpenRC, a service name. */
-export function requireService(name: unknown, init: string): string {
-  if (init === "openrc") {
-    if (!isOpenRcName(name))
-      throw new HostScriptError("That is not a valid service name");
-    return name;
-  }
-  return requireUnit(name);
-}
+type InitSystem = "systemd" | "openrc" | "none";
 
 export interface UnitSummary {
   name: string;
@@ -77,13 +56,7 @@ export interface UnitSummary {
   preset: string;
 }
 
-export interface UnitDetail {
-  name: string;
-  props: Record<string, string>;
-  status: string;
-}
-
-export interface TimerView {
+interface TimerView {
   name: string;
   description: string;
   active: string;
@@ -111,32 +84,7 @@ export const UNIT_ACTIONS = [
 ] as const;
 export type UnitAction = (typeof UNIT_ACTIONS)[number];
 
-/** Actions OpenRC can do. */
-export const OPENRC_ACTIONS: readonly UnitAction[] = [
-  "start",
-  "stop",
-  "restart",
-  "enable",
-  "disable",
-];
-
-export const DETECT_SCRIPT = `
-INIT=none
-if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then INIT=systemd
-elif command -v rc-service >/dev/null 2>&1; then INIT=openrc; fi
-echo "init=$INIT"
-if [ "$INIT" = systemd ]; then echo "version=$(systemctl --version 2>/dev/null | head -n1 | awk '{print $2}')"; fi
-if [ "$INIT" = openrc ]; then echo "version=$(openrc --version 2>/dev/null | head -n1 | awk '{print $NF}')"; fi
-echo "os=$( . /etc/os-release 2>/dev/null; echo "$PRETTY_NAME")"
-echo "hostname=$(hostname 2>/dev/null || cat /etc/hostname 2>/dev/null)"
-echo "uid=$(id -u)"
-if command -v journalctl >/dev/null 2>&1; then echo "journal=1"; fi
-if [ "$INIT" = systemd ]; then echo "failed=$(systemctl list-units --state=failed --plain --no-legend --no-pager 2>/dev/null | wc -l)"; fi
-if [ "$INIT" = openrc ]; then echo "failed=$(rc-status --crashed 2>/dev/null | wc -l)"; fi
-exit 0
-`;
-
-export interface Detected {
+interface Detected {
   init: InitSystem;
   version: string;
   os: string;
@@ -162,7 +110,7 @@ export function parseDetect(output: string): Detected {
 }
 
 /** Types the list can show. */
-export const LIST_TYPES = [
+const LIST_TYPES = [
   "service",
   "socket",
   "timer",
@@ -170,7 +118,7 @@ export const LIST_TYPES = [
   "path",
   "mount",
 ] as const;
-export type ListType = (typeof LIST_TYPES)[number] | "all";
+type ListType = (typeof LIST_TYPES)[number] | "all";
 
 export function listUnitsScript(type: ListType): string {
   const types = type === "all" ? LIST_TYPES.join(",") : type;
@@ -232,57 +180,6 @@ export function parseUnitList(output: string): UnitSummary[] {
   return [...units.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export const DETAIL_PROPS = [
-  "Id",
-  "Description",
-  "LoadState",
-  "ActiveState",
-  "SubState",
-  "UnitFileState",
-  "UnitFilePreset",
-  "Result",
-  "MainPID",
-  "ExecMainStartTimestamp",
-  "ActiveEnterTimestamp",
-  "InactiveEnterTimestamp",
-  "MemoryCurrent",
-  "MemoryPeak",
-  "CPUUsageNSec",
-  "TasksCurrent",
-  "NRestarts",
-  "FragmentPath",
-  "DropInPaths",
-  "Requires",
-  "Wants",
-  "After",
-  "WantedBy",
-  "TriggeredBy",
-  "Triggers",
-  "User",
-  "Group",
-  "Restart",
-  "Type",
-  "ExecStart",
-  "CanStart",
-  "CanStop",
-  "CanReload",
-] as const;
-
-export function detailScript(unit: string): string {
-  const props = DETAIL_PROPS.map((p) => `-p ${p}`).join(" ");
-  return `
-systemctl show --no-pager ${props} -- ${q(requireUnit(unit))}
-echo "@@TERMIX_STATUS@@"
-systemctl status --no-pager --full -n 0 -- ${q(unit)} 2>&1
-exit 0
-`;
-}
-
-export function parseDetail(unit: string, output: string): UnitDetail {
-  const [props = "", status = ""] = output.split("@@TERMIX_STATUS@@");
-  return { name: unit, props: parseKeys(props), status: status.trim() };
-}
-
 const VERBS: Record<UnitAction, string> = {
   start: "start",
   stop: "stop",
@@ -318,15 +215,8 @@ export function parseSystemdTime(value: string | undefined): number | null {
   return Date.UTC(y, mo - 1, d, h, mi, s);
 }
 
-export const TIMERS_SCRIPT = `
-UNITS=$( { systemctl list-units --all --type=timer --plain --no-legend --no-pager --full 2>/dev/null | awk '{print $1}'; systemctl list-unit-files --type=timer --plain --no-legend --no-pager --full 2>/dev/null | awk '{print $1}'; } | grep '\\.timer$' | grep -v '@\\.timer$' | sort -u)
-[ -n "$UNITS" ] || exit 0
-systemctl show --no-pager -p Id -p Description -p ActiveState -p UnitFileState -p NextElapseUSecRealtime -p LastTriggerUSec -p Triggers -p TimersCalendar -p TimersMonotonic -- $UNITS
-exit 0
-`;
-
 /** Reads systemctl show output for many units, split by blank lines. */
-export function parseShowBlocks(output: string): Array<Record<string, string>> {
+function parseShowBlocks(output: string): Array<Record<string, string>> {
   const blocks: Array<Record<string, string>> = [];
   for (const block of output.split(/\n\s*\n/)) {
     const lines = block.split("\n").filter((line) => line.includes("="));

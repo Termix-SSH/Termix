@@ -1,4 +1,4 @@
-export interface SshFailure {
+interface SshFailure {
   status: number;
   code: string;
   error: string;

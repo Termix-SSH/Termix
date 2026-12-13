@@ -10,7 +10,7 @@ import {
   type RemoteProtocol,
 } from "./types.js";
 
-export interface WebdavSettings {
+interface WebdavSettings {
   port: number;
   https: boolean;
   /** Where the WebDAV root is on the server, like /remote.php/dav/files/me. */
@@ -66,7 +66,7 @@ function hasTag(block: string, name: string): boolean {
   return new RegExp(`<(?:[\\w-]+:)?${name}[\\s/>]`, "i").test(block);
 }
 
-export interface DavEntry {
+interface DavEntry {
   /** The path below the WebDAV root, starting with /. */
   path: string;
   isDirectory: boolean;
@@ -102,7 +102,7 @@ export function parseMultistatus(xml: string, basePath: string): DavEntry[] {
   return out;
 }
 
-export function toItem(entry: DavEntry): RemoteItem {
+function toItem(entry: DavEntry): RemoteItem {
   const name = entry.path.split("/").pop() || entry.path;
   return {
     name,
@@ -257,7 +257,7 @@ const PROPFIND_BODY =
   '<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop>' +
   "<d:resourcetype/><d:getcontentlength/><d:getlastmodified/></d:prop></d:propfind>";
 
-export function webdavFs(client: DavClient, basePath: string): RemoteFs {
+function webdavFs(client: DavClient, basePath: string): RemoteFs {
   const propfind = async (path: string, depth: "0" | "1") => {
     const res = await client.request("PROPFIND", path, {
       headers: {

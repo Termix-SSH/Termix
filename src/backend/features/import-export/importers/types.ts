@@ -53,7 +53,7 @@ export class ImportFormatError extends Error {
   }
 }
 
-export const DEFAULT_PORTS: Record<ConnectionType, number> = {
+const DEFAULT_PORTS: Record<ConnectionType, number> = {
   ssh: 22,
   telnet: 23,
   rdp: 3389,

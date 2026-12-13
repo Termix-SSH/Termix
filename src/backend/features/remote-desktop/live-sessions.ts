@@ -16,7 +16,7 @@ interface LiveSessionInfo {
   recording: boolean;
 }
 
-export interface RemoteLiveSessions {
+interface RemoteLiveSessions {
   getSession: (sessionId: string) => LiveSessionInfo | null;
   /** Every live session of this protocol. Needs remote-desktop.monitor. */
   listAll: () => Promise<LiveSessionInfo[]>;

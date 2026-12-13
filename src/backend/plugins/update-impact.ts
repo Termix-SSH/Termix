@@ -8,7 +8,7 @@ import {
   type PluginManifest,
 } from "@termix-ssh/plugin-sdk/manifest";
 
-export interface BlockedPlugin {
+interface BlockedPlugin {
   id: string;
   name: string;
   version: string;
@@ -19,7 +19,7 @@ export interface BlockedPlugin {
   needs: string | null;
 }
 
-export interface InstalledPluginInfo {
+interface InstalledPluginInfo {
   id: string;
   enabled: boolean;
   manifest: Pick<PluginManifest, "name" | "version" | "engine">;

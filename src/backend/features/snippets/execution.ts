@@ -1,4 +1,4 @@
-export interface SnippetExecutionResult {
+interface SnippetExecutionResult {
   success: boolean;
   /** The command's exit code, or null when the host sent none. */
   exitCode: number | null;

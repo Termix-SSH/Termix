@@ -12,13 +12,13 @@ export type Protocol = "rdp" | "vnc" | "ard" | "telnet";
 /** Protocols Termix no longer supports. Hosts keep their data and open to a plain message. */
 export type RetiredProtocol = "rustdesk" | "moonlight";
 
-export const RETIRED_ENABLE_KEY: Record<RetiredProtocol, string> = {
+const RETIRED_ENABLE_KEY: Record<RetiredProtocol, string> = {
   rustdesk: "enableRustdesk",
   moonlight: "enableMoonlight",
 };
 
 /** This plugin's host settings, as they arrive on host.pluginSettings. */
-export interface RemoteHostOptions {
+interface RemoteHostOptions {
   enableRdp: boolean;
   enableVnc: boolean;
   enableArd: boolean;

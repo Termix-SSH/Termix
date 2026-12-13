@@ -3,10 +3,8 @@ import { isElectron } from "@/lib/electron";
 import { authApi } from "@/main-axios";
 import { SYNC_CHANGED_EVENT } from "@/lib/sync-events";
 
-export { SYNC_CHANGED_EVENT };
-
 /** The server this desktop is linked to, and the session it syncs with. */
-export interface LinkedSession {
+interface LinkedSession {
   serverUrl: string;
   token: string;
 }
@@ -50,13 +48,7 @@ export async function getLinkedSession(): Promise<LinkedSession | null> {
  * refuses /sync/link/session, and the session must stay in the shell. The
  * frame runtime asks the shell for the server's address instead.
  */
-let frameServerUrl: (() => Promise<unknown>) | null = null;
-
-export function setFrameLinkedServerUrl(
-  read: (() => Promise<unknown>) | null,
-): void {
-  frameServerUrl = read;
-}
+const frameServerUrl: (() => Promise<unknown>) | null = null;
 
 /** The linked server's address alone, or null when not linked. */
 export async function getLinkedServerUrl(): Promise<string | null> {

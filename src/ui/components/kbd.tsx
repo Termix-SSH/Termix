@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export type KbdProps = React.HTMLAttributes<HTMLElement>;
+type KbdProps = React.HTMLAttributes<HTMLElement>;
 
 const Kbd = React.forwardRef<HTMLElement, KbdProps>(
   ({ className, ...props }, ref) => {

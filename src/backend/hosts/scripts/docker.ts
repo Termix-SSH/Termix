@@ -36,7 +36,7 @@ export function containerCommand(
 export const CONTAINER_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
 export const DOCKER_TIMESTAMP_RE = /^[0-9T:.Z+-]+$/;
 
-export function isContainerId(value: unknown): value is string {
+function isContainerId(value: unknown): value is string {
   return (
     typeof value === "string" &&
     value.length <= 256 &&
@@ -70,17 +70,6 @@ export function listFormat(isWindows: boolean): string {
 
 export function statsFormat(isWindows: boolean): string {
   return isWindows ? STATS_FORMAT_WINDOWS : STATS_FORMAT_UNIX;
-}
-
-/** One row of `ps --format listFormat()`. */
-export interface ContainerRow {
-  id: string;
-  name: string;
-  image: string;
-  status: string;
-  state: string;
-  ports: string;
-  created: string;
 }
 
 /** CLI arguments, without the runtime, for each container command. */
@@ -129,7 +118,7 @@ export function parseRuntimeVersion(output: string): string {
   return output.match(/(?:Docker|podman) version ([^\s,]+)/i)?.[1] ?? "unknown";
 }
 
-export type RuntimeProblem =
+type RuntimeProblem =
   "NOT_INSTALLED" | "DAEMON_NOT_RUNNING" | "PERMISSION_DENIED" | "DOCKER_ERROR";
 
 /** Sorts a failed `docker ps` into a reason the UI can explain. */
@@ -161,7 +150,7 @@ export function parseContainerList(output: string): Record<string, unknown>[] {
     });
 }
 
-export interface ContainerStats {
+interface ContainerStats {
   cpu: string;
   memoryUsed: string;
   memoryLimit: string;
@@ -263,7 +252,7 @@ export function diffContainerStates(
   return events;
 }
 
-export interface ContainerCounts {
+interface ContainerCounts {
   running: number;
   stopped: number;
   unhealthy: number;
@@ -330,7 +319,7 @@ export interface StackSummary {
   composeFile: string | null;
 }
 
-export interface StackService {
+interface StackService {
   service: string;
   name: string;
   id: string;

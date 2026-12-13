@@ -18,7 +18,7 @@ const SHARE_PERMISSION_LEVELS = ["connect", "view", "edit", "manage"] as const;
 
 type SharePermissionLevel = (typeof SHARE_PERMISSION_LEVELS)[number];
 
-export type HostAction = SharePermissionLevel | "delete";
+type HostAction = SharePermissionLevel | "delete";
 
 const LEVEL_RANK: Record<SharePermissionLevel, number> = {
   connect: 1,
@@ -42,11 +42,6 @@ interface HostAccessInfo {
   isAdminBypass?: boolean;
   permissionLevel?: SharePermissionLevel;
   expiresAt?: string | null;
-}
-
-interface PermissionCheckResult {
-  allowed: boolean;
-  reason?: string;
 }
 
 class PermissionManager {
@@ -498,9 +493,4 @@ export function isActiveAdmin(
 }
 
 export { PermissionManager, SHARE_PERMISSION_LEVELS };
-export type {
-  AuthenticatedRequest,
-  HostAccessInfo,
-  PermissionCheckResult,
-  SharePermissionLevel,
-};
+export type { SharePermissionLevel };

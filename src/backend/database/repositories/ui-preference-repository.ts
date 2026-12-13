@@ -4,7 +4,7 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturningWhere, updateReturning } from "./returning.js";
 
-export type UiPreferenceRecord = typeof uiPreferences.$inferSelect;
+type UiPreferenceRecord = typeof uiPreferences.$inferSelect;
 
 export class UiPreferenceRepository {
   constructor(

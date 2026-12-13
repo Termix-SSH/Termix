@@ -58,7 +58,7 @@ function ownerColumn(entity: RegisteredSyncEntity) {
   return column;
 }
 
-export function locate(
+function locate(
   entity: RegisteredSyncEntity,
   userId: string,
   syncId: string,
@@ -70,7 +70,7 @@ export function locate(
 
 let hashKey: Buffer | null = null;
 
-export async function getHashKey(): Promise<Buffer> {
+async function getHashKey(): Promise<Buffer> {
   if (!hashKey) {
     const secret = await SystemCrypto.getInstance().getEncryptionKey();
     hashKey = Buffer.from(
@@ -275,13 +275,13 @@ export function createResolvers(
   };
 }
 
-export interface WireRow {
+interface WireRow {
   syncId: string;
   wire: SyncRow;
   hash: string;
 }
 
-export interface LoadResult {
+interface LoadResult {
   rows: Map<string, WireRow>;
   /** Rows that exist but could not be serialized, so must not read as deleted. */
   failed: Set<string>;
@@ -365,7 +365,7 @@ function columnsOf(entity: RegisteredSyncEntity): Set<string> {
   return new Set(Object.keys(getTableColumns(tableOf(entity))));
 }
 
-export interface WriteResult {
+interface WriteResult {
   id: number | null;
   created: boolean;
 }

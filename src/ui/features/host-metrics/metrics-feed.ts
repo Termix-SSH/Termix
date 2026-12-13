@@ -8,7 +8,7 @@ import type { HostMetricsApi } from "./host-metrics-api";
 import { mergeLive } from "./live-metrics";
 import { emptyHistories, pushLive } from "./live-history";
 
-export type FeedState = "loading" | "ok" | "totp" | "failed";
+type FeedState = "loading" | "ok" | "totp" | "failed";
 
 interface Feed {
   users: number;
@@ -177,9 +177,3 @@ export function useMetricsFeed(
 }
 
 const EMPTY = emptyHistories();
-
-/** Test seam. */
-export function resetMetricsFeeds(): void {
-  for (const feed of feeds.values()) feed.stop();
-  feeds.clear();
-}

@@ -78,7 +78,7 @@ function proxyAgentFor(proxyUrl: string): Dispatcher {
   return agent;
 }
 
-export function getProxyAgent(targetUrl?: string): Dispatcher | undefined {
+function getProxyAgent(targetUrl?: string): Dispatcher | undefined {
   const proxyUrl = getEnvProxyUrl(targetUrl);
   if (!proxyUrl) return undefined;
   return proxyAgentFor(proxyUrl);

@@ -22,7 +22,7 @@ export interface MetricsHistoryRow {
   net_tx_bytes: number | null;
 }
 
-export interface MetricsHistoryResponse {
+interface MetricsHistoryResponse {
   rows: MetricsHistoryRow[];
   fromTs: string;
   toTs: string;
@@ -35,7 +35,7 @@ interface ConnectionLogEntry {
   details?: Record<string, unknown>;
 }
 
-export interface StartMetricsResult {
+interface StartMetricsResult {
   success: boolean;
   status?: "passphrase_required";
   requires_totp?: boolean;

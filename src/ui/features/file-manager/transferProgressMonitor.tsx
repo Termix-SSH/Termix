@@ -79,12 +79,12 @@ export function isTransferBeingMonitored(transferId: string): boolean {
   return monitoredTransferIds.has(transferId);
 }
 
-export interface TransferMonitorHandle {
+interface TransferMonitorHandle {
   toastId: string | number;
   waitForCompletion: Promise<TransferProgressResponse>;
 }
 
-export interface BeginTransferMonitoringOptions {
+interface BeginTransferMonitoringOptions {
   resumed?: boolean;
   initialStatus?: Partial<TransferProgressResponse>;
   onComplete?: (

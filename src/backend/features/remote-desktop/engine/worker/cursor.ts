@@ -58,22 +58,3 @@ export const BLANK: CursorImage = {
   hotspotY: 0,
   rgba: new Uint8Array(4),
 };
-
-/** RDP software pointers come premultiplied; PNG wants straight alpha. */
-export function unpremultiply(rgba: Uint8Array): Uint8Array {
-  const out = new Uint8Array(rgba.length);
-  for (let i = 0; i < rgba.length; i += 4) {
-    const a = rgba[i + 3];
-    if (a === 0 || a === 255) {
-      out[i] = rgba[i];
-      out[i + 1] = rgba[i + 1];
-      out[i + 2] = rgba[i + 2];
-    } else {
-      out[i] = Math.min(255, Math.round((rgba[i] * 255) / a));
-      out[i + 1] = Math.min(255, Math.round((rgba[i + 1] * 255) / a));
-      out[i + 2] = Math.min(255, Math.round((rgba[i + 2] * 255) / a));
-    }
-    out[i + 3] = a;
-  }
-  return out;
-}

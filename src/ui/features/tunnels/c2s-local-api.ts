@@ -6,19 +6,19 @@ import type { TermixApp } from "@/app-api";
  * these calls reach its /c2s-local routes and one events socket.
  */
 
-export type LocalTunnelStatuses = Record<
+type LocalTunnelStatuses = Record<
   string,
   { connected: boolean; status: string; reason?: string }
 >;
 
-export interface LocalTunnelResult {
+interface LocalTunnelResult {
   success: boolean;
   error?: string;
   code?: string;
   tunnelName?: string;
 }
 
-export type LocalAuthEvent =
+type LocalAuthEvent =
   | {
       type: "auth-prompt";
       id: string;

@@ -661,11 +661,6 @@ export {
   resetHostContributions,
 } from "@/sidebar/host-contributions";
 export { registerHostProtocol } from "@/sidebar/host-protocols";
-export { registerHostSection, resetHostSections } from "@/shell/host-sections";
-export {
-  registerHostTreeChildren,
-  resetHostTreeChildren,
-} from "@/shell/host-tree-children";
 export {
   RAIL_ITEMS,
   registerRailItem,

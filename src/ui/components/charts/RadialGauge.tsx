@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { gaugeArc } from "./geometry";
 
-export interface RadialGaugeProps {
+interface RadialGaugeProps {
   /** 0..100 percentage, or null for "no data". */
   value: number | null;
   /** Large centered text (defaults to the percentage). */

@@ -76,11 +76,3 @@ export function resolveGuacdOptions(dbUrl?: string | null): GuacdOptions {
 
   return DEFAULT_GUACD_OPTIONS;
 }
-
-function formatGuacdOptions(options: GuacdOptions): string {
-  return `${options.host}:${options.port}`;
-}
-
-function getDefaultGuacdUrl(): string {
-  return formatGuacdOptions(resolveGuacdOptions());
-}

@@ -16,7 +16,7 @@ const ANSI = {
   underline: "\x1b[4m",
 } as const;
 
-export interface SyntaxHighlightOptions {
+interface SyntaxHighlightOptions {
   logLevels?: boolean;
   paths?: boolean;
   timestamps?: boolean;

@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react";
 
-export interface LayoutHistoryKeys {
+interface LayoutHistoryKeys {
   editMode: boolean;
   isVisible: boolean;
   canUndo: boolean;

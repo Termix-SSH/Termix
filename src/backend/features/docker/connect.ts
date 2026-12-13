@@ -50,7 +50,7 @@ function detectWindows(client: Client): Promise<boolean> {
 }
 
 /** What one HTTP request answers with. */
-export interface ConnectStep {
+interface ConnectStep {
   status: number;
   body: Record<string, unknown>;
 }
@@ -172,7 +172,7 @@ function classifyConnectError(
   return { hostKeyChanged: false, authFailed: false };
 }
 
-export interface StartConnectInput {
+interface StartConnectInput {
   sessionId: string;
   userId: string;
   host: PluginSshHost;

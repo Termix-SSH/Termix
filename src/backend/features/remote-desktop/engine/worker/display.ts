@@ -11,7 +11,7 @@ export interface PixelSource {
   jpeg(x: number, y: number, w: number, h: number, quality: number): Uint8Array;
 }
 
-export interface DisplayOptions {
+interface DisplayOptions {
   rgbaPng: (rgba: Uint8Array, width: number, height: number) => Uint8Array;
   now?: () => number;
 }

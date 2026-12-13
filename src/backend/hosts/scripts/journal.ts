@@ -2,10 +2,10 @@
 import { isUnit } from "./systemd.js";
 import { HostScriptError, shellQuote as q, utf8Decode } from "./text.js";
 
-export const MAX_JOURNAL_LINES = 5000;
+const MAX_JOURNAL_LINES = 5000;
 const FIELDS = "MESSAGE,PRIORITY,_SYSTEMD_UNIT,SYSLOG_IDENTIFIER,_PID,_COMM";
 
-export interface JournalQuery {
+interface JournalQuery {
   units: string[];
   priority?: number;
   since?: string;
@@ -16,7 +16,7 @@ export interface JournalQuery {
   kernel: boolean;
 }
 
-export interface JournalEntry {
+interface JournalEntry {
   /** Unix ms. */
   time: number;
   priority: number;
@@ -26,7 +26,7 @@ export interface JournalEntry {
   message: string;
 }
 
-export interface BootView {
+interface BootView {
   offset: number;
   id: string;
   first: string;
@@ -37,7 +37,7 @@ const RELATIVE_RE = /^-\d{1,5}(s|m|min|h|d|w)$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?)?$/;
 const WORDS = ["today", "yesterday", "now"];
 
-export function isJournalTime(value: string): boolean {
+function isJournalTime(value: string): boolean {
   return (
     RELATIVE_RE.test(value) || DATE_RE.test(value) || WORDS.includes(value)
   );
@@ -125,27 +125,6 @@ export function journalArgs(
   return args.join(" ");
 }
 
-export function journalScript(query: JournalQuery): string {
-  // Older journalctl builds have no -g. Then the search runs on our side instead.
-  const noGrep = journalArgs(
-    { ...query, lines: query.grep ? MAX_JOURNAL_LINES : query.lines },
-    { useGrep: false },
-  );
-  return `
-command -v journalctl >/dev/null 2>&1 || { echo "SCRIPT_ERR:This host has no journal"; exit 1; }
-${journalArgs(query)} 2>/tmp/termix-journal.$$
-RC=$?
-if [ $RC -ne 0 ] && grep -qi "pattern" /tmp/termix-journal.$$; then
-  rm -f /tmp/termix-journal.$$
-  echo "@@TERMIX_NOGREP@@"
-  ${noGrep}
-  exit 0
-fi
-cat /tmp/termix-journal.$$ >&2; rm -f /tmp/termix-journal.$$
-exit $RC
-`;
-}
-
 function messageOf(value: unknown): string {
   if (typeof value === "string") return value;
   if (Array.isArray(value)) {
@@ -195,8 +174,6 @@ export function parseJournal(
   return entries;
 }
 
-export const BOOTS_SCRIPT = `journalctl --list-boots --no-pager 2>/dev/null | tail -n 50; exit 0\n`;
-
 export function parseBoots(output: string): BootView[] {
   const boots: BootView[] = [];
   for (const line of output.split("\n")) {
@@ -214,8 +191,6 @@ export function parseBoots(output: string): BootView[] {
   }
   return boots.reverse();
 }
-
-export const USAGE_SCRIPT = `journalctl --disk-usage 2>&1; exit 0\n`;
 
 export function parseUsage(output: string): string {
   return /take up (\S+)/.exec(output)?.[1] ?? "";

@@ -74,10 +74,6 @@ export function getAction(id: string): OperationRegistration | undefined {
   return registrations.get(id);
 }
 
-export function listActions(): OperationRegistration[] {
-  return [...registrations.values()];
-}
-
 /** Test seam. */
 export function clearOperationRegistry(): void {
   registrations.clear();

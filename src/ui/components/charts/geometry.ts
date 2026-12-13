@@ -2,7 +2,7 @@
 
 export const SPARKLINE_VIEW_W = 300;
 
-export interface SparklineGeometry {
+interface SparklineGeometry {
   hasData: boolean;
   coords: Array<readonly [number, number]>;
   linePath: string;
@@ -46,7 +46,7 @@ export function sparklineGeometry(
   };
 }
 
-export interface GaugeArc {
+interface GaugeArc {
   trackLen: number;
   valueLen: number;
   circumference: number;

@@ -7,7 +7,7 @@ import { databaseLogger } from "./logger.js";
  * database layer refactor wrote the first marker, so a 2.8 install already has
  * it; 2.9.0 moves data into plugins and needs a fresh copy regardless.
  */
-export type PreupgradeBackupReason =
+type PreupgradeBackupReason =
   "pre-database-layer-refactor" | "pre-plugin-runtime";
 
 export const CURRENT_PREUPGRADE_BACKUP_REASON: PreupgradeBackupReason =
@@ -41,7 +41,7 @@ interface BackupFileEntry {
   size: number;
 }
 
-export interface PreupgradeBackupManifest {
+interface PreupgradeBackupManifest {
   reason: PreupgradeBackupReason;
   createdAt: string;
   sourceVersion: string;
@@ -50,7 +50,7 @@ export interface PreupgradeBackupManifest {
   files: BackupFileEntry[];
 }
 
-export interface PreupgradeBackupResult {
+interface PreupgradeBackupResult {
   status: "created" | "skipped";
   reason: "backup_created" | "skip_env" | "marker_exists" | "no_database_file";
   backupDir?: string;

@@ -2,7 +2,7 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 import { sparklineGeometry, SPARKLINE_VIEW_W } from "./geometry";
 
-export interface SparklineProps {
+interface SparklineProps {
   /** Series of values, oldest first. */
   data: Array<number | null | undefined>;
   /**

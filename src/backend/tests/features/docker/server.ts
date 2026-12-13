@@ -13,7 +13,7 @@ import { FakeClient } from "./fake-ssh.js";
 
 export const manifest = manifestJson as unknown as PluginManifest;
 
-export const PS_LINE =
+const PS_LINE =
   '{"id":"abc123","name":"web","image":"nginx","status":"Up 2 hours","state":"running","ports":"80/tcp","created":"2026-01-01"}';
 
 /** A host owned by user-1, as ctx.ssh.resolveHost sees it. */

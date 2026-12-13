@@ -2,13 +2,6 @@
 import { isOpenRcName, type UnitAction, type UnitSummary } from "./systemd.js";
 import { HostScriptError, shellQuote as q } from "./text.js";
 
-export const OPENRC_LIST_SCRIPT = `
-rc-status --servicelist 2>/dev/null
-echo "@@TERMIX_RUNLEVELS@@"
-rc-update show -v 2>/dev/null
-exit 0
-`;
-
 function activeOf(state: string): { active: string; sub: string } {
   switch (state) {
     case "started":
@@ -86,9 +79,4 @@ export function openRcActionScript(name: string, action: UnitAction): string {
     default:
       throw new HostScriptError("OpenRC can't do that", 400);
   }
-}
-
-export function openRcStatusScript(name: string): string {
-  const s = q(requireName(name));
-  return `rc-service ${s} status 2>&1; rc-update show -v 2>/dev/null | grep -E '^ *'${s}' *\\|'; exit 0\n`;
 }

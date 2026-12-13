@@ -6,7 +6,6 @@ import {
   handleApiError,
   getFileManagerApiForSession,
   setSessionOrigin,
-  clearSessionOrigin,
   setSessionProtocol,
   listHosts,
   canDownloadFromServer,
@@ -56,7 +55,7 @@ type ConnectErrorResponse = {
  * The interactive-auth branches /connect can take before a session exists.
  * Callers switch on these, so they cannot stay behind Record<string, unknown>.
  */
-export interface SSHConnectResult {
+interface SSHConnectResult {
   success?: boolean;
   status?: string;
   reason?: "timeout" | "no_keyboard" | "auth_failed";
@@ -184,22 +183,6 @@ export async function connectSSH(
       throw errorWithLogs;
     }
     handleApiError(error, "connect SSH");
-  }
-}
-
-async function disconnectSSH(
-  sessionId: string,
-): Promise<Record<string, unknown>> {
-  try {
-    const response = await getFileManagerApiForSession(sessionId).post(
-      "/disconnect",
-      { sessionId },
-    );
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "disconnect SSH");
-  } finally {
-    clearSessionOrigin(sessionId);
   }
 }
 
@@ -540,7 +523,7 @@ export async function uploadSSHFile(
   }
 }
 
-export interface DownloadedSSHFile {
+interface DownloadedSSHFile {
   /** base64-encoded file contents */
   content: string;
   fileName: string;
@@ -572,7 +555,7 @@ export async function downloadSSHFile(
   }
 }
 
-export interface DownloadProgressEvent {
+interface DownloadProgressEvent {
   loaded: number;
   total?: number;
 }
@@ -730,7 +713,7 @@ export async function deleteSSHItem(
   }
 }
 
-export interface TrashBatchResult {
+interface TrashBatchResult {
   path: string;
   error?: string;
   needsSudo?: boolean;
@@ -869,7 +852,7 @@ export async function setSudoPassword(
   }
 }
 
-export interface CopySSHItemResult {
+interface CopySSHItemResult {
   message?: string;
   /** Set when the copy was renamed to avoid clobbering an existing entry. */
   uniqueName?: string;
@@ -1101,7 +1084,7 @@ export async function compressSSHFiles(
 export type HostConnectionState =
   "disconnected" | "connecting" | "ready" | "auth_required" | "error";
 
-export interface EnsureSSHSessionResult {
+interface EnsureSSHSessionResult {
   state: HostConnectionState;
   sessionId?: string;
   error?: string;
@@ -1164,7 +1147,7 @@ export async function ensureSSHSessionForHost(
   }
 }
 
-export interface BrowseSSHDirectoryResult {
+interface BrowseSSHDirectoryResult {
   status: "ok" | "not_found" | "error";
   path: string;
   files: FileItem[];

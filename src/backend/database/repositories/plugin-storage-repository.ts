@@ -4,7 +4,7 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturning, updateReturning } from "./returning.js";
 
-export type PluginStorageRecord = typeof pluginStorage.$inferSelect;
+type PluginStorageRecord = typeof pluginStorage.$inferSelect;
 
 export class PluginStorageRepository {
   constructor(

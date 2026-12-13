@@ -30,7 +30,7 @@ function effectiveSeen(
   return step.replaces.some((key) => (seen[key] ?? 0) > 0) ? 1 : 0;
 }
 
-export function isStepPending(
+function isStepPending(
   step: OnboardingStepDef,
   seen: Record<string, number>,
   ctx: OnboardingCtx,

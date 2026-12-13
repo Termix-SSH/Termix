@@ -111,7 +111,7 @@ export class PluginManageError extends Error {
 }
 
 /** Built-in features are part of core: never installed, updated or removed. */
-export function assertNotBuiltIn(pluginId: string): void {
+function assertNotBuiltIn(pluginId: string): void {
   if (isBuiltInFeatureId(pluginId)) {
     throw new PluginManageError(
       `${pluginId} is built into Termix`,
@@ -272,7 +272,7 @@ function addedCapabilities(
   return next.filter((capability) => !have.has(capability));
 }
 
-export interface RegistryListingSource {
+interface RegistryListingSource {
   id: string;
   name: string;
   tier: RegistryTier;
@@ -282,7 +282,7 @@ export interface RegistryListingSource {
   plugins: number;
 }
 
-export interface RegistryListing {
+interface RegistryListing {
   /** The official registry, kept for older clients. */
   registry: ReturnType<typeof getRegistryStatus> & { id: string };
   /** Every registry read for this listing, official first. */
@@ -339,7 +339,7 @@ export interface RegistryListing {
   }>;
 }
 
-export interface ListedAdoption {
+interface ListedAdoption {
   registryId: string;
   repository: string;
   developer: string;
@@ -947,7 +947,7 @@ async function stoppedWith(pluginId: string): Promise<string[]> {
     .map((record) => record.id);
 }
 
-export interface StateChangePlan {
+interface StateChangePlan {
   enable: string[];
   disable: string[];
   missing: string[];
@@ -1003,7 +1003,7 @@ export function setPluginState(
 }
 
 /** setPluginState for a caller already inside serialized(). */
-export async function setPluginStateUnlocked(
+async function setPluginStateUnlocked(
   pluginId: string,
   enabled: boolean,
 ): Promise<StateChangePlan & { state: string }> {
@@ -1064,7 +1064,7 @@ export async function setPluginStateUnlocked(
   return { ...plan, state: "stopped" };
 }
 
-export interface InstallOptions {
+interface InstallOptions {
   version?: string;
   /** Install only: the channel to follow from the start. */
   channel?: PluginChannel;
@@ -1307,7 +1307,7 @@ export function installPlugin(
   });
 }
 
-export interface BringBackOptions {
+interface BringBackOptions {
   /** The version it ran before. Tried first, then the newest that runs here. */
   version?: string;
   /** A signed .tmxplug from the old plugins file, instead of the registry. */
@@ -1602,7 +1602,7 @@ async function assertNoNewerData(
   }
 }
 
-export interface UpdateAllResult {
+interface UpdateAllResult {
   updated: Array<{ id: string; version: string }>;
   needsReview: Array<{ id: string; capabilities: string[] }>;
   failed: Array<{ id: string; error: string }>;
@@ -1654,7 +1654,7 @@ export function uninstallPlugin(
 }
 
 /** uninstallPlugin for a caller already inside serialized(). */
-export async function uninstallPluginUnlocked(
+async function uninstallPluginUnlocked(
   pluginId: string,
 ): Promise<{ id: string; removed: { tables: string[]; kvKeys: number } }> {
   if (!ID_PATTERN.test(pluginId)) {
@@ -1837,7 +1837,7 @@ async function directorySize(dir: string): Promise<number> {
   return total;
 }
 
-export interface PluginDataSummary {
+interface PluginDataSummary {
   tables: Array<{ name: string; rows: number | null }>;
   kvKeys: number;
   settings: { admin: number; user: number; host: number; secret: number };
@@ -1964,7 +1964,7 @@ async function clearUploads(now = Infinity): Promise<void> {
   }
 }
 
-export interface UploadPreview {
+interface UploadPreview {
   token: string;
   id: string;
   name: string;

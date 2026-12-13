@@ -1,8 +1,5 @@
 import { useState, useEffect } from "react";
 import type { StatusColorScheme } from "@/types/host-sidebar-preferences";
-
-export type { StatusColorScheme };
-
 const PREFS_KEY = "hostSidebarPreferences";
 const PREFS_EVENT = "hostSidebarPreferencesChanged";
 

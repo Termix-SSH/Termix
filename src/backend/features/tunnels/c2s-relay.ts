@@ -12,7 +12,7 @@ import {
 import { getTunnelMode } from "./utils.js";
 
 /** What the desktop app sends in the first message on the relay socket. */
-export interface C2SRelayTunnel {
+interface C2SRelayTunnel {
   name?: string;
   sessionId?: string;
   mode?: TunnelMode;
@@ -27,7 +27,7 @@ export interface C2SRelayTunnel {
   endpointPort?: number;
 }
 
-export interface C2SOpenMessage {
+interface C2SOpenMessage {
   type: "open" | "test";
   keepAlive?: boolean;
   tunnelConfig?: C2SRelayTunnel;
@@ -38,7 +38,7 @@ export interface C2SOpenMessage {
 const WS_HIGH_WATERMARK = 1024 * 1024;
 const WS_LOW_WATERMARK = 256 * 1024;
 const STREAM_WRITE_LIMIT = 8 * 1024 * 1024;
-export const RELAY_PING_MS = 25_000;
+const RELAY_PING_MS = 25_000;
 
 /**
  * A tunnel's sockets can sit idle for a long time, and a reverse proxy in
@@ -58,7 +58,7 @@ export function keepRelayAlive(ws: WebSocket, intervalMs = RELAY_PING_MS) {
  * address means 127.0.0.1 on the endpoint host, which only works for a
  * service running on that host itself.
  */
-export function withTarget(error: unknown, host: string, port: number): Error {
+function withTarget(error: unknown, host: string, port: number): Error {
   const message = error instanceof Error ? error.message : String(error);
   return new Error(`${message} (target ${host}:${port})`);
 }

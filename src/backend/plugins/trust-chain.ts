@@ -24,7 +24,7 @@ export interface RootKey {
   publicKey: string;
 }
 
-export const ROOT_NAMESPACE = "termix-root";
+const ROOT_NAMESPACE = "termix-root";
 
 export const ROOT_KEYS: Readonly<Record<ChainTier, readonly RootKey[]>> = {
   official: [
@@ -63,9 +63,9 @@ const SSH_ED25519 = "ssh-ed25519";
 const SK_USER_PRESENT = 0x01;
 const SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
-export type Checked<T> = ({ ok: true } & T) | { ok: false; reason: string };
+type Checked<T> = ({ ok: true } & T) | { ok: false; reason: string };
 
-export interface RootSignature {
+interface RootSignature {
   keyId: string;
   /** Armored SSHSIG text. */
   sig: string;
@@ -143,7 +143,7 @@ export function onlineKeyId(publicKey: string): string {
     .slice(0, 16);
 }
 
-export function rawPublicKey(base64: string): crypto.KeyObject | null {
+function rawPublicKey(base64: string): crypto.KeyObject | null {
   if (typeof base64 !== "string" || !/^[A-Za-z0-9+/]{43}=$/.test(base64)) {
     return null;
   }
@@ -213,7 +213,7 @@ function parseKeyBlob(blob: Buffer): SshKey {
 }
 
 /** Parses one OpenSSH .pub line (ssh-ed25519 or sk-ssh-ed25519). */
-export function parseSshPublicKey(line: string): SshKey {
+function parseSshPublicKey(line: string): SshKey {
   const [type, base64] = String(line).trim().split(/\s+/);
   const key = parseKeyBlob(Buffer.from(base64 ?? "", "base64"));
   if (key.type !== type) throw new Error("key type does not match its data");
@@ -330,7 +330,7 @@ export function verifySshSignature(
 }
 
 /** Roots of a tier that a revocation list has not revoked. */
-export function liveRoots(
+function liveRoots(
   tier: ChainTier,
   revokedKeys: ReadonlySet<string>,
   roots: Readonly<Record<ChainTier, readonly RootKey[]>> = ROOT_KEYS,
@@ -363,7 +363,7 @@ export function verifyRootSigned(
   return { ok: false, reason };
 }
 
-export interface CertCheck {
+interface CertCheck {
   tier: ChainTier;
   role: CertRole;
   /** Download time checks dates; an installed plugin already passed them. */

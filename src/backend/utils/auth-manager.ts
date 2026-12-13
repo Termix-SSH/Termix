@@ -37,17 +37,6 @@ import {
   getCurrentSettingValue,
 } from "../database/repositories/factory.js";
 
-interface AuthenticationResult {
-  success: boolean;
-  token?: string;
-  userId?: string;
-  isAdmin?: boolean;
-  username?: string;
-  requiresTOTP?: boolean;
-  tempToken?: string;
-  error?: string;
-}
-
 interface JWTPayload {
   userId: string;
   sessionId?: string;
@@ -133,17 +122,14 @@ const ADMIN_TARGET_USER_HEADER = "x-admin-target-user";
 const IMPERSONATION_PATH_ALLOWLIST = [/^\/host\/db\//, /^\/credentials(\/|$)/];
 
 /** How long a plugin frame token lives. Frames ask for a new one before. */
-export const PLUGIN_FRAME_TOKEN_SECONDS = 300;
+const PLUGIN_FRAME_TOKEN_SECONDS = 300;
 
 const PLUGIN_API_PATH = /^\/plugin-api\/([a-z][a-z0-9-]*)(\/|$)/;
 
 /** sessions.device_type of a session a plugin minted with ctx.auth.issueUserToken. */
-export const PLUGIN_SESSION_DEVICE_TYPE = "plugin";
+const PLUGIN_SESSION_DEVICE_TYPE = "plugin";
 
-export {
-  allowsPluginSession,
-  allowsSetupSession,
-} from "../auth/session-access.js";
+export { allowsSetupSession } from "../auth/session-access.js";
 import { clearAuthCookie } from "../auth/session-cookie.js";
 import {
   apiKeyFailureWait,
@@ -160,7 +146,7 @@ import {
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 /** Query parameter carrying a plugin-frame token on nested iframe navigations. */
-export const FRAME_TOKEN_QUERY_PARAM = "_frameToken";
+const FRAME_TOKEN_QUERY_PARAM = "_frameToken";
 
 function readQueryParam(req: Request, name: string): string | undefined {
   const fromQuery = (req.query as Record<string, unknown> | undefined)?.[name];
@@ -233,7 +219,7 @@ export function allowsAdminImpersonation(path: string): boolean {
 }
 
 /** Thrown when something tries to sign in an account that is turned off. */
-export class AccountDisabledError extends Error {
+class AccountDisabledError extends Error {
   readonly code = "ACCOUNT_DISABLED";
   constructor() {
     super("This account is turned off");
@@ -1537,4 +1523,4 @@ class AuthManager {
   }
 }
 
-export { AuthManager, type AuthenticationResult, type JWTPayload };
+export { AuthManager };

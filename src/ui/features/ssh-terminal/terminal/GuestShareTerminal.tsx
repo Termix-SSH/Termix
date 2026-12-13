@@ -4,13 +4,9 @@ import { useXTerm } from "react-xtermjs";
 import { FitAddon } from "@xterm/addon-fit";
 import { loadRendererAddons } from "./terminal-renderers";
 import { pluginWsUrl } from "@/lib/plugin-transport";
-
-/** The slot session sharing draws a shared terminal through. */
-export const GUEST_TERMINAL_SLOT = "session.terminalView";
-
 const PING_INTERVAL_MS = 30_000;
 
-export interface GuestShareTerminalProps {
+interface GuestShareTerminalProps {
   /** `shareToken=...` or `roomGuestToken=...`, as the server handed it out. */
   query: string;
   readWrite?: boolean;

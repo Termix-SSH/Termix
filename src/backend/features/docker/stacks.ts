@@ -29,13 +29,6 @@ export {
   shellQuote,
   stackStateFromServices,
 };
-export type {
-  StackAction,
-  StackService,
-  StackState,
-  StackSummary,
-} from "../../hosts/scripts/index.js";
-
 const MAX_FILE_BYTES = 1024 * 1024;
 
 const str = (value: unknown): string =>

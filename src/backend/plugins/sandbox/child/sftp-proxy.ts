@@ -12,7 +12,7 @@ import type { StreamPort } from "../rpc.js";
 type AnyFn = (...args: unknown[]) => unknown;
 
 /** What the proxy needs of the RPC endpoint. */
-export interface SftpEndpoint {
+interface SftpEndpoint {
   call: (method: string, args: unknown[]) => Promise<unknown>;
   notify: (method: string, args: unknown[]) => void;
   openStream: () => StreamPort;

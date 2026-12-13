@@ -4,7 +4,7 @@ import path from "path";
 import { databaseLogger } from "./logger.js";
 
 /** Owner-only access for the secrets file. Not meaningful on Windows. */
-export async function restrictToOwner(filePath: string): Promise<void> {
+async function restrictToOwner(filePath: string): Promise<void> {
   if (process.platform === "win32") return;
   try {
     await fs.chmod(filePath, 0o600);

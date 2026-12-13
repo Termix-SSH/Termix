@@ -14,7 +14,7 @@ import { databaseLogger } from "../../utils/logger.js";
  * range/sort column second, so the same index serves both the filter and the
  * ORDER BY.
  */
-export interface PerformanceIndex {
+interface PerformanceIndex {
   name: string;
   table: string;
   columns: string;
@@ -110,7 +110,7 @@ interface IndexableDatabase {
   exec(sql: string): unknown;
 }
 
-export interface IndexCreationSummary {
+interface IndexCreationSummary {
   created: number;
   skipped: number;
   failed: number;

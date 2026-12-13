@@ -9,7 +9,7 @@ type Table = any;
 type Drizzle = any;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-export interface BookmarkTables {
+interface BookmarkTables {
   table: Table;
   pinnedTable: Table;
   shortcutsTable: Table;

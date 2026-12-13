@@ -6,7 +6,7 @@ import {
 } from "node:crypto";
 
 /** A hosts backup file: the export, sealed with a passphrase. */
-export interface BackupEnvelope {
+interface BackupEnvelope {
   termix: "hosts-backup";
   v: 1;
   kdf: "scrypt";

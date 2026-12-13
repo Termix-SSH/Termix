@@ -8,7 +8,7 @@ import {
   type RemoteProtocol,
 } from "./types.js";
 
-export interface SmbSettings {
+interface SmbSettings {
   port: number;
   share: string;
   domain: string;
@@ -87,7 +87,7 @@ export function toItem(entry: Entry, dir: string): RemoteItem {
   };
 }
 
-export function smbFs(client: Client, session: Session, tree: Tree): RemoteFs {
+function smbFs(client: Client, session: Session, tree: Tree): RemoteFs {
   let closed = false;
   const guard = async <T>(what: string, work: () => Promise<T>) => {
     try {

@@ -1,4 +1,3 @@
-import { buildTunnelName } from "../../../types/tunnels/tunnel-naming.js";
 import type { TunnelConfig, TunnelErrorType } from "./types.js";
 
 export function classifyTunnelError(errorMessage: string): TunnelErrorType {
@@ -47,9 +46,6 @@ export function classifyTunnelError(errorMessage: string): TunnelErrorType {
 
   return "UNKNOWN";
 }
-
-/** The name a host's saved tunnel runs under. See shared/tunnel-naming.ts. */
-const normalizeTunnelName = buildTunnelName;
 
 export function getTunnelMode(
   tunnelConfig: Pick<TunnelConfig, "mode" | "tunnelType">,

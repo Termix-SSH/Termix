@@ -78,7 +78,7 @@ const LOCAL_COLUMNS: ResizableColumnSpec[] = [
   { key: "kind", labelKey: "fileManager.kind", defaultWidth: 64, minWidth: 48 },
 ];
 
-export interface LocalFilePaneProps {
+interface LocalFilePaneProps {
   /** Bump to force a re-read of the current directory. */
   refreshToken?: number;
   onClose?: () => void;

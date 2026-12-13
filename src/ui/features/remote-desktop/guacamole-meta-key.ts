@@ -1,6 +1,6 @@
 export type MetaKeyFamily = "win" | "super" | "cmd";
 
-export interface MetaKeyLabels {
+interface MetaKeyLabels {
   family: MetaKeyFamily;
   short: string;
   lock: string;

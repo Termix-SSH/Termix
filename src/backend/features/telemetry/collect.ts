@@ -12,7 +12,7 @@ type Table = any;
 type Drizzle = any;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-export interface TelemetrySettings {
+interface TelemetrySettings {
   enabled: boolean;
   includePlatform: boolean;
   includeFeatureUsage: boolean;
@@ -86,9 +86,9 @@ async function countRows(ctx: PluginContext): Promise<{
 }
 
 /** Usage count names for a built-in feature opened in the browser. */
-export const FEATURE_PREFIX = "feature.";
+const FEATURE_PREFIX = "feature.";
 
-export interface BuiltPayload {
+interface BuiltPayload {
   payload: TelemetryPayload;
   /** The counts the payload carries, to subtract once it is sent. */
   usage: UsageCounts;

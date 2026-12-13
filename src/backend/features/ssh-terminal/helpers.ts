@@ -124,12 +124,12 @@ export function toTerminalDimension(value: unknown): number {
   return Math.min(rounded, 10000);
 }
 
-export function isWindowsSftpPath(path: string): boolean {
+function isWindowsSftpPath(path: string): boolean {
   const normalized = path.replace(/\\/g, "/");
   return /^[A-Za-z]:\//.test(normalized) || /^\/[A-Za-z]:\//.test(normalized);
 }
 
-export function sftpPathToLocalPath(sftpPath: string): string {
+function sftpPathToLocalPath(sftpPath: string): string {
   const normalized = sftpPath.replace(/\\/g, "/");
   if (/^\/[A-Za-z]:\//.test(normalized)) {
     return normalized.slice(1).replace(/\//g, "\\");

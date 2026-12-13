@@ -3,7 +3,7 @@
  * a few classes and boxes. Text only when asked, input values never.
  */
 
-export interface OutlineOptions {
+interface OutlineOptions {
   text?: boolean;
   maxDepth?: number;
   maxNodes?: number;

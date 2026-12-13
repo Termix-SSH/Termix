@@ -36,17 +36,14 @@ interface CatalogPlugin {
   builtIn?: boolean;
 }
 
-export interface CatalogField extends OperationField {
+interface CatalogField extends OperationField {
   label: string;
   description?: string;
   placeholder?: string;
   optionLabels?: Record<string, string>;
 }
 
-export interface CatalogAction extends Omit<
-  OperationAction,
-  "inputs" | "outputs"
-> {
+interface CatalogAction extends Omit<OperationAction, "inputs" | "outputs"> {
   pluginId: string;
   pluginName: string;
   official: boolean;
@@ -63,12 +60,12 @@ export interface CatalogAction extends Omit<
   hostIds?: number[];
 }
 
-export interface CatalogEvent extends OperationEvent {
+interface CatalogEvent extends OperationEvent {
   pluginId: string;
   title: string;
 }
 
-export interface CatalogResource extends OperationResource {
+interface CatalogResource extends OperationResource {
   pluginId: string;
   title: string;
   columns: (NonNullable<OperationResource["columns"]>[number] & {
@@ -76,12 +73,12 @@ export interface CatalogResource extends OperationResource {
   })[];
 }
 
-export interface CatalogSignal extends OperationSignal {
+interface CatalogSignal extends OperationSignal {
   pluginId: string;
   title: string;
 }
 
-export interface OperationCatalog {
+interface OperationCatalog {
   actions: CatalogAction[];
   events: CatalogEvent[];
   resources: CatalogResource[];
@@ -289,9 +286,4 @@ export async function buildCatalog(options: {
     }
   }
   return catalog;
-}
-
-/** Test seam. */
-export function clearCatalogCache(): void {
-  localeCache.clear();
 }

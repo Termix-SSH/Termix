@@ -6,16 +6,16 @@
  * plugin may register differently on the desktop app.
  */
 
-export const FRAME_CLIENTS = ["web", "desktop"] as const;
-export type FrameClient = (typeof FRAME_CLIENTS)[number];
+const FRAME_CLIENTS = ["web", "desktop"] as const;
+type FrameClient = (typeof FRAME_CLIENTS)[number];
 
-export interface StoredRegistration {
+interface StoredRegistration {
   rid: string;
   kind: string;
   raw: unknown;
 }
 
-export interface StoredFrameEntry {
+interface StoredFrameEntry {
   version: string;
   live: string[];
   registrations: StoredRegistration[];

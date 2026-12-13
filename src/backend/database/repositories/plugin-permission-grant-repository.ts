@@ -4,10 +4,9 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturning } from "./returning.js";
 
-export type PluginPermissionGrantRecord =
-  typeof pluginPermissionGrants.$inferSelect;
+type PluginPermissionGrantRecord = typeof pluginPermissionGrants.$inferSelect;
 
-export interface PluginPermissionGrantCreateInput {
+interface PluginPermissionGrantCreateInput {
   pluginId: string;
   capability: string;
   /** Null for a bundled grant, which no user made. */

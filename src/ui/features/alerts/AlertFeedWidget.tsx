@@ -16,7 +16,7 @@ import type { AlertsApi } from "./api";
 import { timeAgo } from "./format";
 import { useAlertsVersion, type AlertsStore } from "./store";
 
-export interface AlertFeedConfig {
+interface AlertFeedConfig {
   maxItems: number;
   showRead: boolean;
   /** 2.8 name for showRead, still found in saved homepages. */

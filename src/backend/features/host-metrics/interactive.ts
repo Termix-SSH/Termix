@@ -17,7 +17,7 @@ const CONNECT_TIMEOUT_MS = 60_000;
 const TOTP_TTL_MS = 180_000;
 const MAX_TOTP_ATTEMPTS = 3;
 
-export type StartResult =
+type StartResult =
   | { status: 200; body: Record<string, unknown> }
   | { status: 400 | 401 | 409 | 500; body: Record<string, unknown> };
 
@@ -329,7 +329,7 @@ export async function startInteractive(
   }
 }
 
-export type TotpResult = { status: number; body: Record<string, unknown> };
+type TotpResult = { status: number; body: Record<string, unknown> };
 
 /** Sends the TOTP code a person typed and keeps the connection on success. */
 export async function submitTotp(

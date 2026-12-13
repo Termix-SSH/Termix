@@ -16,7 +16,7 @@ import type {
   PluginSyncHost,
 } from "../../plugins/sdk/backend.js";
 
-export interface SiteRecord {
+interface SiteRecord {
   id: number;
   name: string;
   baseUrl: string;
@@ -28,7 +28,7 @@ export interface SiteRecord {
   hostCount: number | null;
 }
 
-export interface Overview {
+interface Overview {
   sites: number;
   reachable: number;
   unreachable: number;
@@ -63,7 +63,7 @@ interface RemoteSecret {
   keyType?: string | null;
 }
 
-export interface SiteStores {
+interface SiteStores {
   sites: any;
   hosts: any;
 }

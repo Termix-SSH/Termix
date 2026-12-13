@@ -17,7 +17,6 @@ import {
   matchesWhen,
   parseOperationInput,
   redactFields,
-  riskRank,
   type OperationAction,
   type OperationRisk,
 } from "../plugins/sdk/operations.js";
@@ -60,7 +59,7 @@ const READ_TIMEOUT_MS = 60_000;
 const DEFAULT_APPROVAL_MINUTES = 24 * 60;
 const DRAIN_WAIT_MS = 10_000;
 
-export type OperationErrorCode =
+type OperationErrorCode =
   | "NOT_FOUND"
   | "UNAVAILABLE"
   | "INVALID_INPUT"
@@ -107,7 +106,7 @@ export class OperationNeedsInteraction extends Error {
   readonly code = "NEEDS_INTERACTION";
 }
 
-export interface OperationRequest {
+interface OperationRequest {
   actionId: string;
   hostId?: number;
   resourceKey?: string;
@@ -903,13 +902,6 @@ export async function drainPlugin(pluginId: string): Promise<void> {
   } finally {
     draining.delete(pluginId);
   }
-}
-
-export function riskAtLeast(
-  risk: OperationRisk,
-  floor: OperationRisk,
-): boolean {
-  return riskRank(risk) >= riskRank(floor);
 }
 
 /** Test seam. */

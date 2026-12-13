@@ -19,7 +19,7 @@ import type { LocalFileEntry } from "./local-types";
 
 const VIEWPORT_PADDING = 16;
 
-export interface LocalFileContextMenuProps {
+interface LocalFileContextMenuProps {
   x: number;
   y: number;
   /** Entries the menu acts on; empty means the pane background was clicked. */

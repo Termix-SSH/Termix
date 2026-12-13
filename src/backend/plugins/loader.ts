@@ -97,18 +97,13 @@ export interface LoadedPlugin {
   sandboxed?: boolean;
 }
 
-export {
-  isOfficialPlugin,
-  isLegacyPlugin,
-  LEGACY_COMMUNITY_ERROR,
-  LEGACY_OFFICIAL_ERROR,
-} from "./isolation.js";
+export { LEGACY_COMMUNITY_ERROR, LEGACY_OFFICIAL_ERROR } from "./isolation.js";
 
 /**
  * A plugin folder that did not load. Kept so the layout repair view can say
  * why a chosen layout or theme is missing instead of only "not installed".
  */
-export interface SkippedPlugin {
+interface SkippedPlugin {
   /** Manifest id when it could be read, else the folder or file name. */
   id: string;
   version: string | null;
@@ -117,7 +112,7 @@ export interface SkippedPlugin {
   error: string;
 }
 
-export interface PluginLoaderOptions {
+interface PluginLoaderOptions {
   errorThreshold?: number;
   errorWindowMs?: number;
   /** Called when a plugin trips the error budget and is torn down. */
@@ -1093,7 +1088,7 @@ function withTimeout<T>(
 const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
 /** A plugin package that uses the id of a feature built into core. */
-export class RetiredLookError extends Error {
+class RetiredLookError extends Error {
   constructor(readonly pluginId: string) {
     super(
       `"${pluginId}" is a layout or theme plugin. Termix has one built-in look now, so it is ignored`,
@@ -1112,7 +1107,7 @@ export class BuiltInFeatureIdError extends Error {
 }
 
 /** An installed update that the bundled copy has caught up with. */
-export class SupersededUpdateError extends Error {
+class SupersededUpdateError extends Error {
   constructor(id: string, version: string, bundledVersion: string) {
     super(
       `update for "${id}" is ${version}, which is not newer than the bundled ${bundledVersion}`,
@@ -1160,7 +1155,7 @@ export function prefixesOverlap(a: string, b: string): boolean {
 }
 
 /** Whether `target` really lives under `root`, following symlinks. */
-export function isRealPathInside(root: string, target: string): boolean {
+function isRealPathInside(root: string, target: string): boolean {
   try {
     const realRoot = fs.realpathSync(root);
     const relative = path.relative(realRoot, fs.realpathSync(target));

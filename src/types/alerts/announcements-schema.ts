@@ -10,9 +10,9 @@ export const ANNOUNCEMENT_SEVERITIES = [
   "warning",
   "critical",
 ] as const;
-export const ANNOUNCEMENT_AUDIENCES = ["everyone", "admins"] as const;
+const ANNOUNCEMENT_AUDIENCES = ["everyone", "admins"] as const;
 export const ANNOUNCEMENT_DISPLAYS = ["inbox", "popup"] as const;
-export const MAX_ACTIONS = 4;
+const MAX_ACTIONS = 4;
 
 export type AnnouncementAudience = (typeof ANNOUNCEMENT_AUDIENCES)[number];
 export type AnnouncementDisplay = (typeof ANNOUNCEMENT_DISPLAYS)[number];
@@ -42,7 +42,7 @@ export interface Announcement {
 }
 
 /** The announcement when it is valid, otherwise what is wrong with it. */
-export interface ParseResult {
+interface ParseResult {
   announcement?: Announcement;
   errors: string[];
 }

@@ -10,7 +10,7 @@ function requireHost(context: PluginOperationContext): number {
   return context.hostId;
 }
 
-export function cleanPath(value: unknown): string {
+function cleanPath(value: unknown): string {
   const path = String(value ?? "").trim();
   if (!path.startsWith("/"))
     throw new Error("Use a full path that starts with /");

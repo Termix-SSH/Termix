@@ -17,12 +17,6 @@ export interface GridSlot {
   height: number | null;
 }
 
-export interface GridLayout {
-  slots: GridSlot[];
-  /** Number of masonry columns (1..4). */
-  columns: number;
-}
-
 /** Catalog entry describing an addable card, used by the edit-mode Add tray. */
 export interface GridCardCatalogEntry {
   id: string;

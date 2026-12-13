@@ -22,7 +22,7 @@ function loadFonts() {
   return fonts;
 }
 
-export interface CellMetrics {
+interface CellMetrics {
   width: number;
   height: number;
   /** Baseline offset from the top of the cell. */
@@ -30,7 +30,7 @@ export interface CellMetrics {
 }
 
 /** A glyph's coverage, one byte per pixel, sized to one or two cells. */
-export interface GlyphMask {
+interface GlyphMask {
   width: number;
   height: number;
   alpha: Uint8Array;
@@ -85,7 +85,7 @@ export class GlyphCache {
 }
 
 /** Flattens a path to lines and fills it with exact area coverage. */
-export function rasterize(
+function rasterize(
   commands: PathCommand[],
   width: number,
   height: number,

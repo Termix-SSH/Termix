@@ -95,9 +95,7 @@ import {
   selectTransferTuning,
 } from "./transfer-tuning.js";
 
-export type { TransferMethodPreference } from "./transfer-routing.js";
-
-export interface TransferMethodPreview {
+interface TransferMethodPreview {
   methodPreference: TransferMethodPreference;
   resolvedMethod: "tar" | "item_sftp";
   reasonKey: ReturnType<typeof getArchiveTransferReasonKey>;
@@ -154,7 +152,7 @@ type TransferPhase =
 type TransferStatus = "running" | "success" | "partial" | "error" | "cancelled";
 type TransferMethod = "stream" | "tar" | "item_sftp" | "direct_rsync";
 
-export interface TransferProgress {
+interface TransferProgress {
   transferId: string;
   status: TransferStatus;
   phase: TransferPhase;
@@ -198,7 +196,7 @@ export interface TransferProgress {
   };
 }
 
-export interface TransferRequest {
+interface TransferRequest {
   sourceSessionId: string;
   sourcePaths: string[];
   destSessionId: string;
@@ -3313,16 +3311,4 @@ export function startHostTransfer(
 
   void runDetached(() => runTransfer(deps, transferId, request));
   return { transferId };
-}
-
-function cleanupOldTransfers(maxAgeMs = 60 * 60 * 1000): void {
-  const now = Date.now();
-  for (const [id, progress] of activeTransfers.entries()) {
-    if (
-      progress.status !== "running" &&
-      now - (progress as TransferProgress & { _ts?: number })._ts! > maxAgeMs
-    ) {
-      activeTransfers.delete(id);
-    }
-  }
 }

@@ -63,7 +63,7 @@ export async function syncSharedCredentialsForUserRoles(
   }
 }
 
-export interface IssueSessionOptions {
+interface IssueSessionOptions {
   methodId: string;
   rememberMe: boolean;
   /** Username the rate limiter counted attempts under, to clear them. */
@@ -78,7 +78,7 @@ export interface IssueSessionOptions {
   idleTimeoutSeconds?: number | null;
 }
 
-export interface IssuedSession {
+interface IssuedSession {
   token: string;
   maxAge: number;
   body: Record<string, unknown>;

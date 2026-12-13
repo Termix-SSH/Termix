@@ -97,5 +97,3 @@ export const dismissed = adoptLegacyTable(
     },
   ),
 );
-
-export const tables = [channels, items, rules, dismissed];

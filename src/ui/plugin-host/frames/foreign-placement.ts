@@ -14,7 +14,7 @@ export interface Rect {
 export const EMPTY_RECT: Rect = { x: 0, y: 0, width: 0, height: 0 };
 
 /** Largest coordinate or size taken from a frame, in CSS pixels. */
-export const MAX_COORD = 100_000;
+const MAX_COORD = 100_000;
 
 export function intersect(a: Rect, b: Rect): Rect {
   const x = Math.max(a.x, b.x);
@@ -73,7 +73,7 @@ export interface PlaceInput {
   drawn: boolean;
 }
 
-export interface PlaceOutput {
+interface PlaceOutput {
   hidden: boolean;
   /** Relative to the layer, which sits at `box`. */
   left: number;

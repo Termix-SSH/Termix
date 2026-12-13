@@ -7,7 +7,7 @@ import { useMetricsClock, useSmoothSeries } from "./SmoothCharts";
 import { ChartPlaceholder } from "./ChartPlaceholder";
 import { chartHeight, useCardSettings } from "../card-settings";
 
-export type HistoryPoint = {
+type HistoryPoint = {
   ts: string;
   values: Record<string, number | null>;
 };

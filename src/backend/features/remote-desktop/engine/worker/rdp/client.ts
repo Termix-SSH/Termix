@@ -80,7 +80,7 @@ const RDP_MAX_DIMENSION = 8192;
  * (200..8192) and rounds width down to an even number (required by servers
  * such as GNOME Remote Desktop).
  */
-export function clampRdpSize(
+function clampRdpSize(
   width: number,
   height: number,
 ): { width: number; height: number } {
@@ -138,7 +138,7 @@ function on(s: Settings, name: string, fallback: boolean): boolean {
   return s.bool(name, fallback);
 }
 
-export interface RedirectTarget {
+interface RedirectTarget {
   host: string;
   port: number;
   loadBalanceInfo: string;
@@ -150,7 +150,7 @@ export interface RedirectTarget {
   passwordCookie: number[];
 }
 
-export const MAX_REDIRECTS = 3;
+const MAX_REDIRECTS = 3;
 /**
  * Windows often makes RDP certificates with only Key Encipherment. BoringSSL,
  * which the desktop app's Node uses, refuses those for ECDHE key exchange, but

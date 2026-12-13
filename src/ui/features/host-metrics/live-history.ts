@@ -2,7 +2,7 @@ import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type { MetricCardHistories } from "./cards";
 
 /** About two minutes at the default 2 s live interval. */
-export const LIVE_POINTS = 60;
+const LIVE_POINTS = 60;
 
 export function emptyHistories(): MetricCardHistories {
   return { cpu: [], memory: [], swap: [], disk: [], ts: [], gpu: {} };

@@ -6,7 +6,7 @@ import * as sdkUi from "@/main-axios";
 
 export type UserStatusFilter = "active" | "disabled" | "pending";
 
-export interface UserProfileUpdate {
+interface UserProfileUpdate {
   displayName?: string | null;
   email?: string | null;
 }
@@ -25,7 +25,7 @@ export interface UserInvite {
   state: "active" | "revoked" | "expired" | "used";
 }
 
-export interface NewUserInvite {
+interface NewUserInvite {
   note?: string;
   roleIds?: number[];
   makeAdmin?: boolean;
@@ -62,7 +62,7 @@ export interface AccessReviewFilter {
   offset?: number;
 }
 
-export interface UserAdminApi {
+interface UserAdminApi {
   disableUser(userId: string): Promise<{ disabled: boolean }>;
   enableUser(userId: string): Promise<{ disabled: boolean }>;
   updateMyProfile(update: UserProfileUpdate): Promise<unknown>;
@@ -86,7 +86,7 @@ export interface UserAdminApi {
   downloadAccessReviewCsv(filter?: AccessReviewFilter): Promise<Blob>;
 }
 
-export const userAdminApi = sdkUi as unknown as Partial<UserAdminApi>;
+const userAdminApi = sdkUi as unknown as Partial<UserAdminApi>;
 
 /** True when the running core has every call in the list. */
 export function hasUserAdminApi(...names: (keyof UserAdminApi)[]): boolean {

@@ -109,19 +109,6 @@ function setHidden(hidden: boolean) {
   });
 }
 
-async function connectThenBackground() {
-  render(<HostMetricsTab hostConfig={HOST} />);
-  await screen.findByRole(
-    "figure",
-    { name: "hostMetrics.gpu.memory" },
-    { timeout: 5000 },
-  );
-  setHidden(true);
-  await waitFor(() => expect(api.stopMetrics).toHaveBeenCalled(), {
-    timeout: 3000,
-  });
-}
-
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {
     observe() {}

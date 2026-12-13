@@ -1,6 +1,6 @@
 import { isWindowsSftpPath, sftpPathToLocalPath } from "./transfer-paths.js";
 
-export interface DeleteCommand {
+interface DeleteCommand {
   command: string;
   commandWithSuccess: string;
 }

@@ -37,7 +37,7 @@ export function tcpOpen(
 // failed login and blacklist the caller, so VNC ports are read over SSH.
 const OVER_SSH = new Set<RemoteProtocol>(["vnc", "ard"]);
 
-export const LISTEN_SCRIPT =
+const LISTEN_SCRIPT =
   "if command -v ss >/dev/null 2>&1; then ss -Hltn; " +
   "else netstat -an 2>/dev/null | grep -i listen; fi | awk '{print $4}'";
 

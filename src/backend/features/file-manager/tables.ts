@@ -14,7 +14,7 @@ import {
  * Adopted from core's file_manager_recent, so the column and index names are
  * the legacy ones: the rename carries the existing rows and index across.
  */
-export const recent = adoptLegacyTable(
+const recent = adoptLegacyTable(
   "file_manager_recent",
   defineTable(
     "recent",
@@ -35,7 +35,7 @@ export const recent = adoptLegacyTable(
 );
 
 /** Paths a user pinned for quick access on a host. */
-export const pinned = adoptLegacyTable(
+const pinned = adoptLegacyTable(
   "file_manager_pinned",
   defineTable(
     "pinned",
@@ -59,7 +59,7 @@ export const pinned = adoptLegacyTable(
 );
 
 /** Named folder shortcuts a user saved on a host. */
-export const shortcuts = adoptLegacyTable(
+const shortcuts = adoptLegacyTable(
   "file_manager_shortcuts",
   defineTable(
     "shortcuts",
@@ -83,7 +83,7 @@ export const shortcuts = adoptLegacyTable(
 );
 
 /** Recently used destinations for host-to-host transfers. */
-export const transferRecent = adoptLegacyTable(
+const transferRecent = adoptLegacyTable(
   "transfer_recent",
   defineTable(
     "transfer_recent",

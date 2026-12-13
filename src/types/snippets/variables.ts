@@ -4,7 +4,7 @@
  * "snippets.variables" registry entry and action) all use this.
  */
 
-export interface SnippetInput {
+interface SnippetInput {
   key: string;
   label: string;
 }
@@ -45,11 +45,6 @@ export function extractSecretNames(content: string): string[] {
   const names = new Set<string>();
   for (const match of content.matchAll(SECRET_PATTERN)) names.add(match[1]);
   return Array.from(names);
-}
-
-export function hasSnippetSecrets(content: string): boolean {
-  SECRET_PATTERN.lastIndex = 0;
-  return SECRET_PATTERN.test(content);
 }
 
 /** A valid secret name, the part inside {{ }}. */

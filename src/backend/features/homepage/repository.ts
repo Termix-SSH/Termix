@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import type { PluginDatabase } from "../../plugins/sdk/backend.js";
 
-export interface HomepageItemRecord {
+interface HomepageItemRecord {
   id: number;
   userId: string;
   typeId: string;
@@ -14,14 +14,14 @@ export interface HomepageItemRecord {
   updatedAt: string;
 }
 
-export interface HomepageLayoutRecord {
+interface HomepageLayoutRecord {
   id: number;
   userId: string;
   layout: string;
   updatedAt: string;
 }
 
-export interface ServiceLinkRecord {
+interface ServiceLinkRecord {
   id: number;
   userId: string;
   label: string;

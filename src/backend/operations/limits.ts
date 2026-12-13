@@ -3,8 +3,8 @@
  * large rollout or an all hosts table needs its own limit here.
  */
 
-export const MAX_RUNNING = 32;
-export const MAX_PER_HOST = 3;
+const MAX_RUNNING = 32;
+const MAX_PER_HOST = 3;
 
 class Slots {
   private used = 0;

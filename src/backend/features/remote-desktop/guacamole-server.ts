@@ -128,7 +128,7 @@ const clientOptions = (
   },
 });
 
-export interface GuacamoleServerDeps {
+interface GuacamoleServerDeps {
   log: RemoteDesktopLogger;
   tokens: GuacamoleTokenService;
   sessions: RemoteSessions;
@@ -140,7 +140,7 @@ export interface GuacamoleServerDeps {
   onOpen?: (hostId: number) => () => void;
 }
 
-export interface GuacamoleServer {
+interface GuacamoleServer {
   /** Takes an upgrade whose token the display gateway already accepted. */
   handleUpgrade: (
     request: IncomingMessage,
@@ -156,7 +156,7 @@ export interface GuacamoleServer {
   close: () => void;
 }
 
-export interface PersistDeps {
+interface PersistDeps {
   log: RemoteDesktopLogger;
   recordings: () => Promise<RecordingsWriter | null>;
   asUser: <T>(userId: string, fn: () => Promise<T>) => Promise<T>;

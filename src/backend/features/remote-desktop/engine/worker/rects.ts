@@ -5,7 +5,7 @@ export interface Rect {
   h: number;
 }
 
-export function union(a: Rect, b: Rect): Rect {
+function union(a: Rect, b: Rect): Rect {
   const x = Math.min(a.x, b.x);
   const y = Math.min(a.y, b.y);
   return {
@@ -16,7 +16,7 @@ export function union(a: Rect, b: Rect): Rect {
   };
 }
 
-export function intersects(a: Rect, b: Rect, margin = 0): boolean {
+function intersects(a: Rect, b: Rect, margin = 0): boolean {
   return (
     a.x - margin < b.x + b.w &&
     b.x - margin < a.x + a.w &&

@@ -36,5 +36,3 @@ export const factors = defineTable("factors", {
   userId: refUser().primaryKey(),
   enabledAt: timestamp().notNull().defaultNow(),
 });
-
-export const tables = [credentials, factors];

@@ -17,7 +17,7 @@ function real(file: string): string {
   }
 }
 
-export interface RestorePaths {
+interface RestorePaths {
   backupPath: string;
   targetPath?: string;
 }

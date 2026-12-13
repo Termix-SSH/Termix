@@ -37,7 +37,7 @@ import { explainStartError } from "./unreadable.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export const ACTIVATE_TIMEOUT_MS = 30_000;
+const ACTIVATE_TIMEOUT_MS = 30_000;
 const STOP_TIMEOUT_MS = 1500;
 const HEALTH_INTERVAL_MS = 10_000;
 const HEALTH_TIMEOUT_MS = 30_000;
@@ -136,7 +136,7 @@ export interface SandboxConfig {
   paths?: { runtime: string; harden: string; reads: string[] };
 }
 
-export function readSandboxConfig(
+function readSandboxConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): SandboxConfig {
   const minutes = Number(env.TERMIX_PLUGIN_IDLE_MINUTES);
@@ -157,7 +157,7 @@ export function readSandboxConfig(
 }
 
 /** Why the plugin can never stop when idle, or null. */
-export function staticKeepOnReason(manifest: PluginManifest): string | null {
+function staticKeepOnReason(manifest: PluginManifest): string | null {
   if (manifest.sandbox?.alwaysOn) return "sandbox.alwaysOn";
   if (manifest.providesSecret?.length) return "providesSecret";
   if (
@@ -170,7 +170,7 @@ export function staticKeepOnReason(manifest: PluginManifest): string | null {
 }
 
 /** A job that runs more often than the idle time, which would wake it anyway. */
-export function shortScheduleReason(
+function shortScheduleReason(
   manifest: PluginManifest,
   idleMs: number,
 ): string | null {
@@ -180,16 +180,8 @@ export function shortScheduleReason(
   return short ? `schedule ${short.id}` : null;
 }
 
-/** Why the plugin stays up, or null when it may stop when idle. */
-export function keepOnReason(
-  manifest: PluginManifest,
-  idleMs: number,
-): string | null {
-  return staticKeepOnReason(manifest) ?? shortScheduleReason(manifest, idleMs);
-}
-
 /** It registers something core calls without a request to the plugin. */
-export function hasCoreCalls(manifest: PluginManifest): boolean {
+function hasCoreCalls(manifest: PluginManifest): boolean {
   const sandbox = manifest.sandbox ?? {};
   return Boolean(
     sandbox.schedules?.length ||
@@ -200,14 +192,6 @@ export function hasCoreCalls(manifest: PluginManifest): boolean {
       ["operations:provide", "hosts:activity-provide"].includes(c),
     ),
   );
-}
-
-/** Whether the plugin has to be up for core to work right. */
-export function needsAlwaysOn(
-  manifest: PluginManifest,
-  idleMs: number,
-): boolean {
-  return keepOnReason(manifest, idleMs) !== null;
 }
 
 export interface SandboxedPluginSpec {
@@ -243,9 +227,7 @@ function runtimeReadPaths(pluginDir: string): string[] {
  * is the pinned Node the app ships, not Electron's, and Electron main says
  * which in TERMIX_PLUGIN_NODE_MAJOR.
  */
-export function childNodeMajor(
-  source: NodeJS.ProcessEnv = process.env,
-): number {
+function childNodeMajor(source: NodeJS.ProcessEnv = process.env): number {
   const pinned = Number(source.TERMIX_PLUGIN_NODE_MAJOR);
   if (source.ELECTRON_EMBEDDED === "true" && Number.isInteger(pinned)) {
     return pinned;
@@ -256,7 +238,7 @@ export function childNodeMajor(
 type Deployment = "desktop" | "docker" | "server"; // plugin-id-ok: not the plugin
 
 /** Where core runs. A plugin process can't look for itself. */
-export function deploymentKind(
+function deploymentKind(
   source: NodeJS.ProcessEnv = process.env,
   exists: (file: string) => boolean = existsSync,
 ): Deployment {
@@ -292,11 +274,11 @@ export function pluginEnv(
   return env;
 }
 
-export function childRuntimePath(): string {
+function childRuntimePath(): string {
   return path.join(here, "child", "runtime.js");
 }
 
-export function childHardenPath(): string {
+function childHardenPath(): string {
   return path.join(here, "child", "harden.js");
 }
 
@@ -1044,9 +1026,4 @@ export function getSandboxSupervisor(): SandboxSupervisor {
     );
   }
   return supervisor;
-}
-
-/** Test seam. */
-export function setSandboxSupervisor(next: SandboxSupervisor | null): void {
-  supervisor = next;
 }

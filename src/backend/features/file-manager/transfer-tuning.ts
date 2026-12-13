@@ -9,7 +9,7 @@ export interface TransferPerformanceProfile {
   updatedAt: number;
 }
 
-export interface TransferTuning {
+interface TransferTuning {
   parallelSegmentCount: number;
   pipelineConcurrency: number;
 }
@@ -33,7 +33,7 @@ const profiles = new Map<string, TransferPerformanceProfile>();
 const directRoutes = new Map<string, DirectRouteProfile>();
 
 /** Where the learned profiles live: ctx.kv, set on activate. */
-export interface TransferProfileStore {
+interface TransferProfileStore {
   read: () => Promise<unknown>;
   write: (value: PersistedProfiles) => Promise<void>;
 }

@@ -13,9 +13,9 @@ const CACHE_MS = 60_000;
 const TREE_CACHE_MS = 15_000;
 const TIMEOUT_MS = 20_000;
 /** Hosts checked at once, so a big fleet does not open every connection together. */
-export const SUMMARY_CONCURRENCY = 4;
+const SUMMARY_CONCURRENCY = 4;
 
-export interface HostContainerSummary {
+interface HostContainerSummary {
   hostId: number;
   running: number;
   stopped: number;
@@ -204,7 +204,7 @@ export function registerSummary(router: Router, ctx: PluginContext): void {
   });
 }
 
-export interface TreeContainer {
+interface TreeContainer {
   name: string;
   state: string;
   status: string;

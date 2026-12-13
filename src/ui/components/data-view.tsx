@@ -40,7 +40,7 @@ function listColumnTemplates<T>(columns: DataColumn<T>[]): {
   };
 }
 
-export interface GridColumns {
+interface GridColumns {
   base?: number;
   md?: number;
   lg?: number;

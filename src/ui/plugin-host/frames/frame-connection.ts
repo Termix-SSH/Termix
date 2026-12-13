@@ -485,7 +485,7 @@ async function coreRequest(connection: FrameConnection, request: unknown) {
  * Dev builds only: a frame read another plugin's slot, component or
  * extension point, which it can't see. Logs it when someone filled it.
  */
-export function logEmptyRead(pluginId: string, kind: unknown, id: unknown) {
+function logEmptyRead(pluginId: string, kind: unknown, id: unknown) {
   if (typeof id !== "string") return;
   let from: string[] = [];
   if (kind === "slot") {
@@ -1062,7 +1062,7 @@ function handleEvent(connection: FrameConnection, name: string, data: unknown) {
  * the frame is on screen and the user is not busy elsewhere in the shell: a
  * field, a dialog or a menu keeps its focus.
  */
-export function frameMayTakeFocus(iframe: HTMLIFrameElement): boolean {
+function frameMayTakeFocus(iframe: HTMLIFrameElement): boolean {
   if (!iframe.isConnected || iframe.closest("[inert]")) return false;
   // A hidden tab's frame is display:none (no boxes) or visibility:hidden,
   // which it inherits.

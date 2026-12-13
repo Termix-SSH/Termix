@@ -29,7 +29,7 @@ export interface HostLevels {
   folders: FolderLevel[];
 }
 
-export const FOLDER_SEPARATOR = " / ";
+const FOLDER_SEPARATOR = " / ";
 
 /** "A / B / C" -> ["A", "A / B", "A / B / C"]. */
 export function folderChainPaths(path: string | null | undefined): string[] {

@@ -41,7 +41,7 @@ interface CardRenderContext {
   hostId: number | null;
 }
 
-export interface CardDefinition {
+interface CardDefinition {
   id: HostMetricsCardId;
   /** i18n key for the card's display label. */
   labelKey: string;

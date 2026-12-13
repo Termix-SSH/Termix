@@ -1,4 +1,4 @@
-export type FileDropDisposition = "ignore" | "reject" | "upload";
+type FileDropDisposition = "ignore" | "reject" | "upload";
 
 export function hasDraggedFiles(types: readonly string[]): boolean {
   return types.includes("Files");

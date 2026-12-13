@@ -68,13 +68,13 @@ export function allowsSetupSession(rawPath: string, method = "GET"): boolean {
   return isSecondFactorPlugin(path);
 }
 
-export interface SessionAccessInput {
+interface SessionAccessInput {
   pendingTOTP?: boolean;
   restriction?: string | null;
   pluginSession?: boolean;
 }
 
-export interface SessionRefusal {
+interface SessionRefusal {
   status: number;
   code: string;
   error: string;

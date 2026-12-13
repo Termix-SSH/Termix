@@ -22,7 +22,7 @@ interface Entry {
 
 const providers = new Map<symbol, Entry>();
 
-export type ConnectPolicyResult =
+type ConnectPolicyResult =
   | { decision: "allow" }
   | {
       decision: "deny" | "request";

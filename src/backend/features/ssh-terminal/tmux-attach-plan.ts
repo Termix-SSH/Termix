@@ -1,4 +1,4 @@
-export type TmuxAttachPlan = "create" | "attach" | "pick";
+type TmuxAttachPlan = "create" | "attach" | "pick";
 
 /**
  * What Auto-Tmux does once the host's sessions are listed: start one when

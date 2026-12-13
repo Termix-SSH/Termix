@@ -4,7 +4,7 @@ import {
   type PluginKeybindingActionContribution,
 } from "../../plugins/sdk/manifest.js";
 
-export interface DeclaredKeybindingAction extends PluginKeybindingActionContribution {
+interface DeclaredKeybindingAction extends PluginKeybindingActionContribution {
   pluginId: string;
 }
 

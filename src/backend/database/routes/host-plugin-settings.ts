@@ -173,7 +173,7 @@ function visibleHostPluginSettings(
  * both are objects the plugin's keys are added to core's, under the same
  * rule.
  */
-export type PluginHostPayloadLegacy = (
+type PluginHostPayloadLegacy = (
   values: Record<string, unknown>,
   host: Record<string, unknown>,
 ) => Record<string, unknown> | null | Promise<Record<string, unknown> | null>;
@@ -357,7 +357,7 @@ export function checkHostPluginSettingsInput(
  * needs it. Returns the fields to write (JSON-serializable, matching
  * writeHostPluginSettings's input), or null to write nothing for this row.
  */
-export type PluginHostImportNormalizer = (
+type PluginHostImportNormalizer = (
   raw: Record<string, unknown>,
 ) => Record<string, unknown> | null | Promise<Record<string, unknown> | null>;
 

@@ -9,8 +9,6 @@ import { Shield, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { MFAPromptMode } from "@/app-api";
 
-export type { MFAPromptMode };
-
 interface TOTPDialogProps {
   isOpen: boolean;
   prompt: string;

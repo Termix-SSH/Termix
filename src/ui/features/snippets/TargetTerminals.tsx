@@ -3,7 +3,7 @@ import { Terminal } from "lucide-react";
 import { invokeAction, useShell, useTranslation } from "@/app-api";
 import type { RunTarget } from "./use-snippet-runner";
 
-export interface OpenTerminal {
+interface OpenTerminal {
   id: string;
   kind?: "local";
   label?: string;

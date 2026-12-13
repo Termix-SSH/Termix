@@ -1,11 +1,11 @@
 // QNAP QuTS hero puts arcstats under /proc/lpl or /proc/sys instead of /proc/spl.
-export const ARC_STATS_FILES = [
+const ARC_STATS_FILES = [
   "/proc/spl/kstat/zfs/arcstats",
   "/proc/lpl/kstat/zfs/arcstats",
   "/proc/sys/kstat/zfs/misc/arcstats",
 ];
 
-export const ARC_MARKER = "@@ARC";
+const ARC_MARKER = "@@ARC";
 
 export const ARC_SCRIPT = `for f in ${ARC_STATS_FILES.join(" ")}; do if [ -r "$f" ]; then printf '\\n${ARC_MARKER}\\n'; cat "$f"; break; fi; done`;
 

@@ -27,19 +27,19 @@ export function setRemoteDesktopApp(next: Pick<TermixApp, "apiFor"> | null) {
  * silently sent a missed call site to the remote server, which fails with a
  * bare network error on a desktop that has none configured.
  */
-export function guacamoleApi(origin: ConnectionOrigin): PluginApiClient {
+function guacamoleApi(origin: ConnectionOrigin): PluginApiClient {
   if (!app) throw new Error("Remote Desktop is not active");
   return app.apiFor(origin);
 }
 
 /** An Error that keeps the server's code, such as "access-required". */
-export interface RemoteApiError extends Error {
+interface RemoteApiError extends Error {
   code?: string;
   requestTab?: string | null;
   requestKind?: string | null;
 }
 
-export function apiError(error: unknown, action: string): RemoteApiError {
+function apiError(error: unknown, action: string): RemoteApiError {
   const wrapped: RemoteApiError = new Error(
     errorMessage(error, `Failed to ${action}`),
   );
@@ -58,7 +58,7 @@ export function apiError(error: unknown, action: string): RemoteApiError {
   return wrapped;
 }
 
-export interface GuacamoleTokenRequest {
+interface GuacamoleTokenRequest {
   protocol: "rdp" | "vnc" | "ard" | "telnet";
   hostname: string;
   port?: number;
@@ -74,41 +74,10 @@ export interface GuacamoleTokenRequest {
   guacamoleConfig?: GuacamoleConfig;
 }
 
-export interface GuacamoleTokenResponse {
+interface GuacamoleTokenResponse {
   token: string;
   guacamoleConnectionId?: string | null;
   termixConnectId?: string;
-}
-
-type GuacamoleConfigSource = {
-  guacamoleConfig?: string | Record<string, unknown> | null;
-};
-
-function getGuacamoleDpi(source?: GuacamoleConfigSource): number | undefined {
-  const config = source?.guacamoleConfig;
-  if (!config) return undefined;
-
-  let dpi: unknown;
-  if (typeof config === "string") {
-    try {
-      dpi = JSON.parse(config).dpi;
-    } catch {
-      return undefined;
-    }
-  } else {
-    dpi = config.dpi;
-  }
-
-  const parsedDpi = typeof dpi === "string" ? Number(dpi) : dpi;
-  if (
-    typeof parsedDpi !== "number" ||
-    !Number.isFinite(parsedDpi) ||
-    parsedDpi <= 0
-  ) {
-    return undefined;
-  }
-
-  return Math.trunc(parsedDpi);
 }
 
 function toGuacamoleParams(

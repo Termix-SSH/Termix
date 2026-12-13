@@ -5,7 +5,7 @@ import type { ManagerRoutesDeps } from "./types.js";
 
 // Top by memory
 
-export interface MemProcessRow {
+interface MemProcessRow {
   pid: number;
   user: string;
   mem: number;
@@ -36,7 +36,7 @@ export function parseTopMemory(output: string): MemProcessRow[] {
 
 // Disk breakdown (per-mount)
 
-export interface MountUsage {
+interface MountUsage {
   filesystem: string;
   sizeKb: number;
   usedKb: number;

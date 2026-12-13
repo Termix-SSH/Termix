@@ -92,5 +92,3 @@ export const snippetSecrets = defineTable(
     ],
   },
 );
-
-export const tables = [snippets, snippetFolders, snippetAccess, snippetSecrets];

@@ -115,7 +115,7 @@ function parseClampedInt(value: unknown, min: number): number | null {
   return Math.max(min, Math.trunc(parsed));
 }
 
-export interface SettingSource {
+interface SettingSource {
   get(key: string): Promise<string | null>;
   /** Told about a stored or environment value that was ignored. */
   warn?: (message: string) => void;

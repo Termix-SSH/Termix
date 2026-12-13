@@ -53,7 +53,7 @@ export function counterRate(
  * double-sample, so a poll no longer has to block for a fixed settle window.
  * Keyed by host, since counters from one host are meaningless against another.
  */
-export interface NetworkSamples {
+interface NetworkSamples {
   counters: Map<
     number,
     { counters: Map<string, NetworkCounters>; timestamp: number }

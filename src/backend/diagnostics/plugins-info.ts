@@ -5,7 +5,7 @@
 import { redactText } from "../utils/logger.js";
 import { hasDiagnosticsSection } from "./sections.js";
 
-export interface PluginDiagnostics {
+interface PluginDiagnostics {
   id: string;
   version: string;
   source: string | null;

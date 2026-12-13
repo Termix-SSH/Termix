@@ -27,7 +27,7 @@ interface VerificationResponse {
   fingerprint?: string;
 }
 
-export interface HostVerifierOptions {
+interface HostVerifierOptions {
   /** Told why a key was refused, before ssh2 reports its own error. */
   onRefused?: (code: HostKeyRefusalCode, message: string) => void;
 }

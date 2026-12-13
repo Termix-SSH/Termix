@@ -25,7 +25,7 @@ export function parseServerSentEvents(
   return rest;
 }
 
-export interface AlertsStoreDeps {
+interface AlertsStoreDeps {
   /** Opens the event stream; app.fetch carries core's auth. */
   connect: (init: RequestInit) => Promise<Response>;
   /** The unread count, for when the stream is down. */

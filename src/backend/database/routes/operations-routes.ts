@@ -36,9 +36,6 @@ import {
 const router = express.Router();
 const authenticateJWT = AuthManager.getInstance().createAuthMiddleware();
 const permissions = PermissionManager.getInstance();
-
-export { VIEW_ALL_RUNS };
-
 type OperationsRequest = Request & {
   userId: string;
   apiKeyId?: string;

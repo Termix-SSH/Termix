@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-export interface NativeRdpOptions {
+interface NativeRdpOptions {
   host?: unknown;
   port?: unknown;
   username?: unknown;
@@ -55,7 +55,7 @@ export function buildRdpFile(options: NativeRdpOptions): string {
 }
 
 /** Opens Windows Remote Desktop (mstsc) on this computer. Windows only. */
-export interface NativeRdpLauncher {
+interface NativeRdpLauncher {
   /** The plugin's own data folder (ctx.files.dataDir()). */
   dataDir: () => Promise<string>;
   /** Opens a local file with its default app (ctx.desktop.local.fs.open). */

@@ -12,7 +12,7 @@ export function readConfiguredDimension(value: unknown): number | undefined {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
-export interface GuacamoleDisplaySize {
+interface GuacamoleDisplaySize {
   width: number;
   height: number;
   dpi?: number;

@@ -31,9 +31,9 @@ import type { DataShape } from "@/components/data-view/data-value";
  * the contributing plugin knows what to expect. Handlers are written with
  * concrete parameter types, so registerAction accepts those too.
  */
-export type ActionHandler = (...args: never[]) => unknown;
+type ActionHandler = (...args: never[]) => unknown;
 
-export interface RegisteredAction {
+interface RegisteredAction {
   id: string;
   handler: ActionHandler;
   /** Role permission a user needs before this action is offered. */
@@ -43,7 +43,7 @@ export interface RegisteredAction {
   private?: boolean;
 }
 
-export interface ActionSlotDefinition {
+interface ActionSlotDefinition {
   id: string;
   /** Contribution kinds this slot will render. */
   accepts: string[];
@@ -126,11 +126,6 @@ export function registerAction(
 /** Every registered action. */
 export function listActions(): RegisteredAction[] {
   return [...actions.values()];
-}
-
-/** Whether a handler is registered, i.e. its plugin is running. */
-export function isActionRegistered(id: string): boolean {
-  return actions.has(id);
 }
 
 /** The plugin that registered an action, if one did. */

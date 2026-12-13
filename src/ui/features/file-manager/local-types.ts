@@ -48,9 +48,3 @@ export interface LocalWalkResult {
 
 /** Which Termix backend a transfer talks to. */
 export type LocalTransferOrigin = "local" | "remote";
-
-export interface LocalTransferProgress {
-  transferId: string;
-  transferred: number;
-  total?: number;
-}

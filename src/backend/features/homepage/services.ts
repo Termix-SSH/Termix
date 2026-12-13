@@ -2,7 +2,7 @@ import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { HomepageRepository } from "./repository.js";
 
 /** The "homepage.items" service, version 1. Runs as the caller's user. */
-export interface HomepageItemsV1 {
+interface HomepageItemsV1 {
   list: () => Promise<
     Array<{ id: number; typeId: string; title: string | null }>
   >;

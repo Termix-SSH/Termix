@@ -6,7 +6,7 @@ import type {
 /** Admin setting of the "Require two-step login" rule. */
 export const RULE_KEY = "requireSecondFactor";
 
-export type SecondFactorRule = "off" | "new-device" | "always";
+type SecondFactorRule = "off" | "new-device" | "always";
 
 export function readRule(value: unknown): SecondFactorRule {
   return value === "always" || value === "new-device" ? value : "off";

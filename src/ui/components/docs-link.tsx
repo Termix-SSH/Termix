@@ -19,7 +19,7 @@ export function usePluginDocsUrl(
   return base ? pluginDocsPage(base, page, anchor) : null;
 }
 
-export interface DocsLinkProps {
+interface DocsLinkProps {
   /** A core docs page. */
   core?: DocsPage;
   /**
