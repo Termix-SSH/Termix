@@ -28,6 +28,7 @@ import {
 } from "./usage.js";
 import {
   readRecord,
+  updateRecord,
   writeRecord,
   type OldPluginEntry,
   type OldPluginsRecord,
@@ -169,6 +170,54 @@ async function gatherFacts(
 }
 
 /**
+ * A plugin that came back but whose files are gone (an older Termix ran in
+ * between and removed them) waits to come back again, unless someone turned
+ * it off or removed it since. Returns the ids.
+ */
+export async function recheckBroughtBack(
+  loaded: LoadedPlugin[],
+): Promise<string[]> {
+  const { createCurrentPluginRepository } =
+    await import("../../database/repositories/factory.js");
+  const { readUninstalled } = await import("../../plugins/manage.js");
+  const rows = new Map(
+    (await createCurrentPluginRepository().listAll()).map(
+      (row) => [row.id, row] as const,
+    ),
+  );
+  const loadedIds = new Set(loaded.map((plugin) => plugin.id));
+  const uninstalled = await readUninstalled();
+  const again: string[] = [];
+  await updateRecord((record) => {
+    if (record.linked) return;
+    for (const entry of Object.values(record.plugins)) {
+      const row = rows.get(entry.id);
+      if (
+        entry.status !== "back" ||
+        !row ||
+        !WAS_ON.has(row.state) ||
+        loadedIds.has(entry.id) ||
+        uninstalled.has(entry.id)
+      ) {
+        continue;
+      }
+      entry.status = "waiting";
+      entry.attempts = 0;
+      delete entry.error;
+      delete entry.nextTryAt;
+      again.push(entry.id);
+    }
+  });
+  if (again.length > 0) {
+    pluginLogger.info(
+      `Plugins that came back after the update are missing their files, so they come back again: ${again.join(", ")}`,
+      { operation: "old_plugins_decide" },
+    );
+  }
+  return again;
+}
+
+/**
  * Decides once per database. Returns the record, or null when this start
  * has nothing to decide (a record exists already).
  */
@@ -176,7 +225,10 @@ export async function decideOldPlugins(
   loaded: LoadedPlugin[],
   options: { freshInstall?: boolean } = {},
 ): Promise<OldPluginsRecord | null> {
-  if (await readRecord()) return null;
+  if (await readRecord()) {
+    await recheckBroughtBack(loaded);
+    return null;
+  }
 
   const { createCurrentPluginRepository, createCurrentSettingsRepository } =
     await import("../../database/repositories/factory.js");

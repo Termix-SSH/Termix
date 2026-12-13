@@ -142,6 +142,65 @@ describe("decideOldPlugins", () => {
     expect(Object.keys((await readRecord())!.plugins)).toEqual(["notes"]);
   });
 
+  it("waits again for plugins that came back but lost their files", async () => {
+    h.plugins = [
+      plugin("notes"),
+      plugin("cron"),
+      plugin("git"),
+      plugin("dns"),
+      plugin("vault"),
+    ];
+    for (const id of ["notes", "cron", "git", "dns", "vault"])
+      h.tables.set(id, [{ name: `p_${id}_x`, rows: 1 }]);
+    await decideOldPlugins([]);
+    const record = (await readRecord())!;
+    for (const entry of Object.values(record.plugins)) {
+      entry.status = "back";
+      entry.attempts = 2;
+      entry.error = "old";
+    }
+    h.settings.set(OLD_PLUGINS_KEY, JSON.stringify(record));
+    h.uninstalled = new Set(["dns"]);
+    h.plugins.find((row) => row.id === "git")!.state = "disabled";
+    const running = [{ id: "cron" }] as unknown as Parameters<
+      typeof decideOldPlugins
+    >[0];
+    expect(await decideOldPlugins(running)).toBeNull();
+    const after = (await readRecord())!.plugins;
+    expect(after.notes).toMatchObject({ status: "waiting", attempts: 0 });
+    expect(after.notes.error).toBeUndefined();
+    expect(after.vault.status).toBe("waiting");
+    expect(after.cron.status).toBe("back");
+    expect(after.git.status).toBe("back");
+    expect(after.dns.status).toBe("back");
+  });
+
+  it("leaves a linked desktop's record alone on later starts", async () => {
+    h.settings.set(
+      OLD_PLUGINS_KEY,
+      JSON.stringify({
+        version: 1,
+        decidedAt: "x",
+        fromVersion: "26.12",
+        builtIn: [],
+        linked: true,
+        plugins: {
+          notes: {
+            id: "notes",
+            name: "Notes",
+            status: "back",
+            used: true,
+            reasons: [],
+            group: 2,
+          },
+        },
+      }),
+    );
+    h.plugins = [plugin("notes")];
+    expect(await decideOldPlugins([])).toBeNull();
+    expect((await readRecord())!.plugins.notes.status).toBe("back");
+  });
+
   it("leaves a linked desktop's plugins to its server", async () => {
     h.linked = true;
     h.plugins = [plugin("notes")];
