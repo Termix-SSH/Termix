@@ -70,6 +70,14 @@ export class PluginSettingsRepository {
       .where(this.scopeMatch(pluginId, scope, scopeId));
   }
 
+  /** Every row a plugin has, in every scope. */
+  async listByPlugin(pluginId: string): Promise<PluginSettingsRecord[]> {
+    return this.context.drizzle
+      .select()
+      .from(pluginSettings)
+      .where(eq(pluginSettings.pluginId, pluginId));
+  }
+
   /**
    * Every row for a set of scope ids, in one query.
    *

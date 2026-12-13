@@ -294,6 +294,16 @@ export async function initializePlugins(
   await loadStoredRevocations();
 
   const loaded = await pluginLoader.loadAll();
+  try {
+    const { decideOldPlugins } =
+      await import("../upgrade/old-plugins/decide.js");
+    await decideOldPlugins(loaded, { freshInstall: options.freshInstall });
+  } catch (error) {
+    pluginLogger.warn("Could not sort out the plugins from before the update", {
+      operation: "old_plugins_decide",
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
   if (loaded.length === 0) {
     startupDone = true;
     return [];

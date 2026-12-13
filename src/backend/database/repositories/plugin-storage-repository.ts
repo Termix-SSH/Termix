@@ -33,6 +33,14 @@ export class PluginStorageRepository {
     return rows.map((row) => row.key);
   }
 
+  /** Every key and value a plugin holds. */
+  async listByPlugin(pluginId: string): Promise<PluginStorageRecord[]> {
+    return this.context.drizzle
+      .select()
+      .from(pluginStorage)
+      .where(eq(pluginStorage.pluginId, pluginId));
+  }
+
   /** How many keys this plugin holds, for the per-plugin key cap. */
   async countKeys(pluginId: string): Promise<number> {
     const rows = await this.context.drizzle

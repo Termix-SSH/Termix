@@ -1181,6 +1181,97 @@ export function installPlugin(
   });
 }
 
+export interface BringBackOptions {
+  /** The version it ran before. Tried first, then the newest that runs here. */
+  version?: string;
+  /** A signed .tmxplug from the old plugins file, instead of the registry. */
+  file?: { buffer: Buffer; signature: string };
+}
+
+/**
+ * Brings back a plugin an older Termix shipped and ran, without asking
+ * anyone. It gets what it had then: every capability its official release
+ * declares. Only official copies are taken.
+ */
+export function bringBackPlugin(
+  pluginId: string,
+  options: BringBackOptions = {},
+): Promise<{ version: string; state: string }> {
+  return serialized(async () => {
+    assertNotBuiltIn(pluginId);
+    const { createCurrentPluginRepository } = await repos();
+    const repository = createCurrentPluginRepository();
+    let plugin = getPluginRuntime().loader.get(pluginId);
+    if (!plugin && options.file) {
+      const { buffer, signature } = options.file;
+      if (!checkUploadSignature(buffer, signature).official) {
+        throw new PluginManageError(
+          "Only an official signature can bring back a plugin",
+          400,
+          "NOT_OFFICIAL",
+        );
+      }
+      const manifest = validateUpload(buffer);
+      if (manifest.id !== pluginId) {
+        throw new PluginManageError(
+          `The file holds ${manifest.id}, not ${pluginId}`,
+          400,
+          "WRONG_PLUGIN",
+        );
+      }
+      const file = path.join(getDownloadsDir(), `restore-${pluginId}.tmxplug`);
+      await fs.promises.mkdir(getDownloadsDir(), { recursive: true });
+      await fs.promises.writeFile(file, buffer);
+      await fs.promises.writeFile(`${file}.sig`, signature);
+      plugin = await swapIn(pluginId, { upload: file });
+      await repository.update(pluginId, {
+        tier: "official",
+        registryId: OFFICIAL_REGISTRY_ID,
+        pinnedVersion: null,
+      });
+    } else if (!plugin) {
+      const found = await requireRelease(
+        pluginId,
+        options.version,
+        "stable",
+      ).catch((error: unknown) => {
+        const fallBack =
+          options.version &&
+          error instanceof PluginManageError &&
+          ["NOT_IN_REGISTRY", "INCOMPATIBLE"].includes(error.code);
+        if (fallBack) return requireRelease(pluginId, undefined, "stable");
+        throw error;
+      });
+      plugin = await swapIn(pluginId, found);
+      await repository.update(pluginId, {
+        registryId: found.source.id,
+        tier: tierFor(plugin, found.source),
+        pinnedVersion: null,
+      });
+    }
+    await grantDeclared(plugin, null);
+
+    const version = plugin.manifest.version;
+    const { missing } = dependencyChain(pluginId);
+    if (missing.length > 0) {
+      await recordState(
+        pluginId,
+        "blocked",
+        `requires ${missing.map((id) => `"${id}"`).join(", ")}, which is not installed`,
+      );
+      return { version, state: "blocked" };
+    }
+    for (const id of (await planStateChange(pluginId, true)).enable) {
+      await startAndRecord(id);
+    }
+    const state = await startAndRecord(pluginId);
+    pluginLogger.info(`Brought back plugin ${pluginId}@${version}`, {
+      operation: "plugin_install",
+    });
+    return { version, state };
+  });
+}
+
 export function updatePlugin(
   pluginId: string,
   options: InstallOptions,

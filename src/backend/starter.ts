@@ -442,6 +442,9 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       duration: Date.now() - initStartTime,
     });
 
+    const { afterGoodStart } = await import("./upgrade/old-plugins/index.js");
+    void afterGoodStart();
+
     // dev.mjs starts reloading plugins once it hears this, so here it waits
     // for them.
     if (process.env.TERMIX_DEV_RELOAD === "true") {

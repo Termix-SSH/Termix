@@ -44,6 +44,7 @@ import {
   readInstalledProvenance,
 } from "../../plugins/registry-index.js";
 import { RegistryError } from "../../plugins/registries.js";
+import { registerAfterUpdateRoutes } from "./plugins-after-update.js";
 import {
   pluginDocsUrl,
   pluginEnvVars,
@@ -3592,5 +3593,12 @@ router.post(
     }
   },
 );
+
+registerAfterUpdateRoutes(router, {
+  authenticateJWT,
+  requireManagePlugins,
+  refuseOnLinkedDesktop,
+  audit: auditPluginAction,
+});
 
 export default router;

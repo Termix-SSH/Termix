@@ -211,6 +211,7 @@ function runBoot(env: Record<string, string>) {
     "./plugins/auto-update.js": { startPluginAutoUpdate: noop },
     "./plugins/revocations.js": { startTrustChecks: noop },
     "./updates/desktop-update-check.js": { startDesktopUpdateCheck: noop },
+    "./upgrade/old-plugins/index.js": { afterGoodStart: async () => {} },
   };
   const imported: string[] = [];
   const finished = vi.fn();

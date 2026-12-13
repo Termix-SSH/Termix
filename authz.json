@@ -904,6 +904,17 @@
       "access": "admin",
       "destructive": true
     },
+    "GET /plugins/after-update": {
+      "access": "admin"
+    },
+    "POST /plugins/after-update/:id/restore": {
+      "access": "admin",
+      "destructive": true
+    },
+    "POST /plugins/after-update/file": {
+      "access": "admin",
+      "destructive": true
+    },
     "POST /plugins/upload/:token/install": {
       "access": "admin",
       "destructive": true

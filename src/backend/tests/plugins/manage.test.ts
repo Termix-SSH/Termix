@@ -1619,3 +1619,119 @@ describe("built-in features", () => {
     ]);
   });
 });
+
+describe("bringing back a plugin from before the update", () => {
+  it("installs the version it ran before with every declared capability", async () => {
+    registry.index.plugins = [
+      registryEntry("notes", [{ version: "1.1.0" }, { version: "1.0.0" }]),
+    ];
+    registry.download.mockImplementation(() =>
+      stageArtifact("notes", { capabilities: ["kv:own", "hosts:read"] }),
+    );
+    const loader = await boot();
+    const result = await manage.bringBackPlugin("notes", { version: "1.0.0" });
+    expect(result.state).toBe("active");
+    expect(registry.download.mock.calls[0][1]).toMatchObject({
+      version: "1.0.0",
+    });
+    expect(loader.get("notes")?.state).toBe("active");
+    expect(db.rows.get("notes")).toMatchObject({
+      tier: "official",
+      registryId: "official",
+      pinnedVersion: null,
+    });
+    expect(db.grants.map((g) => g.capability).sort()).toEqual([
+      "hosts:read",
+      "kv:own",
+    ]);
+  });
+
+  it("takes the newest release when the old version is gone", async () => {
+    registry.index.plugins = [registryEntry("notes", [{ version: "1.1.0" }])];
+    registry.download.mockImplementation(() => stageArtifact("notes"));
+    await boot();
+    await manage.bringBackPlugin("notes", { version: "0.9.0" });
+    expect(registry.download.mock.calls[0][1]).toMatchObject({
+      version: "1.1.0",
+    });
+  });
+
+  it("fails when the registry does not have it at all", async () => {
+    await boot();
+    await expect(
+      manage.bringBackPlugin("notes", { version: "1.0.0" }),
+    ).rejects.toMatchObject({ code: "NOT_IN_REGISTRY" });
+  });
+
+  it("refuses a feature built into Termix", async () => {
+    await expect(manage.bringBackPlugin("snippets")).rejects.toMatchObject({
+      code: "BUILT_IN",
+    });
+  });
+
+  describe("from the old plugins file", () => {
+    async function signedPackage(id: string, tier: "official" | "community") {
+      const { makeCert, makeOnlineKey, makeRoot, envelopeFor, rootsFor } =
+        await import("../fixtures/trust-chain.js");
+      const { setTrustRootsForTests } = await import("../../plugins/trust.js");
+      const root = makeRoot();
+      const online = makeOnlineKey();
+      const cert = makeCert(root, online, { tier });
+      setTrustRootsForTests(
+        tier === "official" ? rootsFor([root]) : rootsFor([], [root]),
+      );
+      const staged = await stageArtifact(id, { capabilities: ["kv:own"] });
+      const buffer = fs.readFileSync(staged.file);
+      fs.rmSync(staged.file);
+      return {
+        buffer,
+        signature: JSON.stringify(envelopeFor(buffer, online, cert)),
+      };
+    }
+
+    afterEach(async () => {
+      const { setTrustRootsForTests } = await import("../../plugins/trust.js");
+      setTrustRootsForTests(null);
+    });
+
+    it("installs an officially signed package without the registry", async () => {
+      const file = await signedPackage("notes", "official");
+      const loader = await boot();
+      const result = await manage.bringBackPlugin("notes", { file });
+      expect(result.state).toBe("active");
+      expect(registry.download).not.toHaveBeenCalled();
+      expect(loader.get("notes")?.source).toBe("user");
+      expect(db.rows.get("notes")).toMatchObject({ tier: "official" });
+      expect(db.grants.map((g) => g.capability)).toEqual(["kv:own"]);
+    });
+
+    it("refuses a package signed by a community key", async () => {
+      const file = await signedPackage("notes", "community");
+      await boot();
+      await expect(
+        manage.bringBackPlugin("notes", { file }),
+      ).rejects.toMatchObject({ code: "NOT_OFFICIAL" });
+    });
+
+    it("refuses a signature that does not match the file", async () => {
+      const file = await signedPackage("notes", "official");
+      await boot();
+      await expect(
+        manage.bringBackPlugin("notes", {
+          file: {
+            ...file,
+            buffer: Buffer.concat([file.buffer, Buffer.from("x")]),
+          },
+        }),
+      ).rejects.toMatchObject({ code: "INVALID_SIGNATURE" });
+    });
+
+    it("refuses a package of another plugin", async () => {
+      const file = await signedPackage("cron", "official");
+      await boot();
+      await expect(
+        manage.bringBackPlugin("notes", { file }),
+      ).rejects.toMatchObject({ code: "WRONG_PLUGIN" });
+    });
+  });
+});
