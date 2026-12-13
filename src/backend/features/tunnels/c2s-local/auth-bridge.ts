@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { WebSocket } from "ws";
-import type { PluginSshPromptRequest } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginSshPromptRequest } from "../../../plugins/sdk/backend.js";
 
 export type AuthEvent =
   | {

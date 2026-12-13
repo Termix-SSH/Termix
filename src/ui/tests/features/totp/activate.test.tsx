@@ -3,7 +3,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../../backend/plugins/sdk/testing";
 import * as plugin from "@/features/totp/index";
 import { manifest } from "../../../../backend/features/totp/manifest";
 import en from "@/locales/en.json";

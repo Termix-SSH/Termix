@@ -4,8 +4,9 @@ import {
   usePluginApi,
   useTranslation,
   type DashboardCardProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { Button, useConfirm } from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { Button } from "@/components/button";
+import { useConfirm } from "@/components/surface/surface-scope";
 import type { ServiceLinkRecord } from "./types.js";
 import { isValidServiceLinkUrl, normalizeServiceLinkUrl } from "./url.js";
 

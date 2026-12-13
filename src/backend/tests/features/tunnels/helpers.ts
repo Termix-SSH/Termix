@@ -7,13 +7,13 @@ import {
   createTestDb,
   type MockPluginContext,
   type TestDb,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../plugins/sdk/testing.js";
 import type {
   PluginContext,
   PluginHostAccess,
   PluginHostSummary,
-} from "@termix-ssh/plugin-sdk/backend";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../plugins/sdk/backend.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/tunnels/manifest.js";
 
 import { migrations } from "../../../features/tunnels/migrations.js";

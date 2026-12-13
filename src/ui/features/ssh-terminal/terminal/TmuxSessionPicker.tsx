@@ -1,7 +1,7 @@
 import React from "react";
 import { Terminal, Monitor, Users, Clock } from "lucide-react";
-import { Button } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { useTranslation } from "@/app-api";
 
 interface TmuxSessionInfo {
   name: string;

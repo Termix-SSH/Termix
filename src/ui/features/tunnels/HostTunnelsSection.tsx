@@ -1,9 +1,6 @@
 import { Network } from "lucide-react";
-import {
-  useTranslation,
-  type HostEditorSectionProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { FakeSwitch, SectionCard, SettingRow } from "@/plugin-host/sdk-ui";
+import { useTranslation, type HostEditorSectionProps } from "@/app-api";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { docsUrl } from "./docs";
 
 type PluginSettingsForm = Record<string, Record<string, unknown>>;

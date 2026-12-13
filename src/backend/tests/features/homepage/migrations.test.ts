@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { TestDb } from "@termix-ssh/plugin-sdk/testing";
-import { findUnownedTableWrites } from "@termix-ssh/plugin-sdk/ddl";
+import type { TestDb } from "../../../plugins/sdk/testing.js";
+import { findUnownedTableWrites } from "../../../plugins/sdk/ddl.js";
 import { migrations } from "../../../features/homepage/migrations.js";
 import { createFeatureDb } from "./helpers";
 

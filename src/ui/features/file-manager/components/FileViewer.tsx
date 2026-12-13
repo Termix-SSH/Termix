@@ -1,7 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { Suspense, lazy, useState, useEffect, useRef } from "react";
-import { cn, LoadingState } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import {
   FileText,
   Image as ImageIcon,
@@ -25,8 +26,8 @@ import {
   Database,
   SquareTerminal,
 } from "lucide-react";
-import { Button } from "@/plugin-host/sdk-ui";
-import { Kbd, KbdKey } from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { Kbd, KbdKey } from "@/components/kbd";
 import type { CodeEditorHandle } from "./CodeEditor.tsx";
 import {
   loadAudioPreview,

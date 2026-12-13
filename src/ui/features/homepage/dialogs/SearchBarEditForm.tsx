@@ -1,5 +1,6 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Input, Checkbox } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Input } from "@/components/input";
+import { Checkbox } from "@/components/checkbox";
 import type {
   SearchBarConfig,
   SearchEngine,

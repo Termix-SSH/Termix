@@ -1,8 +1,5 @@
 import { useMemo } from "react";
-import {
-  usePluginApi,
-  type PluginApiClient,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginApi, type PluginApiClient } from "@/app-api";
 import type { HostMetricsLayout } from "../../../types/host-metrics/host-metrics.js";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type {

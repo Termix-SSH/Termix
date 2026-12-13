@@ -145,9 +145,6 @@ export default defineConfig({
           name: "frontend",
           environment: "jsdom",
           include: ["src/ui/**/*.test.{ts,tsx}"],
-          // The CLI bundle test builds under node_modules; inline it so its
-          // SDK imports hit the aliases instead of a second copy of the SDK.
-          server: { deps: { inline: [/cli-bundle-test/] } },
         },
       },
       {
@@ -158,6 +155,7 @@ export default defineConfig({
           include: ["scripts/**/*.test.ts"],
         },
       },
+      "packages/plugin-sdk/vitest.config.ts",
       "packages/plugin-kit/vitest.config.ts",
     ],
   },

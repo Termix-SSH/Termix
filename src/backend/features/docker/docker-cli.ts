@@ -1,13 +1,13 @@
 import type {
   PluginContext,
   PluginSshHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   containerCommand as sdkContainerCommand,
   normalizeContainerRuntime,
   shellQuote,
   type ContainerRuntime,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../hosts/scripts/index.js";
 
 /** How Docker commands run on a host. */
 export type SudoMode = "none" | "password" | "passwordless";

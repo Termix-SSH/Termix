@@ -1,4 +1,4 @@
-import { execCommand } from "@termix-ssh/plugin-sdk/host-commands";
+import { execCommand } from "../../hosts/commands.js";
 import type { Client } from "ssh2";
 import type { CollectedMetrics } from "./collect.js";
 import type { MetricsState } from "./state.js";

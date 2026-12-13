@@ -4,7 +4,7 @@ import type {
   PanelProps,
   PluginHostRecord,
   TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import type { Snippet } from "./types";
 import { SnippetsPanel } from "./SnippetsPanel";
 import { createSnippetsApi } from "./snippets-api";

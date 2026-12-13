@@ -1,4 +1,4 @@
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import type { TermixApp } from "@/app-api";
 import { LinkedAccounts } from "./LinkedAccounts";
 import { ProvidersSetting } from "./ProvidersSetting";
 

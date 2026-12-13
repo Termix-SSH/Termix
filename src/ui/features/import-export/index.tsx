@@ -1,10 +1,7 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { CloudUpload, Download, FileUp, Upload } from "lucide-react";
-import {
-  notifyHostsChanged,
-  type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { getSSHHosts, type SSHHostWithStatus } from "@/plugin-host/sdk-ui";
+import { notifyHostsChanged, type TermixApp } from "@/app-api";
+import { getSSHHosts, type SSHHostWithStatus } from "@/main-axios";
 import { AppImportView } from "./AppImportView";
 import { BackupView } from "./BackupView";
 import { ExportDialog } from "./ExportDialog";

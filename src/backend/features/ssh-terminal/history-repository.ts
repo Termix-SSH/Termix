@@ -1,5 +1,5 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import type { PluginDatabase } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginDatabase } from "../../plugins/sdk/backend.js";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // The table comes from ctx.db.define, which the SDK hands back untyped, and

@@ -1,4 +1,4 @@
-import { createTestDb, type TestDb } from "@termix-ssh/plugin-sdk/testing";
+import { createTestDb, type TestDb } from "../../../plugins/sdk/testing.js";
 import { migrations } from "../../../features/sync/migrations.js";
 
 /** A test database with the sync feature's own migrations applied. */

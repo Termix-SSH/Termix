@@ -1,19 +1,15 @@
-import * as sdkUi from "@/plugin-host/sdk-ui";
-import {
-  Select2,
-  FormFooter,
-  InlineView,
-  getCredentials,
-  getFolderDeviceAuth,
-  isElectron,
-  setFolderDeviceAuth,
-  type Credential,
-  type Host,
-  mapCredentials,
-  getConnectedRemoteApi,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import * as sdkUi from "@/main-axios";
+import { Select2 } from "@/components/select2";
+import { FormFooter } from "@/components/list-kit";
+import { InlineView } from "@/components/surface/surface-scope";
+import { getCredentials } from "@/api/credentials-api";
+import { getFolderDeviceAuth, setFolderDeviceAuth } from "@/main-axios";
+import { isElectron } from "@/lib/electron";
+import { type Credential, type Host } from "@/types/ui-types";
+import { mapCredentials } from "@/sidebar/HostManagerData";
+import { getConnectedRemoteApi } from "@/lib/remote-server-api";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DeviceLoginField, useDeviceLogin } from "./DeviceLoginField";

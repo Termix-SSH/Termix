@@ -3,7 +3,7 @@
  * an action's `when`, and notice it changed. No secret field is ever read here.
  */
 
-import type { OperationWhen } from "@termix-ssh/plugin-sdk/operations";
+import type { OperationWhen } from "../plugins/sdk/operations.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 import { getSetting } from "../plugins/settings.js";
 import { createCurrentHostResolutionRepository } from "../database/repositories/factory.js";

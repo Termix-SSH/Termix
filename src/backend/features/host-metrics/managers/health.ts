@@ -1,7 +1,4 @@
-import {
-  execCommand,
-  shellSingleQuote,
-} from "@termix-ssh/plugin-sdk/host-commands";
+import { execCommand, shellSingleQuote } from "../../../hosts/commands.js";
 import { isValidPort } from "./validation.js";
 import type { Router } from "express";
 import type { Client } from "ssh2";

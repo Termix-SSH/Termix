@@ -1,4 +1,4 @@
-import type { Host, HostFolder } from "@/plugin-host/sdk-ui";
+import { type Host, type HostFolder } from "@/types/ui-types";
 
 export function isFolder(item: Host | HostFolder): item is HostFolder {
   return "children" in item;

@@ -23,8 +23,8 @@ vi.mock("sonner", () => ({
     info: vi.fn(),
   },
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@termix-ssh/plugin-sdk/frontend")>()),
+vi.mock("@/app-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("@/features/file-manager/components/WindowManager", () => ({

@@ -6,7 +6,7 @@ import {
   useSettings,
   useTranslation,
   type PanelProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { toast } from "sonner";
 import {
   ChevronsDownUp,
@@ -19,20 +19,20 @@ import {
   SlidersHorizontal,
   Upload,
 } from "lucide-react";
+import { Button } from "@/components/button";
 import {
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  EmptyState,
-  PanelList,
-  copyToClipboard,
-  useConfirm,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { Toolbar } from "./panel-toolbar";
+} from "@/components/dropdown-menu";
+import { EmptyState } from "@/components/empty-state";
+import { PanelList } from "@/components/list-kit";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { LoadingState } from "@/components/loading-state";
+import { PanelToolbar as Toolbar } from "@/components/panel-layout";
 import { createSnippetsApi } from "./snippets-api";
 import { useSnippetRunner, type TargetHost } from "./use-snippet-runner";
 import {

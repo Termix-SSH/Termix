@@ -3,7 +3,7 @@ import {
   liveCmd,
   parseLive,
 } from "../../../../features/host-metrics/managers/live-swap.js";
-import { liveCmd as sdkLiveCmd } from "@termix-ssh/plugin-sdk/host-scripts";
+import { liveCmd as sdkLiveCmd } from "../../../../hosts/scripts/index.js";
 
 const frame = (memory: string) =>
   [

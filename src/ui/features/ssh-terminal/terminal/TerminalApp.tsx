@@ -2,8 +2,9 @@ import React from "react";
 import { Terminal } from "./Terminal";
 import { tmuxAttachCommand } from "./tmux-attach-command";
 import { CommandHistoryProvider } from "./command-history/CommandHistoryContext";
-import { FullScreenAppWrapper, ConnectionScreen } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { useTranslation } from "@/app-api";
 
 interface TerminalAppProps {
   hostId?: string;

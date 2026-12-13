@@ -8,7 +8,7 @@ const state = vi.hoisted(() => ({
   template: null as InterfaceTemplate | null,
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   usePluginUiPreferences: () => ({ values: state.values, set: state.set }),
 }));

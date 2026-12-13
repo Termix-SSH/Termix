@@ -2,7 +2,7 @@ import type {
   PluginNotification,
   PluginNotifyHub,
   PluginNotifyResult,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   isSeverity,
   matchesCategory,

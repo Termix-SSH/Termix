@@ -1,5 +1,5 @@
 import type { FileItem, SSHHost } from "./host-types";
-import type { LogEntry } from "@/plugin-host/sdk-ui";
+import { type LogEntry } from "@/types/connection-log";
 
 export interface FileManagerProps {
   initialHost?: SSHHost | null;

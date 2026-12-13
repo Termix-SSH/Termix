@@ -1,11 +1,9 @@
 import { useRef } from "react";
-import {
-  Button,
-  Input,
-  type BrandingSettings,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { type BrandingSettings } from "@/api/settings-api";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { PaintbrushIcon } from "lucide-react";
 import { toast } from "sonner";
 import { AccordionSection } from "./AdminSettingsShared";

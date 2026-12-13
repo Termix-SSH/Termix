@@ -1,4 +1,4 @@
-import type { TranslateFn } from "@termix-ssh/plugin-sdk/frontend";
+import type { TranslateFn } from "@/app-api";
 
 import { TransferProgressBar } from "./TransferProgressBar";
 

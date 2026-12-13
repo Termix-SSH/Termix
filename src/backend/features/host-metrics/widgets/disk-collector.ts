@@ -2,7 +2,7 @@ import {
   execCommand,
   execPowerShell,
   type HostPlatform,
-} from "@termix-ssh/plugin-sdk/host-commands";
+} from "../../../hosts/commands.js";
 import {
   buildFilesystemList,
   filterExcludedFilesystems,
@@ -12,7 +12,7 @@ import {
   shellQuote,
   type DiskFilesystem,
   type MonitoredMount,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../../hosts/scripts/index.js";
 import { toFixedNum } from "../util.js";
 import type { Client } from "ssh2";
 
@@ -23,12 +23,12 @@ export {
   mergeMonitoredFilesystems,
   parseDfLines,
   selectPrimaryFilesystem,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../../hosts/scripts/index.js";
 export type {
   DfRow,
   DiskFilesystem,
   MonitoredMount,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../../hosts/scripts/index.js";
 
 function humanizeBytes(bytes: number): string {
   const units = ["B", "K", "M", "G", "T", "P"];

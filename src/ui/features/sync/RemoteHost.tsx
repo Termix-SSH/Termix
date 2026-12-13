@@ -1,9 +1,5 @@
-import type {
-  DataResult,
-  DataTone,
-  PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import type { DataResult, DataTone, PluginHostRecord } from "@/app-api";
+import { useTranslation } from "@/app-api";
 
 interface SiteSettings {
   siteId?: number;

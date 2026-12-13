@@ -1,6 +1,7 @@
-import { ConnectionScreen, FullScreenAppWrapper } from "@/plugin-host/sdk-ui";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
 import React from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { DockerManager } from "./DockerManager.tsx";
 import { toDockerHost, type DockerHostSource } from "./types";
 

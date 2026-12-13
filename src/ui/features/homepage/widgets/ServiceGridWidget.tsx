@@ -1,4 +1,4 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { useRef, useState, useEffect } from "react";
 import { Grid3x3, ExternalLink } from "lucide-react";
 import { registerWidget } from "./WidgetRegistry";
@@ -8,7 +8,7 @@ import type {
   WidgetComponentProps,
 } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { WidgetTitle } from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
 import { useRemoteImage } from "./remote-image";
 
 function getAccentColor(): string {

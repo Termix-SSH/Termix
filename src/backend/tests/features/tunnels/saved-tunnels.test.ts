@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import {
   mirrorAllTunnels,
   mirrorTunnels,

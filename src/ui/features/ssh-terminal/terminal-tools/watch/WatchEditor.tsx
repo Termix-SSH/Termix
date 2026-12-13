@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Trash2, X } from "lucide-react";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { Input } from "@/components/input";
+import { Label } from "@/components/label";
 import {
-  Button,
-  Checkbox,
-  Input,
-  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Switch,
-} from "@/plugin-host/sdk-ui";
-import { useSettings, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/select";
+import { Switch } from "@/components/switch";
+import { useSettings, useTranslation } from "@/app-api";
 import { validateWatchRule, type WatchKind, type WatchRule } from "./match";
 import {
   isWatchRuleOn,

@@ -4,7 +4,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 const h = vi.hoisted(() => ({
   stored: new Map<string, unknown>(),

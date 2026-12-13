@@ -4,7 +4,7 @@ import { registerWidget } from "./WidgetRegistry";
 import type { MarkdownNotesConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 import { updateHomepageItem } from "../api.js";
-import { WidgetTitle } from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
 
 function renderMarkdown(src: string): string {
   return src

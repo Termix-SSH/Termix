@@ -3,9 +3,9 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginApiClient } from "@termix-ssh/plugin-sdk/frontend";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../../backend/plugins/sdk/testing";
+import type { PluginApiClient } from "@/app-api";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/remote-desktop/index";
 import { manifest as manifestJson } from "../../../../backend/features/remote-desktop/manifest.js";
 import coreStrings from "@/locales/en.json";

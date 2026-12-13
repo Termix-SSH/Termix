@@ -1,20 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, RefreshCw, Terminal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import {
-  usePluginApi,
-  useTranslation,
-  type PluginApiClient,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
-  FormFooter,
-  Input,
-  ListRow,
-  ListRowAction,
-  Textarea,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+import { usePluginApi, useTranslation, type PluginApiClient } from "@/app-api";
+import { Button } from "@/components/button";
+import { FormFooter, ListRow, ListRowAction } from "@/components/list-kit";
+import { Input } from "@/components/input";
+import { Textarea } from "@/components/textarea";
+import { useConfirm } from "@/components/surface/surface-scope";
 
 // Core's admin routes act on another user's data when this header names them.
 const ADMIN_TARGET_USER_HEADER = "X-Admin-Target-User";

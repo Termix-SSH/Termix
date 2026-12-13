@@ -2,7 +2,7 @@
 import { BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { pluginDocsPage } from "@termix-ssh/plugin-sdk/docs";
+import { pluginDocsPage } from "../../backend/plugins/sdk/docs";
 import { docsUrl, type DocsPage } from "@/lib/docs";
 import { cn } from "@/lib/utils";
 import { usePluginScope } from "@/plugin-host/scope";

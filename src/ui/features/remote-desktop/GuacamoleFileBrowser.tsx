@@ -1,7 +1,7 @@
 import { errorMessage } from "./host-remote";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Guacamole from "guacamole-common-js";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import {
   ArrowUp,
   Download,
@@ -12,7 +12,9 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Button, LoadingState, ToolbarBand } from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { LoadingState } from "@/components/loading-state";
+import { ToolbarBand } from "@/components/panel-layout";
 import {
   downloadFile,
   listDirectory,

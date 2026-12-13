@@ -5,7 +5,7 @@ import type {
   PluginSshConnection,
   PluginSshConnectOptions,
   PluginSshHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 let current: PluginSsh | null = null;
 

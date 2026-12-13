@@ -1,19 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
-import {
-  Button,
-  Checkbox,
-  EmptyState,
-  FormFooter,
-  InlineView,
-  ListRow,
-  PanelList,
-  Select2,
-  Field,
-  Input,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { EmptyState } from "@/components/empty-state";
+import { FormFooter, ListRow, PanelList } from "@/components/list-kit";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { Select2 } from "@/components/select2";
+import { Field } from "@/components/form-fields";
+import { Input } from "@/components/input";
 import { Copy, Trash2 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { useHostMetricsApi } from "./host-metrics-api";
 import { extractError } from "./cards/managers/useManagerData";
 import {

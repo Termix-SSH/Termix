@@ -1,4 +1,4 @@
-import { PanelShell } from "@/plugin-host/sdk-ui";
+import { PanelShell } from "@/components/panel-layout";
 import { lazy, Suspense, type ComponentType } from "react";
 import { Bell } from "lucide-react";
 import {
@@ -8,7 +8,7 @@ import {
   type PanelProps,
   type TabProps,
   type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { AlertToaster } from "./AlertToaster";
 import { createSectionRequests } from "./sections";
 import { InboxView } from "./InboxView";

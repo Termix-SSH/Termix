@@ -159,34 +159,32 @@ import {
   resolveLocalEchoMode,
 } from "../lib/terminal-local-echo";
 export type { TerminalHandle, TerminalHostConfig } from "./terminal-types.ts";
+import { RobustClipboardProvider } from "@/lib/clipboard-provider";
+import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
+import { resolveConnectionOrigin } from "@/lib/connection-origin";
+import { pluginWsUrl } from "@/lib/plugin-transport";
+import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
+import { SSHAuthDialog } from "@/ssh/dialogs/SSHAuthDialog";
+import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
+import { BrowserSignInDialog } from "@/ssh/dialogs/BrowserSignInDialog";
+import { HostKeyVerificationDialog } from "@/ssh/dialogs/HostKeyVerificationDialog";
+import { useTheme } from "@/components/theme-provider";
+import { globalShortcutHandler } from "@/lib/global-shortcut-handler";
+import { isTabJumpHotkey } from "@/lib/tab-jump-hotkey";
+import { useConfirm, PanePrompt } from "@/components/surface/surface-scope";
+import { ComponentSlot } from "@/shell/ActionSlot";
+import { DataSlot } from "@/components/data-view/DataSlot";
 import {
-  RobustClipboardProvider,
-  copyToClipboard,
-  readFromClipboard,
-  resolveConnectionOrigin,
-  pluginWsUrl,
-  TOTPDialog,
-  SSHAuthDialog,
-  PassphraseDialog,
-  BrowserSignInDialog,
-  HostKeyVerificationDialog,
-  useAppTheme as useTheme,
-  globalShortcutHandler,
-  isTabJumpHotkey,
-  useConfirm,
-  ComponentSlot,
-  DataSlot,
   ConnectionLogProvider,
   useConnectionLog,
-  ConnectionScreen,
-  PanePrompt,
-  Button,
-  Input,
-  hydrateLocalSharedHostAuth,
-  findMatchingKeybinding,
-  type CustomKeybinding,
-  isElectron,
-} from "@/plugin-host/sdk-ui";
+} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { hydrateLocalSharedHostAuth } from "@/lib/remote-server-api";
+import { findMatchingKeybinding } from "@/lib/keybinding-match";
+import { type CustomKeybinding } from "@/types/keybindings";
+import { isElectron } from "@/lib/electron";
 import {
   useTranslation,
   invokeAction,
@@ -201,7 +199,7 @@ import {
   useHost,
   useHosts,
   useTabs,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { useRemoteImage } from "./remote-image";
 import { applyTerminalPadding } from "./terminal-padding";
 import { createFlowAcker } from "./flow-ack";

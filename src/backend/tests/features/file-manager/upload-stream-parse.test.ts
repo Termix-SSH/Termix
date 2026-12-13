@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import type { Express, Request, Response } from "express";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { registerFileContentRoutes } from "../../../features/file-manager/content-routes";
 import type { SSHSession } from "../../../features/file-manager/session";
 

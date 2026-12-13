@@ -1,4 +1,4 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { Bookmark, ExternalLink } from "lucide-react";
 import { registerWidget } from "./WidgetRegistry";
 import type { BookmarkListConfig, WidgetComponentProps } from "../types.js";

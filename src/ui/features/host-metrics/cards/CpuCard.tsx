@@ -1,17 +1,15 @@
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { CpuPerformance } from "./PerformanceDetails";
 import { useCardSettings, chartHeight } from "../card-settings";
-import {
-  MetricCard,
-  type LineChartSeries,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+import { MetricCard } from "@/components/metric-card";
+import { type LineChartSeries } from "@/components/charts/LineChart";
+import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { useState, useEffect } from "react";
 import { Cpu } from "lucide-react";
 import { loadColor } from "../process-view";
 import { LiveUsage } from "./LiveUsage";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { type MetricsHistoryRow, useHostMetricsApi } from "../host-metrics-api";
 import { CardTimeTabs, type HistoryTab } from "./CardTimeTabs";
 

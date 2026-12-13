@@ -1,14 +1,12 @@
 import { createContext, useContext, useState } from "react";
-import {
-  Button,
-  Checkbox,
-  Field,
-  FormFooter,
-  InlineView,
-  Input,
-  Select2,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { Field } from "@/components/form-fields";
+import { FormFooter } from "@/components/list-kit";
+import { InlineView } from "@/components/surface/surface-scope";
+import { Input } from "@/components/input";
+import { Select2 } from "@/components/select2";
+import { useTranslation } from "@/app-api";
 import { Settings2 } from "lucide-react";
 import {
   CARD_SETTINGS,

@@ -1,4 +1,4 @@
-import type { PluginApiClient } from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginApiClient } from "@/app-api";
 import { getClientSettings } from "../terminal-api";
 import {
   TOUCH_INPUT_DEFAULTS,

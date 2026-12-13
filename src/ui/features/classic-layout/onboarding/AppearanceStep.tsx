@@ -1,27 +1,23 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import {
   ACCENT_PRESET_COLORS,
   FONT_SIZES,
-  Input,
-  LANGUAGES,
-  Select2,
   UI_FONTS,
   applyAccentColor,
   applyFontSize,
   applyUiFont,
-  changeAppLanguage,
-  getUserPreferences,
-  normalizeLanguageCode,
-  saveUserPreferences,
-  useChooseTheme,
-  useTheme,
-  useThemeOptions,
-  type FontSizeId,
-  type ThemeId,
-  type UiFontId,
-} from "@/plugin-host/sdk-ui";
+} from "@/lib/theme";
+import { Input } from "@/components/input";
+import { LANGUAGES } from "@/i18n/languages";
+import { Select2 } from "@/components/select2";
+import { changeAppLanguage, normalizeLanguageCode } from "@/i18n/i18n";
+import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
+import { useChooseTheme } from "@/look/use-look-theme";
+import { useTheme } from "@/components/theme-provider";
+import { useThemeOptions } from "@/settings/appearance/appearance-controls";
+import { type FontSizeId, type ThemeId, type UiFontId } from "@/types/ui-types";
 
 const DEFAULT_ACCENT = "#f59145";
 

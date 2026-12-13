@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { getWidgetType } from "../widgets/WidgetRegistry";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Input, InlineView, FormFooter } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Input } from "@/components/input";
+import { InlineView } from "@/components/surface/surface-scope";
+import { FormFooter } from "@/components/list-kit";
 
 import type {
   CanvasWidget,

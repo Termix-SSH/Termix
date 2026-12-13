@@ -1,6 +1,9 @@
 import React, { useId, useRef, useState } from "react";
-import { Button, Checkbox, Label, PanePrompt } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { Label } from "@/components/label";
+import { PanePrompt } from "@/components/surface/surface-scope";
+import { useTranslation } from "@/app-api";
 import type {
   ConflictAction,
   ConflictChoice,

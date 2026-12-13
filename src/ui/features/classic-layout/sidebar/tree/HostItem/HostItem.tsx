@@ -1,9 +1,21 @@
 /* eslint-disable react-refresh/only-export-components */
-import { LeadingIcon } from "../../leading-icon";
+import { HostLeadingIcon as LeadingIcon } from "@/sidebar/HostLeadingIcon";
 import {
   actionOrder,
-  rem,
-  enabledHostProtocols,
+  defaultConnectAction,
+  hostActionsFor,
+  hostBadgesFor,
+  hostMenuItemsFor,
+  hostStatusIndicatorsFor,
+  useHostActions,
+  useHostBadges,
+  useHostContextMenuItems,
+  useHostStatusIndicators,
+  type HostActionDef,
+} from "@/sidebar/host-contributions";
+import { rem } from "@/lib/rem";
+import { enabledHostProtocols } from "@/sidebar/host-protocols";
+import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -16,51 +28,46 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  getHostPassword,
-  type Host,
-  type TabType,
+} from "@/components/dropdown-menu";
+import { getHostPassword } from "@/main-axios";
+import { type Host, type TabType } from "@/types/ui-types";
+import {
   defaultHostRowFields,
   type HostDensity,
   type HostClickBehavior,
   type HostRowFields,
   type HostTrayTrigger,
-  copyToClipboard,
-  type AuthOverrideProtocol,
+} from "@/types/host-sidebar-preferences";
+import { copyToClipboard } from "@/lib/clipboard";
+import { type AuthOverrideProtocol } from "@/types/auth-protocols";
+import {
   useStatusColorScheme,
   getStatusClasses,
-  useHostStatus,
+} from "@/hooks/use-status-color-scheme";
+import { useHostStatus } from "@/lib/ServerStatusContext";
+import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-  markTabSurfaceUsed,
-  preloadTabSurface,
+} from "@/components/tooltip";
+import { markTabSurfaceUsed, preloadTabSurface } from "@/shell/tabUtils";
+import {
   getPreferredHostAction,
   recordHostActionPreference,
-  defaultConnectAction,
-  hostActionsFor,
-  hostBadgesFor,
-  hostMenuItemsFor,
-  hostStatusIndicatorsFor,
-  useHostActions,
-  useHostBadges,
-  useHostContextMenuItems,
-  useHostStatusIndicators,
-  HostDataItems,
-  type HostActionDef,
-  shell,
-  type TabShellCallbacks,
+} from "@/lib/local-adaptive-preferences";
+import { HostDataItems } from "@/components/data-view/DataSlot";
+import { shell } from "@/plugin-host/shell-bridge";
+import { type TabShellCallbacks } from "@/shell/tab-registry";
+import {
   openInSplit,
   useSplitTargets,
   type SplitOpenTarget,
-  MAX_PANES,
-  PluginComponent,
-  HostDotGroup,
-} from "@/plugin-host/sdk-ui";
-import {
-  usePluginUiPreferences,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/shell/split/split-targets";
+import { MAX_PANES } from "@/shell/split/split-tree";
+import { PluginComponent } from "@/plugin-host/component-registry";
+import { HostDotGroup } from "@/sidebar/HostDotGroup";
+import { usePluginUiPreferences, useTranslation } from "@/app-api";
 import {
   HOST_PAGE_TAB,
   canChangeHostRows,

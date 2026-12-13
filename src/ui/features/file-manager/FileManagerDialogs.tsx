@@ -1,11 +1,9 @@
 import { NameConflictDialog } from "./components/NameConflictDialog";
 import type { NameConflict, ConflictChoice } from "./lib/name-conflicts";
 import type { FileItem, SSHHost } from "./host-types";
-import {
-  TOTPDialog,
-  SSHAuthDialog,
-  BrowserSignInDialog,
-} from "@/plugin-host/sdk-ui";
+import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
+import { SSHAuthDialog } from "@/ssh/dialogs/SSHAuthDialog";
+import { BrowserSignInDialog } from "@/ssh/dialogs/BrowserSignInDialog";
 import { PermissionsDialog } from "./components/PermissionsDialog.tsx";
 import { CompressDialog } from "./components/CompressDialog.tsx";
 import { SudoPasswordDialog } from "./SudoPasswordDialog.tsx";

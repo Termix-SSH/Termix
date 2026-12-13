@@ -14,7 +14,7 @@ import type {
   PluginContext,
   PluginHostCreateInput,
   PluginSyncHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 export interface SiteRecord {
   id: number;

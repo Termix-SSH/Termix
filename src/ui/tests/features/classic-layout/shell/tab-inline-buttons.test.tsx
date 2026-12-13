@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { Share2 } from "lucide-react";
-import type { Tab } from "@/plugin-host/sdk-ui";
+import { type Tab } from "@/types/ui-types";
 import {
   declareActionSlot,
   registerAction,
@@ -12,7 +12,7 @@ import {
   trackTabHandle,
 } from "@/plugin-host/testing-host";
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
 }));
@@ -20,8 +20,8 @@ vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/lib/electron", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   isElectron: () => true,
 }));
 

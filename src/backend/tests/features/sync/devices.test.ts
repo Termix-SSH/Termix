@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSyncDb } from "./sync-db.js";
-import { createMockCtx, type TestDb } from "@termix-ssh/plugin-sdk/testing";
+import { createMockCtx, type TestDb } from "../../../plugins/sdk/testing.js";
 import {
   createDeviceStore,
   type DeviceStore,

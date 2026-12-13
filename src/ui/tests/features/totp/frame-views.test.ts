@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkFrameViews } from "@termix-ssh/plugin-sdk/testing";
+import { checkFrameViews } from "../../../../backend/plugins/sdk/testing";
 import * as plugin from "@/features/totp/index";
 import { manifest } from "../../../../backend/features/totp/manifest";
 

@@ -6,7 +6,7 @@ import React, {
   useState,
 } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import {
   ArrowDown,
@@ -26,8 +26,10 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
-import { cn, ToolbarBand } from "@/plugin-host/sdk-ui";
-import { Button, Input } from "@/plugin-host/sdk-ui";
+import { cn } from "@/lib/utils";
+import { ToolbarBand } from "@/components/panel-layout";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
 import type { LocalFileEntry } from "./local-types";
 import {
   createLocalFile,
@@ -39,8 +41,8 @@ import {
   revealLocalPath,
   trashLocalPaths,
 } from "./lib/local-files";
-import { copyToClipboard } from "@/plugin-host/sdk-ui";
-import { useConfirm } from "@/plugin-host/sdk-ui";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useConfirm } from "@/components/surface/surface-scope";
 import { LocalFileContextMenu } from "./LocalFileContextMenu.tsx";
 import {
   useResizableColumns,

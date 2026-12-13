@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NameConflictDialog } from "@/features/file-manager/components/NameConflictDialog";
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (original) => ({
+vi.mock("@/app-api", async (original) => ({
   ...(await original<object>()),
   useTranslation: () => ({
     t: (key: string, values?: { name?: string }) =>

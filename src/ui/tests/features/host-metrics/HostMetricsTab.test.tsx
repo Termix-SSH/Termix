@@ -52,11 +52,6 @@ vi.mock("@/features/host-metrics/host-metrics-api", async (importOriginal) => {
   };
 });
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  logActivity: vi.fn(async () => undefined),
-}));
-
 vi.mock("@/features/host-metrics/hooks/useHostMetricsPreferences", () => ({
   useHostMetricsPreferences: () => ({
     layout: {

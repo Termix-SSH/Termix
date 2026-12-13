@@ -10,16 +10,13 @@
 
 import type { ReactElement } from "react";
 import { render } from "@testing-library/react";
-import type {
-  HostActionContribution,
-  PluginManifest,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { HostActionContribution, PluginManifest } from "@/app-api";
 import type {
   FrontendPluginModule,
   RenderWithAppOptions,
   RenderedPluginApp,
   ShellCall,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../backend/plugins/sdk/testing";
 import i18n from "@/i18n/i18n";
 import { createFrameApp } from "@/plugin-frame/frame-app";
 import { encode } from "@/plugin-frame/wire";

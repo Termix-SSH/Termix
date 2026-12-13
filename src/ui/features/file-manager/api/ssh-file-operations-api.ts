@@ -15,10 +15,8 @@ import {
 } from "./client";
 import { fileProtocol } from "../host-settings";
 import { getPreferredProtocol } from "../lib/file-protocol";
-import {
-  createFrontendLogger,
-  resolveConnectionOrigin,
-} from "@/plugin-host/sdk-ui";
+import { createFrontendLogger } from "@/lib/frontend-logger";
+import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import type { FileItem, SSHHost } from "../host-types";
 import {
   getCachedFileList,

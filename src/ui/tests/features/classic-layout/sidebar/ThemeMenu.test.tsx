@@ -10,16 +10,25 @@ const state = vi.hoisted(() => ({
     { id: "light", label: "Light" },
   ] as { id: string; label: string }[],
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
+vi.mock("@/components/theme-provider", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ theme: state.theme }),
-  useChooseTheme: () => state.choose,
-  useThemeOptions: () => state.options,
 }));
+vi.mock("@/look/use-look-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useChooseTheme: () => state.choose,
+}));
+vi.mock(
+  "@/settings/appearance/appearance-controls",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useThemeOptions: () => state.options,
+  }),
+);
 
 import { ThemeMenu } from "@/features/classic-layout/sidebar/AppRail";
 

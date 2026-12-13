@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import * as sdkUi from "@/plugin-host/sdk-ui";
-import { SettingRow } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import * as sdkUi from "@/main-axios";
+import { SettingRow } from "@/components/section-card";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { AdminToggle } from "./AdminSettingsShared";
 

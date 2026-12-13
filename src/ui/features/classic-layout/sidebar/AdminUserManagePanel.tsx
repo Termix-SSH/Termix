@@ -1,12 +1,11 @@
+import { Select2 } from "@/components/select2";
+import { useConfirm } from "@/components/surface/surface-scope";
 import {
-  Select2,
-  useConfirm,
   hostProtocolFlags,
   type HostProtocols,
+} from "@/sidebar/host-protocols";
+import {
   getUserList,
-  Button,
-  Input,
-  PasswordInput,
   adminGetUserHosts,
   adminDeleteUserHost,
   adminGetUserCredentials,
@@ -28,19 +27,19 @@ import {
   type Role,
   type SSHHostWithStatus,
   type UserRole,
-  type Host,
-  type Credential,
-  mapCredentials,
-  sshHostToHost,
-  TabStrip,
-  BackButton,
-  PanelShell,
-  useActionSlot,
-  docsUrl,
-  roleLabel,
-  usePermissions,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/main-axios";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { type Host, type Credential } from "@/types/ui-types";
+import { mapCredentials, sshHostToHost } from "@/sidebar/HostManagerData";
+import { TabStrip } from "@/components/tab-strip";
+import { BackButton, PanelShell } from "@/components/panel-layout";
+import { useActionSlot } from "@/hooks/use-action-slot";
+import { docsUrl } from "@/lib/docs";
+import { roleLabel } from "@/lib/role-label";
+import { usePermissions } from "@/hooks/use-permissions";
+import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {

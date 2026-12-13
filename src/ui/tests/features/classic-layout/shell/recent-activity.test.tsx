@@ -1,15 +1,18 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Host } from "@/plugin-host/sdk-ui";
+import { type Host } from "@/types/ui-types";
 
 const mocks = vi.hoisted(() => ({ activity: vi.fn() }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (original) => ({
+vi.mock("@/app-api", async (original) => ({
   ...(await original<object>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (original) => ({
+vi.mock("@/api/dashboard-api", async (original) => ({
   ...(await original<object>()),
   getRecentActivity: mocks.activity,
+}));
+vi.mock("@/lib/activity-types", async (original) => ({
+  ...(await original<object>()),
   activityTarget: () => ({ tab: "terminal" }),
 }));
 import { CommandPalette } from "@/features/classic-layout/shell/CommandPalette";

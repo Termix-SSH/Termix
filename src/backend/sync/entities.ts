@@ -6,8 +6,8 @@
  */
 
 import { and, eq, getTableColumns } from "drizzle-orm";
-import type { SyncRow } from "@termix-ssh/plugin-sdk/backend";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { SyncRow } from "../plugins/sdk/backend.js";
+import type { PluginManifest } from "../plugins/sdk/manifest.js";
 import {
   hosts,
   sshCredentials,

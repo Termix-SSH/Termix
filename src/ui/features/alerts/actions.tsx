@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
-import { Button, cn } from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { cn } from "@/lib/utils";
 import type {
   AnnouncementAction,
   AnnouncementDisplay,

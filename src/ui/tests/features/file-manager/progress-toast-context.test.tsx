@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => {
     throw Error("No plugin scope in the global toaster");
   },

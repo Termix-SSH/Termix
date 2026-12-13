@@ -1,11 +1,8 @@
 import { Server } from "lucide-react";
-import {
-  useTranslation,
-  useHost,
-  useHostStatus,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation, useHost, useHostStatus } from "@/app-api";
 
-import { DataSlot, WidgetTitle } from "@/plugin-host/sdk-ui";
+import { DataSlot } from "@/components/data-view/DataSlot";
+import { WidgetTitle } from "@/lib/widget-title";
 import { registerWidget } from "./WidgetRegistry";
 import type {
   HostStatusConfig,

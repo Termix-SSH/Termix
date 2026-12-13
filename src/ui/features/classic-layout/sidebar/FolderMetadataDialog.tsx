@@ -1,19 +1,18 @@
+import { Select2 } from "@/components/select2";
+import { InlineView } from "@/components/surface/surface-scope";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
 import {
-  Select2,
-  InlineView,
-  Button,
-  Input,
   DEFAULT_FOLDER_COLOR,
   DEFAULT_FOLDER_ICON,
   FolderIconEl,
   HexColorPicker,
   IconPicker,
-  getCredentials,
-  useDesktopLinked,
-  FakeSwitch,
-  SettingRow,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/folder-style";
+import { getCredentials } from "@/api/credentials-api";
+import { useDesktopLinked } from "@/lib/linked-server";
+import { FakeSwitch, SettingRow } from "@/components/section-card";
+import { useTranslation } from "@/app-api";
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight, CornerDownRight } from "lucide-react";
 import { normalizePath, splitPath } from "./FolderPathPicker";

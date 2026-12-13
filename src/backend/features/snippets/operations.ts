@@ -1,6 +1,6 @@
 import type { Client } from "ssh2";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
-import { execCommand } from "@termix-ssh/plugin-sdk/host-commands";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { execCommand } from "../../hosts/commands.js";
 import {
   extractSecretNames,
   resolveSnippetContent,

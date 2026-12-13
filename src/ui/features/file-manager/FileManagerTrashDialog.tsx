@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
-import {
-  Button,
-  InlineView,
-  useConfirm,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { LoadingState } from "@/components/loading-state";
 import {
   emptySSHTrash,
   getSSHTrash,

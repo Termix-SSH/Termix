@@ -1,6 +1,7 @@
-import { FullScreenAppWrapper, ConnectionScreen } from "@/plugin-host/sdk-ui";
+import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import React from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { HostMetricsTab } from "./HostMetricsTab";
 
 interface HostMetricsAppProps {

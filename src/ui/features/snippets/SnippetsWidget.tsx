@@ -1,16 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Copy, Zap } from "lucide-react";
 import { toast } from "sonner";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Input,
-  ListRow,
-  ListRowAction,
-  PanelList,
-  WidgetTitle,
-  LoadingState,
-  copyToClipboard,
-} from "@/plugin-host/sdk-ui";
+import { usePluginApi, useTranslation } from "@/app-api";
+import { Input } from "@/components/input";
+import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
+import { WidgetTitle } from "@/lib/widget-title";
+import { LoadingState } from "@/components/loading-state";
+import { copyToClipboard } from "@/lib/clipboard";
 import {
   GRID_SIZE,
   type SnippetsWidgetConfig,

@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { Request, Response, Router } from "express";
 import type { Client, ClientChannel } from "ssh2";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { bridgeX11, parseDisplay, type X11Display } from "./x11.js";
 
 export const X11_DISPLAY_KEY = "x11Display";

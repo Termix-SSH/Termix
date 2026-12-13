@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen } from "@testing-library/react";
-import { runKeybindingAction } from "@termix-ssh/plugin-sdk/frontend";
+import { runKeybindingAction } from "@/app-api";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../../backend/plugins/sdk/testing";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/snippets/index";
 import { manifest as manifestJson } from "../../../../backend/features/snippets/manifest.js";
 import featureStringsJson from "@/locales/en.json";

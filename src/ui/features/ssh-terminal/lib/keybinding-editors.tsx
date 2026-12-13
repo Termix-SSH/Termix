@@ -1,8 +1,6 @@
-import {
-  useTranslation,
-  type KeybindingActionEditorProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { Input, Checkbox } from "@/plugin-host/sdk-ui";
+import { useTranslation, type KeybindingActionEditorProps } from "@/app-api";
+import { Input } from "@/components/input";
+import { Checkbox } from "@/components/checkbox";
 
 export function PasteNote() {
   const { t } = useTranslation();

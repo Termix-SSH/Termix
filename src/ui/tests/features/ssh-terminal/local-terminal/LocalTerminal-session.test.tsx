@@ -39,19 +39,28 @@ vi.mock("@xterm/addon-fit", () => ({
   },
 }));
 vi.mock("@xterm/addon-clipboard", () => ({ ClipboardAddon: class {} }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   usePluginApi: () => null,
 }));
-vi.mock("@/plugin-host/sdk-ui", () => ({
-  useAppTheme: () => ({ theme: "dark" }),
+vi.mock("@/components/theme-provider", () => ({
+  useTheme: () => ({ theme: "dark" }),
+}));
+vi.mock("@/shell/ActionSlot", () => ({
   ComponentSlot: () => null,
+}));
+vi.mock("@/components/select2", () => ({
   Select2: () => null,
+}));
+vi.mock("@/lib/clipboard-provider", () => ({
   RobustClipboardProvider: class {
     dispose() {}
   },
+}));
+vi.mock("@/lib/plugin-transport", () => ({
   pluginWsUrl: async () => ({ url: "ws://local", protocols: [] }),
-  // Same rule as the SDK: the frame flag or the Electron bridge.
+}));
+vi.mock("@/lib/electron", () => ({
   isElectron: () =>
     (window as { IS_ELECTRON?: boolean }).IS_ELECTRON === true ||
     !!window.electronAPI,

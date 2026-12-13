@@ -5,12 +5,11 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/button";
+import { SectionCard } from "@/components/section-card";
+import { pluginKey, pluginName } from "@/lib/plugin-i18n";
+import { PluginIcon } from "@/lib/plugin-icon";
 import {
-  Button,
-  SectionCard,
-  pluginKey,
-  pluginName,
-  PluginIcon,
   getPluginAdminSettings,
   getPluginUserSettings,
   updatePluginAdminSettings,
@@ -19,13 +18,15 @@ import {
   type PluginSettingsErrors,
   type PluginSettingsField,
   type PluginSummary,
-  useInstalledPlugins,
-  SettingsFieldRow,
+} from "@/api/plugins-api";
+import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
+import { SettingsFieldRow } from "@/settings/SettingsFields";
+import {
   hasVisibleFields,
   isFieldShown,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/settings/settings-fields-util";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AccordionSection } from "../sidebar/AdminSettingsShared";

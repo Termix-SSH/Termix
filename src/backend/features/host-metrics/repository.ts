@@ -11,8 +11,8 @@ import {
   notInArray,
 } from "drizzle-orm";
 import { int, longtext, mysqlTable, varchar } from "drizzle-orm/mysql-core";
-import type { PluginDatabase } from "@termix-ssh/plugin-sdk/backend";
-import { KEY_LENGTH } from "@termix-ssh/plugin-sdk/db";
+import type { PluginDatabase } from "../../plugins/sdk/backend.js";
+import { KEY_LENGTH } from "../../plugins/sdk/db.js";
 import { MAX_TEMPLATES } from "../../../types/host-metrics/layout-templates.js";
 import {
   hostHealthChecks,

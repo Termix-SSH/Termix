@@ -1,5 +1,5 @@
-import { Checkbox } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Checkbox } from "@/components/checkbox";
+import { useTranslation } from "@/app-api";
 import type { SystemOverviewConfig, WidgetEditFormProps } from "../types.js";
 
 export function SystemOverviewEditForm({

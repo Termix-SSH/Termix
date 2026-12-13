@@ -3,7 +3,7 @@ import type { AddressInfo } from "net";
 import type { Server } from "http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSyncDb } from "./sync-db.js";
-import { createMockCtx, type TestDb } from "@termix-ssh/plugin-sdk/testing";
+import { createMockCtx, type TestDb } from "../../../plugins/sdk/testing.js";
 import { EngineManager } from "../../../features/sync/engines.js";
 import { createAccountsRouter } from "../../../features/sync/accounts-routes.js";
 import { webAccounts } from "../../../features/sync/tables.js";

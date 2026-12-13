@@ -1,5 +1,5 @@
 import { and, asc, eq, ne } from "drizzle-orm";
-import type { PluginDatabase } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginDatabase } from "../../plugins/sdk/backend.js";
 
 export interface PresetRecord {
   id: number;

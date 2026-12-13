@@ -1,5 +1,5 @@
-import { Checkbox } from "@/plugin-host/sdk-ui";
-import { useHosts, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Checkbox } from "@/components/checkbox";
+import { useHosts, useTranslation } from "@/app-api";
 import type { HostGridConfig, WidgetEditFormProps } from "../types.js";
 
 export function HostGridEditForm({

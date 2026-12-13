@@ -1,4 +1,4 @@
-import type { StatusTone } from "@/plugin-host/sdk-ui";
+import { type StatusTone } from "@/components/status";
 export type EnvLine =
   { kind: "kv"; key: string; value: string } | { kind: "raw"; text: string };
 

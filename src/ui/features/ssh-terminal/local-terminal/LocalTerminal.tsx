@@ -13,16 +13,13 @@ import {
   createTerminalContextMenuHandler,
   createTerminalSelectionMouseUpHandler,
 } from "../terminal/terminal-clipboard";
-import {
-  useAppTheme as useTheme,
-  RobustClipboardProvider,
-  copyToClipboard,
-  readFromClipboard,
-  Select2,
-  pluginWsUrl,
-  ComponentSlot,
-  isElectron,
-} from "@/plugin-host/sdk-ui";
+import { useTheme } from "@/components/theme-provider";
+import { RobustClipboardProvider } from "@/lib/clipboard-provider";
+import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
+import { Select2 } from "@/components/select2";
+import { pluginWsUrl } from "@/lib/plugin-transport";
+import { ComponentSlot } from "@/shell/ActionSlot";
+import { isElectron } from "@/lib/electron";
 import { resolveTermixThemeColors } from "../look/terminal-theme";
 import {
   DEFAULT_TERMINAL_CONFIG,
@@ -32,7 +29,7 @@ import {
   ensureTerminalFontsLoaded,
   repaintTerminal,
 } from "../look/terminal-global-styles";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginApi, useTranslation } from "@/app-api";
 import { TerminalContextMenu } from "../terminal-tools/TerminalContextMenu";
 import { getDefaultAppearance } from "../terminal-api";
 import { resolveTerminalFontFamily } from "../look/terminal-themes";

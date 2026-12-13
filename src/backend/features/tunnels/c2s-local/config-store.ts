@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { localAddress, remoteAddress, type C2STunnel } from "./addresses.js";
 import { checkLocalPortAvailable } from "./runtime.js";
 

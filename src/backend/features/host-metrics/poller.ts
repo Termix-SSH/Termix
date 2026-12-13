@@ -2,7 +2,7 @@ import { AsyncResource } from "node:async_hooks";
 import type {
   PluginContext,
   PluginHostStatusEntry,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 import {
   collectMetrics,

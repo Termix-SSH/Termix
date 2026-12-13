@@ -7,7 +7,7 @@ import {
   pinnedLookup,
   resolveTarget,
   TargetRefusedError,
-} from "../../../../packages/plugin-sdk/src/net-guard.js";
+} from "../../hosts/net-guard.js";
 import { isBlockedAddress } from "../../utils/safe-outbound-fetch.js";
 
 function fakeLookup(answers: Record<string, string[][]>) {

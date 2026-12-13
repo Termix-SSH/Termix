@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { cn } from "@/plugin-host/sdk-ui";
+import { cn } from "@/lib/utils";
 
 export function TransferProgressBar({
   value,

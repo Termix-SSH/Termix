@@ -1,8 +1,8 @@
 import { useCardSettings } from "../card-settings";
-import { MetricCard } from "@/plugin-host/sdk-ui";
+import { MetricCard } from "@/components/metric-card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { UserCheck, UserX } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { useMetricsClock } from "./SmoothCharts";
 
 export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {

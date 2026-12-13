@@ -1,4 +1,4 @@
-import type { PluginContext, SyncRow } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext, SyncRow } from "../../plugins/sdk/backend.js";
 
 /**
  * Layouts and templates follow the user to linked desktops. A layout is one

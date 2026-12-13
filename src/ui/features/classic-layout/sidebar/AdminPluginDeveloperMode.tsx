@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
-import {
-  SettingRow,
-  useConfirm,
-  getDeveloperMode,
-  setDeveloperMode,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { SettingRow } from "@/components/section-card";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { getDeveloperMode, setDeveloperMode } from "@/api/plugins-api";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { AdminToggle } from "./AdminSettingsShared";
 

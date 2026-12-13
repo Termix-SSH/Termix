@@ -2,7 +2,7 @@ import {
   execCommand,
   execElevated,
   type ExecResult,
-} from "@termix-ssh/plugin-sdk/host-commands";
+} from "../../../hosts/commands.js";
 import type { Client } from "ssh2";
 import type {
   FirewallMetrics,

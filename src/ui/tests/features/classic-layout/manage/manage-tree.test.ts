@@ -5,7 +5,7 @@ import {
   buildHostManageTree,
   flattenTree,
 } from "@/features/classic-layout/manage/manage-tree";
-import type { Credential, Host } from "@/plugin-host/sdk-ui";
+import { type Credential, type Host } from "@/types/ui-types";
 
 function host(id: string, folder: string, extra: Partial<Host> = {}): Host {
   return {

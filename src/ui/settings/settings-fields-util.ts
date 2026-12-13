@@ -1,4 +1,4 @@
-import { isFieldActive } from "@termix-ssh/plugin-sdk/settings";
+import { isFieldActive } from "../../backend/plugins/sdk/settings";
 import type { PluginSettingsField } from "@/api/plugins-api";
 
 /**

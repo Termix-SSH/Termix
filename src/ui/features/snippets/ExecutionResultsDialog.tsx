@@ -1,6 +1,7 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { Loader2, Server } from "lucide-react";
-import { InlineView, FormFooter } from "@/plugin-host/sdk-ui";
+import { InlineView } from "@/components/surface/surface-scope";
+import { FormFooter } from "@/components/list-kit";
 
 export interface HostExecutionResult {
   hostId: number;

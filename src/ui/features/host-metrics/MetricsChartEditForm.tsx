@@ -1,5 +1,6 @@
-import { Select2, Checkbox } from "@/plugin-host/sdk-ui";
-import { useHosts, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Select2 } from "@/components/select2";
+import { Checkbox } from "@/components/checkbox";
+import { useHosts, useTranslation } from "@/app-api";
 import type {
   MetricsChartConfig,
   MetricsChartMetric,

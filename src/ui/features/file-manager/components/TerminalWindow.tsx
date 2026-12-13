@@ -1,9 +1,9 @@
 import React from "react";
 import { DraggableWindow } from "./DraggableWindow.tsx";
-import type { TabHandle as TerminalHandle } from "@termix-ssh/plugin-sdk/frontend";
-import { PluginComponent } from "@/plugin-host/sdk-ui";
+import type { TabHandle as TerminalHandle } from "@/app-api";
+import { PluginComponent } from "@/plugin-host/component-registry";
 import { useWindowManager } from "./WindowManager.tsx";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import type { SSHHost } from "../host-types";
 import { ExternalLink } from "lucide-react";
 

@@ -1,26 +1,25 @@
 import { lazy, Suspense } from "react";
+import { Sheet, SheetContent } from "@/components/sheet";
+import { SurfaceScope } from "@/components/surface/surface-scope";
+import { ComponentSlot } from "@/shell/ActionSlot";
 import {
-  Sheet,
-  SheetContent,
-  SurfaceScope,
-  ComponentSlot,
   isCoreRailView,
   railItemLabel,
   promotableIds,
   rightDockableIds,
-  requestManage,
-  type ManageMode,
-  getTabType,
-  getPanel,
-  usePanels,
-  PluginViewPlaceholder,
-  type TabType,
+} from "@/sidebar/rail-items";
+import { requestManage, type ManageMode } from "@/manage/manage-requests";
+import { getTabType } from "@/shell/tab-registry";
+import { getPanel, usePanels } from "@/shell/panel-registry";
+import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
+import { type TabType } from "@/types/ui-types";
+import {
   ShellConfirmCapture,
   useShellController,
-  TabStage,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/shell/controller/ShellControllerProvider";
+import { TabStage } from "@/shell/stage/TabStage";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { MobileBar } from "../shell/MobileBar";
 import { AppRail } from "../sidebar/AppRail";
 import { InterfaceDefaultsSync } from "../InterfaceDefaultsSync";

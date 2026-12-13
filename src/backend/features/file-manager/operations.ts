@@ -1,7 +1,7 @@
 import type {
   PluginContext,
   PluginOperationContext,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import type { FilesService } from "./service.js";
 import { trimEnd } from "./trim.js";
 

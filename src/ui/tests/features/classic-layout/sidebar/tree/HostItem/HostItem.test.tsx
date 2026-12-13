@@ -10,7 +10,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Host } from "@/plugin-host/sdk-ui";
+import { type Host } from "@/types/ui-types";
 import { registerHostAction } from "@/plugin-host/testing-host";
 import { LOCAL_ADAPTIVE_PREFERENCES_KEY } from "@/plugin-host/testing-host";
 
@@ -28,45 +28,39 @@ const {
   markTabSurfaceUsedMock: vi.fn(),
   preloadTabSurfaceMock: vi.fn(),
   hostBadgesMock: vi.fn<
-    () => ReturnType<typeof import("@/plugin-host/sdk-ui").useHostBadges>
+    () => ReturnType<
+      typeof import("@/sidebar/host-contributions").useHostBadges
+    >
   >(() => []),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => ({
-      markTabSurfaceUsed: markTabSurfaceUsedMock,
-      preloadTabSurface: preloadTabSurfaceMock,
-      useHostBadges: hostBadgesMock,
-    }),
-    () => ({
-      useHostStatus: () => null,
-      useServerStatus: () => ({
-        getStatus: () => "online",
-        initialLoadComplete: true,
-      }),
-      useServerStatusMeta: () => ({ initialLoadComplete: true }),
-    }),
-    () => ({
-      useStatusColorScheme: () => "accent",
-      getStatusClasses: () => "",
-    }),
-    () => ({
-      getHostPassword: vi.fn(),
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/shell/tabUtils", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  markTabSurfaceUsed: markTabSurfaceUsedMock,
+  preloadTabSurface: preloadTabSurfaceMock,
+}));
+vi.mock("@/sidebar/host-contributions", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useHostBadges: hostBadgesMock,
+}));
+vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useHostStatus: () => null,
+  useServerStatus: () => ({
+    getStatus: () => "online",
+    initialLoadComplete: true,
+  }),
+  useServerStatusMeta: () => ({ initialLoadComplete: true }),
+}));
+vi.mock("@/hooks/use-status-color-scheme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useStatusColorScheme: () => "accent",
+  getStatusClasses: () => "",
+}));
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getHostPassword: vi.fn(),
+}));
 
 vi.mock("react-i18next", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
@@ -86,7 +80,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<
@@ -112,7 +106,7 @@ import {
   formatHostAddress,
 } from "@/features/classic-layout/sidebar/tree/HostItem/HostItem";
 import { setHostRows } from "@/features/classic-layout/sidebar/tree/host-bar-actions";
-import { defaultHostRowFields } from "@/plugin-host/sdk-ui";
+import { defaultHostRowFields } from "@/types/host-sidebar-preferences";
 
 const baseHost: Host = {
   id: "1",

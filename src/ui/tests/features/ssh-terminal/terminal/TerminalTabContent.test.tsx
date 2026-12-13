@@ -1,7 +1,7 @@
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import type { TabProps } from "@termix-ssh/plugin-sdk/frontend";
+import type { TabProps } from "@/app-api";
 
 const captured = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
 
@@ -21,8 +21,10 @@ vi.mock(
   }),
 );
 
-vi.mock("@/plugin-host/sdk-ui", () => ({
+vi.mock("@/hooks/use-mobile", () => ({
   useIsMobile: () => false,
+}));
+vi.mock("@/components/loading-state", () => ({
   LoadingState: () => null,
 }));
 

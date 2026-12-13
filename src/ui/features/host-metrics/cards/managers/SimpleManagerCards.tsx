@@ -1,10 +1,10 @@
-import { BarSeries } from "@/plugin-host/sdk-ui";
+import { BarSeries } from "@/components/charts";
 import { useMemo, useState } from "react";
 import { MemoryStick, HardDrive } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { useManagerData } from "./useManagerData";
-import { ManagerCardShell } from "@/plugin-host/sdk-ui";
-import { ManagerSearch } from "@/plugin-host/sdk-ui";
+import { ManagerCardShell } from "@/components/manager-card";
+import { ManagerSearch } from "@/components/manager-card";
 
 interface MemProc {
   pid: number;

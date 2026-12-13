@@ -1,14 +1,11 @@
-import {
-  useConfirm,
-  copyToClipboard,
-  deleteApiKey,
-  type ApiKey,
-  Button,
-  Input,
-  Select2,
-  DocsLink,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { copyToClipboard } from "@/lib/clipboard";
+import { deleteApiKey, type ApiKey } from "@/main-axios";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { Select2 } from "@/components/select2";
+import { DocsLink } from "@/components/docs-link";
+import { useTranslation } from "@/app-api";
 import type { Dispatch, SetStateAction } from "react";
 import { Copy, Network, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";

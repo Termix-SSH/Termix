@@ -1,19 +1,15 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Button,
-  FakeSwitch,
-  Input,
-  PasswordInput,
-  Select2,
-  SettingRow,
-  Textarea,
-  copyToClipboard,
-  useConfirm,
-  InlineView,
-} from "@/plugin-host/sdk-ui";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { FakeSwitch, SettingRow } from "@/components/section-card";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { Select2 } from "@/components/select2";
+import { Textarea } from "@/components/textarea";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useConfirm, InlineView } from "@/components/surface/surface-scope";
+import { usePluginApi, useTranslation } from "@/app-api";
 import {
   createSsoApi,
   type SsoProvider,

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { TestDb } from "@termix-ssh/plugin-sdk/testing";
+import type { TestDb } from "../../../plugins/sdk/testing.js";
 import { createFeatureDb } from "./helpers.js";
 
 // file_manager_recent, file_manager_pinned, file_manager_shortcuts and

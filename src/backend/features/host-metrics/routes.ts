@@ -8,7 +8,7 @@ import type {
 import type {
   PluginContext,
   PluginHostShareLevel,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   defaultLayoutFromWidgets,
   deriveEnabledWidgets,

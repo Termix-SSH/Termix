@@ -1,8 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  usePluginApi,
-  type PluginApiClient,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginApi, type PluginApiClient } from "@/app-api";
 import { getClientSettings, type TerminalClientSettings } from "./terminal-api";
 import {
   DEFAULT_MOSH_COMMAND,

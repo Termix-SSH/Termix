@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   createMockCtx,
   type MockPluginContext,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginWebSocketConnection } from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/testing.js";
+import type { PluginWebSocketConnection } from "../../../plugins/sdk/backend.js";
 import { activate } from "../../../features/docker/activate.js";
 import { manifest, sshHost } from "./server.js";
 import { FakeClient, FakeStream } from "./fake-ssh.js";

@@ -1,5 +1,5 @@
-import type { HostEditorSectionProps } from "@termix-ssh/plugin-sdk/frontend";
-import { HostFeatureFields } from "@/plugin-host/sdk-ui";
+import type { HostEditorSectionProps } from "@/app-api";
+import { HostFeatureFields } from "@/settings/HostPluginSections";
 import { HostCloudflareTunnelSettings } from "./HostCloudflareTunnelSettings";
 import { HostTerminalSettings } from "./HostTerminalSettings";
 import { HostPanelSettings } from "./HostPanelSettings";

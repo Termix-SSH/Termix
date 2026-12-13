@@ -1,7 +1,7 @@
 import type {
   PluginContext,
   PluginNotificationSeverity,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 const SEVERITIES = ["info", "success", "warning", "critical"];
 

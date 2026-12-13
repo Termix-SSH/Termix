@@ -1,18 +1,20 @@
+import { ActionSlot } from "@/shell/ActionSlot";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { updatePluginHostSettings } from "@/api/plugins-api";
+import { resetHostToDefaults } from "@/api/host-defaults-api";
+import { PluginIcon } from "@/lib/plugin-icon";
+import { pluginName } from "@/lib/plugin-i18n";
+import { usePluginHostSections } from "@/settings/HostPluginSections";
+import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
 import {
-  ActionSlot,
-  useConfirm,
-  updatePluginHostSettings,
-  resetHostToDefaults,
-  PluginIcon,
-  pluginName,
-  usePluginHostSections,
-  useAreaPreferences,
-  Button,
-  EmptyState,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+} from "@/components/dropdown-menu";
+import {
   bulkUpdateSSHHosts,
   createSSHHost,
   deleteSSHHost,
@@ -21,18 +23,18 @@ import {
   deleteAllHostsInFolder,
   reorderSSHHosts,
   reorderFolders,
-  type Host,
-  type HostFolder,
-  type TabType,
-  type SSHHostData,
+} from "@/main-axios";
+import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
+import { type SSHHostData } from "@/types";
+import {
   type HostDensity,
   type HostClickBehavior,
   type HostRowFields,
   type HostTrayTrigger,
-  resolveHostTabType,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/types/host-sidebar-preferences";
+import { resolveHostTabType } from "@/lib/host-connection-tabs";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { useHostSpeedSearch } from "./hooks/useHostSpeedSearch";
 import {
   useCallback,

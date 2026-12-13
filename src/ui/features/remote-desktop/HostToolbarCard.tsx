@@ -1,15 +1,13 @@
 import { ArrowDown, ArrowUp, MonitorUp, RotateCcw } from "lucide-react";
+import { Button } from "@/components/button";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import {
-  Button,
-  FakeSwitch,
   HostDefaultBadge,
-  HostDefaultField,
-  SectionCard,
-  Select2,
-  SettingRow,
-  cn,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+  DefaultsOnly as HostDefaultField,
+} from "@/lib/host-defaults-context";
+import { Select2 } from "@/components/select2";
+import { cn } from "@/lib/utils";
+import { useTranslation } from "@/app-api";
 import type { RemoteDesktopForm, RemoteFormSetField } from "./remote-form";
 import { useToolbarItems } from "./toolbar-items";
 import { arrangeButtons, type ToolbarButtonLayout } from "./toolbar-settings";

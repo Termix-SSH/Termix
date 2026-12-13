@@ -1,13 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useMemo } from "react";
+import { type Host } from "@/types/ui-types";
+import { type HostDefaultsTarget } from "@/api/host-defaults-api";
+import { useHostEditorSections } from "@/sidebar/HostManagerTabs";
 import {
-  type Host,
-  type HostDefaultsTarget,
-  useHostEditorSections,
   listHostProtocols,
   type HostProtocols,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/sidebar/host-protocols";
+import { useTranslation } from "@/app-api";
 import { HostEditor } from "../HostEditor";
 
 export interface HostDefaultsEditorTarget extends HostDefaultsTarget {

@@ -15,8 +15,8 @@ import {
   prefixedTableName,
   tablePrefix,
   adoptLegacyTable,
-} from "@termix-ssh/plugin-sdk/db";
-import { splitStatements } from "@termix-ssh/plugin-sdk/ddl";
+} from "../../plugins/sdk/db.js";
+import { splitStatements } from "../../plugins/sdk/ddl.js";
 import {
   adoptTableSql,
   createTableSql,

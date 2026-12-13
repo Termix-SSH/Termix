@@ -15,8 +15,8 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/dropdown-menu";
+import { useTranslation } from "@/app-api";
 import { ToolsMenuItems, type ToolEntry } from "./ToolsMenu";
 
 export interface TerminalMenuActions {

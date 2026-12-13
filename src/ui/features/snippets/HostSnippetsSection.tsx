@@ -1,16 +1,13 @@
 import { Plus, Play, Trash2, Zap } from "lucide-react";
+import { useTranslation, type HostEditorSectionProps } from "@/app-api";
+import { Button } from "@/components/button";
 import {
-  useTranslation,
-  type HostEditorSectionProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
   HostDefaultBadge,
-  HostDefaultField,
-  Input,
-  SectionCard,
-  Select2,
-} from "@/plugin-host/sdk-ui";
+  DefaultsOnly as HostDefaultField,
+} from "@/lib/host-defaults-context";
+import { Input } from "@/components/input";
+import { SectionCard } from "@/components/section-card";
+import { Select2 } from "@/components/select2";
 import {
   PLUGIN_ID,
   readStartupSnippetId,

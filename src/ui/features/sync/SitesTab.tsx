@@ -1,19 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import type { SettingsComponentProps } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  AddButton,
-  Badge,
-  Button,
-  EmptyState,
-  FormFooter,
-  InlineView,
-  ListRow,
-  SecretField,
-  TextField,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+import { usePluginApi, useTranslation } from "@/app-api";
+import type { SettingsComponentProps } from "@/app-api";
+import { AddButton, FormFooter, ListRow } from "@/components/list-kit";
+import { Badge } from "@/components/badge";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { SecretField, TextField } from "@/components/form-fields";
 
 interface Site {
   id: number;

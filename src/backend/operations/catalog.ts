@@ -21,7 +21,7 @@ import {
   type OperationResource,
   type OperationSignal,
   type OperationSurfaces,
-} from "@termix-ssh/plugin-sdk/operations";
+} from "../plugins/sdk/operations.js";
 import { settingsFor } from "./hosts.js";
 import { getAction } from "./registry.js";
 import { qualifyPermission, type PluginManifest } from "../plugins/manifest.js";

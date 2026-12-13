@@ -11,16 +11,19 @@ const state = vi.hoisted(() => ({
   applyPresetSideEffects: vi.fn(async () => {}),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/lib/apply-ui-preset", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   applyPresetSideEffects: state.applyPresetSideEffects,
+}));
+vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useUiPreferencesContext: () => ({
     loaded: true,
     preferences: { preset: state.preset, onboarding: state.onboarding },
     setPreset: state.setPreset,
   }),
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   usePluginUiPreferences: () => ({
     values: { railPinsSet: state.railPinsSet },

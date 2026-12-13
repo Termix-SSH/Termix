@@ -1,4 +1,4 @@
-import type { PluginServices } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginServices } from "../../plugins/sdk/backend.js";
 import type { MetricsLogger } from "./log.js";
 
 const COLLECTORS_SERVICE = "host-metrics.collectors";

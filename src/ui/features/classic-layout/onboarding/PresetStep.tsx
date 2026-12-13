@@ -1,12 +1,9 @@
 import { Gauge, Sparkles, Wrench } from "lucide-react";
 import { useInterfaceLocked } from "../InterfaceDefaultsSync";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  PRESETS,
-  applyPresetSideEffects,
-  useUiPreferencesContext,
-  type UiPreset,
-} from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { PRESETS, type UiPreset } from "@/types/ui-preferences";
+import { applyPresetSideEffects } from "@/lib/apply-ui-preset";
+import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
 
 type Choice = Exclude<UiPreset, "custom">;
 

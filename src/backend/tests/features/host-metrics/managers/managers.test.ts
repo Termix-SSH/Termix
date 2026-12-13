@@ -4,7 +4,7 @@ import {
   shellSingleQuote,
   sudoStdin,
   parsePlatformProbe,
-} from "@termix-ssh/plugin-sdk/host-commands";
+} from "../../../../hosts/commands.js";
 import { isValidPort } from "../../../../features/host-metrics/managers/validation.js";
 import {
   parseDfMounts,

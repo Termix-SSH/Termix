@@ -12,8 +12,8 @@ import { join } from "node:path";
 import express from "express";
 import FtpSrv from "ftp-srv";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createMockCtx } from "@termix-ssh/plugin-sdk/testing";
-import type { PluginProtocolTarget } from "@termix-ssh/plugin-sdk/backend";
+import { createMockCtx } from "../../../plugins/sdk/testing.js";
+import type { PluginProtocolTarget } from "../../../plugins/sdk/backend.js";
 import {
   registerFtpRoutes,
   toItem,

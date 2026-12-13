@@ -1,17 +1,12 @@
-import {
-  InlineView,
-  FormFooter,
-  getErrorMessage,
-  usePluginStore,
-  Button,
-  Checkbox,
-  Input,
-  type SSHHostWithStatus,
-} from "@/plugin-host/sdk-ui";
-import {
-  useTranslation,
-  type PluginApiClient,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { InlineView } from "@/components/surface/surface-scope";
+import { FormFooter } from "@/components/list-kit";
+import { getErrorMessage } from "@/lib/error-message";
+import { usePluginStore } from "@/plugin-host/plugin-store";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { Input } from "@/components/input";
+import { type SSHHostWithStatus } from "@/main-axios";
+import { useTranslation, type PluginApiClient } from "@/app-api";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { toast } from "sonner";

@@ -1,40 +1,41 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { FakeSwitch } from "@/components/section-card";
+import { BackButton, PanelShell } from "@/components/panel-layout";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { useUiPreference } from "@/contexts/UiPreferencesContext";
+import { usePermissions } from "@/hooks/use-permissions";
+import { useServerStatus } from "@/lib/ServerStatusContext";
 import {
-  Button,
-  EmptyState,
-  FakeSwitch,
-  BackButton,
-  PanelShell,
-  useConfirm,
-  useUiPreference,
-  usePermissions,
-  useServerStatus,
   deleteCredential,
   deleteSSHHost,
   getCredentialDetails,
-  getCredentials,
   getSSHHosts,
   type SSHHostWithStatus,
-  getFolderDefaultsId,
-  invalidateHostsAndStatusCaches,
-  registerTabCloseGuard,
-  mapCredentials,
-  sshHostToHost,
+} from "@/main-axios";
+import { getCredentials } from "@/api/credentials-api";
+import { getFolderDefaultsId } from "@/api/host-defaults-api";
+import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
+import { registerTabCloseGuard } from "@/shell/tab-close-guards";
+import { mapCredentials, sshHostToHost } from "@/sidebar/HostManagerData";
+import {
   hostProtocolFlags,
   type HostProtocols,
-  type Credential,
-  type Host,
+} from "@/sidebar/host-protocols";
+import { type Credential, type Host } from "@/types/ui-types";
+import {
   MANAGE_REQUEST_EVENT,
   takePendingManageRequest,
   type ManageMode,
   type ManageRequest,
-  docsUrl,
-  cn,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/manage/manage-requests";
+import { docsUrl } from "@/lib/docs";
+import { cn } from "@/lib/utils";
+import { useTranslation } from "@/app-api";
 import { KeyRound, LibraryBig, Plus, Server, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import type { HostDraft } from "@termix-ssh/plugin-sdk/frontend";
+import type { HostDraft } from "@/app-api";
 import { HostEditor } from "../sidebar/HostEditor";
 import { CredentialEditorView } from "../sidebar/CredentialEditorView";
 import {

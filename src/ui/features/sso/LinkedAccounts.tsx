@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Button, ListBadge, useConfirm } from "@/plugin-host/sdk-ui";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { ListBadge } from "@/components/list-kit";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { usePluginApi, useTranslation } from "@/app-api";
 import { createSsoApi, type SsoLink } from "./sso-api";
 
 function errorCode(error: unknown): string | undefined {

@@ -1,4 +1,4 @@
-import { useServerStatusMeta } from "@/plugin-host/sdk-ui";
+import { useServerStatusMeta } from "@/lib/ServerStatusContext";
 
 /**
  * True when no plugin checks hosts (Host Status turned off), so no host will

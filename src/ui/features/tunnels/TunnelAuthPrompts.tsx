@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import type { PluginSshPromptRequest } from "@termix-ssh/plugin-sdk/backend";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginSshPromptRequest } from "../../../backend/plugins/sdk/backend";
+import { useTranslation } from "@/app-api";
 import {
   answerLocalAuth,
   localC2SAvailable,
   onLocalAuthPrompt,
 } from "./c2s-local-api";
+import { Button } from "@/components/button";
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  Input,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/dialog";
+import { Input } from "@/components/input";
 
 type Challenge = {
   id: string;

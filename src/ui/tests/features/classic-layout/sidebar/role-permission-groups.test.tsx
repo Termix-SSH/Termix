@@ -12,7 +12,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { AdminRolesSection } from "@/features/classic-layout/sidebar/AdminManagementSections";
-import type { PermissionCatalogEntry, Role } from "@/plugin-host/sdk-ui";
+import { type PermissionCatalogEntry, type Role } from "@/main-axios";
 
 const api = vi.hoisted(() => ({
   getPermissionsCatalog: vi.fn(),
@@ -25,20 +25,14 @@ const api = vi.hoisted(() => ({
   revokeSession: vi.fn(async () => ({})),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [() => api];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getPermissionsCatalog: api.getPermissionsCatalog,
+  updateRole: api.updateRole,
+  deleteRole: api.deleteRole,
+  getSessions: api.getSessions,
+  revokeSession: api.revokeSession,
+}));
 
 vi.mock("react-i18next", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
@@ -58,7 +52,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<

@@ -1,5 +1,6 @@
-import { APP_VERSION, reportCoreIssueUrl } from "@/plugin-host/sdk-ui";
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import { APP_VERSION } from "@/lib/app-version";
+import { reportCoreIssueUrl } from "@/lib/issue-url";
+import type { TermixApp } from "@/app-api";
 
 type OpenDiagnostics = (options?: { pluginId?: string | null }) => void;
 

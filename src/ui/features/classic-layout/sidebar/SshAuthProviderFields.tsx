@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { SettingsFieldRow } from "@/settings/SettingsFields";
 import {
-  SettingsFieldRow,
   getPluginHostSettings,
   updatePluginHostSettings,
   PluginSettingsValidationError,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import type { PluginSettingsField } from "@termix-ssh/plugin-sdk/manifest";
+} from "@/api/plugins-api";
+import { useTranslation } from "@/app-api";
+import type { PluginSettingsField } from "../../../../backend/plugins/sdk/manifest";
 
 /**
  * Fields an SSH auth type declares, for a plugin that did not register its

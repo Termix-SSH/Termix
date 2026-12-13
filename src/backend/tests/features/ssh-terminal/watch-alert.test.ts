@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { PluginHostSummary } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginHostSummary } from "../../../plugins/sdk/backend.js";
 import { startServer, type TestServer } from "./helpers";
 
 const host = { id: 1, name: "web-01" } as PluginHostSummary;

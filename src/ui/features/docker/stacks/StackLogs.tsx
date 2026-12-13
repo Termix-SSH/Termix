@@ -1,14 +1,14 @@
 import React from "react";
 import { Download, Radio, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
 import {
-  Button,
   PanelSearch,
-  cn,
   ToolbarBand,
   ToolbarSelect,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/panel-layout";
+import { cn } from "@/lib/utils";
 import { getErrorMessage } from "../error-message";
 import { useDockerApi } from "../docker-api";
 

@@ -1,4 +1,5 @@
-import type { Host, HostFolder, SortKey } from "@/plugin-host/sdk-ui";
+import { type Host, type HostFolder } from "@/types/ui-types";
+import { type SortKey } from "@/types/host-sidebar-preferences";
 
 export type { SortKey };
 

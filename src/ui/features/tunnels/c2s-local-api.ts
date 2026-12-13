@@ -1,5 +1,5 @@
-import type { PluginSshPromptRequest } from "@termix-ssh/plugin-sdk/backend";
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginSshPromptRequest } from "../../../backend/plugins/sdk/backend";
+import type { TermixApp } from "@/app-api";
 
 /**
  * Client tunnels on this computer. The desktop app's own backend runs them;

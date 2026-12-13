@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { invokeAction } from "@termix-ssh/plugin-sdk/frontend";
+import { invokeAction } from "@/app-api";
 
 /**
  * Which host actions the user put in or took out of the row's connect bar.

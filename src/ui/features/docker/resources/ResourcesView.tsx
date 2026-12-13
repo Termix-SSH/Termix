@@ -10,24 +10,22 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
+import { AddButton, FormFooter } from "@/components/list-kit";
+import { Button } from "@/components/button";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { Input } from "@/components/input";
+import { LoadingState } from "@/components/loading-state";
+import { NoticePanel } from "@/components/notice-panel";
 import {
-  AddButton,
-  Button,
-  FormFooter,
-  InlineView,
-  Input,
-  LoadingState,
-  NoticePanel,
   PanelSearch,
   PanelShell,
   RefreshButton,
   Segmented,
-  StatusBadge,
   ToolbarSelect,
-  useAdaptivePolling,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/panel-layout";
+import { StatusBadge } from "@/components/status";
+import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { getErrorMessage } from "../error-message";
 import { useDockerApi } from "../docker-api";
 import type {

@@ -1,14 +1,14 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useMemo, useState } from "react";
+import { type TabType } from "@/types/ui-types";
 import {
-  type TabType,
   groupRailItems,
   useRailItems,
   type RailItemDef,
-  cn,
-  isElectron,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/sidebar/rail-items";
+import { cn } from "@/lib/utils";
+import { isElectron } from "@/lib/electron";
+import { useTranslation } from "@/app-api";
 import {
   LogOut,
   MoreHorizontal,

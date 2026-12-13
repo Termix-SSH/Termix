@@ -5,11 +5,11 @@ const api = vi.hoisted(() => ({
   getHostKeyPolicy: vi.fn(),
   updateHostKeyPolicy: vi.fn(),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
+vi.mock("@/main-axios", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   ...api,
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));

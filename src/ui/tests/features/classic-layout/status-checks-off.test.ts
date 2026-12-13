@@ -3,7 +3,7 @@ import { renderHook } from "@testing-library/react";
 
 const meta = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 
-vi.mock("@/plugin-host/sdk-ui", () => ({
+vi.mock("@/lib/ServerStatusContext", () => ({
   useServerStatusMeta: () => meta.value,
 }));
 

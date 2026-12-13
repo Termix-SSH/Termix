@@ -2,7 +2,7 @@ import express, { type Request, type Response } from "express";
 import type {
   ResourceListResult,
   SignalResult,
-} from "@termix-ssh/plugin-sdk/operations";
+} from "../../plugins/sdk/operations.js";
 import { AuthManager } from "../../utils/auth-manager.js";
 import { PermissionManager } from "../../utils/permission-manager.js";
 import { databaseLogger } from "../../utils/logger.js";

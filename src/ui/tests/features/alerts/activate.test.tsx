@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import type { PluginApiClient } from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginApiClient } from "@/app-api";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../../backend/plugins/sdk/testing";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/alerts/index";
 import { manifest as manifestJson } from "../../../../backend/features/alerts/manifest.js";
 import featureStringsJson from "@/locales/en.json";

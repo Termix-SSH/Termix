@@ -4,8 +4,10 @@ import {
   usePluginApi,
   useToast,
   useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { Button, Input, SectionCard } from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { SectionCard } from "@/components/section-card";
 import { Cpu } from "lucide-react";
 
 interface GuacdHostResponse {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { generateSshKeyPair } from "../../../../../packages/plugin-sdk/src/ssh-keys.js";
+import { generateSshKeyPair } from "../../../plugins/sdk/ssh-keys.js";
 import { FakeSshClient } from "./pipeline-test-helpers.js";
 
 vi.mock("ssh2", async (importOriginal) => {
@@ -49,7 +49,7 @@ vi.mock("../../../hosts/host-key-verifier.js", () => ({
     createHostVerifier: mocks.createHostVerifier,
   },
 }));
-vi.mock("@termix-ssh/plugin-sdk/ssh-certs", () => ({
+vi.mock("../../../hosts/ssh-certs.js", () => ({
   applyCertificateAuth: mocks.applyCertificateAuth,
 }));
 vi.mock("../../../hosts/terminal-auth-helpers.js", () => ({

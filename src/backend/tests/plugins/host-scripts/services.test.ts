@@ -15,7 +15,7 @@ import {
   parseUsage,
   shellQuote as q,
   vacuumScript,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../../hosts/scripts/index.js";
 
 describe("names", () => {
   it("quotes for bash", () => {

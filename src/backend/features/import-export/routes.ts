@@ -3,7 +3,7 @@ import {
   PluginCapabilityError,
   type PluginContext,
   type PluginHostImportResult,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   ImportFormatError,
   isAppFormat,

@@ -1,11 +1,12 @@
+import { useConfirm } from "@/components/surface/surface-scope";
+import { useBranding } from "@/contexts/BrandingContext";
 import {
-  useConfirm,
-  useBranding,
   getNotificationPrivateEndpoints,
   setNotificationPrivateEndpoints as setNotificationPrivateEndpointsApi,
+} from "@/api/private-endpoints-api";
+import {
   getUserList,
   getSessions,
-  getRoles,
   getApiKeys,
   createApiKey,
   deleteUser,
@@ -31,23 +32,24 @@ import {
   getSecondFactorAfterExternalLogin,
   updateCredentialStorage,
   updateSecondFactorAfterExternalLogin,
-  isElectron,
   getUserRoles,
-  getBranding,
-  type BrandingSettings,
-  getTlsStatus,
-  uploadTlsCertificate,
-  type TlsStatus,
   type ApiKey,
   type CreatedApiKey,
   type Role,
   type UserRole,
-  type AdminSection,
-  type Host,
-  getDatabaseTransferUrl,
-  usePermissions,
-} from "@/plugin-host/sdk-ui";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/main-axios";
+import { getRoles } from "@/api/rbac-api";
+import { isElectron } from "@/lib/electron";
+import { getBranding, type BrandingSettings } from "@/api/settings-api";
+import {
+  getTlsStatus,
+  uploadTlsCertificate,
+  type TlsStatus,
+} from "@/api/tls-api";
+import { type AdminSection, type Host } from "@/types/ui-types";
+import { getDatabaseTransferUrl } from "@/lib/database-transfer-url";
+import { usePermissions } from "@/hooks/use-permissions";
+import { usePluginApi, useTranslation } from "@/app-api";
 import { useState, useEffect, useRef } from "react";
 import {
   FeatureSettingsSection,

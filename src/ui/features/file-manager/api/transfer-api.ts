@@ -1,4 +1,4 @@
-import { createFrontendLogger } from "@/plugin-host/sdk-ui";
+import { createFrontendLogger } from "@/lib/frontend-logger";
 import { fileManagerApi, handleApiError } from "./client";
 
 const fileLogger = createFrontendLogger("FILE");

@@ -10,7 +10,7 @@ import type { Duplex } from "node:stream";
 import type {
   PluginSshTransportHost,
   PluginSshTransportProvider,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 interface Entry {
   pluginId: string;

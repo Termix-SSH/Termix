@@ -1,9 +1,5 @@
 import type { ComponentType } from "react";
-import {
-  useSettings,
-  useTranslation,
-  type PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useSettings, useTranslation, type PluginHostRecord } from "@/app-api";
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 import type { HostMetricsCardId } from "../../../types/host-metrics/host-metrics.js";
 import { CARD_DEFINITIONS } from "./cards";

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
-import { cn } from "@/plugin-host/sdk-ui";
+import { cn } from "@/lib/utils";
 import { Minus, X, Maximize2, Minimize2 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 
 interface DraggableWindowProps {
   title: string;

@@ -1,8 +1,5 @@
 import type { ComponentType } from "react";
-import type {
-  HostActionContribution,
-  PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { HostActionContribution, PluginHostRecord } from "@/app-api";
 
 export interface QuickConnectTarget {
   /** Tab type, and the value stored in a widget's config. */

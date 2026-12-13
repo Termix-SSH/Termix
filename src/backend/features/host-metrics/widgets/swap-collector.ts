@@ -1,8 +1,5 @@
 import type { Client } from "ssh2";
-import {
-  execCommand,
-  type HostPlatform,
-} from "@termix-ssh/plugin-sdk/host-commands";
+import { execCommand, type HostPlatform } from "../../../hosts/commands.js";
 import {
   parseSwapMeminfo,
   type SwapMetrics,

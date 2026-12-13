@@ -1,4 +1,4 @@
-import type { CredentialDensity } from "@/plugin-host/sdk-ui";
+import { type CredentialDensity } from "@/types/credential-sidebar-preferences";
 
 const HEIGHTS = {
   comfortable: {

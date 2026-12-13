@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
-import {
-  Button,
-  Input,
-  Select2,
-  useConfirm,
-  roleLabel,
-  type Role,
-  copyToClipboard,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { Select2 } from "@/components/select2";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { roleLabel } from "@/lib/role-label";
+import { type Role } from "@/main-axios";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useTranslation } from "@/app-api";
 import { Copy, Link2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AccordionSection, AdminToggle } from "./AdminSettingsShared";

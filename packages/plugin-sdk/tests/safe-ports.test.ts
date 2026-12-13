@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FETCH_BLOCKED_PORTS,
   installSafePorts,
-} from "../../../../packages/plugin-sdk/src/testing/safe-ports.js";
+} from "../src/testing/safe-ports.js";
 
 let server: http.Server | null = null;
 

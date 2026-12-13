@@ -5,7 +5,7 @@ import { WebSocket, type RawData } from "ws";
 import type {
   PluginContext,
   PluginWebSocketConnection,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { type ContainerRuntime } from "./container-runtime.js";
 import {
   consoleCommand,

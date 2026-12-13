@@ -8,27 +8,29 @@ import {
   useTranslation,
   logActivity,
   usePluginUiPreferences,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
+import { Button } from "@/components/button";
 import {
-  Button,
   ConnectionLogProvider,
-  ConnectionScreen,
+  useConnectionLog,
+} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import {
   PanelSearch,
   PanelShell,
   Segmented,
   ViewToggle,
   type GridSize,
-  PassphraseDialog,
-  SSHAuthDialog,
-  TOTPDialog,
-  BrowserSignInDialog,
-  useAdaptivePolling,
-  useConnectionLog,
-  useTabsSafe,
   RefreshButton,
-  LoadingState,
-  Select2,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/panel-layout";
+import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
+import { SSHAuthDialog } from "@/ssh/dialogs/SSHAuthDialog";
+import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
+import { BrowserSignInDialog } from "@/ssh/dialogs/BrowserSignInDialog";
+import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
+import { useTabsSafe } from "@/shell/TabContext";
+import { LoadingState } from "@/components/loading-state";
+import { Select2 } from "@/components/select2";
 import { DockerApiError, useDockerApi, type ConnectResult } from "./docker-api";
 import {
   dockerEnabled,

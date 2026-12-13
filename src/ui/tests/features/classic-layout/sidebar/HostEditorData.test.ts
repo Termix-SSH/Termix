@@ -8,8 +8,8 @@ import {
   connectionOriginAppliesTo,
   type HostProtocols,
 } from "@/features/classic-layout/sidebar/HostEditorData";
-import type { Host } from "@/plugin-host/sdk-ui";
-import { HOST_PROTOCOL_SECRET_KEPT } from "@termix-ssh/plugin-sdk/frontend";
+import { type Host } from "@/types/ui-types";
+import { HOST_PROTOCOL_SECRET_KEPT } from "@/app-api";
 
 const sshOnly: HostProtocols = {
   enableSsh: true,

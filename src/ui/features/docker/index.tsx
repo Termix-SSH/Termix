@@ -1,10 +1,6 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { Box } from "lucide-react";
-import type {
-  StandaloneViewProps,
-  TabProps,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { StandaloneViewProps, TabProps, TermixApp } from "@/app-api";
 import { dockerWidget } from "./DockerWidget";
 import { dockerEnabled, toDockerHost, type DockerHostSource } from "./types";
 import { DockerHostsCard } from "./DockerHostsCard";

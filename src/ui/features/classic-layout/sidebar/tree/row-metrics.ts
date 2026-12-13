@@ -1,4 +1,4 @@
-import type { Host } from "@/plugin-host/sdk-ui";
+import { type Host } from "@/types/ui-types";
 
 /** The CPU/RAM bar row, including its pt-[5.25px]. */
 export const RESOURCE_ROW_EXTRA = 17.25;

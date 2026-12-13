@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import i18n from "i18next";
-import "@/plugin-host/sdk-ui";
+import "@/i18n/i18n";
 import coreEn from "@/locales/en.json";
 import {
   CORE_SETTINGS_PAGES,

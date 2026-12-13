@@ -5,7 +5,7 @@ import {
   useHostStatus,
   useHosts,
   useTabs,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 
 import { registerWidget } from "./WidgetRegistry";
 import type {
@@ -16,7 +16,9 @@ import type {
 import { GRID_SIZE } from "../types.js";
 
 import { quickConnectTargets } from "../quick-connect-targets.js";
-import { WidgetTitle, StatusDot, LoadingState } from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
+import { StatusDot } from "@/components/status";
+import { LoadingState } from "@/components/loading-state";
 
 function HostDot({ hostId }: { hostId: number }) {
   const status = useHostStatus(hostId);

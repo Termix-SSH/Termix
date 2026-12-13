@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  sessionOnly,
-  viaApiKey,
-} from "../../../../packages/plugin-sdk/src/backend.js";
+import { sessionOnly, viaApiKey } from "../src/backend.js";
 
 function res() {
   const out = {

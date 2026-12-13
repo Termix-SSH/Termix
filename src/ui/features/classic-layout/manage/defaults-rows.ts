@@ -1,4 +1,5 @@
-import type { Host, HostDefaultsLevel } from "@/plugin-host/sdk-ui";
+import { type Host } from "@/types/ui-types";
+import { type HostDefaultsLevel } from "@/types/host-defaults";
 
 export interface DefaultsRow {
   key: string;

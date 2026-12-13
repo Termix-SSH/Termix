@@ -1,20 +1,15 @@
 import React from "react";
 import { AlertTriangle, Layers, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  AddButton,
-  Button,
-  FormFooter,
-  InlineView,
-  PanelSearch,
-  PanelShell,
-  Segmented,
-  useAdaptivePolling,
-  LoadingState,
-  NoticePanel,
-  Input,
-} from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { AddButton, FormFooter } from "@/components/list-kit";
+import { Button } from "@/components/button";
+import { InlineView } from "@/components/surface/surface-scope";
+import { PanelSearch, PanelShell, Segmented } from "@/components/panel-layout";
+import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
+import { LoadingState } from "@/components/loading-state";
+import { NoticePanel } from "@/components/notice-panel";
+import { Input } from "@/components/input";
 import { getErrorMessage } from "../error-message";
 import { useDockerApi } from "../docker-api";
 import type { DockerHost, StackSummary } from "../types";

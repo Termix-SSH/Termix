@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getUserInfo, getUserRoles } from "@/plugin-host/sdk-ui";
-import { usePluginApi } from "@termix-ssh/plugin-sdk/frontend";
+import { getUserInfo, getUserRoles } from "@/main-axios";
+import { usePluginApi } from "@/app-api";
 
 export type InterfacePreset = "simple" | "balanced" | "advanced";
 

@@ -4,14 +4,14 @@ import {
   usePluginApiFor,
   useSettings,
   useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import {
   getPollingEnvironmentMultiplier,
-  resolveConnectionOrigin,
-  resolveRemoteHostId,
   runAdaptivePolling,
-} from "@/plugin-host/sdk-ui";
-import type { DataResult } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/lib/adaptive-polling";
+import { resolveConnectionOrigin } from "@/lib/connection-origin";
+import { resolveRemoteHostId } from "@/lib/remote-server-api";
+import type { DataResult } from "@/app-api";
 import { liveIntervalMs, useLiveMetrics } from "./live-metrics";
 
 /** What the ssh-terminal plugin hands a "terminal.toolbarStatus" component. */

@@ -4,12 +4,10 @@ import {
   useTranslation,
   type PluginHostRecord,
   type StandaloneViewProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  ConnectionScreen,
-  FullScreenAppWrapper,
-  Select2,
-} from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
+import { Select2 } from "@/components/select2";
 import { TunnelTab } from "./TunnelTab";
 import { hostTunnelsEnabled } from "./host-tunnels";
 import { C2STunnelPresetManager } from "./C2STunnelPresetManager";

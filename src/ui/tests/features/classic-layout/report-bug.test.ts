@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import type { TermixApp } from "@/app-api";
 import {
   canMakeReport,
   openBugReport,

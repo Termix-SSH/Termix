@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getHostTags, saveHostTags } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { getHostTags, saveHostTags } from "@/api/host-tags-api";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { X } from "lucide-react";
 

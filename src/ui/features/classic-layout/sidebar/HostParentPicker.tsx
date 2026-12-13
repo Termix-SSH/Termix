@@ -1,11 +1,7 @@
 import { useMemo, useState } from "react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  type Host,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { type Host } from "@/types/ui-types";
+import { useTranslation } from "@/app-api";
 import { ChevronsUpDown, Search, Server, X } from "lucide-react";
 
 /**

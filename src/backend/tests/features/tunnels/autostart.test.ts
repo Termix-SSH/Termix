@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMockCtx } from "@termix-ssh/plugin-sdk/testing";
+import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { createTunnelManager } from "../../../features/tunnels/manager.js";
 import { startAutoStartTunnels } from "../../../features/tunnels/autostart.js";
 import type { SavedTunnelStore } from "../../../features/tunnels/saved-store.js";

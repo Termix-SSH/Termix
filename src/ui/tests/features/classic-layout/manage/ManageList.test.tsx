@@ -19,7 +19,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<
@@ -39,7 +39,7 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
 });
 
 import { ManageList } from "@/features/classic-layout/manage/ManageList";
-import type { Credential, Host } from "@/plugin-host/sdk-ui";
+import { type Credential, type Host } from "@/types/ui-types";
 
 afterEach(cleanup);
 

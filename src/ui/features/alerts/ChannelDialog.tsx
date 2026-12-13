@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Input,
-  PasswordInput,
-  Switch,
-  Textarea,
-  cn,
-  InlineView,
-  FormFooter,
-} from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { Switch } from "@/components/switch";
+import { Textarea } from "@/components/textarea";
+import { cn } from "@/lib/utils";
+import { InlineView } from "@/components/surface/surface-scope";
+import { FormFooter } from "@/components/list-kit";
 import {
   CREATABLE_CHANNEL_TYPES,
   type ChannelType,

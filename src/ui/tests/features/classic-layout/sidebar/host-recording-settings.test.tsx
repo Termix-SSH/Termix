@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { PluginSummary } from "@/plugin-host/sdk-ui";
-import { sshHostToHost } from "@/plugin-host/sdk-ui";
+import { type PluginSummary } from "@/api/plugins-api";
+import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { createHostEditorForm } from "@/features/classic-layout/sidebar/HostEditorData";
 import { HostPluginSections } from "@/plugin-host/testing-host";
 
@@ -23,7 +23,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<

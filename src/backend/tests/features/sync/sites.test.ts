@@ -2,14 +2,14 @@ import express from "express";
 import type { AddressInfo } from "net";
 import type { Server } from "http";
 import { WebSocketServer } from "ws";
-import type { PluginSshTransportProvider } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginSshTransportProvider } from "../../../plugins/sdk/backend.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSyncDb } from "./sync-db.js";
 import {
   createMockCtx,
   type MockPluginContext,
   type TestDb,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../plugins/sdk/testing.js";
 import { createSites, type Sites } from "../../../features/sync/sites.js";
 import { createSitesRouter } from "../../../features/sync/sites-routes.js";
 import { registerSiteTransport } from "../../../features/sync/site-transport.js";

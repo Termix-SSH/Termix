@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const getSyncStatus = vi.hoisted(() => vi.fn());
 const notifySyncChanged = vi.hoisted(() => vi.fn());
 
-vi.mock("@/plugin-host/sdk-ui", () => ({
+vi.mock("@/lib/electron", () => ({
   isElectron: () => true,
+}));
+vi.mock("@/lib/linked-server", () => ({
   notifySyncChanged,
 }));
 vi.mock("@/features/sync/sync/api", () => ({ getSyncStatus }));

@@ -1,5 +1,5 @@
 import type React from "react";
-import { SurfaceScope } from "@/plugin-host/sdk-ui";
+import { SurfaceScope } from "@/components/surface/surface-scope";
 import {
   fireEvent,
   render,
@@ -55,8 +55,8 @@ vi.mock("@/features/file-manager/transferMetricsFormat", () => ({
   createFormatTransferMetrics: () => () => "",
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@termix-ssh/plugin-sdk/frontend")>()),
+vi.mock("@/app-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
   useSettings: () => ({
     values: { confirmBeforeTrash: api.confirmBeforeTrash },
@@ -64,8 +64,8 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
 }));
 
 // Core's Select2 is a popover; the plugin SDK test build used a plain select.
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/plugin-host/sdk-ui")>();
+vi.mock("@/components/select2", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/select2")>();
   return {
     ...actual,
     Select2: ({

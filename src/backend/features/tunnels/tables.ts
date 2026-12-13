@@ -9,7 +9,7 @@ import {
   text,
   timestamp,
   varchar,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 /**
  * Client tunnel presets the desktop app saves per user.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Host, SharePermissionLevel } from "@/plugin-host/sdk-ui";
+import { type Host, type SharePermissionLevel } from "@/types/ui-types";
 import {
   canArrangeHost,
   canDeleteHost,

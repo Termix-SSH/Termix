@@ -1,4 +1,4 @@
-import * as sdkUi from "@/plugin-host/sdk-ui";
+import * as sdkUi from "@/main-axios";
 
 // Account, invite and access review calls added in Termix 26.11.2. Read off
 // the SDK at runtime so the layout still loads on a core without them; each

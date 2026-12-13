@@ -1,5 +1,5 @@
 import type { Router } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { registerRoutes } from "./routes.js";
 import { registerOperations } from "./operations.js";
 import { createBackups, registerBackupRoutes } from "./s3-backup.js";

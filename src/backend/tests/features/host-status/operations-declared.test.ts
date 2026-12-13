@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseManifest } from "@termix-ssh/plugin-sdk/manifest";
+import { parseManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest } from "../../../features/host-status/manifest.js";
 
 describe("declared actions", () => {

@@ -1,7 +1,7 @@
 import type {
   PluginContext,
   PluginOperationContext,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { dashboardHealth, parseChecks } from "./managers/health.js";
 import type { RunOnHost } from "./managers/types.js";
 import type { HostMetricsRepository } from "./repository.js";

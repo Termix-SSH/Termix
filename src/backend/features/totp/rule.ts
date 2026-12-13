@@ -1,7 +1,7 @@
 import type {
   PluginAuthPolicyDecision,
   PluginAuthPolicyInput,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 /** Admin setting of the "Require two-step login" rule. */
 export const RULE_KEY = "requireSecondFactor";

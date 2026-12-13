@@ -2,7 +2,7 @@ import type {
   HostProtocolAuthSummary,
   PluginHostRecord,
   QuickConnectLogin,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import type { GuacamoleConfig } from "./guacamole-config";
 
 export const PLUGIN_ID = "remote-desktop";

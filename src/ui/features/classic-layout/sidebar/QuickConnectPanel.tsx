@@ -1,26 +1,27 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { Textarea } from "@/components/textarea";
+import { GroupHeading, PANEL } from "@/components/panel-layout";
+import { type Host } from "@/types/ui-types";
+import { getCredentials } from "@/api/credentials-api";
+import { mapCredentials } from "@/sidebar/HostManagerData";
+import { resolveHostDefaults } from "@/api/host-defaults-api";
 import {
-  Input,
-  PasswordInput,
-  Textarea,
-  GroupHeading,
-  PANEL,
-  type Host,
-  getCredentials,
-  mapCredentials,
-  resolveHostDefaults,
   createQuickConnectHost,
   quickConnectTargets,
-  useHostProtocols,
-  Select2,
-  useSshAuthProviders,
-  useSshAuthEditors,
+} from "@/sidebar/quick-connect-host";
+import { useHostProtocols } from "@/sidebar/host-protocols";
+import { Select2 } from "@/components/select2";
+import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
+import { useSshAuthEditors } from "@/plugin-host/auth-registry";
+import {
   useHostActions,
-  usePluginStore,
-  LoadingState,
   type HostActionDef,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/sidebar/host-contributions";
+import { usePluginStore } from "@/plugin-host/plugin-store";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import {
   pluginSettingsFrom,

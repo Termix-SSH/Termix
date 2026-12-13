@@ -7,23 +7,18 @@ const api = vi.hoisted(() => ({
   getUserPreferences: vi.fn(async () => ({ storageMode: "local" })),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [() => api];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getCredentialSidebarPreferences: api.getCredentialSidebarPreferences,
+  saveCredentialSidebarPreferences: api.saveCredentialSidebarPreferences,
+}));
+vi.mock("@/api/open-tabs-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getUserPreferences: api.getUserPreferences,
+}));
 
 import { useCredentialSidebarPreferences } from "@/features/classic-layout/sidebar/credential-tree/hooks/useCredentialSidebarPreferences";
-import { defaultCredentialSidebarPreferences } from "@/plugin-host/sdk-ui";
+import { defaultCredentialSidebarPreferences } from "@/types/credential-sidebar-preferences";
 
 describe("useCredentialSidebarPreferences", () => {
   beforeEach(() => {

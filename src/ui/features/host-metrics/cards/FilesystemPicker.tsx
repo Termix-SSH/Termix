@@ -1,13 +1,13 @@
+import { cn } from "@/lib/utils";
 import {
-  cn,
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/dropdown-menu";
 import { type DiskFilesystem } from "../../../../types/host-metrics/metrics.js";
 import { ChevronDown, Check } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 
 export function FilesystemPicker({
   filesystems,

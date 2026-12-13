@@ -1,9 +1,10 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { lazy, Suspense, useState, useEffect } from "react";
-import { Button, LoadingState } from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { LoadingState } from "@/components/loading-state";
 import { toast } from "sonner";
 import { DownloadProgressToast } from "./DownloadProgressToast";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import {
   Download,
   RefreshCw,

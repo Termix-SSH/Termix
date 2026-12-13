@@ -20,7 +20,7 @@ import {
   riskRank,
   type OperationAction,
   type OperationRisk,
-} from "@termix-ssh/plugin-sdk/operations";
+} from "../plugins/sdk/operations.js";
 import { MAX_EVENT_DEPTH } from "./constants.js";
 import { getAction, type OperationRegistration } from "./registry.js";
 import {

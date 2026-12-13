@@ -1,9 +1,5 @@
-import {
-  useTranslation,
-  useHosts,
-  type PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { Select2 } from "@/plugin-host/sdk-ui";
+import { useTranslation, useHosts, type PluginHostRecord } from "@/app-api";
+import { Select2 } from "@/components/select2";
 
 interface SingleHostEditFormProps {
   hostId: number;

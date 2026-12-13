@@ -2,7 +2,7 @@ import {
   execCommand,
   execPowerShell,
   type HostPlatform,
-} from "@termix-ssh/plugin-sdk/host-commands";
+} from "../../../hosts/commands.js";
 import type { Client } from "ssh2";
 
 async function collectWindowsSystemMetrics(client: Client): Promise<{

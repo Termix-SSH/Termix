@@ -1,8 +1,9 @@
 import { useCardSettings } from "../card-settings";
-import { StatRow, MetricCard } from "@/plugin-host/sdk-ui";
+import { StatRow } from "@/components/charts";
+import { MetricCard } from "@/components/metric-card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { Server } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 
 export function SystemCard({ metrics }: { metrics: ServerMetrics | null }) {
   const { t } = useTranslation();

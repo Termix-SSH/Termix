@@ -1,8 +1,11 @@
 import { useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
-import { Button, Checkbox, Label, Textarea } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { Label } from "@/components/label";
+import { Textarea } from "@/components/textarea";
+import { useTranslation } from "@/app-api";
 import { sendToBroadcastGroup } from "./broadcast-store";
 
 const MAX_HISTORY = 50;

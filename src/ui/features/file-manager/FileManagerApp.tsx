@@ -1,7 +1,8 @@
 import React from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { FileManager } from "./FileManager.tsx";
-import { FullScreenAppWrapper, ConnectionScreen } from "@/plugin-host/sdk-ui";
+import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 
 interface FileManagerAppProps {
   hostId?: string;

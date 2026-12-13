@@ -1,7 +1,7 @@
 import type { Client } from "ssh2";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
-import { countContainers } from "@termix-ssh/plugin-sdk/host-scripts";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { countContainers } from "../../hosts/scripts/index.js";
 import { PS_STATE_FORMAT } from "./container-state.js";
 import { getErrorMessage, sendFailure } from "./helpers.js";
 import { containerCommand } from "./docker-cli.js";

@@ -3,29 +3,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 const saved = vi.hoisted(() => ({ value: null as string | null }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    async (importOriginal) => ({
-      ...(await importOriginal<Record<string, unknown>>()),
-      getUserPreferences: async () => ({ customKeybindings: saved.value }),
-    }),
-    () => ({ saveUserPreferences: vi.fn() }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/api/open-tabs-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getUserPreferences: async () => ({ customKeybindings: saved.value }),
+  saveUserPreferences: vi.fn(),
+}));
 const { KeybindingsSettings } =
   await import("@/features/classic-layout/settings/KeybindingsSettings");
-const { SurfaceScope } = await import("@/plugin-host/sdk-ui");
+const { SurfaceScope } = await import("@/components/surface/surface-scope");
 
 function renderSettings() {
   return render(

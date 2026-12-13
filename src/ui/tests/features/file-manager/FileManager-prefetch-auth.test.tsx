@@ -81,7 +81,7 @@ vi.mock(
 vi.mock("@/features/file-manager/api/file-manager-data-api", () => ({
   getPinnedFiles: async () => [],
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTranslation: () => ({ t: mocks.t }),
   useSettings: () => ({ values: mocks.settings }),
@@ -94,15 +94,39 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
   invokeAction: async () => undefined,
   logActivity: vi.fn(),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
+vi.mock("@/components/panel-layout", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   PanelShell: ({ children }: React.PropsWithChildren) => children,
-  ConnectionLogProvider: ({ children }: React.PropsWithChildren) => children,
-  ConnectionLogPanel: () => null,
+}));
+vi.mock(
+  "@/ssh/connection-log/ConnectionLogContext",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    ConnectionLogProvider: ({ children }: React.PropsWithChildren) => children,
+    useConnectionLog: () => ({ addLog: vi.fn(), clearLogs: vi.fn() }),
+  }),
+);
+vi.mock(
+  "@/components/connection/ConnectionLogPanel",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    ConnectionLogPanel: () => null,
+  }),
+);
+vi.mock("@/components/connection/ConnectionScreen", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ConnectionScreen: () => null,
+}));
+vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => vi.fn(),
-  useConnectionLog: () => ({ addLog: vi.fn(), clearLogs: vi.fn() }),
+}));
+vi.mock("@/ssh/dialogs/PassphraseDialog", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   PassphraseDialog: mocks.passphrase,
+}));
+vi.mock("@/lib/adaptive-resource-budget", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   runAdaptiveBackgroundTask: (
     _kind: string,
     _key: string,

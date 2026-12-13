@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 
 const get = vi.hoisted(() => vi.fn());
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
   usePluginApi: () => ({ get }),

@@ -1,6 +1,6 @@
 import { mapLayoutItemIds } from "./layout-item-ids.js";
 import type { Router } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   homepageItems,
   homepageLayouts,

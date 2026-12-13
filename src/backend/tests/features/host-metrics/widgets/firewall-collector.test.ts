@@ -3,7 +3,7 @@ import type { Client } from "ssh2";
 
 const execCommand = vi.fn();
 const execElevated = vi.fn();
-vi.mock("@termix-ssh/plugin-sdk/host-commands", () => ({
+vi.mock("../../../../hosts/commands.js", () => ({
   execCommand: (...args: unknown[]) => execCommand(...args),
   execElevated: (...args: unknown[]) => execElevated(...args),
 }));

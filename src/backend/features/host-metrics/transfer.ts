@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { PluginHostSummary } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginHostSummary } from "../../plugins/sdk/backend.js";
 import {
   deriveEnabledWidgets,
   sanitizeLayout,

@@ -4,7 +4,7 @@ import {
   createMockCtx,
   createTestDb,
   type TestDb,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../plugins/sdk/testing.js";
 import { activate } from "../../../features/host-metrics/activate.js";
 import type { MetricsViewersV1 } from "../../../features/host-metrics/activate.js";
 import { hostImportNormalizer } from "../../../features/host-metrics/host-import.js";

@@ -3,7 +3,7 @@ import {
   execCommand,
   execPowerShell,
   type HostPlatform,
-} from "@termix-ssh/plugin-sdk/host-commands";
+} from "../../../hosts/commands.js";
 import type {
   CpuDetails,
   MemoryDetails,

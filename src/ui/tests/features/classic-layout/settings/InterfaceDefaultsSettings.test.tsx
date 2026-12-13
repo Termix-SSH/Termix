@@ -4,16 +4,22 @@ import userEvent from "@testing-library/user-event";
 
 const save = vi.hoisted(() => vi.fn(async (next: unknown) => next));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/api/rbac-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getRoles: async () => ({
     roles: [{ name: "operator", displayName: "Operator" }],
   }),
+}));
+vi.mock("@/lib/role-label", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   roleLabel: (_t: unknown, name: string) => name,
+}));
+vi.mock("@/sidebar/rail-items", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useRailItems: () => [
     { id: "hosts", labelKey: "nav.hosts" },
     {

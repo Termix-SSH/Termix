@@ -10,7 +10,7 @@ import {
 import Guacamole from "guacamole-common-js";
 import { bindAudioUnlock } from "./guacamole-audio";
 import { Upload } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { createRemoteClipboard } from "./remote-clipboard";
 import { getGuacamoleToken, remoteByDefault } from "./guacamole-api";
@@ -24,13 +24,13 @@ import {
 } from "./guacamole-websocket-url.ts";
 import {
   buildOriginWsUrl,
-  getBasePath,
-  pluginWsUrl,
-  isElectron,
   resolveConnectionOrigin,
   type ConnectionOrigin,
-  type ConnectionStage,
-} from "@/plugin-host/sdk-ui";
+} from "@/lib/connection-origin";
+import { getBasePath } from "@/lib/base-path";
+import { pluginWsUrl } from "@/lib/plugin-transport";
+import { isElectron } from "@/lib/electron";
+import { type ConnectionStage } from "@/types/connection-log";
 import { errorMessage } from "./host-remote";
 import { guacStateToStage } from "./guacamole-state.ts";
 import {

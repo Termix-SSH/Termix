@@ -7,7 +7,7 @@ import {
   text,
   timestamp,
   varchar,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 /**
  * Adopted from core's webauthn_credentials, so the column names are the

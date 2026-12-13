@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { usePluginId, useTabs } from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginId, useTabs } from "@/app-api";
 
 export type ActionsSettingKey =
   "macrosAlwaysShowActions" | "historyAlwaysShowActions";

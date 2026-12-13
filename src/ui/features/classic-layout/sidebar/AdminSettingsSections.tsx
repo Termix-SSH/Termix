@@ -1,12 +1,10 @@
 import type { Dispatch, SetStateAction } from "react";
-import {
-  Button,
-  Input,
-  SettingRow,
-  type TlsStatus,
-  DocsLink,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { SettingRow } from "@/components/section-card";
+import { type TlsStatus } from "@/api/tls-api";
+import { DocsLink } from "@/components/docs-link";
+import { useTranslation } from "@/app-api";
 import { Database, Lock, RefreshCw, Server, Settings } from "lucide-react";
 import { AccordionSection, AdminToggle } from "./AdminSettingsShared";
 import { AdminHostKeySetting } from "./AdminHostKeySetting";

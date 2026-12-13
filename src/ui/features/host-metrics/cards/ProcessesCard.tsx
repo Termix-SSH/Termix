@@ -1,9 +1,10 @@
 import { useCardSettings } from "../card-settings";
 import { useMemo, useState } from "react";
-import { MetricCard, PanelSearch } from "@/plugin-host/sdk-ui";
+import { MetricCard } from "@/components/metric-card";
+import { PanelSearch } from "@/components/panel-layout";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { Cpu } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { type ProcSort, viewProcesses } from "../process-view";
 
 export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {

@@ -1,5 +1,5 @@
 import { Cloud, Monitor } from "lucide-react";
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import type { TermixApp } from "@/app-api";
 import { AccountSwitcher } from "./AccountSwitcher";
 import { SitesCard } from "./SitesCard";
 import { SitesSetting } from "./SitesTab";

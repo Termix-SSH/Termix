@@ -1,16 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  FakeSwitch,
-  Button,
-  LoadingState,
-  Segmented,
-  SettingRow,
-  cn,
-  getRoles,
-  roleLabel,
-  useRailItems,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { FakeSwitch, SettingRow } from "@/components/section-card";
+import { Button } from "@/components/button";
+import { LoadingState } from "@/components/loading-state";
+import { Segmented } from "@/components/panel-layout";
+import { cn } from "@/lib/utils";
+import { getRoles } from "@/api/rbac-api";
+import { roleLabel } from "@/lib/role-label";
+import { useRailItems } from "@/sidebar/rail-items";
+import { useTranslation } from "@/app-api";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import {

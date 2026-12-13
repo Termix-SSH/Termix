@@ -1,4 +1,4 @@
-import { execCommand } from "@termix-ssh/plugin-sdk/host-commands";
+import { execCommand } from "../../../hosts/commands.js";
 import { liveCmd, parseLive, type LivePrev } from "./live-swap.js";
 import type { LiveSample } from "../../../../types/host-metrics/metrics.js";
 import type { RequestHandler, Router } from "express";

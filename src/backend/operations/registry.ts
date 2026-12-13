@@ -9,7 +9,7 @@
 import type {
   OperationAction,
   OperationResult,
-} from "@termix-ssh/plugin-sdk/operations";
+} from "../plugins/sdk/operations.js";
 
 export interface OperationRunContext {
   hostId?: number;

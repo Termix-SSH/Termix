@@ -16,10 +16,7 @@ import {
   TextCursorInput,
   ToggleLeft,
 } from "lucide-react";
-import {
-  useSlotContributions,
-  type SlotContribution,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useSlotContributions, type SlotContribution } from "@/app-api";
 
 export const REMOTE_DESKTOP_TOOLBAR_SLOT = "remote-desktop.toolbar";
 /** Panels other plugins dock beside the display, opened by a toolbar action. */

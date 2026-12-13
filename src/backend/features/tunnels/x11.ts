@@ -1,5 +1,5 @@
 import net from "node:net";
-import { resolveTarget } from "@termix-ssh/plugin-sdk/net-guard";
+import { resolveTarget } from "../../hosts/net-guard.js";
 
 /** Where the X server that shows forwarded windows listens. */
 export interface X11Display {

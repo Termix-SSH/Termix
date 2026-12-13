@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 import { Terminal } from "lucide-react";
-import {
-  invokeAction,
-  useShell,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { invokeAction, useShell, useTranslation } from "@/app-api";
 import type { RunTarget } from "./use-snippet-runner";
 
 export interface OpenTerminal {

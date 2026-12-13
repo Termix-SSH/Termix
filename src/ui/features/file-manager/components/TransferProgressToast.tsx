@@ -1,10 +1,10 @@
-import { Button } from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
 import {
   formatTransferMbPerSec,
   getTransferProgressPercent,
   type TransferProgressResponse,
 } from "../api/transfer-api";
-import type { TranslateFn } from "@termix-ssh/plugin-sdk/frontend";
+import type { TranslateFn } from "@/app-api";
 import {
   Archive,
   ArchiveRestore,

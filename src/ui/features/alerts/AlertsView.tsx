@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bell, Radio, Route, SlidersHorizontal } from "lucide-react";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Button, TabStrip } from "@/plugin-host/sdk-ui";
+import { usePluginApi, useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
+import { TabStrip } from "@/components/tab-strip";
 import { useOpenSettingsPage } from "./AlertSettings";
 import { createAlertsApi } from "./api";
 import { ChannelsView } from "./ChannelsView";

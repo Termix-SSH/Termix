@@ -1,4 +1,4 @@
-import type { SlotContribution } from "@termix-ssh/plugin-sdk/frontend";
+import type { SlotContribution } from "@/app-api";
 
 /**
  * The contributions a menu draws as its own items. A framed plugin's

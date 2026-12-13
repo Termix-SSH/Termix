@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { SnippetRepository } from "./repository.js";
 import { extractSnippetReorderUpdates } from "./reorder.js";
 import { actor, logError, isNonEmptyString } from "./route-helpers.js";

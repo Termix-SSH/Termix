@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
-import { Button, Checkbox, InlineView } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useTranslation } from "@/app-api";
 import { Download } from "lucide-react";
 import { useHostMetricsApi } from "./host-metrics-api";
 

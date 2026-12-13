@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Settings2 } from "lucide-react";
 import { TileFrame } from "@/components/tile-grid/TileFrame";
 import type { TilePickerEntry } from "@/components/tile-grid/TilePicker";
-import { PluginViewPlaceholder } from "@/plugin-host/sdk-ui";
+import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
 import { withPluginContext } from "@/plugin-host/scope";
 import {
   createHomepageItem,

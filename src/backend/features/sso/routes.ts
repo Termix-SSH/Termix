@@ -3,7 +3,7 @@ import type { Request, Response, Router } from "express";
 import {
   LoginMethodError,
   type PluginContext,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   applyProviderDefaults,
   fetchWithOptions,

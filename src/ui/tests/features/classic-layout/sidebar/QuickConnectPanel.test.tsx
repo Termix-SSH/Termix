@@ -9,39 +9,26 @@ import {
 } from "@testing-library/react";
 import { FolderSearch, Monitor, Server, Terminal } from "lucide-react";
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => ({
-      getCredentials: vi.fn(async () => []),
-    }),
-    () => ({
-      resolveHostDefaults: vi.fn(async () => ({})),
-    }),
-    () => ({
-      getSshAuthProviders: vi.fn(async () => []),
-    }),
-    () => ({
-      useSshAuthProviders: () => ({ providers: authMocks.providers }),
-    }),
-    () => ({
-      useSshAuthEditors: () => authMocks.editors,
-    }),
-    () => ({
-      usePluginStore: () => ({ settled: authMocks.settled }),
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/api/credentials-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getCredentials: vi.fn(async () => []),
+}));
+vi.mock("@/api/host-defaults-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  resolveHostDefaults: vi.fn(async () => ({})),
+}));
+vi.mock("@/hooks/useSshAuthProviders", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useSshAuthProviders: () => ({ providers: authMocks.providers }),
+}));
+vi.mock("@/plugin-host/auth-registry", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useSshAuthEditors: () => authMocks.editors,
+}));
+vi.mock("@/plugin-host/plugin-store", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePluginStore: () => ({ settled: authMocks.settled }),
+}));
 const authMocks = vi.hoisted(() => ({
   providers: [] as Record<string, unknown>[],
   editors: [] as Record<string, unknown>[],
@@ -69,7 +56,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<

@@ -7,7 +7,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { DesktopUpdatesCard } from "@/features/classic-layout/settings/DesktopUpdatesCard";
-import type { DesktopUpdateState } from "@/plugin-host/sdk-ui";
+import { type DesktopUpdateState } from "@/lib/desktop-updates";
 
 type TestWindow = { electronAPI?: unknown };
 

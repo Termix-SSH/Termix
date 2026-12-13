@@ -11,7 +11,7 @@ import {
 import type {
   PluginDatabase,
   PluginSecrets,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   CHANNEL_TYPES,
   isSeverity,

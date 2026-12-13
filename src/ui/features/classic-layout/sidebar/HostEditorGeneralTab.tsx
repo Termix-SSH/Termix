@@ -1,26 +1,24 @@
 import type { ComponentProps, ComponentType } from "react";
 import React from "react";
+import { getHostTags } from "@/api/host-tags-api";
+import { type ProxyNode } from "@/types";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
+import { type Host } from "@/types/ui-types";
+import { getSSHFolders } from "@/main-axios";
+import { isElectron } from "@/lib/electron";
+import { useDesktopLinked } from "@/lib/linked-server";
+import { Select2 } from "@/components/select2";
+import { useHostProtocols } from "@/sidebar/host-protocols";
 import {
-  getHostTags,
-  type ProxyNode,
-  Button,
-  Input,
-  PasswordInput,
-  FakeSwitch,
-  SectionCard,
-  SettingRow,
-  type Host,
-  getSSHFolders,
-  isElectron,
-  useDesktopLinked,
-  Select2,
-  useHostProtocols,
   DefaultsOnly,
   HostDefaultBadge,
   HostOnly,
-  DocsLink,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/lib/host-defaults-context";
+import { DocsLink } from "@/components/docs-link";
+import { useTranslation } from "@/app-api";
 import { Activity, Globe, Plus, Tag, Terminal, Trash2, X } from "lucide-react";
 import { FolderPathPicker } from "./FolderPathPicker";
 import { HostParentPicker } from "./HostParentPicker";

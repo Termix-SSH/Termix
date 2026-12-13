@@ -1,5 +1,6 @@
-import { Button, Checkbox } from "@/plugin-host/sdk-ui";
-import { useShell, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { useShell, useTranslation } from "@/app-api";
 import type { TerminalSessionInfo } from "../../session-registry";
 import { setBroadcastMembers, useBroadcastSessions } from "./broadcast-store";
 

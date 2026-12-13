@@ -17,7 +17,8 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import type { AdminSection, DocsPage } from "@/plugin-host/sdk-ui";
+import { type AdminSection } from "@/types/ui-types";
+import { type DocsPage } from "@/lib/docs";
 import { SETTINGS_SEARCH_INDEX } from "./settings-search-index";
 
 export type SettingsBand = "you" | "app" | "plugins" | "instance";

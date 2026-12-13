@@ -1,5 +1,7 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Input, Textarea, Checkbox } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Input } from "@/components/input";
+import { Textarea } from "@/components/textarea";
+import { Checkbox } from "@/components/checkbox";
 
 import type { MarkdownNotesConfig, WidgetEditFormProps } from "../types.js";
 

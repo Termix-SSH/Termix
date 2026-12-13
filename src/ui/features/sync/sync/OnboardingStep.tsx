@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { Cloud, Laptop } from "lucide-react";
 import { LinkServerDialog } from "./LinkServerDialog";
-import { notifySyncChanged } from "@/plugin-host/sdk-ui";
+import { notifySyncChanged } from "@/lib/linked-server";
 import { useSyncStatus } from "./use-sync-status";
 import { setSyncStatus } from "./status";
 

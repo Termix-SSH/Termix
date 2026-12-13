@@ -7,8 +7,8 @@ import {
   createTestDb,
   type MockPluginContext,
   type TestDb,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../plugins/sdk/testing.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/file-manager/manifest.js";
 import { migrations } from "../../../features/file-manager/migrations.js";
 

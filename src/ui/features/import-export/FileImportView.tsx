@@ -1,16 +1,11 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { Download, FileUp } from "lucide-react";
 import { toast } from "sonner";
-import {
-  useTranslation,
-  type PluginApiClient,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
-  InlineView,
-  SectionCard,
-  getErrorMessage,
-} from "@/plugin-host/sdk-ui";
+import { useTranslation, type PluginApiClient } from "@/app-api";
+import { Button } from "@/components/button";
+import { InlineView } from "@/components/surface/surface-scope";
+import { SectionCard } from "@/components/section-card";
+import { getErrorMessage } from "@/lib/error-message";
 import { SAMPLE_HOSTS, downloadJson } from "./sample";
 
 const MAX_IMPORT_HOSTS = 100;

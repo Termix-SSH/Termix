@@ -6,7 +6,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import speakeasy from "speakeasy";
-import { splitStatements } from "@termix-ssh/plugin-sdk/ddl";
+import { splitStatements } from "../../plugins/sdk/ddl.js";
 
 vi.mock("../../utils/system-crypto.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),

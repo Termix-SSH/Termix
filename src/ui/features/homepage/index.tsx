@@ -1,10 +1,6 @@
 import { LayoutGrid } from "lucide-react";
-import type {
-  StandaloneViewProps,
-  TabProps,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { shell } from "@/plugin-host/sdk-ui";
+import type { StandaloneViewProps, TabProps, TermixApp } from "@/app-api";
+import { shell } from "@/plugin-host/shell-bridge";
 import { DashboardView } from "@/features/classic-layout/tabs";
 import { ServiceLinksCard } from "./ServiceLinksCard";
 import { setHomepageApi } from "./api";

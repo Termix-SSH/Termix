@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
   useHost: () => ({ id: 1, name: "nas" }),
@@ -22,7 +22,8 @@ const widget: CanvasWidget = {
 
 describe("HostStatusWidget metrics", () => {
   it("draws another plugin's values for the host, with the metrics asked for", async () => {
-    const { renderWithApp } = await import("@termix-ssh/plugin-sdk/testing");
+    const { renderWithApp } =
+      await import("../../../../backend/plugins/sdk/testing");
     const seen: Array<Record<string, unknown>> = [];
     const rendered = await renderWithApp(
       {

@@ -8,7 +8,7 @@ import express, {
 import { randomUUID } from "crypto";
 import multer from "multer";
 import type { Client } from "ssh2";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { getErrorMessage, type TerminalLogger } from "./helpers.js";
 import type { HistoryRepository } from "./history-repository.js";
 import type { TerminalSessionManager } from "./session-manager.js";

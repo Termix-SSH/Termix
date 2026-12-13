@@ -25,12 +25,10 @@ import {
   type StandaloneViewProps,
   type TabProps,
   type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  HostFeatureFields,
-  SectionCard,
-  isElectron,
-} from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { HostFeatureFields } from "@/settings/HostPluginSections";
+import { SectionCard } from "@/components/section-card";
+import { isElectron } from "@/lib/electron";
 import { toast } from "sonner";
 import type { GuacamoleAppHandle } from "./GuacamoleApp";
 import {

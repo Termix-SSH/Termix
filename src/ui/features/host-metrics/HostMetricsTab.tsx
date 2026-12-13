@@ -1,17 +1,17 @@
 import { CardSettingsContext } from "./card-settings";
+import { Button } from "@/components/button";
+import { ComponentSlot } from "@/shell/ActionSlot";
+import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
+import { TileEditBar } from "@/components/tile-grid";
+import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
+import { useTabsSafe } from "@/shell/TabContext";
 import {
-  Button,
-  ComponentSlot,
-  PassphraseDialog,
-  TileEditBar,
-  TOTPDialog,
-  useTabsSafe,
   ConnectionLogProvider,
   useConnectionLog,
-  ConnectionScreen,
-  runAdaptivePolling,
-  type GridCardCatalogEntry,
-} from "@/plugin-host/sdk-ui";
+} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { runAdaptivePolling } from "@/lib/adaptive-polling";
+import { type GridCardCatalogEntry } from "@/components/card-grid/types";
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 import {
   defaultLayoutFromWidgets,
@@ -31,7 +31,7 @@ import {
   logActivity,
   usePluginUiPreferences,
   useSettings,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { toast } from "sonner";
 import { RefreshCw, Server, LayoutDashboard, Undo2, Redo2 } from "lucide-react";
 import { useHostMetricsPreferences } from "./hooks/useHostMetricsPreferences";

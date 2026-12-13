@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cn } from "@/plugin-host/sdk-ui";
+import { cn } from "@/lib/utils";
 
 /**
  * The small bit of Markdown announcements use: headings, lists, paragraphs,

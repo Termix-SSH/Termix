@@ -1,4 +1,4 @@
-import { usePluginUiPreferences } from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginUiPreferences } from "@/app-api";
 import { useInterfaceDefaults } from "./interface-defaults";
 
 interface RailPinPrefs extends Record<string, unknown> {

@@ -1,6 +1,6 @@
 import { Box } from "lucide-react";
-import { useHost, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { WidgetTitle } from "@/plugin-host/sdk-ui";
+import { useHost, useTranslation } from "@/app-api";
+import { WidgetTitle } from "@/lib/widget-title";
 import { DockerWidgetEditForm } from "./DockerWidgetEditForm";
 import { DockerManager } from "./DockerManager";
 import {

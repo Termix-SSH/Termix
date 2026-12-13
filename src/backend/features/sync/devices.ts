@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { devices } from "./tables.js";
 import type { ClientType } from "./protocol.js";
 

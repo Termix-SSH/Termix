@@ -1,5 +1,5 @@
-import type { HostFolder } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { type HostFolder } from "@/types/ui-types";
+import { useTranslation } from "@/app-api";
 import {
   FolderOpen,
   KeyRound,

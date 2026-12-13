@@ -1,5 +1,5 @@
-import { Button } from "@/plugin-host/sdk-ui";
-import type { TranslateFn } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import type { TranslateFn } from "@/app-api";
 import { formatFileSize } from "../file-manager-utils.ts";
 
 export interface LocalTransferBatchStatus {

@@ -7,11 +7,11 @@ import {
   type TouchInputNumericKey,
   type TouchInputSettings as TouchInputValues,
 } from "../../../../types/ssh-terminal/touch-input-settings";
-import { Button, Input, SettingRow, Switch } from "@/plugin-host/sdk-ui";
-import {
-  useTranslation,
-  type SettingsComponentProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { SettingRow } from "@/components/section-card";
+import { Switch } from "@/components/switch";
+import { useTranslation, type SettingsComponentProps } from "@/app-api";
 import { cacheTouchInputSettings } from "../terminal/touch-input-settings-store";
 
 const fields: Array<{

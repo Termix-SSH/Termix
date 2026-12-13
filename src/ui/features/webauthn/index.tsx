@@ -1,4 +1,4 @@
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import type { TermixApp } from "@/app-api";
 import { PasskeyEnrollment } from "./PasskeyEnrollment";
 import { SecurityKeyEnrollment } from "./SecurityKeyEnrollment";
 import { setKeySteps, type KeySteps } from "./webauthn-api";

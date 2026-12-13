@@ -1,8 +1,10 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-vi.mock("@/plugin-host/sdk-ui", () => ({
+vi.mock("@/lib/electron", () => ({
   isElectron: () => true,
+}));
+vi.mock("@/components/section-card", () => ({
   SettingRow: ({
     label,
     children,
@@ -32,7 +34,7 @@ vi.mock("@/plugin-host/sdk-ui", () => ({
     />
   ),
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));

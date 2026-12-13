@@ -2,7 +2,7 @@
 // the embedded backend (/local/* routes). Everything here is refused outside
 // the desktop app so callers can feature-detect cheaply.
 
-import { isElectron } from "@/plugin-host/sdk-ui";
+import { isElectron } from "@/lib/electron";
 import { fileManagerApi } from "../api/client";
 import type {
   LocalDirectoryListing,

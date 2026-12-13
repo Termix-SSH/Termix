@@ -1,24 +1,24 @@
+import { useIsMobile } from "@/hooks/use-mobile";
+import { ComponentSlot } from "@/shell/ActionSlot";
+import { DataSlot } from "@/components/data-view/DataSlot";
+import { VersionBadge } from "@/components/version-badge";
+import { Facts } from "@/components/panel-layout";
+import { enabledHostProtocols, protocolPort } from "@/sidebar/host-protocols";
+import { activityTarget } from "@/lib/activity-types";
 import {
-  useIsMobile,
-  ComponentSlot,
-  DataSlot,
-  VersionBadge,
-  Facts,
-  enabledHostProtocols,
-  protocolPort,
-  activityTarget,
   defaultConnectAction,
   hostActionsFor,
   listHostActions,
+} from "@/sidebar/host-contributions";
+import {
   getStatusClasses,
   useStatusColorScheme,
-  getDefaultConnectionTab,
-  type RecentActivityItem,
-  type Host,
-  type TabType,
-  parseServerTime,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/hooks/use-status-color-scheme";
+import { getDefaultConnectionTab } from "@/lib/host-connection-tabs";
+import { type RecentActivityItem } from "@/api/dashboard-api";
+import { type Host, type TabType } from "@/types/ui-types";
+import { parseServerTime } from "@/lib/server-time";
+import { useTranslation } from "@/app-api";
 import {
   ExternalLink,
   KeyRound,

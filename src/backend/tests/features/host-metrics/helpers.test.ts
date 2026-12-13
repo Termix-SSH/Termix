@@ -5,7 +5,7 @@ import {
   supportsMetrics,
   type MetricsHost,
 } from "../../../features/host-metrics/helpers.js";
-import { createFakeContext } from "@termix-ssh/plugin-sdk/testing";
+import { createFakeContext } from "../../../plugins/sdk/testing.js";
 
 const ssh = createFakeContext().ctx.ssh;
 

@@ -1,26 +1,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, cleanup } from "@testing-library/react";
-import type { ActiveSessionInfo } from "@/plugin-host/sdk-ui";
+import { type ActiveSessionInfo } from "@/main-axios";
 
 const mainAxios = vi.hoisted(() => ({
   getActiveSessions: vi.fn(async () => [] as ActiveSessionInfo[]),
   deleteOpenTab: vi.fn(async () => {}),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [() => mainAxios];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getActiveSessions: mainAxios.getActiveSessions,
+  deleteOpenTab: mainAxios.deleteOpenTab,
+}));
 
 vi.mock("react-i18next", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
@@ -43,7 +34,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<

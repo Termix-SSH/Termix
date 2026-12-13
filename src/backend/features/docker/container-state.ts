@@ -13,4 +13,4 @@ export {
   parseContainerStates,
   type ContainerState,
   type DockerEventName,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../hosts/scripts/index.js";

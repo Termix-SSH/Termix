@@ -11,7 +11,7 @@ import {
   text,
   timestamp,
   varchar,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 /** One card layout per user per host, as JSON. */
 export const hostMetricsPreferences = adoptLegacyTable(

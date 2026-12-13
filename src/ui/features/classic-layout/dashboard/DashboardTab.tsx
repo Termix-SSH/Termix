@@ -1,53 +1,61 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { openBugReport } from "../report-bug";
+import { APP_VERSION } from "@/lib/app-version";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Button } from "@/components/button";
 import {
-  APP_VERSION,
-  useIsMobile,
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  pluginKey,
-  Kbd,
-  PanelShell,
-  useConfirm,
-  DASHBOARD_CARDS,
+} from "@/components/dropdown-menu";
+import { pluginKey } from "@/lib/plugin-i18n";
+import { Kbd } from "@/components/kbd";
+import { PanelShell } from "@/components/panel-layout";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { DASHBOARD_CARDS } from "@/lib/theme";
+import {
   type DashboardCardId,
   type TabType,
   type Host,
+} from "@/types/ui-types";
+import {
   getSSHHosts,
-  getUptime,
-  getVersionInfo,
   releaseUrlFrom,
-  getDatabaseHealth,
-  getRecentActivity,
-  getCredentials,
   resetRecentActivity,
   getUserInfo,
-  isElectron,
+} from "@/main-axios";
+import {
+  getUptime,
+  getRecentActivity,
   type RecentActivityItem,
+} from "@/api/dashboard-api";
+import { getVersionInfo, getDatabaseHealth } from "@/api/system-status-api";
+import { getCredentials } from "@/api/credentials-api";
+import { isElectron } from "@/lib/electron";
+import {
   getRegisteredDashboardCard,
   useRegisteredDashboardCards,
-  PluginViewPlaceholder,
-  shell,
+} from "@/dashboard/dashboard-cards-registry";
+import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
+import { shell } from "@/plugin-host/shell-bridge";
+import {
   useServerStatus,
   useServerStatusMeta,
-  sshHostToHost,
-  Select2,
-  reportCoreIssueUrl,
-  docsUrl,
-  useUiPreferencesContext,
+} from "@/lib/ServerStatusContext";
+import { sshHostToHost } from "@/sidebar/HostManagerData";
+import { Select2 } from "@/components/select2";
+import { reportCoreIssueUrl } from "@/lib/issue-url";
+import { docsUrl } from "@/lib/docs";
+import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import {
   TileFrame,
   TileEditBar,
   appendTile,
   type TilePickerEntry,
   type TileSlot,
-} from "@/plugin-host/sdk-ui";
-import {
-  usePluginUiPreferences,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/tile-grid";
+import { usePluginUiPreferences, useTranslation } from "@/app-api";
 import {
   AUTO_FIRST_CARDS,
   autoSlots,

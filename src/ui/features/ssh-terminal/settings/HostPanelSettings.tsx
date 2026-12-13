@@ -1,19 +1,17 @@
 import { ArrowDown, ArrowUp, PanelRight, RotateCcw } from "lucide-react";
+import { Button } from "@/components/button";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import {
-  Button,
-  FakeSwitch,
   HostDefaultBadge,
-  HostDefaultField,
-  SectionCard,
-  Select2,
-  SettingRow,
-  cn,
-} from "@/plugin-host/sdk-ui";
+  DefaultsOnly as HostDefaultField,
+} from "@/lib/host-defaults-context";
+import { Select2 } from "@/components/select2";
+import { cn } from "@/lib/utils";
 import {
   useCompanions,
   useTranslation,
   type HostEditorSectionProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { arrangeButtons } from "../terminal/panel-settings";
 import { readPanelValues } from "../terminal/panel-settings";
 

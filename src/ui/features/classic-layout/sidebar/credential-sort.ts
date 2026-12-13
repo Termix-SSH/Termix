@@ -1,4 +1,5 @@
-import type { Credential, CredentialSortKey } from "@/plugin-host/sdk-ui";
+import { type Credential } from "@/types/ui-types";
+import { type CredentialSortKey } from "@/types/credential-sidebar-preferences";
 
 /**
  * Sorts a flat credential list. No tree recursion needed -- unlike hosts,

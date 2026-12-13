@@ -2,10 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
 
 const openSingleton = vi.fn();
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  useShellController: () => ({ tabs: { openSingleton } }),
-}));
+vi.mock(
+  "@/shell/controller/ShellControllerProvider",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useShellController: () => ({ tabs: { openSingleton } }),
+  }),
+);
 
 import { useOpenSettingsPage } from "@/features/classic-layout/settings/open-settings";
 

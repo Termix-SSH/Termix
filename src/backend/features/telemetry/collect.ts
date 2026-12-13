@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { sql } from "drizzle-orm";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { isBuiltInFeatureId } from "../list.js";
 import { envOverride } from "./config.js";
 import { usageProperty, type UsageCounts, type UsageStore } from "./usage.js";

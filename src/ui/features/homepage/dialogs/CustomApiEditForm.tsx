@@ -1,5 +1,5 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Input } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Input } from "@/components/input";
 import type {
   CustomApiConfig,
   CustomApiDisplayMode,

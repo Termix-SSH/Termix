@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // The SDK's test host may predate the simple flag, so mark "own" here.
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
+vi.mock("@/sidebar/HostManagerTabs", async (importOriginal) => {
   const ui = await importOriginal<Record<string, unknown>>();
   const get = ui.getHostEditorSection as (id: string) => object | undefined;
   return {
@@ -13,8 +13,8 @@ vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
   };
 });
 import { act, cleanup, screen } from "@testing-library/react";
-import { renderWithApp } from "@termix-ssh/plugin-sdk/testing";
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import { renderWithApp } from "../../../../../backend/plugins/sdk/testing";
+import type { TermixApp } from "@/app-api";
 import { HostEditor } from "@/features/classic-layout/sidebar/HostEditor";
 
 let dispose: (() => void) | null = null;

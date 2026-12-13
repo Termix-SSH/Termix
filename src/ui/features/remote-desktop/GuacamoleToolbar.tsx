@@ -27,13 +27,13 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  cn,
-  useConfirm,
-  readFromClipboard,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/dropdown-menu";
+import { cn } from "@/lib/utils";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { readFromClipboard } from "@/lib/clipboard";
 import { toast } from "sonner";
 import { signOutOfWindows, useSessionRecording } from "./session-actions.ts";
-import { invokeAction, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { invokeAction, useTranslation } from "@/app-api";
 import type {
   GuacamoleDisplayHandle,
   GuacamoleTouchMode,

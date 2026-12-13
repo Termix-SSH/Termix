@@ -5,7 +5,7 @@
  */
 
 import type { CacheProvider, Profile, SAML } from "@node-saml/node-saml";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { OidcConfig } from "./types.js";
 
 export const SAML_ACS_PATH = "/plugin-api/sso/saml/acs";

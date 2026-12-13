@@ -1,13 +1,10 @@
+import { Select2 } from "@/components/select2";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { SectionCard, SettingRow, FakeSwitch } from "@/components/section-card";
 import {
-  Select2,
-  Button,
-  Input,
-  PasswordInput,
-  InlineView,
-  useConfirm,
-  SectionCard,
-  SettingRow,
-  FakeSwitch,
   createSSHHost,
   updateSSHHost,
   getUserInfo,
@@ -17,6 +14,8 @@ import {
   adminGetHostPassword,
   createCredential,
   adminCreateUserCredential,
+} from "@/main-axios";
+import {
   getHostDefaultsLevel,
   previewHostDefaultsLevel,
   resolveHostDefaults,
@@ -24,28 +23,34 @@ import {
   waitForDefaultsJob,
   type HostDefaultsChange,
   type HostDefaultsTarget,
-  type ResolvedHostDefault,
+} from "@/api/host-defaults-api";
+import { type ResolvedHostDefault } from "@/types/host-defaults";
+import {
   HostDefaultBadge,
   HostDefaultsContext,
   HostOnly,
   type HostDefaultsContextValue,
-  useEditorDefaultKeys,
-  type Host,
-  type SSHHost,
-  updatePluginHostSettings,
-  withProtocolSettings,
+} from "@/lib/host-defaults-context";
+import { useEditorDefaultKeys } from "@/sidebar/host-defaults/catalog";
+import { type Host } from "@/types/ui-types";
+import { type SSHHost } from "@/types";
+import { updatePluginHostSettings } from "@/api/plugins-api";
+import { withProtocolSettings } from "@/sidebar/host-protocols";
+import {
   getHostEditorSection,
   makeHostSshSubTabs,
   makeHostTabs,
   useHostEditorSections,
-  useSshAuthEditors,
-  useSshAuthProviders,
-  PluginComponent,
-  HostDataItems,
+} from "@/sidebar/HostManagerTabs";
+import { useSshAuthEditors } from "@/plugin-host/auth-registry";
+import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
+import { PluginComponent } from "@/plugin-host/component-registry";
+import { HostDataItems } from "@/components/data-view/DataSlot";
+import {
   hostEditorToolbarItemsFor,
   useHostEditorToolbarItems,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/sidebar/host-contributions";
+import { useTranslation } from "@/app-api";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Globe,
@@ -94,8 +99,8 @@ import { HostEditorGeneralTab } from "./HostEditorGeneralTab";
 import { canEditHost } from "./host-permissions";
 import { useHostPolicy } from "./use-host-policy";
 import { SshAuthProviderFields } from "./SshAuthProviderFields";
-import type { PluginSettingsField } from "@termix-ssh/plugin-sdk/manifest";
-import type { HostDraft } from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginSettingsField } from "../../../../backend/plugins/sdk/manifest";
+import type { HostDraft } from "@/app-api";
 import {
   toCredentialOption,
   type CredentialOption,

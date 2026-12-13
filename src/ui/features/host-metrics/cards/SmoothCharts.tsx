@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { Sparkline, LineChart } from "@/plugin-host/sdk-ui";
-import { useSettings, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Sparkline } from "@/components/charts";
+import { LineChart } from "@/components/charts/LineChart";
+import { useSettings, useTranslation } from "@/app-api";
 
 export function useMetricsClock() {
   const { language } = useTranslation();

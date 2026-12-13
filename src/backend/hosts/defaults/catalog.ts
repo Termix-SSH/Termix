@@ -6,8 +6,8 @@
 import type {
   PluginManifest,
   PluginSettingsField,
-} from "@termix-ssh/plugin-sdk/manifest";
-import { coerceSettingValue } from "@termix-ssh/plugin-sdk/settings";
+} from "../../plugins/sdk/manifest.js";
+import { coerceSettingValue } from "../../plugins/sdk/settings.js";
 import {
   CORE_HOST_DEFAULTS,
   CORE_NAMESPACE,

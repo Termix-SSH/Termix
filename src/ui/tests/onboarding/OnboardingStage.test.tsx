@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { useEffect } from "react";
-import type { OnboardingStepProps } from "@termix-ssh/plugin-sdk/frontend";
+import type { OnboardingStepProps } from "@/app-api";
 
 const api = vi.hoisted(() => ({
   getUiPreferences: vi.fn(),

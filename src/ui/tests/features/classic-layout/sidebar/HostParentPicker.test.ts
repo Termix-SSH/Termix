@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { collectDescendantIds } from "@/features/classic-layout/sidebar/HostParentPicker";
-import type { Host } from "@/plugin-host/sdk-ui";
+import { type Host } from "@/types/ui-types";
 
 function host(id: string, parentHostId?: string): Host {
   return { id, parentHostId: parentHostId ?? null } as Host;

@@ -1,4 +1,4 @@
-import { isMacPlatform } from "@/plugin-host/sdk-ui";
+import { isMacPlatform } from "@/lib/tab-jump-hotkey";
 
 const ARROWS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
 

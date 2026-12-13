@@ -1,4 +1,5 @@
-import { isElectron, notifySyncChanged } from "@/plugin-host/sdk-ui";
+import { isElectron } from "@/lib/electron";
+import { notifySyncChanged } from "@/lib/linked-server";
 import { getSyncStatus, type SyncStatus } from "./api";
 
 /**

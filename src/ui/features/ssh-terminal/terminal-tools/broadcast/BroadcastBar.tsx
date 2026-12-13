@@ -15,11 +15,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { useTranslation } from "@/app-api";
 import { fillPasswordsWithToast, SEND_KEYS } from "../ToolsMenu";
 import {
   sendToBroadcastGroup,

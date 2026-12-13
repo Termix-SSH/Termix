@@ -21,10 +21,7 @@ vi.mock("@/plugin-host/frames/frame-plugins", () => ({
   }),
 }));
 import { Puzzle } from "lucide-react";
-import type {
-  FrontendModule,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { FrontendModule, TermixApp } from "@/app-api";
 import type { PluginSummary } from "@/api/plugins-api";
 import {
   configurePluginLoader,

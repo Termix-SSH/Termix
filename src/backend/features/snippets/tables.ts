@@ -8,7 +8,7 @@ import {
   text,
   timestamp,
   varchar,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 export const snippets = adoptLegacyTable(
   "snippets",

@@ -1,7 +1,7 @@
 import os from "node:os";
 import type { Request, Response, Router } from "express";
 import type { WebSocket } from "ws";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { createAuthBridge, type AuthEvent } from "./auth-bridge.js";
 import { createConfigStore } from "./config-store.js";
 import {

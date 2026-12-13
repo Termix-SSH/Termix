@@ -6,7 +6,7 @@ import type {
   RegistrationResponseJSON,
   WebAuthnCredential,
 } from "@simplewebauthn/server";
-import type { PluginVerifiedIdentity } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginVerifiedIdentity } from "../../plugins/sdk/backend.js";
 import { LoginMethodError } from "../../auth/types.js";
 import { readCoreSetting } from "../../plugins/settings.js";
 import type { FeatureContext } from "../types.js";

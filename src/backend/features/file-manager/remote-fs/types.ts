@@ -2,7 +2,7 @@ import type { Readable, Writable } from "node:stream";
 import type {
   PluginContext,
   PluginProtocolTarget,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/backend.js";
 
 /** One row of a listing, in the shape the File Manager shows. */
 export interface RemoteItem {

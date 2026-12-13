@@ -1,13 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { X } from "lucide-react";
-import {
-  usePluginApi,
-  useSettings,
-  useTabs,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { Button } from "@/plugin-host/sdk-ui";
+import { usePluginApi, useSettings, useTabs, useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import { ActionButtons, itemActions, itemDisplay } from "./actions";
 import { createAlertsApi } from "./api";

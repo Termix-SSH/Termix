@@ -3,7 +3,7 @@ import type {
   PluginContext,
   PluginOperationContext,
   PluginOperationHandler,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/backend.js";
 import { registerOperations } from "../../../features/file-manager/operations.js";
 import type { FilesService } from "../../../features/file-manager/service.js";
 

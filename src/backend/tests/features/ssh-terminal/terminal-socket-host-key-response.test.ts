@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createMockCtx } from "@termix-ssh/plugin-sdk/testing";
+import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { createTerminalSocket } from "../../../features/ssh-terminal/terminal-socket.js";
 import { manifest } from "./helpers.js";
 import { FakeSocket } from "./socket-fakes.js";

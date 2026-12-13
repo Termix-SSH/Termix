@@ -13,14 +13,14 @@ import {
   TextSelect,
 } from "lucide-react";
 import { toast } from "sonner";
+import { copyToClipboard } from "@/lib/clipboard";
 import {
-  copyToClipboard,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/dropdown-menu";
 import type { TerminalHandle } from "../terminal/terminal-types";
 import {
   fillPasswords,

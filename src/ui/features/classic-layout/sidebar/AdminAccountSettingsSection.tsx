@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { isAdminHoldTicket } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { isAdminHoldTicket } from "@/main-axios";
+import { useTranslation } from "@/app-api";
 import { UserCog } from "lucide-react";
 import { toast } from "sonner";
 import { AccordionSection, AdminToggle } from "./AdminSettingsShared";

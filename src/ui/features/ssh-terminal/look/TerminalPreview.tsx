@@ -1,4 +1,4 @@
-import { useAppTheme } from "@/plugin-host/sdk-ui";
+import { useTheme as useAppTheme } from "@/components/theme-provider";
 import { TERMINAL_THEMES, resolveTerminalFontFamily } from "./terminal-themes";
 import type { TerminalThemeColors } from "../../../../types/ssh-terminal/terminal-settings";
 

@@ -11,16 +11,12 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import {
-  GroupHeading,
-  PANEL,
-  TileColumn,
-  PanelSearch,
-  TabStrip,
-  EmptyState,
-  cn,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { GroupHeading, PANEL, PanelSearch } from "@/components/panel-layout";
+import { TileColumn } from "@/components/tile-grid";
+import { TabStrip } from "@/components/tab-strip";
+import { EmptyState } from "@/components/empty-state";
+import { cn } from "@/lib/utils";
+import { useTranslation } from "@/app-api";
 import { Search } from "lucide-react";
 import { HIDDEN_ATTR, useSettingsPageFilter } from "../settings/page-filter";
 

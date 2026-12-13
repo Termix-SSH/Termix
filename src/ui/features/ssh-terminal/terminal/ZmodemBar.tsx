@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Download, Upload, X } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Button } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
 import type { ZmodemState } from "./zmodem-transfer";
 
 function formatBytes(bytes: number): string {

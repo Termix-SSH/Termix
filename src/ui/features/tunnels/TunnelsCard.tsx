@@ -3,7 +3,7 @@ import {
   useHosts,
   useTranslation,
   type DashboardCardProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { hostTunnelsEnabled } from "./host-tunnels";
 import { TunnelList } from "./TunnelList";
 

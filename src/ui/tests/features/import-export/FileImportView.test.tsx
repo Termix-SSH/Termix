@@ -12,7 +12,7 @@ const i18n = vi.hoisted(() => ({
     opts ? `${key}:${JSON.stringify(opts)}` : key,
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => i18n,
 }));

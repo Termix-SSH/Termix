@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { useSlotContributions } from "@termix-ssh/plugin-sdk/frontend";
+import { useSlotContributions } from "@/app-api";
 import { REMOTE_DESKTOP_SIDE_PANEL_SLOT } from "./toolbar-items";
 
 export interface RemoteSidePanelState {

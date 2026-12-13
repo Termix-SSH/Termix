@@ -1,20 +1,20 @@
 /* eslint-disable react-refresh/only-export-components */
+import { rem } from "@/lib/rem";
+import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
 import {
-  rem,
-  type Host,
-  type HostFolder,
-  type TabType,
   type HostDensity,
   type HostClickBehavior,
   type HostTrayTrigger,
-  FolderIconEl,
-  useServerStatus,
+} from "@/types/host-sidebar-preferences";
+import { FolderIconEl } from "@/components/folder-style";
+import { useServerStatus } from "@/lib/ServerStatusContext";
+import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/tooltip";
+import { useTranslation } from "@/app-api";
 import { useState } from "react";
 import { ChevronRight, Check, GripVertical, Lock } from "lucide-react";
 import { HostItem, statusCheckEnabled } from "../HostItem/HostItem";

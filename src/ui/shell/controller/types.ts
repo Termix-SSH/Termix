@@ -1,5 +1,5 @@
 import type { MutableRefObject } from "react";
-import type { TabHandle } from "@termix-ssh/plugin-sdk/frontend";
+import type { TabHandle } from "@/app-api";
 import type {
   ConfirmOptions,
   EditingWidth,

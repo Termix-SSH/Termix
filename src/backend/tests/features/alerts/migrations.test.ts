@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { TestDb } from "@termix-ssh/plugin-sdk/testing";
+import type { TestDb } from "../../../plugins/sdk/testing.js";
 import { createFeatureDb } from "./helpers";
 
 // dismissed_alerts as core's SQLite bootstrap created it before 2.9.0, with

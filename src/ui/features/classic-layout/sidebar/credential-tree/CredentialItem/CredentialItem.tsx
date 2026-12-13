@@ -1,15 +1,15 @@
+import { rem } from "@/lib/rem";
+import { copyToClipboard } from "@/lib/clipboard";
+import { ActionSlot } from "@/shell/ActionSlot";
+import { DataSlot } from "@/components/data-view/DataSlot";
+import { type Credential } from "@/types/ui-types";
 import {
-  rem,
-  copyToClipboard,
-  ActionSlot,
-  DataSlot,
-  type Credential,
   defaultCredentialRowFields,
   type CredentialDensity,
   type CredentialRowFields,
   type CredentialTrayTrigger,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/types/credential-sidebar-preferences";
+import { useTranslation } from "@/app-api";
 import {
   ChevronRight,
   Copy,

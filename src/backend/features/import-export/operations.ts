@@ -1,4 +1,4 @@
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 
 /**
  * Export always runs in share mode so the assistant and MCP never see

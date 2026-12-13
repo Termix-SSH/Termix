@@ -1,19 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import {
-  defaultCredentialSidebarPreferences,
-  defaultHostSidebarPreferences,
-} from "@/plugin-host/sdk-ui";
+import { defaultCredentialSidebarPreferences } from "@/types/credential-sidebar-preferences";
+import { defaultHostSidebarPreferences } from "@/types/host-sidebar-preferences";
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
   usePluginUiPreferences: () => ({ values: {}, set: vi.fn() }),
 }));
 
 const setOverride = vi.fn();
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useUiPreference: (area: string, key: string) =>
     area === "hostEditor" && key === "mode" ? "simple" : undefined,
   useUiPreferencesContext: () => ({ setOverride }),

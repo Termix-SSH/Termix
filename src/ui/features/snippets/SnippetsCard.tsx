@@ -7,14 +7,10 @@ import {
   useSettings,
   useTranslation,
   type DashboardCardProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  ListRow,
-  ListRowAction,
-  PanelList,
-  LoadingState,
-  copyToClipboard,
-} from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
+import { LoadingState } from "@/components/loading-state";
+import { copyToClipboard } from "@/lib/clipboard";
 import { readSnippetSettings } from "./settings";
 import { createSnippetsApi } from "./snippets-api";
 import { errorMessage, parseHostFilter, type Snippet } from "./types";

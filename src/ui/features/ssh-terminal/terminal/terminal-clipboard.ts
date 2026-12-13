@@ -1,4 +1,4 @@
-import { getClientPreference } from "@termix-ssh/plugin-sdk/frontend";
+import { getClientPreference } from "@/app-api";
 import type { Terminal } from "@xterm/xterm";
 import { isPhysicalShortcutKey } from "./terminal-key-event";
 import {

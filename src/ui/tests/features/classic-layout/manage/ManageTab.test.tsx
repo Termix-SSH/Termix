@@ -7,20 +7,44 @@ const { pending, never } = vi.hoisted(() => ({
   never: () => new Promise<never>(() => {}),
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/components/panel-layout", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   PanelShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
+}));
+vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useUiPreference: () => "full",
+}));
+vi.mock("@/hooks/use-permissions", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   usePermissions: () => ({ has: () => true }),
+}));
+vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useServerStatus: () => ({ statuses: {} }),
+}));
+vi.mock("@/shell/tab-close-guards", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   registerTabCloseGuard: () => () => {},
+}));
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getSSHHosts: vi.fn(never),
+}));
+vi.mock("@/api/credentials-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getCredentials: vi.fn(never),
+}));
+vi.mock("@/manage/manage-requests", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   takePendingManageRequest: () => {
     const request = pending.current;
     pending.current = null;

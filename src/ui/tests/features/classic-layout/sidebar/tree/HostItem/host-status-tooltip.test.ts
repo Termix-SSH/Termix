@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { registerHostProtocol } from "@/plugin-host/testing-host";
-import type { Host } from "@/plugin-host/sdk-ui";
+import { type Host } from "@/types/ui-types";
 import {
   buildStatusTooltip,
   statusCheckEnabled,

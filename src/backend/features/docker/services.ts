@@ -2,7 +2,7 @@ import type { Client } from "ssh2";
 import type {
   PluginContext,
   PluginSshHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { containerCommand } from "./container-runtime.js";
 import { keepAwake } from "../shared/keep-awake.js";
 import {

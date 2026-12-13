@@ -2,15 +2,15 @@ import {
   CAPABILITY_RISK_ORDER,
   getCapabilityInfo,
   type CapabilityRisk,
-} from "@termix-ssh/plugin-sdk/capabilities";
-import type { PluginEnvVar } from "@termix-ssh/plugin-sdk/docs";
+} from "../../backend/plugins/sdk/capabilities";
+import type { PluginEnvVar } from "../../backend/plugins/sdk/docs";
 import semver from "semver";
 import {
   CHANGE_TYPES,
   type ChangeType,
   type ChangelogChange,
   type ChangelogRelease,
-} from "@termix-ssh/plugin-sdk/changelog";
+} from "../../backend/plugins/sdk/changelog";
 import type {
   PluginAdoption,
   PluginChannel,

@@ -1,5 +1,5 @@
+import { useConfirm } from "@/components/surface/surface-scope";
 import {
-  useConfirm,
   deleteRole,
   deleteUser,
   getPermissionsCatalog,
@@ -8,16 +8,16 @@ import {
   updateRole,
   type PermissionCatalogEntry,
   type Role,
-  pluginKey,
-  PluginIcon,
-  Button,
-  Input,
-  PanelSearch,
-  roleLabel,
-  Select2,
-} from "@/plugin-host/sdk-ui";
+} from "@/main-axios";
+import { pluginKey } from "@/lib/plugin-i18n";
+import { PluginIcon } from "@/lib/plugin-icon";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { PanelSearch } from "@/components/panel-layout";
+import { roleLabel } from "@/lib/role-label";
+import { Select2 } from "@/components/select2";
 import type { UserStatusFilter } from "./user-admin-api";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import {
   Activity,

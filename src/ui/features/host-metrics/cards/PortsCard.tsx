@@ -1,12 +1,14 @@
 import { useCardSettings } from "../card-settings";
-import { MetricCard, PanelSearch, Select2 } from "@/plugin-host/sdk-ui";
+import { MetricCard } from "@/components/metric-card";
+import { PanelSearch } from "@/components/panel-layout";
+import { Select2 } from "@/components/select2";
 import {
   type ServerMetrics,
   type ListeningPort,
 } from "../../../../types/host-metrics/metrics.js";
 import { useMemo, useState } from "react";
 import { Unplug } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 
 function formatAddress(addr: string) {
   return addr === "0.0.0.0" || addr === "*" || addr === "::" ? "*" : addr;

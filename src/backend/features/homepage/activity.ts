@@ -4,7 +4,7 @@ import type {
   PluginActivityProvider,
   PluginDatabase,
   PluginRecordActivityResult,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Table = any;

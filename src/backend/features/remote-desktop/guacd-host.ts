@@ -1,4 +1,4 @@
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 
 /**
  * A host's own guacd address. Only admins may set one: it makes the server

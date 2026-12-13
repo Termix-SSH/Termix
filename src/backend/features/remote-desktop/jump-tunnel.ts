@@ -1,6 +1,6 @@
 import net from "net";
 import type { Client } from "ssh2";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { RemoteDesktopLogger } from "./log.js";
 
 /** The tunnels plugin's service, as the tunnels access service returns it. */

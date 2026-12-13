@@ -3,7 +3,7 @@ import {
   encryptedText,
   refUser,
   timestamp,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 /**
  * One row per user who started or finished setup. The secret columns hold

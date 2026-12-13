@@ -4,7 +4,7 @@ import {
   usePluginApi,
   type PluginHostRecord,
   type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 
 const POLL_MS = 30_000;
 

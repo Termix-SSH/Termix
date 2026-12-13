@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { CalendarConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 
-import { WidgetTitle, runVisibleInterval } from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
+import { runVisibleInterval } from "@/lib/visible-interval";
 
 function getMonthData(year: number, month: number, startOnMonday: boolean) {
   const firstDay = new Date(year, month, 1).getDay();

@@ -3,9 +3,9 @@ import { screen, waitFor } from "@testing-library/react";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
-import type { PluginApiClient } from "@termix-ssh/plugin-sdk/frontend";
+} from "../../../../backend/plugins/sdk/testing";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
+import type { PluginApiClient } from "@/app-api";
 import * as plugin from "@/features/docker/index";
 import { manifest as manifestJson } from "../../../../backend/features/docker/manifest.js";
 import featureStringsJson from "@/locales/en.json";

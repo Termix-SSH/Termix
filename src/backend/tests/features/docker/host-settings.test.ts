@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import express from "express";
-import { createMockCtx } from "@termix-ssh/plugin-sdk/testing";
+import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { activate } from "../../../features/docker/activate.js";
 import {
   normalizeImportedHost,

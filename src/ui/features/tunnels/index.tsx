@@ -1,10 +1,6 @@
 import type { ComponentType } from "react";
 import { Network } from "lucide-react";
-import {
-  getExtension,
-  type TabProps,
-  type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { getExtension, type TabProps, type TermixApp } from "@/app-api";
 import { TunnelAuthPrompts } from "./TunnelAuthPrompts";
 import { hostTunnelsEnabled } from "./host-tunnels";
 import { TunnelsCard, TunnelsHostTile } from "./TunnelsCard";

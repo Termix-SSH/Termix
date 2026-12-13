@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { useTranslation } from "@/app-api";
 import { DraggableWindow } from "./DraggableWindow.tsx";
 import { useWindowManager } from "./WindowManager.tsx";
 import {

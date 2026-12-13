@@ -6,8 +6,8 @@ import type { AddressInfo } from "node:net";
 import express, { type Router } from "express";
 import { pngImage } from "./images.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createMockCtx } from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import { createMockCtx } from "../../../plugins/sdk/testing.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/classic-layout/manifest.js";
 import { activate } from "../../../features/classic-layout/activate.js";
 

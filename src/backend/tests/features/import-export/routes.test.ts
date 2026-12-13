@@ -5,9 +5,9 @@ import express, { type Router } from "express";
 import {
   createMockCtx,
   type MockPluginContext,
-} from "@termix-ssh/plugin-sdk/testing";
-import { PluginCapabilityError } from "@termix-ssh/plugin-sdk/backend";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../plugins/sdk/testing.js";
+import { PluginCapabilityError } from "../../../plugins/sdk/backend.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/import-export/manifest.js";
 import { activate } from "../../../features/import-export/activate.js";
 

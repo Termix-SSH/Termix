@@ -4,8 +4,8 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FileViewer } from "@/features/file-manager/components/FileViewer";
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@termix-ssh/plugin-sdk/frontend")>()),
+vi.mock("@/app-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 

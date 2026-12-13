@@ -1,5 +1,5 @@
-import { tabJumpHotkeyKeys } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { tabJumpHotkeyKeys } from "@/lib/tab-jump-hotkey";
+import { useTranslation } from "@/app-api";
 
 /** Shortcuts the shell handles itself; they cannot be rebound. */
 export function fixedShortcuts(): Array<{ keys: string[]; labelKey: string }> {

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef } from "react";
 import { createElement } from "react";
 import { toast } from "sonner";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import type { FileItem } from "../host-types";
 import type { LocalWalkResult } from "../local-types";
-import { useSettings } from "@termix-ssh/plugin-sdk/frontend";
+import { useSettings } from "@/app-api";
 import {
   cancelLocalTransfer,
   createLocalTransferId,

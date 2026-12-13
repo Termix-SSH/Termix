@@ -13,7 +13,7 @@ import type {
 } from "../../../../../types/host-metrics/metrics.js";
 
 const exec = vi.hoisted(() => vi.fn());
-vi.mock("@termix-ssh/plugin-sdk/host-commands", () => ({ execCommand: exec }));
+vi.mock("../../../../hosts/commands.js", () => ({ execCommand: exec }));
 beforeEach(() => vi.clearAllMocks());
 
 const GiB = 1024 * 1024 * 1024;

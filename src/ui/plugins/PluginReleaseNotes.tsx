@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { SectionCard } from "@/components/section-card";
 import { getPluginChangelog } from "@/api/plugins-api";
-import type { ChangelogRelease } from "@termix-ssh/plugin-sdk/changelog";
+import type { ChangelogRelease } from "../../backend/plugins/sdk/changelog";
 import {
   groupChanges,
   mergeReleaseNotes,

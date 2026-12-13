@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  FOLDER_COLORS,
-  FormFooter,
-  Input,
-  InlineView,
-} from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { FOLDER_COLORS } from "@/lib/theme";
+import { FormFooter } from "@/components/list-kit";
+import { Input } from "@/components/input";
+import { InlineView } from "@/components/surface/surface-scope";
 import { FolderIcon } from "./folder-icons";
 import { FOLDER_ICONS, type FolderIconId, type SnippetFolder } from "./types";
 

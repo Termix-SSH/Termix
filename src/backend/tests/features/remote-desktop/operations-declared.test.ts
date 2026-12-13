@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseManifest } from "@termix-ssh/plugin-sdk/manifest";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import { parseManifest } from "../../../plugins/sdk/manifest.js";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { manifest as manifest } from "../../../features/remote-desktop/manifest.js";
 import { registerOperations } from "../../../features/remote-desktop/operations.js";
 

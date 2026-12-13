@@ -1,5 +1,6 @@
-import { Select2, type DeviceLogin } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Select2 } from "@/components/select2";
+import { type DeviceLogin } from "@/main-axios";
+import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 
 /** A shared host's or folder's login kept on this desktop. */

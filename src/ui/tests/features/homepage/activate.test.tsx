@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../../backend/plugins/sdk/testing";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/homepage/index";
 import { manifest as manifestJson } from "../../../../backend/features/homepage/manifest.js";
 import en from "@/locales/en.json";

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginApi, useTranslation } from "@/app-api";
 import { createWebAuthnApi } from "./webauthn-api";
 
 function apiErrorMessage(error: unknown, fallback: string): string {

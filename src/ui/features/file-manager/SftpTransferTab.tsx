@@ -1,4 +1,4 @@
-import { useSettings } from "@termix-ssh/plugin-sdk/frontend";
+import { useSettings } from "@/app-api";
 import { canBrowseFiles, hostStartPath } from "./host-settings";
 import {
   useCallback,
@@ -9,8 +9,8 @@ import {
   type MouseEvent,
 } from "react";
 import { toast } from "sonner";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import type { TranslateFn as TFunction } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
+import type { TranslateFn as TFunction } from "@/app-api";
 import {
   ArrowLeftRight,
   File as FileIcon,
@@ -18,16 +18,13 @@ import {
   RefreshCw,
   Server,
 } from "lucide-react";
-import {
-  Button,
-  Input,
-  PanePrompt,
-  useConfirm,
-  Label,
-  Select2,
-  Checkbox,
-  PanelShell,
-} from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { PanePrompt, useConfirm } from "@/components/surface/surface-scope";
+import { Label } from "@/components/label";
+import { Select2 } from "@/components/select2";
+import { Checkbox } from "@/components/checkbox";
+import { PanelShell } from "@/components/panel-layout";
 import {
   addTransferRecent,
   transferToHost,

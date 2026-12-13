@@ -9,7 +9,8 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { cn, LoadingState } from "@/plugin-host/sdk-ui";
+import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/loading-state";
 import {
   Folder,
   File,
@@ -31,7 +32,7 @@ import {
   GitCompare,
   Loader2,
 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import type { FileItem } from "./host-types";
 import type { CreateIntent } from "./file-manager-types.ts";
 import { formatFileSize } from "./file-manager-utils.ts";

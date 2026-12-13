@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, waitFor } from "@testing-library/react";
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
 }));
@@ -10,13 +10,17 @@ const getVersionInfo = vi.fn();
 const getDatabaseHealth = vi.fn(async () => ({ status: "ok" }));
 const getUptime = vi.fn(async () => ({ formatted: "1d 2h" }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/api/system-status-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getVersionInfo: (...args: unknown[]) => getVersionInfo(...args),
   getDatabaseHealth: () => getDatabaseHealth(),
+}));
+vi.mock("@/api/dashboard-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getUptime: () => getUptime(),
-  // The real one installs an interval and a visibilitychange listener; the
-  // component's first fetch happens outside it, which is all these tests need.
+}));
+vi.mock("@/lib/visible-interval", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   runVisibleInterval: () => () => {},
 }));
 

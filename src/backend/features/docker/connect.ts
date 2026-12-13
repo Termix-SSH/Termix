@@ -14,7 +14,7 @@ import type {
   PluginContext,
   PluginSshHost,
   PluginSshPromptRequest,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import type { ContainerRuntime } from "./container-runtime.js";
 import type { DockerCli } from "./docker-cli.js";
 import type { DockerSessions } from "./sessions.js";

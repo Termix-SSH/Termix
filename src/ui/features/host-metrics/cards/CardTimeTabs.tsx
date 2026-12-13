@@ -1,5 +1,5 @@
-import { cn } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { cn } from "@/lib/utils";
+import { useTranslation } from "@/app-api";
 
 export type HistoryTab = "live" | "1h" | "6h" | "24h" | "7d";
 

@@ -20,154 +20,255 @@ vi.mock("sonner", () => ({
   toast: { error: ui.toastError, success: ui.toastSuccess },
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key }),
   useSettings: () => ({ values: { alwaysShowActions: true } }),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", () => {
-  const SelectCtx = createContext<(value: string) => void>(() => {});
-  const pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
-  const toggle = ({
-    checked,
-    onCheckedChange,
-    ...rest
-  }: {
-    checked?: boolean;
-    onCheckedChange?: (checked: boolean) => void;
-    "aria-label"?: string;
-  }) => (
-    <input
-      type="checkbox"
-      aria-label={rest["aria-label"] ?? "toggle"}
-      checked={!!checked}
-      onChange={(event) => onCheckedChange?.(event.target.checked)}
-    />
-  );
-  return {
-    Input: (props: Record<string, unknown>) => <input {...props} />,
-    PasswordInput: (props: Record<string, unknown>) => <input {...props} />,
-    Textarea: (props: Record<string, unknown>) => <textarea {...props} />,
-    Switch: toggle,
-    Checkbox: toggle,
-    cn: (...parts: unknown[]) => parts.filter(Boolean).join(" "),
-    useConfirm: () => async () => ui.confirm,
-    InlineView: ({
-      open,
-      title,
-      footer,
-      children,
+// Plain stand-ins for core parts, one object shared by every module mock.
+function uiParts(): Record<string, unknown> {
+  return (uiParts.cache ??= build());
+  function build() {
+    const SelectCtx = createContext<(value: string) => void>(() => {});
+    const pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
+    const toggle = ({
+      checked,
+      onCheckedChange,
+      ...rest
     }: {
-      open: boolean;
-      title: ReactNode;
-      footer?: ReactNode;
-      children: ReactNode;
-    }) =>
-      open ? (
-        <section data-testid="view" aria-label={String(title)}>
+      checked?: boolean;
+      onCheckedChange?: (checked: boolean) => void;
+      "aria-label"?: string;
+    }) => (
+      <input
+        type="checkbox"
+        aria-label={rest["aria-label"] ?? "toggle"}
+        checked={!!checked}
+        onChange={(event) => onCheckedChange?.(event.target.checked)}
+      />
+    );
+    return {
+      Input: (props: Record<string, unknown>) => <input {...props} />,
+      PasswordInput: (props: Record<string, unknown>) => <input {...props} />,
+      Textarea: (props: Record<string, unknown>) => <textarea {...props} />,
+      Switch: toggle,
+      Checkbox: toggle,
+      cn: (...parts: unknown[]) => parts.filter(Boolean).join(" "),
+      useConfirm: () => async () => ui.confirm,
+      InlineView: ({
+        open,
+        title,
+        footer,
+        children,
+      }: {
+        open: boolean;
+        title: ReactNode;
+        footer?: ReactNode;
+        children: ReactNode;
+      }) =>
+        open ? (
+          <section data-testid="view" aria-label={String(title)}>
+            {children}
+            {footer}
+          </section>
+        ) : null,
+      FormFooter: ({
+        onCancel,
+        onSave,
+      }: {
+        onCancel: () => void;
+        onSave: () => void;
+      }) => (
+        <>
+          <button onClick={onCancel}>footer-cancel</button>
+          <button onClick={onSave}>footer-save</button>
+        </>
+      ),
+      AddButton: ({
+        label,
+        disabled,
+        onClick,
+      }: {
+        label: string;
+        disabled?: boolean;
+        onClick: () => void;
+      }) => (
+        <button disabled={disabled} onClick={onClick}>
+          {label}
+        </button>
+      ),
+      EmptyState: ({ title }: { title: string }) => <p>{title}</p>,
+      LoadingState: () => <p>loading</p>,
+      ToolbarBand: pass,
+      ListBadge: ({ children }: { children?: ReactNode }) => (
+        <span>{children}</span>
+      ),
+      PanelList: ({
+        empty,
+        children,
+      }: {
+        empty: ReactNode;
+        children?: ReactNode;
+      }) => <div>{Children.toArray(children).length ? children : empty}</div>,
+      ListRow: ({
+        title,
+        meta,
+        badges,
+        trailing,
+        children,
+        onClick,
+      }: {
+        title: string;
+        meta?: ReactNode;
+        badges?: ReactNode;
+        trailing?: ReactNode;
+        children?: ReactNode;
+        onClick: () => void;
+      }) => (
+        <div data-testid="row">
+          <button onClick={onClick}>{title}</button>
+          {meta}
+          {badges}
+          {trailing}
           {children}
-          {footer}
-        </section>
-      ) : null,
-    FormFooter: ({
-      onCancel,
-      onSave,
-    }: {
-      onCancel: () => void;
-      onSave: () => void;
-    }) => (
-      <>
-        <button onClick={onCancel}>footer-cancel</button>
-        <button onClick={onSave}>footer-save</button>
-      </>
-    ),
-    AddButton: ({
-      label,
-      disabled,
-      onClick,
-    }: {
-      label: string;
-      disabled?: boolean;
-      onClick: () => void;
-    }) => (
-      <button disabled={disabled} onClick={onClick}>
-        {label}
-      </button>
-    ),
-    EmptyState: ({ title }: { title: string }) => <p>{title}</p>,
-    LoadingState: () => <p>loading</p>,
-    ToolbarBand: pass,
-    ListBadge: ({ children }: { children?: ReactNode }) => (
-      <span>{children}</span>
-    ),
-    PanelList: ({
-      empty,
-      children,
-    }: {
-      empty: ReactNode;
-      children?: ReactNode;
-    }) => <div>{Children.toArray(children).length ? children : empty}</div>,
-    ListRow: ({
-      title,
-      meta,
-      badges,
-      trailing,
-      children,
-      onClick,
-    }: {
-      title: string;
-      meta?: ReactNode;
-      badges?: ReactNode;
-      trailing?: ReactNode;
-      children?: ReactNode;
-      onClick: () => void;
-    }) => (
-      <div data-testid="row">
-        <button onClick={onClick}>{title}</button>
-        {meta}
-        {badges}
-        {trailing}
-        {children}
-      </div>
-    ),
-    ListRowAction: ({
-      label,
-      disabled,
-      onClick,
-      children,
-    }: {
-      label: string;
-      disabled?: boolean;
-      onClick: () => void;
-      children?: ReactNode;
-    }) => (
-      <button aria-label={label} disabled={disabled} onClick={onClick}>
-        {children}
-      </button>
-    ),
-    Select: ({
-      onValueChange,
-      children,
-    }: {
-      onValueChange: (value: string) => void;
-      children: ReactNode;
-    }) => (
-      <SelectCtx.Provider value={onValueChange}>{children}</SelectCtx.Provider>
-    ),
-    SelectTrigger: pass,
-    SelectValue: () => null,
-    SelectContent: pass,
-    SelectItem: ({
-      value,
-      children,
-    }: {
-      value: string;
-      children: ReactNode;
-    }) => {
-      const pick = useContext(SelectCtx);
-      return <button onClick={() => pick(value)}>{children}</button>;
-    },
+        </div>
+      ),
+      ListRowAction: ({
+        label,
+        disabled,
+        onClick,
+        children,
+      }: {
+        label: string;
+        disabled?: boolean;
+        onClick: () => void;
+        children?: ReactNode;
+      }) => (
+        <button aria-label={label} disabled={disabled} onClick={onClick}>
+          {children}
+        </button>
+      ),
+      Select: ({
+        onValueChange,
+        children,
+      }: {
+        onValueChange: (value: string) => void;
+        children: ReactNode;
+      }) => (
+        <SelectCtx.Provider value={onValueChange}>
+          {children}
+        </SelectCtx.Provider>
+      ),
+      SelectTrigger: pass,
+      SelectValue: () => null,
+      SelectContent: pass,
+      SelectItem: ({
+        value,
+        children,
+      }: {
+        value: string;
+        children: ReactNode;
+      }) => {
+        const pick = useContext(SelectCtx);
+        return <button onClick={() => pick(value)}>{children}</button>;
+      },
+    };
+  }
+}
+uiParts.cache = undefined as Record<string, unknown> | undefined;
+vi.mock("@/components/input", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    Input: parts.Input,
+  };
+});
+vi.mock("@/components/password-input", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    PasswordInput: parts.PasswordInput,
+  };
+});
+vi.mock("@/components/textarea", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    Textarea: parts.Textarea,
+  };
+});
+vi.mock("@/components/switch", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    Switch: parts.Switch,
+  };
+});
+vi.mock("@/components/checkbox", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    Checkbox: parts.Checkbox,
+  };
+});
+vi.mock("@/lib/utils", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    cn: parts.cn,
+  };
+});
+vi.mock("@/components/surface/surface-scope", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    useConfirm: parts.useConfirm,
+    InlineView: parts.InlineView,
+  };
+});
+vi.mock("@/components/list-kit", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    FormFooter: parts.FormFooter,
+    AddButton: parts.AddButton,
+    ListBadge: parts.ListBadge,
+    PanelList: parts.PanelList,
+    ListRow: parts.ListRow,
+    ListRowAction: parts.ListRowAction,
+  };
+});
+vi.mock("@/components/empty-state", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    EmptyState: parts.EmptyState,
+  };
+});
+vi.mock("@/components/loading-state", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    LoadingState: parts.LoadingState,
+  };
+});
+vi.mock("@/components/panel-layout", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    ToolbarBand: parts.ToolbarBand,
+  };
+});
+vi.mock("@/components/select", async (importOriginal) => {
+  const parts = uiParts();
+  return {
+    ...(await importOriginal<object>()),
+    Select: parts.Select,
+    SelectTrigger: parts.SelectTrigger,
+    SelectValue: parts.SelectValue,
+    SelectContent: parts.SelectContent,
+    SelectItem: parts.SelectItem,
   };
 });
 

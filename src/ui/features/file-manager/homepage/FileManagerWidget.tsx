@@ -1,7 +1,7 @@
 import { FolderSearch } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { useHost } from "@termix-ssh/plugin-sdk/frontend";
-import { WidgetTitle } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { useHost } from "@/app-api";
+import { WidgetTitle } from "@/lib/widget-title";
 import type {
   FileManagerWidgetConfig,
   WidgetComponentProps,

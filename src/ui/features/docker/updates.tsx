@@ -1,8 +1,9 @@
 import React from "react";
 import { ArrowUpCircle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Button, StatusBadge } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
+import { StatusBadge } from "@/components/status";
 import { getErrorMessage } from "./error-message";
 import { useDockerApi } from "./docker-api";
 import type { DockerContainer, ImageUpdate } from "./types";

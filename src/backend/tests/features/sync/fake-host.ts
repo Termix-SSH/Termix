@@ -16,7 +16,7 @@ import type {
   SyncRecordInfo,
   SyncRow,
   SyncWireRow,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/backend.js";
 
 export const SERVER_USER = "srv-user";
 export const DESKTOP_USER = "desk-user";

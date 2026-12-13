@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { promisifySftpChmod } from "./sftp-promisify.js";
 import {
   execChannel,

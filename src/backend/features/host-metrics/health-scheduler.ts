@@ -1,4 +1,4 @@
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   MANAGER_CONNECTION,
   supportsMetrics,

@@ -11,7 +11,7 @@ import type {
   PluginConnectPolicyDecision,
   PluginConnectPolicyInput,
   PluginConnectPolicyProvider,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../plugins/sdk/backend.js";
 import { pluginLogger } from "../utils/logger.js";
 import { stepUpAt } from "../auth/step-up.js";
 

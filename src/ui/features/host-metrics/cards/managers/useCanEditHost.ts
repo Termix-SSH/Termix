@@ -1,4 +1,4 @@
-import { useCurrentUser, useHost } from "@termix-ssh/plugin-sdk/frontend";
+import { useCurrentUser, useHost } from "@/app-api";
 
 /**
  * Whether the user may run actions that change the host (edit access or

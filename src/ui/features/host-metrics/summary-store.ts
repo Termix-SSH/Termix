@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { useSettings } from "@termix-ssh/plugin-sdk/frontend";
+import { useSettings } from "@/app-api";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type { HostMetricsApi } from "./host-metrics-api";
 import { liveIntervalMs, mergeLive, useLiveMetrics } from "./live-metrics";

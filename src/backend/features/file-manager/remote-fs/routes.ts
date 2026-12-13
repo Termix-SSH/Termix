@@ -1,7 +1,7 @@
 import { PassThrough, Readable } from "node:stream";
 import type { Express, Request, Response } from "express";
 import Busboy from "busboy";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { detectBinary, getMimeType } from "../utils.js";
 import { contentDisposition } from "../download-routes.js";
 import {

@@ -11,36 +11,27 @@ const { createApiKeyMock } = vi.hoisted(() => ({
   createApiKeyMock: vi.fn(),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    async (importOriginal) => ({
-      ...(await importOriginal<typeof import("@/plugin-host/sdk-ui")>()),
-      createApiKey: createApiKeyMock,
-    }),
-    () => ({
-      shell: { openRailView: vi.fn() },
-    }),
-    () => ({
-      changeAppLanguage: vi.fn(),
-      normalizeLanguageCode: (code: string) => code,
-    }),
-    () => ({
-      useTheme: () => ({ theme: "dark", setTheme: vi.fn() }),
-    }),
-    () => ({ isElectron: () => false }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  createApiKey: createApiKeyMock,
+}));
+vi.mock("@/plugin-host/shell-bridge", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  shell: { openRailView: vi.fn() },
+}));
+vi.mock("@/i18n/i18n", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  changeAppLanguage: vi.fn(),
+  normalizeLanguageCode: (code: string) => code,
+}));
+vi.mock("@/components/theme-provider", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useTheme: () => ({ theme: "dark", setTheme: vi.fn() }),
+}));
+vi.mock("@/lib/electron", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isElectron: () => false,
+}));
 
 vi.mock("react-i18next", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
@@ -60,7 +51,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<

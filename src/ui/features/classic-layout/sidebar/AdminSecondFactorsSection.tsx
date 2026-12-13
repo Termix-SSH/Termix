@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Button } from "@/components/button";
+import { pluginKey } from "@/lib/plugin-i18n";
 import {
-  Button,
-  pluginKey,
   getUserSecondFactors,
   resetUserSecondFactors,
   type UserSecondFactorSummary,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/api/auth-methods-api";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { ShieldOff } from "lucide-react";
 

@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { GuacdOptions } from "./guacd-config.js";
 import type { EngineMode } from "./engine/index.js";
 import { builtinSessionId } from "./engine/index.js";

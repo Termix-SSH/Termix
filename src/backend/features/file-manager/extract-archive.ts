@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Express } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { execChannel, type SSHSession } from "./session.js";
 
 const quote = (value: string) => value.replace(/'/g, "'\"'\"'");

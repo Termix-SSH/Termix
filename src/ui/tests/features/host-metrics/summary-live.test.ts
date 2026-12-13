@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   live: null as unknown,
   calls: [] as Array<[unknown, boolean, number | null]>,
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useSettings: () => ({ values: { liveInterval: "1" } }),
 }));
 vi.mock("@/features/host-metrics/live-metrics", async (orig) => ({

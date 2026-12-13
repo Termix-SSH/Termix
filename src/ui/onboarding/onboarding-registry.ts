@@ -4,7 +4,7 @@ import type {
   OnboardingMode,
   OnboardingSection,
   OnboardingStepProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { createRegistry } from "@/lib/registry";
 import type { SlotContribution } from "@/shell/action-registry";
 import { pluginStepKey } from "@/types/onboarding";

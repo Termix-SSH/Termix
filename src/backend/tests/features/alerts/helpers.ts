@@ -6,13 +6,13 @@ import {
   createTestDb,
   type MockPluginContext,
   type TestDb,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../plugins/sdk/testing.js";
 import type {
   PluginFetchInit,
   PluginNotifyHub,
-} from "@termix-ssh/plugin-sdk/backend";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
-import { buildRefTable } from "@termix-ssh/plugin-sdk/table-builder";
+} from "../../../plugins/sdk/backend.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
+import { buildRefTable } from "../../../plugins/sdk/table-builder.js";
 import { manifest as manifestJson } from "../../../features/alerts/manifest.js";
 
 import { migrations } from "../../../features/alerts/migrations.js";

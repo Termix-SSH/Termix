@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * A bundle built by the termix-plugin CLI, loaded the way the shell loads it,
  * renders hooks against the shell's own React.
@@ -17,11 +18,11 @@ import {
   renderWithApp,
   type FrontendPluginModule,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../src/testing.js";
 import { resetPanels } from "@/shell/panel-registry";
 import { resetPluginStore } from "@/plugin-host/plugin-store";
 
-const ROOT = path.resolve(__dirname, "../../../..");
+const ROOT = path.resolve(__dirname, "../../..");
 const FIXTURE = path.join(__dirname, "fixtures", "hook-plugin");
 // Inside the repo, so the built bundle's bare imports resolve to its packages.
 const WORK = path.join(ROOT, "node_modules", ".tmp", "cli-bundle-test");

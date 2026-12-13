@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { Input, Label, InlineView, FormFooter } from "@/plugin-host/sdk-ui";
+import { Input } from "@/components/input";
+import { Label } from "@/components/label";
+import { InlineView } from "@/components/surface/surface-scope";
+import { FormFooter } from "@/components/list-kit";
 import { Package } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 
 interface CompressDialogProps {
   open: boolean;

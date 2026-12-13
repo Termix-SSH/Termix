@@ -1,10 +1,7 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import type { Client } from "ssh2";
-import {
-  execCommand,
-  execPowerShell,
-} from "@termix-ssh/plugin-sdk/host-commands";
+import { execCommand, execPowerShell } from "../../../../hosts/commands.js";
 import {
   buildPerformanceScript,
   collectPerformance,
@@ -15,7 +12,7 @@ import {
   type PerformanceSamples,
 } from "../../../../features/host-metrics/widgets/performance-collector.js";
 import { createMetricsState } from "../../../../features/host-metrics/state.js";
-vi.mock("@termix-ssh/plugin-sdk/host-commands", () => ({
+vi.mock("../../../../hosts/commands.js", () => ({
   execCommand: vi.fn(),
   execPowerShell: vi.fn(),
 }));

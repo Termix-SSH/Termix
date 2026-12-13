@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Host } from "@/plugin-host/sdk-ui";
+import { type Host } from "@/types/ui-types";
 
 const api = vi.hoisted(() => ({
   getCredentials: vi.fn(),
@@ -23,25 +23,19 @@ const remote = vi.hoisted(() => ({
   get: vi.fn(),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => api,
-    () => ({
-      getConnectedRemoteApi: vi.fn(async () => remote),
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/api/credentials-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getCredentials: api.getCredentials,
+}));
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getHostAuthOverride: api.getHostAuthOverride,
+  setHostAuthOverride: api.setHostAuthOverride,
+}));
+vi.mock("@/lib/remote-server-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getConnectedRemoteApi: vi.fn(async () => remote),
+}));
 vi.mock("sonner", () => ({ toast }));
 vi.mock("react-i18next", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
@@ -63,7 +57,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<

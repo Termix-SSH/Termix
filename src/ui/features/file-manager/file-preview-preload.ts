@@ -1,7 +1,7 @@
 import {
   markAdaptiveResourceUsed,
   runAdaptiveBackgroundTask,
-} from "@/plugin-host/sdk-ui";
+} from "@/lib/adaptive-resource-budget";
 
 export type FilePreviewKind =
   | "image"

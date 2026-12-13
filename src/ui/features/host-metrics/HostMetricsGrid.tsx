@@ -1,11 +1,8 @@
 import { useMemo, type ReactNode } from "react";
 import { CardGrid } from "@/components/card-grid";
-import {
-  appendTile,
-  type GridCardCatalogEntry,
-  type TileSlot,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { appendTile, type TileSlot } from "@/components/tile-grid";
+import { type GridCardCatalogEntry } from "@/components/card-grid/types";
+import { useTranslation } from "@/app-api";
 import { CardSettingsView } from "./card-settings";
 import {
   clampColumns,

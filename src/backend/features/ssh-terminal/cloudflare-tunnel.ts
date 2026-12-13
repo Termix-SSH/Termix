@@ -1,6 +1,6 @@
 import { Duplex } from "node:stream";
 import WebSocket, { createWebSocketStream } from "ws";
-import { isRedactedSecret } from "@termix-ssh/plugin-sdk/settings";
+import { isRedactedSecret } from "../../plugins/sdk/settings.js";
 import { HOST_KEYS } from "./settings.js";
 
 export interface CloudflareTunnelOptions {

@@ -5,7 +5,7 @@
  */
 
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import type { PluginSyncProvider } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginSyncProvider } from "../plugins/sdk/backend.js";
 import { syncLogger } from "../utils/logger.js";
 
 interface Entry {

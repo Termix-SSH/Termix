@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { SettingRow } from "@/plugin-host/sdk-ui";
+import { SettingRow } from "@/components/section-card";
 import { AdminToggle } from "@/features/classic-layout/sidebar/AdminSettingsShared";
 
 describe("AdminToggle", () => {

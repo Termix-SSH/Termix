@@ -2,8 +2,8 @@ import React from "react";
 import AudioPlayer from "react-h5-audio-player";
 import "react-h5-audio-player/lib/styles.css";
 import { Music } from "lucide-react";
-import { cn } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { cn } from "@/lib/utils";
+import { useTranslation } from "@/app-api";
 
 interface FileItem {
   name: string;

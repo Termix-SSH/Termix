@@ -4,9 +4,10 @@ import {
   useTranslation,
   useHost,
   type TabHandle as TerminalHandle,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 
-import { PluginComponent, WidgetTitle } from "@/plugin-host/sdk-ui";
+import { PluginComponent } from "@/plugin-host/component-registry";
+import { WidgetTitle } from "@/lib/widget-title";
 import { registerWidget } from "./WidgetRegistry";
 import type { SshTerminalConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";

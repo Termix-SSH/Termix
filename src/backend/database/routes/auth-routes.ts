@@ -29,7 +29,7 @@ import { appChallengeOf, bindAppChallenge } from "../../auth/app-handoff.js";
 import type {
   PluginLoginField,
   PluginSecondFactorPrompt,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { isTrustedProxyAuthEnabled } from "../../utils/trusted-proxy-auth.js";
 import { LoginMethodError, type VerifiedIdentity } from "../../auth/types.js";
 import { rememberDeviceAllowed } from "../../auth/policy.js";

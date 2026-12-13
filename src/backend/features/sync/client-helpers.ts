@@ -8,7 +8,7 @@ import type {
   SyncLinkInfo,
   SyncProxyHeader,
   SyncRemoteTarget,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import type { EngineManager } from "./engines.js";
 import type { SyncEngine } from "./engine.js";
 

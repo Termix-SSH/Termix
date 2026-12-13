@@ -1,11 +1,11 @@
 import {
   parseLive as sdkParseLive,
   type LivePrev,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../../hosts/scripts/index.js";
 import { parseSwapMeminfo } from "../../../../types/host-metrics/swap.js";
 import type { LiveSample } from "../../../../types/host-metrics/metrics.js";
 export type { LivePrev };
-export { liveCmd } from "@termix-ssh/plugin-sdk/host-scripts";
+export { liveCmd } from "../../../hosts/scripts/index.js";
 
 export function parseLive(
   stdout: string,

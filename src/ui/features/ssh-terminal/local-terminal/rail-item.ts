@@ -1,5 +1,5 @@
 import { Laptop } from "lucide-react";
-import type { RailItemContribution } from "@termix-ssh/plugin-sdk/frontend";
+import type { RailItemContribution } from "@/app-api";
 
 export const localTerminalRailItem: RailItemContribution = {
   id: "local-terminal",

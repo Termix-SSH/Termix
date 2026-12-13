@@ -1,17 +1,17 @@
+import { InlineView } from "@/components/surface/surface-scope";
 import {
-  InlineView,
   assignRoleToUser,
   linkExternalToPasswordAccount,
   removeRoleFromUser,
   unlinkExternalFromPasswordAccount,
   type Role,
   type UserRole,
-  Button,
-  Input,
-  roleLabel,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/main-axios";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { roleLabel } from "@/lib/role-label";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { AlertCircle, Eye, EyeOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";

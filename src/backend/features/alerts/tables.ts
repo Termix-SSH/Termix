@@ -8,7 +8,7 @@ import {
   text,
   timestamp,
   varchar,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 /**
  * Where a user's alerts go. The config holds webhook URLs, ntfy tokens and

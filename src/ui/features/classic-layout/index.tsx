@@ -6,7 +6,7 @@ import {
   Palette,
   Settings,
 } from "lucide-react";
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import type { TermixApp } from "@/app-api";
 import { DashboardComponent, HostTreeComponent } from "./components";
 import { PresetStep } from "./onboarding/PresetStep";
 import { AppearanceStep } from "./onboarding/AppearanceStep";

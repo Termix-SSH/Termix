@@ -1,11 +1,7 @@
 import { useMemo, useState } from "react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  FolderIconEl,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { FolderIconEl } from "@/components/folder-style";
+import { useTranslation } from "@/app-api";
 import {
   ChevronRight,
   ChevronsUpDown,

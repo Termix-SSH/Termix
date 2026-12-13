@@ -6,7 +6,7 @@ import type {
   SyncLinkPatch,
   SyncPushOp,
   SyncRow,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 export interface RemoteChange {
   seq: number;

@@ -10,15 +10,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  adoptLegacyTable,
-  defineTable,
-  id,
-  refUser,
-  text,
-} from "@termix-ssh/plugin-sdk/db";
-import { adoptTableSql } from "@termix-ssh/plugin-sdk/ddl";
-import { createMockCtx, createTestDb } from "@termix-ssh/plugin-sdk/testing";
+import { adoptLegacyTable, defineTable, id, refUser, text } from "../src/db.js";
+import { adoptTableSql } from "../src/ddl.js";
+import { createMockCtx, createTestDb } from "../src/testing.js";
 
 let root: string;
 let pluginDir: string;

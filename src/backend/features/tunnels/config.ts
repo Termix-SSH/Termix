@@ -1,7 +1,7 @@
 import type {
   PluginContext,
   PluginHostSummary,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import type {
   TunnelConfig,
   TunnelConnectRequest,

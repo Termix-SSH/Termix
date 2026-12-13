@@ -14,7 +14,7 @@ import type {
   PluginKeyboardInteractivePrompt,
   PluginSsh,
   PluginSshHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import type { TerminalLogger } from "./helpers.js";
 
 type KeyboardInteractivePrompt = PluginKeyboardInteractivePrompt;

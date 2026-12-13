@@ -2,7 +2,7 @@ import type { Terminal } from "@xterm/xterm";
 import type {
   KeybindingAction,
   KeybindingDefaultContribution,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 
 export interface KeybindingDispatchContext {
   terminal: Terminal;

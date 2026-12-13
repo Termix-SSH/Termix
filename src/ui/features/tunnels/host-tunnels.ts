@@ -2,7 +2,7 @@ import type {
   TunnelConnectRequest,
   TunnelConnection,
 } from "../../../types/tunnels/types";
-import type { PluginHostRecord } from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginHostRecord } from "@/app-api";
 import { serverTunnelName } from "../../../types/tunnels/tunnel-naming";
 
 /** Whether tunnels are turned on for a host, as its pluginSettings carry it. */

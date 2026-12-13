@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import express from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { devices, siteHosts, sites, webAccounts } from "./tables.js";
 import { createDeviceStore } from "./devices.js";
 import { createServerRouter } from "./server-routes.js";

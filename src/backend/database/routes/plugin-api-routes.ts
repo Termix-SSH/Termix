@@ -22,7 +22,7 @@ import {
   wakePlugin,
 } from "../../plugins/http.js";
 import { getRequestBasePath } from "../../utils/request-origin.js";
-import type { PluginLegacyRedirect } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginLegacyRedirect } from "../../plugins/sdk/manifest.js";
 
 const router = express.Router();
 

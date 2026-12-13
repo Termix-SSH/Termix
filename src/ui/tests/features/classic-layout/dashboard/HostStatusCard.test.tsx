@@ -19,7 +19,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<
@@ -39,7 +39,7 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
 });
 
 import { HostStatusCard } from "@/features/classic-layout/dashboard/DashboardTab";
-import type { Host } from "@/plugin-host/sdk-ui";
+import { type Host } from "@/types/ui-types";
 import {
   registerHostAction,
   registerSlotContribution,
@@ -187,7 +187,8 @@ describe("host row data slots", () => {
   afterEach(() => resetActionRegistry());
 
   it("draws another plugin's row values and badge as data, no component needed", async () => {
-    const { renderWithApp } = await import("@termix-ssh/plugin-sdk/testing");
+    const { renderWithApp } =
+      await import("../../../../../backend/plugins/sdk/testing");
     const seen: Array<Record<string, unknown>> = [];
     await renderWithApp(
       {

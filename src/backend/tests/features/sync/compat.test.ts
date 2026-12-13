@@ -18,12 +18,12 @@ import type { Server } from "http";
 import type { AddressInfo } from "net";
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMockCtx } from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import { createMockCtx } from "../../../plugins/sdk/testing.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import type {
   PluginSyncHost,
   SyncPushOp,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/backend.js";
 import { manifest as manifestJson } from "../../../features/sync/manifest.js";
 import { activate } from "../../../features/sync/activate.js";
 import { EngineManager } from "../../../features/sync/engines.js";

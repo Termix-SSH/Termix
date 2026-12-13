@@ -1,28 +1,26 @@
+import { useConfirm } from "@/components/surface/surface-scope";
+import { getTabType, isPersistentTabType } from "@/shell/tab-registry";
+import { ComponentSlot } from "@/shell/ActionSlot";
 import {
-  useConfirm,
-  getTabType,
-  isPersistentTabType,
-  ComponentSlot,
   getActiveSessions,
   deleteOpenTab,
   type ActiveSessionInfo,
   type OpenTabRecord,
-  tabIcon,
-  getSessionTimeoutMinutes,
-  type Tab,
-  type TabType,
-  EmptyState,
+} from "@/main-axios";
+import { tabIcon } from "@/shell/tabUtils";
+import { getSessionTimeoutMinutes } from "@/api/open-tabs-api";
+import { type Tab, type TabType } from "@/types/ui-types";
+import { EmptyState } from "@/components/empty-state";
+import {
   Facts,
   GroupHeading,
   PanelSearch,
-  ListBadge,
-  ListRow,
-  ListRowAction,
-  usePageVisibleInterval,
-  useAdaptivePolling,
   ToolbarBand,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/panel-layout";
+import { ListBadge, ListRow, ListRowAction } from "@/components/list-kit";
+import { usePageVisibleInterval } from "@/hooks/use-page-visible-interval";
+import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
+import { useTranslation } from "@/app-api";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { ExternalLink, Plug, X, Pencil, Check } from "lucide-react";
 

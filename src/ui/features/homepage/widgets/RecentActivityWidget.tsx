@@ -1,17 +1,14 @@
 import { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
-import {
-  useTranslation,
-  activityTarget,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation, activityTarget } from "@/app-api";
 
+import { WidgetTitle } from "@/lib/widget-title";
 import {
-  WidgetTitle,
   getRecentActivity,
-  runVisibleInterval,
   type RecentActivityItem,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+} from "@/api/dashboard-api";
+import { runVisibleInterval } from "@/lib/visible-interval";
+import { LoadingState } from "@/components/loading-state";
 import { registerWidget } from "./WidgetRegistry";
 import type {
   RecentActivityConfig,

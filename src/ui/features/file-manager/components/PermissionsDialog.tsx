@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Input, InlineView, Checkbox, FormFooter } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Input } from "@/components/input";
+import { InlineView } from "@/components/surface/surface-scope";
+import { Checkbox } from "@/components/checkbox";
+import { FormFooter } from "@/components/list-kit";
+import { useTranslation } from "@/app-api";
 import { Lock } from "lucide-react";
 
 interface FileItem {

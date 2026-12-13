@@ -3,8 +3,9 @@ import {
   useSettings,
   useTranslation,
   type OnboardingStepProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { Button, Input } from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { getGuacdStatus, type RemoteDesktopStatus } from "./guacamole-api";
 

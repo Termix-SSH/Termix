@@ -1,7 +1,7 @@
 import type {
   PluginSyncHost,
   SyncLinkInfo,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { SyncEngine } from "./engine.js";
 import type { EngineLog } from "./engine-parts.js";
 

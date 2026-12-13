@@ -1,14 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import type {
-  CompanionProps,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { CompanionProps, TermixApp } from "@/app-api";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../../backend/plugins/sdk/testing";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/snippets/index";
 import { SnippetsCompanion } from "@/features/snippets/SnippetsCompanion";
 import { manifest as manifestJson } from "../../../../backend/features/snippets/manifest.js";
@@ -17,9 +14,8 @@ const locales = featureStringsJson.features["snippets"];
 
 const send = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => true));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@termix-ssh/plugin-sdk/frontend")>();
+vi.mock("@/app-api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/app-api")>();
   return {
     ...actual,
     invokeAction: (id: string, ...args: unknown[]) =>

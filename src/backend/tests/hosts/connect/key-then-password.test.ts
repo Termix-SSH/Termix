@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { generateSshKeyPair } from "../../../../../packages/plugin-sdk/src/ssh-keys.js";
+import { generateSshKeyPair } from "../../../plugins/sdk/ssh-keys.js";
 import ssh2 from "ssh2";
 
 const { Client, Server } = ssh2;

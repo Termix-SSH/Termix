@@ -1,5 +1,5 @@
 import type { Express, Request, Response } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { getMimeType } from "./utils.js";
 import { createDownloadStream } from "./download-stream.js";
 import { isPermissionDenied, pipeCommandDownload } from "./command-download.js";

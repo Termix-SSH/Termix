@@ -7,11 +7,11 @@ import {
   waitFor,
 } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { SurfaceScope } from "@/plugin-host/sdk-ui";
+import { SurfaceScope } from "@/components/surface/surface-scope";
 import { SudoPasswordDialog } from "@/features/file-manager/SudoPasswordDialog";
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@termix-ssh/plugin-sdk/frontend")>()),
+vi.mock("@/app-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 

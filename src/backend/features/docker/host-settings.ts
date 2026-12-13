@@ -1,7 +1,7 @@
 import type {
   PluginContext,
   PluginSshHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { type ContainerRuntime } from "./container-runtime.js";
 import {
   cliFromSettings,

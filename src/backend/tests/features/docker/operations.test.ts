@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { parseManifest } from "@termix-ssh/plugin-sdk/manifest";
+import { parseManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest } from "../../../features/docker/manifest.js";
 import { startServer, type TestServer } from "./server.js";
 

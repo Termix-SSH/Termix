@@ -10,7 +10,7 @@ import { act, render } from "@testing-library/react";
 import type {
   FrontendPluginModule,
   RenderWithAppOptions,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../backend/plugins/sdk/testing";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { createFrameXhr } from "@/plugin-frame/net";

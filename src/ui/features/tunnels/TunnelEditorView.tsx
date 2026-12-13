@@ -1,11 +1,8 @@
 import { useState } from "react";
 import { Network } from "lucide-react";
-import {
-  useToast,
-  useTranslation,
-  type PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { FormFooter, InlineView, useConfirm } from "@/plugin-host/sdk-ui";
+import { useToast, useTranslation, type PluginHostRecord } from "@/app-api";
+import { FormFooter } from "@/components/list-kit";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import type { TunnelConnection } from "../../../types/tunnels/types";
 import { newTunnel, TunnelForm } from "./TunnelForm";
 import { apiErrorMessage } from "./api";

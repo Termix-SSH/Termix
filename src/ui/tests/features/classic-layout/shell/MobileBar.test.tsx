@@ -20,7 +20,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<
@@ -38,28 +38,15 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => ({
-      usePermissions: () => ({ has: () => true, loaded: true }),
-    }),
-    () => ({
-      getUserPreferences: vi.fn(async () => ({})),
-      saveUserPreferences: vi.fn(async () => undefined),
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/hooks/use-permissions", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePermissions: () => ({ has: () => true, loaded: true }),
+}));
+vi.mock("@/api/open-tabs-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getUserPreferences: vi.fn(async () => ({})),
+  saveUserPreferences: vi.fn(async () => undefined),
+}));
 import {
   MobileBar,
   pickPrimaryItems,

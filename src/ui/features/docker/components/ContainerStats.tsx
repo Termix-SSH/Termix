@@ -1,13 +1,11 @@
 import { getErrorMessage } from "../error-message";
-import {
-  EmptyState,
-  LoadingState,
-  NoticePanel,
-  SectionCard,
-  StatTile,
-  TileWall,
-  useAdaptivePolling,
-} from "@/plugin-host/sdk-ui";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
+import { NoticePanel } from "@/components/notice-panel";
+import { SectionCard } from "@/components/section-card";
+import { StatTile } from "@/components/stat-tile";
+import { TileWall } from "@/components/tile-grid";
+import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import type { DockerStats } from "../types";
 import React from "react";
 import {
@@ -19,7 +17,7 @@ import {
   Network,
 } from "lucide-react";
 import { useDockerApi } from "../docker-api";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { DockerBadge } from "./ContainerCard.tsx";
 
 interface ContainerStatsProps {

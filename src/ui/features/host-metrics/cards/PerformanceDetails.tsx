@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
-import {
-  LineChart,
-  Sparkline,
-  type LineChartSeries,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { LineChart, type LineChartSeries } from "@/components/charts/LineChart";
+import { Sparkline } from "@/components/charts";
+import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { useMetricsClock, useSmoothSeries } from "./SmoothCharts";
 import { ChartPlaceholder } from "./ChartPlaceholder";

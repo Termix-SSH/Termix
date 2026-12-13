@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   isLive,
   parseAnnouncement,

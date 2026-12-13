@@ -1,17 +1,15 @@
 import { useMemo, useState } from "react";
-import { useHosts, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useHosts, useTranslation } from "@/app-api";
 import { Code2, FileText, Server, Zap } from "lucide-react";
 import { rowPress } from "./row-press";
-import {
-  Checkbox,
-  FormFooter,
-  InlineView,
-  Input,
-  PanelSearch,
-  SectionCard,
-  Select2,
-  Textarea,
-} from "@/plugin-host/sdk-ui";
+import { Checkbox } from "@/components/checkbox";
+import { FormFooter } from "@/components/list-kit";
+import { InlineView } from "@/components/surface/surface-scope";
+import { Input } from "@/components/input";
+import { PanelSearch } from "@/components/panel-layout";
+import { SectionCard } from "@/components/section-card";
+import { Select2 } from "@/components/select2";
+import { Textarea } from "@/components/textarea";
 import { parseHostFilter, type Snippet } from "./types";
 import { extractSecretNames } from "../../../types/snippets/variables.js";
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { type TestDb } from "@termix-ssh/plugin-sdk/testing";
+import { type TestDb } from "../../../plugins/sdk/testing.js";
 import { createHistoryDb } from "./helpers";
 
 // command_history as core's SQLite bootstrap created it before 2.9.0, plus the

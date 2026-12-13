@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useShell, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useShell, useTranslation } from "@/app-api";
 import {
   getSessionHandle,
   getSessionInfo,

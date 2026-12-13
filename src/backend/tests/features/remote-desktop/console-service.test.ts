@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { createConsoleService } from "../../../features/remote-desktop/console-service.js";
 import type { RemoteSessions } from "../../../features/remote-desktop/sessions.js";
 import { GuacamoleTokenService } from "../../../features/remote-desktop/token-service.js";

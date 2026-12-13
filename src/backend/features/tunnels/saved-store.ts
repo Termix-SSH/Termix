@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { PluginDatabase } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginDatabase } from "../../plugins/sdk/backend.js";
 import type { TunnelConnection } from "./types.js";
 import { readTunnelConnections } from "./connections.js";
 

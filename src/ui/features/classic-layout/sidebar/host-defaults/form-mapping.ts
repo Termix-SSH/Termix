@@ -13,7 +13,7 @@ import {
   findCoreHostDefault,
   splitDefaultKey,
   type DefaultOverrides,
-} from "@/plugin-host/sdk-ui";
+} from "@/types/host-defaults";
 import type { HostEditorForm } from "../HostEditorData";
 
 type Form = HostEditorForm;

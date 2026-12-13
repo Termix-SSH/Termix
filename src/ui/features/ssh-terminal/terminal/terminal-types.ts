@@ -1,5 +1,5 @@
 import type { ToolEntry } from "../terminal-tools/ToolsMenu";
-import type { HostSshOptions } from "@termix-ssh/plugin-sdk/frontend";
+import type { HostSshOptions } from "@/app-api";
 
 export interface TerminalHostConfig {
   id?: number;

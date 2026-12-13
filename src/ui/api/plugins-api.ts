@@ -3,8 +3,8 @@ import type { ChoiceAdjustment, PluginChoice } from "@/types/plugin-onboarding";
 import type {
   ChangelogRelease,
   ReleaseNotes,
-} from "@termix-ssh/plugin-sdk/changelog";
-import type { PluginEnvVar } from "@termix-ssh/plugin-sdk/docs";
+} from "../../backend/plugins/sdk/changelog";
+import type { PluginEnvVar } from "../../backend/plugins/sdk/docs";
 
 export type { PluginChoice };
 
@@ -110,7 +110,7 @@ export interface PluginContributions {
 export {
   isRedactedSecret,
   type RedactedSecret,
-} from "@termix-ssh/plugin-sdk/settings";
+} from "../../backend/plugins/sdk/settings";
 
 export type PluginSettingsValues = Record<string, unknown>;
 

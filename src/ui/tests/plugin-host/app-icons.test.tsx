@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { createElement, type ComponentType } from "react";
 import { Power } from "lucide-react";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../../backend/plugins/sdk/manifest";
 import { createPluginApp } from "@/plugin-host/app";
 import { withIconBoundary } from "@/plugin-host/scope";
 import {

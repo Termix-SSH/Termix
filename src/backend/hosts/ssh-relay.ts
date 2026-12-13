@@ -13,7 +13,7 @@
 import net from "node:net";
 import type { Duplex } from "node:stream";
 import { createWebSocketStream, type WebSocket } from "ws";
-import type { PluginWebSocketConnection } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginWebSocketConnection } from "../plugins/sdk/backend.js";
 import { resolveHostById, resolveHostBySyncId } from "./host-resolver.js";
 import { openSshTransport } from "./connect/transport.js";
 import type { MutableConnectConfig, SshConnectHost } from "./connect/types.js";

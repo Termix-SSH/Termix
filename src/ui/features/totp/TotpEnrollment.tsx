@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { copyToClipboard } from "@/lib/clipboard";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginApi, useTranslation } from "@/app-api";
 import { apiErrorMessage } from "./totp-input";
 import { docsUrl } from "./docs";
 

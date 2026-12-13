@@ -66,15 +66,21 @@ vi.mock("guacamole-common-js", async (importOriginal) => {
   };
 });
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/ui", async (importOriginal) => ({
+vi.mock("@/lib/electron", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isElectron: () => false,
+}));
+vi.mock("@/lib/base-path", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getBasePath: () => "",
+}));
+vi.mock("@/lib/connection-origin", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   resolveConnectionOrigin: async () => "remote",
 }));
 

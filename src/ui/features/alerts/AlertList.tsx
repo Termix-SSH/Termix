@@ -8,14 +8,14 @@ import {
   OctagonAlert,
   Trash2,
 } from "lucide-react";
-import { useTabs, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTabs, useTranslation } from "@/app-api";
 import {
   ListBadge,
   ListRow,
   ListRowAction,
-  cn,
   type ListRowTone,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/list-kit";
+import { cn } from "@/lib/utils";
 import {
   ANNOUNCEMENT_SOURCE,
   type AlertItem,

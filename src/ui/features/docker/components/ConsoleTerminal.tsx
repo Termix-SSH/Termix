@@ -1,22 +1,21 @@
 import "@xterm/xterm/css/xterm.css";
 import { getErrorMessage } from "../error-message";
+import { Button } from "@/components/button";
 import {
-  Button,
   ConnectionLogProvider,
-  ConnectionScreen,
-  RobustClipboardProvider,
-  Select2,
-  cn,
-  copyToClipboard,
-  isElectron,
-  pluginWsUrl,
-  readFromClipboard,
-  resolveConnectionOrigin,
-  useAppTheme as useTheme,
   useConnectionLog,
-  NoticePanel,
-  ToolbarBand,
-} from "@/plugin-host/sdk-ui";
+} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { RobustClipboardProvider } from "@/lib/clipboard-provider";
+import { Select2 } from "@/components/select2";
+import { cn } from "@/lib/utils";
+import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
+import { isElectron } from "@/lib/electron";
+import { pluginWsUrl } from "@/lib/plugin-transport";
+import { resolveConnectionOrigin } from "@/lib/connection-origin";
+import { useTheme } from "@/components/theme-provider";
+import { NoticePanel } from "@/components/notice-panel";
+import { ToolbarBand } from "@/components/panel-layout";
 import type { DockerHost } from "../types";
 import { useConsoleLook, type ConsoleLook } from "./console-look";
 import React from "react";
@@ -32,10 +31,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import {
-  useTranslation,
-  useConnectionRetry,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation, useConnectionRetry } from "@/app-api";
 
 function applyConsoleLook(
   terminal: NonNullable<ReturnType<typeof useXTerm>["instance"]>,

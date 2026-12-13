@@ -9,7 +9,7 @@ import type {
   PluginLoginField,
   PluginSecondFactorPrompt,
   PluginWebAuthnOptions,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../plugins/sdk/backend.js";
 
 const MAX_FIELDS = 6;
 const NAME = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;

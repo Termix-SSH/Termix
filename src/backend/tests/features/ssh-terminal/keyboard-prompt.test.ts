@@ -4,7 +4,7 @@ import type {
   PluginKeyboardInteractiveDecision,
   PluginKeyboardInteractivePrompt,
   PluginSshHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/backend.js";
 import { SSHAuthManager } from "../../../features/ssh-terminal/keyboard-prompt.js";
 
 /**

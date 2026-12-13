@@ -39,22 +39,37 @@ const homepageApi = vi.hoisted(() => ({
 }));
 vi.mock("@/features/homepage/api", () => homepageApi);
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
   usePluginUiPreferences: () => ({ values: saved.prefs, set: saved.set }),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getSSHHosts: async () => [],
+  getUserInfo: async () => ({ is_admin: true }),
+}));
+vi.mock("@/api/dashboard-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getUptime: async () => ({ formatted: "1d" }),
+  getRecentActivity: async () => [],
+}));
+vi.mock("@/api/system-status-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getVersionInfo: async () => ({ localVersion: "27.1.0" }),
   getDatabaseHealth: async () => ({ status: "ok" }),
-  getRecentActivity: async () => [],
+}));
+vi.mock("@/api/credentials-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getCredentials: async () => [],
-  getUserInfo: async () => ({ is_admin: true }),
+}));
+vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useUiPreferencesContext: () => ({ loaded: true }),
+}));
+vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useServerStatus: () => ({ statuses: {}, getStatus: () => undefined }),
   useServerStatusMeta: () => ({ initialLoadComplete: true }),
 }));

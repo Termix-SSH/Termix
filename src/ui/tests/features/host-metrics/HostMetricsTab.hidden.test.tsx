@@ -61,16 +61,15 @@ vi.mock("@/features/host-metrics/host-metrics-api", async (importOriginal) => ({
 const poll = vi.hoisted(() => ({
   fn: null as null | (() => Promise<boolean>),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
+vi.mock("@/lib/adaptive-polling", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  logActivity: vi.fn(async () => undefined),
   runAdaptivePolling: (fn: () => Promise<boolean>) => {
     poll.fn = fn;
     return () => {};
   },
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useSettings: () => ({ values: { backgroundGraceS: "0" } }),
 }));

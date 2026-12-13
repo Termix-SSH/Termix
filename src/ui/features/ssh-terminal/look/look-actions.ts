@@ -1,4 +1,4 @@
-import type { PluginHostRecord } from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginHostRecord } from "@/app-api";
 import {
   TERMINAL_THEMES,
   resolveTerminalFontFamily,

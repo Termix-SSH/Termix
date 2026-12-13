@@ -10,7 +10,7 @@
 // cannot turn the transfer bridge into an HTTP client.
 
 import { getSessionOrigin, fileManagerApi } from "./client";
-import { getDeviceId } from "@/plugin-host/sdk-ui";
+import { getDeviceId } from "@/lib/device-id";
 import { subscribeLocalEvents } from "../lib/local-events";
 import type { LocalFsResult, LocalTransferOrigin } from "../local-types";
 

@@ -1,12 +1,11 @@
+import { FakeSwitch } from "@/components/section-card";
+import { Button } from "@/components/button";
 import {
-  FakeSwitch,
-  Button,
   useAreaPreferences,
   useUiPreferencesContext,
-  moveRailItem,
-  useRailItems,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/contexts/UiPreferencesContext";
+import { moveRailItem, useRailItems } from "@/sidebar/rail-items";
+import { useTranslation } from "@/app-api";
 import { ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
 import { PluginIcon } from "../plugin-icon";
 

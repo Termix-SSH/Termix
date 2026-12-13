@@ -1,4 +1,4 @@
-import { SurfaceScope } from "@/plugin-host/sdk-ui";
+import { SurfaceScope } from "@/components/surface/surface-scope";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   fireEvent,
@@ -42,8 +42,8 @@ const sonnerToast = vi.hoisted(() => {
 });
 vi.mock("sonner", () => ({ toast: sonnerToast }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@termix-ssh/plugin-sdk/frontend")>()),
+vi.mock("@/app-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) =>
       opts?.count !== undefined ? `${key}:${opts.count}` : key,

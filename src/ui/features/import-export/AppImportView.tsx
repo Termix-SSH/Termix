@@ -7,24 +7,15 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { toast } from "sonner";
-import {
-  useTranslation,
-  type PluginApiClient,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
-  FormFooter,
-  InlineView,
-  Input,
-  ListRow,
-  LoadingState,
-  PanelList,
-  SectionCard,
-  SelectField,
-  SwitchRow,
-  TextField,
-  getErrorMessage,
-} from "@/plugin-host/sdk-ui";
+import { useTranslation, type PluginApiClient } from "@/app-api";
+import { Button } from "@/components/button";
+import { FormFooter, ListRow, PanelList } from "@/components/list-kit";
+import { InlineView } from "@/components/surface/surface-scope";
+import { Input } from "@/components/input";
+import { LoadingState } from "@/components/loading-state";
+import { SectionCard } from "@/components/section-card";
+import { SelectField, SwitchRow, TextField } from "@/components/form-fields";
+import { getErrorMessage } from "@/lib/error-message";
 import {
   APP_FORMATS,
   readImportFiles,

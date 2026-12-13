@@ -1,17 +1,12 @@
+import { Button } from "@/components/button";
 import {
-  Button,
   HostDefaultBadge,
-  Input,
-  SectionCard,
-  SettingRow,
-  FakeSwitch,
   useIsDefaultsEditor,
-} from "@/plugin-host/sdk-ui";
+} from "@/lib/host-defaults-context";
+import { Input } from "@/components/input";
+import { SectionCard, SettingRow, FakeSwitch } from "@/components/section-card";
 import { useState } from "react";
-import {
-  useTranslation,
-  type HostEditorSectionProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 import { HardDrive, LayoutDashboard, Plus, Server, Trash2 } from "lucide-react";
 
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";

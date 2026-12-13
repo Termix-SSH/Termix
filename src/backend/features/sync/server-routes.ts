@@ -5,7 +5,7 @@
  */
 
 import express, { type Request, type Response } from "express";
-import type { PluginSyncHost } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginSyncHost } from "../../plugins/sdk/backend.js";
 import {
   SYNC_PROTOCOL_VERSION,
   readClientType,

@@ -3,9 +3,9 @@ import { renderHook } from "@testing-library/react";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import { usePluginComponent } from "@termix-ssh/plugin-sdk/frontend";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../../backend/plugins/sdk/testing";
+import { usePluginComponent } from "@/app-api";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/classic-layout/index";
 import { manifest as manifestJson } from "../../../../backend/features/classic-layout/manifest";
 import en from "@/locales/en.json";

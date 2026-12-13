@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  usePermission,
-  usePluginApi,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { StatTile, TileWall } from "@/plugin-host/sdk-ui";
+import { usePermission, usePluginApi, useTranslation } from "@/app-api";
+import { StatTile } from "@/components/stat-tile";
+import { TileWall } from "@/components/tile-grid";
 import type { HostContainerSummary } from "./DockerHostsCard";
 
 const POLL_MS = 60_000;

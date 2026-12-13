@@ -2,7 +2,7 @@ import React from "react";
 import { DraggableWindow } from "./DraggableWindow.tsx";
 import { DiffViewer } from "./DiffViewer.tsx";
 import { useWindowManager } from "./WindowManager.tsx";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import type { FileItem, SSHHost } from "../host-types";
 
 interface DiffWindowProps {

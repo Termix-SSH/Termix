@@ -6,11 +6,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import {
-  useSettings,
-  useTranslation,
-  type PanelProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useSettings, useTranslation, type PanelProps } from "@/app-api";
 import {
   Braces,
   ChevronDown,
@@ -27,28 +23,27 @@ import {
   Play,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { Textarea } from "@/components/textarea";
+import { Checkbox } from "@/components/checkbox";
+import { EmptyState } from "@/components/empty-state";
+import { Facts, ToolbarBand } from "@/components/panel-layout";
 import {
-  Button,
-  Input,
-  Textarea,
-  Checkbox,
-  EmptyState,
-  Facts,
   FormFooter,
-  InlineView,
   ListBadge,
   ListRow,
   ListRowAction,
   PanelList,
-  TextAreaField,
-  TextField,
-  useConfirm,
+} from "@/components/list-kit";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { TextAreaField, TextField } from "@/components/form-fields";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  ToolbarBand,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/dropdown-menu";
 import { PanelToolbar as Toolbar } from "@/components/panel-layout";
 import {
   MacroTimeoutError,

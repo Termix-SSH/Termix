@@ -15,8 +15,8 @@ import type {
   StandaloneViewProps,
   TabProps,
   TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { isElectron } from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { isElectron } from "@/lib/electron";
 import { localTerminalRailItem } from "./local-terminal/rail-item";
 
 import {

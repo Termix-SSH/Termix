@@ -2,7 +2,7 @@ import type { Request, Response, Router } from "express";
 import type {
   PluginContext,
   PluginSshHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { answerConnect, startConnect } from "./connect.js";
 import {
   CONTAINER_ACTIONS,
@@ -13,7 +13,7 @@ import {
   parseRuntimeVersion,
   statsFormat,
   type ContainerAction,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../hosts/scripts/index.js";
 import { containerCommand } from "./docker-cli.js";
 
 const SUDO_FAILED_RE =

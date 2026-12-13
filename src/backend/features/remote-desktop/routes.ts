@@ -4,7 +4,7 @@ import { launchNativeRdp } from "./native-rdp.js";
 import net from "net";
 import path from "path";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   isServerOwnedSetting,
   VIEW_ONLY_SETTING,

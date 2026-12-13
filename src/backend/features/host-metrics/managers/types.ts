@@ -3,7 +3,7 @@ import type { RequestHandler } from "express";
 import type {
   PluginHostShareLevel,
   PluginOperations,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/backend.js";
 import type { HostMetricsRepository } from "../repository.js";
 import type { MetricsLogger } from "../log.js";
 import type { HealthRecorder } from "./health.js";

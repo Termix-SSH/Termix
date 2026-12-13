@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { useXTerm } from "react-xtermjs";
 import { FitAddon } from "@xterm/addon-fit";
 import { loadRendererAddons } from "./terminal-renderers";
-import { pluginWsUrl } from "@/plugin-host/sdk-ui";
+import { pluginWsUrl } from "@/lib/plugin-transport";
 
 /** The slot session sharing draws a shared terminal through. */
 export const GUEST_TERMINAL_SLOT = "session.terminalView";

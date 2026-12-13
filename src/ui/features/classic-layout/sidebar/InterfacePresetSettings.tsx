@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { Button } from "@/components/button";
+import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { applyPresetSideEffects } from "@/lib/apply-ui-preset";
+import { pluginName } from "@/lib/plugin-i18n";
+import { usePluginStore } from "@/plugin-host/plugin-store";
 import {
-  useConfirm,
-  Button,
-  useUiPreferencesContext,
-  applyPresetSideEffects,
-  pluginName,
-  usePluginStore,
   UI_AREA_KEYS,
   type UiAreaKey,
   type UiPreset,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/types/ui-preferences";
+import { useTranslation } from "@/app-api";
 import {
   Check,
   Gauge,

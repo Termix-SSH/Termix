@@ -1,10 +1,10 @@
 import type { RawData } from "ws";
-import type { PluginLogger } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginLogger } from "../../plugins/sdk/backend.js";
 
 export {
   CONTAINER_ID_RE,
   DOCKER_TIMESTAMP_RE,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../hosts/scripts/index.js";
 
 export function getErrorMessage(
   error: unknown,

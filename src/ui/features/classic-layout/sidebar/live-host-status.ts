@@ -1,4 +1,5 @@
-import type { Host, HostFolder, StatusValue } from "@/plugin-host/sdk-ui";
+import { type Host, type HostFolder } from "@/types/ui-types";
+import { type StatusValue } from "@/lib/server-status-store";
 import { isFolder } from "./tree/visible-rows";
 
 /**

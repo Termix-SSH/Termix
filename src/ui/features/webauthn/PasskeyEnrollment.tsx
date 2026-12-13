@@ -5,7 +5,7 @@ import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { Select2 } from "@/components/select2";
 import { useConfirm } from "@/components/surface/surface-scope";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginApi, useTranslation } from "@/app-api";
 import {
   createWebAuthnApi,
   type WebAuthnCredentialSummary,

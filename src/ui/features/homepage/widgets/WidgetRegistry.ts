@@ -2,7 +2,7 @@ import {
   getExtension,
   useExtensions,
   type ExtensionContribution,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { useMemo } from "react";
 import type { WidgetTypeDefinition, WidgetTypeId } from "../types.js";
 

@@ -1,17 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, ChevronsUpDown, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import {
-  useCurrentUser,
-  usePluginApi,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+import { useCurrentUser, usePluginApi, useTranslation } from "@/app-api";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { useConfirm } from "@/components/surface/surface-scope";
 
 interface DesktopAccount {
   id: string;

@@ -1,11 +1,11 @@
-import { Select2 } from "@/plugin-host/sdk-ui";
+import { Select2 } from "@/components/select2";
 import {
   useTranslation,
   type KeybindingAction,
   type KeybindingActionEditorProps,
   type KeybindingRunContext,
   type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { fetchSnippet, runInSession } from "./run-flows";
 import { useSnippetOptions } from "./use-snippet-options";
 

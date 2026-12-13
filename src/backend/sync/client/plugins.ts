@@ -15,7 +15,7 @@ import semver from "semver";
 import {
   resolvePluginDesktopMode,
   type PluginDesktopMode,
-} from "@termix-ssh/plugin-sdk/manifest";
+} from "../../plugins/sdk/manifest.js";
 import { syncLogger } from "../../utils/logger.js";
 import { sendCoreAlert } from "../../notify/core-notify.js";
 import {

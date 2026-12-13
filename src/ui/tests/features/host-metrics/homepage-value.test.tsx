@@ -3,7 +3,7 @@ import { cleanup, renderHook } from "@testing-library/react";
 
 const summary = vi.hoisted(() => ({ value: null as unknown }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   usePermission: () => true,
 }));

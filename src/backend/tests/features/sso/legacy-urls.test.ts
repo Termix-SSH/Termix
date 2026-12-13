@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateManifest } from "@termix-ssh/plugin-sdk/manifest";
+import { validateManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest } from "../../../features/sso/manifest.js";
 
 // Old URLs something outside Termix still calls keep reaching the plugin.

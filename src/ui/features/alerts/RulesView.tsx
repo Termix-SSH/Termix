@@ -1,27 +1,28 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Pencil, Trash2, Route } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
+import { Checkbox } from "@/components/checkbox";
+import { Input } from "@/components/input";
 import {
-  Checkbox,
-  Input,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Switch,
-  useConfirm,
-  InlineView,
+} from "@/components/select";
+import { Switch } from "@/components/switch";
+import { useConfirm, InlineView } from "@/components/surface/surface-scope";
+import {
   AddButton,
-  EmptyState,
   FormFooter,
   ListRow,
   ListRowAction,
   PanelList,
-  LoadingState,
-  ToolbarBand,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/list-kit";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
+import { ToolbarBand } from "@/components/panel-layout";
 import {
   SEVERITIES,
   type AlertRule,

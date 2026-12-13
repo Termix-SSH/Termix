@@ -1,7 +1,7 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocketServer } from "ws";
-import type { SyncLinkInfo } from "@termix-ssh/plugin-sdk/backend";
+import type { SyncLinkInfo } from "../../../plugins/sdk/backend.js";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createDefaultOriginReader,

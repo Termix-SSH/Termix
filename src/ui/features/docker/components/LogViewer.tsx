@@ -1,18 +1,15 @@
 import { getErrorMessage } from "../error-message";
-import {
-  Button,
-  Select2,
-  cn,
-  copyToClipboard,
-  useAdaptivePolling,
-  PanelSearch,
-  ToolbarBand,
-} from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { Select2 } from "@/components/select2";
+import { cn } from "@/lib/utils";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
+import { PanelSearch, ToolbarBand } from "@/components/panel-layout";
 import type { DockerLogOptions } from "../types";
 import React from "react";
 import { Clock, Copy, Download, Radio, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { useDockerApi } from "../docker-api";
 
 interface LogViewerProps {

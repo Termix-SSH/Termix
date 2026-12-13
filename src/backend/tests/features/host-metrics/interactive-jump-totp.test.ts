@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PluginSsh } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginSsh } from "../../../plugins/sdk/backend.js";
 import { startInteractive } from "../../../features/host-metrics/interactive.js";
 import type { MetricsHost } from "../../../features/host-metrics/helpers.js";
 

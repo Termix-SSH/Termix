@@ -1,4 +1,4 @@
-import type { PluginFetch } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginFetch } from "../../../plugins/sdk/backend.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { startServer, type TestServer } from "./helpers";
 

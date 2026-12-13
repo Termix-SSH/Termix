@@ -8,7 +8,7 @@ import type {
   PluginContext,
   PluginLocalResponse,
   PluginWebSocketConnection,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 // The desktop app's own disk, for the dual-pane file manager and the external
 // editor. Everything here is refused outside the desktop app. The plugin

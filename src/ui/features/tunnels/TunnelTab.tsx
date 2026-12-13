@@ -20,25 +20,21 @@ import {
   useToast,
   useTranslation,
   type PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
+import { Button } from "@/components/button";
+import { AddButton, ListRow, ListBadge } from "@/components/list-kit";
+import { Card } from "@/components/card";
+import { DataView, type DataColumn } from "@/components/data-view";
+import { EmptyState } from "@/components/empty-state";
 import {
-  Button,
-  AddButton,
-  Card,
-  DataView,
-  EmptyState,
   GroupHeading,
   PanelSearch,
   PanelShell,
   Segmented,
-  InlineView,
-  ListRow,
   ViewToggle,
-  type DataColumn,
-  StatusBadge,
-  ListBadge,
-  type StatusTone,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/panel-layout";
+import { InlineView } from "@/components/surface/surface-scope";
+import { StatusBadge, type StatusTone } from "@/components/status";
 import type {
   TunnelConnection,
   TunnelStatus,

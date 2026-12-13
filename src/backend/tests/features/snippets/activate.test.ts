@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import express from "express";
-import { createMockCtx, type TestDb } from "@termix-ssh/plugin-sdk/testing";
+import { createMockCtx, type TestDb } from "../../../plugins/sdk/testing.js";
 import { activate } from "../../../features/snippets/activate.js";
 import {
   manifest,

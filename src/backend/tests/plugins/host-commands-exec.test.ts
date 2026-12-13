@@ -17,7 +17,7 @@ import {
   parseUpgradable,
   shellSingleQuote,
   sudoStdin,
-} from "../../../../packages/plugin-sdk/src/host-commands.js";
+} from "../../hosts/commands.js";
 
 type Reply = {
   stdout?: string | Buffer;

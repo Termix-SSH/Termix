@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Button, PanePrompt, PasswordInput } from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { PanePrompt } from "@/components/surface/surface-scope";
+import { PasswordInput } from "@/components/password-input";
 import { Shield } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 
 interface SudoPasswordDialogProps {
   open: boolean;

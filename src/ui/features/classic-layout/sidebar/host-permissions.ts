@@ -1,12 +1,13 @@
+import { type Host, type SharePermissionLevel } from "@/types/ui-types";
 import {
-  type Host,
-  type SharePermissionLevel,
   SSH_AUTH_PROTOCOL,
   type AuthOverrideProtocol,
+} from "@/types/auth-protocols";
+import {
   listHostProtocols,
   protocolEnabled,
   type HostProtocolDef,
-} from "@/plugin-host/sdk-ui";
+} from "@/sidebar/host-protocols";
 
 const LEVEL_RANK: Record<SharePermissionLevel, number> = {
   connect: 1,

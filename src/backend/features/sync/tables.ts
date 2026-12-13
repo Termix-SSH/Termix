@@ -7,7 +7,7 @@ import {
   text,
   timestamp,
   varchar,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 // p_sync_devices: the clients that linked to this server, for the sessions
 // list and for telling a desktop from a phone.

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { SurfaceScope } from "@/plugin-host/sdk-ui";
+import { SurfaceScope } from "@/components/surface/surface-scope";
 
 const api = vi.hoisted(() => ({
   listUserInvites: vi.fn(async () => [] as unknown[]),
@@ -39,11 +39,11 @@ const api = vi.hoisted(() => ({
   getUserList: vi.fn(async () => ({ users: [] })),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
+vi.mock("@/main-axios", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   ...api,
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));

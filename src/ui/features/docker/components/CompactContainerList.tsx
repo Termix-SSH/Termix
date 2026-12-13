@@ -1,8 +1,8 @@
 import React from "react";
 import { Play, RotateCw, Square } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Button } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
 import type { DockerContainer } from "../types";
 import { useDockerApi } from "../docker-api";
 import { getErrorMessage } from "../error-message";

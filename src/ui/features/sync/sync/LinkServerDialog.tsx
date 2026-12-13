@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 
 import { toast } from "sonner";
 import { AlertCircle, Loader2, X } from "lucide-react";
-import {
-  Button,
-  DocsLink,
-  InlineView,
-  Input,
-  Switch,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { DocsLink } from "@/components/docs-link";
+import { InlineView } from "@/components/surface/surface-scope";
+import { Input } from "@/components/input";
+import { Switch } from "@/components/switch";
+import { LoadingState } from "@/components/loading-state";
 import { ElectronLoginForm } from "./ElectronLoginForm";
 import {
   completeLink,

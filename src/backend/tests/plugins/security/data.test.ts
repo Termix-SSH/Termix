@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   collectOwnedIndexes,
   findUnownedTableWrites,
-} from "@termix-ssh/plugin-sdk/ddl";
+} from "../../../plugins/sdk/ddl.js";
 
 const state = vi.hoisted(() => ({
   db: null as unknown,

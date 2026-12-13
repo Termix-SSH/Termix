@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getHostSidebarPreferences,
   saveHostSidebarPreferences,
-  getUserPreferences,
+} from "@/main-axios";
+import { getUserPreferences } from "@/api/open-tabs-api";
+import {
   defaultHostSidebarPreferences,
   sanitizeHostSidebarPreferences,
   type HostSidebarPreferences,
-} from "@/plugin-host/sdk-ui";
+} from "@/types/host-sidebar-preferences";
 
 const SAVE_DEBOUNCE_MS = 500;
 const LS_KEY = "hostSidebarPreferences";

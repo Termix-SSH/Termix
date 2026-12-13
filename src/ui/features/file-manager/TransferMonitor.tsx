@@ -1,5 +1,5 @@
-import type { TranslateFn } from "@termix-ssh/plugin-sdk/frontend";
-import type { TranslateFn as TFunction } from "@termix-ssh/plugin-sdk/frontend";
+import type { TranslateFn } from "@/app-api";
+import type { TranslateFn as TFunction } from "@/app-api";
 import { getTransferStatus, listActiveTransfers } from "./api/transfer-api";
 import { createFormatTransferMetrics } from "./transferMetricsFormat.ts";
 import {
@@ -12,7 +12,7 @@ import {
   getPendingTransferIds,
   isTransferNotified,
 } from "./transferNotificationStore.ts";
-import { runAdaptivePolling } from "@/plugin-host/sdk-ui";
+import { runAdaptivePolling } from "@/lib/adaptive-polling";
 
 const POLL_INTERVAL_MS = 2000;
 

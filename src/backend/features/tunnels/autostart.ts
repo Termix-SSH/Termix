@@ -1,4 +1,4 @@
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { TunnelManager } from "./manager.js";
 import { errorMessage } from "./manager.js";
 import type { SavedTunnelStore, SavedTunnels } from "./saved-store.js";

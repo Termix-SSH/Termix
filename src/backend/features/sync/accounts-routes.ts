@@ -13,7 +13,7 @@ import { and, eq } from "drizzle-orm";
 import type {
   PluginContext,
   PluginSyncHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import type { EngineManager } from "./engines.js";
 
 // Plugin cookies start with tmxp_<id>_, the only ones a plugin process gets.

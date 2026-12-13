@@ -1,16 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { Button } from "@/components/button";
+import { ComponentSlot } from "@/shell/ActionSlot";
+import { Input } from "@/components/input";
 import {
-  Button,
-  ComponentSlot,
-  Input,
   getAuditLogs,
   getAuditLogActions,
   type AuditLog,
   type AuditLogFilters,
-  Select2,
-  parseServerTime,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/api/audit-log-api";
+import { Select2 } from "@/components/select2";
+import { parseServerTime } from "@/lib/server-time";
+import { useTranslation } from "@/app-api";
 import {
   ChevronLeft,
   ChevronRight,

@@ -1,4 +1,4 @@
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { TunnelsAccess } from "./service.js";
 
 /** Everything Tunnels offers to the rest of Termix. Tunnels are named per server. */

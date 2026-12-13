@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { cn } from "@/plugin-host/sdk-ui";
+import { cn } from "@/lib/utils";
 import {
   Clipboard,
   Edit3,
@@ -13,8 +13,8 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Kbd, KbdKey, KbdSeparator } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Kbd, KbdKey, KbdSeparator } from "@/components/kbd";
 import type { LocalFileEntry } from "./local-types";
 
 const VIEWPORT_PADDING = 16;

@@ -17,7 +17,7 @@ import { isRetiredLookRecord } from "../../plugins/loader.js";
 import {
   isLegacyPluginApi,
   resolvePluginDesktopMode,
-} from "@termix-ssh/plugin-sdk/manifest";
+} from "../../plugins/sdk/manifest.js";
 import { describePluginFrontend } from "../../plugins/assets.js";
 import { readViewGrant } from "../../plugins/web-view-grants.js";
 import {
@@ -78,7 +78,7 @@ import {
 import type {
   PluginManifest,
   PluginSettingsField,
-} from "@termix-ssh/plugin-sdk/manifest";
+} from "../../plugins/sdk/manifest.js";
 
 const router = express.Router();
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Info, Loader2 } from "lucide-react";
-import type { OnboardingStepProps } from "@termix-ssh/plugin-sdk/frontend";
+import type { OnboardingStepProps } from "@/app-api";
 import { Button } from "@/components/button";
 import { PluginIconBox } from "@/plugins/plugin-bits";
 import {

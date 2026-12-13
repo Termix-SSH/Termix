@@ -5,11 +5,8 @@ import {
   Server,
   SquareMousePointer,
 } from "lucide-react";
-import {
-  usePluginUiPreferences,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { listHostActions, useHostActions } from "@/plugin-host/sdk-ui";
+import { usePluginUiPreferences, useTranslation } from "@/app-api";
+import { listHostActions, useHostActions } from "@/sidebar/host-contributions";
 import { useHostSidebarPreferences } from "../sidebar/tree/hooks/useHostSidebarPreferences";
 import { HOST_PAGE_TAB, hostToolsMode } from "../sidebar/tree/host-bar-actions";
 

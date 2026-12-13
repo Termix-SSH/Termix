@@ -1,4 +1,4 @@
-import type * as HostScripts from "@termix-ssh/plugin-sdk/host-scripts";
+import type * as HostScripts from "../../backend/hosts/scripts/index.js";
 import type { SwapMetrics } from "./swap.js";
 import type { GpuMetrics, FirewallMetrics } from "./stats-widgets.js";
 

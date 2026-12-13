@@ -7,8 +7,8 @@ import {
   within,
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import type { Host, Tab } from "@/plugin-host/sdk-ui";
-import type { SplitSummary } from "@/plugin-host/sdk-ui";
+import { type Host, type Tab } from "@/types/ui-types";
+import { type SplitSummary } from "@/shell/split/split-tabs";
 
 vi.mock("react-i18next", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
@@ -31,7 +31,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<
@@ -53,26 +53,14 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
   return merged;
 });
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => ({
-      isElectron: () => true,
-      // Terminal tabs count as live sessions, so they get a refresh button.
-      isSessionTabType: (type: string) => type === "terminal",
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/lib/electron", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isElectron: () => true,
+}));
+vi.mock("@/shell/tab-registry", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isSessionTabType: (type: string) => type === "terminal",
+}));
 
 import { TabBar } from "@/features/classic-layout/shell/TabBar";
 import { saveTabTitleWidth } from "@/features/classic-layout/shell/tab-title-width";

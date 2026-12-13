@@ -5,11 +5,7 @@ import { onDeepLink, startDeepLinks } from "@/lib/deep-links";
 import { dataReporter } from "@/components/data-view/data-reporter";
 import type { DataShape } from "@/components/data-view/data-value";
 import type { Tab } from "@/types/ui-types";
-import type {
-  Disposer,
-  PluginManifest,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { Disposer, PluginManifest, TermixApp } from "@/app-api";
 import {
   PLUGIN_SETTINGS_CHANGED_EVENT,
   type PluginContributions,
@@ -102,7 +98,7 @@ import {
 } from "./host-scope";
 import { manifestDeclares, type ViewKind } from "./view-ownership";
 import { pluginKey } from "@/lib/plugin-i18n";
-import { pluginDocsPage, pluginDocsUrl } from "@termix-ssh/plugin-sdk/docs";
+import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import { hasPermission } from "@/hooks/use-permissions";
 import i18n from "@/i18n/i18n";
 import { requestStepUp } from "@/auth/StepUpPrompt";

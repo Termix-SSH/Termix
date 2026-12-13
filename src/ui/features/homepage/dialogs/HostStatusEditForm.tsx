@@ -1,10 +1,11 @@
-import { useHosts, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useHosts, useTranslation } from "@/app-api";
 import type {
   HostMetricKey,
   HostStatusConfig,
   WidgetEditFormProps,
 } from "../types.js";
-import { Select2, Checkbox } from "@/plugin-host/sdk-ui";
+import { Select2 } from "@/components/select2";
+import { Checkbox } from "@/components/checkbox";
 
 const METRIC_OPTIONS: { key: HostMetricKey; labelKey: string }[] = [
   { key: "cpu", labelKey: "homepage.metricCpu" },

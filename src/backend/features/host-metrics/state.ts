@@ -1,5 +1,5 @@
 import type { PerformanceSamples } from "./widgets/performance-collector.js";
-import type { PluginHostStatus } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginHostStatus } from "../../plugins/sdk/backend.js";
 import type { CpuSamples } from "./widgets/cpu-collector.js";
 import { createNetworkSamples } from "./widgets/network-collector.js";
 

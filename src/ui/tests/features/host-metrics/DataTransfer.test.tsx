@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { SurfaceScope } from "@/plugin-host/sdk-ui";
+import { SurfaceScope } from "@/components/surface/surface-scope";
 import featureStringsJson from "@/locales/en.json";
 const en = featureStringsJson.features["host-metrics"];
 import { DataTransfer } from "@/features/host-metrics/DataTransfer";
@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/features/host-metrics/host-metrics-api", () => ({
   useHostMetricsApi: () => mocks,
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => ({
     t: (key: string, values: Record<string, unknown> = {}) => {
       let value =

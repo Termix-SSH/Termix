@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import type { Express, Request, Response } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerFileListingRoutes } from "../../../features/file-manager/list-routes.js";
 import { readDirectory } from "../../../features/file-manager/read-directory.js";

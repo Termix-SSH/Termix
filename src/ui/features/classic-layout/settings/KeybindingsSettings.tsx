@@ -1,22 +1,25 @@
+import { Select2 } from "@/components/select2";
 import {
-  Select2,
   getUserPreferences,
   parseCustomKeybindings,
   saveUserPreferences,
+} from "@/api/open-tabs-api";
+import {
   useKeybindingActions,
   useKeybindingDefaults,
   type KeybindingActionDef,
+} from "@/shell/keybinding-registry";
+import {
   type CustomKeybinding,
   type KeybindingAction,
   type KeyCombo,
-  InlineView,
-  useConfirm,
-  GroupHeading,
-  Button,
-  Input,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/types/keybindings";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { GroupHeading } from "@/components/panel-layout";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Keyboard, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";

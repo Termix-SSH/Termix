@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Credential } from "@/plugin-host/sdk-ui";
+import { type Credential } from "@/types/ui-types";
 import {
   collectVisibleRows,
   isFolder,

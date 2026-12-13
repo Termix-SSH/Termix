@@ -20,7 +20,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<
@@ -38,35 +38,21 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => ({ useIsMobile: () => mobile.value }),
-    async (importOriginal) => ({
-      ...(await importOriginal<typeof import("@/plugin-host/sdk-ui")>()),
-      ComponentSlot: ({ slotId }: { slotId: string }) => <span>{slotId}</span>,
-      DataSlot: ({
-        slotId,
-        fallback,
-      }: {
-        slotId: string;
-        fallback?: unknown;
-      }) => (slotId === "dashboard.hostRow" ? <span>{slotId}</span> : fallback),
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/hooks/use-mobile", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useIsMobile: () => mobile.value,
+}));
+vi.mock("@/shell/ActionSlot", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ComponentSlot: ({ slotId }: { slotId: string }) => <span>{slotId}</span>,
+}));
+vi.mock("@/components/data-view/DataSlot", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  DataSlot: ({ slotId, fallback }: { slotId: string; fallback?: unknown }) =>
+    slotId === "dashboard.hostRow" ? <span>{slotId}</span> : fallback,
+}));
 import { HostStatusCard } from "@/features/classic-layout/dashboard/DashboardTab";
-import type { Host } from "@/plugin-host/sdk-ui";
+import { type Host } from "@/types/ui-types";
 
 afterEach(cleanup);
 

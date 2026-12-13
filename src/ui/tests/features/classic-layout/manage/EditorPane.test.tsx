@@ -27,7 +27,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<
@@ -52,7 +52,7 @@ import {
   LazySection,
   useScrollSpy,
 } from "@/features/classic-layout/manage/EditorPane";
-import { Field } from "@/plugin-host/sdk-ui";
+import { Field } from "@/components/form-fields";
 import { HIDDEN_ATTR } from "@/features/classic-layout/settings/page-filter";
 
 afterEach(cleanup);

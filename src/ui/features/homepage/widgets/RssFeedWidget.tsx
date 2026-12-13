@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Rss, ExternalLink } from "lucide-react";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginApi, useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { RssFeedConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { WidgetTitle, LoadingState } from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
+import { LoadingState } from "@/components/loading-state";
 
 interface RssItem {
   title: string;

@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
+import { requestManage } from "@/manage/manage-requests";
+import { Button } from "@/components/button";
 import {
-  useSshAuthProviders,
-  requestManage,
-  Button,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -10,10 +10,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  type CredentialSortKey,
-  docsUrl,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/dropdown-menu";
+import { type CredentialSortKey } from "@/types/credential-sidebar-preferences";
+import { docsUrl } from "@/lib/docs";
+import { useTranslation } from "@/app-api";
 import {
   ArrowUpDown,
   BookOpen,

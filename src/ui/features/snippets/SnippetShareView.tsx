@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import {
   Check,
@@ -10,19 +10,16 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
 import {
-  Button,
-  Checkbox,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  InlineView,
-  PanelSearch,
-  Segmented,
-  useConfirm,
-  TOOLBAR_FIT,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/dropdown-menu";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { PanelSearch, Segmented, TOOLBAR_FIT } from "@/components/panel-layout";
 import type {
   ShareableRole,
   ShareableUser,

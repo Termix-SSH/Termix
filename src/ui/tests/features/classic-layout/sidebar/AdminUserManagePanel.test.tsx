@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { AdminUserManagePanel } from "@/features/classic-layout/sidebar/AdminUserManagePanel";
-import { SurfaceScope } from "@/plugin-host/sdk-ui";
+import { SurfaceScope } from "@/components/surface/surface-scope";
 import type { AdminUser } from "@/features/classic-layout/sidebar/AdminManagementSections";
 
 const api = vi.hoisted(() => ({
@@ -37,20 +37,35 @@ const api = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [() => api];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  adminGetUserHosts: api.adminGetUserHosts,
+  adminDeleteUserHost: api.adminDeleteUserHost,
+  adminGetUserCredentials: api.adminGetUserCredentials,
+  adminDeleteUserCredential: api.adminDeleteUserCredential,
+  adminResetUserPassword: api.adminResetUserPassword,
+  adminExportUserData: api.adminExportUserData,
+  getSessions: api.getSessions,
+  revokeSession: api.revokeSession,
+  revokeAllUserSessions: api.revokeAllUserSessions,
+  getApiKeys: api.getApiKeys,
+  createApiKey: api.createApiKey,
+  deleteApiKey: api.deleteApiKey,
+  deleteUser: api.deleteUser,
+  getUserList: api.getUserList,
+  getUserRoles: api.getUserRoles,
+  assignRoleToUser: api.assignRoleToUser,
+  removeRoleFromUser: api.removeRoleFromUser,
+  disableUser: api.disableUser,
+  enableUser: api.enableUser,
+  adminUpdateUserProfile: api.adminUpdateUserProfile,
+  getAccessReview: api.getAccessReview,
+  downloadAccessReviewCsv: api.downloadAccessReviewCsv,
+}));
+vi.mock("@/hooks/use-permissions", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePermissions: api.usePermissions,
+}));
 
 vi.mock("@/features/classic-layout/sidebar/HostEditor", () => ({
   HostEditor: () => <div data-testid="host-editor" />,
@@ -78,7 +93,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<

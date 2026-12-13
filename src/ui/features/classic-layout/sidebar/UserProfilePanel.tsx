@@ -1,9 +1,8 @@
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { FormFooter } from "@/components/list-kit";
+import { AuthEnrollmentSections } from "@/sidebar/AuthEnrollmentSections";
+import { copyToClipboard } from "@/lib/clipboard";
 import {
-  InlineView,
-  useConfirm,
-  FormFooter,
-  AuthEnrollmentSections,
-  copyToClipboard,
   getUserInfo,
   getApiKeys,
   createApiKey,
@@ -11,48 +10,45 @@ import {
   changePassword,
   deleteAccount,
   logoutUser,
-  getVersionInfo,
   releaseUrlFrom,
   getUserRoles,
-  saveUserPreferences,
-  getUserPreferences,
-  getDatabaseTransferUrl,
   type LinkedAccountInfo,
   type UserRole,
-  isElectron,
-  shell,
-  Button,
-  Input,
-  VersionBadge,
-  SettingRow,
-  FakeSwitch,
-  useUiPreferencesContext,
+  type ApiKey,
+} from "@/main-axios";
+import { getVersionInfo } from "@/api/system-status-api";
+import { saveUserPreferences, getUserPreferences } from "@/api/open-tabs-api";
+import { getDatabaseTransferUrl } from "@/lib/database-transfer-url";
+import { isElectron } from "@/lib/electron";
+import { shell } from "@/plugin-host/shell-bridge";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { VersionBadge } from "@/components/version-badge";
+import { SettingRow, FakeSwitch } from "@/components/section-card";
+import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import {
   ACCENT_PRESET_COLORS,
   applyAccentColor,
   applyFontSize,
   applyUiFont,
   FONT_SIZES,
   UI_FONTS,
-  type ApiKey,
-  useTheme,
-  type FontSizeId,
-  type ThemeId,
-  type UiFontId,
-  changeAppLanguage,
-  normalizeLanguageCode,
-  Select2,
-  useThemeOptions,
-  LookSettings,
-  useChooseTheme,
-  LANGUAGES,
-  clearLocalAdaptivePreferences,
-  reportBetaFeedbackUrl,
-  isPrerelease,
-  docsUrl,
-  roleLabel,
-} from "@/plugin-host/sdk-ui";
+} from "@/lib/theme";
+import { useTheme } from "@/components/theme-provider";
+import { type FontSizeId, type ThemeId, type UiFontId } from "@/types/ui-types";
+import { changeAppLanguage, normalizeLanguageCode } from "@/i18n/i18n";
+import { Select2 } from "@/components/select2";
+import { useThemeOptions } from "@/settings/appearance/appearance-controls";
+import { DefaultThemeSettings as LookSettings } from "@/look/DefaultThemeSettings";
+import { useChooseTheme } from "@/look/use-look-theme";
+import { LANGUAGES } from "@/i18n/languages";
+import { clearLocalAdaptivePreferences } from "@/lib/local-adaptive-preferences";
+import { reportBetaFeedbackUrl } from "@/lib/issue-url";
+import { isPrerelease } from "@/plugins/plugin-model";
+import { docsUrl } from "@/lib/docs";
+import { roleLabel } from "@/lib/role-label";
 import { ProfileDetailsForm } from "./ProfileDetailsForm";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { useState, useRef, useEffect } from "react";
 import { readRailPreference, setRailPreference } from "./rail-preferences";
 import { useHostSidebarPreferences } from "./tree/hooks/useHostSidebarPreferences";

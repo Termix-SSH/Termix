@@ -5,34 +5,35 @@ import {
   useState,
   useCallback,
 } from "react";
+import { Button } from "@/components/button";
+import { Separator } from "@/components/separator";
 import {
-  Button,
-  Separator,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  tabIcon,
-  isSessionTabType,
-  isElectron,
-  type Host,
-  type Tab,
-  type TabType,
-  ActionSlot,
-  ComponentSlot,
-  useTabHandlesVersion,
+} from "@/components/dropdown-menu";
+import { tabIcon } from "@/shell/tabUtils";
+import { isSessionTabType } from "@/shell/tab-registry";
+import { isElectron } from "@/lib/electron";
+import { type Host, type Tab, type TabType } from "@/types/ui-types";
+import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
+import { useTabHandlesVersion } from "@/shell/tab-handles";
+import {
   canJoinSplit,
   isSplitTab,
   type SplitSummary,
   type TabSplitAction,
-  MAX_PANES,
-  SplitLayoutMenu,
+} from "@/shell/split/split-tabs";
+import { MAX_PANES } from "@/shell/split/split-tree";
+import { SplitLayoutMenu } from "@/shell/split/SplitLayoutMenu";
+import {
   beginSplitDrag,
   endSplitDrag,
   isSplitDragging,
   moveSplitDrag,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/shell/split/split-drag";
+import { useTranslation } from "@/app-api";
 import { canOpenHostEditor } from "../sidebar/host-permissions";
 import { TabBarActions } from "./TabBarActions";
 

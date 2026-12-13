@@ -4,12 +4,14 @@ import {
   useHostStatus,
   useHosts,
   type PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 
 import { registerWidget } from "./WidgetRegistry";
 import type { HostGridConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { WidgetTitle, StatusDot, LoadingState } from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
+import { StatusDot } from "@/components/status";
+import { LoadingState } from "@/components/loading-state";
 
 function getAccentColor(): string {
   return (

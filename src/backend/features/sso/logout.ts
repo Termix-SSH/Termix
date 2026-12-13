@@ -1,4 +1,4 @@
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { fetchWithOptions, providerFetchOptions } from "./oidc-protocol.js";
 import type { ProviderStore } from "./providers.js";
 import type { ResolvedProvider } from "./types.js";

@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { PanelSearch } from "@/components/panel-layout";
+import { cn } from "@/lib/utils";
+import { rem } from "@/lib/rem";
+import { type Credential, type Host } from "@/types/ui-types";
+import { type ManageMode } from "@/manage/manage-requests";
 import {
-  Button,
-  EmptyState,
-  PanelSearch,
-  cn,
-  rem,
-  type Credential,
-  type Host,
-  type ManageMode,
   getStatusClasses,
   useStatusColorScheme,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/hooks/use-status-color-scheme";
+import { useTranslation } from "@/app-api";
 import {
   ChevronDown,
   ChevronRight,

@@ -1,8 +1,5 @@
 import type { ComponentType } from "react";
-import type {
-  LoginMethodUIProps,
-  SecondFactorUIProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { LoginMethodUIProps, SecondFactorUIProps } from "@/app-api";
 import { createRegistry } from "@/lib/registry";
 import {
   declareActionSlot,

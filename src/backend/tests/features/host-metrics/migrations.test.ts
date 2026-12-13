@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createTestDb, type TestDb } from "@termix-ssh/plugin-sdk/testing";
+import { createTestDb, type TestDb } from "../../../plugins/sdk/testing.js";
 import { pluginDir } from "./server";
 
 // The four tables as core's SQLite bootstrap created them before 2.9.0.

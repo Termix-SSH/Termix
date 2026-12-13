@@ -1,18 +1,17 @@
+import { type Host } from "@/types/ui-types";
+import { type HostProtocolAuthInput, type SSHHostData } from "@/types";
+import { type DefaultOverrides } from "@/types/host-defaults";
 import {
-  type Host,
-  type HostProtocolAuthInput,
-  type SSHHostData,
-  type DefaultOverrides,
   listHostProtocols,
   protocolPort,
   type HostProtocols,
-} from "@/plugin-host/sdk-ui";
+} from "@/sidebar/host-protocols";
 import {
   HOST_PROTOCOL_SECRET_KEPT,
   type HostDraft,
   type HostProtocolAuthForm,
   type HostProtocolAuthSummary,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 
 type HostSocks5ProxyNode = NonNullable<Host["socks5ProxyChain"]>[number];
 

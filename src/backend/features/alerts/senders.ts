@@ -1,4 +1,4 @@
-import type { PluginFetch } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginFetch } from "../../plugins/sdk/backend.js";
 import {
   PUSH_PLATFORMS,
   type AlertLink,

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { cn } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { cn } from "@/lib/utils";
+import { useTranslation } from "@/app-api";
 
 interface CommandAutocompleteProps {
   suggestions: string[];

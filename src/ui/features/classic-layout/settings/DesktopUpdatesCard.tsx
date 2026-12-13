@@ -1,20 +1,21 @@
 import { useState } from "react";
+import { Button } from "@/components/button";
+import { SectionCard, SettingRow } from "@/components/section-card";
 import {
-  Button,
-  SectionCard,
-  SettingRow,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+} from "@/components/select";
+import {
   canConfigureUpdates,
   desktopUpdates,
   useDesktopUpdate,
   type DesktopUpdateMode,
   type DesktopUpdateState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/lib/desktop-updates";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { ExternalLink, MonitorDown } from "lucide-react";
 

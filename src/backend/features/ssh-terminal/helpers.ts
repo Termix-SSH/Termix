@@ -8,10 +8,7 @@ import ssh2Pkg, {
   type SignCallback,
   type SigningRequestOptions,
 } from "ssh2";
-import type {
-  HostIpFamily,
-  PluginLogger,
-} from "@termix-ssh/plugin-sdk/backend";
+import type { HostIpFamily, PluginLogger } from "../../plugins/sdk/backend.js";
 
 const { AgentProtocol, BaseAgent } = ssh2Pkg;
 

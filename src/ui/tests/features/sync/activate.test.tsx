@@ -3,8 +3,8 @@ import { screen, waitFor } from "@testing-library/react";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../../backend/plugins/sdk/testing";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/sync/index";
 import { setSyncStatus } from "@/features/sync/sync/status";
 import { manifest as manifestJson } from "../../../../backend/features/sync/manifest.js";

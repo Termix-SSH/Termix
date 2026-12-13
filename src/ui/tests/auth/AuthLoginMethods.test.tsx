@@ -15,10 +15,7 @@ import {
   it,
   vi,
 } from "vitest";
-import type {
-  LoginMethodUIProps,
-  SecondFactorUIProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { LoginMethodUIProps, SecondFactorUIProps } from "@/app-api";
 
 const mainAxios = vi.hoisted(() => ({
   loginUser: vi.fn(),

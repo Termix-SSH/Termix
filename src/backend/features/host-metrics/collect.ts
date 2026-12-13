@@ -5,8 +5,8 @@ import {
 } from "./widgets/performance-collector.js";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type { Client } from "ssh2";
-import type { PluginSsh } from "@termix-ssh/plugin-sdk/backend";
-import { detectHostPlatform } from "@termix-ssh/plugin-sdk/host-commands";
+import type { PluginSsh } from "../../plugins/sdk/backend.js";
+import { detectHostPlatform } from "../../hosts/commands.js";
 import { collectCpuMetrics } from "./widgets/cpu-collector.js";
 import { collectMemoryMetrics } from "./widgets/memory-collector.js";
 import { collectSwapMetrics } from "./widgets/swap-collector.js";

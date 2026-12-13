@@ -17,8 +17,8 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { Button } from "@/components/button";
 import {
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -26,9 +26,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  PanelSearch,
-  ViewToggle,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/dropdown-menu";
+import { PanelSearch, ViewToggle } from "@/components/panel-layout";
 import type { FileItem } from "./host-types";
 import { shortcutKey } from "./lib/shortcut-key";
 

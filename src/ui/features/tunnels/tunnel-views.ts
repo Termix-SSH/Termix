@@ -1,8 +1,5 @@
 import type { ComponentType } from "react";
-import type {
-  ExtensionContribution,
-  PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { ExtensionContribution, PluginHostRecord } from "@/app-api";
 
 export interface TunnelViewProps {
   host?: PluginHostRecord | null;

@@ -1,6 +1,6 @@
 import { canBrowseFiles } from "../host-settings";
-import { useHosts, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Select2 } from "@/plugin-host/sdk-ui";
+import { useHosts, useTranslation } from "@/app-api";
+import { Select2 } from "@/components/select2";
 import type {
   FileManagerWidgetConfig,
   WidgetEditFormProps,

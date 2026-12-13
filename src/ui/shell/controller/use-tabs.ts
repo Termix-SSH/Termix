@@ -9,7 +9,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import type { TabHandle } from "@termix-ssh/plugin-sdk/frontend";
+import type { TabHandle } from "@/app-api";
 import type { ConfirmOptions } from "@/components/surface/surface-scope";
 import type { Host, Tab, TabType } from "@/types/ui-types";
 import {

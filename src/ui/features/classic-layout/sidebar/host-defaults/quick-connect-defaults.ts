@@ -2,8 +2,8 @@ import {
   CORE_NAMESPACE,
   splitDefaultKey,
   type ResolvedHostDefault,
-  type Host,
-} from "@/plugin-host/sdk-ui";
+} from "@/types/host-defaults";
+import { type Host } from "@/types/ui-types";
 
 type PluginValues = Record<string, Record<string, unknown>>;
 

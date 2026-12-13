@@ -3,7 +3,7 @@ import { act, render } from "@testing-library/react";
 import { addHook, FrameHooks, removeHook } from "@/plugin-frame/frame-hooks";
 import { resetFrameState, setFrameState } from "@/plugin-frame/frame-store";
 import { createFrameApp } from "@/plugin-frame/frame-app";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginManifest } from "@/app-api";
 
 afterEach(() => {
   removeHook("data:row");

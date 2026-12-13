@@ -6,7 +6,7 @@ import {
   refUser,
   text,
   timestamp,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 /**
  * The paths and hosts a user recently opened in the file manager.

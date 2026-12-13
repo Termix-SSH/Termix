@@ -3,7 +3,7 @@ import {
   applyCertificateAuth,
   isSandboxSshClient,
   SANDBOX_CERTIFICATE_FIELD,
-} from "@termix-ssh/plugin-sdk/ssh-certs";
+} from "../src/ssh-certs.js";
 
 describe("applyCertificateAuth in a plugin process", () => {
   it("knows the stand-in client", () => {

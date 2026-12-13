@@ -1,12 +1,9 @@
-import {
-  InlineView,
-  Button,
-  Switch,
-  notifySyncChanged,
-  invalidateServerStatusCache,
-  useConfirm,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { Button } from "@/components/button";
+import { Switch } from "@/components/switch";
+import { notifySyncChanged } from "@/lib/linked-server";
+import { invalidateServerStatusCache } from "@/lib/hosts-request-cache";
+import { LoadingState } from "@/components/loading-state";
 import { useSyncStatus } from "./use-sync-status";
 import { refreshSyncStatus, setSyncStatus } from "./status";
 import {
@@ -28,7 +25,7 @@ import {
 } from "./api";
 import { LinkServerDialog } from "./LinkServerDialog";
 import { ProxySettingsFields } from "./ProxySettingsFields";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import {
   useCallback,
   useEffect,

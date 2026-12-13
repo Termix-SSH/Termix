@@ -2,7 +2,7 @@ import { pipelineWriteToSftp } from "./sftp-pipelined-write.js";
 import { randomUUID } from "node:crypto";
 import type { Express, Request, Response } from "express";
 import Busboy from "busboy";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   execBuffer,
   execChannel,

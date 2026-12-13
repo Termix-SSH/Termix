@@ -10,7 +10,7 @@ import {
   type PluginContext,
   type PluginLoginRequest,
   type PluginVerifiedIdentity,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   OIDCTokenFormatError,
   fetchWithOptions,

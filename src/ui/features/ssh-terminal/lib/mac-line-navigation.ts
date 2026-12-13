@@ -1,4 +1,4 @@
-import { isMacPlatform } from "@/plugin-host/sdk-ui";
+import { isMacPlatform } from "@/lib/tab-jump-hotkey";
 
 export function getMacLineNavigationSequence(e: KeyboardEvent): string | null {
   if (e.type !== "keydown" || !isMacPlatform()) return null;

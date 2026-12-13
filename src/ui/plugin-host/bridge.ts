@@ -19,7 +19,7 @@ import {
   type PluginHostRecord,
   type SettingsScope,
   type SettingsState,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useTheme } from "@/components/theme-provider";
 import { createPluginApi, pluginApiFor } from "@/lib/plugin-transport";

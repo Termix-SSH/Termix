@@ -1,4 +1,4 @@
-import type { TranslateFn } from "@termix-ssh/plugin-sdk/frontend";
+import type { TranslateFn } from "@/app-api";
 import { ArrowUpFromLine } from "lucide-react";
 import { formatTransferMbPerSec } from "../api/transfer-api";
 import { formatFileSize } from "../file-manager-utils";

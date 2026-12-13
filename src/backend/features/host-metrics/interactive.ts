@@ -2,7 +2,7 @@ import { Client, type ConnectConfig } from "ssh2";
 import type {
   PluginSsh,
   PluginSshPromptChannel,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   connectionLog,
   newSessionId,

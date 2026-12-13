@@ -9,7 +9,7 @@ import path from "node:path";
 import * as esbuild from "esbuild";
 import { afterEach, describe, expect, it } from "vitest";
 // @ts-expect-error the CLI is plain ESM without types
-import { staticUrlImports } from "../../../../packages/plugin-sdk/cli/lib/static-url-imports.mjs";
+import { staticUrlImports } from "../cli/lib/static-url-imports.mjs";
 
 const dirs: string[] = [];
 function tempDir() {

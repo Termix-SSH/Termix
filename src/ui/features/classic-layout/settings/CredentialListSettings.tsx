@@ -1,13 +1,11 @@
+import { Select2 } from "@/components/select2";
+import { SectionCard, SettingRow, FakeSwitch } from "@/components/section-card";
 import {
-  Select2,
-  SectionCard,
-  SettingRow,
-  FakeSwitch,
   CREDENTIAL_ROW_FIELD_KEYS,
   type CredentialDensity,
   type CredentialTrayTrigger,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/types/credential-sidebar-preferences";
+import { useTranslation } from "@/app-api";
 import { ListChecks, Rows3, SquareStack } from "lucide-react";
 import { useCredentialSidebarPreferences } from "../sidebar/credential-tree/hooks/useCredentialSidebarPreferences";
 

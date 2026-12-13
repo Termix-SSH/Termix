@@ -1,5 +1,5 @@
 import { getGuacamoleConnectionId } from "./guacamole-api";
-import type { ConnectionOrigin } from "@/plugin-host/sdk-ui";
+import { type ConnectionOrigin } from "@/lib/connection-origin";
 
 export function watchGuacamoleConnectionId(
   connectId: string,

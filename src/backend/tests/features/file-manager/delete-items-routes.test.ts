@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { registerFileOperationRoutes } from "../../../features/file-manager/operation-routes.js";
 import type { SSHSession } from "../../../features/file-manager/session.js";
 

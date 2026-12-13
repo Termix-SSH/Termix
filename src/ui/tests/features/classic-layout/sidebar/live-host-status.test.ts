@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Host, HostFolder } from "@/plugin-host/sdk-ui";
+import { type Host, type HostFolder } from "@/types/ui-types";
 import {
   withLiveHostStatus,
   withLiveStatus,

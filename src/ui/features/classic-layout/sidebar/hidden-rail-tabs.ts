@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getUserPreferences, saveUserPreferences } from "@/plugin-host/sdk-ui";
+import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
 
 export const HIDDEN_RAIL_TABS_EVENT = "hiddenRailTabsChanged";
 

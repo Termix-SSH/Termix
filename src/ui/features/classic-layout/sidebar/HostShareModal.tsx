@@ -3,14 +3,19 @@ import {
   getFolderAccess,
   revokeFolderAccess,
   type FolderAccessRule,
-  InlineView,
-  useConfirm,
-  Button,
-  Input,
+  getRoles,
+  type ShareTarget,
+} from "@/api/rbac-api";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+} from "@/components/dropdown-menu";
+import {
   getHostAccess,
   shareHost,
   shareFolder,
@@ -18,16 +23,13 @@ import {
   revokeHostAccess,
   getUserList,
   getUserInfo,
-  getRoles,
   type AccessRecord,
-  type SharePermissionLevel,
-  type ShareTarget,
-  type Host,
-  Select2,
-  DocsLink,
-  roleLabel,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/main-axios";
+import { type SharePermissionLevel, type Host } from "@/types/ui-types";
+import { Select2 } from "@/components/select2";
+import { DocsLink } from "@/components/docs-link";
+import { roleLabel } from "@/lib/role-label";
+import { useTranslation } from "@/app-api";
 import {
   Check,
   ListChecks,

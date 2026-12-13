@@ -5,12 +5,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createMockCtx,
   type MockPluginContext,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../plugins/sdk/testing.js";
 import type {
   PluginContext,
   PluginProtocolTarget,
-} from "@termix-ssh/plugin-sdk/backend";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../plugins/sdk/backend.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/remote-desktop/manifest.js";
 import { activate } from "../../../features/remote-desktop/activate.js";
 import { GuacamoleTokenService } from "../../../features/remote-desktop/token-service.js";

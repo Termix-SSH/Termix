@@ -1,30 +1,31 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { ComponentSlot } from "@/shell/ActionSlot";
+import { type TabType, type ToolsTab } from "@/types/ui-types";
+import { Skeleton } from "@/components/skeleton";
 import {
-  ComponentSlot,
-  type TabType,
-  type ToolsTab,
-  Skeleton,
   groupRailItems,
   moveRailItem,
   useRailItems,
   type RailGroup,
   type RailItemDef,
-  useUiPreferencesContext,
-  rem,
-  PanelSearch,
-  isElectron,
+} from "@/sidebar/rail-items";
+import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { rem } from "@/lib/rem";
+import { PanelSearch } from "@/components/panel-layout";
+import { isElectron } from "@/lib/electron";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-  useChooseTheme,
-  useTheme,
-  useThemeOptions,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/dropdown-menu";
+import { useChooseTheme } from "@/look/use-look-theme";
+import { useTheme } from "@/components/theme-provider";
+import { useThemeOptions } from "@/settings/appearance/appearance-controls";
+import { useTranslation } from "@/app-api";
 import {
   Check,
   Eye,

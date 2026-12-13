@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const copyToClipboard = vi.fn(async (_text: string) => true);
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/plugin-host/sdk-ui")>()),
+vi.mock("@/lib/clipboard", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   copyToClipboard: (text: string) => copyToClipboard(text),
 }));
 

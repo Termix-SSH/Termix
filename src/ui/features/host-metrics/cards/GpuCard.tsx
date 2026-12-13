@@ -1,11 +1,7 @@
 import { SmoothSparkline as Sparkline } from "./SmoothCharts";
 import { useCardSettings, chartHeight } from "../card-settings";
-import {
-  MiniStat,
-  RadialGauge,
-  StatRow,
-  MetricCard,
-} from "@/plugin-host/sdk-ui";
+import { MiniStat, RadialGauge, StatRow } from "@/components/charts";
+import { MetricCard } from "@/components/metric-card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import {
   type GpuDevice,
@@ -13,7 +9,7 @@ import {
 } from "../../../../types/host-metrics/stats-widgets.js";
 import { useId } from "react";
 import { Gpu } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import type { GpuHistories, GpuHistory } from "./gpu-history";
 
 const NA = "N/A";

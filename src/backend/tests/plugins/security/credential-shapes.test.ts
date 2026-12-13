@@ -38,7 +38,7 @@ function secretHost(id: number): Record<string, unknown> {
 
 vi.mock("../../../plugins/permissions.js", async () => {
   const { PluginCapabilityError } =
-    await import("@termix-ssh/plugin-sdk/backend");
+    await import("../../../plugins/sdk/backend.js");
   const granted = (capability: string, declared: readonly string[]) =>
     declared.includes(capability) && h.granted.has(capability);
   return {

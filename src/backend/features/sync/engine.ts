@@ -16,7 +16,7 @@ import type {
   SyncPushOp,
   SyncPushResult,
   SyncRecordInfo,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   type RemoteChange,
   type ChangesPage,

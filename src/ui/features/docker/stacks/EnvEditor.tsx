@@ -1,7 +1,8 @@
 import React from "react";
 import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Button, Segmented, ToolbarBand } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
+import { Segmented, ToolbarBand } from "@/components/panel-layout";
 import { parseEnv, serializeEnv } from "./stack-utils";
 
 interface EnvEditorProps {

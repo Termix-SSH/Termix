@@ -13,8 +13,8 @@ import type {
   PluginRouterOptions,
   PluginWebSocketHandler,
   PluginWebSocketOptions,
-} from "@termix-ssh/plugin-sdk/backend";
-import type { PluginTableDefinition } from "@termix-ssh/plugin-sdk/db";
+} from "../plugins/sdk/backend.js";
+import type { PluginTableDefinition } from "../plugins/sdk/db.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 import type { RawUpgradeHandler } from "../plugins/ws.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";

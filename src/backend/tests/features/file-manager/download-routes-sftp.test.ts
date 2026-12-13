@@ -2,7 +2,7 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { PassThrough } from "node:stream";
 import type { Express, Request, Response } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { Client, Server, utils, type SFTPWrapper } from "ssh2";
 import { expect, it, vi } from "vitest";
 import { registerFileDownloadRoutes } from "../../../features/file-manager/download-routes.js";

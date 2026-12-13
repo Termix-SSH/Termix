@@ -6,7 +6,7 @@ import {
   refUser,
   text,
   timestamp,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 /**
  * Commands typed into terminal sessions, per user and host.

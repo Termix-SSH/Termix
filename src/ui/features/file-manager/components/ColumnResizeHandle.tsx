@@ -1,5 +1,5 @@
 import type React from "react";
-import { cn } from "@/plugin-host/sdk-ui";
+import { cn } from "@/lib/utils";
 
 interface ColumnResizeHandleProps {
   onMouseDown: (event: React.MouseEvent) => void;

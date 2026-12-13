@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const preferences = vi.hoisted(() => ({}) as Record<string, string>);
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getClientPreference: (name: string) => preferences[name],
   setClientPreference: (name: string, value: string) => {

@@ -7,14 +7,10 @@ import {
   useTabs,
   useTranslation,
   type DashboardCardProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
-  ListBadge,
-  ListRow,
-  PanelList,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { Button } from "@/components/button";
+import { ListBadge, ListRow, PanelList } from "@/components/list-kit";
+import { LoadingState } from "@/components/loading-state";
 
 const POLL_MS = 60_000;
 

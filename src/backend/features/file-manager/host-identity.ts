@@ -1,4 +1,4 @@
-import type { PluginLogger } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginLogger } from "../../plugins/sdk/backend.js";
 
 export type ConnectionStage =
   | "dns"

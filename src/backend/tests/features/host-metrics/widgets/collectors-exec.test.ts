@@ -7,7 +7,7 @@ const outputs = vi.hoisted(() => ({
   fail: false,
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/host-commands", () => ({
+vi.mock("../../../../hosts/commands.js", () => ({
   execCommand: vi.fn(async (_client: unknown, command: string) => {
     if (outputs.fail) throw new Error("channel closed");
     const hit = outputs.shell.find(([match]) => command.includes(match));

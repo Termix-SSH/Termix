@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 
 interface DragAndDropState {
   isDragging: boolean;

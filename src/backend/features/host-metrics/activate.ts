@@ -1,5 +1,5 @@
 import type { Router } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { createLogger } from "./log.js";
 import { createHostMetricsRepository } from "./repository.js";
 import { registerLayoutSync } from "./sync.js";

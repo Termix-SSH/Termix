@@ -1,7 +1,4 @@
-import type {
-  HostEditorSectionProps,
-  HostProtocolAuthForm,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { HostEditorSectionProps, HostProtocolAuthForm } from "@/app-api";
 import { PLUGIN_ID, remoteOptions, type Protocol } from "./host-remote";
 import {
   readToolbarValues,

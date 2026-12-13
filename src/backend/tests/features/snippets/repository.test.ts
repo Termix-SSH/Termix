@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { type TestDb } from "@termix-ssh/plugin-sdk/testing";
+import { type TestDb } from "../../../plugins/sdk/testing.js";
 import {
   snippetAccess,
   snippetFolders,

@@ -2,7 +2,7 @@ import type {
   AuthenticationResponseJSON,
   RegistrationResponseJSON,
 } from "@simplewebauthn/server";
-import type { PluginWebAuthnCeremony } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginWebAuthnCeremony } from "../../plugins/sdk/backend.js";
 import type { FeatureAuth } from "../auth.js";
 import type { FeatureContext } from "../types.js";
 import type { FactorState } from "./factor.js";

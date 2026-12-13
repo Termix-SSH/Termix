@@ -1,8 +1,8 @@
 import { useCardSettings } from "../card-settings";
-import { MetricCard } from "@/plugin-host/sdk-ui";
+import { MetricCard } from "@/components/metric-card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { ShieldCheck } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 
 export function FirewallCard({ metrics }: { metrics: ServerMetrics | null }) {
   const { t } = useTranslation();

@@ -38,13 +38,19 @@ vi.mock("@/features/sync/sync/ElectronLoginForm", () => ({
   ElectronLoginForm: () => null,
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/lib/linked-server", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   notifySyncChanged: vi.fn(),
+}));
+vi.mock("@/lib/hosts-request-cache", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   invalidateServerStatusCache: vi.fn(),
+}));
+vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));

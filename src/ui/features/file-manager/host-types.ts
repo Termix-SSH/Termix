@@ -1,4 +1,4 @@
-import type { HostSshOptions } from "@termix-ssh/plugin-sdk/frontend";
+import type { HostSshOptions } from "@/app-api";
 
 /** A host as the shell hands it to the file manager. */
 export interface SSHHost {

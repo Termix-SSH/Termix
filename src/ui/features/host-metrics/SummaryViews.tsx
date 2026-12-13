@@ -6,7 +6,7 @@ import {
   type DataStat,
   type DataTone,
   type DataValue,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import type { MetricsSummaryStore } from "./summary-store";
 import { useMetricsSummary } from "./summary-store";
 import { hostHasMetrics } from "./host-filter";

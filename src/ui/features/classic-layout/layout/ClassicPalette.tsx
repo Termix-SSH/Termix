@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { getTabType, useShellController } from "@/plugin-host/sdk-ui";
+import { getTabType } from "@/shell/tab-registry";
+import { useShellController } from "@/shell/controller/ShellControllerProvider";
 
 // Not needed for first paint.
 const CommandPalette = lazy(() =>

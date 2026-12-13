@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  invokeAction,
-  type PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { invokeAction, type PluginHostRecord } from "@/app-api";
 
 /** What the SSH terminal's "terminal.resolveTheme" action answers. */
 export interface ConsoleLook {

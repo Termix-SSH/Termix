@@ -4,15 +4,11 @@ import {
   useTranslation,
   type HostEditorSectionProps,
   type HostProtocolAuthForm,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  FakeSwitch,
-  Input,
-  PasswordInput,
-  SectionCard,
-  Select2,
-  SettingRow,
-} from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { Select2 } from "@/components/select2";
 import { Globe, Shield } from "lucide-react";
 
 const PLUGIN_ID = "file-manager";

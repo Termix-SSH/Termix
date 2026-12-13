@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import type { TranslateFn } from "@termix-ssh/plugin-sdk/frontend";
+import type { TranslateFn } from "@/app-api";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ArchiveProgress } from "@/features/file-manager/components/ArchiveProgress";

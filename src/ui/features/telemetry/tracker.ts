@@ -1,4 +1,4 @@
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import type { TermixApp } from "@/app-api";
 import { hasFeatureFrontend } from "@/features";
 import { getTabType } from "@/shell/tab-registry";
 

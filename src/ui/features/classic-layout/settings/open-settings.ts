@@ -1,4 +1,4 @@
-import { useShellController } from "@/plugin-host/sdk-ui";
+import { useShellController } from "@/shell/controller/ShellControllerProvider";
 
 /** Opens the Settings tab on one page. */
 export function useOpenSettingsPage() {

@@ -4,29 +4,28 @@ import {
   openBugReport,
   openDiagnosticsPage,
 } from "../report-bug";
+import { APP_VERSION } from "@/lib/app-version";
 import {
-  APP_VERSION,
   GroupHeading,
   PANEL,
   PanelSearch,
   PanelShell,
-  SurfaceScope,
-  TileColumn,
-  EmptyState,
-  isElectron,
-  reportCoreIssueUrl,
-  cn,
-  pluginKey,
-  pluginName,
-  PluginIcon,
-  type Host,
-  type UserPreferences,
-  usePluginDocsUrl,
-  docsUrl,
-  useRailItems,
-  usePermissions,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/panel-layout";
+import { SurfaceScope } from "@/components/surface/surface-scope";
+import { TileColumn } from "@/components/tile-grid";
+import { EmptyState } from "@/components/empty-state";
+import { isElectron } from "@/lib/electron";
+import { reportCoreIssueUrl } from "@/lib/issue-url";
+import { cn } from "@/lib/utils";
+import { pluginKey, pluginName } from "@/lib/plugin-i18n";
+import { PluginIcon } from "@/lib/plugin-icon";
+import { type Host } from "@/types/ui-types";
+import { type UserPreferences } from "@/main-axios";
+import { usePluginDocsUrl } from "@/components/docs-link";
+import { docsUrl } from "@/lib/docs";
+import { useRailItems } from "@/sidebar/rail-items";
+import { usePermissions } from "@/hooks/use-permissions";
+import { useTranslation } from "@/app-api";
 import {
   Activity,
   Bug,

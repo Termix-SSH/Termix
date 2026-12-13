@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "src/main.tsx",
+        "src/backend/starter.ts",
+        "src/backend/recovery/cli.ts",
+        "src/backend/plugins/sandbox/launcher/main.ts",
+        "src/backend/features/remote-desktop/engine/worker.ts",
+        "src/backend/features/remote-desktop/engine/worker/rdp/kdc-worker.mjs",
+        "electron/*.{cjs,js}",
+        "scripts/**/*.{cjs,mjs,ts}",
+        "docker/*.js"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "electron/**/*.{cjs,js}",
+        "scripts/**/*.{cjs,mjs,ts}"
+      ]
+    },
+    "packages/*": { "ignore": ["**"] }
+  }
+}

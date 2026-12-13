@@ -1,5 +1,5 @@
 import http from "node:http";
-import type { PluginFetchInit } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginFetchInit } from "../../../plugins/sdk/backend.js";
 import type { AddressInfo } from "node:net";
 import express, { type Router } from "express";
 import {
@@ -7,8 +7,8 @@ import {
   createTestDb,
   type MockPluginContext,
   type TestDb,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../plugins/sdk/testing.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/homepage/manifest.js";
 import { migrations } from "../../../features/homepage/migrations.js";
 

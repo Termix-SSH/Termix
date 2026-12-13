@@ -12,7 +12,7 @@ import {
   type StandaloneViewProps,
   type TabProps,
   type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import {
   GRID_SIZE,
   type FileManagerWidgetConfig,

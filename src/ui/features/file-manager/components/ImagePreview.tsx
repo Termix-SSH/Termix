@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
 import { AlertCircle, Download } from "lucide-react";
-import { Button, LoadingState } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 
 interface ImagePreviewProps {
   content: string;

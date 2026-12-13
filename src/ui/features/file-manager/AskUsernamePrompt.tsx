@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { UserRound } from "lucide-react";
-import { Button, Input, PanePrompt } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { PanePrompt } from "@/components/surface/surface-scope";
+import { useTranslation } from "@/app-api";
 import { recentUsernames, validUsername } from "./lib/ask-username";
 
 /** Asks who to log in as, for a host saved with the username "$ask". */

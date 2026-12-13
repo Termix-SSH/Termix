@@ -1,4 +1,4 @@
-import { getUserPreferences, saveUserPreferences } from "@/plugin-host/sdk-ui";
+import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
 
 export type RailPreference =
   | "pinAppRail"

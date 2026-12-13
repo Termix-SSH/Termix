@@ -1,5 +1,5 @@
-import { Skeleton } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Skeleton } from "@/components/skeleton";
+import { useTranslation } from "@/app-api";
 
 /** Stands in for a chart until it has enough readings to draw. */
 export function ChartPlaceholder({ height }: { height: number }) {

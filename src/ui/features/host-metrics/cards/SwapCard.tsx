@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowDownUp } from "lucide-react";
-import { MetricCard, LoadingState } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { MetricCard } from "@/components/metric-card";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { useHostMetricsApi, type MetricsHistoryRow } from "../host-metrics-api";
 import { chartHeight, useCardSettings } from "../card-settings";

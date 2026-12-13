@@ -1,41 +1,44 @@
 import React, { useEffect, useRef, useState } from "react";
 import { openBugReport } from "../report-bug";
+import { APP_VERSION } from "@/lib/app-version";
+import { Command as CommandPrimitive } from "cmdk";
+import { cn } from "@/lib/utils";
+import { Kbd } from "@/components/kbd";
 import {
-  APP_VERSION,
-  CommandPrimitive,
-  cn,
-  Kbd,
   Command,
   CommandItem,
   CommandList,
   CommandGroup,
   CommandEmpty,
+} from "@/components/command";
+import {
   getRecentActivity,
   type RecentActivityItem,
-  type Host,
-  type TabType,
-  type Tab,
-  useRailItems,
+} from "@/api/dashboard-api";
+import { type Host, type TabType, type Tab } from "@/types/ui-types";
+import { useRailItems } from "@/sidebar/rail-items";
+import {
   defaultConnectAction,
   hostActionsFor,
   runHostAction,
   useHostActions,
+} from "@/sidebar/host-contributions";
+import {
   filterPaletteItems,
   loadPaletteGroup,
   paletteEntriesFor,
   usePaletteEntries,
   usePaletteGroups,
   type PaletteItemDef,
-  activityTarget,
-  reportBetaFeedbackUrl,
-  reportCoreIssueUrl,
-  isPrerelease,
-  shell,
-  getLiveHostStatus,
-  docsUrl,
-  parseServerTime,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/shell/palette-registry";
+import { activityTarget } from "@/lib/activity-types";
+import { reportBetaFeedbackUrl, reportCoreIssueUrl } from "@/lib/issue-url";
+import { isPrerelease } from "@/plugins/plugin-model";
+import { shell } from "@/plugin-host/shell-bridge";
+import { getLiveHostStatus } from "@/lib/ServerStatusContext";
+import { docsUrl } from "@/lib/docs";
+import { parseServerTime } from "@/lib/server-time";
+import { useTranslation } from "@/app-api";
 import {
   BookOpen,
   Bug,

@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../../backend/plugins/sdk/testing";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "../../../features/ssh-terminal/index";
 import { guestQuery } from "../../../features/ssh-terminal/terminal/GuestShareTerminal";
 import { manifest as manifestJson } from "../../../../backend/features/ssh-terminal/manifest.js";

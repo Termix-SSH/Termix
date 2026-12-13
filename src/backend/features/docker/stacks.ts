@@ -1,6 +1,6 @@
 import type { Client, SFTPWrapper } from "ssh2";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   COMPOSE_FILES,
   STACK_ACTIONS,
@@ -15,7 +15,7 @@ import {
   stackStateFromServices,
   type StackAction,
   type StackSummary,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../hosts/scripts/index.js";
 import { containerCommand, prepareExec } from "./docker-cli.js";
 import { readStacksHostSettings } from "./host-settings.js";
 import { getErrorMessage, sendFailure, type DockerLogger } from "./helpers.js";
@@ -34,7 +34,7 @@ export type {
   StackService,
   StackState,
   StackSummary,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../hosts/scripts/index.js";
 
 const MAX_FILE_BYTES = 1024 * 1024;
 

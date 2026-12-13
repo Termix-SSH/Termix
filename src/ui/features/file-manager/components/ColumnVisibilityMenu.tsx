@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { cn } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { cn } from "@/lib/utils";
 import type { ResizableColumns } from "../hooks/useResizableColumns.ts";
 
 interface ColumnVisibilityMenuProps {

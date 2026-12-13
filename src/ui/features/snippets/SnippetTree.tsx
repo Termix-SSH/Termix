@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import {
   Check,
   ClipboardPaste,
@@ -26,11 +26,13 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
+} from "@/components/dropdown-menu";
+import {
   ListBadge,
   ListRow,
   ListRowAction,
   ListRowFolder,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/list-kit";
 import { FolderIcon } from "./folder-icons";
 import type { Snippet, SnippetFolder } from "./types";
 

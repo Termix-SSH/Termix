@@ -3,12 +3,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type {
-  PluginApiClient,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../../backend/plugins/sdk/testing";
+import type { PluginApiClient, TermixApp } from "@/app-api";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/telemetry/index";
 import {
   countTabTypes,
@@ -25,8 +22,8 @@ const api = vi.hoisted(() => ({
   post: vi.fn(),
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@termix-ssh/plugin-sdk/frontend")>()),
+vi.mock("@/app-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({
     t: (key: string, values?: Record<string, string>) =>
       values ? `${key} ${Object.values(values).join(" ")}` : key,

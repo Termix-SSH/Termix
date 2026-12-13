@@ -12,7 +12,7 @@
  * host's own.
  */
 
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 import {
   createCurrentHostDefaultsRepository,
   createCurrentPluginSettingsRepository,

@@ -5,7 +5,7 @@ import {
   generateSshKeyPair,
   publicKeyFromPrivate,
   validateSshKeyPair,
-} from "../../../../packages/plugin-sdk/src/ssh-keys.js";
+} from "../src/ssh-keys.js";
 
 describe("plugin SDK ssh-keys", () => {
   it("generates a usable ed25519 pair", () => {

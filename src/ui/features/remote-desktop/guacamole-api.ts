@@ -1,12 +1,7 @@
-import type {
-  PluginApiClient,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  isElectron,
-  resolveRemoteHostId,
-  type ConnectionOrigin,
-} from "@/plugin-host/sdk-ui";
+import type { PluginApiClient, TermixApp } from "@/app-api";
+import { isElectron } from "@/lib/electron";
+import { resolveRemoteHostId } from "@/lib/remote-server-api";
+import { type ConnectionOrigin } from "@/lib/connection-origin";
 import type { GuacamoleConfig } from "./guacamole-config";
 import { errorMessage } from "./host-remote";
 

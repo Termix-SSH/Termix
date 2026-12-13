@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
-  Input,
-  PasswordInput,
-  SectionCard,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+import { usePluginApi, useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { SectionCard } from "@/components/section-card";
+import { useConfirm } from "@/components/surface/surface-scope";
 import { isSecretName } from "../../../types/snippets/variables.js";
 import { createSnippetsApi, type SnippetSecret } from "./snippets-api";
 import { errorMessage } from "./types";

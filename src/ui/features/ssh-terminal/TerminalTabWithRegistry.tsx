@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { TabProps } from "@termix-ssh/plugin-sdk/frontend";
+import type { TabProps } from "@/app-api";
 import { TerminalTabContent } from "./terminal/TerminalTabContent";
 import type { TerminalHandle } from "./terminal/terminal-types";
 import {

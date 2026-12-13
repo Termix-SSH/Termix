@@ -1,5 +1,6 @@
 import { SmoothSparkline as Sparkline } from "../SmoothCharts";
-import { Button, Select2 } from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { Select2 } from "@/components/select2";
 import { useEffect, useMemo, useState } from "react";
 import {
   HeartPulse,
@@ -11,11 +12,11 @@ import {
   Play,
   Pencil,
 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { useHostMetricsApi } from "../../host-metrics-api";
 import { useManagerData, extractError } from "./useManagerData";
-import { ManagerCardShell } from "@/plugin-host/sdk-ui";
+import { ManagerCardShell } from "@/components/manager-card";
 
 type ScriptKind = "status" | "number" | "text";
 

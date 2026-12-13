@@ -19,7 +19,7 @@ const state = vi.hoisted(() => ({
   addLog: vi.fn(),
   clearLogs: vi.fn(),
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHost: () => ({
     id: 1,
@@ -40,17 +40,32 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
     };
   },
 }));
-vi.mock("@termix-ssh/plugin-sdk/ui", async (importOriginal) => ({
+vi.mock("@/lib/electron", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isElectron: () => state.desktop,
+}));
+vi.mock("@/lib/connection-origin", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   resolveConnectionOrigin: async () => "remote",
-  linkedServerUrl: async () => null,
-  ConnectionLogProvider: ({ children }: { children: React.ReactNode }) =>
-    children,
-  useConnectionLog: () => ({
-    addLog: state.addLog,
-    clearLogs: state.clearLogs,
+}));
+vi.mock("@/plugin-host/desktop", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  remoteServerUrl: async () => null,
+}));
+vi.mock(
+  "@/ssh/connection-log/ConnectionLogContext",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    ConnectionLogProvider: ({ children }: { children: React.ReactNode }) =>
+      children,
+    useConnectionLog: () => ({
+      addLog: state.addLog,
+      clearLogs: state.clearLogs,
+    }),
   }),
+);
+vi.mock("@/components/connection/ConnectionScreen", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ConnectionScreen: ({
     status,
     onManualRetry,

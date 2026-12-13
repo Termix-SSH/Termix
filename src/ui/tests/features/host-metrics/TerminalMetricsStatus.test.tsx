@@ -18,7 +18,7 @@ const remote = vi.hoisted(() => ({
   remoteId: 70 as number | null,
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   usePluginApi: () => api,
   usePluginApiFor: () => remote.api,
@@ -34,14 +34,18 @@ vi.mock("@/features/host-metrics/live-metrics", () => ({
   },
 }));
 
-vi.mock("@/plugin-host/sdk-ui", () => ({
+vi.mock("@/lib/adaptive-polling", () => ({
   getPollingEnvironmentMultiplier: () => 1,
-  resolveConnectionOrigin: async () => remote.origin,
-  resolveRemoteHostId: async () => remote.remoteId,
   runAdaptivePolling: (poll: () => Promise<unknown>) => {
     void poll();
     return () => {};
   },
+}));
+vi.mock("@/lib/connection-origin", () => ({
+  resolveConnectionOrigin: async () => remote.origin,
+}));
+vi.mock("@/lib/remote-server-api", () => ({
+  resolveRemoteHostId: async () => remote.remoteId,
 }));
 
 import { useTerminalStatusValue } from "@/features/host-metrics/TerminalMetricsStatus";

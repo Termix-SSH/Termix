@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button, Input } from "@/plugin-host/sdk-ui";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
 import {
   usePluginApi,
   useTranslation,
   type SettingsComponentProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 
 interface TestResult {
   mode: string;

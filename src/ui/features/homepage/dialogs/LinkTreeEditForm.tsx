@@ -1,6 +1,8 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { Trash2, Plus } from "lucide-react";
-import { Input, Button, Checkbox } from "@/plugin-host/sdk-ui";
+import { Input } from "@/components/input";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
 
 import type {
   LinkTreeConfig,

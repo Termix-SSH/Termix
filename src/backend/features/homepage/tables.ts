@@ -8,7 +8,7 @@ import {
   text,
   timestamp,
   varchar,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 /** One homepage widget tile. folderId points at another row when it sits in a folder. */
 export const homepageItems = adoptLegacyTable(

@@ -1,12 +1,10 @@
 import { useSmoothSeries } from "./cards/SmoothCharts";
-import {
-  WidgetTitle,
-  runVisibleInterval,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
+import { runVisibleInterval } from "@/lib/visible-interval";
+import { LoadingState } from "@/components/loading-state";
 import { useEffect, useState, useRef } from "react";
 import { TrendingUp } from "lucide-react";
-import { useHost, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useHost, useTranslation } from "@/app-api";
 import { MetricsChartEditForm } from "./MetricsChartEditForm";
 import {
   GRID_SIZE,

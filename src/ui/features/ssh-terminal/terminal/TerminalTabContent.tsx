@@ -2,12 +2,9 @@ import { lazy, Suspense, useCallback, useRef } from "react";
 import { useThemePreview } from "../look/theme-preview";
 import { TerminalSquare } from "lucide-react";
 import type { TerminalHandle, TerminalHostConfig } from "./Terminal";
-import { LoadingState, useIsMobile } from "@/plugin-host/sdk-ui";
-import {
-  useTranslation,
-  invokeAction,
-  type TabProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { LoadingState } from "@/components/loading-state";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useTranslation, invokeAction, type TabProps } from "@/app-api";
 import type { Host } from "../types";
 import { hostTerminalValues } from "../terminal-settings";
 import { tmuxAttachCommand } from "./tmux-attach-command";

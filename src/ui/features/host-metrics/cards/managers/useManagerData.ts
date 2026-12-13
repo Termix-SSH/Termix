@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type TranslateFn } from "@termix-ssh/plugin-sdk/frontend";
+import { type TranslateFn } from "@/app-api";
 import { useHostMetricsApi } from "../../host-metrics-api";
 
 interface ManagerError {

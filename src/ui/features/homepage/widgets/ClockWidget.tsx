@@ -9,7 +9,7 @@ import {
 
 import { usePageVisibleInterval } from "../use-page-visible-interval.js";
 import { isValidTimezone } from "../clock-timezone";
-import { WidgetTitle } from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
 
 function ClockWidget({ widget, config }: WidgetComponentProps<ClockConfig>) {
   const { showSeconds, format } = config;

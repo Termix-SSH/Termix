@@ -7,13 +7,9 @@ import {
   useTabs,
   useTranslation,
   type DashboardCardProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  ListBadge,
-  ListRow,
-  PanelList,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { ListBadge, ListRow, PanelList } from "@/components/list-kit";
+import { LoadingState } from "@/components/loading-state";
 
 interface LiveRow {
   id: string;

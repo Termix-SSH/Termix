@@ -18,7 +18,7 @@
 
 import { useEffect, useMemo, type ComponentType } from "react";
 import type { PluginSummary } from "@/api/plugins-api";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginManifest } from "@/app-api";
 import {
   isWireComponent,
   isWireFn,

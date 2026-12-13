@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const exec = vi.hoisted(() => vi.fn());
-vi.mock("@termix-ssh/plugin-sdk/host-commands", async (orig) => ({
+vi.mock("../../../../hosts/commands.js", async (orig) => ({
   ...(await orig<object>()),
   execCommand: exec,
 }));

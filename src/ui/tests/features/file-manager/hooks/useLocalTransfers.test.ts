@@ -19,7 +19,7 @@ vi.mock("sonner", () => {
   };
   return { toast };
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   useSettings: () => ({ values: {}, loaded: false, save: vi.fn() }),
 }));

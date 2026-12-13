@@ -22,7 +22,7 @@ import type {
   MemoryDetails,
   ServerMetrics,
 } from "../../../../types/host-metrics/metrics";
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useSettings: () => ({ values: {} }),
   useTranslation: () => ({
     language: "en-US",
@@ -34,8 +34,10 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
     },
   }),
 }));
-vi.mock("@/plugin-host/sdk-ui", () => ({
+vi.mock("@/components/skeleton", () => ({
   Skeleton: () => null,
+}));
+vi.mock("@/components/charts", () => ({
   Sparkline: ({ data, domain, height }: any) => (
     <div
       data-testid="history"
@@ -44,6 +46,8 @@ vi.mock("@/plugin-host/sdk-ui", () => ({
       data-height={height}
     />
   ),
+}));
+vi.mock("@/components/charts/LineChart", () => ({
   LineChart: ({ series, domain, height }: any) => (
     <div
       data-testid="history"

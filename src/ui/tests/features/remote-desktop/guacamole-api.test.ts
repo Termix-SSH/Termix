@@ -11,8 +11,10 @@ const remoteApiMock = vi.hoisted(() => ({
 const isElectronMock = vi.hoisted(() => vi.fn(() => false));
 const resolveRemoteHostIdMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@termix-ssh/plugin-sdk/ui", () => ({
+vi.mock("@/lib/electron", () => ({
   isElectron: isElectronMock,
+}));
+vi.mock("@/lib/remote-server-api", () => ({
   resolveRemoteHostId: resolveRemoteHostIdMock,
 }));
 

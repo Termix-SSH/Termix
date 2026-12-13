@@ -1,4 +1,4 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { StickyNote } from "lucide-react";
 import { registerWidget } from "./WidgetRegistry";
 import {
@@ -6,7 +6,7 @@ import {
   type NotesConfig,
   type WidgetComponentProps,
 } from "../types.js";
-import { WidgetTitle } from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
 
 function NotesWidget({ widget, config }: WidgetComponentProps<NotesConfig>) {
   const { t } = useTranslation();

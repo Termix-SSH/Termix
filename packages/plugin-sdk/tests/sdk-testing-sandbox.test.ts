@@ -10,7 +10,7 @@ import {
   createMockCtx,
   createTestDb,
   SandboxRuleError,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../src/testing.js";
 
 class Handle {
   secret = "x";

@@ -4,7 +4,7 @@ import type { WebSocket } from "ws";
 import type {
   PluginContext,
   PluginSshConnectOptions,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/backend.js";
 import { createC2SPrompt } from "../../../features/tunnels/c2s-auth.js";
 import { createC2SConnections } from "../../../features/tunnels/c2s-connections.js";
 

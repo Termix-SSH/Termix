@@ -6,15 +6,11 @@ import {
   useTranslation,
   type CompanionDefaults,
   type CompanionProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
-  ListRow,
-  ListRowAction,
-  PanelList,
-  PanelSearch,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { Button } from "@/components/button";
+import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
+import { PanelSearch } from "@/components/panel-layout";
+import { LoadingState } from "@/components/loading-state";
 import type { SnippetHostContext } from "../../../types/snippets/variables.js";
 import { readSnippetSettings } from "./settings";
 import { createSnippetsApi } from "./snippets-api";

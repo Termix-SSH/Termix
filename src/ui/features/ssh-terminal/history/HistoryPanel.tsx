@@ -1,23 +1,18 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Copy, SlidersHorizontal, Terminal, Trash2 } from "lucide-react";
-import {
-  copyToClipboard,
-  Button,
-  EmptyState,
-  Facts,
-  ListRow,
-  ListRowAction,
-  PanelList,
-  PanelSearch,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+import { copyToClipboard } from "@/lib/clipboard";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { Facts, PanelSearch } from "@/components/panel-layout";
+import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
+import { useConfirm } from "@/components/surface/surface-scope";
 import {
   usePluginApi,
   useSettings,
   useTranslation,
   type PanelProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import {
   clearCommandHistory,
   deleteCommandFromHistory,

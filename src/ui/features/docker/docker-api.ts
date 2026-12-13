@@ -1,9 +1,6 @@
 import { useMemo } from "react";
-import {
-  usePluginApi,
-  type PluginApiClient,
-} from "@termix-ssh/plugin-sdk/frontend";
-import type { ConnectionStage } from "@/plugin-host/sdk-ui";
+import { usePluginApi, type PluginApiClient } from "@/app-api";
+import { type ConnectionStage } from "@/types/connection-log";
 import type {
   DockerContainer,
   DockerImage,

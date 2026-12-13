@@ -2,7 +2,7 @@ import {
   execCommand,
   execPowerShell,
   type HostPlatform,
-} from "@termix-ssh/plugin-sdk/host-commands";
+} from "../../../hosts/commands.js";
 import { toFixedNum } from "../util.js";
 import type { Client } from "ssh2";
 
@@ -17,7 +17,7 @@ export type CpuSamples = Map<
   { total: number; idle: number; timestamp: number }
 >;
 
-import { parseCpuLine } from "@termix-ssh/plugin-sdk/host-scripts";
+import { parseCpuLine } from "../../../hosts/scripts/index.js";
 
 export { parseCpuLine };
 

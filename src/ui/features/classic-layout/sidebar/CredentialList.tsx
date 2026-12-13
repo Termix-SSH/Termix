@@ -1,24 +1,24 @@
 import { useEffect, useState } from "react";
+import { Button } from "@/components/button";
+import { ComponentSlot } from "@/shell/ActionSlot";
+import { useConfirm } from "@/components/surface/surface-scope";
 import {
-  Button,
-  ComponentSlot,
-  useConfirm,
   deleteCredential,
   duplicateCredential,
-  getCredentials,
   getSSHHosts,
   renameCredentialFolder,
   updateCredential,
-  requestManage,
-  type Credential,
-  type Host,
+} from "@/main-axios";
+import { getCredentials } from "@/api/credentials-api";
+import { requestManage } from "@/manage/manage-requests";
+import { type Credential, type Host } from "@/types/ui-types";
+import {
   type CredentialRowFields,
   type CredentialSidebarFilterState,
   type CredentialSortKey,
-  mapCredentials,
-  sshHostToHost,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/types/credential-sidebar-preferences";
+import { mapCredentials, sshHostToHost } from "@/sidebar/HostManagerData";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { CredentialShareModal } from "./CredentialShareModal";
 import { CredentialSidebarTree } from "./credential-tree";

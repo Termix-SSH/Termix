@@ -4,7 +4,7 @@ import { parseSwapMeminfo } from "../../../../../types/host-metrics/swap.js";
 import { collectSwapMetrics } from "../../../../features/host-metrics/widgets/swap-collector.js";
 
 const exec = vi.hoisted(() => vi.fn());
-vi.mock("@termix-ssh/plugin-sdk/host-commands", () => ({ execCommand: exec }));
+vi.mock("../../../../hosts/commands.js", () => ({ execCommand: exec }));
 
 const client = {} as Client;
 const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };

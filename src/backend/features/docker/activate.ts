@@ -1,5 +1,5 @@
 import type { Router } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { createLogger } from "./helpers.js";
 import { createDockerSessions } from "./sessions.js";
 import { registerRoutes } from "./routes.js";

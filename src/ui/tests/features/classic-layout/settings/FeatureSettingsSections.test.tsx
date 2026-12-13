@@ -7,7 +7,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import type { PluginSummary } from "@/plugin-host/sdk-ui";
+import { type PluginSummary } from "@/api/plugins-api";
 
 const api = vi.hoisted(() => ({
   getPlugins: vi.fn(),
@@ -17,48 +17,36 @@ const api = vi.hoisted(() => ({
   updatePluginUserSettings: vi.fn(),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    async (importOriginal) => {
-      const { useEffect, useState } = await import("react");
-      return {
-        ...(await importOriginal<typeof import("@/plugin-host/sdk-ui")>()),
-        ...api,
-        // The real hook reads getPlugins inside the SDK, out of the mock's reach.
-        useInstalledPlugins: () => {
-          const [plugins, setPlugins] = useState<unknown[]>([]);
-          useEffect(() => {
-            let cancelled = false;
-            const load = () =>
-              void api
-                .getPlugins()
-                .then((loaded: unknown[]) => {
-                  if (!cancelled) setPlugins(loaded);
-                })
-                .catch(() => {});
-            load();
-            window.addEventListener("termix:plugins-changed", load);
-            return () => {
-              cancelled = true;
-              window.removeEventListener("termix:plugins-changed", load);
-            };
-          }, []);
-          return plugins;
-        },
-      };
+vi.mock("@/api/plugins-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...api,
+}));
+// The real hook reads getPlugins inside its own module, out of the mock's reach.
+vi.mock("@/hooks/use-installed-plugins", async (importOriginal) => {
+  const { useEffect, useState } = await import("react");
+  return {
+    ...(await importOriginal<object>()),
+    useInstalledPlugins: () => {
+      const [plugins, setPlugins] = useState<unknown[]>([]);
+      useEffect(() => {
+        let cancelled = false;
+        const load = () =>
+          void api
+            .getPlugins()
+            .then((loaded: unknown[]) => {
+              if (!cancelled) setPlugins(loaded);
+            })
+            .catch(() => {});
+        load();
+        window.addEventListener("termix:plugins-changed", load);
+        return () => {
+          cancelled = true;
+          window.removeEventListener("termix:plugins-changed", load);
+        };
+      }, []);
+      return plugins;
     },
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
+  };
 });
 
 vi.mock("react-i18next", async (importOriginal) => {
@@ -88,7 +76,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<

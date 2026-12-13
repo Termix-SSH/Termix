@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Timer } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { CountdownConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { WidgetTitle } from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
 
 function getAccentColor(): string {
   return (

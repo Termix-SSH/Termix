@@ -1,7 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
 import type React from "react";
-import { PANEL, type EditingWidth, cn, rem } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { PANEL } from "@/components/panel-layout";
+import { type EditingWidth } from "@/components/surface/surface-scope";
+import { cn } from "@/lib/utils";
+import { rem } from "@/lib/rem";
+import { useTranslation } from "@/app-api";
 import {
   ChevronLeft,
   ChevronRight,

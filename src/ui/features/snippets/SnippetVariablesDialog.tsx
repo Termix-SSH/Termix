@@ -1,12 +1,12 @@
 import { useState, useEffect, useMemo } from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
 import {
-  Button,
   InlineView,
-  Input,
   PanePrompt,
   useSurfaceKind,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/surface/surface-scope";
+import { Input } from "@/components/input";
 import {
   extractSnippetInputs,
   resolveSnippetContent,

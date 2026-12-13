@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (original) => ({
+vi.mock("@/app-api", async (original) => ({
   ...(await original<object>()),
   useHost: () => mocks.host,
   useCurrentUser: () => mocks.user,

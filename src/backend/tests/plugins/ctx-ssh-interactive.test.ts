@@ -19,7 +19,7 @@ vi.mock("../../utils/logger.js", () => {
 });
 vi.mock("../../plugins/permissions.js", async () => {
   const { PluginCapabilityError } =
-    await import("@termix-ssh/plugin-sdk/backend");
+    await import("../../plugins/sdk/backend.js");
   return {
     assertCapability: async (
       pluginId: string,
@@ -111,7 +111,7 @@ const { DisposableBag } = await import("../../plugins/disposables.js");
 const { registerSshAuthProvider, resetSshAuthRegistryForTests } =
   await import("../../hosts/connect/auth-provider-registry.js");
 const { PluginCapabilityError, PluginSshInteractionError } =
-  await import("@termix-ssh/plugin-sdk/backend");
+  await import("../../plugins/sdk/backend.js");
 
 const ALL = ["ssh:connect", "credentials:use", "credentials:read"];
 

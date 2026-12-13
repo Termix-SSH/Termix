@@ -1,7 +1,7 @@
 import React from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import type { StackState } from "../types";
-import { StatusBadge } from "@/plugin-host/sdk-ui";
+import { StatusBadge } from "@/components/status";
 import { stackTone } from "./stack-utils";
 
 export function StackStateBadge({

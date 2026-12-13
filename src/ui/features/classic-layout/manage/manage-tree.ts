@@ -1,4 +1,4 @@
-import type { Credential, Host } from "@/plugin-host/sdk-ui";
+import { type Credential, type Host } from "@/types/ui-types";
 
 /**
  * The Manage list as a tree: folders from the " / " path, sub-hosts under

@@ -1,6 +1,6 @@
 import type { Router } from "express";
 import type { WebSocket } from "ws";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { presets, sshTunnels } from "./tables.js";
 import { registerGatewayNotice } from "./gateway-notice.js";
 import { createPresetRepository } from "./repository.js";

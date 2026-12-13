@@ -7,8 +7,8 @@ import {
   type MockContextOptions,
   type MockPluginContext,
   type TestDb,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../plugins/sdk/testing.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/host-metrics/manifest.js";
 import { migrations } from "../../../features/host-metrics/migrations.js";
 import { featureDir } from "../shared/feature-dir.js";

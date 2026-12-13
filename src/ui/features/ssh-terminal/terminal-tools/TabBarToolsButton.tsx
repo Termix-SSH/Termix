@@ -1,16 +1,16 @@
 import { useSyncExternalStore } from "react";
 import { Wrench } from "lucide-react";
+import { Button } from "@/components/button";
 import {
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  cn,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/dropdown-menu";
+import { cn } from "@/lib/utils";
+import { useTranslation } from "@/app-api";
 import {
   getSessionHandle,
   sessionsSnapshot,

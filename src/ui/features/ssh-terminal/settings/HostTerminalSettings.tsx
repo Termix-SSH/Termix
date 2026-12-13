@@ -2,26 +2,24 @@ import { useMemo, useState, useEffect } from "react";
 import { setThemePreview } from "../look/theme-preview";
 import { Info, Palette, X, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/button";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
+import { HostDefaultBadge } from "@/lib/host-defaults-context";
+import { Input } from "@/components/input";
+import { Select2 } from "@/components/select2";
+import { Slider } from "@/components/slider";
 import {
-  Button,
-  FakeSwitch,
-  HostDefaultBadge,
-  Input,
-  SectionCard,
-  Select2,
-  SettingRow,
-  Slider,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/tooltip";
+import { useConfirm } from "@/components/surface/surface-scope";
 import {
   useSettings,
   useTranslation,
   type HostEditorSectionProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { TerminalPreview } from "../look/TerminalPreview";
 import {
   TERMINAL_THEMES,

@@ -5,7 +5,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import { cn } from "@/plugin-host/sdk-ui";
+import { cn } from "@/lib/utils";
 import {
   Star,
   Clock,
@@ -16,7 +16,7 @@ import {
   ChevronDown,
   Check,
 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import type { SSHHost } from "./host-types";
 import {
   getRecentFiles,
@@ -36,8 +36,8 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/dropdown-menu";
+import { useConfirm } from "@/components/surface/surface-scope";
 
 interface RecentFileData {
   id: number;

@@ -16,7 +16,7 @@ import {
   refUser,
   text,
   varchar,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 let sqlite: Database.Database;
 

@@ -28,7 +28,7 @@ const { invalidatePluginPermissionCache } =
   await import("../../../plugins/permissions.js");
 const { runAsActor } = await import("../../../plugins/actor.js");
 const { PluginCapabilityError } =
-  await import("@termix-ssh/plugin-sdk/backend");
+  await import("../../../plugins/sdk/backend.js");
 
 const PLUGIN_ID = "walker";
 const ACTOR = "user-walker";

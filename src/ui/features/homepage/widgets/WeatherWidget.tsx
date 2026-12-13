@@ -1,4 +1,4 @@
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginApi, useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 import {
   Cloud,
@@ -12,11 +12,9 @@ import { registerWidget } from "./WidgetRegistry";
 import type { WeatherConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 
-import {
-  WidgetTitle,
-  runVisibleInterval,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
+import { runVisibleInterval } from "@/lib/visible-interval";
+import { LoadingState } from "@/components/loading-state";
 
 interface WttrCurrent {
   temp_C: string;

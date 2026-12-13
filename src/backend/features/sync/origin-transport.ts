@@ -16,7 +16,7 @@ import type {
   PluginContext,
   PluginSyncHost,
   SyncLinkInfo,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 const RELAY_PATH = "/plugin-ws/core/ssh-relay";
 const JWT_PROTOCOL_PREFIX = "termix.jwt.";

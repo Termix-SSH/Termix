@@ -5,8 +5,8 @@ import {
   createMockCtx,
   type MockContextOptions,
   type MockPluginContext,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../plugins/sdk/testing.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/docker/manifest.js";
 import { activate } from "../../../features/docker/activate.js";
 import { FakeClient } from "./fake-ssh.js";

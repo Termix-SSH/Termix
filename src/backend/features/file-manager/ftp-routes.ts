@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import type { Client as FtpClient, FileInfo } from "basic-ftp";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { parseLsDateToTimestamp } from "./utils.js";
 import { registerRemoteRoutes } from "./remote-fs/routes.js";
 import {

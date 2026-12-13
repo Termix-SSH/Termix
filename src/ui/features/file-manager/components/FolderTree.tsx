@@ -20,7 +20,7 @@ import {
   File,
   type LucideIcon,
 } from "lucide-react";
-import { cn } from "@/plugin-host/sdk-ui";
+import { cn } from "@/lib/utils";
 
 const animationVariants: Variants = {
   rootInitial: { opacity: 0, y: 20 },

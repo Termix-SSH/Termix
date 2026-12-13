@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Button, Input, getUserInfo } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { getUserInfo } from "@/main-axios";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { hasUserAdminApi, requireUserAdminApi } from "./user-admin-api";
 

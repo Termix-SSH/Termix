@@ -1,16 +1,16 @@
 import React from "react";
 import { ChevronDown, ChevronUp, Layers, X } from "lucide-react";
+import { Input } from "@/components/input";
+import { Button } from "@/components/button";
+import { Separator } from "@/components/separator";
 import {
-  Input,
-  Button,
-  Separator,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-  cn,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/tooltip";
+import { cn } from "@/lib/utils";
+import { useTranslation } from "@/app-api";
 
 interface TerminalSearchBarProps {
   visible: boolean;

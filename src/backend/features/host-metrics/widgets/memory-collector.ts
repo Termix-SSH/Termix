@@ -2,7 +2,7 @@ import {
   execCommand,
   execPowerShell,
   type HostPlatform,
-} from "@termix-ssh/plugin-sdk/host-commands";
+} from "../../../hosts/commands.js";
 import { toFixedNum, kibToGiB } from "../util.js";
 import { ARC_SCRIPT, splitArc } from "./zfs-arc.js";
 import type { Client } from "ssh2";

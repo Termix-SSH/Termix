@@ -12,7 +12,7 @@ import type {
   PluginAuthPolicyDecision,
   PluginAuthPolicyInput,
   PluginAuthPolicyProvider,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../plugins/sdk/backend.js";
 import { authLogger } from "../utils/logger.js";
 import { LoginMethodError } from "./types.js";
 

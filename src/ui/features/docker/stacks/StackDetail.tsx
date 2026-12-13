@@ -16,20 +16,16 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  BackButton,
-  Button,
-  FormFooter,
-  PanelShell,
-  TabStrip,
-  useAdaptivePolling,
-  useConfirm,
-  LoadingState,
-  Select2,
-  StatusBadge,
-  ToolbarBand,
-} from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { BackButton, PanelShell, ToolbarBand } from "@/components/panel-layout";
+import { Button } from "@/components/button";
+import { FormFooter } from "@/components/list-kit";
+import { TabStrip } from "@/components/tab-strip";
+import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { LoadingState } from "@/components/loading-state";
+import { Select2 } from "@/components/select2";
+import { StatusBadge } from "@/components/status";
 import { getErrorMessage } from "../error-message";
 import { useDockerApi } from "../docker-api";
 import { ConsoleTerminal } from "../components/ConsoleTerminal.tsx";

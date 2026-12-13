@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createMockCtx,
   type MockPluginContext,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../plugins/sdk/testing.js";
 import { createTunnelManager } from "../../../features/tunnels/manager.js";
 import type { TunnelConfig } from "../../../features/tunnels/types.js";
 import { host, manifest, featureDir, withHosts } from "./helpers";

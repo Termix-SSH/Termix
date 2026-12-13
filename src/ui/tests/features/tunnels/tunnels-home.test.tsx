@@ -3,13 +3,9 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import {
-  usePluginApi,
-  useTranslation,
-  type PluginApiClient,
-} from "@termix-ssh/plugin-sdk/frontend";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../../backend/plugins/sdk/testing";
+import { usePluginApi, useTranslation, type PluginApiClient } from "@/app-api";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/tunnels/index";
 import { manifest as manifest } from "../../../../backend/features/tunnels/manifest.js";
 import featureStringsJson from "@/locales/en.json";

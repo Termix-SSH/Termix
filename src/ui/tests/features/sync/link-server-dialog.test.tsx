@@ -11,12 +11,12 @@ vi.mock("@/features/sync/sync/ElectronLoginForm", () => ({
   ElectronLoginForm: () => null,
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-const { SurfaceScope } = await import("@/plugin-host/sdk-ui");
+const { SurfaceScope } = await import("@/components/surface/surface-scope");
 const { LinkServerDialog, forgetLastLinkTarget } =
   await import("@/features/sync/sync/LinkServerDialog");
 

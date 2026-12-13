@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Button,
-  Select2,
-  LoadingState,
-  getUserList,
-  roleLabel,
-  type Role,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { Select2 } from "@/components/select2";
+import { LoadingState } from "@/components/loading-state";
+import { getUserList, type Role } from "@/main-axios";
+import { roleLabel } from "@/lib/role-label";
+import { useTranslation } from "@/app-api";
 import { Download, RefreshCw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { AccordionSection } from "./AdminSettingsShared";

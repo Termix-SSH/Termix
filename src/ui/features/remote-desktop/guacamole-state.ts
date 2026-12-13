@@ -1,4 +1,4 @@
-import type { ConnectionStage } from "@/plugin-host/sdk-ui";
+import { type ConnectionStage } from "@/types/connection-log";
 
 // Guacamole client states, per guacamole-common-js Guacamole.Client#STATE_*.
 const GUAC_STATE_IDLE = 0;

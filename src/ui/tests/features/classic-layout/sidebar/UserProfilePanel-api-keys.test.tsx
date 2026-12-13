@@ -6,16 +6,25 @@ const mocks = vi.hoisted(() => ({
   getApiKeys: vi.fn(),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getUserInfo: mocks.getUserInfo,
   getApiKeys: mocks.getApiKeys,
   getUserRoles: vi.fn(async () => ({ roles: [] })),
+}));
+vi.mock("@/api/system-status-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getVersionInfo: vi.fn(async () => ({ localVersion: "26.12.1" })),
+}));
+vi.mock("@/lib/electron", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   isElectron: () => false,
+}));
+vi.mock("@/components/theme-provider", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "dark", setTheme: vi.fn() }),
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));

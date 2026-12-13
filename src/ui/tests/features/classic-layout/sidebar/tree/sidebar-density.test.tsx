@@ -1,37 +1,23 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { Host, HostFolder } from "@/plugin-host/sdk-ui";
+import { type Host, type HostFolder } from "@/types/ui-types";
 import { SidebarTree } from "@/features/classic-layout/sidebar/tree/SidebarTree";
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => ({
-      resolveHostTabType: () => "terminal",
-    }),
-    () => ({}),
-    () => ({}),
-    () => ({
-      usePluginHostSections: () => [],
-    }),
-    () => ({
-      useAreaPreferences: () => ({
-        showResourceBars: false,
-        rowActions: "hover",
-      }),
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/lib/host-connection-tabs", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  resolveHostTabType: () => "terminal",
+}));
+vi.mock("@/settings/HostPluginSections", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePluginHostSections: () => [],
+}));
+vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useAreaPreferences: () => ({
+    showResourceBars: false,
+    rowActions: "hover",
+  }),
+}));
 vi.mock("@/features/classic-layout/sidebar/FolderMetadataDialog", () => ({
   FolderMetadataDialog: () => null,
 }));

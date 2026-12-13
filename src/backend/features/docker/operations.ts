@@ -2,7 +2,7 @@ import type { Client } from "ssh2";
 import type {
   PluginContext,
   PluginOperationContext,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { containerCommand } from "./container-runtime.js";
 import { PS_STATE_FORMAT } from "./container-state.js";
 import { readDockerCli } from "./host-settings.js";

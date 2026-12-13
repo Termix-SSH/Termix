@@ -1,10 +1,11 @@
 import { useEffect, useState, type ComponentType } from "react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { Globe } from "lucide-react";
 import { registerWidget } from "./WidgetRegistry";
 import type { IframeConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { NativeView, WidgetTitle } from "@/plugin-host/sdk-ui";
+import { NativeView } from "@/plugin-host/NativeView";
+import { WidgetTitle } from "@/lib/widget-title";
 import { openEmbeddedPage } from "../api.js";
 
 // Termix 26.11.2 draws a granted page itself; a plugin view can't frame

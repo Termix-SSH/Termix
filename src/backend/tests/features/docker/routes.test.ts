@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type {
   PluginSshConnectOptions,
   PluginSshHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/backend.js";
 import { startServer, sshHost, type TestServer } from "./server.js";
 import { FakeClient } from "./fake-ssh.js";
 import { sendFailure } from "../../../features/docker/helpers.js";

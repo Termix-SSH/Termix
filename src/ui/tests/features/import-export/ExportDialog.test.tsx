@@ -6,56 +6,42 @@ import {
   cleanup,
   fireEvent,
 } from "@testing-library/react";
-import type { SSHHostWithStatus } from "@/plugin-host/sdk-ui";
+import { type SSHHostWithStatus } from "@/main-axios";
 
 const api = vi.hoisted(() => ({
   get: vi.fn(),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => ({
-      usePluginStore: () => ({
-        loaded: true,
-        settled: true,
-        records: new Map([
-          [
-            "remote-desktop",
-            {
-              frontend: "active",
-              summary: {
-                id: "remote-desktop",
-                contributes: {
-                  settings: {
-                    host: {
-                      fields: [
-                        {
-                          key: "guacamoleConfig",
-                          secretKeys: ["gateway-password"],
-                        },
-                      ],
+vi.mock("@/plugin-host/plugin-store", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePluginStore: () => ({
+    loaded: true,
+    settled: true,
+    records: new Map([
+      [
+        "remote-desktop",
+        {
+          frontend: "active",
+          summary: {
+            id: "remote-desktop",
+            contributes: {
+              settings: {
+                host: {
+                  fields: [
+                    {
+                      key: "guacamoleConfig",
+                      secretKeys: ["gateway-password"],
                     },
-                  },
+                  ],
                 },
               },
             },
-          ],
-        ]),
-      }),
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+          },
+        },
+      ],
+    ]),
+  }),
+}));
 
 // The remote-desktop plugin declares its gateway password as a secret key.
 const i18n = vi.hoisted(() => ({
@@ -81,7 +67,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<

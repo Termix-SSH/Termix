@@ -14,21 +14,23 @@ import {
 import { toast } from "sonner";
 import type { TerminalHandle } from "./terminal-types";
 import { buildToolEntries, ToolsMenuItems } from "../terminal-tools/ToolsMenu";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/button";
 import {
-  cn,
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-  Input,
+} from "@/components/dropdown-menu";
+import { Input } from "@/components/input";
+import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/components/sheet";
+import { useTranslation } from "@/app-api";
 
 interface MobileTerminalKeyboardProps {
   terminalRef: React.RefObject<TerminalHandle | null>;

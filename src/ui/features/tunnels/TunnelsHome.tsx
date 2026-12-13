@@ -3,8 +3,8 @@ import {
   useExtensions,
   useTranslation,
   type PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { TabStrip } from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { TabStrip } from "@/components/tab-strip";
 import { TunnelTab } from "./TunnelTab";
 import { GatewayNotice } from "./GatewayNotice";
 import { X11AppsView } from "./X11AppsView";

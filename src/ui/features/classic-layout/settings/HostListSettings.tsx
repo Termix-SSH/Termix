@@ -1,21 +1,17 @@
+import { Select2 } from "@/components/select2";
 import {
-  Select2,
   useUiPreference,
   useUiPreferencesContext,
-  actionOrder,
-  useHostActions,
-  SectionCard,
-  SettingRow,
-  FakeSwitch,
+} from "@/contexts/UiPreferencesContext";
+import { actionOrder, useHostActions } from "@/sidebar/host-contributions";
+import { SectionCard, SettingRow, FakeSwitch } from "@/components/section-card";
+import {
   type HostClickBehavior,
   type HostDensity,
   type HostRowFields,
   type HostTrayTrigger,
-} from "@/plugin-host/sdk-ui";
-import {
-  usePluginUiPreferences,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/types/host-sidebar-preferences";
+import { usePluginUiPreferences, useTranslation } from "@/app-api";
 import { ListChecks, PanelTop, Rows3, SquareStack } from "lucide-react";
 import {
   HOST_PAGE_TAB,

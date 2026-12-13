@@ -1,10 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
-import { useConfirm } from "@/plugin-host/sdk-ui";
-import {
-  invokeAction,
-  usePluginApi,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { invokeAction, usePluginApi, useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import {
   hasSnippetInputs,

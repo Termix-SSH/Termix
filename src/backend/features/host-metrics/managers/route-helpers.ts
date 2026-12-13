@@ -1,7 +1,7 @@
-import { ElevationError } from "@termix-ssh/plugin-sdk/host-commands";
+import { ElevationError } from "../../../hosts/commands.js";
 import type { Request, Response } from "express";
 import type { Client } from "ssh2";
-import type { PluginHostShareLevel } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginHostShareLevel } from "../../../plugins/sdk/backend.js";
 import { errorMessage } from "../util.js";
 import type { MetricsLogger } from "../log.js";
 import type { ManagerHost, RunOnHost } from "./types.js";

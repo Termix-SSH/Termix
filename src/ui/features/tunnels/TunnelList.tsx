@@ -1,16 +1,8 @@
 import { useEffect, useState } from "react";
 import { Play, Square } from "lucide-react";
-import {
-  useToast,
-  useTranslation,
-  type PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  ListRow,
-  ListRowAction,
-  PanelList,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+import { useToast, useTranslation, type PluginHostRecord } from "@/app-api";
+import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
+import { LoadingState } from "@/components/loading-state";
 import {
   connectTunnel,
   disconnectTunnel,

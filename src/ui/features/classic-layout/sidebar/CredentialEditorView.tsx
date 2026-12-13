@@ -1,24 +1,22 @@
 import type React from "react";
 import { useRef, useState } from "react";
 import { EditorPane, EditorSection } from "../manage/EditorPane";
+import { PluginComponent } from "@/plugin-host/component-registry";
+import { copyToClipboard } from "@/lib/clipboard";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { SectionCard, FakeSwitch } from "@/components/section-card";
 import {
-  PluginComponent,
-  copyToClipboard,
-  Button,
-  Input,
-  PasswordInput,
-  SectionCard,
   createCredential,
   updateCredential,
   duplicateCredential,
   adminCreateUserCredential,
   adminUpdateUserCredential,
-  type Credential,
-  type Host,
-  FakeSwitch,
-  isElectron,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/main-axios";
+import { type Credential, type Host } from "@/types/ui-types";
+import { isElectron } from "@/lib/electron";
+import { useTranslation } from "@/app-api";
 import { Copy, Info, Lock, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 

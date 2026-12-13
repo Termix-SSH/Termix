@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { usePermission, type TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import { usePermission, type TermixApp } from "@/app-api";
 
 /** The container owner decides whether the current user can reach its UI. */
 export function TunnelViewContainer({ app }: { app: TermixApp }) {

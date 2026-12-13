@@ -4,14 +4,17 @@ import { act, render } from "@testing-library/react";
 const update = vi.fn(async () => {});
 let setValue: ((key: string, value: unknown) => void) | null = null;
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/api/plugins-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getPluginHostSettings: vi.fn(async () => ({})),
   updatePluginHostSettings: (...args: unknown[]) => update(...(args as [])),
+}));
+vi.mock("@/settings/SettingsFields", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   SettingsFieldRow: (props: {
     setValue: (key: string, value: unknown) => void;
   }) => {

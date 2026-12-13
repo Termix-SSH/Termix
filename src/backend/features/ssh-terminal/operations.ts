@@ -1,7 +1,7 @@
 import type {
   PluginContext,
   PluginOperationContext,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import type { createHistoryRepository } from "./history-repository.js";
 import type { AgentSessions } from "./agent-sessions.js";
 import type { LiveSessionRow } from "./live-list.js";

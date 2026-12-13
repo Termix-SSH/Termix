@@ -5,38 +5,33 @@ import userEvent from "@testing-library/user-event";
 import { AdminSettingsPanel } from "@/features/classic-layout/sidebar/AdminSettingsPanel";
 import type { AdminUser } from "@/features/classic-layout/sidebar/AdminManagementSections";
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => ({
-      getUserList: vi.fn(async () => ({ users: [], total: 0 })),
-      getSessions: vi.fn(async () => ({ sessions: [] })),
-      getRoles: vi.fn(async () => ({ roles: [] })),
-      getApiKeys: vi.fn(async () => ({ apiKeys: [] })),
-      getUserRoles: vi.fn(async () => ({ roles: [] })),
-      isElectron: () => false,
-    }),
-    () => ({}),
-    () => ({ getTlsStatus: vi.fn(async () => null) }),
-    () => ({}),
-    () => ({
-      useBranding: () => ({ applyBranding: vi.fn() }),
-    }),
-    () => ({
-      useConfirm: () => vi.fn(async () => true),
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getUserList: vi.fn(async () => ({ users: [], total: 0 })),
+  getSessions: vi.fn(async () => ({ sessions: [] })),
+  getApiKeys: vi.fn(async () => ({ apiKeys: [] })),
+  getUserRoles: vi.fn(async () => ({ roles: [] })),
+}));
+vi.mock("@/api/rbac-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getRoles: vi.fn(async () => ({ roles: [] })),
+}));
+vi.mock("@/lib/electron", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isElectron: () => false,
+}));
+vi.mock("@/api/tls-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getTlsStatus: vi.fn(async () => null),
+}));
+vi.mock("@/contexts/BrandingContext", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useBranding: () => ({ applyBranding: vi.fn() }),
+}));
+vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConfirm: () => vi.fn(async () => true),
+}));
 
 vi.mock("@/features/classic-layout/settings/FeatureSettingsSections", () => ({
   FeatureSettingsSection: () => null,
@@ -62,7 +57,7 @@ vi.mock("react-i18next", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => {
+vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const merged: Record<string, unknown> = { ...original };
   const factories: Array<

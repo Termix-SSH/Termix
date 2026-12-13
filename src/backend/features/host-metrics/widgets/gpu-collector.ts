@@ -1,7 +1,4 @@
-import {
-  execCommand,
-  shellSingleQuote,
-} from "@termix-ssh/plugin-sdk/host-commands";
+import { execCommand, shellSingleQuote } from "../../../hosts/commands.js";
 import { toFixedNum } from "../util.js";
 import type { Client } from "ssh2";
 

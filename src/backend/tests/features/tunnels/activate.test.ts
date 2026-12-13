@@ -4,7 +4,7 @@ import {
   createMockCtx,
   type MockPluginContext,
   type TestDb,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../plugins/sdk/testing.js";
 import { activate } from "../../../features/tunnels/activate.js";
 import {
   host,

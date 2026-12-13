@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderWithApp } from "@termix-ssh/plugin-sdk/testing";
+import { renderWithApp } from "../../../../backend/plugins/sdk/testing";
 import * as plugin from "@/features/host-metrics/index";
 import { manifest } from "../../../../backend/features/host-metrics/manifest.js";
 

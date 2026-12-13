@@ -1,5 +1,5 @@
 import type { Client } from "ssh2";
-import type { PluginSchedule } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginSchedule } from "../../plugins/sdk/backend.js";
 import type { ContainerRuntime } from "./container-runtime.js";
 import { prepareExec, type DockerCli } from "./docker-cli.js";
 import type { DockerLogger } from "./helpers.js";

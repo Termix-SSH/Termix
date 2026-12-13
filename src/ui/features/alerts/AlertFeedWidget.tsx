@@ -7,8 +7,10 @@ import {
   CheckCircle,
   Info,
 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Input, Checkbox, LoadingState } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Input } from "@/components/input";
+import { Checkbox } from "@/components/checkbox";
+import { LoadingState } from "@/components/loading-state";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import type { AlertsApi } from "./api";
 import { timeAgo } from "./format";

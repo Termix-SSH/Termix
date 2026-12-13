@@ -1,9 +1,7 @@
 import { useEffect, useRef } from "react";
-import {
-  applyPresetSideEffects,
-  useUiPreferencesContext,
-} from "@/plugin-host/sdk-ui";
-import { usePluginUiPreferences } from "@termix-ssh/plugin-sdk/frontend";
+import { applyPresetSideEffects } from "@/lib/apply-ui-preset";
+import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { usePluginUiPreferences } from "@/app-api";
 import { useInterfaceDefaults } from "./interface-defaults";
 
 /**

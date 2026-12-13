@@ -1,4 +1,4 @@
-import { shellSingleQuote } from "@termix-ssh/plugin-sdk/host-commands";
+import { shellSingleQuote } from "../../../hosts/commands.js";
 import { liveCmd, parseLive, type LivePrev } from "./live-swap.js";
 import type { LiveSample } from "../../../../types/host-metrics/metrics.js";
 import type { GpuMetrics } from "../../../../types/host-metrics/stats-widgets.js";

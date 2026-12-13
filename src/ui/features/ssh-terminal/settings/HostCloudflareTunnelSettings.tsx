@@ -1,16 +1,9 @@
 import { useState } from "react";
 import { Cloud, Eye, EyeOff } from "lucide-react";
-import {
-  Button,
-  FakeSwitch,
-  Input,
-  SectionCard,
-  SettingRow,
-} from "@/plugin-host/sdk-ui";
-import {
-  useTranslation,
-  type HostEditorSectionProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { Button } from "@/components/button";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
+import { Input } from "@/components/input";
+import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 
 const PLUGIN_ID = "ssh-terminal";
 

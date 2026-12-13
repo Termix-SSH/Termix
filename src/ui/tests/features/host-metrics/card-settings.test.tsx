@@ -8,7 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { SurfaceScope } from "@/plugin-host/sdk-ui";
+import { SurfaceScope } from "@/components/surface/surface-scope";
 import featureStringsJson from "@/locales/en.json";
 const en = featureStringsJson.features["host-metrics"];
 import {
@@ -28,7 +28,7 @@ const api = vi.hoisted(() => ({ getMetricsHistory: vi.fn() }));
 vi.mock("@/features/host-metrics/host-metrics-api", () => ({
   useHostMetricsApi: () => api,
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useSettings: () => ({ values: { temperatureUnit: "celsius" } }),
   useTranslation: () => ({
     t: (key: string, values: Record<string, unknown> = {}) => {
@@ -42,18 +42,23 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
     },
   }),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (original) => ({
+vi.mock("@/components/select2", async (original) => ({
   ...(await original<object>()),
-  // Core's Select2 is a popover; the plugin SDK test build used a plain select.
   Select2: ({
     children,
     ...props
   }: React.SelectHTMLAttributes<HTMLSelectElement>) => (
     <select {...props}>{children}</select>
   ),
+}));
+vi.mock("@/components/charts", async (original) => ({
+  ...(await original<object>()),
   Sparkline: ({ height }: { height: number }) => (
     <div data-testid="sparkline" data-height={height} />
   ),
+}));
+vi.mock("@/components/charts/LineChart", async (original) => ({
+  ...(await original<object>()),
   LineChart: ({ height }: { height: number }) => (
     <div data-testid="linechart" data-height={height} />
   ),

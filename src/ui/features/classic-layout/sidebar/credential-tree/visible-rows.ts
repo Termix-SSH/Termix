@@ -1,4 +1,4 @@
-import type { Credential } from "@/plugin-host/sdk-ui";
+import { type Credential } from "@/types/ui-types";
 
 /**
  * Credential folders are explicitly flat (no nesting), unlike HostFolder --

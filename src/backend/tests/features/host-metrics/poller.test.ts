@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createFakeContext } from "@termix-ssh/plugin-sdk/testing";
+import { createFakeContext } from "../../../plugins/sdk/testing.js";
 import type { MetricsHost } from "../../../features/host-metrics/helpers.js";
 
 const collectMetrics = vi.fn();

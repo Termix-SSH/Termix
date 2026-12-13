@@ -6,10 +6,7 @@
  * terminal's, so they are core's and have a column of their own.
  */
 
-import type {
-  HostIpFamily,
-  HostSshOptions,
-} from "@termix-ssh/plugin-sdk/backend";
+import type { HostIpFamily, HostSshOptions } from "../plugins/sdk/backend.js";
 
 export type { HostIpFamily, HostSshOptions };
 

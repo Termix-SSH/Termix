@@ -5,7 +5,7 @@
  */
 
 import crypto from "node:crypto";
-import type { PluginFetch } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginFetch } from "../../plugins/sdk/backend.js";
 import type { OidcConfig } from "./types.js";
 
 const BACKCHANNEL_LOGOUT_EVENT =

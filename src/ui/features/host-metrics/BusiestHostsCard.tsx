@@ -5,8 +5,9 @@ import {
   useTabs,
   useTranslation,
   type DashboardCardProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { ListRow, PanelList, LoadingState } from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { ListRow, PanelList } from "@/components/list-kit";
+import { LoadingState } from "@/components/loading-state";
 import type { HostMetricsApi, MetricsSummaryRow } from "./host-metrics-api";
 import { RowBar } from "./SummaryViews";
 

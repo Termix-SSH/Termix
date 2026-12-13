@@ -12,14 +12,12 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useHosts, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
-  FakeSwitch,
-  Input,
-  Select2,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+import { useHosts, useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
+import { FakeSwitch } from "@/components/section-card";
+import { Input } from "@/components/input";
+import { Select2 } from "@/components/select2";
+import { useConfirm } from "@/components/surface/surface-scope";
 import type {
   C2STunnelPreset,
   TunnelConnection,

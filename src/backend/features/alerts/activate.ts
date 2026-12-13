@@ -1,5 +1,5 @@
 import type { Router } from "express";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { createAnnouncements, REFRESH_MS } from "./announcements.js";
 import { TOPIC_ALERT_FIRED, createHub } from "./hub.js";
 import { readSmtp, sendMail } from "./mail.js";

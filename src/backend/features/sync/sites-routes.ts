@@ -11,7 +11,7 @@ import express, {
 import type {
   PluginContext,
   PluginSyncHost,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { SiteError, normalizeBaseUrl, type Sites } from "./sites.js";
 
 function fail(res: Response, error: unknown, fallback: string) {

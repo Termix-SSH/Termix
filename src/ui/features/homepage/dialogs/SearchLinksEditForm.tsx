@@ -1,6 +1,7 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { Trash2, Plus } from "lucide-react";
-import { Input, Button } from "@/plugin-host/sdk-ui";
+import { Input } from "@/components/input";
+import { Button } from "@/components/button";
 
 import type {
   SearchLinksConfig,

@@ -2,8 +2,8 @@ import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
-import type { PluginSshConnectOptions } from "@termix-ssh/plugin-sdk/backend";
-import { createMockCtx } from "@termix-ssh/plugin-sdk/testing";
+import type { PluginSshConnectOptions } from "../../../plugins/sdk/backend.js";
+import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { createC2SRelay } from "../../../features/tunnels/c2s-relay.js";
 import { host, manifest } from "./helpers.js";
 class Socket extends EventEmitter {

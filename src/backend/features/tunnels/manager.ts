@@ -4,7 +4,7 @@ import type { Client, ClientChannel } from "ssh2";
 import type {
   PluginContext,
   PluginSshConnection,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   CONNECTION_STATES,
   type TunnelConfig,

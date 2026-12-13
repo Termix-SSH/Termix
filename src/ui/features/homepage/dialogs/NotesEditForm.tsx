@@ -1,5 +1,5 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Textarea } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Textarea } from "@/components/textarea";
 import type { NotesConfig, WidgetEditFormProps } from "../types.js";
 
 export function NotesEditForm({

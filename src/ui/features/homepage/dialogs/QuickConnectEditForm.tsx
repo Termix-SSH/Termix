@@ -1,9 +1,5 @@
-import { Checkbox } from "@/plugin-host/sdk-ui";
-import {
-  useHostActions,
-  useHosts,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { Checkbox } from "@/components/checkbox";
+import { useHostActions, useHosts, useTranslation } from "@/app-api";
 import type {
   QuickConnectConfig,
   QuickConnectType,

@@ -1,8 +1,5 @@
 import type { ResourceKey } from "i18next";
-import type {
-  FrontendModule,
-  PluginManifest,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { FrontendModule, PluginManifest } from "@/app-api";
 import i18n, { featureStrings, setPluginLocaleResolver } from "@/i18n/i18n";
 import { importFeatureFrontend } from "@/features";
 import { setGuestRuntime } from "./guest-runtime";

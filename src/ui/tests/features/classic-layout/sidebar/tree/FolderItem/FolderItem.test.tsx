@@ -1,31 +1,20 @@
 import { fireEvent, render } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import type { HostFolder } from "@/plugin-host/sdk-ui";
+import { type HostFolder } from "@/types/ui-types";
 import {
   FolderItem,
   folderHostCount,
 } from "@/features/classic-layout/sidebar/tree/FolderItem/FolderItem";
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => ({
-      useServerStatus: () => ({ getStatus: () => "online" }),
-      getFolderAuthOverride: async () => ({ credentialId: null }),
-      setFolderAuthOverride: async () => ({ success: true }),
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useServerStatus: () => ({ getStatus: () => "online" }),
+}));
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getFolderAuthOverride: async () => ({ credentialId: null }),
+  setFolderAuthOverride: async () => ({ success: true }),
+}));
 vi.mock("@/features/classic-layout/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: () => null,
   statusCheckEnabled: () => true,

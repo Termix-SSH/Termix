@@ -1,11 +1,10 @@
-import type { ShellApi, TabProps } from "@termix-ssh/plugin-sdk/frontend";
+import type { ShellApi, TabProps } from "@/app-api";
 import {
   requestFromLegacyEvent,
   requestManage,
-  useShellController,
-  type Host,
-  type TabType,
-} from "@/plugin-host/sdk-ui";
+} from "@/manage/manage-requests";
+import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { type Host, type TabType } from "@/types/ui-types";
 import { DashboardTab } from "./dashboard/DashboardTab";
 import { ManageTab } from "./manage/ManageTab";
 import { SettingsTab } from "./settings/SettingsTab";

@@ -6,8 +6,8 @@
  * run, since skipping a safety rule is worse than a refused action.
  */
 
-import type { OperationRisk } from "@termix-ssh/plugin-sdk/operations";
-import { riskRank } from "@termix-ssh/plugin-sdk/operations";
+import type { OperationRisk } from "../plugins/sdk/operations.js";
+import { riskRank } from "../plugins/sdk/operations.js";
 import { hasCapability } from "../plugins/permissions.js";
 import { pluginLogger } from "../utils/logger.js";
 import type { ActorOrigin } from "../plugins/actor.js";

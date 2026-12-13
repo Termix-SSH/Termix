@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseManifest } from "@termix-ssh/plugin-sdk/manifest";
+import { parseManifest } from "../../../plugins/sdk/manifest.js";
 import {
   matchesWhen,
   type OperationWhen,
-} from "@termix-ssh/plugin-sdk/operations";
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/operations.js";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { manifest } from "../../../features/ssh-terminal/manifest.js";
 import { registerOperations } from "../../../features/ssh-terminal/operations.js";
 

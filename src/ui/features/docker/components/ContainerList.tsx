@@ -1,8 +1,10 @@
 import type { DockerContainer } from "../types";
 import React from "react";
 import { Box } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { DataView, EmptyState, type GridSize } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { DataView } from "@/components/data-view";
+import { EmptyState } from "@/components/empty-state";
+import { type GridSize } from "@/components/panel-layout";
 import { ContainerCard } from "./ContainerCard.tsx";
 
 interface ContainerListProps {

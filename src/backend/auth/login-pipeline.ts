@@ -11,7 +11,7 @@
 
 import { DISABLED_REASON_PENDING } from "./user-access-settings.js";
 import crypto from "crypto";
-import type { PluginSecondFactorPrompt } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginSecondFactorPrompt } from "../plugins/sdk/backend.js";
 import type { Request, Response } from "express";
 import { AuthManager } from "../utils/auth-manager.js";
 import { loginRateLimiter } from "../utils/login-rate-limiter.js";

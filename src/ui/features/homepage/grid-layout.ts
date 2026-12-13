@@ -1,4 +1,8 @@
-import { appendTile, sanitizeTiles, type TileSlot } from "@/plugin-host/sdk-ui";
+import {
+  appendTile,
+  sanitizeTiles,
+  type TileSlot,
+} from "@/components/tile-grid";
 import type { HomepageLayoutData, HomepageLayoutEntry } from "./types.js";
 
 /** Canvas width that fills all 12 columns when an old layout is moved over. */

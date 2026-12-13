@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getHostPolicy = vi.hoisted(() => vi.fn());
-vi.mock("@/plugin-host/sdk-ui", () => ({ getHostPolicy }));
+vi.mock("@/main-axios", () => ({
+  getHostPolicy,
+}));
 
 const { loadHostPolicy, resetHostPolicy } =
   await import("@/features/classic-layout/sidebar/use-host-policy");

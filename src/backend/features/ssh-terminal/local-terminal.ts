@@ -2,7 +2,7 @@ import type {
   PluginContext,
   PluginLocalPty,
   PluginWebSocketConnection,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 interface Socket {
   readyState: number;

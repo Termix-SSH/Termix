@@ -8,19 +8,19 @@ import {
   Trash2,
   Radio,
 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
+import { Switch } from "@/components/switch";
+import { useConfirm } from "@/components/surface/surface-scope";
 import {
-  Switch,
-  useConfirm,
   AddButton,
-  EmptyState,
   ListBadge,
   ListRow,
   ListRowAction,
   PanelList,
-  LoadingState,
-  ToolbarBand,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/list-kit";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
+import { ToolbarBand } from "@/components/panel-layout";
 import type { ChannelSummary } from "../../../types/alerts/types.js";
 import type { AlertsApi } from "./api";
 import { ChannelDialog } from "./ChannelDialog";

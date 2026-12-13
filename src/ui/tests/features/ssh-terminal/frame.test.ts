@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkFrameApp } from "@termix-ssh/plugin-sdk/testing";
+import { checkFrameApp } from "../../../../backend/plugins/sdk/testing";
 import * as plugin from "../../../features/ssh-terminal/index";
 import { manifest } from "../../../../backend/features/ssh-terminal/manifest.js";
 

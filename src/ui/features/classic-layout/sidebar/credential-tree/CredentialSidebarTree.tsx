@@ -5,15 +5,15 @@ import {
   useRef,
   useState,
 } from "react";
+import { reorderCredentials } from "@/main-axios";
+import { type Credential } from "@/types/ui-types";
 import {
-  reorderCredentials,
-  type Credential,
   type CredentialDensity,
   type CredentialRowFields,
   type CredentialTrayTrigger,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/types/credential-sidebar-preferences";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";

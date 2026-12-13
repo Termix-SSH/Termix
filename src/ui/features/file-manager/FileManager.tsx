@@ -30,7 +30,8 @@ import React, {
   useMemo,
 } from "react";
 import { asHttpError } from "./lib/http-error";
-import { cn, PanelShell } from "@/plugin-host/sdk-ui";
+import { cn } from "@/lib/utils";
+import { PanelShell } from "@/components/panel-layout";
 import { FileManagerGrid } from "./FileManagerGrid.tsx";
 import { filterAndSortFiles } from "./file-list.ts";
 import { FileManagerSidebar, type SidebarItem } from "./FileManagerSidebar.tsx";
@@ -50,11 +51,11 @@ import { getDirectorySizes } from "./api/properties-api";
 import { useDragToDesktop } from "./hooks/useDragToDesktop";
 import { useDragToSystemDesktop } from "./hooks/useDragToSystemDesktop";
 import { useNativeDragOut } from "./hooks/useNativeDragOut";
-import { useConfirm } from "@/plugin-host/sdk-ui";
+import { useConfirm } from "@/components/surface/surface-scope";
 import { toast } from "sonner";
 import { getLocalHome } from "./lib/local-files";
 import { isEditLocked, setEditLocked, useEditLocked } from "./lib/edit-lock";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { FileManagerDialogs } from "./FileManagerDialogs.tsx";
 import {
   applyUploadPlan,
@@ -64,7 +65,7 @@ import {
   type NameConflict,
   type ConflictChoice,
 } from "./lib/name-conflicts";
-import { PassphraseDialog } from "@/plugin-host/sdk-ui";
+import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 import { FileManagerToolbar } from "./FileManagerToolbar.tsx";
 import { LocalFilePane } from "./LocalFilePane.tsx";
 import { useLocalTransfers } from "./hooks/useLocalTransfers.ts";
@@ -81,17 +82,18 @@ import type { SSHHost, FileItem } from "./host-types";
 import {
   ConnectionLogProvider,
   useConnectionLog,
-  ConnectionScreen,
-} from "@/plugin-host/sdk-ui";
-import { ConnectionLogPanel, ToolbarSelect } from "@/plugin-host/sdk-ui";
+} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { ConnectionLogPanel } from "@/components/connection/ConnectionLogPanel";
+import { ToolbarSelect } from "@/components/panel-layout";
 import {
   usePluginUiPreferences,
   invokeAction,
   useSettings,
   useConnectionRetry,
   logActivity,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { copyToClipboard } from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { copyToClipboard } from "@/lib/clipboard";
 import {
   listSSHFiles,
   readSSHFile,
@@ -138,7 +140,7 @@ import {
   getAdaptiveResourceBudget,
   markAdaptiveResourceUsed,
   runAdaptiveBackgroundTask,
-} from "@/plugin-host/sdk-ui";
+} from "@/lib/adaptive-resource-budget";
 import { shouldPrefetchFileContent } from "./lib/file-content-request-cache";
 import { createDirectoryPrefetch } from "./lib/directory-prefetch";
 import {

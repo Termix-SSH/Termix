@@ -2,8 +2,8 @@ import express from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createSyncDb } from "./sync-db.js";
-import { createMockCtx } from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import { createMockCtx } from "../../../plugins/sdk/testing.js";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/sync/manifest.js";
 import { activate } from "../../../features/sync/activate.js";
 

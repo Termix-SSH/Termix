@@ -1,10 +1,12 @@
 import {
   enabledHostProtocols,
   useHostProtocols,
-  useSshAuthProviders,
-  ComponentSlot,
-  usePluginHostSections,
-  Button,
+} from "@/sidebar/host-protocols";
+import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
+import { ComponentSlot } from "@/shell/ActionSlot";
+import { usePluginHostSections } from "@/settings/HostPluginSections";
+import { Button } from "@/components/button";
+import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -15,22 +17,21 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  getSSHHosts,
-  type SSHHostWithStatus,
-  type Host,
-  type HostFolder,
-  type TabType,
-  useServerStatus,
-  pluginName,
+} from "@/components/dropdown-menu";
+import { getSSHHosts, type SSHHostWithStatus } from "@/main-axios";
+import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
+import { useServerStatus } from "@/lib/ServerStatusContext";
+import { pluginName } from "@/lib/plugin-i18n";
+import {
   type HostGroupKey,
   type HostSidebarFilterState,
-} from "@/plugin-host/sdk-ui";
+} from "@/types/host-sidebar-preferences";
 import {
   invokeAction,
   useSettings,
   useSlotContributions,
   useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import {
   parseHostRows,
   setBarActions,

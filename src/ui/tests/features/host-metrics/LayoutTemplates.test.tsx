@@ -9,7 +9,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { SurfaceScope } from "@/plugin-host/sdk-ui";
+import { SurfaceScope } from "@/components/surface/surface-scope";
 import featureStringsJson from "@/locales/en.json";
 const en = featureStringsJson.features["host-metrics"];
 import { LayoutTemplates } from "@/features/host-metrics/LayoutTemplates";
@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/features/host-metrics/host-metrics-api", () => ({
   useHostMetricsApi: () => mocks,
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => ({
     t: (key: string, values: Record<string, unknown> = {}) => {
       let value =
@@ -40,10 +40,12 @@ vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
     },
   }),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (original) => ({
+vi.mock("@/components/surface/surface-scope", async (original) => ({
   ...(await original<object>()),
   useConfirm: () => mocks.confirm,
-  // Core's Select2 is a popover; the plugin SDK test build used a plain select.
+}));
+vi.mock("@/components/select2", async (original) => ({
+  ...(await original<object>()),
   Select2: ({
     children,
     ...props

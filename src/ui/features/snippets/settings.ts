@@ -1,4 +1,4 @@
-import { usePluginId, useTabs } from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginId, useTabs } from "@/app-api";
 
 export interface SnippetDisplaySettings {
   foldersCollapsed: boolean;

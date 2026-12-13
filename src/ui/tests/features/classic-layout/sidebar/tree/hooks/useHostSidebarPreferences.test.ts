@@ -7,23 +7,18 @@ const api = vi.hoisted(() => ({
   getUserPreferences: vi.fn(async () => ({ storageMode: "local" })),
 }));
 
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [() => api];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
-  return merged;
-});
+vi.mock("@/main-axios", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getHostSidebarPreferences: api.getHostSidebarPreferences,
+  saveHostSidebarPreferences: api.saveHostSidebarPreferences,
+}));
+vi.mock("@/api/open-tabs-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getUserPreferences: api.getUserPreferences,
+}));
 
 import { useHostSidebarPreferences } from "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences";
-import { defaultHostSidebarPreferences } from "@/plugin-host/sdk-ui";
+import { defaultHostSidebarPreferences } from "@/types/host-sidebar-preferences";
 
 describe("useHostSidebarPreferences", () => {
   beforeEach(() => {

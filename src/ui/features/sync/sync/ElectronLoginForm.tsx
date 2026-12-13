@@ -1,12 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  getErrorMessage,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Alert, AlertDescription, AlertTitle } from "@/components/alert";
+import { getErrorMessage } from "@/lib/error-message";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { AlertCircle, ArrowLeft, RefreshCw } from "lucide-react";
 
 interface ElectronLoginFormProps {

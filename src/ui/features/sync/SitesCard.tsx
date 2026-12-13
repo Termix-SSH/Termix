@@ -5,8 +5,9 @@ import {
   usePluginApi,
   useTranslation,
   type DashboardCardProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { ListRow, PanelList, LoadingState } from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { ListRow, PanelList } from "@/components/list-kit";
+import { LoadingState } from "@/components/loading-state";
 
 interface Overview {
   sites: number;

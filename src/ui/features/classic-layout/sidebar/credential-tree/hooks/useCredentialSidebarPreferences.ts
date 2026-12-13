@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getCredentialSidebarPreferences,
   saveCredentialSidebarPreferences,
-  getUserPreferences,
+} from "@/main-axios";
+import { getUserPreferences } from "@/api/open-tabs-api";
+import {
   defaultCredentialSidebarPreferences,
   sanitizeCredentialSidebarPreferences,
   type CredentialSidebarPreferences,
-} from "@/plugin-host/sdk-ui";
+} from "@/types/credential-sidebar-preferences";
 
 const SAVE_DEBOUNCE_MS = 500;
 const LS_KEY = "credentialSidebarPreferences";

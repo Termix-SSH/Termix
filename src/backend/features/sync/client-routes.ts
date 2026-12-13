@@ -9,7 +9,7 @@ import type {
   SyncLinkInfo,
   SyncLinkPatch,
   SyncRow,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { SYNC_PROTOCOL_VERSION } from "./protocol.js";
 import type { EngineManager } from "./engines.js";
 import {

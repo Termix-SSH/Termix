@@ -1,26 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArchiveRestore, CloudUpload, FileArchive } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation, type PluginApiClient } from "@/app-api";
+import { Button } from "@/components/button";
+import { FormFooter, ListRow, PanelList } from "@/components/list-kit";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { Input } from "@/components/input";
+import { LoadingState } from "@/components/loading-state";
 import {
-  useTranslation,
-  type PluginApiClient,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
-  FormFooter,
-  InlineView,
-  Input,
-  ListRow,
-  LoadingState,
   NumberField,
-  PanelList,
-  SectionCard,
   SelectField,
   SwitchRow,
   TextField,
-  getErrorMessage,
-  useConfirm,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/form-fields";
+import { SectionCard } from "@/components/section-card";
+import { getErrorMessage } from "@/lib/error-message";
 
 type Schedule = "off" | "daily" | "weekly";
 

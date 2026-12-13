@@ -1,8 +1,10 @@
 import { useCardSettings } from "../card-settings";
-import { StatRow, MetricCard, Select2 } from "@/plugin-host/sdk-ui";
+import { StatRow } from "@/components/charts";
+import { MetricCard } from "@/components/metric-card";
+import { Select2 } from "@/components/select2";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { Thermometer } from "lucide-react";
-import { useSettings, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useSettings, useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 import {
   formatTemperature,

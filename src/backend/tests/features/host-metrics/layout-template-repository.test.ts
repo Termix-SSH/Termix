@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createTestDb, type TestDb } from "@termix-ssh/plugin-sdk/testing";
-import type { PluginDatabase } from "@termix-ssh/plugin-sdk/backend";
+import { createTestDb, type TestDb } from "../../../plugins/sdk/testing.js";
+import type { PluginDatabase } from "../../../plugins/sdk/backend.js";
 import { drizzle as mysql } from "drizzle-orm/mysql-proxy";
 import { drizzle as postgres } from "drizzle-orm/pg-proxy";
 import {

@@ -1,28 +1,28 @@
 import { useCallback, useEffect, useState } from "react";
+import { APP_VERSION } from "@/lib/app-version";
+import { Button } from "@/components/button";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import {
-  APP_VERSION,
-  Button,
-  FakeSwitch,
-  SectionCard,
-  SettingRow,
   getChannelReleases,
   getUpdateChannel,
   setUpdateChannel,
   type ReleaseInfo,
   type UpdateChannelState,
+} from "@/api/system-status-api";
+import {
   getPlugins,
   setAllPluginChannels,
   setPluginOptions,
   type PluginSummary,
-  reportBetaFeedbackUrl,
-  isElectron,
-  isPrerelease,
-  OPEN_PLUGINS_EVENT,
-  docsUrl,
-  pluginName,
-  copyToClipboard,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/api/plugins-api";
+import { reportBetaFeedbackUrl } from "@/lib/issue-url";
+import { isElectron } from "@/lib/electron";
+import { isPrerelease } from "@/plugins/plugin-model";
+import { OPEN_PLUGINS_EVENT } from "@/plugins/open-plugins";
+import { docsUrl } from "@/lib/docs";
+import { pluginName } from "@/lib/plugin-i18n";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { Copy, ExternalLink, FlaskConical, Puzzle, Tag } from "lucide-react";
 import { DesktopUpdatesCard } from "./DesktopUpdatesCard";

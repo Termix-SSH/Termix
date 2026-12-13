@@ -1,5 +1,5 @@
-import { rem } from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { rem } from "@/lib/rem";
+import { useTranslation } from "@/app-api";
 import { useRef, useState } from "react";
 import {
   ChevronRight,

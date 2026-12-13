@@ -2,7 +2,7 @@ import type { Request, Response, Router } from "express";
 import type {
   PluginContext,
   PluginOperationContext,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { containerCommand } from "./container-runtime.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import {

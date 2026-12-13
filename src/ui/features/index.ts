@@ -1,4 +1,4 @@
-import type { FrontendModule } from "@termix-ssh/plugin-sdk/frontend";
+import type { FrontendModule } from "@/app-api";
 
 /**
  * Frontends of the features built into core, by their old plugin id. Each

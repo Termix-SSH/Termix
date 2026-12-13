@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { Columns2, Maximize2, RotateCcw, Rows2, X } from "lucide-react";
-import type { TabHandle } from "@termix-ssh/plugin-sdk/frontend";
+import type { TabHandle } from "@/app-api";
 import type { Host } from "@/types/ui-types";
 import { createId } from "@/lib/create-id";
 import { registerPaletteEntry } from "@/shell/palette-registry";

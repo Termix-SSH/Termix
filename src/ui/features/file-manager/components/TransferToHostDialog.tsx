@@ -6,15 +6,13 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  Input,
-  Label,
-  Select2,
-  InlineView,
-  FormFooter,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { Input } from "@/components/input";
+import { Label } from "@/components/label";
+import { Select2 } from "@/components/select2";
+import { InlineView } from "@/components/surface/surface-scope";
+import { FormFooter } from "@/components/list-kit";
+import { LoadingState } from "@/components/loading-state";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import {
   ArrowRightLeft,

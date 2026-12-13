@@ -1,12 +1,10 @@
 import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import {
-  usePermission,
-  usePluginApi,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { Button, Separator, useConfirm } from "@/plugin-host/sdk-ui";
+import { usePermission, usePluginApi, useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
+import { Separator } from "@/components/separator";
+import { useConfirm } from "@/components/surface/surface-scope";
 import {
   readQuickActions,
   snippetHostSettings,

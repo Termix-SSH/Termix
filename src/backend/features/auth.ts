@@ -9,7 +9,7 @@ import type {
   PluginLoginMethod,
   PluginSecondFactor,
   PluginWebAuthnCeremony,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../plugins/sdk/backend.js";
 import {
   registerLoginMethod,
   registerSecondFactor,

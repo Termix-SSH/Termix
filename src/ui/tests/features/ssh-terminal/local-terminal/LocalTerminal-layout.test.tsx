@@ -9,13 +9,17 @@ const state = vi.hoisted(() => ({
 vi.mock("react-xtermjs", () => ({
   useXTerm: () => ({ instance: null, ref: state.ref }),
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   usePluginApi: () => null,
 }));
-vi.mock("@/plugin-host/sdk-ui", () => ({
-  useAppTheme: () => ({ theme: "dark" }),
+vi.mock("@/components/theme-provider", () => ({
+  useTheme: () => ({ theme: "dark" }),
+}));
+vi.mock("@/shell/ActionSlot", () => ({
   ComponentSlot: () => null,
+}));
+vi.mock("@/components/select2", () => ({
   Select2: () => null,
 }));
 vi.mock("../../../../features/ssh-terminal/terminal-api", () => ({

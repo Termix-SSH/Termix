@@ -2,7 +2,7 @@
 /**
  * Tests mirror the source tree in their own directories and never sit next
  * to the code they test. A *.test.ts(x) file may only live under
- * src/backend/tests/, src/ui/tests/, packages/plugin-kit/tests/ or scripts/.
+ * src/backend/tests/, src/ui/tests/, packages/plugin-kit/tests/, packages/plugin-sdk/tests/ or scripts/.
  */
 
 const fs = require("node:fs");
@@ -24,6 +24,7 @@ const ALLOWED = [
   /^src\/backend\/tests\//,
   /^src\/ui\/tests\//,
   /^packages\/plugin-kit\/tests\//,
+  /^packages\/plugin-sdk\/tests\//,
   /^scripts\//,
 ];
 
@@ -50,7 +51,7 @@ function main() {
   const found = misplaced();
   if (found.length === 0) return;
   console.error(
-    "Tests belong in src/backend/tests/, src/ui/tests/, packages/plugin-kit/tests/ or scripts/, mirroring the source:",
+    "Tests belong in src/backend/tests/, src/ui/tests/, packages/plugin-kit/tests/, packages/plugin-sdk/tests/ or scripts/, mirroring the source:",
   );
   for (const file of found) console.error(`  ${file}`);
   process.exit(1);

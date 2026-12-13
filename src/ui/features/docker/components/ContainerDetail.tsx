@@ -1,8 +1,10 @@
-import { BackButton, Button, PanelShell, TabStrip } from "@/plugin-host/sdk-ui";
+import { BackButton, PanelShell } from "@/components/panel-layout";
+import { Button } from "@/components/button";
+import { TabStrip } from "@/components/tab-strip";
 import type { DockerContainer, DockerHost } from "../types";
 import React from "react";
 import { Activity, ArrowLeft, Box, List, Terminal } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { LogViewer } from "./LogViewer.tsx";
 import { ContainerStats } from "./ContainerStats.tsx";
 import { ConsoleTerminal } from "./ConsoleTerminal.tsx";

@@ -12,7 +12,7 @@ import {
   resolveTerminalImageStorageSettings,
   TERMINAL_IMAGE_STORAGE_KEYS,
 } from "../../../../features/ssh-terminal/images/image-storage-settings.js";
-import { createFakeContext } from "@termix-ssh/plugin-sdk/testing";
+import { createFakeContext } from "../../../../plugins/sdk/testing.js";
 import { readImageStorageSettings } from "../../../../features/ssh-terminal/settings.js";
 
 // parseImageLocalDir resolves against the host platform, so a POSIX literal

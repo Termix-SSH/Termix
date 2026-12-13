@@ -1,8 +1,10 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { useState } from "react";
 import { LogIn, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Input, PasswordInput, Switch } from "@/plugin-host/sdk-ui";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { Switch } from "@/components/switch";
 import type { SyncBasicAuth, SyncClientCert, SyncProxyHeader } from "./api";
 import { proxySignInBridge, withProxyCookie } from "./proxy-sign-in";
 

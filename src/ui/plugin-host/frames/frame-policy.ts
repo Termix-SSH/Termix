@@ -7,7 +7,7 @@
  * The list lives in frame-core-rules.json, which the mobile app copies.
  */
 
-import { invokeAllowed } from "@termix-ssh/plugin-sdk/operations";
+import { invokeAllowed } from "../../../backend/plugins/sdk/operations";
 import RULE_FILE from "./frame-core-rules.json";
 
 type Method = "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE";

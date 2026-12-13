@@ -1,29 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/button";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { Input } from "@/components/input";
 import {
-  Button,
-  InlineView,
-  useConfirm,
-  Input,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  Select2,
+} from "@/components/dropdown-menu";
+import { Select2 } from "@/components/select2";
+import {
   getCredentialAccess,
   getRoles,
   revokeCredentialAccess,
   shareCredential,
   type CredentialPermissionLevel,
   type ShareTarget,
-  getUserInfo,
-  getUserList,
-  type AccessRecord,
-  type Credential,
-  getErrorMessage,
-  DocsLink,
-  roleLabel,
-} from "@/plugin-host/sdk-ui";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+} from "@/api/rbac-api";
+import { getUserInfo, getUserList, type AccessRecord } from "@/main-axios";
+import { type Credential } from "@/types/ui-types";
+import { getErrorMessage } from "@/lib/error-message";
+import { DocsLink } from "@/components/docs-link";
+import { roleLabel } from "@/lib/role-label";
+import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import {
   Check,

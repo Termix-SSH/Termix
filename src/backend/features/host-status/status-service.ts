@@ -18,7 +18,7 @@ import type {
   PluginHostProbeTarget,
   PluginHostStatusEntry,
   PluginHostStatusProvider,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { ConcurrentLimiter } from "./limiter.js";
 
 export const DEFAULT_STATUS_INTERVAL = 30;

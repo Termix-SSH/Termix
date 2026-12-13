@@ -1,11 +1,7 @@
 import { Network } from "lucide-react";
-import { useHosts, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  FakeSwitch,
-  Input,
-  SectionCard,
-  SettingRow,
-} from "@/plugin-host/sdk-ui";
+import { useHosts, useTranslation } from "@/app-api";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
+import { Input } from "@/components/input";
 import type { TunnelConnection } from "../../../types/tunnels/types";
 import { tunnelMode } from "./host-tunnels";
 

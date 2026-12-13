@@ -1,25 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BellOff, CheckCheck, Maximize2, Trash2 } from "lucide-react";
+import { usePluginApi, useTabs, useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
 import {
-  usePluginApi,
-  useTabs,
-  useTranslation,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  PanelSearch,
-  cn,
-  useConfirm,
-  EmptyState,
-  Segmented,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+} from "@/components/select";
+import { PanelSearch, Segmented } from "@/components/panel-layout";
+import { cn } from "@/lib/utils";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
 import {
   SEVERITIES,
   type AlertItem,

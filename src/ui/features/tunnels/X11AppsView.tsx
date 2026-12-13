@@ -1,23 +1,14 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AppWindow, Play, Square } from "lucide-react";
 import { toast } from "sonner";
-import {
-  useHosts,
-  useTranslation,
-  type PluginHostRecord,
-} from "@termix-ssh/plugin-sdk/frontend";
-import {
-  Button,
-  EmptyState,
-  GroupHeading,
-  Input,
-  ListBadge,
-  ListRow,
-  ListRowAction,
-  LoadingState,
-  PanelShell,
-  Select2,
-} from "@/plugin-host/sdk-ui";
+import { useHosts, useTranslation, type PluginHostRecord } from "@/app-api";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { GroupHeading, PanelShell } from "@/components/panel-layout";
+import { Input } from "@/components/input";
+import { ListBadge, ListRow, ListRowAction } from "@/components/list-kit";
+import { LoadingState } from "@/components/loading-state";
+import { Select2 } from "@/components/select2";
 import {
   apiErrorMessage,
   listX11Apps,

@@ -6,7 +6,7 @@ import {
   buildOpenApi,
   hasOpenApiPaths,
   TERMIX_SECURITY_SCHEMES,
-} from "@termix-ssh/plugin-sdk/openapi";
+} from "../src/openapi.js";
 
 let dir: string | null = null;
 

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, waitFor } from "@testing-library/react";
-import { renderWithApp } from "@termix-ssh/plugin-sdk/testing";
+import { renderWithApp } from "../../../../backend/plugins/sdk/testing";
 import * as plugin from "@/features/sync/index";
 import { manifest as manifestJson } from "../../../../backend/features/sync/manifest.js";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 
 const manifest = manifestJson as unknown as PluginManifest;
 

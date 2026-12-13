@@ -13,16 +13,18 @@ vi.mock("../../../../features/ssh-terminal/terminal/Terminal", () => ({
   },
 }));
 
-vi.mock("@/plugin-host/sdk-ui", () => ({
+vi.mock("@/components/FullScreenAppWrapper", () => ({
   FullScreenAppWrapper: ({
     children,
   }: {
     children: (host: unknown, phase: string) => ReactNode;
   }) => <>{children({ id: 15, name: "web", ip: "10.0.0.1" }, "ready")}</>,
+}));
+vi.mock("@/components/connection/ConnectionScreen", () => ({
   ConnectionScreen: () => null,
 }));
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 

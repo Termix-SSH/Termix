@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Button } from "@/plugin-host/sdk-ui";
+import { usePluginApi, useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
 
 export function GatewayNotice() {
   const api = usePluginApi();

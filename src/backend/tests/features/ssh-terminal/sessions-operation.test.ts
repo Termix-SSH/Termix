@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type {
   PluginContext,
   PluginOperationContext,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../../plugins/sdk/backend.js";
 import { registerOperations } from "../../../features/ssh-terminal/operations.js";
 
 describe("ssh-terminal.sessions", () => {

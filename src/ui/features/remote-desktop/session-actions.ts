@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePluginApi } from "@termix-ssh/plugin-sdk/frontend";
+import { usePluginApi } from "@/app-api";
 
 /** Keysyms for printable ASCII are the character codes. */
 export const ENTER_KEYSYM = 0xff0d;

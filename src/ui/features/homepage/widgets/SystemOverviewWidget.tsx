@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 import { Server } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { SystemOverviewConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import {
-  WidgetTitle,
-  getDatabaseHealth,
-  getUptime,
-  getVersionInfo,
-  runVisibleInterval,
-} from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
+import { getDatabaseHealth, getVersionInfo } from "@/api/system-status-api";
+import { getUptime } from "@/api/dashboard-api";
+import { runVisibleInterval } from "@/lib/visible-interval";
 
 interface InfoRowProps {
   label: string;

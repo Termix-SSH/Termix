@@ -14,11 +14,11 @@ import type {
   ResourceListResult,
   SignalResult,
   SignalStatus,
-} from "@termix-ssh/plugin-sdk/operations";
+} from "../plugins/sdk/operations.js";
 import { RESOURCE_FRESH_MS } from "./constants.js";
 import { coalesce } from "./limits.js";
 import { getAction } from "./registry.js";
-import { matchesWhen } from "@termix-ssh/plugin-sdk/operations";
+import { matchesWhen } from "../plugins/sdk/operations.js";
 import { loadOperationHost } from "./hosts.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import { hostStatus } from "../plugins/host-status-provider.js";

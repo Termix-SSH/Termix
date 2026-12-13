@@ -1,6 +1,6 @@
-import { useShellController } from "@/plugin-host/sdk-ui";
+import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { HostsPanel } from "./sidebar/HostsPanel";
-import type { ShellApi } from "@termix-ssh/plugin-sdk/frontend";
+import type { ShellApi } from "@/app-api";
 import { DashboardView } from "./tabs";
 
 /**

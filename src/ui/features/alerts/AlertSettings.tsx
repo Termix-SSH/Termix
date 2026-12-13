@@ -1,8 +1,4 @@
-import {
-  useSettings,
-  usePluginId,
-  useTabs,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useSettings, usePluginId, useTabs } from "@/app-api";
 import type { ReactNode } from "react";
 
 // Buttons go under the row when always shown, otherwise in the hover tray.

@@ -2,7 +2,7 @@ import net from "node:net";
 import type {
   PluginContext,
   PluginOperationContext,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   ENABLE_KEY,
   PORT_KEY,

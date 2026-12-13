@@ -1,7 +1,9 @@
 import React from "react";
 import { Trash2 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Button, cn, ToolbarBand } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
+import { cn } from "@/lib/utils";
+import { ToolbarBand } from "@/components/panel-layout";
 
 export interface StackEvent {
   id: number;

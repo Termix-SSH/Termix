@@ -16,7 +16,7 @@ import {
   type PluginSshPrepared,
   type PluginSshPromptChannel,
   type PluginWebSocketConnection,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import {
   asObject,
   asString,

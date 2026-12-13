@@ -17,11 +17,11 @@ vi.mock("@/features/file-manager/api/file-manager-data-api", () => ({
   removePinnedFile: vi.fn(),
   removeFolderShortcut: vi.fn(),
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/plugin-host/sdk-ui", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => vi.fn(),
 }));

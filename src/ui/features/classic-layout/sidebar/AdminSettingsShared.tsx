@@ -1,5 +1,5 @@
 import type React from "react";
-import { FakeSwitch } from "@/plugin-host/sdk-ui";
+import { FakeSwitch } from "@/components/section-card";
 import { ChevronDown } from "lucide-react";
 import { useSettingsEmbedded } from "../settings/settings-embed";
 

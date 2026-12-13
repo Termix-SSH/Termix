@@ -26,20 +26,22 @@ import {
   useConnectionRetry,
   useTabs,
   logActivity,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
+import { Button } from "@/components/button";
 import {
-  Button,
   ConnectionLogProvider,
-  ConnectionScreen,
-  Input,
-  PanePrompt,
-  PasswordInput,
-  isElectron,
-  linkedServerUrl,
-  resolveConnectionOrigin,
   useConnectionLog,
+} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { Input } from "@/components/input";
+import { PanePrompt } from "@/components/surface/surface-scope";
+import { PasswordInput } from "@/components/password-input";
+import { isElectron } from "@/lib/electron";
+import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
+import {
+  resolveConnectionOrigin,
   type ConnectionOrigin,
-} from "@/plugin-host/sdk-ui";
+} from "@/lib/connection-origin";
 import type { GuacamoleConfig } from "./guacamole-config";
 import {
   errorMessage,

@@ -1,15 +1,13 @@
 import { useEffect, useState, useRef } from "react";
 import { Clock4 } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { TermixUptimeConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import {
-  WidgetTitle,
-  getUptime,
-  runVisibleInterval,
-  LoadingState,
-} from "@/plugin-host/sdk-ui";
+import { WidgetTitle } from "@/lib/widget-title";
+import { getUptime } from "@/api/dashboard-api";
+import { runVisibleInterval } from "@/lib/visible-interval";
+import { LoadingState } from "@/components/loading-state";
 
 function formatUptime(seconds: number): {
   days: number;

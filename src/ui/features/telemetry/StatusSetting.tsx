@@ -4,8 +4,8 @@ import {
   usePluginApi,
   useTranslation,
   type SettingsComponentProps,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { Button } from "@/plugin-host/sdk-ui";
+} from "@/app-api";
+import { Button } from "@/components/button";
 
 export interface TelemetryStatus {
   enabled: boolean;

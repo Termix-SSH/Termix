@@ -3,13 +3,15 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics";
 
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }));
-vi.mock("@/plugin-host/sdk-ui", () => ({
+vi.mock("@/components/metric-card", () => ({
   MetricCard: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
+}));
+vi.mock("@/components/panel-layout", () => ({
   PanelSearch: ({
     value,
     onChange,

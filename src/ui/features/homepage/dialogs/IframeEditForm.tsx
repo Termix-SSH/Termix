@@ -1,5 +1,6 @@
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Input, Switch } from "@/plugin-host/sdk-ui";
+import { useTranslation } from "@/app-api";
+import { Input } from "@/components/input";
+import { Switch } from "@/components/switch";
 
 import type { IframeConfig, WidgetEditFormProps } from "../types.js";
 

@@ -10,12 +10,8 @@
 
 import { noteLiveWork } from "./frame-liveness";
 import type { ComponentType } from "react";
-import type {
-  Disposer,
-  PluginManifest,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { pluginDocsPage, pluginDocsUrl } from "@termix-ssh/plugin-sdk/docs";
+import type { Disposer, PluginManifest, TermixApp } from "@/app-api";
+import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import i18n from "@/i18n/i18n";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { withPluginScope } from "@/plugin-host/scope";

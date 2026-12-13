@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultsRows } from "@/features/classic-layout/manage/defaults-rows";
-import type { Host } from "@/plugin-host/sdk-ui";
+import { type Host } from "@/types/ui-types";
 
 const t = (key: string) => key;
 

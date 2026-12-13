@@ -58,7 +58,7 @@ vi.mock("@/components/tile-grid/TilePicker", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/plugin-host/sdk-ui", () => ({
+vi.mock("@/components/tile-grid", () => ({
   appendTile: (
     slots: { id: string }[],
     tile: { id: string; w?: number; h?: number | null },
@@ -67,7 +67,7 @@ vi.mock("@/plugin-host/sdk-ui", () => ({
     { id: tile.id, x: 0, y: 1_000_000, w: tile.w ?? 4, h: tile.h ?? null },
   ],
 }));
-vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
