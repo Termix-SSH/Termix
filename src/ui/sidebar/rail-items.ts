@@ -273,7 +273,7 @@ export function moveRailItem(
 }
 
 /** Places outside the rail that still need a title, like the Settings tab. */
-export const RAIL_UTILITY_ITEMS: RailItemDef[] = [
+const RAIL_UTILITY_ITEMS: RailItemDef[] = [
   { id: "settings", icon: Settings, labelKey: "nav.settings" },
   { id: "host-manager", icon: LibraryBig, labelKey: "nav.manage" },
 ];
@@ -291,13 +291,6 @@ export function promotableIds(): string[] {
     .filter(
       (item) => item.promotable && (getTabType(item.id) || getPanel(item.id)),
     )
-    .map((item) => item.id);
-}
-
-/** Ids a user is allowed to hide from Appearance > Sidebar > Navigation. */
-export function hideableRailIds(): string[] {
-  return visibleRailItems()
-    .filter((item) => !item.alwaysVisible && item.hideable !== false)
     .map((item) => item.id);
 }
 

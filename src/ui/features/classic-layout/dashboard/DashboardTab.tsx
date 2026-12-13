@@ -101,9 +101,6 @@ import {
   homepageItemId,
   placeHomepageItems,
 } from "@/features/homepage/dashboard-merge";
-
-export { HostStatusList as HostStatusCard } from "./dashboard-core-cards";
-
 const HOST_STATUS_SORT_LABELS: Partial<Record<SortKey, string>> = {
   default: "hosts.sortDefault",
   "name-asc": "hosts.sortNameAsc",

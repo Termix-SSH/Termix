@@ -69,42 +69,6 @@ export function placeSlots(layout: HostMetricsLayout): PlacedSlot[] {
   return placed;
 }
 
-const overlapsX = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w;
-
-/**
- * Settles cards top to bottom in (y, x) order. Each card sits right under the
- * lowest card placed before it in the columns it covers. Cards never move
- * sideways and never jump above a card that came before them.
- */
-export function settle(boxes: Box[], gap = GRID_GAP): Box[] {
-  const order = [...boxes].sort(
-    (a, b) => a.y - b.y || a.x - b.x || (a.id < b.id ? -1 : 1),
-  );
-  const placed: Box[] = [];
-  for (const box of order) {
-    const y = placed.reduce(
-      (top, p) => (overlapsX(p, box) ? Math.max(top, p.y + p.h + gap) : top),
-      0,
-    );
-    placed.push({ ...box, y });
-  }
-  return placed;
-}
-
-export function boxesFor(
-  slots: PlacedSlot[],
-  heights: Record<string, number>,
-  fallback = 200,
-): Box[] {
-  return slots.map((slot) => ({
-    id: slot.id,
-    x: slot.x,
-    y: slot.y,
-    w: slot.w,
-    h: slot.height ?? heights[slot.id] ?? fallback,
-  }));
-}
-
 /** Writes settled boxes back into slots, keeping order and colSpan for older clients. */
 export function slotsFromBoxes(
   slots: PlacedSlot[],

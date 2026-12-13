@@ -44,11 +44,6 @@ export function canBrowseFiles(host: object | null | undefined): boolean {
   );
 }
 
-/** Whether the host has FTP switched on. */
-export function ftpEnabled(host: object | null | undefined): boolean {
-  return fileManagerHostSetting<boolean>(host, "enableFtp", false) === true;
-}
-
 const ENABLE_KEY = {
   ftp: "enableFtp",
   webdav: "enableWebdav",
@@ -81,15 +76,6 @@ export function fileProtocol(
   const available = availableProtocols(host);
   if (preferred && available.includes(preferred)) return preferred;
   return available[0] ?? null;
-}
-
-/** A protocol other than SFTP is used for this host. */
-export function usesFtp(
-  host: object | null | undefined,
-  preferred?: FileProtocol | null,
-): boolean {
-  const protocol = fileProtocol(host, preferred);
-  return !!protocol && protocol !== "sftp";
 }
 
 /** Whether the files tab can open the host at all. */

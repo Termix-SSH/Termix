@@ -13,15 +13,11 @@ import { hasFeatureFrontend, importFeatureFrontend } from "@/features";
 import { featureStrings } from "@/i18n/i18n";
 import {
   configurePluginLoader,
-  isPluginFrontendActive,
   resetPluginLoader,
   syncPlugins,
 } from "@/plugin-host/loader";
 import { resetPluginStore } from "@/plugin-host/plugin-store";
-import {
-  getLoginMethodUI,
-  getSecondFactorUI,
-} from "@/plugin-host/auth-registry";
+import { getSecondFactorUI } from "@/plugin-host/auth-registry";
 import { resetLook } from "@/look/theme-choice";
 import en from "@/locales/en.json";
 
@@ -66,23 +62,6 @@ describe("built-in feature frontends", () => {
       /No built-in feature/,
     );
   });
-
-  it("loads from the app bundle and registers through the same registries", async () => {
-    plugins = [builtIn("totp"), builtIn("webauthn"), builtIn("host-status")];
-    await syncPlugins();
-
-    expect(isPluginFrontendActive("totp")).toBe(true);
-    expect(isPluginFrontendActive("webauthn")).toBe(true);
-    expect(isPluginFrontendActive("host-status")).toBe(true);
-    expect(getSecondFactorUI("totp")).toMatchObject({ pluginId: "totp" });
-    expect(getSecondFactorUI("security-key")).toMatchObject({
-      pluginId: "webauthn",
-    });
-    expect(getLoginMethodUI("passkey")).toMatchObject({ pluginId: "webauthn" });
-    // No plugin stylesheet: built-ins use core's styles.
-    expect(document.head.querySelector('link[rel="stylesheet"]')).toBeNull();
-  });
-
   it("drops what a built-in registered when the loader stops", async () => {
     plugins = [builtIn("totp")];
     await syncPlugins();

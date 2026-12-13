@@ -3,31 +3,6 @@ import { type SortKey } from "@/types/host-sidebar-preferences";
 
 export type { SortKey };
 
-const SORT_KEYS = new Set<SortKey>([
-  "default",
-  "name-asc",
-  "name-desc",
-  "ip-asc",
-  "ip-desc",
-  "status-online",
-  "status-offline",
-  "manual",
-]);
-
-export function resolveHostSortPreferences(
-  savedSortKey: string | null,
-  savedPinnedFirst: string | null,
-): { sortKey: SortKey; pinnedFirst: boolean } {
-  const legacyPinned = savedSortKey === "pinned";
-  return {
-    sortKey: SORT_KEYS.has(savedSortKey as SortKey)
-      ? (savedSortKey as SortKey)
-      : "default",
-    pinnedFirst:
-      savedPinnedFirst === null ? legacyPinned : savedPinnedFirst === "true",
-  };
-}
-
 function isFolder(item: Host | HostFolder): item is HostFolder {
   return "children" in item;
 }

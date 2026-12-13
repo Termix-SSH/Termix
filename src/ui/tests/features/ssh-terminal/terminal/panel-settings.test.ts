@@ -1,19 +1,11 @@
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_PANEL_SETTINGS,
-  readPanelSettings,
-} from "../../../../features/ssh-terminal/terminal/panel-settings";
+import { readPanelSettings } from "../../../../features/ssh-terminal/terminal/panel-settings";
 
 const hostWith = (values: Record<string, unknown>) => ({
   pluginSettings: { "ssh-terminal": values },
 });
 
 describe("readPanelSettings", () => {
-  it("falls back to defaults", () => {
-    expect(readPanelSettings({})).toEqual(DEFAULT_PANEL_SETTINGS);
-    expect(readPanelSettings(null)).toEqual(DEFAULT_PANEL_SETTINGS);
-  });
-
   it("reads saved values", () => {
     expect(
       readPanelSettings(

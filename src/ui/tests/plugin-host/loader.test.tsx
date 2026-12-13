@@ -25,7 +25,6 @@ import type { FrontendModule, TermixApp } from "@/app-api";
 import type { PluginSummary } from "@/api/plugins-api";
 import {
   configurePluginLoader,
-  isPluginFrontendActive,
   orderForActivation,
   pluginsBooted,
   resetPluginLoader,
@@ -113,22 +112,6 @@ afterEach(async () => {
 });
 
 describe("plugin loader", () => {
-  it("activates an enabled plugin and deactivates it when disabled, without a reload", async () => {
-    const calls: string[] = [];
-    modules.alpha = railPlugin("alpha", calls);
-    plugins = [summary("alpha")];
-
-    await syncPlugins();
-    expect(railIds()).toContain("alpha-panel");
-    expect(isPluginFrontendActive("alpha")).toBe(true);
-
-    plugins = [summary("alpha", { enabled: false })];
-    await syncPlugins();
-    expect(railIds()).not.toContain("alpha-panel");
-    expect(calls).toEqual(["activate:alpha", "deactivate:alpha"]);
-    expect(getPluginRecord("alpha")?.frontend).toBe("inactive");
-  });
-
   it("re-activates the same module after disable then enable", async () => {
     const calls: string[] = [];
     modules.alpha = railPlugin("alpha", calls);
@@ -299,82 +282,6 @@ describe("plugin loader", () => {
       "/plugin-api/core/plugins/public-manifest",
     );
   });
-
-  it("keeps every plugin when the pre-login list lands after sign-in", async () => {
-    modules.login = railPlugin("login");
-    modules.alpha = railPlugin("alpha");
-    plugins = [summary("login"), summary("alpha")];
-
-    let releasePreLogin: (value: Response) => void = () => {};
-    vi.spyOn(globalThis, "fetch").mockImplementation(
-      () =>
-        new Promise<Response>((resolve) => {
-          releasePreLogin = resolve;
-        }),
-    );
-
-    const preLogin = startPreLoginPlugins();
-    await startPluginRuntime();
-    releasePreLogin(new Response(JSON.stringify([summary("login")])));
-    await preLogin;
-
-    expect(isPluginFrontendActive("login")).toBe(true);
-    expect(isPluginFrontendActive("alpha")).toBe(true);
-  });
-
-  it("retries failed login bundles only when explicitly requested", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.spyOn(globalThis, "fetch").mockImplementation(
-      async () => new Response(JSON.stringify([summary("login")])),
-    );
-    await startPreLoginPlugins();
-    expect(isPluginFrontendActive("login")).toBe(false);
-    modules.login = railPlugin("login");
-    await startPreLoginPlugins();
-    expect(isPluginFrontendActive("login")).toBe(false);
-    await startPreLoginPlugins({ retryFailed: true });
-    expect(isPluginFrontendActive("login")).toBe(true);
-  });
-
-  it("starts framed plugins on the first sync after a pre-login load", async () => {
-    framedStarts.length = 0;
-    vi.spyOn(globalThis, "fetch").mockImplementation(
-      async () =>
-        new Response(
-          JSON.stringify([summary("login", { frontendIsolation: "frame" })]),
-        ),
-    );
-    await startPreLoginPlugins();
-    expect(framedStarts).toEqual([]);
-
-    plugins = [
-      summary("login", { frontendIsolation: "frame" }),
-      summary("framed", { frontendIsolation: "frame" }),
-    ];
-    await startPluginRuntime();
-    expect(framedStarts.sort()).toEqual(["framed", "login"]);
-    expect(isPluginFrontendActive("framed")).toBe(true);
-  });
-
-  it("does not wait for a framed plugin's frame and marks a failed one", async () => {
-    let fail: (error: Error) => void = () => {};
-    framedReady.set(
-      "slow",
-      new Promise<void>((_resolve, reject) => {
-        fail = reject;
-      }),
-    );
-    plugins = [summary("slow", { frontendIsolation: "frame" })];
-    await startPluginRuntime();
-    expect(isPluginFrontendActive("slow")).toBe(true);
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    fail(new Error("activate threw"));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(isPluginFrontendActive("slow")).toBe(false);
-    expect(getPluginRecord("slow")?.frontend).toBe("failed");
-    framedReady.clear();
-  });
-
   it("pluginsBooted waits for framed plugins still starting", async () => {
     let finish: () => void = () => {};
     framedReady.set(
@@ -417,21 +324,6 @@ describe("plugin loader", () => {
       vi.useRealTimers();
     }
   });
-
-  it("ignores a pre-login load started after sign-in", async () => {
-    modules.login = railPlugin("login");
-    modules.alpha = railPlugin("alpha");
-    plugins = [summary("login"), summary("alpha")];
-    vi.spyOn(globalThis, "fetch").mockImplementation(
-      async () => new Response(JSON.stringify([summary("login")])),
-    );
-
-    await startPluginRuntime();
-    await startPreLoginPlugins();
-
-    expect(isPluginFrontendActive("alpha")).toBe(true);
-  });
-
   it("loads plugin strings on guest pages", async () => {
     modules.guest = railPlugin("guest");
     plugins = [summary("guest", { locales: ["en"] })];

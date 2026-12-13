@@ -43,7 +43,6 @@ export interface CompanionDef {
 const registry = createRegistry<CompanionDef>(byOrderThenId);
 
 export const registerCompanionDef = registry.register;
-export const getCompanionDef = registry.get;
 export const listCompanionDefs = registry.list;
 export const useCompanionDefs = registry.useList;
 export const resetCompanions = registry.reset;

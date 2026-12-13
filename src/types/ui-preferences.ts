@@ -459,7 +459,3 @@ export function resolvePluginArea(
   )[`plugin:${pluginId}`];
   return override ? { ...base, ...override } : { ...base };
 }
-
-export function hasUiOverrides(preferences: UiPreferences): boolean {
-  return Object.keys(preferences.overrides).length > 0;
-}

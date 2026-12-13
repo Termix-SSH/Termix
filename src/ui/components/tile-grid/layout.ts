@@ -121,10 +121,6 @@ export function appendTile(
   ];
 }
 
-export function removeTile(slots: TileSlot[], id: string): TileSlot[] {
-  return slots.filter((slot) => slot.id !== id);
-}
-
 /** Writes settled positions back, in reading order. */
 export function tilesFromBoxes(
   slots: TileSlot[],
@@ -137,29 +133,6 @@ export function tilesFromBoxes(
       return box ? { ...slot, x: box.x, y: Math.round(box.y), w: box.w } : slot;
     })
     .sort((a, b) => a.y - b.y || a.x - b.x);
-}
-
-/**
- * Lays tiles out left to right in rows, for layouts that only know an order
- * and a width (old dashboards, generated defaults).
- */
-export function flowTiles(
-  tiles: { id: string; w: number; h?: number | null }[],
-  rowHeight = 160,
-): TileSlot[] {
-  const out: TileSlot[] = [];
-  let x = 0;
-  let row = 0;
-  for (const tile of tiles) {
-    const w = clampTileColumns(tile.w);
-    if (x + w > TILE_COLUMNS) {
-      x = 0;
-      row++;
-    }
-    out.push({ id: tile.id, x, y: row * rowHeight, w, h: tile.h ?? null });
-    x += w;
-  }
-  return out;
 }
 
 /** A tile's box in whole screen px. */

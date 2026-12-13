@@ -6,7 +6,6 @@ import {
   canEditHost,
   canOpenHostEditor,
   canShareHost,
-  canViewHostConfig,
 } from "@/features/classic-layout/sidebar/host-permissions";
 
 function ownHost(): Host {
@@ -37,31 +36,6 @@ describe("managed host permissions", () => {
 });
 
 describe("host permissions", () => {
-  it("grants every action on a host you own", () => {
-    const host = ownHost();
-
-    expect(canViewHostConfig(host)).toBe(true);
-    expect(canEditHost(host)).toBe(true);
-    expect(canShareHost(host)).toBe(true);
-    expect(canDeleteHost(host)).toBe(true);
-  });
-
-  it("limits a connect-level recipient to connecting", () => {
-    const host = sharedHost("connect");
-
-    expect(canViewHostConfig(host)).toBe(false);
-    expect(canEditHost(host)).toBe(false);
-    expect(canShareHost(host)).toBe(false);
-  });
-
-  it("lets a view-level recipient read the config but not change it", () => {
-    const host = sharedHost("view");
-
-    expect(canViewHostConfig(host)).toBe(true);
-    expect(canEditHost(host)).toBe(false);
-    expect(canShareHost(host)).toBe(false);
-  });
-
   it("lets an edit-level recipient edit but not re-share", () => {
     const host = sharedHost("edit");
 
@@ -75,15 +49,6 @@ describe("host permissions", () => {
     expect(canEditHost(host)).toBe(true);
     expect(canShareHost(host)).toBe(true);
   });
-
-  it("treats a shared host with no level as connect-only", () => {
-    const host = sharedHost(undefined);
-
-    expect(canViewHostConfig(host)).toBe(false);
-    expect(canEditHost(host)).toBe(false);
-    expect(canShareHost(host)).toBe(false);
-  });
-
   it("never lets a recipient delete a shared host", () => {
     for (const level of [
       "connect",

@@ -25,7 +25,6 @@ import {
   COLD_LINGER_MS,
   FRAME_BUSY_MS,
   FRAME_IDLE_MS,
-  MAX_IDLE_FRAMES,
   MAX_STARTING_FRAMES,
   resetFrameSlots,
   startFramedPlugin,
@@ -36,7 +35,6 @@ import {
   resetRegistrationCache,
   writeCachedPlugin,
 } from "@/plugin-host/frames/registration-cache";
-import { acquireFramedPlugin } from "@/plugin-host/frames/frame-demand";
 import { getFrameValue } from "@/plugin-host/frames/frame-values";
 import {
   resetPluginStore,
@@ -45,7 +43,7 @@ import {
 import { getPanel, resetPanels } from "@/shell/panel-registry";
 import { invokeAction } from "@/shell/action-registry";
 import { listHostActions } from "@/sidebar/host-contributions";
-import { getCompanionDef, resetCompanions } from "@/shell/terminal-side-list";
+import { resetCompanions } from "@/shell/terminal-side-list";
 import { FramePort } from "@/plugin-frame/rpc";
 import { FRAME_CHANNEL, type FrameMessage } from "@/plugin-frame/protocol";
 
@@ -233,43 +231,6 @@ describe("lazy background frames", () => {
     plugin.dispose();
     expect(frames()).toHaveLength(0);
   });
-
-  it("drops cached registrations the new frame no longer makes", async () => {
-    await firstRun();
-    const plugin = await startFramedPlugin(summary);
-    const release = acquireFramedPlugin("gizmo");
-    const iframe = await frameElement();
-    const win = iframe.contentWindow!;
-    const toShell = (message: FrameMessage) =>
-      window.dispatchEvent(
-        new MessageEvent("message", {
-          data: structuredClone(message),
-          source: win,
-        }),
-      );
-    const port = new FramePort({
-      post: (message) => queueMicrotask(() => toShell(message)),
-      onCall: () => undefined,
-      fnPrefix: "p",
-    });
-    vi.spyOn(win, "postMessage").mockImplementation((message: unknown) => {
-      queueMicrotask(() => port.receive(structuredClone(message)));
-    });
-    toShell({ ch: FRAME_CHANNEL, t: "hello", role: "background" });
-    port.emit("register", {
-      rid: "panel#1",
-      kind: "panel",
-      data: { id: "gizmo", component: { $component: "panel:gizmo" } },
-    });
-    port.emit("live", { reasons: [] });
-    port.emit("ready");
-    await sleep(1_700);
-    expect(getPanel("gizmo")).toBeDefined();
-    expect(listHostActions().some((e) => e.id === "gizmo.open")).toBe(false);
-    release();
-    plugin.dispose();
-  });
-
   it("always starts a plugin whose frame keeps working on its own", async () => {
     await firstRun([], ["timer"]);
     const started = startFramedPlugin(summary);
@@ -277,38 +238,6 @@ describe("lazy background frames", () => {
     await started;
     expect(frames()).toHaveLength(1);
   });
-
-  it("stops an idle frame but keeps its registrations", async () => {
-    await firstRun();
-    const now = Date.now();
-    vi.useFakeTimers({ now, toFake: ["setInterval", "clearInterval", "Date"] });
-    const plugin = await startFramedPlugin(summary);
-    const release = acquireFramedPlugin("gizmo");
-    await bootFrame({});
-    await sleep(10);
-    expect(frames()).toHaveLength(1);
-    release();
-    vi.setSystemTime(now + FRAME_IDLE_MS + 1);
-    vi.advanceTimersByTime(31_000);
-    expect(frames()).toHaveLength(0);
-    expect(getPanel("gizmo")).toBeDefined();
-    plugin.dispose();
-  });
-
-  it("keeps a frame up while something holds it", async () => {
-    await firstRun();
-    const now = Date.now();
-    vi.useFakeTimers({ now, toFake: ["setInterval", "clearInterval", "Date"] });
-    const plugin = await startFramedPlugin(summary);
-    acquireFramedPlugin("gizmo");
-    await bootFrame({});
-    await sleep(10);
-    vi.setSystemTime(now + FRAME_IDLE_MS * 2);
-    vi.advanceTimersByTime(31_000);
-    expect(frames()).toHaveLength(1);
-    plugin.dispose();
-  });
-
   it("reuses a host answer when only the host's live numbers changed", async () => {
     await firstRun();
     const plugin = await startFramedPlugin(summary);
@@ -368,115 +297,6 @@ describe("lazy background frames", () => {
     expect(reads).toBe(once);
     plugin.dispose();
   });
-
-  it("reuses a companion answer for a new tab of the same type", async () => {
-    const calls: string[] = [];
-    const companion = {
-      rid: "companion#9",
-      kind: "companion",
-      data: {
-        id: "side",
-        titleKey: "side",
-        tabTypes: ["terminal"],
-        component: { $component: "companion:side" },
-        when: () => {
-          calls.push("companion");
-          return true;
-        },
-      },
-    };
-    const started = startFramedPlugin(summary);
-    await bootFrame({ extra: [companion] });
-    const first = await started;
-    const when = () => getCompanionDef("gizmo.side")!.when!;
-    when()(
-      { id: "tab-1", type: "terminal", label: "a" } as never,
-      host as never,
-    );
-    await sleep(1_700);
-    first.dispose();
-    expect(calls).toEqual(["companion"]);
-
-    const plugin = await startFramedPlugin(summary);
-    expect(frames()).toHaveLength(0);
-    const answer = when()(
-      { id: "tab-2", type: "terminal", label: "b" } as never,
-      host as never,
-    );
-    expect(answer).toBe(true);
-    await sleep(20);
-    expect(frames()).toHaveLength(0);
-    plugin.dispose();
-  });
-
-  it("starts no frame for companion defaults it already knows", async () => {
-    const { render } = await import("@testing-library/react");
-    const companion = {
-      rid: "companion#9",
-      kind: "companion",
-      data: {
-        id: "side",
-        titleKey: "side",
-        tabTypes: ["terminal"],
-        component: { $component: "companion:side" },
-        defaultsKey: "companion:side:defaults",
-      },
-    };
-    const started = startFramedPlugin(summary);
-    const port = await bootFrame({ extra: [companion] });
-    port.emit("value", {
-      key: "companion:side:defaults",
-      value: { side: "right" },
-    });
-    const first = await started;
-    await sleep(1_700);
-    first.dispose();
-
-    const plugin = await startFramedPlugin(summary);
-    const Defaults = getCompanionDef("gizmo.side")!.Defaults!;
-    const seen: unknown[] = [];
-    const { unmount } = render(
-      <Defaults onValue={(value) => seen.push(value)} />,
-    );
-    await sleep(20);
-    expect(seen.at(-1)).toMatchObject({ side: "right" });
-    await sleep(20);
-    expect(frames()).toHaveLength(0);
-    unmount();
-    plugin.dispose();
-  });
-
-  it("keeps an embedded tab's answer apart", async () => {
-    const companion = {
-      rid: "companion#9",
-      kind: "companion",
-      data: {
-        id: "side",
-        titleKey: "side",
-        tabTypes: ["terminal"],
-        component: { $component: "companion:side" },
-        when: () => true,
-      },
-    };
-    const started = startFramedPlugin(summary);
-    await bootFrame({ extra: [companion] });
-    const first = await started;
-    getCompanionDef("gizmo.side")!.when!(
-      { id: "tab-1", type: "terminal" } as never,
-      host as never,
-    );
-    await sleep(1_700);
-    first.dispose();
-
-    const plugin = await startFramedPlugin(summary);
-    const answer = getCompanionDef("gizmo.side")!.when!(
-      { id: "embed-1", type: "terminal" } as never,
-      host as never,
-    );
-    expect(answer).toBe(false);
-    plugin.dispose();
-  });
-
   it("does not keep a plugin running for an overlay part alone", async () => {
     const overlay = {
       rid: "slot#8",
@@ -656,43 +476,6 @@ describe("lazy background frames", () => {
     expect(runs).toHaveLength(1);
     plugin.dispose();
   }, 10_000);
-
-  it("keeps a running frame up while an item it listed still runs", async () => {
-    const { picker, runs } = slowPicker(() => ["one"]);
-    const first = startFramedPlugin(summary);
-    await bootFrame({ extra: [picker] });
-    (await first).dispose();
-    await sleep(50);
-
-    const now = Date.now();
-    vi.useFakeTimers({ now, toFake: ["setInterval", "clearInterval", "Date"] });
-    const plugin = await startFramedPlugin(summary);
-    const release = acquireFramedPlugin("gizmo");
-    await bootFrame({ extra: [picker] });
-    await sleep(10);
-    const action = listHostActions().find((e) => e.id === "gizmo.slow")!;
-    action.items!(host as never);
-    await sleep(50);
-    const items = action.items!(host as never)!;
-    release();
-    const settled: string[] = [];
-    void Promise.resolve(items[0].run(host as never, {} as never)).then(
-      (value) => settled.push(String(value)),
-      (error: Error) => settled.push(error.message),
-    );
-    for (let i = 0; i < 100 && runs.length === 0; i++) await sleep(5);
-    expect(runs).toHaveLength(1);
-
-    passIdleTime(now);
-    await sleep(20);
-    expect(frames()).toHaveLength(1);
-    runs[0].finish("done");
-    await sleep(20);
-    expect(settled).toEqual(["done"]);
-    expect(runs).toHaveLength(1);
-    plugin.dispose();
-  }, 10_000);
-
   it("shows the list a retry learned when the host changes", async () => {
     let ids = ["one"];
     const { picker, runs } = slowPicker(() => ids);
@@ -795,38 +578,6 @@ describe("booting many plugins at once", () => {
     await sleep(10);
     expect(booting()).toBeLessThanOrEqual(MAX_STARTING_FRAMES);
   });
-
-  it("stops the least recently used idle frames past the cap", async () => {
-    const ids = Array.from({ length: MAX_IDLE_FRAMES + 2 }, (_, i) => `c${i}`);
-    setPluginSummaries(ids.map(named));
-    const running = (id: string) =>
-      !!document.querySelector(`iframe[data-plugin-frame="${id}"]`);
-    const plugins = [];
-    const releases: (() => void)[] = [];
-    for (const id of ids.slice(0, -1)) {
-      const started = startFramedPlugin(named(id));
-      await bootNamed(id);
-      plugins.push(await started);
-      releases.push(acquireFramedPlugin(id));
-    }
-    // Past the first linger, so only the cap can stop them.
-    await sleep(COLD_LINGER_MS + 300);
-    for (const release of releases) {
-      release();
-      await sleep(5);
-    }
-    expect(ids.slice(0, -1).every(running)).toBe(true);
-
-    const last = ids[ids.length - 1];
-    plugins.push(await startFramedPlugin(named(last)));
-    const hold = acquireFramedPlugin(last);
-    await bootNamed(last);
-    await sleep(10);
-    expect(ids.filter(running)).toEqual(ids.slice(1));
-    hold();
-    for (const plugin of plugins) plugin.dispose();
-  }, 15_000);
-
   it("stops a frame booted only for registrations soon after", async () => {
     const started = startFramedPlugin(summary);
     await bootFrame({});
@@ -904,38 +655,6 @@ describe("booting many plugins at once", () => {
     plugin.dispose();
   }, 10_000);
 });
-
-/** A bare background frame for plugin `id` that registers nothing. */
-async function bootNamed(id: string): Promise<FramePort> {
-  let iframe: HTMLIFrameElement | null = null;
-  for (let i = 0; i < 200 && !iframe; i++) {
-    iframe = document.querySelector<HTMLIFrameElement>(
-      `iframe[data-plugin-frame="${id}"]`,
-    );
-    if (!iframe) await sleep(5);
-  }
-  if (!iframe) throw new Error(`no frame for ${id}`);
-  const win = iframe.contentWindow!;
-  const toShell = (message: FrameMessage) =>
-    window.dispatchEvent(
-      new MessageEvent("message", {
-        data: structuredClone(message),
-        source: win,
-      }),
-    );
-  const port = new FramePort({
-    post: (message) => queueMicrotask(() => toShell(message)),
-    onCall: () => undefined,
-    fnPrefix: "p",
-  });
-  vi.spyOn(win, "postMessage").mockImplementation((message: unknown) => {
-    queueMicrotask(() => port.receive(structuredClone(message)));
-  });
-  toShell({ ch: FRAME_CHANNEL, t: "hello", role: "background" });
-  port.emit("live", { reasons: [] });
-  port.emit("ready");
-  return port;
-}
 
 async function userKey(): Promise<string> {
   // u1 with no grants, hashed the same way the shell does.

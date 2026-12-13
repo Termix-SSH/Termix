@@ -20,7 +20,6 @@ const registry = createRegistry<PaletteEntryDef>(byOrderThenId);
 
 export const registerPaletteEntry = registry.register;
 export const usePaletteEntries = registry.useList;
-export const listPaletteEntries = registry.list;
 export const resetPaletteEntries = registry.reset;
 
 export function paletteEntriesFor(

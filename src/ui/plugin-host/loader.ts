@@ -629,10 +629,6 @@ export function stopPluginRuntime(): Promise<void> {
   });
 }
 
-export function isPluginFrontendActive(pluginId: string): boolean {
-  return active.has(pluginId);
-}
-
 /** Test seam. */
 export async function resetPluginLoader(): Promise<void> {
   await stopPluginRuntime();

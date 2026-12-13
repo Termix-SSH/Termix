@@ -63,13 +63,6 @@ export const useHostEditorSections = sections.useList;
 export const subscribeHostEditorSections = sections.subscribe;
 export const resetHostEditorSections = sections.reset;
 
-const CORE_SSH_GROUP = new Set<string>(["ssh"]);
-
-/** Whether a tab lives in the SSH group's second strip. */
-export function isSshGroupTab(id: string): boolean {
-  return CORE_SSH_GROUP.has(id) || sections.get(id)?.group === "ssh";
-}
-
 function sectionVisible(
   section: HostEditorSectionDef,
   protocols: Record<string, boolean>,

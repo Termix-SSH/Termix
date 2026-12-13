@@ -26,10 +26,6 @@ const SAVABLE_AUTH_TYPES = new Set([
   "agent",
 ]);
 
-export function isQuickConnectHost(host: Pick<Host, "id">): boolean {
-  return host.id.startsWith(QUICK_CONNECT_ID_PREFIX);
-}
-
 export function createQuickConnectHost(input: QuickConnectInput): Host {
   const protocol = input.protocol;
   if (protocol) {

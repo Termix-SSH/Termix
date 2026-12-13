@@ -20,10 +20,6 @@ function sharedLevelRank(host: Host): number {
   return LEVEL_RANK[host.permissionLevel ?? "connect"] ?? 1;
 }
 
-export function canViewHostConfig(host: Host): boolean {
-  return !host.isShared || sharedLevelRank(host) >= LEVEL_RANK.view;
-}
-
 /** A plugin manages this host, so it is read only for everyone. */
 function isLockedHost(host: Host): boolean {
   return !!host.lock;

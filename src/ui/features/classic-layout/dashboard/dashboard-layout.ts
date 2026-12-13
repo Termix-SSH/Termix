@@ -69,10 +69,6 @@ export function autoSlots<T extends StoredSlot>(
   ];
 }
 
-export function sameLayout(a: StoredSlot[], b: StoredSlot[]): boolean {
-  return JSON.stringify(encodeSlots(a)) === JSON.stringify(encodeSlots(b));
-}
-
 /** A card on the dashboard's 12 column grid. */
 export interface GridCard {
   key: string;

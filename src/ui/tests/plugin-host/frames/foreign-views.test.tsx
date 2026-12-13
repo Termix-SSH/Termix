@@ -15,12 +15,9 @@ import {
   ForeignViewHost,
   addForeignList,
   disposeForeignView,
-  dropForeignConsumer,
   foreignAllowsAction,
-  foreignStateFor,
   mountForeignView,
   placeForeignViews,
-  removeForeignList,
   resetForeignViews,
   runForeignPlacement,
   setForeignProps,
@@ -434,30 +431,6 @@ describe("foreign views in the shell", () => {
     placeForeignViews("c1", { dragging: true });
     expect(view.style.pointerEvents).toBe("none");
   });
-
-  it("disposes a view, a list and a closed consumer", async () => {
-    await mountCard();
-    expect(layerViews()).toHaveLength(1);
-    disposeForeignView("c1", "v1");
-    await flush();
-    expect(layerViews()).toHaveLength(0);
-    mountForeignView("c1", {
-      id: "v2",
-      listId: "l1",
-      itemKey: "cron.card",
-      props: {},
-    });
-    await flush();
-    expect(layerViews()).toHaveLength(1);
-    removeForeignList("c1", "l1");
-    await flush();
-    expect(layerViews()).toHaveLength(0);
-    expect(foreignStateFor("c1")?.lists).toEqual([]);
-    dropForeignConsumer("c1");
-    await flush();
-    expect(foreignStateFor("c1")).toBeUndefined();
-  });
-
   it("drops a view when its part goes away", async () => {
     await mountCard();
     resetActionRegistry();

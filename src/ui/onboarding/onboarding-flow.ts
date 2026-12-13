@@ -33,7 +33,6 @@ function effectiveSeen(
 function isStepPending(
   step: OnboardingStepDef,
   seen: Record<string, number>,
-  ctx: OnboardingCtx,
 ): boolean {
   return effectiveSeen(step, seen) < step.version;
 }
@@ -50,7 +49,7 @@ export function computeFlow(
 ): OnboardingStepDef[] {
   const relevant = steps.filter((step) => isStepRelevant(step, ctx));
   if (ctx.mode !== "partial") return relevant;
-  return relevant.filter((step) => isStepPending(step, seen, ctx));
+  return relevant.filter((step) => isStepPending(step, seen));
 }
 
 /** A user who has never finished or skipped a run gets the full one. */

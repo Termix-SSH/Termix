@@ -153,70 +153,6 @@ export async function deleteApiKey(
   }
 }
 
-/** The signed in user's own API keys. */
-export async function getMyApiKeys(): Promise<{ apiKeys: ApiKey[] }> {
-  try {
-    const response = await authApi.get("/users/api-keys/mine");
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch your API keys");
-  }
-}
-
-/** An action key for the signed in admin. Plugin pages may call it after a click. */
-export async function createMyApiKey(
-  name: string,
-  scopes: string[],
-  options: { expiresAt?: string | null } & ApiKeyGrant = {},
-): Promise<CreatedApiKey> {
-  try {
-    const response = await authApi.post("/users/api-keys/mine", {
-      name,
-      scopes,
-      ...options,
-    });
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "create API key");
-  }
-}
-
-export async function revokeMyApiKey(
-  keyId: string,
-): Promise<{ success: boolean }> {
-  try {
-    const response = await authApi.delete(
-      `/users/api-keys/mine/${encodeURIComponent(keyId)}`,
-    );
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "revoke your API key");
-  }
-}
-
-export async function revokeAllMyApiKeys(): Promise<{ count: number }> {
-  try {
-    const response = await authApi.post("/users/api-keys/mine/revoke-all");
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "revoke your API keys");
-  }
-}
-
-/** Admin only: ends every session but this one, and every key when asked. */
-export async function revokeEveryoneSessions(options?: {
-  apiKeys?: boolean;
-}): Promise<{ sessions: number; apiKeys: number }> {
-  try {
-    const response = await authApi.post("/users/sessions/revoke-everyone", {
-      apiKeys: options?.apiKeys === true,
-    });
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "sign everyone out");
-  }
-}
-
 /** What a held admin change answers instead of applying (HTTP 202). */
 export interface AdminHoldTicket {
   held: true;
@@ -256,50 +192,6 @@ export interface AdminHold {
   decidedBy: string | null;
   decidedAt: string | null;
   error: string | null;
-}
-
-export async function getAdminHoldSettings(): Promise<AdminHoldSettings> {
-  try {
-    const response = await authApi.get("/users/admin-holds/settings");
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "read the admin wait setting");
-  }
-}
-
-export async function setAdminHoldMinutes(
-  minutes: number,
-): Promise<{ held: false; minutes: number } | AdminHoldTicket> {
-  try {
-    const response = await authApi.put("/users/admin-holds/settings", {
-      minutes,
-    });
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "save the admin wait setting");
-  }
-}
-
-export async function getAdminHolds(): Promise<{ holds: AdminHold[] }> {
-  try {
-    const response = await authApi.get("/users/admin-holds");
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "list waiting admin changes");
-  }
-}
-
-export async function cancelAdminHold(
-  holdId: string,
-): Promise<{ cancelled: boolean }> {
-  try {
-    const response = await authApi.post(
-      `/users/admin-holds/${encodeURIComponent(holdId)}/cancel`,
-    );
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "cancel the admin change");
-  }
 }
 
 export async function makeUserAdmin(
@@ -436,30 +328,6 @@ export async function updateCredentialStorage(
     return response.data;
   } catch (error) {
     handleApiError(error, "update credential storage setting");
-  }
-}
-
-export async function getHostKeyPolicy(): Promise<{
-  trustOnFirstUse: boolean;
-}> {
-  try {
-    const response = await authApi.get("/users/host-key-policy");
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "check host key trust setting");
-  }
-}
-
-export async function updateHostKeyPolicy(
-  trustOnFirstUse: boolean,
-): Promise<{ trustOnFirstUse: boolean }> {
-  try {
-    const response = await authApi.patch("/users/host-key-policy", {
-      trustOnFirstUse,
-    });
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "update host key trust setting");
   }
 }
 

@@ -3,7 +3,6 @@ import {
   FOLDER_HEIGHT,
   columnsFor,
   gridFromCanvas,
-  layoutFromSlots,
   slotsForItems,
 } from "@/features/homepage/grid-layout";
 
@@ -67,18 +66,5 @@ describe("slotsForItems", () => {
       none,
     );
     expect(slots).toEqual([{ id: "1", x: 0, y: 0, w: 6, h: 300 }]);
-  });
-
-  it("reads a grid layout as it was saved", () => {
-    const layout = layoutFromSlots([{ id: "1", x: 4, y: 20, w: 6, h: null }]);
-    const slots = slotsForItems(layout, [1], size, none);
-    expect(slots[0]).toMatchObject({ id: "1", x: 4, w: 6 });
-  });
-
-  it("adds items with no saved place and drops ones that are gone", () => {
-    const layout = layoutFromSlots([{ id: "9", x: 0, y: 0, w: 4, h: 100 }]);
-    const slots = slotsForItems(layout, [1], size, none);
-    expect(slots.map((slot) => slot.id)).toEqual(["1"]);
-    expect(slots[0].w).toBe(3);
   });
 });

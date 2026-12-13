@@ -12,13 +12,7 @@ interface OriginResolvableHost {
  * A sandboxed plugin frame has no electronAPI to read the desktop settings
  * with, so the frame runtime asks the shell for the desktop-wide default.
  */
-let frameDefaultOrigin: (() => Promise<unknown>) | null = null;
-
-export function setFrameDefaultOrigin(
-  read: (() => Promise<unknown>) | null,
-): void {
-  frameDefaultOrigin = read;
-}
+const frameDefaultOrigin: (() => Promise<unknown>) | null = null;
 
 /**
  * Resolves which backend a given host's interactive connection (SSH, Docker

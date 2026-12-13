@@ -67,16 +67,3 @@ export function slotsForItems(
   }
   return slots;
 }
-
-export function layoutFromSlots(slots: TileSlot[]): HomepageLayoutData {
-  return {
-    version: 2,
-    entries: slots.map((slot) => ({
-      itemId: Number(slot.id),
-      x: slot.x,
-      y: slot.y,
-      w: slot.w,
-      h: slot.h ?? null,
-    })),
-  };
-}

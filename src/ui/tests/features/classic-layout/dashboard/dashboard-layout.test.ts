@@ -8,7 +8,6 @@ import {
   encodeSlots,
   gridFromColumns,
   sameGrid,
-  sameLayout,
   type StoredSlot,
 } from "@/features/classic-layout/dashboard/dashboard-layout";
 
@@ -48,11 +47,6 @@ describe("dashboard layout", () => {
 
   it("leaves the layout alone without it", () => {
     expect(autoSlots(base, ["docker-hosts"])).toBe(base);
-  });
-
-  it("compares layouts by what is saved", () => {
-    expect(sameLayout(base, [...base.map((s) => ({ ...s }))])).toBe(true);
-    expect(sameLayout(base, autoSlots(base, ["attention"]))).toBe(false);
   });
 });
 

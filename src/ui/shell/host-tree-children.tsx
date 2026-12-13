@@ -1,12 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from "react";
+import { useEffect, type ComponentType } from "react";
 import type { Host } from "@/types/ui-types";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
 
@@ -49,8 +41,6 @@ interface HostTreeChildrenDef {
 const providers = createRegistry<HostTreeChildrenDef>(byOrderThenId);
 
 export const registerHostTreeChildren = providers.register;
-const useHostTreeChildrenProviders = providers.useList;
-export const listHostTreeChildrenProviders = providers.list;
 export const resetHostTreeChildren = providers.reset;
 
 const KINDS = new Set(["container", "vm", "lxc", "pod", "other"]);
@@ -143,75 +133,9 @@ export function hostTreeChildrenFor(
   });
 }
 
-const providerKey = (provider: HostTreeChildrenDef) =>
-  `${provider.pluginId ?? ""}:${provider.id}`;
-
 export interface HostTreeChildrenGroup {
   providerId: string;
   pluginId?: string;
   titleKey?: string;
   result: HostTreeChildrenResult | null;
-}
-
-function ProviderMount({
-  provider,
-  host,
-  onReport,
-}: {
-  provider: HostTreeChildrenDef;
-  host: Host;
-  onReport: (id: string, value: HostTreeChildrenResult | null) => void;
-}) {
-  const report = useCallback(
-    (value: HostTreeChildrenResult | null) =>
-      onReport(providerKey(provider), value),
-    [onReport, provider],
-  );
-  const Reporter = provider.reporter;
-  return <Reporter host={host} report={report} />;
-}
-
-/**
- * Asks every plugin that lists things inside this host and hands the answers
- * to `children`. Mount it only for a host that is expanded: each provider
- * may load data while it is mounted.
- */
-export function HostTreeChildren({
-  host,
-  children,
-}: {
-  host: Host;
-  children: (groups: HostTreeChildrenGroup[]) => ReactNode;
-}) {
-  const all = useHostTreeChildrenProviders();
-  const active = useMemo(() => hostTreeChildrenFor(all, host), [all, host]);
-  const [results, setResults] = useState<
-    Record<string, HostTreeChildrenResult | null>
-  >({});
-  const onReport = useCallback(
-    (id: string, value: HostTreeChildrenResult | null) =>
-      setResults((current) =>
-        current[id] === value ? current : { ...current, [id]: value },
-      ),
-    [],
-  );
-  const groups = active.map((provider) => ({
-    providerId: provider.id,
-    pluginId: provider.pluginId,
-    titleKey: provider.titleKey,
-    result: results[providerKey(provider)] ?? null,
-  }));
-  return (
-    <>
-      {active.map((provider) => (
-        <ProviderMount
-          key={providerKey(provider)}
-          provider={provider}
-          host={host}
-          onReport={onReport}
-        />
-      ))}
-      {children(groups)}
-    </>
-  );
 }

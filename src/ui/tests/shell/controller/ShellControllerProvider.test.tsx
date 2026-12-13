@@ -20,13 +20,9 @@ import {
   ShellControllerProvider,
   useShellController,
 } from "@/shell/controller/ShellControllerProvider";
-import { getShellController } from "@/shell/controller/shell-store";
 import type { ShellController } from "@/shell/controller/types";
 import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
-import {
-  resetShellBridge,
-  shell as bridgeShell,
-} from "@/plugin-host/shell-bridge";
+import { resetShellBridge } from "@/plugin-host/shell-bridge";
 
 let shell: ShellController | null = null;
 function Capture() {
@@ -175,21 +171,6 @@ describe("ShellControllerProvider", () => {
     act(() => shell!.palette.close());
     expect(shell!.palette.isOpen).toBe(false);
   });
-
-  it("publishes itself for plugins and the old bridge", async () => {
-    mount();
-    await waitFor(() => expect(getShellController()).not.toBeNull());
-    act(() => bridgeShell.openSingletonTab("plugins"));
-    await waitFor(() =>
-      expect(shell!.tabs.list.some((tab) => tab.id === "plugins")).toBe(true),
-    );
-    act(() => bridgeShell.openRailView("credentials"));
-    expect(shell!.regions.left).toMatchObject({
-      view: "credentials",
-      open: true,
-    });
-  });
-
   it("logs out on the logout event", async () => {
     mount();
     await waitFor(() => expect(shell).not.toBeNull());

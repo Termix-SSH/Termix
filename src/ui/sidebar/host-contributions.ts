@@ -118,7 +118,6 @@ export const useHostEditorToolbarItems = editorToolbarItems.useList;
 export const listHostEditorToolbarItems = editorToolbarItems.list;
 export const registerHostIcon = hostIcons.register;
 export const useHostIcons = hostIcons.useList;
-const listHostIcons = hostIcons.list;
 export const registerHostContextMenuItem = menuItems.register;
 export const useHostContextMenuItems = menuItems.useList;
 

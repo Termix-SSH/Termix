@@ -305,10 +305,6 @@ export function sanitizeTerminalMacros(value: unknown): TerminalMacro[] {
   }
 }
 
-export function parseTerminalMacros(value?: string | null): TerminalMacro[] {
-  return sanitizeTerminalMacros(value);
-}
-
 /** Where 2.8 kept macros for a user whose storage mode was local. */
 const LOCAL_MACROS_KEY = "terminalMacros";
 

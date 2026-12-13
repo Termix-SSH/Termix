@@ -126,10 +126,7 @@ import {
   registerSlotContribution,
   resetActionRegistry,
 } from "@/shell/action-registry";
-import {
-  foreignStateFor,
-  resetForeignViews,
-} from "@/plugin-host/frames/foreign-views";
+import { resetForeignViews } from "@/plugin-host/frames/foreign-views";
 import {
   resetSharedState,
   setSharedState,
@@ -755,35 +752,6 @@ describe("other plugins' views", () => {
     resetForeignViews();
     resetActionRegistry();
   });
-
-  it("lists only what the frame may place, and drops it on reload", async () => {
-    declareActionSlot({
-      id: "docker.cards",
-      accepts: ["component", "button"],
-      pluginId: "docker",
-    });
-    connectFrame(iframe, "docker", "view", "tab:docker", {});
-    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
-    expect(
-      await call("foreign.list", ["l1", "slot", "docker.cards", {}]),
-    ).toMatchObject({ ok: true, value: true });
-    expect(
-      await call("foreign.list", ["l2", "slot", "snippets.cards", {}]),
-    ).toMatchObject({ ok: true, value: false });
-    expect(
-      await call("foreign.mount", [{ id: "v1", listId: "l2", itemKey: "x" }]),
-    ).toMatchObject({ ok: true, value: false });
-    const owners = Array.from({ length: 200 }, (_, i) => `docker:${i + 1}`);
-    const owner = owners.find((entry) => foreignStateFor(entry));
-    expect(foreignStateFor(owner!)?.lists.map((list) => list.id)).toEqual([
-      "docker.cards",
-    ]);
-    // The page reloaded: its lists and placeholders went with it.
-    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(foreignStateFor(owner!)).toBeUndefined();
-  });
-
   it("refuses another plugin's button the frame never listed", async () => {
     const run = vi.fn(() => "ran");
     const drop = registerAction("snippets.paste", run);

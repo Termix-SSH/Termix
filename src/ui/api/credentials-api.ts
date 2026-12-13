@@ -81,26 +81,6 @@ export async function deleteCredential(
   }
 }
 
-export async function getCredentialHosts(
-  credentialId: number,
-): Promise<Record<string, unknown>> {
-  try {
-    const response = await authApi.get(`/credentials/${credentialId}/hosts`);
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch credential hosts");
-  }
-}
-
-export async function getCredentialFolders(): Promise<Record<string, unknown>> {
-  try {
-    const response = await authApi.get("/credentials/folders");
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch credential folders");
-  }
-}
-
 export async function getHostPassword(
   hostId: number,
   field: "password" | "sudoPassword" | "key" | "keyPassword" = "password",

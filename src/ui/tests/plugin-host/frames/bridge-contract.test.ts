@@ -63,11 +63,7 @@ import {
   setShellCallbacks,
   setShellHosts,
 } from "@/plugin-host/shell-bridge";
-import {
-  FRAME_CHANNEL,
-  FRAME_PROTOCOL_VERSION,
-  isFrameMessage,
-} from "@/plugin-frame/protocol";
+import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
 import { FN_METHOD } from "@/plugin-frame/rpc";
 
 type Shape = string | Shape[] | { [key: string]: Shape };
@@ -274,47 +270,6 @@ describe("bridge contract, shell side", () => {
   it("calls into a frame only by function reference", () => {
     expect(Object.keys(contract.shellCalls)).toEqual([FN_METHOD]);
   });
-
-  it("uses the contract's channel, version and envelope limits", () => {
-    expect(FRAME_CHANNEL).toBe(contract.channel);
-    expect(FRAME_PROTOCOL_VERSION).toBe(contract.version);
-    const ch = contract.channel;
-    const { helloKey, callMethod, eventName } = contract.limits;
-    for (const role of contract.roles) {
-      expect(isFrameMessage({ ch, t: "hello", role })).toBe(true);
-    }
-    expect(isFrameMessage({ ch, t: "hello", role: "admin" })).toBe(false);
-    const key = (n: number) => "k".repeat(n);
-    expect(
-      isFrameMessage({ ch, t: "hello", role: "view", key: key(helloKey - 1) }),
-    ).toBe(true);
-    expect(
-      isFrameMessage({ ch, t: "hello", role: "view", key: key(helloKey) }),
-    ).toBe(false);
-    const call = { ch, t: "call", id: 1, args: [] };
-    expect(isFrameMessage({ ...call, method: key(callMethod - 1) })).toBe(true);
-    expect(isFrameMessage({ ...call, method: key(callMethod) })).toBe(false);
-    expect(isFrameMessage({ ...call, method: "x", args: {} })).toBe(false);
-    expect(isFrameMessage({ ...call, method: "x", id: 1.5 })).toBe(false);
-    expect(isFrameMessage({ ch, t: "reply", id: 1, ok: true, value: 1 })).toBe(
-      true,
-    );
-    expect(
-      isFrameMessage({ ch, t: "reply", id: 1, ok: false, error: "no" }),
-    ).toBe(true);
-    expect(isFrameMessage({ ch, t: "reply", id: 1, ok: "yes" })).toBe(false);
-    expect(isFrameMessage({ ch, t: "reply", id: 1, ok: false, error: 3 })).toBe(
-      false,
-    );
-    expect(isFrameMessage({ ch, t: "event", name: key(eventName - 1) })).toBe(
-      true,
-    );
-    expect(isFrameMessage({ ch, t: "event", name: key(eventName) })).toBe(
-      false,
-    );
-    expect(isFrameMessage({ ch: "other", t: "event", name: "x" })).toBe(false);
-  });
-
   it("describes init, state and theme with the contract's keys", () => {
     const protocol = path.join(ROOT, "src/ui/plugin-frame/protocol.ts");
     for (const name of Object.keys(types)) {

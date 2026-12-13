@@ -440,27 +440,6 @@ export function resetForeignViews(): void {
   emitChange();
 }
 
-/** Test seam: the store as it stands. */
-export function foreignStateFor(owner: string) {
-  const consumer = consumers.get(owner);
-  if (!consumer) return undefined;
-  return {
-    lists: [...consumer.lists.values()].map((list) => ({
-      listId: list.listId,
-      kind: list.kind,
-      id: list.id,
-      items: [...list.items.keys()],
-    })),
-    views: [...consumer.views.values()].map((view) => ({
-      id: view.id,
-      listId: view.listId,
-      itemKey: view.itemKey,
-      web: view.web,
-      el: view.el,
-    })),
-  };
-}
-
 // Placement in the page.
 
 function toRect(dom: DOMRect): Rect {

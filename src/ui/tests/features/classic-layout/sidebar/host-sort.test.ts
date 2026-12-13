@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Host, type HostFolder } from "@/types/ui-types";
-import {
-  resolveHostSortPreferences,
-  sortHostTree,
-} from "@/features/classic-layout/sidebar/host-sort";
+import { sortHostTree } from "@/features/classic-layout/sidebar/host-sort";
 
 function host(name: string, pin = false, sortOrder?: number | null): Host {
   return {
@@ -160,21 +157,5 @@ describe("sortHostTree manual mode", () => {
     };
 
     expect(names(sortHostTree(tree, "manual"))).toEqual(["sub", "alpha"]);
-  });
-});
-
-describe("resolveHostSortPreferences", () => {
-  it("migrates the legacy pinned sort without losing the preference", () => {
-    expect(resolveHostSortPreferences("pinned", null)).toEqual({
-      sortKey: "default",
-      pinnedFirst: true,
-    });
-  });
-
-  it("keeps the saved pinned modifier independent from base sorting", () => {
-    expect(resolveHostSortPreferences("name-desc", "true")).toEqual({
-      sortKey: "name-desc",
-      pinnedFirst: true,
-    });
   });
 });

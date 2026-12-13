@@ -25,6 +25,4 @@ interface HostSectionDef {
 const sections = createRegistry<HostSectionDef>(byOrderThenId);
 
 export const registerHostSection = sections.register;
-const useHostSections = sections.useList;
 export const listHostSections = sections.list;
-const resetHostSections = sections.reset;

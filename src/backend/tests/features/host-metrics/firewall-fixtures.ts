@@ -29,22 +29,6 @@ export const NFT = `table inet filter {
 }
 `;
 
-const NFT_INPUT = JSON.stringify({
-  nftables: [
-    {
-      chain: {
-        family: "inet",
-        table: "filter",
-        name: "input",
-        type: "filter",
-        hook: "input",
-        prio: 0,
-        policy: "drop",
-      },
-    },
-  ],
-});
-
 export const ok = (stdout = "", stderr = "") => ({ stdout, stderr, code: 0 });
 export type CommandResult = {
   stdout: string;

@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
   MacroTimeoutError,
   mergeLocalMacros,
-  parseTerminalMacros,
   sanitizeTerminalMacros,
   runTerminalMacro,
   type MacroStep,
@@ -147,26 +146,6 @@ describe("terminal macro runner", () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
     process.off("unhandledRejection", unhandled);
     expect(unhandled).not.toHaveBeenCalled();
-  });
-
-  it("sanitizes persisted macro bounds and drops unknown steps", () => {
-    const parsed = parseTerminalMacros(
-      JSON.stringify([
-        {
-          id: "m",
-          name: "Macro",
-          steps: [
-            { id: "d", type: "delay", milliseconds: 999_999 },
-            { id: "r", type: "repeat", count: 1000, steps: [] },
-            { id: "bad", type: "execute-javascript", code: "nope" },
-          ],
-        },
-      ]),
-    );
-    expect(parsed[0].steps).toEqual([
-      { id: "d", type: "delay", milliseconds: 300_000 },
-      { id: "r", type: "repeat", count: 100, steps: [] },
-    ]);
   });
   it("matches literal text without regex escaping when isRegex is false", async () => {
     vi.useFakeTimers();

@@ -46,12 +46,6 @@ interface PanelSettings {
   buttons: ToolbarButtonLayout;
 }
 
-export const DEFAULT_PANEL_SETTINGS: PanelSettings = {
-  enabled: true,
-  side: "right",
-  buttons: { order: [], hidden: [] },
-};
-
 /** Same as readPanelSettings, from this plugin's own host values. */
 export function readPanelValues(
   values: Record<string, unknown>,

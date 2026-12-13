@@ -28,12 +28,7 @@ import {
   makeHostTabs,
   resetHostEditorSections,
 } from "@/sidebar/HostManagerTabs";
-import {
-  listPaletteEntries,
-  paletteEntriesFor,
-  resetPaletteEntries,
-} from "@/shell/palette-registry";
-import { shell } from "@/plugin-host/shell-bridge";
+import { resetPaletteEntries } from "@/shell/palette-registry";
 import { resetRegisteredRailItems } from "@/sidebar/rail-items";
 import { appViewFor, resetTabTypes } from "@/shell/tab-registry";
 import { resetPanels } from "@/shell/panel-registry";
@@ -296,21 +291,6 @@ describe("registries through the app object", () => {
     rendered = null;
     expect(getExtension("fixture.widgets", "fixture-widget")).toBeUndefined();
   });
-
-  it("offers a per-host palette entry that runs against the shell", async () => {
-    const app = await mount();
-    const target = host({
-      pluginSettings: { fixture: { enableFixture: true } },
-    });
-    const entries = paletteEntriesFor(listPaletteEntries(), "host", target);
-    expect(entries.map((entry) => entry.id)).toEqual(["fixture-entry"]);
-    expect(paletteEntriesFor(listPaletteEntries(), "host", host())).toEqual([]);
-    entries[0].run(shell, target);
-    expect(app.shellCalls).toEqual([
-      { method: "openTab", args: [target, "fixture-tab"] },
-    ]);
-  });
-
   it("renders a dashboard card that can reach the shell", async () => {
     const app = await mount();
     const container = app.renderDashboardCard("fixture-card");

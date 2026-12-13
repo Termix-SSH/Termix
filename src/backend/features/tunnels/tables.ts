@@ -77,28 +77,3 @@ export const gateways = defineTable("gateways", {
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp().notNull().defaultNow(),
 });
-
-const gatewayPorts = defineTable(
-  "gateway_ports",
-  {
-    id: id(),
-    gatewayId: integer().notNull(),
-    // tcp, udp or both
-    proto: varchar(8).notNull(),
-    publicPort: integer().notNull(),
-    // Empty means a service on the private host itself.
-    targetHost: varchar(255).notNull().default(""),
-    targetPort: integer().notNull(),
-    label: varchar(120).notNull().default(""),
-    // manual or scan
-    source: varchar(8).notNull().default("manual"),
-    sourceHostId: integer(),
-    enabled: boolean().notNull().default(true),
-    createdAt: timestamp().notNull().defaultNow(),
-  },
-  {
-    indexes: [
-      { name: "tunnels_gateway_ports_gateway", columns: ["gatewayId"] },
-    ],
-  },
-);

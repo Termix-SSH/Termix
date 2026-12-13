@@ -8,12 +8,9 @@ import {
   vi,
 } from "vitest";
 import {
-  connectFrameCapture,
   formatConsoleArgs,
-  installFrameCapture,
   installPageCapture,
   resetFrameCapture,
-  type FrameDiagBatch,
 } from "@/diagnostics/capture";
 import {
   captureSnapshot,
@@ -116,33 +113,6 @@ describe("page capture", () => {
 
 describe("frames", () => {
   afterEach(() => resetFrameCapture());
-
-  it("queues until connected, then sends batches", async () => {
-    vi.useFakeTimers();
-    const frameWindow = {
-      console: {
-        log: vi.fn(),
-        warn: vi.fn(),
-        error: vi.fn(),
-        info: vi.fn(),
-        debug: vi.fn(),
-      },
-      addEventListener: vi.fn(),
-      document: { addEventListener: vi.fn() },
-    } as unknown as Window & typeof globalThis;
-    installFrameCapture(frameWindow);
-    frameWindow.console.error("frame broke");
-    const sent: FrameDiagBatch[] = [];
-    connectFrameCapture((batch) => sent.push(batch));
-    await vi.advanceTimersByTimeAsync(1100);
-    expect(sent).toHaveLength(1);
-    expect(sent[0].console?.[0]).toMatchObject({
-      level: "error",
-      text: "frame broke",
-    });
-    vi.useRealTimers();
-  });
-
   it("tags frame lines with the connection's plugin and caps them", () => {
     receiveFrameDiag("docker", {
       console: [

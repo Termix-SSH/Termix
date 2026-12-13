@@ -342,11 +342,8 @@ export interface FrameDiagBatch {
   errors?: Array<Omit<ErrorEntry, "source">>;
 }
 
-const FRAME_QUEUE_MAX = 200;
 const FRAME_BATCH_MAX = 50;
 const FRAME_FLUSH_MS = 1000;
-
-let frameInstalled = false;
 let frameQueue: FrameDiagBatch = { console: [], errors: [] };
 let frameSend: ((batch: FrameDiagBatch) => void) | null = null;
 let frameTimer: ReturnType<typeof setTimeout> | null = null;
@@ -373,48 +370,8 @@ function scheduleFrame() {
   frameTimer = setTimeout(flushFrame, FRAME_FLUSH_MS);
 }
 
-function queueFrame<K extends "console" | "errors">(
-  key: K,
-  item: NonNullable<FrameDiagBatch[K]>[number],
-) {
-  const list = frameQueue[key] as unknown[];
-  list.push(item);
-  if (list.length > FRAME_QUEUE_MAX) list.shift();
-  scheduleFrame();
-}
-
-/** Records console and errors in a plugin frame until the shell is there. */
-export function installFrameCapture(
-  target: Window & typeof globalThis = window,
-): void {
-  if (frameInstalled) return;
-  frameInstalled = true;
-  hookConsoleAndErrors(target, {
-    console: (entry) =>
-      queueFrame("console", {
-        level: entry.level,
-        text: clip(entry.text),
-        at: new Date().toISOString(),
-      }),
-    error: (entry) =>
-      queueFrame("errors", {
-        ...entry,
-        message: clip(entry.message),
-        ...(entry.stack ? { stack: clip(entry.stack, 4000) } : {}),
-        at: new Date().toISOString(),
-      }),
-  });
-}
-
-/** Starts sending what the frame recorded to the shell. */
-export function connectFrameCapture(send: (batch: FrameDiagBatch) => void) {
-  frameSend = send;
-  scheduleFrame();
-}
-
 /** Test seam. */
 export function resetFrameCapture(): void {
-  frameInstalled = false;
   frameQueue = { console: [], errors: [] };
   frameSend = null;
   if (frameTimer) clearTimeout(frameTimer);

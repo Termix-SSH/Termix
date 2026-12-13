@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   defaultUiPreferences,
-  hasUiOverrides,
   PRESETS,
   resolveArea,
   resolvePluginArea,
@@ -102,18 +101,6 @@ describe("sanitizeUiOverrides", () => {
     });
     expect(result).toEqual({ hostList: { showResourceBars: true } });
   });
-
-  it("prunes areas that end up empty so override checks stay honest", () => {
-    const result = sanitizeUiOverrides({
-      hostList: { density: "enormous" },
-      terminal: {},
-    });
-    expect(result).toEqual({});
-    expect(
-      hasUiOverrides({ ...defaultUiPreferences(), overrides: result }),
-    ).toBe(false);
-  });
-
   it("drops the retired homepage area", () => {
     expect(sanitizeUiOverrides({ homepage: { enabledWidgets: null } })).toEqual(
       {},

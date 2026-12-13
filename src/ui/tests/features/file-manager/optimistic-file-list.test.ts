@@ -5,7 +5,6 @@ import {
   childPath,
   removePaths,
   renameOptimisticItem,
-  restoreItems,
 } from "@/features/file-manager/optimistic-file-list";
 
 const files: FileItem[] = [
@@ -40,10 +39,5 @@ describe("optimistic file list updates", () => {
     expect(
       renameOptimisticItem(renamed, "/work/beta.txt", "alpha.txt"),
     ).toEqual(files);
-  });
-
-  it("restores only failed deletions without duplicating survivors", () => {
-    const remaining = removePaths(files, new Set(["/work/docs"]));
-    expect(restoreItems(remaining, [files[1], files[0]])).toEqual(files);
   });
 });

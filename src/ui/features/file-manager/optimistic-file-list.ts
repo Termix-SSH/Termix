@@ -30,14 +30,6 @@ export function removePaths(files: FileItem[], paths: Set<string>): FileItem[] {
   return files.filter((file) => !paths.has(file.path));
 }
 
-export function restoreItems(
-  files: FileItem[],
-  restored: FileItem[],
-): FileItem[] {
-  const existing = new Set(files.map((file) => file.path));
-  return [...files, ...restored.filter((file) => !existing.has(file.path))];
-}
-
 export function renameOptimisticItem(
   files: FileItem[],
   originalPath: string,

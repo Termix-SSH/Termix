@@ -63,9 +63,6 @@ import { isGuestRuntime } from "../guest-runtime";
 
 import { extensionFit } from "./slot-fit";
 import { hasUserActivation } from "./user-activation";
-
-export { slotFit } from "./slot-fit";
-
 type UseNeed = () => void;
 
 /** A host value the frame sent, as a hook. */

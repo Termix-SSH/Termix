@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BOTTOM,
-  appendTile,
-  flowTiles,
   gridLines,
-  removeTile,
   sanitizeTiles,
   settleTiles,
   tileBottom,
@@ -48,15 +44,6 @@ describe("tile grid layout", () => {
     );
     expect(boxes.map((box) => box.h)).toEqual([77, 30, 10]);
   });
-
-  it("appends at the bottom once and removes by id", () => {
-    const start = [{ id: "a", x: 0, y: 0, w: 4, h: null }];
-    const added = appendTile(start, { id: "b", w: 30 });
-    expect(added[1]).toEqual({ id: "b", x: 0, y: BOTTOM, w: 12, h: null });
-    expect(appendTile(added, { id: "b" })).toBe(added);
-    expect(removeTile(added, "a").map((slot) => slot.id)).toEqual(["b"]);
-  });
-
   it("writes settled positions back in reading order", () => {
     const slots = [
       { id: "b", x: 6, y: 300, w: 6, h: 10 },
@@ -82,19 +69,6 @@ describe("tile grid layout", () => {
     ).toEqual([
       { id: "a", x: 6, y: 0, w: 6, h: 48 },
       { id: "b", x: 0, y: 10, w: 2, h: null },
-    ]);
-  });
-
-  it("flows tiles into rows by width", () => {
-    const out = flowTiles([
-      { id: "a", w: 8 },
-      { id: "b", w: 4 },
-      { id: "c", w: 6 },
-    ]);
-    expect(out.map((slot) => [slot.id, slot.x, slot.y])).toEqual([
-      ["a", 0, 0],
-      ["b", 8, 0],
-      ["c", 0, 160],
     ]);
   });
 });

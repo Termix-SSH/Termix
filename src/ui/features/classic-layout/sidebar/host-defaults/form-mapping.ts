@@ -8,7 +8,6 @@
 
 import {
   CORE_NAMESPACE,
-  CORE_HOST_DEFAULTS,
   defaultValuesEqual,
   findCoreHostDefault,
   splitDefaultKey,
@@ -18,10 +17,6 @@ import type { HostEditorForm } from "../HostEditorData";
 
 type Form = HostEditorForm;
 type PluginValues = Record<string, Record<string, unknown>>;
-
-const CORE_DEFAULT_KEYS = CORE_HOST_DEFAULTS.map(
-  (entry) => `${CORE_NAMESPACE}.${entry.key}`,
-);
 
 function coreValue(form: Form, key: string): unknown {
   switch (key) {

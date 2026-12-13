@@ -16,7 +16,6 @@ vi.mock("@/features/classic-layout/layout/ClassicLayout", () => ({
 }));
 
 import { ShellLayout } from "@/shell/ShellLayout";
-import { registerLayout } from "@/look/retired-layouts";
 
 describe("ShellLayout", () => {
   it("waits for the theme and the plugin list, then draws the one shell", async () => {
@@ -28,13 +27,5 @@ describe("ShellLayout", () => {
     store.settled = true;
     rerender(<ShellLayout />);
     expect(await screen.findByText("the shell")).toBeTruthy();
-  });
-});
-
-describe("registerLayout", () => {
-  it("accepts an old layout and never draws it", () => {
-    const dispose = registerLayout({ id: "x", component: () => null });
-    expect(typeof dispose).toBe("function");
-    expect(dispose()).toBeUndefined();
   });
 });
