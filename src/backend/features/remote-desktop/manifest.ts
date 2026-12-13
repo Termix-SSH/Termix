@@ -130,11 +130,6 @@ export const manifest: PluginManifest = {
       versionRange: "^1.1.0",
       optional: true,
     },
-    {
-      service: "tunnels.access", // plugin-id-ok: optional service the Tunnels plugin provides
-      versionRange: "^1.0.0",
-      optional: true,
-    },
   ],
   contributes: {
     tabs: [

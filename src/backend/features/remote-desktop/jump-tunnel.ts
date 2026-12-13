@@ -2,19 +2,7 @@ import net from "net";
 import type { Client } from "ssh2";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { RemoteDesktopLogger } from "./log.js";
-
-/** The tunnels plugin's service, as the tunnels access service returns it. */
-interface TunnelsAccess {
-  forward(
-    sourceHostId: number,
-    target: { targetHost: string; targetPort: number; bindHost?: string },
-    options?: { name?: string; idleTimeoutMs?: number },
-  ): Promise<{
-    bindHost: string;
-    bindPort: number;
-    close: () => Promise<void>;
-  }>;
-}
+import { runningTunnelsAccess } from "../tunnels/service.js";
 
 /** The tunnels plugin keeps these names for on-demand forwards. */
 const TUNNEL_NAME_PREFIX = "web:";
@@ -39,9 +27,9 @@ interface JumpTunnelRequest {
  * A local port guacd can dial that reaches the target through the host's
  * jump hosts.
  *
- * One hop is exactly what the tunnels plugin's forward does, so that is used
- * when the plugin is running and the user may use it. A chain, or no tunnels
- * plugin, goes through ctx.ssh.jumpChain with a listener of our own. Either
+ * One hop is exactly what the Tunnels feature's forward does, so that is used
+ * when it is running and the user may use it. A chain, or no Tunnels
+ * feature, goes through ctx.ssh.jumpChain with a listener of our own. Either
  * way the caller closes it when the session ends.
  */
 export async function openJumpTunnel(
@@ -50,22 +38,18 @@ export async function openJumpTunnel(
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
   if (request.jumpHosts.length === 1) {
-    const viaTunnels = await forwardThroughTunnels(ctx, log, request);
+    const viaTunnels = await forwardThroughTunnels(log, request);
     if (viaTunnels) return viaTunnels;
   }
   return forwardThroughChain(ctx, request);
 }
 
 async function forwardThroughTunnels(
-  ctx: PluginContext,
   log: RemoteDesktopLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel | null> {
-  // Asked first, since a handle always has every method from another process.
-  if (!(await ctx.services.providers("tunnels.access")).length) return null; // plugin-id-ok: optional service the Tunnels plugin provides
-  const tunnels =
-    await ctx.services.get<Partial<TunnelsAccess>>("tunnels.access"); // plugin-id-ok: optional service the Tunnels plugin provides
-  if (typeof tunnels.forward !== "function") return null;
+  const tunnels = runningTunnelsAccess();
+  if (!tunnels) return null;
   const hopId = request.jumpHosts[0].hostId;
   try {
     const handle = await tunnels.forward(

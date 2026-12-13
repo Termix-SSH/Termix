@@ -95,6 +95,17 @@ function isPort(value: unknown, allowZero = false): value is number {
   );
 }
 
+let running: TunnelsAccess | null = null;
+
+/** The running Tunnels feature's service, for other built-in features. */
+export function runningTunnelsAccess(): TunnelsAccess | null {
+  return running;
+}
+
+export function setRunningTunnelsAccess(access: TunnelsAccess | null): void {
+  running = access;
+}
+
 export function createTunnelsService(
   ctx: PluginContext,
   manager: TunnelManager,

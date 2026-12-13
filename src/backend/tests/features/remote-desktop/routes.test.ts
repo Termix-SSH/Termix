@@ -1,7 +1,8 @@
 import http from "node:http";
 import net, { type AddressInfo } from "node:net";
 import express, { type Router } from "express";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { setRunningTunnelsAccess } from "../../../features/tunnels/service.js";
 import {
   createMockCtx,
   type MockPluginContext,
@@ -841,9 +842,10 @@ describe("built-in engine", () => {
     );
     const jumped = target();
     jumped.host.jumpHosts = [{ hostId: 3 }] as never;
+    setRunningTunnelsAccess({ forward } as never);
+    onTestFinished(() => setRunningTunnelsAccess(null));
     server = await start({
       protocolTargets: { "7:rdp": jumped },
-      services: { "tunnels.access": { forward } },
     });
     await server.mock.ctx.settings.setHost(7, "enableRdp", true);
     const response = await server.request("POST", "/connect-host/7", {

@@ -1,8 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { createConsoleService } from "../../../features/remote-desktop/console-service.js";
 import type { RemoteSessions } from "../../../features/remote-desktop/sessions.js";
 import { GuacamoleTokenService } from "../../../features/remote-desktop/token-service.js";
+import { setRunningTunnelsAccess } from "../../../features/tunnels/service.js";
+
+afterEach(() => setRunningTunnelsAccess(null));
 
 function setup(
   options: { access?: boolean; actor?: string | null; mode?: string } = {},
@@ -13,6 +16,7 @@ function setup(
     bindPort: 41000,
     close,
   }));
+  setRunningTunnelsAccess({ forward } as never);
   const record = vi.fn(async () => undefined);
   const ctx = {
     currentActor: () =>
@@ -20,10 +24,6 @@ function setup(
     hosts: {
       checkAccess: async () => ({ hasAccess: options.access ?? true }),
       get: async () => ({ name: "kvm", ip: "10.0.0.1" }),
-    },
-    services: {
-      providers: async () => ["tunnels"],
-      get: async () => ({ forward }),
     },
     audit: { record },
   } as unknown as PluginContext;
