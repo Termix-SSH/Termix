@@ -15,7 +15,7 @@ const COPY_KEEP_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Room left over after the copy, so the database itself can still save.
 const SPARE_BYTES = 64 * 1024 * 1024;
-const COPY_NAME = /^db-(.+)-backup\.sqlite(\.encrypted)?(\.meta)?$/;
+const COPY_NAME = /^db-(.+)-backup\.sqlite(\.encrypted|\.pages)?(\.meta)?$/;
 
 let seenOldVersion: string | null = null;
 
@@ -132,6 +132,7 @@ export async function copyBeforeUpgrade(options: {
   dataDir: string;
   file: string;
   probe: VersionProbe;
+  copyLiveFile?: (target: string) => void;
   version?: string;
 }): Promise<CopyResult> {
   removeOldCopies(options.dataDir);
@@ -165,7 +166,12 @@ export async function copyBeforeUpgrade(options: {
     for (const file of files) {
       const out = path.join(options.dataDir, copyNameFor(file, oldVersion));
       const temp = `${out}.part`;
-      fs.copyFileSync(file, temp);
+      if (options.copyLiveFile && file === options.file) {
+        fs.rmSync(temp, { force: true });
+        options.copyLiveFile(temp);
+      } else {
+        fs.copyFileSync(file, temp);
+      }
       fs.renameSync(temp, out);
     }
     const restoreMeta = files.includes(meta)

@@ -73,7 +73,7 @@ describe("RDP domain across database boots", () => {
           .pluck()
           .get(),
       ).toBe(expected);
-      await db.saveMemoryDatabaseToFile();
+      db.closeDatabase();
     }
   });
 });

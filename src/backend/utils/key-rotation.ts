@@ -8,8 +8,7 @@
  * pass rewrites everything with the new one. Once it reports nothing left on
  * an old key, ENCRYPTION_KEY_PREVIOUS can be removed.
  *
- * DATABASE_KEY only seals the SQLite file, which is rewritten on every save,
- * so a forced save is all it needs.
+ * SQLite checks DATABASE_KEY_PREVIOUS and rotates the file key when opening it.
  */
 
 import { sql, type SQL } from "drizzle-orm";

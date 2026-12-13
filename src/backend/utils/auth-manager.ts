@@ -843,9 +843,8 @@ class AuthManager {
         sessionCount: matchedIds.length,
       });
 
-      const { saveMemoryDatabaseToFile } =
-        await import("../database/db/index.js");
-      await saveMemoryDatabaseToFile();
+      const { DatabaseSaveTrigger } = await import("../database/db/index.js");
+      await DatabaseSaveTrigger.forceSave("external_session_revoked");
 
       return matchedIds.length;
     } catch (error) {

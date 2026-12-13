@@ -73,7 +73,7 @@
     "axios": "^1.21.1",
     "basic-ftp": "^6.2.6",
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^13.2.0",
+    "better-sqlite3": "npm:better-sqlite3-multiple-ciphers@13.2.0",
     "body-parser": "^2.4.0",
     "busboy": "^1.6.0",
     "chalk": "^6.0.0",

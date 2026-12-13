@@ -1159,6 +1159,21 @@ function startBackendServer() {
     logToFile("  dataDir exists:", fs.existsSync(dataDir));
     logToFile("  backendCwd exists:", fs.existsSync(backendCwd));
 
+    const getRuntime = () =>
+      checkRuntime({
+        isPackaged: app.isPackaged,
+        resourcesPath: process.resourcesPath,
+        appRoot,
+        appBundle:
+          process.platform === "darwin" && app.isPackaged
+            ? path.resolve(process.execPath, "..", "..", "..")
+            : null,
+      });
+    const needsSqliteConversion =
+      ["db.sqlite.encrypted", "db.sqlite"].some((name) =>
+        fs.existsSync(path.join(dataDir, name)),
+      ) && !fs.existsSync(path.join(dataDir, "db.sqlite.pages"));
+
     // A utility process runs Node without the runAsNode fuse, so that fuse
     // stays off and the app binary can never be used as a plain node.
     backendProcess = wrapUtilityProcess(
@@ -1172,6 +1187,9 @@ function startBackendServer() {
           DATA_DIR: dataDir,
           NODE_ENV: "production",
           ELECTRON_EMBEDDED: "true",
+          TERMIX_CONVERSION_NODE: needsSqliteConversion
+            ? (getRuntime().node ?? "")
+            : "",
           TERMIX_DESKTOP_LAUNCH_SECRET: LAUNCH_SECRET,
           PORT: String(backendPort),
           EMBEDDED_BACKEND_PORT: String(backendPort),
@@ -1195,16 +1213,7 @@ function startBackendServer() {
       backendDir: path.dirname(entryPath),
       dataRoot: dataDir,
       mas: process.mas === true,
-      getRuntime: () =>
-        checkRuntime({
-          isPackaged: app.isPackaged,
-          resourcesPath: process.resourcesPath,
-          appRoot,
-          appBundle:
-            process.platform === "darwin" && app.isPackaged
-              ? path.resolve(process.execPath, "..", "..", "..")
-              : null,
-        }),
+      getRuntime,
       log: logToFile,
     });
 

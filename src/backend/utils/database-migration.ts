@@ -35,9 +35,9 @@ export class DatabaseMigration {
 
   checkMigrationStatus(): MigrationStatus {
     const hasUnencryptedDb = fs.existsSync(this.unencryptedDbPath);
-    const hasEncryptedDb = DatabaseFileEncryption.isEncryptedDatabaseFile(
-      this.encryptedDbPath,
-    );
+    const hasEncryptedDb =
+      fs.existsSync(this.unencryptedDbPath + ".pages") ||
+      DatabaseFileEncryption.isEncryptedDatabaseFile(this.encryptedDbPath);
 
     let unencryptedDbSize = 0;
     if (hasUnencryptedDb) {

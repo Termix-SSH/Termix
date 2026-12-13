@@ -48,6 +48,7 @@
 
 ### Fixed
 
+- SQLite mode writes only the changed parts of the encrypted database instead of the whole file on every save
 - Two sign-ins started in the same second can each complete their second factor
 - termix-recover and npm run recover start again
 - Rows in the snippet host and share lists are valid buttons again, so screen readers no longer read their checkbox as a second control

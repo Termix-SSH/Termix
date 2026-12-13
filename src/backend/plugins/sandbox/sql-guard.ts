@@ -128,6 +128,14 @@ const FORBIDDEN_FUNCTIONS = new Set([
   "database_to_xml",
 ]);
 
+function forbiddenFunction(name: string): boolean {
+  return (
+    FORBIDDEN_FUNCTIONS.has(name) ||
+    name.startsWith("sqlite3mc_") ||
+    name.startsWith("pragma_")
+  );
+}
+
 /**
  * A word in the statement that is a write when it comes before the table:
  * "insert into t", "update t", "delete from t", "replace into t".
@@ -411,7 +419,7 @@ export function checkPluginSql(
       const word = token.value.toLowerCase();
       const following = tokens[index + 1];
       const isCall = following?.kind === "punct" && following.value === "(";
-      if (FORBIDDEN_FUNCTIONS.has(word) && isCall) {
+      if (forbiddenFunction(word) && isCall) {
         return refuse(`${word} is not allowed`);
       }
       if (FORBIDDEN_WORDS.has(word)) {
@@ -432,7 +440,7 @@ export function checkPluginSql(
       const value = token.value.toLowerCase();
       const following = tokens[index + 1];
       if (
-        FORBIDDEN_FUNCTIONS.has(value) &&
+        forbiddenFunction(value) &&
         following?.kind === "punct" &&
         following.value === "("
       ) {
@@ -523,7 +531,7 @@ export function checkPluginSql(
       after?.kind === "punct" &&
       after.value === "("
     ) {
-      if (FORBIDDEN_FUNCTIONS.has(first)) {
+      if (forbiddenFunction(first)) {
         return refuse(`${first} is not allowed`, seen);
       }
       continue;

@@ -25,6 +25,7 @@ const TRUE_VALUES = new Set(["1", "true", "yes", "on"]);
 function hasDatabaseFile(dir: string): boolean {
   const dbPath = path.join(dir, "db.sqlite");
 
+  if (fs.existsSync(dbPath + ".pages")) return true;
   if (DatabaseFileEncryption.isEncryptedDatabaseFile(`${dbPath}.encrypted`)) {
     return true;
   }

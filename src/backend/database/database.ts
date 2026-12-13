@@ -1825,7 +1825,9 @@ app.get(
       const status = migration.checkMigrationStatus();
 
       const dbPath = path.join(dataDir, "db.sqlite");
-      const encryptedDbPath = `${dbPath}.encrypted`;
+      const encryptedDbPath = fs.existsSync(dbPath + ".pages")
+        ? dbPath + ".pages"
+        : dbPath + ".encrypted";
 
       const files = fs.readdirSync(dataDir);
       const backupFiles = files.filter((f) => f.includes(".migration-backup-"));
