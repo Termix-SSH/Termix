@@ -59,7 +59,7 @@ jobs:
         run: node scripts/budgets/stage-plugins.mjs "$RUNNER_TEMP/plugins" --jobs 6
 
       - name: Build every plugin
-        run: node scripts/build-plugins.cjs --profile none --local "$RUNNER_TEMP/plugins"
+        run: node scripts/build-plugins.cjs --local "$RUNNER_TEMP/plugins"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -90,13 +90,13 @@ jobs:
             --load \
             --provenance=false \
             --sbom=false \
-            --build-arg PLUGIN_PROFILE=none \
             -t termix-budget \
             -f docker/Dockerfile .
 
       - name: Start Termix
         run: |
           docker run -d --name termix -p 8080:8080 \
+            -e ENABLE_TELEMETRY=false \
             -e TERMIX_PLUGIN_IDLE_MINUTES=2 \
             -v "$PWD/dist/plugins:/app/dist/plugins:ro" \
             termix-budget

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Prepares a fresh server for the budget run: makes the first user (an
-// admin), turns every installed plugin on through the setup picker and waits
+// admin), enables the installed plugins and waits
 // until they run. Telemetry stays off so CI never reports anything.
 //
 //   node scripts/budgets/seed.mjs --url http://localhost:8080
@@ -74,6 +74,7 @@ async function main() {
   const { data: listed } = await call("GET", "/plugins", { cookie });
   const staged = Array.isArray(listed) ? listed : (listed?.plugins ?? []);
   for (const plugin of staged) {
+    if (plugin.source === "builtin") continue;
     const enabled = !KEEP_OFF.has(plugin.id);
     if (plugin.enabled === enabled) continue;
     const res = await call("PATCH", `/plugins/${plugin.id}/state`, {
@@ -89,26 +90,38 @@ async function main() {
   for (;;) {
     const { data } = await call("GET", "/plugins", { cookie });
     const list = Array.isArray(data) ? data : (data?.plugins ?? []);
-    const wanted = list.filter((p) => !KEEP_OFF.has(p.id) && p.enabled);
+    const wanted = list.filter((p) => p.enabled);
     const active = wanted.filter((p) => p.state === "active").length;
     const failed = wanted.filter((p) => p.state === "failed").map((p) => p.id);
     console.log(`${active} of ${wanted.length} plugins active`);
-    if (active + failed.length >= wanted.length && wanted.length > 0) {
+    if (active + failed.length >= wanted.length) {
       if (failed.length > 0) console.log(`failed: ${failed.join(", ")}`);
       break;
     }
     if (Date.now() > end) throw new Error("plugins did not all start");
     await sleep(5000);
   }
-  // A server built without bundled plugins has no default look marked.
+  if (staged.some((p) => p.id === "telemetry" && p.source === "builtin")) {
+    const status = await call("GET", "/plugin-api/telemetry/status", {
+      cookie,
+    });
+    if (!status.response.ok) throw new Error("could not read telemetry status");
+    if (status.data.enabled) {
+      const saved = await call("PUT", "/plugins/telemetry/settings/admin", {
+        cookie,
+        body: { enabled: false },
+      });
+      if (!saved.response.ok) throw new Error("could not disable telemetry");
+    }
+  }
   const look = await call("PUT", "/user-preferences/look/defaults", {
     cookie,
-    body: { layout: "classic", theme: "dark" },
+    body: { theme: "dark" },
   });
   if (!look.response.ok) {
     throw new Error(`could not set the default look: ${look.response.status}`);
   }
-  console.log(JSON.stringify({ user, plugins: ids.length }));
+  console.log(JSON.stringify({ user, plugins: staged.length }));
 }
 
 main().catch((error) => {
