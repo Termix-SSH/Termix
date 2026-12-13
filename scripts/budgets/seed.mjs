@@ -71,17 +71,18 @@ async function main() {
     .join("; ");
   if (!cookie) throw new Error("no session cookie after login");
 
-  const { data: picker } = await call("GET", "/plugins/onboarding", { cookie });
-  const ids = (picker?.plugins ?? []).map((plugin) => plugin.id);
-  const choices = Object.fromEntries(
-    ids.map((id) => [id, KEEP_OFF.has(id) ? "disabled" : "enabled"]),
-  );
-  const applied = await call("POST", "/plugins/onboarding/apply", {
-    cookie,
-    body: { choices },
-  });
-  if (!applied.response.ok) {
-    throw new Error(`could not turn plugins on: ${applied.response.status}`);
+  const { data: listed } = await call("GET", "/plugins", { cookie });
+  const staged = Array.isArray(listed) ? listed : (listed?.plugins ?? []);
+  for (const plugin of staged) {
+    const enabled = !KEEP_OFF.has(plugin.id);
+    if (plugin.enabled === enabled) continue;
+    const res = await call("PATCH", `/plugins/${plugin.id}/state`, {
+      cookie,
+      body: { enabled },
+    });
+    if (!res.response.ok) {
+      throw new Error(`could not switch ${plugin.id}: ${res.response.status}`);
+    }
   }
 
   const end = Date.now() + timeoutMs;
