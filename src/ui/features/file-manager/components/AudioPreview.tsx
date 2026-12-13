@@ -4,6 +4,7 @@ import "react-h5-audio-player/lib/styles.css";
 import { Music } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/app-api";
+import { formatPreviewSize } from "../file-manager-utils";
 
 interface FileItem {
   name: string;
@@ -18,16 +19,6 @@ interface AudioPreviewProps {
     width: number;
     height: number;
   }) => void;
-}
-
-function formatFileSize(bytes?: number, t?: (key: string) => string): string {
-  if (!bytes) return t ? t("fileManager.unknownSize") : "Unknown size";
-  const sizes = ["B", "KB", "MB", "GB", "TB"];
-  const i = Math.min(
-    sizes.length - 1,
-    Math.floor(Math.log(bytes) / Math.log(1024)),
-  );
-  return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${sizes[i]}`;
 }
 
 function getAudioMimeType(filename: string): string {
@@ -82,7 +73,7 @@ export function AudioPreview({
             </h3>
             <p className="flex justify-center gap-3 text-sm text-muted-foreground">
               <span>{ext.toUpperCase()}</span>
-              <span>{formatFileSize(file.size, t)}</span>
+              <span>{formatPreviewSize(file.size, t)}</span>
             </p>
           </div>
 

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   formatFileSize,
+  formatPreviewSize,
   runWithConcurrency,
 } from "@/features/file-manager/file-manager-utils.js";
 
@@ -10,8 +11,9 @@ describe("formatFileSize", () => {
     expect(formatFileSize(null as unknown as number)).toBe("-");
   });
 
-  it("returns 0 B for zero", () => {
+  it("returns 0 B for zero or less", () => {
     expect(formatFileSize(0)).toBe("0 B");
+    expect(formatFileSize(-5)).toBe("0 B");
   });
 
   it("formats bytes without decimals", () => {
@@ -49,5 +51,20 @@ describe("formatFileSize", () => {
 
     expect(maxActive).toBe(2);
     expect(completed.sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+});
+
+describe("formatPreviewSize", () => {
+  it("says unknown for a missing or zero size", () => {
+    expect(formatPreviewSize(undefined)).toBe("Unknown size");
+    expect(formatPreviewSize(0, (key) => `t:${key}`)).toBe(
+      "t:fileManager.unknownSize",
+    );
+  });
+
+  it("always shows one decimal", () => {
+    expect(formatPreviewSize(512)).toBe("512.0 B");
+    expect(formatPreviewSize(1536)).toBe("1.5 KB");
+    expect(formatPreviewSize(5 * 1024 ** 4 * 2000)).toBe("10000.0 TB");
   });
 });

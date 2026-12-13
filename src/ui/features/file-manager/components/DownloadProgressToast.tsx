@@ -2,6 +2,7 @@ import { formatTransferMbPerSec } from "../api/transfer-api";
 import type { TranslateFn } from "@/app-api";
 import { ArrowDownToLine } from "lucide-react";
 import { TransferProgressBar } from "./TransferProgressBar";
+import { formatFileSize } from "../file-manager-utils";
 
 interface DownloadProgressToastProps {
   t: TranslateFn;
@@ -9,20 +10,6 @@ interface DownloadProgressToastProps {
   loaded: number;
   total?: number;
   mbPerSec?: number;
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let size = bytes;
-  let unitIndex = 0;
-  while (size >= 1024 && unitIndex < units.length - 1) {
-    size /= 1024;
-    unitIndex++;
-  }
-  const formattedSize =
-    size < 10 && unitIndex > 0 ? size.toFixed(1) : Math.round(size).toString();
-  return `${formattedSize} ${units[unitIndex]}`;
 }
 
 export function DownloadProgressToast({
@@ -55,10 +42,10 @@ export function DownloadProgressToast({
         <span className="min-w-0 truncate">
           {total !== undefined
             ? t("fileManager.downloadProgressBytes", {
-                transferred: formatBytes(loaded),
-                total: formatBytes(total),
+                transferred: formatFileSize(loaded),
+                total: formatFileSize(total),
               })
-            : formatBytes(loaded)}
+            : formatFileSize(loaded)}
         </span>
         <span
           className={`shrink-0 tabular-nums ${speed ? "font-medium text-foreground" : "invisible"}`}

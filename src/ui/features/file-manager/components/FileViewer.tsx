@@ -38,6 +38,7 @@ import {
   resolveFilePreviewKind,
 } from "../file-preview-preload";
 import { shortcutKey } from "../lib/shortcut-key";
+import { formatPreviewSize } from "../file-manager-utils";
 
 const CodeEditor = lazy(loadCodeEditor);
 const ImagePreview = lazy(loadImagePreview);
@@ -190,16 +191,6 @@ function getFileType(filename: string): {
       color: "text-foreground-subtle",
     };
   }
-}
-
-function formatFileSize(bytes?: number, t?: (key: string) => string): string {
-  if (!bytes) return t ? t("fileManager.unknownSize") : "Unknown size";
-  const sizes = ["B", "KB", "MB", "GB", "TB"];
-  const i = Math.min(
-    sizes.length - 1,
-    Math.floor(Math.log(bytes) / Math.log(1024)),
-  );
-  return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${sizes[i]}`;
 }
 
 function PreviewFallback({ label }: { label: string }) {
@@ -358,7 +349,7 @@ export function FileViewer({
             <div>
               <h3 className="font-medium text-foreground">{file.name}</h3>
               <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                <span>{formatFileSize(file.size, t)}</span>
+                <span>{formatPreviewSize(file.size, t)}</span>
                 {file.modified && (
                   <span>
                     {t("fileManager.modified")}: {file.modified}
@@ -639,7 +630,7 @@ export function FileViewer({
                   </h3>
                   <p className="text-sm text-muted-foreground mb-3">
                     {t("fileManager.largeFileWarningDesc", {
-                      size: formatFileSize(file.size, t),
+                      size: formatPreviewSize(file.size, t),
                     })}
                   </p>
                   {isTooLarge ? (

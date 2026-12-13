@@ -44,6 +44,7 @@ import {
   removeFolderShortcut,
 } from "../api/file-manager-data-api";
 import type { SSHHost } from "../host-types";
+import { formatFileSize } from "../file-manager-utils";
 
 interface FileItem {
   name: string;
@@ -77,20 +78,6 @@ interface TransferToHostDialogProps {
     methodPreference: TransferMethodPreference,
     parallelSegmentCount?: number,
   ) => void;
-}
-
-function formatByteSize(bytes: number): string {
-  if (bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let size = bytes;
-  let unitIndex = 0;
-  while (size >= 1024 && unitIndex < units.length - 1) {
-    size /= 1024;
-    unitIndex++;
-  }
-  const formatted =
-    size < 10 && unitIndex > 0 ? size.toFixed(1) : Math.round(size).toString();
-  return `${formatted} ${units[unitIndex]}`;
 }
 
 function formatTruncatedDestination(hostLabel: string, path: string): string {
@@ -1018,10 +1005,10 @@ export function TransferToHostDialog({
                     <p className="text-[10px] text-muted-foreground">
                       {t(`transfer.methodReason.${methodPreview.reasonKey}`, {
                         fileCount: methodPreview.summary.fileCount,
-                        totalSize: formatByteSize(
+                        totalSize: formatFileSize(
                           methodPreview.summary.totalBytes,
                         ),
-                        largestSize: formatByteSize(
+                        largestSize: formatFileSize(
                           methodPreview.summary.largestFileBytes,
                         ),
                       })}
@@ -1029,7 +1016,7 @@ export function TransferToHostDialog({
                     <p className="text-[10px] text-muted-foreground">
                       {t("transfer.methodPreviewScanSummary", {
                         fileCount: methodPreview.summary.fileCount,
-                        totalSize: formatByteSize(
+                        totalSize: formatFileSize(
                           methodPreview.summary.totalBytes,
                         ),
                       })}

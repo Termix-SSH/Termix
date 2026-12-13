@@ -1,6 +1,6 @@
 export function formatFileSize(bytes?: number): string {
   if (bytes === undefined || bytes === null) return "-";
-  if (bytes === 0) return "0 B";
+  if (bytes <= 0) return "0 B";
 
   const units = ["B", "KB", "MB", "GB", "TB"];
   let size = bytes;
@@ -14,6 +14,20 @@ export function formatFileSize(bytes?: number): string {
   const formattedSize =
     size < 10 && unitIndex > 0 ? size.toFixed(1) : Math.round(size).toString();
   return `${formattedSize} ${units[unitIndex]}`;
+}
+
+/** Size for a preview header; "Unknown size" when it is missing or 0. */
+export function formatPreviewSize(
+  bytes?: number,
+  t?: (key: string) => string,
+): string {
+  if (!bytes) return t ? t("fileManager.unknownSize") : "Unknown size";
+  const sizes = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.min(
+    sizes.length - 1,
+    Math.floor(Math.log(bytes) / Math.log(1024)),
+  );
+  return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${sizes[i]}`;
 }
 
 export async function runWithConcurrency<T>(
