@@ -10,13 +10,17 @@ import type {
   PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
 import type { TerminalLogger } from "./helpers.js";
-import type { TerminalSessionManager } from "./session-manager.js";
+import type {
+  TerminalSession,
+  TerminalSessionManager,
+} from "./session-manager.js";
 import type {
   SessionGuestsV1,
   SessionSharingV1,
   TmuxSessionsV1,
 } from "./services.js";
 import type { TmuxSessionRef } from "./tmux-attach-plan.js";
+import type { StringDecoder } from "node:string_decoder";
 import type { ZmodemGate } from "./zmodem.js";
 import type { X11Display } from "../shared/x11.js";
 import type { SSHAuthManager } from "./keyboard-prompt.js";
@@ -232,4 +236,19 @@ export interface ConnectAttempt {
   transport: Awaited<ReturnType<PluginContext["ssh"]["openTransport"]>>;
   dropTransport: () => void;
   viaType: string;
+  hostDisplayName: string;
+  tabInstanceId: string | undefined;
+  sessionLoggingEnabled: boolean;
+  createdSession: TerminalSession | null;
+  existingSession: TerminalSession | null;
+  conn: SSHClientType | null;
+  shellCallbackReceived: boolean;
+  shellTimeout: NodeJS.Timeout;
+  shellStream: ClientChannel;
+  boundSessionId: string | null;
+  decoder: StringDecoder;
+  zmodem: ZmodemGate;
+  sendText: (data: Buffer) => void;
+  autoTmux: boolean;
+  runPostShellCommands: (delay: number) => void;
 }
