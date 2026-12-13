@@ -20,6 +20,8 @@
 
 # Scripts the release and publish workflows run
 /scripts/beta-version.cjs @LukeGus
+/scripts/build-old-plugins.mjs @LukeGus
+/scripts/docker-tags.cjs @LukeGus
 /scripts/fix-update-info.cjs @LukeGus
 /scripts/generate-appstore-notes.cjs @LukeGus
 /scripts/generate-beta-body.cjs @LukeGus

@@ -31,15 +31,24 @@ jobs:
     environment: build
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [standard, minimal, full]
     env:
       VERSION: ${{ inputs.version }}
       BUILD_TYPE: ${{ inputs.build_type }}
-      PROFILE: ${{ matrix.profile }}
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      # latest (or beta) and the old -full and -minimal names of it, which
+      # all point at the one image.
+      - name: Determine tags
+        run: |
+          FLOATS=$(node scripts/docker-tags.cjs --floating-only --build-type "$BUILD_TYPE" | tr '\n' ' ')
+          [ -n "$FLOATS" ] || exit 1
+          echo "FLOATS=$FLOATS" >> "$GITHUB_ENV"
+
       - name: Login to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -53,16 +62,13 @@ jobs:
           username: bugattiguy527
           password: ${{ secrets.DOCKERHUB_BUGATTIGUY527_TOKEN }}
 
-      - name: Move the floating tag
+      - name: Move the floating tags
         run: |
-          SUFFIX=""
-          [ "$PROFILE" != "standard" ] && SUFFIX="-$PROFILE"
-          FLOAT=latest
-          [ "$BUILD_TYPE" = "Beta" ] && FLOAT=beta
-          for repo in ghcr.io/lukegus/termix ghcr.io/termix-ssh/termix docker.io/bugattiguy527/termix; do
-            docker buildx imagetools create --tag "$repo:$FLOAT$SUFFIX" "$repo:$VERSION$SUFFIX"
+          for repo in ghcr.io/termix-ssh/termix docker.io/bugattiguy527/termix; do
+            for float in $FLOATS; do
+              docker buildx imagetools create --tag "$repo:$float" "$repo:$VERSION"
+            done
           done
-          echo "FLOAT=$FLOAT$SUFFIX" >> "$GITHUB_ENV"
 
       - name: Login to Docker Hub as termixssh
         id: termix_hub
@@ -76,9 +82,9 @@ jobs:
           echo "$TOKEN" | docker login docker.io --username termixssh --password-stdin
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
-      - name: Move the floating tag on docker.io/termixssh
+      - name: Move the floating tags on docker.io/termixssh
         if: ${{ steps.termix_hub.outputs.ready == 'true' }}
         run: |
-          SUFFIX=""
-          [ "$PROFILE" != "standard" ] && SUFFIX="-$PROFILE"
-          docker buildx imagetools create --tag "docker.io/termixssh/termix:$FLOAT" "docker.io/termixssh/termix:$VERSION$SUFFIX"
+          for float in $FLOATS; do
+            docker buildx imagetools create --tag "docker.io/termixssh/termix:$float" "docker.io/termixssh/termix:$VERSION"
+          done
