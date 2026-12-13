@@ -9,7 +9,7 @@ import type {
 } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
-import { useRemoteImage } from "./remote-image";
+import { useRemoteImage } from "@/lib/remote-image";
 
 function getAccentColor(): string {
   return (
@@ -50,7 +50,7 @@ function ServiceTile({
 
   const accent = item.accentColor || getAccentColor();
   const imageUrl = item.imageUrl || (item.url ? getFaviconUrl(item.url) : null);
-  const imageSrc = useRemoteImage(imageUrl);
+  const imageSrc = useRemoteImage(imageUrl, "/plugins/homepage/image");
 
   const content = (
     <div

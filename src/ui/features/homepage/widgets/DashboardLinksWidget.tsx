@@ -10,7 +10,7 @@ import type {
 import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
 import { LoadingState } from "@/components/loading-state";
-import { useRemoteImage } from "./remote-image";
+import { useRemoteImage } from "@/lib/remote-image";
 
 function getFaviconUrl(url: string): string {
   try {
@@ -33,7 +33,7 @@ function LinkTile({
   const [imgFailed, setImgFailed] = useState(false);
   const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
   const faviconUrl = showIcons ? getFaviconUrl(link.url) : null;
-  const faviconSrc = useRemoteImage(faviconUrl);
+  const faviconSrc = useRemoteImage(faviconUrl, "/plugins/homepage/image");
 
   const content = (
     <div className="group flex items-center gap-2 px-2 py-1.5 hover:bg-muted/40 transition-colors overflow-hidden border-b border-border/30">

@@ -3,7 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { registerWidget } from "./WidgetRegistry";
 import type { ServiceLinkConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { useRemoteImage } from "./remote-image";
+import { useRemoteImage } from "@/lib/remote-image";
 
 function getAccentColor(): string {
   return (
@@ -33,7 +33,7 @@ function ServiceLinkWidget({
     : null;
   const mouseDownPosRef = useRef<{ x: number; y: number } | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
-  const imageSrc = useRemoteImage(resolvedImageUrl);
+  const imageSrc = useRemoteImage(resolvedImageUrl, "/plugins/homepage/image");
 
   useEffect(() => {
     setImgFailed(false);

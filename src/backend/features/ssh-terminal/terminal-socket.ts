@@ -1,4 +1,4 @@
-import { isAskUsername, isValidLoginName } from "./ask-username.js";
+import { isAskUsername, isValidLoginName } from "../shared/ask-username.js";
 import { AsyncResource } from "async_hooks";
 import { StringDecoder } from "string_decoder";
 import { decodeZmodemInput, ZmodemGate } from "./zmodem.js";

@@ -19,7 +19,7 @@ import type {
   PluginHostStatusEntry,
   PluginHostStatusProvider,
 } from "../../plugins/sdk/backend.js";
-import { ConcurrentLimiter } from "./limiter.js";
+import { ConcurrentLimiter } from "../shared/limiter.js";
 
 export const DEFAULT_STATUS_INTERVAL = 30;
 export const MIN_STATUS_INTERVAL = 5;

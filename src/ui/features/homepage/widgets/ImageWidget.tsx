@@ -5,7 +5,7 @@ import { registerWidget } from "./WidgetRegistry";
 import type { ImageWidgetConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
-import { useRemoteImage } from "./remote-image";
+import { useRemoteImage } from "@/lib/remote-image";
 
 const FIT_MAP = {
   contain: "object-contain",
@@ -21,7 +21,7 @@ function ImageWidget({
   const { t } = useTranslation();
   const { imageUrl, fit, alt, linkUrl } = config;
   const [failed, setFailed] = useState(false);
-  const src = useRemoteImage(imageUrl);
+  const src = useRemoteImage(imageUrl, "/plugins/homepage/image");
   const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
 
   const titleBar = widget.title ? (

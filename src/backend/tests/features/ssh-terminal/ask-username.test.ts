@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isAskUsername,
   isValidLoginName,
-} from "../../../features/ssh-terminal/ask-username.js";
+} from "../../../features/shared/ask-username.js";
 
 describe("ask for username", () => {
   it("knows the marker", () => {

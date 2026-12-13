@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ConcurrentLimiter } from "../../../features/host-status/limiter.js";
+import { ConcurrentLimiter } from "../../../features/shared/limiter.js";
 
 describe("ConcurrentLimiter", () => {
   it("never exceeds max concurrent runners", async () => {

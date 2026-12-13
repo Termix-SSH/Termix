@@ -1,5 +1,5 @@
 import express, { type Express, type Router } from "express";
-import { isAskUsername, isValidLoginName } from "./ask-username.js";
+import { isAskUsername, isValidLoginName } from "../shared/ask-username.js";
 import cookieParser from "cookie-parser";
 import { Client as SSHClient } from "ssh2";
 import type {

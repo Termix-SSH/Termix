@@ -4,7 +4,7 @@ import {
   recentUsernames,
   rememberUsername,
   validUsername,
-} from "../../../../features/ssh-terminal/terminal/ask-username";
+} from "@/lib/ask-username";
 
 beforeEach(() => localStorage.clear());
 

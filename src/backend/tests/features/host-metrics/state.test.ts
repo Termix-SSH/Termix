@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   AuthFailureTracker,
   canStartInitialMetrics,
-  ConcurrentLimiter,
   createMetricsState,
   HostPollCache,
   metricsConcurrencyFor,
 } from "../../../features/host-metrics/state.js";
+import { ConcurrentLimiter } from "../../../features/shared/limiter.js";
 
 const authFailureTracker = new AuthFailureTracker();
 

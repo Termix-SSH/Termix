@@ -5,7 +5,7 @@ import {
   recentUsernames,
   rememberUsername,
   validUsername,
-} from "./ask-username";
+} from "@/lib/ask-username";
 import {
   fontSizeStorageKey as getFontSizeStorageKey,
   readFontSize,
@@ -200,7 +200,7 @@ import {
   useHosts,
   useTabs,
 } from "@/app-api";
-import { useRemoteImage } from "./remote-image";
+import { useRemoteImage } from "@/lib/remote-image";
 import { applyTerminalPadding } from "./terminal-padding";
 import { createFlowAcker } from "./flow-ack";
 import {
@@ -371,7 +371,10 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
       ? "transparent"
       : themeColors.background;
     // Loaded through Termix: a plugin view can't load pictures from other sites.
-    const backgroundSrc = useRemoteImage(backgroundImage);
+    const backgroundSrc = useRemoteImage(
+      backgroundImage,
+      "/plugins/ssh-terminal/image",
+    );
     const fitAddonRef = useRef<FitAddon | null>(null);
     const webSocketRef = useRef<WebSocket | null>(null);
     const cwdWaitersRef = useRef<Array<(path: string) => void>>([]);

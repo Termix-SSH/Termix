@@ -15,7 +15,8 @@ import {
   type HealthRecorder,
 } from "./managers/health.js";
 import type { HostMetricsRepository } from "./repository.js";
-import { ConcurrentLimiter, metricsConcurrencyFor } from "./state.js";
+import { metricsConcurrencyFor } from "./state.js";
+import { ConcurrentLimiter } from "../shared/limiter.js";
 
 /** How often the scheduler looks for checks that are due. */
 export const HEALTH_TICK_MS = 15_000;
