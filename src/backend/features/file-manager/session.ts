@@ -10,6 +10,12 @@ import {
 import type { Client as SSHClient, SFTPWrapper } from "ssh2";
 import { isWindowsSftpPath } from "./transfer-paths.js";
 import { shellQuote } from "../../../types/shell-quote.js";
+import { collectExec, type ExecResult } from "../shared/exec.js";
+import {
+  stripSudoPromptPrefix,
+  sudoStdin,
+  sudoStdinCommand,
+} from "../shared/sudo.js";
 
 const CHANNEL_OPEN_TIMEOUT_MS = 20_000;
 const SESSION_PROBE_TIMEOUT_MS = 5_000;
@@ -134,141 +140,31 @@ export function execWithSudo(
   }));
 }
 
-export function execWithSudoBuffer(
+export async function execWithSudoBuffer(
   session: SSHSession,
   command: string,
   sudoPassword: string,
   maxStdoutBytes?: number,
-): Promise<{
-  stdout: Buffer;
-  stderr: string;
-  code: number;
-  exceededLimit?: boolean;
-}> {
-  return new Promise((resolve) => {
-    const sudoCommand = `sudo -S -p '' ${command} 2>&1`;
-
-    execChannel(session, sudoCommand, (err, stream) => {
-      if (err) {
-        resolve({ stdout: Buffer.alloc(0), stderr: err.message, code: 1 });
-        return;
-      }
-
-      const stdoutChunks: Buffer[] = [];
-      let stdoutBytes = 0;
-      let stderr = "";
-      let settled = false;
-
-      const finish = (
-        code: number,
-        extra: { exceededLimit?: boolean } = {},
-      ) => {
-        if (settled) return;
-        settled = true;
-        resolve({
-          stdout: Buffer.concat(stdoutChunks),
-          stderr,
-          code,
-          ...extra,
-        });
-      };
-
-      stream.on("data", (chunk: Buffer) => {
-        if (settled) return;
-        stdoutBytes += chunk.length;
-        if (maxStdoutBytes !== undefined && stdoutBytes > maxStdoutBytes) {
-          stderr = `Command output exceeds ${maxStdoutBytes} bytes`;
-          finish(1, { exceededLimit: true });
-          stream.close();
-          return;
-        }
-        stdoutChunks.push(chunk);
-      });
-
-      stream.stderr.on("data", (chunk: Buffer) => {
-        stderr += chunk.toString();
-      });
-
-      stream.on("close", (code: number) => {
-        if (settled) return;
-        let stdout = Buffer.concat(stdoutChunks);
-        const sudoPromptMatch = stdout
-          .toString("utf8", 0, Math.min(stdout.length, 256))
-          .match(/^\[sudo\] password for .+?:\s*/);
-        if (sudoPromptMatch) {
-          stdout = stdout.subarray(Buffer.byteLength(sudoPromptMatch[0]));
-        }
-        settled = true;
-        resolve({ stdout, stderr, code: code || 0 });
-      });
-
-      stream.on("error", (streamErr: Error) => {
-        stderr = streamErr.message;
-        finish(1);
-      });
-
-      stream.write(`${sudoPassword}\n`);
-    });
-  });
+): Promise<ExecResult> {
+  const result = await collectExec(
+    (cmd, callback) => execChannel(session, cmd, callback),
+    sudoStdinCommand(command),
+    { stdin: sudoStdin(sudoPassword), maxStdoutBytes },
+  );
+  if (result.exceededLimit) return result;
+  return { ...result, stdout: stripSudoPromptPrefix(result.stdout) };
 }
 
 export function execBuffer(
   session: SSHSession,
   command: string,
   maxStdoutBytes?: number,
-): Promise<{
-  stdout: Buffer;
-  stderr: string;
-  code: number;
-  exceededLimit?: boolean;
-}> {
-  return new Promise((resolve) => {
-    execChannel(session, command, (err, stream) => {
-      if (err) {
-        resolve({ stdout: Buffer.alloc(0), stderr: err.message, code: 1 });
-        return;
-      }
-
-      const stdoutChunks: Buffer[] = [];
-      let stdoutBytes = 0;
-      let stderr = "";
-      let settled = false;
-
-      const finish = (
-        code: number,
-        extra: { exceededLimit?: boolean } = {},
-      ) => {
-        if (settled) return;
-        settled = true;
-        resolve({
-          stdout: Buffer.concat(stdoutChunks),
-          stderr,
-          code,
-          ...extra,
-        });
-      };
-
-      stream.on("data", (chunk: Buffer) => {
-        if (settled) return;
-        stdoutBytes += chunk.length;
-        if (maxStdoutBytes !== undefined && stdoutBytes > maxStdoutBytes) {
-          stderr = `Command output exceeds ${maxStdoutBytes} bytes`;
-          finish(1, { exceededLimit: true });
-          stream.close();
-          return;
-        }
-        stdoutChunks.push(chunk);
-      });
-      stream.stderr.on("data", (chunk: Buffer) => {
-        stderr += chunk.toString();
-      });
-      stream.on("close", (code: number) => finish(code || 0));
-      stream.on("error", (streamErr: Error) => {
-        stderr = stderr || streamErr.message;
-        finish(1);
-      });
-    });
-  });
+): Promise<ExecResult> {
+  return collectExec(
+    (cmd, callback) => execChannel(session, cmd, callback),
+    command,
+    { maxStdoutBytes },
+  );
 }
 
 export function getSessionSftp(

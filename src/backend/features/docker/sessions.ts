@@ -3,6 +3,7 @@ import type { PluginSchedule } from "../../plugins/sdk/backend.js";
 import type { ContainerRuntime } from "./container-runtime.js";
 import { prepareExec, type DockerCli } from "./docker-cli.js";
 import type { DockerLogger } from "./helpers.js";
+import { collectExec } from "../shared/exec.js";
 
 const SESSION_IDLE_MS = 60 * 60 * 1000;
 const PENDING_SWEEP_MS = 60 * 1000;
@@ -53,39 +54,22 @@ export interface DockerSessions {
  * Runs one command and resolves stdout, rejecting on a non-zero exit. With a
  * CLI in sudo password mode the password goes in as the first stdin line.
  */
-export function execOnClient(
+export async function execOnClient(
   client: Client,
   command: string,
   cli?: DockerCli,
 ): Promise<string> {
-  return new Promise((resolve, reject) => {
-    let run: ReturnType<typeof prepareExec>;
-    try {
-      run = prepareExec(cli, command);
-    } catch (error) {
-      return reject(error);
-    }
-    client.exec(run.command, (err, stream) => {
-      if (err) return reject(err);
-      if (run.stdin) stream.write(run.stdin);
-      let stdout = "";
-      let stderr = "";
-      stream.on("close", (code: number) => {
-        if (code !== 0 && code !== null && code !== undefined) {
-          reject(new Error(stderr || `Command exited with code ${code}`));
-        } else {
-          resolve(stdout);
-        }
-      });
-      stream.on("data", (data: Buffer) => {
-        stdout += data.toString();
-      });
-      stream.stderr.on("data", (data: Buffer) => {
-        stderr += data.toString();
-      });
-      stream.on("error", (streamErr: Error) => reject(streamErr));
-    });
-  });
+  const run = prepareExec(cli, command);
+  const result = await collectExec(
+    (cmd, callback) =>
+      client.exec(cmd, (err, stream) => callback(err ?? undefined, stream)),
+    run.command,
+    run.stdin ? { stdin: run.stdin } : {},
+  );
+  if (result.code !== 0) {
+    throw new Error(result.stderr || `Command exited with code ${result.code}`);
+  }
+  return result.stdout.toString();
 }
 
 export function createDockerSessions(

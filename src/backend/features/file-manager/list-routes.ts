@@ -1,4 +1,10 @@
 import type { Stats } from "ssh2";
+import {
+  isSudoPasswordRejected,
+  stripSudoPrompts,
+  sudoStdin,
+  sudoStdinCommand,
+} from "../shared/sudo.js";
 import { resolveHomeDirectory } from "./home-directory.js";
 import { readDirectory } from "./read-directory.js";
 import { getErrorMessage } from "./error-message.js";
@@ -490,7 +496,9 @@ export function registerFileListingRoutes(
     const tryWithSudo = () => {
       try {
         const escapedPath = escapeSingleQuoted(sshPath);
-        const sudoCommand = `sudo -S -p '' /bin/ls -la --color=never '${escapedPath}' 2>&1`;
+        const sudoCommand = sudoStdinCommand(
+          `/bin/ls -la --color=never '${escapedPath}'`,
+        );
 
         execChannel(sshConn, sudoCommand, (err, stream) => {
           if (err) {
@@ -503,7 +511,7 @@ export function registerFileListingRoutes(
           let errorData = "";
 
           // stdin, not argv: keeps the password out of the process list
-          stream.write(`${sudoPassword}\n`);
+          stream.write(sudoStdin(sudoPassword));
 
           stream.on("data", (chunk: Buffer) => {
             data += chunk.toString();
@@ -516,13 +524,9 @@ export function registerFileListingRoutes(
           stream.on("close", (code) => {
             release();
 
-            data = data.replace(/\[sudo\] password for .+?:\s*/g, "");
+            data = stripSudoPrompts(data);
 
-            if (
-              data.toLowerCase().includes("sorry, try again") ||
-              data.toLowerCase().includes("incorrect password") ||
-              errorData.toLowerCase().includes("sorry, try again")
-            ) {
+            if (isSudoPasswordRejected(data, errorData)) {
               if (sshConn.sudoPassword === sudoPassword) {
                 sshConn.sudoPassword = undefined;
               }

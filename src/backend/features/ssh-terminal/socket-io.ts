@@ -1,4 +1,5 @@
 import type { ResizeData } from "./terminal-connection.js";
+import { collectExec } from "../shared/exec.js";
 import { toTerminalDimension, asObject, asString } from "./helpers.js";
 import { decodeZmodemInput } from "./zmodem.js";
 import { WebSocket } from "ws";
@@ -44,29 +45,22 @@ export function onZmodemInput(c: TerminalConnection, data: unknown) {
   if (bytes && zStream) zStream.write(bytes);
 }
 
-export function onGetCwd(c: TerminalConnection, data: unknown) {
+export function onGetCwd(c: TerminalConnection, _data: unknown) {
   const activeConn =
     c.sessionManager.getSession(c.currentSessionId)?.sshConn ?? c.sshConn;
   if (!activeConn) {
     c.ws.send(JSON.stringify({ type: "cwd", path: "/" }));
     return;
   }
-  activeConn.exec(SHELL_CWD_COMMAND, (err, execStream) => {
-    if (err) {
-      c.ws.send(JSON.stringify({ type: "cwd", path: "/" }));
-      return;
+  void collectExec(
+    (cmd, callback) =>
+      activeConn.exec(cmd, (err, stream) => callback(err ?? undefined, stream)),
+    SHELL_CWD_COMMAND,
+  ).then((result) => {
+    const cwd = result.stdout.toString("utf-8").trim() || "/";
+    if (c.ws.readyState === WebSocket.OPEN) {
+      c.ws.send(JSON.stringify({ type: "cwd", path: cwd }));
     }
-    let stdout = "";
-    execStream.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString("utf-8");
-    });
-    execStream.stderr.on("data", () => {});
-    execStream.on("close", () => {
-      const cwd = stdout.trim() || "/";
-      if (c.ws.readyState === WebSocket.OPEN) {
-        c.ws.send(JSON.stringify({ type: "cwd", path: cwd }));
-      }
-    });
   });
 }
 
