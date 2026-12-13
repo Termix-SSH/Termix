@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Request, Response, Router } from "express";
 import type { Client, ClientChannel } from "ssh2";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { bridgeX11, parseDisplay, type X11Display } from "./x11.js";
+import { bridgeX11, parseDisplay, type X11Display } from "../shared/x11.js";
 
 const X11_DISPLAY_KEY = "x11Display";
 const MAX_APPS_PER_USER = 10;

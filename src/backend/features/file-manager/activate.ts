@@ -71,7 +71,7 @@ import {
   hostKeyRefusalReason,
   hostKeyRefusalText,
   isHostKeyRefusal,
-} from "./host-key-refusal.js";
+} from "../shared/host-key-refusal.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 const TRANSFER_PROFILES_KEY = "transfer-profiles";

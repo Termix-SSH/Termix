@@ -7,7 +7,7 @@ import {
   type WidgetComponentProps,
 } from "../types.js";
 
-import { usePageVisibleInterval } from "../use-page-visible-interval.js";
+import { usePageVisibleInterval } from "@/hooks/use-page-visible-interval";
 import { isValidTimezone } from "../clock-timezone";
 import { WidgetTitle } from "@/lib/widget-title";
 

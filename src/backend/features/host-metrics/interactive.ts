@@ -11,7 +11,10 @@ import {
 } from "./helpers.js";
 import type { MetricsLogger } from "./log.js";
 import { sessionKey, type MetricsSessions } from "./sessions.js";
-import { hostKeyRefusalText, isHostKeyRefusal } from "./host-key-refusal.js";
+import {
+  hostKeyRefusalText,
+  isHostKeyRefusal,
+} from "../shared/host-key-refusal.js";
 
 const CONNECT_TIMEOUT_MS = 60_000;
 const TOTP_TTL_MS = 180_000;

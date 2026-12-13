@@ -1,7 +1,10 @@
 import type { Request, Response, Router } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { HomepageRepository } from "./repository.js";
-import { isValidServiceLinkUrl, normalizeServiceLinkUrl } from "./url.js";
+import {
+  isValidServiceLinkUrl,
+  normalizeServiceLinkUrl,
+} from "../../../types/service-link-url.js";
 
 function actor(ctx: PluginContext): string {
   // Core's plugin router authenticates every request and runs it as that user.

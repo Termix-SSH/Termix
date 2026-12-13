@@ -8,7 +8,10 @@ import {
 import { Button } from "@/components/button";
 import { useConfirm } from "@/components/surface/surface-scope";
 import type { ServiceLinkRecord } from "./types.js";
-import { isValidServiceLinkUrl, normalizeServiceLinkUrl } from "./url.js";
+import {
+  isValidServiceLinkUrl,
+  normalizeServiceLinkUrl,
+} from "@/types/service-link-url";
 
 export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
   const { t } = useTranslation();

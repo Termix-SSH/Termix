@@ -3,7 +3,7 @@ import {
   hostKeyRefusalReason,
   hostKeyRefusalText,
   isHostKeyRefusal,
-} from "../../../features/docker/host-key-refusal.js";
+} from "../../../features/shared/host-key-refusal.js";
 
 const UNVERIFIED =
   "This host's key is not trusted yet. Open a terminal to the host once to check and trust it.";

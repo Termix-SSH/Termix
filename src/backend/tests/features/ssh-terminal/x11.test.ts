@@ -6,7 +6,7 @@ import {
   bridgeX11,
   connectDisplay,
   parseDisplay,
-} from "../../../features/ssh-terminal/x11.js";
+} from "../../../features/shared/x11.js";
 
 describe("parseDisplay", () => {
   it("reads TCP displays", () => {

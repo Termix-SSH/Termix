@@ -42,7 +42,7 @@ import {
 } from "../../../types/ssh-terminal/password-prompt.js";
 import { SSHAuthManager } from "./keyboard-prompt.js";
 import { ADMIN_KEYS, HOST_KEYS } from "./settings.js";
-import { bridgeX11, parseDisplay, type X11Display } from "./x11.js";
+import { bridgeX11, parseDisplay, type X11Display } from "../shared/x11.js";
 import {
   findTmuxSession,
   planTmuxAttach,

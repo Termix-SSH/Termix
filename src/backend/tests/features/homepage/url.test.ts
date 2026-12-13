@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isValidServiceLinkUrl,
   normalizeServiceLinkUrl,
-} from "../../../features/homepage/url.js";
+} from "../../../../types/service-link-url.js";
 
 describe("service link URL handling", () => {
   it("keeps explicit http and https URLs", () => {

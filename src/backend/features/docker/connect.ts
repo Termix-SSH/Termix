@@ -24,7 +24,10 @@ import {
   type ConnectionLogLine,
   type DockerLogger,
 } from "./helpers.js";
-import { hostKeyRefusalText, isHostKeyRefusal } from "./host-key-refusal.js";
+import {
+  hostKeyRefusalText,
+  isHostKeyRefusal,
+} from "../shared/host-key-refusal.js";
 
 const WINDOWS_CHECK_MS = 5000;
 
