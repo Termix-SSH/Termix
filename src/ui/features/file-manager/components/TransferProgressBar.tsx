@@ -24,6 +24,7 @@ export function TransferProgressBar({
       aria-busy={indeterminate}
       data-stalled={stalled || undefined}
       className="transfer-progress-track"
+      data-motion
     >
       <div
         className={cn(

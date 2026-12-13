@@ -903,7 +903,7 @@ function MenuItem({
       role={checked === undefined ? "menuitem" : "menuitemcheckbox"}
       aria-checked={checked}
       onClick={onClick}
-      className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-accent hover:text-accent-foreground"
+      className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-hover hover:text-accent-foreground"
     >
       <span className="shrink-0 w-3 flex items-center justify-center">
         {icon}

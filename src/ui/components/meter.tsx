@@ -13,7 +13,7 @@ export function Meter({
   return (
     <div className={cn("h-1.5 w-full overflow-hidden bg-muted", className)}>
       <div
-        className={cn("motion-meter h-full", usageBarColor(percent))}
+        className={cn("h-full", usageBarColor(percent))}
         style={{ width: `${clamped}%` }}
       />
     </div>

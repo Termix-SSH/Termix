@@ -95,7 +95,7 @@ export function CommandAutocomplete({
             className={cn(
               "px-3 py-1.5 text-sm font-mono cursor-pointer transition-colors text-foreground",
               "hover:bg-muted",
-              index === selectedIndex && "bg-accent text-accent-foreground",
+              index === selectedIndex && "bg-hover text-accent-foreground",
             )}
             onClick={() => onSelect(suggestion)}
             onMouseEnter={() => {}}

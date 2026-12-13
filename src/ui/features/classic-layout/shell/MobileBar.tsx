@@ -113,7 +113,7 @@ export function MobileBar({
           <div
             role="dialog"
             aria-label={t("common.more")}
-            className="motion-panel-enter relative flex max-h-[80dvh] flex-col border-t border-border bg-sidebar safe-bottom"
+            className="relative flex max-h-[80dvh] flex-col border-t border-border bg-sidebar safe-bottom"
           >
             <div className="flex h-12.5 shrink-0 items-center border-b border-border px-3">
               <span className="flex-1 text-base font-bold tracking-tight text-foreground">

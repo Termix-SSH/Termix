@@ -96,10 +96,7 @@ export function ConnectionScreen({
       role="status"
       aria-live="polite"
       data-status={unavailable ? "unavailable" : status}
-      className={cn(
-        "motion-context-enter absolute inset-0 z-[100] flex flex-col",
-        className,
-      )}
+      className={cn("absolute inset-0 z-[100] flex flex-col", className)}
       style={{ backgroundColor: backgroundColor || "var(--bg-base)" }}
     >
       <div className="flex min-h-0 flex-1 items-center justify-center p-6">

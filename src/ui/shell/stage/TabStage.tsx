@@ -31,7 +31,7 @@ export function TabStage({ className }: { className?: string }) {
       )}
     >
       {activeSplit && (
-        <div className="motion-workspace-layout absolute inset-0 flex flex-col">
+        <div className="absolute inset-0 flex flex-col">
           <SplitView
             splitTab={activeSplit}
             tabs={shell.tabs.list}

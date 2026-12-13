@@ -1079,7 +1079,7 @@ export function SidebarTree({
                     (speedSearch.open && activeMatch?.index === vItem.index) ||
                     undefined
                   }
-                  className={`absolute top-0 left-0 w-full ${speedSearch.open && activeMatch?.index === vItem.index ? "ring-1 ring-inset ring-accent-brand bg-accent/30" : ""}`}
+                  className={`absolute top-0 left-0 w-full ${speedSearch.open && activeMatch?.index === vItem.index ? "ring-1 ring-inset ring-accent-brand bg-hover/30" : ""}`}
                   style={{
                     transform: `translateY(${vItem.start}px)`,
                   }}
@@ -1248,7 +1248,7 @@ export function SidebarTree({
 
       {/* Floating selection bar */}
       {selectionMode && (
-        <div className="motion-panel-enter absolute bottom-4 inset-x-3 z-50">
+        <div className="absolute bottom-4 inset-x-3 z-50">
           <div className="bg-popover border border-border shadow-xl px-2.5 py-2 flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-semibold tabular-nums shrink-0">
               {t("hosts.nSelected", { count: selectedHostIds.size })}

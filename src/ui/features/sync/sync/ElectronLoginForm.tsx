@@ -254,7 +254,7 @@ export function ElectronLoginForm({
         <div className="flex items-center justify-between p-4 pr-12 bg-background border-b border-border">
           <button
             onClick={onChangeServer}
-            className="flex items-center gap-2 text-foreground hover:text-primary transition-colors"
+            className="flex items-center gap-2 text-foreground hover:text-link transition-colors"
           >
             <ArrowLeft className="h-5 w-5" />
             <span className="text-base font-medium">
@@ -268,7 +268,7 @@ export function ElectronLoginForm({
           </div>
           <button
             onClick={handleRefresh}
-            className="p-2 text-foreground hover:text-primary transition-colors"
+            className="p-2 text-foreground hover:text-link transition-colors"
             disabled={loading}
           >
             <RefreshCw className={`h-5 w-5 ${loading ? "animate-spin" : ""}`} />

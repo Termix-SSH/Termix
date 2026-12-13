@@ -1287,7 +1287,7 @@ export function FileManagerGrid({
             "absolute inset-0 overflow-y-auto thin-scrollbar",
             compact ? "p-2" : "p-3",
             (dragState.type === "external" || dragState.type === "local") &&
-              "bg-muted/20 border-2 border-dashed border-primary",
+              "bg-muted/20 border-2 border-dashed border-accent",
           )}
           onClick={handleGridClick}
           onMouseDown={handleMouseDown}

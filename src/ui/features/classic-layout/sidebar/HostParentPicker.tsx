@@ -148,7 +148,7 @@ export function HostParentPicker({
             <button
               type="button"
               onClick={() => commit("")}
-              className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+              className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-hover hover:text-accent-foreground transition-colors"
             >
               <X className="size-3.5 shrink-0" />
               {t("hosts.parentHostPickerNone")}
@@ -159,9 +159,9 @@ export function HostParentPicker({
               key={h.id}
               type="button"
               onClick={() => commit(h.id)}
-              className={`flex items-center gap-2 w-full px-2.5 py-1.5 text-xs hover:bg-accent hover:text-accent-foreground transition-colors ${
+              className={`flex items-center gap-2 w-full px-2.5 py-1.5 text-xs hover:bg-hover hover:text-accent-foreground transition-colors ${
                 h.id === value
-                  ? "bg-accent/60 text-foreground"
+                  ? "bg-hover/60 text-foreground"
                   : "text-foreground/80"
               }`}
             >

@@ -153,7 +153,7 @@ export function FolderPathPicker({
             <button
               type="button"
               onClick={() => commit("")}
-              className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+              className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-hover hover:text-accent-foreground transition-colors"
             >
               <X className="size-3.5 shrink-0" />
               {t("hosts.folderPickerNone")}
@@ -163,7 +163,7 @@ export function FolderPathPicker({
             <button
               type="button"
               onClick={() => commit(normalizedQuery)}
-              className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs text-accent-brand hover:bg-accent transition-colors"
+              className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs text-accent-brand hover:bg-hover transition-colors"
             >
               <FolderPlus className="size-3.5 shrink-0" />
               <span className="truncate">
@@ -179,9 +179,9 @@ export function FolderPathPicker({
                 key={p}
                 type="button"
                 onClick={() => commit(p)}
-                className={`flex items-center gap-2 w-full px-2.5 py-1.5 text-xs hover:bg-accent hover:text-accent-foreground transition-colors ${
+                className={`flex items-center gap-2 w-full px-2.5 py-1.5 text-xs hover:bg-hover hover:text-accent-foreground transition-colors ${
                   p === value
-                    ? "bg-accent/60 text-foreground"
+                    ? "bg-hover/60 text-foreground"
                     : "text-foreground/80"
                 }`}
               >

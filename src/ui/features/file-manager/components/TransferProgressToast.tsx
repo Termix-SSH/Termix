@@ -111,7 +111,7 @@ export function TransferProgressToast({
       <div className="flex items-start justify-between gap-2">
         <p
           key={status.phase}
-          className="motion-transfer-phase flex min-w-0 items-center gap-2 text-sm font-medium leading-tight"
+          className="flex min-w-0 items-center gap-2 text-sm font-medium leading-tight"
         >
           <PhaseIcon className="size-3.5 shrink-0 text-accent-brand" />
           <span className="truncate">{title}</span>

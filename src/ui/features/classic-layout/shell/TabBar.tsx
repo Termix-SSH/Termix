@@ -648,7 +648,7 @@ export function TabBar({
                 <div
                   key={tab.id}
                   onClick={() => onSetActiveTab(tab.id)}
-                  className={`flex items-center justify-between px-2 py-2 text-xs cursor-default hover:bg-accent hover:text-accent-foreground ${tab.id === activeTabId ? "text-foreground" : "text-muted-foreground"}`}
+                  className={`flex items-center justify-between px-2 py-2 text-xs cursor-default hover:bg-hover hover:text-accent-foreground ${tab.id === activeTabId ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   <div className="flex items-center gap-2 flex-1 min-w-0">
                     {showTabNumbers && tab.type !== "dashboard" && (
@@ -762,7 +762,7 @@ export function TabBar({
           const editableHost =
             savedHost && canOpenHostEditor(savedHost) ? savedHost : undefined;
           const itemClass =
-            "flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-accent hover:text-accent-foreground disabled:opacity-50 disabled:pointer-events-none";
+            "flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-hover hover:text-accent-foreground disabled:opacity-50 disabled:pointer-events-none";
           const runSplit = (action: TabSplitAction) => {
             onSplitAction(action);
             setContextTabId(null);
@@ -792,7 +792,7 @@ export function TabBar({
               <div className="h-px bg-border my-1" />
               {isConnectionTab(ctxTab.type) && (
                 <button
-                  className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-accent hover:text-accent-foreground"
+                  className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-hover hover:text-accent-foreground"
                   onClick={() => {
                     onRefreshTab(contextTabId);
                     setContextTabId(null);
@@ -804,7 +804,7 @@ export function TabBar({
               )}
               {onReconnectDisconnected && (
                 <button
-                  className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-accent hover:text-accent-foreground"
+                  className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-hover hover:text-accent-foreground"
                   onClick={() => {
                     onReconnectDisconnected();
                     setContextTabId(null);
@@ -816,7 +816,7 @@ export function TabBar({
               )}
               {editableHost && onEditHost && (
                 <button
-                  className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-accent hover:text-accent-foreground"
+                  className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-hover hover:text-accent-foreground"
                   onClick={() => {
                     onEditHost(editableHost);
                     setContextTabId(null);
@@ -833,7 +833,7 @@ export function TabBar({
                 context={() => [ctxTab.terminalRef?.current, ctxTab]}
                 renderItem={(contribution, invoke) => (
                   <button
-                    className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-accent hover:text-accent-foreground"
+                    className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-hover hover:text-accent-foreground"
                     onClick={() => {
                       invoke();
                       setContextTabId(null);
@@ -847,7 +847,7 @@ export function TabBar({
                 )}
               />
               <button
-                className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-accent hover:text-accent-foreground"
+                className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-hover hover:text-accent-foreground"
                 onClick={() => {
                   setRenameValue(ctxTab.label);
                   setRenamingTabId(contextTabId);
@@ -965,7 +965,7 @@ export function TabBar({
               )}
               <div className="h-px bg-border my-1" />
               <button
-                className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-accent hover:text-accent-foreground text-destructive"
+                className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left hover:bg-hover hover:text-accent-foreground text-destructive"
                 onClick={() => {
                   onCloseTab(contextTabId);
                   setContextTabId(null);

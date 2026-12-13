@@ -190,7 +190,7 @@ export function FolderMetadataDialog({
                     setName(`${path} / `);
                     nameRef.current?.focus();
                   }}
-                  className="flex items-center gap-2 px-2.5 py-1 text-left text-xs text-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors"
+                  className="flex items-center gap-2 px-2.5 py-1 text-left text-xs text-foreground/80 hover:bg-hover hover:text-accent-foreground transition-colors"
                 >
                   <CornerDownRight className="size-3 shrink-0 text-muted-foreground/60" />
                   <span className="truncate">{path}</span>

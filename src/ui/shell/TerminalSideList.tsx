@@ -361,7 +361,7 @@ function CompanionLayout({
                 }
                 className={cn(
                   "shrink-0 p-1 text-muted-foreground hover:text-foreground",
-                  open && "text-foreground bg-accent",
+                  open && "text-foreground bg-hover",
                 )}
               >
                 <Icon className="size-3.5" />

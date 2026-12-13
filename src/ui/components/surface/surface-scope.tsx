@@ -387,7 +387,7 @@ export function PanePrompt({
   return (
     <ForeignOccluder
       className={cn(
-        "motion-fade-enter absolute inset-0 flex items-center justify-center overflow-y-auto p-4",
+        "absolute inset-0 flex items-center justify-center overflow-y-auto p-4",
         layer === "connection" ? "z-500 bg-canvas" : "z-50 bg-background/85",
       )}
       style={
@@ -404,7 +404,7 @@ export function PanePrompt({
         aria-modal="true"
         aria-labelledby={labelledBy ?? headingId}
         className={cn(
-          "motion-context-enter my-auto flex w-full max-w-sm flex-col border bg-popover shadow-xl",
+          "my-auto flex w-full max-w-sm flex-col border bg-popover shadow-xl",
           tone === "destructive" ? "border-destructive/40" : "border-border",
           className,
         )}

@@ -266,7 +266,7 @@ export function CommandPalette({
       onClick={() => setIsOpen(false)}
     >
       <div
-        className="motion-context-enter mx-4 w-full max-w-2xl overflow-hidden border border-border bg-card shadow-2xl"
+        className="mx-4 w-full max-w-2xl overflow-hidden border border-border bg-card shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <Command

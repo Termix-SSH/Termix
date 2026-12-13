@@ -93,7 +93,7 @@ interface RemoteDesktopToolbarContext {
 const BUTTON =
   "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 data-[state=open]:bg-muted data-[state=open]:text-foreground";
 const ICON_BUTTON = cn(BUTTON, "w-7 px-0");
-const LATCHED = "bg-primary/15 text-primary hover:bg-primary/20";
+const LATCHED = "bg-selected text-selected-fg hover:bg-selected";
 
 const MODIFIERS = [
   { id: "ctrl", key: KEYSYM.ctrl, labelKey: "remoteDesktop.toolbar.ctrl" },

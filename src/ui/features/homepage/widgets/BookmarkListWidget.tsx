@@ -43,7 +43,7 @@ function BookmarkListWidget({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-xs text-foreground hover:text-primary py-1 no-underline group"
+              className="flex items-center gap-2 text-xs text-foreground hover:text-link py-1 no-underline group"
             >
               <Bookmark size={10} className="text-muted-foreground shrink-0" />
               <span className="truncate flex-1">{link.label || link.url}</span>
