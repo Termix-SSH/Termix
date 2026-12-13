@@ -60,14 +60,13 @@ describe("GHSA-g356-8j7f-gvx4 start folder typed into the shell", () => {
   });
 
   it("is what the terminal socket types", () => {
-    const source = fs.readFileSync(
-      new URL(
-        "../../../features/ssh-terminal/terminal-socket.ts",
-        import.meta.url,
-      ),
-      "utf8",
-    );
-    expect(source).toContain("cdCommandFor(initialPath)");
-    expect(source).not.toMatch(/cd "\$\{initialPath/);
+    const dir = new URL("../../../features/ssh-terminal/", import.meta.url);
+    const source = fs
+      .readdirSync(dir)
+      .filter((name) => name.endsWith(".ts"))
+      .map((name) => fs.readFileSync(new URL(name, dir), "utf8"))
+      .join("\n");
+    expect(source).toMatch(/cdCommandFor\((\w+\.)?initialPath\)/);
+    expect(source).not.toMatch(/cd "\$\{(\w+\.)?initialPath/);
   });
 });

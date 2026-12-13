@@ -10,11 +10,7 @@ import ssh2Pkg, {
 } from "ssh2";
 import {
   PluginSshInteractionError,
-  type HostSshOptions,
-  type PluginContext,
   type PluginSshHost,
-  type PluginSshPrepared,
-  type PluginSshPromptChannel,
   type PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
 import {
@@ -34,7 +30,6 @@ import {
   resolveServerJumpHosts,
   toTerminalDimension,
   authFollowUp,
-  type TerminalLogger,
 } from "./helpers.js";
 import {
   isAtPasswordPrompt,
@@ -42,7 +37,7 @@ import {
 } from "../../../types/ssh-terminal/password-prompt.js";
 import { SSHAuthManager } from "./keyboard-prompt.js";
 import { ADMIN_KEYS, HOST_KEYS } from "./settings.js";
-import { bridgeX11, parseDisplay, type X11Display } from "../shared/x11.js";
+import { bridgeX11, parseDisplay } from "../shared/x11.js";
 import {
   findTmuxSession,
   planTmuxAttach,
@@ -62,93 +57,27 @@ import {
   normalizeCloudflareEndpoint,
   resolveTunnelSettings,
 } from "./cloudflare-tunnel.js";
-import {
-  isMessageAllowedForParticipant,
-  type TerminalSessionManager,
-} from "./session-manager.js";
+import { isMessageAllowedForParticipant } from "./session-manager.js";
 import type {
   SessionGuestsV1,
-  SessionSharingV1,
   SharedSessionRef,
   TmuxSessionsV1,
 } from "./services.js";
 import { tmuxHandle } from "./tmux-handle.js";
 import { randomUUID } from "node:crypto";
+import type {
+  ConnectAttempt,
+  ConnectToHostData,
+  ResizeData,
+  TerminalConnection,
+  TerminalSocketDeps,
+  TOTPResponseData,
+} from "./terminal-connection.js";
+
+export type { TerminalSocketDeps } from "./terminal-connection.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 const { Client, utils: ssh2Utils } = ssh2Pkg;
-
-interface ConnectToHostData {
-  cols: number;
-  rows: number;
-  hostConfig: {
-    id: number;
-    /** Names the host across a sync pair; `id` only names it locally. */
-    syncId?: string | null;
-    instanceId?: string;
-    ip: string;
-    port: number;
-    username: string;
-    password?: string;
-    key?: string;
-    keyPassword?: string;
-    keyType?: string;
-    authType?: string;
-    credentialId?: number;
-    userId?: string;
-    forceKeyboardInteractive?: boolean;
-    jumpHosts?: Array<{ hostId: number }>;
-    useSocks5?: boolean;
-    socks5Host?: string;
-    socks5Port?: number;
-    socks5Username?: string;
-    socks5Password?: string;
-    socks5ProxyChain?: unknown;
-    portKnockSequence?: Array<{
-      port: number;
-      protocol?: "tcp" | "udp";
-      delay?: number;
-    }>;
-    /** Keepalive, legacy algorithms, agent and environment options. */
-    sshOptions?: HostSshOptions | null;
-    pluginSettings?: Record<string, Record<string, unknown>>;
-    /** When true, ignore key material and force password auth (fallback path). */
-    passwordFallbackOnly?: boolean;
-  };
-  initialPath?: string;
-  executeCommand?: string;
-  /** Attach straight to this tmux session once the shell is ready
-   * (tmux monitor opens its panes through a real PTY this way). */
-  tmuxAttachSession?: string;
-  /** The tmux session this tab showed before its session ended. Auto-Tmux
-   * attaches it again when the host still has it. */
-  tmuxReattach?: TmuxSessionRef;
-  /** The browser handles ZMODEM (rz/sz), so transfers get binary frames. */
-  zmodem?: boolean;
-}
-
-interface ResizeData {
-  cols: number;
-  rows: number;
-}
-
-interface TOTPResponseData {
-  code?: string;
-}
-
-export interface TerminalSocketDeps {
-  ctx: PluginContext;
-  log: TerminalLogger;
-  sessionManager: TerminalSessionManager;
-  /** The optional tmux.sessions service, as the acting user. */
-  getTmux: () => Promise<TmuxSessionsV1 | null>;
-  /** The optional sessions.sharing service, as the acting user. */
-  getSharing: () => Promise<SessionSharingV1 | null>;
-  /** Guest link resolution, published on ctx.registry by session sharing. */
-  getGuests: () => Promise<SessionGuestsV1 | null>;
-  /** Hosts whose tunnel the registered transport opens, so it is not opened twice. */
-  cloudflareClaims?: (hostId: number) => boolean;
-}
 
 /**
  * tmux's creation time for a session just made, so the tab can find it again
@@ -370,44 +299,69 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
     return attachShareGuest(ws, resolved.share, guests);
   }
 
+  const shared = {
+    deps,
+    ctx,
+    sshLogger,
+    authLogger,
+    sessionManager,
+    zmodemGates,
+    bind,
+    handleFlowMessage,
+  };
+
   async function handleConnection(
     connection: PluginWebSocketConnection,
   ): Promise<void> {
-    const ws = connection.socket as WebSocket;
-    const req = connection.request as import("http").IncomingMessage;
-    const sessionId: string | undefined = undefined;
-    sockets.add(ws);
-    ws.once("close", () => sockets.delete(ws));
+    const c = {} as TerminalConnection;
+    c.deps = shared.deps;
+    c.ctx = shared.ctx;
+    c.sshLogger = shared.sshLogger;
+    c.authLogger = shared.authLogger;
+    c.sessionManager = shared.sessionManager;
+    c.zmodemGates = shared.zmodemGates;
+    c.bind = shared.bind;
+    c.handleFlowMessage = shared.handleFlowMessage;
+    c.connection = connection;
+    c.ws = c.connection.socket as WebSocket;
+    c.req = c.connection.request as import("http").IncomingMessage;
+    c.sessionId = undefined;
+    sockets.add(c.ws);
+    c.ws.once("close", () => sockets.delete(c.ws));
 
-    ws.on("error", (error) => {
-      sshLogger.error("WebSocket connection error", error, {
+    c.ws.on("error", (error) => {
+      c.sshLogger.error("WebSocket connection error", error, {
         operation: "ws_error",
-        sessionId,
+        sessionId: c.sessionId,
       });
     });
 
-    const urlObj = new URL(req.url || "", "http://localhost");
-    const shareToken = urlObj.searchParams.get("shareToken");
+    c.urlObj = new URL(c.req.url || "", "http://localhost");
+    c.shareToken = c.urlObj.searchParams.get("shareToken");
 
-    if (shareToken) {
-      await handleGuestConnection(ws, connection, { shareToken });
+    if (c.shareToken) {
+      await handleGuestConnection(c.ws, c.connection, {
+        shareToken: c.shareToken,
+      });
       return;
     }
-    const roomGuestToken = urlObj.searchParams.get("roomGuestToken");
-    if (roomGuestToken) {
-      await handleGuestConnection(ws, connection, { roomGuestToken });
+    c.roomGuestToken = c.urlObj.searchParams.get("roomGuestToken");
+    if (c.roomGuestToken) {
+      await handleGuestConnection(c.ws, c.connection, {
+        roomGuestToken: c.roomGuestToken,
+      });
       return;
     }
 
-    if (!connection.userId) {
-      ws.close(1008, "Authentication required");
+    if (!c.connection.userId) {
+      c.ws.close(1008, "Authentication required");
       return;
     }
-    const userId = connection.userId;
-    const asSessionOwner = async (run: () => Promise<void>) => {
+    c.userId = c.connection.userId;
+    c.asSessionOwner = async (run: () => Promise<void>) => {
       let entered = false;
       try {
-        await ctx.asUser(userId, () => {
+        await c.ctx.asUser(c.userId, () => {
           entered = true;
           return run();
         });
@@ -419,7 +373,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           typeof error !== "object" ||
           !("code" in error) ||
           error.code !== "EPLUGINCAP" ||
-          (await ctx.currentActor()) !== userId
+          (await c.ctx.currentActor()) !== c.userId
         ) {
           throw error;
         }
@@ -427,112 +381,111 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
       }
     };
 
-    if (!connection.isDataUnlocked()) {
-      ws.send(
+    if (!c.connection.isDataUnlocked()) {
+      c.ws.send(
         JSON.stringify({
           type: "error",
           message: "Data locked - re-authenticate with password",
           code: "DATA_LOCKED",
         }),
       );
-      ws.close(1008, "Data access required");
+      c.ws.close(1008, "Data access required");
       return;
     }
 
-    sshLogger.info("Terminal WebSocket connection established", {
+    c.sshLogger.info("Terminal WebSocket connection established", {
       operation: "terminal_ws_connect",
-      sessionId,
-      userId,
+      sessionId: c.sessionId,
+      userId: c.userId,
     });
 
-    let currentSessionId: string | null = null;
+    c.currentSessionId = null;
     // Set once this socket joins someone else's session. It never becomes the
     // owner of anything after that, even with no participant row.
-    let isJoiner = false;
-    let sshConn: SSHClientType | null = null;
-    let sshStream: ClientChannel | null = null;
-    let lastJumpClient: SSHClientType | null = null;
-    let keyboardInteractiveFinish: ((responses: string[]) => void) | null =
-      null;
-    let totpPromptSent = false;
-    let totpTimeout: NodeJS.Timeout | null = null;
-    let isKeyboardInteractive = false;
-    let isConnecting = false;
-    let isConnected = false;
-    let isCleaningUp = false;
-    let isShellInitializing = false;
-    let isDuplicateConnDiscarded = false;
+    c.isJoiner = false;
+    c.sshConn = null;
+    c.sshStream = null;
+    c.lastJumpClient = null;
+    c.keyboardInteractiveFinish = null;
+    c.totpPromptSent = false;
+    c.totpTimeout = null;
+    c.isKeyboardInteractive = false;
+    c.isConnecting = false;
+    c.isConnected = false;
+    c.isCleaningUp = false;
+    c.isShellInitializing = false;
+    c.isDuplicateConnDiscarded = false;
     // The keyboard-interactive handler whose browser sign-in is pending.
-    let browserSignInId: string | null = null;
-    let browserSignInTimeout: NodeJS.Timeout | null = null;
-    let isAwaitingAuthCredentials = false;
-    let lastConnectOptions: Pick<
-      ConnectToHostData,
-      "initialPath" | "executeCommand" | "tmuxAttachSession" | "tmuxReattach"
-    > = {};
+    c.browserSignInId = null;
+    c.browserSignInTimeout = null;
+    c.isAwaitingAuthCredentials = false;
+    c.lastConnectOptions = {};
 
-    let wsAlive = true;
+    c.wsAlive = true;
 
-    ws.on("pong", () => {
-      wsAlive = true;
+    c.ws.on("pong", () => {
+      c.wsAlive = true;
     });
 
     // Attached from somewhere else: this socket no longer drives that session.
-    sessionManager.onTakenOver(ws, () => {
-      currentSessionId = null;
-      sshStream = null;
-      sshConn = null;
-      isConnected = false;
+    c.sessionManager.onTakenOver(c.ws, () => {
+      c.currentSessionId = null;
+      c.sshStream = null;
+      c.sshConn = null;
+      c.isConnected = false;
     });
 
-    const wsPingInterval = setInterval(() => {
-      if (ws.readyState === WebSocket.OPEN) {
-        if (!wsAlive) {
-          sshLogger.warn(
+    c.wsPingInterval = setInterval(() => {
+      if (c.ws.readyState === WebSocket.OPEN) {
+        if (!c.wsAlive) {
+          c.sshLogger.warn(
             "WebSocket pong timeout - terminating zombie connection",
             {
               operation: "ws_pong_timeout",
-              userId,
-              sessionId: currentSessionId,
+              userId: c.userId,
+              sessionId: c.currentSessionId,
             },
           );
-          ws.terminate();
+          c.ws.terminate();
           return;
         }
-        wsAlive = false;
-        ws.ping();
+        c.wsAlive = false;
+        c.ws.ping();
       }
     }, 30000);
 
     // What session sharing's room hub gets: the socket itself can't cross
     // to its process, so a stable key and a send function do.
-    const roomSocket = {
+    c.roomSocket = {
       termixSocketKey: randomUUID(),
       send: (payload: string) => {
-        if (ws.readyState === WebSocket.OPEN) ws.send(payload);
+        if (c.ws.readyState === WebSocket.OPEN) c.ws.send(payload);
       },
     };
 
-    ws.on(
+    c.ws.on(
       "close",
-      bind(() => {
-        clearInterval(wsPingInterval);
-        void deps
+      c.bind(() => {
+        clearInterval(c.wsPingInterval);
+        void c.deps
           .getSharing()
-          .then((sharing) => sharing?.unsubscribeRoom(roomSocket))
+          .then((sharing) => sharing?.unsubscribeRoom(c.roomSocket))
           .catch(() => {});
-        sshLogger.info("Terminal WebSocket disconnected", {
+        c.sshLogger.info("Terminal WebSocket disconnected", {
           operation: "terminal_ws_disconnect",
-          sessionId,
-          userId,
+          sessionId: c.sessionId,
+          userId: c.userId,
         });
 
-        if (currentSessionId) {
-          const session = sessionManager.getSession(currentSessionId);
+        if (c.currentSessionId) {
+          const session = c.sessionManager.getSession(c.currentSessionId);
           if (session?.isConnected) {
-            const participant = sessionManager.getParticipantForWs(session, ws);
+            const participant = c.sessionManager.getParticipantForWs(
+              session,
+              c.ws,
+            );
             if (participant && !participant.isOwner) {
-              sessionManager.removeParticipant(currentSessionId, ws);
+              c.sessionManager.removeParticipant(c.currentSessionId, c.ws);
             } else {
               // Only detach if this WS is still the owner's attached socket, or
               // no owner is currently attached. If a refresh reconnected and
@@ -540,14 +493,14 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               // clobber that new attachment.
               const ownerStillAttached = Array.from(
                 session.participants.values(),
-              ).some((p) => p.isOwner && p.ws !== ws);
+              ).some((p) => p.isOwner && p.ws !== c.ws);
               if (!ownerStillAttached) {
-                sessionManager.detachWs(currentSessionId);
+                c.sessionManager.detachWs(c.currentSessionId);
               }
             }
           } else {
-            sessionManager.destroySession(currentSessionId);
-            currentSessionId = null;
+            c.sessionManager.destroySession(c.currentSessionId);
+            c.currentSessionId = null;
           }
         }
         cleanupAuthState();
@@ -555,26 +508,26 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
     );
 
     function resetConnectionState() {
-      isConnecting = false;
-      isConnected = false;
-      isKeyboardInteractive = false;
-      keyboardInteractiveFinish = null;
-      totpPromptSent = false;
-      browserSignInId = null;
+      c.isConnecting = false;
+      c.isConnected = false;
+      c.isKeyboardInteractive = false;
+      c.keyboardInteractiveFinish = null;
+      c.totpPromptSent = false;
+      c.browserSignInId = null;
     }
 
-    ws.on(
+    c.ws.on(
       "message",
-      bind(async (msg: RawData) => {
-        if (!connection.isDataUnlocked()) {
-          ws.send(
+      c.bind(async (msg: RawData) => {
+        if (!c.connection.isDataUnlocked()) {
+          c.ws.send(
             JSON.stringify({
               type: "error",
               message: "Data access expired - please re-authenticate",
               code: "DATA_EXPIRED",
             }),
           );
-          ws.close(1008, "Data access expired");
+          c.ws.close(1008, "Data access expired");
           return;
         }
 
@@ -583,31 +536,31 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         try {
           ({ type, data } = parseWsMessage(msg));
         } catch (e) {
-          sshLogger.warn("Rejected malformed WebSocket message", {
+          c.sshLogger.warn("Rejected malformed WebSocket message", {
             operation: "websocket_message_invalid",
-            userId,
+            userId: c.userId,
             error: getErrorMessage(e),
           });
-          ws.send(
+          c.ws.send(
             JSON.stringify({ type: "error", message: "Invalid message" }),
           );
           return;
         }
 
         // Flow control only touches this socket's own counters.
-        if (handleFlowMessage(ws, type, data)) return;
+        if (c.handleFlowMessage(c.ws, type, data)) return;
 
         // Server-side gate: non-owner participants (read-only or read-write
         // guests/joiners) may only send input/ping/disconnect - everything else
         // (auth flows, tmux, resize, etc.) is owner-only and silently ignored.
         if (type !== "joinSharedSession") {
-          const gateSession = currentSessionId
-            ? sessionManager.getSession(currentSessionId)
+          const gateSession = c.currentSessionId
+            ? c.sessionManager.getSession(c.currentSessionId)
             : null;
           const gateParticipant = gateSession
-            ? sessionManager.getParticipantForWs(gateSession, ws)
+            ? c.sessionManager.getParticipantForWs(gateSession, c.ws)
             : null;
-          if (isJoiner && !gateParticipant) return;
+          if (c.isJoiner && !gateParticipant) return;
           if (!isMessageAllowedForParticipant(gateParticipant, type)) {
             return;
           }
@@ -618,7 +571,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             case "connectToHost": {
               const connectData = data as ConnectToHostData;
               if (!connectData?.hostConfig) {
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "error",
                     message: "Missing host configuration",
@@ -626,8 +579,8 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 );
                 break;
               }
-              connectData.hostConfig.userId = userId;
-              lastConnectOptions = {
+              connectData.hostConfig.userId = c.userId;
+              c.lastConnectOptions = {
                 initialPath: connectData.initialPath,
                 executeCommand: connectData.executeCommand,
                 tmuxAttachSession: connectData.tmuxAttachSession,
@@ -639,8 +592,8 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   errMsg.includes("Cannot parse privateKey") &&
                   errMsg.includes("no passphrase")
                 ) {
-                  isAwaitingAuthCredentials = true;
-                  ws.send(
+                  c.isAwaitingAuthCredentials = true;
+                  c.ws.send(
                     JSON.stringify({
                       type: "passphrase_required",
                       message:
@@ -649,13 +602,13 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   );
                   return;
                 }
-                sshLogger.error("Failed to connect to host", error, {
+                c.sshLogger.error("Failed to connect to host", error, {
                   operation: "ssh_connect",
-                  userId,
+                  userId: c.userId,
                   hostId: connectData.hostConfig?.id,
                   ip: connectData.hostConfig?.ip,
                 });
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "error",
                     message: "Failed to connect to host: " + errMsg,
@@ -673,22 +626,22 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 tabInstanceId?: string;
                 zmodem?: boolean;
               };
-              sshLogger.info("Attempting to attach session", {
+              c.sshLogger.info("Attempting to attach session", {
                 operation: "terminal_attach_session",
                 sessionId: attachData.sessionId,
                 tabInstanceId: attachData.tabInstanceId,
-                userId,
+                userId: c.userId,
                 requestedCols: attachData.cols,
                 requestedRows: attachData.rows,
               });
-              const session = sessionManager.attachWs(
+              const session = c.sessionManager.attachWs(
                 attachData.sessionId,
-                userId,
-                ws,
+                c.userId,
+                c.ws,
                 attachData.tabInstanceId,
               );
               if (session) {
-                sshLogger.success("Session attached successfully", {
+                c.sshLogger.success("Session attached successfully", {
                   operation: "terminal_attach_success",
                   sessionId: attachData.sessionId,
                   sessionCreatedAt: session.createdAt,
@@ -697,19 +650,19 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                     ? Date.now() - session.lastDetachedAt
                     : 0,
                 });
-                currentSessionId = attachData.sessionId;
-                zmodemGates
+                c.currentSessionId = attachData.sessionId;
+                c.zmodemGates
                   .get(attachData.sessionId)
                   ?.enable(attachData.zmodem === true);
-                sshStream = session.sshStream;
-                sshConn = session.sshConn;
-                isConnecting = false;
-                isConnected = true;
+                c.sshStream = session.sshStream;
+                c.sshConn = session.sshConn;
+                c.isConnecting = false;
+                c.isConnected = true;
                 const buffered = stripTerminalQueries(
-                  sessionManager.getBuffer(session),
+                  c.sessionManager.getBuffer(session),
                 );
                 if (buffered) {
-                  ws.send(JSON.stringify({ type: "data", data: buffered }));
+                  c.ws.send(JSON.stringify({ type: "data", data: buffered }));
                 }
                 const attachCols = toTerminalDimension(attachData.cols);
                 const attachRows = toTerminalDimension(attachData.rows);
@@ -724,38 +677,38 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                     attachRows,
                     attachCols,
                   );
-                  sessionManager.resizeSession(
+                  c.sessionManager.resizeSession(
                     session.id,
                     attachCols,
                     attachRows,
                   );
                 }
 
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "sessionAttached",
                     sessionId: attachData.sessionId,
                     tmuxSession: tmuxSessionOf(session),
                   }),
                 );
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "connected",
                     message: "Session reattached",
                   }),
                 );
               } else {
-                sshLogger.warn(
+                c.sshLogger.warn(
                   "Session attachment failed - will create new connection",
                   {
                     operation: "terminal_attach_failed",
                     sessionId: attachData.sessionId,
                     tabInstanceId: attachData.tabInstanceId,
-                    userId,
+                    userId: c.userId,
                     reason: "session_not_found_or_invalid",
                   },
                 );
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "sessionExpired",
                     sessionId: attachData.sessionId,
@@ -766,8 +719,8 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             }
 
             case "listSessions": {
-              const sessions = sessionManager.getUserSessions(userId);
-              ws.send(
+              const sessions = c.sessionManager.getUserSessions(c.userId);
+              c.ws.send(
                 JSON.stringify({
                   type: "sessionList",
                   sessions: sessions.map((s) => ({
@@ -790,47 +743,48 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             }
 
             case "disconnect": {
-              const disconnectSession = currentSessionId
-                ? sessionManager.getSession(currentSessionId)
+              const disconnectSession = c.currentSessionId
+                ? c.sessionManager.getSession(c.currentSessionId)
                 : null;
               const disconnectParticipant = disconnectSession
-                ? sessionManager.getParticipantForWs(disconnectSession, ws)
+                ? c.sessionManager.getParticipantForWs(disconnectSession, c.ws)
                 : null;
               if (
-                isJoiner ||
+                c.isJoiner ||
                 (disconnectParticipant && !disconnectParticipant.isOwner)
               ) {
-                if (currentSessionId) {
-                  sessionManager.removeParticipant(currentSessionId, ws);
-                  currentSessionId = null;
+                if (c.currentSessionId) {
+                  c.sessionManager.removeParticipant(c.currentSessionId, c.ws);
+                  c.currentSessionId = null;
                 }
                 // Drop the owner's channel too, or the old references would
                 // still reach their shell.
-                sshStream = null;
-                sshConn = null;
-                isConnected = false;
+                c.sshStream = null;
+                c.sshConn = null;
+                c.isConnected = false;
                 break;
               }
-              if (currentSessionId) {
-                sessionManager.destroySession(currentSessionId);
-                currentSessionId = null;
+              if (c.currentSessionId) {
+                c.sessionManager.destroySession(c.currentSessionId);
+                c.currentSessionId = null;
               }
               cleanupAuthState();
-              sshConn = null;
-              sshStream = null;
+              c.sshConn = null;
+              c.sshStream = null;
               break;
             }
 
             case "get_cwd": {
               const activeConn =
-                sessionManager.getSession(currentSessionId)?.sshConn ?? sshConn;
+                c.sessionManager.getSession(c.currentSessionId)?.sshConn ??
+                c.sshConn;
               if (!activeConn) {
-                ws.send(JSON.stringify({ type: "cwd", path: "/" }));
+                c.ws.send(JSON.stringify({ type: "cwd", path: "/" }));
                 break;
               }
               activeConn.exec(SHELL_CWD_COMMAND, (err, execStream) => {
                 if (err) {
-                  ws.send(JSON.stringify({ type: "cwd", path: "/" }));
+                  c.ws.send(JSON.stringify({ type: "cwd", path: "/" }));
                   return;
                 }
                 let stdout = "";
@@ -840,8 +794,8 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 execStream.stderr.on("data", () => {});
                 execStream.on("close", () => {
                   const cwd = stdout.trim() || "/";
-                  if (ws.readyState === WebSocket.OPEN) {
-                    ws.send(JSON.stringify({ type: "cwd", path: cwd }));
+                  if (c.ws.readyState === WebSocket.OPEN) {
+                    c.ws.send(JSON.stringify({ type: "cwd", path: cwd }));
                   }
                 });
               });
@@ -851,9 +805,10 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             case "open_file_in_editor": {
               const requestedPath = asString(asObject(data).path);
               const activeConn =
-                sessionManager.getSession(currentSessionId)?.sshConn ?? sshConn;
+                c.sessionManager.getSession(c.currentSessionId)?.sshConn ??
+                c.sshConn;
               if (!activeConn || !requestedPath) {
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "open_file_in_editor",
                     path: requestedPath || "/",
@@ -866,7 +821,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 `realpath '${escapedPath}' 2>/dev/null || echo '${escapedPath}'`,
                 (err, execStream) => {
                   if (err) {
-                    ws.send(
+                    c.ws.send(
                       JSON.stringify({
                         type: "open_file_in_editor",
                         path: requestedPath,
@@ -881,8 +836,8 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   execStream.stderr.on("data", () => {});
                   execStream.on("close", () => {
                     const resolvedPath = stdout.trim() || requestedPath;
-                    if (ws.readyState === WebSocket.OPEN) {
-                      ws.send(
+                    if (c.ws.readyState === WebSocket.OPEN) {
+                      c.ws.send(
                         JSON.stringify({
                           type: "open_file_in_editor",
                           path: resolvedPath,
@@ -898,12 +853,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             case "input": {
               if (typeof data !== "string") break;
               const inputData = data;
-              if (currentSessionId) {
-                sessionManager.bufferInput(currentSessionId, inputData);
+              if (c.currentSessionId) {
+                c.sessionManager.bufferInput(c.currentSessionId, inputData);
               }
               const inputStream =
-                sessionManager.getSession(currentSessionId)?.sshStream ??
-                sshStream;
+                c.sessionManager.getSession(c.currentSessionId)?.sshStream ??
+                c.sshStream;
               if (inputStream) {
                 if (inputData === "\t") {
                   inputStream.write(inputData);
@@ -916,12 +871,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   try {
                     inputStream.write(Buffer.from(inputData, "utf8"));
                   } catch (error) {
-                    sshLogger.error(
+                    c.sshLogger.error(
                       "Error writing input to SSH stream",
                       error,
                       {
                         operation: "ssh_input_encoding",
-                        userId,
+                        userId: c.userId,
                         dataLength: inputData.length,
                       },
                     );
@@ -933,7 +888,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             }
 
             case "ping":
-              ws.send(JSON.stringify({ type: "pong" }));
+              c.ws.send(JSON.stringify({ type: "pong" }));
               break;
 
             case "fill_password": {
@@ -942,7 +897,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   ? "sudo"
                   : "login";
               void fillSavedPassword(kind).then((ok) =>
-                ws.send(JSON.stringify({ type: "fill_password_result", ok })),
+                c.ws.send(JSON.stringify({ type: "fill_password_result", ok })),
               );
               break;
             }
@@ -950,14 +905,15 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             case "zinput": {
               const bytes = decodeZmodemInput(data);
               const zStream =
-                sessionManager.getSession(currentSessionId)?.sshStream ??
-                sshStream;
+                c.sessionManager.getSession(c.currentSessionId)?.sshStream ??
+                c.sshStream;
               if (bytes && zStream) zStream.write(bytes);
               break;
             }
 
             case "zend":
-              if (currentSessionId) zmodemGates.get(currentSessionId)?.end();
+              if (c.currentSessionId)
+                c.zmodemGates.get(c.currentSessionId)?.end();
               break;
 
             case "tmux_attach": {
@@ -965,10 +921,10 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 sessionName: string;
                 created?: unknown;
               };
-              const session = currentSessionId
-                ? sessionManager.getSession(currentSessionId)
+              const session = c.currentSessionId
+                ? c.sessionManager.getSession(c.currentSessionId)
                 : null;
-              const tmux = session?.sshStream ? await deps.getTmux() : null;
+              const tmux = session?.sshStream ? await c.deps.getTmux() : null;
               if (session?.sshStream && tmux) {
                 const shell = tmuxHandle(session.sshConn, session.sshStream);
                 const existingName = tmuxData.sessionName || undefined;
@@ -987,12 +943,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                       name: existingName,
                       created: tmuxData.created,
                     })?.created ?? null;
-                  sshLogger.info("User selected tmux session to attach", {
+                  c.sshLogger.info("User selected tmux session to attach", {
                     operation: "tmux_user_attach",
                     sessionName: existingName,
                     hostId: session.hostId,
                   });
-                  ws.send(
+                  c.ws.send(
                     JSON.stringify({
                       type: "tmux_session_attached",
                       sessionName: existingName,
@@ -1018,12 +974,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                           tmuxHandle(sshConn),
                           confirmed,
                         )) ?? null;
-                      sshLogger.info("User requested new tmux session", {
+                      c.sshLogger.info("User requested new tmux session", {
                         operation: "tmux_user_create",
                         sessionName: confirmed,
                         hostId: session.hostId,
                       });
-                      ws.send(
+                      c.ws.send(
                         JSON.stringify({
                           type: "tmux_session_created",
                           sessionName: confirmed,
@@ -1038,20 +994,20 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             }
 
             case "tmux_detach": {
-              const session = currentSessionId
-                ? sessionManager.getSession(currentSessionId)
+              const session = c.currentSessionId
+                ? c.sessionManager.getSession(c.currentSessionId)
                 : null;
               if (session?.sshConn && session.tmuxSessionName) {
                 const tmuxName = session.tmuxSessionName;
                 session.sshStream?.write("\x02d");
                 session.tmuxSessionName = null;
                 session.tmuxSessionCreated = null;
-                sshLogger.info("User detached from tmux session", {
+                c.sshLogger.info("User detached from tmux session", {
                   operation: "tmux_user_detach",
                   sessionName: tmuxName,
                   hostId: session.hostId,
                 });
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "tmux_detached",
                     sessionName: tmuxName,
@@ -1063,13 +1019,13 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
 
             case "tmux_scroll": {
               const scroll = asObject(data);
-              const session = currentSessionId
-                ? sessionManager.getSession(currentSessionId)
+              const session = c.currentSessionId
+                ? c.sessionManager.getSession(c.currentSessionId)
                 : null;
               const name =
                 asString(scroll.sessionName) || session?.tmuxSessionName;
               const direction = scroll.direction === "down" ? "down" : "up";
-              const conn = session?.sshConn ?? sshConn;
+              const conn = session?.sshConn ?? c.sshConn;
               if (!conn || !name || name === "(active)") break;
               conn.exec(
                 tmuxScrollCommand(name, direction, Number(scroll.lines)),
@@ -1085,13 +1041,13 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             case "tmux_capture": {
               const request = asObject(data);
               const requestId = Number(request.requestId) || 0;
-              const session = currentSessionId
-                ? sessionManager.getSession(currentSessionId)
+              const session = c.currentSessionId
+                ? c.sessionManager.getSession(c.currentSessionId)
                 : null;
-              const conn = session?.sshConn ?? sshConn;
+              const conn = session?.sshConn ?? c.sshConn;
               const reply = (text: string | null) => {
-                if (ws.readyState === ws.OPEN)
-                  ws.send(
+                if (c.ws.readyState === c.ws.OPEN)
+                  c.ws.send(
                     JSON.stringify({ type: "tmux_capture", requestId, text }),
                   );
               };
@@ -1128,26 +1084,26 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
 
             case "totp_response": {
               const totpData = data as TOTPResponseData;
-              if (keyboardInteractiveFinish && totpData?.code) {
-                if (totpTimeout) {
-                  clearTimeout(totpTimeout);
-                  totpTimeout = null;
+              if (c.keyboardInteractiveFinish && totpData?.code) {
+                if (c.totpTimeout) {
+                  clearTimeout(c.totpTimeout);
+                  c.totpTimeout = null;
                 }
                 const totpCode = totpData.code;
-                keyboardInteractiveFinish([totpCode]);
-                keyboardInteractiveFinish = null;
-                totpPromptSent = false;
+                c.keyboardInteractiveFinish([totpCode]);
+                c.keyboardInteractiveFinish = null;
+                c.totpPromptSent = false;
               } else {
-                sshLogger.warn(
+                c.sshLogger.warn(
                   "TOTP response received but no callback available",
                   {
                     operation: "totp_response_error",
-                    userId,
-                    hasCallback: !!keyboardInteractiveFinish,
+                    userId: c.userId,
+                    hasCallback: !!c.keyboardInteractiveFinish,
                     hasCode: !!totpData?.code,
                   },
                 );
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "error",
                     message:
@@ -1162,27 +1118,27 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               const passwordData = data as TOTPResponseData;
               // A push-confirm prompt is answered with an empty string.
               if (
-                keyboardInteractiveFinish &&
+                c.keyboardInteractiveFinish &&
                 typeof passwordData?.code === "string"
               ) {
-                if (totpTimeout) {
-                  clearTimeout(totpTimeout);
-                  totpTimeout = null;
+                if (c.totpTimeout) {
+                  clearTimeout(c.totpTimeout);
+                  c.totpTimeout = null;
                 }
                 const password = passwordData.code;
-                keyboardInteractiveFinish([password]);
-                keyboardInteractiveFinish = null;
+                c.keyboardInteractiveFinish([password]);
+                c.keyboardInteractiveFinish = null;
               } else {
-                sshLogger.warn(
+                c.sshLogger.warn(
                   "Password response received but no callback available",
                   {
                     operation: "password_response_error",
-                    userId,
-                    hasCallback: !!keyboardInteractiveFinish,
+                    userId: c.userId,
+                    hasCallback: !!c.keyboardInteractiveFinish,
                     hasCode: !!passwordData?.code,
                   },
                 );
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "error",
                     message:
@@ -1204,7 +1160,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               };
 
               if (!credentialsData?.hostConfig) {
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "error",
                     message: "Missing host configuration",
@@ -1212,7 +1168,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 );
                 break;
               }
-              credentialsData.hostConfig.userId = userId;
+              credentialsData.hostConfig.userId = c.userId;
 
               if (credentialsData.password) {
                 credentialsData.hostConfig.password = credentialsData.password;
@@ -1230,17 +1186,17 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   credentialsData.keyPassword;
               }
 
-              isAwaitingAuthCredentials = false;
-              if (currentSessionId) {
-                sessionManager.destroySession(currentSessionId);
-                currentSessionId = null;
+              c.isAwaitingAuthCredentials = false;
+              if (c.currentSessionId) {
+                c.sessionManager.destroySession(c.currentSessionId);
+                c.currentSessionId = null;
               }
               cleanupAuthState();
-              sshConn = null;
-              sshStream = null;
+              c.sshConn = null;
+              c.sshStream = null;
 
               const reconnectData: ConnectToHostData = {
-                ...lastConnectOptions,
+                ...c.lastConnectOptions,
                 cols: credentialsData.cols,
                 rows: credentialsData.rows,
                 hostConfig: credentialsData.hostConfig,
@@ -1252,8 +1208,8 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   errMsg.includes("Cannot parse privateKey") &&
                   errMsg.includes("no passphrase")
                 ) {
-                  isAwaitingAuthCredentials = true;
-                  ws.send(
+                  c.isAwaitingAuthCredentials = true;
+                  c.ws.send(
                     JSON.stringify({
                       type: "passphrase_required",
                       message:
@@ -1262,13 +1218,17 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   );
                   return;
                 }
-                sshLogger.error("Failed to reconnect with credentials", error, {
-                  operation: "ssh_reconnect_with_credentials",
-                  userId,
-                  hostId: credentialsData.hostConfig?.id,
-                  ip: credentialsData.hostConfig?.ip,
-                });
-                ws.send(
+                c.sshLogger.error(
+                  "Failed to reconnect with credentials",
+                  error,
+                  {
+                    operation: "ssh_reconnect_with_credentials",
+                    userId: c.userId,
+                    hostId: credentialsData.hostConfig?.id,
+                    ip: credentialsData.hostConfig?.ip,
+                  },
+                );
+                c.ws.send(
                   JSON.stringify({
                     type: "error",
                     message:
@@ -1283,12 +1243,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               const { roomId } = (data ?? {}) as { roomId?: string };
               if (typeof roomId !== "string" || !roomId) break;
               try {
-                const sharing = await deps.getSharing();
+                const sharing = await c.deps.getSharing();
                 const joined = sharing
-                  ? await sharing.subscribeRoom(roomId, roomSocket)
+                  ? await sharing.subscribeRoom(roomId, c.roomSocket)
                   : false;
                 if (!joined) {
-                  ws.send(
+                  c.ws.send(
                     JSON.stringify({
                       type: "error",
                       message: "Room not found",
@@ -1296,9 +1256,9 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   );
                 }
               } catch (error) {
-                sshLogger.error("Failed to subscribe to collab room", error, {
+                c.sshLogger.error("Failed to subscribe to collab room", error, {
                   operation: "collab_subscribe_error",
-                  userId,
+                  userId: c.userId,
                 });
               }
               break;
@@ -1306,11 +1266,11 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
 
             case "collab_unsubscribe": {
               const { roomId } = (data ?? {}) as { roomId?: string };
-              void deps
+              void c.deps
                 .getSharing()
                 .then((sharing) =>
                   sharing?.unsubscribeRoom(
-                    roomSocket,
+                    c.roomSocket,
                     typeof roomId === "string" ? roomId : undefined,
                   ),
                 )
@@ -1324,12 +1284,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 tabInstanceId?: string;
               };
               try {
-                const sharing = await deps.getSharing();
+                const sharing = await c.deps.getSharing();
                 const authorized = sharing
                   ? await sharing.authorizeJoin(joinData.shareId)
                   : null;
                 if (!sharing || !authorized) {
-                  ws.send(
+                  c.ws.send(
                     JSON.stringify({
                       type: "error",
                       message: "Share not found or not accessible",
@@ -1339,11 +1299,11 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 }
                 const { share, displayName } = authorized;
 
-                const joinedSession = sessionManager.joinAsParticipant(
+                const joinedSession = c.sessionManager.joinAsParticipant(
                   share.sessionId,
-                  ws,
+                  c.ws,
                   {
-                    userId,
+                    userId: c.userId,
                     permissionLevel: share.permissionLevel,
                     displayName,
                     tabInstanceId: joinData.tabInstanceId,
@@ -1351,7 +1311,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   },
                 );
                 if (!joinedSession) {
-                  ws.send(
+                  c.ws.send(
                     JSON.stringify({
                       type: "error",
                       message: "Shared session is no longer active",
@@ -1360,40 +1320,40 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   break;
                 }
 
-                currentSessionId = share.sessionId;
-                isJoiner = true;
-                sshStream = joinedSession.sshStream;
-                sshConn = joinedSession.sshConn;
-                isConnecting = false;
-                isConnected = true;
+                c.currentSessionId = share.sessionId;
+                c.isJoiner = true;
+                c.sshStream = joinedSession.sshStream;
+                c.sshConn = joinedSession.sshConn;
+                c.isConnecting = false;
+                c.isConnected = true;
 
                 sharing.recordJoin(share.id).catch(() => {});
 
                 const buffered = stripTerminalQueries(
-                  sessionManager.getBuffer(joinedSession),
+                  c.sessionManager.getBuffer(joinedSession),
                 );
                 if (buffered) {
-                  ws.send(JSON.stringify({ type: "data", data: buffered }));
+                  c.ws.send(JSON.stringify({ type: "data", data: buffered }));
                 }
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "sessionAttached",
                     sessionId: share.sessionId,
                   }),
                 );
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "connected",
                     message: "Joined session",
                   }),
                 );
               } catch (error) {
-                sshLogger.error("Failed to join shared session", error, {
+                c.sshLogger.error("Failed to join shared session", error, {
                   operation: "terminal_join_shared_session_error",
-                  userId,
+                  userId: c.userId,
                   shareId: joinData.shareId,
                 });
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "error",
                     message: "Failed to join shared session",
@@ -1409,22 +1369,22 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
 
             default:
               if (await handleSignInMessage(type, data)) break;
-              sshLogger.warn("Unknown message type received", {
+              c.sshLogger.warn("Unknown message type received", {
                 operation: "websocket_message_unknown_type",
-                userId,
+                userId: c.userId,
                 messageType: type,
               });
           }
         } catch (error) {
           // A malformed payload must never escape into the process-level
           // unhandledRejection handler, which exits the server.
-          sshLogger.error("Error handling WebSocket message", error, {
+          c.sshLogger.error("Error handling WebSocket message", error, {
             operation: "websocket_message_handler_error",
-            userId,
+            userId: c.userId,
             messageType: type,
           });
-          if (ws.readyState === WebSocket.OPEN) {
-            ws.send(
+          if (c.ws.readyState === WebSocket.OPEN) {
+            c.ws.send(
               JSON.stringify({
                 type: "error",
                 message: "Failed to process message",
@@ -1445,10 +1405,10 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
       hostId: number,
       payload: unknown,
     ): Promise<void> {
-      await ctx.ssh.startInteraction(interaction, {
+      await c.ctx.ssh.startInteraction(interaction, {
         hostId,
-        socket: ws,
-        requestOrigin: connection.requestOrigin,
+        socket: c.ws,
+        requestOrigin: c.connection.requestOrigin,
         payload: (payload ?? {}) as Record<string, unknown>,
       });
     }
@@ -1476,13 +1436,13 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         try {
           await startAuthInteraction(name, hostId, payload);
         } catch (error) {
-          sshLogger.error("Failed to start sign-in", error, {
+          c.sshLogger.error("Failed to start sign-in", error, {
             operation: "sign_in_start_error",
             interaction: name,
-            userId,
+            userId: c.userId,
             hostId,
           });
-          ws.send(
+          c.ws.send(
             JSON.stringify({
               type: `${name}_error`,
               requestId: "",
@@ -1499,7 +1459,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
 
       if (action === "cancel") {
         try {
-          await ctx.ssh.cancelInteraction(name, {
+          await c.ctx.ssh.cancelInteraction(name, {
             requestId:
               typeof payload.requestId === "string"
                 ? payload.requestId
@@ -1508,24 +1468,24 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           });
           resetConnectionState();
         } catch (error) {
-          sshLogger.error("Failed to cancel sign-in", error, {
+          c.sshLogger.error("Failed to cancel sign-in", error, {
             operation: "sign_in_cancel_error",
             interaction: name,
-            userId,
+            userId: c.userId,
           });
         }
         return true;
       }
 
       if (action === "auth_continue") {
-        if (name === browserSignInId && keyboardInteractiveFinish) {
-          if (browserSignInTimeout) {
-            clearTimeout(browserSignInTimeout);
-            browserSignInTimeout = null;
+        if (name === c.browserSignInId && c.keyboardInteractiveFinish) {
+          if (c.browserSignInTimeout) {
+            clearTimeout(c.browserSignInTimeout);
+            c.browserSignInTimeout = null;
           }
-          keyboardInteractiveFinish([""]);
-          keyboardInteractiveFinish = null;
-          browserSignInId = null;
+          c.keyboardInteractiveFinish([""]);
+          c.keyboardInteractiveFinish = null;
+          c.browserSignInId = null;
         }
         return true;
       }
@@ -1547,17 +1507,17 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             ip: "",
             port: 22,
             username: "",
-            userId,
+            userId: c.userId,
           } as ConnectToHostData["hostConfig"]),
       };
       handleConnectToHost(reconnectConfig).catch((error) => {
-        sshLogger.error("Failed to reconnect after sign-in", error, {
+        c.sshLogger.error("Failed to reconnect after sign-in", error, {
           operation: "sign_in_reconnect_error",
           interaction: name,
-          userId,
+          userId: c.userId,
           hostId: completed.hostId,
         });
-        ws.send(
+        c.ws.send(
           JSON.stringify({
             type: "error",
             message:
@@ -1576,13 +1536,13 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
      * the output ends in a password prompt.
      */
     async function fillSavedPassword(kind: "sudo" | "login"): Promise<boolean> {
-      if (isJoiner || !currentSessionId) return false;
-      const session = sessionManager.getSession(currentSessionId);
-      if (!session || session.userId !== userId) return false;
+      if (c.isJoiner || !c.currentSessionId) return false;
+      const session = c.sessionManager.getSession(c.currentSessionId);
+      if (!session || session.userId !== c.userId) return false;
       if (!isAtPasswordPrompt(stripAnsi(session.outputTail))) return false;
-      const stream = session.sshStream ?? sshStream;
+      const stream = session.sshStream ?? c.sshStream;
       if (!stream) return false;
-      const host = (await ctx.ssh
+      const host = (await c.ctx.ssh
         .resolveHost(session.hostId, {
           syncId: session.hostSyncId ?? null,
         } as { syncId?: string | null })
@@ -1601,40 +1561,42 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
     }
 
     async function handleConnectToHost(data: ConnectToHostData) {
-      const { hostConfig, initialPath, executeCommand, tmuxAttachSession } =
-        data;
-      const tmuxReattach = readTmuxSessionRef(data.tmuxReattach);
-      const {
-        id,
-        syncId: hostSyncId,
-        ip: rawIp,
-        port: clientPort,
-        username: clientUsername,
-        password,
-        key,
-        keyPassword,
-        keyType,
-        authType,
-        credentialId,
-      } = hostConfig;
-      const clientIp = rawIp?.replace(/^\[|\]$/g, "").trim() || rawIp;
-      let ip = clientIp;
-      let port = clientPort;
-      let username = clientUsername;
-      sshLogger.info("Resolving SSH host configuration", {
+      const a = {} as ConnectAttempt;
+      a.connectData = data;
+      a.hostConfig = data.hostConfig;
+      a.initialPath = data.initialPath;
+      a.executeCommand = data.executeCommand;
+      a.tmuxAttachSession = data.tmuxAttachSession;
+      a.tmuxReattach = readTmuxSessionRef(data.tmuxReattach);
+      a.id = a.hostConfig.id;
+      a.hostSyncId = a.hostConfig.syncId;
+      a.rawIp = a.hostConfig.ip;
+      a.clientPort = a.hostConfig.port;
+      a.clientUsername = a.hostConfig.username;
+      a.password = a.hostConfig.password;
+      a.key = a.hostConfig.key;
+      a.keyPassword = a.hostConfig.keyPassword;
+      a.keyType = a.hostConfig.keyType;
+      a.authType = a.hostConfig.authType;
+      a.credentialId = a.hostConfig.credentialId;
+      a.clientIp = a.rawIp?.replace(/^\[|\]$/g, "").trim() || a.rawIp;
+      a.ip = a.clientIp;
+      a.port = a.clientPort;
+      a.username = a.clientUsername;
+      c.sshLogger.info("Resolving SSH host configuration", {
         operation: "terminal_host_resolve",
-        sessionId,
-        userId,
-        hostId: id,
+        sessionId: c.sessionId,
+        userId: c.userId,
+        hostId: a.id,
       });
 
-      const sendLog = (
+      a.sendLog = (
         stage: string,
         level: string,
         message: string,
         details?: Record<string, unknown>,
       ) => {
-        ws.send(
+        c.ws.send(
           JSON.stringify({
             type: "connection_log",
             data: { stage, level, message, details },
@@ -1642,13 +1604,17 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         );
       };
 
-      if (!username || typeof username !== "string" || username.trim() === "") {
-        sshLogger.error("Invalid username provided", undefined, {
+      if (
+        !a.username ||
+        typeof a.username !== "string" ||
+        a.username.trim() === ""
+      ) {
+        c.sshLogger.error("Invalid username provided", undefined, {
           operation: "ssh_connect",
-          hostId: id,
-          ip,
+          hostId: a.id,
+          ip: a.ip,
         });
-        ws.send(
+        c.ws.send(
           JSON.stringify({
             type: "error",
             message: "Invalid username provided",
@@ -1657,40 +1623,40 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         return;
       }
 
-      if (!ip || typeof ip !== "string" || ip.trim() === "") {
-        sshLogger.error("Invalid IP provided", undefined, {
+      if (!a.ip || typeof a.ip !== "string" || a.ip.trim() === "") {
+        c.sshLogger.error("Invalid IP provided", undefined, {
           operation: "ssh_connect",
-          hostId: id,
-          username,
+          hostId: a.id,
+          username: a.username,
         });
-        ws.send(
+        c.ws.send(
           JSON.stringify({ type: "error", message: "Invalid IP provided" }),
         );
         return;
       }
 
-      if (!port || typeof port !== "number" || port <= 0) {
-        sshLogger.error("Invalid port provided", undefined, {
+      if (!a.port || typeof a.port !== "number" || a.port <= 0) {
+        c.sshLogger.error("Invalid port provided", undefined, {
           operation: "ssh_connect",
-          hostId: id,
-          ip,
-          username,
-          port,
+          hostId: a.id,
+          ip: a.ip,
+          username: a.username,
+          port: a.port,
         });
-        ws.send(
+        c.ws.send(
           JSON.stringify({ type: "error", message: "Invalid port provided" }),
         );
         return;
       }
 
-      if (isConnecting || isConnected) {
-        sshLogger.warn("Connection already in progress or established", {
+      if (c.isConnecting || c.isConnected) {
+        c.sshLogger.warn("Connection already in progress or established", {
           operation: "ssh_connect",
-          hostId: id,
-          isConnecting,
-          isConnected,
+          hostId: a.id,
+          isConnecting: c.isConnecting,
+          isConnected: c.isConnected,
         });
-        ws.send(
+        c.ws.send(
           JSON.stringify({
             type: "error",
             message: "Connection already in progress",
@@ -1700,114 +1666,93 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         return;
       }
 
-      isConnecting = true;
-      sshConn = new Client();
-      const pendingConn = sshConn;
+      c.isConnecting = true;
+      c.sshConn = new Client();
+      a.pendingConn = c.sshConn;
 
-      sendLog("dns", "info", `Starting address resolution of ${ip}`);
-      sendLog("tcp", "info", `Connecting to ${ip} port ${port}`);
+      a.sendLog("dns", "info", `Starting address resolution of ${a.ip}`);
+      a.sendLog("tcp", "info", `Connecting to ${a.ip} port ${a.port}`);
 
-      const onConnectionTimeout = () => {
-        if (sshConn && isConnecting && !isConnected) {
-          sshLogger.error("SSH connection timeout", undefined, {
+      a.onConnectionTimeout = () => {
+        if (c.sshConn && c.isConnecting && !c.isConnected) {
+          c.sshLogger.error("SSH connection timeout", undefined, {
             operation: "ssh_connect",
-            hostId: id,
-            ip,
-            port,
-            username,
+            hostId: a.id,
+            ip: a.ip,
+            port: a.port,
+            username: a.username,
           });
-          ws.send(
+          c.ws.send(
             JSON.stringify({
               type: "error",
               message: "SSH connection timeout",
             }),
           );
-          if (currentSessionId) {
-            sessionManager.destroySession(currentSessionId);
-            currentSessionId = null;
+          if (c.currentSessionId) {
+            c.sessionManager.destroySession(c.currentSessionId);
+            c.currentSessionId = null;
           }
-          cleanupAuthState(connectionTimeout);
+          cleanupAuthState(a.connectionTimeout);
         }
       };
 
       // Reassigned when an auth provider's onBanner holds the connection open
       // (Tailscale SSH check mode), so the short connect timeout does not tear
       // down a connection the server is deliberately waiting on.
-      let connectionTimeout = setTimeout(onConnectionTimeout, 120000);
+      a.connectionTimeout = setTimeout(a.onConnectionTimeout, 120000);
 
-      let bannerHoldPending = false;
-      let authRetries = 0;
-      let isAuthRetrying = false;
-      let prepared: PluginSshPrepared | null = null;
-      let connectTarget: PluginSshHost | null = null;
-      let clearOnlineStatus: (() => void) | null = null;
+      a.bannerHoldPending = false;
+      a.authRetries = 0;
+      a.isAuthRetrying = false;
+      a.prepared = null;
+      a.connectTarget = null;
+      a.clearOnlineStatus = null;
 
-      let resolvedHostData:
-        | (Record<string, unknown> & {
-            id?: number;
-            ip?: string;
-            port?: number;
-            username?: string;
-            password?: string;
-            key?: string;
-            keyPassword?: string;
-            keyType?: string;
-            authType?: string;
-            jumpHosts?: Array<{ hostId: number }>;
-            useSocks5?: boolean;
-            socks5Host?: string;
-            socks5Port?: number;
-            socks5Username?: string;
-            socks5Password?: string;
-            socks5ProxyChain?: unknown;
-            portKnockSequence?: ConnectToHostData["hostConfig"]["portKnockSequence"];
-            sshOptions?: HostSshOptions | null;
-          })
-        | null = null;
+      a.resolvedHostData = null;
 
-      if (id && userId) {
+      if (a.id && c.userId) {
         try {
           // Prefer the sync identity. A numeric id belongs to whichever database
           // produced it, so on a sync server it names a different host than the
           // desktop app meant; syncId is the same string on both sides.
           // allowMissingLogin is newer than the SDK types; older cores ignore it.
-          resolvedHostData = (await ctx.ssh.resolveHost(id, {
-            syncId: hostSyncId,
+          a.resolvedHostData = (await c.ctx.ssh.resolveHost(a.id, {
+            syncId: a.hostSyncId,
             allowMissingLogin: true,
           } as { syncId?: string | null })) as unknown as
-            typeof resolvedHostData | null;
+            typeof a.resolvedHostData | null;
 
           if (
-            (resolvedHostData as { loginRequired?: boolean } | null)
+            (a.resolvedHostData as { loginRequired?: boolean } | null)
               ?.loginRequired === true
           ) {
-            ws.send(
+            c.ws.send(
               JSON.stringify({
                 type: "error",
                 message: HOST_LOGIN_REQUIRED_MESSAGE,
               }),
             );
-            cleanupAuthState(connectionTimeout);
+            cleanupAuthState(a.connectionTimeout);
             return;
           }
 
-          if (hostSyncId && !resolvedHostData) {
-            sshLogger.error(
+          if (a.hostSyncId && !a.resolvedHostData) {
+            c.sshLogger.error(
               "Refusing to connect: host is not known to this server",
               undefined,
               {
                 operation: "ssh_connect_host_sync_id_unknown",
-                hostId: id,
-                userId,
+                hostId: a.id,
+                userId: c.userId,
               },
             );
-            ws.send(
+            c.ws.send(
               JSON.stringify({
                 type: "error",
                 message: HOST_NOT_ON_THIS_SERVER_MESSAGE,
               }),
             );
-            cleanupAuthState(connectionTimeout);
+            cleanupAuthState(a.connectionTimeout);
             return;
           }
 
@@ -1816,69 +1761,71 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           // lands on -- the address, the credentials, the jump hosts, the stored
           // host key -- so compare the address before using any of it.
           if (
-            !hostSyncId &&
-            hostAddressMismatch(clientIp, resolvedHostData?.ip)
+            !a.hostSyncId &&
+            hostAddressMismatch(a.clientIp, a.resolvedHostData?.ip)
           ) {
-            sshLogger.error(
+            c.sshLogger.error(
               "Refusing to connect: host id resolves to a different address here",
               undefined,
               {
                 operation: "ssh_connect_host_id_mismatch",
-                hostId: id,
-                userId,
-                clientIp,
-                resolvedIp: resolvedHostData?.ip,
+                hostId: a.id,
+                userId: c.userId,
+                clientIp: a.clientIp,
+                resolvedIp: a.resolvedHostData?.ip,
               },
             );
-            ws.send(
+            c.ws.send(
               JSON.stringify({
                 type: "error",
                 message: HOST_ADDRESS_MISMATCH_MESSAGE,
               }),
             );
-            cleanupAuthState(connectionTimeout);
+            cleanupAuthState(a.connectionTimeout);
             return;
           }
 
-          if (resolvedHostData) {
+          if (a.resolvedHostData) {
             const resolvedJumpHosts = resolveServerJumpHosts(
-              hostConfig.jumpHosts,
-              resolvedHostData.jumpHosts,
-              hostSyncId,
+              a.hostConfig.jumpHosts,
+              a.resolvedHostData.jumpHosts,
+              a.hostSyncId,
             );
-            if (resolvedJumpHosts !== hostConfig.jumpHosts) {
-              hostConfig.jumpHosts = resolvedJumpHosts;
-              sendLog(
+            if (resolvedJumpHosts !== a.hostConfig.jumpHosts) {
+              a.hostConfig.jumpHosts = resolvedJumpHosts;
+              a.sendLog(
                 "jump",
                 "info",
                 `Loaded ${resolvedJumpHosts?.length ?? 0} jump host(s) from server-side host data`,
               );
             }
 
-            if (resolvedHostData.useSocks5) {
-              hostConfig.useSocks5 = resolvedHostData.useSocks5;
-              hostConfig.socks5Host = resolvedHostData.socks5Host;
-              hostConfig.socks5Port = resolvedHostData.socks5Port;
-              hostConfig.socks5Username = resolvedHostData.socks5Username;
-              hostConfig.socks5Password = resolvedHostData.socks5Password;
-              hostConfig.socks5ProxyChain = resolvedHostData.socks5ProxyChain;
+            if (a.resolvedHostData.useSocks5) {
+              a.hostConfig.useSocks5 = a.resolvedHostData.useSocks5;
+              a.hostConfig.socks5Host = a.resolvedHostData.socks5Host;
+              a.hostConfig.socks5Port = a.resolvedHostData.socks5Port;
+              a.hostConfig.socks5Username = a.resolvedHostData.socks5Username;
+              a.hostConfig.socks5Password = a.resolvedHostData.socks5Password;
+              a.hostConfig.socks5ProxyChain =
+                a.resolvedHostData.socks5ProxyChain;
             }
 
-            if (!hostConfig.sshOptions && resolvedHostData.sshOptions) {
-              hostConfig.sshOptions = resolvedHostData.sshOptions;
+            if (!a.hostConfig.sshOptions && a.resolvedHostData.sshOptions) {
+              a.hostConfig.sshOptions = a.resolvedHostData.sshOptions;
             }
 
             if (
-              (!hostConfig.portKnockSequence ||
-                hostConfig.portKnockSequence.length === 0) &&
-              resolvedHostData.portKnockSequence &&
-              resolvedHostData.portKnockSequence.length > 0
+              (!a.hostConfig.portKnockSequence ||
+                a.hostConfig.portKnockSequence.length === 0) &&
+              a.resolvedHostData.portKnockSequence &&
+              a.resolvedHostData.portKnockSequence.length > 0
             ) {
-              hostConfig.portKnockSequence = resolvedHostData.portKnockSequence;
-              sendLog(
+              a.hostConfig.portKnockSequence =
+                a.resolvedHostData.portKnockSequence;
+              a.sendLog(
                 "port_knock",
                 "info",
-                `Loaded ${resolvedHostData.portKnockSequence.length} port knock(s) from server-side host data`,
+                `Loaded ${a.resolvedHostData.portKnockSequence.length} port knock(s) from server-side host data`,
               );
             }
           }
@@ -1895,9 +1842,9 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             typeof access.requestTab === "string"
           ) {
             const message = getErrorMessage(error);
-            sendLog("auth", "error", message);
-            cleanupAuthState(connectionTimeout);
-            ws.send(
+            a.sendLog("auth", "error", message);
+            cleanupAuthState(a.connectionTimeout);
+            c.ws.send(
               JSON.stringify({
                 type: "access_required",
                 code: access.code,
@@ -1907,52 +1854,59 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   typeof access.requestKind === "string"
                     ? access.requestKind
                     : null,
-                hostId: id,
+                hostId: a.id,
               }),
             );
             return;
           }
-          sshLogger.warn(`Failed to resolve server-side host data for ${id}`, {
-            operation: "ssh_host_data",
-            hostId: id,
-            error: getErrorMessage(error),
-          });
+          c.sshLogger.warn(
+            `Failed to resolve server-side host data for ${a.id}`,
+            {
+              operation: "ssh_host_data",
+              hostId: a.id,
+              error: getErrorMessage(error),
+            },
+          );
         }
       }
 
-      const serverHostId = resolveServerHostId(id, resolvedHostData);
+      a.serverHostId = resolveServerHostId(a.id, a.resolvedHostData);
 
-      let autoTmuxEnabled = false;
-      let autoTmuxAskWhenOne = false;
-      if (serverHostId != null) {
+      a.autoTmuxEnabled = false;
+      a.autoTmuxAskWhenOne = false;
+      if (a.serverHostId != null) {
         try {
-          autoTmuxEnabled =
-            (await ctx.settings.getHost(serverHostId, HOST_KEYS.autoTmux)) ===
-            true;
-          autoTmuxAskWhenOne =
-            autoTmuxEnabled &&
-            (await ctx.settings.getHost(
-              serverHostId,
+          a.autoTmuxEnabled =
+            (await c.ctx.settings.getHost(
+              a.serverHostId,
+              HOST_KEYS.autoTmux,
+            )) === true;
+          a.autoTmuxAskWhenOne =
+            a.autoTmuxEnabled &&
+            (await c.ctx.settings.getHost(
+              a.serverHostId,
               HOST_KEYS.autoTmuxAskWhenOne,
             )) === true;
         } catch {
-          autoTmuxEnabled = false;
+          a.autoTmuxEnabled = false;
         }
       }
 
       // X11 needs the host's switch and an X server the admin named.
-      let x11Display: X11Display | null = null;
-      if (serverHostId != null) {
+      a.x11Display = null;
+      if (a.serverHostId != null) {
         try {
           if (
-            (await ctx.settings.getHost(serverHostId, HOST_KEYS.forwardX11)) ===
-            true
+            (await c.ctx.settings.getHost(
+              a.serverHostId,
+              HOST_KEYS.forwardX11,
+            )) === true
           ) {
-            x11Display = parseDisplay(
-              await ctx.settings.get(ADMIN_KEYS.x11Display),
+            a.x11Display = parseDisplay(
+              await c.ctx.settings.get(ADMIN_KEYS.x11Display),
             );
-            if (!x11Display) {
-              sendLog(
+            if (!a.x11Display) {
+              a.sendLog(
                 "shell",
                 "warning",
                 "X11 forwarding is on for this host, but no X server is set in Settings, SSH Terminal",
@@ -1960,111 +1914,111 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             }
           }
         } catch {
-          x11Display = null;
+          a.x11Display = null;
         }
       }
 
-      const tunnel = await resolveTunnelSettings(
-        serverHostId != null
-          ? (key) => ctx.settings.getHost(serverHostId, key)
+      a.tunnel = await resolveTunnelSettings(
+        a.serverHostId != null
+          ? (key) => c.ctx.settings.getHost(a.serverHostId, key)
           : null,
-        (hostConfig as Record<string, unknown>).pluginSettings,
+        (a.hostConfig as Record<string, unknown>).pluginSettings,
       );
-      const cloudflareTunnelEnabled = tunnel.enabled;
-      const cfTunnelHostname = tunnel.hostname;
-      const cfTunnelPort = tunnel.port;
-      const cfTunnelClientId = tunnel.clientId;
-      const cfTunnelClientSecret = tunnel.clientSecret;
+      a.cloudflareTunnelEnabled = a.tunnel.enabled;
+      a.cfTunnelHostname = a.tunnel.hostname;
+      a.cfTunnelPort = a.tunnel.port;
+      a.cfTunnelClientId = a.tunnel.clientId;
+      a.cfTunnelClientSecret = a.tunnel.clientSecret;
 
       // A host saved as "$ask" logs in as whoever the person typed. Only
       // people who can edit the host can save that, so it is their choice.
-      if (resolvedHostData && isAskUsername(resolvedHostData.username)) {
-        const typed = String(clientUsername ?? "").trim();
+      if (a.resolvedHostData && isAskUsername(a.resolvedHostData.username)) {
+        const typed = String(a.clientUsername ?? "").trim();
         if (!isValidLoginName(typed)) {
-          ws.send(
+          c.ws.send(
             JSON.stringify({
               type: "error",
               message: "Type the username to log in as",
             }),
           );
-          cleanupAuthState(connectionTimeout);
+          cleanupAuthState(a.connectionTimeout);
           return;
         }
-        resolvedHostData = { ...resolvedHostData, username: typed };
-        username = typed;
+        a.resolvedHostData = { ...a.resolvedHostData, username: typed };
+        a.username = typed;
       }
 
       // Resolve credentials server-side when frontend doesn't provide them
-      let resolvedCredentials = {
-        username,
-        password,
-        key,
-        keyPassword,
-        keyType,
-        authType,
+      a.resolvedCredentials = {
+        username: a.username,
+        password: a.password,
+        key: a.key,
+        keyPassword: a.keyPassword,
+        keyType: a.keyType,
+        authType: a.authType,
         certPublicKey: undefined as string | undefined,
       };
-      const authMethodNotAvailable = false;
-      if (id && userId && !password && !key) {
+      a.authMethodNotAvailable = false;
+      if (a.id && c.userId && !a.password && !a.key) {
         try {
-          if (resolvedHostData) {
-            ip = resolvedHostData.ip || ip;
-            port = resolvedHostData.port || port;
-            username = resolvedHostData.username || username;
-            resolvedCredentials = {
-              username: resolvedHostData.username || username,
-              password: resolvedHostData.password,
-              key: resolvedHostData.key,
-              keyPassword: keyPassword || resolvedHostData.keyPassword,
-              keyType: resolvedHostData.keyType,
-              authType: resolvedHostData.authType,
-              certPublicKey: resolvedHostData.certPublicKey as
+          if (a.resolvedHostData) {
+            a.ip = a.resolvedHostData.ip || a.ip;
+            a.port = a.resolvedHostData.port || a.port;
+            a.username = a.resolvedHostData.username || a.username;
+            a.resolvedCredentials = {
+              username: a.resolvedHostData.username || a.username,
+              password: a.resolvedHostData.password,
+              key: a.resolvedHostData.key,
+              keyPassword: a.keyPassword || a.resolvedHostData.keyPassword,
+              keyType: a.resolvedHostData.keyType,
+              authType: a.resolvedHostData.authType,
+              certPublicKey: a.resolvedHostData.certPublicKey as
                 string | undefined,
             };
-            sendLog(
+            a.sendLog(
               "auth",
               "info",
               "Credentials resolved from server-side host data",
             );
           }
         } catch (error) {
-          sshLogger.warn(`Failed to resolve host credentials for ${id}`, {
+          c.sshLogger.warn(`Failed to resolve host credentials for ${a.id}`, {
             operation: "ssh_credentials",
-            hostId: id,
+            hostId: a.id,
             error: getErrorMessage(error),
           });
         }
-      } else if (credentialId && id && userId) {
+      } else if (a.credentialId && a.id && c.userId) {
         try {
-          if (resolvedHostData) {
-            ip = resolvedHostData.ip || ip;
-            port = resolvedHostData.port || port;
-            username = resolvedHostData.username || username;
-            resolvedCredentials = {
-              username: resolvedHostData.username || username,
-              password: resolvedHostData.password,
-              key: resolvedHostData.key,
+          if (a.resolvedHostData) {
+            a.ip = a.resolvedHostData.ip || a.ip;
+            a.port = a.resolvedHostData.port || a.port;
+            a.username = a.resolvedHostData.username || a.username;
+            a.resolvedCredentials = {
+              username: a.resolvedHostData.username || a.username,
+              password: a.resolvedHostData.password,
+              key: a.resolvedHostData.key,
               // Preserve user-supplied keyPassword (e.g. from passphrase dialog) over the empty DB value
-              keyPassword: keyPassword || resolvedHostData.keyPassword,
-              keyType: resolvedHostData.keyType,
-              authType: resolvedHostData.authType,
-              certPublicKey: resolvedHostData.certPublicKey as
+              keyPassword: a.keyPassword || a.resolvedHostData.keyPassword,
+              keyType: a.resolvedHostData.keyType,
+              authType: a.resolvedHostData.authType,
+              certPublicKey: a.resolvedHostData.certPublicKey as
                 string | undefined,
             };
           }
         } catch (error) {
-          sshLogger.warn(`Failed to resolve credentials for host ${id}`, {
+          c.sshLogger.warn(`Failed to resolve credentials for host ${a.id}`, {
             operation: "ssh_credentials",
-            hostId: id,
-            credentialId,
+            hostId: a.id,
+            credentialId: a.credentialId,
             error: getErrorMessage(error),
           });
         }
       }
 
-      if (hostConfig.passwordFallbackOnly && resolvedCredentials.password) {
-        resolvedCredentials = {
-          ...resolvedCredentials,
+      if (a.hostConfig.passwordFallbackOnly && a.resolvedCredentials.password) {
+        a.resolvedCredentials = {
+          ...a.resolvedCredentials,
           key: undefined,
           keyPassword: undefined,
           keyType: undefined,
@@ -2073,67 +2027,70 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         };
       }
 
-      const connectsViaJumpHosts = !!(
-        hostConfig.jumpHosts &&
-        hostConfig.jumpHosts.length > 0 &&
-        hostConfig.userId
+      a.connectsViaJumpHosts = !!(
+        a.hostConfig.jumpHosts &&
+        a.hostConfig.jumpHosts.length > 0 &&
+        a.hostConfig.userId
       );
 
-      let connectHost = ip;
-      let dnsFailure: unknown = null;
-      if (connectsViaJumpHosts) {
+      a.connectHost = a.ip;
+      a.dnsFailure = null;
+      if (a.connectsViaJumpHosts) {
         // The target is only reachable through the jump host's network (e.g. a
         // VPN-only address), so DNS must be resolved there, not on this host.
-        sendLog(
+        a.sendLog(
           "dns",
           "info",
-          `Skipping local address resolution of ${ip} (resolved by jump host)`,
+          `Skipping local address resolution of ${a.ip} (resolved by jump host)`,
         );
-      } else if (cloudflareTunnelEnabled) {
+      } else if (a.cloudflareTunnelEnabled) {
         const cfEndpoint = normalizeCloudflareEndpoint(
-          cfTunnelHostname || ip,
-          cfTunnelPort || 443,
+          a.cfTunnelHostname || a.ip,
+          a.cfTunnelPort || 443,
         );
-        sendLog(
+        a.sendLog(
           "dns",
           "info",
           `Routing connection through Cloudflare Tunnel (${cfEndpoint.hostname})`,
         );
       } else {
-        sendLog("dns", "info", `Starting address resolution of ${ip}`);
+        a.sendLog("dns", "info", `Starting address resolution of ${a.ip}`);
         try {
           const resolution = await resolveHostForSshConnect(
-            ip,
-            hostConfig.sshOptions?.ipFamily,
+            a.ip,
+            a.hostConfig.sshOptions?.ipFamily,
           );
-          connectHost = resolution.host;
-          if (resolution.resolvedAddress && resolution.resolvedAddress !== ip) {
-            sendLog(
+          a.connectHost = resolution.host;
+          if (
+            resolution.resolvedAddress &&
+            resolution.resolvedAddress !== a.ip
+          ) {
+            a.sendLog(
               "dns",
               "success",
-              `Resolved ${ip} to ${resolution.resolvedAddress}`,
+              `Resolved ${a.ip} to ${resolution.resolvedAddress}`,
               { attempts: resolution.attempts },
             );
           }
         } catch (error) {
           // A transport provider (like a relay through the linked server) may
           // still reach the host, so the error only counts on a direct connect.
-          dnsFailure = error;
-          sendLog(
+          a.dnsFailure = error;
+          a.sendLog(
             "dns",
             "info",
-            `Could not resolve ${ip} here, checking for a relay`,
+            `Could not resolve ${a.ip} here, checking for a relay`,
           );
         }
       }
-      if (!cloudflareTunnelEnabled) {
-        sendLog("tcp", "info", `Connecting to ${ip} port ${port}`);
+      if (!a.cloudflareTunnelEnabled) {
+        a.sendLog("tcp", "info", `Connecting to ${a.ip} port ${a.port}`);
       } else {
         const cfEndpoint = normalizeCloudflareEndpoint(
-          cfTunnelHostname || ip,
-          cfTunnelPort || 443,
+          a.cfTunnelHostname || a.ip,
+          a.cfTunnelPort || 443,
         );
-        sendLog(
+        a.sendLog(
           "tcp",
           "info",
           `Connecting via Cloudflare Tunnel to ${cfEndpoint.hostname}:${cfEndpoint.port}`,
@@ -2143,43 +2100,43 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
       // A provider can hold the handshake open pending an out-of-band step
       // (Tailscale SSH check mode delivers its re-auth URL as an auth banner,
       // then blocks while the user logs in via the browser).
-      sshConn.on(
+      c.sshConn.on(
         "banner",
-        bind(async (banner: string) => {
-          if (!prepared?.onBanner) return;
+        c.bind(async (banner: string) => {
+          if (!a.prepared?.onBanner) return;
           // A provider in a plugin process answers with a Promise.
           const decision = await Promise.resolve(
-            prepared.onBanner(banner),
+            a.prepared.onBanner(banner),
           ).catch(() => undefined);
           if (!decision) return;
 
-          const authType = prepared.authType;
+          const authType = a.prepared.authType;
 
           if (decision.action === "hold") {
-            bannerHoldPending = true;
-            clearTimeout(connectionTimeout);
-            connectionTimeout = setTimeout(
-              onConnectionTimeout,
+            a.bannerHoldPending = true;
+            clearTimeout(a.connectionTimeout);
+            a.connectionTimeout = setTimeout(
+              a.onConnectionTimeout,
               decision.timeoutMs,
             );
-            sendLog("auth", "info", decision.message);
-            ws.send(
+            a.sendLog("auth", "info", decision.message);
+            c.ws.send(
               JSON.stringify({
                 type: `${authType}_check_required`,
-                hostId: id,
+                hostId: a.id,
                 ...decision.details,
               }),
             );
             return;
           }
 
-          if (bannerHoldPending) {
-            bannerHoldPending = false;
-            sendLog("auth", "info", `${authType} check completed`);
-            ws.send(
+          if (a.bannerHoldPending) {
+            a.bannerHoldPending = false;
+            a.sendLog("auth", "info", `${authType} check completed`);
+            c.ws.send(
               JSON.stringify({
                 type: `${authType}_check_completed`,
-                hostId: id,
+                hostId: a.id,
                 ...decision.details,
               }),
             );
@@ -2187,105 +2144,114 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         }),
       );
 
-      sshConn.on(
+      c.sshConn.on(
         "ready",
-        bind(() => {
+        c.bind(() => {
           // The tab closed during the handshake: nobody will attach, so
           // don't open a shell that would sit detached until the timeout.
-          if (ws.readyState !== WebSocket.OPEN) {
-            clearTimeout(connectionTimeout);
-            pendingConn.end();
+          if (c.ws.readyState !== WebSocket.OPEN) {
+            clearTimeout(a.connectionTimeout);
+            a.pendingConn.end();
             return;
           }
-          if (serverHostId != null) {
-            clearOnlineStatus ??= ctx.hosts.trackSession(serverHostId);
+          if (a.serverHostId != null) {
+            a.clearOnlineStatus ??= c.ctx.hosts.trackSession(a.serverHostId);
           }
-          clearTimeout(connectionTimeout);
-          isAuthRetrying = false;
-          if (bannerHoldPending) {
-            bannerHoldPending = false;
-            ws.send(
+          clearTimeout(a.connectionTimeout);
+          a.isAuthRetrying = false;
+          if (a.bannerHoldPending) {
+            a.bannerHoldPending = false;
+            c.ws.send(
               JSON.stringify({
-                type: `${prepared?.authType}_check_completed`,
-                hostId: id,
+                type: `${a.prepared?.authType}_check_completed`,
+                hostId: a.id,
               }),
             );
           }
-          sshLogger.success("SSH connection established", {
+          c.sshLogger.success("SSH connection established", {
             operation: "terminal_ssh_connected",
-            sessionId,
-            userId,
-            hostId: id,
-            ip,
+            sessionId: c.sessionId,
+            userId: c.userId,
+            hostId: a.id,
+            ip: a.ip,
           });
 
           // SSH callbacks use the session owner for deferred audit work.
-          void asSessionOwner(async () => {
-            await ctx.audit.record({
-              action: "ssh_connect",
-              resourceType: "host",
-              resourceId: String(id),
-              resourceName: `${username}@${ip}:${port}`,
-              success: true,
+          void c
+            .asSessionOwner(async () => {
+              await c.ctx.audit.record({
+                action: "ssh_connect",
+                resourceType: "host",
+                resourceId: String(a.id),
+                resourceName: `${a.username}@${a.ip}:${a.port}`,
+                success: true,
+              });
+            })
+            .catch((error) => {
+              c.sshLogger.warn("Failed to record the SSH connect audit entry", {
+                operation: "audit_record_error",
+                hostId: a.id,
+                error: getErrorMessage(error),
+              });
             });
-          }).catch((error) => {
-            sshLogger.warn("Failed to record the SSH connect audit entry", {
-              operation: "audit_record_error",
-              hostId: id,
-              error: getErrorMessage(error),
-            });
-          });
-          if (totpPromptSent) {
-            authLogger.success("TOTP verification successful for SSH session", {
-              operation: "terminal_totp_success",
-              sessionId,
-              userId,
-              hostId: id,
-            });
+          if (c.totpPromptSent) {
+            c.authLogger.success(
+              "TOTP verification successful for SSH session",
+              {
+                operation: "terminal_totp_success",
+                sessionId: c.sessionId,
+                userId: c.userId,
+                hostId: a.id,
+              },
+            );
           }
-          sendLog("handshake", "success", "SSH handshake completed");
-          sendLog(
+          a.sendLog("handshake", "success", "SSH handshake completed");
+          a.sendLog(
             "auth",
             "success",
-            `Authentication successful for ${username}`,
+            `Authentication successful for ${a.username}`,
           );
-          sendLog("connected", "success", "Connection established");
+          a.sendLog("connected", "success", "Connection established");
 
-          const hostDisplayName = `${username}@${ip}:${port}`;
-          const tabInstanceId = hostConfig.instanceId;
+          const hostDisplayName = `${a.username}@${a.ip}:${a.port}`;
+          const tabInstanceId = a.hostConfig.instanceId;
           // The recordings.writer provider decides per host and user.
           const sessionLoggingEnabled = true;
-          currentSessionId = sessionManager.createSession(
-            userId,
-            id,
+          c.currentSessionId = c.sessionManager.createSession(
+            c.userId,
+            a.id,
             hostDisplayName,
             data.cols,
             data.rows,
             tabInstanceId,
             sessionLoggingEnabled,
           );
-          const createdSession = sessionManager.getSession(currentSessionId);
+          const createdSession = c.sessionManager.getSession(
+            c.currentSessionId,
+          );
           if (createdSession && !createdSession.hostSyncId) {
-            createdSession.hostSyncId = hostSyncId ?? null;
+            createdSession.hostSyncId = a.hostSyncId ?? null;
           }
 
           // If createSession returned an existing live session (duplicate tabInstanceId),
           // close the newly-established SSH connection and attach this WS to the live session instead.
-          const existingSession = sessionManager.getSession(currentSessionId);
+          const existingSession = c.sessionManager.getSession(
+            c.currentSessionId,
+          );
           if (
             existingSession &&
             existingSession.sshStream &&
             !existingSession.sshStream.destroyed &&
-            existingSession.sshConn !== sshConn
+            existingSession.sshConn !== c.sshConn
           ) {
-            const reusedSessionId = currentSessionId;
-            sshLogger.info(
+            const reusedSessionId = c.currentSessionId;
+            c.sshLogger.info(
               "Reusing existing live session after duplicate connectToHost, closing new SSH conn",
               {
                 operation: "terminal_reuse_existing_session",
                 sessionId: reusedSessionId,
                 tabInstanceId,
-                userId,
+                userId: c.userId,
               },
             );
             // Null out currentSessionId before ending the duplicate connection so
@@ -2296,52 +2262,57 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             // the sshConn "close" handler does not destroy the reused session.
             // Set isDuplicateConnDiscarded so the close handler exits without
             // sending a "disconnected" message to the new WS.
-            currentSessionId = null;
-            isDuplicateConnDiscarded = true;
-            clearTimeout(connectionTimeout);
+            c.currentSessionId = null;
+            c.isDuplicateConnDiscarded = true;
+            clearTimeout(a.connectionTimeout);
             try {
-              sshConn?.end();
+              c.sshConn?.end();
             } catch {
               /* ignore */
             }
             try {
-              lastJumpClient?.end();
+              c.lastJumpClient?.end();
             } catch {
               /* ignore */
             }
-            lastJumpClient = null;
-            sshConn = null;
-            sshStream = null;
+            c.lastJumpClient = null;
+            c.sshConn = null;
+            c.sshStream = null;
 
             // Point this WS handler's closure at the live session so the input
             // handler can forward keystrokes via currentSessionId.
-            currentSessionId = reusedSessionId;
-            sshStream = existingSession.sshStream;
-            sshConn = existingSession.sshConn;
-            isConnecting = false;
-            isConnected = true;
-            sessionManager.attachWs(reusedSessionId, userId, ws, tabInstanceId);
+            c.currentSessionId = reusedSessionId;
+            c.sshStream = existingSession.sshStream;
+            c.sshConn = existingSession.sshConn;
+            c.isConnecting = false;
+            c.isConnected = true;
+            c.sessionManager.attachWs(
+              reusedSessionId,
+              c.userId,
+              c.ws,
+              tabInstanceId,
+            );
 
             const buffered = stripTerminalQueries(
-              sessionManager.getBuffer(existingSession),
+              c.sessionManager.getBuffer(existingSession),
             );
             if (buffered) {
-              ws.send(JSON.stringify({ type: "data", data: buffered }));
+              c.ws.send(JSON.stringify({ type: "data", data: buffered }));
             }
-            ws.send(
+            c.ws.send(
               JSON.stringify({
                 type: "sessionCreated",
                 sessionId: reusedSessionId,
               }),
             );
-            ws.send(
+            c.ws.send(
               JSON.stringify({
                 type: "sessionAttached",
                 sessionId: reusedSessionId,
                 tmuxSession: tmuxSessionOf(existingSession),
               }),
             );
-            ws.send(
+            c.ws.send(
               JSON.stringify({
                 type: "connected",
                 message: "Session reattached",
@@ -2350,116 +2321,116 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             return;
           }
 
-          sshLogger.info("Terminal session created after SSH ready", {
+          c.sshLogger.info("Terminal session created after SSH ready", {
             operation: "terminal_session_created",
-            sessionId: currentSessionId,
-            userId,
-            hostId: id,
+            sessionId: c.currentSessionId,
+            userId: c.userId,
+            hostId: a.id,
             tabInstanceId,
-            ip,
-            port,
+            ip: a.ip,
+            port: a.port,
           });
 
-          const conn = sshConn;
+          const conn = c.sshConn;
 
-          if (!conn || isCleaningUp || !sshConn) {
-            sshLogger.warn(
+          if (!conn || c.isCleaningUp || !c.sshConn) {
+            c.sshLogger.warn(
               "SSH connection was cleaned up before shell could be created",
               {
                 operation: "ssh_shell",
-                hostId: id,
-                ip,
-                port,
-                username,
-                isCleaningUp,
+                hostId: a.id,
+                ip: a.ip,
+                port: a.port,
+                username: a.username,
+                isCleaningUp: c.isCleaningUp,
                 connNull: !conn,
-                sshConnNull: !sshConn,
+                sshConnNull: !c.sshConn,
               },
             );
-            ws.send(
+            c.ws.send(
               JSON.stringify({
                 type: "error",
                 message:
                   "SSH connection was closed before terminal could be created",
               }),
             );
-            if (currentSessionId) {
-              sessionManager.destroySession(currentSessionId);
-              currentSessionId = null;
+            if (c.currentSessionId) {
+              c.sessionManager.destroySession(c.currentSessionId);
+              c.currentSessionId = null;
             }
-            cleanupAuthState(connectionTimeout);
+            cleanupAuthState(a.connectionTimeout);
             return;
           }
 
-          isShellInitializing = true;
-          isConnecting = false;
-          isConnected = true;
+          c.isShellInitializing = true;
+          c.isConnecting = false;
+          c.isConnected = true;
 
-          if (!sshConn) {
-            sshLogger.error(
+          if (!c.sshConn) {
+            c.sshLogger.error(
               "SSH connection became null right before shell creation",
               {
                 operation: "ssh_shell",
-                hostId: id,
+                hostId: a.id,
               },
             );
-            ws.send(
+            c.ws.send(
               JSON.stringify({
                 type: "error",
                 message: "SSH connection lost during setup",
               }),
             );
-            isShellInitializing = false;
-            if (currentSessionId) {
-              sessionManager.destroySession(currentSessionId);
-              currentSessionId = null;
+            c.isShellInitializing = false;
+            if (c.currentSessionId) {
+              c.sessionManager.destroySession(c.currentSessionId);
+              c.currentSessionId = null;
             }
-            cleanupAuthState(connectionTimeout);
+            cleanupAuthState(a.connectionTimeout);
             return;
           }
 
-          sshLogger.info("Creating shell", {
+          c.sshLogger.info("Creating shell", {
             operation: "ssh_shell_start",
-            hostId: id,
-            ip,
-            port,
-            username,
+            hostId: a.id,
+            ip: a.ip,
+            port: a.port,
+            username: a.username,
           });
 
           let shellCallbackReceived = false;
           const shellTimeout = setTimeout(() => {
-            if (!shellCallbackReceived && isShellInitializing) {
-              sshLogger.error(
+            if (!shellCallbackReceived && c.isShellInitializing) {
+              c.sshLogger.error(
                 "Shell creation timeout - no response from server",
                 {
                   operation: "ssh_shell_timeout",
-                  hostId: id,
-                  ip,
-                  port,
-                  username,
+                  hostId: a.id,
+                  ip: a.ip,
+                  port: a.port,
+                  username: a.username,
                 },
               );
-              isShellInitializing = false;
-              ws.send(
+              c.isShellInitializing = false;
+              c.ws.send(
                 JSON.stringify({
                   type: "error",
                   message:
                     "Shell creation timeout. The server may not support interactive shells or the connection was interrupted.",
                 }),
               );
-              if (currentSessionId) {
-                sessionManager.destroySession(currentSessionId);
-                currentSessionId = null;
+              if (c.currentSessionId) {
+                c.sessionManager.destroySession(c.currentSessionId);
+                c.currentSessionId = null;
               }
-              cleanupAuthState(connectionTimeout);
+              cleanupAuthState(a.connectionTimeout);
             }
           }, 15000);
 
-          if (x11Display) {
-            const stopX11 = bridgeX11(conn as never, x11Display, (error) =>
-              sshLogger.warn("X11 channel could not reach the X server", {
+          if (a.x11Display) {
+            const stopX11 = bridgeX11(conn as never, a.x11Display, (error) =>
+              c.sshLogger.warn("X11 channel could not reach the X server", {
                 operation: "ssh_x11",
-                hostId: id,
+                hostId: a.id,
                 error: getErrorMessage(error),
               }),
             );
@@ -2472,72 +2443,72 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               cols: data.cols,
               term: "xterm-256color",
             } as PseudoTtyOptions,
-            x11Display
-              ? { x11: { single: false, screen: x11Display.screen } }
+            a.x11Display
+              ? { x11: { single: false, screen: a.x11Display.screen } }
               : {},
-            bind((err: Error | undefined, stream: ClientChannel) => {
+            c.bind((err: Error | undefined, stream: ClientChannel) => {
               shellCallbackReceived = true;
               clearTimeout(shellTimeout);
-              isShellInitializing = false;
+              c.isShellInitializing = false;
 
               if (err) {
-                sshLogger.error("Shell error", err, {
+                c.sshLogger.error("Shell error", err, {
                   operation: "ssh_shell",
-                  hostId: id,
-                  ip,
-                  port,
-                  username,
+                  hostId: a.id,
+                  ip: a.ip,
+                  port: a.port,
+                  username: a.username,
                 });
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "error",
                     message: "Shell error: " + err.message,
                   }),
                 );
-                if (currentSessionId) {
-                  sessionManager.destroySession(currentSessionId);
-                  currentSessionId = null;
+                if (c.currentSessionId) {
+                  c.sessionManager.destroySession(c.currentSessionId);
+                  c.currentSessionId = null;
                 }
-                cleanupAuthState(connectionTimeout);
+                cleanupAuthState(a.connectionTimeout);
                 return;
               }
 
-              sshStream = stream;
+              c.sshStream = stream;
               // Keys go out at once, like OpenSSH does for a terminal.
-              sshConn?.setNoDelay(true);
-              sshLogger.success("Terminal shell channel opened", {
+              c.sshConn?.setNoDelay(true);
+              c.sshLogger.success("Terminal shell channel opened", {
                 operation: "terminal_shell_opened",
-                sessionId,
-                userId,
-                hostId: id,
+                sessionId: c.sessionId,
+                userId: c.userId,
+                hostId: a.id,
                 termType: "xterm-256color",
               });
 
-              if (currentSessionId) {
-                sessionManager.setSSHState(
-                  currentSessionId,
-                  sshConn!,
+              if (c.currentSessionId) {
+                c.sessionManager.setSSHState(
+                  c.currentSessionId,
+                  c.sshConn!,
                   stream,
-                  lastJumpClient,
+                  c.lastJumpClient,
                 );
-                sessionManager.attachWs(currentSessionId, userId, ws);
+                c.sessionManager.attachWs(c.currentSessionId, c.userId, c.ws);
 
-                ws.send(
+                c.ws.send(
                   JSON.stringify({
                     type: "sessionCreated",
-                    sessionId: currentSessionId,
+                    sessionId: c.currentSessionId,
                   }),
                 );
 
-                sshLogger.info("Session ready for persistence", {
+                c.sshLogger.info("Session ready for persistence", {
                   operation: "session_ready",
-                  sessionId: currentSessionId,
-                  userId,
-                  hostId: id,
+                  sessionId: c.currentSessionId,
+                  userId: c.userId,
+                  hostId: a.id,
                 });
               }
 
-              const boundSessionId = currentSessionId;
+              const boundSessionId = c.currentSessionId;
               // A single TCP/SSH packet boundary can split a multi-byte UTF-8
               // character (e.g. the box-drawing glyphs mc/htop use for borders).
               // Buffer.toString("utf-8") on each chunk independently replaces the
@@ -2547,7 +2518,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               const decoder = new StringDecoder("utf-8");
               const zmodem = new ZmodemGate();
               zmodem.enable(data.zmodem === true);
-              if (boundSessionId) zmodemGates.set(boundSessionId, zmodem);
+              if (boundSessionId) c.zmodemGates.set(boundSessionId, zmodem);
 
               stream.on("data", (chunk: Buffer) => {
                 const parts = zmodem.split(chunk);
@@ -2555,12 +2526,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 if (parts.binary) {
                   // Only the owner's tab runs the transfer, and it never goes
                   // into the replay buffer or a recording.
-                  sessionManager.broadcast(
+                  c.sessionManager.broadcast(
                     boundSessionId!,
                     { type: "zdata", data: parts.binary.toString("base64") },
                     (participant) => participant.isOwner,
                   );
-                  sessionManager.applyBackpressure(boundSessionId!, stream);
+                  c.sessionManager.applyBackpressure(boundSessionId!, stream);
                 }
               });
 
@@ -2570,26 +2541,26 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
 
                   if (!utf8String) return;
 
-                  const session = sessionManager.getSession(boundSessionId);
+                  const session = c.sessionManager.getSession(boundSessionId);
                   if (session) {
-                    sessionManager.bufferOutput(boundSessionId!, utf8String);
-                    sessionManager.broadcast(boundSessionId!, {
+                    c.sessionManager.bufferOutput(boundSessionId!, utf8String);
+                    c.sessionManager.broadcast(boundSessionId!, {
                       type: "data",
                       data: utf8String,
                     });
-                    sessionManager.applyBackpressure(boundSessionId!, stream);
+                    c.sessionManager.applyBackpressure(boundSessionId!, stream);
                   }
                 } catch (error) {
-                  sshLogger.error("Error encoding terminal data", error, {
+                  c.sshLogger.error("Error encoding terminal data", error, {
                     operation: "terminal_data_encoding",
-                    hostId: id,
+                    hostId: a.id,
                     dataLength: data.length,
                   });
                   const fallback = data.toString("latin1");
-                  const session = sessionManager.getSession(boundSessionId);
+                  const session = c.sessionManager.getSession(boundSessionId);
                   if (session) {
-                    sessionManager.bufferOutput(boundSessionId!, fallback);
-                    sessionManager.broadcast(boundSessionId!, {
+                    c.sessionManager.bufferOutput(boundSessionId!, fallback);
+                    c.sessionManager.broadcast(boundSessionId!, {
                       type: "data",
                       data: fallback,
                     });
@@ -2598,16 +2569,16 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               };
 
               stream.on("close", (code: number | null) => {
-                if (boundSessionId) zmodemGates.delete(boundSessionId);
-                const session = sessionManager.getSession(boundSessionId);
+                if (boundSessionId) c.zmodemGates.delete(boundSessionId);
+                const session = c.sessionManager.getSession(boundSessionId);
                 if (session) {
                   if (code != null) {
-                    sessionManager.broadcast(boundSessionId!, {
+                    c.sessionManager.broadcast(boundSessionId!, {
                       type: "session_ended",
                       code,
                     });
                   } else {
-                    sessionManager.broadcast(boundSessionId!, {
+                    c.sessionManager.broadcast(boundSessionId!, {
                       type: "disconnected",
                       message: "Connection lost",
                       graceful: true,
@@ -2615,43 +2586,43 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                   }
                 }
                 if (boundSessionId) {
-                  sessionManager.destroySession(boundSessionId);
-                  if (currentSessionId === boundSessionId) {
-                    currentSessionId = null;
+                  c.sessionManager.destroySession(boundSessionId);
+                  if (c.currentSessionId === boundSessionId) {
+                    c.currentSessionId = null;
                   }
                 }
               });
 
               stream.on("error", (err: Error) => {
-                sshLogger.error("SSH stream error", err, {
+                c.sshLogger.error("SSH stream error", err, {
                   operation: "ssh_stream",
-                  hostId: id,
-                  ip,
-                  port,
-                  username,
+                  hostId: a.id,
+                  ip: a.ip,
+                  port: a.port,
+                  username: a.username,
                 });
-                const session = sessionManager.getSession(boundSessionId);
+                const session = c.sessionManager.getSession(boundSessionId);
                 if (session) {
-                  sessionManager.broadcast(boundSessionId!, {
+                  c.sessionManager.broadcast(boundSessionId!, {
                     type: "error",
                     message: "SSH stream error: " + err.message,
                   });
                 }
               });
 
-              const autoTmux = autoTmuxEnabled;
+              const autoTmux = a.autoTmuxEnabled;
 
               // Helper to run initialPath/executeCommand after the shell
               // (or tmux session) is ready
               const runPostShellCommands = (delay: number) => {
                 setTimeout(() => {
-                  if (initialPath && initialPath.trim() !== "") {
-                    const cdCommand = cdCommandFor(initialPath);
+                  if (a.initialPath && a.initialPath.trim() !== "") {
+                    const cdCommand = cdCommandFor(a.initialPath);
                     if (cdCommand) stream.write(cdCommand);
                   }
-                  if (executeCommand && executeCommand.trim() !== "") {
+                  if (a.executeCommand && a.executeCommand.trim() !== "") {
                     setTimeout(() => {
-                      stream.write(`${executeCommand}\r`);
+                      stream.write(`${a.executeCommand}\r`);
                     }, 300);
                   }
                 }, delay);
@@ -2660,38 +2631,38 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               // The tmux service is another plugin's, reached asynchronously.
               void (async () => {
                 const tmux =
-                  (tmuxAttachSession || autoTmux) && conn
-                    ? await deps.getTmux().catch(() => null)
+                  (a.tmuxAttachSession || autoTmux) && conn
+                    ? await c.deps.getTmux().catch(() => null)
                     : null;
                 const shell = tmuxHandle(conn, stream);
-                if (tmuxAttachSession && conn && tmux) {
+                if (a.tmuxAttachSession && conn && tmux) {
                   // Direct attach (tmux monitor): the session is known to exist, so
                   // skip detection and reuse the same path as the manual
                   // "tmux_attach" websocket message.
                   void tmux
                     .attachOrCreate(
                       shell,
-                      tmuxAttachSession,
+                      a.tmuxAttachSession,
                       undefined,
-                      serverHostId ?? id,
+                      a.serverHostId ?? a.id,
                     )
                     .catch(() => {});
                   {
-                    const session = sessionManager.getSession(boundSessionId);
+                    const session = c.sessionManager.getSession(boundSessionId);
                     if (session) {
-                      session.tmuxSessionName = tmuxAttachSession;
+                      session.tmuxSessionName = a.tmuxAttachSession;
                       session.tmuxSessionCreated = null;
                     }
                   }
-                  sshLogger.info("Attached to requested tmux session", {
+                  c.sshLogger.info("Attached to requested tmux session", {
                     operation: "tmux_direct_attach",
-                    sessionName: tmuxAttachSession,
-                    hostId: id,
+                    sessionName: a.tmuxAttachSession,
+                    hostId: a.id,
                   });
-                  ws.send(
+                  c.ws.send(
                     JSON.stringify({
                       type: "tmux_session_attached",
-                      sessionName: tmuxAttachSession,
+                      sessionName: a.tmuxAttachSession,
                     }),
                   );
                 } else if (autoTmux && conn && tmux) {
@@ -2700,21 +2671,21 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                       const detection = await tmux.detect(shell);
                       // A tab whose session ended goes back to the tmux
                       // session it was showing, however many the host has.
-                      const previous = tmuxReattach
-                        ? findTmuxSession(detection.sessions, tmuxReattach)
+                      const previous = a.tmuxReattach
+                        ? findTmuxSession(detection.sessions, a.tmuxReattach)
                         : null;
                       const plan = previous
                         ? "attach"
                         : planTmuxAttach(
                             detection.sessions,
-                            autoTmuxAskWhenOne,
+                            a.autoTmuxAskWhenOne,
                           );
                       if (!detection.available) {
-                        sshLogger.warn("tmux not found on remote host", {
+                        c.sshLogger.warn("tmux not found on remote host", {
                           operation: "tmux_detection",
-                          hostId: id,
+                          hostId: a.id,
                         });
-                        ws.send(
+                        c.ws.send(
                           JSON.stringify({
                             type: "tmux_unavailable",
                             message:
@@ -2723,13 +2694,13 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                         );
                         runPostShellCommands(0);
                       } else if (plan === "create") {
-                        const newName = `termix-${id}-${Date.now().toString(36).slice(-4)}`;
+                        const newName = `termix-${a.id}-${Date.now().toString(36).slice(-4)}`;
                         void tmux
                           .attachOrCreate(
                             shell,
                             undefined,
                             newName,
-                            serverHostId ?? id,
+                            a.serverHostId ?? a.id,
                           )
                           .catch(() => {});
                         const confirmed = await tmux.waitForSession(
@@ -2742,17 +2713,17 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                           confirmed,
                         );
                         const session =
-                          sessionManager.getSession(boundSessionId);
+                          c.sessionManager.getSession(boundSessionId);
                         if (session) {
                           session.tmuxSessionName = confirmed;
                           session.tmuxSessionCreated = created ?? null;
                         }
-                        sshLogger.info("Created new tmux session", {
+                        c.sshLogger.info("Created new tmux session", {
                           operation: "tmux_new_session",
                           sessionName: confirmed,
-                          hostId: id,
+                          hostId: a.id,
                         });
-                        ws.send(
+                        c.ws.send(
                           JSON.stringify({
                             type: "tmux_session_created",
                             sessionName: confirmed,
@@ -2768,16 +2739,16 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                             shell,
                             sessionName,
                             undefined,
-                            serverHostId ?? id,
+                            a.serverHostId ?? a.id,
                           )
                           .catch(() => {});
                         const session =
-                          sessionManager.getSession(boundSessionId);
+                          c.sessionManager.getSession(boundSessionId);
                         if (session) {
                           session.tmuxSessionName = sessionName;
                           session.tmuxSessionCreated = target.created ?? null;
                         }
-                        sshLogger.info(
+                        c.sshLogger.info(
                           previous
                             ? "Reattached to the tab's tmux session"
                             : "Auto-attached to the only tmux session",
@@ -2786,10 +2757,10 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                               ? "tmux_reattach"
                               : "tmux_auto_attach",
                             sessionName,
-                            hostId: id,
+                            hostId: a.id,
                           },
                         );
-                        ws.send(
+                        c.ws.send(
                           JSON.stringify({
                             type: "tmux_session_attached",
                             sessionName,
@@ -2799,15 +2770,15 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                         // Reattaching: the session has its own state, so
                         // initialPath/executeCommand are not re-run in it.
                       } else {
-                        sshLogger.info(
+                        c.sshLogger.info(
                           "Multiple tmux sessions found, sending list to frontend",
                           {
                             operation: "tmux_sessions_available",
                             sessions: detection.sessions,
-                            hostId: id,
+                            hostId: a.id,
                           },
                         );
-                        ws.send(
+                        c.ws.send(
                           JSON.stringify({
                             type: "tmux_sessions_available",
                             sessions: detection.sessions,
@@ -2816,9 +2787,9 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                         // Commands deferred until user picks a session
                       }
                     } catch (error) {
-                      sshLogger.error("tmux detection failed", error, {
+                      c.sshLogger.error("tmux detection failed", error, {
                         operation: "tmux_detection_error",
-                        hostId: id,
+                        hostId: a.id,
                       });
                       // Fallback: run commands in plain shell
                       runPostShellCommands(0);
@@ -2832,7 +2803,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
 
               // Only a brand new shell runs the post connect setup. A
               // reattach or a joined share must not type it again.
-              ws.send(
+              c.ws.send(
                 JSON.stringify({
                   type: "connected",
                   message: "SSH connected",
@@ -2840,83 +2811,89 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 }),
               );
 
-              if (id && userId) {
+              if (a.id && c.userId) {
                 const hostName =
-                  resolvedHostData?.userId === userId &&
-                  typeof resolvedHostData?.name === "string" &&
-                  resolvedHostData.name
-                    ? resolvedHostData.name
-                    : `${username}@${ip}:${port}`;
-                void asSessionOwner(async () => {
-                  try {
-                    await ctx.events.emit("host.login", {
-                      hostId: id,
-                      userId,
-                      sshUser: username,
-                      fromIp: connection.clientIp,
-                    });
-                  } catch (error) {
-                    sshLogger.warn("Failed to dispatch login event", {
-                      operation: "login_event_dispatch_error",
-                      hostId: id,
+                  a.resolvedHostData?.userId === c.userId &&
+                  typeof a.resolvedHostData?.name === "string" &&
+                  a.resolvedHostData.name
+                    ? a.resolvedHostData.name
+                    : `${a.username}@${a.ip}:${a.port}`;
+                void c
+                  .asSessionOwner(async () => {
+                    try {
+                      await c.ctx.events.emit("host.login", {
+                        hostId: a.id,
+                        userId: c.userId,
+                        sshUser: a.username,
+                        fromIp: c.connection.clientIp,
+                      });
+                    } catch (error) {
+                      c.sshLogger.warn("Failed to dispatch login event", {
+                        operation: "login_event_dispatch_error",
+                        hostId: a.id,
+                        error: getErrorMessage(error),
+                      });
+                    }
+                    await c.ctx.hosts.recordActivity(
+                      a.id,
+                      "terminal",
+                      hostName,
+                    );
+                  })
+                  .catch((error) => {
+                    c.sshLogger.warn("Failed to log terminal activity", {
+                      operation: "activity_log_error",
+                      userId: c.userId,
+                      hostId: a.id,
                       error: getErrorMessage(error),
                     });
-                  }
-                  await ctx.hosts.recordActivity(id, "terminal", hostName);
-                }).catch((error) => {
-                  sshLogger.warn("Failed to log terminal activity", {
-                    operation: "activity_log_error",
-                    userId,
-                    hostId: id,
-                    error: getErrorMessage(error),
                   });
-                });
               }
             }),
           );
         }),
       );
 
-      sshConn.on(
+      c.sshConn.on(
         "error",
-        bind(async (err: Error) => {
-          clearTimeout(connectionTimeout);
+        c.bind(async (err: Error) => {
+          clearTimeout(a.connectionTimeout);
 
-          sendLog("error", "error", `Connection error: ${err.message}`);
+          a.sendLog("error", "error", `Connection error: ${err.message}`);
 
-          sshLogger.error("SSH connection error", err, {
+          c.sshLogger.error("SSH connection error", err, {
             operation: "ssh_connect",
-            hostId: id,
-            ip,
-            port,
-            username,
-            authType: resolvedCredentials.authType,
-            browserSignInId,
-            isKeyboardInteractive,
-            hasKeyboardInteractiveFinish: !!keyboardInteractiveFinish,
+            hostId: a.id,
+            ip: a.ip,
+            port: a.port,
+            username: a.username,
+            authType: a.resolvedCredentials.authType,
+            browserSignInId: c.browserSignInId,
+            isKeyboardInteractive: c.isKeyboardInteractive,
+            hasKeyboardInteractiveFinish: !!c.keyboardInteractiveFinish,
           });
 
           // The provider decides what an auth failure means: clear a cached
           // certificate and ask for a new sign-in, retry once, or give up with
           // its own message.
-          const followUp = await authFollowUp(prepared?.onAuthFailed, {
+          const followUp = await authFollowUp(a.prepared?.onAuthFailed, {
             error: err,
-            retries: authRetries,
-            canRetry: !connectConfig.sock && !bannerHoldPending,
-            methodNotAvailable: authMethodNotAvailable,
+            retries: a.authRetries,
+            canRetry: !a.connectConfig.sock && !a.bannerHoldPending,
+            methodNotAvailable: a.authMethodNotAvailable,
           });
 
           if (followUp?.status === "interaction-required") {
-            if (currentSessionId) {
-              sessionManager.destroySession(currentSessionId);
-              currentSessionId = null;
+            if (c.currentSessionId) {
+              c.sessionManager.destroySession(c.currentSessionId);
+              c.currentSessionId = null;
             }
-            cleanupAuthState(connectionTimeout);
-            sendLog("auth", "error", followUp.message);
-            ws.send(
+            cleanupAuthState(a.connectionTimeout);
+            a.sendLog("auth", "error", followUp.message);
+            c.ws.send(
               JSON.stringify({
                 type: `${followUp.interaction}_auth_required`,
-                hostId: id,
+                hostId: a.id,
                 message: followUp.message,
               }),
             );
@@ -2927,18 +2904,18 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             err.message.includes("Cannot parse privateKey") &&
             err.message.includes("no passphrase")
           ) {
-            sendLog(
+            a.sendLog(
               "auth",
               "error",
               "SSH key is encrypted but no passphrase was provided",
             );
-            isAwaitingAuthCredentials = true;
-            if (currentSessionId) {
-              sessionManager.destroySession(currentSessionId);
-              currentSessionId = null;
+            c.isAwaitingAuthCredentials = true;
+            if (c.currentSessionId) {
+              c.sessionManager.destroySession(c.currentSessionId);
+              c.currentSessionId = null;
             }
-            cleanupAuthState(connectionTimeout);
-            ws.send(
+            cleanupAuthState(a.connectionTimeout);
+            c.ws.send(
               JSON.stringify({
                 type: "passphrase_required",
                 message:
@@ -2949,59 +2926,59 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           }
 
           if (followUp?.status === "retry") {
-            authRetries++;
-            sendLog("auth", "info", followUp.message);
-            sshLogger.info("Retrying SSH auth with provider changes", {
+            a.authRetries++;
+            a.sendLog("auth", "info", followUp.message);
+            c.sshLogger.info("Retrying SSH auth with provider changes", {
               operation: "ssh_auth_retry",
-              hostId: id,
-              userId,
+              hostId: a.id,
+              userId: c.userId,
             });
 
-            clearTimeout(connectionTimeout);
-            connectionTimeout = setTimeout(
-              onConnectionTimeout,
-              (connectConfig.readyTimeout as number | undefined) ?? 120000,
+            clearTimeout(a.connectionTimeout);
+            a.connectionTimeout = setTimeout(
+              a.onConnectionTimeout,
+              (a.connectConfig.readyTimeout as number | undefined) ?? 120000,
             );
 
-            Object.assign(connectConfig, followUp.patch);
+            Object.assign(a.connectConfig, followUp.patch);
 
             // ssh2's connect() ends an open socket and reconnects on close, keeping
             // every listener attached, so the same client can be reused here.
-            isAuthRetrying = true;
-            sshConn.connect(connectConfig);
+            a.isAuthRetrying = true;
+            c.sshConn.connect(a.connectConfig);
             return;
           }
 
           if (followUp?.status === "error") {
-            sendLog("auth", "error", followUp.message);
-            if (currentSessionId) {
-              sessionManager.destroySession(currentSessionId);
-              currentSessionId = null;
+            a.sendLog("auth", "error", followUp.message);
+            if (c.currentSessionId) {
+              c.sessionManager.destroySession(c.currentSessionId);
+              c.currentSessionId = null;
             }
-            cleanupAuthState(connectionTimeout);
-            ws.send(
+            cleanupAuthState(a.connectionTimeout);
+            c.ws.send(
               JSON.stringify({ type: "error", message: followUp.message }),
             );
             return;
           }
 
           if (
-            authMethodNotAvailable &&
-            resolvedCredentials.authType === "none" &&
-            !isKeyboardInteractive
+            a.authMethodNotAvailable &&
+            a.resolvedCredentials.authType === "none" &&
+            !c.isKeyboardInteractive
           ) {
-            sendLog(
+            a.sendLog(
               "auth",
               "error",
               "Server does not support keyboard-interactive authentication",
             );
-            isAwaitingAuthCredentials = true;
-            if (currentSessionId) {
-              sessionManager.destroySession(currentSessionId);
-              currentSessionId = null;
+            c.isAwaitingAuthCredentials = true;
+            if (c.currentSessionId) {
+              c.sessionManager.destroySession(c.currentSessionId);
+              c.currentSessionId = null;
             }
-            cleanupAuthState(connectionTimeout);
-            ws.send(
+            cleanupAuthState(a.connectionTimeout);
+            c.ws.send(
               JSON.stringify({
                 type: "auth_method_not_available",
                 message:
@@ -3012,19 +2989,19 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           }
 
           if (
-            resolvedCredentials.authType === "none" &&
+            a.resolvedCredentials.authType === "none" &&
             err.message.includes(
               "All configured authentication methods failed",
             ) &&
-            !isKeyboardInteractive
+            !c.isKeyboardInteractive
           ) {
-            isAwaitingAuthCredentials = true;
-            if (currentSessionId) {
-              sessionManager.destroySession(currentSessionId);
-              currentSessionId = null;
+            c.isAwaitingAuthCredentials = true;
+            if (c.currentSessionId) {
+              c.sessionManager.destroySession(c.currentSessionId);
+              c.currentSessionId = null;
             }
-            cleanupAuthState(connectionTimeout);
-            ws.send(
+            cleanupAuthState(a.connectionTimeout);
+            c.ws.send(
               JSON.stringify({
                 type: "auth_method_not_available",
                 message:
@@ -3035,15 +3012,15 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           }
 
           if (
-            isKeyboardInteractive &&
-            keyboardInteractiveFinish &&
+            c.isKeyboardInteractive &&
+            c.keyboardInteractiveFinish &&
             err.message.includes("All configured authentication methods failed")
           ) {
-            sshLogger.warn(
+            c.sshLogger.warn(
               "Authentication error during keyboard-interactive - SKIPPING cleanup, waiting for user response",
               {
                 operation: "ssh_error_during_keyboard_interactive_skip_cleanup",
-                hostId: id,
+                hostId: a.id,
                 error: err.message,
               },
             );
@@ -3051,9 +3028,9 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             return;
           }
 
-          sshLogger.error("Proceeding with cleanup after error", {
+          c.sshLogger.error("Proceeding with cleanup after error", {
             operation: "ssh_error_cleanup",
-            hostId: id,
+            hostId: a.id,
             error: err.message,
           });
 
@@ -3061,16 +3038,16 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             err.message.includes("authentication") ||
             err.message.includes("Authentication")
           ) {
-            authLogger.error("SSH authentication failed", err, {
+            c.authLogger.error("SSH authentication failed", err, {
               operation: "terminal_ssh_auth_failed",
-              sessionId,
-              userId,
-              hostId: id,
-              authType: resolvedCredentials.authType,
+              sessionId: c.sessionId,
+              userId: c.userId,
+              hostId: a.id,
+              authType: a.resolvedCredentials.authType,
             });
-            sendLog("auth", "error", `Authentication failed: ${err.message}`);
+            a.sendLog("auth", "error", `Authentication failed: ${err.message}`);
           } else {
-            sendLog("error", "error", `Connection failed: ${err.message}`);
+            a.sendLog("error", "error", `Connection failed: ${err.message}`);
           }
 
           let errorMessage = "SSH error: " + err.message;
@@ -3093,7 +3070,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             errorMessage =
               "SSH error: Connection refused. The server may not be running or the port may be incorrect.";
           } else if (err.message.includes("ENETUNREACH")) {
-            const isIPv6 = ip && ip.includes(":");
+            const isIPv6 = a.ip && a.ip.includes(":");
             errorMessage = isIPv6
               ? "SSH error: Network unreachable. IPv6 may not be available in this environment. If running in Docker, enable IPv6 in the Docker daemon and network configuration."
               : "SSH error: Network unreachable. Check your network configuration and routing.";
@@ -3114,64 +3091,64 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               "SSH error: Authentication failed. Please check your username and password/key.";
           }
 
-          ws.send(JSON.stringify({ type: "error", message: errorMessage }));
-          if (currentSessionId) {
-            sessionManager.destroySession(currentSessionId);
-            currentSessionId = null;
+          c.ws.send(JSON.stringify({ type: "error", message: errorMessage }));
+          if (c.currentSessionId) {
+            c.sessionManager.destroySession(c.currentSessionId);
+            c.currentSessionId = null;
           }
-          cleanupAuthState(connectionTimeout);
+          cleanupAuthState(a.connectionTimeout);
         }),
       );
 
-      sshConn.on(
+      c.sshConn.on(
         "close",
-        bind(() => {
+        c.bind(() => {
           // The +password retry ends the socket before reconnecting; that close is
           // part of the retry, not a disconnect.
-          if (isAuthRetrying) {
+          if (a.isAuthRetrying) {
             return;
           }
 
-          clearOnlineStatus?.();
-          clearOnlineStatus = null;
+          a.clearOnlineStatus?.();
+          a.clearOnlineStatus = null;
 
-          clearTimeout(connectionTimeout);
-          sshLogger.info("SSH connection closed", {
+          clearTimeout(a.connectionTimeout);
+          c.sshLogger.info("SSH connection closed", {
             operation: "terminal_ssh_disconnected",
-            sessionId,
-            userId,
-            hostId: id,
+            sessionId: c.sessionId,
+            userId: c.userId,
+            hostId: a.id,
           });
 
-          if (isDuplicateConnDiscarded) {
-            cleanupAuthState(connectionTimeout);
+          if (c.isDuplicateConnDiscarded) {
+            cleanupAuthState(a.connectionTimeout);
             return;
           }
 
-          if (isAwaitingAuthCredentials) {
-            if (currentSessionId) {
-              sessionManager.destroySession(currentSessionId);
-              currentSessionId = null;
+          if (c.isAwaitingAuthCredentials) {
+            if (c.currentSessionId) {
+              c.sessionManager.destroySession(c.currentSessionId);
+              c.currentSessionId = null;
             }
-            cleanupAuthState(connectionTimeout);
+            cleanupAuthState(a.connectionTimeout);
             return;
           }
 
-          if (isShellInitializing || (isConnected && !sshStream)) {
-            sshLogger.warn(
+          if (c.isShellInitializing || (c.isConnected && !c.sshStream)) {
+            c.sshLogger.warn(
               "SSH connection closed during shell initialization",
               {
                 operation: "ssh_close_during_init",
-                hostId: id,
-                ip,
-                port,
-                username,
-                isShellInitializing,
-                hasStream: !!sshStream,
+                hostId: a.id,
+                ip: a.ip,
+                port: a.port,
+                username: a.username,
+                isShellInitializing: c.isShellInitializing,
+                hasStream: !!c.sshStream,
               },
             );
-            if (ws.readyState === WebSocket.OPEN) {
-              ws.send(
+            if (c.ws.readyState === WebSocket.OPEN) {
+              c.ws.send(
                 JSON.stringify({
                   type: "error",
                   message:
@@ -3180,8 +3157,8 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               );
             }
           } else {
-            if (ws.readyState === WebSocket.OPEN) {
-              ws.send(
+            if (c.ws.readyState === WebSocket.OPEN) {
+              c.ws.send(
                 JSON.stringify({
                   type: "disconnected",
                   message: "Connection closed",
@@ -3189,32 +3166,32 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               );
             }
           }
-          if (currentSessionId) {
-            sessionManager.destroySession(currentSessionId);
-            currentSessionId = null;
+          if (c.currentSessionId) {
+            c.sessionManager.destroySession(c.currentSessionId);
+            c.currentSessionId = null;
           }
-          cleanupAuthState(connectionTimeout);
+          cleanupAuthState(a.connectionTimeout);
         }),
       );
 
-      const sshAuthManager = new SSHAuthManager({
-        ssh: ctx.ssh,
-        log: sshLogger,
-        userId,
-        ws,
-        hostId: id || 0,
-        isKeyboardInteractive,
-        keyboardInteractiveFinish,
-        totpPromptSent,
-        browserSignInId,
-        totpTimeout,
-        browserSignInTimeout,
+      a.sshAuthManager = new SSHAuthManager({
+        ssh: c.ctx.ssh,
+        log: c.sshLogger,
+        userId: c.userId,
+        ws: c.ws,
+        hostId: a.id || 0,
+        isKeyboardInteractive: c.isKeyboardInteractive,
+        keyboardInteractiveFinish: c.keyboardInteractiveFinish,
+        totpPromptSent: c.totpPromptSent,
+        browserSignInId: c.browserSignInId,
+        totpTimeout: c.totpTimeout,
+        browserSignInTimeout: c.browserSignInTimeout,
         totpAttempts: 0,
       });
 
-      sshConn.on(
+      c.sshConn.on(
         "keyboard-interactive",
-        bind(
+        c.bind(
           async (
             name: string,
             instructions: string,
@@ -3222,46 +3199,47 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             prompts: Array<{ prompt: string; echo: boolean }>,
             finish: (responses: string[]) => void,
           ) => {
-            if (connectionTimeout) {
-              clearTimeout(connectionTimeout);
+            if (a.connectionTimeout) {
+              clearTimeout(a.connectionTimeout);
             }
 
-            await sshAuthManager.handleKeyboardInteractive(
+            await a.sshAuthManager.handleKeyboardInteractive(
               name,
               instructions,
               instructionsLang,
               prompts,
               finish,
-              resolvedCredentials as unknown as Parameters<
-                typeof sshAuthManager.handleKeyboardInteractive
+              a.resolvedCredentials as unknown as Parameters<
+                typeof a.sshAuthManager.handleKeyboardInteractive
               >[5],
               // The resolved host carries the plugin host settings that
               // keyboard-interactive handlers read.
-              connectTarget ?? hostConfig,
+              a.connectTarget ?? a.hostConfig,
             );
 
-            isKeyboardInteractive =
-              sshAuthManager.context.isKeyboardInteractive;
-            keyboardInteractiveFinish =
-              sshAuthManager.context.keyboardInteractiveFinish;
-            totpPromptSent = sshAuthManager.context.totpPromptSent;
-            browserSignInId = sshAuthManager.context.browserSignInId;
-            totpTimeout = sshAuthManager.context.totpTimeout;
-            browserSignInTimeout = sshAuthManager.context.browserSignInTimeout;
+            c.isKeyboardInteractive =
+              a.sshAuthManager.context.isKeyboardInteractive;
+            c.keyboardInteractiveFinish =
+              a.sshAuthManager.context.keyboardInteractiveFinish;
+            c.totpPromptSent = a.sshAuthManager.context.totpPromptSent;
+            c.browserSignInId = a.sshAuthManager.context.browserSignInId;
+            c.totpTimeout = a.sshAuthManager.context.totpTimeout;
+            c.browserSignInTimeout =
+              a.sshAuthManager.context.browserSignInTimeout;
           },
         ),
       );
 
-      const effectiveAuthType =
-        resolvedCredentials.authType ||
-        (resolvedCredentials.key
+      a.effectiveAuthType =
+        a.resolvedCredentials.authType ||
+        (a.resolvedCredentials.key
           ? "key"
-          : resolvedCredentials.password
+          : a.resolvedCredentials.password
             ? "password"
             : undefined);
-      if (!effectiveAuthType) {
-        sshLogger.error("No valid authentication method provided");
-        ws.send(
+      if (!a.effectiveAuthType) {
+        c.sshLogger.error("No valid authentication method provided");
+        c.ws.send(
           JSON.stringify({
             type: "error",
             message: "No valid authentication method provided",
@@ -3270,54 +3248,56 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         return;
       }
 
-      connectTarget = {
-        ...(resolvedHostData ?? {}),
-        id: serverHostId ?? id,
-        ip,
-        port,
-        username,
-        userId: hostConfig.userId,
-        authType: effectiveAuthType,
-        password: resolvedCredentials.password,
-        key: resolvedCredentials.key,
-        keyPassword: resolvedCredentials.keyPassword,
-        keyType: resolvedCredentials.keyType,
-        certPublicKey: resolvedCredentials.certPublicKey,
+      a.connectTarget = {
+        ...(a.resolvedHostData ?? {}),
+        id: a.serverHostId ?? a.id,
+        ip: a.ip,
+        port: a.port,
+        username: a.username,
+        userId: a.hostConfig.userId,
+        authType: a.effectiveAuthType,
+        password: a.resolvedCredentials.password,
+        key: a.resolvedCredentials.key,
+        keyPassword: a.resolvedCredentials.keyPassword,
+        keyType: a.resolvedCredentials.keyType,
+        certPublicKey: a.resolvedCredentials.certPublicKey,
         // An unsaved host's credential is read by core on the server.
-        ...(resolvedHostData || !credentialId ? {} : { credentialId }),
-        forceKeyboardInteractive: hostConfig.forceKeyboardInteractive,
-        sshOptions: hostConfig.sshOptions,
-        jumpHosts: hostConfig.jumpHosts,
-        useSocks5: hostConfig.useSocks5,
-        socks5Host: hostConfig.socks5Host,
-        socks5Port: hostConfig.socks5Port,
-        socks5Username: hostConfig.socks5Username,
-        socks5Password: hostConfig.socks5Password,
-        socks5ProxyChain: hostConfig.socks5ProxyChain,
-        portKnockSequence: hostConfig.portKnockSequence,
+        ...(a.resolvedHostData || !a.credentialId
+          ? {}
+          : { credentialId: a.credentialId }),
+        forceKeyboardInteractive: a.hostConfig.forceKeyboardInteractive,
+        sshOptions: a.hostConfig.sshOptions,
+        jumpHosts: a.hostConfig.jumpHosts,
+        useSocks5: a.hostConfig.useSocks5,
+        socks5Host: a.hostConfig.socks5Host,
+        socks5Port: a.hostConfig.socks5Port,
+        socks5Username: a.hostConfig.socks5Username,
+        socks5Password: a.hostConfig.socks5Password,
+        socks5ProxyChain: a.hostConfig.socks5ProxyChain,
+        portKnockSequence: a.hostConfig.portKnockSequence,
       } as PluginSshHost;
 
-      const built = await ctx.ssh.prepare(connectTarget, {
+      a.built = await c.ctx.ssh.prepare(a.connectTarget, {
         purpose: "terminal",
         profile: "terminal",
-        client: sshConn,
-        serverHostId: serverHostId ?? undefined,
-        hostKeySocket: ws,
+        client: c.sshConn,
+        serverHostId: a.serverHostId ?? undefined,
+        hostKeySocket: c.ws,
         interactive: true,
-        log: (level, message) => sendLog("auth", level, message),
+        log: (level, message) => a.sendLog("auth", level, message),
       });
-      const connectConfig = built.config;
+      a.connectConfig = a.built.config;
       // DNS was resolved above, and skipped when jump hosts do it instead.
-      connectConfig.host = connectHost;
-      prepared = built;
+      a.connectConfig.host = a.connectHost;
+      a.prepared = a.built;
 
-      if (built.outcome.status !== "ready") {
-        const outcome = built.outcome;
+      if (a.built.outcome.status !== "ready") {
+        const outcome = a.built.outcome;
         if (outcome.status === "interaction-required") {
-          ws.send(
+          c.ws.send(
             JSON.stringify({
               type: `${outcome.interaction}_auth_required`,
-              hostId: id,
+              hostId: a.id,
             }),
           );
           return;
@@ -3326,14 +3306,14 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           outcome.status === "error" &&
           outcome.code === "passphrase-required"
         ) {
-          sendLog(
+          a.sendLog(
             "auth",
             "error",
             "SSH key is encrypted but no passphrase was provided",
           );
-          isAwaitingAuthCredentials = true;
-          cleanupAuthState(connectionTimeout);
-          ws.send(
+          c.isAwaitingAuthCredentials = true;
+          cleanupAuthState(a.connectionTimeout);
+          c.ws.send(
             JSON.stringify({
               type: "passphrase_required",
               message: outcome.message,
@@ -3345,12 +3325,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         if (
           outcome.status === "error" &&
           outcome.code === "missing-secret" &&
-          (effectiveAuthType === "password" || effectiveAuthType === "key")
+          (a.effectiveAuthType === "password" || a.effectiveAuthType === "key")
         ) {
-          sendLog("auth", "error", outcome.message);
-          isAwaitingAuthCredentials = true;
-          cleanupAuthState(connectionTimeout);
-          ws.send(
+          a.sendLog("auth", "error", outcome.message);
+          c.isAwaitingAuthCredentials = true;
+          cleanupAuthState(a.connectionTimeout);
+          c.ws.send(
             JSON.stringify({
               type: "auth_method_not_available",
               reason: "missing_secret",
@@ -3369,52 +3349,52 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           outcome.status === "error" &&
           (access.code === "access-required" || access.code === "access-denied")
         ) {
-          sendLog("auth", "error", outcome.message);
-          cleanupAuthState(connectionTimeout);
-          ws.send(
+          a.sendLog("auth", "error", outcome.message);
+          cleanupAuthState(a.connectionTimeout);
+          c.ws.send(
             JSON.stringify({
               type: "access_required",
               code: access.code,
               message: outcome.message,
               requestTab: access.requestTab ?? null,
               requestKind: access.requestKind ?? null,
-              hostId: id,
+              hostId: a.id,
             }),
           );
           return;
         }
-        sshLogger.error("SSH auth could not be prepared", {
+        c.sshLogger.error("SSH auth could not be prepared", {
           operation: "terminal_auth_prepare",
-          hostId: id,
-          authType: effectiveAuthType,
+          hostId: a.id,
+          authType: a.effectiveAuthType,
           error: outcome.message,
         });
-        sendLog("auth", "error", outcome.message);
-        ws.send(JSON.stringify({ type: "error", message: outcome.message }));
+        a.sendLog("auth", "error", outcome.message);
+        c.ws.send(JSON.stringify({ type: "error", message: outcome.message }));
         return;
       }
 
-      if (hostConfig.sshOptions?.agentForwarding) {
-        if (connectConfig.privateKey) {
+      if (a.hostConfig.sshOptions?.agentForwarding) {
+        if (a.connectConfig.privateKey) {
           try {
             const parsed = ssh2Utils.parseKey(
-              connectConfig.privateKey as Buffer,
-              connectConfig.passphrase as string | undefined,
+              a.connectConfig.privateKey as Buffer,
+              a.connectConfig.passphrase as string | undefined,
             );
             if (parsed && !(parsed instanceof Error)) {
-              connectConfig.agent = new MemoryAgent(parsed);
-              connectConfig.agentForward = true;
-              sendLog("auth", "info", "SSH agent forwarding enabled");
+              a.connectConfig.agent = new MemoryAgent(parsed);
+              a.connectConfig.agentForward = true;
+              a.sendLog("auth", "info", "SSH agent forwarding enabled");
             }
           } catch {
-            sshLogger.warn("Failed to set up agent forwarding", {
+            c.sshLogger.warn("Failed to set up agent forwarding", {
               operation: "agent_forward_setup",
-              hostId: id,
+              hostId: a.id,
             });
           }
-        } else if (connectConfig.agent) {
-          connectConfig.agentForward = true;
-          sendLog(
+        } else if (a.connectConfig.agent) {
+          a.connectConfig.agentForward = true;
+          a.sendLog(
             "auth",
             "info",
             "SSH agent forwarding enabled (external agent)",
@@ -3422,37 +3402,37 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         }
       }
 
-      const proxyChain = Array.isArray(connectTarget.socks5ProxyChain)
-        ? connectTarget.socks5ProxyChain
+      a.proxyChain = Array.isArray(a.connectTarget.socks5ProxyChain)
+        ? a.connectTarget.socks5ProxyChain
         : [];
-      const viaProxy =
-        !!connectTarget.useSocks5 &&
-        (!!connectTarget.socks5Host || proxyChain.length > 0);
+      a.viaProxy =
+        !!a.connectTarget.useSocks5 &&
+        (!!a.connectTarget.socks5Host || a.proxyChain.length > 0);
 
       // A jump host asking for TOTP or input uses the same messages as the
       // target host, answered through totp_response / password_response.
-      const jumpHostPrompt: PluginSshPromptChannel = {
+      a.jumpHostPrompt = {
         ask: (request) =>
           new Promise((resolve) => {
             if (
               (request.kind !== "totp" && request.kind !== "input") ||
-              ws.readyState !== WebSocket.OPEN
+              c.ws.readyState !== WebSocket.OPEN
             ) {
               resolve(null);
               return;
             }
-            if (totpTimeout) clearTimeout(totpTimeout);
-            totpTimeout = setTimeout(() => {
-              keyboardInteractiveFinish = null;
-              totpPromptSent = false;
+            if (c.totpTimeout) clearTimeout(c.totpTimeout);
+            c.totpTimeout = setTimeout(() => {
+              c.keyboardInteractiveFinish = null;
+              c.totpPromptSent = false;
               resolve(null);
             }, 180000);
-            keyboardInteractiveFinish = (answers) =>
+            c.keyboardInteractiveFinish = (answers) =>
               resolve((answers[0] ?? "").trim());
             if (request.kind === "totp") {
-              totpPromptSent = true;
-              sendLog("auth", "info", "Jump host TOTP verification required");
-              ws.send(
+              c.totpPromptSent = true;
+              a.sendLog("auth", "info", "Jump host TOTP verification required");
+              c.ws.send(
                 JSON.stringify(
                   request.retry
                     ? { type: "totp_retry" }
@@ -3460,7 +3440,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 ),
               );
             } else {
-              ws.send(
+              c.ws.send(
                 JSON.stringify({
                   type: "password_required",
                   prompt: request.prompt,
@@ -3472,23 +3452,22 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           }),
       };
 
-      let transport: Awaited<ReturnType<typeof ctx.ssh.openTransport>>;
       try {
         if (
-          cloudflareTunnelEnabled &&
-          deps.cloudflareClaims?.(connectTarget.id)
+          a.cloudflareTunnelEnabled &&
+          c.deps.cloudflareClaims?.(a.connectTarget.id)
         ) {
-          sendLog(
+          a.sendLog(
             "handshake",
             "info",
             "Connecting through the host's Cloudflare Zero Trust Tunnel",
           );
-        } else if (cloudflareTunnelEnabled) {
+        } else if (a.cloudflareTunnelEnabled) {
           const cfEndpoint = normalizeCloudflareEndpoint(
-            cfTunnelHostname || ip,
-            cfTunnelPort || 443,
+            a.cfTunnelHostname || a.ip,
+            a.cfTunnelPort || 443,
           );
-          sendLog(
+          a.sendLog(
             "handshake",
             "info",
             `Connecting to Cloudflare Zero Trust Tunnel for ${cfEndpoint.hostname}:${cfEndpoint.port}`,
@@ -3496,28 +3475,32 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           const cfStream = await createCloudflareTunnelStream({
             hostname: cfEndpoint.hostname,
             port: cfEndpoint.port,
-            clientId: cfTunnelClientId,
-            clientSecret: cfTunnelClientSecret,
-            log: (level, message) => sendLog("handshake", level, message),
+            clientId: a.cfTunnelClientId,
+            clientSecret: a.cfTunnelClientSecret,
+            log: (level, message) => a.sendLog("handshake", level, message),
           });
-          connectConfig.sock = cfStream;
+          a.connectConfig.sock = cfStream;
         }
 
-        transport = await ctx.ssh.openTransport(connectTarget, connectConfig, {
-          // Resolved above, or deliberately left to the jump host.
-          resolveDns: false,
-          log: (level, message) => sendLog("handshake", level, message),
-          prompt: jumpHostPrompt,
-        });
+        a.transport = await c.ctx.ssh.openTransport(
+          a.connectTarget,
+          a.connectConfig,
+          {
+            // Resolved above, or deliberately left to the jump host.
+            resolveDns: false,
+            log: (level, message) => a.sendLog("handshake", level, message),
+            prompt: a.jumpHostPrompt,
+          },
+        );
       } catch (error) {
-        sshLogger.error("SSH transport failed", error, {
+        c.sshLogger.error("SSH transport failed", error, {
           operation: "ssh_transport",
-          hostId: id,
-          ip,
-          port,
-          cloudflareTunnel: cloudflareTunnelEnabled,
+          hostId: a.id,
+          ip: a.ip,
+          port: a.port,
+          cloudflareTunnel: a.cloudflareTunnelEnabled,
         });
-        ws.send(
+        c.ws.send(
           JSON.stringify({
             type: "error",
             message:
@@ -3526,17 +3509,17 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 : getErrorMessage(error),
           }),
         );
-        if (currentSessionId) {
-          sessionManager.destroySession(currentSessionId);
-          currentSessionId = null;
+        if (c.currentSessionId) {
+          c.sessionManager.destroySession(c.currentSessionId);
+          c.currentSessionId = null;
         }
-        cleanupAuthState(connectionTimeout);
+        cleanupAuthState(a.connectionTimeout);
         return;
       }
       // Core may have opened a stream that ssh2 never gets. Close it and
       // ignore its late error, or the error would crash the process.
-      const dropTransport = () => {
-        const sock = connectConfig.sock as
+      a.dropTransport = () => {
+        const sock = a.connectConfig.sock as
           | {
               on?: (event: "error", listener: () => void) => unknown;
               destroy?: () => void;
@@ -3544,24 +3527,24 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           | undefined;
         sock?.on?.("error", () => {});
         sock?.destroy?.();
-        (transport.jumpClient as SSHClientType | null)?.end();
+        (a.transport.jumpClient as SSHClientType | null)?.end();
       };
-      if (dnsFailure && transport.via === "direct") {
-        const error = dnsFailure;
-        dropTransport();
-        sshLogger.error("SSH hostname resolution failed", error, {
+      if (a.dnsFailure && a.transport.via === "direct") {
+        const error = a.dnsFailure;
+        a.dropTransport();
+        c.sshLogger.error("SSH hostname resolution failed", error, {
           operation: "terminal_dns_resolve",
-          hostId: id,
-          ip,
-          port,
+          hostId: a.id,
+          ip: a.ip,
+          port: a.port,
           transient: isRetriableDnsError(error),
         });
-        sendLog(
+        a.sendLog(
           "dns",
           "error",
-          `DNS resolution failed for ${ip}: ${getErrorMessage(error)}`,
+          `DNS resolution failed for ${a.ip}: ${getErrorMessage(error)}`,
         );
-        ws.send(
+        c.ws.send(
           JSON.stringify({
             type: "error",
             message: isRetriableDnsError(error)
@@ -3569,49 +3552,49 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               : "SSH error: Could not resolve hostname from the Termix server container.",
           }),
         );
-        if (currentSessionId) {
-          sessionManager.destroySession(currentSessionId);
-          currentSessionId = null;
+        if (c.currentSessionId) {
+          c.sessionManager.destroySession(c.currentSessionId);
+          c.currentSessionId = null;
         }
-        cleanupAuthState(connectionTimeout);
+        cleanupAuthState(a.connectionTimeout);
         return;
       }
-      if (ws.readyState !== WebSocket.OPEN) {
-        dropTransport();
-        clearTimeout(connectionTimeout);
+      if (c.ws.readyState !== WebSocket.OPEN) {
+        a.dropTransport();
+        clearTimeout(a.connectionTimeout);
         return;
       }
-      lastJumpClient = transport.jumpClient as SSHClientType | null;
+      c.lastJumpClient = a.transport.jumpClient as SSHClientType | null;
 
-      const viaType = cloudflareTunnelEnabled
+      a.viaType = a.cloudflareTunnelEnabled
         ? "cloudflare_tunnel"
-        : transport.via;
+        : a.transport.via;
 
-      sendLog(
+      a.sendLog(
         "handshake",
         "info",
-        cloudflareTunnelEnabled
+        a.cloudflareTunnelEnabled
           ? "Starting SSH session over Cloudflare Tunnel"
-          : transport.via === "jump"
+          : a.transport.via === "jump"
             ? "Starting SSH session through jump host" +
-              (viaProxy ? " (via proxy)" : "")
-            : transport.via === "proxy"
+              (a.viaProxy ? " (via proxy)" : "")
+            : a.transport.via === "proxy"
               ? "Starting SSH session (via proxy)"
               : "Starting SSH session",
       );
-      sendLog("auth", "info", `Authenticating as ${username}`);
-      sshLogger.info("Initiating SSH connection", {
+      a.sendLog("auth", "info", `Authenticating as ${a.username}`);
+      c.sshLogger.info("Initiating SSH connection", {
         operation: "terminal_ssh_connect_attempt",
-        sessionId,
-        userId,
-        hostId: id,
-        ip,
-        port,
-        username,
-        authType: resolvedCredentials.authType,
-        via: viaType,
+        sessionId: c.sessionId,
+        userId: c.userId,
+        hostId: a.id,
+        ip: a.ip,
+        port: a.port,
+        username: a.username,
+        authType: a.resolvedCredentials.authType,
+        via: a.viaType,
       });
-      sshConn.connect(connectConfig);
+      c.sshConn.connect(a.connectConfig);
     }
 
     function handleResize(data: ResizeData) {
@@ -3620,12 +3603,13 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
       if (!cols || !rows) return;
 
       const resizeStream =
-        sessionManager.getSession(currentSessionId)?.sshStream ?? sshStream;
+        c.sessionManager.getSession(c.currentSessionId)?.sshStream ??
+        c.sshStream;
       if (resizeStream && resizeStream.setWindow) {
         resizeStream.setWindow(rows, cols, rows, cols);
-        const session = sessionManager.getSession(currentSessionId);
+        const session = c.sessionManager.getSession(c.currentSessionId);
         if (session) {
-          sessionManager.resizeSession(session.id, cols, rows);
+          c.sessionManager.resizeSession(session.id, cols, rows);
         }
       }
     }
@@ -3635,23 +3619,23 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         clearTimeout(timeoutId);
       }
 
-      if (totpTimeout) {
-        clearTimeout(totpTimeout);
-        totpTimeout = null;
+      if (c.totpTimeout) {
+        clearTimeout(c.totpTimeout);
+        c.totpTimeout = null;
       }
 
-      if (browserSignInTimeout) {
-        clearTimeout(browserSignInTimeout);
-        browserSignInTimeout = null;
+      if (c.browserSignInTimeout) {
+        clearTimeout(c.browserSignInTimeout);
+        c.browserSignInTimeout = null;
       }
 
-      sshStream = null;
-      sshConn = null;
-      lastJumpClient = null;
+      c.sshStream = null;
+      c.sshConn = null;
+      c.lastJumpClient = null;
 
       resetConnectionState();
-      isCleaningUp = false;
-      isAwaitingAuthCredentials = false;
+      c.isCleaningUp = false;
+      c.isAwaitingAuthCredentials = false;
     }
 
     // Note: PTY-level keepalive (writing \x00 to the stream) was removed.

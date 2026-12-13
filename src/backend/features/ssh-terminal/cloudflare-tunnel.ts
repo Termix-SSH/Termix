@@ -240,7 +240,7 @@ function createWebSocketTunnelStream(options: {
   });
 }
 
-interface TunnelSettings {
+export interface TunnelSettings {
   enabled: boolean;
   hostname: string;
   port: number;
