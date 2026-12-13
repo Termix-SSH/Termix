@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { icons } from "lucide-react";
+import { hasPluginIcon, PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { cn } from "@/lib/utils";
 import type { DataBar, DataStat, DataTone, DataValue } from "./data-value";
 
@@ -57,8 +57,9 @@ function colorStyle(
 }
 
 function ValueIcon({ name }: { name?: string }) {
-  const Icon = name ? icons[name as keyof typeof icons] : undefined;
-  return Icon ? <Icon className="size-3 shrink-0" aria-hidden /> : null;
+  return name && hasPluginIcon(name) ? (
+    <PluginIcon name={name} className="size-3 shrink-0" aria-hidden />
+  ) : null;
 }
 
 export type IconGlyphSize = "compact" | "large";
@@ -76,10 +77,12 @@ export function IconGlyph({
   className?: string;
 }) {
   const large = size === "large";
-  const Icon = value.icon ? icons[value.icon as keyof typeof icons] : undefined;
-  const CornerIcon = value.corner?.icon
-    ? icons[value.corner.icon as keyof typeof icons]
-    : undefined;
+  const iconName =
+    value.icon && hasPluginIcon(value.icon) ? value.icon : undefined;
+  const cornerName =
+    value.corner?.icon && hasPluginIcon(value.corner.icon)
+      ? value.corner.icon
+      : undefined;
   const corner = value.corner;
   return (
     <span
@@ -100,8 +103,12 @@ export function IconGlyph({
           draggable={false}
           className="size-full object-contain"
         />
-      ) : Icon ? (
-        <Icon className={large ? "size-5" : "size-3.5"} aria-hidden />
+      ) : iconName ? (
+        <PluginIcon
+          name={iconName}
+          className={large ? "size-5" : "size-3.5"}
+          aria-hidden
+        />
       ) : (
         <span
           className={cn(
@@ -122,8 +129,8 @@ export function IconGlyph({
           style={colorStyle(corner.color, "icon")}
           aria-hidden
         >
-          {CornerIcon ? (
-            <CornerIcon className="size-full" />
+          {cornerName ? (
+            <PluginIcon name={cornerName} className="size-full" />
           ) : (
             <span
               className={cn(
