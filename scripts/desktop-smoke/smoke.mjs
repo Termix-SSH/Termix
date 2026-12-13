@@ -262,6 +262,9 @@ if (ready) {
     }
     const marker = "termix" + randomUUID().replaceAll("-", "");
     const frame = await until(async () => {
+      // The built-in terminal draws in the page, plugin terminals in a frame.
+      if (await page.locator(".xterm:visible").first().isVisible())
+        return { attached: page.mainFrame() };
       const urls = await page
         .locator("iframe[data-plugin-frame]:visible")
         .evaluateAll((nodes) => nodes.map((n) => n.src));
@@ -291,7 +294,7 @@ if (ready) {
     });
     if (frame.target)
       return typeInTerminal(frame.target, page.keyboard, marker);
-    await frame.attached.locator(".xterm").click();
+    await frame.attached.locator(".xterm:visible").first().click();
     await page.keyboard.type("echo " + marker);
     await page.keyboard.press("Enter");
     await until(async () =>
