@@ -8,7 +8,7 @@ import { useOptionalConnectionLog } from "@/ssh/connection-log/ConnectionLogCont
 import { useSurfaceClose } from "@/components/surface/surface-scope.tsx";
 import type { ConnectionStatus } from "@/components/connection/connection-status.ts";
 
-export interface ConnectionUnavailable {
+interface ConnectionUnavailable {
   title: string;
   hint?: string;
   /** Another way forward, like opening the host editor. */

@@ -92,7 +92,7 @@ export function setAllPluginChannels(
   });
 }
 
-export const MAX_CHANGELOG_BYTES = 512 * 1024;
+const MAX_CHANGELOG_BYTES = 512 * 1024;
 
 /** A registry version's Markdown notes, parsed. Undefined when empty. */
 export function readReleaseNotes(
@@ -126,7 +126,7 @@ export async function getPluginChangelog(
   }
 }
 
-export async function directorySize(dir: string): Promise<number> {
+async function directorySize(dir: string): Promise<number> {
   let total = 0;
   let entries: fs.Dirent[];
   try {
@@ -144,7 +144,7 @@ export async function directorySize(dir: string): Promise<number> {
   return total;
 }
 
-export interface PluginDataSummary {
+interface PluginDataSummary {
   tables: Array<{ name: string; rows: number | null }>;
   kvKeys: number;
   settings: { admin: number; user: number; host: number; secret: number };

@@ -6,17 +6,6 @@
 
 export type GridColSpan = 1 | 2 | 3;
 
-export interface GridSlot {
-  /** Stable card identifier (the consumer's card id). */
-  id: string;
-  /** Global order across the masonry; column placement is derived from order. */
-  order: number;
-  /** Tile width in grid columns (the "tetris" piece width). */
-  colSpan: GridColSpan;
-  /** Fixed pixel height, or null for content/auto height. */
-  height: number | null;
-}
-
 /** Catalog entry describing an addable card, used by the edit-mode Add tray. */
 export interface GridCardCatalogEntry {
   id: string;

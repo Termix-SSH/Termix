@@ -51,9 +51,9 @@ import {
 
 /** 50 MB, the most nginx lets through to /plugins. */
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
-export const UPLOAD_TTL_MS = 30 * 60_000;
+const UPLOAD_TTL_MS = 30 * 60_000;
 
-export interface StagedUpload {
+interface StagedUpload {
   file: string;
   manifest: PluginManifest;
   expiresAt: number;
@@ -61,7 +61,7 @@ export interface StagedUpload {
   official: boolean;
 }
 
-export const uploads = new Map<string, StagedUpload>();
+const uploads = new Map<string, StagedUpload>();
 
 export async function clearUploads(now = Infinity): Promise<void> {
   for (const [token, upload] of uploads) {
@@ -71,7 +71,7 @@ export async function clearUploads(now = Infinity): Promise<void> {
   }
 }
 
-export interface UploadPreview {
+interface UploadPreview {
   token: string;
   id: string;
   name: string;
@@ -109,7 +109,7 @@ export function checkUploadSignature(
   return { official: result.tier === "official" };
 }
 
-export async function assertUploadsAllowed(): Promise<void> {
+async function assertUploadsAllowed(): Promise<void> {
   if (!(await getDeveloperMode())) {
     throw new PluginManageError(
       "Installing from a file needs developer mode",
@@ -169,7 +169,7 @@ export function validateUpload(buffer: Buffer): PluginManifest {
  * officially signed file may also fill in a plugin whose code is missing, like
  * one that was on but could not be downloaded.
  */
-export async function assertReplaceable(
+async function assertReplaceable(
   pluginId: string,
   official = false,
 ): Promise<string | null> {
@@ -327,7 +327,7 @@ export function installUpload(
  * and start again after. `prepare` runs once the plugin is stopped, for work
  * that needs its files out of use.
  */
-export async function reloadBundledUnlocked(
+async function reloadBundledUnlocked(
   pluginId: string,
   prepare?: (previous: LoadedPlugin | undefined) => Promise<void>,
 ): Promise<{ id: string; version: string; state: string }> {

@@ -64,7 +64,7 @@ import {
 } from "./state.js";
 import { checkUploadSignature, validateUpload } from "./upload.js";
 
-export function unreachable(error: unknown): PluginManageError {
+function unreachable(error: unknown): PluginManageError {
   return new PluginManageError(
     `Could not reach the plugin registry: ${
       error instanceof Error ? error.message : String(error)
@@ -74,7 +74,7 @@ export function unreachable(error: unknown): PluginManageError {
   );
 }
 
-export async function requireRelease(
+async function requireRelease(
   pluginId: string,
   version: string | undefined,
   channel: PluginChannel,
@@ -175,7 +175,7 @@ export async function loadOfficialMirror(
 }
 
 /** What a registry install is recorded as. */
-export function tierFor(plugin: LoadedPlugin, source: RegistrySource): string {
+function tierFor(plugin: LoadedPlugin, source: RegistrySource): string {
   if (source.tier === "official" && plugin.source === "bundled") {
     return "bundled";
   }
@@ -183,7 +183,7 @@ export function tierFor(plugin: LoadedPlugin, source: RegistrySource): string {
 }
 
 /** The version to hold at: an explicit pick that is not the newest. */
-export function pinFor(
+function pinFor(
   release: RegistryVersion,
   latest: RegistryVersion | null,
   requested: string | undefined,
@@ -274,7 +274,7 @@ export function installPlugin(
   });
 }
 
-export interface BringBackOptions {
+interface BringBackOptions {
   /** The version it ran before. Tried first, then the newest that runs here. */
   version?: string;
   /** A signed .tmxplug from the old plugins file, instead of the registry. */
@@ -382,7 +382,7 @@ export function switchPluginRegistry(
   return serialized(() => updateUnlocked(pluginId, options, true));
 }
 
-export async function updateUnlocked(
+async function updateUnlocked(
   pluginId: string,
   options: InstallOptions,
   switching = false,
@@ -487,7 +487,7 @@ export async function updateUnlocked(
 }
 
 /** A switch goes only along a signed hand off, one way or back. */
-export async function assertSwitch(
+async function assertSwitch(
   pluginId: string,
   from: string,
   to: string,
@@ -523,7 +523,7 @@ export async function assertSwitch(
 }
 
 /** A revoked release would only fail to start, so refuse it up front. */
-export function assertNotRevoked(
+function assertNotRevoked(
   pluginId: string,
   release: RegistryVersion,
   source: RegistrySource,
@@ -540,7 +540,7 @@ export function assertNotRevoked(
  * Switching to another copy must not leave tables it does not know about:
  * every migration this server applied must be in the new file.
  */
-export async function assertNoNewerData(
+async function assertNoNewerData(
   pluginId: string,
   file: string,
 ): Promise<void> {
@@ -569,7 +569,7 @@ export async function assertNoNewerData(
   }
 }
 
-export interface UpdateAllResult {
+interface UpdateAllResult {
   updated: Array<{ id: string; version: string }>;
   needsReview: Array<{ id: string; capabilities: string[] }>;
   failed: Array<{ id: string; error: string }>;
@@ -621,7 +621,7 @@ export function uninstallPlugin(
 }
 
 /** uninstallPlugin for a caller already inside serialized(). */
-export async function uninstallPluginUnlocked(
+async function uninstallPluginUnlocked(
   pluginId: string,
 ): Promise<{ id: string; removed: { tables: string[]; kvKeys: number } }> {
   if (!ID_PATTERN.test(pluginId)) {

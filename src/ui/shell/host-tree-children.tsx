@@ -17,7 +17,7 @@ interface HostTreeChild {
   data?: Record<string, unknown>;
 }
 
-export interface HostTreeChildrenResult {
+interface HostTreeChildrenResult {
   items: HostTreeChild[];
   loading?: boolean;
   error?: string;
@@ -118,24 +118,4 @@ export function hostTreeChildrenReporter(
     useEffect(() => () => report(null), [report]);
     return null;
   };
-}
-
-export function hostTreeChildrenFor(
-  all: HostTreeChildrenDef[],
-  host: Host,
-): HostTreeChildrenDef[] {
-  return all.filter((provider) => {
-    try {
-      return provider.when(host);
-    } catch {
-      return false;
-    }
-  });
-}
-
-export interface HostTreeChildrenGroup {
-  providerId: string;
-  pluginId?: string;
-  titleKey?: string;
-  result: HostTreeChildrenResult | null;
 }

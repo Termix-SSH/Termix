@@ -64,7 +64,7 @@ export function pluginName(manifestJson: string, fallback: string): string {
 }
 
 /** Audit line for a change a held request applied after its wait. */
-export async function auditAppliedPluginChange(
+async function auditAppliedPluginChange(
   userId: string,
   action: string,
   pluginId: string,

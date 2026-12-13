@@ -1,17 +1,5 @@
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
-import {
-  formatConsoleArgs,
-  installPageCapture,
-  resetFrameCapture,
-} from "@/diagnostics/capture";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { formatConsoleArgs, installPageCapture } from "@/diagnostics/capture";
 import {
   captureSnapshot,
   LIMITS,
@@ -112,7 +100,6 @@ describe("page capture", () => {
 });
 
 describe("frames", () => {
-  afterEach(() => resetFrameCapture());
   it("tags frame lines with the connection's plugin and caps them", () => {
     receiveFrameDiag("docker", {
       console: [

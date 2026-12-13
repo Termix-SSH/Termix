@@ -121,7 +121,7 @@ const IDLE_CHECK_MS = 5_000;
 /** A frame that called the shell this recently is still working. */
 export const FRAME_BUSY_MS = 3_000;
 /** Idle background frames kept at once; the least recently used stop first. */
-export const MAX_IDLE_FRAMES = 4;
+const MAX_IDLE_FRAMES = 4;
 /** Registrations a fresh frame did not report again by then are dropped. */
 const STALE_GRACE_MS = 1_500;
 /**

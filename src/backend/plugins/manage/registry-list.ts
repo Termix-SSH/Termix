@@ -39,7 +39,7 @@ import {
 } from "./common.js";
 import { readReleaseNotes } from "./options.js";
 
-export interface RegistryListingSource {
+interface RegistryListingSource {
   id: string;
   name: string;
   tier: RegistryTier;
@@ -49,7 +49,7 @@ export interface RegistryListingSource {
   plugins: number;
 }
 
-export interface RegistryListing {
+interface RegistryListing {
   /** The official registry, kept for older clients. */
   registry: ReturnType<typeof getRegistryStatus> & { id: string };
   /** Every registry read for this listing, official first. */
@@ -106,7 +106,7 @@ export interface RegistryListing {
   }>;
 }
 
-export interface ListedAdoption {
+interface ListedAdoption {
   registryId: string;
   repository: string;
   developer: string;
@@ -306,7 +306,7 @@ export async function listRegistry(
  * newest release. Their registry is read even when it is off in the list,
  * since the admin only installs from it by pressing Switch.
  */
-export async function listAdoptions(
+async function listAdoptions(
   officialById: ReadonlyMap<string, RegistryPlugin>,
   records: ReadonlyMap<string, { registryId?: string | null }>,
 ): Promise<Map<string, ListedAdoption>> {

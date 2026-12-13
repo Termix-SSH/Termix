@@ -53,7 +53,7 @@ export async function removeArtifactFiles(
  * With the admin wait on, dangerous capabilities are not granted at install
  * or update: they wait as one held change. Returns the ones held back.
  */
-export async function holdDangerousGrants(
+async function holdDangerousGrants(
   plugin: LoadedPlugin,
   missing: string[],
   userId: string,
@@ -109,7 +109,7 @@ export async function grantDeclared(
   invalidatePluginPermissionCache(plugin.id);
 }
 
-export type SwapSource =
+type SwapSource =
   | {
       release: RegistryVersion;
       source: RegistrySource;
@@ -221,7 +221,7 @@ export async function swapIn(
   }
 }
 
-export async function restorePrevious(
+async function restorePrevious(
   pluginId: string,
   previousArtifact: string | undefined,
   backupDir: string,
@@ -388,9 +388,9 @@ export function dependentChain(
 }
 
 /** Marks a plugin that was turned off only because a dependency was. */
-export const STOPPED_WITH = "stopped with ";
+const STOPPED_WITH = "stopped with ";
 
-export async function stoppedWith(pluginId: string): Promise<string[]> {
+async function stoppedWith(pluginId: string): Promise<string[]> {
   const { createCurrentPluginRepository } = await repos();
   const marker = STOPPED_WITH + pluginId;
   return (await createCurrentPluginRepository().listAll())
@@ -400,7 +400,7 @@ export async function stoppedWith(pluginId: string): Promise<string[]> {
     .map((record) => record.id);
 }
 
-export interface StateChangePlan {
+interface StateChangePlan {
   enable: string[];
   disable: string[];
   missing: string[];
@@ -456,7 +456,7 @@ export function setPluginState(
 }
 
 /** setPluginState for a caller already inside serialized(). */
-export async function setPluginStateUnlocked(
+async function setPluginStateUnlocked(
   pluginId: string,
   enabled: boolean,
 ): Promise<StateChangePlan & { state: string }> {

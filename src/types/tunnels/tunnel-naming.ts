@@ -4,7 +4,7 @@
  */
 
 /** A host's saved server tunnel: `<hostId>::<index>::<label>::<port>::<endpoint>::<port>`. */
-export function buildTunnelName(
+function buildTunnelName(
   hostId: number | string,
   tunnelIndex: number,
   hostLabel: string,

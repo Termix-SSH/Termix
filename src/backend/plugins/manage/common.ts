@@ -10,7 +10,7 @@ import { getBundledPluginsDir, getPluginsDir } from "../paths.js";
 import { parsePluginChannel } from "../registry-index.js";
 import { loadCustomRegistryKeys } from "../registries.js";
 
-export const UNINSTALLED_KEY = "plugins_uninstalled";
+const UNINSTALLED_KEY = "plugins_uninstalled";
 export const DEVELOPER_MODE_KEY = "plugins_developer_mode";
 /** Installed from a file with no registry signature behind it. Never cleared. */
 export const UNVERIFIED_TIER = "unverified";
@@ -37,7 +37,7 @@ export function assertNotBuiltIn(pluginId: string): void {
   }
 }
 
-export let queue: Promise<unknown> = Promise.resolve();
+let queue: Promise<unknown> = Promise.resolve();
 
 /** One change at a time: dependencies make concurrent changes unsafe. */
 export function serialized<T>(fn: () => Promise<T>): Promise<T> {
@@ -131,7 +131,7 @@ export function isBundledOnDisk(pluginId: string): boolean {
 }
 
 /** Whether `target` is a folder strictly inside `root`. */
-export function isStrictlyInside(root: string, target: string): boolean {
+function isStrictlyInside(root: string, target: string): boolean {
   const relative = path.relative(path.resolve(root), path.resolve(target));
   return (
     relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative)

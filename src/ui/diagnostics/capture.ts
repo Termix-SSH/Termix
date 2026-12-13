@@ -1,8 +1,7 @@
 /**
  * Hooks that record console output, errors, CSP violations, requests and
  * sockets for a diagnostics report. The page installs them before anything
- * else runs; plugin frames install the console and error part and send what
- * they see to the shell. Every hook calls through to the real thing.
+ * else runs. Every hook calls through to the real thing.
  */
 import { redactData, redactUrl } from "./redact";
 import {
@@ -334,46 +333,4 @@ export function installPageCapture(
   hookFetch(target);
   hookXhr(target);
   hookWebSocket(target);
-}
-
-/** One batch a frame sends to the shell. */
-export interface FrameDiagBatch {
-  console?: Array<{ level: string; text: string; at: string }>;
-  errors?: Array<Omit<ErrorEntry, "source">>;
-}
-
-const FRAME_BATCH_MAX = 50;
-const FRAME_FLUSH_MS = 1000;
-let frameQueue: FrameDiagBatch = { console: [], errors: [] };
-let frameSend: ((batch: FrameDiagBatch) => void) | null = null;
-let frameTimer: ReturnType<typeof setTimeout> | null = null;
-
-function flushFrame() {
-  frameTimer = null;
-  if (!frameSend) return;
-  const batch: FrameDiagBatch = {
-    console: frameQueue.console!.splice(0, FRAME_BATCH_MAX),
-    errors: frameQueue.errors!.splice(0, FRAME_BATCH_MAX),
-  };
-  if (batch.console!.length || batch.errors!.length) {
-    try {
-      frameSend(batch);
-    } catch {
-      // The shell went away; nothing to do.
-    }
-  }
-  if (frameQueue.console!.length || frameQueue.errors!.length) scheduleFrame();
-}
-
-function scheduleFrame() {
-  if (frameTimer || !frameSend) return;
-  frameTimer = setTimeout(flushFrame, FRAME_FLUSH_MS);
-}
-
-/** Test seam. */
-export function resetFrameCapture(): void {
-  frameQueue = { console: [], errors: [] };
-  frameSend = null;
-  if (frameTimer) clearTimeout(frameTimer);
-  frameTimer = null;
 }

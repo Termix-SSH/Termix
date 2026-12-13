@@ -9,7 +9,7 @@ type Slot = HostMetricsLayout["slots"][number];
 export type PlacedSlot = Slot & { x: number; y: number; w: number };
 
 /** A card on the grid. x and w are columns, y and h are unscaled px. */
-export interface Box {
+interface Box {
   id: string;
   x: number;
   y: number;
