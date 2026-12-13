@@ -5,16 +5,18 @@ import os from "os";
 import path from "path";
 import { randomUUID } from "crypto";
 import {
-  REMOTE_FILE_DIR,
   REMOTE_IMAGE_DIR,
-  remoteFileWriteTimeoutMs,
   selectImageStorageMode,
-  storeFileViaSftp,
   storeImageLocally,
   storeImageViaSftp,
   TerminalImageStorageError,
   type ImageSftpClient,
 } from "../../../../features/ssh-terminal/images/image-storage.js";
+import {
+  REMOTE_FILE_DIR,
+  remoteFileWriteTimeoutMs,
+  storeFileViaSftp,
+} from "../../../../features/ssh-terminal/images/remote-file-storage.js";
 import type { TerminalImageStorageSettings } from "../../../../features/ssh-terminal/images/image-storage-settings.js";
 
 const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47]);

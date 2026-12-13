@@ -13,11 +13,11 @@ import { readImageStorageSettings } from "./settings.js";
 import {
   selectImageStorageMode,
   probeLocalImageVisibility,
-  storeFileViaSftp,
   TerminalImageStorageError,
   type ImageSftpClient,
   type TerminalImageStorageErrorCode,
 } from "./images/image-storage.js";
+import { storeFileViaSftp } from "./images/remote-file-storage.js";
 
 /** How the file upload route reports a storage error. */
 const FILE_STORAGE_ERRORS: Partial<
