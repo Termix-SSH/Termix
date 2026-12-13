@@ -98,6 +98,19 @@ export interface TerminalSocketDeps {
   cloudflareClaims?: (hostId: number) => boolean;
 }
 
+/** What every socket of one terminal endpoint shares. */
+export type TerminalShared = Pick<
+  TerminalConnection,
+  | "deps"
+  | "ctx"
+  | "sshLogger"
+  | "authLogger"
+  | "sessionManager"
+  | "zmodemGates"
+  | "bind"
+  | "handleFlowMessage"
+>;
+
 /** Everything one terminal socket keeps while it is open. */
 export interface TerminalConnection {
   deps: TerminalSocketDeps;

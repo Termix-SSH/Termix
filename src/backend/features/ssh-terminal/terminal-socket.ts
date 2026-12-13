@@ -1,53 +1,19 @@
-import { AsyncResource } from "async_hooks";
-import { ZmodemGate } from "./zmodem.js";
-import { WebSocket, type RawData } from "ws";
-
-import { type PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
-import { getErrorMessage, parseWsMessage } from "./helpers.js";
-
-import { stripTerminalQueries } from "./terminal-queries.js";
-
-import { isMessageAllowedForParticipant } from "./session-manager.js";
-import type { SessionGuestsV1, SharedSessionRef } from "./services.js";
+import { AsyncResource } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
+import type { IncomingMessage } from "node:http";
+import { WebSocket, type RawData } from "ws";
+import type { PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
+import { handleGuestConnection } from "./socket-guest.js";
+import { onSocketMessage } from "./socket-messages.js";
+import { onSocketClose } from "./socket-session.js";
 import type {
-  ResizeData,
   TerminalConnection,
+  TerminalShared,
   TerminalSocketDeps,
 } from "./terminal-connection.js";
+import type { ZmodemGate } from "./zmodem.js";
 
 export type { TerminalSocketDeps } from "./terminal-connection.js";
-import {
-  onTmuxAttach,
-  onTmuxDetach,
-  onTmuxScroll,
-  onTmuxCapture,
-} from "./socket-tmux.js";
-import {
-  onInput,
-  onZmodemInput,
-  onGetCwd,
-  onOpenFileInEditor,
-  handleResize,
-} from "./socket-io.js";
-import {
-  onAttachSession,
-  onListSessions,
-  onDisconnect,
-  onJoinSharedSession,
-  onCollabSubscribe,
-  onCollabUnsubscribe,
-} from "./socket-session.js";
-import {
-  cleanupAuthState,
-  onTotpResponse,
-  onPasswordResponse,
-  onReconnectWithCredentials,
-  onHostKeyResponse,
-  onFillPassword,
-  onConnectToHost,
-  handleSignInMessage,
-} from "./socket-auth.js";
 
 /**
  * Serves /plugin-ws/ssh-terminal/terminal.
@@ -97,146 +63,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
     sockets.clear();
   }
 
-  /** Joins an anonymous guest socket to a live shared session, read-only or not per the share. */
-  async function attachShareGuest(
-    ws: WebSocket,
-    share: SharedSessionRef,
-    guests: SessionGuestsV1,
-  ): Promise<void> {
-    const session = sessionManager.getSession(share.sessionId);
-    if (!session || !session.isConnected) {
-      ws.close(1008, "Session has ended");
-      return;
-    }
-
-    const joined = sessionManager.joinAsParticipant(share.sessionId, ws, {
-      userId: null,
-      permissionLevel: share.permissionLevel,
-      guestLabel: "Guest",
-      shareId: share.id,
-    });
-    if (!joined) {
-      ws.close(1008, "Session is no longer active");
-      return;
-    }
-
-    guests.recordJoin(share.id).catch(() => {});
-
-    const buffered = stripTerminalQueries(sessionManager.getBuffer(joined));
-    if (buffered) {
-      ws.send(JSON.stringify({ type: "data", data: buffered }));
-    }
-    ws.send(
-      JSON.stringify({ type: "sessionAttached", sessionId: share.sessionId }),
-    );
-    ws.send(JSON.stringify({ type: "connected", message: "Joined session" }));
-
-    const currentSessionId: string = share.sessionId;
-
-    let wsAlive = true;
-    ws.on("pong", () => {
-      wsAlive = true;
-    });
-    const wsPingInterval = setInterval(() => {
-      if (ws.readyState === WebSocket.OPEN) {
-        if (!wsAlive) {
-          ws.terminate();
-          return;
-        }
-        wsAlive = false;
-        ws.ping();
-      } else {
-        clearInterval(wsPingInterval);
-      }
-    }, 30000);
-
-    ws.on("close", () => {
-      clearInterval(wsPingInterval);
-      sessionManager.removeParticipant(currentSessionId, ws);
-      sshLogger.info("Guest left shared terminal session", {
-        operation: "terminal_guest_disconnect",
-        sessionId: currentSessionId,
-        shareId: share.id,
-      });
-    });
-
-    ws.on("message", (msg: RawData) => {
-      let type: string;
-      let data: unknown;
-      try {
-        ({ type, data } = parseWsMessage(msg));
-      } catch {
-        return;
-      }
-
-      if (handleFlowMessage(ws, type, data)) return;
-
-      const liveSession = sessionManager.getSession(currentSessionId);
-      const participant = liveSession
-        ? sessionManager.getParticipantForWs(liveSession, ws)
-        : null;
-      // A guest is only ever a participant. Once it has left (or was never
-      // added) it may send nothing, or a read-only guest could "disconnect"
-      // and then type into the owner's shell as nobody in particular.
-      if (!participant || !isMessageAllowedForParticipant(participant, type)) {
-        return;
-      }
-
-      switch (type) {
-        case "input": {
-          if (typeof data !== "string") break;
-          const inputData = data;
-          sessionManager.bufferInput(currentSessionId, inputData);
-          const inputStream = liveSession?.sshStream;
-          if (inputStream) {
-            try {
-              inputStream.write(Buffer.from(inputData, "utf8"));
-            } catch {
-              inputStream.write(Buffer.from(inputData, "latin1"));
-            }
-          }
-          break;
-        }
-        case "ping":
-          ws.send(JSON.stringify({ type: "pong" }));
-          break;
-        case "disconnect":
-          sessionManager.removeParticipant(currentSessionId, ws);
-          ws.close(1000, "Left the session");
-          break;
-        default:
-          break;
-      }
-    });
-  }
-
-  /**
-   * A share-link (?shareToken) or collab room (?roomGuestToken) guest. Never
-   * touches user credentials: guests join an already-live stream. Session
-   * sharing resolves the token; without it guest links are refused.
-   */
-  async function handleGuestConnection(
-    ws: WebSocket,
-    connection: PluginWebSocketConnection,
-    tokens: { shareToken?: string; roomGuestToken?: string },
-  ): Promise<void> {
-    const guests = await deps.getGuests();
-    if (!guests) {
-      ws.close(1008, "Session sharing is not available");
-      return;
-    }
-    const resolved = await guests.resolve({
-      ...tokens,
-      clientIp: connection.clientIp,
-    });
-    if ("reason" in resolved) {
-      ws.close(1008, resolved.reason);
-      return;
-    }
-    return attachShareGuest(ws, resolved.share, guests);
-  }
-
-  const shared = {
+  const shared: TerminalShared = {
     deps,
     ctx,
     sshLogger,
@@ -250,18 +77,9 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
   async function handleConnection(
     connection: PluginWebSocketConnection,
   ): Promise<void> {
-    const c = {} as TerminalConnection;
-    c.deps = shared.deps;
-    c.ctx = shared.ctx;
-    c.sshLogger = shared.sshLogger;
-    c.authLogger = shared.authLogger;
-    c.sessionManager = shared.sessionManager;
-    c.zmodemGates = shared.zmodemGates;
-    c.bind = shared.bind;
-    c.handleFlowMessage = shared.handleFlowMessage;
-    c.connection = connection;
+    const c = { ...shared, connection } as TerminalConnection;
     c.ws = c.connection.socket as WebSocket;
-    c.req = c.connection.request as import("http").IncomingMessage;
+    c.req = c.connection.request as IncomingMessage;
     c.sessionId = undefined;
     sockets.add(c.ws);
     c.ws.once("close", () => sockets.delete(c.ws));
@@ -277,14 +95,14 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
     c.shareToken = c.urlObj.searchParams.get("shareToken");
 
     if (c.shareToken) {
-      await handleGuestConnection(c.ws, c.connection, {
+      await handleGuestConnection(shared, c.ws, c.connection, {
         shareToken: c.shareToken,
       });
       return;
     }
     c.roomGuestToken = c.urlObj.searchParams.get("roomGuestToken");
     if (c.roomGuestToken) {
-      await handleGuestConnection(c.ws, c.connection, {
+      await handleGuestConnection(shared, c.ws, c.connection, {
         roomGuestToken: c.roomGuestToken,
       });
       return;
@@ -402,222 +220,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
 
     c.ws.on(
       "close",
-      c.bind(() => {
-        clearInterval(c.wsPingInterval);
-        void c.deps
-          .getSharing()
-          .then((sharing) => sharing?.unsubscribeRoom(c.roomSocket))
-          .catch(() => {});
-        c.sshLogger.info("Terminal WebSocket disconnected", {
-          operation: "terminal_ws_disconnect",
-          sessionId: c.sessionId,
-          userId: c.userId,
-        });
-
-        if (c.currentSessionId) {
-          const session = c.sessionManager.getSession(c.currentSessionId);
-          if (session?.isConnected) {
-            const participant = c.sessionManager.getParticipantForWs(
-              session,
-              c.ws,
-            );
-            if (participant && !participant.isOwner) {
-              c.sessionManager.removeParticipant(c.currentSessionId, c.ws);
-            } else {
-              // Only detach if this WS is still the owner's attached socket, or
-              // no owner is currently attached. If a refresh reconnected and
-              // reattached a new WS before this close event fired, we must not
-              // clobber that new attachment.
-              const ownerStillAttached = Array.from(
-                session.participants.values(),
-              ).some((p) => p.isOwner && p.ws !== c.ws);
-              if (!ownerStillAttached) {
-                c.sessionManager.detachWs(c.currentSessionId);
-              }
-            }
-          } else {
-            c.sessionManager.destroySession(c.currentSessionId);
-            c.currentSessionId = null;
-          }
-        }
-        cleanupAuthState(c);
-      }),
+      c.bind(() => onSocketClose(c)),
     );
 
     c.ws.on(
       "message",
-      c.bind(async (msg: RawData) => {
-        if (!c.connection.isDataUnlocked()) {
-          c.ws.send(
-            JSON.stringify({
-              type: "error",
-              message: "Data access expired - please re-authenticate",
-              code: "DATA_EXPIRED",
-            }),
-          );
-          c.ws.close(1008, "Data access expired");
-          return;
-        }
-
-        let type: string;
-        let data: unknown;
-        try {
-          ({ type, data } = parseWsMessage(msg));
-        } catch (e) {
-          c.sshLogger.warn("Rejected malformed WebSocket message", {
-            operation: "websocket_message_invalid",
-            userId: c.userId,
-            error: getErrorMessage(e),
-          });
-          c.ws.send(
-            JSON.stringify({ type: "error", message: "Invalid message" }),
-          );
-          return;
-        }
-
-        // Flow control only touches this socket's own counters.
-        if (c.handleFlowMessage(c.ws, type, data)) return;
-
-        // Server-side gate: non-owner participants (read-only or read-write
-        // guests/joiners) may only send input/ping/disconnect - everything else
-        // (auth flows, tmux, resize, etc.) is owner-only and silently ignored.
-        if (type !== "joinSharedSession") {
-          const gateSession = c.currentSessionId
-            ? c.sessionManager.getSession(c.currentSessionId)
-            : null;
-          const gateParticipant = gateSession
-            ? c.sessionManager.getParticipantForWs(gateSession, c.ws)
-            : null;
-          if (c.isJoiner && !gateParticipant) return;
-          if (!isMessageAllowedForParticipant(gateParticipant, type)) {
-            return;
-          }
-        }
-
-        try {
-          switch (type) {
-            case "connectToHost":
-              onConnectToHost(c, data);
-              break;
-
-            case "attachSession":
-              onAttachSession(c, data);
-              break;
-
-            case "listSessions":
-              onListSessions(c);
-              break;
-
-            case "resize": {
-              const resizeData = data as ResizeData;
-              handleResize(c, resizeData);
-              break;
-            }
-
-            case "disconnect":
-              onDisconnect(c);
-              break;
-
-            case "get_cwd":
-              onGetCwd(c, data);
-              break;
-
-            case "open_file_in_editor":
-              onOpenFileInEditor(c, data);
-              break;
-
-            case "input":
-              onInput(c, data);
-              break;
-
-            case "ping":
-              c.ws.send(JSON.stringify({ type: "pong" }));
-              break;
-
-            case "fill_password":
-              onFillPassword(c, data);
-              break;
-
-            case "zinput":
-              onZmodemInput(c, data);
-              break;
-
-            case "zend":
-              if (c.currentSessionId)
-                c.zmodemGates.get(c.currentSessionId)?.end();
-              break;
-
-            case "tmux_attach":
-              await onTmuxAttach(c, data);
-              break;
-
-            case "tmux_detach":
-              onTmuxDetach(c);
-              break;
-
-            case "tmux_scroll":
-              onTmuxScroll(c, data);
-              break;
-
-            case "tmux_capture":
-              onTmuxCapture(c, data);
-              break;
-
-            case "totp_response":
-              onTotpResponse(c, data);
-              break;
-
-            case "password_response":
-              onPasswordResponse(c, data);
-              break;
-
-            case "reconnect_with_credentials":
-              onReconnectWithCredentials(c, data);
-              break;
-
-            case "collab_subscribe":
-              await onCollabSubscribe(c, data);
-              break;
-
-            case "collab_unsubscribe":
-              onCollabUnsubscribe(c, data);
-              break;
-
-            case "joinSharedSession":
-              await onJoinSharedSession(c, data);
-              break;
-
-            // Answered by core's host key check, which listens on this socket.
-            case "host_key_verification_response":
-              onHostKeyResponse(c);
-              break;
-
-            default:
-              if (await handleSignInMessage(c, type, data)) break;
-              c.sshLogger.warn("Unknown message type received", {
-                operation: "websocket_message_unknown_type",
-                userId: c.userId,
-                messageType: type,
-              });
-          }
-        } catch (error) {
-          // A malformed payload must never escape into the process-level
-          // unhandledRejection handler, which exits the server.
-          c.sshLogger.error("Error handling WebSocket message", error, {
-            operation: "websocket_message_handler_error",
-            userId: c.userId,
-            messageType: type,
-          });
-          if (c.ws.readyState === WebSocket.OPEN) {
-            c.ws.send(
-              JSON.stringify({
-                type: "error",
-                message: "Failed to process message",
-              }),
-            );
-          }
-        }
-      }),
+      c.bind((msg: RawData) => onSocketMessage(c, msg)),
     );
 
     // Note: PTY-level keepalive (writing \x00 to the stream) was removed.

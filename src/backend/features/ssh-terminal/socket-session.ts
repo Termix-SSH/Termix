@@ -263,3 +263,41 @@ export function onCollabUnsubscribe(c: TerminalConnection, data: unknown) {
     )
     .catch(() => {});
 }
+
+export function onSocketClose(c: TerminalConnection) {
+  clearInterval(c.wsPingInterval);
+  void c.deps
+    .getSharing()
+    .then((sharing) => sharing?.unsubscribeRoom(c.roomSocket))
+    .catch(() => {});
+  c.sshLogger.info("Terminal WebSocket disconnected", {
+    operation: "terminal_ws_disconnect",
+    sessionId: c.sessionId,
+    userId: c.userId,
+  });
+
+  if (c.currentSessionId) {
+    const session = c.sessionManager.getSession(c.currentSessionId);
+    if (session?.isConnected) {
+      const participant = c.sessionManager.getParticipantForWs(session, c.ws);
+      if (participant && !participant.isOwner) {
+        c.sessionManager.removeParticipant(c.currentSessionId, c.ws);
+      } else {
+        // Only detach if this WS is still the owner's attached socket, or
+        // no owner is currently attached. If a refresh reconnected and
+        // reattached a new WS before this close event fired, we must not
+        // clobber that new attachment.
+        const ownerStillAttached = Array.from(
+          session.participants.values(),
+        ).some((p) => p.isOwner && p.ws !== c.ws);
+        if (!ownerStillAttached) {
+          c.sessionManager.detachWs(c.currentSessionId);
+        }
+      }
+    } else {
+      c.sessionManager.destroySession(c.currentSessionId);
+      c.currentSessionId = null;
+    }
+  }
+  cleanupAuthState(c);
+}
