@@ -1,9 +1,7 @@
 import type { ResizeData } from "./terminal-connection.js";
-import { toTerminalDimension } from "./helpers.js";
+import { toTerminalDimension, asObject, asString } from "./helpers.js";
 import { decodeZmodemInput } from "./zmodem.js";
 import { WebSocket } from "ws";
-
-import { asObject, asString } from "./helpers.js";
 
 import { SHELL_CWD_COMMAND } from "./shell-cwd.js";
 
