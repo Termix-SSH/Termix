@@ -997,7 +997,9 @@
       "title": "Set up a second factor",
       "body": "Your admin requires a second factor to sign in. Set one up below to keep using Termix.",
       "signOut": "Sign out"
-    }
+    },
+    "restoring": "Sign in with {{name}} is coming back after the update. Try again in a minute.",
+    "restoringFailed": "Sign in with {{name}} could not come back after the update. Ask your admin."
   },
   "hostKey": {
     "verifyNewHost": "Verify SSH Host Key",
@@ -1346,7 +1348,8 @@
         "installed": "Installed",
         "browse": "Browse",
         "updates": "Updates",
-        "registries": "Registries"
+        "registries": "Registries",
+        "afterUpdate": "After the update"
       },
       "status": {
         "summary": "{{installed}} installed, {{running}} running",
@@ -1686,6 +1689,36 @@
         "idleHint": "Not running now. It starts when something needs it.",
         "keptOn": "Stays running: {{reason}}",
         "stopsWhenIdle": "Stops when idle"
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}} came with plugins. This version ships none. The ones you used come back by themselves, the rest stay off. Nothing was deleted.",
+        "introNoVersion": "Older versions of Termix came with plugins. This version ships none. The ones you used come back by themselves, the rest stay off. Nothing was deleted.",
+        "failed": "Could not come back",
+        "failedHint": "Retry once the reason below is fixed.",
+        "waiting": "Coming back",
+        "back": "Came back",
+        "off": "Off",
+        "offHint": "These were on but held no data and no changed settings, so they stay off.",
+        "retired": "Removed from Termix",
+        "retiredHint": "Termix has one layout now. These layouts no longer run.",
+        "builtIn": "Built into Termix now",
+        "builtInHint": "These were plugins before. Their data and settings stay as they were.",
+        "unmaintained": "No longer maintained",
+        "turnOn": "Turn on",
+        "retry": "Retry",
+        "working": "Working",
+        "nextTry": "No internet or the registry did not answer. Next try at {{time}}",
+        "downloading": "Downloading",
+        "version": "Version {{version}}",
+        "isBack": "{{name}} is back",
+        "restoreFailed": "Could not bring back {{name}}: {{error}}",
+        "fileTitle": "Old plugins file",
+        "fileHint": "For servers with no internet. Download termix-old-plugins.tar from the release page and put it in the data folder, or pick it here.",
+        "fileUsing": "Using {{name}} from the data folder.",
+        "pickFile": "Pick file",
+        "fileTaken_one": "The file has {{count}} plugin. Bringing back what is waiting.",
+        "fileTaken_other": "The file has {{count}} plugins. Bringing back what is waiting.",
+        "fileFailed": "Could not use the file: {{error}}"
       }
     },
     "firstLoad": {

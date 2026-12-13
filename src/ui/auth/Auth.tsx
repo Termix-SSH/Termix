@@ -59,6 +59,7 @@ import {
   type PublicLoginMethod,
   type SecondFactorRef,
 } from "@/api/auth-methods-api";
+import { RestoringSignIn } from "./RestoringSignIn";
 import { useLoginMethods, useSecondFactors } from "@/plugin-host/auth-registry";
 import {
   canDrawSecondFactor,
@@ -1688,6 +1689,16 @@ export function Auth({ onLogin }: AuthProps) {
                         : t("auth.loginWithExternalDesc")}
                   </p>
                 </div>
+
+                {view !== "register" && (
+                  <RestoringSignIn
+                    onBack={() =>
+                      void getLoginMethods().then((methods) =>
+                        setAuthMethods(methods),
+                      )
+                    }
+                  />
+                )}
 
                 {view === "external" && (
                   <div className="flex flex-col gap-4">

@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Download,
   Globe,
+  History,
   Library,
   ListFilter,
   Puzzle,
@@ -54,6 +55,7 @@ import {
   UnverifiedBadge,
 } from "./plugin-bits";
 import { RegistriesSection } from "./RegistriesSection";
+import { AfterUpdateSection, useAfterUpdate } from "./AfterUpdate";
 import { PluginMemoryCell, PluginMemorySummary } from "./PluginMemory";
 import { usePluginMemory, usePluginUpdateCheck } from "./plugin-memory";
 import { PluginConsentPrompt } from "./PluginConsentPrompt";
@@ -76,7 +78,8 @@ import { usePluginsManager, type PluginsManager } from "./use-plugins-manager";
 import { docsUrl } from "@/lib/docs";
 import { DocsLink } from "@/components/docs-link";
 
-type Section = "installed" | "browse" | "updates" | "registries";
+type Section =
+  "installed" | "browse" | "updates" | "registries" | "afterUpdate";
 
 interface Layout {
   view: PanelViewMode;
@@ -149,6 +152,7 @@ function PluginsTabBody() {
   const updates = installed.filter((p) => p.updateAvailable);
   const running = installed.filter((p) => p.status === "running").length;
   const detail = manager.plugins.find((p) => p.id === detailId) ?? null;
+  const afterUpdate = useAfterUpdate(!manager.managedByServer);
 
   const tabs = [
     {
@@ -173,6 +177,18 @@ function PluginsTabBody() {
       label: t("plugins.manager.tabs.registries"),
       icon: <Library className="size-3" />,
     },
+    ...(afterUpdate.view
+      ? [
+          {
+            id: "afterUpdate",
+            label: t("plugins.manager.tabs.afterUpdate"),
+            icon: <History className="size-3" />,
+            count:
+              afterUpdate.view.plugins.filter((p) => p.status === "failed")
+                .length || undefined,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -295,6 +311,14 @@ function PluginsTabBody() {
                   plugins={updates}
                   manager={manager}
                   onOpen={setDetailId}
+                />
+              ) : section === "afterUpdate" ? (
+                <AfterUpdateSection
+                  view={afterUpdate.view}
+                  onChanged={async () => {
+                    await afterUpdate.reload();
+                    await manager.reload();
+                  }}
                 />
               ) : (
                 <RegistriesSection manager={manager} />

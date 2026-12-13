@@ -310,7 +310,7 @@ export async function getPlugins(): Promise<PluginSummary[]> {
 /** Fired after any change to installed plugins; the loader resyncs on it. */
 export const PLUGINS_CHANGED_EVENT = "termix:plugins-changed";
 
-function announcePluginsChanged(): void {
+export function announcePluginsChanged(): void {
   window.dispatchEvent(new CustomEvent(PLUGINS_CHANGED_EVENT));
 }
 
