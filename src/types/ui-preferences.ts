@@ -1,4 +1,5 @@
 import { LEGACY_SEEN, sanitizeSeen } from "./onboarding.js";
+import { sanitizeUserLook, type UserLook } from "../ui/theme/theme-file.js";
 
 /**
  * App-wide UI complexity preferences. Shared by the frontend UI preferences
@@ -112,6 +113,8 @@ export interface UiPreferences {
   preset: UiPreset;
   overrides: UiOverrides;
   onboarding: UiOnboardingState;
+  /** Density and the user's own theme. */
+  look?: UserLook;
 }
 
 const PRESET_VALUES: UiPreset[] = ["simple", "balanced", "advanced", "custom"];
@@ -419,7 +422,12 @@ export function sanitizeUiPreferences(input: unknown): UiPreferences {
       : defaults.preset,
     overrides: sanitizeUiOverrides(obj.overrides),
     onboarding: sanitizeOnboarding(obj.onboarding),
+    ...withLook(sanitizeUserLook(obj.look)),
   };
+}
+
+function withLook(look: UserLook | undefined): { look?: UserLook } {
+  return look ? { look } : {};
 }
 
 /**

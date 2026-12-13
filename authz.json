@@ -1139,6 +1139,22 @@
     "PUT /user-preferences/look/defaults": {
       "access": "user"
     },
+    "PUT /user-preferences/look/own": {
+      "access": "user"
+    },
+    "PUT /user-preferences/look/themes/:id": {
+      "access": "admin",
+      "params": {
+        "id": "=server-authz"
+      }
+    },
+    "DELETE /user-preferences/look/themes/:id": {
+      "access": "admin",
+      "destructive": true,
+      "params": {
+        "id": "=server-authz"
+      }
+    },
     "GET /users/:method/authorize": {
       "access": "public"
     },
