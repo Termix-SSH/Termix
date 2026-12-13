@@ -7,9 +7,14 @@
 - GOALS.md says what Termix is for and which feature requests fit
 - The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
 - Admins can require two-step login for everyone. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
+- Plugins that were on before the update and hold data come back by themselves from the official registry, signed and with the same permissions. Sign in plugins come first, and the login page says when one is still coming back
+- An After the update page on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
+- Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked on the After the update page
+- Before an update, SQLite installs keep one copy of the database named after the old version for 30 days. Postgres and MySQL installs log a reminder to take a dump first
 
 ### Changed
 
+- The Docker image and desktop app no longer ship plugins. Old plugins that held no data stay off, and nothing is deleted
 - SSH and local terminals open directly in the app. Snippets, macros and history can open beside the terminal
 - Authenticator codes, backup codes and passkeys are available on every install. Existing enrollments keep working
 - The host list includes online status on every install
