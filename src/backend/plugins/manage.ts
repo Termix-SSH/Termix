@@ -1048,6 +1048,14 @@ async function requireRelease(
   }
   const found = findRelease(index, pluginId, version, channel);
   if (!found) {
+    const listed = index.plugins.find((entry) => entry.id === pluginId);
+    if (!version && listed && channelReleases(listed, channel).length > 0) {
+      throw new PluginManageError(
+        `No ${channel} version of ${pluginId} runs on this version of Termix`,
+        409,
+        "INCOMPATIBLE",
+      );
+    }
     throw new PluginManageError(
       version
         ? `${pluginId} ${version} is not in ${source.name}`
@@ -1190,8 +1198,7 @@ export interface BringBackOptions {
 
 /**
  * Brings back a plugin an older Termix shipped and ran, without asking
- * anyone. It gets what it had then: every capability its official release
- * declares. Only official copies are taken.
+ * anyone. The old install already stored its capability grants.
  */
 export function bringBackPlugin(
   pluginId: string,
@@ -1249,8 +1256,6 @@ export function bringBackPlugin(
         pinnedVersion: null,
       });
     }
-    await grantDeclared(plugin, null);
-
     const version = plugin.manifest.version;
     const { missing } = dependencyChain(pluginId);
     if (missing.length > 0) {

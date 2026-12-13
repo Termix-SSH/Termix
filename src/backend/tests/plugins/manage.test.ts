@@ -1621,13 +1621,14 @@ describe("built-in features", () => {
 });
 
 describe("bringing back a plugin from before the update", () => {
-  it("installs the version it ran before with every declared capability", async () => {
+  it("installs the version it ran before and keeps its stored grants", async () => {
     registry.index.plugins = [
       registryEntry("notes", [{ version: "1.1.0" }, { version: "1.0.0" }]),
     ];
     registry.download.mockImplementation(() =>
       stageArtifact("notes", { capabilities: ["kv:own", "hosts:read"] }),
     );
+    db.grants.push({ pluginId: "notes", capability: "kv:own" });
     const loader = await boot();
     const result = await manage.bringBackPlugin("notes", { version: "1.0.0" });
     expect(result.state).toBe("active");
@@ -1640,10 +1641,7 @@ describe("bringing back a plugin from before the update", () => {
       registryId: "official",
       pinnedVersion: null,
     });
-    expect(db.grants.map((g) => g.capability).sort()).toEqual([
-      "hosts:read",
-      "kv:own",
-    ]);
+    expect(db.grants).toEqual([{ pluginId: "notes", capability: "kv:own" }]);
   });
 
   it("takes the newest release when the old version is gone", async () => {
@@ -1653,6 +1651,18 @@ describe("bringing back a plugin from before the update", () => {
     await manage.bringBackPlugin("notes", { version: "0.9.0" });
     expect(registry.download.mock.calls[0][1]).toMatchObject({
       version: "1.1.0",
+    });
+  });
+
+  it("explains when every listed release is incompatible", async () => {
+    const entry = registryEntry("notes", [{ version: "1.0.0" }]);
+    entry.versions[0].api = "99";
+    registry.index.plugins = [entry];
+    await boot();
+    await expect(
+      manage.bringBackPlugin("notes", { version: "1.0.0" }),
+    ).rejects.toMatchObject({
+      code: "INCOMPATIBLE",
     });
   });
 
@@ -1694,7 +1704,7 @@ describe("bringing back a plugin from before the update", () => {
       setTrustRootsForTests(null);
     });
 
-    it("installs an officially signed package without the registry", async () => {
+    it("installs an officially signed package without creating grants", async () => {
       const file = await signedPackage("notes", "official");
       const loader = await boot();
       const result = await manage.bringBackPlugin("notes", { file });
@@ -1702,7 +1712,7 @@ describe("bringing back a plugin from before the update", () => {
       expect(registry.download).not.toHaveBeenCalled();
       expect(loader.get("notes")?.source).toBe("user");
       expect(db.rows.get("notes")).toMatchObject({ tier: "official" });
-      expect(db.grants.map((g) => g.capability)).toEqual(["kv:own"]);
+      expect(db.grants).toEqual([]);
     });
 
     it("refuses a package signed by a community key", async () => {
