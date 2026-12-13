@@ -311,7 +311,7 @@ function ConfirmCard({
             {(checked && box?.checkedConfirmLabel) ||
               options.confirmLabel ||
               (destructive ? t("common.delete") : t("common.confirm"))}
-            <span aria-hidden className="ml-1.5 opacity-60">
+            <span aria-hidden className="ml-1">
               ↵
             </span>
           </button>
@@ -321,12 +321,12 @@ function ConfirmCard({
       {box && (
         <label
           htmlFor={boxId}
-          className="flex cursor-pointer items-center gap-2 text-sm"
+          className="flex cursor-pointer items-center gap-2 text-normal text-fg"
         >
           <input
             id={boxId}
             type="checkbox"
-            className="size-4"
+            className="size-icon accent-accent"
             checked={checked}
             onChange={(e) => {
               setChecked(e.target.checked);
@@ -388,7 +388,7 @@ export function PanePrompt({
     <ForeignOccluder
       className={cn(
         "absolute inset-0 flex items-center justify-center overflow-y-auto p-4",
-        layer === "connection" ? "z-500 bg-canvas" : "z-50 bg-background/85",
+        layer === "connection" ? "z-500 bg-content" : "z-50 bg-overlay",
       )}
       style={
         layer === "connection" && backgroundColor
@@ -401,45 +401,37 @@ export function PanePrompt({
     >
       <div
         role={role}
+        data-area="float"
         aria-modal="true"
         aria-labelledby={labelledBy ?? headingId}
         className={cn(
-          "my-auto flex w-full max-w-sm flex-col border bg-popover shadow-xl",
-          tone === "destructive" ? "border-destructive/40" : "border-border",
+          "my-auto flex w-dialog max-w-full flex-col rounded-card line-box bg-frame shadow-dialog",
+          tone === "destructive" && "border-error",
           className,
         )}
       >
-        <div className="flex items-start gap-2.5 px-4 pt-4">
+        <div className="flex items-start gap-2 px-4 pt-4">
           {icon && (
             <span
               className={cn(
-                "mt-0.5 shrink-0",
-                tone === "destructive"
-                  ? "text-destructive"
-                  : "text-accent-brand",
+                "shrink-0 [&_svg]:size-icon",
+                tone === "destructive" ? "text-error" : "text-link",
               )}
             >
               {icon}
             </span>
           )}
           <div className="flex min-w-0 flex-col gap-1">
-            <p
-              id={headingId}
-              className="text-sm font-semibold tracking-tight text-foreground"
-            >
+            <p id={headingId} className="text-medium font-strong text-fg">
               {title}
             </p>
             {description && (
-              <div className="text-xs leading-snug text-muted-foreground">
-                {description}
-              </div>
+              <div className="text-normal text-fg-dim">{description}</div>
             )}
           </div>
         </div>
         {children && <div className="px-4 pt-3">{children}</div>}
-        {actions && (
-          <div className="flex justify-end gap-2 px-4 py-3">{actions}</div>
-        )}
+        {actions && <div className="flex justify-end gap-2 p-4">{actions}</div>}
         {!actions && <div className="h-4" />}
       </div>
     </ForeignOccluder>

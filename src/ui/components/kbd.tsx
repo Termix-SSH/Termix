@@ -3,13 +3,14 @@ import { cn } from "@/lib/utils";
 
 type KbdProps = React.HTMLAttributes<HTMLElement>;
 
+/** One key, drawn like a small control with the mono font. */
 const Kbd = React.forwardRef<HTMLElement, KbdProps>(
   ({ className, ...props }, ref) => {
     return (
       <kbd
         ref={ref}
         className={cn(
-          "pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-none border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100",
+          "pointer-events-none inline-flex select-none items-center gap-1 rounded-control line-box bg-content px-1 font-mono text-small text-fg-dim",
           className,
         )}
         {...props}
@@ -23,7 +24,7 @@ const KbdKey = ({
   className,
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) => (
-  <span className={cn("", className)} {...props} />
+  <span className={className} {...props} />
 );
 KbdKey.displayName = "KbdKey";
 
@@ -31,10 +32,43 @@ const KbdSeparator = ({
   className,
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) => (
-  <span className={cn("text-muted-foreground/50", className)} {...props}>
+  <span className={cn("text-fg-dim", className)} {...props}>
     +
   </span>
 );
 KbdSeparator.displayName = "KbdSeparator";
 
-export { Kbd, KbdKey, KbdSeparator };
+/**
+ * A shortcut next to what it does, like "Ctrl + Shift + P". Keys are given
+ * as a list; the plus signs are drawn between them.
+ */
+function KeyHint({
+  keys,
+  label,
+  className,
+}: {
+  keys: string[];
+  /** What the shortcut does, shown before the keys. */
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      data-slot="key-hint"
+      className={cn(
+        "inline-flex items-center gap-1 text-small text-fg-dim",
+        className,
+      )}
+    >
+      {label && <span className="mr-1">{label}</span>}
+      {keys.map((key, index) => (
+        <React.Fragment key={`${key}-${index}`}>
+          {index > 0 && <KbdSeparator />}
+          <Kbd>{key}</Kbd>
+        </React.Fragment>
+      ))}
+    </span>
+  );
+}
+
+export { Kbd, KbdKey, KbdSeparator, KeyHint };

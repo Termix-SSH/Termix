@@ -1,14 +1,13 @@
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType } from "react";
 import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
+import { cn } from "@/lib/utils";
 
 /**
- * Shared empty state. Every feature used to hand-roll its own, so some
- * surfaces explained what to do next and others showed a bare line of text.
+ * Nothing to show yet. One line saying so, and when guided, a hint and the
+ * one action that fills it.
  *
  * The `hint` and `action` only render at "guided" verbosity, which the Simple
- * preset turns on: someone who has just picked the simplest interface is the
- * one who most needs telling what to do next, while an experienced user on
- * Advanced does not want the extra paragraph on every empty panel.
+ * preset turns on.
  */
 export function EmptyState({
   icon: Icon,
@@ -17,11 +16,11 @@ export function EmptyState({
   action,
   className,
 }: {
-  icon?: LucideIcon;
+  icon?: ComponentType<{ className?: string }>;
   title: string;
   /** Guidance shown only at "guided" verbosity. */
   hint?: string;
-  /** Primary call to action, also guided-only. */
+  /** Primary call to action, also guided only. */
   action?: React.ReactNode;
   className?: string;
 }) {
@@ -30,14 +29,16 @@ export function EmptyState({
 
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-2 px-4 py-8 text-center ${className ?? ""}`}
+      data-slot="empty-state"
+      className={cn(
+        "flex flex-col items-center justify-center gap-2 p-6 text-center",
+        className,
+      )}
     >
-      {Icon && <Icon className="size-5 shrink-0 text-muted-foreground/40" />}
-      <span className="text-xs text-muted-foreground">{title}</span>
+      {Icon && <Icon className="size-icon shrink-0 text-fg-dim" />}
+      <span className="text-normal text-fg">{title}</span>
       {guided && hint && (
-        <span className="max-w-xs text-[11px] leading-snug text-muted-foreground/70">
-          {hint}
-        </span>
+        <span className="max-w-form-width text-normal text-fg-dim">{hint}</span>
       )}
       {guided && action}
     </div>

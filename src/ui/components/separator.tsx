@@ -3,6 +3,7 @@ import { Separator as SeparatorPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
+/** The line, inside a menu or a form. Areas get theirs from Pane. */
 function Separator({
   className,
   orientation = "horizontal",
@@ -15,7 +16,7 @@ function Separator({
       decorative={decorative}
       orientation={orientation}
       className={cn(
-        "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch",
+        "shrink-0 data-[orientation=horizontal]:w-full data-[orientation=horizontal]:line-t data-[orientation=vertical]:self-stretch data-[orientation=vertical]:line-l",
         className,
       )}
       {...props}

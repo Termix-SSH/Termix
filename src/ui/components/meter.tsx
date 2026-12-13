@@ -1,21 +1,68 @@
 import { cn } from "@/lib/utils";
-import { usageBarColor } from "@/lib/usage-color";
 
-/** A usage bar on the shared color ramp. */
+/** The state a usage percent is in: ok, then warn from 75, error from 90. */
+export function meterTone(
+  percent: number | null,
+): "ok" | "warn" | "error" | "none" {
+  if (percent === null) return "none";
+  if (percent >= 90) return "error";
+  if (percent >= 75) return "warn";
+  return "ok";
+}
+
+const FILL = {
+  ok: "bg-ok",
+  warn: "bg-warn",
+  error: "bg-error",
+  none: "bg-fg-dim",
+} as const;
+
+/**
+ * A usage bar: the hover color as the track, the fill in the state color.
+ * With a label it shows the label and the value above the bar.
+ */
 export function Meter({
   percent,
+  label,
+  value,
   className,
 }: {
   percent: number | null;
+  label?: string;
+  /** Text for the value, like "3.1 of 8 GB". Defaults to the percent. */
+  value?: string;
   className?: string;
 }) {
   const clamped = percent === null ? 0 : Math.min(100, Math.max(0, percent));
-  return (
-    <div className={cn("h-1.5 w-full overflow-hidden bg-muted", className)}>
+  const bar = (
+    <div
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent === null ? undefined : Math.round(clamped)}
+      data-slot="meter"
+      className={cn(
+        "h-1 w-full overflow-hidden rounded-pill bg-hover",
+        !label && className,
+      )}
+    >
       <div
-        className={cn("h-full", usageBarColor(percent))}
+        className={cn("h-full", FILL[meterTone(percent)])}
         style={{ width: `${clamped}%` }}
       />
+    </div>
+  );
+  if (!label) return bar;
+  return (
+    <div className={cn("flex flex-col gap-1", className)}>
+      <div className="flex items-baseline justify-between gap-2 text-small">
+        <span className="text-fg-dim">{label}</span>
+        <span className="font-mono text-fg">
+          {value ?? (percent === null ? "-" : `${Math.round(clamped)}%`)}
+        </span>
+      </div>
+      {bar}
     </div>
   );
 }

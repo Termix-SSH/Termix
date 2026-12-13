@@ -226,7 +226,9 @@ describe("QuickConnectPanel", () => {
     authMocks.settled = false;
     await renderPanel();
     expect(
-      screen.getByText("newUi.sidebar.quickConnect.loadingTargets"),
+      screen.getByRole("status", {
+        name: "newUi.sidebar.quickConnect.loadingTargets",
+      }),
     ).toBeTruthy();
     expect(
       screen.queryByText("newUi.sidebar.quickConnect.noTarget"),
@@ -245,7 +247,9 @@ describe("QuickConnectPanel", () => {
     });
     await renderPanel();
     expect(
-      screen.getByText("newUi.sidebar.quickConnect.loadingTargets"),
+      screen.getByRole("status", {
+        name: "newUi.sidebar.quickConnect.loadingTargets",
+      }),
     ).toBeTruthy();
     await act(async () => {
       vi.advanceTimersByTime(4_100);

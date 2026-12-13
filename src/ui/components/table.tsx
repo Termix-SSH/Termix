@@ -1,0 +1,434 @@
+import * as React from "react";
+import { useTranslation } from "react-i18next";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { TriangleDownIcon, TriangleUpIcon } from "@/components/icons";
+import { Checkbox } from "@/components/checkbox";
+import {
+  RowContextMenu,
+  RowMenuButton,
+  type RowAction,
+} from "@/components/row-actions";
+import { cn } from "@/lib/utils";
+
+export interface TableColumn<T> {
+  id: string;
+  header: string;
+  cell: (row: T) => React.ReactNode;
+  /** The value to sort by. Without it the column can't be sorted. */
+  sortValue?: (row: T) => string | number | null | undefined;
+  /** Starting width in pixels. The last column fills what is left. */
+  width?: number;
+  minWidth?: number;
+  align?: "start" | "end";
+  /** Paths, ids and numbers use the mono font. */
+  mono?: boolean;
+  /** Secondary text in the dim color. */
+  dim?: boolean;
+}
+
+export interface TableSort {
+  column: string;
+  direction: "asc" | "desc";
+}
+
+/** Above this many rows only the visible ones are drawn. */
+export const VIRTUAL_FROM = 100;
+
+const DEFAULT_WIDTH = 160;
+const MIN_WIDTH = 48;
+
+function compare(a: unknown, b: unknown): number {
+  if (a === b) return 0;
+  if (a === null || a === undefined) return 1;
+  if (b === null || b === undefined) return -1;
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  return String(a).localeCompare(String(b), undefined, {
+    numeric: true,
+    sensitivity: "base",
+  });
+}
+
+function remToPx(element: Element | null, name: string, fallback: number) {
+  if (!element) return fallback;
+  const raw = getComputedStyle(element).getPropertyValue(name).trim();
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const value = parseFloat(raw);
+  if (!Number.isFinite(value)) return fallback;
+  return raw.endsWith("rem") ? value * (root || 14) : value;
+}
+
+/**
+ * A real table, edge to edge. The head sticks on the content color; the
+ * table draws the line under its head and between rows itself. Columns can
+ * be sorted and resized, rows selected and opened, and every row with
+ * actions gets a menu button and the same right click menu. Big lists only
+ * draw the rows in view.
+ */
+export function Table<T>({
+  columns,
+  rows,
+  rowKey,
+  label,
+  sort: sortProp,
+  onSortChange,
+  selected,
+  onSelectedChange,
+  rowActions,
+  onRowOpen,
+  state,
+  className,
+}: {
+  columns: TableColumn<T>[];
+  rows: T[];
+  rowKey: (row: T) => string;
+  label: string;
+  sort?: TableSort | null;
+  onSortChange?: (sort: TableSort | null) => void;
+  /** Turns on selection, with a box on each row. */
+  selected?: ReadonlySet<string>;
+  onSelectedChange?: (next: Set<string>) => void;
+  rowActions?: (row: T) => RowAction[];
+  /** Double click or Enter. */
+  onRowOpen?: (row: T) => void;
+  /** Shown under the head in place of rows: empty, loading or an error. */
+  state?: React.ReactNode;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [ownSort, setOwnSort] = React.useState<TableSort | null>(null);
+  const sort = sortProp !== undefined ? sortProp : ownSort;
+  const [widths, setWidths] = React.useState<Record<string, number>>({});
+  const [focusIndex, setFocusIndex] = React.useState(0);
+  const anchor = React.useRef<number | null>(null);
+  const selectable = !!selected && !!onSelectedChange;
+
+  const sorted = React.useMemo(() => {
+    const column = sort && columns.find((entry) => entry.id === sort.column);
+    if (!sort || !column?.sortValue) return rows;
+    const value = column.sortValue;
+    const out = [...rows].sort((a, b) => compare(value(a), value(b)));
+    return sort.direction === "desc" ? out.reverse() : out;
+  }, [rows, columns, sort]);
+
+  const virtual = sorted.length > VIRTUAL_FROM;
+  const virtualizer = useVirtualizer({
+    count: virtual ? sorted.length : 0,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => remToPx(scrollRef.current, "--tmx-row", 30) + 1,
+    overscan: 12,
+  });
+  const items = virtual
+    ? virtualizer.getVirtualItems()
+    : sorted.map((_, index) => ({ index, start: 0, end: 0 }));
+  const padTop = virtual && items.length ? items[0].start : 0;
+  const padBottom =
+    virtual && items.length
+      ? virtualizer.getTotalSize() - items[items.length - 1].end
+      : 0;
+
+  const setSort = (column: TableColumn<T>) => {
+    if (!column.sortValue) return;
+    const next: TableSort | null =
+      sort?.column !== column.id
+        ? { column: column.id, direction: "asc" }
+        : sort.direction === "asc"
+          ? { column: column.id, direction: "desc" }
+          : null;
+    if (onSortChange) onSortChange(next);
+    if (sortProp === undefined) setOwnSort(next);
+  };
+
+  const keys = React.useMemo(() => sorted.map(rowKey), [sorted, rowKey]);
+
+  const select = (
+    index: number,
+    event?: React.MouseEvent | React.KeyboardEvent,
+  ) => {
+    if (!selectable) return;
+    const key = keys[index];
+    const next = new Set(selected);
+    if (event?.shiftKey && anchor.current !== null) {
+      const [from, to] = [anchor.current, index].sort((a, b) => a - b);
+      for (let i = from; i <= to; i++) next.add(keys[i]);
+    } else if (
+      event &&
+      (event.ctrlKey || event.metaKey || event.type === "keydown")
+    ) {
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      anchor.current = index;
+    } else {
+      next.clear();
+      next.add(key);
+      anchor.current = index;
+    }
+    onSelectedChange!(next);
+  };
+
+  const toggleOne = (index: number) => {
+    if (!selectable) return;
+    const next = new Set(selected);
+    if (next.has(keys[index])) next.delete(keys[index]);
+    else next.add(keys[index]);
+    anchor.current = index;
+    onSelectedChange!(next);
+  };
+
+  const allSelected =
+    selectable && keys.length > 0 && keys.every((key) => selected!.has(key));
+  const someSelected = selectable && keys.some((key) => selected!.has(key));
+
+  const focusRow = (index: number) => {
+    const clamped = Math.max(0, Math.min(sorted.length - 1, index));
+    setFocusIndex(clamped);
+    if (virtual) virtualizer.scrollToIndex(clamped);
+    requestAnimationFrame(() => {
+      scrollRef.current
+        ?.querySelector<HTMLElement>(`tr[data-index="${clamped}"]`)
+        ?.focus();
+    });
+  };
+
+  const onRowKeyDown = (event: React.KeyboardEvent, index: number) => {
+    if (event.target !== event.currentTarget) return;
+    switch (event.key) {
+      case "ArrowDown":
+        focusRow(index + 1);
+        if (event.shiftKey) select(index + 1, event);
+        break;
+      case "ArrowUp":
+        focusRow(index - 1);
+        if (event.shiftKey) select(index - 1, event);
+        break;
+      case "Home":
+        focusRow(0);
+        break;
+      case "End":
+        focusRow(sorted.length - 1);
+        break;
+      case " ":
+        toggleOne(index);
+        break;
+      case "Enter":
+        onRowOpen?.(sorted[index]);
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+  };
+
+  const startResize = (event: React.PointerEvent, column: TableColumn<T>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const th = (event.currentTarget as HTMLElement).closest("th");
+    const startWidth = th?.getBoundingClientRect().width ?? DEFAULT_WIDTH;
+    const startX = event.clientX;
+    const target = event.currentTarget as HTMLElement;
+    target.setPointerCapture(event.pointerId);
+    const move = (moveEvent: PointerEvent) => {
+      const width = Math.max(
+        column.minWidth ?? MIN_WIDTH,
+        Math.round(startWidth + moveEvent.clientX - startX),
+      );
+      setWidths((current) => ({ ...current, [column.id]: width }));
+    };
+    const up = () => {
+      target.removeEventListener("pointermove", move);
+      target.removeEventListener("pointerup", up);
+      target.removeEventListener("pointercancel", up);
+    };
+    target.addEventListener("pointermove", move);
+    target.addEventListener("pointerup", up);
+    target.addEventListener("pointercancel", up);
+  };
+
+  const widthOf = (column: TableColumn<T>, index: number) =>
+    index === columns.length - 1 && widths[column.id] === undefined
+      ? undefined
+      : (widths[column.id] ?? column.width ?? DEFAULT_WIDTH);
+  const minTableWidth = columns.reduce(
+    (sum, column, index) =>
+      sum + (widthOf(column, index) ?? column.minWidth ?? DEFAULT_WIDTH),
+    0,
+  );
+  const extraCols = (selectable ? 1 : 0) + (rowActions ? 1 : 0);
+  const colSpan = columns.length + extraCols;
+
+  return (
+    <div
+      ref={scrollRef}
+      data-slot="table"
+      className={cn(
+        "relative min-h-0 flex-1 overflow-auto bg-content",
+        className,
+      )}
+    >
+      <table
+        aria-label={label}
+        aria-rowcount={sorted.length + 1}
+        aria-multiselectable={selectable || undefined}
+        className="w-full table-fixed border-separate border-spacing-0 text-normal text-fg"
+        style={{ minWidth: minTableWidth }}
+      >
+        <colgroup>
+          {selectable && <col className="w-action-row" />}
+          {columns.map((column, index) => {
+            const width = widthOf(column, index);
+            return (
+              <col
+                key={column.id}
+                style={width === undefined ? undefined : { width }}
+              />
+            );
+          })}
+          {rowActions && <col className="w-action-row" />}
+        </colgroup>
+        <thead className="sticky top-0 z-10 bg-content">
+          <tr className="h-table-head">
+            {selectable && (
+              <th className="line-b px-3 text-left">
+                <Checkbox
+                  aria-label={t("common.selectAll", {
+                    defaultValue: "Select all",
+                  })}
+                  checked={
+                    allSelected ? true : someSelected ? "indeterminate" : false
+                  }
+                  onCheckedChange={() =>
+                    onSelectedChange!(allSelected ? new Set() : new Set(keys))
+                  }
+                />
+              </th>
+            )}
+            {columns.map((column, index) => {
+              const active = sort?.column === column.id ? sort.direction : null;
+              return (
+                <th
+                  key={column.id}
+                  scope="col"
+                  aria-sort={
+                    active === "asc"
+                      ? "ascending"
+                      : active === "desc"
+                        ? "descending"
+                        : undefined
+                  }
+                  className={cn(
+                    "relative line-b px-3 font-normal text-fg-dim",
+                    column.align === "end" ? "text-right" : "text-left",
+                  )}
+                >
+                  {column.sortValue ? (
+                    <button
+                      type="button"
+                      onClick={() => setSort(column)}
+                      className={cn(
+                        "inline-flex max-w-full items-center gap-1 rounded-control outline-none hover:text-fg focus-visible:text-fg [&_svg]:size-icon",
+                        active && "text-fg",
+                        column.align === "end" && "flex-row-reverse",
+                      )}
+                    >
+                      <span className="truncate">{column.header}</span>
+                      {active === "asc" && <TriangleUpIcon />}
+                      {active === "desc" && <TriangleDownIcon />}
+                    </button>
+                  ) : (
+                    <span className="block truncate">{column.header}</span>
+                  )}
+                  {index < columns.length - 1 && (
+                    <span
+                      role="separator"
+                      aria-orientation="vertical"
+                      aria-label={t("common.resizeColumn", {
+                        defaultValue: "Resize column",
+                      })}
+                      data-motion=""
+                      onPointerDown={(event) => startResize(event, column)}
+                      className="absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize touch-none"
+                    />
+                  )}
+                </th>
+              );
+            })}
+            {rowActions && <th className="line-b" aria-hidden />}
+          </tr>
+        </thead>
+        <tbody>
+          {padTop > 0 && (
+            <tr aria-hidden style={{ height: padTop }}>
+              <td colSpan={colSpan} />
+            </tr>
+          )}
+          {items.map(({ index }) => {
+            const row = sorted[index];
+            const key = keys[index];
+            const isSelected = selectable && selected!.has(key);
+            const actions = rowActions?.(row);
+            const line = index > 0 ? "line-t" : "";
+            return (
+              <RowContextMenu key={key} actions={actions}>
+                <tr
+                  data-index={index}
+                  ref={virtual ? virtualizer.measureElement : undefined}
+                  aria-rowindex={index + 2}
+                  aria-selected={selectable ? isSelected : undefined}
+                  data-selected={isSelected || undefined}
+                  tabIndex={index === focusIndex ? 0 : -1}
+                  onFocus={() => setFocusIndex(index)}
+                  onClick={(event) => select(index, event)}
+                  onDoubleClick={() => onRowOpen?.(row)}
+                  onContextMenu={() => {
+                    if (selectable && !isSelected) select(index);
+                  }}
+                  onKeyDown={(event) => onRowKeyDown(event, index)}
+                  className="group h-row cursor-default outline-none hover:bg-hover focus-visible:bg-hover data-selected:bg-selected data-selected:text-selected-fg"
+                >
+                  {selectable && (
+                    <td className={cn(line, "px-3")}>
+                      <Checkbox
+                        aria-label={t("common.selectRow", {
+                          defaultValue: "Select row",
+                        })}
+                        checked={isSelected}
+                        onClick={(event) => event.stopPropagation()}
+                        onCheckedChange={() => toggleOne(index)}
+                      />
+                    </td>
+                  )}
+                  {columns.map((column) => (
+                    <td
+                      key={column.id}
+                      className={cn(
+                        line,
+                        "overflow-hidden text-ellipsis whitespace-nowrap px-3",
+                        column.align === "end" && "text-right",
+                        column.mono && "font-mono",
+                        column.dim &&
+                          "text-fg-dim group-data-selected:text-selected-fg",
+                      )}
+                    >
+                      {column.cell(row)}
+                    </td>
+                  ))}
+                  {rowActions && (
+                    <td className={cn(line, "px-1 text-right")}>
+                      {actions && <RowMenuButton actions={actions} />}
+                    </td>
+                  )}
+                </tr>
+              </RowContextMenu>
+            );
+          })}
+          {padBottom > 0 && (
+            <tr aria-hidden style={{ height: padBottom }}>
+              <td colSpan={colSpan} />
+            </tr>
+          )}
+        </tbody>
+      </table>
+      {sorted.length === 0 && state}
+    </div>
+  );
+}

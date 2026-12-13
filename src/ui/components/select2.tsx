@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import * as React from "react";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, SearchIcon } from "@/components/icons";
+import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { cn } from "@/lib/utils";
@@ -154,7 +155,9 @@ function Select2({
           aria-expanded={open}
           aria-required={required}
           className={cn(
-            "border-border bg-(--field) hover:bg-muted/50 text-foreground flex h-8 w-full items-center justify-between gap-2 rounded-none border px-2.5 py-1 text-xs shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
+            fieldClass,
+            fieldHeightClass,
+            "flex items-center justify-between gap-2",
             className,
           )}
           onKeyDown={(event) => {
@@ -168,38 +171,36 @@ function Select2({
           <span
             className={cn(
               "min-w-0 flex-1 truncate text-left",
-              !selected && "text-muted-foreground",
+              !selected && "text-fg-dim",
             )}
           >
             {selected?.label || placeholder || t("common.selectOption")}
           </span>
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground opacity-70" />
+          <ChevronDownIcon className="size-icon shrink-0 text-fg-dim" />
         </button>
       </PopoverTrigger>
       <PopoverContent
         align={align}
-        className={cn(
-          "z-[99999] w-[var(--radix-popover-trigger-width)] min-w-52 p-0",
-          contentClassName,
-        )}
+        style={{ width: "var(--radix-popover-trigger-width)" }}
+        className={cn("z-50 w-auto min-w-menu p-0", contentClassName)}
       >
-        <div className="flex items-center border-b border-border px-2">
-          <Search className="mr-2 size-4 shrink-0 text-muted-foreground" />
+        <div className="flex items-center gap-2 px-2 line-b">
+          <SearchIcon className="size-icon shrink-0 text-fg-dim" />
           {/* No autoFocus: it scrolls the page before the popover is placed.
               The popover focuses its first field itself, without scrolling. */}
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("common.search")}
-            className="h-8 w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground"
+            className="h-control w-full bg-frame text-normal text-fg outline-none placeholder:text-fg-dim"
           />
         </div>
         <div
           role="listbox"
-          className="max-h-64 overflow-y-auto p-1 thin-scrollbar"
+          className="max-h-dialog overflow-y-auto p-1 thin-scrollbar"
         >
           {filteredOptions.length === 0 ? (
-            <div className="px-2 py-6 text-center text-xs text-muted-foreground">
+            <div className="px-2 py-4 text-center text-normal text-fg-dim">
               {t("common.noResults")}
             </div>
           ) : (
@@ -213,7 +214,7 @@ function Select2({
               return (
                 <React.Fragment key={`${option.group ?? ""}:${option.value}`}>
                   {showGroup && (
-                    <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
+                    <div className="flex h-row items-center px-2 text-small text-fg-dim">
                       {option.group}
                     </div>
                   )}
@@ -223,15 +224,16 @@ function Select2({
                     aria-selected={isSelected}
                     disabled={option.disabled}
                     className={cn(
-                      "flex w-full items-center gap-2 rounded-none px-2 py-1.5 text-left text-xs outline-none transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50",
-                      isSelected && "bg-muted text-accent-foreground",
+                      "flex h-row w-full items-center gap-2 rounded-control px-2 text-left text-normal text-fg outline-none hover:bg-hover focus-visible:bg-hover disabled:pointer-events-none disabled:text-fg-dim",
+                      isSelected &&
+                        "bg-selected text-selected-fg hover:bg-selected",
                     )}
                     onClick={() => selectValue(option.value)}
                   >
                     <span className="min-w-0 flex-1 truncate">
                       {option.label}
                     </span>
-                    {isSelected && <Check className="size-4 shrink-0" />}
+                    {isSelected && <CheckIcon className="size-icon shrink-0" />}
                   </button>
                 </React.Fragment>
               );

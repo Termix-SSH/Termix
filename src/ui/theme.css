@@ -117,3 +117,17 @@
   scrollbar-width: thin;
   scrollbar-color: var(--tmx-scrollbar) transparent;
 }
+
+/* A number input without the little up and down arrows. */
+@utility number-plain {
+  appearance: textfield;
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+  }
+}
+
+/* The active tab's mark: the accent along its bottom, over the line. */
+@utility tab-mark {
+  box-shadow: inset 0 calc(-2 * var(--tmx-line-width)) 0 var(--tmx-accent);
+}

@@ -1,0 +1,153 @@
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * Which background an area has. Frame: top bar, sidebar, bottom bar. Content:
+ * everything inside the frame. Float: menus, dialogs, small panels.
+ * check-borders.mjs reads this to check each area's background and lines.
+ */
+export type PaneArea = "frame" | "content" | "float";
+
+/**
+ * The one line a pane draws, on its own top or left side. "between" is for
+ * a stack of panes: a top line on each but the first, whose top edge is
+ * already drawn by what holds the stack.
+ */
+export type PaneEdge = "top" | "left" | "between" | "none";
+
+const AREA_BG: Record<PaneArea, string> = {
+  frame: "bg-frame",
+  content: "bg-content",
+  float: "bg-frame",
+};
+
+const EDGE_LINE: Record<PaneEdge, string> = {
+  top: "line-t",
+  left: "line-l",
+  between: "not-first:line-t",
+  none: "",
+};
+
+type PaneProps = React.HTMLAttributes<HTMLElement> & {
+  area?: PaneArea;
+  /** Draw the line at the top or the left. The pane above or left draws none. */
+  edge?: PaneEdge;
+  as?: "div" | "section" | "aside" | "header" | "footer" | "nav" | "main";
+};
+
+/**
+ * Every area on screen is a Pane. Where two areas meet, the later one (below
+ * or to the right) draws exactly one line on its own top or left edge, so a
+ * line can't be doubled or forgotten.
+ */
+export const Pane = React.forwardRef<HTMLElement, PaneProps>(function Pane(
+  { area = "content", edge = "none", as = "div", className, ...props },
+  ref,
+) {
+  const Tag = as as "div";
+  return (
+    <Tag
+      ref={ref as React.Ref<HTMLDivElement>}
+      data-area={area}
+      data-edge={edge === "none" ? undefined : edge}
+      className={cn(
+        "min-h-0 min-w-0 text-fg",
+        AREA_BG[area],
+        EDGE_LINE[edge],
+        className,
+      )}
+      {...props}
+    />
+  );
+});
+
+/**
+ * The row of tools at the top of the main part, always in the same spot so
+ * switching tools never makes things jump.
+ */
+export function ToolRow({
+  edge = "none",
+  className,
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement> & { edge?: PaneEdge }) {
+  return (
+    <Pane
+      role="toolbar"
+      edge={edge}
+      className={cn(
+        "flex h-tool-row shrink-0 items-center gap-1 overflow-x-auto px-2 scrollbar-none",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </Pane>
+  );
+}
+
+/**
+ * The row above a table or cards: the main button first, then other
+ * buttons, then filter and view options pushed to the right with `end`.
+ */
+export function ActionRow({
+  edge = "none",
+  end,
+  className,
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement> & {
+  edge?: PaneEdge;
+  end?: React.ReactNode;
+}) {
+  return (
+    <Pane
+      role="toolbar"
+      edge={edge}
+      className={cn(
+        "flex h-action-row shrink-0 items-center gap-2 overflow-x-auto px-3 scrollbar-none",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      {end && (
+        <div className="ml-auto flex min-w-0 items-center gap-2">{end}</div>
+      )}
+    </Pane>
+  );
+}
+
+/** The bottom bar: frame color, small dim text, the line on top. */
+export function StatusBar({
+  className,
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <Pane
+      as="footer"
+      area="frame"
+      edge="top"
+      className={cn(
+        "flex h-status-bar shrink-0 items-center gap-3 overflow-hidden px-2 text-small text-fg-dim [&_svg]:size-icon",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </Pane>
+  );
+}
+
+export function StatusBarItem({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span
+      className={cn("inline-flex shrink-0 items-center gap-1", className)}
+      {...props}
+    />
+  );
+}

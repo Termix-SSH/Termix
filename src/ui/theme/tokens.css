@@ -46,12 +46,8 @@
   --tmx-form-width: 28.57143rem;
   --tmx-dialog: 34.28571rem;
   --tmx-menu: 14.28571rem;
-  --tmx-font-ui:
-    system-ui, -apple-system, "Segoe UI", "Roboto", "Noto Sans", "Ubuntu",
-    "Cantarell", "Helvetica Neue", "Arial", sans-serif;
-  --tmx-font-mono:
-    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular",
-    "Menlo", "Consolas", monospace;
+  --tmx-font-ui: system-ui, -apple-system, "Segoe UI", "Roboto", "Noto Sans", "Ubuntu", "Cantarell", "Helvetica Neue", "Arial", sans-serif;
+  --tmx-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
   --tmx-font-small: 0.85714rem;
   --tmx-font-normal: 0.92857rem;
   --tmx-font-medium: 1rem;

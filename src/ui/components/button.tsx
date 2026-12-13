@@ -3,64 +3,137 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
 import { cn } from "@/lib/utils";
+import { Spinner, useDelayedBusy } from "@/components/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 
+/**
+ * Normal: a label with a line around it, on the hover color. Primary: the
+ * one main button on a screen. Danger: red text until hovered. Ghost: no
+ * box, for icon buttons in rows and tool rows. Link: looks like a link.
+ * The older names map onto these so old screens keep working.
+ */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-none border border-transparent bg-clip-padding text-xs font-medium whitespace-nowrap transition-[color,background-color,border-color,opacity,box-shadow,transform] outline-none select-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex shrink-0 select-none items-center justify-center gap-1 whitespace-nowrap rounded-control text-normal font-normal outline-none disabled:pointer-events-none disabled:text-fg-dim aria-invalid:border-error [&_svg]:pointer-events-none [&_svg]:size-icon [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default:
-          "border-accent-brand/40 bg-accent-brand/15 text-accent-brand hover:bg-accent-brand/25 aria-expanded:bg-accent-brand/25",
-        outline:
-          "border-accent-brand/40 bg-transparent text-accent-brand hover:bg-accent-brand/10 aria-expanded:bg-accent-brand/10",
-        secondary:
-          "border-accent-brand/20 bg-accent-brand/10 text-accent-brand hover:bg-accent-brand/20 aria-expanded:bg-accent-brand/20",
+        normal:
+          "line-box bg-hover text-fg hover:bg-primary aria-expanded:bg-primary",
+        primary:
+          "line-box bg-primary font-strong text-primary-fg hover:bg-selected hover:text-selected-fg aria-expanded:bg-selected aria-expanded:text-selected-fg",
+        danger:
+          "line-box bg-content text-error hover:border-error hover:bg-error hover:text-content",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "text-fg-dim hover:bg-hover hover:text-fg aria-expanded:bg-hover aria-expanded:text-fg",
+        link: "h-auto px-0 text-link hover:underline",
+        // Older names.
+        default:
+          "line-box bg-primary font-strong text-primary-fg hover:bg-selected hover:text-selected-fg aria-expanded:bg-selected aria-expanded:text-selected-fg",
+        outline:
+          "line-box bg-hover text-fg hover:bg-primary aria-expanded:bg-primary",
+        secondary:
+          "line-box bg-hover text-fg hover:bg-primary aria-expanded:bg-primary",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-accent-brand underline-offset-4 hover:underline",
+          "line-box bg-content text-error hover:border-error hover:bg-error hover:text-content",
       },
       size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-none px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-none px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs": "size-6 rounded-none [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-7 rounded-none",
-        "icon-lg": "size-9",
+        normal: "h-control px-3 pointer-coarse:min-h-touch",
+        icon: "size-control pointer-coarse:size-touch",
+        // Older names; one control height now.
+        default: "h-control px-3 pointer-coarse:min-h-touch",
+        xs: "h-control px-2 pointer-coarse:min-h-touch",
+        sm: "h-control px-2 pointer-coarse:min-h-touch",
+        lg: "h-control px-3 pointer-coarse:min-h-touch",
+        large: "h-control px-3 pointer-coarse:min-h-touch",
+        "icon-xs": "size-control pointer-coarse:size-touch",
+        "icon-sm": "size-control pointer-coarse:size-touch",
+        "icon-lg": "size-control pointer-coarse:size-touch",
       },
     },
     defaultVariants: {
-      variant: "default",
-      size: "default",
+      variant: "normal",
+      size: "normal",
     },
   },
 );
 
-function Button({
-  className,
-  variant = "default",
-  size = "default",
-  asChild = false,
-  ...props
-}: React.ComponentProps<"button"> &
+type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
-  }) {
-  const Comp = asChild ? Slot.Root : "button";
+    /** Waiting on the click. Keeps its size; a spinner shows after 300 ms. */
+    busy?: boolean;
+  };
 
+function Button({
+  className,
+  variant = "normal",
+  size = "normal",
+  asChild = false,
+  busy = false,
+  children,
+  onClick,
+  ...props
+}: ButtonProps) {
+  const Comp = asChild ? Slot.Root : "button";
+  const spinning = useDelayedBusy(busy);
   return (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-size={size}
+      aria-busy={busy || undefined}
       className={cn(buttonVariants({ variant, size, className }))}
+      onClick={busy ? (event) => event.preventDefault() : onClick}
       {...props}
-    />
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <span
+            className={cn(
+              "inline-flex items-center justify-center gap-1",
+              spinning && "invisible",
+            )}
+          >
+            {children}
+          </span>
+          {spinning && (
+            <span className="absolute inset-0 flex items-center justify-center">
+              <Spinner />
+            </span>
+          )}
+        </>
+      )}
+    </Comp>
   );
 }
 
-export { Button };
+/**
+ * A button that is only an icon. The label is required: it is the tooltip
+ * and what a screen reader says.
+ */
+function IconButton({
+  label,
+  variant = "ghost",
+  side,
+  children,
+  ...props
+}: Omit<ButtonProps, "size" | "aria-label"> & {
+  label: string;
+  side?: "top" | "right" | "bottom" | "left";
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant={variant} size="icon" aria-label={label} {...props}>
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side={side}>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export { Button, IconButton, buttonVariants };

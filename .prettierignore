@@ -14,3 +14,4 @@ drizzle/
 src/backend/features/*/mobile-frame
 src/backend/features/remote-desktop/engine/wasm
 src/ui/features/classic-layout/settings/settings-search-index.ts
+src/ui/theme/tokens.css

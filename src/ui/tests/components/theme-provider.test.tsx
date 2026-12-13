@@ -28,15 +28,15 @@ describe("ThemeProvider", () => {
   it("puts exactly one theme class on <html> and keeps the choice", () => {
     mount();
     expect(classes()).toEqual(["dark"]);
-    act(() => api!.setTheme("nord"));
-    expect(classes()).toEqual(["nord"]);
-    expect(localStorage.getItem("test-theme")).toBe("nord");
+    act(() => api!.setTheme("light"));
+    expect(classes()).toEqual(["light"]);
+    expect(localStorage.getItem("test-theme")).toBe("light");
   });
 
   it("can show a theme without keeping it", () => {
     mount();
-    act(() => api!.setTheme("gruvbox", false));
-    expect(classes()).toEqual(["gruvbox"]);
+    act(() => api!.setTheme("light", false));
+    expect(classes()).toEqual(["light"]);
     expect(localStorage.getItem("test-theme")).toBeNull();
   });
 
@@ -60,8 +60,17 @@ describe("ThemeProvider", () => {
 
   it("keeps one class when moving between built-in themes", () => {
     mount();
-    act(() => api!.setTheme("dracula"));
+    act(() => api!.setTheme("light"));
+    act(() => api!.setTheme("dark"));
+    expect(classes()).toEqual(["dark"]);
+  });
+
+  it("shows an old theme as the built-in one it was closest to", () => {
+    mount();
     act(() => api!.setTheme("high-contrast-light"));
-    expect(classes()).toEqual(["high-contrast-light"]);
+    expect(classes()).toEqual(["light"]);
+    expect(api!.theme).toBe("light");
+    act(() => api!.setTheme("gruvbox"));
+    expect(classes()).toEqual(["dark"]);
   });
 });

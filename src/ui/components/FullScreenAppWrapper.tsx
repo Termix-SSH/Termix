@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { TabProvider } from "@/shell/TabContext.tsx";
-import { SidebarProvider } from "@/components/sidebar.tsx";
 import {
   getSSHHosts,
   getUserInfo,
@@ -170,25 +169,23 @@ export const FullScreenAppWrapper: React.FC<FullScreenAppWrapperProps> = ({
 
   if (!isAuthenticated) {
     return (
-      <SidebarProvider>
-        <TabProvider>
-          <>
-            <div
-              className="w-full h-screen overflow-hidden flex items-center justify-center"
-              style={{ backgroundColor: "var(--bg-base)" }}
-            >
-              <Auth onLogin={handleAuthSuccess} />
-              <Toaster
-                position="bottom-right"
-                richColors={false}
-                closeButton
-                duration={5000}
-                offset={20}
-              />
-            </div>
-          </>
-        </TabProvider>
-      </SidebarProvider>
+      <TabProvider>
+        <>
+          <div
+            className="w-full h-screen overflow-hidden flex items-center justify-center"
+            style={{ backgroundColor: "var(--bg-base)" }}
+          >
+            <Auth onLogin={handleAuthSuccess} />
+            <Toaster
+              position="bottom-right"
+              richColors={false}
+              closeButton
+              duration={5000}
+              offset={20}
+            />
+          </div>
+        </>
+      </TabProvider>
     );
   }
 
@@ -199,17 +196,15 @@ export const FullScreenAppWrapper: React.FC<FullScreenAppWrapperProps> = ({
       : "ready";
 
   return (
-    <SidebarProvider>
-      <TabProvider>
-        <>
-          <div
-            className="w-full h-screen overflow-hidden"
-            style={{ backgroundColor: "var(--bg-base)" }}
-          >
-            {children(hostConfig, phase)}
-          </div>
-        </>
-      </TabProvider>
-    </SidebarProvider>
+    <TabProvider>
+      <>
+        <div
+          className="w-full h-screen overflow-hidden"
+          style={{ backgroundColor: "var(--bg-base)" }}
+        >
+          {children(hostConfig, phase)}
+        </div>
+      </>
+    </TabProvider>
   );
 };
