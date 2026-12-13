@@ -16,8 +16,6 @@ import fs from "node:fs";
 import path from "node:path";
 import semver from "semver";
 import { pluginLogger } from "../utils/logger.js";
-import { isLegacyPlugin, isOfficialPlugin } from "./isolation.js";
-import { isDefaultLookPlugin } from "./bundled-index.js";
 import { mayRunInSafeMode } from "./safe-mode.js";
 import {
   activatePlugin,
@@ -1604,58 +1602,6 @@ async function assertNoNewerData(
   }
 }
 
-/**
- * A linked desktop gets plugin updates through its sync provider. If that
- * provider is an official API 1 copy, it never runs, so nothing would ever
- * update it and the desktop can't sync. It comes from the official registry
- * instead. An API 1 plugin had all of core's reach, so the capabilities of
- * its API 2 version are granted as asked.
- */
-export function updateStuckSyncProvider(): Promise<string[]> {
-  return serialized(async () => {
-    if (!(await isLinkedDesktop())) return [];
-    const { loader } = getPluginRuntime();
-    const stuck = loader
-      .list()
-      .filter(
-        (plugin) =>
-          plugin.manifest.capabilities.includes("sync:provide") &&
-          isLegacyPlugin(plugin) &&
-          isOfficialPlugin(plugin),
-      );
-    const updated: string[] = [];
-    for (const plugin of stuck) {
-      try {
-        let done: { id: string; version: string };
-        try {
-          done = await updateUnlocked(plugin.id, { userId: null });
-        } catch (error) {
-          if (
-            !(error instanceof PluginManageError) ||
-            error.code !== "CAPABILITIES_ADDED"
-          ) {
-            throw error;
-          }
-          done = await updateUnlocked(plugin.id, {
-            userId: null,
-            acceptCapabilities: true,
-            capabilities: error.details?.capabilities as string[],
-          });
-        }
-        updated.push(done.id);
-      } catch (error) {
-        pluginLogger.warn(
-          `Could not update ${plugin.id}, which this desktop needs to sync: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
-          { operation: "plugin_update" },
-        );
-      }
-    }
-    return updated;
-  });
-}
-
 export interface UpdateAllResult {
   updated: Array<{ id: string; version: string }>;
   needsReview: Array<{ id: string; capabilities: string[] }>;
@@ -1677,22 +1623,9 @@ export function updateAllPlugins(options: {
       failed: [],
     };
     const listing = await listRegistry({ force: true });
-    const { loader } = getPluginRuntime();
-    // An official plugin still on an API 1 build can't run at all, so it
-    // gets its update even with auto-update off.
-    const stuckOnApi1 = (id: string, tier: string) => {
-      const live = loader.get(id);
-      return tier === "official" && !!live && isLegacyPlugin(live);
-    };
     for (const entry of listing.plugins) {
       if (!entry.updateAvailable || entry.pinnedVersion) continue;
-      if (
-        options.onlyAutoUpdate &&
-        !entry.autoUpdate &&
-        !stuckOnApi1(entry.id, entry.tier)
-      ) {
-        continue;
-      }
+      if (options.onlyAutoUpdate && !entry.autoUpdate) continue;
       if (entry.addedCapabilities.length > 0) {
         result.needsReview.push({
           id: entry.id,
@@ -1737,13 +1670,6 @@ export async function uninstallPluginUnlocked(
     throw new PluginManageError("Plugin not found", 404, "NOT_FOUND");
   }
   const shipped = loader.bundledIds().has(pluginId);
-  if (shipped && isDefaultLookPlugin(pluginId)) {
-    throw new PluginManageError(
-      "The default look cannot be uninstalled",
-      409,
-      "DEFAULT_LOOK",
-    );
-  }
 
   const dependents = dependentChain(pluginId, await enabledIds());
   if (dependents.length > 0) {

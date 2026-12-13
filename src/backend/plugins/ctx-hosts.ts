@@ -47,7 +47,6 @@ import {
   provideConnectPolicy,
 } from "../hosts/connect-policy.js";
 import { endHostConnections } from "../hosts/open-connections.js";
-import { answeredSync } from "./api1-sync.js";
 
 type AuditFn = (
   action: string,
@@ -1085,12 +1084,10 @@ export function createPluginHosts({ manifest, bag, audit }: Deps): PluginHosts {
       return targets.filter((target) => allowed.has(Number(target.id)));
     },
 
-    sessionActive: answeredSync<PluginHosts["sessionActive"]>(
-      (hostId: number) => {
-        requireReadSync();
-        return hostSessionStatus.hasActiveSession(hostId);
-      },
-    ),
+    sessionActive: ((hostId: number) => {
+      requireReadSync();
+      return hostSessionStatus.hasActiveSession(hostId);
+    }) as unknown as PluginHosts["sessionActive"],
 
     locks: {
       provide: (provider) => {

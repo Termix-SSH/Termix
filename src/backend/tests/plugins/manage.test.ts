@@ -313,32 +313,6 @@ describe("uninstall and reinstall of a bundled plugin", () => {
     expect(loader.get("container-tool")?.source).toBe("user");
   }, 20_000);
 
-  it("refuses to uninstall the default look but lets it be turned off", async () => {
-    createFixturePlugin({ id: "some-look", root: bundled });
-    fs.writeFileSync(
-      path.join(bundled, "bundled-index.json"),
-      JSON.stringify({
-        version: 1,
-        plugins: { "some-look": { defaultLook: true } },
-      }),
-    );
-    const { resetBundledIndexCache } =
-      await import("../../plugins/bundled-index.js");
-    resetBundledIndexCache();
-    try {
-      const loader = await boot();
-      await expect(manage.uninstallPlugin("some-look")).rejects.toMatchObject({
-        code: "DEFAULT_LOOK",
-        status: 409,
-      });
-      expect(loader.get("some-look")?.state).toBe("active");
-      expect(fs.existsSync(path.join(bundled, "some-look"))).toBe(true);
-    } finally {
-      fs.rmSync(path.join(bundled, "bundled-index.json"), { force: true });
-      resetBundledIndexCache();
-    }
-  });
-
   it("deletes a plugin dropped in as a plain folder", async () => {
     createFixturePlugin({ id: "notes", root: path.join(data, "plugins") });
     const loader = await boot();
@@ -516,31 +490,6 @@ describe("updates", () => {
     const result = await manage.updateAllPlugins({ userId: "admin" });
     expect(result.updated).toEqual([]);
     expect(registry.download).not.toHaveBeenCalled();
-  });
-});
-
-describe("plugins stuck on API 1", () => {
-  it("get their update from the auto-update run even with auto-update off", async () => {
-    createFixturePlugin({
-      id: "container-tool",
-      root: bundled,
-      manifestOverrides: { engine: { termix: ">=2.9.0", api: "^1.13" } },
-    });
-    createFixturePlugin({ id: "cron", root: bundled });
-    registry.index.plugins = [
-      registryEntry("container-tool", [
-        { version: "1.1.0" },
-        { version: "1.0.0" },
-      ]),
-      registryEntry("cron", [{ version: "1.1.0" }, { version: "1.0.0" }]),
-    ];
-    await boot();
-
-    const result = await manage.updateAllPlugins({
-      userId: null,
-      onlyAutoUpdate: true,
-    });
-    expect(result.updated.map((entry) => entry.id)).toEqual(["container-tool"]);
   });
 });
 
@@ -1488,87 +1437,6 @@ describe("plugins made for plugin API 1", () => {
     } as never);
     expect(options).not.toHaveProperty("runUnisolated");
     expect(loader.get("container-tool")?.state).toBe("blocked");
-  });
-
-  describe("the sync provider on a linked desktop", () => {
-    const syncCaps = ["sync:provide", "kv:own"];
-
-    function stuckSync() {
-      // A copy the desktop once took from its server, signed by the
-      // official key.
-      createFixturePlugin({
-        id: "fixture-sync",
-        root: path.join(data, "plugins"),
-        capabilities: syncCaps,
-        manifestOverrides: legacy,
-      });
-      db.rows.set("fixture-sync", {
-        id: "fixture-sync",
-        name: "Sync",
-        version: "1.0.0",
-        tier: "official",
-        source: "user",
-        state: "enabled",
-        lastError: null,
-        registryId: "official",
-        autoUpdate: false,
-        pinnedVersion: null,
-        manifestJson: "{}",
-      });
-      registry.index.plugins = [
-        registryEntry("fixture-sync", [
-          { version: "1.1.0", capabilities: [...syncCaps, "notify:send"] },
-        ]),
-      ];
-      registry.download.mockImplementation(() =>
-        stageArtifact("fixture-sync", {
-          version: "1.1.0",
-          capabilities: [...syncCaps, "notify:send"],
-        }),
-      );
-    }
-
-    it("updates an official API 1 sync provider from the registry", async () => {
-      process.env.ELECTRON_EMBEDDED = "true";
-      desktopLink.linked = true;
-      stuckSync();
-      const loader = await boot();
-      loader.get("fixture-sync")!.signedTier = "official";
-      expect(loader.get("fixture-sync")?.state).toBe("blocked");
-
-      expect(await manage.updateStuckSyncProvider()).toEqual(["fixture-sync"]);
-      expect(loader.get("fixture-sync")).toMatchObject({
-        state: "active",
-        manifest: { version: "1.1.0" },
-      });
-    });
-
-    it("leaves it alone when the desktop is not linked", async () => {
-      process.env.ELECTRON_EMBEDDED = "true";
-      stuckSync();
-      const loader = await boot();
-      loader.get("fixture-sync")!.signedTier = "official";
-
-      expect(await manage.updateStuckSyncProvider()).toEqual([]);
-      expect(registry.download).not.toHaveBeenCalled();
-    });
-
-    it("leaves other API 1 plugins to the sync", async () => {
-      process.env.ELECTRON_EMBEDDED = "true";
-      desktopLink.linked = true;
-      createFixturePlugin({
-        id: "container-tool",
-        root: bundled,
-        manifestOverrides: legacy,
-      });
-      registry.index.plugins = [
-        registryEntry("container-tool", [{ version: "1.1.0" }]),
-      ];
-      await boot();
-
-      expect(await manage.updateStuckSyncProvider()).toEqual([]);
-      expect(registry.download).not.toHaveBeenCalled();
-    });
   });
 });
 

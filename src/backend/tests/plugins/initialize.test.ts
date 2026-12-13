@@ -21,16 +21,12 @@ vi.mock("../../database/repositories/factory.js", () => ({
 }));
 vi.mock("../../plugins/manage.js", () => ({
   applyStoredPluginChoices: async () => {},
-  updateStuckSyncProvider: async () => {},
 }));
 vi.mock("../../plugins/revocations.js", () => ({
   loadStoredRevocations: async () => {},
 }));
 vi.mock("../../plugins/signers.js", () => ({
   noteSignerChanges: async () => {},
-}));
-vi.mock("../../plugins/bundled-index.js", () => ({
-  initialPluginState: () => "enabled",
 }));
 
 const { getPluginRuntime, initializePlugins, resetPluginRuntime } =

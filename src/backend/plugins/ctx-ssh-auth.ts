@@ -71,7 +71,6 @@ import type {
   SshConnectProfile,
   SshConnectPurpose,
 } from "../hosts/connect/types.js";
-import { answeredSync } from "./api1-sync.js";
 
 /** Set by core's plugin process bridge on hooks that answer with Promises. */
 function isRemote(hooks: object): boolean {
@@ -562,7 +561,7 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
       return { client: client as never, jumpClient: null, host, dispose };
     },
 
-    poolKey: answeredSync<PluginSsh["poolKey"]>(poolKey),
+    poolKey: poolKey as unknown as PluginSsh["poolKey"],
 
     dropPooled: (pool, hostId) => {
       const keys = [...poolKeys.entries()]
@@ -752,47 +751,36 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
       }
     },
 
-    classifyKeyboardInteractive: answeredSync<
-      PluginSsh["classifyKeyboardInteractive"]
-    >(
-      (
-        round: Parameters<typeof classifyKeyboardInteractive>[0],
-        host: unknown,
-      ) => {
-        ensureCoreSshAuthProviders();
-        const result = classifyKeyboardInteractive(
-          round,
-          host as SshConnectHost,
-        );
-        if (!(result instanceof Promise)) return result;
-        // API 1 callers read the answer without awaiting it: they get the
-        // answer without plugin processes, awaiting gives the full one.
-        return Object.assign(
-          result,
-          classifyKeyboardInteractiveNow(round, host as SshConnectHost),
-        );
-      },
-    ),
+    classifyKeyboardInteractive: ((
+      round: Parameters<typeof classifyKeyboardInteractive>[0],
+      host: unknown,
+    ) => {
+      ensureCoreSshAuthProviders();
+      const result = classifyKeyboardInteractive(round, host as SshConnectHost);
+      if (!(result instanceof Promise)) return result;
+      // API 1 callers read the answer without awaiting it: they get the
+      // answer without plugin processes, awaiting gives the full one.
+      return Object.assign(
+        result,
+        classifyKeyboardInteractiveNow(round, host as SshConnectHost),
+      );
+    }) as unknown as PluginSsh["classifyKeyboardInteractive"],
 
     autoResponses: (prompts, password) =>
       prompts.map((p) =>
         /password/i.test(p.prompt) && password ? password : "",
       ),
 
-    requiresSecret: answeredSync<PluginSsh["requiresSecret"]>(
-      (authType: string) => {
-        ensureCoreSshAuthProviders();
-        return !!getSshAuthProvider(authType)?.requiresSecret;
-      },
-    ),
+    requiresSecret: ((authType: string) => {
+      ensureCoreSshAuthProviders();
+      return !!getSshAuthProvider(authType)?.requiresSecret;
+    }) as unknown as PluginSsh["requiresSecret"],
 
-    supportsBackground: answeredSync<PluginSsh["supportsBackground"]>(
-      (authType: string) => {
-        ensureCoreSshAuthProviders();
-        const provider = getSshAuthProvider(authType);
-        return !!provider && provider.supportsBackground !== false;
-      },
-    ),
+    supportsBackground: ((authType: string) => {
+      ensureCoreSshAuthProviders();
+      const provider = getSshAuthProvider(authType);
+      return !!provider && provider.supportsBackground !== false;
+    }) as unknown as PluginSsh["supportsBackground"],
   };
 }
 
@@ -1279,11 +1267,10 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
       },
     },
 
-    listSecondFactors: answeredSync<PluginAuth["listSecondFactors"]>(() =>
+    listSecondFactors: (() =>
       listSecondFactors().map((factor) => ({
         id: factor.id,
         pluginId: factor.pluginId,
-      })),
-    ),
+      }))) as unknown as PluginAuth["listSecondFactors"],
   };
 }

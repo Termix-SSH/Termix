@@ -166,21 +166,15 @@ async function handlePluginFailed(plugin: LoadedPlugin): Promise<void> {
  * `state` is only ever set on insert. Once the row exists whatever the user
  * chose wins, because re-enabling a plugin they disabled on every restart
  * would be a bug rather than a default.
- *
- * A fresh install (no users, no plugin rows) is different: only the bundled
- * plugins marked recommended start enabled, and the first admin picks the
- * rest in onboarding. Consent plugins wait for that choice too, even when
- * the picker checks them by default.
  */
 async function seedPlugins(
   loaded: LoadedPlugin[],
   freshInstall: boolean,
-): Promise<boolean> {
+): Promise<void> {
   const { createCurrentPluginRepository } =
     await import("../database/repositories/factory.js");
   const repository = createCurrentPluginRepository();
   const fresh = freshInstall && (await repository.listAll()).length === 0;
-  const { initialPluginState } = await import("./bundled-index.js");
 
   for (const plugin of loaded) {
     const manifestJson = JSON.stringify(plugin.manifest);
@@ -221,7 +215,9 @@ async function seedPlugins(
       version: plugin.manifest.version,
       tier: plugin.source === "user" ? "community" : "bundled",
       source: plugin.source,
-      state: initialPluginState(plugin.id, plugin.source, fresh),
+      // Built-ins and plugins staged in dist/plugins (development and test
+      // runs) start on. One dropped into the data directory waits for an admin.
+      state: plugin.source === "user" ? "disabled" : "enabled",
       manifestJson,
     });
 
@@ -229,8 +225,6 @@ async function seedPlugins(
       operation: "plugin_seed",
     });
   }
-
-  return fresh;
 }
 
 /**
@@ -309,14 +303,10 @@ export async function initializePlugins(
     return [];
   }
 
-  const fresh = await seedPlugins(loaded, options.freshInstall === true);
+  await seedPlugins(loaded, options.freshInstall === true);
   await syncCapabilityGrants(loaded);
   const { noteSignerChanges } = await import("./signers.js");
   await noteSignerChanges(loaded);
-  if (loaded.some((plugin) => plugin.source === "bundled")) {
-    const { offerPluginSetup } = await import("./onboarding.js");
-    await offerPluginSetup(fresh);
-  }
 
   const { createCurrentPluginRepository } =
     await import("../database/repositories/factory.js");
@@ -350,9 +340,6 @@ export async function initializePlugins(
     startupDone = true;
   }
   await persistRuntimeState(loaded);
-
-  const { updateStuckSyncProvider } = await import("./manage.js");
-  void updateStuckSyncProvider().catch(() => {});
 
   if (result.blocked.size > 0 || result.failed.size > 0) {
     pluginLogger.warn(
