@@ -179,10 +179,9 @@ jobs:
             echo "prev_ref=$PREV"
           } >> "$GITHUB_OUTPUT"
 
-  # Translates new or changed strings with the Termix LLM server and pins the
-  # bundled plugins to their newest registry releases, then commits both to the
-  # dev branch so the beta or stable build includes them. If the server is down
-  # it warns and the release goes on with what is there.
+  # Translates new or changed strings with the Termix LLM server, then commits
+  # them to the dev branch so the beta or stable build includes them. If the
+  # server is down it warns and the release goes on with what is there.
   translate:
     needs: [prep]
     if: ${{ needs.prep.outputs.skip != 'true' }}
@@ -191,7 +190,6 @@ jobs:
     permissions:
       contents: read
     env:
-      VERSION: ${{ needs.prep.outputs.version }}
       MODE: ${{ needs.prep.outputs.mode }}
       DEV_BRANCH: ${{ needs.prep.outputs.dev_branch }}
     outputs:
@@ -229,26 +227,19 @@ jobs:
           languages: src/ui/locales/languages.json
           api-key: ${{ secrets.TERMIX_LLM_API_KEY }}
 
-      - name: Install dependencies
-        run: npm ci --ignore-scripts
-
-      # Newest stable plugin release whose engine.termix allows this version.
-      - name: Pin bundled plugins
-        run: node scripts/pin-bundled-plugins.cjs --all --core-version "$VERSION"
-
-      - name: Commit translations and plugin pins
+      - name: Commit translations
         id: commit
         run: |
-          git add src/ui/locales docker/bundled-plugins.json
+          git add src/ui/locales
           if git diff --cached --quiet; then
             echo "No translation changes."
           elif [ "$MODE" = "Dry run" ]; then
-            echo "DRY RUN: would commit these translation and pin changes:"
+            echo "DRY RUN: would commit these translation changes:"
             git --no-pager diff --cached --stat
           else
             git config user.name "LukeGus"
             git config user.email "bugattiguy527@gmail.com"
-            git commit -m "chore: update translations and plugin pins"
+            git commit -m "chore: update translations"
             git push origin HEAD:"$DEV_BRANCH"
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -331,16 +322,6 @@ jobs:
 
       - name: Install dependencies
         run: npm run ci:install
-
-      # Bundled plugins are counted as downloads in the plugin store, so a
-      # build only fetches them when the pins change. Restore only: this job
-      # runs with release rights, so it never writes a cache others read.
-      - name: Restore bundled plugins
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/termix-bundled-plugins
-          key: bundled-plugins-${{ hashFiles('docker/bundled-plugins.json') }}
-          enableCrossOsArchive: true
 
       - name: Build plugin SDK
         run: npm run build:sdk
