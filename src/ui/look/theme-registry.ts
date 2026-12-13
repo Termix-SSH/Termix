@@ -1,132 +1,117 @@
-import { useSyncExternalStore } from "react";
 import type { TFunction } from "i18next";
+import { useMemo } from "react";
+import type { LookResponse } from "@/api/look-api";
+import { TOKENS_BY_NAME } from "@/theme/tokens";
+import type { ThemeBase, ThemeFile } from "@/theme/theme-file";
+import { getLookState, useLookState } from "./theme-choice";
 
-/** Follows the OS between the light and dark theme. Not a real theme. */
+/** Follows the OS between Dark and Light. Not a real theme. */
 export const SYSTEM_THEME = "system";
+/** The user's own theme, made in the theme editor or imported. */
+export const OWN_THEME = "own";
 
 export interface ThemeSwatch {
   background: string;
   panel: string;
   text: string;
+  accent: string;
 }
 
-interface ThemeDef {
-  /** Also the class put on <html> while the theme is active. */
+export interface ThemeDef {
   id: string;
-  /** i18n key in core's strings. */
+  /** An i18n key for the built in themes, the file's own name otherwise. */
   label: string;
-  mode: "light" | "dark";
+  builtin: boolean;
+  mode: ThemeBase;
+  /** Only the tokens this theme changes from its base. */
+  tokens: ThemeFile["tokens"];
   swatch: ThemeSwatch;
 }
 
-/**
- * Every theme Termix has. Their tokens are in look/themes, loaded with the
- * app, so a theme shows on first paint.
- */
+/** Themes from before 27.1 and the built in one each now shows as. */
+export const OLD_THEME_MODES: Readonly<Record<string, ThemeBase>> = {
+  dracula: "dark",
+  catppuccin: "dark",
+  nord: "dark",
+  solarized: "dark",
+  "tokyo-night": "dark",
+  "one-dark": "dark",
+  gruvbox: "dark",
+  "high-contrast-dark": "dark",
+  "high-contrast-light": "light",
+  "colorblind-dark": "dark",
+  "colorblind-light": "light",
+};
+
+function tokenValue(
+  base: ThemeBase,
+  tokens: ThemeFile["tokens"],
+  name: string,
+): string {
+  const own = tokens[name];
+  if (typeof own === "string") return own;
+  return String(TOKENS_BY_NAME.get(name)?.[base] ?? "");
+}
+
+function swatchFor(base: ThemeBase, tokens: ThemeFile["tokens"]): ThemeSwatch {
+  return {
+    background: tokenValue(base, tokens, "content"),
+    panel: tokenValue(base, tokens, "frame"),
+    text: tokenValue(base, tokens, "fg"),
+    accent: tokenValue(base, tokens, "accent"),
+  };
+}
+
+function builtin(id: ThemeBase): ThemeDef {
+  return {
+    id,
+    label: `looks.theme.${id}`,
+    builtin: true,
+    mode: id,
+    tokens: {},
+    swatch: swatchFor(id, {}),
+  };
+}
+
+/** The only two built in themes. Their values are the token defaults. */
 export const BUILTIN_THEMES: readonly ThemeDef[] = [
-  {
-    id: "light",
-    label: "features.classic-themes.theme.light",
-    mode: "light",
-    swatch: { background: "#ffffff", panel: "#eef0f3", text: "#1f2937" },
-  },
-  {
-    id: "dark",
-    label: "features.classic-themes.theme.dark",
-    mode: "dark",
-    swatch: { background: "#1a1c22", panel: "#25272e", text: "#e5e7eb" },
-  },
-  {
-    id: "dracula",
-    label: "features.classic-themes.theme.dracula",
-    mode: "dark",
-    swatch: { background: "#282a36", panel: "#44475a", text: "#f8f8f2" },
-  },
-  {
-    id: "catppuccin",
-    label: "features.classic-themes.theme.catppuccin",
-    mode: "dark",
-    swatch: { background: "#1e1e2e", panel: "#313244", text: "#cdd6f4" },
-  },
-  {
-    id: "nord",
-    label: "features.classic-themes.theme.nord",
-    mode: "dark",
-    swatch: { background: "#2e3440", panel: "#3b4252", text: "#eceff4" },
-  },
-  {
-    id: "solarized",
-    label: "features.classic-themes.theme.solarized",
-    mode: "dark",
-    swatch: { background: "#002b36", panel: "#073642", text: "#93a1a1" },
-  },
-  {
-    id: "tokyo-night",
-    label: "features.classic-themes.theme.tokyoNight",
-    mode: "dark",
-    swatch: { background: "#1a1b26", panel: "#24283b", text: "#c0caf5" },
-  },
-  {
-    id: "one-dark",
-    label: "features.classic-themes.theme.oneDark",
-    mode: "dark",
-    swatch: { background: "#282c34", panel: "#21252b", text: "#abb2bf" },
-  },
-  {
-    id: "gruvbox",
-    label: "features.classic-themes.theme.gruvbox",
-    mode: "dark",
-    swatch: { background: "#282828", panel: "#3c3836", text: "#ebdbb2" },
-  },
-  {
-    id: "high-contrast-dark",
-    label: "features.classic-themes.theme.highContrastDark",
-    mode: "dark",
-    swatch: { background: "#000000", panel: "#1f1f1f", text: "#ffffff" },
-  },
-  {
-    id: "high-contrast-light",
-    label: "features.classic-themes.theme.highContrastLight",
-    mode: "light",
-    swatch: { background: "#ffffff", panel: "#ededed", text: "#000000" },
-  },
-  {
-    id: "colorblind-dark",
-    label: "features.classic-themes.theme.colorblindDark",
-    mode: "dark",
-    swatch: { background: "#1a1c22", panel: "#56b4e9", text: "#e69f00" },
-  },
-  {
-    id: "colorblind-light",
-    label: "features.classic-themes.theme.colorblindLight",
-    mode: "light",
-    swatch: { background: "#ffffff", panel: "#0072b2", text: "#b83c00" },
-  },
+  builtin("dark"),
+  builtin("light"),
 ];
 
-const byId = new Map(BUILTIN_THEMES.map((theme) => [theme.id, theme]));
-const list = [...BUILTIN_THEMES];
-
-export function listThemes(): ThemeDef[] {
-  return list;
+function fromFile(id: string, theme: ThemeFile): ThemeDef {
+  return {
+    id,
+    label: theme.name,
+    builtin: false,
+    mode: theme.base,
+    tokens: theme.tokens,
+    swatch: swatchFor(theme.base, theme.tokens),
+  };
 }
 
-export function getTheme(id: string): ThemeDef | undefined {
-  return byId.get(id);
-}
-
-function subscribeThemes(): () => void {
-  return () => undefined;
+/** Built in themes, then the user's own, then the ones an admin added. */
+export function listThemes(look: LookResponse | null): ThemeDef[] {
+  const out = [...BUILTIN_THEMES];
+  if (look?.own) out.push(fromFile(OWN_THEME, look.own));
+  for (const entry of look?.themes ?? [])
+    out.push(fromFile(entry.id, entry.theme));
+  return out;
 }
 
 export function useThemes(): ThemeDef[] {
-  return useSyncExternalStore(subscribeThemes, listThemes, listThemes);
+  const look = useLookState().response;
+  return useMemo(() => listThemes(look), [look]);
 }
 
-/** The light or dark mode a theme id stands for, following the OS for system. */
-export function themeMode(id: string): "light" | "dark" {
-  const theme = getTheme(id);
-  if (theme) return theme.mode;
+export function getTheme(
+  id: string,
+  look: LookResponse | null = getLookState().response,
+): ThemeDef | undefined {
+  return listThemes(look).find((theme) => theme.id === id);
+}
+
+function systemMode(): ThemeBase {
   return typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-color-scheme: dark)").matches
     ? "dark"
@@ -134,13 +119,34 @@ export function themeMode(id: string): "light" | "dark" {
 }
 
 /**
- * The theme to show for a saved id: itself, or System when it is not one of
- * ours (a theme plugin that no longer loads).
+ * The theme to show for a saved id: itself, the built in one an old theme
+ * became, or System when it is gone (an admin removed it).
  */
-export function effectiveThemeId(id: string): string {
-  return getTheme(id) ? id : SYSTEM_THEME;
+export function effectiveThemeId(
+  id: string,
+  look: LookResponse | null = getLookState().response,
+): string {
+  if (id === SYSTEM_THEME) return id;
+  const old = OLD_THEME_MODES[id];
+  if (old) return old;
+  return getTheme(id, look) ? id : SYSTEM_THEME;
+}
+
+/** The theme drawn for an id, with System settled by the OS. */
+export function resolveTheme(
+  id: string,
+  look: LookResponse | null = getLookState().response,
+): ThemeDef {
+  const shown = effectiveThemeId(id, look);
+  const theme = shown === SYSTEM_THEME ? undefined : getTheme(shown, look);
+  return theme ?? builtin(systemMode());
+}
+
+/** The light or dark mode a theme id stands for. */
+export function themeMode(id: string): ThemeBase {
+  return resolveTheme(id).mode;
 }
 
 export function themeLabel(theme: ThemeDef, t: TFunction): string {
-  return t(theme.label);
+  return theme.builtin ? t(theme.label) : theme.label;
 }

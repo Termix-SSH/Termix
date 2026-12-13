@@ -1,3 +1,5 @@
+import { TOKENS, tokenVar } from "@/theme/tokens";
+
 /**
  * The colors a plugin frame gets from the shell. Keys are the token names the
  * plugin kit's frozen CSS reads, values are core's token names. When core
@@ -55,7 +57,8 @@ function readRootToken(name: string): string {
 
 /**
  * The root style a frame gets: every mapped color as the shell shows it now,
- * then the shell's own inline style, which wins where both set a name.
+ * every --tmx- token, then the shell's own inline style, which wins where
+ * both set a name.
  */
 export function frameThemeStyle(
   style: string,
@@ -66,6 +69,11 @@ export function frameThemeStyle(
     const value = read(core).trim();
     // A plain value only, never one that could end the declaration.
     if (value && !/[;{}]/.test(value)) parts.push(`--${kit}: ${value};`);
+  }
+  for (const def of TOKENS) {
+    const name = tokenVar(def.name).slice(2);
+    const value = read(name).trim();
+    if (value && !/[;{}]/.test(value)) parts.push(`--${name}: ${value};`);
   }
   const own = style.trim();
   if (own) parts.push(own.endsWith(";") ? own : `${own};`);

@@ -134,6 +134,7 @@ describe("useTheme", () => {
       {
         wrapper: ({ children }: { children: React.ReactNode }) =>
           createElement(ThemeProvider, {
+            defaultTheme: "dark",
             storageKey: "bridge-theme",
             children,
           }),

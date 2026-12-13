@@ -6,8 +6,6 @@
 import { useEffect, useMemo, useState } from "react";
 import i18n from "@/i18n/i18n";
 import { useTheme } from "@/components/theme-provider";
-import { themeMode, useThemes } from "@/look/theme-registry";
-import { themeCssText } from "@/look/theme-css-text";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useServerStatus } from "@/lib/ServerStatusContext";
 import { readStatusColorScheme } from "@/hooks/use-status-color-scheme";
@@ -62,8 +60,7 @@ function useDocumentLook(): { className: string; style: string } {
 }
 
 export function FrameStateSync() {
-  const { theme } = useTheme();
-  const themes = useThemes();
+  const { mode } = useTheme();
   const look = useDocumentLook();
   const { hosts, loaded } = useShellHosts();
   const permissions = usePermissions();
@@ -88,25 +85,18 @@ export function FrameStateSync() {
   );
 
   useEffect(() => {
-    let cancelled = false;
-    const applied = theme === "system" ? themeMode(theme) : theme;
-    void themeCssText(applied).then((css) => {
-      if (cancelled) return;
-      setSharedState({
-        theme: {
-          className: look.className,
-          // Read once the theme sheet is in, which the class change waits for.
-          style: frameThemeStyle(look.style),
-          mode: themeMode(applied),
-          themeId: applied,
-          css,
-        },
-      });
+    // The theme is all in the root's variables, read once they are set.
+    setSharedState({
+      theme: {
+        className: look.className,
+        style: frameThemeStyle(look.style),
+        mode,
+        // Frames only know the two built in themes; the tokens carry the rest.
+        themeId: mode,
+        css: [],
+      },
     });
-    return () => {
-      cancelled = true;
-    };
-  }, [theme, themes, look]);
+  }, [mode, look]);
 
   useEffect(() => {
     setSharedState({

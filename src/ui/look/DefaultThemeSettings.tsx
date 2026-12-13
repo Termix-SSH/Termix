@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Select2 } from "@/components/select2";
 import { chooseDefaultTheme, useLookState } from "@/look/theme-choice";
-import { themeLabel, useThemes } from "@/look/theme-registry";
+import { OWN_THEME, themeLabel, useThemes } from "@/look/theme-registry";
 
 const selectClass =
   "w-full px-2.5 py-1.5 text-xs bg-background border border-border text-foreground outline-none focus:ring-1 focus:ring-ring appearance-none pr-7";
@@ -11,7 +11,8 @@ const selectClass =
 export function DefaultThemeSettings({ isAdmin }: { isAdmin: boolean }) {
   const { t } = useTranslation();
   const look = useLookState();
-  const themes = useThemes();
+  // The admin's own theme is theirs alone, never a default.
+  const themes = useThemes().filter((theme) => theme.id !== OWN_THEME);
   const response = look.response;
   if (!isAdmin || !response) return null;
 

@@ -31,9 +31,9 @@ describe("DefaultThemeSettings", () => {
     look.choose.mockResolvedValue(undefined);
     const { container } = render(<DefaultThemeSettings isAdmin />);
     const select = container.querySelector("select")!;
-    expect(screen.getAllByRole("option", { hidden: true }).length).toBe(14);
-    fireEvent.change(select, { target: { value: "nord" } });
-    expect(look.choose).toHaveBeenCalledWith("nord");
+    expect(screen.getAllByRole("option", { hidden: true }).length).toBe(3);
+    fireEvent.change(select, { target: { value: "light" } });
+    expect(look.choose).toHaveBeenCalledWith("light");
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
   });
 

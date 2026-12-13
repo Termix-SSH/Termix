@@ -52,8 +52,12 @@ export const ACCENT_PRESET_COLORS = [
   { label: "Lime", value: "#84cc16" },
 ];
 
-export function applyAccentColor(colorValue: string) {
-  document.documentElement.style.setProperty("--accent-brand", colorValue);
+/**
+ * The accent comes from the theme since 27.1. This only clears the color
+ * older builds put on the page; the theme editor replaces the picker.
+ */
+export function applyAccentColor(_colorValue: string) {
+  document.documentElement.style.removeProperty("--accent-brand");
 }
 
 export const FONT_SIZES: { id: FontSizeId; label: string }[] = [
@@ -117,9 +121,13 @@ export const UI_FONTS: { id: UiFontId; label: string; family: string }[] = [
   },
 ];
 
+/**
+ * The interface font comes from the theme since 27.1. The choice is still
+ * kept for the theme editor to carry over; the page is not changed.
+ */
 export function applyUiFont(id: UiFontId) {
   const font = UI_FONTS.find((candidate) => candidate.id === id) ?? UI_FONTS[0];
-  document.documentElement.style.setProperty("--font-ui", font.family);
+  document.documentElement.style.removeProperty("--font-ui");
   localStorage.setItem("termix-ui-font", font.id);
 }
 

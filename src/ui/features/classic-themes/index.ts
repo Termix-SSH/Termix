@@ -1,2 +1,2 @@
-/** The themes ship in core's CSS (look/themes); nothing registers here. */
+/** The look lives in core (src/ui/theme); nothing registers here. */
 export function activate(): void {}

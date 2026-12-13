@@ -1,13 +1,18 @@
 import { useSyncExternalStore } from "react";
 import {
+  deleteServerTheme,
   getLook,
   saveDefaultTheme,
+  saveOwnLook,
+  saveServerTheme,
   saveUserTheme,
   type LookResponse,
 } from "@/api/look-api";
+import type { ThemeFile } from "@/theme/theme-file";
+import type { Density } from "@/theme/tokens";
 
-/** The theme a fresh install starts in when nothing else says otherwise. */
-export const FALLBACK_THEME = "dark";
+/** A fresh install follows the system between Dark and Light. */
+export const FALLBACK_THEME = "system";
 
 interface LookState {
   /** The server answered, or failed to; the theme is decided either way. */
@@ -110,6 +115,30 @@ export async function chooseThemeForAccount(
 export async function chooseDefaultTheme(theme: string | null): Promise<void> {
   const saved = await saveDefaultTheme(theme);
   patchResponse({ defaults: saved });
+}
+
+/** The user's own theme file and density; follows them to other devices. */
+export async function chooseOwnLook(patch: {
+  theme?: ThemeFile | null;
+  density?: Density;
+}): Promise<void> {
+  const saved = await saveOwnLook(patch);
+  patchResponse({ own: saved.own, density: saved.density });
+}
+
+/** Admin only: adds or replaces a theme everyone can pick. */
+export async function addServerTheme(
+  id: string,
+  theme: ThemeFile,
+): Promise<void> {
+  const saved = await saveServerTheme(id, theme);
+  patchResponse({ themes: saved.themes });
+}
+
+/** Admin only. */
+export async function removeServerTheme(id: string): Promise<void> {
+  const saved = await deleteServerTheme(id);
+  patchResponse({ themes: saved.themes });
 }
 
 /**

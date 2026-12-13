@@ -1,18 +1,22 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import en from "@/locales/en.json";
+import type { LookResponse } from "@/api/look-api";
 import {
   BUILTIN_THEMES,
+  OLD_THEME_MODES,
+  OWN_THEME,
   effectiveThemeId,
   getTheme,
   listThemes,
+  resolveTheme,
   themeLabel,
-  themeMode,
 } from "@/look/theme-registry";
-import { themeCssText } from "@/look/theme-css-text";
+import { applyLook, lookVariables, readCachedLook } from "@/theme/apply";
+import type { ThemeFile } from "@/theme/theme-file";
 
-const THEMES_DIR = path.resolve(__dirname, "../../look/themes");
+const ROOT = path.resolve(import.meta.dirname, "../../../..");
 
 function lookup(key: string): unknown {
   return key
@@ -23,60 +27,111 @@ function lookup(key: string): unknown {
     );
 }
 
+const own: ThemeFile = {
+  format: 1,
+  name: "Mine",
+  base: "light",
+  tokens: { accent: "#ff0000" },
+};
+
+const look: LookResponse = {
+  themeId: null,
+  defaults: { theme: null },
+  own,
+  themes: [
+    {
+      id: "server-blue",
+      theme: { format: 1, name: "Blue", base: "dark", tokens: { row: 40 } },
+    },
+  ],
+};
+
 describe("theme registry", () => {
-  it("has the thirteen themes, light and dark first", () => {
-    const ids = listThemes().map((theme) => theme.id);
-    expect(ids.slice(0, 2)).toEqual(["light", "dark"]);
-    expect(ids).toHaveLength(13);
-    expect(ids).toContain("dracula");
-    expect(ids).toContain("colorblind-light");
+  afterEach(() => {
+    document.documentElement.removeAttribute("style");
+    document.documentElement.className = "";
+    localStorage.clear();
   });
 
-  it("ships a sheet for every theme that styles only its own class", () => {
-    const index = fs.readFileSync(path.join(THEMES_DIR, "index.css"), "utf8");
-    for (const theme of BUILTIN_THEMES) {
-      const css = fs.readFileSync(
-        path.join(THEMES_DIR, `${theme.id}.css`),
-        "utf8",
-      );
-      expect(css.trimStart().startsWith(`.${theme.id} {`)).toBe(true);
-      expect(index).toContain(`@import "./${theme.id}.css";`);
-    }
+  it("builds in only Dark and Light", () => {
+    expect(BUILTIN_THEMES.map((theme) => theme.id)).toEqual(["dark", "light"]);
+    expect(listThemes(null)).toHaveLength(2);
   });
 
-  it("has an English label for every theme", () => {
+  it("has an English label for each built in theme", () => {
     for (const theme of BUILTIN_THEMES) {
       expect(typeof lookup(theme.label)).toBe("string");
     }
   });
 
-  it("reports each theme's mode, following the OS for system and unknown ids", () => {
-    expect(themeMode("light")).toBe("light");
-    expect(themeMode("nord")).toBe("dark");
-    expect(themeMode("high-contrast-light")).toBe("light");
-    expect(["light", "dark"]).toContain(themeMode("system"));
-    expect(themeMode("gone")).toBe(themeMode("system"));
+  it("lists the user's own theme and the server's themes after them", () => {
+    const ids = listThemes(look).map((theme) => theme.id);
+    expect(ids).toEqual(["dark", "light", OWN_THEME, "server-blue"]);
+    const t = ((key: string) => key) as never;
+    expect(themeLabel(getTheme("server-blue", look)!, t)).toBe("Blue");
+    expect(getTheme(OWN_THEME, look)!.swatch.accent).toBe("#ff0000");
   });
 
-  it("shows system for a saved theme that is not one of ours", () => {
-    expect(effectiveThemeId("nord")).toBe("nord");
-    expect(effectiveThemeId("system")).toBe("system");
-    expect(effectiveThemeId("paper")).toBe("system");
-    expect(getTheme("paper")).toBeUndefined();
+  it("turns an old theme into Dark or Light, whichever it was", () => {
+    expect(effectiveThemeId("dracula", null)).toBe("dark");
+    expect(effectiveThemeId("high-contrast-light", null)).toBe("light");
+    expect(effectiveThemeId("colorblind-light", null)).toBe("light");
+    expect(Object.keys(OLD_THEME_MODES)).toHaveLength(11);
   });
 
-  it("translates labels with core's strings", () => {
-    const t = ((key: string) => `t(${key})`) as never;
-    expect(themeLabel(BUILTIN_THEMES[0], t)).toBe(
-      `t(${BUILTIN_THEMES[0].label})`,
+  it("falls back to System when a theme is gone", () => {
+    expect(effectiveThemeId("server-gone", look)).toBe("system");
+    expect(effectiveThemeId(OWN_THEME, null)).toBe("system");
+    expect(["dark", "light"]).toContain(resolveTheme("server-gone", look).mode);
+  });
+
+  it("sets only the tokens a look changes, and clears them again", () => {
+    const root = document.documentElement;
+    applyLook({
+      base: "light",
+      density: "compact",
+      tokens: { accent: "#ff0000" },
+    });
+    expect(root.classList.contains("light")).toBe(true);
+    expect(root.style.getPropertyValue("--tmx-accent")).toBe("#ff0000");
+    expect(root.style.getPropertyValue("--tmx-row")).toBe("1.85714rem");
+    expect(root.style.getPropertyValue("--tmx-content")).toBe("");
+    applyLook({ base: "dark", density: "normal", tokens: {} });
+    expect(root.classList.contains("light")).toBe(false);
+    expect(root.classList.contains("dark")).toBe(true);
+    expect(root.style.getPropertyValue("--tmx-accent")).toBe("");
+    expect(root.style.getPropertyValue("--tmx-row")).toBe("");
+  });
+
+  it("removes the classes old themes left on the page", () => {
+    document.documentElement.className = "dracula fs-md";
+    applyLook({ base: "dark", density: "normal", tokens: {} });
+    expect(document.documentElement.className).toBe("fs-md dark");
+  });
+
+  it("ignores a token value it would not accept from a file", () => {
+    expect(
+      lookVariables({
+        base: "dark",
+        density: "normal",
+        tokens: { accent: "#ff0000" },
+      }),
+    ).toEqual({ "--tmx-accent": "#ff0000" });
+    localStorage.setItem(
+      "termix-look",
+      JSON.stringify({
+        base: "light",
+        tokens: { accent: "red; } body { display: none", row: 32 },
+      }),
     );
+    expect(readCachedLook()).toEqual({
+      base: "light",
+      density: "normal",
+      tokens: { row: 32 },
+    });
   });
 
-  it("gives frames a theme's sheet as text, and nothing for an unknown id", async () => {
-    // Vitest blanks CSS, so only the lookup is checked here.
-    const sheets = await themeCssText("dracula");
-    expect(sheets).toHaveLength(1);
-    expect(typeof sheets[0]).toBe("string");
-    expect(await themeCssText("paper")).toEqual([]);
+  it("ships no theme sheets of its own any more", () => {
+    expect(fs.existsSync(path.join(ROOT, "src/ui/look/themes"))).toBe(false);
   });
 });

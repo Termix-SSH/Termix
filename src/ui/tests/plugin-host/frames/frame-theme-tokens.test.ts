@@ -36,10 +36,7 @@ describe("frame theme tokens", () => {
   });
 
   it("maps them to colors core declares", () => {
-    const core = new Set([
-      ...blockTokens("src/ui/index.css", ":root"),
-      ...blockTokens("src/ui/index.css", ".dark"),
-    ]);
+    const core = new Set(blockTokens("src/ui/theme/legacy.css", ":root"));
     for (const name of Object.values(FRAME_THEME_TOKENS)) {
       expect(core.has(name), name).toBe(true);
     }
@@ -59,6 +56,13 @@ describe("frame theme tokens", () => {
       name === "background" ? "red; color: blue" : name === "card" ? "a}" : "",
     );
     expect(style).toBe("");
+  });
+
+  it("sends every --tmx- token too", () => {
+    const style = frameThemeStyle("", (name) =>
+      name === "tmx-content" ? "#123456" : "",
+    );
+    expect(style).toBe("--tmx-content: #123456;");
   });
 
   it("reads the shell's current colors by default", () => {

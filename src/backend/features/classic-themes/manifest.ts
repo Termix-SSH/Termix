@@ -6,7 +6,7 @@ export const manifest: PluginManifest = {
   name: "Classic Themes",
   version: "1.2.0",
   description:
-    "Light, dark, high contrast, color blind and seven more color themes for Termix.",
+    "Dark and Light themes that follow the system, plus theme files for your own colors.",
   author: {
     name: "Termix",
   },
@@ -16,9 +16,9 @@ export const manifest: PluginManifest = {
   category: "Productivity",
   icon: "Palette",
   features: [
-    "Light and dark themes",
-    "High contrast and color blind friendly themes",
-    "Dracula, Catppuccin, Nord, Solarized, Tokyo Night, One Dark and Gruvbox",
+    "Dark and Light themes that follow the system",
+    "Theme files: import, export and share your own colors",
+    "Compact, normal and roomy density",
   ],
   env: [],
   engine: {

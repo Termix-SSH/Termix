@@ -1117,7 +1117,11 @@
     "followDefault": "Use the default",
     "defaultSaved": "Default look saved",
     "saveFailed": "Could not save the look",
-    "defaultThemeHint": "The theme people see until they pick their own."
+    "defaultThemeHint": "The theme people see until they pick their own.",
+    "theme": {
+      "dark": "Dark",
+      "light": "Light"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -7713,22 +7717,7 @@
     "classic-themes": {
       "plugin": {
         "name": "Classic Themes",
-        "description": "Light, dark, high contrast, color blind and seven more color themes for Termix."
-      },
-      "theme": {
-        "light": "Light",
-        "dark": "Dark",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "Tokyo Night",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "High Contrast Dark",
-        "highContrastLight": "High Contrast Light",
-        "colorblindDark": "Color Blind Dark",
-        "colorblindLight": "Color Blind Light"
+        "description": "Dark and Light themes that follow the system, plus theme files for your own colors."
       }
     },
     "homepage": {
