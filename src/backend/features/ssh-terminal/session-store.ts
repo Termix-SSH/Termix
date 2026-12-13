@@ -280,14 +280,26 @@ export abstract class TerminalSessionStore {
     session.liveness?.output();
     session.outputBuffer.push(data);
     session.outputBufferBytes += data.length;
-    session.outputTail = (session.outputTail + data).slice(-256);
+    session.outputTail =
+      data.length >= 256
+        ? data.slice(-256)
+        : (session.outputTail + data).slice(-256);
 
+    // Drop old chunks by moving a start index; Array.shift is O(n) per
+    // chunk once the buffer holds many small chunks.
+    const buffer = session.outputBuffer;
     while (
       session.outputBufferBytes > MAX_BUFFER_BYTES &&
-      session.outputBuffer.length > 0
+      session.outputBufferStart < buffer.length
     ) {
-      const removed = session.outputBuffer.shift();
-      if (removed) session.outputBufferBytes -= removed.length;
+      session.outputBufferBytes -= buffer[session.outputBufferStart++].length;
+    }
+    if (
+      session.outputBufferStart > 1024 &&
+      session.outputBufferStart * 2 > buffer.length
+    ) {
+      session.outputBuffer = buffer.slice(session.outputBufferStart);
+      session.outputBufferStart = 0;
     }
 
     for (const listener of session.dataListeners) {
@@ -375,16 +387,18 @@ export abstract class TerminalSessionStore {
   }
 
   flushBuffer(session: TerminalSession): string | null {
-    if (session.outputBuffer.length === 0) return null;
-    const data = session.outputBuffer.join("");
+    const data = this.getBuffer(session);
     session.outputBuffer = [];
+    session.outputBufferStart = 0;
     session.outputBufferBytes = 0;
     return data;
   }
 
   getBuffer(session: TerminalSession): string | null {
-    if (session.outputBuffer.length === 0) return null;
-    return session.outputBuffer.join("");
+    if (session.outputBufferStart >= session.outputBuffer.length) return null;
+    return session.outputBufferStart === 0
+      ? session.outputBuffer.join("")
+      : session.outputBuffer.slice(session.outputBufferStart).join("");
   }
 
   protected getTimeoutMs(): number {

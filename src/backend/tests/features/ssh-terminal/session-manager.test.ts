@@ -195,6 +195,36 @@ describe("TerminalSessionManager - session logging", () => {
     expect(session!.outputBufferBytes).toBeLessThanOrEqual(512 * 1024);
     sessionManager.destroySession(id);
   });
+
+  it("keeps the newest output in order across many small chunks", () => {
+    const id = sessionManager.createSession(
+      "u1",
+      1,
+      "host",
+      80,
+      24,
+      undefined,
+      false,
+    );
+    const total = 100_000;
+    for (let i = 0; i < total; i++) {
+      sessionManager.bufferOutput(id, `${String(i).padStart(7, "0")}\n`);
+    }
+    const session = sessionManager.getSession(id)!;
+    const text = sessionManager.getBuffer(session)!;
+    expect(text.length).toBe(session.outputBufferBytes);
+    expect(text.length).toBeLessThanOrEqual(512 * 1024);
+    expect(text.length).toBeGreaterThan(512 * 1024 - 8);
+    const lines = text.trimEnd().split("\n");
+    expect(lines.at(-1)).toBe(String(total - 1).padStart(7, "0"));
+    expect(Number(lines[0])).toBe(total - lines.length);
+    expect(session.outputTail).toBe(text.slice(-256));
+    expect(sessionManager.flushBuffer(session)).toBe(text);
+    expect(sessionManager.getBuffer(session)).toBeNull();
+    sessionManager.bufferOutput(id, "again");
+    expect(sessionManager.getBuffer(session)).toBe("again");
+    sessionManager.destroySession(id);
+  });
 });
 
 describe("TerminalSessionManager - multiplayer participants", () => {

@@ -127,6 +127,7 @@ export class TerminalSessionManager extends TerminalSessionStore {
       lastDetachedAt: null,
       detachTimeout: null,
       outputBuffer: [],
+      outputBufferStart: 0,
       outputBufferBytes: 0,
       outputTail: "",
       dataListeners: new Set(),
@@ -670,6 +671,7 @@ export class TerminalSessionManager extends TerminalSessionStore {
 
     session.isConnected = false;
     session.outputBuffer = [];
+    session.outputBufferStart = 0;
     session.outputBufferBytes = 0;
 
     this.sessions.delete(sessionId);

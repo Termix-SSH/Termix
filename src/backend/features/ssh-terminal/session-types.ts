@@ -78,6 +78,8 @@ export interface TerminalSession {
   detachTimeout: NodeJS.Timeout | null;
 
   outputBuffer: string[];
+  /** Chunks before this index were dropped and wait for compaction. */
+  outputBufferStart: number;
   outputBufferBytes: number;
   /** The last few hundred characters of output, to tell when a prompt waits. */
   outputTail: string;
