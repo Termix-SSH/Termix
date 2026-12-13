@@ -41,8 +41,11 @@ export async function lastRunVersion(
   if (!(await probe.hasTable("users"))) return null;
   const saved = await probe.setting(LAST_VERSION_KEY);
   if (saved) return saved;
-  if (await probe.hasTable("admin_holds")) return "26.12";
-  if (await probe.hasTable("shared_folder_auth_overrides")) return "26.11";
+  if (await probe.hasTable("sync_pending_host_settings")) return "26.12";
+  if (await probe.hasTable("operation_runs")) return "26.11";
+  // These two releases used the same schema and never stored a version.
+  if (await probe.hasTable("shared_folder_auth_overrides"))
+    return "26.10.6 or 26.11.0";
   if (await probe.hasColumn("ssh_data", "terminal_config")) return "2.9";
   return "26.10";
 }
@@ -138,10 +141,10 @@ export async function copyBeforeUpgrade(options: {
     return { status: "not-older", oldVersion };
   }
   seenOldVersion = oldVersion;
-  const files = [options.file, `${options.file}.meta`].filter((file) =>
-    fs.existsSync(file),
-  );
-  if (files.length === 0) return { status: "not-older", oldVersion };
+  if (!fs.existsSync(options.file)) return { status: "not-older", oldVersion };
+  const meta = `${options.file}.meta`;
+  // Publish the database last. Its name marks the copy as complete.
+  const files = fs.existsSync(meta) ? [meta, options.file] : [options.file];
   const target = path.join(
     options.dataDir,
     copyNameFor(options.file, oldVersion),
@@ -165,8 +168,11 @@ export async function copyBeforeUpgrade(options: {
       fs.copyFileSync(file, temp);
       fs.renameSync(temp, out);
     }
+    const restoreMeta = files.includes(meta)
+      ? ` Also put ${target}.meta back as ${path.basename(meta)}.`
+      : "";
     databaseLogger.info(
-      `Copied the database from Termix ${oldVersion} to ${target} before the update. To go back to ${oldVersion}, stop Termix and put this file back as ${path.basename(options.file)}. The copy is removed after ${COPY_KEEP_DAYS} days.`,
+      `Copied the database from Termix ${oldVersion} to ${target} before the update. To go back to ${oldVersion}, stop Termix and put this file back as ${path.basename(options.file)}.${restoreMeta} The copy is removed after ${COPY_KEEP_DAYS} days.`,
       { operation: "db_upgrade_copy", oldVersion, file: target },
     );
     return { status: "copied", oldVersion, file: target };

@@ -28,7 +28,7 @@ function probe(
   };
 }
 
-const v2612 = () => probe(["users", "admin_holds"]);
+const v2612 = () => probe(["users", "sync_pending_host_settings"]);
 
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "before-upgrade-"));
@@ -54,9 +54,14 @@ describe("lastRunVersion", () => {
     expect(await upgrade.lastRunVersion(v2612())).toBe("26.12");
     expect(
       await upgrade.lastRunVersion(
-        probe(["users", "shared_folder_auth_overrides"]),
+        probe(["users", "operation_runs", "admin_holds"]),
       ),
     ).toBe("26.11");
+    expect(
+      await upgrade.lastRunVersion(
+        probe(["users", "shared_folder_auth_overrides"]),
+      ),
+    ).toBe("26.10.6 or 26.11.0");
     expect(
       await upgrade.lastRunVersion(
         probe(["users"], { columns: ["ssh_data.terminal_config"] }),
@@ -131,6 +136,9 @@ describe("copyBeforeUpgrade", () => {
     expect(String(log.info.mock.calls[0][0])).toContain(
       "put this file back as db.sqlite.encrypted",
     );
+    expect(String(log.info.mock.calls[0][0])).toContain(
+      "back as db.sqlite.encrypted.meta",
+    );
     expect(upgrade.upgradedFrom()).toBe("26.12");
 
     fs.writeFileSync(file, "changed");
@@ -195,6 +203,24 @@ describe("copyBeforeUpgrade", () => {
     expect(String(log.warn.mock.calls[0][0])).toContain(
       "Not enough free space",
     );
+  });
+
+  it("retries a copy interrupted while saving its metadata", async () => {
+    const file = dbFiles();
+    const options = { dataDir: dir, file, probe: v2612(), version: "27.1.0" };
+    const rename = fs.renameSync;
+    const interrupted = vi
+      .spyOn(fs, "renameSync")
+      .mockImplementation((src, dst) => {
+        if (String(dst).endsWith(".meta")) throw new Error("copy interrupted");
+        rename(src, dst);
+      });
+    expect((await upgrade.copyBeforeUpgrade(options)).status).toBe("failed");
+    interrupted.mockRestore();
+    const result = await upgrade.copyBeforeUpgrade(options);
+    expect(result.status).toBe("copied");
+    expect(fs.readFileSync(result.file!, "utf8")).toBe("database");
+    expect(fs.readFileSync(`${result.file}.meta`, "utf8")).toBe("meta");
   });
 
   it("logs a failed copy and lets the start go on", async () => {
