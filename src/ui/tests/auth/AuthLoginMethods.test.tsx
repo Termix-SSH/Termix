@@ -40,6 +40,7 @@ const mainAxios = vi.hoisted(() => ({
 
 const authMethodsApi = vi.hoisted(() => ({
   getLoginMethods: vi.fn(),
+  getRestoringLogins: vi.fn(async () => []),
   getRememberDeviceAllowed: vi.fn(async () => true),
   submitLoginMethod: vi.fn(),
   startLoginRedirect: vi.fn(),
