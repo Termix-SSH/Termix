@@ -145,13 +145,21 @@ export function AfterUpdateSection({
   };
 
   const meta = (entry: OldPluginEntry) => {
-    if (entry.status === "failed" && entry.error) return entry.error;
+    if (entry.status === "failed" && entry.error)
+      return (
+        <span className="block whitespace-normal break-words">
+          {entry.error}
+        </span>
+      );
     if (entry.status === "waiting") {
-      return entry.nextTryAt
+      const message = entry.nextTryAt
         ? t("plugins.manager.afterUpdate.nextTry", {
             time: new Date(entry.nextTryAt).toLocaleTimeString(),
           })
         : t("plugins.manager.afterUpdate.downloading");
+      return (
+        <span className="block whitespace-normal break-words">{message}</span>
+      );
     }
     if (entry.status === "back" && entry.version)
       return t("plugins.manager.afterUpdate.version", {

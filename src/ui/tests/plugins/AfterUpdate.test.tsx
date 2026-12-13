@@ -110,7 +110,11 @@ describe("AfterUpdateSection", () => {
     ])
       expect(screen.getByText(title)).toBeTruthy();
     expect(screen.getAllByText("No longer maintained")).toHaveLength(5);
-    expect(screen.getByText("needs Termix 28")).toBeTruthy();
+    expect(
+      screen
+        .getByText("needs Termix 28")
+        .classList.contains("whitespace-normal"),
+    ).toBe(true);
     expect(screen.getByText("Version 1.1.1")).toBeTruthy();
     expect(screen.getByText(/Next try at/)).toBeTruthy();
     expect(screen.getByText("Snippets")).toBeTruthy();
