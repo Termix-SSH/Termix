@@ -32,7 +32,6 @@ import {
   startPluginRuntime,
   startPreLoginPlugins,
   syncPlugins,
-  importWithRetry,
 } from "@/plugin-host/loader";
 import {
   getPluginRecord,
@@ -100,7 +99,6 @@ beforeEach(() => {
       return module;
     },
     loadLocale: async () => null,
-    injectCss: () => null,
   });
 });
 
@@ -251,7 +249,6 @@ describe("plugin loader", () => {
           return modules[entry.id];
         },
         loadLocale: async () => null,
-        injectCss: () => null,
       });
       plugins = [
         summary("slow", { state: "activating" }),
@@ -442,7 +439,6 @@ describe("plugin loader", () => {
       fetchPlugins: async () => plugins,
       importFrontend: async (entry) => modules[entry.id],
       loadLocale: async () => ({ hello: "Hello guest" }),
-      injectCss: () => null,
     });
 
     await startPluginRuntime({ guest: true });
@@ -461,7 +457,6 @@ describe("plugin loader", () => {
       fetchPlugins: async () => plugins,
       importFrontend: async (entry) => modules[entry.id],
       loadLocale,
-      injectCss: () => null,
     });
 
     await syncPlugins();
@@ -555,7 +550,6 @@ describe("activation order", () => {
         return module;
       },
       loadLocale: async () => null,
-      injectCss: () => null,
     });
 
     await syncPlugins();
@@ -586,7 +580,6 @@ describe("layouts and themes", () => {
     plugins = [
       summary("paper", {
         frontend: false,
-        themeVersion: "t1",
         contributes: {
           themes: [
             {
@@ -601,31 +594,5 @@ describe("layouts and themes", () => {
     ];
     await syncPlugins();
     expect(getTheme("paper")).toBeUndefined();
-  });
-});
-
-describe("importWithRetry", () => {
-  const noWait = async () => {};
-
-  it("tries a bundle that failed to load again under a new URL", async () => {
-    const load = vi
-      .fn()
-      .mockRejectedValueOnce(
-        new TypeError("Failed to fetch dynamically imported module: x"),
-      )
-      .mockResolvedValueOnce({ ok: true });
-    await expect(
-      importWithRetry("http://h/plugin-assets/a/frontend.js?v=1", load, noWait),
-    ).resolves.toEqual({ ok: true });
-    expect(load.mock.calls.map((call) => call[0])).toEqual([
-      "http://h/plugin-assets/a/frontend.js?v=1",
-      "http://h/plugin-assets/a/frontend.js?v=1&retry=1",
-    ]);
-  });
-
-  it("does not retry a bundle that threw while running", async () => {
-    const load = vi.fn().mockRejectedValue(new Error("boom"));
-    await expect(importWithRetry("u", load, noWait)).rejects.toThrow("boom");
-    expect(load).toHaveBeenCalledTimes(1);
   });
 });

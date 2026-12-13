@@ -43,7 +43,6 @@ beforeEach(() => {
     fetchPlugins: async () => plugins,
     importFrontend: async (entry) => modules[entry.id],
     loadLocale: async () => null,
-    injectCss: () => null,
   });
 });
 

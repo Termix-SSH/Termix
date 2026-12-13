@@ -31,19 +31,19 @@ function write(file: string, content: string) {
   fs.writeFileSync(file, content);
 }
 
-function plugin(id: string, api: string, capabilities: string[] = []) {
+function plugin(id: string, api: string, source = "bundled") {
   const dir = path.join(root, id);
   write(path.join(dir, "dist/frontend.js"), "export function activate() {}");
   return {
     id,
     dir,
-    source: "bundled",
+    source,
     state: "active" as const,
     manifest: {
       id,
       version: "1.0.0",
       engine: { termix: ">=26.11.2-0", api },
-      capabilities,
+      capabilities: [],
     } as never,
   };
 }
@@ -61,8 +61,7 @@ beforeAll(async () => {
 
   const plugins = {
     framed: plugin("framed", "^2.0.0"),
-    legacy: plugin("legacy", "^1.15.0"),
-    look: plugin("look", "^2.0.0", ["ui:layout"]),
+    feature: plugin("feature", "^2.0.0", "builtin"),
   };
   const app = express();
   app.use(
@@ -172,8 +171,8 @@ describe("frame pages under /plugin-assets/<id>/_frame/", () => {
     expect(await res.text()).toBe("font");
   });
 
-  it("has no frame page for plugins that run in the page", async () => {
-    for (const id of ["legacy", "look", "nobody"]) {
+  it("has no frame page for built-in features or unknown plugins", async () => {
+    for (const id of ["feature", "nobody"]) {
       const res = await fetch(
         `${baseUrl}/plugin-assets/${id}/_frame/frame.html`,
       );

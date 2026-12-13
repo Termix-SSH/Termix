@@ -92,7 +92,6 @@ import { securityTxtHandler } from "../http/security-txt.js";
 import { httpsPolicyMiddleware } from "../tls/https-policy.js";
 import {
   pluginFrameCsp,
-  readImportMapHash,
   securityHeadersMiddleware,
   setAppShellHeaders,
 } from "../http/security-headers.js";
@@ -1741,8 +1740,6 @@ const frontendDist = frontendDistPaths.find((p) =>
   fs.existsSync(path.join(p, "index.html")),
 );
 
-const importMapHash = readImportMapHash(frontendDist);
-
 if (frontendDist) {
   databaseLogger.info(`Serving frontend from: ${frontendDist}`, {
     operation: "static_files",
@@ -1750,7 +1747,7 @@ if (frontendDist) {
   app.use(
     express.static(frontendDist, {
       setHeaders: (res, filePath) => {
-        setAppShellHeaders(res, importMapHash);
+        setAppShellHeaders(res);
         const relativePath = path
           .relative(frontendDist, filePath)
           .replaceAll(path.sep, "/");
@@ -1771,7 +1768,7 @@ if (frontendDist) {
         "Cache-Control",
         "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
       );
-      setAppShellHeaders(res, importMapHash);
+      setAppShellHeaders(res);
       res.sendFile(path.join(frontendDist, "index.html"));
     } else {
       next();

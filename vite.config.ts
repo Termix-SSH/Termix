@@ -5,7 +5,6 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import svgr from "vite-plugin-svgr";
 import cors from "cors";
-import { termixPluginHost } from "./scripts/vite-plugin-termix-plugins.mjs";
 import { desktopMetaCsp } from "./src/backend/http/security-headers";
 
 const sslCertPath = path.join(process.cwd(), "ssl/termix.crt");
@@ -95,13 +94,31 @@ function getManualChunk(id: string): string | undefined {
   return undefined;
 }
 
-// The SDK's browser entries resolve to source, so the shell and workspace
-// plugins share one instance in dev and nobody waits on a stale SDK build.
-const sdkFrontendEntry = path.resolve(
-  __dirname,
-  "./packages/plugin-sdk/src/frontend.ts",
-);
-const sdkUiEntry = path.resolve(__dirname, "./src/ui/plugin-host/sdk-ui.ts");
+/**
+ * The desktop loads index.html from file://, where a header can't be set, so
+ * its build carries the policy as a meta tag. Server builds get it from the
+ * response header, and a second copy in the page breaks behind proxies that
+ * rewrite the CSP.
+ */
+function desktopCspMeta() {
+  return {
+    name: "termix-desktop-csp",
+    apply: "build" as const,
+    transformIndexHtml() {
+      if (process.env.TERMIX_DESKTOP_BUILD !== "true") return [];
+      return [
+        {
+          tag: "meta",
+          attrs: {
+            "http-equiv": "Content-Security-Policy",
+            content: desktopMetaCsp(),
+          },
+          injectTo: "head-prepend" as const,
+        },
+      ];
+    },
+  };
+}
 
 /**
  * Vite's own CORS runs before any plugin and refuses the "null" origin of a
@@ -131,24 +148,7 @@ function devCors() {
 }
 
 export default defineConfig({
-  plugins: [
-    devCors(),
-    react(),
-    tailwindcss(),
-    svgr(),
-    termixPluginHost({
-      repoRoot: __dirname,
-      sdkFrontendEntry,
-      sdkUiEntry,
-      // Only the desktop build, loaded without a server, carries the policy as
-      // a meta tag. Server builds get it from the response header, and a second
-      // copy in the page breaks behind proxies that rewrite the CSP.
-      metaCsp:
-        process.env.TERMIX_DESKTOP_BUILD === "true"
-          ? desktopMetaCsp
-          : undefined,
-    }),
-  ],
+  plugins: [devCors(), react(), tailwindcss(), svgr(), desktopCspMeta()],
   define: {
     "import.meta.env.VITE_APP_VERSION": JSON.stringify(
       packageJson.version || "0.0.0",
@@ -156,8 +156,6 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@termix-ssh/plugin-sdk/frontend": sdkFrontendEntry,
-      "@termix-ssh/plugin-sdk/ui": sdkUiEntry,
       "@/types": path.resolve(__dirname, "./src/types"),
       "@": path.resolve(__dirname, "./src/ui"),
     },

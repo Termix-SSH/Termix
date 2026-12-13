@@ -2,8 +2,7 @@
 /**
  * @termix-ssh/plugin-sdk/ui is public API, implemented by the plugin kit's
  * packages/plugin-kit/src/ui/plugin-host/sdk-ui.ts (what frames and the npm
- * SDK run). Core's own src/ui/plugin-host/sdk-ui.ts serves in-page plugins and
- * must export the same names. Adding to it is a contract change and removing
+ * SDK run). Adding to it is a contract change and removing
  * from it is a breaking one, so neither should happen by accident.
  *
  * Resolves every name the module exports (through its `export *` lines too)
@@ -20,8 +19,6 @@ const ROOT = path.resolve(__dirname, "..");
 const KIT = path.join(ROOT, "packages", "plugin-kit");
 const SDK_UI = path.join(KIT, "src", "ui", "plugin-host", "sdk-ui.ts");
 const TSCONFIG = path.join(KIT, "tsconfig.json");
-const CORE_SDK_UI = path.join(ROOT, "src", "ui", "plugin-host", "sdk-ui.ts");
-const CORE_TSCONFIG = path.join(ROOT, "tsconfig.app.json");
 
 const ALLOWED = [
   "DataSlot",
@@ -866,22 +863,11 @@ function compare(names, allowed = ALLOWED) {
 
 function main() {
   const fs = require("node:fs");
-  for (const file of [SDK_UI, CORE_SDK_UI]) {
-    if (/^export (type )?\*/m.test(fs.readFileSync(file, "utf8"))) {
-      console.error(
-        `${path.relative(ROOT, file)} uses export *; name each export so nothing becomes public API by accident.`,
-      );
-      process.exit(1);
-    }
-  }
-  const core = compare(exportedNames(CORE_SDK_UI, CORE_TSCONFIG));
-  if (core.added.length > 0 || core.removed.length > 0) {
+  if (/^export (type )?\*/m.test(fs.readFileSync(SDK_UI, "utf8"))) {
     console.error(
-      "src/ui/plugin-host/sdk-ui.ts must export the same names as the kit's sdk-ui.ts:",
+      `${path.relative(ROOT, SDK_UI)} uses export *; name each export so nothing becomes public API by accident.`,
     );
-    for (const name of core.added) console.error(`  + ${name}`);
-    for (const name of core.removed) console.error(`  - ${name}`);
-    process.exitCode = 1;
+    process.exit(1);
   }
   if (process.argv.includes("--update-snapshot")) {
     fs.writeFileSync(SNAPSHOT, exportSignatures());

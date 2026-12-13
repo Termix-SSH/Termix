@@ -1,5 +1,4 @@
-// Serves a plugin's built frontend: its bundle, stylesheet, locales and the
-// CSS files its themes declare.
+// Serves a plugin's built frontend: its bundle, stylesheet and locales.
 //
 // Unauthenticated on purpose, the same as /assets: import() cannot carry the
 // bearer header, and nothing here is secret. It only ever serves files from
@@ -17,16 +16,11 @@ import {
   DEFAULT_FRONTEND_ENTRY,
   DEFAULT_LOCALES_DIR,
   type PluginManifest,
-  validateThemeCss,
 } from "@termix-ssh/plugin-sdk/manifest";
 import type { LoadedPlugin } from "./loader.js";
-import {
-  frontendIsolation,
-  type FrontendIsolation,
-} from "./frontend-isolation.js";
 
 type AssetPlugin = Pick<LoadedPlugin, "id" | "dir" | "manifest"> &
-  Partial<Pick<LoadedPlugin, "state" | "source" | "signedTier">>;
+  Partial<Pick<LoadedPlugin, "state" | "source">>;
 
 export interface PluginFrontendInfo {
   frontend: boolean;
@@ -35,45 +29,13 @@ export interface PluginFrontendInfo {
   assetVersion: string | null;
   /** Language codes with a locale file, "en" plus xx_YY names. */
   locales: string[];
-  /** Changes whenever a theme's CSS does, for its ?v= link. */
-  themeVersion: string | null;
-  /** "frame": the UI runs in sandboxed frames. "page": inside the shell. */
-  frontendIsolation: FrontendIsolation;
+  /**
+   * "page" only for a built-in feature, whose UI is core's own bundle. Every
+   * plugin runs its UI in sandboxed frames.
+   */
+  frontendIsolation: "frame" | "page";
   /** Built into core: its UI ships in core's bundle, nothing is served. */
   builtIn?: boolean;
-}
-
-/** Where a theme's CSS is served: /plugin-assets/<id>/_themes/<theme>.css. */
-export const THEME_ASSET_PREFIX = "_themes/";
-
-/** The declared CSS file of each of the plugin's themes, by theme id. */
-function themeFiles(plugin: AssetPlugin): Map<string, string> {
-  const files = new Map<string, string>();
-  const manifest = plugin.manifest as PluginManifest;
-  for (const theme of manifest.contributes?.themes ?? []) {
-    const file = path.resolve(plugin.dir, theme.css);
-    if (isInside(plugin.dir, file)) files.set(theme.id, file);
-  }
-  return files;
-}
-
-// The loader checked each theme on load; a file can still change on disk
-// later, so it is checked again whenever it changes.
-const themeChecks = new Map<string, { stamp: string; ok: boolean }>();
-
-function themeFileAllowed(file: string, themeId: string): boolean {
-  try {
-    const stat = fs.statSync(file);
-    const stamp = `${themeId}:${stat.mtimeMs}:${stat.size}`;
-    const cached = themeChecks.get(file);
-    if (cached?.stamp === stamp) return cached.ok;
-    const ok =
-      validateThemeCss(fs.readFileSync(file, "utf8"), themeId).length === 0;
-    themeChecks.set(file, { stamp, ok });
-    return ok;
-  } catch {
-    return false;
-  }
 }
 
 function frontendEntry(
@@ -137,7 +99,6 @@ export function describePluginFrontend(
     css: false,
     assetVersion: null,
     locales: [],
-    themeVersion: null,
     frontendIsolation: "page",
   };
   if (!plugin) return none;
@@ -151,13 +112,7 @@ export function describePluginFrontend(
       builtIn: true,
     };
   }
-  none.frontendIsolation = frontendIsolation(plugin);
-
-  const themes = [...themeFiles(plugin).values()].filter(fileExists);
-  const themeVersion =
-    themes.length > 0
-      ? contentVersion(themes.sort(), plugin.manifest.version)
-      : null;
+  none.frontendIsolation = "frame";
 
   const locales: string[] = [];
   const localeFiles: string[] = [];
@@ -180,8 +135,7 @@ export function describePluginFrontend(
   }
 
   const entry = frontendEntry(plugin);
-  if (!entry || !fileExists(entry.file))
-    return { ...none, locales, themeVersion };
+  if (!entry || !fileExists(entry.file)) return { ...none, locales };
 
   const cssFile = path.join(entry.dir, "frontend.css");
   const css = fileExists(cssFile);
@@ -196,7 +150,6 @@ export function describePluginFrontend(
     css,
     assetVersion,
     locales: locales.sort(),
-    themeVersion,
     frontendIsolation: none.frontendIsolation,
   };
 }
@@ -241,12 +194,7 @@ export function resolvePluginAsset(
 ): string | null {
   if (plugin.source === "builtin") {
     const frame = mobileFrame(plugin);
-    if (
-      !frame ||
-      requestPath.replace(/^\/+/, "").startsWith(THEME_ASSET_PREFIX)
-    )
-      return null;
-    return resolvePluginAsset(frame, requestPath);
+    return frame ? resolvePluginAsset(frame, requestPath) : null;
   }
   const clean = requestPath.replace(/^\/+/, "");
   if (!clean || clean.includes("\0") || clean.includes("\\")) return null;
@@ -254,15 +202,7 @@ export function resolvePluginAsset(
 
   let root: string | null;
   let rest: string;
-  if (clean.startsWith(THEME_ASSET_PREFIX)) {
-    // Only a declared theme file that still passes the theme check.
-    const themeId = clean.slice(THEME_ASSET_PREFIX.length, -".css".length);
-    const file = themeFiles(plugin).get(themeId);
-    if (!file || !clean.endsWith(".css")) return null;
-    if (!themeFileAllowed(file, themeId)) return null;
-    root = path.dirname(file);
-    rest = path.basename(file);
-  } else if (clean.startsWith("locales/")) {
+  if (clean.startsWith("locales/")) {
     root = localesDir(plugin);
     rest = clean.slice("locales/".length);
   } else {
@@ -479,7 +419,7 @@ export function createPluginAssetsRouter(
       const running = !!plugin && (!plugin.state || plugin.state === "active");
       const framePath = params[1].startsWith(FRAME_ASSET_PREFIX);
       const frameDir =
-        framePath && plugin && running && frontendIsolation(plugin) === "frame"
+        framePath && plugin && running && plugin.source !== "builtin"
           ? (options.frameDir?.() ?? null)
           : null;
       const file =

@@ -4,17 +4,14 @@
  *
  * nginx serves the frontend files itself and the backend serves everything
  * else, so both must send the same headers. The values come from
- * src/backend/http/security-headers.ts. The app CSP allows the inline
- * <script type="importmap"> by its hash; the map text is deterministic (see
- * scripts/lib/plugin-import-map.mjs), so the hash only changes when the list
- * of shared modules does.
+ * src/backend/http/security-headers.ts.
  *
  * Every location that serves files from /app/html gets the full header set.
  * Proxied locations get none: the backend adds them, and nginx headers there
  * would be sent twice.
  *
- *   node scripts/check-importmap-csp.cjs          check
- *   node scripts/check-importmap-csp.cjs --write  update the configs
+ *   node scripts/check-nginx-headers.cjs          check
+ *   node scripts/check-nginx-headers.cjs --write  update the configs
  */
 
 const fs = require("node:fs");
@@ -42,9 +39,9 @@ function headerName(line) {
   return match ? match[1].toLowerCase() : null;
 }
 
-function expectedHeaders(headers, hash, https) {
+function expectedHeaders(headers, https) {
   const list = [
-    ["Content-Security-Policy", headers.appCsp(hash)],
+    ["Content-Security-Policy", headers.appCsp()],
     ["X-Frame-Options", "DENY"],
     ...Object.entries(headers.COMMON_HEADERS),
   ];
@@ -104,16 +101,13 @@ async function main() {
   const headers = await import(
     pathToFileURL(path.join(ROOT, "src/backend/http/security-headers.ts")).href
   );
-  const { sharedModules, productionImportMap, importMapCspHash } =
-    await import("./lib/plugin-import-map.mjs");
-  const hash = importMapCspHash(productionImportMap(sharedModules()));
   const write = process.argv.includes("--write");
   const problems = [];
 
   for (const { file: relative, https } of CONFIGS) {
     const file = path.join(ROOT, relative);
     const source = fs.readFileSync(file, "utf8");
-    const next = rewrite(source, expectedHeaders(headers, hash, https));
+    const next = rewrite(source, expectedHeaders(headers, https));
     if (!/root \/app\/html;/.test(source)) {
       problems.push(`${relative}: no location serves /app/html`);
     } else if (next !== source) {
@@ -125,11 +119,10 @@ async function main() {
   if (problems.length > 0) {
     for (const problem of problems) console.error(problem);
     console.error(
-      "The security headers or the plugin import map changed. Run: node scripts/check-importmap-csp.cjs --write",
+      "The security headers changed. Run: node scripts/check-nginx-headers.cjs --write",
     );
     process.exit(1);
   }
-  if (write) console.log(`import map CSP hash: ${hash}`);
 }
 
 module.exports = { rewrite, expectedHeaders };

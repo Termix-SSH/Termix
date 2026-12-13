@@ -51,17 +51,6 @@ function kitCopiesOfCore(dirs: string[]): string[] {
 export default defineConfig({
   resolve: {
     alias: [
-      {
-        find: "@termix-ssh/plugin-sdk/frontend",
-        replacement: path.resolve(
-          __dirname,
-          "./packages/plugin-sdk/src/frontend.ts",
-        ),
-      },
-      {
-        find: "@termix-ssh/plugin-sdk/ui",
-        replacement: path.resolve(__dirname, "./src/ui/plugin-host/sdk-ui.ts"),
-      },
       // The rest of the SDK runs from source too, so coverage counts it. The
       // package itself points at dist, which coverage leaves out.
       {

@@ -36,7 +36,6 @@ interface ActivePlugin {
   assetVersion: string | null;
   handle: PluginAppHandle;
   module: FrontendModule;
-  cssLink: HTMLLinkElement | null;
 }
 
 export interface PluginLoaderDeps {
@@ -46,8 +45,6 @@ export interface PluginLoaderDeps {
     summary: PluginSummary,
     file: string,
   ) => Promise<ResourceKey | null>;
-  /** Adds the plugin stylesheet; returns the element to remove later. */
-  injectCss: (summary: PluginSummary) => HTMLLinkElement | null;
 }
 
 const active = new Map<string, ActivePlugin>();
@@ -80,48 +77,12 @@ function absolute(url: string): string {
   return new URL(url, window.location.href).href;
 }
 
-const IMPORT_RETRY_DELAYS_MS = [500, 1500, 3000];
-
-/**
- * A bundle asked for while its plugin is still starting (a slow desktop boot)
- * answers 404, and the browser then keeps that failure for the URL. So a
- * failed import is tried again a few times, each under a new URL.
- */
-export async function importWithRetry<T>(
-  url: string,
-  load: (url: string) => Promise<T>,
-  sleep: (ms: number) => Promise<void> = (ms) =>
-    new Promise((resolve) => setTimeout(resolve, ms)),
-): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    const next =
-      attempt === 0
-        ? url
-        : `${url}${url.includes("?") ? "&" : "?"}retry=${attempt}`;
-    try {
-      return await load(next);
-    } catch (error) {
-      // A bundle that loaded but threw is broken, not late.
-      const fetchFailed =
-        error instanceof TypeError &&
-        /dynamically imported module|importing a module script/i.test(
-          error.message,
-        );
-      if (!fetchFailed || attempt >= IMPORT_RETRY_DELAYS_MS.length) throw error;
-      await sleep(IMPORT_RETRY_DELAYS_MS[attempt]);
-    }
-  }
-}
-
 const defaultDeps: PluginLoaderDeps = {
   fetchPlugins: getPlugins,
 
+  // Only built-in features run in the page. Every plugin runs in frames.
   async importFrontend(summary) {
-    if (summary.builtIn) return importFeatureFrontend(summary.id);
-    return importWithRetry(
-      absolute(assetUrl(summary, "frontend.js")),
-      (url) => import(/* @vite-ignore */ url) as Promise<FrontendModule>,
-    );
+    return importFeatureFrontend(summary.id);
   },
 
   async loadLocale(summary, file) {
@@ -134,17 +95,6 @@ const defaultDeps: PluginLoaderDeps = {
     );
     if (!response.ok) return null;
     return (await response.json()) as ResourceKey;
-  },
-
-  injectCss(summary) {
-    if (summary.builtIn || !summary.css || typeof document === "undefined")
-      return null;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = absolute(assetUrl(summary, "frontend.css"));
-    link.dataset.plugin = summary.id;
-    document.head.appendChild(link);
-    return link;
   },
 };
 
@@ -223,7 +173,6 @@ async function deactivate(pluginId: string): Promise<void> {
   }
   // Runs even when deactivate threw or does not exist.
   plugin.handle.dispose();
-  plugin.cssLink?.remove();
   setFrontendState(pluginId, "inactive");
 }
 
@@ -250,7 +199,6 @@ async function activate(summary: PluginSummary): Promise<void> {
   const loader = currentDeps();
   setFrontendState(summary.id, "loading");
 
-  let cssLink: HTMLLinkElement | null = null;
   let handle: PluginAppHandle | null = null;
   if (summary.frontendIsolation === "frame") {
     await activateFramed(summary);
@@ -261,7 +209,6 @@ async function activate(summary: PluginSummary): Promise<void> {
     if (typeof module?.activate !== "function") {
       throw new Error("frontend entry does not export activate(app)");
     }
-    cssLink = loader.injectCss(summary);
     handle = createPluginApp(
       summary.id,
       manifestFor(summary),
@@ -280,7 +227,6 @@ async function activate(summary: PluginSummary): Promise<void> {
       assetVersion: summary.assetVersion ?? null,
       handle,
       module,
-      cssLink,
     });
     failedVersions.delete(summary.id);
     setFrontendState(summary.id, "active");
@@ -288,7 +234,6 @@ async function activate(summary: PluginSummary): Promise<void> {
     // A failed activate is still cleaned up, and its deactivate is not
     // called: it never finished starting.
     handle?.dispose();
-    cssLink?.remove();
     const message = error instanceof Error ? error.message : String(error);
     console.error(`[plugins] ${summary.id} failed to start`, error);
     failedVersions.set(summary.id, summary.assetVersion ?? null);
@@ -315,7 +260,6 @@ async function activateFramed(summary: PluginSummary): Promise<void> {
       assetVersion: summary.assetVersion ?? null,
       handle: { app: framed.handle.app, dispose: framed.dispose },
       module: { activate: () => {} },
-      cssLink: null,
     });
     failedVersions.delete(summary.id);
     setFrontendState(summary.id, "active");

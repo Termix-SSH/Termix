@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { rewrite } = require("./check-importmap-csp.cjs") as {
+const { rewrite } = require("./check-nginx-headers.cjs") as {
   rewrite: (source: string, expected: [string, string][]) => string;
 };
 
@@ -31,7 +31,7 @@ const CONF = `server {
         }
 }`;
 
-describe("check-importmap-csp", () => {
+describe("check-nginx-headers", () => {
   it("puts the full header set on static locations only", () => {
     const out = rewrite(CONF, EXPECTED);
     const api = out.slice(
@@ -58,7 +58,7 @@ describe("check-importmap-csp", () => {
 
   it("finds the shipped nginx configs in step", () => {
     expect(() =>
-      execFileSync(process.execPath, ["scripts/check-importmap-csp.cjs"], {
+      execFileSync(process.execPath, ["scripts/check-nginx-headers.cjs"], {
         cwd: ROOT,
         stdio: "pipe",
       }),

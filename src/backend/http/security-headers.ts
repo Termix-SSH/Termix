@@ -5,8 +5,6 @@
  * three in step with this file.
  */
 
-import fs from "fs";
-import path from "path";
 import crypto from "crypto";
 import type { NextFunction, Request, Response } from "express";
 
@@ -20,10 +18,10 @@ export const COMMON_HEADERS: Readonly<Record<string, string>> = {
   "Cross-Origin-Opener-Policy": "same-origin",
 };
 
-/** Hash token for the inline import map, like 'sha256-...'. */
+/** Hash token for a frame page's inline import map, like 'sha256-...'. */
 export type ScriptHash = string;
 
-/** Extra script origins the desktop shell loads plugin code from. */
+/** The desktop app's local backend, which the shell also loads from. */
 const DESKTOP_LOCAL = ["http://localhost:*", "http://127.0.0.1:*"];
 
 function joinPolicy(directives: [string, string[]][]): string {
@@ -32,16 +30,10 @@ function joinPolicy(directives: [string, string[]][]): string {
     .join("; ");
 }
 
-function appDirectives(
-  hash: ScriptHash | null,
-  extra: string[] = [],
-): [string, string[]][] {
+function appDirectives(extra: string[] = []): [string, string[]][] {
   return [
     ["default-src", ["'self'", ...extra]],
-    [
-      "script-src",
-      ["'self'", "'wasm-unsafe-eval'", ...(hash ? [hash] : []), ...extra],
-    ],
+    ["script-src", ["'self'", "'wasm-unsafe-eval'", ...extra]],
     ["style-src", ["'self'", "'unsafe-inline'", ...extra]],
     ["img-src", ["'self'", "data:", "blob:", "http:", "https:"]],
     ["font-src", ["'self'", "data:", ...extra]],
@@ -56,8 +48,8 @@ function appDirectives(
 }
 
 /** CSP for the app shell (index.html). */
-export function appCsp(hash: ScriptHash | null): string {
-  return joinPolicy([...appDirectives(hash), ["frame-ancestors", ["'none'"]]]);
+export function appCsp(): string {
+  return joinPolicy([...appDirectives(), ["frame-ancestors", ["'none'"]]]);
 }
 
 /**
@@ -65,8 +57,8 @@ export function appCsp(hash: ScriptHash | null): string {
  * pulls plugin bundles from its local backend. frame-ancestors is ignored in
  * a meta tag, so it is left out. On the web the stricter header also applies.
  */
-export function desktopMetaCsp(hash: ScriptHash | null): string {
-  return joinPolicy(appDirectives(hash, DESKTOP_LOCAL));
+export function desktopMetaCsp(): string {
+  return joinPolicy(appDirectives(DESKTOP_LOCAL));
 }
 
 /**
@@ -184,7 +176,7 @@ export function isSecureRequest(req: Request): boolean {
 
 const IMPORT_MAP = /<script type="importmap">([\s\S]*?)<\/script>/;
 
-/** Hash of the inline import map in a built index.html, or null if none. */
+/** Hash of the inline import map in a frame page, or null if none. */
 export function importMapHashFromHtml(html: string): ScriptHash | null {
   const match = IMPORT_MAP.exec(html);
   if (!match) return null;
@@ -193,19 +185,6 @@ export function importMapHashFromHtml(html: string): ScriptHash | null {
     .update(match[1], "utf8")
     .digest("base64");
   return `'sha256-${digest}'`;
-}
-
-/** Reads the import map hash of the frontend build in dir, if there is one. */
-export function readImportMapHash(
-  dir: string | undefined,
-  file = "index.html",
-): ScriptHash | null {
-  if (!dir) return null;
-  try {
-    return importMapHashFromHtml(fs.readFileSync(path.join(dir, file), "utf8"));
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -231,10 +210,7 @@ export function securityHeadersMiddleware() {
   };
 }
 
-export function setAppShellHeaders(
-  res: Response,
-  hash: ScriptHash | null,
-): void {
-  res.setHeader("Content-Security-Policy", appCsp(hash));
+export function setAppShellHeaders(res: Response): void {
+  res.setHeader("Content-Security-Policy", appCsp());
   res.setHeader("X-Frame-Options", "DENY");
 }
