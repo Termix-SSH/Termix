@@ -263,12 +263,16 @@ if (ready) {
     const marker = "termix" + randomUUID().replaceAll("-", "");
     const frame = await until(async () => {
       // The built-in terminal draws in the page, plugin terminals in a frame.
-      if (await page.locator(".xterm:visible").first().isVisible())
-        return { attached: page.mainFrame() };
+      const targets = await fetch(address + "/json/list").then((r) => r.json());
+      if (await page.locator(".xterm:visible").first().isVisible()) {
+        const own = targets.find(
+          (t) => t.type === "page" && t.url === page.url(),
+        );
+        return own ? { target: own } : { attached: page.mainFrame() };
+      }
       const urls = await page
         .locator("iframe[data-plugin-frame]:visible")
         .evaluateAll((nodes) => nodes.map((n) => n.src));
-      const targets = await fetch(address + "/json/list").then((r) => r.json());
       for (const url of urls) {
         const target = targets.find(
           (t) => t.type === "iframe" && t.url === url,
