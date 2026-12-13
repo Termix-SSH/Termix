@@ -42,15 +42,9 @@ import {
   findTmuxSession,
   planTmuxAttach,
   readTmuxSessionRef,
-  type TmuxSessionRef,
 } from "./tmux-attach-plan.js";
 import { stripTerminalQueries } from "./terminal-queries.js";
-import { tmuxScrollCommand } from "./tmux-scroll.js";
-import {
-  TMUX_CAPTURE_MAX_BYTES,
-  tidyCapture,
-  tmuxCaptureScript,
-} from "./tmux-capture.js";
+
 import { SHELL_CWD_COMMAND } from "./shell-cwd.js";
 import {
   createCloudflareTunnelStream,
@@ -58,11 +52,7 @@ import {
   resolveTunnelSettings,
 } from "./cloudflare-tunnel.js";
 import { isMessageAllowedForParticipant } from "./session-manager.js";
-import type {
-  SessionGuestsV1,
-  SharedSessionRef,
-  TmuxSessionsV1,
-} from "./services.js";
+import type { SessionGuestsV1, SharedSessionRef } from "./services.js";
 import { tmuxHandle } from "./tmux-handle.js";
 import { randomUUID } from "node:crypto";
 import type {
@@ -76,41 +66,16 @@ import type {
 
 export type { TerminalSocketDeps } from "./terminal-connection.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
+import {
+  onTmuxAttach,
+  onTmuxDetach,
+  onTmuxScroll,
+  onTmuxCapture,
+  tmuxCreatedAt,
+  tmuxSessionOf,
+} from "./socket-tmux.js";
 
 const { Client, utils: ssh2Utils } = ssh2Pkg;
-
-/**
- * tmux's creation time for a session just made, so the tab can find it again
- * after a rename. Undefined when it cannot be read.
- */
-async function tmuxCreatedAt(
-  tmux: TmuxSessionsV1,
-  client: unknown,
-  name: string,
-): Promise<number | undefined> {
-  try {
-    const { sessions } = await tmux.detect(client);
-    return sessions.find((s) => s.name === name)?.created;
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * The tmux session a server session shows. Sent when a tab reattaches to it,
- * so a restored tab knows which tmux session to attach again if it ever has to
- * log in anew.
- */
-function tmuxSessionOf(session: {
-  tmuxSessionName: string | null;
-  tmuxSessionCreated?: number | null;
-}): TmuxSessionRef | null {
-  if (!session.tmuxSessionName) return null;
-  return {
-    name: session.tmuxSessionName,
-    created: session.tmuxSessionCreated ?? undefined,
-  };
-}
 
 /**
  * Serves /plugin-ws/ssh-terminal/terminal.
@@ -916,171 +881,21 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 c.zmodemGates.get(c.currentSessionId)?.end();
               break;
 
-            case "tmux_attach": {
-              const tmuxData = data as {
-                sessionName: string;
-                created?: unknown;
-              };
-              const session = c.currentSessionId
-                ? c.sessionManager.getSession(c.currentSessionId)
-                : null;
-              const tmux = session?.sshStream ? await c.deps.getTmux() : null;
-              if (session?.sshStream && tmux) {
-                const shell = tmuxHandle(session.sshConn, session.sshStream);
-                const existingName = tmuxData.sessionName || undefined;
-                if (existingName) {
-                  void tmux
-                    .attachOrCreate(
-                      shell,
-                      existingName,
-                      undefined,
-                      session.hostId,
-                    )
-                    .catch(() => {});
-                  session.tmuxSessionName = existingName;
-                  session.tmuxSessionCreated =
-                    readTmuxSessionRef({
-                      name: existingName,
-                      created: tmuxData.created,
-                    })?.created ?? null;
-                  c.sshLogger.info("User selected tmux session to attach", {
-                    operation: "tmux_user_attach",
-                    sessionName: existingName,
-                    hostId: session.hostId,
-                  });
-                  c.ws.send(
-                    JSON.stringify({
-                      type: "tmux_session_attached",
-                      sessionName: existingName,
-                      created: session.tmuxSessionCreated ?? undefined,
-                    }),
-                  );
-                } else {
-                  const newName = `termix-${session.hostId}-${Date.now().toString(36).slice(-4)}`;
-                  void tmux
-                    .attachOrCreate(shell, undefined, newName, session.hostId)
-                    .catch(() => {});
-                  const sshConn = session.sshConn;
-                  if (sshConn) {
-                    (async () => {
-                      const confirmed = await tmux.waitForSession(
-                        tmuxHandle(sshConn),
-                        newName,
-                      );
-                      session.tmuxSessionName = confirmed;
-                      session.tmuxSessionCreated =
-                        (await tmuxCreatedAt(
-                          tmux,
-                          tmuxHandle(sshConn),
-                          confirmed,
-                        )) ?? null;
-                      c.sshLogger.info("User requested new tmux session", {
-                        operation: "tmux_user_create",
-                        sessionName: confirmed,
-                        hostId: session.hostId,
-                      });
-                      c.ws.send(
-                        JSON.stringify({
-                          type: "tmux_session_created",
-                          sessionName: confirmed,
-                          created: session.tmuxSessionCreated ?? undefined,
-                        }),
-                      );
-                    })();
-                  }
-                }
-              }
+            case "tmux_attach":
+              await onTmuxAttach(c, data);
               break;
-            }
 
-            case "tmux_detach": {
-              const session = c.currentSessionId
-                ? c.sessionManager.getSession(c.currentSessionId)
-                : null;
-              if (session?.sshConn && session.tmuxSessionName) {
-                const tmuxName = session.tmuxSessionName;
-                session.sshStream?.write("\x02d");
-                session.tmuxSessionName = null;
-                session.tmuxSessionCreated = null;
-                c.sshLogger.info("User detached from tmux session", {
-                  operation: "tmux_user_detach",
-                  sessionName: tmuxName,
-                  hostId: session.hostId,
-                });
-                c.ws.send(
-                  JSON.stringify({
-                    type: "tmux_detached",
-                    sessionName: tmuxName,
-                  }),
-                );
-              }
+            case "tmux_detach":
+              onTmuxDetach(c);
               break;
-            }
 
-            case "tmux_scroll": {
-              const scroll = asObject(data);
-              const session = c.currentSessionId
-                ? c.sessionManager.getSession(c.currentSessionId)
-                : null;
-              const name =
-                asString(scroll.sessionName) || session?.tmuxSessionName;
-              const direction = scroll.direction === "down" ? "down" : "up";
-              const conn = session?.sshConn ?? c.sshConn;
-              if (!conn || !name || name === "(active)") break;
-              conn.exec(
-                tmuxScrollCommand(name, direction, Number(scroll.lines)),
-                (err, execStream) => {
-                  if (err) return;
-                  execStream.on("data", () => {});
-                  execStream.stderr.on("data", () => {});
-                },
-              );
+            case "tmux_scroll":
+              onTmuxScroll(c, data);
               break;
-            }
 
-            case "tmux_capture": {
-              const request = asObject(data);
-              const requestId = Number(request.requestId) || 0;
-              const session = c.currentSessionId
-                ? c.sessionManager.getSession(c.currentSessionId)
-                : null;
-              const conn = session?.sshConn ?? c.sshConn;
-              const reply = (text: string | null) => {
-                if (c.ws.readyState === c.ws.OPEN)
-                  c.ws.send(
-                    JSON.stringify({ type: "tmux_capture", requestId, text }),
-                  );
-              };
-              if (!conn) {
-                reply(null);
-                break;
-              }
-              conn.exec("sh -s", (err, execStream) => {
-                if (err) return reply(null);
-                const chunks: Buffer[] = [];
-                let size = 0;
-                execStream.on("data", (chunk: Buffer) => {
-                  if (size >= TMUX_CAPTURE_MAX_BYTES) return;
-                  chunks.push(chunk);
-                  size += chunk.length;
-                });
-                execStream.stderr.on("data", () => {});
-                execStream.on("close", () => {
-                  const text = tidyCapture(
-                    Buffer.concat(chunks)
-                      .subarray(0, TMUX_CAPTURE_MAX_BYTES)
-                      .toString("utf8"),
-                  );
-                  reply(text || null);
-                });
-                execStream.end(
-                  tmuxCaptureScript(
-                    asString(request.sessionName) || session?.tmuxSessionName,
-                  ),
-                );
-              });
+            case "tmux_capture":
+              onTmuxCapture(c, data);
               break;
-            }
 
             case "totp_response": {
               const totpData = data as TOTPResponseData;
