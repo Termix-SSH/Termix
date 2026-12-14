@@ -114,6 +114,19 @@ describe("GET /tree", () => {
     );
   });
 
+  it("answers from what is known without connecting when cached=1", async () => {
+    server = await startServer({ mock: { hosts: [summary(7), summary(8)] } });
+    server.client.reply(/ ps -a --format/, { stdout: ps });
+
+    const empty = await server.request("GET", "/tree?hostId=7&cached=1");
+    expect(empty.body).toEqual({ items: null });
+    expect(server.client.commands.some((c) => /ps -a/.test(c))).toBe(false);
+
+    await server.request("GET", "/tree?hostId=7");
+    const known = await server.request("GET", "/tree?hostId=7&cached=1");
+    expect(known.body.items).toHaveLength(3);
+  });
+
   it("refuses a missing host id, a host with Docker off and an unknown host", async () => {
     server = await startServer({ mock: { hosts: [summary(7), summary(8)] } });
     expect((await server.request("GET", "/tree")).status).toBe(400);

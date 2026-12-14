@@ -252,6 +252,12 @@ export function registerTree(router: Router, ctx: PluginContext): void {
    *         required: true
    *         schema:
    *           type: integer
+   *       - in: query
+   *         name: cached
+   *         required: false
+   *         description: With 1, answer only from what is already known and never connect. items is null when nothing is known yet.
+   *         schema:
+   *           type: integer
    *     responses:
    *       200:
    *         description: The containers.
@@ -279,6 +285,10 @@ export function registerTree(router: Router, ctx: PluginContext): void {
       }
       const key = `${String(ctx.currentActor() ?? "")}:${hostId}`;
       const cached = cache.get(key);
+      if (req.query.cached === "1") {
+        res.json({ items: cached?.items ?? null });
+        return;
+      }
       if (cached && Date.now() - cached.at < TREE_CACHE_MS) {
         res.json({ items: cached.items });
         return;
