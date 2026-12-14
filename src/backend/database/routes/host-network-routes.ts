@@ -1,4 +1,3 @@
-import { getErrorMessage } from "../../utils/error-message.js";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Response, Router } from "express";
 import { sshLogger } from "../../utils/logger.js";
@@ -95,7 +94,7 @@ export function registerHostNetworkRoutes(
         });
         res.status(500).json({
           success: false,
-          error: getErrorMessage(error),
+          error: "Proxy test failed",
         });
       }
     },
