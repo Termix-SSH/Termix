@@ -112,7 +112,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
       {alerts && (
         <span className="relative">
           <IconButton
-            label={t("nav.alerts")}
+            label={t("features.alerts.nav.alerts")}
             onClick={() => callbacks.openRailView("alerts")}
           >
             <BellIcon />

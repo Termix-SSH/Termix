@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import en from "@/locales/en.json";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 const m = vi.hoisted(() => ({
@@ -98,7 +99,9 @@ describe("sidebar footer", () => {
 
   it("opens alerts, settings and hides the sidebar", () => {
     render(<Footer />);
-    fireEvent.click(screen.getByRole("button", { name: "nav.alerts" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "features.alerts.nav.alerts" }),
+    );
     expect(m.openRailView).toHaveBeenCalledWith("alerts");
     fireEvent.click(screen.getByRole("button", { name: "nav.settings" }));
     expect(m.openSingleton).toHaveBeenCalledWith("settings");
@@ -106,11 +109,24 @@ describe("sidebar footer", () => {
     expect(m.setOpen).toHaveBeenCalledWith(false);
   });
 
+  it("names the bell with a key en.json has", () => {
+    const key = "features.alerts.nav.alerts";
+    const value = key
+      .split(".")
+      .reduce<unknown>(
+        (at, part) => (at as Record<string, unknown>)?.[part],
+        en,
+      );
+    expect(value).toBe("Alerts");
+  });
+
   it("leaves out the bell without alerts and the gear on a phone", () => {
     m.alerts = false;
     m.isMobile = true;
     render(<Footer />);
-    expect(screen.queryByRole("button", { name: "nav.alerts" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "features.alerts.nav.alerts" }),
+    ).toBeNull();
     expect(screen.queryByRole("button", { name: "nav.settings" })).toBeNull();
   });
 });
