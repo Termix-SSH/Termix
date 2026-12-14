@@ -48,7 +48,7 @@ import { HostListSettings } from "./HostListSettings";
 import { CredentialListSettings } from "./CredentialListSettings";
 import { SettingsEmbedContext } from "./settings-embed";
 import { InterfaceDefaultsSettings } from "./InterfaceDefaultsSettings";
-import { useRailPins } from "../rail-pins";
+import { usePagePins } from "@/shell/frame/pages";
 import { useSettingsPageFilter } from "./page-filter";
 import {
   CORE_SETTINGS_PAGES,
@@ -215,12 +215,12 @@ export function SettingsTab({
   const hits = searchSettingsPages(pages, query, (key) => t(key));
   const pageLabel = (p: SettingsPage) => p.label ?? t(p.labelKey);
 
-  // Apps on the rail come first, the rest follow under their own heading.
+  // Pinned apps come first, the rest follow under their own heading.
   const railItems = useRailItems();
-  const railPins = useRailPins();
+  const { pinned } = usePagePins();
   const railPluginIds = new Set(
     railItems
-      .filter((item) => item.pluginId && railPins.isPinned(item))
+      .filter((item) => item.pluginId && pinned.includes(item.id))
       .map((item) => item.pluginId as string),
   );
 

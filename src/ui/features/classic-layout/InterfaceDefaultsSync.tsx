@@ -7,7 +7,7 @@ import { useInterfaceDefaults } from "./interface-defaults";
 /**
  * Applies the admin's interface defaults once per session: a locked template
  * always sets the look, an unlocked one only for someone who has not set up
- * their own view yet. Rail pins follow the template in useRailPins.
+ * their own view yet. Pinned pages follow the template in usePagePins.
  */
 export function InterfaceDefaultsSync() {
   const ctx = useUiPreferencesContext();
