@@ -106,6 +106,7 @@ export function FrameSidebar({
     openInTree: layout.openInTree,
     osLogos: layout.osLogos,
     pluginBadges: layout.pluginBadges,
+    menuButton: layout.hostMenuButton,
   };
   const right = !isMobile && layout.sidebarSide === "right";
   if (!isMobile && !left.open)

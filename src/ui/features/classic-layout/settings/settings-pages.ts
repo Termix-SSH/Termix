@@ -145,6 +145,7 @@ export const CORE_SETTINGS_PAGES: SettingsPage[] = [
       "frame.layout.bottomBar",
       "frame.layout.osLogos",
       "frame.layout.pluginBadges",
+      "frame.layout.hostMenuButton",
     ],
   },
   core({

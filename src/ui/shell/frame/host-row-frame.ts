@@ -15,6 +15,8 @@ export interface HostRowFrame {
   searchHostId?: string;
   osLogos: boolean;
   pluginBadges: boolean;
+  /** A button at the row end that opens the host menu. */
+  menuButton: boolean;
 }
 
 export const HostRowFrameContext = createContext<HostRowFrame | null>(null);

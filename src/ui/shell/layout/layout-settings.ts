@@ -42,6 +42,7 @@ export const LAYOUT_SCHEMA = {
   bottomBar: { kind: "boolean", default: true } as BooleanOption,
   osLogos: { kind: "boolean", default: true } as BooleanOption,
   pluginBadges: { kind: "boolean", default: true } as BooleanOption,
+  hostMenuButton: { kind: "boolean", default: true } as BooleanOption,
   pageList: {
     kind: "choice",
     choices: ["list", "button"],
@@ -63,6 +64,7 @@ export interface LayoutSettings {
   bottomBar: boolean;
   osLogos: boolean;
   pluginBadges: boolean;
+  hostMenuButton: boolean;
   pageList: "list" | "button";
   firstTool: string;
 }

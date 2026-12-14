@@ -6,6 +6,7 @@
 
 - Pin pages to the sidebar and drag them into the order you want. Settings under Layout control where the sidebar, tabs and host tools appear
 - Find anything searches hosts, settings, snippets and plugin commands from the sidebar or the keyboard
+- A menu button at the end of each host row opens the same menu as right click. Layout settings can hide it
 - The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready
 - GOALS.md says what Termix is for and which feature requests fit
 - The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
@@ -22,7 +23,6 @@
 
 - The Plugins page counts a plugin as running once it loads
 - In the host list an open host's name takes the accent color and an offline host fades, with no extra status dots. Host tools sit in the tool row above the page instead of a tray under each host, except on touch screens
-
 - The Docker image and desktop app no longer ship plugins. Old plugins that held no data stay off, and nothing is deleted
 - There is one Docker image. The -full and -minimal tags (like latest-full) now point at it, so compose files need no change
 - The Docker image uses less disk space. OPKSSH downloads its verified helper on first use

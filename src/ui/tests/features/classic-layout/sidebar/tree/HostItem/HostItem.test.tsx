@@ -915,6 +915,7 @@ describe("HostItem open mark", () => {
       openInTree: true,
       osLogos: true,
       pluginBadges: true,
+      menuButton: false,
       ...frame,
     };
     return render(
@@ -944,8 +945,48 @@ describe("HostItem open mark", () => {
     renderOpen({ showClose: true });
     expect(screen.queryByTitle("hosts.expandActions")).toBeNull();
     const close = screen.getByTestId("host-close");
-    expect(close.className).toContain("ml-auto");
-    expect(close.parentElement?.lastElementChild).toBe(close);
+    const end = close.parentElement!;
+    expect(end.className).toContain("ml-auto");
+    expect(end.parentElement?.lastElementChild).toBe(end);
+    expect(screen.queryByTestId("host-menu-button")).toBeNull();
+  });
+
+  it("opens the host menu from the menu button at the row end", () => {
+    const onMenuOpenChange = vi.fn();
+    const value: HostRowFrame = {
+      openCount: () => 1,
+      activate: () => true,
+      close: noop,
+      showClose: true,
+      openInTree: true,
+      osLogos: true,
+      pluginBadges: true,
+      menuButton: true,
+    };
+    render(
+      <HostRowFrameContext.Provider value={value}>
+        <HostItem
+          host={baseHost}
+          onOpenTab={noop}
+          onEditHost={noop}
+          onShareHost={noop}
+          onDelete={noop}
+          onDuplicate={noop}
+          onMenuOpenChange={onMenuOpenChange}
+          density="compact"
+        />
+      </HostRowFrameContext.Provider>,
+    );
+    const button = screen.getByTestId("host-menu-button");
+    expect(button.parentElement?.lastElementChild).toBe(button);
+    expect(button.getAttribute("aria-label")).toBe("frame.hostMenu");
+    fireEvent.click(button);
+    expect(onMenuOpenChange).toHaveBeenCalledWith(true);
+  });
+
+  it("hides the menu button when the option is off", () => {
+    renderOpen({ menuButton: false, openCount: () => 0 });
+    expect(screen.queryByTestId("host-menu-button")).toBeNull();
   });
 
   it("leaves the name plain when the mark is off or the host is closed", () => {

@@ -15,6 +15,7 @@ const SHOW_KEYS = [
   "bottomBar",
   "osLogos",
   "pluginBadges",
+  "hostMenuButton",
 ] as const satisfies readonly (keyof Layout)[];
 
 /** Settings > Layout: where things sit in the window. Saved per user. */

@@ -120,7 +120,7 @@ import { hostMatchesQuery } from "../visible-rows";
 import { useStatusChecksOff } from "../../../status-checks-off";
 import { pluginIcon } from "../../../plugin-icon";
 import { useHostRowFrame } from "@/shell/frame/host-row-frame";
-import { XIcon } from "@/components/icons";
+import { ThreeBarsIcon, XIcon } from "@/components/icons";
 
 export function statusCheckEnabled(host: Host): boolean {
   return host.statusCheckEnabled !== false;
@@ -1555,18 +1555,37 @@ export function HostItem({
           {compactOneLine && compactDetails}
           {compactOneLine && hostBadges}
           {compactOneLine && compactActions}
-          {openCount > 0 && frame?.showClose && (
-            <RowEndButton
-              data-testid="host-close"
-              className="ml-auto"
-              label={t("frame.closeHost")}
-              onClick={(e) => {
-                e.stopPropagation();
-                frame.close(host.id);
-              }}
-            >
-              <XIcon />
-            </RowEndButton>
+          {((openCount > 0 && frame?.showClose) ||
+            (frame?.menuButton && !selectionMode)) && (
+            <span className="ml-auto flex shrink-0 items-center">
+              {openCount > 0 && frame?.showClose && (
+                <RowEndButton
+                  data-testid="host-close"
+                  label={t("frame.closeHost")}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    frame.close(host.id);
+                  }}
+                >
+                  <XIcon />
+                </RowEndButton>
+              )}
+              {frame?.menuButton && !selectionMode && (
+                <RowEndButton
+                  data-testid="host-menu-button"
+                  always={isMenuOpen}
+                  label={t("frame.hostMenu")}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const box = e.currentTarget.getBoundingClientRect();
+                    setContextMenuPosition({ x: box.left, y: box.bottom });
+                    onMenuOpenChange?.(true);
+                  }}
+                >
+                  <ThreeBarsIcon />
+                </RowEndButton>
+              )}
+            </span>
           )}
         </div>
 

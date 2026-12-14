@@ -17,6 +17,7 @@ describe("layout settings", () => {
       bottomBar: true,
       osLogos: true,
       pluginBadges: true,
+      hostMenuButton: true,
       pageList: "list",
       firstTool: "",
     });

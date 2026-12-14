@@ -8227,6 +8227,7 @@
     "showSidebar": "Show sidebar",
     "resizeSidebar": "Resize sidebar",
     "closeHost": "Close host",
+    "hostMenu": "Host menu",
     "connected": "connected",
     "disconnected": "disconnected",
     "connectedSince": "Connected since {{time}}",
@@ -8290,6 +8291,8 @@
       "osLogosDesc": "Show each host’s operating system.",
       "pluginBadges": "Plugin badges",
       "pluginBadgesDesc": "Show plugin indicators on host rows.",
+      "hostMenuButton": "Host menu button",
+      "hostMenuButtonDesc": "A button on each host row that opens the same menu as a right click.",
       "phoneNote": "Phones use the full screen host list."
     },
     "delayMs": "{{ms}} ms",
