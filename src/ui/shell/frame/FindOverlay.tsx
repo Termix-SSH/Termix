@@ -21,10 +21,25 @@ function FindOverlayBox({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const sections = useFindSections(query, { hosts: true });
-  const keys = useFindKeys(sections, onClose, query);
+  // A picked item moves focus itself. Closing without a pick puts focus
+  // back where it was (usually a terminal), so typing carries on.
+  const ran = useRef(false);
+  const keys = useFindKeys(
+    sections,
+    () => {
+      ran.current = true;
+      onClose();
+    },
+    query,
+  );
 
   useEffect(() => {
+    const before = document.activeElement;
     inputRef.current?.focus();
+    return () => {
+      if (!ran.current && before instanceof HTMLElement && before.isConnected)
+        before.focus();
+    };
   }, []);
 
   return (

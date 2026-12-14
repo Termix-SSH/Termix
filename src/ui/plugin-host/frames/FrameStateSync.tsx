@@ -25,7 +25,8 @@ import { iconToWire } from "@/plugin-frame/wire";
 import { usePluginStore } from "../plugin-store";
 import { useShellHosts, tabsApi } from "../shell-bridge";
 import { onRemoteServerChange, remoteServerUrl } from "../desktop";
-import { setSharedState, setTabActivator } from "./frame-state";
+import { activateTab, setSharedState, setTabActivator } from "./frame-state";
+import { setTerminalReveal } from "@/features/ssh-terminal/session-registry";
 import { watchFrameFocus } from "./frame-focus";
 import { broadcastToFrames } from "./frame-connection";
 
@@ -237,7 +238,11 @@ export function FrameStateSync() {
   const setActive = controller?.tabs.setActive;
   useEffect(() => {
     setTabActivator(setActive ?? null);
-    return () => setTabActivator(null);
+    setTerminalReveal(setActive ? (id) => void activateTab(id) : null);
+    return () => {
+      setTabActivator(null);
+      setTerminalReveal(null);
+    };
   }, [setActive]);
   const splits = controller?.split.summaries;
   useEffect(() => {

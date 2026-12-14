@@ -50,7 +50,7 @@ import { roleLabel } from "@/lib/role-label";
 import { ProfileDetailsForm } from "./ProfileDetailsForm";
 import { useTranslation } from "@/app-api";
 import { useState, useRef, useEffect } from "react";
-import { readRailPreference, setRailPreference } from "./rail-preferences";
+import { readRailPreference } from "./rail-preferences";
 import { useHostSidebarPreferences } from "./tree/hooks/useHostSidebarPreferences";
 import type React from "react";
 import {
@@ -1727,70 +1727,6 @@ export function UserProfilePanel({
                   </option>
                 ))}
               </Select2>
-            </SettingRow>
-          </div>
-
-          <div className="flex flex-col gap-1 border-t border-border pt-3">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-              {t("newUi.sidebar.userProfile.settingsAppRail")}
-            </span>
-            <p className="text-[10px] text-muted-foreground mb-2">
-              {t("newUi.sidebar.userProfile.sidebarSettingsMoved")}
-            </p>
-            <SettingRow
-              label={t("newUi.sidebar.userProfile.pinAppRail")}
-              description={t("newUi.sidebar.userProfile.pinAppRailDesc")}
-            >
-              <FakeSwitch
-                checked={pinAppRail}
-                onChange={(v) => {
-                  setPinAppRail(v);
-                  setRailPreference("pinAppRail", v);
-                }}
-              />
-            </SettingRow>
-            <SettingRow
-              label={t("newUi.sidebar.userProfile.expandAppRailOnHover")}
-              description={t(
-                "newUi.sidebar.userProfile.expandAppRailOnHoverDesc",
-              )}
-            >
-              <FakeSwitch
-                checked={expandAppRailOnHover}
-                onChange={(v) => {
-                  setExpandAppRailOnHover(v);
-                  setRailPreference("expandAppRailOnHover", v);
-                }}
-              />
-            </SettingRow>
-            <SettingRow
-              label={t("newUi.sidebar.userProfile.appRailHoverPushesContent")}
-              description={t(
-                "newUi.sidebar.userProfile.appRailHoverPushesContentDesc",
-              )}
-            >
-              <FakeSwitch
-                checked={appRailHoverPushes}
-                disabled={!expandAppRailOnHover}
-                onChange={(v) => {
-                  setAppRailHoverPushes(v);
-                  setRailPreference("appRailHoverPushesContent", v);
-                }}
-              />
-            </SettingRow>
-            <SettingRow
-              label={t("newUi.sidebar.userProfile.showPinAppRailButton")}
-              description={t(
-                "newUi.sidebar.userProfile.showPinAppRailButtonDesc",
-              )}
-            >
-              <FakeSwitch
-                checked={showPinAppRailButton}
-                onChange={(v) => {
-                  setShowPinAppRailButton(v);
-                  setRailPreference("showPinAppRailButton", v);
-                }}
-              />
             </SettingRow>
           </div>
 

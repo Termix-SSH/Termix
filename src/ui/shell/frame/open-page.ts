@@ -43,10 +43,6 @@ interface PageOpenDeps {
  */
 export function openPageWith(deps: PageOpenDeps, id: string): void {
   if (openBesideTerminal(frontTab(deps.tabs, deps.activeId), id)) return;
-  if (id === "credentials") {
-    requestManage({ kind: "browse", mode: "credentials" });
-    return;
-  }
   if (id === "hosts") {
     requestManage({ kind: "browse", mode: "hosts" });
     return;

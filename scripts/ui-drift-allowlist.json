@@ -389,12 +389,6 @@
   "src/ui/features/classic-layout/index.tsx": {
     "lucide": 1
   },
-  "src/ui/features/classic-layout/layout/ClassicLayout.tsx": {
-    "line": 4,
-    "raw-length": 2,
-    "arbitrary": 1,
-    "motion": 2
-  },
   "src/ui/features/classic-layout/manage/EditorPane.tsx": {
     "lucide": 1,
     "line": 18,
@@ -515,33 +509,6 @@
   },
   "src/ui/features/classic-layout/settings/settings-pages.ts": {
     "lucide": 1
-  },
-  "src/ui/features/classic-layout/shell/CommandPalette.tsx": {
-    "lucide": 1,
-    "scale": 13,
-    "line": 15,
-    "motion": 2,
-    "raw-color": 5,
-    "arbitrary": 10,
-    "raw-length": 7,
-    "uppercase": 2
-  },
-  "src/ui/features/classic-layout/shell/DockPanel.tsx": {
-    "lucide": 1,
-    "scale": 8,
-    "line": 18,
-    "motion": 4,
-    "raw-color": 5
-  },
-  "src/ui/features/classic-layout/shell/MobileBar.tsx": {
-    "lucide": 1,
-    "line": 19,
-    "arbitrary": 4,
-    "scale": 19,
-    "raw-length": 3,
-    "uppercase": 1,
-    "raw-color": 4,
-    "motion": 2
   },
   "src/ui/features/classic-layout/shell/TabBar.tsx": {
     "lucide": 1,
@@ -677,16 +644,6 @@
     "arbitrary": 28,
     "uppercase": 1,
     "motion": 1
-  },
-  "src/ui/features/classic-layout/sidebar/AppRail.tsx": {
-    "lucide": 1,
-    "scale": 42,
-    "motion": 18,
-    "line": 41,
-    "raw-color": 10,
-    "arbitrary": 11,
-    "raw-length": 5,
-    "uppercase": 1
   },
   "src/ui/features/classic-layout/sidebar/ConnectionsPanel.tsx": {
     "lucide": 1,
@@ -874,13 +831,13 @@
   },
   "src/ui/features/classic-layout/sidebar/UserProfilePanel.tsx": {
     "lucide": 1,
-    "line": 109,
-    "scale": 196,
+    "line": 107,
+    "scale": 194,
     "raw-color": 39,
     "motion": 12,
-    "uppercase": 32,
-    "raw-length": 51,
-    "arbitrary": 55
+    "uppercase": 31,
+    "raw-length": 49,
+    "arbitrary": 53
   },
   "src/ui/features/classic-layout/sidebar/credential-tree/CredentialItem/CredentialItem.tsx": {
     "lucide": 1,

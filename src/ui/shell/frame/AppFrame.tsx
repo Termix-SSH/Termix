@@ -13,7 +13,8 @@ import { useLayout } from "../layout/use-layout";
 import { defaultLayout } from "../layout/layout-settings";
 import { BottomBar } from "./BottomBar";
 import { FindOverlay } from "./FindOverlay";
-import { FrameSidebar, PhoneHeader } from "./FrameSidebar";
+import { FrameSidebar } from "./FrameSidebar";
+import { PhoneHeader } from "./SidebarFooter";
 import { HostTools } from "./HostTools";
 import { frontTab } from "./open-page";
 

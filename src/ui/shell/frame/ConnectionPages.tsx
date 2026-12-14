@@ -8,6 +8,11 @@ const QuickConnectPanel = lazy(() =>
     default: m.QuickConnectPanel,
   })),
 );
+const CredentialsPanel = lazy(() =>
+  import("@/features/classic-layout/sidebar/CredentialsPanel").then((m) => ({
+    default: m.CredentialsPanel,
+  })),
+);
 const ConnectionsPanel = lazy(() =>
   import("@/features/classic-layout/sidebar/ConnectionsPanel").then((m) => ({
     default: m.ConnectionsPanel,
@@ -22,6 +27,15 @@ export function QuickConnectPage() {
     </Suspense>
   );
 }
+/** The credentials list with its share and deploy actions, as a page. */
+export function CredentialsPage() {
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <CredentialsPanel />
+    </Suspense>
+  );
+}
+
 export function ConnectionsPage() {
   const { tabs, hosts } = useShellController();
   return (

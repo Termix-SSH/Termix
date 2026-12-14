@@ -351,7 +351,10 @@ describe("snippet target terminals", () => {
       const error = vi.spyOn(toast, "error");
       fireEvent.click((await screen.findAllByTitle(locales.run))[0]);
       await waitFor(() =>
-        expect(send).toHaveBeenCalledWith("local", content, { run: true }),
+        expect(send).toHaveBeenCalledWith("local", content, {
+          run: true,
+          reveal: true,
+        }),
       );
       if (!accepted)
         await waitFor(() =>

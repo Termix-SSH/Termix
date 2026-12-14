@@ -30,6 +30,7 @@ describe(`${manifest.id} activate`, () => {
     rendered = await renderWithApp(plugin, { manifest, locales });
     expect(rendered.registered.tabs().sort()).toEqual([
       "connections",
+      "credentials",
       "dashboard",
       "host-manager",
       "host-overview",
@@ -68,6 +69,7 @@ describe(`${manifest.id} activate`, () => {
   it("declares every tab it registers", () => {
     expect(manifest.contributes?.tabs?.map((tab) => tab.id).sort()).toEqual([
       "connections",
+      "credentials",
       "dashboard",
       "host-manager",
       "host-overview",

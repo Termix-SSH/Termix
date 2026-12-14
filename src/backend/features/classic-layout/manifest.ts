@@ -75,6 +75,12 @@ export const manifest: PluginManifest = {
         openFrom: ["host-context-menu"],
       },
       {
+        id: "credentials",
+        titleKey: "nav.credentials",
+        icon: "KeyRound",
+        openFrom: ["rail"],
+      },
+      {
         id: "connections",
         titleKey: "nav.connections",
         icon: "Plug",

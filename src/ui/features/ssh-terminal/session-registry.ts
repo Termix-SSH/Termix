@@ -1,4 +1,3 @@
-import { activateTab } from "@/plugin-host/frames/frame-state";
 import type { TerminalHandle } from "./terminal/terminal-types";
 export interface TerminalSessionInfo {
   id: string;
@@ -141,13 +140,20 @@ function send(session: InputSession, text: string, run?: boolean): boolean {
   return true;
 }
 
+let revealTab: (id: string) => void = () => {};
+
+/** How the shell brings a terminal's tab to the front after sending to it. */
+export function setTerminalReveal(next: ((id: string) => void) | null): void {
+  revealTab = next ?? (() => {});
+}
+
 export function sendToActive(text: string, opts?: { run?: boolean }): boolean {
   // Falls back to the newest session when none was focused yet.
   const session = activeId
     ? (sessions.get(activeId) ?? localSessions.get(activeId))
     : [...sessions.values()].pop();
   if (!session || !send(session, text, opts?.run)) return false;
-  activateTab(session.id);
+  revealTab(session.id);
   return true;
 }
 
@@ -158,7 +164,7 @@ export function sendToSession(
 ): boolean {
   const session = sessions.get(sessionId) ?? localSessions.get(sessionId);
   if (!session || !send(session, text, opts?.run)) return false;
-  if (opts?.reveal) activateTab(session.id);
+  if (opts?.reveal) revealTab(session.id);
   return true;
 }
 

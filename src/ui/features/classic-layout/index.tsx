@@ -9,6 +9,7 @@ import {
 import {
   QuickConnectPage,
   ConnectionsPage,
+  CredentialsPage,
 } from "@/shell/frame/ConnectionPages";
 import type { TermixApp } from "@/app-api";
 import { DashboardComponent, HostTreeComponent } from "./components";
@@ -59,6 +60,11 @@ export function activate(app: TermixApp): void {
     singleton: true,
     hostless: true,
     titleKey: "nav.quickConnect",
+  });
+  app.registerTab("credentials", CredentialsPage, {
+    singleton: true,
+    hostless: true,
+    titleKey: "nav.credentials",
   });
   app.registerTab("connections", ConnectionsPage, {
     singleton: true,
