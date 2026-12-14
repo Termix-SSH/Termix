@@ -165,7 +165,7 @@ export function FrameSidebar({
       style={isMobile ? { flex: 1 } : { width: rem(left.width) }}
     >
       {!isMobile && !right && <div data-mac-sidebar="" className="hidden" />}
-      <div className="flex h-tool-row shrink-0 items-center gap-2 px-2">
+      <div className="flex h-tool-row shrink-0 items-center gap-2 px-2 pointer-coarse:h-auto pointer-coarse:min-h-tool-row pointer-coarse:py-2">
         {!isMobile && <Logo />}
         <SearchBox
           value={query}

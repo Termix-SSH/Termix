@@ -6,6 +6,7 @@ import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { usePluginHostSections } from "@/settings/HostPluginSections";
 import { Button } from "@/components/button";
+import { Pane } from "@/components/pane";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -391,7 +392,11 @@ export function HostsPanel({
   return (
     <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden">
       {
-        <div className="flex items-center px-2 py-1.5 shrink-0 border-b border-border/60 gap-1.5">
+        <Pane
+          area="frame"
+          edge="top"
+          className="flex items-center px-2 py-1.5 shrink-0 gap-1.5"
+        >
           {query === undefined && (
             <div className="flex flex-1 min-w-0 items-center gap-2 px-2.5 h-7 bg-muted/60 border border-border/60 rounded-none">
               <Search className="size-3 text-muted-foreground/60 shrink-0" />
@@ -416,7 +421,7 @@ export function HostsPanel({
           )}
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="flex items-center border border-border shrink-0">
+            <div className="flex items-center shrink-0">
               {/* Selection starts from the menu; this is the way back out. */}
               {selectionMode && (
                 <button
@@ -833,7 +838,7 @@ export function HostsPanel({
               </div>
             )}
           </div>
-        </div>
+        </Pane>
       }
 
       {active && (
