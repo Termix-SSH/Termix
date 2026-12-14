@@ -8234,6 +8234,7 @@
     "reconnect": "Reconnect",
     "disconnect": "Disconnect",
     "disconnectAll": "Disconnect all",
+    "leftRunning": "{{name}} (still running)",
     "open": "Open",
     "jobActionFailed": "Could not update this job",
     "syncOffline": "Sync offline",

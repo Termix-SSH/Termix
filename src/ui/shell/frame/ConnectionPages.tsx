@@ -1,7 +1,6 @@
 import { lazy, Suspense } from "react";
-import { getTabType } from "../tab-registry";
-import { type TabType } from "@/types/ui-types";
 import { useShellController } from "../controller/ShellControllerProvider";
+import { useReopenBackground } from "./use-connections";
 import { LoadingState } from "@/components/loading-state";
 const QuickConnectPanel = lazy(() =>
   import("@/features/classic-layout/sidebar/QuickConnectPanel").then((m) => ({
@@ -38,6 +37,7 @@ export function CredentialsPage() {
 
 export function ConnectionsPage() {
   const { tabs, hosts } = useShellController();
+  const reopen = useReopenBackground();
   return (
     <Suspense fallback={<LoadingState />}>
       <ConnectionsPanel
@@ -49,24 +49,7 @@ export function ConnectionsPage() {
           tabs.setActive(tabId);
         }}
         onCloseTab={tabs.close}
-        onReopenTab={(record, restoredSessionId) => {
-          const host = record.hostId
-            ? hosts.list.find((h) => h.id === String(record.hostId))
-            : undefined;
-          if (!host && !getTabType(record.tabType)?.hostless) return;
-          tabs.setBackground((prev) => prev.filter((r) => r.id !== record.id));
-          if (host) {
-            const effectiveSessionId =
-              restoredSessionId ?? record.backendSessionId ?? null;
-            tabs.open(host, record.tabType as TabType, {
-              instanceId: record.id,
-              restoredSessionId: effectiveSessionId,
-              savedLabel: record.label,
-            });
-          } else {
-            tabs.openSingleton(record.tabType as TabType);
-          }
-        }}
+        onReopenTab={reopen}
         onForgetBackground={(recordId) => {
           tabs.setBackground((prev) => prev.filter((r) => r.id !== recordId));
         }}

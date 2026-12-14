@@ -18,6 +18,9 @@ const m = vi.hoisted(() => ({
   version: { status: "up_to_date" } as Record<string, unknown>,
   setActive: vi.fn(),
   close: vi.fn(),
+  open: vi.fn(),
+  background: [] as Record<string, unknown>[],
+  sessions: [] as Record<string, unknown>[],
 }));
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -39,6 +42,10 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
       handleFor: (id: string) => m.handles[id] ?? null,
       setActive: m.setActive,
       close: m.close,
+      open: m.open,
+      openSingleton: vi.fn(),
+      background: m.background,
+      setBackground: vi.fn(),
       targetTerminal: null,
     },
   }),
@@ -63,6 +70,9 @@ vi.mock("@/api/system-status-api", () => ({
   releaseUrlFrom: () => "https://example.invalid/release",
 }));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
+vi.mock("@/api/open-tabs-api", () => ({
+  getActiveSessions: vi.fn(async () => m.sessions),
+}));
 vi.mock("@/api/ui-preferences-api", () => ({
   getUiPreferences: vi.fn(async () => ({})),
   saveUiPreferences: vi.fn(async () => undefined),
@@ -88,6 +98,8 @@ beforeEach(() => {
   m.activeId = "";
   m.list = [];
   m.handles = {};
+  m.background = [];
+  m.sessions = [];
   m.hosts = [];
   m.offline = new Set();
   m.version = { status: "up_to_date" };
@@ -145,6 +157,27 @@ describe("BottomBar", () => {
     fireEvent.click(screen.getByText("frame.disconnectAll"));
     expect(m.handles.t1.disconnect).toHaveBeenCalled();
     expect(m.handles.t2.disconnect).toHaveBeenCalled();
+  });
+
+  it("lists sessions still running from before a reload, to open again", async () => {
+    const saved = { ...host, id: "1" };
+    m.hosts = [saved as never];
+    m.background = [
+      { id: "old", hostId: 1, tabType: "terminal", label: "nas" },
+      { id: "gone", hostId: 1, tabType: "terminal", label: "nas 2" },
+    ];
+    m.sessions = [{ sessionId: "s-1", tabInstanceId: "old", hostId: 1 }];
+    render(<BottomBar phone={false} />);
+    const button = await screen.findByText(/frame\.connections/);
+    expect(button.textContent).toContain('{"count":1}');
+    fireEvent.click(button);
+    fireEvent.click(await screen.findByText(/frame\.leftRunning/));
+    expect(screen.queryByText(/nas 2/)).toBeNull();
+    expect(m.open).toHaveBeenCalledWith(
+      saved,
+      "terminal",
+      expect.objectContaining({ instanceId: "old", restoredSessionId: "s-1" }),
+    );
   });
 
   it("counts hosts and offline ones on the Hosts page", () => {

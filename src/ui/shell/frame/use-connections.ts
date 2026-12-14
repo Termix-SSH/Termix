@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import type { Tab } from "@/types/ui-types";
+import type { Tab, TabType } from "@/types/ui-types";
+import { getActiveSessions, type OpenTabRecord } from "@/api/open-tabs-api";
 import type { TabHandle } from "@/app-api";
 import { useTabHandlesVersion } from "../tab-handles";
+import { getTabType } from "../tab-registry";
+import { useShellController } from "../controller/ShellControllerProvider";
 
 export function useConnections(
   tabs: Tab[],
@@ -107,4 +110,68 @@ export function useDelay(
     };
   }, [handle, connected]);
   return delay;
+}
+
+/**
+ * Sessions from before a reload that still run on the server but have no
+ * tab, checked every 15 s while there are any.
+ */
+export function useLiveBackground(
+  records: OpenTabRecord[],
+  open: Tab[],
+): { record: OpenTabRecord; sessionId: string }[] {
+  const openIds = new Set(open.map((tab) => tab.instanceId).filter(Boolean));
+  const waiting = records.filter((record) => !openIds.has(record.id));
+  const key = waiting.map((record) => record.id).join(",");
+  const [live, setLive] = useState<Map<string, string>>(() => new Map());
+  useEffect(() => {
+    if (!key) return;
+    let alive = true;
+    const check = async () => {
+      if (document.hidden) return;
+      const sessions = await getActiveSessions().catch(() => []);
+      if (!alive) return;
+      setLive(
+        new Map(
+          sessions
+            .filter((session) => session.tabInstanceId)
+            .map((session) => [
+              String(session.tabInstanceId),
+              session.sessionId,
+            ]),
+        ),
+      );
+    };
+    void check();
+    const timer = window.setInterval(check, 15000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [key]);
+  return waiting.flatMap((record) => {
+    const sessionId = live.get(record.id);
+    return sessionId ? [{ record, sessionId }] : [];
+  });
+}
+
+/** Opens a session left running in the background, in a tab again. */
+export function useReopenBackground() {
+  const { tabs, hosts } = useShellController();
+  return (record: OpenTabRecord, restoredSessionId?: string | null) => {
+    const host = record.hostId
+      ? hosts.list.find((h) => h.id === String(record.hostId))
+      : undefined;
+    if (!host && !getTabType(record.tabType)?.hostless) return;
+    tabs.setBackground((prev) => prev.filter((r) => r.id !== record.id));
+    if (host) {
+      tabs.open(host, record.tabType as TabType, {
+        instanceId: record.id,
+        restoredSessionId: restoredSessionId ?? record.backendSessionId ?? null,
+        savedLabel: record.label,
+      });
+    } else {
+      tabs.openSingleton(record.tabType as TabType);
+    }
+  };
 }

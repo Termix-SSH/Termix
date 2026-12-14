@@ -6,7 +6,13 @@ import { StatusBar } from "@/components/pane";
 import { StatusDot } from "@/components/status";
 import { XIcon } from "@/components/icons";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
-import { SLOW_DELAY_MS, useConnections, useDelay } from "./use-connections";
+import {
+  SLOW_DELAY_MS,
+  useConnections,
+  useDelay,
+  useLiveBackground,
+  useReopenBackground,
+} from "./use-connections";
 import { useServerStatus } from "@/lib/ServerStatusContext";
 import { copyToClipboard } from "@/lib/clipboard";
 import { ComponentSlot } from "../ActionSlot";
@@ -123,6 +129,8 @@ export function BottomBar({ phone }: { phone: boolean }) {
   const handle = active ? tabs.handleFor(active.id) : undefined;
   const connected = active ? states[active.id]?.connected : undefined;
   const delay = useDelay(phone ? undefined : handle, connected);
+  const background = useLiveBackground(phone ? [] : tabs.background, tabs.list);
+  const reopen = useReopenBackground();
   if (phone)
     return (
       <StatusBar className="empty:hidden">
@@ -204,12 +212,15 @@ export function BottomBar({ phone }: { phone: boolean }) {
       <div className="ml-auto flex h-full items-center">
         <JobsButton />
         <RunningTunnels />
-        {connectedTabs.length > 0 && (
+        {connectedTabs.length + background.length > 0 && (
           <Popover>
             <PopoverTrigger asChild>
               <BarButton>
                 {t("frame.connections", {
-                  count: new Set(connectedTabs.map((tab) => tab.host?.id)).size,
+                  count: new Set([
+                    ...connectedTabs.map((tab) => String(tab.host?.id)),
+                    ...background.map(({ record }) => String(record.hostId)),
+                  ]).size,
                 })}
               </BarButton>
             </PopoverTrigger>
@@ -232,6 +243,13 @@ export function BottomBar({ phone }: { phone: boolean }) {
                       <XIcon />
                     </RowEndButton>
                   }
+                />
+              ))}
+              {background.map(({ record, sessionId }) => (
+                <NavRow
+                  key={record.id}
+                  label={t("frame.leftRunning", { name: record.label })}
+                  onClick={() => reopen(record, sessionId)}
                 />
               ))}
               <NavRow
