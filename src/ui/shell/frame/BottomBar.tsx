@@ -1,0 +1,206 @@
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { BarButton, NavRow, RowEndButton } from "@/components/frame-kit";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { StatusBar } from "@/components/pane";
+import { StatusDot } from "@/components/status";
+import { XIcon } from "@/components/icons";
+import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useConnections } from "./use-connections";
+import { useServerStatus } from "@/lib/ServerStatusContext";
+import { copyToClipboard } from "@/lib/clipboard";
+import { ComponentSlot } from "../ActionSlot";
+import { useLayout } from "../layout/use-layout";
+import { useSyncTone } from "@/features/sync/sync/use-sync-status";
+import { JobsButton } from "@/jobs/JobsButton";
+import { frontTab } from "./open-page";
+import { setToolStatusOutlet } from "./ToolStatus";
+import { subscribeTunnelStatuses } from "@/features/tunnels/api";
+import { withPluginContext } from "@/plugin-host/scope";
+import type { PluginHostRecord } from "@/app-api";
+
+const Tunnels = withPluginContext(
+  "tunnels",
+  lazy(() =>
+    import("@/features/tunnels/TunnelList").then((m) => ({
+      default: m.TunnelList,
+    })),
+  ),
+);
+
+function RunningTunnels() {
+  const { t } = useTranslation();
+  const { hosts } = useShellController();
+  const [count, setCount] = useState(0);
+  const [open, setOpen] = useState(false);
+  useEffect(
+    () =>
+      subscribeTunnelStatuses((states) =>
+        setCount(Object.values(states).filter((s) => s.connected).length),
+      ),
+    [],
+  );
+  if (!open && !count) return null;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <BarButton>{t("frame.tunnels", { count })}</BarButton>
+      </PopoverTrigger>
+      <PopoverContent side="top" className="max-h-dialog overflow-auto">
+        <Suspense>
+          <Tunnels
+            hosts={hosts.list as unknown as PluginHostRecord[]}
+            isVisible={open}
+            showHost
+            empty={null}
+          />
+        </Suspense>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function SyncNotice() {
+  const { t } = useTranslation();
+  const { callbacks } = useShellController();
+  const tone = useSyncTone();
+  if (tone !== "warning" && tone !== "error") return null;
+  return (
+    <BarButton
+      tone={tone === "error" ? "error" : "warn"}
+      onClick={() => callbacks.openRailView("sync")}
+    >
+      {t(tone === "error" ? "frame.syncOffline" : "frame.syncBehind")}
+    </BarButton>
+  );
+}
+
+export function BottomBar({ phone }: { phone: boolean }) {
+  const { tabBar } = useLayout();
+  const { tabs, hosts, isElectron } = useShellController();
+  const { t } = useTranslation();
+  const { getStatus } = useServerStatus();
+  const states = useConnections(tabs.list, tabs.handleFor, !phone);
+  const active = frontTab(tabs.list, tabs.activeId);
+  const outlet = useCallback(
+    (node: HTMLSpanElement | null) => {
+      if (active) setToolStatusOutlet(active.id, node);
+    },
+    [active?.id],
+  );
+  if (phone)
+    return (
+      <StatusBar className="empty:hidden">
+        <JobsButton phone />
+      </StatusBar>
+    );
+  const host = active?.host;
+  const handle = active && tabs.handleFor(active.id);
+  const connected = active && states[active.id]?.connected;
+  const connectedTabs = tabs.list.filter((tab) => states[tab.id]?.connected);
+  const offline = hosts.list.filter(
+    (h) => getStatus(Number(h.id)) === "offline",
+  ).length;
+  const since = active && states[active.id]?.since;
+  return (
+    <StatusBar>
+      {host && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <BarButton>
+              <StatusDot
+                tone={connected ? "ok" : connected === false ? "bad" : "idle"}
+              />
+              {host.name}{" "}
+              {connected === undefined
+                ? ""
+                : t(connected ? "frame.connected" : "frame.disconnected")}
+            </BarButton>
+          </PopoverTrigger>
+          <PopoverContent align="start" side="top">
+            <div className="px-3 py-2">{host.ip}</div>
+            {since && (
+              <small>
+                {t("frame.connectedSince", {
+                  time: new Date(since).toLocaleTimeString(),
+                })}
+              </small>
+            )}
+            <NavRow
+              label={t("frame.copyAddress")}
+              onClick={() => void copyToClipboard(host.ip)}
+            />
+            {handle?.reconnect && (
+              <NavRow label={t("frame.reconnect")} onClick={handle.reconnect} />
+            )}
+            {handle?.disconnect && connected && (
+              <NavRow
+                label={t("frame.disconnect")}
+                onClick={handle.disconnect}
+              />
+            )}
+          </PopoverContent>
+        </Popover>
+      )}
+      {active?.type === "host-manager" && (
+        <span>
+          {t("frame.hosts", { count: hosts.list.length })}
+          {offline > 0 && t("frame.offline", { count: offline })}
+        </span>
+      )}
+      <span ref={outlet} className="flex min-w-0 items-center gap-2 truncate" />
+      <div className="ml-auto flex h-full items-center">
+        <JobsButton />
+        <RunningTunnels />
+        {connectedTabs.length > 0 && (
+          <Popover>
+            <PopoverTrigger asChild>
+              <BarButton>
+                {t("frame.connections", {
+                  count: new Set(connectedTabs.map((tab) => tab.host?.id)).size,
+                })}
+              </BarButton>
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              side="top"
+              className="max-h-dialog overflow-y-auto"
+            >
+              {connectedTabs.map((tab) => (
+                <NavRow
+                  key={tab.id}
+                  label={tab.customLabel ?? tab.label}
+                  onClick={() => tabs.setActive(tab.id)}
+                  end={
+                    <RowEndButton
+                      always
+                      label={t("common.close")}
+                      onClick={() => void tabs.close(tab.id)}
+                    >
+                      <XIcon />
+                    </RowEndButton>
+                  }
+                />
+              ))}
+              <NavRow
+                label={t("frame.disconnectAll")}
+                onClick={() =>
+                  connectedTabs.forEach((tab) =>
+                    tabs.handleFor(tab.id)?.disconnect?.(),
+                  )
+                }
+              />
+            </PopoverContent>
+          </Popover>
+        )}
+        {isElectron && <SyncNotice />}
+        {!tabBar && (
+          <ComponentSlot
+            slotId="tabbar.actions"
+            props={{ targetTab: tabs.targetTerminal }}
+          />
+        )}
+      </div>
+    </StatusBar>
+  );
+}

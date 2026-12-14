@@ -169,7 +169,7 @@ export function useSnippetRunner(confirmExecution = false) {
             inputValues,
             secrets,
           );
-          const opts = { run: !snippet.isNote };
+          const opts = { run: !snippet.isNote, reveal: true };
           const sendToTarget = sessionId
             ? invokeAction("terminal.sendToSession", sessionId, content, opts)
             : invokeAction("terminal.sendToActive", content, opts);

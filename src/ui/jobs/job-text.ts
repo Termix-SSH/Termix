@@ -1,4 +1,4 @@
-import type { TranslateFn } from "@/app-api";
+type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
 import type { ClientJob } from "./store";
 
 const UNITS = ["B", "KB", "MB", "GB", "TB"];

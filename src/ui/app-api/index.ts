@@ -190,6 +190,7 @@ interface ShellLayout {
 /** What a plugin may ask of the shell. */
 /** Fields a plugin can fill in when it opens the host editor. */
 export interface HostDraft {
+  folder?: string;
   name?: string;
   ip?: string;
   port?: number;

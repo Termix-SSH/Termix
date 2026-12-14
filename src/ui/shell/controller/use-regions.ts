@@ -5,6 +5,9 @@ import { remScale } from "@/lib/rem";
 import { rightDockableIds } from "@/sidebar/rail-items";
 import type { ShellRegions } from "./types";
 
+import { TOKENS_BY_NAME } from "@/theme/tokens";
+import { getLayout } from "../layout/use-layout";
+
 const MIN_WIDTH = 160;
 const MAX_WIDTH = 480;
 
@@ -15,7 +18,7 @@ function clampWidth(width: number): number {
 /** A saved width, clamped, or the default when it is missing or garbled. */
 function savedWidth(key: string): number {
   const value = Number.parseInt(localStorage.getItem(key) ?? "", 10);
-  return Number.isFinite(value) ? clampWidth(value) : 291;
+  return Number.isFinite(value) ? clampWidth(value) : DOCK_DEFAULT_WIDTH;
 }
 
 /** A drag on a dock edge, one width update per frame. `sign` is -1 for the right dock. */
@@ -67,7 +70,7 @@ function startDockDrag(
 
 /** The left sidebar and the right dock: what they show, open state and size. */
 /** A dock's width after Reset width, in Normal-size pixels. */
-export const DOCK_DEFAULT_WIDTH = 291;
+export const DOCK_DEFAULT_WIDTH = Number(TOKENS_BY_NAME.get("sidebar")!.dark);
 
 export function useRegions(isMobile: boolean): ShellRegions {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -206,7 +209,7 @@ export function useRegions(isMobile: boolean): ShellRegions {
       const cleanup = startDockDrag(
         e,
         sidebarWidth,
-        1,
+        getLayout().sidebarSide === "right" ? -1 : 1,
         setSidebarWidth,
         setSidebarDragging,
         () => {

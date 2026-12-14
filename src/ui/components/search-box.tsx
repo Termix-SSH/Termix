@@ -15,6 +15,7 @@ export function SearchBox({
   label,
   className,
   autoFocus,
+  onKeyDown,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -23,6 +24,8 @@ export function SearchBox({
   label?: string;
   className?: string;
   autoFocus?: boolean;
+  /** Runs after Escape had its chance to clear the text. */
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 }) {
   const { t } = useTranslation();
   const text = placeholder ?? t("common.search");
@@ -48,7 +51,9 @@ export function SearchBox({
             event.preventDefault();
             event.stopPropagation();
             onChange("");
+            return;
           }
+          onKeyDown?.(event);
         }}
         className="h-full min-w-0 flex-1 text-normal text-fg outline-none placeholder:text-fg-dim [&::-webkit-search-cancel-button]:hidden"
       />

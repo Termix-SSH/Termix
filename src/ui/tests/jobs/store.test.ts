@@ -85,6 +85,30 @@ describe("createJobsStore", () => {
     expect(store.list().map((item) => item.id)).toEqual(["c"]);
   });
 
+  it("resolves transfer waiters from the shared stream and a completed snapshot", async () => {
+    const { events, store } = setup();
+    const waiting = store.waitForEnd("copy");
+    events.send("jobs", [job("copy", { state: "done" })]);
+    await waiting;
+    await store.waitForEnd("copy");
+    const removed = store.waitForEnd("other");
+    events.send("jobs-removed", ["other"]);
+    await expect(removed).rejects.toThrow();
+  });
+
+  it("clears jobs and invalidates in-flight history when switching accounts", async () => {
+    const { events, store, api } = setup();
+    events.send("jobs", [job("old")]);
+    api.list.mockResolvedValueOnce([job("old")] as never);
+    const load = store.reload();
+    const waiting = store.waitForEnd("old");
+    store.stop();
+    store.start();
+    await expect(waiting).rejects.toThrow();
+    await load;
+    expect(store.list()).toEqual([]);
+  });
+
   it("keeps when this window first heard of a job across updates", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);

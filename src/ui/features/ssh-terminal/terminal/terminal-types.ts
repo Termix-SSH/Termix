@@ -42,6 +42,7 @@ export type TerminalToolView =
   "find" | "findAll" | "watch" | "sendKey" | "resetShell";
 
 export interface TerminalHandle {
+  connectedSince?: () => number | undefined;
   extraTools?: () => ToolEntry[];
   disconnect: () => void;
   reconnect: () => void;

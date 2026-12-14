@@ -77,7 +77,7 @@ const EXTERNAL_EDITOR_SETTING = "fileManager.externalEditorPath";
 
 // The height of the title bar the app draws itself. The renderer uses the
 // same number, so the bar and the window controls always line up.
-const TITLE_BAR_HEIGHT = 40;
+const TITLE_BAR_HEIGHT = 28;
 const {
   isExternalLoginUrl,
   isCallbackPort,
@@ -1556,7 +1556,7 @@ function createWindow() {
     // native controls as an overlay whose colors the renderer keeps in sync.
     titleBarStyle: isMac ? "hiddenInset" : "hidden",
     ...(isMac
-      ? { trafficLightPosition: { x: 14, y: 16 } }
+      ? { trafficLightPosition: { x: 12, y: 8 } }
       : {
           titleBarOverlay: {
             color: "#0f0f14",

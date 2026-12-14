@@ -85,7 +85,7 @@ export function createUserEventsClient(deps: UserEventsDeps) {
         let buffer = "";
         while (!signal.aborted) {
           const { value, done } = await reader.read();
-          if (done) break;
+          if (done || signal.aborted) break;
           buffer = parseServerSentEvents(
             buffer + decoder.decode(value, { stream: true }),
             (event) => {

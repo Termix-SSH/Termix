@@ -133,7 +133,11 @@ import {
   addTransferRecent,
   type TransferMethodPreference,
 } from "./api/transfer-api";
-import type { DiskFilesystem, HostDiskInfo } from "./disk-info";
+import {
+  mountForPath,
+  type DiskFilesystem,
+  type HostDiskInfo,
+} from "./disk-info";
 import {
   getAdaptiveResourceBudget,
   markAdaptiveResourceUsed,
@@ -4271,6 +4275,10 @@ function FileManagerContent({
             <div className="flex-1 relative min-h-0 h-full">
               <FileManagerGrid
                 files={filteredFiles}
+                availableSpace={
+                  mountForPath(diskInfo?.filesystems ?? [], currentPath)
+                    ?.availableHuman
+                }
                 footerStatus={<ArchiveProgress items={archiveProgress} t={t} />}
                 searchQuery={searchQuery}
                 isLoading={isLoading}

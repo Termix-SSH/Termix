@@ -69,6 +69,24 @@ export const manifest: PluginManifest = {
     },
     tabs: [
       {
+        id: "host-overview",
+        titleKey: "frame.overview",
+        icon: "Server",
+        openFrom: ["host-context-menu"],
+      },
+      {
+        id: "connections",
+        titleKey: "nav.connections",
+        icon: "Plug",
+        openFrom: ["rail"],
+      },
+      {
+        id: "quick-connect",
+        titleKey: "nav.quickConnect",
+        icon: "Zap",
+        openFrom: ["rail"],
+      },
+      {
         id: "dashboard",
         titleKey: "tab.dashboard",
         icon: "LayoutDashboard",

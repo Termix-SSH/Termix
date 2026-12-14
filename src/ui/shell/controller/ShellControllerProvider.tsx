@@ -19,6 +19,7 @@ import {
   type ConfirmOptions,
 } from "@/components/surface/surface-scope";
 import type { Host, TabType } from "@/types/ui-types";
+import { openPageWith, closePageWith } from "@/shell/frame/open-page";
 import { requestManage } from "@/manage/manage-requests";
 import { useRailItems } from "@/sidebar/rail-items";
 import { usePanels } from "@/shell/panel-registry";
@@ -172,14 +173,21 @@ export function ShellControllerProvider({
     closeTab: (tabId) => tabsState.closeTab(tabId),
     renameTab: (tabId, label) => tabsState.renameTab(tabId, label),
 
-    openRailView: (id) => {
-      regions.left.setView(id);
-      regions.left.setOpen(true);
-    },
-    closeRailView: (id) => {
-      regions.left.setView((prev) => (prev === id ? "hosts" : prev));
-      regions.right.setView((prev) => (prev === id ? null : prev));
-    },
+    // Panels that used to open in the sidebar now open as pages.
+    openRailView: (id) =>
+      openPageWith(
+        {
+          tabs,
+          activeId: activeTabId,
+          openSingleton: (type) => tabsState.openSingletonTab(type as TabType),
+        },
+        id,
+      ),
+    closeRailView: (id) =>
+      closePageWith(
+        { tabs, activeId: activeTabId, close: tabsState.closeTab },
+        id,
+      ),
     openHostEditor: (draft) =>
       requestManage({ kind: "host", hostId: null, draft }),
     editHost: (hostId) => {

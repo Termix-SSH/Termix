@@ -8,7 +8,7 @@ import { useBranding } from "@/contexts/BrandingContext";
  * Electron main process uses the same number for the window controls the
  * system draws, so both line up.
  */
-const TITLE_BAR_HEIGHT = 40;
+const TITLE_BAR_HEIGHT = 28;
 
 /**
  * How far content starts below the top of the window. The bar sets the
@@ -85,6 +85,7 @@ export function TitleBar() {
 
   return (
     <div
+      data-platform={platform}
       className="termix-titlebar fixed inset-x-0 top-0 z-[70] flex items-center bg-sidebar border-b border-border"
       style={{ height: TITLE_BAR_HEIGHT }}
     >

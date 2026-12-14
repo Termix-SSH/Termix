@@ -90,8 +90,10 @@ describe("ManageList", () => {
     const props = renderList();
     fireEvent.click(screen.getByText("nav.credentials"));
     expect(props.onMode).toHaveBeenCalledWith("credentials");
-    fireEvent.click(screen.getByLabelText("hosts.addHost"));
-    expect(props.onAdd).toHaveBeenCalled();
+    expect(screen.queryByLabelText("hosts.addHost")).toBeNull();
+    const creds = renderList({ mode: "credentials" });
+    fireEvent.click(screen.getByLabelText("manage.addCredential"));
+    expect(creds.onAdd).toHaveBeenCalled();
   });
 
   it("opens folders that appear after the list loads", () => {

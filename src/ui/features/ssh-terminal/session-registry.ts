@@ -1,3 +1,4 @@
+import { activateTab } from "@/plugin-host/frames/frame-state";
 import type { TerminalHandle } from "./terminal/terminal-types";
 export interface TerminalSessionInfo {
   id: string;
@@ -145,16 +146,20 @@ export function sendToActive(text: string, opts?: { run?: boolean }): boolean {
   const session = activeId
     ? (sessions.get(activeId) ?? localSessions.get(activeId))
     : [...sessions.values()].pop();
-  return session ? send(session, text, opts?.run) : false;
+  if (!session || !send(session, text, opts?.run)) return false;
+  activateTab(session.id);
+  return true;
 }
 
 export function sendToSession(
   sessionId: string,
   text: string,
-  opts?: { run?: boolean },
+  opts?: { run?: boolean; reveal?: boolean },
 ): boolean {
   const session = sessions.get(sessionId) ?? localSessions.get(sessionId);
-  return session ? send(session, text, opts?.run) : false;
+  if (!session || !send(session, text, opts?.run)) return false;
+  if (opts?.reveal) activateTab(session.id);
+  return true;
 }
 
 export const subscribeInputSessions = subscribeSessions;

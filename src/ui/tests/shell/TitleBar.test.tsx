@@ -47,7 +47,7 @@ describe("TitleBar", () => {
     render(<TitleBar />);
     expect(await screen.findByText("Termix")).toBeTruthy();
     // The offset is set in an effect that can run after the bar shows up.
-    await waitFor(() => expect(heightVar()).toBe("40px"));
+    await waitFor(() => expect(heightVar()).toBe("28px"));
   });
 
   it("stays hidden in windows without the app-drawn bar", async () => {
@@ -69,7 +69,7 @@ describe("TitleBar", () => {
 
     act(() => emit(true));
     expect(screen.getByText("Termix")).toBeTruthy();
-    expect(heightVar()).toBe("40px");
+    expect(heightVar()).toBe("28px");
   });
 
   it("unsubscribes from visibility changes on unmount", async () => {

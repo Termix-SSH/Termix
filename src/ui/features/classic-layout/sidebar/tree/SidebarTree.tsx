@@ -213,6 +213,7 @@ export function SidebarTree({
   const [folderDialog, setFolderDialog] = useState<{
     mode: "create" | "edit";
     folder?: HostFolder;
+    parent?: string;
   } | null>(null);
   const [shareFolderTarget, setShareFolderTarget] = useState<string | null>(
     null,
@@ -533,7 +534,9 @@ export function SidebarTree({
         );
       } else {
         await updateFolderMetadata(
-          value.name,
+          folderDialog?.parent
+            ? folderDialog.parent + " / " + value.name
+            : value.name,
           value.color,
           value.icon,
           value.credentialId,
@@ -573,7 +576,11 @@ export function SidebarTree({
   }, [children]);
 
   useEffect(() => {
-    const openCreate = () => setFolderDialog({ mode: "create" });
+    const openCreate = (event: Event) =>
+      setFolderDialog({
+        mode: "create",
+        parent: (event as CustomEvent<string>).detail,
+      });
     const expandAll = () => {
       const next = new Set(collectAllFolderPaths(children));
       persistOpenFolders(next);

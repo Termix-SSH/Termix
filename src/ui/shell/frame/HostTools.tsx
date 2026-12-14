@@ -1,0 +1,182 @@
+import { useToolDrag } from "./tool-drag";
+import { useTranslation } from "@/app-api";
+import { IconButton } from "@/components/button";
+import { ToolTab, NavRow } from "@/components/frame-kit";
+import { Pane, ToolRow } from "@/components/pane";
+import {
+  CodeSquareIcon,
+  DashboardIcon,
+  KebabHorizontalIcon,
+  PencilIcon,
+} from "@/components/icons";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/dropdown-menu";
+import {
+  hostActionsFor,
+  runHostAction,
+  useHostActions,
+  type HostActionDef,
+} from "@/sidebar/host-contributions";
+import { canOpenHostEditor } from "@/features/classic-layout/sidebar/host-permissions";
+import { useShellController } from "../controller/ShellControllerProvider";
+import { SplitLayoutMenu } from "../split/SplitLayoutMenu";
+import { ActionSlot } from "../ActionSlot";
+import { frontTab } from "./open-page";
+
+const order = ["terminal", "files", "docker", "host-metrics", "tunnel"];
+export function HostTools({ side }: { side: boolean }) {
+  const { t } = useTranslation();
+  const { tabs, split, hosts, callbacks } = useShellController();
+  const all = useHostActions();
+  const active = frontTab(tabs.list, tabs.activeId);
+  const host = active?.host;
+  const drag = useToolDrag(tabs.list);
+  const openTool = (type?: string) =>
+    active?.type === type
+      ? active
+      : tabs.list.find((tab) => tab.host?.id === host?.id && tab.type === type);
+  if (!active || !host) return null;
+  const actions = hostActionsFor(all, host);
+  const select = (action: HostActionDef) => {
+    const open = openTool(action.tabType);
+    if (open) tabs.setActive(open.id);
+    else runHostAction(action, host, callbacks);
+  };
+  const primary = order.flatMap((type) =>
+    actions.filter((a) => a.tabType === type),
+  );
+  const others = actions.filter((a) => !primary.includes(a));
+  const tools = (
+    <>
+      <ToolTab
+        {...drag(openTool("host-overview"))}
+        className={side ? "h-row" : undefined}
+        active={active.type === "host-overview"}
+        icon={<DashboardIcon />}
+        onClick={() => tabs.open(host, "host-overview")}
+      >
+        {t("frame.overview")}
+      </ToolTab>
+      {primary.map((action) => (
+        <div key={action.id} className={side ? "flex flex-col" : "contents"}>
+          <ToolTab
+            {...drag(openTool(action.tabType))}
+            className={side ? "h-row" : undefined}
+            icon={<action.icon />}
+            active={active.type === action.tabType}
+            onClick={() => select(action)}
+          >
+            {t(action.titleKey)}
+          </ToolTab>
+          {side &&
+            tabs.list
+              .filter(
+                (tab) =>
+                  tab.type === action.tabType && tab.host?.id === host.id,
+              )
+              .map((tab) => (
+                <NavRow
+                  {...drag(tab)}
+                  key={tab.id}
+                  depth={1}
+                  selected={active.id === tab.id}
+                  label={tab.customLabel ?? tab.label}
+                  onClick={() => tabs.setActive(tab.id)}
+                />
+              ))}
+        </div>
+      ))}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button aria-label={t("frame.moreTools")} className="px-2">
+            <KebabHorizontalIcon />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          {others.map((action) => (
+            <DropdownMenuItem key={action.id} onSelect={() => select(action)}>
+              {t(action.titleKey)}
+            </DropdownMenuItem>
+          ))}
+          {tabs.list
+            .filter((tab) => tab.host?.id === host.id)
+            .map((tab) => (
+              <DropdownMenuItem
+                key={tab.id}
+                onSelect={() => tabs.setActive(tab.id)}
+              >
+                {tab.customLabel ?? tab.label}
+              </DropdownMenuItem>
+            ))}
+          <DropdownMenuItem
+            onSelect={() =>
+              tabs.connectHost(host, active.type, { forceNewTab: true })
+            }
+          >
+            {t("frame.duplicateTab")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => tabs.refresh(active.id)}>
+            {t("frame.reconnect")}
+          </DropdownMenuItem>
+          <ActionSlot
+            slotId="tab.menu"
+            when={{ tab: active, handle: tabs.handleFor(active.id) }}
+            context={() => [tabs.handleFor(active.id), active]}
+            renderItem={(item, invoke) => (
+              <DropdownMenuItem onSelect={invoke}>
+                {t(item.titleKey)}
+              </DropdownMenuItem>
+            )}
+          />
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <div
+        className={
+          side
+            ? "flex h-tool-row items-center"
+            : "ml-auto flex h-full items-center"
+        }
+      >
+        <ActionSlot
+          slotId="tab.inline"
+          hideLabels
+          when={{ tab: active, handle: tabs.handleFor(active.id) }}
+          context={() => [tabs.handleFor(active.id), active]}
+        />
+        <SplitLayoutMenu
+          activeIsSplit={!!split.active}
+          canAddPane={!split.activeFull}
+          onSplit={(edge) => split.handleAction({ kind: "splitActive", edge })}
+          onPreset={(presetId) =>
+            split.handleAction({ kind: "preset", presetId })
+          }
+        />
+        <IconButton
+          label={t("frame.snippets")}
+          onClick={() => callbacks.openRailView("snippets")}
+        >
+          <CodeSquareIcon />
+        </IconButton>
+        {canOpenHostEditor(host) && (
+          <IconButton
+            label={t("hosts.editHostAction")}
+            onClick={() => hosts.edit(host)}
+          >
+            <PencilIcon />
+          </IconButton>
+        )}
+      </div>
+    </>
+  );
+  return side ? (
+    <Pane className="flex w-list shrink-0 flex-col overflow-y-auto">
+      {tools}
+    </Pane>
+  ) : (
+    <ToolRow>{tools}</ToolRow>
+  );
+}

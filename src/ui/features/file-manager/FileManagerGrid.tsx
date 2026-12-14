@@ -1,3 +1,4 @@
+import { ToolStatus } from "@/shell/frame/ToolStatus";
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, {
   useState,
@@ -96,6 +97,7 @@ interface DragState {
 interface FileManagerGridProps {
   files: FileItem[];
   /** Extra status drawn in the footer, between the item and selection counts. */
+  availableSpace?: string | null;
   footerStatus?: React.ReactNode;
   /** Show a spinner instead of the empty-folder text while a listing is in flight. */
   isLoading?: boolean;
@@ -254,6 +256,7 @@ const getFileIcon = (
 export function FileManagerGrid({
   files,
   footerStatus,
+  availableSpace,
   isLoading,
   listError,
   searchQuery,
@@ -1278,6 +1281,22 @@ export function FileManagerGrid({
       </div>
     ) : null;
 
+  const counts = (
+    <>
+      <span>
+        {files.length} {t("fileManager.items")}
+      </span>
+      {selectedFiles.length > 0 && (
+        <span>
+          {selectedFiles.length} {t("fileManager.selected")}
+        </span>
+      )}
+      {availableSpace && (
+        <span>{t("frame.spaceFree", { size: availableSpace })}</span>
+      )}
+      {footerStatus}
+    </>
+  );
   return (
     <div className="h-full flex flex-col bg-background overflow-hidden relative">
       <div className="flex-1 relative overflow-hidden">
@@ -1766,17 +1785,15 @@ export function FileManagerGrid({
         )}
       </div>
 
-      <div className="px-3 py-1 border-t border-border flex items-center justify-between text-[10px] text-muted-foreground shrink-0">
-        <span className="shrink-0">
-          {files.length} {t("fileManager.items")}
-        </span>
-        {footerStatus}
-        {selectedFiles.length > 0 && (
-          <span className="text-accent-brand">
-            {selectedFiles.length} {t("fileManager.selected")}
-          </span>
-        )}
-      </div>
+      <ToolStatus
+        fallback={
+          <div className="flex shrink-0 items-center justify-between px-3 py-1">
+            {counts}
+          </div>
+        }
+      >
+        {counts}
+      </ToolStatus>
 
       {dragState.type === "internal" &&
         (dragState.files.length > 0 || dragState.draggedFiles?.length > 0) &&

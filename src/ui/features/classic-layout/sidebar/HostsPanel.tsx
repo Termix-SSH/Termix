@@ -211,6 +211,7 @@ export function HostsPanel({
   loading,
   active = true,
   onCloseSidebar,
+  query,
 }: {
   onOpenTab: (
     host: Host,
@@ -227,6 +228,7 @@ export function HostsPanel({
   /** Unused since editing moved to the Manage tab. */
   onEditingChange?: (editing: boolean) => void;
   active?: boolean;
+  query?: string;
   onCloseSidebar?: () => void;
 }) {
   const { t } = useTranslation();
@@ -390,26 +392,28 @@ export function HostsPanel({
     <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden">
       {
         <div className="flex items-center px-2 py-1.5 shrink-0 border-b border-border/60 gap-1.5">
-          <div className="flex flex-1 min-w-0 items-center gap-2 px-2.5 h-7 bg-muted/60 border border-border/60 rounded-none">
-            <Search className="size-3 text-muted-foreground/60 shrink-0" />
-            <input
-              value={hostSearch}
-              onChange={(e) => setHostSearch(e.target.value)}
-              placeholder={t("hosts.searchHosts")}
-              className="flex-1 text-xs bg-transparent outline-none placeholder:text-muted-foreground/50 text-foreground min-w-0"
-            />
-            {hostSearch && (
-              <button
-                type="button"
-                title={t("panel.clearSearch")}
-                aria-label={t("panel.clearSearch")}
-                onClick={() => setHostSearch("")}
-                className="text-muted-foreground/60 hover:text-muted-foreground transition-colors"
-              >
-                <X className="size-3" />
-              </button>
-            )}
-          </div>
+          {query === undefined && (
+            <div className="flex flex-1 min-w-0 items-center gap-2 px-2.5 h-7 bg-muted/60 border border-border/60 rounded-none">
+              <Search className="size-3 text-muted-foreground/60 shrink-0" />
+              <input
+                value={hostSearch}
+                onChange={(e) => setHostSearch(e.target.value)}
+                placeholder={t("hosts.searchHosts")}
+                className="flex-1 text-xs bg-transparent outline-none placeholder:text-muted-foreground/50 text-foreground min-w-0"
+              />
+              {hostSearch && (
+                <button
+                  type="button"
+                  title={t("panel.clearSearch")}
+                  aria-label={t("panel.clearSearch")}
+                  onClick={() => setHostSearch("")}
+                  className="text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+                >
+                  <X className="size-3" />
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="flex items-center gap-1.5 shrink-0">
             <div className="flex items-center border border-border shrink-0">
@@ -812,20 +816,24 @@ export function HostsPanel({
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            <div
-              className={`flex items-center border border-accent-brand/30 shrink-0 ${hostPolicy.manualCreate ? "" : "hidden"}`}
-            >
-              <button
-                onClick={() =>
-                  window.dispatchEvent(new CustomEvent("host-manager:add-host"))
-                }
-                title={t("hosts.addHost")}
-                aria-label={t("hosts.addHost")}
-                className="flex items-center justify-center h-7 w-7 text-accent-brand hover:bg-accent-brand/10 transition-colors"
+            {query === undefined && (
+              <div
+                className={`flex items-center border border-accent-brand/30 shrink-0 ${hostPolicy.manualCreate ? "" : "hidden"}`}
               >
-                <Plus className="size-3.5 shrink-0" />
-              </button>
-            </div>
+                <button
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent("host-manager:add-host"),
+                    )
+                  }
+                  title={t("hosts.addHost")}
+                  aria-label={t("hosts.addHost")}
+                  className="flex items-center justify-center h-7 w-7 text-accent-brand hover:bg-accent-brand/10 transition-colors"
+                >
+                  <Plus className="size-3.5 shrink-0" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       }
@@ -852,7 +860,7 @@ export function HostsPanel({
             }}
             onEditHost={onEditHost}
             onShareHost={(host) => setShareModalHost(host)}
-            query={hostSearch.trim().toLowerCase()}
+            query={(query ?? hostSearch).trim().toLowerCase()}
             selectionMode={selectionMode}
             onToggleSelectionMode={toggleSelectionMode}
             loading={loading}

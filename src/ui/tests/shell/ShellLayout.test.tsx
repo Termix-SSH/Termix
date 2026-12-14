@@ -11,8 +11,8 @@ vi.mock("@/look/use-look-theme", () => ({ useLookTheme: () => undefined }));
 vi.mock("@/plugin-host/plugin-store", () => ({
   usePluginStore: () => ({ settled: store.settled }),
 }));
-vi.mock("@/features/classic-layout/layout/ClassicLayout", () => ({
-  ClassicLayout: () => <div>the shell</div>,
+vi.mock("@/shell/frame/AppFrame", () => ({
+  AppFrame: () => <div>the shell</div>,
 }));
 
 import { ShellLayout } from "@/shell/ShellLayout";

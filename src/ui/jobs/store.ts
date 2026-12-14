@@ -58,6 +58,18 @@ export function createJobsStore(deps: {
 }) {
   const jobs = new Map<string, ClientJob>();
   const listeners = new Set<() => void>();
+  const waiters = new Map<
+    string,
+    Set<{ resolve: () => void; reject: (reason: Error) => void }>
+  >();
+  let generation = 0;
+  const settle = (id: string, ended: boolean) => {
+    for (const waiter of waiters.get(id) ?? []) {
+      if (ended) waiter.resolve();
+      else waiter.reject(new Error("Job is no longer available"));
+    }
+    waiters.delete(id);
+  };
   const localStops = new Map<string, () => void>();
   let snapshot: ClientJob[] = [];
   let offs: Array<() => void> = [];
@@ -76,6 +88,8 @@ export function createJobsStore(deps: {
   const merge = (list: PublicJob[], replace: boolean) => {
     if (replace) {
       const keep = new Set(list.map((job) => job.id));
+      for (const id of waiters.keys())
+        if (!keep.has(id) && jobs.has(id)) settle(id, false);
       for (const [id, job] of jobs) {
         if (!job.local && !keep.has(id)) jobs.delete(id);
       }
@@ -84,11 +98,15 @@ export function createJobsStore(deps: {
     for (const job of list) {
       const known = jobs.get(job.id);
       const ended = ENDED.has(job.state);
+      if (ended) settle(job.id, true);
       jobs.set(job.id, {
         ...job,
         local: false,
         receivedAt: known?.receivedAt ?? now,
-        endedReceivedAt: ended ? (known?.endedReceivedAt ?? now) : null,
+        endedReceivedAt: ended
+          ? (known?.endedReceivedAt ??
+            Math.min(now, Date.parse(job.endedAt ?? "") || now))
+          : null,
       });
     }
     emit();
@@ -136,6 +154,7 @@ export function createJobsStore(deps: {
         ),
         events.on("jobs-removed", (data) => {
           for (const id of Array.isArray(data) ? data : []) {
+            settle(String(id), false);
             jobs.delete(String(id));
           }
           emit();
@@ -147,6 +166,22 @@ export function createJobsStore(deps: {
     stop(): void {
       for (const off of offs) off();
       offs = [];
+      generation++;
+      for (const id of waiters.keys()) settle(id, false);
+      for (const stop of localStops.values()) stop();
+      localStops.clear();
+      jobs.clear();
+      emit();
+    },
+
+    waitForEnd(id: string): Promise<void> {
+      const job = jobs.get(id);
+      if (job && ENDED.has(job.state)) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const group = waiters.get(id) ?? new Set();
+        group.add({ resolve, reject });
+        waiters.set(id, group);
+      });
     },
 
     /** Work done in this tab, like an upload from this computer. */
@@ -232,7 +267,9 @@ export function createJobsStore(deps: {
 
     /** Loads the list again, for when the stream is not up. */
     async reload(): Promise<void> {
-      merge(await deps.api.list(), true);
+      const account = generation;
+      const list = await deps.api.list();
+      if (account === generation) merge(list, true);
     },
 
     /** True while work runs that dies when this tab closes. */

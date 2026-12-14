@@ -7,11 +7,11 @@ import { useLookTheme } from "@/look/use-look-theme";
 /** The shell's own strings and settings still live under this feature id. */
 const SHELL_FEATURE_ID = "classic-layout";
 
-const ClassicLayout = withPluginContext(
+const AppFrame = withPluginContext(
   SHELL_FEATURE_ID,
   lazy(() =>
-    import("@/features/classic-layout/layout/ClassicLayout").then((module) => ({
-      default: module.ClassicLayout,
+    import("@/shell/frame/AppFrame").then((module) => ({
+      default: module.AppFrame,
     })),
   ),
 );
@@ -25,7 +25,7 @@ export function ShellLayout() {
   if (!look.loaded || !store.settled) return blank;
   return (
     <Suspense fallback={blank}>
-      <ClassicLayout />
+      <AppFrame />
     </Suspense>
   );
 }

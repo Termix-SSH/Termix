@@ -544,12 +544,12 @@
     "motion": 2
   },
   "src/ui/features/classic-layout/shell/TabBar.tsx": {
-    "motion": 8,
     "lucide": 1,
     "scale": 54,
     "raw-length": 7,
     "arbitrary": 9,
     "line": 47,
+    "motion": 7,
     "raw-color": 3,
     "uppercase": 1
   },
@@ -1102,9 +1102,9 @@
     "motion": 8,
     "raw-color": 38,
     "scale": 46,
-    "line": 80,
-    "raw-length": 23,
-    "arbitrary": 18,
+    "line": 78,
+    "raw-length": 22,
+    "arbitrary": 17,
     "uppercase": 5
   },
   "src/ui/features/file-manager/FileManagerSidebar.tsx": {
@@ -2300,7 +2300,7 @@
     "lucide": 1,
     "line": 15,
     "raw-color": 11,
-    "scale": 11,
+    "scale": 10,
     "raw-length": 3,
     "arbitrary": 2
   },

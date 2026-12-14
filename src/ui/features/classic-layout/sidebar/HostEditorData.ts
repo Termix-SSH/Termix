@@ -39,6 +39,7 @@ export function applyHostDraft(
   if (!draft) return form;
   return {
     ...form,
+    ...(draft.folder !== undefined ? { folder: draft.folder } : {}),
     ...(draft.name !== undefined ? { name: draft.name } : {}),
     ...(draft.ip !== undefined ? { ip: draft.ip } : {}),
     ...(draft.port !== undefined ? { sshPort: draft.port } : {}),

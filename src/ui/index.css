@@ -274,6 +274,20 @@ html.fs-xl {
  * no native frame, so this strip is what moves the window around: the whole
  * bar drags, everything inside it that takes clicks does not.
  */
+/* On macOS the traffic lights sit over the sidebar top when it is on the left. */
+:root:has(.termix-titlebar[data-platform="darwin"]):has([data-mac-sidebar]) {
+  --termix-titlebar-height: 0 !important;
+}
+body:has([data-mac-sidebar]) .termix-titlebar[data-platform="darwin"] {
+  display: none;
+}
+body:has(.termix-titlebar[data-platform="darwin"]) [data-mac-sidebar] {
+  display: block;
+  height: var(--tmx-control);
+  flex-shrink: 0;
+  -webkit-app-region: drag;
+}
+
 .termix-titlebar {
   -webkit-app-region: drag;
   user-select: none;

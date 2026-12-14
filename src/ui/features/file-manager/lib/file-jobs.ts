@@ -4,8 +4,6 @@ import {
   type TransferProgressResponse,
 } from "../api/transfer-api";
 
-const ENDED = new Set(["success", "partial", "error", "cancelled"]);
-
 /**
  * An upload or download that runs in this tab. Its progress shows in the
  * bottom bar as a job, with Stop calling `stop`.
@@ -35,52 +33,13 @@ export function startFileJob(input: {
  * progress, Stop, Retry and Clean up live in the bottom bar; this only tells
  * the caller how it ended so it can refresh.
  */
-export function waitForTransfer(
+export async function waitForTransfer(
   transferId: string,
-  pollMs = 3000,
 ): Promise<TransferProgressResponse> {
-  return new Promise((resolve, reject) => {
-    let finished = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    let checking = false;
-    const store = jobsStore();
-
-    const finish = (
-      status: TransferProgressResponse | null,
-      error?: unknown,
-    ) => {
-      if (finished) return;
-      finished = true;
-      off();
-      if (timer) clearTimeout(timer);
-      if (status) resolve(status);
-      else reject(error);
-    };
-
-    const check = async () => {
-      if (finished || checking) return;
-      checking = true;
-      try {
-        const status = await getTransferStatus(transferId);
-        if (ENDED.has(status.status)) finish(status);
-      } catch (error) {
-        finish(null, error);
-      } finally {
-        checking = false;
-      }
-      if (!finished) timer = setTimeout(() => void check(), pollMs);
-    };
-
-    const off = store.subscribe(() => {
-      const job = store.list().find((item) => item.id === transferId);
-      if (job && job.state !== "running" && job.state !== "waiting") {
-        if (timer) clearTimeout(timer);
-        void check();
-      }
-    });
-    store.start();
-    void check();
-  });
+  const store = jobsStore();
+  store.start();
+  await store.waitForEnd(transferId);
+  return getTransferStatus(transferId);
 }
 
 /**

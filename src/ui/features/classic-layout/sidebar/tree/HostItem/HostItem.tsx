@@ -1,3 +1,5 @@
+import { StatusDot } from "@/components/status";
+import { RowEndButton } from "@/components/frame-kit";
 /* eslint-disable react-refresh/only-export-components */
 import { HostLeadingIcon as LeadingIcon } from "@/sidebar/HostLeadingIcon";
 import {
@@ -119,6 +121,8 @@ import { HostAuthOverrideModal } from "../../HostAuthOverrideModal";
 import { hostMatchesQuery } from "../visible-rows";
 import { useStatusChecksOff } from "../../../status-checks-off";
 import { pluginIcon } from "../../../plugin-icon";
+import { useHostRowFrame } from "@/shell/frame/host-row-frame";
+import { XIcon } from "@/components/icons";
 
 export function statusCheckEnabled(host: Host): boolean {
   return host.statusCheckEnabled !== false;
@@ -323,6 +327,10 @@ export function HostItem({
     hostTools?: string;
     clickAction?: string;
   }>();
+  const frame = useHostRowFrame();
+  const openCount = frame?.openCount(host.id) ?? 0;
+  const showOsLogo = frame?.osLogos ?? true;
+  const showPluginBadges = frame?.pluginBadges ?? true;
   const badges = hostBadgesFor(useHostBadges(), host);
   const statusIndicators = hostStatusIndicatorsFor(
     useHostStatusIndicators(),
@@ -546,6 +554,8 @@ export function HostItem({
 
   /** What a click on the row opens. Host page only mode reuses an open page. */
   const openDefault = (options?: { forceNewTab?: boolean }) => {
+    // An open host goes back to the tool it was last on.
+    if (!options?.forceNewTab && frame?.activate(host.id)) return;
     if (pageOnly && !options?.forceNewTab) {
       openToolInPage(HOST_PAGE_TAB, "overview");
       return;
@@ -1173,10 +1183,12 @@ export function HostItem({
       {statusIndicators.length > 0 && (
         <HostDataItems host={host} items={statusIndicators} className="gap-1" />
       )}
-      {rowFields.showBadges && (
+      {rowFields.showBadges && showPluginBadges && (
         <HostDataItems host={host} items={badges} className="gap-1" />
       )}
-      {rowFields.showBadges && <HostDotGroup host={host} badges={badges} />}
+      {rowFields.showBadges && showPluginBadges && (
+        <HostDotGroup host={host} badges={badges} />
+      )}
       {rowFields.showSharedBadge && host.isShared && (
         <TooltipProvider delayDuration={300}>
           <Tooltip>
@@ -1353,7 +1365,7 @@ export function HostItem({
           : stripeIndex % 2 === 1
             ? "bg-muted/15"
             : ""
-      } ${isMenuOpen ? "bg-muted/50" : ""} ${parentDragOver ? "ring-1 ring-inset ring-accent-brand bg-accent-brand/10" : ""} ${isDragging ? "opacity-40" : ""}`}
+      } ${frame?.searchHostId === host.id ? "bg-selected text-selected-fg" : ""} ${isMenuOpen ? "bg-muted/50" : ""} ${parentDragOver ? "ring-1 ring-inset ring-accent-brand bg-accent-brand/10" : ""} ${isDragging ? "opacity-40" : ""}`}
       onMouseDown={(e) => {
         // Middle-click always opens a new tab, matching browser tab behavior.
         if (e.button === 1 && !selectionMode && !isTouchOnly) {
@@ -1429,7 +1441,7 @@ export function HostItem({
         </div>
       )}
 
-      {!isCompact && (
+      {!isCompact && showOsLogo && (
         <LeadingIcon host={host} size="large" className="ml-2 self-center" />
       )}
       <div
@@ -1466,7 +1478,7 @@ export function HostItem({
               {selected && <Check className="size-2 text-background" />}
             </div>
           )}
-          {isCompact && <LeadingIcon host={host} />}
+          {isCompact && showOsLogo && <LeadingIcon host={host} />}
           <TooltipProvider delayDuration={300}>
             {/* Hidden while the host menu is open so it never covers it. */}
             <Tooltip open={isMenuOpen ? false : undefined}>
@@ -1499,6 +1511,11 @@ export function HostItem({
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
+          {openCount > 0 && frame?.openInTree && (
+            <span data-testid="host-open-mark">
+              <StatusDot tone="ok" title={t("frame.connected")} />
+            </span>
+          )}
           {rowFields.showPinIcon && host.pin && (
             <Pin className="size-2.5 text-accent-brand/50 shrink-0" />
           )}
@@ -1519,6 +1536,15 @@ export function HostItem({
             </TooltipProvider>
           )}
           {!isCompact && hostBadges}
+          {openCount > 0 && frame?.showClose && (
+            <RowEndButton
+              data-testid="host-close"
+              label={t("frame.closeHost")}
+              onClick={() => frame.close(host.id)}
+            >
+              <XIcon />
+            </RowEndButton>
+          )}
           {!isCompact && trayToggle}
           {compactOneLine && compactDetails}
           {compactOneLine && hostBadges}

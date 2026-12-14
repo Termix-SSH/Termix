@@ -1,3 +1,4 @@
+import { ToolStatus } from "@/shell/frame/ToolStatus";
 import { toast } from "sonner";
 /* eslint-disable react-hooks/exhaustive-deps */
 import React from "react";
@@ -670,8 +671,17 @@ function DockerManagerInner({
     );
   }
 
+  const runningCount = containers.filter(
+    (container) => container.state === "running",
+  ).length;
   return (
     <div style={wrapperStyle} className={`${containerClass} relative`}>
+      <ToolStatus>
+        {t("card.counts", {
+          running: runningCount,
+          stopped: containers.length - runningCount,
+        })}
+      </ToolStatus>
       <UpdatesProvider value={updateChecker.value}>
         <div className="h-full w-full flex flex-col flex-1 min-h-0 overflow-hidden">
           {!compact &&

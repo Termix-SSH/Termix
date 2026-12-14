@@ -6,6 +6,10 @@ import {
   Palette,
   Settings,
 } from "lucide-react";
+import {
+  QuickConnectPage,
+  ConnectionsPage,
+} from "@/shell/frame/ConnectionPages";
 import type { TermixApp } from "@/app-api";
 import { DashboardComponent, HostTreeComponent } from "./components";
 import { PresetStep } from "./onboarding/PresetStep";
@@ -51,6 +55,26 @@ export function activate(app: TermixApp): void {
     rows: "host",
     fit: "inline",
   });
+  app.registerTab("quick-connect", QuickConnectPage, {
+    singleton: true,
+    hostless: true,
+    titleKey: "nav.quickConnect",
+  });
+  app.registerTab("connections", ConnectionsPage, {
+    singleton: true,
+    hostless: true,
+    titleKey: "nav.connections",
+  });
+  app.registerTab(
+    "host-overview",
+    ({ host }) => <div className="p-3">{host?.name}</div>,
+    {
+      titleKey: "frame.overview",
+      requiresHost: true,
+      reuseByHost: true,
+      persistent: true,
+    },
+  );
   app.registerTab("dashboard", DashboardTabType, {
     icon: LayoutDashboard,
     titleKey: "tab.dashboard",

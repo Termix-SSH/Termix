@@ -16,11 +16,11 @@ let shared: JobsStore | null = null;
 let guardInstalled = false;
 
 /** Warns before the tab closes while an upload from this computer runs. */
-function installCloseGuard(store: JobsStore): void {
+function installCloseGuard(): void {
   if (guardInstalled || typeof window === "undefined") return;
   guardInstalled = true;
   window.addEventListener("beforeunload", (event) => {
-    if (!store.hasLocalRunning()) return;
+    if (!shared?.hasLocalRunning()) return;
     event.preventDefault();
     event.returnValue = "";
     return "";
@@ -40,7 +40,7 @@ export function jobsStore(): JobsStore {
         },
       },
     });
-    installCloseGuard(shared);
+    installCloseGuard();
   }
   return shared;
 }
@@ -52,4 +52,13 @@ export function useAppJobs(): ClientJob[] {
 /** One job, for the button or row that started it. */
 export function useAppJob(id: string | null | undefined) {
   return useJob(jobsStore(), id);
+}
+
+/** A new sign-in gets its own event subscription and history. */
+export function attachAccountJobs() {
+  const store = jobsStore();
+  store.start();
+  return () => {
+    store.stop();
+  };
 }

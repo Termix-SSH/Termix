@@ -191,6 +191,7 @@ export function FolderItem({
         <div
           role="button"
           tabIndex={0}
+          data-folder-path={isGroup ? undefined : folderPath}
           aria-expanded={isOpen}
           onKeyDown={(e) => {
             if (e.target !== e.currentTarget) return;

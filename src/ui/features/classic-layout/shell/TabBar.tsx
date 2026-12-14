@@ -40,7 +40,6 @@ import { TabBarActions } from "./TabBarActions";
 /** Plugins add buttons to the right of the tab bar here, beside split view. */
 const TAB_BAR_ACTIONS_SLOT = "tabbar.actions";
 const TAB_BAR_BUTTON = "h-full w-12.5 rounded-none";
-import { useReducedMotion } from "motion/react";
 import {
   ChevronDown,
   ChevronUp,
@@ -127,7 +126,6 @@ export function TabBar({
   const { t } = useTranslation();
   // Re-renders when a tab's handle attaches, for buttons whose when reads it.
   useTabHandlesVersion();
-  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(true);
   const [dragTabId, setDragTabId] = useState<string | null>(null);
   const [dragTargetIndex, setDragTargetIndex] = useState<number | null>(null);
@@ -376,10 +374,6 @@ export function TabBar({
               style={{
                 left: indicatorRect.left,
                 width: indicatorRect.width,
-                transition:
-                  reduceMotion || skipIndicatorAnimRef.current
-                    ? "none"
-                    : "left 200ms ease, width 200ms ease",
               }}
             />
           )}
@@ -462,8 +456,6 @@ export function TabBar({
                     dragTabId && !isDragging
                       ? `translateX(${translateX}px)`
                       : undefined,
-                  transition:
-                    dragTabId && !isDragging ? "transform 200ms ease" : "none",
                   opacity: isDragging ? 0 : 1,
                   cursor:
                     tab.type === "dashboard"

@@ -1,3 +1,6 @@
+import { useLayoutEffect } from "react";
+import { attachAccountJobs } from "@/jobs";
+import { loadLayout } from "@/shell/layout/use-layout";
 import { isElectron } from "@/lib/electron";
 import { ServerStatusProvider } from "@/lib/ServerStatusContext";
 import { ComponentSlot } from "@/shell/ActionSlot";
@@ -23,6 +26,8 @@ export function ShellRoot({
   username: string;
   onLogout: (options?: { manual?: boolean }) => void;
 }) {
+  useLayoutEffect(attachAccountJobs, [username]);
+  useLayoutEffect(() => loadLayout(username), [username]);
   return (
     <ServerStatusProvider isAuthenticated={!!username}>
       <ShellControllerProvider username={username} onLogout={onLogout}>

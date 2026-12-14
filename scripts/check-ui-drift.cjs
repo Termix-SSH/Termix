@@ -21,6 +21,7 @@ const ROOT = path.resolve(__dirname, "..");
 const ALLOWLIST = path.join(__dirname, "ui-drift-allowlist.json");
 
 const RULES = {
+  "job-progress": "only job views use job progress",
   "raw-color":
     "a color that is not a theme token (hex, rgb(), a palette class or a see-through mix)",
   "raw-length": "a px, rem or em value written in a screen",
@@ -35,6 +36,7 @@ const RULES = {
 
 /** Paths (relative to the repo, with /) a rule never looks at, and why. */
 const EXEMPT = {
+  "job-progress": ["src/ui/jobs/"],
   line: [
     // The shared parts draw every line and background.
     "src/ui/components/",
@@ -281,6 +283,8 @@ function scriptFaults(source) {
   let match;
   while ((match = importRe.exec(code))) {
     const spec = match[1];
+    if (spec.endsWith("/job-progress"))
+      add("job-progress", lineOf(match.index), spec);
     if (spec === "lucide-react" || spec.startsWith("lucide-react/")) {
       add("lucide", lineOf(match.index), spec);
     }

@@ -173,6 +173,7 @@ import { globalShortcutHandler } from "@/lib/global-shortcut-handler";
 import { isTabJumpHotkey } from "@/lib/tab-jump-hotkey";
 import { useConfirm, PanePrompt } from "@/components/surface/surface-scope";
 import { ComponentSlot } from "@/shell/ActionSlot";
+import { ToolStatus } from "@/shell/frame/ToolStatus";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import {
   ConnectionLogProvider,
@@ -1786,6 +1787,8 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
           return true;
         },
         isConnected: () => isConnected,
+        connectedSince: () =>
+          isConnected ? connectedAtRef.current : undefined,
         fit: () => {
           if (!fitAddonRef.current || !terminal || isFittingRef.current) return;
           isFittingRef.current = true;
@@ -4994,7 +4997,7 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
           />
         </div>
         {host && isConnected && (
-          <div className="flex items-center gap-2 text-xs empty:hidden">
+          <ToolStatus tabId={sessionTabId}>
             {isRecording && (
               <span role="status">{t("terminal.recording")}</span>
             )}
@@ -5010,7 +5013,7 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
               }}
               layout="inline"
             />
-          </div>
+          </ToolStatus>
         )}
       </div>
     );

@@ -26,11 +26,14 @@ describe(`${manifest.id} activate`, () => {
     expect(manifest.capabilities).not.toContain("ui:layout");
   });
 
-  it("registers the Dashboard, Manage and Settings tab types", async () => {
+  it("registers the Dashboard, Manage, Settings and frame page tab types", async () => {
     rendered = await renderWithApp(plugin, { manifest, locales });
     expect(rendered.registered.tabs().sort()).toEqual([
+      "connections",
       "dashboard",
       "host-manager",
+      "host-overview",
+      "quick-connect",
       "settings",
     ]);
   });
@@ -64,8 +67,11 @@ describe(`${manifest.id} activate`, () => {
 
   it("declares every tab it registers", () => {
     expect(manifest.contributes?.tabs?.map((tab) => tab.id).sort()).toEqual([
+      "connections",
       "dashboard",
       "host-manager",
+      "host-overview",
+      "quick-connect",
       "settings",
     ]);
   });

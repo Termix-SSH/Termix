@@ -623,21 +623,14 @@ export function ManageTab() {
               }
               hint={t("manage.pickHint")}
               action={
-                mode !== "defaults" &&
-                (mode !== "hosts" || hostPolicy.manualCreate) ? (
+                mode === "credentials" ? (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() =>
-                      mode === "hosts"
-                        ? openHost(null)
-                        : void openCredential(null)
-                    }
+                    onClick={() => void openCredential(null)}
                   >
                     <Plus className="mr-1 size-3" />
-                    {mode === "hosts"
-                      ? t("hosts.addHost")
-                      : t("manage.addCredential")}
+                    {t("manage.addCredential")}
                   </Button>
                 ) : undefined
               }
