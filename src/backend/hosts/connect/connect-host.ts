@@ -48,7 +48,7 @@ export class SshConnectError extends Error {
   }
 }
 
-class SshHostNotFoundError extends Error {
+export class SshHostNotFoundError extends Error {
   constructor(readonly hostId: number) {
     super("Host not found or access denied");
     this.name = "SshHostNotFoundError";

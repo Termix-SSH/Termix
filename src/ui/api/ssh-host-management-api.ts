@@ -196,3 +196,32 @@ export async function deleteSSHHost(
 // PROXY CONNECTIVITY TEST
 // ============================================================================
 // ============================================================================
+
+export type HostTestResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason:
+        | "auth"
+        | "refused"
+        | "timeout"
+        | "dns"
+        | "unreachable"
+        | "host-key"
+        | "new-key"
+        | "jump-host"
+        | "other";
+    };
+
+/**
+ * Logs in once with these values and hangs up. A saved host's stored
+ * secrets are used for any value left out.
+ */
+export async function testHostConnection(
+  hostId: number | null,
+  values: Record<string, unknown>,
+): Promise<HostTestResult> {
+  const path = hostId === null ? "/db/host/test" : `/db/host/${hostId}/test`;
+  const response = await sshHostApi.post(path, values);
+  return response.data as HostTestResult;
+}

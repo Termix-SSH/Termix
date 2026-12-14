@@ -73,6 +73,27 @@
         "name": "authz-copy"
       }
     },
+    "POST /credentials/keys/generate": {
+      "access": "user",
+      "permission": "credentials.create",
+      "body": {
+        "type": "ssh-ed25519"
+      }
+    },
+    "POST /credentials/keys/public": {
+      "access": "user",
+      "permission": "credentials.view",
+      "note": "Reads a key the caller sends; touches no stored data"
+    },
+    "POST /credentials/:id/deploy": {
+      "access": "user",
+      "permission": "credentials.view",
+      "resource": {
+        "kind": "credential",
+        "min": "use"
+      },
+      "note": "Also needs connect access to body.hostId"
+    },
     "GET /credentials/:id/hosts": {
       "access": "user",
       "permission": "credentials.view",
@@ -264,6 +285,16 @@
     },
     "POST /host/db/proxy/test": {
       "access": "user"
+    },
+    "POST /host/db/host/test": {
+      "access": "user"
+    },
+    "POST /host/db/host/:id/test": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
     },
     "GET /host/defaults/admin": {
       "access": "admin"

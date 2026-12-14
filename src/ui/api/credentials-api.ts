@@ -248,3 +248,70 @@ export async function reorderCredentials(
     handleApiError(error, "reorder credentials");
   }
 }
+
+/** Makes a host log in with a credential, clearing its own login. */
+export async function applyCredentialToHost(
+  credentialId: number,
+  hostId: number,
+): Promise<void> {
+  try {
+    await authApi.post(`/credentials/${credentialId}/apply-to-host/${hostId}`);
+    invalidateHostsAndStatusCaches();
+  } catch (error) {
+    throw handleApiError(error, "apply credential");
+  }
+}
+
+export type SshKeyKind = "ssh-ed25519" | "ssh-rsa" | "ecdsa-sha2-nistp256";
+
+/** Makes a key pair on the server. Nothing is saved. */
+export async function generateSshKey(options: {
+  type: SshKeyKind;
+  bits?: number;
+  passphrase?: string;
+  comment?: string;
+}): Promise<{ privateKey: string; publicKey: string; keyType: SshKeyKind }> {
+  try {
+    const response = await authApi.post("/credentials/keys/generate", options);
+    return response.data;
+  } catch (error) {
+    throw handleApiError(error, "generate key");
+  }
+}
+
+/** The public key line of a private key, or null when it can't be read. */
+export async function derivePublicKey(
+  privateKey: string,
+  passphrase?: string,
+): Promise<string | null> {
+  try {
+    const response = await authApi.post("/credentials/keys/public", {
+      privateKey,
+      passphrase,
+    });
+    return response.data?.publicKey ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export type DeployKeyResult =
+  { ok: true; added: boolean } | { ok: false; reason: string };
+
+/** Adds a credential's public key to a host's authorized_keys. */
+export async function deployCredentialKey(
+  credentialId: number,
+  hostId: number,
+): Promise<DeployKeyResult> {
+  try {
+    const response = await authApi.post(`/credentials/${credentialId}/deploy`, {
+      hostId,
+    });
+    return response.data;
+  } catch (error) {
+    const data = (error as { response?: { data?: { reason?: string } } })
+      ?.response?.data;
+    if (data?.reason) return { ok: false, reason: data.reason };
+    throw handleApiError(error, "deploy key");
+  }
+}

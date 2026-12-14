@@ -1981,6 +1981,7 @@ registerHostNetworkRoutes(router, {
   authenticateJWT,
   requireViewPermission: hostGuards.view,
   requireDataAccess,
+  requireCreatePermission: hostGuards.create,
 });
 
 registerHostDefaultsRoutes(router, {
