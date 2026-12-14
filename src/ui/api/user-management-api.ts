@@ -153,6 +153,24 @@ export async function deleteApiKey(
   }
 }
 
+/** The signed in user's own keys, for anyone. */
+export async function getMyApiKeys(): Promise<{ apiKeys: ApiKey[] }> {
+  try {
+    const response = await authApi.get("/users/api-keys/mine");
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "fetch API keys");
+  }
+}
+
+export async function deleteMyApiKey(keyId: string): Promise<void> {
+  try {
+    await authApi.delete(`/users/api-keys/mine/${encodeURIComponent(keyId)}`);
+  } catch (error) {
+    handleApiError(error, "delete API key");
+  }
+}
+
 /** What a held admin change answers instead of applying (HTTP 202). */
 export interface AdminHoldTicket {
   held: true;
@@ -328,6 +346,30 @@ export async function updateCredentialStorage(
     return response.data;
   } catch (error) {
     handleApiError(error, "update credential storage setting");
+  }
+}
+
+export async function getHostKeyPolicy(): Promise<{
+  trustOnFirstUse: boolean;
+}> {
+  try {
+    const response = await authApi.get("/users/host-key-policy");
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "check host key trust setting");
+  }
+}
+
+export async function updateHostKeyPolicy(
+  trustOnFirstUse: boolean,
+): Promise<{ trustOnFirstUse: boolean }> {
+  try {
+    const response = await authApi.patch("/users/host-key-policy", {
+      trustOnFirstUse,
+    });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "update host key trust setting");
   }
 }
 

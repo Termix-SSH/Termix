@@ -145,7 +145,7 @@ export function SettingsFieldRow({
   );
 }
 
-function FieldControl({
+export function FieldControl({
   pluginId,
   field,
   value,

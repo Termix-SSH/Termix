@@ -7,7 +7,7 @@ import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { type Host, type TabType } from "@/types/ui-types";
 import { DashboardTab } from "./dashboard/DashboardTab";
 import { useEffect } from "react";
-import { SettingsTab } from "./settings/SettingsTab";
+import { SettingsPage } from "@/settings/SettingsPage";
 
 /** The Dashboard, wired to the shell's tab callbacks. */
 export function DashboardView({
@@ -53,7 +53,7 @@ export function SettingsTabType({ tab }: TabProps) {
   const { settings } = useShellController();
   const data = tab.data;
   return (
-    <SettingsTab
+    <SettingsPage
       {...settings}
       section={typeof data?.section === "string" ? data.section : undefined}
       sectionAt={

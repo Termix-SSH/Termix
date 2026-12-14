@@ -57,6 +57,9 @@ export function createSsoApi(api: PluginApiClient) {
     async unlink(provider: string) {
       await api.delete(`/links/${encodeURIComponent(provider)}`);
     },
+    async test(id: number) {
+      await api.post(`/providers/${id}/test`, {});
+    },
     async list() {
       const { data } = await api.get<{
         providers: SsoProvider[];

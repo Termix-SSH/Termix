@@ -27,6 +27,10 @@
 
 ### Changed
 
+- Settings is one tab with a search box and about 20 places in two groups, You and Server. Rare settings sit under Advanced, and people only see places they can open
+- Look has a theme editor: copy a theme, change any color, corner or spacing and see it at once, then export or import it. Admins can share a theme with everyone and set the server default
+- Single sign-on providers under Server, Login have a Test button
+- Settings from old plugins each have their own page in the Plugins group
 - Users and roles appear in one search list when sharing hosts and folders
 - The Plugins page counts a plugin as running once it loads
 - In the host list an open host's name takes the accent color and an offline host fades, with no extra status dots. Host tools sit in the tool row above the page instead of a tray under each host, except on touch screens
@@ -84,6 +88,7 @@
 - The plugin picker in onboarding and the bundled plugin tiers. Plugins are added on the Plugins page
 - The Manage tab. Hosts, credentials and host defaults each have their own page
 - Credential list settings and drag to reorder credentials. The Credentials page sorts by any column and always shows tags
+- The accent color and interface font choices. Make an own theme in Look to change them
 
 ## 26.12.1
 

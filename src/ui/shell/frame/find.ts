@@ -30,11 +30,11 @@ import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { useTranslation } from "@/app-api";
 import { isElectron } from "@/lib/electron";
 import { pluginIcon } from "@/features/classic-layout/plugin-icon";
-import {
-  CORE_SETTINGS_PAGES,
-  searchSettingsPages,
-  visibleSettingsPages,
-} from "@/features/classic-layout/settings/settings-pages";
+import { labelKeyOf } from "@/settings/places";
+import { pluginPageIds, searchItems, searchSettings } from "@/settings/search";
+import { usePermissions } from "@/hooks/use-permissions";
+import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
+import { pluginName } from "@/lib/plugin-i18n";
 import { GearIcon, PlusIcon, ServerIcon } from "@/components/icons";
 import { usePages } from "./pages";
 import { openPageWith } from "./open-page";
@@ -84,6 +84,8 @@ export function useFindSections(
   const hostActions = useHostActions();
   const paletteEntries = usePaletteEntries();
   const paletteGroups = usePaletteGroups();
+  const { has } = usePermissions();
+  const plugins = useInstalledPlugins();
   const [groupItems, setGroupItems] = useState<
     Record<string, PaletteItemDef[]>
   >({});
@@ -225,7 +227,7 @@ export function useFindSections(
               icon: GearIcon,
               run: () =>
                 tabs.openSingleton("settings", undefined, undefined, {
-                  section: "admin-general",
+                  section: "login",
                   revealAt: Date.now(),
                 }),
             },
@@ -271,23 +273,31 @@ export function useFindSections(
     }
 
     if (searching) {
-      const settingsPages = visibleSettingsPages(CORE_SETTINGS_PAGES, {
-        isAdmin,
-        isElectron: isElectron(),
-      });
-      const hits = searchSettingsPages(settingsPages, needle, t);
+      const viewer = { isAdmin, isDesktop: isElectron(), has };
+      const pages = pluginPageIds(plugins, isAdmin);
+      const hits = searchSettings(
+        searchItems(viewer, plugins, pages),
+        needle,
+        t,
+      );
+      const placeLabel = (place: string) => {
+        if (!place.startsWith("plugin:")) return t(`settings.place.${place}`);
+        const plugin = plugins.find((p) => `plugin:${p.id}` === place);
+        return plugin ? pluginName(t, plugin) : place;
+      };
       if (hits.length) {
         sections.push({
           id: "settings",
           label: t("nav.settings"),
-          items: hits.slice(0, SECTION_LIMIT).map(({ page, match }) => ({
-            id: `settings-${page.id}`,
-            label: page.label ?? t(page.labelKey),
-            detail: match || undefined,
+          items: hits.slice(0, SECTION_LIMIT).map(({ place, entry }) => ({
+            id: `settings-${place}-${entry.id}`,
+            label: t(labelKeyOf(entry)),
+            detail: placeLabel(place),
             icon: GearIcon,
             run: () =>
               tabs.openSingleton("settings", undefined, undefined, {
-                section: page.id,
+                section: place.startsWith("plugin:") ? place : `place:${place}`,
+                reveal: entry.id,
                 revealAt: Date.now(),
               }),
           })),
@@ -394,6 +404,8 @@ export function useFindSections(
     groupItems,
     paletteEntries,
     target,
+    has,
+    plugins,
   ]);
 }
 

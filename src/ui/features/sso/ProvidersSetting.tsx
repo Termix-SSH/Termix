@@ -780,6 +780,18 @@ export function ProvidersSetting() {
                     {TYPE_LABELS[provider.type] ?? provider.type}
                   </span>
                 </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    void api.test(provider.id).then(
+                      () => toast.success(t("providers.testPassed")),
+                      () => toast.error(t("providers.testFailed")),
+                    )
+                  }
+                >
+                  {t("providers.test")}
+                </Button>
                 <FakeSwitch
                   checked={provider.enabled}
                   onChange={() => void toggleEnabled(provider)}

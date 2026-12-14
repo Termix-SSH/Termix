@@ -419,62 +419,6 @@
   "src/ui/features/classic-layout/plugin-icon.tsx": {
     "lucide": 1
   },
-  "src/ui/features/classic-layout/settings/DesktopUpdatesCard.tsx": {
-    "lucide": 1,
-    "scale": 9
-  },
-  "src/ui/features/classic-layout/settings/FeatureSettingsSections.tsx": {
-    "lucide": 1,
-    "scale": 6,
-    "line": 7,
-    "raw-color": 6,
-    "motion": 1
-  },
-  "src/ui/features/classic-layout/settings/HostListSettings.tsx": {
-    "lucide": 1,
-    "line": 39,
-    "scale": 48,
-    "arbitrary": 6,
-    "raw-length": 1,
-    "raw-color": 1
-  },
-  "src/ui/features/classic-layout/settings/InterfaceDefaultsSettings.tsx": {
-    "lucide": 1,
-    "line": 18,
-    "scale": 8,
-    "raw-length": 4,
-    "arbitrary": 3,
-    "motion": 1,
-    "raw-color": 4
-  },
-  "src/ui/features/classic-layout/settings/KeybindingsSettings.tsx": {
-    "lucide": 1,
-    "line": 21,
-    "scale": 28,
-    "raw-length": 2,
-    "arbitrary": 3,
-    "raw-color": 4
-  },
-  "src/ui/features/classic-layout/settings/SettingsTab.tsx": {
-    "lucide": 1,
-    "motion": 6,
-    "scale": 25,
-    "line": 24,
-    "raw-color": 1,
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/classic-layout/settings/UpdatesSettings.tsx": {
-    "lucide": 1,
-    "scale": 22,
-    "raw-length": 1,
-    "line": 3,
-    "raw-color": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/classic-layout/settings/settings-pages.ts": {
-    "lucide": 1
-  },
   "src/ui/features/classic-layout/shell/TabBar.tsx": {
     "lucide": 1,
     "scale": 54,
@@ -487,128 +431,6 @@
   },
   "src/ui/features/classic-layout/shell/TabBarActions.tsx": {
     "line": 2
-  },
-  "src/ui/features/classic-layout/sidebar/AdminAccessReviewSection.tsx": {
-    "lucide": 1,
-    "scale": 9,
-    "line": 13,
-    "arbitrary": 10,
-    "raw-length": 9
-  },
-  "src/ui/features/classic-layout/sidebar/AdminAccountSettingsSection.tsx": {
-    "lucide": 1,
-    "scale": 5,
-    "line": 2,
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/classic-layout/sidebar/AdminApiKeysSection.tsx": {
-    "lucide": 1,
-    "scale": 31,
-    "line": 19,
-    "raw-length": 16,
-    "arbitrary": 17,
-    "raw-color": 7,
-    "uppercase": 5
-  },
-  "src/ui/features/classic-layout/sidebar/AdminAuditLogSection.tsx": {
-    "lucide": 1,
-    "scale": 34,
-    "raw-length": 27,
-    "arbitrary": 31,
-    "uppercase": 6,
-    "line": 22,
-    "raw-color": 1,
-    "motion": 1
-  },
-  "src/ui/features/classic-layout/sidebar/AdminBrandingSection.tsx": {
-    "lucide": 1,
-    "scale": 17,
-    "line": 12,
-    "raw-color": 3
-  },
-  "src/ui/features/classic-layout/sidebar/AdminHostTags.tsx": {
-    "lucide": 1,
-    "scale": 11,
-    "raw-length": 2,
-    "arbitrary": 3,
-    "line": 8,
-    "raw-color": 2
-  },
-  "src/ui/features/classic-layout/sidebar/AdminHttpsSetting.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/classic-layout/sidebar/AdminInvitesSection.tsx": {
-    "lucide": 1,
-    "scale": 28,
-    "line": 16,
-    "raw-length": 5,
-    "arbitrary": 7,
-    "raw-color": 2
-  },
-  "src/ui/features/classic-layout/sidebar/AdminManagementSections.tsx": {
-    "lucide": 1,
-    "scale": 61,
-    "line": 61,
-    "raw-length": 32,
-    "arbitrary": 34,
-    "raw-color": 17,
-    "uppercase": 5,
-    "motion": 2
-  },
-  "src/ui/features/classic-layout/sidebar/AdminPluginDeveloperMode.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/classic-layout/sidebar/AdminSecondFactorsSection.tsx": {
-    "lucide": 1,
-    "scale": 3,
-    "raw-length": 2,
-    "arbitrary": 2,
-    "raw-color": 2,
-    "line": 2
-  },
-  "src/ui/features/classic-layout/sidebar/AdminSettingsPanel.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/classic-layout/sidebar/AdminSettingsSections.tsx": {
-    "lucide": 1,
-    "scale": 45,
-    "raw-length": 24,
-    "arbitrary": 26,
-    "line": 36,
-    "uppercase": 6,
-    "raw-color": 13,
-    "motion": 1
-  },
-  "src/ui/features/classic-layout/sidebar/AdminSettingsShared.tsx": {
-    "lucide": 1,
-    "line": 7,
-    "scale": 5,
-    "raw-color": 1,
-    "motion": 3,
-    "uppercase": 1
-  },
-  "src/ui/features/classic-layout/sidebar/AdminUserDialogs.tsx": {
-    "lucide": 1,
-    "scale": 79,
-    "uppercase": 8,
-    "raw-color": 19,
-    "line": 27,
-    "raw-length": 3,
-    "arbitrary": 3,
-    "motion": 1
-  },
-  "src/ui/features/classic-layout/sidebar/AdminUserManagePanel.tsx": {
-    "lucide": 1,
-    "scale": 81,
-    "line": 61,
-    "raw-color": 27,
-    "raw-length": 27,
-    "arbitrary": 28,
-    "uppercase": 1,
-    "motion": 1
   },
   "src/ui/features/classic-layout/sidebar/ConnectionsPanel.tsx": {
     "lucide": 1,
@@ -634,14 +456,6 @@
     "scale": 4,
     "uppercase": 1,
     "line": 5
-  },
-  "src/ui/features/classic-layout/sidebar/FixedShortcutsList.tsx": {
-    "line": 7,
-    "raw-length": 2,
-    "arbitrary": 2,
-    "scale": 6,
-    "uppercase": 1,
-    "raw-color": 1
   },
   "src/ui/features/classic-layout/sidebar/FolderAuthOverrideModal.tsx": {
     "scale": 5,
@@ -704,27 +518,6 @@
     "raw-length": 5,
     "arbitrary": 5
   },
-  "src/ui/features/classic-layout/sidebar/InterfacePresetSettings.tsx": {
-    "lucide": 1,
-    "raw-length": 7,
-    "arbitrary": 7,
-    "scale": 16,
-    "line": 6,
-    "motion": 1,
-    "raw-color": 1,
-    "uppercase": 1
-  },
-  "src/ui/features/classic-layout/sidebar/NavigationVisibilityToggles.tsx": {
-    "lucide": 1,
-    "scale": 4
-  },
-  "src/ui/features/classic-layout/sidebar/ProfileDetailsForm.tsx": {
-    "line": 2,
-    "raw-length": 2,
-    "arbitrary": 2,
-    "uppercase": 2,
-    "scale": 10
-  },
   "src/ui/features/classic-layout/sidebar/QuickConnectPanel.tsx": {
     "raw-length": 1,
     "arbitrary": 2,
@@ -750,16 +543,6 @@
     "raw-length": 1,
     "arbitrary": 1,
     "line": 2
-  },
-  "src/ui/features/classic-layout/sidebar/UserProfilePanel.tsx": {
-    "lucide": 1,
-    "line": 107,
-    "scale": 194,
-    "raw-color": 39,
-    "motion": 12,
-    "uppercase": 31,
-    "raw-length": 49,
-    "arbitrary": 53
   },
   "src/ui/features/classic-layout/sidebar/tree/FolderItem/FolderActions.tsx": {
     "lucide": 1,
@@ -2416,12 +2199,6 @@
     "raw-length": 1,
     "arbitrary": 1,
     "uppercase": 1
-  },
-  "src/ui/look/DefaultThemeSettings.tsx": {
-    "scale": 6,
-    "line": 5,
-    "raw-length": 2,
-    "arbitrary": 2
   },
   "src/ui/onboarding/OnboardingStage.tsx": {
     "lucide": 1,

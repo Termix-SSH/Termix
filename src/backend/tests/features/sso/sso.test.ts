@@ -119,6 +119,9 @@ describe("adopting sso_providers", () => {
       body: { name: "Keycloak", type: "oidc", config: OIDC_CONFIG },
     });
     expect(created.status).toBe(201);
+    expect(
+      (await server.request("POST", `/providers/${created.body.id}/test`)).body,
+    ).toEqual({ ok: true });
     expect(created.body).toMatchObject({
       legacyCallback: false,
       redirectUri: "https://termix.test/plugin-api/sso/callback",
@@ -164,6 +167,7 @@ describe("provider admin routes", () => {
     for (const [method, path] of [
       ["GET", "/providers"],
       ["POST", "/providers"],
+      ["POST", "/providers/3/test"],
       ["PUT", "/providers/3"],
       ["DELETE", "/providers/3"],
     ]) {

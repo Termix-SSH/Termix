@@ -627,6 +627,44 @@ export function registerSsoRoutes(
 
   /**
    * @openapi
+   * /plugin-api/sso/providers/{id}/test:
+   *   post:
+   *     summary: Check a saved provider configuration
+   *     description: Checks the stored settings without starting a login. Needs sso.manage.
+   *     tags: [SSO]
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema: { type: integer }
+   *     responses:
+   *       200: { description: Configuration checked. }
+   *       400: { description: Invalid provider configuration. }
+   *       403: { description: Missing permission. }
+   *       404: { description: Unknown provider. }
+   */
+  router.post("/providers/:id/test", manage, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const row = Number.isSafeInteger(id) ? await store.findRow(id) : null;
+      if (!row) return void res.sendStatus(404);
+      const config = applyProviderDefaults(
+        (await store.parseConfig(row.config)) as unknown as OidcConfig,
+        row.type,
+      );
+      if (!isSsoType(row.type) || validate(row.type, config)) {
+        return void res.status(400).json({ ok: false });
+      }
+      if (row.type === "saml")
+        await samlMetadata(ctx, config, ctx.http.baseUrl(req));
+      res.json({ ok: true });
+    } catch {
+      res.status(400).json({ ok: false });
+    }
+  });
+
+  /**
+   * @openapi
    * /plugin-api/sso/providers:
    *   get:
    *     summary: List SSO providers

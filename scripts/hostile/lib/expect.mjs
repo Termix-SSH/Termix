@@ -235,6 +235,10 @@ export const SUPPLY = {
  * its test; hostile.test.ts checks the test is still there.
  */
 export const IN_PROCESS = {
+  "settings.bad-server-theme": {
+    file: "src/backend/tests/database/routes/look.test.ts",
+    test: "refuse bad ids, bad files and more than 20",
+  },
   "supply.expired-cert": {
     file: "src/backend/tests/plugins/registry-index.test.ts",
     test: "refuses a release signed by an expired certificate",

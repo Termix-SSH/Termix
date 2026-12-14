@@ -1202,7 +1202,7 @@
       "allow": ["setup"]
     },
     "PUT /user-preferences/look/defaults": {
-      "access": "user"
+      "access": "admin"
     },
     "PUT /user-preferences/look/own": {
       "access": "user"
@@ -3568,6 +3568,10 @@
       },
       "allowed": "any",
       "note": "A one time address for the person who asked; with no such token every caller gets 404."
+    },
+    "POST /plugin-api/sso/providers/:id/test": {
+      "access": "user",
+      "permission": "sso.manage"
     },
     "GET /plugin-api/sso/providers": {
       "access": "user",

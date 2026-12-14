@@ -68,18 +68,15 @@ export const FONT_SIZES: { id: FontSizeId; label: string }[] = [
   { id: "xl", label: "XL" },
 ];
 
-/** The root font size of each interface size, relative to Normal. */
-const FONT_SIZE_SCALE: Record<FontSizeId, number> = {
-  xs: 12 / 14,
-  sm: 13 / 14,
-  md: 1,
-  lg: 17 / 14,
-  xl: 20 / 14,
-};
+export function normalizeFontSize(id: string | null): FontSizeId {
+  if (id === "small") return "sm";
+  if (id === "large") return "lg";
+  return FONT_SIZES.find((size) => size.id === id)?.id ?? "md";
+}
 
-export function applyFontSize(id: FontSizeId) {
+export function applyFontSize(id: string) {
   const root = document.documentElement;
-  const size = id in FONT_SIZE_SCALE ? id : "md";
+  const size = normalizeFontSize(id);
   root.classList.remove("fs-xs", "fs-sm", "fs-md", "fs-lg", "fs-xl");
   root.classList.add(`fs-${size}`);
   localStorage.setItem("termix-font-size", size);

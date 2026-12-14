@@ -1,0 +1,429 @@
+import * as React from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
+import { Badge } from "@/components/badge";
+import { DocsLink } from "@/components/docs-link";
+import { ListRow } from "@/components/list-row";
+import { FormActions, FormRow } from "@/components/form-row";
+import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { useConfirm } from "@/components/surface/surface-scope";
+import {
+  changePassword,
+  deleteAccount,
+  getUserInfo,
+  getUserRoles,
+  logoutUser,
+  type UserInfo,
+} from "@/main-axios";
+import {
+  deleteMyApiKey,
+  getMyApiKeys,
+  type ApiKey,
+} from "@/api/user-management-api";
+import { isElectron } from "@/lib/electron";
+import { roleLabel } from "@/lib/role-label";
+import { useLoginMethods, useSecondFactors } from "@/plugin-host/auth-registry";
+import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
+import { NewApiKeyForm } from "./NewApiKeyForm";
+import { YourData } from "./YourData";
+import { Sessions } from "../server/Sessions";
+import { Advanced, Block, Muted, PlaceBody, SettingRow } from "../parts";
+import { PlaceFields } from "../PlaceFields";
+import { useSettings } from "../context";
+
+type ApiErrorLike = { response?: { data?: { error?: string } } };
+
+function serverError(error: unknown, fallback: string): string {
+  return (error as ApiErrorLike).response?.data?.error || fallback;
+}
+
+/** Which setting a sign in method's own screen is, by the feature that adds it. */
+const ENROLLMENT_SETTING: Record<string, string> = {
+  totp: "account.twoStep",
+  webauthn: "account.passkeys",
+  sso: "account.linkedLogins",
+};
+
+function Profile({ info }: { info: UserInfo }) {
+  const { t } = useTranslation();
+  const editable = hasUserAdminApi("updateMyProfile") && !isElectron();
+  const [displayName, setDisplayName] = React.useState(info.display_name ?? "");
+  const [email, setEmail] = React.useState(info.email ?? "");
+  const [saving, setSaving] = React.useState(false);
+  const [roles, setRoles] = React.useState<string[]>([]);
+  const linked = info.linked ?? null;
+  const isAdmin = linked ? linked.isAdmin : info.is_admin;
+
+  React.useEffect(() => {
+    if (linked) {
+      setRoles(linked.roles);
+      return;
+    }
+    getUserRoles(info.userId)
+      .then(({ roles: list }) =>
+        setRoles((list ?? []).map((role) => role.roleDisplayName)),
+      )
+      .catch(() => {});
+  }, [info.userId, linked]);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await requireUserAdminApi().updateMyProfile({
+        displayName: displayName.trim() || null,
+        email: email.trim() || null,
+      });
+      toast.success(t("settings.account.profileSaved"));
+    } catch (error) {
+      toast.error(serverError(error, t("settings.account.profileSaveFailed")));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const method = info.is_dual_auth
+    ? t("settings.account.methodDual")
+    : info.is_external
+      ? t("settings.account.methodExternal")
+      : t("settings.account.methodLocal");
+
+  return (
+    <Block title={t("settings.account.profile")}>
+      <SettingRow id="account.profile" label={t("settings.account.username")}>
+        <div className="flex min-h-control flex-wrap items-center gap-2 text-normal text-fg">
+          <span>{linked?.username || info.username}</span>
+          <Badge variant={isAdmin ? "accent" : "neutral"}>
+            {isAdmin
+              ? t("settings.account.roleAdmin")
+              : t("settings.account.roleUser")}
+          </Badge>
+          {roles.map((role) => (
+            <Badge key={role}>{roleLabel(t, role)}</Badge>
+          ))}
+          <span className="text-fg-dim">{method}</span>
+        </div>
+      </SettingRow>
+      {linked && (
+        <Muted>
+          {t("settings.account.linkedTo", {
+            server: linked.serverName || linked.serverUrl,
+          })}
+        </Muted>
+      )}
+      {editable && (
+        <>
+          <FormRow label={t("settings.account.displayName")}>
+            <Input
+              value={displayName}
+              maxLength={80}
+              onChange={(event) => setDisplayName(event.target.value)}
+            />
+          </FormRow>
+          <FormRow label={t("settings.account.email")}>
+            <Input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </FormRow>
+          <FormActions>
+            <Button disabled={saving} onClick={() => void save()}>
+              {t("common.save")}
+            </Button>
+          </FormActions>
+        </>
+      )}
+    </Block>
+  );
+}
+
+function Password() {
+  const { t } = useTranslation();
+  const { onLogout } = useSettings();
+  const [current, setCurrent] = React.useState("");
+  const [next, setNext] = React.useState("");
+  const [again, setAgain] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+  const [saving, setSaving] = React.useState(false);
+
+  const save = async () => {
+    if (!current || !next)
+      return setError(t("settings.account.passwordFields"));
+    if (next !== again) return setError(t("settings.account.passwordMismatch"));
+    if (next.length < 6) return setError(t("settings.account.passwordShort"));
+    setError(null);
+    setSaving(true);
+    try {
+      await changePassword(current, next);
+      toast.success(t("settings.account.passwordChanged"));
+      setCurrent("");
+      setNext("");
+      setAgain("");
+      onLogout?.();
+    } catch (failure) {
+      setError(serverError(failure, t("settings.account.passwordFailed")));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Block title={t("settings.account.password")}>
+      <SettingRow
+        id="account.password"
+        label={t("settings.account.currentPassword")}
+      >
+        <PasswordInput
+          value={current}
+          autoComplete="current-password"
+          onChange={(event) => setCurrent(event.target.value)}
+        />
+      </SettingRow>
+      <FormRow label={t("settings.account.newPassword")}>
+        <PasswordInput
+          value={next}
+          autoComplete="new-password"
+          onChange={(event) => setNext(event.target.value)}
+        />
+      </FormRow>
+      <FormRow label={t("settings.account.confirmPassword")} error={error}>
+        <PasswordInput
+          value={again}
+          autoComplete="new-password"
+          onChange={(event) => setAgain(event.target.value)}
+          onKeyDown={(event) => event.key === "Enter" && void save()}
+        />
+      </FormRow>
+      <FormActions>
+        <Button disabled={saving} onClick={() => void save()}>
+          <KeyIcon />
+          {t("settings.account.changePassword")}
+        </Button>
+      </FormActions>
+    </Block>
+  );
+}
+
+/** Second factors, passkeys and linked logins, each from its own feature. */
+function SignInMethods() {
+  const { t } = useTranslation();
+  const methods = useLoginMethods();
+  const factors = useSecondFactors();
+  const seen = new Set<string>();
+  const entries = [...factors, ...methods].filter((entry) => {
+    if (!entry.enrollment) return false;
+    const key = entry.pluginId ?? entry.id;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return (
+    <>
+      {entries.map((entry) => {
+        const Enrollment = entry.enrollment!;
+        const id =
+          ENROLLMENT_SETTING[entry.pluginId ?? entry.id] ??
+          `account:${entry.pluginId ?? entry.id}`;
+        return (
+          <SettingRow key={id} id={id} label={t(entry.titleKey)} wide>
+            <Enrollment />
+          </SettingRow>
+        );
+      })}
+    </>
+  );
+}
+
+function ApiKeys({ info }: { info: UserInfo }) {
+  const { t } = useTranslation();
+  const confirm = useConfirm();
+  const isAdmin = info.linked ? info.linked.isAdmin : info.is_admin;
+  const [keys, setKeys] = React.useState<ApiKey[] | null>(null);
+  const [adding, setAdding] = React.useState(false);
+
+  const load = React.useCallback(() => {
+    getMyApiKeys()
+      .then(({ apiKeys }) => setKeys(apiKeys))
+      .catch(() => setKeys([]));
+  }, []);
+  React.useEffect(load, [load]);
+
+  const revoke = async (key: ApiKey) => {
+    const ok = await confirm({
+      title: t("settings.account.revokeKeyConfirm", { name: key.name }),
+      confirmLabel: t("settings.account.revokeKey"),
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await deleteMyApiKey(key.id);
+      setKeys((list) => list?.filter((entry) => entry.id !== key.id) ?? null);
+      toast.success(t("settings.account.keyRevoked", { name: key.name }));
+    } catch {
+      toast.error(t("settings.account.keyRevokeFailed"));
+    }
+  };
+
+  return (
+    <SettingRow
+      id="account.apiKeys"
+      label={t("settings.account.apiKeys")}
+      hint={
+        <>
+          {t("settings.account.apiKeysHint")}{" "}
+          <DocsLink core="cli">{t("admin.apiKeysCliLink")}</DocsLink>
+        </>
+      }
+      wide
+    >
+      {keys?.length ? (
+        <div role="listbox" aria-label={t("settings.account.apiKeys")}>
+          {keys.map((key) => (
+            <ListRow
+              key={key.id}
+              icon={<KeyIcon />}
+              title={key.name}
+              detail={[
+                `${key.tokenPrefix}...`,
+                key.expiresAt
+                  ? t("settings.account.keyExpires", {
+                      date: new Date(key.expiresAt).toLocaleDateString(),
+                    })
+                  : t("settings.account.keyNoExpiry"),
+              ].join(" | ")}
+              actions={[
+                {
+                  id: "revoke",
+                  label: t("settings.account.revokeKey"),
+                  icon: <TrashIcon />,
+                  danger: true,
+                  onSelect: () => void revoke(key),
+                },
+              ]}
+            />
+          ))}
+        </div>
+      ) : (
+        keys && <Muted>{t("settings.account.noKeys")}</Muted>
+      )}
+      {isAdmin &&
+        (adding ? (
+          <NewApiKeyForm
+            userId={info.userId}
+            onDone={() => {
+              setAdding(false);
+              load();
+            }}
+          />
+        ) : (
+          <div>
+            <Button onClick={() => setAdding(true)}>
+              <PlusIcon />
+              {t("settings.account.newKey")}
+            </Button>
+          </div>
+        ))}
+    </SettingRow>
+  );
+}
+
+function DeleteAccount() {
+  const { t } = useTranslation();
+  const confirm = useConfirm();
+  const [password, setPassword] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const run = async () => {
+    if (!password.trim()) {
+      setError(t("settings.account.deletePasswordNeeded"));
+      return;
+    }
+    const ok = await confirm({
+      title: t("settings.account.deleteAccount"),
+      description: t("settings.account.deleteWarning"),
+      confirmLabel: t("settings.account.deleteAccount"),
+      destructive: true,
+    });
+    if (!ok) return;
+    setBusy(true);
+    try {
+      await deleteAccount(password);
+      await logoutUser().catch(() => {});
+      window.location.reload();
+    } catch (failure) {
+      setError(serverError(failure, t("settings.account.deleteFailed")));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Block
+      title={t("settings.account.deleteAccount")}
+      description={t("settings.account.deleteHint")}
+    >
+      <SettingRow
+        id="account.deleteAccount"
+        label={t("settings.account.confirmWithPassword")}
+        error={error}
+      >
+        <PasswordInput
+          value={password}
+          autoComplete="current-password"
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </SettingRow>
+      <FormActions>
+        <Button variant="danger" disabled={busy} onClick={() => void run()}>
+          <TrashIcon />
+          {t("settings.account.deleteAccount")}
+        </Button>
+      </FormActions>
+    </Block>
+  );
+}
+
+/** Settings > Account. */
+export default function AccountPlace() {
+  const { t } = useTranslation();
+  const [info, setInfo] = React.useState<UserInfo | null>(null);
+  React.useEffect(() => {
+    getUserInfo()
+      .then(setInfo)
+      .catch(() => {});
+  }, []);
+  // The desktop's own account has no password; a linked one changes it on
+  // the server.
+  const local = isElectron() && !info?.linked;
+  const canChangePassword =
+    !!info &&
+    !local &&
+    !info.linked &&
+    (!info.is_external || info.is_dual_auth);
+
+  return (
+    <PlaceBody>
+      {info && <Profile info={info} />}
+      {canChangePassword && <Password />}
+      {!local && (
+        <Block title={t("settings.account.signIn")}>
+          <SignInMethods />
+        </Block>
+      )}
+      {info && !local && (
+        <Block title={t("settings.account.access")}>
+          <ApiKeys info={info} />
+          <Advanced>
+            <Sessions userId={info.userId} />
+          </Advanced>
+        </Block>
+      )}
+      <YourData />
+      <PlaceFields place="account" />
+      {info && !local && !info.linked && <DeleteAccount />}
+    </PlaceBody>
+  );
+}
