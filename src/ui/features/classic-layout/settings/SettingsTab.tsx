@@ -273,8 +273,8 @@ export function SettingsTab({
       )}
       {SETTINGS_BAND_ORDER.map((band) => {
         const all = hits.filter((hit) => hit.page.band === band);
-        // Split only when plugin apps actually leave the rail.
-        const split = band === "plugins" && !query.trim() && railPins.appsMenu;
+        // Pinned plugin pages first, the rest under their own heading.
+        const split = band === "plugins" && !query.trim();
         const onRail = (hit: (typeof all)[number]) =>
           !!hit.page.pluginId && railPluginIds.has(hit.page.pluginId);
         const items = split
