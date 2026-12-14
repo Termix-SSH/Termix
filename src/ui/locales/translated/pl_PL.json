@@ -1065,11 +1065,14 @@
     "newUsername": "Wybierz login",
     "keyPassword": "hasło klucza",
     "pastePrivateKey": "Wklej tutaj swój klucz prywatny...",
-    "enterPassword": "Wprowadź swoje hasło"
+    "enterPassword": "Wprowadź swoje hasło",
+    "optionalDetails": "Opcjonalne szczegóły...",
+    "sshUsername": "np. root lub deploy"
   },
   "dashboard": {
     "updateAvailable": "Dostępna aktualizacja",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Brak ostatniej aktywności"
   },
   "dashboardTab": {
     "stable": "STABILNA",
@@ -1843,7 +1846,9 @@
     "credentialCount_one": "{{count}} zestaw danych logowania",
     "credentialCount_few": "{{count}} zestawy danych logowania",
     "credentialCount_many": "{{count}} zestawów danych logowania",
-    "credentialCount_other": "{{count}} zestawu/zestawów danych logowania"
+    "credentialCount_other": "{{count}} zestawu/zestawów danych logowania",
+    "cannotBeUndone": "Tej operacji nie można cofnąć.",
+    "hostCopyName": "{{name}} (kopia)"
   },
   "rbac": {
     "roles": {
@@ -8264,6 +8269,12 @@
         "name": "Strona główna",
         "description": "Strona widżetów z opcją przeciągania i upuszczania dla Twoich serwerów i usług, a także linki do usług na panelu głównym."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Zachowaj tylko na tym urządzeniu",
+      "keepOnDeviceDesc": "Hasło lub klucz nigdy nie są synchronizowane z serwerem. Używaj ich jako logowania urządzenia na wspólnych hostach."
     }
   }
 }

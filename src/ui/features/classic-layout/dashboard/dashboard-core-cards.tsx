@@ -129,7 +129,7 @@ export function CountersStrip({
     <div className="grid h-full auto-cols-fr grid-flow-col divide-x divide-border">
       <button
         type="button"
-        onClick={() => onOpenSingletonTab("host-manager")}
+        onClick={() => onOpenSingletonTab("hosts")}
         className={item}
       >
         <Server className="size-3.5 shrink-0 text-muted-foreground" />
@@ -142,9 +142,7 @@ export function CountersStrip({
       </button>
       <button
         type="button"
-        onClick={() =>
-          onOpenSingletonTab("host-manager", "host-manager:show-credentials")
-        }
+        onClick={() => onOpenSingletonTab("credentials")}
         className={item}
       >
         <KeyRound className="size-3.5 shrink-0 text-muted-foreground" />

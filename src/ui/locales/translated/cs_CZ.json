@@ -1065,11 +1065,14 @@
     "newUsername": "Vyberte uživatelské jméno",
     "keyPassword": "heslo k klíči",
     "pastePrivateKey": "Sem vložte svůj soukromý klíč...",
-    "enterPassword": "Zadejte své heslo"
+    "enterPassword": "Zadejte své heslo",
+    "optionalDetails": "Volitelné podrobnosti...",
+    "sshUsername": "např. root nebo deploy"
   },
   "dashboard": {
     "updateAvailable": "Dostupná aktualizace",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Žádná nedávná aktivita"
   },
   "dashboardTab": {
     "stable": "STABILNÍ",
@@ -1843,7 +1846,9 @@
     "credentialCount_one": "{{count}} přihlašovací údaje",
     "credentialCount_few": "{{count}} přihlašovací údaje",
     "credentialCount_many": "{{count}} přihlašovacích údajů",
-    "credentialCount_other": "{{count}} přihlašovacích údajů"
+    "credentialCount_other": "{{count}} přihlašovacích údajů",
+    "cannotBeUndone": "Toto nelze vrátit zpět.",
+    "hostCopyName": "{{name}} (kopie)"
   },
   "rbac": {
     "roles": {
@@ -8264,6 +8269,12 @@
         "name": "Domovská stránka",
         "description": "Stránka s widgety pro přetažení pro vaše servery a služby, včetně odkazů na služby pro přehled."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Uložit pouze na toto zařízení",
+      "keepOnDeviceDesc": "Heslo nebo klíč se nikdy nesynchronizuje na server. Použijte jej jako přihlášení zařízení na sdílených hostitelích."
     }
   }
 }

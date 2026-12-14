@@ -1052,11 +1052,14 @@
     "newUsername": "Alege un nume de utilizator",
     "keyPassword": "parola cheii",
     "pastePrivateKey": "Lipiți cheia privată aici...",
-    "enterPassword": "Introduceți parola"
+    "enterPassword": "Introduceți parola",
+    "optionalDetails": "Detalii opționale...",
+    "sshUsername": "de ex. root sau deploy"
   },
   "dashboard": {
     "updateAvailable": "Actualizare disponibilă",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Nicio activitate recentă"
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1793,7 +1796,9 @@
     "hostCount_other": "{{count}} gazde",
     "credentialCount_one": "{{count}} credențial",
     "credentialCount_few": "{{count}} credențiale",
-    "credentialCount_other": "{{count}} credențiale"
+    "credentialCount_other": "{{count}} credențiale",
+    "cannotBeUndone": "Aceasta nu poate fi anulată.",
+    "hostCopyName": "{{name}} (copie)"
   },
   "rbac": {
     "roles": {
@@ -8125,6 +8130,12 @@
         "name": "Pagina principală",
         "description": "O pagină de widget-uri cu funcție de drag and drop pentru serverele și serviciile tale, plus link-uri către servicii pentru dashboard."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Păstrează doar pe acest dispozitiv",
+      "keepOnDeviceDesc": "Parola sau cheia nu se sincronizează niciodată cu serverul. Utilizați-o ca autentificare pe dispozitiv pentru gazde partajate."
     }
   }
 }

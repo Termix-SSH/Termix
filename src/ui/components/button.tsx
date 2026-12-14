@@ -18,7 +18,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         normal:
-          "line-box bg-hover text-fg hover:bg-primary aria-expanded:bg-primary",
+          "line-box bg-hover text-fg hover:bg-primary aria-expanded:bg-primary aria-pressed:bg-selected aria-pressed:text-selected-fg aria-checked:bg-selected aria-checked:text-selected-fg",
         primary:
           "line-box bg-primary font-strong text-primary-fg hover:bg-selected hover:text-selected-fg aria-expanded:bg-selected aria-expanded:text-selected-fg",
         danger:

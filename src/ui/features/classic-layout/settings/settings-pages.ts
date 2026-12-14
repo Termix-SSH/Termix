@@ -116,12 +116,6 @@ export const CORE_SETTINGS_PAGES: SettingsPage[] = [
     icon: Server,
   }),
   core({
-    id: "credential-list",
-    band: "app",
-    labelKey: "settings.credentialList",
-    icon: KeyRound,
-  }),
-  core({
     id: "appearance",
     docs: "appearance",
     band: "app",

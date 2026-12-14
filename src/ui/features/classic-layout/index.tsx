@@ -1,7 +1,6 @@
 import {
   LayoutDashboard,
   LayoutTemplate,
-  LibraryBig,
   Rows3,
   Palette,
   Settings,
@@ -9,8 +8,8 @@ import {
 import {
   QuickConnectPage,
   ConnectionsPage,
-  CredentialsPage,
 } from "@/shell/frame/ConnectionPages";
+import { CredentialsPage } from "@/credential/CredentialsPage";
 import { HostOverview } from "@/hosts/HostOverview";
 import { HostsPage } from "@/hosts/HostsPage";
 import type { TermixApp } from "@/app-api";
@@ -18,7 +17,10 @@ import { DashboardComponent, HostTreeComponent } from "./components";
 import { PresetStep } from "./onboarding/PresetStep";
 import { AppearanceStep } from "./onboarding/AppearanceStep";
 import { HostRowsStep, hostPageAvailable } from "./onboarding/HostRowsStep";
-import { DashboardTabType, ManageTabType, SettingsTabType } from "./tabs";
+import { DashboardTabType, RetiredManageTab, SettingsTabType } from "./tabs";
+import { AddHostPage } from "@/hosts/editor/AddHostPage";
+import { HostEditPage } from "@/hosts/editor/HostEditPage";
+import { HostDefaultsPage } from "@/hosts/editor/HostDefaultsPage";
 import { setReportOpener } from "./report-bug";
 import { carryOverLayoutStorage } from "./retired-layout-storage";
 
@@ -95,10 +97,25 @@ export function activate(app: TermixApp): void {
     singleton: true,
     hostless: true,
   });
-  app.registerTab("host-manager", ManageTabType, {
-    icon: LibraryBig,
+  app.registerTab("host-edit", HostEditPage, {
+    titleKey: "hostEditor.tabTitle",
+    requiresHost: true,
+    reuseByHost: true,
+  });
+  app.registerTab("add-host", AddHostPage, {
+    singleton: true,
+    hostless: true,
+    titleKey: "hostEditor.addTitle",
+  });
+  app.registerTab("host-defaults", HostDefaultsPage, {
+    singleton: true,
+    hostless: true,
+    titleKey: "hostEditor.defaultsTitle",
+  });
+  app.registerTab("host-manager", RetiredManageTab, {
     titleKey: "tab.manage",
     singleton: true,
+    hostless: true,
   });
   app.registerTab("settings", SettingsTabType, {
     icon: Settings,

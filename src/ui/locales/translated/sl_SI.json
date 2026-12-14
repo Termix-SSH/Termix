@@ -1065,11 +1065,14 @@
     "newUsername": "Izberite uporabniško ime",
     "keyPassword": "geslo za ključ",
     "pastePrivateKey": "Prilepite svoj zasebni ključ sem...",
-    "enterPassword": "Vnesite svoje geslo"
+    "enterPassword": "Vnesite svoje geslo",
+    "optionalDetails": "Neobvezni podrobnosti...",
+    "sshUsername": "npr. root ali deploy"
   },
   "dashboard": {
     "updateAvailable": "Na voljo posodobitev",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Ni nedavne aktivnosti"
   },
   "dashboardTab": {
     "stable": "STABILNO",
@@ -1843,7 +1846,9 @@
     "credentialCount_one": "{{count}} poverilnica",
     "credentialCount_two": "{{count}} poverilnici",
     "credentialCount_few": "{{count}} poverilnice",
-    "credentialCount_other": "{{count}} poverilnic"
+    "credentialCount_other": "{{count}} poverilnic",
+    "cannotBeUndone": "Tega ni mogoče razveljaviti.",
+    "hostCopyName": "{{name}} (kopija)"
   },
   "rbac": {
     "roles": {
@@ -8264,6 +8269,12 @@
         "name": "Domača stran",
         "description": "Vleknite in spustite stran z vidžeti za vaše strežnike in storitve ter povezave do storitev za nadzorno ploščo."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Shrani samo na tej napravi",
+      "keepOnDeviceDesc": "Geslo ali ključ se nikoli ne sinhronizirata s strežnikom. Uporabite ga kot prijavo naprave na skupnih gostiteljih."
     }
   }
 }

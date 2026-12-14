@@ -46,6 +46,7 @@ export {
   KebabHorizontalIcon,
   KeyIcon,
   LinkIcon,
+  LockIcon,
   ListUnorderedIcon,
   NoteIcon,
   PackageIcon,

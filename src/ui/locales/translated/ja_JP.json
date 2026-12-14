@@ -1026,11 +1026,14 @@
     "newUsername": "ユーザー名を入力",
     "keyPassword": "キーのパスワード",
     "pastePrivateKey": "ここに秘密鍵を貼り付けてください...",
-    "enterPassword": "パスワードを入力してください"
+    "enterPassword": "パスワードを入力してください",
+    "optionalDetails": "任意の詳細...",
+    "sshUsername": "例: root または deploy"
   },
   "dashboard": {
     "updateAvailable": "アップデート利用可能",
-    "beta": "ベータ"
+    "beta": "ベータ",
+    "noRecentActivity": "最近のアクティビティはありません"
   },
   "dashboardTab": {
     "stable": "安定版",
@@ -1694,7 +1697,9 @@
   "manage": {
     "needsAttention_other": "{{count}} 件の項目が注意を必要としています。",
     "hostCount_other": "{{count}} 台のホスト",
-    "credentialCount_other": "{{count}} 件の認証情報"
+    "credentialCount_other": "{{count}} 件の認証情報",
+    "cannotBeUndone": "この操作は元に戻せません。",
+    "hostCopyName": "{{name}} (コピー)"
   },
   "rbac": {
     "roles": {
@@ -7851,6 +7856,12 @@
         "name": "ホームページ",
         "description": "サーバーやサービス用のドラッグ＆ドロップウィジェットページ、およびダッシュボード用のサービスリンクを提供します。"
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "このデバイスにのみ保持",
+      "keepOnDeviceDesc": "パスワードまたはキーはサーバーに同期されません。共有ホストでデバイスログインとして使用します。"
     }
   }
 }

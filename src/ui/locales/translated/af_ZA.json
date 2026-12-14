@@ -1039,11 +1039,14 @@
     "newUsername": "Kies 'n gebruikersnaam",
     "keyPassword": "sleutelwagwoord",
     "pastePrivateKey": "Plak jou privaat sleutel hier...",
-    "enterPassword": "Voer jou wagwoord in"
+    "enterPassword": "Voer jou wagwoord in",
+    "optionalDetails": "Opsionele besonderhede...",
+    "sshUsername": "bv. root of deploy"
   },
   "dashboard": {
     "updateAvailable": "Opdatering beskikbaar",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Geen onlangse aktiviteit nie"
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} gasheer",
     "hostCount_other": "{{count}} gasheer",
     "credentialCount_one": "{{count}} aanmeldgegewens",
-    "credentialCount_other": "{{count}} aanmeldgegewens"
+    "credentialCount_other": "{{count}} aanmeldgegewens",
+    "cannotBeUndone": "Dit kan nie ongedaan gemaak word nie.",
+    "hostCopyName": "{{name}} (kopie)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Tuisblad",
         "description": "’n Sleep-en-dal-widgetbladsy vir jou bedieners en dienste, plus diensskakels vir die dashboard."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Slegs op hierdie toestel",
+      "keepOnDeviceDesc": "Die wagwoord of sleutel word nooit na die bediener gesinchroniseer nie. Gebruik dit as 'n toestel-inlog op gedeelde bedieners."
     }
   }
 }

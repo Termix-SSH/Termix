@@ -1039,11 +1039,14 @@
     "newUsername": "Velg et brukernavn",
     "keyPassword": "nøkkel-passord",
     "pastePrivateKey": "Lim inn din private nøkkel her...",
-    "enterPassword": "Skriv inn passordet ditt"
+    "enterPassword": "Skriv inn passordet ditt",
+    "optionalDetails": "Valgfrie detaljer...",
+    "sshUsername": "f.eks. root eller deploy"
   },
   "dashboard": {
     "updateAvailable": "Oppdatering tilgjengelig",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Ingen nylig aktivitet"
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} vert",
     "hostCount_other": "{{count}} verter",
     "credentialCount_one": "{{count}} legitimasjon",
-    "credentialCount_other": "{{count}} legitimasjoner"
+    "credentialCount_other": "{{count}} legitimasjoner",
+    "cannotBeUndone": "Dette kan ikke angres.",
+    "hostCopyName": "{{name}} (kopie)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Startside",
         "description": "En dra-og-slipp-widgetside for serverne og tjenestene dine, pluss tjenestelenker for dashbordet."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Behold kun på denne enheten",
+      "keepOnDeviceDesc": "Passordet eller nøkkelen synkroniseres aldri til serveren. Bruk den som enhetsinnlogging på delte vertsmaskiner."
     }
   }
 }

@@ -1039,11 +1039,14 @@
     "newUsername": "Изберете потребителско име",
     "keyPassword": "парола за ключ",
     "pastePrivateKey": "Поставете вашия личен ключ тук...",
-    "enterPassword": "Въведете вашата парола"
+    "enterPassword": "Въведете вашата парола",
+    "optionalDetails": "Допълнителни детайли...",
+    "sshUsername": "напр. root или deploy"
   },
   "dashboard": {
     "updateAvailable": "Налична актуализация",
-    "beta": "Бета"
+    "beta": "Бета",
+    "noRecentActivity": "Няма последна активност"
   },
   "dashboardTab": {
     "stable": "СТАБИЛНА",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} хост",
     "hostCount_other": "{{count}} хоста",
     "credentialCount_one": "{{count}} удостоверение",
-    "credentialCount_other": "{{count}} удостоверения"
+    "credentialCount_other": "{{count}} удостоверения",
+    "cannotBeUndone": "Това действие не може да бъде отменено.",
+    "hostCopyName": "{{name}} (копия)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Начална страница",
         "description": "Страница с виджети, които можете да влачите и пускате, за вашите сървъри и услуги, както и връзки към услугите за таблото."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Запази само на това устройство",
+      "keepOnDeviceDesc": "Паролата или ключът никога не се синхронизират със сървъра. Използвайте ги като вход за устройство на споделени хостове."
     }
   }
 }

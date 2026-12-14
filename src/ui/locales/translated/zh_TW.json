@@ -1026,11 +1026,14 @@
     "newUsername": "選擇使用者名稱",
     "keyPassword": "金鑰密碼",
     "pastePrivateKey": "在此貼上您的私密金鑰...",
-    "enterPassword": "輸入您的密碼"
+    "enterPassword": "輸入您的密碼",
+    "optionalDetails": "選填詳細資訊...",
+    "sshUsername": "例如：root 或 deploy"
   },
   "dashboard": {
     "updateAvailable": "有可用更新",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "無近期活動"
   },
   "dashboardTab": {
     "stable": "穩定版",
@@ -1694,7 +1697,9 @@
   "manage": {
     "needsAttention_other": "{{count}} 個項目需要處理。",
     "hostCount_other": "{{count}} 個主機",
-    "credentialCount_other": "{{count}} 個憑證"
+    "credentialCount_other": "{{count}} 個憑證",
+    "cannotBeUndone": "此操作無法復原。",
+    "hostCopyName": "{{name}} (副本)"
   },
   "rbac": {
     "roles": {
@@ -7851,6 +7856,12 @@
         "name": "首頁",
         "description": "為伺服器和服務提供拖放式小工具頁面，並為儀表板提供服務連結。"
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "僅保留在此裝置",
+      "keepOnDeviceDesc": "密碼或金鑰不會同步至伺服器。可將其用於共用主機的裝置登入。"
     }
   }
 }

@@ -202,7 +202,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
           </PopoverContent>
         </Popover>
       )}
-      {active?.type === "host-manager" && (
+      {active?.type === "hosts" && (
         <span>
           {t("frame.hosts", { count: hosts.list.length })}
           {offline > 0 && t("frame.offline", { count: offline })}

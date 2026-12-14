@@ -1065,11 +1065,14 @@
     "newUsername": "Pasirinkite vartotojo vardą",
     "keyPassword": "rakto slaptažodis",
     "pastePrivateKey": "Įklijuokite savo privačią raktą čia...",
-    "enterPassword": "Įveskite savo slaptažodį"
+    "enterPassword": "Įveskite savo slaptažodį",
+    "optionalDetails": "Pasirenkami duomenys...",
+    "sshUsername": "pvz., root arba deploy"
   },
   "dashboard": {
     "updateAvailable": "Yra naujinimas",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Neseniai veiklos nebuvo"
   },
   "dashboardTab": {
     "stable": "STABILUS",
@@ -1843,7 +1846,9 @@
     "credentialCount_one": "{{count}} pristatymo duomenų rinkinys",
     "credentialCount_few": "{{count}} pristatymo duomenų rinkiniai",
     "credentialCount_many": "{{count}} pristatymo duomenų rinkinių",
-    "credentialCount_other": "{{count}} pristatymo duomenų rinkinio/rinkinių"
+    "credentialCount_other": "{{count}} pristatymo duomenų rinkinio/rinkinių",
+    "cannotBeUndone": "To negalima atšaukti.",
+    "hostCopyName": "{{name}} (kopija)"
   },
   "rbac": {
     "roles": {
@@ -8264,6 +8269,12 @@
         "name": "Pradinis puslapis",
         "description": "Įtraukimo ir paleidimo valdymo skydelis jūsų serveriams ir paslaugoms, taip pat paslaugų nuorodos pagrindiniam skydeliui."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Išsaugoti tik šiame įrenginyje",
+      "keepOnDeviceDesc": "Slaptažodis arba raktas niekada nesinchronizuojami su serveriu. Naudokite juos kaip įrenginio prisijungimą bendrinamuose serveriuose."
     }
   }
 }

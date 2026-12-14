@@ -1039,11 +1039,14 @@
     "newUsername": "Välj ett användarnamn",
     "keyPassword": "nyckellösenord",
     "pastePrivateKey": "Klistra in din privata nyckel här...",
-    "enterPassword": "Ange ditt lösenord"
+    "enterPassword": "Ange ditt lösenord",
+    "optionalDetails": "Valfria detaljer...",
+    "sshUsername": "t.ex. root eller deploy"
   },
   "dashboard": {
     "updateAvailable": "Uppdatering tillgänglig",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Ingen sen aktivitet"
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} värd",
     "hostCount_other": "{{count}} värdar",
     "credentialCount_one": "{{count}} inloggningsuppgift",
-    "credentialCount_other": "{{count}} inloggningsuppgifter"
+    "credentialCount_other": "{{count}} inloggningsuppgifter",
+    "cannotBeUndone": "Detta kan inte ångras.",
+    "hostCopyName": "{{name}} (kopia)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Startsida",
         "description": "En widget-sida med dra-och-släpp för dina servrar och tjänster, samt länkar till tjänsterna på instrumentpanelen."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Behåll endast på denna enhet",
+      "keepOnDeviceDesc": "Lösenordet eller nyckeln synkroniseras aldrig med servern. Använd den som en enhetsinloggning på delade värdar."
     }
   }
 }

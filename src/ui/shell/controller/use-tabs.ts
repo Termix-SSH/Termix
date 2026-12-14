@@ -683,9 +683,16 @@ export function useTabs({
       if (getTabType(type)?.multiInstance) {
         return openMultiInstanceTab(type, { host, data, label: tabLabel });
       }
-      if (type === "host-manager" && pendingEvent) {
-        const request = requestFromLegacyEvent(pendingEvent);
-        if (request) requestManage(request);
+      // The old Manage tab is gone: its requests open their own pages.
+      if (type === "host-manager") {
+        const request = pendingEvent
+          ? requestFromLegacyEvent(pendingEvent)
+          : null;
+        if (request) {
+          requestManage(request);
+          return undefined;
+        }
+        return openSingletonTab("hosts");
       }
       // Profile and admin are pages of the one Settings tab now.
       if (type === "user-profile" || type === "admin-settings") {
@@ -710,7 +717,6 @@ export function useTabs({
       }
       const id = type;
       const singletonLabels: Partial<Record<TabType, string>> = {
-        "host-manager": t("nav.manage"),
         settings: t("nav.settings"),
         plugins: t("nav.plugins"),
       };

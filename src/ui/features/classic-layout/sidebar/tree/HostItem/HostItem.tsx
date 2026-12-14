@@ -114,7 +114,7 @@ import {
   canShareHost,
   authOverrideProtocols as listAuthOverrideProtocols,
   authProtocolLabel,
-} from "../../host-permissions";
+} from "@/hosts/editor/host-permissions";
 import { HostAuthOverrideModal } from "../../HostAuthOverrideModal";
 import { hostMatchesQuery } from "../visible-rows";
 import { useStatusChecksOff } from "../../../status-checks-off";

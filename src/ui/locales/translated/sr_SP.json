@@ -1052,11 +1052,14 @@
     "newUsername": "Изаберите корисничко име",
     "keyPassword": "лозинка кључа",
     "pastePrivateKey": "Налепите свој приватни кључ овде...",
-    "enterPassword": "Унесите своју лозинку"
+    "enterPassword": "Унесите своју лозинку",
+    "optionalDetails": "Опционе детаље...",
+    "sshUsername": "нпр. root или deploy"
   },
   "dashboard": {
     "updateAvailable": "Доступно ажурирање",
-    "beta": "Бета"
+    "beta": "Бета",
+    "noRecentActivity": "Нема скорашње активности"
   },
   "dashboardTab": {
     "stable": "СТАБИЛНО",
@@ -1793,7 +1796,9 @@
     "hostCount_other": "{{count}} хостова",
     "credentialCount_one": "{{count}} акредитив",
     "credentialCount_few": "{{count}} акредитива",
-    "credentialCount_other": "{{count}} акредитива"
+    "credentialCount_other": "{{count}} акредитива",
+    "cannotBeUndone": "Ово се не може поништити.",
+    "hostCopyName": "{{name}} (копија)"
   },
   "rbac": {
     "roles": {
@@ -8125,6 +8130,12 @@
         "name": "Почетна страница",
         "description": "Видџет страница за сервере и услуге са превлачењем, као и везе за услуге на табла."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Зачувај само на овом уређају",
+      "keepOnDeviceDesc": "Лозинка или кључ се никада не синхронизују са сервером. Користите их за пријаву на уређају на заједничким хостовима."
     }
   }
 }

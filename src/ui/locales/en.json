@@ -170,7 +170,43 @@
     "folderRenamedTo": "Folder renamed to \"{{name}}\"",
     "failedToRenameFolder": "Failed to rename folder",
     "arrangeUnlockedSwitchedToManual": "Switched to manual sort so your order sticks",
-    "arrangeUnlocked": "Unlock drag to rearrange"
+    "arrangeUnlocked": "Unlock drag to rearrange",
+    "allCredentials": "All credentials",
+    "columnName": "Name",
+    "columnKind": "Kind",
+    "columnUser": "User",
+    "columnUsedBy": "Used by",
+    "copyPublicKey": "Copy public key",
+    "deleteSelected_one": "Delete {{count}} credential?",
+    "deleteSelected_other": "Delete {{count}} credentials?",
+    "deployTitle": "Put the public key on a host",
+    "deployHost": "Host",
+    "deployHint": "Adds the public key to ~/.ssh/authorized_keys on the host.",
+    "deployButton": "Add key",
+    "deployAdded": "Key added",
+    "deployPresent": "The host already had this key",
+    "deployCommandFailed": "The host refused the command",
+    "noHosts": "No hosts you can edit",
+    "editTitle": "Edit {{name}}",
+    "emptyHint": "No credentials yet. Add one to log in to many hosts with the same password or key.",
+    "noMatch": "Nothing matches",
+    "hostCount_one": "{{count}} host",
+    "hostCount_other": "{{count}} hosts",
+    "keyKind": "Key type",
+    "loadFailed": "Could not load credentials",
+    "makeKey": "Make a key",
+    "makeKeyButton": "Make key",
+    "makeKeyFailed": "Could not make a key",
+    "publicKeyFailed": "Could not read the public key from this private key",
+    "publicKeyFromPrivate": "Public key from the private key",
+    "savedLeaveEmpty": "Saved. Leave empty to keep it.",
+    "showSaved": "Show saved",
+    "kind": {
+      "password": "Password",
+      "key": "Key",
+      "certificate": "Certificate"
+    },
+    "deployNewKey": "The host key is not trusted yet. Connect to the host once to check it, then try again."
   },
   "versionCheck": {
     "updateLinkLabel": "Update available. Open the release notes on GitHub"
@@ -1092,11 +1128,17 @@
     "newUsername": "Choose a username",
     "keyPassword": "key password",
     "pastePrivateKey": "Paste your private key here...",
-    "enterPassword": "Enter your password"
+    "enterPassword": "Enter your password",
+    "credentialName": "e.g. Production SSH Key",
+    "hostAddress": "10.0.0.1 or example.com",
+    "hostName": "e.g. Web Server Production",
+    "optionalDetails": "Optional details...",
+    "sshUsername": "e.g. root or deploy"
   },
   "dashboard": {
     "updateAvailable": "Update Available",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "No recent activity"
   },
   "dashboardTab": {
     "stable": "STABLE",
@@ -1119,7 +1161,9 @@
         "credentials": "Credentials",
         "admin": "Administration"
       }
-    }
+    },
+    "credentialStorageOff": "Saving passwords and keys is turned off on this server. Leave them empty and Termix asks when you connect.",
+    "hostTags": "Predefined host tags"
   },
   "newUi": {
     "sidebar": {
@@ -1883,7 +1927,8 @@
     "secretSet": "Set",
     "secretNotSet": "Not set",
     "secretReplace": "Replace",
-    "featureUnavailable": "{{name}} is unavailable right now. These settings are saved but will not take effect."
+    "featureUnavailable": "{{name}} is unavailable right now. These settings are saved but will not take effect.",
+    "pluginSettingsSaveFailed": "Failed to save settings"
   },
   "managerCard": {
     "refresh": "Refresh",
@@ -1913,7 +1958,20 @@
     "confirmChanges_one": "{{count}} host follows these defaults and will change.",
     "confirmChanges_other": "{{count}} hosts follow these defaults and will change.",
     "resetDone_one": "{{count}} host now follows its defaults.",
-    "resetDone_other": "{{count}} hosts now follow their defaults."
+    "resetDone_other": "{{count}} hosts now follow their defaults.",
+    "clear": "Clear",
+    "reset": "Reset",
+    "usingDefault": "Using default",
+    "confirmNoChanges": "No existing host changes. New hosts will start with these defaults.",
+    "confirmTitle": "Save defaults?",
+    "descriptionAdmin": "Defaults for every host on this server. A user's own defaults, a folder's defaults or the host itself can still set a different value. Change a field to set it here, or clear it to leave it unset.",
+    "descriptionFolder": "Defaults for the hosts in this folder and its subfolders, over your own. A host can still set a different value. Change a field to set it here, or clear it to leave it unset.",
+    "descriptionUser": "Defaults for all of your hosts, over the server's. A folder or the host itself can still set a different value. Change a field to set it here, or clear it to leave it unset.",
+    "loadFailed": "Could not load the defaults",
+    "save": "Save defaults",
+    "saveFailed": "Could not save the defaults",
+    "titleAdmin": "Server host defaults",
+    "titleUser": "My host defaults"
   },
   "panel": {
     "clearSearch": "Clear search",
@@ -1942,7 +2000,13 @@
     "hostCount_one": "{{count}} host",
     "hostCount_other": "{{count}} hosts",
     "credentialCount_one": "{{count}} credential",
-    "credentialCount_other": "{{count}} credentials"
+    "credentialCount_other": "{{count}} credentials",
+    "ipFamilyDesc": "Which address to use when the host name has both IPv4 and IPv6 addresses. Not used through a jump host or proxy.",
+    "ipFamilyLabel": "IP version",
+    "moreOptions": "More options",
+    "proxyPathTarget": "target",
+    "cannotBeUndone": "This cannot be undone.",
+    "hostCopyName": "{{name}} (copy)"
   },
   "rbac": {
     "roles": {
@@ -8246,7 +8310,8 @@
       "running": "Running",
       "done": "Done",
       "failed": "Failed",
-      "stopped": "Stopped"
+      "stopped": "Stopped",
+      "needs_answer": "Needs an answer"
     },
     "action": {
       "stop": "Stop",
@@ -8345,5 +8410,68 @@
     "delayMs": "{{ms}} ms",
     "delay": "Delay {{ms}} ms",
     "updateReady": "Update ready"
+  },
+  "hostTools": {
+    "connectFromDesktop": "Connect from (desktop)"
+  },
+  "hostEditor": {
+    "tabTitle": "Edit host",
+    "addTitle": "Add host",
+    "defaultsTitle": "Host defaults",
+    "addressHint": "Paste an ssh command like ssh user@host -p 2222 to fill the fields.",
+    "defaultsFor": "Defaults for",
+    "discard": "Discard",
+    "fixErrors_one": "Fix {{count}} problem to save",
+    "fixErrors_other": "Fix {{count}} problems to save",
+    "hasErrors": "Has problems",
+    "hostGone": "This host no longer exists",
+    "jumpNumber": "Jump host {{number}}",
+    "keyFromFile": "Load from file",
+    "nameOptional": "Name (optional)",
+    "otherMethods": "Other methods",
+    "parts": "Host settings",
+    "passwordOptional": "Password (optional)",
+    "path": "Path",
+    "port": "Port",
+    "proxyKind": "Proxy type",
+    "proxyNodes": "Proxy chain",
+    "removeTag": "Remove tag {{tag}}",
+    "saveAndConnect": "Save and connect",
+    "shareHost": "Share host",
+    "type": "Type",
+    "types": "Connection types",
+    "variableName": "Name",
+    "variableValue": "Value",
+    "test": {
+      "button": "Test",
+      "ok": "Connected. The login works.",
+      "auth": "The server turned down the login.",
+      "refused": "The server refused the connection. Check the port.",
+      "timeout": "The server did not answer in time.",
+      "dns": "Could not find that address.",
+      "unreachable": "Could not reach the server.",
+      "hostKey": "The server's host key was not accepted.",
+      "jumpHost": "Could not connect through the jump host.",
+      "other": "The connection failed.",
+      "newKey": "The host answered. Its key is not trusted yet, so the login was not tried. You check the key when you first connect."
+    },
+    "group": {
+      "general": "General",
+      "login": "Login",
+      "terminal": "Terminal",
+      "files": "Files",
+      "remote": "Remote desktop",
+      "docker": "Docker",
+      "stats": "Stats",
+      "tunnels": "Tunnels",
+      "network": "Jump hosts and proxy",
+      "sharing": "Sharing"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Keep on this device only",
+      "keepOnDeviceDesc": "The password or key never syncs to the server. Use it as a device login on shared hosts."
+    }
   }
 }

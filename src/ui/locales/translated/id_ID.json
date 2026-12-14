@@ -1026,11 +1026,14 @@
     "newUsername": "Pilih nama pengguna",
     "keyPassword": "kata sandi kunci",
     "pastePrivateKey": "Tempelkan kunci pribadi Anda di sini...",
-    "enterPassword": "Masukkan kata sandi Anda"
+    "enterPassword": "Masukkan kata sandi Anda",
+    "optionalDetails": "Detail opsional...",
+    "sshUsername": "mis. root atau deploy"
   },
   "dashboard": {
     "updateAvailable": "Pembaruan Tersedia",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Tidak ada aktivitas terbaru"
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1694,7 +1697,9 @@
   "manage": {
     "needsAttention_other": "{{count}} hal perlu perhatian.",
     "hostCount_other": "{{count}} host",
-    "credentialCount_other": "{{count}} kredensial"
+    "credentialCount_other": "{{count}} kredensial",
+    "cannotBeUndone": "Ini tidak dapat dibatalkan.",
+    "hostCopyName": "{{name}} (salinan)"
   },
   "rbac": {
     "roles": {
@@ -7849,6 +7854,12 @@
         "name": "Beranda",
         "description": "Halaman widget drag-and-drop untuk server dan layanan Anda, serta tautan layanan untuk dasbor."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Simpan hanya di perangkat ini",
+      "keepOnDeviceDesc": "Kata sandi atau kunci tidak pernah disinkronkan ke server. Gunakan sebagai login perangkat di host bersama."
     }
   }
 }

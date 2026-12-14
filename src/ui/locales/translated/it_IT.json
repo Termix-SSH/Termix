@@ -1052,11 +1052,14 @@
     "newUsername": "Scegli un nome utente",
     "keyPassword": "password della chiave",
     "pastePrivateKey": "Incolla qui la tua chiave privata...",
-    "enterPassword": "Inserisci la tua password"
+    "enterPassword": "Inserisci la tua password",
+    "optionalDetails": "Dettagli opzionali...",
+    "sshUsername": "es. root o deploy"
   },
   "dashboard": {
     "updateAvailable": "Aggiornamento disponibile",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Nessuna attività recente"
   },
   "dashboardTab": {
     "stable": "STABILE",
@@ -1793,7 +1796,9 @@
     "hostCount_other": "{{count}} host",
     "credentialCount_one": "{{count}} credenziale",
     "credentialCount_many": "{{count}} credenziali",
-    "credentialCount_other": "{{count}} credenziali"
+    "credentialCount_other": "{{count}} credenziali",
+    "cannotBeUndone": "Questa azione non può essere annullata.",
+    "hostCopyName": "{{name}} (copia)"
   },
   "rbac": {
     "roles": {
@@ -8125,6 +8130,12 @@
         "name": "Homepage",
         "description": "Una pagina widget drag and drop per i tuoi server e servizi, oltre a link ai servizi per la dashboard."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Conserva solo su questo dispositivo",
+      "keepOnDeviceDesc": "La password o la chiave non vengono mai sincronizzate con il server. Utilizzale come accesso dispositivo su host condivisi."
     }
   }
 }

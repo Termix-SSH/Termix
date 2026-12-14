@@ -24,7 +24,7 @@ import {
   useHostActions,
   type HostActionDef,
 } from "@/sidebar/host-contributions";
-import { canOpenHostEditor } from "@/features/classic-layout/sidebar/host-permissions";
+import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import { useShellController } from "../controller/ShellControllerProvider";
 import { SplitLayoutMenu } from "../split/SplitLayoutMenu";
 import { ActionSlot } from "../ActionSlot";

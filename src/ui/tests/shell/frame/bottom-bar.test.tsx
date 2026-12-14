@@ -183,7 +183,7 @@ describe("BottomBar", () => {
   it("counts hosts and offline ones on the Hosts page", () => {
     m.hosts = [host, { id: 2, name: "web" }];
     m.offline = new Set([2]);
-    m.list = [{ id: "hm", type: "host-manager", label: "Hosts" }];
+    m.list = [{ id: "hm", type: "hosts", label: "Hosts" }];
     m.activeId = "hm";
     render(<BottomBar phone={false} />);
     expect(screen.getByText(/frame\.hosts/).textContent).toContain(

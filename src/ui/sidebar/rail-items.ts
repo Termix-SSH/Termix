@@ -2,7 +2,6 @@ import {
   KeyRound,
   Plug,
   Server,
-  LibraryBig,
   Puzzle,
   Settings,
   Zap,
@@ -275,7 +274,6 @@ export function moveRailItem(
 /** Places outside the rail that still need a title, like the Settings tab. */
 const RAIL_UTILITY_ITEMS: RailItemDef[] = [
   { id: "settings", icon: Settings, labelKey: "nav.settings" },
-  { id: "host-manager", icon: LibraryBig, labelKey: "nav.manage" },
 ];
 
 /** Ids that may be opened in the right dock. */

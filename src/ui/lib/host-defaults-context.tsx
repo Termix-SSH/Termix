@@ -10,7 +10,6 @@
 
 import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
-import { RotateCcw, X } from "lucide-react";
 import type {
   HostDefaultSource,
   HostDefaultsLevel,
@@ -90,26 +89,28 @@ export function HostDefaultBadge({ settingKey }: { settingKey: string }) {
   if (own && (context.mode === "defaults" || source)) {
     const defaults = context.mode === "defaults";
     return (
-      <button
-        type="button"
-        onClick={() => context.reset(fullKey)}
-        title={
-          defaults
-            ? t("hostDefaults.clearTitle", { source: from })
-            : t("hostDefaults.resetTitle", { source: from })
-        }
-        className="inline-flex items-center gap-0.5 border border-accent-brand/40 px-1 text-[10px] font-medium normal-case tracking-normal text-accent-brand hover:bg-accent-brand/10"
-      >
-        {defaults ? (
-          <X className="size-2.5" />
-        ) : (
-          <RotateCcw className="size-2.5" />
+      <span className="inline-flex items-center gap-2 text-small font-normal">
+        {!defaults && (
+          <span className="text-fg-dim">{t("hostDefaults.custom")}</span>
         )}
-        {defaults ? t("hostDefaults.setHere") : t("hostDefaults.custom")}
-      </button>
+        <button
+          type="button"
+          onClick={() => context.reset(fullKey)}
+          title={
+            defaults
+              ? t("hostDefaults.clearTitle", { source: from })
+              : t("hostDefaults.resetTitle", { source: from })
+          }
+          className="text-link hover:underline"
+        >
+          {defaults ? t("hostDefaults.clear") : t("hostDefaults.reset")}
+        </button>
+      </span>
     );
   }
   if (own || source?.level === "builtin") return null;
+  // On a host, a field with no default anywhere needs no marker.
+  if (!source && context.mode === "host") return null;
   return (
     <span
       title={
@@ -117,9 +118,9 @@ export function HostDefaultBadge({ settingKey }: { settingKey: string }) {
           ? t("hostDefaults.inheritedTitle", { source: from })
           : t("hostDefaults.notSetTitle")
       }
-      className="border border-border px-1 text-[10px] font-normal normal-case tracking-normal text-muted-foreground"
+      className="text-small font-normal text-fg-dim"
     >
-      {source ? from : t("hostDefaults.notSet")}
+      {source ? t("hostDefaults.usingDefault") : t("hostDefaults.notSet")}
     </span>
   );
 }

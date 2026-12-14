@@ -1091,11 +1091,14 @@
     "newUsername": "اختر اسم مستخدم",
     "keyPassword": "كلمة مرور المفتاح",
     "pastePrivateKey": "الصق مفتاحك الخاص هنا...",
-    "enterPassword": "أدخل كلمة المرور الخاصة بك"
+    "enterPassword": "أدخل كلمة المرور الخاصة بك",
+    "optionalDetails": "تفاصيل اختيارية...",
+    "sshUsername": "مثل: root أو deploy"
   },
   "dashboard": {
     "updateAvailable": "تحديث متاح",
-    "beta": "تجريبي"
+    "beta": "تجريبي",
+    "noRecentActivity": "لا يوجد نشاط حديث"
   },
   "dashboardTab": {
     "stable": "مستقر",
@@ -1943,7 +1946,9 @@
     "credentialCount_two": "بيانتا اعتماد",
     "credentialCount_few": "{{count}} بيانات اعتماد",
     "credentialCount_many": "{{count}} بيانات اعتمادًا",
-    "credentialCount_other": "{{count}} بيانات اعتماد"
+    "credentialCount_other": "{{count}} بيانات اعتماد",
+    "cannotBeUndone": "لا يمكن التراجع عن هذا.",
+    "hostCopyName": "{{name}} (نسخة)"
   },
   "rbac": {
     "roles": {
@@ -8542,6 +8547,12 @@
         "name": "الصفحة الرئيسية",
         "description": "صفحة أدوات قابلة للسحب والإفلات لخوادمك وخدماتك، بالإضافة إلى روابط الخدمات للوحة التحكم."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "الإبقاء على هذا الجهاز فقط",
+      "keepOnDeviceDesc": "لا تتم مزامنة كلمة المرور أو المفتاح أبداً إلى الخادم. استخدمها كتسجيل دخول للجهاز على المضيفين المشتركين."
     }
   }
 }

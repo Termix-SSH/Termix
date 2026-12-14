@@ -1039,11 +1039,14 @@
     "newUsername": "Bir kullanıcı adı seçin",
     "keyPassword": "anahtar şifresi",
     "pastePrivateKey": "Özel anahtarınızı buraya yapıştırın...",
-    "enterPassword": "Şifrenizi girin"
+    "enterPassword": "Şifrenizi girin",
+    "optionalDetails": "İsteğe bağlı ayrıntılar...",
+    "sshUsername": "ör. root veya deploy"
   },
   "dashboard": {
     "updateAvailable": "Güncelleme Mevcut",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Son aktiviteler yok"
   },
   "dashboardTab": {
     "stable": "KARARLI",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} sunucu",
     "hostCount_other": "{{count}} sunucu",
     "credentialCount_one": "{{count}} kimlik bilgisi",
-    "credentialCount_other": "{{count}} kimlik bilgisi"
+    "credentialCount_other": "{{count}} kimlik bilgisi",
+    "cannotBeUndone": "Bu işlem geri alınamaz.",
+    "hostCopyName": "{{name}} (kopya)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Ana Sayfa",
         "description": "Sunucularınız ve hizmetleriniz için sürükle ve bırak widget sayfası, ayrıca kontrol paneli için hizmet bağlantıları."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Yalnızca bu cihazda tut",
+      "keepOnDeviceDesc": "Şifre veya anahtar asla sunucuya senkronize edilmez. Paylaşılan ana bilgisayarlarda cihaz girişi olarak kullanın."
     }
   }
 }

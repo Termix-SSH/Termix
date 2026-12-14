@@ -1052,11 +1052,14 @@
     "newUsername": "Izvēlieties lietotājvārdu",
     "keyPassword": "atslēgas parole",
     "pastePrivateKey": "Ielīmējiet savu privāto atslēgu šeit...",
-    "enterPassword": "Ievadiet savu paroli"
+    "enterPassword": "Ievadiet savu paroli",
+    "optionalDetails": "Papildu detaļas...",
+    "sshUsername": "piem., root vai deploy"
   },
   "dashboard": {
     "updateAvailable": "Pieejams atjauninājums",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Nav nesenās aktivitātes"
   },
   "dashboardTab": {
     "stable": "STABILA",
@@ -1793,7 +1796,9 @@
     "hostCount_other": "{{count}} resursdatori",
     "credentialCount_zero": "0",
     "credentialCount_one": "{{count}} akreditācijas dati",
-    "credentialCount_other": "{{count}} akreditācijas dati"
+    "credentialCount_other": "{{count}} akreditācijas dati",
+    "cannotBeUndone": "Šo darbību nevar atsaukt.",
+    "hostCopyName": "{{name}} (kopija)"
   },
   "rbac": {
     "roles": {
@@ -8125,6 +8130,12 @@
         "name": "Sākumlapa",
         "description": "Velk un nometīšanas logrīku lapa jūsu serveriem un pakalpojumiem, kā arī pakalpojumu saites informācijas panelim."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Saglabāt tikai šajā ierīcē",
+      "keepOnDeviceDesc": "Parole vai atslēga nekad netiek sinhronizēta ar serveri. Izmantojiet to kā ierīces pieteikšanos koplietotajos resursdatoros."
     }
   }
 }

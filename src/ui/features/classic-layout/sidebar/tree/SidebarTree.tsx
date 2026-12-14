@@ -55,7 +55,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { planReorder, renumberSiblings } from "../reorder-utils";
-import { canEditHost } from "../host-permissions";
+import { canEditHost } from "@/hosts/editor/host-permissions";
 import { FolderMetadataDialog } from "../FolderMetadataDialog";
 import { HostShareModal } from "../HostShareModal";
 import { HostItem } from "./HostItem/HostItem";

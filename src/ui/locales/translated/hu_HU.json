@@ -1039,11 +1039,14 @@
     "newUsername": "Válassz felhasználónevet",
     "keyPassword": "kulcs jelszava",
     "pastePrivateKey": "Illessze be a privát kulcsát ide...",
-    "enterPassword": "Adja meg a jelszavát"
+    "enterPassword": "Adja meg a jelszavát",
+    "optionalDetails": "Opcionális részletek...",
+    "sshUsername": "pl. root vagy deploy"
   },
   "dashboard": {
     "updateAvailable": "Frissítés elérhető",
-    "beta": "Béta"
+    "beta": "Béta",
+    "noRecentActivity": "Nincs legutóbbi tevékenység"
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} gép",
     "hostCount_other": "{{count}} gép",
     "credentialCount_one": "{{count}} hitelesítő adat",
-    "credentialCount_other": "{{count}} hitelesítő adat"
+    "credentialCount_other": "{{count}} hitelesítő adat",
+    "cannotBeUndone": "Ez nem vonható vissza.",
+    "hostCopyName": "{{name}} (másolat)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Kezdőoldal",
         "description": "Egy drag and drop widget oldal a szervereidhez és szolgáltatásaidhoz, valamint szolgáltatási linkek a vezérlőpult számára."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Csak ezen az eszközön",
+      "keepOnDeviceDesc": "A jelszó vagy kulcs soha nem szinkronizálódik a szerverrel. Használja eszközbelépésként megosztott hosztokon."
     }
   }
 }

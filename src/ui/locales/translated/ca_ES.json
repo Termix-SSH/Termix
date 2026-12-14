@@ -1052,11 +1052,14 @@
     "newUsername": "Tria un nom d'usuari",
     "keyPassword": "contrasenya de la clau",
     "pastePrivateKey": "Enganxa la teva clau privada aquí...",
-    "enterPassword": "Introdueix la teva contrasenya"
+    "enterPassword": "Introdueix la teva contrasenya",
+    "optionalDetails": "Detalls opcionals...",
+    "sshUsername": "p. ex., root o deploy"
   },
   "dashboard": {
     "updateAvailable": "Actualització disponible",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Cap activitat recent"
   },
   "dashboardTab": {
     "stable": "ESTABLE",
@@ -1793,7 +1796,9 @@
     "hostCount_other": "{{count}} hosts",
     "credentialCount_one": "{{count}} credencial",
     "credentialCount_many": "{{count}} credencials",
-    "credentialCount_other": "{{count}} credencials"
+    "credentialCount_other": "{{count}} credencials",
+    "cannotBeUndone": "Això no es pot desfer.",
+    "hostCopyName": "{{name}} (còpia)"
   },
   "rbac": {
     "roles": {
@@ -8125,6 +8130,12 @@
         "name": "Pàgina d'inici",
         "description": "Una pàgina de widgets arrossega i deixa anar per als teus servidors i serveis, juntament amb enllaços de serveis per al tauler de control."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Només en aquest dispositiu",
+      "keepOnDeviceDesc": "La contrasenya o la clau mai no es sincronitzen amb el servidor. Utilitza-la com a inici de sessió del dispositiu en amfitrions compartits."
     }
   }
 }

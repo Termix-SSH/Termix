@@ -1039,11 +1039,14 @@
     "newUsername": "Vali kasutajanimi",
     "keyPassword": "võtmega seotud salasõna",
     "pastePrivateKey": "Kleepi oma privaatvõti siia...",
-    "enterPassword": "Sisesta oma salasõna"
+    "enterPassword": "Sisesta oma salasõna",
+    "optionalDetails": "Valikulised üksikasjad...",
+    "sshUsername": "nt root või deploy"
   },
   "dashboard": {
     "updateAvailable": "Uuendus saadaval",
-    "beta": "Beeta"
+    "beta": "Beeta",
+    "noRecentActivity": "Viimastel hetkedel tegevust ei olnud"
   },
   "dashboardTab": {
     "stable": "STABIILNE",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} peremeesmasin",
     "hostCount_other": "{{count}} peremeesmasinat",
     "credentialCount_one": "{{count}} tunnus",
-    "credentialCount_other": "{{count}} tunnust"
+    "credentialCount_other": "{{count}} tunnust",
+    "cannotBeUndone": "Seda ei saa tagasi võtta.",
+    "hostCopyName": "{{name}} (koopia)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Avaleht",
         "description": "Lohista ja lase minna vidinatega leht teie serverite ja teenuste jaoks, koos teenuse linkidega juhtpaneelile."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Hoia ainult sellel seadmel",
+      "keepOnDeviceDesc": "Parool või võti ei sünkroonita kunagi serveriga. Kasuta seda jagatud hostide seadme sisselogimisandmetena."
     }
   }
 }

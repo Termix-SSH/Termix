@@ -1039,11 +1039,14 @@
     "newUsername": "एक उपयोगकर्ता नाम चुनें",
     "keyPassword": "की पासवर्ड",
     "pastePrivateKey": "अपनी प्राइवेट की यहाँ पेस्ट करें...",
-    "enterPassword": "अपना पासवर्ड दर्ज करें"
+    "enterPassword": "अपना पासवर्ड दर्ज करें",
+    "optionalDetails": "वैकल्पिक विवरण...",
+    "sshUsername": "उदा. root या deploy"
   },
   "dashboard": {
     "updateAvailable": "अपडेट उपलब्ध",
-    "beta": "बीटा"
+    "beta": "बीटा",
+    "noRecentActivity": "कोई हाल की गतिविधि नहीं"
   },
   "dashboardTab": {
     "stable": "स्थिर",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} होस्ट",
     "hostCount_other": "{{count}} होस्ट",
     "credentialCount_one": "{{count}} क्रेडेंशियल",
-    "credentialCount_other": "{{count}} क्रेडेंशियल"
+    "credentialCount_other": "{{count}} क्रेडेंशियल",
+    "cannotBeUndone": "इसे पूर्ववत नहीं किया जा सकता।",
+    "hostCopyName": "{{name}} (प्रतिलिपि)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "होमपेज",
         "description": "अपने सर्वर और सेवाओं के लिए एक ड्रैग-एंड-ड्रॉप विजेट पेज, साथ ही डैशबोर्ड के लिए सेवा लिंक।"
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "केवल इस डिवाइस पर रखें",
+      "keepOnDeviceDesc": "पासवर्ड या की कभी भी सर्वर पर सिंक नहीं होती है। इसे शेयर किए गए होस्ट पर डिवाइस लॉगिन के रूप में उपयोग करें।"
     }
   }
 }

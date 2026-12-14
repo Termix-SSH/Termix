@@ -1039,11 +1039,14 @@
     "newUsername": "একটি ব্যবহারকারীর নাম নির্বাচন করুন",
     "keyPassword": "কী পাসওয়ার্ড",
     "pastePrivateKey": "আপনার প্রাইভেট কী এখানে পেস্ট করুন...",
-    "enterPassword": "আপনার পাসওয়ার্ড লিখুন"
+    "enterPassword": "আপনার পাসওয়ার্ড লিখুন",
+    "optionalDetails": "ঐচ্ছিক বিবরণ...",
+    "sshUsername": "যেমন, root বা deploy"
   },
   "dashboard": {
     "updateAvailable": "আপডেট উপলব্ধ",
-    "beta": "বেটা"
+    "beta": "বেটা",
+    "noRecentActivity": "কোনো সাম্প্রতিক কার্যকলাপ নেই"
   },
   "dashboardTab": {
     "stable": "স্থিতিশীল",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} হোস্ট",
     "hostCount_other": "{{count}} হোস্ট",
     "credentialCount_one": "{{count}} ক্রেডেনশিয়াল",
-    "credentialCount_other": "{{count}} ক্রেডেনশিয়াল"
+    "credentialCount_other": "{{count}} ক্রেডেনশিয়াল",
+    "cannotBeUndone": "এটি পূর্বাবস্থায় ফেরানো যাবে না।",
+    "hostCopyName": "{{name}} (কপি)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "হোমপেজ",
         "description": "আপনার সার্ভার এবং সার্ভিসগুলোর জন্য একটি ড্র্যাগ অ্যান্ড ড্রপ উইজেট পেজ, এবং ড্যাশবোর্ডের জন্য সার্ভিস লিংক।"
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "শুধুমাত্র এই ডিভাইসে রাখুন",
+      "keepOnDeviceDesc": "পাসওয়ার্ড বা কী কখনোই সার্ভারে সিঙ্ক হয় না। শেয়ার্ড হোস্টে এটি ডিভাইস লগইন হিসেবে ব্যবহার করুন।"
     }
   }
 }

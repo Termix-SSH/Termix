@@ -5794,5 +5794,12 @@
   "features.homepage.settings.privateCertificateAuthority.label": "c8e6bc2efe07",
   "features.homepage.settings.privateCertificateAuthority.description": "b44175da6187",
   "features.homepage.plugin.name": "ac066591edb7",
-  "features.homepage.plugin.description": "83601919d584"
+  "features.homepage.plugin.description": "83601919d584",
+  "placeholders.optionalDetails": "5c32a236590d",
+  "placeholders.sshUsername": "408c8848c079",
+  "manage.cannotBeUndone": "ad25261d32e5",
+  "sharing.deviceLogin.keepOnDevice": "3284f9f38c3b",
+  "sharing.deviceLogin.keepOnDeviceDesc": "c6fdb61dcc7d",
+  "dashboard.noRecentActivity": "6a52f1d4b635",
+  "manage.hostCopyName": "df2d28711c51"
 }

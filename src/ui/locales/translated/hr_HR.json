@@ -1052,11 +1052,14 @@
     "newUsername": "Odaberite korisničko ime",
     "keyPassword": "lozinka ključa",
     "pastePrivateKey": "Ovdje zalijepite svoj privatni ključ...",
-    "enterPassword": "Unesite svoju lozinku"
+    "enterPassword": "Unesite svoju lozinku",
+    "optionalDetails": "Opcionalni detalji...",
+    "sshUsername": "npr. root ili deploy"
   },
   "dashboard": {
     "updateAvailable": "Dostupno ažuriranje",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Nema nedavne aktivnosti"
   },
   "dashboardTab": {
     "stable": "STABILNO",
@@ -1793,7 +1796,9 @@
     "hostCount_other": "{{count}} poslužitelja",
     "credentialCount_one": "{{count}} vjerodajnica",
     "credentialCount_few": "{{count}} vjerodajnice",
-    "credentialCount_other": "{{count}} vjerodajnica"
+    "credentialCount_other": "{{count}} vjerodajnica",
+    "cannotBeUndone": "Ovo se ne može poništiti.",
+    "hostCopyName": "{{name}} (kopija)"
   },
   "rbac": {
     "roles": {
@@ -8125,6 +8130,12 @@
         "name": "Početna stranica",
         "description": "Stranica s widgetima koje možete povući i ispustiti za vaše poslužitelje i usluge, uz poveznice na usluge za nadzornu ploču."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Zadrži samo na ovom uređaju",
+      "keepOnDeviceDesc": "Lozinka ili ključ se nikada ne sinkroniziraju na poslužitelj. Koristite ih za prijavu s uređaja na zajedničkim poslužiteljima."
     }
   }
 }

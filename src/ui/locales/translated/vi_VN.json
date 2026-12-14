@@ -1026,11 +1026,14 @@
     "newUsername": "Chọn tên người dùng",
     "keyPassword": "mật khẩu khóa",
     "pastePrivateKey": "Dán khóa riêng của bạn vào đây...",
-    "enterPassword": "Nhập mật khẩu của bạn"
+    "enterPassword": "Nhập mật khẩu của bạn",
+    "optionalDetails": "Chi tiết tùy chọn...",
+    "sshUsername": "ví dụ: root hoặc deploy"
   },
   "dashboard": {
     "updateAvailable": "Có bản cập nhật",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Không có hoạt động gần đây"
   },
   "dashboardTab": {
     "stable": "ỔN ĐỊNH",
@@ -1694,7 +1697,9 @@
   "manage": {
     "needsAttention_other": "{{count}} mục cần chú ý.",
     "hostCount_other": "{{count}} máy chủ",
-    "credentialCount_other": "{{count}} thông tin đăng nhập"
+    "credentialCount_other": "{{count}} thông tin đăng nhập",
+    "cannotBeUndone": "Thao tác này không thể hoàn tác.",
+    "hostCopyName": "{{name}} (bản sao)"
   },
   "rbac": {
     "roles": {
@@ -7850,6 +7855,12 @@
         "name": "Trang chủ",
         "description": "Trang widget kéo và thả cho các máy chủ và dịch vụ của bạn, cùng với các liên kết dịch vụ cho bảng điều khiển."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Chỉ lưu trên thiết bị này",
+      "keepOnDeviceDesc": "Mật khẩu hoặc khóa sẽ không bao giờ đồng bộ lên máy chủ. Sử dụng nó như thông tin đăng nhập thiết bị trên các máy chủ dùng chung."
     }
   }
 }

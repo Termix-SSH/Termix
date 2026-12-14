@@ -67,12 +67,12 @@ vi.mock("@/hooks/use-permissions", async (importOriginal) => ({
   usePermissions: api.usePermissions,
 }));
 
-vi.mock("@/features/classic-layout/sidebar/HostEditor", () => ({
-  HostEditor: () => <div data-testid="host-editor" />,
+vi.mock("@/hosts/editor/HostEditView", () => ({
+  HostEditView: () => <div data-testid="host-editor" />,
 }));
 
-vi.mock("@/features/classic-layout/sidebar/CredentialEditorView", () => ({
-  CredentialEditorView: () => <div data-testid="credential-editor" />,
+vi.mock("@/credential/CredentialForm", () => ({
+  CredentialForm: () => <div data-testid="credential-editor" />,
 }));
 
 vi.mock("react-i18next", async (importOriginal) => {

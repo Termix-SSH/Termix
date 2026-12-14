@@ -188,12 +188,11 @@
     "motion": 1
   },
   "src/ui/components/section-card.tsx": {
-    "scale": 14,
+    "scale": 11,
     "raw-length": 2,
     "arbitrary": 2,
     "uppercase": 1,
-    "raw-color": 1,
-    "motion": 2
+    "raw-color": 1
   },
   "src/ui/components/sheet.tsx": {
     "lucide": 1,
@@ -389,32 +388,6 @@
   "src/ui/features/classic-layout/index.tsx": {
     "lucide": 1
   },
-  "src/ui/features/classic-layout/manage/EditorPane.tsx": {
-    "lucide": 1,
-    "line": 18,
-    "scale": 12,
-    "raw-length": 3,
-    "motion": 1,
-    "raw-color": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/classic-layout/manage/ManageList.tsx": {
-    "lucide": 1,
-    "scale": 25,
-    "line": 28,
-    "motion": 5,
-    "raw-color": 7,
-    "raw-length": 4,
-    "arbitrary": 4,
-    "uppercase": 1
-  },
-  "src/ui/features/classic-layout/manage/ManageTab.tsx": {
-    "lucide": 1,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "scale": 3,
-    "uppercase": 1
-  },
   "src/ui/features/classic-layout/onboarding/AppearanceStep.tsx": {
     "lucide": 1,
     "raw-color": 6,
@@ -446,14 +419,6 @@
   "src/ui/features/classic-layout/plugin-icon.tsx": {
     "lucide": 1
   },
-  "src/ui/features/classic-layout/settings/CredentialListSettings.tsx": {
-    "lucide": 1,
-    "line": 16,
-    "scale": 17,
-    "arbitrary": 3,
-    "raw-length": 1,
-    "raw-color": 1
-  },
   "src/ui/features/classic-layout/settings/DesktopUpdatesCard.tsx": {
     "lucide": 1,
     "scale": 9
@@ -467,9 +432,9 @@
   },
   "src/ui/features/classic-layout/settings/HostListSettings.tsx": {
     "lucide": 1,
-    "line": 44,
-    "scale": 50,
-    "arbitrary": 7,
+    "line": 39,
+    "scale": 48,
+    "arbitrary": 6,
     "raw-length": 1,
     "raw-color": 1
   },
@@ -653,20 +618,6 @@
     "scale": 4,
     "raw-color": 3
   },
-  "src/ui/features/classic-layout/sidebar/CredentialEditorView.tsx": {
-    "lucide": 1,
-    "scale": 55,
-    "line": 33,
-    "raw-color": 10,
-    "raw-length": 21,
-    "arbitrary": 25,
-    "uppercase": 10
-  },
-  "src/ui/features/classic-layout/sidebar/CredentialList.tsx": {
-    "scale": 5,
-    "raw-color": 3,
-    "line": 2
-  },
   "src/ui/features/classic-layout/sidebar/CredentialShareModal.tsx": {
     "lucide": 1,
     "line": 32,
@@ -676,15 +627,6 @@
     "arbitrary": 12,
     "uppercase": 6,
     "motion": 8
-  },
-  "src/ui/features/classic-layout/sidebar/CredentialsPanel.tsx": {
-    "lucide": 1,
-    "scale": 26,
-    "line": 12,
-    "raw-color": 9,
-    "motion": 2,
-    "raw-length": 2,
-    "arbitrary": 2
   },
   "src/ui/features/classic-layout/sidebar/DeviceLoginField.tsx": {
     "raw-length": 2,
@@ -733,26 +675,6 @@
     "raw-length": 5,
     "arbitrary": 6,
     "uppercase": 1
-  },
-  "src/ui/features/classic-layout/sidebar/HostEditor.tsx": {
-    "lucide": 1,
-    "scale": 123,
-    "line": 55,
-    "raw-color": 18,
-    "raw-length": 40,
-    "arbitrary": 47,
-    "uppercase": 21,
-    "motion": 4
-  },
-  "src/ui/features/classic-layout/sidebar/HostEditorGeneralTab.tsx": {
-    "lucide": 1,
-    "scale": 132,
-    "line": 78,
-    "motion": 4,
-    "raw-length": 36,
-    "arbitrary": 45,
-    "raw-color": 22,
-    "uppercase": 20
   },
   "src/ui/features/classic-layout/sidebar/HostParentPicker.tsx": {
     "lucide": 1,
@@ -838,37 +760,6 @@
     "uppercase": 31,
     "raw-length": 49,
     "arbitrary": 53
-  },
-  "src/ui/features/classic-layout/sidebar/credential-tree/CredentialItem/CredentialItem.tsx": {
-    "lucide": 1,
-    "scale": 26,
-    "raw-length": 11,
-    "arbitrary": 15,
-    "raw-color": 14,
-    "line": 5,
-    "motion": 15,
-    "uppercase": 1
-  },
-  "src/ui/features/classic-layout/sidebar/credential-tree/CredentialSidebarTree.tsx": {
-    "lucide": 1,
-    "scale": 5,
-    "raw-color": 4,
-    "line": 2,
-    "motion": 2
-  },
-  "src/ui/features/classic-layout/sidebar/credential-tree/FolderItem/CredentialFolderItem.tsx": {
-    "lucide": 1,
-    "raw-color": 7,
-    "line": 5,
-    "motion": 4,
-    "scale": 9,
-    "raw-length": 4,
-    "arbitrary": 4
-  },
-  "src/ui/features/classic-layout/sidebar/host-defaults/HostDefaultsEditorView.tsx": {
-    "line": 3,
-    "raw-color": 1,
-    "scale": 1
   },
   "src/ui/features/classic-layout/sidebar/tree/FolderItem/FolderActions.tsx": {
     "lucide": 1,
@@ -2510,14 +2401,6 @@
   "src/ui/lib/frontend-logger.ts": {
     "raw-color": 7,
     "raw-length": 1
-  },
-  "src/ui/lib/host-defaults-context.tsx": {
-    "lucide": 1,
-    "raw-length": 2,
-    "scale": 6,
-    "line": 5,
-    "raw-color": 2,
-    "arbitrary": 2
   },
   "src/ui/lib/theme.ts": {
     "raw-color": 20

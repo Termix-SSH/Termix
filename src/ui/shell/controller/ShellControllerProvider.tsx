@@ -20,7 +20,8 @@ import {
 } from "@/components/surface/surface-scope";
 import type { Host, TabType } from "@/types/ui-types";
 import { openPageWith, closePageWith } from "@/shell/frame/open-page";
-import { requestManage } from "@/manage/manage-requests";
+import { MANAGE_REQUEST_EVENT, requestManage } from "@/manage/manage-requests";
+import { routeManageRequest } from "@/hosts/editor/route-request";
 import { useRailItems } from "@/sidebar/rail-items";
 import { usePanels } from "@/shell/panel-registry";
 import {
@@ -99,14 +100,7 @@ export function ShellControllerProvider({
   const confirmRef = useRef<
     ((options: ConfirmOptions) => Promise<boolean>) | null
   >(null);
-  const openSingletonRef = useRef<(type: TabType) => string | undefined>(
-    () => undefined,
-  );
-
-  const lifecycle = useShellLifecycle({
-    onLogout,
-    openSingletonTabRef: openSingletonRef,
-  });
+  const lifecycle = useShellLifecycle({ onLogout });
   const regions = useRegions(isMobile);
   const hosts = useHostList();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -128,7 +122,21 @@ export function ShellControllerProvider({
       regions.right.width,
     ],
   });
-  openSingletonRef.current = tabsState.openSingletonTab;
+  // Add and edit requests open their own pages. The ref keeps the listener
+  // on current tabs and hosts without re-subscribing every render.
+  const routeRef = useRef(() => {});
+  routeRef.current = () =>
+    routeManageRequest({
+      hosts: hosts.listRef.current,
+      openHostTab: (host, type, data) =>
+        tabsState.openTab(host, type as TabType, undefined, { data }),
+      openPage: (type) => tabsState.openSingletonTab(type as TabType),
+    });
+  useEffect(() => {
+    const route = () => routeRef.current();
+    window.addEventListener(MANAGE_REQUEST_EVENT, route);
+    return () => window.removeEventListener(MANAGE_REQUEST_EVENT, route);
+  }, []);
   const { tabs, activeTabId } = tabsState;
 
   const palette: ShellPalette = {
@@ -139,7 +147,7 @@ export function ShellControllerProvider({
   };
 
   function editHostInManager(host: Host) {
-    requestManage({ kind: "host", hostId: host.id });
+    tabsState.openTab(host, "host-edit");
     if (isMobile) regions.left.setOpen(false);
   }
 

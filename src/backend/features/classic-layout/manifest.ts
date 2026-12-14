@@ -105,6 +105,24 @@ export const manifest: PluginManifest = {
         openFrom: ["rail"],
       },
       {
+        id: "host-edit",
+        titleKey: "hostEditor.tabTitle",
+        icon: "Pencil",
+        openFrom: ["host-context-menu"],
+      },
+      {
+        id: "add-host",
+        titleKey: "hostEditor.addTitle",
+        icon: "Plus",
+        openFrom: ["rail"],
+      },
+      {
+        id: "host-defaults",
+        titleKey: "hostEditor.defaultsTitle",
+        icon: "SlidersHorizontal",
+        openFrom: ["rail"],
+      },
+      {
         id: "host-manager",
         titleKey: "tab.manage",
         icon: "LibraryBig",

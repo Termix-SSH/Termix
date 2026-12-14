@@ -1026,11 +1026,14 @@
     "newUsername": "Pilih nama pengguna",
     "keyPassword": "kata laluan kunci",
     "pastePrivateKey": "Tampal kunci peribadi anda di sini...",
-    "enterPassword": "Masukkan kata laluan anda"
+    "enterPassword": "Masukkan kata laluan anda",
+    "optionalDetails": "Butiran pilihan...",
+    "sshUsername": "cth. root atau deploy"
   },
   "dashboard": {
     "updateAvailable": "Kemas Kini Tersedia",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Tiada aktiviti terkini"
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1694,7 +1697,9 @@
   "manage": {
     "needsAttention_other": "{{count}} perkara memerlukan perhatian.",
     "hostCount_other": "{{count}} hos",
-    "credentialCount_other": "{{count}} kelayakan"
+    "credentialCount_other": "{{count}} kelayakan",
+    "cannotBeUndone": "Ini tidak boleh dibatalkan.",
+    "hostCopyName": "{{name}} (salinan)"
   },
   "rbac": {
     "roles": {
@@ -7849,6 +7854,12 @@
         "name": "Halaman Utama",
         "description": "Halaman widget seret dan lepas untuk pelayan dan perkhidmatan anda, serta pautan perkhidmatan untuk papan pemuka."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Simpan pada peranti ini sahaja",
+      "keepOnDeviceDesc": "Kata laluan atau kunci tidak pernah disegerakkan ke pelayan. Gunakan ia sebagai log masuk peranti pada hos kongsi."
     }
   }
 }

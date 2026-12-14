@@ -29,9 +29,12 @@ describe(`${manifest.id} activate`, () => {
   it("registers the Dashboard, Manage, Settings and frame page tab types", async () => {
     rendered = await renderWithApp(plugin, { manifest, locales });
     expect(rendered.registered.tabs().sort()).toEqual([
+      "add-host",
       "connections",
       "credentials",
       "dashboard",
+      "host-defaults",
+      "host-edit",
       "host-manager",
       "host-overview",
       "hosts",
@@ -69,9 +72,12 @@ describe(`${manifest.id} activate`, () => {
 
   it("declares every tab it registers", () => {
     expect(manifest.contributes?.tabs?.map((tab) => tab.id).sort()).toEqual([
+      "add-host",
       "connections",
       "credentials",
       "dashboard",
+      "host-defaults",
+      "host-edit",
       "host-manager",
       "host-overview",
       "hosts",

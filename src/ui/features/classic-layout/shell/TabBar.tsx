@@ -34,7 +34,7 @@ import {
   moveSplitDrag,
 } from "@/shell/split/split-drag";
 import { useTranslation } from "@/app-api";
-import { canOpenHostEditor } from "../sidebar/host-permissions";
+import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import { TabBarActions } from "./TabBarActions";
 
 /** Plugins add buttons to the right of the tab bar here, beside split view. */

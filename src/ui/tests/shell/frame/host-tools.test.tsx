@@ -71,7 +71,7 @@ vi.mock("@/shell/frame/tool-drag", () => ({ useToolDrag: () => () => ({}) }));
 vi.mock("@/shell/frame/open-page", () => ({
   frontTab: (list: unknown[]) => list[0],
 }));
-vi.mock("@/features/classic-layout/sidebar/host-permissions", () => ({
+vi.mock("@/hosts/editor/host-permissions", () => ({
   canOpenHostEditor: () => true,
 }));
 

@@ -1026,11 +1026,14 @@
     "newUsername": "사용자 이름 선택",
     "keyPassword": "키 비밀번호",
     "pastePrivateKey": "개인 키를 여기에 붙여넣으세요...",
-    "enterPassword": "비밀번호를 입력하세요"
+    "enterPassword": "비밀번호를 입력하세요",
+    "optionalDetails": "선택 사항 세부 정보...",
+    "sshUsername": "예: root 또는 deploy"
   },
   "dashboard": {
     "updateAvailable": "업데이트 가능",
-    "beta": "베타"
+    "beta": "베타",
+    "noRecentActivity": "최근 활동 없음"
   },
   "dashboardTab": {
     "stable": "안정 버전",
@@ -1694,7 +1697,9 @@
   "manage": {
     "needsAttention_other": "{{count}}개 항목이 주의가 필요합니다.",
     "hostCount_other": "{{count}}개 호스트",
-    "credentialCount_other": "{{count}}개 자격 증명"
+    "credentialCount_other": "{{count}}개 자격 증명",
+    "cannotBeUndone": "이 작업은 되돌릴 수 없습니다.",
+    "hostCopyName": "{{name}} (복사본)"
   },
   "rbac": {
     "roles": {
@@ -7851,6 +7856,12 @@
         "name": "홈페이지",
         "description": "서버 및 서비스용 드래그 앤 드롭 위젯 페이지와 대시보드용 서비스 링크를 제공합니다."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "이 기기에서만 유지",
+      "keepOnDeviceDesc": "비밀번호 또는 키가 서버와 동기화되지 않습니다. 공유 호스트에서 기기 로그인으로 사용하세요."
     }
   }
 }

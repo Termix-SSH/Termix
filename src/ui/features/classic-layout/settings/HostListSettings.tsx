@@ -1,8 +1,4 @@
 import { Select2 } from "@/components/select2";
-import {
-  useUiPreference,
-  useUiPreferencesContext,
-} from "@/contexts/UiPreferencesContext";
 import { actionOrder, useHostActions } from "@/sidebar/host-contributions";
 import { SectionCard, SettingRow, FakeSwitch } from "@/components/section-card";
 import {
@@ -35,8 +31,6 @@ const ROW_FIELDS: { key: keyof HostRowFields; dependsOnAddress?: boolean }[] = [
 export function HostListSettings() {
   const { t } = useTranslation();
   const { preferences, update } = useHostSidebarPreferences();
-  const ui = useUiPreferencesContext();
-  const hostForm = useUiPreference("hostEditor", "mode");
   const actions = [...useHostActions()].sort(
     (a, b) => actionOrder(a) - actionOrder(b) || a.id.localeCompare(b.id),
   );
@@ -73,25 +67,6 @@ export function HostListSettings() {
         title={t("hosts.customizeDensityTitle")}
         icon={<Rows3 className="size-3.5" />}
       >
-        <SettingRow
-          label={t("settings.hostForm.label")}
-          description={t("settings.hostForm.description")}
-        >
-          <Select2
-            value={hostForm}
-            onChange={(e) =>
-              ui?.setOverride(
-                "hostEditor",
-                "mode",
-                e.target.value as "simple" | "full",
-              )
-            }
-            className="h-8 border border-border bg-(--field) px-2 text-xs outline-none focus:ring-1 focus:ring-ring"
-          >
-            <option value="simple">{t("settings.hostForm.simple")}</option>
-            <option value="full">{t("settings.hostForm.full")}</option>
-          </Select2>
-        </SettingRow>
         <SettingRow
           label={t("hosts.customizeDensityTitle")}
           description={

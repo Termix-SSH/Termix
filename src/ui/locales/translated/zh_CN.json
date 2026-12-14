@@ -1026,11 +1026,14 @@
     "newUsername": "选择一个用户名",
     "keyPassword": "密钥密码",
     "pastePrivateKey": "在此粘贴您的私钥...",
-    "enterPassword": "输入您的密码"
+    "enterPassword": "输入您的密码",
+    "optionalDetails": "可选详情...",
+    "sshUsername": "例如：root 或 deploy"
   },
   "dashboard": {
     "updateAvailable": "可用更新",
-    "beta": "测试版"
+    "beta": "测试版",
+    "noRecentActivity": "无最近活动"
   },
   "dashboardTab": {
     "stable": "稳定版",
@@ -1694,7 +1697,9 @@
   "manage": {
     "needsAttention_other": "{{count}} 项需要关注。",
     "hostCount_other": "{{count}} 个主机",
-    "credentialCount_other": "{{count}} 个凭据"
+    "credentialCount_other": "{{count}} 个凭据",
+    "cannotBeUndone": "此操作无法撤销。",
+    "hostCopyName": "{{name}} (副本)"
   },
   "rbac": {
     "roles": {
@@ -7851,6 +7856,12 @@
         "name": "主页",
         "description": "为服务器和服务提供拖放式组件页面，并为仪表盘提供服务链接。"
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "仅限此设备保存",
+      "keepOnDeviceDesc": "密码或密钥永远不会同步到服务器。在共享主机上将其用作设备登录。"
     }
   }
 }

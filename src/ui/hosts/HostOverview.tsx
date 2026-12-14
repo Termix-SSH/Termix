@@ -15,10 +15,7 @@ import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import { useHostStatus, useServerStatus } from "@/lib/ServerStatusContext";
 import { useHostActions, hostActionsFor } from "@/sidebar/host-contributions";
-import {
-  canEditHost,
-  canShareHost,
-} from "@/features/classic-layout/sidebar/host-permissions";
+import { canEditHost, canShareHost } from "@/hosts/editor/host-permissions";
 import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
 import { getRecentActivity } from "@/api/dashboard-api";
 import { getHostAccess } from "@/api/rbac-api";

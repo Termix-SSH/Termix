@@ -1039,11 +1039,14 @@
     "newUsername": "Wähle einen Benutzernamen",
     "keyPassword": "Schlüsselpasswort",
     "pastePrivateKey": "Fügen Sie Ihren privaten Schlüssel hier ein...",
-    "enterPassword": "Geben Sie Ihr Passwort ein"
+    "enterPassword": "Geben Sie Ihr Passwort ein",
+    "optionalDetails": "Optionale Details...",
+    "sshUsername": "z. B. root oder deploy"
   },
   "dashboard": {
     "updateAvailable": "Update verfügbar",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Keine aktuellen Aktivitäten"
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} Host",
     "hostCount_other": "{{count}} Hosts",
     "credentialCount_one": "{{count}} Anmeldeinformation",
-    "credentialCount_other": "{{count}} Anmeldeinformationen"
+    "credentialCount_other": "{{count}} Anmeldeinformationen",
+    "cannotBeUndone": "Dies kann nicht rückgängig gemacht werden.",
+    "hostCopyName": "{{name}} (Kopie)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Startseite",
         "description": "Eine Drag-and-Drop-Widget-Seite für Ihre Server und Dienste sowie Dienstschnelllinks für das Dashboard."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Nur auf diesem Gerät speichern",
+      "keepOnDeviceDesc": "Das Passwort oder der Schlüssel wird niemals mit dem Server synchronisiert. Verwenden Sie es als Geräteanmeldung auf gemeinsam genutzten Hosts."
     }
   }
 }

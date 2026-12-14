@@ -1039,11 +1039,14 @@
     "newUsername": "Kies een gebruikersnaam",
     "keyPassword": "sleutelwachtwoord",
     "pastePrivateKey": "Plak uw privésleutel hier...",
-    "enterPassword": "Voer uw wachtwoord in"
+    "enterPassword": "Voer uw wachtwoord in",
+    "optionalDetails": "Optionele details...",
+    "sshUsername": "bijv. root of deploy"
   },
   "dashboard": {
     "updateAvailable": "Update beschikbaar",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Geen recente activiteit"
   },
   "dashboardTab": {
     "stable": "STABIEL",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} host",
     "hostCount_other": "{{count}} hosts",
     "credentialCount_one": "{{count}} inloggegevens",
-    "credentialCount_other": "{{count}} inloggegevens"
+    "credentialCount_other": "{{count}} inloggegevens",
+    "cannotBeUndone": "Dit kan niet ongedaan worden gemaakt.",
+    "hostCopyName": "{{name}} (kopie)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Startpagina",
         "description": "Een widgetpagina met drag-and-drop voor uw servers en services, plus servicelinks voor het dashboard."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Alleen op dit apparaat bewaren",
+      "keepOnDeviceDesc": "Het wachtwoord of de sleutel wordt nooit gesynchroniseerd met de server. Gebruik het als apparaataanmelding op gedeelde hosts."
     }
   }
 }

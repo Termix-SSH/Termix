@@ -1,9 +1,15 @@
 import { DefaultsOnly, HostDefaultBadge } from "@/lib/host-defaults-context";
-import { useId, useState } from "react";
+import { createContext, useContext, useId, useState } from "react";
 import { RowLabelContext, useRowLabel } from "@/components/row-label";
 import { useInSeamlessTile } from "@/components/tile-grid/context";
 import { cn } from "@/lib/utils";
 import type React from "react";
+
+/**
+ * Set by the new editors (Edit host and the host defaults page): sections
+ * draw as a heading and form rows with no box around them.
+ */
+export const FlatSectionsContext = createContext(false);
 
 export function SectionCard({
   title,
@@ -23,6 +29,24 @@ export function SectionCard({
 }) {
   // Inside an edge to edge tile layout the layout draws the lines.
   const tiled = useInSeamlessTile();
+  const flat = useContext(FlatSectionsContext);
+  if (flat) {
+    return (
+      <section
+        data-setting-row={rowId}
+        data-slot="section"
+        className={cn("flex flex-col gap-3", className)}
+      >
+        <div className="flex min-h-control items-center gap-2">
+          <h2 className="min-w-0 flex-1 text-normal font-strong text-fg">
+            {title}
+          </h2>
+          {action && <div className="flex shrink-0 gap-2">{action}</div>}
+        </div>
+        <div className="flex flex-col gap-3">{children}</div>
+      </section>
+    );
+  }
   return (
     <div
       data-tile-card=""
@@ -68,6 +92,38 @@ export function SettingRow({
   children: React.ReactNode;
 }) {
   const labelId = useId();
+  const flat = useContext(FlatSectionsContext);
+  if (flat) {
+    return (
+      <DefaultsOnly settingKey={defaultKey ?? ""}>
+        <div
+          data-field-label={label}
+          data-setting-row={rowId ?? ""}
+          className="flex items-start gap-3"
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex min-h-control flex-wrap items-center gap-2">
+              <span id={labelId} className="text-normal text-fg">
+                {label}
+              </span>
+              {badge && (
+                <span className="text-small text-warning">{badge}</span>
+              )}
+              {defaultKey && <HostDefaultBadge settingKey={defaultKey} />}
+            </div>
+            {description && (
+              <span className="text-small text-fg-dim">{description}</span>
+            )}
+          </div>
+          <div className="flex min-h-control shrink-0 items-center">
+            <RowLabelContext.Provider value={labelId}>
+              {children}
+            </RowLabelContext.Provider>
+          </div>
+        </div>
+      </DefaultsOnly>
+    );
+  }
   return (
     <DefaultsOnly settingKey={defaultKey ?? ""}>
       {/* In a gap-4 form stack the gap already spaces the row, so its own
@@ -134,10 +190,12 @@ export function FakeSwitch({
         if (checked === undefined) setInternalOn(next);
         onChange?.(next);
       }}
-      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center border-2 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${on ? "bg-accent-brand border-accent-brand" : "bg-muted border-border"}`}
+      data-state={on ? "checked" : "unchecked"}
+      className="inline-flex h-icon w-control shrink-0 cursor-pointer items-center rounded-pill line-box bg-hover outline-none focus-visible:border-focus disabled:cursor-not-allowed data-[state=checked]:border-accent data-[state=checked]:bg-accent"
     >
       <span
-        className={`pointer-events-none inline-block h-3 w-3 bg-background shadow-sm transition-transform ${on ? "translate-x-4" : "translate-x-0.5"}`}
+        data-state={on ? "checked" : "unchecked"}
+        className="pointer-events-none block aspect-square h-full scale-75 rounded-pill bg-fg-dim data-[state=checked]:ml-auto data-[state=checked]:bg-accent-fg"
       />
     </button>
   );

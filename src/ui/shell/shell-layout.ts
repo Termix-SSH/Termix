@@ -22,6 +22,9 @@ import { listPanes, mapTabIds } from "./split/split-tree";
 const CORE_UNSAVED = new Set([
   "dashboard",
   "host-manager",
+  "host-edit",
+  "add-host",
+  "host-defaults",
   "settings",
   "user-profile",
   "admin-settings",

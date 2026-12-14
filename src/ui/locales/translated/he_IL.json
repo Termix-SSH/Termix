@@ -1052,11 +1052,14 @@
     "newUsername": "בחר שם משתמש",
     "keyPassword": "סיסמת מפתח",
     "pastePrivateKey": "הדבק כאן את המפתח הפרטי שלך...",
-    "enterPassword": "הזן את הסיסמה שלך"
+    "enterPassword": "הזן את הסיסמה שלך",
+    "optionalDetails": "פרטים נוספים (אופציונלי)...",
+    "sshUsername": "למשל, root או deploy"
   },
   "dashboard": {
     "updateAvailable": "עדכון זמין",
-    "beta": "בטא"
+    "beta": "בטא",
+    "noRecentActivity": "אין פעילות אחרונה"
   },
   "dashboardTab": {
     "stable": "יציב",
@@ -1793,7 +1796,9 @@
     "hostCount_other": "{{count}} מארחים",
     "credentialCount_one": "{{count}} אישור",
     "credentialCount_two": "{{count}} אישורים",
-    "credentialCount_other": "{{count}} אישורים"
+    "credentialCount_other": "{{count}} אישורים",
+    "cannotBeUndone": "פעולה זו אינה ניתנת לביטול.",
+    "hostCopyName": "{{name}} (עותק)"
   },
   "rbac": {
     "roles": {
@@ -8124,6 +8129,12 @@
         "name": "דף הבית",
         "description": "דף וידג'טים עם גרירה ושחרירה לשרתים והשירותים שלך, לצד קישורי שירותים ללוח הבקרה."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "שמור רק במכשיר זה",
+      "keepOnDeviceDesc": "הסיסמה או המפתח לעולם לא מסונכרנים לשרת. השתמש בהם כהתחברות למכשיר על מארחים משותפים."
     }
   }
 }

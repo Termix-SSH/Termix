@@ -1039,11 +1039,14 @@
     "newUsername": "Valitse käyttäjänimi",
     "keyPassword": "avaimen salasana",
     "pastePrivateKey": "Liitä yksityinen avain tähän...",
-    "enterPassword": "Syötä salasanasi"
+    "enterPassword": "Syötä salasanasi",
+    "optionalDetails": "Valinnaiset tiedot...",
+    "sshUsername": "esim. root tai deploy"
   },
   "dashboard": {
     "updateAvailable": "Päivitys saatavilla",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Ei viimeaikaista toimintaa"
   },
   "dashboardTab": {
     "stable": "VAKAA",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} isäntä",
     "hostCount_other": "{{count}} isäntää",
     "credentialCount_one": "{{count}} kirjautumistieto",
-    "credentialCount_other": "{{count}} kirjautumistietoa"
+    "credentialCount_other": "{{count}} kirjautumistietoa",
+    "cannotBeUndone": "Tätä ei voi peruuttaa.",
+    "hostCopyName": "{{name}} (kopio)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Etusivu",
         "description": "Vedä ja pudota -widget-sivu palvelimillesi ja palveluihisi sekä palvelulinkit kojelaudalle."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Pidä vain tällä laitteella",
+      "keepOnDeviceDesc": "Salasanaa tai avainta ei synkronoida koskaan palvelimelle. Käytä sitä laitteen kirjautumistunnuksena jaettujen isäntien yhteydessä."
     }
   }
 }

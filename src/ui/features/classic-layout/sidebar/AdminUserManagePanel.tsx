@@ -1,10 +1,6 @@
 import { Select2 } from "@/components/select2";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
-  hostProtocolFlags,
-  type HostProtocols,
-} from "@/sidebar/host-protocols";
-import {
   getUserList,
   adminGetUserHosts,
   adminDeleteUserHost,
@@ -54,9 +50,9 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
-import { CredentialEditorView } from "./CredentialEditorView";
+import { CredentialForm } from "@/credential/CredentialForm";
 import { AdminSecondFactorsSection } from "./AdminSecondFactorsSection";
-import { HostEditor } from "./HostEditor";
+import { HostEditView } from "@/hosts/editor/HostEditView";
 import type { AdminSession, AdminUser } from "./AdminManagementSections";
 import { AdminAccessReviewSection } from "./AdminAccessReviewSection";
 import { hasUserAdminApi, requireUserAdminApi } from "./user-admin-api";
@@ -137,9 +133,6 @@ export function AdminUserManagePanel({
       .catch(() => {});
   }, [user.id]);
   const [editor, setEditor] = useState<EditorState>(null);
-  const [editorProtocols, setEditorProtocols] = useState<HostProtocols>(() =>
-    hostProtocolFlags(null),
-  );
   const confirm = useConfirm();
   const setConfirmDialog = (
     request: { message: string; onConfirm: () => void } | null,
@@ -423,39 +416,34 @@ export function AdminUserManagePanel({
           scroll={false}
         >
           {editor.kind === "host" ? (
-            <HostEditor
+            <HostEditView
               key={editor.host ? editor.host.id : "new-host"}
               host={editor.host}
-              onBack={close}
-              onSave={() => {
+              hosts={hosts}
+              adminTargetUserId={user.id}
+              onSaved={() => {
                 close();
                 reloadHosts();
               }}
-              protocols={editorProtocols}
-              onProtocolChange={(p) =>
-                setEditorProtocols((prev) => ({ ...prev, ...p }))
-              }
-              hosts={hosts}
-              credentials={credentials}
-              adminTargetUserId={user.id}
+              onDiscard={close}
             />
           ) : (
-            <CredentialEditorView
+            <CredentialForm
               key={editor.credential ? editor.credential.id : "new-cred"}
               credential={editor.credential}
-              existingFolders={Array.from(
+              folders={Array.from(
                 new Set(
                   credentials
                     .map((c) => c.folder)
                     .filter((f): f is string => !!f),
                 ),
               ).sort()}
-              onBack={close}
-              onSave={() => {
-                close();
-                reloadCredentials();
-              }}
+              hosts={hosts}
               adminTargetUserId={user.id}
+              onDone={(saved) => {
+                close();
+                if (saved) reloadCredentials();
+              }}
             />
           )}
         </PanelShell>
@@ -845,7 +833,6 @@ export function AdminUserManagePanel({
                     size="sm"
                     className="h-6 text-[10px] border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
                     onClick={() => {
-                      setEditorProtocols(hostProtocolFlags(null));
                       setEditor({ kind: "host", host: null });
                     }}
                   >
@@ -892,7 +879,6 @@ export function AdminUserManagePanel({
                       title={t("common.edit")}
                       aria-label={t("common.edit")}
                       onClick={() => {
-                        setEditorProtocols(hostProtocolFlags(host));
                         setEditor({ kind: "host", host });
                       }}
                     >

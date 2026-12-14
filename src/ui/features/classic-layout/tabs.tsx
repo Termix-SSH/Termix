@@ -6,7 +6,7 @@ import {
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { type Host, type TabType } from "@/types/ui-types";
 import { DashboardTab } from "./dashboard/DashboardTab";
-import { ManageTab } from "./manage/ManageTab";
+import { useEffect } from "react";
 import { SettingsTab } from "./settings/SettingsTab";
 
 /** The Dashboard, wired to the shell's tab callbacks. */
@@ -20,7 +20,7 @@ export function DashboardView({
   return (
     <DashboardTab
       onOpenSingletonTab={(type: TabType, pendingEvent?: string) => {
-        // "Add host" and friends say what to open in the Manage tab.
+        // "Add host" and friends become a request the shell routes.
         const request = pendingEvent
           ? requestFromLegacyEvent(pendingEvent)
           : null;
@@ -39,8 +39,13 @@ export function DashboardTabType({ isVisible, shell }: TabProps) {
   return <DashboardView isVisible={isVisible} shell={shell} />;
 }
 
-export function ManageTabType({ isVisible }: TabProps) {
-  return <ManageTab isVisible={isVisible} />;
+/** A Manage tab saved before it was split up: opens All hosts instead. */
+export function RetiredManageTab({ tab, shell }: TabProps) {
+  useEffect(() => {
+    shell.openSingletonTab("hosts");
+    shell.closeTab(tab.id);
+  }, [shell, tab.id]);
+  return null;
 }
 
 /** The Settings tab. Which page opens comes from the tab's data. */

@@ -1065,11 +1065,14 @@
     "newUsername": "Выберите имя пользователя",
     "keyPassword": "пароль ключа",
     "pastePrivateKey": "Вставьте ваш закрытый ключ здесь...",
-    "enterPassword": "Введите ваш пароль"
+    "enterPassword": "Введите ваш пароль",
+    "optionalDetails": "Дополнительные сведения...",
+    "sshUsername": "например, root или deploy"
   },
   "dashboard": {
     "updateAvailable": "Доступно обновление",
-    "beta": "Бета"
+    "beta": "Бета",
+    "noRecentActivity": "Нет недавней активности"
   },
   "dashboardTab": {
     "stable": "СТАБИЛЬНАЯ",
@@ -1843,7 +1846,9 @@
     "credentialCount_one": "{{count}} учётная запись",
     "credentialCount_few": "{{count}} учётные записи",
     "credentialCount_many": "{{count}} учётных записей",
-    "credentialCount_other": "{{count}} учётных записей"
+    "credentialCount_other": "{{count}} учётных записей",
+    "cannotBeUndone": "Это действие нельзя отменить.",
+    "hostCopyName": "{{name}} (копия)"
   },
   "rbac": {
     "roles": {
@@ -8264,6 +8269,12 @@
         "name": "Домашняя страница",
         "description": "Страница виджетов с перетаскиванием для ваших серверов и сервисов, а также ссылки на сервисы для панели управления."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Сохранить только на этом устройстве",
+      "keepOnDeviceDesc": "Пароль или ключ никогда не синхронизируются с сервером. Используйте их для входа на общих хостах."
     }
   }
 }

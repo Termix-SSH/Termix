@@ -1039,11 +1039,14 @@
     "newUsername": "Vælg et brugernavn",
     "keyPassword": "nøgleadgangskode",
     "pastePrivateKey": "Indsæt din private nøgle her...",
-    "enterPassword": "Indtast din adgangskode"
+    "enterPassword": "Indtast din adgangskode",
+    "optionalDetails": "Valgfrie detaljer...",
+    "sshUsername": "f.eks. root eller deploy"
   },
   "dashboard": {
     "updateAvailable": "Opdatering tilgængelig",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Ingen seneste aktivitet"
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} vært",
     "hostCount_other": "{{count}} værter",
     "credentialCount_one": "{{count}} legitimationsoplysning",
-    "credentialCount_other": "{{count}} legitimationsoplysninger"
+    "credentialCount_other": "{{count}} legitimationsoplysninger",
+    "cannotBeUndone": "Dette kan ikke fortrydes.",
+    "hostCopyName": "{{name}} (kopie)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Startside",
         "description": "En side med træk-og-slip-widgets til dine servere og tjenester samt servicelinks til dashboardet."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Behold kun på denne enhed",
+      "keepOnDeviceDesc": "Adgangskoden eller nøglen synkroniseres aldrig til serveren. Brug den som et enhedslogin på delte værter."
     }
   }
 }

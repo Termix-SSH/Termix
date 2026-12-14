@@ -45,7 +45,6 @@ import { KeybindingsSettings } from "./KeybindingsSettings";
 import { LayoutSettings } from "./LayoutSettings";
 import { UpdatesSettings } from "./UpdatesSettings";
 import { HostListSettings } from "./HostListSettings";
-import { CredentialListSettings } from "./CredentialListSettings";
 import { SettingsEmbedContext } from "./settings-embed";
 import { InterfaceDefaultsSettings } from "./InterfaceDefaultsSettings";
 import { usePagePins } from "@/shell/frame/pages";
@@ -475,7 +474,6 @@ export function SettingsTab({
                 {page.id === "layout" && <LayoutSettings />}
                 {page.id === "updates" && <UpdatesSettings isAdmin={isAdmin} />}
                 {page.id === "host-list" && <HostListSettings />}
-                {page.id === "credential-list" && <CredentialListSettings />}
                 {pluginFeature && (
                   <>
                     {pluginFeature.user && (

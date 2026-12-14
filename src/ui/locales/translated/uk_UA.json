@@ -1065,11 +1065,14 @@
     "newUsername": "Оберіть ім'я користувача",
     "keyPassword": "пароль ключа",
     "pastePrivateKey": "Вставте свій приватний ключ сюди...",
-    "enterPassword": "Введіть свій пароль"
+    "enterPassword": "Введіть свій пароль",
+    "optionalDetails": "Додаткові деталі...",
+    "sshUsername": "напр., root або deploy"
   },
   "dashboard": {
     "updateAvailable": "Доступне оновлення",
-    "beta": "Бета"
+    "beta": "Бета",
+    "noRecentActivity": "Немає недавньої активності"
   },
   "dashboardTab": {
     "stable": "СТАБІЛЬНА",
@@ -1843,7 +1846,9 @@
     "credentialCount_one": "{{count}} облікові дані",
     "credentialCount_few": "{{count}} облікові дані",
     "credentialCount_many": "{{count}} облікових даних",
-    "credentialCount_other": "{{count}} облікових даних"
+    "credentialCount_other": "{{count}} облікових даних",
+    "cannotBeUndone": "Цю дію неможливо скасувати.",
+    "hostCopyName": "{{name}} (копія)"
   },
   "rbac": {
     "roles": {
@@ -8264,6 +8269,12 @@
         "name": "Головна сторінка",
         "description": "Сторінка віджетів із перетягуванням для ваших серверів та сервісів, а також посилання на сервіси для панелі керування."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Зберігати лише на цьому пристрої",
+      "keepOnDeviceDesc": "Пароль або ключ ніколи не синхронізуються з сервером. Використовуйте їх для входу на спільних хостах."
     }
   }
 }

@@ -9,7 +9,7 @@ import { APP_VERSION } from "@/lib/app-version";
 import { reportBetaFeedbackUrl } from "@/lib/issue-url";
 import { isPrerelease } from "@/plugins/plugin-model";
 import { openBugReport } from "@/features/classic-layout/report-bug";
-import { canOpenHostEditor } from "@/features/classic-layout/sidebar/host-permissions";
+import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import type { Host } from "@/types/ui-types";
 import {

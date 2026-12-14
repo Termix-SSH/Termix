@@ -41,10 +41,7 @@ import { toast } from "sonner";
 import { requestManage } from "@/manage/manage-requests";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
-import {
-  canDeleteHost,
-  canShareHost,
-} from "@/features/classic-layout/sidebar/host-permissions";
+import { canDeleteHost, canShareHost } from "@/hosts/editor/host-permissions";
 import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
 import type { Host } from "@/types/ui-types";
 import { cn } from "@/lib/utils";

@@ -20,7 +20,7 @@ import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { authProtocolLabel } from "./host-permissions";
+import { authProtocolLabel } from "@/hosts/editor/host-permissions";
 import { DeviceLoginField, useDeviceLogin } from "./DeviceLoginField";
 
 export function HostAuthOverrideModal({

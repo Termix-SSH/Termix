@@ -1026,11 +1026,14 @@
     "newUsername": "เลือกชื่อผู้ใช้",
     "keyPassword": "รหัสผ่านของคีย์",
     "pastePrivateKey": "วางคีย์ส่วนตัวของคุณที่นี่...",
-    "enterPassword": "กรอกรหัสผ่านของคุณ"
+    "enterPassword": "กรอกรหัสผ่านของคุณ",
+    "optionalDetails": "รายละเอียดเพิ่มเติม (ไม่บังคับ)...",
+    "sshUsername": "เช่น root หรือ deploy"
   },
   "dashboard": {
     "updateAvailable": "มีอัปเดตใหม่",
-    "beta": "เบต้า"
+    "beta": "เบต้า",
+    "noRecentActivity": "ไม่มีกิจกรรมล่าสุด"
   },
   "dashboardTab": {
     "stable": "เสถียร",
@@ -1694,7 +1697,9 @@
   "manage": {
     "needsAttention_other": "มี {{count}} รายการที่ต้องการความสนใจ",
     "hostCount_other": "โฮสต์ {{count}} ตัว",
-    "credentialCount_other": "ข้อมูลรับรอง {{count}} รายการ"
+    "credentialCount_other": "ข้อมูลรับรอง {{count}} รายการ",
+    "cannotBeUndone": "ไม่สามารถยกเลิกการดำเนินการนี้ได้",
+    "hostCopyName": "{{name}} (สำเนา)"
   },
   "rbac": {
     "roles": {
@@ -7851,6 +7856,12 @@
         "name": "หน้าแรก",
         "description": "หน้าวิดเจ็ตแบบลากและวางสำหรับเซิร์ฟเวอร์และบริการของคุณ พร้อมลิงก์บริการสำหรับแดชบอร์ด"
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "เก็บเฉพาะบนอุปกรณ์นี้",
+      "keepOnDeviceDesc": "รหัสผ่านหรือคีย์จะไม่ซิงค์ไปยังเซิร์ฟเวอร์ ใช้สำหรับการเข้าสู่ระบบบนอุปกรณ์สำหรับโฮสต์ที่ใช้ร่วมกัน"
     }
   }
 }

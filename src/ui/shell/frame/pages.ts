@@ -61,12 +61,23 @@ const CORE_ICONS: Record<string, Icon> = {
   files: FileDirectoryIcon,
   alerts: BellIcon,
   homepage: AppsIcon,
-  "host-manager": ServerIcon,
+  "add-host": ServerIcon,
+  "host-defaults": ServerIcon,
   rdp: DeviceDesktopIcon,
 };
 
-/** Shown elsewhere: All hosts is fixed at the top, alerts are on the bell. */
-const NOT_PAGES = new Set(["hosts", "alerts", "settings", "host-manager"]);
+/**
+ * Shown elsewhere: All hosts is fixed at the top, alerts are on the bell.
+ * host-manager only sends old saved tabs to All hosts.
+ */
+const NOT_PAGES = new Set([
+  "hosts",
+  "host-manager",
+  "alerts",
+  "settings",
+  "add-host",
+  "host-defaults",
+]);
 
 /** Order of the core pages in More pages. */
 const CORE_ORDER = ["dashboard", "snippets", "port-forwarding"];
@@ -159,7 +170,8 @@ export function pageTabType(id: string): string {
 export function isPageTab(type: string, pages: PageDef[]): boolean {
   return (
     type === "hosts" ||
-    type === "host-manager" ||
+    type === "add-host" ||
+    type === "host-defaults" ||
     type === "settings" ||
     pages.some((page) => page.tabType === type)
   );

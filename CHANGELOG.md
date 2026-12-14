@@ -22,6 +22,8 @@
 - Old official plugins show in a No longer maintained group on the Plugins page and still install. A note from the registry, like a known problem, shows on the plugin's page
 - When a community developer takes over an old official plugin, its page says New maintainer with a Switch button. Switching installs their version and keeps the plugin's data, settings and permissions, and Switch back returns to the official copy
 - Browse has a Turn on link for community plugins while they are off
+- Add host is one short form with the type, address, port, name, user and login. Paste a command like ssh user@host -p 2222 into the address to fill it in, Test the login before saving, or Save and connect. More options opens every setting
+- The Credentials page lists every credential with its kind, user and how many hosts use it. It can make a new Ed25519, RSA or ECDSA key and put a public key on a host
 
 ### Changed
 
@@ -56,6 +58,8 @@
 - The Homepage is part of the dashboard: one page and one grid with the dashboard cards and the Homepage widgets. Saved Homepage widgets show under the saved dashboard cards, and plugin widgets and cards keep working
 - Every plugin screen now runs in its own sandboxed frame. Only the built-in features run in the page
 - Admins see usage statistics with their off switch as the first onboarding step
+- Edit host opens as a page in the host's tab with a list of sections on the left, instead of a large dialog. A setting that comes from host defaults says so and has a Reset
+- Host defaults for the server, for you and for a folder open as their own page
 
 ### Fixed
 
@@ -77,6 +81,8 @@
 - RustDesk and Moonlight connections. Hosts that had one keep their other connections and show a note instead
 - The Send now and New instance id buttons for usage statistics
 - The plugin picker in onboarding and the bundled plugin tiers. Plugins are added on the Plugins page
+- The Manage tab. Hosts, credentials and host defaults each have their own page
+- Credential list settings and drag to reorder credentials. The Credentials page sorts by any column and always shows tags
 
 ## 26.12.1
 

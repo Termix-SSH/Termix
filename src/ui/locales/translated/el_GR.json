@@ -1039,11 +1039,14 @@
     "newUsername": "Επιλέξτε ένα όνομα χρήστη",
     "keyPassword": "κωδικός πρόσβασης κλειδιού",
     "pastePrivateKey": "Επικολλήστε το ιδιωτικό σας κλειδί εδώ...",
-    "enterPassword": "Εισάγετε τον κωδικό πρόσβασής σας"
+    "enterPassword": "Εισάγετε τον κωδικό πρόσβασής σας",
+    "optionalDetails": "Προαιρετικές λεπτομέρειες...",
+    "sshUsername": "π.χ. root ή deploy"
   },
   "dashboard": {
     "updateAvailable": "Διαθέσιμη Ενημέρωση",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Καμία πρόσφατη δραστηριότητα"
   },
   "dashboardTab": {
     "stable": "ΣΤΑΘΕΡΗ",
@@ -1743,7 +1746,9 @@
     "hostCount_one": "{{count}} υπολογιστής",
     "hostCount_other": "{{count}} υπολογιστές",
     "credentialCount_one": "{{count}} στοιχείο ταυτότητας",
-    "credentialCount_other": "{{count}} στοιχεία ταυτότητας"
+    "credentialCount_other": "{{count}} στοιχεία ταυτότητας",
+    "cannotBeUndone": "Αυτό δεν μπορεί να αναιρεθεί.",
+    "hostCopyName": "{{name}} (αντίγραφο)"
   },
   "rbac": {
     "roles": {
@@ -7986,6 +7991,12 @@
         "name": "Αρχική σελίδα",
         "description": "Μια σελίδα widgets με σύρσιμο και απόθεση για τους διακομιστές και τις υπηρεσίες σας, καθώς και συνδέσμους υπηρεσιών για το πίνακα ελέγχου."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Διατήρηση μόνο σε αυτή τη συσκευή",
+      "keepOnDeviceDesc": "Ο κωδικός ή το κλειδί δεν συγχρονίζονται ποτέ με τον διακομιστή. Χρησιμοποιήστε το ως σύνδεση συσκευής σε κοινούς διακομιστές."
     }
   }
 }

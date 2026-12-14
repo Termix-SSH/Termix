@@ -1052,11 +1052,14 @@
     "newUsername": "Escolha um nome de utilizador",
     "keyPassword": "palavra-passe da chave",
     "pastePrivateKey": "Cole a sua chave privada aqui...",
-    "enterPassword": "Introduza a sua palavra-passe"
+    "enterPassword": "Introduza a sua palavra-passe",
+    "optionalDetails": "Detalhes opcionais...",
+    "sshUsername": "ex.: root ou deploy"
   },
   "dashboard": {
     "updateAvailable": "Atualização Disponível",
-    "beta": "Beta"
+    "beta": "Beta",
+    "noRecentActivity": "Sem atividade recente"
   },
   "dashboardTab": {
     "stable": "ESTÁVEL",
@@ -1793,7 +1796,9 @@
     "hostCount_other": "{{count}} servidores",
     "credentialCount_one": "{{count}} credencial",
     "credentialCount_many": "{{count}} credenciais",
-    "credentialCount_other": "{{count}} credenciais"
+    "credentialCount_other": "{{count}} credenciais",
+    "cannotBeUndone": "Isto não pode ser desfeito.",
+    "hostCopyName": "{{name}} (cópia)"
   },
   "rbac": {
     "roles": {
@@ -8125,6 +8130,12 @@
         "name": "Página Inicial",
         "description": "Uma página de widgets com arrastar e largar para os seus servidores e serviços, além de links de serviços para o painel."
       }
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Manter apenas neste dispositivo",
+      "keepOnDeviceDesc": "A palavra-passe ou chave nunca é sincronizada com o servidor. Utilize-a como login do dispositivo em hosts partilhados."
     }
   }
 }

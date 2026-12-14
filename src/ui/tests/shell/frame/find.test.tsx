@@ -70,7 +70,7 @@ vi.mock("@/api/dashboard-api", () => ({
 vi.mock("@/lib/activity-types", () => ({
   activityTarget: () => ({ tab: "terminal" }),
 }));
-vi.mock("@/features/classic-layout/sidebar/host-permissions", () => ({
+vi.mock("@/hosts/editor/host-permissions", () => ({
   canOpenHostEditor: () => false,
 }));
 vi.mock("@/api/ui-preferences-api", () => ({

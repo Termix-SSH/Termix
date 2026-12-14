@@ -92,10 +92,7 @@ function profileSections() {
       ...keysIn(functionBody(source, "NewApiKeyDialog")),
     ]),
   ];
-  for (const [id, file] of [
-    ["host-list", "HostListSettings.tsx"],
-    ["credential-list", "CredentialListSettings.tsx"],
-  ]) {
+  for (const [id, file] of [["host-list", "HostListSettings.tsx"]]) {
     out[id] = keysIn(
       fs.readFileSync(path.join(SHELL, "settings", file), "utf8"),
     );
