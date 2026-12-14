@@ -42,6 +42,7 @@ import {
   useFeatureSettings,
 } from "./FeatureSettingsSections";
 import { KeybindingsSettings } from "./KeybindingsSettings";
+import { LayoutSettings } from "./LayoutSettings";
 import { UpdatesSettings } from "./UpdatesSettings";
 import { HostListSettings } from "./HostListSettings";
 import { CredentialListSettings } from "./CredentialListSettings";
@@ -471,6 +472,7 @@ export function SettingsTab({
                   <InterfaceDefaultsSettings />
                 )}
                 {page.id === "keybindings" && <KeybindingsSettings />}
+                {page.id === "layout" && <LayoutSettings />}
                 {page.id === "updates" && <UpdatesSettings isAdmin={isAdmin} />}
                 {page.id === "host-list" && <HostListSettings />}
                 {page.id === "credential-list" && <CredentialListSettings />}

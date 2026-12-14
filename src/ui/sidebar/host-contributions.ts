@@ -140,11 +140,26 @@ export function hostActionsFor(
   );
 }
 
+let firstToolPreference = "";
+
+/** The tool a host click opens first, from Settings > Layout. Empty for the default. */
+export function setFirstToolPreference(id: string): void {
+  firstToolPreference = id;
+}
+
 /** The connect action a click on the host should run, by priority. */
 export function defaultConnectAction(
   all: HostActionDef[],
   host: Host,
 ): HostActionDef | undefined {
+  if (firstToolPreference) {
+    const picked = hostActionsFor(all, host).find(
+      (action) =>
+        action.tabType === firstToolPreference ||
+        action.id === firstToolPreference,
+    );
+    if (picked) return picked;
+  }
   return hostActionsFor(all, host, "connect").sort(
     (a, b) => (b.priority ?? 0) - (a.priority ?? 0),
   )[0];

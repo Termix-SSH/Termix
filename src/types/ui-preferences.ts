@@ -1,5 +1,10 @@
 import { LEGACY_SEEN, sanitizeSeen } from "./onboarding.js";
 import { sanitizeUserLook, type UserLook } from "../ui/theme/theme-file.js";
+import {
+  sanitizeLayout,
+  sanitizePinnedPages,
+  type StoredLayout,
+} from "../ui/shell/layout/layout-settings.js";
 
 /**
  * App-wide UI complexity preferences. Shared by the frontend UI preferences
@@ -115,6 +120,10 @@ export interface UiPreferences {
   onboarding: UiOnboardingState;
   /** Density and the user's own theme. */
   look?: UserLook;
+  /** The frame choices from Settings > Layout that differ from the default. */
+  layout?: StoredLayout;
+  /** Pages pinned in the sidebar, in order. Missing means only the dashboard. */
+  pinnedPages?: string[];
 }
 
 const PRESET_VALUES: UiPreset[] = ["simple", "balanced", "advanced", "custom"];
@@ -423,7 +432,19 @@ export function sanitizeUiPreferences(input: unknown): UiPreferences {
     overrides: sanitizeUiOverrides(obj.overrides),
     onboarding: sanitizeOnboarding(obj.onboarding),
     ...withLook(sanitizeUserLook(obj.look)),
+    ...withLayout(sanitizeLayout(obj.layout)),
+    ...withPinned(sanitizePinnedPages(obj.pinnedPages)),
   };
+}
+
+function withLayout(layout: StoredLayout | undefined): {
+  layout?: StoredLayout;
+} {
+  return layout ? { layout } : {};
+}
+
+function withPinned(pinned: string[] | undefined): { pinnedPages?: string[] } {
+  return pinned ? { pinnedPages: pinned } : {};
 }
 
 function withLook(look: UserLook | undefined): { look?: UserLook } {
