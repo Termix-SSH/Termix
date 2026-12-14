@@ -37,6 +37,7 @@ import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import { useHostSpeedSearch } from "./hooks/useHostSpeedSearch";
 import {
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -60,6 +61,9 @@ import { canEditHost } from "../host-permissions";
 import { FolderMetadataDialog } from "../FolderMetadataDialog";
 import { HostShareModal } from "../HostShareModal";
 import { HostItem } from "./HostItem/HostItem";
+import { sameRowProps } from "./same-row-props";
+
+const TreeHostItem = memo(HostItem, sameRowProps);
 import { FolderItem, folderHostCount } from "./FolderItem/FolderItem";
 import {
   isFolder,
@@ -889,6 +893,33 @@ export function SidebarTree({
     ],
   );
 
+  const rowHandlers = useRef({
+    onOpenTab,
+    onEditHost,
+    onShareHost,
+    handleDeleteHost,
+    handleDuplicateHost,
+    toggleSelect,
+    handleDragHostStart,
+    handleReorderDrop,
+    handleMoveHostsToParent,
+    toggleHostParent,
+  });
+  useLayoutEffect(() => {
+    rowHandlers.current = {
+      onOpenTab,
+      onEditHost,
+      onShareHost,
+      handleDeleteHost,
+      handleDuplicateHost,
+      toggleSelect,
+      handleDragHostStart,
+      handleReorderDrop,
+      handleMoveHostsToParent,
+      toggleHostParent,
+    };
+  });
+
   const virtualizer = useVirtualizer({
     count: visibleRows.length,
     getScrollElement: () => parentRef.current,
@@ -1209,23 +1240,31 @@ export function SidebarTree({
                       }}
                     />
                   ) : (
-                    <HostItem
+                    <TreeHostItem
                       host={item}
                       depth={depth}
                       onOpenTab={(type, options) =>
-                        onOpenTab(item, type, options)
+                        rowHandlers.current.onOpenTab(item, type, options)
                       }
-                      onEditHost={() => onEditHost(item)}
+                      onEditHost={() => rowHandlers.current.onEditHost(item)}
                       onShareHost={
-                        onShareHost ? () => onShareHost(item) : undefined
+                        onShareHost
+                          ? () => rowHandlers.current.onShareHost?.(item)
+                          : undefined
                       }
-                      onDelete={() => handleDeleteHost(item)}
-                      onDuplicate={() => handleDuplicateHost(item)}
+                      onDelete={() =>
+                        rowHandlers.current.handleDeleteHost(item)
+                      }
+                      onDuplicate={() =>
+                        rowHandlers.current.handleDuplicateHost(item)
+                      }
                       query={query}
                       stripeIndex={striped ? vItem.index : 0}
                       selectionMode={selectionMode}
                       selected={selectedHostIds.has(item.id)}
-                      onToggleSelect={() => toggleSelect(item.id)}
+                      onToggleSelect={() =>
+                        rowHandlers.current.toggleSelect(item.id)
+                      }
                       isMenuOpen={openMenuHostId === item.id}
                       onMenuOpenChange={(open) =>
                         setOpenMenuHostId(open ? item.id : null)
@@ -1244,7 +1283,7 @@ export function SidebarTree({
                         // Both paths arm at once: the drop target decides
                         // whether this becomes a reorder or a move/nest.
                         setDraggedReorderKey(`host:${item.id}`);
-                        handleDragHostStart(item.id);
+                        rowHandlers.current.handleDragHostStart(item.id);
                       }}
                       onDragEnd={() => {
                         setDraggedHostIds(null);
@@ -1264,7 +1303,10 @@ export function SidebarTree({
                       arrangeMode={arrangeMode}
                       isDragging={draggedReorderKey === `host:${item.id}`}
                       onReorderDrop={(position) =>
-                        handleReorderDrop(`host:${item.id}`, position)
+                        rowHandlers.current.handleReorderDrop(
+                          `host:${item.id}`,
+                          position,
+                        )
                       }
                       isReorderHovered={reorderHoverKey === `host:${item.id}`}
                       reorderHoverEdge={reorderHoverEdge}
@@ -1275,12 +1317,18 @@ export function SidebarTree({
                       isExpanded={!closedHostParents.has(hostExpandKey(item))}
                       onToggleExpand={
                         item.childHosts && item.childHosts.length > 0
-                          ? () => toggleHostParent(hostExpandKey(item))
+                          ? () =>
+                              rowHandlers.current.toggleHostParent(
+                                hostExpandKey(item),
+                              )
                           : undefined
                       }
                       draggedHostIds={draggedHostIds}
                       onDropChildHosts={(ids) =>
-                        handleMoveHostsToParent(ids, item.id)
+                        rowHandlers.current.handleMoveHostsToParent(
+                          ids,
+                          item.id,
+                        )
                       }
                     />
                   )}

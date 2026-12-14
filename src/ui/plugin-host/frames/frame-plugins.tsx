@@ -163,16 +163,28 @@ interface Registration {
 /**
  * Redraws from every frame share one timer, so answers that land together
  * re-register in one task and React draws the host rows once, not once per
- * plugin.
+ * plugin. While answers keep coming, like when a long host list scrolls,
+ * the timer waits for a pause, up to REDRAW_MAX_WAIT_MS.
  */
+const REDRAW_PAUSE_MS = 30;
+const REDRAW_MAX_WAIT_MS = 250;
 const queuedRedraws: Array<() => void> = [];
 let redrawTimer: ReturnType<typeof setTimeout> | null = null;
+let redrawFirstQueued = 0;
+function flushRedraws(): void {
+  redrawTimer = null;
+  for (const next of queuedRedraws.splice(0)) next();
+}
 function queueRedraw(run: () => void): void {
   queuedRedraws.push(run);
-  redrawTimer ??= setTimeout(() => {
-    redrawTimer = null;
-    for (const next of queuedRedraws.splice(0)) next();
-  }, 30);
+  const now = Date.now();
+  if (redrawTimer) clearTimeout(redrawTimer);
+  else redrawFirstQueued = now;
+  const left = REDRAW_MAX_WAIT_MS - (now - redrawFirstQueued);
+  redrawTimer = setTimeout(
+    flushRedraws,
+    Math.max(0, Math.min(REDRAW_PAUSE_MS, left)),
+  );
 }
 
 interface LiveFrame {
