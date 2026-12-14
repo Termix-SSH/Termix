@@ -60,6 +60,13 @@ const EXPIRY_PRESETS = [
 
 type ExpiryPresetKey = (typeof EXPIRY_PRESETS)[number]["key"];
 
+function toggleTarget<T>(previous: Set<T>, id: T) {
+  const next = new Set(previous);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+}
+
 export function HostShareModal({
   open,
   onClose,
@@ -74,7 +81,6 @@ export function HostShareModal({
   const { t } = useTranslation();
   const confirm = useConfirm();
   const isFolderShare = !host && !!folder;
-  const [targetTab, setTargetTab] = useState<"user" | "role">("user");
   const [search, setSearch] = useState("");
   const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(
     new Set(),
@@ -149,7 +155,6 @@ export function HostShareModal({
     setPermissionLevel("connect");
     setExpiryPreset("never");
     setCustomHours("");
-    setTargetTab("user");
     setFolderShareSummary(null);
   }, [host?.id, folder]);
 
@@ -316,31 +321,6 @@ export function HostShareModal({
           <DocsLink core="sharing">{t("hosts.docsLink")}</DocsLink>
         </div>
 
-        <div className="flex gap-1.5">
-          {(["user", "role"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setTargetTab(tab)}
-              className={`flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors ${targetTab === tab ? "border-accent-brand/40 bg-accent-brand/10 text-accent-brand" : "border-border text-muted-foreground hover:text-foreground"}`}
-            >
-              {tab === "user" ? (
-                <User className="size-3 shrink-0" />
-              ) : (
-                <Shield className="size-3 shrink-0" />
-              )}
-              {tab === "user"
-                ? t("hosts.sharing.usersTab")
-                : t("hosts.sharing.rolesTab")}
-              {tab === "user" && selectedUserIds.size > 0 && (
-                <span>({selectedUserIds.size})</span>
-              )}
-              {tab === "role" && selectedRoleIds.size > 0 && (
-                <span>({selectedRoleIds.size})</span>
-              )}
-            </button>
-          ))}
-        </div>
-
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground/50" />
           <Input
@@ -351,77 +331,64 @@ export function HostShareModal({
           />
         </div>
 
-        <div className="flex flex-col border border-border h-28 overflow-y-auto">
-          {targetTab === "user" &&
-            (filteredUsers.length === 0 ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground/50 text-center">
-                {t("hosts.sharing.noMatches")}
-              </div>
-            ) : (
-              filteredUsers.map((user) => {
-                const isSelected = selectedUserIds.has(user.id);
-                return (
-                  <button
-                    key={user.id}
-                    onClick={() =>
-                      setSelectedUserIds((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(user.id)) next.delete(user.id);
-                        else next.add(user.id);
-                        return next;
-                      })
-                    }
-                    className={`flex items-center gap-2 px-2.5 py-1.5 text-xs text-left border-b border-border/50 last:border-0 transition-colors shrink-0 ${isSelected ? "bg-accent-brand/10 text-accent-brand" : "hover:bg-muted/40"}`}
-                  >
-                    <div
-                      className={`size-3.5 border flex items-center justify-center shrink-0 transition-colors ${isSelected ? "border-accent-brand bg-accent-brand" : "border-border bg-background"}`}
-                    >
-                      {isSelected && (
-                        <Check className="size-2.5 text-background" />
-                      )}
-                    </div>
-                    <User className="size-3 text-muted-foreground shrink-0" />
-                    <span className="truncate">{user.username}</span>
-                  </button>
-                );
-              })
-            ))}
-          {targetTab === "role" &&
-            (filteredRoles.length === 0 ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground/50 text-center">
-                {t("hosts.sharing.noMatches")}
-              </div>
-            ) : (
-              filteredRoles.map((role) => {
-                const isSelected = selectedRoleIds.has(role.id);
-                return (
-                  <button
-                    key={role.id}
-                    onClick={() =>
-                      setSelectedRoleIds((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(role.id)) next.delete(role.id);
-                        else next.add(role.id);
-                        return next;
-                      })
-                    }
-                    className={`flex items-center gap-2 px-2.5 py-1.5 text-xs text-left border-b border-border/50 last:border-0 transition-colors shrink-0 ${isSelected ? "bg-accent-brand/10 text-accent-brand" : "hover:bg-muted/40"}`}
-                  >
-                    <div
-                      className={`size-3.5 border flex items-center justify-center shrink-0 transition-colors ${isSelected ? "border-accent-brand bg-accent-brand" : "border-border bg-background"}`}
-                    >
-                      {isSelected && (
-                        <Check className="size-2.5 text-background" />
-                      )}
-                    </div>
-                    <Shield className="size-3 text-muted-foreground shrink-0" />
-                    <span className="truncate">
-                      {roleLabel(t, role.displayName || role.name)}
-                    </span>
-                  </button>
-                );
-              })
-            ))}
+        <div
+          className="flex max-h-list flex-col overflow-y-auto"
+          role="group"
+          aria-label={t("hosts.sharing.shareWithSection")}
+        >
+          {!filteredUsers.length && !filteredRoles.length && (
+            <span className="p-2 text-fg-dim">
+              {t("hosts.sharing.noMatches")}
+            </span>
+          )}
+          {[
+            ...filteredUsers.map((user) => ({
+              id: user.id,
+              label: user.username,
+              kind: "user" as const,
+            })),
+            ...filteredRoles.map((role) => ({
+              id: role.id,
+              label: roleLabel(t, role.displayName || role.name),
+              kind: "role" as const,
+            })),
+          ].map((target) => {
+            const selected =
+              target.kind === "user"
+                ? selectedUserIds.has(target.id)
+                : selectedRoleIds.has(target.id);
+            return (
+              <button
+                key={target.kind + target.id}
+                aria-pressed={selected}
+                className="flex h-row shrink-0 items-center gap-2 px-2 hover:bg-hover aria-pressed:bg-selected aria-pressed:text-selected-fg"
+                onClick={() => {
+                  if (target.kind === "user")
+                    setSelectedUserIds((previous) =>
+                      toggleTarget(previous, target.id),
+                    );
+                  else
+                    setSelectedRoleIds((previous) =>
+                      toggleTarget(previous, target.id),
+                    );
+                }}
+              >
+                {target.kind === "user" ? (
+                  <User
+                    aria-label={t("hosts.sharing.usersTab")}
+                    className="size-icon"
+                  />
+                ) : (
+                  <Shield
+                    aria-label={t("hosts.sharing.rolesTab")}
+                    className="size-icon"
+                  />
+                )}
+                {target.label}
+                {selected && <Check className="size-icon" />}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-end gap-2">

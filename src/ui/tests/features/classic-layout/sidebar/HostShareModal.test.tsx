@@ -54,7 +54,9 @@ vi.mock("@/main-axios", async (importOriginal) => ({
 }));
 vi.mock("@/api/rbac-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getRoles: vi.fn(async () => ({ roles: [] })),
+  getRoles: vi.fn(async () => ({
+    roles: [{ id: 2, name: "operators", displayName: "Operators" }],
+  })),
 }));
 
 import { SurfaceScope } from "@/components/surface/surface-scope";
@@ -73,6 +75,7 @@ describe("HostShareModal", () => {
       </SurfaceScope>,
     );
     expect(await screen.findByText("bob")).toBeTruthy();
+    expect(screen.getByText("Operators")).toBeTruthy();
     expect(screen.queryByText("admin")).toBeNull();
   });
 });
