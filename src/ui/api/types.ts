@@ -37,6 +37,7 @@ export interface AccessRecord {
 }
 
 export type ServerStatus = {
+  reason?: "host_key_changed";
   status: "online" | "offline";
   lastChecked: string;
 };

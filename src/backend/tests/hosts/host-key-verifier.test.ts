@@ -3,6 +3,7 @@ import type { WebSocket } from "ws";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   forgetQuickConnectKeys,
+  hasHostKeyMismatch,
   SSHHostKeyVerifier,
 } from "../../hosts/host-key-verifier.js";
 
@@ -127,6 +128,7 @@ describe("jump host key changes", () => {
 
   it("refuses a changed key and keeps the pin when nobody can be asked", async () => {
     expect(await verifyJumpHop(null, "new-key")).toBe(false);
+    expect(hasHostKeyMismatch(7)).toBe(true);
     expect(repo.updateHostKey).not.toHaveBeenCalled();
   });
 
@@ -138,6 +140,7 @@ describe("jump host key changes", () => {
 
     const yes = socketAnswering("accept");
     expect(await verifyJumpHop(yes.socket, "new-key")).toBe(true);
+    expect(hasHostKeyMismatch(7)).toBe(false);
     expect(repo.updateHostKey).toHaveBeenCalledTimes(1);
   });
 

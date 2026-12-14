@@ -61,6 +61,12 @@ export function forgetQuickConnectKeys(): void {
   quickConnectKeys.clear();
 }
 
+const mismatchedKeys = new Set<number>();
+
+export function hasHostKeyMismatch(hostId: number): boolean {
+  return mismatchedKeys.has(hostId);
+}
+
 export class SSHHostKeyVerifier {
   /**
    * Pre-fetches the host record from the database so the verifier callback
@@ -246,6 +252,7 @@ export class SSHHostKeyVerifier {
           }
 
           if (!host.hostKeyFingerprint) {
+            mismatchedKeys.delete(hostId);
             // With nobody to ask, the first key is only pinned when the admin
             // allows trust on first use.
             if (!ws) {
@@ -315,6 +322,7 @@ export class SSHHostKeyVerifier {
           }
 
           if (host.hostKeyFingerprint === fingerprint) {
+            mismatchedKeys.delete(hostId);
             sshLogger.info("Host key verified successfully", {
               operation: "host_key_verified",
               hostId,
@@ -339,6 +347,7 @@ export class SSHHostKeyVerifier {
             return;
           }
 
+          mismatchedKeys.add(hostId);
           sshLogger.error("Host key mismatch detected - SECURITY WARNING", {
             operation: "host_key_mismatch",
             hostId,
@@ -387,6 +396,7 @@ export class SSHHostKeyVerifier {
               algorithm,
               host.hostKeyChangedCount || 0,
             );
+            mismatchedKeys.delete(hostId);
             sshLogger.warn("Changed host key accepted by user", {
               operation: "host_key_updated",
               hostId,

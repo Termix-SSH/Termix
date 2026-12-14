@@ -85,6 +85,9 @@ export function ServerStatusProvider({
           if (isNaN(id)) continue;
           next.set(id, {
             status: entry?.status === "online" ? "online" : "offline",
+            ...(entry?.reason === "host_key_changed" && {
+              reason: entry.reason,
+            }),
             lastChecked: entry?.lastChecked || now,
           });
         }
