@@ -25,6 +25,7 @@ const api = vi.hoisted(() => ({
   getTransferProgressPercent: vi.fn(() => undefined),
   renameSSHItem: vi.fn(),
   transferToHost: vi.fn(),
+  cancelTransferToHost: vi.fn(),
   waitForTransfer: vi.fn(),
 }));
 
@@ -32,6 +33,7 @@ vi.mock("@/features/file-manager/api/transfer-api", () => ({
   addTransferRecent: api.addTransferRecent,
   getTransferProgressPercent: api.getTransferProgressPercent,
   transferToHost: api.transferToHost,
+  cancelTransferToHost: api.cancelTransferToHost,
 }));
 
 vi.mock("@/features/file-manager/api/hosts", () => ({
@@ -74,7 +76,7 @@ vi.mock("@/components/select2", async (importOriginal) => {
 });
 
 vi.mock("sonner", () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), loading: vi.fn() },
 }));
 
 beforeEach(() => {
@@ -203,6 +205,24 @@ describe("SftpTransferTab", () => {
         "auto",
       );
     });
+  });
+
+  it("keeps the copy going on the server when the tab closes", async () => {
+    api.waitForTransfer.mockReturnValue(new Promise(() => {}));
+    const { unmount } = render(
+      <SurfaceScope>
+        <SftpTransferTab />
+      </SurfaceScope>,
+    );
+    await selectHosts();
+    fireEvent.contextMenu(screen.getByText("remote-1.txt"));
+    await userEvent.click(screen.getByText("sftpTransfer.copyToTarget"));
+    await waitFor(() =>
+      expect(api.waitForTransfer).toHaveBeenCalledWith("transfer-1"),
+    );
+    unmount();
+    expect(api.cancelTransferToHost).not.toHaveBeenCalled();
+    expect(toast.loading).not.toHaveBeenCalled();
   });
 
   it("records the destination as a transfer recent after a successful copy", async () => {
