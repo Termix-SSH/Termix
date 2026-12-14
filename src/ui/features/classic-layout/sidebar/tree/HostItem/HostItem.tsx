@@ -327,7 +327,7 @@ export function HostItem({
   }>();
   const frame = useHostRowFrame();
   const openCount = frame?.openCount(host.id) ?? 0;
-  // An open host gets a green name, so the row keeps one status dot.
+  // An open host's name takes the accent color; the row draws no dots.
   const markOpen =
     openCount > 0 && !!frame?.openInTree && frame.searchHostId !== host.id;
   const showOsLogo = frame?.osLogos ?? true;
@@ -364,10 +364,16 @@ export function HostItem({
   }, [availability]);
   const isTouchOnly =
     typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
-  const alwaysShowTray = trayTrigger === "always";
-  const actionsOnly = trayTrigger === "actionsOnly";
+  // The new shell's tool row holds the tools, so its rows keep no tool tray.
+  // Touch keeps the tray: it has no hover or right click to reach the menu.
+  const noTray = !!frame && !isTouchOnly;
+  const alwaysShowTray = !noTray && trayTrigger === "always";
+  const actionsOnly = !noTray && trayTrigger === "actionsOnly";
   const shouldUseClickTray =
-    !alwaysShowTray && !actionsOnly && (trayTrigger === "click" || isTouchOnly);
+    !noTray &&
+    !alwaysShowTray &&
+    !actionsOnly &&
+    (trayTrigger === "click" || isTouchOnly);
   const showPasswordCopy = !host.isShared && canCopyHostPassword(host);
   const showSudoPasswordCopy = !host.isShared && canCopyHostSudoPassword(host);
   const authOverrideProtocols = listAuthOverrideProtocols().filter((protocol) =>
@@ -1159,6 +1165,7 @@ export function HostItem({
   // Hover mode keeps the tray open from React state rather than group-hover so
   // the virtualizer can reserve the expanded height for this row.
   const hoverTrayOpen =
+    !noTray &&
     !alwaysShowTray &&
     !actionsOnly &&
     !shouldUseClickTray &&
@@ -1497,7 +1504,7 @@ export function HostItem({
                 <span
                   data-open={markOpen || undefined}
                   data-offline={dimmed || undefined}
-                  className={`${tokens.nameTextSize} font-semibold truncate ${markOpen ? "text-ok" : dimmed ? "text-muted-foreground" : "text-foreground"} leading-none tracking-tight`}
+                  className={`${tokens.nameTextSize} font-semibold truncate ${markOpen ? "text-accent-brand" : dimmed ? "text-muted-foreground" : "text-foreground"} leading-none tracking-tight`}
                 >
                   {host.name}
                 </span>
@@ -1544,19 +1551,23 @@ export function HostItem({
             </TooltipProvider>
           )}
           {!isCompact && hostBadges}
-          {openCount > 0 && frame?.showClose && (
-            <RowEndButton
-              data-testid="host-close"
-              label={t("frame.closeHost")}
-              onClick={() => frame.close(host.id)}
-            >
-              <XIcon />
-            </RowEndButton>
-          )}
           {!isCompact && trayToggle}
           {compactOneLine && compactDetails}
           {compactOneLine && hostBadges}
           {compactOneLine && compactActions}
+          {openCount > 0 && frame?.showClose && (
+            <RowEndButton
+              data-testid="host-close"
+              className="ml-auto"
+              label={t("frame.closeHost")}
+              onClick={(e) => {
+                e.stopPropagation();
+                frame.close(host.id);
+              }}
+            >
+              <XIcon />
+            </RowEndButton>
+          )}
         </div>
 
         {isCompact && !compactOneLine && (

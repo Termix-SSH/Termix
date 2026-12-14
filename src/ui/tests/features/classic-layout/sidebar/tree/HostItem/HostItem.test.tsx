@@ -932,12 +932,20 @@ describe("HostItem open mark", () => {
     );
   }
 
-  it("turns an open host's name green instead of adding a second dot", () => {
+  it("gives an open host's name the accent color instead of a dot", () => {
     renderOpen({});
     const name = screen.getByText("web-01");
     expect(name.getAttribute("data-open")).toBe("true");
-    expect(name.className).toContain("text-ok");
+    expect(name.className).toContain("text-accent-brand");
     expect(screen.queryByTestId("host-open-mark")).toBeNull();
+  });
+
+  it("keeps no tool tray and puts the close button at the row end", () => {
+    renderOpen({ showClose: true });
+    expect(screen.queryByTitle("hosts.expandActions")).toBeNull();
+    const close = screen.getByTestId("host-close");
+    expect(close.className).toContain("ml-auto");
+    expect(close.parentElement?.lastElementChild).toBe(close);
   });
 
   it("leaves the name plain when the mark is off or the host is closed", () => {
