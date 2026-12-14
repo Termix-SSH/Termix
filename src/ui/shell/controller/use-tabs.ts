@@ -339,15 +339,20 @@ export function useTabs({
           );
           if (!hasPersistentTabs) {
             const restoredTabs: Tab[] = [];
-            for (const saved of savedTabs as OpenTabRecord[]) {
+            const restoredAt = Date.now();
+            for (const [index, saved] of (
+              savedTabs as OpenTabRecord[]
+            ).entries()) {
               const host = saved.hostId
                 ? hosts.find((h) => h.id === String(saved.hostId))
                 : undefined;
               if (!canRestoreTabType(saved.tabType, host)) continue;
 
-              // Singleton tabs use their type as the stable ID; host-bound tabs get a unique ID
+              // Singleton tabs use their type as the stable ID; host-bound tabs
+              // get a unique ID. Saved tabs can share a tabOrder (new ones are
+              // saved as 0 until the order sync runs), so the index is used.
               const tabId = host
-                ? `${host.name}-${saved.tabType}-${Date.now()}-${saved.tabOrder}`
+                ? `${host.name}-${saved.tabType}-${restoredAt}-${index}`
                 : saved.id;
               const liveSession = sessionByInstanceId.get(saved.id);
               const restoredSessionId =

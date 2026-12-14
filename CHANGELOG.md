@@ -55,6 +55,7 @@
 ### Fixed
 
 - Scrolling a host list with hundreds of hosts no longer stutters
+- Reloading right after opening several tabs on one host no longer makes one restored tab take over another's session
 - SQLite mode writes only the changed parts of the encrypted database instead of the whole file on every save
 - Terminals that print many small pieces of output for a long time no longer use more CPU as the scrollback fills
 - A terminal tab reopened after a page reload now shows when the SSH connection drops instead of looking connected
