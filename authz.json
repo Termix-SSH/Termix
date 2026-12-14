@@ -189,6 +189,11 @@
       },
       "note": "Connect shares see the host without secrets"
     },
+    "PATCH /host/db/host/:id/notes": {
+      "access": "user",
+      "resource": { "kind": "host", "min": "edit" },
+      "body": { "notes": "host notes" }
+    },
     "PUT /host/db/host/:id": {
       "access": "user",
       "resource": {
