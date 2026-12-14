@@ -477,7 +477,7 @@ describe("ChannelDialog", () => {
     await screen.findByText("Old phone");
     fireEvent.click(screen.getAllByLabelText("channels.edit")[1]);
     const view = screen.getByTestId("view");
-    expect(await within(view).findByText("channels.mobileHint")).toBeVisible();
+    expect(await within(view).findByText("settings.mobileHint")).toBeVisible();
     fireEvent.click(within(view).getByText("footer-cancel"));
     expect(screen.queryByTestId("view")).toBeNull();
   });

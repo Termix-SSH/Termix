@@ -161,9 +161,9 @@ export function ChannelDialog({
 
         {draft.type === "mobile" ? (
           <Field label={t("channels.type")}>
-            <span className="text-sm">{t("channels.types.mobile")}</span>
+            <span className="text-sm">{t("settings.group.mobile")}</span>
             <span className="text-[10px] text-muted-foreground">
-              {t("channels.mobileHint")}
+              {t("settings.mobileHint")}
             </span>
           </Field>
         ) : (
