@@ -78,6 +78,11 @@ export function createMetricsSummaryStore(api: HostMetricsApi) {
       }
       if (!entry.viewerSessionId) {
         const registered = await api.registerViewer(hostId);
+        if (entries.get(hostId) !== entry) {
+          if (registered.viewerSessionId)
+            await api.unregisterViewer(hostId, registered.viewerSessionId);
+          return false;
+        }
         if (registered.viewerSessionId) {
           entry.viewerSessionId = registered.viewerSessionId;
         }
@@ -90,21 +95,27 @@ export function createMetricsSummaryStore(api: HostMetricsApi) {
     return changeKey(entry.data) !== before;
   }
 
+  const waiting: (() => void)[] = [];
+  let active = 0;
+  async function schedule(hostId: number): Promise<boolean> {
+    const entry = entries.get(hostId);
+    if (active >= REFRESH_CONCURRENCY)
+      await new Promise<void>((resolve) => waiting.push(resolve));
+    else active++;
+    try {
+      return entry && entries.get(hostId) === entry
+        ? await refresh(hostId)
+        : false;
+    } finally {
+      const next = waiting.shift();
+      if (next) next();
+      else active--;
+    }
+  }
+
   async function tick(): Promise<boolean> {
-    const queue = [...entries.keys()];
-    let changed = false;
-    const worker = async () => {
-      for (let hostId = queue.shift(); hostId != null; hostId = queue.shift()) {
-        if (await refresh(hostId)) changed = true;
-      }
-    };
-    await Promise.all(
-      Array.from(
-        { length: Math.min(REFRESH_CONCURRENCY, queue.length) },
-        worker,
-      ),
-    );
-    return changed;
+    const changes = await Promise.all([...entries.keys()].map(schedule));
+    return changes.some(Boolean);
   }
 
   function release(hostId: number, entry: Entry) {
@@ -124,7 +135,7 @@ export function createMetricsSummaryStore(api: HostMetricsApi) {
       if (!entry) {
         entry = { refs: 0, data: null, listeners: new Set() };
         entries.set(hostId, entry);
-        void refresh(hostId);
+        void schedule(hostId);
       }
       entry.refs++;
       entry.listeners.add(listener);

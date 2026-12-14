@@ -85,6 +85,7 @@ describe("metrics summary store", () => {
     const store = createMetricsSummaryStore(api as unknown as HostMetricsApi);
     for (let id = 1; id <= 20; id++) store.watch(id, vi.fn());
     await vi.advanceTimersByTimeAsync(1_000);
+    expect(most).toBeLessThanOrEqual(3);
     api.getMetrics.mockClear();
     most = 0;
 
