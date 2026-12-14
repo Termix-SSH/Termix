@@ -776,8 +776,8 @@
   "src/ui/features/classic-layout/sidebar/HostsPanel.tsx": {
     "lucide": 1,
     "scale": 41,
-    "line": 11,
-    "raw-color": 10,
+    "raw-color": 9,
+    "line": 7,
     "motion": 3,
     "raw-length": 5,
     "arbitrary": 5
@@ -2501,7 +2501,7 @@
     "scale": 1
   },
   "src/ui/index.css": {
-    "raw-length": 75,
+    "raw-length": 74,
     "line": 5
   },
   "src/ui/lib/clipboard.ts": {
@@ -2727,7 +2727,7 @@
   },
   "src/ui/shell/split/SplitView.tsx": {
     "lucide": 1,
-    "line": 13,
+    "line": 12,
     "scale": 19,
     "raw-length": 4,
     "arbitrary": 3,
