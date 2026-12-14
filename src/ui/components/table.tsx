@@ -74,6 +74,8 @@ export function Table<T>({
   selected,
   onSelectedChange,
   rowActions,
+  groupBy,
+  onVisibleRowsChange,
   onRowOpen,
   state,
   className,
@@ -88,6 +90,8 @@ export function Table<T>({
   selected?: ReadonlySet<string>;
   onSelectedChange?: (next: Set<string>) => void;
   rowActions?: (row: T) => RowAction[];
+  groupBy?: (row: T) => string;
+  onVisibleRowsChange?: (rows: T[]) => void;
   /** Double click or Enter. */
   onRowOpen?: (row: T) => void;
   /** Shown under the head in place of rows: empty, loading or an error. */
@@ -105,11 +109,26 @@ export function Table<T>({
 
   const sorted = React.useMemo(() => {
     const column = sort && columns.find((entry) => entry.id === sort.column);
-    if (!sort || !column?.sortValue) return rows;
-    const value = column.sortValue;
-    const out = [...rows].sort((a, b) => compare(value(a), value(b)));
-    return sort.direction === "desc" ? out.reverse() : out;
-  }, [rows, columns, sort]);
+    const value = column?.sortValue;
+    const ordered =
+      sort && value
+        ? [...rows].sort(
+            (a, b) =>
+              compare(value(a), value(b)) * (sort.direction === "asc" ? 1 : -1),
+          )
+        : rows;
+    if (!groupBy) return ordered;
+    const groups = new Map<string, T[]>();
+    for (const row of ordered) {
+      const key = groupBy(row);
+      const group = groups.get(key);
+      if (group) group.push(row);
+      else groups.set(key, [row]);
+    }
+    return [...groups.keys()]
+      .sort((a, b) => compare(a, b))
+      .flatMap((key) => groups.get(key)!);
+  }, [rows, columns, sort, groupBy]);
 
   const virtual = sorted.length > VIRTUAL_FROM;
   const virtualizer = useVirtualizer({
@@ -126,6 +145,35 @@ export function Table<T>({
     virtual && items.length
       ? virtualizer.getTotalSize() - items[items.length - 1].end
       : 0;
+
+  const first = items[0]?.index;
+  const last = items[items.length - 1]?.index;
+  React.useEffect(() => {
+    const root = scrollRef.current;
+    if (!root || !onVisibleRowsChange) return;
+    const visible = new Set<number>();
+    const headHeight =
+      root.querySelector("thead")?.getBoundingClientRect().height ?? 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const index = Number((entry.target as HTMLElement).dataset.index);
+          if (entry.isIntersecting && entry.intersectionRatio > 0)
+            visible.add(index);
+          else visible.delete(index);
+        }
+        onVisibleRowsChange(
+          [...visible].sort((a, b) => a - b).map((index) => sorted[index]),
+        );
+      },
+      { root, rootMargin: `-${headHeight}px 0px 0px 0px` },
+    );
+    root
+      .querySelectorAll("tr[data-index]")
+      .forEach((row) => observer.observe(row));
+    if (!sorted.length) onVisibleRowsChange([]);
+    return () => observer.disconnect();
+  }, [sorted, first, last, onVisibleRowsChange]);
 
   const setSort = (column: TableColumn<T>) => {
     if (!column.sortValue) return;
@@ -355,23 +403,42 @@ export function Table<T>({
             {rowActions && <th className="line-b" aria-hidden />}
           </tr>
         </thead>
-        <tbody>
-          {padTop > 0 && (
+        {padTop > 0 && (
+          <tbody>
             <tr aria-hidden style={{ height: padTop }}>
               <td colSpan={colSpan} />
             </tr>
-          )}
-          {items.map(({ index }) => {
-            const row = sorted[index];
-            const key = keys[index];
-            const isSelected = selectable && selected!.has(key);
-            const actions = rowActions?.(row);
-            const line = index > 0 ? "line-t" : "";
-            return (
-              <RowContextMenu key={key} actions={actions}>
+          </tbody>
+        )}
+        {items.map(({ index }) => {
+          const row = sorted[index];
+          const key = keys[index];
+          const isSelected = selectable && selected!.has(key);
+          const actions = rowActions?.(row);
+          const beginsGroup =
+            groupBy &&
+            (index === 0 || groupBy(row) !== groupBy(sorted[index - 1]));
+          const line = index > 0 && !beginsGroup ? "line-t" : "";
+          return (
+            <tbody
+              key={key}
+              data-index={index}
+              ref={virtual ? virtualizer.measureElement : undefined}
+            >
+              {beginsGroup && groupBy && (
+                <tr className="h-row bg-content">
+                  <th
+                    scope="rowgroup"
+                    colSpan={colSpan}
+                    className="line-b px-3 text-left"
+                  >
+                    {groupBy(row)}
+                  </th>
+                </tr>
+              )}
+              <RowContextMenu actions={actions}>
                 <tr
                   data-index={index}
-                  ref={virtual ? virtualizer.measureElement : undefined}
                   aria-rowindex={index + 2}
                   aria-selected={selectable ? isSelected : undefined}
                   data-selected={isSelected || undefined}
@@ -419,14 +486,16 @@ export function Table<T>({
                   )}
                 </tr>
               </RowContextMenu>
-            );
-          })}
-          {padBottom > 0 && (
+            </tbody>
+          );
+        })}
+        {padBottom > 0 && (
+          <tbody>
             <tr aria-hidden style={{ height: padBottom }}>
               <td colSpan={colSpan} />
             </tr>
-          )}
-        </tbody>
+          </tbody>
+        )}
       </table>
       {sorted.length === 0 && state}
     </div>
