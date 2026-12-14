@@ -5,15 +5,18 @@ import { ToolTab, NavRow } from "@/components/frame-kit";
 import { Pane, ToolRow } from "@/components/pane";
 import {
   CodeSquareIcon,
+  CopyIcon,
   DashboardIcon,
   KebabHorizontalIcon,
   PencilIcon,
+  SyncIcon,
 } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
 } from "@/components/dropdown-menu";
 import {
   hostActionsFor,
@@ -50,6 +53,7 @@ export function HostTools({ side }: { side: boolean }) {
     actions.filter((a) => a.tabType === type),
   );
   const others = actions.filter((a) => !primary.includes(a));
+  const hostTabs = tabs.list.filter((tab) => tab.host?.id === host.id);
   const tools = (
     <>
       <ToolTab
@@ -103,41 +107,52 @@ export function HostTools({ side }: { side: boolean }) {
             </button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent>
+        <DropdownMenuContent align="end">
           {others.map((action) => (
             <DropdownMenuItem key={action.id} onSelect={() => select(action)}>
+              <action.icon />
               {t(action.titleKey)}
             </DropdownMenuItem>
           ))}
-          {tabs.list
-            .filter((tab) => tab.host?.id === host.id)
-            .map((tab) => (
-              <DropdownMenuItem
-                key={tab.id}
-                onSelect={() => tabs.setActive(tab.id)}
-              >
-                {tab.customLabel ?? tab.label}
-              </DropdownMenuItem>
-            ))}
+          {hostTabs.length > 1 && (
+            <>
+              <DropdownMenuSeparator />
+              {hostTabs.map((tab) => (
+                <DropdownMenuItem
+                  key={tab.id}
+                  onSelect={() => tabs.setActive(tab.id)}
+                >
+                  {tab.customLabel ?? tab.label}
+                </DropdownMenuItem>
+              ))}
+            </>
+          )}
+          <DropdownMenuSeparator />
           <DropdownMenuItem
             onSelect={() =>
               tabs.connectHost(host, active.type, { forceNewTab: true })
             }
           >
+            <CopyIcon />
             {t("frame.duplicateTab")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => tabs.refresh(active.id)}>
+            <SyncIcon />
             {t("frame.reconnect")}
           </DropdownMenuItem>
           <ActionSlot
             slotId="tab.menu"
             when={{ tab: active, handle: tabs.handleFor(active.id) }}
             context={() => [tabs.handleFor(active.id), active]}
-            renderItem={(item, invoke) => (
-              <DropdownMenuItem onSelect={invoke}>
-                {t(item.titleKey)}
-              </DropdownMenuItem>
-            )}
+            renderItem={(item, invoke) =>
+              // Duplicate tab is above for every tool.
+              item.actionId === "terminal.duplicateTab" ? null : (
+                <DropdownMenuItem onSelect={invoke}>
+                  {item.icon && <item.icon />}
+                  {t(item.titleKey)}
+                </DropdownMenuItem>
+              )
+            }
           />
         </DropdownMenuContent>
       </DropdownMenu>
