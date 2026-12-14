@@ -539,7 +539,6 @@ export function HostsPanel({
                   </DropdownMenuCheckboxItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <div className="w-px self-stretch bg-border" />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -658,7 +657,6 @@ export function HostsPanel({
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <div className="w-px self-stretch bg-border" />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button

@@ -668,7 +668,9 @@ export function Facts({
       {items.map((child, i) => (
         <Fragment key={i}>
           {i > 0 && (
-            <span aria-hidden className="h-3 w-px shrink-0 bg-border" />
+            <span aria-hidden className="shrink-0 text-fg-dim">
+              |
+            </span>
           )}
           <span className="min-w-0 truncate">{child}</span>
         </Fragment>

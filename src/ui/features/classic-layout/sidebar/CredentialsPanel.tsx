@@ -203,7 +203,6 @@ export function CredentialsPanel({
                   </DropdownMenuCheckboxItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <div className="w-px self-stretch bg-border" />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button

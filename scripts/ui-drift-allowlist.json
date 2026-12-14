@@ -175,7 +175,7 @@
   },
   "src/ui/components/panel-layout.tsx": {
     "lucide": 1,
-    "scale": 41,
+    "scale": 40,
     "raw-length": 8,
     "arbitrary": 6,
     "uppercase": 2,
@@ -679,8 +679,8 @@
   },
   "src/ui/features/classic-layout/sidebar/CredentialsPanel.tsx": {
     "lucide": 1,
-    "scale": 27,
-    "line": 13,
+    "scale": 26,
+    "line": 12,
     "raw-color": 9,
     "motion": 2,
     "raw-length": 2,
@@ -775,8 +775,8 @@
   },
   "src/ui/features/classic-layout/sidebar/HostsPanel.tsx": {
     "lucide": 1,
-    "scale": 43,
-    "line": 13,
+    "scale": 41,
+    "line": 11,
     "raw-color": 10,
     "motion": 3,
     "raw-length": 5,

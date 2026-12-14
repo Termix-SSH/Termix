@@ -4496,6 +4496,7 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
         />
         <div
           className="relative min-h-0 w-full flex-1"
+          data-check-bg="skip"
           {...imageDropHandlers}
           style={{
             backgroundColor: backgroundImage ? "transparent" : backgroundColor,
