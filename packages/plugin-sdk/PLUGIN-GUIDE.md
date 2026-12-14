@@ -975,7 +975,7 @@ before, with the same look and theme.
   arrive as references back to the view. A private action runs only for your own frames, even when
   another plugin lists it in `uses`.
 - Not available in a frame: host badges, status indicators and editor toolbar items with a `component`
-  (use `useDot` or `useValue`). Layouts, themes and Sync are the shell itself: only an official plugin
+  (use `useValue`). Layouts, themes and Sync are the shell itself: only an official plugin
   with `ui:layout`, `ui:theme` or `sync:provide` runs in the page. Anyone else's stays in its frame, where
   `registerLayout` fails. Termix 27.1 removed the 26.11.3 switch that let community layouts and themes run
   in the page. Other plugins' parts work, see Other plugins' parts in a frame below.
@@ -1361,8 +1361,8 @@ checkedConfirmLabel? }` (Termix 26.11.3): keep the last `onChange` value and use
   only for a button or an activity like "working".
 - Config and log editors fill the rest of the view: `TextAreaField fill`, or `min-h-0 flex-1` on a log, never a
   fixed number of rows or a `max-h-[60vh]`.
-- Host row dots: report a problem with `registerHostBadge({ useDot })` instead of drawing a dot. The layout
-  merges every plugin's dots into one.
+- Host rows have no status dots from Termix 27.1: the name turns green when open and fades when offline.
+  `registerHostBadge({ useDot })` is still accepted and draws nothing, so show problems on your own page.
 - `termix-plugin validate` lists drift from these rules under `ui`. They are warnings, so fix what applies.
 - States and data: `StatusBadge` and `StatusDot` (pass a state like "running" and the color follows),
   `InfoGrid` for label and value pairs, `DataTable` for a plain table, `Pager` and `usePaged` under long lists.

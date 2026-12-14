@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import type { TermixApp } from "@/app-api";
 import { renderPlugin } from "@/plugin-host/testing-host";
-import { DataSlot } from "@/components/data-view/DataSlot";
+import { DataSlot, HostDataItems } from "@/components/data-view/DataSlot";
 import { setPermissionsForTesting } from "@/hooks/use-permissions";
 import {
   declareActionSlot,
@@ -246,5 +246,27 @@ describe("HostDataItems", () => {
       active: false,
     });
     await waitFor(() => expect(idle.values()["metrics.status"]).toBeNull());
+  });
+});
+
+describe("HostDataItems noDots", () => {
+  it("leaves out dot values and keeps the rest", async () => {
+    const value = dataReporter(() => [
+      { shape: "dot", tone: "bad", label: "down" },
+      { shape: "badge", label: "prod" },
+    ]);
+    const items = [{ id: "x", when: () => true, value }];
+    const shown = render(
+      <HostDataItems host={host as never} items={items} noDots />,
+    );
+    await waitFor(() => expect(shown.container.textContent).toBe("prod"));
+    expect(shown.container.querySelector("[data-data-dot]")).toBeNull();
+    shown.unmount();
+    const all = render(<HostDataItems host={host as never} items={items} />);
+    await waitFor(() =>
+      expect(
+        all.container.querySelector("[data-data-dot='bad']"),
+      ).not.toBeNull(),
+    );
   });
 });

@@ -21,6 +21,7 @@
 ### Changed
 
 - The Plugins page counts a plugin as running once it loads
+- In the host list an open host's name turns green and an offline host fades, with no extra status dots
 
 - The Docker image and desktop app no longer ship plugins. Old plugins that held no data stay off, and nothing is deleted
 - There is one Docker image. The -full and -minimal tags (like latest-full) now point at it, so compose files need no change

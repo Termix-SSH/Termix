@@ -320,14 +320,8 @@ export function createFrameApp(host: FrameAppHost): {
           `${pluginId}: a framed plugin's host badge can only be a dot or a value (useDot, useValue)`,
         );
       }
+      // useDot is still accepted but core 27.1+ draws no host dots.
       const hooks: HookSpec[] = [];
-      if (badge.useDot) {
-        hooks.push({
-          key: `badge:${badge.id}:dot`,
-          use: badge.useDot,
-          perHost: true,
-        });
-      }
       if (badge.useValue) {
         hooks.push({
           key: `badge:${badge.id}:value`,
@@ -341,7 +335,6 @@ export function createFrameApp(host: FrameAppHost): {
           id: badge.id,
           when: badge.when,
           order: badge.order,
-          dotKey: badge.useDot ? `badge:${badge.id}:dot` : undefined,
           valueKey: badge.useValue ? `badge:${badge.id}:value` : undefined,
         },
         { hooks },

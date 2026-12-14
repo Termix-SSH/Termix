@@ -20,7 +20,9 @@ const {
   hostBadgesMock,
   uiPrefsMock,
   invokeActionMock,
+  hostStatusMock,
 } = vi.hoisted(() => ({
+  hostStatusMock: vi.fn<() => string | null>(() => null),
   uiPrefsMock: vi.fn<() => Record<string, unknown>>(() => ({})),
   invokeActionMock: vi.fn<(...args: unknown[]) => Promise<unknown>>(
     async () => undefined,
@@ -45,7 +47,7 @@ vi.mock("@/sidebar/host-contributions", async (importOriginal) => ({
 }));
 vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useHostStatus: () => null,
+  useHostStatus: () => hostStatusMock(),
   useServerStatus: () => ({
     getStatus: () => "online",
     initialLoadComplete: true,
@@ -107,6 +109,10 @@ import {
 } from "@/features/classic-layout/sidebar/tree/HostItem/HostItem";
 import { setHostRows } from "@/features/classic-layout/sidebar/tree/host-bar-actions";
 import { defaultHostRowFields } from "@/types/host-sidebar-preferences";
+import {
+  HostRowFrameContext,
+  type HostRowFrame,
+} from "@/shell/frame/host-row-frame";
 
 const baseHost: Host = {
   id: "1",
@@ -158,6 +164,7 @@ afterEach(() => {
   markTabSurfaceUsedMock.mockClear();
   preloadTabSurfaceMock.mockClear();
   hostBadgesMock.mockReset().mockReturnValue([]);
+  hostStatusMock.mockReset().mockReturnValue(null);
   uiPrefsMock.mockReset().mockReturnValue({});
   invokeActionMock.mockReset().mockResolvedValue(undefined);
   localStorage.removeItem(LOCAL_ADAPTIVE_PREFERENCES_KEY);
@@ -896,4 +903,68 @@ describe("HostItem host page tools", () => {
       await act(async () => {});
       expect(onOpenTab).toHaveBeenCalledWith("docker", expect.anything());
     }));
+});
+
+describe("HostItem open mark", () => {
+  function renderOpen(frame: Partial<HostRowFrame>) {
+    const value: HostRowFrame = {
+      openCount: () => 1,
+      activate: () => true,
+      close: noop,
+      showClose: false,
+      openInTree: true,
+      osLogos: true,
+      pluginBadges: true,
+      ...frame,
+    };
+    return render(
+      <HostRowFrameContext.Provider value={value}>
+        <HostItem
+          host={baseHost}
+          onOpenTab={noop}
+          onEditHost={noop}
+          onShareHost={noop}
+          onDelete={noop}
+          onDuplicate={noop}
+          density="compact"
+        />
+      </HostRowFrameContext.Provider>,
+    );
+  }
+
+  it("turns an open host's name green instead of adding a second dot", () => {
+    renderOpen({});
+    const name = screen.getByText("web-01");
+    expect(name.getAttribute("data-open")).toBe("true");
+    expect(name.className).toContain("text-ok");
+    expect(screen.queryByTestId("host-open-mark")).toBeNull();
+  });
+
+  it("leaves the name plain when the mark is off or the host is closed", () => {
+    hostStatusMock.mockReturnValue("online");
+    renderOpen({ openInTree: false });
+    expect(screen.getByText("web-01").getAttribute("data-open")).toBeNull();
+    cleanup();
+    renderOpen({ openCount: () => 0 });
+    const name = screen.getByText("web-01");
+    expect(name.className).toContain("text-foreground");
+    expect(name.getAttribute("data-offline")).toBeNull();
+  });
+
+  it("fades an offline host and draws no status dot", () => {
+    hostStatusMock.mockReturnValue("offline");
+    renderOpen({ openCount: () => 0 });
+    const name = screen.getByText("web-01");
+    expect(name.getAttribute("data-offline")).toBe("true");
+    expect(name.className).toContain("text-muted-foreground");
+    expect(screen.queryByTestId("host-dot")).toBeNull();
+  });
+
+  it("keeps an open host green even while its status says offline", () => {
+    hostStatusMock.mockReturnValue("offline");
+    renderOpen({});
+    const name = screen.getByText("web-01");
+    expect(name.getAttribute("data-open")).toBe("true");
+    expect(name.getAttribute("data-offline")).toBeNull();
+  });
 });

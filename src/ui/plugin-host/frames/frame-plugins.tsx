@@ -1345,9 +1345,6 @@ export async function startFramedPlugin(
           id: data.id,
           order: data.order,
           when: m("when", false),
-          useDot: data.dotKey
-            ? hostTableValue(pluginId, String(data.dotKey), useNeed)
-            : undefined,
           useValue: data.valueKey
             ? hostTableValue(pluginId, String(data.valueKey), useNeed)
             : undefined,

@@ -1,4 +1,3 @@
-import { StatusDot } from "@/components/status";
 import { RowEndButton } from "@/components/frame-kit";
 /* eslint-disable react-refresh/only-export-components */
 import { HostLeadingIcon as LeadingIcon } from "@/sidebar/HostLeadingIcon";
@@ -68,7 +67,6 @@ import {
 } from "@/shell/split/split-targets";
 import { MAX_PANES } from "@/shell/split/split-tree";
 import { PluginComponent } from "@/plugin-host/component-registry";
-import { HostDotGroup } from "@/sidebar/HostDotGroup";
 import { usePluginUiPreferences, useTranslation } from "@/app-api";
 import {
   HOST_PAGE_TAB,
@@ -329,6 +327,9 @@ export function HostItem({
   }>();
   const frame = useHostRowFrame();
   const openCount = frame?.openCount(host.id) ?? 0;
+  // An open host gets a green name, so the row keeps one status dot.
+  const markOpen =
+    openCount > 0 && !!frame?.openInTree && frame.searchHostId !== host.id;
   const showOsLogo = frame?.osLogos ?? true;
   const showPluginBadges = frame?.pluginBadges ?? true;
   const badges = hostBadgesFor(useHostBadges(), host);
@@ -346,6 +347,8 @@ export function HostItem({
     useHostStatus(Number(host.id), statusCheckOn) ?? "offline";
   const statusLoading = availability === "unknown";
   const isOnline = availability === "online";
+  // Offline hosts fade, like layout A; there is no separate status dot.
+  const dimmed = statusCheckOn && availability === "offline" && !markOpen;
   const previousAvailability = useRef(availability);
   const [statusLocking, setStatusLocking] = useState(false);
 
@@ -1181,13 +1184,15 @@ export function HostItem({
   const hostBadges = (
     <>
       {statusIndicators.length > 0 && (
-        <HostDataItems host={host} items={statusIndicators} className="gap-1" />
+        <HostDataItems
+          host={host}
+          items={statusIndicators}
+          className="gap-1"
+          noDots
+        />
       )}
       {rowFields.showBadges && showPluginBadges && (
-        <HostDataItems host={host} items={badges} className="gap-1" />
-      )}
-      {rowFields.showBadges && showPluginBadges && (
-        <HostDotGroup host={host} badges={badges} />
+        <HostDataItems host={host} items={badges} className="gap-1" noDots />
       )}
       {rowFields.showSharedBadge && host.isShared && (
         <TooltipProvider delayDuration={300}>
@@ -1442,7 +1447,11 @@ export function HostItem({
       )}
 
       {!isCompact && showOsLogo && (
-        <LeadingIcon host={host} size="large" className="ml-2 self-center" />
+        <LeadingIcon
+          host={host}
+          size="large"
+          className={`ml-2 self-center ${dimmed ? "opacity-40" : ""}`}
+        />
       )}
       <div
         className={`flex flex-col flex-1 min-w-0 ${tokens.rowPadding} ${isCompact ? "" : "gap-[3.5px]"}`}
@@ -1478,13 +1487,17 @@ export function HostItem({
               {selected && <Check className="size-2 text-background" />}
             </div>
           )}
-          {isCompact && showOsLogo && <LeadingIcon host={host} />}
+          {isCompact && showOsLogo && (
+            <LeadingIcon host={host} className={dimmed ? "opacity-40" : ""} />
+          )}
           <TooltipProvider delayDuration={300}>
             {/* Hidden while the host menu is open so it never covers it. */}
             <Tooltip open={isMenuOpen ? false : undefined}>
               <TooltipTrigger asChild>
                 <span
-                  className={`${tokens.nameTextSize} font-semibold truncate text-foreground leading-none tracking-tight`}
+                  data-open={markOpen || undefined}
+                  data-offline={dimmed || undefined}
+                  className={`${tokens.nameTextSize} font-semibold truncate ${markOpen ? "text-ok" : dimmed ? "text-muted-foreground" : "text-foreground"} leading-none tracking-tight`}
                 >
                   {host.name}
                 </span>
@@ -1511,11 +1524,6 @@ export function HostItem({
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
-          {openCount > 0 && frame?.openInTree && (
-            <span data-testid="host-open-mark">
-              <StatusDot tone="ok" title={t("frame.connected")} />
-            </span>
-          )}
           {rowFields.showPinIcon && host.pin && (
             <Pin className="size-2.5 text-accent-brand/50 shrink-0" />
           )}

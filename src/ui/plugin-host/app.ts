@@ -28,7 +28,6 @@ import {
   registerHostAction,
   registerHostBadge,
   registerHostIcon,
-  hostDotReporter,
   registerHostEditorToolbarItem,
   registerHostStatusIndicator,
   registerHostContextMenuItem,
@@ -445,9 +444,6 @@ export function createPluginApp(
           when: hostCallback(badge.when) as never,
           component: badge.component
             ? (scoped(badge.component) as never)
-            : undefined,
-          dot: badge.useDot
-            ? (scoped(hostDotReporter(badge.useDot)) as never)
             : undefined,
           value: hostValue(badge.useValue, ["badge", "dot", "text"]),
           order: badge.order,
