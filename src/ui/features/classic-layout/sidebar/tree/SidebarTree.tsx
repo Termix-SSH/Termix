@@ -73,6 +73,7 @@ import {
   rowKey,
   rowKind,
   ROOT_PARENT,
+  pathToHost,
 } from "./visible-rows";
 import { openFoldersFromOriginal } from "../../retired-layout-storage";
 import { RESOURCE_ROW_EXTRA, rendersResourceRow } from "./row-metrics";
@@ -149,6 +150,8 @@ export function SidebarTree({
   // ones above still come from the host sidebar preferences blob.
   const { showResourceBars, showStatusStripes, rowActions } =
     useAreaPreferences("hostList");
+  const revealRef = useRef<string | null>(null);
+  const [revealTick, setRevealTick] = useState(0);
   const [openFolders, setOpenFolders] = useState<Set<string>>(() => {
     try {
       const saved = localStorage.getItem("hostOpenFolders");
@@ -600,13 +603,37 @@ export function SidebarTree({
       persistClosedHostParents(closedHosts);
       setClosedHostParents(closedHosts);
     };
+    // Unfolds the folders and parent hosts above a host, like one just opened.
+    const reveal = (event: Event) => {
+      const hostId = (event as CustomEvent<unknown>).detail;
+      if (typeof hostId !== "string") return;
+      const path = pathToHost(children, hostId);
+      if (!path) return;
+      revealRef.current = hostId;
+      setRevealTick((n) => n + 1);
+      setOpenFolders((prev) => {
+        if (path.folders.every((folder) => prev.has(folder))) return prev;
+        const next = new Set([...prev, ...path.folders]);
+        persistOpenFolders(next);
+        return next;
+      });
+      setClosedHostParents((prev) => {
+        const keys = path.parents.map(hostExpandKey);
+        if (!keys.some((key) => prev.has(key))) return prev;
+        const next = new Set([...prev].filter((key) => !keys.includes(key)));
+        persistClosedHostParents(next);
+        return next;
+      });
+    };
     window.addEventListener("hosts:create-folder", openCreate);
     window.addEventListener("hosts:expand-all", expandAll);
     window.addEventListener("hosts:collapse-all", collapseAll);
+    window.addEventListener("hosts:reveal", reveal);
     return () => {
       window.removeEventListener("hosts:create-folder", openCreate);
       window.removeEventListener("hosts:expand-all", expandAll);
       window.removeEventListener("hosts:collapse-all", collapseAll);
+      window.removeEventListener("hosts:reveal", reveal);
     };
   }, [children]);
 
@@ -938,6 +965,17 @@ export function SidebarTree({
   useEffect(() => {
     if (speedSearch.open) speedSearch.inputRef.current?.focus();
   }, [speedSearch.open, speedSearch.inputRef]);
+  // Scrolls to a host the tree just unfolded for.
+  useEffect(() => {
+    const hostId = revealRef.current;
+    if (!hostId) return;
+    const index = visibleRows.findIndex(
+      (row) => !isFolder(row.item) && String(row.item.id) === hostId,
+    );
+    if (index < 0) return;
+    revealRef.current = null;
+    virtualizer.scrollToIndex(index, { align: "auto" });
+  }, [revealTick, visibleRows, virtualizer]);
   const activeMatchIndex = activeMatch?.index;
   useEffect(() => {
     if (speedSearch.open && activeMatchIndex !== undefined)

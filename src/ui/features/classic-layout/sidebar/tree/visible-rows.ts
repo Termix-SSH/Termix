@@ -216,3 +216,27 @@ export function collectOrderableRows(
   }
   return out;
 }
+
+/**
+ * The folders and parent hosts above a host, outermost first, so the tree can
+ * unfold down to it. Null when the host is not in the tree.
+ */
+export function pathToHost(
+  children: (Host | HostFolder)[],
+  hostId: string,
+): { folders: string[]; parents: Host[] } | null {
+  for (const child of children) {
+    if (isFolder(child)) {
+      const inner = pathToHost(child.children, hostId);
+      if (!inner) continue;
+      const path = child.path ?? child.name;
+      return path.startsWith("__group__:")
+        ? inner
+        : { ...inner, folders: [path, ...inner.folders] };
+    }
+    if (String(child.id) === hostId) return { folders: [], parents: [] };
+    const inner = pathToHost(child.childHosts ?? [], hostId);
+    if (inner) return { ...inner, parents: [child, ...inner.parents] };
+  }
+  return null;
+}

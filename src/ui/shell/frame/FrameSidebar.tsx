@@ -65,6 +65,14 @@ export function FrameSidebar({
   useEffect(() => {
     if (active?.host) last.current.set(active.host.id, active.id);
   }, [active]);
+  // The tree is the tab list, so the host in front is never left folded away.
+  const frontHostId = active?.host?.id;
+  useEffect(() => {
+    if (frontHostId)
+      window.dispatchEvent(
+        new CustomEvent("hosts:reveal", { detail: String(frontHostId) }),
+      );
+  }, [frontHostId]);
   const tabList = tabs.list;
   const openByHost = useMemo(() => {
     const groups = new Map<string, typeof tabList>();
@@ -193,7 +201,7 @@ export function FrameSidebar({
         </DropdownMenu>
       </div>
       {!query && !isMobile && (
-        <div className="max-h-dialog overflow-y-auto">
+        <div className="max-h-2/5 shrink-0 overflow-y-auto">
           <PageList
             onlyMenu={layout.pageList === "button"}
             showOpen={layout.openInTree}

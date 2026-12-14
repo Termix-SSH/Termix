@@ -7,6 +7,7 @@ import {
   rowKey,
   rowKind,
   ROOT_PARENT,
+  pathToHost,
 } from "@/features/classic-layout/sidebar/tree/visible-rows";
 
 function host(id: string, name: string): Host {
@@ -202,5 +203,36 @@ describe("buildReorderRows", () => {
     expect(buildReorderRows([{ item: host("5", "loose") }])[0].parentKey).toBe(
       ROOT_PARENT,
     );
+  });
+});
+
+describe("pathToHost", () => {
+  const zeus = { ...host("2", "zeus"), childHosts: [host("9", "testing")] };
+  const tree: (Host | HostFolder)[] = [
+    host("1", "root-host"),
+    {
+      name: "__group__:tag",
+      path: "__group__:tag",
+      children: [
+        {
+          name: "homelab",
+          path: "homelab",
+          children: [
+            { name: "inner", path: "homelab/inner", children: [zeus] },
+          ],
+        },
+      ],
+    } as HostFolder,
+  ];
+
+  it("lists the folders and parent hosts above a host", () => {
+    const path = pathToHost(tree, "9");
+    expect(path?.folders).toEqual(["homelab", "homelab/inner"]);
+    expect(path?.parents.map((h) => h.id)).toEqual(["2"]);
+  });
+
+  it("is empty for a top level host and null for a missing one", () => {
+    expect(pathToHost(tree, "1")).toEqual({ folders: [], parents: [] });
+    expect(pathToHost(tree, "404")).toBeNull();
   });
 });

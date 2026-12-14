@@ -92,9 +92,16 @@ export function HostTools({ side }: { side: boolean }) {
       ))}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button aria-label={t("frame.moreTools")} className="px-2">
-            <KebabHorizontalIcon />
-          </button>
+          {side ? (
+            <NavRow
+              icon={<KebabHorizontalIcon />}
+              label={t("frame.moreTools")}
+            />
+          ) : (
+            <button aria-label={t("frame.moreTools")} className="px-2">
+              <KebabHorizontalIcon />
+            </button>
+          )}
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           {others.map((action) => (
@@ -137,7 +144,7 @@ export function HostTools({ side }: { side: boolean }) {
       <div
         className={
           side
-            ? "flex h-tool-row items-center"
+            ? "flex h-tool-row items-center px-1"
             : "ml-auto flex h-full items-center"
         }
       >
