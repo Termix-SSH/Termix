@@ -155,8 +155,24 @@ interface Registration {
   data: Record<string, unknown>;
   dispose: () => void;
   memos: Map<string, (...args: unknown[]) => unknown>;
-  refreshTimer: ReturnType<typeof setTimeout> | null;
+  /** A redraw is queued on the shared timer. */
+  refreshQueued: boolean;
   refreshes: number[];
+}
+
+/**
+ * Redraws from every frame share one timer, so answers that land together
+ * re-register in one task and React draws the host rows once, not once per
+ * plugin.
+ */
+const queuedRedraws: Array<() => void> = [];
+let redrawTimer: ReturnType<typeof setTimeout> | null = null;
+function queueRedraw(run: () => void): void {
+  queuedRedraws.push(run);
+  redrawTimer ??= setTimeout(() => {
+    redrawTimer = null;
+    for (const next of queuedRedraws.splice(0)) next();
+  }, 30);
 }
 
 interface LiveFrame {
@@ -1218,7 +1234,7 @@ export async function startFramedPlugin(
   };
 
   const scheduleRefresh = (record: Registration) => {
-    if (record.refreshTimer) return;
+    if (record.refreshQueued) return;
     const now = Date.now();
     record.refreshes = record.refreshes.filter((time) => now - time < 1000);
     if (record.refreshes.length >= REFRESH_LIMIT) {
@@ -1231,13 +1247,15 @@ export async function startFramedPlugin(
       return;
     }
     record.refreshes.push(now);
-    record.refreshTimer = setTimeout(() => {
-      record.refreshTimer = null;
-      if (![...registrations.values()].includes(record)) return;
+    record.refreshQueued = true;
+    queueRedraw(() => {
+      if (!record.refreshQueued) return;
+      record.refreshQueued = false;
+      if (disposed || registrations.get(record.rid) !== record) return;
       // Registering the same id again replaces it, so lists redraw with the
       // answers the frame just gave.
       record.dispose = replay(record);
-    }, 30);
+    });
   };
 
   const fit = (
@@ -1523,7 +1541,7 @@ export async function startFramedPlugin(
       data: decodeLazy(rid, entry.data),
       dispose: () => {},
       memos: new Map(),
-      refreshTimer: null,
+      refreshQueued: false,
       refreshes: [],
     };
     try {
@@ -1540,7 +1558,7 @@ export async function startFramedPlugin(
     const record = registrations.get(rid);
     if (!record) return;
     registrations.delete(rid);
-    if (record.refreshTimer) clearTimeout(record.refreshTimer);
+    record.refreshQueued = false;
     try {
       record.dispose();
     } catch {
@@ -1564,9 +1582,7 @@ export async function startFramedPlugin(
     setFrameDemand(pluginId, null);
     abortBoot?.(new Error("Plugin stopped"));
     stopFrame();
-    for (const record of registrations.values()) {
-      if (record.refreshTimer) clearTimeout(record.refreshTimer);
-    }
+    for (const record of registrations.values()) record.refreshQueued = false;
     registrations.clear();
     handle.dispose();
     clearFrameValues(pluginId);
