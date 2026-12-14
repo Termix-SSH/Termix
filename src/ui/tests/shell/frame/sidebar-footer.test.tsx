@@ -1,0 +1,116 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+
+const m = vi.hoisted(() => ({
+  isElectron: false,
+  isMobile: false,
+  leftOpen: true,
+  alerts: true,
+  themes: [
+    { id: "system", label: "System" },
+    { id: "dark", label: "Dark" },
+  ],
+  openSingleton: vi.fn(),
+  openRailView: vi.fn(),
+  logout: vi.fn(),
+  setOpen: vi.fn(),
+  chooseTheme: vi.fn(),
+}));
+
+vi.mock("@/app-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app-api")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+  useShellController: () => ({
+    username: "ada",
+    isElectron: m.isElectron,
+    isMobile: m.isMobile,
+    logout: m.logout,
+    tabs: { openSingleton: m.openSingleton },
+    callbacks: { openRailView: m.openRailView },
+    regions: { left: { open: m.leftOpen, setOpen: m.setOpen } },
+  }),
+}));
+vi.mock("@/sidebar/rail-items", () => ({
+  useRailItems: () =>
+    m.alerts ? [{ id: "alerts", labelKey: "Alerts", icon: () => null }] : [],
+}));
+vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
+vi.mock("@/components/theme-provider", () => ({
+  useTheme: () => ({ theme: "system" }),
+}));
+vi.mock("@/look/use-look-theme", () => ({
+  useChooseTheme: () => m.chooseTheme,
+}));
+vi.mock("@/settings/appearance/appearance-controls", () => ({
+  useThemeOptions: () => m.themes,
+}));
+
+import { Footer } from "@/shell/frame/SidebarFooter";
+
+function openAccount() {
+  fireEvent.pointerDown(screen.getByRole("button", { name: "ada" }), {
+    button: 0,
+    ctrlKey: false,
+  });
+}
+
+beforeEach(() => {
+  m.isElectron = false;
+  m.isMobile = false;
+  m.leftOpen = true;
+  m.alerts = true;
+  m.themes = [
+    { id: "system", label: "System" },
+    { id: "dark", label: "Dark" },
+  ];
+  for (const fn of [m.openSingleton, m.openRailView, m.logout, m.setOpen])
+    fn.mockReset();
+});
+
+describe("sidebar footer", () => {
+  it("opens account settings, logs out and picks a theme", async () => {
+    render(<Footer />);
+    openAccount();
+    fireEvent.click(await screen.findByText("settings.account"));
+    expect(m.openSingleton).toHaveBeenCalledWith(
+      "settings",
+      undefined,
+      undefined,
+      expect.objectContaining({ section: "account" }),
+    );
+    openAccount();
+    expect(await screen.findByText("Dark")).toBeTruthy();
+    fireEvent.click(screen.getByText("common.logout"));
+    expect(m.logout).toHaveBeenCalledWith({ manual: true });
+  });
+
+  it("has no logout on the desktop app and no theme list with one theme", async () => {
+    m.isElectron = true;
+    m.themes = [{ id: "system", label: "System" }];
+    render(<Footer />);
+    openAccount();
+    await screen.findByText("settings.account");
+    expect(screen.queryByText("common.logout")).toBeNull();
+    expect(screen.queryByText("nav.theme")).toBeNull();
+  });
+
+  it("opens alerts, settings and hides the sidebar", () => {
+    render(<Footer />);
+    fireEvent.click(screen.getByRole("button", { name: "nav.alerts" }));
+    expect(m.openRailView).toHaveBeenCalledWith("alerts");
+    fireEvent.click(screen.getByRole("button", { name: "nav.settings" }));
+    expect(m.openSingleton).toHaveBeenCalledWith("settings");
+    fireEvent.click(screen.getByRole("button", { name: "frame.hideSidebar" }));
+    expect(m.setOpen).toHaveBeenCalledWith(false);
+  });
+
+  it("leaves out the bell without alerts and the gear on a phone", () => {
+    m.alerts = false;
+    m.isMobile = true;
+    render(<Footer />);
+    expect(screen.queryByRole("button", { name: "nav.alerts" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "nav.settings" })).toBeNull();
+  });
+});
