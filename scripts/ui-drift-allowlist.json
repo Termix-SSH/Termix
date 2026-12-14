@@ -1232,12 +1232,6 @@
     "scale": 6,
     "raw-color": 4
   },
-  "src/ui/features/file-manager/components/DownloadProgressToast.tsx": {
-    "lucide": 1,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "scale": 5
-  },
   "src/ui/features/file-manager/components/DraggableWindow.tsx": {
     "lucide": 1,
     "line": 11,
@@ -1268,14 +1262,6 @@
     "raw-color": 2,
     "raw-length": 1,
     "line": 1
-  },
-  "src/ui/features/file-manager/components/LocalTransferProgressToast.tsx": {
-    "raw-length": 1,
-    "arbitrary": 2,
-    "scale": 12,
-    "raw-color": 3,
-    "line": 3,
-    "motion": 2
   },
   "src/ui/features/file-manager/components/MarkdownRenderer.tsx": {
     "scale": 26,
@@ -1321,12 +1307,6 @@
     "motion": 1,
     "scale": 1
   },
-  "src/ui/features/file-manager/components/TransferProgressToast.tsx": {
-    "lucide": 1,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "scale": 7
-  },
   "src/ui/features/file-manager/components/TransferToHostDialog.tsx": {
     "lucide": 1,
     "scale": 66,
@@ -1336,12 +1316,6 @@
     "raw-color": 10,
     "uppercase": 11,
     "motion": 7
-  },
-  "src/ui/features/file-manager/components/UploadProgressToast.tsx": {
-    "lucide": 1,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "scale": 7
   },
   "src/ui/features/file-manager/homepage/FileManagerWidget.tsx": {
     "lucide": 1,
@@ -1357,9 +1331,6 @@
   },
   "src/ui/features/file-manager/index.tsx": {
     "lucide": 1
-  },
-  "src/ui/features/file-manager/transferProgressMonitor.tsx": {
-    "scale": 1
   },
   "src/ui/features/homepage/ServiceLinksCard.tsx": {
     "lucide": 1,

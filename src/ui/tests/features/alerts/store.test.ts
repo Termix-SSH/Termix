@@ -4,6 +4,7 @@ import {
   parseServerSentEvents,
 } from "@/features/alerts/store";
 import { shouldPopUp } from "@/features/alerts/popups";
+import { createUserEventsClient } from "@/lib/user-events";
 import {
   configFrom,
   parseHeaders,
@@ -55,13 +56,18 @@ describe("parseServerSentEvents", () => {
 describe("createAlertsStore", () => {
   it("follows the unread count and hands on each alert once as new", async () => {
     const first = item(7, "critical");
+    const topics: string[][] = [];
     const store = createAlertsStore({
-      connect: async () =>
-        streaming([
-          'event: unread\ndata: {"count":3}\n\n',
-          `event: item\ndata: ${JSON.stringify(first)}\n\n`,
-          `event: item\ndata: ${JSON.stringify({ ...first, deliveries: [] })}\n\n`,
-        ]),
+      events: createUserEventsClient({
+        connect: async (asked) => {
+          topics.push(asked);
+          return streaming([
+            'event: unread\ndata: {"count":3}\n\n',
+            `event: item\ndata: ${JSON.stringify(first)}\n\n`,
+            `event: item\ndata: ${JSON.stringify({ ...first, deliveries: [] })}\n\n`,
+          ]);
+        },
+      }),
       loadUnread: async () => 0,
     });
     const seen: Array<[number, boolean]> = [];
@@ -77,14 +83,17 @@ describe("createAlertsStore", () => {
       [7, false],
     ]);
     expect(store.version()).toBe(2);
+    expect(topics[0]).toEqual(["alerts"]);
   });
 
   it("falls back to the count route while the stream is down", async () => {
     const loadUnread = vi.fn(async () => 5);
     const store = createAlertsStore({
-      connect: async () => new Response("", { status: 503 }),
+      events: createUserEventsClient({
+        connect: async () => new Response("", { status: 503 }),
+        retryMs: 10_000,
+      }),
       loadUnread,
-      retryMs: 10_000,
     });
     store.start();
     await vi.waitFor(() => expect(store.unread()).toBe(5));

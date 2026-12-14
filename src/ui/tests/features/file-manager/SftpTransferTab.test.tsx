@@ -25,7 +25,7 @@ const api = vi.hoisted(() => ({
   getTransferProgressPercent: vi.fn(() => undefined),
   renameSSHItem: vi.fn(),
   transferToHost: vi.fn(),
-  beginTransferProgressMonitoring: vi.fn(),
+  waitForTransfer: vi.fn(),
 }));
 
 vi.mock("@/features/file-manager/api/transfer-api", () => ({
@@ -47,12 +47,8 @@ vi.mock("@/features/file-manager/api/ssh-file-operations-api", () => ({
   renameSSHItem: api.renameSSHItem,
 }));
 
-vi.mock("@/features/file-manager/transferProgressMonitor", () => ({
-  beginTransferProgressMonitoring: api.beginTransferProgressMonitoring,
-}));
-
-vi.mock("@/features/file-manager/transferMetricsFormat", () => ({
-  createFormatTransferMetrics: () => () => "",
+vi.mock("@/features/file-manager/lib/file-jobs", () => ({
+  waitForTransfer: api.waitForTransfer,
 }));
 
 vi.mock("@/app-api", async (importOriginal) => ({
@@ -123,13 +119,10 @@ beforeEach(() => {
     }),
   );
   api.transferToHost.mockResolvedValue({ transferId: "transfer-1" });
-  api.beginTransferProgressMonitoring.mockReturnValue({
-    toastId: "toast-1",
-    waitForCompletion: Promise.resolve({
-      transferId: "transfer-1",
-      status: "success",
-      phase: "transferring",
-    }),
+  api.waitForTransfer.mockResolvedValue({
+    transferId: "transfer-1",
+    status: "success",
+    phase: "transferring",
   });
 });
 

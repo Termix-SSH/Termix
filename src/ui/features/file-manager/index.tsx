@@ -19,7 +19,6 @@ import {
   type WidgetDefinition,
 } from "./homepage/homepage.js";
 import { FileManagerWidgetEditForm } from "./homepage/FileManagerWidgetEditForm.tsx";
-import { startTransferMonitor } from "./TransferMonitor.tsx";
 import { setFileManagerApp } from "./api/client";
 import { FtpHostSection } from "./FtpHostSection.tsx";
 import { SmbHostSection, WebdavHostSection } from "./RemoteHostSections.tsx";
@@ -271,7 +270,4 @@ export function activate(app: TermixApp): void {
     host: PluginHostRecord | null,
     filePath: string,
   ) => openEditorAction(app, host, filePath)) as never);
-
-  const stopTransferMonitor = startTransferMonitor(app.t);
-  app.onDispose(stopTransferMonitor);
 }

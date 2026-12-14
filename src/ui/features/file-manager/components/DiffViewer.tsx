@@ -3,7 +3,7 @@ import React, { lazy, Suspense, useState, useEffect } from "react";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
 import { toast } from "sonner";
-import { DownloadProgressToast } from "./DownloadProgressToast";
+import { runDownloadJob } from "../lib/file-jobs";
 import { useTranslation } from "@/app-api";
 import {
   Download,
@@ -139,61 +139,26 @@ export function DiffViewer({
   };
 
   const handleDownloadFile = async (file: FileItem) => {
-    const controller = new AbortController();
-    const cancel = {
-      label: t("fileManager.cancel"),
-      onClick: () => controller.abort(),
-    };
-    const toastId = toast.loading(
-      <DownloadProgressToast t={t} fileName={file.name} loaded={0} />,
-      { duration: Infinity, cancel },
-    );
     try {
-      await ensureSSHConnection();
-      controller.signal.throwIfAborted();
-      const how = await downloadSSHFileStream(
-        sshSessionId,
-        file.path,
-        ({ loaded, total }) => {
-          if (controller.signal.aborted) return;
-          toast.loading(
-            <DownloadProgressToast
-              t={t}
-              fileName={file.name}
-              loaded={loaded}
-              total={total}
-            />,
-            { id: toastId, duration: Infinity, cancel },
+      await runDownloadJob({
+        name: file.name,
+        run: async (onProgress, signal) => {
+          await ensureSSHConnection();
+          signal.throwIfAborted();
+          await downloadSSHFileStream(
+            sshSessionId,
+            file.path,
+            onProgress,
+            signal,
           );
         },
-        controller.signal,
-      );
-      toast.success(
-        t(
-          how === "browser"
-            ? "fileManager.downloadStarted"
-            : "fileManager.downloadFileSuccess",
-          { name: file.name },
-        ),
-        {
-          id: toastId,
-          duration: undefined,
-        },
-      );
+      });
     } catch (error: unknown) {
-      if (controller.signal.aborted) {
-        toast.info(t("fileManager.localTransferCancelled"), {
-          id: toastId,
-          duration: undefined,
-        });
-        return;
-      }
       const err = error as { message?: string };
       toast.error(
         t("fileManager.downloadFileFailed") +
           ": " +
           (err.message || t("fileManager.unknownError")),
-        { id: toastId, duration: undefined },
       );
     }
   };

@@ -43,8 +43,6 @@ import {
   useWindowManager,
 } from "./components/WindowManager.tsx";
 import { FileWindow } from "./components/FileWindow.tsx";
-import { DownloadProgressToast } from "./components/DownloadProgressToast.tsx";
-import { UploadProgressToast } from "./components/UploadProgressToast.tsx";
 import { DiffWindow } from "./components/DiffWindow.tsx";
 import { PropertiesWindow } from "./components/PropertiesWindow.tsx";
 import { getDirectorySizes } from "./api/properties-api";
@@ -147,8 +145,7 @@ import {
   markFilePreviewUsed,
   preloadFilePreview,
 } from "./file-preview-preload";
-import { beginTransferProgressMonitoring } from "./transferProgressMonitor.tsx";
-import { createFormatTransferMetrics } from "./transferMetricsFormat.ts";
+import { startFileJob, waitForTransfer } from "./lib/file-jobs";
 import {
   ArchiveProgress,
   type ArchiveProgressState,
@@ -210,10 +207,6 @@ function FileManagerContent({
 }: FileManagerProps) {
   const { openWindow } = useWindowManager();
   const { t } = useTranslation();
-  const formatTransferMetrics = useMemo(
-    () => createFormatTransferMetrics(t),
-    [t],
-  );
   const confirm = useConfirm();
   const userSettings = useSettings("user").values;
   const confirmBeforeTrash = userSettings.confirmBeforeTrash !== false;
@@ -1646,36 +1639,22 @@ function FileManagerContent({
     if (files.length === 0 && emptyDirs.length === 0) return;
     const controller = new AbortController();
     const totalBytes = files.reduce((n, f) => n + f.file.size, 0);
-    const toastId = toast.loading(null, { duration: Infinity });
+    const job = startFileJob({
+      kind: "upload",
+      name: files[0]?.file.name ?? "",
+      count: files.length,
+      hostId: currentHost?.id,
+      stop: () => controller.abort(),
+    });
     const sent = new Map<string, number>();
-    let doneFiles = 0;
-    let lastLoaded = 0;
-    let lastTime = Date.now();
-    let mbPerSec: number | undefined;
 
     const render = () => {
       if (controller.signal.aborted) return;
       let loaded = 0;
       for (const v of sent.values()) loaded += v;
-      const now = Date.now();
-      if (now - lastTime >= 500) {
-        mbPerSec =
-          ((loaded - lastLoaded) / (now - lastTime) / 1024 / 1024) * 1000;
-        lastLoaded = loaded;
-        lastTime = now;
-      }
-      toast.loading(
-        <UploadProgressToast
-          t={t}
-          doneFiles={doneFiles}
-          totalFiles={files.length}
-          loaded={loaded}
-          total={totalBytes}
-          mbPerSec={mbPerSec}
-          onCancel={() => controller.abort()}
-        />,
-        { id: toastId, duration: Infinity },
-      );
+      job.update({
+        progress: { done: loaded, total: totalBytes, unit: "bytes" },
+      });
     };
     render();
 
@@ -1753,7 +1732,6 @@ function FileManagerContent({
               controller.signal.throwIfAborted();
               failed.push(relativePath);
             }
-            doneFiles++;
           },
         );
       } finally {
@@ -1761,33 +1739,22 @@ function FileManagerContent({
       }
 
       controller.signal.throwIfAborted();
-      toast.dismiss(toastId);
       if (failed.length === 0) {
-        toast.success(
-          files.length === 1 && emptyDirs.length === 0
-            ? t("fileManager.fileUploadedSuccessfully", {
-                name: files[0].file.name,
-              })
-            : t("fileManager.uploadedFolderFiles", { count: files.length }),
-        );
-      } else if (failed.length === files.length) {
-        toast.error(t("fileManager.failedToUploadFile"));
+        job.done();
       } else {
-        toast.warning(
-          t("fileManager.uploadedFolderPartial", {
-            uploaded: files.length - failed.length,
-            failed: failed.length,
-          }),
-        );
+        job.fail({
+          key: "jobs.detail.filesFailed",
+          params: { failed: failed.length, total: files.length },
+        });
       }
       handleRefreshDirectory();
     } catch (error) {
-      toast.dismiss(toastId);
       if (controller.signal.aborted) {
-        toast.info(t("fileManager.localTransferCancelled"));
+        job.stopped();
         handleRefreshDirectory();
         return;
       }
+      job.fail({ key: "jobs.detail.uploadFailed" });
       const message = error instanceof Error ? error.message : "";
       toast.error(
         message.includes("connection") || message.includes("established")
@@ -1832,15 +1799,13 @@ function FileManagerContent({
   async function handleDownloadFile(file: FileItem) {
     if (!sshSessionId) return;
 
-    const toastId = `download-${file.path}-${Date.now()}`;
     const controller = new AbortController();
-    const cancel = {
-      label: t("fileManager.cancel"),
-      onClick: () => controller.abort(),
-    };
-    let lastLoaded = 0;
-    let lastTime = Date.now();
-    let mbPerSec: number | undefined;
+    const job = startFileJob({
+      kind: "download",
+      name: file.name,
+      hostId: currentHost?.id,
+      stop: () => controller.abort(),
+    });
 
     try {
       await ensureSSHConnection();
@@ -1848,70 +1813,35 @@ function FileManagerContent({
       const { downloadSSHFileStream } =
         await import("./api/ssh-file-operations-api");
 
-      toast.loading(
-        <DownloadProgressToast t={t} fileName={file.name} loaded={0} />,
-        {
-          id: toastId,
-          duration: Infinity,
-          cancel,
-        },
-      );
-
-      const how = await downloadSSHFileStream(
+      await downloadSSHFileStream(
         sshSessionId,
         file.path,
         ({ loaded, total }) => {
           if (controller.signal.aborted) return;
-          const now = Date.now();
-          const deltaMs = now - lastTime;
-          if (deltaMs > 200) {
-            const deltaBytes = loaded - lastLoaded;
-            if (deltaBytes >= 0) {
-              mbPerSec = (deltaBytes / deltaMs / 1024 / 1024) * 1000;
-            }
-            lastLoaded = loaded;
-            lastTime = now;
-          }
-
-          toast.loading(
-            <DownloadProgressToast
-              t={t}
-              fileName={file.name}
-              loaded={loaded}
-              total={total}
-              mbPerSec={mbPerSec}
-            />,
-            { id: toastId, duration: Infinity, cancel },
-          );
+          job.update({
+            progress:
+              total !== undefined && total > 0
+                ? { done: loaded, total, unit: "bytes" }
+                : null,
+          });
         },
         controller.signal,
       );
-
-      toast.success(
-        t(
-          how === "browser"
-            ? "fileManager.downloadStarted"
-            : "fileManager.fileDownloadedSuccessfully",
-          { name: file.name },
-        ),
-        { id: toastId, duration: undefined },
-      );
+      job.done();
     } catch (error: unknown) {
       if (controller.signal.aborted) {
-        toast.info(t("fileManager.localTransferCancelled"), {
-          id: toastId,
-          duration: undefined,
-        });
+        job.stopped();
         return;
       }
       const body = await downloadErrorBody(error);
       if (body?.needsSudo) {
-        toast.dismiss(toastId);
+        job.stopped();
         if (body.sudoFailed) toast.error(t("fileManager.sudoAuthFailed"));
         setPendingSudoOperation({ type: "download", file });
         setSudoDialogOpen(true);
         return;
       }
+      job.fail({ key: "jobs.detail.downloadFailed" });
       const err = error instanceof Error ? error : null;
       if (
         err?.message?.includes("connection") ||
@@ -1923,66 +1853,37 @@ function FileManagerContent({
             ip: currentHost?.ip,
             port: currentHost?.port,
           }),
-          { id: toastId, duration: undefined },
         );
-      } else {
-        toast.error(t("fileManager.failedToDownloadFile"), {
-          id: toastId,
-          duration: undefined,
-        });
       }
     }
   }
 
   async function handleDownloadFolder(folder: FileItem) {
     if (!sshSessionId) return;
-    const toastId = `download-${folder.path}-${Date.now()}`;
     const controller = new AbortController();
-    const cancel = {
-      label: t("fileManager.cancel"),
-      onClick: () => controller.abort(),
-    };
+    const job = startFileJob({
+      kind: "download",
+      name: folder.name,
+      hostId: currentHost?.id,
+      stop: () => controller.abort(),
+    });
     try {
       await ensureSSHConnection();
       const { downloadSSHFolder } =
         await import("./api/ssh-file-operations-api");
-      toast.loading(
-        <DownloadProgressToast t={t} fileName={folder.name} loaded={0} />,
-        { id: toastId, duration: Infinity, cancel },
-      );
-      const how = await downloadSSHFolder(
+      await downloadSSHFolder(
         sshSessionId,
         folder.path,
-        ({ loaded }) => {
-          if (controller.signal.aborted) return;
-          toast.loading(
-            <DownloadProgressToast
-              t={t}
-              fileName={folder.name}
-              loaded={loaded}
-            />,
-            { id: toastId, duration: Infinity, cancel },
-          );
-        },
+        () => undefined,
         controller.signal,
       );
-      toast.success(
-        t(
-          how === "browser"
-            ? "fileManager.downloadStarted"
-            : "fileManager.fileDownloadedSuccessfully",
-          { name: folder.name },
-        ),
-        { id: toastId, duration: undefined },
-      );
+      job.done();
     } catch (error: unknown) {
       if (controller.signal.aborted) {
-        toast.info(t("fileManager.localTransferCancelled"), {
-          id: toastId,
-          duration: undefined,
-        });
+        job.stopped();
         return;
       }
+      job.fail({ key: "jobs.detail.downloadFailed" });
       const body = (await downloadErrorBody(error)) as {
         code?: string;
       } | null;
@@ -1993,7 +1894,6 @@ function FileManagerContent({
           : status === 403
             ? t("fileManager.permissionDenied")
             : t("fileManager.failedToDownloadFile"),
-        { id: toastId, duration: undefined },
       );
     }
   }
@@ -2844,12 +2744,7 @@ function FileManagerContent({
         2,
       );
 
-      const monitorHandle = beginTransferProgressMonitoring(transferId, t, {
-        formatTransferMetrics,
-      });
-      if (!monitorHandle) return;
-
-      const finalStatus = await monitorHandle.waitForCompletion;
+      const finalStatus = await waitForTransfer(transferId);
 
       if (
         finalStatus.status !== "success" &&
@@ -3143,12 +3038,7 @@ function FileManagerContent({
         parallelSegmentCount,
       );
 
-      const monitorHandle = beginTransferProgressMonitoring(transferId, t, {
-        formatTransferMetrics,
-      });
-      if (!monitorHandle) return;
-
-      const finalStatus = await monitorHandle.waitForCompletion;
+      const finalStatus = await waitForTransfer(transferId);
 
       if (
         finalStatus.status !== "success" &&

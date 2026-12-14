@@ -13,6 +13,11 @@ import { AlertToaster } from "./AlertToaster";
 import { createSectionRequests } from "./sections";
 import { InboxView } from "./InboxView";
 import { createAlertsStore, useUnreadCount } from "./store";
+import {
+  createUserEventsClient,
+  hasShellEventStream,
+  userEventsClient,
+} from "@/lib/user-events";
 import { createAlertsApi } from "./api";
 import {
   AlertFeedEditForm,
@@ -33,7 +38,11 @@ const VIEW_ID = "alerts";
 
 export function activate(app: TermixApp): void {
   const store = createAlertsStore({
-    connect: (init) => app.fetch("/stream", init),
+    events: hasShellEventStream()
+      ? userEventsClient()
+      : createUserEventsClient({
+          connect: (_topics, init) => app.fetch("/stream", init),
+        }),
     loadUnread: async () =>
       (await app.api.get<{ count: number }>("/unread")).data.count,
   });

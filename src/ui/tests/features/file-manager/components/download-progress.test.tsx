@@ -31,6 +31,16 @@ vi.mock("sonner", () => ({
     info: vi.fn(),
   },
 }));
+const holder = vi.hoisted(() => ({ store: null as unknown }));
+vi.mock("@/jobs", () => ({
+  jobsStore: () => holder.store,
+}));
+import { jobsStore } from "@/jobs";
+import { createJobsStore, type JobsStore } from "@/jobs/store";
+
+const jobs = () => (jobsStore() as JobsStore).list();
+const byName = (name: string) =>
+  jobs().find((job) => job.title.params?.name === name);
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({
@@ -69,15 +79,19 @@ let transfers: Array<{
   resolve: () => void;
   reject: (error: Error) => void;
 }>;
-const cancel = { label: "fileManager.cancel", onClick: expect.any(Function) };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  holder.store = createJobsStore({
+    events: {
+      want: () => () => undefined,
+      on: () => () => undefined,
+      onStatus: () => () => undefined,
+      stop: () => undefined,
+    } as never,
+    api: { list: async () => [], act: async () => {} },
+  });
   api.connectSSH.mockReset();
-  let nextId = 0;
-  vi.mocked(toast.loading).mockImplementation(
-    (_node, options) => options?.id ?? ++nextId,
-  );
   transfers = [];
   api.downloadSSHFileStream.mockImplementation(
     (_session, _path, progress, signal) =>
@@ -112,104 +126,71 @@ async function open(kind: string) {
 }
 
 describe.each(["preview", "comparison"])("%s download feedback", (kind) => {
-  it("clears the loading state if the connection check fails", async () => {
+  it("ends the job and says why if the connection check fails", async () => {
     const button = await open(kind);
     api.getSSHStatus.mockRejectedValueOnce(new Error("connection failed"));
     api.connectSSH.mockRejectedValueOnce(new Error("connection failed"));
     fireEvent.click(button);
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
-    const id = vi.mocked(toast.loading).mock.results[0].value;
-    expect(toast.error).toHaveBeenLastCalledWith(expect.any(String), {
-      id,
-      duration: undefined,
-    });
+    expect(jobs()[0].state).toBe("failed");
     expect(api.downloadSSHFileStream).not.toHaveBeenCalled();
+    expect(toast.loading).not.toHaveBeenCalled();
   });
 
-  it("updates one progress toast, then replaces it on completion", async () => {
+  it("shows progress as a job and ends it when done", async () => {
     fireEvent.click(await open(kind));
     await waitFor(() => expect(transfers).toHaveLength(1));
-    const id = vi.mocked(toast.loading).mock.results[0].value;
-    expect(toast.loading).toHaveBeenCalledWith(expect.anything(), {
-      duration: Infinity,
-      cancel,
+    const job = jobs()[0];
+    expect(job.state).toBe("running");
+    expect(job.title).toEqual({
+      key: "jobs.title.downloading",
+      params: { name: "one.txt" },
     });
-    expect(toast.success).not.toHaveBeenCalled();
     act(() => transfers[0].progress({ loaded: 50, total: 100 }));
-    const last = vi.mocked(toast.loading).mock.calls.at(-1)!;
-    expect(last[1]).toEqual({ id, duration: Infinity, cancel });
-    render(<>{last[0] as React.ReactNode}</>);
-    expect(screen.getByRole("progressbar")).toHaveAttribute(
-      "aria-valuenow",
-      "50",
-    );
+    expect(jobs()[0].percent).toBe(50);
     await act(async () => transfers[0].resolve());
-    expect(toast.success).toHaveBeenCalledWith(expect.any(String), {
-      id,
-      duration: undefined,
-    });
+    expect(jobs()[0].state).toBe("done");
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.loading).not.toHaveBeenCalled();
     expect(api.downloadSSHFile).not.toHaveBeenCalled();
   });
 
-  it("replaces the loading toast with an error when the download fails", async () => {
+  it("fails the job and says why when the download fails", async () => {
     fireEvent.click(await open(kind));
     await waitFor(() => expect(transfers).toHaveLength(1));
-    const id = vi.mocked(toast.loading).mock.results[0].value;
     await act(async () => transfers[0].reject(new Error("read failed")));
     expect(toast.error).toHaveBeenCalledWith(
       expect.stringContaining("read failed"),
-      { id, duration: undefined },
     );
-    expect(toast.success).not.toHaveBeenCalled();
+    expect(jobs()[0].state).toBe("failed");
   });
 
-  it("cancels the download from the progress toast", async () => {
+  it("stops the download from the job", async () => {
     fireEvent.click(await open(kind));
     await waitFor(() => expect(transfers).toHaveLength(1));
-    const id = vi.mocked(toast.loading).mock.results[0].value;
     const signal = transfers[0].signal!;
     expect(signal.aborted).toBe(false);
-    const cancelAction = vi.mocked(toast.loading).mock.calls[0][1]
-      ?.cancel as unknown as { onClick: () => void };
-    act(() => cancelAction.onClick());
+    await act(async () => (jobsStore() as JobsStore).act(jobs()[0].id, "stop"));
     expect(signal.aborted).toBe(true);
-    const calls = vi.mocked(toast.loading).mock.calls.length;
-    // Late progress must not resurrect the toast the cancel button closed.
     act(() => transfers[0].progress({ loaded: 60, total: 100 }));
-    expect(toast.loading).toHaveBeenCalledTimes(calls);
     await act(async () => transfers[0].reject(new Error("canceled")));
-    expect(toast.info).toHaveBeenCalledWith(
-      "fileManager.localTransferCancelled",
-      { id, duration: undefined },
-    );
+    expect(jobs()[0].state).toBe("stopped");
     expect(toast.error).not.toHaveBeenCalled();
-    expect(toast.success).not.toHaveBeenCalled();
   });
 });
 
-it("keeps simultaneous comparison downloads in separate toasts", async () => {
+it("keeps simultaneous comparison downloads in separate jobs", async () => {
   fireEvent.click(await open("comparison"));
   fireEvent.click(screen.getByRole("button", { name: file2.name }));
   await waitFor(() => expect(transfers).toHaveLength(2));
-  const ids = vi
-    .mocked(toast.loading)
-    .mock.results.map((result) => result.value);
-  expect(ids[0]).not.toBe(ids[1]);
-  act(() => transfers[0].progress({ loaded: 1 }));
-  expect(toast.loading).toHaveBeenLastCalledWith(expect.anything(), {
-    id: ids[0],
-    duration: Infinity,
-    cancel,
-  });
-  act(() => transfers[1].progress({ loaded: 2 }));
-  expect(toast.loading).toHaveBeenLastCalledWith(expect.anything(), {
-    id: ids[1],
-    duration: Infinity,
-    cancel,
-  });
+  act(() => transfers[0].progress({ loaded: 1, total: 4 }));
+  act(() => transfers[1].progress({ loaded: 2, total: 4 }));
+  expect(byName("one.txt")?.percent).toBe(25);
+  expect(byName("two.txt")?.percent).toBe(50);
   await act(async () => {
     transfers[1].resolve();
     transfers[0].resolve();
   });
-  expect(toast.success).toHaveBeenCalledTimes(2);
+  expect(byName("one.txt")?.state).toBe("done");
+  expect(byName("two.txt")?.state).toBe("done");
 });

@@ -115,6 +115,14 @@ export function pluginFetch(
   init: RequestInit = {},
 ): Promise<Response> {
   if (frameTransport) return frameTransport.fetch(pluginId, path, init);
+  return coreFetch(pluginApiPath(pluginId, path), init);
+}
+
+/** The same raw fetch on a core path, like the /events stream. */
+export function coreFetch(
+  path: string,
+  init: RequestInit = {},
+): Promise<Response> {
   const base = (authApi.defaults.baseURL ?? "").replace(/\/+$/, "");
   const headers = new Headers(init.headers);
   const deviceId = getDeviceId();
@@ -124,7 +132,7 @@ export function pluginFetch(
     const jwt = localStorage.getItem("jwt");
     if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
   }
-  return fetch(`${base}${pluginApiPath(pluginId, path)}`, {
+  return fetch(`${base}${path}`, {
     credentials: "include",
     ...init,
     headers,

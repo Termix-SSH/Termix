@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef } from "react";
-import { createElement } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import type { FileItem } from "../host-types";
@@ -30,10 +29,7 @@ import {
   remoteBaseName,
   remoteDirForRelativePath,
 } from "../local-transfer-utils.ts";
-import {
-  LocalTransferProgressToast,
-  type LocalTransferBatchStatus,
-} from "../components/LocalTransferProgressToast.tsx";
+import { startFileJob } from "../lib/file-jobs";
 
 interface UseLocalTransfersOptions {
   sshSessionId: string | null;
@@ -98,25 +94,6 @@ class TransferCancelledError extends Error {
   }
 }
 
-function createSpeedometer() {
-  let lastBytes = 0;
-  let lastTime = Date.now();
-  let mbPerSec: number | undefined;
-  return (bytesDone: number) => {
-    const now = Date.now();
-    const deltaMs = now - lastTime;
-    if (deltaMs >= 300) {
-      const deltaBytes = bytesDone - lastBytes;
-      if (deltaBytes >= 0) {
-        mbPerSec = (deltaBytes / deltaMs / 1024 / 1024) * 1000;
-      }
-      lastBytes = bytesDone;
-      lastTime = now;
-    }
-    return mbPerSec;
-  };
-}
-
 /**
  * Orchestrates batched local<->remote transfers for the dual-pane file
  * manager: expands folders, creates directory skeletons, streams files one by
@@ -131,7 +108,6 @@ export function useLocalTransfers({
   onLocalChanged,
 }: UseLocalTransfersOptions) {
   const { t } = useTranslation();
-  const batchCounter = useRef(0);
 
   // "Simultaneous file transfers", the transferConcurrency user setting.
   const userSettings = useSettings("user");
@@ -169,121 +145,94 @@ export function useLocalTransfers({
         settleTransfer: (id: string, size: number) => void;
       }) => Promise<{ failed: string[]; reason?: string }>,
     ) => {
-      batchCounter.current += 1;
-      const toastId = `local-transfer-${batchCounter.current}`;
       let cancelled = false;
-      let cancelling = false;
       const inFlight = new Map<
         string,
         { fileName: string; transferred: number }
       >();
       let settledBytes = 0;
-      let completedFiles = 0;
-      let lastFileName: string | undefined;
-      const speed = createSpeedometer();
-
-      const status: LocalTransferBatchStatus = {
-        direction,
-        totalFiles,
-        completedFiles: 0,
-        bytesDone: 0,
-        totalBytes,
-      };
-
-      const render = () => {
-        toast.loading(
-          createElement(LocalTransferProgressToast, {
-            t,
-            status: { ...status, cancelling },
-            onCancel: () => {
-              cancelled = true;
-              cancelling = true;
-              render();
-              for (const id of inFlight.keys()) void cancelLocalTransfer(id);
-            },
-          }),
-          { id: toastId, duration: Infinity },
-        );
-      };
-      render();
+      const job = startFileJob({
+        kind: direction,
+        name: "",
+        count: totalFiles,
+        hostId,
+        stop: () => {
+          cancelled = true;
+          for (const id of inFlight.keys()) void cancelLocalTransfer(id);
+        },
+      });
 
       try {
         const refresh = () => {
           let bytesDone = settledBytes;
           for (const entry of inFlight.values()) bytesDone += entry.transferred;
-          status.completedFiles = completedFiles;
-          status.bytesDone = bytesDone;
-          status.activeFiles = inFlight.size;
-          status.currentFileName =
-            lastFileName ?? inFlight.values().next().value?.fileName;
-          status.mbPerSec = speed(bytesDone);
-          render();
+          job.update({
+            progress: { done: bytesDone, total: totalBytes, unit: "bytes" },
+          });
         };
         const { failed, reason } = await work({
           isCancelled: () => cancelled,
           trackTransfer: (id, fileName) => {
             inFlight.set(id, { fileName, transferred: 0 });
-            lastFileName = fileName;
             refresh();
           },
           progress: (id, transferred) => {
             const entry = inFlight.get(id);
             if (!entry) return;
             entry.transferred = transferred;
-            lastFileName = entry.fileName;
             refresh();
           },
           settleTransfer: (id, size) => {
             inFlight.delete(id);
             settledBytes += size;
-            completedFiles += 1;
             refresh();
           },
         });
 
-        toast.dismiss(toastId);
         if (cancelled) {
-          toast.info(t("fileManager.localTransferCancelled"));
+          job.stopped();
           return;
         }
         const key = direction === "upload" ? "Upload" : "Download";
         if (failed.length === 0) {
-          toast.success(
-            t(`fileManager.local${key}Complete`, { count: totalFiles }),
-          );
-        } else if (failed.length === totalFiles) {
-          // Every file failed the same way more often than not (auth,
-          // permissions, a dead session); say why instead of just "failed".
-          toast.error(
-            t(`fileManager.local${key}Failed`),
-            reason ? { description: reason } : undefined,
-          );
-        } else {
-          toast.warning(
-            t(`fileManager.local${key}Partial`, {
-              done: totalFiles - failed.length,
-              failed: failed.length,
-            }),
-            reason ? { description: reason } : undefined,
-          );
-        }
-      } catch (error) {
-        toast.dismiss(toastId);
-        if (error instanceof TransferCancelledError || cancelled) {
-          toast.info(t("fileManager.localTransferCancelled"));
+          job.done();
           return;
         }
+        job.fail({
+          key: "jobs.detail.filesFailed",
+          params: { failed: failed.length, total: totalFiles },
+        });
+        if (failed.length === totalFiles && reason) {
+          // Every file failed the same way more often than not (auth,
+          // permissions, a dead session); say why.
+          toast.error(t(`fileManager.local${key}Failed`), {
+            description: reason,
+          });
+        }
+      } catch (error) {
+        if (error instanceof TransferCancelledError || cancelled) {
+          job.stopped();
+          return;
+        }
+        job.fail({
+          key:
+            direction === "upload"
+              ? "jobs.detail.uploadFailed"
+              : "jobs.detail.downloadFailed",
+        });
         const message =
           error instanceof Error ? error.message : String(error ?? "");
-        toast.error(
-          direction === "upload"
-            ? t("fileManager.localUploadFailed")
-            : t("fileManager.localDownloadFailed"),
-          message ? { description: message } : undefined,
-        );
+        if (message) {
+          toast.error(
+            direction === "upload"
+              ? t("fileManager.localUploadFailed")
+              : t("fileManager.localDownloadFailed"),
+            { description: message },
+          );
+        }
       }
     },
-    [t],
+    [t, hostId],
   );
 
   /** Uploads local files/folders (by absolute path) into a remote directory. */

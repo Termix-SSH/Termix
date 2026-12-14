@@ -78,6 +78,9 @@ import {
   resolveStartupOnboarding,
   type StartupOnboarding,
 } from "@/onboarding/startup";
+import { enableShellEventStream } from "@/lib/user-events";
+
+enableShellEventStream();
 
 // Dev only: every part of the kit in each state (/?gallery).
 const Gallery = import.meta.env.DEV

@@ -8140,5 +8140,74 @@
         "description": "A drag and drop widget page for your servers and services, plus service links for the dashboard."
       }
     }
+  },
+  "jobs": {
+    "title": {
+      "copying": "Copying {{name}}",
+      "moving": "Moving {{name}}",
+      "copyingItems_one": "Copying {{count}} item",
+      "copyingItems_other": "Copying {{count}} items",
+      "movingItems_one": "Moving {{count}} item",
+      "movingItems_other": "Moving {{count}} items",
+      "uploading": "Uploading {{name}}",
+      "uploadingItems_one": "Uploading {{count}} file",
+      "uploadingItems_other": "Uploading {{count}} files",
+      "downloading": "Downloading {{name}}",
+      "downloadingItems_one": "Downloading {{count}} file",
+      "downloadingItems_other": "Downloading {{count}} files",
+      "action": "{{name}}",
+      "hidden": "A job on a host you no longer have"
+    },
+    "detail": {
+      "restarted": "Stopped because Termix restarted",
+      "partial_one": "{{count}} item could not be copied",
+      "partial_other": "{{count}} items could not be copied",
+      "copyFailed": "The copy failed",
+      "partialLeft": "Stopped. Some copied files are still in the destination",
+      "cleaned": "Stopped. Copied files were removed",
+      "cleanPartial": "Stopped. Some copied files could not be removed",
+      "uploadFailed": "The upload failed",
+      "downloadFailed": "The download failed",
+      "filesFailed": "{{failed}} of {{total}} files failed",
+      "bytes": "{{done}} of {{total}}",
+      "items": "{{done}} of {{total}}",
+      "withLeft": "{{amount}} | {{left}}"
+    },
+    "left": {
+      "seconds_one": "{{count}} second left",
+      "seconds_other": "{{count}} seconds left",
+      "minutes_one": "{{count}} minute left",
+      "minutes_other": "{{count}} minutes left",
+      "hours_one": "{{count}} hour left",
+      "hours_other": "{{count}} hours left"
+    },
+    "bar": {
+      "running_one": "{{count}} job",
+      "running_other": "{{count}} jobs",
+      "failed_one": "{{count}} job failed",
+      "failed_other": "{{count}} jobs failed",
+      "done": "Done"
+    },
+    "panel": {
+      "title": "Jobs",
+      "empty": "Nothing is running",
+      "running": "Running",
+      "finished": "Finished"
+    },
+    "state": {
+      "queued": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "stopped": "Stopped"
+    },
+    "action": {
+      "stop": "Stop",
+      "retry": "Retry",
+      "cleanup": "Clean up destination",
+      "open": "Open",
+      "dismiss": "Dismiss"
+    },
+    "leaveWhileRunning": "An upload or download is still running in this tab. Leave anyway?"
   }
 }

@@ -3,7 +3,6 @@ import { canBrowseFiles, hostStartPath } from "./host-settings";
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type MouseEvent,
@@ -43,8 +42,7 @@ import {
 import type { SSHHost } from "./host-types";
 import { PermissionsDialog } from "./components/PermissionsDialog";
 import { formatFileSize } from "./file-manager-utils";
-import { beginTransferProgressMonitoring } from "./transferProgressMonitor";
-import { createFormatTransferMetrics } from "./transferMetricsFormat";
+import { waitForTransfer } from "./lib/file-jobs";
 import {
   hasSameHostTransferConflict,
   joinRemotePath,
@@ -542,10 +540,6 @@ export function SftpTransferTab() {
   const confirmBeforeTrash =
     useSettings("user").values.confirmBeforeTrash !== false;
   const { t } = useTranslation();
-  const formatTransferMetrics = useMemo(
-    () => createFormatTransferMetrics(t),
-    [t],
-  );
   const [hosts, setHosts] = useState<SSHHost[]>([]);
   const [hostsLoading, setHostsLoading] = useState(false);
   const [sourcePane, setSourcePaneState] = useState(defaultRemotePane);
@@ -726,13 +720,8 @@ export function SftpTransferTab() {
         moveFiles,
         "auto",
       );
-      const monitorHandle = beginTransferProgressMonitoring(transferId, t, {
-        formatTransferMetrics,
-      });
-      if (!monitorHandle) return;
-
       const finalStatus: TransferProgressResponse =
-        await monitorHandle.waitForCompletion;
+        await waitForTransfer(transferId);
 
       if (
         finalStatus.status === "success" ||
