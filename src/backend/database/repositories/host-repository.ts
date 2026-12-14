@@ -21,6 +21,7 @@ export type HostUpdate = Partial<Omit<NewHostRecord, "id" | "userId">>;
 interface HostBulkUpdateState {
   id: number;
   credentialId: number | null;
+  tags: string | null;
 }
 
 export class HostRepository {
@@ -275,6 +276,7 @@ export class HostRepository {
       .select({
         id: hosts.id,
         credentialId: hosts.credentialId,
+        tags: hosts.tags,
       })
       .from(hosts)
       .where(and(inArray(hosts.id, hostIds), eq(hosts.userId, userId)));
