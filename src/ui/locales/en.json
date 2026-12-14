@@ -8290,6 +8290,9 @@
       "pluginBadges": "Plugin badges",
       "pluginBadgesDesc": "Show plugin indicators on host rows.",
       "phoneNote": "Phones use the full screen host list."
-    }
+    },
+    "delayMs": "{{ms}} ms",
+    "delay": "Delay {{ms}} ms",
+    "updateReady": "Update ready"
   }
 }

@@ -43,6 +43,8 @@ export type TerminalToolView =
 
 export interface TerminalHandle {
   connectedSince?: () => number | undefined;
+  /** Round trip from here to the host in ms, when it can be measured. */
+  delay?: () => Promise<number | undefined>;
   extraTools?: () => ToolEntry[];
   disconnect: () => void;
   reconnect: () => void;

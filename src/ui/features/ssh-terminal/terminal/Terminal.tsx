@@ -393,6 +393,10 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
     const wasDisconnectedBySSH = useRef(false);
     const pingIntervalRef = useRef<NodeJS.Timeout | null>(null);
     const pongReceivedRef = useRef(true);
+    const delayWaitersRef = useRef(
+      new Map<number, (sshMs: number | null) => void>(),
+    );
+    const delayIdRef = useRef(0);
     const pongTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const [isConnected, setIsConnected] = useState(false);
     const [isRecording, setIsRecording] = useState(false);
@@ -1789,6 +1793,28 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
         isConnected: () => isConnected,
         connectedSince: () =>
           isConnected ? connectedAtRef.current : undefined,
+        delay: () => {
+          const ws = webSocketRef.current;
+          if (!isConnected || ws?.readyState !== 1)
+            return Promise.resolve(undefined);
+          const id = ++delayIdRef.current;
+          const start = performance.now();
+          return new Promise<number | undefined>((resolve) => {
+            const timer = setTimeout(() => {
+              delayWaitersRef.current.delete(id);
+              resolve(undefined);
+            }, 6000);
+            delayWaitersRef.current.set(id, (sshMs) => {
+              clearTimeout(timer);
+              resolve(
+                sshMs === null
+                  ? undefined
+                  : Math.round(performance.now() - start),
+              );
+            });
+            ws.send(JSON.stringify({ type: "ping", data: { id } }));
+          });
+        },
         fit: () => {
           if (!fitAddonRef.current || !terminal || isFittingRef.current) return;
           isFittingRef.current = true;
@@ -2383,6 +2409,11 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
           }
           if (msg.type === "pong") {
             pongReceivedRef.current = true;
+            if (typeof msg.id === "number") {
+              const waiter = delayWaitersRef.current.get(msg.id);
+              delayWaitersRef.current.delete(msg.id);
+              waiter?.(typeof msg.sshMs === "number" ? msg.sshMs : null);
+            }
             return;
           }
           if (msg.type === "fill_password_result") {

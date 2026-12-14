@@ -1,5 +1,6 @@
 import { WebSocket, type RawData } from "ws";
 import { getErrorMessage, parseWsMessage } from "./helpers.js";
+import { measureSshDelay } from "./ssh-delay.js";
 import { isMessageAllowedForParticipant } from "./session-manager.js";
 import {
   onTmuxAttach,
@@ -116,7 +117,7 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
         break;
 
       case "ping":
-        c.ws.send(JSON.stringify({ type: "pong" }));
+        onPing(c, data);
         break;
 
       case "fill_password":
@@ -201,4 +202,24 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
       );
     }
   }
+}
+
+/** A plain ping keeps the socket alive. One with an id also times the host. */
+export function onPing(c: TerminalConnection, data: unknown): void {
+  const id =
+    data && typeof data === "object" && "id" in data
+      ? (data as { id: unknown }).id
+      : undefined;
+  if (typeof id !== "number" || c.measuringDelay) {
+    c.ws.send(JSON.stringify({ type: "pong" }));
+    return;
+  }
+  c.measuringDelay = true;
+  const client =
+    c.sessionManager.getSession(c.currentSessionId)?.sshConn ?? c.sshConn;
+  void measureSshDelay(client).then((sshMs) => {
+    c.measuringDelay = false;
+    if (c.ws.readyState === WebSocket.OPEN)
+      c.ws.send(JSON.stringify({ type: "pong", id, sshMs }));
+  });
 }

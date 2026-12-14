@@ -6,7 +6,7 @@ import { StatusBar } from "@/components/pane";
 import { StatusDot } from "@/components/status";
 import { XIcon } from "@/components/icons";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
-import { useConnections } from "./use-connections";
+import { SLOW_DELAY_MS, useConnections, useDelay } from "./use-connections";
 import { useServerStatus } from "@/lib/ServerStatusContext";
 import { copyToClipboard } from "@/lib/clipboard";
 import { ComponentSlot } from "../ActionSlot";
@@ -16,6 +16,7 @@ import { JobsButton } from "@/jobs/JobsButton";
 import { frontTab } from "./open-page";
 import { setToolStatusOutlet } from "./ToolStatus";
 import { subscribeTunnelStatuses } from "@/features/tunnels/api";
+import { getVersionInfo, releaseUrlFrom } from "@/api/system-status-api";
 import { withPluginContext } from "@/plugin-host/scope";
 import type { PluginHostRecord } from "@/app-api";
 
@@ -75,6 +76,37 @@ function SyncNotice() {
   );
 }
 
+/** A newer Termix is out. Admins only, as they are the ones who update. */
+function UpdateReady() {
+  const { t } = useTranslation();
+  const { isAdmin, isElectron } = useShellController();
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isAdmin || isElectron) return;
+    let live = true;
+    getVersionInfo()
+      .then((info) => {
+        if (live && info.status === "requires_update")
+          setUrl(releaseUrlFrom(info));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [isAdmin, isElectron]);
+  if (url === null) return null;
+  return (
+    <BarButton
+      tone="warn"
+      onClick={() => {
+        if (url) window.open(url, "_blank", "noopener,noreferrer");
+      }}
+    >
+      {t("frame.updateReady")}
+    </BarButton>
+  );
+}
+
 export function BottomBar({ phone }: { phone: boolean }) {
   const { tabBar } = useLayout();
   const { tabs, hosts, isElectron } = useShellController();
@@ -88,6 +120,9 @@ export function BottomBar({ phone }: { phone: boolean }) {
     },
     [active?.id],
   );
+  const handle = active ? tabs.handleFor(active.id) : undefined;
+  const connected = active ? states[active.id]?.connected : undefined;
+  const delay = useDelay(phone ? undefined : handle, connected);
   if (phone)
     return (
       <StatusBar className="empty:hidden">
@@ -95,26 +130,38 @@ export function BottomBar({ phone }: { phone: boolean }) {
       </StatusBar>
     );
   const host = active?.host;
-  const handle = active && tabs.handleFor(active.id);
-  const connected = active && states[active.id]?.connected;
   const connectedTabs = tabs.list.filter((tab) => states[tab.id]?.connected);
   const offline = hosts.list.filter(
     (h) => getStatus(Number(h.id)) === "offline",
   ).length;
   const since = active && states[active.id]?.since;
+  const slow = delay !== undefined && delay > SLOW_DELAY_MS;
   return (
     <StatusBar>
       {host && (
         <Popover>
           <PopoverTrigger asChild>
-            <BarButton>
+            <BarButton
+              tone={connected === false ? "error" : slow ? "warn" : undefined}
+            >
               <StatusDot
-                tone={connected ? "ok" : connected === false ? "bad" : "idle"}
+                tone={
+                  connected === false
+                    ? "bad"
+                    : slow
+                      ? "warn"
+                      : connected
+                        ? "ok"
+                        : "idle"
+                }
               />
               {host.name}{" "}
               {connected === undefined
                 ? ""
                 : t(connected ? "frame.connected" : "frame.disconnected")}
+              {connected && delay !== undefined
+                ? `, ${t("frame.delayMs", { ms: delay })}`
+                : ""}
             </BarButton>
           </PopoverTrigger>
           <PopoverContent align="start" side="top">
@@ -124,6 +171,11 @@ export function BottomBar({ phone }: { phone: boolean }) {
                 {t("frame.connectedSince", {
                   time: new Date(since).toLocaleTimeString(),
                 })}
+              </small>
+            )}
+            {connected && delay !== undefined && (
+              <small className="block px-3">
+                {t("frame.delay", { ms: delay })}
               </small>
             )}
             <NavRow
@@ -194,6 +246,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
           </Popover>
         )}
         {isElectron && <SyncNotice />}
+        <UpdateReady />
         {!tabBar && (
           <ComponentSlot
             slotId="tabbar.actions"

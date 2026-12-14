@@ -69,3 +69,42 @@ export function useConnections(
   }, [tabs, version, enabled]);
   return states;
 }
+
+/** Above this the delay shows yellow. */
+export const SLOW_DELAY_MS = 250;
+
+/** The front tab's round trip to its host, checked every 5 s while shown. */
+export function useDelay(
+  handle: TabHandle | null | undefined,
+  connected: boolean | undefined,
+): number | undefined {
+  const [delay, setDelay] = useState<number>();
+  useEffect(() => {
+    setDelay(undefined);
+    const measure = handle?.delay;
+    if (!connected || typeof measure !== "function") return;
+    let live = true;
+    let busy = false;
+    const check = async () => {
+      if (busy || document.hidden) return;
+      busy = true;
+      try {
+        const ms = await (measure as () => Promise<unknown>)();
+        if (live) setDelay(typeof ms === "number" ? ms : undefined);
+      } catch {
+        if (live) setDelay(undefined);
+      } finally {
+        busy = false;
+      }
+    };
+    void check();
+    const timer = window.setInterval(check, 5000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [handle, connected]);
+  return delay;
+}

@@ -134,6 +134,8 @@ export interface TerminalConnection {
   isJoiner: boolean;
   sshConn: SSHClientType | null;
   sshStream: ClientChannel | null;
+  /** A delay check is on its way, so another waits. */
+  measuringDelay?: boolean;
   lastJumpClient: SSHClientType | null;
   keyboardInteractiveFinish: ((responses: string[]) => void) | null;
   totpPromptSent: boolean;
