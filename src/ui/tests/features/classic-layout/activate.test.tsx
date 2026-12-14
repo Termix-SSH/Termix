@@ -34,6 +34,7 @@ describe(`${manifest.id} activate`, () => {
       "dashboard",
       "host-manager",
       "host-overview",
+      "hosts",
       "quick-connect",
       "settings",
     ]);
@@ -73,6 +74,7 @@ describe(`${manifest.id} activate`, () => {
       "dashboard",
       "host-manager",
       "host-overview",
+      "hosts",
       "quick-connect",
       "settings",
     ]);

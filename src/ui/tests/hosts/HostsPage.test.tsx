@@ -1,0 +1,244 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Host } from "@/types/ui-types";
+
+const m = vi.hoisted(() => ({
+  list: [] as Host[],
+  loading: false,
+  open: vi.fn(),
+  connectHost: vi.fn(),
+  openSingleton: vi.fn(),
+  reload: vi.fn(async () => undefined),
+  bulk: vi.fn(async () => ({ failed: 0 })),
+  remove: vi.fn(async () => undefined),
+  mobile: false,
+}));
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, opts?: { count?: number }) =>
+      opts?.count === undefined ? key : `${key}:${opts.count}`,
+  }),
+}));
+vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+  useShellController: () => ({
+    hosts: {
+      list: m.list,
+      loading: m.loading,
+      reload: m.reload,
+      edit: vi.fn(),
+    },
+    tabs: {
+      open: m.open,
+      connectHost: m.connectHost,
+      openSingleton: m.openSingleton,
+    },
+  }),
+}));
+vi.mock("@/lib/ServerStatusContext", () => ({
+  useServerStatus: () => ({ statuses: new Map() }),
+}));
+vi.mock("@/hooks/use-permissions", () => ({
+  usePermissions: () => ({ has: () => true }),
+}));
+vi.mock("@/features/classic-layout/sidebar/use-host-policy", () => ({
+  useHostPolicy: () => ({ manualCreate: true }),
+}));
+vi.mock("@/main-axios", () => ({
+  bulkUpdateSSHHosts: m.bulk,
+  deleteSSHHost: m.remove,
+}));
+vi.mock("@/components/surface/surface-scope", () => ({
+  useConfirm: () => async () => true,
+}));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));
+vi.mock("@/manage/manage-requests", () => ({ requestManage: vi.fn() }));
+vi.mock("@/sidebar/HostLeadingIcon", () => ({ HostLeadingIcon: () => null }));
+vi.mock("@/components/data-view/DataSlot", () => ({ DataSlot: () => null }));
+vi.mock("@/shell/ActionSlot", () => ({
+  ActionSlot: () => null,
+  ComponentSlot: () => null,
+}));
+vi.mock("@/features/classic-layout/sidebar/tree/HostItem/HostItem", () => ({
+  HostItem: () => <div>row menu</div>,
+}));
+vi.mock("@/features/classic-layout/sidebar/HostShareModal", () => ({
+  HostShareModal: () => null,
+}));
+
+import { HostsPage } from "@/hosts/HostsPage";
+import { filterHosts, statSort } from "@/hosts/host-columns";
+import { registerHostStats } from "@/hosts/host-stats";
+
+const host = (id: number, extra: Partial<Host> = {}) =>
+  ({
+    id: String(id),
+    name: `host${String(id).padStart(3, "0")}`,
+    ip: `10.0.0.${id}`,
+    port: 22,
+    username: "root",
+    folder: id % 2 ? "odd" : "",
+    tags: [],
+    ...extra,
+  }) as unknown as Host;
+
+function openMenu(name: string) {
+  const trigger = screen.getByRole("button", { name });
+  fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
+}
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  m.list = [];
+  m.loading = false;
+  m.mobile = false;
+  localStorage.clear();
+  vi.clearAllMocks();
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("HostsPage", () => {
+  it("shows the empty state and the link server button with no hosts", () => {
+    render(<HostsPage />);
+    expect(screen.getByText("hostsPage.empty")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "hostsPage.linkServer" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "hostsPage.linkServer" }),
+    );
+    expect(m.openSingleton).toHaveBeenCalledWith(
+      "settings",
+      undefined,
+      undefined,
+      expect.objectContaining({ section: "plugin:sync" }),
+    );
+  });
+
+  it("draws 500 hosts and filters them by name, address and folder", () => {
+    m.list = Array.from({ length: 500 }, (_, i) => host(i + 1));
+    render(<HostsPage />);
+    expect(screen.getAllByRole("row").length).toBeLessThan(501);
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "host25" },
+    });
+    expect(screen.getAllByRole("row")).toHaveLength(11);
+    expect(filterHosts(m.list, "10.0.0.7 ").map((h) => h.id)).toEqual([
+      "7",
+      "70",
+      "71",
+      "72",
+      "73",
+      "74",
+      "75",
+      "76",
+      "77",
+      "78",
+      "79",
+    ]);
+    expect(filterHosts(m.list, "odd")).toHaveLength(250);
+  });
+
+  it("opens a host on Enter or double click", () => {
+    m.list = [host(1), host(2)];
+    render(<HostsPage />);
+    const row = screen.getByRole("row", { name: /host002/ });
+    fireEvent.doubleClick(row);
+    expect(m.open).toHaveBeenCalledWith(m.list[1], "host-overview");
+    fireEvent.keyDown(row, { key: "Enter" });
+    expect(m.open).toHaveBeenCalledTimes(2);
+  });
+
+  it("moves selected hosts to a folder and deletes them", async () => {
+    m.list = [host(1), host(2), host(3)];
+    render(<HostsPage />);
+    const boxes = screen.getAllByRole("checkbox", { name: "common.selectRow" });
+    fireEvent.click(boxes[0]);
+    fireEvent.click(boxes[2]);
+    openMenu("hostsPage.selected:2");
+    fireEvent.click(await screen.findByText("hostsPage.move"));
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "web" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(m.bulk).toHaveBeenCalledWith([1, 3], { folder: "web" }),
+    );
+    openMenu("hostsPage.selected:2");
+    fireEvent.click(await screen.findByText("common.delete"));
+    await waitFor(() => expect(m.remove).toHaveBeenCalledTimes(2));
+    expect(m.remove).toHaveBeenCalledWith(1);
+    expect(m.remove).toHaveBeenCalledWith(3);
+  });
+
+  it("adds a tag to the selection", async () => {
+    m.list = [host(1), host(2)];
+    render(<HostsPage />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "common.selectAll" }));
+    openMenu("hostsPage.selected:2");
+    fireEvent.click(await screen.findByText("hostsPage.addTag"));
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "prod" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(m.bulk).toHaveBeenCalledWith([1, 2], { addTags: ["prod"] }),
+    );
+  });
+
+  it("keeps folder grouping and hidden columns between visits", async () => {
+    m.list = [host(1), host(2)];
+    const view = render(<HostsPage />);
+    openMenu("hostsPage.view");
+    fireEvent.click(await screen.findByText("hostsPage.group"));
+    expect(localStorage.getItem("termix.hosts.group")).toBe("1");
+    openMenu("hostsPage.view");
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: "hostsPage.tags" }),
+    );
+    expect(localStorage.getItem("termix.hosts.hidden")).toBe("tags");
+    view.unmount();
+    render(<HostsPage />);
+    expect(screen.getAllByText("odd")).toHaveLength(2);
+    expect(screen.queryByText("hostsPage.tags")).toBeNull();
+  });
+
+  it("sorts stat columns by the cached sample only", () => {
+    const off = registerHostStats({
+      watch: () => () => {},
+      get: (id) =>
+        id === 1
+          ? ({ cpu: { percent: 40 }, uptime: { seconds: 90 } } as never)
+          : null,
+    });
+    expect(statSort(host(1), "cpu")).toBe(40);
+    expect(statSort(host(1), "uptime")).toBe(90);
+    expect(statSort(host(2), "cpu")).toBeUndefined();
+    act(() => off());
+    expect(statSort(host(1), "cpu")).toBeUndefined();
+  });
+
+  it("is a one column list with the address under the name on a phone", () => {
+    m.mobile = true;
+    m.list = [host(4)];
+    render(<HostsPage />);
+    expect(screen.getAllByRole("columnheader")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("row", { name: /host004/ }));
+    expect(m.open).toHaveBeenCalledWith(m.list[0], "host-overview");
+    expect(screen.getByText("root@10.0.0.4")).toBeTruthy();
+  });
+});

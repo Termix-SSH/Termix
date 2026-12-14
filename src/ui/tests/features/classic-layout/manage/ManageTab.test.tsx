@@ -60,6 +60,7 @@ vi.mock("@/features/classic-layout/sidebar/CredentialEditorView", () => ({
 vi.mock("@/features/classic-layout/sidebar/use-host-policy", () => ({
   useHostPolicy: () => ({ manualCreate: true }),
 }));
+vi.mock("@/hosts/HostsPage", () => ({ HostsPage: () => <div>hosts</div> }));
 vi.mock("@/features/classic-layout/manage/ManageList", () => ({
   ManageList: () => <div>list</div>,
 }));

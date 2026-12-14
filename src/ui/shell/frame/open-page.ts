@@ -8,7 +8,6 @@ import {
   listCompanionDefs,
   patchCompanionState,
 } from "@/shell/terminal-side-list";
-import { requestManage } from "@/manage/manage-requests";
 import { pageTabType } from "./pages";
 
 /** The tab the user works in: the active one, or the focused pane of a split. */
@@ -43,10 +42,6 @@ interface PageOpenDeps {
  */
 export function openPageWith(deps: PageOpenDeps, id: string): void {
   if (openBesideTerminal(frontTab(deps.tabs, deps.activeId), id)) return;
-  if (id === "hosts") {
-    requestManage({ kind: "browse", mode: "hosts" });
-    return;
-  }
   deps.openSingleton(pageTabType(id));
 }
 

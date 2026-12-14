@@ -78,7 +78,7 @@ export function createDashboardRowValue(
     const wanted = hostHasMetrics(context.host);
     const metrics = useMetricsSummary(
       store,
-      allowed && online && wanted ? hostId : null,
+      allowed && online && wanted && !context.statColumns ? hostId : null,
     );
     const checks =
       useDashboardHealth(health, allowed && online ? hostId : null)?.checks ??
@@ -104,7 +104,8 @@ export function createDashboardRowValue(
         });
       }
     }
-    if (!wanted) return values.length > 0 ? values : null;
+    if (!wanted || context.statColumns)
+      return values.length > 0 ? values : null;
 
     const cpu = online ? share(metrics?.cpu?.percent) : null;
     const ram = online ? share(metrics?.memory?.percent) : null;

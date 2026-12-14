@@ -71,15 +71,18 @@ export function HostShareModal({
   open,
   onClose,
   host,
+  extraHosts,
   folder,
 }: {
   open: boolean;
   onClose: () => void;
   host: Host | null;
+  extraHosts?: Host[];
   folder?: string | null;
 }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
+  const bulk = !!extraHosts?.length;
   const isFolderShare = !host && !!folder;
   const [search, setSearch] = useState("");
   const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(
@@ -112,7 +115,7 @@ export function HostShareModal({
     if (sharingLoaded) return;
     setSharingLoaded(true);
     Promise.all([
-      host
+      host && !bulk
         ? getHostAccess(Number(host.id), host.syncId).catch(() => ({
             accessList: [],
           }))
@@ -143,7 +146,7 @@ export function HostShareModal({
         );
       })
       .catch(() => setSharingLoadError(true));
-  }, [open, host, folder, sharingLoaded]);
+  }, [open, host, folder, sharingLoaded, bulk]);
 
   useEffect(() => {
     setSharingLoaded(false);
@@ -240,16 +243,18 @@ export function HostShareModal({
           }),
         );
       } else if (host) {
-        await shareHost(
-          Number(host.id),
-          {
-            targets,
-            permissionLevel,
-            ...(durationHours ? { durationHours } : {}),
-          },
-          host.syncId,
-        );
-        await refreshAccessList();
+        for (const target of [host, ...(extraHosts ?? [])])
+          await shareHost(
+            Number(target.id),
+            {
+              targets,
+              permissionLevel,
+              ...(durationHours ? { durationHours } : {}),
+            },
+            target.syncId,
+          );
+        if (bulk) onClose();
+        else await refreshAccessList();
         setSelectedUserIds(new Set());
         setSelectedRoleIds(new Set());
         toast.success(t("hosts.hostSharedSuccessfully"));
@@ -300,7 +305,9 @@ export function HostShareModal({
       title={
         isFolderShare
           ? t("hosts.shareFolderTitle", { name: folder ?? "" })
-          : t("hosts.shareHostTitle", { name: host?.name ?? "" })
+          : bulk
+            ? t("hostsPage.shareSelected", { count: 1 + extraHosts!.length })
+            : t("hosts.shareHostTitle", { name: host?.name ?? "" })
       }
       bare
     >
@@ -555,7 +562,7 @@ export function HostShareModal({
       )}
 
       {/* Current access: takes remaining space, scrolls independently */}
-      {!isFolderShare && (
+      {!isFolderShare && !bulk && (
         <div className="flex flex-col flex-1 min-h-0">
           <div className="flex items-center gap-1.5 px-3 py-2 shrink-0 border-b border-border text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
             <ListChecks className="size-3.5" />

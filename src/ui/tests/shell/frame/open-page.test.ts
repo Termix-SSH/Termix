@@ -100,10 +100,7 @@ describe("openPageWith", () => {
     openPageWith(deps, "snippets");
     expect(openSingleton).not.toHaveBeenCalled();
     openPageWith(deps, "hosts");
-    expect(mocks.requestManage).toHaveBeenCalledWith({
-      kind: "browse",
-      mode: "hosts",
-    });
+    expect(openSingleton).toHaveBeenCalledWith("hosts");
     openPageWith(deps, "dashboard");
     expect(openSingleton).toHaveBeenCalledWith("dashboard");
   });

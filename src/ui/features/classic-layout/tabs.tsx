@@ -39,8 +39,8 @@ export function DashboardTabType({ isVisible, shell }: TabProps) {
   return <DashboardView isVisible={isVisible} shell={shell} />;
 }
 
-export function ManageTabType() {
-  return <ManageTab />;
+export function ManageTabType({ isVisible }: TabProps) {
+  return <ManageTab isVisible={isVisible} />;
 }
 
 /** The Settings tab. Which page opens comes from the tab's data. */

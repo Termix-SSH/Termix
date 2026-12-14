@@ -59,6 +59,9 @@ describe(`${manifest.id} activate`, () => {
     expect(rendered.registered.slot("host-metrics.toolbar")).toEqual([
       "snippets.quickActions",
     ]);
+    expect(rendered.registered.slot("hosts.selectionActions")).toContain(
+      "snippets.runSelected",
+    );
     expect(rendered.registered.slot("shell.overlay")).toEqual([
       "snippets.overlay",
     ]);

@@ -207,6 +207,7 @@ const HOST_ITEM_DENSITY_TOKENS = {
 
 export function HostItem({
   host,
+  menuAnchor,
   onOpenTab,
   onEditHost: onEditHostProp,
   onShareHost: onShareHostProp,
@@ -247,6 +248,7 @@ export function HostItem({
   onDropChildHosts,
 }: {
   host: Host;
+  menuAnchor?: { x: number; y: number };
   onOpenTab: (
     type: TabType,
     options?: {
@@ -656,6 +658,484 @@ export function HostItem({
   // action becomes unreachable.
   const essentialActions = rowActions === "essential";
 
+  const position = menuAnchor ?? contextMenuPosition;
+  const rowMenu = (
+    <DropdownMenu
+      open={isMenuOpen}
+      onOpenChange={(open) => {
+        if (!open) setContextMenuPosition(null);
+        onMenuOpenChange?.(open);
+      }}
+    >
+      {position ? (
+        createPortal(
+          <DropdownMenuTrigger asChild>
+            <button
+              title={t("hosts.moreOptions")}
+              onClick={(e) => {
+                e.stopPropagation();
+                setContextMenuPosition(null);
+              }}
+              className="fixed z-50 size-px opacity-0 pointer-events-none"
+              style={{
+                left: position.x,
+                top: position.y,
+              }}
+            >
+              <MoreHorizontal className="size-3.5" />
+            </button>
+          </DropdownMenuTrigger>,
+          document.body,
+        )
+      ) : (
+        <DropdownMenuTrigger asChild>
+          <button
+            title={t("hosts.moreOptions")}
+            onClick={(e) => {
+              e.stopPropagation();
+              setContextMenuPosition(null);
+            }}
+            className={trayButtonClass}
+          >
+            <MoreHorizontal className="size-3.5" />
+          </button>
+        </DropdownMenuTrigger>
+      )}
+      <DropdownMenuContent
+        align="start"
+        className="text-xs w-auto min-w-44 max-w-72 whitespace-nowrap"
+      >
+        {!pageOnly &&
+          menuTopEntries.map((entry) => {
+            const Icon = pluginIcon(entry.icon);
+            return entry.items ? (
+              <DropdownMenuSub key={entry.key}>
+                <DropdownMenuSubTrigger>
+                  <Icon className="size-3.5 mr-2" />
+                  {entry.label}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {entry.items.map((item) => (
+                    <DropdownMenuItem
+                      key={item.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        item.run();
+                      }}
+                    >
+                      <Icon className="size-3.5 mr-2" />
+                      {item.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            ) : (
+              <DropdownMenuItem
+                key={entry.key}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  entry.run();
+                }}
+              >
+                <Icon className="size-3.5 mr-2" />
+                {entry.label}
+              </DropdownMenuItem>
+            );
+          })}
+        {!pageOnly && menuRestEntries.length > 0 && (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <Terminal className="size-3.5 mr-2" />
+              {t("hostTools.moreTools")}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              {menuRestEntries.map((entry) => {
+                const Icon = pluginIcon(entry.icon);
+                return entry.items ? (
+                  <DropdownMenuSub key={entry.key}>
+                    <DropdownMenuSubTrigger>
+                      <Icon className="size-3.5 mr-2" />
+                      {entry.label}
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                      {entry.items.map((item) => (
+                        <DropdownMenuItem
+                          key={item.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            item.run();
+                          }}
+                        >
+                          <Icon className="size-3.5 mr-2" />
+                          {item.label}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                ) : (
+                  <DropdownMenuItem
+                    key={entry.key}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      entry.run();
+                    }}
+                  >
+                    <Icon className="size-3.5 mr-2" />
+                    {entry.label}
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        )}
+        <PluginComponent
+          id="operations.hostMenu"
+          host={host}
+          shell={rowShell}
+        />
+        {(focusExistingTab || pageOnly) && (
+          <DropdownMenuItem
+            onClick={(e) => {
+              e.stopPropagation();
+              openDefault({ forceNewTab: true });
+            }}
+          >
+            <SquarePlus className="size-3.5 mr-2" />
+            {t("hosts.openInNewTab")}
+          </DropdownMenuItem>
+        )}
+        {defaultAction &&
+          (splitTargets.canStartSplit || splitTargets.splits.length > 0) && (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <LayoutPanelLeft className="size-3.5 mr-2" />
+                {t("splitScreen.openInSplit")}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="max-w-72">
+                {(() => {
+                  const openAt = (target: SplitOpenTarget) =>
+                    openInSplit(target, () =>
+                      openDefault({ forceNewTab: true }),
+                    );
+                  return (
+                    <>
+                      {splitTargets.canStartSplit && (
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openAt({ kind: "newSplit" });
+                          }}
+                        >
+                          {t("splitScreen.openInNewSplit")}
+                        </DropdownMenuItem>
+                      )}
+                      {splitTargets.splits.map((split) => (
+                        <div key={split.id}>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuLabel className="truncate text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            {split.label}
+                          </DropdownMenuLabel>
+                          {split.panes.map((pane) => (
+                            <DropdownMenuItem
+                              key={pane.id}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openAt({
+                                  kind: "pane",
+                                  splitTabId: split.id,
+                                  paneId: pane.id,
+                                });
+                              }}
+                            >
+                              <span className="truncate">
+                                {pane.label
+                                  ? t("splitScreen.paneItem", {
+                                      index: pane.index,
+                                      label: pane.label,
+                                    })
+                                  : t("splitScreen.paneEmptyItem", {
+                                      index: pane.index,
+                                    })}
+                              </span>
+                            </DropdownMenuItem>
+                          ))}
+                          <DropdownMenuItem
+                            disabled={split.full}
+                            title={
+                              split.full
+                                ? t("splitScreen.maxPanes", {
+                                    count: MAX_PANES,
+                                  })
+                                : undefined
+                            }
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openAt({
+                                kind: "newPane",
+                                splitTabId: split.id,
+                              });
+                            }}
+                          >
+                            {t("splitScreen.newPaneRight")}
+                          </DropdownMenuItem>
+                        </div>
+                      ))}
+                    </>
+                  );
+                })()}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          )}
+        <DropdownMenuSeparator />
+        {onEditHost && (
+          <DropdownMenuItem
+            onClick={(e) => {
+              e.stopPropagation();
+              onEditHost();
+            }}
+          >
+            <Pencil className="size-3.5 mr-2" />
+            {t("hosts.editHostAction")}
+          </DropdownMenuItem>
+        )}
+        {onShareHost && (
+          <DropdownMenuItem
+            onClick={(e) => {
+              e.stopPropagation();
+              onShareHost();
+            }}
+          >
+            <Share2 className="size-3.5 mr-2" />
+            {t("hosts.shareHost")}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onClick={(e) => {
+            e.stopPropagation();
+            copyText(
+              formatHostAddress(host, {
+                showUsername: true,
+                showPort: false,
+              }),
+            );
+          }}
+        >
+          <Copy className="size-3.5 mr-2" />
+          {t("hosts.copyAddress")}
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <MoreHorizontal className="size-3.5 mr-2" />
+            {t("hostTools.more")}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="text-xs w-auto min-w-44 max-w-72 whitespace-nowrap">
+            {pluginMenuItems.map((item) => {
+              const Icon = item.icon ? pluginIcon(item.icon) : undefined;
+              return (
+                <DropdownMenuItem
+                  key={item.id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    item.run(host, rowShell);
+                  }}
+                >
+                  {Icon && <Icon className="size-3.5 mr-2" />}
+                  {t(item.titleKey)}
+                </DropdownMenuItem>
+              );
+            })}
+            {authOverrideProtocols.map((protocol) => (
+              <DropdownMenuItem
+                key={protocol}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAuthOverrideProtocol(protocol);
+                }}
+              >
+                <KeyRound className="size-3.5 mr-2" />
+                {t("hosts.sharing.authOverrideActionProtocol", {
+                  protocol: authProtocolLabel(protocol, t),
+                })}
+              </DropdownMenuItem>
+            ))}
+            {showPasswordCopy && (
+              <DropdownMenuItem
+                onClick={(e) => handleCopyPassword(e, "password")}
+              >
+                <Key className="size-3.5 mr-2" />
+                {t("nav.copyPassword")}
+              </DropdownMenuItem>
+            )}
+            {showSudoPasswordCopy && (
+              <DropdownMenuItem
+                onClick={(e) => handleCopyPassword(e, "sudoPassword")}
+              >
+                <KeyRound className="size-3.5 mr-2" />
+                {t("nav.copySudoPassword")}
+              </DropdownMenuItem>
+            )}
+            {copyLinkActions.length > 0 && (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <Link className="size-3.5 mr-2" />
+                  {t("hosts.copyLink")}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {copyLinkActions.map((action) => {
+                    const Icon = pluginIcon(action.icon);
+                    return (
+                      <DropdownMenuItem
+                        key={action.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          copyText(
+                            `${window.location.origin}?view=${encodeURIComponent(action.copyUrlView!)}&hostId=${host.id}`,
+                          );
+                        }}
+                      >
+                        <Icon className="size-3.5 mr-2" />
+                        {t("hosts.copyViewUrlAction", {
+                          name: t(action.titleKey),
+                        })}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )}
+            {(pluginMenuItems.length > 0 ||
+              authOverrideProtocols.length > 0) && <DropdownMenuSeparator />}
+            {!pageOnly && canChangeHostRows() && clickable.length > 1 && (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <MousePointerClick className="size-3.5 mr-2" />
+                  {t("hostTools.clickOpens")}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuRadioGroup
+                    value={pickFrom(rowPrefs?.click)?.key ?? ""}
+                    onValueChange={(value) =>
+                      changeHostRow(String(host.id), {
+                        click: value || undefined,
+                      })
+                    }
+                  >
+                    <DropdownMenuRadioItem
+                      value=""
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {t("hostTools.useDefaultNamed", {
+                        name: defaultClickLabel,
+                      })}
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuSeparator />
+                    {clickable.map((entry) => {
+                      const Icon = pluginIcon(entry.icon);
+                      return (
+                        <DropdownMenuRadioItem
+                          key={entry.key}
+                          value={entry.key}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Icon className="size-3.5 mr-2" />
+                          {entry.label}
+                        </DropdownMenuRadioItem>
+                      );
+                    })}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )}
+            {!pageOnly && canChangeHostRows() && rowEntries.length > 0 && (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <PanelTop className="size-3.5 mr-2" />
+                  {t("hostTools.rowButtons")}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {rowEntries.map((entry) => {
+                    const Icon = pluginIcon(entry.icon);
+                    return (
+                      <DropdownMenuCheckboxItem
+                        key={entry.key}
+                        checked={entry.tray}
+                        onSelect={(e) => e.preventDefault()}
+                        onClick={(e) => e.stopPropagation()}
+                        onCheckedChange={(checked) =>
+                          changeHostRow(String(host.id), {
+                            bar: {
+                              ...rowPrefs?.bar,
+                              [entry.key]: checked === true,
+                            },
+                          })
+                        }
+                      >
+                        <Icon className="size-3.5 mr-2" />
+                        {entry.label}
+                      </DropdownMenuCheckboxItem>
+                    );
+                  })}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    disabled={!rowPrefs?.bar}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      changeHostRow(String(host.id), { bar: undefined });
+                    }}
+                  >
+                    {t("hostTools.useDefaultButtons")}
+                  </DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        {allowDelete && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                onDuplicate();
+              }}
+            >
+              <CopyPlus className="size-3.5 mr-2" />
+              {t("hosts.cloneHostAction")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete();
+              }}
+            >
+              <Trash2 className="size-3.5 mr-2" />
+              {t("common.delete")}
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+  const overrideDialog = authOverrideProtocol && (
+    <HostAuthOverrideModal
+      open
+      onOpenChange={(open) => {
+        if (!open) setAuthOverrideProtocol(null);
+      }}
+      host={host}
+      protocol={authOverrideProtocol}
+    />
+  );
+  if (menuAnchor)
+    return (
+      <>
+        {rowMenu}
+        {overrideDialog}
+      </>
+    );
   const managementButtons = (
     <>
       {!essentialActions && showPasswordCopy && (
@@ -700,464 +1180,7 @@ export function HostItem({
           <Share2 className="size-3.5" />
         </button>
       )}
-      <DropdownMenu
-        open={isMenuOpen}
-        onOpenChange={(open) => {
-          if (!open) setContextMenuPosition(null);
-          onMenuOpenChange?.(open);
-        }}
-      >
-        {contextMenuPosition ? (
-          createPortal(
-            <DropdownMenuTrigger asChild>
-              <button
-                title={t("hosts.moreOptions")}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setContextMenuPosition(null);
-                }}
-                className="fixed z-50 size-px opacity-0 pointer-events-none"
-                style={{
-                  left: contextMenuPosition.x,
-                  top: contextMenuPosition.y,
-                }}
-              >
-                <MoreHorizontal className="size-3.5" />
-              </button>
-            </DropdownMenuTrigger>,
-            document.body,
-          )
-        ) : (
-          <DropdownMenuTrigger asChild>
-            <button
-              title={t("hosts.moreOptions")}
-              onClick={(e) => {
-                e.stopPropagation();
-                setContextMenuPosition(null);
-              }}
-              className={trayButtonClass}
-            >
-              <MoreHorizontal className="size-3.5" />
-            </button>
-          </DropdownMenuTrigger>
-        )}
-        <DropdownMenuContent
-          align="start"
-          className="text-xs w-auto min-w-44 max-w-72 whitespace-nowrap"
-        >
-          {!pageOnly &&
-            menuTopEntries.map((entry) => {
-              const Icon = pluginIcon(entry.icon);
-              return entry.items ? (
-                <DropdownMenuSub key={entry.key}>
-                  <DropdownMenuSubTrigger>
-                    <Icon className="size-3.5 mr-2" />
-                    {entry.label}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    {entry.items.map((item) => (
-                      <DropdownMenuItem
-                        key={item.id}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          item.run();
-                        }}
-                      >
-                        <Icon className="size-3.5 mr-2" />
-                        {item.label}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              ) : (
-                <DropdownMenuItem
-                  key={entry.key}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    entry.run();
-                  }}
-                >
-                  <Icon className="size-3.5 mr-2" />
-                  {entry.label}
-                </DropdownMenuItem>
-              );
-            })}
-          {!pageOnly && menuRestEntries.length > 0 && (
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <Terminal className="size-3.5 mr-2" />
-                {t("hostTools.moreTools")}
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                {menuRestEntries.map((entry) => {
-                  const Icon = pluginIcon(entry.icon);
-                  return entry.items ? (
-                    <DropdownMenuSub key={entry.key}>
-                      <DropdownMenuSubTrigger>
-                        <Icon className="size-3.5 mr-2" />
-                        {entry.label}
-                      </DropdownMenuSubTrigger>
-                      <DropdownMenuSubContent>
-                        {entry.items.map((item) => (
-                          <DropdownMenuItem
-                            key={item.id}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              item.run();
-                            }}
-                          >
-                            <Icon className="size-3.5 mr-2" />
-                            {item.label}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuSubContent>
-                    </DropdownMenuSub>
-                  ) : (
-                    <DropdownMenuItem
-                      key={entry.key}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        entry.run();
-                      }}
-                    >
-                      <Icon className="size-3.5 mr-2" />
-                      {entry.label}
-                    </DropdownMenuItem>
-                  );
-                })}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          )}
-          <PluginComponent
-            id="operations.hostMenu"
-            host={host}
-            shell={rowShell}
-          />
-          {(focusExistingTab || pageOnly) && (
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                openDefault({ forceNewTab: true });
-              }}
-            >
-              <SquarePlus className="size-3.5 mr-2" />
-              {t("hosts.openInNewTab")}
-            </DropdownMenuItem>
-          )}
-          {defaultAction &&
-            (splitTargets.canStartSplit || splitTargets.splits.length > 0) && (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <LayoutPanelLeft className="size-3.5 mr-2" />
-                  {t("splitScreen.openInSplit")}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="max-w-72">
-                  {(() => {
-                    const openAt = (target: SplitOpenTarget) =>
-                      openInSplit(target, () =>
-                        openDefault({ forceNewTab: true }),
-                      );
-                    return (
-                      <>
-                        {splitTargets.canStartSplit && (
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openAt({ kind: "newSplit" });
-                            }}
-                          >
-                            {t("splitScreen.openInNewSplit")}
-                          </DropdownMenuItem>
-                        )}
-                        {splitTargets.splits.map((split) => (
-                          <div key={split.id}>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuLabel className="truncate text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                              {split.label}
-                            </DropdownMenuLabel>
-                            {split.panes.map((pane) => (
-                              <DropdownMenuItem
-                                key={pane.id}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openAt({
-                                    kind: "pane",
-                                    splitTabId: split.id,
-                                    paneId: pane.id,
-                                  });
-                                }}
-                              >
-                                <span className="truncate">
-                                  {pane.label
-                                    ? t("splitScreen.paneItem", {
-                                        index: pane.index,
-                                        label: pane.label,
-                                      })
-                                    : t("splitScreen.paneEmptyItem", {
-                                        index: pane.index,
-                                      })}
-                                </span>
-                              </DropdownMenuItem>
-                            ))}
-                            <DropdownMenuItem
-                              disabled={split.full}
-                              title={
-                                split.full
-                                  ? t("splitScreen.maxPanes", {
-                                      count: MAX_PANES,
-                                    })
-                                  : undefined
-                              }
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openAt({
-                                  kind: "newPane",
-                                  splitTabId: split.id,
-                                });
-                              }}
-                            >
-                              {t("splitScreen.newPaneRight")}
-                            </DropdownMenuItem>
-                          </div>
-                        ))}
-                      </>
-                    );
-                  })()}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            )}
-          <DropdownMenuSeparator />
-          {onEditHost && (
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                onEditHost();
-              }}
-            >
-              <Pencil className="size-3.5 mr-2" />
-              {t("hosts.editHostAction")}
-            </DropdownMenuItem>
-          )}
-          {onShareHost && (
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                onShareHost();
-              }}
-            >
-              <Share2 className="size-3.5 mr-2" />
-              {t("hosts.shareHost")}
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              copyText(
-                formatHostAddress(host, {
-                  showUsername: true,
-                  showPort: false,
-                }),
-              );
-            }}
-          >
-            <Copy className="size-3.5 mr-2" />
-            {t("hosts.copyAddress")}
-          </DropdownMenuItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <MoreHorizontal className="size-3.5 mr-2" />
-              {t("hostTools.more")}
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="text-xs w-auto min-w-44 max-w-72 whitespace-nowrap">
-              {pluginMenuItems.map((item) => {
-                const Icon = item.icon ? pluginIcon(item.icon) : undefined;
-                return (
-                  <DropdownMenuItem
-                    key={item.id}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      item.run(host, rowShell);
-                    }}
-                  >
-                    {Icon && <Icon className="size-3.5 mr-2" />}
-                    {t(item.titleKey)}
-                  </DropdownMenuItem>
-                );
-              })}
-              {authOverrideProtocols.map((protocol) => (
-                <DropdownMenuItem
-                  key={protocol}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setAuthOverrideProtocol(protocol);
-                  }}
-                >
-                  <KeyRound className="size-3.5 mr-2" />
-                  {t("hosts.sharing.authOverrideActionProtocol", {
-                    protocol: authProtocolLabel(protocol, t),
-                  })}
-                </DropdownMenuItem>
-              ))}
-              {showPasswordCopy && (
-                <DropdownMenuItem
-                  onClick={(e) => handleCopyPassword(e, "password")}
-                >
-                  <Key className="size-3.5 mr-2" />
-                  {t("nav.copyPassword")}
-                </DropdownMenuItem>
-              )}
-              {showSudoPasswordCopy && (
-                <DropdownMenuItem
-                  onClick={(e) => handleCopyPassword(e, "sudoPassword")}
-                >
-                  <KeyRound className="size-3.5 mr-2" />
-                  {t("nav.copySudoPassword")}
-                </DropdownMenuItem>
-              )}
-              {copyLinkActions.length > 0 && (
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <Link className="size-3.5 mr-2" />
-                    {t("hosts.copyLink")}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    {copyLinkActions.map((action) => {
-                      const Icon = pluginIcon(action.icon);
-                      return (
-                        <DropdownMenuItem
-                          key={action.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            copyText(
-                              `${window.location.origin}?view=${encodeURIComponent(action.copyUrlView!)}&hostId=${host.id}`,
-                            );
-                          }}
-                        >
-                          <Icon className="size-3.5 mr-2" />
-                          {t("hosts.copyViewUrlAction", {
-                            name: t(action.titleKey),
-                          })}
-                        </DropdownMenuItem>
-                      );
-                    })}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              )}
-              {(pluginMenuItems.length > 0 ||
-                authOverrideProtocols.length > 0) && <DropdownMenuSeparator />}
-              {!pageOnly && canChangeHostRows() && clickable.length > 1 && (
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <MousePointerClick className="size-3.5 mr-2" />
-                    {t("hostTools.clickOpens")}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    <DropdownMenuRadioGroup
-                      value={pickFrom(rowPrefs?.click)?.key ?? ""}
-                      onValueChange={(value) =>
-                        changeHostRow(String(host.id), {
-                          click: value || undefined,
-                        })
-                      }
-                    >
-                      <DropdownMenuRadioItem
-                        value=""
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {t("hostTools.useDefaultNamed", {
-                          name: defaultClickLabel,
-                        })}
-                      </DropdownMenuRadioItem>
-                      <DropdownMenuSeparator />
-                      {clickable.map((entry) => {
-                        const Icon = pluginIcon(entry.icon);
-                        return (
-                          <DropdownMenuRadioItem
-                            key={entry.key}
-                            value={entry.key}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <Icon className="size-3.5 mr-2" />
-                            {entry.label}
-                          </DropdownMenuRadioItem>
-                        );
-                      })}
-                    </DropdownMenuRadioGroup>
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              )}
-              {!pageOnly && canChangeHostRows() && rowEntries.length > 0 && (
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <PanelTop className="size-3.5 mr-2" />
-                    {t("hostTools.rowButtons")}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    {rowEntries.map((entry) => {
-                      const Icon = pluginIcon(entry.icon);
-                      return (
-                        <DropdownMenuCheckboxItem
-                          key={entry.key}
-                          checked={entry.tray}
-                          onSelect={(e) => e.preventDefault()}
-                          onClick={(e) => e.stopPropagation()}
-                          onCheckedChange={(checked) =>
-                            changeHostRow(String(host.id), {
-                              bar: {
-                                ...rowPrefs?.bar,
-                                [entry.key]: checked === true,
-                              },
-                            })
-                          }
-                        >
-                          <Icon className="size-3.5 mr-2" />
-                          {entry.label}
-                        </DropdownMenuCheckboxItem>
-                      );
-                    })}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      disabled={!rowPrefs?.bar}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        changeHostRow(String(host.id), { bar: undefined });
-                      }}
-                    >
-                      {t("hostTools.useDefaultButtons")}
-                    </DropdownMenuItem>
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              )}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          {allowDelete && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDuplicate();
-                }}
-              >
-                <CopyPlus className="size-3.5 mr-2" />
-                {t("hosts.cloneHostAction")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete();
-                }}
-              >
-                <Trash2 className="size-3.5 mr-2" />
-                {t("common.delete")}
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {rowMenu}
     </>
   );
 
@@ -1724,16 +1747,7 @@ export function HostItem({
             </div>
           </div>
         )}
-        {authOverrideProtocol && (
-          <HostAuthOverrideModal
-            open
-            onOpenChange={(open) => {
-              if (!open) setAuthOverrideProtocol(null);
-            }}
-            host={host}
-            protocol={authOverrideProtocol}
-          />
-        )}
+        {overrideDialog}
       </div>
     </div>
   );

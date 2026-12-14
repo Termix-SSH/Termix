@@ -6,10 +6,6 @@ import { cn } from "@/lib/utils";
 import { rem } from "@/lib/rem";
 import { type Credential, type Host } from "@/types/ui-types";
 import { type ManageMode } from "@/manage/manage-requests";
-import {
-  getStatusClasses,
-  useStatusColorScheme,
-} from "@/hooks/use-status-color-scheme";
 import { useTranslation } from "@/app-api";
 import {
   ChevronDown,
@@ -28,7 +24,6 @@ import {
   allFolderPaths,
   allParentIds,
   buildCredentialManageTree,
-  buildHostManageTree,
   flattenTree,
   type ManageRow,
 } from "./manage-tree";
@@ -67,9 +62,7 @@ export function ManageList({
   hosts,
   credentials,
   canEditInstanceDefaults,
-  isOnline,
   selectedKey,
-  onPickHost,
   onPickCredential,
   onPickDefaults,
   onAdd,
@@ -82,10 +75,8 @@ export function ManageList({
   hosts: Host[];
   credentials: Credential[];
   canEditInstanceDefaults: boolean;
-  isOnline: (host: Host) => boolean;
   /** "h:<id>", "c:<id>" or a defaults row key. */
   selectedKey: string | null;
-  onPickHost: (host: Host) => void;
   onPickCredential: (credential: Credential) => void;
   onPickDefaults: (row: DefaultsRow) => void;
   onAdd: () => void;
@@ -95,11 +86,8 @@ export function ManageList({
   const needle = query.trim().toLowerCase();
 
   const tree = useMemo(
-    () =>
-      mode === "credentials"
-        ? buildCredentialManageTree(credentials)
-        : buildHostManageTree(hosts, isOnline),
-    [mode, hosts, credentials, isOnline],
+    () => buildCredentialManageTree(credentials),
+    [credentials],
   );
 
   // Everything starts open; closing something is remembered while mounted.
@@ -144,13 +132,8 @@ export function ManageList({
   );
 
   const pick = (id: string) => {
-    if (mode === "hosts") {
-      const host = hosts.find((h) => h.id === id);
-      if (host) onPickHost(host);
-    } else {
-      const credential = credentials.find((c) => c.id === id);
-      if (credential) onPickCredential(credential);
-    }
+    const credential = credentials.find((c) => c.id === id);
+    if (credential) onPickCredential(credential);
   };
 
   const empty = mode === "defaults" ? defaults.length === 0 : rows.length === 0;
@@ -222,112 +205,105 @@ export function ManageList({
           );
         })}
       </nav>
-      <div className="flex flex-col gap-2 border-b border-border px-2.5 py-2">
-        <div className="flex items-center gap-2">
-          <PanelSearch
-            value={query}
-            onChange={setQuery}
-            placeholder={
-              mode === "hosts"
-                ? t("manage.searchHosts")
-                : mode === "credentials"
-                  ? t("manage.searchCredentials")
-                  : t("manage.searchDefaults")
-            }
-            fill
-          />
-          {mode === "credentials" && (
-            <Button
-              variant="outline"
-              size="icon"
-              title={t("manage.addCredential")}
-              aria-label={t("manage.addCredential")}
-              onClick={onAdd}
-              className="shrink-0 border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
-            >
-              <Plus className="size-3.5" />
-            </Button>
-          )}
-        </div>
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto py-1 thin-scrollbar">
-        {empty ? (
-          <EmptyState
-            icon={mode === "credentials" ? KeyRound : Server}
-            title={needle ? t("manage.nothingMatches") : t("manage.nothingYet")}
-            hint={
-              needle
-                ? undefined
-                : mode === "hosts"
-                  ? t("manage.emptyHostsHint")
-                  : t("manage.emptyCredentialsHint")
-            }
-          />
-        ) : mode === "defaults" ? (
-          defaults.map((row) => {
-            const Icon =
-              row.level === "admin"
-                ? Globe
-                : row.level === "user"
-                  ? User
-                  : Folder;
-            const selected = selectedKey === row.key;
-            return (
-              <button
-                key={row.key}
-                type="button"
-                onClick={() => onPickDefaults(row)}
-                className={cn(
-                  "flex w-full items-center gap-2 border-l-2 px-2.5 py-1.5 text-left transition-colors",
-                  rowFocus,
-                  selected
-                    ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
-                    : "border-transparent text-foreground hover:bg-muted",
-                )}
-              >
-                <Icon
-                  className={cn(
-                    "size-3.5 shrink-0",
-                    !selected && "text-muted-foreground",
-                  )}
-                />
-                <span className="min-w-0 flex-1 truncate text-xs font-medium">
-                  {row.label}
-                </span>
-                <SlidersHorizontal className="size-3 shrink-0 text-muted-foreground/60" />
-              </button>
-            );
-          })
-        ) : (
-          rows.map((row) =>
-            row.kind === "folder" ? (
-              <FolderRow
-                key={`f:${row.folder.path}`}
-                row={row}
-                showOnline={mode === "hosts"}
-                open={!!needle || open.has(row.folder.path)}
-                locked={!!needle}
-                onToggle={() => toggle(row.folder.path)}
-              />
-            ) : (
-              <ItemRow
-                key={`i:${row.item.id}`}
-                row={row}
-                isHost={mode === "hosts"}
-                selected={
-                  selectedKey ===
-                  `${mode === "hosts" ? "h" : "c"}:${row.item.id}`
+      {mode !== "hosts" && (
+        <>
+          <div className="flex flex-col gap-2 border-b border-border px-2.5 py-2">
+            <div className="flex items-center gap-2">
+              <PanelSearch
+                value={query}
+                onChange={setQuery}
+                placeholder={
+                  mode === "credentials"
+                    ? t("manage.searchCredentials")
+                    : t("manage.searchDefaults")
                 }
-                open={!!needle || open.has(row.item.id)}
-                locked={!!needle}
-                onToggle={() => toggle(row.item.id)}
-                onPick={() => pick(row.item.id)}
+                fill
               />
-            ),
-          )
-        )}
-      </div>
+              {mode === "credentials" && (
+                <Button
+                  variant="outline"
+                  size="icon"
+                  title={t("manage.addCredential")}
+                  aria-label={t("manage.addCredential")}
+                  onClick={onAdd}
+                  className="shrink-0 border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
+                >
+                  <Plus className="size-3.5" />
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto py-1 thin-scrollbar">
+            {empty ? (
+              <EmptyState
+                icon={mode === "credentials" ? KeyRound : Server}
+                title={
+                  needle ? t("manage.nothingMatches") : t("manage.nothingYet")
+                }
+                hint={needle ? undefined : t("manage.emptyCredentialsHint")}
+              />
+            ) : mode === "defaults" ? (
+              defaults.map((row) => {
+                const Icon =
+                  row.level === "admin"
+                    ? Globe
+                    : row.level === "user"
+                      ? User
+                      : Folder;
+                const selected = selectedKey === row.key;
+                return (
+                  <button
+                    key={row.key}
+                    type="button"
+                    onClick={() => onPickDefaults(row)}
+                    className={cn(
+                      "flex w-full items-center gap-2 border-l-2 px-2.5 py-1.5 text-left transition-colors",
+                      rowFocus,
+                      selected
+                        ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
+                        : "border-transparent text-foreground hover:bg-muted",
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        "size-3.5 shrink-0",
+                        !selected && "text-muted-foreground",
+                      )}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-xs font-medium">
+                      {row.label}
+                    </span>
+                    <SlidersHorizontal className="size-3 shrink-0 text-muted-foreground/60" />
+                  </button>
+                );
+              })
+            ) : (
+              rows.map((row) =>
+                row.kind === "folder" ? (
+                  <FolderRow
+                    key={`f:${row.folder.path}`}
+                    row={row}
+                    open={!!needle || open.has(row.folder.path)}
+                    locked={!!needle}
+                    onToggle={() => toggle(row.folder.path)}
+                  />
+                ) : (
+                  <ItemRow
+                    key={`i:${row.item.id}`}
+                    row={row}
+                    selected={selectedKey === `c:${row.item.id}`}
+                    open={!!needle || open.has(row.item.id)}
+                    locked={!!needle}
+                    onToggle={() => toggle(row.item.id)}
+                    onPick={() => pick(row.item.id)}
+                  />
+                ),
+              )
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -336,14 +312,12 @@ function FolderRow({
   row,
   open,
   locked,
-  showOnline,
   onToggle,
 }: {
   row: Extract<ManageRow, { kind: "folder" }>;
   open: boolean;
   /** Search forces folders open, so the chevron stops responding. */
   locked: boolean;
-  showOnline: boolean;
   onToggle: () => void;
 }) {
   const Icon = open ? FolderOpen : Folder;
@@ -370,7 +344,7 @@ function FolderRow({
           {row.folder.name}
         </span>
         <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground/60">
-          {showOnline ? `${row.online}/${row.count}` : row.count}
+          {row.count}
         </span>
       </button>
     </div>
@@ -379,7 +353,6 @@ function FolderRow({
 
 function ItemRow({
   row,
-  isHost,
   selected,
   open,
   locked,
@@ -387,7 +360,6 @@ function ItemRow({
   onPick,
 }: {
   row: Extract<ManageRow, { kind: "item" }>;
-  isHost: boolean;
   selected: boolean;
   open: boolean;
   locked: boolean;
@@ -395,9 +367,8 @@ function ItemRow({
   onPick: () => void;
 }) {
   const { t } = useTranslation();
-  const scheme = useStatusColorScheme();
   const nests = row.item.children.length > 0;
-  const Icon = isHost ? Server : KeyRound;
+  const Icon = KeyRound;
 
   return (
     <div className="relative">
@@ -459,16 +430,6 @@ function ItemRow({
           <span className="shrink-0 truncate font-mono text-[10px] text-muted-foreground">
             {row.item.note}
           </span>
-          {isHost && (
-            <span
-              aria-hidden
-              title={row.item.online ? t("common.online") : t("common.offline")}
-              className={cn(
-                "size-1.5 shrink-0 rounded-full",
-                getStatusClasses(!!row.item.online, scheme, "dot"),
-              )}
-            />
-          )}
         </button>
       </div>
     </div>

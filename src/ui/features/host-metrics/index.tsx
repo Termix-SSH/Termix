@@ -13,6 +13,7 @@ import { HostStatsTab } from "./HostEditorStatsTab";
 import { metricsChartWidget } from "./MetricsChartWidget";
 import { useTerminalStatusValue } from "./TerminalMetricsStatus";
 import { createHostMetricsApi } from "./host-metrics-api";
+import { registerHostStats } from "@/hosts/host-stats";
 import { createMetricsSummaryStore } from "./summary-store";
 import { createBusiestHostsCard } from "./BusiestHostsCard";
 import { metricsEnabledFor } from "./host-filter";
@@ -52,6 +53,7 @@ export async function activate(app: TermixApp): Promise<void> {
   const metricsApi = createHostMetricsApi(app.api);
   const summaries = createMetricsSummaryStore(metricsApi);
   app.onDispose(() => summaries.dispose());
+  if (allowed) app.onDispose(registerHostStats(summaries));
   const healthSummaries = createHealthSummaryStore(metricsApi);
   app.onDispose(() => healthSummaries.dispose());
 

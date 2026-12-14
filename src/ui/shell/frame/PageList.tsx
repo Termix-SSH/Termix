@@ -48,7 +48,7 @@ export function PageList({
     <NavRow
       icon={<ServerIcon />}
       label={t("frame.allHosts")}
-      selected={tabs.active?.type === "host-manager"}
+      selected={tabs.active?.type === "hosts"}
       onClick={() => open("hosts")}
     />
   );
@@ -121,7 +121,7 @@ export function PageList({
               .filter(
                 (tab) =>
                   !tab.host &&
-                  tab.type !== "host-manager" &&
+                  tab.type !== "hosts" &&
                   !(
                     showPinned &&
                     pages.some(

@@ -69,6 +69,12 @@ export const manifest: PluginManifest = {
     },
     tabs: [
       {
+        id: "hosts",
+        titleKey: "frame.allHosts",
+        icon: "Server",
+        openFrom: ["rail"],
+      },
+      {
         id: "host-overview",
         titleKey: "frame.overview",
         icon: "Server",

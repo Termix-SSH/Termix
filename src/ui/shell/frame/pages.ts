@@ -152,12 +152,13 @@ export function usePages(): PageDef[] {
 
 /** The tab type a page id opens; All hosts opens the hosts page. */
 export function pageTabType(id: string): string {
-  return id === "hosts" ? "host-manager" : id;
+  return id;
 }
 
 /** Tab types that are pages, not host tools, for the open page list. */
 export function isPageTab(type: string, pages: PageDef[]): boolean {
   return (
+    type === "hosts" ||
     type === "host-manager" ||
     type === "settings" ||
     pages.some((page) => page.tabType === type)

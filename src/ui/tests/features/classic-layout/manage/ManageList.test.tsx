@@ -48,13 +48,13 @@ const hosts = [
   { id: "2", name: "db-01", ip: "10.0.0.2", folder: "Prod", tags: ["sql"] },
 ] as unknown as Host[];
 const credentials = [
-  { id: "c1", name: "deploy", username: "ci", folder: "" },
+  { id: "c1", name: "deploy", username: "ci", folder: "Keys" },
 ] as Credential[];
 
 function renderList(overrides: Partial<Parameters<typeof ManageList>[0]> = {}) {
   const props = {
     editing: false,
-    mode: "hosts" as const,
+    mode: "credentials" as const,
     onMode: vi.fn(),
     hosts,
     credentials,
@@ -72,22 +72,22 @@ function renderList(overrides: Partial<Parameters<typeof ManageList>[0]> = {}) {
 }
 
 describe("ManageList", () => {
-  it("lists hosts under their folder and picks one", () => {
+  it("lists credentials under their folder and picks one", () => {
     const props = renderList();
-    expect(screen.getByText("Prod")).toBeTruthy();
-    fireEvent.click(screen.getByText("db-01"));
-    expect(props.onPickHost).toHaveBeenCalledWith(hosts[1]);
+    expect(screen.getByText("Keys")).toBeTruthy();
+    fireEvent.click(screen.getByText("deploy"));
+    expect(props.onPickCredential).toHaveBeenCalledWith(credentials[0]);
   });
 
-  it("filters by tags as well as names", () => {
+  it("filters by username as well as name", () => {
     renderList();
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "sql" } });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "ci" } });
     expect(screen.queryByText("web-01")).toBeNull();
-    expect(screen.getByText("db-01")).toBeTruthy();
+    expect(screen.getByText("deploy")).toBeTruthy();
   });
 
   it("switches mode and adds", () => {
-    const props = renderList();
+    const props = renderList({ mode: "hosts" });
     fireEvent.click(screen.getByText("nav.credentials"));
     expect(props.onMode).toHaveBeenCalledWith("credentials");
     expect(screen.queryByLabelText("hosts.addHost")).toBeNull();
@@ -99,7 +99,7 @@ describe("ManageList", () => {
   it("opens folders that appear after the list loads", () => {
     const props = {
       editing: false,
-      mode: "hosts" as const,
+      mode: "credentials" as const,
       onMode: vi.fn(),
       credentials,
       canEditInstanceDefaults: false,
@@ -110,9 +110,11 @@ describe("ManageList", () => {
       onPickDefaults: vi.fn(),
       onAdd: vi.fn(),
     };
-    const { rerender } = render(<ManageList {...props} hosts={[]} />);
+    const { rerender } = render(
+      <ManageList {...props} hosts={hosts} credentials={[]} />,
+    );
     rerender(<ManageList {...props} hosts={hosts} />);
-    expect(screen.getByText("web-01")).toBeTruthy();
+    expect(screen.getByText("deploy")).toBeTruthy();
   });
 
   it("lists levels of defaults", () => {

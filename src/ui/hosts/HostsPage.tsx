@@ -1,0 +1,470 @@
+import { ServerIcon } from "@/components/icons";
+import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useServerStatus } from "@/lib/ServerStatusContext";
+import { Meter } from "@/components/meter";
+import { useHostStats } from "./host-stats";
+import {
+  address,
+  filterHosts,
+  keyOf,
+  lastSeen,
+  nameOf,
+  statSort,
+  tags,
+} from "./host-columns";
+import { hostHasMetrics } from "@/features/host-metrics/host-filter";
+import { usePermissions } from "@/hooks/use-permissions";
+import { Table, type TableColumn } from "@/components/table";
+import { TableLayout } from "@/components/layouts/layouts";
+import { SearchBox } from "@/components/search-box";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
+import { DataSlot } from "@/components/data-view/DataSlot";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+} from "@/components/dropdown-menu";
+import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
+import { HostItem } from "@/features/classic-layout/sidebar/tree/HostItem/HostItem";
+import { duplicateHost } from "./duplicate-host";
+import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
+import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { bulkUpdateSSHHosts, deleteSSHHost } from "@/main-axios";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { Input } from "@/components/input";
+import { toast } from "sonner";
+import { requestManage } from "@/manage/manage-requests";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
+import {
+  canDeleteHost,
+  canShareHost,
+} from "@/features/classic-layout/sidebar/host-permissions";
+import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
+import type { Host } from "@/types/ui-types";
+import { cn } from "@/lib/utils";
+
+function StatCell({
+  host,
+  field,
+}: {
+  host: Host;
+  field: "cpu" | "memory" | "disk" | "uptime";
+}) {
+  const stats = useHostStats(Number(host.id));
+  if (field === "uptime") return stats?.uptime?.formatted || lastSeen(host);
+  const percent = stats?.[field]?.percent ?? null;
+  return (
+    <div className="flex items-center gap-2">
+      <Meter percent={percent} />
+      <span className="font-mono">
+        {percent === null ? "-" : Math.round(percent) + "%"}
+      </span>
+    </div>
+  );
+}
+
+export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
+  const { t } = useTranslation();
+  const { hosts, tabs } = useShellController();
+  const mobile = useIsMobile();
+  const { statuses } = useServerStatus();
+  const stateOf = (h: Host) =>
+    h.statusCheckEnabled !== false ? statuses.get(Number(h.id)) : undefined;
+  const { has } = usePermissions();
+  const policy = useHostPolicy();
+  const [menu, setMenu] = useState<{
+    host: Host;
+    position: { x: number; y: number };
+    open: boolean;
+  } | null>(null);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(new Set<string>());
+  const [share, setShare] = useState<Host | null>(null);
+  const [group, setGroup] = useState(
+    () => localStorage.getItem("termix.hosts.group") === "1",
+  );
+  const [hidden, setHidden] = useState(
+    () =>
+      new Set(
+        (localStorage.getItem("termix.hosts.hidden") ?? "")
+          .split(",")
+          .filter(Boolean),
+      ),
+  );
+  const [visible, setVisible] = useState(new Set<string>());
+  const report = useCallback(
+    (rows: Host[]) =>
+      setVisible((prev) =>
+        prev.size === rows.length && rows.every((h) => prev.has(h.id))
+          ? prev
+          : new Set(rows.map(keyOf)),
+      ),
+    [],
+  );
+  const rows = useMemo(
+    () => filterHosts(hosts.list, query),
+    [hosts.list, query],
+  );
+  const chosen = rows.filter((h) => selected.has(h.id));
+  const confirm = useConfirm();
+  const [change, setChange] = useState<{
+    field: "folder" | "tag";
+    ids: number[];
+  } | null>(null);
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [shareQueue, setShareQueue] = useState<Host[]>([]);
+  const editSelected = (field: "folder" | "tag") => {
+    setValue("");
+    setChange({ field, ids: chosen.map((h) => Number(h.id)) });
+  };
+  const remove = async (list: Host[]) => {
+    if (
+      !(await confirm({
+        title: t("hostsPage.deleteSelected", { count: list.length }),
+        description: t("manage.cannotBeUndone"),
+      }))
+    )
+      return;
+    let failed = 0;
+    for (const h of list) {
+      try {
+        await deleteSSHHost(Number(h.id));
+      } catch {
+        failed++;
+      }
+    }
+    if (failed) toast.error(t("hosts.failedToDeleteCount", { count: failed }));
+    await hosts.reload();
+  };
+  const save = async () => {
+    if (!change || busy) return;
+    setBusy(true);
+    try {
+      const result = await bulkUpdateSSHHosts(
+        change.ids,
+        change.field === "folder"
+          ? { folder: value.trim() }
+          : { addTags: [value.trim()] },
+      );
+      if (result.failed) throw new Error();
+      setChange(null);
+    } catch {
+      toast.error(t("hostsPage.saveFailed"));
+    } finally {
+      setBusy(false);
+      await hosts.reload();
+    }
+  };
+  const open = (host: Host) => tabs.open(host, "host-overview");
+  const folder = (host: Host) => host.folder || t("hostsPage.noFolder");
+  const columns: TableColumn<Host>[] = [
+    {
+      id: "name",
+      header: t("hostsPage.name"),
+      sortValue: nameOf,
+      cell: (h) => (
+        <div className="flex items-center gap-2">
+          <HostLeadingIcon
+            host={h}
+            fallback={<ServerIcon className="size-icon shrink-0" />}
+          />
+          <div
+            className={cn(
+              "min-w-0 truncate",
+              stateOf(h)?.status === "offline" && "text-fg-dim",
+            )}
+          >
+            {nameOf(h)}
+            {mobile && (
+              <div className="truncate text-small text-fg-dim">
+                {address(h)}
+              </div>
+            )}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "address",
+      header: t("hostsPage.address"),
+      sortValue: address,
+      cell: address,
+      mono: true,
+    },
+    {
+      id: "folder",
+      header: t("hostsPage.folder"),
+      sortValue: folder,
+      cell: folder,
+    },
+    { id: "tags", header: t("hostsPage.tags"), sortValue: tags, cell: tags },
+    ...(["cpu", "memory", "disk", "uptime"] as const).map((field) => ({
+      id: field,
+      header: t("hostsPage." + field),
+      sortValue: (host: Host) => statSort(host, field),
+      cell: (host: Host) =>
+        isVisible &&
+        visible.has(host.id) &&
+        hostHasMetrics(host) &&
+        has("host-metrics.use") &&
+        stateOf(host)?.status === "online" ? (
+          <StatCell host={host} field={field} />
+        ) : field === "uptime" ? (
+          stateOf(host)?.status === "offline" ? (
+            t("hostsPage.offline")
+          ) : (
+            lastSeen(host)
+          )
+        ) : (
+          "-"
+        ),
+    })),
+    {
+      id: "stats",
+      header: t("hostsPage.stats"),
+      cell: (h) =>
+        isVisible &&
+        visible.has(h.id) && (
+          <DataSlot
+            slotId="dashboard.hostRow"
+            rowKey={h.id}
+            context={{
+              host: h,
+              hostId: Number(h.id),
+              statColumns: true,
+              online: stateOf(h)?.status === "online",
+            }}
+          />
+        ),
+    },
+  ];
+  return (
+    <TableLayout
+      actions={
+        <>
+          {policy.manualCreate && (
+            <Button
+              variant="primary"
+              onClick={() => requestManage({ kind: "host", hostId: null })}
+            >
+              {t("hosts.addHost")}
+            </Button>
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button>{t("hostsPage.import")}</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <ActionSlot
+                slotId="hosts.importMenu"
+                renderItem={(item, invoke) => (
+                  <DropdownMenuItem onSelect={invoke}>
+                    {t(item.titleKey)}
+                  </DropdownMenuItem>
+                )}
+              />
+              <ComponentSlot
+                slotId="hosts.importMenu"
+                props={{ hosts: hosts.list }}
+              />
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {chosen.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button>
+                  {t("hostsPage.selected", { count: chosen.length })}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem
+                  onSelect={() => chosen.forEach((h) => tabs.connectHost(h))}
+                >
+                  {t("common.connect")}
+                </DropdownMenuItem>
+                {chosen.every(canDeleteHost) && (
+                  <>
+                    <DropdownMenuItem onSelect={() => editSelected("folder")}>
+                      {t("hostsPage.move")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => editSelected("tag")}>
+                      {t("hostsPage.addTag")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => void remove(chosen)}>
+                      {t("common.delete")}
+                    </DropdownMenuItem>
+                  </>
+                )}
+                {chosen.every(canShareHost) && (
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setShare(chosen[0]);
+                      setShareQueue(chosen.slice(1));
+                    }}
+                  >
+                    {t("hosts.shareHost")}
+                  </DropdownMenuItem>
+                )}
+                <ActionSlot
+                  slotId="hosts.selectionActions"
+                  context={() => [chosen.map(keyOf)]}
+                  renderItem={(item, invoke) => (
+                    <DropdownMenuItem onSelect={invoke}>
+                      {t(item.titleKey)}
+                    </DropdownMenuItem>
+                  )}
+                />
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </>
+      }
+      end={
+        <>
+          {!hosts.loading && !hosts.list.length && has("sync.sites") && (
+            <Button
+              onClick={() =>
+                tabs.openSingleton("settings", undefined, undefined, {
+                  section: "plugin:sync",
+                  revealAt: Date.now(),
+                })
+              }
+            >
+              {t("hostsPage.linkServer")}
+            </Button>
+          )}
+          <SearchBox value={query} onChange={setQuery} />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button>{t("hostsPage.view")}</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuCheckboxItem
+                checked={group}
+                onCheckedChange={(v) => {
+                  setGroup(v);
+                  localStorage.setItem("termix.hosts.group", v ? "1" : "0");
+                }}
+              >
+                {t("hostsPage.group")}
+              </DropdownMenuCheckboxItem>
+              {!mobile &&
+                columns.slice(1).map((c) => (
+                  <DropdownMenuCheckboxItem
+                    key={c.id}
+                    checked={!hidden.has(c.id)}
+                    onCheckedChange={(v) => {
+                      const next = new Set(hidden);
+                      if (v) next.delete(c.id);
+                      else next.add(c.id);
+                      setHidden(next);
+                      localStorage.setItem(
+                        "termix.hosts.hidden",
+                        [...next].join(","),
+                      );
+                    }}
+                  >
+                    {c.header}
+                  </DropdownMenuCheckboxItem>
+                ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </>
+      }
+    >
+      {change && (
+        <form
+          className="flex items-center gap-2 p-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save();
+          }}
+        >
+          <label>
+            {t(
+              change.field === "folder" ? "hostsPage.folder" : "hostsPage.tags",
+            )}
+            <Input
+              autoFocus
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            />
+          </label>
+          <Button
+            type="submit"
+            busy={busy}
+            disabled={change.field === "tag" && !value.trim()}
+          >
+            {t("common.save")}
+          </Button>
+          <Button type="button" disabled={busy} onClick={() => setChange(null)}>
+            {t("common.cancel")}
+          </Button>
+        </form>
+      )}
+      <Table
+        columns={
+          mobile
+            ? columns.slice(0, 1)
+            : columns.filter((c) => !hidden.has(c.id))
+        }
+        rows={rows}
+        rowKey={keyOf}
+        label={t("frame.allHosts")}
+        groupBy={group ? folder : undefined}
+        selected={selected}
+        onSelectedChange={setSelected}
+        openOnClick={mobile}
+        onRowOpen={open}
+        onVisibleRowsChange={report}
+        onRowMenu={(host, position) => setMenu({ host, position, open: true })}
+        state={
+          hosts.loading ? (
+            <LoadingState />
+          ) : (
+            <EmptyState
+              title={t(query ? "hostsPage.noMatch" : "hostsPage.empty")}
+              hint={query ? undefined : t("hostsPage.emptyHint")}
+            />
+          )
+        }
+      />
+      {menu && (
+        <HostItem
+          key={menu.host.id}
+          host={menu.host}
+          menuAnchor={menu.position}
+          isMenuOpen={menu.open}
+          onMenuOpenChange={(open) =>
+            setMenu((current) => current && { ...current, open })
+          }
+          onOpenTab={(type, options) =>
+            tabs.open(menu.host, type, undefined, options)
+          }
+          onEditHost={() => hosts.edit(menu.host)}
+          onShareHost={() => setShare(menu.host)}
+          onDuplicate={() => void duplicateHost(menu.host, t)}
+          onDelete={() => void remove([menu.host])}
+        />
+      )}
+      {share && (
+        <HostShareModal
+          extraHosts={shareQueue}
+          host={share}
+          open
+          onClose={() => {
+            setShare(null);
+            setShareQueue([]);
+          }}
+        />
+      )}
+    </TableLayout>
+  );
+}

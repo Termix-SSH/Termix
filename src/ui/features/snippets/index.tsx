@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+import { SelectedHostSnippets } from "./SelectedHostSnippets";
 import { Clipboard, Play } from "lucide-react";
 import type {
   PaletteItem,
@@ -173,12 +175,45 @@ export function activate(app: TermixApp): void {
     },
   });
 
+  let selectedIds: string[] | null = null;
+  const listeners = new Set<() => void>();
+  function select(ids: string[] | null) {
+    selectedIds = ids;
+    for (const notify of listeners) notify();
+  }
+  const subscribe = (notify: () => void) => {
+    listeners.add(notify);
+    return () => {
+      listeners.delete(notify);
+    };
+  };
+  function Overlay() {
+    const ids = useSyncExternalStore(subscribe, () => selectedIds);
+    return (
+      <>
+        <SnippetOverlay />
+        {ids && <SelectedHostSnippets ids={ids} close={() => select(null)} />}
+      </>
+    );
+  }
+  app.registerAction(
+    "snippets.runSelected",
+    (ids: string[]) => {
+      if (Array.isArray(ids) && ids.length) select(ids.map(String));
+    },
+    { permission: "view" },
+  );
+  app.registerSlotContribution("hosts.selectionActions", {
+    actionId: "snippets.runSelected",
+    titleKey: "runSelectedButton",
+    icon: Play,
+  });
   // Keeps the input dialog and the confirm setting alive at the shell root.
   app.registerSlotContribution("shell.overlay", {
     actionId: "snippets.overlay",
     titleKey: "nav.snippets",
     kind: "component",
-    component: SnippetOverlay as never,
+    component: Overlay as never,
   });
 
   app.registerKeybindingAction({

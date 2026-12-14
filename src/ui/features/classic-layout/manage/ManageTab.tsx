@@ -6,7 +6,7 @@ import { BackButton, PanelShell } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { useUiPreference } from "@/contexts/UiPreferencesContext";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { HostsPage } from "@/hosts/HostsPage";
 import {
   deleteCredential,
   deleteSSHHost,
@@ -89,7 +89,7 @@ const SPLIT_MIN_WIDTH = 760;
  * Hosts, credentials and host defaults, edited at full width: a list on the
  * left, the thing you picked on the right.
  */
-export function ManageTab() {
+export function ManageTab({ isVisible = true }: { isVisible?: boolean } = {}) {
   const { t } = useTranslation();
   const hostPolicy = useHostPolicy();
   // Read through a ref so openHost keeps its identity for the effects using it.
@@ -97,7 +97,6 @@ export function ManageTab() {
   hostPolicyRef.current = hostPolicy;
   const confirm = useConfirm();
   const { has } = usePermissions();
-  const { statuses } = useServerStatus();
   const presetMode = useUiPreference("hostEditor", "mode");
 
   const [mode, setMode] = useState<ManageMode>("hosts");
@@ -386,11 +385,6 @@ export function ManageTab() {
     }
   };
 
-  const isOnline = useCallback(
-    (host: Host) => statuses.get(Number(host.id))?.status === "online",
-    [statuses],
-  );
-
   const existingFolders = useMemo(
     () =>
       [
@@ -571,7 +565,10 @@ export function ManageTab() {
         </>
       }
     >
-      <div ref={bodyRef} className="flex min-h-0 flex-1">
+      <div
+        ref={bodyRef}
+        className={cn("flex min-h-0 flex-1", !split && "flex-col")}
+      >
         <ManageList
           editing={!!editing}
           split={split}
@@ -585,9 +582,7 @@ export function ManageTab() {
           hosts={hosts}
           credentials={credentials}
           canEditInstanceDefaults={has("admin.settings.manage")}
-          isOnline={isOnline}
           selectedKey={selectedKey}
-          onPickHost={(host) => void guarded(() => openHost(host))()}
           onPickCredential={(cred) =>
             void guarded(() => void openCredential(cred))()
           }
@@ -605,6 +600,10 @@ export function ManageTab() {
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {renderEditor()}
           </div>
+        ) : mode === "hosts" ? (
+          <div className="min-w-0 flex flex-1 flex-col">
+            <HostsPage isVisible={isVisible} />
+          </div>
         ) : (
           <div
             className={cn(
@@ -615,11 +614,9 @@ export function ManageTab() {
             <EmptyState
               icon={mode === "credentials" ? KeyRound : Server}
               title={
-                mode === "hosts"
-                  ? t("manage.pickHost")
-                  : mode === "credentials"
-                    ? t("manage.pickCredential")
-                    : t("manage.pickDefaults")
+                mode === "credentials"
+                  ? t("manage.pickCredential")
+                  : t("manage.pickDefaults")
               }
               hint={t("manage.pickHint")}
               action={

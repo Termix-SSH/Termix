@@ -2,6 +2,8 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { TriangleDownIcon, TriangleUpIcon } from "@/components/icons";
+import { IconButton } from "@/components/button";
+import { KebabHorizontalIcon } from "@/components/icons";
 import { Checkbox } from "@/components/checkbox";
 import {
   RowContextMenu,
@@ -74,9 +76,11 @@ export function Table<T>({
   selected,
   onSelectedChange,
   rowActions,
+  onRowMenu,
   groupBy,
   onVisibleRowsChange,
   onRowOpen,
+  openOnClick = false,
   state,
   className,
 }: {
@@ -89,10 +93,12 @@ export function Table<T>({
   /** Turns on selection, with a box on each row. */
   selected?: ReadonlySet<string>;
   onSelectedChange?: (next: Set<string>) => void;
+  onRowMenu?: (row: T, position: { x: number; y: number }) => void;
   rowActions?: (row: T) => RowAction[];
   groupBy?: (row: T) => string;
   onVisibleRowsChange?: (rows: T[]) => void;
   /** Double click or Enter. */
+  openOnClick?: boolean;
   onRowOpen?: (row: T) => void;
   /** Shown under the head in place of rows: empty, loading or an error. */
   state?: React.ReactNode;
@@ -166,7 +172,7 @@ export function Table<T>({
           [...visible].sort((a, b) => a - b).map((index) => sorted[index]),
         );
       },
-      { root, rootMargin: `-${headHeight}px 0px 0px 0px` },
+      { root, rootMargin: `-${headHeight}px 0% 0% 0%` },
     );
     root
       .querySelectorAll("tr[data-index]")
@@ -301,7 +307,7 @@ export function Table<T>({
       sum + (widthOf(column, index) ?? column.minWidth ?? DEFAULT_WIDTH),
     0,
   );
-  const extraCols = (selectable ? 1 : 0) + (rowActions ? 1 : 0);
+  const extraCols = (selectable ? 1 : 0) + (rowActions || onRowMenu ? 1 : 0);
   const colSpan = columns.length + extraCols;
 
   return (
@@ -331,7 +337,7 @@ export function Table<T>({
               />
             );
           })}
-          {rowActions && <col className="w-action-row" />}
+          {(rowActions || onRowMenu) && <col className="w-action-row" />}
         </colgroup>
         <thead className="sticky top-0 z-10 bg-content">
           <tr className="h-table-head">
@@ -400,7 +406,7 @@ export function Table<T>({
                 </th>
               );
             })}
-            {rowActions && <th className="line-b" aria-hidden />}
+            {(rowActions || onRowMenu) && <th className="line-b" aria-hidden />}
           </tr>
         </thead>
         {padTop > 0 && (
@@ -444,9 +450,15 @@ export function Table<T>({
                   data-selected={isSelected || undefined}
                   tabIndex={index === focusIndex ? 0 : -1}
                   onFocus={() => setFocusIndex(index)}
-                  onClick={(event) => select(index, event)}
+                  onClick={(event) =>
+                    openOnClick ? onRowOpen?.(row) : select(index, event)
+                  }
                   onDoubleClick={() => onRowOpen?.(row)}
-                  onContextMenu={() => {
+                  onContextMenu={(event) => {
+                    if (onRowMenu) {
+                      event.preventDefault();
+                      onRowMenu(row, { x: event.clientX, y: event.clientY });
+                    }
                     if (selectable && !isSelected) select(index);
                   }}
                   onKeyDown={(event) => onRowKeyDown(event, index)}
@@ -479,8 +491,22 @@ export function Table<T>({
                       {column.cell(row)}
                     </td>
                   ))}
-                  {rowActions && (
+                  {(rowActions || onRowMenu) && (
                     <td className={cn(line, "px-1 text-right")}>
+                      {onRowMenu && (
+                        <IconButton
+                          label={t("common.moreActions")}
+                          onDoubleClick={(event) => event.stopPropagation()}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            const rect =
+                              event.currentTarget.getBoundingClientRect();
+                            onRowMenu(row, { x: rect.left, y: rect.bottom });
+                          }}
+                        >
+                          <KebabHorizontalIcon />
+                        </IconButton>
+                      )}
                       {actions && <RowMenuButton actions={actions} />}
                     </td>
                   )}

@@ -1,5 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 
 vi.mock("react-i18next", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
@@ -63,6 +69,8 @@ import { SurfaceScope } from "@/components/surface/surface-scope";
 import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
 import { type Host } from "@/types/ui-types";
 
+afterEach(cleanup);
+
 describe("HostShareModal", () => {
   it("does not offer the current user as someone to share with", async () => {
     render(
@@ -78,4 +86,28 @@ describe("HostShareModal", () => {
     expect(screen.getByText("Operators")).toBeTruthy();
     expect(screen.queryByText("admin")).toBeNull();
   });
+});
+
+it("shares every selected host with the same recipient", async () => {
+  const close = vi.fn();
+  render(
+    <SurfaceScope>
+      <HostShareModal
+        open
+        onClose={close}
+        host={{ id: "12" } as Host}
+        extraHosts={[{ id: "13" } as Host]}
+      />
+    </SurfaceScope>,
+  );
+  fireEvent.click(await screen.findByText("bob"));
+  fireEvent.click(screen.getByText("hosts.sharing.shareWithCount"));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  const { shareHost } = await import("@/main-axios");
+  for (const id of [12, 13])
+    expect(shareHost).toHaveBeenCalledWith(
+      id,
+      { targets: [{ type: "user", id: "u2" }], permissionLevel: "connect" },
+      undefined,
+    );
 });

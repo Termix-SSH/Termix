@@ -11,6 +11,8 @@ import {
   ConnectionsPage,
   CredentialsPage,
 } from "@/shell/frame/ConnectionPages";
+import { HostOverview } from "@/hosts/HostOverview";
+import { HostsPage } from "@/hosts/HostsPage";
 import type { TermixApp } from "@/app-api";
 import { DashboardComponent, HostTreeComponent } from "./components";
 import { PresetStep } from "./onboarding/PresetStep";
@@ -61,6 +63,16 @@ export function activate(app: TermixApp): void {
     hostless: true,
     titleKey: "nav.quickConnect",
   });
+  app.declareActionSlot({
+    id: "host-page.tiles",
+    accepts: ["component"],
+    fit: "fill",
+  });
+  app.registerTab("hosts", HostsPage, {
+    singleton: true,
+    hostless: true,
+    titleKey: "frame.allHosts",
+  });
   app.registerTab("credentials", CredentialsPage, {
     singleton: true,
     hostless: true,
@@ -71,16 +83,12 @@ export function activate(app: TermixApp): void {
     hostless: true,
     titleKey: "nav.connections",
   });
-  app.registerTab(
-    "host-overview",
-    ({ host }) => <div className="p-3">{host?.name}</div>,
-    {
-      titleKey: "frame.overview",
-      requiresHost: true,
-      reuseByHost: true,
-      persistent: true,
-    },
-  );
+  app.registerTab("host-overview", HostOverview, {
+    titleKey: "frame.overview",
+    requiresHost: true,
+    reuseByHost: true,
+    persistent: true,
+  });
   app.registerTab("dashboard", DashboardTabType, {
     icon: LayoutDashboard,
     titleKey: "tab.dashboard",

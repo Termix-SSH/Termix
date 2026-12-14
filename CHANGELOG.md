@@ -4,6 +4,10 @@
 
 ### Added
 
+- All hosts has a searchable table with folder groups, column choices and stats for visible rows
+- Select several hosts to add a tag or move them to a folder
+- Host Overview shows container state, activity, sharing details and editable notes
+- Share several hosts with the same people or roles in one form
 - Pin pages to the sidebar and drag them into the order you want. Settings under Layout control where the sidebar, tabs and host tools appear
 - Find anything searches hosts, settings, snippets and plugin commands from the sidebar or the keyboard
 - A menu button at the end of each host row opens the same menu as right click. Layout settings can hide it
@@ -21,6 +25,7 @@
 
 ### Changed
 
+- Users and roles appear in one search list when sharing hosts and folders
 - The Plugins page counts a plugin as running once it loads
 - In the host list an open host's name takes the accent color and an offline host fades, with no extra status dots. Host tools sit in the tool row above the page instead of a tray under each host, except on touch screens
 - The Docker image and desktop app no longer ship plugins. Old plugins that held no data stay off, and nothing is deleted

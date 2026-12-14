@@ -400,7 +400,7 @@
   },
   "src/ui/features/classic-layout/manage/ManageList.tsx": {
     "lucide": 1,
-    "scale": 27,
+    "scale": 25,
     "line": 28,
     "motion": 5,
     "raw-color": 7,
@@ -765,13 +765,13 @@
   },
   "src/ui/features/classic-layout/sidebar/HostShareModal.tsx": {
     "lucide": 1,
-    "line": 32,
-    "raw-color": 21,
-    "scale": 69,
-    "raw-length": 13,
-    "arbitrary": 15,
-    "uppercase": 8,
-    "motion": 8
+    "line": 25,
+    "raw-color": 17,
+    "scale": 52,
+    "raw-length": 12,
+    "arbitrary": 14,
+    "uppercase": 7,
+    "motion": 3
   },
   "src/ui/features/classic-layout/sidebar/HostsPanel.tsx": {
     "lucide": 1,
