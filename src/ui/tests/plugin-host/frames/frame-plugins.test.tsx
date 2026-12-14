@@ -39,6 +39,7 @@ import { listCompanionDefs } from "@/shell/terminal-side-list";
 import {
   getHostEditorSection,
   resetHostEditorSections,
+  subscribeHostEditorSections,
 } from "@/sidebar/HostManagerTabs";
 import { FramePort } from "@/plugin-frame/rpc";
 import { FRAME_CHANNEL, type FrameMessage } from "@/plugin-frame/protocol";
@@ -266,6 +267,49 @@ describe("startFramedPlugin", () => {
     expect(getHostEditorSection("gizmo")?.visible?.(on)).toBe(true);
     expect(getHostEditorSection("gizmo")?.visible?.(off)).toBe(false);
 
+    plugin.dispose();
+    resetHostEditorSections();
+  });
+
+  it("redraws every answered registration in one task", async () => {
+    resetHostEditorSections();
+    const started = startFramedPlugin(summary);
+    const { port } = await fakeFrame(() => undefined);
+    for (const id of ["one", "two"]) {
+      port.emit("register", {
+        rid: `hostEditorSection#${id}`,
+        kind: "hostEditorSection",
+        data: {
+          id,
+          group: "top",
+          labelKey: id,
+          component: { $component: `hostSection:${id}` },
+          visible: () => true,
+        },
+      });
+    }
+    port.emit("ready");
+    const plugin = await started;
+
+    let bursts = 0;
+    let open = false;
+    const stop = subscribeHostEditorSections(() => {
+      if (open) return;
+      open = true;
+      bursts++;
+      queueMicrotask(() => {
+        open = false;
+      });
+    });
+    getHostEditorSection("one")?.visible?.({});
+    getHostEditorSection("two")?.visible?.({});
+    await flush();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(getHostEditorSection("one")?.visible?.({})).toBe(true);
+    expect(getHostEditorSection("two")?.visible?.({})).toBe(true);
+    expect(bursts).toBe(1);
+
+    stop();
     plugin.dispose();
     resetHostEditorSections();
   });
