@@ -205,6 +205,9 @@ describe("SplitView", () => {
     const { container, act } = setup();
     const dividers = container.querySelectorAll('[role="separator"]');
     expect(dividers).toHaveLength(2);
+    const line = dividers[0].parentElement!;
+    expect(line.className).toContain("line-");
+    expect(line.className).not.toContain("bg-border");
     fireEvent.doubleClick(dividers[0]);
     expect(act.equalize).toHaveBeenCalled();
     expect(act.resizeEnd).toHaveBeenCalled();

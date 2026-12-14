@@ -19,6 +19,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
+import { Pane } from "@/components/pane";
 import { tabIcon } from "@/shell/tabUtils";
 import type { LayoutNode, PaneNode, SplitNode, Tab } from "@/types/ui-types";
 import type { SplitTab } from "./split-tabs";
@@ -438,8 +439,10 @@ function Divider({
   }
 
   return (
-    <div
-      className={`relative z-20 shrink-0 bg-border ${row ? "w-px" : "h-px"}`}
+    <Pane
+      data-split-divider=""
+      edge={row ? "left" : "top"}
+      className="relative z-20 shrink-0"
     >
       <div
         role="separator"
@@ -465,7 +468,7 @@ function Divider({
           }`}
         />
       </div>
-    </div>
+    </Pane>
   );
 }
 
