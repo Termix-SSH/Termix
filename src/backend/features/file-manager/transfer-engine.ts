@@ -1,4 +1,12 @@
 import { TransferPause } from "./transfer-pause.js";
+import {
+  confirmBytes,
+  confirmedBytes,
+  confirmSegment,
+  finishedSegments,
+  forgetConfirmed,
+  safeResumeOffset,
+} from "./transfer-confirmed.js";
 import { setTransferPausable } from "./transfer-jobs.js";
 import { reportTransferJob, startTransferJob } from "./transfer-jobs.js";
 import { getErrorMessage } from "./error-message.js";
@@ -396,7 +404,10 @@ async function finalizeStreamTransferIfDestAtSize(
       destPath,
       expectedSize,
     );
-    if (destSize < expectedSize) {
+    if (
+      destSize < expectedSize ||
+      confirmedBytes(transferId, destPath) < expectedSize
+    ) {
       return false;
     }
 
@@ -897,6 +908,8 @@ function finalizeTransfer(
     ...patch,
   };
   activeTransfers.set(transferId, result);
+  // Keep confirmed bytes after an error so Retry can resume safely.
+  if (result.status !== "error") forgetConfirmed(transferId);
   reportTransferJob(result);
   return result;
 }
@@ -1349,6 +1362,7 @@ async function runFastSftpCopySegmentedSequential(
         );
 
         offset += segLen;
+        confirmBytes(transferId, destPath, offset);
         break;
       } catch (err) {
         if (err instanceof TransferCancelledError) {
@@ -1381,36 +1395,15 @@ async function runFastSftpCopySegmentedSequential(
           message,
         );
 
-        let resumeOffset = offset;
-        try {
-          resumeOffset = await probeDestResumeOffset(
-            destSftp,
-            destPath,
-            fileSize,
-          );
-        } catch {
-          /* use last known offset */
-        }
-
-        if (resumeOffset > offset) {
-          pluginCtx().log.info(
-            `Resuming transfer from destination size: ${transferId} (previousOffset=${offset}, resumeOffset=${resumeOffset}, fileSize=${fileSize})`,
-          );
-          offset = resumeOffset;
-          options.onResumeOffset?.(offset);
-        }
-
-        if (offset >= fileSize) {
-          break;
-        }
-
+        // Bytes past the segment start may have holes, so copy it again.
+        options.onResumeOffset?.(offset);
         segLen = Math.min(SFTP_XFER_SEGMENT_SIZE, fileSize - offset);
         currentHandles = await openTransferFileHandles(
           sourceSftp,
           destSftp,
           sourcePath,
           destPath,
-          offset > 0,
+          true,
         );
       }
     }
@@ -1440,68 +1433,34 @@ async function runFastSftpCopySegmentedParallel(
   const initialOffset = options.initialOffset ?? 0;
   const reconnect = options.reconnect!;
 
-  let destResumeSize = initialOffset;
-  try {
-    destResumeSize = await probeDestResumeOffset(
-      handles.destSftp,
-      destPath,
-      fileSize,
-    );
-  } catch {
-    /* use initial offset */
-  }
-
-  const jobs = buildSegmentCopyJobs(fileSize, initialOffset, destResumeSize);
+  const finished = finishedSegments(transferId, destPath);
+  const jobs = buildSegmentCopyJobs(
+    fileSize,
+    initialOffset,
+    initialOffset,
+  ).filter((job) => !finished.has(job.segmentIndex));
   if (jobs.length === 0) {
     options.onResumeOffset?.(fileSize);
     return handles;
   }
 
   pluginCtx().log.info(
-    `Starting parallel segment transfer: ${transferId} (parallel=${parallel}, segmentJobs=${jobs.length}, fileSize=${fileSize}, destResumeSize=${destResumeSize})`,
+    `Starting parallel segment transfer: ${transferId} (parallel=${parallel}, segmentJobs=${jobs.length}, fileSize=${fileSize}, resumeOffset=${initialOffset})`,
   );
 
-  updateTransfer(transferId ?? "", {
-    parallelSegmentCount: parallel,
-    bytesTransferred: destResumeSize,
-  });
-  options.onResumeOffset?.(destResumeSize);
-
-  let aggregateBytes = destResumeSize;
-  let lastDestProbeAt = 0;
-  const DEST_PROGRESS_PROBE_MS = 1500;
-
-  const refreshDestProgress = async (force = false): Promise<number> => {
-    const now = Date.now();
-    if (!force && now - lastDestProbeAt < DEST_PROGRESS_PROBE_MS) {
-      return aggregateBytes;
-    }
-    lastDestProbeAt = now;
-    try {
-      const size = await probeDestResumeOffset(
-        handles.destSftp,
-        destPath,
-        fileSize,
-      );
-      if (size > aggregateBytes) {
-        aggregateBytes = size;
-      } else if (force) {
-        aggregateBytes = size;
-      }
-      options.onResumeOffset?.(aggregateBytes);
-      if (transferId) {
-        updateTransfer(transferId, { bytesTransferred: aggregateBytes });
-      }
-    } catch {
-      /* keep last known progress */
-    }
-    return aggregateBytes;
+  // Lanes write one file out of order, so count finished segments and the
+  // bytes in flight, never the destination size.
+  let doneBytes = fileSize - jobs.reduce((sum, job) => sum + job.length, 0);
+  const laneBytes = new Map<number, number>();
+  const reportProgress = () => {
+    let bytes = doneBytes;
+    for (const n of laneBytes.values()) bytes += n;
+    bytes = Math.min(bytes, fileSize);
+    options.onResumeOffset?.(bytes);
+    if (transferId) updateTransfer(transferId, { bytesTransferred: bytes });
   };
-
-  /** Parallel lanes share one dest file, so use dest size, not summed segment deltas. */
-  const reportDelta = (_delta: number) => {
-    void refreshDestProgress(false);
-  };
+  updateTransfer(transferId ?? "", { parallelSegmentCount: parallel });
+  reportProgress();
 
   let nextJobIndex = 0;
   const workerCaches = new Map<number, WorkerSessionCache>();
@@ -1578,12 +1537,14 @@ async function runFastSftpCopySegmentedParallel(
       );
 
       const { sourceSftp, destSftp } = await ensureWorkerSessions(workerId);
+      // The first open already created the file; truncating here would wipe
+      // what the other lanes wrote.
       const laneHandles = await openTransferFileHandles(
         sourceSftp,
         destSftp,
         sourcePath,
         destPath,
-        job.offset > 0,
+        true,
       );
 
       try {
@@ -1597,7 +1558,10 @@ async function runFastSftpCopySegmentedParallel(
           {
             ...options,
             segmentIndex: job.segmentIndex,
-            onProgress: reportDelta,
+            onProgress: (bytes) => {
+              laneBytes.set(workerId, (laneBytes.get(workerId) ?? 0) + bytes);
+              reportProgress();
+            },
           },
           sourceReadClock,
           destWriteClock,
@@ -1608,10 +1572,21 @@ async function runFastSftpCopySegmentedParallel(
         );
 
         await closeTransferHandlesSafe(laneHandles);
-        await refreshDestProgress(true);
+        laneBytes.delete(workerId);
+        doneBytes += job.length;
+        confirmSegment(
+          transferId,
+          destPath,
+          job.segmentIndex,
+          SFTP_XFER_SEGMENT_SIZE,
+          fileSize,
+        );
+        reportProgress();
         return;
       } catch (err) {
         await closeTransferHandlesSafe(laneHandles);
+        laneBytes.delete(workerId);
+        reportProgress();
 
         if (err instanceof TransferCancelledError) {
           throw err;
@@ -1646,7 +1621,6 @@ async function runFastSftpCopySegmentedParallel(
 
         attempts += 1;
         await resetParallelLane(workerId, attempts, message);
-        await refreshDestProgress(true);
       }
     }
   };
@@ -1671,7 +1645,6 @@ async function runFastSftpCopySegmentedParallel(
     await Promise.all(
       Array.from({ length: parallel }, (_, workerId) => runWorker(workerId)),
     );
-    await refreshDestProgress(true);
   } finally {
     workerCaches.clear();
     for (let i = 0; i < parallel; i++) {
@@ -1737,10 +1710,10 @@ async function pipelinedSftpFile(
         : SFTP_SEQUENTIAL_COPY_MAX_ATTEMPTS;
 
       while (true) {
-        const resumeOffset = await probeDestResumeOffset(
-          sftpDest,
+        const resumeOffset = safeResumeOffset(
+          transferId,
           destPath,
-          fileSize,
+          await probeDestResumeOffset(sftpDest, destPath, fileSize),
         );
         if (resumeOffset >= fileSize) {
           options.onResumeOffset?.(resumeOffset);
@@ -1764,7 +1737,7 @@ async function pipelinedSftpFile(
             sftpDest,
             sourcePath,
             destPath,
-            resumeOffset > 0,
+            resumeOffset > 0 || finishedSegments(transferId, destPath).size > 0,
           );
 
           if (fileSize <= SFTP_XFER_SEGMENT_THRESHOLD) {
@@ -1790,6 +1763,7 @@ async function pipelinedSftpFile(
               destPath,
             );
           }
+          confirmBytes(transferId, destPath, fileSize);
           return;
         } catch (err) {
           if (err instanceof TransferCancelledError) {
@@ -2336,7 +2310,10 @@ async function transferSingleFile(
   let bytesTransferred = 0;
   try {
     const destStat = await promisifySftpStat(destSftp, destPath);
-    bytesTransferred = Math.min(destStat.size, stats.size);
+    bytesTransferred = Math.min(
+      safeResumeOffset(transferId, destPath, destStat.size),
+      stats.size,
+    );
   } catch {
     /* destination file does not exist yet */
   }

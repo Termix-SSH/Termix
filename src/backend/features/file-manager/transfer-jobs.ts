@@ -6,6 +6,7 @@
 import { posix } from "node:path";
 import { jobs } from "../../jobs/jobs.js";
 import type { JobHandle, JobText } from "../../jobs/types.js";
+import { forgetConfirmed } from "./transfer-confirmed.js";
 
 interface TransferJobInput {
   transferId: string;
@@ -54,6 +55,7 @@ function keepFinished(transferId: string, entry: Tracked): void {
   for (const [id, item] of tracked) {
     if (item.status === "running") continue;
     tracked.delete(id);
+    forgetConfirmed(id);
     break;
   }
 }

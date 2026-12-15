@@ -88,6 +88,7 @@
 - termix-recover and npm run recover start again
 - Rows in the snippet host and share lists are valid buttons again, so screen readers no longer read their checkbox as a second control
 - A phone alert channel shows its type and hint instead of raw text
+- A copy between hosts that loses its link part way no longer reports success with missing data
 
 ### Removed
 
