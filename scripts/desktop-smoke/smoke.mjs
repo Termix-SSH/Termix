@@ -112,12 +112,10 @@ function descendants(pid) {
   return [...ids];
 }
 
-// First run setup: skip it when allowed, otherwise turn every plugin on and
-// step through it.
+// First run: skip it when allowed, otherwise step through it.
 async function toShell() {
-  const skip = page.getByRole("button", { name: /^(Skip setup|Not now)$/ });
-  const allOn = page.getByRole("button", { name: /^Turn all on$/ });
-  const next = page.getByRole("button", { name: /^(Next|Done)$/ });
+  const skip = page.getByRole("button", { name: /^(Skip|Not now)$/ });
+  const next = page.getByRole("button", { name: /^(Next|Done|Open Termix)$/ });
   // Slow runners re-render mid click, so a failed click just tries again.
   const press = (button) =>
     button
@@ -125,17 +123,55 @@ async function toShell() {
       .click({ timeout: 5000 })
       .catch(() => {});
   await until(async () => {
-    if (await page.locator("[data-rail-item]").first().isVisible()) return true;
+    if (await page.locator("aside[data-area=frame]").first().isVisible())
+      return true;
     if (await skip.first().isVisible()) await press(skip);
     else if (
       (await next.first().isVisible()) &&
       (await next.first().isEnabled())
-    ) {
-      if (await allOn.first().isVisible()) await press(allOn);
+    )
       await press(next);
-    }
     return false;
   }, 180000);
+}
+
+const findKey = process.platform === "darwin" ? "Meta+k" : "Control+k";
+// A result in the sidebar's Find box.
+async function findResult(text) {
+  await page.keyboard.press(findKey);
+  await page.getByRole("textbox", { name: "Find anything" }).fill(text);
+  const option = page.getByRole("option").filter({ hasText: text }).first();
+  await option.waitFor();
+  return option;
+}
+
+// Pages are listed under More pages in the sidebar.
+const pageRows = () =>
+  page.locator("[data-slot=popover-content] [role=button]");
+async function openPagesMenu() {
+  await page
+    .getByRole("button", { name: /^More pages$/ })
+    .first()
+    .click();
+  await pageRows().first().waitFor();
+}
+async function pageLabels() {
+  await openPagesMenu();
+  const labels = await pageRows().evaluateAll((nodes) =>
+    nodes.map((n) => n.textContent.trim()).filter(Boolean),
+  );
+  await page.keyboard.press("Escape");
+  return labels;
+}
+async function openPage(label) {
+  await openPagesMenu();
+  await pageRows()
+    .filter({ hasText: label })
+    .evaluateAll((nodes, label) => {
+      const row = nodes.find((n) => n.textContent.trim() === label);
+      if (!row) throw Error("Page disappeared: " + label);
+      row.click();
+    }, label);
 }
 
 const address = "http://127.0.0.1:9333";
@@ -224,42 +260,22 @@ if (ready) {
     );
     assert(plugins.some((p) => p.source === "builtin"));
   });
-  await check("palette", async () => {
-    await page.keyboard.press(
-      process.platform === "darwin" ? "Meta+k" : "Control+k",
-    );
+  await check("find", async () => {
     try {
-      await page.locator("[cmdk-input]").fill("Local Terminal");
-      await page
-        .locator("[cmdk-item]")
-        .filter({ hasText: "Local Terminal" })
-        .first()
-        .waitFor();
+      await findResult("Local Terminal");
     } finally {
       await page.keyboard.press("Escape");
     }
   });
-  const rail = page.locator("[data-rail-item][title]:visible");
-  const localRail = page
-    .locator('[data-rail-item][title^="Local Terminal"]:visible')
-    .first();
-  const onRail = await check("rail-local-terminal", () =>
-    localRail.waitFor({ timeout: 15000 }),
-  );
+  let titles = [];
+  const onPages = await check("pages-local-terminal", async () => {
+    titles = await pageLabels();
+    assert(titles.includes("Local Terminal"), "Pages: " + titles.join(", "));
+  });
   await check("local-terminal", async () => {
-    // Still test the shell from the palette when the rail lacks it.
-    if (onRail) await localRail.click();
-    else {
-      await page.keyboard.press(
-        process.platform === "darwin" ? "Meta+k" : "Control+k",
-      );
-      await page.locator("[cmdk-input]").fill("Local Terminal");
-      await page
-        .locator("[cmdk-item]")
-        .filter({ hasText: "Local Terminal" })
-        .first()
-        .click();
-    }
+    // Still test the shell from Find when the page list lacks it.
+    if (onPages) await openPage("Local Terminal");
+    else await (await findResult("Local Terminal")).click();
     const marker = "termix" + randomUUID().replaceAll("-", "");
     const frame = await until(async () => {
       // The built-in terminal draws in the page, plugin terminals in a frame.
@@ -322,19 +338,14 @@ if (ready) {
   page.on("response", (r) => {
     if (r.status() >= 500) errors.push(r.status() + " " + r.url());
   });
-  const titles = await rail.evaluateAll((nodes) => nodes.map((n) => n.title));
-  await check("rail-inventory", async () => {
-    assert(titles.length, "Empty rail");
-    await page.screenshot({ path: path.join(output, "rail.png") });
+  await check("pages-inventory", async () => {
+    assert(titles.length, "No pages");
+    await page.screenshot({ path: path.join(output, "pages.png") });
   });
   for (const title of titles)
-    await check("rail/" + title.split("\n")[0], async () => {
+    await check("page/" + title, async () => {
       errors.length = 0;
-      await rail.filter({ visible: true }).evaluateAll((nodes, title) => {
-        const button = nodes.find((n) => n.title === title);
-        if (!button) throw Error("Rail item disappeared");
-        button.click();
-      }, title);
+      await openPage(title);
       await delay(1200);
       const frames = await page
         .locator("iframe[data-plugin-frame]:visible")
