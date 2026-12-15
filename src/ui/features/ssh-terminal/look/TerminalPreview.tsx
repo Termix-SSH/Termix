@@ -1,5 +1,6 @@
+import { resolveTermixThemeColors } from "./terminal-theme";
 import { useTheme as useAppTheme } from "@/components/theme-provider";
-import { TERMINAL_THEMES, resolveTerminalFontFamily } from "./terminal-themes";
+import { resolveTerminalFontFamily } from "./terminal-themes";
 import type { TerminalThemeColors } from "../../../../types/ssh-terminal/terminal-settings";
 
 /**
@@ -27,21 +28,9 @@ export function TerminalPreview({
   lineHeight = 1.0,
   customThemeColors,
 }: TerminalPreviewProps) {
-  const { theme: appTheme } = useAppTheme();
+  const { mode: appTheme } = useAppTheme();
 
-  const resolvedTheme =
-    theme === "termix"
-      ? appTheme === "dark" ||
-        (appTheme === "system" &&
-          window.matchMedia("(prefers-color-scheme: dark)").matches)
-        ? "termixDark"
-        : "termixLight"
-      : theme;
-
-  const colors =
-    theme === "custom" && customThemeColors
-      ? customThemeColors
-      : TERMINAL_THEMES[resolvedTheme]?.colors;
+  const colors = resolveTermixThemeColors(theme, appTheme, customThemeColors);
   const fontFallback = resolveTerminalFontFamily(fontFamily);
 
   return (

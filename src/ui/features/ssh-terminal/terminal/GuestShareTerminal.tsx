@@ -1,3 +1,6 @@
+import { guestQuery } from "./guest-query";
+import { useTheme } from "@/components/theme-provider";
+import { resolveTermixThemeColors } from "../look/terminal-theme";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef } from "react";
 import { useXTerm } from "react-xtermjs";
@@ -14,17 +17,6 @@ interface GuestShareTerminalProps {
   onEnded?: () => void;
 }
 
-/** A guest's tokens in the query are the only ones the socket takes. */
-export function guestQuery(query: string): string | null {
-  const params = new URLSearchParams(query.replace(/^\?/, ""));
-  const out = new URLSearchParams();
-  for (const name of ["shareToken", "roomGuestToken"]) {
-    const value = params.get(name);
-    if (value) out.set(name, value);
-  }
-  return out.size > 0 ? out.toString() : null;
-}
-
 /**
  * A shared session for someone watching through a link or a room. It draws
  * here, in ssh-terminal, because only this plugin can open its own socket.
@@ -36,13 +28,18 @@ export function GuestShareTerminal({
   onEnded,
 }: GuestShareTerminalProps) {
   const { instance: terminal, ref: xtermRef } = useXTerm();
+  const { mode: theme } = useTheme();
+  useEffect(() => {
+    if (terminal)
+      terminal.options.theme = resolveTermixThemeColors("termix", theme, null);
+  }, [terminal, theme]);
   const callbacks = useRef({ onParticipants, onEnded });
   callbacks.current = { onParticipants, onEnded };
 
   useEffect(() => {
     const tokens = guestQuery(query);
     if (!terminal || !xtermRef.current || !tokens) return;
-    terminal.options.theme = { background: "#0c0d0b" };
+
     const fit = new FitAddon();
     terminal.loadAddon(fit);
     terminal.open(xtermRef.current);
@@ -59,6 +56,7 @@ export function GuestShareTerminal({
     });
     resize.observe(xtermRef.current);
 
+    let input: { dispose(): void } | undefined;
     let cancelled = false;
     let ws: WebSocket | null = null;
     let ping: ReturnType<typeof setInterval> | null = null;
@@ -113,7 +111,7 @@ export function GuestShareTerminal({
       };
       ws.onclose = ended;
       if (readWrite) {
-        terminal.onData((data) => {
+        input = terminal.onData((data) => {
           if (ws?.readyState === WebSocket.OPEN) {
             ws.send(JSON.stringify({ type: "input", data }));
           }
@@ -123,6 +121,7 @@ export function GuestShareTerminal({
 
     return () => {
       cancelled = true;
+      input?.dispose();
       renderers.dispose();
       resize.disconnect();
       if (ping) clearInterval(ping);

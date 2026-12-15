@@ -23,7 +23,7 @@ export const PLACE_VIEWS: Record<string, React.ComponentType> = {
   look: React.lazy(() => import("./you/LookPlace")),
   layout: React.lazy(() => import("./you/LayoutPlace")),
   hosts: React.lazy(() => import("./you/HostListPlace")),
-  terminal: fieldsPlace("terminal"),
+  terminal: React.lazy(() => import("./you/TerminalPlace")),
   files: fieldsPlace("files"),
   stats: fieldsPlace("stats"),
   shortcuts: React.lazy(() => import("./you/ShortcutsPlace")),

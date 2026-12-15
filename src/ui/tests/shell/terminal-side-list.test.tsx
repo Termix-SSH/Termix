@@ -69,26 +69,34 @@ describe("companions", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("shows the panel from the edge button and keeps the tab mounted", () => {
+  it("opens from the menu, keeps the tab mounted and switches by tab", () => {
     registerCompanionDef({
       id: "a",
       titleKey: "a.title",
-      component: () => <div>panel body</div>,
+      component: () => <div>panel a</div>,
+    });
+    registerCompanionDef({
+      id: "b",
+      titleKey: "b.title",
+      component: () => <div>panel b</div>,
     });
     render(
       <TerminalSideList tab={tab()} isVisible>
         <div>content</div>
       </TerminalSideList>,
     );
-    expect(screen.queryByText("panel body")).toBeNull();
-    fireEvent.click(screen.getByTitle("a.title"));
-    expect(screen.getByText("panel body")).toBeTruthy();
-    expect(screen.getByText("content")).toBeTruthy();
+    expect(screen.queryByText("panel a")).toBeNull();
     act(() => toggleCompanion(tab(), "a"));
+    expect(screen.getByText("panel a")).toBeTruthy();
+    expect(screen.getByText("content")).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("tab", { name: "b.title" })[0]);
+    expect(getCompanionState("t1").openId).toBe("b");
+    expect(screen.getByText("panel b")).toBeTruthy();
+    act(() => toggleCompanion(tab(), "b"));
     expect(getCompanionState("t1").openId).toBeNull();
   });
 
-  it("scrolls the edge bar instead of growing past the tab", () => {
+  it("scrolls the tab strip instead of growing past the list", () => {
     for (let i = 0; i < 30; i++) {
       registerCompanionDef({
         id: `c${i}`,
@@ -101,9 +109,10 @@ describe("companions", () => {
         <div>content</div>
       </TerminalSideList>,
     );
-    const bar = screen.getByTitle("c0.title").parentElement!;
-    expect(bar.className).toContain("min-h-0");
-    expect(bar.className).toContain("overflow-y-auto");
+    act(() => toggleCompanion(tab(), "c0"));
+    const strip = screen.getAllByRole("tablist")[0];
+    expect(strip.className).toContain("min-w-0");
+    expect(strip.className).toContain("overflow-x-auto");
   });
 });
 

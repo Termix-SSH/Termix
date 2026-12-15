@@ -1,6 +1,13 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Copy, SlidersHorizontal, Terminal, Trash2 } from "lucide-react";
+import {
+  CopyIcon as Copy,
+  GearIcon as SlidersHorizontal,
+  TerminalIcon as Terminal,
+  TrashIcon as Trash2,
+} from "@/components/icons";
+import { getSessionHandle } from "../session-registry";
+import { Pane } from "@/components/pane";
 import { copyToClipboard } from "@/lib/clipboard";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -114,8 +121,8 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-col gap-1.5 border-b border-border px-3 py-2">
+    <Pane className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 flex-col gap-1 px-3 py-2">
         <div className="flex items-center gap-2">
           <PanelSearch
             value={search}
@@ -144,7 +151,7 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
             <SlidersHorizontal className="size-3.5" />
           </Button>
         </div>
-        <Facts className="text-[11px] text-muted-foreground">
+        <Facts className="text-small text-fg-dim">
           <span className="flex items-center gap-1">
             <Terminal className="size-3 text-accent-brand" />
             {activeTab.label}
@@ -156,6 +163,11 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
         {filtered.map((cmd, i) => (
           <ListRow
             key={i}
+            onClick={() => {
+              const terminal = getSessionHandle(activeTab.id);
+              terminal?.paste(cmd, { mirror: true });
+              terminal?.focus();
+            }}
             stripe={i}
             tone="muted"
             title={<span className="font-mono text-xs font-normal">{cmd}</span>}
@@ -180,6 +192,6 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
           />
         ))}
       </PanelList>
-    </div>
+    </Pane>
   );
 }

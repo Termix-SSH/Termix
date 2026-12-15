@@ -48,7 +48,7 @@
   },
   "src/ui/components/command.tsx": {
     "lucide": 1,
-    "scale": 11,
+    "scale": 10,
     "raw-length": 1,
     "arbitrary": 1,
     "motion": 1
@@ -139,7 +139,7 @@
   },
   "src/ui/components/panel-layout.tsx": {
     "lucide": 1,
-    "scale": 40,
+    "scale": 39,
     "raw-length": 8,
     "arbitrary": 6,
     "uppercase": 2,
@@ -1696,16 +1696,8 @@
     "line": 5,
     "arbitrary": 1
   },
-  "src/ui/features/ssh-terminal/SessionsCard.tsx": {
-    "lucide": 1,
-    "scale": 2
-  },
   "src/ui/features/ssh-terminal/history/HistoryPanel.tsx": {
-    "lucide": 1,
-    "scale": 4,
-    "line": 2,
-    "raw-length": 1,
-    "arbitrary": 1
+    "scale": 3
   },
   "src/ui/features/ssh-terminal/index.tsx": {
     "lucide": 1
@@ -1719,8 +1711,7 @@
     "arbitrary": 1
   },
   "src/ui/features/ssh-terminal/local-terminal/LocalTerminal.tsx": {
-    "line": 6,
-    "scale": 2
+    "line": 1
   },
   "src/ui/features/ssh-terminal/local-terminal/rail-item.ts": {
     "lucide": 1
@@ -1736,18 +1727,25 @@
     "raw-length": 6
   },
   "src/ui/features/ssh-terminal/look/terminal-theme.ts": {
-    "raw-color": 18
+    "raw-color": 14
   },
-  "src/ui/features/ssh-terminal/look/terminal-themes.ts": {
+  "src/ui/features/ssh-terminal/look/theme-palettes.ts": {
     "raw-color": 546
+  },
+  "src/ui/features/ssh-terminal/macros/MacroStepList.tsx": {
+    "lucide": 1,
+    "scale": 28,
+    "raw-length": 7,
+    "arbitrary": 7,
+    "line": 10,
+    "raw-color": 5
   },
   "src/ui/features/ssh-terminal/macros/MacrosPanel.tsx": {
     "lucide": 1,
-    "scale": 31,
-    "raw-length": 9,
-    "arbitrary": 9,
-    "line": 13,
-    "raw-color": 5
+    "raw-length": 2,
+    "scale": 3,
+    "arbitrary": 2,
+    "line": 3
   },
   "src/ui/features/ssh-terminal/panel-settings.tsx": {
     "raw-length": 2,
@@ -1770,15 +1768,23 @@
   },
   "src/ui/features/ssh-terminal/settings/HostTerminalSettings.tsx": {
     "lucide": 1,
-    "scale": 118,
-    "raw-length": 36,
-    "arbitrary": 45,
-    "uppercase": 21,
-    "line": 57,
+    "scale": 87,
+    "raw-length": 26,
+    "arbitrary": 32,
+    "uppercase": 15,
+    "line": 40,
     "motion": 3
   },
   "src/ui/features/ssh-terminal/settings/ImageStorageTest.tsx": {
     "scale": 10
+  },
+  "src/ui/features/ssh-terminal/settings/TerminalBehaviorSettings.tsx": {
+    "lucide": 1,
+    "scale": 31,
+    "raw-length": 10,
+    "arbitrary": 13,
+    "uppercase": 6,
+    "line": 17
   },
   "src/ui/features/ssh-terminal/settings/TouchInputSettings.tsx": {
     "lucide": 1,
@@ -1787,12 +1793,8 @@
     "line": 2
   },
   "src/ui/features/ssh-terminal/terminal-tools/TabBarToolsButton.tsx": {
-    "lucide": 1,
-    "raw-length": 1,
-    "scale": 7,
-    "line": 2,
-    "arbitrary": 2,
-    "raw-color": 1
+    "line": 1,
+    "scale": 1
   },
   "src/ui/features/ssh-terminal/terminal-tools/TerminalContextMenu.tsx": {
     "lucide": 1,
@@ -1805,8 +1807,7 @@
   "src/ui/features/ssh-terminal/terminal-tools/broadcast/BroadcastBar.tsx": {
     "lucide": 1,
     "scale": 16,
-    "motion": 1,
-    "line": 7,
+    "line": 5,
     "raw-length": 1,
     "arbitrary": 1
   },
@@ -1831,33 +1832,24 @@
     "line": 4,
     "raw-color": 1
   },
+  "src/ui/features/ssh-terminal/terminal-tools/tool-entries.ts": {
+    "lucide": 1
+  },
   "src/ui/features/ssh-terminal/terminal-tools/watch/WatchEditor.tsx": {
     "lucide": 1,
-    "raw-length": 5,
-    "arbitrary": 5,
-    "scale": 12,
-    "line": 8,
-    "raw-color": 2
-  },
-  "src/ui/features/ssh-terminal/terminal/GuestShareTerminal.tsx": {
+    "line": 7,
+    "scale": 10,
+    "raw-length": 4,
+    "arbitrary": 4,
     "raw-color": 1
   },
   "src/ui/features/ssh-terminal/terminal/MobileTerminalKeyboard.tsx": {
     "lucide": 1,
-    "scale": 25,
-    "line": 27,
-    "motion": 2,
-    "raw-color": 9,
-    "arbitrary": 3,
-    "raw-length": 1
-  },
-  "src/ui/features/ssh-terminal/terminal/Terminal.tsx": {
-    "lucide": 1,
-    "line": 15,
-    "raw-color": 11,
-    "scale": 10,
-    "raw-length": 3,
-    "arbitrary": 2
+    "line": 19,
+    "scale": 16,
+    "arbitrary": 1,
+    "raw-color": 7,
+    "motion": 1
   },
   "src/ui/features/ssh-terminal/terminal/TerminalTabContent.tsx": {
     "lucide": 1,
@@ -1866,14 +1858,8 @@
     "raw-color": 2
   },
   "src/ui/features/ssh-terminal/terminal/TmuxSessionPicker.tsx": {
-    "lucide": 1,
-    "motion": 5,
-    "line": 14,
-    "scale": 13,
-    "uppercase": 4,
-    "raw-length": 4,
-    "arbitrary": 4,
-    "raw-color": 3
+    "line": 1,
+    "scale": 2
   },
   "src/ui/features/ssh-terminal/terminal/ZmodemBar.tsx": {
     "lucide": 1,
@@ -1891,11 +1877,9 @@
   },
   "src/ui/features/ssh-terminal/terminal/search/TerminalSearchBar.tsx": {
     "lucide": 1,
-    "raw-length": 3,
-    "arbitrary": 3,
-    "scale": 11,
-    "raw-color": 5,
-    "line": 10
+    "scale": 3,
+    "line": 7,
+    "raw-color": 1
   },
   "src/ui/features/sso/LinkedAccounts.tsx": {
     "scale": 2
@@ -2224,9 +2208,9 @@
   },
   "src/ui/shell/TerminalSideList.tsx": {
     "lucide": 1,
-    "line": 13,
-    "scale": 9,
-    "raw-color": 1
+    "raw-color": 1,
+    "line": 2,
+    "scale": 2
   },
   "src/ui/shell/TitleBar.tsx": {
     "raw-length": 1,

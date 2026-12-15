@@ -16,7 +16,7 @@ import {
 import { useTheme } from "@/components/theme-provider";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
-import { Select2 } from "@/components/select2";
+import { ToolbarSelect } from "@/components/panel-layout";
 import { pluginWsUrl } from "@/lib/plugin-transport";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { isElectron } from "@/lib/electron";
@@ -68,7 +68,7 @@ export function LocalTerminal({
   // Kept in a ref so a new callback identity doesn't restart the shell.
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-  const { theme: appTheme } = useTheme();
+  const { mode: appTheme } = useTheme();
   const api = usePluginApi();
   // The same look as SSH terminals get from the user's host defaults.
   const [appearance, setAppearance] = useState<Awaited<
@@ -407,23 +407,21 @@ export function LocalTerminal({
   }, [focusWhenReady, isVisible]);
 
   return (
-    <div className="flex h-full w-full flex-col bg-background">
+    <div className="flex h-full w-full flex-col bg-content">
       {isWindows && (
-        <div className="flex justify-end border-b border-border px-2 py-1">
-          <Select2
-            aria-label={t("terminal.localShell")}
-            className="rounded border border-border bg-background px-2 py-1 text-xs text-foreground"
+        <div className="flex h-tool-row items-center justify-end px-2">
+          <ToolbarSelect
             value={shell}
-            onChange={(event) =>
-              setShell(event.target.value === "wsl" ? "wsl" : "default")
-            }
-          >
-            <option value="default">PowerShell</option>
-            <option value="wsl">WSL</option>
-          </Select2>
+            label={t("terminal.localShell")}
+            onChange={setShell}
+            options={[
+              { value: "default", label: t("terminal.powershell") },
+              { value: "wsl", label: t("terminal.wsl") },
+            ]}
+          />
         </div>
       )}
-      <div className="relative min-h-0 flex-1 p-2">
+      <div className="relative min-h-0 flex-1">
         <div ref={xtermRef} className="h-full w-full" />
         <ComponentSlot
           slotId={TERMINAL_OVERLAY_SLOT}

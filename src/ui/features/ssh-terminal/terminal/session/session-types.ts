@@ -1,0 +1,171 @@
+import type { CSSProperties } from "react";
+import type { PluginApiClient, TranslateFn, SlotContribution } from "@/app-api";
+import type { LogEntry } from "@/types/connection-log";
+import type { ConfirmOptions } from "@/components/surface/surface-scope";
+import type {
+  TerminalAppearance,
+  TerminalBehavior,
+  TerminalUserSettings,
+} from "../../../../../types/ssh-terminal/terminal-settings";
+import type { ZmodemState } from "../zmodem-transfer";
+import type { TerminalHostConfig } from "../terminal-types";
+import type { Host, TabType } from "../../types";
+
+export type TerminalConfig = TerminalAppearance & TerminalBehavior;
+
+/** What the tab hands the terminal, read fresh on every render. */
+export interface SessionProps {
+  hostConfig: TerminalHostConfig;
+  isVisible: boolean;
+  splitScreen: boolean;
+  initialPath?: string;
+  executeCommand?: string;
+  tmuxAttachSession?: string;
+  tmuxSession?: string;
+  disableAutoFocus: boolean;
+  isQuickConnect: boolean;
+  host?: Host;
+  sessionTabId?: string;
+  previewTheme?: string | null;
+  onClose?: () => void;
+  onTitleChange?: (title: string) => void;
+  onOpenFileManager?: (path?: string) => void;
+  onOpenFileInEditor?: (filePath: string) => void;
+  onSessionReady?: (sessionId: string) => void;
+  onOpenTab?: (type: TabType) => void;
+}
+
+/** What the terminal takes from the app around it, also read fresh. */
+export interface SessionEnv {
+  t: TranslateFn;
+  api: PluginApiClient;
+  remoteApi: PluginApiClient;
+  confirm: (options: ConfirmOptions) => Promise<boolean>;
+  addLog: (entry: Omit<LogEntry, "id" | "timestamp">) => void;
+  config: TerminalConfig;
+  user: TerminalUserSettings;
+  /** The host record the settings come from. */
+  settingsHost: object;
+  savedHosts: Host[];
+  appTheme: string;
+  toolButtons: SlotContribution[];
+  dockIds: string[];
+}
+
+export interface HostKeyPrompt {
+  scenario: "new" | "changed";
+  data: Record<string, unknown>;
+}
+
+export interface TmuxSessionInfo {
+  name: string;
+  created: number;
+  lastActivity: number;
+  windows: number;
+  attachedClients: number;
+}
+
+export type MfaMode = "totp" | "password" | "menu" | "push";
+
+/** Everything the React parts draw. */
+export interface SessionState {
+  isConnected: boolean;
+  isConnecting: boolean;
+  isFitted: boolean;
+  connectionError: string | null;
+  showDisconnected: boolean;
+  reconnectAttempt: number;
+  isRecording: boolean;
+  accessRequestTab: string | null;
+  accessRequestVerify: boolean;
+  mfa: {
+    prompt: string;
+    mode: MfaMode;
+    isPassword: boolean;
+    waiting: boolean;
+  } | null;
+  authDialog: "no_keyboard" | "required" | null;
+  passphrase: boolean;
+  askingUsername: boolean;
+  browserSignIn: {
+    id: string;
+    label: string;
+    url: string;
+    code: string;
+  } | null;
+  hostKey: HostKeyPrompt | null;
+  tmuxPicker: TmuxSessionInfo[] | null;
+  isTmuxAttached: boolean;
+  linkDialog: string | null;
+  menuAt: { x: number; y: number } | null;
+  showSearch: boolean;
+  searchAll: boolean;
+  searchQuery: string;
+  searchCaseSensitive: boolean;
+  searchWholeWord: boolean;
+  searchRegex: boolean;
+  searchResultIndex: number;
+  searchResultCount: number;
+  showWatch: boolean;
+  customKeyOpen: boolean;
+  autocomplete: {
+    suggestions: string[];
+    selected: number;
+    position: { top: number; left: number };
+  } | null;
+  autosuggestion: {
+    text: string;
+    position: { top: number; left: number };
+    style: CSSProperties;
+  } | null;
+  dock: { id: string; props: Record<string, unknown> } | null;
+  sessionShared: boolean;
+  zmodem: ZmodemState;
+  uploading: boolean;
+  dragOver: boolean;
+}
+
+export const INITIAL_STATE: SessionState = {
+  isConnected: false,
+  isConnecting: false,
+  isFitted: false,
+  connectionError: null,
+  showDisconnected: false,
+  reconnectAttempt: 0,
+  isRecording: false,
+  accessRequestTab: null,
+  accessRequestVerify: false,
+  mfa: null,
+  authDialog: null,
+  passphrase: false,
+  askingUsername: false,
+  browserSignIn: null,
+  hostKey: null,
+  tmuxPicker: null,
+  isTmuxAttached: false,
+  linkDialog: null,
+  menuAt: null,
+  showSearch: false,
+  searchAll: false,
+  searchQuery: "",
+  searchCaseSensitive: false,
+  searchWholeWord: false,
+  searchRegex: false,
+  searchResultIndex: -1,
+  searchResultCount: 0,
+  showWatch: false,
+  customKeyOpen: false,
+  autocomplete: null,
+  autosuggestion: null,
+  dock: null,
+  sessionShared: false,
+  zmodem: { phase: "idle" },
+  uploading: false,
+  dragOver: false,
+};
+
+export const MAX_RECONNECT_ATTEMPTS = 8;
+/** A shell that ends sooner than this after connecting keeps its tab open. */
+export const QUICK_EXIT_MS = 5000;
+export const CONNECT_TIMEOUT_MS = 35000;
+export const PING_INTERVAL_MS = 30000;

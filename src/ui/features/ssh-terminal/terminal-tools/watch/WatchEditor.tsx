@@ -110,7 +110,8 @@ export function WatchEditor({
 
   return (
     <div
-      className="absolute top-2 right-2 z-[130] flex max-h-[calc(100%-1rem)] w-80 flex-col gap-2 overflow-y-auto border border-border bg-background/95 p-2 shadow-lg backdrop-blur-sm"
+      data-area="float"
+      className="absolute inset-y-0 right-0 z-50 flex h-fit max-h-full w-side-list max-w-full flex-col gap-2 overflow-y-auto rounded-card line-box bg-frame p-2 shadow-menu"
       onMouseDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         e.stopPropagation();

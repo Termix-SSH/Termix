@@ -1,3 +1,4 @@
+import { TOKENS_BY_NAME } from "@/theme/tokens";
 import { TERMINAL_THEMES, type TerminalTheme } from "./terminal-themes";
 import type { TerminalThemeColors } from "../../../../types/ssh-terminal/terminal-settings";
 
@@ -6,8 +7,14 @@ const TERMIX_DEFAULT_COLORS: Record<
   string,
   { background: string; foreground: string }
 > = {
-  dark: { background: "#0c0d0b", foreground: "#fafafa" },
-  light: { background: "#ffffff", foreground: "#111210" },
+  dark: {
+    background: String(TOKENS_BY_NAME.get("content")!.dark),
+    foreground: String(TOKENS_BY_NAME.get("fg")!.dark),
+  },
+  light: {
+    background: String(TOKENS_BY_NAME.get("content")!.light),
+    foreground: String(TOKENS_BY_NAME.get("fg")!.light),
+  },
   dracula: { background: "#282a36", foreground: "#f8f8f2" },
   catppuccin: { background: "#1e1e2e", foreground: "#cdd6f4" },
   nord: { background: "#2e3440", foreground: "#eceff4" },

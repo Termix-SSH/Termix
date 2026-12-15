@@ -5,7 +5,7 @@ import {
   getSessionInfo,
   listSessions,
 } from "../../session-registry";
-import { sessionLabel } from "../broadcast/BroadcastTargets";
+import { sessionLabel } from "../broadcast/session-label";
 import {
   buildLineMatcher,
   MAX_FIND_RESULTS,

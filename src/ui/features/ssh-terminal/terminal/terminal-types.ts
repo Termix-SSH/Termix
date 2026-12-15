@@ -1,4 +1,4 @@
-import type { ToolEntry } from "../terminal-tools/ToolsMenu";
+import type { ToolEntry } from "../terminal-tools/tool-entries";
 import type { HostSshOptions } from "@/app-api";
 
 export interface TerminalHostConfig {

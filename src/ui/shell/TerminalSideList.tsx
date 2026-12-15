@@ -12,9 +12,9 @@ import {
   ArrowDownToLine,
   ArrowLeftToLine,
   ArrowRightToLine,
-  PanelRight,
   X,
 } from "lucide-react";
+import { Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { hostToSSHHost } from "@/lib/host-to-ssh-host";
@@ -33,7 +33,6 @@ import {
   type CompanionSide,
 } from "./terminal-side-list";
 
-const DEFAULT_SIDE_SIZE = 360;
 const DEFAULT_BOTTOM_SIZE = 280;
 const MIN_SIZE = 200;
 
@@ -159,7 +158,7 @@ function CompanionLayout({
   const baseSize =
     state.size ??
     activeDefaults?.size ??
-    (side === "bottom" ? DEFAULT_BOTTOM_SIZE : DEFAULT_SIDE_SIZE);
+    (side === "bottom" ? DEFAULT_BOTTOM_SIZE : undefined);
 
   const setSide = useCallback(
     (next: CompanionSide) => patchCompanionState(key, { side: next }),
@@ -229,11 +228,10 @@ function CompanionLayout({
     [tab.host],
   );
 
-  const showEdge = defs.filter((def) => defaults[def.id]?.edgeButton !== false);
   const vertical = side === "bottom";
-  const clamped = vertical ? Math.min(baseSize, 2000) : baseSize;
+  const clamped = baseSize;
   const paneStyle = isMobile
-    ? { height: "55%" }
+    ? { height: "50%" }
     : vertical
       ? { height: clamped }
       : { width: clamped };
@@ -257,24 +255,26 @@ function CompanionLayout({
               : "flex-row",
         )}
       >
-        <div className="relative flex-1 min-h-0 min-w-0">{children}</div>
+        <Pane
+          edge={active && side === "left" ? "left" : "none"}
+          className="relative flex-1"
+        >
+          {children}
+        </Pane>
         {defs.map((def) => {
           if (!mounted.has(def.id)) return null;
           const open = active?.id === def.id;
           const Component = def.component;
-          const Icon = def.icon;
+
           return (
-            <div
+            <Pane
               key={def.id}
+              edge={vertical ? "top" : side === "right" ? "left" : "none"}
               className={cn(
-                "relative flex-shrink-0 flex-col min-h-0 min-w-0 bg-background border-border",
+                "relative shrink-0 flex-col",
                 open ? "flex" : "hidden",
-                vertical
-                  ? "border-t"
-                  : side === "left"
-                    ? "border-r"
-                    : "border-l",
-                isMobile && "absolute inset-x-0 bottom-0 z-20 shadow-lg",
+                !vertical && "w-side-list",
+                isMobile && "absolute inset-x-0 bottom-0 z-20",
               )}
               style={paneStyle}
             >
@@ -294,25 +294,35 @@ function CompanionLayout({
                   )}
                 />
               )}
-              <div className="flex items-center gap-1.5 h-8 px-2 border-b border-border flex-shrink-0">
-                {Icon && <Icon className="size-3.5 text-muted-foreground" />}
-                <span className="text-xs font-medium truncate flex-1">
-                  {def.titleKey ? t(def.titleKey) : def.id}
-                </span>
+              <div className="flex items-center gap-1 h-tool-row px-2 flex-shrink-0">
+                <div
+                  role="tablist"
+                  className="flex min-w-0 flex-1 overflow-x-auto"
+                >
+                  {defs.map((item) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      key={item.id}
+                      aria-selected={def.id === item.id}
+                      className="px-1 text-small aria-selected:bg-hover"
+                      onClick={() =>
+                        patchCompanionState(key, {
+                          openId: item.id,
+                          seen: true,
+                        })
+                      }
+                    >
+                      {item.titleKey ? t(item.titleKey) : item.id}
+                    </button>
+                  ))}
+                </div>
                 {!isMobile && (
                   <button
                     type="button"
                     className="p-1 text-muted-foreground hover:text-foreground"
                     title={t("companion.moveSide")}
-                    onClick={() =>
-                      setSide(
-                        side === "right"
-                          ? "bottom"
-                          : side === "bottom"
-                            ? "left"
-                            : "right",
-                      )
-                    }
+                    onClick={() => setSide(side === "right" ? "left" : "right")}
                   >
                     <SideIcon className="size-3.5" />
                   </button>
@@ -326,7 +336,7 @@ function CompanionLayout({
                   <X className="size-3.5" />
                 </button>
               </div>
-              <div className="flex-1 min-h-0 min-w-0 overflow-hidden">
+              <Pane edge="top" className="flex-1 overflow-hidden">
                 <Component
                   tab={tab}
                   host={tab.host}
@@ -337,39 +347,11 @@ function CompanionLayout({
                   close={close}
                   setSide={setSide}
                 />
-              </div>
-            </div>
+              </Pane>
+            </Pane>
           );
         })}
       </div>
-      {showEdge.length > 0 && !isMobile && (
-        <div className="flex min-h-0 flex-col flex-shrink-0 w-6 items-center gap-1 overflow-y-auto overflow-x-hidden scrollbar-none py-1 border-l border-border bg-background">
-          {showEdge.map((def) => {
-            const Icon = def.icon ?? PanelRight;
-            const open = active?.id === def.id;
-            return (
-              <button
-                key={def.id}
-                type="button"
-                title={def.titleKey ? t(def.titleKey) : def.id}
-                aria-pressed={open}
-                onClick={() =>
-                  patchCompanionState(key, {
-                    seen: true,
-                    openId: open ? null : def.id,
-                  })
-                }
-                className={cn(
-                  "shrink-0 p-1 text-muted-foreground hover:text-foreground",
-                  open && "text-foreground bg-hover",
-                )}
-              >
-                <Icon className="size-3.5" />
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

@@ -1,21 +1,8 @@
-import fs from "node:fs";
-import vm from "node:vm";
-import { Terminal } from "@xterm/xterm";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-const source = fs.readFileSync(
-  "src/ui/features/ssh-terminal/terminal/Terminal.tsx",
-  "utf8",
-);
-// Exercise the production new-session/reattach selection with a real emulator,
-// as the reconnect handle tests do for the surrounding React component.
-const openSession = source.slice(
-  source.indexOf("        currentHostIdRef.current = hostConfig.id;"),
-  source.indexOf(
-    "        terminalInputDisposableRef.current?.dispose();",
-    source.indexOf("    function setupWebSocketListeners("),
-  ),
-);
+import { fixture } from "./session-fixture";
+afterEach(() => vi.useRealTimers());
+import { Terminal } from "@xterm/xterm";
+import { onOpen } from "../../../../features/ssh-terminal/terminal/session/connection";
 const write = (terminal: Terminal, data: string) =>
   new Promise<void>((resolve) => terminal.write(data, resolve));
 let terminal: Terminal;
@@ -23,26 +10,12 @@ let terminal: Terminal;
 afterEach(() => terminal?.dispose());
 
 function open(restoredSessionId: string | null = null, shareId?: string) {
-  const ws = { send: vi.fn() };
-  vm.runInNewContext(openSession, {
-    terminal,
-    ws,
-    cols: 80,
-    rows: 24,
-    hostConfig: { id: 1, instanceId: "tab-1", joinShareId: shareId },
-    outboundHostConfig: { id: 1 },
-    currentHostIdRef: { current: null },
-    currentHostConfigRef: { current: null },
-    pendingRestoredSessionIdRef: { current: null },
-    sessionIdRef: { current: restoredSessionId },
-    isAttachingSessionRef: { current: false },
-    termUserRef: { current: { zmodem: false } },
-    initialPath: undefined,
-    executeCommand: undefined,
-    tmuxAttachSession: undefined,
-    tmuxReattachRef: { current: null },
-  });
-  return JSON.parse(ws.send.mock.calls[0][0]);
+  const { session, ws, socket } = fixture({ joinShareId: shareId });
+  session.term = terminal;
+  session.sessionId = restoredSessionId;
+  onOpen(session, ws, 80, 24, session.props.hostConfig);
+  session.clearTimers();
+  return JSON.parse(socket.send.mock.calls[1][0]);
 }
 
 describe("mouse reporting across SSH reconnects", () => {

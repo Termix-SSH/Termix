@@ -2,7 +2,7 @@ import React from "react";
 import { ChevronDown, ChevronUp, Layers, X } from "lucide-react";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
-import { Separator } from "@/components/separator";
+
 import {
   Tooltip,
   TooltipContent,
@@ -61,9 +61,8 @@ function SearchToggle({
           aria-pressed={active}
           onClick={onClick}
           className={cn(
-            "font-mono text-[11px] leading-none text-muted-foreground",
-            active &&
-              "border-accent-brand/40 bg-accent-brand/15 text-accent-brand hover:bg-accent-brand/25",
+            "font-mono text-small leading-none text-muted-foreground",
+            active && "bg-selected text-selected-fg",
             className,
           )}
         >
@@ -139,10 +138,11 @@ export function TerminalSearchBar({
   return (
     <TooltipProvider delayDuration={500}>
       <div
-        className="absolute top-2 right-2 z-[130] flex max-w-[calc(100%-1rem)] flex-col gap-1 border border-border bg-background/95 p-1 shadow-lg backdrop-blur-sm"
+        data-area="float"
+        className="absolute top-0 right-0 z-50 flex max-w-full flex-col gap-1 rounded-card line-box bg-frame p-1 shadow-menu"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <div className="relative flex items-center">
             <Input
               ref={inputRef}
@@ -152,7 +152,7 @@ export function TerminalSearchBar({
               placeholder={t("terminal.searchPlaceholder")}
               aria-label={t("terminal.searchPlaceholder")}
               className={cn(
-                "h-7 w-48 pr-16 font-mono",
+                "h-control w-menu pr-6 font-mono",
                 noResults &&
                   "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
               )}
@@ -163,15 +163,13 @@ export function TerminalSearchBar({
             />
             <span
               className={cn(
-                "pointer-events-none absolute right-2 font-mono text-[11px] tabular-nums select-none",
+                "pointer-events-none absolute right-2 font-mono text-small tabular-nums select-none",
                 noResults ? "text-destructive" : "text-muted-foreground",
               )}
             >
               {resultLabel}
             </span>
           </div>
-
-          <Separator orientation="vertical" className="mx-0.5 !h-5" />
 
           <div className="flex items-center gap-0.5">
             <SearchToggle
@@ -206,8 +204,6 @@ export function TerminalSearchBar({
               </SearchToggle>
             )}
           </div>
-
-          <Separator orientation="vertical" className="mx-0.5 !h-5" />
 
           <div className="flex items-center gap-0.5">
             <Tooltip>

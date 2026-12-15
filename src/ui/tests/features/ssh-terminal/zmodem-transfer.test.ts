@@ -51,7 +51,6 @@ describe("ZmodemController", () => {
   });
 
   it("saves the packets returned by a completed download", async () => {
-    // @ts-expect-error zmodem.js ships no types
     const { default: lib } = await import("zmodem.js/src/zmodem_browser");
     const save = vi
       .spyOn(lib.Browser, "save_to_disk")

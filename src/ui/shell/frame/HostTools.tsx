@@ -27,7 +27,12 @@ import {
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import { useShellController } from "../controller/ShellControllerProvider";
 import { SplitLayoutMenu } from "../split/SplitLayoutMenu";
-import { ActionSlot } from "../ActionSlot";
+import {
+  companionApplies,
+  toggleCompanion,
+  useCompanionDefs,
+} from "../terminal-side-list";
+import { ActionSlot, ComponentSlot } from "../ActionSlot";
 import { frontTab } from "./open-page";
 
 const order = ["terminal", "files", "docker", "host-metrics", "tunnel"];
@@ -35,6 +40,7 @@ export function HostTools({ side }: { side: boolean }) {
   const { t } = useTranslation();
   const { tabs, split, hosts, callbacks } = useShellController();
   const all = useHostActions();
+  const lists = useCompanionDefs();
   const active = frontTab(tabs.list, tabs.activeId);
   const host = active?.host;
   const drag = useToolDrag(tabs.list);
@@ -169,6 +175,25 @@ export function HostTools({ side }: { side: boolean }) {
           when={{ tab: active, handle: tabs.handleFor(active.id) }}
           context={() => [tabs.handleFor(active.id), active]}
         />
+        {active.type === "terminal" && (
+          <ComponentSlot
+            slotId="terminal.tools"
+            props={{
+              targetTab: active,
+              lists: lists
+                .filter((def) => companionApplies(def, active))
+                .map((def) => ({
+                  id: def.id,
+                  label: def.titleKey ? t(def.titleKey) : def.id,
+                  open: () => toggleCompanion(active, def.id),
+                })),
+              onSplit: split.activeFull
+                ? undefined
+                : () =>
+                    split.handleAction({ kind: "splitActive", edge: "right" }),
+            }}
+          />
+        )}
         <SplitLayoutMenu
           activeIsSplit={!!split.active}
           canAddPane={!split.activeFull}
@@ -179,7 +204,11 @@ export function HostTools({ side }: { side: boolean }) {
         />
         <IconButton
           label={t("frame.snippets")}
-          onClick={() => callbacks.openRailView("snippets")}
+          onClick={() =>
+            active.type === "terminal"
+              ? toggleCompanion(active, "snippets.snippets")
+              : callbacks.openRailView("snippets")
+          }
         >
           <CodeSquareIcon />
         </IconButton>

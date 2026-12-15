@@ -52,7 +52,7 @@ describe("broadcast across tabs (#126)", () => {
   });
 
   it("lists the terminals of every tab as targets", async () => {
-    const { registry, store } = await load();
+    const { registry } = await load();
     registry.registerSession({ id: "a", hostId: 1 }, terminal() as never);
     registry.registerSession({ id: "b", hostId: 2 }, terminal() as never);
     const stop = registry.subscribeInputSessions(() => {});

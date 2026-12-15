@@ -1,40 +1,33 @@
-// @vitest-environment node
-/**
- * The startup snippet, env exports and auto mosh run once per new shell, not
- * again on every reattach or when joining someone else's session.
- */
-import fs from "node:fs";
-import { describe, expect, it } from "vitest";
-import { shouldRunPostConnect } from "../../../../features/ssh-terminal/terminal/post-connect.ts";
+import { afterEach, expect, it, vi } from "vitest";
+import { fixture } from "./session-fixture";
+afterEach(() => vi.useRealTimers());
 
-const source = fs.readFileSync(
-  new URL(
-    "../../../../features/ssh-terminal/terminal/Terminal.tsx",
-    import.meta.url,
-  ),
-  "utf8",
+import { invokeAction } from "@/app-api";
+vi.mock("@/app-api", async (original) => ({
+  ...(await original<object>()),
+  invokeAction: vi.fn(async () => "startup"),
+}));
+it.each([true, false, undefined, "true"])(
+  "runs setup only for a fresh shell (%s)",
+  async (newSession) => {
+    vi.useFakeTimers();
+    vi.mocked(invokeAction).mockClear();
+    const { session, message, socket } = fixture({
+      sshOptions: { environmentVariables: [{ key: "TERM", value: "xterm" }] },
+    });
+    session.env.config.autoMosh = true;
+    session.env.config.moshCommand = "mosh";
+    message("connected", { newSession });
+    await vi.advanceTimersByTimeAsync(101);
+    expect(vi.mocked(invokeAction).mock.calls.length).toBe(
+      newSession === true ? 1 : 0,
+    );
+    expect(
+      socket.send.mock.calls.map(([frame]) => JSON.parse(frame).data),
+    ).toEqual(
+      newSession === true
+        ? ['export TERM="xterm"\n', "startup\n", "mosh\n"]
+        : [],
+    );
+  },
 );
-
-describe("GHSA-q5v9-x2h3-7hv4 post connect setup", () => {
-  it("runs only for a brand new shell", () => {
-    expect(shouldRunPostConnect({ newSession: true })).toBe(true);
-    expect(shouldRunPostConnect({})).toBe(false);
-    expect(shouldRunPostConnect({ newSession: "true" })).toBe(false);
-  });
-
-  it("gates the setup in the connected handler", () => {
-    const start = source.indexOf('} else if (msg.type === "connected") {');
-    const end = source.indexOf('} else if (msg.type === "session_ended")');
-    const handler = source.slice(start, end);
-    expect(start).toBeGreaterThan(0);
-    const gate = handler.indexOf("if (!shouldRunPostConnect(msg)) return;");
-    expect(gate).toBeGreaterThan(0);
-    for (const step of [
-      "environmentVariables",
-      "snippets.startupCommand",
-      "settings.autoMosh",
-    ]) {
-      expect(handler.indexOf(step)).toBeGreaterThan(gate);
-    }
-  });
-});

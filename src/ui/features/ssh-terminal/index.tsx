@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType } from "react";
+import { type ComponentType } from "react";
 import { toast } from "sonner";
 import {
   Braces,
@@ -12,7 +12,6 @@ import type {
   PanelProps,
   PluginHostRecord,
   PluginTabRecord,
-  StandaloneViewProps,
   TabProps,
   TermixApp,
 } from "@/app-api";
@@ -41,7 +40,7 @@ import {
   resetBroadcastStore,
   toggleBroadcast,
 } from "./terminal-tools/broadcast/broadcast-store";
-import { buildToolEntries } from "./terminal-tools/ToolsMenu";
+import { buildToolEntries } from "./terminal-tools/tool-entries";
 import {
   resetWatchStore,
   setWatchAlertSender,
@@ -73,52 +72,19 @@ import {
   moveLocalTerminalPreferences,
 } from "./settings/local-preferences-migration";
 
-const TerminalTabWithRegistry = lazy(() =>
-  import("./TerminalTabWithRegistry").then((m) => ({
-    default: m.TerminalTabWithRegistry,
-  })),
-);
-const SessionsCard = lazy(() =>
-  import("./SessionsCard").then((m) => ({ default: m.SessionsCard })),
-);
-const HistoryPanel = lazy(() =>
-  import("./history/HistoryPanel").then((m) => ({ default: m.HistoryPanel })),
-);
-const TouchInputSettings = lazy(() =>
-  import("./settings/TouchInputSettings").then((m) => ({
-    default: m.TouchInputSettings,
-  })),
-);
-const ImageStorageTest = lazy(() =>
-  import("./settings/ImageStorageTest").then((m) => ({
-    default: m.ImageStorageTest,
-  })),
-);
-const HostTerminalSection = lazy(() =>
-  import("./settings/HostTerminalSection").then((m) => ({
-    default: m.HostTerminalSection,
-  })),
-);
-const MacrosPanel = lazy(() =>
-  import("./macros/MacrosPanel").then((m) => ({ default: m.MacrosPanel })),
-);
-const TerminalPreview = lazy(() =>
-  import("./look/TerminalPreview").then((m) => ({
-    default: m.TerminalPreview,
-  })),
-);
-const TerminalApp = lazy(() => import("./terminal/TerminalApp"));
-const GuestShareTerminal = lazy(() =>
-  import("./terminal/GuestShareTerminal").then((m) => ({
-    default: m.GuestShareTerminal,
-  })),
-);
-
-const LocalTerminal = lazy(() =>
-  import("./local-terminal/LocalTerminal").then((m) => ({
-    default: m.LocalTerminal,
-  })),
-);
+import {
+  TerminalTabWithRegistry,
+  SessionsCard,
+  HistoryPanel,
+  TouchInputSettings,
+  ImageStorageTest,
+  HostTerminalSection,
+  MacrosPanel,
+  TerminalPreview,
+  GuestShareTerminal,
+  TerminalStandalone,
+  LocalTerminalTab,
+} from "./terminal-views";
 
 interface TerminalOpenOptions {
   /** Exact tmux session name to attach to in the newly opened tab. */
@@ -127,38 +93,6 @@ interface TerminalOpenOptions {
   joinSharedSessionId?: string;
   joinShareId?: string;
   label?: string;
-}
-
-/** `?view=terminal` full-screen links. */
-function TerminalStandalone({ hostId, params }: StandaloneViewProps) {
-  return (
-    <TerminalApp
-      hostId={hostId}
-      tmuxSession={params.get("tmuxSession") ?? undefined}
-    />
-  );
-}
-
-/** The desktop app's own shell, one tab per open. */
-function LocalTerminalTab({
-  tab,
-  isVisible,
-  isFocusedPane,
-  label,
-  shell,
-}: TabProps) {
-  return (
-    <Suspense fallback={null}>
-      <LocalTerminal
-        instanceId={(tab.instanceId as string | undefined) ?? tab.id}
-        isVisible={isVisible}
-        sessionId={tab.id}
-        isFocusedPane={isFocusedPane}
-        label={label}
-        onClose={() => shell.closeTab(tab.id)}
-      />
-    </Suspense>
-  );
 }
 
 /**
@@ -214,7 +148,8 @@ export function activate(app: TermixApp): void {
   });
 
   // The tools in the tab bar, beside split view (Classic Layout 1.1.1+).
-  app.registerSlotContribution("tabbar.actions", {
+  app.declareActionSlot({ id: "terminal.tools", accepts: ["component"] });
+  app.registerSlotContribution("terminal.tools", {
     actionId: "terminal.tools",
     titleKey: "terminalToolbar.tools",
     kind: "component",

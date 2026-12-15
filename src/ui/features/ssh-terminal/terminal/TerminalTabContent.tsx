@@ -175,11 +175,13 @@ export function TerminalTabContent({
             />
           </div>
           {isMobile && (
-            <MobileTerminalKeyboard
-              terminalRef={terminalRef}
-              sessionId={tab.id}
-              hostName={host.name || host.ip}
-            />
+            <Suspense fallback={null}>
+              <MobileTerminalKeyboard
+                terminalRef={terminalRef}
+                sessionId={tab.id}
+                hostName={host.name || host.ip}
+              />
+            </Suspense>
           )}
         </div>
       </CommandHistoryProvider>

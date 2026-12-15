@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { TerminalHandle } from "./terminal-types";
-import { buildToolEntries, ToolsMenuItems } from "../terminal-tools/ToolsMenu";
+import { ToolsMenuItems } from "../terminal-tools/ToolsMenu";
+import { buildToolEntries } from "../terminal-tools/tool-entries";
+import { Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
 import {
@@ -93,13 +95,11 @@ function saveQuickKeys(keys: string[]) {
 
 // Shared button styles
 const KEY_BASE =
-  "flex items-center justify-center rounded border transition-colors select-none touch-none active:scale-95 shrink-0";
-const KEY_NORMAL = "border-border bg-muted/50 text-foreground hover:bg-muted";
-const KEY_ACTIVE =
-  "border-accent-brand bg-accent-brand/20 text-accent-brand shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent-brand)_30%,transparent)]";
-const KEY_MD = "h-9 px-3 min-w-[2.75rem] text-xs font-medium";
-const KEY_SM = "h-9 w-9";
-const SEP = "w-px h-5 bg-border mx-0.5 shrink-0";
+  "flex items-center justify-center rounded-control select-none touch-none shrink-0";
+const KEY_NORMAL = "bg-content text-fg hover:bg-hover";
+const KEY_ACTIVE = "bg-hover text-focus";
+const KEY_MD = "h-touch px-3 min-w-touch text-small font-medium";
+const KEY_SM = "h-touch w-touch";
 
 // --- QuickKeysSheet ---
 
@@ -261,12 +261,17 @@ export function MobileTerminalKeyboard({
   hostName = "",
 }: MobileTerminalKeyboardProps) {
   const { t } = useTranslation();
+  const [altActive, setAltActive] = useState(false);
   const [ctrlActive, setCtrlActive] = useState(false);
   const [shiftActive, setShiftActive] = useState(false);
   const [quickKeys, setQuickKeys] = useState<string[]>(loadQuickKeys);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   function send(seq: string) {
+    if (altActive) {
+      seq = "\x1b" + seq;
+      setAltActive(false);
+    }
     const terminal = terminalRef.current;
     if (terminal?.typeInput) terminal.typeInput(seq);
     else terminal?.sendInput?.(seq);
@@ -285,11 +290,13 @@ export function MobileTerminalKeyboard({
   }
 
   function toggleCtrl() {
+    setAltActive(false);
     setCtrlActive((v) => !v);
     setShiftActive(false);
   }
 
   function toggleShift() {
+    setAltActive(false);
     setShiftActive((v) => !v);
     setCtrlActive(false);
   }
@@ -322,9 +329,9 @@ export function MobileTerminalKeyboard({
   }
 
   return (
-    <div className="md:hidden flex flex-col bg-sidebar border-t border-border shrink-0">
+    <Pane edge="top" className="md:hidden flex flex-col shrink-0">
       {/* Row 1: special keys */}
-      <div className="flex items-center gap-1 px-2 py-1.5 overflow-x-auto">
+      <div className="flex items-center gap-1 px-2 py-1 overflow-x-auto">
         {/* Tools */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -389,8 +396,6 @@ export function MobileTerminalKeyboard({
           <Clipboard className="size-4" />
         </button>
 
-        <div className={SEP} />
-
         {/* Ctrl */}
         <button
           className={cn(KEY_BASE, KEY_MD, ctrlActive ? KEY_ACTIVE : KEY_NORMAL)}
@@ -403,6 +408,19 @@ export function MobileTerminalKeyboard({
           {t("mobileKeyboard.ctrl")}
         </button>
 
+        <button
+          type="button"
+          aria-pressed={altActive}
+          className={cn(KEY_BASE, KEY_MD, altActive ? KEY_ACTIVE : KEY_NORMAL)}
+          onPointerDown={(event) => {
+            event.preventDefault();
+            setAltActive(!altActive);
+            setCtrlActive(false);
+            setShiftActive(false);
+          }}
+        >
+          {t("terminal.alt")}
+        </button>
         {/* Shift */}
         <button
           className={cn(
@@ -418,8 +436,6 @@ export function MobileTerminalKeyboard({
         >
           {t("mobileKeyboard.shift")}
         </button>
-
-        <div className={SEP} />
 
         {/* Arrow keys */}
         <button
@@ -463,8 +479,6 @@ export function MobileTerminalKeyboard({
           <ChevronRight className="size-4" />
         </button>
 
-        <div className={SEP} />
-
         {/* Home / End */}
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_MD)}
@@ -486,8 +500,6 @@ export function MobileTerminalKeyboard({
         >
           {t("mobileKeyboard.end")}
         </button>
-
-        <div className={SEP} />
 
         {/* PgUp / PgDn / Del */}
         <button
@@ -522,6 +534,23 @@ export function MobileTerminalKeyboard({
         </button>
       </div>
 
+      {altActive && (
+        <div className="flex overflow-x-auto gap-1 px-2">
+          {Array.from("abcdefghijklmnopqrstuvwxyz").map((letter) => (
+            <button
+              type="button"
+              key={letter}
+              className={cn(KEY_BASE, KEY_NORMAL, KEY_MD)}
+              onPointerDown={(event) => {
+                event.preventDefault();
+                send(letter);
+              }}
+            >
+              {letter}
+            </button>
+          ))}
+        </div>
+      )}
       {/* Ctrl combos panel */}
       {ctrlActive && <CtrlPanel onSend={handleCtrlKey} />}
 
@@ -561,6 +590,6 @@ export function MobileTerminalKeyboard({
         quickKeys={quickKeys}
         onUpdateKeys={updateQuickKeys}
       />
-    </div>
+    </Pane>
   );
 }

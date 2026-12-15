@@ -2,7 +2,6 @@ import type { HostEditorSectionProps } from "@/app-api";
 import { HostFeatureFields } from "@/settings/HostPluginSections";
 import { HostCloudflareTunnelSettings } from "./HostCloudflareTunnelSettings";
 import { HostTerminalSettings } from "./HostTerminalSettings";
-import { HostPanelSettings } from "./HostPanelSettings";
 
 /** The host editor's Terminal tab: switches, the toolbar, the panel bar, then the look. Simple shows the switches and the look. */
 export function HostTerminalSection(props: HostEditorSectionProps) {
@@ -14,7 +13,6 @@ export function HostTerminalSection(props: HostEditorSectionProps) {
       <HostFeatureFields form={form} updateForm={updateForm} />
       {advanced && (
         <>
-          <HostPanelSettings form={form} updateForm={updateForm} />
           <HostCloudflareTunnelSettings
             form={form}
             updateForm={updateForm}

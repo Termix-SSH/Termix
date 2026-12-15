@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { SquareTerminal } from "lucide-react";
+import { TerminalIcon } from "@/components/icons";
 import {
   useHosts,
   usePermission,
@@ -55,9 +55,7 @@ export function SessionsCard({ isVisible }: DashboardCardProps) {
 
   return (
     <PanelList
-      empty={
-        <p className="p-3 text-xs text-muted-foreground">{t("card.empty")}</p>
-      }
+      empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
     >
       {rows.map((row, index) => {
         const host = hosts.find((h) => Number(h.id) === row.hostId);
@@ -66,7 +64,7 @@ export function SessionsCard({ isVisible }: DashboardCardProps) {
             key={row.id}
             stripe={index}
             tone={row.connected ? "success" : "warning"}
-            icon={<SquareTerminal className="size-3.5" />}
+            icon={<TerminalIcon />}
             title={host?.name || row.hostName}
             badges={
               <>

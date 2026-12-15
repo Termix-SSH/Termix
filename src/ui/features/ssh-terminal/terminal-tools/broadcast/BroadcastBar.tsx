@@ -18,7 +18,7 @@ import {
 } from "@/components/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { useTranslation } from "@/app-api";
-import { fillPasswordsWithToast, SEND_KEYS } from "../ToolsMenu";
+import { fillPasswordsWithToast, SEND_KEYS } from "../tool-entries";
 import {
   sendToBroadcastGroup,
   setBroadcastPaused,
@@ -30,7 +30,7 @@ import { BroadcastCompose } from "./BroadcastCompose";
 import { BroadcastTargets } from "./BroadcastTargets";
 
 const BAR_BUTTON =
-  "inline-flex h-6 shrink-0 items-center gap-1 px-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-muted data-[state=open]:text-foreground";
+  "inline-flex h-6 shrink-0 items-center gap-1 px-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-muted data-[state=open]:text-foreground";
 
 /** Sits on top of every terminal in the group while a broadcast runs. */
 export function BroadcastBar({
@@ -66,7 +66,7 @@ export function BroadcastBar({
   return (
     <div
       data-broadcast-bar
-      className="relative z-[110] shrink-0 border-b border-border bg-sidebar"
+      className="absolute inset-x-0 top-0 z-[110] bg-content"
     >
       <div className="flex flex-wrap items-center gap-0.5 px-1 py-0.5">
         <span
@@ -75,7 +75,11 @@ export function BroadcastBar({
           style={{ color: "var(--warning)" }}
         >
           <Radio className="size-3.5 shrink-0" />
-          {status}
+          {status} |{" "}
+          {sessions
+            .filter((s) => members.includes(s.id))
+            .map((s) => s.label || s.hostName || s.ip || s.id)
+            .join(", ")}
         </span>
         <Popover open={targetsOpen} onOpenChange={setTargetsOpen}>
           <PopoverTrigger asChild>

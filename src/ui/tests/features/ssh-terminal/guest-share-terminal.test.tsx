@@ -5,7 +5,7 @@ import {
 } from "../../../../backend/plugins/sdk/testing";
 import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "../../../features/ssh-terminal/index";
-import { guestQuery } from "../../../features/ssh-terminal/terminal/GuestShareTerminal";
+import { guestQuery } from "../../../features/ssh-terminal/terminal/guest-query";
 import { manifest as manifestJson } from "../../../../backend/features/ssh-terminal/manifest.js";
 import strings from "@/locales/en.json";
 const locales = strings.features["ssh-terminal"];

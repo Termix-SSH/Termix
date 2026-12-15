@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { Wrench } from "lucide-react";
+import { KebabHorizontalIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import {
   DropdownMenu,
@@ -17,8 +17,9 @@ import {
   subscribeSessions,
 } from "../session-registry";
 import { useBroadcast } from "./broadcast/broadcast-store";
-import { sessionLabel } from "./broadcast/BroadcastTargets";
-import { buildToolEntries, ToolsMenuItems } from "./ToolsMenu";
+import { sessionLabel } from "./broadcast/session-label";
+import { ToolsMenuItems } from "./ToolsMenu";
+import { buildToolEntries } from "./tool-entries";
 import { useWatchCount } from "./watch/watch-store";
 
 /**
@@ -26,9 +27,13 @@ import { useWatchCount } from "./watch/watch-store";
  * terminal the user worked in last, named at the top of the menu.
  */
 export function TabBarToolsButton({
+  lists = [],
+  onSplit,
   targetTab,
   className,
 }: {
+  lists?: Array<{ id: string; label: string; open: () => void }>;
+  onSplit?: () => void;
   targetTab?: { id: string };
   className?: string;
 }) {
@@ -50,16 +55,16 @@ export function TabBarToolsButton({
           title={session ? label : t("terminalTools.openTerminalFirst")}
           aria-label={label}
           className={cn(
-            "relative text-muted-foreground hover:text-foreground data-[state=open]:text-foreground",
+            "relative text-fg-dim hover:text-fg data-[broadcasting]:text-warn",
             className,
           )}
-          style={broadcasting ? { color: "var(--warning)" } : undefined}
+          data-broadcasting={broadcasting || undefined}
         >
-          <Wrench className="size-4" />
+          <KebabHorizontalIcon />
           {watchCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute top-1.5 right-2.5 min-w-3.5 rounded-full bg-accent-brand px-1 text-[9px] leading-3.5 font-medium text-white"
+              className="absolute right-0 top-0 rounded-pill bg-accent px-1 text-small text-accent-fg"
             >
               {watchCount}
             </span>
@@ -67,14 +72,30 @@ export function TabBarToolsButton({
         </Button>
       </DropdownMenuTrigger>
       {session && (
-        <DropdownMenuContent
-          align="end"
-          sideOffset={1}
-          className="min-w-56 border-t-0 [clip-path:inset(0px_-4px_-4px_-4px)]"
-        >
+        <DropdownMenuContent align="end" className="min-w-menu">
           <DropdownMenuLabel className="truncate text-xs text-muted-foreground">
             {sessionLabel(session)}
           </DropdownMenuLabel>
+          <DropdownMenuItem
+            onSelect={() => getSessionHandle(session.id)?.openTool("find")}
+          >
+            {t("terminal.find")}
+          </DropdownMenuItem>
+          {onSplit && (
+            <DropdownMenuItem onSelect={onSplit}>
+              {t("terminal.splitPane")}
+            </DropdownMenuItem>
+          )}
+          {lists.map((list) => (
+            <DropdownMenuItem key={list.id} onSelect={list.open}>
+              {list.label}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuItem
+            onSelect={() => getSessionHandle(session.id)?.reconnect()}
+          >
+            {t("terminal.reconnect")}
+          </DropdownMenuItem>
           {watchCount > 0 && (
             <DropdownMenuItem
               onSelect={() => getSessionHandle(session.id)?.openTool("watch")}

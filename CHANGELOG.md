@@ -38,6 +38,11 @@
 - There is one Docker image. The -full and -minimal tags (like latest-full) now point at it, so compose files need no change
 - The Docker image uses less disk space. OPKSSH downloads its verified helper on first use
 - There is one desktop installer per platform. Full installs update to it by themselves
+- The terminal fills its pane with no toolbar or frame. Connection progress is one line over the shell that opens into the log, and a dropped connection shows Reconnect there
+- Password, two-step, host key and passphrase prompts open inside the terminal pane
+- The terminal menu has search, split, snippets, macros, history, broadcast, watch rules, font size, clear, reconnect and file upload. Broadcast marks every terminal that receives your typing
+- Terminal settings in Settings show a live preview
+- The terminal cursor stops blinking when the system asks for reduced motion
 - SSH and local terminals open directly in the app. Snippets, macros and history can open beside the terminal
 - Authenticator codes, backup codes and passkeys are available on every install. Existing enrollments keep working
 - The host list includes online status on every install
@@ -70,7 +75,6 @@
 ### Fixed
 
 - Receiving a file with sz in a terminal saves the completed download
-
 - Scrolling a host list with hundreds of hosts no longer stutters
 - Reloading right after opening several tabs on one host no longer makes one restored tab take over another's session
 - SQLite mode writes only the changed parts of the encrypted database instead of the whole file on every save

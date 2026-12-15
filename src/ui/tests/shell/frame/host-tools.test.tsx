@@ -63,6 +63,18 @@ vi.mock("@/shell/ActionSlot", () => ({
         {renderItem({ actionId: "share.start", titleKey: "Share" }, () => {})}
       </>
     ) : null,
+  ComponentSlot: ({
+    slotId,
+    props,
+  }: {
+    slotId: string;
+    props: { lists: { id: string }[] };
+  }) => <span data-testid={`slot-${slotId}`} data-lists={props.lists.length} />,
+}));
+vi.mock("@/shell/terminal-side-list", () => ({
+  useCompanionDefs: () => [{ id: "snippets.snippets", titleKey: "Snippets" }],
+  companionApplies: () => true,
+  toggleCompanion: vi.fn(),
 }));
 vi.mock("@/shell/split/SplitLayoutMenu", () => ({
   SplitLayoutMenu: () => null,
@@ -98,6 +110,12 @@ describe("HostTools more menu", () => {
     ).toHaveLength(1);
     expect(screen.queryByRole("menuitem", { name: "dupe" })).toBeNull();
     expect(screen.getByRole("menuitem", { name: "Share" })).toBeTruthy();
+  });
+
+  it("gives a terminal tab the terminal menu with its side lists", () => {
+    render(<HostTools side={false} />);
+    const slot = screen.getByTestId("slot-terminal.tools");
+    expect(slot.getAttribute("data-lists")).toBe("1");
   });
 
   it("lists this host's tabs only when it has more than one", () => {

@@ -2,7 +2,7 @@
 export const ACK_BATCH_CHARS = 64 * 1024;
 const ACK_DELAY_MS = 100;
 
-interface FlowAcker {
+export interface FlowAcker {
   /** The terminal finished drawing this many characters of output. */
   drawn(chars: number): void;
   dispose(): void;

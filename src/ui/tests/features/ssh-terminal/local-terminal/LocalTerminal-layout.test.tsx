@@ -19,9 +19,6 @@ vi.mock("@/components/theme-provider", () => ({
 vi.mock("@/shell/ActionSlot", () => ({
   ComponentSlot: () => null,
 }));
-vi.mock("@/components/select2", () => ({
-  Select2: () => null,
-}));
 vi.mock("../../../../features/ssh-terminal/terminal-api", () => ({
   getDefaultAppearance: () => new Promise(() => {}),
 }));
@@ -33,26 +30,30 @@ vi.mock(
 );
 
 import { LocalTerminal } from "../../../../features/ssh-terminal/local-terminal/LocalTerminal";
+import { applyTerminalPadding } from "../../../../features/ssh-terminal/terminal/terminal-padding";
 
 afterEach(() => {
   vi.restoreAllMocks();
   cleanup();
 });
 
-describe("local terminal fitting inside its padded pane", () => {
-  it.each([300, 301, 400, 600, 601, 800])(
-    "keeps every fitted row inside a %dpx pane",
-    (height) => {
-      const { container } = render(
-        <LocalTerminal instanceId="local" isVisible />,
-      );
-      const style = document.createElement("style");
-      style.textContent = "* { box-sizing: border-box } .p-2 { padding: 8px }";
-      container.append(style);
+describe("local terminal fitting inside its pane", () => {
+  it.each([
+    [300, 0],
+    [301, 0],
+    [400, 8],
+    [600, 0],
+    [601, 8],
+    [800, 32],
+  ])(
+    "keeps every fitted row inside a %dpx pane with %dpx padding",
+    (height, pad) => {
+      render(<LocalTerminal instanceId="local" isVisible />);
       const mount = state.ref.current!;
       const wrapper = mount.parentElement!;
       const element = document.createElement("div");
-      element.style.padding = "0px";
+      // The padding setting goes on xterm's own element, like SSH terminals.
+      applyTerminalPadding({ element }, pad);
       mount.append(element);
       const computed = window.getComputedStyle.bind(window);
       const inset = (node: Element) => {
@@ -62,7 +63,8 @@ describe("local terminal fitting inside its padded pane", () => {
           (parseFloat(css.paddingBottom) || 0)
         );
       };
-      const mountHeight = height - inset(wrapper);
+      // The terminal fills its pane: no frame or padding around the mount.
+      expect(inset(wrapper) + inset(mount)).toBe(0);
       // jsdom has no layout engine. Supply the mount's border-box dimensions;
       // keep production markup, padding and FitAddon measurement logic real.
       vi.spyOn(window, "getComputedStyle").mockImplementation((node) => {
@@ -73,7 +75,7 @@ describe("local terminal fitting inside its padded pane", () => {
               if (property === "getPropertyValue")
                 return (name: string) =>
                   name === "height"
-                    ? `${mountHeight}px`
+                    ? `${height}px`
                     : name === "width"
                       ? "900px"
                       : target.getPropertyValue(name);
@@ -95,11 +97,8 @@ describe("local terminal fitting inside its padded pane", () => {
       const fit = new FitAddon();
       fit.activate(terminal as unknown as Terminal);
       const dimensions = fit.proposeDimensions()!;
-      expect(dimensions.rows * 16 + inset(mount)).toBeLessThanOrEqual(
-        mountHeight,
-      );
-      expect(inset(wrapper) + inset(mount)).toBe(16);
-      expect(dimensions.rows).toBe(Math.floor((height - 16) / 16));
+      expect(dimensions.rows * 16 + pad * 2).toBeLessThanOrEqual(height);
+      expect(dimensions.rows).toBe(Math.floor((height - pad * 2) / 16));
     },
   );
 });

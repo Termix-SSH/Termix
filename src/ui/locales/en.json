@@ -3111,7 +3111,22 @@
           "description": "{{host}} asks for a username each time. Type the one to log in as.",
           "connect": "Connect",
           "cancelled": "No username was given"
-        }
+        },
+        "connectingTo": "Connecting to {{target}}",
+        "connectionFailed": "Could not connect",
+        "log": "Log",
+        "logEmpty": "Nothing logged yet",
+        "copyLog": "Copy log",
+        "pasteLinesTitle": "Paste multiple lines?",
+        "pasteLinesHint": "This shell may run each line as soon as it is pasted.",
+        "zoomIn": "Increase font size",
+        "zoomOut": "Decrease font size",
+        "sendFile": "Send file",
+        "splitPane": "Split pane",
+        "find": "Find",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "Detach tmux",

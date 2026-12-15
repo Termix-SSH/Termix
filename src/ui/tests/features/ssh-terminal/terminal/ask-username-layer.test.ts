@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const source = fs.readFileSync(
   new URL(
-    "../../../../features/ssh-terminal/terminal/Terminal.tsx",
+    "../../../../features/ssh-terminal/terminal/view/SessionPrompts.tsx",
     import.meta.url,
   ),
   "utf8",
@@ -12,7 +12,7 @@ const source = fs.readFileSync(
 
 describe("the $ask username prompt", () => {
   it("draws on the connection layer, above the Connecting screen", () => {
-    const start = source.indexOf("open={askingUsername}");
+    const start = source.indexOf("open={open}");
     expect(start).toBeGreaterThan(-1);
     const prompt = source.slice(start, source.indexOf("title=", start));
     // The pane layer (z-50) sits under ConnectionScreen (z-[100]).

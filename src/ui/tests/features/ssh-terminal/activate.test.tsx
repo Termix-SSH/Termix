@@ -115,9 +115,9 @@ describe(`${manifest.id} activate`, () => {
       },
     ]);
   });
-  it("puts the terminal tools in the tab bar", async () => {
+  it("puts the terminal tools in the host tool row", async () => {
     rendered = await renderWithApp(plugin, { manifest, locales });
-    expect(rendered.registered.slot("tabbar.actions")).toContain(
+    expect(rendered.registered.slot("terminal.tools")).toContain(
       "terminal.tools",
     );
     expect(rendered.registered.slot("tab.menu")).not.toContain(
