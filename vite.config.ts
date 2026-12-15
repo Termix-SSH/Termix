@@ -62,7 +62,6 @@ const manualChunkGroups: Record<string, string[]> = {
     "@radix-ui/react-tooltip",
     "@radix-ui/react-scroll-area",
     "@radix-ui/react-separator",
-    "lucide-react",
     "clsx",
     "tailwind-merge",
     "class-variance-authority",
@@ -76,23 +75,21 @@ const manualChunkGroups: Record<string, string[]> = {
   ],
 };
 
-function getManualChunk(id: string): string | undefined {
-  if (!id.includes("node_modules")) return undefined;
-
-  const normalizedId = id.replaceAll("\\", "/");
-
-  for (const [chunkName, packages] of Object.entries(manualChunkGroups)) {
-    if (
-      packages.some((packageName) =>
-        normalizedId.includes(`/node_modules/${packageName}/`),
-      )
-    ) {
-      return chunkName;
-    }
-  }
-
-  return undefined;
-}
+/**
+ * Vendor chunks, first group wins. Each group also takes the packages its
+ * own ones import, so React must be claimed first or it lands in codemirror
+ * and the login page downloads the editor.
+ */
+const chunkGroups = Object.entries(manualChunkGroups).map(
+  ([name, packages], index, all) => ({
+    name,
+    priority: all.length - index,
+    test: (id: string) => {
+      const normalized = id.replaceAll("\\", "/");
+      return packages.some((p) => normalized.includes(`/node_modules/${p}/`));
+    },
+  }),
+);
 
 /**
  * The desktop loads index.html from file://, where a header can't be set, so
@@ -163,9 +160,9 @@ export default defineConfig({
   base: process.env.VITE_BASE_PATH || "./",
   build: {
     sourcemap: false,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: getManualChunk,
+        codeSplitting: { groups: chunkGroups },
       },
     },
     chunkSizeWarningLimit: 1000,

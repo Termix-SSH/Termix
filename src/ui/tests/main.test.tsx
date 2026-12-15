@@ -59,7 +59,21 @@ vi.mock("@/contexts/BrandingContext", () => ({
   useBranding: () => ({ appName: "Termix" }),
 }));
 vi.mock("@/contexts/UiPreferencesContext", () => ({
-  UiPreferencesProvider: ({ children }: { children: ReactNode }) => children,
+  UiPreferencesProvider: ({
+    children,
+    initial,
+  }: {
+    children: ReactNode;
+    initial?: { tag?: string } | null;
+  }) => (
+    <>
+      {initial?.tag && <span>{initial.tag}</span>}
+      {children}
+    </>
+  ),
+}));
+vi.mock("@/api/ui-preferences-api", () => ({
+  getUiPreferences: async () => ({ tag: "saved preferences" }),
 }));
 vi.mock("@/components/sonner", () => ({ Toaster: () => null }));
 vi.mock("@/hooks/use-service-worker", () => ({ useServiceWorker: () => {} }));
@@ -76,21 +90,28 @@ vi.mock("@/api/look-api", async (importOriginal) => ({
   getLook: mocks.getLook,
   saveUserTheme: vi.fn(async () => {}),
 }));
-vi.mock("@/auth/Auth", () => ({
-  Auth: ({ onLogin }: { onLogin: (username: string) => void }) => (
+vi.mock("@/auth/LoginPage", () => {
+  const LoginPage = ({ onLogin }: { onLogin: (username: string) => void }) => (
     <button onClick={() => onLogin("alice")}>sign in</button>
-  ),
+  );
+  return { LoginPage, default: LoginPage };
+});
+vi.mock("@/auth/session", () => ({
   getStoredAuth: mocks.getStoredAuth,
   clearStoredAuth: vi.fn(),
   storeAuth: vi.fn(),
   markDesktopManualLogout: vi.fn(),
   clearDesktopManualLogout: vi.fn(),
+  isFirstRunMarked: () => false,
 }));
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/auth-api", () => ({
   getUserInfo: mocks.getUserInfo,
   getCurrentToken: vi.fn(async () => null),
-  appReadyPromise: Promise.resolve(),
   logoutUser: mocks.logoutUser,
+}));
+vi.mock("@/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/client")>()),
+  appReadyPromise: Promise.resolve(),
 }));
 vi.mock("@/plugin-host/loader", () => ({
   fetchGuestViews: mocks.fetchGuestViews,
@@ -131,9 +152,6 @@ vi.mock("@/plugin-host/PluginViewPlaceholder", () => ({
     <div>placeholder:{viewId}</div>
   ),
 }));
-vi.mock("@/onboarding/startup", () => ({
-  resolveStartupOnboarding: async () => null,
-}));
 vi.mock("@/AppShell", () => ({
   AppShell: ({
     onLogout,
@@ -145,9 +163,6 @@ vi.mock("@/AppShell", () => ({
       <button onClick={() => onLogout({ manual: true })}>sign out</button>
     </div>
   ),
-}));
-vi.mock("@/onboarding/OnboardingStage", () => ({
-  OnboardingStage: () => null,
 }));
 
 const originalLocation = window.location;
@@ -284,6 +299,14 @@ describe("opening the app", () => {
     expect(mocks.startPluginRuntime).toHaveBeenCalledOnce();
     expect(mocks.getLook).toHaveBeenCalledOnce();
     expect((await lookState()).response).toEqual(savedLook);
+  });
+
+  it("opens the shell with the preferences read while loading", async () => {
+    mocks.waitForEmbeddedPlugins.mockResolvedValue("listed");
+    await openPage("/");
+    fireEvent.click(await screen.findByText("sign in"));
+    expect(await screen.findByText("app shell")).toBeTruthy();
+    expect(screen.getByText("saved preferences")).toBeTruthy();
   });
 
   describe("when the plugins are listed only after the app opened", () => {
