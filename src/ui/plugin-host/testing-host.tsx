@@ -92,7 +92,7 @@ import {
   registerExtension as addExtension,
 } from "./extension-registry";
 import { registerPluginComponent } from "./component-registry";
-import { onboardingSteps } from "@/onboarding/onboarding-registry";
+import { onboardingSteps } from "@/plugin-host/onboarding-registry";
 import {
   renderFrameViews,
   type FrameViewsOptions,

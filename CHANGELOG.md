@@ -61,7 +61,9 @@
 - New logo colors to match the new look
 - The Homepage is part of the dashboard: one page and one grid with the dashboard cards and the Homepage widgets. Saved Homepage widgets show under the saved dashboard cards, and plugin widgets and cards keep working
 - Every plugin screen now runs in its own sandboxed frame. Only the built-in features run in the page
-- Admins see usage statistics with their off switch as the first onboarding step
+- A new login page: one small form, with single sign-on, passkeys, the second factor, sign up, invites and password reset on the same page. It loads much less code, so it shows faster
+- A new install asks for at most two short screens after making the account: add a first host (or import or link a server), then done. Both can be skipped. Admins see that usage statistics are on, what is sent, and a switch to turn them off
+- Updated installs open straight to the app with no setup steps. A What's new link sits in the account menu
 - Edit host opens as a page in the host's tab with a list of sections on the left, instead of a large dialog. A setting that comes from host defaults says so and has a Reset
 - Host defaults for the server, for you and for a folder open as their own page
 

@@ -23,6 +23,7 @@ import {
 import { useTheme } from "@/components/theme-provider";
 import { useBranding } from "@/contexts/BrandingContext";
 import { RailBadge } from "@/features/classic-layout/sidebar/RailBadge";
+import { APP_VERSION } from "@/lib/app-version";
 import { getBasePath } from "@/lib/base-path";
 import { useChooseTheme } from "@/look/use-look-theme";
 import { useThemeOptions } from "@/settings/appearance/appearance-controls";
@@ -57,6 +58,13 @@ export function ThemeChoice() {
 }
 
 /** Account, alerts, settings and hide sidebar, at the sidebar foot. */
+const RELEASES = "https://github.com/Termix-SSH/Termix/releases";
+
+/** The release notes of this build, or every release in a dev build. */
+export function whatsNewUrl(version = APP_VERSION): string {
+  return version ? `${RELEASES}/tag/v${version}` : RELEASES;
+}
+
 export function Footer({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const {
@@ -99,6 +107,13 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             }
           >
             {t("settings.account")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() =>
+              window.open(whatsNewUrl(), "_blank", "noopener,noreferrer")
+            }
+          >
+            {t("frame.whatsNew")}
           </DropdownMenuItem>
           <ComponentSlot slotId="shell.accountSwitcher" />
           {!isElectron && (

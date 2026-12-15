@@ -4,11 +4,10 @@ import { loadLayout } from "@/shell/layout/use-layout";
 import { isElectron } from "@/lib/electron";
 import { ServerStatusProvider } from "@/lib/ServerStatusContext";
 import { ComponentSlot } from "@/shell/ActionSlot";
-import { OnboardingHost } from "@/onboarding/OnboardingHost";
+import { FirstRun } from "@/first-run/FirstRun";
 import { DesktopUpdateToasts } from "@/shell/DesktopUpdateToasts";
 import { DesktopTrayNotice } from "@/shell/DesktopTrayNotice";
 import { SafeModeNotice } from "@/shell/SafeModeNotice";
-import { ColdBootStage } from "@/shell/ColdBootStage";
 import { TabPortals } from "@/shell/stage/TabPortals";
 import { ShellLayout } from "@/shell/ShellLayout";
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
@@ -17,7 +16,7 @@ import { StepUpPromptHost } from "@/auth/StepUpPrompt";
 
 /**
  * The signed-in app: the shell's state, the shell itself, every tab's
- * content and the pieces core always owns (overlays, onboarding).
+ * content and the pieces core always owns (overlays, the first run).
  */
 export function ShellRoot({
   username,
@@ -35,8 +34,7 @@ export function ShellRoot({
         <ShellLayout />
         <TabPortals />
         <ComponentSlot slotId="shell.overlay" />
-        <OnboardingHost />
-        <ColdBootStage />
+        <FirstRun />
         <SafeModeNotice />
         <StepUpPromptHost />
         {isElectron() && <DesktopUpdateToasts />}

@@ -152,13 +152,11 @@ export const PLACES: PlaceDef[] = [
     entries: entries(
       "layout",
       "tabBar toolRow sidebarSide pageList pinnedPages bottomBar firstPage firstTool " +
-        "pages! preset! setup! osLogos! pluginBadges! hostMenuButton! openInTree! confirmTabClose! showTabNumbers! tabTitleWidth! " +
+        "pages! preset! osLogos! pluginBadges! hostMenuButton! openInTree! confirmTabClose! showTabNumbers! tabTitleWidth! " +
         "everyoneDefaults@ everyonePreset@ everyoneLock@ everyonePages@",
       {
         pages: "frame.layout.pinnedPages",
         preset: "settings.interfaceDefaults.look",
-        setup:
-          "features.classic-layout.newUi.sidebar.userProfile.runSetupAgainButton",
         tabBar: frame("tabBar"),
         toolRow: frame("toolRow"),
         sidebarSide: frame("sidebarSide"),

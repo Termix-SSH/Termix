@@ -43,13 +43,9 @@ describe(`${manifest.id} activate`, () => {
     ]);
   });
 
-  it("takes over the preset and appearance steps and adds host rows", async () => {
+  it("adds no first run steps", async () => {
     rendered = await renderWithApp(plugin, { manifest, locales });
-    expect(rendered.registered.onboardingSteps().sort()).toEqual([
-      "appearance",
-      "host-rows",
-      "preset",
-    ]);
+    expect(rendered.registered.onboardingSteps()).toEqual([]);
   });
 
   it("offers the host list and the Dashboard to other plugins", async () => {

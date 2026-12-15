@@ -21,11 +21,7 @@ const SELECTABLE_PRESETS: Exclude<UiPreset, "custom">[] = [
   "advanced",
 ];
 
-export function InterfacePresetSettings({
-  onRunSetupAgain,
-}: {
-  onRunSetupAgain?: () => void;
-}) {
+export function InterfacePresetSettings() {
   const { t } = useTranslation();
   const ctx = useUiPreferencesContext();
   const confirm = useConfirm();
@@ -127,17 +123,6 @@ export function InterfacePresetSettings({
           </Button>
         </div>
       )}
-      <SettingRow
-        id="layout.setup"
-        label={t("newUi.sidebar.userProfile.runSetupAgainButton")}
-        hint={t("newUi.sidebar.userProfile.runSetupAgainDesc")}
-      >
-        <div>
-          <Button onClick={onRunSetupAgain}>
-            {t("newUi.sidebar.userProfile.runSetupAgainButton")}
-          </Button>
-        </div>
-      </SettingRow>
     </>
   );
 }

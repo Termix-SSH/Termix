@@ -1,4 +1,4 @@
-import { Cloud, Monitor } from "lucide-react";
+import { Cloud } from "lucide-react";
 import type { TermixApp } from "@/app-api";
 import { AccountSwitcher } from "./AccountSwitcher";
 import { SitesCard } from "./SitesCard";
@@ -6,7 +6,6 @@ import { SitesSetting } from "./SitesTab";
 import { setApp } from "./app";
 import { remoteOf, useRemoteStatusValue } from "./RemoteHost";
 import { SyncPanel } from "./sync/SyncPanel";
-import { DesktopSyncStep } from "./sync/OnboardingStep";
 import { subscribeSyncStatus } from "./sync/status";
 import { useSyncAttentionCount, useSyncTone } from "./sync/use-sync-status";
 
@@ -35,18 +34,6 @@ export function activate(app: TermixApp): void {
     useBadge: useSyncAttentionCount,
     useStatus: useSyncTone,
   } as Parameters<typeof app.registerRailItem>[0]);
-
-  app.registerOnboardingStep({
-    id: "desktop",
-    version: 1,
-    titleKey: "onboarding.desktopTitle",
-    icon: Monitor,
-    component: DesktopSyncStep,
-    audience: "all",
-    position: 20,
-    replaces: ["desktop-sync"],
-    when: (context) => context.isDesktop,
-  });
 
   // Keeps the sync status polled while the app is open, so views reload after
   // a pass even when no panel shows it.

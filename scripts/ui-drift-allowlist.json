@@ -1,50 +1,14 @@
 {
   "src/main.tsx": {
-    "line": 3,
-    "scale": 6
-  },
-  "src/ui/auth/Auth.tsx": {
-    "lucide": 1,
-    "scale": 76,
-    "motion": 9,
-    "raw-length": 4,
-    "arbitrary": 4,
-    "uppercase": 3,
-    "line": 49,
-    "raw-color": 15
-  },
-  "src/ui/auth/PluginLoginParts.tsx": {
-    "lucide": 1,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "scale": 17,
-    "uppercase": 2,
-    "line": 7,
-    "motion": 1,
-    "raw-color": 1
-  },
-  "src/ui/auth/RestoringSignIn.tsx": {
-    "line": 3,
-    "raw-color": 2,
-    "scale": 1
+    "line": 1,
+    "scale": 2
   },
   "src/ui/auth/SecondFactorSetup.tsx": {
-    "lucide": 1,
-    "line": 4,
-    "arbitrary": 1,
-    "scale": 4
+    "line": 1
   },
   "src/ui/auth/StepUpPrompt.tsx": {
     "lucide": 1,
     "scale": 1
-  },
-  "src/ui/auth/auth-bits.tsx": {
-    "raw-length": 8,
-    "arbitrary": 5,
-    "line": 5,
-    "scale": 17,
-    "raw-color": 2,
-    "uppercase": 2
   },
   "src/ui/components/FullScreenAppWrapper.tsx": {
     "scale": 1
@@ -183,9 +147,7 @@
     "raw-color": 6
   },
   "src/ui/components/password-input.tsx": {
-    "lucide": 1,
-    "scale": 3,
-    "motion": 1
+    "scale": 2
   },
   "src/ui/components/section-card.tsx": {
     "scale": 11,
@@ -387,34 +349,6 @@
   },
   "src/ui/features/classic-layout/index.tsx": {
     "lucide": 1
-  },
-  "src/ui/features/classic-layout/onboarding/AppearanceStep.tsx": {
-    "lucide": 1,
-    "raw-color": 6,
-    "scale": 19,
-    "line": 18,
-    "motion": 2,
-    "raw-length": 6,
-    "arbitrary": 7,
-    "uppercase": 1
-  },
-  "src/ui/features/classic-layout/onboarding/HostRowsStep.tsx": {
-    "lucide": 1,
-    "line": 5,
-    "raw-color": 4,
-    "scale": 10,
-    "raw-length": 4,
-    "arbitrary": 4,
-    "motion": 1
-  },
-  "src/ui/features/classic-layout/onboarding/PresetStep.tsx": {
-    "lucide": 1,
-    "raw-length": 14,
-    "arbitrary": 14,
-    "line": 11,
-    "raw-color": 10,
-    "scale": 7,
-    "motion": 1
   },
   "src/ui/features/classic-layout/plugin-icon.tsx": {
     "lucide": 1
@@ -1600,16 +1534,6 @@
     "arbitrary": 4,
     "uppercase": 2
   },
-  "src/ui/features/remote-desktop/GuacdSetupStep.tsx": {
-    "lucide": 1,
-    "scale": 24,
-    "line": 7,
-    "raw-color": 3,
-    "motion": 1,
-    "raw-length": 5,
-    "arbitrary": 5,
-    "uppercase": 2
-  },
   "src/ui/features/remote-desktop/HostEditorGuacamoleTabs.tsx": {
     "lucide": 1,
     "raw-length": 67,
@@ -2023,14 +1947,6 @@
     "raw-color": 12,
     "motion": 2
   },
-  "src/ui/features/sync/sync/OnboardingStep.tsx": {
-    "lucide": 1,
-    "scale": 8,
-    "line": 1,
-    "motion": 1,
-    "raw-length": 1,
-    "arbitrary": 1
-  },
   "src/ui/features/sync/sync/ProxySettingsFields.tsx": {
     "lucide": 1,
     "line": 9,
@@ -2048,12 +1964,6 @@
     "arbitrary": 24,
     "uppercase": 4,
     "motion": 5
-  },
-  "src/ui/features/telemetry/FirstRunLine.tsx": {
-    "line": 3,
-    "scale": 2,
-    "raw-length": 1,
-    "arbitrary": 1
   },
   "src/ui/features/telemetry/StatusSetting.tsx": {
     "raw-length": 3,
@@ -2200,33 +2110,6 @@
     "arbitrary": 1,
     "uppercase": 1
   },
-  "src/ui/onboarding/OnboardingStage.tsx": {
-    "lucide": 1,
-    "line": 9,
-    "scale": 18,
-    "raw-length": 4,
-    "arbitrary": 4,
-    "uppercase": 2,
-    "raw-color": 2,
-    "motion": 1
-  },
-  "src/ui/onboarding/onboarding-registry.ts": {
-    "lucide": 1
-  },
-  "src/ui/onboarding/onboarding-steps.ts": {
-    "lucide": 1
-  },
-  "src/ui/onboarding/steps/DesktopUpdatesStep.tsx": {
-    "lucide": 1,
-    "scale": 8,
-    "line": 1,
-    "motion": 1,
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/onboarding/steps/SecurityStep.tsx": {
-    "scale": 1
-  },
   "src/ui/plugin-host/PluginViewPlaceholder.tsx": {
     "raw-color": 2,
     "scale": 3
@@ -2329,13 +2212,6 @@
     "raw-length": 1,
     "arbitrary": 1,
     "raw-color": 1
-  },
-  "src/ui/shell/ColdBootStage.tsx": {
-    "lucide": 1,
-    "scale": 10,
-    "line": 5,
-    "arbitrary": 2,
-    "motion": 5
   },
   "src/ui/shell/DesktopUpdateToasts.tsx": {
     "scale": 3,

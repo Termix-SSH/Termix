@@ -6,8 +6,12 @@ import type {
   OnboardingStepProps,
 } from "@/app-api";
 import { createRegistry } from "@/lib/registry";
-import type { SlotContribution } from "@/shell/action-registry";
-import { pluginStepKey } from "@/types/onboarding";
+
+/*
+ * registerOnboardingStep stays in the plugin API, so steps are still kept
+ * here (and plugin tests can render them), but nothing shows them since
+ * Termix 27.1.0.
+ */
 
 export type { OnboardingMode, OnboardingStepProps };
 
@@ -65,43 +69,4 @@ export function sectionPosition(
   }
   const base = SECTION_POSITION[section ?? "explore"];
   return base + Math.max(-1, Math.min(1, order / 1000)) * 0.4;
-}
-
-export function sortSteps(steps: OnboardingStepDef[]): OnboardingStepDef[] {
-  return [...steps].sort(
-    (a, b) => a.position - b.position || a.id.localeCompare(b.id),
-  );
-}
-
-/** Steps still on the deprecated onboarding.steps slot, read as version 1. */
-export function legacyStepDefs(
-  contributions: SlotContribution[],
-): OnboardingStepDef[] {
-  return contributions
-    .filter((c) => c.component && c.pluginId)
-    .map((c) => ({
-      id: pluginStepKey(c.pluginId!, c.actionId),
-      pluginId: c.pluginId,
-      version: 1,
-      titleKey: c.titleKey,
-      descriptionKey: c.descriptionKey,
-      icon: c.icon as OnboardingStepDef["icon"],
-      Component: c.component as unknown as ComponentType<OnboardingStepProps>,
-      audience: "all" as const,
-      position: sectionPosition("explore", c.order),
-    }));
-}
-
-/** Core, registered and legacy steps in flow order, registered winning ties. */
-export function mergeStepDefs(
-  core: OnboardingStepDef[],
-  registered: OnboardingStepDef[],
-  legacy: OnboardingStepDef[],
-): OnboardingStepDef[] {
-  const keys = new Set([...core, ...registered].map((step) => step.id));
-  return sortSteps([
-    ...core,
-    ...registered,
-    ...legacy.filter((step) => !keys.has(step.id)),
-  ]);
 }

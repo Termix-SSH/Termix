@@ -34,7 +34,7 @@ import { listCompanionDefs } from "@/shell/terminal-side-list";
 import { listHostSections } from "@/shell/host-sections";
 import { listExtensions } from "./extension-registry";
 import { getPluginComponent } from "./component-registry";
-import { onboardingSteps } from "@/onboarding/onboarding-registry";
+import { onboardingSteps } from "@/plugin-host/onboarding-registry";
 import type { Host, Tab } from "@/types/ui-types";
 
 export interface FrameViewsOptions extends Pick<

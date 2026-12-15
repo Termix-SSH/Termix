@@ -65,7 +65,7 @@ describe(`${manifest.id} activate`, () => {
       "sync",
     ]);
     expect(rendered.registered.panels()).toEqual(["sync"]);
-    expect(rendered.registered.onboardingSteps()).toEqual(["desktop"]);
+    expect(rendered.registered.onboardingSteps()).toEqual([]);
   });
 
   it("shows an empty list of sites", async () => {

@@ -68,7 +68,7 @@ import { registerPluginComponent } from "./component-registry";
 import {
   onboardingSteps,
   sectionPosition,
-} from "@/onboarding/onboarding-registry";
+} from "@/plugin-host/onboarding-registry";
 import { pluginStepKey } from "@/types/onboarding";
 import type { LucideIcon } from "lucide-react";
 import {

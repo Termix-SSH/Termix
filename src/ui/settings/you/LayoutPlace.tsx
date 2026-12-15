@@ -142,11 +142,7 @@ export default function LayoutPlace() {
         {layoutSwitch("bottomBar")}
         <Advanced>
           <PagePins />
-          <InterfacePresetSettings
-            onRunSetupAgain={() =>
-              window.dispatchEvent(new Event("termix:open-onboarding"))
-            }
-          />
+          <InterfacePresetSettings />
           {layoutSwitch("osLogos")}
           {layoutSwitch("pluginBadges")}
           {layoutSwitch("hostMenuButton")}

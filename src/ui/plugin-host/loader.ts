@@ -508,10 +508,17 @@ function onFocus() {
   void syncPlugins();
 }
 
+/** Built-in features the login page draws before any of them is loaded. */
+let loginBuiltIns = new Set<string>();
+
 function installLocaleResolver(): void {
   setPluginLocaleResolver((namespace, _language, file) => {
     const summary = getPluginRecord(namespace)?.summary;
-    if (!summary) return Promise.resolve(null);
+    if (!summary) {
+      return loginBuiltIns.has(namespace)
+        ? featureStrings(namespace, file)
+        : Promise.resolve(null);
+    }
     return currentDeps().loadLocale(summary, file);
   });
 }
@@ -562,8 +569,9 @@ async function fetchPreLoginPlugins(): Promise<PluginSummary[]> {
  * reconciles, keeping these active when their bundle has not changed.
  */
 export async function startPreLoginPlugins(
-  options: { retryFailed?: boolean } = {},
+  options: { retryFailed?: boolean; builtIns?: Iterable<string> } = {},
 ): Promise<void> {
+  loginBuiltIns = new Set(options.builtIns ?? []);
   installPluginHostBridge();
   let list: PluginSummary[];
   try {

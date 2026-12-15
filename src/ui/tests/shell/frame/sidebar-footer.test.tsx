@@ -48,7 +48,7 @@ vi.mock("@/settings/appearance/appearance-controls", () => ({
   useThemeOptions: () => m.themes,
 }));
 
-import { Footer } from "@/shell/frame/SidebarFooter";
+import { Footer, whatsNewUrl } from "@/shell/frame/SidebarFooter";
 
 function openAccount() {
   fireEvent.pointerDown(screen.getByRole("button", { name: "ada" }), {
@@ -71,6 +71,25 @@ beforeEach(() => {
 });
 
 describe("sidebar footer", () => {
+  it("opens this version's release notes from What's new", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<Footer />);
+    openAccount();
+    fireEvent.click(await screen.findByText("frame.whatsNew"));
+    expect(open).toHaveBeenCalledWith(
+      whatsNewUrl(),
+      "_blank",
+      "noopener,noreferrer",
+    );
+    expect(whatsNewUrl("27.1.0")).toBe(
+      "https://github.com/Termix-SSH/Termix/releases/tag/v27.1.0",
+    );
+    expect(whatsNewUrl("")).toBe(
+      "https://github.com/Termix-SSH/Termix/releases",
+    );
+    open.mockRestore();
+  });
+
   it("opens account settings, logs out and picks a theme", async () => {
     render(<Footer />);
     openAccount();

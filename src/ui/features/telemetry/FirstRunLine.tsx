@@ -35,8 +35,8 @@ export function FirstRunLine() {
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 border border-border bg-card p-2.5">
-      <span className="text-[11px] leading-snug text-muted-foreground">
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-small text-fg-dim">
         {t("features.telemetry.firstRun.text")}
       </span>
       <Switch

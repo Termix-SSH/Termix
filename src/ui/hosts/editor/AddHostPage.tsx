@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { HostDraft, TabProps } from "@/app-api";
 import { Button } from "@/components/button";
@@ -38,10 +38,16 @@ function ShortForm({
   state,
   onMore,
   onSaved,
+  header,
+  footerStart,
 }: {
   state: HostFormState;
-  onMore: () => void;
+  /** Without it there is no More options button. */
+  onMore?: () => void;
   onSaved: (saved: SSHHost, connect: boolean) => void;
+  header?: ReactNode;
+  /** Buttons at the left of the footer, like Skip in the first run. */
+  footerStart?: ReactNode;
 }) {
   const { t } = useTranslation();
   const ids = useId();
@@ -124,11 +130,15 @@ function ShortForm({
 
   return (
     <ShortFormLayout
+      header={header}
       footer={
         <>
-          <Button variant="ghost" className="mr-auto" onClick={onMore}>
-            {t("manage.moreOptions")}
-          </Button>
+          {footerStart}
+          {onMore && (
+            <Button variant="ghost" className="mr-auto" onClick={onMore}>
+              {t("manage.moreOptions")}
+            </Button>
+          )}
           {ssh && (
             <Button
               busy={test.testing}
@@ -280,6 +290,30 @@ function AddHostForm({
         setDirty(false);
         onDone(saved, connect);
       }}
+    />
+  );
+}
+
+/**
+ * The short add host form alone, for the first run: no tab, no More
+ * options. The header and footerStart come from the caller.
+ */
+export function FirstHostForm({
+  header,
+  footerStart,
+  onSaved,
+}: {
+  header: ReactNode;
+  footerStart: ReactNode;
+  onSaved: (saved: SSHHost, connect: boolean) => void;
+}) {
+  const state = useHostForm({ host: null });
+  return (
+    <ShortForm
+      state={state}
+      header={header}
+      footerStart={footerStart}
+      onSaved={onSaved}
     />
   );
 }

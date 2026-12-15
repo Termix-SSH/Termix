@@ -1,10 +1,4 @@
-import {
-  LayoutDashboard,
-  LayoutTemplate,
-  Rows3,
-  Palette,
-  Settings,
-} from "lucide-react";
+import { LayoutDashboard, Settings } from "lucide-react";
 import {
   QuickConnectPage,
   ConnectionsPage,
@@ -14,9 +8,6 @@ import { HostOverview } from "@/hosts/HostOverview";
 import { HostsPage } from "@/hosts/HostsPage";
 import type { TermixApp } from "@/app-api";
 import { DashboardComponent, HostTreeComponent } from "./components";
-import { PresetStep } from "./onboarding/PresetStep";
-import { AppearanceStep } from "./onboarding/AppearanceStep";
-import { HostRowsStep, hostPageAvailable } from "./onboarding/HostRowsStep";
 import { DashboardTabType, RetiredManageTab, SettingsTabType } from "./tabs";
 import { AddHostPage } from "@/hosts/editor/AddHostPage";
 import { HostEditPage } from "@/hosts/editor/HostEditPage";
@@ -121,34 +112,6 @@ export function activate(app: TermixApp): void {
     icon: Settings,
     titleKey: "tab.settings",
     singleton: true,
-  });
-
-  // Positions 30 and 40 are where core's own steps sat, and they replace
-  // those, so people who already went through them are not asked again.
-  app.registerOnboardingStep({
-    id: "preset",
-    titleKey: "onboarding.presetTitle",
-    icon: LayoutTemplate,
-    component: PresetStep,
-    position: 30,
-    replaces: ["preset"],
-  });
-  app.registerOnboardingStep({
-    id: "appearance",
-    titleKey: "onboarding.appearanceTitle",
-    icon: Palette,
-    component: AppearanceStep,
-    position: 40,
-    replaces: ["appearance"],
-  });
-  // Only once a plugin offers a host page, so existing users see it then.
-  app.registerOnboardingStep({
-    id: "host-rows",
-    titleKey: "onboarding.hostRows.title",
-    icon: Rows3,
-    component: HostRowsStep,
-    position: 35,
-    when: () => hostPageAvailable(),
   });
 
   app.registerComponent("classic-layout.hostTree", HostTreeComponent);

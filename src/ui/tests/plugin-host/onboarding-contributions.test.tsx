@@ -9,7 +9,7 @@ import { resetPluginStore } from "@/plugin-host/plugin-store";
 import {
   onboardingSteps,
   SECTION_POSITION,
-} from "@/onboarding/onboarding-registry";
+} from "@/plugin-host/onboarding-registry";
 import { pluginKey } from "@/lib/plugin-i18n";
 
 const mounted: RenderedPluginApp[] = [];
