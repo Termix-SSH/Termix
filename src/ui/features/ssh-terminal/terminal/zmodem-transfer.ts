@@ -154,8 +154,8 @@ export class ZmodemController {
       });
       offer
         .accept()
-        .then(() =>
-          Zmodem.Browser.save_to_disk(offer.get_payloads(), details.name),
+        .then((packets: Uint8Array[]) =>
+          Zmodem.Browser.save_to_disk(packets, details.name),
         )
         .catch(() => undefined);
     });

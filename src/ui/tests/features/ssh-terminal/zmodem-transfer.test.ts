@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   base64ToBytes,
   bytesToBase64,
@@ -48,6 +48,31 @@ describe("ZmodemController", () => {
     controller.abort();
     expect(states.at(-1)).toEqual({ phase: "idle" });
     expect(sent.at(-1)).toEqual({ type: "zend" });
+  });
+
+  it("saves the packets returned by a completed download", async () => {
+    // @ts-expect-error zmodem.js ships no types
+    const { default: lib } = await import("zmodem.js/src/zmodem_browser");
+    const save = vi
+      .spyOn(lib.Browser, "save_to_disk")
+      .mockImplementation(() => {});
+    try {
+      const { controller } = setUp();
+      // Header, offer and payload from sz sending a twelve byte file.
+      controller.feed("KioYQjAwMDAwMDAwMDAwMDAwDYoR");
+      controller.feed(
+        "KhhDBAAAAADdUaIzczI0ZmlsZQAxMiAxNTMxMDEzNTc2MyAxMDA2NDQgMCAxIDEyABhrCW95hxE=",
+      );
+      controller.feed(
+        "KhhDCgAAAAC875KMczI0Y29udGVudHMKGGidxvB5KhhDCwwAAAC0eST7",
+      );
+      await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
+      const [packets, name] = save.mock.calls[0] as [Uint8Array[], string];
+      expect(name).toBe("s24file");
+      expect(Buffer.concat(packets).toString()).toBe("s24contents\n");
+    } finally {
+      save.mockRestore();
+    }
   });
 
   it("asks for files when the host runs rz", async () => {
