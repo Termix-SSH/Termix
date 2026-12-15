@@ -266,12 +266,5 @@ it("copies the saved RDP password from an RDP-only host", async () => {
   await request(app).get(path).query({ field: "password" }).expect(404, {
     error: "No password set",
   });
-  // Pass the arguments a plugin will use without requiring the new signature
-  // to type-check this test before the fix.
-  const copy = getHostPassword as (
-    id: number,
-    field: "password",
-    protocol: string,
-  ) => Promise<string | null>;
-  expect(await copy(host.id, "password", "rdp")).toBe(password);
+  expect(await getHostPassword(host.id, "password", "rdp")).toBe(password);
 });
