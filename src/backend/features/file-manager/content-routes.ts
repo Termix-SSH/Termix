@@ -1,3 +1,4 @@
+import { isUtf8 } from "node:buffer";
 import { pipelineWriteToSftp } from "./sftp-pipelined-write.js";
 import { randomUUID } from "node:crypto";
 import type { Express, Request, Response } from "express";
@@ -411,7 +412,11 @@ export function registerFileContentRoutes(
           chunks.push(chunk);
         }
         const content = Buffer.concat(chunks, bytes);
-        const encoding = detectBinary(content) ? "base64" : "utf8";
+        const encoding =
+          detectBinary(content) ||
+          (req.query.preserveBytes === "true" && !isUtf8(content))
+            ? "base64"
+            : "utf8";
         return res.json({
           path: filePath,
           content: content.toString(encoding),
@@ -520,7 +525,9 @@ export function registerFileContentRoutes(
         });
       }
 
-      const isBinary = detectBinary(contentResult.stdout);
+      const isBinary =
+        detectBinary(contentResult.stdout) ||
+        (req.query.preserveBytes === "true" && !isUtf8(contentResult.stdout));
       ctx.log.info(
         `File read successfully: ${sessionId} (${filePath}, bytes=${contentResult.stdout.length})`,
       );

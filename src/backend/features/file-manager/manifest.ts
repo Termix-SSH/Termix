@@ -63,6 +63,12 @@ export const manifest: PluginManifest = {
         openFrom: ["host-context-menu", "palette"],
       },
       {
+        id: "file-editor",
+        titleKey: "fileManager.editor",
+        icon: "FileCode",
+        openFrom: ["host-context-menu"],
+      },
+      {
         id: "sftp",
         titleKey: "nav.sftp",
         icon: "ArrowLeftRight",

@@ -1,3 +1,4 @@
+import { remToPx } from "@/theme/length";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -48,15 +49,6 @@ function compare(a: unknown, b: unknown): number {
     numeric: true,
     sensitivity: "base",
   });
-}
-
-function remToPx(element: Element | null, name: string, fallback: number) {
-  if (!element) return fallback;
-  const raw = getComputedStyle(element).getPropertyValue(name).trim();
-  const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  const value = parseFloat(raw);
-  if (!Number.isFinite(value)) return fallback;
-  return raw.endsWith("rem") ? value * (root || 14) : value;
 }
 
 /**

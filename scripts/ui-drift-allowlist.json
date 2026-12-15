@@ -647,49 +647,27 @@
     "lucide": 1,
     "scale": 1
   },
-  "src/ui/features/file-manager/FileManager.tsx": {
-    "lucide": 1,
-    "scale": 2,
-    "line": 10,
-    "raw-color": 1
-  },
   "src/ui/features/file-manager/FileManagerContextMenu.tsx": {
     "lucide": 1,
-    "scale": 32,
-    "motion": 3,
-    "raw-length": 2,
-    "line": 8,
-    "arbitrary": 2,
-    "raw-color": 2
+    "scale": 26
   },
   "src/ui/features/file-manager/FileManagerGrid.tsx": {
     "lucide": 1,
-    "motion": 8,
-    "raw-color": 38,
-    "scale": 46,
-    "line": 78,
-    "raw-length": 22,
-    "arbitrary": 17,
-    "uppercase": 5
+    "line": 53,
+    "raw-color": 24,
+    "motion": 3,
+    "scale": 38,
+    "raw-length": 10,
+    "arbitrary": 10,
+    "uppercase": 4
   },
   "src/ui/features/file-manager/FileManagerSidebar.tsx": {
-    "lucide": 1,
-    "raw-length": 12,
-    "arbitrary": 12,
-    "motion": 7,
-    "scale": 33,
-    "line": 27,
-    "raw-color": 11,
-    "uppercase": 6
+    "line": 4,
+    "scale": 1
   },
   "src/ui/features/file-manager/FileManagerToolbar.tsx": {
-    "lucide": 1,
-    "scale": 23,
-    "motion": 2,
-    "line": 25,
-    "raw-length": 2,
-    "raw-color": 14,
-    "arbitrary": 1
+    "raw-length": 1,
+    "motion": 1
   },
   "src/ui/features/file-manager/FileManagerTrashDialog.tsx": {
     "lucide": 1,
@@ -736,13 +714,9 @@
   },
   "src/ui/features/file-manager/SftpTransferTab.tsx": {
     "lucide": 1,
-    "line": 33,
-    "raw-color": 10,
-    "scale": 31,
-    "raw-length": 4,
-    "arbitrary": 5,
-    "uppercase": 4,
-    "motion": 1
+    "line": 18,
+    "scale": 8,
+    "raw-color": 6
   },
   "src/ui/features/file-manager/SudoPasswordDialog.tsx": {
     "lucide": 1,
@@ -809,17 +783,15 @@
   },
   "src/ui/features/file-manager/components/FileViewer.tsx": {
     "lucide": 1,
-    "raw-color": 54,
     "line": 58,
     "scale": 86,
+    "raw-color": 17,
     "raw-length": 1
   },
   "src/ui/features/file-manager/components/FolderTree.tsx": {
-    "motion": 2,
-    "lucide": 1,
-    "scale": 25,
-    "line": 16,
-    "raw-color": 6
+    "line": 13,
+    "scale": 13,
+    "raw-color": 5
   },
   "src/ui/features/file-manager/components/ImagePreview.tsx": {
     "lucide": 1,
@@ -837,10 +809,7 @@
     "scale": 2
   },
   "src/ui/features/file-manager/components/PaneResizeHandle.tsx": {
-    "scale": 2,
-    "motion": 1,
-    "line": 2,
-    "raw-color": 1
+    "line": 1
   },
   "src/ui/features/file-manager/components/PdfPreview.tsx": {
     "lucide": 1,

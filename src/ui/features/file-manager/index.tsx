@@ -25,7 +25,7 @@ import { SmbHostSection, WebdavHostSection } from "./RemoteHostSections.tsx";
 
 // The file manager and its viewers load only when a files tab opens.
 const FileManager = lazy(() =>
-  import("./FileManager.tsx").then((m) => ({ default: m.FileManager })),
+  import("./FilesScreen.tsx").then((m) => ({ default: m.FileManager })),
 );
 const FileManagerApp = lazy(() => import("./FileManagerApp.tsx"));
 const SftpTransferTab = lazy(() =>
@@ -39,7 +39,9 @@ const FileManagerWidget = lazy(() =>
   })),
 );
 
-function FilesTab({ tab, host, sshHost, isVisible }: TabProps) {
+const FileEditorTab = lazy(() => import("./FileEditorTab"));
+
+function FilesTab({ tab, host, sshHost, isVisible, shell }: TabProps) {
   const data = tab.data as
     { initialFilePath?: string; initialPath?: string } | undefined;
   return (
@@ -49,6 +51,15 @@ function FilesTab({ tab, host, sshHost, isVisible }: TabProps) {
         initialFilePath={data?.initialFilePath}
         initialPath={data?.initialPath}
         isVisible={isVisible}
+        onOpenFileTab={
+          host
+            ? (file) =>
+                shell.openTab(host, "file-editor", {
+                  label: file.name,
+                  data: { path: file.path },
+                })
+            : undefined
+        }
         onOpenTerminalTab={
           host
             ? (path) => void invokeAction("terminal.open", host, { path })
@@ -120,6 +131,22 @@ export function activate(app: TermixApp): void {
     // stored string), so recent-activity entries resolve to this tab.
     activityTypes: ["file_manager"],
   });
+
+  app.registerTab(
+    "file-editor",
+    (props) => (
+      <Suspense fallback={null}>
+        <FileEditorTab {...props} />
+      </Suspense>
+    ),
+    {
+      icon: FolderSearch,
+      titleKey: "fileManager.editor",
+      requiresHost: true,
+      inLayouts: false,
+      persistent: false,
+    },
+  );
 
   app.registerTab("sftp", SftpTab as unknown as ComponentType<TabProps>, {
     icon: ArrowLeftRight,

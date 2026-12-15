@@ -4045,6 +4045,8 @@
         "compressFiles": "Compress Files",
         "compressFilesDesc_one": "Compress {{count}} item into an archive",
         "compressFilesDesc_other": "Compress {{count}} items into an archive",
+        "archiveReadError": "Could not read this archive",
+        "archiveEmpty": "This archive is empty",
         "archiveName": "Archive Name",
         "enterArchiveName": "Enter archive name...",
         "compressionFormat": "Compression Format",
@@ -4151,6 +4153,7 @@
         "localCreateFailed": "Could not create item",
         "goToParentFolder": "Go to parent folder",
         "resizeSidebar": "Drag to resize the sidebar (double-click to reset)",
+        "places": "Places",
         "resizeLocalPane": "Drag to resize the local pane (double-click to reset)",
         "columns": "Columns",
         "columnsHint": "Right-click to choose columns",
@@ -4269,6 +4272,11 @@
         "clearAllRecentFiles": "Clear all recent files",
         "unpinFile": "Unpin file",
         "removeShortcut": "Remove shortcut",
+        "discardEdits": "Discard changes to this file?",
+        "changedOnDisk": "This file changed on the server. Copy your edits before reloading it.",
+        "pinFolder": "Pin folder",
+        "unpinFolder": "Unpin folder",
+        "openParentFolder": "Open parent folder",
         "pinFile": "Pin file",
         "addToShortcuts": "Add to shortcuts",
         "pasteFailed": "Paste failed",
@@ -4309,6 +4317,10 @@
         "fileIsEmpty": "File is empty",
         "largeFileWarning": "Large File Warning",
         "largeFileWarningDesc": "This file is {{size}} in size, which may cause performance issues when opened as text.",
+        "fileNotFound": "File not found",
+        "home": "Home",
+        "encoding": "Encoding",
+        "encodingMismatch": "This file cannot be read with that encoding",
         "fileNotFoundAndRemoved": "File \"{{name}}\" not found and has been removed from recent/pinned files",
         "failedToLoadFile": "Failed to load file: {{error}}",
         "serverErrorOccurred": "Server error occurred. Please try again later.",
@@ -8649,6 +8661,9 @@
   },
   "jobs": {
     "title": {
+      "extracting": "Extracting {{name}}",
+      "deleting": "Deleting {{count}} items",
+      "trashing": "Moving {{count}} items to trash",
       "copying": "Copying {{name}}",
       "moving": "Moving {{name}}",
       "copyingItems_one": "Copying {{count}} item",
@@ -8665,6 +8680,7 @@
       "hidden": "A job on a host you no longer have"
     },
     "detail": {
+      "deleteFailed": "Some files could not be removed",
       "restarted": "Stopped because Termix restarted",
       "partial_one": "{{count}} item could not be copied",
       "partial_other": "{{count}} items could not be copied",
@@ -8677,6 +8693,7 @@
       "filesFailed": "{{failed}} of {{total}} files failed",
       "bytes": "{{done}} of {{total}}",
       "items": "{{done}} of {{total}}",
+      "withSpeed": "{{amount}} | {{speed}}/s",
       "withLeft": "{{amount}} | {{left}}"
     },
     "left": {
@@ -8701,6 +8718,7 @@
       "finished": "Finished"
     },
     "state": {
+      "paused": "Paused",
       "queued": "Waiting",
       "running": "Running",
       "done": "Done",
@@ -8711,6 +8729,8 @@
     "action": {
       "stop": "Stop",
       "retry": "Retry",
+      "pause": "Pause",
+      "resume": "Resume",
       "cleanup": "Clean up destination",
       "open": "Open",
       "dismiss": "Dismiss"

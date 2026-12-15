@@ -464,6 +464,16 @@
       "allowed": "any",
       "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
     },
+    "POST /jobs/:id/pause": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/resume": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
     "POST /jobs/:id/retry": {
       "access": "user",
       "allowed": "any",
@@ -1762,6 +1772,10 @@
       "permission": "file-manager.use"
     },
     "POST /plugin-api/file-manager/copyItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/transferItems": {
       "access": "user",
       "permission": "file-manager.use"
     },

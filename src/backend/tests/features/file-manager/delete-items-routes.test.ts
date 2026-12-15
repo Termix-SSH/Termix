@@ -5,12 +5,14 @@ import { registerFileOperationRoutes } from "../../../features/file-manager/oper
 import type { SSHSession } from "../../../features/file-manager/session.js";
 
 const m = vi.hoisted(() => ({
+  execBuffer: vi.fn(),
   alive: vi.fn(async () => {}),
   SessionLostError: class extends Error {},
   moveMany: vi.fn(),
   remove: vi.fn(),
 }));
 vi.mock("../../../features/file-manager/session.js", () => ({
+  execBuffer: m.execBuffer,
   execChannel: vi.fn(),
   execWithSudo: vi.fn(),
   getSessionSftp: vi.fn(async () => ({})),
@@ -159,5 +161,40 @@ describe("POST /deleteItems", () => {
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ disconnected: true });
     expect(m.moveMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("same host transfer plan", () => {
+  const item = {
+    source: "/docs/-it's 日本.txt",
+    name: "new file.txt",
+    overwrite: false,
+  };
+  const body = {
+    sessionId: "s",
+    operation: "copy",
+    directory: "/out",
+    items: [item],
+  };
+  it("checks the session and the final name before starting", async () => {
+    expect((await setup(false)("/transferItems", body)).status).toBe(403);
+    expect(
+      (
+        await setup()("/transferItems", {
+          ...body,
+          items: [{ ...item, name: ".." }],
+        })
+      ).status,
+    ).toBe(400);
+  });
+  it("returns results for partial copies in plan order", async () => {
+    m.execBuffer
+      .mockResolvedValueOnce({ code: 0, stdout: Buffer.from("COPY_SUCCESS") })
+      .mockRejectedValueOnce(new Error("copy failed"));
+    const result = await setup()("/transferItems", {
+      ...body,
+      items: [item, { ...item, name: "other" }],
+    });
+    expect(result.body.results).toEqual([true, false]);
   });
 });

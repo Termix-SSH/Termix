@@ -184,3 +184,18 @@ describe("jobs", () => {
     expect(await jobs.list("bob")).toEqual([]);
   });
 });
+
+it("lets only the owner pause and resume a running transfer", async () => {
+  const { jobs } = setup();
+  const setPaused = vi.fn(() => true);
+  const job = jobs.start({ ...base, ownerId: "alice", setPaused });
+  job.update({ canPause: true });
+  expect(await jobs.setPaused("bob", job.id, true)).toBeNull();
+  expect(await jobs.setPaused("alice", job.id, true)).toBe(true);
+  expect(await jobs.setPaused("alice", job.id, true)).toBe(false);
+  expect(await jobs.setPaused("bob", job.id, false)).toBeNull();
+  expect(await jobs.setPaused("alice", job.id, false)).toBe(true);
+  job.done();
+  expect(await jobs.setPaused("alice", job.id, true)).toBe(false);
+  expect(setPaused.mock.calls).toEqual([[true], [false]]);
+});

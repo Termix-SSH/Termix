@@ -107,20 +107,21 @@ describe("toolbar menus", () => {
       ctrlKey: false,
     });
 
-  it("keeps New to creating files and folders", async () => {
+  it("creates files and folders directly", () => {
     toolbar();
-    open("fileManager.new");
-    expect(
-      await screen.findByRole("menuitem", { name: "fileManager.newFolder" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("menuitemradio", { name: "fileManager.sortByName" }),
-    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "fileManager.newFile" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "fileManager.newFolder" }),
+    );
+    expect(props.handleCreateNewFile).toHaveBeenCalledOnce();
+    expect(props.handleCreateNewFolder).toHaveBeenCalledOnce();
   });
 
-  it("sorts from its own button", async () => {
+  it("sorts from More", async () => {
     toolbar();
-    open("fileManager.sortBy");
+    open("common.moreActions");
     fireEvent.click(
       await screen.findByRole("menuitemradio", {
         name: "fileManager.sortBySize",
@@ -163,9 +164,17 @@ describe("FileManagerToolbar edit lock", () => {
         onToggleEditLock={onToggleEditLock}
       />,
     );
-    fireEvent.click(screen.getByLabelText("fileManager.unlockChanges"));
+    fireEvent.pointerDown(screen.getByLabelText("common.moreActions"), {
+      button: 0,
+      ctrlKey: false,
+    });
+    fireEvent.click(screen.getByText("fileManager.unlockChanges"));
     expect(onToggleEditLock).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText("fileManager.upload")).toBeDisabled();
-    expect(screen.getByLabelText("fileManager.new")).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "fileManager.upload" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "fileManager.newFile" }),
+    ).toBeDisabled();
   });
 });

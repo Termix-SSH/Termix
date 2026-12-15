@@ -1,3 +1,4 @@
+import { jobsStore } from "@/jobs";
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -398,16 +399,21 @@ export function useLocalTransfers({
       const plan: RemoteDownloadPlanEntry[] = [];
       const emptyDirs: string[] = [];
 
-      const expandTaskId = `local-download-expand-${Date.now()}`;
-      toast.loading(t("fileManager.localPreparingDownload"), {
-        id: expandTaskId,
-        duration: Infinity,
+      const preparation = new AbortController();
+      const preparing = jobsStore().startLocal({
+        kind: "file-download-plan",
+        title: {
+          key: "features.file-manager.fileManager.localPreparingDownload",
+        },
+        hostIds: hostId ? [hostId] : [],
+        stop: () => preparation.abort(),
       });
 
       try {
         await ensureSSHConnection();
 
         const walkRemote = async (remotePath: string, relDir: string) => {
+          preparation.signal.throwIfAborted();
           const { files } = await listSSHFiles(sessionId, remotePath, {
             force: true,
           });
@@ -442,14 +448,22 @@ export function useLocalTransfers({
           }
         }
       } catch (error) {
-        toast.dismiss(expandTaskId);
+        if (preparation.signal.aborted) {
+          preparing.stopped();
+          return;
+        }
+        preparing.fail({ key: "jobs.detail.downloadFailed" });
         toast.error(
           t("fileManager.localDownloadFailed"),
           error instanceof Error ? { description: error.message } : undefined,
         );
         return;
       }
-      toast.dismiss(expandTaskId);
+      if (preparation.signal.aborted) {
+        preparing.stopped();
+        return;
+      }
+      preparing.done();
 
       if (plan.length === 0 && emptyDirs.length === 0) {
         toast.info(t("fileManager.localNothingToTransfer"));

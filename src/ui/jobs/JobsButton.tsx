@@ -31,13 +31,16 @@ export function JobsButton({ phone = false }: { phone?: boolean }) {
     running.find((j) => j.state === "needs_answer") ??
     running[0] ??
     (!phone && recent[0]);
-  const act = (id: string, action: "stop" | "seen" | "retry" | "cleanup") => {
+  const act = (
+    id: string,
+    action: "pause" | "resume" | "stop" | "seen" | "retry" | "cleanup",
+  ) => {
     setError(false);
     void jobsStore()
       .act(id, action)
       .catch(() => setError(true));
   };
-  if (!job && !open) return null;
+  if (!job && !open && jobs.length === 0) return null;
   const label = failed.length
     ? t("jobs.bar.failed", { count: failed.length })
     : running.length > 1
@@ -79,13 +82,14 @@ export function JobsButton({ phone = false }: { phone?: boolean }) {
           <div key={j.id} className="py-2">
             <div>{jobTitle(t, j)}</div>
             <small>
-              {t(`jobs.state.${j.state}`)} {jobDetail(t, j)}
+              {t(`jobs.state.${j.paused ? "paused" : j.state}`)}{" "}
+              {jobDetail(t, j)}
             </small>
             {j.state === "running" && (
               <JobProgress percent={j.percent} label={jobTitle(t, j)} />
             )}
             <div className="flex gap-1">
-              {(["stop", "retry", "cleanup"] as const)
+              {(["pause", "resume", "stop", "retry", "cleanup"] as const)
                 .filter((action) => j.can[action])
                 .map((action) => (
                   <Button

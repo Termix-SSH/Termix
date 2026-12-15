@@ -26,6 +26,7 @@ vi.mock("@tanstack/react-virtual", () => ({
         start: index * 29,
         size: 29,
       })),
+    scrollToIndex: vi.fn(),
     measureElement: () => {},
     measure: () => {},
   }),
@@ -290,7 +291,7 @@ describe("directory prefetch intent", () => {
     },
   );
 
-  it("prefetches a keyboard-focused selection, keeps Enter-to-open, and adds no arrow navigation", () => {
+  it("prefetches a keyboard-focused selection, keeps Enter-to-open, and selects the next row with an arrow", () => {
     vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockReturnValue(
       document.body,
     );
@@ -314,7 +315,7 @@ describe("directory prefetch intent", () => {
     rerender(
       <FileManagerGrid
         {...props}
-        files={[next]}
+        files={[next, file]}
         selectedFiles={[next]}
         onFileIntent={onFileIntent}
         onFileOpen={onFileOpen}
@@ -323,7 +324,9 @@ describe("directory prefetch intent", () => {
     );
     expect(onFileIntent).toHaveBeenLastCalledWith(next);
     fireEvent.keyDown(grid, { key: "ArrowDown" });
-    expect(onSelectionChange).not.toHaveBeenCalled();
+    expect(onSelectionChange).toHaveBeenLastCalledWith([file]);
+    fireEvent.keyDown(grid, { key: "n" });
+    expect(onSelectionChange).toHaveBeenLastCalledWith([file]);
     fireEvent.keyDown(grid, { key: "Enter" });
     expect(onFileOpen).toHaveBeenCalledExactlyOnceWith(next);
   });

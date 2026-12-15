@@ -22,6 +22,9 @@ const mocks = vi.hoisted(() => ({
   moveItem: vi.fn<
     typeof import("@/features/file-manager/api/ssh-file-operations-api").moveSSHItem
   >(async () => ({})),
+  batch: vi.fn<
+    typeof import("@/features/file-manager/api/ssh-file-operations-api").transferItemsOnHost
+  >(async (_session, _op, _directory, items) => items.map(() => true)),
   uploadFile: vi.fn<
     typeof import("@/features/file-manager/api/ssh-file-operations-api").uploadSSHFile
   >(async () => ({})),
@@ -71,6 +74,7 @@ vi.mock(
     trashSSHItems: mocks.trash,
     verifySSHTOTP: mocks.verifyTotp,
     verifySSHBrowserSignIn: mocks.verifyBrowser,
+    transferItemsOnHost: mocks.batch,
     copySSHItem: mocks.copyItem,
     moveSSHItem: mocks.moveItem,
     uploadSSHFile: mocks.uploadFile,
@@ -189,7 +193,7 @@ vi.mock("sonner", () => ({
   },
 }));
 
-import { FileManager } from "@/features/file-manager/FileManager";
+import { FileManager } from "@/features/file-manager/FilesScreen";
 import { invalidateCachedFileList } from "@/features/file-manager/lib/file-list-request-cache";
 
 const host = {
@@ -642,13 +646,11 @@ describe("FileManager conflict integration", () => {
     await act(async () => {
       await grid().onPaste!();
     });
-    expect(mocks.copyItem).toHaveBeenCalledWith(
+    expect(mocks.batch).toHaveBeenCalledWith(
       String(host.id),
-      "/source/new.txt",
+      "copy",
       "/home/alice",
-      host.id,
-      undefined,
-      { name: "new.txt", overwrite: false },
+      [{ source: "/source/new.txt", name: "new.txt", overwrite: false }],
     );
     expect(dialogs().nameConflict).toBeNull();
     // Any subsequent listing is the existing post-operation refresh, not a preflight.
@@ -663,7 +665,7 @@ describe("FileManager conflict integration", () => {
     await act(async () => {
       await grid().onPaste!();
     });
-    expect(mocks.copyItem.mock.calls[0]?.[5]).toEqual({
+    expect(mocks.batch.mock.calls[0]?.[3][0]).toMatchObject({
       name: "a (1).txt",
       overwrite: false,
     });
@@ -682,10 +684,12 @@ describe("FileManager conflict integration", () => {
       );
       const batch = await begin(() => grid().onPaste!());
       expect(dialogs().nameConflict).toMatchObject({ name: "a", remaining: 1 });
+      expect(mocks.batch).not.toHaveBeenCalled();
       expect(mocks.copyItem).not.toHaveBeenCalled();
       expect(mocks.moveItem).not.toHaveBeenCalled();
       act(() => dialogs().onResolveConflict(null));
       await batch.finish();
+      expect(mocks.batch).not.toHaveBeenCalled();
       expect(mocks.copyItem).not.toHaveBeenCalled();
       expect(mocks.moveItem).not.toHaveBeenCalled();
     },
@@ -709,10 +713,9 @@ describe("FileManager conflict integration", () => {
       dialogs().onResolveConflict({ action: "keep-both", applyToAll: true }),
     );
     await batch.finish();
-    expect(mocks.moveItem.mock.calls.map((args) => args[2])).toEqual([
-      "/target/a (1)",
-      "/target/b (1)",
-    ]);
+    expect(
+      mocks.batch.mock.calls[0]?.[3].map((item) => "/target/" + item.name),
+    ).toEqual(["/target/a (1)", "/target/b (1)"]);
     expect(listCalls("/target")).toHaveLength(1);
   });
 
@@ -729,9 +732,12 @@ describe("FileManager conflict integration", () => {
       dialogs().onResolveConflict({ action: "skip", applyToAll: false }),
     );
     await batch.finish();
-    expect(mocks.moveItem.mock.calls.map((args) => [args[1], args[5]])).toEqual(
-      [["/source/a", true]],
-    );
+    expect(
+      mocks.batch.mock.calls[0]?.[3].map((item) => [
+        item.source,
+        item.overwrite,
+      ]),
+    ).toEqual([["/source/a", true]]);
     expect(grid().hasClipboard).toBe(true);
   });
 
@@ -768,16 +774,16 @@ describe("FileManager conflict integration", () => {
       dialogs().onResolveConflict({ action: "overwrite", applyToAll: false }),
     );
     await batch.finish();
-    expect(mocks.moveItem).toHaveBeenCalledTimes(2);
+    expect(mocks.batch).toHaveBeenCalledTimes(2);
     await act(async () => {
       await grid().onUndo!();
     });
-    expect(mocks.moveItem).toHaveBeenCalledTimes(2);
+    expect(mocks.batch).toHaveBeenCalledTimes(2);
   });
 
   it("records the actual successful move for undo after an earlier failure", async () => {
     await start();
-    mocks.moveItem.mockRejectedValueOnce(new Error("cannot move a"));
+    mocks.batch.mockResolvedValueOnce([false, true]);
     await act(async () => {
       await grid().onFileDrop!([incoming("a"), incoming("b")], {
         name: "target",
@@ -785,7 +791,7 @@ describe("FileManager conflict integration", () => {
         type: "directory",
       });
     });
-    expect(mocks.moveItem).toHaveBeenCalledTimes(2);
+    expect(mocks.batch).toHaveBeenCalledTimes(1);
     await act(async () => {
       await grid().onUndo!();
     });
@@ -848,6 +854,7 @@ describe("FileManager conflict integration", () => {
       });
     });
     await batch.finish();
+    expect(mocks.batch).not.toHaveBeenCalled();
     expect(mocks.copyItem).not.toHaveBeenCalled();
     expect(dialogs().nameConflict).toBeNull();
   });

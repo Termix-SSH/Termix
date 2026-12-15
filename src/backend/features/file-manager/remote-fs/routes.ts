@@ -1,3 +1,4 @@
+import { isUtf8 } from "node:buffer";
 import { PassThrough, Readable } from "node:stream";
 import type { Express, Request, Response } from "express";
 import Busboy from "busboy";
@@ -285,7 +286,9 @@ export function registerRemoteRoutes<S>(
     if (!path) return res.status(400).json({ error: "File path is required" });
     try {
       const data = await readBuffer(found.session, path);
-      const binary = detectBinary(data);
+      const binary =
+        detectBinary(data) ||
+        (req.query.preserveBytes === "true" && !isUtf8(data));
       res.json({
         content: data.toString(binary ? "base64" : "utf8"),
         path,

@@ -1,72 +1,35 @@
-import React, {
-  useState,
-  useEffect,
-  useRef,
-  useCallback,
-  useMemo,
-} from "react";
-import { cn } from "@/lib/utils";
-import {
-  Star,
-  Clock,
-  Bookmark,
-  File,
-  Folder,
-  Trash2,
-  ChevronDown,
-  Check,
-} from "lucide-react";
 import { useTranslation } from "@/app-api";
-import type { SSHHost } from "./host-types";
+import { DropdownMenuItem } from "@/components/dropdown-menu";
+import { PointMenu } from "@/components/point-menu";
+import { useConfirm } from "@/components/surface/surface-scope";
 import {
-  getRecentFiles,
-  getPinnedFiles,
+  FileDirectoryIcon,
+  FileIcon,
+  PinIcon,
+  TrashIcon,
+} from "@/components/icons";
+import { Pane } from "@/components/pane";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { toast } from "sonner";
+import {
   getFolderShortcuts,
-  removeRecentFile,
-  removePinnedFile,
+  getPinnedFiles,
+  getRecentFiles,
   removeFolderShortcut,
+  removePinnedFile,
+  removeRecentFile,
 } from "./api/file-manager-data-api";
 import { listSSHFiles } from "./api/ssh-file-operations-api";
-import { isFolderLike } from "./file-list";
-import { mountForPath, type DiskFilesystem } from "./disk-info";
-import { toast } from "sonner";
 import FolderTree from "./components/FolderTree";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/dropdown-menu";
-import { useConfirm } from "@/components/surface/surface-scope";
-
-interface RecentFileData {
-  id: number;
-  name: string;
-  path: string;
-  lastOpened?: string;
-  [key: string]: unknown;
-}
-
-interface PinnedFileData {
-  id: number;
-  name: string;
-  path: string;
-  [key: string]: unknown;
-}
-
-interface ShortcutData {
-  id: number;
-  name: string;
-  path: string;
-  [key: string]: unknown;
-}
-
-interface DirectoryItemData {
-  name: string;
-  path: string;
-  type: string;
-  [key: string]: unknown;
-}
+import { mountForPath, type DiskFilesystem } from "./disk-info";
+import { isFolderLike } from "./file-list";
+import type { SSHHost } from "./host-types";
 
 function isBookmark(item: SidebarItem): boolean {
   return (
@@ -85,6 +48,7 @@ export interface SidebarItem {
 }
 
 interface FileManagerSidebarProps {
+  onTogglePin?: (item: SidebarItem, pinned: boolean) => void;
   density?: "comfortable" | "compact";
   currentHost: SSHHost;
   currentPath: string;
@@ -104,85 +68,13 @@ interface FileManagerSidebarProps {
   };
 }
 
-function StorageMeter({
-  storage,
-  filesystems,
-  selectedMount,
-  onSelectMount,
-}: {
-  storage: { percent: number; usedHuman: string; totalHuman: string };
-  filesystems: DiskFilesystem[];
-  selectedMount: string | null;
-  onSelectMount: (mount: string) => void;
-}) {
-  const { t } = useTranslation();
-  const hasPicker = filesystems.length > 1;
+import { StorageMeter } from "./StorageMeter";
 
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
-        {hasPicker ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex min-w-0 items-center gap-1 transition-colors hover:text-foreground">
-              <span className="truncate">
-                {selectedMount ?? t("fileManager.disk")}
-              </span>
-              <ChevronDown className="size-3 shrink-0" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              className="w-auto min-w-[220px] max-w-[min(360px,calc(100vw-2rem))]"
-            >
-              {filesystems.map((fs) => (
-                <DropdownMenuItem
-                  key={fs.mount}
-                  onSelect={() => onSelectMount(fs.mount)}
-                  className="gap-3"
-                >
-                  <Check
-                    className={cn(
-                      "size-3 shrink-0",
-                      fs.mount === selectedMount ? "opacity-100" : "opacity-0",
-                    )}
-                  />
-                  <span className="min-w-0 flex-1 truncate font-medium">
-                    {fs.mount}
-                  </span>
-                  <span className="ml-auto flex shrink-0 gap-2 whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
-                    <span>
-                      {fs.usedHuman && fs.totalHuman
-                        ? `${fs.usedHuman}/${fs.totalHuman}`
-                        : t("fileManager.notAvailable")}
-                    </span>
-                    {fs.percent != null && <span>{fs.percent}%</span>}
-                  </span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : (
-          <span className="truncate">
-            {selectedMount ?? t("fileManager.disk")}
-          </span>
-        )}
-        <span className="shrink-0 text-accent-brand">
-          {storage.percent}% {t("fileManager.used")}
-        </span>
-      </div>
-      <div className="h-1 bg-muted rounded-none overflow-hidden">
-        <div
-          className="h-full bg-accent-brand"
-          style={{ width: `${storage.percent}%` }}
-        />
-      </div>
-      <span className="text-[10px] text-muted-foreground/70">
-        {storage.usedHuman} {t("fileManager.of")} {storage.totalHuman}{" "}
-        {t("fileManager.used").toLowerCase()}
-      </span>
-    </div>
-  );
-}
-
+const placeRow =
+  "group flex h-row w-full cursor-default items-center gap-2 px-2 text-left text-normal text-fg outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:min-h-touch data-selected:bg-selected data-selected:text-selected-fg data-selected:hover:bg-selected";
+const placeIcon =
+  "size-icon shrink-0 text-fg-dim group-data-selected:text-selected-fg";
+const sectionTitle = "px-2 pb-1 pt-3 text-small font-strong text-fg-dim";
 export function FileManagerSidebar({
   density = "comfortable",
   currentHost,
@@ -190,6 +82,7 @@ export function FileManagerSidebar({
   onPathChange,
   onFileOpen,
   onItemContextMenu,
+  onTogglePin,
   sshSessionId,
   refreshTrigger,
   onOpenTrash,
@@ -231,37 +124,31 @@ export function FileManagerSidebar({
 
     try {
       const recentData = await getRecentFiles(currentHost.id);
-      const recentItems = (recentData as unknown as RecentFileData[])
-        .slice(0, 5)
-        .map((item: RecentFileData) => ({
-          id: `recent-${item.id}`,
-          name: item.name,
-          path: item.path,
-          type: "recent" as const,
-          lastAccessed: item.lastOpened,
-        }));
+      const recentItems = recentData.slice(0, 5).map((item) => ({
+        id: `recent-${item.id}`,
+        name: item.name,
+        path: item.path,
+        type: "recent" as const,
+        lastAccessed: item.lastOpened,
+      }));
       setRecentItems(recentItems);
 
       const pinnedData = await getPinnedFiles(currentHost.id);
-      const pinnedItems = (pinnedData as unknown as PinnedFileData[]).map(
-        (item: PinnedFileData) => ({
-          id: `pinned-${item.id}`,
-          name: item.name,
-          path: item.path,
-          type: "pinned" as const,
-        }),
-      );
+      const pinnedItems = pinnedData.map((item) => ({
+        id: `pinned-${item.id}`,
+        name: item.name,
+        path: item.path,
+        type: "pinned" as const,
+      }));
       setPinnedItems(pinnedItems);
 
       const shortcutData = await getFolderShortcuts(currentHost.id);
-      const shortcutItems = (shortcutData as unknown as ShortcutData[]).map(
-        (item: ShortcutData) => ({
-          id: `shortcut-${item.id}`,
-          name: item.name,
-          path: item.path,
-          type: "shortcut" as const,
-        }),
-      );
+      const shortcutItems = shortcutData.map((item) => ({
+        id: `shortcut-${item.id}`,
+        name: item.name,
+        path: item.path,
+        type: "shortcut" as const,
+      }));
       setShortcuts(shortcutItems);
     } catch (error) {
       console.error("Failed to load quick access data:", error);
@@ -277,14 +164,14 @@ export function FileManagerSidebar({
 
       try {
         const response = await listSSHFiles(sshSessionId, "/");
-        const rootFiles = (response.files || []) as DirectoryItemData[];
+        const rootFiles = response.files || [];
         const rootFolders = rootFiles
-          .filter((item: DirectoryItemData) => isFolderLike(item))
+          .filter((item) => isFolderLike(item))
           .sort((a, b) =>
             a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
           );
 
-        const rootTreeItems = rootFolders.map((folder: DirectoryItemData) => ({
+        const rootTreeItems = rootFolders.map((folder) => ({
           id: `folder-${folder.name}`,
           name: folder.name,
           path: folder.path,
@@ -338,14 +225,14 @@ export function FileManagerSidebar({
 
       try {
         const subResponse = await listSSHFiles(sshSessionId, folderPath);
-        const subFiles = (subResponse.files || []) as DirectoryItemData[];
+        const subFiles = subResponse.files || [];
         const subFolders = subFiles
-          .filter((item: DirectoryItemData) => isFolderLike(item))
+          .filter((item) => isFolderLike(item))
           .sort((a, b) =>
             a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
           );
 
-        const subTreeItems = subFolders.map((folder: DirectoryItemData) => ({
+        const subTreeItems = subFolders.map((folder) => ({
           id: `folder-${folder.path.replace(/\//g, "-")}`,
           name: folder.name,
           path: folder.path,
@@ -602,31 +489,6 @@ export function FileManagerSidebar({
     setContextMenu((prev) => ({ ...prev, isVisible: false, item: null }));
   };
 
-  useEffect(() => {
-    if (!contextMenu.isVisible) return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Element;
-      const menuElement = document.querySelector("[data-sidebar-context-menu]");
-      if (!menuElement?.contains(target)) closeContextMenu();
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeContextMenu();
-    };
-
-    const timeoutId = setTimeout(() => {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("keydown", handleKeyDown);
-    }, 50);
-
-    return () => {
-      clearTimeout(timeoutId);
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [contextMenu.isVisible]);
-
   const { selectedTreeId, ancestorIds } = useMemo(() => {
     if (currentPath === "/")
       return { selectedTreeId: "root", ancestorIds: new Set<string>() };
@@ -686,18 +548,19 @@ export function FileManagerSidebar({
     return (
       <button
         key={item.id}
-        className={cn(
-          "w-full flex items-center gap-2 py-1 pl-2 pr-2 text-xs transition-colors text-left border-l-2",
-          isActive
-            ? "bg-accent-brand/10 text-accent-brand border-accent-brand"
-            : "text-muted-foreground hover:text-foreground hover:bg-muted border-transparent",
-        )}
+        data-selected={isActive || undefined}
+        className={placeRow}
         onClick={() => handleQuickAccessClick(item)}
         onContextMenu={(e) => handleItemContextMenu(e, item)}
         title={item.path}
       >
-        <div className="shrink-0">{icon}</div>
-        <span className="flex-1 truncate">{item.name}</span>
+        {icon}
+        <span className="min-w-0 flex-1 truncate">{item.name}</span>
+        {item.type !== "shortcut" && (
+          <span className="min-w-0 max-w-1/2 truncate text-small text-fg-dim group-data-selected:text-selected-fg">
+            {dirPath.split("/").pop() || "/"}
+          </span>
+        )}
       </button>
     );
   };
@@ -710,20 +573,20 @@ export function FileManagerSidebar({
     if (items.length === 0) return null;
     return (
       <div>
-        <div className="px-2 pb-1 pt-2">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-            {title}
-          </span>
-        </div>
+        <div className={sectionTitle}>{title}</div>
         {items.map((item) => renderItem(item))}
       </div>
     );
   };
 
-  const hasQuickAccessItems =
-    recentItems.length > 0 || pinnedItems.length > 0 || shortcuts.length > 0;
-
   const storageFilesystems = diskInfo?.filesystems ?? [];
+  const places = [
+    { path: "~", label: t("fileManager.home") },
+    { path: "/", label: "/" },
+    ...storageFilesystems
+      .filter((disk) => disk.mount !== "/")
+      .map((disk) => ({ path: disk.mount, label: disk.mount })),
+  ];
   const pathFs = mountForPath(storageFilesystems, currentPath);
   const activeStorageMount =
     selectedMount ?? pathFs?.mount ?? diskInfo?.mount ?? null;
@@ -749,63 +612,40 @@ export function FileManagerSidebar({
 
   return (
     <>
-      <div className="h-full flex flex-col bg-background overflow-hidden">
+      <div className="flex h-full flex-col overflow-hidden">
         <div className="flex-1 overflow-y-auto thin-scrollbar">
+          <nav aria-label={t("fileManager.places")} className="flex flex-col">
+            {places.map(({ path, label }) => (
+              <button
+                key={path}
+                type="button"
+                data-selected={currentPath === path || undefined}
+                className={placeRow}
+                onClick={() => onPathChange(path)}
+              >
+                <FileDirectoryIcon className={placeIcon} />
+                <span className="min-w-0 flex-1 truncate">{label}</span>
+              </button>
+            ))}
+          </nav>
           {renderSection(t("fileManager.recent"), recentItems, (item) =>
-            renderQuickAccessItem(
-              item,
-              <File
-                className={cn(
-                  "size-3.5 shrink-0",
-                  currentPath ===
-                    (item.path.substring(0, item.path.lastIndexOf("/")) || "/")
-                    ? "text-accent-brand"
-                    : "text-muted-foreground/60",
-                )}
-              />,
-            ),
+            renderQuickAccessItem(item, <FileIcon className={placeIcon} />),
           )}
 
           {renderSection(t("fileManager.pinned"), pinnedItems, (item) =>
-            renderQuickAccessItem(
-              item,
-              <Star
-                className={cn(
-                  "size-3.5 shrink-0",
-                  currentPath ===
-                    (item.path.substring(0, item.path.lastIndexOf("/")) || "/")
-                    ? "text-accent-brand fill-accent-brand"
-                    : "text-muted-foreground/60",
-                )}
-              />,
-            ),
+            renderQuickAccessItem(item, <PinIcon className={placeIcon} />),
           )}
 
           {renderSection(t("fileManager.folderShortcuts"), shortcuts, (item) =>
             renderQuickAccessItem(
               item,
-              <Folder
-                className={cn(
-                  "size-3.5 shrink-0",
-                  currentPath === item.path
-                    ? "text-accent-brand"
-                    : "text-muted-foreground/60",
-                )}
-              />,
+              <FileDirectoryIcon className={placeIcon} />,
             ),
           )}
 
-          <div
-            className={cn(
-              hasQuickAccessItems && "border-t border-border mt-1 pt-1",
-            )}
-          >
-            <div className="px-2 pb-1 pt-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-                {t("fileManager.directories")}
-              </span>
-            </div>
-            <div className="px-1">
+          <div>
+            <div className={sectionTitle}>{t("fileManager.directories")}</div>
+            <div>
               <div onContextMenu={handleTreeContextMenu}>
                 <FolderTree.Root
                   id="sidebar-directory-tree"
@@ -824,8 +664,7 @@ export function FileManagerSidebar({
           {/* Storage on mobile, inside the scroll area */}
           {storage && (
             <div className="md:hidden">
-              <div className="border-t border-border mx-0 my-2" />
-              <div className="px-3 pb-3">
+              <div className="p-3">
                 <StorageMeter
                   storage={storage}
                   filesystems={storageFilesystems}
@@ -838,103 +677,90 @@ export function FileManagerSidebar({
         </div>
 
         {onOpenTrash && (
-          <button
-            className="flex w-full shrink-0 items-center gap-2 border-t border-border px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            onClick={onOpenTrash}
-          >
-            <Trash2 className="size-3.5 shrink-0" />
-            <span>{t("fileManager.trash")}</span>
-          </button>
+          <Pane edge="top" className="shrink-0">
+            <button type="button" className={placeRow} onClick={onOpenTrash}>
+              <TrashIcon className={placeIcon} />
+              <span className="min-w-0 flex-1 truncate">
+                {t("fileManager.trash")}
+              </span>
+            </button>
+          </Pane>
         )}
 
         {/* Storage on desktop, at the bottom */}
         {storage && (
-          <div className="hidden md:flex flex-col p-3 gap-2 border-t border-border shrink-0">
+          <Pane
+            edge="top"
+            className="hidden shrink-0 flex-col gap-2 p-3 md:flex"
+          >
             <StorageMeter
               storage={storage}
               filesystems={storageFilesystems}
               selectedMount={activeStorageMount}
               onSelectMount={setSelectedMount}
             />
-          </div>
+          </Pane>
         )}
       </div>
 
-      {/* Fallback context menu when the parent does not supply one */}
-      {contextMenu.isVisible && contextMenu.item && (
-        <>
-          <div className="fixed inset-0 z-40" />
-
-          <div
-            data-sidebar-context-menu
-            className="fixed bg-card border border-border rounded-none shadow-xl min-w-[180px] z-50 overflow-hidden"
-            style={{ left: contextMenu.x, top: contextMenu.y }}
-          >
-            {contextMenu.item.type === "recent" && (
-              <>
-                <button
-                  className="w-full px-3 h-9 text-left text-[10px] font-bold uppercase tracking-widest flex items-center gap-2.5 hover:bg-accent-brand/10 hover:text-accent-brand text-muted-foreground transition-colors"
-                  onClick={() => {
-                    handleRemoveRecentFile(contextMenu.item!);
-                    closeContextMenu();
-                  }}
-                >
-                  <Clock className="size-3.5 shrink-0" />
-                  <span className="flex-1">
+      {contextMenu.isVisible &&
+        contextMenu.item &&
+        (() => {
+          const item = contextMenu.item;
+          const pinned = pinnedItems.some((p) => p.path === item.path);
+          return (
+            <PointMenu
+              x={contextMenu.x}
+              y={contextMenu.y}
+              onClose={closeContextMenu}
+            >
+              {(item.type === "recent" || item.type === "pinned") && (
+                <>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      onPathChange(
+                        item.path.slice(0, item.path.lastIndexOf("/")) || "/",
+                      )
+                    }
+                  >
+                    {t("fileManager.openParentFolder")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      onTogglePin
+                        ? onTogglePin(item, pinned)
+                        : handleUnpinFile(item)
+                    }
+                    disabled={!onTogglePin && !pinned}
+                  >
+                    {t(
+                      pinned ? "fileManager.unpinFile" : "fileManager.pinFile",
+                    )}
+                  </DropdownMenuItem>
+                </>
+              )}
+              {item.type === "recent" && (
+                <>
+                  <DropdownMenuItem
+                    onSelect={() => handleRemoveRecentFile(item)}
+                  >
                     {t("fileManager.removeFromRecentFiles")}
-                  </span>
-                </button>
-
-                {recentItems.length > 1 && (
-                  <>
-                    <div className="border-t border-border" />
-                    <button
-                      className="w-full px-3 h-9 text-left text-[10px] font-bold uppercase tracking-widest flex items-center gap-2.5 text-destructive hover:bg-destructive/10 transition-colors"
-                      onClick={() => {
-                        handleClearAllRecent();
-                        closeContextMenu();
-                      }}
-                    >
-                      <Clock className="size-3.5 shrink-0" />
-                      <span className="flex-1">
-                        {t("fileManager.clearAllRecentFiles")}
-                      </span>
-                    </button>
-                  </>
-                )}
-              </>
-            )}
-
-            {contextMenu.item.type === "pinned" && (
-              <button
-                className="w-full px-3 h-9 text-left text-[10px] font-bold uppercase tracking-widest flex items-center gap-2.5 hover:bg-accent-brand/10 hover:text-accent-brand text-muted-foreground transition-colors"
-                onClick={() => {
-                  handleUnpinFile(contextMenu.item!);
-                  closeContextMenu();
-                }}
-              >
-                <Star className="size-3.5 shrink-0" />
-                <span className="flex-1">{t("fileManager.unpinFile")}</span>
-              </button>
-            )}
-
-            {contextMenu.item.type === "shortcut" && (
-              <button
-                className="w-full px-3 h-9 text-left text-[10px] font-bold uppercase tracking-widest flex items-center gap-2.5 hover:bg-accent-brand/10 hover:text-accent-brand text-muted-foreground transition-colors"
-                onClick={() => {
-                  handleRemoveShortcut(contextMenu.item!);
-                  closeContextMenu();
-                }}
-              >
-                <Bookmark className="size-3.5 shrink-0" />
-                <span className="flex-1">
+                  </DropdownMenuItem>
+                  {recentItems.length > 1 && (
+                    <DropdownMenuItem onSelect={handleClearAllRecent}>
+                      {t("fileManager.clearAllRecentFiles")}
+                    </DropdownMenuItem>
+                  )}
+                </>
+              )}
+              {item.type === "shortcut" && (
+                <DropdownMenuItem onSelect={() => handleRemoveShortcut(item)}>
                   {t("fileManager.removeShortcut")}
-                </span>
-              </button>
-            )}
-          </div>
-        </>
-      )}
+                </DropdownMenuItem>
+              )}
+            </PointMenu>
+          );
+        })()}
     </>
   );
 }

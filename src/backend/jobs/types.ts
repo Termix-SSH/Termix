@@ -21,6 +21,7 @@ export interface StartJobInput {
   persist?: boolean;
   /** Reuse an id the feature already hands out, like a transfer id. */
   id?: string;
+  setPaused?: (paused: boolean) => boolean;
   stop?: () => void | Promise<void>;
   /** True when the work started again. */
   retry?: () => boolean | Promise<boolean>;
@@ -35,6 +36,8 @@ export interface JobUpdate {
   detail?: JobText | null;
   state?: "waiting" | "running" | "needs_answer";
   /** The feature can retry now (for example after a failure). */
+  canPause?: boolean;
+  bytesPerSecond?: number;
   canRetry?: boolean;
 }
 

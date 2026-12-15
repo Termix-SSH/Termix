@@ -1,3 +1,5 @@
+import { TransferPause } from "./transfer-pause.js";
+import { setTransferPausable } from "./transfer-jobs.js";
 import { reportTransferJob, startTransferJob } from "./transfer-jobs.js";
 import { getErrorMessage } from "./error-message.js";
 import { randomUUID } from "crypto";
@@ -150,6 +152,8 @@ type TransferPhase =
 type TransferStatus = "running" | "success" | "partial" | "error" | "cancelled";
 type TransferMethod = "stream" | "tar" | "item_sftp" | "direct_rsync";
 
+const pauseGates = new Map<string, TransferPause>();
+
 interface TransferProgress {
   transferId: string;
   status: TransferStatus;
@@ -250,6 +254,7 @@ export function requestTransferCancel(
     return false;
   }
   cancelRequestedTransfers.add(transferId);
+  pauseGates.get(transferId)?.set(false);
   updateTransfer(transferId, { message: "Cancellation requested" });
   void forceAbortActiveXfer(transferId);
 
@@ -690,7 +695,8 @@ async function closeTransferHandlesSafe(
 function checkHungTransfers(): void {
   const now = Date.now();
   for (const [transferId, progress] of activeTransfers) {
-    if (progress.status !== "running") continue;
+    if (progress.status !== "running" || pauseGates.get(transferId)?.waiting)
+      continue;
 
     if (
       progress.method === "stream" &&
@@ -758,7 +764,11 @@ export async function probeHungStreamTransfers(
 ): Promise<void> {
   const now = Date.now();
   for (const [transferId, progress] of activeTransfers) {
-    if (progress.status !== "running" || progress.method !== "stream") {
+    if (
+      pauseGates.get(transferId)?.waiting ||
+      progress.status !== "running" ||
+      progress.method !== "stream"
+    ) {
       continue;
     }
     if (!progress.destPath || !progress.totalBytes || !progress.userId) {
@@ -1133,6 +1143,10 @@ async function runFastSftpCopy(
         fail(new TransferCancelledError());
         return;
       }
+      if (options.transferId && pauseGates.get(options.transferId)?.waiting) {
+        lastActivity = Date.now();
+        return;
+      }
       if (Date.now() - lastActivity > 45000) {
         fail(
           new TransferStalledError(
@@ -1213,6 +1227,16 @@ async function runFastSftpCopy(
     const singleRead = (psrc: number, localFilePos: number, chunk: number) => {
       if (options.shouldAbort?.()) {
         fail(new TransferCancelledError());
+        return;
+      }
+      if (finished) return;
+      const waiting =
+        options.transferId && pauseGates.get(options.transferId)?.waiting;
+      if (waiting) {
+        void waiting.then(() => {
+          lastActivity = Date.now();
+          singleRead(psrc, localFilePos, chunk);
+        });
         return;
       }
       noteHopStart(sourceReadClock);
@@ -1907,6 +1931,11 @@ async function transferFileData(
     `Selected adaptive transfer tuning: ${transferId} (fileSize=${fileSize}, parallelSegmentCount=${tuning.parallelSegmentCount}, pipelineConcurrency=${tuning.pipelineConcurrency}, explicitParallelOverride=${parallelSegmentCount !== undefined})`,
   );
   try {
+    if (transferId && !pauseGates.has(transferId)) {
+      pauseGates.set(transferId, new TransferPause());
+      setTransferPausable(transferId, true);
+    }
+    if (transferId) pauseGates.get(transferId)!.readers++;
     // Always over SFTP: a host on this machine's address can still be a
     // container, VM or another user, so its files are not this disk's files.
     const stats = await pipelinedSftpFile(
@@ -1937,6 +1966,13 @@ async function transferFileData(
       });
     }
     throw err;
+  } finally {
+    const gate = transferId ? pauseGates.get(transferId) : null;
+    if (transferId && gate && --gate.readers === 0) {
+      gate.set(false);
+      pauseGates.delete(transferId);
+      setTransferPausable(transferId, false);
+    }
   }
 }
 
@@ -3295,6 +3331,13 @@ export function startHostTransfer(
     move: request.move ?? false,
     sourceHostId: deps.sshSessions[request.sourceSessionId]?.hostId,
     destHostId: deps.sshSessions[request.destSessionId]?.hostId,
+    setPaused: (paused) => {
+      const gate = pauseGates.get(transferId);
+      if (!gate || cancelRequestedTransfers.has(transferId)) return false;
+      gate.set(paused);
+      updateTransfer(transferId, { lastActivityAt: Date.now() });
+      return true;
+    },
     stop: () => {
       requestTransferCancel(transferId, request.userId);
     },

@@ -15,6 +15,7 @@ interface TransferJobInput {
   move: boolean;
   sourceHostId?: number;
   destHostId?: number;
+  setPaused?: (paused: boolean) => boolean;
   stop: () => void;
   retry: () => boolean;
   cleanup: () => Promise<boolean>;
@@ -93,6 +94,7 @@ function open(input: TransferJobInput): Tracked {
             data: { initialPath: input.destPath },
           },
     persist: true,
+    setPaused: input.setPaused,
     stop: input.stop,
     retry: input.retry,
     cleanup: input.cleanup,
@@ -108,6 +110,9 @@ function open(input: TransferJobInput): Tracked {
   return entry;
 }
 
+export function setTransferPausable(id: string, canPause: boolean) {
+  tracked.get(id)?.handle.update({ canPause });
+}
 export function startTransferJob(input: TransferJobInput): void {
   open(input);
 }
@@ -137,6 +142,7 @@ export function reportTransferJob(state: TransferState): void {
     }
     if (total > 0) {
       handle.update({
+        bytesPerSecond: entry.bytesPerSecond,
         percent: (done / total) * 100,
         progress: { done, total, unit: "bytes" },
         etaSeconds:

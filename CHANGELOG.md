@@ -27,6 +27,9 @@
 
 ### Changed
 
+- Files has buttons for New file, New folder and Upload. Use the arrow keys to select files or type a name to jump
+- Files opens documents in tabs and checks for changes on disk before saving. The editor supports UTF-8, UTF-16 and Latin-1
+- The bottom bar shows file counts, free space and transfer progress. SFTP copies between hosts can pause and resume
 - Settings is one tab with a search box and about 20 places in two groups, You and Server. Rare settings sit under Advanced, and people only see places they can open
 - Look has a theme editor: copy a theme, change any color, corner or spacing and see it at once, then export or import it. Admins can share a theme with everyone and set the server default
 - Single sign-on providers under Server, Login have a Test button

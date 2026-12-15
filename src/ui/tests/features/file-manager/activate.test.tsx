@@ -36,7 +36,11 @@ describe(`${manifest.id} activate`, () => {
 
   it("registers the files and sftp tabs", async () => {
     rendered = await renderWithApp(plugin, { manifest, locales });
-    expect(rendered.registered.tabs().sort()).toEqual(["files", "sftp"]);
+    expect(rendered.registered.tabs().sort()).toEqual([
+      "file-editor",
+      "files",
+      "sftp",
+    ]);
   });
 
   it("registers the sftp rail item pointing at the sftp tab", async () => {

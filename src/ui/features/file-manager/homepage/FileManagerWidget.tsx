@@ -7,7 +7,7 @@ import type {
   WidgetComponentProps,
 } from "./homepage.js";
 import type { SSHHost } from "../host-types";
-import { FileManager } from "../FileManager";
+import { FileManager } from "../FilesScreen";
 
 export function FileManagerWidget({
   widget,

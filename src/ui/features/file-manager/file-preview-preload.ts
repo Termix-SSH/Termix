@@ -8,6 +8,7 @@ type FilePreviewKind =
   | "video"
   | "audio"
   | "markdown"
+  | "archive"
   | "pdf"
   | "text"
   | "code"
@@ -18,6 +19,7 @@ const extensions = {
   video: new Set(["mp4", "avi", "mkv", "mov", "wmv", "flv", "webm"]),
   audio: new Set(["mp3", "wav", "flac", "ogg", "aac", "m4a"]),
   markdown: new Set(["md", "markdown", "mdown", "mkdn", "mdx"]),
+  archive: new Set(["zip", "jar", "war"]),
   pdf: new Set(["pdf"]),
   text: new Set(["txt", "readme"]),
   code: new Set([

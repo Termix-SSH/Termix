@@ -28,6 +28,7 @@ interface JobEntry {
   job: PublicJob;
   ownerId: string;
   persist: boolean;
+  setPaused?: StartJobInput["setPaused"];
   stop?: () => void | Promise<void>;
   retry?: () => boolean | Promise<boolean>;
   cleanup?: () => Promise<boolean>;
@@ -168,6 +169,8 @@ export function createJobs(
     const { job } = entry;
     if (FINISHED.has(job.state) && job.state === state) return;
     job.state = state;
+    delete job.paused;
+    delete job.bytesPerSecond;
     job.endedAt = nowIso();
     if (detail !== undefined) job.detail = detail;
     if (state === "done") job.percent = job.percent === null ? null : 100;
@@ -189,6 +192,13 @@ export function createJobs(
       update(patch: JobUpdate) {
         const { job } = entry;
         if (FINISHED.has(job.state)) return;
+        if (patch.bytesPerSecond !== undefined)
+          job.bytesPerSecond = patch.bytesPerSecond;
+        if (patch.canPause !== undefined && entry.setPaused) {
+          job.can.pause = patch.canPause && !job.paused;
+          job.can.resume = patch.canPause && !!job.paused;
+          if (!patch.canPause) delete job.paused;
+        }
         if (patch.percent !== undefined) {
           job.percent =
             patch.percent === null
@@ -237,6 +247,7 @@ export function createJobs(
         job,
         ownerId: input.ownerId,
         persist: input.persist ?? false,
+        setPaused: input.setPaused,
         stop: input.stop,
         retry: input.retry,
         cleanup: input.cleanup,
@@ -286,6 +297,29 @@ export function createJobs(
       const shown = await visible(entry);
       if (!shown.can.stop || FINISHED.has(entry.job.state)) return false;
       await entry.stop?.();
+      return true;
+    },
+
+    async setPaused(
+      ownerId: string,
+      id: string,
+      paused: boolean,
+    ): Promise<boolean | null> {
+      const entry = entries.get(id);
+      if (!entry || entry.ownerId !== ownerId) return null;
+      const shown = await visible(entry);
+      if (
+        entries.get(id) !== entry ||
+        FINISHED.has(entry.job.state) ||
+        !shown.can[paused ? "pause" : "resume"] ||
+        !entry.setPaused?.(paused)
+      )
+        return false;
+      if (FINISHED.has(entry.job.state)) return false;
+      entry.job.paused = paused;
+      entry.job.can.pause = !paused;
+      entry.job.can.resume = paused;
+      changed(ownerId, id);
       return true;
     },
 

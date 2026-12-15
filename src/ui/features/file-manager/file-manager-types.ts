@@ -4,6 +4,7 @@ import { type LogEntry } from "@/types/connection-log";
 export interface FileManagerProps {
   initialHost?: SSHHost | null;
   initialFilePath?: string;
+  onOpenFileTab?: (file: FileItem) => void;
   initialPath?: string;
   onClose?: () => void;
   onOpenTerminalTab?: (path?: string) => void;
@@ -45,3 +46,19 @@ export type PendingSudoOperation =
   | { type: "delete"; files: FileItem[] }
   | { type: "navigate"; path: string }
   | { type: "download"; file: FileItem };
+
+export interface UndoAction {
+  type: "copy" | "cut" | "delete";
+  description: string;
+  data: {
+    operation: "copy" | "cut";
+    copiedFiles?: {
+      originalPath: string;
+      targetPath: string;
+      targetName: string;
+    }[];
+    deletedFiles?: { path: string; name: string }[];
+    targetDirectory?: string;
+  };
+  timestamp: number;
+}

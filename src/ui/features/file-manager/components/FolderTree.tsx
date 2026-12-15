@@ -8,37 +8,13 @@ import React, {
   useEffect,
 } from "react";
 import {
-  motion,
-  AnimatePresence,
-  easeInOut,
-  type Variants,
-} from "motion/react";
-import {
-  ChevronRight,
-  Folder,
-  FolderOpen,
-  File,
-  type LucideIcon,
-} from "lucide-react";
+  ChevronRightIcon,
+  FileDirectoryFillIcon,
+  FileDirectoryIcon,
+  FileIcon,
+  type Icon,
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
-
-const animationVariants: Variants = {
-  rootInitial: { opacity: 0, y: 20 },
-  rootAnimate: { opacity: 1, y: 0 },
-  itemInitial: { opacity: 0, x: -10 },
-  itemAnimate: { opacity: 1, x: 0 },
-  contentHidden: { opacity: 0, height: 0 },
-  contentVisible: { opacity: 1, height: "auto" },
-  chevronClosed: { rotate: 0 },
-  chevronOpen: { rotate: 90 },
-};
-
-const transitions = {
-  root: { duration: 0.4 },
-  item: { duration: 0.2 },
-  content: { duration: 0.3, ease: easeInOut },
-  chevron: { duration: 0.2 },
-};
 
 interface ExpansionContextType {
   expandedIds: Set<string>;
@@ -102,20 +78,6 @@ const useLevel = () => {
   return useContext(LevelContext);
 };
 
-const getPaddingClass = (level: number): string => {
-  const paddingMap: Record<number, string> = {
-    0: "pl-2",
-    1: "pl-5",
-    2: "pl-8",
-    3: "pl-11",
-    4: "pl-14",
-    5: "pl-17",
-    6: "pl-20",
-    7: "pl-23",
-  };
-  return paddingMap[level] ?? "pl-24";
-};
-
 interface CustomBadge {
   content: React.ReactNode;
   className?: string;
@@ -136,16 +98,12 @@ interface RootProps {
 interface ItemProps {
   id: string;
   label: string;
-  icon?: LucideIcon;
+  icon?: Icon;
   badge?: string | number;
   modified?: boolean | CustomBadge;
   untracked?: boolean | CustomBadge;
   className?: string;
   children?: React.ReactNode;
-}
-
-interface TriggerProps {
-  className?: string;
 }
 
 interface ContentProps {
@@ -395,12 +353,8 @@ const Root: React.FC<RootProps> = ({
       <SelectionContext.Provider value={selectionValue}>
         <TreeContext.Provider value={treeValue}>
           <LevelContext.Provider value={{ level: 0 }}>
-            <motion.div
+            <div
               ref={treeRef}
-              variants={animationVariants}
-              initial="rootInitial"
-              animate="rootAnimate"
-              transition={transitions.root}
               className={cn(
                 "bg-canvas border border-edge overflow-hidden",
                 className,
@@ -415,7 +369,7 @@ const Root: React.FC<RootProps> = ({
               <div className="w-full overflow-y-auto bg-canvas text-sm">
                 {children}
               </div>
-            </motion.div>
+            </div>
           </LevelContext.Provider>
         </TreeContext.Provider>
       </SelectionContext.Provider>
@@ -478,7 +432,12 @@ const Item: React.FC<ItemProps> = ({
   }, [isFocused]);
 
   const IconComponent =
-    icon || (hasChildren ? (isExpanded ? FolderOpen : Folder) : File);
+    icon ||
+    (hasChildren
+      ? isExpanded
+        ? FileDirectoryFillIcon
+        : FileDirectoryIcon
+      : FileIcon);
 
   const itemContextValue = {
     itemId: id,
@@ -522,21 +481,16 @@ const Item: React.FC<ItemProps> = ({
     <ItemContext.Provider value={itemContextValue}>
       <LevelContext.Provider value={{ level: level + 1 }}>
         <div>
-          <motion.div
+          <div
             ref={itemRef}
-            variants={animationVariants}
-            initial="itemInitial"
-            animate="itemAnimate"
-            transition={{ ...transitions.item, delay: level * 0.05 }}
             data-selected={isSelected ? "true" : "false"}
             data-id={id}
             className={cn(
-              "flex items-center gap-1.5 py-1 pr-2 text-xs transition-colors cursor-pointer select-none border-l-2",
-              getPaddingClass(level),
+              "flex h-row cursor-default select-none items-center gap-1 pr-2 text-normal pointer-coarse:min-h-touch",
               className,
               isSelected
-                ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
-                : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "bg-selected text-selected-fg"
+                : "text-fg hover:bg-hover",
               keyboardMode && isFocused
                 ? "focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-inset"
                 : "focus:outline-hidden",
@@ -545,6 +499,9 @@ const Item: React.FC<ItemProps> = ({
               handleItemClick();
               e.stopPropagation();
               toggleExpanded();
+            }}
+            style={{
+              paddingLeft: `calc(var(--tmx-space-2) + ${level} * var(--tmx-space-4))`,
             }}
             onFocus={handleFocus}
             role="treeitem"
@@ -555,31 +512,36 @@ const Item: React.FC<ItemProps> = ({
             aria-level={level + 1}
           >
             {hasChildren && (
-              <motion.span
-                className="shrink-0 cursor-pointer"
-                variants={animationVariants}
-                animate={isExpanded ? "chevronOpen" : "chevronClosed"}
-                transition={transitions.chevron}
+              <span
+                className={cn(
+                  "shrink-0 cursor-pointer",
+                  isExpanded && "rotate-90",
+                )}
                 aria-hidden="true"
               >
-                <ChevronRight size={14} className="text-muted-foreground" />
-              </motion.span>
+                <ChevronRightIcon
+                  className={cn(
+                    "size-icon",
+                    isSelected ? "text-selected-fg" : "text-fg-dim",
+                  )}
+                />
+              </span>
             )}
             {!hasChildren && (
-              <span className="w-3.5 shrink-0" aria-hidden="true" />
+              <span className="size-icon shrink-0" aria-hidden="true" />
             )}
             {IconComponent && (
               <IconComponent
-                size={14}
                 data-selected={isSelected ? "true" : "false"}
                 data-child={hasChildren ? "true" : "false"}
                 className={cn(
-                  "mr-0.5 shrink-0 data-[selected=true]:text-accent-brand",
+                  "size-icon shrink-0",
+                  isSelected ? "text-selected-fg" : "text-fg-dim",
                 )}
                 aria-hidden="true"
               />
             )}
-            <span className="flex-1">{label}</span>
+            <span className="min-w-0 flex-1 truncate">{label}</span>
             {badge && (
               <span
                 className="ml-auto text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full"
@@ -598,36 +560,11 @@ const Item: React.FC<ItemProps> = ({
               "U",
               "ml-auto text-xs bg-green-200 dark:bg-green-700 text-green-800 dark:text-green-200 px-2 py-0.5 rounded-full",
             )}
-          </motion.div>
+          </div>
           {children}
         </div>
       </LevelContext.Provider>
     </ItemContext.Provider>
-  );
-};
-
-const Trigger: React.FC<TriggerProps> = ({ className = "" }) => {
-  const itemContext = useContext(ItemContext);
-  if (!itemContext || !itemContext.hasChildren) {
-    return null;
-  }
-
-  return (
-    <motion.span
-      className={cn("mr-2 shrink-0 cursor-pointer", className)}
-      variants={animationVariants}
-      animate={itemContext.isExpanded ? "chevronOpen" : "chevronClosed"}
-      transition={transitions.chevron}
-      onClick={(e: React.MouseEvent) => {
-        e.stopPropagation();
-        itemContext.toggleExpanded();
-      }}
-      role="button"
-      aria-label={itemContext.isExpanded ? "Collapse" : "Expand"}
-      tabIndex={-1}
-    >
-      <ChevronRight size={14} className="text-muted-foreground" />
-    </motion.span>
   );
 };
 
@@ -640,29 +577,19 @@ const Content: React.FC<ContentProps> = ({ children, className = "" }) => {
   const hasContent = React.Children.count(children) > 0;
 
   return (
-    <AnimatePresence>
+    <>
       {hasContent && itemContext.isExpanded && (
-        <motion.div
-          variants={animationVariants}
-          initial="contentHidden"
-          animate="contentVisible"
-          exit="contentHidden"
-          transition={transitions.content}
-          style={{ overflow: "hidden" }}
-          className={className}
-          role="group"
-        >
+        <div style={{ overflow: "hidden" }} className={className} role="group">
           {children}
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 };
 
 const FolderTree = {
   Root,
   Item,
-  Trigger,
   Content,
 };
 

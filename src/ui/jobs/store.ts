@@ -19,7 +19,7 @@ interface JobsApi {
   list: () => Promise<PublicJob[]>;
   act: (
     id: string,
-    action: "stop" | "retry" | "cleanup" | "seen",
+    action: "stop" | "retry" | "cleanup" | "seen" | "pause" | "resume",
   ) => Promise<void>;
 }
 
@@ -232,6 +232,7 @@ export function createJobsStore(deps: {
             } else if (!sample) {
               sample = { at: now, done: progress.done };
             }
+            if (progress.unit === "bytes") next.bytesPerSecond = rate;
             next.etaSeconds =
               rate > 0 && progress.total > progress.done
                 ? Math.round((progress.total - progress.done) / rate)
@@ -247,7 +248,7 @@ export function createJobsStore(deps: {
 
     async act(
       id: string,
-      action: "stop" | "retry" | "cleanup" | "seen",
+      action: "stop" | "retry" | "cleanup" | "seen" | "pause" | "resume",
     ): Promise<void> {
       const job = jobs.get(id);
       if (job?.local) {

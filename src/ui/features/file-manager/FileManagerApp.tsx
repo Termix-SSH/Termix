@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "@/app-api";
-import { FileManager } from "./FileManager.tsx";
+import { FileManager } from "./FilesScreen.tsx";
 import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 

@@ -1,3 +1,5 @@
+import { transferOnHost, validTransferItems } from "./same-host-transfer.js";
+import { jobs } from "../../jobs/jobs.js";
 import type { Express, Request, Response } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { SFTPWrapper } from "ssh2";
@@ -119,6 +121,39 @@ export function registerFileOperationRoutes(
     return session;
   }
 
+  /**
+   * @openapi
+   * /plugin-api/file-manager/transferItems:
+   *   post:
+   *     summary: Copy or move a batch within a host
+   *     description: Applies the chosen names and overwrite choices in order. Work continues if the client disconnects.
+   *     tags: [File Manager]
+   *     responses:
+   *       200: { description: Success flags in request order. }
+   *       400: { description: Invalid session or transfer plan. }
+   *       403: { description: Session access denied. }
+   */
+  app.post("/transferItems", async (req, res) => {
+    const session = await ownedSession(req, res);
+    if (!session) return;
+    const { operation, directory, items } = req.body;
+    if (
+      (operation !== "copy" && operation !== "move") ||
+      typeof directory !== "string" ||
+      !directory ||
+      directory.includes("\0") ||
+      !validTransferItems(items)
+    )
+      return res.status(400).json({ error: "Invalid transfer plan" });
+    const results = await transferOnHost(
+      session,
+      ctx.currentActor()!,
+      operation,
+      directory,
+      items,
+    );
+    return res.json({ results });
+  });
   /**
    * @openapi
    * /plugin-api/file-manager/trash:
@@ -654,7 +689,7 @@ export function registerFileOperationRoutes(
    * /plugin-api/file-manager/deleteItems:
    *   post:
    *     summary: Move many files or directories to the trash
-   *     description: Moves up to 500 paths per call to the trash, or deletes them permanently when permanent is true. Each path succeeds or fails on its own and is reported in results.
+   *     description: Moves up to 500 paths per call (100,000 with background set to true), or deletes them permanently when permanent is true. Each path succeeds or fails on its own and is reported in results.
    *     tags:
    *       - File Manager
    *     responses:
@@ -665,15 +700,17 @@ export function registerFileOperationRoutes(
   app.post("/deleteItems", async (req, res) => {
     const session = await ownedSession(req, res);
     if (!session) return;
+    const asJob = req.body?.background === true;
+    const limit = asJob ? 100_000 : MAX_TRASH_BATCH;
     const paths: unknown = req.body?.paths;
     if (
       !Array.isArray(paths) ||
       paths.length === 0 ||
-      paths.length > MAX_TRASH_BATCH ||
+      paths.length > limit ||
       !paths.every((p) => typeof p === "string" && p)
     ) {
       return res.status(400).json({
-        error: `paths must be 1 to ${MAX_TRASH_BATCH} non-empty strings`,
+        error: `paths must be 1 to ${limit} non-empty strings`,
       });
     }
     const unique = [...new Set(paths as string[])];
@@ -690,36 +727,74 @@ export function registerFileOperationRoutes(
     } catch (error) {
       if (answerIfSessionLost(session, error, res)) return;
     }
-    if (req.body?.permanent === true) {
-      try {
-        return res.json({
-          results: await removePermanently(
-            session,
-            unique.map((p) => ({ path: p, isDirectory: dirs.has(p) })),
-            shouldStop,
-          ),
-        });
-      } catch (error) {
-        if (answerIfSessionLost(session, error, res)) return;
-        ctx.log.warn(`Permanent delete failed: ${(error as Error).message}`);
-        return res.status(409).json({ error: "Permanent delete failed" });
-      }
-    }
+    const permanent = req.body?.permanent === true;
+    let stopped = false;
+    const job = asJob
+      ? jobs.start({
+          ownerId: ctx.currentActor()!,
+          featureId: "file-manager",
+          kind: "file-delete",
+          hostIds: session.hostId ? [session.hostId] : [],
+          title: {
+            key: permanent ? "jobs.title.deleting" : "jobs.title.trashing",
+            params: { count: unique.length },
+          },
+          stop: () => {
+            stopped = true;
+          },
+        })
+      : null;
+    session.activeOperations++;
     try {
-      const sftp = await getSessionSftp(session);
-      const results = await moveManyToTrash(
-        sftp,
-        unique,
-        TRASH_BATCH_CONCURRENCY,
-        shouldStop,
-      );
-      purgeExpiredTrash(session, sftp);
-      res.json({ results });
+      const sftp = permanent ? null : await getSessionSftp(session);
+      const results: Array<{
+        path: string;
+        error?: string;
+        needsSudo?: boolean;
+      }> = [];
+      for (let index = 0; index < unique.length; index += MAX_TRASH_BATCH) {
+        const batch = unique.slice(index, index + MAX_TRASH_BATCH);
+        const cancelled = () => stopped || shouldStop();
+        const items = sftp
+          ? await moveManyToTrash(
+              sftp,
+              batch,
+              TRASH_BATCH_CONCURRENCY,
+              cancelled,
+            )
+          : await removePermanently(
+              session,
+              batch.map((path) => ({ path, isDirectory: dirs.has(path) })),
+              cancelled,
+            );
+        results.push(...items);
+        job?.update({
+          progress: {
+            done: results.length,
+            total: unique.length,
+            unit: "items",
+          },
+          percent: (100 * results.length) / unique.length,
+        });
+      }
+      if (sftp) purgeExpiredTrash(session, sftp);
+      if (stopped || shouldStop()) job?.stopped();
+      else if (results.some((item) => item.error))
+        job?.fail({ key: "jobs.detail.deleteFailed" });
+      else job?.done();
+      res.json({ results, cancelled: stopped || shouldStop() });
     } catch (error) {
+      job?.fail({ key: "jobs.detail.deleteFailed" });
       if (answerIfSessionLost(session, error, res)) return;
-      res
-        .status(409)
-        .json({ error: (error as Error).message, trashUnavailable: true });
+      if (permanent) {
+        ctx.log.warn(`Permanent delete failed: ${(error as Error).message}`);
+        res.status(409).json({ error: "Permanent delete failed" });
+      } else
+        res
+          .status(409)
+          .json({ error: (error as Error).message, trashUnavailable: true });
+    } finally {
+      session.activeOperations--;
     }
   });
 

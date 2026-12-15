@@ -36,10 +36,18 @@ export interface PublicJob {
   percent: number | null;
   progress: JobProgress | null;
   etaSeconds: number | null;
+  bytesPerSecond?: number;
+  paused?: boolean;
   state: JobState;
   startedAt: string;
   endedAt: string | null;
-  can: { stop: boolean; retry: boolean; cleanup: boolean };
+  can: {
+    pause?: boolean;
+    resume?: boolean;
+    stop: boolean;
+    retry: boolean;
+    cleanup: boolean;
+  };
   link: JobLink | null;
   /** A failed or stopped job stays in the bar until its owner opens it. */
   seen: boolean;

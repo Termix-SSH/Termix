@@ -372,6 +372,7 @@ const PaneView = memo(function PaneView({
     <div
       ref={paneRef}
       data-split-pane-id={pane.id}
+      data-split-focused={focused}
       className="relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-background"
     >
       <PaneHeader pane={pane} tab={tab} focused={focused} ctx={ctx} />

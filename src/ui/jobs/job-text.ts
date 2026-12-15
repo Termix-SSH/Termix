@@ -34,13 +34,19 @@ export function jobDetail(t: TranslateFn, job: ClientJob): string | null {
   if (job.detail) return t(job.detail.key, job.detail.params);
   const { progress } = job;
   if (!progress || job.state !== "running") return null;
-  const amount =
+  let amount =
     progress.unit === "bytes"
       ? t("jobs.detail.bytes", {
           done: formatJobBytes(progress.done),
           total: formatJobBytes(progress.total),
         })
       : t("jobs.detail.items", { done: progress.done, total: progress.total });
+  if (job.paused) return amount;
+  if (job.bytesPerSecond && progress.unit === "bytes")
+    amount = t("jobs.detail.withSpeed", {
+      amount,
+      speed: formatJobBytes(job.bytesPerSecond),
+    });
   if (job.etaSeconds === null || job.etaSeconds === undefined) return amount;
   return t("jobs.detail.withLeft", {
     amount,

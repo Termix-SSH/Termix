@@ -206,3 +206,67 @@ eventsRouter.get("/", async (req: Request, res: Response) => {
   }
   await userEvents.open(req, res, userId, topics);
 });
+
+/**
+ * @openapi
+ * /jobs/{id}/pause:
+ *   post:
+ *     summary: Change the transfer state of one of your jobs
+ *     tags:
+ *       - Jobs
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: Pause accepted. }
+ *       404: { description: No such job of yours. }
+ *       409: { description: The job can't be paused. }
+ */
+jobsRouter.post("/:id/pause", async (req: Request, res: Response) => {
+  try {
+    const result = await jobs.setPaused(
+      (req as AuthedRequest).userId,
+      String(req.params.id),
+      true,
+    );
+    if (result === null) return res.status(404).json({ error: "Not found" });
+    if (!result) return res.status(409).json({ error: "Can't be paused" });
+    res.json({ ok: true });
+  } catch (error) {
+    failed(res, error, "jobs_pause");
+  }
+});
+
+/**
+ * @openapi
+ * /jobs/{id}/resume:
+ *   post:
+ *     summary: Change the transfer state of one of your jobs
+ *     tags:
+ *       - Jobs
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: Resume accepted. }
+ *       404: { description: No such job of yours. }
+ *       409: { description: The job can't be resumed. }
+ */
+jobsRouter.post("/:id/resume", async (req: Request, res: Response) => {
+  try {
+    const result = await jobs.setPaused(
+      (req as AuthedRequest).userId,
+      String(req.params.id),
+      false,
+    );
+    if (result === null) return res.status(404).json({ error: "Not found" });
+    if (!result) return res.status(409).json({ error: "Can't be resumed" });
+    res.json({ ok: true });
+  } catch (error) {
+    failed(res, error, "jobs_resume");
+  }
+});

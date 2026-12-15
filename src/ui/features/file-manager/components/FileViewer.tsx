@@ -1,197 +1,45 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, { Suspense, lazy, useState, useEffect, useRef } from "react";
-import { cn } from "@/lib/utils";
-import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
-import {
-  FileText,
-  Image as ImageIcon,
-  Film,
-  Music,
-  File as FileIcon,
-  Code,
-  AlertCircle,
-  Download,
-  Eye,
-  Edit,
-  Save,
-  RotateCcw,
-  Keyboard,
-  ExternalLink,
-  Settings,
-  Search,
-  ZoomIn,
-  ZoomOut,
-  Container,
-  Database,
-  SquareTerminal,
-} from "lucide-react";
 import { Button } from "@/components/button";
 import { Kbd, KbdKey } from "@/components/kbd";
-import type { CodeEditorHandle } from "./CodeEditor.tsx";
+import { LoadingState } from "@/components/loading-state";
+import { cn } from "@/lib/utils";
+import {
+  AlertCircle,
+  Download,
+  Edit,
+  ExternalLink,
+  Eye,
+  FileText,
+  Keyboard,
+  RotateCcw,
+  Save,
+  Search,
+  Settings,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { formatPreviewSize } from "../file-manager-utils";
 import {
   loadAudioPreview,
   loadCodeEditor,
   loadImagePreview,
   loadMarkdownRenderer,
   loadPdfPreview,
-  resolveFilePreviewKind,
 } from "../file-preview-preload";
 import { shortcutKey } from "../lib/shortcut-key";
-import { formatPreviewSize } from "../file-manager-utils";
+import type { CodeEditorHandle } from "./CodeEditor.tsx";
 
+const ArchivePreview = lazy(() => import("./ArchivePreview"));
 const CodeEditor = lazy(loadCodeEditor);
 const ImagePreview = lazy(loadImagePreview);
 const MarkdownRenderer = lazy(loadMarkdownRenderer);
 const PdfPreview = lazy(loadPdfPreview);
 const AudioPreview = lazy(loadAudioPreview);
 
-interface FileItem {
-  name: string;
-  type: "file" | "directory" | "link";
-  path: string;
-  size?: number;
-  modified?: string;
-  permissions?: string;
-  owner?: string;
-  group?: string;
-}
-
-interface FileViewerProps {
-  file: FileItem;
-  content?: string;
-  savedContent?: string;
-  isLoading?: boolean;
-  isSaving?: boolean;
-  isEditable?: boolean;
-  resetKey?: number;
-  onContentChange?: (content: string) => void;
-  onSave?: (content: string) => void;
-  onRevert?: () => void;
-  onDownload?: () => void;
-  onOpenExternal?: () => void;
-  onChooseExternalEditor?: () => void;
-  onMediaDimensionsChange?: (dimensions: {
-    width: number;
-    height: number;
-  }) => void;
-}
-
-const LANGUAGE_COLORS: Record<string, string> = {
-  js: "text-yellow-400",
-  jsx: "text-yellow-400",
-  ts: "text-blue-500",
-  tsx: "text-blue-500",
-  py: "text-blue-400",
-  java: "text-red-500",
-  cpp: "text-blue-600",
-  c: "text-blue-700",
-  cs: "text-purple-600",
-  php: "text-indigo-500",
-  rb: "text-red-500",
-  go: "text-cyan-500",
-  rs: "text-orange-600",
-  html: "text-orange-500",
-  css: "text-blue-500",
-  scss: "text-pink-500",
-  sass: "text-pink-500",
-  less: "text-blue-600",
-  json: "text-yellow-500",
-  xml: "text-orange-500",
-  yaml: "text-red-400",
-  yml: "text-red-400",
-  toml: "text-orange-400",
-  sql: "text-blue-500",
-  sh: "text-foreground",
-  bash: "text-foreground",
-  zsh: "text-foreground",
-  vue: "text-green-500",
-  svelte: "text-orange-500",
-  md: "text-muted-foreground",
-  conf: "text-muted-foreground",
-  ini: "text-muted-foreground",
-};
-
-function getLanguageIcon(filename: string): React.ReactNode {
-  const ext = filename.split(".").pop()?.toLowerCase() || "";
-  const baseName = filename.toLowerCase();
-  if (baseName === "dockerfile") {
-    return <Container className="w-6 h-6 text-blue-400" />;
-  }
-  if (["makefile", "rakefile", "gemfile"].includes(baseName)) {
-    return <Code className="w-6 h-6 text-red-500" />;
-  }
-  if (ext === "sql") return <Database className="w-6 h-6 text-blue-500" />;
-  if (["sh", "bash", "zsh"].includes(ext)) {
-    return <SquareTerminal className="w-6 h-6 text-foreground" />;
-  }
-  if (ext === "md") {
-    return <FileText className="w-6 h-6 text-muted-foreground" />;
-  }
-  return (
-    <Code
-      className={cn("w-6 h-6", LANGUAGE_COLORS[ext] ?? "text-yellow-500")}
-    />
-  );
-}
-
-function getFileType(filename: string): {
-  type: string;
-  icon: React.ReactNode;
-  color: string;
-} {
-  const kind = resolveFilePreviewKind(filename);
-
-  if (kind === "image") {
-    return {
-      type: "image",
-      icon: <ImageIcon className="w-6 h-6" />,
-      color: "text-green-500",
-    };
-  } else if (kind === "video") {
-    return {
-      type: "video",
-      icon: <Film className="w-6 h-6" />,
-      color: "text-purple-500",
-    };
-  } else if (kind === "audio") {
-    return {
-      type: "audio",
-      icon: <Music className="w-6 h-6" />,
-      color: "text-pink-500",
-    };
-  } else if (kind === "markdown") {
-    return {
-      type: "markdown",
-      icon: <FileText className="w-6 h-6" />,
-      color: "text-blue-600",
-    };
-  } else if (kind === "pdf") {
-    return {
-      type: "pdf",
-      icon: <FileText className="w-6 h-6" />,
-      color: "text-red-600",
-    };
-  } else if (kind === "text") {
-    return {
-      type: "text",
-      icon: <FileText className="w-6 h-6" />,
-      color: "text-blue-500",
-    };
-  } else if (kind === "code") {
-    return {
-      type: "code",
-      icon: getLanguageIcon(filename),
-      color: "text-yellow-500",
-    };
-  } else {
-    return {
-      type: "unknown",
-      icon: <FileIcon className="w-6 h-6" />,
-      color: "text-foreground-subtle",
-    };
-  }
-}
+import type { FileViewerProps } from "./file-viewer-types";
+import { getFileType } from "./file-kind";
 
 function PreviewFallback({ label }: { label: string }) {
   return (
@@ -211,6 +59,7 @@ export function FileViewer({
   resetKey,
   onContentChange,
   onSave,
+  encodingControl,
   onRevert,
   onDownload,
   onOpenExternal,
@@ -369,6 +218,7 @@ export function FileViewer({
           </div>
 
           <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
+            {encodingControl}
             {isEditable && (
               <Button
                 variant="ghost"
@@ -678,6 +528,12 @@ export function FileViewer({
               </div>
             </div>
           </div>
+        )}
+
+        {fileTypeInfo.type === "archive" && !isLoading && (
+          <Suspense fallback={<LoadingState />}>
+            <ArchivePreview content={content} />
+          </Suspense>
         )}
 
         {fileTypeInfo.type === "image" && !showLargeFileWarning && (

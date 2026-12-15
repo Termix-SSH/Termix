@@ -1,3 +1,5 @@
+import { jobs as coreJobs } from "../../jobs/jobs.js";
+import { basename } from "node:path/posix";
 import { randomUUID } from "node:crypto";
 import type { Express } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
@@ -213,6 +215,17 @@ export function registerExtractProgressRoutes(
       extracted: plan.listsEntries ? 0 : undefined,
     };
     jobs.set(job.id, job);
+    const progress = coreJobs.start({
+      id: job.id,
+      ownerId: userId,
+      kind: "file-extract",
+      featureId: "file-manager",
+      title: {
+        key: "jobs.title.extracting",
+        params: { name: basename(archivePath) },
+      },
+      hostIds: session.hostId ? [session.hostId] : [],
+    });
 
     // The session stays open while the archive extracts, however long it takes.
     session.activeOperations++;
@@ -220,6 +233,11 @@ export function registerExtractProgressRoutes(
       if (job.status !== "running") return;
       job.status = error === undefined ? "done" : "error";
       job.error = error;
+      if (error === undefined) progress.done();
+      else
+        progress.fail({
+          key: "features.file-manager.fileManager.extractFailed",
+        });
       if (error !== undefined) {
         ctx.log.error(`Extract failed: ${archivePath} ${error}`);
       }
@@ -260,6 +278,15 @@ export function registerExtractProgressRoutes(
           if (!line || (isZip && !UNZIP_ENTRY.test(line))) continue;
           job.extracted = (job.extracted ?? 0) + 1;
         }
+        if (job.total)
+          progress.update({
+            progress: {
+              done: job.extracted ?? 0,
+              total: job.total,
+              unit: "items",
+            },
+            percent: (100 * (job.extracted ?? 0)) / job.total,
+          });
       });
       stream.stderr.on("data", (data: Buffer) => {
         if (errorOutput.length < 8192) errorOutput += data.toString();
