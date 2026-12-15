@@ -706,11 +706,7 @@ export function GroupHeading({
           {count}
         </span>
       )}
-      {noRule ? (
-        <div className="flex-1" />
-      ) : (
-        <div className="h-px flex-1 bg-border" />
-      )}
+      {noRule ? <div className="flex-1" /> : <div className="line-t flex-1" />}
       {action}
     </div>
   );
