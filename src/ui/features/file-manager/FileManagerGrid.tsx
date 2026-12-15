@@ -2,8 +2,6 @@ import { LoadingState } from "@/components/loading-state";
 import { cn } from "@/lib/utils";
 import { ToolStatus } from "@/shell/frame/ToolStatus";
 import {
-  ArrowDown,
-  ArrowUp,
   CornerLeftUp,
   Download,
   Folder,
@@ -13,7 +11,7 @@ import {
 } from "lucide-react";
 import React from "react";
 import { createPortal } from "react-dom";
-import { ColumnResizeHandle } from "./components/ColumnResizeHandle.tsx";
+import { FileListHeadRow } from "./file-list-head.tsx";
 import { ColumnVisibilityMenu } from "./components/ColumnVisibilityMenu.tsx";
 import {
   CreateIntentGridItem,
@@ -104,16 +102,6 @@ export function FileManagerGrid(props: FileManagerGridProps) {
     selectionRect,
   } = selection;
   const { editInputRef, handleEditKeyDown, handleEditConfirm } = rename;
-
-  const sortKeyDown = (
-    e: React.KeyboardEvent,
-    field: "name" | "modified" | "size",
-  ) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    e.preventDefault();
-    e.stopPropagation();
-    onSortChange?.(field);
-  };
 
   // Pinned ".." entry (Termius-style). Behaves as a directory drop target
   // for internal moves and local-pane uploads, and navigates up on open.
@@ -421,112 +409,16 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                 aria-rowcount={files.length + 1}
               >
                 <thead className="block sticky top-0 z-10 bg-content">
-                  <tr
-                    className="grid h-table-head items-center gap-2 px-3 text-small text-fg-dim"
-                    style={{
-                      gridTemplateColumns: listColumns.gridTemplateColumns,
-                    }}
-                    title={t("fileManager.columnsHint")}
-                    onContextMenu={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setColumnMenu({
-                        x: e.clientX,
-                        y: e.clientY,
-                        visible: true,
-                      });
-                    }}
-                  >
-                    <th scope="col" className="text-left min-w-0">
-                      <button
-                        className="flex items-center gap-1 cursor-pointer hover:text-fg  min-w-0"
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => onSortChange?.("name")}
-                        onKeyDown={(e) => sortKeyDown(e, "name")}
-                      >
-                        {t("fileManager.name")}
-                        {sortBy === "name" &&
-                          (sortOrder === "asc" ? (
-                            <ArrowUp className="size-3" />
-                          ) : (
-                            <ArrowDown className="size-3" />
-                          ))}
-                      </button>
-                    </th>
-                    {listColumns.isVisible("modified") && (
-                      <th scope="col" className="min-w-0 relative">
-                        <div
-                          className="relative flex items-center gap-1 cursor-pointer hover:text-fg  min-w-0"
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => onSortChange?.("modified")}
-                          onKeyDown={(e) => sortKeyDown(e, "modified")}
-                        >
-                          <ColumnResizeHandle
-                            {...listColumns.getHandleProps("modified")}
-                          />
-                          <span className="truncate">
-                            {t("fileManager.modified")}
-                          </span>
-                          {sortBy === "modified" &&
-                            (sortOrder === "asc" ? (
-                              <ArrowUp className="size-3" />
-                            ) : (
-                              <ArrowDown className="size-3" />
-                            ))}
-                        </div>
-                      </th>
-                    )}
-                    {listColumns.isVisible("owner") && (
-                      <th scope="col" className="min-w-0 relative">
-                        <div className="relative flex items-center min-w-0">
-                          <ColumnResizeHandle
-                            {...listColumns.getHandleProps("owner")}
-                          />
-                          <span className="truncate">
-                            {t("fileManager.owner")}
-                          </span>
-                        </div>
-                      </th>
-                    )}
-                    {listColumns.isVisible("size") && (
-                      <th scope="col" className="min-w-0 relative">
-                        <div
-                          className="relative flex items-center gap-1 cursor-pointer hover:text-fg  justify-end min-w-0"
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => onSortChange?.("size")}
-                          onKeyDown={(e) => sortKeyDown(e, "size")}
-                        >
-                          <ColumnResizeHandle
-                            {...listColumns.getHandleProps("size")}
-                          />
-                          <span className="truncate">
-                            {t("fileManager.size")}
-                          </span>
-                          {sortBy === "size" &&
-                            (sortOrder === "asc" ? (
-                              <ArrowUp className="size-3" />
-                            ) : (
-                              <ArrowDown className="size-3" />
-                            ))}
-                        </div>
-                      </th>
-                    )}
-                    {listColumns.isVisible("permissions") && (
-                      <th scope="col" className="min-w-0 relative">
-                        <div className="relative flex items-center justify-end min-w-0">
-                          <ColumnResizeHandle
-                            {...listColumns.getHandleProps("permissions")}
-                          />
-                          <span className="truncate">
-                            {t("fileManager.permissions")}
-                          </span>
-                        </div>
-                      </th>
-                    )}
-                  </tr>
+                  <FileListHeadRow
+                    t={t}
+                    columns={listColumns}
+                    sortBy={sortBy}
+                    sortOrder={sortOrder}
+                    onSortChange={onSortChange}
+                    onColumnMenu={(x, y) =>
+                      setColumnMenu({ x, y, visible: true })
+                    }
+                  />
                 </thead>
                 <tbody className="block">
                   {parentListRow && (
