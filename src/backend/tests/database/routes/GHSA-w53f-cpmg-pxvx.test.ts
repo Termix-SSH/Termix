@@ -16,6 +16,7 @@ import type { DatabaseContext } from "../../../database/repositories/database-co
 
 const state = vi.hoisted(() => ({
   ctx: null as null | { drizzle: unknown },
+  getHostApi: vi.fn(),
 }));
 
 const OWNER = "owner-1";
@@ -23,6 +24,9 @@ const USER = "user-1";
 const SECRET = "owner-secret-value";
 const pass = (_req: Request, _res: Response, next: NextFunction) => next();
 
+vi.mock("@/main-axios", () => ({
+  sshHostApi: { get: state.getHostApi },
+}));
 vi.mock("../../../database/db/index.js", () => ({
   getDb: () => state.ctx!.drizzle,
   getSqlite: () => null,
@@ -102,8 +106,13 @@ vi.mock("../../../utils/audit-logger.js", () => ({
 const { TestSqliteDatabase } = await import("../repositories/test-support.js");
 const { hosts, sshCredentials, credentialAccess } =
   await import("../../../database/db/schema.js");
+const { replaceProtocolLogins } =
+  await import("../../../hosts/protocol-auth/protocol-auth.js");
+const { setHostProtocolSource } =
+  await import("../../../hosts/protocol-auth/registry.js");
 const { default: hostRouter } =
   await import("../../../database/routes/host.js");
+const { getHostPassword } = await import("@/api/credentials-api");
 
 const app = express();
 app.use(express.json());
@@ -114,6 +123,11 @@ let ctx: DatabaseContext;
 let credentialId: number;
 
 beforeEach(async () => {
+  state.getHostApi.mockImplementation(async (url: string) => {
+    const response = await request(app).get(`/host${url}`);
+    if (response.status !== 200) throw new Error(response.body.error);
+    return { data: response.body };
+  });
   db = new TestSqliteDatabase("sqlite");
   ctx = await db.connect();
   state.ctx = ctx;
@@ -136,6 +150,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  state.getHostApi.mockReset();
+  setHostProtocolSource(() => []);
   await db.close();
 });
 
@@ -210,5 +226,52 @@ describe("GHSA-w53f-cpmg-pxvx host password copy", () => {
     const res = await request(app).get(`/host/db/host/${hostId}/password`);
     expect(res.status).toBe(200);
     expect(res.body.value).toBe(SECRET);
+    expect(await getHostPassword(hostId, "password")).toBe(SECRET);
   });
+});
+
+it("copies the saved RDP password from an RDP-only host", async () => {
+  setHostProtocolSource(() => [
+    { id: "rdp", pluginId: "remote-desktop", pluginName: "Remote Desktop" },
+  ]);
+  const [host] = await ctx.drizzle
+    .insert(hosts)
+    .values({
+      userId: USER,
+      connectionType: "rdp",
+      ip: "192.0.2.10",
+      port: 3389,
+      username: "test-user",
+      authType: "password",
+      enableSsh: false,
+    })
+    .returning({ id: hosts.id });
+  const password = "fake-rdp-password";
+  await replaceProtocolLogins(USER, host.id, [
+    {
+      protocol: "rdp",
+      authType: "direct",
+      credentialId: null,
+      username: "test-user",
+      password,
+      fields: {},
+      secretFields: {},
+    },
+  ]);
+  const path = `/host/db/host/${host.id}/password`;
+
+  await request(app).get(path).query({ protocol: "rdp" }).expect(200, {
+    value: password,
+  });
+  await request(app).get(path).query({ field: "password" }).expect(404, {
+    error: "No password set",
+  });
+  // Pass the arguments a plugin will use without requiring the new signature
+  // to type-check this test before the fix.
+  const copy = getHostPassword as (
+    id: number,
+    field: "password",
+    protocol: string,
+  ) => Promise<string | null>;
+  expect(await copy(host.id, "password", "rdp")).toBe(password);
 });
