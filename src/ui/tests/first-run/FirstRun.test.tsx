@@ -98,6 +98,17 @@ describe("FirstRun", () => {
     expect(isFirstRunMarked()).toBe(false);
   });
 
+  it("keeps the done screen open after the desktop host list refreshes", () => {
+    electron.isElectron.mockReturnValue(true);
+    const view = render(<FirstRun />);
+    fireEvent.click(screen.getByText("save"));
+    shell.hosts.list = [{ id: 1 }];
+    view.rerender(<FirstRun />);
+    fireEvent.click(screen.getByText("firstRun.open"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(prefs.markOnboardingSeen).toHaveBeenCalledOnce();
+  });
+
   it("connects right away from the host screen", () => {
     markFirstRun();
     render(<FirstRun />);

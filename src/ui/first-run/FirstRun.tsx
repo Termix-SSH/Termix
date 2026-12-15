@@ -45,7 +45,6 @@ export function FirstRun() {
   const localDesktop = isElectron() && !isInElectronWebView();
 
   const show =
-    !closed &&
     !!prefs?.loaded &&
     shouldShowFirstRun({
       state: prefs.preferences.onboarding,
@@ -56,7 +55,7 @@ export function FirstRun() {
         isEmbeddedAuthFrame() ||
         new URLSearchParams(window.location.search).has("view"),
     });
-  if (!show) return null;
+  if (closed || (screen === "host" && !show)) return null;
 
   const finish = (skipped: boolean) => {
     prefs?.markOnboardingSeen(
