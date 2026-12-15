@@ -13,7 +13,7 @@ const api = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("@/main-axios", () => api);
+vi.mock("@/api/auth-api", () => api);
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -59,7 +59,7 @@ describe("SecondFactorSetup", () => {
   it("shows the factor setup and a way out", () => {
     const onLogout = vi.fn();
     render(<SecondFactorSetup onDone={vi.fn()} onLogout={onLogout} />);
-    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.getByRole("main")).toBeTruthy();
     expect(screen.getByText("auth.factorSetup.title")).toBeTruthy();
     expect(screen.getByTestId("factors").textContent).toBe("factors only");
     fireEvent.click(screen.getByText("auth.factorSetup.signOut"));

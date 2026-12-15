@@ -29,7 +29,7 @@ import {
   CORE_REPO_URL,
   normalizeGitHubRepo,
 } from "@/lib/issue-url";
-import { getStoredAuth } from "@/auth/Auth";
+import { getStoredAuth } from "@/auth/session";
 import { appReadyPromise, getUserInfo } from "@/main-axios";
 import { getPlugins } from "@/api/plugins-api";
 import { getSSHHosts } from "@/api/ssh-host-management-api";

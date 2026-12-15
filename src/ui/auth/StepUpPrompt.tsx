@@ -181,6 +181,9 @@ function StepUpCard() {
             verify={verify}
             challenge={() => challengeStepUp(factor.id)}
             cancel={() => settle(false)}
+            onError={(error) =>
+              toast.error(errorText(error, t("auth.stepUp.failed")))
+            }
           />
         )}
       </div>

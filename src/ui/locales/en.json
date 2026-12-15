@@ -275,18 +275,17 @@
     "next": "Next",
     "previous": "Previous"
   },
-  "onboarding": {
-    "stepCounter": "Step {{current}} of {{total}}",
-    "stageLabel": "Termix setup",
-    "setupHeading": "Set up your workspace",
-    "partialHeading": "A few new things to set up",
-    "signOut": "Sign out",
-    "skipPartial": "Not now",
-    "skip": "Skip setup",
-    "next": "Next",
-    "finish": "Done",
-    "securityTitle": "Secure your account",
-    "securityIntro": "Add a passkey or an authenticator app to your account. You can also do this later in Settings, under Security."
+  "firstRun": {
+    "label": "First run",
+    "skip": "Skip",
+    "hostTitle": "Add your first host",
+    "hostText": "Add a server you want to reach. You can add more later.",
+    "import": "Import hosts",
+    "linkServer": "Link a server",
+    "doneTitle": "You are all set",
+    "doneText": "Termix is ready to use.",
+    "doneHint": "Your first host is in the host list.",
+    "open": "Open Termix"
   },
   "desktopTray": {
     "noticeTitle": "Termix is still running",
@@ -1079,7 +1078,37 @@
       "signOut": "Sign out"
     },
     "restoring": "Sign in with {{name}} is coming back after the update. Try again in a minute.",
-    "restoringFailed": "Sign in with {{name}} could not come back after the update. Ask your admin."
+    "restoringFailed": "Sign in with {{name}} could not come back after the update. Ask your admin.",
+    "errors": {
+      "wrongLogin": "Wrong username or password",
+      "wrongCode": "That code did not work. Try again.",
+      "stepExpired": "This sign in took too long. Start again.",
+      "tooMany": "Too many tries. Wait a moment and try again.",
+      "tooManyWait_one": "Too many tries. Try again in {{count}} minute.",
+      "tooManyWait_other": "Too many tries. Try again in {{count}} minutes.",
+      "noServer": "Cannot reach the server. Check your connection."
+    },
+    "server": {
+      "starting": "Termix is starting",
+      "startingText": "This page goes on by itself once the server is ready.",
+      "unreachableText": "Check that the Termix server is running, then reload."
+    },
+    "updated": {
+      "title": "Termix was updated",
+      "text": "Reload the page to get the new version."
+    },
+    "firstAdmin": {
+      "title": "Make the admin account",
+      "text": "This is the first account on this server. It can manage everything.",
+      "create": "Create account"
+    },
+    "invite": {
+      "title": "Join this server"
+    },
+    "secondFactorText": "Prove it is you with your second factor.",
+    "secondFactorChoice": "Second factor",
+    "recoveryCodeHint": "Lost your device? Enter a recovery code instead.",
+    "resetCodeSent": "If the account exists, a reset code is now in the server log."
   },
   "hostKey": {
     "verifyNewHost": "Verify SSH Host Key",
@@ -7905,8 +7934,6 @@
             "presetConfirmTitle": "Switch to {{preset}}?",
             "presetConfirmDesc": "This resets your sidebar, navigation, dashboard layout, terminal toolbar and file manager view. Your hosts, credentials and homepage are not touched.",
             "presetConfirmApply": "Apply preset",
-            "runSetupAgainDesc": "Walk through the first-run setup again.",
-            "runSetupAgainButton": "Run setup",
             "sectionAppearance": "Appearance",
             "sectionSecurity": "Security",
             "sectionApiKeys": "API Keys",
@@ -8762,7 +8789,8 @@
     },
     "delayMs": "{{ms}} ms",
     "delay": "Delay {{ms}} ms",
-    "updateReady": "Update ready"
+    "updateReady": "Update ready",
+    "whatsNew": "What's new"
   },
   "hostTools": {
     "connectFromDesktop": "Connect from (desktop)",

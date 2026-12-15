@@ -7,7 +7,7 @@ import {
   requestDesktopAutoSession,
 } from "@/main-axios.ts";
 import type { SSHHost } from "@/types";
-import { Auth } from "@/auth/Auth.tsx";
+import { LoginPage } from "@/auth/LoginPage.tsx";
 import { Toaster } from "@/components/sonner.tsx";
 import { dbHealthMonitor } from "@/lib/db-health-monitor.ts";
 import { getEmbeddedServerFailure } from "@/lib/embedded-server-status.ts";
@@ -175,7 +175,7 @@ export const FullScreenAppWrapper: React.FC<FullScreenAppWrapperProps> = ({
             className="w-full h-screen overflow-hidden flex items-center justify-center"
             style={{ backgroundColor: "var(--bg-base)" }}
           >
-            <Auth onLogin={handleAuthSuccess} />
+            <LoginPage onLogin={handleAuthSuccess} />
             <Toaster
               position="bottom-right"
               richColors={false}

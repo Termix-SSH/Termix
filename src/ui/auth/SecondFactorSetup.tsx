@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LogOut } from "lucide-react";
+import { SignOutIcon } from "@/components/icons";
+import { ShortFormLayout } from "@/components/layouts/layouts";
 import { Button } from "@/components/button";
 import { AuthEnrollmentSections } from "@/sidebar/AuthEnrollmentSections";
 import { needsSecondFactorSetup } from "./second-factor-setup";
@@ -38,28 +39,40 @@ export function SecondFactorSetup({
   }, [ready]);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <main
       aria-labelledby="second-factor-setup-title"
-      className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-background p-4"
+      className="fixed inset-0 z-30 flex bg-content text-fg"
     >
-      <div className="mt-[10vh] flex w-full max-w-lg flex-col gap-4 border border-border bg-card p-6">
-        <h2 id="second-factor-setup-title" className="text-lg font-semibold">
-          {t("auth.factorSetup.title")}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {t("auth.factorSetup.body")}
-        </p>
+      <ShortFormLayout
+        header={
+          <header className="flex flex-col gap-1">
+            <h1
+              id="second-factor-setup-title"
+              className="text-title font-strong"
+            >
+              {t("auth.factorSetup.title")}
+            </h1>
+            <p className="text-normal text-fg-dim">
+              {t("auth.factorSetup.body")}
+            </p>
+          </header>
+        }
+        footer={
+          <>
+            <Button variant="ghost" className="mr-auto" onClick={onLogout}>
+              <SignOutIcon />
+              {t("auth.factorSetup.signOut")}
+            </Button>
+            {ready && (
+              <Button variant="primary" onClick={onDone}>
+                {t("common.continue")}
+              </Button>
+            )}
+          </>
+        }
+      >
         <AuthEnrollmentSections factorsOnly />
-        <div className="flex justify-end gap-2">
-          {ready && <Button onClick={onDone}>{t("common.continue")}</Button>}
-          <Button variant="outline" onClick={onLogout}>
-            <LogOut className="size-4" />
-            {t("auth.factorSetup.signOut")}
-          </Button>
-        </div>
-      </div>
-    </div>
+      </ShortFormLayout>
+    </main>
   );
 }

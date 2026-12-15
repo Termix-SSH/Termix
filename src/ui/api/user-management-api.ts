@@ -1,5 +1,6 @@
 import { authApi, handleApiError, type UserInfo } from "@/main-axios";
 import { getConnectedRemoteApi } from "@/lib/remote-server-api";
+export { getPasswordResetAllowed } from "./auth-api";
 
 // USER MANAGEMENT
 // ============================================================================
@@ -410,15 +411,6 @@ export async function updatePasswordLoginAllowed(
     return response.data;
   } catch (error) {
     handleApiError(error, "update password login allowed");
-  }
-}
-
-export async function getPasswordResetAllowed(): Promise<boolean> {
-  try {
-    const response = await authApi.get("/users/password-reset-allowed");
-    return response.data.allowed;
-  } catch (error) {
-    handleApiError(error, "get password reset allowed");
   }
 }
 

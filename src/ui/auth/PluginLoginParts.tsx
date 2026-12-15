@@ -6,8 +6,13 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Fingerprint, KeyRound } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  KeyIcon,
+  PasskeyFillIcon,
+} from "@/components/icons";
+import { ErrorLine } from "@/components/form-row";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { pluginKey } from "@/lib/plugin-i18n";
@@ -24,16 +29,8 @@ import {
   webAuthnSupported,
 } from "./webauthn-browser";
 
-const labelClass =
-  "text-[10px] font-bold uppercase tracking-widest text-muted-foreground";
-
-function errorText(error: unknown, fallback: string): string {
-  const data = (error as { response?: { data?: { error?: unknown } } })
-    ?.response?.data;
-  if (typeof data?.error === "string" && data.error) return data.error;
-  const message = (error as { message?: unknown })?.message;
-  return typeof message === "string" && message ? message : fallback;
-}
+/** Shows a failed step on the login page. */
+export type ShowError = (error: unknown, fallbackKey: string) => void;
 
 /** A plugin's own string, falling back to core's. */
 function usePluginText(pluginId: string) {
@@ -62,8 +59,8 @@ function FieldInputs({
   return (
     <>
       {fields.map((field, index) => (
-        <label key={field.name} className="flex flex-col gap-1.5">
-          <span className={labelClass}>{text(field.labelKey)}</span>
+        <label key={field.name} className="flex flex-col gap-1">
+          <span className="text-normal text-fg">{text(field.labelKey)}</span>
           <Input
             type={field.type === "password" ? "password" : "text"}
             autoComplete={
@@ -85,24 +82,26 @@ function FieldForm({
   pluginId,
   fields,
   disabled,
+  hint,
   submitLabel,
   onSubmit,
 }: {
   pluginId: string;
   fields: LoginField[];
   disabled: boolean;
+  hint?: string;
   submitLabel: string;
   onSubmit: (values: Record<string, string>) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [missing, setMissing] = useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (fields.some((field) => !(values[field.name] ?? "").trim())) {
-      toast.error(t("errors.requiredField"));
-      return;
-    }
+    const empty = fields.some((field) => !(values[field.name] ?? "").trim());
+    setMissing(empty);
+    if (empty) return;
     setBusy(true);
     try {
       await onSubmit(values);
@@ -121,10 +120,14 @@ function FieldForm({
         }
         disabled={disabled || busy}
       />
+      {hint && <p className="text-small text-fg-dim">{hint}</p>}
+      {missing && <ErrorLine>{t("errors.requiredField")}</ErrorLine>}
       <Button
         type="submit"
-        disabled={disabled || busy}
-        className="w-full h-10 font-bold"
+        variant="primary"
+        busy={busy}
+        disabled={disabled}
+        className="w-full"
       >
         {submitLabel}
       </Button>
@@ -164,23 +167,20 @@ function FormMethod({
       {instances.map((instance) => {
         const expanded = open === instance.id;
         return (
-          <div key={instance.id} className="flex flex-col border border-border">
-            <button
+          <div key={instance.id} className="flex flex-col gap-2">
+            <Button
               type="button"
+              aria-expanded={expanded}
               onClick={() => setOpen(expanded ? null : instance.id)}
-              className="flex items-center justify-between w-full px-3 py-2.5 text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              className="w-full justify-between"
             >
               <span>
                 {t("auth.loginWithProvider", { name: instance.label })}
               </span>
-              {expanded ? (
-                <ChevronUp className="size-3.5" />
-              ) : (
-                <ChevronDown className="size-3.5" />
-              )}
-            </button>
+              {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
+            </Button>
             {expanded && (
-              <div className="p-3 border-t border-border">
+              <div>
                 <FieldForm
                   pluginId={method.pluginId}
                   fields={fields}
@@ -203,14 +203,15 @@ function WebAuthnMethod({
   disabled,
   username,
   submit,
+  onError,
 }: {
   method: PublicLoginMethod;
   instanceId?: string;
   disabled: boolean;
   username?: string;
   submit: (body: Record<string, unknown>, instanceId?: string) => Promise<void>;
+  onError: ShowError;
 }) {
-  const { t } = useTranslation();
   const text = usePluginText(method.pluginId);
   const [busy, setBusy] = useState(false);
   if (!webAuthnSupported()) return null;
@@ -225,9 +226,7 @@ function WebAuthnMethod({
       const response = await runWebAuthn("get", start.publicKey);
       await submit({ ...(start.context ?? {}), response }, instanceId);
     } catch (error) {
-      if (!promptClosed(error)) {
-        toast.error(errorText(error, t("auth.pluginLogin.keyFailed")));
-      }
+      if (!promptClosed(error)) onError(error, "auth.pluginLogin.keyFailed");
     } finally {
       setBusy(false);
     }
@@ -235,15 +234,13 @@ function WebAuthnMethod({
   return (
     <Button
       type="button"
-      variant="outline"
       onClick={() => void run()}
-      disabled={disabled || busy}
-      className="w-full h-10 font-bold"
+      busy={busy}
+      disabled={disabled}
+      className="w-full"
     >
-      <span className="flex items-center gap-2">
-        <Fingerprint className="size-4" />
-        {text(method.labelKey)}
-      </span>
+      <PasskeyFillIcon />
+      {text(method.labelKey)}
     </Button>
   );
 }
@@ -256,6 +253,7 @@ export function PluginLoginMethodView({
   username,
   submit,
   startRedirect,
+  onError,
 }: {
   method: PublicLoginMethod;
   view: "password" | "external";
@@ -263,6 +261,7 @@ export function PluginLoginMethodView({
   username?: string;
   submit: (body: Record<string, unknown>, instanceId?: string) => Promise<void>;
   startRedirect: (instanceId?: string) => void;
+  onError: ShowError;
 }) {
   const { t } = useTranslation();
   const instances = method.instances.filter(
@@ -279,7 +278,7 @@ export function PluginLoginMethodView({
             key={`${method.id}:${instance.id}`}
             onClick={() => startRedirect(instance.id)}
             disabled={disabled}
-            className="w-full bg-accent-brand hover:bg-accent-brand/90 text-background font-bold"
+            className="w-full"
           >
             {t("auth.loginWithProvider", { name: instance.label })}
           </Button>
@@ -295,6 +294,7 @@ export function PluginLoginMethodView({
         disabled={disabled}
         username={username}
         submit={submit}
+        onError={onError}
       />
     );
   }
@@ -321,12 +321,14 @@ export function PluginSecondFactorView({
   verify,
   challenge,
   cancel,
+  onError,
 }: {
   factor: SecondFactorRef;
   disabled: boolean;
   verify: (body: Record<string, unknown>) => Promise<void>;
   challenge: () => Promise<unknown>;
   cancel: () => void;
+  onError: ShowError;
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -336,12 +338,12 @@ export function PluginSecondFactorView({
   const cancelButton = (
     <Button
       type="button"
-      variant="outline"
+      variant="ghost"
       onClick={cancel}
       disabled={busy}
       className="w-full"
     >
-      {t("common.cancel")}
+      {t("common.back")}
     </Button>
   );
 
@@ -354,28 +356,26 @@ export function PluginSecondFactorView({
         const response = await runWebAuthn("get", start.publicKey);
         await verify({ ...start.context, response });
       } catch (error) {
-        if (!promptClosed(error)) {
-          toast.error(errorText(error, t("auth.pluginLogin.keyFailed")));
-        }
+        if (!promptClosed(error)) onError(error, "auth.pluginLogin.keyFailed");
       } finally {
         setBusy(false);
       }
     };
     return (
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">
+      <div className="flex flex-col gap-3">
+        <p className="text-normal text-fg-dim">
           {t("auth.pluginLogin.keyPrompt")}
         </p>
         <Button
           type="button"
+          variant="primary"
           onClick={() => void run()}
-          disabled={disabled || busy}
-          className="w-full h-10 font-bold"
+          busy={busy}
+          disabled={disabled}
+          className="w-full"
         >
-          <span className="flex items-center gap-2">
-            <KeyRound className="size-4" />
-            {t("auth.pluginLogin.useKey")}
-          </span>
+          <KeyIcon />
+          {t("auth.pluginLogin.useKey")}
         </Button>
         {cancelButton}
       </div>
@@ -392,12 +392,15 @@ export function PluginSecondFactorView({
             labelKey: prompt.labelKey ?? "auth.pluginLogin.code",
           },
         ];
+  // The authenticator app step also takes a recovery code.
+  const hint = factor.id === "totp" ? t("auth.recoveryCodeHint") : undefined;
   return (
     <div className="flex flex-col gap-3">
       <FieldForm
         pluginId={factor.pluginId}
         fields={fields}
         disabled={disabled}
+        hint={hint}
         submitLabel={t("auth.pluginLogin.verify")}
         onSubmit={(values) => verify(values)}
       />

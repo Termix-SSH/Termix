@@ -275,3 +275,12 @@ export async function changePassword(oldPassword: string, newPassword: string) {
 // ADMIN USER DATA MANAGEMENT
 
 // SSH CREDENTIALS MANAGEMENT
+
+export async function getPasswordResetAllowed(): Promise<boolean> {
+  try {
+    const response = await authApi.get("/users/password-reset-allowed");
+    return response.data.allowed;
+  } catch (error) {
+    handleApiError(error, "get password reset allowed");
+  }
+}

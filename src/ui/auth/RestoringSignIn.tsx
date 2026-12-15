@@ -44,10 +44,7 @@ export function RestoringSignIn({ onBack }: { onBack: () => void }) {
 
   if (items.length === 0) return null;
   return (
-    <div
-      role="status"
-      className="flex flex-col gap-1 border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground"
-    >
+    <div role="status" className="flex flex-col gap-1 text-normal text-fg-dim">
       {items.map((item) => (
         <p key={item.name}>
           {t(item.failed ? "auth.restoringFailed" : "auth.restoring", {

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { EyeClosedIcon, EyeIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/input";
 import { cn } from "@/lib/utils";
@@ -29,15 +29,15 @@ export const PasswordInput = React.forwardRef<
       <button
         type="button"
         onClick={() => setShowPassword((prev) => !prev)}
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition"
+        className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-dim hover:text-fg"
         aria-label={
           showPassword ? t("common.hidePassword") : t("common.showPassword")
         }
       >
         {showPassword ? (
-          <EyeOff className="size-4" />
+          <EyeClosedIcon className="size-icon" />
         ) : (
-          <Eye className="size-4" />
+          <EyeIcon className="size-icon" />
         )}
       </button>
     </div>

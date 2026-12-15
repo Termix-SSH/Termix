@@ -5,9 +5,8 @@ import axios, {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from "axios";
-import { toast } from "sonner";
-import i18n from "i18next";
 import { getBasePath } from "@/lib/base-path";
+import { markSessionEnded } from "@/auth/session";
 import { isElectron, localBackendPort } from "@/lib/electron";
 import { clearTermixSessionStorage } from "@/lib/session-storage";
 import {
@@ -422,7 +421,7 @@ export function createApiInstance(
 
             if (typeof window !== "undefined") {
               console.warn("Session expired - please log in again");
-              toast.warning(i18n.t("errors.sessionExpiredLogin"));
+              markSessionEnded();
               window.dispatchEvent(new Event("termix:logout"));
             }
 
@@ -735,7 +734,14 @@ export function handleApiError(error: unknown, operation: string): never {
         error,
         errorContext,
       );
-      throw new ApiError(message || `Failed to ${operation}`, status, code);
+      const apiError = new ApiError(
+        message || `Failed to ${operation}`,
+        status,
+        code,
+      );
+      // Login forms read remainingTime from a 429.
+      (apiError as ApiError & { response?: unknown }).response = error.response;
+      throw apiError;
     }
   }
 

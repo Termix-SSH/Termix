@@ -1,4 +1,4 @@
-import { getUserInfo } from "@/main-axios";
+import { getUserInfo } from "@/api/auth-api";
 
 /** sessions.restriction while a login rule wants a second factor set up. */
 export const SECOND_FACTOR_SETUP = "second-factor-setup";
