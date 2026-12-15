@@ -289,11 +289,18 @@ export class TerminalSession {
     this.inputDisposable?.dispose();
     this.inputDisposable = null;
     this.rendererDispose?.();
+    this.rendererDispose = null;
     for (const undo of this.teardown.splice(0)) undo();
     this.zmodem.dispose();
     this.search.dispose();
     this.term?.dispose();
+    // Plugin frames can keep the handle after the tab closes; drop what
+    // leads from here to the scrollback.
     this.term = null;
+    this.fitAddon = null;
+    this.element = null;
+    this.outputListeners.clear();
+    this.sessionListeners.clear();
   }
 
   clearTimers(): void {

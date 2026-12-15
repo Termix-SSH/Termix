@@ -92,5 +92,6 @@ export class TerminalSearch {
   dispose(): void {
     this.disposeResults?.();
     this.addon = null;
+    this.loading = null;
   }
 }
