@@ -306,10 +306,6 @@ async function main() {
 
     const { chromium } = await import("playwright");
     browser = await chromium.launch();
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-    });
-    const page = await context.newPage();
     let bucket = null;
     const note = (kind, text, url) => {
       if (!bucket || isNoise(text)) return;
@@ -321,17 +317,31 @@ async function main() {
       }
       bucket.errors.push(`${kind}: ${text.replace(/\s+/g, " ").slice(0, 200)}`);
     };
-    page.on("console", (m) => {
-      if (m.type() === "error") note("console", m.text(), m.location()?.url);
-    });
-    page.on("pageerror", (e) => note("page error", String(e.message), ""));
-    page.on("response", (r) => {
-      if (r.status() >= 400 && pluginOfUrl(r.url()) === bucket?.id)
-        bucket.failed.push(`${r.status()} ${new URL(r.url()).pathname}`);
-    });
+    // A fresh context per plugin keeps one renderer from growing for hours.
+    let context = null;
+    let page = null;
+    let signedIn;
+    const openPage = async () => {
+      await context?.close();
+      context = await browser.newContext({
+        viewport: { width: 1440, height: 900 },
+        storageState: signedIn,
+      });
+      page = await context.newPage();
+      page.on("console", (m) => {
+        if (m.type() === "error") note("console", m.text(), m.location()?.url);
+      });
+      page.on("pageerror", (e) => note("page error", String(e.message), ""));
+      page.on("response", (r) => {
+        if (r.status() >= 400 && pluginOfUrl(r.url()) === bucket?.id)
+          bucket.failed.push(`${r.status()} ${new URL(r.url()).pathname}`);
+      });
+    };
 
+    await openPage();
     await page.goto(base);
     await shellReady(page, path.join(opts.out, "shell.png"), { user, pass });
+    signedIn = await context.storageState();
     log("signed in");
 
     for (const summary of targets) {
@@ -369,9 +379,10 @@ async function main() {
           },
         },
       });
+      await openPage();
       bucket = { id, errors: [], failed: [], core: [] };
       await page.goto(base);
-      await shellReady(page, path.join(opts.out, "shell.png"));
+      await shellReady(page, path.join(opts.out, "shell.png"), { user, pass });
       await sleep(1500);
       result.core.push(
         ...[...bucket.errors, ...bucket.failed, ...bucket.core].map(
