@@ -7,6 +7,7 @@ import { IconButton } from "@/components/button";
 import { KebabHorizontalIcon } from "@/components/icons";
 import { Checkbox } from "@/components/checkbox";
 import {
+  insideRow,
   RowContextMenu,
   RowMenuButton,
   type RowAction,
@@ -442,10 +443,14 @@ export function Table<T>({
                   data-selected={isSelected || undefined}
                   tabIndex={index === focusIndex ? 0 : -1}
                   onFocus={() => setFocusIndex(index)}
-                  onClick={(event) =>
-                    openOnClick ? onRowOpen?.(row) : select(index, event)
-                  }
-                  onDoubleClick={() => onRowOpen?.(row)}
+                  onClick={(event) => {
+                    if (!insideRow(event)) return;
+                    if (openOnClick) onRowOpen?.(row);
+                    else select(index, event);
+                  }}
+                  onDoubleClick={(event) => {
+                    if (insideRow(event)) onRowOpen?.(row);
+                  }}
                   onContextMenu={(event) => {
                     if (onRowMenu) {
                       event.preventDefault();

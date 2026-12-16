@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import {
+  insideRow,
   RowContextMenu,
   RowMenuButton,
   type RowAction,
@@ -43,8 +44,12 @@ export function ListRow({
         tabIndex={0}
         data-slot="list-row"
         data-selected={selected || undefined}
-        onClick={onSelect}
-        onDoubleClick={onOpen}
+        onClick={(event) => {
+          if (insideRow(event)) onSelect?.();
+        }}
+        onDoubleClick={(event) => {
+          if (insideRow(event)) onOpen?.();
+        }}
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return;
           if (event.key === "Enter") (onOpen ?? onSelect)?.();
