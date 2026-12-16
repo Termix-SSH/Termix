@@ -191,7 +191,7 @@ async function findAndRun(page, query, itemSelector, exactText) {
   if (exactText) item = item.filter({ hasText: exactText });
   await item.first().waitFor({ timeout: 5000 });
   await item.first().click();
-  await box.fill("").catch(() => {});
+  await box.fill("", { timeout: 500 }).catch(() => {});
 }
 
 async function main() {
@@ -241,6 +241,7 @@ async function main() {
   const turnedOn = [];
   let identity = null;
   let browser;
+  let savedGrid;
   try {
     identity = { id: user, token: (await login(api, user, pass)).token };
     let list = await must(api, { path: "/plugins", identity });
@@ -248,6 +249,15 @@ async function main() {
       .filter((p) => p.source !== "builtin" && p.state !== "retired")
       .filter((p) => (opts.all ? true : opts.plugins.includes(p.id)))
       .filter((p) => !staged || staged.includes(p.id));
+    const expected = opts.plugins ?? staged ?? [];
+    const absent = expected.filter(
+      (id) => !targets.some((plugin) => plugin.id === id),
+    );
+    if (absent.length || !targets.length) {
+      throw new Error(
+        `No installed target for ${absent.join(", ") || "this run"}`,
+      );
+    }
     for (const p of targets.filter((p) => !p.enabled)) {
       const res = await call(api, {
         method: "PATCH",
@@ -300,7 +310,9 @@ async function main() {
       (h) => Number(h.id) === Number(hostId),
     );
     const prefsBefore = await call(api, { path: "/ui-preferences", identity });
-    const savedGrid =
+    if (prefsBefore.status !== 200)
+      throw new Error("Could not read dashboard preferences");
+    savedGrid =
       prefsBefore.json?.preferences?.overrides?.["plugin:classic-layout"]
         ?.dashboardGrid ?? null;
 
@@ -441,11 +453,7 @@ async function main() {
       if (host && s.hostTools.length) {
         for (const tool of s.hostTools) {
           await check("tool", tool.label, async () => {
-            await findAndRun(
-              page,
-              host.name,
-              `[data-find-item="host-${host.id}"]`,
-            );
+            await findAndRun(page, host.name, `[data-host-id="${host.id}"]`);
             await sleep(1000);
             const tab = page
               .locator('[data-slot="tool-tab"]')
@@ -490,15 +498,17 @@ async function main() {
       results.push(result);
       log(`${id}: ${result.verdict}`);
     }
-    await call(api, {
-      method: "PUT",
-      path: "/ui-preferences",
-      identity,
-      body: {
-        overrides: { "plugin:classic-layout": { dashboardGrid: savedGrid } },
-      },
-    });
   } finally {
+    if (savedGrid !== undefined && !server) {
+      await call(api, {
+        method: "PUT",
+        path: "/ui-preferences",
+        identity,
+        body: {
+          overrides: { "plugin:classic-layout": { dashboardGrid: savedGrid } },
+        },
+      });
+    }
     await browser?.close().catch(() => {});
     // A server that was already running gets its plugins back as they were.
     if (!server && identity) {

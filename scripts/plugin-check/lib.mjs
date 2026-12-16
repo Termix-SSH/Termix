@@ -142,6 +142,8 @@ export function grade(result) {
     } else if (s.outcome === "placeholder") {
       broken = true;
       reasons.push(`${where}: ${s.detail || "placeholder"}`);
+    } else if (s.outcome === "skipped" || s.outcome === "loading") {
+      reasons.push(`${where}: ${s.detail || s.outcome}`);
     } else if (s.outcome === "missing") {
       reasons.push(`${where}: no way to open it`);
     } else if (s.outcome === "empty") {

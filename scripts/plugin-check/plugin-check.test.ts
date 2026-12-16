@@ -153,13 +153,13 @@ describe("grade", () => {
     }
   });
 
-  it("does not blame the plugin for a step the check could not do", () => {
+  it("records a skipped surface as incomplete", () => {
     expect(
       grade({
         state: "active",
         surfaces: [{ kind: "tool", label: "T", outcome: "skipped" }],
       }).verdict,
-    ).toBe("works");
+    ).toBe("small flaws");
   });
 });
 
